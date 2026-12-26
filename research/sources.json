@@ -520,5 +520,68 @@
     "supports": "Crew module 3 m tall, 3.5 m diameter, inner aluminium shell and outer structure.",
     "limit": "Early configuration. Check subsequent design and actual endpoints.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A12",
+    "publisher": "USGS EROS",
+    "title": "Shuttle Radar Topography Mission",
+    "url": "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-digital-elevation-shuttle-radar-topography-mission-srtm",
+    "supports": "February 2000 radar acquisition, one arc second global spacing and EGM96.",
+    "limit": "Surface includes vegetation and structures. Mapzen blends multiple data providers.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A13",
+    "publisher": "Mapzen via AWS",
+    "title": "Terrain tiles",
+    "url": "https://registry.opendata.aws/terrain-tiles/",
+    "supports": "Skadi N13E080 regional terrain, generated 27 April 2016.",
+    "limit": "See research/earth.md for format, filtering and provenance limits.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A14",
+    "publisher": "Tilezen",
+    "title": "Terrain source attribution",
+    "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+    "supports": "Credit and data rights for SRTM, GMTED2010 and ETOPO1.",
+    "limit": "Use only the reviewed Indian crop.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A15",
+    "publisher": "Eric Bruneton",
+    "title": "Precomputed atmospheric scattering demo",
+    "url": "https://ebruneton.github.io/precomputed_atmospheric_scattering/atmosphere/demo/demo.cc.html",
+    "supports": "Rayleigh and Mie scale heights and spectral assumptions.",
+    "limit": "Our independent single scattering approximation uses a fitted diffuse term.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A16",
+    "publisher": "NASA Earth Observatory",
+    "title": "Sunrise from the Station",
+    "url": "https://science.nasa.gov/earth/earth-observatory/sunrise-from-the-station-152259/",
+    "supports": "ISS070-E-1178, Indian Ocean, 29 September 2023. Layer colours at orbital sunrise and 170 mm lens.",
+    "limit": "Edited and cropped. Comparative view only.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A17",
+    "publisher": "NASA",
+    "title": "Earth at Twilight",
+    "url": "https://www.nasa.gov/image-article/earth-twilight/",
+    "supports": "June 2001 ISS photograph. Soft terminator and illuminated cloud tops.",
+    "limit": "Different ground track. Reference only.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A18",
+    "publisher": "NASA Earth Observatory",
+    "title": "The Blue Marble 2002",
+    "url": "https://science.nasa.gov/earth/earth-observatory/the-blue-marble-true-color-global-imagery-at-1km-resolution/",
+    "supports": "Separate cloud imagery identified for comparison.",
+    "limit": "Old download unavailable. No cloud texture imported.",
+    "reviewed": "2026-12-27"
   }
 ]

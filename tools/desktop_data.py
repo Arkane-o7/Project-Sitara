@@ -1,5 +1,8 @@
 """Pack verified local GLB primitives as explicit UE XYZ centimetres, little endian."""
 import argparse
+import shutil
+from site_data import prepare
+from earth_data import layers
 import json
 import struct
 from pathlib import Path
@@ -111,6 +114,29 @@ def pack(name,parts,folder):
     print(name,len(groups),'sections,',triangles,'triangles,',len(out),'bytes')
 
 
+def planet(folder):
+    maps=root/"build/ue-maps"
+    check_space(maps,extra=150_000_000)
+    maps.mkdir(exist_ok=True,parents=True)
+    prepare(maps)
+    for name in ["shar.bin","shar-low.bin"]:
+        shutil.copyfile(maps/name,folder/name)
+    shutil.copyfile(root/"assets/credits.csv",folder/"credits.csv")
+    day,night=layers()
+    subprocess.run([root/'build/native'/('Release/clouds.exe' if sys.platform=='win32' else 'clouds'),
+                    maps/'clouds.bin'],check=True)
+    # Pack the grayscale VIIRS and cloud fields as linear R,G. Source cloud
+    # rows run from south to north, the other rasters from north to south.
+    subprocess.run(['magick',night,'-resize','2048x1024!','-colorspace','Gray',
+                    '(','-size','2048x1024','-depth','8','gray:'+str(maps/'clouds.bin'),'-flip',')',
+                    '(','-size','2048x1024','xc:black',')','-combine','-strip',
+                    'PNG24:'+str(maps/'T_Weather.png')],check=True)
+    for name,photo,size in [('T_Day',day,'4096x2048!'),('T_SHAR',maps/'shar.jpg','2048x2048!'),
+                            ('T_Region',maps/'region.jpg','2048x2048!')]:
+        subprocess.run(['magick',photo,'-resize',size,'-strip',
+                        'PNG24:'+str(maps/(name+'.png'))],check=True)
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--output',type=Path,default=destination)
@@ -122,6 +148,7 @@ def main():
     parts={p['id']:p for p in manifest['parts']}
     for asset in ('rig','vehicle','vehicle-low','pad','pad-low'):
         pack(asset,parts,args.output)
+    planet(args.output)
 
 
 if __name__=='__main__':

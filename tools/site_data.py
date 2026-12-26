@@ -1,4 +1,4 @@
-"""Fetch only the four pinned Sentinel-2 blocks used by the local site recipe."""
+"""Fetch only the selected pinned Sentinel-2 blocks used by the local site recipe."""
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import argparse
@@ -10,6 +10,9 @@ ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/44/P/MA/"
 SCENES = {
     "20260519": ("2026/5/S2B_44PMA_20260519_0_L2A", [
+        ("region", 537891, 2254755, "ad7757eba67bfefc4d6d051951a1ee3a87ed2f90ee2b85c3b2152224d00ff3ed"),
+        (77, 232964006, 2231998, "b8cb448621511ff3f4cae036240e6f801c7802cc8e7750df0b45389ba83ae67e"),
+        (88, 256160842, 2044222, "6721c107c96b09143bb58b76be8cf5a3d13bd49e63db5fd9d0ea607170aaba46"),
         (78, 235196004, 2264539, "31a2c32a6268d0d79ba263da399e4f43835f875bfe59add022f20c4f32d2e0bf"),
         (79, 237460543, 1938340, "ad44ee68c1f13e5ca06fc26d292a836757959fac9b7262678aacad493f3d38ea"),
         (89, 258205064, 2263235, "5baf3c5fa0bdd1a2e5d3404546bd1182b607fdf89b0aec3fe6a0e08c3360871e"),
@@ -50,6 +53,8 @@ def prepare(folder, compare=False, cache=ROOT/"research/local/site"):
         list(workers.map(fetch, jobs))
     subprocess.run(["node", ROOT/"tools/site_raster.mjs", cache, folder,
                     "compare" if compare else "prepare"], check=True)
+    from terrain import generate
+    generate(folder)
 
 
 if __name__ == "__main__":

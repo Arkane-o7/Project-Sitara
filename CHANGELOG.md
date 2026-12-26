@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added relief and georeferenced Earth, sunrise, cloud shading and lit hardware to the Mac rehearsal. Both clients use the same pad and beach controls. [Review](documentation/m1-earth.md).
+
 - Added a walkable launch deck and working lift, assisted boarding at the hatch, protected interlocks and frame-independent movement. [Review](documentation/m1-walk.md).
 
 - Added Mac Unreal flight and in-browser WebAssembly, movable calibration and controller tests, matched native event and pose checks and long recording support. [Review](documentation/m0-desktop.md).

@@ -6,6 +6,8 @@
 #include "SitaraMode.generated.h"
 
 class ACameraActor;
+class ADirectionalLight;
+class UMaterialInstanceDynamic;
 class UProceduralMeshComponent;
 class UStaticMeshComponent;
 class UPointLightComponent;
@@ -33,6 +35,13 @@ private:
     UPROPERTY() TObjectPtr<ACameraActor> Camera;
     UPROPERTY() TObjectPtr<AActor> Display;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> GaugePoint;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Sky;
+    UPROPERTY() TObjectPtr<UProceduralMeshComponent> Ground;
+    UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> Planet;
+    UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> SiteSurface;
+    UPROPERTY() TArray<TObjectPtr<ADirectionalLight>> Illumination;
+    bool LoadLandscape();
+    void Environment(const FVector& Eye,const FVector& Pad,const FVector& Center,const FVector& Sun);
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> WorkLights;
     UPROPERTY() TMap<FString,TObjectPtr<UProceduralMeshComponent>> Meshes;
     TMap<FString,FVector> Pivots;
@@ -50,6 +59,10 @@ private:
     bool bProbe = false;
     bool bKeys = false;
     bool bWalkProof = false;
+    bool bSurvey = false;
+    void Survey();
+    void SurveyCamera(int Index,const FVector& Center,const FVector& Sun,
+                      const FVector& Pad,FVector& Eye,FVector& Aim,FVector& Horizon,double& Fov);
     bool bLow = false;
     bool LoadPack(const FString& Pack);
     void Sync();

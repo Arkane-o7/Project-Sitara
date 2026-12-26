@@ -1,0 +1,194 @@
+#include "SitaraMode.h"
+#include "Components/DirectionalLightComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Dom/JsonObject.h"
+#include "Engine/DirectionalLight.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "ProceduralMeshComponent.h"
+#include "Serialization/MemoryReader.h"
+#include "sitara/data.hpp"
+
+bool ASitaraMode::LoadLandscape()
+{
+    auto* Dome=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SitaraGenerated/M_Planet.M_Planet"));
+    auto* Site=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SitaraGenerated/M_Site.M_Site"));
+    auto* Shell=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+    if (!Dome || !Site || !Shell) return false;
+    // The first scene can precede compilation in a development game. Never
+    // show fallback grey or black over the sky while waiting for its shaders.
+    Dome->EnsureIsComplete();
+    Site->EnsureIsComplete();
+    Dome->SetForceMipLevelsToBeResident(true,true,0.f);
+    Site->SetForceMipLevelsToBeResident(true,true,0.f);
+    Sky=NewObject<UStaticMeshComponent>(Display);
+    Sky->SetStaticMesh(Shell);
+    Sky->SetMobility(EComponentMobility::Movable);
+    Sky->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Sky->SetCastShadow(false);
+    Sky->SetCanEverAffectNavigation(false);
+    Sky->SetWorldScale3D(FVector(400000.));
+    Sky->RegisterComponent();
+    Planet=UMaterialInstanceDynamic::Create(Dome,Sky);
+    Sky->SetMaterial(0,Planet);
+
+    const FString File=FPaths::ProjectContentDir()/TEXT("FlightData")/
+                       (bLow?TEXT("shar-low.bin"):TEXT("shar.bin"));
+    TArray<uint8> Raw;
+    if (!FFileHelper::LoadFileToArray(Raw,*File)) return false;
+    FMemoryReader Input(Raw,true);
+    uint32 Magic=0,Version=0;
+    int32 Width=0,Height=0;
+    Input << Magic << Version << Width << Height;
+    if (Magic!=0x4d454453u || Version!=1 || Width<2 || Height<2 || Width>1024 || Height>1024 ||
+        Input.TotalSize()!=16+Width*Height*20) return false;
+    TArray<FVector> V,N;
+    TArray<FVector2D> UV;
+    TArray<int32> Indices;
+    V.Reserve(Width*Height);
+    N.Reserve(Width*Height);
+    UV.Reserve(Width*Height);
+    Indices.Reserve((Width-1)*(Height-1)*6);
+    for (int32 I=0;I<Width*Height;++I) {
+        float E=0,Y=0,Z=0,U=0,T=0;
+        Input << E << Y << Z << U << T;
+        const FVector P=FVector(Y,E,Z)*100.;
+        if (P.ContainsNaN() || U<0 || U>1 || T<0 || T>1) return false;
+        V.Add(P);
+        UV.Emplace(U,T);
+    }
+    if (Input.IsError()) return false;
+    for (int32 Row=0;Row<Height;++Row) for (int32 Col=0;Col<Width;++Col) {
+        const int32 I=Row*Width+Col;
+        const FVector East=V[Col+1<Width?I+1:I]-V[Col?I-1:I];
+        const FVector South=V[Row+1<Height?I+Width:I]-V[Row?I-Width:I];
+        N.Add(FVector::CrossProduct(East,South).GetSafeNormal());
+        if (Col+1<Width && Row+1<Height)
+            Indices.Append({I,I+Width,I+1,I+1,I+Width,I+Width+1});
+    }
+    Ground=NewObject<UProceduralMeshComponent>(Display);
+    Ground->SetMobility(EComponentMobility::Movable);
+    Ground->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Ground->SetCanEverAffectNavigation(false);
+    Ground->SetCastShadow(false);
+    Ground->RegisterComponent();
+    Ground->CreateMeshSection(0,V,Indices,N,UV,{},{},false);
+    SiteSurface=UMaterialInstanceDynamic::Create(Site,Ground);
+    Ground->SetMaterial(0,SiteSurface);
+    UE_LOG(LogTemp,Display,TEXT("SITARA terrain=%dx%d faces=%d"),Width,Height,Indices.Num()/3);
+    for (int Index=0;Index<4;++Index) {
+        auto* Light=GetWorld()->SpawnActor<ADirectionalLight>();
+        auto* Emitter=CastChecked<UDirectionalLightComponent>(Light->GetLightComponent());
+        Emitter->SetMobility(EComponentMobility::Movable);
+        Emitter->SetCastShadows(Index==0 || (Index==1 && !bLow));
+        Emitter->SetDynamicShadowDistanceMovableLight(bLow?11500.f:24000.f);
+        Emitter->SetDynamicShadowCascades(bLow?1:3);
+        Illumination.Add(Light);
+    }
+    return true;
+}
+
+void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVector& Center,const FVector& Sun)
+{
+    const FVector Up=(Eye-Center).GetSafeNormal();
+    const double H=FVector::Distance(Eye,Center)*.01-sitara::data::radius;
+    const double Range=FVector::Distance(Pad,Eye)*.01;
+    // Aim and intensity belong to the vehicle, even for the remote lens.
+    const FVector VehicleUp=(-Center).GetSafeNormal();
+    const double SolarAngle=FVector::DotProduct(VehicleUp,Sun);
+    const double Day=FMath::SmoothStep(-.22,.15,SolarAngle);
+    const double Air=FMath::Exp(-FMath::Max(0.,State->GetNumberField(TEXT("altitude")))/12000.);
+    const double Local=1.-FMath::SmoothStep(220.,1550.,Pad.Size()*.01);
+    const double Seconds=State->GetNumberField(TEXT("world"));
+    Sky->SetVisibility(!bShowRig);
+    Sky->SetWorldLocation(Eye);
+    Ground->SetWorldLocation(Pad);
+    Ground->SetVisibility(!bShowRig && Range<27000.);
+    SiteSurface->SetScalarParameterValue(TEXT("Spill"),Local);
+    auto Set=[this](const TCHAR* Key,FVector Value) {
+        Planet->SetVectorParameterValue(Key,FLinearColor(Value.X,Value.Y,Value.Z));
+    };
+    Set(TEXT("Radial"),Up);
+    Set(TEXT("Solar"),Sun);
+    Set(TEXT("Observer"),FVector(H*.001,sitara::data::radius*.001,bLow?7.:16.));
+    Set(TEXT("Geo"),FVector(sitara::data::latitude,sitara::data::longitude,
+        FMath::Max(0.,FMath::Log2(FMath::Max(H,1.)/8000000.))));
+    // UV runs east and south. Integrate the same sinusoidal wind as windAt
+    // at the 6 km representative cloud layer (geographic approximation).
+    constexpr double Omega=.041, Offset=2.4;
+    const double Speed=sitara::data::wind*FMath::Exp(-6000./11000.);
+    const double Time=Seconds*Omega+Offset;
+    const double East=-Speed*(Seconds+.12*(FMath::Cos(Offset)-FMath::Cos(Time))/Omega);
+    const double North=Speed*.21*(FMath::Sin(Time*.31)-FMath::Sin(Offset*.31))/(Omega*.31);
+    const double Span=UE_TWO_PI*(sitara::data::radius+6000.);
+    Set(TEXT("Flow"),FVector(-East/(Span*FMath::Cos(sitara::data::latitude)),2.*North/Span,1.));
+    auto Light=[this](int Index,FRotator Facing,FLinearColor Colour,float Intensity) {
+        ADirectionalLight* Source=Illumination[Index];
+        auto* Component=Source->GetLightComponent();
+        Component->SetVisibility(Intensity>.001f);
+        Component->SetIntensity(Intensity);
+        Component->SetLightColor(Colour);
+        Source->SetActorRotation(Facing);
+    };
+    if (bShowRig) {
+        Light(0,FRotator(-28,35,0),FLinearColor(1,.84f,.69f),5.f);
+        Light(1,FRotator(-45,216,0),FLinearColor(.48f,.66f,1),2.1f);
+        Light(2,FRotator(18,-80,0),FLinearColor(.45f,.63f,.96f),1.8f);
+        Light(3,FRotator::ZeroRotator,FLinearColor::Black,0);
+        return;
+    }
+    const bool Visible=State->GetBoolField(TEXT("sunlit"));
+    const double Redden=Air*(1.-Day);
+    // Relative photographic exposure. Separate launch tower floods,
+    // downward skylight and reflected earthshine from the direct beam.
+    Light(0,(-Sun).Rotation(),FLinearColor(1,.955-.4*Redden,.89-.62*Redden),Visible?5.2f:0.f);
+    Light(1,FRotator(-19,38,0),FLinearColor(1,.734,.494),Local*(3.42-1.7*Day));
+    Light(2,(-VehicleUp+FVector(-.49,-.62,0)).Rotation(),FLinearColor(.43,.63,1.),
+          (.16+Air*(.55+1.35*Day)));
+    Light(3,(VehicleUp+FVector(.14,.34,0)).Rotation(),FLinearColor(.54,.71,1.),
+           .16+.30*Local+Day*.81);
+}
+
+// Repeatable photometric and geographical review views. Only the camera is
+// positioned for a comparison. The real flight state and solar clock run on.
+void ASitaraMode::SurveyCamera(int Index,const FVector& Center,const FVector& Sun,
+    const FVector& Pad,FVector& Eye,FVector& Aim,FVector& Horizon,double& Fov)
+{
+    Horizon=FVector::UpVector;
+    if (Index==0) {
+        Eye=Pad+FVector(0,3600,1100);
+        Aim=Eye+FVector(-35,100,0);
+        Fov=75;
+    } else if (Index==1) {
+        Eye=Pad+FVector(-13200,2560,-310);
+        Aim=Pad+FVector(0,0,2550);
+        Fov=52;
+    } else if (Index==2 || Index==6) {
+        Aim=Pad+FVector(72467,24876,-800);
+        Eye=Aim+FVector(0,0,248000);
+        Horizon=FVector::ForwardVector;
+        Fov=68;
+    } else if (Index==3 || Index==7) {
+        Aim=Pad+FVector(100000,-540000,-1400);
+        Eye=Aim+FVector(0,0,2650000);
+        Horizon=FVector::ForwardVector;
+        Fov=72;
+    } else if (Index==4) {
+        // Match an ISS photograph's 170 mm focal length on a 36 mm sensor.
+        // The actual sub-spacecraft point of that photograph is not assumed.
+        const double R=sitara::data::radius;
+        const double Dip=FMath::Acos(R/(R+400000.))-FMath::DegreesToRadians(.25);
+        Horizon=(FVector::UpVector-Sun*Sun.Z).GetSafeNormal()*FMath::Cos(Dip)-Sun*FMath::Sin(Dip);
+        Eye=Center+Horizon*((R+400000.)*100.);
+        Aim=Eye+Sun*100000.;
+        Fov=2.*FMath::RadiansToDegrees(FMath::Atan(18./170.));
+    } else {
+        Eye=Center+FVector(0,0,1900000000.);
+        Aim=Center;
+        Horizon=FVector::ForwardVector;
+        Fov=76;
+    }
+}

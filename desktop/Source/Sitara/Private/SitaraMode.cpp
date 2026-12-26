@@ -82,6 +82,7 @@ void ASitaraMode::StartPlay()
     bProbe=FParse::Param(FCommandLine::Get(),TEXT("SitaraProbe"));
     bKeys=FParse::Param(FCommandLine::Get(),TEXT("SitaraKeys"));
     bWalkProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraWalkTest"));
+    bSurvey=FParse::Param(FCommandLine::Get(),TEXT("SitaraSurvey"));
     bOnFoot=FParse::Param(FCommandLine::Get(),TEXT("SitaraWalk"));
     bShowRig=bProbe || FParse::Param(FCommandLine::Get(),TEXT("SitaraRig"));
     Session=si_open(SI_ABI,sitara::data::scenario,sitara::data::revision,sitara::data::checksum,
@@ -107,20 +108,15 @@ void ASitaraMode::StartPlay()
     if (auto* Tip=GaugePoint->CreateDynamicMaterialInstance(0))
         Tip->SetVectorParameterValue(TEXT("Color"),FLinearColor(.96f,.36f,.04f));
 
-    auto Light=[World](FRotator Facing,FLinearColor Colour,float Intensity)
-    {
-        ADirectionalLight* Sun=World->SpawnActor<ADirectionalLight>();
-        auto* Component=Sun->GetLightComponent();
-        Component->SetMobility(EComponentMobility::Movable);
-        Component->SetIntensity(Intensity);
-        Component->SetLightColor(Colour);
-        Sun->SetActorRotation(Facing);
-    };
-    Light(FRotator(-28,35,0),FLinearColor(1,.84f,.69f),5.f);
-    Light(FRotator(-45,216,0),FLinearColor(.48f,.66f,1),2.1f);
-    Light(FRotator(18,-80,0),FLinearColor(.45f,.63f,.96f),1.8f);
+    if (!LoadLandscape()) {
+        Feedback=TEXT("Missing landscape or materials. Run desktop_data.py and desktop.py --materials.");
+        UE_LOG(LogTemp,Error,TEXT("SITARA %s"),*Feedback);
+        si_close(Session);
+        Session=nullptr;
+        return;
+    }
     // Candela levels are illustrative. Car, two landings and bridge.
-    const float Levels[]={6.f,19.f,15.f,16.f,21.f};
+    const float Levels[]={6.f,17.f,11.f,6.f,4.f};
     for (float Level:Levels) {
         auto* Lamp=NewObject<UPointLightComponent>(Display);
         Lamp->SetMobility(EComponentMobility::Movable);
@@ -189,7 +185,14 @@ void ASitaraMode::Present()
     for (int i=0;i<WorkLights.Num();++i) {
         const bool On=!bShowRig && Pad.SizeSquared()<FMath::Square(20000.);
         WorkLights[i]->SetVisibility(On);
-        if (On) WorkLights[i]->SetWorldLocation(Pad+Locations[i]);
+        if (On) {
+            FVector At=Locations[i];
+            if (i>=3) {
+                const FVector Pivot=Pivots[TEXT("ARM")];
+                At=Pivot+FRotator(0,-90*State->GetNumberField(TEXT("arm")),0).RotateVector(At-Pivot);
+            }
+            WorkLights[i]->SetWorldLocation(Pad+At);
+        }
     }
     if (State->GetBoolField(TEXT("boarded"))) bOnFoot=false;
     const double Degrees=-FMath::Fmod(State->GetNumberField(TEXT("world"))*20.,360.);
@@ -231,7 +234,11 @@ void ASitaraMode::Present()
     const double Height=HasCore?2650.:(HasUpper?3050.:3680.);
     const double Distance=HasCore?12100.:(HasUpper?4900.:1630.);
     FVector Aim=Attitude.RotateVector(FVector(0,0,Height)-Centre);
-    FVector Eye=Aim+FRotator(Elevation,Azimuth,0).Vector()*Distance*Zoom;
+    const FVector Radial=Cm(SiteInv.RotateVector(Position)).GetSafeNormal();
+    const double Rise=FMath::SmoothStep(110.,54000.,State->GetNumberField(TEXT("altitude")));
+    const FQuat OrbitFrame=FRotationMatrix::MakeFromZX(Radial,FVector::ForwardVector).ToQuat();
+    FVector Eye=Aim+OrbitFrame.RotateVector(FRotator(FMath::Clamp(Elevation+Rise*31.,-84.,84.),
+        Azimuth,0).Vector())*Distance*Zoom;
     double Fov=53;
     if (bShowRig) {
         Aim=FVector(80,45,146);
@@ -253,8 +260,13 @@ void ASitaraMode::Present()
         const double Span=HasCore?5300.:(HasUpper?2100.:780.);
         Fov=FMath::Clamp(FMath::RadiansToDegrees(2.*FMath::Atan(Span*1.15/FVector::Distance(Aim,Eye)))*Zoom,.05,55.);
     }
+    FVector Horizon=(!bShowRig && !bOnFoot && View==0)?Radial:FVector::UpVector;
+    const FVector Center=Cm(SiteInv.RotateVector(-Position));
+    const FVector Sun=Cm(SiteInv.RotateVector(Vec(State,TEXT("sun")))).GetSafeNormal();
+    if (bSurvey) SurveyCamera(ProbeFrame/40,Center,Sun,Pad,Eye,Aim,Horizon,Fov);
+    Environment(Eye,Pad,Center,Sun);
     Camera->GetCameraComponent()->SetFieldOfView(static_cast<float>(Fov));
-    Camera->SetActorLocationAndRotation(Eye,(Aim-Eye).Rotation());
+    Camera->SetActorLocationAndRotation(Eye,FRotationMatrix::MakeFromXZ(Aim-Eye,Horizon).Rotator());
 }
 
 void ASitaraMode::Input(float Seconds)
@@ -307,6 +319,7 @@ void ASitaraMode::Tick(float DeltaSeconds)
     Super::Tick(DeltaSeconds);
     if (!Session || !State) return;
     if (bProbe) { Probe(); return; }
+    if (bSurvey) { Survey(); return; }
     if (bKeys) ExerciseControls();
     if (bWalkProof) { ExerciseRoute(); DeltaSeconds=.05f; }
     Input(DeltaSeconds);
@@ -430,6 +443,33 @@ void ASitaraMode::Probe()
     }
     if (Step==FramesPerShot-8) {
         const FString File=FPaths::ProjectSavedDir()/TEXT("Screenshots")/FString::Printf(TEXT("sitara-%02d.png"),Index);
+        IFileManager::Get().MakeDirectory(*FPaths::GetPath(File),true);
+        FScreenshotRequest::RequestScreenshot(File,false,false);
+    }
+    ++ProbeFrame;
+}
+
+void ASitaraMode::Survey()
+{
+    constexpr int64 Ticks[]={0,0,0,0,0,0,177000,177000,177000};
+    const int Index=ProbeFrame/40;
+    if (Index>=UE_ARRAY_COUNT(Ticks)) {
+        UE_LOG(LogTemp,Display,TEXT("SITARA survey complete"));
+        FPlatformMisc::RequestExit(false);
+        return;
+    }
+    if (ProbeFrame%40==0) {
+        bShowHud=false;
+        if (Index==0) { Issue(SI_BOARD); Issue(SI_READY); Issue(SI_COUNT); }
+        si_advance(Session,Ticks[Index],0);
+        Sync();
+        Present();
+        UE_LOG(LogTemp,Display,TEXT("SITARA survey=%d tick=%lld fov=%.5f eye=%s direction=%s"),
+            Index,static_cast<long long>(si_tick(Session)),Camera->GetCameraComponent()->FieldOfView,
+            *Camera->GetActorLocation().ToString(),*Camera->GetActorForwardVector().ToString());
+    }
+    if (ProbeFrame%40==36) {
+        const FString File=FPaths::ProjectSavedDir()/TEXT("Screenshots")/FString::Printf(TEXT("survey-%02d.png"),Index);
         IFileManager::Get().MakeDirectory(*FPaths::GetPath(File),true);
         FScreenshotRequest::RequestScreenshot(File,false,false);
     }

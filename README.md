@@ -7,11 +7,12 @@ An independent, single-player spaceflight simulator of India's Gaganyaan program
 
 From this project folder run `python3 tools/desktop.py`. Try C for a view across the crew arm. Press V to walk or launch with `python3 tools/desktop.py --walk`. Follow the arrows with W, turn around with T, press F to ride the lift, then walk across the arm and press F at the hatch. Use WASD to move and the mouse or arrows to look. See [route checks](documentation/m1-walk.md). Press Enter three times to board, confirm and start the countdown. H holds or releases, Space pauses, 1/2/3 request 1×, 10× and 1000×. Drag or use the arrow keys to orbit. The wheel zooms. Tab hides the overlay and R toggles the calibration rig. Command-Q exits. Use `--low` for the reduced detail assets. Initial engine startup may take several minutes.
 
-This is an Unreal 5.9 development game, with an unlit background and placeholder lighting. See [client checks](documentation/m0-desktop.md). For a fresh build, prepare the native library and Blender packs below first. Install Unreal 5.9, Xcode and its matching Metal toolchain separately. The default location is the Epic Games folder in Shared. Set `UE_ROOT` to the folder containing Engine for a different installation.
+This is an Unreal 5.9 development game. It now renders Earth and the coastal terrain from the ground into orbit. The flight still uses assisted boarding and development art. See [landscape checks](documentation/m1-earth.md) and [client checks](documentation/m0-desktop.md). For a fresh build, prepare the native library and Blender packs below first. The data builder uses Python 3.9+, Node 22, curl and ImageMagick 7 to verify and assemble the [offline layers](research/earth.md). The first preparation needs internet access. Install Unreal 5.9, Xcode and its matching Metal toolchain separately. The default location is the Epic Games folder in Shared. Set `UE_ROOT` to the folder containing Engine for a different installation.
 
 ```sh
 python3 tools/desktop_data.py
 python3 tools/desktop.py --build
+python3 tools/desktop.py --materials
 python3 tools/desktop.py
 ```
 
@@ -27,7 +28,7 @@ See the [test results and limitations](documentation/m1-browser-flight.md). The 
 
 From the repository root run `npm --prefix web run preview` after building once, then open [the local preview](http://127.0.0.1:4173/). Try **Cryogenic stage → Section**. Drag the cut, flip it and reset. Under **Orbit test**, select **¼ orbit** to inspect the recorded numerical result. Drag to orbit, scroll to zoom or focus the canvas and use arrows, +/−, Home and F. The [forced WebGL 2 low mode](http://127.0.0.1:4173/?backend=gl&quality=low) uses the same data.
 
-For a fresh build run the native and Blender commands below first. Use Node 22.23.1 with npm, Python, curl, ImageMagick 7 and an active Emscripten 7.0.5 shell. In this checkout run `source .local/emsdk/emsdk_env.sh` in the build shell to enable the local SDK. A fresh checkout needs its own SDK installation. The first assembly of the web data fetches and verifies two [NASA layers](research/earth.md) and four [Sentinel-2 blocks](documentation/m1-browser-flight.md). The built preview needs no internet connection for play.
+For a fresh build run the native and Blender commands below first. Use Node 22.23.1 with npm, Python, curl, ImageMagick 7 and an active Emscripten 7.0.5 shell. In this checkout run `source .local/emsdk/emsdk_env.sh` in the build shell to enable the local SDK. A fresh checkout needs its own SDK installation. The first assembly of the web data fetches and verifies two [NASA layers](research/earth.md) and the [Sentinel-2 and terrain tiles](research/earth.md). The built preview needs no internet connection for play.
 
 ```sh
 npm --prefix web ci

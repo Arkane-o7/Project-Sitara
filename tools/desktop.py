@@ -20,7 +20,9 @@ def run(*args, **kwargs):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build",action="store_true",help="build SitaraEditor and exit")
+    parser.add_argument("--materials",action="store_true",help="create or update local Unreal assets from source")
     parser.add_argument("--probe",action="store_true",help="capture actual game frames and compare the solver")
+    parser.add_argument("--survey",action="store_true",help="capture site and orbital lighting comparisons")
     parser.add_argument("--keys",action="store_true",help="exercise the Unreal player controller")
     parser.add_argument("--low",action="store_true",help="use the lower detail exports")
     parser.add_argument("--rig",action="store_true",help="show the scale rig at startup")
@@ -37,6 +39,8 @@ def main():
     name="Mac" if mac else "Win64"
     editor=engine/"Binaries"/name/("UnrealEditor.app/Contents/MacOS/UnrealEditor" if mac else "UnrealEditor.exe")
     out=OUT/(("route-low" if args.low else "route") if args.route else "keys" if args.keys else "low" if args.low else "high")
+    if args.survey:
+        out=OUT/("survey-low" if args.low else "survey")
     if not editor.is_file():
         parser.error("Install UE 5.9 or set UE_ROOT to the directory containing Engine.")
     if args.build:
@@ -56,6 +60,14 @@ def main():
         parser.error("Prepare the game assets with python3 tools/desktop_data.py first.")
     check_space(out,extra=8_000_000_000)
     out.mkdir(exist_ok=True,parents=True)
+    if args.materials:
+        recipe=ROOT/"tools/ue_materials.py"
+        if not (ROOT/"build/ue-maps/T_Day.png").is_file():
+            parser.error("Run python3 tools/desktop_data.py before building materials.")
+        run(editor,PROJECT,"-run=pythonscript","-script="+str(recipe),"-unattended","-NoSound",
+            "-nop4","-AllowCommandletRendering","-NoLiveCoding","-stdout","-FullStdOutLogOutput",
+            "-abslog="+str(OUT/"materials.log"))
+        return
     flags=["-game","-windowed","-ResX=1280","-ResY=720","-NoLiveCoding","-NoScreenMessages","-nosplash"]
     if args.low:
         flags.append("-SitaraLow")
@@ -63,24 +75,33 @@ def main():
         flags.append("-SitaraRig")
     if args.walk:
         flags.append("-SitaraWalk")
-    if not args.probe and not args.keys and not args.route:
+    if not args.probe and not args.keys and not args.route and not args.survey:
         run(editor,PROJECT,*flags)
         return
     logfile=out/"probe.log"
     start=time.time()-1
     with logfile.open("w") as f:
-        mode="-SitaraWalkTest" if args.route else "-SitaraKeys" if args.keys else "-SitaraProbe"
+        mode="-SitaraSurvey" if args.survey else "-SitaraWalkTest" if args.route else "-SitaraKeys" if args.keys else "-SitaraProbe"
         run(editor,PROJECT,*flags,"-unattended","-NoSound",mode,"-stdout","-FullStdOutLogOutput",
             "-abslog="+str(out/"game.log"),stdout=f,stderr=subprocess.STDOUT)
-    run(sys.executable,"tests/desktop_route.py" if args.route else "tests/desktop_input.py" if args.keys else "tests/parity.py",logfile)
-    if not args.keys and not args.route:
+    if args.survey:
+        log=logfile.read_text(errors="replace")
+        if 'SITARA survey complete' not in log or ': Error:' in log or log.count('SITARA survey=')!=9:
+            raise ValueError("Survey failed. Check "+str(logfile))
+    else:
+        run(sys.executable,"tests/desktop_route.py" if args.route else "tests/desktop_input.py" if args.keys else "tests/parity.py",logfile)
+    if args.probe:
         run(sys.executable,"tests/desktop_mesh.py",logfile)
-    for i in (range(8) if args.route else [0,5,7] if args.keys else range(11)):
-        name=("route" if args.route else "input" if args.keys else "sitara")+f"-{i:02}.png"
+    for i in (range(9) if args.survey else range(8) if args.route else [0,5,7] if args.keys else range(11)):
+        name=("survey" if args.survey else "route" if args.route else "input" if args.keys else "sitara")+f"-{i:02}.png"
         source=ROOT/"desktop/Saved/Screenshots"/name
         if source.stat().st_mtime<start or source.stat().st_size<1000:
             raise ValueError("Stale or invalid capture "+name)
         shutil.copyfile(source,out/name)
+    if args.survey:
+        run(sys.executable,"tests/survey.py",out)
+    if args.probe:
+        run(sys.executable,"tests/desktop_sky.py",out)
     print("Inspect the game captures in",out)
 
 

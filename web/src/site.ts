@@ -10,9 +10,10 @@ interface Coast {
 
 export async function buildSite(low:boolean) {
   const site=new T.Group()
-  const [photo,meta]=await Promise.all([
-    new T.TextureLoader().loadAsync('/sriharikota.jpg'),
-    file('/site.json').then(r=>r.json() as Promise<Coast>)
+  const [photo,meta,raw]=await Promise.all([
+    new T.TextureLoader().loadAsync('/shar.jpg'),
+    file('/site.json').then(r=>r.json() as Promise<Coast>),
+    file(low?'/shar-low.bin':'/shar.bin').then(r=>r.arrayBuffer())
   ])
   if(meta.crs!==32644 || meta.edge.length!==81 || meta.spacing!==250)throw Error('Invalid Sriharikota data')
   photo.colorSpace=T.SRGBColorSpace
@@ -22,26 +23,43 @@ export async function buildSite(low:boolean) {
     const i=Math.min(Math.floor(f),meta.edge.length-2)
     return T.MathUtils.lerp(meta.edge[i],meta.edge[i+1],f-i)
   }
-  // UTM grid north differs slightly from true north at the Second Launch Pad.
-  const angle=T.MathUtils.degToRad(-meta.gridNorthDeg)
-  const cos=Math.cos(angle)/meta.scale,sin=Math.sin(angle)/meta.scale
-  const west=-meta.pixel[0]*10,top=meta.pixel[1]*10
-  // End rows at the image limits. Interior rows contain every beach sample.
-  const rows=[top]
-  for(let n=11250;n>=-9000;n-=125)rows.push(n)
-  rows.push(top-20480)
-  const segments=low?48:96
-  const grid=new T.PlaneGeometry(1,1,segments,rows.length-1).rotateX(-Math.PI/2)
+  // Identical sampled DEM nodes in both clients. Each point is ENU relative
+  // to the deck followed by its image column and row, normalized from NW.
+  const [magic,version,nx,ny]=new Uint32Array(raw,0,4)
+  if(magic!==0x4d454453 || version!==1 || nx<2 || ny<2 || nx*ny*20+16!==raw.byteLength)
+    throw Error('Invalid terrain mesh')
+  const nodes=new Float32Array(raw,16)
+  const grid=new T.PlaneGeometry(1,1,nx-1,ny-1)
   const data=grid.attributes.position,uv=grid.attributes.uv
-  for(let row=0;row<rows.length;row++){
-    const n=rows[row],beach=shore(n)
-    for(let col=0;col<=segments;col++){
-      const i=row*(segments+1)+col
-      const e=col===segments?beach:T.MathUtils.lerp(west,beach-50,col/(segments-1))
-      const x=cos*e-sin*n,z=-sin*e-cos*n
-      data.setXYZ(i,x,(col===segments?-14.2:-8.76)-(x*x+z*z)/12756273.2,z)
-      uv.setXY(i,(e-west)/20480,1-(top-n)/20480)
+  for(let i=0;i<nx*ny;i++){
+    const a=i*5
+    data.setXYZ(i,nodes[a],nodes[a+2],-nodes[a+1])
+    uv.setXY(i,nodes[a+3],1-nodes[a+4])
+  }
+  // Interpolate relief in projected space for the planted area.
+  const theta=T.MathUtils.degToRad(-meta.gridNorthDeg)
+  const c=Math.cos(theta)*meta.scale,s=Math.sin(theta)*meta.scale
+  function ground(x:number,z:number) {
+    const u=(x*c-z*s+(meta.pixel[0]+1024)*10)/20480
+    const v=(x*s+z*c+meta.pixel[1]*10)/20480
+    let a=0,b=ny-1
+    while(b-a>1) {
+      const mid=(a+b)>>1
+      if(nodes[mid*nx*5+4]<v)a=mid
+      else b=mid
     }
+    function linear(row:number) {
+      let l=row*nx,r=l+nx-1
+      while(r-l>1){
+        const i=(l+r)>>1
+        if(nodes[i*5+3]<u)l=i
+        else r=i
+      }
+      return T.MathUtils.lerp(nodes[l*5+2],nodes[r*5+2],
+        (u-nodes[l*5+3])/(nodes[r*5+3]-nodes[l*5+3]))
+    }
+    const top=nodes[a*nx*5+4]
+    return T.MathUtils.lerp(linear(a),linear(b),(v-top)/(nodes[b*nx*5+4]-top))
   }
   grid.computeVertexNormals()
   const land=new T.Mesh(grid,new T.MeshStandardMaterial({map:photo,roughness:.97,side:T.DoubleSide}))
@@ -103,7 +121,7 @@ export async function buildSite(low:boolean) {
       tmp.scale.setScalar(0)
     }else{
       const size=1.3+random()*3
-      tmp.position.set(x,-7+size*.5,z)
+      tmp.position.set(x,ground(x,z)+size*.75,z)
       tmp.scale.set(size*1.24,size*(.8+random()),size*1.3)
       tmp.rotation.set(random()*.3,angle,random()*.4)
     }

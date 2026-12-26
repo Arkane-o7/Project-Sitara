@@ -1,0 +1,153 @@
+"""Run only inside the Unreal PythonScriptPlugin through desktop.py --materials."""
+from pathlib import Path
+import hashlib
+import unreal as u
+
+ROOT=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir())).parent
+DATA=ROOT/'build/ue-maps'
+OUT='/Game/SitaraGenerated'
+edit=u.MaterialEditingLibrary
+assets=u.EditorAssetLibrary
+tools=u.AssetToolsHelpers.get_asset_tools()
+prop=u.MaterialProperty
+if not assets.does_directory_exist(OUT):
+    assets.make_directory(OUT)
+
+
+def settings(obj,**values):
+    for key,value in values.items():
+        obj.set_editor_property(key,value)
+    return obj
+
+
+def save(asset):
+    if not assets.save_loaded_asset(asset,False):
+        raise RuntimeError('Failed to save '+asset.get_name())
+
+
+def image(name,mask=False):
+    uri=OUT+'/'+name
+    file=DATA/(name+'.png')
+    stamp=DATA/(name+'.sha')
+    fingerprint=hashlib.sha256(file.read_bytes()).hexdigest()
+    if not assets.does_asset_exist(uri) or not stamp.exists() or stamp.read_text()!=fingerprint:
+        task=settings(u.AssetImportTask(),automated=True,replace_existing=True,save=False,
+                      filename=str(file),destination_path=OUT)
+        tools.import_asset_tasks([task])
+    tex=assets.load_asset(uri)
+    if not tex:
+        raise RuntimeError('Failed to import '+file.name)
+    settings(tex,srgb=not mask,address_y=u.TextureAddress.TA_CLAMP,
+             compression_settings=u.TextureCompressionSettings.TC_MASKS if mask else u.TextureCompressionSettings.TC_DEFAULT)
+    save(tex)
+    stamp.write_text(fingerprint)
+    return tex
+
+
+def graph(name,unlit=False):
+    uri=OUT+'/'+name
+    if assets.does_asset_exist(uri):
+        m=assets.load_asset(uri)
+        edit.delete_all_material_expressions(m)
+    else:
+        m=tools.create_asset(name,OUT,u.Material,u.MaterialFactoryNew())
+    settings(m,two_sided=unlit,shading_model=u.MaterialShadingModel.MSM_UNLIT if unlit
+             else u.MaterialShadingModel.MSM_DEFAULT_LIT)
+    return m
+
+
+def node(m,kind,x,y,**args):
+    return settings(edit.create_material_expression(m,kind,x,y),**args)
+
+
+def output(n,p):
+    if not edit.connect_material_property(n,'',p):
+        raise ValueError('Material output '+str(p))
+
+
+def finish(m):
+    edit.recompile_material(m)
+    save(m)
+    u.log('SITARA generated '+m.get_path_name())
+
+
+def paint():
+    m=graph('M_Hardware')
+    colour=node(m,u.MaterialExpressionVectorParameter,-340,-280,parameter_name='Color',
+                default_value=u.LinearColor(.7,.7,.7,1))
+    output(colour,prop.MP_BASE_COLOR)
+    for i,(name,default,p) in enumerate([('Roughness',.55,prop.MP_ROUGHNESS),
+                                          ('Metallic',0.,prop.MP_METALLIC)]):
+        output(node(m,u.MaterialExpressionScalarParameter,-340,80+i*180,
+                    parameter_name=name,default_value=default),p)
+    finish(m)
+
+
+def terrain(site):
+    m=graph('M_Site')
+    settings(m,blend_mode=u.BlendMode.BLEND_MASKED,opacity_mask_clip_value=.5)
+    diffuse=node(m,u.MaterialExpressionTextureSample,-1150,-620,texture=site)
+    uv=node(m,u.MaterialExpressionTextureCoordinate,-1120,-200)
+    depth=node(m,u.MaterialExpressionPixelDepth,-1110,180)
+    def function(name,code,inputs,y,output_type):
+        expression=node(m,u.MaterialExpressionCustom,-520,y,code=code,description=name,
+                         output_type=output_type,inputs=[settings(u.CustomInput(),input_name=k) for k,_ in inputs])
+        for k,n in inputs:
+            if not edit.connect_material_expressions(n,'',expression,k):
+                raise ValueError('Missing argument '+k)
+        return expression
+    mask=function('Spherical handoff',"""
+        float2 border=min(Tex,1.-Tex);
+        float weight=smoothstep(0.,.055,min(border.x,border.y))*(1.-smoothstep(110000.,560000.,Depth));
+        float hash=frac(52.982*frac(dot(floor(Parameters.SvPosition.xy),float2(.06711056,.00583715))));
+        return step(hash+.00001,weight);
+        """,[('Tex',uv),('Depth',depth)],210,u.CustomMaterialOutputType.CMOT_FLOAT1)
+    tint=function('Reduce floodlight spill',"""
+        float2 pos=Tex*20480.-float2(16828.3875,11458.4562);
+        float r=length(pos);
+        float2 seams=abs(frac(pos/4.8)-.5);
+        float joint=smoothstep(.486,.499,max(seams.x,seams.y));
+        float3 concrete=float3(.147,.141,.137)*(1.-.34*joint);
+        float lane=(1.-smoothstep(.085,.16,abs(abs(pos.x)-16.75)))*step(0.,sin(pos.y*.65));
+        concrete=lerp(concrete,float3(.59,.41,.09),lane);
+        float3 color=lerp(concrete,Albedo,smoothstep(45.,61.,max(abs(pos.x),abs(pos.y))));
+        return color*(1.-Spill*(.31+.66*smoothstep(55.,215.,r)));
+        """,[('Tex',uv),('Albedo',diffuse),('Spill',node(m,u.MaterialExpressionScalarParameter,-1130,410,
+             parameter_name='Spill',default_value=0.))],-350,u.CustomMaterialOutputType.CMOT_FLOAT3)
+    output(tint,prop.MP_BASE_COLOR)
+    output(mask,prop.MP_OPACITY_MASK)
+    output(node(m,u.MaterialExpressionConstant,-255,-105,r=.94),prop.MP_ROUGHNESS)
+    finish(m)
+
+
+def planet(day,weather,site,region):
+    m=graph('M_Planet',True)
+    entries=[('ToEye',node(m,u.MaterialExpressionCameraVectorWS,-1080,-1050))]
+    for i,(name,values) in enumerate([
+        ('Radial',(0.,0.,1.)),('Solar',(0.,1.,0.)),('Observer',(.014,6378.1366,12.)),
+        ('Geo',(.2394574,1.4002846,0.)),('Flow',(0.,0.,1.))]):
+        entries.append((name,node(m,u.MaterialExpressionVectorParameter,-1080,-840+i*265,
+                        parameter_name=name,default_value=u.LinearColor(*values,1.))))
+    for i,(name,tex) in enumerate([('Albedo',day),('AirMass',weather),('Detail',site),('Region',region)]):
+        sampler=u.MaterialSamplerType.SAMPLERTYPE_MASKS if tex==weather else u.MaterialSamplerType.SAMPLERTYPE_COLOR
+        entries.append((name,node(m,u.MaterialExpressionTextureObjectParameter,-1050,540+i*360,
+                            parameter_name=name,texture=tex,sampler_type=sampler)))
+    custom=node(m,u.MaterialExpressionCustom,-480,0,
+                code=(ROOT/'desktop/Shaders/Planet.ush').read_text(),
+                description='SITARA Earth and atmosphere',
+                output_type=u.CustomMaterialOutputType.CMOT_FLOAT3,
+                inputs=[settings(u.CustomInput(),input_name=k) for k,_ in entries])
+    for k,n in entries:
+        if not edit.connect_material_expressions(n,'',custom,k):
+            raise ValueError('Failed to bind '+k)
+    output(custom,prop.MP_EMISSIVE_COLOR)
+    finish(m)
+
+
+day=image('T_Day')
+site=image('T_SHAR')
+weather=image('T_Weather',True)
+paint()
+terrain(site)
+planet(day,weather,site,image('T_Region'))
+u.log('SITARA materials ready')

@@ -46,8 +46,9 @@ bool ASitaraMode::LoadPack(const FString& Pack)
         Sockets.Add(Key,Location);
     }
     UMaterialInterface* Base=LoadObject<UMaterialInterface>(nullptr,
-        TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+        TEXT("/Game/SitaraGenerated/M_Hardware.M_Hardware"));
     if (!Base) return false;
+    Base->EnsureIsComplete();
     int32 Total=0;
     for (uint32 Section=0;Section<Groups;++Section)
     {

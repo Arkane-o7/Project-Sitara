@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M1 · Follow the physical horizon from both pad locations into orbit
+
+Q02, Q03, Q06, Q09, Q10, Q12, Q13, Q14, Q18, Q33, Q34. Two Mac quality settings matched the flight trace. In nine environmental views the limb was 2.1 px beyond geometric radius and surf differed by 39 m from December imagery. Chrome retained the ascent, lift and hold on three settings. Storage 52.237 GB including UE, 116.62 GB free. [Verification](documentation/m1-earth.md).
+
 ## 2026-12-27 · M1 · Walk from launch deck to capsule and operate the lift
 
 Q03, Q05, Q08, Q10, Q14, Q24, Q31, Q37. Native and WASM CTest 8/8. Both Mac and browser LODs traversed lift and arm. Corrected a 6 mm car overlap, near-black mid-shaft view and timing drift. Commands and evidence paths in verification. [Verification](documentation/m1-walk.md).

@@ -6,4 +6,4 @@ Run `python3 tools/desktop.py` for the Mac game. Run `npm --prefix web run previ
 
 ## Now
 
-Continue M1. Build the UE landscape with sky, Earth and site lighting. Revisit the capsule with G29 and G30. Real cabin, inspection, engine and audio work remains. See [verification](documentation/m1-walk.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+Continue M1 step B. Review the pressure vessel, crew opening, seat orientation and service-module interface using G29 and G30 and images from the 2026 tests. Build the cabin and controls. Then capped inspection, moving air, local scenery, sound, title and all four M1 demonstrations. See [verification](documentation/m1-earth.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.

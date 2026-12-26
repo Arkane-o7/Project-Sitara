@@ -1,0 +1,153 @@
+// Inputs use the north/east/up basis of the rotating launch site. The CPU
+// retains double precision until it has separated height from geocentric up.
+// All optical distances below are in km. A15 documents the scale heights.
+struct Atmosphere
+{
+    float2 Map(float3 d, float2 location)
+    {
+        float c=cos(location.x), s=sin(location.x);
+        float lateral=d.z*c-d.x*s;
+        return float2(.5+(location.y+atan2(d.y,lateral))*.1591549431,
+                      .5-asin(clamp(d.z*s+d.x*c,-1.,1.))*.3183098862);
+    }
+    // Estimate an exponential air column to the Sun including a curved
+    // horizon. For negative elevations subtract the shorter chord segment.
+    float Column(float h, float mu, float R, float H)
+    {
+        float v=abs(mu);
+        float f=H*exp(-h/H)/(.58*v+sqrt(.1764*v*v+.63662*H/R));
+        float edge=h-R*(1.-sqrt(saturate(1.-mu*mu)));
+        return mu>=0 ? f : max(0.,sqrt(6.2831853*R*H)*exp(-max(0.,edge)/H)-f);
+    }
+};
+Atmosphere at;
+const float3 betaR=float3(.005802,.013558,.033100);
+const float betaM=.00444;
+const float zCloud=6.;
+float3 ray=-normalize(ToEye);
+float3 sun=normalize(Solar);
+float R=Observer.y;
+float h=max(.0005,Observer.x);
+float3 eye=normalize(Radial)*(R+h);
+float b=dot(eye,ray);
+float c=h*(2.*R+h);
+float discr=b*b-c;
+bool ground=(b<0. && discr>=0.);
+float surface=c/max(.0001,-b+sqrt(max(0.,discr)));
+float top=discr+100.*(2.*R+100.);
+float edge=sqrt(max(0.,top));
+float a=max(0.,-b-edge);
+float last=ground ? surface : max(0.,-b+edge);
+float span=max(0.,last-a);
+float mu=clamp(dot(ray,sun),-1.,1.);
+float pR=.0596831*(1.+mu*mu);
+float pM=.0286479/pow(max(.04,1.64-1.6*mu),1.5);
+float3 throughput=1.;
+float3 radiance=0.;
+float3 airBelowCloud=1.;
+float cloudQ=discr+zCloud*(2.*R+zCloud);
+float cloudAt=-b+(h<zCloud?1.:-1.)*sqrt(max(0.,cloudQ));
+bool hasCloud=cloudQ>0. && cloudAt>0. && cloudAt<last;
+float3 skyAtCloud=0.;
+int steps=(int)Observer.z;
+if (top>0. && span>0.) {
+    float previous=a;
+    [loop]
+    for (int j=0; j<steps; ++j) {
+        float u=(j+1.)/steps;
+        float t=a+span*(ground?u*(2.-u):b>0.?u*u:u);
+        float ds=t-previous;
+        float mid=previous+ds*.5;
+        previous=t;
+        float3 pt=eye+ray*mid;
+        float z=max(0.,length(pt)-R);
+        float l=dot(normalize(pt),sun);
+        float clearance=l+sqrt(2.*z/R);
+        float visible=smoothstep(-.005,.005,clearance);
+        float3 direct=visible*exp(-betaR*at.Column(z,l,R,8.)-betaM*at.Column(z,l,R,1.2));
+        float3 molecules=betaR*exp(-z/8.);
+        float aerosol=betaM*exp(-z/1.2);
+        float3 extinction=molecules+aerosol;
+        float3 segment=exp(-extinction*ds);
+        // Broad diffuse fill represents unresolved multiple scattering. This
+        // is a game approximation, not a measured sky at the rehearsal epoch.
+        float blue=smoothstep(-.295,-.03,l);
+        float twilight=blue*(1.-smoothstep(-.075,.12,l));
+        float3 indirect=float3(.043,.092,.157)*blue+float3(.001,.002,.006);
+        indirect*=lerp(1.,.19,smoothstep(25.,260.,h)*smoothstep(.86,1.,mu));
+        indirect+=float3(.48,.14,.035)*twilight*pow(saturate(mu),5.)*exp(-z/18.);
+        float3 source=direct*(molecules*pR+aerosol*.9*pM)*12.5+indirect*extinction;
+        radiance+=throughput*source*(1.-segment)/max(extinction,1.e-8);
+        throughput*=segment;
+        if (mid<cloudAt) {
+            skyAtCloud=radiance;
+            airBelowCloud=throughput;
+        }
+    }
+}
+float3 solid=0.;
+if (ground) {
+    float3 normal=normalize(eye+ray*surface);
+    float2 uv=at.Map(normal,Geo.xy);
+    float l=dot(normal,sun);
+    float day=smoothstep(-.105,.16,l);
+    float night=1.-smoothstep(-.14,.012,l);
+    float3 albedo=Texture2DSampleLevel(Albedo,AlbedoSampler,uv,Geo.z).rgb;
+    float city=Texture2DSampleLevel(AirMass,AirMassSampler,uv,Geo.z).r;
+    float3 shadePoint=normalize(R*normal+sun*zCloud/max(.065,l));
+    float2 shadeUV=at.Map(shadePoint,Geo.xy)+Flow.xy;
+    float shadow=Texture2DSampleLevel(AirMass,AirMassSampler,shadeUV,Geo.z).g;
+    float sea=smoothstep(.006,.047,albedo.b-albedo.r);
+    // The close grid is a shifted 20.48 km square in UTM 44N.
+    if (normal.z>.9996) {
+        float2 en=normal.yx*R;
+        float2 grid=.99968565*(en+float2(en.y,-en.x)*.00318594);
+        float2 farUV=float2(16.8283875+grid.x,83.1384562-grid.y)/109.8;
+        float2 border=min(farUV,1.-farUV);
+        float weight=smoothstep(0.,.075,min(border.x,border.y))*(1.-smoothstep(95.,320.,surface));
+        float3 regional=Texture2DSampleLevel(Region,RegionSampler,farUV,clamp(log2(max(.001,surface)*.016),0.,10.)).rgb;
+        albedo=lerp(albedo,regional,weight);
+        sea=lerp(sea,smoothstep(.005,.04,regional.b-regional.r),weight);
+        city*=1.-weight*.86;
+        float2 st=float2(16.8283875+grid.x,11.4584562-grid.y)/20.48;
+        float fade=smoothstep(0.,.095,min(min(st.x,st.y),min(1.-st.x,1.-st.y)));
+        float level=clamp(log2(max(.001,surface)*.082),0.,10.);
+        float3 local=Texture2DSampleLevel(Detail,DetailSampler,st,level).rgb;
+        albedo=lerp(albedo,local,fade);
+        city*=1.-fade;
+        sea=lerp(sea,smoothstep(.005,.04,local.b-local.r),fade);
+    }
+    float3 hue=lerp(float3(1.,.38,.105),float3(1.,.99,.94),day);
+    float3 incident=hue*(2.6*max(0.,l)+day*.23)*(1.-shadow*.67);
+    incident+=float3(.035,.058,.135)*smoothstep(-.32,-.035,l)+.008;
+    float spec=pow(saturate(dot(normal,normalize(sun-ray))),185.);
+    solid=albedo*incident+spec*sea*day*float3(1.1,.92,.73);
+    solid+=float3(2.6,1.29,.48)*city*city*night;
+} else {
+    float disc=smoothstep(.999987,.999991,mu);
+    solid=float3(1.,.96,.87)*(disc*30.+.07*pow(saturate(mu),1600.));
+}
+float3 result=radiance+throughput*solid;
+if (hasCloud) {
+    float3 normal=normalize(eye+ray*cloudAt);
+    float2 uv=at.Map(normal,Geo.xy)+Flow.xy;
+    float sheet=Texture2DSampleLevel(AirMass,AirMassSampler,uv,Geo.z).g;
+    // Fold smaller-scale samples before the polar clamp on the global map.
+    float2 grainUV=frac(uv*float2(13.,7.));
+    grainUV.y=abs(2.*grainUV.y-1.);
+    float detail=Texture2DSampleLevel(AirMass,AirMassSampler,grainUV,Geo.z).g;
+    grainUV=frac(uv*float2(107.,54.));
+    grainUV.y=abs(2.*grainUV.y-1.);
+    float fine=Texture2DSampleLevel(AirMass,AirMassSampler,grainUV,Geo.z).g;
+    float l=dot(normal,sun);
+    float day=smoothstep(-.096,.23,l);
+    float3 colour=lerp(float3(.016,.032,.069),float3(.25,.38,.63),day);
+    colour+=lerp(float3(1.,.32,.12),float3(1.,.98,.94),day)*
+             smoothstep(-.065,.06,l)*(.22+1.3*max(0.,l));
+    float weight=saturate(sheet*1.02+.63*(detail-.49)+.42*(fine-.48));
+    weight*=smoothstep(0.,1.8,cloudQ/(2.*R));
+    float grazing=abs(dot(normal,ray));
+    weight*=smoothstep(.03,.12,grazing);
+    result=lerp(result,skyAtCloud+airBelowCloud*colour*(.59+.48*detail+.24*fine),weight*.95);
+}
+return max(0.,result*Flow.z);
