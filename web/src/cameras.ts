@@ -1,0 +1,181 @@
+import * as T from 'three/webgpu'
+import { local } from './assembly'
+import { Frame } from './coordinates'
+
+export type CameraName='director'|'chase'|'tower'|'remote'|'booster'|'onboard'|'map'
+const axis=new T.Vector3(0,1,0)
+const ease=(x:number)=>T.MathUtils.smoothstep(x,0,1)
+
+export class Cameras {
+  camera=new T.PerspectiveCamera(40,1,.05,45000)
+  map=new T.PerspectiveCamera(41,1,.00000035,10)
+  mode:CameraName='director'
+  yaw=0
+  tilt=0
+  zoom=1
+  constructor(canvas:HTMLCanvasElement) {
+    let drag:number|null=null
+    let x=0,y=0
+    canvas.addEventListener('pointerdown',e=>{
+      canvas.focus()
+      if(drag!==null)return
+      canvas.setPointerCapture(e.pointerId)
+      x=e.clientX;y=e.clientY;drag=e.pointerId
+    })
+    canvas.addEventListener('pointermove',e=>{
+      if(e.pointerId!==drag)return
+      this.move(x-e.clientX,y-e.clientY)
+      x=e.clientX;y=e.clientY
+    })
+    canvas.addEventListener('lostpointercapture',e=>{if(e.pointerId===drag)drag=null})
+    canvas.addEventListener('wheel',e=>{
+      e.preventDefault()
+      this.magnify(Math.exp(Math.sign(e.deltaY)*.12))
+    },{passive:false})
+    canvas.addEventListener('keydown',e=>{
+      switch(e.key) {
+        case 'ArrowLeft':this.move(14,0);break
+        case 'ArrowRight':this.move(-14,0);break
+        case 'ArrowUp':this.move(0,14);break
+        case 'ArrowDown':this.move(0,-14);break
+        case '+':case '=':this.magnify(.85);break
+        case '-':this.magnify(1/.85);break
+        case 'Home':this.reset();break
+        default:return
+      }
+      e.preventDefault()
+    })
+  }
+  reset(){this.yaw=this.tilt=0;this.zoom=1}
+  move(dx:number,dy:number) {
+    this.yaw+=dx*.005
+    this.tilt=T.MathUtils.clamp(this.tilt+dy*.005,-1.1,1.1)
+  }
+  magnify(r:number){this.zoom=T.MathUtils.clamp(this.zoom*r,.52,2.85)}
+  home(elapsed:number) {
+    const c=this.map, portrait=innerWidth<innerHeight
+    c.near=.1
+    c.fov=portrait?48:40
+    c.aspect=innerWidth/innerHeight
+    const lon=1.42+Math.sin(elapsed*.018)*.12+this.yaw
+    const lat=.29+this.tilt*.67
+    const distance=portrait?Math.max(2.45,1.58/c.aspect):2.46
+    c.position.set(Math.cos(lat)*Math.cos(lon),Math.sin(lat),-Math.cos(lat)*Math.sin(lon))
+    c.position.multiplyScalar(1+(distance-1)*this.zoom)
+    c.up.copy(axis)
+    c.lookAt(0,0,0)
+    c.rotateZ(.22)
+    c.setViewOffset(innerWidth,innerHeight,portrait?-.085*innerWidth:-.277*innerWidth,
+      portrait?.21*innerHeight:-.03*innerHeight,innerWidth,innerHeight)
+    c.updateProjectionMatrix()
+  }
+  globe(frame:Frame) {
+    const c=this.map
+    c.near=.1
+    c.clearViewOffset()
+    c.aspect=innerWidth/innerHeight
+    c.fov=43
+    const focus=local(frame.s.r).normalize()
+    const d=Math.max(3.4,3.25/c.aspect)
+    c.position.copy(focus).applyAxisAngle(axis,this.yaw)
+    c.position.applyAxisAngle(c.position.clone().cross(axis).normalize(),this.tilt)
+    c.position.multiplyScalar(1+(d-1)*this.zoom)
+    c.up.copy(axis)
+    c.lookAt(0,0,0)
+    c.updateProjectionMatrix()
+  }
+  place(frame:Frame) {
+    const f=frame.s
+    const c=this.camera
+    c.aspect=innerWidth/innerHeight
+    c.fov=40
+    c.near=.12
+    c.far=65000
+    const air=ease((f.met-1.4)/12)
+    const chase=this.mode==='chase' ? 1:air
+    const short=!(f.attached&4)
+    const capsule=!(f.attached&8)
+    const viewSpan=capsule?7:short?20:53
+    const span=viewSpan*(c.aspect<.8?1.45:1)
+    const offset=new T.Vector3(-.5,.22,1).normalize()
+    const centre=frame.shipPoint([0,0,capsule?36.9:short?30:26.5])
+    const pad=frame.ground
+    let aim=centre.clone()
+    const lens=capsule?23:short?30:42
+    const dirUp=frame.up
+    c.up.copy(dirUp)
+    switch(this.mode) {
+      case 'director': case 'chase': {
+        const observer=pad.clone().add(new T.Vector3(-32,1.7,78))
+        const trajectory=frame.vector(f.v).normalize()
+        if(f.altitude>2000) {
+          const side=trajectory.clone().cross(dirUp).normalize()
+          const distant=side.multiplyScalar(.96).addScaledVector(trajectory,-.36).addScaledVector(dirUp,.32).normalize()
+          offset.lerp(distant,ease((f.altitude-2000)/17000)).normalize()
+        }
+        const distance=span/(1.46*Math.tan(Math.PI*lens/360))
+        c.position.copy(observer).lerp(centre.clone().addScaledVector(offset,distance),chase)
+        if(c.aspect<.8)c.position.z+=43*(1-chase)
+        c.fov=43+(lens-43)*chase
+        break
+      }
+      case 'tower':
+        c.position.copy(pad).add(new T.Vector3(5.5,42.3,-7.8))
+        aim.copy(frame.shipPoint([0,0,38]))
+        c.fov=60
+        c.near=.04
+        break
+      case 'remote':
+        c.position.copy(pad).add(new T.Vector3(-1630,-4,715))
+        c.fov=Math.max(.25,2*Math.atan(span*.73/c.position.distanceTo(aim))*180/Math.PI)
+        c.near=10
+        break
+      case 'booster':{
+        const booster=f.parts[0]
+        if(booster.landed!==null) return false
+        const mount=new T.Vector3(-2.1,9,.8)
+        const location=booster.attached ? frame.shipPoint(booster.station) : frame.point(booster.r)
+        const orientation=booster.attached?frame.ship:frame.orientation(booster.q)
+        c.position.copy(location).add(mount.applyQuaternion(orientation))
+        aim=location.clone().add(new T.Vector3(0,-11,0).applyQuaternion(orientation))
+        c.up.set(0,0,1).applyQuaternion(orientation)
+        c.fov=68;c.near=.04
+        break
+      }
+      case 'onboard':
+        c.position.copy(frame.shipPoint([0,-3.15,37.74]))
+        aim=frame.shipPoint([0,-5.5,21])
+        c.up.set(1,0,0).applyQuaternion(frame.ship)
+        c.fov=65;c.near=.03
+        break
+    }
+    const mount=this.mode==='booster' || this.mode==='onboard' || this.mode==='tower' || this.mode==='remote'
+    const orbit=c.position.clone().sub(aim)
+    if(mount) {
+      c.lookAt(aim)
+      c.rotateY(this.yaw)
+      c.rotateX(this.tilt)
+      c.fov*=this.zoom
+    } else {
+      orbit.applyAxisAngle(dirUp,this.yaw)
+      orbit.applyAxisAngle(orbit.clone().cross(dirUp).normalize(),this.tilt)
+      c.position.copy(aim).addScaledVector(orbit,this.zoom)
+      if(f.releaseTick===null) c.position.y=Math.max(c.position.y,pad.y+1.55)
+      c.lookAt(aim)
+    }
+    c.fov=T.MathUtils.clamp(c.fov,.1,99)
+    c.far=Math.max(c.far,c.position.distanceTo(aim)*1.2)
+    if(c.far>120000)c.near=Math.max(c.near,15)
+    c.updateProjectionMatrix()
+    this.map.clearViewOffset()
+    this.map.position.copy(frame.projectCamera(c.position))
+    // Leave enough depth resolution to separate the atmospheric shell from the
+    // surface in orbit without clipping the ground from a pad-level viewpoint.
+    this.map.near=T.MathUtils.clamp((this.map.position.length()-1)*.22,3.5e-7,.1)
+    this.map.quaternion.copy(c.quaternion)
+    this.map.fov=c.fov
+    this.map.aspect=c.aspect
+    this.map.updateProjectionMatrix()
+    return true
+  }
+}

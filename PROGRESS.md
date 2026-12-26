@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M1 · Fly the live native rehearsal in a browser over a measured Sriharikota coast
+
+Q03, Q08, Q10, Q12, Q14, Q22, Q24, Q26, Q32, Q37. Run `npm --prefix web run flight` and open 127.0.0.1:4174/flight.html. WebGPU, WebGL 2 and mobile viewport passed one held orbit. Real-time launch, save, reload, failed cutoff and restored branch passed. Globe depth fixed. Cross-date median beach difference fell from 77 to 20 m. UE target rules missing at last compile. [Verification](documentation/m1-browser-flight.md).
+
 ## 2026-12-27 · M0 · Share command, replay and lighting state through a portable client boundary
 
 Q06, Q09, Q12, Q24, Q37. CTest 7/7 passed. Native at 30/60/144 Hz matched exactly, 19 loopback transactions matched, corrupt loads preserved live state and the independent solar check passed. Browser worker and UE still untested. [Verification](documentation/m0-session.md).

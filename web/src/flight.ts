@@ -1,0 +1,257 @@
+import './flight.css'
+import {Pilot, type Command} from './pilot'
+import {openWorld} from './world'
+import type {CameraName} from './cameras'
+import {instruments,label,task,time} from './telemetry'
+import {low,selector as $,options,problem,fullscreen} from './platform'
+
+const slot='sitara.rehearsal.1'
+const pilot=new Pilot()
+const manual=options.has('manual')
+const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches
+const canvas=$<HTMLCanvasElement>('canvas')
+const camera=$<HTMLSelectElement>('#camera'),rate=$<HTMLSelectElement>('#rate')
+const drawer=$<HTMLDialogElement>('#drawer'),body=$('#body')
+const hud=$('#hud'),home=$('#home'),primary=$<HTMLButtonElement>('#primary')
+const hidden=(node:HTMLElement,value:boolean)=>{if(node.hidden!==value)node.hidden=value}
+function text(css:string,s:string) {
+  const node=$(css)
+  if(node.textContent!==s)node.textContent=s
+}
+let noticeTimer=0
+function notice(message:unknown) {
+  text('#notice',String(message))
+  $('#notice').hidden=false
+  clearTimeout(noticeTimer)
+  noticeTimer=window.setTimeout(()=>{$('#notice').hidden=true},4200)
+}
+function stored(){
+  try {return localStorage.getItem(slot)}catch{return null}
+}
+
+async function start(){
+  const [world]=await Promise.all([openWorld(canvas),pilot.run('read')])
+  const cameraNames=Array.from(camera.options,x=>x.value as CameraName)
+  const driver=pilot.native?'Native core · Development':'WebAssembly'
+  let onTitle=true,display=true,elapsed=0,fraction=0,busy=false,beginning=false
+  let command:Command|undefined
+  let confirmFault=false
+  let current=''
+  let actions=Promise.resolve()
+  const queue=(action:()=>Promise<unknown>)=>{
+    actions=actions.then(async()=>{await action()}).catch(notice)
+    return actions
+  }
+  const act=(name:Command,value=0)=>queue(()=>pilot.act(name,value))
+  function refresh(){
+    const f=pilot.state
+    if(onTitle)return
+    const turning=world.cameras.mode==='map'
+    text('#met',time(f.met))
+    text('#phase',f.paused?'Paused':f.hold?'Hold':f.phase==='qualifying'?'Orbit check':f.phase)
+    text('#pause',f.paused?'▶':'Ⅱ')
+    $('#pause').setAttribute('aria-label',f.paused?'Resume':'Pause')
+    rate.value=String(f.requested).replace(/^0\./,'.')
+    if(!rate.value)rate.value=String(f.requested)
+    text('#rateNote',f.requested>f.rate&&!f.paused && f.limit>0?'Limited to '+f.rate+'× · '+f.phase:'')
+    const stage=f.releaseTick===null?'Sriharikota':(f.firing&3)?'HS200':(f.attached&4)?'L110-G':(f.attached&8)?'C32-G':'Orbital module'
+    text('#location',turning?'Orbital elements':stage)
+    const dl=instruments(f,turning)
+    if(current!==dl){$('#channels').innerHTML=dl;current=dl}
+    const [title,hint,button,key]=task(f)
+    hidden($('#procedure'),!title||turning)
+    text('#task',title); text('#hint',hint); text('#primary',button??'')
+    hidden(primary,!button)
+    primary.disabled=f.paused
+    command=key
+    const event=Array.from(pilot.events).reverse().find(e=>e.kind!=='rate-requested'&&e.kind!=='paused'&&e.kind!=='resumed')
+    text('#cue',event && f.world-Number(event.tick)/20<15?label(event):'')
+  }
+  pilot.onchange=(_,seek)=>{if(seek)fraction=0;refresh()}
+  function setCamera(name:CameraName) {
+    camera.value=name
+    world.set(name)
+    refresh()
+  }
+  function draw(){
+    world.draw(pilot.state,onTitle,elapsed)
+    if(!onTitle && world.cameras.mode!==camera.value) {
+      camera.value=world.cameras.mode
+      notice('Tracking ended at the surface. Following the crew.')
+    }
+  }
+  async function begin(record?:string|null){
+    if(beginning)return
+    beginning=true
+    try{
+      text('#loading','Preparing Sriharikota…')
+      $('#loading').hidden=false
+      await world.enter()
+      if(record)await pilot.run('restore '+record)
+      else if(!onTitle || pilot.state.tick!=='0' || pilot.state.sequence>0)await pilot.run('reset')
+      display=true;onTitle=false;fraction=0
+      home.hidden=true
+      hud.hidden=false
+      setCamera('director')
+      refresh()
+      draw()
+      canvas.focus({preventScroll:true})
+    } finally {
+      beginning=false;$('#loading').hidden=true
+    }
+  }
+  function open(title:string){
+    text('#headline',title)
+    body.replaceChildren()
+    if(!drawer.open)drawer.showModal()
+  }
+  const paragraph=(message:string)=>{
+    const node=document.createElement('p')
+    node.textContent=message
+    body.append(node)
+  }
+  const option=(title:string,action:()=>void,warning=false)=>{
+    const node=document.createElement('button')
+    node.textContent=title
+    if(warning)node.className='confirm'
+    node.onclick=action
+    body.append(node)
+  }
+  const close=()=>{drawer.close();if(!onTitle)canvas.focus()}
+  function menu(){
+    open('Flight menu')
+    paragraph('Gaganyaan · '+driver+' · '+world.backend+' · '+(low?'Low':'High'))
+    paragraph('The clock keeps its current setting while this menu is open. Use Space to pause before opening it.')
+    option('Return to flight',close)
+    option('Save on this device',()=>queue(async()=>{
+      const {save}=await pilot.run('save')
+      if(!save)throw Error('Unable to save this flight')
+      localStorage.setItem(slot,save)
+      close();notice('Flight saved on this device')
+    }))
+    if(stored())option('Load saved flight',()=>queue(async()=>{await begin(stored());close()}))
+    option('Controls and sources',about)
+    option('Fullscreen',()=>queue(fullscreen))
+    if(pilot.state.releaseTick===null && pilot.state.cutoff===null)option(
+      confirmFault?'Confirm early cutoff at T+550 s':'Test an upper-stage cutoff',()=>{
+        if(!confirmFault){confirmFault=true;menu();return}
+        confirmFault=false
+        close()
+        act('cutoff',550)
+      },confirmFault)
+    option('Restart…',()=>{
+      open('Start again?')
+      paragraph('Unsaved changes will be lost. The saved flight stays on this device.')
+      option('Restart rehearsal',()=>{close();queue(()=>begin())},true)
+      option('Cancel',close)
+    })
+  }
+  function about(){
+    open('About this flight')
+    paragraph('A fictional three-person rehearsal based on ISRO’s Gaganyaan programme and the uncrewed G1 hardware example. Launch timing, steering, masses, winds, service fittings and interiors are reconstructed.')
+    paragraph('Space pauses the world. H holds or releases the count. C changes cameras. Drag or use the arrow keys to orbit. Use + or − to zoom, Home to reset, L for the log and U to hide or show the display. Escape opens the menu.')
+    paragraph('The clock and flight dynamics run at 20 Hz. Time acceleration slows near critical events. A full engine-off turn with both apsides between 380 and 420 km is required for this rehearsal.')
+    paragraph('Earth imagery by NASA Earth Observatory, Reto Stöckli, Robert Simmon and the Black Marble team. Contains modified Copernicus Sentinel data 2026. Cloud patterns and illumination are illustrative. Independent project with no agency endorsement.')
+    for (const [path,title] of [['/sources.json','Reference register'],['/credits.csv','Asset credits'],['/three-LICENSE.txt','Three.js license']]){
+      const link=document.createElement('a')
+      link.href=path;link.target='_blank';link.rel='noopener';link.textContent=title;body.append(link)
+    }
+  }
+  function log(){
+    open('Flight log')
+    const f=pilot.state
+    paragraph('Range time in seconds · '+pilot.events.length+' events · branch '+f.branch)
+    const list=document.createElement('ul')
+    for(const e of pilot.events.slice().reverse()){
+      const li=document.createElement('li'),t=document.createElement('code')
+      t.textContent=(Number(e.tick)/20).toFixed(2)
+      li.append(t,label(e))
+      list.append(li)
+    }
+    body.append(list)
+    if(f.releaseTick!==null) {
+      paragraph('Peak dynamic pressure '+(f.peakQ/1000).toFixed(2)+' kPa · Peak load '+f.peakG.toFixed(2)+' g')
+      for(const part of f.parts)if(part.initial>0)
+        paragraph(part.id+' · '+part.propellant.toFixed(1)+' / '+part.initial.toFixed(1)+' kg remaining')
+    }
+    if(Number(f.tick)>100)option('Branch 5 seconds earlier',()=>queue(async()=>{
+      const old=(await pilot.run('save')).save
+      if(!old)throw Error('Could not preserve the original flight')
+      localStorage.setItem(slot+'.parent',old)
+      const now=pilot.state
+      await pilot.run('branch '+(BigInt(now.tick)-100n)+' '+(now.branch+1))
+      close()
+    }))
+    if(localStorage.getItem(slot+'.parent'))option('Return to original branch',()=>queue(async()=>{
+      await begin(localStorage.getItem(slot+'.parent'));close()
+    }))
+  }
+
+  $('#begin').onclick=()=>queue(()=>begin())
+  $('#resume').onclick=()=>queue(()=>begin(stored()))
+  $('#resume').hidden=!stored()
+  $('#menu').onclick=()=>{confirmFault=false;menu()}
+  $('#about').onclick=about
+  $('#log').onclick=log
+  $('#close').onclick=close
+  $('#pause').onclick=()=>act(pilot.state.paused?'resume':'pause')
+  primary.onclick=()=>{if(command)act(command)}
+  camera.onchange=()=>{setCamera(camera.value as CameraName);canvas.focus()}
+  rate.onchange=()=>{act('rate',Number(rate.value));canvas.focus()}
+  addEventListener('keydown',e=>{
+    if(drawer.open || onTitle || e.repeat)return
+    const key=e.key.toLowerCase()
+    if(key==='escape'){e.preventDefault();confirmFault=false;menu();return}
+    if(e.target instanceof HTMLSelectElement || (e.target instanceof HTMLButtonElement && (key==='enter'||key===' ')))return
+    if(key===' '){e.preventDefault();act(pilot.state.paused?'resume':'pause')}
+    else if(key==='h'&&pilot.state.phase==='countdown')act(pilot.state.hold?'release':'hold')
+    else if(key==='enter'&&command&&!primary.disabled)act(command)
+    else if(key==='c')setCamera(cameraNames[(cameraNames.indexOf(world.cameras.mode)+1)%cameraNames.length])
+    else if(key==='l')log()
+    else if(key==='u'){display=!display;hud.hidden=!display}
+  })
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden && !onTitle && !pilot.state.paused && !manual)act('pause')
+  })
+  addEventListener('pagehide',()=>pilot.close(),{once:true})
+  text('#build',driver+' · '+world.backend)
+  const lab=$<HTMLAnchorElement>('#explore')
+  lab.href='/'+(low?'?quality=low':'')
+  $('#loading').hidden=true;home.hidden=false
+  draw()
+  let previous=performance.now()
+  function animate(now:number) {
+    const seconds=Math.max(0,Math.min(.25,(now-previous)*.001))
+    previous=now
+    if(onTitle && motion)elapsed+=seconds
+    const f=pilot.state
+    if(!onTitle && !beginning && !manual && f.rate>0 && !document.hidden){
+      fraction+=seconds*20*f.rate
+      if(!busy && fraction>=1){
+        const amount=Math.min(1200,Math.floor(fraction))
+        fraction-=amount
+        busy=true
+        const oldRate=f.rate
+        pilot.advance(amount).then(reply=>{
+          if(reply.state.rate!==oldRate)fraction=0
+        }).catch(problem).finally(()=>{busy=false})
+      }
+    }
+    draw()
+    requestAnimationFrame(animate)
+  }
+  if(!manual)requestAnimationFrame(animate)
+  window.advanceTime=async ms=>{
+    await actions
+    if(!onTitle && ms>0 && !pilot.state.paused)await pilot.advance(Math.round(ms/50),0)
+    else if(onTitle && motion)elapsed+=ms/1000
+    draw()
+  }
+  window.render_game_to_text=()=>JSON.stringify({
+    state:pilot.state,backend:world.backend,driver,mode:onTitle?'title':world.cameras.mode,
+    basis:'ECI metres with north +Z. Render positions are east, up, south relative to the active mass centre.',
+    resolution:[canvas.width,canvas.height],cm:world.position('CM'),west:world.position('HS.1'),
+    events:pilot.events.slice(-6),task:task(pilot.state).slice(0,3)
+  })
+}
+start().catch(problem)

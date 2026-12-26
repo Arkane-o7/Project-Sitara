@@ -1,13 +1,21 @@
 # SITARA
 ### Sriharikota to orbit and home
 
-An independent, single-player spaceflight simulator of India's Gaganyaan programme. **Sitara** is a working title. The engineering preview is interactive. The first playable launch is in development.
+An independent, single-player spaceflight simulator of India's Gaganyaan programme. **Sitara** is a working title. An early browser rehearsal is playable using the native solver on this computer.
+
+## Fly to orbit
+
+After building the native, Blender and web files below, run `npm --prefix web run flight` from the project folder. Open [the live rehearsal](http://127.0.0.1:4174/flight.html) or [WebGL 2 Low](http://127.0.0.1:4174/flight.html?quality=low&backend=gl). This local development server uses one C++ process per active tab.
+
+Select **Begin mission**, then press Enter three times to board, confirm readiness and start the countdown. Use H to hold and release, Space to pause, C to cycle cameras, L for the log, U to hide the display and Escape to save or test an early cutoff. Select 1000× for fast coast. The clock slows near critical events. Watch the boosters separate, follow the orbital module through circularization and choose **Orbit map** during the final coast.
+
+See the [test results and limitations](documentation/m1-browser-flight.md). The browser currently uses a boarding shortcut, external cameras and silent development art. Walking, crew interaction, return flight and the desktop build are in progress.
 
 ## Inspect the vehicle and orbit
 
 From the repository root run `npm --prefix web run preview` after building once, then open [the local preview](http://127.0.0.1:4173/). Try **Cryogenic stage → Section**. Drag the cut, flip it and reset. Under **Orbit test**, select **¼ orbit** to inspect the recorded numerical result. Drag to orbit, scroll to zoom or focus the canvas and use arrows, +/−, Home and F. The [forced WebGL 2 low mode](http://127.0.0.1:4173/?backend=gl&quality=low) uses the same data.
 
-For a fresh build run the native and Blender commands below first. Use Node 22.23.1 with npm, Python and curl. The first assembly of the web data fetches and verifies two [NASA layers](research/earth.md). The built preview needs no internet connection for play.
+For a fresh build run the native and Blender commands below first. Use Node 22.23.1 with npm, Python, curl and ImageMagick 7. The first assembly of the web data fetches and verifies two [NASA layers](research/earth.md) and four [Sentinel-2 blocks](documentation/m1-browser-flight.md). The built preview needs no internet connection for play.
 
 ```sh
 npm --prefix web ci
@@ -33,7 +41,7 @@ The build also validates [mission data and mechanics](documentation/m0-mechanics
 
 ## Fly the headless rehearsal
 
-After the native build, run `python3 tests/ascent.py build/native/ascent artifacts/flight`. Inspect `nominal.csv` and `nominal.log` there, or run `build/native/ascent --hold --interval 30`. Use `--cutoff 550` to demonstrate a shortfall. Time and mission elapsed time are seconds, vectors are inertial SI, pitch and inclination are degrees and apsides are metres above the spherical datum. See [flight and sensitivity results](documentation/m1-ascent.md). The interactive client still shows the recorded ideal test.
+After the native build, run `python3 tests/ascent.py build/native/ascent artifacts/flight`. Inspect `nominal.csv` and `nominal.log` there, or run `build/native/ascent --hold --interval 30`. Use `--cutoff 550` to demonstrate a shortfall. Time and mission elapsed time are seconds, vectors are inertial SI, pitch and inclination are degrees and apsides are metres above the spherical datum. See [flight and sensitivity results](documentation/m1-ascent.md).
 
 ## Build the original vehicle and pad
 

@@ -1,6 +1,7 @@
 """Assemble checked client inputs, fetching missing Earth layers if necessary."""
 from pathlib import Path
 from earth_data import layers
+from site_data import prepare
 from storage import check_space
 import shutil
 import subprocess
@@ -19,6 +20,7 @@ def run(*args):
 run(sys.executable,"tests/asset.py","build/assets")
 run(sys.executable,"tests/orbit.py",native("orbit"),"--trace",public/"orbit.csv")
 run(native("clouds"),public/"clouds.bin")
+prepare(public)
 for path in [*layers(),*(root/"build/assets").glob("*.glb"),root/"build/assets/assembly.json"]:
     shutil.copyfile(path,public/path.name)
 shutil.copyfile(root/"assets/credits.csv",public/"credits.csv")

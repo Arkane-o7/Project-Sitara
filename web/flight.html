@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+ <meta name="theme-color" content="#070c14">
+ <link rel="icon" href="/src/mark.svg">
+ <title>SITARA · Gaganyaan</title>
+</head>
+<body>
+ <canvas tabindex="0" aria-label="Flight view. Drag or use arrows to look around, plus or minus to zoom, Home to reset."></canvas>
+ <div id="loading" role="status"><img src="/src/mark.svg" alt=""> Preparing the Earth…</div>
+ <main id="home" hidden>
+  <div class="stamp"><img src="/src/mark.svg" alt=""><span>INDIA &nbsp;/&nbsp; HUMAN SPACEFLIGHT</span></div>
+  <section>
+   <p class="kicker"><span>01</span> Gaganyaan <i></i> Crewed rehearsal</p>
+   <h1>SITARA</h1>
+   <p class="intro">From Sriharikota to low Earth orbit.</p>
+   <div class="actions">
+    <button id="resume" class="bright" hidden>Resume</button>
+    <button id="begin" class="bright">Begin mission <b aria-hidden="true">→</b></button>
+    <a class="plain" id="explore" href="/">Explore vehicle</a>
+   </div>
+  </section>
+  <footer><span id="build"></span><button id="about">About this flight</button></footer>
+ </main>
+ <main id="hud" hidden>
+  <header>
+   <button id="menu" aria-label="Flight menu" title="Flight menu · Escape"><img src="/src/mark.svg" alt=""><span>SITARA</span></button>
+   <div class="clock"><time id="met"></time><span id="phase"></span></div>
+   <div class="controls">
+    <button id="pause" title="Pause or resume · Space" aria-label="Pause">Ⅱ</button>
+    <select id="rate" aria-label="Requested time rate">
+     <option value=".01">.01×</option><option value=".25">.25×</option><option selected value="1">1×</option>
+     <option value="5">5×</option><option value="10">10×</option><option value="50">50×</option>
+     <option value="500">500×</option><option value="1000">1000×</option>
+    </select>
+   </div>
+  </header>
+  <div id="rateNote"></div>
+  <section id="instruments">
+   <p class="kicker" id="location"></p>
+   <dl id="channels"></dl>
+  </section>
+  <section id="procedure">
+   <span class="kicker" id="task"></span>
+   <div id="hint"></div>
+   <button class="bright" id="primary"></button>
+  </section>
+  <footer>
+   <select id="camera" aria-label="Camera">
+    <option value="director">Director</option><option value="chase">Chase</option>
+    <option value="tower">Tower</option><option value="remote">Remote</option>
+    <option value="booster">Booster</option><option value="onboard">Onboard</option>
+    <option value="map">Orbit map</option>
+   </select>
+   <span id="cue" role="status" aria-live="polite"></span>
+   <button id="log">Flight log</button>
+  </footer>
+ </main>
+ <div id="notice" role="status" hidden></div>
+ <dialog id="drawer" aria-labelledby="headline">
+  <div class="bar"><h2 id="headline"></h2><button id="close" aria-label="Close">×</button></div>
+  <div id="body"></div>
+ </dialog>
+ <script type="module" src="/src/flight.ts"></script>
+</body>
+</html>

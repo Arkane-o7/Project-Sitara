@@ -1,0 +1,50 @@
+import type {Snapshot,FlightEvent,Command} from './pilot'
+const fixed=(n:number,d=1)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})
+const labels:Record<string,string>={
+  'crew-seated':'Crew seated','cabin-ready':'Cabin ready','count-start':'Count started',
+  hold:'Countdown on hold',resume:'Count resumed','arm-moving':'Arm retracting','arm-clear':'Arm clear',
+  ignition:'HS200 ignition',release:'Liftoff','core-start':'L110-G ignition','solid-cutoff':'HS200 burnout',
+  'booster-release':'Boosters separated','escape-release':'Escape system released',
+  'core-cutoff':'Core shutdown','core-release':'Core separated','upper-start':'C32-G ignition',
+  'upper-cutoff':'Upper stage shutdown','module-release':'Orbital module released',coasting:'Transfer coast',
+  'service-start':'Circularization burn','service-cutoff':'Service engines off','coast-test':'Coast test started',
+  'orbit-certified':'Orbit verified','early-cutoff':'Early upper-stage cutoff','surface-intersection':'Orbit intersects Earth',
+  'cutoff-armed':'Upper-stage cutoff scheduled','rate-requested':'Time rate set',paused:'World paused',resumed:'World running'
+}
+export function label(e:FlightEvent){return labels[e.kind]??e.kind.replaceAll('-',' ')}
+export function time(t:number) {
+  const a=Math.floor(Math.abs(t)), two=(n:number)=>String(n).padStart(2,'0')
+  return 'T'+(t<0?'−':'+')+[Math.floor(a/3600),Math.floor(a/60)%60,a%60].map(two).join(':')
+}
+export function task(f:Snapshot):[string,string,string?,Command?]{
+  switch(f.phase){
+    case 'pad':
+      if(!f.boarded)return ['Second launch pad','Bring all three crew members aboard and secure their restraints.','Board crew','board']
+      if(!f.checked)return ['Crew seated','Confirm the cabin is ready for the countdown.','Confirm ready','ready']
+      return ['Ready for count','The crew arm will retract during the 60-second count.','Start countdown','count']
+    case 'countdown':
+      if(f.hold)return ['Count on hold','Range time is advancing. The crew arm and countdown are held.','Release hold','release']
+      return ['Count running',f.arm===1?'Arm clear. Monitor for ignition.':f.arm>0?'Crew arm retracting.':'Hold at any time before ignition.','Hold count','hold']
+    case 'transfer':return ['Transfer orbit','The module is coasting toward apogee. The service engines will raise perigee.']
+    case 'circularizing':return ['Service module','A finite burn is raising the low point of the orbit.']
+    case 'qualifying':return ['Orbit check',fixed(f.turns*100,1)+'% of one unpowered revolution. Both apsides must remain within 380–420 km.']
+    case 'orbit':return ['Orbit verified','One full unpowered turn. Apsides stayed between '+fixed(f.coastMin!/1000)+' and '+fixed(f.coastMax!/1000)+' km.']
+    case 'failed':return ['Orbit missed',f.intersects?'The predicted path intersects Earth. Altitude alone cannot establish orbit.':f.cause.replaceAll('-',' ')]
+    case 'scrub':return ['Count scrubbed','The launch was cancelled.']
+    default:return ['','']
+  }
+}
+export function instruments(f:Snapshot,globe:boolean) {
+  const channels=[
+    [f.releaseTick===null?'Altitude · sphere':'Altitude · sphere',f.altitude<1000?fixed(f.altitude):fixed(f.altitude/1000,2),f.altitude<1000?'m':'km'],
+    ['Speed · inertial',fixed(f.speed),'m/s']
+  ]
+  if(globe || ['transfer','qualifying','orbit','circularizing','failed'].includes(f.phase)){
+    channels.push(['Perigee',fixed(f.perigee/1000),'km'],['Apogee',f.apogee===null?'—':fixed(f.apogee/1000),'km'],
+      ['Inclination',f.inclination===null?'—':fixed(f.inclination*180/Math.PI,2),'°'],
+      ['Period',!f.period||f.intersects?'—':fixed(f.period/60,2),'min'])
+  }else if(f.phase==='ascent'){
+    channels.push(['Dynamic pressure',fixed(f.dynamic/1000,2),'kPa'],['Proper load',fixed(f.proper/9.80665,2),'g'])
+  } else channels.push(['Stack mass',fixed(f.mass/1000),'t'])
+  return channels.map(([key,value,unit])=>'<div><dt>'+key+'</dt><dd>'+value+' <span>'+unit+'</span></dd></div>').join('')
+}

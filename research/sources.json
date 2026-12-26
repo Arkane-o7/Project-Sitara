@@ -430,5 +430,50 @@
     "supports": "Independent approximate geometric altitude check.",
     "limit": "Simplified annual series, refraction excluded.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A07",
+    "publisher": "European Commission",
+    "title": "Sentinel legal notice",
+    "url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice",
+    "supports": "Use and modification of Sentinel data with the prescribed credit on p. 2.",
+    "limit": "No endorsement. Does not cover third-party assets or DEM.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A08",
+    "publisher": "Copernicus via Element 84",
+    "title": "S2B 44PMA · 19 May 2026",
+    "url": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_44PMA_20260519_0_L2A",
+    "supports": "Clear local 10 m true-colour site layer and beach proxy.",
+    "limit": "Whole-tile cloud fraction differs from local crop. Seasonal surface, no vertical data.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A09",
+    "publisher": "Copernicus via Element 84",
+    "title": "S2C 44PMA · 15 December 2025",
+    "url": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2C_44PMA_20251215_0_L2A",
+    "supports": "Held-out beach and pad appearance.",
+    "limit": "Clouds over inland and sea. Distinct observation using the same processing family.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A10",
+    "publisher": "Copernicus Data Space",
+    "title": "GLO-30 surface model",
+    "url": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM",
+    "supports": "Regional surface height check in EGM2008.",
+    "limit": "Reference only. Vegetation and structures included. No deck elevation inferred.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A11",
+    "publisher": "Element 84",
+    "title": "Sentinel-2 Cloud-Optimized GeoTIFFs",
+    "url": "https://registry.opendata.aws/sentinel-2-l2a-cogs/",
+    "supports": "Public COG storage and scene metadata, accessed 2026-12-27.",
+    "limit": "Trust only reviewed products and pinned bytes.",
+    "reviewed": "2026-12-27"
   }
 ]

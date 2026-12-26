@@ -28,7 +28,7 @@ Start with the [reference guide](research/reference-guide.md) for models, photog
 | G16 | [ISRO · VSSC assembly EOI, p. 13](https://www.isro.gov.in/media_isro/pdf/Tenders/2024/EOI6155.pdf#page=13) | Launcher interfaces and SSNC from vehicle drawing. | Reference LVM3. No direct proposal of G1 interfaces. |
 | G17 | [ISRO · LVM3-M6 film](https://www.isro.gov.in/ISRO_EN/Mission_LVM3M6_Liftoff_video.html) | Pad and onboard views with launch clock. | Edited clips and different vehicle. |
 | G18 | [ISRO · LVM3-M6 brochure, pp. 2–3](https://www.isro.gov.in/media_isro/pdf/LVM3M6/LVM3M6_Brochure_201225.pdf) | Stage data and selected flight events. | Context and sensitivity comparison only. |
-| G19 | [ISRO · Launch services](https://www.isro.gov.in/launchservices.html) | FLP and SLP site coordinates. | Published locations, pending image cross-check. |
+| G19 | [ISRO · Launch services](https://www.isro.gov.in/launchservices.html) | FLP and SLP site coordinates. | Published locations. Compared with A08 and A09 at regional scale. |
 | G20 | [ISRO · SMPS tests](https://www.isro.gov.in/ISRO_EN/Successful_hot_tests_Gaganyaan_SMPS.html) | LAM and RCS counts and ratings. | July 2025 test description. |
 | G21 | [ISRO · CE20 E13](https://www.isro.gov.in/CE20_E13_Engine_Hot_Test_for_22t_Thrust_Qualification.html) | C32 context and test envelope. | G1 profile unknown. |
 | G22 | [ISRO LPSC · Propulsion systems](https://www.lpsc.gov.in/propulsionsystems.html) | L110 high thrust, C32 load and 440 N apogee motor sections. | Family data. Gaganyaan operating points unreported. |
@@ -68,6 +68,11 @@ For the analytic test, take P01's Earth gravitational parameter of 398600.435507
 
 | ID | Primary source | What to use | Limit |
 | --- | --- | --- | --- |
+| A07 | [European Commission · Sentinel legal notice](https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice) | Use and modification of Sentinel data with the prescribed credit on p. 2. | No endorsement. Does not cover third-party assets or DEM. |
+| A08 | [Copernicus via Element 84 · S2B 44PMA · 19 May 2026](https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_44PMA_20260519_0_L2A) | Clear local 10 m true-colour site layer and beach proxy. | Whole-tile cloud fraction differs from local crop. Seasonal surface, no vertical data. |
+| A09 | [Copernicus via Element 84 · S2C 44PMA · 15 December 2025](https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2C_44PMA_20251215_0_L2A) | Held-out beach and pad appearance. | Clouds over inland and sea. Distinct observation using the same processing family. |
+| A10 | [Copernicus Data Space · GLO-30 surface model](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM) | Regional surface height check in EGM2008. | Reference only. Vegetation and structures included. No deck elevation inferred. |
+| A11 | [Element 84 · Sentinel-2 Cloud-Optimized GeoTIFFs](https://registry.opendata.aws/sentinel-2-l2a-cogs/) | Public COG storage and scene metadata, accessed 2026-12-27. | Trust only reviewed products and pinned bytes. |
 | T01 | [Epic · macOS development requirements](https://dev.epicgames.com/documentation/en-us/unreal-engine/macos-development-requirements-for-unreal-engine) | Match the installed engine, Xcode and macOS. Check rendering feature support. | Version-dependent. |
 | T02 | [Epic · Large World Coordinates](https://dev.epicgames.com/documentation/en-us/unreal-engine/large-world-coordinates-in-unreal-engine-5) | Coordinate precision across engine subsystems. | Test GPU and particles at scale. |
 | T03 | [Epic · Scalability](https://dev.epicgames.com/documentation/en-us/unreal-engine/scalability-reference-for-unreal-engine) | Scalable rendering groups and resolution controls. | Measure in packaged builds. |
