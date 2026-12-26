@@ -1,0 +1,53 @@
+"""Read the native packet independently, checking handedness and scale."""
+from pathlib import Path
+import struct
+import sys
+
+base=Path(sys.argv[1]) if len(sys.argv)>1 else Path('desktop/Content/FlightData')
+for stem in ['vehicle','vehicle-low','pad','pad-low','rig']:
+    source=(base/(stem+'.strm')).read_bytes()
+    offset=0
+    def read(fmt):
+        global offset
+        data=struct.unpack_from('<'+fmt,source,offset)
+        offset+=struct.calcsize('<'+fmt)
+        return data
+
+    magic,version,n,count=read('4sIII')
+    assert magic==b'STRM' and version==2 and n>=1
+    def label():
+        return read(f"{read('H')[0]}s")[0].decode()
+    anchors={}
+    for i in range(count):
+        key=label()
+        assert key not in anchors
+        anchors[key]=read('3f')
+    def check_anchor(key, point):
+        assert max(abs(x-y) for x,y in zip(anchors[key],point))<.001
+    if stem=='rig':
+        check_anchor('CAL.socket',(200,100,300))
+    if stem.startswith('vehicle'):
+        check_anchor('HS.1.camera',(0,-180,2100))
+        check_anchor('HS.2.nozzle',(0,0,0))
+        check_anchor('LC.nozzle1',(-89,0,125))
+        check_anchor('LC.nozzle2',(89,0,125))
+    if stem.startswith('pad'):
+        check_anchor('ARM.crossing',(-440,0,0))
+        check_anchor('SLP.towerCam',(-337,353,4170))
+    bounds={}
+    for section in range(n):
+        part,surface,mat=[label() for i in range(3)]
+        x,y,z,*rest,size,ni=read('3f6fII')
+        points=[read('6f') for i in range(size)]
+        idx=read(f'{ni}I')
+        assert max(idx)<size and ni%3==0
+        bounds.setdefault(part,[]).extend((x+a,y+b,z+c) for a,b,c,*_ in points)
+        if part=='HS.1':assert abs(y+392)<1e-4 and x==0
+        if part=='ARM':assert x==800 and abs(z-3753)<1e-3
+        if part=='SLP':assert x==1100 and y==0
+    assert offset==len(source)
+    if stem.startswith('vehicle'):
+        assert set(bounds)=={'HS.1','HS.2','CY','LC','ES','SM','CM'}
+        heights=[u for group in bounds.values() for _,_,u in group]
+        assert abs(max(heights)-min(heights)-5300)<.005
+    print(stem,n,'sections,',count,'local sockets. UE frame and byte counts passed.')

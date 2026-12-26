@@ -1,0 +1,83 @@
+"""Build or run a local Unreal development client. UE_ROOT is the parent of Engine."""
+from pathlib import Path
+import argparse
+import os
+import platform
+import shutil
+import subprocess
+import sys
+import time
+from storage import ROOT,check_space
+
+PROJECT=ROOT/"desktop/Sitara.uproject"
+OUT=ROOT/"artifacts/ue"
+
+
+def run(*args, **kwargs):
+    subprocess.run(args, cwd=ROOT, check=True, **kwargs)
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--build",action="store_true",help="build SitaraEditor and exit")
+    parser.add_argument("--probe",action="store_true",help="capture actual game frames and compare the solver")
+    parser.add_argument("--keys",action="store_true",help="exercise the Unreal player controller")
+    parser.add_argument("--low",action="store_true",help="use the lower detail exports")
+    parser.add_argument("--rig",action="store_true",help="show the scale rig at startup")
+    args=parser.parse_args()
+    mac=sys.platform=="darwin"
+    if not mac and sys.platform!="win32":
+        parser.error("Use a Mac or Windows Unreal installation.")
+    base=Path("/Users/Shared") if mac else Path(os.environ.get("ProgramFiles","C:/Program Files"))
+    ue=Path(os.environ.get("UE_ROOT",str(base/"Epic Games"/"UE_5.9"))).expanduser()
+    engine=ue/"Engine"
+    batch=engine/"Build/BatchFiles"
+    name="Mac" if mac else "Win64"
+    editor=engine/"Binaries"/name/("UnrealEditor.app/Contents/MacOS/UnrealEditor" if mac else "UnrealEditor.exe")
+    out=OUT/("keys" if args.keys else "low" if args.low else "high")
+    if not editor.is_file():
+        parser.error("Install UE 5.9 or set UE_ROOT to the directory containing Engine.")
+    if args.build:
+        check_space(PROJECT.parent,extra=4_000_000_000)
+        if mac:
+            script=("bash",batch/"Mac/Build.sh")
+            arch=["-architecture="+("arm64" if platform.machine()=="arm64" else "x86_64")]
+        else:
+            script=(batch/"Build.bat",)
+            arch=[]
+        run(*script,"SitaraEditor",name,"Development","-Project="+str(PROJECT),
+            "-NoHotReload","-NoEngineChanges",*arch,"-MaxParallelActions=6","-NoUBA")
+        return
+    if not os.access(editor,os.X_OK):
+        parser.error("UnrealEditor is present but not executable. Wait for the installation to finish.")
+    if not (PROJECT.parent/"Content/FlightData/rig.strm").is_file():
+        parser.error("Prepare the game assets with python3 tools/desktop_data.py first.")
+    check_space(out,extra=8_000_000_000)
+    out.mkdir(exist_ok=True,parents=True)
+    flags=["-game","-windowed","-ResX=1280","-ResY=720","-NoLiveCoding","-NoScreenMessages","-nosplash"]
+    if args.low:
+        flags.append("-SitaraLow")
+    if args.rig:
+        flags.append("-SitaraRig")
+    if not args.probe and not args.keys:
+        run(editor,PROJECT,*flags)
+        return
+    logfile=out/"probe.log"
+    start=time.time()-1
+    with logfile.open("w") as f:
+        run(editor,PROJECT,*flags,"-unattended","-NoSound","-SitaraKeys" if args.keys else "-SitaraProbe","-stdout","-FullStdOutLogOutput",
+            "-abslog="+str(out/"game.log"),stdout=f,stderr=subprocess.STDOUT)
+    run(sys.executable,"tests/desktop_input.py" if args.keys else "tests/parity.py",logfile)
+    if not args.keys:
+        run(sys.executable,"tests/desktop_mesh.py",logfile)
+    for i in ([0,5,7] if args.keys else range(11)):
+        name=("input" if args.keys else "sitara")+f"-{i:02}.png"
+        source=ROOT/"desktop/Saved/Screenshots"/name
+        if source.stat().st_mtime<start or source.stat().st_size<1000:
+            raise ValueError("Stale or invalid capture "+name)
+        shutil.copyfile(source,out/name)
+    print("Inspect the game captures in",out)
+
+
+if __name__=="__main__":
+    main()

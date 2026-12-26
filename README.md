@@ -1,24 +1,39 @@
 # SITARA
 ### Sriharikota to orbit and home
 
-An independent, single-player spaceflight simulator of India's Gaganyaan programme. **Sitara** is a working title. An early browser rehearsal is playable using the native solver on this computer.
+An independent, single-player spaceflight simulator of India's Gaganyaan programme. **Sitara** is a working title. The early flight rehearsal runs in Unreal on Mac and locally in a browser using the same C++ flight model.
 
-## Fly to orbit
+## Fly on Mac
 
-After building the native, Blender and web files below, run `npm --prefix web run flight` from the project folder. Open [the live rehearsal](http://127.0.0.1:4174/flight.html) or [WebGL 2 Low](http://127.0.0.1:4174/flight.html?quality=low&backend=gl). This local development server uses one C++ process per active tab.
+From this project folder run `python3 tools/desktop.py`. Try C for a view across the crew arm. Press Enter three times to board, confirm and start the countdown. H holds or releases, Space pauses, 1/2/3 request 1×, 10× and 1000×. Drag or use the arrow keys to orbit. The wheel zooms. Tab hides the overlay and R toggles the calibration rig. Command-Q exits. Use `--low` for the reduced detail assets. Initial engine startup may take several minutes.
+
+This is an Unreal 5.9 development game, with an unlit background and placeholder lighting. See [client checks](documentation/m0-desktop.md). For a fresh build, prepare the native library and Blender packs below first. Install Unreal 5.9, Xcode and its matching Metal toolchain separately. The default location is the Epic Games folder in Shared. Set `UE_ROOT` to the folder containing Engine for a different installation.
+
+```sh
+python3 tools/desktop_data.py
+python3 tools/desktop.py --build
+python3 tools/desktop.py
+```
+
+## Fly in the browser
+
+After preparing the web build below, run `npm --prefix web run preview`. Open [the live rehearsal](http://127.0.0.1:4173/flight.html) or [WebGL 2 Low](http://127.0.0.1:4173/flight.html?quality=low&backend=gl). WebAssembly runs on your machine. For a native comparison only, `npm --prefix web run flight` serves [the bridge](http://127.0.0.1:4174/flight.html) with one C++ process per active tab. The two ports have separate browser save slots.
 
 Select **Begin mission**, then press Enter three times to board, confirm readiness and start the countdown. Use H to hold and release, Space to pause, C to cycle cameras, L for the log, U to hide the display and Escape to save or test an early cutoff. Select 1000× for fast coast. The clock slows near critical events. Watch the boosters separate, follow the orbital module through circularization and choose **Orbit map** during the final coast.
 
-See the [test results and limitations](documentation/m1-browser-flight.md). The browser currently uses a boarding shortcut, external cameras and silent development art. Walking, crew interaction, return flight and the desktop build are in progress.
+See the [test results and limitations](documentation/m1-browser-flight.md). The browser currently uses a boarding shortcut, external cameras and silent development art. Walking, crew interaction and return flight are in progress.
 
 ## Inspect the vehicle and orbit
 
 From the repository root run `npm --prefix web run preview` after building once, then open [the local preview](http://127.0.0.1:4173/). Try **Cryogenic stage → Section**. Drag the cut, flip it and reset. Under **Orbit test**, select **¼ orbit** to inspect the recorded numerical result. Drag to orbit, scroll to zoom or focus the canvas and use arrows, +/−, Home and F. The [forced WebGL 2 low mode](http://127.0.0.1:4173/?backend=gl&quality=low) uses the same data.
 
-For a fresh build run the native and Blender commands below first. Use Node 22.23.1 with npm, Python, curl and ImageMagick 7. The first assembly of the web data fetches and verifies two [NASA layers](research/earth.md) and four [Sentinel-2 blocks](documentation/m1-browser-flight.md). The built preview needs no internet connection for play.
+For a fresh build run the native and Blender commands below first. Use Node 22.23.1 with npm, Python, curl, ImageMagick 7 and an active Emscripten 7.0.5 shell. In this checkout run `source .local/emsdk/emsdk_env.sh` in the build shell to enable the local SDK. A fresh checkout needs its own SDK installation. The first assembly of the web data fetches and verifies two [NASA layers](research/earth.md) and four [Sentinel-2 blocks](documentation/m1-browser-flight.md). The built preview needs no internet connection for play.
 
 ```sh
 npm --prefix web ci
+emcmake cmake -S simulation -B build/wasm -DCMAKE_BUILD_TYPE=Release
+cmake --build build/wasm -j4
+ctest --test-dir build/wasm --output-on-failure
 python3 tools/web_data.py
 npm --prefix web run build
 npm --prefix web run preview

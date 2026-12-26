@@ -1,0 +1,62 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/GameModeBase.h"
+#include "GameFramework/HUD.h"
+#include "SitaraMode.generated.h"
+
+class ACameraActor;
+class UProceduralMeshComponent;
+class UStaticMeshComponent;
+struct si_session;
+class FJsonObject;
+
+UCLASS()
+class SITARA_API ASitaraMode final : public AGameModeBase
+{
+    GENERATED_BODY()
+
+public:
+    ASitaraMode();
+    virtual void StartPlay() override;
+    virtual void Tick(float DeltaSeconds) override;
+    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+    TSharedPtr<FJsonObject> State;
+    FString Feedback;
+    bool bShowRig = false;
+    bool bShowHud = true;
+
+private:
+    UPROPERTY() TObjectPtr<ACameraActor> Camera;
+    UPROPERTY() TObjectPtr<AActor> Display;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> GaugePoint;
+    UPROPERTY() TMap<FString,TObjectPtr<UProceduralMeshComponent>> Meshes;
+    TMap<FString,FVector> Pivots;
+    TMap<FString,FVector> Sockets;
+    si_session* Session = nullptr;
+    double Budget = 0;
+    double Azimuth = 194;
+    double Elevation = -14;
+    double Zoom = 1;
+    int32 View = 0;
+    int32 ProbeFrame = 0;
+    uint32 LastEvent = 0;
+    bool bProbe = false;
+    bool bKeys = false;
+    bool bLow = false;
+    bool LoadPack(const FString& Pack);
+    void Sync();
+    void Present();
+    void Input(float Seconds);
+    void Probe();
+    void ExerciseControls();
+    bool Issue(uint32 Action,double Value = 0);
+};
+
+UCLASS()
+class SITARA_API ASitaraHUD final : public AHUD
+{
+    GENERATED_BODY()
+public:
+    virtual void DrawHUD() override;
+};

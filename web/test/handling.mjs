@@ -2,7 +2,7 @@ import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 
-const base=process.env.BASE??'http://127.0.0.1:4174'
+const base=process.env.BASE??'http://127.0.0.1:4173'
 const out=process.env.ART??'../artifacts/flight/web'
 await mkdir(out,{recursive:true})
 const browser=await chromium.launch({channel:'chrome',headless:true})

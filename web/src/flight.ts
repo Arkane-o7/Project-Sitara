@@ -251,7 +251,8 @@ async function start(){
     state:pilot.state,backend:world.backend,driver,mode:onTitle?'title':world.cameras.mode,
     basis:'ECI metres with north +Z. Render positions are east, up, south relative to the active mass centre.',
     resolution:[canvas.width,canvas.height],cm:world.position('CM'),west:world.position('HS.1'),
-    events:pilot.events.slice(-6),task:task(pilot.state).slice(0,3)
+    arm:world.position('ARM'),events:options.has('probe')?pilot.events:pilot.events.slice(-6),
+    task:task(pilot.state).slice(0,3)
   })
 }
 start().catch(problem)

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added Mac Unreal flight and in-browser WebAssembly, movable calibration and controller tests, matched native event and pose checks and long recording support. [Review](documentation/m0-desktop.md).
+
 - Reconstructed the Second Launch Pad, including four protection towers, lift, launch mount and two moving arms. Corrected the obstructed inspection view. [Review](documentation/m1-pad.md).
 
 - First live browser rehearsal using local native flight, held count, seven camera modes, save and five-second branch. Added a checked Sentinel-2 site recipe. [Review](documentation/m1-browser-flight.md).

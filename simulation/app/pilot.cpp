@@ -2,9 +2,11 @@
 #include "sitara/api.h"
 #include "sitara/data.hpp"
 #include <charconv>
-#include <fstream>
+#include <cmath>
 #include <iostream>
+#include <locale>
 #include <memory>
+#include <sstream>
 #include <string>
 #include <string_view>
 
@@ -14,6 +16,19 @@ using Handle=std::unique_ptr<si_session,SessionDelete>;
 
 struct Tokens {
     std::string_view remaining;
+    // Floating from_chars is only available from macOS 26 in Apple libc++.
+    // Command values must parse identically regardless of the user's locale.
+    bool get(double& n) {
+        const auto end=remaining.find(' ');
+        const auto token=remaining.substr(0,end);
+        if (token.empty() || token.size()>64 || token.front()=='+') return false;
+        std::istringstream input{std::string(token)};
+        input.imbue(std::locale::classic());
+        input>>std::noskipws>>n;
+        if (!input || !input.eof() || !std::isfinite(n)) return false;
+        remaining.remove_prefix(token.size()+(end==remaining.npos?0:1));
+        return true;
+    }
     template<class T> bool get(T& n) {
         const auto end=remaining.data()+remaining.size();
         const auto result=std::from_chars(remaining.data(),end,n);

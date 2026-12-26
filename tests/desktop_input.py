@@ -1,0 +1,21 @@
+"""Validate input after player controller dispatch, independently of the UE harness."""
+from pathlib import Path
+import json
+import sys
+import re
+
+log=Path(sys.argv[1]).read_text(errors='replace')
+assert 'SITARA key proof complete' in log and 'LogEnhancedInput: Error:' not in log
+trace=re.findall(r'SITARA key=(\d+) view=(\d+) snapshot=(.+)',log)
+assert [int(i) for i,_,_ in trace]==list(range(11))
+assert [int(v) for _,v,_ in trace]==[0,0,0,0,0,1,1,2,2,2,0]
+f=[json.loads(row) for _,_,row in trace]
+assert f[0]['boarded'] and not f[0]['checked']
+assert f[1]['checked'] and f[1]['phase']=='pad'
+assert f[2]['phase']=='countdown' and not f[2]['hold']
+assert f[3]['hold'] and f[3]['met']==f[8]['met']
+assert f[4]['rate']==10 and f[4]['requested']==1000
+assert f[6]['paused'] and f[6]['rate']==0 and f[6]==f[7]
+assert not f[8]['paused'] and f[8]['world']>f[7]['world']
+assert not f[9]['hold'] and f[10]['met']>f[8]['met']
+print('11 player controller inputs passed. Three views, hold, clock, pause, resume.')

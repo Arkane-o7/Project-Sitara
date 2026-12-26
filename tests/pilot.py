@@ -4,7 +4,13 @@ from pathlib import Path
 import subprocess
 import sys
 
-p = subprocess.Popen([sys.argv[1]], text=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+def driver(path):
+    if Path(path).suffix=='.mjs':
+        return ['node',Path(__file__).with_name('worker.mjs'),path]
+    return [path]
+
+
+p = subprocess.Popen(driver(sys.argv[1]), text=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
 records = []
 
 
@@ -48,6 +54,9 @@ try:
     assert end['state']['phase']=='orbit' and end['state']['turns']>=1
     send('cmd nonsense',1)
     assert send('reset')['state']['phase']=='pad'
+    for bad in ('nan','1,25','1.25q','+2','1e99999','1 2',' 2'):
+        send('cmd 0 1 1 4 9 '+bad,1)
+    assert send('cmd 0 1 1 4 9 2.5e-1')['state']['rate']==.25
 finally:
     p.stdin.close()
     assert p.wait(timeout=5)==0

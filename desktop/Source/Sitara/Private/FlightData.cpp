@@ -1,0 +1,114 @@
+#include "SitaraMode.h"
+#include "ProceduralMeshComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "Serialization/MemoryReader.h"
+
+namespace
+{
+FString ReadLabel(FMemoryReader& Input)
+{
+    uint16 Size = 0;
+    Input << Size;
+    if (Size > 96 || Size == 0 || Input.TotalSize()-Input.Tell() < Size)
+    {
+        Input.SetError();
+        return {};
+    }
+    ANSICHAR Text[97] = {};
+    Input.Serialize(Text,Size);
+    return FString(UTF8_TO_TCHAR(Text));
+}
+
+FVector ReadVector(FMemoryReader& Input)
+{
+    float X=0, Y=0, Z=0;
+    Input << X << Y << Z;
+    return FVector(X,Y,Z);
+}
+}
+
+bool ASitaraMode::LoadPack(const FString& Pack)
+{
+    TArray<uint8> Raw;
+    FString Path = FPaths::ProjectContentDir()/TEXT("FlightData")/(Pack+TEXT(".strm"));
+    if (!FFileHelper::LoadFileToArray(Raw,*Path)) return false;
+    FMemoryReader Input(Raw,true);
+    uint32 Magic=0, Version=0, Groups=0, Count=0;
+    Input << Magic << Version << Groups << Count;
+    if (Magic!=0x4D525453u || Version!=2 || !Groups || Groups>1024 || Count>2048) return false;
+    for (uint32 I=0;I<Count;++I)
+    {
+        const FString Key=ReadLabel(Input);
+        const FVector Location=ReadVector(Input);
+        if (Input.IsError() || Key.IsEmpty() || Sockets.Contains(Key) || Location.ContainsNaN()) return false;
+        Sockets.Add(Key,Location);
+    }
+    UMaterialInterface* Base=LoadObject<UMaterialInterface>(nullptr,
+        TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+    if (!Base) return false;
+    int32 Total=0;
+    for (uint32 Section=0;Section<Groups;++Section)
+    {
+        const FString Id=ReadLabel(Input);
+        const FString Surface=ReadLabel(Input);
+        const FString Finish=ReadLabel(Input);
+        if (Input.IsError() || Id.IsEmpty() || Surface.IsEmpty() || Finish.IsEmpty()) return false;
+        const FVector Pivot=ReadVector(Input);
+        FLinearColor Tint;
+        float Roughness=0, Metallic=0;
+        uint32 V=0, I=0;
+        Input << Tint.R << Tint.G << Tint.B << Tint.A << Roughness << Metallic << V << I;
+        if (V>1000000 || I>6000000 || I%3 || !V || !I ||
+            Input.TotalSize()-Input.Tell() < static_cast<int64>(V)*24+I*4) return false;
+        TArray<FVector> Points, Normals;
+        TArray<int32> Indices;
+        Points.Reserve(V);
+        Normals.Reserve(V);
+        for (uint32 Index=0;Index<V;++Index)
+        {
+            Points.Add(ReadVector(Input));
+            Normals.Add(ReadVector(Input));
+        }
+        Indices.Reserve(I);
+        for (uint32 Index=0;Index<I;++Index)
+        {
+            int32 Value=0;
+            Input << Value;
+            if (Value<0 || Value>=static_cast<int32>(V)) return false;
+            Indices.Add(Value);
+        }
+        auto& Slot=Meshes.FindOrAdd(Id);
+        if (!Slot)
+        {
+            Slot=NewObject<UProceduralMeshComponent>(Display);
+            Slot->SetMobility(EComponentMobility::Movable);
+            Slot->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Slot->SetCanEverAffectNavigation(false);
+            Slot->RegisterComponent();
+            Slot->SetWorldLocation(Pivot);
+            Pivots.Add(Id,Pivot);
+        }
+        else if (!Pivots[Id].Equals(Pivot,.01)) return false;
+        const int32 MeshSection=Slot->GetNumSections();
+        Slot->CreateMeshSection(MeshSection,Points,Indices,Normals,{},{},{},false);
+        auto* Material=UMaterialInstanceDynamic::Create(Base,Slot.Get());
+        Material->SetVectorParameterValue(TEXT("Color"),Tint);
+        Material->SetScalarParameterValue(TEXT("Roughness"),Roughness);
+        Material->SetScalarParameterValue(TEXT("Metallic"),Metallic);
+        Slot->SetMaterial(MeshSection,Material);
+        if (bProbe)
+        {
+            const auto* Stored=Slot->GetProcMeshSection(MeshSection);
+            if (!Stored || Stored->ProcVertexBuffer.Num()!=Points.Num()) return false;
+            FBox Box(ForceInit);
+            for (const auto& Vertex:Stored->ProcVertexBuffer) Box+=FVector(Vertex.Position)+Pivot;
+            UE_LOG(LogTemp,Display,TEXT("SITARA extent part=%s surface=%s min=%s max=%s"),
+                *Id,*Surface,*Box.Min.ToString(),*Box.Max.ToString());
+        }
+        Total+=I/3;
+    }
+    UE_LOG(LogTemp,Display,TEXT("SITARA pack=%s sections=%u triangles=%d"),*Pack,Groups,Total);
+    return !Input.IsError() && Input.Tell()==Input.TotalSize();
+}

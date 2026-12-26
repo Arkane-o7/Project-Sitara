@@ -3,16 +3,29 @@ from pathlib import Path
 from earth_data import layers
 from site_data import prepare
 from storage import check_space
+import argparse
 import shutil
 import subprocess
 import sys
 
 root=Path(__file__).resolve().parents[1]
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--bridge-only',action='store_true',
+                    help='omit WASM when intentionally testing the loopback server only')
+args=parser.parse_args()
 public=root/"build/web-data"
 # Allow room for the staged assets, trace, Earth layers and metadata.
 asset_bytes = sum(path.stat().st_size for path in (root/"build/assets").glob("*.glb"))
 check_space(public, extra=asset_bytes + 100_000_000)
 public.mkdir(parents=True,exist_ok=True)
+for name in ("pilot.mjs","pilot.wasm","wasm-notices.txt"):
+    src=root/"build/wasm"/name
+    if args.bridge_only:
+        (public/name).unlink(missing_ok=True)
+    elif not src.is_file():
+        parser.error("Compile the browser module as described in README.md before building web data.")
+    else:
+        shutil.copyfile(src,public/name)
 def native(name):
     return root/"build/native"/("Release/"+name+".exe" if sys.platform=="win32" else name)
 def run(*args):

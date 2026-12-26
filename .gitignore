@@ -34,3 +34,6 @@ node_modules/
 /desktop/**/Saved/
 /desktop/**/.vs/
 /desktop/**/Build/Receipts/
+
+/desktop/Content/FlightData/
+/desktop/DerivedDataCache/

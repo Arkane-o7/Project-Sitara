@@ -1,0 +1,14 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.9",
+  "Category": "Games",
+  "Description": "SITARA • A single-player Gaganyaan rehearsal",
+  "Modules": [
+    { "Name": "Sitara", "Type": "Runtime", "LoadingPhase": "Default" }
+  ],
+  "Plugins": [
+    { "Name": "ProceduralMeshComponent", "Enabled": true },
+    { "Name": "EnhancedInput", "Enabled": true }
+  ],
+  "TargetPlatforms": ["Mac", "Windows"]
+}

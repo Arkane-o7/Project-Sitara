@@ -1,20 +1,16 @@
 // The worker owns the sole simulator instance and serializes messages.
-// The HTTP adapter is opt-in for local development while building the SDK.
-export {}
+// The HTTP adapter is opt-in for local, native comparison runs.
+import { client } from './wasm-client.mjs'
 type Transport=(line:string)=>Promise<unknown>
 
 async function wasmTransport():Promise<Transport> {
   const entry=new URL('/pilot.mjs',location.origin).href
   const create=(await import(/* @vite-ignore */ entry)).default
   const core=await create()
-  const open=core.cwrap('pilot_new','number',[])
-  const request=core.cwrap('pilot_request','string',['number','string'])
-  const handle=open()
-  if(!handle) throw Error('Unable to create a mission')
+  const mission=client(core)
   return async line=>{
-    const json=request(handle,line)
-    if(!json) throw Error('No simulation response')
-    return JSON.parse(json)
+    if(line==='close') {mission.close();return null}
+    return JSON.parse(mission.send(line))
   }
 }
 
@@ -35,7 +31,6 @@ self.onmessage=({data:{id,line,native}})=>{
   queue=queue.then(async()=>{
     try {
       transport??=native ? localTransport() : await wasmTransport()
-      if(line==='close'&&!native) { self.close(); return }
       const result=await transport(line)
       self.postMessage({id,result})
       if(line==='close') self.close()
