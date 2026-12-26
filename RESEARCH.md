@@ -2,6 +2,10 @@
 
 The [reference scenario](missions/gaganyaan/reference.json) combines the programme goals and a dated public hardware example for a fictional crewed rehearsal. [Source records](research/sources.json) contain stable IDs and the date of review. No third-party asset is bundled here. Follow links to the originals before basing an implementation on a detail. The annual report and Blender manual are locator references from indexed passages. Verify the relevant pages in full before detailed extraction.
 
+## Finding and using real-world data
+
+Start with the [reference guide](research/reference-guide.md) for models, photographs, engineering documents, video, terrain, maps, satellite observations, weather and orbital references. The index below is a starting collection. Expand it as better evidence becomes available.
+
 ## Flight and history
 
 | ID | Primary source | What to use | Limit |

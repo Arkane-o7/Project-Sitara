@@ -4,6 +4,8 @@
 
 ## Before modelling
 
+Use the [reference guide](research/reference-guide.md) to search for real imagery, public drawings, 3D scans, reusable CAD and mesh files, and site data. Inspect the originals and check date, scale, variant and rights before adopting any part.
+
 1. Identify the component ID, mission, revision, assembly state and intended viewing distance. Distinguish a test article, a partially assembled vehicle, a flight configuration and a crewed reconstruction. Give different variants separate references and parameters.
 2. Find the best available public ISRO or Department of Space photographs, technical reports, mission brochures, test footage and engineering drawings. Record the direct URL, date, page or frame, viewing angle, perspective and what is visible. Use the [source index](RESEARCH.md) and [geometry sheet](research/geometry.md). Prefer measured dimensions and photographs of the chosen variant over older diagrams or promotional art. Paid listings can inform research only. Use original or rights-cleared free assets.
 3. For every major shape, record the datum, endpoints, measurement units, source precision and classification. Separate verified, derived, estimated and illustrative features. If sources disagree, compare variants and dates and state why one applies. Do not silently average them. Keep temporary reference imagery out of shipped assets and Git unless cleared for redistribution.
