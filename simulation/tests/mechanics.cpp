@@ -1,5 +1,6 @@
 #include "sitara/mechanics.hpp"
 #include <iostream>
+#include <cstdio>
 #include <cstdlib>
 
 using namespace sitara;
@@ -31,6 +32,27 @@ int main() {
     const auto v = spin.cross(r);
     CHECK(std::abs(v.length() - 451.83) < 0.1);
     CHECK((launchFrame(1).up * data::radius - r - v).length() < 0.02);
+    // P07 is an independent annual series, valid for this non-leap year.
+    for (int i=0;i<72;i++) {
+        const double t=i*3600., hour=25./60+i;
+        const double gamma=tau/365*(360+(hour-12)/24);
+        const double equation=229.18*(.000075+.001868*std::cos(gamma)-.032077*std::sin(gamma)-
+                .014615*std::cos(2*gamma)-.040849*std::sin(2*gamma));
+        const double dec=.006918-.399912*std::cos(gamma)+.070257*std::sin(gamma)
+            -.006758*std::cos(2*gamma)+.000907*std::sin(2*gamma)
+            -.002697*std::cos(3*gamma)+.00148*std::sin(3*gamma);
+        const double hourAngle=(hour*15+equation/4-180)*rad+data::longitude;
+        const double sine=std::sin(data::latitude)*std::sin(dec)+
+              std::cos(data::latitude)*std::cos(dec)*std::cos(hourAngle);
+        const auto sun=solar(t);
+        CHECK(std::abs(sun.direction.length()-1)<1e-13);
+        const double el=std::asin(launchFrame(t).up.dot(sun.direction));
+        CHECK(std::abs(std::asin(sine)-el)<0.6*rad);
+        if (i==0) {
+            CHECK(el<0 && el> -12*rad);
+            std::printf("Initial solar elevation %.3f deg\n",el/rad);
+        }
+    }
     const auto air = atmosphere(0);
     CHECK(std::abs(air.rho-1.225) < 0.001 && std::abs(air.sound-340.29) < 0.1);
     CHECK(std::abs(atmosphere(10000).rho-0.4135) < 0.001);

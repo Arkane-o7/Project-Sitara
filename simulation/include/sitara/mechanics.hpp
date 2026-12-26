@@ -48,6 +48,11 @@ struct Basis {
 
 Basis geographic(double latitude, double longitude);
 Basis launchFrame(double seconds);
+struct Sun {
+    Vec3 direction;
+    double distanceAU;
+};
+Sun solar(double seconds);
 Vec3 attraction(Vec3 r, double j2);
 Attitude rotate(Attitude a, Vec3 inertia, Vec3 torque, double dt);
 struct Air {

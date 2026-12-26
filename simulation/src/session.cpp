@@ -1,0 +1,156 @@
+#include "session.hpp"
+#include <algorithm>
+#include <cmath>
+
+namespace sitara {
+
+// Every rate evaluates the same physical ticks. Stop before critical windows
+// so a player selecting a fast rate still reaches the live action in real time.
+double Live::limit() const {
+    const auto& f=flight;
+    if (paused || f.terminal()) return 0;
+    const double t=f.met();
+    if (f.phase==Phase::Pad || f.held) return 10;
+    if (f.phase==Phase::Count) return t< -10 ? 10 : 1;
+    if (f.phase==Phase::Ascent) {
+        if (t<=15 || std::abs(t-data::core_start)<3 || std::abs(t-data::booster_span)<5 ||
+            std::abs(t-(data::core_start+data::core_span))<7 ||
+            (f.cutoff>=0 && seconds(f.tick-f.cutoff)<8)) return 1;
+        if ((f.attached&bit(ES)) && f.primary.s.r.length()>data::radius+data::escape_ceiling-4000) return 1;
+        if (f.upperOn && f.cutoff<0) {
+            const auto el=elements(f.primary.s,data::mu,data::radius);
+            if (f.transferEnergy-el.energy < 600000) return 1;
+        }
+        return t>320 ? 50 : 15;
+    }
+    if (f.phase==Phase::Transfer) return f.primary.s.v.dot(f.primary.s.r.unit())<25 ? 5 : 500;
+    if (f.phase==Phase::Circularize) return 10;
+    if (f.phase==Phase::Qualify) return 1000;
+    return 1000;
+}
+double Live::effective() const { return std::min(requested,limit()); }
+
+int Live::apply(const Command& c) {
+    auto& f=flight;
+    if (c.action==SI_PAUSE || c.action==SI_RESUME) {
+        if (paused==(c.action==SI_PAUSE)) return SI_INTERLOCK;
+        paused=!paused;
+        f.mark(paused ? "paused":"resumed");
+        return SI_OK;
+    }
+    if (c.action==SI_RATE) {
+        if (c.value<0.01 || c.value>10000) return SI_INVALID;
+        requested=c.value;
+        f.mark("rate-requested",0,c.value);
+        return SI_OK;
+    }
+    if (paused || f.terminal()) return SI_INTERLOCK;
+    if (c.action==SI_CUTOFF) {
+        if (c.actor!=SI_INSTRUCTOR || c.target!=SI_UPPER) return SI_FORBIDDEN;
+        if (c.value< data::core_start+data::core_span+data::upper_delay || c.value>1100) return SI_INVALID;
+        if (f.met()>=c.value || f.cutoff>=0 || f.options.earlyCutoff>=0) return SI_INTERLOCK;
+        f.options.earlyCutoff=c.value;
+        f.mark("cutoff-armed",bit(CY),c.value);
+        return SI_OK;
+    }
+    if (c.action==SI_ROLE) {
+        if (c.value!=std::trunc(c.value) || c.value<static_cast<double>(SI_PILOT) || c.value>static_cast<double>(SI_OBSERVER)) return SI_INVALID;
+        role=static_cast<unsigned>(c.value);
+        f.mark("role-changed",0,c.value);
+        return SI_OK;
+    }
+    if (c.action==SI_CREW) {
+        if (c.value!=std::trunc(c.value) || c.value<1 || c.value>3) return SI_INVALID;
+        crew=static_cast<unsigned>(c.value);
+        f.mark("crew-changed",bit(CM),c.value);
+        return SI_OK;
+    }
+    if (c.actor==SI_OBSERVER || c.actor==SI_INSTRUCTOR || c.actor!=role) return SI_FORBIDDEN;
+    if (c.target!=SI_CAPSULE && c.target!=SI_RANGE) return SI_INVALID;
+    if ((c.action==SI_READY || c.action==SI_BOARD) &&
+        (c.actor!=SI_PILOT || c.target!=SI_CAPSULE)) return SI_FORBIDDEN;
+    if (c.action==SI_SCRUB && c.actor!=SI_DIRECTOR) return SI_FORBIDDEN;
+    if (c.actor==SI_ENGINEER && c.action!=SI_HOLD) return SI_FORBIDDEN;
+    bool ok=false;
+    switch (c.action) {
+    case SI_BOARD: ok=f.board(); break;
+    case SI_READY: ok=f.ready(); break;
+    case SI_COUNT: ok=f.start(); break;
+    case SI_HOLD: ok=f.hold(true); break;
+    case SI_RELEASE: ok=f.hold(false); break;
+    case SI_SCRUB: ok=f.scrub(); break;
+    default: return SI_INVALID;
+    }
+    return ok ? SI_OK : SI_INTERLOCK;
+}
+
+} // namespace sitara
+
+using namespace sitara;
+si_session::si_session(std::uint32_t seed,std::uint32_t runId,std::uint32_t branchId)
+    : run(runId),branch(branchId) {
+    state.flight.seed=state.random=seed;
+}
+
+int si_session::send(Command c) {
+    if (!c.sequence || (!log.empty() && c.sequence<=log.back().sequence)) return SI_SEQUENCE;
+    if (c.issued!=state.flight.tick || c.at>maxTick || !std::isfinite(c.value) ||
+        c.action<SI_BOARD || c.action>SI_CREW || c.action==SI_AUTHORITY ||
+        c.target<SI_CAPSULE || c.target>SI_SERVICE || c.actor<SI_PILOT || c.actor>SI_INSTRUCTOR)
+        return SI_INVALID;
+    if (c.at<c.issued) return SI_PAST;
+    if (log.size()>=maxCommands) return SI_FULL;
+    if (c.at==c.issued) {
+        const int result=state.apply(c);
+        if (result!=SI_OK) return result;
+    } else {
+        auto& queue=state.pending;
+        if (queue.size()>=maxPending) return SI_FULL;
+        auto j=std::upper_bound(queue.begin(),queue.end(),c.at,
+            [](Tick tick,const Command& item){return tick<item.at;});
+        queue.insert(j,c);
+    }
+    log.push_back(c);
+    return SI_OK;
+}
+
+Tick si_session::advance(Tick limit,std::uint32_t stop) {
+    auto& f=state.flight;
+    if (limit<f.tick || limit>maxTick || (stop & ~(SI_STOP_EVENT|SI_STOP_RATE))) return -1;
+    const double rate=state.effective();
+    const auto first=f.events.size();
+    while (f.tick<limit && !state.paused && !f.terminal()) {
+        const auto old=f.phase;
+        f.step();
+        auto& queue=state.pending;
+        while (!queue.empty() && queue.front().at==f.tick) {
+            const Command c=queue.front();
+            queue.erase(queue.begin());
+            const int result=state.apply(c);
+            if (result!=SI_OK) f.mark("command-rejected",0,c.sequence);
+        }
+        if (old!=f.phase || f.tick%ticks(300)==0) {
+            if (checkpoints.size()>=48) checkpoints.pop_front();
+            checkpoints.push_back({state,log.size()});
+        }
+        if ((stop&SI_STOP_EVENT) && f.events.size()!=first) break;
+        if ((stop&SI_STOP_RATE) && state.effective()!=rate) break;
+    }
+    return f.tick;
+}
+
+bool si_session::seekFrom(const si_session& source,Tick target) {
+    if (target<0 || target>source.state.flight.tick) return false;
+    for (auto i=source.checkpoints.rbegin();i!=source.checkpoints.rend();++i) {
+        if (i->state.flight.tick>target) continue;
+        state=i->state;
+        log.assign(source.log.begin(),source.log.begin()+i->count);
+        break;
+    }
+    for (auto i=log.size();i<source.log.size();++i) {
+        const auto& c=source.log[i];
+        if (c.issued>target) break;
+        if (advance(c.issued,0)!=c.issued || send(c)!=SI_OK) return false;
+    }
+    return advance(target,0)==target;
+}

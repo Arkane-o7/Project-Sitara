@@ -24,6 +24,21 @@ Basis launchFrame(double seconds) {
     return geographic(data::latitude,data::longitude + spin.z*seconds);
 }
 
+Sun solar(double seconds) {
+    // P05 and P06. Approximate equatorial coordinates of date in the
+    // inertial axes fixed at the scenario's Greenwich meridian.
+    constexpr double d0=(data::epoch-946728000.)/86400;
+    constexpr double greenwich=(18.697375+24.065709824279*d0)*tau/24;
+    const double days=d0+seconds/86400;
+    const double anomaly=(357.529+.98560028*days)*rad;
+    const double lon=(280.459+.98564736*days + 1.915*std::sin(anomaly) +
+                      .020*std::sin(2*anomaly))*rad;
+    const double tilt=(23.439-.00000036*days)*rad;
+    const Vec3 equatorial{std::cos(lon),std::sin(lon)*std::cos(tilt),std::sin(lon)*std::sin(tilt)};
+    return {Quaternion::about(Z,-greenwich).apply(equatorial),
+            1.00014-.01671*std::cos(anomaly)-.00014*std::cos(2*anomaly)};
+}
+
 Vec3 attraction(Vec3 r,double j2) {
     const auto a = gravity(r,data::mu);
     if (j2 == 0) return a;

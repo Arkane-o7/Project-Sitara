@@ -1,0 +1,121 @@
+// Local development client and WASM worker share the same line protocol.
+#include "sitara/api.h"
+#include "sitara/data.hpp"
+#include <charconv>
+#include <fstream>
+#include <iostream>
+#include <memory>
+#include <string>
+#include <string_view>
+
+namespace {
+struct SessionDelete { void operator()(si_session* s) const { si_close(s); } };
+using Handle=std::unique_ptr<si_session,SessionDelete>;
+
+struct Tokens {
+    std::string_view remaining;
+    template<class T> bool get(T& n) {
+        const auto end=remaining.data()+remaining.size();
+        const auto result=std::from_chars(remaining.data(),end,n);
+        if (result.ec!=std::errc{} || (result.ptr<end && *result.ptr!=' ')) return false;
+        remaining.remove_prefix(result.ptr-remaining.data()+(result.ptr<end ? 1:0));
+        return true;
+    }
+    template<class... Args> bool parse(Args&... a) { return (get(a)&&...) && remaining.empty(); }
+};
+
+struct Pilot {
+    Handle active;
+    std::uint32_t cursor{};
+    std::string output;
+    Pilot() { reset(sitara::data::seed,1); }
+    int reset(std::uint32_t seed,std::uint32_t run) {
+        Handle next(si_open(SI_ABI,sitara::data::scenario,sitara::data::revision,
+                            sitara::data::checksum,seed,run,SI_CAP_TRAJECTORY|SI_CAP_REPLAY));
+        if (!next) return SI_INCOMPATIBLE;
+        active.swap(next);
+        cursor=0;
+        return SI_OK;
+    }
+    int execute(std::string_view line) {
+        const auto split=line.find(' ');
+        const auto verb=line.substr(0,split);
+        Tokens args{split==line.npos ? line.substr(line.size()) : line.substr(split+1)};
+        if (verb=="reset") {
+            std::uint32_t seed=sitara::data::seed, run=1;
+            if (!args.remaining.empty() && !args.parse(seed,run)) return SI_INVALID;
+            return reset(seed,run);
+        }
+        if (line=="read" || line=="save" || line=="log") return SI_OK;
+        auto* s=active.get();
+        int64_t tick;
+        uint32_t id;
+        if (verb=="advance" && args.parse(tick,id))
+            return si_advance(s,tick,id)<0 ? SI_INVALID : SI_OK;
+        if (verb=="branch" && args.parse(tick,id)) {
+            auto* next=si_branch(s,tick,id);
+            if (!next) return SI_INVALID;
+            active.reset(next);
+            cursor=0;
+            return SI_OK;
+        }
+        if (verb=="restore") {
+            const int result=si_restore(s,args.remaining.data(),args.remaining.size());
+            if (result==SI_OK) cursor=0;
+            return result;
+        }
+        uint32_t actor,target,action;
+        double value;
+        if (verb=="cmd" && args.parse(tick,id,actor,target,action,value))
+            return si_send(s,tick,id,actor,target,action,value);
+        return SI_INVALID;
+    }
+    std::string read(std::uint32_t section,std::uint32_t first=0) {
+        std::string data(8192,'\0');
+        auto n=si_read(active.get(),section,first,data.data(),data.size());
+        if (!n) throw std::runtime_error("read");
+        if (n>data.size()) {
+            data.resize(n);
+            if (si_read(active.get(),section,first,data.data(),n)!=n)
+                throw std::runtime_error("read size");
+        }
+        data.resize(n-1);
+        return data;
+    }
+    const char* request(std::string_view line) {
+        const int result=execute(line);
+        const auto state=read(SI_SNAPSHOT);
+        const auto events=read(SI_EVENTS,cursor);
+        output="{\"result\":"+std::to_string(result)+",\"message\":\""+si_message(result)+
+               "\",\"state\":"+state+",\"events\":"+events;
+        if (line=="save") output+=",\"save\":\""+read(SI_SAVE)+"\"";
+        if (line=="log") output+=",\"commands\":"+read(SI_COMMANDS);
+        output+='}';
+        // The JSON snapshot includes the event count. Obtain the next cursor
+        // directly from the C boundary, independently of the event payload.
+        cursor=si_event_count(active.get());
+        return output.c_str();
+    }
+};
+} // namespace
+
+#ifdef __EMSCRIPTEN__
+extern "C" {
+SI_EXPORT Pilot* pilot_new() {
+    try { return new Pilot; } catch (...) { return nullptr; }
+}
+SI_EXPORT void pilot_delete(Pilot* p) { delete p; }
+SI_EXPORT const char* pilot_request(Pilot* p,const char* data) {
+    if (!p || !data) return nullptr;
+    try { return p->request(data); } catch (...) { return nullptr; }
+}
+}
+#else
+int main() {
+    Pilot client;
+    std::string operation;
+    while (std::getline(std::cin,operation)) {
+        std::cout << client.request(operation) << '\n' << std::flush;
+    }
+}
+#endif

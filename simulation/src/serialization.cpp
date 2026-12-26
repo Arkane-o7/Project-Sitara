@@ -1,0 +1,159 @@
+#include "session.hpp"
+#include <charconv>
+#include <stdexcept>
+
+using namespace sitara;
+namespace {
+// All quoted values are fixed identifiers from the compiled data pack.
+// Locale-independent finite values only. Tick fields travel as decimal text.
+struct Json {
+    std::string out;
+    Json() { out.reserve(4096); }
+    void value(const char* s) { out+='"';out+=s;out+='"'; }
+    void value(bool v) { out+=v?"true":"false"; }
+    template<typename N> void value(N n) {
+        if constexpr (std::is_floating_point_v<N>) {
+            if (!std::isfinite(n)) throw std::domain_error("Non-finite state");
+        }
+        char buf[64];
+        auto c=std::to_chars(buf,buf+sizeof buf,n);
+        if (c.ec!=std::errc{}) throw std::range_error("Numeric output");
+        out.append(buf,c.ptr);
+    }
+    void value(Vec3 v) {
+        out+='[';value(v.x);out+=',';value(v.y);out+=',';value(v.z);out+=']';
+    }
+    void value(Quaternion q) {
+        out+='[';value(q.w);out+=',';value(q.u.x);out+=',';value(q.u.y);out+=',';value(q.u.z);out+=']';
+    }
+    void key(const char* name) {
+        if (out.back()!='{') out+=',';
+        value(name);
+        out+=':';
+    }
+    template<class T> void put(const char* k,T val) { key(k);value(val); }
+    void optional(const char* k,bool valid,double val) {
+        key(k);
+        if (valid) value(val); else out+="null";
+    }
+    void tick(const char* k,Tick n) {
+        key(k);
+        if (n<0) out+="null";
+        else { out+='"';value(n);out+='"'; }
+    }
+    void body(const Rigid& b) {
+        put("r",b.s.r); put("v",b.s.v); put("q",b.att.q); put("omega",b.att.rate);
+    }
+};
+}
+
+std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
+    const auto& f=state.flight;
+    if (section==SI_SAVE) return save();
+    Json j;
+    auto& s=j.out;
+    if (section==SI_EVENTS || section==SI_COMMANDS) {
+        s+='[';
+        const auto n=section==SI_EVENTS ? f.events.size() : log.size();
+        for (std::size_t i=first;i<n;i++) {
+            if (i!=first) s+=',';
+            s+='{';
+            if (section==SI_EVENTS) {
+                const auto& e=f.events[i];
+                j.put("index",i);
+                j.tick("tick",e.tick);
+                j.put("kind",e.key);
+                j.put("parts",e.parts);
+                j.put("before",name(e.before));
+                j.put("after",name(e.after));
+                j.put("value",e.value);
+            } else {
+                const auto& c=log[i];
+                j.put("seq",c.sequence);
+                j.tick("issued",c.issued);
+                j.tick("tick",c.at);
+                j.put("actor",c.actor);
+                j.put("target",c.target);
+                j.put("action",c.action);
+                j.put("value",c.value);
+            }
+            s+='}';
+        }
+        s+=']';
+        return s;
+    }
+    if (section!=SI_SNAPSHOT) return {};
+    const auto reading=f.read();
+    const auto& r=reading;
+    const auto& orbit=r.orbit;
+    const auto& m=r.mass;
+    const auto site=launchFrame(f.world());
+    const auto& b=f.primary;
+    s+='{';
+    j.put("schema",static_cast<unsigned>(SI_ABI));
+    j.put("scenario",data::scenario);
+    j.put("revision",data::revision);
+    j.put("model",data::checksum);
+    j.put("seed",f.seed);
+    j.put("run",run); j.put("branch",branch);
+    j.tick("tick",f.tick);
+    j.tick("releaseTick",f.launched);
+    j.put("sequence",log.empty()?0:log.back().sequence);
+    j.put("events",f.events.size()); j.put("pending",state.pending.size());
+    j.put("phase",name(f.phase)); j.put("cause",f.cause);
+    j.put("epoch",data::epoch); j.put("world",f.world());
+    j.put("met",f.met()); j.put("countdown",seconds(f.remaining));
+    j.put("paused",state.paused); j.put("hold",f.held);
+    j.put("rate",state.effective()); j.put("requested",state.requested); j.put("limit",state.limit());
+    j.put("boarded",f.boarded); j.put("checked",f.checked);
+    j.put("polled",f.poll); j.put("arm",f.arm);
+    j.put("role",state.role); j.put("crew",state.crew);
+    j.put("authority",state.authority);
+    j.optional("cutoff",f.options.earlyCutoff>=0,f.options.earlyCutoff);
+    j.put("frame","ECI-epoch"); j.put("radius",data::radius);
+    j.put("rotation",spin.z*f.world()); j.put("site",site.rotation());
+    j.put("origin",site.up*(data::radius+data::deck));
+    const auto sun=solar(f.world());
+    j.put("sun",sun.direction); j.put("sunAU",sun.distanceAU);
+    const double cosine=b.s.r.unit().dot(sun.direction);
+    j.put("sunlit",cosine>=0 || b.s.r.cross(sun.direction).length()>data::radius);
+    j.put("wind",r.wind); j.put("rho",r.air.rho); j.put("pressure",r.air.pressure);
+    j.optional("temperature",r.air.kelvin>0,r.air.kelvin);
+    j.optional("sound",r.air.sound>0,r.air.sound);
+    j.put("attached",f.attached);
+    j.body(b);
+    j.put("com",m.centre); j.put("inertia",m.inertia);
+    j.put("mass",m.kg); j.put("relative",r.relative);
+    j.put("thrust",r.engine.thrust); j.put("firing",r.engine.firing);
+    j.put("altitude",r.height); j.put("speed",b.s.v.length());
+    j.put("vertical",r.radial); j.put("elevation",r.elevation);
+    j.put("proper",r.proper); j.put("dynamic",r.pressure);
+    j.optional("mach",r.air.sound>0,r.mach); j.put("peakQ",f.maxQ); j.put("peakG",f.maxG);
+    j.tick("peakTick",f.maxQ>0 ? f.peakTick:-1);
+    j.put("energy",orbit.energy); j.put("eccentricity",orbit.eccentricity);
+    j.put("inBand",inBand(orbit)); j.put("bound",orbit.bound);
+    j.put("intersects",orbit.intersects);
+    j.put("perigee",orbit.periapsis); j.optional("apogee",orbit.bound,orbit.apoapsis);
+    j.optional("period",orbit.bound,orbit.period);
+    j.optional("inclination",orbit.planeDefined,orbit.inclination);
+    j.put("turns",f.sweep/tau); j.tick("quietTick",f.quiet);
+    j.optional("coastMin",f.quiet>=0,f.minApsis); j.optional("coastMax",f.quiet>=0,f.maxApsis);
+    j.key("parts");s+='[';
+    for (unsigned i=0;i<Count;i++) {
+        if (i) s+=',';
+        s+='{';
+        const bool attached=f.attached&(1u<<i);
+        const auto& tr=f.detached[i];
+        j.put("id",partName[i]);
+        j.put("attached",attached);
+        j.put("station",station(i));
+        j.put("mass",data::dry[i]+f.stores[i]);
+        j.put("propellant",f.stores[i]); j.put("initial",inventory()[i]);
+        j.put("flow",r.engine.outflow[i]);
+        j.tick("released",tr.released); j.tick("landed",tr.landed);
+        if (!attached) j.body(tr.body);
+        s+='}';
+    }
+    s+="]}";
+    return s;
+}

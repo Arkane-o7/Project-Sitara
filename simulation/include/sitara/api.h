@@ -1,0 +1,55 @@
+#pragma once
+
+#include <stddef.h>
+#include <stdint.h>
+
+#if defined(__EMSCRIPTEN__)
+# define SI_EXPORT __attribute__((used,visibility("default")))
+#elif defined(_WIN32) && defined(SITARA_EXPORT)
+# define SI_EXPORT __declspec(dllexport)
+#else
+# define SI_EXPORT
+#endif
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef struct si_session si_session;
+enum { SI_ABI=1, SI_CAP_TRAJECTORY=1, SI_CAP_REPLAY=2, SI_STOP_EVENT=1, SI_STOP_RATE=2 };
+enum si_section { SI_SNAPSHOT=1, SI_EVENTS, SI_SAVE, SI_COMMANDS };
+enum si_actor { SI_PILOT=1, SI_DIRECTOR, SI_ENGINEER, SI_OBSERVER, SI_INSTRUCTOR };
+enum si_target { SI_CAPSULE=1, SI_UPPER, SI_RANGE, SI_CLOCK, SI_SERVICE };
+enum si_action {
+    SI_BOARD=1, SI_READY, SI_COUNT, SI_HOLD, SI_RELEASE, SI_SCRUB,
+    SI_PAUSE, SI_RESUME, SI_RATE, SI_CUTOFF, SI_ROLE, SI_AUTHORITY, SI_CREW
+};
+enum si_result {
+    SI_OK=0, SI_INVALID, SI_PAST, SI_SEQUENCE, SI_FULL, SI_INTERLOCK, SI_FORBIDDEN,
+    SI_DAMAGED, SI_INCOMPATIBLE, SI_INTERNAL
+};
+
+SI_EXPORT const char* si_scenario(void);
+SI_EXPORT const char* si_checksum(void);
+SI_EXPORT uint32_t si_revision(void);
+SI_EXPORT const char* si_message(int result);
+SI_EXPORT si_session* si_open(uint32_t abi,const char* scenario,uint32_t revision,
+    const char* checksum,uint32_t seed,uint32_t run,uint32_t capabilities);
+SI_EXPORT void si_close(si_session* s);
+SI_EXPORT uint32_t si_event_count(const si_session* s);
+SI_EXPORT int64_t si_tick(const si_session* s);
+SI_EXPORT int si_send(si_session* s,int64_t tick,uint32_t sequence,uint32_t actor,
+    uint32_t target,uint32_t action,double value);
+// Negative on error. The limit is an absolute 20 Hz tick.
+SI_EXPORT int64_t si_advance(si_session* s,int64_t limit,uint32_t stop);
+// UTF-8, required bytes including NUL. Zero on error. Short buffers are untouched.
+// SI_SAVE is a versioned portable replay stream. Other sections are JSON.
+SI_EXPORT size_t si_read(const si_session* s,uint32_t section,uint32_t first,
+    char* destination,size_t capacity);
+// Length excludes the trailing NUL. Failed loads leave the current session intact.
+SI_EXPORT int si_restore(si_session* s,const char* source,size_t bytes);
+SI_EXPORT si_session* si_branch(const si_session* s,int64_t tick,uint32_t branch);
+
+#ifdef __cplusplus
+}
+#endif

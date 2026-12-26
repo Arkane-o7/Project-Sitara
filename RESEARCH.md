@@ -52,6 +52,9 @@ Treat G01 goals as a design basis. The clock start, exact crew, artwork, seat la
 | P02 | [NASA JPL · Planetary physical parameters](https://ssd.jpl.nasa.gov/planets/phys_par.html) | Equatorial radius of Earth in km. | A sphere at this radius is a test convention. |
 | P03 | [NASA · Earth Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html) | Second zonal harmonic. | Simplified geopotential. |
 | P04 | [NOAA, NASA and USAF · Standard Atmosphere 1976](https://ntrs.nasa.gov/citations/19770009539) | Layer lapse rates and altitude tables. | No local weather or solar activity forecast. |
+| P05 | [USNO · Approximate solar coordinates](https://aa.usno.navy.mil/faq/sun_approx) | Geocentric solar direction and distance near J2000. | No atmospheric refraction. |
+| P06 | [USNO · Approximate sidereal time](https://aa.usno.navy.mil/faq/GAST) | Greenwich phase at the simulation epoch. | Use UTC as UT1 for the rehearsal. |
+| P07 | [NOAA · General solar position calculations](https://www.gml.noaa.gov/grad/solcalc/solareqns.PDF) | Independent approximate geometric altitude check. | Simplified annual series, refraction excluded. |
 | A01 | [ISRO · Copyright policy](https://www.isro.gov.in/Copyright_Policy.html) | Attribution and context requirements for ISRO material. | Check third-party exceptions and individual asset rights. |
 | A02 | [Natural Earth · Map data terms](https://www.naturalearthdata.com/about/terms-of-use/) | Public-domain raster and vector map data for a small offline base. | Record version and derived layers. |
 | A03 | [NASA · Blue Marble](https://science.nasa.gov/earth/earth-observatory/collections/blue-marble/) | Candidate daytime Earth composites. | Check the credit and rights of the specific file under A04. |

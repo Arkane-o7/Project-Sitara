@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added isolated mission sessions, portable input recording, branching, time interlocks and a time-dependent Sun. [Review](documentation/m0-session.md).
+
 - Integrated a rotating pad, six-degree-of-freedom primary, release events and independent orbit checks including a high suborbital failure. [Review](documentation/m1-ascent.md).
 
 - Added checked inputs, geographic frames, drag, changing mass, body torques and conservative separation. [Review](documentation/m0-mechanics.md).

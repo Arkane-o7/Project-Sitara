@@ -403,5 +403,32 @@
     "supports": "Flight sequence p. 3, lower stage events.",
     "limit": "Chandrayaan-2 mission. Different upper stage, payload and target.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P05",
+    "publisher": "USNO",
+    "title": "Approximate solar coordinates",
+    "url": "https://aa.usno.navy.mil/faq/sun_approx",
+    "supports": "Geocentric solar direction and distance near J2000.",
+    "limit": "No atmospheric refraction.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P06",
+    "publisher": "USNO",
+    "title": "Approximate sidereal time",
+    "url": "https://aa.usno.navy.mil/faq/GAST",
+    "supports": "Greenwich phase at the simulation epoch.",
+    "limit": "Use UTC as UT1 for the rehearsal.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P07",
+    "publisher": "NOAA",
+    "title": "General solar position calculations",
+    "url": "https://www.gml.noaa.gov/grad/solcalc/solareqns.PDF",
+    "supports": "Independent approximate geometric altitude check.",
+    "limit": "Simplified annual series, refraction excluded.",
+    "reviewed": "2026-12-27"
   }
 ]

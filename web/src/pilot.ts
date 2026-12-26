@@ -1,0 +1,89 @@
+export type V3=[number,number,number]
+export type Quat=[number,number,number,number]
+interface Rigid {r:V3;v:V3;q:Quat;omega:V3}
+export type FlightPart={
+  id:string; station:V3; mass:number; propellant:number; initial:number; flow:number
+  released:string|null; landed:string|null
+} & ({attached:true}|({attached:false}&Rigid))
+export interface Snapshot extends Rigid {
+  schema:number;scenario:string;revision:number;model:string;seed:number;run:number;branch:number
+  tick:string;releaseTick:string|null;sequence:number;events:number;pending:number
+  phase:'pad'|'countdown'|'ascent'|'transfer'|'circularizing'|'qualifying'|'orbit'|'failed'|'scrub'
+  cause:string;epoch:number;world:number;met:number;countdown:number;paused:boolean;hold:boolean
+  rate:number;requested:number;limit:number;boarded:boolean;checked:boolean;polled:boolean;arm:number
+  role:number;crew:number;authority:number;cutoff:number|null
+  frame:'ECI-epoch';radius:number;rotation:number;site:Quat;origin:V3
+  sun:V3;sunAU:number;sunlit:boolean
+  wind:V3;rho:number;pressure:number;temperature:number|null;sound:number|null
+  attached:number;com:V3;inertia:V3;mass:number;relative:V3;thrust:number;firing:number
+  altitude:number;speed:number;vertical:number;elevation:number;proper:number;dynamic:number
+  mach:number|null;peakQ:number;peakG:number;peakTick:string|null;energy:number;eccentricity:number
+  inBand:boolean;bound:boolean;intersects:boolean;perigee:number;apogee:number|null;period:number|null
+  inclination:number|null;turns:number;quietTick:string|null;coastMin:number|null;coastMax:number|null
+  parts:FlightPart[]
+}
+export type FlightEvent={index:number;tick:string;kind:string;parts:number;before:string;after:string;value:number}
+type Reply={result:number;message:string;state:Snapshot;events:FlightEvent[];save?:string}
+export const actions={
+  board:1,ready:2,count:3,hold:4,release:5,scrub:6,pause:7,resume:8,rate:9,cutoff:10,role:11,crew:13
+} as const
+export type Command=keyof typeof actions
+
+export class Pilot {
+  readonly native=location.origin==='http://127.0.0.1:4174' && !location.search.includes('core=wasm')
+  private worker=new Worker(new URL('./pilot.worker.ts',import.meta.url),{type:'module'})
+  private waiting=new Map<number,{resolve:(v:Reply)=>void;reject:(v:Error)=>void}>()
+  private next=0
+  private chain:Promise<unknown>=Promise.resolve()
+  state!:Snapshot
+  events:FlightEvent[]=[]
+  onchange:(reply:Reply,seek:boolean)=>void=()=>{}
+  constructor() {
+    this.worker.onmessage=({data:{id,result,error}})=>{
+      const task=this.waiting.get(id)
+      if(!task)return
+      this.waiting.delete(id)
+      if(error)task.reject(Error(error))
+      else task.resolve(result)
+    }
+    this.worker.onerror=event=>{
+      for(const task of this.waiting.values())task.reject(Error(event.message))
+      this.waiting.clear()
+    }
+  }
+  run(line:string|(()=>string)):Promise<Reply> {
+    const request=async()=>{
+      const id=this.next++, text=typeof line==='string'?line:line()
+      const reply=await new Promise<Reply>((resolve,reject)=>{
+        this.waiting.set(id,{resolve,reject})
+        this.worker.postMessage({id,line:text,native:this.native})
+      })
+      const seek=/^(reset|restore|branch)\b/.test(text) && !reply.result
+      if(seek)this.events=[]
+      if(reply.state.schema!==1 || reply.state.frame!=='ECI-epoch' ||
+         this.events.length+reply.events.length!==reply.state.events) throw Error('Incompatible flight data or missing event')
+      this.state=reply.state
+      this.events.push(...reply.events)
+      this.onchange(reply,seek)
+      if(reply.result)throw Error(reply.message)
+      return reply
+    }
+    const result=this.chain.then(request)
+    this.chain=result.catch(()=>{})
+    return result
+  }
+  act(key:Command,value=0) {
+    return this.run(()=>{
+      const f=this.state
+      const actor=key==='cutoff'?5:f.role, target=key==='cutoff'?2:
+        ['pause','resume','rate'].includes(key)?4:1
+      return ['cmd',f.tick,f.sequence+1,actor,target,actions[key],value].join(' ')
+    })
+  }
+  advance(ticks:number,stop=3) {
+    return this.run(()=> 'advance '+(BigInt(this.state.tick)+BigInt(ticks))+' '+stop)
+  }
+  close(){
+    this.worker.postMessage({id:this.next++,line:'close',native:this.native})
+  }
+}
