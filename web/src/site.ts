@@ -39,7 +39,7 @@ export async function buildSite(low:boolean) {
       const i=row*(segments+1)+col
       const e=col===segments?beach:T.MathUtils.lerp(west,beach-50,col/(segments-1))
       const x=cos*e-sin*n,z=-sin*e-cos*n
-      data.setXYZ(i,x,(col===segments?-14.2:-8.15)-(x*x+z*z)/12756273.2,z)
+      data.setXYZ(i,x,(col===segments?-14.2:-8.76)-(x*x+z*z)/12756273.2,z)
       uv.setXY(i,(e-west)/20480,1-(top-n)/20480)
     }
   }
@@ -63,16 +63,15 @@ export async function buildSite(low:boolean) {
   }
   // Estimated civil interface beneath the authored mobile platform.
   for(const sign of [-1,1]){
-    slab(concrete,0,-6.05,sign*10.7,29,4.02,9.1)
-    slab(concrete,sign*10.5,-6.1,0,8,4,12.4)
-    slab(concrete,sign*31.3,-8,0,34,.28,96)
-    slab(concrete,0,-8,sign*31.7,29,.28,32.6)
+    slab(concrete,sign*30.6,-8.71,0,35.2,.22,96)
+    slab(concrete,0,-8.71,sign*28,26,.22,40)
+    slab(concrete,sign*9,-8.71,0,8,.22,16)
+    slab(concrete,0,-8.71,sign*6.5,10,.22,3)
     for(let k=-6;k<=6;k++){
-      slab(paint,sign*29,-7.85,k*7,.14,.04,3.6)
-      slab(metal,sign*16.75,-7.84,k*7,.34,.08,6.9)
+      slab(paint,sign*29,-8.58,k*7,.14,.04,3.6)
+      slab(metal,sign*16.75,-8.58,k*7,.34,.08,6.9)
     }
-    slab(concrete,-469,-7.91,sign*469,1300,.21,11,sign*Math.PI/4)
-    for(const rail of [-2.1,2.1])slab(metal,-469,-7.75,469*sign+rail,1300,.18,.21,sign*Math.PI/4)
+    slab(concrete,-469,-8.73,sign*469,1200,.21,11,sign*Math.PI/4)
   }
   function merge(list:T.BufferGeometry[],color:number,roughness:number) {
     const mesh=new T.Mesh(mergeGeometries(list),new T.MeshStandardMaterial({color,roughness}))

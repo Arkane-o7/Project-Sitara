@@ -6,4 +6,4 @@ Run `npm --prefix web run flight` and open http://127.0.0.1:4174/flight.html for
 
 ## Now
 
-Recheck UE source and build SitaraEditor, verify the calibration rig and native snapshot in an actual game. Keep the assembly packer and UE draft separate until tested. Then connect a walk from pad to crew arm, improve site lighting and engine effects, replace the browser bridge as soon as emcc is ready. See [verification](documentation/m1-browser-flight.md). Check [issues](KNOWN_ISSUES.md) and installer progress. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+Verify the Unreal game and browser WebAssembly probe against native, then connect lift and cabin traversal. Check m625 near and m631 far errors against a better resolved view. See [verification](documentation/m1-pad.md). Check [issues](KNOWN_ISSUES.md) and installer progress. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.

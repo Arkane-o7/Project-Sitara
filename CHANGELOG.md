@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Reconstructed the Second Launch Pad, including four protection towers, lift, launch mount and two moving arms. Corrected the obstructed inspection view. [Review](documentation/m1-pad.md).
+
 - First live browser rehearsal using local native flight, held count, seven camera modes, save and five-second branch. Added a checked Sentinel-2 site recipe. [Review](documentation/m1-browser-flight.md).
 
 - Added isolated mission sessions, portable input recording, branching, time interlocks and a time-dependent Sun. [Review](documentation/m0-session.md).

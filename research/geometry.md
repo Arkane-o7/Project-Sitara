@@ -44,3 +44,9 @@ This revision supersedes the v1 artistic dimensions in the first table where lis
 | CY | Bell nests inside previous structure at z = 21.47. Black region above 23.51, upper interface stays 34 | Illustrative colour and internals. G15 conventional launcher uses a different upper stage. Keep C32-G per G05 |
 
 The v1 orange panels, checker rows and booster numbers were removed. The v2 typography is an independent reconstruction of visible words from the family reference, without a logo, mission code or implied endorsement. G05 shows a partly assembled stack, not its finished markings. G1-specific livery and the side opposite the camera remain uncertain.
+
+## SLP revision 2 and crew constraints
+
+The [pad sheet](pad.md) supersedes the original lift and tower assumptions. G26 provides the old installation dimensions. The vehicle-to-bridge seal is open work.
+
+[G29 · HSFC seat tender, PDF pp. 46–50](https://www.isro.gov.in/media_isro/pdf/Tenders/2023/PublicTenderHSFC_PT_22_202324.pdf#page=46) shows semi-supine occupants, the display, a side opening near the head ends and a tapered access envelope. Read Figure 2 visually at high magnification. The opening is 604 mm high and 744 to 820 mm wide. These provisional values require a variant check. Do not add component allowance masses on top of the loaded module. [G30 · 2019–20 report](https://www.isro.gov.in/media_isro/pdf/AnnualReport/Annual_Report_2019-20.pdf#page=70) gives an early 3 m by 3.5 m double structure. Resolve the current model's 3.64 m diameter and circular hatch against newer sources, including what counts toward the outside diameter. A marked hatch and three sockets do not demonstrate a working interior.

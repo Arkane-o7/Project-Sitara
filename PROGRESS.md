@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M1 · Rebuild the Second Launch Pad and compare two dated views
+
+Q02, Q10, Q11, Q18, Q34, Q35, Q37, Q40. Rebuilt five deterministic packs, measured both pad exports, swept both arms and revisited the lab and flight cameras. Crane residual on m625 fell from 18.47 to 1.53 px. Two mast thresholds are still open. See artifacts/pad/fixed.jpg and audit.jpg. [Verification](documentation/m1-pad.md).
+
 ## 2026-12-27 · M1 · Fly the live native rehearsal in a browser over a measured Sriharikota coast
 
 Q03, Q08, Q10, Q12, Q14, Q22, Q24, Q26, Q32, Q37. Run `npm --prefix web run flight` and open 127.0.0.1:4174/flight.html. WebGPU, WebGL 2 and mobile viewport passed one held orbit. Real-time launch, save, reload, failed cutoff and restored branch passed. Globe depth fixed. Cross-date median beach difference fell from 77 to 20 m. UE target rules missing at last compile. [Verification](documentation/m1-browser-flight.md).

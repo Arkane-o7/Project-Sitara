@@ -18,6 +18,10 @@ FINISH = {
     "truss": ("668498", .39, .54), "beam": ("8ea3af", .36, .4),
     "concrete": ("85817e", .0, .81), "deck": ("484f55", .47, .55),
     "lamp": ("ffd5a1", .0, .22), "green": ("198455", .15, .33),
+    "flood": ("f3fbff", .0, .14), "beacon": ("ff3823", .0, .18),
+    "guard": ("b32117", .2, .39), "portal": ("556572", .15, .61),
+    "wall": ("757d7c", .14, .69), "shade": ("2a3740", .18, .68),
+    "paving": ("53677c", .19, .6), "crane": ("b98325", .38, .46),
 }
 
 def linear(hex_rgb):
@@ -37,9 +41,9 @@ def material(name):
     bsdf.inputs["Base Color"].default_value = linear(rgb)
     bsdf.inputs["Metallic"].default_value = metal
     bsdf.inputs["Roughness"].default_value = rough
-    if name == "lamp":
+    if name in ("lamp","flood","beacon"):
         bsdf.inputs["Emission Color"].default_value = linear(rgb)
-        bsdf.inputs["Emission Strength"].default_value = 4
+        bsdf.inputs["Emission Strength"].default_value = 9 if name=="flood" else 4
     return mat
 
 def empty(name, parent, position, part):

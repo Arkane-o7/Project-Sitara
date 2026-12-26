@@ -38,6 +38,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   const landscape=new T.Group()
   const ready=Promise.all([loadAssembly(low),buildSite(low)]).then(([m,site])=>{
     landscape.add(m.pad,site)
+    cameras.tower.copy(local(m.parts.get('SLP')!.sockets.towerCam))
     const effects=exhaust(m,low)
     near.add(m.ship,landscape,effects.light,effects.plume)
     return {effects,m}
@@ -69,6 +70,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     landscape.position.copy(pad)
     landscape.visible=padDistance<55000 && camera.position.length()<1000000
     m.objects.get('ARM')!.rotation.y=f.arm*Math.PI/2
+    m.objects.get('UMB')!.rotation.y=-f.arm*Math.PI/2
     for(const part of f.parts){
       const object=m.objects.get(part.id)!
       object.visible=part.landed===null
@@ -108,7 +110,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     renderer.clear(false,true,false)
     renderer.render(near,camera)
   }
-  function position(id:string){return model?.m.objects.get(id)?.position.toArray()}
+  function position(id:string){return model?.m.objects.get(id)?.getWorldPosition(new T.Vector3()).toArray()}
   return {renderer,backend,enter,draw,set,cameras,position}
 }
 export type World=Awaited<ReturnType<typeof openWorld>>

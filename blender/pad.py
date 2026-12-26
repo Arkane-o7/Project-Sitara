@@ -1,133 +1,304 @@
-"""Illustrative Second Launch Pad interface and metre-scale working route."""
-from math import pi
+"""Second Launch Pad rehearsal. See research/pad.md for datums and proxy choices."""
 from geometry import Part
+from lightning import lightning, BASE
 
-def rails(p, a, b, z, posts):
-    x,y = a
-    dx,dy = (b[0]-x)/posts,(b[1]-y)/posts
+TOP = 61.4
+WALK = 37.53
+
+
+def rails(p,a,b,z,posts,mat="guard",layer="rails"):
+    x,y=a
+    dx,dy=(b[0]-x)/posts,(b[1]-y)/posts
     for i in range(posts+1):
-        xx,yy = x+dx*i,y+dy*i
-        p.rod("rail",(xx,yy,z),(xx,yy,z+1.06),.027,n=6,layer="rails")
+        xx,yy=x+dx*i,y+dy*i
+        p.rod(mat,(xx,yy,z),(xx,yy,z+1.06),.027,n=6,layer=layer)
     for h in (.53,1.06):
-        p.rod("rail",(*a,z+h),(*b,z+h),.027,n=8,layer="rails")
+        p.rod(mat,(*a,z+h),(*b,z+h),.027,n=8,layer=layer)
 
-def floor(p,x,y,z,w,d):
-    p.box("deck",(x,y,z-.073),(w,d,.146))
+
+def floor(p,x,y,z,w,d,layer="deck"):
+    p.box("deck",(x,y,z-.073),(w,d,.146),layer=layer)
     for side in (-1,1):
         p.box("truss",(x+side*(w-.12)/2,y,z-.24),(.12,d,.26))
     if p.detail:
         for i in range(int(d/.21)):
-            p.box("beam",(x,y-d/2+.21*i,z), (w,.04,.014),layer="treads")
+            p.box("beam",(x,y-d/2+.21*i,z),(w,.04,.014),layer="treads")
+
+
+def gallery(p,level,h,reach,depth):
+    """Parked pair of service leaves. Separate levels have their own framing."""
+    layer="platform-"+level
+    n=13 if p.detail else 8
+    height=2.98 if level!="l" else 2.83
+    for s in (-1,1):
+        hx,hy=5.36*s,12.8
+        p.rod("oxide",(hx,hy,h-1.42),(hx,hy,h+1.88),.57,n=16,layer=layer)
+        for z in (h-1.3,h+.1,h+1.51):
+            p.box("guard",(hx,hy,z),(1.64,2.68,.31),layer=layer)
+            p.rod("steel",(hx,hy,z+.21),(hx,hy,z+.42),.74,n=16,layer=layer)
+        # A shallow dogleg and open outer truss as seen in the M6 gallery.
+        def point(k,front,dz=0):
+            t=k/n
+            x=hx+(reach*s-hx)*t
+            warp=1.13*min(1,max(0,(t-.38)/.19))
+            y=hy+front*(depth/2)+warp
+            return x,y,h+dz
+        for k in range(n):
+            for end in (-1,1):
+                a,b=point(k,end),point(k+1,end)
+                c,d=point(k,end,height),point(k+1,end,height)
+                p.beam("steel",a,b,.22,.39,layer)
+                p.beam("beam",c,d,.12,layer=layer)
+                p.beam("steel",a,c,.097,layer=layer)
+                p.beam("beam",a if k%2 else c,d if k%2 else b,.095,layer=layer)
+                if p.detail:
+                    for z in (.43,.94):
+                        p.beam("guard",point(k,end,z),point(k+1,end,z),.049,layer=layer)
+            p.beam("alloy",point(k,1,height),point(k,-1,height),.114,layer=layer)
+            p.beam("steel",point(k,1),point(k,-1),.224,layer=layer)
+            if p.detail:
+                p.beam("alloy",point(k,1,height),point(k+1,-1,height),.083,layer=layer)
+                p.beam("deck",point(k,1),point(k+1,-1),.16,layer=layer)
+        # Real work areas flank openings, leaving the truss centre visible.
+        for end in (-1,1):
+            p.beam("steel",point(n,end),point(n,end,height),.23,layer=layer)
+            p.beam("beam",point(n,end),point(n,-end,height),.14,layer=layer)
+            p.beam("steel",point(n,1,1.47*(end+1)),point(n,-1,1.47*(end+1)),.17,layer=layer)
+        for a,b in ((0,.31),(.54,.97)):
+            p.box("deck",((5.36+(reach-5.36)*(a+b)/2)*s,hy+(a>.4)*1.13,h-.13),
+                  ((reach-5.36)*(b-a),depth,.24),layer=layer)
+        p.box("green" if level=="l" else "shade",(s*reach*.85,hy+1.13,h+.7),
+              (1.68,depth*.54,1.4),layer=layer)
+        p.box("oxide",(s*8.4,hy-2.1,h-.26),(6.9,1.08,.29),layer=layer)
+        p.box("guard",(s*9.1,hy-2.56,h+.85),(6.1,.08,.09),layer=layer)
+        p.socket("leaf-"+level+("W" if s<0 else "E"),point(n,0,height/2))
+
+
+def crane(p):
+    # Slewing head and visibly offset top chord, parked toward the west.
+    p.layer="crane"
+    p.rod("steel",(0,15.45,TOP),(0,15.45,62.24),2.6,n=22)
+    p.box("crane",(1,15.45,63.24),(6.8,3.4,2.15))
+    p.box("shade",(1.75,13.71,63.43),(2.83,.23,.98))
+    def q(t,side,level):
+        return (-t+.43*side,15.45+.421*t+side,62.09+level)
+    for j in (-1,1):
+        for h in (0,2):
+            p.beam("crane",q(0,j,h),q(16.6,j,h),.25)
+        for i in range(12):
+            a,b=16.6*i/12,16.6*(i+1)/12
+            p.beam("crane",q(a,j,0),q(a,j,2),.132)
+            p.beam("gunmetal",q(a,j,i%2*2),q(b,j,2-i%2*2),.139)
+            p.beam("oxide",q(a,-1,0),q(b,1,0),.136)
+        p.beam("crane",q(16.6,j,0),q(16.6,j,2),.166)
+    p.rod("beacon",(0,15.45,64.3),(0,15.45,64.8),.125,n=8)
+    p.layer="skin"
 
 def tower(detail):
-    p = Part("SLP","Second Launch Pad · tower",(0,11,0),["G02","G03"],detail)
-    # Six-metre bays and two braced sides, leaving lift and arm approach open.
-    for x in (-3.1,3.1):
-        for y in (8,14):
-            p.box("truss",(x,y,26),( .44,.44,52))
-            p.box("beam",(x,y,26),(.56,.18,52))
-            p.box("steel",(x,y,.89),(.72,.72,1.78))
-    h = 4.17
-    for i in range(13):
-        z=i*h
-        for s in (-1,1):
-            x = s*3.1
-            y = 11+s*3
-            p.box("truss",(x,11,z-.14),(.27,6.23,.42))
-            p.box("truss",(0,y,z-.14),(6.6,.27,.42))
-            if i<12:
-                p.beam("beam",(x,8,z),(x,14,z+h),.16)
-                p.beam("beam",(x,14,z),(x,8,z+h),.16)
-                p.beam("beam",(x,14,z),(-x,14,z+h),.16)
-                if i not in (0,8,9):
-                    p.beam("beam",(x,8,z),(0,8,z+h),.151)
-            p.box("deck",(s*2.23,11,z-.081),(1.63,5.9,.162))
-            if i and detail:
-                rails(p,(s*1.46,8),(s*1.46,13.9),z,4)
-        p.box("lamp",(2.2,8.1,z-.49),(.87,.2,.1))
-        p.box("lamp",(-2.2,8.1,z-.49),(.87,.2,.1))
-        if i<12:
-            x=2.19
-            start,stop = ((8.36,13.64) if i%2==0 else (13.64,8.36))
-            for edge in (-.67,.67):
-                p.beam("steel",(x+edge,start,z-.15),(x+edge,stop,z+h-.15),.14)
-                p.rod("rail",(x+edge,start,z+1),(x+edge,stop,z+h+1),.03,n=6)
-            if detail:
-                for step in range(22):
-                    f=(step+.5)/22
-                    p.box("deck",(x,start+(stop-start)*f,z+h*f),(1.37,.265,.071),layer="stairs")
-            else:
-                p.beam("deck",(x,start,z),(x,stop,z+h),1.4,.14)
-        for x in (-3.1,3.1):
-            p.box("oxide" if i>9 else "steel",(x,8,z),(.66,.52,.58))
-    # Utility pipes, lift guides and overhead service gantry.
-    for j in range(6):
-        x=-3.48
-        y=8.38+j*.72
-        p.rod(("alloy","oxide","steel")[j%3],(x,y,0),(x,y,49),.126 if j%2 else .19)
-        if detail:
-            for i in range(12):
-                p.rod("gunmetal",(x,y,i*h),(x,y,i*h+.105),.20)
+    p=Part("SLP","Second Launch Pad · umbilical tower",(0,11,0),["G02","G03","G15","G26"],detail)
+    # Ten by ten shaft. Keep two actual openings in the front face.
+    p.layer="shaft"
     for s in (-1,1):
-        p.box("alloy",(s*1.24,10,25),(.15,.2,50))
-        p.box("oxide",(s*2,9.22,51.12),(.42,11.47,.49))
-        p.box("truss",(s*2,9.22,51.53),(.29,11.47,.28))
-        p.rod("steel",(s*3,14,50),(s*3,14,57),.097,n=8)
-        p.rod("lamp",(s*3,14,57),(s*3,14,57.17),.17,n=8)
-    floor(p,0,8.48,37.53,2.46,.95)
-    for z in (11,22,31):
-        p.box("steel",(-2,5.72,z),(.82,4.5,.49),layer="services")
-        p.beam("alloy",(-2,7.92,z-2.19),(-2,3.48,z-.12),.21,layer="services")
-        for j in range(3):
-            p.rod("copper" if j==1 else "steel",(-2+j*.17,7.94,z+.34),(-.77+j*.16,1.94,z+.34),
-                  .08,layer="services")
+        p.box("wall",(s*4.87,15.45,26.4),(.26,10,70))
+        p.box("wall",(s*3.12,10.58,26.4),(3.24,.26,70))
+    p.box("portal",(0,20.32,26.4),(9.48,.26,70))
+    for lo,hi in ((BASE,0),(3.55,WALK),(WALK+3.48,TOP)):
+        p.box("shade",(0,10.58,(lo+hi)/2),(3,.26,hi-lo))
+    p.box("wall",(0,15.45,61.16),(10,10,.48))
+    p.layer="elevation"
+    for s in (-1,1):
+        for y in (10.31,20.59):
+            p.box("portal",(s*4.88,y,26.41),(.82,.47,69.96))
+            p.box("shade",(s*4.83,y,26.41),(.56,.71,69.96))
+            p.box("truss",(s*5.31,y,26.41),(.31,.91,69.96))
+            for i in range(29):
+                p.box("beam",(s*4.97,y,BASE+1.83+i*2.36),(1.08,.96,.12))
+        for i in range(17):
+            h=4.17*i-8.34
+            p.box("steel",(s*2.97,10.4,h),(3.02,.15,.042))
+            p.box("steel",(s*5.04,15.45,h),(.16,9.68,.054))
+            if i<16:
+                p.box("shade",(s*2.08,10.37,h+1.81),(.69,.24,1.53))
+                p.box("black",(s*2.08,10.22,h+1.93),(.53,.09,1.12))
+                p.box("guard",(s*2.08,10.16,h+1.29),(.79,.06,.065))
+                p.box("shade",(s*5.04,14.72,h+1.79),(.16,.65,1.4))
+            if detail:
+                for k in range(3):
+                    p.box("portal",(s*5.021,12+k*2,h+1.93),(.052,.031,4.1))
+        for y in (16.3,17.2,18.1):
+            p.rod("steel",(s*5.18,y,BASE),(s*5.18,y,59.7),.132,n=10)
+        for z in (1,5.24,19.5,26,36,44,51.5,60.6):
+            p.box("steel",(s*5.78,13,z),(1.68,5.37,.28))
+            if detail:
+                rails(p,(s*6.55,10.35),(s*6.55,15.59),z+.14,4)
+    p.box("portal",(0,10.21,59.8),(9.74,.62,2.6))
+    for i in range(10):
+        p.box("beam",(0,9.88,58.84+i*.21),(8.21,.13,.064))
+    p.box("shade",(0,14.51,24.31),(5.92,.28,49.2))
+    p.layer="guide"
+    for s in (-1,1):
+        for x in (1.28,1.43):
+            p.box("steel",(s*x,12.55,21.1),(.14,.22,44.7))
+        for z in (0,WALK):
+            p.box("oxide",(s*1.36,10.2,z+1.42),(.16,.32,2.84))
+            p.box("lamp",(s*.8,10.04,z+2.75),(1.39,.24,.14))
+            p.box("green",(s*1.26,10.24,z+1.32),(.16,.18,.28))
+            p.box("guard",(0,10.29,z+2.94),(2.89,.29,.17))
+            rails(p,(s*1.15,8.11),(s*1.15,10.37),z,3)
+        for i in range(13):
+            z=i*3.48+.7
+            p.box("wall",(s*1.89,12.55,z),(.85,.31,.116))
+        p.rod("copper",(s*1.69,11.92,BASE),(s*1.69,11.92,43),.105,n=10)
+    floor(p,0,9.76,WALK,2.45,3.52,"landing")
+    floor(p,0,10.63,0,2.45,1.78,"threshold")
+    gallery(p,"l",4.28,27.21,3.44)
+    gallery(p,"m",39.51,27.64,3.2)
+    gallery(p,"u",48.04,28.1,3.2)
+    for s in (-1,1):
+        p.box("oxide",(s*11.52,14.28,30.82),(12,2.15,.28),-.32*s)
+        for k in range(3):
+            p.rod("alloy" if k else "copper",(s*5.37,15.82+.21*k,31.24),
+                  (s*17.15,12+.21*k,31.24),.074,n=8)
+        p.beam("steel",(s*5.51,14.61,29.26),(s*9.95,14.51,30.6),.2)
+    crane(p)
+    # Camera bracket and service hinge housing, set above the moving arm.
+    p.box("steel",(3.54,9.02,41.38),(.71,2.99,.26))
+    p.box("alloy",(3.53,7.94,41.7),(.34,.43,.32))
     p.socket("towerCam",(3.53,7.63,41.7))
     return p
 
 def bridge(detail):
-    p=Part("ARM","Crew access arm",(0,8,37.53),["G03"],detail)
-    floor(p,0,5.11,37.53,1.86,5.78)
+    p=Part("ARM","Crew access arm",(0,8,WALK),["G03","G15","G27"],detail)
+    floor(p,0,5.25,WALK,1.86,5.5)
+    # Narrow entry guard with a gap to the fixed barrier when swinging.
     for s in (-1,1):
         x=.89*s
-        rails(p,(x,2.26),(x,8),37.53,6)
-        p.box("oxide",(x,5.11,36.65),(.11,5.78,.14))
+        rails(p,(x,2.52),(x,7.89),WALK,6)
+        p.box("oxide",(x,5.25,36.65),(.11,5.5,.14))
         for i in range(6):
-            p.beam("oxide",(x,2.24+i*.96,36.65),(x,3.2+i*.96,37.37),.081)
-            p.beam("oxide",(x,2.24+i*.96,37.37),(x,3.2+i*.96,36.65),.081)
-    p.socket("crossing",(0,3.6,37.53))
+            y=2.52+i*.895
+            p.beam("oxide",(x,y,36.65),(x,y+.895,37.37),.081)
+            p.beam("oxide",(x,y+.895,36.65),(x,y,37.37),.081)
+            p.box("rail",(s*.73,y+.433,WALK+.015),(.071,.85,.012))
+        for y in (2.6,3.91,5.42,6.94,7.86):
+            p.box("beam",(x,y,38.68),(.098,.095,2.31))
+        p.box("steel",(x,5.25,39.81),(.15,5.5,.15))
+        p.box("lamp",(x*.84,4.2,39.72),(.12,1.26,.065))
+        p.box("steel",(x*.81,2.99,37.95),(.13,.88,.75))
+        if detail:
+            for i in range(3):
+                p.rod("alloy",(x,2.55,36.66+i*.19),(x,7.8,36.66+i*.19),.042,n=8)
+    p.box("chalk",(0,5.25,39.94),(2.05,5.5,.09))
+    for i in range(9):
+        p.box("truss",(0,2.66+i*.637,39.86),(1.84,.1,.124))
+    # Two rotary units are documented. Their exact placement is illustrative.
+    for z in (36.47,40.04):
+        p.rod("guard",(0,8,z-.24),(0,8,z+.23),.57,n=24)
+        p.rod("gunmetal",(0,8,z+.23),(0,8,z+.33),.49,n=24)
+        p.rod("oxide",(0,8,z+.33),(0,8,z+.53),.33,n=16)
+    p.socket("crossing",(0,3.6,WALK))
     return p
 
+
+def services(detail):
+    p=Part("UMB","Service arms and connections",(-3.1,8.65,0),["G15","G26"],detail)
+    for j,z in enumerate((11.1,22.2,31.27)):
+        p.rod("guard",(-3.1,8.65,z-1.18),(-3.1,8.65,z+.46),.46,n=16)
+        p.box("steel",(-3.1,9.56,z),(.68,1.89,.56))
+        p.beam("truss",(-3.1,8.63,z),(-1.37,3.34,z),.82,.35)
+        p.beam("steel",(-3.1,8.63,z-1.12),(-1.37,3.34,z-.11),.19)
+        for k in range(3):
+            a=(-3.22+k*.20,8.52,z+.24)
+            b=(-1.6+k*.2,3.37,z+.24)
+            c=(-1.14+k*.18,1.77+.09*k,z+.24)
+            p.rod("alloy" if k==0 else "copper",a,b,.073,n=8)
+            p.rod("gunmetal",b,c,.084,n=8)
+            p.rod("oxide",b,(b[0],b[1],b[2]+.19),.11,n=8)
+        if detail:
+            for k in range(6):
+                y=4.13+k*.72
+                x=-1.37-(y-3.34)*.323
+                p.box("oxide",(x,y,z+.18),(.83,.105,.33),.3)
+    return p
+
+
 def lift(detail):
-    p = Part("LIFT","Crew lift",(0,10,0),["G03"],detail)
-    floor(p,0,10,0,2.23,2.05)
+    p=Part("LIFT","Crew lift",(0,12.55,0),["G03","G26"],detail)
+    floor(p,0,12.55,0,2.23,2.072)
     for s in (-1,1):
-        for y in (9,11):
-            p.box("steel",(s*1.06,y,1.18),(.104,.1,2.36))
-        rails(p,(s*1.05,9),(s*1.05,11),0,2)
-    rails(p,(-1.05,11),(1.05,11),0,3)
-    p.box("truss",(0,10,2.38),(2.23,2.05,.16))
-    p.box("lamp",(0,10,2.288),(1.41,.19,.04))
+        for y in (11.57,13.54):
+            p.box("steel",(s*1.06,y,1.18),(.104,.10,2.36))
+        rails(p,(s*1.05,11.59),(s*1.05,13.54),0,2,"rail")
+        p.box("portal",(s*1.069,12.55,.31),(.085,1.88,.62))
+        p.box("beam",(s*1.069,12.55,2.01),(.085,1.88,.44))
+    p.box("truss",(0,12.55,2.38),(2.23,2.072,.16))
+    p.box("lamp",(0,12.55,2.288),(1.41,.19,.04))
+    p.box("portal",(0,13.56,1.14),(2.07,.11,2.29))
+    rails(p,(-1.05,13.39),(1.05,13.39),0,3,"rail")
+    p.box("black",(.93,11.89,1.27),(.16,.31,.54))
+    for i in range(2):
+        p.rod("green" if i else "guard",(.838,11.89,1.18+i*.16),(.91,11.89,1.18+i*.16),.049)
+    p.socket("floor",(0,12.55,0))
     return p
 
 def mount(detail):
-    p = Part("MOUNT","Mobile platform",(0,0,0),["G02","G03"],detail)
-    for sign in (-1,1):
-        p.box("deck",(sign*9.3,0,-.415),(7.4,6, .83))
-        p.box("deck",(0,sign*9,-.415),(26,12,.83))
-        for x in (-11,-6,0,6,11):
-            p.box("truss",(x,sign*7,-2),(.53,13,3.3))
-        for y in (3,14.8):
-            p.box("steel",(0,y*sign,-1.4),(26,.43,1.28))
-        for j in range(10):
-            x=-11.7+j*2.6
-            p.beam("truss",(x-1.3,sign*14.71,-3.95),(x+1.3,sign*14.71,-.58),.23)
-        rails(p,(-12.81,14.7*sign),(12.81,14.7*sign),0,16)
-        for side in (-1,1):
-            x,y=sign*3.92,side*1.97
-            p.box("steel",(x,y,-.16),(.65,.59,1.44))
-            p.box("rail",(x,y,.54),(.714,.642,.16))
-            p.beam("truss",(x,side*3.8,-2.2),(x,y,-.48),.51)
+    p=Part("MOUNT","Mobile launch pedestal",(0,0,0),["G15","G26","G28"],detail)
+    # Use the documented early 19.5 m pedestal as a proxy for the current unit.
+    p.layer="platform"
+    for s in (-1,1):
+        p.box("paving",(s*7.739,0,-.32),(4.022,5.82,.64))
+        p.box("paving",(0,s*6.33,-.32),(19.5,6.84,.64))
+        p.box("wall",(s*9.56,0,-2.34),(.38,19.48,4.12))
+        p.box("wall",(0,s*9.56,-2.34),(18.79,.38,4.12))
+        for v in (-1,1):
+            p.box("wall",(s*7,v*7.94,-4.3),(2.59,2.93,8.6))
+            p.box("gunmetal",(s*7,v*7.94,-7.95),(2.86,3.15,1.22))
+    p.layer="frame"
+    for s in (-1,1):
+        for v in (-1,1):
+            p.box("shade",(s*3.92,v*1.96,-.42),(1.32,.89,1.74))
+            p.box("steel",(s*3.92,v*1.96,.36),(1.32,.86,.21))
+            p.box("guard",(s*3.92,v*1.96,.481),(1.37,.89,.095))
+            p.beam("truss",(s*3.92,v*3.8,-2.2),(s*3.92,v*1.95,-.45),.55)
+            p.box("wall",(v*7.07,s*5.83,-2.48),(2.29,4.82,3.93))
+        p.box("steel",(0,s*3.03,-2.1),(18.95,.24,3.61))
+        p.box("gunmetal",(s*5.87,0,-2.1),(.29,6.03,3.63))
+        for i in range(11):
+            x=-9.1+i*1.82
+            p.box("portal",(x,s*9.74,-2.27),(.13,.12,4.17))
+            if detail:
+                p.box("shade",(x,s*9.81,-2.8),(.98,.16,.62))
+                for k in range(4):
+                    p.box("beam",(x,s*9.92,-3.02+k*.142),(1.03,.08,.05))
+        rails(p,(-9.54,s*9.49),(-1.24,s*9.49),0,6)
+        rails(p,(1.24,s*9.49),(9.54,s*9.49),0,6)
+        rails(p,(s*9.54,-9.49),(s*9.54,9.49),0,14)
+        for k in range(9):
+            y=-8.31+2.13*k
+            p.box("rail",(s*8.45,y,.013),(.093,1.19,.018))
+            p.box("lamp",(s*9.55,y,-.55),(.095,.52,.095))
+        # Twin paired rails. Final geodetic orientation remains under review.
+        for dy in (-.33,.33):
+            p.box("steel",(0,s*7+dy,BASE+.08),(190,.16,.18),layer="track")
+    # Fixed service face, downcomers and water headers in the G15 views.
+    p.layer="apron"
+    p.box("wall",(0,-13,BASE/2-.1),(13.69,6.51,8.46))
+    p.box("guard",(0,-13,-.09),(13.72,6.5,.16))
+    p.box("chalk",(0,-16.31,-4.37),(12.91,.18,7.67))
+    rails(p,(-6.7,-16.07),(6.7,-16.07),0,12)
+    for s in (-1,1):
+        x=s*3.92
+        p.rod("guard",(x-2.38,-10.66,.56),(x+2.38,-10.66,.56),.37,n=20)
+        for i in range(6):
+            u=x-1.93+i*.774
+            p.rod("guard",(u,-10.66,.58),(u,-11.62,.58),.186,n=12)
+            p.rod("guard",(u,-11.62,.58),(u,-12.16,.13),.186,n=12)
+            p.rod("guard",(u,-12.16,.14),(u,-12.16,-.52),.186,n=12)
+            p.rod("alloy",(u,-10.66,.56),(u,-10.66,1.22),.128,.09)
+            p.rod("oxide",(u,-10.66,1.19),(u,-10.4,1.33),.12)
+        rails(p,(s*6.72,-16.07),(s*6.72,-10.1),0,4)
     return p
 
+
 def pad(detail):
-    return [mount(detail),tower(detail),bridge(detail),lift(detail)]
+    return [mount(detail),tower(detail),bridge(detail),lift(detail),services(detail),lightning(detail)]

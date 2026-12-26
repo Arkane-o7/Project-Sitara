@@ -475,5 +475,50 @@
     "supports": "Public COG storage and scene metadata, accessed 2026-12-27.",
     "limit": "Trust only reviewed products and pinned bytes.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G26",
+    "publisher": "ISRO",
+    "title": "Space India · original SLP, pp. 6–7",
+    "url": "https://www.isro.gov.in/media_isro/pdf/ResourcesPdf/SpaceIndia/publication%289%29.pdf#page=9",
+    "supports": "Published tower, pedestal, VAB, track and lightning protection sizes. PSLV-C6 photo.",
+    "limit": "October 2004 to June 2005 issue. Early installation, predates crew modifications.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G27",
+    "publisher": "SDSC SHAR",
+    "title": "Crew access arm hydraulic system",
+    "url": "https://www.isro.gov.in/media_isro/pdf/Tenders/2023/1682cov.pdf",
+    "supports": "CAA tied to SLP umbilical tower. Two rotary actuators in schedule.",
+    "limit": "Procurement notice dated 26 Dec 2022. Does not establish delivered geometry.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G28",
+    "publisher": "Ministry of Heavy Industries",
+    "title": "HEC annual report 2020–21",
+    "url": "https://www.heavyindustries.gov.in/sites/default/files/2023-09/hec_annual_report_2020-21.pdf#page=8",
+    "supports": "Separate circa 800 t pedestal order for SLP augmentation.",
+    "limit": "Order, no final dimensions or confirmation of which pedestal serves G1.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G29",
+    "publisher": "ISRO HSFC",
+    "title": "Crew seat assembly tender, PDF pp. 46–50",
+    "url": "https://www.isro.gov.in/media_isro/pdf/Tenders/2023/PublicTenderHSFC_PT_22_202324.pdf#page=46",
+    "supports": "Semi-supine orientation, display and hatch relationship, tentative access opening and mass envelope.",
+    "limit": "Use Figure 2 on PDF p. 50 directly. These are provisional constraints, not as-built details.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G30",
+    "publisher": "Department of Space",
+    "title": "Annual report 2019–20, PDF p. 70",
+    "url": "https://www.isro.gov.in/media_isro/pdf/AnnualReport/Annual_Report_2019-20.pdf#page=70",
+    "supports": "Crew module 3 m tall, 3.5 m diameter, inner aluminium shell and outer structure.",
+    "limit": "Early configuration. Check subsequent design and actual endpoints.",
+    "reviewed": "2026-12-27"
   }
 ]

@@ -10,6 +10,7 @@ export class Cameras {
   camera=new T.PerspectiveCamera(40,1,.05,45000)
   map=new T.PerspectiveCamera(41,1,.00000035,10)
   mode:CameraName='director'
+  tower=new T.Vector3()
   yaw=0
   tilt=0
   zoom=1
@@ -106,7 +107,7 @@ export class Cameras {
     c.up.copy(dirUp)
     switch(this.mode) {
       case 'director': case 'chase': {
-        const observer=pad.clone().add(new T.Vector3(-32,1.7,78))
+        const observer=pad.clone().add(new T.Vector3(-22,1.7,82))
         const trajectory=frame.vector(f.v).normalize()
         if(f.altitude>2000) {
           const side=trajectory.clone().cross(dirUp).normalize()
@@ -120,9 +121,9 @@ export class Cameras {
         break
       }
       case 'tower':
-        c.position.copy(pad).add(new T.Vector3(5.5,42.3,-7.8))
+        c.position.copy(pad).add(this.tower)
         aim.copy(frame.shipPoint([0,0,38]))
-        c.fov=60
+        c.fov=74
         c.near=.04
         break
       case 'remote':

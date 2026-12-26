@@ -30,7 +30,7 @@ async function initialize() {
   controls.zoomSpeed=.85
   const lab=new Inspector(model,camera,controls,sourceMap)
   const grid=new T.GridHelper(140,70,0x47647c,0x203749)
-  grid.position.y=-4.25
+  grid.position.y=-8.66
   const hemi=new T.HemisphereLight(0xdbeaff,0xcaa27a,1.65)
   const sun=new T.DirectionalLight(0xffe7cd,2.37)
   sun.position.set(-14,20,25)

@@ -138,7 +138,7 @@ export class Inspector {
     const mobile=innerWidth<=700
     const d=.5*Math.max(height/(mobile?.51:.82),width/(this.camera.aspect*(mobile?.82:.48))) /
       Math.tan(this.camera.fov*Math.PI/360)
-    const aim=this.view.value==='pad'?new T.Vector3(-.64,-.17,1):new T.Vector3(.15,.06,1)
+    const aim=this.view.value==='pad'?new T.Vector3(-.235,-.17,1):new T.Vector3(.15,.06,1)
     if(this.view.value==='section'){
       aim.set(.015,.025,0)
       aim[this.axis.value as 'x'|'y'|'z']=this.side
