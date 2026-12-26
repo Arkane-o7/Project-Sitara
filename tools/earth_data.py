@@ -2,6 +2,7 @@
 from pathlib import Path
 import hashlib
 import subprocess
+from storage import check_space
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/"
@@ -19,6 +20,7 @@ def layers(cache=ROOT/"assets/cache"):
         output = cache/Path(path).name
         target = output if output.is_file() else output.with_suffix(".partial")
         if target != output:
+            check_space(target.parent, extra=50_000_000)
             subprocess.run(["curl","-fsSL","--proto","=https","--retry","3",
                             BASE+path,"-o",str(target)],check=True)
         if hashlib.sha256(target.read_bytes()).hexdigest() != expected:

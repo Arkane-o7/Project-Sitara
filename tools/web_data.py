@@ -1,12 +1,16 @@
-"""Assemble only the checked public client inputs, with no network access."""
+"""Assemble checked client inputs, fetching missing Earth layers if necessary."""
 from pathlib import Path
 from earth_data import layers
+from storage import check_space
 import shutil
 import subprocess
 import sys
 
 root=Path(__file__).resolve().parents[1]
 public=root/"build/web-data"
+# Allow room for the staged assets, trace, Earth layers and metadata.
+asset_bytes = sum(path.stat().st_size for path in (root/"build/assets").glob("*.glb"))
+check_space(public, extra=asset_bytes + 100_000_000)
 public.mkdir(parents=True,exist_ok=True)
 def native(name):
     return root/"build/native"/("Release/"+name+".exe" if sys.platform=="win32" else name)

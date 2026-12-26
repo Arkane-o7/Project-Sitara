@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a read-only [disk budget check](STORAGE.md) and free-space checks before Blender exports, web data preparation and Earth imagery downloads.
+
 - Inspect the reconstructed stack in Three.js with component focus, sections, exploded view and an independent recorded orbit. See the [browser review](documentation/m0-browser.md).
 
 - Added a native ideal-orbit test and independent trace checks. See the [orbit review](documentation/m0-orbit.md).

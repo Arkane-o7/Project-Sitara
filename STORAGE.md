@@ -1,0 +1,44 @@
+# Sitara storage budget
+
+Develop on the existing internal drive. **Target 100 GB total**, including Unreal Engine. No hardware purchase, paid cloud storage or additional machine is assumed. Use decimal GB. The allocations are estimates to rebalance after measuring actual builds.
+
+| Category | Target | How to keep the working set small |
+| --- | ---: | --- |
+| Unreal installation | 50 GB | Use one compatible engine. Check [installation options](https://dev.epicgames.com/documentation/en-us/unreal-engine/install-unreal-engine) and the size estimate. Defer unnecessary platform support, samples and debug symbols. |
+| Vehicles, interiors and launch infrastructure | 8 GB | Preserve Blender recipes, original sources and reusable parts. Instance repeated hardware. Generate requested levels of detail on demand. |
+| Earth and terrain | 8 GB | Keep a modest offline globe. Fetch high-resolution regions around Sriharikota, the relevant Indian coast and recovery area in bounded, licensed tiles. |
+| Textures and materials | 6 GB | Share materials, compress by target, use mipmaps and reserve 4K maps for nearby detail that visibly benefits. |
+| Audio | 2 GB | Keep original rights-cleared sources and generate compressed delivery variants as needed. |
+| Derived data, shaders and intermediates | 15 GB | Reuse the current working cache. Include external project-specific cache use and transient builds in estimates. |
+| Packaged builds and review captures | 8 GB | Produce one target at a time, preserve the working build and retain concise proof of each review. |
+| Source, Git history, tooling and metadata | 3 GB | Use pinned dependencies, scripts, references and hashes. Keep large reproducible outputs out of Git. |
+| **Total** | **100 GB** | **A planning target. Measure the peak before starting a job.** |
+
+## Check before writing
+
+Run from the project root on resume, before a major download, import, cook, cache rebuild, build or video export, and after a large job. For example, the second command forecasts 8 GB of additional writes without allocating them.
+
+```sh
+python3 tools/storage.py
+python3 tools/storage.py --extra-gb 8 --destination build
+```
+
+Count the temporary archive, extraction, old and new outputs, cache growth and any concurrent installer in the **peak additional** estimate. Use the launcher's remaining requirement for an unfinished engine install. Check every output volume. If size is unknown, inspect metadata or try a small sample and split the job into bounded batches. Recheck before each batch. Keep the most recent measured footprint and outstanding large jobs in the handoff.
+
+| Condition after projected writes | Action |
+| --- | --- |
+| Below 30 GB free | **Stop large writes.** The check exits 2. Notify the owner, leave work recoverable and continue lightweight tasks. Resume large operations only after a fresh check clears the threshold. |
+| 30 GB to below 50 GB free | **Warn the owner.** Defer optional downloads and captures. Reduce or split the job and recheck before continuing. |
+| 50 GB or more free | Proceed within the planned budget. |
+| Over 100 GB projected footprint at any free-space level | Flag the overage and optimize first. Rebalance categories, reuse or regenerate content and report any remaining overage. The free-space stop always takes priority. |
+| Unable to measure | Report incomplete coverage and check the actual destination before heavy work. |
+
+The report sums logical file sizes under the repository including ignored files and Git. It includes the engine under `UE_ROOT` if set, otherwise the standard shared UE_5.9 folder on this Mac when present. Add `--include PATH` for each additional relevant engine or cache directory. Only count directories that belong to this project. External caches, unrelated installations and unlisted paths are outside the total. Links and shared filesystem blocks can affect estimates. Actual free space is read separately from the destination filesystem.
+
+The Blender export, web data preparation and missing Earth-layer downloads check destination space before writing. These use conservative allowances for the current small assets. Reassess the allowance when data sizes change. Native builds, npm, external installers, Unreal and other tools need the explicit preflight above. This is a preflight check, not continuous monitoring or a system quota. It cannot stop an already running installer. Run `python3 tests/storage_test.py` to check thresholds without filling the disk.
+
+## Housekeeping
+
+Prefer avoiding duplicates in the first place. At a checkpoint, review generated files and reclaim only stale, ignored, reproducible Sitara outputs made by the current workflow, after a tested replacement exists and no job is using them. Keep sufficient evidence and a documented rebuild path. Report what was removed and space recovered. The checker itself deletes nothing.
+
+Preserve source art, working models, saves, replays, Git history, active builds, unique evidence, downloaded originals without a recovery path and all unrelated data. Never blanket-clean the checkout, purge shared caches or change a shared engine installation automatically. Leave ambiguous files in place. Keep flight physics, visual accuracy, offline play and platform goals intact.

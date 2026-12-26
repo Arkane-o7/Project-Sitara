@@ -64,6 +64,8 @@ The desktop target is Unreal Engine 5 on macOS and Windows. The companion uses T
 
 ## Local checks
 
+Use `python3 tools/storage.py` to see available disk space and the [100 GB storage budget](STORAGE.md). Forecast large jobs with `--extra-gb N`. The checker never deletes files.
+
 From the project root, run `python3 tools/doctor.py` for a read-only tool inventory and `python3 tools/check_kit.py` for internal links, reference integrity, decision coverage and the analytic fixture. Use `py -3` on Windows if appropriate. Python 3.9+ is sufficient. Neither check downloads software or validates an unbuilt game.
 
 No paid models. No multiplayer. No official affiliation. This is a simulation based on public information and clearly identified reconstructions.
