@@ -1,0 +1,49 @@
+"""Exercise clean inputs plus a set of invalid data packs through the build tool."""
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+root = Path(__file__).resolve().parents[1]
+with tempfile.TemporaryDirectory() as directory:
+    target = Path(directory) / 'pack'
+    shutil.copytree(root / 'missions/gaganyaan', target)
+    output = target / 'data.hpp'
+
+    def compile_pack(error=''):
+        r = subprocess.run([sys.executable, str(root / 'tools/scenario.py'), str(target), str(output)],
+                           text=True, capture_output=True)
+        if error:
+            assert r.returncode != 0 and error in r.stderr, (error, r.stderr)
+        else:
+            assert r.returncode == 0, r.stderr
+        return output.read_bytes()
+
+    baseline = compile_pack()
+    assert b'gaganyaan.rehearsal.01' in baseline
+    for name, key, field, bad, expected in [
+            ('propulsion', 'booster_load', 'unit', 'tonnes', 'unit'),
+            ('propulsion', 'booster_load', 'value', -1, 'range'),
+            ('propulsion', 'booster_load', 'sources', ['unregistered'], 'sources'),
+            ('environment', 'latitude', 'value', float('nan'), 'finite'),
+            ('mission', 'countdown', 'value', True, 'number'),
+            ('vehicle', 'dry', 'value', [1, 2], 'length'),
+            ('vehicle', 'stations', None, None, 'missing')]:
+        path = target / f'{name}.json'
+        raw = path.read_bytes()
+        data = json.loads(raw)
+        if field is not None:
+            data['fields'][key][field] = bad
+        else:
+            del data['fields'][key]
+        path.write_text(json.dumps(data))
+        assert compile_pack(f'{name}.{key}: {expected}') == baseline
+        path.write_bytes(raw)
+    path = target / 'reference.json'
+    data = json.loads(path.read_bytes())
+    data['vehicle_reference']['components'].pop()
+    path.write_text(json.dumps(data))
+    assert compile_pack('reference.vehicle_reference.components') == baseline
+    print('Rehearsal loads. Wrong units, ranges, sources, numeric type, shape and missing fields rejected.')

@@ -1,0 +1,133 @@
+"""Resolve simulation input packs ahead of time for native, UE and WASM."""
+import hashlib
+import json
+import math
+from pathlib import Path
+import sys
+
+PARTS = ('HS.1', 'HS.2', 'LC', 'CY', 'SM', 'CM', 'ES')
+CONFIG = {
+    'vehicle': {
+        'dry': ('kg', 7), 'stations': ('m', 7), 'offsets': ('m', 7),
+        'radii': ('m', 7), 'lengths': ('m', 7), 'drag_scale': '1', 'gap_speed': 'm/s'},
+    'propulsion': {
+        'booster_load': 'kg', 'booster_span': 's', 'booster_isp': 's', 'booster_loss': 's',
+        'core_load': 'kg', 'core_span': 's', 'core_thrust': 'N', 'upper_load': 'kg',
+        'upper_thrust': 'N', 'upper_isp': 's', 'service_load': 'kg', 'service_thrust': 'N',
+        'service_isp': 's'},
+    'environment': {
+        'latitude': 'deg', 'longitude': 'deg', 'first_latitude': 'deg', 'first_longitude': 'deg',
+        'deck': 'm', 'mu': 'm3/s2', 'sidereal_day': 's', 'j2': '1', 'wind': 'm/s',
+        'density_scale': '1', 'epoch': 's'},
+    'mission': {
+        'countdown': 's', 'core_start': 's', 'booster_delay': 's', 'upper_delay': 's',
+        'escape_ceiling': 'm', 'heading': 'deg', 'pitch_times': ('s', 11),
+        'elevation': ('deg', 11), 'transfer_floor': 'm'}
+}
+
+
+def require(test, path, message):
+    if not test:
+        raise ValueError(f'{path}: {message}')
+
+
+def numeric(v, path):
+    require(type(v) in (int, float), path, 'number required')
+    require(math.isfinite(v), path, 'finite value required')
+    return v
+
+
+def resolve(root):
+    sources = {row['id'] for row in json.loads(
+        (Path(__file__).resolve().parents[1] / 'research/sources.json').read_text())}
+    inputs = {k: json.loads((root / f'{k}.json').read_text()) for k in ['reference', *CONFIG]}
+    ref = inputs['reference']
+    require(ref['id'] == 'gaganyaan.rehearsal.01' and ref['schema_version'] == 1
+            and ref['revision'] == 1, 'reference', 'unsupported scenario version')
+    require(ref['site']['id'] == 'sdsc.slp' and
+            ref['vehicle_reference']['id'] == 'hlvm3.rehearsal', 'reference', 'wrong site or vehicle')
+    expected = dict(hs200=2, l110_g=1, c32_g=1, escape=1, cm=1, sm=1)
+    components = ref['vehicle_reference']['components']
+    require(len(components) == len(expected) and
+            {x['id']: x['count'] for x in components} == expected,
+            'reference.vehicle_reference.components', 'incompatible stage inventory')
+    require(tuple(inputs['vehicle']['parts']) == PARTS, 'vehicle.parts', 'wrong ID order')
+    goal, band = ref['objectives'], ref['game_acceptance']
+    require(goal['crew_count'] == 3 and ref['defaults']['random_failures'] is False
+            and ref['defaults']['authority'] == 'authentic'
+            and ref['defaults']['play_mode'] == 'cinematic', 'reference', 'unsupported defaults')
+    out = dict(seed=ref['defaults']['seed'], radius=band['reference_radius_m'],
+               duration=goal['nominal_mission_duration_s'], target=goal['nominal_altitude_m'],
+               lower=band['minimum_apsis_altitude_m'], upper=band['maximum_apsis_altitude_m'],
+               revolutions=band['unpowered_revolutions'])
+    for key, val in out.items():
+        require(numeric(val, 'reference.'+key) > 0, 'reference.'+key, 'positive input required')
+    require(out['lower'] < out['target'] < out['upper'] and band['reference_source'] == 'P02'
+            and out['radius'] == 6378136.6 and out['revolutions'] == 1
+            and type(out['seed']) is int and out['seed'] < 2**32, 'reference', 'invalid test settings')
+    for name, spec in CONFIG.items():
+        file = inputs[name]
+        require(file['schema'] == 1 and file['id'] == name and file['applies'] == ref['id']
+                and type(file['revision']) is int and file['revision'] >= 1 and file['reviewed'],
+                name, 'incompatible data pack')
+        fields = file['fields']
+        require(not fields.keys()-spec.keys(), name, 'unknown field')
+        for key, form in spec.items():
+            path = name + '.' + key
+            require(key in fields, path, 'missing')
+            f = fields[key]
+            unit, size = form if isinstance(form, tuple) else (form, 0)
+            require(f.get('unit') == unit, path, 'unit must be '+unit)
+            require(f.get('sources') and set(f['sources']) <= sources, path, 'sources unresolved')
+            require(f.get('note') and f.get('basis') in ('verified','derived','estimated','illustrative'),
+                    path, 'missing evidence classification')
+            bounds = f.get('range', [])
+            require(len(bounds) == 2, path, 'range required')
+            lo, hi = (numeric(x, path) for x in bounds)
+            v = f.get('value')
+            if size:
+                require(isinstance(v, list) and len(v) == size, path, f'length must be {size}')
+            for x in v if size else [v]:
+                require(lo <= numeric(x, path) <= hi, path, f'range [{lo}, {hi}] {unit}')
+            # Source angles carry explicit degrees. The library consumes radians.
+            if unit == 'deg':
+                v = [math.radians(x) for x in v] if size else math.radians(v)
+            out[key] = v
+    knots = out['pitch_times']
+    require(knots[0] == 0 and all(a < b for a, b in zip(knots, knots[1:])),
+            'mission.pitch_times', 'unordered pitch profile')
+    require(out['core_start'] < out['booster_span'] and out['transfer_floor'] < out['lower'],
+            'mission', 'invalid staging or transfer target')
+    mass = (sum(out['dry'])+2*out['booster_load']+out['core_load']+
+            out['upper_load']+out['service_load'])
+    require(abs(mass-640000) <= 5000, 'vehicle', 'mass exceeds tolerance for G04 headline')
+    digest = hashlib.sha256(json.dumps(inputs, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+    return ref, out, digest
+
+
+def generate(root):
+    ref, values, digest = resolve(root)
+    lines = ['// Generated by tools/scenario.py. Edit the versioned input packs instead.',
+             '#pragma once', '#include <array>', 'namespace sitara::data {',
+             f'inline constexpr char scenario[] = "{ref["id"]}";',
+             f'inline constexpr int revision = {ref["revision"]};',
+             f'inline constexpr char checksum[] = "{digest}";']
+    for key, val in values.items():
+        if isinstance(val, list):
+            lines.append(f'inline constexpr std::array<double, {len(val)}> {key} = '
+                         '{' + ', '.join(map(str, val)) + '};')
+        else:
+            kind = 'unsigned' if key == 'seed' else 'double'
+            lines.append(f'inline constexpr {kind} {key} = {val};')
+    lines += ['} // namespace sitara::data', '']
+    return '\n'.join(lines)
+
+
+if __name__ == '__main__':
+    try:
+        result = generate(Path(sys.argv[1]))
+        output = Path(sys.argv[2])
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(result)
+    except (ValueError, KeyError, TypeError, OSError, OverflowError) as e:
+        sys.exit(f'Invalid scenario input: {e}')

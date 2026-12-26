@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added checked inputs, geographic frames, drag, changing mass, body torques and conservative separation. [Review](documentation/m0-mechanics.md).
+
 - Corrected the booster profile, interstage, aft mounts and lettering using a [comparison with ISRO photographs](documentation/m0-contours.md).
 
 - Added a read-only [disk budget check](STORAGE.md) and free-space checks before Blender exports, web data preparation and Earth imagery downloads.

@@ -1,0 +1,109 @@
+#include "sitara/mechanics.hpp"
+
+namespace sitara {
+
+Quaternion Basis::rotation() const {
+    // Pick the largest diagonal term for well-conditioned rotations near pi.
+    const double trace = east.x+north.y+up.z;
+    if (trace > 0)
+        return Quaternion{1+trace,{north.z-up.y,up.x-east.z,east.y-north.x}}.unit();
+    if (east.x >= north.y && east.x >= up.z)
+        return Quaternion{north.z-up.y,{1+east.x-north.y-up.z,north.x+east.y,up.x+east.z}}.unit();
+    if (north.y >= up.z)
+        return Quaternion{up.x-east.z,{north.x+east.y,1-east.x+north.y-up.z,up.y+north.z}}.unit();
+    return Quaternion{east.y-north.x,{up.x+east.z,up.y+north.z,1-east.x-north.y+up.z}}.unit();
+}
+
+Basis geographic(double latitude,double longitude) {
+    const Vec3 east{-std::sin(longitude),std::cos(longitude),0};
+    const Vec3 up = east.cross(Z)*std::cos(latitude)+Z*std::sin(latitude);
+    return {east,up.cross(east),up};
+}
+
+Basis launchFrame(double seconds) {
+    return geographic(data::latitude,data::longitude + spin.z*seconds);
+}
+
+Vec3 attraction(Vec3 r,double j2) {
+    const auto a = gravity(r,data::mu);
+    if (j2 == 0) return a;
+    const double inv = 1/r.dot(r);
+    const double scale = 1.5*j2*data::radius*data::radius*inv;
+    const double f = 5*r.z*r.z*inv;
+    return a*(1+scale*(1-f)) + Z*(2*a.z*scale);
+}
+
+Attitude rotate(Attitude a,Vec3 inertia,Vec3 torque,double dt) {
+    a = rk4(a,0,dt,[=](Attitude b,double) {
+        const Vec3 moment = torque-b.rate.cross(product(inertia,b.rate));
+        return Attitude{b.q*Quaternion{0,b.rate}*0.5,
+                        {moment.x/inertia.x,moment.y/inertia.y,moment.z/inertia.z}};
+    });
+    a.q = a.q.unit();
+    return a;
+}
+
+Vec3 windAt(Vec3 point,double time,double surface) {
+    const double h = std::max(0.,point.length()-data::radius);
+    if (h > 100000 || surface == 0) return {};
+    const auto east = Z.cross(point).unit();
+    const auto north = point.unit().cross(east);
+    const double t = time*0.041+h*0.0004;
+    return (east*(-1-0.12*std::sin(t)) + north*(0.21*std::cos(0.31*t)))
+        * (surface*std::exp(-h/11000));
+}
+
+Vec3 drag(Air air,Vec3 relative,double areaCd) {
+    return relative*(-0.5*air.rho*areaCd*relative.length());
+}
+
+Mass aggregate(const Stores& stores,unsigned mask) {
+    Mass out{};
+    for (unsigned i=0;i<Count;i++) if (mask & (1u<<i)) {
+        const double m = data::dry[i]+stores[i];
+        out.kg += m;
+        out.centre = out.centre + station(i)*m;
+    }
+    if (!mask) return out;
+    out.centre = out.centre/out.kg;
+    // Uniform cylinders. The symmetric booster pair keeps the products of
+    // inertia zero. Never advance a half-staged asymmetric parent with this model.
+    for (unsigned i=0;i<Count;i++) if (mask & (1u<<i)) {
+        const double m = data::dry[i]+stores[i];
+        const Vec3 s = station(i)-out.centre;
+        const double r2 = data::radii[i]*data::radii[i];
+        const double k = (3*r2+data::lengths[i]*data::lengths[i])/12;
+        out.inertia = out.inertia + (Vec3{k,k,r2/2}+
+            Vec3{1,1,1}*s.dot(s)-product(s,s))*m;
+    }
+    return out;
+}
+
+Split separate(const Rigid& body,const Stores& stores,unsigned parent,unsigned release,double kick) {
+    Split result{};
+    if ((parent & release) != release || !release || parent == release) return result;
+    const auto mass = aggregate(stores,parent);
+    const auto kept = aggregate(stores,parent & ~release);
+    const auto shifted = [&](Vec3 centre) {
+        const auto delta = centre-mass.centre;
+        const auto& a = body.att;
+        return Rigid{{body.s.r + a.q.apply(delta), body.s.v + a.q.apply(a.rate.cross(delta))},a};
+    };
+    Vec3 recoil{};
+    result.pieces[result.count++] = {shifted(kept.centre),parent & ~release};
+    for (unsigned i=0;i<Count;i++) if (release & (1u<<i)) {
+        auto part = shifted(station(i));
+        const auto direction = (station(i)-kept.centre).unit();
+        const auto velocity = body.att.q.apply(direction*kick);
+        part.s.v = part.s.v + velocity;
+        result.pieces[result.count++] = {part,1u<<i};
+        recoil = recoil - velocity*((data::dry[i]+stores[i])/mass.kg);
+    }
+    for (unsigned i=0;i<result.count;i++) {
+        auto& v = result.pieces[i].body.s.v;
+        v = v+recoil;
+    }
+    return result;
+}
+
+} // namespace sitara

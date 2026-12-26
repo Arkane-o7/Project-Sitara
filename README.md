@@ -29,7 +29,7 @@ ctest --test-dir build/native -C Release --output-on-failure
 python3 tests/orbit.py build/native/orbit --trace artifacts/m0/orbit.csv
 ```
 
-The last command checks a two-body test in SI and exports a full revolution. See [measured errors](documentation/m0-orbit.md).
+The build also validates [mission data and mechanics](documentation/m0-mechanics.md). The last command checks a two-body test in SI and exports a full revolution. See [measured errors](documentation/m0-orbit.md).
 
 ## Build the original vehicle and pad
 

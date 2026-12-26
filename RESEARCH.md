@@ -28,6 +28,9 @@ Start with the [reference guide](research/reference-guide.md) for models, photog
 | G16 | [ISRO · VSSC assembly EOI, p. 13](https://www.isro.gov.in/media_isro/pdf/Tenders/2024/EOI6155.pdf#page=13) | Launcher interfaces and SSNC from vehicle drawing. | Reference LVM3. No direct proposal of G1 interfaces. |
 | G17 | [ISRO · LVM3-M6 film](https://www.isro.gov.in/ISRO_EN/Mission_LVM3M6_Liftoff_video.html) | Pad and onboard views with launch clock. | Edited clips and different vehicle. |
 | G18 | [ISRO · LVM3-M6 brochure, pp. 2–3](https://www.isro.gov.in/media_isro/pdf/LVM3M6/LVM3M6_Brochure_201225.pdf) | Stage data and selected flight events. | Context and sensitivity comparison only. |
+| G19 | [ISRO · Launch services](https://www.isro.gov.in/launchservices.html) | FLP and SLP site coordinates. | Published locations, pending image cross-check. |
+| G20 | [ISRO · SMPS tests](https://www.isro.gov.in/ISRO_EN/Successful_hot_tests_Gaganyaan_SMPS.html) | LAM and RCS counts and ratings. | July 2025 test description. |
+| G21 | [ISRO · CE20 E13](https://www.isro.gov.in/CE20_E13_Engine_Hot_Test_for_22t_Thrust_Qualification.html) | C32 context and test envelope. | G1 profile unknown. |
 | H01 | [ISRO · Pad Abort Test](https://www.isro.gov.in/2018press7.html) | 2018 escape demonstrator and recovery. | Historical scenario only. |
 | H02 | [ISRO · TV-D1 mission](https://www.isro.gov.in/ISRO_EN/Gaganyaan_TV-D1_Mission.html?timeline=timeline) | Dedicated 2023 abort demonstrator. See the vehicle and gallery sections. | Separate single-stage vehicle. Exclude its timing from nominal HLVM3. |
 
@@ -43,6 +46,8 @@ Treat G01 goals as a design basis. The clock start, exact crew, artwork, seat la
 | --- | --- | --- | --- |
 | P01 | [NASA JPL · Astrodynamic parameters](https://ssd.jpl.nasa.gov/astro_par.html) | Earth GM in km³/s² in the DE440 mass parameters table. | Multiply by 10^9 for SI. |
 | P02 | [NASA JPL · Planetary physical parameters](https://ssd.jpl.nasa.gov/planets/phys_par.html) | Equatorial radius of Earth in km. | A sphere at this radius is a test convention. |
+| P03 | [NASA · Earth Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html) | Second zonal harmonic. | Simplified geopotential. |
+| P04 | [NOAA, NASA and USAF · Standard Atmosphere 1976](https://ntrs.nasa.gov/citations/19770009539) | Layer lapse rates and altitude tables. | No local weather or solar activity forecast. |
 | A01 | [ISRO · Copyright policy](https://www.isro.gov.in/Copyright_Policy.html) | Attribution and context requirements for ISRO material. | Check third-party exceptions and individual asset rights. |
 | A02 | [Natural Earth · Map data terms](https://www.naturalearthdata.com/about/terms-of-use/) | Public-domain raster and vector map data for a small offline base. | Record version and derived layers. |
 | A03 | [NASA · Blue Marble](https://science.nasa.gov/earth/earth-observatory/collections/blue-marble/) | Candidate daytime Earth composites. | Check the credit and rights of the specific file under A04. |

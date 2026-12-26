@@ -322,5 +322,50 @@
     "supports": "Stage data and selected flight events.",
     "limit": "Context and sensitivity comparison only.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G19",
+    "publisher": "ISRO",
+    "title": "Launch services",
+    "url": "https://www.isro.gov.in/launchservices.html",
+    "supports": "FLP and SLP location fields. Degrees north and east.",
+    "limit": "Cross-check against imagery before matching local facilities.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G20",
+    "publisher": "ISRO",
+    "title": "July 2025 service module hot tests",
+    "url": "https://www.isro.gov.in/ISRO_EN/Successful_hot_tests_Gaganyaan_SMPS.html",
+    "supports": "Five 440 N LAMs and sixteen 100 N thrusters.",
+    "limit": "Test configuration. Duty cycle and propellant budget unknown.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G21",
+    "publisher": "ISRO",
+    "title": "CE20 E13 qualification",
+    "url": "https://www.isro.gov.in/CE20_E13_Engine_Hot_Test_for_22t_Thrust_Qualification.html",
+    "supports": "C32 family and 670 s test at 22 tonne-force.",
+    "limit": "Independent test history. G1 thrust profile and loading unconfirmed.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P03",
+    "publisher": "NASA",
+    "title": "Earth Fact Sheet",
+    "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+    "supports": "Earth physical parameters, J2.",
+    "limit": "Truncated geopotential only.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P04",
+    "publisher": "NOAA, NASA, USAF",
+    "title": "U.S. Standard Atmosphere, 1976",
+    "url": "https://ntrs.nasa.gov/citations/19770009539",
+    "supports": "Temperature layers and vertical density profile.",
+    "limit": "Mean atmospheric reference. Local weather and thermosphere are variable.",
+    "reviewed": "2026-12-27"
   }
 ]

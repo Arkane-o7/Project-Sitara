@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M0 · Validate the rehearsal packs and integrate rotating rigid bodies
+
+Q06, Q07, Q09, Q10, Q37. CTest 3/3 passed including eight invalid input cases, attitude, atmosphere, nine releases and the original orbit. No flight outcome claimed yet. [Verification](documentation/m0-mechanics.md).
+
 ## 2026-12-27 · M0 · Reconstruct slanted crowns and audit projected booster contours
 
 Q02, Q11, Q34, Q35, Q37, Q40. The [booster audit](documentation/m0-contours.md) records the references, measurements, commands and evidence. Maximum crown residual for the photographed family reference dropped from 36.14 to 1.91 pixels. Both GLBs and three packaged browser configurations passed after fixing the skirt, bell supports and float endpoint check. G1 paint, other sections, UE and contact geometry remain unverified.

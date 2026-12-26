@@ -1,0 +1,20 @@
+{
+  "id": "environment",
+  "schema": 1,
+  "revision": 1,
+  "reviewed": "2026-12-27",
+  "applies": "gaganyaan.rehearsal.01",
+  "fields": {
+    "latitude": {"value":13.7199,"unit":"deg","range":[-90,90],"basis":"verified","sources":["G19"],"note":"SLP location field. Degrees north. Published precision only."},
+    "longitude": {"value":80.2304,"unit":"deg","range":[-180,180],"basis":"verified","sources":["G19"],"note":"SLP location field. Degrees east. Published precision only."},
+    "first_latitude": {"value":13.733,"unit":"deg","range":[-90,90],"basis":"verified","sources":["G19"],"note":"FLP location field. Degrees north."},
+    "first_longitude": {"value":80.235,"unit":"deg","range":[-180,180],"basis":"verified","sources":["G19"],"note":"FLP location field. Degrees east."},
+    "deck": {"value":14,"unit":"m","range":[0,35],"basis":"estimated","sources":["G15","G17"],"note":"Illustrative height above spherical surface pending a terrain datum and deck survey."},
+    "mu": {"value":398600435507000,"unit":"m3/s2","range":[398600435507000,398600435507000],"basis":"derived","sources":["P01"],"note":"DE440 Earth row. Converted cubic km to cubic m by 1e9."},
+    "sidereal_day": {"value":86164.09054,"unit":"s","range":[86164,86165],"basis":"verified","sources":["P01"],"note":"Mean sidereal day. Uniform Earth spin approximation."},
+    "j2": {"value":0.00108263,"unit":"1","range":[0,0.001083],"basis":"derived","sources":["P03"],"note":"J2 in Earth physical parameters, 1082.63 times 1e-6."},
+    "wind": {"value":3,"unit":"m/s","range":[0,18],"basis":"illustrative","sources":["P04"],"note":"Fictional low-level easterly wind with deterministic time variability."},
+    "density_scale": {"value":1,"unit":"1","range":[0,1.5],"basis":"illustrative","sources":["P04"],"note":"Standard profile multiplier for sensitivity. Zero is the vacuum experiment."},
+    "epoch": {"value":1798331100,"unit":"s","range":[946684800,4102444800],"basis":"illustrative","sources":["G01"],"note":"Unix time for 27 December 2026 00:25 UTC. Fictional start at 05:55 IST, unrelated to launch plans."}
+  }
+}
