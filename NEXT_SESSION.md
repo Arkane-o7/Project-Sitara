@@ -1,5 +1,5 @@
-# Handoff · M0 orbit proof
+# Handoff · M0 transport
 
-[Native orbit review](documentation/m0-orbit.md) and [build commands](README.md). Run `python3 tools/check_kit.py`, rebuild, run CTest and repeat `python3 tests/orbit.py build/native/orbit --trace artifacts/m0/orbit.csv`. No launch or player build yet.
+Run the [native checks and asset recipe](README.md). [Orbit](documentation/m0-orbit.md) and [assembly](documentation/m0-assembly.md) verified. No playable mission yet.
 
-Next, finish the [scale reconstruction](research/geometry.md), run `python3 tests/asset.py build/assets`, inspect the neutral renders and consume it with the core. Asset tests, references and web dependencies may be in the working tree. Preserve these. Check [environment issues](KNOWN_ISSUES.md) and SDK downloads under ignored `.local/`. An incomplete UE_5.9 install is present. Recheck the editor and Metal before integration.
+Next, consume the GLBs and the labelled native orbit trace in Three.js. Verify socket, handedness, timestamp, motion and picking. Web dependencies and an ignored December NASA base map may be present. Preserve work in progress. Check [environment issues](KNOWN_ISSUES.md), SDK downloads in ignored `.local/`, and UE_5.9 editor availability. Bring up the native scene as soon as the editor becomes usable.

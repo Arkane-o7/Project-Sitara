@@ -1,1 +1,4 @@
 asset_id,revision,description,source_url_or_recipe,creator,license_or_permission,terms_url,reviewed_on,modifications,attribution,allowed_targets,review_status
+CAL,1,Scale and orientation rig,blender/assembly.py,Sitara,Original project work,,2026-12-27,Procedural metre rig,Sitara,All,authored
+LV,1,HLVM3 rehearsal including HS LC CY ES SM CM,blender/vehicle.py,Sitara,Original project work,,2026-12-27,Public dimensions and reconstructed details,Sitara,All,development
+SLP,1,Access tower and mount,blender/pad.py,Sitara,Original project work,,2026-12-27,Illustrative layout,Sitara,All,development

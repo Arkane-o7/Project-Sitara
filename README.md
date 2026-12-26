@@ -16,6 +16,10 @@ python3 tests/orbit.py build/native/orbit --trace artifacts/m0/orbit.csv
 
 The last command checks a two-body test in SI and exports a full revolution. See [measured errors](documentation/m0-orbit.md).
 
+## Build the original vehicle and pad
+
+Run `python3 tools/assets.py --review artifacts/m0/final` with Blender 5.1.2. Use `--blender PATH` for a custom executable. Open the five PNGs under `artifacts/m0/final` and see the [geometry review](documentation/m0-assembly.md). Omit `--review artifacts/m0/final` for just the checked GLBs and JSON in `build/assets`.
+
 ## Start in Codex
 
 1. Open this folder as the project, with `AGENTS.md` at its root. On the original Mac it lives at `/Users/abhilaksh/Projects/Sitara`.

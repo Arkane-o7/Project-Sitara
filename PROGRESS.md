@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M0 · Author the first inspectable HLVM3, pad and calibration packs
+
+Q02, Q10, Q11, Q18, Q34, Q35, Q37. [Five neutral views and interchange review](documentation/m0-assembly.md). `python3 tools/assets.py --review artifacts/m0/final` passed after correcting gantry clearance. Second clean export matched all five hashes. Art remains in development. Browser and Unreal integration untested.
+
 ## 2026-12-27 · M0 · Implement the native ideal orbit and independently verify the full trace
 
 Q06, Q08, Q09, Q39, Q40. Starter checks passed, then a missing-solver failure and a successful Release compile. CTest 1/1 passed. The [review](documentation/m0-orbit.md) records the commands and raw paths. Full-period closure 1.496e−6 m, the slower case intersects the sphere, presentation cadences agree. No player build yet. Blender export and transport next.
