@@ -1,7 +1,20 @@
 # SITARA
 ### Sriharikota to orbit and home
 
-An independent, single-player spaceflight simulator of India's Gaganyaan programme. **Sitara** is a working title. This repository starts with a development brief, reference data, checks and a handoff for Codex. The first playable build is ahead of us.
+An independent, single-player spaceflight simulator of India's Gaganyaan programme. **Sitara** is a working title. The native ideal orbit test runs. Player builds are in development.
+
+## Run the numerical proof
+
+From the repository root with a C++20 compiler, CMake 3.22+ and Python 3.9+ run
+
+```sh
+cmake -S simulation -B build/native -DCMAKE_BUILD_TYPE=Release
+cmake --build build/native --config Release
+ctest --test-dir build/native -C Release --output-on-failure
+python3 tests/orbit.py build/native/orbit --trace artifacts/m0/orbit.csv
+```
+
+The last command checks a two-body test in SI and exports a full revolution. See [measured errors](documentation/m0-orbit.md).
 
 ## Start in Codex
 
@@ -32,6 +45,6 @@ The desktop target is Unreal Engine 5 on macOS and Windows. The companion uses T
 
 ## Local checks
 
-From the project root, run `python3 tools/doctor.py` for a read-only tool inventory and `python3 tools/check_kit.py` for internal links, reference integrity, decision coverage and the analytic fixture. Use `py -3` on Windows if appropriate. Python 3.9+ is sufficient. Neither check downloads software or validates an unbuilt game. Codex will add actual build, run and test commands here as soon as it has verified them.
+From the project root, run `python3 tools/doctor.py` for a read-only tool inventory and `python3 tools/check_kit.py` for internal links, reference integrity, decision coverage and the analytic fixture. Use `py -3` on Windows if appropriate. Python 3.9+ is sufficient. Neither check downloads software or validates an unbuilt game.
 
 No paid models. No multiplayer. No official affiliation. This is a simulation based on public information and clearly identified reconstructions.

@@ -17,6 +17,8 @@ The [reference scenario](missions/gaganyaan/reference.json) combines the program
 | G09 | [ISRO · Drogue deployment tests](https://www.isro.gov.in/ISRO_EN/Gaganyaan_Drogue_Parachute_Deployment_Tests.html) | Two cover parachutes, two drogues, three pilots and three mains in that phase order. | Do not infer deployment thresholds. |
 | G10 | [ISRO · Flotation and uprighting](https://www.isro.gov.in/Successful_Development_of_CMUS_Gaganyaan_G1_mission.html) | Crew module uprighting concept. | G1 reference. |
 | G11 | [ISRO · Navy well deck trials](https://www.isro.gov.in/Indian_Navy_ISRO_WelldeckRecovery_Gaganyaan.html) | Recovery buoy, tow and well deck sequence tested with a mock-up. | Rehearsed recovery option. Not a guaranteed landing site or procedure. |
+| G12 | [ISRO · Human rated booster test](https://www.isro.gov.in/ISRO_successfully_tests.html) | HS200 test article dimensions, loading and duration. | Motor test, not a flight throttle curve. |
+| G13 | [ISRO · LVM3-X / CARE](https://www.isro.gov.in/ISRO_EN/mission_GSLVMkIIILVM3.html) | Stage envelopes for family proportions. | Historical geometry guide only. |
 | H01 | [ISRO · Pad Abort Test](https://www.isro.gov.in/2018press7.html) | 2018 escape demonstrator and recovery. | Historical scenario only. |
 | H02 | [ISRO · TV-D1 mission](https://www.isro.gov.in/ISRO_EN/Gaganyaan_TV-D1_Mission.html?timeline=timeline) | Dedicated 2023 abort demonstrator. See the vehicle and gallery sections. | Separate single-stage vehicle. Exclude its timing from nominal HLVM3. |
 

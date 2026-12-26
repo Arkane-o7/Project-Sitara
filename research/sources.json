@@ -241,5 +241,23 @@
     "supports": "Test the UE import pipeline.",
     "limit": "Validate hierarchy and materials in the installed engine.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G12",
+    "publisher": "ISRO",
+    "title": "Human rated booster test",
+    "url": "https://www.isro.gov.in/ISRO_successfully_tests.html",
+    "supports": "HS200 test article dimensions, loading and duration.",
+    "limit": "Motor test, not a flight throttle curve.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G13",
+    "publisher": "ISRO",
+    "title": "LVM3-X / CARE",
+    "url": "https://www.isro.gov.in/ISRO_EN/mission_GSLVMkIIILVM3.html",
+    "supports": "Stage envelopes for family proportions.",
+    "limit": "Historical geometry guide only.",
+    "reviewed": "2026-12-27"
   }
 ]
