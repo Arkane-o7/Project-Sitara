@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Corrected the booster profile, interstage, aft mounts and lettering using a [comparison with ISRO photographs](documentation/m0-contours.md).
+
 - Added a read-only [disk budget check](STORAGE.md) and free-space checks before Blender exports, web data preparation and Earth imagery downloads.
 
 - Inspect the reconstructed stack in Three.js with component focus, sections, exploded view and an independent recorded orbit. See the [browser review](documentation/m0-browser.md).

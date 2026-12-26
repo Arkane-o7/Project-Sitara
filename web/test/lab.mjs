@@ -24,6 +24,15 @@ try {
   console.log(tag,s.backend,s.internal)
   if(tag==='gl')check.equal(s.backend,'WebGL 2')
   check.equal(s.mode,'assembly')
+  check.ok(Math.abs(s.measured.height-53)<1e-5)
+  for(const motor of Object.values(s.measured.motors)){
+    // Match the binary32 glTF endpoints, not rounded decimal subtraction.
+    const exportedHeight=+(Math.fround(22.55)-Math.fround(2.55)).toFixed(6)
+    check.deepEqual(motor.size,[3.2,exportedHeight,3.2])
+    check.ok(Math.abs(motor.size[1]-20)<1e-5)
+    check.ok(Math.abs(Math.abs(motor.center)-3.92)<1e-5)
+    check.ok(Math.abs(Math.abs(motor.tip)-3.27)<1e-5)
+  }
   await capture('pad')
   await page.mouse.click(w*.5,h*.50)
   check.notEqual((await state()).selected,'stack')

@@ -3,7 +3,7 @@ import * as T from 'three/webgpu'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { buildEarth, geographic } from './earth'
-import { loadAssembly, vector } from './assembly'
+import { loadAssembly, measure, vector } from './assembly'
 import { Inspector } from './inspect'
 import { createRenderer, file, fullscreen, low, problem, selector as $ } from './platform'
 
@@ -14,6 +14,7 @@ async function initialize() {
     loadAssembly(low),new GLTFLoader().loadAsync('/rig.glb'),buildEarth(low),
     file('/orbit.csv').then(r=>r.text()),file('/fixture.json').then(r=>r.json()),file('/sources.json').then(r=>r.json())
   ])
+  const measured=measure(model)
   const sourceMap=Object.fromEntries(refs.map((r:{id:string})=>[r.id,r]))
   const samples=data.trim().split('\n').slice(1).map(row=>row.split(',').map(Number))
   const radius=fixture.reference_radius_m
@@ -193,7 +194,7 @@ async function initialize() {
   $('#loading').hidden=true
   $('#lab').hidden=false
   window.render_game_to_text=()=>JSON.stringify({
-    mode,backend,internal:[canvas.width,canvas.height],eye:vector(camera.position),basis:'east up south (m)',
+    mode,backend,measured,internal:[canvas.width,canvas.height],eye:vector(camera.position),basis:'east up south (m)',
     selected:lab.selected,view:lab.view.value,spread:lab.spread,
     plane:{axis:lab.axis.value,constant:lab.plane.constant,side:lab.side},
     visible:model.ship.children.filter(c=>c.visible).map(c=>c.userData.part),

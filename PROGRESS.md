@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M0 · Reconstruct slanted crowns and audit projected booster contours
+
+Q02, Q11, Q34, Q35, Q37, Q40. The [booster audit](documentation/m0-contours.md) records the references, measurements, commands and evidence. Maximum crown residual for the photographed family reference dropped from 36.14 to 1.91 pixels. Both GLBs and three packaged browser configurations passed after fixing the skirt, bell supports and float endpoint check. G1 paint, other sections, UE and contact geometry remain unverified.
+
 ## 2026-12-27 · Storage preflight
 
 Added the [100 GB working budget](STORAGE.md) including Unreal. On the M4 Max, `python3 tools/storage.py` measured about 175 GB free during installation. `python3 tests/storage_test.py` passed both tests, including projected free-space boundaries at 30 GB and 50 GB. In a temporary checkout of 9babe1f with the storage changes, Release CTest passed 1/1, Blender export passed and web data assembled from verified cached imagery. Simulated 29 GB free stopped Blender, web data preparation and an uncached Earth download before their subprocesses launched. External installers and Unreal require separate checks. No cleanup run.

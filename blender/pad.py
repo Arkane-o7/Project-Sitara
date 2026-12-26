@@ -123,9 +123,9 @@ def mount(detail):
             p.beam("truss",(x-1.3,sign*14.71,-3.95),(x+1.3,sign*14.71,-.58),.23)
         rails(p,(-12.81,14.7*sign),(12.81,14.7*sign),0,16)
         for side in (-1,1):
-            x,y=sign*3.78,side*1.67
-            p.box("steel",(x,y,-.32),(.65,.59,1.44))
-            p.box("rail",(x,y,.32),(.714,.642,.16))
+            x,y=sign*3.92,side*1.97
+            p.box("steel",(x,y,-.16),(.65,.59,1.44))
+            p.box("rail",(x,y,.54),(.714,.642,.16))
             p.beam("truss",(x,side*3.8,-2.2),(x,y,-.48),.51)
     return p
 

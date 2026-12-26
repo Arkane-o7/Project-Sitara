@@ -277,5 +277,50 @@
     "supports": "2016 grayscale emission proxy.",
     "limit": "Older lights, visual intensity estimated.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G14",
+    "title": "GSLV Mk III D1",
+    "url": "https://www.isro.gov.in/ISRO_EN/mission_GSLVMkIIID1.html?timeline=timeline",
+    "publisher": "ISRO",
+    "supports": "Slanted strap-on noses.",
+    "limit": "Family precedent only.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G15",
+    "title": "LVM3-M6 gallery",
+    "url": "https://www.isro.gov.in/ISRO_EN/Mission_LVM3M6_Gallery.html",
+    "publisher": "ISRO",
+    "supports": "December 2025 integration and ascent views.",
+    "limit": "S200, L110 and conventional C25 vehicle.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G16",
+    "title": "VSSC assembly EOI, p. 13",
+    "url": "https://www.isro.gov.in/media_isro/pdf/Tenders/2024/EOI6155.pdf#page=13",
+    "publisher": "ISRO",
+    "supports": "Launcher interfaces and SSNC from vehicle drawing.",
+    "limit": "Reference LVM3. No direct proposal of G1 interfaces.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G17",
+    "title": "LVM3-M6 film",
+    "url": "https://www.isro.gov.in/ISRO_EN/Mission_LVM3M6_Liftoff_video.html",
+    "publisher": "ISRO",
+    "supports": "Pad and onboard views with launch clock.",
+    "limit": "Edited clips and different vehicle.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G18",
+    "title": "LVM3-M6 brochure, pp. 2–3",
+    "url": "https://www.isro.gov.in/media_isro/pdf/LVM3M6/LVM3M6_Brochure_201225.pdf",
+    "publisher": "ISRO",
+    "supports": "Stage data and selected flight events.",
+    "limit": "Context and sensitivity comparison only.",
+    "reviewed": "2026-12-27"
   }
 ]

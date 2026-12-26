@@ -1,0 +1,87 @@
+"""Raw exported vertex audit. No bounding-box metadata or Blender dependency."""
+import json
+from pathlib import Path
+import struct
+import sys
+
+def vertices(path, triangles=False):
+    raw = path.read_bytes()
+    length = struct.unpack_from("<I",raw,12)[0]
+    gltf = json.loads(raw[20:20+length])
+    def walk(index,origin):
+        node = gltf["nodes"][index]
+        if any(k in node for k in ["matrix","scale","rotation"]):
+            raise ValueError(f"unhandled transform in {node['name']}")
+        ox,oy,oz = offset = tuple(a+b for a,b in zip(origin,node.get("translation",[0,0,0])))
+        for child in node.get("children",[]):
+            yield from walk(child,offset)
+        if "mesh" not in node:
+            return
+        part,layer = (node["extras"][key] for key in ("part","surface"))
+        for primitive in gltf["meshes"][node["mesh"]]["primitives"]:
+            a = gltf["accessors"][primitive["attributes"]["POSITION"]]
+            v = gltf["bufferViews"][a["bufferView"]]
+            if a["componentType"] != 5126 or a["type"] != "VEC3":
+                raise ValueError("need floating point vertex data")
+            first=28+length+a.get("byteOffset",0)+v.get("byteOffset",0)
+            points=[]
+            for i in range(a["count"]):
+                x,y,z=struct.unpack_from("<3f",raw,first+v.get("byteStride",12)*i)
+                points.append((x+ox,-z-oz,y+oy))
+            if not triangles:
+                for point in points:
+                    yield part,layer,point
+            else:
+                idx=gltf["accessors"][primitive["indices"]]
+                view=gltf["bufferViews"][idx["bufferView"]]
+                start=28+length+view.get("byteOffset",0)+idx.get("byteOffset",0)
+                fmt={5121:"B",5123:"H",5125:"I"}[idx["componentType"]]
+                if idx["count"]%3:
+                    raise ValueError("need triangles")
+                for i in range(0,idx["count"],3):
+                    indices=struct.unpack_from("<3"+fmt,raw,start+i*struct.calcsize(fmt))
+                    yield part,layer,tuple(points[k] for k in indices)
+    for root in gltf["scenes"][gltf["scene"]]["nodes"]:
+        yield from walk(root,(0,0,0))
+
+def bounds(points):
+    return [(min(axis),max(axis)) for axis in zip(*points)]
+
+def read(path):
+    groups={}
+    for part,layer,v in vertices(path):
+        groups.setdefault((part,layer), []).append(v)
+    return groups
+
+def check(groups):
+    total=bounds(v for points in groups.values() for v in points)
+    print("Overall", total)
+    def near(label,value,expected,tolerance=.0001):
+        if abs(value-expected)>tolerance:
+            raise ValueError(f"{label} = {value:.4f}, expected {expected} ± {tolerance}")
+    near("height",total[2][1]-total[2][0],53)
+    for id,sign in (("HS.1",-1),("HS.2",1)):
+        xs,ys,zs=bounds(groups[id,"shell"])
+        for label,axis,nom in [("E",xs,3.2),("N",ys,3.2),("Z",zs,20)]:
+            near(id+" shell "+label,axis[1]-axis[0],nom)
+        center=(xs[1]+xs[0])/2
+        profile=[point for (part,surface),points in groups.items() if part==id for point in points]
+        top=bounds(point for point in profile if point[2]>25.7499)
+        topcenter=sum(top[0])/2
+        shift=(center-topcenter)*sign
+        print(f"{id} cylinder centre {center:.4f} m, crown {topcenter:.4f} m, inward {shift:.4f} m")
+        near(id+" inward crown",shift,.65,.025)
+        near(id+" centre",center,sign*3.92)
+        near(id+" tip",max(z for _,_,z in profile),25.75)
+        near(id+" skirt diameter",max(abs(y) for _,y,z in profile if z<2.2)*2,4,.04)
+        if len(groups.get((id,"housing"),()))<20:
+            raise ValueError("missing outer housing")
+    for id in ("LC","CY"):
+        xs,ys,zs=bounds(groups[id,"shell"])
+        near(id+" diameter",xs[1]-xs[0],4)
+        near(id+" diameter",ys[1]-ys[0],4)
+
+if __name__=="__main__":
+    for level in ("vehicle.glb","vehicle-low.glb"):
+        print(level)
+        check(read(Path(sys.argv[1])/level))

@@ -120,6 +120,18 @@ class Part:
             faces += [tuple(range(0,len(verts),count)), tuple(range(len(verts)-1,0,-count))]
         self.geo(mat, verts, faces, layer)
 
+    def loft(self, mat, profile, layer=None):
+        """Close a solid through displaced circular rings (z, radius, x, y)."""
+        verts = [polar(tau*i/self.n,r,z,x,y) for z,r,x,y in profile for i in range(self.n)]
+        faces=[]
+        for j in range(len(profile)):
+            a=j*self.n
+            b=((j+1)%len(profile))*self.n
+            for i in range(self.n):
+                k=(i+1)%self.n
+                faces.append((a+i,a+k,b+k,b+i))
+        self.geo(mat,verts,faces,layer)
+
     def band(self, mat, z, r, h, x=0, y=0, depth=.021, **kw):
         self.lathe(mat, [(z,r),(z+h,r),(z+h,r-depth),(z,r-depth)],x,y,**kw)
 

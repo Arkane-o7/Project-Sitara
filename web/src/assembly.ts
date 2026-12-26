@@ -38,3 +38,30 @@ export async function loadAssembly(low:boolean) {
   return {ship,pad,parts,objects}
 }
 export type Assembly = Awaited<ReturnType<typeof loadAssembly>>
+
+// Traverse the actual imported buffers, including glTF node transforms.
+// Used in the engineering lab before any exploded displacement.
+export function measure(model:Assembly) {
+  const bounds=new T.Box3()
+  const motors:Record<string,{center:number,size:number[],tip:number}>={}
+  const v=new T.Vector3()
+  model.ship.updateMatrixWorld(true)
+  for(const root of model.ship.children){
+    const id=partOf(root)
+    const shell=new T.Box3(), crown=new T.Box3()
+    root.traverse(obj=>{
+      if(!(obj instanceof T.Mesh))return
+      const pos=obj.geometry.getAttribute('position')
+      for(let i=0;i<pos.count;i++){
+        v.fromBufferAttribute(pos,i).applyMatrix4(obj.matrixWorld)
+        bounds.expandByPoint(v)
+        if(obj.userData.surface==='shell')shell.expandByPoint(v)
+        if(obj.userData.surface==='crown'&&v.y>25.7499)crown.expandByPoint(v)
+      }
+    })
+    if(id.startsWith('HS.'))motors[id]={
+      center:shell.getCenter(v).x,size:vector(shell.getSize(v)),tip:crown.getCenter(v).x
+    }
+  }
+  return {height:bounds.getSize(v).y,motors}
+}

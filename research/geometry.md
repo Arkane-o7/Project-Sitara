@@ -30,3 +30,17 @@ Measured the uncompressed POSITION vertices with parent translations applied for
 2. The broad orange paint bands, checker placement and 01/02 lettering in the first render lack matching G1 evidence. Verify top and bottom edges, orientation, colour and scale from dated photographs. Distinguish temporary assembly covers from flight finishes. If still unknown, use a restrained, clearly identified reconstruction.
 3. Check aft skirts, longitudinal external housings, visible panel breaks and the relative positions of core and booster ends. Verify the shroud, crew access and escape assembly against their own references. Preserve the [documented hardware variant](../RESEARCH.md).
 4. Rebuild both exports, capture matching before and after views and record the [accuracy review](../MODEL_ACCURACY.md). The first profile check does not certify hidden interiors, pad geometry or artwork.
+
+## Assembly v2 · 2026-12-27
+
+This revision supersedes the v1 artistic dimensions in the first table where listed. Physical layout choices remain estimates. See the [direct comparison](../documentation/m0-contours.md).
+
+| Landmark | Modelled value in metres | Evidence and limits |
+| --- | --- | --- |
+| HS axes and body | x = ±3.92, cylinder z = 2.55–22.55, diameter 3.2. Overall z = 0–25.75 | G12 motor proxy, G13 length proxy. Offset estimated ±0.15 from central gap in G15. Axial endpoints uncertain by at least 0.5 |
+| HS crown | Upper centre displaced 0.65 inward, tip z = 25.75 | G05 rounded shoulders agree qualitatively with G14 slant, G15 images and G16 p. 13. Allow ±0.15 offset. Loft table in vehicle.py |
+| HS lower | Flare about 4 across, outboard housings to z ≈ 7.1 | G05 and G15. Estimated ±0.25 diameter and ±0.8 housing length |
+| LC | Taper under 6.64, engines at y = ±0.89, exit z = 1.25. Core top z = 23.51 | G05 partially stacked core and G15 lower detail. Centres and heights estimated, ±0.2 and ±1.5 respectively. No claim about exact G1 crossing plane |
+| CY | Bell nests inside previous structure at z = 21.47. Black region above 23.51, upper interface stays 34 | Illustrative colour and internals. G15 conventional launcher uses a different upper stage. Keep C32-G per G05 |
+
+The v1 orange panels, checker rows and booster numbers were removed. The v2 typography is an independent reconstruction of visible words from the family reference, without a logo, mission code or implied endorsement. G05 shows a partly assembled stack, not its finished markings. G1-specific livery and the side opposite the camera remain uncertain.

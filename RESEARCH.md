@@ -23,6 +23,11 @@ Start with the [reference guide](research/reference-guide.md) for models, photog
 | G11 | [ISRO · Navy well deck trials](https://www.isro.gov.in/Indian_Navy_ISRO_WelldeckRecovery_Gaganyaan.html) | Recovery buoy, tow and well deck sequence tested with a mock-up. | Rehearsed recovery option. Not a guaranteed landing site or procedure. |
 | G12 | [ISRO · Human rated booster test](https://www.isro.gov.in/ISRO_successfully_tests.html) | HS200 test article dimensions, loading and duration. | Motor test, not a flight throttle curve. |
 | G13 | [ISRO · LVM3-X / CARE](https://www.isro.gov.in/ISRO_EN/mission_GSLVMkIIILVM3.html) | Stage envelopes for family proportions. | Historical geometry guide only. |
+| G14 | [ISRO · GSLV Mk III D1](https://www.isro.gov.in/ISRO_EN/mission_GSLVMkIIID1.html?timeline=timeline) | Slanted strap-on noses. | Family precedent only. |
+| G15 | [ISRO · LVM3-M6 gallery](https://www.isro.gov.in/ISRO_EN/Mission_LVM3M6_Gallery.html) | December 2025 integration and ascent views. | S200, L110 and conventional C25 vehicle. |
+| G16 | [ISRO · VSSC assembly EOI, p. 13](https://www.isro.gov.in/media_isro/pdf/Tenders/2024/EOI6155.pdf#page=13) | Launcher interfaces and SSNC from vehicle drawing. | Reference LVM3. No direct proposal of G1 interfaces. |
+| G17 | [ISRO · LVM3-M6 film](https://www.isro.gov.in/ISRO_EN/Mission_LVM3M6_Liftoff_video.html) | Pad and onboard views with launch clock. | Edited clips and different vehicle. |
+| G18 | [ISRO · LVM3-M6 brochure, pp. 2–3](https://www.isro.gov.in/media_isro/pdf/LVM3M6/LVM3M6_Brochure_201225.pdf) | Stage data and selected flight events. | Context and sensitivity comparison only. |
 | H01 | [ISRO · Pad Abort Test](https://www.isro.gov.in/2018press7.html) | 2018 escape demonstrator and recovery. | Historical scenario only. |
 | H02 | [ISRO · TV-D1 mission](https://www.isro.gov.in/ISRO_EN/Gaganyaan_TV-D1_Mission.html?timeline=timeline) | Dedicated 2023 abort demonstrator. See the vehicle and gallery sections. | Separate single-stage vehicle. Exclude its timing from nominal HLVM3. |
 

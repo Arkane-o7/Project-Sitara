@@ -2,44 +2,24 @@
 from math import pi, sin, cos, tau
 from geometry import Part, polar
 
-# Narrow segmented paint marks developed for this rehearsal. No official logos.
-STENCIL = {
-    "0": ["01110","10001","10001","10001","10001","10001","01110"],
-    "1": ["00100","01100","10100","00100","00100","00100","11111"],
-    "2": ["01110","10001","00001","00010","00100","01000","11111"],
-    "I": ["11111","00100","00100","00100","00100","00100","11111"],
-    "N": ["10001","11001","11001","10101","10011","10011","10001"],
-    "D": ["11110","10001","10001","10001","10001","10001","11110"],
-    "A": ["01110","10001","10001","11111","10001","10001","10001"],
-}
+from paint import letters
 
-def mark(p, x, radius, a, z, pitch, text, vertical=False):
-    for i,letter in enumerate(text):
-        centre=a if vertical else a+pitch/radius*6*(i-(len(text)-1)*.5)
-        for j,row in enumerate(STENCIL[letter]):
-            h=z-pitch*(j+(i*9 if vertical else 0))
-            for col,c in enumerate(row):
-                if c=="1":
-                    angle=centre+pitch/radius*(col-2)
-                    p.box("navy", polar(angle,radius+.005,h,x),
-                          (.011,pitch*1.02,pitch*1.02),angle,layer="paint")
-
-def engine(p, x, base, scale):
+def engine(p, x, base, scale, y=0):
     # Bell wall and lip, distinct from the surrounding engine bay.
     s = scale
     def profile(*points):
         return [(base+s*z,s*r) for z,r in points]
     p.lathe("gunmetal",profile((0,.86),(.12,.85),(.86,.60),(1.26,.33),(1.44,.22),
             (1.72,.36),(1.94,.36),(1.94,.325),(1.72,.325),(1.44,.18),(1.26,.29),
-            (.86,.56),(.12,.81),(0,.82)),x,layer="engine")
+            (.86,.56),(.12,.81),(0,.82)),x,y,layer="engine")
     for z,r in [(0,.87),(.11,.86),(.46,.75),(.84,.62),(1.25,.35),(1.77,.38)]:
-        p.band("steel", base+s*z,s*r,.042*s,x,layer="engine")
+        p.band("steel", base+s*z,s*r,.042*s,x,y,layer="engine")
     if p.detail:
         for i in range(24):
             a = tau*i/24
-            p.rod("copper",polar(a,.59*s,base+.91*s,x),polar(a,.3*s,base+1.36*s,x),
+            p.rod("copper",polar(a,.59*s,base+.91*s,x,y),polar(a,.3*s,base+1.36*s,x,y),
                   .013*s,n=6,layer="engine")
-    p.rod("black",(x,0,base+1.9*s),(x,0,base+2*s),.32*s,n=24,layer="engine")
+    p.rod("black",(x,y,base+1.9*s),(x,y,base+2*s),.32*s,n=24,layer="engine")
 
 def tank(p, z0, z1, r, mat):
     # Hollow domed tank with axial boss. Reconstructed, not measured wall gauge.
@@ -67,76 +47,130 @@ def chequers(p,x,r,z,count,h):
         p.band("carbon",z,r,h,x,n=5,arc=(tau*i/count,tau*(i+1)/count),depth=.008)
 
 def booster(sign, detail):
-    x = 3.78*sign
+    # Cylinder size follows G12 as a proxy. Shoulder, taper, offsets and skirt are estimates.
+    x = 3.92*sign
     p = Part("HS.1" if sign<0 else "HS.2","HS200 · "+("West" if sign<0 else "East"),
-             (x,0,0),["G01","G05","G12","G13"],detail)
-    engine(p,x,0,1.26)
-    p.lathe("ceramic",[(.36,1.68),(.65,1.68),(2.18,1.60),(2.25,1.60),
-                       (2.25,1.545),(2.18,1.545),(.65,1.625),(.36,1.625)],x)
-    p.band("ceramic",2.25,1.60,20,x,depth=.055,layer="shell")
-    p.band("rubber",2.26,1.54,19.98,x,depth=1.05,layer="grain")
-    p.lathe("ceramic",[(22.25,1.60),(22.5,1.58),(23.4,1.32),(25.55,.23),(25.75,.06),
-                      (25.75,.022),(25.55,.18),(23.4,1.27),(22.5,1.53),(22.25,1.55)],x)
-    p.band("orange",.57,1.695,1.38,x,depth=.18)
-    for z in (2.25,10.5,18.7,22.22):
-        p.band("steel",z-.09,1.62,.18,x)
-        p.band("chalk",z-.061,1.636,.122,x)
-        p.bolts(z,1.636,x)
-    p.band("orange",2.74,1.608,3.72,x)
-    p.band("orange",19.18,1.608,2.4,x)
-    chequers(p,x,1.617,6.49,12,.55)
-    strakes(p,x,1.60,2.19,22.19,4)
-    for j in range(12):
-        a = tau*(j+.5)/12
-        p.box("ceramic",polar(a,1.663,1.22,x),(.135,.36,1.32),a)
-        p.box("steel",polar(a,1.736,1.39,x),(.027,.26,.58),a)
-    for z in (2.64,18.43,20.04):
-        p.box("steel",(sign*2.08,0,z),(.37,.71,.28))
+             (x,0,0),["G05","G12","G14","G15","G16"],detail)
+    engine(p,x,0,1.42)
+    p.band("ceramic",2.55,1.60,20,x,depth=.055,layer="shell")
+    p.rod("steel",(x,0,2.53),(x,0,2.92),.6,n=24,layer="engine")
+    p.band("rubber",2.56,1.54,19.98,x,depth=1.05,layer="grain")
+
+    # The crown moves inward. Use a trimmed spherical end on a sloping upper frustum.
+    contour = [(22.55,1.6,0),(22.69,1.558,.058),(22.83,1.514,.114),
+               (23.92,1.223,.377),(24.95,.979,.633),(25.1,.919,.646),
+               (25.26,.83,.65),(25.40,.713,.65),(25.52,.598,.65),
+               (25.62,.461,.65),(25.69,.309,.65),(25.735,.165,.65),(25.75,.048,.65)]
+    outside = [(z,r,x-sign*offset,0) for z,r,offset in contour]
+    inside = [(z-min(.04,(z-22.55)*.03),max(.012,r-.047),cx,cy) for z,r,cx,cy in reversed(outside)]
+    p.loft("ceramic",outside+inside,layer="crown")
+    p.rod("chalk",(x-.65*sign,0,25.71),(x-.65*sign,0,25.75),.049,n=16,layer="crown")
+    p.band("chalk",23.92,1.23,.014,x-.377*sign)
+    p.band("chalk",22.51,1.608,.065,x)
+    p.band("chalk",20.97,1.61,.057,x)
+    p.band("alloy",20.943,1.613,.023,x)
+    p.bolts(20.976,1.61,x,total=60)
+
+    # Ribbed flared base, dark clamp band and axial fairing outside the motor.
+    p.lathe("chalk",[(.62,1.979),(.76,1.979),(2.30,1.61),(2.55,1.60),
+                      (2.55,1.55),(2.30,1.564),(.76,1.943),(.62,1.943)],x,layer="skirt")
+    for i in range(96 if detail else 32):
+        a = tau*i/(96 if detail else 32)
+        p.beam("ceramic",polar(a,1.979,.713,x),polar(a,1.606,2.33,x),.035,layer="skirt")
+    p.band("alloy",.64,1.997,.073,x)
+    p.band("steel",2.39,1.616,.032,x)
+    p.bolts(.68,1.996,x,60)
+    # Outboard pod follows the fore-aft silhouette in the integration and launch images.
+    cx=x+sign*2.007
+    p.rod("chalk",(cx,0,.71),(cx,0,6.17),.316,n=24,layer="housing")
+    p.rod("ceramic",(cx,0,6.17),(cx,0,7.03),.316,.084,n=24,layer="housing")
+    p.rod("chalk",(cx,0,7.03),(cx,0,7.11),.084,.015,n=16,layer="housing")
+    for z in (1.86,2.34,4.71,5.97):
+        p.box("steel",(x+sign*1.655,0,z),(.29,.24,.084),layer="housing")
+        p.band("alloy",z,.32,.026,cx,n=24,layer="housing")
+    for z in (2.53,6.64,10.18,18.69):
+        p.band("chalk",z,1.603,.085,x)
+        p.band("alloy",z+.084,1.605,.012,x)
+        if detail:
+            for j in range(14):
+                a=j*tau/14
+                p.box("steel",polar(a,1.608,z+.06,x),(.012,.075,.033),a,layer="fixings")
+    for j in range(4):
+        a=pi/4+j*pi/2
+        p.box("chalk",polar(a,1.596,11.82,x),(.048,.085,18.16),a)
+        if detail:
+            for z in range(3,21):
+                p.box("alloy",polar(a,1.622,z,x),(.008,.091,.021),a,layer="fixings")
+    # Both stage interfaces stop at the core wall. Fixtures leave with the booster.
+    for z in (6.63,20.54):
+        p.box("steel",(sign*2.16,0,z),(.37,.45,.18))
         for side in (-1,1):
-            p.beam("alloy",(sign*2,side*.36,z),(sign*2.32,side*.65,z+.46),.14)
-    for a in (-pi/2+sign*.33,pi/2-sign*.33):
-        mark(p,x,1.60,a,17.56,.062,"01" if sign<0 else "02")
-        p.band("navy",16.88,1.608,.063,x,n=10,arc=(a-.241,a+.241))
-    for z in [8.45,11.73,16.5]:
-        p.band("chalk",z,1.612,.12,x)
+            p.beam("chalk",(sign*1.983,side*.32,z),(sign*2.398,side*.43,z+.21),.117)
+    for side in (-1,1):
+        a=side*pi/2
+        letters(p,x,a,12.29,"INDIA" if side*sign<0 else "ISRO",.615,1.04)
+        letters(p,x,a,17.61,["भा","र","त"] if side*sign<0 else ["इ","स","रो"],.625,1.057)
     p.socket("nozzle",(x,0,0))
     p.socket("camera",(x+sign*1.80,0,21))
     return p
 
 def liquid(detail):
-    p = Part("LC","L110-G · Liquid core",(0,0,0),["G01","G05","G13"],detail)
-    for x in (-.92,.92):
-        engine(p,x,.17,1)
-    p.band("ceramic",1.1,2,20.3,depth=.042,layer="shell")
-    tank(p,2.4,10.8,1.84,"alloy")
-    tank(p,10.98,20.9,1.84,"copper")
-    p.rod("foil",(0,1.901,1.42),(0,1.901,20),.043,layer="feed")
-    for z,h,mat in [(1.08,1.8,"carbon"),(3.1,4.12,"orange"),(12.2,4.12,"orange"),(18.5,1.82,"orange")]:
-        p.band(mat,z,2.012,h)
-    for z in (1.1,2.98,7.26,10.84,12.1,16.38,18.47,20.46,21.28):
-        p.band("steel",z,2.031,.081)
-        p.bolts(z+.04,2.031)
-    chequers(p,0,2.015,16.7,16,.9)
-    strakes(p,0,2,1.34,21,8)
-    p.socket("nozzle1",(-.92,0,.17))
-    p.socket("nozzle2",(.92,0,.17))
+    p=Part("LC","L110-G · Liquid core",(0,0,0),["G05","G13","G15","G16"],detail)
+    # The twin engine centres run perpendicular to the booster line.
+    for y in (-.89,.89):
+        engine(p,0,1.25,1,y)
+        p.rod("steel",(0,y,3.13),(0,y,3.74),.49,.71,n=32,layer="engine")
+        for s in (-1,1):
+            p.beam("alloy",(s*.24,y,2.96),(s*.81,y,3.6),.09,layer="engine")
+    p.lathe("ceramic",[(3.12,1.17),(3.87,1.24),(5.17,1.68),(6.64,2),(6.64,1.94),
+                (5.17,1.621),(3.87,1.18),(3.12,1.11)],layer="skirt")
+    for y in (-.89,.89):
+        p.lathe("chalk",[(3.12,1.123),(4.55,1.16),(5.23,.94),(6.23,.42),
+                          (6.23,.38),(5.23,.894),(4.55,1.11),(3.12,1.074)],y=y)
+    p.band("ceramic",6.64,2,16.87,depth=.042,layer="shell")
+    tank(p,5.98,13.36,1.83,"alloy")
+    tank(p,13.59,21.18,1.83,"copper")
+    p.rod("foil",(0,1.902,4.14),(0,1.902,20),.043,layer="feed")
+    for z in (6.67,7.31,9.93,12.53,15.3,17.7,18.69,22.31,23.32):
+        p.band("chalk",z,2.018,.097)
+        p.band("alloy",z+.097,2.022,.022)
+        p.bolts(z+.053,2.018,total=48)
+    for start,h in [(7.5,2.36),(10.12,2.27),(15.51,2.06),(17.88,.81)]:
+        count=112 if detail else 48
+        for i in range(count):
+            a=tau*i/count
+            p.box("chalk",polar(a,2.007,start+h*.5),(.027,.041,h),a,layer="rib")
+    for side in (-1,1):
+        a=side*pi/2
+        p.box("chalk",polar(a,2.038,10.39), (.102,.162,7.61),a)
+        p.box("ceramic",polar(a+.15,2.024,14.2),(.077,.46,1.58),a+.15)
+        for i in (-1,1):
+            p.rod("alloy",polar(a+i*.076,2.042,6.65),polar(a+i*.076,2.042,10.29),.043)
+        for i in range(7):
+            z=7.25+i*.26
+            p.band("chalk",z,2.075,.085,arc=(a+.62,a+2.52),n=24,depth=.08)
+        for j in range(4):
+            p.box("alloy",polar(a+j*.39,2.033,23.02),(.068,.112,.096),a+j*.39)
+    p.socket("nozzle1",(0,-.89,1.25))
+    p.socket("nozzle2",(0,.89,1.25))
     return p
 
 def upper(detail):
-    p = Part("CY","C32-G · Cryogenic stage",(0,0,21.4),["G01","G05","G13"],detail)
-    p.band("frost",21.4,2,12.6,depth=.058,layer="shell")
+    p = Part("CY","C32-G · Cryogenic stage",(0,0,23.51),["G01","G05","G13","G15"],detail)
+    p.band("frost",23.51,2,10.49,depth=.058,layer="shell")
     engine(p,0,21.47,1.28)
     tank(p,24.1,27.17,1.86,"alloy")
     tank(p,27.31,33.7,1.86,"foil")
-    for z,h,mat in [(21.41,.45,"carbon"),(21.95,1.7,"orange"),(31.73,1.28,"orange"),(33.78,.22,"navy")]:
-        p.band(mat,z,2.014,h)
-    for z in (21.4,21.92,23.6,24.25,27.19,31.58,33.02,33.83):
-        p.band("steel",z,2.032,.064)
-        p.bolts(z+.032,2.032)
-    chequers(p,0,2.016,24.5,16,.79)
-    strakes(p,0,2,21.92,33.88,4)
-    for a in (-pi/2+.21,pi/2+.21):
-        mark(p,0,2,a,31.12,.081,"INDIA",True)
+    p.band("carbon",23.52,2.023,2.52)
+    p.band("steel",33.76,2.032,.19)
+    for z in (23.52,24.19,25.97,27.19,31.58,33.02,33.83):
+        p.band("steel" if z<26 else "chalk",z,2.032,.047)
+        p.bolts(z+.023,2.032)
+    strakes(p,0,2,26.02,33.88,4)
+    for i in range(20):
+        a=i*tau/20
+        p.beam("gunmetal",polar(a,2.024,23.59),polar(a+.086,2.029,25.97),.036)
+        p.beam("gunmetal",polar(a+.086,2.029,25.97),polar(a+.314,2.024,23.59),.036)
     for i in range(3):
         a=1.92+i*.07
         p.rod("alloy",polar(a,2.046,24),polar(a,2.046,31.4),.061)
