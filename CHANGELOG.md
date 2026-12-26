@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added the shared material-preserving section kernel and arbitrary oblique cuts with model-area measurements in the standalone lab. [Review](documentation/m1-section.md).
+
 - Added manual access and restraint interlocks, three live instrument stations and two windows in both games. Fixed the final approach view, browser twilight, cloud drift and wire handling of signed zero. [Review](documentation/m1-ingress.md).
 
 - Rebuilt the crew module, hatch, shroud access and seat geometry. Added a real triangle sweep and matched comparisons. [Review](documentation/m1-capsule.md).

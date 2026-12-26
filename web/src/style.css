@@ -89,3 +89,17 @@ button{ text-shadow:inherit }
  .tools{max-height:26dvh;bottom:6vh;scrollbar-width:thin}
  .tools select{margin-bottom:.2em}
 }
+
+#focus-only{display:flex;align-items:center;min-height:44px;gap:.6em;cursor:pointer}
+#one{width:20px;height:20px;accent-color:var(--gold)}
+#tilt{margin-top:.65em}
+#tilt output{color:var(--gold)}
+@media(max-width:700px){
+  #tilt{display:grid;grid-template-columns:1fr 1fr;column-gap:.7em;align-items:center}
+  #tilt label{letter-spacing:.04em}
+  #focus-only{min-height:42px}
+}
+
+#cut-readout{margin:.5em 0 1em}
+#cut-readout select{margin-bottom:.3em;text-transform:capitalize}
+#cut-area{color:var(--gold);font-size:.88rem}

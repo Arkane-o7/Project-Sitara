@@ -6,4 +6,4 @@ Run `python3 tools/desktop.py` for the Mac game. Run `npm --prefix web run previ
 
 ## Now
 
-Continue M1 step C with shared cap generation and tests of section topology, then inspection on the live desktop and web assemblies. Recheck service release, wind and local scenery. Continue the connected desk, launch, orbital map, director and all M1 demonstrations. See [verification](documentation/m1-ingress.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+Integrate the tested section library in a separate Unreal display assembly. Exercise picking, pause, detachment and restoration. Integrate the same functions in live browser play and continue the first milestone. See [verification](documentation/m1-section.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.

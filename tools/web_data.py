@@ -11,16 +11,16 @@ import sys
 root=Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--bridge-only',action='store_true',
-                    help='omit WASM when intentionally testing the loopback server only')
+                    help='omit the flight WASM when testing the loopback server only')
 args=parser.parse_args()
 public=root/"build/web-data"
 # Allow room for the staged assets, trace, Earth layers and metadata.
 asset_bytes = sum(path.stat().st_size for path in (root/"build/assets").glob("*.glb"))
 check_space(public, extra=asset_bytes + 100_000_000)
 public.mkdir(parents=True,exist_ok=True)
-for name in ("pilot.mjs","pilot.wasm","wasm-notices.txt"):
+for name in ("pilot.mjs","pilot.wasm","section.mjs","section.wasm","wasm-notices.txt"):
     src=root/"build/wasm"/name
-    if args.bridge_only:
+    if args.bridge_only and name.startswith('pilot.'):
         (public/name).unlink(missing_ok=True)
     elif not src.is_file():
         parser.error("Compile the browser module as described in README.md before building web data.")

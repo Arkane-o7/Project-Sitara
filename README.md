@@ -28,7 +28,7 @@ Use the same O, F, B, Q, X and Z controls as on Mac. The [walk shortcut](http://
 
 ## Inspect the vehicle and orbit
 
-From the repository root run `npm --prefix web run preview` after building once, then open [the local preview](http://127.0.0.1:4173/). Try **Cryogenic stage → Section**. Drag the cut, flip it and reset. Under **Orbit test**, select **¼ orbit** to inspect the recorded numerical result. Drag to orbit, scroll to zoom or focus the canvas and use arrows, +/−, Home and F. The [forced WebGL 2 low mode](http://127.0.0.1:4173/?backend=gl&quality=low) uses the same data.
+From the repository root run `npm --prefix web run preview` after building once, then open [the local preview](http://127.0.0.1:4173/). Try **Cryogenic stage → Section**. Choose **Cut selected part only** and **Oblique** to inspect the tank walls. Drag the cut, select a layer to read its modelled cross-sectional area, then flip the cut and reset. Under **Orbit test**, select **¼ orbit** to inspect the recorded numerical result. Drag to orbit, scroll to zoom or focus the canvas and use arrows, +/−, Home and F. The [forced WebGL 2 low mode](http://127.0.0.1:4173/?backend=gl&quality=low) uses the same data.
 
 For a fresh build run the native and Blender commands below first. Use Node 22.23.1 with npm, Python, curl, ImageMagick 7 and an active Emscripten 7.0.5 shell. In this checkout run `source .local/emsdk/emsdk_env.sh` in the build shell to enable the local SDK. A fresh checkout needs its own SDK installation. The first assembly of the web data fetches and verifies two [NASA layers](research/earth.md) and the [Sentinel-2 and terrain tiles](research/earth.md). The built preview needs no internet connection for play.
 
@@ -42,7 +42,7 @@ npm --prefix web run build
 npm --prefix web run preview
 ```
 
-See the [browser test record](documentation/m0-browser.md) for interactive checks with Chrome. No account is required.
+For the [section checks](documentation/m1-section.md), run `cd web && node --experimental-strip-types test/sections.mjs` after building both the assets and the WebAssembly modules. See the [browser test record](documentation/m0-browser.md) for interactive checks with Chrome. No account is required.
 
 ## Run the numerical proof
 

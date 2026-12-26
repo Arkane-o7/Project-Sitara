@@ -5,14 +5,15 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { buildEarth, geographic } from './earth'
 import { loadAssembly, measure, vector } from './assembly'
 import { Inspector } from './inspect'
+import { loadSections, Sections } from './section'
 import { createRenderer, file, fullscreen, low, problem, selector as $ } from './platform'
 
 async function initialize() {
   const canvas=$<HTMLCanvasElement>('canvas')
   const {renderer,backend}=await createRenderer(canvas)
-  const [model,rig,earth,data,fixture,refs]=await Promise.all([
+  const [model,rig,earth,data,fixture,refs,lib]=await Promise.all([
     loadAssembly(low),new GLTFLoader().loadAsync('/rig.glb'),buildEarth(low),
-    file('/orbit.csv').then(r=>r.text()),file('/fixture.json').then(r=>r.json()),file('/sources.json').then(r=>r.json())
+    file('/orbit.csv').then(r=>r.text()),file('/fixture.json').then(r=>r.json()),file('/sources.json').then(r=>r.json()),loadSections()
   ])
   const measured=measure(model)
   const sourceMap=Object.fromEntries(refs.map((r:{id:string})=>[r.id,r]))
@@ -28,7 +29,7 @@ async function initialize() {
   const camera=new T.PerspectiveCamera(35,innerWidth/innerHeight,.01,600)
   const controls=new OrbitControls(camera,canvas)
   controls.zoomSpeed=.85
-  const lab=new Inspector(model,camera,controls,sourceMap)
+  const lab=new Inspector(model,camera,controls,sourceMap,new Sections(lib,model.ship))
   const grid=new T.GridHelper(140,70,0x47647c,0x203749)
   grid.position.y=-8.66
   const hemi=new T.HemisphereLight(0xdbeaff,0xcaa27a,1.65)
@@ -196,7 +197,7 @@ async function initialize() {
   window.render_game_to_text=()=>JSON.stringify({
     mode,backend,measured,internal:[canvas.width,canvas.height],eye:vector(camera.position),basis:'east up south (m)',
     selected:lab.selected,view:lab.view.value,spread:lab.spread,
-    plane:{axis:lab.axis.value,constant:lab.plane.constant,side:lab.side},
+    plane:{axis:lab.axis.value,constant:lab.plane.constant,side:lab.side,normal:vector(lab.plane.normal)},section:lab.sections.stats,
     visible:model.ship.children.filter(c=>c.visible).map(c=>c.userData.part),
     socket:vector(socket.getWorldPosition(new T.Vector3())),playing,time:samples[idx][0],
     position:samples[idx].slice(1,4),frame:'recorded test, inertial XYZ (m)'

@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M1 · Measure cut faces through both launcher exports
+
+Q03, Q09, Q11, Q25. 10/10 native and browser core. Both boosters passed the annulus area test at both resolutions. 3,537 partial cuts through real GLB geometry passed across 46 planes per asset. Corrected axial framing and a hidden phone checkbox, then repeated all three packaged lab runs. [Verification](documentation/m1-section.md).
+
 ## 2026-12-27 · M1 · Open the access covers and operate three live cockpit stations
 
 Q03, Q05, Q09, Q11, Q12, Q16, Q19, Q20, Q24, Q28. Both Release builds passed 9/9. Mac and WebAssembly, two detail levels and a touch viewport reached orbit with manually operated covers, restraints and poll. Matched Earth-facing windows after fixing a dark render and cloud advection. 111 event-edge samples and cross-loads passed. Storage 52.464 GB counted and 115.14 GB free. [Verification](documentation/m1-ingress.md).

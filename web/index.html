@@ -39,8 +39,19 @@
         <div id="sweep" hidden><label for="amount" id="sweep-label"></label><input id="amount" type="range"></div>
         <div id="cut-tools" hidden>
           <label for="axis">Plane normal</label>
-          <select id="axis"><option value="z">South</option><option value="x">East</option><option value="y">Up</option></select>
+          <select id="axis"><option value="z">South</option><option value="x">East</option><option value="y">Up</option><option value="custom">Oblique</option></select>
           <button id="flip">Flip side</button>
+        </div>
+        <div id="tilt" hidden>
+          <label for="bearing">From south towards east <output for="bearing" id="bearing-value"></output></label>
+          <input id="bearing" type="range" min="-180" max="180" value="30">
+          <label for="elevation">Elevation <output for="elevation" id="elevation-value"></output></label>
+          <input id="elevation" type="range" min="-90" max="90" value="14">
+        </div>
+        <label id="focus-only" hidden><input id="one" type="checkbox"> Cut selected part only</label>
+        <div id="cut-readout" hidden><label for="layer">Measure exposed layer</label>
+          <select id="layer"></select>
+          <output id="cut-area" for="layer amount"></output>
         </div>
         <article id="note" aria-live="polite"></article>
       </div>
