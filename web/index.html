@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080e16">
+  <link rel="icon" href="/src/mark.svg">
+  <title>SITARA · Engineering</title>
+</head>
+<body>
+  <canvas tabindex="0" aria-label="3D view. Arrow keys orbit, plus and minus zoom, Home resets."></canvas>
+  <div id="loading" role="status">Loading the launch vehicle…</div>
+  <main id="lab" hidden>
+    <header>
+      <div class="word"><img src="/src/mark.svg" alt="">SITARA</div>
+      <nav aria-label="Engineering views">
+        <button data-mode="assembly" aria-pressed="true">Assembly</button>
+        <button data-mode="orbit">Orbit test</button>
+        <button data-mode="scale">Scale rig</button>
+      </nav>
+    </header>
+    <section id="assembly">
+      <div class="index">
+        <div class="eyebrow">Gaganyaan &nbsp; / &nbsp; Rehearsal</div>
+        <h1>HLVM3</h1>
+        <div class="measure">53 m <span>overall</span></div>
+        <div id="parts" aria-label="Focus a component" role="group"></div>
+      </div>
+      <div class="tools">
+        <label for="view">Inspect</label>
+        <select id="view">
+          <option value="pad">On the pad</option>
+          <option value="exterior">Exterior</option>
+          <option value="section">Section</option>
+          <option value="exploded">Exploded</option>
+          <option value="isolation">Isolation</option>
+          <option value="xray">X-ray</option>
+        </select>
+        <div id="sweep" hidden><label for="amount" id="sweep-label"></label><input id="amount" type="range"></div>
+        <div id="cut-tools" hidden>
+          <label for="axis">Plane normal</label>
+          <select id="axis"><option value="z">South</option><option value="x">East</option><option value="y">Up</option></select>
+          <button id="flip">Flip side</button>
+        </div>
+        <article id="note" aria-live="polite"></article>
+      </div>
+    </section>
+    <section id="orbit" hidden>
+      <div class="index">
+        <div class="eyebrow">Recorded test</div>
+        <h1>Ideal orbit</h1>
+        <p>One revolution under central gravity. No launch, drag or Earth rotation.</p>
+        <dl id="readings"></dl>
+      </div>
+      <div class="timeline">
+        <button id="play">Play 100×</button>
+        <input id="time" type="range" min="0" step="1" value="0" aria-label="Recorded samples">
+        <output id="stamp" for="time"></output>
+        <button id="quarter">¼ orbit</button>
+      </div>
+    </section>
+    <section id="scale" hidden>
+      <div class="index">
+        <div class="eyebrow">Calibration</div>
+        <h1>Socket 01</h1>
+        <p>One metre staff. Red points east, green north, blue up. The amber marker turns about the up axis.</p>
+        <dl id="coords"></dl>
+        <label for="turn">Right-handed rotation</label>
+        <input type="range" id="turn" min="0" max="360" value="0">
+      </div>
+    </section>
+    <footer>
+      <div class="help">Drag to orbit &nbsp;·&nbsp; Scroll to zoom &nbsp;·&nbsp; Select a part</div>
+      <div class="shortcuts">
+        <button id="home">Reset view</button>
+        <button id="guide">Controls</button>
+        <button id="full">Full screen</button>
+      </div>
+    </footer>
+    <dialog id="manual">
+      <form method="dialog">
+        <div class="eyebrow">Engineering &nbsp; / &nbsp; <span id="backend"></span></div>
+        <h2>Controls</h2>
+        <p>Focus the 3D view to use arrows to orbit, + and − to zoom, Home to frame the scene, or F for full screen. Drag with the right button to pan. Use Tab to move between controls.</p>
+        <p>The assembly is an original interpretation of public G1 references for a fictional crewed rehearsal. Interiors and paint are illustrative. Only the orbit test uses the recorded numerical trace.</p>
+        <p>Earth imagery from NASA Earth Observatory. <a href="/credits.csv">Credits</a> · <a href="/three-LICENSE.txt" target="_blank">Three.js licence</a></p>
+        <button>Close</button>
+      </form>
+    </dialog>
+  </main>
+  <script type="module" src="/src/lab.ts"></script>
+</body>
+</html>

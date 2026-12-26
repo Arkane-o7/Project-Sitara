@@ -9,6 +9,7 @@ These are active gaps. They do not stop the initial C++ and Blender work. Record
 | HW-01 | Windows, a low-end PC and specialist devices have no measurements. | Implement low settings, budgets, input fixtures and reproducible benchmark tracks from the start. | Named platform and device results per [quality standards](QUALITY_STANDARDS.md). Keep simulated device validation separate. |
 | DATA-01 | The rehearsal brief lacks a validated flight dataset, epoch, atmosphere and site georeferencing. | Run the two-body test and research a consistent scenario with labelled assumptions. | Versioned inputs, source records, sensitivity checks and an independent end-to-end test. |
 | ART-01 | Original vehicle and tower recipes pass interchange tests. Author camera-ready finishes, cabin, site, working service release, section caps and audio. Internal details can be uncertain. | Author original assets, begin with the scale rig and HLVM3, track evidence and rights. | Reviewed role and camera views, working section geometry and distribution records. |
+| WEB-01 | Preview uses an explicitly labelled native test CSV and approximate lighting. The JS chunk is 943 kB. Sections are open and axis-based. | Profile, build caps and arbitrary planes, load data on demand and bring in the live core. | Parity, profile, cut topology, mobile and keyboard evidence. |
 
 ## Resolved
 

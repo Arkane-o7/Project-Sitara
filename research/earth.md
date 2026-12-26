@@ -1,0 +1,8 @@
+# Earth layers · initial offline pack · 2026-12-27
+
+Factual educational use within a local simulation. The two files carry no endorsement, marks, identifiable people or third-party copyright notices. Follow [A04](https://www.nasa.gov/nasa-brand-center/images-and-media/) including credit, and re-review before any new distribution use. [Register](../assets/credits.csv)
+
+* [Blue Marble Next Generation base, December 2004](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/) · [JPEG](https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/december/world.200412.3x5400x2700.jpg) · NASA Earth Observatory, Reto Stöckli and Robert Simmon. SHA256 `3d38a8ecaceb1cdb51ced7f831e9ac18d261950049616feff6892efcae0dcc26`. See [history and availability](https://science.nasa.gov/earth/earth-observatory/history-of-the-blue-marble/).
+* [Black Marble 2016, global grayscale](https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/) · [JPEG](https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/144000/144897/BlackMarble_2016_01deg_gray.jpg) · NASA Earth Observatory, [Suomi NPP, Miguel Román and Joshua Stevens](https://science.nasa.gov/svs/black-marble-2016/). SHA256 `4d2158f59123dadf0696a1cf8909c45018a1de8d0daab40da04122a5aa7f27c6`.
+
+Equirectangular base only. December is a visual season. Historical composites are not contemporaneous measurements or a detailed site map. Lighting, emitted intensity, clouds and weather are illustrative. No real flight is implied. To verify the base layers, run `python3 tools/earth_data.py`.

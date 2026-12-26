@@ -259,5 +259,23 @@
     "supports": "Stage envelopes for family proportions.",
     "limit": "Historical geometry guide only.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A05",
+    "title": "Blue Marble Next Generation base map",
+    "url": "https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/",
+    "publisher": "NASA Earth Observatory",
+    "supports": "December 2004 day layer.",
+    "limit": "Historical composite, not local site truth.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A06",
+    "title": "Earth at Night flat maps",
+    "url": "https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/",
+    "publisher": "NASA Earth Observatory",
+    "supports": "2016 grayscale emission proxy.",
+    "limit": "Older lights, visual intensity estimated.",
+    "reviewed": "2026-12-27"
   }
 ]

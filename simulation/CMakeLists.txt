@@ -22,3 +22,8 @@ if(BUILD_TESTING)
   add_test(NAME ideal-orbit COMMAND ${Python3_EXECUTABLE}
     ${CMAKE_CURRENT_SOURCE_DIR}/../tests/orbit.py $<TARGET_FILE:orbit>)
 endif()
+
+if(NOT EMSCRIPTEN)
+  add_executable(clouds ../tools/clouds.cpp)
+  target_link_libraries(clouds PRIVATE sitara)
+endif()

@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M0 · Inspect the exported assembly and scrub a native orbit in Three.js
+
+Q03, Q09, Q11, Q12, Q25, Q30, Q33, Q34, Q37. First GitHub source sync verified at c7162b4. The [browser review](documentation/m0-browser.md) covers the build, WebGPU and WebGL 2, 21 package captures and corrections. Run `npm --prefix web run preview` then visit 127.0.0.1:4173. This is a recorded physics test and interactive inspection, with development art. No UE or live flight yet.
+
 ## 2026-12-27 · M0 · Author the first inspectable HLVM3, pad and calibration packs
 
 Q02, Q10, Q11, Q18, Q34, Q35, Q37. [Five neutral views and interchange review](documentation/m0-assembly.md). `python3 tools/assets.py --review artifacts/m0/final` passed after correcting gantry clearance. Second clean export matched all five hashes. Art remains in development. Browser and Unreal integration untested.

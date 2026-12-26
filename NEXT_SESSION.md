@@ -1,9 +1,5 @@
-# Handoff · M0 transport
+# Handoff · M0 runtime and geometry
 
-At the next checkpoint, reread the GitHub workflow in [AGENTS.md](AGENTS.md), verify the first source sync to Arkane-o7/Project-Sitara and continue M0.
+Run `npm --prefix web run preview` and open 127.0.0.1:4173. See [README](README.md) for clean preparation and [interactive validation](documentation/m0-browser.md). Rebuild the native CMake target and run CTest before modifying physics. Current preview is interactive, but the orbit is a labelled recording of the native fixture.
 
-Before the next vehicle art pass, read [model accuracy](MODEL_ACCURACY.md) and the [initial geometry review](research/geometry.md). Correct the booster shoulders and verify the livery against dated hardware views. Preserve current transport work.
-
-Run the [native checks and asset recipe](README.md). [Orbit](documentation/m0-orbit.md) and [assembly](documentation/m0-assembly.md) verified. No playable mission yet.
-
-Next, consume the GLBs and the labelled native orbit trace in Three.js. Verify socket, handedness, timestamp, motion and picking. Web dependencies and an ignored December NASA base map may be present. Preserve work in progress. Check [environment issues](KNOWN_ISSUES.md), SDK downloads in ignored `.local/`, and UE_5.9 editor availability. Bring up the native scene as soon as the editor becomes usable.
+Next, resolve [booster crown, livery and negative space](research/geometry.md) under [accuracy rules](MODEL_ACCURACY.md). Compare before/after actual vertices on both exports and browser import. Continue with the shared C interface, mission model and live parity. Recheck UE_5.9 progress, local MetalToolchain export and emsdk 7.0.5 in `.local/`. [Issues](KNOWN_ISSUES.md) stay open. Push reviewed source only to the named origin, confirm remote SHA and preserve concurrent changes.

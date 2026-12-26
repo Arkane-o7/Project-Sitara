@@ -42,6 +42,8 @@ Treat G01 goals as a design basis. The clock start, exact crew, artwork, seat la
 | A02 | [Natural Earth · Map data terms](https://www.naturalearthdata.com/about/terms-of-use/) | Public-domain raster and vector map data for a small offline base. | Record version and derived layers. |
 | A03 | [NASA · Blue Marble](https://science.nasa.gov/earth/earth-observatory/collections/blue-marble/) | Candidate daytime Earth composites. | Check the credit and rights of the specific file under A04. |
 | A04 | [NASA · Images and media guidance](https://www.nasa.gov/nasa-brand-center/images-and-media/) | Read before using NASA material, marks or names. | Inspect third-party credits separately. |
+| A05 | [NASA · Blue Marble Next Generation base map](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/) | December 2004 day layer. | Historical composite, not local site truth. |
+| A06 | [NASA · Earth at Night flat maps](https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/) | 2016 grayscale emission proxy. | Older lights, visual intensity estimated. |
 
 For the analytic test, take P01's Earth gravitational parameter of 398600.435507 km³/s² and P02's equatorial radius of 6378.1366 km. The [test fixture](tests/fixtures/circular_orbit.json) uses a sphere at that radius, no drag and a 400 km circular orbit. The scenario's map may display ellipsoidal heights. Label its datum independently of this regression test.
 

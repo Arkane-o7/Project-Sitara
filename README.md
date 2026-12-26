@@ -1,7 +1,22 @@
 # SITARA
 ### Sriharikota to orbit and home
 
-An independent, single-player spaceflight simulator of India's Gaganyaan programme. **Sitara** is a working title. The native ideal orbit test runs. Player builds are in development.
+An independent, single-player spaceflight simulator of India's Gaganyaan programme. **Sitara** is a working title. The engineering preview is interactive. The first playable launch is in development.
+
+## Inspect the vehicle and orbit
+
+From the repository root run `npm --prefix web run preview` after building once, then open [the local preview](http://127.0.0.1:4173/). Try **Cryogenic stage → Section**. Drag the cut, flip it and reset. Under **Orbit test**, select **¼ orbit** to inspect the recorded numerical result. Drag to orbit, scroll to zoom or focus the canvas and use arrows, +/−, Home and F. The [forced WebGL 2 low mode](http://127.0.0.1:4173/?backend=gl&quality=low) uses the same data.
+
+For a fresh build run the native and Blender commands below first. Use Node 22.23.1 with npm, Python and curl. The first assembly of the web data fetches and verifies two [NASA layers](research/earth.md). The built preview needs no internet connection for play.
+
+```sh
+npm --prefix web ci
+python3 tools/web_data.py
+npm --prefix web run build
+npm --prefix web run preview
+```
+
+See the [browser test record](documentation/m0-browser.md) for interactive checks with Chrome. No account is required.
 
 ## Run the numerical proof
 
@@ -22,7 +37,7 @@ Run `python3 tools/assets.py --review artifacts/m0/final` with Blender 5.1.2. Us
 
 ## Start in Codex
 
-1. Open this folder as the project, with `AGENTS.md` at its root. On the original Mac it lives at `/Users/abhilaksh/Projects/Sitara`.
+1. Open this folder as the project, with `AGENTS.md` at its root.
 2. In the desktop app, choose **Persistent** if available. Paste the entire contents of [MASTER_PROMPT.md](MASTER_PROMPT.md) as the task. A shorter equivalent is below.
 3. Check [PROGRESS.md](PROGRESS.md) for verified results, [KNOWN_ISSUES.md](KNOWN_ISSUES.md) for blockers and [NEXT_SESSION.md](NEXT_SESSION.md) for the next action. Give feedback in the active thread. After an interruption use [CONTINUE_PROMPT.md](CONTINUE_PROMPT.md) in this project.
 
