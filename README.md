@@ -1,0 +1,37 @@
+# SITARA
+### Sriharikota to orbit and home
+
+An independent, single-player spaceflight simulator of India's Gaganyaan programme. **Sitara** is a working title. This repository starts with a development brief, reference data, checks and a handoff for Codex. The first playable build is ahead of us.
+
+## Start in Codex
+
+1. Open this folder as the project, with `AGENTS.md` at its root. On the original Mac it lives at `/Users/abhilaksh/Projects/Sitara`.
+2. In the desktop app, choose **Persistent** if available. Paste the entire contents of [MASTER_PROMPT.md](MASTER_PROMPT.md) as the task. A shorter equivalent is below.
+3. Check [PROGRESS.md](PROGRESS.md) for verified results, [KNOWN_ISSUES.md](KNOWN_ISSUES.md) for blockers and [NEXT_SESSION.md](NEXT_SESSION.md) for the next action. Give feedback in the active thread. After an interruption use [CONTINUE_PROMPT.md](CONTINUE_PROMPT.md) in this project.
+
+> Implement the full Sitara project described in MASTER_PROMPT.md. Read that file and AGENTS.md now, follow the current handoff and keep building across ROADMAP.md until its release criteria are met or no authorized work remains. Start with a runnable change and show evidence. Do not stop after planning or the first milestone.
+
+Persistent mode can absorb steering along the way. Usage, tool access and host availability still matter. These files let a new run recover if the current one ends. See [OpenAI’s guide to long-running work](https://learn.chatgpt.com/docs/long-running-work) and [repository instructions](https://learn.chatgpt.com/docs/agent-configuration/agents-md).
+
+## What to look for first
+
+The first proof is a calculated orbit and an inspectable rendering of the vehicle. The first **playable release** is bigger. Walk at the pad, cut through HLVM3, board the capsule, hold the countdown, release it, watch the launch from two viewpoints and confirm orbit from the recorded state. Later, bring the crew home. See the [first milestone](FIRST_MILESTONE.md) for the precise tests.
+
+The desktop target is Unreal Engine 5 on macOS and Windows. The companion uses Three.js. Both consume one C++ flight model. The low-end path aims for 720p at 30 FPS and keeps every mission decision. All performance figures are targets to measure.
+
+## Read by interest
+
+| Intent | Document |
+| --- | --- |
+| Understand the experience | [Project vision](PROJECT_VISION.md) · [41 decisions](DECISIONS.md) |
+| Follow the build | [Roadmap](ROADMAP.md) · [First milestone](FIRST_MILESTONE.md) · [Working rules](AGENTS.md) |
+| Inspect the engineering | [Architecture](TECHNICAL_ARCHITECTURE.md) · [Simulation](SIMULATION_SPEC.md) · [Scenario](missions/gaganyaan/reference.json) |
+| Direct the production | [Visual and sound direction](VISUAL_DIRECTION.md) · [Asset manifest](ASSET_MANIFEST.md) |
+| Audit the evidence | [Research](RESEARCH.md) · [Source records](research/sources.json) · [Reuse register](assets/credits.csv) |
+| Judge releases | [Quality standards](QUALITY_STANDARDS.md) · [Review template](documentation/REVIEW_TEMPLATE.md) · [Orbit fixture](tests/fixtures/circular_orbit.json) |
+
+## Local checks
+
+From the project root, run `python3 tools/doctor.py` for a read-only tool inventory and `python3 tools/check_kit.py` for internal links, reference integrity, decision coverage and the analytic fixture. Use `py -3` on Windows if appropriate. Python 3.9+ is sufficient. Neither check downloads software or validates an unbuilt game. Codex will add actual build, run and test commands here as soon as it has verified them.
+
+No paid models. No multiplayer. No official affiliation. This is a simulation based on public information and clearly identified reconstructions.

@@ -1,0 +1,61 @@
+# Decision record
+
+The owner approved the following scope in four interview rounds. Later answers supersede earlier suggestions. Keep these IDs stable. When a decision changes, append the change with its reason, date and affected tests, and update the active spec. A recommendation in the engineering section is open to improvement with evidence.
+
+| ID | Accepted decision | Accounted for in |
+| --- | --- | --- |
+| Q01 | Cinematic, assisted and full simulation play | M1, M3 |
+| Q02 | Photorealistic environments, scale and materials | M1, M6, M8 |
+| Q03 | Desktop first plus browser | M0, M1, M7 |
+| Q04 | Assembly to recovery, skippable phases | M2, M3 |
+| Q05 | Observer, astronaut, director and ground engineer in one world | M1, M3 |
+| Q06 | Maximum credible physics with explicit limits | M0–M4 |
+| Q07 | Start with Gaganyaan, design for further Indian missions | M0, M5 |
+| Q08 | Flagship project with early playability and iterative builds | All |
+| Q09 | Unreal Engine 5 on macOS and Windows, Three.js for the web, shared core | M0, M1, M7 |
+| Q10 | Both Sriharikota pads, assembly, surrounding landscape, interiors and vehicles | M1, M3, M6 |
+| Q11 | Detailed HLVM3 inside and out, cabin access, cutaways and exploded views | M1, M4 |
+| Q12 | Physical Earth and optional cinematic grading | M1, M6 |
+| Q13 | Exposure-aware sky, realistic space and sound propagation | M1, M6 |
+| Q14 | Uninterrupted liftoff and ascent with optional direction | M1 |
+| Q15 | Full camera set, replay, shot editor, stills and video | M1, M4, M6 |
+| Q16 | Instruments and displays appropriate to each role | M1, M3 |
+| Q17 | Original score with Indian instrumentation, English and Hindi, spatial effects, score-off mode | M1, M6 |
+| Q18 | Free assets and original production only. Q34 supersedes the earlier mixed budget | All |
+| Q19 | Playable preparation, boarding, launch, microgravity and return | M1–M3 |
+| Q20 | Consequential cockpit interaction. Omit inconsequential switch logic | M1, M3 |
+| Q21 | Automated, assisted and sandbox direct flight | M1, M3 |
+| Q22 | Configurable failures, scripted, seeded or instructor-triggered | M2, M4 |
+| Q23 | Functional mission control and procedural unattended desks | M3 |
+| Q24 | Slow motion, warp, event jump, save, rewind, branching replay | M1, M2, M4 |
+| Q25 | All nine engineering views during flight, pause and replay | M1, M4 |
+| Q26 | Live 3D orbital map with prediction and planning | M1, M4 |
+| Q27 | Single-player only. Omit multiplayer code and services | All |
+| Q28 | Direct crew selection and simple routines. No AI crew project | M3 |
+| Q29 | Open sandbox, astronaut career and historical campaign | M5 |
+| Q30 | Keyboard, mouse and controller first. Design for specialist inputs, displays and VR | M1, M7 |
+| Q31 | Sitara is provisional. Keep the public title configurable | M0 |
+| Q32 | First playable release from Sriharikota through verified orbit | M1 |
+| Q33 | 1440p/60 primary target, 4K cinematic, viable low-end PC path and adaptive browser | M0–M8 |
+| Q34 | Blender pipeline. Paid models for public visual reference only. Engineering documents welcome | All |
+| Q35 | Credible manufacturing and environmental wear | M1, M6 |
+| Q36 | Streamlined complete web mission, inspection, essential consoles and mobile exploration | M7 |
+| Q37 | Verified, derived, estimated and illustrative provenance with optional details | All |
+| Q38 | Restrained Indian aerospace identity | M1, M6 |
+| Q39 | Persistent autonomous work, check-ins, evidence, local version history and handoffs | All |
+| Q40 | Honest quality gates, functional controls, measured performance and visual review | All |
+| Q41 | Starter kit, ready-to-paste prompt and continuation prompt | Starter kit |
+
+## Initial implementation choices · 2026-12-27
+
+These are defaults selected to make the project executable. The user did not specify their exact values.
+
+- **Core**. C++20, CMake and a small C-compatible boundary. Compile the same numerical source for Unreal and WebAssembly. Test the second route early.
+- **Scenario**. The default is a composite crewed rehearsal with the public G1 hardware baseline. Public programme targets guide play. The nominal orbit test band, scene epoch, fault seeds and art treatments are game choices.
+- **Low end**. Begin by testing 1280 × 720 at 30 FPS on an entry-level Windows machine with 8 GB system memory. A browser fallback supplements the native target.
+- **Production**. Use local Git and a release candidate on disk. Public release, licensing agreements, paid services and store submissions remain separate owner decisions.
+- **Specialist hardware**. Require working input and view abstractions with emulation tests. Record actual device support only after real-device tests. VR certification and buying devices are outside the agreed scope.
+
+## Future changes
+
+Append a dated decision here when new evidence or explicit direction changes a material choice. Keep open questions in [issues](KNOWN_ISSUES.md).

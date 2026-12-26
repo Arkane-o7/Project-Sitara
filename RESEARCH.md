@@ -1,0 +1,73 @@
+# Research · What is known and what we reconstruct
+
+The [reference scenario](missions/gaganyaan/reference.json) combines the programme goals and a dated public hardware example for a fictional crewed rehearsal. [Source records](research/sources.json) contain stable IDs and the date of review. No third-party asset is bundled here. Follow links to the originals before basing an implementation on a detail. The annual report and Blender manual are locator references from indexed passages. Verify the relevant pages in full before detailed extraction.
+
+## Flight and history
+
+| ID | Primary source | What to use | Limit |
+| --- | --- | --- | --- |
+| G01 | [ISRO · Gaganyaan programme](https://www.isro.gov.in/ISRO_EN/Gaganyaan.html) | Programme intent, HLVM3, escape system, crew and service modules. Three people, 400 km, three days, return to Indian waters. | Objectives, not a final manifest. |
+| G02 | [ISRO · SDSC SHAR](https://www.isro.gov.in/ISRO_EN/SDSC.html) | Sriharikota, two principal launch pads, integration, launch and control facilities. | No detailed internal floor plans. |
+| G03 | [Department of Space via PIB · Gaganyaan facilities and pad](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2291083) | Second Launch Pad assignment, crew access arm, lift, assembly and preparation facilities. | Use the staging terms in G05 for that dated vehicle. |
+| G04 | [ISRO · G1 assembly campaign](https://www.isro.gov.in/LVM3_first_uncrewed_flight_Gaganyaan.html) | Assembly imagery and a 53 m overall height for initial scene scale. | G1 is uncrewed. Do not put crew on a purported historical G1 flight. |
+| G05 | [ISRO · 2026 programme hardware](https://www.isro.gov.in/Achievements_of_Department_of_Space_2026.html) | Section B, G1 hardware and integration photo. Pair of HS200 strap-ons, L110-G core and C32-G cryogenic stage. | Dated hardware reference. A future crewed configuration may differ. |
+| G06 | [Department of Space · Annual report 2024–25, p. 87](https://www.isro.gov.in/media_isro/pdf/AnnualReport/Annual_Report_2024_25_Eng.pdf#page=87) | Gaganyaan flight phases. Elliptical insertion precedes circularization by the orbital module. | Phase ordering only. Check the report before extracting numeric data. |
+| G07 | [ISRO · Service module propulsion](https://www.isro.gov.in/ISRO_EN/Successful_accomplishment_SMPS_Gaganyaan.html) | Circularization, control on orbit and deorbit functions. | No inferred flight commands. |
+| G08 | [ISRO · Module separation tests](https://www.isro.gov.in/ISRO_EN/Crew_Module_Service_Module_Separation_Tests.html) | Crew and service modules separate before entry. | Test context, not exact timing. |
+| G09 | [ISRO · Drogue deployment tests](https://www.isro.gov.in/ISRO_EN/Gaganyaan_Drogue_Parachute_Deployment_Tests.html) | Two cover parachutes, two drogues, three pilots and three mains in that phase order. | Do not infer deployment thresholds. |
+| G10 | [ISRO · Flotation and uprighting](https://www.isro.gov.in/Successful_Development_of_CMUS_Gaganyaan_G1_mission.html) | Crew module uprighting concept. | G1 reference. |
+| G11 | [ISRO · Navy well deck trials](https://www.isro.gov.in/Indian_Navy_ISRO_WelldeckRecovery_Gaganyaan.html) | Recovery buoy, tow and well deck sequence tested with a mock-up. | Rehearsed recovery option. Not a guaranteed landing site or procedure. |
+| H01 | [ISRO · Pad Abort Test](https://www.isro.gov.in/2018press7.html) | 2018 escape demonstrator and recovery. | Historical scenario only. |
+| H02 | [ISRO · TV-D1 mission](https://www.isro.gov.in/ISRO_EN/Gaganyaan_TV-D1_Mission.html?timeline=timeline) | Dedicated 2023 abort demonstrator. See the vehicle and gallery sections. | Separate single-stage vehicle. Exclude its timing from nominal HLVM3. |
+
+### Resolve discrepancies explicitly
+
+Use **HLVM3** for the human-rated launcher. Older general LVM3 material, ground-facility descriptions and newer G1 hardware references can use different upper-stage labels. G05 establishes the C32-G choice for this scenario. Do not combine C25 performance, a standard payload fairing and a crewed stack without evidence. Use dated, variant-specific records. Store a different revision when the public configuration changes so old replays stay reproducible.
+
+Treat G01 goals as a design basis. The clock start, exact crew, artwork, seat layouts, control placement, weather, event times, fault rates, landing position and precise trajectory are simulation choices until specifically supported. Distinguish a test result, a development plan and a completed flight. Never infer a future launch date from an old announcement.
+
+## Simulation and Earth data
+
+| ID | Primary source | What to use | Limit |
+| --- | --- | --- | --- |
+| P01 | [NASA JPL · Astrodynamic parameters](https://ssd.jpl.nasa.gov/astro_par.html) | Earth GM in km³/s² in the DE440 mass parameters table. | Multiply by 10^9 for SI. |
+| P02 | [NASA JPL · Planetary physical parameters](https://ssd.jpl.nasa.gov/planets/phys_par.html) | Equatorial radius of Earth in km. | A sphere at this radius is a test convention. |
+| A01 | [ISRO · Copyright policy](https://www.isro.gov.in/Copyright_Policy.html) | Attribution and context requirements for ISRO material. | Check third-party exceptions and individual asset rights. |
+| A02 | [Natural Earth · Map data terms](https://www.naturalearthdata.com/about/terms-of-use/) | Public-domain raster and vector map data for a small offline base. | Record version and derived layers. |
+| A03 | [NASA · Blue Marble](https://science.nasa.gov/earth/earth-observatory/collections/blue-marble/) | Candidate daytime Earth composites. | Check the credit and rights of the specific file under A04. |
+| A04 | [NASA · Images and media guidance](https://www.nasa.gov/nasa-brand-center/images-and-media/) | Read before using NASA material, marks or names. | Inspect third-party credits separately. |
+
+For the analytic test, take P01's Earth gravitational parameter of 398600.435507 km³/s² and P02's equatorial radius of 6378.1366 km. The [test fixture](tests/fixtures/circular_orbit.json) uses a sphere at that radius, no drag and a 400 km circular orbit. The scenario's map may display ellipsoidal heights. Label its datum independently of this regression test.
+
+## Tool references
+
+| ID | Primary source | What to use | Limit |
+| --- | --- | --- | --- |
+| T01 | [Epic · macOS development requirements](https://dev.epicgames.com/documentation/en-us/unreal-engine/macos-development-requirements-for-unreal-engine) | Match the installed engine, Xcode and macOS. Check rendering feature support. | Version-dependent. |
+| T02 | [Epic · Large World Coordinates](https://dev.epicgames.com/documentation/en-us/unreal-engine/large-world-coordinates-in-unreal-engine-5) | Coordinate precision across engine subsystems. | Test GPU and particles at scale. |
+| T03 | [Epic · Scalability](https://dev.epicgames.com/documentation/en-us/unreal-engine/scalability-reference-for-unreal-engine) | Scalable rendering groups and resolution controls. | Measure in packaged builds. |
+| T04 | [Epic · Windows hardware and software](https://dev.epicgames.com/documentation/en-us/unreal-engine/hardware-and-software-specifications-for-unreal-engine) | Check development tools and graphics feature floors. | Editor specs do not establish game performance. |
+| T05 | [Three.js · WebGPURenderer](https://threejs.org/docs/pages/WebGPURenderer.html) | Backend selection and forceWebGL. | Test both backends with the pinned revision. |
+| T06 | [Blender · Blender 5.1 glTF export](https://docs.blender.org/manual/en/5.1/addons/import_export/scene_gltf2.html) | Review mesh, material and animation export settings. | Test the local exporter with a sample. |
+| T07 | [Emscripten · SDK setup](https://emscripten.org/docs/getting_started/downloads.html) | Local setup for the WASM build. | Pin a tested SDK version. |
+| T08 | [Epic · Interchange framework](https://dev.epicgames.com/documentation/en-us/unreal-engine/interchange-framework-in-unreal-engine) | Test the UE import pipeline. | Validate hierarchy and materials in the installed engine. |
+
+## Evidence protocol
+
+| Classification | Required entry | Example |
+| --- | --- | --- |
+| Verified | Primary source ID, edition or date, exact page, table or image and applicable variant | G03, pad assignment |
+| Derived | Input IDs, units, calculation, assumptions, uncertainty and a repeatable check | Orbital period from P01 and P02 |
+| Estimated | Plausible range, reason for selection and effect if varied | Unpublished drag approximation |
+| Illustrative | Why reconstruction is needed and what the player sees | Fabric, interior panel layout or reconstructed cabin lighting |
+
+For each new claim store the field path, value and units, classification, source IDs, locator, scenario applicability, reasoning, uncertainty and review date. Put the provenance next to the field or in a record keyed by that field. Record derived conversions including days to seconds. Treat art and game settings as design decisions. Never display a design setting as a measured fact.
+
+Prefer official reports and tests, then peer-reviewed or institutional references, then cross-checked external material. Use public engineering diagrams to understand form. When a drawing or preview is all that exists, record a range or label the inference. Do not invent proprietary detail. Use a small source drawer in inspection and telemetry with the claim, classification and a readable citation. The offline game must still explain uncertainty.
+
+## Next research tasks
+
+1. Compare independent profile and close views from G04 and G05. Build a dimension sheet with uncertainty, beginning with scale, silhouette, shoulders, adapters and crew arm alignment. Check the vehicle variant before applying any measurement.
+2. Gather a consistent reference for atmosphere, Earth orientation, orbital perturbations, solar position, terrain, elevation datum and star catalogue. Record licensing, precision limits and offline cost alongside the chosen edition. Validate each model with an independent reference case.
+3. Separate site photographs, interior reconstructions, cockpit ergonomics and original art. Place source URLs in research records and distributor permissions in [credits](assets/credits.csv). A factual citation alone never clears an image, mark, texture, model or recording for inclusion.
+4. Version the first assumed vehicle dataset. Run sensitivity tests on consequential unknowns. Surface material deviations from measured references in the debrief. Keep the independent circular test unchanged when tuning the mission.

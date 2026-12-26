@@ -1,0 +1,245 @@
+[
+  {
+    "id": "G01",
+    "publisher": "ISRO",
+    "title": "Gaganyaan programme",
+    "url": "https://www.isro.gov.in/ISRO_EN/Gaganyaan.html",
+    "supports": "Programme intent, HLVM3, escape system, crew and service modules. Three people, 400 km, three days, return to Indian waters.",
+    "limit": "Objectives, not a final manifest.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G02",
+    "publisher": "ISRO",
+    "title": "SDSC SHAR",
+    "url": "https://www.isro.gov.in/ISRO_EN/SDSC.html",
+    "supports": "Sriharikota, two principal launch pads, integration, launch and control facilities.",
+    "limit": "No detailed internal floor plans.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G03",
+    "publisher": "Department of Space via PIB",
+    "title": "Gaganyaan facilities and pad",
+    "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2291083",
+    "supports": "Second Launch Pad assignment, crew access arm, lift, assembly and preparation facilities.",
+    "limit": "Use the staging terms in G05 for that dated vehicle.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G04",
+    "publisher": "ISRO",
+    "title": "G1 assembly campaign",
+    "url": "https://www.isro.gov.in/LVM3_first_uncrewed_flight_Gaganyaan.html",
+    "supports": "Assembly imagery and a 53 m overall height for initial scene scale.",
+    "limit": "G1 is uncrewed. Do not put crew on a purported historical G1 flight.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G05",
+    "publisher": "ISRO",
+    "title": "2026 programme hardware",
+    "url": "https://www.isro.gov.in/Achievements_of_Department_of_Space_2026.html",
+    "supports": "Section B, G1 hardware and integration photo. Pair of HS200 strap-ons, L110-G core and C32-G cryogenic stage.",
+    "limit": "Dated hardware reference. A future crewed configuration may differ.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G06",
+    "publisher": "Department of Space",
+    "title": "Annual report 2024–25, p. 87",
+    "url": "https://www.isro.gov.in/media_isro/pdf/AnnualReport/Annual_Report_2024_25_Eng.pdf#page=87",
+    "supports": "Gaganyaan flight phases. Elliptical insertion precedes circularization by the orbital module.",
+    "limit": "Phase ordering only. Check the report before extracting numeric data.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G07",
+    "publisher": "ISRO",
+    "title": "Service module propulsion",
+    "url": "https://www.isro.gov.in/ISRO_EN/Successful_accomplishment_SMPS_Gaganyaan.html",
+    "supports": "Circularization, control on orbit and deorbit functions.",
+    "limit": "No inferred flight commands.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G08",
+    "publisher": "ISRO",
+    "title": "Module separation tests",
+    "url": "https://www.isro.gov.in/ISRO_EN/Crew_Module_Service_Module_Separation_Tests.html",
+    "supports": "Crew and service modules separate before entry.",
+    "limit": "Test context, not exact timing.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G09",
+    "publisher": "ISRO",
+    "title": "Drogue deployment tests",
+    "url": "https://www.isro.gov.in/ISRO_EN/Gaganyaan_Drogue_Parachute_Deployment_Tests.html",
+    "supports": "Two cover parachutes, two drogues, three pilots and three mains in that phase order.",
+    "limit": "Do not infer deployment thresholds.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G10",
+    "publisher": "ISRO",
+    "title": "Flotation and uprighting",
+    "url": "https://www.isro.gov.in/Successful_Development_of_CMUS_Gaganyaan_G1_mission.html",
+    "supports": "Crew module uprighting concept.",
+    "limit": "G1 reference.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G11",
+    "publisher": "ISRO",
+    "title": "Navy well deck trials",
+    "url": "https://www.isro.gov.in/Indian_Navy_ISRO_WelldeckRecovery_Gaganyaan.html",
+    "supports": "Recovery buoy, tow and well deck sequence tested with a mock-up.",
+    "limit": "Rehearsed recovery option. Not a guaranteed landing site or procedure.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "H01",
+    "publisher": "ISRO",
+    "title": "Pad Abort Test",
+    "url": "https://www.isro.gov.in/2018press7.html",
+    "supports": "2018 escape demonstrator and recovery.",
+    "limit": "Historical scenario only.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "H02",
+    "publisher": "ISRO",
+    "title": "TV-D1 mission",
+    "url": "https://www.isro.gov.in/ISRO_EN/Gaganyaan_TV-D1_Mission.html?timeline=timeline",
+    "supports": "Dedicated 2023 abort demonstrator. See the vehicle and gallery sections.",
+    "limit": "Separate single-stage vehicle. Exclude its timing from nominal HLVM3.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P01",
+    "publisher": "NASA JPL",
+    "title": "Astrodynamic parameters",
+    "url": "https://ssd.jpl.nasa.gov/astro_par.html",
+    "supports": "Earth GM in km³/s² in the DE440 mass parameters table.",
+    "limit": "Multiply by 10^9 for SI.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P02",
+    "publisher": "NASA JPL",
+    "title": "Planetary physical parameters",
+    "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+    "supports": "Equatorial radius of Earth in km.",
+    "limit": "A sphere at this radius is a test convention.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A01",
+    "publisher": "ISRO",
+    "title": "Copyright policy",
+    "url": "https://www.isro.gov.in/Copyright_Policy.html",
+    "supports": "Attribution and context requirements for ISRO material.",
+    "limit": "Check third-party exceptions and individual asset rights.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A02",
+    "publisher": "Natural Earth",
+    "title": "Map data terms",
+    "url": "https://www.naturalearthdata.com/about/terms-of-use/",
+    "supports": "Public-domain raster and vector map data for a small offline base.",
+    "limit": "Record version and derived layers.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A03",
+    "publisher": "NASA",
+    "title": "Blue Marble",
+    "url": "https://science.nasa.gov/earth/earth-observatory/collections/blue-marble/",
+    "supports": "Candidate daytime Earth composites.",
+    "limit": "Check the credit and rights of the specific file under A04.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A04",
+    "publisher": "NASA",
+    "title": "Images and media guidance",
+    "url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "supports": "Read before using NASA material, marks or names.",
+    "limit": "Inspect third-party credits separately.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "T01",
+    "publisher": "Epic",
+    "title": "macOS development requirements",
+    "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/macos-development-requirements-for-unreal-engine",
+    "supports": "Match the installed engine, Xcode and macOS. Check rendering feature support.",
+    "limit": "Version-dependent.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "T02",
+    "publisher": "Epic",
+    "title": "Large World Coordinates",
+    "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/large-world-coordinates-in-unreal-engine-5",
+    "supports": "Coordinate precision across engine subsystems.",
+    "limit": "Test GPU and particles at scale.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "T03",
+    "publisher": "Epic",
+    "title": "Scalability",
+    "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/scalability-reference-for-unreal-engine",
+    "supports": "Scalable rendering groups and resolution controls.",
+    "limit": "Measure in packaged builds.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "T04",
+    "publisher": "Epic",
+    "title": "Windows hardware and software",
+    "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/hardware-and-software-specifications-for-unreal-engine",
+    "supports": "Check development tools and graphics feature floors.",
+    "limit": "Editor specs do not establish game performance.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "T05",
+    "publisher": "Three.js",
+    "title": "WebGPURenderer",
+    "url": "https://threejs.org/docs/pages/WebGPURenderer.html",
+    "supports": "Backend selection and forceWebGL.",
+    "limit": "Test both backends with the pinned revision.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "T06",
+    "publisher": "Blender",
+    "title": "Blender 5.1 glTF export",
+    "url": "https://docs.blender.org/manual/en/5.1/addons/import_export/scene_gltf2.html",
+    "supports": "Review mesh, material and animation export settings.",
+    "limit": "Test the local exporter with a sample.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "T07",
+    "publisher": "Emscripten",
+    "title": "SDK setup",
+    "url": "https://emscripten.org/docs/getting_started/downloads.html",
+    "supports": "Local setup for the WASM build.",
+    "limit": "Pin a tested SDK version.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "T08",
+    "publisher": "Epic",
+    "title": "Interchange framework",
+    "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/interchange-framework-in-unreal-engine",
+    "supports": "Test the UE import pipeline.",
+    "limit": "Validate hierarchy and materials in the installed engine.",
+    "reviewed": "2026-12-27"
+  }
+]

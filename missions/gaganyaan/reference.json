@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "id": "gaganyaan.rehearsal.01",
+  "revision": 1,
+  "title": "Gaganyaan · Crewed rehearsal",
+  "category": "fictional_rehearsal",
+  "purpose": "Programme-level scenario brief. This does not contain flight-ready vehicle data.",
+  "objectives": {
+    "crew_count": 3,
+    "nominal_altitude_m": 400000,
+    "nominal_mission_duration_s": 259200,
+    "recovery_region": "Indian waters",
+    "basis": "verified",
+    "sources": [
+      "G01"
+    ]
+  },
+  "site": {
+    "id": "sdsc.slp",
+    "name": "Second Launch Pad, Sriharikota",
+    "basis": "verified",
+    "sources": [
+      "G02",
+      "G03"
+    ]
+  },
+  "vehicle_reference": {
+    "id": "hlvm3.rehearsal",
+    "hardware_example": "G1",
+    "components": [
+      {
+        "id": "hs200",
+        "count": 2
+      },
+      {
+        "id": "l110_g",
+        "count": 1
+      },
+      {
+        "id": "c32_g",
+        "count": 1
+      },
+      {
+        "id": "escape",
+        "count": 1
+      },
+      {
+        "id": "cm",
+        "count": 1
+      },
+      {
+        "id": "sm",
+        "count": 1
+      }
+    ],
+    "basis": "illustrative",
+    "sources": [
+      "G01",
+      "G04",
+      "G05"
+    ],
+    "limit": "Apply the public G1 hardware baseline to an imagined crewed flight. Report this assumption in the viewer.",
+    "scale_anchor": {
+      "overall_height_m": 53,
+      "basis": "verified",
+      "sources": [
+        "G04"
+      ],
+      "locator": "2024-12-18, HLVM3 vehicle summary following the crew escape description",
+      "applies_to": "Published G1 reference only. Exclude launch mount."
+    }
+  },
+  "phase_groups": [
+    [
+      "Preparation and rollout",
+      "Boarding and countdown"
+    ],
+    [
+      "Ascent",
+      "Elliptical insertion",
+      "Circularization"
+    ],
+    [
+      "Orbital operations",
+      "Deorbit",
+      "Module separation"
+    ],
+    [
+      "Entry",
+      "Parachute descent",
+      "Splashdown",
+      "Recovery"
+    ]
+  ],
+  "phase_sources": [
+    "G03",
+    "G06",
+    "G07",
+    "G08",
+    "G09",
+    "G10",
+    "G11"
+  ],
+  "defaults": {
+    "play_mode": "cinematic",
+    "authority": "authentic",
+    "random_failures": false,
+    "lighting": "predawn",
+    "seed": 271226
+  },
+  "game_acceptance": {
+    "minimum_apsis_altitude_m": 380000,
+    "maximum_apsis_altitude_m": 420000,
+    "reference_radius_m": 6378136.6,
+    "reference_source": "P02",
+    "altitude_datum": "geocentric radius minus the fixed reference radius for this acceptance test",
+    "unpowered_revolutions": 1,
+    "limit": "Test targets selected by Sitara. No implied official tolerance."
+  },
+  "unresolved_data": [
+    "Physical masses, propulsion and aerodynamic models",
+    "Georeferencing and epoch",
+    "Command limits, systems and phase guards",
+    "Cockpit and internal reconstructions"
+  ]
+}

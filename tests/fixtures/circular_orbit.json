@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "test.circular.equatorial.400km",
+  "purpose": "Analytic two-body validation in SI. Independent of ascent, Earth rotation, weather and vehicle models.",
+  "frame": "right-handed inertial, prograde about +Z",
+  "earth_mu_m3_s2": 398600435507000,
+  "reference_radius_m": 6378136.6,
+  "altitude_m": 400000,
+  "sources": [
+    "P01",
+    "P02"
+  ],
+  "initial": {
+    "position_m": [
+      6778136.6,
+      0,
+      0
+    ],
+    "velocity_m_s": [
+      0,
+      7668.558341145794,
+      0
+    ]
+  },
+  "expected": {
+    "period_s": 5553.623823485561,
+    "specific_energy_j_kg": -29403393.515778366,
+    "quarter_position_m": [
+      0,
+      6778136.6,
+      0
+    ],
+    "quarter_velocity_m_s": [
+      -7668.558341145794,
+      0,
+      0
+    ]
+  },
+  "acceptance": {
+    "position_error_m": 5,
+    "velocity_error_m_s": 0.01,
+    "max_fractional_energy_drift": 0.000001,
+    "negative_case_speed_multiplier": 0.9,
+    "negative_case_outcome": "Computed periapsis intersects the reference sphere. Never report a stable orbit."
+  }
+}
