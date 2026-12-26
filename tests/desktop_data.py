@@ -31,6 +31,10 @@ for stem in ['vehicle','vehicle-low','pad','pad-low','rig']:
         check_anchor('HS.2.nozzle',(0,0,0))
         check_anchor('LC.nozzle1',(-89,0,125))
         check_anchor('LC.nozzle2',(89,0,125))
+        for j in range(3):
+            check_anchor('CM.eye'+str(j+1),(57.8,(j-1)*68,122.2))
+            check_anchor('CM.panel'+str(j+1),(7.2,(j-1)*68,173.6))
+        check_anchor('ES.ingress',(222,0,409.5))
     if stem.startswith('pad'):
         check_anchor('ARM.crossing',(-440,0,0))
         check_anchor('SLP.towerCam',(-337,353,4170))
@@ -50,4 +54,7 @@ for stem in ['vehicle','vehicle-low','pad','pad-low','rig']:
         assert set(bounds)=={'HS.1','HS.2','CY','LC','ES','SM','CM'}
         heights=[u for group in bounds.values() for _,_,u in group]
         assert abs(max(heights)-min(heights)-5300)<.005
+        assert abs(max((x*x+y*y)**.5 for x,y,z in bounds['CM'])-175)<.005
+        assert abs(max(z for x,y,z in bounds['CM'])-3970)<.005
+        assert abs(min(z for x,y,z in bounds['CM'])-3670)<.005
     print(stem,n,'sections,',count,'local sockets. UE frame and byte counts passed.')

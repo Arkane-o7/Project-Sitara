@@ -583,5 +583,14 @@
     "supports": "Separate cloud imagery identified for comparison.",
     "limit": "Old download unavailable. No cloud texture imported.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G31",
+    "publisher": "ISRO",
+    "title": "First crew module for TV-D1 · 2023",
+    "url": "https://www.isro.gov.in/ISRO_EN/First_Crew_Module_Gaganyaan_test_flight_TV_D1.html",
+    "supports": "Unpressurised abort article built to represent overall flight size and mass. Front, rear and dressed views.",
+    "limit": "Does not establish a crewed cabin, pressure door, flight colours or the latest dimensions.",
+    "reviewed": "2026-12-27"
   }
 ]

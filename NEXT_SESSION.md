@@ -6,4 +6,4 @@ Run `python3 tools/desktop.py` for the Mac game. Run `npm --prefix web run previ
 
 ## Now
 
-Continue M1 step B. Review the pressure vessel, crew opening, seat orientation and service-module interface using G29 and G30 and images from the 2026 tests. Build the cabin and controls. Then capped inspection, moving air, local scenery, sound, title and all four M1 demonstrations. See [verification](documentation/m1-earth.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+M1 B. Attach the hatch and restraint procedure to the C++ clock, show the cabin and its instruments in both clients and aim the final approach toward the hatch. Then inspection, local environment, connected countdown, launch and the four M1 demonstrations. See [verification](documentation/m1-capsule.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.

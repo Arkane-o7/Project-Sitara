@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M1 · Rebuild the capsule and test both access covers
+
+Q02, Q03, Q10, Q11, Q19. New double shell and three seats measured at both detail levels. Four 65-step sweeps passed after correcting initial collisions. Front photo meets the image targets, rear does not. Both Mac probes and three browser routes passed. Storage 52.334 GB counted and 115.87 GB free. [Verification](documentation/m1-capsule.md).
+
 ## 2026-12-27 · M1 · Follow the physical horizon from both pad locations into orbit
 
 Q02, Q03, Q06, Q09, Q10, Q12, Q13, Q14, Q18, Q33, Q34. Two Mac quality settings matched the flight trace. In nine environmental views the limb was 2.1 px beyond geometric radius and surf differed by 39 m from December imagery. Chrome retained the ascent, lift and hold on three settings. Storage 52.237 GB including UE, 116.62 GB free. [Verification](documentation/m1-earth.md).

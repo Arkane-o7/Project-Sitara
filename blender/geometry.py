@@ -6,6 +6,10 @@ from mathutils import Vector, Matrix
 
 # sRGB albedo, metalness and perceptual roughness, illustrative finish samples.
 FINISH = {
+    "thermal": ("a66645",.03,.72), "seam": ("797060",.35,.53),
+    "liner": ("c8c9bf",.04,.58), "fabric": ("455a62",.02,.91),
+    "piping": ("ccd2cd",.04,.65), "seal": ("212b31",.03,.73),
+    "webbing": ("b78449",.015,.86),
     "ceramic": ("e7e9e5", .06, .32), "chalk": ("ced3d2", .08, .45),
     "orange": ("ce6131", .08, .43), "cork": ("a54d2c", .12, .6),
     "oxide": ("9c382e", .17, .53), "carbon": ("20242a", .21, .48),

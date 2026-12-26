@@ -3,6 +3,7 @@ from math import pi, sin, cos, tau
 from geometry import Part, polar
 
 from paint import letters
+from cabin import crew,cover
 
 def engine(p, x, base, scale, y=0):
     # Bell wall and lip, distinct from the surrounding engine bay.
@@ -180,6 +181,8 @@ def upper(detail):
 
 def service(detail):
     p = Part("SM","Service module",(0,0,34),["G01","G07"],detail)
+    # Estimated adapter from the upper flange to the ablative shield.
+    p.band("steel",36.684,1.40,.064,depth=.23,layer="adapter")
     p.band("foil",34.42,1.56,2.27,depth=.055,layer="shell")
     for i in range(12):
         a = i*tau/12
@@ -202,40 +205,9 @@ def service(detail):
     p.socket("nozzle",(0,0,34))
     return p
 
-def crew(detail):
-    p = Part("CM","Crew module",(0,0,36.8),["G01","G08"],detail)
-    p.rod("carbon",(0,0,36.7),(0,0,37.02),1.66,1.82,n=p.n,layer="shield")
-    p.lathe("chalk",[(37.02,1.82),(37.22,1.82),(39.42,1.135),(39.70,1.03),
-                     (39.70,.923),(39.42,1.02),(37.22,1.7),(37.02,1.7)],layer="shell")
-    p.band("gunmetal",37.08,1.84,.13)
-    p.rod("ceramic",(0,0,39.69),(0,0,39.79),1.03,.97,n=p.n)
-    p.band("navy",39.7,1.035,.09)
-    for i in range(16):
-        a=i*tau/16
-        p.beam("alloy",polar(a,1.802,37.31),polar(a,1.137,39.42),.021)
-    for a in (-.97,-2.17):
-        p.rod("carbon",polar(a,1.45,38.39),polar(a,1.58,38.431),.34,n=32)
-        p.rod("glass",polar(a,1.57,38.43),polar(a,1.59,38.434),.28,n=32)
-    p.rod("alloy",(0,1.36,38.23),(0,1.64,38.32),.69,n=40,layer="hatch")
-    p.rod("chalk",(0,1.64,38.32),(0,1.65,38.323),.617,n=40,layer="hatch")
-    p.socket("ingress",(0,1.73,38.3))
-    for i in range(3):
-        p.socket("seat"+str(i+1),((i-1)*.76,0,38.03))
-    return p
-
 def escape(detail):
-    p = Part("ES","Escape system and shroud",(0,0,34),["G01","G04"],detail)
-    p.lathe("ceramic",[(34,2),(34.44,2.22),(39.87,2.22),(40.37,2.11),(42.8,.87),
-                       (43.15,.55),(43.15,.49),(42.75,.826),(40.31,2.06),(39.85,2.16),
-                       (34.48,2.16),(34,1.93)],layer="shell")
-    for z,mat in [(34.48,"carbon"),(35.27,"chalk"),(36.76,"steel"),(39.67,"steel")]:
-        p.band(mat,z,2.24,.101)
-        p.bolts(z+.05,2.24,total=48)
-    for i in range(8):
-        a=i*tau/8
-        p.box("chalk",polar(a,2.221,37),(.056,.063,5.5),a)
-    p.rod("alloy",(0,1.87,38.3),(0,2.25,38.3),.82,n=48,layer="hatch")
-    p.rod("carbon",(0,2.246,38.3),(0,2.28,38.3),.69,n=48,layer="hatch")
+    p = Part("ES","Escape system and shroud",(0,0,34),["G01","G04","G29"],detail)
+    cover(p)
     p.band("ceramic",43,.597,8.4,depth=.077,layer="mast")
     p.rod("ceramic",(0,0,51.4),(0,0,52.91),.598,.065,n=36)
     p.rod("steel",(0,0,52.91),(0,0,53),.065,.026)

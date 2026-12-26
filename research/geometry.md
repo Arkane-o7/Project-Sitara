@@ -50,3 +50,18 @@ The v1 orange panels, checker rows and booster numbers were removed. The v2 typo
 The [pad sheet](pad.md) supersedes the original lift and tower assumptions. G26 provides the old installation dimensions. The vehicle-to-bridge seal is open work.
 
 [G29 · HSFC seat tender, PDF pp. 46–50](https://www.isro.gov.in/media_isro/pdf/Tenders/2023/PublicTenderHSFC_PT_22_202324.pdf#page=46) shows semi-supine occupants, the display, a side opening near the head ends and a tapered access envelope. Read Figure 2 visually at high magnification. The opening is 604 mm high and 744 to 820 mm wide. These provisional values require a variant check. Do not add component allowance masses on top of the loaded module. [G30 · 2019–20 report](https://www.isro.gov.in/media_isro/pdf/AnnualReport/Annual_Report_2019-20.pdf#page=70) gives an early 3 m by 3.5 m double structure. Resolve the current model's 3.64 m diameter and circular hatch against newer sources, including what counts toward the outside diameter. A marked hatch and three sockets do not demonstrate a working interior.
+
+## Assembly v3 · CM, CAB, ES, SM · 2026-12-27
+
+The pressure vessel is a crewed reconstruction. G31 identifies the [TV-D1 abort article](https://www.isro.gov.in/ISRO_EN/First_Crew_Module_Gaganyaan_test_flight_TV_D1.html) as unpressurised, representative of the overall size and mass. Its [front](https://www.isro.gov.in/media_isro/image/index/GaganyaanTVD1_2.jpg) establishes the rounded shoulder and lower lip, access shape, panel breaks and latch pattern. The [opposite view](https://www.isro.gov.in/media_isro/image/index/GaganyaanTVD1_4.jpg) checks the taper and underside. The [further dressed assembly](https://www.isro.gov.in/media_isro/image/index/GaganyaanTVD1_3.jpeg) has different wall finishes and an orange lower edge. The [G08 test photo](https://www.isro.gov.in/media_isro/image/index/Latest/Pre.JPG.webp) shows a peach surface, flange and separate test support. Retain an estimated thermal lower rim and pale shell, no markings taken from photographs. No test stand, lift sling, support frame or unverified emblem on the flight article.
+
+| Element | Model and datum, metres | Basis |
+| --- | --- | --- |
+| CM | Bottom 36.700, top of collar 39.700, max diameter 3.500. Previous 3.711 radial envelope with projecting fittings | G30 nominal envelope. Unknown end treatment and rounding. Stack offset remains estimated |
+| CM skins | Taper starts at 37.075 and ends at 39.047. Decrease 0.278 radius per axial metre. Inner wall inset 0.107 | Taper from G31. Rounded transitions via lathe. Actual wall thickness, standoffs and window geometry illustrative |
+| CM access | Centre 38.095 on +Y. Clear projected width 0.820 at 37.793, 0.744 at 38.397 | Provisional G29 envelope. Location estimated using G31. No claim about door actuation |
+| CAB | Three semi-supine couches at x = −0.68, 0, 0.68. Head ends +Y. Sight line to display 0.721 | G29 Fig. 1 relationship. Posture, spacing, webbing, instrument layout, light, colour and clearance proxies illustrative |
+| ES | Separate larger opening centred on CM, straight shroud 34.44 to 39.87, outside radius 2.22 | Inferred access requirement. Tracks on each side, offsets, moving panels and timing are game mechanisms |
+| SM | Upper flange to shield adapter 36.684 to 36.748 | Estimated contact only. G08 confirms a physical interface, without establishing these dimensions or the remainder of the service module |
+
+The [new comparison](../documentation/m1-capsule.md) supersedes earlier hatch, nose, seat and shield assumptions. Rear image residuals remain above target. Revisit the collar, rear fittings, windows, door motion, livery and occupancy as better evidence appears.
