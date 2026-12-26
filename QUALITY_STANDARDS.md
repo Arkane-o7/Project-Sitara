@@ -53,6 +53,7 @@ Design against an initial **four-core, 8 GB Windows PC with an engine-compatible
 
 ## Visual, interaction and sound review
 
+- Apply [model accuracy](MODEL_ACCURACY.md) to every real-world 3D asset. Require documented dimensions, reference comparisons, corrections, uncertainty and cross-client evidence for the corresponding milestone. Reopen existing models with visible mismatches.
 - Inspect at least one actual output for every changed visual path. For M1 cover V01–V09 in their first playable form and the control state on the simple desk. For release cover V01–V12 in [direction](VISUAL_DIRECTION.md), with representative pairs on low and high presets. Compare motion, silhouettes, materials, lighting and atmospheric continuity against matched references. Record a concrete observation per shot. Revisit defects after changes.
 - Test scale markers, horizon, shadows, antimeridian, atmospheric transitions, clipping and picking, exploded restoration, arbitrary sections, restart, role changes, cut-free ascent and attached-camera continuity. Remove development meshes, debug labels and placeholder screens from release builds.
 - Complete the core path with keyboard and mouse, keyboard-accessible menus and gamepad. Check remap, focus, input duplication, controller disconnect, small text at 720p, zoom, reduced motion, colour-independent status, touch targets and display resizing. Verify tutorials work offline and are free.

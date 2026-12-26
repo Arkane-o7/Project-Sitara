@@ -32,6 +32,8 @@ Everything below is planned. Nothing is imported by this brief. Each family need
 
 ## From reference to tested part
 
+Before authoring or signing off a part, follow [model accuracy](MODEL_ACCURACY.md). For HLVM3, start from the [current reference comparison](research/geometry.md).
+
 1. **Identify.** Assign an ID, variant, date, intended closest distance, bounding dimensions, evidence IDs, uncertainty, owner file and state channels. Track *planned → blockout → authored → integrated → reviewed*. Blockouts stay identifiable as development work.
 2. **Research.** Compare at least two useful angles where available. Align perspective before inferring scale. Record which features are supported, estimated or reconstructed. Cite public engineering documents by edition and page. When evidence is sparse, show the limitation in the viewer.
 3. **Author.** Keep Blender source or a deterministic, headless Python recipe under version control. Work in metres. Separate functional parts, use applied transforms, stable origins, named sockets, correct normals, sensible UV density, instanced repetitions and simplified collision. Keep the hero vehicle's silhouette at every level. Store seeds and the tested Blender version.

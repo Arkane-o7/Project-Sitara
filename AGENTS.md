@@ -13,11 +13,12 @@ Build the game in this repository. The user wants autonomous implementation and 
 | Toolchains, data contracts, coordinates, performance, portability | [Architecture](TECHNICAL_ARCHITECTURE.md) |
 | Motion, actions, time, crew, telemetry, failure, gameplay | [Simulation](SIMULATION_SPEC.md) |
 | Lighting, UI, cameras, sound, look review | [Direction](VISUAL_DIRECTION.md) |
-| Modelling, imports, rights, asset IDs | [Asset manifest](ASSET_MANIFEST.md) |
+| Creating, importing, simplifying or reviewing any 3D model | [Model accuracy](MODEL_ACCURACY.md) and [asset manifest](ASSET_MANIFEST.md) |
 | A real-world claim, data source or inference | [Research](RESEARCH.md) |
 
 ## Work cycle
 
+- Treat real-world model fidelity as a release requirement. Audit existing meshes too. Begin with the [HLVM3 discrepancies](research/geometry.md). Compare measured geometry and matched reference views under the [model accuracy rules](MODEL_ACCURACY.md), fix visible mismatches and show before-and-after evidence before marking an asset complete. Keep unknown details visibly labelled.
 - Make the next observable change. Write a failing check or define an unambiguous visual comparison first. Implement, run the relevant program, inspect results, fix and rerun. Use the real core for every simulation client.
 - Keep the primary desktop path moving. If UE is missing, follow the documented parallel path. Never claim a UE build from a Blender render or a browser screenshot.
 - Prefer reversible local decisions and record material ones. No routine sign-offs. Ask only for a genuine external dependency, authority or irreconcilable preference. Keep doing other useful work. Avoid repeating failed attempts without changing the diagnosis or method.
