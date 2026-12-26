@@ -2,6 +2,7 @@
 
 #include "sitara/api.h"
 #include "sitara/flight.hpp"
+#include "access.hpp"
 #include <string>
 #include <string_view>
 #include <deque>
@@ -16,6 +17,7 @@ struct Command {
 };
 struct Live {
     Flight flight;
+    Access access;
     std::uint32_t random{}, role{SI_PILOT}, crew{1}, authority{};
     double requested{1};
     bool paused{};

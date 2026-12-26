@@ -6,4 +6,4 @@ Run `python3 tools/desktop.py` for the Mac game. Run `npm --prefix web run previ
 
 ## Now
 
-M0 evidence recorded. Continue M1 step B. Add the shared tick-based walk, safe pad path, working lift and ingress at the reconstructed 37.53 m deck. Use G29 to develop cabin. Add terrain, atmospheric light and Earth to the Mac scene and review lighting in both clients. See [verification](documentation/m0-desktop.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+Continue M1. Build the UE landscape with sky, Earth and site lighting. Revisit the capsule with G29 and G30. Real cabin, inspection, engine and audio work remains. See [verification](documentation/m1-walk.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.

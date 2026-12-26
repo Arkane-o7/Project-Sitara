@@ -69,6 +69,10 @@ dd span{font:12px/1.4 var(--mono);color:var(--ice)}
 #task{color:var(--amber);margin:0 0 6px}
 #hint{font-size:15px;line-height:1.55}
 #primary{margin-top:16px;min-height:44px;width:100%;font-size:15px}
+#walk{margin-top:8px;width:100%}
+#steps{margin-top:10px;display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:6px;user-select:none}
+#steps button{touch-action:none;-webkit-touch-callout:none}
+#hud #steps button:not(#turnaround){font-size:21px}
 #cue{font-size:14px;font-weight:550;letter-spacing:.03em}
 #notice{position:fixed;z-index:3;top:22%;left:50%;transform:translateX(-50%);max-width:85vw;
  border:1px solid var(--rule);background:var(--panel);padding:14px 20px}

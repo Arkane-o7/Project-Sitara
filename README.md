@@ -5,7 +5,7 @@ An independent, single-player spaceflight simulator of India's Gaganyaan program
 
 ## Fly on Mac
 
-From this project folder run `python3 tools/desktop.py`. Try C for a view across the crew arm. Press Enter three times to board, confirm and start the countdown. H holds or releases, Space pauses, 1/2/3 request 1×, 10× and 1000×. Drag or use the arrow keys to orbit. The wheel zooms. Tab hides the overlay and R toggles the calibration rig. Command-Q exits. Use `--low` for the reduced detail assets. Initial engine startup may take several minutes.
+From this project folder run `python3 tools/desktop.py`. Try C for a view across the crew arm. Press V to walk or launch with `python3 tools/desktop.py --walk`. Follow the arrows with W, turn around with T, press F to ride the lift, then walk across the arm and press F at the hatch. Use WASD to move and the mouse or arrows to look. See [route checks](documentation/m1-walk.md). Press Enter three times to board, confirm and start the countdown. H holds or releases, Space pauses, 1/2/3 request 1×, 10× and 1000×. Drag or use the arrow keys to orbit. The wheel zooms. Tab hides the overlay and R toggles the calibration rig. Command-Q exits. Use `--low` for the reduced detail assets. Initial engine startup may take several minutes.
 
 This is an Unreal 5.9 development game, with an unlit background and placeholder lighting. See [client checks](documentation/m0-desktop.md). For a fresh build, prepare the native library and Blender packs below first. Install Unreal 5.9, Xcode and its matching Metal toolchain separately. The default location is the Epic Games folder in Shared. Set `UE_ROOT` to the folder containing Engine for a different installation.
 
@@ -19,9 +19,9 @@ python3 tools/desktop.py
 
 After preparing the web build below, run `npm --prefix web run preview`. Open [the live rehearsal](http://127.0.0.1:4173/flight.html) or [WebGL 2 Low](http://127.0.0.1:4173/flight.html?quality=low&backend=gl). WebAssembly runs on your machine. For a native comparison only, `npm --prefix web run flight` serves [the bridge](http://127.0.0.1:4174/flight.html) with one C++ process per active tab. The two ports have separate browser save slots.
 
-Select **Begin mission**, then press Enter three times to board, confirm readiness and start the countdown. Use H to hold and release, Space to pause, C to cycle cameras, L for the log, U to hide the display and Escape to save or test an early cutoff. Select 1000× for fast coast. The clock slows near critical events. Watch the boosters separate, follow the orbital module through circularization and choose **Orbit map** during the final coast.
+Select **Begin mission** and choose **Walk the pad** to follow the Mac route. On a touchscreen hold the arrow buttons and use **Turn**. For the shortcut press Enter three times to board, confirm readiness and start the countdown. Use H to hold and release, Space to pause, C to cycle cameras, L for the log, U to hide the display and Escape to save or test an early cutoff. Select 1000× for fast coast. The clock slows near critical events. Watch the boosters separate, follow the orbital module through circularization and choose **Orbit map** during the final coast.
 
-See the [test results and limitations](documentation/m1-browser-flight.md). The browser currently uses a boarding shortcut, external cameras and silent development art. Walking, crew interaction and return flight are in progress.
+See the [test results and limitations](documentation/m1-browser-flight.md). The browser currently uses assisted boarding, external and walking cameras and silent development art. Interior interaction and return flight are in progress.
 
 ## Inspect the vehicle and orbit
 

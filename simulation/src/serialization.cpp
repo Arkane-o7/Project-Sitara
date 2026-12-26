@@ -109,6 +109,12 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     j.put("polled",f.poll); j.put("arm",f.arm);
     j.put("role",state.role); j.put("crew",state.crew);
     j.put("authority",state.authority);
+    const auto& access=state.access;
+    j.key("access"); s+='{';
+    j.put("feet",access.feet); j.put("heading",access.heading);
+    j.put("direction",access.direction); j.put("gate",access.gate());
+    j.put("zone",f.boarded?"seated":access.zone());
+    s+='}';
     j.optional("cutoff",f.options.earlyCutoff>=0,f.options.earlyCutoff);
     j.put("frame","ECI-epoch"); j.put("radius",data::radius);
     j.put("rotation",spin.z*f.world()); j.put("site",site.rotation());

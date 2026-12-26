@@ -12,6 +12,7 @@ import type {Snapshot} from './pilot'
 export async function openWorld(canvas:HTMLCanvasElement) {
   const [{renderer,backend},earth]=await Promise.all([createRenderer(canvas),buildEarth(low)])
   renderer.autoClear=false
+  renderer.toneMapping=T.NeutralToneMapping
   renderer.setClearColor(0x040811,1)
   const near=new T.Scene(),far=new T.Scene()
   const sky=createSky()
@@ -25,6 +26,12 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   const horizon=new T.FogExp2(0x374860,.00085)
   near.fog=horizon
   near.add(ambient,sun,sun.target,flood,flood.target)
+  const lamps=[[0,12.46,2.03,3,3.4],[0,9.78,2.49,8,5.8],[0,9.70,40.02,7,5.8],
+    [.15,6.57,39.50,4,5.8],[-.24,3.73,39.44,2.4,5.8]].map(([e,n,u,p,d])=>{
+      const lamp=new T.PointLight(0xffe7d5,p,d)
+      lamp.position.copy(local([e,n,u]))
+      return lamp
+    })
   if(!low){
     renderer.shadowMap.enabled=true
     renderer.shadowMap.type=T.PCFShadowMap
@@ -38,6 +45,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   const landscape=new T.Group()
   const ready=Promise.all([loadAssembly(low),buildSite(low)]).then(([m,site])=>{
     landscape.add(m.pad,site)
+    landscape.add(...lamps)
     cameras.tower.copy(local(m.parts.get('SLP')!.sockets.towerCam))
     const effects=exhaust(m,low)
     near.add(m.ship,landscape,effects.light,effects.plume)
@@ -71,6 +79,10 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     landscape.visible=padDistance<55000 && camera.position.length()<1000000
     m.objects.get('ARM')!.rotation.y=f.arm*Math.PI/2
     m.objects.get('UMB')!.rotation.y=-f.arm*Math.PI/2
+    m.objects.get('LIFT')!.position.y=f.access.feet[2]
+    m.objects.get('GATE')!.position.y=m.parts.get('GATE')!.pivot_enu[2]+f.access.feet[2]+1.15*f.access.gate
+    lamps[0].position.y=2.03+f.access.feet[2]
+    for(const lamp of lamps)lamp.visible=cameras.mode==='walk'
     for(const part of f.parts){
       const object=m.objects.get(part.id)!
       object.visible=part.landed===null

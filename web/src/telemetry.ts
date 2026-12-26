@@ -1,6 +1,7 @@
 import type {Snapshot,FlightEvent,Command} from './pilot'
 const fixed=(n:number,d=1)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})
 const labels:Record<string,string>={
+  'lift-start':'Lift departing','lift-arrived':'Lift at landing','ingress-assisted':'Assisted boarding',
   'crew-seated':'Crew seated','cabin-ready':'Cabin ready','count-start':'Count started',
   hold:'Countdown on hold',resume:'Count resumed','arm-moving':'Arm retracting','arm-clear':'Arm clear',
   ignition:'HS200 ignition',release:'Liftoff','core-start':'L110-G ignition','solid-cutoff':'HS200 burnout',

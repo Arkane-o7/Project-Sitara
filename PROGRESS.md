@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M1 · Walk from launch deck to capsule and operate the lift
+
+Q03, Q05, Q08, Q10, Q14, Q24, Q31, Q37. Native and WASM CTest 8/8. Both Mac and browser LODs traversed lift and arm. Corrected a 6 mm car overlap, near-black mid-shaft view and timing drift. Commands and evidence paths in verification. [Verification](documentation/m1-walk.md).
+
 ## 2026-12-27 · M0 · Mac game, WebAssembly flight, scale and motion parity
 
 Q03, Q06, Q08, Q09, Q10, Q24, Q34, Q37. Mac UE 5.9 launched from tools/desktop.py. Two clean CMake builds passed 7/7 each. The Blender CAL, Unreal game and browser agreed at both poses. Eleven live frames, 21 events, 438 Unreal sections, browser WebGPU and WebGL 2, key injection and 111 event-side samples passed. The 4096-command save regression is fixed. See artifacts/foundation and artifacts/ue. Windows, specialist devices and low-end PC untested. [Verification](documentation/m0-desktop.md).

@@ -12,6 +12,7 @@ export interface Snapshot extends Rigid {
   cause:string;epoch:number;world:number;met:number;countdown:number;paused:boolean;hold:boolean
   rate:number;requested:number;limit:number;boarded:boolean;checked:boolean;polled:boolean;arm:number
   role:number;crew:number;authority:number;cutoff:number|null
+  access:{feet:V3;heading:number;direction:number;gate:number;zone:string}
   frame:'ECI-epoch';radius:number;rotation:number;site:Quat;origin:V3
   sun:V3;sunAU:number;sunlit:boolean
   wind:V3;rho:number;pressure:number;temperature:number|null;sound:number|null
@@ -25,7 +26,7 @@ export interface Snapshot extends Rigid {
 export type FlightEvent={index:number;tick:string;kind:string;parts:number;before:string;after:string;value:number}
 type Reply={result:number;message:string;state:Snapshot;events:FlightEvent[];save?:string}
 export const actions={
-  board:1,ready:2,count:3,hold:4,release:5,scrub:6,pause:7,resume:8,rate:9,cutoff:10,role:11,crew:13
+  board:1,ready:2,count:3,hold:4,release:5,scrub:6,pause:7,resume:8,rate:9,cutoff:10,role:11,crew:13,walk:14,use:15
 } as const
 export type Command=keyof typeof actions
 
@@ -76,7 +77,7 @@ export class Pilot {
     return this.run(()=>{
       const f=this.state
       const actor=key==='cutoff'?5:f.role, target=key==='cutoff'?2:
-        ['pause','resume','rate'].includes(key)?4:1
+        ['pause','resume','rate'].includes(key)?4:key==='walk'||key==='use'?5:1
       return ['cmd',f.tick,f.sequence+1,actor,target,actions[key],value].join(' ')
     })
   }

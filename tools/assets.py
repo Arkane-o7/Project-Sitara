@@ -22,3 +22,4 @@ subprocess.run([args.blender,"--background","--factory-startup","--python-exit-c
 subprocess.run([sys.executable,str(root/"tests/asset.py"),str(args.out)],check=True)
 subprocess.run([sys.executable,str(root/"tests/profile.py"),str(args.out)],check=True)
 subprocess.run([sys.executable,str(root/"tests/pad.py"),str(args.out)],check=True)
+subprocess.run([sys.executable,str(root/"tests/path_geometry.py"),str(args.out)],check=True)

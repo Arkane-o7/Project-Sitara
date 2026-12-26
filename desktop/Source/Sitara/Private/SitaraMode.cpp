@@ -81,6 +81,8 @@ void ASitaraMode::StartPlay()
     bLow=FParse::Param(FCommandLine::Get(),TEXT("SitaraLow"));
     bProbe=FParse::Param(FCommandLine::Get(),TEXT("SitaraProbe"));
     bKeys=FParse::Param(FCommandLine::Get(),TEXT("SitaraKeys"));
+    bWalkProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraWalkTest"));
+    bOnFoot=FParse::Param(FCommandLine::Get(),TEXT("SitaraWalk"));
     bShowRig=bProbe || FParse::Param(FCommandLine::Get(),TEXT("SitaraRig"));
     Session=si_open(SI_ABI,sitara::data::scenario,sitara::data::revision,sitara::data::checksum,
                     sitara::data::seed,1,SI_CAP_TRAJECTORY|SI_CAP_REPLAY);
@@ -117,6 +119,19 @@ void ASitaraMode::StartPlay()
     Light(FRotator(-28,35,0),FLinearColor(1,.84f,.69f),5.f);
     Light(FRotator(-45,216,0),FLinearColor(.48f,.66f,1),2.1f);
     Light(FRotator(18,-80,0),FLinearColor(.45f,.63f,.96f),1.8f);
+    // Candela levels are illustrative. Car, two landings and bridge.
+    const float Levels[]={6.f,19.f,15.f,16.f,21.f};
+    for (float Level:Levels) {
+        auto* Lamp=NewObject<UPointLightComponent>(Display);
+        Lamp->SetMobility(EComponentMobility::Movable);
+        Lamp->SetIntensityUnits(ELightUnits::Candelas);
+        Lamp->SetIntensity(Level);
+        Lamp->SetAttenuationRadius(Level<10?340.f:580.f);
+        Lamp->SetLightColor(FLinearColor(1.f,.855f,.695f));
+        Lamp->SetCastShadows(false);
+        Lamp->RegisterComponent();
+        WorkLights.Add(Lamp);
+    }
     Sync();
     Present();
     UE_LOG(LogTemp,Display,TEXT("SITARA live ABI=%d components=%d"),SI_ABI,Meshes.Num());
@@ -143,9 +158,10 @@ bool ASitaraMode::Issue(uint32 Action,double Value)
     if (!Session || !State) return false;
     const bool Fault=Action==SI_CUTOFF;
     const bool Clock=Action==SI_RATE || Action==SI_PAUSE || Action==SI_RESUME;
+    const bool Local=Action==SI_WALK || Action==SI_USE;
     const auto Code=si_send(Session,si_tick(Session),
         static_cast<uint32>(State->GetNumberField(TEXT("sequence")))+1,
-        Fault?SI_INSTRUCTOR:SI_PILOT,Fault?SI_UPPER:(Clock?SI_CLOCK:SI_CAPSULE),Action,Value);
+        Fault?SI_INSTRUCTOR:SI_PILOT,Fault?SI_UPPER:(Clock?SI_CLOCK:(Local?SI_SERVICE:SI_CAPSULE)),Action,Value);
     Feedback=Code==SI_OK ? FString() : FString(UTF8_TO_TCHAR(si_message(Code)));
     Sync();
     return Code==SI_OK;
@@ -166,6 +182,16 @@ void ASitaraMode::Present()
     const FVector Pad=Cm(SiteInv.RotateVector(Vec(State,TEXT("origin"))-Position));
     const FQuat Attitude=UnrealRotation(SiteInv*Quat(State,TEXT("q")));
     const FVector Centre=Cm(Vec(State,TEXT("com")));
+    const auto Access=State->GetObjectField(TEXT("access"));
+    const FVector Feet=Cm(Vec(Access,TEXT("feet")));
+    const FVector Locations[]={FVector(1246,0,203+Feet.Z),FVector(978,0,249),
+        FVector(970,0,4002),FVector(657,15,3950),FVector(373,-24,3944)};
+    for (int i=0;i<WorkLights.Num();++i) {
+        const bool On=!bShowRig && Pad.SizeSquared()<FMath::Square(20000.);
+        WorkLights[i]->SetVisibility(On);
+        if (On) WorkLights[i]->SetWorldLocation(Pad+Locations[i]);
+    }
+    if (State->GetBoolField(TEXT("boarded"))) bOnFoot=false;
     const double Degrees=-FMath::Fmod(State->GetNumberField(TEXT("world"))*20.,360.);
     GaugePoint->SetVisibility(bShowRig);
     GaugePoint->SetWorldLocation(FRotator(0,Degrees,0).RotateVector(Sockets[TEXT("CAL.socket")]));
@@ -178,7 +204,10 @@ void ASitaraMode::Present()
         else {
             const double Sense=Id==TEXT("ARM") ? -1. : Id==TEXT("UMB") ? 1. : 0.;
             const double Angle=Sense*90.*State->GetNumberField(TEXT("arm"));
-            Pair.Value->SetWorldLocationAndRotation(Pad+Pivots[Id],FRotator(0,Angle,0));
+            FVector Origin=Pad+Pivots[Id];
+            if (Id==TEXT("LIFT") || Id==TEXT("GATE")) Origin.Z+=Feet.Z;
+            if (Id==TEXT("GATE")) Origin.Z+=Access->GetNumberField(TEXT("gate"))*115.;
+            Pair.Value->SetWorldLocationAndRotation(Origin,FRotator(0,Angle,0));
         }
     }
     for (const auto& Entry:State->GetArrayField(TEXT("parts"))) {
@@ -209,6 +238,11 @@ void ASitaraMode::Present()
         Eye=Aim+FRotator(15,Azimuth-30,0).Vector()*700.*Zoom;
         Fov=62;
     }
+    else if (bOnFoot) {
+        Eye=Pad+Feet+FVector(0,0,164.);
+        Aim=Eye+FRotator(Pitch,Heading,0).Vector()*300.;
+        Fov=94;
+    }
     else if (View==1) {
         Eye=Pad+Pivots[TEXT("SLP")]+Sockets[TEXT("SLP.towerCam")];
         Aim=Attitude.RotateVector(FVector(0,0,3800)-Centre);
@@ -229,10 +263,21 @@ void ASitaraMode::Input(float Seconds)
     if (!PC) return;
     if (PC->WasInputKeyJustPressed(EKeys::R)) bShowRig=!bShowRig;
     if (PC->WasInputKeyJustPressed(EKeys::Tab)) bShowHud=!bShowHud;
-    if (PC->WasInputKeyJustPressed(EKeys::C)) View=(View+1)%3;
-    if (PC->WasInputKeyJustPressed(EKeys::SpaceBar)) Issue(State->GetBoolField(TEXT("paused"))?SI_RESUME:SI_PAUSE);
+    if (PC->WasInputKeyJustPressed(EKeys::C) || PC->WasInputKeyJustPressed(EKeys::Gamepad_RightShoulder)) {
+        bShowRig=false;
+        View=bOnFoot?0:(View+1)%3;
+        bOnFoot=false;
+    }
+    if ((PC->WasInputKeyJustPressed(EKeys::V) || PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right))
+        && !State->GetBoolField(TEXT("boarded"))) {
+        bOnFoot=!bOnFoot;
+        bShowRig=false;
+    }
+    if (PC->WasInputKeyJustPressed(EKeys::SpaceBar) || PC->WasInputKeyJustPressed(EKeys::Gamepad_Special_Right))
+        Issue(State->GetBoolField(TEXT("paused"))?SI_RESUME:SI_PAUSE);
     if (PC->WasInputKeyJustPressed(EKeys::H)) Issue(State->GetBoolField(TEXT("hold"))?SI_RELEASE:SI_HOLD);
-    if (PC->WasInputKeyJustPressed(EKeys::Enter)) {
+    if (PC->WasInputKeyJustPressed(EKeys::Enter)
+        || (!bOnFoot && PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Bottom))) {
         if (!State->GetBoolField(TEXT("boarded"))) Issue(SI_BOARD);
         else if (!State->GetBoolField(TEXT("checked"))) Issue(SI_READY);
         else Issue(SI_COUNT);
@@ -240,6 +285,8 @@ void ASitaraMode::Input(float Seconds)
     if (PC->WasInputKeyJustPressed(EKeys::One)) Issue(SI_RATE,1);
     if (PC->WasInputKeyJustPressed(EKeys::Two)) Issue(SI_RATE,10);
     if (PC->WasInputKeyJustPressed(EKeys::Three)) Issue(SI_RATE,1000);
+    WalkInput(PC,Seconds);
+    if (bOnFoot && !bShowRig) return;
     if (PC->WasInputKeyJustPressed(EKeys::MouseScrollUp)) Zoom=FMath::Max(.22,Zoom*.9);
     if (PC->WasInputKeyJustPressed(EKeys::MouseScrollDown)) Zoom=FMath::Min(4.,Zoom/.9);
     if (PC->IsInputKeyDown(EKeys::Left)) Azimuth-=Seconds*42;
@@ -261,17 +308,60 @@ void ASitaraMode::Tick(float DeltaSeconds)
     if (!Session || !State) return;
     if (bProbe) { Probe(); return; }
     if (bKeys) ExerciseControls();
+    if (bWalkProof) { ExerciseRoute(); DeltaSeconds=.05f; }
     Input(DeltaSeconds);
     const double Rate=State->GetNumberField(TEXT("rate"));
-    Budget+=FMath::Min(DeltaSeconds,.25f)*Rate*20;
-    if (Budget>=1) {
+    if (Rate>0) Budget+=DeltaSeconds;
+    if (Budget*Rate*20>=1) {
         const int64 Now=si_tick(Session);
-        const int64 Steps=FMath::FloorToInt64(Budget);
+        const int64 Steps=FMath::Min<int64>(1200,FMath::FloorToInt64(Budget*Rate*20));
         const int64 End=si_advance(Session,Now+Steps,SI_STOP_EVENT|SI_STOP_RATE);
-        Budget=End==Now+Steps ? Budget-Steps:0;
+        if (End>=Now) Budget=FMath::Max(0.,Budget-(End-Now)/(Rate*20));
+        else Feedback=TEXT("Recording time limit reached");
         Sync();
     }
+    bCatchingUp=Budget>.35 && Rate>0;
     Present();
+}
+
+void ASitaraMode::ExerciseRoute()
+{
+    auto* PC=GetWorld()->GetFirstPlayerController();
+    auto* Viewport=GetWorld()->GetGameViewport();
+    const int Frame=ProbeFrame++;
+    if (!PC || !Viewport || Frame>400) {
+        UE_LOG(LogTemp,Error,TEXT("SITARA route aborted"));
+        FPlatformMisc::RequestExit(false);
+        return;
+    }
+    auto Hold=[Frame,PC,Viewport](const FKey& Key,int First,int Duration=2) {
+        if (Frame!=First && Frame!=First+Duration) return;
+        const auto Device=IPlatformInputDeviceMapper::Get().GetDefaultInputDevice();
+        PC->InputKey(FInputKeyEventArgs(Viewport->Viewport,Device,Key,
+            Frame==First?IE_Pressed:IE_Released,FPlatformTime::Cycles64()));
+    };
+    Hold(EKeys::V,5);
+    Hold(EKeys::W,18,121);
+    Hold(EKeys::T,142);
+    Hold(EKeys::F,152);
+    Hold(EKeys::Two,158);
+    Hold(EKeys::One,213);
+    Hold(EKeys::W,219,144);
+    Hold(EKeys::F,374);
+    const int Frames[]={14,92,149,180,216,290,371,383};
+    for (int i=0;i<UE_ARRAY_COUNT(Frames);++i) {
+        if (Frame!=Frames[i]) continue;
+        UE_LOG(LogTemp,Display,TEXT("SITARA route=%d eye=%s lift=%s snapshot=%s"),i,
+            *Camera->GetActorLocation().ToString(),*Meshes[TEXT("LIFT")]->GetComponentLocation().ToString(),
+            *Read(Session,SI_SNAPSHOT));
+        const FString File=FPaths::ProjectSavedDir()/TEXT("Screenshots")/FString::Printf(TEXT("route-%02d.png"),i);
+        IFileManager::Get().MakeDirectory(*FPaths::GetPath(File),true);
+        FScreenshotRequest::RequestScreenshot(File,false,false);
+    }
+    if (Frame==393) {
+        UE_LOG(LogTemp,Display,TEXT("SITARA route complete"));
+        FPlatformMisc::RequestExit(false);
+    }
 }
 
 // Inject at the engine input boundary. These actions still have to cross

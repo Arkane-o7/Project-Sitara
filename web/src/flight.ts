@@ -3,6 +3,7 @@ import {Pilot, type Command} from './pilot'
 import {openWorld} from './world'
 import type {CameraName} from './cameras'
 import {instruments,label,task,time} from './telemetry'
+import {route,walking} from './walk'
 import {low,selector as $,options,problem,fullscreen} from './platform'
 
 const slot='sitara.rehearsal.1'
@@ -33,7 +34,8 @@ async function start(){
   const [world]=await Promise.all([openWorld(canvas),pilot.run('read')])
   const cameraNames=Array.from(camera.options,x=>x.value as CameraName)
   const driver=pilot.native?'Native core · Development':'WebAssembly'
-  let onTitle=true,display=true,elapsed=0,fraction=0,busy=false,beginning=false
+  let onTitle=true,display=true,elapsed=0,fraction=0,manualTicks=0,busy=false,beginning=false
+  let previous=performance.now()
   let command:Command|undefined
   let confirmFault=false
   let current=''
@@ -43,22 +45,30 @@ async function start(){
     return actions
   }
   const act=(name:Command,value=0)=>queue(()=>pilot.act(name,value))
+  const foot=walking(world.cameras,pilot,act)
+  const walkOption=$<HTMLOptionElement>('#camera option[value="walk"]')
   function refresh(){
     const f=pilot.state
     if(onTitle)return
     const turning=world.cameras.mode==='map'
+    const walkingNow=world.cameras.mode==='walk'&&!f.boarded
+    walkOption.disabled=f.boarded
+    hidden($('#walk'),!(!walkingNow&&!f.boarded&&!turning))
+    hidden($('#steps'),!walkingNow || !!f.access.direction || f.paused)
+    hidden($('#instruments'),walkingNow)
     text('#met',time(f.met))
     text('#phase',f.paused?'Paused':f.hold?'Hold':f.phase==='qualifying'?'Orbit check':f.phase)
     text('#pause',f.paused?'▶':'Ⅱ')
     $('#pause').setAttribute('aria-label',f.paused?'Resume':'Pause')
     rate.value=String(f.requested).replace(/^0\./,'.')
     if(!rate.value)rate.value=String(f.requested)
-    text('#rateNote',f.requested>f.rate&&!f.paused && f.limit>0?'Limited to '+f.rate+'× · '+f.phase:'')
+    text('#rateNote',fraction>.35&&!f.paused?'Clock catching up':
+      f.requested>f.rate&&!f.paused && f.limit>0?'Limited to '+f.rate+'× · '+f.phase:'')
     const stage=f.releaseTick===null?'Sriharikota':(f.firing&3)?'HS200':(f.attached&4)?'L110-G':(f.attached&8)?'C32-G':'Orbital module'
     text('#location',turning?'Orbital elements':stage)
     const dl=instruments(f,turning)
     if(current!==dl){$('#channels').innerHTML=dl;current=dl}
-    const [title,hint,button,key]=task(f)
+    const [title,hint,button,key]=walkingNow?route(f):task(f)
     hidden($('#procedure'),!title||turning)
     text('#task',title); text('#hint',hint); text('#primary',button??'')
     hidden(primary,!button)
@@ -67,13 +77,15 @@ async function start(){
     const event=Array.from(pilot.events).reverse().find(e=>e.kind!=='rate-requested'&&e.kind!=='paused'&&e.kind!=='resumed')
     text('#cue',event && f.world-Number(event.tick)/20<15?label(event):'')
   }
-  pilot.onchange=(_,seek)=>{if(seek)fraction=0;refresh()}
+  pilot.onchange=(_,seek)=>{if(seek){fraction=manualTicks=0}refresh()}
   function setCamera(name:CameraName) {
+    foot.stop()
     camera.value=name
     world.set(name)
     refresh()
   }
   function draw(){
+    if(pilot.state.boarded && world.cameras.mode==='walk') setCamera('director')
     world.draw(pilot.state,onTitle,elapsed)
     if(!onTitle && world.cameras.mode!==camera.value) {
       camera.value=world.cameras.mode
@@ -89,10 +101,10 @@ async function start(){
       await world.enter()
       if(record)await pilot.run('restore '+record)
       else if(!onTitle || pilot.state.tick!=='0' || pilot.state.sequence>0)await pilot.run('reset')
-      display=true;onTitle=false;fraction=0
+      display=true;onTitle=false;fraction=manualTicks=0;previous=performance.now()
       home.hidden=true
       hud.hidden=false
-      setCamera('director')
+      setCamera(!pilot.state.boarded && (options.has('walk')||!!record&&pilot.state.access.feet[2]>0)?'walk':'director')
       refresh()
       draw()
       canvas.focus({preventScroll:true})
@@ -101,6 +113,7 @@ async function start(){
     }
   }
   function open(title:string){
+    foot.stop()
     text('#headline',title)
     body.replaceChildren()
     if(!drawer.open)drawer.showModal()
@@ -194,8 +207,10 @@ async function start(){
   $('#about').onclick=about
   $('#log').onclick=log
   $('#close').onclick=close
-  $('#pause').onclick=()=>act(pilot.state.paused?'resume':'pause')
-  primary.onclick=()=>{if(command)act(command)}
+  const pause=()=>{foot.stop();act(pilot.state.paused?'resume':'pause')}
+  $('#pause').onclick=pause
+  $('#walk').onclick=()=>{setCamera('walk');canvas.focus()}
+  primary.onclick=()=>{if(command){foot.stop();act(command);canvas.focus()}}
   camera.onchange=()=>{setCamera(camera.value as CameraName);canvas.focus()}
   rate.onchange=()=>{act('rate',Number(rate.value));canvas.focus()}
   addEventListener('keydown',e=>{
@@ -203,15 +218,21 @@ async function start(){
     const key=e.key.toLowerCase()
     if(key==='escape'){e.preventDefault();confirmFault=false;menu();return}
     if(e.target instanceof HTMLSelectElement || (e.target instanceof HTMLButtonElement && (key==='enter'||key===' ')))return
-    if(key===' '){e.preventDefault();act(pilot.state.paused?'resume':'pause')}
+    if(foot.press(key)){e.preventDefault();return}
+    if(key==='v'&&!pilot.state.boarded){setCamera(world.cameras.mode==='walk'?'director':'walk');canvas.focus()}
+    else if(key===' '){e.preventDefault();pause()}
     else if(key==='h'&&pilot.state.phase==='countdown')act(pilot.state.hold?'release':'hold')
     else if(key==='enter'&&command&&!primary.disabled)act(command)
-    else if(key==='c')setCamera(cameraNames[(cameraNames.indexOf(world.cameras.mode)+1)%cameraNames.length])
+    else if(key==='c'){
+      const names=cameraNames.filter(n=>n!=='walk'||!pilot.state.boarded)
+      setCamera(names[(names.indexOf(world.cameras.mode)+1)%names.length])
+    }
     else if(key==='l')log()
     else if(key==='u'){display=!display;hud.hidden=!display}
   })
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden && !onTitle && !pilot.state.paused && !manual)act('pause')
+    previous=performance.now()
+    if(document.hidden && !onTitle && !pilot.state.paused && !manual)pause()
   })
   addEventListener('pagehide',()=>pilot.close(),{once:true})
   text('#build',driver+' · '+world.backend)
@@ -219,21 +240,24 @@ async function start(){
   lab.href='/'+(low?'?quality=low':'')
   $('#loading').hidden=true;home.hidden=false
   draw()
-  let previous=performance.now()
   function animate(now:number) {
-    const seconds=Math.max(0,Math.min(.25,(now-previous)*.001))
+    const seconds=Math.max(0,(now-previous)*.001)
     previous=now
     if(onTitle && motion)elapsed+=seconds
     const f=pilot.state
+    if(!onTitle)foot.drive()
     if(!onTitle && !beginning && !manual && f.rate>0 && !document.hidden){
-      fraction+=seconds*20*f.rate
-      if(!busy && fraction>=1){
-        const amount=Math.min(1200,Math.floor(fraction))
-        fraction-=amount
+      // Store unused wall seconds. If a critical event interrupts a large
+      // request, its remainder will be paid at the new effective rate.
+      fraction+=seconds
+      const ticksPerSecond=20*f.rate
+      if(!busy && fraction*ticksPerSecond>=1){
+        const amount=Math.min(1200,Math.floor(fraction*ticksPerSecond))
+        const before=Number(f.tick)
         busy=true
-        const oldRate=f.rate
         pilot.advance(amount).then(reply=>{
-          if(reply.state.rate!==oldRate)fraction=0
+          const taken=Number(reply.state.tick)-before
+          if(taken>=0&&taken<=amount)fraction=Math.max(0,fraction-taken/ticksPerSecond)
         }).catch(problem).finally(()=>{busy=false})
       }
     }
@@ -242,8 +266,14 @@ async function start(){
   }
   if(!manual)requestAnimationFrame(animate)
   window.advanceTime=async ms=>{
+    foot.drive()
     await actions
-    if(!onTitle && ms>0 && !pilot.state.paused)await pilot.advance(Math.round(ms/50),0)
+    if(!onTitle && ms>0 && !pilot.state.paused){
+      manualTicks+=ms/50
+      const ticks=Math.floor(manualTicks+1e-9)
+      manualTicks-=ticks
+      if(ticks)await pilot.advance(ticks,0)
+    }
     else if(onTitle && motion)elapsed+=ms/1000
     draw()
   }
@@ -252,7 +282,8 @@ async function start(){
     basis:'ECI metres with north +Z. Render positions are east, up, south relative to the active mass centre.',
     resolution:[canvas.width,canvas.height],cm:world.position('CM'),west:world.position('HS.1'),
     arm:world.position('ARM'),events:options.has('probe')?pilot.events:pilot.events.slice(-6),
-    task:task(pilot.state).slice(0,3)
+    lift:world.position('LIFT'),eye:world.cameras.camera.position.toArray(),
+    task:(world.cameras.mode==='walk'?route:task)(pilot.state).slice(0,3)
   })
 }
 start().catch(problem)

@@ -10,6 +10,7 @@ double Live::limit() const {
     const auto& f=flight;
     if (paused || f.terminal()) return 0;
     const double t=f.met();
+    if (f.phase==Phase::Pad && access.heading>=0) return 1;
     if (f.phase==Phase::Pad || f.held) return 10;
     if (f.phase==Phase::Count) return t< -10 ? 10 : 1;
     if (f.phase==Phase::Ascent) {
@@ -55,6 +56,7 @@ int Live::apply(const Command& c) {
     }
     if (c.action==SI_ROLE) {
         if (c.value!=std::trunc(c.value) || c.value<static_cast<double>(SI_PILOT) || c.value>static_cast<double>(SI_OBSERVER)) return SI_INVALID;
+        access.heading=-1;
         role=static_cast<unsigned>(c.value);
         f.mark("role-changed",0,c.value);
         return SI_OK;
@@ -66,6 +68,11 @@ int Live::apply(const Command& c) {
         return SI_OK;
     }
     if (c.actor==SI_OBSERVER || c.actor==SI_INSTRUCTOR || c.actor!=role) return SI_FORBIDDEN;
+    if (c.action==SI_WALK || c.action==SI_USE) {
+        if (c.target!=SI_SERVICE || c.actor!=SI_PILOT) return SI_FORBIDDEN;
+        if (f.boarded || f.phase!=Phase::Pad) return SI_INTERLOCK;
+        return c.action==SI_WALK?access.move(c.value):access.use(f);
+    }
     if (c.target!=SI_CAPSULE && c.target!=SI_RANGE) return SI_INVALID;
     if ((c.action==SI_READY || c.action==SI_BOARD) &&
         (c.actor!=SI_PILOT || c.target!=SI_CAPSULE)) return SI_FORBIDDEN;
@@ -73,7 +80,11 @@ int Live::apply(const Command& c) {
     if (c.actor==SI_ENGINEER && c.action!=SI_HOLD) return SI_FORBIDDEN;
     bool ok=false;
     switch (c.action) {
-    case SI_BOARD: ok=f.board(); break;
+    case SI_BOARD:
+        if (access.direction) return SI_INTERLOCK;
+        ok=f.board();
+        if (ok) access.heading=-1;
+        break;
     case SI_READY: ok=f.ready(); break;
     case SI_COUNT: ok=f.start(); break;
     case SI_HOLD: ok=f.hold(true); break;
@@ -95,7 +106,7 @@ si_session::si_session(std::uint32_t seed,std::uint32_t runId,std::uint32_t bran
 int si_session::send(Command c) {
     if (!c.sequence || (!log.empty() && c.sequence<=log.back().sequence)) return SI_SEQUENCE;
     if (c.issued!=state.flight.tick || c.at>maxTick || !std::isfinite(c.value) ||
-        c.action<SI_BOARD || c.action>SI_CREW || c.action==SI_AUTHORITY ||
+        c.action<SI_BOARD || c.action>SI_USE || c.action==SI_AUTHORITY ||
         c.target<SI_CAPSULE || c.target>SI_SERVICE || c.actor<SI_PILOT || c.actor>SI_INSTRUCTOR)
         return SI_INVALID;
     if (c.at<c.issued) return SI_PAST;
@@ -122,6 +133,7 @@ Tick si_session::advance(Tick limit,std::uint32_t stop) {
     while (f.tick<limit && !state.paused && !f.terminal()) {
         const auto old=f.phase;
         f.step();
+        if (f.phase==Phase::Pad && !f.boarded) state.access.step(f);
         auto& queue=state.pending;
         while (!queue.empty() && queue.front().at==f.tick) {
             const Command c=queue.front();

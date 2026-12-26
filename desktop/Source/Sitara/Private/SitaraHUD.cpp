@@ -22,8 +22,29 @@ void ASitaraHUD::DrawHUD()
     auto Text=[&](float Y,const FString& Line,FLinearColor Colour,float Size=1.f) {
         DrawText(Line,Colour,Left,Y*Scale,GEngine->GetMediumFont(),Scale*Size*1.12f);
     };
-    Text(30,TEXT("S I T A R A     /     GAGANYAAN"),Amber,1.15f);
+    Text(30,Mode->bCatchingUp?TEXT("CLOCK CATCHING UP"):TEXT("S I T A R A     /     GAGANYAAN"),Amber,1.15f);
     if (!Data) { Text(74,Mode->Feedback,White); return; }
+    if (Mode->bOnFoot && !Mode->bShowRig) {
+        const auto Access=Data->GetObjectField(TEXT("access"));
+        const auto& Feet=Access->GetArrayField(TEXT("feet"));
+        const double Height=Feet[2]->AsNumber();
+        const FString Zone=Access->GetStringField(TEXT("zone"));
+        const double Direction=Access->GetNumberField(TEXT("direction"));
+        const bool Lift=Zone==TEXT("lift");
+        Text(64,TEXT("SECOND LAUNCH PAD     /     ")+Zone.ToUpper(),White);
+        Text(101,FString::Printf(TEXT("%5.2f m    above deck"),Height),White,1.24);
+        Text(136,Data->GetBoolField(TEXT("paused"))?TEXT("Paused"):
+             FString::Printf(TEXT("Mission clock    %.2fx"),Data->GetNumberField(TEXT("rate"))),White);
+        Text(174,TEXT("V  Exterior     Enter  Skip walk"),Amber);
+        FString Next=TEXT("Follow deck arrows to the tower lift");
+        if (Direction!=0) Next=Direction>0 ? TEXT("Riding to the crew arm   /   T  Turn around") : TEXT("Returning to the launch deck");
+        else if (Lift) Next=Height>0 ? TEXT("Step out onto the arm   /   F  Ride down") : TEXT("F  Ride up to the crew arm");
+        else if (Zone==TEXT("hatch")) Next=TEXT("F  Board with assistance");
+        else if (Height>0) Next=TEXT("Cross the access arm to the capsule");
+        Text(Canvas->SizeY/Scale-80,Mode->Feedback.IsEmpty()?Next:Mode->Feedback,White,1.18f);
+        Text(Canvas->SizeY/Scale-49,TEXT("WASD  Walk     Arrows  Look     T  Turn     F  Use     Space  Pause     1 2 3  Rate"),White);
+        return;
+    }
     const double Time=Data->GetNumberField(TEXT("met"));
     const FString Phase=Data->GetStringField(TEXT("phase")).ToUpper();
     const bool Hold=Data->GetBoolField(TEXT("hold"));
@@ -40,7 +61,7 @@ void ASitaraHUD::DrawHUD()
         Text(250,FString::Printf(TEXT("Quiet coast   %.4f turns"),Data->GetNumberField(TEXT("turns"))),White);
     }
     FString Next=TEXT("Enter  Start countdown");
-    if (!Data->GetBoolField(TEXT("boarded"))) Next=TEXT("Enter  Board and secure crew");
+    if (!Data->GetBoolField(TEXT("boarded"))) Next=TEXT("V  Walk the pad     Enter  Board and secure crew");
     else if (!Data->GetBoolField(TEXT("checked"))) Next=TEXT("Enter  Acknowledge readiness");
     else if (Phase==TEXT("COUNTDOWN")) Next=Hold?TEXT("H  Release hold"):TEXT("H  Hold countdown");
     else if (Phase==TEXT("FAILED")) Next=Data->GetStringField(TEXT("cause"));

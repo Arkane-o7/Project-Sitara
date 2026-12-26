@@ -2,7 +2,7 @@ import * as T from 'three/webgpu'
 import { local } from './assembly'
 import { Frame } from './coordinates'
 
-export type CameraName='director'|'chase'|'tower'|'remote'|'booster'|'onboard'|'map'
+export type CameraName='director'|'chase'|'tower'|'remote'|'booster'|'onboard'|'map'|'walk'
 const axis=new T.Vector3(0,1,0)
 const ease=(x:number)=>T.MathUtils.smoothstep(x,0,1)
 
@@ -47,10 +47,10 @@ export class Cameras {
       e.preventDefault()
     })
   }
-  reset(){this.yaw=this.tilt=0;this.zoom=1}
+  reset(){this.yaw=0;this.tilt=this.mode==='walk'?-.087:0;this.zoom=1}
   move(dx:number,dy:number) {
     this.yaw+=dx*.005
-    this.tilt=T.MathUtils.clamp(this.tilt+dy*.005,-1.1,1.1)
+    this.tilt=T.MathUtils.clamp(this.tilt+dy*.005,-1.36,this.mode==='walk'?1.51:1.1)
   }
   magnify(r:number){this.zoom=T.MathUtils.clamp(this.zoom*r,.52,2.85)}
   home(elapsed:number) {
@@ -106,6 +106,16 @@ export class Cameras {
     const dirUp=frame.up
     c.up.copy(dirUp)
     switch(this.mode) {
+      case 'walk':
+        if(f.boarded)return false
+        c.up.copy(axis)
+        c.position.copy(pad).add(local(f.access.feet))
+        c.position.y+=1.64
+        aim.copy(c.position)
+        aim.z-=2
+        c.fov=c.aspect<.8?81:63
+        c.near=.03
+        break
       case 'director': case 'chase': {
         const observer=pad.clone().add(new T.Vector3(-22,1.7,82))
         const trajectory=frame.vector(f.v).normalize()
@@ -150,7 +160,7 @@ export class Cameras {
         c.fov=65;c.near=.03
         break
     }
-    const mount=this.mode==='booster' || this.mode==='onboard' || this.mode==='tower' || this.mode==='remote'
+    const mount=this.mode==='walk'||this.mode==='booster' || this.mode==='onboard' || this.mode==='tower' || this.mode==='remote'
     const orbit=c.position.clone().sub(aim)
     if(mount) {
       c.lookAt(aim)

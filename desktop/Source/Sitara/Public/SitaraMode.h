@@ -8,6 +8,7 @@
 class ACameraActor;
 class UProceduralMeshComponent;
 class UStaticMeshComponent;
+class UPointLightComponent;
 struct si_session;
 class FJsonObject;
 
@@ -25,11 +26,14 @@ public:
     FString Feedback;
     bool bShowRig = false;
     bool bShowHud = true;
+    bool bOnFoot = false;
+    bool bCatchingUp = false;
 
 private:
     UPROPERTY() TObjectPtr<ACameraActor> Camera;
     UPROPERTY() TObjectPtr<AActor> Display;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> GaugePoint;
+    UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> WorkLights;
     UPROPERTY() TMap<FString,TObjectPtr<UProceduralMeshComponent>> Meshes;
     TMap<FString,FVector> Pivots;
     TMap<FString,FVector> Sockets;
@@ -38,11 +42,14 @@ private:
     double Azimuth = 194;
     double Elevation = -14;
     double Zoom = 1;
+    double Heading = 0;
+    double Pitch = -5;
     int32 View = 0;
     int32 ProbeFrame = 0;
     uint32 LastEvent = 0;
     bool bProbe = false;
     bool bKeys = false;
+    bool bWalkProof = false;
     bool bLow = false;
     bool LoadPack(const FString& Pack);
     void Sync();
@@ -50,6 +57,8 @@ private:
     void Input(float Seconds);
     void Probe();
     void ExerciseControls();
+    void ExerciseRoute();
+    void WalkInput(APlayerController* PC,float Seconds);
     bool Issue(uint32 Action,double Value = 0);
 };
 

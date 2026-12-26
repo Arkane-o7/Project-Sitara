@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a walkable launch deck and working lift, assisted boarding at the hatch, protected interlocks and frame-independent movement. [Review](documentation/m1-walk.md).
+
 - Added Mac Unreal flight and in-browser WebAssembly, movable calibration and controller tests, matched native event and pose checks and long recording support. [Review](documentation/m0-desktop.md).
 
 - Reconstructed the Second Launch Pad, including four protection towers, lift, launch mount and two moving arms. Corrected the obstructed inspection view. [Review](documentation/m1-pad.md).

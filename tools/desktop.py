@@ -24,6 +24,8 @@ def main():
     parser.add_argument("--keys",action="store_true",help="exercise the Unreal player controller")
     parser.add_argument("--low",action="store_true",help="use the lower detail exports")
     parser.add_argument("--rig",action="store_true",help="show the scale rig at startup")
+    parser.add_argument("--walk",action="store_true",help="start on the launch deck")
+    parser.add_argument("--route",action="store_true",help="exercise the walk and ride with controller events")
     args=parser.parse_args()
     mac=sys.platform=="darwin"
     if not mac and sys.platform!="win32":
@@ -34,7 +36,7 @@ def main():
     batch=engine/"Build/BatchFiles"
     name="Mac" if mac else "Win64"
     editor=engine/"Binaries"/name/("UnrealEditor.app/Contents/MacOS/UnrealEditor" if mac else "UnrealEditor.exe")
-    out=OUT/("keys" if args.keys else "low" if args.low else "high")
+    out=OUT/(("route-low" if args.low else "route") if args.route else "keys" if args.keys else "low" if args.low else "high")
     if not editor.is_file():
         parser.error("Install UE 5.9 or set UE_ROOT to the directory containing Engine.")
     if args.build:
@@ -59,19 +61,22 @@ def main():
         flags.append("-SitaraLow")
     if args.rig:
         flags.append("-SitaraRig")
-    if not args.probe and not args.keys:
+    if args.walk:
+        flags.append("-SitaraWalk")
+    if not args.probe and not args.keys and not args.route:
         run(editor,PROJECT,*flags)
         return
     logfile=out/"probe.log"
     start=time.time()-1
     with logfile.open("w") as f:
-        run(editor,PROJECT,*flags,"-unattended","-NoSound","-SitaraKeys" if args.keys else "-SitaraProbe","-stdout","-FullStdOutLogOutput",
+        mode="-SitaraWalkTest" if args.route else "-SitaraKeys" if args.keys else "-SitaraProbe"
+        run(editor,PROJECT,*flags,"-unattended","-NoSound",mode,"-stdout","-FullStdOutLogOutput",
             "-abslog="+str(out/"game.log"),stdout=f,stderr=subprocess.STDOUT)
-    run(sys.executable,"tests/desktop_input.py" if args.keys else "tests/parity.py",logfile)
-    if not args.keys:
+    run(sys.executable,"tests/desktop_route.py" if args.route else "tests/desktop_input.py" if args.keys else "tests/parity.py",logfile)
+    if not args.keys and not args.route:
         run(sys.executable,"tests/desktop_mesh.py",logfile)
-    for i in ([0,5,7] if args.keys else range(11)):
-        name=("input" if args.keys else "sitara")+f"-{i:02}.png"
+    for i in (range(8) if args.route else [0,5,7] if args.keys else range(11)):
+        name=("route" if args.route else "input" if args.keys else "sitara")+f"-{i:02}.png"
         source=ROOT/"desktop/Saved/Screenshots"/name
         if source.stat().st_mtime<start or source.stat().st_size<1000:
             raise ValueError("Stale or invalid capture "+name)

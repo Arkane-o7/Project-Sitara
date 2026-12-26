@@ -22,7 +22,7 @@ def floor(p,x,y,z,w,d,layer="deck"):
         p.box("truss",(x+side*(w-.12)/2,y,z-.24),(.12,d,.26))
     if p.detail:
         for i in range(int(d/.21)):
-            p.box("beam",(x,y-d/2+.21*i,z),(w,.04,.014),layer="treads")
+            p.box("beam",(x,y-d/2+.067+.21*i,z),(w,.04,.014),layer="treads")
 
 
 def gallery(p,level,h,reach,depth):
@@ -104,6 +104,20 @@ def tower(detail):
     p.box("portal",(0,20.32,26.4),(9.48,.26,70))
     for lo,hi in ((BASE,0),(3.55,WALK),(WALK+3.48,TOP)):
         p.box("shade",(0,10.58,(lo+hi)/2),(3,.26,hi-lo))
+    # Reconstructed wall seen from inside the moving car. Keep equipment
+    # within the shaft and outside the measured swept car envelope.
+    for s in (-1,1):
+        p.box("steel",(.946*s,10.762,20.54),(.121,.097,33.91),layer="shaft-track")
+        p.rod("gunmetal",(.645*s,10.832,3.55),(.645*s,10.832,37.53),.036,n=12,layer="shaft-track")
+    for i in range(16):
+        z=3.96+i*2.08
+        p.box("portal",(0,10.825,z),(2.72,.064,.122),layer="shaft-track")
+        for s in (-1,1):
+            p.box("alloy",(.645*s,10.878,z),(.136,.054,.184),layer="shaft-track")
+        if i%2==0:
+            p.box("rail",(-.27,10.735,z+.52),(.065,.032,.72),layer="shaft-track")
+            p.box("beam",(0,10.735,z+1.28),(1.01,.022,.31),layer="shaft-track")
+            p.box("lamp",(0,10.775,z+1.28),(.87,.061,.053),layer="shaft-track")
     p.box("wall",(0,15.45,61.16),(10,10,.48))
     p.layer="elevation"
     for s in (-1,1):
@@ -149,8 +163,13 @@ def tower(detail):
             z=i*3.48+.7
             p.box("wall",(s*1.89,12.55,z),(.85,.31,.116))
         p.rod("copper",(s*1.69,11.92,BASE),(s*1.69,11.92,43),.105,n=10)
-    floor(p,0,9.76,WALK,2.45,3.52,"landing")
-    floor(p,0,10.63,0,2.45,1.78,"threshold")
+    # Leave 21 mm between the lift edge and both fixed floors.
+    floor(p,0,9.7465,WALK,2.45,3.493,"landing")
+    floor(p,0,10.6165,0,2.45,1.753,"threshold")
+    for z in (0,WALK):
+        p.box("rail",(0,11.43,z+.011),(2.25,.09,.005),layer="threshold-mark")
+        for side in (-1,1):
+            p.box("oxide",(side*.86,11.05,z+.011),(.063,.64,.005),layer="threshold-mark")
     gallery(p,"l",4.28,27.21,3.44)
     gallery(p,"m",39.51,27.64,3.2)
     gallery(p,"u",48.04,28.1,3.2)
@@ -233,12 +252,32 @@ def lift(detail):
         p.box("beam",(s*1.069,12.55,2.01),(.085,1.88,.44))
     p.box("truss",(0,12.55,2.38),(2.23,2.072,.16))
     p.box("lamp",(0,12.55,2.288),(1.41,.19,.04))
+    for s in (-1,1):
+        p.box("gunmetal",(.97*s,11.601,1.34),(.081,.079,1.88))
+        p.box("steel",(.97*s,11.611,2.21),(.137,.095,.10))
+        p.box("alloy",(.97*s,11.55,1.41),(.015,.026,1.59))
+        for i in range(8):
+            p.box("rail",(.93*s,11.88+i*.206,.012),(.052,.153,.008))
+    p.box("shade",(0,13.488,1.57),(1.87,.032,1.04))
+    for i in range(9):
+        p.box("portal",(0,13.463,1.25+i*.072),(1.53,.035,.029))
     p.box("portal",(0,13.56,1.14),(2.07,.11,2.29))
     rails(p,(-1.05,13.39),(1.05,13.39),0,3,"rail")
     p.box("black",(.93,11.89,1.27),(.16,.31,.54))
     for i in range(2):
         p.rod("green" if i else "guard",(.838,11.89,1.18+i*.16),(.91,11.89,1.18+i*.16),.049)
     p.socket("floor",(0,12.55,0))
+    return p
+
+def gate(detail):
+    """Illustrative vertical lift barrier. Stowed 1.15 m above this pivot."""
+    p=Part("GATE","Lift safety bar",(0,11.601,.99),["G26","synthetic"],detail)
+    p.box("rail",(0,11.601,.99),(1.92,.066,.102))
+    for i in range(-6,7):
+        p.box("carbon",(i*.14,11.601,.99),(.067,.068,.103))
+    for s in (-1,1):
+        p.box("steel",(.971*s,11.601,.99),(.127,.121,.154))
+        p.box("beacon",(.878*s,11.64,.99),(.058,.031,.071))
     return p
 
 def mount(detail):
@@ -273,6 +312,9 @@ def mount(detail):
         rails(p,(-9.54,s*9.49),(-1.24,s*9.49),0,6)
         rails(p,(1.24,s*9.49),(9.54,s*9.49),0,6)
         rails(p,(s*9.54,-9.49),(s*9.54,9.49),0,14)
+        p.box("rail",(.831*s,6.145,.016),(.042,4.91,.006),layer="walkway")
+        for y in (4.42,6.19,7.96):
+            p.beam("ceramic",(s*.23,y,.018),(0,y+.23,.018),.058,.008,layer="walkway")
         for k in range(9):
             y=-8.31+2.13*k
             p.box("rail",(s*8.45,y,.013),(.093,1.19,.018))
@@ -301,4 +343,4 @@ def mount(detail):
 
 
 def pad(detail):
-    return [mount(detail),tower(detail),bridge(detail),lift(detail),services(detail),lightning(detail)]
+    return [mount(detail),tower(detail),bridge(detail),lift(detail),gate(detail),services(detail),lightning(detail)]

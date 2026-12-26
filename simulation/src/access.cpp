@@ -1,0 +1,98 @@
+#include "access.hpp"
+#include "sitara/api.h"
+
+namespace sitara {
+namespace {
+double smooth(double u) {
+    const double t=std::clamp(u,0.,1.);
+    return t*t*(3.-2.*t);
+}
+}
+
+double Access::gate() const {
+    if (!direction) return 1;
+    return smooth(1.-static_cast<double>(std::min(elapsed,cycle-elapsed))/doors);
+}
+
+bool Access::inside() const {
+    return feet.y>=12.01 && std::abs(feet.x)<=.49;
+}
+bool Access::atHatch() const {
+    return upstairs && feet.y<3.96 && std::abs(feet.x)<=.27;
+}
+const char* Access::zone() const {
+    if (inside()) return "lift";
+    if (atHatch()) return "hatch";
+    if (upstairs) return feet.y>8 ? "landing":"arm";
+    if (feet.y>8) return "threshold";
+    if (feet.y< -9.75) return "apron";
+    return "mount";
+}
+
+bool Access::floor(double x,double y,bool upper) {
+    // Eroded floor polygons include body radius, handrails, the vehicle
+    // equipment envelope and a buffer for small fittings on either side.
+    const double a=std::abs(x);
+    if (y>13.015) return false;
+    if (y>=10.09) return a<=.49;
+    if (upper) {
+        if (y<2.97) return false;
+        if (y<3.96) return a<=.27;
+        return a<=(y<8.3?.455:.72);
+    }
+    if (a>9.12 || y< -15.63) return false;
+    if (y>9.06) return a<=.72;
+    if (y>7.68 && a>.72 && a<1.57) return false;
+    if (y< -12.68) return a<=6.28;
+    if (y< -9.05) return a<=.74;
+    return a>=6.8 || std::abs(y)>=3.35;
+}
+
+int Access::move(double angle) {
+    if (angle!=-1 && (angle<0 || angle>=360)) return SI_INVALID;
+    if (direction && angle!=-1) return SI_INTERLOCK;
+    heading=angle;
+    return SI_OK;
+}
+
+int Access::use(Flight& f) {
+    if (direction) return SI_INTERLOCK;
+    if (inside()) {
+        heading=-1;
+        direction=upstairs?-1:1;
+        elapsed=0;
+        f.mark("lift-start",0,direction);
+        return SI_OK;
+    }
+    if (atHatch()) {
+        heading=-1;
+        f.mark("ingress-assisted",bit(CM));
+        return f.board()?SI_OK:SI_INTERLOCK;
+    }
+    return SI_INTERLOCK;
+}
+
+void Access::step(Flight& f) {
+    if (direction) {
+        ++elapsed;
+        const auto blend=smooth(static_cast<double>(elapsed-doors)/travel);
+        feet.z=rise*(upstairs?1.-blend:blend);
+        if (elapsed==cycle) {
+            upstairs=!upstairs;
+            elapsed=0;
+            direction=0;
+            f.mark("lift-arrived",0,feet.z);
+        }
+        return;
+    }
+    if (heading<0) return;
+    // Axis projection gives wall sliding. Bound each substep to 17.5 mm,
+    // well inside the narrowest barrier, irrespective of the render rate.
+    const double a=heading*rad;
+    const double dx=std::sin(a)*(1.4*dt/4),dy=std::cos(a)*(1.4*dt/4);
+    for (int j=0;j<4;j++) {
+        if (floor(feet.x+dx,feet.y,upstairs)) feet.x+=dx;
+        if (floor(feet.x,feet.y+dy,upstairs)) feet.y+=dy;
+    }
+}
+}
