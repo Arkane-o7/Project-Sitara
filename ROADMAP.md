@@ -56,7 +56,7 @@ Ship local release builds for macOS and Windows, test low-end PC play and the ta
 
 Run the full [release matrix](QUALITY_STANDARDS.md) from clean build directories. Resolve crashes, false telemetry, progression blockers, visual defects, broken saves, rights gaps and target misses. Inspect a complete run from each role across the suite. Include local startup instructions, controls, preset advice, offline behavior, acknowledgments, known limitations, tested hardware, artifact locations and a reproducible build record.
 
-**Exit.** A fresh player can install or run the local deliverables without developer caches. The release report covers Q01–Q41 with links to the evidence or a dated owner revision, all required checks pass, and the Git checkpoint reproduces the build. Stop here. Do not upload, submit to stores or create a public project.
+**Exit.** A fresh player can install or run the local deliverables without developer caches. The release report covers Q01–Q41 with links to the evidence or a dated owner revision, all required checks pass, and the Git checkpoint reproduces the build. Stop here. Verify the final source push under the [GitHub workflow](AGENTS.md). Do not upload releases, submit to stores or create a public project.
 
 ## What to do while a dependency is blocked
 
