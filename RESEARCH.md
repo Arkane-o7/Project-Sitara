@@ -31,6 +31,10 @@ Start with the [reference guide](research/reference-guide.md) for models, photog
 | G19 | [ISRO · Launch services](https://www.isro.gov.in/launchservices.html) | FLP and SLP site coordinates. | Published locations, pending image cross-check. |
 | G20 | [ISRO · SMPS tests](https://www.isro.gov.in/ISRO_EN/Successful_hot_tests_Gaganyaan_SMPS.html) | LAM and RCS counts and ratings. | July 2025 test description. |
 | G21 | [ISRO · CE20 E13](https://www.isro.gov.in/CE20_E13_Engine_Hot_Test_for_22t_Thrust_Qualification.html) | C32 context and test envelope. | G1 profile unknown. |
+| G22 | [ISRO LPSC · Propulsion systems](https://www.lpsc.gov.in/propulsionsystems.html) | L110 high thrust, C32 load and 440 N apogee motor sections. | Family data. Gaganyaan operating points unreported. |
+| G23 | [ISRO IPRC · Propulsion FAQ](https://www.iprc.gov.in/iprcquestion.html) | L110 stage context and impulse ranges by chemistry. | Generic values, alternate core rating. |
+| G24 | [ISRO · LVM3 architecture](https://www.isro.gov.in/ISRO_EN/GSLVmk3_CON.html) | Motor tail-off, family staging, 41.5 km nominal core ignition. | Conventional GTO mission. |
+| G25 | [ISRO · GSLV Mk III M1](https://www.isro.gov.in/media_isro/pdf/GSLVMkIII_M1.pdf) | Flight sequence p. 3, lower stage events. | Chandrayaan-2 mission. Different upper stage, payload and target. |
 | H01 | [ISRO · Pad Abort Test](https://www.isro.gov.in/2018press7.html) | 2018 escape demonstrator and recovery. | Historical scenario only. |
 | H02 | [ISRO · TV-D1 mission](https://www.isro.gov.in/ISRO_EN/Gaganyaan_TV-D1_Mission.html?timeline=timeline) | Dedicated 2023 abort demonstrator. See the vehicle and gallery sections. | Separate single-stage vehicle. Exclude its timing from nominal HLVM3. |
 

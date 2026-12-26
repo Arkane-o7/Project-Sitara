@@ -1,0 +1,94 @@
+#pragma once
+
+#include "mechanics.hpp"
+#include <cstdint>
+#include <vector>
+
+namespace sitara {
+
+using Tick = std::int64_t;
+constexpr Tick hz = 20;
+constexpr double dt = 1./hz;
+constexpr double seconds(Tick n) { return n/static_cast<double>(hz); }
+constexpr Tick ticks(double s) { return static_cast<Tick>(s*hz+0.5); }
+
+enum class Phase { Pad, Count, Ascent, Transfer, Circularize, Qualify, Orbit, Failed, Scrub };
+const char* name(Phase p);
+
+struct Event {
+    Tick tick;
+    const char* key;
+    unsigned parts;
+    Phase before, after;
+    double value;
+};
+struct Settings {
+    double j2{data::j2}, atmosphere{data::density_scale}, wind{data::wind};
+    double dragScale{data::drag_scale}, thrustScale{1}, pitchBias{data::pitch_trim};
+    double upperInitial{data::upper_angles[0]}, upperMiddle{data::upper_angles[1]}, upperFinal{data::upper_angles[2]};
+    double earlyCutoff{-1};
+    unsigned refinement{1};
+};
+struct Engine {
+    Stores outflow{};  // kg/s
+    double thrust{};
+    unsigned firing{};
+    double totalFlow() const;
+};
+struct Readings {
+    Elements orbit;
+    Mass mass;
+    Air air;
+    Engine engine;
+    Vec3 wind, relative;
+    double height{}, pressure{}, mach{}, proper{}, radial{}, elevation{};
+};
+struct Track {
+    Rigid body{};
+    double mass{}, area{}, dragIntegral{};
+    Tick released{-1}, landed{-1};
+};
+struct Flight {
+    Settings options;
+    std::uint32_t seed{data::seed};
+    Tick tick{}, remaining{ticks(data::countdown)}, launched{-1}, cutoff{-1}, quiet{-1};
+    Phase phase{Phase::Pad};
+    bool held{}, boarded{}, checked{}, poll{}, solidOff{}, coreOn{}, coreOff{}, upperOn{};
+    double arm{}, maxQ{}, maxG{}, sweep{}, minApsis{}, maxApsis{}, burnAt{};
+    Tick peakTick{};
+    double transferEnergy{};
+    const char* cause{"none"};
+    Rigid primary{};
+    unsigned attached{allParts};
+    Stores stores{inventory()};
+    std::array<Track,Count> detached{};
+    std::vector<Event> events;
+    explicit Flight(Settings settings={});
+    double world() const { return seconds(tick); }
+    double met() const { return launched<0 ? -seconds(remaining) : seconds(tick-launched); }
+    bool grounded() const { return launched<0; }
+    bool terminal() const { return phase==Phase::Scrub || phase==Phase::Failed; }
+    void mark(const char* key,unsigned mask=0,double value=0);
+    void transition(Phase phase,const char* key,unsigned mask=0,double value=0);
+    bool board();
+    bool ready();
+    bool start();
+    bool hold(bool on);
+    bool scrub();
+    void step();
+    Readings read() const;
+    Vec3 guidance(double t) const;
+    double pitch(double t) const;
+private:
+    Vec3 guidance(double t,State s) const;
+    Engine engine(double met,double pressure) const;
+    void restrain();
+    void advanceFree(double t,double step);
+    void advanceTracks();
+    void release(unsigned parts,const char* reason);
+    void evaluate(const Vec3& prior);
+    void fail(const char* reason);
+};
+bool inBand(const Elements& e);
+double areaFor(unsigned mask,double mach);
+} // namespace sitara

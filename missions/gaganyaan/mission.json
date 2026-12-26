@@ -1,18 +1,21 @@
 {
   "id": "mission",
   "schema": 1,
-  "revision": 1,
+  "revision": 2,
   "reviewed": "2026-12-27",
   "applies": "gaganyaan.rehearsal.01",
   "fields": {
     "countdown": {"value":60,"unit":"s","range":[30,3600],"basis":"illustrative","sources":["G03"],"note":"Short rehearsal countdown."},
-    "core_start": {"value":108,"unit":"s","range":[95,125],"basis":"estimated","sources":["G18"],"note":"Family event table p.3. Approximate start during booster tail-off."},
+    "core_start": {"value":108,"unit":"s","range":[95,125],"basis":"estimated","sources":["G18","G24","G25"],"note":"Estimate between M6 at 105.98 s and M1 at 110.84 s."},
     "booster_delay": {"value":1,"unit":"s","range":[0.1,5],"basis":"estimated","sources":["G17","G18"],"note":"Illustrative dwell after burnout."},
     "upper_delay": {"value":2,"unit":"s","range":[0.1,8],"basis":"estimated","sources":["G18"],"note":"Estimated coast and ignition delay. No flight-specific C32 data."},
     "escape_ceiling": {"value":100000,"unit":"m","range":[80000,150000],"basis":"estimated","sources":["G04"],"note":"Approximate end of sensible atmosphere for nominal CES jettison."},
     "heading": {"value":108,"unit":"deg","range":[80,140],"basis":"illustrative","sources":["G19"],"note":"Illustrative east-southeast departure over the Bay of Bengal. No range clearance implied."},
-    "pitch_times": {"value":[0,9,22,42,64,90,108,135,170,230,312],"unit":"s","range":[0,360],"basis":"illustrative","sources":["G17","G18"],"note":"Control knots fit against approximate family altitude and speed. These are gameplay inputs."},
-    "elevation": {"value":[90,90,83,72,59,44,35,28,21,13,5],"unit":"deg","range":[-30,90],"basis":"illustrative","sources":["G17","G18"],"note":"Local horizon angle commands, not observed attitudes. Perturb and measure insertion."},
-    "transfer_floor": {"value":180000,"unit":"m","range":[150000,250000],"basis":"illustrative","sources":["G06"],"note":"Chosen game target for transfer perigee ahead of service module work."}
+    "pitch_times": {"value":[0,9,22,42,64,90,108,135,170,230,312],"unit":"s","range":[0,360],"basis":"illustrative","sources":["G17","G18","G25"],"note":"Illustrative launch steering against the broad M1 and M6 lower-stage envelope."},
+    "elevation": {"value":[90,90,83,72,59,44,35,28,21,13,5],"unit":"deg","range":[-30,90],"basis":"illustrative","sources":["G17","G18","G25"],"note":"Local horizon angle commands, not observed attitudes. Perturb and measure insertion."},
+    "transfer_floor": {"value":180000,"unit":"m","range":[150000,250000],"basis":"illustrative","sources":["G06"],"note":"Chosen game target for transfer perigee ahead of service module work."},
+    "pitch_trim": {"value":4.3,"unit":"deg","range":[-10,10],"basis":"illustrative","sources":["G06","G22"],"note":"Fixed trim ramp from T+10 to 70 s. Adjusted for coupled core and upper-stage ascent."},
+    "upper_angles": {"value":[35,28,12],"unit":"deg","range":[-45,75],"basis":"illustrative","sources":["G06","G22"],"note":"Horizon commands after core separation for transfer energy and radial velocity."},
+    "upper_knots": {"value":[352,562,842],"unit":"s","range":[312,1000],"basis":"illustrative","sources":["G06","G22"],"note":"Upper command times after release. Engine cutoff uses achieved specific energy."}
   }
 }

@@ -367,5 +367,41 @@
     "supports": "Temperature layers and vertical density profile.",
     "limit": "Mean atmospheric reference. Local weather and thermosphere are variable.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G22",
+    "publisher": "ISRO LPSC",
+    "title": "Propulsion systems",
+    "url": "https://www.lpsc.gov.in/propulsionsystems.html",
+    "supports": "L110 high thrust, C32 load and 440 N apogee motor sections.",
+    "limit": "Family data. Gaganyaan operating points unreported.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G23",
+    "publisher": "ISRO IPRC",
+    "title": "Propulsion FAQ",
+    "url": "https://www.iprc.gov.in/iprcquestion.html",
+    "supports": "L110 stage context and impulse ranges by chemistry.",
+    "limit": "Generic values, alternate core rating.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G24",
+    "publisher": "ISRO",
+    "title": "LVM3 architecture",
+    "url": "https://www.isro.gov.in/ISRO_EN/GSLVmk3_CON.html",
+    "supports": "Motor tail-off, family staging, 41.5 km nominal core ignition.",
+    "limit": "Conventional GTO mission.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G25",
+    "publisher": "ISRO",
+    "title": "GSLV Mk III M1",
+    "url": "https://www.isro.gov.in/media_isro/pdf/GSLVMkIII_M1.pdf",
+    "supports": "Flight sequence p. 3, lower stage events.",
+    "limit": "Chandrayaan-2 mission. Different upper stage, payload and target.",
+    "reviewed": "2026-12-27"
   }
 ]

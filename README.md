@@ -31,6 +31,10 @@ python3 tests/orbit.py build/native/orbit --trace artifacts/m0/orbit.csv
 
 The build also validates [mission data and mechanics](documentation/m0-mechanics.md). The last command checks a two-body test in SI and exports a full revolution. See [measured errors](documentation/m0-orbit.md).
 
+## Fly the headless rehearsal
+
+After the native build, run `python3 tests/ascent.py build/native/ascent artifacts/flight`. Inspect `nominal.csv` and `nominal.log` there, or run `build/native/ascent --hold --interval 30`. Use `--cutoff 550` to demonstrate a shortfall. Time and mission elapsed time are seconds, vectors are inertial SI, pitch and inclination are degrees and apsides are metres above the spherical datum. See [flight and sensitivity results](documentation/m1-ascent.md). The interactive client still shows the recorded ideal test.
+
 ## Build the original vehicle and pad
 
 Run `python3 tools/assets.py --review artifacts/m0/final` with Blender 5.1.2. Use `--blender PATH` for a custom executable. Open the five PNGs under `artifacts/m0/final` and see the [geometry review](documentation/m0-assembly.md). Omit `--review artifacts/m0/final` for just the checked GLBs and JSON in `build/assets`.

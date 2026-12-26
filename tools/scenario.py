@@ -22,7 +22,8 @@ CONFIG = {
     'mission': {
         'countdown': 's', 'core_start': 's', 'booster_delay': 's', 'upper_delay': 's',
         'escape_ceiling': 'm', 'heading': 'deg', 'pitch_times': ('s', 11),
-        'elevation': ('deg', 11), 'transfer_floor': 'm'}
+        'elevation': ('deg', 11), 'transfer_floor': 'm', 'pitch_trim': 'deg',
+        'upper_angles': ('deg', 3), 'upper_knots': ('s', 3)}
 }
 
 
@@ -93,7 +94,7 @@ def resolve(root):
             if unit == 'deg':
                 v = [math.radians(x) for x in v] if size else math.radians(v)
             out[key] = v
-    knots = out['pitch_times']
+    knots = out['pitch_times'] + out['upper_knots']
     require(knots[0] == 0 and all(a < b for a, b in zip(knots, knots[1:])),
             'mission.pitch_times', 'unordered pitch profile')
     require(out['core_start'] < out['booster_span'] and out['transfer_floor'] < out['lower'],

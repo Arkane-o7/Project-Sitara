@@ -1,0 +1,421 @@
+#include "sitara/flight.hpp"
+
+namespace sitara {
+namespace {
+struct Knot { double fraction, value; };
+// Synthetic progressive grain profile. Integral scaled to the motor load.
+constexpr Knot history[] = {
+    {0,1.22},{0.09,1.34},{0.25,1.21},{0.46,0.96},
+    {0.68,1.12},{0.78,1.04},{0.86,0.59},{0.96,0.18},{1,0}
+};
+constexpr double area = []{
+    double a=0;
+    for (unsigned i=1;i<std::size(history);i++) {
+        const auto lo=history[i-1], hi=history[i];
+        a += (hi.fraction-lo.fraction)*(hi.value+lo.value)/2;
+    }
+    return a;
+}();
+double solidRate(double t) {
+    const double f = t/data::booster_span;
+    for (unsigned i=1;i<std::size(history);i++) if (f < history[i].fraction) {
+        const auto a=history[i-1], b=history[i];
+        return data::booster_load/(area*data::booster_span)*
+            (a.value + (f-a.fraction)/(b.fraction-a.fraction)*(b.value-a.value));
+    }
+    return 0;
+}
+
+Vec3 horizontal(State s) { return s.r.cross(s.v).cross(s.r).unit(); }
+double seaLoad(const Air& air) { return std::clamp(air.pressure/101325.,0.,1.); }
+double normAngle(Vec3 a,Vec3 b) { return std::atan2(a.cross(b).length(),a.dot(b)); }
+Vec3 capped(Vec3 v,double limit) {
+    const auto len = v.length();
+    return len>limit ? v*(limit/len) : v;
+}
+}
+
+const char* name(Phase p) {
+    switch(p) {
+        case Phase::Pad: return "pad";
+        case Phase::Count: return "countdown";
+        case Phase::Ascent: return "ascent";
+        case Phase::Transfer: return "transfer";
+        case Phase::Circularize: return "circularizing";
+        case Phase::Qualify: return "qualifying";
+        case Phase::Orbit: return "orbit";
+        case Phase::Failed: return "failed";
+        case Phase::Scrub: return "scrub";
+    }
+    return "unknown";
+}
+
+bool inBand(const Elements& e) {
+    return e.bound && !e.intersects && e.periapsis >= data::lower && e.apoapsis <= data::upper;
+}
+double areaFor(unsigned mask,double mach) {
+    double frontal = (mask & bit(ES)) ? 2.4*2.4 : 4;
+    if ((mask & ~boosters)==0) frontal=0;
+    for (auto i:{HS1,HS2}) if (mask&bit(i)) frontal+=1.6*1.6;
+    const double x = (mach-1.08)/0.34;
+    const double cd = 0.32 + 0.28*std::exp(-x*x) + 0.075*std::min(mach,2.)/2;
+    return frontal*pi*cd;
+}
+
+double Engine::totalFlow() const {
+    double sum=0;
+    for (double f:outflow) sum+=f;
+    return sum;
+}
+
+Flight::Flight(Settings settings) : options(settings) {
+    restrain();
+    transferEnergy = -data::mu/(2*data::radius+data::target+data::transfer_floor);
+}
+
+void Flight::mark(const char* key,unsigned mask,double value) {
+    transition(phase,key,mask,value);
+}
+void Flight::transition(Phase p,const char* key,unsigned mask,double value) {
+    events.push_back({tick,key,mask,phase,p,value});
+    phase=p;
+}
+void Flight::fail(const char* reason) {
+    cause=reason;
+    transition(Phase::Failed,reason,attached);
+}
+
+bool Flight::board() {
+    if (phase!=Phase::Pad || boarded) return false;
+    boarded=true;
+    mark("crew-seated",bit(CM));
+    return true;
+}
+bool Flight::ready() {
+    if (phase!=Phase::Pad || !boarded || checked) return false;
+    checked=true;
+    mark("cabin-ready",bit(CM));
+    return true;
+}
+bool Flight::start() {
+    if (phase!=Phase::Pad || !checked || !boarded) return false;
+    poll=true;
+    transition(Phase::Count,"count-start");
+    return true;
+}
+bool Flight::hold(bool on) {
+    if (phase!=Phase::Count || on==held || (!on && !poll)) return false;
+    held=on;
+    mark(on ? "hold":"resume");
+    return true;
+}
+bool Flight::scrub() {
+    if (phase!=Phase::Count) return false;
+    cause="count-scrubbed";
+    transition(Phase::Scrub,cause);
+    return true;
+}
+
+void Flight::restrain() {
+    const auto site = launchFrame(world());
+    const auto z = aggregate(stores,attached).centre.z;
+    const auto r = site.up*(data::radius+data::deck+z);
+    primary={{r,spin.cross(r)},{site.rotation(),site.local(spin)}};
+}
+
+Engine Flight::engine(double t,double pressure) const {
+    Engine eng{};
+    if (launched<0 || terminal()) return eng;
+    if (phase==Phase::Ascent) {
+        if (!solidOff && t<data::booster_span) {
+            const double flow=solidRate(t);
+            eng.outflow[HS1]=eng.outflow[HS2]=flow;
+            eng.thrust += 2*flow*g0*(data::booster_isp-pressure*data::booster_loss);
+            eng.firing |= boosters;
+        }
+        if (coreOn && !coreOff) {
+            eng.outflow[LC]=data::core_load/data::core_span;
+            eng.thrust+=data::core_thrust;
+            eng.firing |= bit(LC);
+        }
+        if (upperOn && cutoff<0) {
+            eng.outflow[CY]=data::upper_thrust/(g0*data::upper_isp);
+            eng.thrust+=data::upper_thrust;
+            eng.firing |= bit(CY);
+        }
+        eng.thrust *= options.thrustScale;
+    }
+    if (phase==Phase::Circularize) {
+        eng.thrust=data::service_thrust;
+        eng.outflow[SM]=eng.thrust/(g0*data::service_isp);
+        eng.firing=bit(SM);
+    }
+    return eng;
+}
+
+Readings Flight::read() const {
+    Readings r{};
+    const auto& s=primary.s;
+    r.orbit=elements(s,data::mu,data::radius);
+    r.mass=aggregate(stores,attached);
+    r.height=s.r.length()-data::radius;
+    r.air=atmosphere(r.height,options.atmosphere);
+    r.wind=windAt(s.r,world(),options.wind);
+    r.relative=s.v-spin.cross(s.r)-r.wind;
+    r.pressure=0.5*r.air.rho*r.relative.dot(r.relative);
+    r.mach=r.air.sound>0 ? r.relative.length()/r.air.sound : 0;
+    r.engine=engine(met(),seaLoad(r.air));
+    const Vec3 thrust=primary.att.q.apply(Z)*r.engine.thrust;
+    const Vec3 d=drag(r.air,r.relative,areaFor(attached,r.mach)*options.dragScale);
+    r.proper=grounded() ? (spin.cross(s.v)-attraction(s.r,options.j2)).length()
+                        : (thrust+d).length()/r.mass.kg;
+    r.radial=s.v.dot(s.r.unit());
+    r.elevation=std::asin(std::clamp(primary.att.q.apply(Z).dot(s.r.unit()),-1.,1.));
+    return r;
+}
+
+double Flight::pitch(double t) const {
+    const auto& times=data::pitch_times;
+    const auto& a=data::elevation;
+    for (unsigned i=1;i<times.size();i++) if (t<times[i]) {
+        const double f=(t-times[i-1])/(times[i]-times[i-1]);
+        return a[i-1]+f*(a[i]-a[i-1]) + options.pitchBias*std::clamp((t-10)/60,0.,1.);
+    }
+    double when=times.back(), angle=a.back()+options.pitchBias;
+    const double commands[]={options.upperInitial,options.upperMiddle,options.upperFinal};
+    for (unsigned i=0;i<data::upper_knots.size();i++) {
+        const double next=data::upper_knots[i];
+        if (t<next) return angle+(commands[i]-angle)*((t-when)/(next-when));
+        when=next;
+        angle=commands[i];
+    }
+    return angle;
+}
+
+Vec3 Flight::guidance(double t) const {
+    return guidance(t, primary.s);
+}
+Vec3 Flight::guidance(double t,State s) const {
+    const auto up=s.r.unit();
+    if (phase!=Phase::Ascent || cutoff>=0) return horizontal(s);
+    const auto site=launchFrame(seconds(launched));
+    const auto bearing=site.east*std::sin(data::heading)+site.north*std::cos(data::heading);
+    const auto along=site.up.cross(bearing).cross(up).unit();
+    const double a=pitch(t);
+    return up*std::sin(a)+along*std::cos(a);
+}
+
+void Flight::advanceFree(double t,double stepSize) {
+    const auto middle=primary.s+State{primary.s.v,attraction(primary.s.r,options.j2)}*(stepSize/2);
+    const double h=middle.r.length()-data::radius;
+    const auto a=atmosphere(h,options.atmosphere);
+    auto eng=engine(t+stepSize/2,seaLoad(a));
+    const auto m=aggregate(stores,attached);
+    double fraction=1;
+    for (unsigned i=0;i<Count;i++) if (eng.outflow[i]>0)
+        fraction=std::min(fraction,stores[i]/(stepSize*eng.outflow[i]));
+    if (fraction<1) {
+        // At most one bank is about to run dry. Keep the overlapping liquid
+        // bank independent of the final fraction of an HS200 step.
+        if ((eng.firing & boosters) && (eng.firing & bit(LC))) {
+            const double base=data::core_thrust*options.thrustScale;
+            eng.thrust=base+(eng.thrust-base)*fraction;
+            eng.outflow[HS1]*=fraction;
+            eng.outflow[HS2]*=fraction;
+        } else {
+            eng.thrust*=fraction;
+            for (auto& f:eng.outflow) f*=fraction;
+        }
+    }
+    // Re-evaluate the body-frame feedback at mid-step. Half a tick of
+    // phase lag in steering and ambient thrust compounds over an orbit.
+    const double limit=(attached & bit(LC)) ? 0.029 : 0.022;
+    const auto moment=[&](Attitude att,Vec3 commanded) {
+        const Vec3 desired=att.q.back(commanded);
+        const Vec3 axis=Z.cross(desired);
+        const Vec3 error=axis.unit()*std::atan2(axis.length(),desired.z);
+        const auto angular=capped(error*1.44-att.rate*2.16,limit);
+        return product(m.inertia,angular);
+    };
+    const auto prediction=moment(primary.att,guidance(t));
+    const auto half=rotate(primary.att,m.inertia,prediction,stepSize/2);
+    const auto torque=moment(half,guidance(t+stepSize/2,middle));
+    auto next=rotate(primary.att,m.inertia,torque,stepSize);
+    const Vec3 axisMid=half.q.apply(Z);
+    const double flow=eng.totalFlow();
+    const auto force=axisMid*eng.thrust;
+    primary.s=rk4(primary.s,0,stepSize,[&](State s,double offset) {
+        const double alt=s.r.length()-data::radius;
+        const auto air=atmosphere(alt,options.atmosphere);
+        const auto rel=s.v-spin.cross(s.r)-windAt(s.r,seconds(launched)+t+offset,options.wind);
+        const double mach=air.sound ? rel.length()/air.sound : 0.;
+        const auto d=drag(air,rel,areaFor(attached,mach)*options.dragScale);
+        return State{s.v,attraction(s.r,options.j2)+(force+d)/(m.kg-flow*offset)};
+    });
+    primary.att=next;
+    for (unsigned i=0;i<Count;i++) stores[i]=std::max(0.,stores[i]-eng.outflow[i]*stepSize);
+}
+
+void Flight::release(unsigned parts,const char* reason) {
+    const auto split=separate(primary,stores,attached,parts,data::gap_speed);
+    if (!split.count) return fail("invalid-release");
+    primary=split.pieces[0].body;
+    attached=split.pieces[0].mask;
+    for (unsigned i=1;i<split.count;i++) {
+        const auto& piece=split.pieces[i];
+        for (unsigned j=0;j<Count;j++) if (piece.mask==(1u<<j)) {
+            auto& tr=detached[j];
+            tr.released=tick;
+            tr.body=piece.body;
+            tr.mass=data::dry[j]+stores[j];
+            tr.area=data::radii[j]*data::lengths[j]; // rough tumbling CdA
+        }
+    }
+    mark(reason,parts);
+}
+
+void Flight::advanceTracks() {
+    for (auto& tr:detached) {
+        if (tr.released<0 || tr.landed>=0) continue;
+        auto& b=tr.body;
+        auto& a=b.att;
+        const double w=a.rate.length();
+        if (w>0) a.q=(a.q*Quaternion::about(a.rate/w,w*dt)).unit();
+        const auto before=b.s;
+        b.s=rk4(b.s,0,dt,[&](State s,double offset) {
+            const auto air=atmosphere(s.r.length()-data::radius,options.atmosphere);
+            const auto flow=s.v-spin.cross(s.r)-windAt(s.r,world()+offset,options.wind);
+            return State{s.v,attraction(s.r,options.j2)
+                +drag(air,flow,tr.area*options.dragScale)/tr.mass};
+        });
+        if (b.s.r.length()<=data::radius) {
+            const double alt=before.r.length()-data::radius;
+            const auto f=alt/(before.r.length()-b.s.r.length());
+            b.s=before*(1-f)+b.s*f;
+            tr.landed=tick+1;
+        }
+    }
+}
+
+void Flight::evaluate(const Vec3& prior) {
+    const auto r=read();
+    const auto t=tick-launched;
+    const auto& e=r.orbit;
+    const auto& s=primary.s;
+    if (r.pressure>maxQ) { maxQ=r.pressure; peakTick=tick; }
+    maxG=std::max(maxG,r.proper/g0);
+    if (r.height<=0) return fail("surface-contact");
+    if (phase==Phase::Ascent) {
+        if (!coreOn && t>=ticks(data::core_start)) {
+            coreOn=true;
+            mark("core-start",bit(LC));
+        }
+        if (!solidOff && t>=ticks(data::booster_span)) {
+            solidOff=true;
+            mark("solid-cutoff",boosters,stores[HS1]);
+        }
+        if ((attached&boosters) && solidOff && t>=ticks(data::booster_span+data::booster_delay))
+            release(boosters,"booster-release");
+        if ((attached&bit(ES)) && r.height>=data::escape_ceiling)
+            release(bit(ES),"escape-release");
+        if (!coreOff && coreOn && t>=ticks(data::core_start+data::core_span)) {
+            coreOff=true;
+            mark("core-cutoff",bit(LC),stores[LC]);
+            release(bit(LC),"core-release");
+        }
+        if (coreOff && !upperOn && t>=ticks(data::core_start+data::core_span+data::upper_delay)) {
+            upperOn=true;
+            mark("upper-start",bit(CY));
+        }
+        if (upperOn && cutoff<0) {
+            if (options.earlyCutoff>=0 && met()>=options.earlyCutoff) {
+                cutoff=tick;
+                mark("early-cutoff",bit(CY));
+                return fail(e.intersects ? "surface-intersection":"missed-transfer");
+            }
+            if (e.energy>=transferEnergy) {
+                cutoff=tick;
+                mark("upper-cutoff",bit(CY),stores[CY]);
+            } else if (stores[CY]<1e-8) return fail("upper-depleted");
+        }
+        if (cutoff>=0 && tick-cutoff>=ticks(3)) {
+            if (!e.bound || e.intersects || e.periapsis<100000) return fail("unsafe-transfer");
+            release(bit(CY),"module-release");
+            transition(Phase::Transfer,"coasting",module);
+        }
+    } else if (phase==Phase::Transfer) {
+        if (!e.bound || e.intersects) return fail("surface-intersection");
+        const double a=-data::mu/(2*e.energy);
+        const double E=std::atan2(s.r.dot(s.v)/std::sqrt(data::mu*a),1-s.r.length()/a);
+        const double M=E-e.eccentricity*std::sin(E);
+        const double toApo=(pi-M)*e.period/tau;
+        const double ap=e.apoapsis+data::radius;
+        const double dv=std::sqrt(data::mu/ap)-s.r.cross(s.v).length()/ap;
+        const double duration=r.mass.kg*dv/data::service_thrust;
+        if (toApo<=duration/2 && E>0) {
+            burnAt=met();
+            transition(Phase::Circularize,"service-start",bit(SM),dv);
+        } else if (seconds(tick-cutoff)>e.period+10) return fail("burn-window-missed");
+    } else if (phase==Phase::Circularize) {
+        // The averaged radial J2 acceleration changes the circular-speed
+        // target. Osculating apsides are still measured against central GM.
+        const double k=data::radius/s.r.length();
+        const double si=std::sin(e.inclination);
+        const double correction=1.5*options.j2*k*k*(1-1.5*si*si);
+        const double velocity=std::sqrt(data::mu/s.r.length()*(1+correction));
+        if (s.r.cross(s.v).length()/s.r.length()>=velocity) {
+            mark("service-cutoff",bit(SM),stores[SM]);
+            if (!inBand(e)) return fail("insertion-outside-band");
+            quiet=tick;
+            minApsis=e.periapsis;
+            maxApsis=e.apoapsis;
+            sweep=0;
+            transition(Phase::Qualify,"coast-test",module);
+        } else if (stores[SM]<=0) return fail("service-depleted");
+    } else if (phase==Phase::Qualify) {
+        if (r.engine.firing) return fail("powered-coast");
+        minApsis=std::min(minApsis,e.periapsis);
+        maxApsis=std::max(maxApsis,e.apoapsis);
+        if (!inBand(e)) return fail("coast-outside-band");
+        sweep+=normAngle(prior,s.r);
+        if (sweep>=tau*data::revolutions)
+            transition(Phase::Orbit,"orbit-certified",module,seconds(tick-quiet));
+    }
+}
+
+void Flight::step() {
+    if (terminal()) return;
+    if (grounded()) {
+        ++tick;
+        restrain();
+        if (phase==Phase::Count && !held) {
+            if (remaining>0) --remaining;
+            if (remaining<=ticks(40) && arm<1) {
+                if (arm==0) mark("arm-moving");
+                arm=std::min(1.,seconds(ticks(40)-remaining+1)/15.);
+                if (arm>=1) mark("arm-clear");
+            }
+            if (remaining==0) {
+                if (!poll || !checked || !boarded || arm<1) {
+                    hold(true);
+                    return;
+                }
+                launched=tick;
+                transition(Phase::Ascent,"ignition",boosters);
+                const auto r=read();
+                if (r.engine.thrust<=r.mass.kg*attraction(primary.s.r,options.j2).length())
+                    return fail("insufficient-lift");
+                mark("release",allParts,r.engine.thrust);
+            }
+        }
+        return;
+    }
+    const auto prior=primary.s.r;
+    advanceTracks();
+    const double interval=dt/options.refinement;
+    const auto time=met();
+    for (unsigned i=0;i<options.refinement;i++) advanceFree(time+i*interval,interval);
+    ++tick;
+    evaluate(prior);
+}
+} // namespace sitara

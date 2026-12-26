@@ -6,4 +6,4 @@ Run `npm --prefix web run preview` and open 127.0.0.1:4173. See [README](README.
 
 ## Now
 
-Run `cmake --build build/native && ctest --test-dir build/native --output-on-failure`. Use the mechanics in an integrated launch. Start with the failing local `python3 tests/ascent.py build/native/ascent` and build the shared API. Recheck prerequisites in `.local/` and UE_5.9. See [verification](documentation/m0-mechanics.md). Check [issues](KNOWN_ISSUES.md) and installer progress. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+Recheck `python3 tools/storage.py` and the `UE_5.9` editor, Metal toolchain and Emscripten. 19.12 GB counted at last check, 109.41 GB projected free after a further 48 GB. Build the C lifecycle, command log, persistence, cadence and client bridge on `Flight`. Run CTest and `python3 tests/ascent.py build/native/ascent artifacts/flight`. See [verification](documentation/m1-ascent.md). Check [issues](KNOWN_ISSUES.md) and installer progress. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.

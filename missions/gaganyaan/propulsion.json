@@ -1,22 +1,22 @@
 {
   "id": "propulsion",
   "schema": 1,
-  "revision": 1,
+  "revision": 2,
   "reviewed": "2026-12-27",
   "applies": "gaganyaan.rehearsal.01",
   "fields": {
     "booster_load": {"value":203000,"unit":"kg","range":[195000,206000],"basis":"estimated","sources":["G12"],"note":"HS200 static article per motor. Assume similar load in game."},
     "booster_span": {"value":135,"unit":"s","range":[125,145],"basis":"estimated","sources":["G12"],"note":"Total static test duration used as a flight estimate."},
-    "booster_isp": {"value":271,"unit":"s","range":[235,285],"basis":"estimated","sources":["G12","G18"],"note":"Effective vacuum value. Estimate from S200 family envelope and assumed thrust history."},
+    "booster_isp": {"value":271,"unit":"s","range":[235,285],"basis":"estimated","sources":["G12","G23","G24"],"note":"IPRC solid range 260 to 275 s. Estimated effective vacuum performance."},
     "booster_loss": {"value":21,"unit":"s","range":[0,32],"basis":"estimated","sources":["G12","G18"],"note":"Estimated effective specific impulse reduction at sea level."},
-    "core_load": {"value":115900,"unit":"kg","range":[104000,119000],"basis":"estimated","sources":["G18"],"note":"L110 family reference p.2 used as an L110-G estimate."},
-    "core_span": {"value":204,"unit":"s","range":[186,225],"basis":"estimated","sources":["G18"],"note":"L110 family reference p.2. No G1 timing implied."},
-    "core_thrust": {"value":1586000,"unit":"N","range":[1400000,1700000],"basis":"estimated","sources":["G18"],"note":"Pair at family peak. Effective plateau is an estimate."},
-    "upper_load": {"value":32000,"unit":"kg","range":[29000,33500],"basis":"estimated","sources":["G05","G21"],"note":"C32-G load inferred from designation and C32 family test duration."},
+    "core_load": {"value":110000,"unit":"kg","range":[104000,119000],"basis":"estimated","sources":["G22","G23"],"note":"LPSC and IPRC conventional 110 t load, distinct from M6 at 115.9 t. G1 load unknown."},
+    "core_span": {"value":194,"unit":"s","range":[186,225],"basis":"estimated","sources":["G22","G25"],"note":"LPSC L110 combined rating. M1 integrated flight table spans 194.88 s."},
+    "core_thrust": {"value":1692000,"unit":"N","range":[1400000,1700000],"basis":"estimated","sources":["G22","G23"],"note":"LPSC high thrust Vikas pair. IPRC general FAQ quotes 1.6 MN. Use the high thrust family combination as an estimate."},
+    "upper_load": {"value":32000,"unit":"kg","range":[29000,33500],"basis":"estimated","sources":["G05","G21","G22"],"note":"LPSC C32 stage loading. Actual C32-G flight load uncertain."},
     "upper_thrust": {"value":215746.3,"unit":"N","range":[180000,220000],"basis":"estimated","sources":["G21"],"note":"22 tonne-force family hot-fire rating times 9806.65 N. G1 flight value unknown."},
-    "upper_isp": {"value":442,"unit":"s","range":[410,460],"basis":"estimated","sources":["G21"],"note":"Cryogenic estimate compatible with approximate loading and qualification duration."},
+    "upper_isp": {"value":448,"unit":"s","range":[410,460],"basis":"estimated","sources":["G21","G23"],"note":"Near the generic cryogenic range. Estimate includes start and shutdown losses."},
     "service_load": {"value":1300,"unit":"kg","range":[650,1700],"basis":"estimated","sources":["G04","G07","G20"],"note":"Budget for manoeuvres and attitude control within headline mass. No measured tank volume."},
     "service_thrust": {"value":2200,"unit":"N","range":[0,2200],"basis":"derived","sources":["G20"],"note":"July 2025 SMPS, full nominal bank. Five times 440 N."},
-    "service_isp": {"value":310,"unit":"s","range":[270,330],"basis":"estimated","sources":["G07","G20"],"note":"Assumed vacuum value for a storable bipropellant engine."}
+    "service_isp": {"value":315,"unit":"s","range":[270,330],"basis":"estimated","sources":["G07","G20","G22"],"note":"LPSC apogee motor family 315 to 319 s. G1 propulsion installation unconfirmed."}
   }
 }

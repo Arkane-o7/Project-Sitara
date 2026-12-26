@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Integrated a rotating pad, six-degree-of-freedom primary, release events and independent orbit checks including a high suborbital failure. [Review](documentation/m1-ascent.md).
+
 - Added checked inputs, geographic frames, drag, changing mass, body torques and conservative separation. [Review](documentation/m0-mechanics.md).
 
 - Corrected the booster profile, interstage, aft mounts and lettering using a [comparison with ISRO photographs](documentation/m0-contours.md).

@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M1 · Fly a staged rehearsal from Sriharikota through an unpowered revolution
+
+Q06, Q08, Q14, Q22, Q32, Q37. Release CTest 5/5 passed. Check `python3 tests/ascent.py build/native/ascent artifacts/flight`. Sampled coast apsides 389.347–410.915 km, hold and two failures pass. Strong thrust sensitivity, unknown G1 trajectory and no playable flight client yet. [Verification](documentation/m1-ascent.md).
+
 ## 2026-12-27 · M0 · Validate the rehearsal packs and integrate rotating rigid bodies
 
 Q06, Q07, Q09, Q10, Q37. CTest 3/3 passed including eight invalid input cases, attitude, atmosphere, nine releases and the original orbit. No flight outcome claimed yet. [Verification](documentation/m0-mechanics.md).

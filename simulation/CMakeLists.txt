@@ -11,7 +11,7 @@ add_custom_command(OUTPUT "${pack}" VERBATIM
   DEPENDS "${kit}/tools/scenario.py" "${kit}/research/sources.json"
     "${inputs}/reference.json" "${inputs}/vehicle.json" "${inputs}/propulsion.json"
     "${inputs}/mission.json" "${inputs}/environment.json")
-add_library(sitara STATIC src/orbit.cpp src/mechanics.cpp src/air.cpp "${pack}")
+add_library(sitara STATIC src/orbit.cpp src/mechanics.cpp src/air.cpp src/flight.cpp "${pack}")
 target_include_directories(sitara PUBLIC include "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_compile_features(sitara PUBLIC cxx_std_20)
 set_target_properties(sitara PROPERTIES CXX_EXTENSIONS OFF)
@@ -21,6 +21,8 @@ else()
   target_compile_options(sitara PRIVATE -Wall -Wextra -Wpedantic -ffp-contract=off)
 endif()
 
+add_executable(ascent app/ascent.cpp)
+target_link_libraries(ascent PRIVATE sitara)
 add_executable(orbit app/orbit.cpp)
 target_link_libraries(orbit PRIVATE sitara)
 if(EMSCRIPTEN)
@@ -31,6 +33,10 @@ if(BUILD_TESTING)
   add_executable(mechanics tests/mechanics.cpp)
   target_link_libraries(mechanics PRIVATE sitara)
   add_test(NAME mechanics COMMAND mechanics)
+  add_test(NAME ascent COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/ascent.py" $<TARGET_FILE:ascent>)
+  add_executable(ground tests/ground.cpp)
+  target_link_libraries(ground PRIVATE sitara)
+  add_test(NAME ground COMMAND ground)
   add_test(NAME ideal-orbit COMMAND ${Python3_EXECUTABLE}
     ${CMAKE_CURRENT_SOURCE_DIR}/../tests/orbit.py $<TARGET_FILE:orbit>)
 endif()
