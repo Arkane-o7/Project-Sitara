@@ -27,6 +27,15 @@ int main() {
     }
     CHECK((toThree(X).cross(toThree(Y))-toThree(Z)).length() == 0);
     CHECK((toUnreal(X).cross(toUnreal(Y))-axialToUnreal(Z)).length() == 0);
+    for (double time : {0.,13.,88.,1080.,72000.}) {
+        const double delta=.001;
+        const auto at=cloudDeck(time,data::wind);
+        const auto gradient=(cloudDeck(time+delta,data::wind)-cloudDeck(time-delta,data::wind))/(2*delta);
+        const auto local=launchFrame(time);
+        const auto expected=windAt(local.up*(data::radius+at.z),time,data::wind);
+        CHECK((local.east*gradient.x+local.north*gradient.y-expected).length()<1e-6);
+        CHECK(cloudDeck(time,0).x==0 && cloudDeck(time,0).y==0);
+    }
     const auto site = launchFrame(0);
     const auto r = site.up * data::radius;
     const auto v = spin.cross(r);

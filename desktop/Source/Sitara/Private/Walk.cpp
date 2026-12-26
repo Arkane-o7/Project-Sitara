@@ -34,6 +34,7 @@ void ASitaraMode::WalkInput(APlayerController* PC,float Seconds)
         Issue(SI_USE);
         return;
     }
+    if (!Access->GetBoolField(TEXT("sealed"))) return;
     const double Forward=Axis(EKeys::W,EKeys::S,EKeys::Gamepad_LeftY);
     const double Side=Axis(EKeys::D,EKeys::A,EKeys::Gamepad_LeftX);
     double Next=-1;

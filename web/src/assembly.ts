@@ -43,6 +43,7 @@ export type Assembly = Awaited<ReturnType<typeof loadAssembly>>
 // Used in the engineering lab before any exploded displacement.
 export function measure(model:Assembly) {
   const bounds=new T.Box3()
+  let capsuleRadius=0,capsuleBase=Infinity,capsuleTop=-Infinity
   const motors:Record<string,{center:number,size:number[],tip:number}>={}
   const v=new T.Vector3()
   model.ship.updateMatrixWorld(true)
@@ -55,6 +56,11 @@ export function measure(model:Assembly) {
       for(let i=0;i<pos.count;i++){
         v.fromBufferAttribute(pos,i).applyMatrix4(obj.matrixWorld)
         bounds.expandByPoint(v)
+        if(id==='CM'){
+          capsuleRadius=Math.max(capsuleRadius,Math.hypot(v.x,v.z))
+          capsuleBase=Math.min(capsuleBase,v.y)
+          capsuleTop=Math.max(capsuleTop,v.y)
+        }
         if(obj.userData.surface==='shell')shell.expandByPoint(v)
         if(obj.userData.surface==='crown'&&v.y>25.7499)crown.expandByPoint(v)
       }
@@ -63,5 +69,5 @@ export function measure(model:Assembly) {
       center:shell.getCenter(v).x,size:vector(shell.getSize(v)),tip:crown.getCenter(v).x
     }
   }
-  return {height:bounds.getSize(v).y,motors}
+  return {height:bounds.getSize(v).y,motors,capsule:{diameter:2*capsuleRadius,base:capsuleBase,top:capsuleTop}}
 }

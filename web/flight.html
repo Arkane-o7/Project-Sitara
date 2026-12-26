@@ -46,12 +46,20 @@
    <span class="kicker" id="task"></span>
    <div id="hint"></div>
    <button class="bright" id="primary"></button>
+   <button id="openCover" hidden>Open covers · O</button>
    <button id="walk" hidden>Walk the pad · V</button>
    <div id="steps" hidden>
     <button id="back" aria-label="Walk backward" title="Hold to walk backward">↓</button>
     <button id="turnaround">Turn</button>
     <button id="forward" aria-label="Walk forward" title="Hold to walk forward">↑</button>
    </div>
+  </section>
+  <section id="cabin" hidden aria-label="Rehearsal cabin">
+    <p id="station" class="kicker"></p>
+    <div id="viewNote"></div>
+    <button id="changeSeat" aria-keyshortcuts="Q">Next seat · Q</button>
+    <button id="restraint" aria-keyshortcuts="B">Belt · B</button>
+    <button id="toggleHatch" aria-keyshortcuts="O">Close · O</button>
   </section>
   <footer>
    <select id="camera" aria-label="Camera">
@@ -60,6 +68,9 @@
     <option value="booster">Booster</option><option value="onboard">Onboard</option>
     <option value="map">Orbit map</option>
     <option value="walk">On foot</option>
+    <option value="seat" disabled>Cockpit</option>
+    <option value="right" disabled>Right window</option>
+    <option value="left" disabled>Left window</option>
    </select>
    <span id="cue" role="status" aria-live="polite"></span>
    <button id="log">Flight log</button>

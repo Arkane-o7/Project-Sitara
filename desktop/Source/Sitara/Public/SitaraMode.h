@@ -10,6 +10,7 @@ class ADirectionalLight;
 class UMaterialInstanceDynamic;
 class UProceduralMeshComponent;
 class UStaticMeshComponent;
+class UCanvasRenderTarget2D;
 class UPointLightComponent;
 struct si_session;
 class FJsonObject;
@@ -30,6 +31,8 @@ public:
     bool bShowHud = true;
     bool bOnFoot = false;
     bool bCatchingUp = false;
+    bool bInCabin = false;
+    int32 Port = 0;
 
 private:
     UPROPERTY() TObjectPtr<ACameraActor> Camera;
@@ -44,6 +47,19 @@ private:
     void Environment(const FVector& Eye,const FVector& Pad,const FVector& Center,const FVector& Sun);
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> WorkLights;
     UPROPERTY() TMap<FString,TObjectPtr<UProceduralMeshComponent>> Meshes;
+    UPROPERTY() TMap<FString,TObjectPtr<UProceduralMeshComponent>> Covers;
+    UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> CabinLights;
+    UPROPERTY() TObjectPtr<UCanvasRenderTarget2D> PanelAtlas;
+    UPROPERTY() TObjectPtr<UProceduralMeshComponent> Displays;
+    UFUNCTION() void PaintInstruments(UCanvas* Context,int32 Width,int32 Height);
+    bool LoadCabin();
+    void UpdateCabin();
+    void Cockpit(FVector& Eye,FVector& Aim,FVector& Horizon,double& Fov);
+    void CabinInput(APlayerController* PC,float Seconds);
+    int64 LastPanelTick = -1;
+    uint32 LastPanelEvent = 0;
+    double Pan = 0;
+    double Nod = 0;
     TMap<FString,FVector> Pivots;
     TMap<FString,FVector> Sockets;
     si_session* Session = nullptr;
@@ -60,6 +76,8 @@ private:
     bool bKeys = false;
     bool bWalkProof = false;
     bool bSurvey = false;
+    bool bCabinProof = false;
+    void CabinCapture(int Index);
     void Survey();
     void SurveyCamera(int Index,const FVector& Center,const FVector& Sun,
                       const FVector& Pad,FVector& Eye,FVector& Aim,FVector& Horizon,double& Fov);

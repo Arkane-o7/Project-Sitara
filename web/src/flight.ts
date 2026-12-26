@@ -47,15 +47,39 @@ async function start(){
   const act=(name:Command,value=0)=>queue(()=>pilot.act(name,value))
   const foot=walking(world.cameras,pilot,act)
   const walkOption=$<HTMLOptionElement>('#camera option[value="walk"]')
+  const inside=(name:CameraName)=>['seat','left','right'].includes(name)
+  const cover=$<HTMLButtonElement>('#openCover')
+  const pickSeat=()=>{
+    act('crew',pilot.state.crew%3+1)
+    setCamera('seat')
+    canvas.focus()
+  }
   function refresh(){
     const f=pilot.state
     if(onTitle)return
     const turning=world.cameras.mode==='map'
     const walkingNow=world.cameras.mode==='walk'&&!f.boarded
+    const cabin=inside(world.cameras.mode)
+    const {access:a}=f
     walkOption.disabled=f.boarded
+    for(const item of Array.from(camera.options))if(inside(item.value as CameraName))item.disabled=!f.boarded
+    hidden(cover,!walkingNow||a.zone!=='hatch'||!!a.door)
+    cover.disabled=f.paused
+    text('#openCover',a.sealed?'Open covers · O':'Close covers · O')
+    hidden($('#cabin'),!cabin)
+    if(cabin){
+      const secured=!!(a.restraints&(1<<(f.crew-1)))
+      text('#station','Seat 0'+f.crew+' · Reconstruction')
+      text('#viewNote',world.cameras.mode!=='seat' && (f.attached&64)?
+        'Shroud in place until separation. X returns to instruments.':
+        'Z for windows · X for seat or exterior')
+      text('#restraint',secured?'Release · B':'Secure · B')
+      text('#toggleHatch',a.sealed?'Open · O':'Close · O')
+      $<HTMLButtonElement>('#changeSeat').disabled=f.paused
+    }
     hidden($('#walk'),!(!walkingNow&&!f.boarded&&!turning))
-    hidden($('#steps'),!walkingNow || !!f.access.direction || f.paused)
-    hidden($('#instruments'),walkingNow)
+    hidden($('#steps'),!walkingNow || !!f.access.direction || !a.sealed || f.paused)
+    hidden($('#instruments'),walkingNow||cabin)
     text('#met',time(f.met))
     text('#phase',f.paused?'Paused':f.hold?'Hold':f.phase==='qualifying'?'Orbit check':f.phase)
     text('#pause',f.paused?'▶':'Ⅱ')
@@ -74,6 +98,10 @@ async function start(){
     hidden(primary,!button)
     primary.disabled=f.paused
     command=key
+    if(cabin){
+      hidden($('#restraint'),f.checked||f.paused||key==='belt')
+      hidden($('#toggleHatch'),!!a.door||f.checked||f.paused||key==='hatch')
+    }
     const event=Array.from(pilot.events).reverse().find(e=>e.kind!=='rate-requested'&&e.kind!=='paused'&&e.kind!=='resumed')
     text('#cue',event && f.world-Number(event.tick)/20<15?label(event):'')
   }
@@ -85,7 +113,7 @@ async function start(){
     refresh()
   }
   function draw(){
-    if(pilot.state.boarded && world.cameras.mode==='walk') setCamera('director')
+    if(pilot.state.boarded && world.cameras.mode==='walk') setCamera(pilot.state.access.manual?'seat':'director')
     world.draw(pilot.state,onTitle,elapsed)
     if(!onTitle && world.cameras.mode!==camera.value) {
       camera.value=world.cameras.mode
@@ -104,7 +132,7 @@ async function start(){
       display=true;onTitle=false;fraction=manualTicks=0;previous=performance.now()
       home.hidden=true
       hud.hidden=false
-      setCamera(!pilot.state.boarded && (options.has('walk')||!!record&&pilot.state.access.feet[2]>0)?'walk':'director')
+      setCamera(pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && (options.has('walk')||!!record&&pilot.state.access.feet[2]>0)?'walk':'director')
       refresh()
       draw()
       canvas.focus({preventScroll:true})
@@ -162,6 +190,7 @@ async function start(){
   function about(){
     open('About this flight')
     paragraph('A fictional three-person rehearsal based on ISRO’s Gaganyaan programme and the uncrewed G1 hardware example. Launch timing, steering, masses, winds, service fittings and interiors are reconstructed.')
+    paragraph('On the crew arm use O to open the covers, F to enter and B to secure your belt. O closes the covers. X shows the seat or exterior, Q selects a crew member and Z cycles the two windows. The cabin layout and mechanisms are illustrative.')
     paragraph('Space pauses the world. H holds or releases the count. C changes cameras. Drag or use the arrow keys to orbit. Use + or − to zoom, Home to reset, L for the log and U to hide or show the display. Escape opens the menu.')
     paragraph('The clock and flight dynamics run at 20 Hz. Time acceleration slows near critical events. A full engine-off turn with both apsides between 380 and 420 km is required for this rehearsal.')
     paragraph('Earth imagery by NASA Earth Observatory, Reto Stöckli, Robert Simmon and the Black Marble team. Contains modified Copernicus Sentinel data 2026. Cloud patterns and illumination are illustrative. Independent project with no agency endorsement.')
@@ -210,6 +239,10 @@ async function start(){
   const pause=()=>{foot.stop();act(pilot.state.paused?'resume':'pause')}
   $('#pause').onclick=pause
   $('#walk').onclick=()=>{setCamera('walk');canvas.focus()}
+  cover.onclick=()=>{foot.stop();act('hatch');canvas.focus()}
+  $('#toggleHatch').onclick=cover.onclick
+  $('#restraint').onclick=()=>{act('belt');canvas.focus()}
+  $('#changeSeat').onclick=pickSeat
   primary.onclick=()=>{if(command){foot.stop();act(command);canvas.focus()}}
   camera.onchange=()=>{setCamera(camera.value as CameraName);canvas.focus()}
   rate.onchange=()=>{act('rate',Number(rate.value));canvas.focus()}
@@ -221,10 +254,15 @@ async function start(){
     if(foot.press(key)){e.preventDefault();return}
     if(key==='v'&&!pilot.state.boarded){setCamera(world.cameras.mode==='walk'?'director':'walk');canvas.focus()}
     else if(key===' '){e.preventDefault();pause()}
+    else if(key==='o'){foot.stop();act('hatch')}
+    else if(key==='b'&&pilot.state.boarded)act('belt')
+    else if(key==='q'&&pilot.state.boarded&&!pilot.state.paused)pickSeat()
+    else if(key==='x'&&pilot.state.boarded)setCamera(world.cameras.mode==='seat'?'director':'seat')
+    else if(key==='z'&&pilot.state.boarded)setCamera(world.cameras.mode==='right'?'left':world.cameras.mode==='left'?'seat':'right')
     else if(key==='h'&&pilot.state.phase==='countdown')act(pilot.state.hold?'release':'hold')
     else if(key==='enter'&&command&&!primary.disabled)act(command)
     else if(key==='c'){
-      const names=cameraNames.filter(n=>n!=='walk'||!pilot.state.boarded)
+      const names=cameraNames.filter(n=>n==='walk'?!pilot.state.boarded:!inside(n)||pilot.state.boarded)
       setCamera(names[(names.indexOf(world.cameras.mode)+1)%names.length])
     }
     else if(key==='l')log()
@@ -282,7 +320,7 @@ async function start(){
     basis:'ECI metres with north +Z. Render positions are east, up, south relative to the active mass centre.',
     resolution:[canvas.width,canvas.height],cm:world.position('CM'),west:world.position('HS.1'),
     arm:world.position('ARM'),events:options.has('probe')?pilot.events:pilot.events.slice(-6),
-    lift:world.position('LIFT'),eye:world.cameras.camera.position.toArray(),
+    cabin:world.cabin(),lift:world.position('LIFT'),eye:world.cameras.camera.position.toArray(),
     task:(world.cameras.mode==='walk'?route:task)(pilot.state).slice(0,3)
   })
 }

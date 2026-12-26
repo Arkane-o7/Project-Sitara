@@ -1,8 +1,9 @@
 import * as T from 'three/webgpu'
 import { local } from './assembly'
 import { Frame } from './coordinates'
+import type {V3} from './pilot'
 
-export type CameraName='director'|'chase'|'tower'|'remote'|'booster'|'onboard'|'map'|'walk'
+export type CameraName='director'|'chase'|'tower'|'remote'|'booster'|'onboard'|'map'|'walk'|'seat'|'left'|'right'
 const axis=new T.Vector3(0,1,0)
 const ease=(x:number)=>T.MathUtils.smoothstep(x,0,1)
 
@@ -11,6 +12,7 @@ export class Cameras {
   map=new T.PerspectiveCamera(41,1,.00000035,10)
   mode:CameraName='director'
   tower=new T.Vector3()
+  sockets!:Record<string,V3>
   yaw=0
   tilt=0
   zoom=1
@@ -101,16 +103,34 @@ export class Cameras {
     const offset=new T.Vector3(-.5,.22,1).normalize()
     const centre=frame.shipPoint([0,0,capsule?36.9:short?30:26.5])
     const pad=frame.ground
-    let aim=centre.clone()
+    let aim=centre.clone(),glance=0
     const lens=capsule?23:short?30:42
     const dirUp=frame.up
     c.up.copy(dirUp)
     switch(this.mode) {
+      case 'seat':case 'left':case 'right': {
+        if(!f.boarded)return false
+        const side=this.mode==='left'?-1:this.mode==='right'?1:0
+        const name=side===-1?'portL':side===1?'portR':'eye'+f.crew
+        const eye=this.sockets[name]
+        c.position.copy(frame.shipPoint(eye))
+        c.up.copy(axis).applyQuaternion(frame.ship)
+        aim=side?frame.shipPoint([eye[0]+side,eye[1],eye[2]]):frame.shipPoint(this.sockets['panel'+f.crew])
+        c.fov=c.aspect<.8?(side?92:82):T.MathUtils.clamp(2*Math.atan((side?.933:.824)/c.aspect)*180/Math.PI,42,76)
+        c.near=.018
+        break
+      }
       case 'walk':
         if(f.boarded)return false
         c.up.copy(axis)
         c.position.copy(pad).add(local(f.access.feet))
-        c.position.y+=1.64
+        {
+          const crouch=T.MathUtils.smoothstep(f.access.travel,.08,.68)
+          const facing=T.MathUtils.smoothstep(-Math.cos(this.yaw),.45,.89)
+          const lower=f.access.feet[2]>37 ? facing*(1-T.MathUtils.smoothstep(f.access.feet[1],2.98,5.99)):0
+          c.position.y+=1.64-1.01*crouch
+          glance=-.803*lower*(1-crouch)
+        }
         aim.copy(c.position)
         aim.z-=2
         c.fov=c.aspect<.8?81:63
@@ -160,12 +180,12 @@ export class Cameras {
         c.fov=65;c.near=.03
         break
     }
-    const mount=this.mode==='walk'||this.mode==='booster' || this.mode==='onboard' || this.mode==='tower' || this.mode==='remote'
+    const mount=['seat','left','right','walk'].includes(this.mode)||this.mode==='booster' || this.mode==='onboard' || this.mode==='tower' || this.mode==='remote'
     const orbit=c.position.clone().sub(aim)
     if(mount) {
       c.lookAt(aim)
       c.rotateY(this.yaw)
-      c.rotateX(this.tilt)
+      c.rotateX(Math.max(-1.48,this.tilt+glance))
       c.fov*=this.zoom
     } else {
       orbit.applyAxisAngle(dirUp,this.yaw)

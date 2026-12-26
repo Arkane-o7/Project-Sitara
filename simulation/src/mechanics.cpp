@@ -58,6 +58,15 @@ Attitude rotate(Attitude a,Vec3 inertia,Vec3 torque,double dt) {
     return a;
 }
 
+// Integral of the local wind over one illustrative spherical layer.
+Vec3 cloudDeck(double time,double surface) {
+    constexpr double height=6000,omega=.041,offset=height*.0004;
+    const double a=time*omega+offset;
+    const double speed=surface*std::exp(-height/11000.);
+    return {-speed*(time+.12*(std::cos(offset)-std::cos(a))/omega),
+            speed*.21*(std::sin(.31*a)-std::sin(.31*offset))/(omega*.31),height};
+}
+
 Vec3 windAt(Vec3 point,double time,double surface) {
     const double h = std::max(0.,point.length()-data::radius);
     if (h > 100000 || surface == 0) return {};

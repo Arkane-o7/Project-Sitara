@@ -7,7 +7,11 @@ export function route(f:Snapshot):[string,string,string?,Command?] {
   if(direction!==0) return [level,direction===1?'Going up. Turn around to face the crew arm.':'Going down to the launch deck.']
   if(zone==='lift')return [level,height>0?'Exit toward the capsule or ride down.':'Turn to face the route back to the capsule.',
     height>0?'Ride down · F':'Ride up · F','use']
-  if(zone==='hatch')return ['At the hatch','Enter the capsule with boarding assistance.','Board crew · F','use']
+  if(zone==='hatch'){
+    if(f.access.door)return ['Access covers',`${f.access.door>0?'Opening':'Closing'} · ${Math.round(f.access.travel*100)}% open`]
+    return f.access.sealed?['At the hatch','Board with assistance or open the covers to work through the checklist.','Board crew · F','use']:
+      ['Passage clear','Enter the capsule and take your seat.','Enter capsule · F','use']
+  }
   if(height>0)return ['Crew access arm','Cross the bridge to the capsule. Hold ↑ to walk or use WASD.']
   return ['Launch deck','Follow the arrows into the lift. Hold ↑ to walk or use WASD.']
 }
@@ -18,7 +22,7 @@ export function walking(cameras:Cameras,pilot:Pilot,send:(key:Command,value?:num
   function drive(){
     const access=pilot.state?.access
     if(!access || pilot.state.paused)return
-    if(access.direction || pilot.state.boarded){last=-1;held.clear();return}
+    if(access.direction || !access.sealed || pilot.state.boarded){last=-1;held.clear();return}
     const delta=(a:string,b:string)=>Number(held.has(a))-Number(held.has(b))
     const dx=delta('d','a'),dy=delta('w','s')
     const move=cameras.mode==='walk'&&(dx||dy)

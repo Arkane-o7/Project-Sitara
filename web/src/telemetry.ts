@@ -2,6 +2,9 @@ import type {Snapshot,FlightEvent,Command} from './pilot'
 const fixed=(n:number,d=1)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})
 const labels:Record<string,string>={
   'lift-start':'Lift departing','lift-arrived':'Lift at landing','ingress-assisted':'Assisted boarding',
+  'hatch-opening':'Opening access covers','hatch-open':'Passage clear','hatch-closing':'Closing covers',
+  'hatch-sealed':'Both covers latched','inner-latched':'Pressure hatch latched','outer-clear':'Outer cover clear',
+  'belt-secured':'Restraint secured','belt-released':'Restraint released','crew-changed':'Seat selected',
   'crew-seated':'Crew seated','cabin-ready':'Cabin ready','count-start':'Count started',
   hold:'Countdown on hold',resume:'Count resumed','arm-moving':'Arm retracting','arm-clear':'Arm clear',
   ignition:'HS200 ignition',release:'Liftoff','core-start':'L110-G ignition','solid-cutoff':'HS200 burnout',
@@ -12,7 +15,10 @@ const labels:Record<string,string>={
   'orbit-certified':'Orbit verified','early-cutoff':'Early upper-stage cutoff','surface-intersection':'Orbit intersects Earth',
   'cutoff-armed':'Upper-stage cutoff scheduled','rate-requested':'Time rate set',paused:'World paused',resumed:'World running'
 }
-export function label(e:FlightEvent){return labels[e.kind]??e.kind.replaceAll('-',' ')}
+export function label(e:FlightEvent){
+  const s=labels[e.kind]??e.kind.replaceAll('-',' ')
+  return e.kind.startsWith('belt-')||e.kind==='crew-changed'?s+' · '+e.value:s
+}
 export function time(t:number) {
   const a=Math.floor(Math.abs(t)), two=(n:number)=>String(n).padStart(2,'0')
   return 'T'+(t<0?'−':'+')+[Math.floor(a/3600),Math.floor(a/60)%60,a%60].map(two).join(':')
@@ -20,7 +26,13 @@ export function time(t:number) {
 export function task(f:Snapshot):[string,string,string?,Command?]{
   switch(f.phase){
     case 'pad':
+      if(f.access.door)return ['Access covers',`${f.access.door>0?'Opening':'Closing'} · ${Math.round(f.access.travel*100)}% open`]
+      if(!f.boarded&&!f.access.sealed)return ['Hatch open','Return to the arm with V to enter.','Close covers','hatch']
       if(!f.boarded)return ['Second launch pad','Bring all three crew members aboard and secure their restraints.','Board crew','board']
+      if(!(f.access.restraints&(1<<(f.crew-1))))return ['Seat 0'+f.crew,'Fasten your restraint before the readiness poll.','Secure belt · B','belt']
+      if(!f.access.sealed)return ['Hatch open','Latch the pressure hatch and close the outer cover.','Close covers · O','hatch']
+      if(f.access.restraints!==7)return f.access.assist?['Crew check','Waiting for the remaining crew to secure their belts.']:
+        ['Loose restraint','Select the unrestrained seat with Q.']
       if(!f.checked)return ['Crew seated','Confirm the cabin is ready for the countdown.','Confirm ready','ready']
       return ['Ready for count','The crew arm will retract during the 60-second count.','Start countdown','count']
     case 'countdown':

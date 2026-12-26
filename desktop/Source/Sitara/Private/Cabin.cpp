@@ -1,0 +1,213 @@
+#include "SitaraMode.h"
+#include "Components/PointLightComponent.h"
+#include "Dom/JsonObject.h"
+#include "Engine/Canvas.h"
+#include "Engine/CanvasRenderTarget2D.h"
+#include "Engine/Engine.h"
+#include "GameFramework/PlayerController.h"
+#include "InputCoreTypes.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "ProceduralMeshComponent.h"
+#include "sitara/api.h"
+
+bool ASitaraMode::LoadCabin()
+{
+    if (Covers.Num()!=2 || !Sockets.Contains(TEXT("CM.portL")) || !Sockets.Contains(TEXT("CM.portR")))
+        return false;
+    for (auto& Pair:Covers) {
+        auto* Body=Meshes.FindRef(Pair.Key).Get();
+        if (!Body) return false;
+        Pair.Value->AttachToComponent(Body,FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+    }
+    auto* Cabin=Meshes[TEXT("CM")].Get();
+    auto* Base=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SitaraGenerated/M_Readout.M_Readout"));
+    if (!Base) return false;
+    Base->EnsureIsComplete();
+    PanelAtlas=UCanvasRenderTarget2D::CreateCanvasRenderTarget2D(this,UCanvasRenderTarget2D::StaticClass(),
+        bLow?1152:1536,bLow?228:304);
+    if (!PanelAtlas) return false;
+    PanelAtlas->ClearColor=FLinearColor(.003f,.012f,.019f,1.f);
+    PanelAtlas->OnCanvasRenderTargetUpdate.AddDynamic(this,&ASitaraMode::PaintInstruments);
+    auto* Surface=UMaterialInstanceDynamic::Create(Base,Display);
+    Surface->SetTextureParameterValue(TEXT("FlightCanvas"),PanelAtlas);
+    Displays=NewObject<UProceduralMeshComponent>(Display);
+    Displays->SetMobility(EComponentMobility::Movable);
+    Displays->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Displays->SetCanEverAffectNavigation(false);
+    Displays->SetCastShadow(false);
+    Displays->SetupAttachment(Cabin);
+    Displays->RegisterComponent();
+    // Rack axes in local NEU. An observer looking south has east at left.
+    const double A=.775;
+    const FVector Up(FMath::Cos(A),0,FMath::Sin(A));
+    const FVector Front(FMath::Sin(A),0,-FMath::Cos(A));
+    const FVector Right(0,-1,0);
+    TArray<FVector> V,N;
+    TArray<FVector2D> UV;
+    TArray<int32> Indices;
+    for (int I=0;I<3;++I) {
+        const FString S=FString::FromInt(I+1);
+        if (!Sockets.Contains(TEXT("CM.eye")+S) || !Sockets.Contains(TEXT("CM.panel")+S)) return false;
+        const FVector Centre=Sockets[TEXT("CM.panel")+S]+1.4*Up+2.58*Front;
+        const int32 Start=V.Num();
+        for (int Y=0;Y<=1;++Y) for (int X=0;X<=1;++X) {
+            V.Add(Centre+Right*((X-.5)*39.25)+Up*((.5-Y)*23.23));
+            N.Add(Front);
+            UV.Add(FVector2D((X+I)/3.,Y));
+        }
+        Indices.Append({Start,Start+1,Start+2,Start+1,Start+3,Start+2});
+    }
+    Displays->CreateMeshSection(0,V,Indices,N,UV,{},{},false);
+    Displays->SetMaterial(0,Surface);
+    for (const int Side:{-1,1}) {
+        auto* Light=NewObject<UPointLightComponent>(Display);
+        Light->SetMobility(EComponentMobility::Movable);
+        Light->SetIntensityUnits(ELightUnits::Candelas);
+        Light->SetIntensity(1.8f);
+        Light->SetAttenuationRadius(183.f);
+        Light->SetLightColor(FLinearColor(.81f,.935f,1.f));
+        Light->SetCastShadows(false);
+        Light->SetupAttachment(Cabin);
+        Light->SetRelativeLocation(FVector(68.,Side*46.,176.));
+        Light->RegisterComponent();
+        CabinLights.Add(Light);
+    }
+    return true;
+}
+
+void ASitaraMode::UpdateCabin()
+{
+    const auto Access=State->GetObjectField(TEXT("access"));
+    for (auto& Pair:Covers) {
+        const auto& Travel=Access->GetArrayField(Pair.Key==TEXT("CM") ? TEXT("inner"):TEXT("outer"));
+        Pair.Value->SetRelativeLocation(FVector(Travel[1]->AsNumber(),Travel[0]->AsNumber(),Travel[2]->AsNumber())*100.);
+        Pair.Value->SetVisibility(Meshes[Pair.Key]->IsVisible());
+    }
+    const bool Inside=!bShowRig && (bInCabin || !Access->GetBoolField(TEXT("sealed")));
+    for (const auto& Light:CabinLights) Light->SetVisibility(Inside);
+    Displays->SetVisibility(Inside);
+    const int64 Now=si_tick(Session);
+    // Keep a single texture for the three screens. Update at 10 Hz of
+    // simulated time or immediately for command and flight events.
+    if (Inside && (LastPanelTick<0 || FMath::Abs(Now-LastPanelTick)>=2 || LastPanelEvent!=LastEvent)) {
+        LastPanelTick=Now;
+        LastPanelEvent=LastEvent;
+        PanelAtlas->FastUpdateResource();
+    }
+}
+
+void ASitaraMode::PaintInstruments(UCanvas* Context,int32 Width,int32 Height)
+{
+    if (!Context || !State) return;
+    const auto Access=State->GetObjectField(TEXT("access"));
+    const int Restraints=static_cast<int>(Access->GetNumberField(TEXT("restraints")));
+    const bool Sealed=Access->GetBoolField(TEXT("sealed"));
+    const bool Active=State->GetBoolField(TEXT("checked"));
+    const bool Frozen=State->GetBoolField(TEXT("paused"));
+    const bool Held=State->GetBoolField(TEXT("hold"));
+    const auto White=FLinearColor(.95f,1.35f,1.52f);
+    const auto Green=FLinearColor(.15f,1.34f,.87f);
+    const auto Amber=FLinearColor(1.62f,.69f,.15f);
+    const auto Muted=FLinearColor(.26f,.51f,.65f);
+    const auto Rail=FLinearColor(.052f,.16f,.22f);
+    const auto Phase=State->GetStringField(TEXT("phase")).ToUpper();
+    const float K=Height/304.f;
+    for (int Station=0;Station<3;++Station) {
+        const double L=Station*Width/3.;
+        auto Point=[L,K](double X,double Y) { return FVector2D(L+K*X,K*Y); };
+        auto Text=[&](int X,int Y,const FString& Line,FLinearColor Ink,double Size=1.55) {
+            Context->K2_DrawText(GEngine->GetMediumFont(),Line,Point(X,Y),FVector2D(K*Size),Ink,0.,
+                FLinearColor::Transparent,FVector2D::ZeroVector,false,false,false);
+        };
+        auto Bar=[&](int X,int Y,int End,FLinearColor Ink,float Thick=2.f) {
+            Context->K2_DrawLine(Point(X,Y),Point(End,Y),K*Thick,Ink);
+        };
+        const bool Focus=Station+1==static_cast<int>(State->GetNumberField(TEXT("crew")));
+        const FString Name=Station==0?TEXT("01    FLIGHT"):Station==1?TEXT("02    CREW"):TEXT("03    VEHICLE");
+        Text(22,13,Name,Focus?Amber:Muted,1.51);
+        Text(290,13,FString::Printf(TEXT("T %+.1f s"),State->GetNumberField(TEXT("met"))),White);
+        Bar(20,54,492,Rail);
+        Bar(20,54,77,Focus?Amber:Muted,4);
+        if (Station==1 || (Phase==TEXT("PAD") && Focus)) {
+            Text(22,70,TEXT("ACCESS"),Muted);
+            Text(223,67,Sealed?TEXT("SEALED"):(Access->GetNumberField(TEXT("door"))==0?
+                TEXT("OPEN"):TEXT("MOVING")),Sealed?Green:Amber,1.9);
+            Text(22,120,TEXT("RESTRAINTS"),Muted);
+            for (int I=0;I<3;++I) {
+                const bool Latched=(Restraints&(1<<I))!=0;
+                Text(222+I*90,117,FString::Printf(TEXT("%d"),I+1),Latched?Green:Amber,1.9);
+                Bar(222+I*90,158,280+I*90,Latched?Green:Amber,5);
+            }
+            Text(22,186,TEXT("POLL"),Muted);
+            Text(223,183,Active?TEXT("READY"):TEXT("PENDING"),Active?Green:Amber,1.9);
+        }
+        else {
+            auto Metric=[&](int Y,const TCHAR* Code,const FString& Value) {
+                Text(22,Y+4,Code,Muted,1.45);
+                Text(204,Y,Value,White,1.92);
+            };
+            if (Station==0) {
+                Metric(67,TEXT("ALT km"),FString::Printf(TEXT("%.3f"),State->GetNumberField(TEXT("altitude"))*.001));
+                Metric(121,TEXT("ECI m/s"),FString::Printf(TEXT("%.1f"),State->GetNumberField(TEXT("speed"))));
+                Metric(175,TEXT("VERT m/s"),FString::Printf(TEXT("%+.1f"),State->GetNumberField(TEXT("vertical"))));
+            } else {
+                Metric(67,TEXT("MASS t"),FString::Printf(TEXT("%.2f"),State->GetNumberField(TEXT("mass"))*.001));
+                Metric(121,TEXT("LOAD g"),FString::Printf(TEXT("%.2f"),State->GetNumberField(TEXT("proper"))/9.80665));
+                Metric(175,TEXT("Q kPa"),FString::Printf(TEXT("%.3f"),State->GetNumberField(TEXT("dynamic"))*.001));
+            }
+        }
+        Bar(20,235,492,Rail);
+        Text(22,250,Frozen?TEXT("PAUSED"):Held?TEXT("HOLD"):Phase,Frozen||Held?Amber:White,1.72);
+        Text(300,252,State->GetNumberField(TEXT("arm"))==1?TEXT("ARM CLEAR"):TEXT("ARM IN"),Muted,1.42);
+    }
+}
+
+void ASitaraMode::Cockpit(FVector& Eye,FVector& Aim,FVector& Horizon,double& Fov)
+{
+    const auto& Transform=Meshes[TEXT("CM")]->GetComponentTransform();
+    const FString Seat=FString::FromInt(static_cast<int>(State->GetNumberField(TEXT("crew"))));
+    const FVector From=Sockets[Port==0?TEXT("CM.eye")+Seat:FString(Port<0?TEXT("CM.portL"):TEXT("CM.portR"))];
+    const FVector Toward=Port==0?Sockets[TEXT("CM.panel")+Seat]-From:FVector(0,100*Port,0);
+    const FRotator Look=Toward.Rotation();
+    Eye=Transform.TransformPosition(From);
+    Aim=Eye+Transform.TransformVectorNoScale(FRotator(FMath::Clamp(Look.Pitch+Nod,-84.,84.),Look.Yaw+Pan,0).Vector())*100.;
+    Horizon=Transform.GetUnitAxis(EAxis::Z);
+    Fov=Port?86.:79.;
+}
+
+void ASitaraMode::CabinInput(APlayerController* PC,float Seconds)
+{
+    auto Pressed=[PC](FKey Key,FKey PadKey) {
+        return PC->WasInputKeyJustPressed(Key) || PC->WasInputKeyJustPressed(PadKey);
+    };
+    if (Pressed(EKeys::O,EKeys::Gamepad_FaceButton_Left)) Issue(SI_HATCH);
+    if (!State->GetBoolField(TEXT("boarded"))) return;
+    if (Pressed(EKeys::B,EKeys::Gamepad_FaceButton_Top)) Issue(SI_RESTRAIN);
+    if (Pressed(EKeys::Q,EKeys::Gamepad_LeftShoulder)) {
+        Issue(SI_CREW,1+static_cast<int>(State->GetNumberField(TEXT("crew")))%3);
+        Pan=Nod=0;
+        Port=0;
+    }
+    if (Pressed(EKeys::X,EKeys::Gamepad_FaceButton_Right)) {
+        bInCabin=!bInCabin || Port!=0;
+        bShowRig=false;
+        Pan=Nod=0;
+        Port=0;
+    }
+    if (Pressed(EKeys::Z,EKeys::Gamepad_DPad_Right)) {
+        bInCabin=true;
+        bShowRig=false;
+        Pan=Nod=0;
+        Port=Port==0?1:Port==1?-1:0;
+    }
+    if (!bInCabin || bShowRig) return;
+    float X=0,Y=0;
+    if (PC->IsInputKeyDown(EKeys::LeftMouseButton)) PC->GetInputMouseDelta(X,Y);
+    const float DX=PC->GetInputAnalogKeyState(EKeys::Gamepad_RightX);
+    const float DY=PC->GetInputAnalogKeyState(EKeys::Gamepad_RightY);
+    Pan=FMath::Clamp(Pan+.16*X+Seconds*82*((PC->IsInputKeyDown(EKeys::Right)?1.:0.)-
+        (PC->IsInputKeyDown(EKeys::Left)?1.:0.)+(FMath::Abs(DX)>.16?DX:0.f)),-135.,135.);
+    Nod=FMath::Clamp(Nod-.16*Y+Seconds*64*((PC->IsInputKeyDown(EKeys::Up)?1.:0.)-
+        (PC->IsInputKeyDown(EKeys::Down)?1.:0.)+(FMath::Abs(DY)>.16?DY:0.f)),-110.,62.);
+    if (PC->WasInputKeyJustPressed(EKeys::Home)) Pan=Nod=0;
+}

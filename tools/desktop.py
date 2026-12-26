@@ -28,6 +28,7 @@ def main():
     parser.add_argument("--rig",action="store_true",help="show the scale rig at startup")
     parser.add_argument("--walk",action="store_true",help="start on the launch deck")
     parser.add_argument("--route",action="store_true",help="exercise the walk and ride with controller events")
+    parser.add_argument("--cabin",action="store_true",help="exercise manual entry, seat and window views")
     args=parser.parse_args()
     mac=sys.platform=="darwin"
     if not mac and sys.platform!="win32":
@@ -39,6 +40,8 @@ def main():
     name="Mac" if mac else "Win64"
     editor=engine/"Binaries"/name/("UnrealEditor.app/Contents/MacOS/UnrealEditor" if mac else "UnrealEditor.exe")
     out=OUT/(("route-low" if args.low else "route") if args.route else "keys" if args.keys else "low" if args.low else "high")
+    if args.cabin:
+        out=OUT/("cabin-low" if args.low else "cabin")
     if args.survey:
         out=OUT/("survey-low" if args.low else "survey")
     if not editor.is_file():
@@ -75,13 +78,13 @@ def main():
         flags.append("-SitaraRig")
     if args.walk:
         flags.append("-SitaraWalk")
-    if not args.probe and not args.keys and not args.route and not args.survey:
+    if not args.probe and not args.keys and not args.route and not args.survey and not args.cabin:
         run(editor,PROJECT,*flags)
         return
     logfile=out/"probe.log"
     start=time.time()-1
     with logfile.open("w") as f:
-        mode="-SitaraSurvey" if args.survey else "-SitaraWalkTest" if args.route else "-SitaraKeys" if args.keys else "-SitaraProbe"
+        mode="-SitaraCabinTest" if args.cabin else "-SitaraSurvey" if args.survey else "-SitaraWalkTest" if args.route else "-SitaraKeys" if args.keys else "-SitaraProbe"
         run(editor,PROJECT,*flags,"-unattended","-NoSound",mode,"-stdout","-FullStdOutLogOutput",
             "-abslog="+str(out/"game.log"),stdout=f,stderr=subprocess.STDOUT)
     if args.survey:
@@ -89,11 +92,11 @@ def main():
         if 'SITARA survey complete' not in log or ': Error:' in log or log.count('SITARA survey=')!=9:
             raise ValueError("Survey failed. Check "+str(logfile))
     else:
-        run(sys.executable,"tests/desktop_route.py" if args.route else "tests/desktop_input.py" if args.keys else "tests/parity.py",logfile)
+        run(sys.executable,"tests/desktop_cabin.py" if args.cabin else "tests/desktop_route.py" if args.route else "tests/desktop_input.py" if args.keys else "tests/parity.py",logfile)
     if args.probe:
         run(sys.executable,"tests/desktop_mesh.py",logfile)
-    for i in (range(9) if args.survey else range(8) if args.route else [0,5,7] if args.keys else range(11)):
-        name=("survey" if args.survey else "route" if args.route else "input" if args.keys else "sitara")+f"-{i:02}.png"
+    for i in (range(18) if args.cabin else range(9) if args.survey else range(8) if args.route else [0,5,7] if args.keys else range(11)):
+        name=("cabin" if args.cabin else "survey" if args.survey else "route" if args.route else "input" if args.keys else "sitara")+f"-{i:02}.png"
         source=ROOT/"desktop/Saved/Screenshots"/name
         if source.stat().st_mtime<start or source.stat().st_size<1000:
             raise ValueError("Stale or invalid capture "+name)

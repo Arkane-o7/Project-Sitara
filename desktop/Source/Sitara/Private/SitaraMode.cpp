@@ -81,7 +81,8 @@ void ASitaraMode::StartPlay()
     bLow=FParse::Param(FCommandLine::Get(),TEXT("SitaraLow"));
     bProbe=FParse::Param(FCommandLine::Get(),TEXT("SitaraProbe"));
     bKeys=FParse::Param(FCommandLine::Get(),TEXT("SitaraKeys"));
-    bWalkProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraWalkTest"));
+    bCabinProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraCabinTest"));
+    bWalkProof=bCabinProof || FParse::Param(FCommandLine::Get(),TEXT("SitaraWalkTest"));
     bSurvey=FParse::Param(FCommandLine::Get(),TEXT("SitaraSurvey"));
     bOnFoot=FParse::Param(FCommandLine::Get(),TEXT("SitaraWalk"));
     bShowRig=bProbe || FParse::Param(FCommandLine::Get(),TEXT("SitaraRig"));
@@ -108,7 +109,7 @@ void ASitaraMode::StartPlay()
     if (auto* Tip=GaugePoint->CreateDynamicMaterialInstance(0))
         Tip->SetVectorParameterValue(TEXT("Color"),FLinearColor(.96f,.36f,.04f));
 
-    if (!LoadLandscape()) {
+    if (!LoadLandscape() || !LoadCabin()) {
         Feedback=TEXT("Missing landscape or materials. Run desktop_data.py and desktop.py --materials.");
         UE_LOG(LogTemp,Error,TEXT("SITARA %s"),*Feedback);
         si_close(Session);
@@ -160,6 +161,18 @@ bool ASitaraMode::Issue(uint32 Action,double Value)
         Fault?SI_INSTRUCTOR:SI_PILOT,Fault?SI_UPPER:(Clock?SI_CLOCK:(Local?SI_SERVICE:SI_CAPSULE)),Action,Value);
     Feedback=Code==SI_OK ? FString() : FString(UTF8_TO_TCHAR(si_message(Code)));
     Sync();
+    if (Code==SI_OK && Action==SI_USE && State->GetBoolField(TEXT("boarded"))
+        && State->GetObjectField(TEXT("access"))->GetBoolField(TEXT("manual"))) {
+        bInCabin=true;
+        bOnFoot=false;
+        Pan=Nod=0;
+        Port=0;
+    }
+    if (Code==SI_INTERLOCK && Action==SI_READY && State->GetBoolField(TEXT("boarded"))) {
+        const auto Access=State->GetObjectField(TEXT("access"));
+        if (!Access->GetBoolField(TEXT("sealed"))) Feedback=TEXT("Readiness blocked. Close both covers first.");
+        else if (Access->GetNumberField(TEXT("restraints"))!=7) Feedback=TEXT("Readiness blocked. Check all three belts.");
+    }
     return Code==SI_OK;
 }
 
@@ -229,6 +242,7 @@ void ASitaraMode::Present()
             Mesh->SetWorldLocationAndRotation(Where+Offset,Spin);
         }
     }
+    UpdateCabin();
     const uint32 Attached=static_cast<uint32>(State->GetNumberField(TEXT("attached")));
     const bool HasCore=(Attached&4)!=0, HasUpper=(Attached&8)!=0;
     const double Height=HasCore?2650.:(HasUpper?3050.:3680.);
@@ -246,8 +260,12 @@ void ASitaraMode::Present()
         Fov=62;
     }
     else if (bOnFoot) {
-        Eye=Pad+Feet+FVector(0,0,164.);
-        Aim=Eye+FRotator(Pitch,Heading,0).Vector()*300.;
+        const double Crouch=FMath::SmoothStep(.08,.68,Access->GetNumberField(TEXT("travel")));
+        const double Facing=FMath::SmoothStep(.45,.89,-FMath::Cos(FMath::DegreesToRadians(Heading)));
+        const double Lower=Feet.Z>3700?Facing*(1.-FMath::SmoothStep(298.,599.,Feet.X)):0.;
+        Eye=Pad+Feet+FVector(0,0,164.-101.*Crouch);
+        const double Angle=FMath::Clamp(Pitch-46.*Lower*(1.-Crouch),-84.,87.);
+        Aim=Eye+FRotator(Angle,Heading,0).Vector()*300.;
         Fov=94;
     }
     else if (View==1) {
@@ -261,6 +279,7 @@ void ASitaraMode::Present()
         Fov=FMath::Clamp(FMath::RadiansToDegrees(2.*FMath::Atan(Span*1.15/FVector::Distance(Aim,Eye)))*Zoom,.05,55.);
     }
     FVector Horizon=(!bShowRig && !bOnFoot && View==0)?Radial:FVector::UpVector;
+    if (bInCabin && !bShowRig) Cockpit(Eye,Aim,Horizon,Fov);
     const FVector Center=Cm(SiteInv.RotateVector(-Position));
     const FVector Sun=Cm(SiteInv.RotateVector(Vec(State,TEXT("sun")))).GetSafeNormal();
     if (bSurvey) SurveyCamera(ProbeFrame/40,Center,Sun,Pad,Eye,Aim,Horizon,Fov);
@@ -277,7 +296,8 @@ void ASitaraMode::Input(float Seconds)
     if (PC->WasInputKeyJustPressed(EKeys::Tab)) bShowHud=!bShowHud;
     if (PC->WasInputKeyJustPressed(EKeys::C) || PC->WasInputKeyJustPressed(EKeys::Gamepad_RightShoulder)) {
         bShowRig=false;
-        View=bOnFoot?0:(View+1)%3;
+        View=(bOnFoot || bInCabin)?0:(View+1)%3;
+        bInCabin=false;
         bOnFoot=false;
     }
     if ((PC->WasInputKeyJustPressed(EKeys::V) || PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right))
@@ -297,8 +317,9 @@ void ASitaraMode::Input(float Seconds)
     if (PC->WasInputKeyJustPressed(EKeys::One)) Issue(SI_RATE,1);
     if (PC->WasInputKeyJustPressed(EKeys::Two)) Issue(SI_RATE,10);
     if (PC->WasInputKeyJustPressed(EKeys::Three)) Issue(SI_RATE,1000);
+    CabinInput(PC,Seconds);
     WalkInput(PC,Seconds);
-    if (bOnFoot && !bShowRig) return;
+    if ((bOnFoot || bInCabin) && !bShowRig) return;
     if (PC->WasInputKeyJustPressed(EKeys::MouseScrollUp)) Zoom=FMath::Max(.22,Zoom*.9);
     if (PC->WasInputKeyJustPressed(EKeys::MouseScrollDown)) Zoom=FMath::Min(4.,Zoom/.9);
     if (PC->IsInputKeyDown(EKeys::Left)) Azimuth-=Seconds*42;
@@ -342,7 +363,7 @@ void ASitaraMode::ExerciseRoute()
     auto* PC=GetWorld()->GetFirstPlayerController();
     auto* Viewport=GetWorld()->GetGameViewport();
     const int Frame=ProbeFrame++;
-    if (!PC || !Viewport || Frame>400) {
+    if (!PC || !Viewport || Frame>(bCabinProof?820:400)) {
         UE_LOG(LogTemp,Error,TEXT("SITARA route aborted"));
         FPlatformMisc::RequestExit(false);
         return;
@@ -360,6 +381,41 @@ void ASitaraMode::ExerciseRoute()
     Hold(EKeys::Two,158);
     Hold(EKeys::One,213);
     Hold(EKeys::W,219,144);
+    if (bCabinProof) {
+        Hold(EKeys::O,374);
+        Hold(EKeys::F,463);
+        Hold(EKeys::Enter,470);
+        Hold(EKeys::B,478);
+        Hold(EKeys::O,485);
+        Hold(EKeys::Q,540);
+        Hold(EKeys::Enter,575);
+        Hold(EKeys::Enter,585);
+        Hold(EKeys::H,594);
+        Hold(EKeys::C,614);
+        Hold(EKeys::Z,635);
+        Hold(EKeys::X,651);
+        Hold(EKeys::Q,664);
+        Hold(EKeys::H,680);
+        Hold(EKeys::Z,724);
+        Hold(EKeys::Z,741);
+        Hold(EKeys::X,757);
+        Hold(EKeys::Q,762);
+        Hold(EKeys::Tab,770);
+        if (Frame==692 || Frame==710 || Frame==775) {
+            const int64 Ticks=Frame==692?1500:Frame==710?4200:175000;
+            si_advance(Session,si_tick(Session)+Ticks,0);
+            Sync();
+        }
+        const int Samples[]={371,402,440,458,475,483,535,571,605,626,644,659,673,704,720,736,752,794};
+        for (int i=0;i<UE_ARRAY_COUNT(Samples);++i) {
+            if (Frame==Samples[i]) CabinCapture(i);
+        }
+        if (Frame==809) {
+            UE_LOG(LogTemp,Display,TEXT("SITARA cabin complete"));
+            FPlatformMisc::RequestExit(false);
+        }
+        return;
+    }
     Hold(EKeys::F,374);
     const int Frames[]={14,92,149,180,216,290,371,383};
     for (int i=0;i<UE_ARRAY_COUNT(Frames);++i) {
@@ -375,6 +431,17 @@ void ASitaraMode::ExerciseRoute()
         UE_LOG(LogTemp,Display,TEXT("SITARA route complete"));
         FPlatformMisc::RequestExit(false);
     }
+}
+
+void ASitaraMode::CabinCapture(int Index)
+{
+    UE_LOG(LogTemp,Display,TEXT("SITARA cabin=%d view=%d port=%d eye=%s inner=%s outer=%s painted=%lld snapshot=%s"),
+        Index,bInCabin,Port,*Camera->GetActorLocation().ToString(),
+        *Covers[TEXT("CM")]->GetRelativeLocation().ToString(),*Covers[TEXT("ES")]->GetRelativeLocation().ToString(),
+        static_cast<long long>(LastPanelTick),*Read(Session,SI_SNAPSHOT));
+    const FString File=FPaths::ProjectSavedDir()/TEXT("Screenshots")/FString::Printf(TEXT("cabin-%02d.png"),Index);
+    IFileManager::Get().MakeDirectory(*FPaths::GetPath(File),true);
+    FScreenshotRequest::RequestScreenshot(File,false,false);
 }
 
 // Inject at the engine input boundary. These actions still have to cross

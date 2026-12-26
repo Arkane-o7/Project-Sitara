@@ -102,7 +102,6 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
     const double Day=FMath::SmoothStep(-.22,.15,SolarAngle);
     const double Air=FMath::Exp(-FMath::Max(0.,State->GetNumberField(TEXT("altitude")))/12000.);
     const double Local=1.-FMath::SmoothStep(220.,1550.,Pad.Size()*.01);
-    const double Seconds=State->GetNumberField(TEXT("world"));
     Sky->SetVisibility(!bShowRig);
     Sky->SetWorldLocation(Eye);
     Ground->SetWorldLocation(Pad);
@@ -116,15 +115,11 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
     Set(TEXT("Observer"),FVector(H*.001,sitara::data::radius*.001,bLow?7.:16.));
     Set(TEXT("Geo"),FVector(sitara::data::latitude,sitara::data::longitude,
         FMath::Max(0.,FMath::Log2(FMath::Max(H,1.)/8000000.))));
-    // UV runs east and south. Integrate the same sinusoidal wind as windAt
-    // at the 6 km representative cloud layer (geographic approximation).
-    constexpr double Omega=.041, Offset=2.4;
-    const double Speed=sitara::data::wind*FMath::Exp(-6000./11000.);
-    const double Time=Seconds*Omega+Offset;
-    const double East=-Speed*(Seconds+.12*(FMath::Cos(Offset)-FMath::Cos(Time))/Omega);
-    const double North=Speed*.21*(FMath::Sin(Time*.31)-FMath::Sin(Offset*.31))/(Omega*.31);
-    const double Span=UE_TWO_PI*(sitara::data::radius+6000.);
-    Set(TEXT("Flow"),FVector(-East/(Span*FMath::Cos(sitara::data::latitude)),2.*North/Span,1.));
+    // UV runs east and south. The cloud deck moves in the core's ENU frame.
+    const auto& Deck=State->GetArrayField(TEXT("cloudDeck"));
+    const double Span=UE_TWO_PI*(sitara::data::radius+Deck[2]->AsNumber());
+    Set(TEXT("Flow"),FVector(-Deck[0]->AsNumber()/(Span*FMath::Cos(sitara::data::latitude)),
+                            2.*Deck[1]->AsNumber()/Span,1.));
     auto Light=[this](int Index,FRotator Facing,FLinearColor Colour,float Intensity) {
         ADirectionalLight* Source=Illumination[Index];
         auto* Component=Source->GetLightComponent();

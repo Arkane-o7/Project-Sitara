@@ -25,6 +25,8 @@ try {
   if(tag==='gl')check.equal(s.backend,'WebGL 2')
   check.equal(s.mode,'assembly')
   check.ok(Math.abs(s.measured.height-53)<1e-5)
+  const cm=s.measured.capsule
+  check.ok(Math.abs(cm.diameter-3.5)<1e-5&&Math.abs(cm.base-36.7)<1e-5&&Math.abs(cm.top-39.7)<1e-5)
   for(const motor of Object.values(s.measured.motors)){
     // Match the binary32 glTF endpoints, not rounded decimal subtraction.
     const exportedHeight=+(Math.fround(22.55)-Math.fround(2.55)).toFixed(6)

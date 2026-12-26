@@ -83,6 +83,14 @@ def paint():
     finish(m)
 
 
+def panel(default):
+    m=graph('M_Readout',True)
+    face=node(m,u.MaterialExpressionTextureSampleParameter2D,-340,40,
+              texture=default,parameter_name='FlightCanvas')
+    output(face,prop.MP_EMISSIVE_COLOR)
+    finish(m)
+
+
 def terrain(site):
     m=graph('M_Site')
     settings(m,blend_mode=u.BlendMode.BLEND_MASKED,opacity_mask_clip_value=.5)
@@ -148,6 +156,7 @@ day=image('T_Day')
 site=image('T_SHAR')
 weather=image('T_Weather',True)
 paint()
+panel(day)
 terrain(site)
 planet(day,weather,site,image('T_Region'))
 u.log('SITARA materials ready')

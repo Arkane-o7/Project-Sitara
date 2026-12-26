@@ -80,7 +80,8 @@ bool ASitaraMode::LoadPack(const FString& Pack)
             if (Value<0 || Value>=static_cast<int32>(V)) return false;
             Indices.Add(Value);
         }
-        auto& Slot=Meshes.FindOrAdd(Id);
+        const bool Cover=Surface==TEXT("hatch") && (Id==TEXT("CM") || Id==TEXT("ES"));
+        auto& Slot=(Cover?Covers:Meshes).FindOrAdd(Id);
         if (!Slot)
         {
             Slot=NewObject<UProceduralMeshComponent>(Display);
@@ -89,6 +90,7 @@ bool ASitaraMode::LoadPack(const FString& Pack)
             Slot->SetCanEverAffectNavigation(false);
             Slot->RegisterComponent();
             Slot->SetWorldLocation(Pivot);
+            if (Pivots.Contains(Id) && !Pivots[Id].Equals(Pivot,.01)) return false;
             Pivots.Add(Id,Pivot);
         }
         else if (!Pivots[Id].Equals(Pivot,.01)) return false;

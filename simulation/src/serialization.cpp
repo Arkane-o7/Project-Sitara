@@ -14,6 +14,8 @@ struct Json {
     template<typename N> void value(N n) {
         if constexpr (std::is_floating_point_v<N>) {
             if (!std::isfinite(n)) throw std::domain_error("Non-finite state");
+            // JSON readers disagree on -0. Canonicalize only at the wire.
+            if (n==0) n=0;
         }
         char buf[64];
         auto c=std::to_chars(buf,buf+sizeof buf,n);
@@ -114,6 +116,11 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     j.put("feet",access.feet); j.put("heading",access.heading);
     j.put("direction",access.direction); j.put("gate",access.gate());
     j.put("zone",f.boarded?"seated":access.zone());
+    j.put("door",access.door); j.put("sealed",access.sealed());
+    j.put("inner",access.cover(false)); j.put("outer",access.cover(true));
+    j.put("travel",static_cast<double>(access.hatch)/(2*Access::stroke));
+    j.put("restraints",access.restraints); j.put("assist",access.assist);
+    j.put("manual",access.manual);
     s+='}';
     j.optional("cutoff",f.options.earlyCutoff>=0,f.options.earlyCutoff);
     j.put("frame","ECI-epoch"); j.put("radius",data::radius);
@@ -123,6 +130,7 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     j.put("sun",sun.direction); j.put("sunAU",sun.distanceAU);
     const double cosine=b.s.r.unit().dot(sun.direction);
     j.put("sunlit",cosine>=0 || b.s.r.cross(sun.direction).length()>data::radius);
+    j.put("cloudDeck",cloudDeck(f.world(),data::wind));
     j.put("wind",r.wind); j.put("rho",r.air.rho); j.put("pressure",r.air.pressure);
     j.optional("temperature",r.air.kelvin>0,r.air.kelvin);
     j.optional("sound",r.air.sound>0,r.air.sound);

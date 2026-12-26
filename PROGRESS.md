@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M1 · Open the access covers and operate three live cockpit stations
+
+Q03, Q05, Q09, Q11, Q12, Q16, Q19, Q20, Q24, Q28. Both Release builds passed 9/9. Mac and WebAssembly, two detail levels and a touch viewport reached orbit with manually operated covers, restraints and poll. Matched Earth-facing windows after fixing a dark render and cloud advection. 111 event-edge samples and cross-loads passed. Storage 52.464 GB counted and 115.14 GB free. [Verification](documentation/m1-ingress.md).
+
 ## 2026-12-27 · M1 · Rebuild the capsule and test both access covers
 
 Q02, Q03, Q10, Q11, Q19. New double shell and three seats measured at both detail levels. Four 65-step sweeps passed after correcting initial collisions. Front photo meets the image targets, rear does not. Both Mac probes and three browser routes passed. Storage 52.334 GB counted and 115.87 GB free. [Verification](documentation/m1-capsule.md).

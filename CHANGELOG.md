@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added manual access and restraint interlocks, three live instrument stations and two windows in both games. Fixed the final approach view, browser twilight, cloud drift and wire handling of signed zero. [Review](documentation/m1-ingress.md).
+
 - Rebuilt the crew module, hatch, shroud access and seat geometry. Added a real triangle sweep and matched comparisons. [Review](documentation/m1-capsule.md).
 
 - Added relief and georeferenced Earth, sunrise, cloud shading and lit hardware to the Mac rehearsal. Both clients use the same pad and beach controls. [Review](documentation/m1-earth.md).

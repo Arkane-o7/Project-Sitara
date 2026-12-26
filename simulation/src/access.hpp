@@ -12,13 +12,25 @@ struct Access {
     Tick elapsed{};
     int direction{};
     bool upstairs{};
+    // Two sequential two-second travels. The shroud cover opens first.
+    static constexpr Tick stroke=ticks(2);
+    static constexpr unsigned seats=7; // one bit per station, starting at the left
+    Tick hatch{}, buckleTimer{};
+    int door{};
+    unsigned restraints{}, assist{};
+    bool manual{};
+    bool sealed() const { return hatch==0 && !door; }
+    bool ready() const { return sealed() && restraints==seats; }
+    Vec3 cover(bool outer) const;
+    int operateDoor(Flight& f);
+    int fasten(Flight& f,unsigned seat);
     double gate() const;
     bool inside() const;
     bool atHatch() const;
     const char* zone() const;
     static bool floor(double x,double y,bool upper);
     int move(double angle);
-    int use(Flight& f);
+    int use(Flight& f,unsigned seat);
     void step(Flight& f);
 };
 }

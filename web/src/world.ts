@@ -6,6 +6,7 @@ import {Frame} from './coordinates'
 import {Cameras,type CameraName} from './cameras'
 import {buildSite} from './site'
 import {createSky} from './sky'
+import {installCabin} from './cabin'
 import {exhaust} from './exhaust'
 import type {Snapshot} from './pilot'
 
@@ -13,7 +14,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   const [{renderer,backend},earth]=await Promise.all([createRenderer(canvas),buildEarth(low)])
   renderer.autoClear=false
   renderer.toneMapping=T.NeutralToneMapping
-  renderer.setClearColor(0x040811,1)
+  renderer.setClearColor(0x000103,1)
   const near=new T.Scene(),far=new T.Scene()
   const sky=createSky()
   const cameras=new Cameras(canvas)
@@ -47,9 +48,11 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     landscape.add(m.pad,site)
     landscape.add(...lamps)
     cameras.tower.copy(local(m.parts.get('SLP')!.sockets.towerCam))
+    cameras.sockets=m.parts.get('CM')!.sockets
+    const cabin=installCabin(m,low)
     const effects=exhaust(m,low)
     near.add(m.ship,landscape,effects.light,effects.plume)
-    return {effects,m}
+    return {effects,m,cabin}
   })
   let model:Awaited<typeof ready>|undefined
   const enter=async()=>{model=await ready}
@@ -59,13 +62,18 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const global=home || cameras.mode==='map'
     marker.visible=!home&&global
     sky.dome.visible=!global
+    // Three's V grows northward. Compensate eastward surface
+    // displacement in longitude using the site latitude.
+    const [east,north,layer]=f.cloudDeck
+    const circumference=2*Math.PI*(f.radius+layer)
+    const cosLat=Math.hypot(f.origin[0],f.origin[1])/Math.hypot(...f.origin)
+    earth.drift.value.set(-east/(circumference*cosLat),-2*north/circumference)
     renderer.clear()
     if(global) {
       if(home)cameras.home(elapsed)
       else cameras.globe(frame)
       earth.root.rotation.set(0,f.rotation,0)
       earth.sun.value.copy(local(f.sun))
-      earth.drift.value.set(-f.world*.0000008-(home?elapsed*.00018:0),0)
       marker.position.copy(local(f.r)).divideScalar(f.radius)
       renderer.render(far,map)
       return
@@ -83,6 +91,8 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     m.objects.get('GATE')!.position.y=m.parts.get('GATE')!.pivot_enu[2]+f.access.feet[2]+1.15*f.access.gate
     lamps[0].position.y=2.03+f.access.feet[2]
     for(const lamp of lamps)lamp.visible=cameras.mode==='walk'
+    // Keep the near end of the bridge from overexposing the shroud.
+    lamps[4].intensity=1.2-.75*f.access.travel
     for(const part of f.parts){
       const object=m.objects.get(part.id)!
       object.visible=part.landed===null
@@ -97,6 +107,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
         if(camera.position.distanceToSquared(object.position)>1e9)object.visible=false
       }
     }
+    model.cabin.update(f,cameras.mode)
     const localSun=frame.light
     const height=(map.position.length()-1)*f.radius
     const sunElevation=map.position.clone().normalize().dot(localSun)
@@ -110,19 +121,23 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     flood.position.set(-52,47,47).add(pad)
     flood.target.position.copy(pad).y+=24
     flood.intensity=(2.6-daylight*1.55)*groundLight
+    const cabinView=['seat','left','right'].includes(cameras.mode)
+    if(cabinView){
+      flood.intensity*=.045
+      ambient.intensity=.5
+    }
     flood.visible=groundLight>0
     horizon.color.set(0x334767).lerp(new T.Color(0x9bc3e2),daylight)
     horizon.density=.00066*Math.exp(-Math.max(height,0)/2200)
     effects.update(f,camera,pad,frame.vector(f.wind))
     earth.root.quaternion.copy(frame.planet)
     earth.sun.value.copy(localSun)
-    earth.drift.value.set(-f.world*.0000008,0)
     sky.move(map,height,localSun,1)
     renderer.render(far,map)
     renderer.clear(false,true,false)
     renderer.render(near,camera)
   }
   function position(id:string){return model?.m.objects.get(id)?.getWorldPosition(new T.Vector3()).toArray()}
-  return {renderer,backend,enter,draw,set,cameras,position}
+  return {renderer,backend,enter,draw,set,cameras,position,cabin:()=>model?.cabin.report()}
 }
 export type World=Awaited<ReturnType<typeof openWorld>>

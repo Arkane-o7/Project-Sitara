@@ -12,10 +12,11 @@ export interface Snapshot extends Rigid {
   cause:string;epoch:number;world:number;met:number;countdown:number;paused:boolean;hold:boolean
   rate:number;requested:number;limit:number;boarded:boolean;checked:boolean;polled:boolean;arm:number
   role:number;crew:number;authority:number;cutoff:number|null
-  access:{feet:V3;heading:number;direction:number;gate:number;zone:string}
+  access:{feet:V3;heading:number;direction:number;gate:number;zone:string
+    door:number;sealed:boolean;inner:V3;outer:V3;travel:number;restraints:number;assist:number;manual:boolean}
   frame:'ECI-epoch';radius:number;rotation:number;site:Quat;origin:V3
   sun:V3;sunAU:number;sunlit:boolean
-  wind:V3;rho:number;pressure:number;temperature:number|null;sound:number|null
+  cloudDeck:V3;wind:V3;rho:number;pressure:number;temperature:number|null;sound:number|null
   attached:number;com:V3;inertia:V3;mass:number;relative:V3;thrust:number;firing:number
   altitude:number;speed:number;vertical:number;elevation:number;proper:number;dynamic:number
   mach:number|null;peakQ:number;peakG:number;peakTick:string|null;energy:number;eccentricity:number
@@ -26,7 +27,7 @@ export interface Snapshot extends Rigid {
 export type FlightEvent={index:number;tick:string;kind:string;parts:number;before:string;after:string;value:number}
 type Reply={result:number;message:string;state:Snapshot;events:FlightEvent[];save?:string}
 export const actions={
-  board:1,ready:2,count:3,hold:4,release:5,scrub:6,pause:7,resume:8,rate:9,cutoff:10,role:11,crew:13,walk:14,use:15
+  board:1,ready:2,count:3,hold:4,release:5,scrub:6,pause:7,resume:8,rate:9,cutoff:10,role:11,crew:13,walk:14,use:15,hatch:16,belt:17
 } as const
 export type Command=keyof typeof actions
 

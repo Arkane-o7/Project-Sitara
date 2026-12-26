@@ -1,0 +1,109 @@
+import * as T from 'three/webgpu'
+import {local,type Assembly} from './assembly'
+import type {Snapshot} from './pilot'
+import type {CameraName} from './cameras'
+
+// One canvas atlas for three instrument stations. No client-side counters.
+function layout(g:CanvasRenderingContext2D,f:Snapshot){
+  const a=f.access
+  const pale='#e6f4ff',muted='#97becf',accent='#ffb557',green='#78f1c0'
+  g.fillStyle='#061420'
+  g.fillRect(0,0,1536,304)
+  for(let i=0;i<3;i++){
+    const x=512*i
+    const draw=(u:number,v:number,message:string,ink=pale,size=24)=>{
+      g.fillStyle=ink
+      g.font='600 '+size+'px ui-monospace, Menlo, monospace'
+      g.fillText(message,x+u,v)
+    }
+    const bar=(u:number,v:number,w:number,c:string,h=2)=>{
+      g.fillStyle=c
+      g.fillRect(x+u,v,w,h)
+    }
+    const focused=i+1===f.crew
+    draw(20,37,['01   FLIGHT','02   CREW','03   VEHICLE'][i],focused?accent:muted)
+    draw(297,37,'T '+(f.met>=0?'+':'')+f.met.toFixed(1)+' s')
+    bar(20,54,472,'#345465')
+    bar(20,53,57,focused?accent:muted,5)
+    if(i===1||(f.phase==='pad'&&focused)){
+      draw(20,98,'ACCESS',muted)
+      draw(227,98,a.sealed?'SEALED':a.door?'MOVING':'OPEN',a.sealed?green:accent,31)
+      draw(20,149,'RESTRAINTS',muted)
+      for(let k=0;k<3;k++){
+        const colour=a.restraints&(1<<k)?green:accent
+        draw(227+k*90,149,''+(k+1),colour,31)
+        bar(227+k*90,158,55,colour,5)
+      }
+      draw(20,210,'POLL',muted)
+      draw(227,210,f.checked?'READY':'PENDING',f.checked?green:accent,31)
+    }else{
+      const data=i===0?
+        [['ALT km',(f.altitude/1000).toFixed(3)],['ECI m/s',f.speed.toFixed(1)],['VERT m/s',f.vertical.toFixed(1)]]:
+        [['MASS t',(f.mass/1000).toFixed(2)],['LOAD g',(f.proper/9.80665).toFixed(2)],['Q kPa',(f.dynamic/1000).toFixed(3)]]
+      data.forEach(([title,value],j)=>{
+        draw(20,98+j*54,title,muted)
+        draw(204,98+j*54,value,pale,33)
+      })
+    }
+    bar(20,235,472,'#345465')
+    draw(20,278,f.paused?'PAUSED':f.hold?'HOLD':f.phase.toUpperCase(),f.paused||f.hold?accent:pale,25)
+    draw(310,278,f.arm===1?'ARM CLEAR':'ARM IN',muted,22)
+  }
+}
+
+export function installCabin(m:Assembly,low:boolean){
+  const cm=m.objects.get('CM')!,es=m.objects.get('ES')!
+  const part=m.parts.get('CM')!
+  const pivot=local(part.pivot_enu)
+  const plate=(body:T.Object3D)=>{
+    const list=body.children.filter(child=>child.userData.surface==='hatch')
+    if(list.length!==1)throw Error('Missing access cover for '+body.userData.part)
+    return list[0]
+  }
+  const inner=plate(cm),outer=plate(es)
+  const cabin=new T.Group()
+  cm.add(cabin)
+  const atlas=document.createElement('canvas')
+  const scale=low?.75:1
+  atlas.width=1536*scale
+  atlas.height=304*scale
+  const g=atlas.getContext('2d',{alpha:false})!
+  g.scale(scale,scale)
+  const texture=new T.CanvasTexture(atlas)
+  texture.colorSpace=T.SRGBColorSpace
+  texture.generateMipmaps=false
+  texture.minFilter=T.LinearFilter
+  const paint=new T.MeshBasicMaterial({map:texture,toneMapped:false,fog:false})
+  const s=Math.sin(.775),c=Math.cos(.775)
+  const up=new T.Vector3(0,s,-c),normal=new T.Vector3(0,-c,-s)
+  const axes=new T.Matrix4().makeBasis(new T.Vector3(-1,0,0),up,normal)
+  for(let i=0;i<3;i++){
+    const geo=new T.PlaneGeometry(.3925,.2323)
+    const uv=geo.attributes.uv
+    for(let k=0;k<uv.count;k++)uv.setX(k,(uv.getX(k)+i)/3)
+    const monitor=new T.Mesh(geo,paint)
+    monitor.position.copy(local(part.sockets['panel'+(i+1)])).sub(pivot)
+      .addScaledVector(up,.014).addScaledVector(normal,.0258)
+    monitor.quaternion.setFromRotationMatrix(axes)
+    cabin.add(monitor)
+  }
+  for(const side of [-1,1]){
+    const source=new T.PointLight(0xe1f7ff,1.05,1.83)
+    source.position.copy(local([side*.46,.68,1.76]))
+    cabin.add(source)
+  }
+  let painted=-1,event=-1
+  function update(f:Snapshot,view:CameraName){
+    inner.position.copy(local(f.access.inner))
+    outer.position.copy(local(f.access.outer))
+    cabin.visible=['seat','left','right'].includes(view)||!f.access.sealed
+    if(cabin.visible && (painted<0||Math.abs(Number(f.tick)-painted)>=2||event!==f.events)){
+      layout(g,f)
+      texture.needsUpdate=true
+      painted=Number(f.tick)
+      event=f.events
+    }
+  }
+  const report=()=>({painted,inner:inner.position.toArray(),outer:outer.position.toArray(),active:cabin.visible})
+  return {update,report}
+}

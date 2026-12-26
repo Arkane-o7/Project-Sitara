@@ -148,3 +148,25 @@ h2{font-size:24px;letter-spacing:-.025em;font-weight:500;margin:0}
  #rateNote{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#openCover{display:block;width:100%;margin-top:8px}
+#cabin{position:absolute;left:var(--x);top:calc(var(--y) + 80px);padding:15px 18px;
+ background:#061421e6;width:212px;border-top:2px solid var(--amber);font-size:14px;line-height:1.48}
+#station{margin:0 0 6px;color:var(--amber);letter-spacing:.09em}
+#cabin button{display:block;margin-top:7px;width:100%;min-height:40px;padding:0 4px}
+#procedure,#cabin{overflow:auto;max-height:calc(100dvh - var(--y)*2 - 169px);pointer-events:auto}
+@media(max-width:850px){
+ #cabin{padding:10px;width:176px;font-size:12px}
+ #cabin button{font-size:12px}
+}
+@media(max-width:600px) and (orientation:portrait){
+ #cabin{display:flex;flex-wrap:wrap;gap:5px;top:calc(var(--y) + 63px);width:calc(100% - 2*var(--x))}
+ #station,#viewNote{width:100%;margin:0}
+ #cabin button{flex:1;margin-top:1px}
+ #hud #cabin button{font-size:12px;padding:0 3px}
+ #procedure{max-height:36dvh}
+}
+@media(max-height:570px){
+ #cabin{top:68px}
+ #procedure,#cabin{max-height:calc(100dvh - 140px)}
+}

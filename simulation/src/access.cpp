@@ -9,6 +9,31 @@ double smooth(double u) {
 }
 }
 
+Vec3 Access::cover(bool outer) const {
+    // The first quarter unseats a cover before any transverse travel.
+    // Inverse movement seats the panel only after the bore is covered.
+    const double t=static_cast<double>(hatch-(outer?0:stroke))/stroke;
+    return {(outer?1.12:.86)*smooth((t-.25)/.75),(outer?.115:.186)*smooth(t*4.),0};
+}
+
+int Access::operateDoor(Flight& f) {
+    if (door || direction || f.checked || f.phase!=Phase::Pad || (!f.boarded && !atHatch()))
+        return SI_INTERLOCK;
+    heading=-1;
+    door=hatch ? -1 : 1;
+    f.mark(door==1?"hatch-opening":"hatch-closing",bit(ES)|bit(CM));
+    return SI_OK;
+}
+
+int Access::fasten(Flight& f,unsigned seat) {
+    if (!f.boarded || f.checked || f.phase!=Phase::Pad) return SI_INTERLOCK;
+    const unsigned flag=1u<<(seat-1);
+    assist&=~flag;
+    restraints^=flag;
+    f.mark((restraints&flag)?"belt-secured":"belt-released",bit(CM),seat);
+    return SI_OK;
+}
+
 double Access::gate() const {
     if (!direction) return 1;
     return smooth(1.-static_cast<double>(std::min(elapsed,cycle-elapsed))/doors);
@@ -50,13 +75,13 @@ bool Access::floor(double x,double y,bool upper) {
 
 int Access::move(double angle) {
     if (angle!=-1 && (angle<0 || angle>=360)) return SI_INVALID;
-    if (direction && angle!=-1) return SI_INTERLOCK;
+    if ((direction || !sealed()) && angle!=-1) return SI_INTERLOCK;
     heading=angle;
     return SI_OK;
 }
 
-int Access::use(Flight& f) {
-    if (direction) return SI_INTERLOCK;
+int Access::use(Flight& f,unsigned seat) {
+    if (direction || door) return SI_INTERLOCK;
     if (inside()) {
         heading=-1;
         direction=upstairs?-1:1;
@@ -66,13 +91,39 @@ int Access::use(Flight& f) {
     }
     if (atHatch()) {
         heading=-1;
-        f.mark("ingress-assisted",bit(CM));
+        manual=hatch==2*stroke;
+        if (manual) {
+            assist=seats^(1u<<(seat-1));
+            buckleTimer=0;
+        } else {
+            restraints=seats;
+            f.mark("ingress-assisted",bit(CM));
+        }
         return f.board()?SI_OK:SI_INTERLOCK;
     }
     return SI_INTERLOCK;
 }
 
 void Access::step(Flight& f) {
+    if (door) {
+        hatch+=door;
+        if (hatch==stroke) f.mark(door>0?"outer-clear":"inner-latched",door>0?bit(ES):bit(CM));
+        if (!hatch || hatch==2*stroke) {
+            door=0;
+            f.mark(hatch?"hatch-open":"hatch-sealed",bit(ES)|bit(CM));
+        }
+    }
+    if (f.boarded) {
+        // Unselected seats follow a simple deterministic buckle routine.
+        // A manual change removes that seat from the queue.
+        if (assist && ++buckleTimer==ticks(2)) {
+            buckleTimer=0;
+            unsigned seat=1;
+            while (!(assist & (1u<<(seat-1)))) ++seat;
+            fasten(f,seat);
+        }
+        return;
+    }
     if (direction) {
         ++elapsed;
         const auto blend=smooth(static_cast<double>(elapsed-doors)/travel);

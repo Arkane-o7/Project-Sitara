@@ -31,6 +31,8 @@ export async function buildEarth(low: boolean) {
   const facing = dot(view,n).clamp(0,1)
   const light = dot(n,sun)
   const scatter = smoothstep(-.17,.23,light)
+  const twilight=smoothstep(-.32,-.035,light).mul(float(1).sub(smoothstep(-.06,.16,light)))
+  const air=vec3(.017,.026,.065).mul(twilight).mul(facing.mul(.32).add(.68))
   const dayMix = smoothstep(-.06,.18,light)
   const terminator = smoothstep(-.065,.04,light)
   const shadowUv = uv().add(drift).add(vec2(.0015,.00065).mul(float(1).sub(dayMix.mul(.75))))
@@ -47,16 +49,28 @@ export async function buildEarth(low: boolean) {
   const haze = vec3(.087,.293,.69).mul(slant.mul(.73).add(.075)).mul(scatter)
   const airglow = vec3(.019,.07,.17).mul(pow(float(1).sub(facing),6)).mul(scatter)
   const rock = new T.MeshBasicNodeMaterial()
-  rock.colorNode = diffuse.add(emissive).add(surface.mul(.018)).add(haze)
+  const indirect=vec3(.035,.058,.135).mul(smoothstep(-.32,-.035,light)).add(.008)
+  rock.colorNode = diffuse.add(emissive).add(surface.mul(indirect)).add(haze).add(air)
     .add(glint.mul(vec3(.72,.53,.3))).add(airglow)
   root.add(new T.Mesh(globe,rock))
 
   const weather = new T.MeshBasicNodeMaterial({ transparent:true, depthWrite:false })
-  const cover = texture(density,uv().add(drift)).r.pow(1.45).mul(.74)
-  weather.colorNode = vec3(.73,.8,.87).mul(twilit).mul(daylight.mul(.75).add(.006)).add(haze)
-  weather.opacityNode = cover.mul(.91)
+  const flow=uv().add(drift)
+  const sheet=texture(density,flow).r
+  function grain(a:number,b:number){
+    const st=flow.mul(vec2(a,b)).fract()
+    return texture(density,vec2(st.x,st.y.mul(2).sub(1).abs().oneMinus())).r
+  }
+  const detail=grain(13,7),fine=grain(107,54)
+  const cover=sheet.mul(1.02).add(detail.sub(.49).mul(.63)).add(fine.sub(.48).mul(.42)).clamp(0,1)
+  const cloudDay=smoothstep(-.096,.23,light)
+  const overcast=mix(vec3(.023,.033,.094),vec3(.25,.38,.63),cloudDay)
+  const solar=mix(vec3(1,.32,.12),vec3(1,.98,.94),cloudDay)
+    .mul(smoothstep(-.065,.06,light)).mul(max(light,0).mul(1.3).add(.22))
+  weather.colorNode=overcast.add(solar).mul(detail.mul(.48).add(fine.mul(.24)).add(.59)).add(haze).add(air)
+  weather.opacityNode=cover.mul(.95).mul(smoothstep(.03,.12,facing))
   const clouds = new T.Mesh(globe,weather)
-  clouds.scale.setScalar(1.0017)
+  clouds.scale.setScalar(1+6000/6378136.6)
   clouds.renderOrder=1
   root.add(clouds)
 

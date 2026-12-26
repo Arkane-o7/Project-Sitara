@@ -6,4 +6,4 @@ Run `python3 tools/desktop.py` for the Mac game. Run `npm --prefix web run previ
 
 ## Now
 
-M1 B. Attach the hatch and restraint procedure to the C++ clock, show the cabin and its instruments in both clients and aim the final approach toward the hatch. Then inspection, local environment, connected countdown, launch and the four M1 demonstrations. See [verification](documentation/m1-capsule.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+Continue M1 step C with shared cap generation and tests of section topology, then inspection on the live desktop and web assemblies. Recheck service release, wind and local scenery. Continue the connected desk, launch, orbital map, director and all M1 demonstrations. See [verification](documentation/m1-ingress.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
