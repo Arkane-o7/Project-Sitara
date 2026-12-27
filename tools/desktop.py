@@ -42,6 +42,7 @@ def main():
     parser.add_argument("--demo",choices=("visit","manual","hold","arc","watch","systems","radio","attitude","return"),help="run a controller demonstration in isolation")
     parser.add_argument("--cadence",type=int,choices=(30,60,144),help="fixed input clock in Hz, independent of measured frame time")
     parser.add_argument("--measure",type=int,choices=(1,2,3),help="time a demonstration without requesting screenshots")
+    parser.add_argument("--descent-test",action="store_true",help="check fabric geometry on a live daylight return")
     parser.add_argument("--title-test",action="store_true",help="exercise title navigation, inspecting and resuming")
     parser.add_argument("--replay-test",action="store_true",help="review the ascent, inspect at separation and fly a different outcome")
     parser.add_argument("--files-test",action="store_true",help="check recording, restart and restore in an isolated test library")
@@ -84,8 +85,8 @@ def main():
     if args.camera_test:
         plan="directed" if args.directed else "manual"
         out=OUT/(plan+("-low" if args.low else ""))
-    if args.title_test:
-        out=OUT/("title"+("-low" if args.low else "")+("-"+args.size if args.size!="1280x720" else ""))
+    if args.descent_test or args.title_test:
+        out=OUT/(("descent" if args.descent_test else "title")+("-low" if args.low else "")+("-"+args.size if args.size!="1280x720" else ""))
     if args.replay_test:
         out=OUT/("replay-low" if args.low else "replay")
     if args.files_test:
@@ -100,11 +101,11 @@ def main():
         out=OUT/("sound-low" if args.low else "sound")
     if (args.measure or args.cadence) and not args.demo:
         parser.error("Select a --demo for cadence or measurement.")
-    if args.offscreen and not (args.demo or args.title_test):
-        parser.error("Select a --demo or --title-test for offscreen capture.")
+    if args.offscreen and not (args.demo or args.title_test or args.descent_test):
+        parser.error("Select --demo, --descent-test or --title-test for offscreen capture.")
     if args.demo:
         if any((args.pad,args.walk,args.rig,args.study,args.directed,args.camera_test,args.probe,args.keys,
-                args.title_test,args.inspect,args.route,args.cabin,args.control,args.replay_test,args.track,
+                args.descent_test,args.title_test,args.inspect,args.route,args.cabin,args.control,args.replay_test,args.track,
                 args.map_test,args.files_test,args.sound,args.survey,args.launch,args.build,args.materials)):
             parser.error("Run each demonstration separately from other tests.")
         cadence=args.cadence or (60 if args.demo in ('manual','hold','watch') else 30)
@@ -146,6 +147,7 @@ def main():
             parser.error("Run python3 tools/desktop_data.py before building materials.")
         run(editor,PROJECT,"-run=pythonscript","-script="+str(recipe),"-unattended","-NoSound",
             "-nop4","-AllowCommandletRendering","-NoLiveCoding","-stdout","-FullStdOutLogOutput",
+            *(["-RenderOffScreen","-MetalOffscreenOnly"] if mac else []),
             "-abslog="+str(OUT/"materials.log"))
         return
     flags=["-game","-windowed",f"-ResX={width}",f"-ResY={height}","-NoLiveCoding","-NoScreenMessages","-nosplash"]
@@ -181,7 +183,7 @@ def main():
         flags.append("-SitaraStudy")
     if (args.mute or args.demo) and not args.sound:
         flags.append("-SitaraMute")
-    if not any((args.probe,args.keys,args.route,args.survey,args.cabin,args.inspect,args.launch,args.sound,args.control,args.track,args.map_test,args.files_test,args.replay_test,args.title_test,args.camera_test,args.demo)):
+    if not any((args.probe,args.keys,args.route,args.survey,args.cabin,args.inspect,args.launch,args.sound,args.control,args.track,args.map_test,args.files_test,args.replay_test,args.title_test,args.descent_test,args.camera_test,args.demo)):
         run(*command,*flags)
         return
     if args.packaged:
@@ -221,12 +223,12 @@ def main():
             run(sys.executable,"tests/director.py","prepare",script,plan)
             shots=sum(line.endswith(' 1') for line in script.read_text().splitlines())
             mode="-SitaraCameraTest"
-        if args.replay_test or args.title_test:
+        if args.replay_test or args.title_test or args.descent_test:
             identity=uuid.uuid4().hex
             recordings=captures/identity
             recordings.mkdir(parents=True)
             mode="-SitaraFilesTest="+identity
-            flags.append("-SitaraTitleTest" if args.title_test else "-SitaraReplayTest")
+            flags.append("-SitaraDescentTest" if args.descent_test else "-SitaraTitleTest" if args.title_test else "-SitaraReplayTest")
         if args.files_test:
             identity=uuid.uuid4().hex
             recordings=captures/identity
@@ -273,8 +275,8 @@ def main():
         run(sys.executable,"tests/desktop_audio.py",logfile)
     elif args.camera_test:
         run(sys.executable,"tests/director.py","check",out,plan)
-    elif args.files_test or args.replay_test or args.title_test:
-        suite,count=('files',48) if args.files_test else ('replay',50) if args.replay_test else ('title',70)
+    elif args.files_test or args.replay_test or args.title_test or args.descent_test:
+        suite,count=('descent',20) if args.descent_test else ('files',48) if args.files_test else ('replay',50) if args.replay_test else ('title',70)
         for i in range(count):
             raw=captures/f"{suite}-{i:02}.json"
             if raw.stat().st_mtime<start:
@@ -310,7 +312,7 @@ def main():
         run(sys.executable,"tests/desktop_mesh.py",logfile)
     prefix,frames=next((name,order) for enabled,name,order in (
         (args.camera_test,"camera",range(shots if args.camera_test else 0)),
-        (args.title_test,"title",range(70)),(args.replay_test,"replay",range(50)),(args.files_test,"files",range(48)),(args.map_test,"orbit",range(24)),(args.track,"track",range(31)),(args.control,"desk",range(19)),(args.sound,"sound",range(6)),(args.launch,"launch",range(20)),(args.inspect,"inspect",range(42)),(args.cabin,"cabin",range(18)),(args.survey,"survey",range(9)),
+        (args.descent_test,"descent",range(20)),(args.title_test,"title",range(70)),(args.replay_test,"replay",range(50)),(args.files_test,"files",range(48)),(args.map_test,"orbit",range(24)),(args.track,"track",range(31)),(args.control,"desk",range(19)),(args.sound,"sound",range(6)),(args.launch,"launch",range(20)),(args.inspect,"inspect",range(42)),(args.cabin,"cabin",range(18)),(args.survey,"survey",range(9)),
         (args.route,"route",range(8)),(args.keys,"input",[0,5,7,29]),(True,"sitara",range(16))) if enabled)
     for i in frames:
         name=prefix+f"-{i:02}.png"

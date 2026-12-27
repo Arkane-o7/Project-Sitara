@@ -1,0 +1,255 @@
+#include "sitara/fabric.h"
+#include "sitara/rig.hpp"
+#include <array>
+#include <new>
+#include <vector>
+
+namespace {
+using namespace sitara;
+constexpr Vec3 bone{.82,.77,.638}, webbing{.456,.396,.265}, slate{.072,.064,.061};
+constexpr Vec3 vermilion{.86,.075,.017}, jade{.055,.245,.18};
+Vec3 triple(const double* v) {return {v[0],v[1],v[2]};}
+Vec3 unit(Vec3 v,Vec3 fallback) {return v.dot(v)<1e-14 ? fallback : v.unit();}
+
+struct Mesh {
+    std::vector<float> vertices;
+    std::vector<uint32_t> indices;
+    void reset(){vertices.clear();indices.clear();}
+    uint32_t size() const{return uint32_t(vertices.size()/SI_RIG_STRIDE);}
+    void point(Vec3 p,Vec3 n,Vec3 ink,double coverage=1) {
+        const float src[]={float(p.x),float(p.y),float(p.z),float(n.x),float(n.y),
+                           float(n.z),float(ink.x),float(ink.y),float(ink.z),float(coverage)};
+        vertices.insert(vertices.end(),src,src+SI_RIG_STRIDE);
+    }
+    void panel(uint32_t a,uint32_t b,uint32_t c,uint32_t d) {
+        const uint32_t t[]={a,b,c,c,d,a};
+        indices.insert(indices.end(),t,t+6);
+    }
+};
+struct Frame {
+    Vec3 x,y,z;
+    explicit Frame(Vec3 axis):z(axis) {
+        x=unit((std::abs(axis.x)<.985?X:Y)-axis*(std::abs(axis.x)<.985?axis.x:axis.y),Y);
+        y=z.cross(x);
+    }
+    Vec3 direction(double t) const{return x*std::cos(t)+y*std::sin(t);}
+};
+} // namespace
+
+struct si_fabric {
+    std::array<double,SI_RIG_INPUT> input{};
+    Mesh sheets[2];
+    Vec3 eye,up;
+    double pixel{};
+    bool low{};
+
+    // Screen-aligned tape. Widen a thin thread to one pixel and reduce its
+    // coverage proportionally. The segment endpoints stay in world space.
+    void line(Vec3 a,Vec3 b,double diameter,Vec3 ink,double upper=1.) {
+        auto& mesh=sheets[1];
+        const Vec3 axis=b-a, lateral=axis.cross(eye-a);
+        if(lateral.dot(lateral)<1e-18) return;
+        const Vec3 right=lateral.unit(), n=right.cross(axis).unit();
+        const auto corner=[&](Vec3 p,double s,double light=1.){
+            const double width=std::max(diameter,(p-eye).length()*pixel*1.25);
+            mesh.point(p+right*(width*s),n,ink*light,std::min(1.,diameter/width));
+        };
+        const auto base=mesh.size();
+        corner(a,-.5);corner(b,-.5,upper);corner(b,.5,upper);corner(a,.5);
+        mesh.panel(base,base+1,base+2,base+3);
+    }
+
+    // Six radial ribs, recessed sectors and raised rim of the protective cap.
+    // Its motion is a simulated point mass. Its face follows the two leaders.
+    void cover(Vec3 centre,Vec3 axis) {
+        const Frame frame(axis);
+        auto& mesh=sheets[0];
+        // The retained 0.497 m collar reaches z=39.700. Hollow the
+        // underside and step the rim outside the recovered CM shoulder.
+        constexpr double profile[][2]={{.002,.232},{.36,.226},{.536,.218},{.94,-.084},
+                                        {.966,-.065},{1.010,-.117},{.967,-.125},{.526,.206},{.002,.207}};
+        const int count=low?36:72;
+        for(int i=0;i<count;++i) {
+            const Vec3 a=frame.direction(tau*i/count), b=frame.direction(tau*(i+1)/count);
+            for(int j=1;j<9;j++) {
+                const Vec3 c=(j==3||j==7) && i%(count/6)!=0 ? slate : bone*.73;
+                const double r0=profile[j-1][0], r1=profile[j][0], h0=profile[j-1][1], h1=profile[j][1];
+                const auto normal=(axis*(r1-r0)+(a+b)*(.5*(h0-h1))).unit();
+                const auto base=mesh.size();
+                mesh.point(centre+a*r0+axis*h0,normal,c);
+                mesh.point(centre+a*r1+axis*h1,normal,c);
+                mesh.point(centre+b*r1+axis*h1,normal,c);
+                mesh.point(centre+b*r0+axis*h0,normal,c);
+                mesh.panel(base,base+1,base+2,base+3);
+            }
+        }
+    }
+
+    void canopy(unsigned id,Vec3 centre,Vec3 root,double fill,bool attached,double released) {
+        const auto group=canopyGroup(id);
+        const bool main=group==Mains, ribbon=group==Drogues;
+        const auto length=data::tether[group];
+        const double open=std::sqrt(fill);
+        const double r=std::max(main?.14:.072,.5*data::chute_size[group]*data::chord_ratio[group]*open);
+        const double span=(centre-root).length();
+        const Vec3 axis=attached?unit(centre-root,up):
+            unit(unit(centre,up)*std::exp(-released*1.3)+up*(1.-std::exp(-released*1.3)),up);
+        const Frame frame(axis);
+        // The core supplies projected area. Reefing produces a longer and
+        // narrower profile. Below line stretch show the deployment bag.
+        const double depth=.795*r+(main?.98:.31)*std::pow(1.-open,2.);
+        const double angle=1.36;
+        const double slack=1.-std::exp(-released*1.6);
+        const double sag=attached?std::clamp(1.-span/length,0.,1.):slack;
+        if(!attached) {
+            // The free end leaves the cluster near the original bridle.
+            // Never jump a substantial fraction of the tether on the cut tick.
+            const double available=std::max(0.,span-data::rig_height-.045);
+            root=centre-axis*std::min(length*(1.01-.18*slack),available*(1.-.15*slack));
+        }
+        const Vec3 bend=(frame.x*.5-up*.25)*(sag*std::min(span,length)*.2);
+        const Vec3 riser=root+(centre-root)*(main?.19:.21)+bend*.6;
+        const double width=main?.076:.051;
+        const auto section=[&](double t) {return root+(riser-root)*t;};
+        line(root,section(.30),width,webbing);
+        line(section(.30),section(.34),width*1.12,slate);
+        line(section(.34),section(.89),width,bone);
+        line(section(.89),section(.943),width*1.18,slate);
+        line(section(.943),riser,width*.85,webbing);
+
+        auto& mesh=sheets[0];
+        const bool packed=fill<.0001;
+        const int gores=packed?12:main?80:ribbon?28:20;
+        const int slices=low?2:main?4:3;
+        const int rows=packed?4:ribbon?(low?8:14):main?(low?8:16):(low?5:9);
+        const double turn=id*.346;
+        for (int k=0;k<gores;k++) {
+            const double a=turn+tau*k/gores;
+            const Vec3 radial=frame.direction(a);
+            const Vec3 edge=centre+radial*r-axis*(.56*depth);
+            // The centre of pressure and the attachment are authoritative.
+            // A slack fan bows with excess line, and detaches from the hull.
+            const Vec3 split=riser+(edge-riser)*.23+bend*.4;
+            if(!packed || k%3==0) {
+                const double thread=main?.0085:.007;
+                if(sag>.04 || !low) {
+                    line(riser,split,thread,webbing);
+                    // Cloth shades the upper fan. Leave the lower sleeves lighter.
+                    line(split,edge,thread*.69,webbing*.74,.16);
+                } else line(riser,edge,thread*.73,webbing*.88,.135);
+            }
+            // Duplicate gore edges for sharp seams without inter-gore cracks.
+            Vec3 fan[5],tangent[5];
+            double relief[5],slope[5];
+            for (int j=0;j<=slices;j++) {
+                const double v=double(j)/slices;
+                fan[j]=frame.direction(a+tau*v/gores);
+                tangent[j]=axis.cross(fan[j]);
+                relief[j]=std::sin(pi*v);
+                slope[j]=.32*std::cos(pi*v);
+            }
+            const int splitRow=rows/2;
+            const int strips=rows+(main && !packed?1:0);
+            for(int p=0;p<=strips;p++) {
+                const bool invert=main && !packed && p>splitRow;
+                const int row=p-(invert?1:0);
+                // Closely spaced open ribbon vents, bridged by radial tapes.
+                const bool gap=ribbon && !packed && row>1 && row<rows && row%2==0;
+                const double t=(row-(gap?.71:0.))/rows;
+                const double theta=.057+(angle-.057)*t;
+                const double radius=packed?r*(.64+.36*std::sin(t*pi)):r*std::sin(theta)/std::sin(angle);
+                const double h=packed?depth*(.44-t):depth*(.44-(1.-std::cos(theta))/(1.-std::cos(angle)));
+                Vec3 colour;
+                if(packed) colour=webbing;
+                else if(main) colour=bool((k/5)%2)!=invert?vermilion:bone;
+                else if(ribbon) colour=t<.56?jade:vermilion;
+                else colour=(k/5)%2?bone:vermilion;
+                const double shade=(row==0?.56:row==rows?.70:.985+.015*std::cos(a*17.));
+                for(int j=0;j<=slices;j++) {
+                    const Vec3 baseNormal=packed?fan[j]:
+                        unit(fan[j]*(std::sin(theta)*depth/(1.-std::cos(angle)))+
+                             axis*(std::cos(theta)*r/std::sin(angle)),axis);
+                    const double rise=radius*(.60/gores)*relief[j];
+                    const Vec3 pos=centre+fan[j]*radius+axis*h+baseNormal*rise+
+                                   axis*(.014*r*relief[j]*t*t*t);
+                    const Vec3 normal=unit(baseNormal-tangent[j]*slope[j],baseNormal);
+                    const auto next=mesh.size();
+                    mesh.point(pos,normal,colour*(shade*(.88+.12*relief[j])));
+                    if(j && p && !gap && !(invert && row==splitRow)) {
+                        const auto prev=next-slices-1;
+                        mesh.panel(prev-1,next-1,next,prev);
+                    }
+                }
+                if(gap) {
+                    const double previous=theta-.29*(angle-.057)/rows;
+                    const Vec3 before=centre+radial*(r*std::sin(previous)/std::sin(angle))+
+                            axis*(depth*(.44-(1.-std::cos(previous))/(1.-std::cos(angle))));
+                    line(before,centre+radial*radius+axis*h,.025,webbing);
+                }
+            }
+        }
+    }
+};
+
+extern "C" {
+si_fabric* si_fabric_new(){return new(std::nothrow) si_fabric{};}
+void si_fabric_free(si_fabric* f){delete f;}
+double* si_fabric_input(si_fabric* f){return f?f->input.data():nullptr;}
+int si_fabric_size(const si_fabric* f,int group){return f && unsigned(group)<2?int(f->sheets[group].size()):0;}
+int si_fabric_indices(const si_fabric* f,int group){
+    return f && unsigned(group)<2?int(f->sheets[group].indices.size()):0;
+}
+const float* si_fabric_vertices(const si_fabric* f,int group){
+    return f && unsigned(group)<2?f->sheets[group].vertices.data():nullptr;
+}
+const uint32_t* si_fabric_triangles(const si_fabric* f,int group){
+    return f && unsigned(group)<2?f->sheets[group].indices.data():nullptr;
+}
+
+int si_fabric_render(si_fabric* f,int low) {
+    if(!f) return -1;
+    for(auto& m:f->sheets)m.reset();
+    for(auto v:f->input) if(!std::isfinite(v)||std::abs(v)>1.e10) return -1;
+    const auto* d=f->input.data();
+    const Vec3 origin=triple(d+SI_RIG_CM);
+    const Quaternion site{d[SI_RIG_SITE],triple(d+SI_RIG_SITE+1)};
+    if(std::abs(site.norm2()-1.)>.001 || origin.length()<1.)return -1;
+    f->eye=triple(d+SI_RIG_EYE);
+    f->up=site.back(origin.unit());
+    f->pixel=std::clamp(d[SI_RIG_PIXEL],1.e-6,.03);
+    f->low=low;
+    const auto pos=[&](const double* p) {return site.back(triple(p)-origin);};
+    const auto node=[&](int i){return d+SI_RIG_NODES+i*SI_RIG_NODE;};
+    int objects=0;
+    for(unsigned i=0;i<=coverNode;++i) {
+        const auto* n=node(i);
+        if(!n[0])continue;
+        if(i==coverNode && n[1]==2.) {
+            const Quaternion body{n[3],triple(n+4)};
+            if(std::abs(body.norm2()-1.)>.001)return -1;
+            const Vec3 offset=station(CM)+Z*data::cover_rise-triple(n+7);
+            f->cover(site.back(body.apply(offset)),site.back(body.apply(Z)));
+            ++objects;
+            continue;
+        }
+        const Vec3 centre=pos(n+3);
+        // Subpixel objects leave the near pass once they recede. Never cull
+        // a connected line crossing the view of the crew.
+        const double distance=(centre-f->eye).length();
+        if(distance>3000. || (!n[1] && distance*f->pixel>2.*(i<coverNode?data::chute_size[canopyGroup(i)]:2.)))continue;
+        ++objects;
+        if(i==coverNode) {
+            Vec3 direction;
+            for(int j=0;j<2;j++)if(node(j)[0])direction=direction+pos(node(j)+3)-centre;
+            f->cover(centre,unit(direction,f->up));
+        } else {
+            f->canopy(i,centre,n[1]?pos(n+6):Vec3{},std::clamp(n[2],0.,1.),n[1]!=0,std::max(0.,n[9]));
+        }
+    }
+    if(f->sheets[0].size()>SI_RIG_LIMIT || f->sheets[1].size()>SI_RIG_LIMIT){
+        for(auto& m:f->sheets)m.reset();
+        return -1;
+    }
+    return objects;
+}
+} // extern "C"

@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Live descent cover, ten parachutes and suspension in both clients
+
+Q02, Q03, Q04, Q06, Q09, Q15, Q16, Q18, Q19, Q24, Q34, Q37 and Q40. Verified the merged e958cdb in the main checkout with both pilot suites (133), a rebuild of both development clients, the 70-view title test and narrow starts. Logs are in the main artifacts/verify/merged-* and ctest-merged* files. On feature/recovery-world, both CMake builds, the new C++ geometry test and all 68 native / 67 WebAssembly checks passed. `python3 tools/desktop.py --descent-test --offscreen --mute` at 1280 × 720 and `--low --size 1024x576` each matched 20 live states. The seated cap check rejected the earlier Low build during the transition. Both clients were rebuilt and retested. `node test/descent.mjs` from web passed 80 browser observations. Checked the neutral camera fit with `node web/test/canopy.mjs` and `python3 tools/compare_canopy.py`. The film shows real motion our current spread law misses. Read the measurements before changing it. No night appearance, package refresh, Windows or low-end hardware claim. [Verification](documentation/m2-fabric.md).
+
 ## 2026-12-27 · M2 · Seven repeatable starting points and cancellable title loads
 
 Q04, Q05, Q06, Q07, Q09, Q16, Q19, Q20, Q22, Q24, Q28, Q37 and Q40. Compared each start with the uninterrupted mission in both pilots. The remaining commands produced the same recovered recording each time. `python3 tools/desktop.py --title-test --offscreen --mute` passed 70 observations at each of 1280×720 High and 1024×576 Low. Headless Chrome passed seven opening sizes and 13 phase starts across five layouts. Inspected the picker, loading progress, cancellation, day and night arrivals. Kept `artifacts/before-descent`, `artifacts/starter`, `artifacts/starts/web` and `artifacts/ue/offscreen/title*` locally. Restore still costs several seconds. The standalone package and new physical hardware tests remain pending. [Verification](documentation/m2-phase-starts.md).

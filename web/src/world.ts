@@ -64,7 +64,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const blueprint={ship:m.ship.clone(true),parts:m.parts}
     const cabin=installCabin(m,low)
     const effects=await exhaust(m,low)
-    near.add(m.ship,landscape,effects.light,effects.plume,...effects.lights)
+    near.add(m.ship,landscape,effects.light,effects.plume,effects.fabric.group,...effects.lights)
     const wings=wingRig(m.objects.get('SM')!)
     return {effects,m,cabin,blueprint,site,wings,clear:remoteTest(m.objects)}
   })
@@ -145,7 +145,9 @@ export async function openWorld(canvas:HTMLCanvasElement) {
       const body=carrier(cameras.mode,f)
       if(!body.attached)sun.target.position.copy(frame.point(body.r))
     }
-    const extent=flightView(cameras.mode)?15:31
+    const returning=f.rig.start!==null&&f.sea.touch===null&&!flightView(cameras.mode)
+    if(returning)sun.target.position.addScaledVector(frame.up,17)
+    const extent=flightView(cameras.mode)?15:returning?37:31
     if(sun.shadow.camera.right!==extent){
       Object.assign(sun.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent})
       sun.shadow.camera.updateProjectionMatrix()
@@ -166,6 +168,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     horizon.color.set(0x334767).lerp(new T.Color(0x9bc3e2),daylight)
     horizon.density=.00066*Math.exp(-Math.max(height,0)/2200)
     effects.update(frame,camera)
+    effects.fabric.update(frame,camera,canvas.height)
     earth.sun.value.copy(localSun)
     sky.move(map,height,frame)
     renderer.render(far,map)
@@ -188,6 +191,6 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     return model.m.objects.get(id)!.localToWorld(local(part.sockets[key]).sub(local(part.pivot_enu))).toArray()
   }
   return {renderer,backend,resize,enter,draw,set,sound,cameras,position,connector,
-    wings:()=>model?.wings.report(cameras.camera),plume:()=>model?.effects.report(),blueprint:()=>model!.blueprint,cabin:()=>model?.cabin.report()}
+    fabric:()=>model?.effects.fabric.report(),wings:()=>model?.wings.report(cameras.camera),plume:()=>model?.effects.report(),blueprint:()=>model!.blueprint,cabin:()=>model?.cabin.report()}
 }
 export type World=Awaited<ReturnType<typeof openWorld>>

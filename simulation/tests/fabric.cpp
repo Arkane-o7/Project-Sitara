@@ -1,0 +1,88 @@
+#include "sitara/fabric.h"
+#include <algorithm>
+#include <vector>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <limits>
+#define CHECK(x) do { if (!(x)) {std::fprintf(stderr,"line %d: %s\n",__LINE__,#x);std::exit(1);} } while (0)
+
+// A survey stand, at planet scale, separate from the live drop test.
+int main() {
+    auto* f=si_fabric_new();
+    CHECK(f);
+    auto* s=si_fabric_input(f);
+    s[SI_RIG_CM+2]=6371000.;
+    s[SI_RIG_SITE]=1;
+    s[SI_RIG_EYE+1]=-75.;
+    s[SI_RIG_PIXEL]=.0008;
+    auto sample=[&](int low=0) {
+        CHECK(si_fabric_render(f,low)>=0);
+        std::vector<float> cloth;
+        for (int k=0;k<=1;k++) {
+            const int n=si_fabric_size(f,k), count=si_fabric_indices(f,k);
+            CHECK(n>=0 && n<=SI_RIG_LIMIT && count%3==0 && count<=6*n);
+            const auto* idx=si_fabric_triangles(f,k);
+            for(int l=0;l<count;l++) CHECK(idx[l]<unsigned(n));
+            const float* v=si_fabric_vertices(f,k);
+            if(n && !k) cloth.assign(v,v+n*SI_RIG_STRIDE);
+            for(int j=0;j<n;++j,v+=SI_RIG_STRIDE) {
+                for(int a=0;a<SI_RIG_STRIDE;++a) CHECK(std::isfinite(v[a]));
+                CHECK(std::abs(v[3]*v[3]+v[4]*v[4]+v[5]*v[5]-1)<.002);
+                CHECK(v[9]>0 && v[9]<=1);
+            }
+        }
+        return cloth;
+    };
+    CHECK(sample().empty());
+    auto deploy=[&](int i,double d) {
+        double* node=s+SI_RIG_NODES+i*SI_RIG_NODE;
+        node[0]=1; node[1]=1; node[2]=1;
+        node[5]=6371000.+1.55+d;
+        node[8]=6371001.55;
+        return node;
+    };
+    // The mounted cap sits on top of the retained collar. With no change
+    // to the axis or the site, its free shape must have the same extent.
+    auto* cap=deploy(10,0.);
+    cap[1]=2;cap[3]=1;cap[4]=cap[5]=cap[6]=cap[7]=cap[8]=0;cap[9]=37.954;
+    const auto mounted=sample();
+    CHECK(!mounted.empty());
+    cap[1]=0;cap[3]=0;cap[5]=6371001.55;
+    const auto freed=sample();
+    CHECK(freed.size()==mounted.size());
+    for(size_t i=0;i<freed.size();i++)CHECK(std::abs(freed[i]-mounted[i])<.00001);
+    cap[0]=0;
+    auto* main=deploy(7,35.);
+    auto width=[](const std::vector<float>& pts) {
+        float a=0,b=0;
+        for(size_t i=0;i<pts.size();i+=SI_RIG_STRIDE) {
+            a=std::min(a,pts[i]);b=std::max(b,pts[i]);
+        }
+        return b-a;
+    };
+    const auto high=sample();
+    CHECK(si_fabric_size(f,1)>200);
+    CHECK(std::abs(width(high)-25*.69)<.2);
+    const auto low=sample(1);
+    CHECK(low.size()*2<high.size());
+    CHECK(std::abs(width(high)-width(low))<.2);
+    CHECK(sample()==high);
+    main[2]=.25;
+    CHECK(std::abs(width(sample())-width(high)*.5)<.12);
+    main[2]=0;
+    CHECK(width(sample())<1.0);
+    main[1]=0; main[2]=1;
+    CHECK(!sample().empty());
+    const float* ends=si_fabric_vertices(f,1);
+    CHECK(ends[2]>1.55 && ends[2]<1.65);
+    for(int j=0;j<si_fabric_size(f,1);j++,ends+=SI_RIG_STRIDE) CHECK(ends[2]>1.55);
+    main[0]=0;
+    CHECK(sample().empty() && si_fabric_size(f,1)==0);
+    for (int k=0;k<11;k++) deploy(k,15.);
+    CHECK(!sample().empty());
+    CHECK(!sample(1).empty());
+    s[SI_RIG_EYE]=std::numeric_limits<double>::infinity();
+    CHECK(si_fabric_render(f,0)<0 && si_fabric_size(f,0)==0);
+    si_fabric_free(f);
+}

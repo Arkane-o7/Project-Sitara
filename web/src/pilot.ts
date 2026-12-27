@@ -51,7 +51,11 @@ export type ReturnOption={
 }
 export type ReturnMeter={label:string;value:number|null;unit:string;decimals:number}
 export type ReturnDesk={title:string;note:string;caution:boolean;options:ReturnOption[];meters:ReturnMeter[]}
+type RigNode={r:V3;landed:boolean}
+type Chute=Partial<RigNode>&{index:number;anchor?:V3;fill:number;released:string|null;stage:string}
 export interface Snapshot extends Rigid {
+  rig:{start:string|null;pilots:string|null;cover:RigNode|null;canopies:Chute[]}
+  sea:{touch:string|null}
   returnDesk:ReturnDesk|null
   steering:Steering
   network:Network

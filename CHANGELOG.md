@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Follow the cover, paired drogues and three main parachutes in the Mac development game or browser. The camera turns broadside and the landing readouts switch to vertical and ground speed. [Review](documentation/m2-fabric.md).
+
 - Choose one of seven rehearsal starts on Earth. The game replays ordinary orders into a fresh simulation, shows progress, and can cancel without replacing the active flight or manual recording. [Review](documentation/m2-phase-starts.md).
 
 - Fly home from orbit, direct the recovery team and review individual crew receipts and mission events in the Unreal development game and browser. The desktop log now covers boarding through recovery. Distinguish a canopy in transit from a failed one and keep the mobile sight centred. [Review](documentation/m2-return-interface.md).

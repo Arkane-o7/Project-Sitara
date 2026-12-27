@@ -202,7 +202,28 @@ export class Cameras {
           const distant=side.multiplyScalar(.96).addScaledVector(trajectory,-.36).addScaledVector(dirUp,.32).normalize()
           offset.lerp(distant,ease((f.altitude-2000)/17000)).normalize()
         }
-        const distance=span/(1.46*Math.tan(Math.PI*lens/360))
+        // Look across the two drogues while the view widens. Ease out
+        // after pilot extraction so the default view also separates the mains.
+        const sincePilot=f.rig.pilots===null?0:(Number(f.tick)-Number(f.rig.pilots))*.05
+        const across=f.phase==='entry'||f.rig.start!==null?
+          ease((7750-f.altitude)/700)*(1-ease(sincePilot/7)):0
+        offset.applyAxisAngle(dirUp,across*82*Math.PI/180)
+        let distance=span/(1.46*Math.tan(Math.PI*lens/360))
+        if(f.rig.start!==null){
+          const age=(tick:string|null)=>tick===null?0:(Number(f.tick)-Number(tick))*.05
+          const pull=ease(age(f.rig.start)/1.35)*(1-ease(age(f.sea.touch)/4.2))
+          const expand=ease(age(f.rig.pilots)/2.1)
+          const compact=portrait&&innerHeight<=650
+          const capture=(21+43*expand)*(portrait?Math.max(compact?2.10:1.56,.98/c.aspect):1)
+          const vertical=6+13*expand-capture*(compact?.082:portrait?.044:0)
+          centre.lerp(dirUp.clone().multiplyScalar(vertical),pull)
+          // Follow the local horizon at the recovery site, including when it
+          // has rotated far from Sriharikota. Keep orbit and zoom available.
+          const tangent=offset.clone().addScaledVector(dirUp,-offset.dot(dirUp)).normalize()
+          offset.lerp(tangent.addScaledVector(dirUp,.085).normalize(),pull).normalize()
+          aim.copy(centre)
+          distance+=(capture/(2*Math.tan(Math.PI*lens/360))-distance)*pull
+        }
         c.position.copy(observer).lerp(centre.clone().addScaledVector(offset,distance),chase)
         if(c.aspect<.8)c.position.z+=43*(1-chase)
         c.fov=43+(lens-43)*chase

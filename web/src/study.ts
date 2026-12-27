@@ -218,6 +218,7 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
     layer.value=pose.layer
     nodeText('#partEstimate',pose.layer==='ejection'?'Six motors per booster · LVM3-X precedent · HS200 fit and impulse estimated':
       pose.layer==='optics'?'Illustrative camera positions, lenses and housings':
+      pose.id==='CM'?'Reconstruction · Crown, suspension and canopy panels estimated':
       pose.id==='SM'?'G1-based rehearsal · Estimated folds, plumbing and thrust axes':
       'G1-based rehearsal · Layout and wall thickness estimated')
   }

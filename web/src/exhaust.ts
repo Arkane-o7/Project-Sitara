@@ -6,7 +6,9 @@ import type {V3} from './pilot'
 
 import {listener,type EarLibrary} from './acoustics'
 
-interface Library extends EarLibrary {
+import {suspension,type FabricLibrary} from './fabric'
+
+interface Library extends EarLibrary,FabricLibrary {
   HEAPF64:Float64Array
   HEAPF32:Float32Array
   _si_plume_new:()=>number
@@ -135,5 +137,5 @@ export async function exhaust(model:Assembly,low:boolean) {
   function report(){
     return {counts:Array.from({length:7},(_,i)=>lib._si_plume_count(handle,i)),lamp:light.intensity}
   }
-  return {plume,light,lights,update,report,listen:listener(lib)}
+  return {plume,light,lights,update,report,listen:listener(lib),fabric:suspension(lib,low)}
 }

@@ -161,8 +161,8 @@ void ASitaraMode::StartPlay()
         Lamp->RegisterComponent();
         WorkLights.Add(Lamp);
     }
-    if (!LoadPlume()) {
-        Feedback=TEXT("Missing plume assets. Run desktop_data.py and desktop.py --materials.");
+    if (!LoadPlume() || !LoadFabric()) {
+        Feedback=TEXT("Missing plume or parachute assets. Run desktop_data.py and desktop.py --materials.");
         UE_LOG(LogTemp,Error,TEXT("SITARA %s"),*Feedback);
         si_close(Session); Session=nullptr;
         return;
@@ -173,6 +173,7 @@ void ASitaraMode::StartPlay()
     bSteady=FParse::Param(Args,TEXT("SitaraSteady"));
     bCameraProof=FParse::Param(Args,TEXT("SitaraCameraTest"));
     bDirected=FParse::Param(Args,TEXT("SitaraDirected")) && !bOnFoot && !bShowRig;
+    bDescentProof=!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraDescentTest"));
     bTitleProof=!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraTitleTest"));
     const bool Testing=bCameraProof || bProbe || bStudyProof || bKeys || bWalkProof || bSurvey || bDeskProof ||
         bSoundProof || bTrackProof || bMapProof || bLaunchProof || !TestLibrary.IsEmpty();
@@ -255,6 +256,7 @@ void ASitaraMode::EndPlay(const EEndPlayReason::Type Reason)
     Study.Reset();
     Globe.Reset();
     Plume.Reset();
+    Fabric.Reset();
     if (Speaker) Speaker->Stop();
     si_close(Session);
     Session=nullptr;
@@ -380,6 +382,23 @@ void ASitaraMode::Present()
     const FQuat OrbitFrame=FRotationMatrix::MakeFromZX(Radial,North).ToQuat();
     FVector Eye=Aim+OrbitFrame.RotateVector(FRotator(FMath::Clamp(Elevation+Rise*31.,-84.,84.),
         Azimuth,0).Vector())*Distance*Zoom;
+    const auto Rig=State->GetObjectField(TEXT("rig"));
+    if ((Rig->HasTypedField<EJson::String>(TEXT("start")) ||
+         State->GetStringField(TEXT("phase"))==TEXT("entry")) && View==0) {
+        const auto Age=[&](const Json& Obj,const TCHAR* Key) {
+            return Obj->HasTypedField<EJson::String>(Key)?
+                double(si_tick(Session)-FCString::Atoi64(*Obj->GetStringField(Key)))*.05:0.;
+        };
+        const double Pull=FMath::SmoothStep(0.,1.35,Age(Rig,TEXT("start")))*
+            (1.-FMath::SmoothStep(0.,4.2,Age(State->GetObjectField(TEXT("sea")),TEXT("touch"))));
+        const double Expand=FMath::SmoothStep(0.,2.1,Age(Rig,TEXT("pilots")));
+        Aim=FMath::Lerp(Aim,Radial*(600.+1300.*Expand),Pull);
+        const double PitchAngle=Elevation+FMath::Lerp(Rise*31.,19.,Pull);
+        const double Across=(1.-FMath::SmoothStep(7050.,7750.,State->GetNumberField(TEXT("altitude"))))*
+            (1.-FMath::SmoothStep(0.,7.,Age(Rig,TEXT("pilots"))));
+        const auto Axis=OrbitFrame.RotateVector(FRotator(FMath::Clamp(PitchAngle,-84.,84.),Azimuth-82.*Across,0).Vector());
+        Eye=Aim+Axis*FMath::Lerp(Distance,3900.+7700.*Expand,Pull)*Zoom;
+    }
     double Fov=53;
     if (View>=3 && View<=6 && State->GetNumberField(TEXT("met"))>60.) View=0;
     if (bShowRig) {
@@ -460,6 +479,7 @@ void ASitaraMode::Present()
     Camera->GetCameraComponent()->SetFieldOfView(static_cast<float>(Fov));
     Camera->SetActorLocationAndRotation(Eye,FRotationMatrix::MakeFromXZ(Aim-Eye,Horizon).Rotator());
     UpdatePlume(Eye,Pad,Attitude);
+    UpdateFabric(Eye,Fov);
     UpdateAudio(Eye,Pad);
 }
 
@@ -574,6 +594,7 @@ void ASitaraMode::Tick(float DeltaSeconds)
         return;
     }
     if (bCameraProof) { ExerciseCamera(); return; }
+    if (bDescentProof) { ExerciseDescent(); return; }
     if (bTitleProof) { ExerciseTitle(); return; }
     if (Title) { TitleInput(DeltaSeconds); Present(); return; }
     if (bReplayProof) { ExerciseReplay(); return; }

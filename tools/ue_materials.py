@@ -1,6 +1,7 @@
 """Run only inside the Unreal PythonScriptPlugin through desktop.py --materials."""
 from pathlib import Path
 import hashlib
+import os
 import unreal as u
 
 ROOT=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir())).parent
@@ -152,6 +153,22 @@ def fog_cards(atlas):
     finish(m)
 
 
+def descent():
+    m=graph('M_Fabric')
+    settings(m,two_sided=True)
+    output(node(m,u.MaterialExpressionVertexColor,-360,-190),prop.MP_BASE_COLOR)
+    output(node(m,u.MaterialExpressionConstant,-360,70,r=.88),prop.MP_ROUGHNESS)
+    finish(m)
+
+    m=graph('M_Rigging',True)
+    settings(m,blend_mode=u.BlendMode.BLEND_TRANSLUCENT)
+    vertex=node(m,u.MaterialExpressionVertexColor,-450,-200)
+    output(vertex,prop.MP_EMISSIVE_COLOR)
+    if not edit.connect_material_property(vertex,'A',prop.MP_OPACITY):
+        raise ValueError('Missing rigging opacity')
+    finish(m)
+
+
 def terrain(site):
     m=graph('M_Site')
     settings(m,blend_mode=u.BlendMode.BLEND_MASKED,opacity_mask_clip_value=.5)
@@ -216,14 +233,16 @@ def planet(day,weather,site,region):
     finish(m)
 
 
-day=image('T_Day')
-site=image('T_SHAR',True)
-weather=image('T_Weather',True)
-paint()
-outline()
-studio()
-panel(day)
-fog_cards(image("T_Mist",True))
-terrain(site)
-planet(day,weather,site,image('T_Region',True))
+descent()
+if os.environ.get('SITARA_RECOVERY_ONLY')!='1':
+    day=image('T_Day')
+    site=image('T_SHAR',True)
+    weather=image('T_Weather',True)
+    paint()
+    outline()
+    studio()
+    panel(day)
+    fog_cards(image("T_Mist",True))
+    terrain(site)
+    planet(day,weather,site,image('T_Region',True))
 u.log('SITARA materials ready')

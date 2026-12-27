@@ -1,0 +1,176 @@
+#include "SitaraMode.h"
+#include "Dom/JsonObject.h"
+#include "Engine/GameViewportClient.h"
+#include "GameFramework/PlayerController.h"
+#include "Materials/MaterialInterface.h"
+#include "ProceduralMeshComponent.h"
+#include "Serialization/JsonSerializer.h"
+#include "Serialization/JsonWriter.h"
+#include "UnrealClient.h"
+#include "sitara/fabric.h"
+
+namespace {
+using RigObject=TSharedPtr<FJsonObject>;
+void VectorField(const RigObject& Source,const TCHAR* Name,double* To,int Count=3) {
+    const auto& A=Source->GetArrayField(Name);
+    for(int I=0;I<Count;I++) To[I]=A[I]->AsNumber();
+}
+struct FSuspensionLayer {
+    TArray<FVector> Vertices,Normals;
+    TArray<FColor> Ink;
+    TArray<int32> Indices;
+    void Draw(UProceduralMeshComponent* Mesh,const si_fabric* Scene,int Group,double Light) {
+        const int N=si_fabric_size(Scene,Group);
+        if (!N) {
+            if (!Vertices.IsEmpty()) {
+                Mesh->ClearMeshSection(Group);
+                Vertices.Reset();
+            }
+            return;
+        }
+        const int Count=si_fabric_indices(Scene,Group);
+        const uint32* SrcIndices=si_fabric_triangles(Scene,Group);
+        const bool Rebuild=Vertices.Num()!=N || Indices.Num()!=Count ||
+            FMemory::Memcmp(Indices.GetData(),SrcIndices,Count*sizeof(uint32))!=0;
+        Vertices.SetNumUninitialized(N);
+        Normals.SetNumUninitialized(N);
+        Ink.SetNumUninitialized(N);
+        const float* V=si_fabric_vertices(Scene,Group);
+        const float L=Group?float(Light):1.f;
+        for(int I=0;I<N;I++,V+=SI_RIG_STRIDE) {
+            Vertices[I]=FVector(V[1],V[0],V[2])*100.;
+            Normals[I]=FVector(V[4],V[3],V[5]);
+            Ink[I]=FLinearColor(V[6]*L,V[7]*L,V[8]*L,V[9]).ToFColor(false);
+        }
+        if (Rebuild) {
+            Indices.SetNumUninitialized(Count);
+            FMemory::Memcpy(Indices.GetData(),SrcIndices,Count*sizeof(uint32));
+            Mesh->CreateMeshSection(Group,Vertices,Indices,Normals,{},{},{},{},Ink,{},false);
+        }
+        else Mesh->UpdateMeshSection(Group,Vertices,Normals,{},{},{},{},Ink,{});
+    }
+};
+}
+
+struct FSitaraFabric {
+    si_fabric* Scene=si_fabric_new();
+    ~FSitaraFabric() { si_fabric_free(Scene); }
+    FSuspensionLayer Layers[2];
+    int Visible=0;
+};
+
+bool ASitaraMode::LoadFabric() {
+    auto* Cloth=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SitaraGenerated/M_Fabric.M_Fabric"));
+    auto* Lines=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SitaraGenerated/M_Rigging.M_Rigging"));
+    if (!Cloth || !Lines) return false;
+    Cloth->EnsureIsComplete();
+    Lines->EnsureIsComplete();
+    Fabric=MakeShared<FSitaraFabric>();
+    if (!Fabric->Scene) return false;
+    Canopies=NewObject<UProceduralMeshComponent>(Display);
+    Canopies->SetMobility(EComponentMobility::Movable);
+    Canopies->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Canopies->SetCastShadow(!bLow);
+    Canopies->SetMaterial(0,Cloth);
+    Canopies->SetMaterial(1,Lines);
+    Canopies->SetVisibility(false);
+    Canopies->RegisterComponent();
+    return true;
+}
+
+void ASitaraMode::UpdateFabric(const FVector& Eye,double Fov) {
+    const auto Rig=State->GetObjectField(TEXT("rig"));
+    auto& F=*Fabric;
+    const auto& Rows=Rig->GetArrayField(TEXT("canopies"));
+    const int Mask=int(State->GetNumberField(TEXT("attached")));
+    const bool Mounted=(Mask&32) && !(Mask&64) && !Rig->HasTypedField<EJson::Object>(TEXT("cover"));
+    if ((!Mounted && Rows.IsEmpty()) || bShowRig || Globe || Study || Title) {
+        if (F.Visible) Canopies->SetVisibility(false);
+        F.Visible=0;
+        return;
+    }
+    auto* D=si_fabric_input(F.Scene);
+    FMemory::Memzero(D,SI_RIG_INPUT*sizeof(double));
+    VectorField(State,TEXT("r"),D+SI_RIG_CM);
+    VectorField(State,TEXT("site"),D+SI_RIG_SITE,4);
+    D[SI_RIG_EYE]=Eye.Y*.01;
+    D[SI_RIG_EYE+1]=Eye.X*.01;
+    D[SI_RIG_EYE+2]=Eye.Z*.01;
+    int32 W=0,H=0;
+    GetWorld()->GetFirstPlayerController()->GetViewportSize(W,H);
+    D[SI_RIG_PIXEL]=2.*FMath::Tan(FMath::DegreesToRadians(.5*Fov))/FMath::Max(1,W);
+    const auto Place=[&](int Id,const RigObject& Obj) {
+        if (!Obj->HasTypedField<EJson::Array>(TEXT("r")) || Obj->GetBoolField(TEXT("landed"))) return;
+        double* Node=D+SI_RIG_NODES+Id*SI_RIG_NODE;
+        Node[0]=1.;
+        VectorField(Obj,TEXT("r"),Node+3);
+        if (Id==10) return;
+        Node[2]=Obj->GetNumberField(TEXT("fill"));
+        if (Obj->HasTypedField<EJson::Array>(TEXT("anchor"))) {
+            Node[1]=1.;
+            VectorField(Obj,TEXT("anchor"),Node+6);
+        } else if (Obj->HasTypedField<EJson::String>(TEXT("released"))) {
+            Node[9]=.05*double(si_tick(Session)-FCString::Atoi64(*Obj->GetStringField(TEXT("released"))));
+        }
+    };
+    for (const auto& Value:Rows) {
+        const auto Chute=Value->AsObject();
+        Place(int(Chute->GetNumberField(TEXT("index"))),Chute);
+    }
+    if(Rig->HasTypedField<EJson::Object>(TEXT("cover"))) Place(10,Rig->GetObjectField(TEXT("cover")));
+    if(Mounted) {
+        double* Cap=D+SI_RIG_NODES+10*SI_RIG_NODE;
+        Cap[0]=1;
+        Cap[1]=2;
+        VectorField(State,TEXT("q"),Cap+3,4);
+        VectorField(State,TEXT("com"),Cap+7);
+    }
+    F.Visible=si_fabric_render(F.Scene,bLow?1:0);
+    Canopies->SetVisibility(F.Visible>0);
+    if(F.Visible<0) UE_LOG(LogTemp,Error,TEXT("SITARA invalid canopy pose"));
+    if(F.Visible<=0) return;
+    const double Light=State->GetBoolField(TEXT("sunlit"))?.91:.12;
+    for(int G=0;G<2;G++) F.Layers[G].Draw(Canopies,F.Scene,G,Light);
+}
+
+// Test isolation uses the same start plan and time integrator as the title.
+// No saved data or control settings are read from the player's profile.
+void ASitaraMode::ExerciseDescent() {
+    constexpr int64 Ticks[]={239935,240035,240043,240049,240055,240075,240130,241399,241405,241419,241447,241495,241620,241700,242000,245960,245999,246017,246100,246600};
+    constexpr int Frames=22;
+    const int I=ProbeFrame/Frames,K=ProbeFrame%Frames;
+    if (I>=UE_ARRAY_COUNT(Ticks)) {
+        UE_LOG(LogTemp,Display,TEXT("SITARA descent complete"));
+        FPlatformMisc::RequestExit(false);
+        return;
+    }
+    if (!ProbeFrame) {
+        si_loader* Job=nullptr;
+        si_session* Next=nullptr;
+        if (si_prepare_start(5,&Job)==SI_OK && si_load_work(Job,Ticks[0])==SI_OK)
+            Next=si_load_take(Job);
+        si_load_close(Job);
+        if (!Next) { FPlatformMisc::RequestExit(false);return; }
+        ReplaceFlight(Next);
+    }
+    if (!K) {
+        if (I) si_advance(Session,Ticks[I],0);
+        Sync();
+    }
+    Present();
+    if (K==Frames-3) {
+        const auto Out=MakeShared<FJsonObject>();
+        Out->SetObjectField(TEXT("state"),State);
+        Out->SetNumberField(TEXT("objects"),Fabric->Visible);
+        Out->SetNumberField(TEXT("cloth"),si_fabric_indices(Fabric->Scene,0)/3);
+        Out->SetNumberField(TEXT("lines"),si_fabric_indices(Fabric->Scene,1)/3);
+        FString Data;
+        auto Writer=TJsonWriterFactory<TCHAR,TCondensedJsonPrintPolicy<TCHAR>>::Create(&Data);
+        FJsonSerializer::Serialize(Out,Writer);
+        const auto File=FPaths::ProjectSavedDir()/FString::Printf(TEXT("Screenshots/descent-%02d"),I);
+        FFileHelper::SaveStringToFile(Data,*(File+TEXT(".json")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+        FScreenshotRequest::RequestScreenshot(File+TEXT(".png"),false,false);
+        UE_LOG(LogTemp,Display,TEXT("SITARA descent=%d tick=%lld fabric=%d"),I,static_cast<long long>(si_tick(Session)),Fabric->Visible);
+    }
+    ++ProbeFrame;
+}

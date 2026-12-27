@@ -145,8 +145,10 @@ async function start(){
     hidden(cover,!walkingNow||a.zone!=='hatch'||!!a.door)
     cover.disabled=f.paused
     text('#openCover',a.sealed?'Open covers · O':'Close covers · O')
+    hud.classList.toggle('landing',f.rig.start!==null&&!turning&&!cabin&&!replay.active)
     const captions=$('#caption')
-    const parent=!replay.active&&cabin&&matchMedia('(max-width:600px) and (orientation:portrait)').matches?$('#cabin'):hud
+    const narrow=!replay.active&&matchMedia('(max-width:600px) and (orientation:portrait)').matches
+    const parent=narrow&&cabin?$('#cabin'):narrow&&!turning&&f.rig.start!==null?$('#procedure'):hud
     if(captions.parentElement!==parent)parent.append(captions)
     hidden($('#cabin'),!cabin)
     if(cabin){
@@ -715,6 +717,7 @@ async function start(){
     study:inspecting?study?.report():null,plume:options.has("probe")?world.plume():undefined,
     reading:flightView(world.cameras.mode)?separation(pilot.state,carrier(world.cameras.mode,pilot.state)):null,
     optics:options.has('probe')?world.cameras.optics():undefined,
+    fabric:options.has('probe')?world.fabric():undefined,
     wings:options.has('probe')?world.wings():undefined,
     audio:options.has('probe')?audio.report():undefined,
     memory:options.has('probe')?world.renderer.info.memory:undefined,

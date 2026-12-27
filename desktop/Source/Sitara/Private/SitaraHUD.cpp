@@ -152,6 +152,7 @@ void ASitaraHUD::DrawHUD()
         Line(R,220,TEXT("G1-based rehearsal"),Amber);
         Line(R,243,Study.LayerName()==TEXT("ejection")?TEXT("Estimated fit and impulse"):
             Study.LayerName()==TEXT("optics")?TEXT("Illustrative camera housings"):
+            Focus.Id==TEXT("CM")?TEXT("Estimated crown, lines and gores"):
             Focus.Id==TEXT("SM")?TEXT("Estimated hinges and plumbing"):TEXT("Estimated layout and gauges"),Mist,.96);
         Line(R,276,TEXT("Geometry references"),White);
         Line(R,300,Focus.Evidence.Left(25),Mist,.90);
@@ -304,8 +305,20 @@ void ASitaraHUD::DrawHUD()
     }
     else {
         Text(110,FString::Printf(TEXT("ALT     %8.3f km   sphere"),Data->GetNumberField(TEXT("altitude"))/1000),White);
-        Text(135,FString::Printf(TEXT("VEL     %8.1f m/s   inertial"),Data->GetNumberField(TEXT("speed"))),White);
-        Text(160,FString::Printf(TEXT("MASS  %8.0f kg"),Data->GetNumberField(TEXT("mass"))),White);
+        if (Data->GetObjectField(TEXT("rig"))->HasTypedField<EJson::String>(TEXT("start"))) {
+            const auto& Relative=Data->GetArrayField(TEXT("relative"));
+            const auto& Wind=Data->GetArrayField(TEXT("wind"));
+            const double Vertical=Data->GetNumberField(TEXT("vertical"));
+            double Speed2=0;
+            for(int I=0;I<3;I++) Speed2+=FMath::Square(Relative[I]->AsNumber()+Wind[I]->AsNumber());
+            const double Horizontal=FMath::Sqrt(FMath::Max(0.,Speed2-Vertical*Vertical));
+            Text(135,FString::Printf(TEXT("UP      %+8.2f m/s   vertical"),Vertical),White);
+            Text(160,FString::Printf(TEXT("GND    %8.2f m/s   horizontal"),Horizontal),White);
+        }
+        else {
+            Text(135,FString::Printf(TEXT("VEL     %8.1f m/s   inertial"),Data->GetNumberField(TEXT("speed"))),White);
+            Text(160,FString::Printf(TEXT("MASS  %8.0f kg"),Data->GetNumberField(TEXT("mass"))),White);
+        }
         Text(185,FString::Printf(TEXT("Q         %8.2f kPa"),Data->GetNumberField(TEXT("dynamic"))/1000),White);
         if (Mode->bShowRig) Text(225,TEXT("CAL 01    /    1 m gauge"),Amber);
         else if (Phase==TEXT("COUNTDOWN")) {

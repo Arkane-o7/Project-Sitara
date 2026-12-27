@@ -1,0 +1,102 @@
+import * as T from 'three/webgpu'
+import type {Frame} from './coordinates'
+import type {V3} from './pilot'
+
+export interface FabricLibrary {
+  HEAPF64:Float64Array
+  HEAPF32:Float32Array
+  HEAPU32:Uint32Array
+  _si_fabric_new:()=>number
+  _si_fabric_free:(id:number)=>void
+  _si_fabric_input:(id:number)=>number
+  _si_fabric_render:(id:number,low:number)=>number
+  _si_fabric_vertices:(id:number,g:number)=>number
+  _si_fabric_size:(id:number,g:number)=>number
+  _si_fabric_indices:(id:number,g:number)=>number
+  _si_fabric_triangles:(id:number,g:number)=>number
+}
+
+// CPU data and drawing buffers stay lazy until the first extraction.
+export function suspension(lib:FabricLibrary,low:boolean) {
+  const group=new T.Group()
+  const cloth=new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.88,vertexColors:true})
+  const lines=new T.MeshBasicMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,
+    vertexColors:true,forceSinglePass:true})
+  const sheets=[cloth,lines].map((material,i)=>{
+    const mesh=new T.Mesh(new T.BufferGeometry(),material)
+    mesh.frustumCulled=false
+    mesh.castShadow=mesh.receiveShadow=!i
+    if(i)mesh.renderOrder=2
+    mesh.visible=false
+    group.add(mesh)
+    let capacity=0
+    return {mesh,commit:(handle:number,light:number)=>{
+      const n=lib._si_fabric_size(handle,i)
+      mesh.visible=n>0
+      if(!n)return 0
+      if(n>capacity){
+        capacity=Math.min(40000,2**Math.ceil(Math.log2(Math.max(1024,n))))
+        mesh.geometry.dispose()
+        const geo=mesh.geometry=new T.BufferGeometry()
+        for(const [key,size] of [['position',3],['normal',3],['color',i?4:3]] as const){
+          const attr=new T.BufferAttribute(new Float32Array(capacity*size),size)
+          geo.setAttribute(key,attr.setUsage(T.DynamicDrawUsage))
+        }
+        geo.setIndex(new T.BufferAttribute(new Uint16Array(capacity*6),1).setUsage(T.DynamicDrawUsage))
+      }
+      const geo=mesh.geometry
+      const p=geo.getAttribute('position') as T.BufferAttribute
+      const normal=geo.getAttribute('normal') as T.BufferAttribute
+      const c=geo.getAttribute('color') as T.BufferAttribute
+      const src=lib.HEAPF32
+      for(let j=0,k=lib._si_fabric_vertices(handle,i)>>2;j<n;j++,k+=10) {
+        p.setXYZ(j,src[k],src[k+2],-src[k+1])
+        normal.setXYZ(j,src[k+3],src[k+5],-src[k+4])
+        if(i)c.setXYZW(j,src[k+6]*light,src[k+7]*light,src[k+8]*light,src[k+9])
+        else c.setXYZ(j,src[k+6],src[k+7],src[k+8])
+      }
+      const count=lib._si_fabric_indices(handle,i),begin=lib._si_fabric_triangles(handle,i)>>2
+      const idx=geo.index!
+      idx.array.set(lib.HEAPU32.subarray(begin,begin+count))
+      geo.setDrawRange(0,count)
+      for(const attr of [idx,p,normal,c]){
+        attr.clearUpdateRanges()
+        attr.addUpdateRange(0,attr===idx?count:attr.itemSize*n)
+        attr.needsUpdate=true
+      }
+      return count/3
+    }}
+  })
+  let handle=0,objects=0,triangles=[0,0]
+  function update({s}:Frame,c:T.PerspectiveCamera,height:number) {
+    const {canopies,cover}=s.rig
+    group.visible=false
+    objects=triangles[0]=triangles[1]=0
+    const mounted=!cover&&!!(s.attached&32)&&!(s.attached&64)
+    if(!mounted&&!canopies.some(v=>v.r&&!v.landed)&&(!cover||cover.landed))return
+    if(!handle)handle=lib._si_fabric_new()
+    if(!handle)throw Error('Failed to allocate canopy geometry')
+    const start=lib._si_fabric_input(handle)>>3
+    const data=lib.HEAPF64.subarray(start,start+121)
+    data.fill(0)
+    data.set(s.r);data.set(s.site,3)
+    data[7]=c.position.x;data[8]=-c.position.z;data[9]=c.position.y
+    data[10]=2*Math.tan(c.fov*Math.PI/360)/Math.max(1,height)
+    const place=(id:number,r:V3,fill:number,anchor?:V3,cut?:string|null)=>{
+      const base=11+id*10
+      data[base]=1;data[base+1]=anchor?1:0;data[base+2]=fill
+      data.set(r,base+3)
+      if(anchor)data.set(anchor,base+6)
+      if(cut)data[base+9]=(Number(s.tick)-Number(cut))*.05
+    }
+    for(const canopy of canopies)if(canopy.r&&!canopy.landed)
+      place(canopy.index,canopy.r,canopy.fill,canopy.anchor,canopy.released)
+    if(cover&&!cover.landed)place(10,cover.r,0)
+    if(mounted)data.set([1,2,0,...s.q,...s.com],111)
+    objects=lib._si_fabric_render(handle,low?1:0)
+    if(objects<0)throw Error('Invalid canopy pose')
+    group.visible=objects!==0
+    if(group.visible)triangles=sheets.map(m=>m.commit(handle,s.sunlit?.91:.12))
+  }
+  return {group,update,report:()=>({objects,triangles})}
+}

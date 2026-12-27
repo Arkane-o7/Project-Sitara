@@ -1,0 +1,31 @@
+#pragma once
+#include "api.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+// Display only. Input doubles in metres. CM and all node coordinates are
+// inertial. SITE is ENU to inertial [w,x,y,z]. EYE is CM-relative ENU.
+// PIXEL = metres per pixel at unit distance. Ten canopies then the cover.
+// Each block holds visible, connected, fill, centre xyz, anchor xyz, seconds
+// since disconnect. Ignore the anchor once disconnected. With the cover
+// still mounted, its special block is [1,2,0,body quaternion wxyz,com xyz].
+enum { SI_RIG_CM=0, SI_RIG_SITE=3, SI_RIG_EYE=7, SI_RIG_PIXEL=10,
+       SI_RIG_NODES=11, SI_RIG_NODE=10, SI_RIG_INPUT=121,
+       SI_RIG_STRIDE=10, SI_RIG_LIMIT=40000 };
+typedef struct si_fabric si_fabric;
+SI_EXPORT si_fabric* si_fabric_new(void);
+SI_EXPORT void si_fabric_free(si_fabric* scene);
+SI_EXPORT double* si_fabric_input(si_fabric* scene);
+// Returns number of active objects in range, or -1 for invalid inputs.
+SI_EXPORT int si_fabric_render(si_fabric* scene,int low);
+// Group 0 is opaque. Group 1 carries fractional coverage for fine lines.
+// Vertex layout: CM-relative ENU xyz, outward normal xyz, linear RGB, coverage.
+SI_EXPORT int si_fabric_size(const si_fabric* scene,int group);
+SI_EXPORT int si_fabric_indices(const si_fabric* scene,int group);
+SI_EXPORT const float* si_fabric_vertices(const si_fabric* scene,int group);
+SI_EXPORT const uint32_t* si_fabric_triangles(const si_fabric* scene,int group);
+#ifdef __cplusplus
+}
+#endif
