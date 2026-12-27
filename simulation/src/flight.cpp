@@ -63,6 +63,8 @@ const char* name(Phase p) {
         case Phase::Extraction: return "extraction";
         case Phase::Descent: return "descent";
         case Phase::Afloat: return "afloat";
+        case Phase::Secured: return "secured";
+        case Phase::Deck: return "deck";
     }
     return "unknown";
 }
@@ -187,7 +189,8 @@ Readings Flight::read() const {
     r.mass=bodyMass();
     r.height=s.r.length()-data::radius;
     r.air=atmosphere(r.height,options.atmosphere);
-    r.wind=windAt(s.r,world(),options.wind);
+    const double sky=well.active()?well.exposure():1.;
+    r.wind=windAt(s.r,world(),options.wind*sky);
     r.relative=s.v-spin.cross(s.r)-r.wind;
     r.pressure=0.5*r.air.rho*r.relative.dot(r.relative);
     r.mach=r.air.sound>0 ? r.relative.length()/r.air.sound : 0;
@@ -571,7 +574,7 @@ void Flight::step() {
         return;
     }
     if (phase==Phase::Deboost && !checkDeboost()) return;
-    if (phase==Phase::Afloat) {
+    if (phase==Phase::Afloat || phase==Phase::Secured || phase==Phase::Deck) {
         advanceTracks();
         ++tick;
         floatStep(dt);

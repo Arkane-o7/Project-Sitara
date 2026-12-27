@@ -49,7 +49,8 @@ enum si_action {
     SI_DELAY, // Instructor at vessel. Delay responders by additional whole seconds.
     SI_HELM, // Manual true heading in degrees, clockwise from north.
     SI_BOAT_SPEED, // Response boat speed setting in m/s.
-    SI_TOW_FAULT // Instructor fraction of release-link load remaining, before tow.
+    SI_TOW_FAULT, // Instructor fraction of release-link load remaining, before tow.
+    SI_WELL // 1 transfer, 2 haul, 3 ease, 4 latch, 5 seal stern, 6 drain.
 };
 enum si_result {
     SI_OK=0, SI_INVALID, SI_PAST, SI_SEQUENCE, SI_FULL, SI_INTERLOCK, SI_FORBIDDEN,

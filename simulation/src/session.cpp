@@ -55,12 +55,26 @@ double Live::limit() const {
     if (paused || f.terminal()) return 0;
     if (control.active || control.network.attending(f.tick) || (f.habitat.warnings&~f.habitat.acknowledged)) return 1;
     const double t=f.met();
-    if (f.phase==Phase::Afloat) {
+    if (f.phase==Phase::Deck) return 1;
+    if (f.phase==Phase::Afloat || f.phase==Phase::Secured) {
         const auto& s=f.sea;
         const auto& r=f.rescue;
         const auto age=f.tick-s.touch;
         const auto& b=r.boat;
         const auto& t=r.tow;
+        const auto& w=f.well;
+        if(w.active()) {
+            if(w.drain>=0) {
+                if(w.depth<.05 || f.tick-w.drain<ticks(3.) ||
+                   (w.resting>=0 && f.tick-w.resting<ticks(4.))) return 1;
+                if(w.resting<0 && w.depth<1.38) return 5;
+                return 20;
+            }
+            if(w.closing>=0 && w.closed<0 && w.gateFraction>.1 && w.gateFraction<.9) return 3;
+            if(!w.moving || w.ready>=0 || std::abs(w.local.y)<3. ||
+               w.local.y<5.-data::well_lane[0] || f.tick-w.begin<ticks(3.)) return 1;
+            return std::abs(w.local.y)<12.?3:8;
+        }
         if(t.active()) {
             if(!t.deployed() || t.arrived>=0 || !b.limit) return 1;
             if(t.hauling<0) return t.line.rest-t.line.length<2. || f.tick-t.underway<ticks(5.)?1:5;
@@ -170,7 +184,7 @@ int Live::apply(const Command& c) {
             (c.value>static_cast<double>(SI_OBSERVER) && c.value!=static_cast<double>(SI_COMMS) &&
              c.value!=static_cast<double>(SI_RECOVERY))) return SI_INVALID;
         if (c.value==static_cast<double>(SI_RECOVERY) && (f.phase!=Phase::Orbit &&
-            !f.returning() && f.phase!=Phase::Afloat)) return SI_INTERLOCK;
+            !f.returning() && f.phase!=Phase::Afloat && f.phase!=Phase::Secured && f.phase!=Phase::Deck)) return SI_INTERLOCK;
         if (c.value==static_cast<double>(SI_COMMS) && !control.network.active) return SI_INTERLOCK;
         if (paused || c.value==role) return SI_INTERLOCK;
         access.heading=-1;
@@ -252,6 +266,11 @@ int Live::apply(const Command& c) {
         if (role!=SI_COMMS || c.target!=SI_RANGE) return SI_FORBIDDEN;
         if (c.action==SI_CALL) return control.network.request(f,c.value);
         return c.value==0?control.network.cancel(f):SI_INVALID;
+    }
+    if(c.action==SI_WELL) {
+        if(role!=SI_RECOVERY || c.target!=SI_VESSEL) return SI_FORBIDDEN;
+        if(c.value<1 || c.value>6 || std::trunc(c.value)!=c.value) return SI_INVALID;
+        return f.wellCommand(static_cast<unsigned>(c.value))?SI_OK:SI_INTERLOCK;
     }
     if(c.action==SI_RECOVER || c.action==SI_HELM || c.action==SI_BOAT_SPEED) {
         if(role!=SI_RECOVERY || c.target!=SI_VESSEL) return SI_FORBIDDEN;
@@ -422,7 +441,7 @@ si_session::si_session(std::uint32_t seed,std::uint32_t runId,std::uint32_t bran
 int si_session::send(Command c) {
     if (!c.sequence || (!log.empty() && c.sequence<=log.back().sequence)) return SI_SEQUENCE;
     if (c.issued!=state.flight.tick || c.at>maxTick || !std::isfinite(c.value) ||
-        c.action<SI_BOARD || c.action>SI_TOW_FAULT || c.action==SI_AUTHORITY ||
+        c.action<SI_BOARD || c.action>SI_WELL || c.action==SI_AUTHORITY ||
         c.target<SI_CAPSULE || c.target>SI_VESSEL || c.actor<SI_PILOT || c.actor>SI_RECOVERY)
         return SI_INVALID;
     if (c.at<c.issued) return SI_PAST;

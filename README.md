@@ -143,6 +143,8 @@ Run `python3 tests/boat.py --native build/native/pilot --restore` for the [recov
 
 For the [swimmer and tow](documentation/m2-tow.md), run `python3 tests/tow.py --native build/native/pilot --restore`. Choose `--case passage` for a continuous short flight to the stern or `--case weak` for load-triggered release and a rewind before damage.
 
+Use `python3 tests/well.py --native build/native/pilot --restore` for [well-deck operations](documentation/m2-well.md). The `empty` case checks the transition from afloat to supported, including water balance. The `adrift` case replays a failed transfer.
+
 ## Build the original vehicle and pad
 
 Run `python3 tools/assets.py --review artifacts/m0/final` with Blender 5.1.2. Use `--blender PATH` for a custom executable. Open the seven PNGs (including escape and ingress) under `artifacts/m0/final` and see the [geometry review](documentation/m0-assembly.md). Omit `--review artifacts/m0/final` for just the checked GLBs and JSON in `build/assets`. This includes the [crew module and hatch sweep](documentation/m1-capsule.md). Run `python3 tools/compare_cabin.py build/assets` to compare the exported shapes with two ISRO views.

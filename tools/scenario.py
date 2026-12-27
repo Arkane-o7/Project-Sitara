@@ -45,6 +45,10 @@ CONFIG = {
         'cooling_max': 'W', 'scrub_tau': 's',
         'o2_supply': 'kg/s', 'vapour_sink': 'kg/s',
         'warning_gas': ('Pa', 4)},
+    'well': {
+        'well_scale':('m',3),'well_beam':'m','well_depth':'m','well_lane':('m',4),
+        'well_sea':('m',2),'well_time':('s',4),'well_limit':('N',2),'well_motion':('m/s',3),
+        'well_fixture':('m',3),'well_spring':('N/m',2),'well_damper':('N s/m',2),'well_drain':'m3/s'},
     'recovery': {
         'exercise_site':('deg',2),'ship_scale':('m',3),'ship_speed':'m/s','station_offset':'m',
         'aid_load':('W',2),'aid_period':('s',5),'aid_heights':('m',2),'aid_ranges':('m',2),
@@ -242,6 +246,13 @@ def resolve(root):
     require(out['tow_length']>reach-ring, 'recovery.tow_length','no slack at transfer')
     stage,stop,width=out['tow_approach']
     require(stage>stop>width and stop>berth, 'recovery.tow_approach','invalid stern approach')
+    length,beam,height=out['well_scale']
+    inside,pad,inset,head=out['well_lane']
+    require(inside+pad<length-head and head<inside and pad+inset<beam*.5<out['well_beam']*.5,
+            'well.well_lane','invalid clearance')
+    require(1.2<out['well_depth']<height-3.5 and out['well_fixture'][0]+.65<out['well_depth'],
+            'well.well_depth','unsafe simulated depth')
+    require(all((x*20.).is_integer() for x in out['well_time']), 'well.well_time','expected 20 Hz')
     heel = out['heel_limits']
     require(heel[0]<heel[1]<heel[2], 'water.heel_limits','invalid tilt sequence')
     require(out['float_auto'][0]<out['float_auto'][1], 'water.float_auto','invalid backup sequence')

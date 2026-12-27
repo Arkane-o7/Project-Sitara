@@ -8,13 +8,14 @@
 #include "arrival.hpp"
 #include "sea.hpp"
 #include "recovery.hpp"
+#include "well.hpp"
 #include <cstdint>
 #include <vector>
 
 namespace sitara {
 
 enum class Phase { Pad, Count, Ascent, Transfer, Circularize, Qualify, Orbit, Failed, Scrub, Deboost, Return, Approach, Entry,
-                   Cover, Drogue, Extraction, Descent, Afloat };
+                   Cover, Drogue, Extraction, Descent, Afloat, Secured, Deck };
 const char* name(Phase p);
 
 struct Event {
@@ -118,6 +119,7 @@ struct Flight {
     Rig rig;
     Splash sea;
     Recovery rescue;
+    Well well;
     std::uint32_t seed{data::seed};
     Tick tick{}, remaining{ticks(data::countdown)}, launched{-1}, cutoff{-1}, quiet{-1};
     Phase phase{Phase::Pad};
@@ -170,6 +172,8 @@ struct Flight {
     bool beginTow();
     bool weakenTow(double fraction);
     bool canTow() const;
+    bool mayWell(unsigned action) const;
+    bool wellCommand(unsigned action);
     bool setAids(unsigned mask);
     bool faultAids(unsigned mask);
     bool setSwell(double value);
@@ -220,6 +224,8 @@ private:
     void swim();
     SurfaceForce towLoad(double h);
     void finishTow();
+    void advanceWell(double h);
+    void checkWell();
     void requestAids(unsigned mask);
     bool touchSurface(const Rigid& prior);
     void floatStep(double h);

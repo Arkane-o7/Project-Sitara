@@ -13,6 +13,8 @@ struct SeaPatch {
     Vec3 current{data::surface_current[0],data::surface_current[1],0};
     double swell{1.};
     double phase{};
+    Vec3 gate; // Earth-fixed unit vector, zero means open sea
+    double drawdown{},drainRate{};
     void setOrigin(Vec3 position,double world);
     SeaSample sample(Vec3 position,double world) const;
 };

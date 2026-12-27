@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Crossing and draining the well deck
+
+Q04, Q05, Q06, Q07, Q09, Q16, Q19, Q20, Q22, Q24, Q37 and Q40. Five pilot cases plus C++ loads and alignment passed. Five tension-only lines brought two different drifting arrivals into the fixture. The short command flight reached dry support at 281744 after 1,283 m³ pumped. Slack, excess drift, premature commands, branch and restoration passed. A public class data book supplies scale. Direct PDF request returned 403, so the specific table was read through the indexed copy. Layout and times remain estimates. [Verification](documentation/m2-well.md).
+
 ## 2026-12-27 · M2 · Swimmer, recovery buoy and coupled tow
 
 Q04, Q05, Q06, Q07, Q09, Q16, Q19, Q20, Q22, Q24, Q37 and Q40. The response boat brought the capsule to the stern after 1,102 s of towing in the short command flight. Five isolated pilot cases and C++ checks covered gas envelope displacement, combined mass, rope loads, holding, weakened link, resource drain, replay and restoration. Holding leaves the capsule free to drift on slack line. No client or package jobs during quiet hours. [Verification](documentation/m2-tow.md).

@@ -32,8 +32,22 @@ SeaSample SeaPatch::sample(Vec3 position,double world) const {
         const auto f=axes.east*v.x+axes.north*v.y;
         return f-up*f.dot(up);
     };
-    return {earth.apply(up),earth.apply(up-tangent(slope)),
-            earth.apply(tangent(velocity)+up*velocity.z),height,
+    auto flow=tangent(velocity)+up*velocity.z;
+    auto normal=up-tangent(slope);
+    if(gate.dot(gate)>.5) {
+        const auto north=gate.cross(Z.cross(gate).unit());
+        const double y=north.dot(fixed);
+        const double span=data::well_sea[0]+data::well_sea[1];
+        const double t=std::clamp((y+data::well_sea[1])/span,0.,1.);
+        const double exposed=t*t*(3.-2.*t);
+        const double derivative=6.*t*(1.-t)/span;
+        // At the fixture the water moves only with drawdown. Preserve
+        // the spatial derivative while attenuating the incoming waves.
+        normal=up+(normal-up)*exposed-(north-up*up.dot(north))*((height+drawdown)*derivative);
+        height=height*exposed-drawdown*(1.-exposed);
+        flow=flow*exposed-up*(drainRate*(1.-exposed));
+    }
+    return {earth.apply(up),earth.apply(normal),earth.apply(flow),height,
             position.length()-data::radius-height};
 }
 

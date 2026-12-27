@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Bring a drifting module through the stern, ease or resume hauling, secure it in a fixture and watch support replace buoyancy as the well drains. [Review](documentation/m2-well.md).
+
 - Send a swimmer, rig a separate recovery buoy, adjust tow speed and bring the module to the ship with a live elastic line. A weakened link can release under load. [Review](documentation/m2-tow.md).
 
 - Search for the capsule from the recovery desk, change course, hold position, recall or follow incoming fixes. Delays and missed contacts affect the run. [Review](documentation/m2-boat.md).

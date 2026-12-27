@@ -1,0 +1,21 @@
+{
+  "id": "well",
+  "schema": 1,
+  "revision": 1,
+  "reviewed": "2026-12-27",
+  "applies": "gaganyaan.rehearsal.01",
+  "fields": {
+    "well_scale": {"value":[51.2064,15.24,6.096],"unit":"m","range":[1,60],"basis":"derived","sources":["G101","G11"],"note":"Length, width and clear height converted from an Austin-class reference. G11's trial vessel remains unidentified."},
+    "well_beam": {"value":25.6032,"unit":"m","range":[18,40],"basis":"derived","sources":["G101","G102","G94"],"note":"Class beam guidance for the ship model. Keep the greater G94 dimension as the collision envelope."},
+    "well_depth": {"value":1.65,"unit":"m","range":[0.8,3],"basis":"illustrative","sources":["G11","G101"],"note":"Water over the well floor at the start of ingress. The rehearsal models dewatering with the ship stationary."},
+    "well_lane": {"value":[26,2.3,1.4,3.5],"unit":"m","range":[0.1,50],"basis":"illustrative","sources":["G11","G87","G101"],"note":"Cradle distance inside the stern, protected capsule radius, side sheave inset at the gate and main winch inset from forward end."},
+    "well_sea": {"value":[12,14],"unit":"m","range":[2,30],"basis":"illustrative","sources":["G11","P37"],"note":"Smooth transition from exposed water north of the stern to sheltered water inside."},
+    "well_time": {"value":[8,3,18,4],"unit":"s","range":[1,90],"basis":"illustrative","sources":["G11","P42"],"note":"Minimum changeover, alignment dwell, gate closure and dry support verification."},
+    "well_limit": {"value":[5200,3200],"unit":"N","range":[1500,7600],"basis":"illustrative","sources":["G11","P41","P42"],"note":"Primary and individual guide tension caps. The winch configuration is an illustrative interpretation."},
+    "well_motion": {"value":[0.52,0.45,1.9],"unit":"m/s","range":[0.1,4],"basis":"illustrative","sources":["G11","P42"],"note":"Haul speed, lateral approach limit and maximum line motion."},
+    "well_fixture": {"value":[0.8,0.46,0.18],"unit":"m","range":[0.1,1.5],"basis":"illustrative","sources":["G11","G30"],"note":"Support height above deck, centring tolerance and minimum margin below roof."},
+    "well_spring": {"value":[1500000,38000],"unit":"N/m","range":[10000,3000000],"basis":"illustrative","sources":["P38","G11"],"note":"Total vertical compliance stiffness of the cradle and effective horizontal stiffness of its restraints."},
+    "well_damper": {"value":[116000,22000],"unit":"N s/m","range":[1000,260000],"basis":"illustrative","sources":["P38","G11"],"note":"Equivalent vertical and horizontal cradle damping."},
+    "well_drain": {"value":5.5,"unit":"m3/s","range":[1,12],"basis":"illustrative","sources":["G11","G101"],"note":"Effective volumetric removal through the rehearsal system. Uniform cross-section. Actual dewatering arrangement unknown."}
+  }
+}

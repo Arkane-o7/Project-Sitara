@@ -80,12 +80,12 @@ void Flight::updateAids() {
         const double distance=seaRange(r.ship.at(tick),up);
         if(transmit) {
             r.lastSent=tick;
-            if(visible(height,distance,data::aid_heights[0],data::aid_ranges[0])) {
+            if(well.entered<0 && visible(height,distance,data::aid_heights[0],data::aid_ranges[0])) {
                 r.pending=observe(up,Source::Radio,data::fix_error,tick,seed);
                 r.pending.received+=ticks(timing[4]);
             }
         }
-        if(r.flash && pulse==0 && visible(height,distance,data::aid_heights[0],data::aid_ranges[1])) {
+        if(well.entered<0 && r.flash && pulse==0 && visible(height,distance,data::aid_heights[0],data::aid_ranges[1])) {
             const double error=std::max(data::fix_error,distance*data::optical_error);
             if(!r.optical.valid()) mark("flash-sighted",0,error);
             r.optical=observe(up,Source::Flash,error,tick,seed);

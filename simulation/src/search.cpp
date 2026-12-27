@@ -179,7 +179,7 @@ void Flight::watchBoat() {
     const auto me=fixedAt(primary.s.r,world()).unit();
     if((tick-b.started)%ticks(data::boat_stable[1])==0) {
         const bool day=solar(world()).direction.dot(primary.s.r)>0.;
-        b.watch(me,tick,b.lineOfSight(primary.s.r,sea.patch,world(),day),seed);
+        b.watch(me,tick,well.entered<0 && b.lineOfSight(primary.s.r,sea.patch,world(),day),seed);
     }
     if(!prior && b.sight(tick))
         mark(b.lost>=0?"boat-reacquired":"boat-sighting",0,b.range(tick));
@@ -212,7 +212,7 @@ void Flight::watchBoat() {
     }
     const auto local=shipLocal(rescue.ship.at(tick),b.up);
     if(alongsideShip(local,data::boat_scale[0]*.5)) fail("vessel-contact");
-    else if(alongsideShip(shipLocal(rescue.ship.at(tick),me),2.25)) fail("capsule-vessel-contact");
+    else if(!well.active() && alongsideShip(shipLocal(rescue.ship.at(tick),me),2.25)) fail("capsule-vessel-contact");
 }
 
 void Flight::updateBoat() {

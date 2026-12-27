@@ -76,6 +76,41 @@ void writePlan(Json& j,const ReturnPlan& plan) {
     }
 }
 
+void writeWell(Json& j,const Flight& f) {
+    const auto& w=f.well;
+    auto& out=j.out;
+    j.key("well");out+='{';
+    unsigned mask=0;
+    for(unsigned i=1;i<=6;++i) if(f.mayWell(i)) mask|=1u<<(i-1);
+    j.put("allowed",mask);j.put("moving",w.moving);
+    j.tick("start",w.start);j.tick("clear",w.clear);j.tick("begin",w.begin);j.tick("ease",w.brake);
+    j.tick("entered",w.entered);j.tick("ready",w.ready);j.tick("secured",w.latch);
+    j.tick("closing",w.closing);j.tick("closed",w.closed);j.tick("drain",w.drain);
+    j.tick("bearing",w.resting);j.tick("dry",w.dry);
+    j.put("length",data::well_scale[0]);j.put("width",data::well_scale[1]);j.put("height",data::well_scale[2]);
+    j.put("fixture",data::well_lane[0]);j.put("gate",w.gateFraction);j.put("depth",w.depth);
+    j.put("pumped",w.pumped);j.put("available",w.volume);j.put("support",w.support);
+    j.put("peak",w.peak);
+    j.optional("tightest",w.tightest<100.,w.tightest);
+    j.key("local");
+    if(w.active()) j.value(w.local); else out+="null";
+    j.key("velocity");
+    if(w.active()) j.value(w.velocity); else out+="null";
+    j.key("lines");out+='[';
+    for(unsigned i=0;i<w.lines.size();++i) {
+        const auto& l=w.lines[i];
+        if(l.length==0.) continue;
+        if(out.back()!='[') out+=',';
+        out+='{';
+        j.put("index",i);j.put("eye",l.eye);j.put("bridle",l.bridle);
+        j.put("force",l.force);j.put("reaction",l.reaction);j.put("length",l.length);
+        j.put("rest",l.rest);j.put("speed",l.speed);j.put("tension",l.tension);
+        j.put("capacity",data::well_limit[i?1:0]);
+        out+='}';
+    }
+    out+="]}";
+}
+
 void writeRecovery(Json& j,const Flight& f) {
     const auto& r=f.rescue;
     const auto& vessel=r.ship;
@@ -157,7 +192,7 @@ void writeRecovery(Json& j,const Flight& f) {
     j.put("canTow",f.canTow());
     j.tick("start",t.start);j.tick("met",t.met);j.tick("secured",t.secured);
     j.tick("aboard",t.aboard);j.tick("underway",t.underway);j.tick("hauling",t.hauling);
-    j.tick("aligned",t.aligned);j.tick("arrived",t.arrived);j.tick("parted",t.parted);
+    j.tick("transferred",t.transferred);j.tick("aligned",t.aligned);j.tick("arrived",t.arrived);j.tick("parted",t.parted);
     j.put("fill",t.fill);j.put("volume",f.sea.now.hydro.collar);
     j.put("work",seconds(t.work));j.put("duration",data::buoy_time[0]);
     j.put("inWater",t.inWater());j.put("travel",t.travel);
@@ -177,6 +212,7 @@ void writeRecovery(Json& j,const Flight& f) {
         out+='}';
     }
     out+='}';
+    writeWell(j,f);
     out+='}';
 }
 
@@ -198,7 +234,7 @@ void writeSea(Json& j,const Flight& f) {
     j.key("sea");out+='{';
     j.tick("patch",s.origin);j.put("swell",s.patch.swell);j.put("jammed",s.jammed);
     j.tick("touch",s.touch);j.tick("upright",s.upright);
-    j.put("afloat",f.phase==Phase::Afloat);j.put("solved",s.solved);
+    j.put("afloat",(f.phase==Phase::Afloat || f.phase==Phase::Secured) && f.well.resting<0);j.put("solved",s.solved);
     j.put("impactLimit",data::impact_limit);
     j.put("canPrimary",f.canInflate(0));j.put("canSecondary",f.canInflate(1));
     j.tick("primary",s.started[0]);j.tick("secondary",s.started[1]);

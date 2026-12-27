@@ -10,8 +10,7 @@ double lineTension(double length,double rest,double speed) {
     const double load=.1*data::tow_strength*(i+(strain-lower)/(e[i]-lower));
     return std::max(0.,load+speed*data::tow_damping);
 }
-namespace {
-TowLine pull(const Rigid& cm,const Mass& m,Vec3 eye,Vec3 velocity,double rest) {
+TowLine cable(const Rigid& cm,const Mass& m,Vec3 eye,Vec3 velocity,double rest) {
     const auto q=cm.att.q;
     const auto to=q.back(eye-cm.s.r);
     const auto& ring=data::buoy_ring;
@@ -27,6 +26,7 @@ TowLine pull(const Rigid& cm,const Mass& m,Vec3 eye,Vec3 velocity,double rest) {
     return {eye,bridle,axis*tension,-axis*tension,length,rest,speed,tension};
 }
 
+namespace {
 Vec3 tugTarget(Vec3 origin,Vec3 target,double cruise) {
     const double distance=seaRange(origin,target);
     return towards(origin,target)*std::min({cruise,distance*.18,std::sqrt(distance*.28)});
@@ -65,7 +65,7 @@ SurfaceForce Flight::towLoad(double h) {
     const auto eye=earth.apply(b.up*(data::radius+b.level+.48));
     const auto wave=sea.patch.sample(eye,now);
     const auto v=spin.cross(eye)+earth.apply(b.velocity)+wave.up*wave.up.dot(wave.water);
-    t.line=pull(primary,bodyMass(),eye,v,data::tow_length);
+    t.line=cable(primary,bodyMass(),eye,v,data::tow_length);
     auto& line=t.line;
     if(line.tension>t.capacity) {
         t.parted=tick;

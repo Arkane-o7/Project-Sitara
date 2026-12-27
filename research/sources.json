@@ -1672,5 +1672,23 @@
     "supports": "A separate programme illustrates a winch and additional tending lines for well-deck entry.",
     "limit": "Interpretation of line roles only. No adoption of Orion hardware, crew procedure or times for Gaganyaan.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G101",
+    "publisher": "US Marine Corps",
+    "title": "MCRP 3-31B, Austin-class well deck, printed pp. 9–11",
+    "url": "https://www.trngcmd.marines.mil/Portals/207/Docs/TBS/MCRP%203-31B%20Amphibious%20Ships%20and%20Landing%20Craft%20Data%20Book.pdf#page=14",
+    "supports": "Public historical class dimensions. The Austin well measures 168 by 50 by 20 feet. Its ship beam entry is 84 feet.",
+    "limit": "Use only for geometric scale. Different fit and date. The next class table gives different well dimensions.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G102",
+    "publisher": "US Naval Surface Force, Pacific Fleet",
+    "title": "Amphibious Transport Dock, Austin class",
+    "url": "https://www.surfpac.navy.mil/Warships/By-Class/Amphibious-Transport-Dock-LPD-LPD17/",
+    "supports": "Second naval class reference giving an 84 foot beam.",
+    "limit": "Indexed text only. The Trenton ship history gives 100 feet. Neither source confirms the present Indian fit.",
+    "reviewed": "2026-12-27"
   }
 ]
