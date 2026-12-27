@@ -8,9 +8,9 @@ from portable import PILOT,run,equivalent
 # The proof times are for the default mission. The director never reads this list.
 MOMENTS=(0,399,400,401,430,540,695,700,803,960,1060,1199,1200,1250,1303,1340,1360,1400,
          1640,2200,2800,3359,3360,3500,3919,3920,3921,3940,3970,4040,4100,
-         4687,4688,4700,4908,7239,7240,7280,7360,7460,9800,14900,17508,17567,17568,
+         4658,4659,4671,4879,7239,7240,7280,7360,7460,9800,14900,17508,17567,17568,
          17688,17788,46000,61108,63400,65639,108000,176438)
-RELEASE=(3920,4688,7240,17568)
+RELEASE=(3920,4659,7240,17568)
 COMMANDS=['cmd 0 1 1 1 1 0','cmd 0 2 1 1 2 0','cmd 0 3 1 1 3 0']
 
 
@@ -61,6 +61,8 @@ def check(folder,directed):
     assert len(lines)==len(steps),(len(lines),len(steps))
     states=run(PILOT,COMMANDS+['advance '+str(t)+' 0' for t in MOMENTS])[3:]
     lookup=dict(zip(MOMENTS,(s['state'] for s in states)))
+    for tick,mask in zip(RELEASE,(3,64,4,8)):
+        assert lookup[tick-1]['attached']&mask==mask and lookup[tick]['attached']&mask==0,tick
     previous=None
     shots=[]
     worst=[0.,0.,0.,0.]

@@ -175,7 +175,9 @@ void Flight::watchBoat() {
     auto& b=rescue.boat;
     const bool prior=b.sight(tick-1);
     const auto me=fixedAt(primary.s.r,world()).unit();
-    if((tick-b.started)%ticks(data::boat_stable[1])==0) {
+    // The stern masks the capsule immediately, even between lookout
+    // samples. Keep the last measured fix until its normal expiry.
+    if(well.entered==tick || (tick-b.started)%ticks(data::boat_stable[1])==0) {
         const bool day=solar(world()).direction.dot(primary.s.r)>0.;
         b.watch(me,tick,well.entered<0 && b.lineOfSight(primary.s.r,sea.patch,world(),day),seed);
     }

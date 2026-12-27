@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Recomputed the rehearsal transfer with a heavier escape system. The boat now loses direct sight when the capsule crosses the stern. This comparison predates the full motor allocation. [Review](documentation/m2-escape-mass.md).
+
 - Keep the last two live recordings and four earlier decisions across restarts on Mac and in the browser. Find them with J on Earth. Manual recordings remain separate. [Review](documentation/m2-checkpoints.md).
 
 - Follow each of three people through the side port into a waiting reclining chair. The game now shows the actual assist order, so the first transfer changes how later occupants clear the centre seat. [Review](documentation/m2-transfer.md).

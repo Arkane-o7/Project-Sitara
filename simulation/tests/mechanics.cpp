@@ -13,6 +13,15 @@ int main() {
     CHECK(data::radii[CM]*2==3.5 && data::lengths[CM]==3.);
     CHECK(std::abs(capsule.inertia.z-5000.*1.75*1.75/2)<1e-9);
     CHECK(std::abs(capsule.inertia.x-5000.*(3*1.75*1.75+9.)/12)<1e-9);
+    // Rehearsal mass allocation. H03's 4 t test capsule is distinct
+    // from our 5 t crew body. The escape store belongs to the shroud.
+    const auto escape=aggregate(pack,bit(CM)|bit(ES));
+    CHECK(escape.kg==13600. && pack[ES]==2100.);
+    auto fired=pack;
+    fired[ES]=0;
+    const auto empty=aggregate(fired,bit(CM)|bit(ES));
+    CHECK(escape.kg-empty.kg==pack[ES] && escape.centre.z>empty.centre.z);
+    CHECK(empty.inertia.x<escape.inertia.x && empty.inertia.z<escape.inertia.z);
     const auto mass = aggregate(pack, allParts);
     CHECK(std::abs(mass.kg - 640000) < 1e-6);
     auto spent = pack;

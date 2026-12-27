@@ -6,10 +6,10 @@ from tow import sample, line, nav, ARRIVAL, boat
 from portable import run, commands, equivalent, PILOT
 
 BEGIN = ARRIVAL+500
-CROSSING, ALIGNED = 275254, 276460
+CROSSING, ALIGNED = 275256, 276462
 LATCH = ARRIVAL+3700
 CLOSED = LATCH+360
-BEARING, DRY = 278306, 281756
+BEARING, DRY = 278295, 281749
 
 
 def order(t, n, value):
@@ -58,7 +58,9 @@ def entry(exe, restore):
     assert well(cross)['entered'] == str(CROSSING) and well(cross)['local'][1] <= 0
     assert cross['state']['limit'] == inside['state']['limit'] == 1
     assert math.dist(well(inside)['local'], well(before_gate)['local']) < .16
-    assert not boat(inside)['visible']
+    assert boat(before_gate)['visible'] and not boat(cross)['visible'] and not boat(inside)['visible']
+    assert boat(before_gate)['local']['epoch'] == boat(inside)['local']['epoch']
+    assert boat(inside)['range'] is not None and boat(pending)['range'] is None
     for row in [transit, before_gate, cross, inside, pending, aligned, end]:
         check_lines(well(row))
     assert well(pending)['ready'] is None and well(aligned)['ready'] == str(ALIGNED)

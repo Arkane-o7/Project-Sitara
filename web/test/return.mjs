@@ -179,17 +179,17 @@ try{
       check.equal((await read()).state.role,7)
       await to(5106208)
       await shot('ship')
-      for(const [tick,i,name] of [[5106619,0,'boat'],[5110573,0,'swimmer'],[5111201,0,'tow'],
-        [5138638,0,'winches'],[5138854,0,'haul'],[5141846,2,'fixture'],[5141846,0,'gate'],
-        [5142206,0,'drain'],[5146951,0,'pressure'],[5147047,0,'hatch'],
-        [5147087,1,'first'],[5147587,0,'second'],[5148087,2,'last']]){
+      for(const [tick,i,name] of [[5106619,0,'boat'],[5110568,0,'swimmer'],[5111197,0,'tow'],
+        [5138588,0,'winches'],[5138804,0,'haul'],[5141824,2,'fixture'],[5141824,0,'gate'],
+        [5142184,0,'drain'],[5146929,0,'pressure'],[5147025,0,'hatch'],
+        [5147065,1,'first'],[5147565,0,'second'],[5148065,2,'last']]){
         const before=(await to(tick)).state
         check.ok(before.returnDesk.options[i].enabled,name)
         const after=(await select(i)).state
         check.equal(after.sequence,before.sequence+1,name)
         await shot(name)
       }
-      await to(5148587)
+      await to(5148565)
     }
     const result=await shot('complete')
     check.equal(result.recovery.egress.received,7)

@@ -1,13 +1,13 @@
 {
   "id": "propulsion",
   "schema": 1,
-  "revision": 4,
+  "revision": 5,
   "reviewed": "2026-12-27",
   "applies": "gaganyaan.rehearsal.01",
   "fields": {
     "booster_load": {"value":203000,"unit":"kg","range":[195000,206000],"basis":"estimated","sources":["G12"],"note":"HS200 static article per motor. Assume similar load in game."},
     "booster_span": {"value":135,"unit":"s","range":[125,145],"basis":"estimated","sources":["G12"],"note":"Total static test duration used as a flight estimate."},
-    "booster_isp": {"value":271,"unit":"s","range":[235,285],"basis":"estimated","sources":["G12","G23","G24"],"note":"IPRC solid range 260 to 275 s. Estimated effective vacuum performance."},
+    "booster_isp": {"value":272.5925318860055,"unit":"s","range":[235,285],"basis":"estimated","sources":["G12","G23","G24"],"note":"Effective vacuum Isp estimated within IPRC 260 to 275 s family band. Differential correction with revised escape mass to recover the training transfer. Numerical digits are for replay, with several seconds of physical uncertainty."},
     "booster_loss": {"value":21,"unit":"s","range":[0,32],"basis":"estimated","sources":["G12","G18"],"note":"Estimated effective specific impulse reduction at sea level."},
     "core_load": {"value":110000,"unit":"kg","range":[104000,119000],"basis":"estimated","sources":["G22","G23"],"note":"LPSC and IPRC conventional 110 t load, distinct from M6 at 115.9 t. G1 load unknown."},
     "core_span": {"value":194,"unit":"s","range":[186,225],"basis":"estimated","sources":["G22","G25"],"note":"LPSC L110 combined rating. M1 integrated flight table spans 194.88 s."},
@@ -19,7 +19,7 @@
     "rcs_isp": {"value":285,"unit":"s","range":[200,320],"basis":"estimated","sources":["G22","G71"],"note":"Use the LPSC 10 and 22 N spacecraft bipropellant family figure as a proxy. No measured pulsed performance for this installation."},
     "rcs_arm": {"value":[1.0,1.0,1.55],"unit":"m","range":[0.3,1.9],"basis":"illustrative","sources":["G20","G67","G68"],"note":"Effective arm per jet for a balanced pair about each body axis within the estimated envelope. No claim of specific nozzle locations."},
     "cm_load": {"value":50,"unit":"kg","range":[1,170],"basis":"illustrative","sources":["G72","G75"],"note":"Independent CM attitude supply inside the original 5000 kg allocation. No public tank loading inferred."},
-    "cm_arm": {"value":[1.10,1.10,1.45],"unit":"m","range":[0.2,1.8],"basis":"illustrative","sources":["G72","G73","G75"],"note":"Effective CM lever arms for three independent torque couples. Use the 100 N nominal thrust and the same provisional specific impulse as service RCS."},
+    "cm_arm": {"value":[1.1,1.1,1.45],"unit":"m","range":[0.2,1.8],"basis":"illustrative","sources":["G72","G73","G75"],"note":"Effective CM lever arms for three independent torque couples. Use the 100 N nominal thrust and the same provisional specific impulse as service RCS."},
     "service_load": {"value":1300,"unit":"kg","range":[650,1700],"basis":"estimated","sources":["G04","G07","G20"],"note":"Budget for manoeuvres and attitude control within headline mass. No measured tank volume."},
     "service_thrust": {"value":2200,"unit":"N","range":[0,2200],"basis":"derived","sources":["G20"],"note":"July 2025 SMPS, full nominal bank. Five times 440 N."},
     "service_isp": {"value":315,"unit":"s","range":[270,330],"basis":"estimated","sources":["G07","G20","G22"],"note":"LPSC apogee motor family 315 to 319 s. G1 propulsion installation unconfirmed."}

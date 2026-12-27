@@ -13,7 +13,7 @@ CONFIG = {
     'vehicle': {
         'dry': ('kg', 7), 'stations': ('m', 7), 'offsets': ('m', 7),
         'radii': ('m', 7), 'lengths': ('m', 7), 'drag_scale': '1', 'gap_speed': 'm/s',
-        'ejection_load': 'kg', 'ejection_isp': 's', 'ejection_span': 's',
+        'escape_load':'kg', 'ejection_load': 'kg', 'ejection_isp': 's', 'ejection_span': 's',
         'ejection_share': '1', 'ejection_mounts': ('m', 6), 'ejection_angles': ('deg', 3),
         'ejection_spacing': 'm'},
     'propulsion': {
@@ -89,7 +89,7 @@ CONFIG = {
         'observation_rate':'deg/s', 'observation_sun':'deg',
         'disconnects': ('s', 4), 'rocker_return': 's',
         'countdown': 's', 'core_start': 's', 'booster_delay': 's', 'upper_delay': 's',
-        'escape_ceiling': 'm', 'heading': 'deg', 'pitch_times': ('s', 11),
+        'escape_ceiling': 'm', 'heading': 'deg', 'upper_yaw':'deg', 'pitch_times': ('s', 11),
         'elevation': ('deg', 11), 'transfer_floor': 'm', 'pitch_trim': 'deg',
         'upper_angles': ('deg', 3), 'upper_knots': ('s', 3)}
 }
@@ -284,7 +284,7 @@ def resolve(root):
     require(heights[0]<out['stations'][5]<heights[-1]
             and all(x<=y for x,y in zip(heights,heights[1:])),
             'water.hull_z','inconsistent stations')
-    mass = (sum(out['dry'])+2*(out['booster_load']+out['ejection_load'])+out['core_load']+
+    mass = (sum(out['dry'])+out['escape_load']+2*(out['booster_load']+out['ejection_load'])+out['core_load']+
             out['upper_load']+out['service_load']+out['cm_load'])
     require(abs(mass-640000) <= 5000, 'vehicle', 'mass exceeds tolerance for G04 headline')
     shore.checked(shore.OUTPUT.read_bytes())

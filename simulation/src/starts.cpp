@@ -6,7 +6,7 @@ using namespace sitara;
 namespace {
 // Input programs for tests/mission.py. A start replays the operations of
 // the uninterrupted flight. No position, load, resource or event is stored.
-constexpr std::string_view tested="3e0b79779db5fa46f80c67eb806ece4ba475b08cc46d0fd5fdca23315f0b98b1";
+constexpr std::string_view tested="9987c0c971cc3cffca826b9783a56986e77a0f102fb5e063fafc444c3fe1eb80";
 struct Destination {
     Tick tick;
     Phase phase;
@@ -18,10 +18,10 @@ constexpr Destination stops[]{
     {176437,Phase::Orbit,SI_PILOT,176437,"orbit-certified"},
     {5087969,Phase::Entry,SI_PILOT,5087969,"entry-interface"},
     {5106139,Phase::Afloat,SI_PILOT,5106139,"splashdown"},
-    {5138638,Phase::Afloat,SI_RECOVERY,5138638,"stern-handoff"},
+    {5138588,Phase::Afloat,SI_RECOVERY,5138588,"stern-handoff"},
     {239935,Phase::Entry,SI_PILOT,227759,"entry-interface"},
     {245999,Phase::Afloat,SI_PILOT,245999,"splashdown"},
-    {5148587,Phase::Recovered,SI_RECOVERY,5148587,"crew-recovered"}
+    {5148565,Phase::Recovered,SI_RECOVERY,5148565,"crew-recovered"}
 };
 static_assert(std::size(stops)==SI_START_REPORT);
 struct Briefing {
@@ -98,19 +98,19 @@ int si_loader::plan(unsigned id) {
         order(tick,SI_RECOVERY,SI_VESSEL,action,value);
     };
     ship(5106619,SI_RECOVER,1);
-    ship(5110573,SI_RECOVER,5);
-    ship(5111201,SI_RECOVER,6);
+    ship(5110568,SI_RECOVER,5);
+    ship(5111197,SI_RECOVER,6);
     if (source==SI_START_STERN) return SI_OK;
-    ship(5138638,SI_WELL,1);
-    ship(5138854,SI_WELL,2);
-    ship(5141846,SI_WELL,4);
-    ship(5141846,SI_WELL,5);
-    ship(5142206,SI_WELL,6);
-    ship(5146951,SI_EXIT,1);
-    ship(5147047,SI_EXIT,2);
-    ship(5147087,SI_EXIT,4);
-    ship(5147587,SI_EXIT,3);
-    ship(5148087,SI_EXIT,5);
+    ship(5138588,SI_WELL,1);
+    ship(5138804,SI_WELL,2);
+    ship(5141824,SI_WELL,4);
+    ship(5141824,SI_WELL,5);
+    ship(5142184,SI_WELL,6);
+    ship(5146929,SI_EXIT,1);
+    ship(5147025,SI_EXIT,2);
+    ship(5147065,SI_EXIT,4);
+    ship(5147565,SI_EXIT,3);
+    ship(5148065,SI_EXIT,5);
     return SI_OK;
 }
 

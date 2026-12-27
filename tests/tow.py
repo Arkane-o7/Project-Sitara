@@ -11,8 +11,8 @@ SECURED = 250736
 ABOARD = 250864
 PULL = 250899
 HAUL = 251248
-ALIGNED = 270522
-ARRIVAL = 272951
+ALIGNED = 270515
+ARRIVAL = 272944
 swim = dispatch + [sample(READY), nav(READY, 10, 5)]
 line = swim + [sample(PULL), nav(PULL, 11, 6)]
 

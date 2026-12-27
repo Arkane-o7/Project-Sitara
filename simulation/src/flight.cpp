@@ -240,7 +240,12 @@ Vec3 Flight::guidance(double t,State s) const {
     const auto up=s.r.unit();
     if (phase!=Phase::Ascent || cutoff>=0) return horizontal(s);
     const auto site=launchFrame(seconds(launched));
-    const auto bearing=site.east*scalar::sin(data::heading)+site.north*scalar::cos(data::heading);
+    // Small trim in the upper-stage steering programme. The command
+    // rotates the target plane, leaving attitude response to the servo.
+    const auto& knots=data::upper_knots;
+    const double u=std::clamp((t-knots[0])/(knots[1]-knots[0]),0.,1.);
+    const auto heading=data::heading+u*data::upper_yaw;
+    const auto bearing=site.east*scalar::sin(heading)+site.north*scalar::cos(heading);
     const auto along=site.up.cross(bearing).cross(up).unit();
     const double a=pitch(t);
     return up*scalar::sin(a)+along*scalar::cos(a);

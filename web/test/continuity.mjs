@@ -30,13 +30,14 @@ try{
     }
     await page.selectOption('#camera','chase')
     const samples=[]
-    for(const tick of [3920,4688,7240,17568]){
+    for(const [tick,mask] of [[3920,3],[4659,64],[7240,4],[17568,8]]){
       let prior
       const span=tick===3920?6:229
       for(let offset=-2;offset<=span;offset++){
         const row=await at(tick+offset)
         assert.equal(row.tick,tick+offset)
         assert.equal(row.mode,'chase')
+        if(offset===-1||offset===0)assert.equal(row.attached&mask,offset<0?mask:0)
         row.relative=sub(row.eye,row.cm)
         if(prior&&row.tick===prior.tick+1){
           row.step=norm(sub(row.relative,prior.relative))

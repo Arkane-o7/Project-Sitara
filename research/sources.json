@@ -117,6 +117,105 @@
     "reviewed": "2026-12-27"
   },
   {
+    "id": "H03",
+    "publisher": "Somanath et al., Current Science",
+    "title": "Flight performance of Crew Escape System during pad abort condition",
+    "url": "https://www.currentscience.ac.in/Volumes/120/01/0081.pdf",
+    "supports": "PAT-01 configuration, 12.6 t liftoff, 4 t demonstrator CM and simultaneous activation of the two motor groups.",
+    "limit": "Rounded test-article masses. No crewed mass breakdown.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "H04",
+    "publisher": "Dhaoya et al., Current Science",
+    "title": "Mission design, preflight and flight performance and observations for Pad Abort Test",
+    "url": "https://www.currentscience.ac.in/Volumes/120/01/0089.pdf",
+    "supports": "Figs. 2, 3, 11–13, Table 1. Design sequence, wind sensitivity, trajectory envelope, attitude and post-flight evidence.",
+    "limit": "Figure 2 is a prediction using 4 July winds. Use Figure 11 for flight comparison.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "H05",
+    "publisher": "Sreenivasulu et al., Current Science",
+    "title": "Evolution of Crew Escape System configuration",
+    "url": "https://www.currentscience.ac.in/Volumes/120/01/0096.pdf",
+    "supports": "Table 1 and Fig. 22. Proportions, four grid fins, shroud and forward and aft outlets.",
+    "limit": "Earlier design in units of LEM diameter. Compare the correct variant.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "H06",
+    "publisher": "Saravanan et al., Current Science",
+    "title": "Onset separation aerodynamics of Crew Module from Crew Escape System",
+    "url": "https://www.currentscience.ac.in/Volumes/120/01/0105.pdf",
+    "supports": "The wake varies with axial distance, with separation effects still significant at about two diameters.",
+    "limit": "Wind tunnel work at a single test speed. No modern vehicle coefficients.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "H07",
+    "publisher": "Sreejith et al., Current Science",
+    "title": "Design, development, static and flight tests of reverse flow multiple nozzle solid rocket motor with high burn rate propellant",
+    "url": "https://www.currentscience.ac.in/Volumes/120/01/0116.pdf",
+    "supports": "Historical LEM thrust curve in Fig. 8, burn and impulse comparison in Table 2.",
+    "limit": "Earlier nozzle and motor. Keep separate from the G59 test.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "H08",
+    "publisher": "Paul et al., Current Science",
+    "title": "Design, development and flight performances of deceleration system",
+    "url": "https://www.currentscience.ac.in/Volumes/120/01/0122.pdf",
+    "supports": "Two historical main canopies and descent velocity in the PAT section on p. 128.",
+    "limit": "Different from the later ten-parachute system tested in G78.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "H09",
+    "publisher": "Singh et al., Current Science",
+    "title": "Structural design, qualification and post-flight assessment of Crew Module Fairing",
+    "url": "https://www.currentscience.ac.in/Volumes/120/01/0129.pdf",
+    "supports": "Arrangement of the historical CM fairing, motor interfaces and grid attachments.",
+    "limit": "Review of the demonstrator. No production G1 structure.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "H10",
+    "publisher": "Kurian et al., Current Science",
+    "title": "Structural design, development and qualification tests of grid fin",
+    "url": "https://www.currentscience.ac.in/Volumes/120/01/0141.pdf",
+    "supports": "Figs. 2 to 5, 60 kg realized mass and 525 ms estimated deployment. Four folding grids.",
+    "limit": "Reference geometry and timing only for the earlier test design.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "H11",
+    "publisher": "ISRO",
+    "title": "Crew escape system film, 5 July 2018",
+    "url": "https://www.isro.gov.in/CrewEscapeSystemVideo.html",
+    "supports": "Ignition, onboard cover departure, suspension sequence, two distinct mains and impact.",
+    "limit": "Edited footage. No broadcast soundtrack, frames or artwork redistributed.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "H12",
+    "publisher": "ISRO",
+    "title": "Crew escape system gallery, 5 July 2018",
+    "url": "https://www.isro.gov.in/CrewEscapeSystem.html",
+    "supports": "Launch and splashdown photographs of the PAT demonstrator.",
+    "limit": "Same event as H01. Views for comparison only.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "H13",
+    "publisher": "ISRO",
+    "title": "Gaganyaan Test Vehicle TV-D1, revised mission brochure",
+    "url": "https://www.isro.gov.in/media_isro/pdf/TVD1/TVD1_Brochure_new.pdf",
+    "supports": "Pages 3 and 7. Four HEMs plus CJM on TV-D1, 4.05 m CES, mass table and photos. Qualification motor propellant and peak vacuum thrust including the separate LEM.",
+    "limit": "The pad stack and TV-D1 have different motor complements. Ambiguous mass accounting. The qualification table gives no burn history.",
+    "reviewed": "2026-12-27"
+  },
+  {
     "id": "P01",
     "publisher": "NASA JPL",
     "title": "Astrodynamic parameters",
@@ -895,7 +994,7 @@
     "publisher": "ISRO",
     "title": "Low altitude escape motor test",
     "url": "https://www.isro.gov.in/Gaganyaan_LEM.html",
-    "supports": "Four reverse-flow nozzles on the low-altitude escape motor.",
+    "supports": "Four reverse-flow nozzles and nominal ground-test peak of 842 kN with 5.98 s burn time.",
     "limit": "Ground-test description. No nozzle dimensions.",
     "reviewed": "2026-12-27"
   },

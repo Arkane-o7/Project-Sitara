@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Escape reserve comparison and stern visibility
+
+Q03, Q04, Q06, Q09, Q22, Q24, Q34, Q36, Q37 and Q40. Compared an 8.6 t escape allocation against the original ascent at fixed stack mass. Updated the normal transfer, release tracking, recovery inputs and actual gate occultation. 71 native and 70 WASM tests, both recorded flights and seven starts passed. The Mac return proof matched 117 points and 383 events including pause and resume. Browser returns passed five layouts. The later H13 qualification table rules out 2.1 t total reserve for powered escape. Keep this branch comparison out of main. Previous recovery-world main and playable tag verified. [Verification](documentation/m2-escape-mass.md).
+
 ## 2026-12-27 · M2 · Automatic recovery checkpoints
 
 Q03, Q04, Q08, Q09, Q22, Q24, Q27, Q30, Q36, Q39 and Q40. J on Earth opens local live and pre-transition recordings. The manual slot survives rotation and the crew and event history come back at the original tick. CTest passed 71 native and 70 WASM. Protected and baseline flights agreed through 282488 and 5148587. The 18 boundary files matched byte for byte on each flight. Fresh processes resumed at all 18 daylight transitions, two on day three. Verified three browser sizes and Mac High and Low, including an interrupted write and a damaged entry. The first menu order broke upward shortcuts. Grouped save choices and reran the recording and replay suites. Both 48-frame file suites, both 50-frame replay suites and 51 browser replay views passed.Power loss, packaged Mac, Windows and physical low-end hardware remain open. [Verification](documentation/m2-checkpoints.md).

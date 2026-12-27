@@ -1,7 +1,7 @@
 {
   "id": "vehicle",
   "schema": 1,
-  "revision": 6,
+  "revision": 7,
   "reviewed": "2026-12-27",
   "applies": "gaganyaan.rehearsal.01",
   "parts": [
@@ -14,7 +14,7 @@
     "ES"
   ],
   "fields": {
-    "dry": {"value":[33010,33010,9600,4600,1800,4950,3200],"unit":"kg","range":[900,40000],"basis":"estimated","sources":["G04","G05","G12","G22"],"note":"Residual allocation after main and ejection stores, constrained by 640 t headline. CM includes crew. 50 kg from the earlier CM allocation is now explicit control propellant. ES includes dormant escape motors."},
+    "dry": {"value":[30310,30310,9600,4600,1800,4950,6500],"unit":"kg","range":[900,40000],"basis":"estimated","sources":["G04","G05","G12","G22","H03","H07"],"note":"Estimated 8600 kg wet escape package by analogy with the 2018 demonstrator. Transfer 2700 kg of residual allocation from each booster. CM includes crew and excludes 50 kg of explicit attitude propellant. See research/escape.md."},
     "stations": {"value":[12,12,12.4,28.1,35.5,37.954,42],"unit":"m","range":[0,53],"basis":"estimated","sources":["G04","G16","G30","G84"],"note":"Estimated mass centres above the assembly datum. CM from uniform sealed hull volume plus packed parachutes and cover first moments. See research/recovery.md for sensitivity. Other components from v3 GLB envelopes."},
     "offsets": {"value":[-3.92,3.92,0,0,0,0,0],"unit":"m","range":[-5,5],"basis":"estimated","sources":["G15","G16"],"note":"Approximate centre lines in x from v3 assembly."},
     "radii": {"value":[1.6,1.6,2,2,2,1.75,2.4],"unit":"m","range":[0.5,3],"basis":"estimated","sources":["G12","G13","G15","G30"],"note":"Cylinder approximations for inertia and drag. Use the 3.50 m CM external diameter from G30 and the matched shield mesh."},
@@ -27,6 +27,7 @@
     "ejection_mounts": {"value":[0.691,1.54,23.23,0.657,1.945,1.46],"unit":"m","range":[0,25],"basis":"estimated","sources":["G53","G38","G17"],"note":"Forward then aft group centres, x towards core, body +y, z above assembly datum. Film silhouette and clearance estimates."},
     "ejection_angles": {"value":[21.5,7,1],"unit":"deg","range":[0,30],"basis":"illustrative","sources":["G53","G38","G17"],"note":"Nozzle group tilt inward from body +y, fan half-angle and axial elevation. Absolute clocking unknown."},
     "ejection_spacing": {"value":0.33,"unit":"m","range":[0.26,0.45],"basis":"estimated","sources":["G38","G17"],"note":"Lateral exit pitch within a triplet from plume separation in two camera views."},
-    "gap_speed": {"value":2.5,"unit":"m/s","range":[0,6],"basis":"estimated","sources":["G17"],"note":"Non-booster joints only. A short separation impulse represented by a relative speed. Test from zero to double."}
+    "gap_speed": {"value":2.5,"unit":"m/s","range":[0,6],"basis":"estimated","sources":["G17"],"note":"Non-booster joints only. A short separation impulse represented by a relative speed. Test from zero to double."},
+    "escape_load": {"value":2100,"unit":"kg","range":[1500,3500],"basis":"estimated","sources":["H03","H07","G59"],"note":"Dormant escape propellant. Historical low-altitude motor load around 1.75 t plus a provisional allowance for the other motors. No current integrated mass report."}
   }
 }
