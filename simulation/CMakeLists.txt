@@ -14,9 +14,9 @@ add_custom_command(OUTPUT "${pack}" VERBATIM
   COMMAND "${Python3_EXECUTABLE}" "${kit}/tools/scenario.py" "${inputs}" "${pack}"
   DEPENDS "${kit}/tools/scenario.py" "${kit}/research/sources.json"
     "${inputs}/reference.json" "${inputs}/vehicle.json" "${inputs}/propulsion.json"
-    "${inputs}/mission.json" "${inputs}/environment.json")
+    "${inputs}/mission.json" "${inputs}/environment.json" "${inputs}/habitat.json")
 add_library(sitara STATIC src/orbit.cpp src/mechanics.cpp src/air.cpp src/flight.cpp src/forecast.cpp
-  src/session.cpp src/control.cpp src/recorder.cpp src/serialization.cpp src/api.cpp src/access.cpp src/section.cpp src/plume.cpp src/acoustics.cpp src/mixer.cpp "${pack}")
+  src/session.cpp src/habitat.cpp src/control.cpp src/recorder.cpp src/serialization.cpp src/api.cpp src/access.cpp src/section.cpp src/plume.cpp src/acoustics.cpp src/mixer.cpp "${pack}")
 target_include_directories(sitara PUBLIC include "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_compile_features(sitara PUBLIC cxx_std_20)
 set_target_properties(sitara PROPERTIES CXX_EXTENSIONS OFF)
@@ -105,6 +105,14 @@ if(BUILD_TESTING)
   target_link_libraries(forecast PRIVATE sitara)
   add_test(NAME forecast COMMAND forecast)
   add_test(NAME forecast_api COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/forecast.py" $<TARGET_FILE:pilot>)
+  add_executable(coast tests/coast.cpp)
+  target_link_libraries(coast PRIVATE sitara)
+  add_test(NAME coast_refinement COMMAND coast)
+  set_tests_properties(coast_refinement PROPERTIES LABELS "long")
+  add_executable(habitat tests/habitat.cpp)
+  target_link_libraries(habitat PRIVATE sitara)
+  add_test(NAME habitat COMMAND habitat)
+  add_test(NAME cabin_systems COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/habitat.py" $<TARGET_FILE:pilot>)
   add_executable(ground tests/ground.cpp)
   target_link_libraries(ground PRIVATE sitara)
   add_test(NAME ground COMMAND ground)

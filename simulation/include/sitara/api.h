@@ -24,7 +24,9 @@ enum si_action {
     SI_BOARD=1, SI_READY, SI_COUNT, SI_HOLD, SI_RELEASE, SI_SCRUB,
     SI_PAUSE, SI_RESUME, SI_RATE, SI_CUTOFF, SI_ROLE, SI_AUTHORITY, SI_CREW,
     SI_WALK, SI_USE, SI_HATCH, SI_RESTRAIN, SI_POLL, SI_VEHICLE_REPORT,
-    SI_PITCH_FAULT // Instructor only, preflight test bias added to trim in degrees
+    SI_PITCH_FAULT, // Instructor only, preflight test bias added to trim in degrees
+    SI_CIRCUIT, // Signed single Device bit. Positive closes, negative opens.
+    SI_ACKNOWLEDGE
 };
 enum si_result {
     SI_OK=0, SI_INVALID, SI_PAST, SI_SEQUENCE, SI_FULL, SI_INTERLOCK, SI_FORBIDDEN,

@@ -22,6 +22,24 @@ CONFIG = {
         'latitude': 'deg', 'longitude': 'deg', 'first_latitude': 'deg', 'first_longitude': 'deg',
         'deck': 'm', 'mu': 'm3/s2', 'sidereal_day': 's', 'j2': '1', 'wind': 'm/s',
         'density_scale': '1', 'epoch': 's'},
+    'habitat': {
+        'cabin_volume': 'm3', 'temperature_band': ('K', 2),
+        'humidity_band': ('1', 2), 'pressure_initial': 'Pa',
+        'o2_target': 'Pa', 'co2_initial': 'Pa',
+        'o2_day': 'kg/person/day', 'co2_day': 'kg/person/day',
+        'vapour_day': 'kg/person/day', 'drink_day': 'kg/person/day',
+        'heat_day': 'J/person/day', 'sleep_gas': ('g/person/min', 3),
+        'sleep_heat': 'J/person/h', 'sleep_start': ('s', 3),
+        'service_oxygen': 'kg', 'cabin_oxygen': 'kg',
+        'water_store': 'kg', 'co2_capacity': 'kg',
+        'solar_flux': 'W/m2', 'panel_area': 'm2',
+        'panel_efficiency': '1', 'panel_time': 's',
+        'panel_slew': 'deg', 'service_energy': 'J',
+        'cabin_energy': 'J', 'conversion': ('1', 2),
+        'loads': ('W', 6), 'cabin_thermal': 'J/K',
+        'cooling_max': 'W', 'scrub_tau': 's',
+        'o2_supply': 'kg/s', 'vapour_sink': 'kg/s',
+        'warning_gas': ('Pa', 4)},
     'mission': {
         'disconnects': ('s', 4), 'rocker_return': 's',
         'countdown': 's', 'core_start': 's', 'booster_delay': 's', 'upper_delay': 's',
@@ -98,6 +116,15 @@ def resolve(root):
             if unit == 'deg':
                 v = [math.radians(x) for x in v] if size else math.radians(v)
             out[key] = v
+    for key in ('temperature_band','humidity_band'):
+        lo, hi = out[key]
+        require(lo < hi, 'habitat.'+key, 'inconsistent set point limits')
+    for key, sleep in zip(('o2_day','co2_day','vapour_day'),out['sleep_gas']):
+        require(out[key] > sleep*480/1000, 'habitat.'+key, 'inconsistent daily and sleep budgets')
+    require(out['heat_day'] > 8*out['sleep_heat'], 'habitat.heat_day', 'inconsistent heat budget')
+    low, high, minimum, maximum = out['warning_gas']
+    require(0 < low < out['o2_target'] and high > out['co2_initial'] and
+            minimum < out['pressure_initial'] < maximum,'habitat.warning_gas','inconsistent pressure bands')
     schedule = [out['countdown']] + out['disconnects']
     require(all(a > b for a, b in zip(schedule, schedule[1:])) and
             all(v*20 == round(v*20) for v in schedule),

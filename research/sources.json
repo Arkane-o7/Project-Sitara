@@ -934,5 +934,122 @@
     "supports": "Suomi NPP VIIRS 12 November 2012. Compare the peninsula and regional clustering with the 2016 composite in use.",
     "limit": "Related sensor, different date. Independent of the renderer but no radiometric calibration. Comparison only.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G61",
+    "publisher": "ISRO",
+    "title": "Gaganyaan ECLSS electrical ground support requirements, pp. 21, 30–31, 42–44",
+    "url": "https://www.isro.gov.in/media_isro/pdf/Tenders/2024/44_Tender_Document1602424.pdf#page=21",
+    "supports": "Cabin air volume 4.8 m³ in the pressure control requirement. Oxygen bottles, valves, coolant circulation and fans.",
+    "limit": "Ground support and test scope only. No operational settings, lifetimes or tank capacities inferred.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G62",
+    "publisher": "ISRO",
+    "title": "ISRO–ESA radio compatibility tests, 11 February 2025",
+    "url": "https://www.isro.gov.in/Successful_accomplishment_ISRO-ESA_RFCT_Gaganyaan_Missions.html",
+    "supports": "Tests link tracking, telemetry, onboard data and audio/video services with external support.",
+    "limit": "No station availability, link budget or schedule for the rehearsal.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G63",
+    "publisher": "Department of Space",
+    "title": "July 2024 monthly summary, p. 2",
+    "url": "https://www.isro.gov.in/media_isro/pdf/Monthly_summary/Monthly_Summary_July2024Eng.pdf#page=2",
+    "supports": "Thermal vacuum cycling of G1 solar panel substrates.",
+    "limit": "Uncrewed equipment status. Panel area, deployment and power are not specified.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G64",
+    "publisher": "HSFC",
+    "title": "Mission ANTARIKSH facility EOI, 26 November 2026, pp. 32 and 35",
+    "url": "https://www.isro.gov.in/media_isro/pdf/Tenders/2026/EOI_26112026.pdf#page=35",
+    "supports": "Calls for deployable solar array demonstrators for the Gaganyaan service module.",
+    "limit": "Ground trainer. AIM-02 is explicitly scaled down. Keep the BAS hardware separate.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G65",
+    "publisher": "ISRO LPSC",
+    "title": "Gaganyaan propulsion and environmental control",
+    "url": "https://www.lpsc.gov.in/advpropulsionsystems.html",
+    "supports": "Module-specific attitude authority, deboost, oxygen replenishment, temperature 23 ± 3 °C and relative humidity 30–70%.",
+    "limit": "Development objectives only. No as-flown inventory, controller gains or warning logic.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P10",
+    "publisher": "NASA",
+    "title": "Life Support Baseline Values and Assumptions Document, Rev. 2, table 3-23",
+    "url": "https://ntrs.nasa.gov/api/citations/20210024855/downloads/BVAD_2.15.22-final.pdf#page=61",
+    "supports": "Short mission estimates of daily oxygen, carbon dioxide and metabolic heat per person.",
+    "limit": "Planning assumptions from a different programme. No ISRO crew measurements.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P11",
+    "publisher": "NASA",
+    "title": "Developing a Daily Metabolic Rate Profile for Human Exploration Missions, p. 7",
+    "url": "https://ntrs.nasa.gov/api/citations/20205010692/downloads/ICES-2021_Metabolic_Paper-Final.pdf#page=7",
+    "supports": "Activity and sleep rates, crew mass assumptions, recovery intervals.",
+    "limit": "Related to P10. Repeated numbers are not independent confirmation.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P12",
+    "publisher": "NASA MSFC",
+    "title": "Integrated atmosphere resource recovery and monitoring demonstration, p. 2",
+    "url": "https://ntrs.nasa.gov/api/citations/20120015343/downloads/20120015343.pdf#page=2",
+    "supports": "Ranges and averages for crew gas exchange and humidity.",
+    "limit": "Different planning profile from P10, no mission-specific limits.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P13",
+    "publisher": "NASA",
+    "title": "Carbon dioxide technical brief, Rev. D, p. 6",
+    "url": "https://www.nasa.gov/wp-content/uploads/2023/12/ochmo-tb-004-carbon-dioxide.pdf#page=6",
+    "supports": "Alternative daily metabolic totals for sensitivity tests.",
+    "limit": "Use only as a scale comparison. Apply no medical or flight thresholds.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P14",
+    "publisher": "NASA",
+    "title": "Total solar irradiance",
+    "url": "https://science.nasa.gov/svs/solar-variability-and-total-solar-irradiance-tsi/",
+    "supports": "Reference flux near 1 au averages 1361 W/m².",
+    "limit": "Ignore daily and cycle variations.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P15",
+    "publisher": "NASA",
+    "title": "Small spacecraft technology, §3 Power",
+    "url": "https://www.nasa.gov/smallsat-institute/sst-soa/power-subsystems/",
+    "supports": "Photovoltaic incidence law and illustrative cell conversion ranges.",
+    "limit": "No Gaganyaan-specific cell, packing factor, efficiency, area or capacity.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P16",
+    "publisher": "NIST",
+    "title": "Water Antoine coefficients",
+    "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185&Mask=4&Type=ANTOINE",
+    "supports": "Saturation pressure correlation in bar and kelvin for estimating relative humidity.",
+    "limit": "Only valid over each tabulated interval. Use an explicit approximation outside.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P17",
+    "publisher": "IAU",
+    "title": "Resolution B3 of 2015, nominal solar constants",
+    "url": "https://www.iau.org/common/Uploaded%20files/IAUGA2015-Resolution-B3-recommended-nominal-conversion.pdf#page=1",
+    "supports": "Nominal solar radius 695700000 m, adopted astronomical unit 149597870700 m.",
+    "limit": "Use for angular size in the disk model. Eclipse geometry uses the rehearsal sphere, ignoring atmospheric refraction.",
+    "reviewed": "2026-12-27"
   }
 ]

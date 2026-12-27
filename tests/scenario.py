@@ -35,6 +35,11 @@ with tempfile.TemporaryDirectory() as directory:
             ('vehicle', 'ejection_span', 'value', 1.11, 'expected 20 Hz'),
             ('vehicle', 'ejection_mounts', 'value', [0,1,15,0,1,2], 'outside nominal'),
             ('vehicle', 'dry', 'value', [1, 2], 'length'),
+            ('habitat', 'cabin_volume', 'unit', 'kg', 'unit'),
+            ('habitat', 'panel_efficiency', 'value', 1.02, 'range'),
+            ('habitat', 'service_energy', 'value', 0, 'range'),
+            ('habitat', 'o2_day', 'value', .15, 'inconsistent'),
+            ('habitat', 'temperature_band', 'value', [299.15,293.15], 'inconsistent'),
             ('vehicle', 'stations', None, None, 'missing')]:
         path = target / f'{name}.json'
         raw = path.read_bytes()

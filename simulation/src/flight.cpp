@@ -421,11 +421,44 @@ void Flight::evaluate(const Vec3& prior) {
     }
 }
 
+void Flight::reportWarnings(unsigned before) {
+    const unsigned changed=before^habitat.warnings;
+    if (changed&before) mark("cabin-clear",bit(CM),changed&before);
+    if (changed&habitat.warnings) mark("cabin-alarm",bit(CM),changed&habitat.warnings);
+}
+
+void Flight::switchDevice(Device device,bool on) {
+    const auto prev=habitat.warnings;
+    habitat.set(device,on);
+    mark(on?"circuit-on":"circuit-off",bit(CM),device);
+    reportWarnings(prev);
+}
+
+void Flight::advanceHabitat() {
+    if (!boarded) return;
+    const auto prior=habitat.warnings, priorSleep=habitat.asleep;
+    const bool lit=habitat.light>=.5;
+    const double opening=habitat.deployed;
+    const bool deploy=detached[CY].released>=0 && detached[CY].released<tick;
+    const auto sun=solar(world()-.5*dt);
+    const auto& s=primary.s;
+    const bool external=grounded() && umbilical<1;
+    const double t=grounded()?-seconds(remaining):seconds(tick-launched-1);
+    habitat.advance({t,s.r-s.v*(.5*dt),sun,primary.att.q,bool(attached&bit(SM)),deploy,external},dt);
+    if (opening==0 && habitat.deployed>0) mark("array-deploy",bit(SM));
+    if (opening<1 && habitat.deployed==1) mark("array-online",bit(SM));
+    if (deploy && lit!=(habitat.light>=.5))
+        mark(lit?"eclipse-entry":"eclipse-exit",attached);
+    if (habitat.asleep!=priorSleep) mark("watch-change",bit(CM),habitat.asleep);
+    reportWarnings(prior);
+}
+
 void Flight::step() {
     if (terminal()) return;
     if (grounded()) {
         ++tick;
         restrain();
+        advanceHabitat();
         if (phase==Phase::Count && !held) {
             if (remaining>0) --remaining;
             const auto move=[&](double& output,int first,const char* start,const char* clear) {
@@ -466,5 +499,6 @@ void Flight::step() {
         if (plug==1) mark("plug-parked",boosters);
     }
     evaluate(prior);
+    advanceHabitat();
 }
 } // namespace sitara

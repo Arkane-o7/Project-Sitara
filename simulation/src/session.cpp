@@ -53,7 +53,7 @@ void Live::sampleSound() {
 double Live::limit() const {
     const auto& f=flight;
     if (paused || f.terminal()) return 0;
-    if (control.active) return 1;
+    if (control.active || (f.habitat.warnings&~f.habitat.acknowledged)) return 1;
     const double t=f.met();
     if (f.phase==Phase::Pad && (access.heading>=0 || access.door || access.assist)) return 1;
     if (f.phase==Phase::Pad || f.held) return 10;
@@ -134,6 +134,27 @@ int Live::apply(const Command& c) {
         f.mark("crew-changed",bit(CM),c.value);
         return SI_OK;
     }
+    if (c.action==SI_CIRCUIT || c.action==SI_ACKNOWLEDGE) {
+        if (role!=SI_PILOT || c.target!=SI_CAPSULE) return SI_FORBIDDEN;
+        if (f.grounded() || f.phase==Phase::Ascent) return SI_INTERLOCK;
+        auto& h=f.habitat;
+        if (c.action==SI_ACKNOWLEDGE) {
+            if (c.value!=0) return SI_INVALID;
+            if (h.warnings==h.acknowledged) return SI_INTERLOCK;
+            h.acknowledge();
+            f.mark("cabin-ack",bit(CM),h.acknowledged);
+        } else {
+            const double code=std::abs(c.value);
+            if (code!=std::trunc(code) || code<1 || code>static_cast<double>(ReserveDevice)) return SI_INVALID;
+            const auto id=static_cast<unsigned>(code);
+            if (id&(id-1)) return SI_INVALID;
+            const auto device=static_cast<Device>(id);
+            if (h.enabled(device)==(c.value>0)) return SI_INTERLOCK;
+            if (!h.onService && (device==ReserveDevice || device==ArrayDevice)) return SI_INTERLOCK;
+            f.switchDevice(device,c.value>0);
+        }
+        return SI_OK;
+    }
     if (c.action==SI_WALK || c.action==SI_USE) {
         if (c.target!=SI_SERVICE || c.actor!=SI_PILOT) return SI_FORBIDDEN;
         if (f.boarded || f.phase!=Phase::Pad) return SI_INTERLOCK;
@@ -196,7 +217,7 @@ si_session::si_session(std::uint32_t seed,std::uint32_t runId,std::uint32_t bran
 int si_session::send(Command c) {
     if (!c.sequence || (!log.empty() && c.sequence<=log.back().sequence)) return SI_SEQUENCE;
     if (c.issued!=state.flight.tick || c.at>maxTick || !std::isfinite(c.value) ||
-        c.action<SI_BOARD || c.action>SI_PITCH_FAULT || c.action==SI_AUTHORITY ||
+        c.action<SI_BOARD || c.action>SI_ACKNOWLEDGE || c.action==SI_AUTHORITY ||
         c.target<SI_CAPSULE || c.target>SI_SERVICE || c.actor<SI_PILOT || c.actor>SI_INSTRUCTOR)
         return SI_INVALID;
     if (c.at<c.issued) return SI_PAST;

@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Cabin conditions and 72-hour orbital endurance
+
+Q03, Q06, Q09, Q16, Q19, Q20, Q24, Q37 and Q40. Built independent `build/orbit` and `build/orbit-wasm` pilots. 23/23 tests each. `python3 tests/habitat.py build/orbit/pilot` exercises power, gas, warnings and recovery. `tests/coast72.py` followed a further 72 h after qualification. At 433 samples maximum differences were 0.160 m versus DOP853 and 0.000742 m across clients. Same 140 events, saves and replays. The earlier model remains available under `artifacts/package/isolated`. See `artifacts/orbit/restore72.log` and `sensitivity.log`. UI and panel motion remain open. In parallel, all nine M1 controller proofs passed with 46 matched 144 Hz states. Verified source tag `playable-m1-flights-01` at `2fbb7c8`. [Verification](documentation/m2-habitat.md).
+
 ## 2026-12-27 · M1 H · Four packaged flights from the controller
 
 Q01, Q03, Q05, Q06, Q12, Q14, Q19, Q22, Q24, Q30, Q32 and Q40. Ran `python3 tools/desktop.py --packaged --archive artifacts/package/isolated --demo visit --size 1920x1080 --offscreen` and manual, hold and arc routes. Windowed and offscreen High matched at all 169 labelled states and by exact saves across the two packages. Automatic versus manual shared 45 identical checkpoints. The held count lasted 600 ticks. The instructor arc reached 421.44 km and failed for a surface intersection. A second calculation checked apsides and at least one full coast. Two interrupted Low tests are preserved and the Low manual retry agreed with High. Changed four JSON records and truncated a save in temporary copies. All five rejected. See `artifacts/package/checks/{flights,isolated/offscreen}` and `artifacts/pass/`. Repeat the full set on Low with the rebuilt package before timing. [Verification](documentation/m1-demonstrations.md).

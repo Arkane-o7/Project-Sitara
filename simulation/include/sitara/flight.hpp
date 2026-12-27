@@ -1,6 +1,7 @@
 #pragma once
 
 #include "mechanics.hpp"
+#include "habitat.hpp"
 #include <cstdint>
 #include <vector>
 
@@ -50,6 +51,7 @@ struct Track {
 };
 struct Flight {
     Settings options;
+    Habitat habitat;
     std::uint32_t seed{data::seed};
     Tick tick{}, remaining{ticks(data::countdown)}, launched{-1}, cutoff{-1}, quiet{-1};
     Phase phase{Phase::Pad};
@@ -77,6 +79,7 @@ struct Flight {
     bool hold(bool on);
     bool scrub();
     void step();
+    void switchDevice(Device circuit,bool on);
     Readings read() const;
     double jetFlow(unsigned part) const;
     Vec3 guidance(double t) const;
@@ -85,6 +88,8 @@ private:
     Vec3 guidance(double t,State s) const;
     Engine engine(double met,double pressure) const;
     void restrain();
+    void advanceHabitat();
+    void reportWarnings(unsigned before);
     void advanceFree(double t,double step);
     void advanceTracks();
     void release(unsigned parts,const char* reason);

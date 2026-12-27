@@ -41,7 +41,7 @@ void Control::acquire(const Flight& f,const Access& a) {
     // uses a wired path. In flight the local tangent masks the far side.
     const auto site=launchFrame(f.world());
     const Vec3 toVehicle=fixedAt(f.primary.s.r,f.world())-sites[0].normal*(data::radius+sites[0].height);
-    contact=f.grounded() || toVehicle.dot(sites[0].normal)>0.;
+    contact=f.grounded() || (f.habitat.radioLive() && toVehicle.dot(sites[0].normal)>0.);
     if (!contact) return;
     constexpr double light=299792458.;
     const auto delivery=f.tick+static_cast<Tick>(std::ceil((.20+toVehicle.length()/light)*hz));
