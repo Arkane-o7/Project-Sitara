@@ -24,6 +24,10 @@ with tempfile.TemporaryDirectory() as directory:
     baseline = compile_pack()
     assert b'gaganyaan.rehearsal.01' in baseline
     for name, key, field, bad, expected in [
+            ('vehicle', 'escape_load', 'value', 2100, 'reserve must cover'),
+            ('escape', 'escape_disk', 'value', 2.1, 'smaller than shroud'),
+            ('escape', 'lem_ground', 'value', 900000, 'must be below vacuum peak'),
+            ('escape', 'pitch_times_es', 'value', [3,3], 'outside main burn'),
             ('propulsion', 'booster_load', 'unit', 'tonnes', 'unit'),
             ('propulsion', 'rcs_force', 'value', 0, 'range'),
             ('propulsion', 'rcs_arm', 'value', [1,1,3], 'range'),

@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Motor charges and physical jettison
+
+Q03, Q04, Q06, Q08, Q09, Q22, Q24, Q34, Q36, Q37, Q39 and Q40. Applied the H13 static loads and corrected the folded area from 47,878 and 26,598 exported triangles. Simulated the detached motor and reserve. Repaired north wrap in the boat's helm dial. 72 native and 71 WASM tests passed. Both complete flights matched, plus seven starts, browser return and continuity, Mac probe and both Mac chase profiles. Full Mac controller rerun in progress. No new packaged build. [Verification](documentation/m2-jettison.md).
+
 ## 2026-12-27 · M2 · Escape reserve comparison and stern visibility
 
 Q03, Q04, Q06, Q09, Q22, Q24, Q34, Q36, Q37 and Q40. Compared an 8.6 t escape allocation against the original ascent at fixed stack mass. Updated the normal transfer, release tracking, recovery inputs and actual gate occultation. 71 native and 70 WASM tests, both recorded flights and seven starts passed. The Mac return proof matched 117 points and 383 events including pause and resume. Browser returns passed five layouts. The later H13 qualification table rules out 2.1 t total reserve for powered escape. Keep this branch comparison out of main. Previous recovery-world main and playable tag verified. [Verification](documentation/m2-escape-mass.md).

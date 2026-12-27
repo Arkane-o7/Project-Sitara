@@ -7,7 +7,7 @@ import subprocess
 from portable import equivalent, PILOT, run
 from return_profile import launch, geometry, DROP, ENTRY
 
-LOSS,HOT,CLEAR,LOAD,COLD=216495,219582,223394,223571,226756
+LOSS,HOT,CLEAR,LOAD,COLD=216495,219583,223394,223571,226756
 
 def check_load(s):
     e=s['entry']

@@ -88,6 +88,9 @@ def water(exe):
         goto(TOUCH+500)
         o = act(41, 1, 6)['options']
         assert [x['action'] for x in o if x['step']] == [43, 44]
+        assert next(x['value'] for x in o if x['action'] == 43) == 0
+        assert next(x['value'] for x in act(43, 359.9, 6)['options'] if x['action'] == 43) == 0
+        assert next(x['value'] for x in act(43, 359, 6)['options'] if x['action'] == 43) == 359
         act(43, 25, 6)
         act(44, 3.5, 6)
         assert goto(TOUCH+520)['options'][-2]['value'] == 3.5

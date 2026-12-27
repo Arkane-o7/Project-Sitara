@@ -10,6 +10,13 @@ constexpr double pi = std::numbers::pi_v<double>;
 constexpr double tau = 2 * pi;
 constexpr double rad = pi / 180;
 
+// Degrees from atan2, or a rounded compass control. A negative residual
+// smaller than half an ulp at 360 can add back to exactly 360.
+constexpr double compass(double degrees) {
+    const double angle=degrees<0.?degrees+360.:degrees;
+    return angle>=360. || angle==0. ? 0. : angle;
+}
+
 // Right-handed inertial metres. Z north, X through Greenwich at the epoch.
 // Local geographic frames are ENU. Body +Z is the vehicle nose.
 struct Vec3 {

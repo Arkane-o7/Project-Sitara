@@ -1,7 +1,7 @@
 {
   "id": "mission",
   "schema": 1,
-  "revision": 8,
+  "revision": 9,
   "reviewed": "2026-12-27",
   "applies": "gaganyaan.rehearsal.01",
   "fields": {
@@ -17,7 +17,7 @@
     "booster_delay": {"value":1,"unit":"s","range":[0.1,5],"basis":"estimated","sources":["G17","G18"],"note":"Illustrative dwell after burnout."},
     "upper_delay": {"value":2,"unit":"s","range":[0.1,8],"basis":"estimated","sources":["G18"],"note":"Estimated coast and ignition delay. No flight-specific C32 data."},
     "escape_ceiling": {"value":100000,"unit":"m","range":[80000,150000],"basis":"estimated","sources":["G04"],"note":"Approximate end of sensible atmosphere for nominal CES jettison."},
-    "heading": {"value":107.99938671098873,"unit":"deg","range":[80,140],"basis":"illustrative","sources":["G19"],"note":"Illustrative 108 degree departure. Fitted to rehearsal transfer geometry. No real range clearance."},
+    "heading": {"value":107.99865607374784,"unit":"deg","range":[80,140],"basis":"illustrative","sources":["G19"],"note":"Illustrative 108 degree departure. Fitted to rehearsal transfer geometry. No real range clearance."},
     "pitch_times": {"value":[0,9,22,42,64,90,108,135,170,230,312],"unit":"s","range":[0,360],"basis":"illustrative","sources":["G17","G18","G25"],"note":"Illustrative launch steering against the broad M1 and M6 lower-stage envelope."},
     "elevation": {"value":[90,90,83,72,59,44,35,28,21,13,5],"unit":"deg","range":[-30,90],"basis":"illustrative","sources":["G17","G18","G25"],"note":"Local horizon angle commands, not observed attitudes. Perturb and measure insertion."},
     "return_site": {"value":[14.5,72],"unit":"deg","range":[-180,180],"basis":"illustrative","sources":["G01","G74","G89","G90"],"note":"Training area centre at sea west of Karwar. Fictional spherical latitude and east longitude, not an announced landing location."},
@@ -35,9 +35,9 @@
     "service_gap": {"value":0.8,"unit":"m/s","range":[0.1,3],"basis":"illustrative","sources":["G08"],"note":"Simulated axial relative speed from a single equivalent release impulse. Actual mechanism uses multiple separate events."},
     "entry_level": {"value":120000,"unit":"m","range":[95000,135000],"basis":"illustrative","sources":["G08","G75","P26"],"note":"Reference interface on the simulation sphere for reporting descent. Atmosphere acts continuously. P26 is an analogy to another spacecraft."},
     "transfer_floor": {"value":180000,"unit":"m","range":[150000,250000],"basis":"illustrative","sources":["G06"],"note":"Chosen game target for transfer perigee ahead of service module work."},
-    "pitch_trim": {"value":4.194912814525756,"unit":"deg","range":[-10,10],"basis":"illustrative","sources":["G06","G22"],"note":"Trim ramp from T+10 to 70 s. Solved jointly with upper steering to preserve the rehearsal transfer. Numerical precision for reproducibility only."},
-    "upper_angles": {"value":[34.61988083451896,28.074324724436252,12.130967151224748],"unit":"deg","range":[-45,75],"basis":"illustrative","sources":["G06","G22"],"note":"Illustrative horizon commands after core separation. Differential correction to the established training orbit. No measured steering history."},
+    "pitch_trim": {"value":4.06647987746145,"unit":"deg","range":[-10,10],"basis":"illustrative","sources":["G06","G22"],"note":"Trim ramp from T+10 to 70 s. Solved jointly with upper steering to preserve the rehearsal transfer. Numerical precision for reproducibility only."},
+    "upper_angles": {"value":[34.19237453170406,28.151031223604235,12.297532765457433],"unit":"deg","range":[-45,75],"basis":"illustrative","sources":["G06","G22"],"note":"Illustrative horizon commands after core separation. Differential correction to the established training orbit. No measured steering history."},
     "upper_knots": {"value":[352,562,842],"unit":"s","range":[312,1000],"basis":"illustrative","sources":["G06","G22"],"note":"Upper command times after release. Engine cutoff uses achieved specific energy."},
-    "upper_yaw": {"value":0.001850236156996924,"unit":"deg","range":[-1,1],"basis":"illustrative","sources":["G06","G19"],"note":"Small upper steering correction to match the assumed transfer plane. Linear between the first two upper guidance times. No measured Gaganyaan yaw."}
+    "upper_yaw": {"value":0.0040661427989789264,"unit":"deg","range":[-1,1],"basis":"illustrative","sources":["G06","G19"],"note":"Small upper steering correction to match the assumed transfer plane. Linear between the first two upper guidance times. No measured Gaganyaan yaw."}
   }
 }

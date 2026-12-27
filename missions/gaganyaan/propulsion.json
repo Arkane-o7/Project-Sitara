@@ -1,13 +1,13 @@
 {
   "id": "propulsion",
   "schema": 1,
-  "revision": 5,
+  "revision": 6,
   "reviewed": "2026-12-27",
   "applies": "gaganyaan.rehearsal.01",
   "fields": {
     "booster_load": {"value":203000,"unit":"kg","range":[195000,206000],"basis":"estimated","sources":["G12"],"note":"HS200 static article per motor. Assume similar load in game."},
     "booster_span": {"value":135,"unit":"s","range":[125,145],"basis":"estimated","sources":["G12"],"note":"Total static test duration used as a flight estimate."},
-    "booster_isp": {"value":272.5925318860055,"unit":"s","range":[235,285],"basis":"estimated","sources":["G12","G23","G24"],"note":"Effective vacuum Isp estimated within IPRC 260 to 275 s family band. Differential correction with revised escape mass to recover the training transfer. Numerical digits are for replay, with several seconds of physical uncertainty."},
+    "booster_isp": {"value":274.56789837517147,"unit":"s","range":[235,285],"basis":"estimated","sources":["G12","G23","G24"],"note":"Effective vacuum Isp within the IPRC 260 to 275 s family range. Fitted to training transfer with estimated escape mass and folded frontal area. Digits for reproducibility only."},
     "booster_loss": {"value":21,"unit":"s","range":[0,32],"basis":"estimated","sources":["G12","G18"],"note":"Estimated effective specific impulse reduction at sea level."},
     "core_load": {"value":110000,"unit":"kg","range":[104000,119000],"basis":"estimated","sources":["G22","G23"],"note":"LPSC and IPRC conventional 110 t load, distinct from M6 at 115.9 t. G1 load unknown."},
     "core_span": {"value":194,"unit":"s","range":[186,225],"basis":"estimated","sources":["G22","G25"],"note":"LPSC L110 combined rating. M1 integrated flight table spans 194.88 s."},

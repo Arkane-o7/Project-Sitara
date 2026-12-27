@@ -4,10 +4,10 @@
 
 namespace sitara {
 namespace {
-double degreesTrue(Vec3 up,Vec3 direction) {
+double degreesTrue(Vec3 up,Vec3 direction,double precision=10.) {
     const auto here=seaAxes(up);
     const double a=scalar::atan2(here.east.dot(direction),here.north.dot(direction))/rad;
-    return a<0.?a+360.:a;
+    return compass(std::round(compass(a)*precision)/precision);
 }
 
 void atShip(ReturnDesk& d,const Flight& f) {
@@ -66,7 +66,8 @@ void onWater(ReturnDesk& d,const Flight& f) {
     if(out) {
         d.order("Hold position",SI_RECOVER,3,b.order!=BoatOrder::Hold);
         d.order("Recall boat",SI_RECOVER,4,b.order!=BoatOrder::Recall);
-        d.dial("Set heading",SI_HELM,b.order==BoatOrder::Helm?b.course/rad:degreesTrue(here,b.heading),
+        const double input=b.order==BoatOrder::Helm?compass(std::round(b.course/rad)):degreesTrue(here,b.heading,1.);
+        d.dial("Set heading",SI_HELM,input,
                0,359,1,true);
         d.dial("Speed limit",SI_BOAT_SPEED,b.limit,0,data::boat_speeds[0],.1,true);
     }

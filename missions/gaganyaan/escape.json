@@ -1,0 +1,21 @@
+{
+  "id": "escape",
+  "schema": 1,
+  "revision": 1,
+  "reviewed": "2026-12-27",
+  "applies": "gaganyaan.rehearsal.01",
+  "fields": {
+    "escape_disk": {"value":2.41,"unit":"m","range":[1.95,3],"basis":"derived","sources":["H13","H05","G58"],"note":"Folded equivalent frontal radius from triangle union in tests/escape_area.py. The test fairing diameter in H13 is a separate check, not this radius."},
+    "escape_charge": {"value":[2098,271,753],"unit":"kg","range":[100,3500],"basis":"verified","sources":["H13"],"note":"Qualification motor loads per LEM, HEM and CJM respectively. The rehearsal assumes one, four and one."},
+    "escape_peak": {"value":[875100,260700,732400],"unit":"N","range":[100000,1200000],"basis":"verified","sources":["H13"],"note":"Peak vacuum thrust per qualification motor, order LEM, HEM and CJM. Rehearsal uses axial LEM and CJM, canted HEM."},
+    "lem_ground": {"value":842000,"unit":"N","range":[500000,1000000],"basis":"verified","sources":["G59"],"note":"Nominal sea-level maximum in the August 2022 ground test description."},
+    "lem_span": {"value":5.98,"unit":"s","range":[3,9],"basis":"verified","sources":["G59","H07"],"note":"Nominal burn time of the low motor. Tail after the main burn estimated by analogy with the earlier PAT motor."},
+    "hem_angle": {"value":31,"unit":"deg","range":[0,45],"basis":"estimated","sources":["H03","H13"],"note":"Historical HEM cant to stack axis, projected symmetrically across four outlets. Modern installation uncertain."},
+    "escape_span": {"value":[2.95,3.05],"unit":"s","range":[1,6],"basis":"estimated","sources":["H13","H07"],"note":"Action times of HEM and CJM including the tail. Chosen to give a plausible impulse from the test load, peak and a smooth interpolated profile. No measured times."},
+    "escape_loss": {"value":[0.087,0.042],"unit":"1","range":[0,0.3],"basis":"estimated","sources":["H13","G59"],"note":"Estimated sea-level fractional loss of HEM and CJM relative to vacuum. Larger expansion penalty assumed for HEM."},
+    "pitch_charge": {"value":[30,35],"unit":"kg","range":[1,150],"basis":"illustrative","sources":["H13","H04"],"note":"Low and high pitch motor budgets. Types documented, charges unknown. Do not treat as production values."},
+    "pitch_times_es": {"value":[0.9,0.75],"unit":"s","range":[0.1,4],"basis":"estimated","sources":["H04","H13"],"note":"Low-altitude pitch delay and firing interval. Earlier design delay and assumed duration."},
+    "pitch_isp": {"value":204,"unit":"s","range":[125,255],"basis":"estimated","sources":["H07","H13"],"note":"Effective pitch impulse estimate, sea-level proxy. Unknown production curve."},
+    "grid_span": {"value":0.525,"unit":"s","range":[0.1,2],"basis":"estimated","sources":["H10"],"note":"Historical predicted time from folded to deployed. Treated as a continuous stroke on this vehicle."}
+  }
+}

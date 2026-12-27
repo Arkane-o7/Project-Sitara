@@ -170,26 +170,26 @@ try{
       await shot('drogue')
       await to(5101840)
       await shot('mains')
-      await to(5106139)
+      await to(5106140)
       await shot('water')
     }
     if(restore!=='recovered'){
-      await to(5106140)
+      await to(5106141)
       await select(4)
       check.equal((await read()).state.role,7)
-      await to(5106208)
+      await to(5106209)
       await shot('ship')
-      for(const [tick,i,name] of [[5106619,0,'boat'],[5110568,0,'swimmer'],[5111197,0,'tow'],
-        [5138588,0,'winches'],[5138804,0,'haul'],[5141824,2,'fixture'],[5141824,0,'gate'],
-        [5142184,0,'drain'],[5146929,0,'pressure'],[5147025,0,'hatch'],
-        [5147065,1,'first'],[5147565,0,'second'],[5148065,2,'last']]){
+      for(const [tick,i,name] of [[5106620,0,'boat'],[5110547,0,'swimmer'],[5111180,0,'tow'],
+        [5138335,0,'winches'],[5138551,0,'haul'],[5141555,2,'fixture'],[5141555,0,'gate'],
+        [5141915,0,'drain'],[5146660,0,'pressure'],[5146756,0,'hatch'],
+        [5146796,1,'first'],[5147296,0,'second'],[5147796,2,'last']]){
         const before=(await to(tick)).state
         check.ok(before.returnDesk.options[i].enabled,name)
         const after=(await select(i)).state
         check.equal(after.sequence,before.sequence+1,name)
         await shot(name)
       }
-      await to(5148565)
+      await to(5148296)
     }
     const result=await shot('complete')
     check.equal(result.recovery.egress.received,7)

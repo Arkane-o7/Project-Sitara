@@ -90,9 +90,9 @@ def normal(exe, restore):
     return rows
 
 def missed(exe, restore):
-    rows = run(exe, launch + [sample(231880), sample(232730), 'save', 'seek 231880', 'live'])
+    rows = run(exe, launch + [sample(231883), sample(232730), 'save', 'seek 231883', 'live'])
     before, land = [row['state'] for row in rows[-5:-3]]
-    assert before['phase'] == 'descent' and land['tick'] == '231881'
+    assert before['phase'] == 'descent' and land['tick'] == '231884'
     assert land['phase'] == 'failed' and land['cause'] == 'land-impact'
     assert land['sea']['strike']['surface'] == 'land' and land['sea']['water'] is None
     ground = land['terrain']

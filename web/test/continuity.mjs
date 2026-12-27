@@ -30,7 +30,7 @@ try{
     }
     await page.selectOption('#camera','chase')
     const samples=[]
-    for(const [tick,mask] of [[3920,3],[4659,64],[7240,4],[17568,8]]){
+    for(const [tick,mask] of [[3920,3],[4625,64],[7240,4],[17568,8]]){
       let prior
       const span=tick===3920?6:229
       for(let offset=-2;offset<=span;offset++){

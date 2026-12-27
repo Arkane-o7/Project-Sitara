@@ -6,7 +6,7 @@ using namespace sitara;
 namespace {
 // Input programs for tests/mission.py. A start replays the operations of
 // the uninterrupted flight. No position, load, resource or event is stored.
-constexpr std::string_view tested="9987c0c971cc3cffca826b9783a56986e77a0f102fb5e063fafc444c3fe1eb80";
+constexpr std::string_view tested="84d389f5d96a9540f478184cdbfc1dd4ad626d8b31410d07fd43e13ad1c2875f";
 struct Destination {
     Tick tick;
     Phase phase;
@@ -17,11 +17,11 @@ struct Destination {
 constexpr Destination stops[]{
     {176437,Phase::Orbit,SI_PILOT,176437,"orbit-certified"},
     {5087969,Phase::Entry,SI_PILOT,5087969,"entry-interface"},
-    {5106139,Phase::Afloat,SI_PILOT,5106139,"splashdown"},
-    {5138588,Phase::Afloat,SI_RECOVERY,5138588,"stern-handoff"},
+    {5106140,Phase::Afloat,SI_PILOT,5106140,"splashdown"},
+    {5138335,Phase::Afloat,SI_RECOVERY,5138335,"stern-handoff"},
     {239935,Phase::Entry,SI_PILOT,227759,"entry-interface"},
     {245999,Phase::Afloat,SI_PILOT,245999,"splashdown"},
-    {5148565,Phase::Recovered,SI_RECOVERY,5148565,"crew-recovered"}
+    {5148296,Phase::Recovered,SI_RECOVERY,5148296,"crew-recovered"}
 };
 static_assert(std::size(stops)==SI_START_REPORT);
 struct Briefing {
@@ -93,24 +93,24 @@ int si_loader::plan(unsigned id) {
     crew(234440,SI_CIRCUIT,-32);
     crew(234440,SI_POINTING,0);
     if (source!=SI_START_STERN && source!=SI_START_REPORT) return SI_OK;
-    order(5106140,SI_PILOT,SI_CLOCK,SI_ROLE,SI_RECOVERY);
+    order(5106141,SI_PILOT,SI_CLOCK,SI_ROLE,SI_RECOVERY);
     const auto ship=[&](Tick tick,unsigned action,double value) {
         order(tick,SI_RECOVERY,SI_VESSEL,action,value);
     };
-    ship(5106619,SI_RECOVER,1);
-    ship(5110568,SI_RECOVER,5);
-    ship(5111197,SI_RECOVER,6);
+    ship(5106620,SI_RECOVER,1);
+    ship(5110547,SI_RECOVER,5);
+    ship(5111180,SI_RECOVER,6);
     if (source==SI_START_STERN) return SI_OK;
-    ship(5138588,SI_WELL,1);
-    ship(5138804,SI_WELL,2);
-    ship(5141824,SI_WELL,4);
-    ship(5141824,SI_WELL,5);
-    ship(5142184,SI_WELL,6);
-    ship(5146929,SI_EXIT,1);
-    ship(5147025,SI_EXIT,2);
-    ship(5147065,SI_EXIT,4);
-    ship(5147565,SI_EXIT,3);
-    ship(5148065,SI_EXIT,5);
+    ship(5138335,SI_WELL,1);
+    ship(5138551,SI_WELL,2);
+    ship(5141555,SI_WELL,4);
+    ship(5141555,SI_WELL,5);
+    ship(5141915,SI_WELL,6);
+    ship(5146660,SI_EXIT,1);
+    ship(5146756,SI_EXIT,2);
+    ship(5146796,SI_EXIT,4);
+    ship(5147296,SI_EXIT,3);
+    ship(5147796,SI_EXIT,5);
     return SI_OK;
 }
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The tower now spends its jettison charge and accelerates away from the stack. Fixed the recovery boat heading control at north. [Review](documentation/m2-jettison.md).
+
 - Recomputed the rehearsal transfer with a heavier escape system. The boat now loses direct sight when the capsule crosses the stern. This comparison predates the full motor allocation. [Review](documentation/m2-escape-mass.md).
 
 - Keep the last two live recordings and four earlier decisions across restarts on Mac and in the browser. Find them with J on Earth. Manual recordings remain separate. [Review](documentation/m2-checkpoints.md).

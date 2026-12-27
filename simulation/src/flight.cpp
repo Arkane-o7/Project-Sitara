@@ -75,7 +75,7 @@ bool inBand(const Elements& e) {
     return e.bound && !e.intersects && e.periapsis >= data::lower && e.apoapsis <= data::upper;
 }
 double areaFor(unsigned mask,double mach) {
-    double frontal = (mask & bit(ES)) ? 2.4*2.4 : 4;
+    double frontal = (mask & bit(ES)) ? data::escape_disk*data::escape_disk : 4;
     if (mask==bit(CM)) return crewArea*entryCd(mach>0?mach:data::cm_mach.back());
     if ((mask & ~boosters)==0) frontal=0;
     for (auto i:{HS1,HS2}) if (mask&bit(i)) frontal+=1.6*1.6;
@@ -376,6 +376,13 @@ double Flight::jetFlow(unsigned part) const {
     return ejectionRate(seconds(tick-detached[part].released));
 }
 
+MotorSample Flight::jettison() const {
+    const auto& tr=detached[ES];
+    if(tr.released<0 || tr.landed>=0) return {};
+    return pulse(EscapeMotor::Jettison,seconds(tick-tr.released),
+                 seaLoad(atmosphere(tr.body.s.r.length()-data::radius,options.atmosphere)));
+}
+
 void Flight::advanceTracks() {
     for (unsigned i=0;i<Count;++i) {
         auto& tr=detached[i];
@@ -383,7 +390,8 @@ void Flight::advanceTracks() {
         auto& b=tr.body;
         const auto before=b.s;
         const Tick age=tick-tr.released;
-        const bool burning=i<=HS2 && age<ticks(data::ejection_span);
+        const bool cjm=i==ES && seconds(age)<actionTime(EscapeMotor::Jettison);
+        const bool burning=cjm || (i<=HS2 && age<ticks(data::ejection_span));
         const unsigned n=(burning?8u:1u)*options.refinement;
         const double h=dt/n;
         const auto radius=data::radii[i], length=data::lengths[i];
@@ -391,8 +399,18 @@ void Flight::advanceTracks() {
         const Vec3 unitInertia{k,k,radius*radius/2};
         for (unsigned j=0;j<n;++j) {
             const double start=seconds(age)+j*h;
-            const double dm=burning?ejectionSpent(start+h)-ejectionSpent(start):0;
-            const auto jets=ejection(i,dm/h);
+            double dm=0.;
+            MotorLoad jets{};
+            if(cjm) {
+                const auto p=seaLoad(atmosphere(b.s.r.length()-data::radius,options.atmosphere));
+                const auto a=pulse(EscapeMotor::Jettison,start,p);
+                const auto z=pulse(EscapeMotor::Jettison,start+h,p);
+                dm=z.spent-a.spent;
+                jets.force=Z*(dm*a.exhaust/h);
+            } else if(burning) {
+                dm=ejectionSpent(start+h)-ejectionSpent(start);
+                jets=ejection(i,dm/h);
+            }
             const Vec3 inertia=unitInertia*(tr.mass-.5*dm);
             const auto half=burning?rotate(b.att,inertia,jets.torque,h/2):b.att;
             const Vec3 force=half.q.apply(jets.force);

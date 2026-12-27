@@ -380,7 +380,7 @@ void writeRecovery(Json& j,const Flight& f) {
         j.put("range",seaRange(here,x.up));
         const auto frame=seaAxes(here);
         const double angle=scalar::atan2(frame.east.dot(x.up),frame.north.dot(x.up))/rad;
-        j.put("bearing",angle<0.?angle+360.:angle);
+        j.put("bearing",compass(angle));
         out+='}';
     };
     fix("estimate",r.estimate);
@@ -398,7 +398,7 @@ void writeRecovery(Json& j,const Flight& f) {
     j.put("ready",f.boatReady());j.put("visible",b.visible);
     j.put("avoiding",b.avoiding);j.put("leg",b.leg);
     j.put("berth",r.berth(now));j.put("limit",b.limit);j.put("maximum",data::boat_speeds[t.deployed()?2:0]);
-    j.put("course",b.course/rad);
+    j.put("course",compass(b.course/rad));
     fix("local",b.local);fix("assigned",b.assigned);
     j.optional("range",b.sight(now),b.range(now));
     j.optional("relative",b.sight(now),(b.velocity-b.drift).length());
@@ -413,7 +413,7 @@ void writeRecovery(Json& j,const Flight& f) {
         j.put("thrust",b.thrust);j.put("drag",b.drag);j.put("turnRate",b.turn/rad);
         const auto axes=seaAxes(b.up);
         const double angle=scalar::atan2(b.heading.dot(axes.east),b.heading.dot(axes.north))/rad;
-        j.put("bearing",angle<0.?angle+360.:angle);
+        j.put("bearing",compass(angle));
         j.put("fromShip",seaRange(b.up,here));
         j.key("goal");
         if(b.order==BoatOrder::Helm || b.goal.length()<.99) out+="null";
@@ -717,7 +717,7 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         s+='{';j.put("name",sites[i].name);j.put("visible",a.visible());
         j.tick("edge",a.edge);
         const double bearing=scalar::atan2(a.east,a.north)/rad;
-        j.put("azimuth",bearing<0?bearing+360.:bearing);
+        j.put("azimuth",compass(bearing));
         j.put("range",a.range);j.put("elevation",scalar::atan2(a.up,std::sqrt(std::max(0.,a.range*a.range-a.up*a.up)))/rad);
         j.put("lightSeconds",a.range/Network::propagation);j.put("delay",seconds(Network::delay(a.range)));s+='}';
     }
@@ -996,7 +996,9 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         j.put("mass",i==CM && rig.start>=0?m.kg:data::dry[i]+f.stores[i]);
         j.put("propellant",f.stores[i]); j.put("initial",inventory()[i]);
         const double jet=f.jetFlow(i);
-        j.put("flow",r.engine.outflow[i]+jet);
+        const auto cjm=i==ES?f.jettison():MotorSample{};
+        j.put("flow",r.engine.outflow[i]+jet+cjm.flow);
+        if(i==ES) j.put("jettisonN",cjm.force);
         j.put("jetFlow",jet);
         j.put("noseFlow",jet*data::ejection_share/3);
         j.put("baseFlow",jet*(1.-data::ejection_share)/3);

@@ -13,10 +13,11 @@ int main() {
     CHECK(data::radii[CM]*2==3.5 && data::lengths[CM]==3.);
     CHECK(std::abs(capsule.inertia.z-5000.*1.75*1.75/2)<1e-9);
     CHECK(std::abs(capsule.inertia.x-5000.*(3*1.75*1.75+9.)/12)<1e-9);
-    // Rehearsal mass allocation. H03's 4 t test capsule is distinct
-    // from our 5 t crew body. The escape store belongs to the shroud.
+    // H13 qualification inventory plus estimated pitch reserves. TV-D1
+    // itself flew without the additional low-altitude group.
     const auto escape=aggregate(pack,bit(CM)|bit(ES));
-    CHECK(escape.kg==13600. && pack[ES]==2100.);
+    CHECK(pack[ES]>=2098.+4*271.+753.);
+    CHECK(escape.kg==21500. && pack[ES]==4000. && data::radii[ES]==2.22);
     auto fired=pack;
     fired[ES]=0;
     const auto empty=aggregate(fired,bit(CM)|bit(ES));

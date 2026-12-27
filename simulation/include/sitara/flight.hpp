@@ -1,6 +1,7 @@
 #pragma once
 
 #include "mechanics.hpp"
+#include "escape.hpp"
 #include "habitat.hpp"
 #include "pointing.hpp"
 #include "entry.hpp"
@@ -206,6 +207,7 @@ struct Flight {
     DescentAir descentAir() const {return {options.j2,options.atmosphere,options.wind,options.dragScale};}
     Readings read() const;
     double jetFlow(unsigned part) const;
+    MotorSample jettison() const;
     Vec3 guidance(double t) const;
     double pitch(double t) const;
 private:

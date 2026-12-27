@@ -16,6 +16,12 @@ CONFIG = {
         'escape_load':'kg', 'ejection_load': 'kg', 'ejection_isp': 's', 'ejection_span': 's',
         'ejection_share': '1', 'ejection_mounts': ('m', 6), 'ejection_angles': ('deg', 3),
         'ejection_spacing': 'm'},
+    'escape': {
+        'escape_disk':'m', 'escape_charge':('kg',3), 'escape_peak':('N',3),
+        'lem_ground':'N', 'lem_span':'s', 'hem_angle':'deg',
+        'escape_span':('s',2), 'escape_loss':('1',2),
+        'pitch_charge':('kg',2), 'pitch_times_es':('s',2), 'pitch_isp':'s',
+        'grid_span':'s'},
     'propulsion': {
         'booster_load': 'kg', 'booster_span': 's', 'booster_isp': 's', 'booster_loss': 's',
         'core_load': 'kg', 'core_span': 's', 'core_thrust': 'N', 'upper_load': 'kg',
@@ -181,6 +187,12 @@ def resolve(root):
             minimum < out['pressure_initial'] < maximum,'habitat.warning_gas','inconsistent pressure bands')
     require(out['observation_hold']*20 == round(out['observation_hold']*20),
             'mission.observation_hold', 'expected 20 Hz duration')
+    low, high, jettison = out['escape_charge']
+    require(out['escape_load'] == low + 4*high + jettison + sum(out['pitch_charge']),
+            'vehicle.escape_load', 'reserve must cover each motor exactly once')
+    require(out['escape_peak'][0] > out['lem_ground'], 'escape.lem_ground', 'must be below vacuum peak')
+    require(out['escape_disk'] >= out['radii'][6], 'escape.escape_disk', 'smaller than shroud')
+    require(sum(out['pitch_times_es']) < out['lem_span'], 'escape.pitch_times_es', 'outside main burn')
     schedule = [out['countdown']] + out['disconnects']
     require(all(a > b for a, b in zip(schedule, schedule[1:])) and
             all(v*20 == round(v*20) for v in schedule),
