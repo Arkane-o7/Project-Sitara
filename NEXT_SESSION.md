@@ -6,6 +6,8 @@ Run `python3 tools/desktop.py --packaged` for the Mac systems build. Keep the re
 
 ## Now
 
+Main has [receiving deck revision 2](documentation/m2-transfer.md#receiving-deck-revision-2). Bring it forward when reconciling the separate pad work, then regenerate both recovery GLBs, desktop packs and web data from the merged checkout. Confirm the open faces in the final view with P, 7, Enter. The older archive and separate checkout may still show the dark shields. Keep the visual review open for joint deformation, fabric, facial animation and passive attendants. Matched captures are in artifacts/suit-v2 on main.
+
 Check `python3 tools/quiet.py` before automated work and `python3 tools/storage.py` from the main checkout for the full storage picture. Keep jobs muted and offscreen. Keep the current work on `feature/recovery-world` in the separate .local/crew-loop checkout until the playable changes are verified. The earlier hold expired. Always recheck it.
 
 Implement the pad escape rehearsal. See ISRO's G59 nominal LEM test and G78 decelerator demonstration. Compare with the distinct 2018 PAT-01 mission papers and edited film in artifacts/reference/abort, especially 0089.pdf figures 2, 3 and 11 and 0141.pdf figures 2 to 4. Keep PAT-01 and TV-D1 separate from crewed hardware. Audit motor, pitch, structural mass and wind uncertainty. Check the actual SHAR beach, miss and recovery. Exercise replay and the abort in both clients. Continue M2 playable readiness and close the remaining gates.

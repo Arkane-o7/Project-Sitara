@@ -169,6 +169,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
       flood.intensity*=.045
       ambient.intensity=.5
     }
+    if(!cabinView)ambient.intensity*=1-.72*model.rescue.shelter(camera.position)
     flood.visible=groundLight>0
     horizon.color.set(0x334767).lerp(new T.Color(0x9bc3e2),daylight)
     horizon.density=.00066*Math.exp(-Math.max(height,0)/2200)

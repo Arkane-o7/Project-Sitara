@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The recovery team now wears deck helmets and flotation vests. The three seated crew have visible faces, communications caps, folded suits and separate glove poses. The receiving platform has a work light, chair fittings and access panels. See the [visual review](documentation/m2-transfer.md#receiving-deck-revision-2).
+
 - Keep the last two live recordings and four earlier decisions across restarts on Mac and in the browser. Find them with J on Earth. Manual recordings remain separate. [Review](documentation/m2-checkpoints.md).
 
 - Follow each of three people through the side port into a waiting reclining chair. The game now shows the actual assist order, so the first transfer changes how later occupants clear the centre seat. [Review](documentation/m2-transfer.md).

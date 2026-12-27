@@ -8,7 +8,7 @@ The cabin [mass, gas and restraint model](m2-egress.md) supplies the seat, passa
 
 A 1.596 m high receiving deck rolls toward the actual hatch normal, even when the capsule yaw differs between recoveries. Its remaining travel is limited to 650 mm. Two original attendants hold the fixed guide. Each carriage rolls from its own bay at 4.42 m to 2.64 m and reclines. The cross track is 3.60 m from the capsule axis. Both changes of direction occur at rest. The torso and rolling chair back rise together. Shins swing down only beyond the rollers. The deck wheels, pad and shoe heights are in metres relative to the well floor. The 2.027 m hip station above that floor is a fitting assumption. The model does not simulate personnel forces, finger contact, trolley motors, suit pressure or fabric strain. Well pack 3 includes the new approach and crossing geometry. Its digest begins `3e0b7977`. Older recordings require their matching build.
 
-## Model review
+## Model review of revision 1
 
 REC.Suit, REC.Chair and REC.Landing revision 1. See [evidence and rights](../research/recovery.md) and G11, G29 and G112–118. The training garment is a Sokol KV2 analogue. The dark reflective visor, counted seat-code bars, gloves and sling path are game choices. The well access gear is original. No flight garment, actual crew identity or real rescue procedure is asserted.
 
@@ -28,6 +28,18 @@ The exported upper leg pivot separation is 412 mm. The provisional G29 seal is 6
 | Detailed glove | Low knuckle crossed by 2.71 mm | Tucked the fingertip and repeated the complete sweep |
 
 High has 151394 triangles over 401 packed sections and Low has 66054 over 344 for the whole recovery set. The hull, draft, lookout, gate, roller and cabin dimensions are tested separately. The under-arm region, rail occlusion on tight portrait views and low-poly silhouette still need attention.
+
+## Receiving deck revision 2
+
+Checkpoint `feat(recovery): rebuild the seated crew and receiving deck`. Compare with `721ac97`. Replay the daylight transfer and inspect tick 282488 from the normal camera, then survey 14 and 15 in the browser test. Local pairs in `artifacts/suit-v2` are `before-282488.jpg` and `final-282488.jpg`, `before-14.jpg` and `final-14.jpg`, and the corresponding views for 15. These are live browser captures at 1920 × 1080 with the HUD hidden. The standard captures below retain the interface.
+
+- From the deck the dark faceplates previously obscured every expression. The open frames, cap edges, earcups and microphones now read across all three seats. The two attendants face inward in hard hats with reflective vest panels. The [training references](../research/recovery.md) support the clothing cues only. They do not establish an Indian flight configuration.
+- In front, the old fists were nearly identical. The hands now rest at staggered heights. In profile, sleeves and lower legs show compression folds, lacing and piping. The shoulders and knees still look rigid. The faces, head angles and gloves are fixed per person. The attendants stay at the guide. There is no simulated cloth, visor mechanism or facial performance.
+- Chair wheels, pivots, bolsters, handrail feet and deck covers give visible scale. A warm work light follows the platform in both clients. Low omits its shadow and smaller fittings. Browser sky fill fades under the roof. The large wall surfaces still look uniform.
+
+Both tiers passed all six orders at 20 Hz. An early finger hit the panel and an extended toe passed too near the adjacent carriage. The final glove and sole geometry gave zero sampled rack hits, at least 36.66 mm hatch clearance, 58.62 mm to the team and 29.77 mm to another passenger or rolling back. Radial reserve stayed at 619.63 mm. Seat gaps ranged from −2.29 to +0.34 mm and soles from −1.38 to +1.04 mm. These are sampled mesh tests with the limitations above.
+
+The complete recovery pack now contains 270,012 triangles in 491 sections on High and 94,176 in 410 on Low. File sizes are about 7.1 and 3.1 MiB. The increase over revision 1 needs profiling on the intended hardware. The Mac tests check behaviour and appearance, without establishing a Windows frame rate.
 
 ## Repeat
 

@@ -2,6 +2,14 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Recovery crew and receiving deck revision 2
+
+[Visual review and measurements](documentation/m2-transfer.md#receiving-deck-revision-2). Rebuilt the seated figures, two attendants, carriages and platform details. Fitted the original gear around a CC0 neutral head subset. Kept the simulation and tested clearance thresholds unchanged. Training analogy only. Face and hand poses are fixed and the materials still need work.
+
+- Ran Blender 5.1.2 on `blender/rescue.py` into `artifacts/suit-v2/parts`. Ran `python3 tests/launch_boat.py artifacts/suit-v2/parts` and `python3 tests/well_mesh.py artifacts/suit-v2/parts`. Both tiers passed. Ran `python3 tests/crew_fit.py build/native/pilot artifacts/suit-v2/parts` and `python3 tests/deck_fit.py build/native/pilot artifacts/suit-v2/parts`. Six orders per tier passed. See `crew.log`, `deck.log`, `compare-deck.jpg` and `compare-suit.jpg` in `artifacts/suit-v2`.
+- Refreshed the recovery assets under build/assets, build/web-data and desktop/Content/FlightData using the Blender outputs and `desktop_data.recovery`. Ran `npm --prefix web run build` with the existing bundle size warning. Served web/dist on loopback 4198. From web, `BASE=http://127.0.0.1:4198 ART=../artifacts/suit-v2/rescue node test/rescue.mjs` passed 21 commands and 45 images each for WebGPU, WebGL 2 and both touch sizes.
+- Ran `python3 tools/desktop.py --build`, then `python3 tools/desktop.py --rescue-test --offscreen --mute --size 1280x720` and again with `--low --size 1024x576`. Both runs agreed with all 45 native pose checks. Reviewed `artifacts/ue/offscreen/rescue/rescue-44.png` and its Low counterpart in rescue-low-1024x576. No fresh standalone archive, Windows hardware, frame-time or night visual test in this pass. `python3 tools/check_kit.py` passed.
+
 ## 2026-12-27 · M2 · Automatic recovery checkpoints
 
 Q03, Q04, Q08, Q09, Q22, Q24, Q27, Q30, Q36, Q39 and Q40. J on Earth opens local live and pre-transition recordings. The manual slot survives rotation and the crew and event history come back at the original tick. CTest passed 71 native and 70 WASM. Protected and baseline flights agreed through 282488 and 5148587. The 18 boundary files matched byte for byte on each flight. Fresh processes resumed at all 18 daylight transitions, two on day three. Verified three browser sizes and Mac High and Low, including an interrupted write and a damaged entry. The first menu order broke upward shortcuts. Grouped save choices and reran the recording and replay suites. Both 48-frame file suites, both 50-frame replay suites and 51 browser replay views passed.Power loss, packaged Mac, Windows and physical low-end hardware remain open. [Verification](documentation/m2-checkpoints.md).
