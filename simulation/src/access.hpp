@@ -19,6 +19,12 @@ struct Access {
     int door{};
     unsigned restraints{}, assist{};
     bool manual{};
+    void followEgress(const Egress& e) {
+        restraints=seats&~e.unbelted;
+        if(e.opening<0) return;
+        door=e.moving()?1:0;
+        hatch=stroke+static_cast<Tick>(e.travel*stroke+.5);
+    }
     bool sealed() const { return hatch==0 && !door; }
     bool ready() const { return sealed() && restraints==seats; }
     Vec3 cover(bool outer) const;

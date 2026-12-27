@@ -143,6 +143,8 @@ Run `python3 tests/boat.py --native build/native/pilot --restore` for the [recov
 
 For the [swimmer and tow](documentation/m2-tow.md), run `python3 tests/tow.py --native build/native/pilot --restore`. Choose `--case passage` for a continuous short flight to the stern or `--case weak` for load-triggered release and a rewind before damage.
 
+Use `python3 tests/egress.py --native build/native/pilot --restore` for [pressure and handover checks](documentation/m2-egress.md). Add `--case manual` to turn off cabin power and operate the hatch from a crew seat. This is a development test of the short recovery exercise.
+
 Use `python3 tests/well.py --native build/native/pilot --restore` for [well-deck operations](documentation/m2-well.md). The `empty` case checks the transition from afloat to supported, including water balance. The `adrift` case replays a failed transfer.
 
 ## Build the original vehicle and pad

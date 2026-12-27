@@ -1690,5 +1690,32 @@
     "supports": "Second naval class reference giving an 84 foot beam.",
     "limit": "Indexed text only. The Trenton ship history gives 100 feet. Neither source confirms the present Indian fit.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P43",
+    "publisher": "NASA",
+    "title": "Human systems standard Vol. 2, §8.4.2",
+    "url": "https://www.nasa.gov/reference/8-0-architecture-vol-2/",
+    "supports": "V2 8028 and pressure indication justify a manual bypass and measuring differential pressure at the hatch.",
+    "limit": "Cross-program guidance only. No Indian hatch set point, valve area or procedure.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P44",
+    "publisher": "NIST",
+    "title": "CONTAM 3.4, Technical Note 1887 rev. 1, equation 20",
+    "url": "https://nvlpubs.nist.gov/nistpubs/TechnicalNotes/NIST.TN.1887r1.pdf",
+    "supports": "Orifice volume flow follows square root of pressure drop divided by density. Convert to mass flow with upstream density.",
+    "limit": "Quasi-steady low-differential model. Excludes sonic flow, detailed duct losses and ventilation geometry.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P45",
+    "publisher": "NASA Glenn",
+    "title": "Air properties definitions",
+    "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/air-properties-definitions/",
+    "supports": "Dry air is mostly nitrogen with roughly one fifth oxygen and trace gases.",
+    "limit": "Use nitrogen as the effective inert remainder. Exact trace gas concentrations and local humidity are estimates.",
+    "reviewed": "2026-12-27"
   }
 ]

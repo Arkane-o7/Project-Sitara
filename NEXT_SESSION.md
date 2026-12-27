@@ -8,7 +8,9 @@ Run `python3 tools/desktop.py --packaged` for the Mac systems build. Keep the re
 
 Check `python3 tools/quiet.py` before runtime work. In quiet hours keep the machine undisturbed. Use source work and small single-worker checks only. Keep unfinished development on `feature/crew-loop` in the separate .local/crew-loop checkout. After expiry check storage and verify the deferred desktop and browser changes offscreen and muted.
 
-Use the measured pressure difference on the dry deck for manual equalization. Link the actual hatch, seat restraints and assisted transfer of three crew to a terminal recovery state and debrief. The shared short route is tests/well.py shelter. NASA-STD-3001 Vol. 2 §8.4.2.2 and NIST CONTAM eq. 20 are implementation leads. Distinguish these analogues from the G11 sequence.
+Drive a continuous mission on current measured state and command eligibility, including water search, tow, well deck and all three handovers. First test the driver on the short exercise. Verify the nominal opportunity after quiet hours. Add player controls in both clients and perform visual and numeric checks.
+
+Run the [egress](documentation/m2-egress.md) cases on both complete pilots. In the short flight manual bypass 281744 permits release 281851, open 281891, recovered 283391 for centre/right/left. The full run needs live gates. Never transfer tick assumptions between landing sites.
 
 Run the [well-deck](documentation/m2-well.md) C++ and tests/well.py command cases with both full pilots. Transfer at 272939, haul after 25 s, latch 276639, closed 276999, dry deck 281744. Keep the exposed patch separate from the sheltered one.
 
@@ -42,4 +44,4 @@ The [escape exterior](research/geometry.md) is rebuilt in both clients. Keep its
 
 Keep the [folded camera and joint sweeps](documentation/m2-arrays.md) in the geometry review. The paired wings are live. The shoulder wrap and CM crown need another calibrated view.
 
-Preserve the main checkout's Mac systems archive in artifacts/package/focus, reference-d925, M1 artifacts/package/isolated and reference-9c. The main web distribution and local game still use d925. The matching radio pilots are in the main checkout's build/r-native and build/r-wasm. See [verification](documentation/m2-well.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+Preserve the main checkout's Mac systems archive in artifacts/package/focus, reference-d925, M1 artifacts/package/isolated and reference-9c. The main web distribution and local game still use d925. The matching radio pilots are in the main checkout's build/r-native and build/r-wasm. See [verification](documentation/m2-egress.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.

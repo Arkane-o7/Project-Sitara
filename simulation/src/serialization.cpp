@@ -111,6 +111,42 @@ void writeWell(Json& j,const Flight& f) {
     out+="]}";
 }
 
+void writeExit(Json& j,const Flight& f) {
+    auto& out=j.out;
+    j.key("egress");
+    if(f.well.dry<0) {out+="null";return;}
+    const auto& e=f.egress;
+    const auto& h=f.habitat;
+    out+='{';
+    unsigned mask=0;
+    for(unsigned i=1;i<=5;++i) if(f.mayExit(i)) mask|=1u<<(i-1);
+    const auto& p=data::exit_port;
+    const auto air=f.deckAir();
+    const double dp=h.totalPa()-air.pressure;
+    j.put("allowed",mask);j.put("active",e.active);j.put("received",e.received);
+    j.put("difference",dp);j.put("outsidePa",air.pressure);j.put("limitPa",data::exit_limit);
+    j.put("force",dp*(p[0]+p[1])*.5*p[2]);j.put("flow",e.flow);
+    j.put("balanceSeconds",seconds(e.steady));j.put("requiredSeconds",data::exit_time[0]);
+    j.tick("valve",e.valve);j.tick("balanced",e.balanced);j.tick("opening",e.opening);j.tick("open",e.open);
+    j.put("travel",e.travel);j.put("unitKg",data::exit_mass[0]+data::exit_mass[1]);
+    j.put("port",Vec3{0.,data::exit_path[0],data::exit_path[1]});
+    j.key("exchangeKg");out+='[';
+    for(double kg:h.exchanged) {if(out.back()!='[') out+=',';j.value(kg);}
+    out+=']';
+    j.key("crew");out+='[';
+    for(unsigned i=0;i<3;++i) {
+        if(i) out+=',';
+        const auto& c=e.crew[i];
+        out+='{';
+        j.put("seat",i+1);j.put("position",e.position(i));j.put("onCapsule",c.weight);
+        j.tick("start",c.start);j.tick("released",c.released);j.tick("outside",c.outside);j.tick("aboard",c.aboard);
+        j.put("activity",c.aboard>=0?"aboard":c.outside>=0?"receiving":c.start<0?
+              (c.released<0?"seated":"ready"):c.released<0?"unfastening":c.weight<1.?"crossing":"assisted");
+        out+='}';
+    }
+    out+="]}";
+}
+
 void writeRecovery(Json& j,const Flight& f) {
     const auto& r=f.rescue;
     const auto& vessel=r.ship;
@@ -213,6 +249,7 @@ void writeRecovery(Json& j,const Flight& f) {
     }
     out+='}';
     writeWell(j,f);
+    writeExit(j,f);
     out+='}';
 }
 
@@ -410,6 +447,7 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     j.put("authority",state.authority);
     const auto& h=f.habitat;
     j.key("habitat");s+='{';
+    j.put("occupants",f.boarded?h.occupants:0);
     j.put("external",h.externalFeed); j.put("service",h.onService);
     j.put("switches",h.switches); j.put("powered",h.powered); j.put("radio",f.radioLive()); j.put("radioPower",h.radioLive());
     j.put("alarms",h.warnings); j.put("ack",h.acknowledged); j.put("asleep",h.asleep);
@@ -529,10 +567,11 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     j.key("access"); s+='{';
     j.put("feet",access.feet); j.put("heading",access.heading);
     j.put("direction",access.direction); j.put("gate",access.gate());
-    j.put("zone",f.boarded?"seated":access.zone());
+    const bool dry=f.well.dry>=0;
+    j.put("zone",dry&&!f.boarded?"well":f.boarded?"seated":access.zone());
     j.put("door",access.door); j.put("sealed",access.sealed());
-    j.put("inner",access.cover(false)); j.put("outer",access.cover(true));
-    j.put("travel",static_cast<double>(access.hatch)/(2*Access::stroke));
+    j.put("inner",access.cover(false)); j.put("outer",dry?Vec3{}:access.cover(true));
+    j.put("travel",dry?f.egress.travel:static_cast<double>(access.hatch)/(2*Access::stroke));
     j.put("restraints",access.restraints); j.put("assist",access.assist);
     j.put("manual",access.manual);
     s+='}';

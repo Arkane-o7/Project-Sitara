@@ -48,7 +48,9 @@ CONFIG = {
     'well': {
         'well_scale':('m',3),'well_beam':'m','well_depth':'m','well_lane':('m',4),
         'well_sea':('m',2),'well_time':('s',4),'well_limit':('N',2),'well_motion':('m/s',3),
-        'well_fixture':('m',3),'well_spring':('N/m',2),'well_damper':('N s/m',2),'well_drain':'m3/s'},
+        'well_fixture':('m',3),'well_spring':('N/m',2),'well_damper':('N s/m',2),'well_drain':'m3/s',
+        'exit_air':('1',3),'exit_area':('m2',2),'exit_limit':'Pa','exit_port':('m',3),
+        'exit_mass':('kg',2),'exit_time':('s',7),'exit_couch':('m',3),'exit_path':('m',4)},
     'recovery': {
         'exercise_site':('deg',2),'ship_scale':('m',3),'ship_speed':'m/s','station_offset':'m',
         'aid_load':('W',2),'aid_period':('s',5),'aid_heights':('m',2),'aid_ranges':('m',2),
@@ -253,6 +255,15 @@ def resolve(root):
     require(1.2<out['well_depth']<height-3.5 and out['well_fixture'][0]+.65<out['well_depth'],
             'well.well_depth','unsafe simulated depth')
     require(all((x*20.).is_integer() for x in out['well_time']), 'well.well_time','expected 20 Hz')
+    require(all((x*20.).is_integer() for x in out['exit_time']), 'well.exit_time','expected 20 Hz')
+    require(sum(out['exit_air'][:2])<1., 'well.exit_air','invalid dry fractions')
+    bottom,top,rise=out['exit_port']
+    vent,hatch=out['exit_area']
+    require(vent<hatch<(bottom+top)*.5*rise and top<=bottom,'well.exit_area','invalid port area')
+    y,z,outside,finish=out['exit_path']
+    spacing,seat_y,seat_z=out['exit_couch']
+    require(seat_z<z and seat_y<y<outside<finish and spacing<bottom and finish+pad<beam*.5,
+            'well.exit_path','invalid handover corridor')
     heel = out['heel_limits']
     require(heel[0]<heel[1]<heel[2], 'water.heel_limits','invalid tilt sequence')
     require(out['float_auto'][0]<out['float_auto'][1], 'water.float_auto','invalid backup sequence')

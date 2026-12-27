@@ -1,7 +1,7 @@
 {
   "id": "well",
   "schema": 1,
-  "revision": 1,
+  "revision": 2,
   "reviewed": "2026-12-27",
   "applies": "gaganyaan.rehearsal.01",
   "fields": {
@@ -16,6 +16,14 @@
     "well_fixture": {"value":[0.8,0.46,0.18],"unit":"m","range":[0.1,1.5],"basis":"illustrative","sources":["G11","G30"],"note":"Support height above deck, centring tolerance and minimum margin below roof."},
     "well_spring": {"value":[1500000,38000],"unit":"N/m","range":[10000,3000000],"basis":"illustrative","sources":["P38","G11"],"note":"Total vertical compliance stiffness of the cradle and effective horizontal stiffness of its restraints."},
     "well_damper": {"value":[116000,22000],"unit":"N s/m","range":[1000,260000],"basis":"illustrative","sources":["P38","G11"],"note":"Equivalent vertical and horizontal cradle damping."},
-    "well_drain": {"value":5.5,"unit":"m3/s","range":[1,12],"basis":"illustrative","sources":["G11","G101"],"note":"Effective volumetric removal through the rehearsal system. Uniform cross-section. Actual dewatering arrangement unknown."}
+    "well_drain": {"value":5.5,"unit":"m3/s","range":[1,12],"basis":"illustrative","sources":["G11","G101"],"note":"Effective volumetric removal through the rehearsal system. Uniform cross-section. Actual dewatering arrangement unknown."},
+    "exit_air": {"value":[0.2095,0.00042,0.55],"unit":"1","range":[0.0001,0.98],"basis":"estimated","sources":["P45"],"note":"Dry molecular fractions of oxygen and carbon dioxide, then deck relative humidity. Balance represented by nitrogen."},
+    "exit_area": {"value":[0.00035,0.28],"unit":"m2","range":[0.00001,0.6],"basis":"illustrative","sources":["P43","P44","G29"],"note":"Effective flow areas including discharge losses for the manual bypass and fully open hatch. No public valve specification found."},
+    "exit_limit": {"value":40,"unit":"Pa","range":[1,150],"basis":"illustrative","sources":["P43","G29"],"note":"Manual latch differential limit, corresponding to about 19 N on the nominal opening. Not a flight specification."},
+    "exit_port": {"value":[0.82,0.744,0.604],"unit":"m","range":[0.4,1],"basis":"verified","sources":["G29"],"note":"Figure 2 on page 50, bottom width, top width and height in the provisional drawing."},
+    "exit_mass": {"value":[70,15],"unit":"kg","range":[5,110],"basis":"verified","sources":["G29"],"note":"Design study masses on PDF page 48. The crew and flight suit are already counted in the loaded capsule."},
+    "exit_time": {"value":[2,2,3,4,5,6,7],"unit":"s","range":[0.5,40],"basis":"illustrative","sources":["G11","G29","P43"],"note":"Steady pressure, hatch stroke, unfasten, lift from couch, move to the port, pass through and receive aboard."},
+    "exit_couch": {"value":[0.68,0.19,37.553],"unit":"m","range":[0.01,40],"basis":"illustrative","sources":["G29"],"note":"Spacing, Y and Z of the three seat sockets in the reconstructed cabin, in the vehicle assembly frame."},
+    "exit_path": {"value":[1.45844,38.095,2.64,3.55],"unit":"m","range":[0.1,40],"basis":"illustrative","sources":["G29","G11"],"note":"Local Y and Z of the cabin port, then Y at the receiving platform and at transfer. Follow the authored hatch axis."}
   }
 }

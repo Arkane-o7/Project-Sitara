@@ -26,6 +26,9 @@ struct Habitat {
     double deployed{}, hinge{}, incidence{}, light{1.};
     // kg of gas, water, captured mass and cumulative consumption.
     double o2{}, co2{}, nitrogen{}, vapour{};
+    // Signed exchange with the receiving compartment, in kg.
+    std::array<double,4> exchanged{}; // O2, CO2, water vapour, inert
+    unsigned occupants{7};
     double serviceO2{data::service_oxygen}, cabinO2{data::cabin_oxygen};
     double water{data::water_store};
     double breathed{}, exhaled{}, removed{}, drunk{}, produced{}, condensed{};
@@ -43,6 +46,8 @@ struct Habitat {
     double availableO2() const { return cabinO2+(onService?serviceO2:0.); }
     double charge() const { return usingReserve?cabinJ/data::cabin_energy:serviceJ/data::service_energy; }
     double totalPa() const;
+    double vent(Air outside,double area,double dt); // kg/s, positive inward
+    void disembark(unsigned mask);
     double o2Pa() const;
     double co2Pa() const;
     double humidity() const;

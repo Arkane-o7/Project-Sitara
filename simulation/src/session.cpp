@@ -166,6 +166,7 @@ double Live::effective() const { return std::min(requested,limit()); }
 
 int Live::apply(const Command& c) {
     auto& f=flight;
+    if(f.phase==Phase::Recovered) return SI_INTERLOCK;
     if (c.action==SI_PAUSE || c.action==SI_RESUME) {
         if (paused==(c.action==SI_PAUSE)) return SI_INTERLOCK;
         paused=!paused;
@@ -267,6 +268,16 @@ int Live::apply(const Command& c) {
         if (c.action==SI_CALL) return control.network.request(f,c.value);
         return c.value==0?control.network.cancel(f):SI_INVALID;
     }
+    if(c.action==SI_EXIT) {
+        const bool cabin=role==SI_PILOT && c.target==SI_CAPSULE;
+        if(!cabin && !(role==SI_RECOVERY && c.target==SI_VESSEL)) return SI_FORBIDDEN;
+        if(c.value<1 || c.value>5 || c.value!=std::trunc(c.value)) return SI_INVALID;
+        const auto action=static_cast<unsigned>(c.value);
+        if(cabin && action>=3 && action-2!=crew) return SI_FORBIDDEN;
+        if(!f.exitCommand(action)) return SI_INTERLOCK;
+        access.followEgress(f.egress);
+        return SI_OK;
+    }
     if(c.action==SI_WELL) {
         if(role!=SI_RECOVERY || c.target!=SI_VESSEL) return SI_FORBIDDEN;
         if(c.value<1 || c.value>6 || std::trunc(c.value)!=c.value) return SI_INVALID;
@@ -352,13 +363,16 @@ int Live::apply(const Command& c) {
     if (c.action==SI_CREW) {
         if (role!=SI_PILOT) return SI_FORBIDDEN;
         if (c.value!=std::trunc(c.value) || c.value<1 || c.value>3) return SI_INVALID;
+        if(f.phase==Phase::Deck && !(f.habitat.occupants & (1u<<(static_cast<unsigned>(c.value)-1))))
+            return SI_INTERLOCK;
         crew=static_cast<unsigned>(c.value);
         f.mark("crew-changed",bit(CM),c.value);
         return SI_OK;
     }
     if (c.action==SI_CIRCUIT || c.action==SI_ACKNOWLEDGE) {
         if (role!=SI_PILOT || c.target!=SI_CAPSULE) return SI_FORBIDDEN;
-        if (f.grounded() || f.phase==Phase::Ascent) return SI_INTERLOCK;
+        if (f.grounded() || f.phase==Phase::Ascent ||
+            (f.phase==Phase::Deck && !(f.habitat.occupants&(1u<<(crew-1))))) return SI_INTERLOCK;
         auto& h=f.habitat;
         if (c.action==SI_ACKNOWLEDGE) {
             if (c.value!=0) return SI_INVALID;
@@ -386,6 +400,12 @@ int Live::apply(const Command& c) {
     }
     if (c.action==SI_HATCH || c.action==SI_RESTRAIN) {
         if (c.target!=SI_CAPSULE || c.actor!=SI_PILOT) return SI_FORBIDDEN;
+        if(f.phase==Phase::Deck) {
+            const auto ok=c.action==SI_HATCH?f.exitCommand(2):f.releaseSeat(crew);
+            if(!ok) return SI_INTERLOCK;
+            access.followEgress(f.egress);
+            return SI_OK;
+        }
         return c.action==SI_HATCH?access.operateDoor(f):access.fasten(f,crew);
     }
     if (c.target!=SI_CAPSULE && c.target!=SI_RANGE) return SI_INVALID;
@@ -441,10 +461,11 @@ si_session::si_session(std::uint32_t seed,std::uint32_t runId,std::uint32_t bran
 int si_session::send(Command c) {
     if (!c.sequence || (!log.empty() && c.sequence<=log.back().sequence)) return SI_SEQUENCE;
     if (c.issued!=state.flight.tick || c.at>maxTick || !std::isfinite(c.value) ||
-        c.action<SI_BOARD || c.action>SI_WELL || c.action==SI_AUTHORITY ||
+        c.action<SI_BOARD || c.action>SI_EXIT || c.action==SI_AUTHORITY ||
         c.target<SI_CAPSULE || c.target>SI_VESSEL || c.actor<SI_PILOT || c.actor>SI_RECOVERY)
         return SI_INVALID;
     if (c.at<c.issued) return SI_PAST;
+    if (state.flight.phase==Phase::Recovered) return SI_INTERLOCK;
     if (log.size()>=maxCommands) return SI_FULL;
     if (c.at==c.issued) {
         const int result=state.apply(c);
@@ -472,6 +493,15 @@ Tick si_session::advance(Tick limit,std::uint32_t stop) {
         state.sampleSound();
         state.sampleTracks();
         if (f.phase==Phase::Pad) state.access.step(f);
+        if (f.phase==Phase::Deck || f.phase==Phase::Recovered) {
+            state.access.followEgress(f.egress);
+            const auto remaining=f.habitat.occupants;
+            if(remaining && !(remaining&(1u<<(state.crew-1)))) {
+                state.crew=1;
+                while(!(remaining&(1u<<(state.crew-1)))) ++state.crew;
+                f.mark("crew-changed",bit(CM),state.crew);
+            }
+        }
         // Scheduled and immediate commands both act on the new tick's
         // physical station geometry and completed receptions.
         state.control.network.observe(f);

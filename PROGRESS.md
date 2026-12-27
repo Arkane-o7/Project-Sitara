@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Three occupants out of the supported capsule
+
+Q04, Q05, Q06, Q07, Q09, Q16, Q19, Q20, Q22, Q24, Q28, Q37 and Q40. One isolated native pilot carried the short launch through water entry, recovery, pressure equalization and three handovers. The deck load fell from 46.34 to 43.85 kN. A second order worked without cabin power. All four egress cases passed with restore. The C++ gas checks and pack validation passed. Full flights, both rebuilt clients and animation remain open. [Verification](documentation/m2-egress.md).
+
 ## 2026-12-27 · M2 · Crossing and draining the well deck
 
 Q04, Q05, Q06, Q07, Q09, Q16, Q19, Q20, Q22, Q24, Q37 and Q40. Five pilot cases plus C++ loads and alignment passed. Five tension-only lines brought two different drifting arrivals into the fixture. The short command flight reached dry support at 281744 after 1,283 m³ pumped. Slack, excess drift, premature commands, branch and restoration passed. A public class data book supplies scale. Direct PDF request returned 403, so the specific table was read through the indexed copy. Layout and times remain estimates. [Verification](documentation/m2-well.md).

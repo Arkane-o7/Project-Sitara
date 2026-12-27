@@ -9,13 +9,14 @@
 #include "sea.hpp"
 #include "recovery.hpp"
 #include "well.hpp"
+#include "egress.hpp"
 #include <cstdint>
 #include <vector>
 
 namespace sitara {
 
 enum class Phase { Pad, Count, Ascent, Transfer, Circularize, Qualify, Orbit, Failed, Scrub, Deboost, Return, Approach, Entry,
-                   Cover, Drogue, Extraction, Descent, Afloat, Secured, Deck };
+                   Cover, Drogue, Extraction, Descent, Afloat, Secured, Deck, Recovered };
 const char* name(Phase p);
 
 struct Event {
@@ -120,6 +121,7 @@ struct Flight {
     Splash sea;
     Recovery rescue;
     Well well;
+    Egress egress;
     std::uint32_t seed{data::seed};
     Tick tick{}, remaining{ticks(data::countdown)}, launched{-1}, cutoff{-1}, quiet{-1};
     Phase phase{Phase::Pad};
@@ -138,7 +140,7 @@ struct Flight {
     double world() const { return seconds(tick); }
     double met() const { return launched<0 ? -seconds(remaining) : seconds(tick-launched); }
     bool grounded() const { return launched<0; }
-    bool terminal() const { return phase==Phase::Scrub || phase==Phase::Failed; }
+    bool terminal() const { return phase==Phase::Scrub || phase==Phase::Failed || phase==Phase::Recovered; }
     void mark(const char* key,unsigned mask=0,double value=0);
     void transition(Phase phase,const char* key,unsigned mask=0,double value=0);
     bool board();
@@ -174,6 +176,10 @@ struct Flight {
     bool canTow() const;
     bool mayWell(unsigned action) const;
     bool wellCommand(unsigned action);
+    bool mayExit(unsigned action) const;
+    bool exitCommand(unsigned action);
+    bool releaseSeat(unsigned seat);
+    Air deckAir() const;
     bool setAids(unsigned mask);
     bool faultAids(unsigned mask);
     bool setSwell(double value);
@@ -207,6 +213,7 @@ private:
     Engine engine(double met,double pressure) const;
     void restrain();
     void advanceHabitat();
+    void stepExit();
     ReturnPlan previewReturn() const;
     ReturnPlan nextIgnition() const;
     void reviewIgnition();

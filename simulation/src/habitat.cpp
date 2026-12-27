@@ -16,8 +16,8 @@ constexpr double massAt(double pressure,double molarMass,double kelvin) {
 constexpr double partial(double mass,double molarMass,double kelvin) {
     return mass*gas*kelvin/(data::cabin_volume*molarMass);
 }
-constexpr double perCrew(double total,double sleepingRate,int asleep) {
-    return sleepingRate*asleep+(total-sleepingRate*rest)/(day-rest)*(3-asleep);
+constexpr double perCrew(double total,double sleepingRate,int asleep,int aboard) {
+    return sleepingRate*asleep+(total-sleepingRate*rest)/(day-rest)*(aboard-asleep);
 }
 double antoine(double T,double A,double B,double C) {
     return 1.e5*std::pow(10.,A-B/(T+C));
@@ -83,10 +83,51 @@ double Habitat::massResidual() const {
     const double startO2=massAt(data::o2_target,oxygen,target);
     const double startCO2=massAt(data::co2_initial,carbon,target);
     const double initialVapour=massAt(.5*vapourPressure(target),waterMolar,target);
-    return std::abs(o2Bottles()+o2+breathed-startO2-data::service_oxygen-data::cabin_oxygen)+
-           std::abs(co2+removed-exhaled-startCO2)+std::abs(water+drunk-data::water_store)+
-           std::abs(vapour+condensed-produced-initialVapour);
+    const auto startN=massAt(data::pressure_initial-data::o2_target-data::co2_initial-
+                             .5*vapourPressure(target),inert,target);
+    return std::abs(o2Bottles()+o2+breathed-startO2-data::service_oxygen-data::cabin_oxygen-exchanged[0])+
+           std::abs(co2+removed-exhaled-startCO2-exchanged[1])+std::abs(water+drunk-data::water_store)+
+           std::abs(vapour+condensed-produced-initialVapour-exchanged[2])+
+           std::abs(nitrogen-startN-exchanged[3]);
 }
+double Habitat::vent(Air outside,double area,double interval) {
+    if(interval<=0. || area<=0. || outside.pressure<=0. || outside.kelvin<=0.) return 0.;
+    const double delta=outside.pressure-totalPa();
+    if(delta==0.) return 0.;
+    // Upstream masses in a cabin-sized volume give density and composition.
+    // Use the same ideal gas law on both sides of the opening.
+    std::array<double,4> source{o2,co2,vapour,nitrogen};
+    if(delta>0.) {
+        const auto& mix=data::exit_air;
+        const double wet=std::min(outside.pressure,mix[2]*vapourPressure(outside.kelvin));
+        const double dry=outside.pressure-wet;
+        source={massAt(dry*mix[0],oxygen,outside.kelvin),massAt(dry*mix[1],carbon,outside.kelvin),
+                massAt(wet,waterMolar,outside.kelvin),massAt(dry*(1.-mix[0]-mix[1]),inert,outside.kelvin)};
+    }
+    const double mass=source[0]+source[1]+source[2]+source[3];
+    const double rate=area*std::sqrt(2.*mass/data::cabin_volume*std::abs(delta));
+    // Stop at equality even if the fully open port could move more air in
+    // one tick. Cabin temperature is fixed over this short gas substep.
+    const double pressure=partial(source[0],oxygen,kelvin)+partial(source[1],carbon,kelvin)+
+                          partial(source[2],waterMolar,kelvin)+partial(source[3],inert,kelvin);
+    const double scale=std::copysign(std::min(rate*interval/mass,std::abs(delta)/pressure),delta);
+    std::array<double*,4> cabin{&o2,&co2,&vapour,&nitrogen};
+    for(unsigned i=0;i<cabin.size();++i) {
+        const double change=source[i]*scale;
+        *cabin[i]+=change;
+        exchanged[i]+=change;
+    }
+    caution();
+    return mass*scale/interval;
+}
+
+void Habitat::disembark(unsigned mask) {
+    occupants&=~mask;
+    asleep&=occupants;
+    metabolic(0.);
+    caution();
+}
+
 void Habitat::set(Device d,bool on) {
     if (on) switches|=d;
     else switches&=~unsigned(d);
@@ -170,16 +211,16 @@ void Habitat::power(bool ground,double dt) {
 }
 
 void Habitat::metabolic(double dt) {
-    const int n=std::popcount(asleep);
+    const int n=std::popcount(asleep), count=std::popcount(occupants);
     const auto rate=[&](double total,unsigned i) {
-        return perCrew(total,data::sleep_gas[i]/60000.,n);
+        return perCrew(total,data::sleep_gas[i]/60000.,n,count);
     };
     const double uptake=rate(data::o2_day,0)*dt;
     const double actual=std::min(o2,uptake);
     const double active=uptake>0 ? actual/uptake : 1.;
     const double carbonOut=rate(data::co2_day,1)*active*dt;
     const double moisture=rate(data::vapour_day,2)*active*dt;
-    const double drinking=std::min(water,3.*data::drink_day/day*dt);
+    const double drinking=std::min(water,count*data::drink_day/day*dt);
     o2-=actual;
     breathed+=actual;
     co2+=carbonOut;
@@ -188,7 +229,7 @@ void Habitat::metabolic(double dt) {
     produced+=moisture;
     water-=drinking;
     drunk+=drinking;
-    metabolicW=perCrew(data::heat_day,data::sleep_heat/3600.,n)*active;
+    metabolicW=perCrew(data::heat_day,data::sleep_heat/3600.,n,count)*active;
     heatJ+=metabolicW*dt;
 }
 
@@ -228,9 +269,10 @@ void Habitat::caution() {
     if (totalPa()<alarm[2] || totalPa()>alarm[3]) active|=Pressure;
     if (kelvin<data::temperature_band[0] || kelvin>data::temperature_band[1]) active|=Temperature;
     if (humidity()<data::humidity_band[0] || humidity()>data::humidity_band[1]) active|=Humidity;
-    if (availableO2()<3.*data::o2_day*.25) active|=OxygenReserve;
-    if (water<3.*data::drink_day*.25) active|=WaterReserve;
-    if (data::co2_capacity-removed<3.*data::co2_day*.25) active|=SorbentLow;
+    const int count=std::popcount(occupants);
+    if (availableO2()<count*data::o2_day*.25) active|=OxygenReserve;
+    if (water<count*data::drink_day*.25) active|=WaterReserve;
+    if (data::co2_capacity-removed<count*data::co2_day*.25) active|=SorbentLow;
     warnings=active;
     acknowledged&=active;
 }
@@ -241,7 +283,7 @@ void Habitat::advance(const HabitatInput& env,double dt) {
     const bool reserve=!env.service || enabled(ReserveDevice);
     if (reserve!=usingReserve) depleted=false;
     usingReserve=reserve;
-    asleep=env.ground || !env.service?0:crewAsleep(env.met);
+    asleep=env.ground || !env.service?0:(crewAsleep(env.met)&occupants);
     collect(env,dt);
     power(env.ground,dt);
     if (!env.ground) {

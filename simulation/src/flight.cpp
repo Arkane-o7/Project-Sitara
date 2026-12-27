@@ -65,6 +65,7 @@ const char* name(Phase p) {
         case Phase::Afloat: return "afloat";
         case Phase::Secured: return "secured";
         case Phase::Deck: return "deck";
+        case Phase::Recovered: return "recovered";
     }
     return "unknown";
 }
@@ -179,7 +180,12 @@ Engine Flight::engine(double t,double pressure) const {
 Mass Flight::bodyMass() const {
     const auto intact=aggregate(stores,attached);
     auto mass=rig.start<0?intact:rig.retained(intact);
-    return rescue.tow.attached()?addBuoy(mass):mass;
+    if(rescue.tow.attached()) mass=addBuoy(mass);
+    if(egress.valve>=0) {
+        const auto& gas=habitat.exchanged;
+        mass=egress.redistribute(mass,gas[0]+gas[1]+gas[2]+gas[3]);
+    }
+    return mass;
 }
 
 Readings Flight::read() const {
@@ -520,7 +526,7 @@ void Flight::switchDevice(Device device,bool on) {
 }
 
 void Flight::advanceHabitat() {
-    if (!boarded) return;
+    if (!boarded && phase!=Phase::Deck) return;
     const auto prior=habitat.warnings, priorSleep=habitat.asleep;
     const bool lit=habitat.light>=.5;
     const double opening=habitat.deployed;
@@ -579,6 +585,7 @@ void Flight::step() {
         ++tick;
         floatStep(dt);
         advanceHabitat();
+        if(phase==Phase::Deck) stepExit();
         if(!terminal()) updateBoat();
         if(!terminal()) updateAids();
         return;
