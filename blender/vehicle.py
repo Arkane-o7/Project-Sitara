@@ -7,6 +7,7 @@ from mathutils import Vector
 
 from paint import letters
 from escape import hardware
+from service import service
 from livery import agency, tricolour
 from cabin import crew,cover
 from connections import receivers
@@ -247,6 +248,12 @@ def upper(detail):
     tank(p,27.31,33.7,1.86,"foil")
     p.band("carbon",23.52,2.023,2.52)
     p.band("steel",33.76,2.032,.19)
+    # Estimated annular load path to the 1.548 m SM mounting ring.
+    # The centre stays open around the five inset service bells.
+    p.band("alloy",33.95,1.967,.05,depth=.61,layer="adapter")
+    for i in range(12):
+        a=i*tau/12
+        p.beam("steel",polar(a,1.94,33.717),polar(a,1.43,33.935),.045,layer="adapter")
     for z in (23.52,24.19,25.97,27.19,31.58,33.02,33.83):
         p.band("steel" if z<26 else "chalk",z,2.032,.047)
         p.bolts(z+.023,2.032)
@@ -270,32 +277,6 @@ def upper(detail):
     for sign, side in ((-1,"west"),(1,"east")):
         lens(p,side,(sign*2.14,.06,30.60),(sign*.2,-.166,-1),
              (sign*2.08,.06,30.75),(.22,.166,.14))
-    return p
-
-def service(detail):
-    p = Part("SM","Service module",(0,0,34),["G01","G07"],detail)
-    # Estimated adapter from the upper flange to the ablative shield.
-    p.band("steel",36.684,1.40,.064,depth=.23,layer="adapter")
-    p.band("foil",34.42,1.56,2.27,depth=.055,layer="shell")
-    for i in range(12):
-        a = i*tau/12
-        p.box("alloy",polar(a,1.55,35.55),(.07,.053,2.25),a)
-        p.band("navy" if i%3 else "chalk",34.68,1.58,1.81,arc=(a+.023,a+tau/12-.023),n=6)
-        for j in (range(1,10) if detail else [5]):
-            p.band("steel",34.68+j*.18,1.589,.012,arc=(a+.023,a+tau/12-.023),n=6)
-        if i%3==0:
-            p.box("ceramic",polar(a,1.59,35.62),(.24,.4,.53),a)
-            for s in (-1,1):
-                p.rod("carbon", polar(a+s*.10,1.62,35.62),polar(a+s*.19,1.62,35.62),.05,.106)
-    for z in (34.36,36.55):
-        p.band("alloy",z,1.64,.14,depth=.28)
-        p.bolts(z+.07,1.64)
-    for i in range(5):
-        a=i*tau/5
-        p.rod("gunmetal",polar(a,.8,34.02),polar(a,.8,34.52),.25,.1,n=24,layer="engine")
-        p.rod("black",polar(a,.8,34),polar(a,.8,34.03),.22,n=24,layer="engine")
-        p.rod("alloy",polar(a,.83,34.59),polar(a,.83,36.43),.47,n=24,layer="tank")
-        p.socket("nozzle"+str(i+1),polar(a,.8,34))
     return p
 
 def escape(detail):

@@ -1,3 +1,4 @@
+import {circuits,warnings} from './circuits'
 import type {Snapshot,FlightEvent,Command,FlightPart} from './pilot'
 const fixed=(n:number,d=1)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})
 const labels:Record<string,string>={
@@ -17,11 +18,17 @@ const labels:Record<string,string>={
   'core-cutoff':'Core shutdown','core-release':'Core separated','upper-start':'C32-G ignition',
   'upper-cutoff':'Upper stage shutdown','module-release':'Orbital module released',coasting:'Transfer coast',
   'service-start':'Circularization burn','service-cutoff':'Service engines off','coast-test':'Coast test started',
+  'array-deploy':'Solar array deploying','array-online':'Solar array deployed',
+  'eclipse-entry':'Entered Earth shadow','eclipse-exit':'Left Earth shadow',
   'orbit-certified':'Orbit verified','early-cutoff':'Early upper-stage cutoff','surface-intersection':'Orbit intersects Earth',
   'pitch-fault':'Instructor pitch bias armed','cutoff-armed':'Upper-stage cutoff scheduled','rate-requested':'Time rate set',paused:'World paused',resumed:'World running'
 }
 export const stations=['Crew','Vehicle','Interfaces','Weather','Telemetry']
 export function label(e:Pick<FlightEvent,'kind'|'value'>){
+  if(e.kind==='circuit-on'||e.kind==='circuit-off')
+    return (circuits.find(([id])=>id===e.value)?.[1]??'Circuit')+(e.kind==='circuit-on'?' on':' off')
+  if(e.kind==='cabin-alarm'||e.kind==='cabin-ack'||e.kind==='cabin-clear')
+    return (e.kind==='cabin-alarm'?'Warning':e.kind==='cabin-ack'?'Acknowledged':'Cleared')+' · '+warnings(e.value)
   if(e.kind==='station-go'||e.kind==='station-no-go')
     return stations[Math.log2(e.value)]+' · '+(e.kind==='station-go'?'GO':'NO GO')
   if(e.kind==='role-changed')return ['','Crew','Flight director','Vehicle engineer','Observer'][e.value]

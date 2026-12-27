@@ -63,6 +63,10 @@ public:
     FString SoundCaption;
     bool HasAudio() const;
     bool AtDesk() const;
+    bool bSystems=false, bBreakerGuard=false;
+    int32 CircuitRow=0;
+    int32 SelectedCircuit() const;
+    FString SystemAlert() const;
     bool bScrubPrompt=false;
     int32 Channel=6;
     int32 Cursor=0;
@@ -97,6 +101,7 @@ private:
     UPROPERTY() TObjectPtr<USitaraSound> Speaker;
     bool bDeskProof=false;
     int64 DeskFork=-1;
+    bool SystemsInput(APlayerController* PC);
     bool DeskInput(APlayerController* PC);
     void ExerciseDesk();
     bool bSoundProof=false;
@@ -108,6 +113,9 @@ private:
     void LaunchProof();
     UPROPERTY() TMap<FString,TObjectPtr<UProceduralMeshComponent>> Meshes;
     UPROPERTY() TMap<FString,TObjectPtr<UProceduralMeshComponent>> Covers;
+    UPROPERTY() TMap<FString,TObjectPtr<UProceduralMeshComponent>> Wings;
+    TArray<FString> WingOrder;
+    void UpdateWings();
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> CabinLights;
     UPROPERTY() TObjectPtr<UCanvasRenderTarget2D> PanelAtlas;
     UPROPERTY() TObjectPtr<UProceduralMeshComponent> Displays;
@@ -208,6 +216,7 @@ class SITARA_API ASitaraHUD final : public AHUD
     GENERATED_BODY()
 public:
     virtual void DrawHUD() override;
+    void DrawSystems(ASitaraMode& Mode);
     void DrawDesk(ASitaraMode& Mode);
     void DrawMap(ASitaraMode& Mode);
     void DrawFiles(ASitaraMode& Mode);

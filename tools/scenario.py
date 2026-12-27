@@ -32,7 +32,7 @@ CONFIG = {
         'sleep_heat': 'J/person/h', 'sleep_start': ('s', 3),
         'service_oxygen': 'kg', 'cabin_oxygen': 'kg',
         'water_store': 'kg', 'co2_capacity': 'kg',
-        'solar_flux': 'W/m2', 'panel_area': 'm2',
+        'solar_flux': 'W/m2', 'array_rig': ('m', 6), 'panel_area': 'm2',
         'panel_efficiency': '1', 'panel_time': 's',
         'panel_slew': 'deg', 'service_energy': 'J',
         'cabin_energy': 'J', 'conversion': ('1', 2),
@@ -116,6 +116,12 @@ def resolve(root):
             if unit == 'deg':
                 v = [math.radians(x) for x in v] if size else math.radians(v)
             out[key] = v
+    hinge, z, pitch, spacing, width, height = out['array_rig']
+    require(hinge >= 1.5 and spacing > .056 and pitch > width and
+            z-height/2 > 0 and z+height/2 < 2.68 and
+            math.hypot(hinge+5*spacing,pitch/2)<2.16,
+            'habitat.array_rig','insufficient stowed clearance')
+    require(out['panel_area']<=10*width*height, 'habitat.panel_area','exceeds gross deployed surface')
     for key in ('temperature_band','humidity_band'):
         lo, hi = out[key]
         require(lo < hi, 'habitat.'+key, 'inconsistent set point limits')

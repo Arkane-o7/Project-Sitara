@@ -130,3 +130,7 @@ Reviewed the [MechLab3D listing](https://sketchfab.com/3d-models/gaganyaan-india
 ### Frozen camera and first discrepancies
 
 [Survey and evidence](../documentation/m2-service-survey.md). In the photo fit, the existing 3.50 m crew-module shield gives the lateral datum. Working dimensions from the fit are 1.64 m between leaf ends, 1.60 m in height and an outer plane approximately 1.94 m from the axis. Treat these as estimates with at least decimetre uncertainty. The two stack centres are on opposite X sides by convention. The fitted attitude is a camera relationship, not proof of clocking relative to the flight hatch. The power model's 11 m² effective collection area is a separate scenario estimate. Do not present electrical area as the gross area of ten boards.
+
+### Service module after rebuilding
+
+[Same camera, actual new exports and runtime](../documentation/m2-arrays.md). The six fit markers have a maximum 5.17 px error. The four held inside edges and four fastener centres have a median of 7.19 px and maximum of 10.65 px across a 740 px stowed pair on both exports. Three plate centres corrected after the first rebuild are now fitting landmarks. This comparison depends on a single exposure of the integrated hardware. G67 corroborates the two five-leaf wings, while the real mounting detail and tracking law remain uncertain. Keep the visible CM shoulder and underside discrepancies open. No reference imagery enters the runtime.

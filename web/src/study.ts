@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
-import {local,partOf} from './assembly'
+import {local,partOf,wingRig} from './assembly'
 import {titles,offsets,purpose} from './components'
 import {selector as $,file,low} from './platform'
 import {loadSections,Sections,visiblePick} from './section'
@@ -83,6 +83,7 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
       batches.set(o,{solid,glass:glass.get(solid)!,layer:partOf(o,'surface')})
     })
   }
+  const wings=wingRig(objects.get('SM')!)
   const component=select('#component'),layer=select('#studyLayer'),normal=select('#normal')
   const cluster=select('#cluster')
   const adjust=input('#adjust'),az=input('#az'),el=input('#el')
@@ -217,6 +218,7 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
     layer.value=pose.layer
     nodeText('#partEstimate',pose.layer==='ejection'?'Six motors per booster · LVM3-X precedent · HS200 fit and impulse estimated':
       pose.layer==='optics'?'Illustrative camera positions, lenses and housings':
+      pose.id==='SM'?'G1-based rehearsal · Estimated folds, plumbing and thrust axes':
       'G1-based rehearsal · Layout and wall thickness estimated')
   }
   for(const id of ids){
@@ -280,7 +282,9 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
     const info=parts.get(id)!
     const shift=objects.get(id)!.position.clone().sub(local(info.pivot_enu))
     // North changes sign in the render basis, so re-sort both endpoints.
-    return new T.Box3().setFromPoints(info.bounds_enu.map(local)).translate(shift)
+    const b=new T.Box3().setFromPoints(info.bounds_enu.map(local)).translate(shift)
+    if(id==='SM')b.union(wings.envelope.clone().translate(objects.get(id)!.position))
+    return b
   }
   function frame(bounds:T.Box3,n:T.Vector3){
     const axial=pose.view===3&&pose.axis==='up'
@@ -381,7 +385,12 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
     })
   }
   function draw(f:Snapshot,replay=false){
+    const extend=state?.habitat.deployed!==f.habitat.deployed
     state=f
+    if(wings.apply(f.habitat)){
+      dirty=true
+      if(extend&&(pose.id==='stack'||pose.id==='SM'))pendingFrame=true
+    }
     const next=[state.attached,...state.access.inner,...state.access.outer,...state.parts.map(p=>p.landed)].join('/')
     if(revision!==next){revision=next;dirty=true;if(pose.id==='stack')pendingFrame=true}
     if(dirty)geometry()
@@ -447,7 +456,9 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
     sections=new Sections(lib,ship)
   }
   function report(){
-    return {shown,...pose,distance:controls.getDistance(),area,mass,store,flow,offset,caps:sections.stats.caps,
+    const wingArea=Object.entries(sections.stats.areas).reduce((sum,[label,n])=>
+      sum+(label.startsWith('SM/wing')?n:0),0)
+    return {shown,...pose,wingArea,wings:wings.report(camera),distance:controls.getDistance(),area,mass,store,flow,offset,caps:sections.stats.caps,
       gap:objects.get('HS.1')!.position.distanceTo(objects.get('HS.2')!.position),
       eye:camera.position.toArray(),normal:direction().toArray()}
   }

@@ -37,6 +37,8 @@ with tempfile.TemporaryDirectory() as directory:
             ('vehicle', 'dry', 'value', [1, 2], 'length'),
             ('habitat', 'cabin_volume', 'unit', 'kg', 'unit'),
             ('habitat', 'panel_efficiency', 'value', 1.02, 'range'),
+            ('habitat', 'array_rig', 'value', [1.7,1.3,1.7,.08,1.64,1.6], 'insufficient'),
+            ('habitat', 'panel_area', 'value', 28, 'exceeds gross'),
             ('habitat', 'service_energy', 'value', 0, 'range'),
             ('habitat', 'o2_day', 'value', .15, 'inconsistent'),
             ('habitat', 'temperature_band', 'value', [299.15,293.15], 'inconsistent'),

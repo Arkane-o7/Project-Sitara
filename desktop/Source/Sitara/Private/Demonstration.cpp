@@ -1,5 +1,6 @@
 #include "SitaraMode.h"
 #include "Study.h"
+#include "ProceduralMeshComponent.h"
 #include "Dom/JsonObject.h"
 #include "DynamicRHI.h"
 #include "Engine/GameViewportClient.h"
@@ -219,6 +220,10 @@ void ASitaraMode::DemoFrame() {
     Present();
     const int Wait=D.Index==0?26:(D.Capture && Next.Label!=TEXT("-")?9:4);
     if (D.Beat<Wait) return;
+    if (Next.Label==TEXT("exterior") && (Title || Study || bOnFoot || Files)) {
+        Stop(TEXT("unexpected destination from title"));
+        return;
+    }
     auto Detail=MakeShared<FJsonObject>();
     Detail->SetStringField(TEXT("label"),Next.Label);
     Detail->SetStringField(TEXT("notice"),Feedback);
@@ -229,10 +234,38 @@ void ASitaraMode::DemoFrame() {
     Detail->SetBoolField(TEXT("walk"),bOnFoot);
     Detail->SetBoolField(TEXT("seat"),bInCabin);
     Detail->SetBoolField(TEXT("desk"),AtDesk());
+    TArray<TSharedPtr<FJsonValue>> Geometry;
+    for (const auto& Name:WingOrder) {
+        const auto* Layer=Wings[Name].Get();
+        const auto& Pose=Layer->GetRelativeTransform();
+        const FVector P=Pose.GetTranslation()*.01;
+        const FQuat Q=Pose.GetRotation();
+        auto Row=MakeShared<FJsonObject>();
+        Row->SetStringField(TEXT("id"),Name);
+        Row->SetBoolField(TEXT("visible"),Layer->IsVisible());
+        TArray<TSharedPtr<FJsonValue>> Values;
+        for (const double V:{P.Y,P.X,P.Z,Q.W,-Q.Y,-Q.X,-Q.Z})
+            Values.Add(MakeShared<FJsonValueNumber>(V));
+        Row->SetArrayField(TEXT("pose"),Values);
+        Geometry.Add(MakeShared<FJsonValueObject>(Row));
+    }
+    Detail->SetArrayField(TEXT("wings"),Geometry);
+    Detail->SetBoolField(TEXT("systems"),bSystems);
+    Detail->SetBoolField(TEXT("guard"),bBreakerGuard);
+    Detail->SetNumberField(TEXT("circuit"),SelectedCircuit());
     Detail->SetBoolField(TEXT("map"),Globe.IsValid());
     Detail->SetBoolField(TEXT("menu"),Files.IsValid());
     Detail->SetNumberField(TEXT("inspect"),Study?Study->Pose.Mode:0);
-    if (Study) Detail->SetStringField(TEXT("part"),Study->Parts[Study->Pose.Index].Id);
+    if (Study) {
+        Detail->SetStringField(TEXT("part"),Study->Parts[Study->Pose.Index].Id);
+        Detail->SetStringField(TEXT("problem"),Study->Warning);
+        Detail->SetNumberField(TEXT("caps"),Study->Caps);
+        Detail->SetNumberField(TEXT("width"),Study->Bounds().GetSize().Y*.01);
+        int32 WingCaps=0;
+        for (const auto& Piece:Study->Pieces)
+            if (Piece.Surface.StartsWith(TEXT("wing"))) WingCaps+=Piece.Caps;
+        Detail->SetNumberField(TEXT("wingCaps"),WingCaps);
+    }
     FString Info;
     auto Writer=TJsonWriterFactory<TCHAR,TCondensedJsonPrintPolicy<TCHAR>>::Create(&Info);
     FJsonSerializer::Serialize(Detail,Writer);

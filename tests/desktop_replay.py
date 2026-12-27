@@ -31,11 +31,20 @@ def check(folder, out):
     assert states[36]['branch']!=states[0]['branch'] and states[36]['cutoff']==550
     assert states[37]['phase']=='failed' and states[37]['intersects']
     assert states[39]==states[37] and states[42]==states[0]
-    assert views[43]['cursor'] and ticks[44]==65639 and states[45]==states[0]
+    assert views[43]['cursor'] and views[44]['cursor'] and states[45]==states[0]
     assert [v['mix'] for v in views[46:]]==[False,True,False,False]
     assert [v['cursor'] for v in views[46:]]==[True,True,True,False]
     assert all(s==states[0] for s in states[46:])
     commands=['cmd 0 1 1 1 1 0','cmd 0 2 1 1 2 0','cmd 0 3 1 1 3 0']
+    # Two Page Ups go to the penultimate distinct marker. Physical eclipse
+    # boundaries now occur between service cutoff and orbit certification.
+    events=run(PILOT,commands+['advance 178000 0'])[-1]['events']
+    marks=sorted({int(e['tick']) for e in events if e['kind'] not in ('rate-requested','paused','resumed')
+                  and int(e['tick'])<ticks[43]})
+    required={e['kind']:int(e['tick']) for e in events}
+    assert required['service-cutoff']==required['coast-test']==65639
+    assert 65639<required['eclipse-entry']<required['eclipse-exit']<required['orbit-certified']
+    assert ticks[44]==marks[-2],(ticks[44],marks)
     sample_ticks=sorted(set(ticks[:29]+[ticks[44]]))
     reference=run(PILOT,commands+['advance '+str(t)+' 0' for t in sample_ticks])
     by_tick={t:r['state'] for t,r in zip(sample_ticks,reference[3:])}

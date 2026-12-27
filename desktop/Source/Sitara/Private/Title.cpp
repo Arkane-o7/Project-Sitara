@@ -90,8 +90,6 @@ void ASitaraMode::OpenTitle(bool Suspended) {
     auto* PC=GetWorld()->GetFirstPlayerController();
     PC->bShowMouseCursor=true;
     PC->SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false));
-    float MX=0,MY=0;
-    if (PC->GetMousePosition(MX,MY)) T.Pointer=FVector2D(MX,MY);
     if (PC->PlayerCameraManager) PC->PlayerCameraManager->SetGameCameraCutThisFrame();
     bResetReceiver=true;
 }
@@ -117,13 +115,22 @@ void ASitaraMode::TitleInput(double Seconds) {
     if (!W||!H) return;
     FPage Page(W,H,T.Resume,!bSteady,T.About);
     int Next=T.Choice;
-    const bool Click=Press(EKeys::LeftMouseButton);
+    // GetMousePosition can report the OS pointer even on an offscreen
+    // viewport with input disabled. Automated controller runs have no mouse.
+    auto* Viewport=GetWorld()->GetGameViewport();
+    const bool PointerEnabled=!Demo && !bTitleProof && Viewport && !Viewport->IgnoreInput();
+    const bool Click=PointerEnabled && Press(EKeys::LeftMouseButton);
     float MX,MY;
-    if (PC->GetMousePosition(MX,MY) && (Click || T.Pointer!=FVector2D(MX,MY))) {
-        T.Pointer=FVector2D(MX,MY);
-        const int Hit=Page.Hit(MX,MY);
-        if (Hit!=INDEX_NONE) Next=Hit;
-        else if (Click) return;
+    if (PointerEnabled && PC->GetMousePosition(MX,MY)) {
+        const FVector2D Position(MX,MY);
+        // The cursor's initial position does not change keyboard focus.
+        const bool Moved=T.Pointer.X>=0 && T.Pointer!=Position;
+        T.Pointer=Position;
+        if (Click || Moved) {
+            const int Hit=Page.Hit(MX,MY);
+            if (Hit!=INDEX_NONE) Next=Hit;
+            else if (Click) return;
+        }
     } else if (Click) return;
     const bool Back=Press(EKeys::Escape)||Press(EKeys::BackSpace)||Press(EKeys::Gamepad_FaceButton_Right);
     if (Back) {

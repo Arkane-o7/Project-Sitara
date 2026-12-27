@@ -1,6 +1,7 @@
 #include "session.hpp"
 #include "sitara/audio.h"
 #include "sitara/forecast.hpp"
+#include "sitara/wings.hpp"
 #include <charconv>
 #include <stdexcept>
 
@@ -182,6 +183,15 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     j.put("supplyW",h.supplyW); j.put("demandW",h.demandW);
     j.put("drawnW",h.drawnW); j.put("batteryW",h.batteryW);
     j.put("deployed",h.deployed); j.put("hinge",h.hinge);
+    // An empty list means all twelve layers are in their authored pose.
+    j.key("wings");s+='[';
+    if (h.deployed>0 || h.hinge!=0) {
+        for (const auto& part:panels(h.deployed,h.hinge)) {
+            if (s.back()!= '[')s+=',';
+            s+='{';j.put("offset",part.offset);j.put("rotation",part.rotation);s+='}';
+        }
+    }
+    s+=']';
     j.put("illumination",h.light); j.put("incidence",h.incidence);
     j.put("kelvin",h.kelvin); j.put("airPa",h.totalPa());
     j.put("o2Pa",h.o2Pa()); j.put("co2Pa",h.co2Pa()); j.put("humidity",h.humidity());

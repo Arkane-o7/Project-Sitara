@@ -256,6 +256,24 @@ void ASitaraMode::EndPlay(const EEndPlayReason::Type Reason)
     Super::EndPlay(Reason);
 }
 
+void ASitaraMode::UpdateWings()
+{
+    const auto& Poses=State->GetObjectField(TEXT("habitat"))->GetArrayField(TEXT("wings"));
+    const bool Visible=Meshes[TEXT("SM")]->IsVisible();
+    const bool Folded=Poses.IsEmpty();
+    if (!ensure(Folded || Poses.Num()==WingOrder.Num())) return;
+    for (int32 I=0;I<WingOrder.Num();++I) {
+        auto* Layer=Wings[WingOrder[I]].Get();
+        Layer->SetVisibility(Visible);
+        if (Folded) Layer->SetRelativeLocationAndRotation(FVector::ZeroVector,FQuat::Identity);
+        else {
+            const auto& Pose=Poses[I]->AsObject();
+            Layer->SetRelativeLocationAndRotation(Cm(Vec(Pose,TEXT("offset"))),
+                UnrealRotation(Quat(Pose,TEXT("rotation"))));
+        }
+    }
+}
+
 void ASitaraMode::Present()
 {
     if (!Session || !State || !Camera) return;
@@ -326,13 +344,16 @@ void ASitaraMode::Present()
             Mesh->SetWorldLocationAndRotation(Where+Offset,Spin);
         }
     }
+    UpdateWings();
     UpdateCabin();
     const uint32 Attached=static_cast<uint32>(State->GetNumberField(TEXT("attached")));
     const bool HasCore=(Attached&4)!=0, HasUpper=(Attached&8)!=0;
     // Follow a body datum, independent of the centre-of-mass change. Give
     // each stage one second to part before the ten-second camera movement.
     const double Height=2650.-600.*Escape+1000.*Core+635.*Upper;
-    const double Distance=12100.-2700.*Escape-4500.*Core-3270.*Upper;
+    const double Travel=State->GetObjectField(TEXT("habitat"))->GetNumberField(TEXT("deployed"));
+    const double Reach=FMath::Sin(UE_HALF_PI*FMath::SmoothStep(0.,1.,Travel));
+    const double Distance=12100.-2700.*Escape-4500.*Core-3270.*Upper+3200.*Reach;
     const FVector Center=Cm(SiteInv.RotateVector(-Position));
     const bool Direct=bDirected && !bShowRig && !bOnFoot && !bInCabin && !Title && !Globe && !Study && !AtDesk();
     GradeShot(Direct);
@@ -441,6 +462,7 @@ void ASitaraMode::Input(float Seconds)
 {
     auto* PC=GetWorld()->GetFirstPlayerController();
     if (!PC) return;
+    if (SystemsInput(PC)) return;
     if (ReplayInput(PC,Seconds)) return;
     if (!Replay && FileInput(PC)) return;
     if (MixInput(PC)) return;

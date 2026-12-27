@@ -6,6 +6,8 @@ from mathutils import Vector, Matrix
 
 # sRGB albedo, metalness and perceptual roughness, illustrative finish samples.
 FINISH = {
+    "gilt": ("efb728",.63,.235), "graphite": ("232534",.12,.58),
+    "silicon": ("202765",.26,.23), "grid": ("65749e",.52,.38),
     "asphalt": ("363539",.01,.92), "sandstone": ("b5a28e",0.,.92),
     "grass": ("727441",0.,.98),
     "thermal": ("a66645",.03,.72), "seam": ("797060",.35,.53),
@@ -104,7 +106,7 @@ class Part:
                 mesh.materials.append(material(mat))
             mesh.polygons.foreach_set("material_index", [mats.index(name) for name in m])
             mesh.polygons.foreach_set("use_smooth", [True]*len(f))
-            mesh.set_sharp_from_angle(angle=.55)
+            mesh.set_sharp_from_angle(angle=.26 if layer=="blankets" else .55)
             mesh.update()
             obj = bpy.data.objects.new(key, mesh)
             bpy.context.scene.collection.objects.link(obj)

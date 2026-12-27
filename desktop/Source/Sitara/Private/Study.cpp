@@ -104,11 +104,16 @@ bool FSitaraStudy::Start(ASitaraMode& Owner)
             Part.Layers.Insert(TEXT("shell"),0);
         }
         const int32 Index=Parts.Add(Part);
-        for (const bool Cover:{false,true}) {
-            UProceduralMeshComponent* Source=(Cover?Owner.Covers:Owner.Meshes).FindRef(Part.Id).Get();
+        const bool Service=Part.Id==TEXT("SM");
+        if (Service) ServiceBounds=Part.Bounds;
+        const int32 Count=Service?2+Owner.WingOrder.Num():2;
+        for (int32 PieceIndex=0;PieceIndex<Count;++PieceIndex) {
+            const bool Cover=PieceIndex==1, Wing=PieceIndex>1;
+            const FString& Key=Wing?Owner.WingOrder[PieceIndex-2]:Part.Id;
+            auto* Source=(Wing?Owner.Wings:Cover?Owner.Covers:Owner.Meshes).FindRef(Key).Get();
             if (!Source && Cover) continue;
             if (!Source) return false;
-            const auto& Names=Owner.Layers[Cover?Part.Id+TEXT(".cover"):Part.Id];
+            const auto& Names=Owner.Layers[Cover?Key+TEXT(".cover"):Key];
             if (Names.Num()!=Source->GetNumSections()) return false;
             auto* Copy=NewObject<UProceduralMeshComponent>(Owner.Display);
             Owner.StudyCopies.Add(Copy);
@@ -122,7 +127,7 @@ bool FSitaraStudy::Start(ASitaraMode& Owner)
                 Piece.Slot=Slot;
                 Piece.Surface=Names[Slot];
                 Piece.Index=Index;
-                Piece.bCover=Cover;
+                Piece.bChild=Cover || Wing;
                 Copy->SetProcMeshSection(Slot,*Source->GetProcMeshSection(Slot));
                 Copy->SetMaterial(Slot,Source->GetMaterial(Slot));
                 Pieces.Add(Piece);
@@ -265,8 +270,8 @@ void FSitaraStudy::Refresh(ASitaraMode& Owner)
             if (Visible) {
                 Shown.Add(Index);
                 FVector Location=Owner.Pivots[Part.Id]+Shift(Index);
-                if (Piece.bCover) Location+=Piece.Source->GetRelativeLocation();
-                Copy->SetWorldLocation(Location);
+                const FTransform Local=Piece.bChild?Piece.Source->GetRelativeTransform():FTransform::Identity;
+                Copy->SetWorldLocationAndRotation(Location+Local.GetTranslation(),Local.GetRotation());
             }
         }
         if (!Visible) continue;
@@ -281,8 +286,8 @@ void FSitaraStudy::Refresh(ASitaraMode& Owner)
         const auto& Original=*Piece.Source->GetProcMeshSection(Slot);
         auto& Target=*Copy->GetProcMeshSection(Slot);
         if (Pass && Pose.Mode==3) {
-            const FVector N=Pose.Normal;
-            const double D=Plane-N.Dot(Copy->GetComponentLocation())*.01;
+            const FVector N=Copy->GetComponentQuat().UnrotateVector(Pose.Normal);
+            const double D=Plane-Pose.Normal.Dot(Copy->GetComponentLocation())*.01;
             if (!Piece.Cutter && !PrepareSlice(Piece,Original)) Result=SI_BAD_PLANE;
             else Result=si_slice_apply(Piece.Cutter,N.Y,N.X,N.Z,D);
         }
@@ -314,7 +319,7 @@ void FSitaraStudy::Refresh(ASitaraMode& Owner)
     for (auto* Copy:Changed) Copy->MarkRenderStateDirty();
     Gap=0.;
     FVector West;
-    for (const auto& Piece:Pieces) if (!Piece.Slot && !Piece.bCover) {
+    for (const auto& Piece:Pieces) if (!Piece.Slot && !Piece.bChild) {
         if (Piece.Index==1) West=Piece.Copy->GetComponentLocation();
         if (Piece.Index==2) Gap=FVector::Distance(West,Piece.Copy->GetComponentLocation())*.01;
     }
@@ -324,12 +329,29 @@ void FSitaraStudy::Refresh(ASitaraMode& Owner)
 
 void FSitaraStudy::View(ASitaraMode& Owner,FVector& Eye,FVector& Aim,FVector& Up,double& Fov)
 {
+    const auto& Habitat=Owner.State->GetObjectField(TEXT("habitat"));
+    const double Extension=Habitat->GetNumberField(TEXT("deployed"));
+    const double Angle=Habitat->GetNumberField(TEXT("hinge"));
+    const bool Moved=Deployment!=Extension || Tracking!=Angle;
+    Deployment=Extension;
+    Tracking=Angle;
+    bDirty|=Moved;
     const auto& Live=Owner.State->GetArrayField(TEXT("parts"));
     for (const auto& Raw:Live) {
         const auto Part=Raw->AsObject();
         const FString Id=Part->GetStringField(TEXT("id"));
         auto* Info=Parts.FindByPredicate([&](const auto& Item){return Item.Id==Id;});
         if (!Info) continue;
+        if (Moved && Id==TEXT("SM")) {
+            Info->Bounds=ServiceBounds;
+            for (auto& Pair:Owner.Wings) {
+                auto* Wing=Pair.Value.Get();
+                const auto Local=Wing->GetRelativeTransform();
+                for (int32 Slot=0;Slot<Wing->GetNumSections();++Slot)
+                    Info->Bounds+=Wing->GetProcMeshSection(Slot)->SectionLocalBox.TransformBy(Local)
+                        .ShiftBy(Owner.Pivots[Id]);
+            }
+        }
         bool Attached=Part->GetBoolField(TEXT("attached"));
         bDirty|=Info->bAttached!=Attached;
         Info->bAttached=Attached;
@@ -389,14 +411,16 @@ int32 FSitaraStudy::Pick(const FVector& Eye,const FVector& Direction) const
         if (!Piece.Copy->IsVisible() || Piece.bGhost) continue;
         const auto& Mesh=*Piece.Copy->GetProcMeshSection(Piece.Slot);
         if (!Mesh.bSectionVisible) continue;
-        const FVector Origin=Eye-Piece.Copy->GetComponentLocation();
-        const FVector Delta=Direction*Best;
+        const auto& Local=Piece.Copy->GetComponentTransform();
+        const FVector Origin=Local.InverseTransformPosition(Eye);
+        const FVector Ray=Local.InverseTransformVectorNoScale(Direction);
+        const FVector Delta=Ray*Best;
         if (!FMath::LineBoxIntersection(Mesh.SectionLocalBox,Origin,Origin+Delta,Delta)) continue;
         const auto& Idx=Mesh.ProcIndexBuffer;
         const auto& V=Mesh.ProcVertexBuffer;
         for (int32 I=0;I<Idx.Num();I+=3) {
             FVector Point,Normal;
-            if (FMath::SegmentTriangleIntersection(Origin,Origin+Direction*Best,
+            if (FMath::SegmentTriangleIntersection(Origin,Origin+Ray*Best,
                 V[Idx[I]].Position,V[Idx[I+1]].Position,V[Idx[I+2]].Position,Point,Normal)) {
                 Selection=Piece.Index;
                 Best=FVector::Distance(Point,Origin);

@@ -67,6 +67,7 @@ FString ASitaraMode::FlightFolder() const {
 }
 
 bool ASitaraMode::WriteRecording(FString& Status,const si_session* Original) const {
+    const double SaveStart=FPlatformTime::Seconds();
     const si_session* Source=Original?Original:Session;
     const size_t Size=si_read(Source,SI_SAVE,0,nullptr,0);
     Status=TEXT("Cannot read this flight. Earlier recordings are unchanged.");
@@ -86,6 +87,7 @@ bool ASitaraMode::WriteRecording(FString& Status,const si_session* Original) con
     Bytes.SetNumUninitialized(static_cast<int32>(Size));
     if (si_read(Source,SI_SAVE,0,reinterpret_cast<char*>(Bytes.GetData()),Size)!=Size) return false;
     Bytes.Pop(EAllowShrinking::No);
+    const double SerializedAt=FPlatformTime::Seconds();
     IPlatformFile& Disk=FPlatformFileManager::Get().GetPlatformFile();
     const auto Folder=FlightFolder();
     Status=TEXT("Cannot save to disk. Earlier recordings are unchanged.");
@@ -100,12 +102,23 @@ bool ASitaraMode::WriteRecording(FString& Status,const si_session* Original) con
         *FGuid::NewGuid().ToString(EGuidFormats::Digits));
     const FString Part=Stem+TEXT(".pending"), Final=Stem+TEXT(".sitara");
     if (Disk.FileExists(*Part) || Disk.FileExists(*Final)) return false;
+    double WrittenAt,FlushedAt;
     {
         TUniquePtr<IFileHandle> Handle(Disk.OpenWrite(*Part));
-        if (!Handle || !Handle->Write(Bytes.GetData(),Bytes.Num()) || !Handle->Flush(true)) return false;
+        if (!Handle || !Handle->Write(Bytes.GetData(),Bytes.Num())) return false;
+        WrittenAt=FPlatformTime::Seconds();
+        if (!Handle->Flush(true)) return false;
+        FlushedAt=FPlatformTime::Seconds();
     }
     TArray<uint8> Actual;
-    if (!ReadBytes(Part,Actual) || Actual!=Bytes || !Disk.MoveFile(*Final,*Part)) return false;
+    if (!ReadBytes(Part,Actual) || Actual!=Bytes) return false;
+    const double CheckedAt=FPlatformTime::Seconds();
+    if (!Disk.MoveFile(*Final,*Part)) return false;
+    const double PublishedAt=FPlatformTime::Seconds();
+    if (Demo || PublishedAt-SaveStart>.03)
+        UE_LOG(LogTemp,Display,TEXT("SITARA save bytes=%d ms serialize=%.3f setupWrite=%.3f flush=%.3f closeVerify=%.3f rename=%.3f"),
+            Bytes.Num(),(SerializedAt-SaveStart)*1000.,(WrittenAt-SerializedAt)*1000.,(FlushedAt-WrittenAt)*1000.,
+            (CheckedAt-FlushedAt)*1000.,(PublishedAt-CheckedAt)*1000.);
     Status=FString::Printf(TEXT("Saved   /   %s   /   %.2f s range time"),
         *Info->GetStringField(TEXT("phase")),Info->GetNumberField(TEXT("world")));
     return true;

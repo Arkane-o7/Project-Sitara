@@ -1,7 +1,7 @@
 {
   "id": "habitat",
   "schema": 1,
-  "revision": 1,
+  "revision": 2,
   "reviewed": "2026-12-27",
   "applies": "gaganyaan.rehearsal.01",
   "fields": {
@@ -24,9 +24,10 @@
     "water_store": {"value":26,"unit":"kg","range":[1,65],"basis":"illustrative","sources":["G01","P10"],"note":"Drinking supply held in CM. Spent mass stays aboard."},
     "co2_capacity": {"value":13,"unit":"kg","range":[1,60],"basis":"illustrative","sources":["G01","P10","P13"],"note":"Assumed carbon dioxide removal capacity, measured as gas captured."},
     "solar_flux": {"value":1361,"unit":"W/m2","range":[1200,1500],"basis":"verified","sources":["P14","P17"],"note":"Average at an astronomical unit."},
-    "panel_area": {"value":11,"unit":"m2","range":[1,30],"basis":"illustrative","sources":["G63","G64","P15"],"note":"Combined useful deployed area. G1 substrate tests establish neither area nor cell type."},
+    "array_rig": {"value":[1.60,1.32,1.70,0.072,1.64,1.60],"unit":"m","range":[0.04,2.16],"basis":"estimated","sources":["G06","G67","G68"],"note":"Two five-leaf wings. Drive radius, axis above SM aft interface, hinge pitch, folded step, board length and height. Mechanism illustrative."},
+    "panel_area": {"value":11,"unit":"m2","range":[1,30],"basis":"illustrative","sources":["G63","G64","P15"],"note":"Assumed equivalent cell area across both wings, below the gross board area. G1 substrate tests establish neither area nor cell type."},
     "panel_efficiency": {"value":0.24,"unit":"1","range":[0.01,0.4],"basis":"estimated","sources":["P15"],"note":"Effective photovoltaic yield after packing, temperature and electrical losses."},
-    "panel_time": {"value":42,"unit":"s","range":[1,300],"basis":"illustrative","sources":["G64"],"note":"Linear deployment after upper stage clearance."},
+    "panel_time": {"value":42,"unit":"s","range":[1,300],"basis":"illustrative","sources":["G64"],"note":"Estimated duration from upper stage clearance to full travel. Smooth angular acceleration and deceleration."},
     "panel_slew": {"value":1.5,"unit":"deg","range":[0.1,20],"basis":"illustrative","sources":["G64","P15"],"note":"Maximum tracking travel over one second about the body X hinge."},
     "service_energy": {"value":14400000,"unit":"J","range":[1000000,100000000],"basis":"illustrative","sources":["G01","P15"],"note":"4 kWh SM energy capacity, hypothetical."},
     "cabin_energy": {"value":8640000,"unit":"J","range":[500000,100000000],"basis":"illustrative","sources":["G01","P15"],"note":"2.4 kWh CM emergency and descent energy, hypothetical."},

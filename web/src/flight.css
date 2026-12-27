@@ -121,6 +121,7 @@ h2{font-size:24px;letter-spacing:-.025em;font-weight:500;margin:0}
  .clock time{font-size:16px}
  #rate{max-width:74px}
  #rateNote{top:calc(var(--y) + 48px);font-size:9px}
+ #instruments::before{content:none}
  #instruments{top:calc(var(--y) + 74px);left:0;width:100%;background:linear-gradient(90deg,#04111ca8,#04111c2b);
  padding:10px var(--x);transform:none}
  #location{margin-bottom:6px}
@@ -136,7 +137,7 @@ h2{font-size:24px;letter-spacing:-.025em;font-weight:500;margin:0}
  #camera{max-width:108px}
  #log{white-space:nowrap}
 }
-@media(max-height:570px){
+@media(max-height:570px) and (orientation:landscape){
  #instruments{top:48%;padding:0}dl{gap:5px} dd{font-size:13px} dt{font-size:9px}
  #procedure{bottom:68px;padding:10px;width:184px}
  #hint{font-size:12px}
@@ -218,6 +219,18 @@ h2{font-size:24px;letter-spacing:-.025em;font-weight:500;margin:0}
  #home .stamp{letter-spacing:.08em}
 }
 
+@media(max-height:650px) and (orientation:portrait){
+ #hud #instruments{top:calc(var(--y) + 58px);padding:7px 10px}
+ #hud #location{margin-bottom:5px}
+ #hud #channels{display:grid;grid-template-columns:1.13fr 1.15fr .85fr;gap:4px}
+ #hud #channels :is(dd,dt){letter-spacing:0;white-space:nowrap}
+ #hud #channels dd{font-size:12px}
+ #hud #procedure{padding:9px 11px;left:10px;right:10px}
+ #hud #hint{font-size:12px}
+ #hud #rateNote{top:calc(var(--y) + 44px)}
+ #hud #primary{margin-top:5px}
+ #hud footer{left:10px;right:10px}
+}
 @media(max-height:600px) and (orientation:portrait){
  #home section{bottom:max(68px,calc(env(safe-area-inset-bottom) + 52px))}
  #home .actions{margin-top:10px}

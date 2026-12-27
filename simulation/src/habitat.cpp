@@ -1,4 +1,5 @@
 #include "sitara/habitat.hpp"
+#include "sitara/wings.hpp"
 #include <bit>
 
 namespace sitara {
@@ -112,7 +113,10 @@ void Habitat::collect(const HabitatInput& env,double dt) {
         hinge=std::remainder(hinge+std::clamp(error,-bound,bound),tau);
     }
     incidence=std::clamp(local.y*std::cos(hinge)+local.z*std::sin(hinge),0.,1.);
-    availableW=data::solar_flux*data::panel_area*data::panel_efficiency*deployed*
+    // Project the unfolding collecting area onto the mean tracking
+    // plane. This estimates mutual shadowing while the leaves unfold.
+    const double projected=deployed==1.?1.:std::sin(opening(deployed));
+    availableW=data::solar_flux*data::panel_area*data::panel_efficiency*projected*
         light*incidence/(env.sun.distanceAU*env.sun.distanceAU);
     if (enabled(ArrayDevice)) supplyW=availableW;
 }

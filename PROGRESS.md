@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Live wings, movable sections and cabin systems
+
+Q02, Q03, Q06, Q09, Q11, Q16, Q19, Q20, Q22, Q24, Q25, Q30, Q34–37 and Q40. Rebuilt SM from [the fixed projection](documentation/m2-arrays.md). Both exports cleared 845 sampled poses after correcting a yoke intersection. CTest passed 24/24 on each target. Repeated portable and 72 h flight comparisons with cross-loading. The systems exercise flew 138 points at High and Low in the editor, with pressure, power, alarm and recovery checks in four browser layouts. Reserved F4 for the game and corrected unattended title hover. Regenerated replay and map comparisons. Repackaged with `tools/package_game.py --output artifacts/package/focus`. Both standalone presets matched the editor history and recording. Title, files, replay and inspection passed in windows. Windows and physical mobile untested. Communications passes and return still open. [Verification](documentation/m2-systems.md).
+
 ## 2026-12-27 · M1 · Packaged flight timing and windowed regression
 
 Q03, Q09, Q24, Q32, Q33 and Q40. Ran `tools/flight_bench.py proof` and `time` with `--offscreen` then repeated with `--coast` on artifacts/package/isolated. Compared all 30 timed flights. `python3 tests/flight_matrix.py artifacts/package/checks/isolated/offscreen --measurements` and the flights-only frame report passed. Active budgets passed on M4 Max. Full `tools/frame_report.py` failed one 158.38 ms F5 action in Low coast run 2. Windowed manual Low and High plus hold Low matched their saved proofs. See artifacts/pass/report.log, watch.jpg and window.jpg. Windows, cold start, Ultra and Cinematic untested. [Verification](documentation/m1-performance.md).

@@ -25,6 +25,10 @@ FACE=[(-1,1,1,[186,657]),(-1,-1,1,[333,612]),(-1,-1,-1,[321,931]),
 # Uncertain to about 5-12 px, in part due to the hinge straps.
 HOLD=[(-1,-1,1,[376,612]),(-1,-1,-1,[384,939]),
       (1,-1,1,[864,673]),(1,-1,-1,[870,950])]
+# Four visible fastenings on the near outer leaf. Separate from the
+# silhouette observations. Never optimize the camera against these.
+PINS=[(1,1,[213,732]),(-1,1,[288,712]),(1,-1,[212,854]),(-1,-1,[287,843])]
+PLATES=[[503,641],[636,641],[566,845]]
 AXIS=np.array([0.,0.,35.45])
 CENTRE=np.array([550.,700.])
 
@@ -77,6 +81,43 @@ def solve():
     return fit.x
 
 
+def inspect_details(model,p,svg):
+    def mark(point,ref):
+        uv=project(point,p)
+        x,y=ref
+        svg.append(f'<circle cx="{x}" cy="{y}" r="5" stroke="#64aaff" fill="none" stroke-width="3"/>')
+        svg.append(f'<line x1="{x}" y1="{y}" x2="{uv[0]}" y2="{uv[1]}" stroke="#64aaff" stroke-width="3"/>')
+        return math.dist(uv,ref)
+    # Sampled on the seal lip. Use its actual GLB ring centre, recovered
+    # from opposite extremes, without selecting the nearest projected point.
+    points=model['wingL5']
+    seals=points[np.abs(points[:,0]+1.949)<.00003]
+    checks=[]
+    for u,v,ref in PINS:
+        ring=seals[(seals[:,1]*u>0)&((seals[:,2]-35.32)*v>0)]
+        if len(np.unique(ring,axis=0))!=12:raise ValueError('Expected four seal rings')
+        checks.append(mark((ring.min(0)+ring.max(0))*.5,ref))
+    print('held fasteners',[round(e,2) for e in checks])
+    # Identify the outer rectangle of each white plate at its physical depth.
+    normal=np.array([-.5,-math.sqrt(3)/2,0])
+    across=np.array([math.sqrt(3)/2,-.5,0])
+    faces=model['interfaces']
+    outer=faces[np.abs(np.einsum('ij,j->i',faces,normal)-1.5095)<.00002]
+    mask=outer[:,2]>35.6
+    u=np.einsum('ij,j->i',outer,across)
+    targets=[mask&(u<0),mask&(u>0),~mask]
+    plate_errors=[]
+    for match,ref in zip(targets,PLATES):
+        # Back edges of the narrow white ribs also touch this plane.
+        pos=u[match]
+        edge=(abs(pos-min(pos))<1e-5)|(abs(pos-max(pos))<1e-5)
+        corners=np.unique(outer[match][edge],axis=0)
+        if len(corners)!=4:raise ValueError(('Plate corners',corners))
+        plate_errors.append(mark(np.mean(corners,axis=0),ref))
+    print('plate centres',[round(e,2) for e in plate_errors])
+    return checks
+
+
 def measure(folder,name,p,result):
     groups=read(folder/name)
     model={layer:np.array(values) for (part,layer),values in groups.items() if part=='SM'}
@@ -96,6 +137,7 @@ def measure(folder,name,p,result):
     for sign,k,m,(x,y) in FACE+HOLD:
         colour='#f38c34' if [x,y] in [row[-1] for row in HOLD] else '#44ef79'
         svg.append(f'<circle cx="{x}" cy="{y}" r="6" stroke="{colour}" fill="none" stroke-width="3"/>')
+    pins=inspect_details(model,p,svg) if layers else []
     (result/(name+'.svg')).write_text('\n'.join(svg+['</svg>']))
     if not layers:return False
     for refs,leaf,tag in [(FACE,5,'fit markers'),(HOLD,1,'held edges')]:
@@ -110,6 +152,8 @@ def measure(folder,name,p,result):
             pix=project(core[index],p)
             errors.append(math.dist(pix,ref))
         print(tag,[round(e,2) for e in errors],'median / max',round(median(errors),2),round(max(errors),2))
+    held=errors+pins
+    print('eight held points, median / max',round(median(held),2),round(max(held),2))
     return True
 
 

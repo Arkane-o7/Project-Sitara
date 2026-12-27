@@ -90,6 +90,16 @@ try {
   else await key('F8')
   assert.equal((await read()).replay?.end,178000)
   const seek=async n=>{await page.fill('#playhead',String(n));return step()}
+  const relevant=original.events.filter(e=>!['rate-requested','paused','resumed'].includes(e.kind))
+  const previous=[...new Set(relevant.map(e=>Number(e.tick)).filter(t=>t<178000))].reverse()
+  assert.equal(Number(relevant.find(e=>e.kind==='coast-test').tick),65639)
+  assert.ok(previous.indexOf(65639)>=3)
+  for(const [index,tick] of previous.entries()){
+    const mark=touch?await click('#prevMark'):await key('PageUp')
+    assert.equal(mark.state.tick,String(tick))
+    if(index===1)await capture('previous',44)
+    if(tick===65639)break
+  }
   await seek(0)
   await capture('start',2)
   for(let i=0;i<5;i++)touch?await click('#nextMark'):await key('PageDown')

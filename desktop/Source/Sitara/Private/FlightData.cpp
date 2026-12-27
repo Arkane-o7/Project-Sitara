@@ -81,7 +81,8 @@ bool ASitaraMode::LoadPack(const FString& Pack)
             Indices.Add(Value);
         }
         const bool Cover=Surface==TEXT("hatch") && (Id==TEXT("CM") || Id==TEXT("ES"));
-        auto& Slot=(Cover?Covers:Meshes).FindOrAdd(Id);
+        const bool Wing=Id==TEXT("SM") && Surface.StartsWith(TEXT("wing"));
+        auto& Slot=Wing?Wings.FindOrAdd(Surface):(Cover?Covers:Meshes).FindOrAdd(Id);
         if (!Slot)
         {
             Slot=NewObject<UProceduralMeshComponent>(Display);
@@ -95,7 +96,7 @@ bool ASitaraMode::LoadPack(const FString& Pack)
         }
         else if (!Pivots[Id].Equals(Pivot,.01)) return false;
         const int32 MeshSection=Slot->GetNumSections();
-        Layers.FindOrAdd(Cover ? Id+TEXT(".cover") : Id).Add(Surface);
+        Layers.FindOrAdd(Wing?Surface:(Cover ? Id+TEXT(".cover") : Id)).Add(Surface);
         Slot->CreateMeshSection(MeshSection,Points,Indices,Normals,{},{},{},false);
         auto* Material=UMaterialInstanceDynamic::Create(Base,Slot.Get());
         Material->SetVectorParameterValue(TEXT("Color"),Tint);
@@ -112,6 +113,18 @@ bool ASitaraMode::LoadPack(const FString& Pack)
                 *Id,*Surface,*Box.Min.ToString(),*Box.Max.ToString());
         }
         Total+=I/3;
+    }
+    if (Pack.StartsWith(TEXT("vehicle"))) {
+        auto* Body=Meshes.FindRef(TEXT("SM")).Get();
+        if (!Body || Wings.Num()!=12) return false;
+        Wings.GenerateKeyArray(WingOrder);
+        WingOrder.Sort();
+        for (int32 I=0;I<12;++I) {
+            const FString& Key=WingOrder[I];
+            if (Key!=FString::Printf(TEXT("wing%s%d"),I<6?TEXT("L"):TEXT("R"),I%6)) return false;
+            if (!Wings[Key]->AttachToComponent(Body,FAttachmentTransformRules::SnapToTargetNotIncludingScale))
+                return false;
+        }
     }
     UE_LOG(LogTemp,Display,TEXT("SITARA pack=%s sections=%u triangles=%d"),*Pack,Groups,Total);
     return !Input.IsError() && Input.Tell()==Input.TotalSize();

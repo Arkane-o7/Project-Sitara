@@ -1,7 +1,7 @@
 import * as T from 'three/webgpu'
 import {earthLayers} from './earth'
 import {remoteTest,shot} from './direction'
-import {loadAssembly,local} from './assembly'
+import {loadAssembly,local,wingRig} from './assembly'
 import {createRenderer,low} from './platform'
 import {Frame} from './coordinates'
 import {Cameras,flightView,carrier,type CameraName} from './cameras'
@@ -65,7 +65,8 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const cabin=installCabin(m,low)
     const effects=await exhaust(m,low)
     near.add(m.ship,landscape,effects.light,effects.plume,...effects.lights)
-    return {effects,m,cabin,blueprint,site,clear:remoteTest(m.objects)}
+    const wings=wingRig(m.objects.get('SM')!)
+    return {effects,m,cabin,blueprint,site,wings,clear:remoteTest(m.objects)}
   })
   let model:Awaited<typeof ready>|undefined
   const enter=async()=>{model=await ready}
@@ -126,6 +127,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
         if(camera.position.distanceToSquared(object.position)>1e9)object.visible=false
       }
     }
+    model.wings.apply(f.habitat)
     model.cabin.update(f,cameras.mode)
     if(inspect||global)return
     const localSun=frame.light
@@ -185,6 +187,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const part=model.m.parts.get(id)!
     return model.m.objects.get(id)!.localToWorld(local(part.sockets[key]).sub(local(part.pivot_enu))).toArray()
   }
-  return {renderer,backend,resize,enter,draw,set,sound,cameras,position,connector,plume:()=>model?.effects.report(),blueprint:()=>model!.blueprint,cabin:()=>model?.cabin.report()}
+  return {renderer,backend,resize,enter,draw,set,sound,cameras,position,connector,
+    wings:()=>model?.wings.report(cameras.camera),plume:()=>model?.effects.report(),blueprint:()=>model!.blueprint,cabin:()=>model?.cabin.report()}
 }
 export type World=Awaited<ReturnType<typeof openWorld>>

@@ -83,7 +83,8 @@ void ASitaraMode::UpdateCabin()
         Pair.Value->SetRelativeLocation(FVector(Travel[1]->AsNumber(),Travel[0]->AsNumber(),Travel[2]->AsNumber())*100.);
         Pair.Value->SetVisibility(Meshes[Pair.Key]->IsVisible());
     }
-    const bool Inside=!InStudy() && !AtDesk() && !bShowRig && (bInCabin || !Access->GetBoolField(TEXT("sealed")));
+    const bool Inside=State->GetObjectField(TEXT("habitat"))->GetBoolField(TEXT("powered")) &&
+        !InStudy() && !AtDesk() && !bShowRig && (bInCabin || !Access->GetBoolField(TEXT("sealed")));
     for (const auto& Light:CabinLights) Light->SetVisibility(Inside);
     Displays->SetVisibility(Inside);
     const int64 Now=si_tick(Session);
@@ -111,6 +112,9 @@ void ASitaraMode::PaintInstruments(UCanvas* Context,int32 Width,int32 Height)
     const auto Muted=FLinearColor(.26f,.51f,.65f);
     const auto Rail=FLinearColor(.052f,.16f,.22f);
     const auto Phase=State->GetStringField(TEXT("phase")).ToUpper();
+    const auto Cabin=State->GetObjectField(TEXT("habitat"));
+    const bool Free=!State->HasTypedField<EJson::Null>(TEXT("releaseTick")) && Phase!=TEXT("ASCENT");
+    const auto Air=[&](const TCHAR* Field){return Cabin->GetNumberField(Field);};
     const float K=Height/304.f;
     for (int Station=0;Station<3;++Station) {
         const double L=Station*Width/3.;
@@ -128,7 +132,14 @@ void ASitaraMode::PaintInstruments(UCanvas* Context,int32 Width,int32 Height)
         Text(290,13,FString::Printf(TEXT("T %+.1f s"),State->GetNumberField(TEXT("met"))),White);
         Bar(20,54,492,Rail);
         Bar(20,54,77,Focus?Amber:Muted,4);
-        if (Station==1 || (Phase==TEXT("PAD") && Focus)) {
+        if (Station==1 && Free) {
+            Text(22,70,TEXT("O2 kPa"),Muted);
+            Text(222,67,FString::Printf(TEXT("%.2f"),Air(TEXT("o2Pa"))*.001),White,1.9);
+            Text(22,120,TEXT("CO2 Pa"),Muted);
+            Text(222,117,FString::Printf(TEXT("%.1f"),Air(TEXT("co2Pa"))),int(Air(TEXT("alarms")))&8?Amber:White,1.9);
+            Text(22,180,TEXT("TEMP C"),Muted);
+            Text(222,177,FString::Printf(TEXT("%.1f"),Air(TEXT("kelvin"))-273.15),White,1.9);
+        } else if (Station==1 || (Phase==TEXT("PAD") && Focus)) {
             Text(22,70,TEXT("ACCESS"),Muted);
             Text(223,67,Sealed?TEXT("SEALED"):(Access->GetNumberField(TEXT("door"))==0?
                 TEXT("OPEN"):TEXT("MOVING")),Sealed?Green:Amber,1.9);
@@ -161,7 +172,11 @@ void ASitaraMode::PaintInstruments(UCanvas* Context,int32 Width,int32 Height)
         const double Arm=State->GetNumberField(TEXT("arm")),Umb=State->GetNumberField(TEXT("umbilical"));
         const FString Stroke=Umb==1?TEXT("BOTH CLEAR"):Umb>0?FString::Printf(TEXT("UMB %d%%"),int(100*Umb)):
             Arm==1?TEXT("ARM CLEAR"):Arm>0?FString::Printf(TEXT("ARM %d%%"),int(100*Arm)):TEXT("ARM IN");
-        Text(300,252,Stroke,Muted,1.42);
+        if (Free) {
+            const bool Warn=Air(TEXT("alarms"))>0;
+            Text(300,252,Warn?TEXT("CAUTION"):FString::Printf(TEXT("BAT %.0f%%"),100*Air(TEXT("charge"))),
+                Warn?Amber:Green,1.42);
+        } else Text(300,252,Stroke,Muted,1.42);
     }
 }
 

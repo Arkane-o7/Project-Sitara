@@ -1,6 +1,7 @@
 import * as T from 'three/webgpu'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { file } from './platform'
+import type {Habitat} from './pilot'
 
 type Triple = [number,number,number]
 export type Part = {
@@ -38,6 +39,50 @@ export async function loadAssembly(low:boolean) {
   return {ship,pad,parts,objects}
 }
 export type Assembly = Awaited<ReturnType<typeof loadAssembly>>
+
+// A layer can contain several material primitives. Apply the rigid pose
+// to their common GLB node once, relative to the service module datum.
+export function wingRig(service:T.Object3D) {
+  service.updateWorldMatrix(true,true)
+  const nodes=service.children.filter(c=>/^wing[LR][0-5]$/.test(c.userData.surface))
+    .sort((a,b)=>a.userData.surface<b.userData.surface?-1:1)
+  if(nodes.length!==12||nodes.some((c,i)=>c.userData.surface!=='wing'+'LR'[Math.floor(i/6)]+i%6))
+    throw Error('Missing array hinge or leaf in the service module')
+  const boxes=nodes.map(c=>new T.Box3().setFromObject(c,true).applyMatrix4(c.matrixWorld.clone().invert()))
+  let lastTravel=-1,lastAngle=0
+  const envelope=new T.Box3(),scratch=new T.Box3()
+  function apply(h:Habitat){
+    if(h.deployed===lastTravel&&h.hinge===lastAngle)return false
+    if(h.wings.length&&h.wings.length!==nodes.length)throw Error('Incomplete solar array poses')
+    lastTravel=h.deployed
+    lastAngle=h.hinge
+    envelope.makeEmpty()
+    nodes.forEach((c,i)=>{
+      const pose=h.wings[i]
+      if(pose){
+        const [x,y,z]=pose.offset,[w,a,b,d]=pose.rotation
+        c.position.set(x,z,-y)
+        c.quaternion.set(a,d,-b,w)
+      }else{
+        c.position.set(0,0,0)
+        c.quaternion.identity()
+      }
+      c.updateMatrix()
+      envelope.union(scratch.copy(boxes[i]).applyMatrix4(c.matrix))
+    })
+    return true
+  }
+  function report(camera:T.Camera){
+    const clip=new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
+    return nodes.map((c,i)=>{
+      const {x,y,z}=c.position,q=c.quaternion
+      const bounds=boxes[i].clone().applyMatrix4(clip.clone().multiply(c.matrixWorld))
+      return {id:c.userData.surface,pose:[x,-z,y,q.w,q.x,-q.z,q.y],
+        min:bounds.min.toArray(),max:bounds.max.toArray(),visible:c.visible&&service.visible}
+    })
+  }
+  return {apply,envelope,report}
+}
 
 // Traverse the actual imported buffers, including glTF node transforms.
 // Used in the engineering lab before any exploded displacement.

@@ -36,7 +36,7 @@ struct FStudyPiece
     UProceduralMeshComponent *Source=nullptr,*Copy=nullptr;
     FString Surface;
     int32 Index=0,Slot=0,Previous=1,Caps=0;
-    bool bCover=false,bGhost=false;
+    bool bChild=false,bGhost=false;
     double Area=0;
     si_slice* Cutter=nullptr;
 };
@@ -60,7 +60,8 @@ struct FSitaraStudy
     double Area=0,Plane=0,Gap=0;
     double LastMs=0;
     bool bDirty=true;
-    double Travel=-1;
+    double Travel=-1,Deployment=-1,Tracking=0;
+    FBox ServiceBounds=FBox(ForceInit);
     FVector2D Pointer=FVector2D::ZeroVector;
     bool bPressed=false;
     bool bSliding=false;

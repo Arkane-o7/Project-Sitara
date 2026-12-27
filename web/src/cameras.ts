@@ -152,7 +152,12 @@ export class Cameras {
     const frameSize=(full:number,bare:number,stage:number,module:number)=>
       full+(bare-full)*escape+(stage-bare)*core+(module-stage)*upper
     const length=frameSize(53,41,20,7)
-    const span=length*(c.aspect<.8?1.45:1)
+    const reach=Math.sin(Math.PI*.5*ease(f.habitat.deployed))
+    // Keep the swept wings clear of the mission clock and footer. On a
+    // phone the two telemetry rows and current task further reduce the view.
+    const portrait=c.aspect<.8
+    const openSpan=portrait?(innerHeight<=650?43:32):20.5
+    const span=length*(portrait?1.45:1)+(openSpan-7*(portrait?1.45:1))*reach
     const offset=new T.Vector3(-.5,.22,1).normalize()
     const centre=frame.shipPoint([0,0,frameSize(26.5,20.5,30.5,36.85)])
     const pad=frame.ground
@@ -222,7 +227,7 @@ export class Cameras {
         c.position.copy(pad).add(remoteOrigin)
         if(this.receiverAspect) {
           c.up.copy(axis)
-          const height=capsule?7.8:short?21:53
+          const height=capsule?7.8+12*reach:short?21:53
           aim.copy(frame.shipPoint([0,0,capsule?36.8:short?30.5:26.5]))
           c.fov=2*Math.atan(height*.79/Math.min(1,c.aspect*1.52)/c.position.distanceTo(aim))*180/Math.PI
         }else c.fov=Math.max(.25,2*Math.atan(span*.73/c.position.distanceTo(aim))*180/Math.PI)
@@ -268,7 +273,7 @@ export class Cameras {
         // The stack turns broadside in ascent. Fit its projected lateral
         // extent at the actual attitude, including the near end of the box.
         // Dolly instead of changing the lens. Retain intentional user zoom.
-        const extent=new T.Vector3(frameSize(2.9,2.2,2.2,1.76)+3.36*(1-carry('HS.1')),
+        const extent=new T.Vector3(frameSize(2.9,2.2,2.2,1.76)+3.36*(1-carry('HS.1'))+9.3*reach,
           length*.5,frameSize(2.9,2.2,2.2,1.76))
         const back=new T.Vector3(0,0,1).applyQuaternion(c.quaternion)
         const right=new T.Vector3(1,0,0).applyQuaternion(c.quaternion)

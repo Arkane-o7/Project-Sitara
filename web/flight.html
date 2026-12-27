@@ -26,7 +26,12 @@
  </main>
  <main id="hud" hidden>
   <header>
+   <div class="flightLeft">
    <button id="menu" aria-label="Flight menu" title="Flight menu · Escape"><img src="/src/mark.svg" alt=""><span>__PUBLIC_TITLE__</span></button>
+   <button id="showSystems" title="Cabin systems · F4" aria-label="Cabin systems" aria-keyshortcuts="F4" aria-haspopup="dialog" hidden>
+    <span aria-hidden="true">Systems · F4</span><b aria-hidden="true">SYS</b><i hidden>!</i>
+   </button>
+   </div>
    <div class="clock"><time id="met"></time>
     <div class="phaseRow"><span id="testFlight" hidden>Test <span id="trim"></span><span id="cut"></span> · </span><span id="phase"></span></div></div>
    <div class="controls">
@@ -273,6 +278,63 @@
   </section>
  </main>
  <div id="notice" role="status" hidden></div>
+ <dialog id="systems" aria-labelledby="systemsName">
+  <div class="sysBar">
+   <h2 id="systemsName">Cabin systems</h2>
+   <time id="sysTime"></time>
+   <div>
+    <button id="systemsPause" aria-keyshortcuts="Space">Pause</button>
+    <select id="systemsRate" aria-label="Requested time rate in systems"></select>
+    <button id="systemsBack" aria-keyshortcuts="F4 Escape" title="Close cabin systems · F4">Back</button>
+   </div>
+  </div>
+  <div class="sysSummary">
+   <div>
+    <strong id="systemWarnings" role="status" aria-atomic="true"></strong>
+    <span id="sysSpeed"></span>
+   </div>
+   <button id="systemsAck" aria-keyshortcuts="Z">Acknowledge · Z</button>
+  </div>
+  <div class="sysPanel">
+   <div id="sysValues">
+    <section>
+     <h3>Electrical <span id="sysLight"></span></h3>
+     <dl>
+      <div><dt>Solar generation</dt><dd id="sysSun"></dd></div>
+      <div><dt>Bus load</dt><dd id="sysDraw"></dd></div>
+      <div><dt id="flowName">Battery</dt><dd id="sysFlow"></dd></div>
+     </dl>
+     <div class="sysCells">
+      <div><div>Service battery <span id="sysSM"></span></div><meter id="barSM" aria-label="Service battery"></meter></div>
+      <div><div>Crew battery <span id="sysCM"></span></div><meter id="barCM" aria-label="Crew battery"></meter></div>
+     </div>
+    </section>
+    <section>
+     <h3>Life support <span id="sysCrew"></span></h3>
+     <dl>
+      <div><dt>Pressure</dt><dd id="sysAir"></dd></div>
+      <div><dt>Oxygen</dt><dd id="sysO2"></dd></div>
+      <div><dt>Carbon dioxide</dt><dd id="sysCO2"></dd></div>
+      <div><dt>Air temperature</dt><dd id="sysTemp"></dd></div>
+      <div><dt>Humidity</dt><dd id="sysRH"></dd></div>
+      <div><dt>Drinking water</dt><dd id="sysWater"></dd></div>
+      <div><dt>Bottled oxygen</dt><dd id="sysBottle"></dd></div>
+      <div><dt>CO₂ capacity</dt><dd id="sysScrub"></dd></div>
+      <div><dt>Radio power</dt><dd id="sysRadio"></dd></div>
+     </dl>
+    </section>
+   </div>
+   <div id="sysBlackout" hidden><h3>Instruments offline</h3>
+    <p id="sysRestore"></p><p>The mechanical switches remain available.</p>
+   </div>
+   <section id="sysRack" aria-labelledby="switchTitle">
+    <h3 id="switchTitle">Switches <span>Position</span></h3>
+    <div id="breakers"></div>
+    <div id="sysHint" role="status"></div>
+   </section>
+  </div>
+  <div id="sysFooter"><span>Rehearsal · Estimated loads and limits</span><span>↑ ↓ Select &nbsp; Enter Switch &nbsp; Space Pause &nbsp; F4 Return</span></div>
+ </dialog>
  <dialog id="drawer" aria-labelledby="headline">
   <div class="bar"><h2 id="headline"></h2><button id="close" aria-label="Close">×</button></div>
   <div id="body"></div>

@@ -1,4 +1,5 @@
 import './flight.css'
+import {cabinSystems} from './systems'
 import {Timeline} from './timeline'
 import './study.css'
 import {orbitalMap} from './orbital'
@@ -86,6 +87,7 @@ async function start(){
   }
   const replay=new Timeline(pilot,queue)
   const act=(name:Command,value=0)=>queue(()=>replay.active?Promise.resolve():pilot.act(name,value))
+  const systems=cabinSystems(pilot,act)
   const foot=walking(world.cameras,pilot,act)
   const desk=missionControl(world,pilot,act,foot.stop,menu,notice)
   const globe=orbitalMap(world.cameras,pilot,()=>{void queue(()=>pilot.run('read'))},message=>notice(message,'event'))
@@ -104,6 +106,7 @@ async function start(){
       noticeTick=undefined
     }
     if(onTitle||beginning)return
+    systems.refresh(!replay.active)
     if(replay.active){if(desk.visible())desk.leave()}
     else if(desk.sync(f))return
     hud.classList.toggle('reviewing',replay.active)
@@ -495,6 +498,12 @@ async function start(){
   camera.onchange=()=>{setCamera(camera.value as Choice);canvas.focus()}
   rate.onchange=()=>{act('rate',Number(rate.value));canvas.focus()}
   addEventListener('keydown',e=>{
+    if(systems.open())return
+    if(!onTitle&&!inspecting&&!drawer.open&&!desk.visible()&&!replay.active&&e.key==='F4'&&!e.repeat){
+      e.preventDefault()
+      systems.show()
+      return
+    }
     if(!onTitle && !inspecting && e.key==='F7' && !e.repeat){
       e.preventDefault()
       if(drawer.open && $('#headline').textContent==='Sound')close()
@@ -648,6 +657,7 @@ async function start(){
     study:inspecting?study?.report():null,plume:options.has("probe")?world.plume():undefined,
     reading:flightView(world.cameras.mode)?separation(pilot.state,carrier(world.cameras.mode,pilot.state)):null,
     optics:options.has('probe')?world.cameras.optics():undefined,
+    wings:options.has('probe')?world.wings():undefined,
     audio:options.has('probe')?audio.report():undefined,
     memory:options.has('probe')?world.renderer.info.memory:undefined,
     basis:'ECI metres with north +Z. Render positions are east, up, south relative to the active mass centre.',

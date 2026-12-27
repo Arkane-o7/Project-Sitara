@@ -12,6 +12,7 @@ void ASitaraHUD::DrawHUD()
     if (!Mode || !Canvas) return;
     if (Mode->Title) {DrawTitle(*Mode);return;}
     if (Mode->Files && Mode->State) {DrawFiles(*Mode);return;}
+    if (Mode->bSystems && Mode->State) {DrawSystems(*Mode);return;}
     if (!Mode->bShowHud) return;
     if (Mode->Replay && !Mode->Study && !Mode->bMixOpen) {
         if (Mode->Globe) DrawMap(*Mode);
@@ -65,6 +66,15 @@ void ASitaraHUD::DrawHUD()
         DrawRect(Panel,Canvas->SizeX-227*Scale,14*Scale,213*Scale,33*Scale);
         DrawText(TEXT("U   Flight"),White,Canvas->SizeX-213*Scale,22*Scale,GEngine->GetMediumFont(),Scale);
         DrawText(Audio,Muted?Amber:White,Canvas->SizeX-125*Scale,22*Scale,GEngine->GetMediumFont(),Scale);
+        if (Data->GetBoolField(TEXT("boarded"))) {
+            const FString Alert=Mode->SystemAlert();
+            const bool Warn=!Alert.IsEmpty();
+            const float W=Warn?297.f:126.f;
+            const float X=Canvas->SizeX-(227+W)*Scale;
+            DrawRect(Panel,X,14*Scale,W*Scale,33*Scale);
+            DrawText(Warn?TEXT("F4    ")+Alert:FString(TEXT("F4    Systems")),Warn?Amber:White,
+                X+12*Scale,22*Scale,GEngine->GetMediumFont(),Scale);
+        }
         if (Data->HasTypedField<EJson::Number>(TEXT("cutoff"))) {
             DrawRect(Panel,Canvas->SizeX-269*Scale,51*Scale,255*Scale,34*Scale);
             DrawText(FString::Printf(TEXT("TEST    /    Cutoff T+%.0f s"),Data->GetNumberField(TEXT("cutoff"))),
@@ -130,7 +140,8 @@ void ASitaraHUD::DrawHUD()
         Line(R+96,184,FString::Printf(TEXT("%.2f kg/s"),Focus.Flow),White);
         Line(R,220,TEXT("G1-based rehearsal"),Amber);
         Line(R,243,Study.LayerName()==TEXT("ejection")?TEXT("Estimated fit and impulse"):
-            Study.LayerName()==TEXT("optics")?TEXT("Illustrative camera housings"):TEXT("Estimated layout and gauges"),Mist,.96);
+            Study.LayerName()==TEXT("optics")?TEXT("Illustrative camera housings"):
+            Focus.Id==TEXT("SM")?TEXT("Estimated hinges and plumbing"):TEXT("Estimated layout and gauges"),Mist,.96);
         Line(R,276,TEXT("Geometry references"),White);
         Line(R,300,Focus.Evidence.Left(25),Mist,.90);
         if (Focus.Evidence.Len()>25) Line(R,322,Focus.Evidence.Mid(25),Mist,.90);

@@ -7,6 +7,10 @@ An independent, single-player spaceflight simulator of India's Gaganyaan program
 
 From this project folder run `python3 tools/desktop.py --packaged` for the local standalone game, or `python3 tools/desktop.py` with the development editor. On the [Earth opening](documentation/m1-title.md), **Enter** begins the Gaganyaan rehearsal, **I** opens the inspector, **V** starts the walk and **Space** stops camera motion. Press **R** here to resume the last recording. During a flight press **U**, then **Home** to suspend it on the title screen. Resume returns to that flight. Use `--steady` to start without title motion, `--size 1680x720` for a wide window or `--pad` to start at the exterior.
 
+To see the [solar wings open](documentation/m2-arrays.md), start from the exterior, press **Enter three times** and request fast flight with **3**. Switch to **1** near T+13:00. Watch the two banks unfold after upper-stage release. Press **I**, choose the service module with A or D and press **3** for a live cross-section. Press **K** for an oblique cut. **I** returns to flight.
+
+For the [cabin exercise](documentation/m2-systems.md), use **X** for the seat and **F4** for systems. After release select the CO₂ scrubber with the arrows and press **Enter**. Use **3** to speed up. A new warning slows time to 1×. Press **1** to keep real time, **Z** to acknowledge, **Enter** to restart cleaning and **2** to follow recovery. F4 closes the panel. The bus switch takes two presses to open. Earlier flights require their original simulation build.
+
 To follow the [cinematic cameras](documentation/m1-director.md), press **P** or **D-pad Up** from the exterior. Press **Enter three times** to board, confirm readiness and start the count. The camera follows both arms, shows liftoff from a distance and watches booster separation from the crown. Use **C** for continuous manual tracking or steer with the arrows, mouse or right stick. **P** starts a poll while you are at mission control. Try `python3 tools/desktop.py --packaged --pad --directed` to start on the pad.
 
 From the exterior, try C for a view across the crew arm. Press V to walk or launch with `python3 tools/desktop.py --walk`. Follow the arrows with W, turn around with T, press F to ride the lift, then walk across the arm. F boards with assistance. For hands-on boarding, press O at the hatch, wait for both covers, then press F to enter. Use WASD to move and the mouse or arrows to look. See [route checks](documentation/m1-walk.md). From the exterior, Enter three times skips the walk, confirms readiness and starts the count. H holds or releases, Space pauses, 1/2/3 request 1×, 10× and 1000×. Drag or use the arrow keys to orbit. The wheel zooms. Tab hides the overlay and R toggles the calibration rig. Command-Q exits. Use `--low` for the reduced detail assets. Initial engine startup may take several minutes.
@@ -44,7 +48,9 @@ python3 tools/desktop.py
 
 To build the [standalone Development app](documentation/m1-director.md) locally, run `python3 tools/package_game.py` after the preparation above. Then run `python3 tools/package_game.py --verify-only` and `python3 tools/desktop.py --packaged --title-test`. The first build goes to `artifacts/package/local/Mac/Sitara.app`. Use the Python launcher or double-click `Launch SITARA.command` beside the app. Both pass `-LLM` to avoid an intermittent Unreal memory tracker crash during Development startup. Direct launch of the .app omits that setting. Later builds need a fresh folder such as `--output artifacts/package/second`. Pass `--archive artifacts/package/second` alongside `--packaged` to run that copy. The app has its own recording library. Builds, captures and third-party data stay local.
 
-## Repeat the four desktop flights
+## Repeat the desktop flights
+
+With native and WASM pilots built, run `python3 tools/desktop.py --packaged --demo systems --offscreen --size 1920x1080` for the [orbital systems flight](documentation/m2-systems.md). Use `--low --size 1280x720` for the lighter assets. Match the package to the installed pilots.
 
 With native and WASM pilots built, package a fresh archive with `python3 tools/package_game.py --output artifacts/package/isolated`. Use `python3 tools/desktop.py --packaged --archive artifacts/package/isolated --demo visit --size 1920x1080` to watch the first visit start at the title, walk, inspect, board, fly and save a report in a separate test folder. Substitute `manual`, `hold` or `arc`. Use `--low --size 1280x720` on Low. Add `--offscreen` for unattended frame capture. The [flight checks](documentation/m1-demonstrations.md) include the controls, comparison method and evidence locations.
 
@@ -71,6 +77,8 @@ Select **Mission control** (or **Control** on a compact screen) for the [live la
 Choose **Remote** in the camera menu for the delayed [launch sound](documentation/m1-sound.md). Use the top-left menu → **Sound and captions** or F7 for levels, quiet and mono. M toggles mute. Browser audio starts with your mission selection. Settings stay on this browser and port. The map and inspection are silent.
 
 Use **Inspect** or I during play to open [the live inspector](documentation/m1-web-inspect.md). Select **West booster**, choose **ejection**, press **Filter** and switch between **Nose** and **Base**. The displayed per-motor discharge follows the simulation. Drag to orbit, pinch or scroll to zoom, then choose a part and a view. On a narrow screen use **Details** for live readings and sources. Use **← Flight** or I to return. Space or the pause button controls time. You can examine a released body in the component list.
+
+Select **Systems** after boarding, or press **F4**, to read air, energy and supplies. Select a circuit to operate it after upper-stage release. The panel can scroll on small screens. The mission continues while the panel is open. Use Space to pause.
 
 Use the same O, F, B, Q, X and Z controls as on Mac. The [walk shortcut](http://127.0.0.1:4173/flight.html?walk=1) starts on the launch deck. For touch, choose **Open covers** at the hatch, then follow the checklist. Choose **Cockpit** or a window from the camera menu. See [crew and window tests](documentation/m1-ingress.md) and [flight limitations](documentation/m1-browser-flight.md). Return flight is in progress.
 
@@ -109,7 +117,7 @@ The build also validates [mission data and mechanics](documentation/m0-mechanics
 
 After the native build, run `python3 tests/ascent.py build/native/ascent artifacts/flight`. Inspect `nominal.csv` and `nominal.log` there, or run `build/native/ascent --hold --interval 30`. Use `--cutoff 550` to demonstrate a shortfall. Time and mission elapsed time are seconds, vectors are inertial SI, pitch and inclination are degrees and apsides are metres above the spherical datum. See [flight and sensitivity results](documentation/m1-ascent.md).
 
-For [three days of crew and system checks](documentation/m2-habitat.md), run `python3 tests/habitat.py build/orbit/pilot` after the separate orbit build in that report. Use `tests/coast72.py` for independent trajectory, consumption, replay and cross-platform checks. The packaged M1 flight and the newer headless model have separate save identities. Preserve the original package for earlier flights.
+For [three days of crew and system checks](documentation/m2-habitat.md), run `python3 tests/habitat.py build/native/pilot` with the native build. Use `tests/coast72.py` for independent trajectory, consumption, replay and cross-platform checks. The M1 and orbital systems builds have separate save identities. Preserve the original package for earlier flights.
 
 ## Build the original vehicle and pad
 

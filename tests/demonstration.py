@@ -34,6 +34,9 @@ ARC=[
 
 
 def plan(route):
+    if route=='systems':
+        from systems import steps
+        return steps(plan('visit'))
     if route=='watch':
         # Preserve the whole first visit through closing the map. Then
         # deliberately leave warp and watch the live spacecraft for 360 s.
@@ -147,6 +150,7 @@ def check_controls(views,route,events):
     s={v['display']['label']:v['state'] for v in views}
     ui={v['display']['label']:v['display'] for v in views}
     assert ui['title']['title'] and not ui['exterior']['title']
+    assert ui['exterior']['inspect']==0 and not ui['exterior']['walk']
     assert ui['save']['menu'] and ui['report']['menu'] and s['save']==s['report']
     assert s['ready']['boarded'] and s['ready']['checked'] and s['count']['phase']=='countdown'
     def at(kind):
@@ -158,7 +162,10 @@ def check_controls(views,route,events):
     assert at('release')==int(s['report']['releaseTick'])==int(s['ignition']['tick'])
     assert s['ignition']['met']==0 and s['ignition']['firing']==3
     assert at('booster-release')==int(s['separation']['tick'])
-    if route in ('visit','manual','watch'):
+    if route=='systems':
+        from systems import verify
+        verify(ui,s,events)
+    if route in ('visit','manual','watch','systems'):
         for label,zone in [('walk','mount'),('underpass','threshold'),('lift','lift'),
                            ('return','lift'),('ride','lift'),('landing','lift'),
                            ('bridge','arm'),('hatch','hatch'),('seat','seated')]:
@@ -169,7 +176,7 @@ def check_controls(views,route,events):
         assert s['lift']['access']==s['return']['access']
         assert s['sealed']['access']['restraints']==7 and s['sealed']['access']['sealed']
         assert s['seat']['access']['manual']
-        if route in ('visit','watch'):
+        if route in ('visit','watch','systems'):
             for label,camera in [('movingArm',3),('umbilical',4),('ignition',2),('departure',2),
                                  ('aero',0),('core',7),('separation',7),('escape',0),('module',0)]:
                 assert ui[label]['directed'] and ui[label]['view']==camera,(label,ui[label])
@@ -271,9 +278,21 @@ def orbit_and_mass(history,route):
     return {'count':count,'apsisErrorM':residual,'observedTurns':angle/(2*math.pi)}
 
 
+def title_focus(path):
+    # The UI's two primary buttons. Sample their inner margins above the
+    # lettering. This catches a displaced focus even if a later key recovers.
+    from PIL import Image
+    with Image.open(path) as shot:
+        w,h=shot.size
+        scale=min(w/1190,h/720)
+        begin,inspect=[shot.getpixel((int(w*.085+scale*x),int(h*.49+scale*97)))[0] for x in (9,214)]
+        assert begin>inspect+80,('Unexpected initial title focus',begin,inspect)
+
+
 def check(folder,route,clock,size,mode):
     log=(folder/'probe.log').read_text(errors='replace')
     assert 'SITARA demonstration complete' in log and ': Error:' not in log
+    assert 'Set new viewmode:' not in log,'Controller key also changed the engine rendering mode'
     assert 'SITARA demonstration cadence='+clock+' capture='+str(int(mode=='proof')) in log
     views,commands,events=verify_flight(folder,route)
     expected=plan(route)
@@ -283,6 +302,8 @@ def check(folder,route,clock,size,mode):
         assert row['display']['point']==index
         if label!='-' and mode=='proof':
             assert (folder/(label+'.png')).stat().st_size>1000,label
+    if mode=='proof':
+        title_focus(folder/'title.png')
     check_controls(views,route,events)
     history=load_rows(folder/'history.jsonl')
     assert all(int(a['tick'])<=int(b['tick']) for a,b in zip(history,history[1:]))

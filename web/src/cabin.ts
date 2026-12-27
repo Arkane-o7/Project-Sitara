@@ -5,7 +5,8 @@ import type {CameraName} from './cameras'
 
 // One canvas atlas for three instrument stations. No client-side counters.
 function layout(g:CanvasRenderingContext2D,f:Snapshot){
-  const a=f.access
+  const a=f.access,h=f.habitat
+  const free=f.releaseTick!==null&&f.phase!=='ascent'
   const pale='#e6f4ff',muted='#97becf',accent='#ffb557',green='#78f1c0'
   g.fillStyle='#061420'
   g.fillRect(0,0,1536,304)
@@ -25,7 +26,14 @@ function layout(g:CanvasRenderingContext2D,f:Snapshot){
     draw(297,37,'T '+(f.met>=0?'+':'')+f.met.toFixed(1)+' s')
     bar(20,54,472,'#345465')
     bar(20,53,57,focused?accent:muted,5)
-    if(i===1||(f.phase==='pad'&&focused)){
+    if(i===1&&free){
+      draw(20,98,'O2 kPa',muted)
+      draw(227,98,(h.o2Pa/1000).toFixed(2),h.alarms&4?accent:pale,31)
+      draw(20,149,'CO2 Pa',muted)
+      draw(227,149,h.co2Pa.toFixed(1),h.alarms&8?accent:pale,31)
+      draw(20,210,'TEMP C',muted)
+      draw(227,210,(h.kelvin-273.15).toFixed(1),h.alarms&32?accent:pale,31)
+    }else if(i===1||(f.phase==='pad'&&focused)){
       draw(20,98,'ACCESS',muted)
       draw(227,98,a.sealed?'SEALED':a.door?'MOVING':'OPEN',a.sealed?green:accent,31)
       draw(20,149,'RESTRAINTS',muted)
@@ -47,7 +55,8 @@ function layout(g:CanvasRenderingContext2D,f:Snapshot){
     }
     bar(20,235,472,'#345465')
     draw(20,278,f.paused?'PAUSED':f.hold?'HOLD':f.phase.toUpperCase(),f.paused||f.hold?accent:pale,25)
-    draw(310,278,f.umbilical===1?'BOTH CLEAR':f.umbilical>0?'UMB '+Math.floor(f.umbilical*100)+'%':
+    if(free)draw(310,278,h.alarms?'CAUTION':'BAT '+Math.round(h.charge*100)+'%',h.alarms?accent:green,22)
+    else draw(310,278,f.umbilical===1?'BOTH CLEAR':f.umbilical>0?'UMB '+Math.floor(f.umbilical*100)+'%':
       f.arm===1?'ARM CLEAR':f.arm>0?'ARM '+Math.floor(f.arm*100)+'%':'ARM IN',muted,22)
   }
 }
@@ -97,7 +106,7 @@ export function installCabin(m:Assembly,low:boolean){
   function update(f:Snapshot,view:CameraName){
     inner.position.copy(local(f.access.inner))
     outer.position.copy(local(f.access.outer))
-    cabin.visible=['seat','left','right'].includes(view)||!f.access.sealed
+    cabin.visible=f.habitat.powered&&(['seat','left','right'].includes(view)||!f.access.sealed)
     if(cabin.visible && (painted<0||Math.abs(Number(f.tick)-painted)>=2||event!==f.events)){
       layout(g,f)
       texture.needsUpdate=true
