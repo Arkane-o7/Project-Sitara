@@ -146,7 +146,8 @@ def fog_cards(atlas):
 def terrain(site):
     m=graph('M_Site')
     settings(m,blend_mode=u.BlendMode.BLEND_MASKED,opacity_mask_clip_value=.5)
-    diffuse=node(m,u.MaterialExpressionTextureSample,-1150,-620,texture=site)
+    diffuse=node(m,u.MaterialExpressionTextureSample,-1150,-620,texture=site,
+                 sampler_type=u.MaterialSamplerType.SAMPLERTYPE_MASKS)
     uv=node(m,u.MaterialExpressionTextureCoordinate,-1120,-200)
     depth=node(m,u.MaterialExpressionPixelDepth,-1110,180)
     def function(name,code,inputs,y,output_type):
@@ -170,7 +171,7 @@ def terrain(site):
         float3 concrete=float3(.147,.141,.137)*(1.-.34*joint);
         float lane=(1.-smoothstep(.085,.16,abs(abs(pos.x)-16.75)))*step(0.,sin(pos.y*.65));
         concrete=lerp(concrete,float3(.59,.41,.09),lane);
-        float3 color=lerp(concrete,Albedo,smoothstep(45.,61.,max(abs(pos.x),abs(pos.y))));
+        float3 color=lerp(concrete,.25*Albedo,smoothstep(45.,61.,max(abs(pos.x),abs(pos.y))));
         return color*(1.-Spill*(.31+.66*smoothstep(55.,215.,r)));
         """,[('Tex',uv),('Albedo',diffuse),('Spill',node(m,u.MaterialExpressionScalarParameter,-1130,410,
              parameter_name='Spill',default_value=0.))],-350,u.CustomMaterialOutputType.CMOT_FLOAT3)
@@ -189,7 +190,7 @@ def planet(day,weather,site,region):
         entries.append((name,node(m,u.MaterialExpressionVectorParameter,-1080,-840+i*265,
                         parameter_name=name,default_value=u.LinearColor(*values,1.))))
     for i,(name,tex) in enumerate([('Albedo',day),('AirMass',weather),('Detail',site),('Region',region)]):
-        sampler=u.MaterialSamplerType.SAMPLERTYPE_MASKS if tex==weather else u.MaterialSamplerType.SAMPLERTYPE_COLOR
+        sampler=u.MaterialSamplerType.SAMPLERTYPE_MASKS if tex!=day else u.MaterialSamplerType.SAMPLERTYPE_COLOR
         entries.append((name,node(m,u.MaterialExpressionTextureObjectParameter,-1050,540+i*360,
                             parameter_name=name,texture=tex,sampler_type=sampler)))
     custom=node(m,u.MaterialExpressionCustom,-480,0,
@@ -205,7 +206,7 @@ def planet(day,weather,site,region):
 
 
 day=image('T_Day')
-site=image('T_SHAR')
+site=image('T_SHAR',True)
 weather=image('T_Weather',True)
 paint()
 outline()
@@ -213,5 +214,5 @@ studio()
 panel(day)
 fog_cards(image("T_Mist",True))
 terrain(site)
-planet(day,weather,site,image('T_Region'))
+planet(day,weather,site,image('T_Region',True))
 u.log('SITARA materials ready')

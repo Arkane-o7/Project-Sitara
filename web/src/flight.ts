@@ -430,6 +430,14 @@ async function start(){
     requestAnimationFrame(animate)
   }
   if(!manual)requestAnimationFrame(animate)
+  if(manual && options.has('probe')){
+    const {survey}=await import('./survey')
+    Object.assign(window,{sitaraSurvey:(i:number)=>{
+      if(!Number.isInteger(i)||i<0||i>8)throw Error('Unknown survey view')
+      world.cameras.review=(frame,c)=>survey(i,frame,c)
+      draw()
+    }})
+  }
   window.advanceTime=async ms=>{
     foot.drive()
     await actions

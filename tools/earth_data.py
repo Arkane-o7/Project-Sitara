@@ -1,16 +1,18 @@
-"""Fetch and verify two public data layers once. See research/earth.md."""
+"""Fetch and verify public data layers once. See research/earth.md."""
 from pathlib import Path
 import hashlib
 import subprocess
 from storage import check_space
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/"
+BASE = "https://assets.science.nasa.gov/content/dam/science/esd/eo/"
 SOURCES = {
-    "bmng/bmng-base/december/world.200412.3x5400x2700.jpg":
+    "images/bmng/bmng-base/december/world.200412.3x5400x2700.jpg":
         "3d38a8ecaceb1cdb51ced7f831e9ac18d261950049616feff6892efcae0dcc26",
-    "imagerecords/144000/144897/BlackMarble_2016_01deg_gray.jpg":
+    "images/imagerecords/144000/144897/BlackMarble_2016_01deg_gray.jpg":
         "4d2158f59123dadf0696a1cf8909c45018a1de8d0daab40da04122a5aa7f27c6",
+    "content-feature/bluemarble/images/cloud_combined_2048.jpg":
+        "daddaad84d7a33bbbc86cdda3f591099f57cee8607b7bcf3b67eb7e4f7a1c793",
 }
 
 
@@ -28,6 +30,18 @@ def layers(cache=ROOT/"assets/cache"):
         if target != output:
             target.replace(output)
         yield output
+
+
+def weather(folder,night,cover):
+    """One non-colour, north-up RGB pack. R city, G historical cloud, B illustrative detail."""
+    detail=folder/"clouds.bin"
+    if detail.stat().st_size!=2048*1024:
+        raise ValueError("Bad spherical noise dimensions")
+    subprocess.run(["magick","(",night,"-resize","2048x1024!","-colorspace","Gray",")",
+                    "(",cover,"-channel","R","-separate","+channel",")",
+                    "(","-size","2048x1024","-depth","8","gray:"+str(detail),"-flip",")",
+                    "-set","colorspace","sRGB","-combine","-strip",
+                    "PNG24:"+str(folder/"T_Weather.png")],check=True)
 
 
 if __name__ == "__main__":

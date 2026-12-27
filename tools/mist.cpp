@@ -37,7 +37,8 @@ std::array<uint8_t,3> sample(double x,double y,int i) {
         opacity=clamp((.87-d+.32*(grain-.5))*1.85);
         light=.62+.42*grain;
     } else if(i==14){
-        opacity=clamp((std::exp(-d*4.)-.02)*(1-d));
+        // Outside the disc both factors would turn negative and relight the corners.
+        opacity=d<1.?clamp((std::exp(-d*4.)-.02)*(1-d)):0.;
     } else {
         const double jets=std::abs(std::cos(7.5*pi*x));
         opacity=clamp((1.-std::abs(x))*12.)*clamp((1.-std::abs(y))*3.)*(.52+.48*jets);

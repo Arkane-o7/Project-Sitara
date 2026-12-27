@@ -16,7 +16,7 @@ type Library={
   _si_slice_area:(h:number)=>number
 }
 export async function loadSections():Promise<Library>{
-  const path='/section.mjs'
+  const path=new URL('/section.mjs',location.origin).href
   const {default:make}=await import(/* @vite-ignore */ path)
   return make()
 }

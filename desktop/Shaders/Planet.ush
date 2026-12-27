@@ -49,6 +49,9 @@ float cloudQ=discr+zCloud*(2.*R+zCloud);
 float cloudAt=-b+(h<zCloud?1.:-1.)*sqrt(max(0.,cloudQ));
 bool hasCloud=cloudQ>0. && cloudAt>0. && cloudAt<last;
 float3 skyAtCloud=0.;
+// Local artists' twilight fill must fade under the planet's shadow. At
+// altitude the horizontal path to the terminator spans hundreds of km.
+float high=smoothstep(15.,100.,h);
 int steps=(int)Observer.z;
 if (top>0. && span>0.) {
     float previous=a;
@@ -76,6 +79,7 @@ if (top>0. && span>0.) {
         float3 indirect=float3(.043,.092,.157)*blue+float3(.001,.002,.006);
         indirect*=lerp(1.,.19,smoothstep(25.,260.,h)*smoothstep(.86,1.,mu));
         indirect+=float3(.48,.14,.035)*twilight*pow(saturate(mu),5.)*exp(-z/18.);
+        indirect*=lerp(1.,.004+.996*smoothstep(-.065,.015,clearance),high);
         float3 source=direct*(molecules*pR+aerosol*.9*pM)*12.5+indirect*extinction;
         radiance+=throughput*source*(1.-segment)/max(extinction,1.e-8);
         throughput*=segment;
@@ -102,24 +106,26 @@ if (ground) {
     if (normal.z>.9996) {
         float2 en=normal.yx*R;
         float2 grid=.99968565*(en+float2(en.y,-en.x)*.00318594);
-        float2 farUV=float2(16.8283875+grid.x,83.1384562-grid.y)/109.8;
-        float2 border=min(farUV,1.-farUV);
-        float weight=smoothstep(0.,.075,min(border.x,border.y))*(1.-smoothstep(95.,320.,surface));
-        float3 regional=Texture2DSampleLevel(Region,RegionSampler,farUV,clamp(log2(max(.001,surface)*.016),0.,10.)).rgb;
+        float2 farUV=.5+float2(grid.x,-grid.y)/120.;
+        float weight=(1.-smoothstep(35.,59.,length(grid)))*(1.-smoothstep(95.,320.,surface));
+        // Sentinel L2A TCI is a saturated reflectance proxy. A22 and the
+        // independent B02/B03/B04 comparison constrain the transfer.
+        float3 regional=.25*Texture2DSampleLevel(Region,RegionSampler,farUV,clamp(log2(max(.001,surface)*.016),0.,10.)).rgb;
         albedo=lerp(albedo,regional,weight);
         sea=lerp(sea,smoothstep(.005,.04,regional.b-regional.r),weight);
         city*=1.-weight*.86;
         float2 st=float2(16.8283875+grid.x,11.4584562-grid.y)/20.48;
         float fade=smoothstep(0.,.095,min(min(st.x,st.y),min(1.-st.x,1.-st.y)));
         float level=clamp(log2(max(.001,surface)*.082),0.,10.);
-        float3 local=Texture2DSampleLevel(Detail,DetailSampler,st,level).rgb;
+        float3 local=.25*Texture2DSampleLevel(Detail,DetailSampler,st,level).rgb;
         albedo=lerp(albedo,local,fade);
         city*=1.-fade;
         sea=lerp(sea,smoothstep(.005,.04,local.b-local.r),fade);
     }
     float3 hue=lerp(float3(1.,.38,.105),float3(1.,.99,.94),day);
     float3 incident=hue*(2.6*max(0.,l)+day*.23)*(1.-shadow*.67);
-    incident+=float3(.035,.058,.135)*smoothstep(-.32,-.035,l)+.008;
+    incident+=(float3(.035,.058,.135)*smoothstep(-.32,-.035,l)+.008)
+             *lerp(1.,.014+.986*smoothstep(-.065,.015,l),high);
     float spec=pow(saturate(dot(normal,normalize(sun-ray))),185.);
     solid=albedo*incident+spec*sea*day*float3(1.1,.92,.73);
     solid+=float3(2.6,1.29,.48)*city*city*night;
@@ -135,16 +141,19 @@ if (hasCloud) {
     // Fold smaller-scale samples before the polar clamp on the global map.
     float2 grainUV=frac(uv*float2(13.,7.));
     grainUV.y=abs(2.*grainUV.y-1.);
-    float detail=Texture2DSampleLevel(AirMass,AirMassSampler,grainUV,Geo.z).g;
+    float detail=Texture2DSampleLevel(AirMass,AirMassSampler,grainUV,Geo.z).b;
     grainUV=frac(uv*float2(107.,54.));
     grainUV.y=abs(2.*grainUV.y-1.);
-    float fine=Texture2DSampleLevel(AirMass,AirMassSampler,grainUV,Geo.z).g;
+    float fine=Texture2DSampleLevel(AirMass,AirMassSampler,grainUV,Geo.z).b;
     float l=dot(normal,sun);
     float day=smoothstep(-.096,.23,l);
     float3 colour=lerp(float3(.016,.032,.069),float3(.25,.38,.63),day);
     colour+=lerp(float3(1.,.32,.12),float3(1.,.98,.94),day)*
              smoothstep(-.065,.06,l)*(.22+1.3*max(0.,l));
-    float weight=saturate(sheet*1.02+.63*(detail-.49)+.42*(fine-.48));
+    // Keep the observed large-scale gaps. Synthetic detail shapes the
+    // interior of the field without manufacturing a second cloud deck.
+    colour*=lerp(1.,.008+.992*smoothstep(-.065,.015,l+sqrt(2.*zCloud/R)),high);
+    float weight=saturate(sheet*(1.18+.72*(detail-.345)+.45*(fine-.345)));
     weight*=smoothstep(0.,1.8,cloudQ/(2.*R));
     float grazing=abs(dot(normal,ray));
     weight*=smoothstep(.03,.12,grazing);

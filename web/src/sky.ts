@@ -1,56 +1,169 @@
 import * as T from 'three/webgpu'
-import { cameraPosition, dot, exp, float, max, mix, normalize, positionWorld, pow,
-  smoothstep, uniform, vec3 } from 'three/tsl'
+import {Fn,If,Loop,abs,asin,atan,cameraPosition,dot,exp,float,length,log2,max,min,mix,
+  normalize,positionWorld,pow,select,smoothstep,sqrt,texture,uniform,vec2,vec3} from 'three/tsl'
+import type {Frame} from './coordinates'
+import type {buildEarth} from './earth'
 
-// Continuous optical-depth approximation for the camera's current local sky.
-// Air at the viewer fades with altitude, a tangent ray traverses more of it.
-export function createSky() {
+type Scalar=T.Node<'float'>
+type Triple=T.Node<'vec3'>
+
+// Same optical model as desktop/Shaders/Planet.ush. In flight a ray sees one
+// globe plus atmosphere. The local relief mesh only supplies close detail.
+// Ray distances in km, east / up / south. Geographic V grows north in Three.
+export function createSky(low:boolean,earth:Awaited<ReturnType<typeof buildEarth>>,
+                          detail:T.Texture,region:T.Texture) {
   const up=uniform(new T.Vector3(0,1,0))
-  const sun=uniform(new T.Vector3(1,0,0))
-  const altitude=uniform(0), exposure=uniform(1)
-  const view=normalize(positionWorld.sub(cameraPosition))
-  const vertical=dot(view,up), cosine=dot(view,sun).clamp(-1,1)
-  const elevation=dot(sun,up)
-  const day=smoothstep(-.14,.19,elevation)
-  const twilight=smoothstep(-.32,-.065,elevation).mul(float(1).sub(smoothstep(.05,.31,elevation)))
-  const blueHour=smoothstep(-.36,-.095,elevation)
-  const horizon=exp(vertical.abs().mul(-8))
-  const air=exp(altitude.mul(-1/8200))
-  const aerosol=exp(altitude.mul(-1/1800))
-  const forward=max(cosine,0)
-  const rd=cosine.mul(cosine).add(1)
-  const aureole=pow(forward,85).mul(.25).add(pow(forward,450).mul(.62))
-  const ring=pow(forward,3).mul(.94).add(.06).mul(twilight)
-  const lowSun=smoothstep(-.045,.14,elevation)
-  const solar=mix(vec3(1,.38,.08),vec3(1,.95,.84),lowSun)
-  const disc=smoothstep(.999984,.999994,cosine).mul(7)
-  const blue=vec3(.045,.248,.62).mul(rd.mul(.69)).mul(day)
-  const dusk=vec3(.017,.061,.154).mul(blueHour.mul(float(1).sub(day)))
-  const night=vec3(.00055,.0014,.0043)
-  const horizonBase=mix(vec3(.12,.22,.39).mul(blueHour),vec3(.47,.66,.79),day)
-  const zenith=blue.add(dusk).add(night)
-  const colour=mix(zenith,horizonBase,horizon.mul(.91))
-    .add(vec3(.8,.21,.036).mul(ring).mul(exp(vertical.abs().mul(-14))))
-    .add(solar.mul(aureole).mul(smoothstep(-.12,.12,elevation)).mul(aerosol))
-    .add(vec3(.027,.045,.072).mul(horizon).mul(aerosol))
-    .mul(air.pow(.5).mul(.97).add(.03))
-  const material=new T.MeshBasicNodeMaterial({
-    side:T.BackSide,transparent:true,depthWrite:false,depthTest:false
+  const origin=uniform(new T.Vector3())
+  const height=uniform(0),radius=uniform(6378.1366),level=uniform(0)
+  const {sun,day,air,drift}=earth
+  const steps=low?7:16
+  const geographic=(d:Triple)=>{
+    const lateral=d.y.mul(origin.x).add(d.z.mul(origin.y))
+    const north=d.y.mul(origin.y).sub(d.z.mul(origin.x))
+    return vec2(atan(d.x,lateral).add(origin.z).mul(.5/Math.PI).add(.5),
+      asin(north.clamp(-1,1)).mul(1/Math.PI).add(.5))
+  }
+  function column(z:Scalar,cosine:Scalar,H:number){
+    const v=abs(cosine)
+    const near=exp(z.div(-H)).mul(H).div(v.mul(.58)
+      .add(sqrt(v.mul(v).mul(.1764).add(float(.63662*H).div(radius)))))
+    const edge=z.sub(radius.mul(sqrt(cosine.mul(cosine).oneMinus().clamp(0,1)).oneMinus()))
+    const chord=sqrt(radius.mul(2*Math.PI*H)).mul(exp(edge.max(0).div(-H)))
+    return select(cosine.greaterThanEqual(0),near,chord.sub(near).max(0))
+  }
+
+  const shade=Fn(()=>{
+    const ray=normalize(positionWorld.sub(cameraPosition))
+    const eye=up.mul(height.add(radius))
+    const b=dot(eye,ray), c=height.mul(radius.mul(2).add(height))
+    const disc=b.mul(b).sub(c)
+    const ground=b.lessThan(0).and(disc.greaterThanEqual(0))
+    const surface=c.div(max(.0001,sqrt(max(0,disc)).sub(b)))
+    const top=disc.add(radius.mul(2).add(100).mul(100))
+    const edge=sqrt(top.max(0))
+    const start=max(0,b.negate().sub(edge))
+    const stop=select(ground,surface,max(0,edge.sub(b)))
+    const span=max(0,stop.sub(start))
+    const high=smoothstep(15,100,height)
+    const fill=(elevation:Scalar,base:number)=>mix(float(1),
+      smoothstep(-.065,.015,elevation).mul(1-base).add(base),high)
+    const mu=dot(ray,sun).clamp(-1,1)
+    const beta=vec3(.005802,.013558,.033100)
+    const pR=mu.mul(mu).add(1).mul(.0596831)
+    const pM=float(.0286479).div(pow(max(.04,float(1.64).sub(mu.mul(1.6))),1.5))
+    const cloudDisc=disc.add(radius.mul(2).add(6).mul(6))
+    const cloudAt=sqrt(max(0,cloudDisc)).mul(select(height.lessThan(6),float(1),float(-1))).sub(b)
+    const through=vec3(1).toVar(), light=vec3(0).toVar()
+    const toCloud=vec3(1).toVar(), cloudLight=vec3(0).toVar()
+    If(top.greaterThan(0).and(span.greaterThan(0)),()=>{
+      const previous=start.toVar()
+      Loop(steps,({i})=>{
+        const u=float(i).add(1).div(steps)
+        const s=select(ground,u.mul(u.oneMinus().add(1)),select(b.greaterThan(0),u.mul(u),u))
+        const end=start.add(span.mul(s))
+        const ds=end.sub(previous).toVar()
+        const mid=previous.add(ds.mul(.5)).toVar()
+        previous.assign(end)
+        const hit=eye.add(ray.mul(mid)), z=max(0,length(hit).sub(radius))
+        const cosine=dot(normalize(hit),sun)
+        const clearance=cosine.add(sqrt(z.mul(2).div(radius)))
+        const visible=smoothstep(-.005,.005,clearance)
+        const direct=exp(beta.mul(column(z,cosine,8)).add(column(z,cosine,1.2).mul(.00444)).negate()).mul(visible)
+        const mol=beta.mul(exp(z.div(-8))), haze=exp(z.div(-1.2)).mul(.00444)
+        const extinction=mol.add(haze)
+        const segment=exp(extinction.mul(ds).negate())
+        const blue=smoothstep(-.295,-.03,cosine)
+        const twilight=blue.mul(smoothstep(-.075,.12,cosine).oneMinus())
+        const indirect=vec3(.043,.092,.157).mul(blue).add(vec3(.001,.002,.006))
+          .mul(mix(float(1),float(.19),smoothstep(25,260,height).mul(smoothstep(.86,1,mu))))
+          .add(vec3(.48,.14,.035).mul(twilight).mul(pow(mu.max(0),5)).mul(exp(z.div(-18))))
+          .mul(fill(clearance,.004))
+        const source=direct.mul(mol.mul(pR).add(haze.mul(.9).mul(pM))).mul(12.5).add(indirect.mul(extinction))
+        light.addAssign(through.mul(source).mul(segment.oneMinus()).div(max(extinction,vec3(1e-8))))
+        through.mulAssign(segment)
+        If(mid.lessThan(cloudAt),()=>{
+          cloudLight.assign(light)
+          toCloud.assign(through)
+        })
+      })
+    })
+
+    const solid=vec3(0).toVar()
+    If(ground,()=>{
+      const normal=normalize(eye.add(ray.mul(surface)))
+      const uv=geographic(normal)
+      const l=dot(normal,sun)
+      const daylight=smoothstep(-.105,.16,l)
+      const albedo=texture(day,uv).level(level).rgb.toVar()
+      const city=texture(air,uv).level(level).r.toVar()
+      const sea=smoothstep(.006,.047,albedo.b.sub(albedo.r)).toVar()
+      const shadePoint=normalize(normal.mul(radius).add(sun.mul(float(6).div(max(.065,l)))))
+      const shadow=texture(air,geographic(shadePoint).add(drift)).level(level).g
+      If(normal.y.greaterThan(.9996),()=>{
+        // Local transverse Mercator grid. Blend the 120 km overview and
+        // 20.48 km close-up independently before evaluating surface light.
+        const en=vec2(normal.x,normal.z.negate()).mul(radius)
+        const grid=en.add(vec2(en.y,en.x.negate()).mul(.00318594)).mul(.99968565)
+        function layer(map:T.Texture,lod:number,regional:boolean){
+          const st=regional?grid.div(120).add(.5):grid.add(vec2(16.8283875,20.48-11.4584562)).div(20.48)
+          const edge=min(st,st.oneMinus())
+          const fade=regional?smoothstep(35,59,length(grid)).oneMinus():smoothstep(0,.095,min(edge.x,edge.y))
+          const blend=regional?fade.mul(smoothstep(95,320,surface).oneMinus()):fade
+          const mip=log2(max(.001,surface).mul(lod)).clamp(0,10)
+          const local=texture(map,st).level(mip).rgb.mul(.25)
+          albedo.assign(mix(albedo,local,blend))
+          sea.assign(mix(sea,smoothstep(.005,.04,local.b.sub(local.r)),blend))
+          city.mulAssign(blend.mul(regional?.86:1).oneMinus())
+        }
+        layer(region,.016,true)
+        layer(detail,.082,false)
+      })
+      const hue=mix(vec3(1,.38,.105),vec3(1,.99,.94),daylight)
+      const incident=hue.mul(max(0,l).mul(2.6).add(daylight.mul(.23))).mul(shadow.mul(.67).oneMinus())
+        .add(vec3(.035,.058,.135).mul(smoothstep(-.32,-.035,l)).add(.008).mul(fill(l,.014)))
+      const spec=pow(dot(normal,normalize(sun.sub(ray))).clamp(0,1),185)
+      const glow=city.mul(city).mul(smoothstep(-.14,.012,l).oneMinus())
+      solid.assign(albedo.mul(incident).add(vec3(1.1,.92,.73).mul(spec).mul(sea).mul(daylight))
+        .add(vec3(2.6,1.29,.48).mul(glow)))
+    }).Else(()=>{
+      const discLight=smoothstep(.999987,.999991,mu).mul(30).add(pow(mu.max(0),1600).mul(.07))
+      solid.assign(vec3(1,.96,.87).mul(discLight))
+    })
+    const result=light.add(through.mul(solid)).toVar()
+    If(cloudDisc.greaterThan(0).and(cloudAt.greaterThan(0)).and(cloudAt.lessThan(stop)),()=>{
+      const n=normalize(eye.add(ray.mul(cloudAt)))
+      const uv=geographic(n).add(drift)
+      const sheet=texture(air,uv).level(level).g
+      function grain(a:number,b:number){
+        const st=uv.mul(vec2(a,b)).fract()
+        return texture(air,vec2(st.x,st.y.mul(2).sub(1).abs().oneMinus())).level(level).b
+      }
+      const coarse=grain(13,7),fine=grain(107,54)
+      const l=dot(n,sun), daylight=smoothstep(-.096,.23,l)
+      const colour=mix(vec3(.016,.032,.069),vec3(.25,.38,.63),daylight)
+        .add(mix(vec3(1,.32,.12),vec3(1,.98,.94),daylight).mul(smoothstep(-.065,.06,l))
+          .mul(l.max(0).mul(1.3).add(.22)))
+        .mul(fill(l.add(sqrt(float(12).div(radius))),.008))
+      const weight=sheet.mul(coarse.sub(.345).mul(.72).add(fine.sub(.345).mul(.45)).add(1.18)).clamp(0,1)
+        .mul(smoothstep(0,1.8,cloudDisc.div(radius.mul(2)))).mul(smoothstep(.03,.12,abs(dot(n,ray))))
+      const cloud=cloudLight.add(toCloud.mul(colour).mul(coarse.mul(.48).add(fine.mul(.24)).add(.59)))
+      result.assign(mix(result,cloud,weight.mul(.95)))
+    })
+    return max(result,vec3(0))
   })
-  const optical=float(1).sub(exp(air.mul(float(-1.2).sub(horizon.mul(14)))))
-  const rayPastHorizon=vertical.add(altitude.max(0).mul(2/6378136).sqrt())
-  const lightVisible=smoothstep(-.003,.003,rayPastHorizon)
-  material.colorNode=colour.mul(exposure).add(solar.mul(disc).mul(lightVisible))
-  material.opacityNode=optical.max(air.mul(2.5).min(1)).max(disc.mul(lightVisible)).clamp(0,1)
-  const dome=new T.Mesh(new T.SphereGeometry(.35,32,16),material)
+  const material=new T.MeshBasicNodeMaterial({side:T.BackSide,depthWrite:false,depthTest:false})
+  material.colorNode=shade()
+  const dome=new T.Mesh(new T.SphereGeometry(.6,24,12),material)
   dome.frustumCulled=false
-  dome.renderOrder=3
-  const move=(camera:T.Camera,viewHeight:number,light:T.Vector3,scale:number)=>{
+  const move=(camera:T.Camera,h:number,frame:Frame)=>{
     dome.position.copy(camera.position)
     up.value.copy(camera.position).normalize()
-    sun.value.copy(light)
-    altitude.value=Math.max(0,viewHeight)
-    exposure.value=scale
+    radius.value=frame.s.radius*.001
+    height.value=Math.max(.0005,h*.001)
+    const [x,y,z]=frame.s.origin
+    const norm=Math.hypot(x,y,z)
+    origin.value.set(Math.hypot(x,y)/norm,z/norm,Math.atan2(y,x)-frame.s.rotation)
+    level.value=Math.max(0,Math.log2(Math.max(1,h)/8e6))
   }
   return {dome,move}
 }

@@ -37,6 +37,7 @@ export class Cameras {
   tower=new T.Vector3()
   sockets!:Record<string,V3>
   parts!:Map<string,Part>
+  review?:(frame:Frame,camera:T.PerspectiveCamera)=>void
   receiverAspect=0
   yaw=0
   tilt=0
@@ -246,6 +247,7 @@ export class Cameras {
     c.fov=T.MathUtils.clamp(c.fov,.1,99)
     c.far=Math.max(c.far,c.position.distanceTo(aim)*1.2)
     if(c.far>120000)c.near=Math.max(c.near,15)
+    this.review?.(frame,c)
     c.updateProjectionMatrix()
     this.map.clearViewOffset()
     this.map.position.copy(frame.projectCamera(c.position))

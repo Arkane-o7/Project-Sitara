@@ -22,7 +22,7 @@ interface Library extends EarLibrary {
 // The flight worker owns numerical state. This second, stateless C++ module
 // evaluates the same camera-relative geometry as the Unreal game.
 export async function exhaust(model:Assembly,low:boolean) {
-  const path='/effects.mjs'
+  const path=new URL('/effects.mjs',location.origin).href
   const [lib,atlas]=await Promise.all([
     import(/* @vite-ignore */ path).then(m=>m.default() as Promise<Library>),
     new T.TextureLoader().loadAsync('/T_Mist.png')

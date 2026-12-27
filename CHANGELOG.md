@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fly over a continuous Sriharikota coast and see a thinner atmospheric rim in the morning shadow. Both clients use a four-scene Sentinel-2 mosaic and historical NASA cloud cover with moving detail. Fixed rectangular exhaust glow, bright distant vegetation, Low shadow speckling and development module loading. [Review](documentation/m1-limb.md).
+
 - Follow either departing booster from the cryogenic stage or ride on the booster, with live altitude, speed, range and opening rate. Return automatically at the surface. [Review](documentation/m1-track.md).
 
 - Operate the director and vehicle desks in the browser. Check a 60-second history and delayed signals, authorize and hold a launch, and recover a partial poll on reload. [Review](documentation/m1-control-web.md).

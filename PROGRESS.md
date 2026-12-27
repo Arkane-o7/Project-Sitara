@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M1 · Follow the coast into the shadow of Earth
+
+Q02, Q03, Q06, Q09, Q10, Q12, Q13, Q14, Q15, Q18, Q32, Q33, Q34, Q37, Q40. Both Release builds passed 16/16. `python3 tools/compare_reflectance.py` checked A08 visible bands. `python3 tests/earth_pack.py` checked byte identity, channel orientation and glow falloff. Rebuilt Unreal after the digest guard caught a changed archive. `python3 tools/desktop.py --survey`, `--track`, `--launch`, `--probe` at both presets, `--keys`, `--route` and `--low --cabin` passed. Web `node test/survey.mjs`, `track`, `control`, `sound`, `flight`, `plume`, `cross-runtime`, `handling`, `services`, `ingress`, `walk`, `study`, `lab`, `cadence` and hearing tests passed, including native bridge study. Rechecked survey, track, walk, flight, cross-runtime, plume and ingress after canopy colour adjustment. Vite development study and flight mounts passed. See `artifacts/limb/v7`, `artifacts/ue/limb-reg.log`, `artifacts/ue/{survey,track,launch}*`. `cd web && node test/atmosphere-cost.mjs` recorded 18 short 720p windows at 60 fps (worst p95 18.7 ms) on M4 Max. Exposure differences, local trees, weather variability and target device timings remain open. [Verification](documentation/m1-limb.md).
+
 ## 2026-12-27 · M1 · Keep each separation camera on its stage
 
 Q02, Q03, Q09, Q11, Q14, Q15, Q18, Q25, Q30, Q32, Q34, Q37, Q40. Y changes among four virtual mounts. C returns. `python3 tools/assets.py` validated sight lines. `python3 tools/desktop.py --track` and `--low --track` passed 31 frames each and four detached readings. `node test/track.mjs` passed on both transports, WebGPU, WebGL 2 Low and touch emulation. `python3 tools/compare_mount.py` reported M4, M5 and M6 film residuals above target. See `artifacts/track` and `artifacts/ue/track*`. [Verification](documentation/m1-track.md).

@@ -1,6 +1,6 @@
 """Assemble checked client inputs, fetching missing Earth layers if necessary."""
 from pathlib import Path
-from earth_data import layers
+from earth_data import layers,weather
 from site_data import prepare
 from storage import check_space
 from mist_pack import pack as mist
@@ -36,7 +36,12 @@ run(sys.executable,"tests/orbit.py",native("orbit"),"--trace",public/"orbit.csv"
 run(native("clouds"),public/"clouds.bin")
 mist(public)
 prepare(public)
-for path in [*layers(),*(root/"build/assets").glob("*.glb"),root/"build/assets/assembly.json"]:
+day,night,cover=layers()
+weather(public,night,cover)
+# The non-colour pack replaces both intermediate files in the served build.
+(public/"clouds.bin").unlink()
+(public/night.name).unlink(missing_ok=True)
+for path in [day,*(root/"build/assets").glob("*.glb"),root/"build/assets/assembly.json"]:
     shutil.copyfile(path,public/path.name)
 shutil.copyfile(root/"assets/credits.csv",public/"credits.csv")
 shutil.copyfile(root/"web/node_modules/three/LICENSE",public/"three-LICENSE.txt")

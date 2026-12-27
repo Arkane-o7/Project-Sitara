@@ -3,7 +3,7 @@ import {buildEarth} from './earth'
 import {loadAssembly,local} from './assembly'
 import {createRenderer,low} from './platform'
 import {Frame} from './coordinates'
-import {Cameras,type CameraName} from './cameras'
+import {Cameras,flightView,carrier,type CameraName} from './cameras'
 import {buildSite} from './site'
 import {createSky} from './sky'
 import {installCabin} from './cabin'
@@ -16,7 +16,11 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   renderer.toneMapping=T.NeutralToneMapping
   renderer.setClearColor(0x000103,1)
   const near=new T.Scene(),far=new T.Scene()
-  const sky=createSky()
+  const loader=new T.TextureLoader()
+  const [detail,regional]=await Promise.all([loader.loadAsync('/shar.jpg'),loader.loadAsync('/region.jpg')])
+  // A22: L2A TCI values encode reflectance up to 0.25, without sRGB decoding.
+  detail.colorSpace=regional.colorSpace=T.NoColorSpace
+  const sky=createSky(low,earth,detail,regional)
   const cameras=new Cameras(canvas)
   const {map,camera}=cameras
   const marker=new T.Mesh(new T.SphereGeometry(.012,16,10),new T.MeshBasicMaterial({color:0xffbe69}))
@@ -33,9 +37,15 @@ export async function openWorld(canvas:HTMLCanvasElement) {
       lamp.position.copy(local([e,n,u]))
       return lamp
     })
+  renderer.shadowMap.enabled=true
+  renderer.shadowMap.type=low?T.BasicShadowMap:T.PCFShadowMap
+  sun.castShadow=true
+  sun.shadow.mapSize.setScalar(low?512:1536)
+  Object.assign(sun.shadow.camera,{left:-31,right:31,top:31,bottom:-31,near:4,far:168})
+  sun.shadow.camera.updateProjectionMatrix()
+  sun.shadow.normalBias=low?.11:.04
+  sun.shadow.bias=low?-.00042:-.00016
   if(!low){
-    renderer.shadowMap.enabled=true
-    renderer.shadowMap.type=T.PCFShadowMap
     flood.castShadow=true
     flood.shadow.mapSize.set(2048,2048)
     Object.assign(flood.shadow.camera,{left:-46,right:46,top:46,bottom:-46,near:2,far:200})
@@ -44,8 +54,8 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     flood.shadow.bias=-.00009
   }
   const landscape=new T.Group()
-  const ready=Promise.all([loadAssembly(low),buildSite(low)]).then(async([m,site])=>{
-    landscape.add(m.pad,site)
+  const ready=Promise.all([loadAssembly(low),buildSite(low,detail)]).then(async([m,site])=>{
+    landscape.add(m.pad,site.root)
     landscape.add(...lamps)
     cameras.tower.copy(local(m.parts.get('SLP')!.sockets.towerCam))
     cameras.parts=m.parts
@@ -55,7 +65,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const cabin=installCabin(m,low)
     const effects=await exhaust(m,low)
     near.add(m.ship,landscape,effects.light,effects.plume)
-    return {effects,m,cabin,blueprint}
+    return {effects,m,cabin,blueprint,site}
   })
   let model:Awaited<typeof ready>|undefined
   const enter=async()=>{model=await ready}
@@ -65,6 +75,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const global=home || cameras.mode==='map'
     marker.visible=!home&&global
     sky.dome.visible=!global
+    earth.root.visible=global
     // Three's V grows northward. Compensate eastward surface
     // displacement in longitude using the site latitude.
     const [east,north,layer]=f.cloudDeck
@@ -88,7 +99,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const pad=frame.ground
     const padDistance=camera.position.distanceTo(pad)
     landscape.position.copy(pad)
-    landscape.visible=padDistance<55000 && camera.position.length()<1000000
+    landscape.visible=padDistance<27000
     m.objects.get('ARM')!.rotation.y=f.arm*Math.PI/2
     m.objects.get('UMB')!.rotation.y=-f.umbilical*Math.PI/2
     m.objects.get('T0')!.rotation.x=-f.plug*T.MathUtils.degToRad(118)
@@ -120,9 +131,23 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const daylight=T.MathUtils.smoothstep(sunElevation,-.16,.17)
     const groundLight=1-T.MathUtils.smoothstep(f.altitude,100,480)
     const air=1-T.MathUtils.smoothstep(height,2500,60000)
-    ambient.intensity=.16+air*(.87+daylight*.85)+groundLight*.41
-    sun.position.copy(localSun).multiplyScalar(100)
-    sun.intensity=f.sunlit ? 3.45 : 0
+    model.site.light(groundLight,padDistance)
+    ambient.intensity=.28+air*(.69+daylight*.83)+groundLight*.4
+    // Sun map follows the physical camera carrier after it leaves the stack.
+    // Centre the frustum on the hardware. Updating the pupil must not rotate the Sun.
+    sun.target.position.set(0,0,0)
+    if(flightView(cameras.mode)){
+      const body=carrier(cameras.mode,f)
+      if(!body.attached)sun.target.position.copy(frame.point(body.r))
+    }
+    const extent=flightView(cameras.mode)?15:31
+    if(sun.shadow.camera.right!==extent){
+      Object.assign(sun.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent})
+      sun.shadow.camera.updateProjectionMatrix()
+    }
+    sun.position.copy(sun.target.position).addScaledVector(localSun,90)
+    sun.visible=f.sunlit
+    sun.intensity=3.45
     sun.color.set(0xfff4e4).lerp(new T.Color(0xffb470),air*(1-daylight))
     flood.position.set(-52,47,47).add(pad)
     flood.target.position.copy(pad).y+=24
@@ -138,7 +163,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     effects.update(frame,camera)
     earth.root.quaternion.copy(frame.planet)
     earth.sun.value.copy(localSun)
-    sky.move(map,height,localSun,1)
+    sky.move(map,height,frame)
     renderer.render(far,map)
     renderer.clear(false,true,false)
     renderer.render(near,camera)

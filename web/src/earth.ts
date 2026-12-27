@@ -8,19 +8,13 @@ export const geographic = (lat: number, lon: number) => new T.Vector3(
 
 export async function buildEarth(low: boolean) {
   const load = new T.TextureLoader()
-  const [day,night,bytes] = await Promise.all([
+  const [day,air]=await Promise.all([
     load.loadAsync('/world.200412.3x5400x2700.jpg'),
-    load.loadAsync('/BlackMarble_2016_01deg_gray.jpg'),
-    fetch('/clouds.bin').then(r => r.arrayBuffer())
+    load.loadAsync('/T_Weather.png')
   ])
-  if (bytes.byteLength !== 2048*1024) throw Error('Cloud pack missing or damaged')
+  if(air.image.width!==2048 || air.image.height!==1024)throw Error('Weather pack missing or damaged')
   day.colorSpace = T.SRGBColorSpace
-  const density = new T.DataTexture(new Uint8Array(bytes),2048,1024,T.RedFormat)
-  density.generateMipmaps = true
-  density.magFilter = T.LinearFilter
-  density.minFilter = T.LinearMipmapLinearFilter
-  density.needsUpdate = true
-  for (const t of [day,night,density]) t.wrapS = T.RepeatWrapping
+  for (const t of [day,air]) t.wrapS = T.RepeatWrapping
 
   const root = new T.Group()
   const globe = new T.SphereGeometry(1,low?128:256,low?72:144)
@@ -32,13 +26,13 @@ export async function buildEarth(low: boolean) {
   const light = dot(n,sun)
   const scatter = smoothstep(-.17,.23,light)
   const twilight=smoothstep(-.32,-.035,light).mul(float(1).sub(smoothstep(-.06,.16,light)))
-  const air=vec3(.017,.026,.065).mul(twilight).mul(facing.mul(.32).add(.68))
+  const twilightFill=vec3(.017,.026,.065).mul(twilight).mul(facing.mul(.32).add(.68))
   const dayMix = smoothstep(-.06,.18,light)
   const terminator = smoothstep(-.065,.04,light)
   const shadowUv = uv().add(drift).add(vec2(.0015,.00065).mul(float(1).sub(dayMix.mul(.75))))
-  const shadow = texture(density,shadowUv).r.pow(1.45).mul(.72)
+  const shadow = texture(air,shadowUv).g.pow(1.45).mul(.72)
   const surface = texture(day).rgb
-  const city = texture(night).r
+  const city = texture(air).r
   const oceans = smoothstep(.006,.034,surface.b.sub(surface.r))
   const glint = pow(max(dot(n,normalize(sun.add(view))),0),135).mul(oceans).mul(terminator)
   const daylight = max(light,0).mul(2.85).add(.15).mul(terminator)
@@ -50,24 +44,24 @@ export async function buildEarth(low: boolean) {
   const airglow = vec3(.019,.07,.17).mul(pow(float(1).sub(facing),6)).mul(scatter)
   const rock = new T.MeshBasicNodeMaterial()
   const indirect=vec3(.035,.058,.135).mul(smoothstep(-.32,-.035,light)).add(.008)
-  rock.colorNode = diffuse.add(emissive).add(surface.mul(indirect)).add(haze).add(air)
+  rock.colorNode = diffuse.add(emissive).add(surface.mul(indirect)).add(haze).add(twilightFill)
     .add(glint.mul(vec3(.72,.53,.3))).add(airglow)
   root.add(new T.Mesh(globe,rock))
 
   const weather = new T.MeshBasicNodeMaterial({ transparent:true, depthWrite:false })
   const flow=uv().add(drift)
-  const sheet=texture(density,flow).r
+  const sheet=texture(air,flow).g
   function grain(a:number,b:number){
     const st=flow.mul(vec2(a,b)).fract()
-    return texture(density,vec2(st.x,st.y.mul(2).sub(1).abs().oneMinus())).r
+    return texture(air,vec2(st.x,st.y.mul(2).sub(1).abs().oneMinus())).b
   }
   const detail=grain(13,7),fine=grain(107,54)
-  const cover=sheet.mul(1.02).add(detail.sub(.49).mul(.63)).add(fine.sub(.48).mul(.42)).clamp(0,1)
+  const cover=sheet.mul(detail.sub(.345).mul(.72).add(fine.sub(.345).mul(.45)).add(1.18)).clamp(0,1)
   const cloudDay=smoothstep(-.096,.23,light)
   const overcast=mix(vec3(.023,.033,.094),vec3(.25,.38,.63),cloudDay)
   const solar=mix(vec3(1,.32,.12),vec3(1,.98,.94),cloudDay)
     .mul(smoothstep(-.065,.06,light)).mul(max(light,0).mul(1.3).add(.22))
-  weather.colorNode=overcast.add(solar).mul(detail.mul(.48).add(fine.mul(.24)).add(.59)).add(haze).add(air)
+  weather.colorNode=overcast.add(solar).mul(detail.mul(.48).add(fine.mul(.24)).add(.59)).add(haze).add(twilightFill)
   weather.opacityNode=cover.mul(.95).mul(smoothstep(.03,.12,facing))
   const clouds = new T.Mesh(globe,weather)
   clouds.scale.setScalar(1+6000/6378136.6)
@@ -85,5 +79,5 @@ export async function buildEarth(low: boolean) {
   limb.scale.setScalar(1.018)
   limb.renderOrder=2
   root.add(limb)
-  return { root, sun, drift, clouds }
+  return { root, sun, drift, clouds, day, air }
 }

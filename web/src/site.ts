@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {dot,length,max,min,mix,positionView,screenCoordinate,smoothstep,texture,uniform,uv,vec2,vec3} from 'three/tsl'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
 import {file} from './platform'
@@ -8,15 +9,13 @@ interface Coast {
   spacing:number;firstNorth:number;edge:number[]
 }
 
-export async function buildSite(low:boolean) {
+export async function buildSite(low:boolean,photo:T.Texture) {
   const site=new T.Group()
-  const [photo,meta,raw]=await Promise.all([
-    new T.TextureLoader().loadAsync('/shar.jpg'),
+  const [meta,raw]=await Promise.all([
     file('/site.json').then(r=>r.json() as Promise<Coast>),
     file(low?'/shar-low.bin':'/shar.bin').then(r=>r.arrayBuffer())
   ])
   if(meta.crs!==32644 || meta.edge.length!==81 || meta.spacing!==250)throw Error('Invalid Sriharikota data')
-  photo.colorSpace=T.SRGBColorSpace
   photo.anisotropy=low?2:8
   function shore(north:number) {
     const f=T.MathUtils.clamp((north-meta.firstNorth)/meta.spacing,0,meta.edge.length-1)
@@ -30,11 +29,11 @@ export async function buildSite(low:boolean) {
     throw Error('Invalid terrain mesh')
   const nodes=new Float32Array(raw,16)
   const grid=new T.PlaneGeometry(1,1,nx-1,ny-1)
-  const data=grid.attributes.position,uv=grid.attributes.uv
+  const data=grid.attributes.position,coords=grid.attributes.uv
   for(let i=0;i<nx*ny;i++){
     const a=i*5
     data.setXYZ(i,nodes[a],nodes[a+2],-nodes[a+1])
-    uv.setXY(i,nodes[a+3],1-nodes[a+4])
+    coords.setXY(i,nodes[a+3],1-nodes[a+4])
   }
   // Interpolate relief in projected space for the planted area.
   const theta=T.MathUtils.degToRad(-meta.gridNorthDeg)
@@ -62,19 +61,25 @@ export async function buildSite(low:boolean) {
     return T.MathUtils.lerp(linear(a),linear(b),(v-top)/(nodes[b*nx*5+4]-top))
   }
   grid.computeVertexNormals()
-  const land=new T.Mesh(grid,new T.MeshStandardMaterial({map:photo,roughness:.97,side:T.DoubleSide}))
+  // Match the Mac transition on actual terrain range. The same close raster
+  // is also sampled by the atmospheric shader below the local relief.
+  const groundMaterial=new T.MeshStandardNodeMaterial({roughness:.94,side:T.DoubleSide})
+  const st=uv(), border=min(st,st.oneMinus())
+  const weight=smoothstep(0,.055,min(border.x,border.y))
+    .mul(smoothstep(1100,5600,length(positionView)).oneMinus())
+  const noise=dot(screenCoordinate.xy.floor(),vec2(.06711056,.00583715)).fract().mul(52.982).fract()
+  groundMaterial.maskNode=weight.greaterThan(noise.add(.00001))
+  const spill=uniform(0)
+  const pos=st.mul(20480).sub(vec2(16828.3875,20480-11458.4562))
+  const seams=pos.div(4.8).fract().sub(.5).abs()
+  const joint=smoothstep(.486,.499,max(seams.x,seams.y))
+  const concreteTint=vec3(.147,.141,.137).mul(joint.mul(.34).oneMinus())
+  const base=mix(concreteTint,texture(photo).rgb.mul(.25),smoothstep(45,61,max(pos.x.abs(),pos.y.abs())))
+  groundMaterial.colorNode=base.mul(spill.mul(smoothstep(55,215,length(pos)).mul(.66).add(.31)).oneMinus())
+  const land=new T.Mesh(grid,groundMaterial)
   land.receiveShadow=true
   site.add(land)
 
-  const seaShape=new T.PlaneGeometry(42000,42000,128,128).rotateX(-Math.PI/2)
-  const seaData=seaShape.attributes.position
-  for(let i=0;i<seaData.count;i++){
-    const x=seaData.getX(i),z=seaData.getZ(i)
-    seaData.setY(i,-14-(x*x+z*z)/12756273.2)
-  }
-  seaShape.computeVertexNormals()
-  const ocean=new T.Mesh(seaShape,new T.MeshStandardMaterial({color:0x26475a,roughness:.37,metalness:.13}))
-  site.add(ocean)
   // The foreground, lane markings and approach loop are shared authored
   // geometry (YARD). Keep distant access spurs outside that footprint.
   const concrete=[-1,1].map(sign=>new T.BoxGeometry(1160,.21,11)
@@ -89,8 +94,10 @@ export async function buildSite(low:boolean) {
   let seed=270122
   const random=()=> (seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296
   const count=low?1900:6200
-  const crowns=new T.InstancedMesh(new T.DodecahedronGeometry(1,0),
-    new T.MeshStandardMaterial({roughness:1,flatShading:true}),count)
+  const leaves=new T.MeshStandardNodeMaterial({roughness:1,flatShading:true})
+  // Retire subpixel crowns into the same observed field that supplies their colours.
+  leaves.maskNode=smoothstep(750,1750,length(positionView)).oneMinus().greaterThan(noise.add(.00001))
+  const crowns=new T.InstancedMesh(new T.DodecahedronGeometry(1,0),leaves,count)
   const tmp=new T.Object3D()
   const colour=new T.Color()
   for(let i=0;i<count;i++){
@@ -109,7 +116,10 @@ export async function buildSite(low:boolean) {
     }
     tmp.updateMatrix()
     crowns.setMatrixAt(i,tmp.matrix)
-    crowns.setColorAt(i,colour.setHSL(.18+random()*.1,.29+random()*.28,.11+random()*.13))
+    // Approximate linear reflectance from the green A08 pixels around the pad.
+    const shade=random()
+    crowns.setColorAt(i,colour.setRGB(.021+.03*shade,.042+.023*shade+.003*(random()-.5),
+      .019+.018*shade+.004*(random()-.5)))
   }
   site.add(crowns)
   const deck=new T.Group()
@@ -127,5 +137,11 @@ export async function buildSite(low:boolean) {
   }
   deck.add(lamps)
   site.add(deck)
-  return site
+  function light(local:number,range:number) {
+    spill.value=local
+    land.visible=range<18500
+    deck.visible=spurs.visible=range<5600
+    crowns.visible=range<2700
+  }
+  return {root:site,light}
 }

@@ -580,8 +580,8 @@
     "publisher": "NASA Earth Observatory",
     "title": "The Blue Marble 2002",
     "url": "https://science.nasa.gov/earth/earth-observatory/the-blue-marble-true-color-global-imagery-at-1km-resolution/",
-    "supports": "Separate cloud imagery identified for comparison.",
-    "limit": "Old download unavailable. No cloud texture imported.",
+    "supports": "Cloud texture for the historical background from the current 2048 × 1024 NASA Science file.",
+    "limit": "Composite of two visible days and a thermal polar pass. No launch-date weather inference.",
     "reviewed": "2026-12-27"
   },
   {
@@ -789,6 +789,42 @@
     "url": "https://www.isro.gov.in/media_isro/pdf/LVM3-brochure.pdf#page=2",
     "supports": "Three motors each on the S200 nose and base, pitch-down separation and forward and aft connections.",
     "limit": "2014 LVM3-X only. Neither Gaganyaan motor geometry nor force history established.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A19",
+    "publisher": "Copernicus via Element 84",
+    "title": "TCI · west of Sriharikota · 19 May 2026",
+    "url": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_44PLA_20260519_0_L2A",
+    "supports": "44PLA regional backdrop, same pass as A08.",
+    "limit": "Exclude no-data strip and use only the local 80 m resampling.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A20",
+    "publisher": "Copernicus via Element 84",
+    "title": "TCI · southwest of Sriharikota · 19 May 2026",
+    "url": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_44PLV_20260519_0_L2A",
+    "supports": "44PLV regional backdrop and overlap check.",
+    "limit": "Residual cloud, mosaic only.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A21",
+    "publisher": "Copernicus via Element 84",
+    "title": "TCI · south of Sriharikota · 19 May 2026",
+    "url": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_44PMV_20260519_0_L2A",
+    "supports": "44PMV Bay of Bengal and coastline.",
+    "limit": "25.90% cloud in whole granule. Use the north portion for the backdrop.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A22",
+    "publisher": "Copernicus SentiWiki",
+    "title": "Glossary · True Colour Images",
+    "url": "https://sentiwiki.copernicus.eu/web/glossary",
+    "supports": "L2A TCI values 1–255 and saturation at 0.25 reflectance.",
+    "limit": "Capped colour display. Treat proportional mapping as a checked approximation.",
     "reviewed": "2026-12-27"
   }
 ]
