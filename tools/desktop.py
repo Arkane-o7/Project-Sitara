@@ -38,7 +38,7 @@ def main():
     parser.add_argument("--camera-test",action="store_true",help="measure tracking on both sides of every release")
     parser.add_argument("--directed",action="store_true",help="use the optional camera director")
     parser.add_argument("--offscreen",action="store_true",help="render unattended tests without a desktop window or display present")
-    parser.add_argument("--demo",choices=("visit","manual","hold","arc"),help="run an M1 controller demonstration in isolation")
+    parser.add_argument("--demo",choices=("visit","manual","hold","arc","watch"),help="run an M1 controller demonstration in isolation")
     parser.add_argument("--cadence",type=int,choices=(30,60,144),help="fixed input clock in Hz, independent of measured frame time")
     parser.add_argument("--measure",type=int,choices=(1,2,3),help="time a demonstration without requesting screenshots")
     parser.add_argument("--title-test",action="store_true",help="exercise title navigation, inspecting and resuming")
@@ -103,7 +103,7 @@ def main():
                 args.title_test,args.inspect,args.route,args.cabin,args.control,args.replay_test,args.track,
                 args.map_test,args.files_test,args.sound,args.survey,args.launch,args.build,args.materials)):
             parser.error("Run each demonstration separately from other tests.")
-        cadence=args.cadence or (60 if args.demo in ('manual','hold') else 30)
+        cadence=args.cadence or (60 if args.demo in ('manual','hold','watch') else 30)
         mode_name="run"+str(args.measure) if args.measure else "proof"
         out=OUT/f"{args.demo}-{cadence}-{'low' if args.low else 'high'}-{args.size}-{mode_name}"
     if args.packaged:

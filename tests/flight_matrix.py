@@ -7,11 +7,12 @@ import tempfile
 from demonstration import digest,load_rows,plan
 
 ROUTES={'visit':30,'manual':60,'hold':60,'arc':30}
+SUSTAINED={'watch':60}
 PRESETS={'high':'1920x1080','low':'1280x720'}
 
 
 def destination(root,route,preset,pass_id=0,cadence=None):
-    rate=cadence or ROUTES[route]
+    rate=cadence or (SUSTAINED[route] if route in SUSTAINED else ROUTES[route])
     shot='run'+str(pass_id) if pass_id else 'proof'
     return root/f'{route}-{rate}-{preset}-{PRESETS[preset]}-{shot}'
 
@@ -77,9 +78,9 @@ def compare(a,b,different_camera=False):
     return len(common)
 
 
-def matrix(root,measurements=False):
+def matrix(root,measurements=False,sustained=False):
     observed={}
-    for route,hz in ROUTES.items():
+    for route,hz in (SUSTAINED if sustained else ROUTES).items():
         base=destination(root,route,'high')
         observed[route]=proof(base,route)
         for preset in PRESETS:
@@ -89,6 +90,7 @@ def matrix(root,measurements=False):
                 n=compare(observed[route],proof(current,route))
                 assert (current/'final.sitara').read_bytes()==(base/'final.sitara').read_bytes(),current
                 print(route,hz,preset,number,n,'identical hashes and byte-identical tape')
+    if sustained:return observed
     shared=compare(observed['visit'],observed['manual'],True)
     print('Cinematic 30 / Manual 60',shared,'identical checkpoints and ordered events')
     first=destination(root,'visit','high')/'final.sitara'

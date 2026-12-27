@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Measured 30 packaged Mac flights, separated input and save costs from flight and added a six-minute orbital camera run. Caught one frame over 100 ms during a save. [Review](documentation/m1-performance.md).
+
 - Recorded the missing solar arrays, service structure discrepancy and capsule shoulder residuals. Added a calibrated-view comparison for both GLBs. [Review](documentation/m2-service-survey.md).
 
 - Added a flight-linked power, gas, thermal and humidity model with seasonal sunlight, crew demand, switchable loads, alarms, reserve power and a three-day independent comparison. [Review](documentation/m2-habitat.md).

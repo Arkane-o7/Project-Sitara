@@ -34,6 +34,15 @@ ARC=[
 
 
 def plan(route):
+    if route=='watch':
+        # Preserve the whole first visit through closing the map. Then
+        # deliberately leave warp and watch the live spacecraft for 360 s.
+        flight=plan('visit')[:-3]
+        start=flight[-1][0]
+        assert flight[-1][2]=='orbit'
+        end=start+360*20
+        return flight+[(start,'One','normalRate'),(start+180*20,'-','halfway'),
+                       (end,'-','endWatch'),(end,'F5','save'),(end,'U','-'),(end,'F6','report')]
     flight={'visit':VISIT,'manual':VISIT,'hold':HOLD,'arc':ARC}[route].copy()
     zero={'visit':2400,'manual':2400,'hold':1980,'arc':1260}[route]
     if route=='visit':
@@ -149,7 +158,7 @@ def check_controls(views,route,events):
     assert at('release')==int(s['report']['releaseTick'])==int(s['ignition']['tick'])
     assert s['ignition']['met']==0 and s['ignition']['firing']==3
     assert at('booster-release')==int(s['separation']['tick'])
-    if route in ('visit','manual'):
+    if route in ('visit','manual','watch'):
         for label,zone in [('walk','mount'),('underpass','threshold'),('lift','lift'),
                            ('return','lift'),('ride','lift'),('landing','lift'),
                            ('bridge','arm'),('hatch','hatch'),('seat','seated')]:
@@ -160,7 +169,7 @@ def check_controls(views,route,events):
         assert s['lift']['access']==s['return']['access']
         assert s['sealed']['access']['restraints']==7 and s['sealed']['access']['sealed']
         assert s['seat']['access']['manual']
-        if route=='visit':
+        if route in ('visit','watch'):
             for label,camera in [('movingArm',3),('umbilical',4),('ignition',2),('departure',2),
                                  ('aero',0),('core',7),('separation',7),('escape',0),('module',0)]:
                 assert ui[label]['directed'] and ui[label]['view']==camera,(label,ui[label])
@@ -173,6 +182,14 @@ def check_controls(views,route,events):
             assert s['booster']['parts'][0]['attached'] and not s['detached']['parts'][0]['attached']
             assert s['detached']['parts'][0]['landed'] is None
             assert int(s['fallback']['parts'][0]['landed'])<=int(s['fallback']['tick'])
+    if route=='watch':
+        for label in ('normalRate','halfway','endWatch'):
+            assert s[label]['phase']=='orbit' and s[label]['rate']==1
+            assert ui[label]['view']==0 and not ui[label]['map']
+        a,b=s['normalRate'],s['endWatch']
+        assert b['world']-a['world']==360 and a['mass']==b['mass']
+        assert math.dist(a['r'],b['r'])>2e6
+        assert at('orbit-certified')<=int(a['tick'])
     if route=='hold':
         assert at('hold')==at('vehicle-no-go')==640 and at('resume')==1240
         assert at('paused')==at('resumed')==780 and s['pause']==s['still']

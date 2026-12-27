@@ -48,6 +48,8 @@ To build the [standalone Development app](documentation/m1-director.md) locally,
 
 With native and WASM pilots built, package a fresh archive with `python3 tools/package_game.py --output artifacts/package/isolated`. Use `python3 tools/desktop.py --packaged --archive artifacts/package/isolated --demo visit --size 1920x1080` to watch the first visit start at the title, walk, inspect, board, fly and save a report in a separate test folder. Substitute `manual`, `hold` or `arc`. Use `--low --size 1280x720` on Low. Add `--offscreen` for unattended frame capture. The [flight checks](documentation/m1-demonstrations.md) include the controls, comparison method and evidence locations.
 
+For the [packaged timing protocol](documentation/m1-performance.md), add `watch` to the available demo routes. It follows the first visit through orbit, returns to 1× and tracks the spacecraft for six simulated minutes. Run the proof and timing commands with matching native, WASM and packaged builds. Each benchmark run writes to a separate local folder.
+
 ## Fly in the browser
 
 After preparing the web build below, run `npm --prefix web run preview`. Open [the live rehearsal](http://127.0.0.1:4173/flight.html) or [WebGL 2 Low](http://127.0.0.1:4173/flight.html?quality=low&backend=gl). WebAssembly runs on your machine. For a native comparison only, `npm --prefix web run flight` serves [the bridge](http://127.0.0.1:4174/flight.html) with one C++ process per active tab. The two ports have separate browser save slots. A model change can make earlier recordings incompatible. The browser identifies their pack and retains the previous recording under its model hash when saving a new flight. Earlier recordings require the matching build.

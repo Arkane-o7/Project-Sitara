@@ -14,12 +14,13 @@ import time
 from package_game import ARCHIVE,engine_root,verify
 from storage import ROOT,GB,TARGET,footprint,check_space
 sys.path.insert(0,str(ROOT/'tests'))
-from flight_matrix import ROUTES,PRESETS,compare,destination,matrix,proof
+from flight_matrix import ROUTES,SUSTAINED,PRESETS,compare,destination,matrix,proof
 from demonstration import load_rows
 
 
 def workload(row,views,release):
     previous=views[max(0,int(row['point'])-1)]['display']
+    if previous['label'] in ('normalRate','halfway'):return 'watch'
     if previous['inspect']:return 'inspection'
     if previous['desk']:return 'control'
     if previous['walk']:return 'walk'
@@ -98,26 +99,29 @@ def analyse(folder):
     return report
 
 
-def collect(root,measured):
+def collect(root,measured,sustained=False):
     profiles=[]
-    results=matrix(root,measured)
+    results=matrix(root,measured,sustained)
     for tier in PRESETS:
-        for route in ROUTES:
+        for route in results:
             for n in range(1,4) if measured else [0]:
                 folder=destination(root,route,tier,n)
                 report=analyse(folder)
                 verify_stats(report,PRESETS[tier])
+                if measured and sustained:
+                    watch=report['scenes']['watch']
+                    assert watch['seconds']>=60,watch
                 for label,values in {'active':report['active'],'startup':report['start'],
                         'actions':report['actions'],'session':report['allAfterOpening'],**report['scenes']}.items():
                     profiles.append({'tier':tier,'route':route,'pass':n,'scene':label,
                                      'load_s':report['load_s'],**values})
-    path=root/('measurements.csv' if measured else 'capture-costs.csv')
+    path=root/(('coast-' if sustained else '')+('measurements.csv' if measured else 'capture-costs.csv'))
     with path.open('w') as out:
         table=csv.DictWriter(out,fieldnames=list(profiles[0]))
         table.writeheader()
         table.writerows(profiles)
     for tier in PRESETS:
-        for route in ROUTES:
+        for route in results:
             subset=[r for r in profiles if r['tier']==tier and r['route']==route and r['scene']=='active']
             text=lambda key:','.join(f'{r[key]:.2f}' for r in subset)
             print(tier,route,'FPS',text('fps'),'median',text('median'),'p95',text('p95'),'p99',text('p99'),
@@ -150,12 +154,12 @@ def runtime_metadata(executable):
     return data
 
 
-def execute(archive,stage,existing,offscreen=False):
+def execute(archive,stage,existing,offscreen=False,sustained=False):
     root=ARCHIVE.parent/'checks'/archive.name
     if offscreen:root=root/'offscreen'
     root.mkdir(exist_ok=True,parents=True)
     if stage in ('compare','report'):
-        collect(root,stage=='report')
+        collect(root,stage=='report',sustained)
         return
     exe=verify(archive)
     allowance=(2 if stage=='proof' else 1)*GB
@@ -165,11 +169,11 @@ def execute(archive,stage,existing,offscreen=False):
     info=runtime_metadata(exe)
     info['offscreen']=offscreen
     trials=[(name,tier,number,hz) for number in ([0] if stage=='proof' else [1,2,3])
-            for tier in PRESETS for name,hz in ROUTES.items()]
+            for tier in PRESETS for name,hz in (SUSTAINED if sustained else ROUTES).items()]
     if stage=='proof':
-        trials.append(('visit','low',0,144))
+        if not sustained:trials.append(('visit','low',0,144))
     else:
-        matrix(root)
+        matrix(root,sustained=sustained)
     print(json.dumps(info),flush=True)
     for route,tier,number,hz in trials:
         folder=destination(root,route,tier,number,hz)
@@ -197,7 +201,7 @@ def execute(archive,stage,existing,offscreen=False):
         if number:compare(proof(destination(root,route,tier),route),proof(folder,route))
         marker.write_text(json.dumps(dict(info,completed=True,elapsed=time.monotonic()-start),indent=2)+'\n')
         print(folder.name,round(report['active']['fps'],1),'rendered FPS during flight samples',flush=True)
-    collect(root,stage=='time')
+    collect(root,stage=='time',sustained)
 
 
 if __name__=='__main__':
@@ -206,5 +210,6 @@ if __name__=='__main__':
     parser.add_argument('--archive',type=Path,default=ARCHIVE)
     parser.add_argument('--resume',action='store_true',help='keep validated runs of this executable')
     parser.add_argument('--offscreen',action='store_true',help='separate results with no display presentation')
+    parser.add_argument('--coast',action='store_true',help='run a sustained exterior pass after certification at 1x')
     args=parser.parse_args()
-    execute(args.archive.resolve(),args.stage,args.resume,args.offscreen)
+    execute(args.archive.resolve(),args.stage,args.resume,args.offscreen,args.coast)

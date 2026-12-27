@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M1 · Packaged flight timing and windowed regression
+
+Q03, Q09, Q24, Q32, Q33 and Q40. Ran `tools/flight_bench.py proof` and `time` with `--offscreen` then repeated with `--coast` on artifacts/package/isolated. Compared all 30 timed flights. `python3 tests/flight_matrix.py artifacts/package/checks/isolated/offscreen --measurements` and the flights-only frame report passed. Active budgets passed on M4 Max. Full `tools/frame_report.py` failed one 158.38 ms F5 action in Low coast run 2. Windowed manual Low and High plus hold Low matched their saved proofs. See artifacts/pass/report.log, watch.jpg and window.jpg. Windows, cold start, Ultra and Cinematic untested. [Verification](documentation/m1-performance.md).
+
 ## 2026-12-27 · M2 · Service module reference audit
 
 Q02, Q06, Q11, Q18, Q34, Q35, Q37 and Q40. Indexed G66–69. Inspected the packaged M1 transfer, the integrated optical view and the separation sequence. `python3 -W error tools/module_survey.py artifacts/arrays/original artifacts/arrays/before` detected absent arrays on both LODs as expected. Saved the camera, analysis and `before/edges.jpg` locally. `python3 tools/check_kit.py` passes 121 source entries. No imported imagery. Current top shoulder fit and stowage fail review. No release clearance. [Verification](documentation/m2-service-survey.md).
