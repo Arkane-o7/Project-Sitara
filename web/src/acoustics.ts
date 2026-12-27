@@ -17,11 +17,11 @@ export function listener(lib:EarLibrary){
   const buffer=lib.HEAPF64
   const params=new Float64Array(fields+buses)
   params.set(defaults,fields)
-  return (f:Snapshot,eye:V3,right:V3,cabin:number)=>{
+  return (f:Snapshot,eye:V3,right:V3,cabin:number,rate=f.rate)=>{
     const path=f.soundPath
     if(!path || path.length>83*6 || path.length%6)throw Error('Incompatible acoustic history')
     buffer[i]=f.world
-    buffer[i+1]=f.rate
+    buffer[i+1]=rate
     buffer[i+2]=f.releaseTick===null?-1:f.met
     buffer[i+3]=f.seed
     buffer[i+4]=f.airSetting

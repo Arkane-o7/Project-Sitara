@@ -171,13 +171,13 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     renderer.render(near,camera)
   }
   const eye=new T.Vector3(),axis=new T.Vector3()
-  function sound(f:Snapshot){
+  function sound(f:Snapshot,rate=f.rate){
     if(!model || cameras.mode==='map')return
     eye.copy(camera.position).sub(landscape.position)
     axis.set(1,0,0).applyQuaternion(camera.quaternion)
     const cabin=['seat','left','right'].includes(cameras.mode)
     return model.effects.listen(f,[eye.x,-eye.z,eye.y],[axis.x,-axis.z,axis.y],
-      cabin?(f.access.sealed?2:1):0)
+      cabin?(f.access.sealed?2:1):0,rate)
   }
   function position(id:string){return model?.m.objects.get(id)?.getWorldPosition(new T.Vector3()).toArray()}
   function connector(id:string,key:string){

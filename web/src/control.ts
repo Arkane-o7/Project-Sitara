@@ -142,7 +142,7 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
     const closed=f.phase==='scrub'
     const holdTime=r.heldSince===null?'':reading(f.world-Number(r.heldSince)/20,1)+' s'
     const clear=r.cleared||(count&&!r.manual)
-    write('job',dir?'Flight director':'Vehicle engineer')
+    write('job',(dir?'Flight director':'Vehicle engineer')+(f.cutoff===null?'':' · Test '+f.cutoff))
     write('clockT',time(f.met))
     write('clockUT',new Date((f.epoch+f.world)*1000).toISOString().slice(11,19)+' UTC')
     write('deskPause',f.paused?'Resume':'Pause')
@@ -262,5 +262,5 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
   }))button(id).onclick=()=>key(k)
   button('deskMenu').onclick=menu
   button('toOther').onclick=()=>key(station===2?'e':'d')
-  return {sync,key,leave,focus,visible:()=>!!saved}
+  return {sync,key,leave,focus,visible:()=>!!saved,parked:()=>saved}
 }

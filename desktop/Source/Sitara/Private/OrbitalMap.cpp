@@ -187,7 +187,7 @@ void ASitaraMode::MapCamera(const FQuat& SiteInv,const FVector& Center,FVector& 
     GetWorld()->GetFirstPlayerController()->GetViewportSize(W,H);
     const double Aspect=(W && H)?double(W)/H:16./9.;
     // Radius on screen is 35% of the window height in landscape.
-    Map.Focal=.35*FMath::Min(1.,Aspect*.77)*FMath::Sqrt(MapDistance*MapDistance-1.)*Map.Zoom;
+    Map.Focal=(Replay?.252:.35)*FMath::Min(1.,Aspect*.77)*FMath::Sqrt(MapDistance*MapDistance-1.)*Map.Zoom;
     Fov=2.*FMath::RadiansToDegrees(FMath::Atan(.5*Aspect/Map.Focal));
 }
 
@@ -340,7 +340,7 @@ void ASitaraHUD::DrawMap(ASitaraMode& Mode)
         for (int Dy:{A.Offset,-A.Offset,-46,46,-68,68}) for (int Side:{1,-1}) {
             const FVector2D End=A.Screen+FVector2D(Side*18,Dy);
             const double X=End.X-(Side<0?Width:0.),Y=End.Y-11;
-            if (X<266 || X+Width>W-272 || Y<80 || Y+24>H-100) continue;
+            if (X<266 || X+Width>W-272 || Y<80 || Y+24>H-(Mode.Replay?167:100)) continue;
             bool Collision=false;
             for (const auto& B:Map.Labels) {
                 if (X<B.X+B.W+4 && B.X<X+Width+4 && FMath::Abs(Y-B.Y)<27) Collision=true;
@@ -432,6 +432,11 @@ void ASitaraHUD::DrawMap(ASitaraMode& Mode)
     Box(X,47,368,4,FLinearColor(.06,.1,.14));
     if (Fraction>0) Box(X,47,Fraction*368,4,Ice);
     if (Failed) Text(X,71,F->GetStringField(TEXT("cause")),Warn,1.08f);
+    if (Mode.Replay) {
+        Text(32,H-208,TEXT("D   Target     G   Layers     W / S   Preview"),Mist);
+        Text(32,H-185,TEXT("L   Return to the camera"),Ice);
+        return;
+    }
     const float B=H-92;
     Box(16,B,W-32,78,Ink);
     const auto Key=[&](int XPos,FLinearColor C,const FString& Label) {

@@ -194,9 +194,17 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
     const room=wide?Math.min(w-480,h-144):small?Math.min(w*.93,h-(detail===2?296:detail===1?405:384)):
       Math.min(w-(w>980?540:425),h-260)
     radius=Math.max(56,room*.49)*zoom
-    focal=radius*Math.sqrt(D*D-1)
     cx=w*.5+(wide?18:0)
     cy=h*.5+(wide?0:small?detail===2?-30:detail===1?34:16:-8)
+    if(display.classList.contains('reviewing')&&!display.hidden){
+      const bottom=$('#timeline').getBoundingClientRect().top-10
+      const top=Math.max($('#acceptance').getBoundingClientRect().bottom,
+        small&&!wide?$('#mapNumbers').getBoundingClientRect().bottom:0)+10
+      if(wide)cx=(w+208)*.5
+      cy=(top+bottom)*.5
+      radius=Math.max(40,Math.min(room,bottom-top)*.483)*zoom
+    }
+    focal=radius*Math.sqrt(D*D-1)
     const cam=cameras.map
     cam.near=.1
     cam.clearViewOffset()
@@ -285,7 +293,7 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
     }
     ctx.font='550 12px "SFMono-Regular", Menlo, Consolas, monospace'
     ctx.textBaseline='middle'
-    const forbidden=['#mapNumbers','#passes','#mapNav','#acceptance','#hud header','#hud footer']
+    const forbidden=['#mapNumbers','#passes','#mapNav','#timeline','#acceptance','#hud header','#hud footer']
       .map(id=>$(id).getBoundingClientRect()).filter(r=>r.width)
     for(const item of pins.reverse()){
       const {xy:[x,y],colour,name,dy}=item
@@ -320,7 +328,7 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
     if(display.hidden||pane.hidden)return
     const p=plan(),f=pilot.state
     const signature=[f.tick,f.events,p?.target,f.model,yaw,tilt,zoom,layer,preview,detail,
-      innerWidth,innerHeight,devicePixelRatio].join('/')
+      innerWidth,innerHeight,devicePixelRatio,radius,cy].join('/')
     if(signature===last)return
     last=signature
     ratio=Math.min(devicePixelRatio,low?1:2)

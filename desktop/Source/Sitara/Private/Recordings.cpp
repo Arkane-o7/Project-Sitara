@@ -66,13 +66,25 @@ FString ASitaraMode::FlightFolder() const {
         FPaths::ProjectSavedDir()/TEXT("Screenshots")/TestLibrary;
 }
 
-bool ASitaraMode::WriteRecording(FString& Status) const {
-    const size_t Size=si_read(Session,SI_SAVE,0,nullptr,0);
+bool ASitaraMode::WriteRecording(FString& Status,const si_session* Original) const {
+    const si_session* Source=Original?Original:Session;
+    const size_t Size=si_read(Source,SI_SAVE,0,nullptr,0);
     Status=TEXT("Cannot read this flight. Earlier recordings are unchanged.");
     if (Size<2 || Size>RecordLimit+1) return false;
+    TSharedPtr<FJsonObject> Info=State;
+    if (Original) {
+        const auto Count=si_read(Source,SI_SNAPSHOT,0,nullptr,0);
+        if (!Count || Count>RecordLimit) return false;
+        TArray<char> Data;
+        Data.SetNumUninitialized(static_cast<int>(Count));
+        if (si_read(Source,SI_SNAPSHOT,0,Data.GetData(),Count)!=Count) return false;
+        Info.Reset();
+        const auto Reader=TJsonReaderFactory<>::Create(FString(UTF8_TO_TCHAR(Data.GetData())));
+        if (!FJsonSerializer::Deserialize(Reader,Info) || !Info) return false;
+    }
     TArray<uint8> Bytes;
     Bytes.SetNumUninitialized(static_cast<int32>(Size));
-    if (si_read(Session,SI_SAVE,0,reinterpret_cast<char*>(Bytes.GetData()),Size)!=Size) return false;
+    if (si_read(Source,SI_SAVE,0,reinterpret_cast<char*>(Bytes.GetData()),Size)!=Size) return false;
     Bytes.Pop(EAllowShrinking::No);
     IPlatformFile& Disk=FPlatformFileManager::Get().GetPlatformFile();
     const auto Folder=FlightFolder();
@@ -83,8 +95,8 @@ bool ASitaraMode::WriteRecording(FString& Status) const {
     const auto Now=FDateTime::UtcNow();
     const FString Stem=Folder/FString::Printf(TEXT("%s-%07d__%s__%.2f__%u__%s__%s"),
         *Now.ToString(TEXT("%Y-%m-%d %H-%M-%S")),int(Now.GetTicks()%10000000),
-        *State->GetStringField(TEXT("phase")),State->GetNumberField(TEXT("world")),
-        uint32(State->GetNumberField(TEXT("branch"))),*State->GetStringField(TEXT("model")).Left(12),
+        *Info->GetStringField(TEXT("phase")),Info->GetNumberField(TEXT("world")),
+        uint32(Info->GetNumberField(TEXT("branch"))),*Info->GetStringField(TEXT("model")).Left(12),
         *FGuid::NewGuid().ToString(EGuidFormats::Digits));
     const FString Part=Stem+TEXT(".pending"), Final=Stem+TEXT(".sitara");
     if (Disk.FileExists(*Part) || Disk.FileExists(*Final)) return false;
@@ -95,7 +107,7 @@ bool ASitaraMode::WriteRecording(FString& Status) const {
     TArray<uint8> Actual;
     if (!ReadBytes(Part,Actual) || Actual!=Bytes || !Disk.MoveFile(*Final,*Part)) return false;
     Status=FString::Printf(TEXT("Saved   /   %s   /   %.2f s range time"),
-        *State->GetStringField(TEXT("phase")),State->GetNumberField(TEXT("world")));
+        *Info->GetStringField(TEXT("phase")),Info->GetNumberField(TEXT("world")));
     return true;
 }
 
@@ -156,7 +168,7 @@ bool ASitaraMode::FileInput(APlayerController* PC) {
     }
     const bool Up=Hit(EKeys::Up)||Hit(EKeys::Gamepad_DPad_Up);
     const bool Down=Hit(EKeys::Down)||Hit(EKeys::Gamepad_DPad_Down);
-    const int Rows=Menu.Page==Page::Menu?6:Menu.Page==Page::Load?Menu.Names.Num():0;
+    const int Rows=Menu.Page==Page::Menu?7:Menu.Page==Page::Load?Menu.Names.Num():0;
     if (Rows && (Down||Up)) {
         Menu.Choice=(Menu.Choice+int(Down)-int(Up)+Rows)%Rows;
         Menu.Status.Reset();
@@ -168,8 +180,9 @@ bool ASitaraMode::FileInput(APlayerController* PC) {
             case 1: WriteRecording(Menu.Status);Menu.Choice=0;break;
             case 2: Menu.Browse(FlightFolder());break;
             case 3: Menu.Page=Page::Report;Menu.Status.Reset();break;
+            case 4: OpenReplay();break;
             default:
-                Menu.Page=Menu.Choice==4?Page::Restart:Page::HighArc;
+                Menu.Page=Menu.Choice==5?Page::Restart:Page::HighArc;
                 Menu.Status.Reset();
                 break;
         }
@@ -223,11 +236,12 @@ void ASitaraHUD::DrawFiles(ASitaraMode& Mode) {
     Text(545,22,TEXT("CLOCK SUSPENDED"),Ice);
     auto Option=[&](int Id,int Slot,const FString& Name,const FString& Key){
         const bool Selected=Id==Menu.Choice;
-        const float Top=111+Slot*41;
-        Rect(24,Top,712,39,Selected?FLinearColor(.145,.065,.028):Row);
-        if (Selected) Rect(24,Top,3,39,Orange);
-        Text(40,Top+10,Name,Selected?Orange:Paper,1.06);
-        Text(645,Top+10,Key,Selected?Paper:Blue);
+        const auto PageNow=Menu.Page;
+        const float Top=105+Slot*(PageNow==Page::Menu?36:45);
+        Rect(24,Top,712,34,Selected?FLinearColor(.145,.065,.028):Row);
+        if (Selected) Rect(24,Top,3,34,Orange);
+        Text(40,Top+7,Name,Selected?Orange:Paper,1.06);
+        Text(645,Top+7,Key,Selected?Paper:Blue);
     };
     const auto PageNow=Menu.Page;
     const bool Confirm=PageNow==Page::Restart || PageNow==Page::HighArc;
@@ -240,8 +254,9 @@ void ASitaraHUD::DrawFiles(ASitaraMode& Mode) {
         Option(1,1,TEXT("Save a new recording"),TEXT("F5"));
         Option(2,2,TEXT("Open a recording"),TEXT("F9"));
         Option(3,3,TEXT("Flight report"),TEXT("F6"));
-        Option(4,4,TEXT("Restart rehearsal"),TEXT(""));
-        Option(5,5,TEXT("Try a high, short ascent"),TEXT("Test"));
+        Option(4,4,TEXT("Replay this flight"),TEXT("F8"));
+        Option(5,5,TEXT("Restart rehearsal"),TEXT(""));
+        Option(6,6,TEXT("Try a high, short ascent"),TEXT("Test"));
         Text(30,364,TEXT("Saves keep the flight commands and clock. Choose a new camera after loading."),Blue);
     } else if (PageNow==Page::Report) {
         const auto Phase=F->GetStringField(TEXT("phase"));

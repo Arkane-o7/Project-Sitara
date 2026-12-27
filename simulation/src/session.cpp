@@ -235,7 +235,7 @@ Tick si_session::advance(Tick limit,std::uint32_t stop) {
             if (result!=SI_OK) f.mark("command-rejected",0,c.sequence);
         }
         state.control.step(f,state.access);
-        if (old!=f.phase || f.tick%ticks(300)==0) {
+        if (!playback && (old!=f.phase || f.tick%ticks(300)==0)) {
             if (checkpoints.size()>=48) checkpoints.pop_front();
             checkpoints.push_back({state,log.size()});
         }
@@ -245,16 +245,27 @@ Tick si_session::advance(Tick limit,std::uint32_t stop) {
     return f.tick;
 }
 
-bool si_session::seekFrom(const si_session& source,Tick target) {
-    if (target<0 || target>source.state.flight.tick) return false;
-    for (auto i=source.checkpoints.rbegin();i!=source.checkpoints.rend();++i) {
+bool si_session::seekFrom(const std::vector<Command>& input,
+                          const std::deque<Checkpoint>& snapshots,Tick target) {
+    // Use the cursor itself when advancing within the same checkpoint interval.
+    // Snapshots can precede commands issued on their tick, hence the log count.
+    if (state.flight.tick>target) {
+        const auto seed=state.flight.seed;
+        Live fresh;
+        fresh.flight.seed=fresh.random=seed;
+        fresh.control.acquire(fresh.flight,fresh.access);
+        state=std::move(fresh);
+        log.clear();
+    }
+    for (auto i=snapshots.rbegin();i!=snapshots.rend();++i) {
         if (i->state.flight.tick>target) continue;
+        if (i->state.flight.tick<=state.flight.tick) break;
         state=i->state;
-        log.assign(source.log.begin(),source.log.begin()+i->count);
+        log.assign(input.begin(),input.begin()+i->count);
         break;
     }
-    for (auto i=log.size();i<source.log.size();++i) {
-        const auto& c=source.log[i];
+    for (auto i=log.size();i<input.size();++i) {
+        const auto& c=input[i];
         if (c.issued>target) break;
         if (advance(c.issued,0)!=c.issued || send(c)!=SI_OK) return false;
     }

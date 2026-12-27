@@ -52,6 +52,11 @@ SI_EXPORT size_t si_read(const si_session* s,uint32_t section,uint32_t first,
     char* destination,size_t capacity);
 // Length excludes the trailing NUL. Failed loads leave the current session intact.
 SI_EXPORT int si_restore(si_session* s,const char* source,size_t bytes);
+// Replay cursors own the commands and checkpoints for the recorded interval.
+// Move only through si_seek. Read and close like other sessions, or use
+// si_branch to resume a new flight without modifying the original recording.
+SI_EXPORT si_session* si_replay_open(const si_session* source,int64_t tick);
+SI_EXPORT int si_seek(si_session* cursor,int64_t tick);
 SI_EXPORT si_session* si_branch(const si_session* s,int64_t tick,uint32_t branch);
 
 #ifdef __cplusplus

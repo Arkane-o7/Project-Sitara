@@ -1,4 +1,5 @@
 import './flight.css'
+import {Timeline} from './timeline'
 import './study.css'
 import {orbitalMap} from './orbital'
 import {missionControl} from './control'
@@ -81,7 +82,8 @@ async function start(){
     actions=actions.then(async()=>{await action()}).catch(notice)
     return actions
   }
-  const act=(name:Command,value=0)=>queue(()=>pilot.act(name,value))
+  const replay=new Timeline(pilot,queue)
+  const act=(name:Command,value=0)=>queue(()=>replay.active?Promise.resolve():pilot.act(name,value))
   const foot=walking(world.cameras,pilot,act)
   const desk=missionControl(world,pilot,act,foot.stop,menu,notice)
   const globe=orbitalMap(world.cameras,pilot,()=>{void queue(()=>pilot.run('read'))},message=>notice(message,'event'))
@@ -100,7 +102,10 @@ async function start(){
       noticeTick=undefined
     }
     if(onTitle||beginning)return
-    if(desk.sync(f))return
+    if(replay.active){if(desk.visible())desk.leave()}
+    else if(desk.sync(f))return
+    hud.classList.toggle('reviewing',replay.active)
+    for(const id of ['#timeline','#replayRate','#fork','#endReview'])hidden($(id),!replay.active)
     if(!inspecting)hud.hidden=!display
     const turning=world.cameras.mode==='map'
     if(turning)globe.update()
@@ -117,7 +122,7 @@ async function start(){
     cover.disabled=f.paused
     text('#openCover',a.sealed?'Open covers · O':'Close covers · O')
     const captions=$('#caption')
-    const parent=cabin&&matchMedia('(max-width:600px) and (orientation:portrait)').matches?$('#cabin'):hud
+    const parent=!replay.active&&cabin&&matchMedia('(max-width:600px) and (orientation:portrait)').matches?$('#cabin'):hud
     if(captions.parentElement!==parent)parent.append(captions)
     hidden($('#cabin'),!cabin)
     if(cabin){
@@ -133,6 +138,11 @@ async function start(){
     hidden($('#walk'),!(!walkingNow&&!f.boarded&&!turning))
     hidden($('#steps'),!walkingNow || !!f.access.direction || !a.sealed || f.paused)
     hidden($('#instruments'),walkingNow||cabin||turning)
+    hidden($('#testFlight'),f.cutoff===null)
+    if(f.cutoff!==null){
+      text('#trim',(f.pitchFaultDeg?f.pitchFaultDeg.toFixed(1)+'° · ':'')+'Cutoff T+')
+      text('#cut',f.cutoff+' s')
+    }
     text('#met',time(f.met))
     text('#phase',f.paused?'Paused':f.hold?'Hold':f.phase==='qualifying'?'Orbit check':f.phase)
     text('#pause',f.paused?'▶':'Ⅱ')
@@ -162,6 +172,7 @@ async function start(){
     }
     const event=Array.from(pilot.events).reverse().find(e=>e.kind!=='role-changed'&&e.kind!=='rate-requested'&&e.kind!=='paused'&&e.kind!=='resumed')
     text('#cue',event && f.world-Number(event.tick)/20<15?label(event):'')
+    replay.refresh()
   }
   addEventListener('resize',refresh)
   pilot.onchange=(reply,seek)=>{
@@ -169,29 +180,34 @@ async function start(){
     if(reply.forecastError)notice(reply.forecastError)
     refresh()
   }
-  function setCamera(name:CameraName) {
+  function setCamera(name:CameraName,restore?:{yaw:number,tilt:number,zoom:number}) {
     foot.stop()
     const from=world.cameras.mode
     if(from!=='map'&&name==='map')globe.enter(from)
     if(name!=='map'&&pilot.mapBody!==null)globe.leave()
     camera.value=name
     world.set(name)
+    if(restore){
+      const {yaw,tilt,zoom}=restore
+      Object.assign(world.cameras,{yaw,tilt,zoom})
+    }
     refresh()
   }
+  let drawnWidth=innerWidth,drawnHeight=innerHeight
   function draw(){
     if(pilot.state.met>60 && serviceView(world.cameras.mode))setCamera('director')
     if(pilot.state.boarded && world.cameras.mode==='walk') setCamera(pilot.state.access.manual?'seat':'director')
     world.draw(pilot.state,onTitle,elapsed,inspecting)
     if(!onTitle&&!inspecting&&world.cameras.mode==='map')globe.render()
-    if(!onTitle)audio.send(inspecting?undefined:world.sound(pilot.state))
-    if(inspecting)study?.draw(pilot.state)
+    if(!onTitle)audio.send(inspecting?undefined:world.sound(pilot.state,replay.active?replay.rate:pilot.state.rate))
+    if(inspecting)study?.draw(pilot.state,replay.active)
     if(!onTitle && !desk.visible() && world.cameras.mode!==camera.value) {
       camera.value=world.cameras.mode
       refresh()
       notice('Tracking ended at the surface. Following the crew.','event')
     }
   }
-  async function begin(record?:string|null){
+  async function begin(record?:string|null,exercise=false){
     if(beginning)return
     beginning=true
     void audio.enable()
@@ -204,7 +220,13 @@ async function start(){
         if(pack && pack!==pilot.state.model)throw Error('This flight needs model '+pack.slice(0,12)+'. The earlier recording is preserved.')
         await pilot.run('restore '+record)
       }
-      else if(!onTitle || pilot.state.tick!=='0' || pilot.state.sequence>0)await pilot.run('reset')
+      else if(!onTitle || pilot.state.tick!=='0' || pilot.state.sequence>0){
+        await pilot.run('reset')
+        if(exercise){
+          await pilot.act('pitch',7.7)
+          await pilot.act('cutoff',680)
+        }
+      }
       $('#notice').hidden=true
       display=true;onTitle=false;fraction=manualTicks=0;previous=performance.now()
       home.hidden=true
@@ -248,6 +270,7 @@ async function start(){
     $('#close').focus()
   }
   function menu(){
+    if(replay.active){replay.playing=false;replay.refresh();branchPanel();return}
     open('Flight menu')
     paragraph('Gaganyaan · '+driver+' · '+world.backend+' · '+(low?'Low':'High'))
     paragraph('The clock keeps its current setting while this menu is open. Use Space to pause before opening it.')
@@ -269,6 +292,12 @@ async function start(){
         close()
         act('cutoff',550)
       },confirmFault)
+    option('High arc exercise',()=>{
+      open('High arc exercise')
+      paragraph('This test replaces the unsaved flight. A +7.7° pitch trim bias and an early upper-stage cutoff at T+680 s can carry the stack above 400 km on a path that intersects Earth.')
+      option('Start high arc exercise',()=>{close();queue(()=>begin(null,true))},true)
+      option('Cancel',close)
+    })
     option('Restart…',()=>{
       open('Start again?')
       paragraph('Unsaved changes will be lost. The saved flight stays on this device.')
@@ -283,7 +312,7 @@ async function start(){
     paragraph('K switches between your camera and the rehearsal control desk. As director, poll with P and authorize with Enter. Use E for vehicle, N for NO GO and R to review a newer sample. Switch back with D, repeat the poll and use H to release. F holds the graph for the arrow keys. This training station uses an assumed receiver, data delay and wind limit.')
     paragraph('Use I for live inspection. Select a stage or press A/D, then 1–5 to change view. W/S moves the plane, X/Y/Z snaps, F flips it and Shift + arrows tilts it. Press Q to choose a layer, G to filter it and I to return. The mission clock keeps its current setting.')
     paragraph('J looks across the launch table. G cycles three virtual views of the crew bridge, cryogenic arm and ground leads until T+60. The arm sequence, release times and lower cable returns are illustrative. Crew and service arms must both clear before ignition.')
-    paragraph('M mutes the sound. F7 opens the mix and captions. Space pauses the world. H holds or releases the count. C changes cameras. Y cycles the virtual flight mounts. Look down from the cryogenic stage, or ride either booster. These lenses stay fixed to the hardware. Use C to follow the crew again. Drag or use the arrow keys to orbit. Use + or − to zoom, Home to reset, 4 for the map, L for the log and U to hide or show the display. Escape opens the menu.')
+    paragraph('M mutes the sound. F7 opens the mix and captions. Space pauses the world. H holds or releases the count. C changes cameras. Y cycles the virtual flight mounts. Look down from the cryogenic stage, or ride either booster. These lenses stay fixed to the hardware. Use C to follow the crew again. Drag or use the arrow keys to orbit. Use + or − to zoom, Home to reset, 4 for the map, L for the log, F8 to review the flight and U to hide or show the display. Escape opens the menu.')
     paragraph('On the map use D for an airborne part and G to cycle the ground track and inertial path. Pinch to zoom. Drag the time slider or use W/S to preview a coast without future thrust or staging. Home follows the vehicle again. Station times use the geometric horizon alone.')
     paragraph('The clock and flight dynamics run at 20 Hz. Time acceleration slows near critical events. A full engine-off turn with both apsides between 380 and 420 km is required for this rehearsal.')
     paragraph('Earth imagery by NASA Earth Observatory, Reto Stöckli, Robert Simmon and the Black Marble team. Contains modified Copernicus Sentinel data 2026. Cloud patterns and illumination are illustrative. Independent project with no agency endorsement.')
@@ -292,9 +321,84 @@ async function start(){
       link.href=path;link.target='_blank';link.rel='noopener';link.textContent=title;body.append(link)
     }
   }
+  function secureParent(source:string){
+    const parent=slot+'.parent',old=localStorage.getItem(parent)
+    if(old&&old!==source){
+      const archive=parent+'.'+Date.now()
+      if(localStorage.getItem(archive))throw Error('Earlier recording exists. No changes made.')
+      localStorage.setItem(archive,old)
+    }
+    saveLocal(parent,source)
+    const id=Math.max(Number(localStorage.getItem(slot+'.branch'))||1,pilot.state.branch)+1
+    localStorage.setItem(slot+'.branch',String(id))
+    return id
+  }
+  let previousShot:{name:CameraName,yaw:number,tilt:number,zoom:number,hud:boolean}|undefined
+  function review(){
+    if(replay.pending)return
+    if(drawer.open)close()
+    if(inspecting)leaveStudy()
+    foot.stop()
+    queue(async()=>{
+      if(replay.active){
+        await replay.finish()
+        display=previousShot?.hud??true
+        setCamera(previousShot?.name??'director',previousShot)
+        previousShot=undefined
+      }else{
+        const {mode,yaw,tilt,zoom}=desk.parked()??world.cameras
+        previousShot={name:mode,yaw,tilt,zoom,hud:display}
+        await replay.start()
+        display=true
+        refresh()
+      }
+      previous=performance.now()
+      draw()
+      if(!desk.visible())canvas.focus({preventScroll:true})
+    })
+  }
+  function branchPanel(){
+    replay.playing=false
+    replay.refresh()
+    open('Replay')
+    paragraph('The original flight stays on this device. A new branch starts from '+time(pilot.state.met)+' and keeps all earlier decisions.')
+    const branch=(cut:boolean)=>queue(async()=>{
+      await replay.branch(secureParent,cut)
+      close()
+      previousShot=undefined
+      setCamera('director')
+      previous=performance.now()
+      draw()
+    })
+    option('Fly from here',()=>branch(false))
+    const f=pilot.state
+    if(f.met<550&&!f.paused&&f.cutoff==null&&!['failed','scrub'].includes(f.phase))
+      option('Branch with cutoff at T+550 s',()=>branch(true),true)
+    option('Cancel',close)
+    option('Return to original flight',review)
+    paragraph('Use the play button or Space. Page Up and Page Down move between events. Comma or period moves one tick. Brackets move one second. Switch cameras or inspect the recorded vehicle. F8 returns to flight.')
+  }
+  $('#endReview').onclick=review
+  $('#fork').onclick=branchPanel
   function log(){
     open('Flight log')
     const f=pilot.state
+    option('Replay this flight',review)
+    if(f.releaseTick!==null) {
+      const result=f.phase==='failed'?(f.intersects?'Insertion failed. The path intersects Earth. Height alone cannot establish orbit.':f.cause.replaceAll('-',' ')):
+        f.phase==='orbit'?'Orbit verified.':'Orbit qualification pending.'
+      paragraph(result+' Both apsides must stay between 380 and 420 km for a full unpowered turn.')
+      const dl=document.createElement('dl')
+      dl.className='readout'
+      const km=(n:number|null)=>n==null?'Unbound':(n*.001).toFixed(3)+' km'
+      for(const [name,value] of [['Height · sphere',km(f.altitude)],['Speed · inertial',f.speed.toFixed(1)+' m/s'],
+        ['Perigee',km(f.perigee)],['Apogee',km(f.apogee)],['Quiet turns',f.turns.toFixed(6)],['Branch',String(f.branch)]]){
+        const pair=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd')
+        dt.textContent=name;dd.textContent=value;pair.append(dt,dd);dl.append(pair)
+      }
+      body.append(dl)
+    }
+    if(f.cutoff!==null)paragraph('Instructor test · '+f.pitchFaultDeg.toFixed(1)+'° pitch bias · Commanded cutoff T+'+f.cutoff+' s')
     paragraph('Range time in seconds · '+pilot.events.length+' events · branch '+f.branch)
     const list=document.createElement('ul')
     for(const e of pilot.events.slice().reverse()){
@@ -312,9 +416,8 @@ async function start(){
     if(Number(f.tick)>100)option('Branch 5 seconds earlier',()=>queue(async()=>{
       const old=(await pilot.run('save')).save
       if(!old)throw Error('Could not preserve the original flight')
-      saveLocal(slot+'.parent',old)
-      const now=pilot.state
-      await pilot.run('branch '+(BigInt(now.tick)-100n)+' '+(now.branch+1))
+      const sibling=secureParent(old)
+      await pilot.run('branch '+(BigInt(pilot.state.tick)-100n)+' '+sibling)
       close()
     }))
     if(localStorage.getItem(slot+'.parent'))option('Return to original branch',()=>queue(async()=>{
@@ -329,7 +432,10 @@ async function start(){
   $('#about').onclick=about
   $('#log').onclick=log
   $('#close').onclick=close
-  const pause=()=>{foot.stop();act(pilot.state.paused?'resume':'pause')}
+  const pause=()=>{
+    if(replay.active){if(!inspecting)replay.toggle();return}
+    foot.stop();act(pilot.state.paused?'resume':'pause')
+  }
   $('#pause').onclick=pause
   function leaveStudy(){
     study?.hide()
@@ -341,6 +447,7 @@ async function start(){
     draw()
   }
   function inspect(){
+    replay.playing=false
     foot.stop()
     return queue(async()=>{
       if(inspecting||onTitle)return
@@ -376,6 +483,15 @@ async function start(){
     if(inspecting){study?.key(e);return}
     if(e.repeat)return
     const key=e.key.toLowerCase()
+    if(key==='f8'){e.preventDefault();review();return}
+    if(replay.active){
+      if(e.target instanceof HTMLSelectElement || (e.target instanceof HTMLButtonElement && (key==='enter'||key===' ')))return
+      if(e.target instanceof HTMLInputElement&&['home','end','arrowleft','arrowright'].includes(key))return
+      if(replay.key(key,e.shiftKey)){e.preventDefault();return}
+      if(key==='escape'){e.preventDefault();review();return}
+      if(key==='enter'||key==='n'){e.preventDefault();branchPanel();return}
+      if(!['c','u','4','i','g','z','x','y','j','s','w','d'].includes(key))return
+    }
     if(desk.visible()||key==='k'){
       if(e.target instanceof HTMLSelectElement && key!=='k' && key!=='escape' ||
          e.target instanceof HTMLButtonElement && (key==='enter'||key===' '))return
@@ -392,7 +508,7 @@ async function start(){
       return
     }
     if(world.cameras.mode==='map'&&globe.key(key)){e.preventDefault();return}
-    if(foot.press(key)){e.preventDefault();return}
+    if(!replay.active&&foot.press(key)){e.preventDefault();return}
     if(key==='v'&&!pilot.state.boarded){setCamera(world.cameras.mode==='walk'?'director':'walk');canvas.focus()}
     else if(key===' '){e.preventDefault();pause()}
     else if(key==='o'){foot.stop();act('hatch')}
@@ -421,7 +537,8 @@ async function start(){
   })
   document.addEventListener('visibilitychange',()=>{
     previous=performance.now()
-    if(document.hidden && !onTitle && !pilot.state.paused && !manual)pause()
+    if(document.hidden&&replay.active){replay.playing=false;replay.refresh()}
+    else if(document.hidden && !onTitle && !pilot.state.paused && !manual)pause()
   })
   addEventListener('pagehide',()=>{audio.close();pilot.close()},{once:true})
   text('#build',driver+' · '+world.backend)
@@ -434,8 +551,15 @@ async function start(){
     previous=now
     if(onTitle && motion)elapsed+=seconds
     const f=pilot.state
-    if(!onTitle)foot.drive()
-    if(!onTitle && !beginning && !manual && f.rate>0 && !document.hidden){
+    if(!onTitle&&!replay.active)foot.drive()
+    if(replay.active && !document.hidden && replay.playing && !inspecting){
+      if(busy)replay.accrue(seconds*1000)
+      else{
+        busy=true
+        replay.step(seconds*1000).catch(notice).finally(()=>{busy=false})
+      }
+    }
+    if(!onTitle && !beginning && !manual && !replay.active && !replay.pending && f.rate>0 && !document.hidden){
       // Store unused wall seconds. If a critical event interrupts a large
       // request, its remainder will be paid at the new effective rate.
       fraction+=seconds
@@ -463,9 +587,17 @@ async function start(){
     }})
   }
   window.advanceTime=async ms=>{
-    foot.drive()
+    // Let the new viewport reach the compositor before submitting an offline
+    // frame. The normal clock already runs in requestAnimationFrame.
+    if(drawnWidth!==innerWidth||drawnHeight!==innerHeight){
+      drawnWidth=innerWidth;drawnHeight=innerHeight
+      await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()))
+      world.resize()
+    }
+    if(!replay.active)foot.drive()
     await actions
-    if(!onTitle && ms>0 && !pilot.state.paused){
+    if(replay.active&&!inspecting&&ms>0)await replay.step(ms)
+    if(!onTitle && ms>0 && !replay.active && !pilot.state.paused){
       manualTicks+=ms/50
       const ticks=Math.floor(manualTicks+1e-9)
       manualTicks-=ticks
@@ -476,6 +608,7 @@ async function start(){
   }
   window.render_game_to_text=()=>JSON.stringify({
     state:pilot.state,backend:world.backend,driver,mode:onTitle?'title':world.cameras.mode,
+    replay:replay.report(),
     map:options.has('probe')&&world.cameras.mode==='map'?globe.report():null,
     study:inspecting?study?.report():null,plume:options.has("probe")?world.plume():undefined,
     reading:flightView(world.cameras.mode)?separation(pilot.state,carrier(world.cameras.mode,pilot.state)):null,

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Replay and navigate the actual flight in both clients. Change cameras, inspect a release, preserve the original and try a cutoff branch. Added the high arc exercise and report to the browser. [Review](documentation/m1-replay.md).
+
 - Use U on Mac for immutable local recordings, loading, a flight report, restart and the high-arc instructor exercise. Reserve F5 and F9 in the development game [Review](documentation/m1-recordings.md).
 
 - Press 4 for the live browser globe, preview a coast, follow a detached part, pinch to zoom and check geometric station passes. Render the flight atmosphere and cloud layer at map scale [Review](documentation/m1-map-web.md).

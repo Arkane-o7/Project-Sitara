@@ -18,7 +18,7 @@ const labels:Record<string,string>={
   'upper-cutoff':'Upper stage shutdown','module-release':'Orbital module released',coasting:'Transfer coast',
   'service-start':'Circularization burn','service-cutoff':'Service engines off','coast-test':'Coast test started',
   'orbit-certified':'Orbit verified','early-cutoff':'Early upper-stage cutoff','surface-intersection':'Orbit intersects Earth',
-  'cutoff-armed':'Upper-stage cutoff scheduled','rate-requested':'Time rate set',paused:'World paused',resumed:'World running'
+  'pitch-fault':'Instructor pitch bias armed','cutoff-armed':'Upper-stage cutoff scheduled','rate-requested':'Time rate set',paused:'World paused',resumed:'World running'
 }
 export const stations=['Crew','Vehicle','Interfaces','Weather','Telemetry']
 export function label(e:Pick<FlightEvent,'kind'|'value'>){

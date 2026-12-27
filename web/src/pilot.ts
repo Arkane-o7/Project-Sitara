@@ -20,7 +20,7 @@ export interface Snapshot extends Rigid {
   phase:'pad'|'countdown'|'ascent'|'transfer'|'circularizing'|'qualifying'|'orbit'|'failed'|'scrub'
   cause:string;epoch:number;world:number;met:number;countdown:number;paused:boolean;hold:boolean
   rate:number;requested:number;limit:number;boarded:boolean;checked:boolean;polled:boolean;arm:number;umbilical:number;plug:number
-  role:number;crew:number;authority:number;cutoff:number|null
+  role:number;crew:number;authority:number;cutoff:number|null;pitchFaultDeg:number
   access:{feet:V3;heading:number;direction:number;gate:number;zone:string
     door:number;sealed:boolean;inner:V3;outer:V3;travel:number;restraints:number;assist:number;manual:boolean}
   frame:'ECI-epoch';radius:number;rotation:number;site:Quat;origin:V3
@@ -42,9 +42,9 @@ export type Forecast={
   periDirection:V3|null;sites:{name:string;normal:V3;height:number;visible:boolean}[]
   windows:[number,number,number][];path:number[];history:number[]
 }
-export type Reply={result:number;message:string;state:Snapshot;events:FlightEvent[];save?:string;forecast?:Forecast;forecastError?:string}
+export type Reply={result:number;message:string;state:Snapshot;events:FlightEvent[];save?:string;forecast?:Forecast;forecastError?:string;replayEnd?:string}
 export const actions={
-  board:1,ready:2,count:3,hold:4,release:5,scrub:6,pause:7,resume:8,rate:9,cutoff:10,role:11,crew:13,walk:14,use:15,hatch:16,belt:17,poll:18,report:19
+  board:1,ready:2,count:3,hold:4,release:5,scrub:6,pause:7,resume:8,rate:9,cutoff:10,role:11,crew:13,walk:14,use:15,hatch:16,belt:17,poll:18,report:19,pitch:20
 } as const
 export type Command=keyof typeof actions
 
@@ -72,14 +72,14 @@ export class Pilot {
       this.waiting.clear()
     }
   }
-  run(line:string|(()=>string)):Promise<Reply> {
+  run(line:string|(()=>string),continuous=false):Promise<Reply> {
     const request=async()=>{
       const id=this.next++, text=typeof line==='string'?line:line()
       const reply=await new Promise<Reply>((resolve,reject)=>{
         this.waiting.set(id,{resolve,reject})
         this.worker.postMessage({id,line:text,native:this.native,mapBody:this.mapBody})
       })
-      const seek=/^(reset|restore|branch)\b/.test(text) && !reply.result
+      const seek=/^(reset|restore|branch|seek|live)\b/.test(text) && !reply.result
       if(seek)this.events=[]
       if(reply.state.schema!==1 || !Array.isArray(reply.state.range?.plot) || !Array.isArray(reply.state.soundPath) || reply.state.padWind?.length!==3 || !Number.isFinite(reply.state.padSound) || !Number.isFinite(reply.state.umbilical) || !Number.isFinite(reply.state.plug) || reply.state.frame!=='ECI-epoch' ||
          this.events.length+reply.events.length!==reply.state.events) throw Error('Incompatible flight data or missing event')
@@ -87,7 +87,7 @@ export class Pilot {
       const p=reply.forecast
       this.forecast=p&&p.tick===reply.state.tick&&p.events===reply.state.events&&p.model===reply.state.model?p:undefined
       this.events.push(...reply.events)
-      this.onchange(reply,seek)
+      this.onchange(reply,seek&&!continuous)
       if(reply.result)throw Error(reply.message)
       return reply
     }
@@ -98,7 +98,7 @@ export class Pilot {
   act(key:Command,value=0) {
     return this.run(()=>{
       const f=this.state
-      const actor=key==='cutoff'?5:f.role, target=key==='cutoff'?2:
+      const actor=key==='cutoff'||key==='pitch'?5:f.role, target=key==='cutoff'?2:key==='pitch'?3:
         ['pause','resume','rate'].includes(key)?4:key==='walk'||key==='use'?5:
         ['role','poll','report','count','release','hold','scrub'].includes(key)?3:1
       return ['cmd',f.tick,f.sequence+1,actor,target,actions[key],value].join(' ')

@@ -19,6 +19,7 @@ struct FSitaraStudy;
 struct FSitaraPlume;
 struct FSitaraMap;
 struct FSitaraFiles;
+struct FSitaraReplay;
 class FJsonObject;
 
 UCLASS()
@@ -47,6 +48,8 @@ public:
     TSharedPtr<FSitaraStudy> Study;
     TSharedPtr<FSitaraMap> Globe;
     TSharedPtr<FSitaraFiles> Files;
+    TSharedPtr<FSitaraReplay> Replay;
+    double ObserverRate() const;
     bool InStudy() const;
     bool bMuted=false, bCaptions=true, bMixOpen=false;
     int32 MixRow=0;
@@ -124,10 +127,19 @@ private:
     bool bTrackProof=false;
     bool bMapProof=false;
     FString TestLibrary;
+    bool bReplayProof=false;
+    void ExerciseReplay();
+    void OpenReplay();
+    void CloseReplay();
+    bool ReplayInput(APlayerController* PC,float Seconds);
+    void SetReplayMouse(bool Enable);
+    void SeekReplay(int64 Target,bool bJump);
+    void ForkReplay();
+    void PlayReplay(double Seconds);
     bool bResetReceiver=false;
     bool FileInput(APlayerController* PC);
     FString FlightFolder() const;
-    bool WriteRecording(FString& Status) const;
+    bool WriteRecording(FString& Status,const si_session* Original=nullptr) const;
     void ReplaceFlight(si_session* Next);
     void ExerciseFiles();
     bool MapInput(APlayerController* PC,float Seconds);
@@ -171,4 +183,5 @@ public:
     void DrawDesk(ASitaraMode& Mode);
     void DrawMap(ASitaraMode& Mode);
     void DrawFiles(ASitaraMode& Mode);
+    void DrawReplay(ASitaraMode& Mode);
 };

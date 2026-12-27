@@ -36,7 +36,7 @@ FString ClockText(double Time) {
 }
 
 bool ASitaraMode::AtDesk() const {
-    if (!State) return false;
+    if (Replay || !State) return false;
     const int Job=int(State->GetNumberField(TEXT("role")));
     return Job==SI_DIRECTOR || Job==SI_ENGINEER;
 }

@@ -360,14 +360,15 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
     $('#telemetryPart').append(line)
     return number
   })
-  function readings(){
+  function readings(replay:boolean){
     const part=state.parts.find(p=>p.id===pose.id)
     const current=state.parts.filter(p=>p.attached)
     mass=part?.mass??state.mass
     store=part?.propellant??current.reduce((sum,p)=>sum+p.propellant,0)
     flow=part?.flow??current.reduce((sum,p)=>sum+p.flow,0)
-    nodeText('#studyClock',time(state.met)+' · '+(state.paused?'Paused':state.hold?'Hold':'Live'))
+    nodeText('#studyClock',time(state.met)+' · '+(replay?'Replay':state.paused?'Paused':state.hold?'Hold':'Live'))
     nodeText('#statusPart',!part?'Attached assembly':part.attached?'Attached':part.landed===null?'Detached':'Surface contact')
+    $('#studyPause').hidden=replay
     nodeText('#studyPause',state.paused?'Resume':'Pause')
     if(showingJets()&&part){
       const nose=pose.bank==='nose'
@@ -379,12 +380,12 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
       if(metrics[i].textContent!==s)metrics[i].textContent=s
     })
   }
-  function draw(f:Snapshot){
+  function draw(f:Snapshot,replay=false){
     state=f
     const next=[state.attached,...state.access.inner,...state.access.outer,...state.parts.map(p=>p.landed)].join('/')
     if(revision!==next){revision=next;dirty=true;if(pose.id==='stack')pendingFrame=true}
     if(dirty)geometry()
-    readings()
+    readings(replay)
     controls.update()
     camera.near=clamp(controls.getDistance()*.019,.005,3)
     camera.updateProjectionMatrix()

@@ -6,6 +6,7 @@
 #include <string>
 #include <string_view>
 #include <deque>
+#include <memory>
 
 namespace sitara {
 constexpr Tick maxTick=ticks(604800); // initial one-week recorder window
@@ -44,17 +45,24 @@ struct Checkpoint {
     Live state;
     std::size_t count;
 };
+struct Recording {
+    std::vector<Command> input;
+    std::deque<Checkpoint> snapshots;
+    Tick end;
+};
 }
 
 struct si_session {
     sitara::Live state;
     std::vector<sitara::Command> log;
     std::deque<sitara::Checkpoint> checkpoints;
+    std::unique_ptr<const sitara::Recording> playback;
     std::uint32_t run, branch;
     si_session(std::uint32_t seed,std::uint32_t run,std::uint32_t branch=1);
     int send(sitara::Command command);
     sitara::Tick advance(sitara::Tick limit,std::uint32_t stop);
-    bool seekFrom(const si_session& source,sitara::Tick tick);
+    bool seekFrom(const std::vector<sitara::Command>& input,
+                  const std::deque<sitara::Checkpoint>& snapshots,sitara::Tick tick);
     std::string save() const;
     int restore(std::string_view data);
     std::string read(std::uint32_t section,std::uint32_t first) const;

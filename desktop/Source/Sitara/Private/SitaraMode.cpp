@@ -91,6 +91,7 @@ void ASitaraMode::StartPlay()
             return;
         }
     }
+    bReplayProof=!TestLibrary.IsEmpty() && FParse::Param(FCommandLine::Get(),TEXT("SitaraReplayTest"));
     bMapProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraMapTest"));
     bTrackProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraTrackTest"));
     bDeskProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraControlTest"));
@@ -169,6 +170,7 @@ void ASitaraMode::Sync()
         return;
     }
     const auto Count=si_event_count(Session);
+    if (Replay) LastEvent=Count;
     if (Count!=LastEvent)
     {
         UE_LOG(LogTemp,Display,TEXT("SITARA events=%s"),*Read(Session,SI_EVENTS,LastEvent));
@@ -178,7 +180,7 @@ void ASitaraMode::Sync()
 
 bool ASitaraMode::Issue(uint32 Action,double Value)
 {
-    if (!Session || !State) return false;
+    if (!Session || !State || Replay) return false;
     const bool Fault=Action==SI_CUTOFF || Action==SI_PITCH_FAULT;
     const bool Clock=Action==SI_RATE || Action==SI_PAUSE || Action==SI_RESUME;
     const bool Local=Action==SI_WALK || Action==SI_USE;
@@ -211,6 +213,7 @@ bool ASitaraMode::Issue(uint32 Action,double Value)
 
 void ASitaraMode::EndPlay(const EEndPlayReason::Type Reason)
 {
+    Replay.Reset();
     Study.Reset();
     Globe.Reset();
     Plume.Reset();
@@ -372,12 +375,16 @@ void ASitaraMode::Input(float Seconds)
 {
     auto* PC=GetWorld()->GetFirstPlayerController();
     if (!PC) return;
-    if (FileInput(PC)) return;
+    if (ReplayInput(PC,Seconds)) return;
+    if (!Replay && FileInput(PC)) return;
     if (MixInput(PC)) return;
-    if (!Study && !Globe && DeskInput(PC)) return;
+    if (!Replay && !Study && !Globe && DeskInput(PC)) return;
     if (PC->WasInputKeyJustPressed(EKeys::I) || PC->WasInputKeyJustPressed(EKeys::Gamepad_Special_Left)) {
         ToggleStudy();
-        if (!Study) return;
+        if (!Study) {
+            if (Replay) SetReplayMouse(true);
+            return;
+        }
     }
     if (Study) {Study->Input(*this,PC,Seconds); return;}
     if (MapInput(PC,Seconds)) return;
@@ -457,6 +464,7 @@ void ASitaraMode::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     if (!Session || !State) return;
+    if (bReplayProof) { ExerciseReplay(); return; }
     if (!TestLibrary.IsEmpty()) { ExerciseFiles(); return; }
     if (bMapProof) { ExerciseMap(); return; }
     if (bTrackProof) { ExerciseTrack(); return; }
@@ -468,9 +476,10 @@ void ASitaraMode::Tick(float DeltaSeconds)
     if (bKeys) ExerciseControls();
     if (bDeskProof) {ExerciseDesk(); DeltaSeconds=.05f;}
     if (bWalkProof) { ExerciseRoute(); DeltaSeconds=.05f; }
-    const bool WasBrowsing=Files.IsValid();
+    const bool WasBrowsing=Files.IsValid() || Replay.IsValid();
     Input(DeltaSeconds);
-    if (Files || WasBrowsing) { Present(); return; }
+    if (Replay && !Study) PlayReplay(DeltaSeconds);
+    if (Files || Replay || WasBrowsing) { Present(); return; }
     const double Rate=State->GetNumberField(TEXT("rate"));
     if (Rate>0) Budget+=DeltaSeconds;
     if (Budget*Rate*20>=1) {

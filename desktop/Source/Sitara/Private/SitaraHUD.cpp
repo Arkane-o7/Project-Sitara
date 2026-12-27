@@ -12,6 +12,11 @@ void ASitaraHUD::DrawHUD()
     if (!Mode || !Canvas) return;
     if (Mode->Files && Mode->State) {DrawFiles(*Mode);return;}
     if (!Mode->bShowHud) return;
+    if (Mode->Replay && !Mode->Study && !Mode->bMixOpen) {
+        if (Mode->Globe) DrawMap(*Mode);
+        DrawReplay(*Mode);
+        return;
+    }
     const auto& Data=Mode->State;
     const float Scale=FMath::Clamp(FMath::Min(Canvas->SizeX/1280.f,Canvas->SizeY/720.f),.78f,2.5f);
     const auto White=FLinearColor(.86f,.92f,.99f), Amber=FLinearColor(1,.45f,.13f);
@@ -47,7 +52,7 @@ void ASitaraHUD::DrawHUD()
             } else Line(407,B,Value>.5?TEXT("On"):TEXT("Off"),Value>.5?Amber:White);
         }
         Line(22,384,TEXT("Up / down   Select      Left / right   Change      F7   Back"),White);
-        Line(22,410,Data && Data->GetBoolField(TEXT("paused"))?TEXT("Paused    /    Space to resume"):
+        Line(22,410,Mode->Replay?TEXT("Reviewing recording   /   F7 to return"):Data && Data->GetBoolField(TEXT("paused"))?TEXT("Paused    /    Space to resume"):
              TEXT("Mission continues    /    Space to pause"),Amber);
         return;
     }
@@ -63,6 +68,12 @@ void ASitaraHUD::DrawHUD()
             DrawRect(Panel,Canvas->SizeX-269*Scale,51*Scale,255*Scale,34*Scale);
             DrawText(FString::Printf(TEXT("TEST    /    Cutoff T+%.0f s"),Data->GetNumberField(TEXT("cutoff"))),
                 Amber,Canvas->SizeX-254*Scale,59*Scale,GEngine->GetMediumFont(),Scale);
+        }
+        if (Data->GetNumberField(TEXT("branch"))>1) {
+            const float Top=Data->HasTypedField<EJson::Number>(TEXT("cutoff"))?89:51;
+            DrawRect(Panel,Canvas->SizeX-269*Scale,Top*Scale,255*Scale,34*Scale);
+            DrawText(FString::Printf(TEXT("Branch %d    /    F6  Report"),int(Data->GetNumberField(TEXT("branch")))),
+                White,Canvas->SizeX-254*Scale,(Top+8)*Scale,GEngine->GetMediumFont(),Scale);
         }
         if (!Mode->SoundCaption.IsEmpty()) {
             float Width=0,Height=0;
@@ -106,7 +117,7 @@ void ASitaraHUD::DrawHUD()
         const float R=W-267;
         Bar(R-16,22,265,330,Ink);
         Line(R,39,FString::Printf(TEXT("T%+.1f s     %s"),Data->GetNumberField(TEXT("met")),
-            Data->GetBoolField(TEXT("paused"))?TEXT("PAUSED"):Data->GetBoolField(TEXT("hold"))?TEXT("HOLD"):TEXT("LIVE")),Sea);
+            Mode->Replay?TEXT("REPLAY"):Data->GetBoolField(TEXT("paused"))?TEXT("PAUSED"):Data->GetBoolField(TEXT("hold"))?TEXT("HOLD"):TEXT("LIVE")),Sea);
         Line(R,75,Focus.Label,White,1.10);
         Line(R,100,!Pose.Index?TEXT("Attached assembly"):Focus.bLanded?TEXT("*  Surface contact"):
             Focus.bAttached?TEXT("Attached"):TEXT("*  Detached body"),Mist);
@@ -162,7 +173,8 @@ void ASitaraHUD::DrawHUD()
         if (Pose.Mode==4) Hint=FString::Printf(TEXT("Spacing   %.0f%%       W S  Adjust spacing       1  Reassemble"),Pose.Spread*100.);
         if (!Study.Warning.IsEmpty()) Hint=Study.Warning;
         Line(35,H-79,Hint,White);
-        Line(35,H-48,TEXT("Arrows or right drag  Orbit     Wheel or +/-  Zoom     Middle drag  Pan     Space  Pause     Tab  Hide instruments"),Mist);
+        Line(35,H-48,Mode->Replay?TEXT("Arrows or right drag  Orbit     Wheel or +/-  Zoom     Middle drag  Pan     I  Back to replay     Tab  Hide instruments"):
+            TEXT("Arrows or right drag  Orbit     Wheel or +/-  Zoom     Middle drag  Pan     Space  Pause     Tab  Hide instruments"),Mist);
         return;
     }
     double HeightM=0,Speed=0,Range=0,RangeRate=0;

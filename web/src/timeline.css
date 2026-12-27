@@ -1,0 +1,68 @@
+#timeline{
+ position:absolute;left:var(--x);right:var(--x);bottom:calc(var(--y) + 50px);
+ padding:14px 14px 6px;background:#050f1be8;border-top:1px solid var(--rule)
+}
+#hud.reviewing footer{gap:7px}
+#timelineHead,#timelineRail{display:flex;align-items:center;gap:16px}
+#timelineHead{font:13px/1.5 var(--mono);padding:0 6px}
+#timelineHead strong{letter-spacing:.12em;color:#6fedf2;text-transform:uppercase;font-size:12px}
+#reviewTime{color:var(--amber);white-space:nowrap}
+#futureMark{color:var(--ice);margin-left:auto}
+#mark,#futureMark{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#playhead{min-width:16px;flex:1;height:48px;pointer-events:auto;accent-color:#6fedf2;cursor:pointer;touch-action:pan-y}
+#hud #timelineRail button{font:24px system-ui;padding:0;width:44px;min-width:44px}
+#hud.reviewing #rate,#hud.reviewing #rateNote,#hud.reviewing #cue,#hud.reviewing #procedure,
+#hud.reviewing #missionControl,#hud.reviewing #log,#hud.reviewing #mapNav,
+#hud.reviewing #cabin{display:none}
+#hud.reviewing #inspect{margin-left:auto}
+#hud.reviewing #fork{color:var(--amber)}
+#hud.reviewing #endReview{background:#103449}
+#hud.reviewing #caption,#hud.reviewing:has(#procedure[hidden]) #caption{bottom:calc(var(--y) + 159px)}
+#playhead:focus-visible{outline-offset:-3px}
+#hud.reviewing #instruments{background:linear-gradient(90deg,#061321e5,transparent)}
+#hud.reviewing #instruments::before{display:none}
+#hud.reviewing ~ #notice{pointer-events:none}
+#hud.reviewing #passes,#hud.reviewing #mapNumbers{top:43%}
+#body .readout{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 10px;margin:14px 0 12px}
+#body .readout div{flex:1;min-width:130px}
+#body .readout dd{font-size:16px;white-space:nowrap}
+#body .readout dt{font-size:10px}
+@media(max-width:800px),(max-height:600px){
+ #hud.reviewing{--x:12px;--y:max(10px,env(safe-area-inset-top))}
+ #timeline{padding:8px 6px 3px}
+ #timelineHead{display:grid;grid-template-columns:auto 1fr;gap:1px 14px;font-size:11px}
+ #timelineHead strong{font-size:11px}
+ #reviewTime{text-align:right}
+ #mark{grid-column:1/-1}
+ #futureMark{display:none}
+ #timelineRail{gap:6px}
+ #hud.reviewing #passes,#hud.reviewing #mapNumbers{top:calc(var(--y) + 86px)}
+ #hud.reviewing #replayRate{max-width:64px}
+ #hud.reviewing footer{gap:4px}
+ #hud.reviewing footer button,#hud.reviewing #camera{min-height:44px;padding:0 8px;font-size:12px}
+ #hud.reviewing #camera{max-width:98px}
+ #hud.reviewing #instruments{max-height:calc(100dvh - 272px);overflow:auto}
+ #hud.reviewing #instruments.mountedAscent{top:calc(var(--y) + 63px);bottom:auto;transform:none}
+}
+@media(max-width:370px){
+ #hud.reviewing{--x:6px}
+ #hud.reviewing footer button,#hud.reviewing #camera{padding:0 6px}
+ #hud.reviewing #camera{max-width:90px}
+}
+@media(max-width:760px) and (orientation:landscape){
+ #timelineHead{display:flex}
+ #timeline{padding-top:4px;padding-bottom:0}
+ #hud.reviewing #instruments{top:60px;transform:none;max-height:calc(100dvh - 215px)}
+ #hud.reviewing #mapNumbers,#hud.reviewing #passes{top:58px}
+ #hud.reviewing #caption,#hud.reviewing:has(#procedure[hidden]) #caption{bottom:147px;max-width:42vw}
+}
+
+.phaseRow{display:flex;justify-content:center;white-space:nowrap}
+#testFlight{font:bold 11px/1.5 var(--mono);color:#ff907c;white-space:pre;text-transform:uppercase}
+@media(max-width:800px){
+ #testFlight{font-size:10px}
+ #trim{display:none}
+}
+@media(max-width:415px){
+ #testFlight,.phaseRow #phase{font-size:9px;letter-spacing:0}
+}

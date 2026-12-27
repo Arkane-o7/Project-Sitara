@@ -33,11 +33,12 @@ int64_t si_tick(const si_session* s) { return s ? s->state.flight.tick : -1; }
 int si_send(si_session* s,int64_t tick,uint32_t sequence,uint32_t actor,
             uint32_t target,uint32_t action,double value) {
     if (!s) return SI_INVALID;
+    if (s->playback) return SI_FORBIDDEN;
     try { return s->send({si_tick(s),tick,sequence,actor,target,action,value}); }
     catch (...) { return SI_INTERNAL; }
 }
 int64_t si_advance(si_session* s,int64_t limit,uint32_t stop) {
-    if (!s) return -1;
+    if (!s || s->playback) return -1;
     try { return s->advance(limit,stop); } catch (...) { return -1; }
 }
 size_t si_read(const si_session* s,uint32_t section,uint32_t first,char* destination,size_t capacity) {
@@ -52,14 +53,31 @@ size_t si_read(const si_session* s,uint32_t section,uint32_t first,char* destina
 }
 int si_restore(si_session* s,const char* source,size_t bytes) {
     if (!s || !source) return SI_INVALID;
+    if (s->playback) return SI_FORBIDDEN;
     try { return s->restore(std::string_view(source,bytes)); }
     catch (...) { return SI_INTERNAL; }
 }
+si_session* si_replay_open(const si_session* s,int64_t tick) {
+    if (!s || s->playback || tick<0 || tick>si_tick(s)) return nullptr;
+    try {
+        auto cursor=std::make_unique<si_session>(s->state.flight.seed,s->run,s->branch);
+        cursor->playback=std::make_unique<Recording>(Recording{s->log,s->checkpoints,si_tick(s)});
+        if (si_seek(cursor.get(),tick)!=SI_OK) return nullptr;
+        return cursor.release();
+    } catch (...) { return nullptr; }
+}
+int si_seek(si_session* cursor,int64_t tick) {
+    if (!cursor || !cursor->playback || tick<0 || tick>cursor->playback->end) return SI_INVALID;
+    const auto& tape=*cursor->playback;
+    try { return cursor->seekFrom(tape.input,tape.snapshots,tick)?SI_OK:SI_INTERNAL; }
+    catch (...) { return SI_INTERNAL; }
+}
 si_session* si_branch(const si_session* s,int64_t tick,uint32_t branch) {
-    if (!s || branch==0 || s->branch==branch) return nullptr;
+    if (!s || branch==0 || s->branch==branch || tick<0 || tick>si_tick(s)) return nullptr;
     try {
         auto fork=std::make_unique<si_session>(s->state.flight.seed,s->run,branch);
-        if (!fork->seekFrom(*s,tick)) return nullptr;
+        const auto& snapshots=s->playback?s->playback->snapshots:s->checkpoints;
+        if (!fork->seekFrom(s->log,snapshots,tick)) return nullptr;
         return fork.release();
     } catch (...) { return nullptr; }
 }

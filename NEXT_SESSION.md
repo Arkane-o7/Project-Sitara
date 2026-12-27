@@ -6,4 +6,4 @@ Run `python3 tools/desktop.py` for the Mac game. Run `npm --prefix web run previ
 
 ## Now
 
-M1 H. The new core cursor is in progress under simulation/ with C++ and Python replay tests. Finish native and WASM checks, relink Unreal and connect the two clients to a protected timeline. Then finish the title, camera choices and four demonstrations. See [verification](documentation/m1-recordings.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+M1 H. Add the living Earth title, mission choice, Explore and returning player path to the Unreal game. Then add the optional event director, verify no-cut ascent and run all four M1 demonstrations and profiles. See [verification](documentation/m1-replay.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.

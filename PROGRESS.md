@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M1 · Replay from any camera and fly a different outcome
+
+Q03, Q14–16, Q24–26, Q30, Q32, Q40. Native and WebAssembly tests passed 20/20 per build. The Mac High and Low runs matched all 50 states with the sound panel, earlier cutoff, original orbit and branch reload. Each browser engine path passed 48 rendered checks across WebGPU, forced WebGL 2 and touch emulation. Fixed the rotated globe, labels, hidden menu and parked seat camera. Windows, hardware controller and long mission performance remain open. [Verification](documentation/m1-replay.md).
+
 ## 2026-12-27 · M1 · Save, reopen and diagnose flights in Unreal
 
 Q01, Q03, Q06, Q09, Q14, Q15, Q16, Q22, Q24, Q26, Q30, Q39, Q40. `python3 tools/desktop.py --build`, `--files-test` and `--low --files-test` passed. 48 captures per tier included an interrupted write fixture, damaged and foreign recordings, a paused hold, stage departure, restart, full coast and a 421.444 km failed arc. Restores and standalone pilot bytes matched. Removed two inherited developer bindings after F5 changed rendering and F9 took unwanted shots. All 48 High and Low snapshots agreed. Also passed keys, control, map-test, sound, inspect, route, cabin and track. Evidence under `artifacts/files` and `artifacts/ue/files*`. Physical power loss, hardware controllers, Windows and packaged paths untested [Verification](documentation/m1-recordings.md).

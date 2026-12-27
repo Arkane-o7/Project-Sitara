@@ -27,9 +27,14 @@
  <main id="hud" hidden>
   <header>
    <button id="menu" aria-label="Flight menu" title="Flight menu · Escape"><img src="/src/mark.svg" alt=""><span>SITARA</span></button>
-   <div class="clock"><time id="met"></time><span id="phase"></span></div>
+   <div class="clock"><time id="met"></time>
+    <div class="phaseRow"><span id="testFlight" hidden>Test <span id="trim"></span><span id="cut"></span> · </span><span id="phase"></span></div></div>
    <div class="controls">
     <button id="pause" title="Pause or resume · Space" aria-label="Pause">Ⅱ</button>
+    <select id="replayRate" aria-label="Playback speed" hidden>
+     <option value=".01">.01×</option><option value=".25">.25×</option><option selected value="1">1×</option>
+     <option value="10">10×</option><option value="100">100×</option>
+    </select>
     <select id="rate" aria-label="Requested time rate">
      <option value=".01">.01×</option><option value=".25">.25×</option><option selected value="1">1×</option>
      <option value="5">5×</option><option value="10">10×</option><option value="50">50×</option>
@@ -75,6 +80,20 @@
     </div>
    </div>
   </section>
+  <section id="timeline" aria-label="Review recorded flight" hidden>
+   <div id="timelineHead">
+    <strong>Replay</strong>
+    <output for="playhead" id="reviewTime"></output>
+    <span id="mark" role="status"></span>
+    <span id="futureMark"></span>
+   </div>
+   <div id="timelineRail">
+    <button id="prevMark" aria-label="Previous event" aria-keyshortcuts="PageUp" title="Previous event · Page Up">‹</button>
+    <input id="playhead" type="range" min="0" step="1" value="0" aria-label="Flight replay" list="eventTimes">
+    <datalist id="eventTimes"></datalist>
+    <button id="nextMark" aria-label="Next event" aria-keyshortcuts="PageDown" title="Next event · Page Down">›</button>
+   </div>
+  </section>
   <section id="procedure">
    <span class="kicker" id="task"></span>
    <div id="hint"></div>
@@ -117,6 +136,8 @@
    <button id="missionControl" title="Mission control · K" aria-keyshortcuts="K" aria-label="Mission control"><span>Mission </span>control</button>
    <button id="inspect" title="Inspect vehicle · I" aria-keyshortcuts="I">Inspect</button>
    <button id="log">Flight log</button>
+   <button id="fork" hidden>Branch</button>
+   <button id="endReview" aria-keyshortcuts="F8" hidden>Return</button>
   </footer>
  </main>
  <main id="desk" hidden tabindex="-1" aria-label="Sriharikota mission control">

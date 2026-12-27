@@ -40,7 +40,7 @@ struct Tokens {
 };
 
 struct Pilot {
-    Handle active;
+    Handle active, original;
     std::uint32_t cursor{}, body{};
     std::string output, prediction;
     Pilot() { reset(sitara::data::seed,1); }
@@ -56,7 +56,14 @@ struct Pilot {
         const auto split=line.find(' ');
         const auto verb=line.substr(0,split);
         Tokens args{split==line.npos ? line.substr(line.size()) : line.substr(split+1)};
+        if (line=="live") {
+            if (!original) return SI_INTERLOCK;
+            active=std::move(original);
+            cursor=0;
+            return SI_OK;
+        }
         if (verb=="reset") {
+            if (original) return SI_FORBIDDEN;
             std::uint32_t seed=sitara::data::seed, run=1;
             if (!args.remaining.empty() && !args.parse(seed,run)) return SI_INVALID;
             return reset(seed,run);
@@ -65,6 +72,19 @@ struct Pilot {
         auto* s=active.get();
         int64_t tick;
         uint32_t id;
+        if (verb=="seek" && args.parse(tick)) {
+            if (!original) {
+                Handle playback(si_replay_open(s,tick));
+                if (!playback) return SI_INVALID;
+                original=std::move(active);
+                active=std::move(playback);
+            } else {
+                const int result=si_seek(s,tick);
+                if (result!=SI_OK) return result;
+            }
+            cursor=0;
+            return SI_OK;
+        }
         if (verb=="forecast" && args.parse(body)) {
             prediction=read(SI_FORECAST,body);
             return prediction.empty()?SI_INTERLOCK:SI_OK;
@@ -75,6 +95,7 @@ struct Pilot {
             auto* next=si_branch(s,tick,id);
             if (!next) return SI_INVALID;
             active.reset(next);
+            original.reset();
             cursor=0;
             return SI_OK;
         }
@@ -110,6 +131,7 @@ struct Pilot {
                "\",\"state\":"+state+",\"events\":"+events;
         if (line=="save") output+=",\"save\":\""+read(SI_SAVE)+"\"";
         if (result==SI_OK && line.starts_with("forecast ")) output+=",\"forecast\":"+prediction;
+        if (original) output+=",\"replayEnd\":\""+std::to_string(si_tick(original.get()))+"\"";
         if (line=="log") output+=",\"commands\":"+read(SI_COMMANDS);
         output+='}';
         // The JSON snapshot includes the event count. Obtain the next cursor
