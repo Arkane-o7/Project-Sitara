@@ -11,10 +11,19 @@ export async function recoveryAssets(low:boolean) {
     const id=p.userData.part as string
     if(!id?.startsWith('REC.')||parts.has(id))throw Error('Invalid recovery model')
     parts.set(id,p)
+    if(id==='REC.Ship'){
+      // Positions correspond to the strips in well_deck.py. Group rows
+      // to bound fragment-lighting cost, particularly on integrated GPUs.
+      for(const row of low?[1,6]:[1,5,9])for(const side of [-1,1]){
+        const light=new T.PointLight(0xfff3dc,low?56:41,low?18:14)
+        light.position.set(side*6.192,4.19,-(row+.5)*51.2064/12)
+        p.add(light)
+      }
+    }
     p.visible=false
     p.traverse(o=>{
       if(o instanceof T.Mesh) {
-        o.castShadow=!low
+        o.castShadow=!low||id==='REC.Ship'||id==='REC.Gate'
         o.receiveShadow=true
       }
     })
@@ -29,6 +38,10 @@ export async function recoveryAssets(low:boolean) {
       p.position.copy(frame.point(actor.r))
       p.quaternion.copy(frame.orientation(actor.q))
       p.visible=true
+      if(actor.id==='REC.Ship'){
+        const close=p.position.lengthSq()<130*130
+        for(const child of p.children)if(child instanceof T.PointLight)child.visible=close
+      }
     }
   }
   const report=()=>[...parts].filter(([,part])=>part.visible).map(([id,part])=>({

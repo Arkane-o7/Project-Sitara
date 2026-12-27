@@ -158,6 +158,7 @@ def main():
     for asset in ('rig','vehicle','vehicle-low','pad','pad-low'):
         pack(asset,parts,args.output)
     subprocess.run([sys.executable,'tests/launch_boat.py',str(source)],cwd=root,check=True)
+    subprocess.run([sys.executable,'tests/well_mesh.py',str(source)],cwd=root,check=True)
     recovery(args.output)
     planet(args.output)
 

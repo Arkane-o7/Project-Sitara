@@ -9,7 +9,10 @@ float2 c=PatchCoord/2.3+LastPhase.yz;
 float3 waves=Texture2DSample(SlopeField,SlopeFieldSampler,a).rgb-.5;
 float3 chop=Texture2DSample(SlopeField,SlopeFieldSampler,b).rgb-.5;
 float3 fine=Texture2DSample(SlopeField,SlopeFieldSampler,c).rgb-.5;
-float strength=Breaker.x*saturate(Heave.y);
+float2 dock=WellSill.xy-p.xy;
+float inside=step(0.,WellSill.z)*step(abs(dock.x),WellSize.x+.14)*step(-.06,dock.y)*step(dock.y,WellSize.y+.23);
+float shelter=inside*smoothstep(0.,6.2,dock.y);
+float strength=Breaker.x*max(saturate(Heave.y),.23*shelter);
 float2 gradients=WaveGradient+strength*(waves.xy*.52+chop.xy*.39+fine.xy*.31);
 float splash=saturate(Breaker.z/8.5)*step(0.,Breaker.y)*exp(-.63*max(Breaker.y,0.));
 float3 cm=p-HullAt;
@@ -51,6 +54,13 @@ float distribution=exp((cos2-1.)/(variance*cos2))/(3.14159*variance*cos2*cos2);
 float spec=.0209+.9791*pow(1.-saturate(dot(h,v)),5.);
 float glint=min(20.,spec*distribution/max(.2,4.*facing))*direct;
 float3 surface=lerp(water,sky,fresnel)+beam*glint*3.25;
+// A sheltered pool reflects the ceiling and work lights.
+float2 roof=dock-reflected.xy*(WellSize.z-WellSill.z)/max(.055,reflected.z);
+float strip=exp(-2.3*abs(abs(roof.x)-6.192))*smoothstep(-.12,.51,sin(roof.y*75.398224/max(WellSize.y,1.)-1.570796));
+float roofLit=step(0.,roof.y)*step(roof.y,WellSize.y);
+float3 gallery=float3(.046,.064,.078)+float3(.46,.51,.54)*strip*roofLit;
+float3 caustic=float3(.009,.061,.059)*(1.+.44*noise);
+surface=lerp(surface,lerp(caustic,gallery,fresnel),.93*shelter);
 // Soft projected hull silhouette. Avoid screen-space history on cuts.
 float3 fromHull=cm-float3(0.,0.,.14);
 float3 shadowRay=fromHull+Daystar*max(0.,-dot(fromHull,Daystar));

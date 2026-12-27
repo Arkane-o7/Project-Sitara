@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Live recovery vessel, five winches and draining well
+
+Q02, Q03, Q04, Q06, Q09, Q15, Q16, Q18, Q19, Q24, Q34, Q37 and Q40. Added the rehearsal vessel and stern operation. Corrected first-pass bridge station, lighting, approach crop and dry-deck leakage. Actual desktop probes on High and Low, 32 matched views each, 36 live frames in four browser configurations, 70 native and 69 WASM tests, both full and shortened flight logs with four fresh restores and seven reconstructed starts passed. See the commands and local images in the review. G109 discrepancy 1.31% median and 2.56% maximum, G108 door and lighting, night and crew extraction remain open. Title proof running separately. [Verification](documentation/m2-ship-view.md).
+
 ## 2026-12-27 · M2 · Through-water running attitude and spray
 
 Q02, Q03, Q04, Q06, Q09, Q15, Q16, Q18, Q19, Q24, Q34, Q37 and Q40. The response craft now rises 7.7 cm at the surveyed speed. Improved the forward strip residual from 38 px low to 4 px high against a class analogue. Trim remains estimated. Ran both missions, all seven resumes, 70 native and 69 WASM checks. `python3 tools/desktop.py --rescue-test --offscreen --mute` and `--title-test` passed on both tiers. Verified 31 views on each of four browser configurations plus the phase chooser. Evidence in `artifacts/trim-{full,early,starts}`, `artifacts/rescue` and `artifacts/ue/offscreen`. Ship, night lighting and physical extraction still pending. [Verification](documentation/m2-trim.md).

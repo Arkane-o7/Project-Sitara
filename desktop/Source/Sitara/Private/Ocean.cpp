@@ -104,7 +104,8 @@ void ASitaraMode::UpdateWater(const FVector& Eye) {
                 D[SI_SURF_FORWARD+2]=Ahead.Z;
                 const auto Motion=Rescue->GetObjectField(TEXT("boat"))->GetObjectField(TEXT("motion"));
                 D[SI_SURF_SPEED]=FMath::Max(0.,Motion->GetNumberField(TEXT("surge")));
-                D[SI_SURF_FOLLOW]=bFollowingRescue?1.:0.;
+                D[SI_SURF_FOLLOW]=bFollowingRescue &&
+                    Visual->GetObjectField(TEXT("shot"))->GetStringField(TEXT("subject"))==TEXT("boat")?1.:0.;
             }
         }
         const auto Well=Rescue->GetObjectField(TEXT("well"));
@@ -123,7 +124,7 @@ void ASitaraMode::UpdateWater(const FVector& Eye) {
     const auto Axis=[&](int I) {return FVector(Params[I+1],Params[I],Params[I+2]);};
     Ocean->SetWorldLocationAndRotation(Axis(24)*100.,FRotationMatrix::MakeFromXZ(Axis(3),Axis(6)).ToQuat());
     const TCHAR* Names[]={TEXT("WaterEye"),TEXT("Daystar"),TEXT("FirstPhase"),TEXT("LastPhase"),TEXT("Breaker"),
-        TEXT("HullAt"),TEXT("Craft"),TEXT("BoatAxis")};
+        TEXT("HullAt"),TEXT("Craft"),TEXT("BoatAxis"),TEXT("WellSill"),TEXT("WellSize")};
     for(int G=0;G<UE_ARRAY_COUNT(Names);G++) {
         const auto* P=Params+9+G*3+(G>=5?3:0);
         SeaSurface->SetVectorParameterValue(Names[G],FLinearColor(P[0],P[1],P[2]));

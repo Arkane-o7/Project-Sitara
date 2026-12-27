@@ -162,6 +162,25 @@ void ASitaraMode::StartPlay()
         Lamp->RegisterComponent();
         WorkLights.Add(Lamp);
     }
+    if (auto* Hull=Meshes.FindRef(TEXT("REC.Ship")).Get()) {
+        // Use a subset of the lamp rows on both tiers. The overhead
+        // strips and the lights share ship space as the Earth turns.
+        for (int I=0;I<(bLow?2:3);++I) for (int Side:{-1,1}) {
+            const int Row=1+(bLow?5:4)*I;
+            auto* Lamp=NewObject<UPointLightComponent>(Display);
+            Lamp->SetMobility(EComponentMobility::Movable);
+            Lamp->SetIntensityUnits(ELightUnits::Candelas);
+            Lamp->SetIntensity(bLow?56.f:41.f);
+            Lamp->SetAttenuationRadius(bLow?1800.f:1400.f);
+            Lamp->SetLightColor(FLinearColor(1.f,.898f,.714f));
+            Lamp->SetCastShadows(false);
+            Lamp->SetupAttachment(Hull);
+            Lamp->SetRelativeLocation(FVector((Row+.5)*5120.64/12.,Side*619.2,419.));
+            Lamp->SetVisibility(false);
+            Lamp->RegisterComponent();
+            WellLights.Add(Lamp);
+        }
+    }
     if (!LoadPlume() || !LoadFabric() || !LoadWater()) {
         Feedback=TEXT("Missing plume, sea or parachute assets. Run desktop_data.py and desktop.py --materials.");
         UE_LOG(LogTemp,Error,TEXT("SITARA %s"),*Feedback);
@@ -349,6 +368,9 @@ void ASitaraMode::Present()
             }
         }
     }
+    const auto* Vessel=Meshes.FindRef(TEXT("REC.Ship")).Get();
+    const bool Lit=Vessel && Vessel->IsVisible() && Vessel->GetComponentLocation().SizeSquared()<FMath::Square(13000.);
+    for (const auto& Lamp:WellLights) Lamp->SetVisibility(Lit);
     double Escape=0.,Core=0.,Upper=0.;
     for (const auto& Entry:State->GetArrayField(TEXT("parts"))) {
         const Json Part=Entry->AsObject();
@@ -470,10 +492,12 @@ void ASitaraMode::Present()
         Aim=Eye+(Initial+PanHead).Vector()*500;
         Fov=FMath::Clamp(Lenses[Slot]*ServiceZoom,12.,100.);
     }
-    bFollowingRescue=RescueScene && View==0 && !bOnFoot && !bInCabin && !AtDesk() &&
-        State->GetNumberField(TEXT("role"))==SI_RECOVERY && RescueScene->HasTypedField<EJson::Object>(TEXT("shot"));
+    const auto Shot=RescueScene && RescueScene->HasTypedField<EJson::Object>(TEXT("shot"))
+        ?RescueScene->GetObjectField(TEXT("shot")):Json{};
+    const bool WellView=Shot && Shot->GetStringField(TEXT("subject"))!=TEXT("boat");
+    bFollowingRescue=Shot && View==0 && !bOnFoot && !bInCabin && !AtDesk() &&
+        (WellView || State->GetNumberField(TEXT("role"))==SI_RECOVERY);
     if (bFollowingRescue) {
-        const auto Shot=RescueScene->GetObjectField(TEXT("shot"));
         Aim=Cm(SiteInv.RotateVector(Vec(Shot,TEXT("centre"))-Position));
         auto Ray=Cm(SiteInv.RotateVector(Vec(Shot,TEXT("direction")))).GetSafeNormal();
         const double Alt=FMath::RadiansToDegrees(FMath::Asin(FMath::Clamp(Ray.Dot(Radial),-1.,1.)));
@@ -483,6 +507,25 @@ void ASitaraMode::Present()
         Eye=Aim+Ray*(57.*Shot->GetNumberField(TEXT("width"))/FMath::Tan(FMath::DegreesToRadians(.5*Fov))*Zoom);
         const double Level=100.*State->GetNumberField(TEXT("altitude"))+Eye.Dot(Radial);
         Eye+=Radial*FMath::Max(0.,95.-Level);
+        if (WellView) {
+            const auto Well=State->GetObjectField(TEXT("recovery"))->GetObjectField(TEXT("well"));
+            const auto* Ship=Meshes.FindRef(TEXT("REC.Ship")).Get();
+            const auto* Gate=Meshes.FindRef(TEXT("REC.Gate")).Get();
+            if (Ship && Gate) {
+                const auto Origin=Gate->GetComponentLocation();
+                const auto Basis=Ship->GetComponentQuat();
+                auto Local=Basis.UnrotateVector(Eye-Origin);
+                const bool Closing=Well->GetNumberField(TEXT("gate"))>0.;
+                if (Local.X>=-38. || Closing) {
+                    const double Side=Well->GetNumberField(TEXT("width"))*50.-68.;
+                    Local.Y=FMath::Clamp(Local.Y,-Side,Side);
+                    Local.Z=FMath::Clamp(Local.Z,92.,Well->GetNumberField(TEXT("height"))*100.-32.);
+                    Local.X=FMath::Min(Local.X,Well->GetNumberField(TEXT("length"))*100.-206.);
+                    if (Closing) Local.X=FMath::Max(46.,Local.X);
+                    Eye=Origin+Basis.RotateVector(Local);
+                }
+            }
+        }
     }
     FVector Horizon=(!bShowRig && !bOnFoot && View==0)?Radial:FVector::UpVector;
     if (AtDesk()) {

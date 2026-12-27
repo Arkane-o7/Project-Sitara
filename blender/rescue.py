@@ -15,6 +15,7 @@ from assembly import export
 from geometry import Part
 from marine import shell,ellipse,cable,roundbox
 from sea_crew import aboard,rescue_team
+from recovery_ship import ship_parts
 
 
 def inflatable(p):
@@ -163,7 +164,7 @@ def build(out):
     for detail in (False,True):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         bpy.context.scene.unit_settings.system="METRIC"
-        parts=[craft(detail),*rescue_team(detail)]
+        parts=[craft(detail),*rescue_team(detail),*ship_parts(detail)]
         export(out,"recovery.glb" if detail else "recovery-low.glb",parts,info,detail)
     (out/"recovery.json").write_text(json.dumps(info,indent=2)+"\n")
 

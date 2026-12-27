@@ -280,7 +280,7 @@ def main():
     elif args.camera_test:
         run(sys.executable,"tests/director.py","check",out,plan)
     elif args.files_test or args.replay_test or args.title_test or surface:
-        suite,count=('rescue',27) if args.rescue_test else ('descent',23) if args.descent_test else ('files',48) if args.files_test else ('replay',50) if args.replay_test else ('title',70)
+        suite,count=('rescue',32) if args.rescue_test else ('descent',23) if args.descent_test else ('files',48) if args.files_test else ('replay',50) if args.replay_test else ('title',70)
         for i in range(count):
             raw=captures/f"{suite}-{i:02}.json"
             if raw.stat().st_mtime<start:
@@ -316,7 +316,7 @@ def main():
         run(sys.executable,"tests/desktop_mesh.py",logfile)
     prefix,frames=next((name,order) for enabled,name,order in (
         (args.camera_test,"camera",range(shots if args.camera_test else 0)),
-        (args.rescue_test,"rescue",range(27)),(args.descent_test,"descent",range(23)),(args.title_test,"title",range(70)),(args.replay_test,"replay",range(50)),(args.files_test,"files",range(48)),(args.map_test,"orbit",range(24)),(args.track,"track",range(31)),(args.control,"desk",range(19)),(args.sound,"sound",range(6)),(args.launch,"launch",range(20)),(args.inspect,"inspect",range(42)),(args.cabin,"cabin",range(18)),(args.survey,"survey",range(9)),
+        (args.rescue_test,"rescue",range(32)),(args.descent_test,"descent",range(23)),(args.title_test,"title",range(70)),(args.replay_test,"replay",range(50)),(args.files_test,"files",range(48)),(args.map_test,"orbit",range(24)),(args.track,"track",range(31)),(args.control,"desk",range(19)),(args.sound,"sound",range(6)),(args.launch,"launch",range(20)),(args.inspect,"inspect",range(42)),(args.cabin,"cabin",range(18)),(args.survey,"survey",range(9)),
         (args.route,"route",range(8)),(args.keys,"input",[0,5,7,29]),(True,"sitara",range(16))) if enabled)
     for i in frames:
         name=prefix+f"-{i:02}.png"

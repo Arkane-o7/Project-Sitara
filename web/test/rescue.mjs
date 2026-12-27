@@ -6,7 +6,7 @@ const base=process.env.BASE??'http://127.0.0.1:4173'
 const out=process.env.ART??'../artifacts/rescue/web'
 const ticks=[246000,246479,246590,248500,249330,249685,249687,249726,249816,250077,
   250203,250220,250305,250600,256000,270500,272381,272382,272598,273800,
-  274550,275736,276096,278000,280841,280948,280988,281200,281488,281988,282488]
+  274550,275050,275690,275736,275916,276095,276096,278000,280760,280841,280948,280988,281200,281488,281988,282488]
 const orders=new Map([[246000,[4]],[246479,[0]],[249687,[0]],[250305,[0]],
   [272382,[0]],[272598,[0]],[275736,[2,0]],[276096,[0]],[280841,[0]],[280948,[0]],
   [280988,[1]],[281488,[0]],[281988,[2]]])
@@ -68,16 +68,20 @@ try{
           check.ok(Math.abs(Math.hypot(...actor.position)-expected)<.0001)
         }
         check.equal(s.role,7)
+        for(const part of ['REC.Ship','REC.Gate','REC.Bed'])check.ok(rescue.some(p=>p.id===part))
         if(view.shot){
           const box=await page.locator('#procedure').boundingBox()
           if(box&&!touch)check.ok(box.y>=height*.635,`HUD covers the tow at ${target} on ${tag} (${box.y})`)
           const boat=rescue.find(r=>r.id==='REC.Boat')
           const distance=Math.hypot(...boat.position)
-          if(distance>100){
+          if(view.shot.subject==='boat'&&distance>100){
             check.ok(Math.abs(sea.origin+s.recovery.boat.motion.heave)<.005,'wave does not meet the boat '+sea.origin)
             check.ok(Math.hypot(...sea.shift.map((v,i)=>v-boat.position[i]))<.0001)
           }
-          if(distance<40)check.ok(Math.hypot(...sea.shift)===0)
+          if(distance<40||view.shot.subject!=='boat')check.ok(Math.hypot(...sea.shift)===0)
+          if(target>=272382){
+            check.equal(view.shot.subject,target>=275736&&target<276096?'gate':'well')
+          }
           check.equal(sea.craft[2],Math.max(0,s.recovery.boat.motion.surge))
         }
         if([246590,248500].includes(target)){
@@ -105,6 +109,18 @@ try{
             await shot(label)
             await key('Home')
           }
+          await key('u')
+          await frame()
+        }
+        if(!touch&&(target===274550||target===276095)){
+          await key('u')
+          for(const [label,index] of target===274550?[['gallery',13]]:[['aerial',11],['quarter',12]]){
+            await page.evaluate(i=>window.sitaraSurvey(i),index)
+            const survey=await frame()
+            check.deepEqual(survey.state,s)
+            await shot(label)
+          }
+          await page.evaluate(()=>window.sitaraSurvey(-1))
           await key('u')
           await frame()
         }

@@ -23,7 +23,7 @@ function lighting(field:T.Texture) {
   field.colorSpace=T.NoColorSpace
   field.wrapS=field.wrapT=T.RepeatWrapping
   field.flipY=false
-  const [eye,sun,first,last,breaker,hullAt,craft,boatAxis]=Array.from({length:8},()=>uniform(new T.Vector3()))
+  const [eye,sun,first,last,breaker,hullAt,craft,boatAxis,sill,bay]=Array.from({length:10},()=>uniform(new T.Vector3()))
   const material=new T.MeshBasicNodeMaterial({side:T.DoubleSide,fog:false})
   const p=attribute<'vec3'>('seaCoord','vec3')
   const altitude=eye.z.sub(p.z).sub(dot(p.xy,p.xy).div(12756273))
@@ -31,14 +31,19 @@ function lighting(field:T.Texture) {
   const fade=smoothstep(1400,8300,length(eye.sub(p)))
   const blend=mix(1,vanish.oneMinus().mul(fade.oneMinus()),smoothstep(150,800,altitude))
   const grain=dot(screenCoordinate.xy.floor(),vec2(.06711056,.00583715)).fract().mul(52.982).fract()
-  material.maskNode=blend.greaterThan(grain.add(.00001))
+  const dock=sill.xy.sub(p.xy)
+  const inside=step(0,sill.z).mul(step(abs(dock.x),bay.x.add(.14)))
+    .mul(step(-.06,dock.y)).mul(step(dock.y,bay.y.add(.23)))
+  const dry=inside.mul(step(sill.z,0))
+  material.maskNode=blend.greaterThan(grain.add(.00001).add(dry))
   material.colorNode=Fn(()=>{
     const slope=attribute<'vec3'>('slope','vec3')
     const v=normalize(eye.sub(p)).toVar(),range=length(eye.sub(p)).toVar()
     const waves=texture(field,p.xy.div(48).add(first.xy)).rgb.sub(.5).toVar()
     const chop=texture(field,p.xy.div(11).add(vec2(first.z,last.x))).rgb.sub(.5).toVar()
     const fine=texture(field,p.xy.div(2.3).add(last.yz)).rgb.sub(.5).toVar()
-    const strength=breaker.x.mul(slope.z.clamp(0,1))
+    const shelter=inside.mul(smoothstep(0,6.2,dock.y))
+    const strength=breaker.x.mul(max(slope.z.clamp(0,1),shelter.mul(.23)))
     const gradients=slope.xy.add(waves.xy.mul(.52).add(chop.xy.mul(.39)).add(fine.xy.mul(.31)).mul(strength)).toVar()
     const age=max(0,breaker.y)
     const splash=breaker.z.div(8.5).clamp(0,1).mul(step(0,breaker.y)).mul(exp(age.mul(-.63)))
@@ -79,6 +84,15 @@ function lighting(field:T.Texture) {
     const spec=pow(dot(half,v).clamp(0,1).oneMinus(),5).mul(.9791).add(.0209)
     const glint=min(20,spec.mul(distribution).div(max(.2,facing.mul(4)))).mul(direct)
     const surface=mix(water,sky,fresnel).add(beam.mul(glint.mul(3.25))).toVar()
+    // Intersect the reflected ray with an approximate ceiling. Only
+    // lamp strips inside the well contribute. Stern rays still see sky.
+    const roof=dock.sub(ray.xy.mul(bay.z.sub(sill.z).div(max(.055,ray.z))))
+    const strip=exp(abs(abs(roof.x).sub(6.192)).mul(-2.3))
+      .mul(smoothstep(-.12,.51,sin(roof.y.mul(75.398224).div(max(bay.y,1)).sub(Math.PI/2))))
+    const roofLit=step(0,roof.y).mul(step(roof.y,bay.y))
+    const gallery=vec3(.046,.064,.078).add(vec3(.46,.51,.54).mul(strip.mul(roofLit)))
+    const caustic=vec3(.009,.061,.059).mul(suds.mul(.44).add(1))
+    surface.assign(mix(surface,mix(caustic,gallery,fresnel),shelter.mul(.93)))
     const from=cm.sub(vec3(0,0,.14))
     const shadowRay=from.add(sun.mul(max(0,dot(from,sun).negate())))
     const shadow=smoothstep(1.28,abs(cm.z).mul(.012).add(1.95),length(shadowRay)).oneMinus()
@@ -99,7 +113,7 @@ function lighting(field:T.Texture) {
     const mist=mix(horizon,water.mul(1.8),smoothstep(.008,.215,v.z))
     return max(vec3(0),mix(surface,mist,exp(range.mul(-.000136)).oneMinus()))
   })()
-  return {material,inputs:[eye,sun,first,last,breaker,hullAt,craft,boatAxis]}
+  return {material,inputs:[eye,sun,first,last,breaker,hullAt,craft,boatAxis,sill,bay]}
 }
 
 export function ocean(lib:OceanLibrary,field:T.Texture,low:boolean) {

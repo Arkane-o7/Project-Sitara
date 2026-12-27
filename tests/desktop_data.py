@@ -78,7 +78,15 @@ for stem in ['vehicle','vehicle-low','pad','pad-low','rig','recovery','recovery-
         assert abs(min(z for x,y,z in bounds['CM'])-3670)<.005
     if stem.startswith('recovery'):
         check_anchor('REC.Boat.eye',(0.,0.,48.))
-        assert set(bounds)>={'REC.Boat','REC.Diver','REC.Swimmer'}
+        assert set(bounds)>={'REC.Boat','REC.Diver','REC.Swimmer','REC.Ship','REC.Gate','REC.Bed'}
+        check_anchor('REC.Ship.sill',(0.,0.,-165.))
+        check_anchor('REC.Ship.winch0',(4770.64,0.,50.))
+        check_anchor('REC.Ship.winch1',(140.,727.,55.))
+        check_anchor('REC.Ship.winch4',(4270.64,-727.,60.))
+        check_anchor('REC.Gate.hinge',(0.,0.,0.))
+        check_anchor('REC.Bed.crest',(0.,0.,0.))
+        length,beam,draft=zip(*bounds['REC.Ship'])
+        assert abs(max(length)-17374)<.01 and abs(max(beam)-1280.16)<.01 and abs(min(draft)+671)<.01
         fore,side,up=zip(*bounds['REC.Boat'])
         assert abs(max(fore)-min(fore)-700)<1.2 and abs(max(side)-min(side)-256)<1.2
         assert min(up)<-30 and max(up)>165

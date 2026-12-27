@@ -54,7 +54,7 @@ export type RecoveryView={
   poses:{id:string;r:V3;q:Quat}[]
   collarZ:number
   lines:{eye:V3;bridle:V3;rest:number}[]
-  shot:{centre:V3;direction:V3;width:number}|null
+  shot:{subject:'boat'|'well'|'gate';centre:V3;direction:V3;width:number}|null
 }
 export type ReturnDesk={title:string;note:string;caution:boolean;options:ReturnOption[];meters:ReturnMeter[]}
 type RigNode={r:V3;landed:boolean}
@@ -62,7 +62,7 @@ type Chute=Partial<RigNode>&{index:number;anchor?:V3;fill:number;released:string
 export interface Snapshot extends Rigid {
   rig:{start:string|null;pilots:string|null;cover:RigNode|null;canopies:Chute[]}
   terrain:{surface:'land'|'ocean';nearShore:boolean}|null
-  recovery:{ship:{up:V3};well:{start:string|null;depth:number};tow:{fill:number}
+  recovery:{ship:{up:V3};well:{start:string|null;depth:number;width:number;height:number;length:number;gate:number};tow:{fill:number}
     boat:{motion:{up:V3;heading:V3;speed:number;surge:number;trimDeg:number;heave:number}|null};view:RecoveryView|null}|null
   sea:{touch:string|null;solved:boolean;swell:number;strike:{world:number;normal:number}|null
     water:{origin:V3;phase:number;clearance:number;level:number

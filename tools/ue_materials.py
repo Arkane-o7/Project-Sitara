@@ -176,7 +176,7 @@ def ocean(ripples):
     settings(m,blend_mode=u.BlendMode.BLEND_MASKED,opacity_mask_clip_value=.5)
     entries=[(name,node(m,u.MaterialExpressionTextureCoordinate,-1130,-1090+i*200,coordinate_index=i))
              for i,name in enumerate(('PatchCoord','Heave','WaveGradient'))]
-    for i,name in enumerate(('WaterEye','Daystar','FirstPhase','LastPhase','Breaker','HullAt','Craft','BoatAxis')):
+    for i,name in enumerate(('WaterEye','Daystar','FirstPhase','LastPhase','Breaker','HullAt','Craft','BoatAxis','WellSill','WellSize')):
         entries.append((name,node(m,u.MaterialExpressionVectorParameter,-1130,-340+i*260,
                         parameter_name=name,default_value=u.LinearColor(0.,0.,1.,1.))))
     entries.append(('SlopeField',node(m,u.MaterialExpressionTextureObjectParameter,-1150,1840,
@@ -196,10 +196,13 @@ def ocean(ripples):
         float vanish=smoothstep(1100.,2610.,altitude);
         float blend=lerp(1.,(1.-vanish)*(1.-smoothstep(1400.,8300.,r)),w);
         float grain=frac(52.982*frac(dot(floor(Parameters.SvPosition.xy),float2(.06711056,.00583715))));
-        return step(grain+.00001,blend);
+        float2 dock=Sill.xy-Plan;
+        float dry=step(0.,Sill.z)*step(Sill.z,0.)*step(abs(dock.x),Size.x+.14)*
+            step(-.06,dock.y)*step(dock.y,Size.y+.23);
+        return step(grain+.00001+dry,blend);
         """,output_type=u.CustomMaterialOutputType.CMOT_FLOAT1,
-        inputs=[settings(u.CustomInput(),input_name=k) for k in ['Plan','Z','Lens']])
-    for (name,index) in [('Plan',0),('Z',1),('Lens',3)]:
+        inputs=[settings(u.CustomInput(),input_name=k) for k in ['Plan','Z','Lens','Sill','Size']])
+    for (name,index) in [('Plan',0),('Z',1),('Lens',3),('Sill',11),('Size',12)]:
         if not edit.connect_material_expressions(entries[index][1],'',fade,name):
             raise ValueError('Failed to bind water transition '+name)
     output(fade,prop.MP_OPACITY_MASK)

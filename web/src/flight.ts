@@ -13,7 +13,7 @@ import {Pilot, type Command, type PhaseCard} from './pilot'
 import {phases} from './starter'
 import {sound} from './sound'
 import {openWorld} from './world'
-import {type CameraName,serviceView,flightView,carrier,signal,nextFlight} from './cameras'
+import {type CameraName,serviceView,flightView,carrier,signal,nextFlight,recoveryShot} from './cameras'
 import {instruments,separation,label,task,time} from './telemetry'
 import {route,walking} from './walk'
 import {low,selector as $,options,problem,fullscreen} from './platform'
@@ -145,7 +145,7 @@ async function start(){
     hidden(cover,!walkingNow||a.zone!=='hatch'||!!a.door)
     cover.disabled=f.paused
     text('#openCover',a.sealed?'Open covers · O':'Close covers · O')
-    hud.classList.toggle('following',f.role===7&&!!f.recovery?.view?.shot&&!turning&&
+    hud.classList.toggle('following',!!recoveryShot(f)&&!turning&&
       ['chase','director'].includes(world.cameras.mode)&&!replay.active)
     hud.classList.toggle('landing',f.rig.start!==null&&!turning&&!cabin&&!replay.active)
     const captions=$('#caption')
@@ -686,8 +686,8 @@ async function start(){
   if(manual && options.has('probe')){
     const {survey}=await import('./survey')
     Object.assign(window,{sitaraSurvey:(i:number)=>{
-      if(!Number.isInteger(i)||i<0||i>10)throw Error('Unknown survey view')
-      world.cameras.review=(frame,c)=>survey(i,frame,c)
+      if(!Number.isInteger(i)||i< -1||i>13)throw Error('Unknown survey view')
+      world.cameras.review=i===-1?undefined:(frame,c)=>survey(i,frame,c)
       draw()
     }})
   }

@@ -40,3 +40,6 @@ REC.Diver,1,Boat crew and recovery swimmer,blender/sea_crew.py,Sitara,Original p
 REC.Spray,1,Planing spray,simulation/src/fabric.cpp,Sitara,Original project work,,2026-12-27,G106 side view and P49 running motion. Optical ballistic droplets. No image reuse,Sitara,All,development
 REC.Tow,1,Surface collar and hawsers,simulation/src/fabric.cpp,Sitara,Original project work,,2026-12-27,Live G11 and G88 training analogue. Line curvature and ink estimated. Anchor positions taken from the simulated transfer,Sitara,All,development
 REC.Wake,2,Response craft optical wake,simulation/src/ocean.cpp,Sitara,Original project work,,2026-12-27,P48 angle from forward speed through water. Churn and shadow estimated,Sitara,All,development
+REC.Ship,2,Rehearsal recovery vessel and well,blender/recovery_ship.py,Sitara,Original project work,,2026-12-27,G94 and G101 class dimensions. G107 to G110 profile analogues. G11 guides the well. Unknown ballast and fittings,Sitara,All,development
+REC.Gate,1,Articulated stern door,blender/well_deck.py,Sitara,Original project work,,2026-12-27,G108 proportions. Assumed hinge and simulated closure,Sitara,All,development
+REC.Bed,1,Support cradle,blender/well_deck.py,Sitara,Original project work,,2026-12-27,G11 analogue. Six contacts and elastic compression follow the rehearsal specification,Sitara,All,development

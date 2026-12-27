@@ -1789,5 +1789,50 @@
     "supports": "Figures 4 and 5 on p. 4 show trim and heave versus speed. Table 4 on p. 12 supplies the 3.301 m reference length for Froude scaling",
     "limit": "Different uninflated monohull in calm water. Approximate untabbed trends only. No direct measurements on an Indian recovery boat.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G107",
+    "publisher": "US Navy, DVIDS",
+    "title": "INS Jalashwa from USS Comstock, Bay of Bengal, 8 April 2025",
+    "url": "https://www.dvidshub.net/image/8960135/joint-and-combined-us-india-exercise-tiger-triumph-2025",
+    "supports": "Port quarter profile, freeboard, aft flight deck, superstructure, crane, mast and sealed gate",
+    "limit": "Ship reference for the rehearsal. No claim of G11 trial identity. Foreshortened, different ballast.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G108",
+    "publisher": "US Navy, DVIDS",
+    "title": "INS Jalashwa landing deck from astern, 8 April 2025",
+    "url": "https://www.dvidshub.net/image/8960139/joint-and-combined-us-india-exercise-tiger-triumph-2025",
+    "supports": "Ribbed stern door beneath an upper opening, sheer, overhang and human scale",
+    "limit": "Raised unballasted stern. Exact loaded gate design and rotation unknown.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G109",
+    "publisher": "US Navy, DVIDS",
+    "title": "INS Jalashwa aerial view underway, Bay of Bengal, 8 April 2025",
+    "url": "https://www.dvidshub.net/image/8961678/us-india-navy-and-air-force-operate-together-bay-bengal-during-exercise-tiger-triumph-2025",
+    "supports": "Upper outline, stern gallery, two landing spots and relative placement of forward island",
+    "limit": "Oblique aerial photograph. Only observed proportions. No imagery used in assets.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G110",
+    "publisher": "US Navy, DVIDS",
+    "title": "Cross-well exercise seen over INS Jalashwa landing deck, 8 April 2025",
+    "url": "https://www.dvidshub.net/image/8969707/us-indian-amphibious-forces-conduct-cross-welldeck-operations-during-tiger-triumph-2025",
+    "supports": "Aft deck markings, safety net and approach direction",
+    "limit": "Landing craft approach. No support for the mission training fixture.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G111",
+    "publisher": "US Marine Corps, DVIDS",
+    "title": "Landing exercise, 27 March 2024",
+    "url": "https://www.dvidshub.net/video/918003/b-roll-15th-meu-conducts-amphibious-landing-tiger-triumph-24",
+    "supports": "Review of landing deck and water approach in 33 frames, one every 120 frames",
+    "limit": "Mixed exercise including USS Somerset. No attribution of the well seen at 30 s to the Gaganyaan trial. No footage redistributed.",
+    "reviewed": "2026-12-27"
   }
 ]

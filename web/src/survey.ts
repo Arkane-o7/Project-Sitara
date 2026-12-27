@@ -9,6 +9,32 @@ export function survey(n:number, frame:Frame, camera:T.PerspectiveCamera) {
   const up=camera.up.set(0,1,0)
   const aim=new T.Vector3()
   let angle:number
+  if(n>=11){
+    const p=frame.s.recovery?.view?.poses.find(p=>p.id==='REC.Ship')
+    if(!p)throw Error('Ship is not in view')
+    const q=frame.orientation(p.q)
+    const origin=frame.point(p.r)
+    const local=(x:number,y:number,z:number)=>new T.Vector3(x,z,-y).applyQuaternion(q).add(origin)
+    up.applyQuaternion(q)
+    if(n===11){
+      // G109 fit to envelope and deck shoulders in tools/compare_ship.py.
+      eye.copy(local(19.0398,285.8045,112.3948))
+      aim.copy(local(4.5095,111.2762,9))
+      camera.fov=25.704887
+    }else if(n===12){
+      // Port quarter, door closed, crew-module view hidden by hull.
+      eye.copy(local(-86,-242,6.89))
+      aim.copy(local(-2.2,0,3.19))
+      camera.fov=4.31
+    }else{
+      eye.copy(local(-5.9,5.9,3.99))
+      aim.copy(local(1.9,.16,.81))
+      camera.fov=41.6
+    }
+    camera.near=n===13?.05:2
+    camera.lookAt(aim)
+    return
+  }
   if(n===9||n===10) {
     // Single pinhole fit to the G10 and G85 CMUS test views. See
     // tools/compare_floats.py. Keep the actual live hull and pose.

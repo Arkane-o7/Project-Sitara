@@ -27,6 +27,32 @@ export function nextFlight(current:CameraName,f:Snapshot):CameraName {
   const names=Object.keys(lenses) as FlightView[]
   return names.slice(flightView(current)?names.indexOf(current)+1:0).find(n=>signal(n,f))??'chase'
 }
+// A boat shot is private to the team. Once the capsule comes under
+// the winches, its director must also stay within the well in crew view.
+export function recoveryShot(f:Snapshot) {
+  const shot=f.recovery?.view?.shot
+  return shot&&(f.role===7||shot.subject!=='boat')?shot:null
+}
+
+function clearWell(frame:Frame,eye:T.Vector3){
+  const r=frame.s.recovery
+  if(!r?.well.start)return
+  const hull=r.view?.poses.find(p=>p.id==='REC.Ship')
+  const sill=r.view?.poses.find(p=>p.id==='REC.Gate')
+  if(!hull||!sill)return
+  const q=frame.orientation(hull.q)
+  const origin=frame.point(sill.r)
+  const p=eye.clone().sub(origin).applyQuaternion(q.clone().invert())
+  // Three local X is starboard, Y is up, +Z points aft.
+  if(p.z>.38&&r.well.gate===0)return
+  const side=r.well.width*.5-.68
+  p.x=T.MathUtils.clamp(p.x,-side,side)
+  p.y=T.MathUtils.clamp(p.y,.92,r.well.height-.32)
+  p.z=Math.max(p.z,2.06-r.well.length)
+  if(r.well.gate>0)p.z=Math.min(-.46,p.z)
+  eye.copy(p.applyQuaternion(q).add(origin))
+}
+
 export const remoteOrigin=new T.Vector3(-1630,-4,715)
 const axis=new T.Vector3(0,1,0)
 const ease=(x:number)=>T.MathUtils.smoothstep(x,0,1)
@@ -195,7 +221,7 @@ export class Cameras {
         c.near=.03
         break
       case 'director': case 'chase': {
-        const rescue=f.role===7?f.recovery?.view?.shot:null
+        const rescue=recoveryShot(f)
         if(rescue) {
           aim.copy(frame.point(rescue.centre))
           const scale=portrait?1.32:1.14
@@ -303,8 +329,9 @@ export class Cameras {
       c.position.copy(aim).addScaledVector(orbit,this.zoom)
       if(f.sea.water)c.position.addScaledVector(dirUp,Math.max(0,.95-f.altitude-c.position.dot(dirUp)))
       if(f.releaseTick===null) c.position.y=Math.max(c.position.y,pad.y+1.55)
+      if(this.mode==='chase'||this.mode==='director')clearWell(frame,c.position)
       c.lookAt(aim)
-      if(c.aspect<1.2&&!(f.role===7&&f.recovery?.view?.shot)){
+      if(c.aspect<1.2&&!recoveryShot(f)){
         // The stack turns broadside in ascent. Fit its projected lateral
         // extent at the actual attitude, including the near end of the box.
         // Dolly instead of changing the lens. Retain intentional user zoom.

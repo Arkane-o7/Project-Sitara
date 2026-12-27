@@ -30,7 +30,9 @@ SI_EXPORT const uint32_t* si_ocean_triangles(const si_ocean* scene);
 // Local axes in launch ENU (E, N, U), then local eye, sun, three texture
 // offsets, (roughness scale, seconds from impact, normal impact speed),
 // launch-ENU mesh origin offset, local CM, local boat (x,y,speed or -1),
-// (heading east, heading north, deep-water wake slope).
+// (heading east, heading north, deep-water wake slope),
+// stern (east, north, water depth or -1 outside), and well dimensions
+// (half width, length, overhead clearance). All distances in metres.
 SI_EXPORT const double* si_ocean_parameters(const si_ocean* scene);
 #ifdef __cplusplus
 }

@@ -7,7 +7,7 @@ from mission import connection
 
 TICKS=[246000,246479,246590,248500,249330,249685,249687,249726,249816,250077,
        250203,250220,250305,250600,256000,270500,272381,272382,272598,
-       273800,274550,275736,276096,278000,280841,281200,282488]
+       273800,274550,275050,275690,275736,275916,276095,276096,278000,280760,280841,281200,282488]
 INPUTS=[(246000,11,7),(246479,41,1),(249687,41,5),(250305,41,6),(272382,46,1),
         (272598,46,2),(275736,46,4),(275736,46,5),(276096,46,6),(280841,47,1),
         (280948,47,2),(280988,47,4),(281488,47,3),(281988,47,5)]
@@ -43,10 +43,43 @@ def eci(s,xyz):
     return [x*math.cos(a)-y*math.sin(a),x*math.sin(a)+y*math.cos(a),z]
 
 
+def relative(p,origin):
+    a,b,c=(x-y for x,y in zip(p,origin['r']))
+    w,x,y,z=origin['q']
+    tx,ty,tz=2*(z*b-y*c),2*(x*c-z*a),2*(y*a-x*b)
+    return [a+w*tx-y*tz+z*ty,b+w*ty-z*tx+x*tz,c+w*tz-x*ty+y*tx]
+
+
+def dock(s,poses):
+    r=s['recovery']
+    well=r['well']
+    view=r['view']
+    ship=poses['REC.Ship']
+    assert math.dist(ship['r'],[v*s['radius'] for v in eci(s,r['ship']['up'])])<1e-5
+    gate=poses['REC.Gate']
+    assert math.dist(relative(gate['r'],ship),[0,0,-1.65])<1e-5
+    assert abs(dot(ship['q'],gate['q'])-math.cos((1.-well['gate'])*math.pi/4))<1e-6
+    bed=poses['REC.Bed']
+    assert math.dist(relative(bed['r'],ship),[0,26,-.85-well['support']/1500000.])<1e-5
+    if well['start'] is None:
+        if view['shot']:assert view['shot']['subject']=='boat'
+        return
+    assert view['shot']['subject'] in ('well','gate')
+    # The monitored position in ENU is measured at solver time.
+    # The displayed origin and mooring eyes use the current display epoch.
+    x,y,z=well['local']
+    assert math.dist(relative(s['r'],ship),[-x,-y,z])<.20
+    winches=[(0,47.7064,.50),(7.27,1.4,.55),(-7.27,1.4,.55),
+             (7.27,42.7064,.60),(-7.27,42.7064,.60)]
+    for i,line in enumerate(view['lines']):
+        assert math.dist(relative(line['eye'],ship),winches[i])<1e-5
+
+
 def check(s):
     r=s["recovery"]
     view=r["view"]
     poses={p["id"]:p for p in view["poses"]}
+    dock(s,poses)
     b=r["boat"]["motion"]
     t=r["tow"]
     assert ("REC.Boat" in poses)==bool(b)
@@ -94,8 +127,8 @@ if __name__=="__main__":
     for n,frame in enumerate(daytime(pilot),1):
         check(frame)
         shot=frame["recovery"]["view"]["shot"]
-        if shot and prior:
-            assert dot(shot["direction"],prior)>.3, frame["tick"]
-        prior=shot and shot["direction"]
+        if shot and prior and prior['subject']==shot['subject']:
+            assert dot(shot["direction"],prior['direction'])>.3, frame["tick"]
+        prior=shot
     assert frame["phase"]=="recovered" and n==len(TICKS)
     print(n,"recovery poses and line epochs passed")

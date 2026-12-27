@@ -4,7 +4,7 @@ import {remoteTest,shot} from './direction'
 import {loadAssembly,local,wingRig} from './assembly'
 import {createRenderer,low} from './platform'
 import {Frame} from './coordinates'
-import {Cameras,flightView,carrier,type CameraName} from './cameras'
+import {Cameras,flightView,carrier,recoveryShot,type CameraName} from './cameras'
 import {buildSite} from './site'
 import {createSky} from './sky'
 import {installCabin} from './cabin'
@@ -150,7 +150,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     }
     const returning=f.rig.start!==null&&f.sea.touch===null&&!flightView(cameras.mode)
     if(returning)sun.target.position.addScaledVector(frame.up,17)
-    const shotAt=f.role===7&&['chase','director'].includes(cameras.mode)?f.recovery?.view?.shot:null
+    const shotAt=['chase','director'].includes(cameras.mode)?recoveryShot(f):null
     if(shotAt)sun.target.position.copy(frame.point(shotAt.centre))
     const extent=flightView(cameras.mode)?15:returning?37:shotAt?Math.max(11,shotAt.width*.7):31
     if(sun.shadow.camera.right!==extent){
@@ -174,7 +174,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     horizon.density=.00066*Math.exp(-Math.max(height,0)/2200)
     effects.update(frame,camera)
     effects.fabric.update(frame,camera,canvas.height)
-    effects.water.update(frame,camera,!!shotAt)
+    effects.water.update(frame,camera,shotAt?.subject==='boat')
     earth.sun.value.copy(localSun)
     sky.move(map,height,frame)
     renderer.render(far,map)

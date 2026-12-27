@@ -20,7 +20,7 @@ constexpr double widths[]={48.,11.,2.3};
 struct si_ocean {
     std::array<double,SI_SURF_INPUT> input{},last{};
     uint32_t revision=0;
-    std::array<double,36> params{};
+    std::array<double,42> params{};
     std::array<float,SI_SURF_LIMIT*SI_SURF_STRIDE> vertices;
     std::array<uint32_t,SI_SURF_LIMIT*6> indices;
     int points=0,count=0;
@@ -128,6 +128,11 @@ int si_ocean_render(si_ocean* scene,int low) {
     const auto k=std::max(1.5,tau*boatSpeed*boatSpeed/(g0*data::boat_scale[0]));
     scene->store(30,active?Vec3{rel.x,rel.y,boatSpeed}:Vec3{0.,0.,-1.});
     scene->store(33,active?Vec3{fwd.x,fwd.y,std::sqrt(k-1.)/(2.*k-1.)}:Vec3{0.,1.,0.});
+    // Clip the dry basin per pixel. The radial grid can otherwise bridge
+    // across the wall and show patches of open ocean over a dry deck.
+    const auto sill=inside?axes.local(sheltered.gate*data::radius-centre):Vec3{};
+    scene->store(36,{sill.x,sill.y,inside?d[SI_SURF_DEPTH]:-1.});
+    scene->store(39,{.5*data::well_scale[1],data::well_scale[0],data::well_scale[2]});
     // The wave mesh is independent of the eye, weather lighting and
     // foam. Compare the full positional inputs, including well drawdown,
     // so reloading another flight at the same time cannot reuse its mesh.

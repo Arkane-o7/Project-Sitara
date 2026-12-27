@@ -224,6 +224,22 @@ void writeSurfaceView(Json& j,const Flight& f) {
             pose("REC.Swimmer",surface+height,q);
         }
     }
+    // The route origin describes the centre of the stern at water level.
+    // The fixed recovery heading is south. Thus starboard is west and
+    // the winch solver's negative north coordinates are positive ahead.
+    const auto upright=w.active()?w.gate:f.rescue.ship.at(f.tick);
+    const bool assigned=upright.dot(upright)>.5;
+    const auto axes=seaAxes(assigned?upright:Z);
+    const auto stern=rotation.apply(upright*data::radius);
+    const auto ship=assigned?rotation*Basis{-axes.east,-axes.north,upright}.rotation():Quaternion{};
+    const auto aboard=[&](Vec3 here){return stern+ship.apply(here);};
+    if(assigned) {
+        pose("REC.Ship",stern,ship);
+        pose("REC.Gate",aboard({0.,0.,-data::well_depth}),
+             ship*Quaternion::about(X,(1.-w.gateFraction)*90.*rad));
+        const double shoe=data::well_fixture[0]-data::well_depth-w.support/data::well_spring[0];
+        pose("REC.Bed",aboard({0.,data::well_lane[0],shoe}),ship);
+    }
     out+=']';
     j.put("collarZ",data::stations[CM]+data::buoy_ring[2]-mass.centre.z);
     j.key("lines");out+='[';
@@ -239,7 +255,26 @@ void writeSurfaceView(Json& j,const Flight& f) {
         if(w.lines[i].length>0.) span(w.fairlead(i,now),w.lines[i].rest);
     out+=']';
     j.key("shot");
-    if(!b.out() || w.active())out+="null";
+    if(w.active()) {
+        out+='{';
+        if(w.closing>=0 && w.drain<0) {
+            // Cut to a reverse angle down the well during closure. The
+            // door is only visible from here after the boat has cleared.
+            j.put("subject","gate");
+            j.put("centre",aboard({0.,.08,1.13}));
+            j.put("direction",ship.apply(Vec3{.211,.977,.104}.unit()));
+            j.put("width",15.17);
+        } else {
+            const double a=std::clamp((w.local.y+2.)/33.,0.,1.);
+            const double sea=a*a*(3.-2.*a);
+            j.put("subject","well");
+            j.put("centre",body.s.r+ship.apply({-.04,sea*3.78,.49+1.02*sea}));
+            j.put("direction",ship.apply(Vec3{-.427+.314*sea,-.904-.083*sea,.184-.097*sea}.unit()));
+            j.put("width",10.28+sea*11.5);
+        }
+        out+='}';
+    }
+    else if(!b.out())out+="null";
     else {
         // Follow the boat. Widen to include the CM only after the local
         // observer acquires it. No pointing from hidden search coordinates.
@@ -256,6 +291,7 @@ void writeSurfaceView(Json& j,const Flight& f) {
         const auto horizontal=(behind*(1.-together)+cross*together).unit();
         const auto view=(horizontal+radial*(.27+.14*together)).unit();
         out+='{';
+        j.put("subject","boat");
         j.put("centre",boat+radial*.64+delta*(.49*together));
         j.put("direction",view);
         j.put("width",11.3+together*1.46*std::max(0.,range-2.));

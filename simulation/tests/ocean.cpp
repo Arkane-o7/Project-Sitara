@@ -35,6 +35,12 @@ int main() {
         const int count=si_ocean_render(scene,low);
         CHECK(count>500 && count<=SI_SURF_LIMIT);
         const int n=si_ocean_count(scene);
+        const auto* field=si_ocean_parameters(scene);
+        if(well>=0.) {
+            CHECK(std::hypot(field[36],field[37])<1.e-5);
+            CHECK(field[38]==well && field[39]==data::well_scale[1]*.5);
+            CHECK(field[40]==data::well_scale[0] && field[41]==data::well_scale[2]);
+        } else CHECK(field[38]<0.);
         const auto* idx=si_ocean_triangles(scene);
         CHECK(n>3 && n<=6*count && n%3==0);
         for(int i=0;i<n;i++) CHECK(idx[i]<unsigned(count));
@@ -60,6 +66,15 @@ int main() {
             CHECK(std::abs(slope.x-p[3])<.00001 && std::abs(slope.y-p[4])<.00001);
         }
         CHECK(near>300);
+        if(well==0.) {
+            const auto atFixture=(origin*data::radius-local.north*data::well_lane[0]).unit();
+            put(SI_SURF_R,earth.apply(atFixture*(data::radius+height)));
+            CHECK(si_ocean_render(scene,low)==count);
+            CHECK(std::abs(field[36])<1.e-4 && std::abs(field[37]-data::well_lane[0])<1.e-4);
+            CHECK(field[38]==0.);
+            put(SI_SURF_R,cm);
+            CHECK(si_ocean_render(scene,low)==count);
+        }
         return std::vector<float>(points,points+count*SI_SURF_STRIDE);
     };
     const auto a=test(12299.95,1.,.65,-1.,0);
