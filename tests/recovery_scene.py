@@ -1,0 +1,95 @@
+"""Run the real daylight exercise. Audit moving visual anchors at display time."""
+from pathlib import Path
+import json
+import math
+import sys
+from mission import connection
+
+TICKS=[246000,246479,246590,248500,249330,249685,249687,249726,249816,250077,
+       250203,250220,250305,250600,256000,270500,272381,272382,272598,
+       273800,274550,275736,276096,278000,280841,281200,282488]
+INPUTS=[(246000,11,7),(246479,41,1),(249687,41,5),(250305,41,6),(272382,46,1),
+        (272598,46,2),(275736,46,4),(275736,46,5),(276096,46,6),(280841,47,1),
+        (280948,47,2),(280988,47,4),(281488,47,3),(281988,47,5)]
+
+
+def daytime(pilot):
+    with connection(pilot) as send:
+        send("prepare 6")
+        send("work 245999")
+        state=send("adopt")["state"]
+        orders=iter(INPUTS)
+        cmd=next(orders)
+        for tick in TICKS:
+            while cmd and cmd[0]<=tick:
+                t,action,value=cmd
+                if t!=int(state["tick"]):state=send(f"advance {t} 0")["state"]
+                actor=state["role"]
+                target=3 if action==11 else 6
+                state=send(f"cmd {t} {state['sequence']+1} {actor} {target} {action} {value}")["state"]
+                cmd=next(orders,None)
+            if tick!=int(state["tick"]):state=send(f"advance {tick} 0")["state"]
+            assert int(state["tick"])==tick
+            yield state
+
+
+def dot(a,b):
+    return sum(x*y for x,y in zip(a,b))
+
+
+def eci(s,xyz):
+    a=s["rotation"]
+    x,y,z=xyz
+    return [x*math.cos(a)-y*math.sin(a),x*math.sin(a)+y*math.cos(a),z]
+
+
+def check(s):
+    r=s["recovery"]
+    view=r["view"]
+    poses={p["id"]:p for p in view["poses"]}
+    b=r["boat"]["motion"]
+    t=r["tow"]
+    assert ("REC.Boat" in poses)==bool(b)
+    for pose in poses.values():
+        assert abs(dot(pose["q"],pose["q"])-1)<1e-8
+    if b:
+        assert ("REC.Swimmer" in poses)==(t["inWater"]>0)
+        assert ("REC.Diver" in poses)==(t["inWater"]==0)
+        hull=poses["REC.Boat"]
+        w,x,y,z=hull["q"]
+        up=[2*(x*z+w*y),2*(y*z-w*x),1-2*(x*x+y*y)]
+        assert math.dist(up,eci(s,b["normal"]))<1e-7
+        world_eye=[v*(s["radius"]+b["level"]+.48) for v in eci(s,b["up"])]
+        assert math.dist([v+.48*a for v,a in zip(hull["r"],up)],world_eye)<1e-5
+        if "REC.Swimmer" in poses:
+            swim=poses["REC.Swimmer"]
+            assert abs(math.dist(swim["r"],[0,0,0])-s["radius"])<2.
+    lines=view["lines"]
+    if t["underway"] and not t["transferred"] and not t["parted"]:
+        assert len(lines)==1
+        assert math.dist(lines[0]["eye"],world_eye)<1e-5
+    else:
+        assert len(lines)==len(r["well"]["lines"])
+    for line in lines:
+        # Collet slides around the actual 1.94 m collar. A stale inertial
+        # position is off by about 23 m at these latitudes.
+        x,y,z=(a-b for a,b in zip(line["bridle"],s["r"]))
+        w,i,j,k=s["q"]
+        zbody=z*(1-2*(i*i+j*j))+2*x*(i*k+w*j)+2*y*(j*k-w*i)
+        assert abs(math.sqrt(x*x+y*y+z*z-zbody*zbody)-1.94)<1e-5
+        assert abs(zbody+s["com"][2]-37.434)<1e-5
+    assert len(lines)<=5
+
+
+if __name__=="__main__":
+    pilot=Path(sys.argv[1])
+    n=0
+    prior=None
+    for n,frame in enumerate(daytime(pilot),1):
+        check(frame)
+        shot=frame["recovery"]["view"]["shot"]
+        if shot and prior:
+            assert dot(shot["direction"],prior)>.3, frame["tick"]
+        prior=shot and shot["direction"]
+    assert frame["phase"]=="recovered" and n==len(TICKS)
+    print(n,"recovery poses and line epochs passed")

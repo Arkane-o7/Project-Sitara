@@ -13,10 +13,13 @@ extern "C" {
 // still mounted, its special block is [1,2,0,body quaternion wxyz,com xyz].
 // BODY is body to inertial [w,x,y,z]. Each uprighting bag supplies
 // a CM-relative centre in body axes and the current hydrostatic radius.
+// COLLAR is inflation fraction and body Z. Up to five lines provide
+// inertial eye and bridle followed by unloaded length (zero if absent).
 enum { SI_RIG_CM=0, SI_RIG_SITE=3, SI_RIG_EYE=7, SI_RIG_PIXEL=10,
        SI_RIG_NODES=11, SI_RIG_NODE=10, SI_RIG_BODY=121,
-       SI_RIG_FLOATS=125, SI_RIG_FLOAT=4, SI_RIG_INPUT=149,
-       SI_RIG_STRIDE=10, SI_RIG_LIMIT=40000 };
+       SI_RIG_FLOATS=125, SI_RIG_FLOAT=4, SI_RIG_COLLAR=149,
+       SI_RIG_LINES=151, SI_RIG_LINE=7, SI_RIG_INPUT=186,
+       SI_RIG_STRIDE=10, SI_RIG_LIMIT=48000 };
 typedef struct si_fabric si_fabric;
 SI_EXPORT si_fabric* si_fabric_new(void);
 SI_EXPORT void si_fabric_free(si_fabric* scene);

@@ -10,7 +10,7 @@ def compare(path):
     log=path.read_text(errors='replace')
     assert ': Error:' not in log and 'SITARA proof complete' in log,path
     packs=re.findall(r'SITARA pack=([\w-]+) sections=(\d+) triangles=(\d+)',log)
-    assert len(packs)==3
+    assert len(packs)==4 and {n.removesuffix('-low') for n,_,_ in packs}=={'vehicle','pad','rig','recovery'}
     measured={}
     matches=re.findall(r'SITARA extent part=(\S+) surface=(\S+) min=(.*) max=(.*)',log)
     assert len(matches)==sum(int(count) for _,count,_ in packs)

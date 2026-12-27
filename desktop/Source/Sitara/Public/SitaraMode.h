@@ -117,6 +117,8 @@ private:
     bool LoadFabric();
     void UpdateFabric(const FVector& Eye,double Fov);
     bool bDescentProof=false;
+    bool bRescueProof=false;
+    bool bFollowingRescue=false;
     void ExerciseDescent();
     bool LoadPlume();
     void UpdatePlume(const FVector& Eye,const FVector& Pad,const FQuat& Attitude);

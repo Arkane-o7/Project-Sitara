@@ -176,10 +176,10 @@ def ocean(ripples):
     settings(m,blend_mode=u.BlendMode.BLEND_MASKED,opacity_mask_clip_value=.5)
     entries=[(name,node(m,u.MaterialExpressionTextureCoordinate,-1130,-1090+i*200,coordinate_index=i))
              for i,name in enumerate(('PatchCoord','Heave','WaveGradient'))]
-    for i,name in enumerate(('WaterEye','Daystar','FirstPhase','LastPhase','Breaker')):
+    for i,name in enumerate(('WaterEye','Daystar','FirstPhase','LastPhase','Breaker','HullAt','Craft','BoatAxis')):
         entries.append((name,node(m,u.MaterialExpressionVectorParameter,-1130,-340+i*260,
                         parameter_name=name,default_value=u.LinearColor(0.,0.,1.,1.))))
-    entries.append(('SlopeField',node(m,u.MaterialExpressionTextureObjectParameter,-1150,1120,
+    entries.append(('SlopeField',node(m,u.MaterialExpressionTextureObjectParameter,-1150,1840,
                     parameter_name='SlopeField',texture=ripples,
                     sampler_type=u.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)))
     shader=node(m,u.MaterialExpressionCustom,-460,0,code=(ROOT/'desktop/Shaders/Ocean.ush').read_text(),

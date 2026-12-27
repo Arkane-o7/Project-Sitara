@@ -100,6 +100,33 @@ int main() {
     }
     bag[3]=0;
     CHECK(sample().empty() && si_fabric_floats(f)==0 && si_fabric_size(f,1)==0);
+    s[SI_RIG_COLLAR]=1;
+    s[SI_RIG_COLLAR+1]=-.442;
+    const auto ring=sample();
+    CHECK(std::abs(width(ring)-4.26)<.012);
+    CHECK(std::abs(width(sample(1))-4.26)<.012);
+    s[SI_RIG_COLLAR]=.25;
+    CHECK(std::abs(width(sample())-4.07)<.012);
+    s[SI_RIG_COLLAR]=0.;
+    auto* link=s+SI_RIG_LINES;
+    link[0]=8.;link[2]=6371000.5;
+    link[3]=1.94;link[5]=6370999.558;
+    link[6]=16.;
+    CHECK(sample().empty() && si_fabric_size(f,1)>24);
+    const auto* strands=si_fabric_vertices(f,1);
+    double slackLength=0.;
+    for(int i=0;i<si_fabric_size(f,1);i+=4) {
+        const auto* v=strands+i*SI_RIG_STRIDE;
+        const auto middle=[&](int dim,int a,int b) {
+            return .5*(v[a*SI_RIG_STRIDE+dim]+v[b*SI_RIG_STRIDE+dim]);
+        };
+        auto delta=[&](int dim){return middle(dim,0,3)-middle(dim,1,2);};
+        slackLength+=std::hypot(delta(0),delta(1),delta(2));
+    }
+    CHECK(std::abs(slackLength-16.)<.03);
+    link[6]=0.;
+    CHECK(sample().empty() && !si_fabric_size(f,1));
+    s[SI_RIG_COLLAR]=1.;
     for(int i=0;i<6;i++){
         auto* b=s+SI_RIG_FLOATS+i*SI_RIG_FLOAT;
         b[0]=.67; b[2]=1.96; b[3]=.556;

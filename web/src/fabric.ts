@@ -36,7 +36,7 @@ export function suspension(lib:FabricLibrary,low:boolean) {
       mesh.visible=n>0
       if(!n)return 0
       if(n>capacity){
-        capacity=Math.min(40000,2**Math.ceil(Math.log2(Math.max(1024,n))))
+        capacity=Math.min(48000,2**Math.ceil(Math.log2(Math.max(1024,n))))
         mesh.geometry.dispose()
         const geo=mesh.geometry=new T.BufferGeometry()
         for(const [key,size] of [['position',3],['normal',3],['color',i?4:3]] as const){
@@ -75,11 +75,13 @@ export function suspension(lib:FabricLibrary,low:boolean) {
     const floats=s.sea.water?.floats
     objects=bags=triangles[0]=triangles[1]=0
     const mounted=!cover&&!!(s.attached&32)&&!(s.attached&64)
-    if(!mounted&&!floats?.some(v=>v.radius>0)&&!canopies.some(v=>v.r&&!v.landed)&&(!cover||cover.landed))return
+    const view=s.recovery?.view
+    const collar=s.recovery?.tow.fill??0
+    if(!mounted&&!collar&&!view?.lines.length&&!floats?.some(v=>v.radius>0)&&!canopies.some(v=>v.r&&!v.landed)&&(!cover||cover.landed))return
     if(!handle)handle=lib._si_fabric_new()
     if(!handle)throw Error('Failed to allocate canopy geometry')
     const start=lib._si_fabric_input(handle)>>3
-    const data=lib.HEAPF64.subarray(start,start+149)
+    const data=lib.HEAPF64.subarray(start,start+186)
     data.fill(0)
     data.set(s.r);data.set(s.site,3)
     data[7]=c.position.x;data[8]=-c.position.z;data[9]=c.position.y
@@ -99,6 +101,15 @@ export function suspension(lib:FabricLibrary,low:boolean) {
     if(floats)for(const {centre,radius,index} of floats){
       data.set(centre,125+index*4)
       data[128+index*4]=radius
+    }
+    if(view) {
+      data[149]=collar;data[150]=view.collarZ
+      for(const [i,line] of view.lines.entries()){
+        const base=151+i*7
+        data.set(line.eye,base)
+        data.set(line.bridle,base+3)
+        data[base+6]=line.rest
+      }
     }
     objects=lib._si_fabric_render(handle,low?1:0)
     if(objects<0)throw Error('Invalid canopy pose')

@@ -90,6 +90,22 @@ void ASitaraMode::UpdateWater(const FVector& Eye) {
     }
     if(State->HasTypedField<EJson::Object>(TEXT("recovery"))) {
         const auto Rescue=State->GetObjectField(TEXT("recovery"));
+        if (Rescue->HasTypedField<EJson::Object>(TEXT("view"))) {
+            const auto Visual=Rescue->GetObjectField(TEXT("view"));
+            for (const auto& V:Visual->GetArrayField(TEXT("poses"))) {
+                const auto Pose=V->AsObject();
+                if (Pose->GetStringField(TEXT("id"))!=TEXT("REC.Boat")) continue;
+                Field(Pose,TEXT("r"),SI_SURF_BOAT);
+                const auto& Q=Pose->GetArrayField(TEXT("q"));
+                const FQuat Att(Q[1]->AsNumber(),Q[2]->AsNumber(),Q[3]->AsNumber(),Q[0]->AsNumber());
+                const FVector Ahead=Att.RotateVector(FVector(0.,1.,0.));
+                D[SI_SURF_FORWARD]=Ahead.X;
+                D[SI_SURF_FORWARD+1]=Ahead.Y;
+                D[SI_SURF_FORWARD+2]=Ahead.Z;
+                D[SI_SURF_SPEED]=Rescue->GetObjectField(TEXT("boat"))->GetObjectField(TEXT("motion"))->GetNumberField(TEXT("speed"));
+                D[SI_SURF_FOLLOW]=bFollowingRescue?1.:0.;
+            }
+        }
         const auto Well=Rescue->GetObjectField(TEXT("well"));
         if(Well->HasTypedField<EJson::String>(TEXT("start"))) {
             Field(Rescue->GetObjectField(TEXT("ship")),TEXT("up"),SI_SURF_GATE);
@@ -104,10 +120,11 @@ void ASitaraMode::UpdateWater(const FVector& Eye) {
     }
     const auto* Params=si_ocean_parameters(W.Scene);
     const auto Axis=[&](int I) {return FVector(Params[I+1],Params[I],Params[I+2]);};
-    Ocean->SetWorldRotation(FRotationMatrix::MakeFromXZ(Axis(3),Axis(6)).ToQuat());
-    const TCHAR* Names[]={TEXT("WaterEye"),TEXT("Daystar"),TEXT("FirstPhase"),TEXT("LastPhase"),TEXT("Breaker")};
-    for(int G=0;G<5;G++) {
-        const auto* P=Params+9+G*3;
+    Ocean->SetWorldLocationAndRotation(Axis(24)*100.,FRotationMatrix::MakeFromXZ(Axis(3),Axis(6)).ToQuat());
+    const TCHAR* Names[]={TEXT("WaterEye"),TEXT("Daystar"),TEXT("FirstPhase"),TEXT("LastPhase"),TEXT("Breaker"),
+        TEXT("HullAt"),TEXT("Craft"),TEXT("BoatAxis")};
+    for(int G=0;G<UE_ARRAY_COUNT(Names);G++) {
+        const auto* P=Params+9+G*3+(G>=5?3:0);
         SeaSurface->SetVectorParameterValue(Names[G],FLinearColor(P[0],P[1],P[2]));
     }
     WaterAtOrigin=si_ocean_vertices(W.Scene)[2];

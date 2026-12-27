@@ -9,6 +9,7 @@ import {buildSite} from './site'
 import {createSky} from './sky'
 import {installCabin} from './cabin'
 import {exhaust} from './exhaust'
+import {recoveryAssets} from './recovery'
 import type {Snapshot} from './pilot'
 
 export async function openWorld(canvas:HTMLCanvasElement) {
@@ -63,10 +64,11 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     // Preserve an untouched, shallow-buffer copy before adding dynamic instruments.
     const blueprint={ship:m.ship.clone(true),parts:m.parts}
     const cabin=installCabin(m,low)
-    const effects=await exhaust(m,low)
+    const [effects,rescue]=await Promise.all([exhaust(m,low),recoveryAssets(low)])
+    near.add(rescue.scene)
     near.add(m.ship,landscape,effects.light,effects.plume,effects.fabric.group,effects.water.mesh,...effects.lights)
     const wings=wingRig(m.objects.get('SM')!)
-    return {effects,m,cabin,blueprint,site,wings,clear:remoteTest(m.objects)}
+    return {effects,rescue,m,cabin,blueprint,site,wings,clear:remoteTest(m.objects)}
   })
   let model:Awaited<typeof ready>|undefined
   const enter=async()=>{model=await ready}
@@ -127,6 +129,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
         if(camera.position.distanceToSquared(object.position)>1e9)object.visible=false
       }
     }
+    model.rescue.update(frame)
     model.wings.apply(f.habitat)
     model.cabin.update(f,cameras.mode)
     if(inspect||global)return
@@ -147,7 +150,9 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     }
     const returning=f.rig.start!==null&&f.sea.touch===null&&!flightView(cameras.mode)
     if(returning)sun.target.position.addScaledVector(frame.up,17)
-    const extent=flightView(cameras.mode)?15:returning?37:31
+    const shotAt=f.role===7&&['chase','director'].includes(cameras.mode)?f.recovery?.view?.shot:null
+    if(shotAt)sun.target.position.copy(frame.point(shotAt.centre))
+    const extent=flightView(cameras.mode)?15:returning?37:shotAt?Math.max(11,shotAt.width*.7):31
     if(sun.shadow.camera.right!==extent){
       Object.assign(sun.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent})
       sun.shadow.camera.updateProjectionMatrix()
@@ -169,7 +174,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     horizon.density=.00066*Math.exp(-Math.max(height,0)/2200)
     effects.update(frame,camera)
     effects.fabric.update(frame,camera,canvas.height)
-    effects.water.update(frame,camera)
+    effects.water.update(frame,camera,!!shotAt)
     earth.sun.value.copy(localSun)
     sky.move(map,height,frame)
     renderer.render(far,map)
@@ -192,6 +197,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     return model.m.objects.get(id)!.localToWorld(local(part.sockets[key]).sub(local(part.pivot_enu))).toArray()
   }
   return {renderer,backend,resize,enter,draw,set,sound,cameras,position,connector,
+    rescue:()=>model?.rescue.report(),
     sea:()=>model?.effects.water.report(),fabric:()=>model?.effects.fabric.report(),wings:()=>model?.wings.report(cameras.camera),plume:()=>model?.effects.report(),blueprint:()=>model!.blueprint,cabin:()=>model?.cabin.report()}
 }
 export type World=Awaited<ReturnType<typeof openWorld>>

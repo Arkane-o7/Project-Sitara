@@ -25,7 +25,7 @@ void Well::measure(const State& state,double epoch,double h) {
     else smooth=smooth+(velocity-smooth)*(1.-scalar::exp(-h/1.25));
 }
 
-SurfaceForce Well::windIn(const Rigid& cm,const Mass& m,double now,double h) {
+Vec3 Well::fairlead(unsigned index,double epoch) const {
     const auto& lane=data::well_lane;
     const double half=.5*data::well_scale[1]-.35;
     const double front=-data::well_scale[0]+lane[3];
@@ -33,6 +33,11 @@ SurfaceForce Well::windIn(const Rigid& cm,const Mass& m,double now,double h) {
         {0.,front,.5},{-half,-lane[2],.55},{half,-lane[2],.55},
         {-half,front+5.,.6},{half,front+5.,.6}
     }};
+    return worldVector(gate,anchors[index]+Z*data::radius,epoch);
+}
+
+SurfaceForce Well::windIn(const Rigid& cm,const Mass& m,double now,double h) {
+    const auto& lane=data::well_lane;
     // Demand a horizontal velocity. The lines can only pull towards
     // their own fairleads. Wind, current and inertia decide the path.
     const auto& rate=data::well_motion;
@@ -47,7 +52,7 @@ SurfaceForce Well::windIn(const Rigid& cm,const Mass& m,double now,double h) {
     for(unsigned i=0;i<5;++i) {
         auto& l=lines[i];
         previous[i]=l.tension;
-        const auto eye=worldVector(gate,anchors[i]+Z*data::radius,now);
+        const auto eye=fairlead(i,now);
         l=cable(cm,m,eye,spin.cross(eye),0.);
         const auto n=(l.eye-l.bridle).unit();
         orientation[i]=n-up*up.dot(n);

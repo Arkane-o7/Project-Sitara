@@ -17,6 +17,7 @@ struct Well {
         return std::clamp((local.y+data::well_sea[1])/(data::well_sea[0]+data::well_sea[1]),0.,1.);
     }
     void measure(const State& state,double epoch,double h);
+    Vec3 fairlead(unsigned index,double epoch) const;
     SurfaceForce windIn(const Rigid& cm,const Mass& mass,double now,double h);
     SurfaceForce restrain(const Rigid& cm,const Mass& mass,double now);
 };

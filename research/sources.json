@@ -1753,5 +1753,32 @@
     "supports": "Sun-view geometry and glint on the Arabian Sea",
     "limit": "Different date and resolution. Qualitative only",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G105",
+    "publisher": "US Navy, DVIDS",
+    "title": "Indian Navy safety divers, Kochi, 3 July 2023, SALVEX image 9",
+    "url": "https://www.dvidshub.net/image/7908691/mdsu-indian-navy-participate-salvex",
+    "supports": "Head-on tube, rubbing strip, hand ropes and posture of divers aboard",
+    "limit": "Different exercise. Outline check only",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G106",
+    "publisher": "US Navy, DVIDS",
+    "title": "Sailors operate RHIB, Indian Ocean, 3 August 2023",
+    "url": "https://www.dvidshub.net/image/7955346/sailors-operate-rhib",
+    "supports": "Side profile, crew and bow height, wake comparison",
+    "limit": "USS Antietam craft. No identification of the Indian recovery boat",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P48",
+    "publisher": "Rabaud and Moisy",
+    "title": "Ship wakes, Kelvin or Mach angle (2013)",
+    "url": "https://arxiv.org/pdf/1304.2653",
+    "supports": "Equations 2 and 3 give a deep-water wake angle estimate using speed and hull length",
+    "limit": "Scaling of optical wake only. Foam, near-hull disturbance, prop wash, transient turns and decay remain estimates. No use of embedded imagery.",
+    "reviewed": "2026-12-27"
   }
 ]

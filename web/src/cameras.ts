@@ -195,6 +195,16 @@ export class Cameras {
         c.near=.03
         break
       case 'director': case 'chase': {
+        const rescue=f.role===7?f.recovery?.view?.shot:null
+        if(rescue) {
+          aim.copy(frame.point(rescue.centre))
+          const scale=portrait?1.32:1.14
+          const hFov=49*Math.PI/180
+          c.fov=T.MathUtils.radToDeg(2*Math.atan(Math.tan(.5*hFov)/Math.max(.70,c.aspect)))
+          const range=rescue.width*scale*.5/Math.tan(.5*hFov)*Math.max(1,.70/c.aspect)
+          c.position.copy(aim).addScaledVector(frame.vector(rescue.direction),range)
+          break
+        }
         const observer=pad.clone().add(new T.Vector3(-22,1.7,82))
         const trajectory=frame.vector(f.v).normalize()
         if(f.altitude>2000) {
@@ -294,7 +304,7 @@ export class Cameras {
       if(f.sea.water)c.position.addScaledVector(dirUp,Math.max(0,.95-f.altitude-c.position.dot(dirUp)))
       if(f.releaseTick===null) c.position.y=Math.max(c.position.y,pad.y+1.55)
       c.lookAt(aim)
-      if(c.aspect<1.2){
+      if(c.aspect<1.2&&!(f.role===7&&f.recovery?.view?.shot)){
         // The stack turns broadside in ascent. Fit its projected lateral
         // extent at the actual attitude, including the near end of the box.
         // Dolly instead of changing the lens. Retain intentional user zoom.

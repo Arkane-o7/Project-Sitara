@@ -70,6 +70,30 @@ int main() {
     CHECK(si_ocean_render(scene,0)>0 && si_ocean_revision(scene)==first);
     CHECK(std::abs(si_ocean_parameters(scene)[9]-oldX)>1.);
     CHECK(std::equal(a.begin(),a.end(),si_ocean_vertices(scene)));
+    // A response boat well outside the CM grid must still sit on its own
+    // simulated wave. Check absolute level, both origins and a camera cut
+    // without advancing the clock or touching the underlying sea state.
+    const auto spinAt=Quaternion::about(Z,spin.z*12299.95);
+    const Vec3 base{s[0],s[1],s[2]};
+    const Vec3 boat=(base+spinAt.apply(axes.north)*1369.).unit()*(data::radius+.15);
+    SeaPatch local;
+    local.axes=axes;local.phase=2.312;local.swell=1.;
+    put(SI_SURF_BOAT,boat);put(SI_SURF_FORWARD,spinAt.apply(axes.north));
+    s[SI_SURF_SPEED]=9.5;s[SI_SURF_FOLLOW]=1;
+    CHECK(si_ocean_render(scene,0)>0 && si_ocean_revision(scene)!=first);
+    const auto* p=si_ocean_parameters(scene);
+    CHECK(std::abs(local.sample(boat,12299.95).clearance+si_ocean_vertices(scene)[2])<.0003);
+    const Vec3 shift{p[24],p[25],p[26]};
+    CHECK((site.apply(shift)+base-boat).length()<1.e-6);
+    CHECK(std::abs(std::hypot(p[27],p[28],p[29])-(boat-base).length())<1.e-6);
+    CHECK(std::hypot(p[30],p[31])<1.e-6 && p[32]==9.5);
+    CHECK(p[34]>.99 && std::abs(p[35]-.173605)<.00001);
+    s[SI_SURF_FOLLOW]=0;
+    s[SI_SURF_SPEED]=1.4;
+    CHECK(si_ocean_render(scene,0)>0 && p[24]==0.);
+    CHECK(std::hypot(p[30],p[31])>1368. && std::abs(p[35]-1./std::sqrt(8.))<1.e-6);
+    CHECK(std::equal(a.begin(),a.end(),si_ocean_vertices(scene)));
+    std::fill(s+SI_SURF_BOAT,s+SI_SURF_INPUT,0.);
     const auto b=test(12299.95,1.,.65,-1.,1);
     CHECK(b.size()*2<a.size() && si_ocean_revision(scene)!=first);
     CHECK(test(12299.95,1.,.65,-1.,0)==a);

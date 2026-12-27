@@ -145,6 +145,8 @@ async function start(){
     hidden(cover,!walkingNow||a.zone!=='hatch'||!!a.door)
     cover.disabled=f.paused
     text('#openCover',a.sealed?'Open covers · O':'Close covers · O')
+    hud.classList.toggle('following',f.role===7&&!!f.recovery?.view?.shot&&!turning&&
+      ['chase','director'].includes(world.cameras.mode)&&!replay.active)
     hud.classList.toggle('landing',f.rig.start!==null&&!turning&&!cabin&&!replay.active)
     const captions=$('#caption')
     const narrow=!replay.active&&matchMedia('(max-width:600px) and (orientation:portrait)').matches
@@ -717,6 +719,7 @@ async function start(){
     study:inspecting?study?.report():null,plume:options.has("probe")?world.plume():undefined,
     reading:flightView(world.cameras.mode)?separation(pilot.state,carrier(world.cameras.mode,pilot.state)):null,
     optics:options.has('probe')?world.cameras.optics():undefined,
+    rescue:options.has('probe')?world.rescue():undefined,
     sea:options.has('probe')?world.sea():undefined,
     fabric:options.has('probe')?world.fabric():undefined,
     wings:options.has('probe')?world.wings():undefined,

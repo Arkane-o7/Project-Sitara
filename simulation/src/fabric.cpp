@@ -136,6 +136,74 @@ struct si_fabric {
         ++bags;
     }
 
+    void collar(Vec3 centre,Vec3 x,Vec3 y,Vec3 z,double fill) {
+        const int sector=low?4:8,around=sector*12,radial=low?10:18;
+        const double radius=data::buoy_ring[0],breadth=data::buoy_ring[1]*std::sqrt(fill);
+        auto& mesh=sheets[0];
+        const Vec3 dye{.85,.125,.018};
+        for(int i=0;i<=around;++i) {
+            const auto angle=tau*i/around;
+            const auto ray=x*std::cos(angle)+y*std::sin(angle);
+            const auto stem=centre+ray*radius;
+            for(int j=0;j<=radial;++j) {
+                const auto roll=tau*j/radial;
+                const auto normal=ray*std::cos(roll)+z*std::sin(roll);
+                const bool seam=i%sector==0;
+                const double shade=seam?.66:.96;
+                const auto v=mesh.size();
+                mesh.point(stem+normal*(breadth*(seam?.977:1.)),normal,dye*shade);
+                if(i && j)mesh.panel(v-radial-2,v-1,v,v-radial-1);
+            }
+            if(i==around) continue;
+            if(i%sector==0) {
+                const auto r=ray*(breadth*1.013),h=z*breadth;
+                line(stem-r,stem+h,.046,webbing);
+                line(stem+h,stem+r,.041,bone);
+                line(stem+r,stem-h,.041,slate);
+            }
+            const auto next=x*std::cos(angle+tau/around)+y*std::sin(angle+tau/around);
+            const auto lead=[&](Vec3 v,int k) {
+                return centre+v*(radius+breadth*1.025)+z*(breadth*(.38-.46*std::sin(pi*(k%sector)/sector)));
+            };
+            line(lead(ray,i),lead(next,i+1),.017,slate);
+        }
+    }
+
+    // Positive stretch straightens a line. Under slack, estimate a lateral
+    // loop with a shallow sag while preserving the displayed free length.
+    // This has no influence on the independently calculated cable tension.
+    void hawser(Vec3 eyelet,Vec3 bridle,double rest) {
+        const Vec3 chord=bridle-eyelet;
+        const double d=chord.length();
+        const int count=low?16:32;
+        const Vec3 across=unit(chord.cross(up),X);
+        const Vec3 down=unit(chord.cross(across),-up);
+        std::array<Vec3,33> bend;
+        for(int i=0;i<=count;i++) {
+            const double t=double(i)/count;
+            bend[i]=across*(.81*std::sin(tau*t)*std::sin(pi*t))+down*(.09*std::sin(pi*t));
+        }
+        const Vec3 step=chord/count;
+        double arc=0.;
+        if(d<rest) {
+            double lo=0.,hi=rest;
+            for(int j=0;j<17;j++) {
+                arc=.5*(lo+hi);
+                double extent=0.;
+                for(int i=1;i<=count;i++)extent+=(step+(bend[i]-bend[i-1])*arc).length();
+                if(extent<rest)lo=arc;
+                else hi=arc;
+            }
+        }
+        Vec3 last=eyelet;
+        for(int i=1;i<=count;++i) {
+            const auto next=i==count?bridle:eyelet+step*i+bend[i]*arc;
+            const bool splice=i==1 || i==count;
+            line(last,next,splice?.037:.018,splice?slate:Vec3{.944,.713,.247});
+            last=next;
+        }
+    }
+
     void canopy(unsigned id,Vec3 centre,Vec3 root,double fill,bool attached,double released) {
         const auto group=canopyGroup(id);
         const bool main=group==Mains, ribbon=group==Drogues;
@@ -314,6 +382,17 @@ int si_fabric_render(si_fabric* f,int low) {
         const double height=data::stations[CM]+data::float_mount[(i/3)*2+1];
         const Vec3 foot=outward*(data::hull_r[k]-.008)+Z*(mount.z+data::hull_z[k]-height);
         f->envelope(rotate(mount),rotate(outward),rotate(Z),r,rotate(foot));
+        ++objects;
+    }
+    if(d[SI_RIG_COLLAR]>0.) {
+        if(d[SI_RIG_COLLAR]>1. || std::abs(body.norm2()-1.)>.001)return -1;
+        f->collar(rotate(Z*d[SI_RIG_COLLAR+1]),rotate(X),rotate(Y),rotate(Z),d[SI_RIG_COLLAR]);
+        ++objects;
+    }
+    for(int j=0;j<5;j++) {
+        const auto* l=d+SI_RIG_LINES+j*SI_RIG_LINE;
+        if(l[6]<=0.)continue;
+        f->hawser(pos(l),pos(l+3),l[6]);
         ++objects;
     }
     if(f->sheets[0].size()>SI_RIG_LIMIT || f->sheets[1].size()>SI_RIG_LIMIT){

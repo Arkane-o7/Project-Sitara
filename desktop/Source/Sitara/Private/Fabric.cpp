@@ -141,6 +141,23 @@ void ASitaraMode::UpdateFabric(const FVector& Eye,double Fov) {
             }
         }
     }
+    if (State->HasTypedField<EJson::Object>(TEXT("recovery"))) {
+        const auto Rescue=State->GetObjectField(TEXT("recovery"));
+        if (Rescue->HasTypedField<EJson::Object>(TEXT("view"))) {
+            const auto Visual=Rescue->GetObjectField(TEXT("view"));
+            D[SI_RIG_COLLAR]=Rescue->GetObjectField(TEXT("tow"))->GetNumberField(TEXT("fill"));
+            D[SI_RIG_COLLAR+1]=Visual->GetNumberField(TEXT("collarZ"));
+            int Count=0;
+            for (const auto& V:Visual->GetArrayField(TEXT("lines"))) {
+                if (!ensure(Count<5)) break;
+                const auto Line=V->AsObject();
+                auto* L=D+SI_RIG_LINES+(Count++)*SI_RIG_LINE;
+                VectorField(Line,TEXT("eye"),L);
+                VectorField(Line,TEXT("bridle"),L+3);
+                L[6]=Line->GetNumberField(TEXT("rest"));
+            }
+        }
+    }
     F.Visible=si_fabric_render(F.Scene,bLow?1:0);
     Canopies->SetVisibility(F.Visible>0);
     if(F.Visible<0) UE_LOG(LogTemp,Error,TEXT("SITARA invalid canopy pose"));
@@ -152,30 +169,55 @@ void ASitaraMode::UpdateFabric(const FVector& Eye,double Fov) {
 // Test isolation uses the same start plan and time integrator as the title.
 // No saved data or control settings are read from the player's profile.
 void ASitaraMode::ExerciseDescent() {
-    constexpr int64 Ticks[]={239935,240035,240043,240049,240055,240075,240130,241399,241405,241419,241447,241495,241620,241700,242000,245960,245999,246017,246100,246600,246604,246660,246730};
+    constexpr int64 DropTicks[]={239935,240035,240043,240049,240055,240075,240130,241399,241405,241419,241447,241495,241620,241700,242000,245960,245999,246017,246100,246600,246604,246660,246730};
+    constexpr int64 RescueTicks[]={246000,246479,246590,248500,249330,249685,249687,249726,249816,250077,
+        250203,250220,250305,250600,256000,270500,272381,272382,272598,
+        273800,274550,275736,276096,278000,280841,281200,282488};
+    const auto* Ticks=bRescueProof?RescueTicks:DropTicks;
+    const int Count=bRescueProof?UE_ARRAY_COUNT(RescueTicks):UE_ARRAY_COUNT(DropTicks);
+    const TCHAR* Suite=bRescueProof?TEXT("rescue"):TEXT("descent");
     constexpr int Frames=22;
     const int I=ProbeFrame/Frames,K=ProbeFrame%Frames;
-    if (I>=UE_ARRAY_COUNT(Ticks)) {
-        UE_LOG(LogTemp,Display,TEXT("SITARA descent complete"));
+    if (I>=Count) {
+        UE_LOG(LogTemp,Display,TEXT("SITARA %s complete"),Suite);
         FPlatformMisc::RequestExit(false);
         return;
     }
     if (!ProbeFrame) {
         si_loader* Job=nullptr;
         si_session* Next=nullptr;
-        if (si_prepare_start(5,&Job)==SI_OK && si_load_work(Job,Ticks[0])==SI_OK)
+        if (si_prepare_start(bRescueProof?SI_START_PRACTICE:SI_START_DROP,&Job)==SI_OK && si_load_work(Job,Ticks[0])==SI_OK)
             Next=si_load_take(Job);
         si_load_close(Job);
         if (!Next) { FPlatformMisc::RequestExit(false);return; }
         ReplaceFlight(Next);
     }
     if (!K) {
-        if (I==20 && !Issue(SI_INFLATE,2.)) {
+        if (bRescueProof) {
+            struct FOrder { int64 At;uint32 Action;double Value; };
+            constexpr FOrder Orders[]={
+                {246000,SI_ROLE,SI_RECOVERY},{246479,SI_RECOVER,1},{249687,SI_RECOVER,5},
+                {250305,SI_RECOVER,6},{272382,SI_WELL,1},{272598,SI_WELL,2},
+                {275736,SI_WELL,4},{275736,SI_WELL,5},{276096,SI_WELL,6},
+                {280841,SI_EXIT,1},{280948,SI_EXIT,2},{280988,SI_EXIT,4},
+                {281488,SI_EXIT,3},{281988,SI_EXIT,5}};
+            for (const auto& Order:Orders) {
+                if ((I && Order.At<=Ticks[I-1]) || Order.At>Ticks[I]) continue;
+                if (Order.At>si_tick(Session)) si_advance(Session,Order.At,0);
+                Sync();
+                if (si_tick(Session)!=Order.At || !Issue(Order.Action,Order.Value)) {
+                    UE_LOG(LogTemp,Error,TEXT("SITARA recovery order rejected at %lld"),static_cast<long long>(Order.At));
+                    FPlatformMisc::RequestExit(false);
+                    return;
+                }
+            }
+        }
+        else if (I==20 && !Issue(SI_INFLATE,2.)) {
             UE_LOG(LogTemp,Error,TEXT("SITARA backup inflation rejected"));
             FPlatformMisc::RequestExit(false);
             return;
         }
-        if (I) si_advance(Session,Ticks[I],0);
+        if (si_tick(Session)<Ticks[I]) si_advance(Session,Ticks[I],0);
         Sync();
     }
     Present();
@@ -188,13 +230,26 @@ void ASitaraMode::ExerciseDescent() {
         Out->SetNumberField(TEXT("bags"),si_fabric_floats(Fabric->Scene));
         Out->SetNumberField(TEXT("cloth"),si_fabric_indices(Fabric->Scene,0)/3);
         Out->SetNumberField(TEXT("lines"),si_fabric_indices(Fabric->Scene,1)/3);
+        if (bRescueProof) {
+            auto Actors=MakeShared<FJsonObject>();
+            for (auto& Pair:Meshes) {
+                if (!Pair.Key.StartsWith(TEXT("REC.")) || !Pair.Value->IsVisible()) continue;
+                const auto Loc=Pair.Value->GetComponentLocation();
+                TArray<TSharedPtr<FJsonValue>> Where;
+                for (double C:{Loc.Y,Loc.X,Loc.Z}) Where.Add(MakeShared<FJsonValueNumber>(C*.01));
+                Actors->SetArrayField(Pair.Key,Where);
+            }
+            Out->SetObjectField(TEXT("actors"),Actors);
+            Out->SetBoolField(TEXT("following"),bFollowingRescue);
+            Out->SetNumberField(TEXT("shift"),Ocean->GetComponentLocation().Size()*.01);
+        }
         FString Data;
         auto Writer=TJsonWriterFactory<TCHAR,TCondensedJsonPrintPolicy<TCHAR>>::Create(&Data);
         FJsonSerializer::Serialize(Out,Writer);
-        const auto File=FPaths::ProjectSavedDir()/FString::Printf(TEXT("Screenshots/descent-%02d"),I);
+        const auto File=FPaths::ProjectSavedDir()/FString::Printf(TEXT("Screenshots/%s-%02d"),Suite,I);
         FFileHelper::SaveStringToFile(Data,*(File+TEXT(".json")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
         FScreenshotRequest::RequestScreenshot(File+TEXT(".png"),false,false);
-        UE_LOG(LogTemp,Display,TEXT("SITARA descent=%d tick=%lld fabric=%d"),I,static_cast<long long>(si_tick(Session)),Fabric->Visible);
+        UE_LOG(LogTemp,Display,TEXT("SITARA %s=%d tick=%lld fabric=%d"),Suite,I,static_cast<long long>(si_tick(Session)),Fabric->Visible);
     }
     ++ProbeFrame;
 }

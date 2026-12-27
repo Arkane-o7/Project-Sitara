@@ -6,7 +6,7 @@ import sys
 
 base=Path(sys.argv[1]) if len(sys.argv)>1 else Path('desktop/Content/FlightData')
 assembly=json.loads(Path('build/assets/assembly.json').read_text())['parts']
-for stem in ['vehicle','vehicle-low','pad','pad-low','rig']:
+for stem in ['vehicle','vehicle-low','pad','pad-low','rig','recovery','recovery-low']:
     source=(base/(stem+'.strm')).read_bytes()
     offset=0
     def read(fmt):
@@ -76,4 +76,10 @@ for stem in ['vehicle','vehicle-low','pad','pad-low','rig']:
         assert abs(max((x*x+y*y)**.5 for x,y,z in bounds['CM'])-175)<.005
         assert abs(max(z for x,y,z in bounds['CM'])-3970)<.005
         assert abs(min(z for x,y,z in bounds['CM'])-3670)<.005
+    if stem.startswith('recovery'):
+        check_anchor('REC.Boat.eye',(0.,0.,48.))
+        assert set(bounds)>={'REC.Boat','REC.Diver','REC.Swimmer'}
+        fore,side,up=zip(*bounds['REC.Boat'])
+        assert abs(max(fore)-min(fore)-700)<1.2 and abs(max(side)-min(side)-256)<1.2
+        assert min(up)<-30 and max(up)>165
     print(stem,n,'sections,',count,'local sockets. UE frame and byte counts passed.')

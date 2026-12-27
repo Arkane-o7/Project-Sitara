@@ -173,6 +173,97 @@ void writeExit(Json& j,const Flight& f) {
     out+="]}";
 }
 
+// Positions for the renderers, in the same ECI metres and Hamilton
+// rotations as the capsule. A force sample spans an integration interval.
+// Re-evaluate its visible endpoints at the frame time without touching it.
+void writeSurfaceView(Json& j,const Flight& f) {
+    auto& out=j.out;
+    j.key("view");
+    if(f.sea.touch<0) {out+="null";return;}
+    const auto& b=f.rescue.boat;
+    const auto& t=f.rescue.tow;
+    const auto& w=f.well;
+    const auto now=f.world();
+    const auto rotation=Quaternion::about(Z,spin.z*now);
+    const auto& body=f.primary;
+    const auto mass=f.bodyMass();
+    const auto direction=[](Vec3 up,Vec3 ahead) {
+        auto side=ahead.cross(up);
+        if(side.dot(side)<1.e-14)side=seaAxes(up).east;
+        side=side.unit();
+        return Basis{side,up.cross(side),up}.rotation();
+    };
+    out+='{';
+    j.key("poses");out+='[';
+    const auto pose=[&](const char* id,Vec3 p,Quaternion q) {
+        if(out.back()!='[')out+=',';
+        out+='{';j.put("id",id);j.put("r",p);j.put("q",q);out+='}';
+    };
+    Vec3 boat{},eye{};
+    if(b.out()) {
+        const auto attitude=rotation*direction(b.normal,b.heading);
+        // Retain the exact load eye while the hull follows the slope.
+        eye=rotation.apply(b.up*(data::radius+b.level+.48));
+        boat=eye-attitude.apply(Z*.48);
+        pose("REC.Boat",boat,attitude);
+        if(t.inWater()==0.)pose("REC.Diver",boat,attitude);
+        else {
+            const auto surface=rotation.apply(t.swimmer*data::radius);
+            const auto wave=f.sea.patch.sample(surface,now);
+            const auto normal=wave.gradient.unit();
+            const auto target=t.secured>=0?boat:body.s.r;
+            const auto forward=direction(normal,target-surface);
+            // Swim out and back, then tread at the attachment. The limb
+            // action, head clearance and stroke are display estimates.
+            const double stroke=scalar::sin(t.travel*5.1);
+            const bool working=t.met>=0 && t.secured<0;
+            const auto q=forward*Quaternion::about(X,working?-.16:-.86+.062*stroke)*
+                         Quaternion::about(Y,working?0.:stroke*.145);
+            const auto mask=q.apply({0.,.197,.208});
+            const auto height=surface.unit()*wave.level+normal*(.16+.017*stroke-mask.dot(normal));
+            pose("REC.Swimmer",surface+height,q);
+        }
+    }
+    out+=']';
+    j.put("collarZ",data::stations[CM]+data::buoy_ring[2]-mass.centre.z);
+    j.key("lines");out+='[';
+    const auto span=[&](Vec3 anchor,double rest) {
+        const auto link=cable(body,mass,anchor,spin.cross(anchor),0.);
+        if(out.back()!='[')out+=',';
+        out+='{';
+        j.put("eye",anchor);j.put("bridle",link.bridle);j.put("rest",rest);
+        out+='}';
+    };
+    if(b.out() && t.deployed()) span(eye,data::tow_length);
+    for(unsigned i=0;i<w.lines.size();++i)
+        if(w.lines[i].length>0.) span(w.fairlead(i,now),w.lines[i].rest);
+    out+=']';
+    j.key("shot");
+    if(!b.out() || w.active())out+="null";
+    else {
+        // Follow the boat. Widen to include the CM only after the local
+        // observer acquires it. No pointing from hidden search coordinates.
+        const Vec3 radial=rotation.apply(b.up);
+        const auto heading=rotation.apply(b.heading);
+        const auto delta=body.s.r-boat;
+        const double range=delta.length();
+        const auto u=std::clamp((43.-range)/16.,0.,1.);
+        const double together=b.sight(f.tick)?u*u*(3.-2.*u):0.;
+        const auto cross=delta.cross(radial).unit();
+        const auto behind=heading.cross(radial)*.68-heading*.74;
+        // Keep the capsule screen right even as the helmsman swings
+        // round to make the tow. Never change shoulders on a heading sign.
+        const auto horizontal=(behind*(1.-together)+cross*together).unit();
+        const auto view=(horizontal+radial*(.27+.14*together)).unit();
+        out+='{';
+        j.put("centre",boat+radial*.64+delta*(.49*together));
+        j.put("direction",view);
+        j.put("width",11.3+together*1.46*std::max(0.,range-2.));
+        out+='}';
+    }
+    out+='}';
+}
+
 void writeRecovery(Json& j,const Flight& f) {
     const auto& r=f.rescue;
     const auto& vessel=r.ship;
@@ -276,6 +367,7 @@ void writeRecovery(Json& j,const Flight& f) {
     out+='}';
     writeWell(j,f);
     writeExit(j,f);
+    writeSurfaceView(j,f);
     out+='}';
 }
 

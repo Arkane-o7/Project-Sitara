@@ -120,6 +120,7 @@ void ASitaraMode::StartPlay()
     Session=si_open(SI_ABI,sitara::data::scenario,sitara::data::revision,sitara::data::checksum,
                     sitara::data::seed,1,SI_CAP_TRAJECTORY|SI_CAP_REPLAY);
     if (!Session || !LoadPack(TEXT("rig")) || !LoadPack(bLow?TEXT("vehicle-low"):TEXT("vehicle"))
+                 || !LoadPack(bLow?TEXT("recovery-low"):TEXT("recovery"))
                  || !LoadPack(bLow?TEXT("pad-low"):TEXT("pad")) || !Sockets.Contains(TEXT("CAL.socket"))
                  || !Sockets.Contains(TEXT("CY.eastEye")) || !Sockets.Contains(TEXT("HS.1.rearLook")))
     {
@@ -173,7 +174,8 @@ void ASitaraMode::StartPlay()
     bSteady=FParse::Param(Args,TEXT("SitaraSteady"));
     bCameraProof=FParse::Param(Args,TEXT("SitaraCameraTest"));
     bDirected=FParse::Param(Args,TEXT("SitaraDirected")) && !bOnFoot && !bShowRig;
-    bDescentProof=!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraDescentTest"));
+    bRescueProof=!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraRescueTest"));
+    bDescentProof=bRescueProof || (!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraDescentTest")));
     bTitleProof=!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraTitleTest"));
     const bool Testing=bCameraProof || bProbe || bStudyProof || bKeys || bWalkProof || bSurvey || bDeskProof ||
         bSoundProof || bTrackProof || bMapProof || bLaunchProof || !TestLibrary.IsEmpty();
@@ -313,6 +315,10 @@ void ASitaraMode::Present()
     GaugePoint->SetWorldLocation(FRotator(0,Degrees,0).RotateVector(Sockets[TEXT("CAL.socket")]));
     for (auto& Pair:Meshes) {
         const FString& Id=Pair.Key;
+        if (Id.StartsWith(TEXT("REC."))) {
+            Pair.Value->SetVisibility(false);
+            continue;
+        }
         Pair.Value->SetVisibility(!Study && ((Id==TEXT("CAL"))==bShowRig));
         if (Id==TEXT("CAL")) {
             Pair.Value->SetWorldLocationAndRotation(FVector::ZeroVector,FRotator::ZeroRotator);
@@ -326,6 +332,21 @@ void ASitaraMode::Present()
             if (Id==TEXT("LIFT") || Id==TEXT("GATE")) Origin.Z+=Feet.Z;
             if (Id==TEXT("GATE")) Origin.Z+=Access->GetNumberField(TEXT("gate"))*115.;
             Pair.Value->SetWorldLocationAndRotation(Origin,Pose);
+        }
+    }
+    Json RescueScene;
+    if (!bShowRig && !Study && !Title && !Globe && State->HasTypedField<EJson::Object>(TEXT("recovery"))) {
+        const auto Rescue=State->GetObjectField(TEXT("recovery"));
+        if (Rescue->HasTypedField<EJson::Object>(TEXT("view"))) {
+            RescueScene=Rescue->GetObjectField(TEXT("view"));
+            for(const auto& ActorPose:RescueScene->GetArrayField(TEXT("poses"))) {
+                const auto Pose=ActorPose->AsObject();
+                auto* Mesh=Meshes.FindRef(Pose->GetStringField(TEXT("id"))).Get();
+                if (!ensure(Mesh)) continue;
+                Mesh->SetWorldLocationAndRotation(Cm(SiteInv.RotateVector(Vec(Pose,TEXT("r"))-Position)),
+                    UnrealRotation(SiteInv*Quat(Pose,TEXT("q"))));
+                Mesh->SetVisibility(true);
+            }
         }
     }
     double Escape=0.,Core=0.,Upper=0.;
@@ -448,6 +469,20 @@ void ASitaraMode::Present()
         const FRotator Initial=Cm(Targets[Slot]-Eyes[Slot]).Rotation();
         Aim=Eye+(Initial+PanHead).Vector()*500;
         Fov=FMath::Clamp(Lenses[Slot]*ServiceZoom,12.,100.);
+    }
+    bFollowingRescue=RescueScene && View==0 && !bOnFoot && !bInCabin && !AtDesk() &&
+        State->GetNumberField(TEXT("role"))==SI_RECOVERY && RescueScene->HasTypedField<EJson::Object>(TEXT("shot"));
+    if (bFollowingRescue) {
+        const auto Shot=RescueScene->GetObjectField(TEXT("shot"));
+        Aim=Cm(SiteInv.RotateVector(Vec(Shot,TEXT("centre"))-Position));
+        auto Ray=Cm(SiteInv.RotateVector(Vec(Shot,TEXT("direction")))).GetSafeNormal();
+        const double Alt=FMath::RadiansToDegrees(FMath::Asin(FMath::Clamp(Ray.Dot(Radial),-1.,1.)));
+        const double Angle=FMath::Clamp(Alt+Elevation+14.,-78.,82.)-Alt;
+        Ray=Ray.RotateAngleAxis(Angle,Ray.Cross(Radial).GetSafeNormal()).RotateAngleAxis(Azimuth-194.,Radial);
+        Fov=49.;
+        Eye=Aim+Ray*(57.*Shot->GetNumberField(TEXT("width"))/FMath::Tan(FMath::DegreesToRadians(.5*Fov))*Zoom);
+        const double Level=100.*State->GetNumberField(TEXT("altitude"))+Eye.Dot(Radial);
+        Eye+=Radial*FMath::Max(0.,95.-Level);
     }
     FVector Horizon=(!bShowRig && !bOnFoot && View==0)?Radial:FVector::UpVector;
     if (AtDesk()) {

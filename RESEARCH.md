@@ -129,6 +129,8 @@ Treat G01 goals as a design basis. The clock start, exact crew, artwork, seat la
 
 | ID | Primary source | What to use | Limit |
 | --- | --- | --- | --- |
+| G105 | [US Navy, DVIDS · Indian Navy safety divers, Kochi, 3 July 2023, SALVEX image 9](https://www.dvidshub.net/image/7908691/mdsu-indian-navy-participate-salvex) | Head-on tube, rubbing strip, hand ropes and posture of divers aboard | Different exercise. Outline check only |
+| G106 | [US Navy, DVIDS · Sailors operate RHIB, Indian Ocean, 3 August 2023](https://www.dvidshub.net/image/7955346/sailors-operate-rhib) | Side profile, crew and bow height, wake comparison | USS Antietam craft. No identification of the Indian recovery boat |
 | P01 | [NASA JPL · Astrodynamic parameters](https://ssd.jpl.nasa.gov/astro_par.html) | Earth GM in km³/s² in the DE440 mass parameters table. | Multiply by 10^9 for SI. |
 | P02 | [NASA JPL · Planetary physical parameters](https://ssd.jpl.nasa.gov/planets/phys_par.html) | Equatorial radius of Earth in km. | A sphere at this radius is a test convention. |
 | P03 | [NASA · Earth Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html) | Second zonal harmonic. | Simplified geopotential. |
@@ -176,6 +178,7 @@ Treat G01 goals as a design basis. The clock start, exact crew, artwork, seat la
 | P45 | [NASA Glenn · Air properties definitions](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/air-properties-definitions/) | Dry air is mostly nitrogen with roughly one fifth oxygen and trace gases. | Use nitrogen as the effective inert remainder. Exact trace gas concentrations and local humidity are estimates. |
 | P46 | [Cox and Munk · Measurement of the Roughness of the Sea Surface from Photographs of the Sun's Glitter, JOSA 44 (1954), 4.3](https://userpages.umbc.edu/~martins/PHYS650/Cox%20and%20Munk%20Glint%20paper.pdf#page=5) | Fresnel water index 1.338 and wind-dependent slope statistics | Different wind regimes. Short-wave appearance approximate |
 | P47 | [NASA Earth Observatory · Sunglint on the Arabian Sea, Terra MODIS image 11 April 2017](https://science.nasa.gov/earth/earth-observatory/sunglint-on-the-arabian-sea-90132/) | Sun-view geometry and glint on the Arabian Sea | Different date and resolution. Qualitative only |
+| P48 | [Rabaud and Moisy · Ship wakes, Kelvin or Mach angle (2013)](https://arxiv.org/pdf/1304.2653) | Equations 2 and 3 give a deep-water wake angle estimate using speed and hull length | Scaling of optical wake only. Foam, near-hull disturbance, prop wash, transient turns and decay remain estimates. No use of embedded imagery. |
 | A01 | [ISRO · Copyright policy](https://www.isro.gov.in/Copyright_Policy.html) | Attribution and context requirements for ISRO material. | Check third-party exceptions and individual asset rights. |
 | A02 | [Natural Earth · Map data terms](https://www.naturalearthdata.com/about/terms-of-use/) | Public-domain raster and vector map data for a small offline base. | Record version and derived layers. |
 | A03 | [NASA · Blue Marble](https://science.nasa.gov/earth/earth-observatory/collections/blue-marble/) | Candidate daytime Earth composites. | Check the credit and rights of the specific file under A04. |

@@ -21,6 +21,9 @@ if args.review:
 subprocess.run([args.blender,"--background","--factory-startup","--python-exit-code","1",
                 "--python",str(root/"blender/assembly.py"),"--",str(args.out),
                 *([str(args.review)] if args.review else [])],check=True)
+subprocess.run([args.blender,"--background","--factory-startup","--python-exit-code","1",
+                "--python",str(root/"blender/rescue.py"),"--",str(args.out)],check=True)
+subprocess.run([sys.executable,str(root/"tests/launch_boat.py"),str(args.out)],check=True)
 subprocess.run([sys.executable,str(root/"tests/asset.py"),str(args.out)],check=True)
 subprocess.run([sys.executable,str(root/"tests/cabin.py"),str(args.out)],check=True)
 subprocess.run([sys.executable,str(root/"tests/profile.py"),str(args.out)],check=True)

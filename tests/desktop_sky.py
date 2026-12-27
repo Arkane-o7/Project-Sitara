@@ -1,4 +1,4 @@
-"""Test the known clear patches in the fixed 1280 x 720 V01 and V07 shots."""
+"""Test the known clear patches in the 16:9 V07 and V11 probe shots."""
 from pathlib import Path
 from statistics import mean
 import subprocess
@@ -6,7 +6,12 @@ import sys
 
 
 def sample(folder,n,x,y,w,h):
-    pixels=subprocess.check_output(["magick",folder/f"sitara-{n:02}.png",
+    path=folder/f"sitara-{n:02}.png"
+    width,height=map(int,subprocess.check_output(["magick","identify","-format","%w %h",path]).split())
+    assert width*9==height*16,"Sky reference requires a 16:9 field of view"
+    x,w=round(x*width/1280),round(w*width/1280)
+    y,h=round(y*height/720),round(h*height/720)
+    pixels=subprocess.check_output(["magick",path,
         "-crop",f"{w}x{h}+{x}+{y}","+repage","-depth","8","rgb:-"])
     assert len(pixels)==w*h*3
     return tuple(round(mean(pixels[i::3]),2) for i in range(3))

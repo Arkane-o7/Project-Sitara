@@ -20,7 +20,7 @@ constexpr double widths[]={48.,11.,2.3};
 struct si_ocean {
     std::array<double,SI_SURF_INPUT> input{},last{};
     uint32_t revision=0;
-    std::array<double,24> params{};
+    std::array<double,36> params{};
     std::array<float,SI_SURF_LIMIT*SI_SURF_STRIDE> vertices;
     std::array<uint32_t,SI_SURF_LIMIT*6> indices;
     int points=0,count=0;
@@ -39,7 +39,7 @@ struct si_ocean {
         };
         for(int row=1;row<=rows;row++) {
             const int start=points;
-            // Dense at the capsule. Cross the visible near horizon and
+            // Dense at the subject. Cross the visible near horizon and
             // meet the global surface well beyond individual swell detail.
             const double distance=.70*std::expm1(10.82*row/rows);
             for(int j=0;j<rays;j++) {
@@ -76,7 +76,11 @@ int si_ocean_render(si_ocean* scene,int low) {
     if(!scene)return -1;
     for(double v:scene->input)if(!std::isfinite(v)||std::abs(v)>1.e10)return -1;
     const auto* d=scene->input.data();
-    const Vec3 cm=vectorAt(d+SI_SURF_R);
+    const Vec3 core=vectorAt(d+SI_SURF_R);
+    const Vec3 boat=vectorAt(d+SI_SURF_BOAT);
+    const bool active=boat.length()>1.;
+    const Vec3 shift=active && d[SI_SURF_FOLLOW]>0. ? (boat-core)*smooth(((boat-core).length()-40.)/60.) : Vec3{};
+    const Vec3 cm=core+shift;
     const double time=d[SI_SURF_WORLD];
     const Quaternion site{d[SI_SURF_SITE],vectorAt(d+SI_SURF_SITE+1)};
     const Vec3 origin=vectorAt(d+SI_SURF_ORIGIN);
@@ -100,7 +104,7 @@ int si_ocean_render(si_ocean* scene,int low) {
     scene->store(0,launch(axes.east));
     scene->store(3,launch(axes.north));
     scene->store(6,launch(axes.up));
-    scene->store(9,tangent(site.apply(vectorAt(d+SI_SURF_EYE))));
+    scene->store(9,tangent(site.apply(vectorAt(d+SI_SURF_EYE))-shift));
     scene->store(12,tangent(vectorAt(d+SI_SURF_SUN)));
     const auto wind=tangent(vectorAt(d+SI_SURF_WIND));
     const double speed=std::hypot(wind.x,wind.y);
@@ -115,12 +119,22 @@ int si_ocean_render(si_ocean* scene,int low) {
         scene->params[16+2*i]=std::remainder((offset.y-travel*std::sin(angle))/extent,1.);
     }
     scene->store(21,{std::clamp(.42+.135*speed,.44,1.9),d[SI_SURF_AGE],d[SI_SURF_HIT]});
+    scene->store(24,site.back(shift));
+    scene->store(27,tangent(-shift));
+    const auto rel=tangent(boat-cm);
+    const auto fwd=tangent(vectorAt(d+SI_SURF_FORWARD));
+    const auto boatSpeed=d[SI_SURF_SPEED];
+    // Rabaud and Moisy, P48 eq. 3. Optical wake envelope only.
+    const auto k=std::max(1.5,tau*boatSpeed*boatSpeed/(g0*data::boat_scale[0]));
+    scene->store(30,active?Vec3{rel.x,rel.y,boatSpeed}:Vec3{0.,0.,-1.});
+    scene->store(33,active?Vec3{fwd.x,fwd.y,std::sqrt(k-1.)/(2.*k-1.)}:Vec3{0.,1.,0.});
     // The wave mesh is independent of the eye, weather lighting and
     // foam. Compare the full positional inputs, including well drawdown,
     // so reloading another flight at the same time cannot reuse its mesh.
     if(scene->revision && scene->low==(low!=0) &&
        std::equal(d,d+SI_SURF_EYE,scene->last.begin()) &&
-       std::equal(d+SI_SURF_WORLD,d+SI_SURF_AGE,scene->last.begin()+SI_SURF_WORLD))
+       std::equal(d+SI_SURF_WORLD,d+SI_SURF_AGE,scene->last.begin()+SI_SURF_WORLD) &&
+       std::equal(d+SI_SURF_BOAT,d+SI_SURF_INPUT,scene->last.begin()+SI_SURF_BOAT))
         return scene->points;
     scene->last=scene->input;
     if(++scene->revision==0) ++scene->revision;

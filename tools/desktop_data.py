@@ -116,6 +116,13 @@ def pack(name,parts,folder):
     print(name,len(groups),'sections,',triangles,'triangles,',len(out),'bytes')
 
 
+def recovery(folder):
+    manifest=json.loads((source/"recovery.json").read_bytes())
+    parts={p["id"]:p for p in manifest["parts"]}
+    for asset in ("recovery","recovery-low"):
+        pack(asset,parts,folder)
+
+
 def planet(folder):
     maps=root/"build/ue-maps"
     check_space(maps,extra=150_000_000)
@@ -150,6 +157,8 @@ def main():
     parts={p['id']:p for p in manifest['parts']}
     for asset in ('rig','vehicle','vehicle-low','pad','pad-low'):
         pack(asset,parts,args.output)
+    subprocess.run([sys.executable,'tests/launch_boat.py',str(source)],cwd=root,check=True)
+    recovery(args.output)
     planet(args.output)
 
 

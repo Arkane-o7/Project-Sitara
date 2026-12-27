@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Boat, diver, waterline and tow
+
+Q02, Q03, Q04, Q06, Q09, Q15, Q16, Q18, Q19, Q24, Q34, Q37 and Q40. Both clients follow the real recovery orders. Fixed the long-range sea, the tracking reversal, the instruction overlay and a one-step mismatch at the line endpoints. Both exports of the 7 m craft passed the mesh survey. The active actor positions matched the pilot. Ran 70 native and 69 WASM tests, both complete routes and all seven resumes. Run `python3 tools/desktop.py --rescue-test --offscreen --mute` or `--probe --offscreen --mute`, repeat with `--low --size 1024x576`. Inspected both Unreal tiers and four browser combinations in `artifacts/ue/offscreen` and `artifacts/rescue/web`. The boat still rides too flat against a class analogue. Ship, night and physical extraction remain open. [Verification](documentation/m2-boat-view.md).
+
 ## 2026-12-27 · M2 · Moving water, tested flotation geometry and recovery starts
 
 Q02, Q03, Q04, Q06, Q09, Q15, Q16, Q18, Q19, Q24, Q34, Q37 and Q40. Water pack 3 fixes overlapping displacement volumes. Sealed hull clearances now measure 31 and 29 mm. Both floating banks drive visible cloth. The surface follows the pressure solver. CTest passed 69 native and 68 WASM cases, including the inversion controls. Two mission routes, four restores per pilot per route, all seven reconstructed starts, 46 Unreal descent and 140 title checks, 80 browser descent views, 44 water views and 13 browser phase loads passed. Earlier saves require their matching build. The camera fit exposes remaining crown error. Vessel, crew and spray are outstanding. [Verification](documentation/m2-water-view.md).
