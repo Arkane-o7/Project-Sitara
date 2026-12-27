@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Extend the burn preview to surface time, position, descent speed and a shoreline warning. Include the offline coastline and an off-target ocean regression. [Review](documentation/m2-shore.md).
+
 - Added actual cover and canopy bodies, tension-only lines, independent pilot extraction, reefing, opening faults and backup deployment. Recorded air and load comparisons. [Review](documentation/m2-parachutes.md).
 
 - Added wind-relative lift, physical bank control, atmosphere and shield estimates, a carrier interruption and a replayable damage exercise through 7 km. [Review](documentation/m2-atmosphere.md).

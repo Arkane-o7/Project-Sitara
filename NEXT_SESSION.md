@@ -8,9 +8,9 @@ Run `python3 tools/desktop.py --packaged` for the Mac systems build. Keep the re
 
 Check `python3 tools/quiet.py` before runtime work. In quiet hours keep the machine undisturbed. Use source work and small single-worker checks only. Keep unfinished development on `feature/crew-loop` in the separate .local/crew-loop checkout. After expiry check storage and verify the deferred desktop and browser changes offscreen and muted.
 
-Next separate landed-on-terrain and water trajectories using independently reusable coastline evidence. Implement finite-hull contact, wave-relative impact, canopy release, flotation and righting. Calculate real launch-relative opportunities for an Arabian Sea flight, then live Navy operations and UI in both clients. Keep the immediate case as an African land miss. Carry on through M2–M8.
+Build the physical contact and water tests next. Use G10, G11 and independent comparisons for uprighting, crew recovery, seabed, wind and waves. Keep both short diagnostic flights. Search launch-relative three-day opportunities for the nominal Arabian Sea return with a rotating orbit forecast. Continue through actual recovery, the two live clients and M2–M8.
 
-The last checked point is just above the reference sphere. The usual 180000 ignition reaches 7 km at 226757 and 10 m near tick 232702. Runtime client tests and the three-day return are deferred during quiet hours.
+Repeat the [coastline, forecast and ocean tests](documentation/m2-shore.md) in matched native and WASM builds. Tick 193041 is a short off-target ocean ignition. At tick 245980 the capsule descends through 7.63 m. Tick 180000 ignition remains the inland miss.
 
 Repeat [ten canopy checks](documentation/m2-parachutes.md) after the hold, including the three restores, the late and missing openings, the early cover command and all transitions. Keep the earliest entries until the final contact test can replace the old reference-plane sample. Obtain viewable dated images of ACS, the drogue pair and full mains before reviewing geometry. See [returns](research/return.md) for unresolved image access.
 
@@ -26,4 +26,4 @@ The [escape exterior](research/geometry.md) is rebuilt in both clients. Keep its
 
 Keep the [folded camera and joint sweeps](documentation/m2-arrays.md) in the geometry review. The paired wings are live. The shoulder wrap and CM crown need another calibrated view.
 
-Preserve the main checkout's Mac systems archive in artifacts/package/focus, reference-d925, M1 artifacts/package/isolated and reference-9c. The main web distribution and local game still use d925. The matching radio pilots are in the main checkout's build/r-native and build/r-wasm. See [verification](documentation/m2-parachutes.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+Preserve the main checkout's Mac systems archive in artifacts/package/focus, reference-d925, M1 artifacts/package/isolated and reference-9c. The main web distribution and local game still use d925. The matching radio pilots are in the main checkout's build/r-native and build/r-wasm. See [verification](documentation/m2-shore.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.

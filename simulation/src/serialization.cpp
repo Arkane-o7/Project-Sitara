@@ -355,6 +355,18 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         j.tick("at",plan.at);j.put("burn",plan.burn);j.put("mainKg",plan.mainKg);
         j.put("dv",plan.dv);j.put("flight",plan.flight);j.put("gammaDeg",plan.gamma/rad);
         j.put("latitude",plan.lat/rad);j.put("longitude",plan.lon/rad);j.put("speed",plan.speed);
+        const auto& a=plan.arrival;
+        j.key("nominalLanding");
+        if(!a.valid()) s+="null";
+        else {
+            s+='{';
+            j.put("latitude",a.site.lat/rad);j.put("longitude",a.site.lon/rad);
+            j.put("surface",a.site.chart.kind==SurfaceKind::Ocean?"ocean":"land");
+            j.put("nearShore",a.site.chart.nearShore);
+            j.put("afterBurn",plan.flight+a.duration);j.put("toCover",a.cover);
+            j.put("down",a.down);
+            s+='}';
+        }
         s+='}';
     }
     s+='}';

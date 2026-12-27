@@ -5,6 +5,8 @@ import math
 from pathlib import Path
 import sys
 
+import shore
+
 PARTS = ('HS.1', 'HS.2', 'LC', 'CY', 'SM', 'CM', 'ES')
 CONFIG = {
     'vehicle': {
@@ -190,6 +192,8 @@ def resolve(root):
     mass = (sum(out['dry'])+2*(out['booster_load']+out['ejection_load'])+out['core_load']+
             out['upper_load']+out['service_load']+out['cm_load'])
     require(abs(mass-640000) <= 5000, 'vehicle', 'mass exceeds tolerance for G04 headline')
+    shore.checked(shore.OUTPUT.read_bytes())
+    inputs['coastline'] = shore.HASH
     digest = hashlib.sha256(json.dumps(inputs, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
     return ref, out, digest
 

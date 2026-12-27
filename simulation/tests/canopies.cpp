@@ -60,6 +60,17 @@ static void descend(Flight& f,bool detail) {
     }
     CHECK(r.radial< -8. && r.radial> -9. && std::abs(90.-r.elevation/rad-27.)<3.);
     CHECK(path.peakG<8.);
+    const auto& p=f.home.plan.arrival;
+    const auto here=footpoint(f.primary.s.r,f.world());
+    const double miss=data::radius*std::hypot(here.lat-p.site.lat,
+        std::remainder(here.lon-p.site.lon,tau)*std::cos(here.lat));
+    const double delta=seconds(f.tick-f.home.start)-f.home.plan.flight-p.duration;
+    std::printf("Projected %.4f %.4f. Actual %.4f %.4f. Launch-relative miss %.1f m, %.2f s, %.2f m/s\n",
+        p.site.lat/rad,p.site.lon/rad,here.lat/rad,here.lon/rad,miss,delta,-r.radial-p.down);
+    CHECK(p.site.chart.kind==SurfaceKind::Land && !p.site.chart.nearShore);
+    CHECK(here.chart.kind==p.site.chart.kind);
+    CHECK(miss<3000. && std::abs(delta)<8. && std::abs(-r.radial-p.down)<.35);
+    CHECK(std::abs(seconds(f.rig.start-f.home.entry)-p.cover)<4.);
 }
 
 int main(int argc,char**) {

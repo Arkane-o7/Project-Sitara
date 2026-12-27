@@ -80,6 +80,7 @@ ReturnPlan Flight::previewReturn() const {
         p.lat=std::asin(std::clamp(up.z,-1.,1.));
         p.lon=std::remainder(std::atan2(up.y,up.x)-spin.z*(world()+p.flight),tau);
         p.valid=p.gamma<0;
+        if(p.valid) p.arrival=predictArrival(s,world()+p.flight,crew,descentAir());
         break;
     }
     return p;

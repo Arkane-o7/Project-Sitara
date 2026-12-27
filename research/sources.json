@@ -1384,5 +1384,32 @@
     "supports": "Entrained and displaced air affect transient forces during opening.",
     "limit": "Highlights a limitation of the simpler mechanical tension and drag model. No calibrated added mass for this case.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A26",
+    "publisher": "Natural Earth",
+    "title": "Land 1:10m v5.1.1",
+    "url": "https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-land/",
+    "supports": "Public domain A02. Global polygon interiors and shoreline for broad water versus land tests.",
+    "limit": "Generalized. Misplaces both launch pads and includes a fictitious feature at the origin.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A27",
+    "publisher": "Natural Earth",
+    "title": "Minor Islands 1:10m v4.1.0",
+    "url": "https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-minor-islands/",
+    "supports": "Public domain A02. Supplementary ocean island polygons.",
+    "limit": "Overlap with A26. Selective and unsuitable for navigation.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A28",
+    "publisher": "Library of Congress",
+    "title": "The geographical oddity of Null Island",
+    "url": "https://blogs.loc.gov/maps/2016/04/the-geographical-oddity-of-null-island/",
+    "supports": "Fictitious origin island in Natural Earth, excluded from the physical coastline.",
+    "limit": "Geocoding history only. No illustration used.",
+    "reviewed": "2026-12-27"
   }
 ]

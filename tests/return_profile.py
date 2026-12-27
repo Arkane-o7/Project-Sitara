@@ -66,6 +66,13 @@ def verify(s,events):
     assert abs(plan['flight']-(ENTRY-BURN)/20)<1
     assert abs(plan['burn']-(OFF-BURN)/20)<.1
     assert abs(plan['speed']-end['speed'])<1
+    estimate = plan['nominalLanding']
+    assert estimate['surface']=='land' and not estimate['nearShore']
+    assert abs(estimate['afterBurn']-(232723-BURN)/20)<8
+    assert abs(estimate['toCover']-(226757-ENTRY)/20)<4
+    assert abs(estimate['latitude']-18.175)<.025 and abs(estimate['longitude']-16.987)<.025
+    assert abs(estimate['down']-8.562)<.35
+    assert s['arm']['home']['plan']['nominalLanding']!=estimate
     for actual,predicted in zip(geometry(end),['gammaDeg','latitude','longitude']):
         assert abs(actual-plan[predicted])<.02,(actual,plan[predicted])
     assert [(e['kind'],int(e['tick'])) for e in events if e['kind'] in {

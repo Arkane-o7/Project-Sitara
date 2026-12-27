@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Predicted landfall and a second short flight
+
+Q04, Q06, Q07, Q09, Q16, Q19, Q20, Q22, Q24 and Q40. The early burn predicts an inland miss. Waiting 700 s past lock predicts ocean, reaching 7.63 m at 5.023198° N and 56.370201° E in the actual simulation. Twelve ignition estimates split six and six. All 4,860 global reference probes agreed and the corrected beach passed 81 independent Sentinel profiles. Focused Mac checks included restore and seek. Quiet hours continue. Physical contact, full builds, the three-day pass and player interfaces are pending. [Verification](documentation/m2-shore.md).
+
 ## 2026-12-27 · M2 · Ten independently deployed parachutes
 
 Q04, Q06, Q07, Q09, Q16, Q19, Q20, Q22, Q24 and Q40. The nominal command sequence reached the last metre with 8.562 m/s of vertical speed, a 26.85° hang and 3.724 g peak during deployment. The smaller-step check closed within 0.003 m. Failed and delayed openings, manual backup, wind, payload sensitivity, mass, warp, rewind and save checks passed in isolation. This early arc ends over Africa. Land and water response, connected client controls and live inspection remain open. [Verification](documentation/m2-parachutes.md).

@@ -5,7 +5,7 @@
 #include "pointing.hpp"
 #include "entry.hpp"
 #include "tick.hpp"
-#include "rig.hpp"
+#include "arrival.hpp"
 #include <cstdint>
 #include <vector>
 
@@ -61,6 +61,7 @@ struct AttitudeControl {
 // Evaluate a finite retrograde manoeuvre without moving the live vehicle.
 // This is an estimated profile referenced to its calculation tick.
 struct ReturnPlan {
+    Arrival arrival;
     Tick at{-1};
     double burn{},mainKg{},dv{},flight{},gamma{},lat{},lon{},speed{};
     bool valid{};

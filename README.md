@@ -127,6 +127,8 @@ For the [orbital pointing exercise](documentation/m2-attitude.md) in development
 
 The [finite return test](documentation/m2-return.md) in development uses `python3 tests/return_profile.py --native build/native/pilot --restore` with a matching rebuild. The [atmospheric test](documentation/m2-atmosphere.md) continues the flight to the 7 km canopy window and covers control, blackout, heat and damage. Run `python3 tests/atmospheric.py --native build/native/pilot --restore` with the matching model. The [diameter and controller checks](documentation/m2-inertia.md) include twelve ignition times. The [ten-canopy tests](documentation/m2-parachutes.md) continue to the final metres of descent with `python3 tests/parachutes.py --native build/native/pilot --restore`. The packaged systems build predates these commands.
 
+The [landing estimate and coastline checks](documentation/m2-shore.md) include an off-target ocean return. Run `python3 tests/water_return.py --native build/native/pilot` after rebuilding. The simulation includes a checked-in coastline and builds offline. Made with Natural Earth. Contains modified Copernicus Sentinel data 2026. See [asset credits](assets/credits.csv).
+
 ## Build the original vehicle and pad
 
 Run `python3 tools/assets.py --review artifacts/m0/final` with Blender 5.1.2. Use `--blender PATH` for a custom executable. Open the seven PNGs (including escape and ingress) under `artifacts/m0/final` and see the [geometry review](documentation/m0-assembly.md). Omit `--review artifacts/m0/final` for just the checked GLBs and JSON in `build/assets`. This includes the [crew module and hatch sweep](documentation/m1-capsule.md). Run `python3 tools/compare_cabin.py build/assets` to compare the exported shapes with two ISRO views.
