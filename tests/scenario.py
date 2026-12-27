@@ -35,6 +35,8 @@ with tempfile.TemporaryDirectory() as directory:
             ('environment', 'latitude', 'value', float('nan'), 'finite'),
             ('mission', 'disconnects', 'value', [40,25,25,7], 'expected distinct'),
             ('mission', 'disconnects', 'value', [45,40,30,5.01], 'expected distinct'),
+            ('water','heel_limits','value',[35,35,45], 'invalid tilt'),
+            ('water','float_auto','value',[15,2], 'invalid backup'),
             ('water','hull_r','value',[1]*19, 'degenerate hull'),
             ('water','float_volume','value',[.5,0], 'range'),
             ('parachutes','reef_area','value',[1,.22,1,1], 'invalid opening'),

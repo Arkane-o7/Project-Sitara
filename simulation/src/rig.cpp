@@ -110,7 +110,12 @@ double Rig::openingAt(unsigned i,double time) const {
 void Rig::inflate(const Rigid& cm,Tick tick) {
     for (unsigned i=0;i<fabric.size();++i) {
         auto& c=fabric[i];
-        if (!c.linked()) {c.tension=0.;continue;}
+        if (!c.linked()) {
+            c.tension=0.;
+            if(c.released>=0 && tick>c.released)
+                c.fill=landed[i] || c.fill<1.e-8?0.:c.fill*std::exp(-dt/.8);
+            continue;
+        }
         const auto g=canopyGroup(i);
         c.extension=(nodes[i].r-anchor(i,cm).r).length();
         // A snatch can end within one 20 Hz tick. Remember tension

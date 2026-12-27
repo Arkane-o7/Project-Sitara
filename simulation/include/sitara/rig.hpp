@@ -49,8 +49,10 @@ struct Rig {
     void inflate(const Rigid& cm,Tick tick);
     double openingAt(unsigned i,double time) const;
     void advance(Rigid& cm,Mass m,Tick tick,const DescentAir& air,unsigned refinement);
+    void drift(Rigid& cm,Mass m,Tick end,const DescentAir& env,unsigned refinement,const struct SeaPatch& patch);
     void measure(const Rigid& cm,Mass m,Tick tick,const DescentAir& air);
 private:
+    void integrate(Rigid& cm,Mass m,Tick tick,const DescentAir& env,unsigned refinement,bool carry);
     State root(unsigned id,const Rigid& cm,const ChuteNodes& points) const;
     Suspension forces(const Rigid& cm,Mass m,const ChuteNodes& points,double time,const DescentAir& air) const;
 };

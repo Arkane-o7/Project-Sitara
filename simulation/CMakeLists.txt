@@ -22,7 +22,7 @@ add_custom_command(OUTPUT "${pack}" VERBATIM
     "${inputs}/mission.json" "${inputs}/environment.json" "${inputs}/habitat.json" "${inputs}/entry.json"
     "${inputs}/parachutes.json" "${inputs}/water.json")
 add_library(sitara STATIC src/orbit.cpp src/mechanics.cpp src/air.cpp src/flight.cpp src/pointing.cpp src/duties.cpp src/return.cpp src/entry.cpp src/rig.cpp src/suspension.cpp src/parachutes.cpp src/forecast.cpp src/shore.cpp src/arrival.cpp "${shore}"
-  src/waves.cpp src/hull.cpp src/heave.cpp
+  src/waves.cpp src/hull.cpp src/heave.cpp src/splash.cpp src/adrift.cpp
   src/session.cpp src/network.cpp src/habitat.cpp src/control.cpp src/recorder.cpp src/serialization.cpp src/api.cpp src/access.cpp src/section.cpp src/plume.cpp src/acoustics.cpp src/mixer.cpp "${pack}")
 target_include_directories(sitara PUBLIC include "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_compile_features(sitara PUBLIC cxx_std_20)
@@ -122,6 +122,9 @@ if(BUILD_TESTING)
   add_test(NAME drop_faults COMMAND drop_cases fault)
   add_test(NAME drop_dispersion COMMAND drop_cases air)
   add_test(NAME hull_profile COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/hull_profile.py")
+  add_executable(touchdown tests/touchdown.cpp)
+  target_link_libraries(touchdown PRIVATE sitara)
+  add_test(NAME touchdown COMMAND touchdown)
   add_executable(water tests/water.cpp)
   target_link_libraries(water PRIVATE sitara)
   add_test(NAME water_forces COMMAND water)
@@ -155,6 +158,7 @@ if(BUILD_TESTING)
   target_link_libraries(corridor PRIVATE sitara)
   add_test(NAME return_corridor COMMAND corridor)
   add_test(NAME water_preview COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/water_return.py" --native $<TARGET_FILE:pilot>)
+  add_test(NAME splash_api COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/splash.py" --native $<TARGET_FILE:pilot> --restore)
   add_executable(return_test tests/return.cpp)
   target_link_libraries(return_test PRIVATE sitara)
   add_test(NAME return_profile COMMAND return_test)

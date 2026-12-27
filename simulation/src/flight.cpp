@@ -62,6 +62,7 @@ const char* name(Phase p) {
         case Phase::Drogue: return "drogue";
         case Phase::Extraction: return "extraction";
         case Phase::Descent: return "descent";
+        case Phase::Afloat: return "afloat";
     }
     return "unknown";
 }
@@ -191,11 +192,12 @@ Readings Flight::read() const {
     r.engine=engine(met(),seaLoad(r.air));
     const Vec3 thrust=primary.att.q.apply(Z)*r.engine.thrust;
     // A thermal failure freezes the same physical load on the final tick.
-    const Vec3 d=rig.start>=0?rig.force:home.entry>=0?
+    const Vec3 d=sea.solved ? sea.now.total.force : rig.start>=0?rig.force:home.entry>=0?
         entryLoad(r.air,r.relative,primary.att.q,options.dragScale).force:
         drag(r.air,r.relative,areaFor(attached,r.mach)*options.dragScale);
     r.proper=grounded() ? (spin.cross(s.v)-attraction(s.r,options.j2)).length()
                         : (thrust+d).length()/r.mass.kg;
+    if(sea.active() && !sea.solved) r.proper=sea.approachLoad;
     r.radial=s.v.dot(s.r.unit());
     r.elevation=std::asin(std::clamp(primary.att.q.apply(Z).dot(s.r.unit()),-1.,1.));
     return r;
@@ -566,7 +568,17 @@ void Flight::step() {
         return;
     }
     if (phase==Phase::Deboost && !checkDeboost()) return;
+    if (phase==Phase::Afloat) {
+        advanceTracks();
+        ++tick;
+        floatStep(dt);
+        advanceHabitat();
+        return;
+    }
+    const auto previous=primary;
     const auto prior=primary.s.r;
+    if ((phase==Phase::Entry || suspended()) && sea.origin<0 &&
+        prior.length()<=data::radius+2800.) acquireWater();
     advanceTracks();
     const double interval=dt/options.refinement;
     const auto time=met();
@@ -577,6 +589,10 @@ void Flight::step() {
     else for (unsigned i=0;i<options.refinement;i++) advanceFree(time+i*interval,interval);
     ++tick;
     if (canopy) evaluateRig();
+    if (sea.origin>=0 && primary.s.r.length()<data::radius+8. && touchSurface(previous)) {
+        advanceHabitat();
+        return;
+    }
     if (plug<1) {
         plug=stroke(tick-launched,ticks(data::rocker_return));
         if (plug==1) mark("plug-parked",boosters);

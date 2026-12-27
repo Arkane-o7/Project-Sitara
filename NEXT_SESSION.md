@@ -8,7 +8,9 @@ Run `python3 tools/desktop.py --packaged` for the Mac systems build. Keep the re
 
 Check `python3 tools/quiet.py` before runtime work. In quiet hours keep the machine undisturbed. Use source work and small single-worker checks only. Keep unfinished development on `feature/crew-loop` in the separate .local/crew-loop checkout. After expiry check storage and verify the deferred desktop and browser changes offscreen and muted.
 
-Connect the new pressure solver to the flight, beginning with failing checks for the real last contact at sea and the land failure. Resolve the instant within a tick, release the mains and integrate wave-relative motion, primary, secondary and disabled floats. Keep health and energy alive. Then exercise recovery, the planned Arabian Sea opportunity, response controls and both clients. Continue through M2–M8.
+Check reusable global relief and independent local elevation at the inland impact. Add height above terrain, onset and rate tests while preserving the ocean case. Next implement a flight-derived Arabian Sea return window near three days. Keep the early inland and open-ocean arrivals as distinct controls.
+
+Repeat [touchdown and seven command cases](documentation/m2-splash.md) with matching pilots. Off-target water contact is tick 245999. Preserve separate apex lines and the unsupported-load nulls. Interactive recovery and the continuous three-day opportunity need work.
 
 Repeat [wave, pressure and righting tests](documentation/m2-buoyancy.md). Confirm the vehicle v6 moment ledger. The mass-centre change moved retrograde lock to 179043, entry to 214559 and observation edges two ticks earlier. Keep the short ocean ignition at the original tick 193041. Run long-duration launch, orbit and controller checks after the hold.
 
@@ -28,4 +30,4 @@ The [escape exterior](research/geometry.md) is rebuilt in both clients. Keep its
 
 Keep the [folded camera and joint sweeps](documentation/m2-arrays.md) in the geometry review. The paired wings are live. The shoulder wrap and CM crown need another calibrated view.
 
-Preserve the main checkout's Mac systems archive in artifacts/package/focus, reference-d925, M1 artifacts/package/isolated and reference-9c. The main web distribution and local game still use d925. The matching radio pilots are in the main checkout's build/r-native and build/r-wasm. See [verification](documentation/m2-buoyancy.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+Preserve the main checkout's Mac systems archive in artifacts/package/focus, reference-d925, M1 artifacts/package/isolated and reference-9c. The main web distribution and local game still use d925. The matching radio pilots are in the main checkout's build/r-native and build/r-wasm. See [verification](documentation/m2-splash.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.

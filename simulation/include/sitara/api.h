@@ -37,7 +37,10 @@ enum si_action {
     SI_SHIELD, // Instructor CM fault before atmospheric entry. Fraction of original budget retained.
     SI_BANK, // Pilot requests signed entry bank in degrees, -90 to 90.
     SI_CANOPY_FAULT, // 1..7 jam mask, 8 inhibit auto start, -1..-3 delay a main cutter.
-    SI_BACKUP // Crew deploy the cover (1) or request extraction (2) in the descent window.
+    SI_BACKUP, // Crew deploy the cover (1) or request extraction (2) in the descent window.
+    SI_SWELL, // Instructor scales the three wave amplitudes between 0 and 3.
+    SI_FLOAT_FAULT, // Instructor valve mask. Bits 0..2 primary and 3..5 secondary.
+    SI_INFLATE // Pilot commands the primary (1) or secondary (2) bank after splashdown.
 };
 enum si_result {
     SI_OK=0, SI_INVALID, SI_PAST, SI_SEQUENCE, SI_FULL, SI_INTERLOCK, SI_FORBIDDEN,

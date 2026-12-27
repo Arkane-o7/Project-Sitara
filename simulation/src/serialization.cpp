@@ -50,6 +50,65 @@ struct Json {
         put("r",b.s.r); put("v",b.s.v); put("q",b.att.q); put("omega",b.att.rate);
     }
 };
+
+void writeSea(Json& j,const Flight& f) {
+    auto& out=j.out;
+    const auto& s=f.sea;
+    j.key("sea");out+='{';
+    j.tick("patch",s.origin);j.put("swell",s.patch.swell);j.put("jammed",s.jammed);
+    j.tick("touch",s.touch);j.tick("upright",s.upright);
+    j.put("afloat",f.phase==Phase::Afloat);j.put("solved",s.solved);
+    j.put("impactLimit",data::impact_limit);
+    j.put("canPrimary",f.canInflate(0));j.put("canSecondary",f.canInflate(1));
+    j.tick("primary",s.started[0]);j.tick("secondary",s.started[1]);
+    j.tick("primaryEnd",s.full[0]);j.tick("secondaryEnd",s.full[1]);
+    j.key("strike");
+    if(s.touch<0) out+="null";
+    else {
+        out+='{';
+        j.put("world",s.when);j.body(s.at);
+        j.put("latitude",s.site.lat/rad);j.put("longitude",s.site.lon/rad);
+        const auto kind=s.site.chart.kind;
+        j.put("surface",kind==SurfaceKind::Ocean?"ocean":kind==SurfaceKind::Land?"land":"unknown");
+        j.put("nearShore",s.site.chart.nearShore);j.put("level",s.level);
+        j.put("local",s.hit.local);j.put("gap",s.hit.gap);j.put("relative",s.hit.velocity);
+        j.put("normal",s.hit.normalSpeed);j.put("side",s.hit.sideSpeed);
+        j.put("inclination",s.hit.angle/rad);j.put("approachLoad",s.approachLoad);
+        out+='}';
+    }
+    j.key("water");
+    if(s.origin<0 || (s.touch>=0 && !s.active())) out+="null";
+    else {
+        const auto w=s.active()?s.now.wave:s.patch.sample(f.primary.s.r,f.world());
+        out+='{';j.put("level",w.level);j.put("clearance",w.clearance);
+        j.put("gradient",w.gradient);j.put("velocity",w.water);
+        j.put("origin",s.patch.axes.up);j.put("phase",s.patch.phase);
+        if(s.active() && !s.solved) {
+            j.key("peakG");out+="null";
+            j.key("force");out+="null";
+        } else if(s.solved) {
+            j.put("elapsed",f.world()-s.when);
+            j.put("tiltDeg",s.now.tilt/rad);j.put("maxTilt",s.largestTilt/rad);
+            j.put("peakG",s.peakG);j.put("volume",s.now.hydro.volume);j.put("bagVolume",s.now.hydro.bags);
+            j.put("force",s.now.total.force);j.put("moment",s.now.total.moment);
+            const auto here=fixedAt(f.primary.s.r,f.world());
+            const auto start=fixedAt(s.at.s.r,s.when);
+            j.put("drift",(here.unit()-start.unit()).length()*data::radius);
+            j.key("floats");out+='[';
+            for(unsigned i=0;i<s.fill.size();++i) {
+                if(i) out+=',';
+                out+='{';
+                j.put("index",i);j.put("fill",s.fill[i]);j.put("stuck",bool(s.jammed&(1u<<i)));
+                j.put("centre",floatStation(i)-f.bodyMass().centre);
+                j.put("radius",floatRadius(i,s.fill[i]));
+                out+='}';
+            }
+            out+=']';
+        }
+        out+='}';
+    }
+    out+='}';
+}
 }
 
 std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
@@ -427,6 +486,7 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         s+='}';
     }
     s+="]}";
+    writeSea(j,f);
     // Keep local weather at the launch site after the vehicle moves away.
     const auto point=site.up*(data::radius+data::deck+8.);
     j.put("padWind",site.local(windAt(point,f.world(),f.options.wind)));

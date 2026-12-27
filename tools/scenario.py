@@ -48,7 +48,8 @@ CONFIG = {
         'hull_z': ('m',19), 'hull_r': ('m',19), 'salt_water': 'kg/m3',
         'wave_period': ('s',3), 'wave_amplitude': ('m',3), 'wave_heading': ('deg',3),
         'surface_current': ('m/s',2), 'impact_gain': '1', 'impact_depth': 'm', 'hydro_drag': '1',
-        'float_volume': ('m3',2), 'float_mount': ('m',4), 'float_seconds': ('s',2)},
+        'float_volume': ('m3',2), 'float_mount': ('m',4), 'float_seconds': ('s',2), 'impact_limit': 'm/s',
+        'float_auto': ('s',2), 'heel_limits': ('deg',3), 'steady_seconds': ('s',2)},
     'parachutes': {
         'chute_size': ('m',4), 'chute_mass': ('kg',4), 'chute_station': ('m',4),
         'chute_cd': ('1',4), 'chord_ratio': ('1',4), 'tether': ('m',4), 'line_k': ('N/m',4),
@@ -194,6 +195,9 @@ def resolve(root):
             'mission.service_drop','invalid descending return sequence')
     require(out['service_drop'] < out['service_early'] < out['lower'],
             'mission.service_early','invalid descending return sequence')
+    heel = out['heel_limits']
+    require(heel[0]<heel[1]<heel[2], 'water.heel_limits','invalid tilt sequence')
+    require(out['float_auto'][0]<out['float_auto'][1], 'water.float_auto','invalid backup sequence')
     heights, radii = out['hull_z'], out['hull_r']
     require(radii[0]==radii[-1]==0 and min(radii[1:-1])>0 and max(radii)==out['radii'][5]
             and all((x,u)!=(y,v) for x,y,u,v in zip(heights,heights[1:],radii,radii[1:])),

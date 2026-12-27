@@ -131,6 +131,8 @@ The [landing estimate and coastline checks](documentation/m2-shore.md) include a
 
 For the [water physics checks](documentation/m2-buoyancy.md), run `python3 tests/hull_profile.py` and `ctest --test-dir build/native -R 'hull_profile|water_' --output-on-failure` with the matching development build.
 
+Check [splashdown and flotation](documentation/m2-splash.md) with `python3 tests/splash.py --native build/native/pilot --restore`. The early ocean case is an off-target development exercise. The current packaged build predates this feature.
+
 ## Build the original vehicle and pad
 
 Run `python3 tools/assets.py --review artifacts/m0/final` with Blender 5.1.2. Use `--blender PATH` for a custom executable. Open the seven PNGs (including escape and ingress) under `artifacts/m0/final` and see the [geometry review](documentation/m0-assembly.md). Omit `--review artifacts/m0/final` for just the checked GLBs and JSON in `build/assets`. This includes the [crew module and hatch sweep](documentation/m1-capsule.md). Run `python3 tools/compare_cabin.py build/assets` to compare the exported shapes with two ISRO views.

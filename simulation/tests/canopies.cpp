@@ -22,7 +22,16 @@ static void descend(Flight& f,bool detail) {
     auto events=f.events.size();
     const double initial=data::dry[CM]+f.stores[CM];
     while (!f.terminal() && f.tick<start+ticks(540.) && f.primary.s.r.length()>data::radius+1.) {
-        f.step();
+        if(f.read().height>4.) f.step();
+        else {
+            // Isolate the existing one-metre reference-plane convergence
+            // check for the last few metres. The complete Flight now strikes
+            // land earlier. tests/touchdown.cpp checks the actual collision.
+            CHECK(f.phase==Phase::Descent && f.rig.openCount()==3);
+            f.rig.advance(f.primary,f.bodyMass(),f.tick,f.descentAir(),f.options.refinement);
+            ++f.tick;
+            f.rig.measure(f.primary,f.bodyMass(),f.tick,f.descentAir());
+        }
         auto read=f.read();
         double total=read.mass.kg;
         for (unsigned i=0;i<path.nodes.size();++i) if (path.active(i)) {

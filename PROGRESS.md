@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Splashdown and uprighting in flight
+
+Q04, Q06, Q07, Q09, Q16, Q19, Q20, Q22, Q24 and Q40. The early open-ocean return struck a moving wave at tick 245999. Halving the step changed the peak from 4.969 to 4.970 g. The cover stayed under its own pair of parachutes after the three mains released. I checked healthy, jammed, manually fired and unpowered valves, triple swell, a hard-water failure and the alternate inland impact. Two fresh restores and a rewind across fault onset agreed. Isolated native checks, scenario validation and the brief check passed. The inland run uses a spherical datum. Long mission, full builds and both client checks remain pending during quiet hours. Storage 72.532 GB counted and 78.37 GB free. [Verification](documentation/m2-splash.md).
+
 ## 2026-12-27 · M2 · Wave contact and six uprighting floats
 
 Q04, Q06, Q07, Q09, Q16, Q19, Q20, Q22, Q24 and Q40. The standalone pressure integral at equilibrium supported 4,701.976 kg for a 4,702 kg reference. The faulty inverted test stayed at 118.65° while each bank alone finished below 4°. Geometry and packing moved the estimated CM station 46 mm. Rechecked the affected flight, attitude, telemetry and radio cases in focused Mac tests. Quiet hours are active. Flight integration, runtime rendering, recovery and continuous mission checks remain pending. [Verification](documentation/m2-buoyancy.md).

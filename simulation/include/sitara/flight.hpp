@@ -6,13 +6,14 @@
 #include "entry.hpp"
 #include "tick.hpp"
 #include "arrival.hpp"
+#include "sea.hpp"
 #include <cstdint>
 #include <vector>
 
 namespace sitara {
 
 enum class Phase { Pad, Count, Ascent, Transfer, Circularize, Qualify, Orbit, Failed, Scrub, Deboost, Return, Approach, Entry,
-                   Cover, Drogue, Extraction, Descent };
+                   Cover, Drogue, Extraction, Descent, Afloat };
 const char* name(Phase p);
 
 struct Event {
@@ -79,6 +80,22 @@ struct EntryState {
     Tick loss{-1},clear{-1},lostTicks{},peakHeat{-1},peakLoad{-1};
     bool blackout{};
 };
+struct Splash {
+    SeaPatch patch;
+    Footpoint site;
+    HullContact hit;
+    Rigid at;
+    Immersion now;
+    Fills fill{};
+    Tick origin{-1},touch{-1},upright{-1},steady{},unsteady{};
+    std::array<Tick,2> started{{-1,-1}},full{{-1,-1}};
+    double when{},level{},peakG{},largestTilt{};
+    unsigned jammed{};
+    bool solved{};
+    double approachLoad{};
+    bool active() const {return touch>=0 && site.chart.kind==SurfaceKind::Ocean;}
+    bool finished(unsigned i) const {return full[i]>=0;}
+};
 struct Flight {
     Settings options;
     Habitat habitat;
@@ -86,6 +103,7 @@ struct Flight {
     ReturnState home;
     EntryState entry;
     Rig rig;
+    Splash sea;
     std::uint32_t seed{data::seed};
     Tick tick{}, remaining{ticks(data::countdown)}, launched{-1}, cutoff{-1}, quiet{-1};
     Phase phase{Phase::Pad};
@@ -126,6 +144,10 @@ struct Flight {
     bool canDeploy(int stage) const;
     bool deployBackup(int stage);
     bool canopyFault(int fault);
+    bool setSwell(double value);
+    bool faultFloats(unsigned mask);
+    bool inflateBank(unsigned bank,bool manual=true);
+    bool canInflate(unsigned bank) const;
     bool canCommit() const;
     bool canSeparate() const;
     bool armReturn();
@@ -151,6 +173,9 @@ private:
     bool checkDeboost();
     void evaluateReturn(const Readings& sample);
     void evaluateEntry(const Readings& sample);
+    void acquireWater();
+    bool touchSurface(const Rigid& prior);
+    void floatStep(double h);
     void deployCover();
     void deployPilots();
     void evaluateRig();

@@ -98,6 +98,10 @@ void Rig::measure(const Rigid& cm,Mass m,Tick tick,const DescentAir& env) {
 }
 
 void Rig::advance(Rigid& cm,Mass m,Tick tick,const DescentAir& env,unsigned refinement) {
+    integrate(cm,m,tick,env,refinement,true);
+}
+
+void Rig::integrate(Rigid& cm,Mass m,Tick tick,const DescentAir& env,unsigned refinement,bool carry) {
     // Use a common midpoint for all constraints and the resulting payload
     // moment. Release/failure commands always occur on the 20 Hz clock.
     // Resolve the short spring impulse as the line first comes taut.
@@ -112,24 +116,27 @@ void Rig::advance(Rigid& cm,Mass m,Tick tick,const DescentAir& env,unsigned refi
         const auto a=forces(cm,m,nodes,time,env);
         const auto stage=[&](State s,Vec3 acceleration) {return State{s.v,acceleration};};
         const auto first=stage(cm.s,attraction(cm.s.r,env.j2)+a.force/m.kg);
-        const Rigid mid{cm.s+first*(.5*h),rotate(cm.att,m.inertia,a.torque,.5*h)};
+        const auto mid=carry?Rigid{cm.s+first*(.5*h),rotate(cm.att,m.inertia,a.torque,.5*h)}:cm;
         auto temp=nodes;
         for (unsigned i=0;i<nodes.size();++i) if (active(i) && !landed[i])
             temp[i]=nodes[i]+stage(nodes[i],a.accel[i])*(.5*h);
         const auto b=forces(mid,m,temp,time+.5*h,env);
-        cm.s=cm.s+stage(mid.s,attraction(mid.s.r,env.j2)+b.force/m.kg)*h;
-        cm.att=rotate(cm.att,m.inertia,b.torque,h);
-        peakG=std::max(peakG,b.force.length()/(g0*m.kg));
+        if (carry) {
+            cm.s=cm.s+stage(mid.s,attraction(mid.s.r,env.j2)+b.force/m.kg)*h;
+            cm.att=rotate(cm.att,m.inertia,b.torque,h);
+            peakG=std::max(peakG,b.force.length()/(g0*m.kg));
+        }
         double tetherN=0.;
         for (unsigned i=0;i<nodes.size();++i) if (active(i)) {
             if (i!=coverNode) {
                 fabric[i].peak=std::max(fabric[i].peak,b.loads[i]);
                 if (parent(i)==-1) tetherN+=b.loads[i];
+                if (!carry) fabric[i].tension=b.loads[i];
             }
             if (landed[i]) nodes[i]=stationKeeping(nodes[i],h);
             else {
                 nodes[i]=nodes[i]+stage(temp[i],b.accel[i])*h;
-                if (nodes[i].r.length()<=data::radius) {
+                if (carry && nodes[i].r.length()<=data::radius) {
                     landed[i]=true;
                     nodes[i]=stationKeeping(nodes[i],0.);
                 }
