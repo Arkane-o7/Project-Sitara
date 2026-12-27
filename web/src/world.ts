@@ -64,7 +64,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const blueprint={ship:m.ship.clone(true),parts:m.parts}
     const cabin=installCabin(m,low)
     const effects=await exhaust(m,low)
-    near.add(m.ship,landscape,effects.light,effects.plume,effects.fabric.group,...effects.lights)
+    near.add(m.ship,landscape,effects.light,effects.plume,effects.fabric.group,effects.water.mesh,...effects.lights)
     const wings=wingRig(m.objects.get('SM')!)
     return {effects,m,cabin,blueprint,site,wings,clear:remoteTest(m.objects)}
   })
@@ -169,6 +169,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     horizon.density=.00066*Math.exp(-Math.max(height,0)/2200)
     effects.update(frame,camera)
     effects.fabric.update(frame,camera,canvas.height)
+    effects.water.update(frame,camera)
     earth.sun.value.copy(localSun)
     sky.move(map,height,frame)
     renderer.render(far,map)
@@ -191,6 +192,6 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     return model.m.objects.get(id)!.localToWorld(local(part.sockets[key]).sub(local(part.pivot_enu))).toArray()
   }
   return {renderer,backend,resize,enter,draw,set,sound,cameras,position,connector,
-    fabric:()=>model?.effects.fabric.report(),wings:()=>model?.wings.report(cameras.camera),plume:()=>model?.effects.report(),blueprint:()=>model!.blueprint,cabin:()=>model?.cabin.report()}
+    sea:()=>model?.effects.water.report(),fabric:()=>model?.effects.fabric.report(),wings:()=>model?.wings.report(cameras.camera),plume:()=>model?.effects.report(),blueprint:()=>model!.blueprint,cabin:()=>model?.cabin.report()}
 }
 export type World=Awaited<ReturnType<typeof openWorld>>

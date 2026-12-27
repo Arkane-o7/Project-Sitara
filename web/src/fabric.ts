@@ -10,6 +10,7 @@ export interface FabricLibrary {
   _si_fabric_free:(id:number)=>void
   _si_fabric_input:(id:number)=>number
   _si_fabric_render:(id:number,low:number)=>number
+  _si_fabric_floats:(id:number)=>number
   _si_fabric_vertices:(id:number,g:number)=>number
   _si_fabric_size:(id:number,g:number)=>number
   _si_fabric_indices:(id:number,g:number)=>number
@@ -67,17 +68,18 @@ export function suspension(lib:FabricLibrary,low:boolean) {
       return count/3
     }}
   })
-  let handle=0,objects=0,triangles=[0,0]
+  let handle=0,objects=0,bags=0,triangles=[0,0]
   function update({s}:Frame,c:T.PerspectiveCamera,height:number) {
     const {canopies,cover}=s.rig
     group.visible=false
-    objects=triangles[0]=triangles[1]=0
+    const floats=s.sea.water?.floats
+    objects=bags=triangles[0]=triangles[1]=0
     const mounted=!cover&&!!(s.attached&32)&&!(s.attached&64)
-    if(!mounted&&!canopies.some(v=>v.r&&!v.landed)&&(!cover||cover.landed))return
+    if(!mounted&&!floats?.some(v=>v.radius>0)&&!canopies.some(v=>v.r&&!v.landed)&&(!cover||cover.landed))return
     if(!handle)handle=lib._si_fabric_new()
     if(!handle)throw Error('Failed to allocate canopy geometry')
     const start=lib._si_fabric_input(handle)>>3
-    const data=lib.HEAPF64.subarray(start,start+121)
+    const data=lib.HEAPF64.subarray(start,start+149)
     data.fill(0)
     data.set(s.r);data.set(s.site,3)
     data[7]=c.position.x;data[8]=-c.position.z;data[9]=c.position.y
@@ -93,10 +95,16 @@ export function suspension(lib:FabricLibrary,low:boolean) {
       place(canopy.index,canopy.r,canopy.fill,canopy.anchor,canopy.released)
     if(cover&&!cover.landed)place(10,cover.r,0)
     if(mounted)data.set([1,2,0,...s.q,...s.com],111)
+    data.set(s.q,121)
+    if(floats)for(const {centre,radius,index} of floats){
+      data.set(centre,125+index*4)
+      data[128+index*4]=radius
+    }
     objects=lib._si_fabric_render(handle,low?1:0)
     if(objects<0)throw Error('Invalid canopy pose')
+    bags=lib._si_fabric_floats(handle)
     group.visible=objects!==0
     if(group.visible)triangles=sheets.map(m=>m.commit(handle,s.sunlit?.91:.12))
   }
-  return {group,update,report:()=>({objects,triangles})}
+  return {group,update,report:()=>({objects,bags,triangles})}
 }

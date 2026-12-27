@@ -8,7 +8,9 @@ import {listener,type EarLibrary} from './acoustics'
 
 import {suspension,type FabricLibrary} from './fabric'
 
-interface Library extends EarLibrary,FabricLibrary {
+import {ocean,type OceanLibrary} from './ocean'
+
+interface Library extends EarLibrary,FabricLibrary,OceanLibrary {
   HEAPF64:Float64Array
   HEAPF32:Float32Array
   _si_plume_new:()=>number
@@ -25,9 +27,10 @@ interface Library extends EarLibrary,FabricLibrary {
 // evaluates the same camera-relative geometry as the Unreal game.
 export async function exhaust(model:Assembly,low:boolean) {
   const path=new URL('/effects.mjs',location.origin).href
-  const [lib,atlas]=await Promise.all([
+  const [lib,atlas,ripples]=await Promise.all([
     import(/* @vite-ignore */ path).then(m=>m.default() as Promise<Library>),
-    new T.TextureLoader().loadAsync('/T_Mist.png')
+    new T.TextureLoader().loadAsync('/T_Mist.png'),
+    new T.TextureLoader().loadAsync('/T_Ripples.png')
   ])
   const handle=lib._si_plume_new()
   if(!handle)throw Error('Could not start the plume renderer')
@@ -137,5 +140,5 @@ export async function exhaust(model:Assembly,low:boolean) {
   function report(){
     return {counts:Array.from({length:7},(_,i)=>lib._si_plume_count(handle,i)),lamp:light.intensity}
   }
-  return {plume,light,lights,update,report,listen:listener(lib),fabric:suspension(lib,low)}
+  return {plume,light,lights,update,report,listen:listener(lib),fabric:suspension(lib,low),water:ocean(lib,ripples,low)}
 }

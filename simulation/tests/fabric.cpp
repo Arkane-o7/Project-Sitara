@@ -79,9 +79,34 @@ int main() {
     for(int j=0;j<si_fabric_size(f,1);j++,ends+=SI_RIG_STRIDE) CHECK(ends[2]>1.55);
     main[0]=0;
     CHECK(sample().empty() && si_fabric_size(f,1)==0);
+    // CMUS secondary sphere in a frame turned 90 degrees about Z. The
+    // independent volume measurement is 400 L per bag (G10). Stowed bags
+    // have zero radius and must leave neither geometry nor tie-downs.
+    auto* bag=s+SI_RIG_FLOATS+3*SI_RIG_FLOAT;
+    bag[0]=1.46; bag[2]=1.42;
+    s[SI_RIG_BODY]=s[SI_RIG_BODY+3]=std::sqrt(.5);
+    CHECK(sample().empty());
+    for(double fill:{1.,.125}) {
+        bag[3]=std::cbrt(.4*fill*.75/3.141592653589793);
+        for(int lod:{0,1}) {
+            auto pts=sample(lod);
+            CHECK(si_fabric_floats(f)==1 && !pts.empty() && si_fabric_size(f,1)>36);
+            CHECK(std::abs(width(pts)-2.*bag[3])<.012);
+            for(size_t j=0;j<pts.size();j+=SI_RIG_STRIDE) {
+                const double r=std::hypot(pts[j],pts[j+1]-1.46,pts[j+2]-1.42);
+                CHECK(std::abs(r-bag[3])<.006);
+            }
+        }
+    }
+    bag[3]=0;
+    CHECK(sample().empty() && si_fabric_floats(f)==0 && si_fabric_size(f,1)==0);
+    for(int i=0;i<6;i++){
+        auto* b=s+SI_RIG_FLOATS+i*SI_RIG_FLOAT;
+        b[0]=.67; b[2]=1.96; b[3]=.556;
+    }
     for (int k=0;k<11;k++) deploy(k,15.);
     CHECK(!sample().empty());
-    CHECK(!sample(1).empty());
+    CHECK(!sample(1).empty() && si_fabric_floats(f)==6);
     s[SI_RIG_EYE]=std::numeric_limits<double>::infinity();
     CHECK(si_fabric_render(f,0)<0 && si_fabric_size(f,0)==0);
     si_fabric_free(f);

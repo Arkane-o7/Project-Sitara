@@ -41,9 +41,11 @@ def image(name,mask=False):
     # The packed city, cloud and noise channels have unrelated values. Block
     # compression created square light patches and lost cities at dawn.
     codec=u.TextureCompressionSettings.TC_MASKS if mask else u.TextureCompressionSettings.TC_DEFAULT
-    if name=='T_Weather':
+    if name in ('T_Weather','T_Ripples'):
         codec=u.TextureCompressionSettings.TC_VECTOR_DISPLACEMENTMAP
     settings(tex,srgb=not mask,address_y=u.TextureAddress.TA_CLAMP,compression_settings=codec)
+    if name=='T_Ripples':
+        settings(tex,address_y=u.TextureAddress.TA_WRAP,address_x=u.TextureAddress.TA_WRAP)
     # The two global maps are already held resident by the sky. Include
     # their top mip at first draw so cities appear with the title, even
     # when launching the cooked game without a populated streaming cache.
@@ -169,6 +171,41 @@ def descent():
     finish(m)
 
 
+def ocean(ripples):
+    m=graph('M_Ocean',True)
+    settings(m,blend_mode=u.BlendMode.BLEND_MASKED,opacity_mask_clip_value=.5)
+    entries=[(name,node(m,u.MaterialExpressionTextureCoordinate,-1130,-1090+i*200,coordinate_index=i))
+             for i,name in enumerate(('PatchCoord','Heave','WaveGradient'))]
+    for i,name in enumerate(('WaterEye','Daystar','FirstPhase','LastPhase','Breaker')):
+        entries.append((name,node(m,u.MaterialExpressionVectorParameter,-1130,-340+i*260,
+                        parameter_name=name,default_value=u.LinearColor(0.,0.,1.,1.))))
+    entries.append(('SlopeField',node(m,u.MaterialExpressionTextureObjectParameter,-1150,1120,
+                    parameter_name='SlopeField',texture=ripples,
+                    sampler_type=u.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)))
+    shader=node(m,u.MaterialExpressionCustom,-460,0,code=(ROOT/'desktop/Shaders/Ocean.ush').read_text(),
+                description='SITARA recovery water',output_type=u.CustomMaterialOutputType.CMOT_FLOAT3,
+                inputs=[settings(u.CustomInput(),input_name=k) for k,_ in entries])
+    for key,source in entries:
+        if not edit.connect_material_expressions(source,'',shader,key):
+            raise ValueError('Failed to bind ocean argument '+key)
+    output(shader,prop.MP_EMISSIVE_COLOR)
+    fade=node(m,u.MaterialExpressionCustom,-430,680,code="""
+        float r=length(Lens-float3(Plan,Z.x));
+        float altitude=Lens.z-Z.x-dot(Plan,Plan)/12756273.;
+        float w=smoothstep(150.,800.,altitude);
+        float vanish=smoothstep(1100.,2610.,altitude);
+        float blend=lerp(1.,(1.-vanish)*(1.-smoothstep(1400.,8300.,r)),w);
+        float grain=frac(52.982*frac(dot(floor(Parameters.SvPosition.xy),float2(.06711056,.00583715))));
+        return step(grain+.00001,blend);
+        """,output_type=u.CustomMaterialOutputType.CMOT_FLOAT1,
+        inputs=[settings(u.CustomInput(),input_name=k) for k in ['Plan','Z','Lens']])
+    for (name,index) in [('Plan',0),('Z',1),('Lens',3)]:
+        if not edit.connect_material_expressions(entries[index][1],'',fade,name):
+            raise ValueError('Failed to bind water transition '+name)
+    output(fade,prop.MP_OPACITY_MASK)
+    finish(m)
+
+
 def terrain(site):
     m=graph('M_Site')
     settings(m,blend_mode=u.BlendMode.BLEND_MASKED,opacity_mask_clip_value=.5)
@@ -234,6 +271,7 @@ def planet(day,weather,site,region):
 
 
 descent()
+ocean(image('T_Ripples',True))
 if os.environ.get('SITARA_RECOVERY_ONLY')!='1':
     day=image('T_Day')
     site=image('T_SHAR',True)

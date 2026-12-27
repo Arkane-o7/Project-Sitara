@@ -211,7 +211,8 @@ export class Cameras {
         let distance=span/(1.46*Math.tan(Math.PI*lens/360))
         if(f.rig.start!==null){
           const age=(tick:string|null)=>tick===null?0:(Number(f.tick)-Number(tick))*.05
-          const pull=ease(age(f.rig.start)/1.35)*(1-ease(age(f.sea.touch)/4.2))
+          const afloat=ease(age(f.sea.touch)/4.2)
+          const pull=ease(age(f.rig.start)/1.35)*(1-afloat)
           const expand=ease(age(f.rig.pilots)/2.1)
           const compact=portrait&&innerHeight<=650
           const capture=(21+43*expand)*(portrait?Math.max(compact?2.10:1.56,.98/c.aspect):1)
@@ -220,9 +221,11 @@ export class Cameras {
           // Follow the local horizon at the recovery site, including when it
           // has rotated far from Sriharikota. Keep orbit and zoom available.
           const tangent=offset.clone().addScaledVector(dirUp,-offset.dot(dirUp)).normalize()
-          offset.lerp(tangent.addScaledVector(dirUp,.085).normalize(),pull).normalize()
-          aim.copy(centre)
+          offset.lerp(tangent.addScaledVector(dirUp,.085+.07*afloat).normalize(),pull+afloat).normalize()
+          aim.copy(centre).lerp(dirUp.clone().multiplyScalar(.34),afloat)
+          centre.copy(aim)
           distance+=(capture/(2*Math.tan(Math.PI*lens/360))-distance)*pull
+          distance+=((portrait?Math.max(21,11.5/c.aspect):15.2)-distance)*afloat
         }
         c.position.copy(observer).lerp(centre.clone().addScaledVector(offset,distance),chase)
         if(c.aspect<.8)c.position.z+=43*(1-chase)
@@ -288,6 +291,7 @@ export class Cameras {
       orbit.applyAxisAngle(dirUp,this.yaw)
       orbit.applyAxisAngle(orbit.clone().cross(dirUp).normalize(),this.tilt)
       c.position.copy(aim).addScaledVector(orbit,this.zoom)
+      if(f.sea.water)c.position.addScaledVector(dirUp,Math.max(0,.95-f.altitude-c.position.dot(dirUp)))
       if(f.releaseTick===null) c.position.y=Math.max(c.position.y,pad.y+1.55)
       c.lookAt(aim)
       if(c.aspect<1.2){

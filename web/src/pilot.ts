@@ -55,7 +55,11 @@ type RigNode={r:V3;landed:boolean}
 type Chute=Partial<RigNode>&{index:number;anchor?:V3;fill:number;released:string|null;stage:string}
 export interface Snapshot extends Rigid {
   rig:{start:string|null;pilots:string|null;cover:RigNode|null;canopies:Chute[]}
-  sea:{touch:string|null}
+  terrain:{surface:'land'|'ocean';nearShore:boolean}|null
+  recovery:{ship:{up:V3};well:{start:string|null;depth:number}}|null
+  sea:{touch:string|null;solved:boolean;swell:number;strike:{world:number;normal:number}|null
+    water:{origin:V3;phase:number;clearance:number;level:number
+      floats?:{centre:V3;radius:number;fill:number;stuck:boolean;index:number}[]}|null}
   returnDesk:ReturnDesk|null
   steering:Steering
   network:Network

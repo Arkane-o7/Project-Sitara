@@ -84,7 +84,9 @@ void ASitaraMode::UpdateFabric(const FVector& Eye,double Fov) {
     const auto& Rows=Rig->GetArrayField(TEXT("canopies"));
     const int Mask=int(State->GetNumberField(TEXT("attached")));
     const bool Mounted=(Mask&32) && !(Mask&64) && !Rig->HasTypedField<EJson::Object>(TEXT("cover"));
-    if ((!Mounted && Rows.IsEmpty()) || bShowRig || Globe || Study || Title) {
+    const auto Sea=State->GetObjectField(TEXT("sea"));
+    const bool Water=Sea->HasTypedField<EJson::Object>(TEXT("water"));
+    if ((!Mounted && Rows.IsEmpty() && !Water) || bShowRig || Globe || Study || Title) {
         if (F.Visible) Canopies->SetVisibility(false);
         F.Visible=0;
         return;
@@ -125,6 +127,20 @@ void ASitaraMode::UpdateFabric(const FVector& Eye,double Fov) {
         VectorField(State,TEXT("q"),Cap+3,4);
         VectorField(State,TEXT("com"),Cap+7);
     }
+    VectorField(State,TEXT("q"),D+SI_RIG_BODY,4);
+    if(Water) {
+        const auto Wet=Sea->GetObjectField(TEXT("water"));
+        if(Wet->HasTypedField<EJson::Array>(TEXT("floats"))) {
+            for(const auto& V:Wet->GetArrayField(TEXT("floats"))) {
+                const auto Bag=V->AsObject();
+                const int I=int(Bag->GetNumberField(TEXT("index")));
+                if(I<0 || I>=6) continue;
+                double* B=D+SI_RIG_FLOATS+I*SI_RIG_FLOAT;
+                VectorField(Bag,TEXT("centre"),B);
+                B[3]=Bag->GetNumberField(TEXT("radius"));
+            }
+        }
+    }
     F.Visible=si_fabric_render(F.Scene,bLow?1:0);
     Canopies->SetVisibility(F.Visible>0);
     if(F.Visible<0) UE_LOG(LogTemp,Error,TEXT("SITARA invalid canopy pose"));
@@ -136,7 +152,7 @@ void ASitaraMode::UpdateFabric(const FVector& Eye,double Fov) {
 // Test isolation uses the same start plan and time integrator as the title.
 // No saved data or control settings are read from the player's profile.
 void ASitaraMode::ExerciseDescent() {
-    constexpr int64 Ticks[]={239935,240035,240043,240049,240055,240075,240130,241399,241405,241419,241447,241495,241620,241700,242000,245960,245999,246017,246100,246600};
+    constexpr int64 Ticks[]={239935,240035,240043,240049,240055,240075,240130,241399,241405,241419,241447,241495,241620,241700,242000,245960,245999,246017,246100,246600,246604,246660,246730};
     constexpr int Frames=22;
     const int I=ProbeFrame/Frames,K=ProbeFrame%Frames;
     if (I>=UE_ARRAY_COUNT(Ticks)) {
@@ -154,6 +170,11 @@ void ASitaraMode::ExerciseDescent() {
         ReplaceFlight(Next);
     }
     if (!K) {
+        if (I==20 && !Issue(SI_INFLATE,2.)) {
+            UE_LOG(LogTemp,Error,TEXT("SITARA backup inflation rejected"));
+            FPlatformMisc::RequestExit(false);
+            return;
+        }
         if (I) si_advance(Session,Ticks[I],0);
         Sync();
     }
@@ -162,6 +183,9 @@ void ASitaraMode::ExerciseDescent() {
         const auto Out=MakeShared<FJsonObject>();
         Out->SetObjectField(TEXT("state"),State);
         Out->SetNumberField(TEXT("objects"),Fabric->Visible);
+        Out->SetNumberField(TEXT("waterAtOrigin"),WaterAtOrigin);
+        Out->SetBoolField(TEXT("seaVisible"),Ocean->IsVisible());
+        Out->SetNumberField(TEXT("bags"),si_fabric_floats(Fabric->Scene));
         Out->SetNumberField(TEXT("cloth"),si_fabric_indices(Fabric->Scene,0)/3);
         Out->SetNumberField(TEXT("lines"),si_fabric_indices(Fabric->Scene,1)/3);
         FString Data;

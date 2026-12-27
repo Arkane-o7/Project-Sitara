@@ -1,0 +1,56 @@
+// Local ENU, metres from the CM. Swell and exposure are SeaPatch samples.
+// Short optical waves are normal detail only. P46 guides the surface terms.
+float3 p=float3(PatchCoord,Heave.x);
+float3 v=normalize(WaterEye-p);
+float range=length(WaterEye-p);
+float2 a=PatchCoord/48.+FirstPhase.xy;
+float2 b=PatchCoord/11.+float2(FirstPhase.z,LastPhase.x);
+float2 c=PatchCoord/2.3+LastPhase.yz;
+float3 waves=Texture2DSample(SlopeField,SlopeFieldSampler,a).rgb-.5;
+float3 chop=Texture2DSample(SlopeField,SlopeFieldSampler,b).rgb-.5;
+float3 fine=Texture2DSample(SlopeField,SlopeFieldSampler,c).rgb-.5;
+float strength=Breaker.x*saturate(Heave.y);
+float2 gradients=WaveGradient+strength*(waves.xy*.52+chop.xy*.39+fine.xy*.31);
+float splash=saturate(Breaker.z/8.5)*step(0.,Breaker.y)*exp(-.63*max(Breaker.y,0.));
+float d=length(p.xy);
+float front=d-1.54-3.35*max(Breaker.y,0.);
+float pulse=exp(-.52*abs(front))*splash;
+gradients+=p.xy/max(d,.1)*(.33*pulse*sin(front*5.7));
+float3 normal=normalize(float3(gradients,1.));
+float3 reflected=reflect(-v,normal);
+float facing=saturate(dot(normal,v));
+float fresnel=.0209+.9791*pow(1.-facing,5.);
+float day=smoothstep(-.155,.18,Daystar.z);
+float direct=smoothstep(-.025,.085,Daystar.z);
+float3 horizon=lerp(float3(.008,.016,.039),float3(.46,.653,.77),day);
+float3 dome=lerp(float3(.002,.0055,.016),float3(.048,.205,.448),day);
+float3 beam=lerp(float3(1.,.41,.14),float3(1.,.96,.85),smoothstep(-.02,.28,Daystar.z));
+float3 sky=lerp(horizon,dome,pow(saturate(reflected.z),.56));
+sky+=beam*(.32*direct*pow(saturate(dot(reflected,Daystar)),12.));
+float3 water=lerp(float3(.0019,.0056,.012),float3(.0035,.048,.077),day);
+water*=.74+.6*saturate(dot(normal,Daystar))+.24*waves.z;
+float3 h=normalize(Daystar+v+float3(0.,0.,.00001));
+float cos2=max(.0001,pow(saturate(dot(normal,h)),2.));
+float variance=.0016+.008*smoothstep(30.,450.,range)+.0026*strength*strength;
+float distribution=exp((cos2-1.)/(variance*cos2))/(3.14159*variance*cos2*cos2);
+float spec=.0209+.9791*pow(1.-saturate(dot(h,v)),5.);
+float glint=min(20.,spec*distribution/max(.2,4.*facing))*direct;
+float3 surface=lerp(water,sky,fresnel)+beam*glint*3.25;
+// Soft projected hull silhouette. Avoid screen-space history on cuts.
+float3 fromHull=p-float3(0.,0.,.14);
+float3 shadowRay=fromHull+Daystar*max(0.,-dot(fromHull,Daystar));
+float shadow=1.-smoothstep(1.28,1.95+.012*abs(p.z),length(shadowRay));
+surface*=1.-shadow*direct*.67;
+float hit=max(0.,-dot(fromHull,reflected));
+float3 mirrored=fromHull+hit*reflected;
+float extent=1.48+clamp(-mirrored.z,-.7,.7)*.19;
+float hull=(1.-smoothstep(extent-.23,extent+.10,length(mirrored)))*step(.005,hit);
+surface=lerp(surface,lerp(float3(.017,.021,.027),float3(.32,.315,.28),day*
+    smoothstep(-.65,.42,mirrored.z)),hull*fresnel*.84);
+float contact=(1.-smoothstep(.05,.50,abs(d-1.66)))*(1.-smoothstep(1.,1.67,abs(p.z)));
+float suds=waves.z*.55+chop.z*.81+fine.z*.65;
+float foam=saturate((.44*contact+pulse*1.48+splash*.40*step(front,0.))*smoothstep(-.32,.32,suds+.02));
+surface=lerp(surface,lerp(float3(.026,.036,.052),float3(.68,.79,.78),day),foam);
+float haze=1.-exp(-range*.000136);
+float3 mist=lerp(horizon,water*1.8,smoothstep(.008,.215,v.z));
+return max(0.,lerp(surface,mist,haze));

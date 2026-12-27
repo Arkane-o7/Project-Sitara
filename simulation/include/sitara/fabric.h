@@ -11,8 +11,11 @@ extern "C" {
 // Each block holds visible, connected, fill, centre xyz, anchor xyz, seconds
 // since disconnect. Ignore the anchor once disconnected. With the cover
 // still mounted, its special block is [1,2,0,body quaternion wxyz,com xyz].
+// BODY is body to inertial [w,x,y,z]. Each uprighting bag supplies
+// a CM-relative centre in body axes and the current hydrostatic radius.
 enum { SI_RIG_CM=0, SI_RIG_SITE=3, SI_RIG_EYE=7, SI_RIG_PIXEL=10,
-       SI_RIG_NODES=11, SI_RIG_NODE=10, SI_RIG_INPUT=121,
+       SI_RIG_NODES=11, SI_RIG_NODE=10, SI_RIG_BODY=121,
+       SI_RIG_FLOATS=125, SI_RIG_FLOAT=4, SI_RIG_INPUT=149,
        SI_RIG_STRIDE=10, SI_RIG_LIMIT=40000 };
 typedef struct si_fabric si_fabric;
 SI_EXPORT si_fabric* si_fabric_new(void);
@@ -20,6 +23,7 @@ SI_EXPORT void si_fabric_free(si_fabric* scene);
 SI_EXPORT double* si_fabric_input(si_fabric* scene);
 // Returns number of active objects in range, or -1 for invalid inputs.
 SI_EXPORT int si_fabric_render(si_fabric* scene,int low);
+SI_EXPORT int si_fabric_floats(const si_fabric* scene);
 // Group 0 is opaque. Group 1 carries fractional coverage for fine lines.
 // Vertex layout: CM-relative ENU xyz, outward normal xyz, linear RGB, coverage.
 SI_EXPORT int si_fabric_size(const si_fabric* scene,int group);

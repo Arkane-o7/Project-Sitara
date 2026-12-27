@@ -62,3 +62,31 @@ assert gm > 0.
 print(f'Hull {volume:.6f} m3. Shell {skin:.6f} m, solid {centre:.6f} m. Loaded {loaded:.6f} m.')
 print(f'Packed first moment {moment:.2f} kg m. Retained {retained} kg. Calm equilibrium '
       f'{v:.5f} m3, centre {centre - h:.5f} m above water, GM {gm:.5f} m.')
+
+# The spherical pressure model must not double-count water displacement
+# inside the hull, another bag, or the slightly larger retained collar.
+# Envelope radius grows monotonically at a fixed centre, so the full sphere
+# bounds every partial fill, including a stuck neighbour.
+def distance(point, a, b):
+    x,y = (p-q for p,q in zip(point,a))
+    dx,dy = (p-q for p,q in zip(b,a))
+    t = min(1.,max(0.,(x*dx+y*dy)/max(dx*dx+dy*dy,1.e-16)))
+    return math.hypot(x-t*dx,y-t*dy)
+
+
+profile = [*zip(edges,edges[1:]), ((39.641,.497),(39.700,.497))]
+full = []
+for i in range(6):
+    bank=i//3
+    r,h=hull["float_mount"][2*bank:2*bank+2]
+    z=vehicle["stations"][5]+h
+    angle=(i%3+.5*bank)*math.tau/3.
+    centre=(r*math.cos(angle),r*math.sin(angle),z)
+    envelope=(.75*hull["float_volume"][bank]/math.pi)**(1/3)
+    clearance=min(distance((z,r),a,b) for a,b in profile)-envelope
+    assert clearance>0, (i,"envelope intersects hull",clearance)
+    for other,radius in full:
+        assert math.dist(centre,other)>envelope+radius,(i,"bags intersect")
+    full.append((centre,envelope))
+    if i%3==0:
+        print(f"Bank {bank+1} minimum hull clearance {clearance:.4f} m")

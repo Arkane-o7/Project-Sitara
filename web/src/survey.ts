@@ -9,6 +9,19 @@ export function survey(n:number, frame:Frame, camera:T.PerspectiveCamera) {
   const up=camera.up.set(0,1,0)
   const aim=new T.Vector3()
   let angle:number
+  if(n===9||n===10) {
+    // Single pinhole fit to the G10 and G85 CMUS test views. See
+    // tools/compare_floats.py. Keep the actual live hull and pose.
+    const second=n===10
+    eye.copy(frame.shipPoint(second?[1.92127,3.71726,41.60892]:[2.96130,2.96878,40.79194]))
+    aim.copy(frame.shipPoint(second?[1.59390,2.85794,41.21600]:[2.38671,2.32996,40.28032]))
+    up.fromArray(second?[-.14858,.91953,.36384]:[-.34890,.85918,.37427])
+    up.applyQuaternion(frame.ship).normalize()
+    camera.fov=second?51.69594:44.25387
+    camera.near=.025
+    camera.lookAt(aim)
+    return
+  }
   if(n===0) {
     eye.copy(offset).add(new T.Vector3(36,11,0))
     aim.copy(eye).add(new T.Vector3(1,0,.35))

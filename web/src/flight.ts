@@ -684,7 +684,7 @@ async function start(){
   if(manual && options.has('probe')){
     const {survey}=await import('./survey')
     Object.assign(window,{sitaraSurvey:(i:number)=>{
-      if(!Number.isInteger(i)||i<0||i>8)throw Error('Unknown survey view')
+      if(!Number.isInteger(i)||i<0||i>10)throw Error('Unknown survey view')
       world.cameras.review=(frame,c)=>survey(i,frame,c)
       draw()
     }})
@@ -717,6 +717,7 @@ async function start(){
     study:inspecting?study?.report():null,plume:options.has("probe")?world.plume():undefined,
     reading:flightView(world.cameras.mode)?separation(pilot.state,carrier(world.cameras.mode,pilot.state)):null,
     optics:options.has('probe')?world.cameras.optics():undefined,
+    sea:options.has('probe')?world.sea():undefined,
     fabric:options.has('probe')?world.fabric():undefined,
     wings:options.has('probe')?world.wings():undefined,
     audio:options.has('probe')?audio.report():undefined,

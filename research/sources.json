@@ -1735,5 +1735,23 @@
     "supports": "Protective cover, paired drogues, view from the risers and below the skirts",
     "limit": "Separate test article with different markings. No absolute lengths",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P46",
+    "publisher": "Cox and Munk",
+    "title": "Measurement of the Roughness of the Sea Surface from Photographs of the Sun's Glitter, JOSA 44 (1954), 4.3",
+    "url": "https://userpages.umbc.edu/~martins/PHYS650/Cox%20and%20Munk%20Glint%20paper.pdf#page=5",
+    "supports": "Fresnel water index 1.338 and wind-dependent slope statistics",
+    "limit": "Different wind regimes. Short-wave appearance approximate",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P47",
+    "publisher": "NASA Earth Observatory",
+    "title": "Sunglint on the Arabian Sea, Terra MODIS image 11 April 2017",
+    "url": "https://science.nasa.gov/earth/earth-observatory/sunglint-on-the-arabian-sea-90132/",
+    "supports": "Sun-view geometry and glint on the Arabian Sea",
+    "limit": "Different date and resolution. Qualitative only",
+    "reviewed": "2026-12-27"
   }
 ]

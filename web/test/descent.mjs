@@ -35,7 +35,7 @@ try{
       const shots=[]
       for(const target of ticks){
         await step((target-prev)*50)
-        const {state,fabric,mode,eye,optics,memory,backend}=await read()
+        const {state,fabric,sea,mode,eye,optics,memory,backend}=await read()
         check.equal(Number(state.tick),target)
         check.equal(mode,'chase')
         check.equal(backend,query.includes('backend=gl')?'WebGL 2':'WebGPU')
@@ -44,6 +44,10 @@ try{
           check.ok(fabric.triangles[0]>0 && !fabric.triangles[1])
         }
         if(target>=240043&&target<=245999)check.ok(fabric.objects>=2 && fabric.triangles.every(n=>n>0))
+        check.equal(sea.visible,!!state.sea.water)
+        check.equal(fabric.bags,state.sea.water?.floats?.filter(v=>v.radius>0).length??0)
+        if(target>=246100)check.equal(fabric.bags,3)
+        if(sea.visible)check.ok(Math.abs(sea.origin+state.sea.water.clearance)<.0003)
         if(state.rig.start!==null){
           if(target===241399){
             // Check actual angular clearance of the two full drogues along
@@ -67,7 +71,7 @@ try{
         }
         check.deepEqual(errors,[])
         await shot(target)
-        shots.push({target,state,fabric,eye,optics,memory})
+        shots.push({target,state,fabric,sea,eye,optics,memory})
         prev=target
       }
       await writeFile(out+'/'+tag+'.json',JSON.stringify(shots))

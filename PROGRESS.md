@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Moving water, tested flotation geometry and recovery starts
+
+Q02, Q03, Q04, Q06, Q09, Q15, Q16, Q18, Q19, Q24, Q34, Q37 and Q40. Water pack 3 fixes overlapping displacement volumes. Sealed hull clearances now measure 31 and 29 mm. Both floating banks drive visible cloth. The surface follows the pressure solver. CTest passed 69 native and 68 WASM cases, including the inversion controls. Two mission routes, four restores per pilot per route, all seven reconstructed starts, 46 Unreal descent and 140 title checks, 80 browser descent views, 44 water views and 13 browser phase loads passed. Earlier saves require their matching build. The camera fit exposes remaining crown error. Vessel, crew and spray are outstanding. [Verification](documentation/m2-water-view.md).
+
 ## 2026-12-27 · M2 · Live descent cover, ten parachutes and suspension in both clients
 
 Q02, Q03, Q04, Q06, Q09, Q15, Q16, Q18, Q19, Q24, Q34, Q37 and Q40. Verified the merged e958cdb in the main checkout with both pilot suites (133), a rebuild of both development clients, the 70-view title test and narrow starts. Logs are in the main artifacts/verify/merged-* and ctest-merged* files. On feature/recovery-world, both CMake builds, the new C++ geometry test and all 68 native / 67 WebAssembly checks passed. `python3 tools/desktop.py --descent-test --offscreen --mute` at 1280 × 720 and `--low --size 1024x576` each matched 20 live states. The seated cap check rejected the earlier Low build during the transition. Both clients were rebuilt and retested. `node test/descent.mjs` from web passed 80 browser observations. Checked the neutral camera fit with `node web/test/canopy.mjs` and `python3 tools/compare_canopy.py`. The film shows real motion our current spread law misses. Read the measurements before changing it. No night appearance, package refresh, Windows or low-end hardware claim. [Verification](documentation/m2-fabric.md).

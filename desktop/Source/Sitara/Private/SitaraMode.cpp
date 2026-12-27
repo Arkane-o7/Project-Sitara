@@ -161,8 +161,8 @@ void ASitaraMode::StartPlay()
         Lamp->RegisterComponent();
         WorkLights.Add(Lamp);
     }
-    if (!LoadPlume() || !LoadFabric()) {
-        Feedback=TEXT("Missing plume or parachute assets. Run desktop_data.py and desktop.py --materials.");
+    if (!LoadPlume() || !LoadFabric() || !LoadWater()) {
+        Feedback=TEXT("Missing plume, sea or parachute assets. Run desktop_data.py and desktop.py --materials.");
         UE_LOG(LogTemp,Error,TEXT("SITARA %s"),*Feedback);
         si_close(Session); Session=nullptr;
         return;
@@ -257,6 +257,7 @@ void ASitaraMode::EndPlay(const EEndPlayReason::Type Reason)
     Globe.Reset();
     Plume.Reset();
     Fabric.Reset();
+    WaterView.Reset();
     if (Speaker) Speaker->Stop();
     si_close(Session);
     Session=nullptr;
@@ -389,15 +390,19 @@ void ASitaraMode::Present()
             return Obj->HasTypedField<EJson::String>(Key)?
                 double(si_tick(Session)-FCString::Atoi64(*Obj->GetStringField(Key)))*.05:0.;
         };
-        const double Pull=FMath::SmoothStep(0.,1.35,Age(Rig,TEXT("start")))*
-            (1.-FMath::SmoothStep(0.,4.2,Age(State->GetObjectField(TEXT("sea")),TEXT("touch"))));
+        const double Afloat=FMath::SmoothStep(0.,4.2,Age(State->GetObjectField(TEXT("sea")),TEXT("touch")));
+        const double Pull=FMath::SmoothStep(0.,1.35,Age(Rig,TEXT("start")))*(1.-Afloat);
         const double Expand=FMath::SmoothStep(0.,2.1,Age(Rig,TEXT("pilots")));
-        Aim=FMath::Lerp(Aim,Radial*(600.+1300.*Expand),Pull);
-        const double PitchAngle=Elevation+FMath::Lerp(Rise*31.,19.,Pull);
+        Aim=FMath::Lerp(Aim,Radial*(570.+1260.*Expand),Pull);
+        Aim=FMath::Lerp(Aim,Radial*32.,Afloat);
+        const double PitchAngle=Elevation+FMath::Lerp(Rise*31.+23.*Afloat,19.,Pull);
         const double Across=(1.-FMath::SmoothStep(7050.,7750.,State->GetNumberField(TEXT("altitude"))))*
             (1.-FMath::SmoothStep(0.,7.,Age(Rig,TEXT("pilots"))));
         const auto Axis=OrbitFrame.RotateVector(FRotator(FMath::Clamp(PitchAngle,-84.,84.),Azimuth-82.*Across,0).Vector());
-        Eye=Aim+Axis*FMath::Lerp(Distance,3900.+7700.*Expand,Pull)*Zoom;
+        Eye=Aim+Axis*FMath::Lerp(FMath::Lerp(Distance,1170.,Afloat),3990.+7700.*Expand,Pull)*Zoom;
+        // Keep the tracking camera out of the waves while orbiting.
+        const double Level=100.*State->GetNumberField(TEXT("altitude"))+Eye.Dot(Radial);
+        Eye+=Radial*FMath::Max(0.,95.-Level);
     }
     double Fov=53;
     if (View>=3 && View<=6 && State->GetNumberField(TEXT("met"))>60.) View=0;
@@ -480,6 +485,7 @@ void ASitaraMode::Present()
     Camera->SetActorLocationAndRotation(Eye,FRotationMatrix::MakeFromXZ(Aim-Eye,Horizon).Rotator());
     UpdatePlume(Eye,Pad,Attitude);
     UpdateFabric(Eye,Fov);
+    UpdateWater(Eye);
     UpdateAudio(Eye,Pad);
 }
 

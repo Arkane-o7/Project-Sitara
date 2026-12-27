@@ -15,7 +15,7 @@ try{
       check.equal(n.fill,1)
       check.ok(n.anchor)
       const start=lib._si_fabric_input(handle)>>3
-      const data=lib.HEAPF64.subarray(start,start+121)
+      const data=lib.HEAPF64.subarray(start,start+149)
       data.fill(0);data.set(s.r);data.set(s.site,3);data[9]=110;data[10]=.0008
       data.set([1,1,n.fill,...n.r,...n.anchor],11+10*n.index)
       check.equal(lib._si_fabric_render(handle,low),1)

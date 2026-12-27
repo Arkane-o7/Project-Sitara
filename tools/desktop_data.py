@@ -122,6 +122,7 @@ def planet(folder):
     maps.mkdir(exist_ok=True,parents=True)
     prepare(maps)
     mist(maps)
+    mist(maps,"ripples","T_Ripples")
     for name in ["shar.bin","shar-low.bin"]:
         shutil.copyfile(maps/name,folder/name)
     shutil.copyfile(root/"assets/credits.csv",folder/"credits.csv")

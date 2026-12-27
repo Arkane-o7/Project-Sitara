@@ -42,6 +42,7 @@ struct si_fabric {
     Vec3 eye,up;
     double pixel{};
     bool low{};
+    int bags{};
 
     // Screen-aligned tape. Widen a thin thread to one pixel and reduce its
     // coverage proportionally. The segment endpoints stay in world space.
@@ -83,6 +84,56 @@ struct si_fabric {
                 mesh.panel(base,base+1,base+2,base+3);
             }
         }
+    }
+
+    // G10/G85 CMUS tests. The gas volume, pose and centre belong to the
+    // solver. Stitch relief, patch layout and tether feet are estimates.
+    void envelope(Vec3 centre,Vec3 pole,Vec3 top,double radius,Vec3 foot) {
+        auto& mesh=sheets[0];
+        const int lon=low?24:48,lat=low?12:24;
+        const Vec3 side=pole.cross(top);
+        const auto across=[&](double angle){return top*std::cos(angle)+side*std::sin(angle);};
+        const Vec3 dye{.88,.118,.025};
+        for(int j=0;j<=lon;++j) {
+            const double a=tau*j/lon;
+            const Vec3 ray=across(a),perp=pole.cross(ray);
+            const double ridge=std::cos(a*12.);
+            for(int i=0;i<=lat;++i) {
+                const double v=pi*i/lat;
+                const double x=std::cos(v),w=std::sin(v);
+                const Vec3 n=pole*x+ray*w;
+                const bool ring=i==lat/6 || i==lat/2;
+                const double fold=(ring?.004:.001)+w*(.002+.002*ridge);
+                const Vec3 normal=(n+perp*(.038*std::sin(a*12.)*w)).unit();
+                const double shade=(ring?.70:i<lat/6?.88:1.)*(.953-.047*ridge*w);
+                const auto q=mesh.size();
+                mesh.point(centre+n*(radius*(1.-fold)),normal,dye*shade);
+                if(i && j)mesh.panel(q-lat-2,q-lat-1,q,q-1);
+            }
+        }
+        const double tape=std::min(.018,radius*.06);
+        for(int arm=0;arm<3;++arm) {
+            const double a=tau*arm/3.;
+            const auto seam=[&](double t,double da=0.){
+                const double angle=.99+1.30*t;
+                return centre+(pole*std::cos(angle)+across(a+da)*std::sin(angle))*(radius*1.004);
+            };
+            // Three tapes fork into short splayed reinforcing patches.
+            const int segments=low?6:10;
+            for(int i=0;i<segments;i++)
+                line(seam(double(i)/segments),seam(double(i+1)/segments),tape,bone);
+            for(int k=-1;k<=1;k++) {
+                const auto elbow=seam(-.083,.07*k);
+                line(seam(0),elbow,tape*1.5,bone);
+                line(elbow,seam(-.15,.125*k),tape*2.1,bone);
+            }
+            line(seam(1),foot,tape*.76,webbing);
+        }
+        // The supply line reaches the inboard fitting even while the
+        // valve first admits gas. Its route is illustrative.
+        const auto feed=centre-foot;
+        line(foot,centre-unit(feed,pole)*radius,.032,slate);
+        ++bags;
     }
 
     void canopy(unsigned id,Vec3 centre,Vec3 root,double fill,bool attached,double released) {
@@ -195,6 +246,7 @@ extern "C" {
 si_fabric* si_fabric_new(){return new(std::nothrow) si_fabric{};}
 void si_fabric_free(si_fabric* f){delete f;}
 double* si_fabric_input(si_fabric* f){return f?f->input.data():nullptr;}
+int si_fabric_floats(const si_fabric* f){return f?f->bags:0;}
 int si_fabric_size(const si_fabric* f,int group){return f && unsigned(group)<2?int(f->sheets[group].size()):0;}
 int si_fabric_indices(const si_fabric* f,int group){
     return f && unsigned(group)<2?int(f->sheets[group].indices.size()):0;
@@ -209,6 +261,7 @@ const uint32_t* si_fabric_triangles(const si_fabric* f,int group){
 int si_fabric_render(si_fabric* f,int low) {
     if(!f) return -1;
     for(auto& m:f->sheets)m.reset();
+    f->bags=0;
     for(auto v:f->input) if(!std::isfinite(v)||std::abs(v)>1.e10) return -1;
     const auto* d=f->input.data();
     const Vec3 origin=triple(d+SI_RIG_CM);
@@ -245,6 +298,23 @@ int si_fabric_render(si_fabric* f,int low) {
         } else {
             f->canopy(i,centre,n[1]?pos(n+6):Vec3{},std::clamp(n[2],0.,1.),n[1]!=0,std::max(0.,n[9]));
         }
+    }
+    const Quaternion body{d[SI_RIG_BODY],triple(d+SI_RIG_BODY+1)};
+    const auto rotate=[&](Vec3 v) {return site.back(body.apply(v));};
+    for(int i=0;i<6;i++) {
+        const double* bag=d+SI_RIG_FLOATS+i*SI_RIG_FLOAT;
+        const double r=bag[3];
+        if(!r)continue;
+        if(r<0 || r>1. || std::abs(body.norm2()-1.)>.001) return -1;
+        const Vec3 mount=triple(bag);
+        const auto outward=unit(Vec3{mount.x,mount.y,0},X);
+        // Terminate at the sealed profile, just inside the 39.368 m
+        // (primary) and 39.211 m (secondary) shoulder stations.
+        const int k=i<3?12:10;
+        const double height=data::stations[CM]+data::float_mount[(i/3)*2+1];
+        const Vec3 foot=outward*(data::hull_r[k]-.008)+Z*(mount.z+data::hull_z[k]-height);
+        f->envelope(rotate(mount),rotate(outward),rotate(Z),r,rotate(foot));
+        ++objects;
     }
     if(f->sheets[0].size()>SI_RIG_LIMIT || f->sheets[1].size()>SI_RIG_LIMIT){
         for(auto& m:f->sheets)m.reset();
