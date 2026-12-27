@@ -13,7 +13,7 @@ double floatRadius(unsigned i,double fill) {
 }
 
 WaterLoads waterLoads(const Rigid& body,const Mass& m,const SeaSample& wave,
-                      const Fills& inflation,unsigned rings) {
+                      const Fills& inflation,unsigned rings,double collar) {
     WaterLoads result;
     const auto& q=body.att.q;
     const auto gradient=q.back(wave.gradient);
@@ -87,6 +87,29 @@ WaterLoads waterLoads(const Rigid& body,const Mass& m,const SeaSample& wave,
         const auto v=relative+rate.cross(arm);
         const double area=.75*volume/r;
         add(arm,(gradient*(g0*volume)-v*(.5*.55*area*v.length()))*rho);
+    }
+    if(collar>0.) {
+        // Approximate a toroidal recovery buoy by short cylindrical
+        // sections. Clip each circular cross-section against its own
+        // projection of the water plane. Use the tube centre for moments.
+        const auto& ring=data::buoy_ring;
+        const double R=ring[0],r=ring[1]*std::sqrt(std::min(collar,1.));
+        const double arc=R*dTheta;
+        for(unsigned i=0;i<rings;++i) {
+            const auto arm=dir*R+Z*(data::stations[CM]+ring[2])-m.centre;
+            const double span=std::hypot(gradient.dot(dir),gradient.z);
+            const double h=std::clamp(depth(arm)/std::max(1.e-8,r*span),-1.,1.);
+            if(h>-1.) {
+                const double segment=std::acos(-h)+h*std::sqrt(1.-h*h);
+                const double volume=r*r*segment*arc;
+                result.collar+=volume;
+                const auto velocity=relative+rate.cross(arm);
+                const auto across=velocity-dir.cross(Z)*velocity.dot(dir.cross(Z));
+                const double area=r*(1.+h)*arc;
+                add(arm,(gradient*(g0*volume)-across*(.5*area*across.length()))*rho);
+            }
+            dir={dir.x*cs-dir.y*sn,dir.y*cs+dir.x*sn,0};
+        }
     }
     result.force=q.apply(result.force);
     return result;

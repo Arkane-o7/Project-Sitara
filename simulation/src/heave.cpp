@@ -4,12 +4,12 @@ namespace sitara {
 
 Immersion advanceWater(Rigid& b,const Mass& m,const SeaPatch& patch,const Fills& inflation,
                        double world,double duration,double age,SurfaceForce external,
-                       double wind,double j2,unsigned refinement,unsigned sectors) {
+                       double wind,double j2,unsigned refinement,unsigned sectors,double collar) {
     Immersion state;
     const auto sample=[&](const Rigid& cm,double t) {
         const auto& s=cm.s;
         state.wave=patch.sample(s.r,t);
-        state.hydro=waterLoads(cm,m,state.wave,inflation,sectors);
+        state.hydro=waterLoads(cm,m,state.wave,inflation,sectors,collar);
         const auto airflow=s.v-spin.cross(s.r)-windAt(s.r,t,wind);
         // Approximate exposed area for windage. Water entry consumes most
         // of the silhouette and loose fabric no longer pulls the capsule.

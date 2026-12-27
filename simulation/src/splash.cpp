@@ -136,8 +136,9 @@ void Flight::floatStep(double h) {
         s.fill[i]=u*u*(3.-2.*u);
     }
     s.solved=true;
-    s.now=advanceWater(primary,bodyMass(),s.patch,s.fill,world()-h,h,age-h,{},
-                       options.wind,options.j2,options.refinement);
+    const auto line=rescue.tow.deployed()?towLoad(h):SurfaceForce{};
+    s.now=advanceWater(primary,bodyMass(),s.patch,s.fill,world()-h,h,age-h,line,
+                       options.wind,options.j2,options.refinement,24,rescue.tow.fill);
     s.largestTilt=std::max(s.largestTilt,s.now.tilt);
     s.peakG=std::max(s.peakG,s.now.peakG);
     maxG=std::max(maxG,s.peakG);

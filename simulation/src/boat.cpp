@@ -10,6 +10,7 @@ const char* name(BoatOrder mode) {
         case BoatOrder::Recall: return "recall";
         case BoatOrder::Helm: return "manual";
         case BoatOrder::Search: return "search";
+        case BoatOrder::Tow: return "tow";
     }
     return "unknown";
 }
@@ -87,13 +88,13 @@ void Boat::propel(const SeaPatch& patch,double now,Vec3 command,Vec3 load,double
     // turns. Apply the reaction of the tow independently of the drive.
     const double cap=data::boat_force;
     const double surge=std::clamp(wanted.dot(heading),-1.6,limit);
-    const double push=(surge-velocity.dot(heading)+current.dot(heading))*data::boat_mass/1.25+
+    const double push=(surge-velocity.dot(heading)+current.dot(heading))*kg/1.25+
                       data::boat_drag[0]*quadratic(surge)-load.dot(heading);
-    const double lateral=(tangent(command)-velocity).dot(side)*data::boat_mass/1.15-load.dot(side);
+    const double lateral=(tangent(command)-velocity).dot(side)*kg/1.15-load.dot(side);
     const double sideCap=cap*std::clamp(.65-v*.045,.2,.65);
     thrust=heading*std::clamp(push,-.58*cap,cap)+side*std::clamp(lateral,-sideCap,sideCap);
     thrust=thrust*(cap/std::max(cap,thrust.length()));
-    const auto delta=(thrust+drag+tangent(load))*(step/data::boat_mass);
+    const auto delta=(thrust+drag+tangent(load))*(step/kg);
     const auto mid=velocity+delta*.5;
     travel+=mid.length()*step;
     work+=std::max(0.,thrust.dot(mid-water))*step;

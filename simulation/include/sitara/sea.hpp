@@ -23,13 +23,13 @@ struct HullContact {
 HullContact hullContact(const Rigid& body,const Mass& mass,const SeaSample& wave);
 struct WaterLoads {
     Vec3 force{},moment{}; // force in ECI, moment in body axes
-    double volume{},bags{}; // submerged hull and submerged floats, m3
+    double volume{},bags{},collar{}; // submerged hull and submerged floats, m3
 };
 using Fills=std::array<double,6>;
 Vec3 floatStation(unsigned id);
 double floatRadius(unsigned id,double fill);
 WaterLoads waterLoads(const Rigid& body,const Mass& mass,const SeaSample& wave,
-                      const Fills& inflation,unsigned rings=24);
+                      const Fills& inflation,unsigned rings=24,double collar=0.);
 struct SurfaceForce {
     Vec3 force{},moment{}; // ECI force, body-axis moment
 };
@@ -41,5 +41,5 @@ struct Immersion {
 };
 Immersion advanceWater(Rigid& body,const Mass& mass,const SeaPatch& patch,const Fills& inflation,
                        double world,double duration,double age,SurfaceForce external,
-                       double wind,double j2,unsigned refinement=1,unsigned sectors=24);
+                       double wind,double j2,unsigned refinement=1,unsigned sectors=24,double collar=0.);
 } // namespace sitara

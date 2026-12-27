@@ -176,7 +176,8 @@ Engine Flight::engine(double t,double pressure) const {
 
 Mass Flight::bodyMass() const {
     const auto intact=aggregate(stores,attached);
-    return rig.start<0?intact:rig.retained(intact);
+    auto mass=rig.start<0?intact:rig.retained(intact);
+    return rescue.tow.attached()?addBuoy(mass):mass;
 }
 
 Readings Flight::read() const {
@@ -575,7 +576,7 @@ void Flight::step() {
         ++tick;
         floatStep(dt);
         advanceHabitat();
-        updateBoat();
+        if(!terminal()) updateBoat();
         if(!terminal()) updateAids();
         return;
     }

@@ -60,6 +60,16 @@ double Live::limit() const {
         const auto& r=f.rescue;
         const auto age=f.tick-s.touch;
         const auto& b=r.boat;
+        const auto& t=r.tow;
+        if(t.active()) {
+            if(!t.deployed() || t.arrived>=0 || !b.limit) return 1;
+            if(t.hauling<0) return t.line.rest-t.line.length<2. || f.tick-t.underway<ticks(5.)?1:5;
+            if(f.tick-t.hauling<ticks(5.) || t.line.tension>.8*t.capacity ||
+               s.upright<0 || s.now.tilt>data::heel_limits[0]) return 1;
+            const auto distance=seaRange(b.up,b.goal);
+            if(distance<25. || (t.aligned>=0 && f.tick-t.aligned<ticks(4.))) return 1;
+            return distance<100.?10:30;
+        }
         if(b.out()) {
             if(b.order==BoatOrder::Helm || f.tick-b.started<ticks(3.) || b.sight(f.tick) ||
                (b.lost>=0 && f.tick-b.lost<ticks(3.))) return 1;
@@ -169,6 +179,11 @@ int Live::apply(const Command& c) {
         return SI_OK;
     }
     if (paused || f.terminal()) return SI_INTERLOCK;
+    if (c.action==SI_TOW_FAULT) {
+        if(c.actor!=SI_INSTRUCTOR || c.target!=SI_VESSEL) return SI_FORBIDDEN;
+        if(c.value<=0. || c.value>=1.) return SI_INVALID;
+        return f.weakenTow(c.value)?SI_OK:SI_INTERLOCK;
+    }
     if (c.action==SI_DELAY) {
         if(c.actor!=SI_INSTRUCTOR || c.target!=SI_VESSEL) return SI_FORBIDDEN;
         if(c.value<=0. || c.value>data::boat_schedule[1] || c.value!=std::trunc(c.value)) return SI_INVALID;
@@ -248,7 +263,9 @@ int Live::apply(const Command& c) {
             if(c.value<0. || c.value>data::boat_speeds[0]) return SI_INVALID;
             return f.throttleBoat(c.value)?SI_OK:SI_INTERLOCK;
         }
-        if(c.value<1. || c.value>4. || c.value!=std::trunc(c.value)) return SI_INVALID;
+        if(c.value<1. || c.value>6. || c.value!=std::trunc(c.value)) return SI_INVALID;
+        if(c.value==5.) return f.sendSwimmer()?SI_OK:SI_INTERLOCK;
+        if(c.value==6.) return f.beginTow()?SI_OK:SI_INTERLOCK;
         return f.orderBoat(static_cast<BoatOrder>(static_cast<unsigned>(c.value)))?SI_OK:SI_INTERLOCK;
     }
     if (role==SI_COMMS || role==SI_RECOVERY) return SI_FORBIDDEN;
@@ -405,7 +422,7 @@ si_session::si_session(std::uint32_t seed,std::uint32_t runId,std::uint32_t bran
 int si_session::send(Command c) {
     if (!c.sequence || (!log.empty() && c.sequence<=log.back().sequence)) return SI_SEQUENCE;
     if (c.issued!=state.flight.tick || c.at>maxTick || !std::isfinite(c.value) ||
-        c.action<SI_BOARD || c.action>SI_BOAT_SPEED || c.action==SI_AUTHORITY ||
+        c.action<SI_BOARD || c.action>SI_TOW_FAULT || c.action==SI_AUTHORITY ||
         c.target<SI_CAPSULE || c.target>SI_VESSEL || c.actor<SI_PILOT || c.actor>SI_RECOVERY)
         return SI_INVALID;
     if (c.at<c.issued) return SI_PAST;

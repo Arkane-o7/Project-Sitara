@@ -51,7 +51,10 @@ CONFIG = {
         'fix_error':'m','optical_error':'1','fix_growth':'m/s','contact_grace':('s',2),
         'boat_scale':('m',3),'boat_mass':'kg','boat_force':'N','boat_drag':('kg/m',2),
         'boat_speeds':('m/s',4),'boat_turn':'deg/s','boat_schedule':('s',3),
-        'boat_eye':('m',4),'boat_reach':('m',5),'boat_stable':('s',3),'boat_motion':('m/s',2),'boat_radius':'m'},
+        'boat_eye':('m',4),'boat_reach':('m',5),'boat_stable':('s',3),'boat_motion':('m/s',2),'boat_radius':'m',
+        'responder_mass':('kg',2),'buoy_ring':('m',3),'buoy_time':('s',3),'buoy_reach':('m',3),
+        'tow_length':'m','tow_curve':('1',3),'tow_strength':'N','tow_damping':'N s/m',
+        'tow_release':'N','tow_approach':('m',3)},
     'water': {
         'hull_z': ('m',19), 'hull_r': ('m',19), 'salt_water': 'kg/m3',
         'wave_period': ('s',3), 'wave_amplitude': ('m',3), 'wave_heading': ('deg',3),
@@ -228,6 +231,17 @@ def resolve(root):
     require(sample<stale<stable and all((x*20.).is_integer() for x in out['boat_stable']),
             'recovery.boat_stable','invalid observation interval')
     require(out['boat_eye'][0]>=out['boat_eye'][1]>berth, 'recovery.boat_eye','invalid lookout ranges')
+    ring,tube,level=out['buoy_ring']
+    require(ring>1.7 and 0.<tube<.5 and -.9<level<0., 'recovery.buoy_ring','invalid buoy mounting')
+    work,fill,excursion=out['buoy_time']
+    require(fill<work<excursion and all((x*20.).is_integer() for x in out['buoy_time']),
+            'recovery.buoy_time','invalid buoy timing')
+    a,b,c=out['tow_curve']
+    require(0<a<b<c, 'recovery.tow_curve','strain must increase')
+    require(out['tow_release'] <= .3*out['tow_strength'], 'recovery.tow_release','outside load data')
+    require(out['tow_length']>reach-ring, 'recovery.tow_length','no slack at transfer')
+    stage,stop,width=out['tow_approach']
+    require(stage>stop>width and stop>berth, 'recovery.tow_approach','invalid stern approach')
     heel = out['heel_limits']
     require(heel[0]<heel[1]<heel[2], 'water.heel_limits','invalid tilt sequence')
     require(out['float_auto'][0]<out['float_auto'][1], 'water.float_auto','invalid backup sequence')

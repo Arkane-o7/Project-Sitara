@@ -1,6 +1,6 @@
 #pragma once
 
-#include "sea.hpp"
+#include "tow.hpp"
 #include "tick.hpp"
 
 namespace sitara {
@@ -10,6 +10,7 @@ double seaRange(Vec3 a,Vec3 b);
 Vec3 displace(Vec3 here,Vec3 tangentMetres);
 Vec3 towards(Vec3 here,Vec3 there);
 Basis seaAxes(Vec3 up);
+Vec3 avoidHull(Vec3 ship,Vec3 here,Vec3 goal,bool& changed,double margin=7.);
 
 struct ShipRoute {
     Vec3 origin,destination;
@@ -30,13 +31,13 @@ struct Observation {
     bool valid() const {return measured>=0 && received>=measured;}
 };
 
-enum class BoatOrder : unsigned {Berth,Track,Fix,Hold,Recall,Helm,Search};
+enum class BoatOrder : unsigned {Berth,Track,Fix,Hold,Recall,Helm,Search,Tow};
 const char* name(BoatOrder order);
 
 struct Boat {
     // Earth-fixed radial direction, horizontal heading and velocity over ground.
     Vec3 up,heading,velocity,thrust,drag,normal;
-    double turn{},level{},travel{},work{},course{},limit{data::boat_speeds[0]};
+    double kg{data::boat_mass},turn{},level{},travel{},work{},course{},limit{data::boat_speeds[0]};
     Tick delay{},started{-1},seen{-1},lost{-1},steady{},alongside{-1};
     Observation local,assigned;
     Vec3 drift,goal;
@@ -54,6 +55,7 @@ struct Boat {
 
 struct Recovery {
     Boat boat;
+    Tow tow;
     ShipRoute ship;
     Observation estimate,radio,optical,pending;
     Tick predicted{-1},enabled{-1},first{-1},lastSent{-1},overdue{-1};

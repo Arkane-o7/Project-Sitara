@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Send a swimmer, rig a separate recovery buoy, adjust tow speed and bring the module to the ship with a live elastic line. A weakened link can release under load. [Review](documentation/m2-tow.md).
+
 - Search for the capsule from the recovery desk, change course, hold position, recall or follow incoming fixes. Delays and missed contacts affect the run. [Review](documentation/m2-boat.md).
 
 - Give the rehearsal vessel travel time, a preflight assignment, an uncertain visible sighting and delayed battery-powered radio reports. Missing the ship can fail the search. [Review](documentation/m2-beacon.md).

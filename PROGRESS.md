@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Swimmer, recovery buoy and coupled tow
+
+Q04, Q05, Q06, Q07, Q09, Q16, Q19, Q20, Q22, Q24, Q37 and Q40. The response boat brought the capsule to the stern after 1,102 s of towing in the short command flight. Five isolated pilot cases and C++ checks covered gas envelope displacement, combined mass, rope loads, holding, weakened link, resource drain, replay and restoration. Holding leaves the capsule free to drift on slack line. No client or package jobs during quiet hours. [Verification](documentation/m2-tow.md).
+
 ## 2026-12-27 · M2 · Operating the recovery desk
 
 Q04, Q05, Q06, Q07, Q09, Q16, Q19, Q20, Q22, Q23, Q24, Q37 and Q40. The assigned boat found the capsule after 155 s and held a stable stand-off after 184.35 s. Delay, blind search, rough-water lockout, helm, collision, recall, authority, rewind and restore passed in eight isolated pilot checks. Confirmed guidance ignores the unseen CM and corrected a turn that stranded the crew. Calibrated resistance to a public Navy class envelope. Live clients await the end of the hold. [Verification](documentation/m2-boat.md).

@@ -18,9 +18,11 @@ bool alongsideShip(Vec3 local,double margin) {
     return std::abs(local.x)<=data::ship_scale[1]*.5+margin &&
         local.y>=-data::ship_scale[0]-margin && local.y<=margin;
 }
+} // namespace
+
 // Route a navigator around the occupied ship rectangle in the tangent
 // chart. The standby berth is just outside the north-facing stern gate.
-Vec3 avoidHull(Vec3 ship,Vec3 here,Vec3 goal,bool& changed) {
+Vec3 avoidHull(Vec3 ship,Vec3 here,Vec3 goal,bool& changed,double margin) {
     const auto start=shipLocal(ship,here),end=shipLocal(ship,goal);
     const auto d=end-start;
     double lo=0.,hi=1.;
@@ -31,16 +33,16 @@ Vec3 avoidHull(Vec3 ship,Vec3 here,Vec3 goal,bool& changed) {
         hi=std::min(hi,std::max(a,b));
         return hi>=lo;
     };
-    const double half=.5*data::ship_scale[1]+7.,bow=-data::ship_scale[0]-7.;
-    changed=slab(start.x,d.x,-half,half) && slab(start.y,d.y,bow,7.);
+    const double half=.5*data::ship_scale[1]+margin,bow=-data::ship_scale[0]-margin;
+    changed=slab(start.x,d.x,-half,half) && slab(start.y,d.y,bow,margin);
     if(!changed) return goal;
     const auto side=std::copysign(half+24.,std::abs(start.x)>half?start.x:end.x);
-    const double tip=start.y>=7.?data::boat_reach[0]:start.y<=bow?bow-15.:end.y>0.?14.:bow-15.;
-    if(std::abs(start.x)>half && (start.y>=7. || start.y<=bow))
-        return shipPoint(ship,side,end.y>=7.?14.:bow-15.);
+    const double north=margin+7.;
+    const double tip=start.y>=margin?north:start.y<=bow?bow-15.:end.y>0.?north:bow-15.;
+    if(std::abs(start.x)>half && (start.y>=margin || start.y<=bow))
+        return shipPoint(ship,side,end.y>=margin?north:bow-15.);
     return shipPoint(ship,side,tip);
 }
-} // namespace
 
 Vec3 Recovery::berth(Tick now) const {return shipPoint(ship.at(now),0.,data::boat_reach[0]);}
 
@@ -69,8 +71,8 @@ bool Flight::boatReady() const {
 
 bool Flight::orderBoat(BoatOrder mode) {
     auto& b=rescue.boat;
-    if(phase!=Phase::Afloat || b.order==mode || mode==BoatOrder::Search || mode==BoatOrder::Berth ||
-       mode==BoatOrder::Helm) return false;
+    if(phase!=Phase::Afloat || rescue.tow.active() || b.order==mode || mode==BoatOrder::Search || mode==BoatOrder::Berth ||
+       mode==BoatOrder::Helm || mode==BoatOrder::Tow) return false;
     if(!b.out()) {
         if((mode!=BoatOrder::Track && mode!=BoatOrder::Fix) || !dispatchable()) return false;
         b.started=tick;
@@ -93,7 +95,7 @@ bool Flight::orderBoat(BoatOrder mode) {
 
 bool Flight::steerBoat(double bearing) {
     auto& b=rescue.boat;
-    if(phase!=Phase::Afloat || !b.out() || !(bearing>=0. && bearing<360.) ||
+    if(phase!=Phase::Afloat || rescue.tow.active() || !b.out() || !(bearing>=0. && bearing<360.) ||
        (b.order==BoatOrder::Helm && b.course==bearing*rad)) return false;
     b.order=BoatOrder::Helm;
     b.course=bearing*rad;
@@ -102,7 +104,10 @@ bool Flight::steerBoat(double bearing) {
 }
 bool Flight::throttleBoat(double speed) {
     auto& b=rescue.boat;
-    if(phase!=Phase::Afloat || !b.out() || !(speed>=0. && speed<=data::boat_speeds[0]) ||
+    const auto& tow=rescue.tow;
+    const auto maximum=data::boat_speeds[tow.deployed()?2:0];
+    if(phase!=Phase::Afloat || (tow.active() && !tow.deployed()) || tow.arrived>=0 ||
+       !b.out() || !(speed>=0. && speed<=maximum) ||
        b.limit==speed) return false;
     b.limit=speed;
     mark("boat-speed",0,speed);
@@ -184,7 +189,7 @@ void Flight::watchBoat() {
     }
     const double gap=b.range(tick);
     const bool near=b.sight(tick) && gap>=data::boat_reach[2] && gap<=data::boat_reach[3];
-    const bool stable=near && b.order!=BoatOrder::Helm && b.order!=BoatOrder::Recall &&
+    const bool stable=near && b.order!=BoatOrder::Tow && b.order!=BoatOrder::Helm && b.order!=BoatOrder::Recall &&
                       (b.velocity-b.drift).length()<data::boat_motion[0] &&
                       sea.upright>=0 && sea.now.tilt<data::heel_limits[0] && b.visible;
     b.steady=stable?b.steady+1:0;
@@ -207,18 +212,24 @@ void Flight::watchBoat() {
     }
     const auto local=shipLocal(rescue.ship.at(tick),b.up);
     if(alongsideShip(local,data::boat_scale[0]*.5)) fail("vessel-contact");
+    else if(alongsideShip(shipLocal(rescue.ship.at(tick),me),2.25)) fail("capsule-vessel-contact");
 }
 
 void Flight::updateBoat() {
     auto& b=rescue.boat;
-    if(b.alongside<0 && tick-sea.touch>=ticks(data::boat_schedule[2])) return fail("response-missed");
+    if(!rescue.tow.active() && b.alongside<0 && tick-sea.touch>=ticks(data::boat_schedule[2])) return fail("response-missed");
     if(!b.out()) return;
-    const auto prior=b.order;
-    const auto cmd=rescue.steer(tick-1);
-    if(prior!=b.order) mark(b.order==BoatOrder::Search?"boat-search":"boat-track");
-    b.propel(sea.patch,world()-dt,cmd);
+    if(rescue.tow.parted==tick) return fail("tow-link-lost");
+    if(!rescue.tow.deployed()) {
+        const auto prior=b.order;
+        const auto cmd=rescue.steer(tick-1);
+        if(prior!=b.order) mark(b.order==BoatOrder::Search?"boat-search":"boat-track");
+        b.propel(sea.patch,world()-dt,cmd);
+    }
     watchBoat();
     if(terminal()) return;
+    if(rescue.tow.deployed()) finishTow();
+    else if(rescue.tow.active()) swim();
     const auto range=seaRange(b.up,rescue.ship.at(tick));
     if(range>data::boat_radius) return fail("boat-out-of-area");
     if(b.order==BoatOrder::Recall && seaRange(b.up,rescue.berth(tick))<.65 && b.velocity.length()<.35) {

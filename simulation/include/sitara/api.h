@@ -45,10 +45,11 @@ enum si_action {
     SI_AIDS, // Crew location aid switches. Bit 0 position, bit 1 light. Zero turns both off.
     SI_AID_FAULT, // Instructor open-circuit damage to one or both location aids.
     SI_STATION, // Instructor, before countdown. 0 nominal sea area, 1 short exercise.
-    SI_RECOVER, // Recovery desk 1 follow reports, 2 last fix, 3 hold, 4 recall.
+    SI_RECOVER, // Desk 1 follow, 2 fix, 3 hold, 4 recall, 5 buoy, 6 tow.
     SI_DELAY, // Instructor at vessel. Delay responders by additional whole seconds.
     SI_HELM, // Manual true heading in degrees, clockwise from north.
-    SI_BOAT_SPEED // Response boat speed setting in m/s.
+    SI_BOAT_SPEED, // Response boat speed setting in m/s.
+    SI_TOW_FAULT // Instructor fraction of release-link load remaining, before tow.
 };
 enum si_result {
     SI_OK=0, SI_INVALID, SI_PAST, SI_SEQUENCE, SI_FULL, SI_INTERLOCK, SI_FORBIDDEN,

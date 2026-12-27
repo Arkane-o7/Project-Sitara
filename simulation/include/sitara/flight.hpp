@@ -166,6 +166,10 @@ struct Flight {
     bool orderBoat(BoatOrder mode);
     bool steerBoat(double bearing);
     bool throttleBoat(double speed);
+    bool sendSwimmer();
+    bool beginTow();
+    bool weakenTow(double fraction);
+    bool canTow() const;
     bool setAids(unsigned mask);
     bool faultAids(unsigned mask);
     bool setSwell(double value);
@@ -213,6 +217,9 @@ private:
     void updateAids();
     void updateBoat();
     void watchBoat();
+    void swim();
+    SurfaceForce towLoad(double h);
+    void finishTow();
     void requestAids(unsigned mask);
     bool touchSurface(const Rigid& prior);
     void floatStep(double h);

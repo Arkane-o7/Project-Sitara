@@ -121,13 +121,15 @@ void writeRecovery(Json& j,const Flight& f) {
     fix("best",r.latest(now));
     const auto& b=r.boat;
     j.key("boat");out+='{';
+    const auto& t=r.tow;
     j.put("order",name(b.order));j.put("dispatch",f.dispatchable());
+    j.put("kg",b.kg);
     j.tick("available",f.dispatchAt());j.put("delay",seconds(b.delay));
     j.tick("started",b.started);j.tick("seen",b.seen);j.tick("lost",b.lost);
     j.tick("alongside",b.alongside);j.put("steady",seconds(b.steady));
     j.put("ready",f.boatReady());j.put("visible",b.visible);
     j.put("avoiding",b.avoiding);j.put("leg",b.leg);
-    j.put("berth",r.berth(now));j.put("limit",b.limit);j.put("maximum",data::boat_speeds[0]);
+    j.put("berth",r.berth(now));j.put("limit",b.limit);j.put("maximum",data::boat_speeds[t.deployed()?2:0]);
     j.put("course",b.course/rad);
     fix("local",b.local);fix("assigned",b.assigned);
     j.optional("range",b.sight(now),b.range(now));
@@ -147,6 +149,31 @@ void writeRecovery(Json& j,const Flight& f) {
         j.key("goal");
         if(b.order==BoatOrder::Helm || b.goal.length()<.99) out+="null";
         else j.value(b.goal);
+        out+='}';
+    }
+    out+='}';
+    j.key("tow");out+='{';
+    j.put("canSend",f.boatReady() && !t.active());
+    j.put("canTow",f.canTow());
+    j.tick("start",t.start);j.tick("met",t.met);j.tick("secured",t.secured);
+    j.tick("aboard",t.aboard);j.tick("underway",t.underway);j.tick("hauling",t.hauling);
+    j.tick("aligned",t.aligned);j.tick("arrived",t.arrived);j.tick("parted",t.parted);
+    j.put("fill",t.fill);j.put("volume",f.sea.now.hydro.collar);
+    j.put("work",seconds(t.work));j.put("duration",data::buoy_time[0]);
+    j.put("inWater",t.inWater());j.put("travel",t.travel);
+    j.key("swimmer");
+    if(t.inWater()>0.) j.value(t.swimmer);
+    else out+="null";
+    j.put("capacity",t.capacity);j.put("peak",t.peak);j.put("tilt",t.heel/rad);
+    j.key("line");
+    const auto& l=t.line;
+    if(l.rest==0.) out+="null";
+    else {
+        out+='{';
+        j.put("eye",l.eye);j.put("atBuoy",l.bridle);
+        j.put("force",l.force);j.put("reaction",l.reaction);
+        j.put("length",l.length);j.put("rest",l.rest);j.put("speed",l.speed);
+        j.put("tension",l.tension);
         out+='}';
     }
     out+='}';

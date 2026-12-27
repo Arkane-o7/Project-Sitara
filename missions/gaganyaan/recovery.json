@@ -1,7 +1,7 @@
 {
   "id": "recovery",
   "schema": 1,
-  "revision": 2,
+  "revision": 3,
   "reviewed": "2026-12-27",
   "applies": "gaganyaan.rehearsal.01",
   "fields": {
@@ -28,6 +28,16 @@
     "boat_reach": {"value":[14,9,6.4,12.6,1.9],"unit":"m","range":[1,30],"basis":"illustrative","sources":["G11","G88"],"note":"Berth north of stern, desired distance from capsule, inner and outer swimmer bounds, module watch radius."},
     "boat_stable": {"value":[4,0.25,2.5],"unit":"s","range":[0.1,15],"basis":"illustrative","sources":["G11","G93"],"note":"Uninterrupted stable approach before diver transfer, sight cadence and maximum sight age."},
     "boat_motion": {"value":[1.1,1.5],"unit":"m/s","range":[0.1,4],"basis":"illustrative","sources":["G11","G88"],"note":"Maximum horizontal closure for handover and upper bound on current compensation while tracking."},
-    "boat_radius": {"value":14000,"unit":"m","range":[3000,30000],"basis":"illustrative","sources":["G11","G93","G100"],"note":"Local exercise boundary and maximum dispatch radius. This is independent of fuel range."}
+    "boat_radius": {"value":14000,"unit":"m","range":[3000,30000],"basis":"illustrative","sources":["G11","G93","G100"],"note":"Local exercise boundary and maximum dispatch radius. This is independent of fuel range."},
+    "responder_mass": {"value":[88,38],"unit":"kg","range":[5,150],"basis":"illustrative","sources":["G11","G88","G100"],"note":"One independently tracked swimmer with kit and the separately transferred recovery buoy."},
+    "buoy_ring": {"value":[1.94,0.19,-0.52],"unit":"m","range":[-1,4],"basis":"estimated","sources":["G11","G87","G88","G30"],"note":"Major radius, tube radius and mounting height relative to loaded CM station. Distinct from six crown envelopes."},
+    "buoy_time": {"value":[22,8,95],"unit":"s","range":[1,240],"basis":"illustrative","sources":["G11","G87","G93"],"note":"Swimmer work at the ring, inflation span within that period and maximum continuous excursion."},
+    "buoy_reach": {"value":[2.56,0.85,19],"unit":"m","range":[0.5,40],"basis":"illustrative","sources":["G11","G88"],"note":"Target from capsule centre, arm reach and maximum separation during the transfer. The hull and inflated tube also exclude the swimmer."},
+    "tow_length": {"value":16,"unit":"m","range":[8,32],"basis":"illustrative","sources":["G11","G88","P41"],"note":"Assumed slack length between the boat swivel and the buoy."},
+    "tow_curve": {"value":[0.03,0.053,0.067],"unit":"1","range":[0.01,0.14],"basis":"estimated","sources":["P41"],"note":"Analogue nylon-line strains for successive tenths of the assumed strength, with piecewise-linear interpolation."},
+    "tow_strength": {"value":36284.6,"unit":"N","range":[20000,80000],"basis":"derived","sources":["P41"],"note":"Analogue 12 mm marine line, 3700 kgf. Used only to scale the force curve."},
+    "tow_damping": {"value":1720,"unit":"N s/m","range":[20,5500],"basis":"illustrative","sources":["P41"],"note":"Axial damping on a taut line to model loss during cycling."},
+    "tow_release": {"value":10600,"unit":"N","range":[1000,20000],"basis":"illustrative","sources":["P41","G11"],"note":"Exercise release-link limit below the third measured point. A fault may weaken this link."},
+    "tow_approach": {"value":[185,43,14],"unit":"m","range":[5,300],"basis":"illustrative","sources":["G11","P42"],"note":"Clearance at first alignment, station north of stern for handover, and approach gate tolerance."}
   }
 }
