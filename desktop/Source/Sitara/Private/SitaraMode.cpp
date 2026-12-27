@@ -220,9 +220,13 @@ bool ASitaraMode::Issue(uint32 Action,double Value)
         Action==SI_POLL || Action==SI_VEHICLE_REPORT || Action==SI_SCRUB ||
         Action==SI_CALL || Action==SI_CANCEL_CALL;
     const uint32 Sender=static_cast<uint32>(State->GetNumberField(TEXT("role")));
+    const bool Vessel=Action==SI_RECOVER || Action==SI_HELM || Action==SI_BOAT_SPEED || Action==SI_WELL ||
+        (Action==SI_EXIT && Sender==SI_RECOVERY);
+    const auto Destination=Fault?(Action==SI_CUTOFF?SI_UPPER:SI_RANGE):
+        Vessel?SI_VESSEL:Clock?SI_CLOCK:Local?SI_SERVICE:Range?SI_RANGE:SI_CAPSULE;
     const auto Code=si_send(Session,si_tick(Session),
         static_cast<uint32>(State->GetNumberField(TEXT("sequence")))+1,
-        Fault?uint32(SI_INSTRUCTOR):Sender,Fault?(Action==SI_CUTOFF?SI_UPPER:SI_RANGE):(Clock?SI_CLOCK:(Local?SI_SERVICE:(Range?SI_RANGE:SI_CAPSULE))),Action,Value);
+        Fault?uint32(SI_INSTRUCTOR):Sender,Destination,Action,Value);
     Feedback=Code==SI_OK ? FString() : FString(UTF8_TO_TCHAR(si_message(Code)));
     Sync();
     if (Code==SI_INTERLOCK && Action==SI_ROLE && State->GetBoolField(TEXT("paused"))) Feedback=TEXT("Resume before changing station");
@@ -466,6 +470,7 @@ void ASitaraMode::Input(float Seconds)
     if (SystemsInput(PC)) return;
     if (ReplayInput(PC,Seconds)) return;
     if (!Replay && FileInput(PC)) return;
+    if (ReturnInput(PC)) return;
     if (GuideInput(PC)) return;
     if (RadioInput(PC)) return;
     if (MixInput(PC)) return;
@@ -473,7 +478,7 @@ void ASitaraMode::Input(float Seconds)
     if (PC->WasInputKeyJustPressed(EKeys::I) || PC->WasInputKeyJustPressed(EKeys::Gamepad_Special_Left)) {
         ToggleStudy();
         if (!Study) {
-            if (Replay || bRadio || bGuide) SetReplayMouse(true);
+            if (Replay || bRadio || bGuide || bReturnDesk) SetReplayMouse(true);
             return;
         }
     }

@@ -1,4 +1,6 @@
 import './flight.css'
+import {meter} from './return-controls'
+import {returnConsole} from './return-panel'
 import {orbitalGuide} from './guide'
 import {orbitalRadio} from './radio'
 import {cabinSystems} from './systems'
@@ -89,6 +91,7 @@ async function start(){
   }
   const replay=new Timeline(pilot,queue)
   const act=(name:Command,value=0)=>queue(()=>replay.active?Promise.resolve():pilot.act(name,value))
+  const homeward=returnConsole(pilot,queue,log,review,audio.toggle)
   const systems=cabinSystems(pilot,act)
   const guide=orbitalGuide(pilot,act,mode=>setCamera(mode,{yaw:0,tilt:0,zoom:1}),systems.show,audio.toggle)
   const radio=orbitalRadio(pilot,act,notice,async()=>{
@@ -117,6 +120,7 @@ async function start(){
       noticeTick=undefined
     }
     if(onTitle||beginning)return
+    homeward.refresh(!replay.active)
     systems.refresh(!replay.active)
     guide.refresh(!replay.active)
     if(replay.active){if(desk.visible())desk.leave()}
@@ -130,7 +134,7 @@ async function start(){
     const walkingNow=world.cameras.mode==='walk'&&!f.boarded
     const cabin=inside(world.cameras.mode)
     const {access:a}=f
-    walkOption.disabled=f.boarded
+    walkOption.disabled=f.boarded||f.phase!=='pad'
     for(const item of Array.from(camera.options)){
       if(inside(item.value as CameraName))item.disabled=!f.boarded
       if(flightView(item.value))item.disabled=!signal(item.value,f)
@@ -153,7 +157,7 @@ async function start(){
       text('#toggleHatch',a.sealed?'Open · O':'Close · O')
       $<HTMLButtonElement>('#changeSeat').disabled=f.paused
     }
-    hidden($('#walk'),!(!walkingNow&&!f.boarded&&!turning))
+    hidden($('#walk'),!(!walkingNow&&!f.boarded&&f.phase==='pad'&&!turning))
     hidden($('#steps'),!walkingNow || !!f.access.direction || !a.sealed || f.paused)
     hidden($('#instruments'),walkingNow||cabin||turning)
     hidden($('#testFlight'),f.cutoff===null)
@@ -169,7 +173,7 @@ async function start(){
     if(!rate.value)rate.value=String(f.requested)
     text('#rateNote',fraction>.35&&!f.paused?'Clock catching up':
       f.requested>f.rate&&!f.paused && f.limit>0?'Limited to '+f.rate+'× · '+f.phase:'')
-    const stage=f.releaseTick===null?'Sriharikota':(f.firing&3)?'HS200':(f.attached&4)?'L110-G':(f.attached&8)?'C32-G':'Orbital module'
+    const stage=f.releaseTick===null?'Sriharikota':(f.firing&3)?'HS200':(f.attached&4)?'L110-G':(f.attached&8)?'C32-G':(f.attached&16)?'Orbital module':'Crew module'
     const mount=flightView(world.cameras.mode)?carrier(world.cameras.mode,f):undefined
     const detached=separation(f,mount)
     $('#instruments').classList.toggle('flightLens',!!mount)
@@ -234,6 +238,7 @@ async function start(){
       if(receiver!==listener){listener=receiver;audio.reset()}
       audio.send(inspecting||receiver===6?undefined:
         world.sound(pilot.state,replay.active?replay.rate:pilot.state.rate,receiver===1))
+      if(homeward.open())text('#returnCaption',$('#caption').textContent??'')
       if(guide.open())text('#guideSound',$('#caption').textContent??'')
       if(receiver)text('#radioAudio',receiver===6?'Data link only · No voice channel':$('#caption').textContent??'')
     }
@@ -270,7 +275,7 @@ async function start(){
       desk.leave()
       hud.hidden=false
       beginning=false
-      setCamera(pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && (options.has('walk')||!!record&&pilot.state.access.feet[2]>0)?'walk':'director')
+      setCamera(pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && pilot.state.phase==='pad' && (options.has('walk')||!!record&&pilot.state.access.feet[2]>0)?'walk':'director')
       refresh()
       draw()
       if(desk.visible())desk.focus()
@@ -312,6 +317,7 @@ async function start(){
     paragraph('Gaganyaan · '+driver+' · '+world.backend+' · '+(low?'Low':'High'))
     paragraph('The clock keeps its current setting while this menu is open. Use Space to pause before opening it.')
     option('Return to flight',close)
+    if(pilot.state.returnDesk)option('Return and recovery · N',()=>{close();homeward.show()})
     if(pilot.state.steering.active&&pilot.state.role===1)option('Attitude and Earth sight · G',()=>{close();guide.show()})
     if(pilot.state.network.active)option('Orbital radio · T',()=>{close();radio.show()})
     option('Sound and captions · F7',mix)
@@ -349,6 +355,7 @@ async function start(){
     paragraph('A fictional three-person rehearsal based on ISRO’s Gaganyaan programme and the uncrewed G1 hardware example. Launch timing, steering, masses, winds, service fittings and interiors are reconstructed.')
     paragraph('On the crew arm use O to open the covers, F to enter and B to secure your belt. O closes the covers. X shows the seat or exterior, Q selects a crew member and Z cycles the two windows. The cabin layout and mechanisms are illustrative.')
     paragraph('After orbit verification press G. Choose Window with the arrows and Enter. Power the experiment with E and hold the right window steady above sunlit ground. Z shows the spacecraft from outside. In Hold, R changes the trim axis and Q or W moves the target by five degrees. Drift leaves the module free to turn.')
+    paragraph('After orbit verification, open Return and recovery with N. Select a landing window, check the prediction and confirm to send the ship. Switch to the recovery team after splashdown. Use ↑ ↓ to select, ← → to adjust and Enter to apply. F6 opens the flight log.')
     paragraph('After upper stage separation, T opens the radio. Select the next uplink with the arrow keys and request a report with Enter. K switches between ground and crew. Record a reply with Enter. If contact drops, the original sample waits for the next pass. Estimates use a clear horizon and omit future thrust. These are training procedures.')
     paragraph('K switches between your camera and the rehearsal control desk. As director, poll with P and authorize with Enter. Use E for vehicle, N for NO GO and R to review a newer sample. Switch back with D, repeat the poll and use H to release. F holds the graph for the arrow keys. This training station uses an assumed receiver, data delay and wind limit.')
     paragraph('Use I for live inspection. Select a stage or press A/D, then 1–5 to change view. W/S moves the plane, X/Y/Z snaps, F flips it and Shift + arrows tilts it. Press Q to choose a layer, G to filter it and I to return. The mission clock keeps its current setting.')
@@ -358,7 +365,7 @@ async function start(){
     paragraph('On the map use D for an airborne part and G to cycle the ground track and inertial path. Pinch to zoom. Drag the time slider or use W/S to preview a coast without future thrust or staging. Home follows the vehicle again. Station times use the geometric horizon alone.')
     paragraph('The clock and flight dynamics run at 20 Hz. Time acceleration slows near critical events. A full engine-off turn with both apsides between 380 and 420 km is required for this rehearsal.')
     paragraph('Earth imagery by NASA Earth Observatory, Reto Stöckli, Robert Simmon and the Black Marble team. Contains modified Copernicus Sentinel data 2026. Cloud patterns and illumination are illustrative. Independent project with no agency endorsement.')
-    for (const [path,title] of [['/sources.json','Reference register'],['/credits.csv','Asset credits'],['/three-LICENSE.txt','Three.js license']]){
+    for (const [path,title] of [['/sources.json','Reference register'],['/credits.csv','Asset credits'],['/three-LICENSE.txt','Three.js license'],['/wasm-notices.txt','Simulation licenses']]){
       const link=document.createElement('a')
       link.href=path;link.target='_blank';link.rel='noopener';link.textContent=title;body.append(link)
     }
@@ -427,14 +434,20 @@ async function start(){
     const f=pilot.state
     option('Replay this flight',review)
     if(f.releaseTick!==null) {
-      const result=f.phase==='failed'?(f.intersects?'Insertion failed. The path intersects Earth. Height alone cannot establish orbit.':f.cause.replaceAll('-',' ')):
-        f.phase==='orbit'?'Orbit verified.':'Orbit qualification pending.'
-      paragraph(result+' Both apsides must stay between 380 and 420 km for a full unpowered turn.')
+      const certified=pilot.events.some(e=>e.kind==='orbit-certified')
+      const recovery=f.phase==='recovered'
+      const result=f.phase==='failed'?(f.cause==='surface-intersection'?'Insertion failed. The path intersects Earth. Height alone cannot establish orbit.':
+        'Flight ended · '+f.cause.replaceAll('-',' ')):recovery?'Crew recovered. All three are aboard the ship.':
+        certified?'Orbit verified.':'Orbit qualification pending.'
+      paragraph(result+' '+(certified?'Both apsides stayed in the 380–420 km band for the first unpowered turn.':
+        'Both apsides must stay between 380 and 420 km for a full unpowered turn.'))
       const dl=document.createElement('dl')
       dl.className='readout'
       const km=(n:number|null)=>n==null?'Unbound':(n*.001).toFixed(3)+' km'
-      for(const [name,value] of [['Height · sphere',km(f.altitude)],['Speed · inertial',f.speed.toFixed(1)+' m/s'],
-        ['Perigee',km(f.perigee)],['Apogee',km(f.apogee)],['Quiet turns',f.turns.toFixed(6)],['Branch',String(f.branch)]]){
+      const figures=recovery&&f.returnDesk?f.returnDesk.meters.map(m=>[m.label,meter(m)]):
+        [['Height · sphere',km(f.altitude)],['Speed · inertial',f.speed.toFixed(1)+' m/s'],
+         ['Perigee',km(f.perigee)],['Apogee',km(f.apogee)],['Quiet turns',f.turns.toFixed(6)],['Branch',String(f.branch)]]
+      for(const [name,value] of figures){
         const pair=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd')
         dt.textContent=name;dd.textContent=value;pair.append(dt,dd);dl.append(pair)
       }
@@ -522,7 +535,7 @@ async function start(){
   camera.onchange=()=>{setCamera(camera.value as Choice);canvas.focus()}
   rate.onchange=()=>{act('rate',Number(rate.value));canvas.focus()}
   addEventListener('keydown',e=>{
-    if(systems.open()||radio.open()||guide.open())return
+    if(systems.open()||radio.open()||guide.open()||homeward.open())return
     if(!onTitle&&!inspecting&&!drawer.open&&!desk.visible()&&!replay.active&&e.key==='F4'&&!e.repeat){
       e.preventDefault()
       systems.show()
@@ -563,6 +576,12 @@ async function start(){
       radio.show()
       return
     }
+    if(key==='n'&&!replay.active&&pilot.state.returnDesk){
+      e.preventDefault();homeward.show();return
+    }
+    if(key==='f6'&&!replay.active){
+      e.preventDefault();log();return
+    }
     if(desk.visible()||key==='k'){
       if(e.target instanceof HTMLSelectElement && key!=='k' && key!=='escape' ||
          e.target instanceof HTMLButtonElement && (key==='enter'||key===' '))return
@@ -584,7 +603,7 @@ async function start(){
     if(world.cameras.mode==='map'&&globe.key(key)){e.preventDefault();return}
     if(!replay.active&&foot.press(key)){e.preventDefault();return}
     if(key==='p'){e.preventDefault();setCamera(directed?'chase':'cinematic');canvas.focus()}
-    else if(key==='v'&&!pilot.state.boarded){setCamera(world.cameras.mode==='walk'?'director':'walk');canvas.focus()}
+    else if(key==='v'&&!pilot.state.boarded&&pilot.state.phase==='pad'){setCamera(world.cameras.mode==='walk'?'director':'walk');canvas.focus()}
     else if(key===' '){e.preventDefault();pause()}
     else if(key==='o'){foot.stop();act('hatch')}
     else if(key==='b'&&pilot.state.boarded)act('belt')

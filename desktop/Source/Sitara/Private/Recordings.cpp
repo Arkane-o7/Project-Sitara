@@ -1,4 +1,5 @@
 #include "SitaraMode.h"
+#include "FlightEvents.h"
 #include "Dom/JsonObject.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
@@ -42,6 +43,37 @@ struct FSitaraFiles {
     int Choice=0;
     FString Status;
     TArray<FString> Names;
+    struct FLogRow { FString When, Name, Phase; };
+    TArray<FLogRow> Log;
+    TArray<FString> Transfers;
+    int32 Offset=-1;
+    static constexpr int32 PageSize=8;
+    void Report(const si_session* Source,const TSharedPtr<FJsonObject>& State) {
+        Page=EPage::Report;
+        Offset=-1;
+        Log.Reset();
+        Status.Reset();
+        Transfers.Reset();
+        TArray<TSharedPtr<FJsonValue>> Events;
+        if (!SitaraEvents::ReadAll(Source,Events)) {
+            Status=TEXT("The flight log could not be read.");
+            return;
+        }
+        const int64 Zero=State->HasTypedField<EJson::String>(TEXT("releaseTick"))?
+            FCString::Atoi64(*State->GetStringField(TEXT("releaseTick"))):0;
+        for(const auto& Item:Events) {
+            const auto Event=Item->AsObject();
+            auto Kind=Event->GetStringField(TEXT("kind"));
+            const auto Time=SitaraEvents::Moment(FCString::Atoi64(*Event->GetStringField(TEXT("tick")))-Zero);
+            if(Kind==TEXT("crew-received")) {
+                const auto Id=int(Event->GetNumberField(TEXT("value")));
+                const auto Seat=Id==1?TEXT("Left"):Id==2?TEXT("Centre"):TEXT("Right");
+                Transfers.Add(FString::Printf(TEXT("%-9s     %s"),Seat,*Time));
+                Kind=FString::Printf(TEXT("Crew received    /    %s seat"),Seat);
+            }
+            Log.Add({Time,Kind.Replace(TEXT("-"),TEXT(" ")),Event->GetStringField(TEXT("after"))});
+        }
+    }
     void Browse(const FString& Folder) {
         Page=EPage::Load;
         Names.Reset();
@@ -151,10 +183,14 @@ void ASitaraMode::ReplaceFlight(si_session* Next) {
     Sync();
     bRadio=int(State->GetNumberField(TEXT("role")))==SI_COMMS;
     RadioRoute=int(State->GetObjectField(TEXT("network"))->GetNumberField(TEXT("route")));
-    SetReplayMouse(bRadio);
+    bReturnDesk=State->HasTypedField<EJson::Object>(TEXT("returnDesk")) &&
+        (int(State->GetNumberField(TEXT("role")))==SI_RECOVERY || State->GetStringField(TEXT("phase"))==TEXT("recovered"));
+    ReturnRow=0;
+    ReturnDial=ReturnConfirm=-1;
+    SetReplayMouse(bRadio || bReturnDesk);
     const auto Access=State->GetObjectField(TEXT("access"));
     bInCabin=State->GetBoolField(TEXT("boarded")) && Access->GetBoolField(TEXT("manual"));
-    bOnFoot=!State->GetBoolField(TEXT("boarded")) &&
+    bOnFoot=State->GetStringField(TEXT("phase"))==TEXT("pad") && !State->GetBoolField(TEXT("boarded")) &&
         (Access->GetNumberField(TEXT("direction"))!=0 || Access->GetArrayField(TEXT("feet"))[2]->AsNumber()>0.);
 }
 
@@ -179,6 +215,10 @@ bool ASitaraMode::FreshMission(FString& Error) {
     return true;
 }
 
+int32 ASitaraMode::ReportPage() const {
+    return Files && Files->Page==FSitaraFiles::EPage::Report?Files->Offset:-2;
+}
+
 bool ASitaraMode::FileInput(APlayerController* PC) {
     using Page=FSitaraFiles::EPage;
     auto Hit=[&](const FKey& Key){return PC->WasInputKeyJustPressed(Key);};
@@ -191,7 +231,7 @@ bool ASitaraMode::FileInput(APlayerController* PC) {
     auto& Menu=*Files;
     if (Report) {
         if (Menu.Page==Page::Report) Files.Reset();
-        else {Menu=FSitaraFiles{};Menu.Page=Page::Report;}
+        else {Menu=FSitaraFiles{};Menu.Report(Session,State);}
         return true;
     }
     if (Save) {
@@ -214,6 +254,18 @@ bool ASitaraMode::FileInput(APlayerController* PC) {
     }
     const bool Up=Hit(EKeys::Up)||Hit(EKeys::Gamepad_DPad_Up);
     const bool Down=Hit(EKeys::Down)||Hit(EKeys::Gamepad_DPad_Down);
+    if (Menu.Page==Page::Report && !Menu.Log.IsEmpty()) {
+        constexpr int Lines=FSitaraFiles::PageSize;
+        const int Last=((Menu.Log.Num()-1)/Lines)*Lines;
+        if (Hit(EKeys::Right)||Hit(EKeys::Gamepad_DPad_Right)) Menu.Offset=0;
+        if (Hit(EKeys::Left)||Hit(EKeys::Gamepad_DPad_Left)) Menu.Offset=-1;
+        if (Menu.Offset>=0) {
+            if (Up || Hit(EKeys::PageUp)) Menu.Offset=FMath::Max(0,Menu.Offset-Lines);
+            if (Down || Hit(EKeys::PageDown)) Menu.Offset=FMath::Min(Last,Menu.Offset+Lines);
+            if (Hit(EKeys::Home)) Menu.Offset=0;
+            if (Hit(EKeys::End)) Menu.Offset=Last;
+        }
+    }
     const int Rows=Menu.Page==Page::Menu?7:Menu.Page==Page::Load?Menu.Names.Num():0;
     if (Rows && (Down||Up)) {
         Menu.Choice=(Menu.Choice+int(Down)-int(Up)+Rows)%Rows;
@@ -225,7 +277,7 @@ bool ASitaraMode::FileInput(APlayerController* PC) {
             case 0: Files.Reset();break;
             case 1: WriteRecording(Menu.Status);Menu.Choice=0;break;
             case 2: Menu.Browse(FlightFolder());break;
-            case 3: Menu.Page=Page::Report;Menu.Status.Reset();break;
+            case 3: Menu.Report(Session,State);break;
             case 4: OpenReplay();break;
             default:
                 Menu.Page=Menu.Choice==5?Page::Restart:Page::HighArc;
@@ -304,27 +356,46 @@ void ASitaraHUD::DrawFiles(ASitaraMode& Mode) {
         Option(5,5,TEXT("Restart rehearsal"),TEXT(""));
         Option(6,6,TEXT("Try a high, short ascent"),TEXT("Test"));
         Text(30,364,TEXT("Home    Title screen        /        Your current flight will stay suspended."),Blue);
+    } else if (PageNow==Page::Report && Menu.Offset>=0) {
+        const int Total=Menu.Log.Num();
+        Text(28,57,TEXT("Flight log"),Paper,1.75f);
+        Text(460,66,FString::Printf(TEXT("Events    %d to %d    /    %d"),
+            Total-Menu.Offset,FMath::Max(1,Total-Menu.Offset-Menu.PageSize+1),Total),Ice);
+        Text(40,116,F->HasTypedField<EJson::String>(TEXT("releaseTick"))?TEXT("MISSION TIME"):TEXT("RANGE TIME"),Blue);
+        Text(228,116,TEXT("EVENT"),Blue);
+        Text(581,116,TEXT("PHASE"),Blue);
+        for(int I=0;I<Menu.PageSize && I+Menu.Offset<Total;++I) {
+            const auto& E=Menu.Log[Total-Menu.Offset-I-1];
+            const int Line=146+I*33;
+            if(!(I%2)) Rect(24,Line-5,712,30,Row);
+            Text(40,Line,E.When,Blue);
+            Text(228,Line,E.Name,Paper,1.03f);
+            Text(581,Line,E.Phase,Ice);
+        }
     } else if (PageNow==Page::Report) {
         const auto Phase=F->GetStringField(TEXT("phase"));
+        const auto Cause=F->GetStringField(TEXT("cause"));
         const bool Passed=Phase==TEXT("orbit"),Failed=Phase==TEXT("failed"),Scrub=Phase==TEXT("scrub");
+        const bool Recovered=Phase==TEXT("recovered");
+        const bool Late=F->GetNumberField(TEXT("turns"))>=1. && !Passed;
         const bool Cut=F->HasTypedField<EJson::Number>(TEXT("cutoff"));
-        const auto Title=Passed?TEXT("Orbit verified"):Failed?TEXT("Insertion failed"):
-            Scrub?TEXT("Count scrubbed"):TEXT("Flight in progress");
-        Text(28,57,Title,Failed||Scrub?Orange:Paper,1.75f);
-        Text(462,68,FString::Printf(TEXT("T%+.2f s    /    Branch %d"),
-            F->GetNumberField(TEXT("met")),int(F->GetNumberField(TEXT("branch")))),Blue);
+        const bool Miss=Failed && Cause==TEXT("surface-intersection");
+        const auto Heading=Recovered?TEXT("Crew recovered"):Passed?TEXT("Orbit verified"):Miss?TEXT("Insertion failed"):
+            Failed?TEXT("Flight ended"):Scrub?TEXT("Count scrubbed"):Late?TEXT("Return in progress"):TEXT("Flight in progress");
+        Text(28,57,Heading,Failed||Scrub?Orange:Paper,1.75f);
+        const auto Time=SitaraEvents::Moment(FMath::RoundToInt64(20.*F->GetNumberField(TEXT("met"))));
+        Text(449,68,FString::Printf(TEXT("T%s%s    /    Branch %d"),Time.StartsWith(TEXT("-"))?TEXT(""):TEXT("+"),
+            *Time,int(F->GetNumberField(TEXT("branch")))),Blue);
         FString Reason=TEXT("Keep both apsides at 380 to 420 km through one unpowered revolution.");
         if (Scrub) Reason=TEXT("The flight director cancelled the count. Restart to make another attempt.");
-        else if (Failed) {
-            Reason=F->GetBoolField(TEXT("intersects"))?
-                TEXT("The path intersects Earth. Orbital speed was insufficient for a safe perigee."):
-                TEXT("Orbit test failed    /    ")+F->GetStringField(TEXT("cause")).Replace(TEXT("-"),TEXT(" "));
-        }
-        Text(30,112,Reason,Failed?Orange:Ice,1.08f);
+        else if (Failed) Reason=Miss?TEXT("The path intersects Earth. Orbital speed was insufficient for a safe perigee."):
+            TEXT("Flight ended    /    ")+Cause.Replace(TEXT("-"),TEXT(" "));
+        else if (Recovered) Reason=TEXT("All three crew reached the ship. Select the flight log to review the handovers.");
+        else if (Late) Reason=TEXT("The crew completed the orbit check. Open the log to review the return.");
+        else if (Passed) Reason=TEXT("Both apsides stayed inside the 380 to 420 km band through one unpowered turn.");
+        Text(30,112,Reason,Failed?Orange:Ice,1.06f);
         Rect(24,151,360,216,Row);
         Rect(390,151,346,216,Row);
-        Text(40,165,TEXT("OSCULATING    /    SPHERE"),Blue);
-        Text(407,165,TEXT("PROPELLANT    /    LEFT AND INITIAL"),Blue);
         const auto Number=[&](int Left,int Top,const TCHAR* Label,const FString& Value) {
             Text(Left,Top,Label,Blue);
             Text(Left+130,Top,Value,Paper,1.07);
@@ -333,25 +404,48 @@ void ASitaraHUD::DrawFiles(ASitaraMode& Mode) {
             return F->HasTypedField<EJson::Number>(Key)?
                 FString::Printf(TEXT("%.3f km"),F->GetNumberField(Key)*.001):FString(TEXT("Unbound"));
         };
-        Number(40,198,TEXT("Altitude"),Km(TEXT("altitude")));
-        Number(40,225,TEXT("Inertial speed"),FString::Printf(TEXT("%.1f m/s"),F->GetNumberField(TEXT("speed"))));
-        Number(40,252,TEXT("Perigee"),Km(TEXT("perigee")));
-        Number(40,279,TEXT("Apogee"),Km(TEXT("apogee")));
-        Number(40,306,TEXT("Quiet turns"),FString::Printf(TEXT("%.6f"),F->GetNumberField(TEXT("turns"))));
-        Number(40,333,TEXT("Band now"),F->GetBoolField(TEXT("inBand"))?TEXT("Inside"):TEXT("Outside"));
-        int YLine=198;
-        for (const auto& Item:F->GetArrayField(TEXT("parts"))) {
-            const auto Part=Item->AsObject();
-            const double Initial=Part->GetNumberField(TEXT("initial"));
-            if (Initial<=0) continue;
-            const auto Id=Part->GetStringField(TEXT("id"));
-            Text(407,YLine,Id,Blue);
-            Text(493,YLine,FString::Printf(TEXT("%.1f / %.1f kg"),
-                Part->GetNumberField(TEXT("propellant")),Initial),Paper,1.05);
-            YLine+=27;
+        if (Recovered) {
+            Text(40,165,TEXT("WATER CONTACT    /    REHEARSAL"),Blue);
+            Text(407,165,TEXT("ABOARD SHIP    /    MISSION TIME"),Blue);
+            const auto Sea=F->GetObjectField(TEXT("sea"));
+            const auto Hit=Sea->GetObjectField(TEXT("strike"));
+            const auto Spot=[&](const TCHAR* Key,const TCHAR* Positive,const TCHAR* Negative) {
+                const double V=Hit->GetNumberField(Key);
+                return FString::Printf(TEXT("%.4f° %s"),FMath::Abs(V),V<0?Negative:Positive);
+            };
+            Number(40,198,TEXT("Latitude"),Spot(TEXT("latitude"),TEXT("N"),TEXT("S")));
+            Number(40,225,TEXT("Longitude"),Spot(TEXT("longitude"),TEXT("E"),TEXT("W")));
+            Number(40,252,TEXT("Entry peak"),FString::Printf(TEXT("%.2f g"),F->GetObjectField(TEXT("entry"))->GetNumberField(TEXT("maxG"))));
+            Number(40,279,TEXT("Water peak"),FString::Printf(TEXT("%.2f g"),Sea->GetObjectField(TEXT("water"))->GetNumberField(TEXT("peakG"))));
+            const auto Elapsed=FCString::Atoi64(*F->GetStringField(TEXT("tick")))-FCString::Atoi64(*Sea->GetStringField(TEXT("touch")));
+            Number(40,306,TEXT("Recovery"),SitaraEvents::Moment(Elapsed));
+            Number(40,333,TEXT("Battery"),FString::Printf(TEXT("%.1f%%"),100.*F->GetObjectField(TEXT("habitat"))->GetNumberField(TEXT("charge"))));
+            for(int I=0;I<Menu.Transfers.Num();++I) Text(407,198+I*31,Menu.Transfers[I],Paper,1.06);
+            Text(407,302,FString::Printf(TEXT("%d / 3 crew received"),Menu.Transfers.Num()),Ice,1.16);
+            Text(407,334,FString::Printf(TEXT("%d events    /    %d commands"),Menu.Log.Num(),int(F->GetNumberField(TEXT("sequence")))),Blue);
+        } else {
+            Text(40,165,TEXT("OSCULATING    /    SPHERE"),Blue);
+            Text(407,165,TEXT("PROPELLANT    /    LEFT AND INITIAL"),Blue);
+            Number(40,198,TEXT("Altitude"),Km(TEXT("altitude")));
+            Number(40,225,TEXT("Inertial speed"),FString::Printf(TEXT("%.1f m/s"),F->GetNumberField(TEXT("speed"))));
+            Number(40,252,TEXT("Perigee"),Km(TEXT("perigee")));
+            Number(40,279,TEXT("Apogee"),Km(TEXT("apogee")));
+            Number(40,306,TEXT("Quiet turns"),FString::Printf(TEXT("%.6f"),F->GetNumberField(TEXT("turns"))));
+            Number(40,333,TEXT("Band now"),F->GetBoolField(TEXT("inBand"))?TEXT("Inside"):TEXT("Outside"));
+            int YLine=193;
+            for (const auto& Item:F->GetArrayField(TEXT("parts"))) {
+                const auto Part=Item->AsObject();
+                const double Initial=Part->GetNumberField(TEXT("initial"));
+                if (Initial<=0) continue;
+                const auto Id=Part->GetStringField(TEXT("id"));
+                Text(407,YLine,Id,Blue);
+                Text(493,YLine,FString::Printf(TEXT("%.1f / %.1f kg"),
+                    Part->GetNumberField(TEXT("propellant")),Initial),Paper,1.05);
+                YLine+=23;
+            }
+            Text(407,338,FString::Printf(TEXT("Peak   %.2f kPa    /    %.2f g"),
+                F->GetNumberField(TEXT("peakQ"))*.001,F->GetNumberField(TEXT("peakG"))),Blue);
         }
-        Text(407,338,FString::Printf(TEXT("Peak   %.2f kPa    /    %.2f g"),
-            F->GetNumberField(TEXT("peakQ"))*.001,F->GetNumberField(TEXT("peakG"))),Blue);
         if (Cut) Text(30,386,FString::Printf(TEXT("TEST    /    Pitch bias %+.1f deg    /    Commanded upper cutoff at T+%.1f s"),
             F->GetNumberField(TEXT("pitchFaultDeg")),F->GetNumberField(TEXT("cutoff"))),Orange);
         else if (F->HasTypedField<EJson::Number>(TEXT("coastMin")))
@@ -384,9 +478,12 @@ void ASitaraHUD::DrawFiles(ASitaraMode& Mode) {
             Text(40,265,TEXT("Restart with the original model, default seed and no injected faults."),Paper,1.06);
         }
     }
-    Text(30,396,Menu.Status,Ice,1.04f);
+    if (PageNow!=Page::Report || !Menu.Status.IsEmpty())
+        Text(30,PageNow==Page::Report?411:396,Menu.Status,Ice,1.04f);
     Rect(24,427,712,1,FLinearColor(.057,.104,.15));
-    Text(30,445,PageNow==Page::Report?TEXT("Enter   Return to flight             Backspace   Flight menu"):Confirm?TEXT("Enter   Start over             Backspace   Cancel"):
+    Text(30,445,PageNow==Page::Report?(Menu.Offset>=0?TEXT("Left   Summary          Up / Down   Page          Home   Latest          End   Earliest"):
+        Menu.Log.IsEmpty()?TEXT("Enter   Return to flight             Backspace   Flight menu"):
+        TEXT("Right   Flight log            Enter   Return to flight            Backspace   Flight menu")):Confirm?TEXT("Enter   Start over             Backspace   Cancel"):
         TEXT("Up / Down   Choose            Enter   Select            U   Return to flight"),Paper);
 }
 

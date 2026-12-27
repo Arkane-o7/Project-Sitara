@@ -63,6 +63,9 @@ public:
     FString SoundCaption;
     bool HasAudio() const;
     bool AtDesk() const;
+    bool bReturnDesk=false;
+    int32 ReturnRow=0, ReturnDial=-1, ReturnConfirm=-1;
+    double ReturnValue=0, ConfirmValue=0;
     bool bGuide=false;
     int32 GuideRow=0, GuideAxis=1;
     bool bRadio=false;
@@ -106,6 +109,7 @@ private:
     bool bDeskProof=false;
     int64 DeskFork=-1;
     bool SystemsInput(APlayerController* PC);
+    bool ReturnInput(APlayerController* PC);
     bool GuideInput(APlayerController* PC);
     bool RadioInput(APlayerController* PC);
     bool DeskInput(APlayerController* PC);
@@ -184,6 +188,7 @@ private:
     bool WriteRecording(FString& Status,const si_session* Original=nullptr) const;
     void ReplaceFlight(si_session* Next);
     void ExerciseFiles();
+    int32 ReportPage() const;
     bool MapInput(APlayerController* PC,float Seconds);
     void MapCamera(const FQuat& SiteInv,const FVector& Center,FVector& Eye,FVector& Aim,FVector& Horizon,double& Fov);
     void ExerciseMap();
@@ -222,6 +227,7 @@ class SITARA_API ASitaraHUD final : public AHUD
     GENERATED_BODY()
 public:
     virtual void DrawHUD() override;
+    void DrawReturn(ASitaraMode& Mode);
     void DrawGuide(ASitaraMode& Mode);
     void DrawRadio(ASitaraMode& Mode);
     void DrawSystems(ASitaraMode& Mode);

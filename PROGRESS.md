@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · From the opening screen through the third handover in both clients
+
+Q04, Q05, Q06, Q07, Q09, Q16, Q19, Q20, Q22, Q24, Q28, Q37 and Q40. Ran `python3 tools/desktop.py --demo return --offscreen --mute` at High 1280×720 and Low 1024×576. Both matched all 117 observations, 383 events and the final recording. Inspected both reports and the boarding log, entry, mains, water, boat and fixture. Chrome WebGPU and WebGL 2 passed the visible orders and four separate recording loads. Fixed a false chute warning, an overlapping report, touch contrast and a sight offset. Radio, pointing and cabin checks passed on four browser layouts. Local proof in `artifacts/ue/offscreen/return-*`, `artifacts/return/web` and `artifacts/verify`. The setup, commands and limitations are in the review. New package, abort, player phase picker and the exterior at sea remain open. [Verification](documentation/m2-return-interface.md).
+
 ## 2026-12-27 · M2 · Certified orbit through three crew receipts on the same timeline
 
 Q04, Q05, Q06, Q07, Q09, Q16, Q19, Q20, Q22, Q24, Q28, Q37 and Q40. After the quiet hold, CMake Release, CTest and tests/mission.py proved the continuous day-three return on native and WASM. Matched 381 events, 445 observations, 28 commands, 20 critical transitions at 1× and all four fresh loads per build. The short flight, no-duty arrival and three desk comparisons also passed. CTest 67 native including the standalone return grid and 66 WASM. The editor game compiled. Checked the attitude demonstration in Unreal. The return interface, target footage and Windows remain open. Evidence in artifacts/bounded-flight, validated-short, homeward, verify and ue/offscreen. [Verification](documentation/m2-flight-agreement.md).

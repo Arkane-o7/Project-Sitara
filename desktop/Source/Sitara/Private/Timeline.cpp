@@ -1,5 +1,6 @@
 #include "SitaraMode.h"
 #include "Study.h"
+#include "FlightEvents.h"
 #include "Dom/JsonObject.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
@@ -22,11 +23,7 @@ struct FMarker {
     FString Name;
 };
 constexpr double PlaybackRates[]={.01,.25,1.,10.,100.};
-FString Moment(int64 Tick) {
-    return FString::Printf(TEXT("%02lld:%02lld:%02lld.%02lld"),
-        static_cast<long long>(Tick/72000),static_cast<long long>(Tick/1200%60),
-        static_cast<long long>(Tick/20%60),static_cast<long long>(Tick%20*5));
-}
+using SitaraEvents::Moment;
 struct FStrip {
     double X,Y,Width,Scale;
     FStrip(int W,int H) {
@@ -53,14 +50,8 @@ struct FSitaraReplay {
     double FlightZoom=1,ServiceAzimuth=0,ServiceTilt=0,ServiceZoom=1;
     ~FSitaraReplay() { si_close(Original); }
     void Markers() {
-        const auto Count=si_read(Original,SI_EVENTS,0,nullptr,0);
-        if (!Count || Count>32*1024*1024) return;
-        TArray<char> Data;
-        Data.SetNumUninitialized(static_cast<int32>(Count));
-        if (si_read(Original,SI_EVENTS,0,Data.GetData(),Count)!=Count) return;
-        const auto Reader=TJsonReaderFactory<>::Create(FString(UTF8_TO_TCHAR(Data.GetData())));
         TArray<TSharedPtr<FJsonValue>> List;
-        if (!FJsonSerializer::Deserialize(Reader,List)) return;
+        if (!SitaraEvents::ReadAll(Original,List)) return;
         for (auto& Value:List) {
             const auto Entry=Value->AsObject();
             const auto Name=Entry->GetStringField(TEXT("kind"));
@@ -133,7 +124,7 @@ void ASitaraMode::CloseReplay() {
     Azimuth=R.Azimuth;Elevation=R.Elevation;Zoom=R.Zoom;
     FlightZoom=R.FlightZoom;ServiceAzimuth=R.ServiceAzimuth;ServiceTilt=R.ServiceTilt;ServiceZoom=R.ServiceZoom;
     Globe=MoveTemp(R.OldGlobe);
-    SetReplayMouse(bRadio || bGuide);
+    SetReplayMouse(bRadio || bGuide || bReturnDesk);
     bMixOpen=false;
     LastPanelTick=-1;
     EndNotice=0;

@@ -177,7 +177,10 @@ void ASitaraMode::DemoFrame() {
     auto& D=*Demo;
     D.Timing(Budget);
     D.LastTick=si_tick(Session);
-    if (D.Frames.Num()>D.Cadence*900) { Stop(TEXT("time limit")); return; }
+    // The day-three flight needs about 1110 s under the real clock limits,
+    // plus input and capture frames. Keep the shorter demos bounded as before.
+    const int DurationLimit=D.Plan.Last().Tick>5000000?1800:900;
+    if (D.Frames.Num()>D.Cadence*DurationLimit) { Stop(TEXT("time limit")); return; }
     if (D.Index>=D.Plan.Num()) {
         if (D.Beat++<3) { Present(); return; }
         if (!D.Complete(Session)) { Stop(TEXT("recording failed")); return; }
@@ -254,6 +257,10 @@ void ASitaraMode::DemoFrame() {
     Detail->SetNumberField(TEXT("guideRow"),GuideRow);
     Detail->SetNumberField(TEXT("guideAxis"),GuideAxis);
     Detail->SetNumberField(TEXT("port"),Port);
+    Detail->SetBoolField(TEXT("returnDesk"),bReturnDesk && !Replay && !Files);
+    Detail->SetNumberField(TEXT("returnRow"),ReturnRow);
+    Detail->SetNumberField(TEXT("returnConfirm"),ReturnConfirm);
+    Detail->SetNumberField(TEXT("returnValue"),ReturnValue);
     Detail->SetBoolField(TEXT("radio"),bRadio && !Replay);
     Detail->SetBoolField(TEXT("replay"),Replay.IsValid());
     Detail->SetNumberField(TEXT("radioRoute"),RadioRoute);
@@ -262,6 +269,7 @@ void ASitaraMode::DemoFrame() {
     Detail->SetNumberField(TEXT("circuit"),SelectedCircuit());
     Detail->SetBoolField(TEXT("map"),Globe.IsValid());
     Detail->SetBoolField(TEXT("menu"),Files.IsValid());
+    Detail->SetNumberField(TEXT("reportPage"),ReportPage());
     Detail->SetNumberField(TEXT("inspect"),Study?Study->Pose.Mode:0);
     if (Study) {
         Detail->SetStringField(TEXT("part"),Study->Parts[Study->Pose.Index].Id);

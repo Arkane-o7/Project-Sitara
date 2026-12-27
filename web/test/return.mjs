@@ -1,0 +1,215 @@
+// A real worker, including long flight loads and the interface above it.
+import {chromium} from 'playwright'
+import check from 'node:assert/strict'
+import {mkdir,readFile,writeFile} from 'node:fs/promises'
+
+const base=process.env.BASE??'http://127.0.0.1:4173'
+const out=process.env.ART??'../artifacts/return-ui/web'
+const flight=process.env.FLIGHT??'../artifacts/bounded-flight/native'
+const ref=JSON.parse(await readFile(flight+'/flight.json','utf8'))
+await mkdir(out,{recursive:true})
+const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
+try{
+ for(const [tag,query,width,height,restore] of [
+   ['gpu','',1280,720,''],['gl','&backend=gl&quality=low',1024,576,'entry'],
+   ['touch','&quality=low',393,852,'afloat'],['small','&backend=gl&quality=low',320,568,'orbit'],
+   ['final','&backend=gl&quality=low',812,375,'recovered']]){
+  if(process.env.ONLY&&!process.env.ONLY.split(',').includes(tag))continue
+  const touch=width<=500||height<400
+  const page=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch})
+  const errors=[],data=[]
+  page.setDefaultTimeout(90000)
+  page.on('pageerror',e=>errors.push(e.message))
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+  const read=()=>page.evaluate(()=>JSON.parse(window.render_game_to_text()))
+  const frame=async(ms=0)=>{await page.evaluate(t=>window.advanceTime(t),ms);return read()}
+  const to=async tick=>{
+    const view=await frame((tick-Number((await read()).state.tick))*50)
+    check.equal(view.state.tick,String(tick))
+    return view
+  }
+  const key=async k=>{await page.keyboard.press(k);return frame()}
+  const click=async q=>{await page.locator(q)[touch?'tap':'click']({timeout:6000});return frame()}
+  const use=(k,q)=>touch?click(q):key(k)
+  const option=i=>'#returnChoices button:nth-child('+(i+1)+')'
+  const title=()=>page.locator('#returnTitle').innerText()
+  const select=async i=>{
+    if(!touch){
+      const active=()=>page.locator('#returnChoices button').evaluateAll(a=>a.findIndex(b=>b.classList.contains('chosen')))
+      for(let n=0;n<8&&(await active())!==i;++n)await key('ArrowDown')
+      check.equal(await active(),i)
+      return key('Enter')
+    }
+    return click(option(i))
+  }
+  const shot=async name=>{
+    const view=await frame(),s=view.state
+    const bad=await page.evaluate(()=>{
+      const d=document.querySelector('#returnPanel'),bad=[]
+      if(!d.open||!d.contains(document.activeElement))bad.push('missing focus')
+      if(d.scrollWidth>d.clientWidth+1||document.documentElement.scrollWidth>innerWidth+1||scrollX)bad.push('overflow')
+      for(const b of d.querySelectorAll('button,select,dd,dt,output,h2')){
+        const r=b.getBoundingClientRect()
+        if(r.width===0)continue
+        if(r.left<0||r.right>innerWidth+.5||b.scrollWidth>b.clientWidth+1)bad.push([b.textContent,'clipping'])
+        if(b.matches('button,select')&&(r.height<43.9||r.width<43.9))bad.push([b.id,'size',r.height,r.width])
+        if(b.matches('button,select')){
+          const lum=color=>{
+            const [r,g,b]=color.match(/[0-9.]+/g).slice(0,3).map(x=>Number(x)/255)
+              .map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4)
+            return .2126*r+.7152*g+.0722*b
+          }
+          const style=getComputedStyle(b),a=lum(style.color),c=lum(style.backgroundColor)
+          const ratio=(Math.max(a,c)+.05)/(Math.min(a,c)+.05)
+          if(ratio<4.5)bad.push([b.id||b.textContent,'contrast',ratio])
+        }
+      }
+      return bad
+    })
+    await page.screenshot({path:out+'/'+tag+'-'+name+'.png'})
+    check.deepEqual(bad,[],tag+' '+name+JSON.stringify(bad))
+    check.equal(await title(),s.returnDesk.title)
+    check.deepEqual(await page.locator('#returnMeters dt').allInnerTexts(),s.returnDesk.meters.map(m=>m.label))
+    check.equal(await page.locator('#returnChoices button:visible').count(),s.returnDesk.options.length)
+    data.push({name,role:s.role,phase:s.phase,tick:s.tick,title:s.returnDesk.title,sequence:s.sequence})
+    console.log(tag,name,s.tick,s.phase,s.returnDesk.title)
+    check.deepEqual(errors,[])
+    return s
+  }
+  try{
+    if(restore){
+      const save=await readFile(flight+'/'+restore+'.sitara','utf8')
+      await page.addInitScript(save=>localStorage.setItem('sitara.rehearsal.1',save),save)
+    }
+    await page.goto(base+'/flight.html?manual&probe&mute'+query)
+    await page.waitForFunction(()=>window.render_game_to_text&&document.querySelector('#loading').hidden)
+    const {backend,driver}=await read()
+    console.log(tag,width+'x'+height,backend,driver)
+    check.equal(backend,query.includes('backend=gl')?'WebGL 2':'WebGPU')
+    if(restore){
+      const resumed=await click('#resume')
+      check.deepEqual(resumed.state,ref.frames[restore])
+      check.deepEqual(resumed.events,ref.events.slice(0,resumed.state.events))
+      await use('n','#returnOpen')
+      await shot('load')
+    }else{
+      await click('#begin')
+      for(let i=0;i<3;i++)await click('#primary')
+      check.equal(await page.locator('#returnOpen').isVisible(),false)
+      await page.selectOption('#rate','1000')
+      await frame()
+      const orbit=await to(176437)
+      check.deepEqual(orbit.state,ref.frames.orbit)
+      await use('n','#returnOpen')
+    }
+    if(!restore||restore==='orbit'){
+      await to(176438)
+      await shot('plan')
+      await select(0)
+      await shot('window')
+      check.equal(await title(),'Day three estimate')
+      const paused=await use('Space','#returnPause')
+      check.equal(paused.state.paused,true)
+      if(!touch){
+        check.deepEqual((await key('Enter')).state,paused.state)
+        check.match(await page.locator('#returnFeedback').innerText(),/Resume/)
+      }
+      await use('Space','#returnPause')
+      const consent=await select(0)
+      check.equal(consent.state.home.window.consent,null)
+      await shot('confirm')
+      const approved=await select(0)
+      check.equal(approved.state.recovery.ship.assigned,true)
+      check.equal(await title(),'Burn scheduled')
+      await use('Escape','#returnBack')
+      if(restore==='orbit'){
+        await use('n','#returnOpen')
+        await select(0)
+        check.equal(await title(),'Return to Earth')
+        await shot('cancel')
+        continue
+      }
+      await key('t')
+      await click('#radioSend')
+      await click('#radioRole')
+      await click('#radioFlight')
+      await key('g')
+      await click('#guideOptions button:nth-child(5)')
+      await click('#guideScience')
+      await click('#guideCamera')
+      await key('Escape')
+      await to(195533)
+      await key('t')
+      await click('#radioRole')
+      await click('#radioSend')
+      await to(195538)
+      await click('#radioFlight')
+      await to(234440)
+      await key('g')
+      await click('#guideScience')
+      await click('#guideOptions button:first-child')
+      await click('#guideCamera')
+      await key('Escape')
+      check.ok((await read()).state.steering.fix)
+      await key('n')
+      await to(5053356)
+      await shot('burn')
+      await to(5084273)
+      await shot('free')
+      await to(5087969)
+    }
+    if(!restore||restore==='entry'){
+      await shot('entry')
+      await key('ArrowRight')
+      check.equal(await page.locator('#returnAdjust output').innerText(),'5°')
+      await key('ArrowLeft')
+      check.equal(await page.locator('#returnAdjust output').innerText(),'0°')
+      await to(5089907)
+      await shot('blackout')
+      await to(5100197)
+      await shot('drogue')
+      await to(5101840)
+      await shot('mains')
+      await to(5106139)
+      await shot('water')
+    }
+    if(restore!=='recovered'){
+      await to(5106140)
+      await select(4)
+      check.equal((await read()).state.role,7)
+      await to(5106208)
+      await shot('ship')
+      for(const [tick,i,name] of [[5106619,0,'boat'],[5110573,0,'swimmer'],[5111201,0,'tow'],
+        [5138638,0,'winches'],[5138854,0,'haul'],[5141846,2,'fixture'],[5141846,0,'gate'],
+        [5142206,0,'drain'],[5146951,0,'pressure'],[5147047,0,'hatch'],
+        [5147087,1,'first'],[5147587,0,'second'],[5148087,2,'last']]){
+        const before=(await to(tick)).state
+        check.ok(before.returnDesk.options[i].enabled,name)
+        const after=(await select(i)).state
+        check.equal(after.sequence,before.sequence+1,name)
+        await shot(name)
+      }
+      await to(5148587)
+    }
+    const result=await shot('complete')
+    check.equal(result.recovery.egress.received,7)
+    check.equal(result.habitat.occupants,0)
+    check.deepEqual(result.r,ref.frames.recovered.r)
+    check.deepEqual(result.v,ref.frames.recovered.v)
+    const received=(await read()).events.filter(e=>e.kind==='crew-received')
+    check.deepEqual(received.map(e=>e.value),[2,1,3])
+    await use('F6','#returnLog')
+    check.equal(await page.locator('#headline').innerText(),'Flight log')
+    check.match(await page.locator('#body').innerText(),/Crew recovered/)
+    await page.screenshot({path:out+'/'+tag+'-report.png'})
+    check.deepEqual(errors,[])
+  }catch(e){
+    await page.screenshot({path:out+'/'+tag+'-failure.png'}).catch(()=>{})
+    console.log('Failure',tag,errors,(await read().catch(()=>{}))?.state?.tick)
+    throw e
+  }finally{
+    await writeFile(out+'/'+tag+'.json',JSON.stringify(data,null,2))
+    await page.close()
+  }
+ }
+}finally{await browser.close()}

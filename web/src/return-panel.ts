@@ -1,0 +1,178 @@
+import './return-panel.css'
+import {selector as $} from './platform'
+import {time} from './telemetry'
+import {dial,dispatchKey,meter,nextRow} from './return-controls'
+import type {Pilot,Command,ReturnOption,Snapshot} from './pilot'
+
+type Queue=(task:()=>Promise<unknown>)=>Promise<void>
+const write=(el:HTMLElement,value:string)=>{if(el.textContent!==value)el.textContent=value}
+const field=(key:string,value:string)=>write($('#return'+key),value)
+const same=(a:ReturnOption,b:ReturnOption)=>a.action===b.action&&a.label===b.label&&
+  a.min===b.min&&a.max===b.max&&a.step===b.step&&(a.step>0||a.value===b.value)
+
+export function returnConsole(pilot:Pilot,queue:Queue,log:()=>void,review:()=>void,mute:()=>void){
+  const panel=$<HTMLDialogElement>('#returnPanel'),open=$('#returnOpen')
+  const choices=$('#returnChoices'),adjust=$('#returnAdjust'),message=$('#returnFeedback')
+  const speed=$<HTMLSelectElement>('#returnSpeed'),pause=$('#returnPause'),report=$('#returnLog')
+  const minus=$('button:first-child',adjust),plus=$('button:last-child',adjust)
+  for(const o of $<HTMLSelectElement>('#rate').options)speed.append(o.cloneNode(true))
+  const readings=Array.from({length:6},()=>{
+    const dt=document.createElement('dt'),dd=document.createElement('dd')
+    $('#returnMeters').append(dt,dd)
+    return {dt,dd}
+  })
+  let row=0,group='',note='',pending=false
+  let confirmation:ReturnOption|undefined,setting:number|undefined
+  const buttons:HTMLButtonElement[]=[]
+  const current=()=>pilot.state.returnDesk?.options[row]
+  function select(i:number){
+    if(row!==i){
+      row=i
+      setting=confirmation=undefined
+      note=''
+      refresh()
+    }
+  }
+  function button(i:number){
+    const el=document.createElement('button')
+    el.setAttribute('aria-describedby','returnHint')
+    el.onfocus=()=>select(i)
+    el.onclick=()=>{select(i);apply()}
+    choices.append(el)
+    buttons.push(el)
+    return el
+  }
+  function close(){
+    panel.close()
+    $('canvas').focus({preventScroll:true})
+  }
+  function show(){
+    if(panel.open||!pilot.state.returnDesk)return
+    group=note=''
+    row=0
+    panel.showModal()
+    refresh()
+    panel.scrollTop=0
+    ;(current()?buttons[row]:report).focus({preventScroll:true})
+  }
+  function refresh(live=true){
+    const f=pilot.state,d=f.returnDesk
+    open.hidden=!live||!d
+    if(d)write(open,f.phase==='recovered'?'Recovery log · N':f.role===7?'Recovery team · N':
+      f.phase==='orbit'?'Return to Earth · N':'Return and recovery · N')
+    if(!panel.open)return
+    if(!d||!live){close();return}
+    const final=d.options.length===0
+    const key=[f.role,...d.options.map(o=>o.action+' '+o.label)].join('|')
+    const refocus=key!==group&&(choices.contains(document.activeElement)||adjust.contains(document.activeElement))
+    if(key!==group){
+      group=key
+      row=0
+      setting=confirmation=undefined
+      note=''
+    }
+    if(confirmation&&(!current()?.enabled||!same(current()!,confirmation)))confirmation=undefined
+    field('Role',final?'Recovery log':f.role===7?'Recovery team':'Flight crew')
+    field('Time',time(f.met))
+    field('Rate',final?'Complete':f.paused?'Paused':f.rate+'×')
+    field('Title',d.title)
+    field('Hint',d.note)
+    $('#returnHint').classList.toggle('caution',d.caution)
+    pause.hidden=speed.hidden=final
+    report.hidden=!final
+    $('#returnKeys').hidden=final
+    write(pause,f.paused?'Resume':'Pause')
+    const requested=String(f.requested).replace(/^0\./,'.')
+    if(speed.value!==requested)speed.value=requested
+    for(const [i,m] of d.meters.entries()){
+      write(readings[i].dt,m.label)
+      write(readings[i].dd,meter(m))
+    }
+    for(const [i,o] of d.options.entries()){
+      const b=buttons[i]??button(i)
+      b.hidden=false
+      b.tabIndex=i===row?0:-1
+      const confirm=!!confirmation&&i===row
+      b.classList.toggle('chosen',i===row)
+      b.classList.toggle('confirm',confirm)
+      if(b.getAttribute('aria-disabled')!==String(!o.enabled))b.setAttribute('aria-disabled',String(!o.enabled))
+      write(b,(confirm?'Confirm · ':'')+o.label)
+    }
+    for(let i=d.options.length;i<buttons.length;i++)buttons[i].hidden=true
+    const option=current()
+    adjust.hidden=!option?.step
+    if(option?.step){
+      const value=setting??option.value
+      const degrees=option.action!==44
+      write($('output',adjust),value.toFixed(degrees?0:1)+(degrees?'°':' m/s'))
+      minus.setAttribute('aria-label','Decrease · '+option.label)
+      plus.setAttribute('aria-label','Increase · '+option.label)
+    }
+    write(message,confirmation?'Select again to confirm.':note)
+    if(refocus)(final?report:buttons[row]).focus({preventScroll:true})
+  }
+  function issue(key:Command,value=0,option?:ReturnOption){
+    if(pending)return
+    const owner=pilot.state.role
+    const allowed=(s:Snapshot)=>!option||(owner===s.role&&!!s.returnDesk?.options.some(o=>same(option,o)&&o.enabled))
+    pending=true
+    setting=confirmation=undefined
+    note=''
+    refresh()
+    void queue(async()=>{
+      try{await pilot.act(key,value,allowed)}
+      catch(error){note=error instanceof Error?error.message:'Command unavailable.'}
+      finally{pending=false;refresh()}
+    })
+  }
+  function adjustBy(delta:number){
+    const o=current()
+    if(!o?.step||pending)return
+    setting=dial(o,setting??o.value,delta)
+    note='Select '+o.label.toLowerCase()+' to apply.'
+    refresh()
+  }
+  function apply(){
+    const o=current()
+    if(!o||pending)return
+    const key=dispatchKey(o.action)
+    if(!o.enabled||!key){
+      note=pilot.state.paused?'Resume to use the controls.':'Waiting for conditions. Check the guidance.'
+    }else if(o.confirm&&!confirmation)confirmation=o
+    else if(o.step&&setting===undefined&&o.action===31)note='Use − or + to change the bank angle first.'
+    else {issue(key,setting??o.value,o);return}
+    refresh()
+  }
+  const freeze=()=>issue(pilot.state.paused?'resume':'pause')
+  open.onclick=show
+  $('#returnBack').onclick=close
+  report.onclick=()=>{close();log()}
+  minus.onclick=()=>adjustBy(-1)
+  plus.onclick=()=>adjustBy(1)
+  pause.onclick=freeze
+  speed.onchange=()=>issue('rate',Number(speed.value))
+  panel.oncancel=e=>{e.preventDefault();close()}
+  panel.onkeydown=e=>{
+    if(e.metaKey||e.ctrlKey||e.altKey||e.key==='Tab')return
+    const k=e.key.toLowerCase()
+    const count=pilot.state.returnDesk?.options.length??0
+    if(e.target===speed&&!['n','escape','f6','f8'].includes(k))return
+    if(e.repeat&&!k.startsWith('arrow')){e.preventDefault();return}
+    if(k==='escape'||k==='n')close()
+    else if(k==='m')mute()
+    else if(k==='f6'){close();log()}
+    else if(k==='f8'){close();review()}
+    else if(!count)return
+    else if(k==='arrowup'||k==='arrowdown'){
+      select(nextRow(row,count,k==='arrowup'?-1:1))
+      buttons[row].focus()
+    }else if(k==='arrowleft'||k==='arrowright')adjustBy(k==='arrowleft'?-1:1)
+    else if(k==='enter'&&choices.contains(document.activeElement))apply()
+    else if(k===' '&&choices.contains(document.activeElement))freeze()
+    else if(['1','2','3'].includes(k))issue('rate',k==='1'?1:k==='2'?10:1000)
+    else return
+    e.preventDefault()
+    e.stopPropagation()
+  }
+  return {refresh,show,open:()=>panel.open}
+}

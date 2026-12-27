@@ -136,10 +136,10 @@
  #hud header:has(#showRadio:not([hidden])) .clock #phase{font-size:9px;letter-spacing:0}
 }
 @media(max-width:363px){
- #hud header:has(#showRadio:not([hidden])){left:1px;right:1px;gap:0}
+ #hud header:has(#showRadio:not([hidden])):has(#showSystems:not([hidden])){left:4px;right:4px;gap:2px}
  #hud header:has(#showRadio:not([hidden])) .flightLeft{gap:1px}
  #hud header:has(#showRadio:not([hidden])) :is(#menu,#showRadio,#showSystems,#pause){max-width:44px;padding-inline:1px}
- #hud header:has(#showRadio:not([hidden])) .controls select{max-width:53px}
+ #hud header:has(#showRadio:not([hidden])) .controls :is(#rate,#replayRate){max-width:58px}
  #hud header:has(#showRadio:not([hidden])) .clock time{font-size:11px}
  #hud header:has(#showRadio:not([hidden])) #showSystems i:not([hidden]){position:absolute;margin:-30px -32px 0 0}
  .linkKeys{display:grid;grid-template-columns:1fr 1fr}

@@ -11,7 +11,8 @@ body:has(#guide[open]) #hud{visibility:hidden}
 #guide::backdrop{background:transparent}
 #guide :is(button,select){font-size:14px;min-height:44px;min-width:44px;border:1px solid #b8d9ee36;
  background:#122539;padding:3px 10px;text-align:center}
-#guide :is(button,select):hover{background:#224463}
+@media(hover:hover){#guide :is(button,select):where(:hover){background:#224463}}
+#guide :is(button,select){-webkit-tap-highlight-color:transparent}
 #guide button[aria-disabled=true]{color:#b1bec9;cursor:default}
 #guide button[aria-pressed=true]{color:#071622;background:var(--lit);font-weight:650}
 #guide button:focus-visible{outline-offset:1px}

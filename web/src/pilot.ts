@@ -14,7 +14,7 @@ export type RangeData={round:number;manual:boolean;veto:boolean;active:boolean;r
   started:string|null;heldSince:string|null;windLimit:number;packet:StationReport|null
   plot:number[][];notices:Pick<FlightEvent,'tick'|'kind'|'value'>[]}
 export type Habitat={
-  external:boolean;service:boolean;switches:number;powered:boolean;radio:boolean
+  occupants:number;external:boolean;service:boolean;switches:number;powered:boolean;radio:boolean
   alarms:number;ack:number;asleep:number;reserve:boolean;charge:number
   serviceJ:number;cabinJ:number;serviceCapacityJ:number;cabinCapacityJ:number
   supplyW:number;demandW:number;drawnW:number;batteryW:number
@@ -40,20 +40,27 @@ export type SurfaceFix={hit:true;distance:number;latitude:number;longitude:numbe
 export type Sight={angleDeg:number;rate:number;steady:boolean;daylight:boolean}&
   (SurfaceFix|{hit:false;distance:null;latitude:null;longitude:null;sunDeg:null})
 export type Steering={
-  active:boolean;tidal:boolean;mode:'drift'|'hold'|'track'|'sun'|'window'|'retro'
+  active:boolean;tidal:boolean;mode:'drift'|'hold'|'track'|'sun'|'window'|'retro'|'shield'
   selected:string|null;lockTick:string|null;locked:boolean;errorDeg:number|null;errorRate:number|null
   correction:V3;target:Quat;torque:V3;jets:number;flow:number;spentKg:number
   observationHold:number;angleLimit:number;rateLimit:number;sunLimit:number
   exposure:number;observed:string|null;sight:Sight|null;fix:(SurfaceFix&Sight)|null
 }
+export type ReturnOption={
+  label:string;action:number;value:number;enabled:boolean;confirm:boolean;step:number;min:number;max:number
+}
+export type ReturnMeter={label:string;value:number|null;unit:string;decimals:number}
+export type ReturnDesk={title:string;note:string;caution:boolean;options:ReturnOption[];meters:ReturnMeter[]}
 export interface Snapshot extends Rigid {
+  returnDesk:ReturnDesk|null
   steering:Steering
   network:Network
   habitat:Habitat
   range:RangeData
   schema:number;scenario:string;revision:number;model:string;seed:number;run:number;branch:number
   tick:string;releaseTick:string|null;sequence:number;events:number;pending:number
-  phase:'pad'|'countdown'|'ascent'|'transfer'|'circularizing'|'qualifying'|'orbit'|'failed'|'scrub'
+  phase:'pad'|'countdown'|'ascent'|'transfer'|'circularizing'|'qualifying'|'orbit'|'failed'|'scrub'|
+    'deboost'|'return'|'approach'|'entry'|'cover'|'drogue'|'extraction'|'descent'|'afloat'|'secured'|'deck'|'recovered'
   cause:string;epoch:number;world:number;met:number;countdown:number;paused:boolean;hold:boolean
   rate:number;requested:number;limit:number;boarded:boolean;checked:boolean;polled:boolean;arm:number;umbilical:number;plug:number
   role:number;crew:number;authority:number;cutoff:number|null;pitchFaultDeg:number
@@ -81,7 +88,8 @@ export type Forecast={
 export type Reply={result:number;message:string;state:Snapshot;events:FlightEvent[];save?:string;forecast?:Forecast;forecastError?:string;replayEnd?:string}
 export const actions={
   board:1,ready:2,count:3,hold:4,release:5,scrub:6,pause:7,resume:8,rate:9,cutoff:10,role:11,crew:13,walk:14,use:15,hatch:16,belt:17,poll:18,report:19,pitch:20,circuit:21,acknowledge:22,
-  call:23,readback:24,cancelCall:25,pointing:26,trim:27
+  call:23,readback:24,cancelCall:25,pointing:26,trim:27,
+  return:29,bank:31,backup:33,inflate:36,window:37,aids:38,recover:41,helm:43,speed:44,well:46,exit:47
 } as const
 export type Command=keyof typeof actions
 
@@ -118,7 +126,7 @@ export class Pilot {
       })
       const seek=/^(reset|restore|branch|seek|live)\b/.test(text) && !reply.result
       if(seek)this.events=[]
-      if(reply.state.schema!==1 || typeof reply.state.steering?.active!=='boolean' || !Array.isArray(reply.state.network?.stations) || !Number.isInteger(reply.state.habitat?.switches) || !Number.isFinite(reply.state.habitat.co2Pa) || !Array.isArray(reply.state.range?.plot) || !Array.isArray(reply.state.soundPath) || reply.state.padWind?.length!==3 || !Number.isFinite(reply.state.padSound) || !Number.isFinite(reply.state.umbilical) || !Number.isFinite(reply.state.plug) || reply.state.frame!=='ECI-epoch' ||
+      if(reply.state.schema!==1 || reply.state.returnDesk===undefined || typeof reply.state.steering?.active!=='boolean' || !Array.isArray(reply.state.network?.stations) || !Number.isInteger(reply.state.habitat?.switches) || !Number.isFinite(reply.state.habitat.co2Pa) || !Array.isArray(reply.state.range?.plot) || !Array.isArray(reply.state.soundPath) || reply.state.padWind?.length!==3 || !Number.isFinite(reply.state.padSound) || !Number.isFinite(reply.state.umbilical) || !Number.isFinite(reply.state.plug) || reply.state.frame!=='ECI-epoch' ||
          this.events.length+reply.events.length!==reply.state.events) throw Error('Incompatible flight data or missing event')
       this.state=reply.state
       const p=reply.forecast
@@ -132,10 +140,12 @@ export class Pilot {
     this.chain=result.catch(()=>{})
     return result
   }
-  act(key:Command,value=0) {
+  act(key:Command,value=0,allowed?:(state:Snapshot)=>boolean) {
     return this.run(()=>{
       const f=this.state
+      if(allowed&&!allowed(f))throw Error('Conditions changed. Check the current controls.')
       const actor=key==='cutoff'||key==='pitch'?5:f.role, target=key==='cutoff'?2:key==='pitch'?3:
+        (['recover','helm','speed','well'].includes(key)||key==='exit'&&actor===7)?6:
         ['pause','resume','rate'].includes(key)?4:key==='walk'||key==='use'?5:
         ['role','poll','report','count','release','hold','scrub','call','cancelCall'].includes(key)?3:1
       return ['cmd',f.tick,f.sequence+1,actor,target,actions[key],value].join(' ')

@@ -94,16 +94,22 @@ void flightPath(ReturnDesk& d,const Flight& f,const Readings& r) {
     } else {
         const auto& rig=f.rig;
         const bool settled=rig.settled>=0;
-        const bool partial=settled && rig.openCount()<3;
+        // Descent can start on two filled mains while another bag is
+        // still unfurling. Failure and incomplete inflation are distinct.
+        const auto open=rig.openCount();
+        bool partial=false;
+        for(unsigned i=firstMain;i<coverNode;++i)
+            if(settled && rig.fabric[i].phase==Opening::Failed) partial=true;
         d.describe(settled?"Under main canopies":f.phase==Phase::Drogue?"Drogue descent":
                    f.phase==Phase::Cover?"Cover separation":"Extracting mains",
             partial?"Fewer than three mains. Check the descent rate and prepare for impact.":
+            settled && open<3?"Main canopies are still opening. Watch the line tensions and descent rate.":
             settled?"Watch the wind drift and vertical speed. Flotation arms on water contact.":
             "Automatic sequence active. Pilot chutes extract the mains after the drogues slow the capsule.",partial);
         d.show("Clearance",f.approachHeight(),"m",1);
         d.show("Vertical speed",r.radial,"m/s",1);
         d.show("Air speed",r.relative.length(),"m/s",1);
-        d.show("Mains open",rig.openCount(),"/ 3");
+        d.show("Mains open",open,"/ 3");
         d.show("Peak tension",rig.peakTension*.001,"kN",2);
         d.show("Load",r.proper/g0,"g",2);
         if(f.phase==Phase::Drogue) d.order("Fire pilot chutes",SI_BACKUP,2,f.canDeploy(2),true);

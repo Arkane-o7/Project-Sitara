@@ -1,4 +1,5 @@
 // Point the live camera using the pilot. Record one interrupted and one complete observation.
+import {tryBlocked} from './blocked.mjs'
 import {chromium} from 'playwright'
 import check from 'node:assert/strict'
 import {mkdir,writeFile} from 'node:fs/promises'
@@ -31,15 +32,26 @@ try{
       const r=document.querySelector('#sightMark').getBoundingClientRect()
       const bad=[]
       if(!d.open||!d.contains(document.activeElement))bad.push('missing focus')
-      if(document.documentElement.scrollWidth>innerWidth+1||scrollX||Math.abs(visualViewport.offsetLeft)>.5)bad.push('page shifted')
+      const canvas=document.querySelector('canvas').getBoundingClientRect()
+      if(document.documentElement.scrollWidth>visualViewport.width+.5||scrollX||Math.abs(visualViewport.offsetLeft)>.5)bad.push('page shifted')
       for(const node of d.querySelectorAll('section,#guideBody,#guideBar,button,select')){
         const b=node.getBoundingClientRect()
         if(node.scrollWidth>node.clientWidth+1)bad.push([node.id,'overflow',node.scrollWidth,node.clientWidth])
-        if(node.matches('button,select')&&(b.width<44||b.height<44))bad.push([node.id,b.width,b.height])
+        // The jump bar is a narrow-screen aid only. Assert its actual
+        // breakpoint and both buttons, including when it must be hidden.
+        if(node.matches('button,select')){
+          if(node.closest('#guideJump')&&!matchMedia('(max-width:760px)').matches){
+            if(b.width||b.height)bad.push([node.id,'unexpected jump bar'])
+          }else if(b.width<44||b.height<44)bad.push([node.id,b.width,b.height])
+        }
       }
       if(r.width){
-        if(Math.abs(r.x+r.width/2-innerWidth/2)>.5||Math.abs(r.y+r.height/2-innerHeight/2)>.5)bad.push('off centre')
-        for(const el of d.querySelectorAll('section,#guideBar,#guideNotice,#guideJump')){
+        if(Math.abs(r.x+r.width/2-innerWidth/2)>.5||Math.abs(r.y+r.height/2-innerHeight/2)>.5)bad.push(['off centre',r.x,r.y,innerWidth,innerHeight])
+        if(Math.abs(r.x+r.width/2-canvas.x-canvas.width/2)>.5||Math.abs(r.y+r.height/2-canvas.y-canvas.height/2)>.5)bad.push('off optical axis')
+        // In the single-column layout the whole scrolling panel is
+        // opaque and clips its children. Check the entire obstruction.
+        const body=matchMedia('(max-width:760px)').matches?'#guideBody':'section'
+        for(const el of d.querySelectorAll(body+',#guideBar,#guideNotice,#guideJump,#guideSound')){
           const b=el.getBoundingClientRect()
           if(b.top<r.bottom&&b.bottom>r.top&&b.right>r.left&&b.left<r.right)bad.push([el.id,'sight overlap'])
         }
@@ -71,7 +83,8 @@ try{
   check.equal(turn.state.rate,10)
   const paused=await use('Space','#guidePause')
   check.ok(paused.state.paused)
-  check.deepEqual((await power()).state,paused.state)
+  await tryBlocked(page,touch,'e','#guideScience')
+  check.deepEqual((await frame()).state,paused.state)
   check.match(await field('guideNotice'),/Resume/)
   await use('Space','#guidePause')
   check.ok((await power()).state.habitat.switches&32)

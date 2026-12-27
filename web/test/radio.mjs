@@ -1,4 +1,5 @@
 // Exercise the actual controls and pilot at both ends of a broken transmission.
+import {tryBlocked} from './blocked.mjs'
 import {chromium} from 'playwright'
 import check from 'node:assert/strict'
 import {mkdir,writeFile} from 'node:fs/promises'
@@ -25,17 +26,7 @@ try{
   const primary=()=>use('Enter','#radioSend')
   const seat=()=>use('k','#radioRole')
   const pause=()=>use('Space','#radioPause')
-  const blocked=async(k,q)=>{
-    const b=page.locator(q)
-    check.equal(await b.getAttribute('aria-disabled'),'true')
-    if(!touch)return press(k)
-    await b.scrollIntoViewIfNeeded()
-    const {x,y,width,height}=await b.boundingBox()
-    const px=x+width/2,py=y+height/2
-    check.ok(await b.evaluate((el,p)=>el.contains(document.elementFromPoint(...p)),[px,py]),q)
-    await page.touchscreen.tap(px,py)
-    return frame()
-  }
+  const blocked=async(k,q)=>{await tryBlocked(page,touch,k,q);return frame()}
   const shot=async(label,section)=>{
     if(section)await page.locator(section).evaluate(el=>el.scrollIntoView({block:'center'}))
     const s=await frame()

@@ -106,6 +106,7 @@
    <span class="kicker" id="task"></span>
    <div id="hint"></div>
    <button class="bright" id="primary"></button>
+   <button id="returnOpen" aria-keyshortcuts="N" aria-haspopup="dialog" hidden>Return to Earth · N</button>
    <button id="guideOpen" aria-keyshortcuts="G" aria-haspopup="dialog" hidden>Attitude · G</button>
    <button id="openCover" hidden>Open covers · O</button>
    <button id="walk" hidden>Walk the pad · V</button>
@@ -283,6 +284,36 @@
   </section>
  </main>
  <div id="notice" role="status" hidden></div>
+ <dialog id="returnPanel" aria-labelledby="returnTitle" aria-describedby="returnHint">
+  <header>
+   <span id="returnRole"></span>
+   <time id="returnTime"></time>
+   <span id="returnRate"></span>
+   <button id="returnPause" aria-keyshortcuts="Space">Pause</button>
+   <select id="returnSpeed" aria-label="Requested time rate"></select>
+   <button id="returnBack" aria-keyshortcuts="N Escape">Close</button>
+  </header>
+  <div id="returnColumns">
+   <section>
+    <h2 id="returnTitle" role="status"></h2>
+    <dl id="returnMeters"></dl>
+    <p id="returnHint"></p>
+    <span id="returnSource">Gaganyaan rehearsal · Estimated operations</span>
+   </section>
+   <section aria-label="Live controls">
+    <div id="returnChoices" role="group" aria-label="Commands"></div>
+    <div id="returnAdjust" hidden>
+     <button aria-label="Decrease setting" aria-keyshortcuts="ArrowLeft">−</button>
+     <output aria-label="Requested setting"></output>
+     <button aria-label="Increase setting" aria-keyshortcuts="ArrowRight">+</button>
+    </div>
+    <button id="returnLog" hidden>Flight report</button>
+    <p id="returnFeedback" role="status"></p>
+    <p id="returnKeys">↑ ↓ select &nbsp; · &nbsp; Enter applies &nbsp; · &nbsp; N closes</p>
+   </section>
+  </div>
+  <span id="returnCaption"></span>
+ </dialog>
  <dialog id="guide" aria-labelledby="guideTitle">
   <div id="guideBar">
    <h2 id="guideTitle">Attitude</h2>

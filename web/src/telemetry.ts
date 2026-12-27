@@ -38,7 +38,9 @@ export function label(e:Pick<FlightEvent,'kind'|'value'>){
     return (e.kind==='cabin-alarm'?'Warning':e.kind==='cabin-ack'?'Acknowledged':'Cleared')+' · '+warnings(e.value)
   if(e.kind==='station-go'||e.kind==='station-no-go')
     return stations[Math.log2(e.value)]+' · '+(e.kind==='station-go'?'GO':'NO GO')
-  if(e.kind==='role-changed')return ['','Crew','Flight director','Vehicle engineer','Observer','Instructor','Communications'][e.value]
+  if(e.kind==='crew-received')return 'Aboard ship · '+['','Left seat','Centre seat','Right seat'][e.value]
+  if(e.kind==='crew-recovered')return 'Crew recovered'
+  if(e.kind==='role-changed')return ['','Crew','Flight director','Vehicle engineer','Observer','Instructor','Communications','Recovery team'][e.value]
   const s=labels[e.kind]??e.kind.replaceAll('-',' ')
   return e.kind.startsWith('belt-')||e.kind==='crew-changed'?s+' · '+e.value:s
 }
@@ -70,9 +72,10 @@ export function task(f:Snapshot):[string,string,string?,Command?]{
     case 'circularizing':return ['Service module','A finite burn is raising the low point of the orbit.']
     case 'qualifying':return ['Orbit check',fixed(f.turns*100,1)+'% of one unpowered revolution. Both apsides must remain within 380–420 km.']
     case 'orbit':return ['Orbit verified','One full unpowered turn. Apsides stayed between '+fixed(f.coastMin!/1000)+' and '+fixed(f.coastMax!/1000)+' km.']
-    case 'failed':return ['Orbit missed',f.intersects?'The predicted path intersects Earth. Altitude alone cannot establish orbit.':f.cause.replaceAll('-',' ')]
+    case 'recovered':return ['Crew recovered','Open the flight report to review the three handovers.']
+    case 'failed':return [f.cause==='surface-intersection'||f.cause==='missed-transfer'||f.cause.includes('orbit')?'Orbit missed':'Flight ended',f.cause==='surface-intersection'?'The predicted path intersects Earth. Altitude alone cannot establish orbit.':f.cause.replaceAll('-',' ')]
     case 'scrub':return ['Count scrubbed','The launch was cancelled.']
-    default:return ['','']
+    default:return f.returnDesk?[f.returnDesk.title,f.returnDesk.note]:['','']
   }
 }
 export function separation(f:Snapshot,body?:FlightPart) {

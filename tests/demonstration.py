@@ -34,6 +34,9 @@ ARC=[
 
 
 def plan(route):
+    if route=='return':
+        from return_console import steps
+        return steps()
     if route=='attitude':
         from attitude_console import steps
         return steps(plan('visit'))
@@ -222,7 +225,12 @@ def check_controls(views,route,events):
         assert not s['resumed']['hold'] and s['resumed']['world']-s['hold']['world']==30
         assert s['resumed']['padWind']!=s['hold']['padWind'] and s['resumed']['cloudDeck']!=s['hold']['cloudDeck']
     final=s['report']
-    if route=='arc':
+    if route=='return':
+        from return_console import verify
+        verify(ui,s,events)
+        assert at('orbit-certified')==int(s['certified']['tick'])
+        assert at('service-cutoff')==int(final['quietTick'])==at('coast-test')
+    elif route=='arc':
         assert ui['instructor']['menu'] and not ui['armed']['menu']
         assert s['armed']['cutoff']==680 and abs(s['armed']['pitchFaultDeg']-7.7)<1e-6
         assert final['phase']=='failed' and final['cause']=='surface-intersection'
@@ -277,7 +285,7 @@ def orbit_and_mass(history,route):
                 dt=row['world']-last['world']
                 cosine=sum(x*y for x,y in zip(r,last['r']))/(length*math.hypot(*last['r']))
                 assert 0<=dt<120 and cosine>.98
-                if route=='attitude' and row['phase']=='orbit':
+                if route in ('attitude','return') and row['phase']=='orbit':
                     spent=row['steering']['spentKg']-last['steering']['spentKg']
                     assert spent>=0 and abs(last['mass']-row['mass']-spent)<1e-7
                 else:

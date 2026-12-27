@@ -66,6 +66,8 @@ def normal(exe,restore):
     assert cap(CUT-1,7)['stage']=='reefed' and cap(CUT,7)['stage']=='expanding'
     assert cap(CUT+50,7)['fill']>cap(CUT,7)['fill']
     assert s[FULL]['rig']['open']==2 and s[FULL+1]['rig']['open']==3
+    assert not s[FULL]['returnDesk']['caution'] and 'opening' in s[FULL]['returnDesk']['note']
+    assert not s[FULL+1]['returnDesk']['caution'] and 'opening' not in s[FULL+1]['returnDesk']['note']
     assert 8.<-s[LOW]['vertical']<9. and s[LOW]['phase']=='descent'
     assert 4 < s[LOW]['terrain']['height'] < 6 and s[LOW]['altitude']>350
     if restore:
@@ -104,9 +106,11 @@ def rare(exe,mode,restore):
     third=mid['rig']['canopies'][9]
     if mode==4:
         assert third['stage']=='failed' and third['fired'] is None
+        assert altered['returnDesk']['caution'] and 'Fewer than three' in altered['returnDesk']['note']
         assert altered['rig']['open']==2 and altered['mass']-control['mass']==62.
     else:
         assert third['stage']=='reefed' and mid['rig']['canopies'][7]['stage']=='expanding'
+        assert not altered['returnDesk']['caution']
         assert altered['rig']['open']==3
     if restore:
         check=run(exe,['restore '+rows[-5]['save'],'advance 230000 0','save'])
