@@ -1,0 +1,22 @@
+{
+  "id": "water",
+  "schema": 1,
+  "revision": 1,
+  "reviewed": "2026-12-27",
+  "applies": "gaganyaan.rehearsal.01",
+  "fields": {
+    "hull_z": {"value":[36.7,36.7,36.745,36.778,36.837,36.922,37.009,37.075,39.047,39.133,39.211,39.289,39.368,39.429,39.456,39.46,39.666,39.685,39.685],"unit":"m","range":[34,41],"basis":"estimated","sources":["G29","G30"],"note":"Axial stations of the sealed equivalent capsule from blender/cabin.py. Endpoints close the profile on its axis. Smaller features and apex closure are approximate."},
+    "hull_r": {"value":[0,1.132,1.374,1.547,1.668,1.732,1.75,1.742,1.193784,1.162,1.12,1.049,0.96,0.839,0.735,0.453,0.47,0.416,0],"unit":"m","range":[0,1.8],"basis":"estimated","sources":["G29","G30"],"note":"Radial envelope at hull_z. Modelled heat shield and pierce-free outer shell including nominal shoulder diameter."},
+    "salt_water": {"value":1023,"unit":"kg/m3","range":[980,1050],"basis":"estimated","sources":["P39"],"note":"Warm ocean rehearsal density. No live salinity or temperature."},
+    "wave_period": {"value":[7.8,5.3,3.6],"unit":"s","range":[2,20],"basis":"illustrative","sources":["P37"],"note":"Three gravity wave periods in the local deep water approximation."},
+    "wave_amplitude": {"value":[0.32,0.15,0.07],"unit":"m","range":[0,0.8],"basis":"illustrative","sources":["P37","G11"],"note":"Three nominal amplitudes before multiplying by the scenario swell factor. No breaking or local weather data."},
+    "wave_heading": {"value":[166,210,120],"unit":"deg","range":[0,360],"basis":"illustrative","sources":["P37"],"note":"Travel directions in the tangent plane counterclockwise from east."},
+    "surface_current": {"value":[-0.12,0.08],"unit":"m/s","range":[-2,2],"basis":"illustrative","sources":["G11"],"note":"Constant east and north currents for the recovery exercise."},
+    "impact_gain": {"value":5,"unit":"1","range":[0,12],"basis":"illustrative","sources":["P36"],"note":"Extra normal pressure coefficient near first wetting. A sensitivity for rigid entry, not a measured Gaganyaan value."},
+    "impact_depth": {"value":0.14,"unit":"m","range":[0.02,0.5],"basis":"illustrative","sources":["P36"],"note":"Normal impact excess pressure decay length."},
+    "hydro_drag": {"value":1.3,"unit":"1","range":[0.2,3],"basis":"illustrative","sources":["P36","P38"],"note":"One-sided normal residual drag coefficient based on local fluid velocity."},
+    "float_volume": {"value":[0.72,0.4],"unit":"m3","range":[0.1,2],"basis":"estimated","sources":["G10","G85"],"note":"Per primary and secondary float. Secondary 400 litres reported for the December test. Primary volume estimated from the pictured cluster."},
+    "float_mount": {"value":[0.67,1.89,1.46,1.34],"unit":"m","range":[0.3,2.8],"basis":"estimated","sources":["G10","G85"],"note":"Radius and height pairs for primary and secondary inflated centres with origin at capsule station. Angular phase assumed."},
+    "float_seconds": {"value":[5,6],"unit":"s","range":[1,40],"basis":"illustrative","sources":["G10","G84","G85"],"note":"Full primary and secondary inflation durations. No published time constants found."}
+  }
+}

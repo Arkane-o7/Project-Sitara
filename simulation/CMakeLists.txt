@@ -20,8 +20,9 @@ add_custom_command(OUTPUT "${pack}" VERBATIM
   DEPENDS "${kit}/tools/shore.py" "${chart}" "${kit}/tools/scenario.py" "${kit}/research/sources.json"
     "${inputs}/reference.json" "${inputs}/vehicle.json" "${inputs}/propulsion.json"
     "${inputs}/mission.json" "${inputs}/environment.json" "${inputs}/habitat.json" "${inputs}/entry.json"
-    "${inputs}/parachutes.json")
+    "${inputs}/parachutes.json" "${inputs}/water.json")
 add_library(sitara STATIC src/orbit.cpp src/mechanics.cpp src/air.cpp src/flight.cpp src/pointing.cpp src/duties.cpp src/return.cpp src/entry.cpp src/rig.cpp src/suspension.cpp src/parachutes.cpp src/forecast.cpp src/shore.cpp src/arrival.cpp "${shore}"
+  src/waves.cpp src/hull.cpp src/heave.cpp
   src/session.cpp src/network.cpp src/habitat.cpp src/control.cpp src/recorder.cpp src/serialization.cpp src/api.cpp src/access.cpp src/section.cpp src/plume.cpp src/acoustics.cpp src/mixer.cpp "${pack}")
 target_include_directories(sitara PUBLIC include "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_compile_features(sitara PUBLIC cxx_std_20)
@@ -120,6 +121,14 @@ if(BUILD_TESTING)
   target_link_libraries(drop_cases PRIVATE sitara)
   add_test(NAME drop_faults COMMAND drop_cases fault)
   add_test(NAME drop_dispersion COMMAND drop_cases air)
+  add_test(NAME hull_profile COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/hull_profile.py")
+  add_executable(water tests/water.cpp)
+  target_link_libraries(water PRIVATE sitara)
+  add_test(NAME water_forces COMMAND water)
+  add_executable(plunge tests/plunge.cpp)
+  target_link_libraries(plunge PRIVATE sitara)
+  add_test(NAME water_entry COMMAND plunge)
+  add_test(NAME water_uprighting COMMAND plunge inverted)
   add_executable(shore_test tests/shore.cpp)
   target_link_libraries(shore_test PRIVATE sitara)
   add_test(NAME recovery_surface COMMAND shore_test)

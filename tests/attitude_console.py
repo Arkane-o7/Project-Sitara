@@ -6,7 +6,7 @@ from pathlib import Path
 
 from portable import run
 
-START,LOCK,SUN,FIX,END=178100,178499,235374,235773,237200
+START,LOCK,SUN,FIX,END=178100,178499,235372,235771,237200
 # Tick, control, observation label and the corresponding simulation command if any.
 exercise=[
     (START,'G','guide',None),
@@ -140,7 +140,7 @@ def reference(exe,quick=False):
     rows=run(exe,lines)
     states={name:rows[i]['state'] for name,i in labels.items()}
     assert run(exe,['restore '+rows[labels['save']]['save']])[0]['state']==states['report']
-    epochs=(176900,177299,234642) if quick else (START,LOCK,FIX)
+    epochs=(176900,177299,234640) if quick else (START,LOCK,FIX)
     check_slew(states,[e for row in rows[:labels['save']+1] for e in row['events']],*epochs)
     p=states['fix']['steering']['fix']
     assert (round(p['latitude'],2),round(p['longitude'],2))==((7.26,50.74) if quick else (7.34,50.55))

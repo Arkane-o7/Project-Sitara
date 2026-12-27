@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Wave contact and six uprighting floats
+
+Q04, Q06, Q07, Q09, Q16, Q19, Q20, Q22, Q24 and Q40. The standalone pressure integral at equilibrium supported 4,701.976 kg for a 4,702 kg reference. The faulty inverted test stayed at 118.65° while each bank alone finished below 4°. Geometry and packing moved the estimated CM station 46 mm. Rechecked the affected flight, attitude, telemetry and radio cases in focused Mac tests. Quiet hours are active. Flight integration, runtime rendering, recovery and continuous mission checks remain pending. [Verification](documentation/m2-buoyancy.md).
+
 ## 2026-12-27 · M2 · Predicted landfall and a second short flight
 
 Q04, Q06, Q07, Q09, Q16, Q19, Q20, Q22, Q24 and Q40. The early burn predicts an inland miss. Waiting 700 s past lock predicts ocean, reaching 7.63 m at 5.023198° N and 56.370201° E in the actual simulation. Twelve ignition estimates split six and six. All 4,860 global reference probes agreed and the corrected beach passed 81 independent Sentinel profiles. Focused Mac checks included restore and seek. Quiet hours continue. Physical contact, full builds, the three-day pass and player interfaces are pending. [Verification](documentation/m2-shore.md).

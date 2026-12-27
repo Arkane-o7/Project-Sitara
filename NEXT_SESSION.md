@@ -8,11 +8,13 @@ Run `python3 tools/desktop.py --packaged` for the Mac systems build. Keep the re
 
 Check `python3 tools/quiet.py` before runtime work. In quiet hours keep the machine undisturbed. Use source work and small single-worker checks only. Keep unfinished development on `feature/crew-loop` in the separate .local/crew-loop checkout. After expiry check storage and verify the deferred desktop and browser changes offscreen and muted.
 
-Build the physical contact and water tests next. Use G10, G11 and independent comparisons for uprighting, crew recovery, seabed, wind and waves. Keep both short diagnostic flights. Search launch-relative three-day opportunities for the nominal Arabian Sea return with a rotating orbit forecast. Continue through actual recovery, the two live clients and M2–M8.
+Connect the new pressure solver to the flight, beginning with failing checks for the real last contact at sea and the land failure. Resolve the instant within a tick, release the mains and integrate wave-relative motion, primary, secondary and disabled floats. Keep health and energy alive. Then exercise recovery, the planned Arabian Sea opportunity, response controls and both clients. Continue through M2–M8.
 
-Repeat the [coastline, forecast and ocean tests](documentation/m2-shore.md) in matched native and WASM builds. Tick 193041 is a short off-target ocean ignition. At tick 245980 the capsule descends through 7.63 m. Tick 180000 ignition remains the inland miss.
+Repeat [wave, pressure and righting tests](documentation/m2-buoyancy.md). Confirm the vehicle v6 moment ledger. The mass-centre change moved retrograde lock to 179043, entry to 214559 and observation edges two ticks earlier. Keep the short ocean ignition at the original tick 193041. Run long-duration launch, orbit and controller checks after the hold.
 
-Repeat [ten canopy checks](documentation/m2-parachutes.md) after the hold, including the three restores, the late and missing openings, the early cover command and all transitions. Keep the earliest entries until the final contact test can replace the old reference-plane sample. Obtain viewable dated images of ACS, the drogue pair and full mains before reviewing geometry. See [returns](research/return.md) for unresolved image access.
+Repeat the [coastline, forecast and ocean tests](documentation/m2-shore.md) in matched native and WASM builds. Tick 193041 is a short off-target ocean ignition. At tick 245980 the capsule descends through 9.37 m. Tick 180000 ignition remains the inland miss.
+
+Repeat [ten canopy checks](documentation/m2-parachutes.md) after the hold, including the three restores, the late and missing openings, the early cover command and all transitions. Keep the earliest entries until the final contact test can replace the old reference-plane sample. Public [descent images](research/return.md) are now visible. Obtain the missing cover, paired drogue and pilot motion and compare the rendered lines and lobes.
 
 After quiet hours run [return tests](documentation/m2-return.md), the [diameter sweep](documentation/m2-inertia.md) and the [atmospheric suite](documentation/m2-atmosphere.md) in matching native and WASM builds. Restore across a thermal fault and at the blackout peak. Check live displays of estimated heat, load, bank and carrier in both clients once connected.
 
@@ -26,4 +28,4 @@ The [escape exterior](research/geometry.md) is rebuilt in both clients. Keep its
 
 Keep the [folded camera and joint sweeps](documentation/m2-arrays.md) in the geometry review. The paired wings are live. The shoulder wrap and CM crown need another calibrated view.
 
-Preserve the main checkout's Mac systems archive in artifacts/package/focus, reference-d925, M1 artifacts/package/isolated and reference-9c. The main web distribution and local game still use d925. The matching radio pilots are in the main checkout's build/r-native and build/r-wasm. See [verification](documentation/m2-shore.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+Preserve the main checkout's Mac systems archive in artifacts/package/focus, reference-d925, M1 artifacts/package/isolated and reference-9c. The main web distribution and local game still use d925. The matching radio pilots are in the main checkout's build/r-native and build/r-wasm. See [verification](documentation/m2-buoyancy.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.

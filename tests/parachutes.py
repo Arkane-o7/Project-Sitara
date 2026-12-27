@@ -116,7 +116,7 @@ def rare(exe,mode,restore):
 def warp(exe):
     rows=run(exe,gate+[f'advance {LOW} 2']*6)
     assert [(int(r['state']['tick']),r['state']['rate']) for r in rows[-6:]]==[
-        (226935,5),(227915,1),(228578,20),(231800,5),(232516,1),(LOW,1)]
+        (226935,5),(227915,1),(228578,20),(231797,5),(232512,1),(LOW,1)]
     print('Drogue stretch, extraction, disreefing and low approach are at 1x.')
     return rows
 

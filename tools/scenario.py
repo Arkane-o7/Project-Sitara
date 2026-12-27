@@ -44,6 +44,11 @@ CONFIG = {
         'cooling_max': 'W', 'scrub_tau': 's',
         'o2_supply': 'kg/s', 'vapour_sink': 'kg/s',
         'warning_gas': ('Pa', 4)},
+    'water': {
+        'hull_z': ('m',19), 'hull_r': ('m',19), 'salt_water': 'kg/m3',
+        'wave_period': ('s',3), 'wave_amplitude': ('m',3), 'wave_heading': ('deg',3),
+        'surface_current': ('m/s',2), 'impact_gain': '1', 'impact_depth': 'm', 'hydro_drag': '1',
+        'float_volume': ('m3',2), 'float_mount': ('m',4), 'float_seconds': ('s',2)},
     'parachutes': {
         'chute_size': ('m',4), 'chute_mass': ('kg',4), 'chute_station': ('m',4),
         'chute_cd': ('1',4), 'chord_ratio': ('1',4), 'tether': ('m',4), 'line_k': ('N/m',4),
@@ -189,6 +194,13 @@ def resolve(root):
             'mission.service_drop','invalid descending return sequence')
     require(out['service_drop'] < out['service_early'] < out['lower'],
             'mission.service_early','invalid descending return sequence')
+    heights, radii = out['hull_z'], out['hull_r']
+    require(radii[0]==radii[-1]==0 and min(radii[1:-1])>0 and max(radii)==out['radii'][5]
+            and all((x,u)!=(y,v) for x,y,u,v in zip(heights,heights[1:],radii,radii[1:])),
+            'water.hull_r','degenerate hull or inconsistent radius')
+    require(heights[0]<out['stations'][5]<heights[-1]
+            and all(x<=y for x,y in zip(heights,heights[1:])),
+            'water.hull_z','inconsistent stations')
     mass = (sum(out['dry'])+2*(out['booster_load']+out['ejection_load'])+out['core_load']+
             out['upper_load']+out['service_load']+out['cm_load'])
     require(abs(mass-640000) <= 5000, 'vehicle', 'mass exceeds tolerance for G04 headline')

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add wave-relative hull contact, distributed impact and buoyancy, individual primary and secondary floats, and measured changes to the launch-through-return checks. [Review](documentation/m2-buoyancy.md).
+
 - Extend the burn preview to surface time, position, descent speed and a shoreline warning. Include the offline coastline and an off-target ocean regression. [Review](documentation/m2-shore.md).
 
 - Added actual cover and canopy bodies, tension-only lines, independent pilot extraction, reefing, opening faults and backup deployment. Recorded air and load comparisons. [Review](documentation/m2-parachutes.md).

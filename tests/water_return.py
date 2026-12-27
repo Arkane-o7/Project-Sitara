@@ -3,9 +3,10 @@ import argparse
 import math
 from pathlib import Path
 from portable import PILOT, run, equivalent
-from return_profile import LOCK, launch, geometry
+from return_profile import launch, geometry
 
-BURN = LOCK + 20 * 700
+# Keep the original v5 absolute ignition. The v6 lock occurs two ticks later.
+BURN = 193041
 LOW = 245980
 open_water = launch[:-2] + [f'advance {BURN} 0', f'cmd {BURN} 6 1 1 29 2']
 

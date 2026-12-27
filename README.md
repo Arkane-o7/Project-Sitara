@@ -129,6 +129,8 @@ The [finite return test](documentation/m2-return.md) in development uses `python
 
 The [landing estimate and coastline checks](documentation/m2-shore.md) include an off-target ocean return. Run `python3 tests/water_return.py --native build/native/pilot` after rebuilding. The simulation includes a checked-in coastline and builds offline. Made with Natural Earth. Contains modified Copernicus Sentinel data 2026. See [asset credits](assets/credits.csv).
 
+For the [water physics checks](documentation/m2-buoyancy.md), run `python3 tests/hull_profile.py` and `ctest --test-dir build/native -R 'hull_profile|water_' --output-on-failure` with the matching development build.
+
 ## Build the original vehicle and pad
 
 Run `python3 tools/assets.py --review artifacts/m0/final` with Blender 5.1.2. Use `--blender PATH` for a custom executable. Open the seven PNGs (including escape and ingress) under `artifacts/m0/final` and see the [geometry review](documentation/m0-assembly.md). Omit `--review artifacts/m0/final` for just the checked GLBs and JSON in `build/assets`. This includes the [crew module and hatch sweep](documentation/m1-capsule.md). Run `python3 tools/compare_cabin.py build/assets` to compare the exported shapes with two ISRO views.

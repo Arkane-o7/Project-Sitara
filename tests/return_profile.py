@@ -6,7 +6,8 @@ from pathlib import Path
 import subprocess
 from portable import equivalent, PILOT, run
 
-ARM,LOCK,BURN,OFF,DROP,ENTRY=176438,179041,180000,189622,210867,214560
+# Vehicle v6, 37.954 m CM station. Keep the exact lock and entry edges.
+ARM,LOCK,BURN,OFF,DROP,ENTRY=176438,179043,180000,189622,210867,214559
 launch=['cmd 0 1 1 1 1 0','cmd 0 2 1 1 2 0','cmd 0 3 1 3 3 0','cmd 0 4 1 4 9 1000',
         f'advance {ARM} 0',f'cmd {ARM} 5 1 1 29 1',f'advance {LOCK} 0',
         f'advance {BURN} 0',f'cmd {BURN} 6 1 1 29 2']

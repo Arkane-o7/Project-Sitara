@@ -7,7 +7,7 @@ import subprocess
 from portable import equivalent, PILOT, run
 from return_profile import launch, geometry, DROP, ENTRY
 
-LOSS,HOT,CLEAR,LOAD,COLD=216495,219583,223394,223572,226756
+LOSS,HOT,CLEAR,LOAD,COLD=216495,219582,223394,223571,226756
 
 def check_load(s):
     e=s['entry']
@@ -100,7 +100,7 @@ def bank(exe):
 def warp(exe):
     rows=run(exe,launch+[f'advance {ENTRY} 0']+[f'advance {COLD} 2']*7)
     assert [(int(r['state']['tick']),r['state']['rate']) for r in rows[-7:]]==[
-        (214660,10),(216407,1),(LOSS+100,10),(223273,1),(CLEAR+100,10),(226501,1),(COLD,1)]
+        (ENTRY+100,10),(216406,1),(LOSS+100,10),(223272,1),(CLEAR+100,10),(226500,1),(COLD,1)]
     print('Rate drops before blackout onset, clearance and the canopy window.')
     return rows
 
