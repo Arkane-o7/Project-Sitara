@@ -41,7 +41,10 @@ enum si_action {
     SI_SWELL, // Instructor scales the three wave amplitudes between 0 and 3.
     SI_FLOAT_FAULT, // Instructor valve mask. Bits 0..2 primary and 3..5 secondary.
     SI_INFLATE, // Pilot commands the primary (1) or secondary (2) bank after splashdown.
-    SI_WINDOW // Crew 0 cancel, 1 plan nominal, 2 plan earlier, 3 approve timed return.
+    SI_WINDOW, // Crew 0 cancel, 1 plan nominal, 2 plan earlier, 3 approve timed return.
+    SI_AIDS, // Crew location aid switches. Bit 0 position, bit 1 light. Zero turns both off.
+    SI_AID_FAULT, // Instructor open-circuit damage to one or both location aids.
+    SI_STATION // Instructor, before countdown. 0 nominal sea area, 1 short exercise.
 };
 enum si_result {
     SI_OK=0, SI_INVALID, SI_PAST, SI_SEQUENCE, SI_FULL, SI_INTERLOCK, SI_FORBIDDEN,

@@ -7,6 +7,7 @@
 #include "tick.hpp"
 #include "arrival.hpp"
 #include "sea.hpp"
+#include "recovery.hpp"
 #include <cstdint>
 #include <vector>
 
@@ -116,6 +117,7 @@ struct Flight {
     EntryState entry;
     Rig rig;
     Splash sea;
+    Recovery rescue;
     std::uint32_t seed{data::seed};
     Tick tick{}, remaining{ticks(data::countdown)}, launched{-1}, cutoff{-1}, quiet{-1};
     Phase phase{Phase::Pad};
@@ -156,6 +158,9 @@ struct Flight {
     bool canDeploy(int stage) const;
     bool deployBackup(int stage);
     bool canopyFault(int fault);
+    bool placeShip(bool alternate);
+    bool setAids(unsigned mask);
+    bool faultAids(unsigned mask);
     bool setSwell(double value);
     bool faultFloats(unsigned mask);
     bool inflateBank(unsigned bank,bool manual=true);
@@ -197,6 +202,9 @@ private:
     void evaluateReturn(const Readings& sample);
     void evaluateEntry(const Readings& sample);
     void acquireWater();
+    void stationShip(const ReturnPlan& plan);
+    void updateAids();
+    void requestAids(unsigned mask);
     bool touchSurface(const Rigid& prior);
     void floatStep(double h);
     void deployCover();

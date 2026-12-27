@@ -57,6 +57,11 @@ double Live::limit() const {
     const double t=f.met();
     if (f.phase==Phase::Afloat) {
         const auto& s=f.sea;
+        const auto& r=f.rescue;
+        const auto age=f.tick-s.touch;
+        if((r.first>=0 && f.tick-r.first<ticks(5)) ||
+            (r.first<0 && (std::abs(age-ticks(data::contact_grace[0]))<=ticks(3.) ||
+                           age>=ticks(data::contact_grace[1]-5.)))) return 1;
         if(f.tick-s.touch<ticks(20) || s.upright<0 || !s.finished(0) ||
            (s.started[1]>=0 && !s.finished(1))) return 1;
         return 10;
@@ -155,6 +160,16 @@ int Live::apply(const Command& c) {
         return SI_OK;
     }
     if (paused || f.terminal()) return SI_INTERLOCK;
+    if (c.action==SI_STATION) {
+        if(c.actor!=SI_INSTRUCTOR || c.target!=SI_RANGE) return SI_FORBIDDEN;
+        if(c.value!=0. && c.value!=1.) return SI_INVALID;
+        return f.placeShip(c.value==1.)?SI_OK:SI_INTERLOCK;
+    }
+    if (c.action==SI_AID_FAULT) {
+        if(c.actor!=SI_INSTRUCTOR || c.target!=SI_CAPSULE) return SI_FORBIDDEN;
+        if(c.value<1. || c.value>3. || std::trunc(c.value)!=c.value) return SI_INVALID;
+        return f.faultAids(static_cast<unsigned>(c.value))?SI_OK:SI_INTERLOCK;
+    }
     if (c.action==SI_SWELL) {
         if(c.actor!=SI_INSTRUCTOR || c.target!=SI_RANGE) return SI_FORBIDDEN;
         if(c.value<0. || c.value>3.) return SI_INVALID;
@@ -210,6 +225,11 @@ int Live::apply(const Command& c) {
         return c.value==0?control.network.cancel(f):SI_INVALID;
     }
     if (role==SI_COMMS) return SI_FORBIDDEN;
+    if (c.action==SI_AIDS) {
+        if(role!=SI_PILOT || c.target!=SI_CAPSULE) return SI_FORBIDDEN;
+        if(c.value<0. || c.value>3. || std::trunc(c.value)!=c.value) return SI_INVALID;
+        return f.setAids(static_cast<unsigned>(c.value))?SI_OK:SI_INTERLOCK;
+    }
     if (c.action==SI_INFLATE) {
         if(role!=SI_PILOT || c.target!=SI_CAPSULE) return SI_FORBIDDEN;
         if(c.value!=1. && c.value!=2.) return SI_INVALID;
@@ -358,7 +378,7 @@ si_session::si_session(std::uint32_t seed,std::uint32_t runId,std::uint32_t bran
 int si_session::send(Command c) {
     if (!c.sequence || (!log.empty() && c.sequence<=log.back().sequence)) return SI_SEQUENCE;
     if (c.issued!=state.flight.tick || c.at>maxTick || !std::isfinite(c.value) ||
-        c.action<SI_BOARD || c.action>SI_WINDOW || c.action==SI_AUTHORITY ||
+        c.action<SI_BOARD || c.action>SI_STATION || c.action==SI_AUTHORITY ||
         c.target<SI_CAPSULE || c.target>SI_SERVICE || c.actor<SI_PILOT || c.actor>SI_COMMS)
         return SI_INVALID;
     if (c.at<c.issued) return SI_PAST;

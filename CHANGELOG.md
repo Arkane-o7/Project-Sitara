@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Give the rehearsal vessel travel time, a preflight assignment, an uncertain visible sighting and delayed battery-powered radio reports. Missing the ship can fail the search. [Review](documentation/m2-beacon.md).
+
 - Added a rotating-Earth search for return windows, separate pilot approval, timed turn and a fresh check before ignition. Retained manual deboost. [Review](documentation/m2-window.md).
 
 - Added offline relief to the return forecast, land collision and final descent rate guards. Corrected the saved incoming load at sea. [Review](documentation/m2-terrain.md).

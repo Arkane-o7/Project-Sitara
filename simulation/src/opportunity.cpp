@@ -162,12 +162,14 @@ bool Flight::approveWindow() {
     if(!canApprove()) return false;
     schedule.consent=tick;
     mark("window-approved",module,seconds(schedule.plan.at-tick));
+    stationShip(schedule.plan);
     return true;
 }
 bool Flight::clearWindow() {
     if(!schedule.pending() || phase!=Phase::Orbit) return false;
     if(home.armed>=0) return cancelReturn();
     schedule.cancelled=tick;
+    rescue.withdraw();
     mark("window-cancelled",module);
     return true;
 }
@@ -192,6 +194,7 @@ void Flight::updateWindow() {
     const bool prep=tick==w.prepare();
     if(w.consent>=0 && !habitat.warnings && (prep?armReturn():commitReturn())) return;
     w.missed=tick;
+    rescue.withdraw();
     const auto reason=w.consent<0?"window-expired":
         !habitat.powered || habitat.warnings?"window-systems":
         prep?"window-unavailable":steering.locked<0?"window-unlocked":"window-recheck";

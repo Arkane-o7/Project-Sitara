@@ -87,6 +87,7 @@ double Engine::totalFlow() const {
 }
 
 Flight::Flight(Settings settings) : options(settings) {
+    rescue.resetSite(false);
     restrain();
     transferEnergy = -data::mu/(2*data::radius+data::target+data::transfer_floor);
 }
@@ -491,6 +492,7 @@ void Flight::switchDevice(Device device,bool on) {
     const auto prev=habitat.warnings;
     const bool hadPower=habitat.powered;
     habitat.set(device,on);
+    if(!habitat.powered) rescue.flash=false;
     mark(on?"circuit-on":"circuit-off",bit(CM),device);
     reportWarnings(prev);
     if (phase==Phase::Deboost && !habitat.powered) return fail("deboost-power-loss");
@@ -573,6 +575,7 @@ void Flight::step() {
         ++tick;
         floatStep(dt);
         advanceHabitat();
+        updateAids();
         return;
     }
     const auto previous=primary;
@@ -588,6 +591,7 @@ void Flight::step() {
     if (canopy) rig.advance(primary,bodyMass(),tick,descentAir(),options.refinement);
     else for (unsigned i=0;i<options.refinement;i++) advanceFree(time+i*interval,interval);
     ++tick;
+    if (tick==rescue.ship.stop) mark("vessel-on-station",0,rescue.ship.length);
     if (canopy) evaluateRig();
     if ((canopy || phase==Phase::Entry) && primary.s.r.length()<data::radius+8000. &&
         touchSurface(previous)) {

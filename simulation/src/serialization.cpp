@@ -76,6 +76,52 @@ void writePlan(Json& j,const ReturnPlan& plan) {
     }
 }
 
+void writeRecovery(Json& j,const Flight& f) {
+    const auto& r=f.rescue;
+    const auto& vessel=r.ship;
+    const auto now=f.tick;
+    const auto here=vessel.at(now);
+    auto& out=j.out;
+    j.key("recovery");out+='{';
+    j.put("training",r.training);
+    j.tick("forecastAt",r.predicted);
+    j.tick("enabled",r.enabled);j.tick("first",r.first);j.tick("overdue",r.overdue);
+    j.tick("sent",r.lastSent);j.put("requested",r.requested);j.put("fault",r.fault);
+    j.put("operating",f.habitat.powered?r.working():0u);j.put("flash",r.flash);
+    j.put("draw",f.habitat.powered?f.habitat.aidW:0.);
+    const auto location=[&](Vec3 up) {
+        j.put("latitude",std::asin(std::clamp(up.z,-1.,1.))/rad);
+        j.put("longitude",std::atan2(up.y,up.x)/rad);
+    };
+    j.key("ship");out+='{';
+    location(here);j.put("up",here);j.put("goal",vessel.destination);
+    j.tick("start",vessel.start);j.tick("stop",vessel.stop);
+    j.put("speed",vessel.speed(now));j.put("length",vessel.length);
+    j.put("assigned",r.assigned);
+    out+='}';
+    const auto fix=[&](const char* key,const Observation& x) {
+        j.key(key);
+        if(!x.valid() || (x.source!=Source::Estimate && x.received>now)) {out+="null";return;}
+        out+='{';
+        location(x.up);
+        j.put("source",x.source==Source::Estimate?"prediction":x.source==Source::Radio?"radio":
+            x.source==Source::Flash?"flash":"direct");
+        j.tick("epoch",x.measured);
+        j.tick("received",x.source==Source::Estimate?r.predicted:x.received);
+        j.put("uncertainty",x.uncertainty(now));
+        j.put("range",seaRange(here,x.up));
+        const auto frame=seaAxes(here);
+        const double angle=std::atan2(frame.east.dot(x.up),frame.north.dot(x.up))/rad;
+        j.put("bearing",angle<0.?angle+360.:angle);
+        out+='}';
+    };
+    fix("estimate",r.estimate);
+    fix("radio",r.radio);
+    fix("optical",r.optical);
+    fix("best",r.latest(now));
+    out+='}';
+}
+
 void writeSea(Json& j,const Flight& f) {
     auto& out=j.out;
     const auto& s=f.sea;
@@ -521,6 +567,7 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     }
     s+="]}";
     writeSea(j,f);
+    writeRecovery(j,f);
     // Keep local weather at the launch site after the vehicle moves away.
     const auto point=site.up*(data::radius+data::deck+8.);
     j.put("padWind",site.local(windAt(point,f.world(),f.options.wind)));

@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Vessel deployment and first contact
+
+Q04, Q06, Q07, Q09, Q16, Q20, Q22, Q24, Q37 and Q40. The short sea flight placed the ship 1.8 km south of forecast. Optical contact at +3.0 s and radio at +3.45 s survived a power cut between them. Separate outages, no receiver, rewind, restore, switch guards and charge accounting passed focused Clang and pilot checks. A missed search fails after ten exercise minutes. Corrected an immediate vessel reversal. Interactive response and full clients remain open during quiet hours. [Verification](documentation/m2-beacon.md).
+
 ## 2026-12-27 · M2 · Choosing and flying a return window
 
 Q04, Q06, Q07, Q09, Q16, Q19, Q20, Q22, Q24, Q26 and Q40. The forecast from certification yields a candidate at MET 70.90 h over the Arabian Sea. Halving its integration step preserved ignition tick 5053356. The separate timed short flight missed the forecast by 875 m and 0.55 s. Checked explicit consent, disarm, power loss, stale location, accelerated approach, saves and replay. Compared entry duration across eight bank angles and lighting against NOAA. The continuous long flight is still untested until after quiet hours, along with matched full builds and client work. [Verification](documentation/m2-window.md).

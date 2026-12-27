@@ -45,6 +45,10 @@ CONFIG = {
         'cooling_max': 'W', 'scrub_tau': 's',
         'o2_supply': 'kg/s', 'vapour_sink': 'kg/s',
         'warning_gas': ('Pa', 4)},
+    'recovery': {
+        'exercise_site':('deg',2),'ship_scale':('m',3),'ship_speed':'m/s','station_offset':'m',
+        'aid_load':('W',2),'aid_period':('s',5),'aid_heights':('m',2),'aid_ranges':('m',2),
+        'fix_error':'m','optical_error':'1','fix_growth':'m/s','contact_grace':('s',2)},
     'water': {
         'hull_z': ('m',19), 'hull_r': ('m',19), 'salt_water': 'kg/m3',
         'wave_period': ('s',3), 'wave_amplitude': ('m',3), 'wave_heading': ('deg',3),
@@ -200,6 +204,12 @@ def resolve(root):
     require(out['return_drift']<out['return_radius'], 'mission.return_radius', 'outside search region')
     require(abs(out['return_site'][0])<=math.pi/2, 'mission.return_site', 'invalid latitude')
     require((out['return_prepare']*20.).is_integer(), 'mission.return_prepare','expected 20 Hz lead time')
+    require(abs(out['exercise_site'][0])<=math.pi/2, 'recovery.exercise_site', 'invalid latitude')
+    delay,interval,flash,width,receiver = out['aid_period']
+    require(width<flash and receiver<interval and flash>=1 and all((x*20.).is_integer()
+            for x in out['aid_period']), 'recovery.aid_period', 'invalid beacon timing')
+    require(out['contact_grace'][0]>delay and out['contact_grace'][1]>out['contact_grace'][0],
+            'recovery.contact_grace', 'invalid search times')
     heel = out['heel_limits']
     require(heel[0]<heel[1]<heel[2], 'water.heel_limits','invalid tilt sequence')
     require(out['float_auto'][0]<out['float_auto'][1], 'water.float_auto','invalid backup sequence')

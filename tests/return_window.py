@@ -62,10 +62,19 @@ def selection(exe, restore):
     assert not booked['home']['canPlan'] and booked['home']['plan'] is None
     assert booked['home']['window']['consent']==str(ARM)
     assert saved==booked and booked['home']==later['home']
+    assert proposed['recovery']['estimate'] is None
+    ship = booked['recovery']['ship']
+    assert ship['assigned'] and ship['start']==str(ARM) and int(ship['stop'])<int(w['plan']['at'])
+    assert booked['recovery']['estimate']['epoch']==str(round(w['when']*20))
+    assert later['recovery']['ship']['speed']>0
     for field in ('r','v','q','mass','habitat','steering','parts'):
         assert before[field]==proposed[field]==booked[field]
     assert cancelled['home']['window']['cancelled']=='177000'
     assert cancelled['home']['canPlan'] and not cancelled['home']['window']['pending']
+    for state in (cancelled, early):
+        assert not state['recovery']['ship']['assigned'] and state['recovery']['estimate'] is None
+        assert state['recovery']['ship']['up']==later['recovery']['ship']['up']
+        assert state['recovery']['ship']['speed']==later['recovery']['ship']['speed']
     alternate = review(early)
     assert alternate['early'] and alternate['when']<w['when'] and alternate['consent'] is None
     assert not rows[-3]['state']['home']['window']

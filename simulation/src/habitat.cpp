@@ -98,6 +98,12 @@ void Habitat::set(Device d,bool on) {
     caution();
 }
 
+void Habitat::setAidLoad(double watts) {
+    aidW=watts;
+    power(externalFeed,0);
+    caution();
+}
+
 void Habitat::collect(const HabitatInput& env,double dt) {
     light=illumination(env.position,env.sun);
     availableW=supplyW=incidence=0;
@@ -124,7 +130,7 @@ void Habitat::collect(const HabitatInput& env,double dt) {
 void Habitat::power(bool ground,double dt) {
     externalFeed=ground;
     const auto& watts=data::loads;
-    const double request=watts[0]+enabled(OxygenDevice)*watts[1]+enabled(ScrubDevice)*watts[2]+
+    const double request=aidW+watts[0]+enabled(OxygenDevice)*watts[1]+enabled(ScrubDevice)*watts[2]+
         enabled(CoolingDevice)*watts[3]+enabled(RadioDevice)*watts[4]+enabled(ScienceDevice)*watts[5];
     const double chargeEfficiency=data::conversion[0], drawEfficiency=data::conversion[1];
     auto& energy=usingReserve?cabinJ:serviceJ;

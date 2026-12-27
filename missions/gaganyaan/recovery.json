@@ -1,0 +1,21 @@
+{
+  "id": "recovery",
+  "schema": 1,
+  "revision": 1,
+  "reviewed": "2026-12-27",
+  "applies": "gaganyaan.rehearsal.01",
+  "fields": {
+    "exercise_site": {"value":[5.02,56.37],"unit":"deg","range":[-180,180],"basis":"illustrative","sources":["G01","G11"],"note":"Alternate instructor rehearsal station. Select before countdown for the short nearby-water exercise."},
+    "ship_scale": {"value":[173.74,30.48,6.71],"unit":"m","range":[1,220],"basis":"estimated","sources":["G11","G94","G95"],"note":"Historical Austin-class length, beam and draft as a scale analogue for the rehearsal vessel."},
+    "ship_speed": {"value":6,"unit":"m/s","range":[1,12],"basis":"illustrative","sources":["G11","G94"],"note":"Transit speed for advance positioning in open water, about twelve knots."},
+    "station_offset": {"value":1800,"unit":"m","range":[500,8000],"basis":"illustrative","sources":["G11","G91"],"note":"Standby displacement south of the approved prediction before descent. This is a gameplay assumption."},
+    "aid_load": {"value":[18,12],"unit":"W","range":[1,80],"basis":"illustrative","sources":["G91","H02"],"note":"Time-averaged consumption including electronics for the location transmitter and visible beacon."},
+    "aid_period": {"value":[3,4,2,0.15,0.45],"unit":"s","range":[0.05,30],"basis":"illustrative","sources":["G91","H02"],"note":"Enable delay, position interval, flash interval, lit duration and receiver processing delay. The light duty cycle is low."},
+    "aid_heights": {"value":[18,2.6],"unit":"m","range":[0.5,40],"basis":"estimated","sources":["G11","G91","G94"],"note":"Approximate ship receiver height over water and beacon height above capsule centre."},
+    "aid_ranges": {"value":[12000,3200],"unit":"m","range":[500,30000],"basis":"illustrative","sources":["G11","G91"],"note":"Simplified open-sea limits for local position reports and optical sightings in the baseline weather."},
+    "contact_grace": {"value":[60,600],"unit":"s","range":[10,1800],"basis":"illustrative","sources":["G11","G93"],"note":"Overdue signal caution and missed rendezvous exercise limit before any acquisition."},
+    "fix_error": {"value":20,"unit":"m","range":[1,200],"basis":"illustrative","sources":["G91","G92"],"note":"Chosen horizontal error bound for the dual-source position aid. This does not reproduce a specific receiver distribution."},
+    "optical_error": {"value":0.05,"unit":"1","range":[0.01,0.4],"basis":"illustrative","sources":["G11","G91"],"note":"Fraction of distance for a cautious visual range and bearing observation."},
+    "fix_growth": {"value":1.5,"unit":"m/s","range":[0.1,8],"basis":"illustrative","sources":["G11","G93"],"note":"Position uncertainty growth from the time of observation, allowing for surface drift."}
+  }
+}

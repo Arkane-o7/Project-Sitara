@@ -110,6 +110,7 @@ bool Flight::cancelReturn() {
     if (home.armed<0 || phase!=Phase::Orbit) return false;
     if(schedule.pending()) {
         schedule.cancelled=tick;
+        rescue.withdraw();
         mark("window-cancelled",module);
     }
     home=ReturnState{};
@@ -140,6 +141,7 @@ bool Flight::commitReturn() {
         steering.exposure=0;
     }
     transition(Phase::Deboost,"deboost-start",bit(SM),p.dv);
+    if(schedule.fired<0) stationShip(p);
     return true;
 }
 bool Flight::checkDeboost() {

@@ -21,6 +21,7 @@ struct Habitat {
     // respective modules after disconnection. No transfer at separation.
     double serviceJ{data::service_energy}, cabinJ{data::cabin_energy};
     double generated{}, external{}, used{}, curtailed{}, losses{};
+    double aidW{};
     double availableW{}, supplyW{}, demandW{}, drawnW{}, batteryW{};
     double deployed{}, hinge{}, incidence{}, light{1.};
     // kg of gas, water, captured mass and cumulative consumption.
@@ -36,6 +37,7 @@ struct Habitat {
     bool enabled(Device d) const { return (switches&d)!=0; }
     bool radioLive() const { return enabled(RadioDevice) && powered; }
     void set(Device d,bool on);
+    void setAidLoad(double watts);
     void acknowledge() { acknowledged=warnings; }
     double o2Bottles() const { return serviceO2+cabinO2; }
     double availableO2() const { return cabinO2+(onService?serviceO2:0.); }
