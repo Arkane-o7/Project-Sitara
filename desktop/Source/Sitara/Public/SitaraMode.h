@@ -187,6 +187,7 @@ private:
     TArray<FString> CameraPlan;
     void ExerciseCamera();
     bool bEscapeProof=false;
+    bool bInlandProof=false;
     void ExerciseEscape();
     bool bTitleProof=false;
     void ExerciseTitle();
@@ -207,6 +208,7 @@ private:
     bool ReplayInput(APlayerController* PC,float Seconds);
     void SetReplayMouse(bool Enable);
     void SeekReplay(int64 Target,bool bJump);
+    uint32 NextBranchId() const;
     void ForkReplay();
     void PlayReplay(double Seconds);
     bool bResetReceiver=false;

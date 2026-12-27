@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Save a failed pad escape and return to the hold before firing. Both development clients now show capsule centre height over local terrain at impact. [Review](documentation/m2-inland.md).
+
 - The escape now lights the actual bells and casts warm light. Wind carries the smoke. The microphone follows the sound of the departing tower. [Review](documentation/m2-escape-light.md).
 
 - The pad escape now unfolds four grid fins and paired dampers from live flight poses. The physical model changed and requires matching recordings. [Review](documentation/m2-grids.md).

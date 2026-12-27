@@ -81,3 +81,21 @@ si_session* si_branch(const si_session* s,int64_t tick,uint32_t branch) {
         return fork.release();
     } catch (...) { return nullptr; }
 }
+
+si_session* si_revisit_escape(const si_session* s,uint32_t branch) {
+    if(!s || s->playback || !branch || s->branch==branch)return nullptr;
+    const auto index=s->escapeCommand();
+    if(index==s->log.size())return nullptr;
+    try {
+        const auto& fire=s->log[index];
+        const std::vector<Command> prefix(s->log.begin(),s->log.begin()+index);
+        auto fork=std::make_unique<si_session>(s->state.flight.seed,s->run,branch);
+        // A stored snapshot at the same tick could already include
+        // ignition. Replay the bounded pad history from its initial seed.
+        if(!fork->seekFrom(prefix,{},fire.issued) || !fork->state.flight.canEscape())return nullptr;
+        if(!fork->state.flight.held &&
+           si_send(fork.get(),fire.issued,fire.sequence,fire.actor,SI_RANGE,SI_HOLD,0.)!=SI_OK)
+            return nullptr;
+        return fork.release();
+    } catch (...) {return nullptr;}
+}

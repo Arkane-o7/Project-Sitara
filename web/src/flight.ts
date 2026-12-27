@@ -487,10 +487,27 @@ async function start(){
   }
   $('#endReview').onclick=review
   $('#fork').onclick=branchPanel
+  function revisit(){
+    open('Return to the escape decision?')
+    paragraph('The failed flight will stay on this device. The new branch will hold the count before the escape motors fire. The same wind and vehicle conditions will apply.')
+    option('Save flight and return to hold',()=>queue(async()=>{
+      const recording=(await pilot.run('save')).save
+      if(!recording)throw Error('Could not preserve the original flight')
+      await pilot.run('revisit '+secureParent(recording))
+      close()
+      display=true
+      setCamera('chase')
+      previous=performance.now()
+      draw()
+      notice('Count on hold. Release the hold to launch, or open Pad escape to review the decision.')
+    }),true)
+    option('Cancel',log).focus()
+  }
   function log(){
     open('Flight log')
     const f=pilot.state
     option('Replay this flight',review)
+    if(f.escape?.canRevisit&&!replay.active)option('Return to the escape decision',revisit)
     if(f.releaseTick!==null) {
       const certified=pilot.events.some(e=>e.kind==='orbit-certified')
       const recovery=f.phase==='recovered'

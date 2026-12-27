@@ -69,6 +69,7 @@ struct si_session {
     std::uint32_t run, branch;
     si_session(std::uint32_t seed,std::uint32_t run,std::uint32_t branch=1);
     int send(sitara::Command command);
+    std::size_t escapeCommand() const;
     sitara::Tick advance(sitara::Tick limit,std::uint32_t stop);
     bool seekFrom(const std::vector<sitara::Command>& input,
                   const std::deque<sitara::Checkpoint>& snapshots,sitara::Tick tick);

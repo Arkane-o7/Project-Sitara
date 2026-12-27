@@ -114,6 +114,10 @@ SI_EXPORT void si_load_close(si_loader* job);
 SI_EXPORT si_session* si_replay_open(const si_session* source,int64_t tick);
 SI_EXPORT int si_seek(si_session* cursor,int64_t tick);
 SI_EXPORT si_session* si_branch(const si_session* s,int64_t tick,uint32_t branch);
+// Reopen a failed flight immediately before a player's escape command.
+// Earlier decisions on its tick survive. If the count was running, log a
+// hold in the new branch. Returns an independent handle or null.
+SI_EXPORT si_session* si_revisit_escape(const si_session* s,uint32_t branch);
 
 #ifdef __cplusplus
 }

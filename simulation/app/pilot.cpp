@@ -122,8 +122,8 @@ struct Pilot {
         }
         if (verb=="advance" && args.parse(tick,id))
             return si_advance(s,tick,id)<0 ? SI_INVALID : SI_OK;
-        if (verb=="branch" && args.parse(tick,id)) {
-            auto* next=si_branch(s,tick,id);
+        if ((verb=="branch" && args.parse(tick,id)) || (verb=="revisit" && args.parse(id))) {
+            auto* next=verb=="branch"?si_branch(s,tick,id):si_revisit_escape(s,id);
             if (!next) return SI_INVALID;
             active.reset(next);
             original.reset();

@@ -505,6 +505,19 @@ si_session::si_session(std::uint32_t seed,std::uint32_t runId,std::uint32_t bran
     state.control.acquire(state.flight,state.access);
 }
 
+std::size_t si_session::escapeCommand() const {
+    const auto& f=state.flight;
+    if(f.phase!=Phase::Failed || !f.escape.active())return log.size();
+    // Scheduled commands have their own issuance time. A command already
+    // pending at this decision must never be silently removed from the log.
+    for(std::size_t i=0;i<log.size();++i) {
+        const auto& c=log[i];
+        if(c.action==SI_ESCAPE && c.value==2 && c.issued==f.escape.fired && c.at==c.issued)
+            return i;
+    }
+    return log.size();
+}
+
 void si_session::protect(Tick tick,Phase previous) {
     if(edgeCount==edges.size()) {
         std::move(edges.begin()+1,edges.end(),edges.begin());

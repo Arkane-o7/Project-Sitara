@@ -63,9 +63,25 @@ def alt(exe):
     # should reach land. Restoring just before the command allows a launch.
     nominal = ['cmd 0 1 1 1 1 0', 'cmd 0 2 1 1 2 0', 'cmd 0 3 1 3 3 0',
                'advance 1060 0', 'cmd 1060 4 1 3 4 0']
+    # No prior hold. Record a hold at the decision tick in the new
+    # branch. Invalid commands and IDs must leave the recording intact.
+    without = [(c, 0) for c in nominal[:-1]] + [
+        ('revisit 2', 1), ('cmd 1060 4 1 1 48 2', 0), ('advance 9020 0', 0),
+        ('revisit 0', 1), ('revisit 1', 1), ('revisit 2', 0), ('revisit 3', 1)]
+    scheduled = [(c, 0) for c in nominal[:3]] + [
+        ('cmd 1060 4 1 1 48 2', 0), ('advance 9020 0', 0), ('revisit 2', 1)]
+    queued = probes(exe, scheduled)[-1]['state']
+    assert queued['cause']=='land-impact' and not queued['escape']['canRevisit']
+    answers = probes(exe, without)
+    assert answers[-5]['state']['cause'] == 'land-impact'
+    assert answers[-5]['state'] == answers[-4]['state'] == answers[-3]['state']
+    assert answers[-1]['state'] == answers[-2]['state']
     with connection(exe) as send:
         for cmd in nominal:
             send(cmd)
+        original = send('read')['state']
+        assert original['hold'] and not original['escape']['canRevisit']
+        assert answers[-2]['state'] == dict(original, branch=2)
         earlier = send('save')['save']
         send('cmd 1060 5 1 1 48 2')
         row = send('advance 9020 0')
@@ -74,6 +90,19 @@ def alt(exe):
         assert s['recovery']['first'] is None and s['rate'] == 0
         failed = send('save')['save']
         assert send('restore '+failed)['state'] == s
+        assert s['escape']['canRevisit'] and s['terrain']['surface']=='land'
+        assert send('seek '+s['tick'])['state']==s
+        assert send('live')['state']==s
+        decision = send('revisit 3')
+        assert decision['state'] == dict(original, branch=3)
+        assert decision['events'][-1]['kind'] == 'hold'
+        assert all(e['kind']!='escape-ignition' for e in decision['events'])
+        copy = send('save')['save']
+        assert send('restore '+copy)['state'] == decision['state']
+        send('cmd 1060 5 1 3 5 0')
+        released=send('advance 1200 0')['state']
+        assert released['phase']=='ascent' and released['firing']==3 and released['branch']==3
+        assert send('restore '+failed)['state']==s
         assert send('restore '+earlier)['state']['hold']
         send('cmd 1060 5 1 3 5 0')
         normal = send('advance 1200 0')['state']

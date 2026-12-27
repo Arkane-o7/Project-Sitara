@@ -112,15 +112,16 @@ export function instruments(f:Snapshot,globe:boolean,detached:number[]|null) {
   }else if(f.escape?.fired&&!globe&&f.rig.start===null){
     channels.splice(1,1,['Vertical',fixed(f.vertical,1),'m/s'],['Dynamic pressure',fixed(f.dynamic/1000,2),'kPa'],
       ['Proper load',fixed(f.proper/9.80665,2),'g'])
-  }else if(globe || ['transfer','qualifying','orbit','circularizing','failed'].includes(f.phase)){
-    channels.push(['Perigee',fixed(f.perigee/1000),'km'],['Apogee',f.apogee===null?'—':fixed(f.apogee/1000),'km'],
-      ['Inclination',f.inclination===null?'—':fixed(f.inclination*180/Math.PI,2),'°'],
-      ['Period',!f.period||f.intersects?'—':fixed(f.period/60,2),'min'])
-  }else if(f.rig.start!==null){
+  }else if(f.rig.start!==null&&(!globe||f.cause==='land-impact')){
+    if(f.terrain?.surface==='land')channels[0]=['Centre · terrain',fixed(f.terrain.height,2),'m']
     // Air-relative velocity plus wind is velocity over rotating Earth.
     const ground2=f.relative.reduce((a,v,i)=>a+(v+f.wind[i])**2,0)
     const horizontal=Math.sqrt(Math.max(0,ground2-f.vertical**2))
     channels.splice(1,1,['Vertical',fixed(f.vertical,2),'m/s'],['Ground',fixed(horizontal,2),'m/s'])
+  }else if(globe || ['transfer','qualifying','orbit','circularizing','failed'].includes(f.phase)){
+    channels.push(['Perigee',fixed(f.perigee/1000),'km'],['Apogee',f.apogee===null?'—':fixed(f.apogee/1000),'km'],
+      ['Inclination',f.inclination===null?'—':fixed(f.inclination*180/Math.PI,2),'°'],
+      ['Period',!f.period||f.intersects?'—':fixed(f.period/60,2),'min'])
   }else if(f.phase==='ascent'){
     channels.push(['Dynamic pressure',fixed(f.dynamic/1000,2),'kPa'],['Proper load',fixed(f.proper/9.80665,2),'g'])
   } else channels.push(['Stack mass',fixed(f.mass/1000),'t'])

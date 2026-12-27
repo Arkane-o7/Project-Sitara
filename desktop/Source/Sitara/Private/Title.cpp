@@ -594,14 +594,24 @@ void ASitaraMode::ExerciseEscape() {
         {89184},{89184,EKeys::F6}
     };
     static_assert(UE_ARRAY_COUNT(Plan)==38);
+    // Begin a normal count without the offshore exercise wind. Cancel a
+    // first retry, branch, launch, then recover the original failed flight.
+    const FPoint Inland[]={
+        {0},{0,EKeys::Enter},{0,EKeys::Enter},{0,EKeys::Enter},{0,EKeys::Enter},
+        {1060},{1060,EKeys::H},{1060,EKeys::N},{1060,EKeys::Enter},{1060,EKeys::Enter},
+        {1060,EKeys::N},{4760},{4765},{4765,EKeys::F6},{4765,EKeys::R},
+        {4765,EKeys::BackSpace},{4765,EKeys::Gamepad_FaceButton_Top},{1060,EKeys::Enter},
+        {1060,EKeys::H},{1200},{1200,EKeys::F9},{4765,EKeys::Enter}
+    };
+    static_assert(UE_ARRAY_COUNT(Inland)==22);
     constexpr int Frames=21;
     const int I=ProbeFrame/Frames,K=ProbeFrame%Frames;
-    if (I>=UE_ARRAY_COUNT(Plan)) {
-        UE_LOG(LogTemp,Display,TEXT("SITARA escape complete"));
+    if (I>=(bInlandProof?UE_ARRAY_COUNT(Inland):UE_ARRAY_COUNT(Plan))) {
+        UE_LOG(LogTemp,Display,TEXT("SITARA %s complete"),bInlandProof?TEXT("inland"):TEXT("escape"));
         FPlatformMisc::RequestExit(false);
         return;
     }
-    const auto& Step=Plan[I];
+    const auto& Step=bInlandProof?Inland[I]:Plan[I];
     if (Step.Input.IsValid() && (K==2 || K==3)) {
         const auto Device=IPlatformInputDeviceMapper::Get().GetDefaultInputDevice();
         PC->InputKey(FInputKeyEventArgs(Viewport->Viewport,Device,Step.Input,
@@ -610,7 +620,7 @@ void ASitaraMode::ExerciseEscape() {
     if (Title) TitleInput(.065);
     else Input(.05);
     if (K==9 && Title && Title->Loading) return;
-    if (I>=8 && K==9) {
+    if (I>=(bInlandProof?5:8) && K==9) {
         // Same player commands as the headless recovery. No state injection.
         if (si_tick(Session)<Step.Tick) si_advance(Session,Step.Tick,0);
         Sync();
@@ -620,7 +630,7 @@ void ASitaraMode::ExerciseEscape() {
             {79050,SI_WELL,1},{79266,SI_WELL,2},{82434,SI_WELL,4},{82434,SI_WELL,5},{82794,SI_WELL,6},
             {87539,SI_EXIT,1},{87644,SI_EXIT,2},{87684,SI_EXIT,4},{88184,SI_EXIT,3},{88684,SI_EXIT,5}
         };
-        for (const auto& C:Commands) if (C.At==Step.Tick && !Issue(C.Action,C.Value)) {
+        for (const auto& C:Commands) if (!bInlandProof && C.At==Step.Tick && !Issue(C.Action,C.Value)) {
             UE_LOG(LogTemp,Error,TEXT("SITARA escape recovery command rejected at %lld"),static_cast<long long>(Step.Tick));
             FPlatformMisc::RequestExit(false);
             return;
@@ -636,13 +646,14 @@ void ASitaraMode::ExerciseEscape() {
         Out->SetBoolField(TEXT("instruments"),bReturnDesk);
         ReportPanels(*Out,true);
         Out->SetBoolField(TEXT("menu"),Files.IsValid());
+        Out->SetNumberField(TEXT("report"),ReportPage());
         TArray<TSharedPtr<FJsonValue>> Events;
         if (!SitaraEvents::ReadAll(Session,Events)) { FPlatformMisc::RequestExit(false); return; }
         Out->SetArrayField(TEXT("events"),Events);
         FString Data;
         auto Writer=TJsonWriterFactory<TCHAR,TCondensedJsonPrintPolicy<TCHAR>>::Create(&Data);
         FJsonSerializer::Serialize(Out,Writer);
-        const auto File=FPaths::ProjectSavedDir()/FString::Printf(TEXT("Screenshots/escape-%02d"),I);
+        const auto File=FPaths::ProjectSavedDir()/FString::Printf(TEXT("Screenshots/%s-%02d"),bInlandProof?TEXT("inland"):TEXT("escape"),I);
         FFileHelper::SaveStringToFile(Data,*(File+TEXT(".json")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
         FScreenshotRequest::RequestScreenshot(File+TEXT(".png"),false,false);
         UE_LOG(LogTemp,Display,TEXT("SITARA escape=%d tick=%lld desk=%d"),I,static_cast<long long>(si_tick(Session)),int(bReturnDesk));

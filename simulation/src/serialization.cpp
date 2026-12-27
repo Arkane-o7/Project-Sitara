@@ -672,6 +672,7 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         const auto& e=f.escape;
         j.key("escape");s+='{';
         j.put("exercise",e.drill);
+        j.put("canRevisit",escapeCommand()!=log.size());
         j.put("available",f.canEscape() && !state.paused && state.access.ready());
         j.tick("fired",e.fired);
         j.tick("liftoff",e.departed);

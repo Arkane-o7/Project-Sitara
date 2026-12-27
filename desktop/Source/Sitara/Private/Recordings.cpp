@@ -38,7 +38,7 @@ bool ReadBytes(const FString& File,TArray<uint8>& Bytes) {
 }
 
 struct FSitaraFiles {
-    enum class EPage { Menu, Load, Restart, HighArc, Report };
+    enum class EPage { Menu, Load, Restart, HighArc, Report, Revisit };
     EPage Page=EPage::Menu;
     int Choice=0;
     FString Status;
@@ -86,6 +86,7 @@ struct FSitaraFiles {
         switch(Page) {
             case EPage::Load: return TEXT("load");
             case EPage::Report: return TEXT("report");
+            case EPage::Revisit: return TEXT("revisit");
             case EPage::Restart: return TEXT("restart");
             case EPage::HighArc: return TEXT("exercise");
             default: return TEXT("menu");
@@ -254,7 +255,15 @@ bool ASitaraMode::FileInput(APlayerController* PC) {
     }
     if (Hit(EKeys::Escape) || Hit(EKeys::Gamepad_FaceButton_Right) || Hit(EKeys::BackSpace)) {
         if (Menu.Page==Page::Menu || Menu.Page==Page::Load) Files.Reset();
+        else if (Menu.Page==Page::Revisit) {Menu.Page=Page::Report;Menu.Status.Reset();}
         else Menu=FSitaraFiles{};
+        return true;
+    }
+    if (Menu.Page==Page::Report && Menu.Offset<0 && (Hit(EKeys::R)||Hit(EKeys::Gamepad_FaceButton_Top))
+        && State->HasTypedField<EJson::Object>(TEXT("escape"))
+        && State->GetObjectField(TEXT("escape"))->GetBoolField(TEXT("canRevisit"))) {
+        Menu.Page=Page::Revisit;
+        Menu.Status.Reset();
         return true;
     }
     const bool Up=Hit(EKeys::Up)||Hit(EKeys::Gamepad_DPad_Up);
@@ -304,6 +313,13 @@ bool ASitaraMode::FileInput(APlayerController* PC) {
         if (Result!=SI_OK) {Menu.Status=UTF8_TO_TCHAR(si_message(Result));return true;}
         // The core swaps in a fully replayed candidate only after a successful read.
         ReplaceFlight(Session);
+        return true;
+    }
+    if (Menu.Page==Page::Revisit) {
+        auto* Child=si_revisit_escape(Session,NextBranchId());
+        if (!Child) {Menu.Status=TEXT("Could not restore the hold. The flight is intact.");return true;}
+        if (!WriteRecording(Menu.Status)) {si_close(Child);return true;}
+        ReplaceFlight(Child);
         return true;
     }
     auto* Fresh=NewFlight(1+uint32(State->GetNumberField(TEXT("run"))));
@@ -480,7 +496,9 @@ void ASitaraHUD::DrawFiles(ASitaraMode& Mode) {
             Text(407,338,FString::Printf(TEXT("Peak   %.2f kPa    /    %.2f g"),
                 F->GetNumberField(TEXT("peakQ"))*.001,F->GetNumberField(TEXT("peakG"))),Blue);
         }
-        if (Aborted) Text(30,386,TEXT("Pad escape    /    Estimated motor curves and clearance envelopes"),Blue);
+        if (Aborted && Escape->GetBoolField(TEXT("canRevisit")))
+            Text(30,386,TEXT("R  /  Y       Return to the escape decision"),Ice,1.1f);
+        else if (Aborted) Text(30,386,TEXT("Pad escape    /    Estimated motor curves and clearance envelopes"),Blue);
         else if (Cut) Text(30,386,FString::Printf(TEXT("TEST    /    Pitch bias %+.1f deg    /    Commanded upper cutoff at T+%.1f s"),
             F->GetNumberField(TEXT("pitchFaultDeg")),F->GetNumberField(TEXT("cutoff"))),Orange);
         else if (F->HasTypedField<EJson::Number>(TEXT("coastMin")))
@@ -498,6 +516,12 @@ void ASitaraHUD::DrawFiles(ASitaraMode& Mode) {
             Option(I,I-First,RecordName(Name),Name.Contains(Model)?TEXT(""):TEXT("Check"));
         }
         Text(30,364,TEXT("Opening a recording replaces your unsaved flight. F5 saves it first."),Orange);
+    } else if (PageNow==Page::Revisit) {
+        Text(28,61,TEXT("Return to the escape decision?"),Paper,1.7f);
+        Text(40,146,TEXT("Save this flight, then start a new branch just before the escape order."),Paper,1.04f);
+        Text(40,186,TEXT("The countdown will be on hold. The crew and wind settings carry over."),Blue);
+        Text(40,257,TEXT("H     Resume the count             N     Review the escape controls"),Ice);
+        Text(40,303,TEXT("F9    Open saved flights to revisit the original outcome."),Blue);
     } else {
         const bool Fault=PageNow==Page::HighArc;
         Text(28,61,Fault?TEXT("High arc exercise"):TEXT("Restart rehearsal?"),Paper,1.85f);
@@ -518,7 +542,9 @@ void ASitaraHUD::DrawFiles(ASitaraMode& Mode) {
     Rect(24,427,712,1,FLinearColor(.057,.104,.15));
     Text(30,445,PageNow==Page::Report?(Menu.Offset>=0?TEXT("Left   Summary          Up / Down   Page          Home   Latest          End   Earliest"):
         Menu.Log.IsEmpty()?TEXT("Enter   Return to flight             Backspace   Flight menu"):
-        TEXT("Right   Flight log            Enter   Return to flight            Backspace   Flight menu")):Confirm?TEXT("Enter   Start over             Backspace   Cancel"):
+        TEXT("Right   Flight log            Enter   Return to flight            Backspace   Flight menu")):
+        PageNow==Page::Revisit?TEXT("Enter   Save flight and return to hold             Backspace   Cancel"):
+        Confirm?TEXT("Enter   Start over             Backspace   Cancel"):
         TEXT("Up / Down   Choose            Enter   Select            U   Return to flight"),Paper);
 }
 

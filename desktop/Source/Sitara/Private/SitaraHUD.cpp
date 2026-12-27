@@ -307,8 +307,13 @@ void ASitaraHUD::DrawHUD()
         Text(185,FString::Printf(TEXT("Range rate     %+.1f m/s"),RangeRate),White);
     }
     else {
-        Text(110,FString::Printf(TEXT("ALT     %8.3f km   sphere"),Data->GetNumberField(TEXT("altitude"))/1000),White);
-        if (Data->GetObjectField(TEXT("rig"))->HasTypedField<EJson::String>(TEXT("start"))) {
+        const bool Suspended=Data->GetObjectField(TEXT("rig"))->HasTypedField<EJson::String>(TEXT("start"));
+        const auto Terrain=Suspended && Data->HasTypedField<EJson::Object>(TEXT("terrain"))?
+            Data->GetObjectField(TEXT("terrain")):nullptr;
+        if (Terrain && Terrain->GetStringField(TEXT("surface"))==TEXT("land"))
+            Text(110,FString::Printf(TEXT("Centre above terrain   %.2f m"),Terrain->GetNumberField(TEXT("height"))),White);
+        else Text(110,FString::Printf(TEXT("ALT     %8.3f km   sphere"),Data->GetNumberField(TEXT("altitude"))/1000),White);
+        if (Suspended) {
             const auto& Relative=Data->GetArrayField(TEXT("relative"));
             const auto& Wind=Data->GetArrayField(TEXT("wind"));
             const double Vertical=Data->GetNumberField(TEXT("vertical"));

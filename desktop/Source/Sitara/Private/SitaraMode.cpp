@@ -196,7 +196,8 @@ void ASitaraMode::StartPlay()
     bDirected=FParse::Param(Args,TEXT("SitaraDirected")) && !bOnFoot && !bShowRig;
     bRescueProof=!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraRescueTest"));
     bDescentProof=bRescueProof || (!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraDescentTest")));
-    bEscapeProof=!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraEscapeTest"));
+    bInlandProof=!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraInlandTest"));
+    bEscapeProof=bInlandProof || (!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraEscapeTest")));
     bTitleProof=bEscapeProof || (!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraTitleTest")));
     const bool Testing=bCameraProof || bProbe || bStudyProof || bKeys || bWalkProof || bSurvey || bDeskProof ||
         bSoundProof || bTrackProof || bMapProof || bLaunchProof || !TestLibrary.IsEmpty();

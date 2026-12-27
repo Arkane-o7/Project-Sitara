@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Revisit the escape decision
+
+Q01, Q03, Q04, Q09, Q10, Q16, Q20, Q24, Q34, Q36, Q37, Q39 and Q40. Both Mac presets and all four Chrome layouts reached the ordinary inland contact, canceled a retry, launched a new branch and restored all 65 original events. Native 75/75, WebAssembly 74/74, water recovery and replay passed. Confirmed a separate tower intersection in both canopy meshes. Registration remains open. [Verification](documentation/m2-inland.md).
+
 ## 2026-12-27 · M2 · Moving jets, microphone paths and twilight
 
 Q02, Q03, Q04, Q06, Q08, Q09, Q11, Q16, Q20, Q22, Q24, Q34, Q36, Q37, Q39 and Q40. All 13 outlets follow the live bodies. Corrected the silent upper pulse, interrupted wake, shadowed shroud and a subsequent overexposure. Logged 845 effect samples per tier. Native 75/75, WASM 74/74, matching abort tapes and 35 live states in both Mac profiles. Four Chrome layouts, Mac sound, browser worklets, replay and the ordinary launch regression passed. Particle brightness and acoustic levels remain estimates. [Verification](documentation/m2-escape-light.md).

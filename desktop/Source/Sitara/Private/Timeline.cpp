@@ -165,10 +165,7 @@ void ASitaraMode::PlayReplay(double Seconds) {
     }
 }
 
-void ASitaraMode::ForkReplay() {
-    auto& R=*Replay;
-    const int Action=R.Prompt;
-    R.Prompt=0;
+uint32 ASitaraMode::NextBranchId() const {
     TArray<FString> Names;
     IFileManager::Get().FindFiles(Names,*(FlightFolder()/TEXT("*.sitara")),true,false);
     uint32 Branch=uint32(State->GetNumberField(TEXT("branch")));
@@ -178,7 +175,15 @@ void ASitaraMode::ForkReplay() {
         if (Fields.Num()==6 && Fields[3].IsNumeric())
             Branch=FMath::Max(Branch,uint32(FCString::Atoi64(*Fields[3])));
     }
-    auto* Child=si_branch(Session,si_tick(Session),Branch+1);
+    return Branch+1;
+}
+
+void ASitaraMode::ForkReplay() {
+    auto& R=*Replay;
+    const int Action=R.Prompt;
+    R.Prompt=0;
+    const uint32 Branch=NextBranchId();
+    auto* Child=si_branch(Session,si_tick(Session),Branch);
     if (!Child) {R.Message=TEXT("Could not create a branch. The original is intact.");return;}
     if (Action==2 && si_send(Child,si_tick(Child),uint32(State->GetNumberField(TEXT("sequence")))+1,
             SI_INSTRUCTOR,SI_UPPER,SI_CUTOFF,550)!=SI_OK) {
@@ -192,7 +197,7 @@ void ASitaraMode::ForkReplay() {
     }
     CloseReplay();
     ReplaceFlight(Child);
-    UE_LOG(LogTemp,Display,TEXT("SITARA preserved parent and opened branch %u"),Branch+1);
+    UE_LOG(LogTemp,Display,TEXT("SITARA preserved parent and opened branch %u"),Branch);
 }
 
 bool ASitaraMode::ReplayInput(APlayerController* PC,float Seconds) {

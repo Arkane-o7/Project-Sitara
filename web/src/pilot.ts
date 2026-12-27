@@ -61,7 +61,7 @@ type RigNode={r:V3;landed:boolean}
 type Chute=Partial<RigNode>&{index:number;anchor?:V3;fill:number;released:string|null;stage:string}
 export interface Snapshot extends Rigid {
   rig:{start:string|null;pilots:string|null;cover:RigNode|null;canopies:Chute[]}
-  terrain:{surface:'land'|'ocean';nearShore:boolean}|null
+  terrain:{surface:'land'|'ocean';nearShore:boolean;level:number;height:number}|null
   recovery:{ship:{up:V3};well:{start:string|null;depth:number;width:number;height:number;length:number;gate:number};tow:{fill:number}
     boat:{motion:{up:V3;heading:V3;speed:number;surge:number;trimDeg:number;heave:number}|null};view:RecoveryView|null}|null
   sea:{touch:string|null;solved:boolean;swell:number;strike:{world:number;normal:number}|null
@@ -69,7 +69,7 @@ export interface Snapshot extends Rigid {
       floats?:{centre:V3;radius:number;fill:number;stuck:boolean;index:number}[]}|null}
   returnDesk:ReturnDesk|null
   escape?:{
-    exercise:boolean;available:boolean;fired:string|null;liftoff:string|null
+    exercise:boolean;available:boolean;canRevisit:boolean;fired:string|null;liftoff:string|null
     trail:number[];gridArea:number;panels:Habitat['wings']
     serviceClear:string|null;shroudClear:string|null;grids:number
     supportSeconds:number|null;peakAltitude:number|null;peakLoad:number|null
@@ -150,7 +150,7 @@ export class Pilot {
         const instruction=/^(cmd|advance) /.test(text)?'protect '+text:text
         this.worker.postMessage({id,line:instruction,native:this.native,mapBody:this.mapBody})
       })
-      const seek=/^(reset|restore|adopt|branch|seek|live)\b/.test(text) && !reply.result
+      const seek=/^(reset|restore|adopt|branch|revisit|seek|live)\b/.test(text) && !reply.result
       if(seek)this.events=[]
       if(reply.state.schema!==1 || reply.state.returnDesk===undefined || typeof reply.state.steering?.active!=='boolean' || !Array.isArray(reply.state.network?.stations) || !Number.isInteger(reply.state.habitat?.switches) || !Number.isFinite(reply.state.habitat.co2Pa) || !Array.isArray(reply.state.range?.plot) || !Array.isArray(reply.state.soundPath) || reply.state.padWind?.length!==3 || !Number.isFinite(reply.state.padSound) || !Number.isFinite(reply.state.umbilical) || !Number.isFinite(reply.state.plug) || reply.state.frame!=='ECI-epoch' ||
          this.events.length+reply.events.length!==reply.state.events) throw Error('Incompatible flight data or missing event')
