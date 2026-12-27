@@ -176,7 +176,17 @@ void ASitaraMode::StartPlay()
     bTitleProof=!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraTitleTest"));
     const bool Testing=bCameraProof || bProbe || bStudyProof || bKeys || bWalkProof || bSurvey || bDeskProof ||
         bSoundProof || bTrackProof || bMapProof || bLaunchProof || !TestLibrary.IsEmpty();
-    if (FParse::Param(Args,TEXT("SitaraStudy"))) ToggleStudy();
+    int32 Cadence=0;
+    if (!TestLibrary.IsEmpty() && FParse::Value(Args,TEXT("SitaraDemo="),Cadence)) {
+        if (!StartDemo(Cadence)) {
+            UE_LOG(LogTemp,Error,TEXT("SITARA invalid demonstration"));
+            FPlatformMisc::RequestExit(false);
+            return;
+        }
+        OpenTitle(false);
+        if (auto* Viewport=World->GetGameViewport()) Viewport->SetIgnoreInput(true);
+    }
+    else if (FParse::Param(Args,TEXT("SitaraStudy"))) ToggleStudy();
     else if (bTitleProof || (!Testing && !bShowRig && !bOnFoot && !FParse::Param(Args,TEXT("SitaraPad"))))
         OpenTitle(false);
     Present();
@@ -525,6 +535,14 @@ void ASitaraMode::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     if (!Session || !State) return;
+    if (Demo) {
+        DemoFrame();
+        // These unattended runs send all prescribed keys to the controller.
+        // Opening a menu resets the viewport input mode. Keep unrelated OS
+        // input out of this test library, including after each transition.
+        if (auto* Viewport=GetWorld()->GetGameViewport()) Viewport->SetIgnoreInput(true);
+        return;
+    }
     if (bCameraProof) { ExerciseCamera(); return; }
     if (bTitleProof) { ExerciseTitle(); return; }
     if (Title) { TitleInput(DeltaSeconds); Present(); return; }
@@ -540,16 +558,23 @@ void ASitaraMode::Tick(float DeltaSeconds)
     if (bKeys) ExerciseControls();
     if (bDeskProof) {ExerciseDesk(); DeltaSeconds=.05f;}
     if (bWalkProof) { ExerciseRoute(); DeltaSeconds=.05f; }
+    StepFlight(DeltaSeconds);
+}
+
+void ASitaraMode::StepFlight(float DeltaSeconds,int64 Limit,double* TimeSpent)
+{
     const bool WasBrowsing=Files.IsValid() || Replay.IsValid();
     Input(DeltaSeconds);
     if (Replay && !Study) PlayReplay(DeltaSeconds);
     if (Files || Replay || WasBrowsing) { Present(); return; }
     const double Rate=State->GetNumberField(TEXT("rate"));
     if (Rate>0) Budget+=DeltaSeconds;
-    if (Budget*Rate*20>=1) {
+    if (Budget*Rate*20>=1 && si_tick(Session)<Limit) {
         const int64 Now=si_tick(Session);
         const int64 Steps=FMath::Min<int64>(1200,FMath::FloorToInt64(Budget*Rate*20));
-        const int64 End=si_advance(Session,Now+Steps,SI_STOP_EVENT|SI_STOP_RATE);
+        const double Begin=TimeSpent?FPlatformTime::Seconds():0.;
+        const int64 End=si_advance(Session,FMath::Min(Limit,Now+Steps),SI_STOP_EVENT|SI_STOP_RATE);
+        if (TimeSpent) *TimeSpent+=(FPlatformTime::Seconds()-Begin)*1000.;
         if (End>=Now) Budget=FMath::Max(0.,Budget-(End-Now)/(Rate*20));
         else Feedback=TEXT("Recording time limit reached");
         Sync();

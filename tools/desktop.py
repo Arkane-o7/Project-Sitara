@@ -37,6 +37,10 @@ def main():
     parser.add_argument("--size",default="1280x720",help="window size, e.g. 1920x1080")
     parser.add_argument("--camera-test",action="store_true",help="measure tracking on both sides of every release")
     parser.add_argument("--directed",action="store_true",help="use the optional camera director")
+    parser.add_argument("--offscreen",action="store_true",help="render unattended tests without a desktop window or display present")
+    parser.add_argument("--demo",choices=("visit","manual","hold","arc"),help="run an M1 controller demonstration in isolation")
+    parser.add_argument("--cadence",type=int,choices=(30,60,144),help="fixed input clock in Hz, independent of measured frame time")
+    parser.add_argument("--measure",type=int,choices=(1,2,3),help="time a demonstration without requesting screenshots")
     parser.add_argument("--title-test",action="store_true",help="exercise title navigation, inspecting and resuming")
     parser.add_argument("--replay-test",action="store_true",help="review the ascent, inspect at separation and fly a different outcome")
     parser.add_argument("--files-test",action="store_true",help="check recording, restart and restore in an isolated test library")
@@ -92,6 +96,16 @@ def main():
         out=OUT/("launch-low" if args.low else "launch")
     if args.sound:
         out=OUT/("sound-low" if args.low else "sound")
+    if (args.measure or args.cadence or args.offscreen) and not args.demo:
+        parser.error("Select a --demo for cadence, offscreen or measurement.")
+    if args.demo:
+        if any((args.pad,args.walk,args.rig,args.study,args.directed,args.camera_test,args.probe,args.keys,
+                args.title_test,args.inspect,args.route,args.cabin,args.control,args.replay_test,args.track,
+                args.map_test,args.files_test,args.sound,args.survey,args.launch,args.build,args.materials)):
+            parser.error("Run each demonstration separately from other tests.")
+        cadence=args.cadence or (60 if args.demo in ('manual','hold') else 30)
+        mode_name="run"+str(args.measure) if args.measure else "proof"
+        out=OUT/f"{args.demo}-{cadence}-{'low' if args.low else 'high'}-{args.size}-{mode_name}"
     if args.packaged:
         if args.build or args.materials:parser.error("Build and prepare assets before choosing --packaged.")
         archive=args.archive.resolve()
@@ -101,6 +115,8 @@ def main():
         out=ROOT/"artifacts/package/checks"/archive.name/out.name
     else:
         command=[editor,PROJECT]
+    if args.offscreen:
+        out=out.parent/"offscreen"/out.name
     if not args.packaged and not editor.is_file():
         parser.error("Install UE 5.9 or set UE_ROOT to the directory containing Engine.")
     if args.build:
@@ -129,6 +145,17 @@ def main():
             "-abslog="+str(OUT/"materials.log"))
         return
     flags=["-game","-windowed",f"-ResX={width}",f"-ResY={height}","-NoLiveCoding","-NoScreenMessages","-nosplash"]
+    if args.demo:
+        # Request the actual reference grid. UE may otherwise resize windows
+        # to the desktop work area and scale the primary to a pixel budget.
+        # The view callback checks both resolutions regardless of request.
+        flags.extend(["-ForceRes","-ini:Engine:[SystemSettings]:r.ScreenPercentage=100,"
+                      "[SystemSettings]:r.SecondaryScreenPercentage.GameViewport=100"])
+        if mac:
+            flags[-1]+=",[/Script/Engine.UserInterfaceSettings]:bAllowHighDPIInGameMode=True"
+    if args.offscreen:
+        flags.append("-RenderOffScreen")
+        if mac:flags.append("-MetalOffscreenOnly")
     if mac and args.packaged:
         # On 5.9 Development the launch thread can tear down tracking tags
         # while macOS is allocating. Leave the tracker alive and include
@@ -148,9 +175,9 @@ def main():
         flags.append("-SitaraWalk")
     if args.study:
         flags.append("-SitaraStudy")
-    if args.mute and not args.sound:
+    if (args.mute or args.demo) and not args.sound:
         flags.append("-SitaraMute")
-    if not any((args.probe,args.keys,args.route,args.survey,args.cabin,args.inspect,args.launch,args.sound,args.control,args.track,args.map_test,args.files_test,args.replay_test,args.title_test,args.camera_test)):
+    if not any((args.probe,args.keys,args.route,args.survey,args.cabin,args.inspect,args.launch,args.sound,args.control,args.track,args.map_test,args.files_test,args.replay_test,args.title_test,args.camera_test,args.demo)):
         run(*command,*flags)
         return
     if args.packaged:
@@ -177,6 +204,14 @@ def main():
     start=time.time()-1
     with logfile.open("w") as f:
         mode="-SitaraCabinTest" if args.cabin else "-SitaraSurvey" if args.survey else "-SitaraWalkTest" if args.route else "-SitaraKeys" if args.keys else "-SitaraProbe"
+        if args.demo:
+            identity=uuid.uuid4().hex
+            recordings=captures/identity
+            run(sys.executable,"tests/demonstration.py","prepare",recordings,args.demo)
+            mode="-SitaraFilesTest="+identity
+            flags.append("-SitaraDemo="+str(cadence))
+            if args.measure:
+                flags.append("-SitaraMeasure")
         if args.camera_test:
             script=captures/"camera-plan.txt"
             run(sys.executable,"tests/director.py","prepare",script,plan)
@@ -205,7 +240,7 @@ def main():
             mode="-SitaraInspectTest"
         if args.sound:
             mode="-SitaraSoundTest"
-        run(*command,*flags,"-unattended","-AudioMixer" if args.sound else "-NoSound",mode,"-stdout","-FullStdOutLogOutput",
+        run(*command,*flags,"-unattended","-AudioMixer" if args.sound or args.demo else "-NoSound",mode,"-stdout","-FullStdOutLogOutput",
             "-abslog="+str((sandbox if args.packaged else out)/"game.log"),stdout=f,stderr=subprocess.STDOUT)
     if args.packaged and (sandbox/"game.log").is_file():
         shutil.copyfile(sandbox/"game.log",out/"game.log")
@@ -213,6 +248,19 @@ def main():
     fingerprint=hashlib.sha256(native.read_bytes()).hexdigest()
     if 'SITARA archive='+fingerprint not in logfile.read_text(errors="replace"):
         raise ValueError("Game failed to report the current native library. Check "+str(logfile))
+    if args.demo:
+        # Check the freshly created capture set. A previous proof in the
+        # destination must never satisfy a missing screenshot or recording.
+        shutil.copyfile(logfile,recordings/"probe.log")
+        try:
+            run(sys.executable,"tests/demonstration.py","check",recordings,args.demo,str(cadence),
+                args.size,"measure" if args.measure else "proof")
+        finally:
+            for file in recordings.iterdir():
+                if file.is_file() and file.name!="probe.log":
+                    shutil.copyfile(file,out/file.name)
+        print("Inspect the controller flight in",out)
+        return
     if args.sound:
         raw=captures/"listener.f32"
         if raw.stat().st_mtime<start:

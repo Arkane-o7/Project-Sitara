@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M1 H · Four packaged flights from the controller
+
+Q01, Q03, Q05, Q06, Q12, Q14, Q19, Q22, Q24, Q30, Q32 and Q40. Ran `python3 tools/desktop.py --packaged --archive artifacts/package/isolated --demo visit --size 1920x1080 --offscreen` and manual, hold and arc routes. Windowed and offscreen High matched at all 169 labelled states and by exact saves across the two packages. Automatic versus manual shared 45 identical checkpoints. The held count lasted 600 ticks. The instructor arc reached 421.44 km and failed for a surface intersection. A second calculation checked apsides and at least one full coast. Two interrupted Low tests are preserved and the Low manual retry agreed with High. Changed four JSON records and truncated a save in temporary copies. All five rejected. See `artifacts/package/checks/{flights,isolated/offscreen}` and `artifacts/pass/`. Repeat the full set on Low with the rebuilt package before timing. [Verification](documentation/m1-demonstrations.md).
+
 ## 2026-12-27 · M1 H · Continuous ascent, Cinematic and standalone Mac
 
 Q01, Q03, Q09, Q12, Q14, Q15, Q30 and Q40. Run `python3 tools/desktop.py --packaged` or the Mac command file. From the exterior P enables the director and C returns to manual. Both presets verified the opening, the 53 flight samples and overrides, plus 705 manual staging pairs each. The browser covered three views with projection and native equivalence checks. The first UE archive was incomplete. Staged and verified the actual 0.956 GB Development app. Fixed blank Earth and an interrupted save test in the sandbox. Two direct Mac startups crashed in Unreal memory tracking. The launcher now keeps tracking enabled. `python3 tests/mac_start.py` passed all 24 fresh starts. Full demonstrations, frame budgets, direct app stability, Windows and physical controller checks remain open. [Verification](documentation/m1-director.md).

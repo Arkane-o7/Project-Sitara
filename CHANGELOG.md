@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added four unattended Unreal controller flights, native and WASM replay checks, exact render-size tests and an independent orbit and mass review. The runner supports offscreen Metal capture. [Review](documentation/m1-demonstrations.md).
+
 - Optional Cinematic direction in Unreal and the browser. Continuous staging keeps the crew in frame. Build and run a standalone Mac development game with local sandboxed saves. [Review](documentation/m1-director.md).
 
 - Open on a georeferenced India at sunrise, stop camera motion or resume a flight. Corrected cloud streaks, city light compression and the view on wide displays [Review](documentation/m1-title.md).

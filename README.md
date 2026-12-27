@@ -44,6 +44,10 @@ python3 tools/desktop.py
 
 To build the [standalone Development app](documentation/m1-director.md) locally, run `python3 tools/package_game.py` after the preparation above. Then run `python3 tools/package_game.py --verify-only` and `python3 tools/desktop.py --packaged --title-test`. The first build goes to `artifacts/package/local/Mac/Sitara.app`. Use the Python launcher or double-click `Launch SITARA.command` beside the app. Both pass `-LLM` to avoid an intermittent Unreal memory tracker crash during Development startup. Direct launch of the .app omits that setting. Later builds need a fresh folder such as `--output artifacts/package/second`. Pass `--archive artifacts/package/second` alongside `--packaged` to run that copy. The app has its own recording library. Builds, captures and third-party data stay local.
 
+## Repeat the four desktop flights
+
+With native and WASM pilots built, package a fresh archive with `python3 tools/package_game.py --output artifacts/package/isolated`. Use `python3 tools/desktop.py --packaged --archive artifacts/package/isolated --demo visit --size 1920x1080` to watch the first visit start at the title, walk, inspect, board, fly and save a report in a separate test folder. Substitute `manual`, `hold` or `arc`. Use `--low --size 1280x720` on Low. Add `--offscreen` for unattended frame capture. The [flight checks](documentation/m1-demonstrations.md) include the controls, comparison method and evidence locations.
+
 ## Fly in the browser
 
 After preparing the web build below, run `npm --prefix web run preview`. Open [the live rehearsal](http://127.0.0.1:4173/flight.html) or [WebGL 2 Low](http://127.0.0.1:4173/flight.html?quality=low&backend=gl). WebAssembly runs on your machine. For a native comparison only, `npm --prefix web run flight` serves [the bridge](http://127.0.0.1:4174/flight.html) with one C++ process per active tab. The two ports have separate browser save slots. A model change can make earlier recordings incompatible. The browser identifies their pack and retains the previous recording under its model hash when saving a new flight. Earlier recordings require the matching build.

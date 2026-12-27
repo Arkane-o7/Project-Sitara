@@ -16,6 +16,7 @@ class UPointLightComponent;
 class USitaraSound;
 struct si_session;
 struct FSitaraStudy;
+struct FSitaraRun;
 struct FSitaraPlume;
 struct FSitaraMap;
 struct FSitaraFiles;
@@ -138,6 +139,10 @@ private:
     void CutTo(int Shot);
     void GradeShot(bool Enabled);
     bool bAppliedGrade=false;
+    TSharedPtr<FSitaraRun> Demo;
+    bool StartDemo(int32 Cadence);
+    void DemoFrame();
+    void StepFlight(float DeltaSeconds,int64 Limit=MAX_int64,double* TimeSpent=nullptr);
     bool bCameraProof=false;
     int32 CameraStep=0,CameraCaptures=0;
     TArray<FString> CameraPlan;
