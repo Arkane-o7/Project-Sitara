@@ -64,7 +64,7 @@ export class Sections {
     })
   }
   private restore(b:Batch) {
-    if(b.removed) b.mesh.visible=true
+    if(b.removed){b.mesh.visible=true;b.mesh.userData.removed=false}
     b.removed=false
     if(b.sliced){
       b.mesh.geometry=b.original
@@ -81,7 +81,7 @@ export class Sections {
     for(const b of this.batches)if(b.handle)this.lib._si_slice_free(b.handle)
     this.batches=[]
   }
-  cut(normal:T.Vector3,offset:number){
+  cut(normal:T.Vector3,offset:number,include?:(m:T.Mesh)=>boolean){
     const lib=this.lib
     this.clear()
     this.root.updateWorldMatrix(true,true)
@@ -89,6 +89,7 @@ export class Sections {
     const local=new T.Matrix4(),plane=new T.Plane()
     for(const b of this.batches){
       const {mesh}=b
+      if(include && !include(mesh))continue
       const {surface,part}=mesh.userData
       if(!b.handle)b.handle=primitive(lib,b.original,surface==='paint')
       const h=b.handle
@@ -101,6 +102,7 @@ export class Sections {
       if(r===0){
         this.stats.hidden++
         b.removed=true
+        mesh.userData.removed=true
         mesh.visible=false
         continue
       }
@@ -125,6 +127,6 @@ export class Sections {
 // A hidden parent, a removed mesh or a masked layer cannot intercept a ray.
 export function visiblePick(root:T.Object3D,ray:T.Raycaster){
   const meshes:T.Mesh[]=[]
-  root.traverseVisible(o=>{if(o instanceof T.Mesh) meshes.push(o)})
+  root.traverseVisible(o=>{if(o instanceof T.Mesh && !o.userData.ghost) meshes.push(o)})
   return ray.intersectObjects(meshes,false)[0]
 }

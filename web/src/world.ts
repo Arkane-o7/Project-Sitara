@@ -49,15 +49,17 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     landscape.add(...lamps)
     cameras.tower.copy(local(m.parts.get('SLP')!.sockets.towerCam))
     cameras.sockets=m.parts.get('CM')!.sockets
+    // Preserve an untouched, shallow-buffer copy before adding dynamic instruments.
+    const blueprint={ship:m.ship.clone(true),parts:m.parts}
     const cabin=installCabin(m,low)
     const effects=exhaust(m,low)
     near.add(m.ship,landscape,effects.light,effects.plume)
-    return {effects,m,cabin}
+    return {effects,m,cabin,blueprint}
   })
   let model:Awaited<typeof ready>|undefined
   const enter=async()=>{model=await ready}
   function set(mode:CameraName){cameras.mode=mode;cameras.reset()}
-  function draw(f:Snapshot,home:boolean,elapsed:number) {
+  function draw(f:Snapshot,home:boolean,elapsed:number,inspect=false) {
     const frame=new Frame(f)
     const global=home || cameras.mode==='map'
     marker.visible=!home&&global
@@ -75,12 +77,13 @@ export async function openWorld(canvas:HTMLCanvasElement) {
       earth.root.rotation.set(0,f.rotation,0)
       earth.sun.value.copy(local(f.sun))
       marker.position.copy(local(f.r)).divideScalar(f.radius)
-      renderer.render(far,map)
-      return
+      if(!inspect)renderer.render(far,map)
+      if(home)return
     }
     if(!model)return
     const {effects,m}=model
-    if(!cameras.place(frame)){ set('chase');cameras.place(frame) }
+    // Keep flight-space origins current even when another view is drawn.
+    if(!global && !cameras.place(frame)){ set('chase');cameras.place(frame) }
     const pad=frame.ground
     const padDistance=camera.position.distanceTo(pad)
     landscape.position.copy(pad)
@@ -108,6 +111,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
       }
     }
     model.cabin.update(f,cameras.mode)
+    if(inspect||global)return
     const localSun=frame.light
     const height=(map.position.length()-1)*f.radius
     const sunElevation=map.position.clone().normalize().dot(localSun)
@@ -138,6 +142,6 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     renderer.render(near,camera)
   }
   function position(id:string){return model?.m.objects.get(id)?.getWorldPosition(new T.Vector3()).toArray()}
-  return {renderer,backend,enter,draw,set,cameras,position,cabin:()=>model?.cabin.report()}
+  return {renderer,backend,enter,draw,set,cameras,position,blueprint:()=>model!.blueprint,cabin:()=>model?.cabin.report()}
 }
 export type World=Awaited<ReturnType<typeof openWorld>>

@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M1 · Inspect an active flight in the browser
+
+Q03, Q09, Q11, Q16, Q25, Q33. Corrected inverted bounds, preserved map origins, tested selection by click and tap, return to seat and map, and detachment through both runtimes at three settings. Measured 100 full cuts per preset. Repeated parity, launch, walk, ingress, handling and cadence tests. [Verification](documentation/m1-web-inspect.md).
+
 ## 2026-12-27 · M1 · Inspect and reassemble the current vehicle in Unreal
 
 Q03, Q05, Q09, Q11, Q16, Q25. High and Low each passed 42 input captures with paused and live inspection, selection through the hollow casing and restoration on either side of booster release. Both probes, keys, route and Low cabin passed. 52.580 GB counted, 114.19 GB free. [Verification](documentation/m1-inspect.md).

@@ -1,4 +1,6 @@
 import './flight.css'
+import './study.css'
+import type {Study} from './study'
 import {Pilot, type Command} from './pilot'
 import {openWorld} from './world'
 import type {CameraName} from './cameras'
@@ -36,6 +38,7 @@ async function start(){
   const driver=pilot.native?'Native core · Development':'WebAssembly'
   let onTitle=true,display=true,elapsed=0,fraction=0,manualTicks=0,busy=false,beginning=false
   let previous=performance.now()
+  let study:Study|undefined,inspecting=false
   let command:Command|undefined
   let confirmFault=false
   let current=''
@@ -114,7 +117,8 @@ async function start(){
   }
   function draw(){
     if(pilot.state.boarded && world.cameras.mode==='walk') setCamera(pilot.state.access.manual?'seat':'director')
-    world.draw(pilot.state,onTitle,elapsed)
+    world.draw(pilot.state,onTitle,elapsed,inspecting)
+    if(inspecting)study?.draw(pilot.state)
     if(!onTitle && world.cameras.mode!==camera.value) {
       camera.value=world.cameras.mode
       notice('Tracking ended at the surface. Following the crew.')
@@ -191,6 +195,7 @@ async function start(){
     open('About this flight')
     paragraph('A fictional three-person rehearsal based on ISRO’s Gaganyaan programme and the uncrewed G1 hardware example. Launch timing, steering, masses, winds, service fittings and interiors are reconstructed.')
     paragraph('On the crew arm use O to open the covers, F to enter and B to secure your belt. O closes the covers. X shows the seat or exterior, Q selects a crew member and Z cycles the two windows. The cabin layout and mechanisms are illustrative.')
+    paragraph('Use I for live inspection. Select a stage or press A/D, then 1–5 to change view. W/S moves the plane, X/Y/Z snaps, F flips it and Shift + arrows tilts it. Press Q to choose a layer, G to filter it and I to return. The mission clock keeps its current setting.')
     paragraph('Space pauses the world. H holds or releases the count. C changes cameras. Drag or use the arrow keys to orbit. Use + or − to zoom, Home to reset, L for the log and U to hide or show the display. Escape opens the menu.')
     paragraph('The clock and flight dynamics run at 20 Hz. Time acceleration slows near critical events. A full engine-off turn with both apsides between 380 and 420 km is required for this rehearsal.')
     paragraph('Earth imagery by NASA Earth Observatory, Reto Stöckli, Robert Simmon and the Black Marble team. Contains modified Copernicus Sentinel data 2026. Cloud patterns and illumination are illustrative. Independent project with no agency endorsement.')
@@ -238,6 +243,31 @@ async function start(){
   $('#close').onclick=close
   const pause=()=>{foot.stop();act(pilot.state.paused?'resume':'pause')}
   $('#pause').onclick=pause
+  function leaveStudy(){
+    study?.hide()
+    inspecting=false
+    hud.hidden=!display
+    canvas.inert=false
+    canvas.focus({preventScroll:true})
+    refresh()
+    draw()
+  }
+  function inspect(){
+    foot.stop()
+    return queue(async()=>{
+      if(inspecting||onTitle)return
+      if(!study){
+        const module=await import('./study')
+        study=await module.openStudy(world,pause,leaveStudy)
+      }
+      hud.hidden=true
+      canvas.inert=true
+      inspecting=true
+      study.show()
+      draw()
+    })
+  }
+  $('#inspect').onclick=inspect
   $('#walk').onclick=()=>{setCamera('walk');canvas.focus()}
   cover.onclick=()=>{foot.stop();act('hatch');canvas.focus()}
   $('#toggleHatch').onclick=cover.onclick
@@ -247,8 +277,11 @@ async function start(){
   camera.onchange=()=>{setCamera(camera.value as CameraName);canvas.focus()}
   rate.onchange=()=>{act('rate',Number(rate.value));canvas.focus()}
   addEventListener('keydown',e=>{
-    if(drawer.open || onTitle || e.repeat)return
+    if(drawer.open || onTitle)return
+    if(inspecting){study?.key(e);return}
+    if(e.repeat)return
     const key=e.key.toLowerCase()
+    if(key==='i'){e.preventDefault();inspect();return}
     if(key==='escape'){e.preventDefault();confirmFault=false;menu();return}
     if(e.target instanceof HTMLSelectElement || (e.target instanceof HTMLButtonElement && (key==='enter'||key===' ')))return
     if(foot.press(key)){e.preventDefault();return}
@@ -317,6 +350,8 @@ async function start(){
   }
   window.render_game_to_text=()=>JSON.stringify({
     state:pilot.state,backend:world.backend,driver,mode:onTitle?'title':world.cameras.mode,
+    study:inspecting?study?.report():null,
+    memory:options.has('probe')?world.renderer.info.memory:undefined,
     basis:'ECI metres with north +Z. Render positions are east, up, south relative to the active mass centre.',
     resolution:[canvas.width,canvas.height],cm:world.position('CM'),west:world.position('HS.1'),
     arm:world.position('ARM'),events:options.has('probe')?pilot.events:pilot.events.slice(-6),

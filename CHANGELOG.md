@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added live browser inspection with a dedicated camera, tap selection, layer measurements and the same section code used by Unreal. [Review](documentation/m1-web-inspect.md).
+
 - Added live Mac vehicle inspection with reversible display copies, cuts, isolation, spacing, X-ray, filters, model dimensions, source IDs and current flight readings. [Review](documentation/m1-inspect.md).
 
 - Added the shared material-preserving section kernel and arbitrary oblique cuts with model-area measurements in the standalone lab. [Review](documentation/m1-section.md).

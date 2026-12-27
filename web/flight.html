@@ -73,8 +73,68 @@
     <option value="left" disabled>Left window</option>
    </select>
    <span id="cue" role="status" aria-live="polite"></span>
+   <button id="inspect" title="Inspect vehicle · I" aria-keyshortcuts="I">Inspect</button>
    <button id="log">Flight log</button>
   </footer>
+ </main>
+ <main id="study" aria-label="Inspect the live assembly" hidden>
+  <div id="studyField" tabindex="0" aria-label="3D vehicle. Drag to orbit, scroll to zoom or tap a component. Use arrow keys and plus or minus."></div>
+  <div class="studyHeading">
+   <button id="leaveStudy" aria-keyshortcuts="I Escape">← Flight</button>
+   <span id="studyClock"></span>
+   <button id="studyPause"></button>
+   <button id="undoStudy" aria-keyshortcuts="Backspace">Undo</button>
+   <button id="resetStudy" aria-keyshortcuts="Home">Reset</button>
+  </div>
+  <section id="tree" aria-label="Component list">
+   <p class="kicker">HLVM3 &nbsp; / &nbsp; Inspection</p>
+   <div id="studyParts"></div>
+   <div class="studyCompact">
+    <select id="component" aria-label="Component"></select>
+    <button id="studyDetails" aria-expanded="false" aria-controls="readings">Details</button>
+   </div>
+  </section>
+  <section id="readings" aria-label="Live measurements">
+   <div id="statusPart" class="kicker"></div>
+   <h2 id="partHeading"></h2>
+   <div id="telemetryPart"></div>
+   <p id="purpose"></p>
+   <p class="estimate">G1-based rehearsal · Layout and wall thickness estimated</p>
+   <div id="evidencePart"></div>
+  </section>
+  <section id="bench" aria-label="Engineering controls">
+   <div id="optics">
+    <button data-visual="1">Exterior</button>
+    <button data-visual="2">Isolate</button>
+    <button data-visual="3">Section</button>
+    <button data-visual="4">Explode</button>
+    <button data-visual="5">X-ray</button>
+   </div>
+   <div id="context">
+    <div id="movePlane">
+     <label for="adjust" id="adjustLabel"></label>
+     <input type="range" id="adjust" min="-1000" max="1000" step="1">
+    </div>
+    <div id="cutAxis">
+     <select id="normal" aria-label="Plane normal">
+      <option value="south">South</option><option value="east">East</option>
+      <option value="up">Up</option><option value="oblique">Oblique</option>
+     </select>
+     <button id="reverse">Flip side</button>
+    </div>
+    <div id="oblique">
+     <label>Bearing <output id="studyAz"></output><input type="range" min="-180" max="180" id="az"></label>
+     <label>Elevation <output id="studyEl"></output><input type="range" min="-90" max="90" id="el"></label>
+    </div>
+    <div id="layers">
+     <button id="solo" title="Show only the selected component · L">Solo</button>
+     <select id="studyLayer" aria-label="Material layer"></select>
+     <button id="filter" title="Filter to this layer · G">Filter</button>
+     <output id="modelArea"></output>
+    </div>
+   </div>
+   <div id="studyHelp">A/D select · 1–5 view · Arrows orbit · +/− zoom · W/S slide · G filter · I flight</div>
+  </section>
  </main>
  <div id="notice" role="status" hidden></div>
  <dialog id="drawer" aria-labelledby="headline">

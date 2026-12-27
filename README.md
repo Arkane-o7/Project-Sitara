@@ -26,6 +26,8 @@ After preparing the web build below, run `npm --prefix web run preview`. Open [t
 
 Select **Begin mission** and choose **Walk the pad** to follow the Mac route. On a touchscreen hold the arrow buttons and use **Turn**. For the shortcut press Enter three times to board, confirm readiness and start the countdown. Use H to hold and release, Space to pause, C to cycle cameras, L for the log, U to hide the display and Escape to save or test an early cutoff. Select 1000× for fast coast. The clock slows near critical events. Watch the boosters separate, follow the orbital module through circularization and choose **Orbit map** during the final coast.
 
+Use **Inspect** or I during play to open [the live inspector](documentation/m1-web-inspect.md). Drag to orbit, pinch or scroll to zoom, then choose a part and a view. On a narrow screen use **Details** for live readings and sources. Use **← Flight** or I to return. Space or the pause button controls time. You can examine a released body in the component list.
+
 Use the same O, F, B, Q, X and Z controls as on Mac. The [walk shortcut](http://127.0.0.1:4173/flight.html?walk=1) starts on the launch deck. For touch, choose **Open covers** at the hatch, then follow the checklist. Choose **Cockpit** or a window from the camera menu. See [crew and window tests](documentation/m1-ingress.md) and [flight limitations](documentation/m1-browser-flight.md). Return flight is in progress.
 
 ## Inspect the vehicle and orbit
