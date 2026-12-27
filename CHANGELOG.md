@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Operate the director and vehicle desks in the browser. Check a 60-second history and delayed signals, authorize and hold a launch, and recover a partial poll on reload. [Review](documentation/m1-control-web.md).
+
 - Take the director or vehicle desk on Mac, call for readiness, inhibit launch, compare delayed signals with the live camera and resume or scrub. A frozen plot leaves the mission running. [Review](documentation/m1-control.md).
 
 - Launch and cabin audio now follow release, distance, wind, propulsion and crew actions. Added independent levels, mute, mono, quiet and captions on both clients. [Review](documentation/m1-sound.md).

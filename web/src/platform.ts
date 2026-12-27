@@ -15,8 +15,9 @@ export async function createRenderer(canvas: HTMLCanvasElement) {
   await renderer.init()
   const backend = renderer.backend instanceof T.WebGPUBackend ? 'WebGPU' : 'WebGL 2'
   function resize() {
-    renderer.setPixelRatio(Math.min(low ? 1 : 1.5, devicePixelRatio, Math.sqrt((low ? 921600 : 3686400)/(innerWidth*innerHeight))))
-    renderer.setSize(innerWidth,innerHeight,false)
+    const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight
+    renderer.setPixelRatio(Math.min(low ? 1 : 1.5, devicePixelRatio, Math.sqrt((low ? 921600 : 3686400)/(w*h))))
+    renderer.setSize(w,h,false)
   }
   resize()
   addEventListener('resize', resize)

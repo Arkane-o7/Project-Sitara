@@ -5,7 +5,15 @@ export type FlightPart={
   id:string; station:V3; mass:number; propellant:number; initial:number; flow:number
   released:string|null; landed:string|null
 } & ({attached:true}|({attached:false}&Rigid))
+export type StationReport={tick:string;received:string;met:number;altitude:number;velocity:number
+  dynamic:number;mass:number;thrust:number;wind:number;flow:number;arm:number;service:number
+  firing:number;belts:number;checks:number;sealed:boolean;checked:boolean}
+export type RangeData={round:number;manual:boolean;veto:boolean;active:boolean;resolved:boolean
+  approved:number;answered:number;cleared:boolean;canReview:boolean;contact:boolean;fresh:boolean
+  started:string|null;heldSince:string|null;windLimit:number;packet:StationReport|null
+  plot:number[][];notices:Pick<FlightEvent,'tick'|'kind'|'value'>[]}
 export interface Snapshot extends Rigid {
+  range:RangeData
   schema:number;scenario:string;revision:number;model:string;seed:number;run:number;branch:number
   tick:string;releaseTick:string|null;sequence:number;events:number;pending:number
   phase:'pad'|'countdown'|'ascent'|'transfer'|'circularizing'|'qualifying'|'orbit'|'failed'|'scrub'
@@ -28,7 +36,7 @@ export interface Snapshot extends Rigid {
 export type FlightEvent={index:number;tick:string;kind:string;parts:number;before:string;after:string;value:number}
 type Reply={result:number;message:string;state:Snapshot;events:FlightEvent[];save?:string}
 export const actions={
-  board:1,ready:2,count:3,hold:4,release:5,scrub:6,pause:7,resume:8,rate:9,cutoff:10,role:11,crew:13,walk:14,use:15,hatch:16,belt:17
+  board:1,ready:2,count:3,hold:4,release:5,scrub:6,pause:7,resume:8,rate:9,cutoff:10,role:11,crew:13,walk:14,use:15,hatch:16,belt:17,poll:18,report:19
 } as const
 export type Command=keyof typeof actions
 
@@ -63,7 +71,7 @@ export class Pilot {
       })
       const seek=/^(reset|restore|branch)\b/.test(text) && !reply.result
       if(seek)this.events=[]
-      if(reply.state.schema!==1 || !Array.isArray(reply.state.soundPath) || reply.state.padWind?.length!==3 || !Number.isFinite(reply.state.padSound) || !Number.isFinite(reply.state.umbilical) || !Number.isFinite(reply.state.plug) || reply.state.frame!=='ECI-epoch' ||
+      if(reply.state.schema!==1 || !Array.isArray(reply.state.range?.plot) || !Array.isArray(reply.state.soundPath) || reply.state.padWind?.length!==3 || !Number.isFinite(reply.state.padSound) || !Number.isFinite(reply.state.umbilical) || !Number.isFinite(reply.state.plug) || reply.state.frame!=='ECI-epoch' ||
          this.events.length+reply.events.length!==reply.state.events) throw Error('Incompatible flight data or missing event')
       this.state=reply.state
       this.events.push(...reply.events)
@@ -79,7 +87,8 @@ export class Pilot {
     return this.run(()=>{
       const f=this.state
       const actor=key==='cutoff'?5:f.role, target=key==='cutoff'?2:
-        ['pause','resume','rate'].includes(key)?4:key==='walk'||key==='use'?5:1
+        ['pause','resume','rate'].includes(key)?4:key==='walk'||key==='use'?5:
+        ['role','poll','report','count','release','hold','scrub'].includes(key)?3:1
       return ['cmd',f.tick,f.sequence+1,actor,target,actions[key],value].join(' ')
     })
   }

@@ -79,9 +79,78 @@
     <option value="left" disabled>Left window</option>
    </select>
    <span id="cue" role="status" aria-live="polite"></span>
+   <button id="missionControl" title="Mission control · K" aria-keyshortcuts="K" aria-label="Mission control"><span>Mission </span>control</button>
    <button id="inspect" title="Inspect vehicle · I" aria-keyshortcuts="I">Inspect</button>
    <button id="log">Flight log</button>
   </footer>
+ </main>
+ <main id="desk" hidden tabindex="-1" aria-label="Sriharikota mission control">
+  <div class="deskHead">
+   <button id="deskMenu" aria-label="Flight menu"><img src="/src/mark.svg" alt=""><span>SHAR <small>Gaganyaan rehearsal</small></span></button>
+   <div class="deskIdentity"><span class="legend">Mission control</span><strong id="job"></strong></div>
+   <div class="deskTime"><span class="legend">Mission clock</span><time id="clockT"></time></div>
+   <div class="deskUT"><span class="legend">Universal time</span><time id="clockUT"></time></div>
+   <div class="deskTicks"><button id="deskPause" aria-keyshortcuts="Space">Pause</button><select id="deskRate" aria-label="Requested time rate"></select></div>
+  </div>
+  <div class="deskAlert">
+   <strong id="countState"></strong><span id="instruction" role="status"></span><span id="elapsed"></span>
+  </div>
+  <div id="deskTabs" role="group" aria-label="Display">
+   <button data-pane="readiness">Poll</button><button data-pane="telemetry">Data</button>
+   <button data-pane="trend">Plot</button><button data-pane="record">Log</button>
+  </div>
+  <div id="workstation">
+   <section id="readiness" aria-label="Readiness">
+    <h2><span id="pollTitle">Readiness</span><span id="round"></span></h2>
+    <div id="votes"></div>
+   </section>
+   <section class="deskVideo" aria-label="Direct optical tracker">
+    <h2><span>02 &nbsp; / &nbsp; Optical tracker</span><span id="videoMode"></span></h2>
+    <div id="feed"><span id="lost" hidden>Beyond the local horizon</span></div>
+   </section>
+   <section id="telemetry" aria-label="Last received telemetry">
+    <h2>Range telemetry<span id="quality"></span></h2>
+    <dl id="inbound"></dl>
+   </section>
+   <section id="trend" aria-label="Telemetry plot">
+    <div class="graphHead">
+     <button id="channel" aria-keyshortcuts="Z" title="Next channel · Z"></button>
+     <output id="graphValue" aria-live="off"></output>
+     <button id="older" aria-label="Previous sample" hidden>←</button><button id="newer" aria-label="Next sample" hidden>→</button>
+     <button id="freeze" aria-keyshortcuts="F">Freeze</button>
+    </div>
+    <div id="chart">
+     <span id="upper"></span><span id="lower"></span>
+     <div class="chartLine">
+      <svg role="img" aria-label="Last 60 seconds" viewBox="0 0 1000 100" preserveAspectRatio="none">
+       <path id="series" vector-effect="non-scaling-stroke" fill="none"/>
+      </svg>
+      <span id="hair"></span><span id="dot"></span><span id="emptyPlot">No samples in this interval</span>
+     </div>
+     <div class="duration"><span>−60</span><span>−45</span><span>−30</span><span>−15</span><span>0 s</span></div>
+    </div>
+   </section>
+   <section id="record" aria-label="Received event log">
+    <h2>Station log<span>World / s</span></h2>
+    <ol id="messages"></ol>
+   </section>
+  </div>
+  <div class="deskActions">
+   <button id="toCrew" aria-keyshortcuts="K">Crew <kbd>K</kbd></button>
+   <button id="toOther"></button>
+   <div id="decisions">
+    <button id="poll" aria-keyshortcuts="P">Call poll <kbd>P</kbd></button>
+    <button id="authorize" aria-keyshortcuts="Enter">Authorize <kbd>↵</kbd></button>
+    <button id="veto" aria-keyshortcuts="N">No go <kbd>N</kbd></button>
+    <button id="review" aria-keyshortcuts="R">Review sample <kbd>R</kbd></button>
+    <button id="deskHold" aria-keyshortcuts="H"></button>
+    <button id="scrub" aria-keyshortcuts="S">Scrub… <kbd>S</kbd></button>
+   </div>
+   <div id="warning" hidden>
+    <button id="keepHold">Keep hold <kbd>Esc</kbd></button>
+    <button id="confirmScrub" aria-keyshortcuts="Y">End attempt <kbd>Y</kbd></button>
+   </div>
+  </div>
  </main>
  <main id="study" aria-label="Inspect the live assembly" hidden>
   <div id="studyField" tabindex="0" aria-label="3D vehicle. Drag to orbit, scroll to zoom or tap a component. Use arrow keys and plus or minus."></div>

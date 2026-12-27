@@ -11,7 +11,7 @@ import {exhaust} from './exhaust'
 import type {Snapshot} from './pilot'
 
 export async function openWorld(canvas:HTMLCanvasElement) {
-  const [{renderer,backend},earth]=await Promise.all([createRenderer(canvas),buildEarth(low)])
+  const [{renderer,backend,resize},earth]=await Promise.all([createRenderer(canvas),buildEarth(low)])
   renderer.autoClear=false
   renderer.toneMapping=T.NeutralToneMapping
   renderer.setClearColor(0x000103,1)
@@ -157,6 +157,6 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const part=model.m.parts.get(id)!
     return model.m.objects.get(id)!.localToWorld(local(part.sockets[key]).sub(local(part.pivot_enu))).toArray()
   }
-  return {renderer,backend,enter,draw,set,sound,cameras,position,connector,plume:()=>model?.effects.report(),blueprint:()=>model!.blueprint,cabin:()=>model?.cabin.report()}
+  return {renderer,backend,resize,enter,draw,set,sound,cameras,position,connector,plume:()=>model?.effects.report(),blueprint:()=>model!.blueprint,cabin:()=>model?.cabin.report()}
 }
 export type World=Awaited<ReturnType<typeof openWorld>>

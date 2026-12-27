@@ -34,6 +34,8 @@ After preparing the web build below, run `npm --prefix web run preview`. Open [t
 
 Select **Begin mission** and choose **Walk the pad** to follow the Mac route. On a touchscreen hold the arrow buttons and use **Turn**. For the shortcut press Enter three times to board, confirm readiness and start the countdown. Use H to hold and release, Space to pause, C to cycle cameras, L for the log, U to hide the display and Escape to save or test an early cutoff. Select 1000× for fast coast. The clock slows near critical events. Watch the boosters separate, follow the orbital module through circularization and choose **Orbit map** during the final coast.
 
+Select **Mission control** (or **Control** on a compact screen) for the [live launch console](documentation/m1-control-web.md). Use the same K, P, E, N, R, D, H, Z and F shortcuts as on Mac. On a phone use **Poll**, **Data**, **Plot** and **Log** to switch displays. Only the director can release the countdown after a manual poll. The symbol at the top left opens the save menu.
+
 Choose **Remote** in the camera menu for the delayed [launch sound](documentation/m1-sound.md). Use the top-left menu → **Sound and captions** or F7 for levels, quiet and mono. M toggles mute. Browser audio starts with your mission selection. Settings stay on this browser and port. The map and inspection are silent.
 
 Use **Inspect** or I during play to open [the live inspector](documentation/m1-web-inspect.md). Drag to orbit, pinch or scroll to zoom, then choose a part and a view. On a narrow screen use **Details** for live readings and sources. Use **← Flight** or I to return. Space or the pause button controls time. You can examine a released body in the component list.

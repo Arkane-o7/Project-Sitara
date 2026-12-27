@@ -6,4 +6,4 @@ Run `python3 tools/desktop.py` for the Mac game. Run `npm --prefix web run previ
 
 ## Now
 
-Connect the browser rehearsal to the same director and vehicle desk protocol. The first browser check returned role 1 after K. Use the native input sequence in `Control.cpp` as the expected result. Compare key ticks against `artifacts/ue/control` and `control-low`. Then continue M1 camera, orbital map, save, title and demonstrations. See [verification](documentation/m1-control.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+Continue M1 F. Keep booster cameras with the correct physical parent at separation, provide a deliberate return at loss and compare the two clients with M4, M5 and M6 films. Check the LVM3-X brochure p. 2 for paired groups of three ejection motors, distinguish the G1-based rehearsal. Then proceed to the map, title, save and four demonstrations. See [verification](documentation/m1-control-web.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.

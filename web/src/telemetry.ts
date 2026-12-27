@@ -1,6 +1,8 @@
 import type {Snapshot,FlightEvent,Command} from './pilot'
 const fixed=(n:number,d=1)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})
 const labels:Record<string,string>={
+  'vehicle-reviewed':'Vehicle reviewed','vehicle-no-go':'Vehicle · NO GO','count-scrubbed':'Launch scrubbed',
+  'poll-open':'Poll opened','poll-go':'Poll · GO','poll-no-go':'Poll · NO GO','poll-withdrawn':'Poll withdrawn',
   'lift-start':'Lift departing','lift-arrived':'Lift at landing','ingress-assisted':'Assisted boarding',
   'hatch-opening':'Opening access covers','hatch-open':'Passage clear','hatch-closing':'Closing covers',
   'hatch-sealed':'Both covers latched','inner-latched':'Pressure hatch latched','outer-clear':'Outer cover clear',
@@ -17,12 +19,16 @@ const labels:Record<string,string>={
   'orbit-certified':'Orbit verified','early-cutoff':'Early upper-stage cutoff','surface-intersection':'Orbit intersects Earth',
   'cutoff-armed':'Upper-stage cutoff scheduled','rate-requested':'Time rate set',paused:'World paused',resumed:'World running'
 }
-export function label(e:FlightEvent){
+export const stations=['Crew','Vehicle','Interfaces','Weather','Telemetry']
+export function label(e:Pick<FlightEvent,'kind'|'value'>){
+  if(e.kind==='station-go'||e.kind==='station-no-go')
+    return stations[Math.log2(e.value)]+' · '+(e.kind==='station-go'?'GO':'NO GO')
+  if(e.kind==='role-changed')return ['','Crew','Flight director','Vehicle engineer','Observer'][e.value]
   const s=labels[e.kind]??e.kind.replaceAll('-',' ')
   return e.kind.startsWith('belt-')||e.kind==='crew-changed'?s+' · '+e.value:s
 }
 export function time(t:number) {
-  const a=Math.floor(Math.abs(t)), two=(n:number)=>String(n).padStart(2,'0')
+  const a=t<0?Math.ceil(-t):Math.floor(t), two=(n:number)=>String(n).padStart(2,'0')
   return 'T'+(t<0?'−':'+')+[Math.floor(a/3600),Math.floor(a/60)%60,a%60].map(two).join(':')
 }
 export function task(f:Snapshot):[string,string,string?,Command?]{
@@ -36,8 +42,10 @@ export function task(f:Snapshot):[string,string,string?,Command?]{
       if(f.access.restraints!==7)return f.access.assist?['Crew check','Waiting for the remaining crew to secure their belts.']:
         ['Loose restraint','Select the unrestrained seat with Q.']
       if(!f.checked)return ['Crew seated','Confirm the cabin is ready for the countdown.','Confirm ready','ready']
+      if(f.range.manual)return ['Crew ready','Use Mission control to poll and authorize the count.']
       return ['Ready for count','The crew arm will retract during the 60-second count.','Start countdown','count']
     case 'countdown':
+      if(f.hold&&f.range.manual)return ['Count on hold',f.range.veto?'Vehicle NO GO. The engineer must review a new sample.':'Return to Mission control for release.']
       if(f.hold)return ['Count on hold','Range time is advancing. The arm drives and countdown are held.','Release hold','release']
       return ['Count running',f.umbilical===1?'Arms clear. Booster leads release at liftoff.':
         f.umbilical>0?'Service arms retracting · '+Math.floor(100*f.umbilical)+'%':

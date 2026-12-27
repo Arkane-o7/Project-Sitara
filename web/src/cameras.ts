@@ -21,6 +21,7 @@ export class Cameras {
   mode:CameraName='director'
   tower=new T.Vector3()
   sockets!:Record<string,V3>
+  receiverAspect=0
   yaw=0
   tilt=0
   zoom=1
@@ -98,7 +99,7 @@ export class Cameras {
   place(frame:Frame) {
     const f=frame.s
     const c=this.camera
-    c.aspect=innerWidth/innerHeight
+    c.aspect=this.receiverAspect||innerWidth/innerHeight
     c.fov=40
     c.near=.12
     c.far=65000
@@ -175,7 +176,12 @@ export class Cameras {
         break
       case 'remote':
         c.position.copy(pad).add(new T.Vector3(-1630,-4,715))
-        c.fov=Math.max(.25,2*Math.atan(span*.73/c.position.distanceTo(aim))*180/Math.PI)
+        if(this.receiverAspect) {
+          c.up.copy(axis)
+          const height=capsule?7.8:short?21:53
+          aim.copy(frame.shipPoint([0,0,capsule?36.8:short?30.5:26.5]))
+          c.fov=2*Math.atan(height*.79/Math.min(1,c.aspect*1.52)/c.position.distanceTo(aim))*180/Math.PI
+        }else c.fov=Math.max(.25,2*Math.atan(span*.73/c.position.distanceTo(aim))*180/Math.PI)
         c.near=10
         break
       case 'booster':{

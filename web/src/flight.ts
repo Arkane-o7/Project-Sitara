@@ -1,5 +1,6 @@
 import './flight.css'
 import './study.css'
+import {missionControl} from './control'
 import type {Study} from './study'
 import {Pilot, type Command} from './pilot'
 import {sound} from './sound'
@@ -23,6 +24,12 @@ function text(css:string,s:string) {
   if(node.textContent!==s)node.textContent=s
 }
 let noticeTimer=0
+const hideConfirmation=()=>{
+  const toast=$('#notice')
+  if(!toast.hidden&&toast.dataset.saved==='true')toast.hidden=true
+}
+addEventListener('keydown',hideConfirmation,true)
+addEventListener('pointerdown',hideConfirmation,true)
 function notice(message:unknown) {
   const content=message instanceof Error?message.message:String(message)
   if(drawer.open){
@@ -33,6 +40,7 @@ function notice(message:unknown) {
     drawer.scrollTop=0
     return
   }
+  $('#notice').dataset.saved=String(content==='Flight saved on this device')
   text('#notice',content)
   $('#notice').hidden=false
   clearTimeout(noticeTimer)
@@ -73,6 +81,7 @@ async function start(){
   }
   const act=(name:Command,value=0)=>queue(()=>pilot.act(name,value))
   const foot=walking(world.cameras,pilot,act)
+  const desk=missionControl(world,pilot,act,foot.stop,menu,notice)
   const walkOption=$<HTMLOptionElement>('#camera option[value="walk"]')
   const inside=(name:CameraName)=>['seat','left','right'].includes(name)
   const cover=$<HTMLButtonElement>('#openCover')
@@ -83,7 +92,9 @@ async function start(){
   }
   function refresh(){
     const f=pilot.state
-    if(onTitle)return
+    if(onTitle||beginning)return
+    if(desk.sync(f))return
+    if(!inspecting)hud.hidden=!display
     const turning=world.cameras.mode==='map'
     const walkingNow=world.cameras.mode==='walk'&&!f.boarded
     const cabin=inside(world.cameras.mode)
@@ -96,6 +107,9 @@ async function start(){
     hidden(cover,!walkingNow||a.zone!=='hatch'||!!a.door)
     cover.disabled=f.paused
     text('#openCover',a.sealed?'Open covers · O':'Close covers · O')
+    const captions=$('#caption')
+    const parent=cabin&&matchMedia('(max-width:600px) and (orientation:portrait)').matches?$('#cabin'):hud
+    if(captions.parentElement!==parent)parent.append(captions)
     hidden($('#cabin'),!cabin)
     if(cabin){
       const secured=!!(a.restraints&(1<<(f.crew-1)))
@@ -132,9 +146,10 @@ async function start(){
       hidden($('#restraint'),f.checked||f.paused||key==='belt')
       hidden($('#toggleHatch'),!!a.door||f.checked||f.paused||key==='hatch')
     }
-    const event=Array.from(pilot.events).reverse().find(e=>e.kind!=='rate-requested'&&e.kind!=='paused'&&e.kind!=='resumed')
+    const event=Array.from(pilot.events).reverse().find(e=>e.kind!=='role-changed'&&e.kind!=='rate-requested'&&e.kind!=='paused'&&e.kind!=='resumed')
     text('#cue',event && f.world-Number(event.tick)/20<15?label(event):'')
   }
+  addEventListener('resize',refresh)
   pilot.onchange=(_,seek)=>{if(seek){fraction=manualTicks=0;audio.reset()}refresh()}
   function setCamera(name:CameraName) {
     foot.stop()
@@ -148,7 +163,7 @@ async function start(){
     world.draw(pilot.state,onTitle,elapsed,inspecting)
     if(!onTitle)audio.send(inspecting?undefined:world.sound(pilot.state))
     if(inspecting)study?.draw(pilot.state)
-    if(!onTitle && world.cameras.mode!==camera.value) {
+    if(!onTitle && !desk.visible() && world.cameras.mode!==camera.value) {
       camera.value=world.cameras.mode
       notice('Tracking ended at the surface. Following the crew.')
     }
@@ -170,11 +185,14 @@ async function start(){
       $('#notice').hidden=true
       display=true;onTitle=false;fraction=manualTicks=0;previous=performance.now()
       home.hidden=true
+      desk.leave()
       hud.hidden=false
+      beginning=false
       setCamera(pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && (options.has('walk')||!!record&&pilot.state.access.feet[2]>0)?'walk':'director')
       refresh()
       draw()
-      canvas.focus({preventScroll:true})
+      if(desk.visible())desk.focus()
+      else canvas.focus({preventScroll:true})
     } finally {
       beginning=false;$('#loading').hidden=true
     }
@@ -197,7 +215,7 @@ async function start(){
     node.onclick=action
     body.append(node)
   }
-  const close=()=>{drawer.close();if(!onTitle)canvas.focus()}
+  const close=()=>{drawer.close();if(!onTitle)desk.visible()?desk.focus():canvas.focus()}
   function mix(){
     open('Sound')
     audio.panel(body)
@@ -239,6 +257,7 @@ async function start(){
     open('About this flight')
     paragraph('A fictional three-person rehearsal based on ISRO’s Gaganyaan programme and the uncrewed G1 hardware example. Launch timing, steering, masses, winds, service fittings and interiors are reconstructed.')
     paragraph('On the crew arm use O to open the covers, F to enter and B to secure your belt. O closes the covers. X shows the seat or exterior, Q selects a crew member and Z cycles the two windows. The cabin layout and mechanisms are illustrative.')
+    paragraph('K switches between your camera and the rehearsal control desk. As director, poll with P and authorize with Enter. Use E for vehicle, N for NO GO and R to review a newer sample. Switch back with D, repeat the poll and use H to release. F holds the graph for the arrow keys. This training station uses an assumed receiver, data delay and wind limit.')
     paragraph('Use I for live inspection. Select a stage or press A/D, then 1–5 to change view. W/S moves the plane, X/Y/Z snaps, F flips it and Shift + arrows tilts it. Press Q to choose a layer, G to filter it and I to return. The mission clock keeps its current setting.')
     paragraph('J looks across the launch table. G cycles three virtual views of the crew bridge, cryogenic arm and ground leads until T+60. The arm sequence, release times and lower cable returns are illustrative. Crew and service arms must both clear before ignition.')
     paragraph('M mutes the sound. F7 opens the mix and captions. Space pauses the world. H holds or releases the count. C changes cameras. Drag or use the arrow keys to orbit. Use + or − to zoom, Home to reset, L for the log and U to hide or show the display. Escape opens the menu.')
@@ -333,6 +352,12 @@ async function start(){
     if(inspecting){study?.key(e);return}
     if(e.repeat)return
     const key=e.key.toLowerCase()
+    if(desk.visible()||key==='k'){
+      if(e.target instanceof HTMLSelectElement && key!=='k' && key!=='escape' ||
+         e.target instanceof HTMLButtonElement && (key==='enter'||key===' '))return
+      if(desk.key(key))e.preventDefault()
+      return
+    }
     if(key==='i'){e.preventDefault();inspect();return}
     if(key==='escape'){e.preventDefault();confirmFault=false;menu();return}
     if(e.target instanceof HTMLSelectElement || (e.target instanceof HTMLButtonElement && (key==='enter'||key===' ')))return
@@ -344,6 +369,7 @@ async function start(){
     else if(key==='q'&&pilot.state.boarded&&!pilot.state.paused)pickSeat()
     else if(key==='x'&&pilot.state.boarded)setCamera(world.cameras.mode==='seat'?'director':'seat')
     else if(key==='z'&&pilot.state.boarded)setCamera(world.cameras.mode==='right'?'left':world.cameras.mode==='left'?'seat':'right')
+    else if(key==='h'&&pilot.state.hold&&pilot.state.range.manual)notice('K · Only the flight director can release this hold.')
     else if(key==='h'&&pilot.state.phase==='countdown')act(pilot.state.hold?'release':'hold')
     else if(key==='enter'&&command&&!primary.disabled)act(command)
     else if(key==='j' && !inside(world.cameras.mode) && world.cameras.mode!=='walk' && pilot.state.met<=60)
