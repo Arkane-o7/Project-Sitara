@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Lifting entry, blackout and heat damage
+
+Q04, Q06, Q07, Q09, Q16, Q19, Q20, Q22, Q24 and Q40. Flight reached 7 km at 147.52 m/s after a whole simulated descent. The lift-up case peaked at 3.212 g. The rotating-frame check differed by at most 219 m over twelve snapshots. Bank, density, area, delayed radio, warp, branch, restore and a 5% shield fault passed local source tests. The failed-state reading now retains lift. Client controls, rendering and full builds remain untested during the hold. [Verification](documentation/m2-atmosphere.md).
+
 ## 2026-12-27 · M2 · Crew diameter and return accuracy
 
 Q04, Q06, Q07, Q09, Q16, Q19, Q20, Q22 and Q40. Corrected CM dynamics to the 3.50 m modelled envelope. The resulting miss of 4858 m exposed a control error during main thrust. Finite jet feedback reduced this to 197 m with a worst case of 423.39 m over twelve additional ignition times. The original 2 km test stands. Updated attitude and pointing checks, reference propagation, saves, accelerated time and alternate service release passed isolated tests. Quiet hours still defer full builds and rendering. [Verification](documentation/m2-inertia.md).

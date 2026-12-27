@@ -170,6 +170,33 @@ void Flight::evaluateReturn(const Readings& r) {
     } else if (phase==Phase::Approach && r.height<=data::entry_level && r.radial<0) {
         home.entry=tick;
         transition(Phase::Entry,"entry-interface",bit(CM),r.relative.length());
+        entry.loads=entryLoad(r.air,r.relative,primary.att.q,options.dragScale);
+        entry.maxSkin=entry.shield.skin;
+    } else if (phase==Phase::Entry) evaluateEntry(r);
+}
+
+void Flight::evaluateEntry(const Readings& r) {
+    auto& e=entry;
+    const double prior=e.loads.heat;
+    e.loads=entryLoad(r.air,r.relative,primary.att.q,options.dragScale);
+    auto sample=e.loads;
+    sample.heat=.5*(prior+e.loads.heat);
+    e.shield.advance(sample,dt);
+    const double flux=e.loads.heat;
+    if (flux>e.maxFlux) {e.maxFlux=flux;e.peakHeat=tick;}
+    if (r.proper/g0>e.maxG) {e.maxG=r.proper/g0;e.peakLoad=tick;}
+    e.maxSkin=std::max(e.maxSkin,e.shield.skin);
+    e.maxQ=std::max(e.maxQ,r.pressure);
+    // A flow-dependent game proxy for plasma loss. Power switches and
+    // line of sight continue to evolve whether there is carrier or not.
+    const double band=e.blackout?.85:1.;
+    const bool blocked=flux>band*data::blackout_flux && r.relative.length()>band*data::blackout_speed;
+    if (blocked!=e.blackout) {
+        e.blackout=blocked;
+        if (blocked) e.loss=tick; else e.clear=tick;
+        mark(blocked?"plasma-loss":"plasma-clear",bit(CM),flux);
     }
+    if (blocked) ++e.lostTicks;
+    if (e.shield.left()<=0.) return fail("shield-breach");
 }
 } // namespace sitara

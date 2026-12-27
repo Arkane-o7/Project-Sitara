@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added wind-relative lift, physical bank control, atmosphere and shield estimates, a carrier interruption and a replayable damage exercise through 7 km. [Review](documentation/m2-atmosphere.md).
+
 - Matched capsule inertia and drag area to the shield, and fed accumulated sideways thrust error back into the control jets. Added a twelve-case return comparison. [Review](documentation/m2-inertia.md).
 
 - Added a guarded deboost with a finite-burn preview, automatic or crew-commanded separation, independent capsule propellant, power transfer, shield orientation and a measured entry crossing in the simulation. [Review](documentation/m2-return.md).

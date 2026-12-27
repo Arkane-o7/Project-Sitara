@@ -175,7 +175,7 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     const auto& h=f.habitat;
     j.key("habitat");s+='{';
     j.put("external",h.externalFeed); j.put("service",h.onService);
-    j.put("switches",h.switches); j.put("powered",h.powered); j.put("radio",h.radioLive());
+    j.put("switches",h.switches); j.put("powered",h.powered); j.put("radio",f.radioLive()); j.put("radioPower",h.radioLive());
     j.put("alarms",h.warnings); j.put("ack",h.acknowledged); j.put("asleep",h.asleep);
     j.put("reserve",h.usingReserve); j.put("charge",h.charge());
     j.put("serviceJ",h.serviceJ); j.put("cabinJ",h.cabinJ);
@@ -357,6 +357,27 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         j.put("latitude",plan.lat/rad);j.put("longitude",plan.lon/rad);j.put("speed",plan.speed);
         s+='}';
     }
+    s+='}';
+    const auto& entry=f.entry;
+    const auto& load=entry.loads;
+    j.key("entry");s+='{';
+    j.put("active",f.phase==Phase::Entry);j.put("canBank",f.canBank());
+    const auto axis=-r.relative.unit();
+    const auto horizontal=b.s.r.unit().cross(r.relative.unit());
+    const auto right=b.att.q.apply(X);
+    j.optional("bankDeg",f.phase==Phase::Entry && horizontal.length()>1.e-5 && std::abs(right.dot(axis))<.99999,
+               std::atan2(right.dot(axis.cross(horizontal)),right.dot(horizontal))/rad);
+    j.put("bankDemandDeg",entry.bank/rad);j.put("incidenceDeg",load.alpha/rad);
+    j.put("trimDeg",load.trim/rad);j.put("force",load.force);
+    j.put("drag",load.drag);j.put("lift",load.lift);j.put("cd",load.cd);
+    j.put("heatWm2",load.heat);j.put("energyJm2",entry.shield.load);
+    j.put("limitJm2",data::heat_limit);j.put("capacity",entry.shield.fraction);
+    j.put("remaining",entry.shield.left());j.put("skinK",entry.shield.skin);
+    j.put("maxWm2",entry.maxFlux);j.put("maxK",entry.maxSkin);
+    j.put("maxG",entry.maxG);j.put("maxPa",entry.maxQ);
+    j.tick("peakHeat",entry.peakHeat);j.tick("peakG",entry.peakLoad);
+    j.put("blackout",entry.blackout);j.put("lostSeconds",seconds(entry.lostTicks));
+    j.tick("loss",entry.loss);j.tick("clear",entry.clear);
     s+='}';
     // Keep local weather at the launch site after the vehicle moves away.
     const auto point=site.up*(data::radius+data::deck+8.);

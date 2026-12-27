@@ -8,9 +8,11 @@ Run `python3 tools/desktop.py --packaged` for the Mac systems build. Keep the re
 
 Check `python3 tools/quiet.py` before runtime work. In quiet hours keep the machine undisturbed. Use source work and small single-worker checks only. Keep unfinished development on `feature/crew-loop` in the separate .local/crew-loop checkout. After expiry check storage and verify the deferred desktop and browser changes offscreen and muted.
 
-Next use public evidence to model entry heating, aerodynamics, radio blackout and canopy deployment, then contact, recovery and an Arabian Sea pass forecast. Keep early manual deboost as a separate diagnostic, with explicit warnings for a predicted miss. Connect the return commands, cooling, and heat-shield instruments in both clients, and continue the M2 through M8 paths.
+Next model all ten individual parachutes from [the reviewed evidence](research/return.md) with release dynamics, asymmetric opening and drift. Continue to water contact, Navy recovery, the actual Arabian Sea opportunity, and flight controls in both clients. Keep the early diagnostic separate. No teleport to the recovery ship. Continue M2 through M8.
 
-After quiet hours run [return tests](documentation/m2-return.md) in the same native and WASM builds, restore on both and verify shared phases. Recheck the early arc through the interface. Confirmed source only through 120 km, no playable return yet.
+[The early descent](documentation/m2-atmosphere.md) reaches 7 km. A nominal return after the three-day coast still needs a selected burn opportunity. Software estimates and exposure limits must be visible to the player.
+
+After quiet hours run [return tests](documentation/m2-return.md), the [diameter sweep](documentation/m2-inertia.md) and the [atmospheric suite](documentation/m2-atmosphere.md) in matching native and WASM builds. Restore across a thermal fault and at the blackout peak. Check live displays of estimated heat, load, bank and carrier in both clients once connected.
 
 Check the [attitude controls](documentation/m2-guide.md) on both clients. The two launch epochs have different sunlight edges. Run the 134-point demonstration, inspect the view through the actual port and check focus and power.
 
@@ -22,4 +24,4 @@ The [escape exterior](research/geometry.md) is rebuilt in both clients. Keep its
 
 Keep the [folded camera and joint sweeps](documentation/m2-arrays.md) in the geometry review. The paired wings are live. The shoulder wrap and CM crown need another calibrated view.
 
-Preserve the main checkout's Mac systems archive in artifacts/package/focus, reference-d925, M1 artifacts/package/isolated and reference-9c. The main web distribution and local game still use d925. The matching radio pilots are in the main checkout's build/r-native and build/r-wasm. See [verification](documentation/m2-inertia.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+Preserve the main checkout's Mac systems archive in artifacts/package/focus, reference-d925, M1 artifacts/package/isolated and reference-9c. The main web distribution and local game still use d925. The matching radio pilots are in the main checkout's build/r-native and build/r-wasm. See [verification](documentation/m2-atmosphere.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.

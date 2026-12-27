@@ -3,6 +3,7 @@
 #include "mechanics.hpp"
 #include "habitat.hpp"
 #include "pointing.hpp"
+#include "entry.hpp"
 #include <cstdint>
 #include <vector>
 
@@ -73,11 +74,19 @@ struct ReturnState {
     double mainKg{},dv{},crewKg{};
     Vec3 impulseError{}; // Accumulated body-axis velocity increment minus retrograde, m/s
 };
+struct EntryState {
+    ThermalShield shield;
+    EntryLoad loads;
+    double maxFlux{},maxSkin{},maxG{},maxQ{},bank{};
+    Tick loss{-1},clear{-1},lostTicks{},peakHeat{-1},peakLoad{-1};
+    bool blackout{};
+};
 struct Flight {
     Settings options;
     Habitat habitat;
     AttitudeControl steering;
     ReturnState home;
+    EntryState entry;
     std::uint32_t seed{data::seed};
     Tick tick{}, remaining{ticks(data::countdown)}, launched{-1}, cutoff{-1}, quiet{-1};
     Phase phase{Phase::Pad};
@@ -110,6 +119,9 @@ struct Flight {
     bool trim(int axis);
     bool returning() const { return phase==Phase::Deboost || phase==Phase::Return ||
                                      phase==Phase::Approach || phase==Phase::Entry; }
+    bool radioLive() const { return habitat.radioLive() && !entry.blackout; }
+    bool canBank() const { return phase==Phase::Entry && steering.mode==Pointing::Shield &&
+        habitat.powered && stores[CM]>0 && primary.s.r.length()>data::radius+35000.; }
     bool canCommit() const;
     bool canSeparate() const;
     bool armReturn();
@@ -132,6 +144,7 @@ private:
     bool mayStart(const ReturnPlan& plan) const;
     bool checkDeboost();
     void evaluateReturn(const Readings& sample);
+    void evaluateEntry(const Readings& sample);
     void beginControl();
     void endControl();
     void coast(const char* reason);

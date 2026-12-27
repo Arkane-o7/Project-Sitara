@@ -1,0 +1,22 @@
+{
+  "id": "entry",
+  "schema": 1,
+  "revision": 1,
+  "reviewed": "2026-12-27",
+  "applies": "gaganyaan.rehearsal.01",
+  "fields": {
+    "cm_mach": {"value":[0,0.4,0.7,0.9,1.1,1.35,2.5,4,10,25],"unit":"1","range":[0,45],"basis":"illustrative","sources":["G76","P29"],"note":"Response knots for continuum drag. Beyond the last knot retain the last value, including rarefied flight."},
+    "cm_cd": {"value":[0.84,0.86,0.98,1.1,1.17,1.27,1.24,1.21,1.23,1.26],"unit":"1","range":[0.4,2.5],"basis":"illustrative","sources":["G76","P29"],"note":"Illustrative shoulder and plateau from Apollo trends. Applies to G30 frontal area. Vary with vehicle.drag_scale."},
+    "cm_ld": {"value":0.2,"unit":"1","range":[0,0.45],"basis":"estimated","sources":["G76","P29"],"note":"Estimated hypersonic lift to drag at trim. Reentry modules as a class, no flight data for this shape."},
+    "trim_angle": {"value":11.3,"unit":"deg","range":[1,25],"basis":"illustrative","sources":["G76","P29"],"note":"Effective mass offset represented as an equilibrium attitude, referenced to the incoming flow. Reduced toward low speed."},
+    "trim_arm": {"value":0.12,"unit":"m","range":[0.02,0.3],"basis":"illustrative","sources":["G30","G76"],"note":"Restoring coefficient per radian times an illustrative aerodynamic lever arm."},
+    "trim_damping": {"value":0.52,"unit":"1","range":[0.1,0.9],"basis":"illustrative","sources":["G76"],"note":"Assumed fraction of critical damping. Reduce through the transonic interval. Actual stability is uncertain."},
+    "heat_radius": {"value":5.1,"unit":"m","range":[1.5,10],"basis":"estimated","sources":["G30","P27"],"note":"Effective curvature from the outer cap and approximate sag of the game mesh. No published centreline radius found."},
+    "heat_coefficient": {"value":0.000174153,"unit":"kg^0.5/m","range":[0.0001,0.0003],"basis":"verified","sources":["P27","P28"],"note":"Sutton-Graves Earth coefficient in SI from P28. Estimate cold-wall convective stagnation flux only."},
+    "heat_limit": {"value":220000000,"unit":"J/m2","range":[10000000,500000000],"basis":"illustrative","sources":["G77","P27"],"note":"Training limit for accumulated incident energy per unit area. TPS material, recession and actual rated energy remain unknown."},
+    "skin_capacity": {"value":34000,"unit":"J/(m2 K)","range":[10000,120000],"basis":"illustrative","sources":["G77","P27"],"note":"Lumped surface heat capacity for an indicative temperature with radiative cooling. Excludes through-wall transfer and ablation."},
+    "skin_emission": {"value":0.85,"unit":"1","range":[0.2,1],"basis":"illustrative","sources":["G77","P32"],"note":"Assumed gray-body effective emissivity. The material is unknown."},
+    "blackout_flux": {"value":40000,"unit":"W/m2","range":[10000,150000],"basis":"illustrative","sources":["P30","P31"],"note":"Entry proxy for loss of carrier during high heating. No ion density or frequency response is predicted."},
+    "blackout_speed": {"value":3000,"unit":"m/s","range":[1700,6000],"basis":"illustrative","sources":["P30","P31"],"note":"High-speed condition for the rehearsal blackout. A weaker recovery threshold adds hysteresis."}
+  }
+}

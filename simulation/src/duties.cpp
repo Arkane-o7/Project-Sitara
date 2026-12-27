@@ -15,8 +15,17 @@ Attitude Flight::commandFrame() const {
         const auto z=-flow.unit();
         auto x=s.r.cross(flow).unit();
         if (x.length()<.5) x=z.cross(std::abs(z.z)>.9?X:Z).unit();
-        const auto q=Basis{x,z.cross(x),z}.rotation();
-        return {q,q.back(s.r.cross(s.v)/s.r.dot(s.r))};
+        auto q=Basis{x,z.cross(x),z}.rotation();
+        auto rate=s.r.cross(s.v)/s.r.dot(s.r);
+        if (phase==Phase::Entry) {
+            const double height=s.r.length()-data::radius;
+            const double ramp=std::clamp((data::entry_level-height-100.)/15000.,0.,1.);
+            const double tilt=entryTrim(atmosphere(height,options.atmosphere),flow.length());
+            q=(q*Quaternion::about(Z,entry.bank)*Quaternion::about(X,tilt*ramp)).unit();
+            const auto acc=attraction(s.r,options.j2)-spin.cross(s.v)+entry.loads.force/aggregate(stores,attached).kg;
+            if (flow.length()>1.) rate=flow.cross(acc)/flow.dot(flow);
+        }
+        return {q,q.back(rate)};
     }
     const auto sun=steering.mode==Pointing::Sun?solar(world()).direction:Vec3{};
     auto target=aim(steering.mode,primary.s,sun,steering.hold);

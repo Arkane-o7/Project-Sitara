@@ -40,7 +40,7 @@ bool Network::attending(Tick now) const {
 
 void Network::routeSignal(Flight& f) {
     unsigned next=0;
-    if (active && f.habitat.radioLive()) {
+    if (active && f.radioLive()) {
         for (unsigned i=0;i<stations.size();++i)
             if (stations[i].visible() && (!next || stations[i].range<stations[next-1].range)) next=i+1;
     }

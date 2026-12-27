@@ -42,6 +42,11 @@ CONFIG = {
         'cooling_max': 'W', 'scrub_tau': 's',
         'o2_supply': 'kg/s', 'vapour_sink': 'kg/s',
         'warning_gas': ('Pa', 4)},
+    'entry': {
+        'cm_mach':('1',10), 'cm_cd':('1',10), 'cm_ld':'1', 'trim_angle':'deg',
+        'trim_arm':'m','trim_damping':'1','heat_radius':'m','heat_coefficient':'kg^0.5/m',
+        'heat_limit':'J/m2','skin_capacity':'J/(m2 K)','skin_emission':'1',
+        'blackout_flux':'W/m2','blackout_speed':'m/s'},
     'mission': {
         'powered_band':'deg','bias_time':'s','bias_angle':'deg',
         'return_floor':'m','return_margin':'kg','service_drop':'m','service_early':'m',
@@ -158,6 +163,9 @@ def resolve(root):
             'mission.pitch_times', 'unordered pitch profile')
     require(out['core_start'] < out['booster_span'] and out['transfer_floor'] < out['lower'],
             'mission', 'invalid staging or transfer target')
+    mach = out['cm_mach']
+    require(mach[0]==0 and mach[-1]>=12 and all(a < b for a,b in zip(mach,mach[1:])),
+            'entry.cm_mach','unordered or incomplete Mach table')
     require(out['entry_level'] < out['service_drop'],
             'mission.service_drop','invalid descending return sequence')
     require(out['service_drop'] < out['service_early'] < out['lower'],

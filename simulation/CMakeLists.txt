@@ -14,8 +14,8 @@ add_custom_command(OUTPUT "${pack}" VERBATIM
   COMMAND "${Python3_EXECUTABLE}" "${kit}/tools/scenario.py" "${inputs}" "${pack}"
   DEPENDS "${kit}/tools/scenario.py" "${kit}/research/sources.json"
     "${inputs}/reference.json" "${inputs}/vehicle.json" "${inputs}/propulsion.json"
-    "${inputs}/mission.json" "${inputs}/environment.json" "${inputs}/habitat.json")
-add_library(sitara STATIC src/orbit.cpp src/mechanics.cpp src/air.cpp src/flight.cpp src/pointing.cpp src/duties.cpp src/return.cpp src/forecast.cpp
+    "${inputs}/mission.json" "${inputs}/environment.json" "${inputs}/habitat.json" "${inputs}/entry.json")
+add_library(sitara STATIC src/orbit.cpp src/mechanics.cpp src/air.cpp src/flight.cpp src/pointing.cpp src/duties.cpp src/return.cpp src/entry.cpp src/forecast.cpp
   src/session.cpp src/network.cpp src/habitat.cpp src/control.cpp src/recorder.cpp src/serialization.cpp src/api.cpp src/access.cpp src/section.cpp src/plume.cpp src/acoustics.cpp src/mixer.cpp "${pack}")
 target_include_directories(sitara PUBLIC include "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_compile_features(sitara PUBLIC cxx_std_20)
@@ -108,6 +108,17 @@ if(BUILD_TESTING)
   add_executable(coast tests/coast.cpp)
   target_link_libraries(coast PRIVATE sitara)
   add_test(NAME coast_refinement COMMAND coast)
+  add_test(NAME entry_api COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/atmospheric.py" --native $<TARGET_FILE:pilot> --restore)
+  add_executable(plasma tests/plasma.cpp)
+  target_link_libraries(plasma PRIVATE sitara)
+  add_test(NAME radio_blackout COMMAND plasma)
+  add_executable(descent tests/descent.cpp)
+  target_link_libraries(descent PRIVATE sitara)
+  add_test(NAME crew_entry COMMAND descent)
+  add_test(NAME entry_variation COMMAND descent variants)
+  add_executable(entry_test tests/entry.cpp)
+  target_link_libraries(entry_test PRIVATE sitara)
+  add_test(NAME crew_aerodynamics COMMAND entry_test)
   add_executable(corridor tests/corridor.cpp)
   target_link_libraries(corridor PRIVATE sitara)
   add_test(NAME return_corridor COMMAND corridor)

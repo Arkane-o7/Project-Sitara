@@ -91,7 +91,7 @@ def verify(samples):
     # Same high-altitude atmosphere brackets with an independent interpolator.
     levels=np.array([110,120,130,150,180,200])*1000
     logs=np.log([9.708e-8,2.222e-8,8.152e-9,2.076e-9,5.194e-10,2.541e-10])
-    area=.32*math.pi*1.75**2*vehicle['drag_scale']
+    area=1.26*math.pi*1.75**2*vehicle['drag_scale']
     def with_drag(t,y):
         r,v=y[:3],y[3:]
         alt=np.linalg.norm(r)-radius

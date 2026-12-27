@@ -87,7 +87,17 @@ double Live::limit() const {
     }
     if (f.phase==Phase::Approach)
         return f.tick-f.home.split<ticks(5) || f.primary.s.r.length()<data::radius+data::entry_level+2000?1:25;
-    if (f.phase==Phase::Entry) return f.tick-f.home.entry<ticks(5)?1:10;
+    if (f.phase==Phase::Entry) {
+        const auto& e=f.entry;
+        if (f.tick-f.home.entry<ticks(5) || (e.loss>=0 && f.tick-e.loss<ticks(5)) ||
+            (e.clear>=0 && f.tick-e.clear<ticks(5))) return 1;
+        if ((e.loss<0 && e.loads.heat>.90*data::blackout_flux) ||
+            (e.blackout && (e.loads.heat<.95*data::blackout_flux ||
+                            f.read().relative.length()<.91*data::blackout_speed)) ||
+            (e.shield.left()<.01 && e.loads.heat>0) ||
+            f.primary.s.r.length()<data::radius+9000.) return 1;
+        return 10;
+    }
     return 1000;
 }
 double Live::effective() const { return std::min(requested,limit()); }
@@ -118,6 +128,15 @@ int Live::apply(const Command& c) {
         return SI_OK;
     }
     if (paused || f.terminal()) return SI_INTERLOCK;
+    if (c.action==SI_SHIELD) {
+        if (c.actor!=SI_INSTRUCTOR || c.target!=SI_CAPSULE) return SI_FORBIDDEN;
+        if (c.value<=0 || c.value>=1) return SI_INVALID;
+        if ((f.phase!=Phase::Orbit && f.phase!=Phase::Return && f.phase!=Phase::Approach) ||
+            f.entry.shield.fraction<1.) return SI_INTERLOCK;
+        f.entry.shield.fraction=c.value;
+        f.mark("shield-damaged",bit(CM),c.value);
+        return SI_OK;
+    }
     if (c.action==SI_TIDAL) {
         if (c.actor!=SI_INSTRUCTOR || c.target!=SI_RANGE) return SI_FORBIDDEN;
         if (c.value!=0 && c.value!=1) return SI_INVALID;
@@ -149,6 +168,16 @@ int Live::apply(const Command& c) {
         return c.value==0?control.network.cancel(f):SI_INVALID;
     }
     if (role==SI_COMMS) return SI_FORBIDDEN;
+    if (c.action==SI_BANK) {
+        if (role!=SI_PILOT || c.target!=SI_CAPSULE) return SI_FORBIDDEN;
+        if (std::abs(c.value)>90.) return SI_INVALID;
+        if (!f.canBank() || f.entry.bank==c.value*rad) return SI_INTERLOCK;
+        f.entry.bank=c.value*rad;
+        f.steering.locked=-1;
+        f.steering.stable=0;
+        f.mark("entry-bank",bit(CM),c.value);
+        return SI_OK;
+    }
     if (c.action==SI_RETURN) {
         if (role!=SI_PILOT || c.target!=SI_CAPSULE) return SI_FORBIDDEN;
         if (c.value!=std::trunc(c.value) || c.value<0 || c.value>3) return SI_INVALID;
@@ -205,7 +234,7 @@ int Live::apply(const Command& c) {
             if (!h.onService && (device==ReserveDevice || device==ArrayDevice)) return SI_INTERLOCK;
             f.switchDevice(device,c.value>0);
             control.network.switched(f);
-            if (!h.radioLive()) {control.contact=false;control.transit={};}
+            if (!f.radioLive()) {control.contact=false;control.transit={};}
         }
         return SI_OK;
     }
@@ -271,7 +300,7 @@ si_session::si_session(std::uint32_t seed,std::uint32_t runId,std::uint32_t bran
 int si_session::send(Command c) {
     if (!c.sequence || (!log.empty() && c.sequence<=log.back().sequence)) return SI_SEQUENCE;
     if (c.issued!=state.flight.tick || c.at>maxTick || !std::isfinite(c.value) ||
-        c.action<SI_BOARD || c.action>SI_RETURN || c.action==SI_AUTHORITY ||
+        c.action<SI_BOARD || c.action>SI_BANK || c.action==SI_AUTHORITY ||
         c.target<SI_CAPSULE || c.target>SI_SERVICE || c.actor<SI_PILOT || c.actor>SI_COMMS)
         return SI_INVALID;
     if (c.at<c.issued) return SI_PAST;

@@ -67,7 +67,7 @@ bool inBand(const Elements& e) {
 }
 double areaFor(unsigned mask,double mach) {
     double frontal = (mask & bit(ES)) ? 2.4*2.4 : 4;
-    if (mask==bit(CM)) frontal=data::radii[CM]*data::radii[CM];
+    if (mask==bit(CM)) return crewArea*entryCd(mach>0?mach:data::cm_mach.back());
     if ((mask & ~boosters)==0) frontal=0;
     for (auto i:{HS1,HS2}) if (mask&bit(i)) frontal+=1.6*1.6;
     const double x = (mach-1.08)/0.34;
@@ -181,7 +181,10 @@ Readings Flight::read() const {
     r.mach=r.air.sound>0 ? r.relative.length()/r.air.sound : 0;
     r.engine=engine(met(),seaLoad(r.air));
     const Vec3 thrust=primary.att.q.apply(Z)*r.engine.thrust;
-    const Vec3 d=drag(r.air,r.relative,areaFor(attached,r.mach)*options.dragScale);
+    // A thermal failure freezes the same physical load on the final tick.
+    const Vec3 d=home.entry>=0?
+        entryLoad(r.air,r.relative,primary.att.q,options.dragScale).force:
+        drag(r.air,r.relative,areaFor(attached,r.mach)*options.dragScale);
     r.proper=grounded() ? (spin.cross(s.v)-attraction(s.r,options.j2)).length()
                         : (thrust+d).length()/r.mass.kg;
     r.radial=s.v.dot(s.r.unit());
@@ -256,17 +259,29 @@ void Flight::advanceFree(double t,double stepSize) {
     };
     Attitude next;
     Vec3 axisMid;
+    auto halfAttitude=primary.att.q;
     if (phase==Phase::Orbit || returning()) {
         // After the unpowered qualification lap, no insertion servo.
         // The pulse budget is shared by all substeps of one control tick.
-        const auto couple=[&](Attitude a,Vec3 r) {
-            return steering.pulse.torque+(options.tidal?gradient(a.q.back(r),m.inertia):Vec3{});
+        const auto couple=[&](Attitude att,State s,double offset) {
+            auto torque=steering.pulse.torque;
+            if (options.tidal) torque=torque+gradient(att.q.back(s.r),m.inertia);
+            if (phase==Phase::Entry) {
+                const auto sample=atmosphere(s.r.length()-data::radius,options.atmosphere);
+                const auto rel=s.v-spin.cross(s.r)-windAt(s.r,seconds(launched)+t+offset,options.wind);
+                const auto load=entryLoad(sample,rel,att.q,options.dragScale);
+                const auto acc=attraction(s.r,options.j2)+load.force/m.kg-spin.cross(s.v);
+                const auto rate=rel.cross(acc)/std::max(1.,rel.dot(rel));
+                torque=torque+entryTorque(load,att,m.inertia,rate);
+            }
+            return torque;
         };
         auto applied=steering.pulse.torque;
         axisMid=primary.att.q.apply(Z);
-        if (options.tidal || phase==Phase::Deboost) {
-            const auto half=rotate(primary.att,m.inertia,couple(primary.att,primary.s.r),stepSize/2);
-            applied=couple(half,middle.r);
+        if (options.tidal || phase==Phase::Deboost || phase==Phase::Entry) {
+            const auto half=rotate(primary.att,m.inertia,couple(primary.att,primary.s,0.),stepSize/2);
+            applied=couple(half,middle,stepSize/2);
+            halfAttitude=half.q;
             axisMid=half.q.apply(Z);
         }
         next=rotate(primary.att,m.inertia,applied,stepSize);
@@ -290,7 +305,9 @@ void Flight::advanceFree(double t,double stepSize) {
         const auto air=atmosphere(alt,options.atmosphere);
         const auto rel=s.v-spin.cross(s.r)-windAt(s.r,seconds(launched)+t+offset,options.wind);
         const double mach=air.sound ? rel.length()/air.sound : 0.;
-        const auto d=drag(air,rel,areaFor(attached,mach)*options.dragScale);
+        const auto d=phase==Phase::Entry?
+            entryLoad(air,rel,halfAttitude,options.dragScale).force:
+            drag(air,rel,areaFor(attached,mach)*options.dragScale);
         return State{s.v,attraction(s.r,options.j2)+(force+d)/(m.kg-flow*offset)};
     });
     primary.att=next;
@@ -471,7 +488,7 @@ void Flight::switchDevice(Device device,bool on) {
             coast("attitude-unpowered");
             if (phase==Phase::Orbit && home.armed>=0) cancelReturn();
         }
-        if (phase==Phase::Approach && !hadPower && habitat.powered && stores[CM]>0) {
+        if ((phase==Phase::Approach || phase==Phase::Entry) && !hadPower && habitat.powered && stores[CM]>0) {
             steering.mode=Pointing::Shield;
             steering.selected=tick;
             steering.locked=-1;

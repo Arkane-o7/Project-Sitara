@@ -125,7 +125,7 @@ For the [communications and interrupted reply tests](documentation/m2-network.md
 
 For the [orbital pointing exercise](documentation/m2-attitude.md) in development, run `python3 tests/pointing.py build/native/pilot` after rebuilding. It checks a real launch, a delayed daylight opportunity, powered orientation, manual trim and a restored observation. The [right-window controls](documentation/m2-guide.md) are in source and await live checks.
 
-The [finite return test](documentation/m2-return.md) in development uses `python3 tests/return_profile.py --native build/native/pilot --restore` with a matching rebuild. Verification so far covers the simulation through the 120 km interface. The [diameter and controller checks](documentation/m2-inertia.md) include twelve ignition times. The packaged systems build predates these commands.
+The [finite return test](documentation/m2-return.md) in development uses `python3 tests/return_profile.py --native build/native/pilot --restore` with a matching rebuild. The [atmospheric test](documentation/m2-atmosphere.md) continues the flight to the 7 km canopy window and covers control, blackout, heat and damage. Run `python3 tests/atmospheric.py --native build/native/pilot --restore` with the matching model. The [diameter and controller checks](documentation/m2-inertia.md) include twelve ignition times. The packaged systems build predates these commands.
 
 ## Build the original vehicle and pad
 

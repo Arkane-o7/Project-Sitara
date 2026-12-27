@@ -1285,5 +1285,77 @@
     "supports": "Several minutes of planned link loss during a low orbit return.",
     "limit": "Crew Dragon example, projected before flight. No timing copied to Gaganyaan.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P32",
+    "publisher": "NIST",
+    "title": "Stefan–Boltzmann constant, CODATA",
+    "url": "https://physics.nist.gov/cgi-bin/cuu/Value?sigma%7Csearch_for=stefan+boltzmann",
+    "supports": "Radiated power per area for a black surface in SI units.",
+    "limit": "A physical constant only. Shield emissivity and material properties remain estimated.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G78",
+    "publisher": "ISRO",
+    "title": "IADT-01, 24 August 2025",
+    "url": "https://www.isro.gov.in/ISRO_EN/Integrated_Air_Drop_Test_for_Gaganyaan_Missions.html",
+    "supports": "Dated system test gives type, count, diameters, order, independent pilot extraction, landing speed and post-contact release.",
+    "limit": "About 4.8 t from a helicopter at 3 km for one abort case. No orbital deployment timing.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G79",
+    "publisher": "ISRO",
+    "title": "Drogue development tests, 11 August 2023",
+    "url": "https://www.isro.gov.in/ISRO_EN/Drogue_Parachute_Test.html",
+    "supports": "5.8 m conical ribbon drogues, mortar deployment and one reefed stage.",
+    "limit": "Development hardware. No absolute reefing duration, opening loads or reefed diameter.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G80",
+    "publisher": "ISRO",
+    "title": "First integrated main drop test, 18 November 2022",
+    "url": "https://www.isro.gov.in/Gaganyaan_Parachute_System_Test_Completed.html",
+    "supports": "A 5 t mass descending with two mains exercised single main failure redundancy.",
+    "limit": "Dummy platform over land. A different release and fall from an orbital return.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G81",
+    "publisher": "ISRO",
+    "title": "IMAT-03 asymmetric inflation trial",
+    "url": "https://www.isro.gov.in/ISRO_EN/IMAT_03.html",
+    "supports": "Main parachutes partially inflate before a cutter allows full opening. Tested a difference between opening times.",
+    "limit": "No nominal timings. Individual main delays and attachment loads need estimation.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G82",
+    "publisher": "ISRO",
+    "title": "IADT-02, 10 April 2026",
+    "url": "https://www.isro.gov.in/ISRO_EN/ISRO_conducts_Second_Integrated_Air_Drop_Test_for_Gaganyaan.html",
+    "supports": "Approximate 5.7 t G1 test article, sea drop from 3 km, ten parachutes.",
+    "limit": "A heavier uncrewed article. Use for a sensitivity case, separate from the 5 t rehearsal.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G83",
+    "publisher": "ISRO",
+    "title": "Two-stage main reefing trial, 15 December 2026",
+    "url": "https://www.isro.gov.in/ISRO_EN/new_design_Parachute_for_Gaganyaan_Mission.html",
+    "supports": "A newer two-stage main deployment trial distinguishes the earlier single-stage design.",
+    "limit": "5.25 t test platform, different release altitude. No proof it replaces the baseline for a crew flight.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G84",
+    "publisher": "ISRO",
+    "title": "Crew module mechanism qualification, 12 July 2026",
+    "url": "https://www.isro.gov.in/Tests_Crew_Module_systems_of_Gaganyaan_Mission.html",
+    "supports": "Cold-gas flotation, independent umbilical disconnection and the loads from separating the protective cover.",
+    "limit": "No published gas volume, harness geometry, cover mass, release altitude or complete operating logic.",
+    "reviewed": "2026-12-27"
   }
 ]
