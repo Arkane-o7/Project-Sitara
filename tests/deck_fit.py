@@ -90,10 +90,10 @@ if __name__=='__main__':
     from itertools import permutations
     for order in permutations((1,2,3)):
         decks=[Deck(i) for i in (0,1)]
-        run.INPUTS[-3:]=[(280988+500*i,47,n+2) for i,n in enumerate(order)]
-        run.TICKS=[280988+500*i+u for i in range(3) for u in range(1,501)]
+        run.transfer_order(order)
+        run.TICKS=range(run.FIRST_EXIT+1,run.FIRST_EXIT+3*run.STEP+1)
         for s in run.daytime(pilot):
-            n=order[(int(s['tick'])-280989)//500]
+            n=order[(int(s['tick'])-run.FIRST_EXIT-1)//run.STEP]
             for deck in decks:deck.check(s,n)
         assert s['phase']=='recovered'
         print('Transfer order',order)

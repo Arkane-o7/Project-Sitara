@@ -9,6 +9,7 @@
 #include "Camera/CameraComponent.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Components/SpotLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Dom/JsonObject.h"
 #include "Engine/DirectionalLight.h"
@@ -181,6 +182,22 @@ void ASitaraMode::StartPlay()
             Lamp->RegisterComponent();
             WellLights.Add(Lamp);
         }
+    }
+    if (auto* Deck=Meshes.FindRef(TEXT("REC.Landing")).Get()) {
+        TransferLight=NewObject<USpotLightComponent>(Display);
+        TransferLight->SetupAttachment(Deck);
+        TransferLight->SetMobility(EComponentMobility::Movable);
+        TransferLight->SetIntensityUnits(ELightUnits::Candelas);
+        TransferLight->SetIntensity(bLow?7.f:11.f);
+        TransferLight->SetLightColor(FLinearColor(1.f,.87f,.716f));
+        TransferLight->SetOuterConeAngle(60.f);
+        TransferLight->SetInnerConeAngle(21.f);
+        TransferLight->SetAttenuationRadius(550.f);
+        TransferLight->SetCastShadows(!bLow);
+        TransferLight->SetRelativeLocation(FVector(286.,-124.,404.));
+        TransferLight->SetRelativeRotation(FVector(124.,124.,-218.).Rotation());
+        TransferLight->SetVisibility(false);
+        TransferLight->RegisterComponent();
     }
     if (!LoadPlume() || !LoadFabric() || !LoadWater()) {
         Feedback=TEXT("Missing plume, sea or parachute assets. Run desktop_data.py and desktop.py --materials.");
@@ -400,6 +417,7 @@ void ASitaraMode::Present()
     const auto* Vessel=Meshes.FindRef(TEXT("REC.Ship")).Get();
     const bool Lit=Vessel && Vessel->IsVisible() && Vessel->GetComponentLocation().SizeSquared()<FMath::Square(13000.);
     for (const auto& Lamp:WellLights) Lamp->SetVisibility(Lit);
+    if (TransferLight) TransferLight->SetVisibility(Lit && TransferLight->GetAttachParent()->IsVisible());
     double Escape=0.,Core=0.,Upper=0.;
     for (const auto& Entry:State->GetArrayField(TEXT("parts"))) {
         const Json Part=Entry->AsObject();

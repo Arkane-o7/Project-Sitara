@@ -2032,5 +2032,14 @@
     "supports": "First G1 S200 nozzle end segment over the base shroud at SVAB, 18 December 2024.",
     "limit": "Uncrewed campaign. No published crewed integration timetable inferred.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G119",
+    "publisher": "Smithsonian",
+    "title": "Sokol KV-2 pressure suit A20030122000",
+    "url": "https://www.si.edu/object/pressure-suit-sokol-kv-2-dennis-tito%3Anasm_A20030122000",
+    "supports": "Secondary garment analogue for the wrist dial and mirror, waist and sleeve restraints, laced front and service ports",
+    "limit": "Individual Soyuz artefact. No Indian configuration, fit or dimensions inferred.",
+    "reviewed": "2026-12-27"
   }
 ]

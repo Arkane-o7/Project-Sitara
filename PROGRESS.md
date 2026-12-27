@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Fly the registered launcher with the revised recovery crew
+
+Q02, Q03, Q04, Q09, Q10, Q11, Q19, Q30, Q34, Q35, Q36, Q37, Q39 and Q40. Rebuilt both vehicle and transfer rigs, checked STRM 3 and exercised all six seat orders. Verified 45 recovery views on each Mac tier, four browser layouts, live escape and 93 physical anchors. Both flight logs obscure a face in the final view. Review remains open. [Verification](documentation/m2-crew-merge.md).
+
 ## 2026-12-27 · M2 · Register the pedestal and launch attitude
 
 Q02, Q03, Q04, Q06, Q09, Q10, Q11, Q13, Q15, Q19, Q24, Q34, Q36, Q37, Q39 and Q40. Two independent Sentinel-2 passes support a 45° corridor. The release, cameras, access route and sound now share that angle. The original canopy crossing reproduced at both levels and cleared after registration. 75 native and 74 WebAssembly checks, both return profiles and all eight phase starts passed. Mac and browser probes agreed with 93 pilot positions. Inland vegetation still disagrees between clients. [Verification](documentation/m2-registration.md).
@@ -33,6 +37,22 @@ Q03, Q04, Q06, Q08, Q09, Q22, Q24, Q34, Q36, Q37, Q39 and Q40. Applied the H13 s
 ## 2026-12-27 · M2 · Escape reserve comparison and stern visibility
 
 Q03, Q04, Q06, Q09, Q22, Q24, Q34, Q36, Q37 and Q40. Compared an 8.6 t escape allocation against the original ascent at fixed stack mass. Updated the normal transfer, release tracking, recovery inputs and actual gate occultation. 71 native and 70 WASM tests, both recorded flights and seven starts passed. The Mac return proof matched 117 points and 383 events including pause and resume. Browser returns passed five layouts. The later H13 qualification table rules out 2.1 t total reserve for powered escape. Keep this branch comparison out of main. Previous recovery-world main and playable tag verified. [Verification](documentation/m2-escape-mass.md).
+
+## 2026-12-27 · M2 · Pressure garment revision 3
+
+[Model review and reproduction](documentation/m2-transfer.md#pressure-suit-revision-3). Compared against the prior matching survey views, G115–119 and the supplied studio benchmark at approximately 350 pixels of figure height. The new pattern changes folds, webbing, fasteners, waist, arm equipment, knee panels, leg laces and soles. The closed, dark shield and relaxed stance are exclusive to the Blender studio. The in-game dry transfer retains visible faces and fixed upper-body poses.
+
+- Local evidence in `artifacts/suit-v3`. Ran Blender 5.1.2 with `--python blender/rescue.py -- artifacts/suit-v3/parts`. Ran `python3 tests/crew_fit.py build/native/pilot artifacts/suit-v3/parts` and `python3 tests/deck_fit.py build/native/pilot artifacts/suit-v3/parts`. Six orders passed on both tiers in crew.log and deck.log. The source-index re-export had identical binary data, mesh descriptors and accessors. Refreshed both development clients. Ran `python3 tests/launch_boat.py`, `python3 tests/well_mesh.py` and `python3 tests/desktop_data.py`. The packet test failed on the old format and passed after the STRM 3 recovery pack and fabric shading update.
+- Ran `python3 tools/desktop.py --build` then `python3 tools/desktop.py --rescue-test --offscreen --mute --size 1280x720` and again with `--low --size 1024x576`. Each agreed with 45 native views and actor positions. See ue-high.log, ue-low.log and Unreal.png. After `npm --prefix web run build` and the existing chunk warning, served web/dist on loopback 4198. In web ran `BASE=http://127.0.0.1:4198 ART=../artifacts/suit-v3/rescue node test/rescue.mjs`. All four browser configurations passed 45 views and 21 commands. Compared compare-game.jpg, fitted-15.jpg, the deck view and both Unreal frame 44 captures. No timing, night, standalone or physical Windows test.
+- Rendered the full body with `blender/suit_study.py` and the settings in the review. The initial camera was sideways in the suit frame. Corrected the up vector, deck edge, tread shape, sleeve lines and helmet coverage. Local studio output is separate from the web and Unreal captures. Verified Sitara-study.mp4 with ffprobe at 720 × 900, 24 fps, 96 frames. Inspected the first, middle and last frames. The 1728 × 2160 still and clip stay outside Git.
+
+## 2026-12-27 · M2 · Recovery crew and receiving deck revision 2
+
+[Visual review and measurements](documentation/m2-transfer.md#receiving-deck-revision-2). Rebuilt the seated figures, two attendants, carriages and platform details. Fitted the original gear around a CC0 neutral head subset. Kept the simulation and tested clearance thresholds unchanged. Training analogy only. Face and hand poses are fixed and the materials still need work.
+
+- Ran Blender 5.1.2 on `blender/rescue.py` into `artifacts/suit-v2/parts`. Ran `python3 tests/launch_boat.py artifacts/suit-v2/parts` and `python3 tests/well_mesh.py artifacts/suit-v2/parts`. Both tiers passed. Ran `python3 tests/crew_fit.py build/native/pilot artifacts/suit-v2/parts` and `python3 tests/deck_fit.py build/native/pilot artifacts/suit-v2/parts`. Six orders per tier passed. See `crew.log`, `deck.log`, `compare-deck.jpg` and `compare-suit.jpg` in `artifacts/suit-v2`.
+- Refreshed the recovery assets under build/assets, build/web-data and desktop/Content/FlightData using the Blender outputs and `desktop_data.recovery`. Ran `npm --prefix web run build` with the existing bundle size warning. Served web/dist on loopback 4198. From web, `BASE=http://127.0.0.1:4198 ART=../artifacts/suit-v2/rescue node test/rescue.mjs` passed 21 commands and 45 images each for WebGPU, WebGL 2 and both touch sizes.
+- Ran `python3 tools/desktop.py --build`, then `python3 tools/desktop.py --rescue-test --offscreen --mute --size 1280x720` and again with `--low --size 1024x576`. Both runs agreed with all 45 native pose checks. Reviewed `artifacts/ue/offscreen/rescue/rescue-44.png` and its Low counterpart in rescue-low-1024x576. No fresh standalone archive, Windows hardware, frame-time or night visual test in this pass. `python3 tools/check_kit.py` passed.
 
 ## 2026-12-27 · M2 · Automatic recovery checkpoints
 

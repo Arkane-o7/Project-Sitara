@@ -38,7 +38,7 @@ def station(rows,state,poses,n):
 
 
 def sweep():
-    run.TICKS=[280841,280948,280968,*range(280988,282489)]
+    run.TICKS=[run.OPEN,run.READY,run.READY+20,*range(run.FIRST_EXIT,run.FIRST_EXIT+3*run.STEP+1)]
     min_gap=np.full((2,3),np.inf)
     where={}
     touches=[]
@@ -50,7 +50,7 @@ def sweep():
         v=s['recovery']['view']
         poses={p['id']:p for p in v['poses']}
         assert 'REC.Landing' in poses and parts<=poses.keys()
-        if t>=280948:assert v['shot']['subject']=='egress'
+        if t>=run.READY:assert v['shot']['subject']=='egress'
         for i,who in enumerate(e['crew'],1):
             # Even the last occupied couch has an actual person. On
             # receipt the root stays at that seat's assigned dock.
@@ -102,5 +102,5 @@ if __name__=='__main__':
     from itertools import permutations
     for order in permutations((1,2,3)):
         print("Transfer order",order)
-        run.INPUTS[-3:]=[(280988+500*i,47,n+2) for i,n in enumerate(order)]
+        run.transfer_order(order)
         sweep()

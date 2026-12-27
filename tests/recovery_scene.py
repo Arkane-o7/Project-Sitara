@@ -13,6 +13,17 @@ INPUTS=[(246000,11,7),(246479,41,1),(249896,41,5),(250524,41,6),(273525,46,1),
         (273740,46,2),(276898,46,4),(276898,46,5),(277258,46,6),(282003,47,1),
         (282110,47,2),(282150,47,4),(282650,47,3),(283150,47,5)]
 
+# Derive the geometry sweeps from the same full run used for scene anchors.
+# The first two exit orders open and ready the hatch. The last three
+# schedule one seat every 25 s in this rehearsal.
+OPEN,READY,FIRST_EXIT=(row[0] for row in INPUTS[-5:-2])
+STEP=INPUTS[-2][0]-FIRST_EXIT
+assert STEP==500 and INPUTS[-1][0]==FIRST_EXIT+2*STEP
+
+def transfer_order(order):
+    assert sorted(order)==[1,2,3]
+    INPUTS[-3:]=[(FIRST_EXIT+STEP*i,47,n+2) for i,n in enumerate(order)]
+
 
 def daytime(pilot):
     with connection(pilot) as send:

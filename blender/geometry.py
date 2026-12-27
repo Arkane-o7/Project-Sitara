@@ -106,7 +106,11 @@ class Part:
                 mesh.materials.append(material(mat))
             mesh.polygons.foreach_set("material_index", [mats.index(name) for name in m])
             mesh.polygons.foreach_set("use_smooth", [True]*len(f))
-            mesh.set_sharp_from_angle(angle=.26 if layer=="blankets" else .55)
+            # Keep folds continuous across the loft rings and retain hard
+            # silhouette breaks on fittings and machined surfaces.
+            soft=self.id.startswith(("REC.Suit","REC.Boot","REC.Thigh","REC.Landing")) and layer in (
+                "sleeve","lap","leg","crew","glove","hood","visor","limbs","suit")
+            mesh.set_sharp_from_angle(angle=1.24 if soft else .26 if layer=="blankets" else .55)
             mesh.update()
             obj = bpy.data.objects.new(key, mesh)
             bpy.context.scene.collection.objects.link(obj)

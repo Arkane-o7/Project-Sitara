@@ -8,7 +8,7 @@ The cabin [mass, gas and restraint model](m2-egress.md) supplies the seat, passa
 
 A 1.596 m high receiving deck rolls toward the actual hatch normal, even when the capsule yaw differs between recoveries. Its remaining travel is limited to 650 mm. Two original attendants hold the fixed guide. Each carriage rolls from its own bay at 4.42 m to 2.64 m and reclines. The cross track is 3.60 m from the capsule axis. Both changes of direction occur at rest. The torso and rolling chair back rise together. Shins swing down only beyond the rollers. The deck wheels, pad and shoe heights are in metres relative to the well floor. The 2.027 m hip station above that floor is a fitting assumption. The model does not simulate personnel forces, finger contact, trolley motors, suit pressure or fabric strain. Well pack 3 includes the new approach and crossing geometry. Its digest begins `3e0b7977`. Older recordings require their matching build.
 
-## Model review
+## Model review of revision 1
 
 REC.Suit, REC.Chair and REC.Landing revision 1. See [evidence and rights](../research/recovery.md) and G11, G29 and G112–118. The training garment is a Sokol KV2 analogue. The dark reflective visor, counted seat-code bars, gloves and sling path are game choices. The well access gear is original. No flight garment, actual crew identity or real rescue procedure is asserted.
 
@@ -28,6 +28,43 @@ The exported upper leg pivot separation is 412 mm. The provisional G29 seal is 6
 | Detailed glove | Low knuckle crossed by 2.71 mm | Tucked the fingertip and repeated the complete sweep |
 
 High has 151394 triangles over 401 packed sections and Low has 66054 over 344 for the whole recovery set. The hull, draft, lookout, gate, roller and cabin dimensions are tested separately. The under-arm region, rail occlusion on tight portrait views and low-poly silhouette still need attention.
+
+## Receiving deck revision 2
+
+Checkpoint `feat(recovery): rebuild the seated crew and receiving deck`. Compare with `721ac97`. Replay the daylight transfer and inspect tick 282488 from the normal camera, then survey 14 and 15 in the browser test. Local pairs in `artifacts/suit-v2` are `before-282488.jpg` and `final-282488.jpg`, `before-14.jpg` and `final-14.jpg`, and the corresponding views for 15. These are live browser captures at 1920 × 1080 with the HUD hidden. The standard captures below retain the interface.
+
+- From the deck the dark faceplates previously obscured every expression. The open frames, cap edges, earcups and microphones now read across all three seats. The two attendants face inward in hard hats with reflective vest panels. The [training references](../research/recovery.md) support the clothing cues only. They do not establish an Indian flight configuration.
+- In front, the old fists were nearly identical. The hands now rest at staggered heights. In profile, sleeves and lower legs show compression folds, lacing and piping. The shoulders and knees still look rigid. The faces, head angles and gloves are fixed per person. The attendants stay at the guide. There is no simulated cloth, visor mechanism or facial performance.
+- Chair wheels, pivots, bolsters, handrail feet and deck covers give visible scale. A warm work light follows the platform in both clients. Low omits its shadow and smaller fittings. Browser sky fill fades under the roof. The large wall surfaces still look uniform.
+
+Both tiers passed all six orders at 20 Hz. An early finger hit the panel and an extended toe passed too near the adjacent carriage. The final glove and sole geometry gave zero sampled rack hits, at least 36.66 mm hatch clearance, 58.62 mm to the team and 29.77 mm to another passenger or rolling back. Radial reserve stayed at 619.63 mm. Seat gaps ranged from −2.29 to +0.34 mm and soles from −1.38 to +1.04 mm. These are sampled mesh tests with the limitations above.
+
+The complete recovery pack now contains 270,012 triangles in 491 sections on High and 94,176 in 410 on Low. File sizes are about 7.1 and 3.1 MiB. The increase over revision 1 needs profiling on the intended hardware. The Mac tests check behaviour and appearance, without establishing a Windows frame rate.
+
+## Pressure suit revision 3
+
+Checkpoint `feat(crew): model pressure garment folds and carry fabric shading into Unreal`. Compare the browser survey 14 from `557dd04` with the current one at identical scale. Local pair in `artifacts/suit-v3/compare-game.jpg`. The original rigid knee pads, round harness cords and block soles are now gathered knee panels, flat webbing with metal keepers and rounded tread. The forearms carry a recessed dial and mirror. The [garment evidence](../research/recovery.md) covers these estimates and the visual benchmark.
+
+The near shot now shows shadows under buckles and across the compressed sleeves. The side view shows separate thigh flap fasteners, eyelets and the boot edge. The smaller deck view benefits most from better contrast at the elbows, wrists and waist. On Low, the coarse leg folds and simpler lacing remain visible. Garments still move as rigid segments. Seams along the arms can separate slightly from folds. Neither facial animation nor active handling by the attendants is included.
+
+Both tiers and all six orders pass the same geometry sweep. Minimum sampled clearance to the hatch is 36.66 mm. There were no sampled rack hits. The team, neighbouring passenger or rolling back and wall minima are 56.45, 20.56 and 619.63 mm respectively. The rounded welt reduces clearance to the adjacent occupant compared with revision 2. Seat contact spans −2.23 to −0.21 mm and the soles −1.25 to +1.04 mm.
+
+High now has 349,824 triangles over 527 sections in the full recovery pack. Low has 104,472 over 431. In Blender, each segment samples a fixed 20-ray hemisphere with 45 mm falloff. The result travels in glTF COLOR_0. In the recovery STRM version 3 only, just after each section's vertices, a byte marks whether one grayscale byte per vertex follows. Unreal uses these weights with the matte fabric material and keeps the metallic fittings on their hardware shader. The loader also accepts version 2. Rebuild both the packets and desktop client together. The live solver and recording version are unchanged.
+
+### Standing model study
+
+This is a separate Blender inspection of the same garment geometry. The relaxed grip, stance, closed reflective shield, studio lighting and fine yarn bump are exclusive to this view. There is no in-game visor switch. The full figure occupies about 350 pixels at the supplied reference scale. The harness, cuffs, lower leg openings and reflective helmet are readable at that size. The different garment and pose preclude a meaningful dimensional residual. The sleeves still show regular band spacing and cloth bunching is modelled by hand.
+
+From the repository root, with Blender 5.1 and ffmpeg available, run the following. Adjust the Blender path as needed.
+
+```sh
+D=artifacts/suit-v3
+mkdir -p "$D/studio"
+BLENDER=/Applications/Blender.app/Contents/MacOS/Blender
+"$BLENDER" -b --factory-startup --python-exit-code 1 --python blender/suit_study.py -- "$D/Sitara-study.png" 2160 24
+"$BLENDER" -b --factory-startup --python-exit-code 1 --python blender/suit_study.py -- "$D/studio/look.png" 900 5 96
+ffmpeg -framerate 24 -i "$D/studio/look-%04d.png" -c:v libx264 -pix_fmt yuv420p -crf 16 -movflags +faststart "$D/Sitara-study.mp4"
+```
 
 ## Repeat
 

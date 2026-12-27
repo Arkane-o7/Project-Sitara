@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Brought the pressure garments, open helmets, transfer lights and current escape grid motion into one build. All six seat orders now follow the present hatch schedule in the geometry checks. [Review](documentation/m2-crew-merge.md).
+
 - Registered the second launch pad and restrained vehicle to the rail corridor. Fixed a canopy crossing on the tested inland descent and rechecked both escape paths, all phase starts and the delay to the tower and remote microphones. Earlier recordings need their matching physical revision. [Review](documentation/m2-registration.md).
 
 - Save a failed pad escape and return to the hold before firing. Both development clients now show capsule centre height over local terrain at impact. [Review](documentation/m2-inland.md).
@@ -17,6 +19,10 @@
 - The tower now spends its jettison charge and accelerates away from the stack. Fixed the recovery boat heading control at north. [Review](documentation/m2-jettison.md).
 
 - Recomputed the rehearsal transfer with a heavier escape system. The boat now loses direct sight when the capsule crosses the stern. This comparison predates the full motor allocation. [Review](documentation/m2-escape-mass.md).
+
+- Pressure suits have gathered knees, shaped boot treads, webbing, functional-looking cuff and service fittings, and baked shading on the fabric. The [standing study](documentation/m2-transfer.md#standing-model-study) uses a separate reflective shield for visual review. Refresh both recovery packets and the Unreal module together.
+
+- The recovery team now wears deck helmets and flotation vests. The three seated crew have visible faces, communications caps, folded suits and separate glove poses. The receiving platform has a work light, chair fittings and access panels. See the [visual review](documentation/m2-transfer.md#receiving-deck-revision-2).
 
 - Keep the last two live recordings and four earlier decisions across restarts on Mac and in the browser. Find them with J on Earth. Manual recordings remain separate. [Review](documentation/m2-checkpoints.md).
 

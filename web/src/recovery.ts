@@ -20,6 +20,21 @@ export async function recoveryAssets(low:boolean) {
         p.add(light)
       }
     }
+    // One downward work light for the handover. The deck is outside the
+    // sun's shadow under the ship roof. Keep the source in the bay.
+    if(id==='REC.Landing'){
+      const key=new T.SpotLight(0xfff0dc,low?12:23,5.5,1.05,.65)
+      key.position.set(-1.24,4.04,-2.86)
+      key.target.position.set(0,1.86,-4.1)
+      if(!low){
+        key.castShadow=true
+        key.shadow.mapSize.set(1024,1024)
+        key.shadow.camera.near=.15
+        key.shadow.normalBias=.0035
+        key.shadow.bias=-.00015
+      }
+      p.add(key,key.target)
+    }
     p.visible=false
     p.traverse(o=>{
       if(o instanceof T.Mesh) {
@@ -48,5 +63,13 @@ export async function recoveryAssets(low:boolean) {
   const report=()=>[...parts].filter(([,part])=>part.visible).map(([id,part])=>({
     id,position:part.position.toArray(),rotation:part.quaternion.toArray()
   }))
-  return {scene,update,report}
+  // Reduce the unoccluded sky contribution as the camera goes under
+  // the well roof. Fade back out when the director pulls away.
+  const shelter=(eye:T.Vector3)=>{
+    const deck=parts.get('REC.Landing')
+    if(!deck?.visible)return 0
+    const centre=new T.Vector3(0,2,-4).applyQuaternion(deck.quaternion).add(deck.position)
+    return 1-T.MathUtils.smoothstep(eye.distanceTo(centre),6,12)
+  }
+  return {scene,update,report,shelter}
 }

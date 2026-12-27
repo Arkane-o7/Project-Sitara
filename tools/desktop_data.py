@@ -61,7 +61,7 @@ def primitives(table,data):
         a=table['accessors'][index]
         v=table['bufferViews'][a['bufferView']]
         offset=v.get('byteOffset',0)+a.get('byteOffset',0)
-        fmt=struct.Struct('<'+{'VEC3':'3','SCALAR':'1'}[a['type']]+
+        fmt=struct.Struct('<'+{'VEC3':'3','VEC4':'4','SCALAR':'1'}[a['type']]+
                           {5126:'f',5121:'B',5123:'H',5125:'I'}[a['componentType']])
         stride=v.get('byteStride',fmt.size)
         return (fmt.unpack_from(data,offset+i*stride) for i in range(a['count']))
@@ -80,16 +80,27 @@ def primitives(table,data):
                 raise ValueError('Malformed GLB primitive')
             material=table['materials'][primitive['material']]
             pbr=material['pbrMetallicRoughness']
+            shade=b''
+            # Only matte cloth receives the short-range bake. Leave machined
+            # inserts and glossy eyes on their own hardware material.
+            if 'COLOR_0' in attrs and pbr.get('roughnessFactor',1)>=.62 and pbr.get('metallicFactor',1)<.2:
+                key=attrs['COLOR_0']
+                channel=table['accessors'][key]
+                if (channel['componentType']!=5123 or not channel.get('normalized')
+                        or channel['type']!='VEC4' or channel['count']!=len(positions)):
+                    raise ValueError('Expected normalized RGBA16 garment tint')
+                shade=bytes(round(r/257) for r,g,b,a in read(key))
             yield (node['extras']['part'],node['extras']['surface'],material['name'],
                    pbr.get('baseColorFactor',[1]*4),pbr.get('roughnessFactor',1),
-                   pbr.get('metallicFactor',1),positions,normals,indices)
+                   pbr.get('metallicFactor',1),positions,normals,indices,shade)
 
 
 def pack(name,parts,folder):
     table,data=document(source/(name+'.glb'))
     anchors=list(sockets(table,parts))
     groups=list(primitives(table,data))
-    out=bytearray(struct.pack('<4sIII',b'STRM',2,len(groups),len(anchors)))
+    version=3 if name.startswith('recovery') else 2
+    out=bytearray(struct.pack('<4sIII',b'STRM',version,len(groups),len(anchors)))
     def label(key):
         encoded=key.encode('ascii')
         if not 0<len(encoded)<=96:
@@ -99,7 +110,7 @@ def pack(name,parts,folder):
         label(key)
         out.extend(struct.pack('<3f',*point))
     triangles=0
-    for part,surface,finish,rgba,roughness,metallic,positions,normals,indices in groups:
+    for part,surface,finish,rgba,roughness,metallic,positions,normals,indices,shade in groups:
         for key in (part,surface,finish):
             label(key)
         e,n,u=parts[part]['pivot_enu']
@@ -107,6 +118,9 @@ def pack(name,parts,folder):
                          len(positions),len(indices))
         for p,nrm in zip(positions,normals):
             out+=struct.pack('<6f',*vector(p,100),*vector(nrm))
+        if version==3:
+            out.append(int(bool(shade)))
+            out+=shade
         out+=struct.pack('<%dI'%len(indices),*indices)
         triangles+=len(indices)//3
     path=folder/(name+'.strm')

@@ -37,7 +37,7 @@ bool ASitaraMode::LoadPack(const FString& Pack)
     FMemoryReader Input(Raw,true);
     uint32 Magic=0, Version=0, Groups=0, Count=0;
     Input << Magic << Version << Groups << Count;
-    if (Magic!=0x4D525453u || Version!=2 || !Groups || Groups>1024 || Count>2048) return false;
+    if (Magic!=0x4D525453u || (Version!=2 && Version!=3) || !Groups || Groups>1024 || Count>2048) return false;
     for (uint32 I=0;I<Count;++I)
     {
         const FString Key=ReadLabel(Input);
@@ -49,6 +49,12 @@ bool ASitaraMode::LoadPack(const FString& Pack)
         TEXT("/Game/SitaraGenerated/M_Hardware.M_Hardware"));
     if (!Base) return false;
     Base->EnsureIsComplete();
+    UMaterialInterface* Cloth=nullptr;
+    if (Version==3) {
+        Cloth=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SitaraGenerated/M_Fabric.M_Fabric"));
+        if (!Cloth) return false;
+        Cloth->EnsureIsComplete();
+    }
     int32 Total=0;
     for (uint32 Section=0;Section<Groups;++Section)
     {
@@ -71,6 +77,22 @@ bool ASitaraMode::LoadPack(const FString& Pack)
         {
             Points.Add(ReadVector(Input));
             Normals.Add(ReadVector(Input));
+        }
+        TArray<FColor> Colors;
+        if (Version==3) {
+            uint8 Baked=0;
+            Input << Baked;
+            if (Input.IsError() || Baked>1 || Input.TotalSize()-Input.Tell()<static_cast<int64>(Baked)*V+I*4) return false;
+            if (Baked) {
+                Colors.Reserve(V);
+                for (uint32 Index=0;Index<V;++Index) {
+                    uint8 Shade=0;
+                    Input << Shade;
+                    auto Color=Tint*(Shade/255.f);
+                    Color.A=1.f;
+                    Colors.Add(Color.ToFColor(false));
+                }
+            }
         }
         Indices.Reserve(I);
         for (uint32 Index=0;Index<I;++Index)
@@ -98,12 +120,16 @@ bool ASitaraMode::LoadPack(const FString& Pack)
         else if (!Pivots[Id].Equals(Pivot,.01)) return false;
         const int32 MeshSection=Slot->GetNumSections();
         Layers.FindOrAdd((Wing||Grid)?Surface:(Cover ? Id+TEXT(".cover") : Id)).Add(Surface);
-        Slot->CreateMeshSection(MeshSection,Points,Indices,Normals,{},{},{},false);
-        auto* Material=UMaterialInstanceDynamic::Create(Base,Slot.Get());
-        Material->SetVectorParameterValue(TEXT("Color"),Tint);
-        Material->SetScalarParameterValue(TEXT("Roughness"),Roughness);
-        Material->SetScalarParameterValue(TEXT("Metallic"),Metallic);
-        Slot->SetMaterial(MeshSection,Material);
+        Slot->CreateMeshSection(MeshSection,Points,Indices,Normals,{},Colors,{},false);
+        if (!Colors.IsEmpty()) {
+            Slot->SetMaterial(MeshSection,Cloth);
+        } else {
+            auto* Material=UMaterialInstanceDynamic::Create(Base,Slot.Get());
+            Material->SetVectorParameterValue(TEXT("Color"),Tint);
+            Material->SetScalarParameterValue(TEXT("Roughness"),Roughness);
+            Material->SetScalarParameterValue(TEXT("Metallic"),Metallic);
+            Slot->SetMaterial(MeshSection,Material);
+        }
         if (bProbe)
         {
             const auto* Stored=Slot->GetProcMeshSection(MeshSection);

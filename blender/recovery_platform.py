@@ -31,7 +31,17 @@ def receiving(detail,i):
         for y in (-.167,.103):
             p.rod("rubber_pad",(x-.022,y,-.386),(x+.022,y,-.386),.045,n=12)
             p.rod("steel",(x-.027,y,-.386),(x+.027,y,-.386),.026,n=8)
-        p.box("coaming",(x,-.03,-.335),(.069,.342,.049))
+            if detail:
+                p.rod("alloy",(x-.031,y,-.386),(x+.031,y,-.386),.012,n=6)
+                for side in (-1,1):
+                    p.box("gunmetal",(x+side*.026,y,-.368),(.006,.037,.05))
+        roundbox(p,"coaming",(x,-.03,-.335),(.069,.342,.049),.017)
+        if detail:
+            p.rod("nickel",(x-.023,-.029,-.259),(x+.023,-.029,-.259),.026,n=12)
+            p.rod("seal",(s*.238,.041,-.133),(s*.243,.041,-.133),.042,n=16)
+            p.rod("steel",(s*.243,.041,-.133),(s*.247,.041,-.133),.022,n=6)
+            cable(p,"lap",[(s*.19,-.115,-.29),(s*.232,-.104,-.238),
+                           (s*.235,-.065,-.194),(s*.231,.015,-.167)],.009)
         p.beam("steel",(x,-.152,-.317),(x,.094,-.201),.037)
         p.beam("steel",(x,.094,-.317),(x,-.152,-.201),.037)
         p.rod("jack",(s*.203,.041,-.133),(s*.239,.041,-.133),.057,n=12)
@@ -46,6 +56,11 @@ def receiving(detail,i):
     roundbox(back,"ash",(0,.691,-.143),(.327,.227,.106),.041)
     for s in (-1,1):
         x=s*.192
+        if detail:
+            roundbox(back,"cuff",(s*.19,.456,-.125),(.074,.424,.078),.034)
+            cable(back,"trim",[(s*.224,.25,-.122),(s*.227,.286,-.11),
+                                (s*.227,.627,-.11),(s*.217,.656,-.121)],.003)
+            roundbox(back,"cuff",(s*.143,.721,-.104),(.046,.154,.061),.021)
         back.rod("haze",(x,.102,-.217),(x,.755,-.217),.02,n=9)
         back.beam("haze",(x,.102,-.217),(x,.037,-.081),.043)
         if detail:
@@ -89,6 +104,19 @@ def landing(detail):
     p.box("coaming",(0,3.989,FLOOR-.112),(3.901,2.183,.081))
     p.box("tread",(0,2.648,FLOOR-.041),(.714,.525,.082))
     p.box("coaming",(0,2.648,FLOOR-.112),(.784,.532,.081))
+    if detail:
+        # Flush access covers and fasteners, outboard of the carriage tracks.
+        for side in (-1,1):
+            for x in (side*.545,side*1.536):
+                for k in range(4):
+                    y=3.199+.527*k
+                    roundbox(p,"rib",(x,y,FLOOR+.00012),(.318,.505,.0002),.002)
+                    p.box("antiskid",(x,y,FLOOR+.00026),(.31,.498,.0002))
+                    for dx in (-.13,.13):
+                        for dy in (-.224,.224):
+                            p.rod("steel",(x+dx,y+dy,FLOOR+.0004),(x+dx,y+dy,FLOOR+.002),.009,n=6)
+                    for dy in (-.05,0,.05):
+                        p.box("rib",(x,y+dy,FLOOR+.0005),(.166,.012,.0003))
     # Stepped forward edge leaves room for the two attendants.
     for y in (DATA["exit_cross"]-.131,DATA["exit_cross"]+.131):
         p.box("steel",(0,y,FLOOR+.0001),(2.604,.042,.001))
@@ -113,6 +141,15 @@ def landing(detail):
         railing(p,(x,3.04,1.599),(x,5.046,1.599),1.032,.65,.023,"rail")
         railing(p,(s*1.863,5.041,1.599),(s*.472,5.041,1.599),1.032,.65,.023,"rail")
         if detail:
+            posts=[(x,3.04+2.006*k/3) for k in range(4)]
+            posts.extend([(s*.472,5.041),(s*1.1675,5.041)])
+            for u,v in posts:
+                roundbox(p,"gunmetal",(u,v,FLOOR+.009),(.117,.107,.018),.008)
+                p.rod("jack",(u,v,FLOOR+.016),(u,v,FLOOR+.112),.038,n=12)
+                for dx in (-.043,.043):
+                    p.rod("alloy",(u+dx,v,FLOOR+.018),(u+dx,v,FLOOR+.025),.009,n=6)
+                for z in (2.074,2.631):
+                    p.rod("rail",(u,v,z-.036),(u,v,z+.028),.033,n=12)
             for j in range(10):
                 p.box("stripe",(s*1.931,3.041+.209*j,1.495),(.012,.098,.078))
     for j in range(7):
