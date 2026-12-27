@@ -5,7 +5,7 @@ from pathlib import Path
 from portable import PILOT, run, equivalent
 from return_profile import launch, geometry
 
-# Keep the original v5 absolute ignition. The v6 lock occurs two ticks later.
+# Keep the original fixed early burn across vehicle revisions.
 BURN = 193041
 LOW = 245980
 open_water = launch[:-2] + [f'advance {BURN} 0', f'cmd {BURN} 6 1 1 29 2']
@@ -21,7 +21,7 @@ def check(exe):
     plan = end['home']['plan']['nominalLanding']
     assert plan['surface'] == 'ocean' and not plan['nearShore']
     _, lat, lon = geometry(end)
-    assert abs(lat - 5.0232) < .01 and abs(lon - 56.3702) < .01
+    assert abs(lat - 5.0146) < .01 and abs(lon - 56.3915) < .01
     delta = math.hypot(lat - plan['latitude'], (lon - plan['longitude']) * math.cos(math.radians(lat)))
     error = 6378136.6 * math.radians(delta)
     time = (LOW - BURN) * .05 - plan['afterBurn']

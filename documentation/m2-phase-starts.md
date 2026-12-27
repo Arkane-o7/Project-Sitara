@@ -1,16 +1,16 @@
 # M2 · Starting from a flight phase
 
-27 December 2026. Gaganyaan rehearsal `8067935b`. Development clients. On Earth press P or choose **Choose phase**, then select by number, arrow or pointer. Press Enter or the start button. Escape cancels a pending load. These start separate rehearsals. A suspended flight in Unreal needs a second confirmation to be replaced. The saved recording stays separate.
+27 December 2026. Gaganyaan rehearsal `3688a2e4`. Development clients. On Earth press P or choose **Choose phase**, then select by number, arrow or pointer. Press Enter or the start button. Escape cancels a pending load. These start separate rehearsals. A suspended flight in Unreal needs a second confirmation to be replaced. The saved recording stays separate.
 
 | Key | Start | Prior operation | Range tick | Crew role | Events |
 | ---: | --- | --- | ---: | --- | ---: |
-| 1 | First orbit | Flight through orbital verification | 176437 | Pilot | 35 |
-| 2 | Atmospheric entry | Day three after the radio, Earth observation, timed return and module separation | 5087969 | Pilot | 278 |
-| 3 | Night splashdown | First water contact and cutaway | 5106140 | Pilot | 329 |
-| 4 | Stern handoff | Crew still aboard the capsule, before the winch order | 5138335 | Recovery | 350 |
-| 5 | Parachute descent | Short exercise, five seconds before protective cover deployment | 239935 | Pilot | 57 |
-| 6 | Daylight splashdown | Early manual burn and a practice ship nearby | 245999 | Pilot | 102 |
-| 7 | Recovery report | Last crew receipt in the day-three scenario | 5148296 | Recovery | 381 |
+| 1 | First orbit | Flight through orbital verification | 176595 | Pilot | 35 |
+| 2 | Atmospheric entry | Day three after the radio, Earth observation, timed return and module separation | 5088109 | Pilot | 278 |
+| 3 | Night splashdown | First water contact and cutaway | 5106282 | Pilot | 329 |
+| 4 | Stern handoff | Crew still aboard the capsule, before the winch order | 5140128 | Recovery | 350 |
+| 5 | Parachute descent | Short exercise, five seconds before protective cover deployment | 239937 | Pilot | 57 |
+| 6 | Daylight splashdown | Early manual burn and a practice ship nearby | 246000 | Pilot | 102 |
+| 7 | Recovery report | Last crew receipt in the day-three scenario | 5150096 | Recovery | 381 |
 | 8 | [Pad escape](m2-escape-controls.md) | Offshore wind, arm and umbilical clear, count held at T−7 | 1060 | Pilot | 9 |
 
 Range time starts at T−60 s, with 20 ticks per second. Start 1 opens with the prior 1,000× request still active. Choose 1 for real time once in flight. Start 4 opens the stern transfer controls. Start 7 preserves all earlier events and access to F6 and F8. The nominal and early splashdown locations see different Sun elevations of −31.58° and +19.42° in this model, calculated from the unit position and Sun vector in the two flight outputs. Keep the two configurations distinct for visual review.
@@ -47,7 +47,7 @@ ART=../artifacts/return/web ONLY=gl,small,final,touch node test/return.mjs
 
 ## Results for the original seven cards · `900e8c69`
 
-See the [current eight-card verification](m2-escape-controls.md) for the tested ticks above.
+See the [current eight-card verification](m2-grids.md) for the tested ticks above.
 
 - [Pilot checks](../tests/phase_starts.py) failed on the prior executable. Both new pilots matched all seven full starting states, events and command prefixes. Applying the rest of each route matched the uninterrupted final state, save bytes and entire event list. Covered lock during preparation, rejected premature adoption, invalid ID, damaged input, preserving the live game and reloading a training save. Native measured 0.25–8.78 s to prepare and WASM in Node measured 0.30–11.98 s with concurrent jobs on M4 Max. In a separate single run the earlier synchronous native entry restore took 5.11 s. These measurements indicate workload, not a throughput comparison. Never count loading time as simulated coast.
 - Full suites passed 67 native and 66 WASM. Repeated the expanded session test separately in both after adding loader lifetime, source buffer, zero-tick, short-budget, pending inputs and maximum-budget checks. Added a small return-panel test covering rounded negative zero at the fixture. The earlier −0.00 m string was misleading.

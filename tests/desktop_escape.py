@@ -7,8 +7,8 @@ from mission import connection
 from portable import PILOT
 
 TIMES = [0, 0, 0, 1060, 1060, 1060, 1060, 1060, 1065, 1071, 1081, 1104, 1143, 1300, 1460, 1469, 1502, 1570,
-         1646, 1716, 2060, 5530, 5626, 5627, 6232, 14566, 15197, 77676, 77892,
-         81094, 81454, 86199, 86304, 86344, 86844, 87344, 87844, 87844]
+         1646, 1716, 2060, 5061, 5157, 5158, 5637, 14228, 14856, 79050, 79266,
+         82434, 82794, 87539, 87644, 87684, 88184, 88684, 89184, 89184]
 # Response times come from tests/abort.py. The pilot rechecks whether
 # every operation is legal at its specified time.
 ORDERS = {
@@ -48,9 +48,18 @@ def check(root):
             for key, v in result['state'].items():
                 assert s[key] == v, (i, key, str(s[key])[:95], str(v)[:95])
             assert s == result['state']
+            assert len(rows[i]['grids'])==12
+            panels=s['escape']['panels']
+            for index,measured in enumerate(rows[i]['grids']):
+                assert measured['id']==f"grid{index//3}{'abc'[index%3]}"
+                pose=panels[index] if panels else dict(offset=[0.,0.,0.],rotation=[1.,0.,0.,0.])
+                expected=pose['offset']+pose['rotation']
+                assert max(abs(a-b) for a,b in zip(measured['pose'],expected)) < 1.e-6,(i,index,measured,expected)
+                if 3<=i<=15:
+                    assert measured['visible'], (i,index,'hidden grid')
         assert s['phase'] == 'recovered' and s['recovery']['egress']['received'] == 7
-        assert s['sequence'] == 21 and len(events) == 121
-    print('Escape choice, double confirmation, 35 live states, 121 events and all three transfers passed.')
+        assert s['sequence'] == 21 and len(events) == 119
+    print('Escape choice, double confirmation, 35 live states, 119 events and all three transfers passed.')
 
 
 if __name__ == '__main__':

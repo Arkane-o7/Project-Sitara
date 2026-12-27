@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
-import {local,partOf,wingRig} from './assembly'
+import {local,partOf,wingRig,gridRig} from './assembly'
 import {titles,offsets,purpose} from './components'
 import {selector as $,file,low} from './platform'
 import {loadSections,Sections,visiblePick} from './section'
@@ -84,6 +84,7 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
     })
   }
   const wings=wingRig(objects.get('SM')!)
+  const grids=gridRig(objects.get('ES')!)
   const component=select('#component'),layer=select('#studyLayer'),normal=select('#normal')
   const cluster=select('#cluster')
   const adjust=input('#adjust'),az=input('#az'),el=input('#el')
@@ -285,6 +286,7 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
     // North changes sign in the render basis, so re-sort both endpoints.
     const b=new T.Box3().setFromPoints(info.bounds_enu.map(local)).translate(shift)
     if(id==='SM')b.union(wings.envelope.clone().translate(objects.get(id)!.position))
+    if(id==='ES')b.union(grids.envelope.clone().translate(objects.get(id)!.position))
     return b
   }
   function frame(bounds:T.Box3,n:T.Vector3){
@@ -388,6 +390,10 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
   function draw(f:Snapshot,replay=false){
     const extend=state?.habitat.deployed!==f.habitat.deployed
     state=f
+    if(grids.apply(f.escape)){
+      dirty=true
+      if(pose.id==='stack'||pose.id==='ES')pendingFrame=true
+    }
     if(wings.apply(f.habitat)){
       dirty=true
       if(extend&&(pose.id==='stack'||pose.id==='SM'))pendingFrame=true
@@ -459,7 +465,7 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
   function report(){
     const wingArea=Object.entries(sections.stats.areas).reduce((sum,[label,n])=>
       sum+(label.startsWith('SM/wing')?n:0),0)
-    return {shown,...pose,wingArea,wings:wings.report(camera),distance:controls.getDistance(),area,mass,store,flow,offset,caps:sections.stats.caps,
+    return {shown,...pose,wingArea,wings:wings.report(camera),grids:grids.report(camera),distance:controls.getDistance(),area,mass,store,flow,offset,caps:sections.stats.caps,
       gap:objects.get('HS.1')!.position.distanceTo(objects.get('HS.2')!.position),
       eye:camera.position.toArray(),normal:direction().toArray()}
   }

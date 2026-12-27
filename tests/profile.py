@@ -61,23 +61,35 @@ def check(groups):
         if abs(value-expected)>tolerance:
             raise ValueError(f"{label} = {value:.4f}, expected {expected} ± {tolerance}")
     near("height",total[2][1]-total[2][0],53)
+    # Axes come from the fitted lip planes, independent of the stream locators.
+    # H03/H07: both major sets aim 31 degrees off the aft axis.
+    def lip_angle(layer,centre,radius,target):
+        ring = {v for v in groups["ES",layer] if abs(math.dist(v,centre)-radius)<1e-5}
+        if len(ring)<16:
+            raise ValueError(f"Missing {layer} lip at {centre}")
+        a,b = sorted(ring)[:2]
+        x,y,z = (a[i]-centre[i] for i in range(3))
+        u,v,w = (b[i]-centre[i] for i in range(3))
+        normal = (y*w-z*v,z*u-x*w,x*v-y*u)
+        length = math.hypot(*normal)
+        angle = math.degrees(math.acos(min(1,abs(normal[2])/length)))
+        near(layer+" cant (degrees)",angle,target,.015)
     # Audit the export itself. A capped cylinder has no inner lip and must fail.
-    for layer,r,z,lip in (("shroud_bells",2.625,39.59,.306),
-                          ("tower_bells",1.044,46.35,.242),
-                          ("upper_ports",.665,48.46,.144)):
+    for layer,r,z,lip,cant in (("tower_bells",1.044,46.35,.242,31),
+                               ("shroud_bells",2.625,39.59,.306,31),
+                               ("upper_ports",.665,48.46,.144,45)):
         for dx,dy in ((0,-1),(1,0),(0,1),(-1,0)):
             centre = (dx*r,dy*r,z)
             for radius in (lip,.83*lip):
-                ring = {v for v in groups["ES",layer] if abs(math.dist(v,centre)-radius)<1e-5}
-                if len(ring)<16:
-                    raise ValueError(f"Missing {layer} lip at {centre}")
-    for sx in (-1,1):
-        for sy in (-1,1):
-            panel = [(x,y,z) for x,y,z in groups["ES","fins"] if sx*x>0 and sy*y>0]
-            limits = bounds(panel)
-            near("fin top",limits[2][1],39.78,.02)
-            if len(panel)<300 or min(math.hypot(x,y) for x,y,z in panel)<2.16:
-                raise ValueError("Missing lattice or intrusion into the shroud")
+                lip_angle(layer,centre,radius,cant)
+    for radius in (.082,.83*.082):
+        lip_angle("pitch_bell",(-.572,0.,51.15),radius,90)
+    for i,(sx,sy) in enumerate(((1,1),(-1,1),(-1,-1),(1,-1))):
+        panel = [(x,y,z) for x,y,z in groups["ES",f"grid{i}a"] if sx*x>0 and sy*y>0]
+        limits = bounds(panel)
+        near("fin top",limits[2][1],39.78,.02)
+        if len(panel)<300 or min(math.hypot(x,y) for x,y,z in panel)<2.16:
+            raise ValueError("Missing lattice or intrusion into the shroud")
     flag = [v for v in groups["ES","paint"] if v[1]<0]
     x,y,z = bounds(flag)
     near("flag aspect",(x[1]-x[0])/(z[1]-z[0]),1.5,.005)
@@ -88,7 +100,7 @@ def check(groups):
         mark = [v for v in groups[part,"paint"] if sign*v[1]>1]
         if len(mark)<100:
             raise ValueError(f"Missing {part} identifier")
-    print("Escape system: four folded fins, three outlet groups, tricolour and two identifiers")
+    print("Escape system: four independent folded fins, thirteen escape outlets, tricolour and two identifiers")
     for id,sign in (("HS.1",-1),("HS.2",1)):
         xs,ys,zs=bounds(groups[id,"shell"])
         for label,axis,nom in [("E",xs,3.2),("N",ys,3.2),("Z",zs,20)]:

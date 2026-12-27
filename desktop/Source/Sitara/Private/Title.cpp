@@ -588,10 +588,10 @@ void ASitaraMode::ExerciseEscape() {
         {0},{0,EKeys::P},{0,EKeys::Eight},{1060,EKeys::Enter},{1060,EKeys::N},{1060,EKeys::Enter},
         {1060,EKeys::Enter},{1060,EKeys::Three},{1065,EKeys::N},{1071},{1081},{1104},
         {1143},{1300},{1460},{1469},{1502},{1570,EKeys::N},
-        {1646,EKeys::N},{1716},{2060},{5530},{5626,EKeys::N},{5627},
-        {6232},{14566},{15197},{77676},{77892},{81094},
-        {81454},{86199},{86304},{86344},{86844},{87344},
-        {87844},{87844,EKeys::F6}
+        {1646,EKeys::N},{1716},{2060},{5061},{5157,EKeys::N},{5158},
+        {5637},{14228},{14856},{79050},{79266},{82434},
+        {82794},{87539},{87644},{87684},{88184},{88684},
+        {89184},{89184,EKeys::F6}
     };
     static_assert(UE_ARRAY_COUNT(Plan)==38);
     constexpr int Frames=21;
@@ -616,9 +616,9 @@ void ASitaraMode::ExerciseEscape() {
         Sync();
         struct FOrder { int64 At; uint32 Action; double Value; };
         constexpr FOrder Commands[]={
-            {5627,SI_ROLE,SI_RECOVERY},{6232,SI_RECOVER,1},{14566,SI_RECOVER,5},{15197,SI_RECOVER,6},
-            {77676,SI_WELL,1},{77892,SI_WELL,2},{81094,SI_WELL,4},{81094,SI_WELL,5},{81454,SI_WELL,6},
-            {86199,SI_EXIT,1},{86304,SI_EXIT,2},{86344,SI_EXIT,4},{86844,SI_EXIT,3},{87344,SI_EXIT,5}
+            {5158,SI_ROLE,SI_RECOVERY},{5637,SI_RECOVER,1},{14228,SI_RECOVER,5},{14856,SI_RECOVER,6},
+            {79050,SI_WELL,1},{79266,SI_WELL,2},{82434,SI_WELL,4},{82434,SI_WELL,5},{82794,SI_WELL,6},
+            {87539,SI_EXIT,1},{87644,SI_EXIT,2},{87684,SI_EXIT,4},{88184,SI_EXIT,3},{88684,SI_EXIT,5}
         };
         for (const auto& C:Commands) if (C.At==Step.Tick && !Issue(C.Action,C.Value)) {
             UE_LOG(LogTemp,Error,TEXT("SITARA escape recovery command rejected at %lld"),static_cast<long long>(Step.Tick));
@@ -634,6 +634,7 @@ void ASitaraMode::ExerciseEscape() {
         Out->SetNumberField(TEXT("choice"),Title?Title->Choice:-1);
         Out->SetNumberField(TEXT("confirm"),ReturnConfirm);
         Out->SetBoolField(TEXT("instruments"),bReturnDesk);
+        ReportPanels(*Out,true);
         Out->SetBoolField(TEXT("menu"),Files.IsValid());
         TArray<TSharedPtr<FJsonValue>> Events;
         if (!SitaraEvents::ReadAll(Session,Events)) { FPlatformMisc::RequestExit(false); return; }

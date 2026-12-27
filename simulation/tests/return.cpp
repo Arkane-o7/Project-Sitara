@@ -113,10 +113,10 @@ int main() {
     CHECK(!f.armReturn() && !f.commitReturn() && !f.separateService());
     CHECK(f.board() && f.ready() && f.start());
     while (f.phase!=Phase::Orbit && !f.terminal()) f.step();
-    CHECK(f.phase==Phase::Orbit && f.tick==176437);
+    CHECK(f.phase==Phase::Orbit && f.tick==176595);
     CHECK(f.events.back().tick==f.tick && f.sweep>=tau && f.steering.mode==Pointing::Drift);
     f.step(); // The control inputs in the API fixture begin on the following tick.
-    CHECK(f.phase==Phase::Orbit && f.tick==176438);
+    CHECK(f.phase==Phase::Orbit && f.tick==176596);
     CHECK(f.stores[CM]>0 && data::dry[CM]+f.stores[CM]==5000.);
     auto empty=f;
     empty.stores[SM]=100;

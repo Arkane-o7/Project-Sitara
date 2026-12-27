@@ -70,6 +70,7 @@ export interface Snapshot extends Rigid {
   returnDesk:ReturnDesk|null
   escape?:{
     exercise:boolean;available:boolean;fired:string|null;liftoff:string|null
+    gridArea:number;panels:Habitat['wings']
     serviceClear:string|null;shroudClear:string|null;grids:number
     supportSeconds:number|null;peakAltitude:number|null;peakLoad:number|null
     wingMargin:number|null;crewMargin:number|null;splitPressure:number|null

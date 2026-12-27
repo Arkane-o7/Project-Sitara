@@ -36,13 +36,13 @@ static Flight readyForSwimmer() {
     Flight f;
     CHECK(!f.sendSwimmer() && !f.beginTow() && !f.weakenTow(.4));
     CHECK(f.placeShip(true) && f.board() && f.ready() && f.start());
-    while(f.tick<176438 && !f.terminal()) f.step();
+    while(f.tick<176596 && !f.terminal()) f.step();
     CHECK(f.armReturn());
     while(f.tick<193041 && !f.terminal()) f.step();
     CHECK(f.commitReturn());
-    while(f.tick<246479 && !f.terminal()) f.step();
+    while(f.tick<246480 && !f.terminal()) f.step();
     CHECK(f.orderBoat(BoatOrder::Track));
-    while(f.tick<250199 && !f.terminal()) f.step();
+    while(f.tick<250200 && !f.terminal()) f.step();
     CHECK(f.boatReady());
     return f;
 }

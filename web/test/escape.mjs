@@ -62,6 +62,17 @@ try {
       const v=await read()
       const frames=ref.frames[name]
       check.equal(v.state.tick,frames.tick)
+      check.equal(v.grids.length,12)
+      for(const [i,g] of v.grids.entries()){
+        const pose=frames.escape.panels[i]
+        const expected=pose?[...pose.offset,...pose.rotation]:[0,0,0,1,0,0,0]
+        check.equal(g.id,'grid'+Math.floor(i/3)+'abc'[i%3])
+        check.ok(g.pose.every((n,j)=>Math.abs(n-expected[j])<1e-6),name+' '+g.id+' pose')
+        if(['fins','pitch','split','clear'].includes(name)){
+          check.ok(g.visible,name+' '+g.id+' hidden')
+          for(let a=0;a<2;a++)check.ok(g.min[a]<1&&g.max[a]>-1,name+' '+g.id+' offscreen')
+        }
+      }
       check.deepEqual(v.events,ref.events.slice(0,frames.events))
       for(const key of Object.keys(frames))check.deepEqual(v.state[key],frames[key],name+' '+key)
       console.log(tag,name,v.state.tick,v.state.phase,v.mode)
@@ -109,7 +120,7 @@ try {
       await same('cover')
       await to(2060)
       await desk('mains')
-      await to(5626)
+      await to(+ref.frames.afloat.tick)
       await same('afloat')
       await desk('water')
       for(const command of ref.commands.slice(7)){

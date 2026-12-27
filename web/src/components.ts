@@ -4,7 +4,7 @@ export const titles:Record<string,string> = {
 }
 export const purpose:Record<string,string> = {
   stack:'A three-stage launcher with twin solid boosters. Select a stage to inspect its construction.',
-  ES:'Four grid fins sit folded below the escape nozzles. The hatch, outlet dimensions and paint placement are estimates. ISRO mark courtesy of DOS/ISRO.',
+  ES:'Four grid fins unfold during a pad escape. The hatch, outlet dimensions and paint placement are estimates. ISRO mark courtesy of DOS/ISRO.',
   CM:'Crewed reconstruction. The early 3.5 m envelope and provisional opening inform an illustrative cabin, belts and panels. The rear profile remains uncertain.',
   SM:'Supplies power and propulsion for circularisation, orbital operations and the return burn.',
   CY:'The upper stage places the orbital module on its initial ellipse. The two domed volumes illustrate propellant storage.',

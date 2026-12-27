@@ -1,6 +1,6 @@
 # Pad escape · from the launch hold to the last seat
 
-27 December 2026 · Development clients, Mac and browser. A nominal exercise. See the [physical model](m2-pad-escape.md), [evidence](../research/escape.md) and [source limits](../research/geometry.md).
+27 December 2026 · Development clients, Mac and browser. These results describe `8067935b` at `playable-m2-pad-escape-01`. See [the updated grid model and flight times](m2-grids.md) for the current rehearsal. A nominal exercise. See the [physical model](m2-pad-escape.md), [evidence](../research/escape.md) and [source limits](../research/geometry.md).
 
 ## Fly it
 

@@ -7,7 +7,7 @@ import subprocess
 from portable import equivalent, PILOT, run
 from return_profile import launch, geometry, DROP, ENTRY
 
-LOSS,HOT,CLEAR,LOAD,COLD=216495,219583,223394,223571,226756
+LOSS,HOT,CLEAR,LOAD,COLD=216498,219585,223396,223574,226758
 
 def check_load(s):
     e=s['entry']
@@ -69,7 +69,7 @@ def fault(exe,restore):
                   f'branch {t-1} 3',f'advance {COLD} 0']
     rows=run(exe,lines)
     s=rows[-7]['state']
-    assert s['phase']=='failed' and s['cause']=='shield-breach' and s['tick']=='218164'
+    assert s['phase']=='failed' and s['cause']=='shield-breach' and s['tick']=='218167'
     assert s['entry']['blackout'] and s['entry']['remaining']==0
     assert abs(s['proper']-math.hypot(*s['entry']['force'])/s['mass'])<1e-10
     assert 11000000<=s['entry']['energyJm2']<=11020000
@@ -85,7 +85,7 @@ def fault(exe,restore):
 
 def bank(exe):
     rows=run(exe,launch+[f'advance {ENTRY} 0',f'cmd {ENTRY} 7 1 1 31 -60','advance 216700 0',
-                         'advance 221000 0','advance 224694 0','advance 224695 0'])
+                         'advance 221000 0','advance 224696 0','advance 224697 0'])
     initial,began,turn,hot,end,cover=[x['state'] for x in rows[-6:]]
     assert began['q']==initial['q'] and began['entry']['bankDeg']==initial['entry']['bankDeg']
     assert abs(began['entry']['bankDemandDeg']+60)<1e-12 and abs(began['entry']['bankDeg'])<1
@@ -94,7 +94,7 @@ def bank(exe):
         check_load(s)
     assert not end['entry']['canBank'] and 4.4<end['entry']['maxG']<4.6
     assert 12.9<geometry(end)[2]<13.1 and 7000<end['altitude']<7010
-    assert end['rig']['start'] is None and cover['rig']['start']=='224695'
+    assert end['rig']['start'] is None and cover['rig']['start']=='224697'
     assert cover['phase']=='cover' and 6990<cover['altitude']<=7000
     assert any(e['kind']=='cover-mortars' for e in rows[-1]['events'])
     print('Finite bank consumed',round(end['home']['crewKg']-initial['home']['crewKg'],4),'kg and changed range.')
@@ -103,7 +103,7 @@ def bank(exe):
 def warp(exe):
     rows=run(exe,launch+[f'advance {ENTRY} 0']+[f'advance {COLD} 2']*7)
     assert [(int(r['state']['tick']),r['state']['rate']) for r in rows[-7:]]==[
-        (ENTRY+100,10),(216406,1),(LOSS+100,10),(223272,1),(CLEAR+100,10),(226500,1),(COLD,1)]
+        (ENTRY+100,10),(216410,1),(LOSS+100,10),(223275,1),(CLEAR+100,10),(226503,1),(COLD,1)]
     print('Rate drops before blackout onset, clearance and the canopy window.')
     return rows
 

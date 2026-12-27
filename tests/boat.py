@@ -7,8 +7,8 @@ from locator import local, TOUCH, sample, BURN, distance
 from portable import PILOT, run, equivalent, commands
 
 GO = TOUCH + 480
-SEEN = 249099
-ALONG = 249686
+SEEN = 249075
+ALONG = 249662
 READY = TOUCH + 4200
 
 

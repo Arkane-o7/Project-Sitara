@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Moving escape lattice and revised flight references
+
+Q02, Q03, Q04, Q06, Q08, Q09, Q11, Q19, Q22, Q24, Q34, Q36, Q37, Q39 and Q40. Corrected 50.02° to 31° after H05 and H07, added the pitch outlet, two dampers per fin and moving pressure area. Found hatch, hinge and bore interferences and corrected the feet. Both resolutions passed 91 angles, 46 live positions and 845 wing poses. Native 75/75, WASM 74/74, three identical flight logs and all eight starts. Mac High and Low matched 35 live states and 119 events, before the final internal seat change. Corrected exports and Chrome four-profile escape pass. Chrome return, rescue, descent, wings, daylight and radio passed. Mac repeat, exhaust, audio placement and shadow visibility remain open. [Verification](documentation/m2-grids.md).
+
 ## 2026-12-27 · M2 · Escape command, hold and three-seat recovery
 
 Q03, Q04, Q05, Q06, Q08, Q09, Q16, Q19, Q20, Q22, Q24, Q30, Q36, Q37, Q39 and Q40. P → 8 starts five live commands and holds at T−7 s. N and two confirmations fire the escape system on internal power. Fixed one stale ground power sample and false steam from the restrained launcher. Native 75/75 and WASM 74/74. Matching flight tapes through 16 guarded transitions, splashdown and 3/3 receipts. Restored both sides of the decision and the inland failure. Chrome passed the escape route on two renderers and two touch layouts. Mac development passed both profiles, 35 flight states and all 121 events each. Fins, plume, sound and dark shroud still open [Verification](documentation/m2-escape-controls.md).

@@ -44,7 +44,7 @@ def check(folder, out):
     required={e['kind']:int(e['tick']) for e in events}
     # Frozen against both continuous missions for the reviewed vehicle inertia.
     assert required['service-cutoff']==required['coast-test']==int(states[0]['quietTick'])==65638
-    assert [required[k] for k in ('eclipse-entry','eclipse-exit','orbit-certified')]==[71010,114304,176437]
+    assert [required[k] for k in ('eclipse-entry','eclipse-exit','orbit-certified')]==[71003,114297,176595]
     assert ticks[44]==marks[-2],(ticks[44],marks)
     sample_ticks=sorted(set(ticks[:29]+[ticks[44]]))
     reference=run(PILOT,commands+['advance '+str(t)+' 0' for t in sample_ticks])

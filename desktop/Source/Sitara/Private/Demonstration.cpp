@@ -237,22 +237,7 @@ void ASitaraMode::DemoFrame() {
     Detail->SetBoolField(TEXT("walk"),bOnFoot);
     Detail->SetBoolField(TEXT("seat"),bInCabin);
     Detail->SetBoolField(TEXT("desk"),AtDesk());
-    TArray<TSharedPtr<FJsonValue>> Geometry;
-    for (const auto& Name:WingOrder) {
-        const auto* Layer=Wings[Name].Get();
-        const auto& Pose=Layer->GetRelativeTransform();
-        const FVector P=Pose.GetTranslation()*.01;
-        const FQuat Q=Pose.GetRotation();
-        auto Row=MakeShared<FJsonObject>();
-        Row->SetStringField(TEXT("id"),Name);
-        Row->SetBoolField(TEXT("visible"),Layer->IsVisible());
-        TArray<TSharedPtr<FJsonValue>> Values;
-        for (const double V:{P.Y,P.X,P.Z,Q.W,-Q.Y,-Q.X,-Q.Z})
-            Values.Add(MakeShared<FJsonValueNumber>(V));
-        Row->SetArrayField(TEXT("pose"),Values);
-        Geometry.Add(MakeShared<FJsonValueObject>(Row));
-    }
-    Detail->SetArrayField(TEXT("wings"),Geometry);
+    ReportPanels(*Detail,false);
     Detail->SetBoolField(TEXT("guide"),bGuide && !Replay);
     Detail->SetNumberField(TEXT("guideRow"),GuideRow);
     Detail->SetNumberField(TEXT("guideAxis"),GuideAxis);
@@ -291,4 +276,24 @@ void ASitaraMode::DemoFrame() {
         FScreenshotRequest::RequestScreenshot(D.Folder/(Next.Label+TEXT(".png")),false,false);
     D.Beat=0;
     ++D.Index;
+}
+
+void ASitaraMode::ReportPanels(FJsonObject& Out,bool Escape) const
+{
+    TArray<TSharedPtr<FJsonValue>> Geometry;
+    for (const auto& Name:(Escape?GridOrder:WingOrder)) {
+        const auto* Layer=(Escape?Grids:Wings)[Name].Get();
+        const auto& Pose=Layer->GetRelativeTransform();
+        const FVector P=Pose.GetTranslation()*.01;
+        const FQuat Q=Pose.GetRotation();
+        auto Row=MakeShared<FJsonObject>();
+        Row->SetStringField(TEXT("id"),Name);
+        Row->SetBoolField(TEXT("visible"),Layer->IsVisible());
+        TArray<TSharedPtr<FJsonValue>> Values;
+        for (const double V:{P.Y,P.X,P.Z,Q.W,-Q.Y,-Q.X,-Q.Z})
+            Values.Add(MakeShared<FJsonValueNumber>(V));
+        Row->SetArrayField(TEXT("pose"),Values);
+        Geometry.Add(MakeShared<FJsonValueObject>(Row));
+    }
+    Out.SetArrayField(Escape?TEXT("grids"):TEXT("wings"),Geometry);
 }

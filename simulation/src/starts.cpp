@@ -6,7 +6,7 @@ using namespace sitara;
 namespace {
 // Input programs for tests/mission.py. A start replays the operations of
 // the uninterrupted flight. No position, load, resource or event is stored.
-constexpr std::string_view tested="8067935bae4b971ba726e831ceeff06f35b7cb3656777dd179c65fabff8745e3";
+constexpr std::string_view tested="3688a2e43536c9334389e7102797f3f961b768b28a05a89f894e5e7fd59a8ab0";
 struct Destination {
     Tick tick;
     Phase phase;
@@ -15,13 +15,13 @@ struct Destination {
     std::string_view event;
 };
 constexpr Destination stops[]{
-    {176437,Phase::Orbit,SI_PILOT,176437,"orbit-certified"},
-    {5087969,Phase::Entry,SI_PILOT,5087969,"entry-interface"},
-    {5106140,Phase::Afloat,SI_PILOT,5106140,"splashdown"},
-    {5138335,Phase::Afloat,SI_RECOVERY,5138335,"stern-handoff"},
-    {239935,Phase::Entry,SI_PILOT,227759,"entry-interface"},
-    {245999,Phase::Afloat,SI_PILOT,245999,"splashdown"},
-    {5148296,Phase::Recovered,SI_RECOVERY,5148296,"crew-recovered"},
+    {176595,Phase::Orbit,SI_PILOT,176595,"orbit-certified"},
+    {5088109,Phase::Entry,SI_PILOT,5088109,"entry-interface"},
+    {5106282,Phase::Afloat,SI_PILOT,5106282,"splashdown"},
+    {5140128,Phase::Afloat,SI_RECOVERY,5140128,"stern-handoff"},
+    {239937,Phase::Entry,SI_PILOT,227762,"entry-interface"},
+    {246000,Phase::Afloat,SI_PILOT,246000,"splashdown"},
+    {5150096,Phase::Recovered,SI_RECOVERY,5150096,"crew-recovered"},
     {1060,Phase::Count,SI_PILOT,1060,"hold"}
 };
 static_assert(std::size(stops)==SI_START_LAST);
@@ -89,39 +89,39 @@ int si_loader::plan(unsigned id) {
     order(0,SI_PILOT,SI_CLOCK,SI_RATE,1000);
     if (source==SI_START_ORBIT) return SI_OK;
     if (shortCourse) {
-        crew(176438,SI_RETURN,1);
+        crew(176596,SI_RETURN,1);
         crew(193041,SI_RETURN,2);
         return SI_OK;
     }
-    crew(176438,SI_WINDOW,1);
-    crew(176438,SI_WINDOW,3);
-    order(176438,SI_PILOT,SI_CLOCK,SI_ROLE,SI_COMMS);
-    order(176438,SI_COMMS,SI_RANGE,SI_CALL);
-    order(176438,SI_COMMS,SI_CLOCK,SI_ROLE,SI_PILOT);
-    crew(176438,SI_POINTING,4);
-    crew(176438,SI_CIRCUIT,32);
-    crew(195533,SI_READBACK);
-    crew(234440,SI_CIRCUIT,-32);
-    crew(234440,SI_POINTING,0);
+    crew(176596,SI_WINDOW,1);
+    crew(176596,SI_WINDOW,3);
+    order(176596,SI_PILOT,SI_CLOCK,SI_ROLE,SI_COMMS);
+    order(176596,SI_COMMS,SI_RANGE,SI_CALL);
+    order(176596,SI_COMMS,SI_CLOCK,SI_ROLE,SI_PILOT);
+    crew(176596,SI_POINTING,4);
+    crew(176596,SI_CIRCUIT,32);
+    crew(195527,SI_READBACK);
+    crew(234437,SI_CIRCUIT,-32);
+    crew(234437,SI_POINTING,0);
     if (source!=SI_START_STERN && source!=SI_START_REPORT) return SI_OK;
-    order(5106141,SI_PILOT,SI_CLOCK,SI_ROLE,SI_RECOVERY);
+    order(5106283,SI_PILOT,SI_CLOCK,SI_ROLE,SI_RECOVERY);
     const auto ship=[&](Tick tick,unsigned action,double value) {
         order(tick,SI_RECOVERY,SI_VESSEL,action,value);
     };
-    ship(5106620,SI_RECOVER,1);
-    ship(5110547,SI_RECOVER,5);
-    ship(5111180,SI_RECOVER,6);
+    ship(5106762,SI_RECOVER,1);
+    ship(5110806,SI_RECOVER,5);
+    ship(5111462,SI_RECOVER,6);
     if (source==SI_START_STERN) return SI_OK;
-    ship(5138335,SI_WELL,1);
-    ship(5138551,SI_WELL,2);
-    ship(5141555,SI_WELL,4);
-    ship(5141555,SI_WELL,5);
-    ship(5141915,SI_WELL,6);
-    ship(5146660,SI_EXIT,1);
-    ship(5146756,SI_EXIT,2);
-    ship(5146796,SI_EXIT,4);
-    ship(5147296,SI_EXIT,3);
-    ship(5147796,SI_EXIT,5);
+    ship(5140128,SI_WELL,1);
+    ship(5140344,SI_WELL,2);
+    ship(5143355,SI_WELL,4);
+    ship(5143355,SI_WELL,5);
+    ship(5143715,SI_WELL,6);
+    ship(5148460,SI_EXIT,1);
+    ship(5148556,SI_EXIT,2);
+    ship(5148596,SI_EXIT,4);
+    ship(5149096,SI_EXIT,3);
+    ship(5149596,SI_EXIT,5);
     return SI_OK;
 }
 

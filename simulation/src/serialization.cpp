@@ -678,7 +678,17 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         j.optional("supportSeconds",e.departed>=0,e.deckTime);
         j.tick("serviceClear",e.moduleFree);
         j.tick("shroudClear",e.clear);
-        j.put("grids",e.grids(f.tick));
+        const double stroke=e.grids(f.tick);
+        j.put("grids",stroke);
+        j.put("gridArea",gridArea(stroke));
+        j.key("panels");s+='[';
+        if (stroke>0.) {
+            for(const auto& part:gridPoses(stroke)) {
+                if(s.back()!='[')s+=',';
+                s+='{';j.put("offset",part.offset);j.put("rotation",part.rotation);s+='}';
+            }
+        }
+        s+=']';
         j.optional("peakAltitude",e.active(),e.peakHeight);
         j.optional("peakLoad",e.departed>=0,e.peakLoad);
         j.optional("wingMargin",e.wingMargin<1.,e.wingMargin);

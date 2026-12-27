@@ -1,7 +1,7 @@
 import * as T from 'three/webgpu'
 import {earthLayers} from './earth'
 import {remoteTest,shot} from './direction'
-import {loadAssembly,local,wingRig} from './assembly'
+import {loadAssembly,local,wingRig,gridRig} from './assembly'
 import {createRenderer,low} from './platform'
 import {Frame} from './coordinates'
 import {Cameras,flightView,carrier,recoveryShot,type CameraName} from './cameras'
@@ -68,7 +68,8 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     near.add(rescue.scene)
     near.add(m.ship,landscape,effects.light,effects.plume,effects.fabric.group,effects.water.mesh,...effects.lights)
     const wings=wingRig(m.objects.get('SM')!)
-    return {effects,rescue,m,cabin,blueprint,site,wings,clear:remoteTest(m.objects)}
+    const grids=gridRig(m.objects.get('ES')!)
+    return {effects,rescue,m,cabin,blueprint,site,wings,grids,clear:remoteTest(m.objects)}
   })
   let model:Awaited<typeof ready>|undefined
   const enter=async()=>{model=await ready}
@@ -131,6 +132,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     }
     model.rescue.update(frame,cameras.mode==='seat'?f.crew:0)
     model.wings.apply(f.habitat)
+    model.grids.apply(f.escape)
     model.cabin.update(f,cameras.mode)
     if(inspect||global)return
     const localSun=frame.light
@@ -198,6 +200,6 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   }
   return {renderer,backend,resize,enter,draw,set,sound,cameras,position,connector,
     rescue:()=>model?.rescue.report(),
-    sea:()=>model?.effects.water.report(),fabric:()=>model?.effects.fabric.report(),wings:()=>model?.wings.report(cameras.camera),plume:()=>model?.effects.report(),blueprint:()=>model!.blueprint,cabin:()=>model?.cabin.report()}
+    sea:()=>model?.effects.water.report(),fabric:()=>model?.effects.fabric.report(),wings:()=>model?.wings.report(cameras.camera),grids:()=>model?.grids.report(cameras.camera),plume:()=>model?.effects.report(),blueprint:()=>model!.blueprint,cabin:()=>model?.cabin.report()}
 }
 export type World=Awaited<ReturnType<typeof openWorld>>

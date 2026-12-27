@@ -43,7 +43,7 @@ try:
     issue(2)
     issue(3,target=3)
     issue(9,1000,target=4)
-    step(17568)
+    step(17569)
     assert read('read')['state']['network']['active']
     base=step(178000)
     assert base['phase']=='orbit'

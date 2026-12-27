@@ -21,7 +21,8 @@ CONFIG = {
         'lem_ground':'N', 'lem_span':'s', 'hem_angle':'deg',
         'escape_span':('s',2), 'escape_loss':('1',2),
         'pitch_charge':('kg',2), 'pitch_times_es':('s',2), 'pitch_isp':'s',
-        'grid_span':'s', 'escape_aero':('1',4), 'escape_lever':('m',2),
+        'grid_span':'s', 'grid_pins':('m',4), 'grid_clock':'deg', 'grid_shadow':('m2',4),
+        'escape_aero':('1',4), 'escape_lever':('m',2),
         'escape_clocks':('s',2), 'escape_q':('Pa',3), 'escape_alpha':'deg',
         'escape_geometry':('m',2), 'pad_wind':'m/s', 'pad_ship':('m',2)},
     'propulsion': {
@@ -194,6 +195,11 @@ def resolve(root):
             'vehicle.escape_load', 'reserve must cover each motor exactly once')
     require(out['escape_peak'][0] > out['lem_ground'], 'escape.lem_ground', 'must be below vacuum peak')
     require(out['escape_disk'] >= out['radii'][6], 'escape.escape_disk', 'smaller than shroud')
+    hub, base, eye, seat = out['grid_pins']
+    require(out['radii'][6] < hub < out['escape_disk'] and 0 < eye < seat < base,
+            'escape.grid_pins', 'invalid hinge or damper clearance')
+    require(all(v>0 for v in out['grid_shadow']) and max(out['grid_shadow']) > out['grid_shadow'][-1],
+            'escape.grid_shadow','invalid deployment projection')
     require(sum(out['pitch_times_es']) < out['lem_span'], 'escape.pitch_times_es', 'outside main burn')
     require(out['escape_clocks'][0] > 1.88*out['lem_span'], 'escape.escape_clocks', 'motor still active')
     require(out['escape_q'][1] < out['escape_q'][0] < out['escape_q'][2],

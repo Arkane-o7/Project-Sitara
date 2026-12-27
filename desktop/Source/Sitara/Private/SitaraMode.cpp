@@ -300,20 +300,26 @@ void ASitaraMode::EndPlay(const EEndPlayReason::Type Reason)
     Super::EndPlay(Reason);
 }
 
-void ASitaraMode::UpdateWings()
+void ASitaraMode::UpdatePanels()
 {
-    const auto& Poses=State->GetObjectField(TEXT("habitat"))->GetArrayField(TEXT("wings"));
-    const bool Visible=Meshes[TEXT("SM")]->IsVisible();
-    const bool Folded=Poses.IsEmpty();
-    if (!ensure(Folded || Poses.Num()==WingOrder.Num())) return;
-    for (int32 I=0;I<WingOrder.Num();++I) {
-        auto* Layer=Wings[WingOrder[I]].Get();
-        Layer->SetVisibility(Visible);
-        if (Folded) Layer->SetRelativeLocationAndRotation(FVector::ZeroVector,FQuat::Identity);
-        else {
-            const auto& Pose=Poses[I]->AsObject();
-            Layer->SetRelativeLocationAndRotation(Cm(Vec(Pose,TEXT("offset"))),
-                UnrealRotation(Quat(Pose,TEXT("rotation"))));
+    const TArray<TSharedPtr<FJsonValue>> Rest;
+    for(const bool Escape:{false,true}) {
+        const auto Block=Escape?TEXT("escape"):TEXT("habitat");
+        const auto& Poses=State->HasTypedField<EJson::Object>(Block)?
+            State->GetObjectField(Block)->GetArrayField(Escape?TEXT("panels"):TEXT("wings")):Rest;
+        const bool Visible=Meshes[Escape?TEXT("ES"):TEXT("SM")]->IsVisible();
+        const auto& Order=Escape?GridOrder:WingOrder;
+        const auto& Moving=Escape?Grids:Wings;
+        if (!ensure(Poses.IsEmpty() || Poses.Num()==Order.Num())) continue;
+        for (int32 I=0;I<Order.Num();++I) {
+            auto* Layer=Moving[Order[I]].Get();
+            Layer->SetVisibility(Visible);
+            if (Poses.IsEmpty()) Layer->SetRelativeLocationAndRotation(FVector::ZeroVector,FQuat::Identity);
+            else {
+                const auto& Pose=Poses[I]->AsObject();
+                Layer->SetRelativeLocationAndRotation(Cm(Vec(Pose,TEXT("offset"))),
+                    UnrealRotation(Quat(Pose,TEXT("rotation"))));
+            }
         }
     }
 }
@@ -412,7 +418,7 @@ void ASitaraMode::Present()
             Mesh->SetWorldLocationAndRotation(Where+Offset,Spin);
         }
     }
-    UpdateWings();
+    UpdatePanels();
     UpdateCabin();
     const uint32 Attached=static_cast<uint32>(State->GetNumberField(TEXT("attached")));
     const bool HasCore=(Attached&4)!=0, HasUpper=(Attached&8)!=0;

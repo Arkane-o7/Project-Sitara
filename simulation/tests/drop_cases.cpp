@@ -9,11 +9,11 @@ static Flight atGate() {
     Flight f;
     CHECK(!f.deployBackup(1) && !f.canopyFault(8));
     CHECK(f.board() && f.ready() && f.start());
-    while (!f.terminal() && f.tick<176438) f.step();
+    while (!f.terminal() && f.tick<176596) f.step();
     CHECK(f.armReturn());
     while (!f.terminal() && f.tick<180000) f.step();
     CHECK(f.commitReturn());
-    while (!f.terminal() && f.tick<226756) f.step();
+    while (!f.terminal() && f.tick<226758) f.step();
     CHECK(f.phase==Phase::Entry && f.canDeploy(1) && !f.canDeploy(2));
     return f;
 }

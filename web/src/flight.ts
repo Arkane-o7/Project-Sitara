@@ -783,6 +783,7 @@ async function start(){
     sea:options.has('probe')?world.sea():undefined,
     fabric:options.has('probe')?world.fabric():undefined,
     wings:options.has('probe')?world.wings():undefined,
+    grids:options.has('probe')?world.grids():undefined,
     audio:options.has('probe')?audio.report():undefined,
     memory:options.has('probe')?world.renderer.info.memory:undefined,
     basis:'ECI metres with north +Z. Render positions are east, up, south relative to the active mass centre.',

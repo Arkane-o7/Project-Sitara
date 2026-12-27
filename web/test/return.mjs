@@ -98,12 +98,12 @@ try{
       check.equal(await page.locator('#returnOpen').isVisible(),false)
       await page.selectOption('#rate','1000')
       await frame()
-      const orbit=await to(176437)
+      const orbit=await to(176595)
       check.deepEqual(orbit.state,ref.frames.orbit)
       await use('n','#returnOpen')
     }
     if(!restore||restore==='orbit'){
-      await to(176438)
+      await to(176596)
       await shot('plan')
       await select(0)
       await shot('window')
@@ -138,13 +138,13 @@ try{
       await click('#guideScience')
       await click('#guideCamera')
       await key('Escape')
-      await to(195533)
+      await to(195527)
       await key('t')
       await click('#radioRole')
       await click('#radioSend')
-      await to(195538)
+      await to(195532)
       await click('#radioFlight')
-      await to(234440)
+      await to(234437)
       await key('g')
       await click('#guideScience')
       await click('#guideOptions button:first-child')
@@ -152,11 +152,11 @@ try{
       await key('Escape')
       check.ok((await read()).state.steering.fix)
       await key('n')
-      await to(5053356)
+      await to(5053491)
       await shot('burn')
-      await to(5084273)
+      await to(5084415)
       await shot('free')
-      await to(5087969)
+      await to(5088109)
     }
     if(!restore||restore==='entry'){
       await shot('entry')
@@ -164,32 +164,32 @@ try{
       check.equal(await page.locator('#returnAdjust output').innerText(),'5°')
       await key('ArrowLeft')
       check.equal(await page.locator('#returnAdjust output').innerText(),'0°')
-      await to(5089907)
+      await to(5090047)
       await shot('blackout')
-      await to(5100197)
+      await to(5100335)
       await shot('drogue')
-      await to(5101840)
+      await to(5101979)
       await shot('mains')
-      await to(5106140)
+      await to(5106282)
       await shot('water')
     }
     if(restore!=='recovered'){
-      await to(5106141)
+      await to(5106283)
       await select(4)
       check.equal((await read()).state.role,7)
-      await to(5106209)
+      await to(5106351)
       await shot('ship')
-      for(const [tick,i,name] of [[5106620,0,'boat'],[5110547,0,'swimmer'],[5111180,0,'tow'],
-        [5138335,0,'winches'],[5138551,0,'haul'],[5141555,2,'fixture'],[5141555,0,'gate'],
-        [5141915,0,'drain'],[5146660,0,'pressure'],[5146756,0,'hatch'],
-        [5146796,1,'first'],[5147296,0,'second'],[5147796,2,'last']]){
+      for(const [tick,i,name] of [[5106762,0,'boat'],[5110806,0,'swimmer'],[5111462,0,'tow'],
+        [5140128,0,'winches'],[5140344,0,'haul'],[5143355,2,'fixture'],[5143355,0,'gate'],
+        [5143715,0,'drain'],[5148460,0,'pressure'],[5148556,0,'hatch'],
+        [5148596,1,'first'],[5149096,0,'second'],[5149596,2,'last']]){
         const before=(await to(tick)).state
         check.ok(before.returnDesk.options[i].enabled,name)
         const after=(await select(i)).state
         check.equal(after.sequence,before.sequence+1,name)
         await shot(name)
       }
-      await to(5148296)
+      await to(5150096)
     }
     const result=await shot('complete')
     check.equal(result.recovery.egress.received,7)

@@ -74,7 +74,7 @@ try:
     act(2)
     act(3,target=3)
     act(9,1000,target=4)
-    start=step(176438)
+    start=step(176596)
     assert start['phase']=='orbit' and start['steering']['mode']=='drift'
     sight(start)
     act(26,6,expected=1)

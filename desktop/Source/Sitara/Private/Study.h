@@ -60,8 +60,8 @@ struct FSitaraStudy
     double Area=0,Plane=0,Gap=0;
     double LastMs=0;
     bool bDirty=true;
-    double Travel=-1,Deployment=-1,Tracking=0;
-    FBox ServiceBounds=FBox(ForceInit);
+    double Travel=-1,Deployment=-1,Tracking=0,FinTravel=-1;
+    FBox ServiceBounds=FBox(ForceInit),EscapeBounds=FBox(ForceInit);
     FVector2D Pointer=FVector2D::ZeroVector;
     bool bPressed=false;
     bool bSliding=false;

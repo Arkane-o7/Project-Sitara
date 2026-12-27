@@ -19,10 +19,10 @@ int main() {
     CHECK(!f.point(Pointing::Track) && !f.trim(1));
     CHECK(f.board() && f.ready() && f.start());
     while(f.phase!=Phase::Orbit && !f.terminal()) f.step();
-    CHECK(f.phase==Phase::Orbit && f.tick==176437);
+    CHECK(f.phase==Phase::Orbit && f.tick==176595);
     CHECK(f.events.back().tick==f.tick && f.sweep>=tau && f.steering.mode==Pointing::Drift);
     f.step(); // The control inputs in the API fixture begin on the following tick.
-    CHECK(f.tick==176438 && f.phase==Phase::Orbit);
+    CHECK(f.tick==176596 && f.phase==Phase::Orbit);
     CHECK(f.steering.mode==Pointing::Drift && !f.steering.spent);
     const double start=f.stores[SM];
     const auto inertia=f.read().mass.inertia;

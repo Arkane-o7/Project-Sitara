@@ -4,13 +4,13 @@ import check from 'node:assert/strict'
 import {mkdir,writeFile} from 'node:fs/promises'
 const base=process.env.BASE??'http://127.0.0.1:4173'
 const out=process.env.ART??'../artifacts/rescue/web'
-const ticks=[246000,246479,246590,248500,249330,249685,249687,249726,249816,250077,
-  250203,250220,250305,250600,256000,270500,272381,272382,272598,273800,
-  274550,275050,275690,275736,275916,276095,276096,278000,280760,280841,280948,280968,280988,
-  281125,281200,281228,281288,281348,281420,281488,281688,281788,281988,282288,282488]
-const orders=new Map([[246000,[4]],[246479,[0]],[249687,[0]],[250305,[0]],
-  [272382,[0]],[272598,[0]],[275736,[2,0]],[276096,[0]],[280841,[0]],[280948,[0]],
-  [280988,[1]],[281488,[0]],[281988,[2]]])
+const ticks=[246001,246480,246591,248500,249305,249660,249662,249701,249791,250052,
+  250178,250195,250278,250573,256000,270500,272118,272119,272334,273535,
+  274285,274785,275425,275471,275651,275830,275831,277735,280495,280576,280683,280703,280723,
+  280860,280935,280963,281023,281083,281155,281223,281423,281523,281723,282023,282223]
+const orders=new Map([[246001,[4]],[246480,[0]],[249662,[0]],[250278,[0]],
+  [272119,[0]],[272334,[0]],[275471,[2,0]],[275831,[0]],[280576,[0]],[280683,[0]],
+  [280723,[1]],[281223,[0]],[281723,[2]]])
 await mkdir(out,{recursive:true})
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
 try{
@@ -48,9 +48,9 @@ try{
       await key('6')
       await key('Enter')
       const {state,backend}=await frame()
-      check.equal(state.tick,'245999')
+      check.equal(state.tick,'246000')
       check.equal(backend,query.includes('backend=gl')?'WebGL 2':'WebGPU')
-      let last=245999
+      let last=246000
       const views=[]
       for(const target of ticks) {
         await frame((target-last)*50)
@@ -80,35 +80,35 @@ try{
             check.ok(Math.hypot(...sea.shift.map((v,i)=>v-boat.position[i]))<.0001)
           }
           if(distance<40||view.shot.subject!=='boat')check.ok(Math.hypot(...sea.shift)===0)
-          if(target>=272382){
-            check.equal(view.shot.subject,target>=280841?'egress':target>=275736&&target<276096?'gate':'well')
+          if(target>=272119){
+            check.equal(view.shot.subject,target>=280576?'egress':target>=275471&&target<275831?'gate':'well')
           }
           check.equal(sea.craft[2],Math.max(0,s.recovery.boat.motion.surge))
         }
-        if([246590,248500].includes(target)){
+        if([246591,248500].includes(target)){
           const {surge,heave,trimDeg}=s.recovery.boat.motion
           check.ok(surge>8&&heave>.04&&trimDeg>3)
           check.ok(fabric.triangles[1]>700)
         }
-        if(target===249685)check.equal(s.recovery.boat.motion.trimDeg,0)
-        if(target>=246479)check.ok(rescue.some(r=>r.id==='REC.Boat'))
-        if(target>=249687&&target<250305)check.ok(rescue.some(r=>r.id==='REC.Swimmer'))
-        if(target>=250305&&target<272382)check.equal(view.lines.length,1)
-        if(target>=272598&&target<275736)check.equal(view.lines.length,5)
-        if(target>=250220)check.equal(s.recovery.tow.fill,1)
-        if(target>=280841) {
+        if(target===249660)check.equal(s.recovery.boat.motion.trimDeg,0)
+        if(target>=246480)check.ok(rescue.some(r=>r.id==='REC.Boat'))
+        if(target>=249662&&target<250278)check.ok(rescue.some(r=>r.id==='REC.Swimmer'))
+        if(target>=250278&&target<272119)check.equal(view.lines.length,1)
+        if(target>=272334&&target<275471)check.equal(view.lines.length,5)
+        if(target>=250195)check.equal(s.recovery.tow.fill,1)
+        if(target>=280576) {
           check.ok(rescue.some(p=>p.id==='REC.Landing'))
           check.equal(rescue.filter(p=>p.id.startsWith('REC.Suit')).length,3)
-          if(target===281288)check.equal(s.recovery.egress.crew[1].onCapsule,.5)
-          if(target===281788)check.equal(s.recovery.egress.crew[0].onCapsule,.5)
-          if(target===282288)check.equal(s.recovery.egress.crew[2].onCapsule,.5)
-          if(target===282488)check.equal(s.recovery.egress.received,7)
+          if(target===281023)check.equal(s.recovery.egress.crew[1].onCapsule,.5)
+          if(target===281523)check.equal(s.recovery.egress.crew[0].onCapsule,.5)
+          if(target===282023)check.equal(s.recovery.egress.crew[2].onCapsule,.5)
+          if(target===282223)check.equal(s.recovery.egress.received,7)
         }
         check.deepEqual(errors,[])
         await shot(target)
-        if(!touch&&(target===246479||target===246590)) {
+        if(!touch&&(target===246480||target===246591)) {
           await key('u')
-          const angles=target===246479?[['idle-bow',445]]:[['broadside',166],['bow',480]]
+          const angles=target===246480?[['idle-bow',445]]:[['broadside',166],['bow',480]]
           for(const [label,drag] of angles){
             await page.mouse.move(650,290)
             await page.mouse.down()
@@ -121,9 +121,9 @@ try{
           await key('u')
           await frame()
         }
-        if(!touch&&(target===274550||target===276095||target===282488)){
+        if(!touch&&(target===274285||target===275830||target===282223)){
           await key('u')
-          for(const [label,index] of target===282488?[['suit-front',14],['suit-side',15]]:target===274550?[['gallery',13]]:[['aerial',11],['quarter',12]]){
+          for(const [label,index] of target===282223?[['suit-front',14],['suit-side',15]]:target===274285?[['gallery',13]]:[['aerial',11],['quarter',12]]){
             await page.evaluate(i=>window.sitaraSurvey(i),index)
             const survey=await frame()
             check.deepEqual(survey.state,s)

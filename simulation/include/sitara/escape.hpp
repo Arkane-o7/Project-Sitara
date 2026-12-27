@@ -29,6 +29,12 @@ struct Escape {
     double grids(Tick now) const;
 };
 
+// Offsets act on ES-local coordinates. For each fin the material groups
+// are the grid with both lugs, the pair of barrels and both sliding rods.
+struct GridPose { Vec3 offset; Quaternion rotation; };
+std::array<GridPose,12> gridPoses(double stroke);
+double gridArea(double stroke);
+
 struct EscapeLoads {
     Vec3 force{},torque{}; // inertial N and local Nm
     Vec3 thrust{};         // local N

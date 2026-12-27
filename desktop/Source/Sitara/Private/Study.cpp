@@ -105,12 +105,16 @@ bool FSitaraStudy::Start(ASitaraMode& Owner)
         }
         const int32 Index=Parts.Add(Part);
         const bool Service=Part.Id==TEXT("SM");
+        const bool Escape=Part.Id==TEXT("ES");
         if (Service) ServiceBounds=Part.Bounds;
-        const int32 Count=Service?2+Owner.WingOrder.Num():2;
+        if (Escape) EscapeBounds=Part.Bounds;
+        const auto& Order=Escape?Owner.GridOrder:Owner.WingOrder;
+        const auto& Moving=Escape?Owner.Grids:Owner.Wings;
+        const int32 Count=(Service||Escape)?2+Order.Num():2;
         for (int32 PieceIndex=0;PieceIndex<Count;++PieceIndex) {
-            const bool Cover=PieceIndex==1, Wing=PieceIndex>1;
-            const FString& Key=Wing?Owner.WingOrder[PieceIndex-2]:Part.Id;
-            auto* Source=(Wing?Owner.Wings:Cover?Owner.Covers:Owner.Meshes).FindRef(Key).Get();
+            const bool Cover=PieceIndex==1, Panel=PieceIndex>1;
+            const FString& Key=Panel?Order[PieceIndex-2]:Part.Id;
+            auto* Source=(Panel?Moving:Cover?Owner.Covers:Owner.Meshes).FindRef(Key).Get();
             if (!Source && Cover) continue;
             if (!Source) return false;
             const auto& Names=Owner.Layers[Cover?Key+TEXT(".cover"):Key];
@@ -127,7 +131,7 @@ bool FSitaraStudy::Start(ASitaraMode& Owner)
                 Piece.Slot=Slot;
                 Piece.Surface=Names[Slot];
                 Piece.Index=Index;
-                Piece.bChild=Cover || Wing;
+                Piece.bChild=Cover || Panel;
                 Copy->SetProcMeshSection(Slot,*Source->GetProcMeshSection(Slot));
                 Copy->SetMaterial(Slot,Source->GetMaterial(Slot));
                 Pieces.Add(Piece);
@@ -332,23 +336,28 @@ void FSitaraStudy::View(ASitaraMode& Owner,FVector& Eye,FVector& Aim,FVector& Up
     const auto& Habitat=Owner.State->GetObjectField(TEXT("habitat"));
     const double Extension=Habitat->GetNumberField(TEXT("deployed"));
     const double Angle=Habitat->GetNumberField(TEXT("hinge"));
+    const double Stroke=Owner.State->HasTypedField<EJson::Object>(TEXT("escape"))?
+        Owner.State->GetObjectField(TEXT("escape"))->GetNumberField(TEXT("grids")):0.;
+    const bool GridMoved=FinTravel!=Stroke;
+    FinTravel=Stroke;
     const bool Moved=Deployment!=Extension || Tracking!=Angle;
     Deployment=Extension;
     Tracking=Angle;
-    bDirty|=Moved;
+    bDirty|=Moved || GridMoved;
     const auto& Live=Owner.State->GetArrayField(TEXT("parts"));
     for (const auto& Raw:Live) {
         const auto Part=Raw->AsObject();
         const FString Id=Part->GetStringField(TEXT("id"));
         auto* Info=Parts.FindByPredicate([&](const auto& Item){return Item.Id==Id;});
         if (!Info) continue;
-        if (Moved && Id==TEXT("SM")) {
-            Info->Bounds=ServiceBounds;
-            for (auto& Pair:Owner.Wings) {
-                auto* Wing=Pair.Value.Get();
-                const auto Local=Wing->GetRelativeTransform();
-                for (int32 Slot=0;Slot<Wing->GetNumSections();++Slot)
-                    Info->Bounds+=Wing->GetProcMeshSection(Slot)->SectionLocalBox.TransformBy(Local)
+        const bool Escape=Id==TEXT("ES");
+        if ((Moved && Id==TEXT("SM")) || (GridMoved && Escape)) {
+            Info->Bounds=Escape?EscapeBounds:ServiceBounds;
+            for (auto& Pair:(Escape?Owner.Grids:Owner.Wings)) {
+                auto* Panel=Pair.Value.Get();
+                const auto Local=Panel->GetRelativeTransform();
+                for (int32 Slot=0;Slot<Panel->GetNumSections();++Slot)
+                    Info->Bounds+=Panel->GetProcMeshSection(Slot)->SectionLocalBox.TransformBy(Local)
                         .ShiftBy(Owner.Pivots[Id]);
             }
         }

@@ -1,11 +1,11 @@
 {
   "id": "escape",
   "schema": 1,
-  "revision": 2,
+  "revision": 3,
   "reviewed": "2026-12-27",
   "applies": "gaganyaan.rehearsal.01",
   "fields": {
-    "escape_disk": {"value":2.41,"unit":"m","range":[1.95,3],"basis":"derived","sources":["H13","H05","G58"],"note":"Folded equivalent frontal radius from triangle union in tests/escape_area.py. The test fairing diameter in H13 is a separate check, not this radius."},
+    "escape_disk": {"value":2.43,"unit":"m","range":[1.95,3],"basis":"derived","sources":["H13","H05","H07","H10","G58"],"note":"Folded equivalent frontal radius from triangle union in tests/escape_area.py. The test fairing diameter in H13 is a separate check, not this radius."},
     "escape_charge": {"value":[2098,271,753],"unit":"kg","range":[100,3500],"basis":"verified","sources":["H13"],"note":"Qualification motor loads per LEM, HEM and CJM respectively. The rehearsal assumes one, four and one."},
     "escape_peak": {"value":[875100,260700,732400],"unit":"N","range":[100000,1200000],"basis":"verified","sources":["H13"],"note":"Peak vacuum thrust per qualification motor, order LEM, HEM and CJM. Rehearsal uses axial LEM and CJM, canted HEM."},
     "lem_ground": {"value":842000,"unit":"N","range":[500000,1000000],"basis":"verified","sources":["G59"],"note":"Nominal sea-level maximum in the August 2022 ground test description."},
@@ -17,6 +17,9 @@
     "pitch_times_es": {"value":[0.9,1.2],"unit":"s","range":[0.1,4],"basis":"estimated","sources":["H04","H13"],"note":"Low-altitude pitch delay and firing interval. Earlier design delay and assumed duration."},
     "pitch_isp": {"value":204,"unit":"s","range":[125,255],"basis":"estimated","sources":["H07","H13"],"note":"Effective pitch impulse estimate, sea-level proxy. Unknown production curve."},
     "grid_span": {"value":0.525,"unit":"s","range":[0.1,2],"basis":"estimated","sources":["H10"],"note":"Historical predicted time from folded to deployed. Treated as a continuous stroke on this vehicle."},
+    "grid_pins": {"value":[2.305,3.72,0.34,1.38],"unit":"m","range":[0.1,5],"basis":"estimated","sources":["H10","G58"],"note":"Hinge radius and height from ES pivot, then piston eye and cylinder seat above hinge. Paired links per fin. Fitted to folded profile and mechanism clearance."},
+    "grid_clock": {"value":40,"unit":"deg","range":[30,60],"basis":"illustrative","sources":["H10","G58"],"note":"Clocking of first fin from body +X. Four equal intervals. Keeps both dampers away from sliding crew panel."},
+    "grid_shadow": {"value":[4.38,5.56,5.01,3.21],"unit":"m2","range":[0,12],"basis":"derived","sources":["H10","H05","G58"],"note":"Extra axial projection at 22.5, 45, 67.5 and 90 degrees relative to closed. GLB triangle union tested in tests/escape_area.py. A drag-area proxy, not flight coefficients."},
     "escape_aero": {"value":[0.39,3.7,0.23,0.22],"unit":"1","range":[0.02,8],"basis":"estimated","sources":["H03","H04","H05"],"note":"Effective axial Cd, normal slope per radian, pitch damping ratio and transonic Cd increase. Estimated from the earlier flight profile and oscillation envelope. No modern force table."},
     "escape_lever": {"value":[1.5,51.15],"unit":"m","range":[0.2,53],"basis":"estimated","sources":["H05","H10"],"note":"Open static margin aft of instantaneous centre, then pitch motor axial station from the common deck datum. H05 Figs. 22 and 24."},
     "escape_clocks": {"value":[20,9.26],"unit":"s","range":[2,35],"basis":"estimated","sources":["H03","H04"],"note":"Earliest tower release after firing and earliest cover deployment after separation, based on 2018 demonstration. Also gated by loads and clearance."},

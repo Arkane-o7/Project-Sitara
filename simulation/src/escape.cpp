@@ -82,6 +82,33 @@ double Escape::grids(Tick now) const {
     return active()?gridStroke(seconds(now-fired)):0.;
 }
 
+std::array<GridPose,12> gridPoses(double stroke) {
+    std::array<GridPose,12> result{};
+    const auto& pin=data::grid_pins;
+    const double angle=std::clamp(stroke,0.,1.)*tau/4;
+    const double lean=-scalar::atan2(pin[2]*scalar::sin(angle),pin[3]-pin[2]*scalar::cos(angle));
+    for (int i=0;i<4;++i) {
+        const double azimuth=data::grid_clock+i*tau/4;
+        const Vec3 face{scalar::cos(azimuth),scalar::sin(azimuth),0.};
+        const auto axis=Z.cross(face);
+        const auto hinge=face*pin[0]+Z*pin[1];
+        const auto turn=Quaternion::about(axis,angle);
+        const auto tilt=Quaternion::about(axis,lean);
+        const auto barrel=hinge+Z*pin[3],eye=hinge+Z*pin[2];
+        const auto lug=hinge+turn.apply(Z*pin[2]);
+        result[3*i]={hinge-turn.apply(hinge),turn};
+        result[3*i+1]={barrel-tilt.apply(barrel),tilt};
+        result[3*i+2]={lug-tilt.apply(eye),tilt};
+    }
+    return result;
+}
+double gridArea(double stroke) {
+    const double sample=std::clamp(stroke,0.,1.)*4.;
+    const int slot=std::min(3,int(sample));
+    const double prior=slot==0?0.:data::grid_shadow[slot-1];
+    return prior+(sample-slot)*(data::grid_shadow[slot]-prior);
+}
+
 EscapeLoads pullAway(Rigid vehicle,Mass mass,double time,double age,double step,double wind,
                      double density,double dragScale,double thrustScale) {
     const auto& s=vehicle.s;
@@ -118,13 +145,17 @@ EscapeLoads pullAway(Rigid vehicle,Mass mass,double time,double age,double step,
     const double load=.5*air.rho*speed*speed*disk*dragScale;
     const auto& aero=data::escape_aero;
     const double transonic=(mach-1.06)/.24;
-    const auto resistance=load*(aero[0]+aero[3]*scalar::exp(-transonic*transonic));
+    // The measured extra area acts in axial drag. The normal slope
+    // already uses the reference disk and the moving pressure centre.
+    const double stroke=gridStroke(age);
+    const auto resistance=load*(1.+gridArea(stroke)/disk)*
+        (aero[0]+aero[3]*scalar::exp(-transonic*transonic));
     const auto axial=Z*flow.z;
     const auto normal=(flow-axial)*(-.5*air.rho*speed*disk*aero[1]*dragScale);
     result.force=a.q.apply(result.thrust+normal-flow.unit()*resistance);
     // Normal load acts behind the instantaneous mass centre. Estimate
     // rotational damping as a fraction of the local critical value.
-    const double arm=data::escape_lever[0]*(.18+.82*gridStroke(age));
+    const double arm=data::escape_lever[0]*(.18+.82*stroke);
     const auto rates=a.rate-a.q.back(spin);
     const double damping=2.*aero[2]*std::sqrt(load*arm*aero[1]*mass.inertia.x);
     result.torque=result.torque-Z.cross(normal)*arm-(rates-Z*rates.z)*damping;

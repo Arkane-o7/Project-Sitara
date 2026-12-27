@@ -43,7 +43,7 @@ try:
     assert count['habitat']['external'] and count['habitat']['waterKg']==26
     start=step(1200)
     assert not start['habitat']['external']
-    sep=step(17568)
+    sep=step(17569)
     assert sep['phase']=='transfer' and sep['habitat']['deployed']==0
     half=step(tick+420)
     assert math.isclose(half['habitat']['deployed'],.5)

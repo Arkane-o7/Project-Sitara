@@ -133,6 +133,11 @@ def rehearse(exe, out):
             f.capture(name)
         fins = f.frames['fins']['escape']
         assert 0 < fins['grids'] < 1 and fins['highEachN'] > 0 and fins['lowN'] > 0 and fins['pitchN'] == 0
+        assert not f.frames['hold']['escape']['panels']
+        assert len(fins['panels'])==12 and len(f.frames['split']['escape']['panels'])==12
+        assert 5 < fins['gridArea'] < 5.57
+        assert abs(f.frames['pitch']['escape']['gridArea']-3.21)<1.e-7
+        assert f.frames['pitch']['escape']['panels']==f.frames['clear']['escape']['panels']
         assert f.frames['pitch']['escape']['pitchN'] > 0
         assert f.frames['split']['phase'] == 'reorient' and f.frames['split']['attached'] == 32
         clear = f.frames['clear']['escape']
@@ -152,6 +157,13 @@ def rehearse(exe, out):
                 assert any(t == event['tick'] and speed == 1 for t, phase, speed, count in f.stops), event
         assert not any(k in kinds for k in ('ignition', 'plug-free', 'array-deploy', 'deboost-start', 'entry-interface'))
         assert f.state['phase'] == 'recovered' and f.state['recovery']['egress']['received'] == 7
+        # At 15 s after contact this flight is already below the 45° backup
+        # threshold. A jam or a larger heel must still inflate the second bank.
+        assert not any(k.startswith('secondary-') for k in kinds)
+        bank = send('seek '+str(int(f.frames['afloat']['tick'])+300))['state']['sea']
+        assert bank['primaryEnd'] and bank['jammed']==0 and bank['secondary'] is None
+        assert 14 < bank['water']['tiltDeg'] < 15
+        assert send('live')['state'] == f.state
         assert not f.state['boarded'] and not f.state['habitat']['occupants']
         for name, expected in f.frames.items():
             h = expected['habitat']

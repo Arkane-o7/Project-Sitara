@@ -16,48 +16,48 @@ def steps():
     at(66200, ('L', 'map'))
     for i in range(1, 19):
         at(65639+i*6000, ('-', '-'))
-    at(176437, ('-', 'certified'))
-    at(176438, ('L', 'orbit'), ('N', 'plan'), ('Enter', 'window'),
+    at(176595, ('-', 'certified'))
+    at(176596, ('L', 'orbit'), ('N', 'plan'), ('Enter', 'window'),
        ('SpaceBar', 'pausedWindow'), ('Enter', 'refuseWindow'), ('SpaceBar', 'continued'),
        ('Gamepad_FaceButton_Bottom', 'consent'), ('Enter', 'scheduled'),
        ('F8', 'reviewPlan'), ('F8', 'livePlan'), ('Escape', 'closed'),
        ('G', 'sight'), ('Down', '-'), ('Down', '-'), ('Enter', 'slewing'),
        ('E', 'active'), ('G', '-'), ('T', 'ground'), ('Enter', 'ask'), ('K', 'crew'))
-    at(195533, ('Enter', 'send'))
-    at(195538, ('-', 'received'), ('T', '-'), ('G', 'aim'))
-    at(234440, ('-', 'fix'), ('E', '-'), ('Down', 'driftRow'), ('Enter', 'drift'),
+    at(195527, ('Enter', 'send'))
+    at(195532, ('-', 'received'), ('T', '-'), ('G', 'aim'))
+    at(234437, ('-', 'fix'), ('E', '-'), ('Down', 'driftRow'), ('Enter', 'drift'),
        ('Z', '-'), ('G', '-'), ('Gamepad_RightThumbstick', 'back'))
     for tick, label in [
-            (1760000, 'firstDay'), (3480000, 'secondDay'), (5047956, 'approach'),
-            (5048556, 'turning'), (5053355, 'lock'), (5053356, 'burn'),
-            (5062941, 'cutoff'), (5084273, 'free'), (5087969, 'entry')]:
+            (1760000, 'firstDay'), (3480000, 'secondDay'), (5048091, 'approach'),
+            (5048691, 'turning'), (5053490, 'lock'), (5053491, 'burn'),
+            (5063078, 'cutoff'), (5084415, 'free'), (5088109, 'entry')]:
         at(tick, ('-', label))
-    at(5087969, ('Right', 'bankPreview'), ('Left', 'zeroPreview'),
+    at(5088109, ('Right', 'bankPreview'), ('Left', 'zeroPreview'),
        ('Down', 'coverRow'), ('Enter', 'refuseCover'), ('Up', '-'))
     for tick, label in [
-            (5089907, 'blackout'), (5096816, 'linked'), (5100179, 'cover'),
-            (5100197, 'drogues'), (5101543, 'extract'), (5101839, 'mains'),
-            (5106139, 'beforeWater'), (5106140, 'water')]:
+            (5090047, 'blackout'), (5096955, 'linked'), (5100317, 'cover'),
+            (5100335, 'drogues'), (5101682, 'extract'), (5101978, 'mains'),
+            (5106281, 'beforeWater'), (5106282, 'water')]:
         at(tick, ('-', label))
-    at(5106141, ('Gamepad_DPad_Up', 'recoveryRow'), ('Enter', 'ship'))
-    at(5106209, ('-', 'radioFix'))
-    at(5106620, ('Gamepad_FaceButton_Bottom', 'boat'))
-    at(5110547, ('-', 'alongside'), ('Enter', 'swimmer'))
-    at(5111180, ('Enter', 'tow'))
-    at(5111646, ('-', 'taut'))
-    at(5138335, ('-', 'handoff'), ('Enter', 'winches'))
-    at(5138551, ('Enter', 'haul'))
-    at(5140401, ('-', 'crossing'))
-    at(5141555, ('Down', '-'), ('Gamepad_DPad_Down', 'fixture'), ('Enter', 'secure'),
+    at(5106283, ('Gamepad_DPad_Up', 'recoveryRow'), ('Enter', 'ship'))
+    at(5106351, ('-', 'radioFix'))
+    at(5106762, ('Gamepad_FaceButton_Bottom', 'boat'))
+    at(5110806, ('-', 'alongside'), ('Enter', 'swimmer'))
+    at(5111462, ('Enter', 'tow'))
+    at(5111840, ('-', 'taut'))
+    at(5140128, ('-', 'handoff'), ('Enter', 'winches'))
+    at(5140344, ('Enter', 'haul'))
+    at(5142202, ('-', 'crossing'))
+    at(5143355, ('Down', '-'), ('Gamepad_DPad_Down', 'fixture'), ('Enter', 'secure'),
        ('Enter', 'closing'))
-    at(5141915, ('Enter', 'drain'))
-    at(5143208, ('-', 'bearing'))
-    at(5146660, ('-', 'dry'), ('Enter', 'valve'))
-    at(5146756, ('Enter', 'opening'))
-    at(5146796, ('Down', 'middle'), ('Enter', 'firstTransfer'))
-    at(5147296, ('Enter', 'secondTransfer'))
-    at(5147796, ('Down', '-'), ('Down', 'rightSeat'), ('Enter', 'lastTransfer'))
-    at(5148296, ('-', 'receivedAll'), ('F5', 'save'), ('U', '-'), ('F6', 'report'),
+    at(5143715, ('Enter', 'drain'))
+    at(5145009, ('-', 'bearing'))
+    at(5148460, ('-', 'dry'), ('Enter', 'valve'))
+    at(5148556, ('Enter', 'opening'))
+    at(5148596, ('Down', 'middle'), ('Enter', 'firstTransfer'))
+    at(5149096, ('Enter', 'secondTransfer'))
+    at(5149596, ('Down', '-'), ('Down', 'rightSeat'), ('Enter', 'lastTransfer'))
+    at(5150096, ('-', 'receivedAll'), ('F5', 'save'), ('U', '-'), ('F6', 'report'),
        ('Right', 'logNewest'), ('Gamepad_DPad_Down', 'logNext'), ('End', 'logFirst'),
        ('Home', 'logHome'), ('Gamepad_DPad_Left', 'summary'))
     return rows

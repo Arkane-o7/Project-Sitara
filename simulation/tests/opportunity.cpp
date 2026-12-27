@@ -25,7 +25,7 @@ int main() {
     CHECK(!recommend(f,false).valid());
     CHECK(f.board() && f.ready() && f.start());
     while(f.phase!=Phase::Orbit && !f.terminal() && f.tick<180000) f.step();
-    CHECK(f.phase==Phase::Orbit && f.tick==176437);
+    CHECK(f.phase==Phase::Orbit && f.tick==176595);
     const auto snapshot=f;
     const auto target=returnArea(f,false);
     const auto selected=recommend(f,false);

@@ -143,8 +143,10 @@ private:
     UPROPERTY() TMap<FString,TObjectPtr<UProceduralMeshComponent>> Meshes;
     UPROPERTY() TMap<FString,TObjectPtr<UProceduralMeshComponent>> Covers;
     UPROPERTY() TMap<FString,TObjectPtr<UProceduralMeshComponent>> Wings;
-    TArray<FString> WingOrder;
-    void UpdateWings();
+    UPROPERTY() TMap<FString,TObjectPtr<UProceduralMeshComponent>> Grids;
+    TArray<FString> WingOrder,GridOrder;
+    void UpdatePanels();
+    void ReportPanels(FJsonObject& Out,bool Escape) const;
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> CabinLights;
     UPROPERTY() TObjectPtr<UCanvasRenderTarget2D> PanelAtlas;
     UPROPERTY() TObjectPtr<UProceduralMeshComponent> Displays;

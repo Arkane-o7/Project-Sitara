@@ -96,7 +96,7 @@ try {
   const coast=Number(original.state.quietTick)
   assert.equal(coast,65638)
   assert.deepEqual(['service-cutoff','coast-test','eclipse-entry','eclipse-exit','orbit-certified']
-    .map(key=>Number(relevant.find(e=>e.kind===key).tick)),[coast,coast,71010,114304,176437])
+    .map(key=>Number(relevant.find(e=>e.kind===key).tick)),[coast,coast,71003,114297,176595])
   assert.ok(previous.indexOf(coast)>=3)
   for(const [index,tick] of previous.entries()){
     const mark=touch?await click('#prevMark'):await key('PageUp')

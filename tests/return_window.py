@@ -57,7 +57,7 @@ def selection(exe, restore):
     before, proposed, booked, saved, later, cancelled, early = [r['state'] for r in rows[4:11]]
     assert before['home']['window'] is None and before['home']['canPlan']
     w = review(proposed)
-    assert w['plan']['at']=='5053356' and not w['early'] and w['consent'] is None
+    assert w['plan']['at']=='5053491' and not w['early'] and w['consent'] is None
     assert proposed['home']['canApprove'] and not booked['home']['canApprove']
     assert not booked['home']['canPlan'] and booked['home']['plan'] is None
     assert booked['home']['window']['consent']==str(ARM)

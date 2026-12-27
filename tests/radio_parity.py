@@ -11,7 +11,7 @@ args=parser.parse_args()
 launch=['cmd 0 1 1 1 1 0','cmd 0 2 1 1 2 0','cmd 0 3 1 3 3 0','cmd 0 4 1 4 9 1000']
 # Fixed ticks for the rehearsal without a hold. Test the exact edge with
 # adjacent snapshots on either side, including the five-tick processing lag.
-aos,los,shar=195528,205885,239625
+aos,los,shar=195522,205882,239620
 initial=launch+['advance 178000 0','cmd 178000 5 1 3 11 6','cmd 178000 6 6 3 23 2']
 steps=lambda *ts:[f'advance {t} 0' for t in ts]
 original=initial+steps(aos-1,aos,aos+1,aos+4,aos+5,aos+6)+[f'cmd {aos+6} 7 6 3 11 1']

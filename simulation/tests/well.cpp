@@ -8,10 +8,10 @@ static Flight atGate() {
     Flight f;
     CHECK(!f.wellCommand(1) && f.placeShip(true) && f.board() && f.ready() && f.start());
     const auto step=[&](Tick t) {while(f.tick<t && !f.terminal()) f.step();CHECK(!f.terminal());};
-    step(176438);CHECK(f.armReturn());
+    step(176596);CHECK(f.armReturn());
     step(193041);CHECK(f.commitReturn());
-    step(246479);CHECK(f.orderBoat(BoatOrder::Track));
-    step(250199);CHECK(f.sendSwimmer());
+    step(246480);CHECK(f.orderBoat(BoatOrder::Track));
+    step(250200);CHECK(f.sendSwimmer());
     step(250899);CHECK(f.beginTow());
     while(!f.terminal() && f.rescue.tow.arrived<0 && f.tick<275000) f.step();
     CHECK(!f.terminal() && f.rescue.tow.arrived>0);

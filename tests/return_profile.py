@@ -6,8 +6,8 @@ from pathlib import Path
 import subprocess
 from portable import equivalent, PILOT, run
 
-# Vehicle v6, 37.954 m CM station. Keep the exact lock and entry edges.
-ARM,LOCK,BURN,OFF,DROP,ENTRY=176438,179043,180000,189622,210867,214559
+# Escape geometry v3. Keep the exact lock and entry edges.
+ARM,LOCK,BURN,OFF,DROP,ENTRY=176596,179201,180000,189624,210872,214563
 launch=['cmd 0 1 1 1 1 0','cmd 0 2 1 1 2 0','cmd 0 3 1 3 3 0','cmd 0 4 1 4 9 1000',
         f'advance {ARM} 0',f'cmd {ARM} 5 1 1 29 1',f'advance {LOCK} 0',
         f'advance {BURN} 0',f'cmd {BURN} 6 1 1 29 2']
@@ -71,9 +71,9 @@ def verify(s,events):
     assert estimate['surface']=='land' and not estimate['nearShore']
     # Contact of the CM hull on local terrain. Preserve the same time budget.
     assert 330 < estimate['level'] < 380
-    assert abs(estimate['afterBurn']-(231884-BURN)/20)<8
-    assert abs(estimate['toCover']-(226757-ENTRY)/20)<4
-    assert abs(estimate['latitude']-18.175)<.025 and abs(estimate['longitude']-16.987)<.025
+    assert abs(estimate['afterBurn']-(231922-BURN)/20)<8
+    assert abs(estimate['toCover']-(226759-ENTRY)/20)<4
+    assert abs(estimate['latitude']-18.1722)<.025 and abs(estimate['longitude']-17.0074)<.025
     assert abs(estimate['down']-8.562)<.35
     assert s['arm']['home']['plan']['nominalLanding']!=estimate
     for actual,predicted in zip(geometry(end),['gammaDeg','latitude','longitude']):
@@ -113,11 +113,11 @@ def profile(exe,restore=False):
 def guards(exe):
     base=launch[:5]
     trials=[
-        ('cmd 176438 5 2 1 29 1',6),('cmd 176438 5 1 3 29 1',6),('cmd 176438 5 1 1 29 2',5),
-        ('cmd 176438 5 1 1 29 1.5',1),('cmd 176438 5 1 1 29 4',1),('cmd 176438 5 1 1 29 3',5),
-        ('cmd 176438 5 1 4 7 0',0),('cmd 176438 6 1 1 29 1',5),('cmd 176438 6 1 4 8 0',0),
-        ('cmd 176438 7 1 1 29 1',0),('cmd 176438 8 1 1 29 2',5),('cmd 176438 8 1 1 26 2',5),
-        ('cmd 176438 8 1 1 29 0',0),('cmd 176438 9 1 1 29 1',0),('advance 180000 0',0),
+        ('cmd 176596 5 2 1 29 1',6),('cmd 176596 5 1 3 29 1',6),('cmd 176596 5 1 1 29 2',5),
+        ('cmd 176596 5 1 1 29 1.5',1),('cmd 176596 5 1 1 29 4',1),('cmd 176596 5 1 1 29 3',5),
+        ('cmd 176596 5 1 4 7 0',0),('cmd 176596 6 1 1 29 1',5),('cmd 176596 6 1 4 8 0',0),
+        ('cmd 176596 7 1 1 29 1',0),('cmd 176596 8 1 1 29 2',5),('cmd 176596 8 1 1 26 2',5),
+        ('cmd 176596 8 1 1 29 0',0),('cmd 176596 9 1 1 29 1',0),('advance 180000 0',0),
         ('cmd 180000 10 1 1 29 2',0),('cmd 180000 11 1 1 29 0',5),('cmd 180000 11 1 1 29 3',5),
         ('cmd 180000 11 1 1 21 -64',0)]
     args=['node',Path(__file__).with_name('worker.mjs'),exe] if exe.suffix=='.mjs' else [exe]
@@ -136,7 +136,7 @@ def warp(exe):
     # Stop on every rate edge. Critical windows must begin before the event.
     rows=run(exe,launch+[f'advance {ENTRY} 2']*9)
     assert [int(row['state']['tick']) for row in rows[-9:]]==[
-        BURN+80,189522,OFF+80,208483,210734,DROP+100,214411,ENTRY,ENTRY]
+        BURN+80,189524,OFF+80,208489,210739,DROP+100,214415,ENTRY,ENTRY]
     assert [row['state']['rate'] for row in rows[-9:]]==[25,1,100,10,1,25,1,1,1]
     assert rows[-1]['state']['home']['entry']==str(ENTRY)
     print('Automatic slowdown before deboost cutoff, module separation and atmospheric interface')

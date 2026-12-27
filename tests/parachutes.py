@@ -7,7 +7,7 @@ import subprocess
 from portable import PILOT, equivalent, run
 from return_profile import launch
 
-START,EXTRACT,TAUT,CUT,FULL,LOW=226757,228122,228158,228298,228418,231876
+START,EXTRACT,TAUT,CUT,FULL,LOW=226759,228124,228160,228300,228420,231914
 gate=launch+[f'advance {START-1} 0']
 
 def verify(s):
@@ -37,7 +37,7 @@ def verify(s):
     assert abs(total-5000)<1e-8,total
 
 def normal(exe,restore):
-    ticks=[START,START+5,START+18,226816,226845,226877,EXTRACT-1,EXTRACT,
+    ticks=[START,START+5,START+18,226818,226847,226879,EXTRACT-1,EXTRACT,
            EXTRACT+13,TAUT,TAUT+1,TAUT+39,CUT-1,CUT,CUT+50,FULL,FULL+1,230000,LOW]
     lines=gate.copy()
     indices={}
@@ -57,8 +57,8 @@ def normal(exe,restore):
     assert s[START]['phase']=='cover' and cap(START,0)['parent']==-1
     assert cap(START+5,0)['parent']==10 and cap(START+5,1)['parent']==10
     assert s[START+18]['phase']=='drogue'
-    assert cap(226816,2)['stage']=='reefed' and cap(226845,2)['stage']=='expanding'
-    assert cap(226877,3)['stage']=='open' and cap(EXTRACT,3)['released']==str(EXTRACT)
+    assert cap(226818,2)['stage']=='reefed' and cap(226847,2)['stage']=='expanding'
+    assert cap(226879,3)['stage']=='open' and cap(EXTRACT,3)['released']==str(EXTRACT)
     assert s[EXTRACT]['phase']=='extraction'
     assert cap(EXTRACT+13,4)['parent']==7 and cap(EXTRACT+13,6)['parent']==-1
     assert cap(TAUT,4)['parent']==-2 and cap(TAUT,6)['parent']==9
@@ -121,7 +121,7 @@ def rare(exe,mode,restore):
 def warp(exe):
     rows=run(exe,gate+[f'advance {LOW} 2']*6)
     assert [(int(r['state']['tick']),r['state']['rate']) for r in rows[-6:]]==[
-        (226935,5),(227915,1),(228578,20),(230992,5),(231684,1),(LOW,1)]
+        (226937,5),(227917,1),(228580,20),(231018,5),(231719,1),(LOW,1)]
     assert 399 < rows[-3]['state']['terrain']['height'] < 400
     assert 89 < rows[-2]['state']['terrain']['height'] < 90
     print('Drogue stretch, extraction, disreefing and low approach are at 1x.')

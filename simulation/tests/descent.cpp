@@ -8,7 +8,7 @@ using namespace sitara;
 static Flight reference() {
     Flight f;
     CHECK(f.board() && f.ready() && f.start());
-    while (!f.terminal() && f.tick<176438) f.step();
+    while (!f.terminal() && f.tick<176596) f.step();
     CHECK(f.armReturn());
     while (!f.terminal() && f.tick<180000) f.step();
     CHECK(f.commitReturn());

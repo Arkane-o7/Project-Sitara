@@ -1,7 +1,7 @@
 import * as T from 'three/webgpu'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { file } from './platform'
-import type {Habitat} from './pilot'
+import type {Habitat,Snapshot} from './pilot'
 
 type Triple = [number,number,number]
 export type Part = {
@@ -40,25 +40,33 @@ export async function loadAssembly(low:boolean) {
 }
 export type Assembly = Awaited<ReturnType<typeof loadAssembly>>
 
-// A layer can contain several material primitives. Apply the rigid pose
-// to their common GLB node once, relative to the service module datum.
-export function wingRig(service:T.Object3D) {
-  service.updateWorldMatrix(true,true)
-  const nodes=service.children.filter(c=>/^wing[LR][0-5]$/.test(c.userData.surface))
+// Each moving GLB node may have multiple material children. The pilot
+// supplies rigid poses relative to the fixed parent datum in metres.
+export function wingRig(service:T.Object3D){
+  const rig=surfaces(service,'wing',i=>'wing'+'LR'[Math.floor(i/6)]+i%6)
+  return {...rig,apply:(h:Habitat)=>rig.apply(h.wings,h.deployed,h.hinge)}
+}
+export function gridRig(tower:T.Object3D){
+  const rig=surfaces(tower,'grid',i=>'grid'+Math.floor(i/3)+'abc'[i%3])
+  return {...rig,apply:(e:Snapshot['escape'])=>rig.apply(e?.panels??[],e?.grids??0,0)}
+}
+function surfaces(parent:T.Object3D,prefix:string,id:(i:number)=>string){
+  parent.updateWorldMatrix(true,true)
+  const nodes=parent.children.filter(c=>c.userData.surface?.startsWith(prefix))
     .sort((a,b)=>a.userData.surface<b.userData.surface?-1:1)
-  if(nodes.length!==12||nodes.some((c,i)=>c.userData.surface!=='wing'+'LR'[Math.floor(i/6)]+i%6))
-    throw Error('Missing array hinge or leaf in the service module')
+  if(nodes.length!==12||nodes.some((c,i)=>c.userData.surface!==id(i)))
+    throw Error('Incomplete moving layers on '+parent.userData.part)
   const boxes=nodes.map(c=>new T.Box3().setFromObject(c,true).applyMatrix4(c.matrixWorld.clone().invert()))
   let lastTravel=-1,lastAngle=0
   const envelope=new T.Box3(),scratch=new T.Box3()
-  function apply(h:Habitat){
-    if(h.deployed===lastTravel&&h.hinge===lastAngle)return false
-    if(h.wings.length&&h.wings.length!==nodes.length)throw Error('Incomplete solar array poses')
-    lastTravel=h.deployed
-    lastAngle=h.hinge
+  function apply(poses:Habitat['wings'],travel:number,angle:number){
+    if(travel===lastTravel&&angle===lastAngle)return false
+    if(poses.length!==((travel||angle)?nodes.length:0))throw Error('Incomplete poses on '+parent.userData.part)
+    lastTravel=travel
+    lastAngle=angle
     envelope.makeEmpty()
     nodes.forEach((c,i)=>{
-      const pose=h.wings[i]
+      const pose=poses[i]
       if(pose){
         const [x,y,z]=pose.offset,[w,a,b,d]=pose.rotation
         c.position.set(x,z,-y)
@@ -78,7 +86,7 @@ export function wingRig(service:T.Object3D) {
       const {x,y,z}=c.position,q=c.quaternion
       const bounds=boxes[i].clone().applyMatrix4(clip.clone().multiply(c.matrixWorld))
       return {id:c.userData.surface,pose:[x,-z,y,q.w,q.x,-q.z,q.y],
-        min:bounds.min.toArray(),max:bounds.max.toArray(),visible:c.visible&&service.visible}
+        min:bounds.min.toArray(),max:bounds.max.toArray(),visible:c.visible&&parent.visible}
     })
   }
   return {apply,envelope,report}

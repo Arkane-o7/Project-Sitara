@@ -50,6 +50,11 @@ for stem in ['vehicle','vehicle-low','pad','pad-low','rig','recovery','recovery-
             check_anchor('CM.eye'+str(j+1),(57.8,(j-1)*68,122.2))
             check_anchor('CM.panel'+str(j+1),(7.2,(j-1)*68,173.6))
         check_anchor('ES.ingress',(222,0,409.5))
+        escape=next(p for p in assembly if p['id']=='ES')
+        assert len(escape['sockets'])==43
+        for key,point in escape['sockets'].items():
+            x,y,z=(a-b for a,b in zip(point,escape['pivot_enu']))
+            check_anchor('ES.'+key,(100*y,100*x,100*z))
     if stem.startswith('pad'):
         check_anchor('ARM.crossing',(-440,-104,0))
         check_anchor('SLP.towerCam',(-337,353,4170))

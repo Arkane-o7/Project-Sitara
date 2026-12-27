@@ -6,10 +6,10 @@ from tow import sample, line, nav, ARRIVAL, boat
 from portable import run, commands, equivalent, PILOT
 
 BEGIN = ARRIVAL+500
-CROSSING, ALIGNED = 275255, 276461
+CROSSING, ALIGNED = 275051, 276245
 LATCH = ARRIVAL+3700
 CLOSED = LATCH+360
-BEARING, DRY = 278296, 281750
+BEARING, DRY = 278073, 281525
 
 
 def order(t, n, value):

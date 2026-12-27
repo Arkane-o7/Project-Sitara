@@ -28,17 +28,17 @@ int main() {
     CHECK(!f.setAids(3) && f.placeShip(true) && !f.placeShip(true));
     const auto start=f.rescue.ship.at(0);
     CHECK(f.board() && f.ready() && f.start() && !f.placeShip(false));
-    while(f.tick<176438 && !f.terminal()) f.step();
+    while(f.tick<176596 && !f.terminal()) f.step();
     CHECK(!f.placeShip(false));
     CHECK(f.armReturn());
     while(f.tick<193041 && !f.terminal()) f.step();
     CHECK(f.commitReturn());
     CHECK(f.rescue.predicted>=0);
     const auto& ship=f.rescue.ship;
-    CHECK(seaRange(ship.at(f.tick),start)<1.e-5 && ship.start==f.tick && ship.stop<245999);
+    CHECK(seaRange(ship.at(f.tick),start)<1.e-5 && ship.start==f.tick && ship.stop<246000);
     CHECK(std::abs(seaRange(ship.destination,f.rescue.estimate.up)-data::station_offset)<.01);
     CHECK(ship.length>100. && ship.speed(ship.stop)==0.);
-    while(f.tick<245999 && !f.terminal()) {
+    while(f.tick<246000 && !f.terminal()) {
         const auto here=ship.at(f.tick);
         f.step();
         CHECK(seaRange(ship.at(f.tick),here)<=data::ship_speed*dt+1.e-5);

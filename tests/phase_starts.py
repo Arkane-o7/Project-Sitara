@@ -12,7 +12,7 @@ from portable import PILOT, pilot_args
 def guards(exe):
     lines = [('read', 0), ('prepare 0', 1), ('prepare 9', 1), ('work 20', 5), ('adopt', 5),
              ('cmd 0 1 1 1 1 0', 0), ('save', 0), ('prepare 1', 0), ('work 0', 1),
-             ('work 176436', 0), ('adopt', 5), ('cmd 0 2 1 1 2 0', 5), ('prepare 2', 5),
+             ('work 176594', 0), ('adopt', 5), ('cmd 0 2 1 1 2 0', 5), ('prepare 2', 5),
              ('discard', 0), ('save', 0), ('rebuild malformed', 7), ('save', 0)]
     rows = subprocess.check_output(pilot_args(exe),input=''.join(k+'\n' for k,_ in lines),
                                    text=True,timeout=90).splitlines()
@@ -22,7 +22,7 @@ def guards(exe):
         assert r['result']==expected,(k,r['message'])
     assert all(r['state']==answers[6]['state'] for r in answers[6:])
     assert answers[6]['save']==answers[14]['save']==answers[-1]['save']
-    assert answers[9]['preparation']==dict(source=1,tick=176436,target=176437,ready=False)
+    assert answers[9]['preparation']==dict(source=1,tick=176594,target=176595,ready=False)
     print('Invalid start, lock, early adoption, cancellation, damaged input and live recording passed.')
 
 

@@ -20,7 +20,7 @@ ROOT,Z,PITCH,STEP,LENGTH,HEIGHT=FIELDS['array_rig']['value']
 
 def motion(pilot):
     commands=['cmd 0 1 1 1 1 0','cmd 0 2 1 1 2 0','cmd 0 3 1 3 3 0']
-    start=17568
+    start=17569
     duration=round(FIELDS['panel_time']['value']*20)
     targets=list(range(start,start+duration+1))+[21000,24000,48000,178000]
     rows=run(pilot,commands+[f'advance {t} 0' for t in targets])[3:]

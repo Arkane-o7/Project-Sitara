@@ -283,7 +283,7 @@ def upper(detail):
     return p
 
 def escape(detail):
-    p = Part("ES","Escape system and shroud",(0,0,34),["G01","G04","G29","G58","G59","G60"],detail)
+    p = Part("ES","Escape system and shroud",(0,0,34),["G01","G04","G29","G58","G59","G60","H03","H05","H07","H10","H13"],detail)
     cover(p)
     p.band("ceramic",44.5,.46,7.15,depth=.055,layer="mast")
     p.rod("ceramic",(0,0,51.65),(0,0,52.91),.46,.065,n=36)

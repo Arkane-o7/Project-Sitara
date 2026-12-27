@@ -91,9 +91,9 @@ try{
   check.equal(await page.locator('#circuit4').getAttribute('aria-disabled'),'true')
   check.deepEqual((await (touch?attempt('#circuit4'):hit(4))).state,pad.state)
   await close()
-  const release=Number((await to(17568)).state.releaseTick)
+  const release=Number((await to(17569)).state.releaseTick)
   for (const [j,label] of ['folded','early','half','late','open'].entries()){
-    await to(release+16368+j*210)
+    await to(release+16369+j*210)
     const s=await shot(label)
     const h=s.state.habitat
     const [top,bottom]=await page.evaluate(()=>{
