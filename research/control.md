@@ -1,0 +1,18 @@
+# Sriharikota launch control evidence
+
+These are functional choices for an original training exercise in the nominal crewed rehearsal. Actual G1 procedures, screens, delays, vote order and safety limits are unknown.
+
+## Console
+
+- [G49 · ISRO account and photographs, 2012](https://www.isro.gov.in/media_isro/pdf/ResourcesPdf/SpaceIndia/publication%282%29.pdf#page=9) describes the new centre built to support Mk III. The hall has four rows containing 38 open workstations. Two computer bays flank a video function. Controller facilities include clocks, readiness inputs, hold and release and intercom. The display in Sitara pairs the readiness list with a live optical tracker and delivered measurements. A separate graph and station log fill the bottom of the display. The interface, palette, shortcuts and placement are original.
+- [G50 · earlier centre, p 9](https://www.isro.gov.in/media_isro/pdf/ResourcesPdf/SpaceIndia/publication%2842%29.pdf#page=11) gives a second view of console operations and weather information. [G51 · PSLV-C2 range description](https://www.isro.gov.in/media_isro/pdf/Publications/Brochures/publication%2830%29.pdf#page=11) distinguishes checkout and launch control from mission supervision and authorization. Thus the director in the exercise can inhibit and authorize. Hardware moves through the vehicle procedure.
+- [G52 · agency programme update](https://www.isro.gov.in/media_isro/pdf/AnnualReport/Annual_Report_2024_25_Eng.pdf#page=90) points to controller, station and training changes for human spaceflight. The 2012 layout is historical evidence only. The M1 console does not reproduce a current ground network, physical room or a crewed mission transcript.
+- Local comparison material under `research/local/control/` includes the 2012 hall and workstation photographs (centre-09 through centre-11), the earlier hall and the PSLV brochure. The search for free CAD did not establish a licensed console model. No photo or document is bundled. Before the M3 room, match the architecture in dated photographs and film from multiple views, identify the controls and sight lines, verify actual locations separately and compare the same clock and station feed on the wall and desk.
+
+## Game assumptions
+
+The virtual receiver sits 4.1 km west and 0.85 km south of the launch pad, 8 m above the spherical datum. This point is independent of the remote camera and the control building, which G49 describes as approximately 6 km from the launch complex. Prelaunch has a ground connection. In flight a geometric local horizon masks the station. There is no refraction, terrain mask, handover or relay yet.
+
+The link acquires a real flight measurement every 0.50 s. Processing consumes an assumed 0.20 s plus slant distance divided by light speed, rounded up to the next 50 ms tick. A packet more than 1.50 s old or outside coverage cannot clear a poll. The image and caption come from the local tracker, independent of the station data path. All in-flight event times refer to source time. On reacquisition historical events may arrive together. Reception never increments a stale thrust or extrapolates a sensor.
+
+Five responses at half-second spacing test restraints and covers, loaded vehicle, access and service sequence, pad wind and signal. The 12 m/s wind threshold and 0.01% inventory test are illustrative scenario parameters. They have no operational meaning. A human vehicle veto is separate from all measurements. Recovery requires a new measurement acquired after the veto, human review and a new poll. The pressure, propellant, wind, position and arm data come from the same core used by the cabin.

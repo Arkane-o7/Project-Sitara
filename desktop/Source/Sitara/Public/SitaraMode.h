@@ -45,6 +45,11 @@ public:
     double Levels[10]={.74,1.,1.,.84,1.,.82,.88,0.,0.,0.};
     FString SoundCaption;
     bool HasAudio() const;
+    bool AtDesk() const;
+    bool bScrubPrompt=false;
+    int32 Channel=6;
+    int32 Cursor=0;
+    TSharedPtr<FJsonObject> FrozenPlot;
 
 private:
     friend struct FSitaraStudy;
@@ -72,6 +77,10 @@ private:
     bool LoadPlume();
     void UpdatePlume(const FVector& Eye,const FVector& Pad,const FQuat& Attitude);
     UPROPERTY() TObjectPtr<USitaraSound> Speaker;
+    bool bDeskProof=false;
+    int64 DeskFork=-1;
+    bool DeskInput(APlayerController* PC);
+    void ExerciseDesk();
     bool bSoundProof=false;
     void StartAudio();
     void UpdateAudio(const FVector& Eye,const FVector& Pad);
@@ -133,4 +142,5 @@ class SITARA_API ASitaraHUD final : public AHUD
     GENERATED_BODY()
 public:
     virtual void DrawHUD() override;
+    void DrawDesk(ASitaraMode& Mode);
 };

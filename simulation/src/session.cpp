@@ -34,6 +34,7 @@ void Live::sampleSound() {
 double Live::limit() const {
     const auto& f=flight;
     if (paused || f.terminal()) return 0;
+    if (control.active) return 1;
     const double t=f.met();
     if (f.phase==Phase::Pad && (access.heading>=0 || access.door || access.assist)) return 1;
     if (f.phase==Phase::Pad || f.held) return 10;
@@ -70,6 +71,16 @@ int Live::apply(const Command& c) {
         f.mark("rate-requested",0,c.value);
         return SI_OK;
     }
+    if (c.action==SI_ROLE) {
+        if (c.actor!=role) return SI_FORBIDDEN;
+        if (c.value!=std::trunc(c.value) || c.value<static_cast<double>(SI_PILOT) ||
+            c.value>static_cast<double>(SI_OBSERVER)) return SI_INVALID;
+        if (paused || c.value==role) return SI_INTERLOCK;
+        access.heading=-1;
+        role=static_cast<unsigned>(c.value);
+        f.mark("role-changed",0,role);
+        return SI_OK;
+    }
     if (paused || f.terminal()) return SI_INTERLOCK;
     if (c.action==SI_CUTOFF) {
         if (c.actor!=SI_INSTRUCTOR || c.target!=SI_UPPER) return SI_FORBIDDEN;
@@ -79,20 +90,23 @@ int Live::apply(const Command& c) {
         f.mark("cutoff-armed",bit(CY),c.value);
         return SI_OK;
     }
-    if (c.action==SI_ROLE) {
-        if (c.value!=std::trunc(c.value) || c.value<static_cast<double>(SI_PILOT) || c.value>static_cast<double>(SI_OBSERVER)) return SI_INVALID;
-        access.heading=-1;
-        role=static_cast<unsigned>(c.value);
-        f.mark("role-changed",0,c.value);
-        return SI_OK;
+    if (c.actor==SI_OBSERVER || c.actor==SI_INSTRUCTOR || c.actor!=role) return SI_FORBIDDEN;
+    if (c.action==SI_POLL) {
+        if (role!=SI_DIRECTOR || c.target!=SI_RANGE) return SI_FORBIDDEN;
+        return control.poll(f);
+    }
+    if (c.action==SI_VEHICLE_REPORT) {
+        if (role!=SI_ENGINEER || c.target!=SI_RANGE) return SI_FORBIDDEN;
+        if (c.value!=0 && c.value!=1) return SI_INVALID;
+        return control.report(f,c.value==1);
     }
     if (c.action==SI_CREW) {
+        if (role!=SI_PILOT) return SI_FORBIDDEN;
         if (c.value!=std::trunc(c.value) || c.value<1 || c.value>3) return SI_INVALID;
         crew=static_cast<unsigned>(c.value);
         f.mark("crew-changed",bit(CM),c.value);
         return SI_OK;
     }
-    if (c.actor==SI_OBSERVER || c.actor==SI_INSTRUCTOR || c.actor!=role) return SI_FORBIDDEN;
     if (c.action==SI_WALK || c.action==SI_USE) {
         if (c.target!=SI_SERVICE || c.actor!=SI_PILOT) return SI_FORBIDDEN;
         if (f.boarded || f.phase!=Phase::Pad) return SI_INTERLOCK;
@@ -107,6 +121,14 @@ int Live::apply(const Command& c) {
         (c.actor!=SI_PILOT || c.target!=SI_CAPSULE)) return SI_FORBIDDEN;
     if (c.action==SI_SCRUB && c.actor!=SI_DIRECTOR) return SI_FORBIDDEN;
     if (c.actor==SI_ENGINEER && c.action!=SI_HOLD) return SI_FORBIDDEN;
+    if (c.action==SI_COUNT || c.action==SI_RELEASE) {
+        // The original crew shortcut delegates the poll to the local
+        // controller. Once called manually, the director must close it.
+        if (control.manual && role!=SI_DIRECTOR) return SI_FORBIDDEN;
+        if ((control.manual || (role==SI_DIRECTOR && c.action==SI_COUNT)) &&
+            !control.cleared(f.tick)) return SI_INTERLOCK;
+        if (Control::checks(f,access,control.contact)!=Control::all) return SI_INTERLOCK;
+    }
     bool ok=false;
     switch (c.action) {
     case SI_BOARD:
@@ -121,9 +143,17 @@ int Live::apply(const Command& c) {
     case SI_COUNT: ok=access.ready() && f.start(); break;
     case SI_HOLD: ok=f.hold(true); break;
     case SI_RELEASE: ok=f.hold(false); break;
-    case SI_SCRUB: ok=f.scrub(); break;
+    case SI_SCRUB:
+        ok=f.scrub();
+        if (ok) {
+            control.heldSince=-1;
+            control.active=control.resolved=false;
+        }
+        break;
     default: return SI_INVALID;
     }
+    if (ok && c.action==SI_HOLD) control.heldSince=f.tick;
+    if (ok && c.action==SI_RELEASE) control.heldSince=-1;
     return ok ? SI_OK : SI_INTERLOCK;
 }
 
@@ -133,12 +163,13 @@ using namespace sitara;
 si_session::si_session(std::uint32_t seed,std::uint32_t runId,std::uint32_t branchId)
     : run(runId),branch(branchId) {
     state.flight.seed=state.random=seed;
+    state.control.acquire(state.flight,state.access);
 }
 
 int si_session::send(Command c) {
     if (!c.sequence || (!log.empty() && c.sequence<=log.back().sequence)) return SI_SEQUENCE;
     if (c.issued!=state.flight.tick || c.at>maxTick || !std::isfinite(c.value) ||
-        c.action<SI_BOARD || c.action>SI_RESTRAIN || c.action==SI_AUTHORITY ||
+        c.action<SI_BOARD || c.action>SI_VEHICLE_REPORT || c.action==SI_AUTHORITY ||
         c.target<SI_CAPSULE || c.target>SI_SERVICE || c.actor<SI_PILOT || c.actor>SI_INSTRUCTOR)
         return SI_INVALID;
     if (c.at<c.issued) return SI_PAST;
@@ -146,6 +177,7 @@ int si_session::send(Command c) {
     if (c.at==c.issued) {
         const int result=state.apply(c);
         if (result!=SI_OK) return result;
+        if (state.control.transit.tick==c.at) state.control.acquire(state.flight,state.access);
     } else {
         auto& queue=state.pending;
         if (queue.size()>=maxPending) return SI_FULL;
@@ -174,6 +206,7 @@ Tick si_session::advance(Tick limit,std::uint32_t stop) {
             const int result=state.apply(c);
             if (result!=SI_OK) f.mark("command-rejected",0,c.sequence);
         }
+        state.control.step(f,state.access);
         if (old!=f.phase || f.tick%ticks(300)==0) {
             if (checkpoints.size()>=48) checkpoints.pop_front();
             checkpoints.push_back({state,log.size()});

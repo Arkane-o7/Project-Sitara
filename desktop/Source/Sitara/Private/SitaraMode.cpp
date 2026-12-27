@@ -83,6 +83,7 @@ void ASitaraMode::StartPlay()
     PC->SetInputMode(FInputModeGameOnly());
     bLow=FParse::Param(FCommandLine::Get(),TEXT("SitaraLow"));
     bStudyProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraInspectTest"));
+    bDeskProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraControlTest"));
     bSoundProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraSoundTest"));
     bLaunchProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraLaunchTest"));
     bProbe=FParse::Param(FCommandLine::Get(),TEXT("SitaraProbe"));
@@ -170,11 +171,18 @@ bool ASitaraMode::Issue(uint32 Action,double Value)
     const bool Fault=Action==SI_CUTOFF;
     const bool Clock=Action==SI_RATE || Action==SI_PAUSE || Action==SI_RESUME;
     const bool Local=Action==SI_WALK || Action==SI_USE;
+    const bool Range=Action==SI_ROLE || Action==SI_HOLD || Action==SI_RELEASE || Action==SI_COUNT ||
+        Action==SI_POLL || Action==SI_VEHICLE_REPORT || Action==SI_SCRUB;
+    const uint32 Sender=static_cast<uint32>(State->GetNumberField(TEXT("role")));
     const auto Code=si_send(Session,si_tick(Session),
         static_cast<uint32>(State->GetNumberField(TEXT("sequence")))+1,
-        Fault?SI_INSTRUCTOR:SI_PILOT,Fault?SI_UPPER:(Clock?SI_CLOCK:(Local?SI_SERVICE:SI_CAPSULE)),Action,Value);
+        Fault?uint32(SI_INSTRUCTOR):Sender,Fault?SI_UPPER:(Clock?SI_CLOCK:(Local?SI_SERVICE:(Range?SI_RANGE:SI_CAPSULE))),Action,Value);
     Feedback=Code==SI_OK ? FString() : FString(UTF8_TO_TCHAR(si_message(Code)));
     Sync();
+    if (Code==SI_INTERLOCK && Action==SI_ROLE && State->GetBoolField(TEXT("paused"))) Feedback=TEXT("Resume before changing station");
+    if (Code!=SI_OK && (Action==SI_COUNT || Action==SI_RELEASE) && State->GetObjectField(TEXT("range"))->GetBoolField(TEXT("manual")))
+        Feedback=Sender==SI_DIRECTOR?TEXT("All five desks must report GO first"):TEXT("K   Return to flight director for clearance");
+    if (Code==SI_INTERLOCK && Action==SI_VEHICLE_REPORT && Value>0) Feedback=TEXT("Wait for a new vehicle sample before review");
     if (Code==SI_OK && Action==SI_USE && State->GetBoolField(TEXT("boarded"))
         && State->GetObjectField(TEXT("access"))->GetBoolField(TEXT("manual"))) {
         bInCabin=true;
@@ -319,7 +327,19 @@ void ASitaraMode::Present()
         Fov=FMath::Clamp(Lenses[Slot]*ServiceZoom,12.,100.);
     }
     FVector Horizon=(!bShowRig && !bOnFoot && View==0)?Radial:FVector::UpVector;
-    if (bInCabin && !bShowRig) Cockpit(Eye,Aim,Horizon,Fov);
+    if (AtDesk()) {
+        Aim=Attitude.RotateVector(FVector(0,0,Height)-Centre);
+        Eye=Pad+FVector(-71500,-163000,-400);
+        const double Span=HasCore?5300.:(HasUpper?2100.:780.);
+        // Centre the stack above the caption strip, including on ultrawide screens.
+        int32 Width=0,HeightPx=0;
+        GetWorld()->GetFirstPlayerController()->GetViewportSize(Width,HeightPx);
+        const double Wide=FMath::Max(1.,Width*9./(16.*FMath::Max(HeightPx,1)));
+        Aim.Z-=Span*.17;
+        Fov=FMath::Clamp(FMath::RadiansToDegrees(2.*FMath::Atan(Span*2.85*Wide/FVector::Distance(Aim,Eye))),.05,55.);
+        Horizon=FVector::UpVector;
+    }
+    else if (bInCabin && !bShowRig) Cockpit(Eye,Aim,Horizon,Fov);
     const FVector Center=Cm(SiteInv.RotateVector(-Position));
     const FVector Sun=Cm(SiteInv.RotateVector(Vec(State,TEXT("sun")))).GetSafeNormal();
     if (bSurvey) SurveyCamera(ProbeFrame/40,Center,Sun,Pad,Eye,Aim,Horizon,Fov);
@@ -336,6 +356,7 @@ void ASitaraMode::Input(float Seconds)
     auto* PC=GetWorld()->GetFirstPlayerController();
     if (!PC) return;
     if (MixInput(PC)) return;
+    if (!Study && DeskInput(PC)) return;
     if (PC->WasInputKeyJustPressed(EKeys::I) || PC->WasInputKeyJustPressed(EKeys::Gamepad_Special_Left)) {
         ToggleStudy();
         if (!Study) return;
@@ -413,6 +434,7 @@ void ASitaraMode::Tick(float DeltaSeconds)
     if (bSurvey) { Survey(); return; }
     if (bStudyProof) { ExerciseStudy(); DeltaSeconds=.05f; }
     if (bKeys) ExerciseControls();
+    if (bDeskProof) {ExerciseDesk(); DeltaSeconds=.05f;}
     if (bWalkProof) { ExerciseRoute(); DeltaSeconds=.05f; }
     Input(DeltaSeconds);
     const double Rate=State->GetNumberField(TEXT("rate"));

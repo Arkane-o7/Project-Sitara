@@ -25,6 +25,7 @@ def main():
     parser.add_argument("--probe",action="store_true",help="capture actual game frames and compare the solver")
     parser.add_argument("--mute",action="store_true",help="start the game muted, retaining captions")
     parser.add_argument("--sound",action="store_true",help="exercise the Unreal audio callback without speaker output")
+    parser.add_argument("--control",action="store_true",help="exercise the SHAR poll, hold and launch desks")
     parser.add_argument("--launch",action="store_true",help="capture the live pad, exhaust and ascent sequence")
     parser.add_argument("--survey",action="store_true",help="capture site and orbital lighting comparisons")
     parser.add_argument("--keys",action="store_true",help="exercise the Unreal player controller")
@@ -52,6 +53,8 @@ def main():
         out=OUT/("survey-low" if args.low else "survey")
     if args.inspect:
         out=OUT/("inspect-low" if args.low else "inspect")
+    if args.control:
+        out=OUT/("control-low" if args.low else "control")
     if args.launch:
         out=OUT/("launch-low" if args.low else "launch")
     if args.sound:
@@ -94,13 +97,15 @@ def main():
         flags.append("-SitaraStudy")
     if args.mute and not args.sound:
         flags.append("-SitaraMute")
-    if not any((args.probe,args.keys,args.route,args.survey,args.cabin,args.inspect,args.launch,args.sound)):
+    if not any((args.probe,args.keys,args.route,args.survey,args.cabin,args.inspect,args.launch,args.sound,args.control)):
         run(editor,PROJECT,*flags)
         return
     logfile=out/"probe.log"
     start=time.time()-1
     with logfile.open("w") as f:
         mode="-SitaraCabinTest" if args.cabin else "-SitaraSurvey" if args.survey else "-SitaraWalkTest" if args.route else "-SitaraKeys" if args.keys else "-SitaraProbe"
+        if args.control:
+            mode="-SitaraControlTest"
         if args.launch:
             mode="-SitaraLaunchTest"
         if args.inspect:
@@ -119,6 +124,13 @@ def main():
             raise ValueError("Missing audio recording")
         shutil.copyfile(raw,out/raw.name)
         run(sys.executable,"tests/desktop_audio.py",logfile)
+    elif args.control:
+        for i in range(19):
+            raw=ROOT/"desktop/Saved/Screenshots"/f"desk-{i:02}.json"
+            if raw.stat().st_mtime<start:
+                raise ValueError("Stale desk snapshot")
+            shutil.copyfile(raw,out/raw.name)
+        run(sys.executable,"tests/desktop_control.py",logfile)
     elif args.launch:
         run(sys.executable,"tests/launch.py",logfile)
     elif args.inspect:
@@ -132,7 +144,7 @@ def main():
     if args.probe:
         run(sys.executable,"tests/desktop_mesh.py",logfile)
     prefix,frames=next((name,order) for enabled,name,order in (
-        (args.sound,"sound",range(6)),(args.launch,"launch",range(20)),(args.inspect,"inspect",range(42)),(args.cabin,"cabin",range(18)),(args.survey,"survey",range(9)),
+        (args.control,"desk",range(19)),(args.sound,"sound",range(6)),(args.launch,"launch",range(20)),(args.inspect,"inspect",range(42)),(args.cabin,"cabin",range(18)),(args.survey,"survey",range(9)),
         (args.route,"route",range(8)),(args.keys,"input",[0,5,7,29]),(True,"sitara",range(16))) if enabled)
     for i in frames:
         name=prefix+f"-{i:02}.png"

@@ -1,0 +1,376 @@
+#include "SitaraMode.h"
+#include "Dom/JsonObject.h"
+#include "Engine/Canvas.h"
+#include "Engine/Engine.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "GenericPlatform/GenericPlatformInputDeviceMapper.h"
+#include "InputCoreTypes.h"
+#include "InputKeyEventArgs.h"
+#include "Misc/Paths.h"
+#include "Misc/FileHelper.h"
+#include "UnrealClient.h"
+#include "sitara/api.h"
+
+namespace {
+using Report=TSharedPtr<FJsonObject>;
+const TCHAR* Stations[]={TEXT("Crew"),TEXT("Vehicle"),TEXT("Interfaces"),TEXT("Weather"),TEXT("Telemetry")};
+const TCHAR* GraphNames[]={TEXT(""),TEXT("Sphere altitude   /   km"),TEXT("Inertial speed   /   m/s"),
+    TEXT("Dynamic pressure   /   kPa"),TEXT("Stack mass   /   t"),TEXT("Thrust   /   kN"),
+    TEXT("Pad wind   /   m/s"),TEXT("Propellant flow   /   kg/s")};
+const double Factors[]={1,1e-5,.001,.001,.001,.001,.001,.001};
+FString Notice(const Report& E) {
+    FString K=E->GetStringField(TEXT("kind"));
+    if (K.StartsWith(TEXT("station-"))) {
+        const int Mask=int(E->GetNumberField(TEXT("value")));
+        for (int I=0;I<5;I++) if (Mask==(1<<I))
+            return FString(Stations[I])+(K==TEXT("station-go")?TEXT("   GO"):TEXT("   NO GO"));
+    }
+    return K.Replace(TEXT("-"),TEXT(" ")).ToUpper();
+}
+FString ClockText(double Time) {
+    const int S=Time<0?FMath::CeilToInt(-Time):FMath::FloorToInt(Time);
+    return FString::Printf(TEXT("T%s%02d:%02d:%02d"),Time<0?TEXT("-"):TEXT("+"),S/3600,S/60%60,S%60);
+}
+}
+
+bool ASitaraMode::AtDesk() const {
+    if (!State) return false;
+    const int Job=int(State->GetNumberField(TEXT("role")));
+    return Job==SI_DIRECTOR || Job==SI_ENGINEER;
+}
+
+bool ASitaraMode::DeskInput(APlayerController* PC) {
+    const auto Hit=[PC](FKey Key){return PC->WasInputKeyJustPressed(Key);};
+    const auto Station=[this](int Id){
+        if (Issue(SI_ROLE,Id)) {
+            bShowRig=false;bShowHud=true;bScrubPrompt=false;
+            FrozenPlot.Reset();Cursor=0;
+        }
+    };
+    const bool Here=AtDesk();
+    if (Hit(EKeys::K) || Hit(EKeys::Gamepad_LeftShoulder)) {
+        Station(Here?SI_PILOT:SI_DIRECTOR);
+        return true;
+    }
+    if (!Here) return false;
+    if (Hit(EKeys::Tab) && State->GetObjectField(TEXT("range"))->GetBoolField(TEXT("contact")))
+        bShowHud=!bShowHud;
+    if (!State->GetObjectField(TEXT("range"))->GetBoolField(TEXT("contact"))) bShowHud=true;
+    if (Hit(EKeys::SpaceBar) || Hit(EKeys::Gamepad_Special_Right))
+        Issue(State->GetBoolField(TEXT("paused"))?SI_RESUME:SI_PAUSE);
+    if (Hit(EKeys::One)) Issue(SI_RATE,1);
+    if (Hit(EKeys::Two)) Issue(SI_RATE,10);
+    if (Hit(EKeys::Three)) Issue(SI_RATE,1000);
+    if (bScrubPrompt) {
+        if (Hit(EKeys::Y) || Hit(EKeys::Gamepad_FaceButton_Top)) {
+            Issue(SI_SCRUB);
+            bScrubPrompt=false;
+        } else if (Hit(EKeys::Escape) || Hit(EKeys::Gamepad_FaceButton_Right)) bScrubPrompt=false;
+        return true;
+    }
+    if (Hit(EKeys::Escape)) {Station(SI_PILOT);return true;}
+    const bool Director=int(State->GetNumberField(TEXT("role")))==SI_DIRECTOR;
+    const bool Held=State->GetBoolField(TEXT("hold"));
+    const FString Phase=State->GetStringField(TEXT("phase"));
+    const bool Count=Phase==TEXT("countdown"), OnPad=Count || Phase==TEXT("pad");
+    const auto Ops=State->GetObjectField(TEXT("range"));
+    if (!Feedback.IsEmpty() && !State->GetBoolField(TEXT("paused")) &&
+        (Ops->GetBoolField(TEXT("cleared")) || Ops->GetBoolField(TEXT("canReview")))) Feedback.Reset();
+    const bool Confirm=Hit(EKeys::Enter) || Hit(EKeys::Gamepad_FaceButton_Bottom);
+    if (Hit(EKeys::Gamepad_RightShoulder) || (Director?Hit(EKeys::E):Hit(EKeys::D))) {
+        Station(Director?SI_ENGINEER:SI_DIRECTOR);return true;
+    }
+    if (Hit(EKeys::Z) || Hit(EKeys::Gamepad_DPad_Up)) {Channel=Channel%7+1;Cursor=0;}
+    if (Hit(EKeys::F) || Hit(EKeys::Gamepad_DPad_Down)) {
+        if (FrozenPlot) FrozenPlot.Reset();
+        else if (!Ops->GetArrayField(TEXT("plot")).IsEmpty()) FrozenPlot=State;
+        Cursor=0;
+    }
+    if (FrozenPlot) {
+        const auto& Rows=FrozenPlot->GetObjectField(TEXT("range"))->GetArrayField(TEXT("plot"));
+        const int Direction=int(Hit(EKeys::Left)||Hit(EKeys::Gamepad_DPad_Left))-
+                            int(Hit(EKeys::Right)||Hit(EKeys::Gamepad_DPad_Right));
+        Cursor=FMath::Clamp(Cursor+Direction,0,Rows.Num()-1);
+    }
+    if (!OnPad) return true;
+    if (Count && (Hit(EKeys::H) || Hit(EKeys::Gamepad_FaceButton_Right))) {
+        if (!Held || Director) Issue(Held?SI_RELEASE:SI_HOLD);
+        else Feedback=TEXT("Only the director can release this hold");
+    } else if (Director) {
+        if (Hit(EKeys::P) || Hit(EKeys::Gamepad_FaceButton_Left)) Issue(SI_POLL);
+        else if (Confirm) {
+            if (Held) Issue(SI_RELEASE);
+            else if (!Count) Issue(SI_COUNT);
+        } else if (Count && (Hit(EKeys::S) || Hit(EKeys::Gamepad_FaceButton_Top))) {
+            if (!Held) Feedback=TEXT("Hold with H before confirming a scrub");
+            else {bScrubPrompt=true;Feedback.Reset();}
+        }
+    } else {
+        if (Hit(EKeys::N) || Hit(EKeys::Gamepad_FaceButton_Left)) Issue(SI_VEHICLE_REPORT,0);
+        else if (Hit(EKeys::R) || Confirm) Issue(SI_VEHICLE_REPORT,1);
+    }
+    return true;
+}
+
+void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
+    const auto& St=Mode.State;
+    const auto Ops=St->GetObjectField(TEXT("range"));
+    const auto Packet=Ops->HasTypedField<EJson::Object>(TEXT("packet"))?Ops->GetObjectField(TEXT("packet")):Report();
+    const bool Director=int(St->GetNumberField(TEXT("role")))==SI_DIRECTOR;
+    const bool Held=St->GetBoolField(TEXT("hold")),Paused=St->GetBoolField(TEXT("paused"));
+    const bool Active=Ops->GetBoolField(TEXT("active")),Fresh=Ops->GetBoolField(TEXT("fresh"));
+    const bool Cleared=Ops->GetBoolField(TEXT("cleared")),Veto=Ops->GetBoolField(TEXT("veto"));
+    const FString Phase=St->GetStringField(TEXT("phase"));
+    const bool Count=Phase==TEXT("countdown"),Pad=Phase==TEXT("pad"),Ground=Count||Pad;
+    const bool Cancelled=Phase==TEXT("scrub");
+    const double Time=St->GetNumberField(TEXT("world"));
+    const double Age=Packet?Time-FCString::Atod(*Packet->GetStringField(TEXT("tick")))*.05:0;
+    const int Received=int(Ops->GetNumberField(TEXT("answered"))),Approved=int(Ops->GetNumberField(TEXT("approved")));
+    const float Scale=FMath::Min(Canvas->SizeX/1280.f,Canvas->SizeY/720.f);
+    const float W=Canvas->SizeX/Scale,H=Canvas->SizeY/Scale;
+    const float A=W*.257f,B=W-A,Bottom=H-226;
+    const auto Paper=FLinearColor(.83,.895,.93),Dim=FLinearColor(.41,.57,.69),
+        Orange=FLinearColor(.96,.37,.073),Mint=FLinearColor(.118,.655,.372),
+        Warn=FLinearColor(1,.245,.177),Ice=FLinearColor(.236,.707,.949);
+    const auto Base=FLinearColor(.003,.008,.015),Surface=FLinearColor(.007,.017,.03),
+        Rule=FLinearColor(.035,.077,.111),Tint=FLinearColor(.014,.043,.073);
+    auto Box=[&](float X,float Y,float L,float D,FLinearColor Color){
+        DrawRect(Color,X*Scale,Y*Scale,L*Scale,D*Scale);
+    };
+    auto Label=[&](float X,float Y,const FString& Name,FLinearColor Color,float Size=1.f,bool End=false){
+        const float Font=Size*Scale*1.06f;
+        float Width=0,Height=0;
+        if (End) GetTextSize(Name,Width,Height,GEngine->GetMediumFont(),Font);
+        DrawText(Name,Color,X*Scale-Width,Y*Scale,GEngine->GetMediumFont(),Font);
+    };
+    const bool Online=Ops->GetBoolField(TEXT("contact"));
+    const auto Utc=FDateTime::FromUnixTimestamp(int64(St->GetNumberField(TEXT("epoch"))+Time));
+    const auto When=ClockText(St->GetNumberField(TEXT("met")));
+    Box(0,0,W,126,Base);
+    Box(0,126,A,Bottom-126,Surface);
+    Box(B,126,A,Bottom-126,Surface);
+    Box(0,Bottom,W,H-Bottom,Base);
+    Box(0,0,5,70,Orange);
+    Label(25,12,TEXT("S I T A R A    /    SHAR"),Orange,1.03f);
+    Label(25,37,Director?TEXT("Flight director"):TEXT("Vehicle engineer"),Paper,1.32f);
+    Label(A+19,14,TEXT("MISSION CLOCK"),Dim,.91);
+    Label(A+19,33,When,Paper,1.44);
+    Label(A+238,14,TEXT("UNIVERSAL TIME"),Dim,.91);
+    Label(A+238,35,Utc.ToString(TEXT("%H:%M:%S UTC")),Paper,1.22);
+    Label(B-27,14,TEXT("SIM RATE"),Dim,.91,true);
+    Label(B-27,35,Paused?TEXT("PAUSED"):FString::Printf(TEXT("%.2gx"),St->GetNumberField(TEXT("rate"))),Paused?Orange:Paper,1.18,true);
+    Label(W-24,14,TEXT("GAGANYAAN     /     REHEARSAL"),Dim,.98,true);
+    Label(W-24,38,TEXT("Second Launch Pad     02"),Paper,1.06,true);
+
+    // Annunciation comes from explicit interlocks. The operator's NO GO
+    // cannot rewrite the measured vehicle channel.
+    Box(0,71,W,49,Tint);
+    FString StateText=Held?TEXT("COUNT HELD"):Count?TEXT("COUNT RUNNING"):Pad?TEXT("PRELAUNCH"):
+                      Cancelled?TEXT("SCRUBBED"):Fresh?TEXT("TRACKING"):TEXT("NO CARRIER");
+    const FLinearColor Flag=Veto || Cancelled || (Ground && Received!=Approved)?Warn:
+        Held || !Fresh || (Pad && !Cleared)?Orange:Mint;
+    Box(24,88,10,13,Flag);
+    Label(46,83,StateText,Flag,1.16);
+    FString Action;
+    if (Mode.bScrubPrompt) Action=TEXT("End this attempt?     Y   Scrub launch      Esc   Keep hold");
+    else if (!Mode.Feedback.IsEmpty()) Action=Mode.Feedback;
+    else if (Cancelled) Action=TEXT("Attempt closed by the flight director");
+    else if (!Ground) Action=Fresh?TEXT("Telemetry received at SHAR"):TEXT("Outside local coverage. Values held at last reception.");
+    else if (Veto) Action=Director?TEXT("Vehicle NO GO. Switch to engineer with E to review."):
+        Ops->GetBoolField(TEXT("canReview"))?TEXT("New sample received. R   Review and withdraw NO GO"):TEXT("Awaiting a new vehicle sample");
+    else if (Active) Action=TEXT("Collecting five station reports");
+    else if (!Director) Action=TEXT("N   Report NO GO and inhibit launch");
+    else if (Count && !Held) Action=TEXT("H   Hold the count");
+    else if (Held && (Cleared || !Ops->GetBoolField(TEXT("manual")))) Action=TEXT("H   Release hold       S   Scrub...");
+    else if (Cleared) Action=TEXT("Enter   Authorize the countdown");
+    else if (Pad && (!Packet || !Packet->GetBoolField(TEXT("checked")))) Action=TEXT("K   Return to crew for boarding and readiness");
+    else Action=TEXT("P   Call the readiness poll");
+    Label(A+19,84,Action,Mode.bScrubPrompt?Warn:Paper,1.08);
+    if (Held && !Ops->HasTypedField<EJson::Null>(TEXT("heldSince")))
+        Label(W-25,84,FString::Printf(TEXT("HELD   %.1f s"),Time-.05*FCString::Atod(*Ops->GetStringField(TEXT("heldSince")))),Orange,1.14,true);
+    else Label(W-25,84,Director?TEXT("E    Vehicle desk"):TEXT("D    Flight director"),Ice,1.06,true);
+
+    const auto Read=[&](const TCHAR* K){return Packet?Packet->GetNumberField(K):0.;};
+    const int Mask=int(Read(TEXT("checks")));
+    const int Round=int(Ops->GetNumberField(TEXT("round")));
+    Label(24,143,Ground?TEXT("READINESS"):TEXT("LAUNCH RECORD"),Dim);
+    Label(A-18,143,Round?FString::Printf(TEXT("POLL   %02d"),Round):TEXT("AUTOMATIC"),Ice,.95,true);
+    const float Pitch=(Bottom-189)/5.;
+    const int Belts=int(Read(TEXT("belts")));
+    const FString Details[]={
+        FString::Printf(TEXT("%d/3 belts     Covers %s"),(Belts&1)+((Belts>>1)&1)+((Belts>>2)&1),
+            Packet && Packet->GetBoolField(TEXT("sealed"))?TEXT("sealed"):TEXT("open")),
+        FString::Printf(TEXT("%.2f t     %.1f kg/s"),Read(TEXT("mass"))*.001,Read(TEXT("flow"))),
+        FString::Printf(TEXT("Arm %d%%     Services %d%%"),int(100*Read(TEXT("arm"))),int(100*Read(TEXT("service")))),
+        FString::Printf(TEXT("%.2f m/s     Test limit %.0f"),Read(TEXT("wind")),Ops->GetNumberField(TEXT("windLimit"))),
+        !Packet?TEXT("Acquiring first packet"):FString::Printf(TEXT("SHAR     Age %.2f s"),Age)};
+    for (int I=0;I<5;I++) {
+        const int Bit=1<<I;
+        const float Y=178+Pitch*I;
+        Box(24,Y-4,A-42,1,Rule);
+        Label(24,Y+5,Stations[I],Paper,1.10);
+        Label(24,Y+28,Packet || I==4?Details[I]:TEXT("No sample"),Dim,.96);
+        const bool Stop=(Veto && I==1) || (Received&Bit && !(Approved&Bit));
+        const bool Good=Ground?Fresh && (Mask&Bit) && !Stop:Approved&Bit;
+        const TCHAR* Vote=Stop?TEXT("NO GO"):Active && !(Received&Bit)?TEXT("POLLING"):
+            !Ground?(Good?TEXT("GO"):TEXT("AUTO")):!Fresh?TEXT("WAIT"):!Good?TEXT("WAIT"):
+            Received&Bit?TEXT("GO"):TEXT("READY");
+        Label(A-18,Y+5,Vote,Stop?Warn:Good && (!Active || (Received&Bit))?Mint:Orange,1.02,true);
+    }
+
+    Label(B+19,143,TEXT("RANGE TELEMETRY"),Dim);
+    Label(W-24,143,!Packet?TEXT("WAIT"):Fresh?TEXT("LIVE"):TEXT("STALE"),Fresh?Mint:Orange,.98,true);
+    const TCHAR* Names[]={TEXT("Altitude     /     sphere"),TEXT("Speed     /     inertial"),
+        TEXT("Dynamic pressure"),TEXT("Thrust"),TEXT("Mass flow")};
+    const TCHAR* Keys[]={TEXT("altitude"),TEXT("velocity"),TEXT("dynamic"),TEXT("thrust"),TEXT("flow")};
+    const TCHAR* Units[]={TEXT("km"),TEXT("m/s"),TEXT("kPa"),TEXT("kN"),TEXT("kg/s")};
+    for (int I=0;I<5;I++) {
+        const float Y=178+Pitch*I;
+        Box(B+19,Y-4,A-43,1,Rule);
+        Label(B+19,Y+3,Names[I],Dim,.95);
+        const double V=Read(Keys[I])*(I==1||I==4?1.:.001);
+        Label(B+19,Y+21,!Packet?TEXT("--"):FString::Printf(TEXT("%.*f"),I==0?3:2,V),Fresh?Paper:Dim,1.38);
+        Label(W-24,Y+24,Units[I],Fresh?Ice:Dim,1.07,true);
+    }
+    if (!Online) {
+        Box(A,126,B-A,Bottom-126,Base);
+        Label(A+32,275,TEXT("Beyond the local horizon"),Paper,1.46);
+        Label(A+32,317,TEXT("Waiting for the next SHAR pass"),Dim,1.10);
+    }
+    Box(A,126,B-A,29,FLinearColor(.002,.006,.013,.88));
+    Label(A+16,132,TEXT("CAM 02    /    OPTICAL TRACKER"),Paper,.94);
+    Label(B-16,132,Online?TEXT("DIRECT VIDEO"):TEXT("NO VIEW"),Online?Ice:Orange,.94,true);
+    if (Online && !Mode.SoundCaption.IsEmpty()) {
+        Box(A,Bottom-30,B-A,30,FLinearColor(.002,.006,.013,.90));
+        Label(A+16,Bottom-25,Mode.SoundCaption,Paper,.98);
+    }
+
+    // Freeze copies the immutable displayed time series. The live receiver,
+    // vehicle and station record above keep running under it.
+    const auto& Source=Mode.FrozenPlot?Mode.FrozenPlot:St;
+    const auto& Rows=Source->GetObjectField(TEXT("range"))->GetArrayField(TEXT("plot"));
+    const double EndTime=Source->GetNumberField(TEXT("world"));
+    const auto Sample=[&](int I,int C) {return Rows[I]->AsArray()[C]->AsNumber()*Factors[C];};
+    const float Left=107,Right=B-24,Top=Bottom+48,Foot=H-88;
+    const int Column=Mode.Channel;
+    const auto PointX=[&](int I) {return Right-(Right-Left)*float((EndTime-.05*Sample(I,0))/60.);};
+    Label(24,Bottom+13,GraphNames[Column],Paper,1.12);
+    Label(Right,Bottom+14,Mode.FrozenPlot?TEXT("FROZEN    /    Left   Right   sample"):TEXT("60 s    /    2 Hz     Z   Channel     F   Freeze"),
+          Mode.FrozenPlot?Orange:Dim,.99,true);
+    for (int I=0;I<=4;++I) {
+        const float X=Left+(Right-Left)*I/4;
+        Box(X,Top,1,Foot-Top,Rule);
+        Label(X-(I==4?19:10),Foot+6,I==4?TEXT("0 s"):FString::Printf(TEXT("-%d"),60-15*I),Dim,.89);
+    }
+    for (int I=0;I<3;++I) Box(Left,Top+(Foot-Top)*.5*I,Right-Left,1,Rule);
+    if (!Rows.IsEmpty()) {
+        const int Last=Rows.Num()-1;
+        const int Pick=FMath::Clamp(Last-Mode.Cursor,0,Last);
+        double Lo=Sample(Last,Column),Hi=Lo;
+        for (int I=0;I<Last;++I) {
+            Lo=FMath::Min(Lo,Sample(I,Column));
+            Hi=FMath::Max(Hi,Sample(I,Column));
+        }
+        const double Margin=FMath::Max(.005,.11*(Hi-Lo));
+        Lo-=Margin; Hi+=Margin;
+        const auto PointY=[&](int I){return Foot-(Foot-Top)*float((Sample(I,Column)-Lo)/(Hi-Lo));};
+        for (int I=1;I<=Last;++I) {
+            if (Sample(I,0)-Sample(I-1,0)>10) continue;
+            DrawLine(PointX(I-1)*Scale,PointY(I-1)*Scale,PointX(I)*Scale,PointY(I)*Scale,Ice,1.65f*Scale);
+        }
+        const float X=PointX(Pick);
+        Box(X,Top,1,Foot-Top,Mode.FrozenPlot?Orange:Dim);
+        Box(X-3,PointY(Pick)-3,7,7,Mode.FrozenPlot?Orange:Paper);
+        Label(Left-12,Top-9,FString::Printf(TEXT("%.3f"),Hi),Dim,.90,true);
+        Label(Left-12,Foot-11,FString::Printf(TEXT("%.3f"),Lo),Dim,.90,true);
+        Label(A,Bottom+12,FString::Printf(TEXT("%.3f     /     %.2f s"),Sample(Pick,Column),.05*Sample(Pick,0)),
+              Mode.FrozenPlot?Orange:Ice,1.15);
+    } else Label(Left+12,Top+12,TEXT("No samples in this interval"),Dim);
+    Box(B,Bottom,1,169,Rule);
+    Label(B+19,Bottom+13,TEXT("STATION LOG"),Dim,.96);
+    Label(W-24,Bottom+13,TEXT("WORLD   /   s"),Dim,.91,true);
+    int Line=0;
+    for (const auto& Raw:Ops->GetArrayField(TEXT("notices"))) {
+        const auto E=Raw->AsObject();
+        const float Y=Bottom+39+Line*20;
+        Label(B+19,Y,Notice(E),Line==0?Ice:Paper,.92);
+        Label(W-24,Y,FString::Printf(TEXT("%.2f"),.05*FCString::Atod(*E->GetStringField(TEXT("tick")))),Dim,.90,true);
+        ++Line;
+    }
+    Box(0,H-55,W,1,Rule);
+    Label(24,H-37,TEXT("K    Crew"),Ice,1.01);
+    Label(138,H-37,Director?TEXT("E    Vehicle"):TEXT("D    Director"),Ice,1.01);
+    if (Ground) {
+        const auto Hint=Director?(Pad?TEXT("P    Poll      Enter    Authorize"):
+            Held?TEXT("P    Poll      H    Release      S    Scrub"):TEXT("H    Hold")):
+            Veto?TEXT("R    Review sample"):TEXT("N    NO GO");
+        Label(294,H-37,Hint,Paper,1.01);
+    }
+    Label(W-24,H-37,TEXT("1  2  3    Rate       Space    Pause       F7    Audio"),Dim,.98,true);
+}
+
+// Drive PlayerInput just as a local keyboard does. The jump beyond the
+// local horizon is an integration of every intervening tick.
+void ASitaraMode::ExerciseDesk() {
+    auto* PC=GetWorld()->GetFirstPlayerController();
+    auto* Viewport=GetWorld()->GetGameViewport();
+    if (!PC || !Viewport || !PC->PlayerInput) {
+        UE_LOG(LogTemp,Error,TEXT("SITARA missing player input"));
+        FPlatformMisc::RequestExit(false);
+        return;
+    }
+    const int Frame=ProbeFrame++;
+    struct Press {int At;FKey Key;};
+    const Press Script[]={
+        {12,EKeys::K},{20,EKeys::P},{82,EKeys::K},{90,EKeys::Enter},{96,EKeys::Enter},
+        {100,EKeys::X},{110,EKeys::K},{120,EKeys::P},{130,EKeys::Enter},{180,EKeys::Enter},
+        {595,EKeys::E},{640,EKeys::N},{646,EKeys::R},{662,EKeys::R},{670,EKeys::D},
+        {680,EKeys::H},{700,EKeys::P},{758,EKeys::F},{764,EKeys::Left},{772,EKeys::SpaceBar},
+        {780,EKeys::K},{790,EKeys::SpaceBar},{805,EKeys::K},{815,EKeys::H},{880,EKeys::K},
+        {900,EKeys::S},{915,EKeys::Escape},{1258,EKeys::H},{1278,EKeys::Z},{1286,EKeys::Z},
+        {1294,EKeys::Z},{1302,EKeys::Z},
+        {2204,EKeys::S},{2214,EKeys::Y},{2229,EKeys::K}};
+    for (const auto& P:Script) if (Frame==P.At || Frame==P.At+2) {
+        const auto Device=IPlatformInputDeviceMapper::Get().GetDefaultInputDevice();
+        PC->InputKey(FInputKeyEventArgs(Viewport->Viewport,Device,P.Key,
+            Frame==P.At?IE_Pressed:IE_Released,FPlatformTime::Cycles64()));
+    }
+    if (Frame==909) DeskFork=si_tick(Session);
+    if (Frame==2200) {
+        // Confirm the scrub on a separate path after checking the original.
+        auto* Branch=si_branch(Session,DeskFork,77);
+        if (!Branch) {
+            UE_LOG(LogTemp,Error,TEXT("SITARA desk rewind failed"));
+            FPlatformMisc::RequestExit(false);
+            return;
+        }
+        si_close(Session);
+        Session=Branch;
+        LastEvent=si_event_count(Session);
+        Budget=0;
+        Sync();
+    }
+    if (Frame==2130) {si_advance(Session,14000,0);Sync();}
+    if (Frame==2160) {si_advance(Session,14900,0);Sync();}
+    const int Frames[]={76,155,175,649,693,755,784,800,830,909,1160,1270,1950,2030,2115,2150,2180,2223,2240};
+    for (int I=0;I<UE_ARRAY_COUNT(Frames);++I) {
+        if (Frame!=Frames[I]) continue;
+        const FString Base=FPaths::ProjectSavedDir()/TEXT("Screenshots")/FString::Printf(TEXT("desk-%02d"),I);
+        IFileManager::Get().MakeDirectory(*FPaths::GetPath(Base),true);
+        const auto N=si_read(Session,SI_SNAPSHOT,0,nullptr,0);
+        TArray<uint8> Data;
+        Data.SetNumUninitialized(int32(N));
+        if (!N || si_read(Session,SI_SNAPSHOT,0,reinterpret_cast<char*>(Data.GetData()),N)!=N ||
+            !FFileHelper::SaveArrayToFile(TArrayView<const uint8>(Data.GetData(),Data.Num()-1),*(Base+TEXT(".json"))))
+            UE_LOG(LogTemp,Error,TEXT("SITARA missing desk snapshot"));
+        UE_LOG(LogTemp,Display,TEXT("SITARA desk=%d frame=%d seat=%d scrub=%d channel=%d cursor=%d frozen=%s feedback=%s"),
+            I,Frame,bInCabin,bScrubPrompt,Channel,Cursor,FrozenPlot?*FrozenPlot->GetStringField(TEXT("tick")):TEXT("-"),*Feedback);
+        FScreenshotRequest::RequestScreenshot(Base+TEXT(".png"),false,false);
+    }
+    if (Frame==2250) {
+        UE_LOG(LogTemp,Display,TEXT("SITARA desk complete"));
+        FPlatformMisc::RequestExit(false);
+    }
+}

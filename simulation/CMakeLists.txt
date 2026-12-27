@@ -16,7 +16,7 @@ add_custom_command(OUTPUT "${pack}" VERBATIM
     "${inputs}/reference.json" "${inputs}/vehicle.json" "${inputs}/propulsion.json"
     "${inputs}/mission.json" "${inputs}/environment.json")
 add_library(sitara STATIC src/orbit.cpp src/mechanics.cpp src/air.cpp src/flight.cpp
-  src/session.cpp src/recorder.cpp src/serialization.cpp src/api.cpp src/access.cpp src/section.cpp src/plume.cpp src/acoustics.cpp src/mixer.cpp "${pack}")
+  src/session.cpp src/control.cpp src/recorder.cpp src/serialization.cpp src/api.cpp src/access.cpp src/section.cpp src/plume.cpp src/acoustics.cpp src/mixer.cpp "${pack}")
 target_include_directories(sitara PUBLIC include "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_compile_features(sitara PUBLIC cxx_std_20)
 set_target_properties(sitara PROPERTIES CXX_EXTENSIONS OFF)
@@ -73,6 +73,7 @@ endif()
 if(BUILD_TESTING)
   add_test(NAME scenario COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/scenario.py")
   add_test(NAME pilot COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/pilot.py" $<TARGET_FILE:pilot>)
+  add_test(NAME control COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/control.py" $<TARGET_FILE:pilot>)
   add_test(NAME soundpath COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/soundpath.py" $<TARGET_FILE:pilot>)
   add_test(NAME services COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/services.py" $<TARGET_FILE:pilot>)
   add_test(NAME walk COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/walk.py" $<TARGET_FILE:pilot>)

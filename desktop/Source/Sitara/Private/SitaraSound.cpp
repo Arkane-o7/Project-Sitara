@@ -160,7 +160,7 @@ void ASitaraMode::UpdateAudio(const FVector& Eye,const FVector& Pad) {
     const FVector Position=(Eye-Pad)*.01,Right=Camera->GetActorRightVector();
     P[SI_E_EYE]=Position.Y; P[SI_E_EYE+1]=Position.X; P[SI_E_EYE+2]=Position.Z;
     P[SI_E_RIGHT]=Right.Y; P[SI_E_RIGHT+1]=Right.X; P[SI_E_RIGHT+2]=Right.Z;
-    P[SI_E_CABIN]=bInCabin && !Study && !bShowRig ?
+    P[SI_E_CABIN]=bInCabin && !AtDesk() && !Study && !bShowRig ?
         (State->GetObjectField(TEXT("access"))->GetBoolField(TEXT("sealed"))?2:1):0;
     P[SI_E_THRUST]=State->GetNumberField(TEXT("thrust"));
     P[SI_E_Q]=State->GetNumberField(TEXT("dynamic"));

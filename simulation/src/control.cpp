@@ -1,0 +1,110 @@
+#include "control.hpp"
+#include "sitara/api.h"
+
+namespace sitara {
+namespace {
+double padWind(const Flight& f,const Basis& site) {
+    return windAt(site.up*(data::radius+data::deck+8.),f.world(),f.options.wind).length();
+}
+}
+
+bool Control::fresh(Tick now) const {
+    return contact && latest.tick>=0 && now-latest.tick<=maxAge;
+}
+bool Control::canReview(Tick now) const {
+    return veto && fresh(now) && latest.tick>vetoAt && (latest.checks&vehicle);
+}
+bool Control::cleared(Tick now) const {
+    return resolved && !active && !veto && approved==all && fresh(now) && latest.checks==all;
+}
+
+unsigned Control::checks(const Flight& f,const Access& a,bool linked) {
+    unsigned mask=linked?telemetry:0;
+    if (f.boarded && f.checked && a.ready()) mask|=crew;
+    bool loaded=f.attached==allParts && f.grounded();
+    constexpr auto full=inventory();
+    for (unsigned j=0;j<Count;++j)
+        if (f.stores[j]<full[j]*.9999 || f.stores[j]>full[j]*1.0001) loaded=false;
+    if (loaded) mask|=vehicle;
+    // A partially retracted arm is a valid hold point. The final window
+    // still requires both contacts at their physical parked positions.
+    const bool arms=f.arm>=0 && f.arm<=1 && f.umbilical>=0 && f.umbilical<=1 &&
+                    (f.umbilical==0 || f.arm==1) && (f.remaining>0 || (f.arm==1 && f.umbilical==1));
+    if (f.grounded() && !a.direction && a.sealed() && arms) mask|=interfaces;
+    if (padWind(f,launchFrame(f.world()))<=windLimit) mask|=weather;
+    return mask;
+}
+
+void Control::acquire(const Flight& f,const Access& a) {
+    // An illustrative local receiver west of the tower. Ground servicing
+    // uses a wired path. In flight the local tangent masks the far side.
+    const auto site=launchFrame(f.world());
+    const Vec3 station=(site.up*data::radius-site.east*4100.-site.north*850.).unit();
+    const Vec3 toVehicle=f.primary.s.r-station*(data::radius+8.);
+    contact=f.grounded() || toVehicle.dot(station)>0.;
+    if (!contact) return;
+    constexpr double light=299792458.;
+    const auto delivery=f.tick+static_cast<Tick>(std::ceil((.20+toVehicle.length()/light)*hz));
+    const auto r=f.read();
+    transit={f.tick,delivery,f.met(),r.height,f.primary.s.v.length(),r.pressure,r.mass.kg,
+        r.engine.thrust,padWind(f,site),r.engine.totalFlow(),f.arm,f.umbilical,r.engine.firing,
+        a.restraints,checks(f,a,contact),a.sealed(),f.checked};
+}
+
+void Control::step(Flight& f,const Access& a) {
+    const Tick now=f.tick;
+    if (transit.received==now) {
+        latest=transit;
+        transit={};
+        plot.push_back(latest);
+        while (!plot.empty() && plot.front().tick<latest.tick-span) plot.pop_front();
+    }
+    if (now%cadence==0) acquire(f,a);
+    if (!active) return;
+    if (f.terminal()) {active=false;return;}
+    const Tick progress=now-started;
+    if (progress<10 || progress%10!=0) return;
+    const unsigned station=1u<<unsigned(progress/10-1);
+    answered|=station;
+    const bool ok=fresh(now) && (latest.checks&station) && (!veto || station!=vehicle);
+    if (ok) approved|=station;
+    f.mark(ok?"station-go":"station-no-go",0,station);
+    if (answered==all) {
+        active=false;resolved=true;
+        f.poll=cleared(now);
+        f.mark(f.poll?"poll-go":"poll-no-go",0,approved);
+    }
+}
+
+int Control::poll(Flight& f) {
+    if (active || (f.phase!=Phase::Pad && !(f.phase==Phase::Count && f.held))) return SI_INTERLOCK;
+    manual=active=true;
+    resolved=f.poll=false;
+    answered=approved=0;
+    started=f.tick;
+    f.mark("poll-open",0,++round);
+    return SI_OK;
+}
+
+int Control::report(Flight& f,bool clear) {
+    if (f.phase!=Phase::Pad && f.phase!=Phase::Count) return SI_INTERLOCK;
+    if (clear?!canReview(f.tick):veto) return SI_INTERLOCK;
+    veto=!clear;
+    manual=true;
+    // Retain the original votes in the event stream only. Revoking a
+    // clearance requires a new round, even once the veto is withdrawn.
+    answered=approved=0;
+    resolved=f.poll=false;
+    if (active) {
+        active=false;
+        f.mark("poll-withdrawn",0,round);
+    }
+    if (clear) f.mark("vehicle-reviewed",0,latest.tick);
+    else {
+        vetoAt=f.tick;
+        f.mark("vehicle-no-go");
+        if (f.phase==Phase::Count && !f.held && f.hold(true)) heldSince=f.tick;
+    }
+    return SI_OK;
+}
+} // namespace sitara

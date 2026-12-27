@@ -114,6 +114,60 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     j.put("role",state.role); j.put("crew",state.crew);
     j.put("authority",state.authority);
     const auto& access=state.access;
+    const auto& ops=state.control;
+    j.key("range");s+='{';
+    j.put("round",ops.round); j.put("manual",ops.manual);
+    j.put("veto",ops.veto); j.put("active",ops.active); j.put("resolved",ops.resolved);
+    j.put("approved",ops.approved);j.put("answered",ops.answered);
+    j.put("cleared",ops.cleared(f.tick));j.put("canReview",ops.canReview(f.tick));
+    j.tick("started",ops.started);j.tick("heldSince",ops.heldSince);
+    j.put("contact",ops.contact);j.put("fresh",ops.fresh(f.tick));
+    j.put("windLimit",Control::windLimit);
+    j.key("packet");
+    if (ops.latest.tick<0) s+="null";
+    else {
+        const auto& p=ops.latest;
+        s+='{';
+        j.tick("tick",p.tick);j.tick("received",p.received);
+        j.put("met",p.met); j.put("altitude",p.altitude); j.put("velocity",p.velocity);
+        j.put("dynamic",p.dynamic); j.put("mass",p.mass); j.put("thrust",p.thrust);
+        j.put("wind",p.wind); j.put("flow",p.flow);
+        j.put("arm",p.crewArm); j.put("service",p.serviceArm);
+        j.put("firing",p.firing); j.put("belts",p.belts); j.put("checks",p.checks);
+        j.put("sealed",p.sealed); j.put("checked",p.checked);
+        s+='}';
+    }
+    j.key("plot");s+='[';
+    // Bounded history only for subscribed workstations. Absent samples stay
+    // absent. The client splits paths at gaps longer than the channel period.
+    if (state.role==SI_DIRECTOR || state.role==SI_ENGINEER) for (const auto& p:ops.plot) {
+        if (f.tick-p.tick>Control::span+Control::cadence) continue;
+        if (s.back()!='[') s+=',';
+        s+='[';
+        j.value(p.tick);
+        for (double v:{p.altitude*100.,p.velocity*1000.,p.dynamic,p.mass,p.thrust,
+                       p.wind*1000.,p.flow*1000.}) {
+            s+=',';j.value(std::llround(v));
+        }
+        s+=']';
+    }
+    s+=']';
+    j.key("notices");s+='[';
+    if (state.role==SI_DIRECTOR || state.role==SI_ENGINEER) {
+        int lines=0;
+        for (auto it=f.events.rbegin();it!=f.events.rend() && lines<6;++it) {
+            const std::string_view key=it->key;
+            if (key=="role-changed" || key=="paused" || key=="resumed" || key=="rate-requested") continue;
+            const bool local=key=="count-start" || key=="count-scrubbed" || key=="hold" || key=="resume" ||
+                             key.starts_with("poll-") || key.starts_with("station-") || key.starts_with("vehicle-");
+            // A local station action is known on issue. A flight event is
+            // only visible when the next sampled packet has arrived.
+            if (!local && it->tick>ops.latest.tick) continue;
+            if (lines++) s+=',';
+            s+='{';j.tick("tick",it->tick);j.put("kind",it->key);j.put("value",it->value);s+='}';
+        }
+    }
+    s+=']';s+='}';
     j.key("access"); s+='{';
     j.put("feet",access.feet); j.put("heading",access.heading);
     j.put("direction",access.direction); j.put("gate",access.gate());

@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M1 · Direct the countdown from SHAR
+
+Q03, Q05, Q06, Q09, Q14, Q16, Q23, Q24, Q30, Q37, Q40. Run `python3 tools/desktop.py` and use K. `--control` with and without `--low` verified a hold from tick 641 to 1241, pilot and director authority, one liftoff at tick 1981, stale data and a separate scrub. Native and WebAssembly passed 16 tests each. Inspect `artifacts/ue/control/desk-*.png` and `artifacts/ue/control-low/`. The station and procedure are illustrative. Browser controls, physical room and wider network remain open. [Verification](documentation/m1-control.md).
+
 ## 2026-12-27 · M1 · Hear ignition arrive at the camera
 
 Q03, Q06, Q13, Q14, Q17, Q24, Q30, Q40. Two 15-test suites, restored histories, irregular playback blocks and live Mac and browser callbacks passed. Remote arrival at world launch time 60 was 5.189750 s against 5.189745 s calculated on Mac. Updated mono after switching, early air arrival and caption placement. The mix is procedural and uncalibrated. [Verification](documentation/m1-sound.md).

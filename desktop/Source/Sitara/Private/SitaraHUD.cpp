@@ -49,6 +49,7 @@ void ASitaraHUD::DrawHUD()
              TEXT("Mission continues    /    Space to pause"),Amber);
         return;
     }
+    if (Data && Mode->AtDesk()) {DrawDesk(*Mode);return;}
     if (!Mode->Study && !Mode->bShowRig && Data) {
         const bool Muted=Mode->bMuted || Mode->Levels[0]==0.;
         const FString Audio=Muted?TEXT("Muted    /    M"):TEXT("F7    Sound");
@@ -156,6 +157,7 @@ void ASitaraHUD::DrawHUD()
     const bool Orbit=Data && !Mode->bShowRig && Data->GetBoolField(TEXT("bound"))
         && !Data->HasTypedField<EJson::Null>(TEXT("releaseTick"));
     const bool Seated=Mode->bInCabin && !Mode->bShowRig && Data;
+    const bool ManualClearance=Data && Data->GetObjectField(TEXT("range"))->GetBoolField(TEXT("manual"));
     if (Seated) {
         const auto Access=Data->GetObjectField(TEXT("access"));
         const int Seat=static_cast<int>(Data->GetNumberField(TEXT("crew")));
@@ -187,13 +189,16 @@ void ASitaraHUD::DrawHUD()
             else Next=Data->GetBoolField(TEXT("checked"))?TEXT("Enter  Start count"):TEXT("Enter  Confirm ready");
         }
         else if (Phase==TEXT("countdown")) Next=Held?TEXT("H  Resume countdown"):TEXT("H  Hold count");
+        else if (Phase==TEXT("scrub")) Next=TEXT("Scrubbed    /    Flight director cancelled this attempt");
         else Next=Phase==TEXT("failed")?Data->GetStringField(TEXT("cause")):TEXT("Flight instruments   /   Spherical altitude and inertial speed");
+        if (ManualClearance && (Held || (Phase==TEXT("pad") && Data->GetBoolField(TEXT("checked")))))
+            Next=TEXT("K  Flight director must clear the count");
         if (Port && (static_cast<uint32>(Data->GetNumberField(TEXT("attached")))&64u))
             Next=TEXT("Shroud covers the window until separation.   X  Return to instruments");
         if (!Mode->Feedback.IsEmpty()) Next=Mode->Feedback;
         DrawRect(Panel,14*Scale,Base,765*Scale,74*Scale);
         Line(Left,Base+11*Scale,Next,White,1.14);
-        Line(Left,Base+41*Scale,TEXT("Q  Crew     X  Seat / exterior     Z  Window     Arrows  Look     Home  Centre     Tab  HUD"),Amber);
+        Line(Left,Base+41*Scale,TEXT("Q  Crew     X  Exterior     Z  Window     Arrows  Look     K  Mission control     Tab  HUD"),Amber);
         return;
     }
     const bool Counting=Data && Data->GetStringField(TEXT("phase"))==TEXT("countdown");
@@ -245,20 +250,23 @@ void ASitaraHUD::DrawHUD()
     Text(185,FString::Printf(TEXT("Q         %8.2f kPa"),Data->GetNumberField(TEXT("dynamic"))/1000),White);
     if (Mode->bShowRig) Text(225,TEXT("CAL 01    /    1 m gauge"),Amber);
     else if (Phase==TEXT("COUNTDOWN")) {
-        Text(225,FString::Printf(TEXT("Crew arm   %.0f%%     Services   %.0f%%"),
-            Data->GetNumberField(TEXT("arm"))*100., Data->GetNumberField(TEXT("umbilical"))*100.),Amber);
+        Text(225,FString::Printf(TEXT("Crew arm   %d%%     Services   %d%%"),
+            int(Data->GetNumberField(TEXT("arm"))*100.),int(Data->GetNumberField(TEXT("umbilical"))*100.)),Amber);
     }
     else if (Orbit) {
         Text(225,FString::Printf(TEXT("Pe %.1f    Ap %.1f km"),Data->GetNumberField(TEXT("perigee"))/1000,
               Data->GetNumberField(TEXT("apogee"))/1000),Amber);
         Text(250,FString::Printf(TEXT("Quiet coast   %.4f turns"),Data->GetNumberField(TEXT("turns"))),White);
     }
-    FString Next=TEXT("Enter  Start countdown");
-    if (!Data->GetBoolField(TEXT("boarded"))) Next=TEXT("V  Walk the pad     Enter  Board and secure crew");
-    else if (!Data->GetBoolField(TEXT("checked"))) Next=TEXT("X  Cockpit     Enter  Acknowledge readiness");
+    FString Next=TEXT("Enter  Start countdown     K  Mission control");
+    if (!Data->GetBoolField(TEXT("boarded"))) Next=TEXT("V  Walk the pad     Enter  Board and secure crew     K  Mission control");
+    else if (!Data->GetBoolField(TEXT("checked"))) Next=TEXT("X  Cockpit     Enter  Acknowledge readiness     K  Mission control");
     else if (Phase==TEXT("COUNTDOWN")) Next=Hold?TEXT("H  Release hold"):TEXT("H  Hold countdown");
+    else if (Phase==TEXT("SCRUB")) Next=TEXT("Scrubbed    /    Flight director cancelled this attempt");
     else if (Phase==TEXT("FAILED")) Next=Data->GetStringField(TEXT("cause"));
     else if (Phase!=TEXT("PAD")) Next=Phase==TEXT("ORBIT")?TEXT("Orbit verified"):TEXT("Automatic flight");
+    if (ManualClearance && (Hold || (Phase==TEXT("PAD") && Data->GetBoolField(TEXT("checked")))))
+        Next=TEXT("K  Flight director must clear the count");
     const bool Error=!Mode->Feedback.IsEmpty();
     Text(Canvas->SizeY/Scale-80,Error?Mode->Feedback:Next,Error?Amber:White,1.18f);
     Text(Canvas->SizeY/Scale-49,Time<=60.?

@@ -745,5 +745,41 @@
     "supports": "Cabin ventilation as an audible steady source, with a distinct aerodynamic contribution during ascent.",
     "limit": "Orion hardware. Gaganyaan ventilation design and frequency response not established.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G49",
+    "publisher": "ISRO",
+    "title": "Space India · New Mission Control Centre at SDSC SHAR · 2012 pp 7–9",
+    "url": "https://www.isro.gov.in/media_isro/pdf/ResourcesPdf/SpaceIndia/publication%282%29.pdf#page=9",
+    "supports": "Three bays, video and data, UT and countdown clocks, authorization, readiness and hold processing.",
+    "limit": "Historical layout and scope. No Gaganyaan console graphics, procedure or flight limits inferred.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G50",
+    "publisher": "ISRO",
+    "title": "Space India · April–June 1993 p 9",
+    "url": "https://www.isro.gov.in/media_isro/pdf/ResourcesPdf/SpaceIndia/publication%2842%29.pdf#page=11",
+    "supports": "Earlier mission control hall imagery and weather display responsibilities.",
+    "limit": "Predates the new control building.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G51",
+    "publisher": "ISRO",
+    "title": "PSLV-C2 brochure · 1999 p 11",
+    "url": "https://www.isro.gov.in/media_isro/pdf/Publications/Brochures/publication%2830%29.pdf#page=11",
+    "supports": "Transfer of launch status from launch control to mission control and multi-site tracking.",
+    "limit": "Earlier vehicle and network. No actual tracking pass or timing borrowed.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G52",
+    "publisher": "ISRO",
+    "title": "Annual report 2024–25 · Human spaceflight p 89",
+    "url": "https://www.isro.gov.in/media_isro/pdf/AnnualReport/Annual_Report_2024_25_Eng.pdf#page=90",
+    "supports": "Gaganyaan mission control engineering, training and data links.",
+    "limit": "Public programme context from indexed passages. No station console specification.",
+    "reviewed": "2026-12-27"
   }
 ]

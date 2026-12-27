@@ -6,4 +6,4 @@ Run `python3 tools/desktop.py` for the Mac game. Run `npm --prefix web run previ
 
 ## Now
 
-Continue M1 D with a usable mission control desk on Mac and web. Connect role changes, held count, procedural checks and delivered callouts to the true session. Exercise the 30-second hold across seat and desk. Then implement the remaining map, detached camera, title, timeline and M1 demonstrations. See [verification](documentation/m1-sound.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+Connect the browser rehearsal to the same director and vehicle desk protocol. The first browser check returned role 1 after K. Use the native input sequence in `Control.cpp` as the expected result. Compare key ticks against `artifacts/ue/control` and `control-low`. Then continue M1 camera, orbital map, save, title and demonstrations. See [verification](documentation/m1-control.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.

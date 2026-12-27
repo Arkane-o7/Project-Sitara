@@ -2,7 +2,7 @@
 
 #include "sitara/api.h"
 #include "sitara/flight.hpp"
-#include "access.hpp"
+#include "control.hpp"
 #include <string>
 #include <string_view>
 #include <deque>
@@ -28,6 +28,7 @@ struct Live {
     std::deque<AcousticSample> soundPath;
     void sampleSound();
     Access access;
+    Control control;
     std::uint32_t random{}, role{SI_PILOT}, crew{1}, authority{};
     double requested{1};
     bool paused{};

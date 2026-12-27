@@ -119,6 +119,7 @@ bool Flight::hold(bool on) {
 }
 bool Flight::scrub() {
     if (phase!=Phase::Count) return false;
+    held=poll=false;
     cause="count-scrubbed";
     transition(Phase::Scrub,cause);
     return true;
