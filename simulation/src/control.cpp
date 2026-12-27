@@ -42,9 +42,8 @@ void Control::acquire(const Flight& f,const Access& a) {
     const auto site=launchFrame(f.world());
     const Vec3 toVehicle=fixedAt(f.primary.s.r,f.world())-sites[0].normal*(data::radius+sites[0].height);
     contact=f.grounded() || (f.habitat.radioLive() && toVehicle.dot(sites[0].normal)>0.);
-    if (!contact) return;
-    constexpr double light=299792458.;
-    const auto delivery=f.tick+static_cast<Tick>(std::ceil((.20+toVehicle.length()/light)*hz));
+    if (!contact) {transit={};return;}
+    const auto delivery=f.tick+Network::delay(toVehicle.length());
     const auto r=f.read();
     transit={f.tick,delivery,f.met(),r.height,f.primary.s.v.length(),r.pressure,r.mass.kg,
         r.engine.thrust,padWind(f,site),r.engine.totalFlow(),f.arm,f.umbilical,r.engine.firing,

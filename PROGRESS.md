@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Orbital contacts and a delayed readback
+
+Q03, Q06, Q09, Q16, Q19, Q20, Q22, Q23, Q24, Q37 and Q40. Exercised queued uplink, receiver loss, route authority, missed contacts, actual sampled cabin response and retry. Pilot tests passed 25/25 for native and WASM. `tests/radio_parity.py` cross-loaded and rewound an interrupted report. The independent 72 h propagation matched 120 signal edges within a tick. A 5° mask reduced 60 ideal passes to 48. Evidence in artifacts/radio. User interface and blackout still pending. [Verification](documentation/m2-network.md).
+
 ## 2026-12-27 · M2 · Live wings, movable sections and cabin systems
 
 Q02, Q03, Q06, Q09, Q11, Q16, Q19, Q20, Q22, Q24, Q25, Q30, Q34–37 and Q40. Rebuilt SM from [the fixed projection](documentation/m2-arrays.md). Both exports cleared 845 sampled poses after correcting a yoke intersection. CTest passed 24/24 on each target. Repeated portable and 72 h flight comparisons with cross-loading. The systems exercise flew 138 points at High and Low in the editor, with pressure, power, alarm and recovery checks in four browser layouts. Reserved F4 for the game and corrected unattended title hover. Regenerated replay and map comparisons. Repackaged with `tools/package_game.py --output artifacts/package/focus`. Both standalone presets matched the editor history and recording. Title, files, replay and inspection passed in windows. Windows and physical mobile untested. Communications passes and return still open. [Verification](documentation/m2-systems.md).

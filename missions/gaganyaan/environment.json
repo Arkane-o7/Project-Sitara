@@ -1,10 +1,13 @@
 {
   "id": "environment",
   "schema": 1,
-  "revision": 1,
+  "revision": 2,
   "reviewed": "2026-12-27",
   "applies": "gaganyaan.rehearsal.01",
   "fields": {
+    "station_lag": {"value":0.20,"unit":"s","range":[0.05,0.40],"basis":"illustrative","sources":["P18","P19","G62"],"note":"One-way sample processing, encoding and ground routing before adding geometric light time. No published end-to-end timing assumed."},
+    "kourou": {"value":[5.251438888888889,-52.80466388888889],"unit":"deg","range":[-180,180],"basis":"derived","sources":["P09","G56","G57"],"note":"Kourou 93 antenna latitude and longitude converted from published DMS and placed on the scenario sphere. Illustrative pass assignment."},
+    "shar_receiver": {"value":[-4100,-850,8],"unit":"m","range":[-5000,5000],"basis":"illustrative","sources":["G55","G62"],"note":"East, north offsets from launch frame and receiver height on the scenario sphere. Local SHAR receiver is fictional."},
     "latitude": {"value":13.7199,"unit":"deg","range":[-90,90],"basis":"verified","sources":["G19"],"note":"SLP location field. Degrees north. Published precision only."},
     "longitude": {"value":80.2304,"unit":"deg","range":[-180,180],"basis":"verified","sources":["G19"],"note":"SLP location field. Degrees east. Published precision only."},
     "first_latitude": {"value":13.733,"unit":"deg","range":[-90,90],"basis":"verified","sources":["G19"],"note":"FLP location field. Degrees north."},

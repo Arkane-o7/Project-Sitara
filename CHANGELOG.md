@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Implemented direct ground passes, delayed telemetry, interrupted calls and a crew readback in the native and WASM pilots. Checked contact and prediction against a separate trajectory calculation. [Review](documentation/m2-network.md).
+
 - Added a working cabin breaker panel, power and atmosphere warnings, deployment, solar tracking and moving sections on both platforms. Preserved earlier recordings for their own builds. [Review](documentation/m2-systems.md).
 
 - Measured 30 packaged Mac flights, separated input and save costs from flight and added a six-minute orbital camera run. Caught one frame over 100 ms during a save. [Review](documentation/m1-performance.md).

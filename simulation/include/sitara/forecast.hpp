@@ -5,7 +5,7 @@
 namespace sitara {
 
 // Earth-fixed unit directions. A site has no authority over the vehicle.
-// SHAR shares the launch desk receiver. Kourou is for geometric passes only.
+// Both feed the orbital network. SHAR also serves the local launch desk.
 struct Site {
     const char* name;
     Vec3 normal;

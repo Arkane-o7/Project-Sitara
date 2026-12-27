@@ -21,7 +21,8 @@ CONFIG = {
     'environment': {
         'latitude': 'deg', 'longitude': 'deg', 'first_latitude': 'deg', 'first_longitude': 'deg',
         'deck': 'm', 'mu': 'm3/s2', 'sidereal_day': 's', 'j2': '1', 'wind': 'm/s',
-        'density_scale': '1', 'epoch': 's'},
+        'density_scale': '1', 'epoch': 's', 'station_lag':'s', 'kourou':('deg',2),
+        'shar_receiver':('m',3)},
     'habitat': {
         'cabin_volume': 'm3', 'temperature_band': ('K', 2),
         'humidity_band': ('1', 2), 'pressure_initial': 'Pa',
@@ -116,6 +117,8 @@ def resolve(root):
             if unit == 'deg':
                 v = [math.radians(x) for x in v] if size else math.radians(v)
             out[key] = v
+    require(abs(out['kourou'][0])<=math.pi/2,'environment.kourou','latitude out of range')
+    require(0<=out['shar_receiver'][2]<100,'environment.shar_receiver','invalid receiver height')
     hinge, z, pitch, spacing, width, height = out['array_rig']
     require(hinge >= 1.5 and spacing > .056 and pitch > width and
             z-height/2 > 0 and z+height/2 < 2.68 and

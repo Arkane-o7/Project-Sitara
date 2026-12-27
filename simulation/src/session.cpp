@@ -53,7 +53,7 @@ void Live::sampleSound() {
 double Live::limit() const {
     const auto& f=flight;
     if (paused || f.terminal()) return 0;
-    if (control.active || (f.habitat.warnings&~f.habitat.acknowledged)) return 1;
+    if (control.active || control.network.attending(f.tick) || (f.habitat.warnings&~f.habitat.acknowledged)) return 1;
     const double t=f.met();
     if (f.phase==Phase::Pad && (access.heading>=0 || access.door || access.assist)) return 1;
     if (f.phase==Phase::Pad || f.held) return 10;
@@ -93,7 +93,8 @@ int Live::apply(const Command& c) {
     if (c.action==SI_ROLE) {
         if (c.actor!=role) return SI_FORBIDDEN;
         if (c.value!=std::trunc(c.value) || c.value<static_cast<double>(SI_PILOT) ||
-            c.value>static_cast<double>(SI_OBSERVER)) return SI_INVALID;
+            (c.value>static_cast<double>(SI_OBSERVER) && c.value!=static_cast<double>(SI_COMMS))) return SI_INVALID;
+        if (c.value==static_cast<double>(SI_COMMS) && !control.network.active) return SI_INTERLOCK;
         if (paused || c.value==role) return SI_INTERLOCK;
         access.heading=-1;
         role=static_cast<unsigned>(c.value);
@@ -118,6 +119,16 @@ int Live::apply(const Command& c) {
         return SI_OK;
     }
     if (c.actor==SI_OBSERVER || c.actor==SI_INSTRUCTOR || c.actor!=role) return SI_FORBIDDEN;
+    if (c.action==SI_CALL || c.action==SI_CANCEL_CALL) {
+        if (role!=SI_COMMS || c.target!=SI_RANGE) return SI_FORBIDDEN;
+        if (c.action==SI_CALL) return control.network.request(f,c.value);
+        return c.value==0?control.network.cancel(f):SI_INVALID;
+    }
+    if (role==SI_COMMS) return SI_FORBIDDEN;
+    if (c.action==SI_READBACK) {
+        if (role!=SI_PILOT || c.target!=SI_CAPSULE) return SI_FORBIDDEN;
+        return c.value==0?control.network.answer(f):SI_INVALID;
+    }
     if (c.action==SI_POLL) {
         if (role!=SI_DIRECTOR || c.target!=SI_RANGE) return SI_FORBIDDEN;
         return control.poll(f);
@@ -152,6 +163,8 @@ int Live::apply(const Command& c) {
             if (h.enabled(device)==(c.value>0)) return SI_INTERLOCK;
             if (!h.onService && (device==ReserveDevice || device==ArrayDevice)) return SI_INTERLOCK;
             f.switchDevice(device,c.value>0);
+            control.network.switched(f);
+            if (!h.radioLive()) {control.contact=false;control.transit={};}
         }
         return SI_OK;
     }
@@ -217,8 +230,8 @@ si_session::si_session(std::uint32_t seed,std::uint32_t runId,std::uint32_t bran
 int si_session::send(Command c) {
     if (!c.sequence || (!log.empty() && c.sequence<=log.back().sequence)) return SI_SEQUENCE;
     if (c.issued!=state.flight.tick || c.at>maxTick || !std::isfinite(c.value) ||
-        c.action<SI_BOARD || c.action>SI_ACKNOWLEDGE || c.action==SI_AUTHORITY ||
-        c.target<SI_CAPSULE || c.target>SI_SERVICE || c.actor<SI_PILOT || c.actor>SI_INSTRUCTOR)
+        c.action<SI_BOARD || c.action>SI_CANCEL_CALL || c.action==SI_AUTHORITY ||
+        c.target<SI_CAPSULE || c.target>SI_SERVICE || c.actor<SI_PILOT || c.actor>SI_COMMS)
         return SI_INVALID;
     if (c.at<c.issued) return SI_PAST;
     if (log.size()>=maxCommands) return SI_FULL;
@@ -248,6 +261,9 @@ Tick si_session::advance(Tick limit,std::uint32_t stop) {
         state.sampleSound();
         state.sampleTracks();
         if (f.phase==Phase::Pad) state.access.step(f);
+        // Scheduled and immediate commands both act on the new tick's
+        // physical station geometry and completed receptions.
+        state.control.network.observe(f);
         auto& queue=state.pending;
         while (!queue.empty() && queue.front().at==f.tick) {
             const Command c=queue.front();

@@ -18,7 +18,7 @@ extern "C" {
 typedef struct si_session si_session;
 enum { SI_ABI=1, SI_CAP_TRAJECTORY=1, SI_CAP_REPLAY=2, SI_STOP_EVENT=1, SI_STOP_RATE=2 };
 enum si_section { SI_SNAPSHOT=1, SI_EVENTS, SI_SAVE, SI_COMMANDS, SI_FORECAST };
-enum si_actor { SI_PILOT=1, SI_DIRECTOR, SI_ENGINEER, SI_OBSERVER, SI_INSTRUCTOR };
+enum si_actor { SI_PILOT=1, SI_DIRECTOR, SI_ENGINEER, SI_OBSERVER, SI_INSTRUCTOR, SI_COMMS };
 enum si_target { SI_CAPSULE=1, SI_UPPER, SI_RANGE, SI_CLOCK, SI_SERVICE };
 enum si_action {
     SI_BOARD=1, SI_READY, SI_COUNT, SI_HOLD, SI_RELEASE, SI_SCRUB,
@@ -26,7 +26,10 @@ enum si_action {
     SI_WALK, SI_USE, SI_HATCH, SI_RESTRAIN, SI_POLL, SI_VEHICLE_REPORT,
     SI_PITCH_FAULT, // Instructor only, preflight test bias added to trim in degrees
     SI_CIRCUIT, // Signed single Device bit. Positive closes, negative opens.
-    SI_ACKNOWLEDGE
+    SI_ACKNOWLEDGE,
+    SI_CALL, // Ground requests one cabin status. 0 automatic, 1 SHAR, 2 Kourou.
+    SI_READBACK, // Crew records a status report at this tick.
+    SI_CANCEL_CALL // Withdraw a queued request before transmission.
 };
 enum si_result {
     SI_OK=0, SI_INVALID, SI_PAST, SI_SEQUENCE, SI_FULL, SI_INTERLOCK, SI_FORBIDDEN,

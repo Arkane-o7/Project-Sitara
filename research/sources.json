@@ -1087,5 +1087,41 @@
     "supports": "G08 ground test, side view around 12–15 seconds. The gap opens below the crew module.",
     "limit": "Ground articles, test equipment and slow motion. No inferred timing, impulse or service-module envelope.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P18",
+    "publisher": "ESA",
+    "title": "Estrack Now guide",
+    "url": "https://www.esa.int/nb/articles/about-us/directorates/operations/esa-ground-stations/estrack-now-the-guide",
+    "supports": "Pass, acquisition, loss, telemetry and round-trip light time terminology.",
+    "limit": "Visibility and antenna availability differ. The game uses a clear spherical horizon.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P19",
+    "publisher": "ESA",
+    "title": "Cluster operations account, October 2016",
+    "url": "https://blogs.esa.int/rocketscience/2016/10/07/kitchen-pantry-operations-2/",
+    "supports": "Scheduled contacts at Kourou, a missed transfer and station/spacecraft coordination.",
+    "limit": "Operational example from another mission. No crewing, radio performance or durations transferred.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P20",
+    "publisher": "NASA",
+    "title": "Human systems integration, crew interfaces 10.5.2",
+    "url": "https://www.nasa.gov/reference/10-0-crew-interfaces-vol-2/",
+    "supports": "Bidirectional communication and shared situational awareness can include text and data.",
+    "limit": "Analogue human factors reference. No claim of NASA compliance or ISRO procedure.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P21",
+    "publisher": "NASA",
+    "title": "Near Space Network",
+    "url": "https://www.nasa.gov/communicating-with-missions/nsn/",
+    "supports": "Direct-to-Earth and space-relay links are distinct services.",
+    "limit": "No NASA network, relay satellite or continuous coverage assumed for the rehearsal.",
+    "reviewed": "2026-12-27"
   }
 ]

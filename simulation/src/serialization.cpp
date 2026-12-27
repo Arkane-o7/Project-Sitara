@@ -205,6 +205,38 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     s+='}';
     const auto& access=state.access;
     const auto& ops=state.control;
+    const auto& net=ops.network;
+    j.key("network");s+='{';
+    j.put("active",net.active);j.put("stage",name(net.stage));
+    j.put("route",net.route);j.put("via",net.via);j.put("station",net.station);
+    j.tick("planned",net.planned);j.put("missed",net.missed);
+    j.put("passes",net.passes);j.put("completed",net.completed);j.put("interruptions",net.interruptions);
+    j.tick("acquired",net.acquired);j.tick("lost",net.lost);
+    j.tick("queued",net.queued);j.tick("sent",net.sent);j.tick("asked",net.asked);j.tick("due",net.due);
+    j.put("fresh",net.fresh(f.tick));
+    j.key("stations");s+='[';
+    if (net.active) for (unsigned i=0;i<sites.size();++i) {
+        if (i) s+=',';
+        const auto& a=net.stations[i];
+        s+='{';j.put("name",sites[i].name);j.put("visible",a.visible());
+        j.tick("edge",a.edge);
+        const double bearing=std::atan2(a.east,a.north)/rad;
+        j.put("azimuth",bearing<0?bearing+360.:bearing);
+        j.put("range",a.range);j.put("elevation",std::atan2(a.up,std::sqrt(std::max(0.,a.range*a.range-a.up*a.up)))/rad);
+        j.put("lightSeconds",a.range/Network::propagation);j.put("delay",seconds(Network::delay(a.range)));s+='}';
+    }
+    s+=']';
+    auto packet=[&](const char* field,const RadioPacket& p){
+        j.key(field);
+        if (p.tick<0) {s+="null";return;}
+        s+='{';j.tick("tick",p.tick);j.tick("received",p.received);j.put("station",p.station);
+        j.put("airPa",p.air);j.put("co2Pa",p.co2);j.put("charge",p.charge);
+        j.put("kelvin",p.temperature);j.put("drawnW",p.load);j.put("alarms",p.warnings);s+='}';
+    };
+    packet("latest",net.latest);
+    packet("stored",net.stored);
+    packet("report",net.report);
+    s+='}';
     j.key("range");s+='{';
     j.put("round",ops.round); j.put("manual",ops.manual);
     j.put("veto",ops.veto); j.put("active",ops.active); j.put("resolved",ops.resolved);

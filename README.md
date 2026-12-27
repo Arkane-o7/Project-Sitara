@@ -119,6 +119,8 @@ After the native build, run `python3 tests/ascent.py build/native/ascent artifac
 
 For [three days of crew and system checks](documentation/m2-habitat.md), run `python3 tests/habitat.py build/native/pilot` with the native build. Use `tests/coast72.py` for independent trajectory, consumption, replay and cross-platform checks. The M1 and orbital systems builds have separate save identities. Preserve the original package for earlier flights.
 
+For the [communications and interrupted reply tests](documentation/m2-network.md), run `python3 tests/network.py build/native/pilot` and `python3 tests/radio_parity.py` after rebuilding both pilots. The command-line network exercise has its own flight recording identity.
+
 ## Build the original vehicle and pad
 
 Run `python3 tools/assets.py --review artifacts/m0/final` with Blender 5.1.2. Use `--blender PATH` for a custom executable. Open the seven PNGs (including escape and ingress) under `artifacts/m0/final` and see the [geometry review](documentation/m0-assembly.md). Omit `--review artifacts/m0/final` for just the checked GLBs and JSON in `build/assets`. This includes the [crew module and hatch sweep](documentation/m1-capsule.md). Run `python3 tools/compare_cabin.py build/assets` to compare the exported shapes with two ISRO views.

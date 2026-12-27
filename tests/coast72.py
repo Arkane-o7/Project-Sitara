@@ -63,13 +63,15 @@ def check_bounds(label,error):
 def cross(a,b):
     assert [(r['kind'],r['tick'],r['parts'],r['after']) for r in a[1]]==[
         (r['kind'],r['tick'],r['parts'],r['after']) for r in b[1]]
+    from pass_times import check_planning
+    check_planning(b[0],b[1])
     check_bounds('Native/WASM',[[math.dist(x[k],y[k]) for x,y in zip(a[0],b[0])] for k in DELTAS])
     for x,y in zip(a[0],b[0]):
         m,n=x['habitat'],y['habitat']
         for k in ('alarms','asleep','switches','powered','radio','reserve'):assert m[k]==n[k]
         for k,err in LEVELS.items():assert abs(m[k]-n[k])<=err,(x['tick'],k,m[k],n[k])
 
-def integrate(samples):
+def integrate(samples,contact_events=None):
     import numpy as np
     from scipy.integrate import solve_ivp
     def pack(name):
@@ -98,9 +100,17 @@ def integrate(samples):
         return (u,v,w,a*x-du*drag,a*y-dv*drag,(a+2*s*q)*z-w*drag)
     elapsed=np.array([(int(s['tick'])-START)/20 for s in samples])
     y0=samples[0]['r']+samples[0]['v']
+    crossings=[]
+    if contact_events is not None:
+        from pass_times import receivers
+        crossings=receivers(data,r0,omega,START/20,y0)
     res=solve_ivp(derivative,(0,elapsed[-1]),y0,method='DOP853',rtol=5.e-13,
-                  atol=[1.e-7]*3+[1.e-10]*3,t_eval=elapsed,max_step=30.)
+                  atol=[1.e-7]*3+[1.e-10]*3,t_eval=elapsed,max_step=30.,events=crossings or None)
     assert res.success and len(res.t)==len(samples)
+    if crossings:
+        from pass_times import compare_contacts,check_planning
+        check_planning(samples,contact_events)
+        compare_contacts(res.t_events,contact_events,START,elapsed[-1])
     check_bounds('DOP853',[[math.dist(s[key],r[n:n+3]) for s,r in zip(samples,res.y.T)]
                            for key,n in zip(DELTAS,(0,3))])
 
@@ -112,7 +122,7 @@ if __name__=='__main__':
     args=parser.parse_args()
     args.output.mkdir(exist_ok=True,parents=True)
     native=sample(args.native,args.output,'native')
-    integrate(native[0])
+    integrate(native[0],native[1])
     portable=sample(args.wasm,args.output,'wasm')
     cross(native,portable)
     assert (args.output/'native.sitara').read_bytes()==(args.output/'wasm.sitara').read_bytes()

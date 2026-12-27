@@ -4,7 +4,7 @@ namespace sitara {
 namespace {
 Vec3 shar() {
     const auto site=launchFrame(0);
-    return (site.up*data::radius-site.east*4100.-site.north*850.).unit();
+    return (site.up*data::radius+site.east*data::shar_receiver[0]+site.north*data::shar_receiver[1]).unit();
 }
 Vec3 resistance(State s,double world,const Ballistic& body) {
     const auto air=atmosphere(s.r.length()-data::radius,body.atmosphere);
@@ -35,8 +35,8 @@ double crossing(double left,double right,F evaluate) {
 // ESA Kourou 93 antenna, DMS in P09. Latitude and longitude mapped to
 // the scenario sphere without the ellipsoidal site height.
 const std::array<Site,2> sites{{
-    {"Sriharikota",shar(),8.},
-    {"Kourou",geographic((5.+15./60+5.18/3600)*rad,-(52.+48./60+16.79/3600)*rad).up,0.}
+    {"Sriharikota",shar(),data::shar_receiver[2]},
+    {"Kourou",geographic(data::kourou[0],data::kourou[1]).up,0.}
 }};
 
 Vec3 fixedAt(Vec3 v,double world) {
