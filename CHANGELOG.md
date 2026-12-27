@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added orbital drift, six orientation choices, powered trim and an Earth observation that requires ten continuous seconds of stable daylight pointing. Checked pulse mass and control loss. Gravity-gradient torque remains an optional sensitivity test. [Review](documentation/m2-attitude.md).
+
 - Added the radio consoles and interrupted reply exercises in desktop and browser source. Packet and panel logic checked. Interactive verification pending. [Review](documentation/m2-radio-controls.md).
 
 - Added local quiet hours for the development launchers, builds, asset generators and flight benchmarks.

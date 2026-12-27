@@ -2,6 +2,7 @@
 
 #include "mechanics.hpp"
 #include "habitat.hpp"
+#include "pointing.hpp"
 #include <cstdint>
 #include <vector>
 
@@ -29,6 +30,7 @@ struct Settings {
     double upperInitial{data::upper_angles[0]}, upperMiddle{data::upper_angles[1]}, upperFinal{data::upper_angles[2]};
     double earlyCutoff{-1};
     unsigned refinement{1};
+    bool tidal{}; // Optional first-order environmental torque in the orbital exercise.
 };
 struct Engine {
     Stores outflow{};  // kg/s
@@ -49,9 +51,19 @@ struct Track {
     double mass{}, area{}, dragIntegral{};
     Tick released{-1}, landed{-1};
 };
+struct AttitudeControl {
+    Pointing mode{Pointing::Drift};
+    Quaternion hold;
+    JetPulse pulse;
+    double spent{};
+    Tick selected{-1}, locked{-1}, stable{}, exposure{}, observed{-1};
+    Sight fix;
+    bool attending(Tick now) const;
+};
 struct Flight {
     Settings options;
     Habitat habitat;
+    AttitudeControl steering;
     std::uint32_t seed{data::seed};
     Tick tick{}, remaining{ticks(data::countdown)}, launched{-1}, cutoff{-1}, quiet{-1};
     Phase phase{Phase::Pad};
@@ -80,6 +92,10 @@ struct Flight {
     bool scrub();
     void step();
     void switchDevice(Device circuit,bool on);
+    bool point(Pointing mode);
+    bool trim(int axis);
+    Misalignment aimError() const;
+    Sight windowView() const;
     Readings read() const;
     double jetFlow(unsigned part) const;
     Vec3 guidance(double t) const;
@@ -89,6 +105,9 @@ private:
     Engine engine(double met,double pressure) const;
     void restrain();
     void advanceHabitat();
+    void beginControl();
+    void endControl();
+    void coast(const char* reason);
     void reportWarnings(unsigned before);
     void advanceFree(double t,double step);
     void advanceTracks();

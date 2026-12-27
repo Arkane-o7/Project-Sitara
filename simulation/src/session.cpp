@@ -55,6 +55,10 @@ double Live::limit() const {
     if (paused || f.terminal()) return 0;
     if (control.active || control.network.attending(f.tick) || (f.habitat.warnings&~f.habitat.acknowledged)) return 1;
     const double t=f.met();
+    if (f.phase==Phase::Orbit) {
+        if (f.steering.attending(f.tick)) return 1;
+        if (f.steering.mode!=Pointing::Drift && f.steering.locked<0) return 10;
+    }
     if (f.phase==Phase::Pad && (access.heading>=0 || access.door || access.assist)) return 1;
     if (f.phase==Phase::Pad || f.held) return 10;
     if (f.phase==Phase::Count) return t< -10 ? 10 : 1;
@@ -102,6 +106,14 @@ int Live::apply(const Command& c) {
         return SI_OK;
     }
     if (paused || f.terminal()) return SI_INTERLOCK;
+    if (c.action==SI_TIDAL) {
+        if (c.actor!=SI_INSTRUCTOR || c.target!=SI_RANGE) return SI_FORBIDDEN;
+        if (c.value!=0 && c.value!=1) return SI_INVALID;
+        if (f.phase!=Phase::Orbit || f.options.tidal==(c.value==1)) return SI_INTERLOCK;
+        f.options.tidal=c.value==1;
+        f.mark("gravity-gradient",module,c.value);
+        return SI_OK;
+    }
     if (c.action==SI_PITCH_FAULT) {
         if (c.actor!=SI_INSTRUCTOR || c.target!=SI_RANGE) return SI_FORBIDDEN;
         if (c.value==0 || std::abs(c.value)>8) return SI_INVALID;
@@ -125,6 +137,16 @@ int Live::apply(const Command& c) {
         return c.value==0?control.network.cancel(f):SI_INVALID;
     }
     if (role==SI_COMMS) return SI_FORBIDDEN;
+    if (c.action==SI_POINTING || c.action==SI_TRIM) {
+        if (role!=SI_PILOT || c.target!=SI_CAPSULE) return SI_FORBIDDEN;
+        if (c.value!=std::trunc(c.value)) return SI_INVALID;
+        if (c.action==SI_POINTING) {
+            if (c.value<0 || c.value>static_cast<int>(Pointing::Retro)) return SI_INVALID;
+            return f.point(static_cast<Pointing>(static_cast<int>(c.value)))?SI_OK:SI_INTERLOCK;
+        }
+        if (c.value==0 || std::abs(c.value)>3) return SI_INVALID;
+        return f.trim(static_cast<int>(c.value))?SI_OK:SI_INTERLOCK;
+    }
     if (c.action==SI_READBACK) {
         if (role!=SI_PILOT || c.target!=SI_CAPSULE) return SI_FORBIDDEN;
         return c.value==0?control.network.answer(f):SI_INVALID;
@@ -230,7 +252,7 @@ si_session::si_session(std::uint32_t seed,std::uint32_t runId,std::uint32_t bran
 int si_session::send(Command c) {
     if (!c.sequence || (!log.empty() && c.sequence<=log.back().sequence)) return SI_SEQUENCE;
     if (c.issued!=state.flight.tick || c.at>maxTick || !std::isfinite(c.value) ||
-        c.action<SI_BOARD || c.action>SI_CANCEL_CALL || c.action==SI_AUTHORITY ||
+        c.action<SI_BOARD || c.action>SI_TIDAL || c.action==SI_AUTHORITY ||
         c.target<SI_CAPSULE || c.target>SI_SERVICE || c.actor<SI_PILOT || c.actor>SI_COMMS)
         return SI_INVALID;
     if (c.at<c.issued) return SI_PAST;

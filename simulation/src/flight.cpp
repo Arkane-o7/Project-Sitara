@@ -154,6 +154,7 @@ Engine Flight::engine(double t,double pressure) const {
         }
         eng.thrust *= options.thrustScale;
     }
+    if (phase==Phase::Orbit) eng.outflow[SM]=steering.pulse.kg/dt;
     if (phase==Phase::Circularize) {
         eng.thrust=data::service_thrust;
         eng.outflow[SM]=eng.thrust/(g0*data::service_isp);
@@ -248,11 +249,28 @@ void Flight::advanceFree(double t,double stepSize) {
         const auto angular=capped(error*1.44-att.rate*2.16,limit);
         return product(m.inertia,angular);
     };
-    const auto prediction=moment(primary.att,guidance(t));
-    const auto half=rotate(primary.att,m.inertia,prediction,stepSize/2);
-    const auto torque=moment(half,guidance(t+stepSize/2,middle));
-    auto next=rotate(primary.att,m.inertia,torque,stepSize);
-    const Vec3 axisMid=half.q.apply(Z);
+    Attitude next;
+    Vec3 axisMid;
+    if (phase==Phase::Orbit) {
+        // After the unpowered qualification lap, no insertion servo.
+        // The pulse budget is shared by all substeps of one control tick.
+        const auto couple=[&](Attitude a,Vec3 r) {
+            return steering.pulse.torque+(options.tidal?gradient(a.q.back(r),m.inertia):Vec3{});
+        };
+        auto applied=steering.pulse.torque;
+        if (options.tidal) {
+            const auto half=rotate(primary.att,m.inertia,couple(primary.att,primary.s.r),stepSize/2);
+            applied=couple(half,middle.r);
+        }
+        next=rotate(primary.att,m.inertia,applied,stepSize);
+        axisMid=primary.att.q.apply(Z);
+    } else {
+        const auto prediction=moment(primary.att,guidance(t));
+        const auto half=rotate(primary.att,m.inertia,prediction,stepSize/2);
+        const auto torque=moment(half,guidance(t+stepSize/2,middle));
+        next=rotate(primary.att,m.inertia,torque,stepSize);
+        axisMid=half.q.apply(Z);
+    }
     const double flow=eng.totalFlow();
     const auto force=axisMid*eng.thrust;
     primary.s=rk4(primary.s,0,stepSize,[&](State s,double offset) {
@@ -432,6 +450,13 @@ void Flight::switchDevice(Device device,bool on) {
     habitat.set(device,on);
     mark(on?"circuit-on":"circuit-off",bit(CM),device);
     reportWarnings(prev);
+    if (phase==Phase::Orbit) {
+        if (!habitat.powered) coast("attitude-unpowered");
+        if (steering.observed<0 && (!habitat.powered || !habitat.enabled(ScienceDevice))) {
+            if (steering.exposure>=ticks(1)) mark("observation-lost",bit(CM),seconds(steering.exposure));
+            steering.exposure=0;
+        }
+    }
 }
 
 void Flight::advanceHabitat() {
@@ -492,6 +517,8 @@ void Flight::step() {
     advanceTracks();
     const double interval=dt/options.refinement;
     const auto time=met();
+    const bool orbital=phase==Phase::Orbit;
+    if (orbital) beginControl();
     for (unsigned i=0;i<options.refinement;i++) advanceFree(time+i*interval,interval);
     ++tick;
     if (plug<1) {
@@ -500,5 +527,6 @@ void Flight::step() {
     }
     evaluate(prior);
     advanceHabitat();
+    if (orbital && phase==Phase::Orbit) endControl();
 }
 } // namespace sitara

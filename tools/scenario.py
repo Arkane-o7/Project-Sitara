@@ -17,7 +17,7 @@ CONFIG = {
         'booster_load': 'kg', 'booster_span': 's', 'booster_isp': 's', 'booster_loss': 's',
         'core_load': 'kg', 'core_span': 's', 'core_thrust': 'N', 'upper_load': 'kg',
         'upper_thrust': 'N', 'upper_isp': 's', 'service_load': 'kg', 'service_thrust': 'N',
-        'service_isp': 's'},
+        'service_isp': 's', 'rcs_force':'N', 'rcs_isp':'s', 'rcs_arm':('m',3)},
     'environment': {
         'latitude': 'deg', 'longitude': 'deg', 'first_latitude': 'deg', 'first_longitude': 'deg',
         'deck': 'm', 'mu': 'm3/s2', 'sidereal_day': 's', 'j2': '1', 'wind': 'm/s',
@@ -42,6 +42,8 @@ CONFIG = {
         'o2_supply': 'kg/s', 'vapour_sink': 'kg/s',
         'warning_gas': ('Pa', 4)},
     'mission': {
+        'slew_rate': 'deg/s', 'observation_hold':'s', 'observation_angle':'deg',
+        'observation_rate':'deg/s', 'observation_sun':'deg',
         'disconnects': ('s', 4), 'rocker_return': 's',
         'countdown': 's', 'core_start': 's', 'booster_delay': 's', 'upper_delay': 's',
         'escape_ceiling': 'm', 'heading': 'deg', 'pitch_times': ('s', 11),
@@ -114,7 +116,7 @@ def resolve(root):
             for x in v if size else [v]:
                 require(lo <= numeric(x, path) <= hi, path, f'range [{lo}, {hi}] {unit}')
             # Source angles carry explicit degrees. The library consumes radians.
-            if unit == 'deg':
+            if unit in ('deg','deg/s'):
                 v = [math.radians(x) for x in v] if size else math.radians(v)
             out[key] = v
     require(abs(out['kourou'][0])<=math.pi/2,'environment.kourou','latitude out of range')
@@ -134,6 +136,8 @@ def resolve(root):
     low, high, minimum, maximum = out['warning_gas']
     require(0 < low < out['o2_target'] and high > out['co2_initial'] and
             minimum < out['pressure_initial'] < maximum,'habitat.warning_gas','inconsistent pressure bands')
+    require(out['observation_hold']*20 == round(out['observation_hold']*20),
+            'mission.observation_hold', 'expected 20 Hz duration')
     schedule = [out['countdown']] + out['disconnects']
     require(all(a > b for a, b in zip(schedule, schedule[1:])) and
             all(v*20 == round(v*20) for v in schedule),

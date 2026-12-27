@@ -1123,5 +1123,77 @@
     "supports": "Direct-to-Earth and space-relay links are distinct services.",
     "limit": "No NASA network, relay satellite or continuous coverage assumed for the rehearsal.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G70",
+    "publisher": "ISRO",
+    "title": "SMPS circularization demonstration, 26 July 2023",
+    "url": "https://www.isro.gov.in/smps.html",
+    "supports": "Continuous main engine firing with pulsed attitude thrusters during the ground sequence.",
+    "limit": "Ground article only. No in-flight timings or minimum pulse widths.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G71",
+    "publisher": "Thammisetty et al., ISRO, IAC 2022",
+    "title": "Service Module propulsion modelling, IAC-22 B3.1.6",
+    "url": "https://iafastro.directory/iac/paper/id/70945/abstract-pdf/IAC-22%2CB3%2C1%2C6%2Cx70945.brief.pdf?2022-03-29.17%3A40%3A18=#page=1",
+    "supports": "Bench validation of an integrated liquid system with an attitude thruster sequence.",
+    "limit": "The abstract supplies no jet layout, flight timing or in-space performance.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G72",
+    "publisher": "ISRO",
+    "title": "G1 crew module propulsion integration, 22 January 2025",
+    "url": "https://www.isro.gov.in/Liquid_Propulsion_Systems_integrated_CrewModule_G1.html",
+    "supports": "Twelve 100 N thrusters on the crew module, for the post-separation phase.",
+    "limit": "Uncrewed hardware context. Distinct from the service module.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G73",
+    "publisher": "ISRO",
+    "title": "Crew Module propulsion qualification, 12 May 2023",
+    "url": "https://www.isro.gov.in/cmps.html",
+    "supports": "Development account describes crew module three-axis operation from 170 km to 7 km.",
+    "limit": "Reference envelope only. Later deployment tests may differ.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P22",
+    "publisher": "University of Colorado Boulder, Basilisk",
+    "title": "GravityGradientEffector, equation 1",
+    "url": "https://hanspeterschaub.info/basilisk/Documentation/simulation/dynamics/GravityGradientEffector/GravityGradientEffector.html",
+    "supports": "First-order torque in terms of the centre-of-mass inertia tensor and geocentric radial vector.",
+    "limit": "Model includes only Earth. Higher harmonics and flexible modes are excluded from this torque.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P23",
+    "publisher": "NASA",
+    "title": "Spacecraft Design for Piloting, Manual Control, and Handling Qualities",
+    "url": "https://ntrs.nasa.gov/citations/20220005666",
+    "supports": "Guided and manual control and workload as design considerations.",
+    "limit": "Human factors analogue. No transfer of operational spacecraft procedures.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P24",
+    "publisher": "NASA JSC",
+    "title": "Crew Earth Observations science caveats",
+    "url": "https://eol.jsc.nasa.gov/RequestNewImagery/ScienceCaveats.htm",
+    "supports": "Illumination, angle and viewing geometry vary for crew photography.",
+    "limit": "ISS observation analogy only. No implied ISS destination or Gaganyaan experiment.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P25",
+    "publisher": "NASA JSC",
+    "title": "Crew Earth Observations",
+    "url": "https://eol.jsc.nasa.gov/AboutCEO/",
+    "supports": "Crew observation opportunities and selected targets.",
+    "limit": "The right window, task limits and service controls are original training choices.",
+    "reviewed": "2026-12-27"
   }
 ]

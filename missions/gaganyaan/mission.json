@@ -1,10 +1,15 @@
 {
   "id": "mission",
   "schema": 1,
-  "revision": 3,
+  "revision": 4,
   "reviewed": "2026-12-27",
   "applies": "gaganyaan.rehearsal.01",
   "fields": {
+    "slew_rate": {"value":1.5,"unit":"deg/s","range":[0.2,3],"basis":"illustrative","sources":["G65","P23"],"note":"Commanded relative body rate for assisted orbital turns. This training parameter is not a flight limit."},
+    "observation_hold": {"value":10,"unit":"s","range":[1,120],"basis":"illustrative","sources":["P24","P25"],"note":"Continuous usable observation time in the right-window exercise."},
+    "observation_angle": {"value":1.0,"unit":"deg","range":[0.2,5],"basis":"illustrative","sources":["P24"],"note":"Maximum right-window offset from local nadir."},
+    "observation_rate": {"value":0.12,"unit":"deg/s","range":[0.03,0.5],"basis":"illustrative","sources":["P23","P24"],"note":"Maximum body rate relative to the rotating orbital frame during the exercise."},
+    "observation_sun": {"value":10,"unit":"deg","range":[0,45],"basis":"illustrative","sources":["P24"],"note":"Minimum geometric elevation of the Sun at the observed surface point. Cloud cover is not a criterion for this pointing task."},
     "countdown": {"value":60,"unit":"s","range":[30,3600],"basis":"illustrative","sources":["G03"],"note":"Short rehearsal countdown."},
     "disconnects": {"value":[40,25,20,7],"unit":"s","range":[1,60],"basis":"illustrative","sources":["G17","G27","G32"],"note":"Positive seconds remaining at crew arm start and clear, then service boom start and clear. Rehearsal schedule only. Large structures clear by the late views of M6."},
     "rocker_return": {"value":0.8,"unit":"s","range":[0.4,2],"basis":"illustrative","sources":["G17","G33"],"note":"Spring-assisted return of two lower checkout plugs, beginning on actual release. Hardware and duration unresolved."},

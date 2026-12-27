@@ -309,6 +309,33 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     const double cosine=b.s.r.unit().dot(sun.direction);
     j.put("sunlit",cosine>=0 || b.s.r.cross(sun.direction).length()>data::radius);
     j.put("cloudDeck",cloudDeck(f.world(),f.options.wind));
+    const auto& c=f.steering;
+    const bool orbital=f.phase==Phase::Orbit;
+    const bool tracking=orbital && c.mode!=Pointing::Drift;
+    const auto error=f.aimError();
+    j.key("steering");s+='{';
+    j.put("active",orbital);j.put("tidal",f.options.tidal);j.put("mode",name(c.mode));
+    j.tick("selected",c.selected);j.tick("lockTick",c.locked);j.put("locked",tracking && c.locked>=0);
+    j.optional("errorDeg",tracking,error.angle.length()/rad);
+    j.optional("errorRate",tracking,error.rate.length()/rad);
+    j.put("correction",error.angle/rad);
+    j.put("target",tracking?aim(c.mode,b.s,sun.direction,c.hold).q:b.att.q);
+    j.put("torque",c.pulse.torque);j.put("jets",c.pulse.count);
+    j.put("flow",c.pulse.kg/dt);j.put("spentKg",c.spent);
+    j.put("observationHold",data::observation_hold);j.put("angleLimit",data::observation_angle/rad);
+    j.put("rateLimit",data::observation_rate/rad);j.put("sunLimit",data::observation_sun/rad);
+    j.put("exposure",seconds(c.exposure));j.tick("observed",c.observed);
+    auto view=[&](const char* key,bool valid,const Sight& a){
+        j.key(key);
+        if (!valid) {s+="null";return;}
+        s+='{';j.put("hit",a.hit);j.put("angleDeg",a.angle/rad);j.put("rate",a.rate/rad);
+        j.optional("distance",a.hit,a.distance);j.optional("latitude",a.hit,a.lat/rad);
+        j.optional("longitude",a.hit,a.lon/rad);j.optional("sunDeg",a.hit,a.elevation/rad);
+        j.put("steady",a.steady);j.put("daylight",a.daylight);s+='}';
+    };
+    view("sight",orbital,orbital?window(b.s,b.att,sun.direction,f.world()):Sight{});
+    view("fix",c.observed>=0,c.fix);
+    s+='}';
     // Keep local weather at the launch site after the vehicle moves away.
     const auto point=site.up*(data::radius+data::deck+8.);
     j.put("padWind",site.local(windAt(point,f.world(),f.options.wind)));

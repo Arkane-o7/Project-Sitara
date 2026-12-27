@@ -123,6 +123,8 @@ For [three days of crew and system checks](documentation/m2-habitat.md), run `py
 
 For the [communications and interrupted reply tests](documentation/m2-network.md), run `python3 tests/network.py build/native/pilot` and `python3 tests/radio_parity.py` after rebuilding both pilots. The command-line network exercise has its own flight recording identity. The [radio controls and test instructions](documentation/m2-radio-controls.md) are a development preview in source. The packaged systems build above predates the radio panel.
 
+For the [orbital pointing exercise](documentation/m2-attitude.md) in development, run `python3 tests/pointing.py build/native/pilot` after rebuilding. It checks a real launch, a delayed daylight opportunity, powered orientation, manual trim and a restored observation.
+
 ## Build the original vehicle and pad
 
 Run `python3 tools/assets.py --review artifacts/m0/final` with Blender 5.1.2. Use `--blender PATH` for a custom executable. Open the seven PNGs (including escape and ingress) under `artifacts/m0/final` and see the [geometry review](documentation/m0-assembly.md). Omit `--review artifacts/m0/final` for just the checked GLBs and JSON in `build/assets`. This includes the [crew module and hatch sweep](documentation/m1-capsule.md). Run `python3 tools/compare_cabin.py build/assets` to compare the exported shapes with two ISRO views.

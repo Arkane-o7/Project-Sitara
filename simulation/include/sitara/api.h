@@ -29,7 +29,10 @@ enum si_action {
     SI_ACKNOWLEDGE,
     SI_CALL, // Ground requests one cabin status. 0 automatic, 1 SHAR, 2 Kourou.
     SI_READBACK, // Crew records a status report at this tick.
-    SI_CANCEL_CALL // Withdraw a queued request before transmission.
+    SI_CANCEL_CALL, // Withdraw a queued request before transmission.
+    SI_POINTING, // 0 drift, 1 inertial hold, 2 track, 3 sun, 4 right window, 5 retrograde.
+    SI_TRIM, // Signed axis 1..3. Increment the hold target by five degrees.
+    SI_TIDAL // Instructor experiment, enable or disable Earth gravity-gradient torque.
 };
 enum si_result {
     SI_OK=0, SI_INVALID, SI_PAST, SI_SEQUENCE, SI_FULL, SI_INTERLOCK, SI_FORBIDDEN,

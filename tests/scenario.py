@@ -25,6 +25,11 @@ with tempfile.TemporaryDirectory() as directory:
     assert b'gaganyaan.rehearsal.01' in baseline
     for name, key, field, bad, expected in [
             ('propulsion', 'booster_load', 'unit', 'tonnes', 'unit'),
+            ('propulsion', 'rcs_force', 'value', 0, 'range'),
+            ('propulsion', 'rcs_arm', 'value', [1,1,3], 'range'),
+            ('propulsion', 'rcs_isp', 'unit', 'm/s', 'unit'),
+            ('mission', 'observation_hold', 'value', 1.217, 'expected 20 Hz'),
+            ('mission', 'slew_rate', 'value', 240, 'range'),
             ('propulsion', 'booster_load', 'value', -1, 'range'),
             ('propulsion', 'booster_load', 'sources', ['unregistered'], 'sources'),
             ('environment', 'latitude', 'value', float('nan'), 'finite'),
