@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Use U on Mac for immutable local recordings, loading, a flight report, restart and the high-arc instructor exercise. Reserve F5 and F9 in the development game [Review](documentation/m1-recordings.md).
+
 - Press 4 for the live browser globe, preview a coast, follow a detached part, pinch to zoom and check geometric station passes. Render the flight atmosphere and cloud layer at map scale [Review](documentation/m1-map-web.md).
 
 - Explore the live globe in Unreal with L. Switch paths, follow detached stages, preview coast and check geometric station passes. Compare actual orbit completion with a failed high cutoff [Review](documentation/m1-map.md).

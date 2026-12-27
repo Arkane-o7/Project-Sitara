@@ -9,7 +9,9 @@ void ASitaraHUD::DrawHUD()
 {
     Super::DrawHUD();
     auto* Mode=GetWorld()->GetAuthGameMode<ASitaraMode>();
-    if (!Mode || !Mode->bShowHud || !Canvas) return;
+    if (!Mode || !Canvas) return;
+    if (Mode->Files && Mode->State) {DrawFiles(*Mode);return;}
+    if (!Mode->bShowHud) return;
     const auto& Data=Mode->State;
     const float Scale=FMath::Clamp(FMath::Min(Canvas->SizeX/1280.f,Canvas->SizeY/720.f),.78f,2.5f);
     const auto White=FLinearColor(.86f,.92f,.99f), Amber=FLinearColor(1,.45f,.13f);
@@ -54,8 +56,14 @@ void ASitaraHUD::DrawHUD()
     if (!Mode->Study && !Mode->bShowRig && Data) {
         const bool Muted=Mode->bMuted || Mode->Levels[0]==0.;
         const FString Audio=Muted?TEXT("Muted    /    M"):TEXT("F7    Sound");
-        DrawRect(Panel,Canvas->SizeX-139*Scale,14*Scale,125*Scale,33*Scale);
+        DrawRect(Panel,Canvas->SizeX-227*Scale,14*Scale,213*Scale,33*Scale);
+        DrawText(TEXT("U   Flight"),White,Canvas->SizeX-213*Scale,22*Scale,GEngine->GetMediumFont(),Scale);
         DrawText(Audio,Muted?Amber:White,Canvas->SizeX-125*Scale,22*Scale,GEngine->GetMediumFont(),Scale);
+        if (Data->HasTypedField<EJson::Number>(TEXT("cutoff"))) {
+            DrawRect(Panel,Canvas->SizeX-269*Scale,51*Scale,255*Scale,34*Scale);
+            DrawText(FString::Printf(TEXT("TEST    /    Cutoff T+%.0f s"),Data->GetNumberField(TEXT("cutoff"))),
+                Amber,Canvas->SizeX-254*Scale,59*Scale,GEngine->GetMediumFont(),Scale);
+        }
         if (!Mode->SoundCaption.IsEmpty()) {
             float Width=0,Height=0;
             GetTextSize(Mode->SoundCaption,Width,Height,GEngine->GetMediumFont(),Scale);
@@ -278,8 +286,10 @@ void ASitaraHUD::DrawHUD()
     else if (!Data->GetBoolField(TEXT("checked"))) Next=TEXT("X  Cockpit     Enter  Acknowledge readiness     K  Mission control");
     else if (Phase==TEXT("COUNTDOWN")) Next=Hold?TEXT("H  Release hold"):TEXT("H  Hold countdown");
     else if (Phase==TEXT("SCRUB")) Next=TEXT("Scrubbed    /    Flight director cancelled this attempt");
-    else if (Phase==TEXT("FAILED")) Next=Data->GetStringField(TEXT("cause"));
-    else if (Phase!=TEXT("PAD")) Next=Phase==TEXT("ORBIT")?TEXT("Orbit verified"):TEXT("Automatic flight");
+    else if (Phase==TEXT("FAILED")) Next=Data->GetBoolField(TEXT("intersects"))?
+        TEXT("Insertion failed. The orbit intersects Earth.    F6  Flight report"):
+        Data->GetStringField(TEXT("cause"))+TEXT("     F6  Flight report");
+    else if (Phase!=TEXT("PAD")) Next=Phase==TEXT("ORBIT")?TEXT("Orbit verified     F6  Flight report"):TEXT("Automatic flight");
     if (ManualClearance && (Hold || (Phase==TEXT("PAD") && Data->GetBoolField(TEXT("checked")))))
         Next=TEXT("K  Flight director must clear the count");
     if (Mode->FlightView()) Next=TEXT("Virtual mount    /    Y  Next lens     +/-  Zoom     Home  Reset     C  Return to crew");

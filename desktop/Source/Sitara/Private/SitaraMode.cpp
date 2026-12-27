@@ -83,6 +83,14 @@ void ASitaraMode::StartPlay()
     PC->SetInputMode(FInputModeGameOnly());
     bLow=FParse::Param(FCommandLine::Get(),TEXT("SitaraLow"));
     bStudyProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraInspectTest"));
+    if (FParse::Value(FCommandLine::Get(),TEXT("SitaraFilesTest="),TestLibrary)) {
+        FGuid Safe;
+        if (!FGuid::ParseExact(TestLibrary,EGuidFormats::Digits,Safe)) {
+            UE_LOG(LogTemp,Error,TEXT("SITARA invalid recording test folder"));
+            FPlatformMisc::RequestExit(false);
+            return;
+        }
+    }
     bMapProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraMapTest"));
     bTrackProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraTrackTest"));
     bDeskProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraControlTest"));
@@ -364,6 +372,7 @@ void ASitaraMode::Input(float Seconds)
 {
     auto* PC=GetWorld()->GetFirstPlayerController();
     if (!PC) return;
+    if (FileInput(PC)) return;
     if (MixInput(PC)) return;
     if (!Study && !Globe && DeskInput(PC)) return;
     if (PC->WasInputKeyJustPressed(EKeys::I) || PC->WasInputKeyJustPressed(EKeys::Gamepad_Special_Left)) {
@@ -448,6 +457,7 @@ void ASitaraMode::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     if (!Session || !State) return;
+    if (!TestLibrary.IsEmpty()) { ExerciseFiles(); return; }
     if (bMapProof) { ExerciseMap(); return; }
     if (bTrackProof) { ExerciseTrack(); return; }
     if (bSoundProof) { SoundProof(); return; }
@@ -458,7 +468,9 @@ void ASitaraMode::Tick(float DeltaSeconds)
     if (bKeys) ExerciseControls();
     if (bDeskProof) {ExerciseDesk(); DeltaSeconds=.05f;}
     if (bWalkProof) { ExerciseRoute(); DeltaSeconds=.05f; }
+    const bool WasBrowsing=Files.IsValid();
     Input(DeltaSeconds);
+    if (Files || WasBrowsing) { Present(); return; }
     const double Rate=State->GetNumberField(TEXT("rate"));
     if (Rate>0) Budget+=DeltaSeconds;
     if (Budget*Rate*20>=1) {

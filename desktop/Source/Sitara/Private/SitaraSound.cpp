@@ -152,7 +152,7 @@ void ASitaraMode::UpdateAudio(const FVector& Eye,const FVector& Pad) {
     FSitaraControls Frame;
     double P[SI_EAR_INPUT]{};
     P[SI_E_TIME]=State->GetNumberField(TEXT("world"));
-    P[SI_E_RATE]=State->GetNumberField(TEXT("rate"));
+    P[SI_E_RATE]=Files?0.:State->GetNumberField(TEXT("rate"));
     P[SI_E_MET]=State->HasTypedField<EJson::Null>(TEXT("releaseTick"))?-1.:State->GetNumberField(TEXT("met"));
     P[SI_E_SEED]=State->GetNumberField(TEXT("seed"));
     P[SI_E_AIR]=State->GetNumberField(TEXT("airSetting"));
@@ -178,6 +178,10 @@ void ASitaraMode::UpdateAudio(const FVector& Eye,const FVector& Pad) {
         if (bSoundProof) {
             if (P[SI_E_TIME]<68.) S[SI_S_VENT]=0;
             if (S[SI_S_MET]>=0 && S[SI_S_MET]<1.) Speaker->Feed->Delay=S[SI_S_DELAY];
+        }
+        if (bResetReceiver) {
+            Speaker->Feed->Reset=true;
+            bResetReceiver=false;
         }
         Speaker->Feed->Offer(Frame);
     }

@@ -18,6 +18,7 @@ struct si_session;
 struct FSitaraStudy;
 struct FSitaraPlume;
 struct FSitaraMap;
+struct FSitaraFiles;
 class FJsonObject;
 
 UCLASS()
@@ -45,6 +46,7 @@ public:
     bool TrackEnded() const { return FPlatformTime::Seconds()<EndNotice; }
     TSharedPtr<FSitaraStudy> Study;
     TSharedPtr<FSitaraMap> Globe;
+    TSharedPtr<FSitaraFiles> Files;
     bool InStudy() const;
     bool bMuted=false, bCaptions=true, bMixOpen=false;
     int32 MixRow=0;
@@ -121,6 +123,13 @@ private:
     int32 View = 0;
     bool bTrackProof=false;
     bool bMapProof=false;
+    FString TestLibrary;
+    bool bResetReceiver=false;
+    bool FileInput(APlayerController* PC);
+    FString FlightFolder() const;
+    bool WriteRecording(FString& Status) const;
+    void ReplaceFlight(si_session* Next);
+    void ExerciseFiles();
     bool MapInput(APlayerController* PC,float Seconds);
     void MapCamera(const FQuat& SiteInv,const FVector& Center,FVector& Eye,FVector& Aim,FVector& Horizon,double& Fov);
     void ExerciseMap();
@@ -161,4 +170,5 @@ public:
     virtual void DrawHUD() override;
     void DrawDesk(ASitaraMode& Mode);
     void DrawMap(ASitaraMode& Mode);
+    void DrawFiles(ASitaraMode& Mode);
 };
