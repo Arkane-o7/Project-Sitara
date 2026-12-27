@@ -110,7 +110,16 @@ try {
       await act('n','#returnBack')
       for(const [tick,name] of [[1066,'hinge'],[1071,'open'],[1081,'pitch'],[1104,'leave'],
         [1143,'climb'],[1300,'coast'],[1460,'split'],[1469,'clear'],[1502,'shroud'],[1570,'turn']]){
-        await to(tick)
+        const {plume}=await to(tick)
+        const expected=({hinge:8,open:8,pitch:9,leave:8,climb:4,clear:4,shroud:4})[name]??0
+        const [,water,steam,wake,flame,halo,boosters]=plume.counts
+        check.equal(plume.active,expected,name+' jet count')
+        check.equal(plume.lit,expected?4:0,name+' spill')
+        check.equal(flame>0,expected>0,name+' flame')
+        check.equal(halo>0,expected>0,name+' halo')
+        check.equal(water+steam+boosters+plume.lamp,0,name+' restrained')
+        if(name==='coast')check.ok(wake>0,'smoke remains after low motor cutoff')
+        console.log(tag,name,'flame',flame,'wake',wake,'outlets',expected)
         if(ref.frames[name])await same(name)
         await shot(name)
       }

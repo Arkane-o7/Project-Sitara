@@ -13,6 +13,7 @@ struct FSitaraPlume
 {
     si_plume* Particles=si_plume_new();
     FVector Outlets[12]{}, Jets[12]{};
+    FVector EscapeBells[13]{}, EscapeAxes[13]{};
     ~FSitaraPlume(){si_plume_free(Particles);}
     TArray<FVector> V;
     TArray<FVector2D> UV,Weight;
@@ -91,6 +92,15 @@ bool ASitaraMode::LoadPlume()
         Plume->Outlets[I]=*Outlet;
         Plume->Jets[I]=(*End-*Outlet).GetSafeNormal();
     }
+    const TCHAR* Motors[]={TEXT("hem"),TEXT("lem"),TEXT("cjm")};
+    for (int I=0;I<13;++I) {
+        const FString Key=I==12?FString(TEXT("ES.pitch")):FString::Printf(TEXT("ES.%s%d"),Motors[I/4],I%4);
+        const FVector* Bell=Sockets.Find(Key);
+        const FVector* Tip=Sockets.Find(Key+TEXT("Axis"));
+        if(!Bell || !Tip || FMath::Abs((*Tip-*Bell).Size()-100.)>.01)return false;
+        Plume->EscapeBells[I]=*Bell;
+        Plume->EscapeAxes[I]=(*Tip-*Bell).GetSafeNormal();
+    }
     return true;
 }
 
@@ -142,6 +152,7 @@ void ASitaraMode::UpdatePlume(const FVector& Eye,const FVector& Pad,const FQuat&
                 auto& Light=EjectionLights[K/3];
                 Light->SetVisibility(P[Slot+6]>0.);
                 if (P[Slot+6]>0.) {
+                    Light->SetAttenuationRadius(620.f);
                     Light->SetWorldLocation(Body.TransformPosition(Plume->Outlets[K]+Plume->Jets[K]*52.));
                     Light->SetIntensity(float(P[Slot+6]*.51));
                 }
@@ -154,6 +165,32 @@ void ASitaraMode::UpdatePlume(const FVector& Eye,const FVector& Pad,const FQuat&
     bool Held=false;
     Parts[0]->AsObject()->TryGetBoolField(TEXT("restrained"),Held);
     P[SI_FX_RESTRAINED]=Held?1.:0.;
+    const auto Motor=State->HasTypedField<EJson::Object>(TEXT("escape"))?
+        State->GetObjectField(TEXT("escape")):TSharedPtr<FJsonObject>();
+    const double Loads[]={Motor?Motor->GetNumberField(TEXT("highEachN")):0.,
+                          Motor?Motor->GetNumberField(TEXT("lowN")):0.,
+                          Parts[6]->AsObject()->GetNumberField(TEXT("jettisonN")),
+                          Motor?Motor->GetNumberField(TEXT("pitchN")):0.};
+    const auto& Tower=Meshes[TEXT("ES")]->GetComponentTransform();
+    int Burning=0;
+    for(int I=0;I<13;++I) {
+        const int Slot=SI_FX_ESCAPE+7*I;
+        P[Slot+6]=Loads[I/4];
+        if(P[Slot+6]<=0.)continue;
+        Burning++;
+        Put(Slot,(Tower.TransformPosition(Plume->EscapeBells[I])-Eye)*.01);
+        Put(Slot+3,Tower.TransformVectorNoScale(Plume->EscapeAxes[I]));
+    }
+    P[SI_FX_SAMPLES]=0;
+    if(Held && Motor) {
+        const auto& Path=Motor->GetArrayField(TEXT("trail"));
+        if(Path.Num()%SI_FX_STEP || Path.Num()>SI_FX_INPUT-SI_FX_PATH) {
+            UE_LOG(LogTemp,Error,TEXT("SITARA invalid escape plume history"));
+            return;
+        }
+        P[SI_FX_SAMPLES]=Path.Num()/SI_FX_STEP;
+        for(int I=0;I<Path.Num();++I)P[SI_FX_PATH+I]=Path[I]->AsNumber();
+    }
     const double Age=State->HasTypedField<EJson::Null>(TEXT("releaseTick"))?-1.:State->GetNumberField(TEXT("met"));
     const int N=si_plume_render(FX,State->GetNumberField(TEXT("world")),Age,State->GetNumberField(TEXT("pressure")),
         uint32(State->GetNumberField(TEXT("seed"))),uint32(State->GetNumberField(TEXT("firing"))),bLow);
@@ -163,13 +200,27 @@ void ASitaraMode::UpdatePlume(const FVector& Eye,const FVector& Pad,const FQuat&
         Vapour->SetWorldLocation(Eye);
         if(si_plume_changed(FX))Plume->Submit(Vapour,N);
     }
+    const double* LightData=si_plume_spill(FX);
+    int ActiveLights=0;
+    for(int I=0;I<4;++I) {
+        const auto* Glow=LightData+I*4;
+        if(Glow[3]<=0.)continue;
+        auto& Light=EjectionLights[I];
+        Light->SetWorldLocation(Eye+FVector(Glow[1],Glow[0],Glow[2])*100.);
+        Light->SetIntensity(float(Glow[3]));
+        Light->SetAttenuationRadius(2100.f);
+        Light->SetVisibility(true);
+        ActiveLights++;
+    }
+    if(bEscapeProof) UE_LOG(LogTemp,Display,TEXT("SITARA escapedJets=%lld live=%d lights=%d"),
+        static_cast<long long>(si_tick(Session)),Burning,ActiveLights);
     const double Intensity=si_plume_lamp(FX);
     ExhaustLight->SetVisibility(Intensity>0);
     if(Intensity>0) {
         ExhaustLight->SetWorldLocation(Source+FVector(0,-130,-103));
         ExhaustLight->SetIntensity(float(Intensity));
     }
-    if(bLaunchProof || bTrackProof) UE_LOG(LogTemp,Display,TEXT("SITARA effects=%lld cards=%d bins=%d,%d,%d,%d,%d,%d,%d light=%.4f"),
+    if(bLaunchProof || bTrackProof || bEscapeProof) UE_LOG(LogTemp,Display,TEXT("SITARA effects=%lld cards=%d bins=%d,%d,%d,%d,%d,%d,%d light=%.4f"),
         static_cast<long long>(si_tick(Session)),N,si_plume_count(FX,0),si_plume_count(FX,1),si_plume_count(FX,2),
         si_plume_count(FX,3),si_plume_count(FX,4),si_plume_count(FX,5),si_plume_count(FX,6),Intensity);
 }

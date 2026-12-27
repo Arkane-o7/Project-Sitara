@@ -1,5 +1,6 @@
 """Compare the actual UE title, double confirmation and recovery with the pilot."""
 import json
+import re
 from pathlib import Path
 import sys
 
@@ -20,7 +21,28 @@ ORDERS = {
 }
 
 
+def effects(root):
+    text=(root/'probe.log').read_text(errors='replace')
+    lights={int(t):(int(live),int(spill)) for t,live,spill in
+            re.findall(r'SITARA escapedJets=(\d+) live=(\d+) lights=(\d+)',text)}
+    rows={int(t):(int(n),list(map(int,bins.split(','))),float(cd)) for t,n,bins,cd in
+          re.findall(r'SITARA effects=(\d+) cards=(\d+) bins=([0-9,]+) light=([.0-9]+)',text)}
+    peaks=0
+    for tick,expected in [(1065,8),(1071,8),(1081,9),(1104,8),(1143,4),(1300,0),
+                          (1460,0),(1469,4),(1502,4),(1570,0),(1646,0)]:
+        assert lights[tick]==(expected,4 if expected else 0), (tick,lights[tick])
+        total,bins,lamp=rows[tick]
+        mist,water,steam,wake,flame,halo,boosters=bins
+        assert total==sum(bins) and water+steam+boosters+lamp==0,(tick,rows[tick])
+        assert (flame>0)==(halo>0)==(expected>0),(tick,rows[tick])
+        if tick==1300:
+            assert wake>0
+        peaks=max(peaks,total)
+    print('13 moving escape outlets, retained wake and cold carrier passed. Peak cards sampled',peaks)
+
+
 def check(root):
+    effects(root)
     rows = [json.loads((root/f'escape-{i:02d}.json').read_text()) for i in range(len(TIMES))]
     assert rows[2]['title'] and rows[2]['choice'] == 7 and not rows[3]['title']
     assert rows[4]['instruments'] and rows[5]['confirm'] == 48 and rows[5]['state']['hold']

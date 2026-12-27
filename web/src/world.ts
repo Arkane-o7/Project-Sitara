@@ -26,6 +26,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   const cameras=new Cameras(canvas)
   const {map,camera}=cameras
   far.add(sky.dome)
+  const horizonLight=new T.Vector3(),crossSky=new T.Vector3()
   const ambient=new T.HemisphereLight(0xbcd9ff,0x7a675c,1.5)
   const sun=new T.DirectionalLight(0xffebd8,2)
   const flood=new T.DirectionalLight(0xffdcac,1.37)
@@ -142,7 +143,14 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const groundLight=1-T.MathUtils.smoothstep(f.altitude,100,480)
     const air=1-T.MathUtils.smoothstep(height,2500,60000)
     model.site.light(groundLight,padDistance)
-    ambient.intensity=.28+air*(.69+daylight*.83)+groundLight*.4
+    const cosine=frame.up.dot(localSun)
+    const dusk=effects.twilight(cosine)*Math.exp(-Math.max(0,f.altitude)/12000)*(1-groundLight)
+    horizonLight.copy(localSun).addScaledVector(frame.up,-cosine).normalize()
+    crossSky.crossVectors(frame.up,horizonLight)
+    ambient.position.set(0,1,0)
+    if(dusk>0)ambient.position.copy(frame.up).addScaledVector(horizonLight,1.24*dusk)
+      .addScaledVector(crossSky,.48*dusk).normalize()
+    ambient.intensity=.28+air*(.69+daylight*.83)+groundLight*.4+.64*dusk
     // Sun map follows the physical camera carrier after it leaves the stack.
     // Centre the frustum on the hardware. Updating the pupil must not rotate the Sun.
     sun.target.position.set(0,0,0)

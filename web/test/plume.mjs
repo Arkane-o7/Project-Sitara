@@ -7,7 +7,7 @@ const modes=['cryo','cryo','cryo','remote','remote','table','table','table','tab
 const base=process.env.BASE??'http://127.0.0.1:4173'
 const out=process.env.ART??'../artifacts/clouds/web'
 await mkdir(out,{recursive:true})
-const browser=await chromium.launch({channel:'chrome',headless:true})
+const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
 try {
   for(const [tag,q] of [['gpu',''],['gl','&quality=low&backend=gl']]){
     const page=await browser.newPage({viewport:{width:1280,height:720}})

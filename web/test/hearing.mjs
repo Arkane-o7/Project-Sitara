@@ -39,7 +39,7 @@ function writeWave(out,pcm,hz){
   for(let i=0;i<pcm.length;i++)bytes.writeInt16LE(Math.round(32767*pcm[i]),44+2*i)
   return writeFile(out,bytes)
 }
-function record(name,states,eye,cabin=false,isolate=false,hz=48000,block=128) {
+function record(name,states,eye,cabin=false,isolate=false,hz=48000,block=128,engineOnly=false) {
   const audio=speaker(dsp)
   const samples=hz/20, pcm=new Float32Array(states.length*samples*2)
   let offset=0,cpu=0,lag=0,first=-1,jet=-1,peak=0,total=0
@@ -47,11 +47,11 @@ function record(name,states,eye,cabin=false,isolate=false,hz=48000,block=128) {
     const start=performance.now()
     const params=solve(f,eye,[1,0,0],cabin?2:0)
     params.set(defaults,fields)
-    if(isolate) {
+    if(isolate||engineOnly) {
       params[fields+6]=0
       params[10]=0
     }
-    if(f.met===0)lag=params[14]
+    if(f.met===0 || lag<0&&params[14]>=0)lag=params[14]
     if(params[17]>0 && jet<0)jet=f.met
     assert.ok(audio.set(params,offset===0))
     for(let left=samples;left>0;left-=block) {
@@ -90,3 +90,45 @@ for(const [tag,rec] of Object.entries({tower,remote,cabin,sealed,
   tracking:record('tracking',frames,far),table:record('table',frames,[-45.22,-42.419,14.284])}))
   await writeWave(path+'/'+tag+'.wav',rec.pcm,48000)
 pilot.close()
+// Render a commanded abort at the fixed tower and remote microphones.
+// Use an independent client to avoid state from the nominal flight.
+const drill=client(await driver())
+const send=line=>{
+  const reply=JSON.parse(drill.send(line))
+  assert.equal(reply.result,0,reply.message)
+  return reply.state
+}
+for(const c of ['cmd 0 1 5 3 48 1','cmd 0 2 1 1 1 0','cmd 0 3 1 1 2 0',
+                'cmd 0 4 1 3 3 0','advance 1060 0','cmd 1060 5 1 3 4 0','cmd 1060 6 1 1 48 2'])send(c)
+const abort=[]
+for(let i=0;i<=650;i++)abort.push(send('advance '+(i+1060)+' 0'))
+assert.equal(abort[1].firing,64)
+const delay=solve(abort[1],near,[1,0,0],0)[14]
+assert.ok(delay>.024&&delay<.026)
+assert.ok(solve(abort[1],near,[1,0,0],0)[17]>0)
+assert.equal(solve(abort[1],far,[1,0,0],0)[17],0)
+assert.ok(solve(abort[10],near,[1,0,0],0)[10]>.01)
+assert.equal(solve(abort[1],crew,[1,0,0],2)[27],1)
+const plume=record('escape',abort,near), distant=record('escape-range',abort,far)
+const cut=(recording,t0,t1)=>{
+  const v=recording.pcm.subarray(t0*96000,t1*96000)
+  return Math.sqrt(v.reduce((sum,x)=>sum+x*x,0)/v.length)
+}
+// Compare the engine channel separately. Wind and continuous venting
+// remain audible at the stand for the full interval. In that full mix
+// a distant engine can be quieter than natural changes in the wind.
+const motor=record('tower-engine',abort,near,false,false,48000,128,true)
+const farMotor=record('range-engine',abort,far,false,false,48000,128,true)
+const parts=[cut(motor,.1,2),cut(motor,14,18),cut(motor,28,30)]
+console.log('escape engine rms ignition coast jettison at tower',parts)
+assert.ok(parts[0]>parts[1]*2&&parts[2]>parts[1])
+assert.ok(parts[0]>.01&&parts[2]>.0004&&cut(motor,19,26)<1e-6)
+assert.ok(cut(plume,.1,2)>cut(plume,14,18)&&cut(plume,19,26)>.004)
+assert.ok(cut(farMotor,5.5,7)>cut(farMotor,0,4)*2&&cut(farMotor,0,4)===0)
+assert.ok(farMotor.jet>5&&farMotor.jet<5.6)
+const source=solve(abort[28*20],near,[1,0,0],0)
+assert.ok(source[18]>20&&source[18]<21&&source[19]>2400&&source[19]<2500)
+assert.ok(plume.rms>distant.rms)
+for(const [name,r] of Object.entries({escape:plume,'escape-range':distant}))
+  await writeWave(path+'/'+name+'.wav',r.pcm,48000)
+drill.close()

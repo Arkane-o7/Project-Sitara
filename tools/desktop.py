@@ -106,8 +106,9 @@ def main():
         out=OUT/("sound-low" if args.low else "sound")
     if (args.measure or args.cadence) and not args.demo:
         parser.error("Select a --demo for cadence or measurement.")
-    if args.offscreen and not (args.demo or args.probe or args.camera_test or args.title_test or args.files_test or args.replay_test or surface):
-        parser.error("Select --demo, --probe, --camera-test, --descent-test, --escape-test, --rescue-test, --files-test, --replay-test or --title-test for offscreen capture.")
+    if args.offscreen and not (args.demo or args.probe or args.camera_test or args.title_test or args.files_test or
+                               args.replay_test or args.sound or args.launch or args.track or surface):
+        parser.error("Select --demo, --probe, --camera-test, --descent-test, --escape-test, --rescue-test, --files-test, --sound, --launch, --track, --replay-test or --title-test for offscreen capture.")
     if args.demo:
         if any((args.pad,args.walk,args.rig,args.study,args.directed,args.camera_test,args.probe,args.keys,
                 surface,args.title_test,args.inspect,args.route,args.cabin,args.control,args.replay_test,args.track,

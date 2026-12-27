@@ -22,6 +22,8 @@ struct AcousticSample {
     Tick age;
     Vec3 source;
     double thrust,flow;
+    Vec3 side{},forward{},wind{}; // optional pad escape trail, launch ENU
+    bool free{};
     static AcousticSample from(const Flight& f,const Readings& r);
 };
 struct TrackSample { Tick tick; Vec3 position; };

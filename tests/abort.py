@@ -131,6 +131,16 @@ def rehearse(exe, out):
                 assert part['restrained'] and not part['flow'] and not part['jetFlow']
             assert f.state['plug'] == 0 and f.state['rate'] == 1
             f.capture(name)
+        # Escape roars start above the service module. At split the
+        # jettison source leaves with the tower, never the crew module.
+        path = f.frames['fins']['soundPath']
+        assert path[::6] == [0, 1, 5] and 3959 < path[3] < 4635
+        assert path[4] == path[5] == 0 and path[10] > 1.e6 and path[-1] > 800000
+        released = f.frames['clear']['parts'][-1]
+        sound = f.frames['clear']['soundPath']
+        assert sound[-2:] == [round(released['jettisonN']), round(1000*released['flow'])]
+        assert sound[-3] > 100*f.frames['clear']['altitude']
+        assert f.frames['cover']['soundPath'][-2:] == [0, 0]
         fins = f.frames['fins']['escape']
         assert 0 < fins['grids'] < 1 and fins['highEachN'] > 0 and fins['lowN'] > 0 and fins['pitchN'] == 0
         assert not f.frames['hold']['escape']['panels']

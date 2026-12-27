@@ -11,7 +11,7 @@ extern "C" {
 enum {
     SI_E_TIME=0, SI_E_RATE, SI_E_MET, SI_E_SEED, SI_E_AIR, SI_E_WIND,
     SI_E_EYE, SI_E_RIGHT=9, SI_E_CABIN=12, SI_E_THRUST, SI_E_Q,
-    SI_E_SWITCH, SI_E_CUE, SI_E_PATH, SI_E_KNOTS=83, SI_E_STRIDE=6,
+    SI_E_SWITCH, SI_E_CUE, SI_E_RESTRAINED, SI_E_PATH, SI_E_KNOTS=83, SI_E_STRIDE=6,
     SI_EAR_INPUT=SI_E_PATH+SI_E_KNOTS*SI_E_STRIDE
 };
 enum { SI_CUE_NONE, SI_CUE_BELT, SI_CUE_HATCH, SI_CUE_RELAY, SI_CUE_STAGE };
@@ -25,7 +25,7 @@ enum {
     SI_S_BLAST, SI_S_DELAY, SI_S_PAN, SI_S_BRIGHT,
     SI_S_JET, SI_S_EMIT, SI_S_RANGE, SI_S_JET_PAN, SI_S_JET_HIGH,
     SI_S_SECOND, SI_S_SECOND_EMIT, SI_S_SECOND_RANGE, SI_S_SECOND_PAN, SI_S_SECOND_HIGH,
-    SI_MIX_SIZE
+    SI_S_RESTRAINED, SI_MIX_SIZE
 };
 SI_EXPORT double si_wave_time(double dx,double dy,double dz,double speed,
                               double east,double north,double up);

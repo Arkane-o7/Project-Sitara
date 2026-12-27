@@ -169,6 +169,9 @@ void ASitaraMode::UpdateAudio(const FVector& Eye,const FVector& Pad) {
     P[SI_E_Q]=State->GetNumberField(TEXT("dynamic"));
     P[SI_E_SWITCH]=State->GetNumberField(TEXT("soundTime"));
     P[SI_E_CUE]=State->GetNumberField(TEXT("soundCue"));
+    bool Held=false;
+    State->GetArrayField(TEXT("parts"))[0]->AsObject()->TryGetBoolField(TEXT("restrained"),Held);
+    P[SI_E_RESTRAINED]=Held?1.:0.;
     for (int32 I=0;I<History.Num();I++) P[SI_E_PATH+I]=History[I]->AsNumber();
     double* S=Frame.Pose;
     if (!si_listen(P,History.Num()/SI_E_STRIDE,S)) {

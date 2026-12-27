@@ -152,6 +152,8 @@ struct Listener {
         mix[SI_S_MET]=age;
         mix[SI_S_SEED]=in[SI_E_SEED];
         mix[SI_S_CABIN]=cabin;
+        const bool restrained=in[SI_E_RESTRAINED]>.5;
+        mix[SI_S_RESTRAINED]=restrained?1.:0.;
         mix[SI_S_DELAY]=-1;
         if (cabin) {
             mix[SI_S_STRUCTURE]=std::sqrt(std::min(2.,in[SI_E_THRUST]/1.e7));
@@ -171,22 +173,27 @@ struct Listener {
         }
         const Vec3 vent{-.944,2.119,31.51};
         const double ventDelay=delay(vent,in[SI_E_TIME]);
-        if (ventDelay>=0 && age<=ventDelay+.18) {
+        if (ventDelay>=0 && (restrained || age<=ventDelay+.18)) {
             const double scale=(vent-eye).length()/16.;
             mix[SI_S_VENT]=transmission(vent)*atEye/(1.+scale*scale);
             mix[SI_S_VENT_PAN]=pan(vent);
             mix[SI_S_VENT_DELAY]=ventDelay;
         }
         if (age<0 || !n) return;
-        if (age<20. && in[SI_E_PATH]==0 && in[SI_E_PATH+4]>0) {
-            const auto lag=delay({},epoch);
+        // The escape motors rise from zero at ignition. Use the
+        // observed first flowing knot for the transient envelope.
+        const auto origin=knot(in+SI_E_PATH);
+        const double initial=restrained && n>1 && in[SI_E_PATH+SI_E_STRIDE]==1
+            ?in[SI_E_PATH+SI_E_STRIDE+4]:origin.force;
+        if (age<20. && origin.t==0 && initial>0) {
+            const auto lag=delay(origin.p,epoch);
             if (lag>=0 && lag<20) {
                 mix[SI_S_DELAY]=lag;
-                const auto direction=eye.unit();
+                const auto direction=(eye-origin.p).unit();
                 const double lobe=.83+.24*std::abs(direction.x);
-                mix[SI_S_BLAST]=std::sqrt(in[SI_E_PATH+4]/1.e7)*lobe*low(d)*transmission({});
-                mix[SI_S_PAN]=pan({});
-                mix[SI_S_BRIGHT]=bright({});
+                mix[SI_S_BLAST]=std::sqrt(initial/1.e7)*lobe*low((eye-origin.p).length())*transmission(origin.p);
+                mix[SI_S_PAN]=pan(origin.p);
+                mix[SI_S_BRIGHT]=bright(origin.p);
             }
         }
         moving(n);

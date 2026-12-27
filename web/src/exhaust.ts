@@ -20,6 +20,8 @@ interface Library extends EarLibrary,FabricLibrary,OceanLibrary {
   _si_plume_render:(id:number,world:number,age:number,pressure:number,seed:number,firing:number,low:number)=>number
   _si_plume_count:(id:number,channel:number)=>number
   _si_plume_changed:(id:number)=>number
+  _si_twilight:(sine:number)=>number
+  _si_plume_spill:(id:number)=>number
   _si_plume_lamp:(id:number)=>number
 }
 
@@ -36,6 +38,7 @@ export async function exhaust(model:Assembly,low:boolean) {
   if(!handle)throw Error('Could not start the plume renderer')
   const input=lib._si_plume_input(handle)>>3
   const output=lib._si_plume_vertices(handle)>>2
+  const spill=lib._si_plume_spill(handle)>>3
   const geometry=new T.BufferGeometry()
   const count=1280*4
   const map=new T.BufferAttribute(new Float32Array(count*2),2).setUsage(T.DynamicDrawUsage)
@@ -84,6 +87,17 @@ export async function exhaust(model:Assembly,low:boolean) {
     exit.sub(local(part.pivot_enu))
     return {exit,direction,body:model.objects.get(part.id)!,i,k}
   })
+  const tower=model.objects.get('ES')!
+  const shroud=model.parts.get('ES')!
+  const bells=Array.from({length:13},(_,i)=>{
+    const name=i===12?'pitch':['hem','lem','cjm'][i>>2]+(i%4)
+    const exit=local(shroud.sockets[name])
+    const direction=local(shroud.sockets[name+'Axis']).sub(exit)
+    if(Math.abs(direction.length()-1)>.0001)throw Error('Invalid motor axis '+name)
+    return {exit:exit.sub(local(shroud.pivot_enu)),direction:direction.normalize()}
+  })
+  const loads=new Float64Array(4)
+  let active=0,lit=0
   const tmp=new T.Vector3()
   const buf=lib.HEAPF64
   function enu(i:number,p:T.Vector3) {
@@ -108,6 +122,7 @@ export async function exhaust(model:Assembly,low:boolean) {
         const lamp=lights[Math.floor(j/3)]
         lamp.intensity=buf[input+at+6]*.51
         lamp.visible=lamp.intensity>0
+        if(lamp.visible)lamp.distance=6.2
         if(lamp.visible)lamp.position.copy(exit).addScaledVector(direction,.52)
           .applyQuaternion(body.quaternion).add(body.position)
       }
@@ -116,8 +131,41 @@ export async function exhaust(model:Assembly,low:boolean) {
       enu(at+3,tmp.copy(direction).applyQuaternion(body.quaternion))
     }
     buf[input+155]=f.parts[0].restrained?1:0
+    loads[0]=f.escape?.highEachN??0
+    loads[1]=f.escape?.lowN??0
+    loads[2]=f.parts[6].jettisonN??0
+    loads[3]=f.escape?.pitchN??0
+    active=0
+    for(let i=0;i<13;i++){
+      const slot=156+i*7
+      const force=loads[i>>2]
+      buf[input+slot+6]=force
+      if(force<=0)continue
+      active++
+      const {exit,direction}=bells[i]
+      enu(slot,tmp.copy(exit).applyQuaternion(tower.quaternion).add(tower.position).sub(eye))
+      enu(slot+3,tmp.copy(direction).applyQuaternion(tower.quaternion))
+    }
+    buf[input+247]=0
+    if(f.parts[0].restrained&&f.escape){
+      const path=f.escape.trail
+      if(path.length%15||path.length>83*15)throw Error('Invalid shroud history')
+      buf[input+247]=path.length/15
+      buf.set(path,input+248)
+    }
     const n=lib._si_plume_render(handle,f.world,f.releaseTick===null?-1:f.met,f.pressure,f.seed,f.firing,+low)
     if(n<0 || n*4>count)throw Error('Invalid plume frame at '+f.tick)
+    lit=0
+    for(let j=0;j<4;j++){
+      const p=spill+j*4
+      if(!(buf[p+3]>0))continue
+      const lamp=lights[j]
+      lamp.position.set(buf[p],buf[p+2],-buf[p+1]).add(eye)
+      lamp.distance=21
+      lamp.intensity=buf[p+3]
+      lamp.visible=true
+      lit++
+    }
     light.intensity=lib._si_plume_lamp(handle)
     light.visible=light.intensity>0
     if(light.visible)light.position.copy(frame.shipPoint([0,0,0])).add(tmp.set(-1.3,-1.03,0))
@@ -139,7 +187,7 @@ export async function exhaust(model:Assembly,low:boolean) {
     }
   }
   function report(){
-    return {counts:Array.from({length:7},(_,i)=>lib._si_plume_count(handle,i)),lamp:light.intensity}
+    return {counts:Array.from({length:7},(_,i)=>lib._si_plume_count(handle,i)),lamp:light.intensity,active,lit}
   }
-  return {plume,light,lights,update,report,listen:listener(lib),fabric:suspension(lib,low),water:ocean(lib,ripples,low)}
+  return {plume,light,lights,update,report,twilight:lib._si_twilight,listen:listener(lib),fabric:suspension(lib,low),water:ocean(lib,ripples,low)}
 }

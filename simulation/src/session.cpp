@@ -6,6 +6,34 @@ namespace sitara {
 
 AcousticSample AcousticSample::from(const Flight& f,const Readings& r) {
     const auto site=launchFrame(f.world());
+    if(f.escape.active()) {
+        // For this rehearsal there is no booster noise on the stand.
+        // Follow the combined flow centroid while the escape group is
+        // attached, then the actual departing shroud. The axial stations
+        // and the lateral pitch port match blender/escape.py, in metres.
+        const auto& tower=f.detached[ES];
+        if(tower.released>=0) {
+            const auto motor=f.jettison();
+            const auto p=tower.body.s.r+tower.body.att.q.apply(Z*48.46-station(ES));
+            return {f.tick-f.launched,site.local(p)-Z*(data::radius+data::deck),
+                    motor.force,motor.flow,site.local(tower.body.att.q.apply(X)),
+                    site.local(tower.body.att.q.apply(Y)),
+                    site.local(windAt(p,f.world(),f.options.wind)),true};
+        }
+        // The exact ignition knot has zero thrust. Locate its source at
+        // the centroid of the first flowing sample without adding energy.
+        const auto t=std::max(dt,f.met());
+        const double p=r.air.pressure/101325.;
+        const auto low=pulse(EscapeMotor::Low,t,p).flow;
+        const auto high=4.*pulse(EscapeMotor::High,t,p).flow;
+        const auto side=pulse(EscapeMotor::Pitch,t-data::pitch_times_es[0],p).flow;
+        const auto offset=low+high+side>0.?
+            (Z*(46.35*low+39.59*high+51.15*side)-X*(.572*side))/(low+high+side):Z*46.35;
+        const auto nozzle=f.primary.s.r+f.primary.att.q.apply(offset-r.mass.centre);
+        return {f.tick-f.launched,site.local(nozzle)-Z*(data::radius+data::deck),
+                r.engine.thrust,r.engine.totalFlow(),site.local(f.primary.att.q.apply(X)),
+                site.local(f.primary.att.q.apply(Y)),site.local(r.wind),false};
+    }
     // Single effective exit plane. Booster pair symmetric, core and upper
     // nozzles offset along the body axis relative to the stack datum.
     const auto& engine=r.engine;
@@ -39,7 +67,10 @@ void Live::sampleSound() {
     const Flight& f=flight;
     if (f.grounded()) return;
     const Tick age=f.tick-f.launched;
-    if (age%5!=0) return;
+    // Also retain the first rising edge of each abort motor group.
+    const auto split=f.detached[ES].released;
+    const bool first=f.escape.active() && (age==1 || (split>=0 && f.tick==split+1));
+    if (age%5!=0 && !first) return;
     while (!soundPath.empty() && soundPath.front().age<age-ticks(20))
         soundPath.pop_front();
     if (f.primary.s.r.length()>data::radius+86000.) return;

@@ -46,6 +46,21 @@ int main(){
     check(1);
     TEST(pose[SI_S_DELAY]>.124 && pose[SI_S_DELAY]<.126);
     TEST(pose[SI_S_PAN]<0);
+    // A held launcher vents below a rising escape source. The first
+    // flowing sample follows the zero-force ignition knot by one tick.
+    in[SI_E_RESTRAINED]=1;
+    row[3]=4200;row[4]=row[5]=0;
+    row[6]=1;row[9]=4201;row[10]=1033042;row[11]=579254;
+    in[SI_E_MET]=.05;in[SI_E_TIME]=53.05;
+    check(2);
+    TEST(pose[SI_S_DELAY]>.024 && pose[SI_S_DELAY]<.026);
+    TEST(pose[SI_S_BLAST]>0 && pose[SI_S_JET]>0);
+    in[SI_E_MET]=3;in[SI_E_TIME]=56;
+    check(2);
+    TEST(pose[SI_S_VENT]>0 && pose[SI_S_RESTRAINED]==1.);
+    in[SI_E_RESTRAINED]=0;
+    row[3]=0;row[4]=10000000;row[5]=4000000;
+    row[9]=0;
     in[SI_E_EYE]=0;in[SI_E_EYE+1]=0;in[SI_E_EYE+2]=0;
     // Constant receding source along the launch plane. Sound heard at 1s
     // is from x = v * c/(v+c), not the current x or the pad.

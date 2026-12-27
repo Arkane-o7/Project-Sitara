@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Moving jets, microphone paths and twilight
+
+Q02, Q03, Q04, Q06, Q08, Q09, Q11, Q16, Q20, Q22, Q24, Q34, Q36, Q37, Q39 and Q40. All 13 outlets follow the live bodies. Corrected the silent upper pulse, interrupted wake, shadowed shroud and a subsequent overexposure. Logged 845 effect samples per tier. Native 75/75, WASM 74/74, matching abort tapes and 35 live states in both Mac profiles. Four Chrome layouts, Mac sound, browser worklets, replay and the ordinary launch regression passed. Particle brightness and acoustic levels remain estimates. [Verification](documentation/m2-escape-light.md).
+
 ## 2026-12-27 · M2 · Moving escape lattice and revised flight references
 
 Q02, Q03, Q04, Q06, Q08, Q09, Q11, Q19, Q22, Q24, Q34, Q36, Q37, Q39 and Q40. Corrected 50.02° to 31° after H05 and H07, added the pitch outlet, two dampers per fin and moving pressure area. Found hatch, hinge and bore interferences and corrected the feet. Both resolutions passed 91 angles, 46 live positions and 845 wing poses. Native 75/75, WASM 74/74, three identical flight logs and all eight starts. Mac High and Low matched 35 live states and 119 events, before the final internal seat change. Corrected exports and Chrome four-profile escape pass. Chrome return, rescue, descent, wings, daylight and radio passed. Mac repeat, exhaust, audio placement and shadow visibility remain open. [Verification](documentation/m2-grids.md).

@@ -6,7 +6,7 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises'
 const out=process.env.ART??'../artifacts/replay/web'
 const base=process.env.BASE??'http://127.0.0.1:4173'
 const ue=process.env.UE??'../artifacts/ue'
-const browser=await chromium.launch({channel:'chrome',headless:true})
+const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
 try {
  await mkdir(out,{recursive:true})
  for(const [tag,q,width,height] of [['gpu','',1280,720],['gl','&quality=low&backend=gl',1366,768],['touch','&quality=low',393,852]]){
@@ -94,7 +94,7 @@ try {
   const previous=[...new Set(relevant.map(e=>Number(e.tick)).filter(t=>t<178000))].reverse()
   // Both independent continuous mission fixtures use this current mass model.
   const coast=Number(original.state.quietTick)
-  assert.equal(coast,65638)
+  assert.equal(coast,65793)
   assert.deepEqual(['service-cutoff','coast-test','eclipse-entry','eclipse-exit','orbit-certified']
     .map(key=>Number(relevant.find(e=>e.kind===key).tick)),[coast,coast,71003,114297,176595])
   assert.ok(previous.indexOf(coast)>=3)
@@ -174,7 +174,9 @@ try {
   assert.match(await page.locator('#testFlight').textContent(),/7\.7°.*680/)
   assert.ok(high.state.altitude>400000 && high.state.perigee<0)
   await click('#log')
-  assert.match(await page.locator('#body').innerText(),/421.444 km/)
+  assert.equal(high.state.tick,'14800')
+  assert.ok(Math.abs(high.state.altitude-427089.660532)<.001)
+  assert.match(await page.locator('#body').innerText(),/427\.090 km[\s\S]*-3186\.930 km[\s\S]*435\.647 km/)
   await capture('report')
   assert.deepEqual(errors,[])
   await writeFile(out+'/'+tag+'.json',JSON.stringify(records))

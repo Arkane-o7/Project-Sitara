@@ -162,7 +162,7 @@ struct si_synth {
         const double outside=level[SI_BUS_AIR];
         if (outside && p[SI_S_VENT]>0) {
             const double v=t-p[SI_S_VENT_DELAY];
-            const double shut=age<0?1.:1.-gate((age-p[SI_S_VENT_DELAY])*6.);
+            const double shut=age<0 || p[SI_S_RESTRAINED]>.5?1.:1.-gate((age-p[SI_S_VENT_DELAY])*6.);
             const double hiss=noise(v,1943,seed+43)+noise(v,8100,seed+39)*.7;
             s.pan(outside*.046*shut*p[SI_S_VENT]*hiss*(.85+.14*sine(.33,v)),p[SI_S_VENT_PAN]);
         }
@@ -218,7 +218,7 @@ struct si_synth {
             if (blend>0) {
                 const double f=1./blend--;
                 for (int k=0;k<SI_MIX_SIZE;k++) {
-                    if (k==SI_S_CUE || k==SI_S_SWITCH || k==SI_S_CABIN || k==SI_S_DELAY ||
+                    if (k==SI_S_CUE || k==SI_S_SWITCH || k==SI_S_CABIN || k==SI_S_RESTRAINED || k==SI_S_DELAY ||
                         k==SI_S_SEED) p[k]=target[k];
                     else p[k]+=(target[k]-p[k])*f;
                 }

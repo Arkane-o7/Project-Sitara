@@ -1,4 +1,5 @@
 #include "SitaraMode.h"
+#include "sitara/plume.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Dom/JsonObject.h"
@@ -150,10 +151,22 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
     // downward skylight and reflected earthshine from the direct beam.
     Light(0,(-Sun).Rotation(),FLinearColor(1,.955-.4*Redden,.89-.62*Redden),Visible?5.2f:0.f);
     Light(1,FRotator(-19,38,0),FLinearColor(1,.734,.494),Local*(3.42-1.7*Day));
-    Light(2,(-VehicleUp+FVector(-.49,-.62,0)).Rotation(),FLinearColor(.43,.63,1.),
-          (.16+Air*(.55+1.35*Day)));
-    Light(3,(VehicleUp+FVector(.14,.34,0)).Rotation(),FLinearColor(.54,.71,1.),
-           .16+.30*Local+Day*.81);
+    // Two broad sectors of sky and ground reflection. At dawn the
+    // direct solar lamp is still off. Weight the indirect pair toward
+    // the bright horizon as exposure adapts outside the floodlit pad.
+    const double Dusk=si_twilight(SolarAngle)*Air*(1.-Local);
+    const FVector EastSky=(Sun-VehicleUp*SolarAngle).GetSafeNormal();
+    const FVector Cross=FVector::CrossProduct(VehicleUp,EastSky);
+    const auto Dome=FMath::Lerp(VehicleUp+FVector(.49,.62,0),
+        VehicleUp*.61+EastSky*.65+Cross*.79,FMath::Min(1.,1.6*Dusk));
+    const auto Bounce=FMath::Lerp(-VehicleUp-FVector(.14,.34,0),
+        -VehicleUp*.33-EastSky*.89+Cross*.48,FMath::Min(1.,1.6*Dusk));
+    // Normalise the overlap of both broad sectors near the horizon.
+    const double Response=1.-.655*FMath::Min(1.,1.6*Dusk);
+    Light(2,(-Dome).Rotation(),FLinearColor(.43,.63,1.),
+          Response*(.16+Air*(.55+1.35*Day)+.88*Dusk));
+    Light(3,(-Bounce).Rotation(),FLinearColor(.54,.71,1.),
+           Response*(.16+.30*Local+Day*.81+.61*Dusk));
 }
 
 // Repeatable photometric and geographical review views. Only the camera is

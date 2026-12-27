@@ -1638,6 +1638,24 @@
     "reviewed": "2026-12-27"
   },
   {
+    "id": "A35",
+    "publisher": "U.S. Naval Observatory",
+    "title": "Rise, Set, and Twilight Definitions",
+    "url": "https://aa.usno.navy.mil/faq/RST_defs",
+    "supports": "Geometric civil, nautical and astronomical twilight boundaries at sea level.",
+    "limit": "Ideal horizon and weather. No site-specific visibility or surface illumination.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A36",
+    "publisher": "Patat et al., Astronomy & Astrophysics",
+    "title": "UBVRI twilight sky brightness at ESO-Paranal",
+    "url": "https://arxiv.org/pdf/astro-ph/0604128#page=4",
+    "supports": "Table 1 V-band coefficients and page 5 fit interval for the relative twilight exposure curve.",
+    "limit": "Zenith data from Paranal at solar depression 5° to 15°. Photographic response and regional application are illustrative.",
+    "reviewed": "2026-12-27"
+  },
+  {
     "id": "G89",
     "publisher": "Ministry of Shipping",
     "title": "Oyster Rock lighthouse site sheet",

@@ -38,6 +38,8 @@ int main() {
         return std::vector<float>(si_plume_vertices(f),p);
     };
     auto count=[&](int type){return si_plume_count(f,type);};
+    CHECK(si_twilight(-.15)>0. && si_twilight(-.15)<si_twilight(-.115));
+    CHECK(si_twilight(-.5)==0. && si_twilight(.03)==0.);
     const auto before=sample(50,-1,0);
     CHECK(count(SI_MIST)>0 && int(before.size())==count(SI_MIST)*4*SI_FX_STRIDE);
     CHECK(si_plume_lamp(f)==0 && before!=sample(52,-1,0));
@@ -65,6 +67,50 @@ int main() {
         CHECK(count(SI_WATER)==0 && count(SI_STEAM)==0 && count(SI_MIST)>0);
         CHECK(count(SI_BURN)==0 && count(SI_EJECTION)==0 && si_plume_lamp(f)==0.);
     }
+    // A held carrier cannot light its booster engines. The thirteen moving
+    // escape outlets still emit individually, even after the shroud departs.
+    for(int i=0;i<13;i++){
+        auto* jet=s+SI_FX_ESCAPE+7*i;
+        jet[0]=i;jet[1]=60.;jet[2]=70.;jet[3]=1.;jet[6]=i==12?7300.:210000.;
+        const auto stream=sample(61.,1.,64);
+        CHECK(count(SI_BURN)>0 && count(SI_HALO)>0 && !count(SI_EJECTION));
+        const auto glow=si_plume_spill(f)+4*(i==12?2:i%4);
+        CHECK(glow[0]>i && glow[1]==60. && glow[2]==70. && glow[3]>0.);
+        CHECK(stream.size()>sample(61.,1.,64,1).size());
+        CHECK(stream==sample(61.,1.,64));
+        jet[3]=-1.;
+        CHECK(stream!=sample(61.,1.,64) && glow[0]<i);
+        jet[6]=0;
+        sample(61.,1.,64);
+        CHECK(!count(SI_BURN) && !count(SI_HALO) && glow[3]==0.);
+    }
+    // The same rotatable exit is present in ordinary high-altitude jettison.
+    s[SI_FX_RESTRAINED]=0;
+    s[SI_FX_ESCAPE+8*7+6]=215000.;
+    sample(266.,206.,4,0,0.);
+    CHECK(count(SI_BURN)>0 && !count(SI_EXHAUST));
+    s[SI_FX_ESCAPE+8*7+6]=0.;
+    s[SI_FX_RESTRAINED]=1;
+    s[SI_FX_SAMPLES]=3;
+    for(int i=0;i<3;++i) {
+        auto* path=s+SI_FX_PATH+i*SI_FX_STEP;
+        path[0]=5*i;path[3]=4000.+800.*i;path[4]=i==1?700000.:0.;
+        path[6]=path[10]=10000.;path[12]=-500.;
+    }
+    const auto trail=sample(62.,2.,0);
+    CHECK(count(SI_EXHAUST)>0 && !count(SI_BURN));
+    s[SI_FX_PATH+SI_FX_STEP+12]=400.;
+    CHECK(trail!=sample(62.,2.,0));
+    s[SI_FX_PATH+SI_FX_STEP+12]=-500.;
+    CHECK(trail==sample(62.,2.,0));
+    s[SI_FX_PATH+SI_FX_STEP+6]=8000.;
+    s[SI_FX_PATH+SI_FX_STEP+8]=6000.;
+    CHECK(trail!=sample(62.,2.,0));
+    sample(85.,25.,0);
+    CHECK(!count(SI_EXHAUST));
+    s[SI_FX_SAMPLES]=84;
+    CHECK(si_plume_render(f,62.,2.,101100.,1,0,0)<0);
+    s[SI_FX_SAMPLES]=0;
     s[SI_FX_RESTRAINED]=0;
     s[66]=s[67]=1800;
     CHECK(sample(61.4,1.4,3)==lit);

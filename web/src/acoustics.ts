@@ -9,7 +9,7 @@ export interface EarLibrary {
 
 // SI_MIX_SIZE and SI_LEVELS in sitara/audio.h. The worklet and offline
 // render share a single parameter packet, independent of the browser clock.
-export const fields=27, buses=10
+export const fields=28, buses=10
 export const defaults=[.74,1,1,.84,1,.82,.88,0,0,0]
 export function listener(lib:EarLibrary){
   const p=lib._si_ear_buffer(),i=p>>3
@@ -33,7 +33,8 @@ export function listener(lib:EarLibrary){
     buffer[i+14]=f.dynamic
     buffer[i+15]=f.soundTime
     buffer[i+16]=f.soundCue
-    buffer.set(path,i+17)
+    buffer[i+17]=f.parts[0].restrained?1:0
+    buffer.set(path,i+18)
     if(!lib._si_listen(p,path.length/6,q))throw Error('No acoustic solution at tick '+f.tick)
     for(let k=0;k<fields;k++)params[k]=buffer[j+k]
     return params

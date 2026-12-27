@@ -704,6 +704,28 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         motor("lowN",EscapeMotor::Low,0.);
         motor("highEachN",EscapeMotor::High,0.);
         motor("pitchN",EscapeMotor::Pitch,data::pitch_times_es[0]);
+        // Keep the plume in the atmosphere where it was emitted. Matching
+        // the acoustic clock avoids separate seek, pause or recycle logic.
+        // Tick, source cm, mass g/s, free flag, two body axes x 1e4,
+        // then wind at emission in cm/s. All vectors are launch ENU.
+        j.key("trail");s+='[';
+        const auto emission=[&](const AcousticSample& a) {
+            if(s.back()!='[')s+=',';
+            j.value(a.age);
+            auto vec=[&](Vec3 v) {
+                for(double d:{v.x,v.y,v.z}) {s+=',';j.value(std::llround(d));}
+            };
+            vec(a.source*100.);
+            s+=',';j.value(std::llround(a.flow*1000.));
+            s+=',';j.value(int(a.free));
+            vec(a.side*10000.);vec(a.forward*10000.);vec(a.wind*100.);
+        };
+        if(e.active() && f.met()<42.) {
+            for(const auto& a:state.soundPath)emission(a);
+            if(state.soundPath.empty() || state.soundPath.back().age!=f.tick-f.launched)
+                emission(AcousticSample::from(f,r));
+        }
+        s+=']';
         s+='}';
     }
     const auto& h=f.habitat;
@@ -999,7 +1021,8 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         }
     };
     for (const auto& sample:state.soundPath) acoustic(sample);
-    if (!f.grounded() && (f.tick-f.launched)%5!=0 && r.air.rho>0 && r.air.sound>0)
+    if (!f.grounded() && (f.tick-f.launched)%5!=0 && r.air.rho>0 && r.air.sound>0 &&
+        (state.soundPath.empty() || state.soundPath.back().age!=f.tick-f.launched))
         acoustic(AcousticSample::from(f,r));
     s+=']';
     j.put("wind",r.wind); j.put("rho",r.air.rho); j.put("pressure",r.air.pressure);

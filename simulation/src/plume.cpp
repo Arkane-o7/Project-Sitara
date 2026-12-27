@@ -33,6 +33,7 @@ constexpr Vec3 emission{1.,.79,.51};
 
 struct si_plume {
     std::array<double,SI_FX_INPUT> state{},last{};
+    std::array<double,16> spill{};
     bool ready=false,changed=true;
     std::array<Card,SI_FX_LIMIT> sprites{};
     std::array<float,SI_FX_LIMIT*4*SI_FX_STRIDE> vertices{};
@@ -261,13 +262,139 @@ struct si_plume {
             }
         }
     }
+    void escapeJets(){
+        // Reference profiles in research/escape.md. The four HEMs are
+        // independent. Each LEM or CJM group shares a total axial force.
+        // Normalise the force by that same group's reference axial load.
+        constexpr double nominal[]={260700.,875100.,732400.,8500.};
+        constexpr double lip[]={.306,.242,.144,.082};
+        constexpr double length[]={11.2,10.7,9.6,2.05};
+        const double expansion=1.-std::clamp(std::sqrt(pressure/101325.),0.,1.);
+        for(int i=0;i<13;++i) {
+            const int slot=SI_FX_ESCAPE+7*i, group=i/4;
+            const double force=state[slot+6];
+            if(!(force>0.))continue;
+            const auto outlet=point(slot),axis=point(slot+3).unit();
+            if(axis.dot(axis)<.99) continue;
+            const double power=std::sqrt(std::min(force/nominal[group],1.6));
+            const double phase=world*34.+i*5.4;
+            const double reach=length[group]*power*(1.+.05*std::cos(phase));
+            auto side=axis.cross(front);
+            const double across=side.length();
+            side=across<.01?right:side.unit();
+            const auto along=side.cross(front).unit();
+            // Four light slots. Merge simultaneous plumes along the same
+            // meridian, following the hot axis a short way beyond the lip.
+            auto* lampSlot=spill.data()+4*(i==12?2:i%4);
+            const auto pos=outlet+axis*(reach*.22);
+            const double cd=(group==3?22.:group==0?635.:480.)*power*power;
+            const double weight=cd/(cd+lampSlot[3]);
+            lampSlot[0]+=(pos.x-lampSlot[0])*weight;
+            lampSlot[1]+=(pos.y-lampSlot[1])*weight;
+            lampSlot[2]+=(pos.z-lampSlot[2])*weight;
+            lampSlot[3]+=cd;
+            const int n=low?10:18;
+            for(int k=0;k<n;++k){
+                const double u=(k+.40)/n,d=reach*u;
+                const double shear=1.+.083*std::sin(phase-u*38.);
+                const auto p=outlet+axis*d;
+                const double core=(lip[group]+(.05+.235*expansion)*d)*shear;
+                const double strength=power*shear*(1.-smooth(.34,1.,u))*std::exp(-expansion*3.*u);
+                const auto spread=along*(reach*1.54/n*across+core*std::abs(axis.dot(front)));
+                const auto hot=emission*(15.*(1.-u))+amber*(5.3*u);
+                card(SI_BURN,p,side*(core*1.32),spread,hot*strength,.97*strength,12+k%2);
+                if(k%2==0) {
+                    card(SI_HALO,p,side*(core*2.5),spread*1.87,amber*(4.5*strength),.56*strength,13);
+                    cloud(SI_HALO,p,core*(4.2+u),u+phase,amber*(5.4*strength),.22*strength,14);
+                }
+                // Entrained particles closely follow each inclined plume.
+                // The older smoke below follows recorded emission positions.
+                if(k%2==1 && pressure>700. && group!=3) {
+                    const auto end=p+axis*(.38*reach*u);
+                    const double f=power*smooth(.36,.92,u)*(1.-expansion);
+                    cloud(SI_EXHAUST,end,core*(2.2+u*1.45),phase*.062+u,
+                          white*.35+amber*(1.3*strength),.66*f,(i+k)%12);
+                }
+            }
+        }
+    }
+    void wake(){
+        // Use original emission points and attitudes even when the camera
+        // follows a different vehicle. A sub-tick always has the same seed.
+        const int count=int(state[SI_FX_SAMPLES]);
+        const int hz=low?1:2;
+        for(int i=1;i<count;++i) {
+            const int a=SI_FX_PATH+SI_FX_STEP*(i-1),b=a+SI_FX_STEP;
+            const double ticks=state[b]-state[a];
+            if(ticks<=0. || ticks>5. || (state[a+4]<=0. && state[b+4]<=0.))continue;
+            const int samples=int(ticks*hz);
+            if(!samples)continue;
+            const bool free=state[b+5]>.5;
+            // Approximate the swept volume of gas between samples. Fast
+            // flight must not leave unconnected spheres on the lower tier.
+            const auto span=(point(b+1)-point(a+1))*(.01/samples);
+            const auto projected=span-front*front.dot(span);
+            const double travel=projected.length();
+            const auto vertical=travel>.1?projected.unit():up;
+            const auto horizontal=front.cross(vertical).unit();
+            for(int j=0;j<samples;++j){
+                const double u=(j+.5)/samples,tick=state[a]+ticks*u;
+                const double elapsed=age-tick*.05;
+                if(elapsed<=0. || elapsed>=17.) continue;
+                const double flow=(state[a+4]*(1.-u)+state[b+4]*u)*.001;
+                if(flow<=0.)continue;
+                const double strength=std::sqrt(std::min(1.15,flow/600.));
+                const auto lerp=[&](int offset){return point(a+offset)*(1.-u)+point(b+offset)*u;};
+                const auto source=pad+lerp(1)*.01;
+                const auto east=lerp(6).unit(),north=lerp(9).unit();
+                const auto normal=east.cross(north).unit();
+                const auto current=lerp(12)*.01;
+                const uint32_t id=uint32_t(tick*hz);
+                Stream random{seed+id*5231u};
+                const double widen=1.-std::exp(-elapsed*4.4);
+                const double radius=(4.8+6.4*widen+1.23*elapsed)*(.73+.27*strength);
+                const double roll=random.signedUnit()*.58+elapsed*.22;
+                const auto eddy=Vec3{random.signedUnit(),random.signedUnit(),random.signedUnit()}*(radius*.31);
+                // Short momentum carry followed by local advection. Preserve
+                // four diverging lobes as the jettison jets pass the capsule.
+                const auto radial=id%2==0?east:north;
+                const auto centre=source+current*elapsed+eddy+Z*(.74*elapsed)
+                    -normal*((free?7.:9.)+(free?12.:16.)*widen);
+                const double envelope=smooth(.003,.106,elapsed)*(1.-smooth(6.,17.,elapsed));
+                const double lit=std::exp(-elapsed*6.);
+                const auto colour=white*(.24+.16*random.next())+amber*(1.33*lit);
+                const double alpha=strength*envelope*(low?.89:.63)/(1.+.15*elapsed);
+                const double size=radius*(.96+.48*random.next());
+                const int tile=random.sprite();
+                const auto side=(horizontal*std::cos(roll)+vertical*std::sin(roll))*size;
+                const auto along=(vertical*std::cos(roll)-horizontal*std::sin(roll))*(size+travel*1.12);
+                if(free){
+                    const auto offset=radial*(7.+9.5*widen);
+                    // Split emission into two lobes. Their column density
+                    // falls with projected area, especially near apogee
+                    // where the carrier leaves many samples in one place.
+                    const double area=4.8*4.8/(radius*radius);
+                    const double density=alpha*area*(low?.33:.235);
+                    card(SI_EXHAUST,centre-offset,side,along,colour,density,tile);
+                    card(SI_EXHAUST,centre+offset,side,along,colour,density,random.sprite());
+                }else{
+                    const double distance=(id%4<2?-1.:1.)*(2.7+1.6*widen);
+                    card(SI_EXHAUST,centre+radial*distance,side,along,colour,alpha,tile);
+                }
+            }
+        }
+    }
     int build(){
-        total=0;lamp=0;std::fill_n(counts,SI_CHANNELS,0);
+        total=0;lamp=0;spill.fill(0.);std::fill_n(counts,SI_CHANNELS,0);
         right=point(SI_FX_RIGHT);up=point(SI_FX_UP);front=up.cross(right);
         pad=point(SI_FX_PAD);wind=point(SI_FX_WIND);down=point(SI_FX_AXIS);
         const bool restrained=state[SI_FX_RESTRAINED]>.5;
         vent(restrained);
         if(age>=0 && !restrained){water();deflection();jets();ejectors();}
+        if(age>=0) {
+            escapeJets();
+            if(restrained)wake();
+        }
         if (total>SI_FX_LIMIT)return -1;
         std::sort(sprites.begin(),sprites.begin()+total,[](const Card& a,const Card& b){
             return a.depth==b.depth?a.order<b.order:a.depth>b.depth;
@@ -290,6 +417,14 @@ struct si_plume {
 };
 
 extern "C" {
+double si_twilight(double solarSine) {
+    // A36, Patat et al. Table 1, V-band zenith fit only for depression
+    // 5 to 15 degrees. Exposure rolloff and adaptation are art direction.
+    const double d=-std::asin(std::clamp(solarSine,-1.,1.))*180./3.141592653589793;
+    const double x=std::clamp(d-5.,0.,10.);
+    const double mag=11.84+x*(1.518-.057*x);
+    return std::pow(10.,-.061*(mag-16.4))*smooth(1.,5.,d)*(1.-smooth(11.,15.,d));
+}
 si_plume* si_plume_new(){return new(std::nothrow) si_plume;}
 void si_plume_free(si_plume* scene){delete scene;}
 double* si_plume_input(si_plume* scene){return scene?scene->state.data():nullptr;}
@@ -298,11 +433,18 @@ int si_plume_count(const si_plume* scene,int channel){
     return scene && channel>=0 && channel<SI_CHANNELS ? scene->counts[channel]:0;
 }
 int si_plume_changed(const si_plume* scene){return scene && scene->changed;}
+const double* si_plume_spill(const si_plume* scene){return scene?scene->spill.data():nullptr;}
 double si_plume_lamp(const si_plume* scene){return scene?scene->lamp:0.;}
 int si_plume_render(si_plume* scene,double world,double age,double pressure,uint32_t seed,uint32_t fire,int low){
     if(!scene || !std::isfinite(world) || world<0 || world>1.e8 || !std::isfinite(age) ||
        !std::isfinite(pressure) || pressure<0 || age>world+.001) return -1;
     for(double x:scene->state)if(!std::isfinite(x) || std::abs(x)>1.e10)return -1;
+    const double samples=scene->state[SI_FX_SAMPLES];
+    if(samples<0 || samples>83 || samples!=std::floor(samples))return -1;
+    for(int i=0;i<int(samples);++i) {
+        const double tick=scene->state[SI_FX_PATH+SI_FX_STEP*i];
+        if(tick<0 || tick>1.e9)return -1;
+    }
     // Multiple video frames may share a fixed tick. Camera and socket
     // movement during pause must still invalidate the sorted geometry.
     scene->changed=!(scene->ready && scene->world==world && scene->age==age &&
