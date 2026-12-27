@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · One short flight and a shared return panel
+
+Q04, Q05, Q06, Q07, Q09, Q16, Q19, Q20, Q22, Q24, Q28, Q37 and Q40. The isolated pilot reached the ship using 21 accepted commands. All 20 critical event stops returned 1×. Orbit, entry, sea and recovered restores reproduced the 154 events. Three shared panel checks passed. The nominal test ran through the early duties only. Complete cross-runtime tests and player-facing controls are open. [Verification](documentation/m2-throughflight.md).
+
 ## 2026-12-27 · M2 · Three occupants out of the supported capsule
 
 Q04, Q05, Q06, Q07, Q09, Q16, Q19, Q20, Q22, Q24, Q28, Q37 and Q40. One isolated native pilot carried the short launch through water entry, recovery, pressure equalization and three handovers. The deck load fell from 46.34 to 43.85 kN. A second order worked without cabin power. All four egress cases passed with restore. The C++ gas checks and pack validation passed. Full flights, both rebuilt clients and animation remain open. [Verification](documentation/m2-egress.md).

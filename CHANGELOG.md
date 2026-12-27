@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a live mission driver with restorable bookmarks and shared guidance, readings and commands from return planning to crew recovery. [Review](documentation/m2-throughflight.md).
+
 - Manual hatch pressure relief, real restraint state and the individual assisted handover now lead to a terminal crew receipt in the flight core. [Review](documentation/m2-egress.md).
 
 - Bring a drifting module through the stern, ease or resume hauling, secure it in a fixture and watch support replace buoyancy as the well drains. [Review](documentation/m2-well.md).

@@ -29,7 +29,7 @@ add_custom_command(OUTPUT "${pack}" VERBATIM
     "${inputs}/parachutes.json" "${inputs}/water.json" "${inputs}/recovery.json" "${inputs}/well.json")
 add_library(sitara STATIC src/orbit.cpp src/mechanics.cpp src/air.cpp src/flight.cpp src/pointing.cpp src/duties.cpp src/return.cpp src/entry.cpp src/rig.cpp src/suspension.cpp src/parachutes.cpp src/forecast.cpp src/shore.cpp src/arrival.cpp "${shore}"
   src/opportunity.cpp src/station.cpp src/beacon.cpp src/boat.cpp src/search.cpp src/swimmer.cpp src/tow.cpp src/winch.cpp src/well.cpp src/egress.cpp src/elevation.cpp "${elevation}" src/waves.cpp src/hull.cpp src/heave.cpp src/splash.cpp src/adrift.cpp
-  src/session.cpp src/network.cpp src/habitat.cpp src/control.cpp src/recorder.cpp src/serialization.cpp src/api.cpp src/access.cpp src/section.cpp src/plume.cpp src/acoustics.cpp src/mixer.cpp "${pack}")
+  src/session.cpp src/network.cpp src/habitat.cpp src/control.cpp src/recorder.cpp src/return_desk.cpp src/recovery_desk.cpp src/serialization.cpp src/api.cpp src/access.cpp src/section.cpp src/plume.cpp src/acoustics.cpp src/mixer.cpp "${pack}")
 target_include_directories(sitara PUBLIC include "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_compile_features(sitara PUBLIC cxx_std_20)
 set_target_properties(sitara PROPERTIES CXX_EXTENSIONS OFF)
@@ -163,6 +163,9 @@ if(BUILD_TESTING)
   add_executable(entry_test tests/entry.cpp)
   target_link_libraries(entry_test PRIVATE sitara)
   add_test(NAME crew_aerodynamics COMMAND entry_test)
+  add_test(NAME return_desk COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/return_desk.py" --native $<TARGET_FILE:pilot>)
+  add_test(NAME short_mission COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/mission.py"
+    --native $<TARGET_FILE:pilot> --exercise)
   add_executable(egress tests/egress.cpp)
   target_link_libraries(egress PRIVATE sitara)
   add_test(NAME transfer_air COMMAND egress)

@@ -1,0 +1,138 @@
+#include "return_desk.hpp"
+
+namespace sitara {
+namespace {
+void planning(ReturnDesk& d,const Flight& f) {
+    const auto& w=f.schedule;
+    const auto& h=f.home;
+    const auto& a=f.habitat;
+    const bool pending=w.pending();
+    if(!pending && h.armed<0) {
+        d.describe(w.missed>=0?"Window missed":"Return to Earth",
+            !a.powered?"Restore cabin power to calculate a return.":
+            a.warnings?"Review cabin warnings before authorizing a timed burn.":
+            "Plan a landing near day three or look for an earlier pass. Approval is a separate step.",
+            !a.powered || a.warnings);
+        d.show("Mission time",f.met(),"clock");
+        d.show("Service fuel",f.stores[SM],"kg",1);
+        d.show("Crew fuel",f.stores[CM],"kg",1);
+        d.show("Cabin battery",100*a.cabinJ/data::cabin_energy,"%",1);
+        d.show("Drinking water",a.water,"kg",2);
+        d.show("Power reserve",100*a.charge(),"%",1);
+        d.order("Plan day three",SI_WINDOW,1,a.powered);
+        d.order("Find earlier pass",SI_WINDOW,2,a.powered);
+        d.order("Aim for manual burn",SI_RETURN,1,a.powered && f.stores[SM]>data::return_margin);
+        return;
+    }
+    const auto& p=pending && h.armed<0?w.plan:h.plan;
+    const auto& hit=p.arrival;
+    const bool land=hit.site.chart.kind!=SurfaceKind::Ocean;
+    if(pending) {
+        if(w.consent<0) {
+            d.describe(w.early?"Early return estimate":"Day three estimate",
+                !f.canApprove()?"Check cabin power, warnings, time to prepare and the propellant margin.":
+                w.sun<0?"Night splashdown expected. Approval sends the ship and schedules the burn.":
+                "Daylight expected. Approval sends the ship and schedules the burn.",!f.canApprove());
+            d.order("Approve timed return",SI_WINDOW,3,f.canApprove(),true);
+        } else {
+            d.describe(h.armed<0?"Burn scheduled":"Turning for return",
+                h.armed<0?"The crew can continue orbital duties. The clock slows before the automatic turn.":
+                f.steering.locked>=0?"Retrograde lock. The landing estimate is checked again at ignition.":
+                "Acquire retrograde lock before ignition. Missing the window cancels the burn.");
+        }
+        d.order("Cancel window",SI_WINDOW,0);
+        d.show("To ignition",seconds(w.plan.at-f.tick),"clock");
+        d.show("To landing",w.when-f.world(),"clock");
+    } else {
+        d.describe(f.canCommit()?"Retrograde lock":"Turning retrograde",
+            land?"Land impact predicted. A water recovery needs another burn time.":
+            hit.site.chart.nearShore?"Near the coast. Verify the surface and ship range before burning.":
+            "Manual ignition bypasses the timed return. A recovery ship may be out of reach.",true);
+        d.order("Ignite for return",SI_RETURN,2,f.canCommit(),true);
+        d.order("Cancel and drift",SI_RETURN,0);
+        d.show("Pointing error",f.aimError().angle.length()/rad,"deg",2);
+        d.show("Service fuel",f.stores[SM],"kg",1);
+    }
+    d.show("Est. latitude",hit.site.lat/rad,"lat",3,hit.valid());
+    d.show("Est. longitude",hit.site.lon/rad,"lon",3,hit.valid());
+    d.show("Burn length",p.burn,"s",1,p.valid);
+    d.show("Fuel required",p.mainKg,"kg",1,p.valid);
+}
+
+void flightPath(ReturnDesk& d,const Flight& f,const Readings& r) {
+    const auto& h=f.home;
+    if(f.phase==Phase::Deboost || f.phase==Phase::Return || f.phase==Phase::Approach) {
+        const bool firing=f.phase==Phase::Deboost, coupled=f.phase!=Phase::Approach;
+        d.describe(firing?"Return burn":coupled?"Descending coast":"Crew module free",
+            firing?"The service engines lower perigee. Cutoff depends on the measured orbit.":
+            coupled?"Separation is automatic. An early release is available inside the altitude gate.":
+            "Cabin battery in use. The capsule is turning its shield into the flow.");
+        d.show("Altitude",r.height*.001,"km",2);
+        d.show("Vertical speed",r.radial,"m/s",1);
+        d.show("Perigee",r.orbit.periapsis*.001,"km",2);
+        d.show("Burn change",h.dv,"m/s",1);
+        d.show(coupled?"Service fuel":"Crew fuel",f.stores[coupled?SM:CM],"kg",1);
+        if(firing) d.show("Thrust",r.engine.thrust,"N");
+        else if(coupled) {
+            d.show("Auto release",data::service_drop*.001,"km",1);
+            d.order("Separate early",SI_RETURN,3,f.canSeparate(),true);
+        } else d.show("Entry level",data::entry_level*.001,"km",1);
+    } else if(f.phase==Phase::Entry) {
+        const auto& e=f.entry;
+        d.describe(e.blackout?"Entry blackout":"Atmospheric entry",
+            e.blackout?"Radio unavailable. A larger bank turns lift away from vertical.":
+            f.canBank()?"At zero bank lift points up. Roll to steer or let the crew hold the current bank.":
+            "Watch the cover release. The backup becomes available at low speed and pressure.",e.blackout);
+        d.show("Altitude",r.height*.001,"km",2);
+        d.show("Air speed",r.relative.length(),"m/s",1);
+        d.show("Heat flux",e.loads.heat*.001,"kW/m²",1);
+        d.show("Shield margin",e.shield.left()*100,"%",1);
+        d.show("Proper load",r.proper/g0,"g",2);
+        d.show("Bank demand",e.bank/rad,"deg",1);
+        if(f.canBank()) d.dial("Request bank",SI_BANK,e.bank/rad,-90,90,5,true);
+        d.order("Release cover",SI_BACKUP,1,f.canDeploy(1),true);
+    } else {
+        const auto& rig=f.rig;
+        const bool settled=rig.settled>=0;
+        const bool partial=settled && rig.openCount()<3;
+        d.describe(settled?"Under main canopies":f.phase==Phase::Drogue?"Drogue descent":
+                   f.phase==Phase::Cover?"Cover separation":"Extracting mains",
+            partial?"Fewer than three mains. Check the descent rate and prepare for impact.":
+            settled?"Watch the wind drift and vertical speed. Flotation arms on water contact.":
+            "Automatic sequence active. Pilot chutes extract the mains after the drogues slow the capsule.",partial);
+        d.show("Clearance",f.approachHeight(),"m",1);
+        d.show("Vertical speed",r.radial,"m/s",1);
+        d.show("Air speed",r.relative.length(),"m/s",1);
+        d.show("Mains open",rig.openCount(),"/ 3");
+        d.show("Peak tension",rig.peakTension*.001,"kN",2);
+        d.show("Load",r.proper/g0,"g",2);
+        if(f.phase==Phase::Drogue) d.order("Fire pilot chutes",SI_BACKUP,2,f.canDeploy(2),true);
+    }
+}
+}
+
+ReturnDesk::ReturnDesk(const Live& live,const Readings& r) {
+    const auto& f=live.flight;
+    const bool ship=live.role==SI_RECOVERY;
+    const bool deck=f.phase==Phase::Deck;
+    if(f.phase==Phase::Recovered) {
+        describe("Crew recovered","All three are aboard the ship. Review the event log or rewind the flight.");
+        show("Elapsed",f.met(),"clock");
+        show("At recovery",seconds(f.tick-f.sea.touch),"clock");
+        show("Entry peak",f.entry.maxG,"g",2);
+        show("Water peak",f.sea.peakG,"g",2);
+        show("Tow peak",f.rescue.tow.peak*.001,"kN",2);
+        show("Cradle load",f.well.support*.001,"kN",2);
+        return;
+    }
+    if(f.terminal() || (live.role!=SI_PILOT && !ship) ||
+       (!f.returning() && f.phase!=Phase::Orbit && f.phase!=Phase::Afloat && f.phase!=Phase::Secured && !deck)) return;
+    if(deck) embark(live);
+    else if(ship) recovery(live);
+    else if(f.phase==Phase::Afloat || f.phase==Phase::Secured) landing(live);
+    else if(f.phase==Phase::Orbit) planning(*this,f);
+    else flightPath(*this,f,r);
+    order(ship?"Return to crew":"Recovery team",SI_ROLE,ship?SI_PILOT:SI_RECOVERY);
+    if(live.paused) for(unsigned i=0;i<count;++i) options[i].enabled=false;
+}
+} // namespace sitara

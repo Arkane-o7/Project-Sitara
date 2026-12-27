@@ -119,6 +119,8 @@ The build also validates [mission data and mechanics](documentation/m0-mechanics
 
 After the native build, run `python3 tests/ascent.py build/native/ascent artifacts/flight`. Inspect `nominal.csv` and `nominal.log` there, or run `build/native/ascent --hold --interval 30`. Use `--cutoff 550` to demonstrate a shortfall. Time and mission elapsed time are seconds, vectors are inertial SI, pitch and inclination are degrees and apsides are metres above the spherical datum. See [flight and sensitivity results](documentation/m1-ascent.md).
 
+For a [continuous command flight](documentation/m2-throughflight.md) use `python3 tests/mission.py --native build/native/pilot --exercise --restore orbit entry afloat --output artifacts/exercise`. The short exercise uses a pre-positioned training vessel. Omit `--exercise` for the day-three test and choose a different output directory. Verify the status in the linked report before relying on either path.
+
 For [three days of crew and system checks](documentation/m2-habitat.md), run `python3 tests/habitat.py build/native/pilot` with the native build. Use `tests/coast72.py` for independent trajectory, consumption, replay and cross-platform checks. The M1 and orbital systems builds have separate save identities. Preserve the original package for earlier flights.
 
 For the [communications and interrupted reply tests](documentation/m2-network.md), run `python3 tests/network.py build/native/pilot` and `python3 tests/radio_parity.py` after rebuilding both pilots. The command-line network exercise has its own flight recording identity. The [radio controls and test instructions](documentation/m2-radio-controls.md) are a development preview in source. The packaged systems build above predates the radio panel.

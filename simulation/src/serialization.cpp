@@ -1,4 +1,5 @@
 #include "session.hpp"
+#include "return_desk.hpp"
 #include "sitara/audio.h"
 #include "sitara/forecast.hpp"
 #include "sitara/wings.hpp"
@@ -50,6 +51,30 @@ struct Json {
         put("r",b.s.r); put("v",b.s.v); put("q",b.att.q); put("omega",b.att.rate);
     }
 };
+
+void writeDesk(Json& j,const ReturnDesk& desk) {
+    auto& out=j.out;
+    j.key("returnDesk");
+    if(!desk.title) {out+="null";return;}
+    out+='{';j.put("title",desk.title);j.put("note",desk.note);j.put("caution",desk.caution);
+    j.key("meters");out+='[';
+    for(unsigned i=0;i<desk.readings;++i) {
+        if(i) out+=',';
+        const auto& m=desk.meters[i];
+        out+='{';j.put("label",m.label);j.optional("value",m.valid,m.value);
+        j.put("unit",m.unit);j.put("decimals",m.decimals);out+='}';
+    }
+    out+=']';
+    j.key("options");out+='[';
+    for(unsigned i=0;i<desk.count;++i) {
+        if(i) out+=',';
+        const auto& opt=desk.options[i];
+        out+='{';j.put("label",opt.label);j.put("action",opt.action);j.put("value",opt.value);
+        j.put("enabled",opt.enabled);j.put("confirm",opt.confirm);j.put("min",opt.minimum);
+        j.put("max",opt.maximum);j.put("step",opt.increment);out+='}';
+    }
+    out+="]}";
+}
 
 void writePlan(Json& j,const ReturnPlan& plan) {
     auto& s=j.out;
@@ -701,6 +726,7 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     s+="]}";
     writeSea(j,f);
     writeRecovery(j,f);
+    writeDesk(j,ReturnDesk(state,r));
     // Keep local weather at the launch site after the vehicle moves away.
     const auto point=site.up*(data::radius+data::deck+8.);
     j.put("padWind",site.local(windAt(point,f.world(),f.options.wind)));
