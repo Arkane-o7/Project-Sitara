@@ -67,9 +67,20 @@ struct ReturnPlan {
     double burn{},mainKg{},dv{},flight{},gamma{},lat{},lon{},speed{};
     bool valid{};
 };
+struct ReturnWindow {
+    ReturnPlan plan;
+    Tick calculated{-1};
+    double when{},range{},sun{}; // world seconds, spherical miss in m, geometric solar elevation
+    Tick consent{-1},notice{-1},missed{-1},fired{-1},cancelled{-1};
+    bool early{};
+    double targetLat{},targetLon{},radius{};
+    bool valid() const {return calculated>=0 && plan.valid && plan.arrival.valid();}
+    Tick prepare() const {return valid()?plan.at-ticks(data::return_prepare):-1;}
+    bool pending() const {return valid() && missed<0 && fired<0 && cancelled<0;}
+};
 struct ReturnState {
     ReturnPlan plan;
-    Tick armed{-1},start{-1},stop{-1},split{-1},entry{-1};
+    Tick reviewed{-1},armed{-1},start{-1},stop{-1},split{-1},entry{-1};
     double mainKg{},dv{},crewKg{};
     Vec3 impulseError{}; // Accumulated body-axis velocity increment minus retrograde, m/s
 };
@@ -101,6 +112,7 @@ struct Flight {
     Habitat habitat;
     AttitudeControl steering;
     ReturnState home;
+    ReturnWindow schedule;
     EntryState entry;
     Rig rig;
     Splash sea;
@@ -149,6 +161,12 @@ struct Flight {
     bool inflateBank(unsigned bank,bool manual=true);
     bool canInflate(unsigned bank) const;
     double approachHeight() const;
+    // Hypothetical state at a future ignition. Reads current stores and settings.
+    ReturnPlan predictReturn(State state,Tick ignition) const;
+    bool chooseWindow(bool early);
+    bool canApprove() const;
+    bool approveWindow();
+    bool clearWindow();
     bool canCommit() const;
     bool canSeparate() const;
     bool armReturn();
@@ -170,8 +188,12 @@ private:
     void restrain();
     void advanceHabitat();
     ReturnPlan previewReturn() const;
+    ReturnPlan nextIgnition() const;
+    void reviewIgnition();
     bool mayStart(const ReturnPlan& plan) const;
     bool checkDeboost();
+    void updateWindow();
+    bool verifyWindow(const ReturnPlan& refreshed) const;
     void evaluateReturn(const Readings& sample);
     void evaluateEntry(const Readings& sample);
     void acquireWater();

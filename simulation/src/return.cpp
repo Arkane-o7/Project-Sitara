@@ -24,10 +24,14 @@ double floorOf(State state) {
 }
 
 ReturnPlan Flight::previewReturn() const {
+    return predictReturn(primary.s,tick);
+}
+ReturnPlan Flight::predictReturn(State s,Tick ignition) const {
     ReturnPlan p;
-    p.at=tick;
+    p.at=ignition;
     if (phase!=Phase::Orbit || attached!=module || flow<=0) return p;
-    State s=primary.s;
+    if (ignition<tick || s.r.length()<data::radius+data::entry_level) return p;
+    const double epoch=seconds(ignition);
     const double start=aggregate(stores,attached).kg;
     double mass=start;
     while (p.burn<mainLimit && floorOf(s)>data::return_floor) {
@@ -78,9 +82,9 @@ ReturnPlan Flight::previewReturn() const {
         p.gamma=std::asin(std::clamp(s.v.unit().dot(up),-1.,1.));
         p.speed=s.v.length();
         p.lat=std::asin(std::clamp(up.z,-1.,1.));
-        p.lon=std::remainder(std::atan2(up.y,up.x)-spin.z*(world()+p.flight),tau);
+        p.lon=std::remainder(std::atan2(up.y,up.x)-spin.z*(epoch+p.flight),tau);
         p.valid=p.gamma<0;
-        if(p.valid) p.arrival=predictArrival(s,world()+p.flight,crew,descentAir());
+        if(p.valid) p.arrival=predictArrival(s,epoch+p.flight,crew,descentAir());
         break;
     }
     return p;
@@ -92,22 +96,29 @@ bool Flight::mayStart(const ReturnPlan& p) const {
 }
 bool Flight::armReturn() {
     if (home.armed>=0 || phase!=Phase::Orbit) return false;
-    const auto p=previewReturn();
+    if (schedule.pending() && (schedule.consent<0 || tick!=schedule.prepare())) return false;
+    const auto p=nextIgnition();
     if (!mayStart(p)) return false;
     if (steering.mode!=Pointing::Retro && !point(Pointing::Retro)) return false;
     home.armed=tick;
+    home.reviewed=tick;
     home.plan=p;
     mark("return-armed",module,p.dv);
     return true;
 }
 bool Flight::cancelReturn() {
     if (home.armed<0 || phase!=Phase::Orbit) return false;
+    if(schedule.pending()) {
+        schedule.cancelled=tick;
+        mark("window-cancelled",module);
+    }
     home=ReturnState{};
     coast("return-drift");
     mark("return-cancelled",module);
     return true;
 }
 bool Flight::canCommit() const {
+    if(schedule.pending() && (schedule.consent<0 || tick!=schedule.plan.at)) return false;
     return home.armed>=0 && mayStart(home.plan) && steering.mode==Pointing::Retro &&
         steering.locked>=0 && aimError().settled();
 }
@@ -116,7 +127,13 @@ bool Flight::commitReturn() {
     // Validate again with the post-slew orbit and the actual remaining fuel.
     const auto p=previewReturn();
     if (!mayStart(p)) return false;
+    if(schedule.pending()) {
+        if(!verifyWindow(p)) return false;
+        schedule.fired=tick;
+        mark("window-executed",module,schedule.range);
+    }
     home.plan=p;
+    home.reviewed=tick;
     home.start=tick;
     if (steering.observed<0 && steering.exposure>0) {
         mark("observation-lost",bit(CM),seconds(steering.exposure));

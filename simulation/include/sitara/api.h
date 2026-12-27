@@ -40,7 +40,8 @@ enum si_action {
     SI_BACKUP, // Crew deploy the cover (1) or request extraction (2) in the descent window.
     SI_SWELL, // Instructor scales the three wave amplitudes between 0 and 3.
     SI_FLOAT_FAULT, // Instructor valve mask. Bits 0..2 primary and 3..5 secondary.
-    SI_INFLATE // Pilot commands the primary (1) or secondary (2) bank after splashdown.
+    SI_INFLATE, // Pilot commands the primary (1) or secondary (2) bank after splashdown.
+    SI_WINDOW // Crew 0 cancel, 1 plan nominal, 2 plan earlier, 3 approve timed return.
 };
 enum si_result {
     SI_OK=0, SI_INVALID, SI_PAST, SI_SEQUENCE, SI_FULL, SI_INTERLOCK, SI_FORBIDDEN,

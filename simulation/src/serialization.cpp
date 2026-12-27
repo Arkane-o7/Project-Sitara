@@ -51,6 +51,31 @@ struct Json {
     }
 };
 
+void writePlan(Json& j,const ReturnPlan& plan) {
+    auto& s=j.out;
+    j.key("plan");
+    if (!plan.valid) s+="null";
+    else {
+        s+='{';
+        j.tick("at",plan.at);j.put("burn",plan.burn);j.put("mainKg",plan.mainKg);
+        j.put("dv",plan.dv);j.put("flight",plan.flight);j.put("gammaDeg",plan.gamma/rad);
+        j.put("latitude",plan.lat/rad);j.put("longitude",plan.lon/rad);j.put("speed",plan.speed);
+        const auto& a=plan.arrival;
+        j.key("nominalLanding");
+        if(!a.valid()) s+="null";
+        else {
+            s+='{';
+            j.put("latitude",a.site.lat/rad);j.put("longitude",a.site.lon/rad);
+            j.put("surface",a.site.chart.kind==SurfaceKind::Ocean?"ocean":"land");
+            j.put("nearShore",a.site.chart.nearShore);j.put("level",a.site.level);
+            j.put("afterBurn",plan.flight+a.duration);j.put("toCover",a.cover);
+            j.put("down",a.down);
+            s+='}';
+        }
+        s+='}';
+    }
+}
+
 void writeSea(Json& j,const Flight& f) {
     auto& out=j.out;
     const auto& s=f.sea;
@@ -418,26 +443,23 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     j.put("target",data::return_floor);j.put("margin",data::return_margin);
     j.put("automatic",data::service_drop);j.put("earliest",data::service_early);
     j.put("interface",data::entry_level);
-    const auto& plan=ret.plan;
-    j.key("plan");
-    if (!plan.valid) s+="null";
+    j.tick("reviewed",ret.reviewed);
+    writePlan(j,ret.plan);
+    const auto& w=f.schedule;
+    j.put("canPlan",orbital && ret.armed<0 && !w.pending() && f.habitat.powered);
+    j.put("canApprove",f.canApprove());
+    j.key("window");
+    if(!w.valid()) s+="null";
     else {
         s+='{';
-        j.tick("at",plan.at);j.put("burn",plan.burn);j.put("mainKg",plan.mainKg);
-        j.put("dv",plan.dv);j.put("flight",plan.flight);j.put("gammaDeg",plan.gamma/rad);
-        j.put("latitude",plan.lat/rad);j.put("longitude",plan.lon/rad);j.put("speed",plan.speed);
-        const auto& a=plan.arrival;
-        j.key("nominalLanding");
-        if(!a.valid()) s+="null";
-        else {
-            s+='{';
-            j.put("latitude",a.site.lat/rad);j.put("longitude",a.site.lon/rad);
-            j.put("surface",a.site.chart.kind==SurfaceKind::Ocean?"ocean":"land");
-            j.put("nearShore",a.site.chart.nearShore);j.put("level",a.site.level);
-            j.put("afterBurn",plan.flight+a.duration);j.put("toCover",a.cover);
-            j.put("down",a.down);
-            s+='}';
-        }
+        j.put("early",w.early);j.put("pending",w.pending());
+        j.tick("calculated",w.calculated);j.tick("prepare",w.prepare());j.tick("notice",w.notice);
+        j.tick("consent",w.consent);j.tick("missed",w.missed);j.tick("fired",w.fired);
+        j.tick("cancelled",w.cancelled);
+        j.put("when",w.when);j.put("range",w.range);j.put("sunDeg",w.sun/rad);
+        j.put("targetLat",w.targetLat/rad);j.put("targetLon",w.targetLon/rad);
+        j.put("radius",w.radius);j.put("maxChange",data::return_drift);
+        writePlan(j,w.plan);
         s+='}';
     }
     s+='}';

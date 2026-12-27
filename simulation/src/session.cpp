@@ -62,7 +62,16 @@ double Live::limit() const {
         return 10;
     }
     if (f.phase==Phase::Orbit) {
-        if (f.steering.attending(f.tick) || (f.home.armed>=0 && f.steering.locked>=0)) return 1;
+        if (f.steering.attending(f.tick)) return 1;
+        if(f.schedule.pending()) {
+            const auto prepare=f.schedule.prepare();
+            if(f.tick>=f.schedule.plan.at-ticks(10.)) return 1;
+            if(f.tick>=prepare-ticks(30.)) {
+                if(f.tick<prepare-ticks(25.) || std::abs(f.tick-prepare)<=ticks(3.)) return 1;
+                return f.tick<prepare ? 5 : 10;
+            }
+            if(f.tick>=prepare-ticks(90.)) return 100;
+        } else if (f.home.armed>=0 && f.steering.locked>=0) return 1;
         if (f.steering.mode!=Pointing::Drift && f.steering.locked<0) return 10;
     }
     if (f.phase==Phase::Pad && (access.heading>=0 || access.door || access.assist)) return 1;
@@ -221,6 +230,12 @@ int Live::apply(const Command& c) {
         f.mark("entry-bank",bit(CM),c.value);
         return SI_OK;
     }
+    if (c.action==SI_WINDOW) {
+        if(role!=SI_PILOT || c.target!=SI_CAPSULE) return SI_FORBIDDEN;
+        if(c.value!=std::trunc(c.value) || c.value<0. || c.value>3.) return SI_INVALID;
+        const bool done=c.value==0?f.clearWindow():c.value==3?f.approveWindow():f.chooseWindow(c.value==2);
+        return done?SI_OK:SI_INTERLOCK;
+    }
     if (c.action==SI_RETURN) {
         if (role!=SI_PILOT || c.target!=SI_CAPSULE) return SI_FORBIDDEN;
         if (c.value!=std::trunc(c.value) || c.value<0 || c.value>3) return SI_INVALID;
@@ -343,7 +358,7 @@ si_session::si_session(std::uint32_t seed,std::uint32_t runId,std::uint32_t bran
 int si_session::send(Command c) {
     if (!c.sequence || (!log.empty() && c.sequence<=log.back().sequence)) return SI_SEQUENCE;
     if (c.issued!=state.flight.tick || c.at>maxTick || !std::isfinite(c.value) ||
-        c.action<SI_BOARD || c.action>SI_INFLATE || c.action==SI_AUTHORITY ||
+        c.action<SI_BOARD || c.action>SI_WINDOW || c.action==SI_AUTHORITY ||
         c.target<SI_CAPSULE || c.target>SI_SERVICE || c.actor<SI_PILOT || c.actor>SI_COMMS)
         return SI_INVALID;
     if (c.at<c.issued) return SI_PAST;

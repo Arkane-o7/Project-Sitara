@@ -1,7 +1,7 @@
 {
   "id": "mission",
   "schema": 1,
-  "revision": 6,
+  "revision": 7,
   "reviewed": "2026-12-27",
   "applies": "gaganyaan.rehearsal.01",
   "fields": {
@@ -20,6 +20,11 @@
     "heading": {"value":108,"unit":"deg","range":[80,140],"basis":"illustrative","sources":["G19"],"note":"Illustrative east-southeast departure over the Bay of Bengal. No range clearance implied."},
     "pitch_times": {"value":[0,9,22,42,64,90,108,135,170,230,312],"unit":"s","range":[0,360],"basis":"illustrative","sources":["G17","G18","G25"],"note":"Illustrative launch steering against the broad M1 and M6 lower-stage envelope."},
     "elevation": {"value":[90,90,83,72,59,44,35,28,21,13,5],"unit":"deg","range":[-30,90],"basis":"illustrative","sources":["G17","G18","G25"],"note":"Local horizon angle commands, not observed attitudes. Perturb and measure insertion."},
+    "return_site": {"value":[14.5,72],"unit":"deg","range":[-180,180],"basis":"illustrative","sources":["G01","G74","G89","G90"],"note":"Training area centre at sea west of Karwar. Fictional spherical latitude and east longitude, not an announced landing location."},
+    "return_radius": {"value":150000,"unit":"m","range":[10000,300000],"basis":"illustrative","sources":["G01","G74"],"note":"Broad staging region for a forecast, distinct from individual craft operating range."},
+    "return_interval": {"value":14400,"unit":"s","range":[3600,21600],"basis":"illustrative","sources":["G01","G74"],"note":"Symmetric search around three days measured from release to landing."},
+    "return_drift": {"value":10000,"unit":"m","range":[1000,30000],"basis":"illustrative","sources":["G01","G11"],"note":"Maximum tolerated change from the reviewed landing prediction for a timed command. No real navigation limit implied."},
+    "return_prepare": {"value":240,"unit":"s","range":[180,480],"basis":"illustrative","sources":["G07","G74"],"note":"Reserve four minutes to point retrograde, verify the station and confirm the burn."},
     "return_floor": {"value":-50000,"unit":"m","range":[-220000,-1000],"basis":"illustrative","sources":["G07","G74"],"note":"Two-body osculating altitude used to cut off the rehearsal deboost. No operational parameters are known."},
     "powered_band": {"value":0.025,"unit":"deg","range":[0.005,0.18],"basis":"illustrative","sources":["G07","G70"],"note":"Allow less angular drift during main-engine firing. A game control setting chosen by a 12-case Earth interface comparison."},
     "bias_time": {"value":15,"unit":"s","range":[3,90],"basis":"illustrative","sources":["G07","G70"],"note":"Rehearsal feedback horizon for accumulated off-axis velocity increment during deboost. No flight software values are known."},

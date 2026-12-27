@@ -114,7 +114,7 @@ void Flight::endControl() {
                 if (c.locked<0 && c.stable>=ticks(2)) {
                     c.locked=tick;
                     mark("attitude-locked",attached,static_cast<int>(c.mode));
-                    if (phase==Phase::Orbit && home.armed>=0) home.plan=previewReturn();
+                    if (phase==Phase::Orbit && home.armed>=0) reviewIgnition();
                 }
             } else {
                 c.stable=0;
@@ -128,7 +128,7 @@ void Flight::endControl() {
     if (phase!=Phase::Orbit) return;
     if (home.armed>=0) {
         if (c.mode==Pointing::Drift) cancelReturn();
-        else if (c.locked>=0 && tick-home.plan.at>=ticks(20.)) home.plan=previewReturn();
+        else if (c.locked>=0 && tick-home.reviewed>=ticks(20.)) reviewIgnition();
     }
     if (c.observed>=0) return;
     if (!habitat.powered || !habitat.enabled(ScienceDevice) ||

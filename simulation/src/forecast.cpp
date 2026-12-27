@@ -12,7 +12,9 @@ Vec3 resistance(State s,double world,const Ballistic& body) {
     const double area=body.attached?areaFor(body.attached,air.sound?rel.length()/air.sound:0.):body.fixedArea;
     return drag(air,rel,area*body.dragScale)/body.kg;
 }
-State propagate(State s,double world,double dt,double j2,const Ballistic& body) {
+} // namespace
+
+State coastStep(State s,double world,double dt,double j2,const Ballistic& body) {
     return rk4(s,0,dt,[&](State y,double offset) {
         auto a=attraction(y.r,j2);
         if (body.kg>0) a=a+resistance(y,world+offset,body);
@@ -20,6 +22,7 @@ State propagate(State s,double world,double dt,double j2,const Ballistic& body) 
     });
 }
 
+namespace {
 template<class F>
 double crossing(double left,double right,F evaluate) {
     const bool sign=evaluate(left)>0;
@@ -93,7 +96,7 @@ Prediction forecast(State initial,double world,double j2,Ballistic body,bool res
             }
             const double next=end-t<=step+1.e-9?end:t+step;
             double h=next-t;
-            const auto at=[&](double d) { return propagate(s,world+t,d,j2,body); };
+            const auto at=[&](double d) { return coastStep(s,world+t,d,j2,body); };
             State b=at(h);
             const auto height=[&](double d) {return at(d).r.length()-data::radius;};
             // An entire grazing dip can occur inside a single time step.

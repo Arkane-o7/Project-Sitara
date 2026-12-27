@@ -1537,5 +1537,32 @@
     "supports": "Comparison of two independent COG regions across the 17° E seam. A10 product description.",
     "limit": "Reference checks only. No data incorporated. Different vertical datum, possible shared infill.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G89",
+    "publisher": "Ministry of Shipping",
+    "title": "Oyster Rock lighthouse site sheet",
+    "url": "https://shipmin.gov.in/sites/default/files/EOI.pdf#page=40",
+    "supports": "Independent geographic control for a fictional exercise offshore of Karwar, 14°49.2′ N 74°03.7′ E.",
+    "limit": "This describes a lighthouse. The recovery location is a rehearsal choice.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G90",
+    "publisher": "National Centre for Coastal Research",
+    "title": "Karwar coast and islands",
+    "url": "https://nccr.gov.in/sites/default/files/KarwarIs.PDF#page=4",
+    "supports": "Independent regional check of the Arabian Sea coast around 14°45′–14°55′ N and 74° E.",
+    "limit": "Geography only. No official capsule landing box or maritime boundary inferred.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P40",
+    "publisher": "NOAA GML",
+    "title": "General solar position calculations",
+    "url": "https://www.gml.noaa.gov/grad/solcalc/solareqns.PDF#page=1",
+    "supports": "Fractional year, time correction, declination and geometric altitude cross-check for return opportunities.",
+    "limit": "Independent approximation, no refraction correction or cloud estimate.",
+    "reviewed": "2026-12-27"
   }
 ]

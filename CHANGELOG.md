@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a rotating-Earth search for return windows, separate pilot approval, timed turn and a fresh check before ignition. Retained manual deboost. [Review](documentation/m2-window.md).
+
 - Added offline relief to the return forecast, land collision and final descent rate guards. Corrected the saved incoming load at sea. [Review](documentation/m2-terrain.md).
 
 - Coupled the descending capsule to waves, pressure, cutaway, six valves and power-dependent uprighting. The command interface reports relative contact speed, drift and unsupported impact loads. [Review](documentation/m2-splash.md).

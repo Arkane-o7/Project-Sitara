@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Choosing and flying a return window
+
+Q04, Q06, Q07, Q09, Q16, Q19, Q20, Q22, Q24, Q26 and Q40. The forecast from certification yields a candidate at MET 70.90 h over the Arabian Sea. Halving its integration step preserved ignition tick 5053356. The separate timed short flight missed the forecast by 875 m and 0.55 s. Checked explicit consent, disarm, power loss, stale location, accelerated approach, saves and replay. Compared entry duration across eight bank angles and lighting against NOAA. The continuous long flight is still untested until after quiet hours, along with matched full builds and client work. [Verification](documentation/m2-window.md).
+
 ## 2026-12-27 · M2 · Return above actual terrain
 
 Q04, Q06, Q07, Q09, Q16, Q19, Q20, Q22, Q24, Q26 and Q40. Both pads, the return preview, collision and final rate guards use an offline height pack. The compiled grid agreed with 5,000 independent interpolations. Local filter comparisons used 6,384 Copernicus GLO-30 measurements. The inland flight stopped 41.86 s earlier at tick 231881. The sea case retained tick 245999. Found and corrected a zero in the incoming load recorded at sea. Landing, power-independent hard-impact telemetry, restore, canopy and time checks ran in focused native harnesses. Full suites, live visuals and long missions pending after quiet hours. [Verification](documentation/m2-terrain.md).

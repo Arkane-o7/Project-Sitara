@@ -8,7 +8,9 @@ Run `python3 tools/desktop.py --packaged` for the Mac systems build. Keep the re
 
 Check `python3 tools/quiet.py` before runtime work. In quiet hours keep the machine undisturbed. Use source work and small single-worker checks only. Keep unfinished development on `feature/crew-loop` in the separate .local/crew-loop checkout. After expiry check storage and verify the deferred desktop and browser changes offscreen and muted.
 
-Find a real predicted Arabian Sea opportunity near three days from the mission state. Check the public timing and uncertainty in research/return.md, then test the forecast on a short reachable pass and compare it with an actual burn. Preserve the two early off-target flights. Continue the recovery with a powered beacon, uncertain search, assigned approach, tow, sheltered extraction and explicit failure. Keep both displays moving.
+Build recovery from the approved forecast. Start with real evidence and failing tests for beacons, uncertainty, a ship stationed before the burn, range and missed signals. Add pilot and recovery roles, delayed boat, swimmer, tow, well deck and crew outcomes. Carry both time and resources. Keep working on client controls, visuals and earlier validation.
+
+Verify [timed return](documentation/m2-window.md) after quiet hours. The tested short scheduled flight touched at 245995. The nominal day-three slot at 5053356 and earlier 2922655 are predictions pending full pilots. Use tests/homeward.py with --restore --output artifacts/homeward, first native, then both. Check 170 to 7 km timing against G73 and G75 without assuming a flight bank.
 
 Repeat the [terrain tests](documentation/m2-terrain.md), verify the full 12-ignition corridor and redraw the surface from the common grades. The real ground contact replaces the old sphere event at tick 231881. The original ocean flight still touches at 245999. Check both controlled and hard splash incoming loads.
 
@@ -32,4 +34,4 @@ The [escape exterior](research/geometry.md) is rebuilt in both clients. Keep its
 
 Keep the [folded camera and joint sweeps](documentation/m2-arrays.md) in the geometry review. The paired wings are live. The shoulder wrap and CM crown need another calibrated view.
 
-Preserve the main checkout's Mac systems archive in artifacts/package/focus, reference-d925, M1 artifacts/package/isolated and reference-9c. The main web distribution and local game still use d925. The matching radio pilots are in the main checkout's build/r-native and build/r-wasm. See [verification](documentation/m2-terrain.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+Preserve the main checkout's Mac systems archive in artifacts/package/focus, reference-d925, M1 artifacts/package/isolated and reference-9c. The main web distribution and local game still use d925. The matching radio pilots are in the main checkout's build/r-native and build/r-wasm. See [verification](documentation/m2-window.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.

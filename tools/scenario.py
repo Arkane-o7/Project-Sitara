@@ -65,6 +65,7 @@ CONFIG = {
         'blackout_flux':'W/m2','blackout_speed':'m/s'},
     'mission': {
         'powered_band':'deg','bias_time':'s','bias_angle':'deg',
+        'return_site':('deg',2), 'return_radius':'m', 'return_interval':'s', 'return_prepare':'s', 'return_drift':'m',
         'return_floor':'m','return_margin':'kg','service_drop':'m','service_early':'m',
         'service_gap':'m/s','entry_level':'m',
         'slew_rate': 'deg/s', 'observation_hold':'s', 'observation_angle':'deg',
@@ -196,6 +197,9 @@ def resolve(root):
             'mission.service_drop','invalid descending return sequence')
     require(out['service_drop'] < out['service_early'] < out['lower'],
             'mission.service_early','invalid descending return sequence')
+    require(out['return_drift']<out['return_radius'], 'mission.return_radius', 'outside search region')
+    require(abs(out['return_site'][0])<=math.pi/2, 'mission.return_site', 'invalid latitude')
+    require((out['return_prepare']*20.).is_integer(), 'mission.return_prepare','expected 20 Hz lead time')
     heel = out['heel_limits']
     require(heel[0]<heel[1]<heel[2], 'water.heel_limits','invalid tilt sequence')
     require(out['float_auto'][0]<out['float_auto'][1], 'water.float_auto','invalid backup sequence')

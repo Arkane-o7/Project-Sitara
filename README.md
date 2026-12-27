@@ -135,6 +135,8 @@ Check [splashdown and flotation](documentation/m2-splash.md) with `python3 tests
 
 The [terrain collision tests](documentation/m2-terrain.md) use the same land elevations for forecasts and approach clearance. Run `ctest --test-dir build/native -R 'recovery_elevation|touchdown' --output-on-failure` after rebuilding. Heights use NOAA NCEI ETOPO1 by Amante and Eakins (2009), Mapzen and USGS. See [credits](assets/credits.csv).
 
+Use `python3 tests/return_window.py --native build/native/pilot --restore` to review the [timed return controls](documentation/m2-window.md) with a matching pilot. `python3 tests/homeward.py --native build/native/pilot --control --restore` flies the short ocean control case. Omit `--control` for the long rehearsal, which still needs end-to-end verification.
+
 ## Build the original vehicle and pad
 
 Run `python3 tools/assets.py --review artifacts/m0/final` with Blender 5.1.2. Use `--blender PATH` for a custom executable. Open the seven PNGs (including escape and ingress) under `artifacts/m0/final` and see the [geometry review](documentation/m0-assembly.md). Omit `--review artifacts/m0/final` for just the checked GLBs and JSON in `build/assets`. This includes the [crew module and hatch sweep](documentation/m1-capsule.md). Run `python3 tools/compare_cabin.py build/assets` to compare the exported shapes with two ISRO views.

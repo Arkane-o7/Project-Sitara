@@ -38,6 +38,9 @@ struct Ballistic {
     static Ballistic from(const Flight& flight,unsigned body=0);
 };
 
+// A single numerical coast step for a prediction only.
+State coastStep(State initial,double world,double step,double j2,const Ballistic& body);
+
 // Read-only coast at constant mass and configuration. Zero kg selects
 // vacuum for analytical tests. No future burns, jettisons or commands.
 Prediction forecast(State initial,double world,double j2,Ballistic body={},bool restrained=false);

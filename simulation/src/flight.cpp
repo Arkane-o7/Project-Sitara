@@ -602,5 +602,6 @@ void Flight::step() {
     advanceHabitat();
     if (phase==Phase::Deboost && !habitat.powered) return fail("deboost-power-loss");
     if (orbital && !suspended() && (phase==Phase::Orbit || returning())) endControl();
+    if (phase==Phase::Orbit && schedule.pending()) updateWindow();
 }
 } // namespace sitara
