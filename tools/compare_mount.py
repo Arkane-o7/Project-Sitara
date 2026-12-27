@@ -86,7 +86,7 @@ def compare(path, output):
 
 
 if __name__=='__main__':
-    out=ROOT/'artifacts/track'
+    out=Path(sys.argv[1]) if len(sys.argv)>1 else ROOT/'artifacts/track'
     out.mkdir(exist_ok=True,parents=True)
     for filename in ['vehicle.glb','vehicle-low.glb']:
         compare(ROOT/'build/assets'/filename,out)

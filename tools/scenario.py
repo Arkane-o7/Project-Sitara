@@ -9,7 +9,10 @@ PARTS = ('HS.1', 'HS.2', 'LC', 'CY', 'SM', 'CM', 'ES')
 CONFIG = {
     'vehicle': {
         'dry': ('kg', 7), 'stations': ('m', 7), 'offsets': ('m', 7),
-        'radii': ('m', 7), 'lengths': ('m', 7), 'drag_scale': '1', 'gap_speed': 'm/s'},
+        'radii': ('m', 7), 'lengths': ('m', 7), 'drag_scale': '1', 'gap_speed': 'm/s',
+        'ejection_load': 'kg', 'ejection_isp': 's', 'ejection_span': 's',
+        'ejection_share': '1', 'ejection_mounts': ('m', 6), 'ejection_angles': ('deg', 3),
+        'ejection_spacing': 'm'},
     'propulsion': {
         'booster_load': 'kg', 'booster_span': 's', 'booster_isp': 's', 'booster_loss': 's',
         'core_load': 'kg', 'core_span': 's', 'core_thrust': 'N', 'upper_load': 'kg',
@@ -101,12 +104,17 @@ def resolve(root):
             'mission.disconnects', 'expected distinct descending 20 Hz countdown instants')
     require(out['rocker_return']*20 == round(out['rocker_return']*20),
             'mission.rocker_return', 'expected 20 Hz duration')
+    require(out['ejection_span']*20 == round(out['ejection_span']*20),
+            'vehicle.ejection_span', 'expected 20 Hz duration')
+    fore, aft = out['ejection_mounts'][2::3]
+    require(22.55 < fore < 25.75 and .62 < aft < 2.55,
+            'vehicle.ejection_mounts', 'outside nominal shoulder or skirt')
     knots = out['pitch_times'] + out['upper_knots']
     require(knots[0] == 0 and all(a < b for a, b in zip(knots, knots[1:])),
             'mission.pitch_times', 'unordered pitch profile')
     require(out['core_start'] < out['booster_span'] and out['transfer_floor'] < out['lower'],
             'mission', 'invalid staging or transfer target')
-    mass = (sum(out['dry'])+2*out['booster_load']+out['core_load']+
+    mass = (sum(out['dry'])+2*(out['booster_load']+out['ejection_load'])+out['core_load']+
             out['upper_load']+out['service_load'])
     require(abs(mass-640000) <= 5000, 'vehicle', 'mass exceeds tolerance for G04 headline')
     digest = hashlib.sha256(json.dumps(inputs, sort_keys=True, separators=(',', ':')).encode()).hexdigest()

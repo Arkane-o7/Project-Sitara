@@ -78,6 +78,7 @@ struct Flight {
     bool scrub();
     void step();
     Readings read() const;
+    double jetFlow(unsigned part) const;
     Vec3 guidance(double t) const;
     double pitch(double t) const;
 private:

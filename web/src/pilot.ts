@@ -3,6 +3,7 @@ export type Quat=[number,number,number,number]
 interface Rigid {r:V3;v:V3;q:Quat;omega:V3}
 export type FlightPart={
   id:string; station:V3; mass:number; propellant:number; initial:number; flow:number
+  jetFlow:number; noseFlow:number; baseFlow:number
   released:string|null; landed:string|null
 } & ({attached:true}|({attached:false}&Rigid))
 export type StationReport={tick:string;received:string;met:number;altitude:number;velocity:number

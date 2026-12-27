@@ -1,5 +1,6 @@
 """Raw exported vertex audit. No bounding-box metadata or Blender dependency."""
 import json
+import math
 from pathlib import Path
 import struct
 import sys
@@ -74,6 +75,18 @@ def check(groups):
         near(id+" centre",center,sign*3.92)
         near(id+" tip",max(z for _,_,z in profile),25.75)
         near(id+" skirt diameter",max(abs(y) for _,y,z in profile if z<2.2)*2,4,.04)
+        contact=min(sign*x for x,_,_ in groups[id,"interface"])
+        edge=max(sign*x for x,_,_ in groups["LC","interface"])
+        near(id+" joint split",contact-edge,.0002,.00001)
+        ports=groups[id,"ejection"]
+        for z in (1.46,23.23):
+            for j in (-1,0,1):
+                offset,y=(.657,1.945) if z<2 else (.691,1.54)
+                center=(sign*(3.92-offset-.33*j),y,z)
+                ring={v for v in ports if abs(math.dist(v,center)-.093)<1e-5}
+                if len(ring)<12:
+                    raise ValueError(f"{id} missing annular nozzle at {center}")
+        print(id,"6 annular exits, interface split",round((contact-edge)*1000,4),"mm")
         if len(groups.get((id,"housing"),()))<20:
             raise ValueError("missing outer housing")
     for id in ("LC","CY"):

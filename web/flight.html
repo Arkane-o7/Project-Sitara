@@ -177,6 +177,7 @@
    <div id="statusPart" class="kicker"></div>
    <h2 id="partHeading"></h2>
    <div id="telemetryPart"></div>
+   <p id="outlet" hidden></p>
    <p id="purpose"></p>
    <p id="partEstimate" class="estimate">G1-based rehearsal · Layout and wall thickness estimated</p>
    <div id="evidencePart"></div>
@@ -209,6 +210,9 @@
      <button id="solo" title="Show only the selected component · L">Solo</button>
      <select id="studyLayer" aria-label="Material layer"></select>
      <button id="filter" title="Filter to this layer · G">Filter</button>
+     <select id="cluster" aria-label="Separation motor cluster" hidden>
+      <option value="nose">Nose</option><option value="base">Base</option>
+     </select>
      <output id="modelArea"></output>
     </div>
    </div>

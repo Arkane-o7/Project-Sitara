@@ -32,6 +32,8 @@ with tempfile.TemporaryDirectory() as directory:
             ('mission', 'disconnects', 'value', [45,40,30,5.01], 'expected distinct'),
             ('mission', 'rocker_return', 'value', .82, 'expected 20 Hz'),
             ('mission', 'countdown', 'value', True, 'number'),
+            ('vehicle', 'ejection_span', 'value', 1.11, 'expected 20 Hz'),
+            ('vehicle', 'ejection_mounts', 'value', [0,1,15,0,1,2], 'outside nominal'),
             ('vehicle', 'dry', 'value', [1, 2], 'length'),
             ('vehicle', 'stations', None, None, 'missing')]:
         path = target / f'{name}.json'

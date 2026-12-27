@@ -65,6 +65,20 @@ export async function exhaust(model:Assembly,low:boolean) {
     for(let i=0;i<n;i++)jets.push(part.sockets[n===1?'nozzle':'nozzle'+(i+1)])
   }
   if(jets.some(p=>!p))throw Error('Missing jet outlets in vehicle assembly')
+  const lights=Array.from({length:4},()=>{
+    const flash=new T.PointLight(0xffffff,0,6.2,2)
+    flash.color.setRGB(1,.391,.097)
+    flash.visible=false
+    return flash
+  })
+  const ejectors=Array.from({length:12},(_,j)=>{
+    const i=Math.floor(j/6),k=j%6
+    const part=model.parts.get('HS.'+(i+1))!
+    const exit=local(part.sockets['eject'+k])
+    const direction=local(part.sockets['stream'+k]).sub(exit).normalize()
+    exit.sub(local(part.pivot_enu))
+    return {exit,direction,body:model.objects.get(part.id)!,i,k}
+  })
   const tmp=new T.Vector3()
   const buf=lib.HEAPF64
   function enu(i:number,p:T.Vector3) {
@@ -81,6 +95,21 @@ export async function exhaust(model:Assembly,low:boolean) {
     for(let i=0;i<fixed.length;i++)enu(15+3*i,tmp.copy(fixed[i]).add(frame.ground).sub(eye))
     for(let i=0;i<jets.length;i++)enu(36+3*i,frame.shipPoint(jets[i]).sub(eye))
     for(let i=0;i<5;i++)buf[input+66+i]=f.parts[i].flow
+    for(let j=0;j<ejectors.length;j++){
+      const {exit,direction,body,i,k}=ejectors[j],part=f.parts[i]
+      const at=71+j*7
+      buf[input+at+6]=k<3?part.noseFlow:part.baseFlow
+      if(k%3===1){
+        const lamp=lights[Math.floor(j/3)]
+        lamp.intensity=buf[input+at+6]*.51
+        lamp.visible=lamp.intensity>0
+        if(lamp.visible)lamp.position.copy(exit).addScaledVector(direction,.52)
+          .applyQuaternion(body.quaternion).add(body.position)
+      }
+      if(part.jetFlow<=0)continue
+      enu(at,tmp.copy(exit).applyQuaternion(body.quaternion).add(body.position).sub(eye))
+      enu(at+3,tmp.copy(direction).applyQuaternion(body.quaternion))
+    }
     const n=lib._si_plume_render(handle,f.world,f.releaseTick===null?-1:f.met,f.pressure,f.seed,f.firing,+low)
     if(n<0 || n*4>count)throw Error('Invalid plume frame at '+f.tick)
     light.intensity=lib._si_plume_lamp(handle)
@@ -104,7 +133,7 @@ export async function exhaust(model:Assembly,low:boolean) {
     }
   }
   function report(){
-    return {counts:Array.from({length:6},(_,i)=>lib._si_plume_count(handle,i)),lamp:light.intensity}
+    return {counts:Array.from({length:7},(_,i)=>lib._si_plume_count(handle,i)),lamp:light.intensity}
   }
-  return {plume,light,update,report,listen:listener(lib)}
+  return {plume,light,lights,update,report,listen:listener(lib)}
 }

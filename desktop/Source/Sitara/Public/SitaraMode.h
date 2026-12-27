@@ -77,6 +77,7 @@ private:
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> WorkLights;
     UPROPERTY() TObjectPtr<UProceduralMeshComponent> Vapour;
     UPROPERTY() TObjectPtr<UPointLightComponent> ExhaustLight;
+    UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> EjectionLights;
     TSharedPtr<FSitaraPlume> Plume;
     bool LoadPlume();
     void UpdatePlume(const FVector& Eye,const FVector& Pad,const FQuat& Attitude);

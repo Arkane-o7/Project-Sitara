@@ -256,7 +256,11 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         j.put("station",station(i));
         j.put("mass",data::dry[i]+f.stores[i]);
         j.put("propellant",f.stores[i]); j.put("initial",inventory()[i]);
-        j.put("flow",r.engine.outflow[i]);
+        const double jet=f.jetFlow(i);
+        j.put("flow",r.engine.outflow[i]+jet);
+        j.put("jetFlow",jet);
+        j.put("noseFlow",jet*data::ejection_share/3);
+        j.put("baseFlow",jet*(1.-data::ejection_share)/3);
         j.tick("released",tr.released); j.tick("landed",tr.landed);
         if (!attached) j.body(tr.body);
         s+='}';

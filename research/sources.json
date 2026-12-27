@@ -826,5 +826,14 @@
     "supports": "L2A TCI values 1–255 and saturation at 0.25 reflectance.",
     "limit": "Capped colour display. Treat proportional mapping as a checked approximation.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G54",
+    "publisher": "Vikram Sarabhai Space Centre",
+    "title": "Assembly and testing of mechanisms · 28 March 2025 · pp 27–28",
+    "url": "https://www.isro.gov.in/media_isro/pdf/Tenders/2025/EOIbilingualfinal_5061_28032025.pdf#page=27",
+    "supports": "S200 forward bolt, aft links and bearing assembly. Fig 3.22 illustrates the bearing pair.",
+    "limit": "Component identification. Does not establish the dimensions or release impulse of HS200.",
+    "reviewed": "2026-12-27"
   }
 ]

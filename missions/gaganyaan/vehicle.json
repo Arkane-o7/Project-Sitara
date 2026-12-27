@@ -1,7 +1,7 @@
 {
   "id": "vehicle",
   "schema": 1,
-  "revision": 2,
+  "revision": 3,
   "reviewed": "2026-12-27",
   "applies": "gaganyaan.rehearsal.01",
   "parts": [
@@ -14,12 +14,19 @@
     "ES"
   ],
   "fields": {
-    "dry": {"value":[33250,33250,9600,4600,1800,5000,3200],"unit":"kg","range":[900,40000],"basis":"estimated","sources":["G04","G05","G12","G22"],"note":"Residual allocation after estimated stores, constrained by 640 t headline. CM includes crew. ES includes dormant escape motors."},
+    "dry": {"value":[33010,33010,9600,4600,1800,5000,3200],"unit":"kg","range":[900,40000],"basis":"estimated","sources":["G04","G05","G12","G22"],"note":"Residual allocation after main and ejection stores, constrained by 640 t headline. CM includes crew. ES includes dormant escape motors."},
     "stations": {"value":[12,12,12.4,28.1,35.5,38,42],"unit":"m","range":[0,53],"basis":"estimated","sources":["G04","G16"],"note":"Approximate mass centres above assembly datum from v3 GLB envelopes."},
     "offsets": {"value":[-3.92,3.92,0,0,0,0,0],"unit":"m","range":[-5,5],"basis":"estimated","sources":["G15","G16"],"note":"Approximate centre lines in x from v3 assembly."},
     "radii": {"value":[1.6,1.6,2,2,2,2,2.4],"unit":"m","range":[0.5,3],"basis":"estimated","sources":["G12","G13","G15"],"note":"Cylinder approximations for inertia and drag."},
     "lengths": {"value":[23,23,21,11,2.6,3,15],"unit":"m","range":[1,30],"basis":"estimated","sources":["G04","G12","G13"],"note":"Uniform cylinder mass lengths within the v3 envelopes."},
     "drag_scale": {"value":1,"unit":"1","range":[0.5,2],"basis":"estimated","sources":["G15","G16"],"note":"Illustrative transonic drag rise, frontal area by stage. Vary by at least 25 percent."},
-    "gap_speed": {"value":2.5,"unit":"m/s","range":[0,6],"basis":"estimated","sources":["G17"],"note":"A short separation impulse represented by a relative speed. Test from zero to double."}
+    "ejection_load": {"value":240,"unit":"kg","range":[30,250],"basis":"illustrative","sources":["G53","G38","G17"],"note":"Per strap-on allocation from the earlier residual. Inferred departure only. No published HS200 motor load."},
+    "ejection_isp": {"value":199,"unit":"s","range":[130,250],"basis":"illustrative","sources":["G53","G38"],"note":"Effective exhaust speed proxy for the short ejection pulse. Load and Isp cannot be separated by a camera."},
+    "ejection_span": {"value":1.6,"unit":"s","range":[0.5,2.5],"basis":"estimated","sources":["G38","G39","G17"],"note":"Approximate duration from edited family footage, including rise and tail. Test timebase uncertainty."},
+    "ejection_share": {"value":0.554,"unit":"1","range":[0.5,0.7],"basis":"illustrative","sources":["G53","G38"],"note":"Fraction of discharge from the three forward motors. Produces a nose-down moment."},
+    "ejection_mounts": {"value":[0.691,1.54,23.23,0.657,1.945,1.46],"unit":"m","range":[0,25],"basis":"estimated","sources":["G53","G38","G17"],"note":"Forward then aft group centres, x towards core, body +y, z above assembly datum. Film silhouette and clearance estimates."},
+    "ejection_angles": {"value":[21.5,7,1],"unit":"deg","range":[0,30],"basis":"illustrative","sources":["G53","G38","G17"],"note":"Nozzle group tilt inward from body +y, fan half-angle and axial elevation. Absolute clocking unknown."},
+    "ejection_spacing": {"value":0.33,"unit":"m","range":[0.26,0.45],"basis":"estimated","sources":["G38","G17"],"note":"Lateral exit pitch within a triplet from plume separation in two camera views."},
+    "gap_speed": {"value":2.5,"unit":"m/s","range":[0,6],"basis":"estimated","sources":["G17"],"note":"Non-booster joints only. A short separation impulse represented by a relative speed. Test from zero to double."}
   }
 }

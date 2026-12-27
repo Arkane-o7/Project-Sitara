@@ -77,3 +77,17 @@ Axes below refer to the vertical assembly, in metres east, north and up from the
 | Cases | 82 mm exposed lens diameter, 12 mm behind optical origin, shoulder plate to shell | Original simple geometry. No separately verified mass or material properties. |
 
 See [comparisons and residuals](../documentation/m1-track.md) against the later [G39](https://www.isro.gov.in/Mission_LVM3M5_CMS03_Liftoff_onboard_video.html) and [G17](https://www.isro.gov.in/ISRO_EN/Mission_LVM3M6_Liftoff_video.html) films. These are engineering analogues from conventional launchers. Do not change the nominal HS200 diameter to fit the display crop.
+
+## LV 7 · Ejection and opening joints · 27 December 2026
+
+HS.1, HS.2 and LC. Flight stack just before separation to 3 s after. Views from CY at 5–70 m and a close section in the viewer. [G53, p 2](https://www.isro.gov.in/media_isro/pdf/LVM3-brochure.pdf#page=2) supports three nose motors, three base motors per S200 and the direction of pitch for LVM3-X. [G54, pp 27–28](https://www.isro.gov.in/media_isro/pdf/Tenders/2025/EOIbilingualfinal_5061_28032025.pdf#page=27) documents the forward bolt and aft links, and shows the bearing pair. These sources outrank anonymous vehicle drawings. Neither fixes the HS200 fit. The [M4, M5 and M6 edits](../documentation/m1-track.md) show luminous triplets, with shadows and clipping hiding the actual joints. A search of assembly documents, ISRO and VSSC illustrations and free CAD and mesh catalogues found no dimensioned, independently licensed HS200 separation assembly. The [generic launcher listing](https://sketchfab.com/3d-models/9b39ee975a664e1484efc9c554b68ef1) offered no better motor evidence. No third-party geometry used.
+
+| Feature | Reconstructed value in assembly metres | Basis |
+| --- | --- | --- |
+| Nose centre outlet | 0.691 inboard of body axis, +1.540 north, 23.230 above stack datum | Estimated, measured in projection only. Mirrored about the core. |
+| Base centre outlet | 0.657 inboard, +1.945 north, 1.460 above stack datum | Estimated from aft plume origin, often unresolved. |
+| Both banks | 0.33 pitch across the vehicle, exhaust 21.5° inboard from local north ±7°, elevation 1° | Illustrative orientation consistent with motion. North names the vehicle axis at rest. |
+| Cartridge | 0.55 outlet-to-back length, exit inner radius 0.093, outer 0.110 | Illustrative including tapers, collars and liners. |
+| One forward joint and two lower links per booster | At 20.54 and 6.63 above datum. Split about 2.095 from core centre with 0.0002 clearance | Estimated interfaces. Computational seam is for opening without interpenetration. Fastener and bearing internals unverified. |
+
+[Comparison, import checks and clearance sweep](../documentation/m1-ejection.md). External contours and all motor placement remain provisional. A separate crewed view or dimensioned interface drawing would be more informative than further tuning to one edited movie.

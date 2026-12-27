@@ -10,11 +10,12 @@ extern "C" {
 // Input triples: camera right/up, pad, direction of exhaust, local pad wind,
 // vent (fixed launch location), four spray banks, two duct exits, then the
 // attached nozzle exit centres: HS1, HS2, LC x2, CY, SM x5. Finish with the
-// five propellant mass flow rates (one per part) in kg/s.
+// five propellant mass flow rates (one per part) in kg/s. Twelve booster
+// separation motors follow, each holding exit XYZ, unit jet XYZ and kg/s.
 enum { SI_FX_RIGHT=0, SI_FX_UP=3, SI_FX_PAD=6, SI_FX_AXIS=9, SI_FX_WIND=12,
        SI_FX_VENT=15, SI_FX_BANK=18, SI_FX_DUCT=30, SI_FX_NOZZLE=36,
-       SI_FX_FLOW=66, SI_FX_INPUT=71, SI_FX_STRIDE=9, SI_FX_LIMIT=1280 };
-enum { SI_MIST, SI_WATER, SI_STEAM, SI_EXHAUST, SI_BURN, SI_HALO, SI_CHANNELS };
+       SI_FX_FLOW=66, SI_FX_EJECT=71, SI_FX_INPUT=155, SI_FX_STRIDE=9, SI_FX_LIMIT=1280 };
+enum { SI_MIST, SI_WATER, SI_STEAM, SI_EXHAUST, SI_BURN, SI_HALO, SI_EJECTION, SI_CHANNELS };
 typedef struct si_plume si_plume;
 SI_EXPORT si_plume* si_plume_new(void);
 SI_EXPORT void si_plume_free(si_plume* scene);

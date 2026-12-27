@@ -108,9 +108,11 @@ void ASitaraHUD::DrawHUD()
         Line(R+96,160,FString::Printf(TEXT("%.1f kg"),Focus.Store),White);
         Line(R+96,184,FString::Printf(TEXT("%.2f kg/s"),Focus.Flow),White);
         Line(R,220,TEXT("G1-based rehearsal"),Amber);
-        Line(R,243,Study.LayerName()==TEXT("optics")?TEXT("Illustrative camera housings"):TEXT("Estimated layout and gauges"),Mist,.96);
+        Line(R,243,Study.LayerName()==TEXT("ejection")?TEXT("Estimated fit and impulse"):
+            Study.LayerName()==TEXT("optics")?TEXT("Illustrative camera housings"):TEXT("Estimated layout and gauges"),Mist,.96);
         Line(R,276,TEXT("Geometry references"),White);
-        Line(R,300,Focus.Evidence,Mist,.92);
+        Line(R,300,Focus.Evidence.Left(25),Mist,.90);
+        if (Focus.Evidence.Len()>25) Line(R,322,Focus.Evidence.Mid(25),Mist,.90);
         if (Pose.Index && Pose.Mode!=4) {
             Bar(R-16,365,265,Pose.Mode==3?109:72,Ink);
             Line(R,378,TEXT("Q    Layer     G    Filter"),Mist);

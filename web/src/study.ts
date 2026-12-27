@@ -10,10 +10,10 @@ import type {World} from './world'
 
 type Choice='south'|'east'|'up'|'oblique'
 type Pose={
- id:string,view:number,solo:boolean,filter:boolean,layer:string,
+ id:string,view:number,solo:boolean,filter:boolean,layer:string,bank:string,
  axis:Choice,side:number,az:number,el:number,adjust:number,spread:number
 }
-const initial=():Pose=>({id:'stack',view:1,solo:false,filter:false,layer:'',
+const initial=():Pose=>({id:'stack',view:1,solo:false,filter:false,layer:'',bank:'nose',
   axis:'south',side:1,az:18,el:18,adjust:0,spread:.72})
 const clamp=T.MathUtils.clamp
 const inside=new Set(['tank','feed','grain','motor','engine','controls','shield','stores','deck','harness'])
@@ -84,6 +84,7 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
     })
   }
   const component=select('#component'),layer=select('#studyLayer'),normal=select('#normal')
+  const cluster=select('#cluster')
   const adjust=input('#adjust'),az=input('#az'),el=input('#el')
   const data=$('#readings'),details=$('#studyDetails')
   const buttons=new Map<string,HTMLButtonElement>()
@@ -152,10 +153,18 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
     pose.side*=-1;pose.adjust*=-1
     configure()
   }
+  function showingJets(){
+    return pose.filter&&pose.layer==='ejection'&&![3,4].includes(pose.view)
+  }
+  function layerChanged(){
+    const was=showingJets()
+    pose.layer=layer.value
+    configure(was||showingJets())
+  }
   function filter(){
     if(pose.id==='stack')return
     remember();pose.filter=!pose.filter
-    configure(false)
+    configure(pose.layer==='ejection')
   }
   function solo(){
     if(pose.id==='stack')return
@@ -203,8 +212,11 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
         return a
       }))
     }
+    cluster.value=pose.bank
+    cluster.hidden=$('#outlet').hidden=!showingJets()
     layer.value=pose.layer
-    nodeText('#partEstimate',pose.layer==='optics'?'Illustrative camera positions, lenses and housings':
+    nodeText('#partEstimate',pose.layer==='ejection'?'Six motors per booster · LVM3-X precedent · HS200 fit and impulse estimated':
+      pose.layer==='optics'?'Illustrative camera positions, lenses and housings':
       'G1-based rehearsal · Layout and wall thickness estimated')
   }
   for(const id of ids){
@@ -231,7 +243,8 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
   details.onclick=()=>{
     details.setAttribute('aria-expanded',String(data.classList.toggle('expanded')))
   }
-  layer.onchange=()=>{remember();pose.layer=layer.value;configure(false)}
+  layer.onchange=()=>{remember();layerChanged()}
+  cluster.onchange=()=>{remember();pose.bank=cluster.value;configure()}
   for(const range of [adjust,az,el]){
     range.onpointerdown=remember
     range.onkeydown=e=>{if(!e.repeat&&e.key.startsWith('Arrow'))remember()}
@@ -274,10 +287,17 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
     const size=bounds.getSize(new T.Vector3())
     const center=bounds.getCenter(new T.Vector3())
     if(axial)center.y=offset*n.y
+    if(showingJets()){
+      const info=parts.get(pose.id)!
+      center.copy(local(info.sockets[pose.bank==='nose'?'eject1':'eject4']))
+      center.z+=.22
+      size.set(1.24,.8,.72)
+    }
     const portrait=innerWidth<741
     const width=Math.max(size.x,size.z)
     const height=axial?size.z:size.y
     const aim=pose.view===3?n.clone().add(new T.Vector3(0,.015,.005)):new T.Vector3(.22,.082,1)
+    if(showingJets())aim.set(pose.id==='HS.1'?.13:-.13,.32,-1)
     const middle=(innerHeight-$('#bench').getBoundingClientRect().top)/2
     camera.clearViewOffset()
     camera.aspect=innerWidth/innerHeight
@@ -349,6 +369,11 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
     nodeText('#studyClock',time(state.met)+' · '+(state.paused?'Paused':state.hold?'Hold':'Live'))
     nodeText('#statusPart',!part?'Attached assembly':part.attached?'Attached':part.landed===null?'Detached':'Surface contact')
     nodeText('#studyPause',state.paused?'Resume':'Pause')
+    if(showingJets()&&part){
+      const nose=pose.bank==='nose'
+      const rate=nose?part.noseFlow:part.baseFlow
+      nodeText('#outlet',(nose?'Nose':'Base')+' · 3 × '+rate.toFixed(2)+' kg/s')
+    }
     const channels=[mass.toFixed(1)+' kg',store.toFixed(1)+' kg',flow.toFixed(2)+' kg/s']
     channels.forEach((s,i)=>{
       if(metrics[i].textContent!==s)metrics[i].textContent=s
@@ -381,7 +406,7 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
     else if(k==='g')filter()
     else if(k==='q'&&pose.id!=='stack'){
       remember();layer.selectedIndex=(layer.selectedIndex+1)%layer.options.length
-      pose.layer=layer.value;configure(false)
+      layerChanged()
     }else if((k==='w'||k==='s')&&[3,4].includes(pose.view)){
       if(!e.repeat)remember()
       move(clamp(handle()+(k==='w'?1:-1)*(e.shiftKey?.002:.036),-1,1))
@@ -421,7 +446,7 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
     sections=new Sections(lib,ship)
   }
   function report(){
-    return {shown,...pose,area,mass,store,flow,offset,caps:sections.stats.caps,
+    return {shown,...pose,distance:controls.getDistance(),area,mass,store,flow,offset,caps:sections.stats.caps,
       gap:objects.get('HS.1')!.position.distanceTo(objects.get('HS.2')!.position),
       eye:camera.position.toArray(),normal:direction().toArray()}
   }

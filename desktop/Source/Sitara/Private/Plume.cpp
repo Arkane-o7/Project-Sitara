@@ -12,6 +12,7 @@
 struct FSitaraPlume
 {
     si_plume* Particles=si_plume_new();
+    FVector Outlets[12]{}, Jets[12]{};
     ~FSitaraPlume(){si_plume_free(Particles);}
     TArray<FVector> V;
     TArray<FVector2D> UV,Weight;
@@ -67,11 +68,29 @@ bool ASitaraMode::LoadPlume()
     ExhaustLight->SetCastShadows(false);
     ExhaustLight->SetVisibility(false);
     ExhaustLight->RegisterComponent();
+    for(int I=0;I<4;++I) {
+        auto* Jet=NewObject<UPointLightComponent>(Display);
+        Jet->SetMobility(EComponentMobility::Movable);
+        Jet->SetIntensityUnits(ELightUnits::Candelas);
+        Jet->SetAttenuationRadius(620.f);
+        Jet->SetLightColor(FLinearColor(1.f,.391f,.097f));
+        Jet->SetCastShadows(false);
+        Jet->SetVisibility(false);
+        Jet->RegisterComponent();
+        EjectionLights.Add(Jet);
+    }
     for(const TCHAR* Socket:{TEXT("CY.vent"),TEXT("MOUNT.spray0"),TEXT("MOUNT.spray1"),
         TEXT("MOUNT.spray2"),TEXT("MOUNT.spray3"),TEXT("MOUNT.ductW"),TEXT("MOUNT.ductE"),
         TEXT("HS.1.nozzle"),TEXT("HS.2.nozzle"),TEXT("LC.nozzle1"),TEXT("LC.nozzle2"),
         TEXT("CY.nozzle"),TEXT("SM.nozzle1"),TEXT("SM.nozzle2"),TEXT("SM.nozzle3"),
         TEXT("SM.nozzle4"),TEXT("SM.nozzle5")})if(!Sockets.Contains(Socket))return false;
+    for(int I=0;I<12;++I) {
+        const FVector* Outlet=Sockets.Find(FString::Printf(TEXT("HS.%d.eject%d"),I/6+1,I%6));
+        const FVector* End=Sockets.Find(FString::Printf(TEXT("HS.%d.stream%d"),I/6+1,I%6));
+        if(!Outlet || !End || FMath::Abs((*End-*Outlet).Size()-100.)>.01)return false;
+        Plume->Outlets[I]=*Outlet;
+        Plume->Jets[I]=(*End-*Outlet).GetSafeNormal();
+    }
     return true;
 }
 
@@ -81,6 +100,7 @@ void ASitaraMode::UpdatePlume(const FVector& Eye,const FVector& Pad,const FQuat&
     if(bShowRig || Study || (bInCabin && !AtDesk())) {
         Vapour->SetVisibility(false);
         ExhaustLight->SetVisibility(false);
+        for(auto& Jet:EjectionLights) Jet->SetVisibility(false);
         return;
     }
     si_plume* FX=Plume->Particles;
@@ -109,6 +129,28 @@ void ASitaraMode::UpdatePlume(const FVector& Eye,const FVector& Pad,const FQuat&
     }
     const auto& Parts=State->GetArrayField(TEXT("parts"));
     for(int I=0;I<5;++I) P[SI_FX_FLOW+I]=Parts[I]->AsObject()->GetNumberField(TEXT("flow"));
+    for (int I=0;I<2;++I) {
+        const auto& Part=Parts[I]->AsObject();
+        const FTransform& Body=Meshes[Owners[I]]->GetComponentTransform();
+        const double Nose=Part->GetNumberField(TEXT("noseFlow"));
+        const double Base=Part->GetNumberField(TEXT("baseFlow"));
+        for(int J=0;J<6;++J) {
+            const int K=I*6+J;
+            const int Slot=SI_FX_EJECT+K*7;
+            P[Slot+6]=J<3?Nose:Base;
+            if (K%3==1) {
+                auto& Light=EjectionLights[K/3];
+                Light->SetVisibility(P[Slot+6]>0.);
+                if (P[Slot+6]>0.) {
+                    Light->SetWorldLocation(Body.TransformPosition(Plume->Outlets[K]+Plume->Jets[K]*52.));
+                    Light->SetIntensity(float(P[Slot+6]*.51));
+                }
+            }
+            if (P[Slot+6]<=0.) continue;
+            Put(Slot,(Body.TransformPosition(Plume->Outlets[K])-Eye)*.01);
+            Put(Slot+3,Body.TransformVectorNoScale(Plume->Jets[K]));
+        }
+    }
     const double Age=State->HasTypedField<EJson::Null>(TEXT("releaseTick"))?-1.:State->GetNumberField(TEXT("met"));
     const int N=si_plume_render(FX,State->GetNumberField(TEXT("world")),Age,State->GetNumberField(TEXT("pressure")),
         uint32(State->GetNumberField(TEXT("seed"))),uint32(State->GetNumberField(TEXT("firing"))),bLow);
@@ -124,9 +166,9 @@ void ASitaraMode::UpdatePlume(const FVector& Eye,const FVector& Pad,const FQuat&
         ExhaustLight->SetWorldLocation(Source+FVector(0,-130,-103));
         ExhaustLight->SetIntensity(float(Intensity));
     }
-    if(bLaunchProof) UE_LOG(LogTemp,Display,TEXT("SITARA effects=%lld cards=%d bins=%d,%d,%d,%d,%d,%d light=%.4f"),
+    if(bLaunchProof || bTrackProof) UE_LOG(LogTemp,Display,TEXT("SITARA effects=%lld cards=%d bins=%d,%d,%d,%d,%d,%d,%d light=%.4f"),
         static_cast<long long>(si_tick(Session)),N,si_plume_count(FX,0),si_plume_count(FX,1),si_plume_count(FX,2),
-        si_plume_count(FX,3),si_plume_count(FX,4),si_plume_count(FX,5),Intensity);
+        si_plume_count(FX,3),si_plume_count(FX,4),si_plume_count(FX,5),si_plume_count(FX,6),Intensity);
 }
 
 void ASitaraMode::LaunchProof()

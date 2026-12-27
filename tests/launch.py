@@ -11,11 +11,12 @@ rows={}
 for t,n,values,lamp in re.findall(r'SITARA effects=(\d+) cards=(\d+) bins=([0-9,]+) light=([.0-9]+)',log):
     counts=list(map(int,values.split(',')))
     if t=='0': continue
-    assert sum(counts)==int(n) and len(counts)==6,(t,n,values)
+    assert sum(counts)==int(n) and len(counts)==7,(t,n,values)
     rows[int(t)]=dict(counts=counts,lamp=float(lamp))
 assert list(rows)==ticks,list(rows)
 for tick,item in rows.items():
-    mist,water,steam,trail,flame,glow=item['counts']
+    mist,water,steam,trail,flame,glow,eject=item['counts']
+    assert not eject  # These baseline probes all fall outside the pulse.
     if tick<1200:
         assert mist>0 and item['lamp']==0 and water+steam+trail+flame+glow==0
     if 1200<=tick<1300:

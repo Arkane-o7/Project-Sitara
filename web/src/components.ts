@@ -9,8 +9,8 @@ export const purpose:Record<string,string> = {
   SM:'Supplies power and propulsion for circularisation, orbital operations and the return burn.',
   CY:'The upper stage places the orbital module on its initial ellipse. The two domed volumes illustrate propellant storage.',
   LC:'Two liquid engines sustain the climb after the solid boosters fall away.',
-  'HS.1':'One of two solid boosters that lift the stack. The hollow grain is an illustrative section.',
-  'HS.2':'The second solid booster. It remains a separate body after release.'
+  'HS.1':'One of two solid boosters that lift the stack. The hollow grain is illustrative. Six small separation motors move the released stage.',
+  'HS.2':'The second solid booster. Its six separation jets act on the detached body. Their pulse is estimated.'
 }
 export const offsets:Record<string,[number,number,number]> = {
   'HS.1':[-9,0,0],'HS.2':[9,0,0],LC:[0,0,0],CY:[0,0,6],SM:[0,0,12],CM:[0,0,17],ES:[0,0,26]

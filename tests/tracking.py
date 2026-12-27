@@ -1,5 +1,6 @@
 """Check rendered eye, view axis, roll and lens against independently transformed native states."""
 import json
+import re
 import math
 from pathlib import Path
 import sys
@@ -38,6 +39,11 @@ def expected(s, n):
 def captures(logfile):
     log = logfile.read_text(errors='replace')
     assert 'SITARA tracking complete' in log and ': Error:' not in log
+    motors={}
+    for t,n,counts in re.findall(r'SITARA effects=(\d+) cards=(\d+) bins=([0-9,]+) ',log):
+        channels=list(map(int,counts.split(',')))
+        assert len(channels)==7 and sum(channels)==int(n)
+        motors[int(t)]=channels[6]
     readings = {}
     for line in log.splitlines():
         if 'SITARA detached=' in line:
@@ -51,7 +57,7 @@ def captures(logfile):
         f,*p = map(float,args[6:])
         assert w>0 and h>0
         vertical = math.degrees(2*math.atan(math.tan(math.radians(f*.5))*h/w))
-        yield dict(index=i,tick=t,view=v,ended=bool(l),reading=readings.get(i),eye=p[:3],aim=p[3:6],up=p[6:],vertical=vertical)
+        yield dict(index=i,tick=t,view=v,plume=motors[t],ended=bool(l),reading=readings.get(i),eye=p[:3],aim=p[3:6],up=p[6:],vertical=vertical)
 
 
 def check(rows):
@@ -62,6 +68,8 @@ def check(rows):
         row = rows[i]
         assert (row['index'],row['tick'],row['view'])==(i,TICKS[i],VIEWS[i]), row
         assert row['ended']==(i==25), row
+        firing=s['parts'][0]['jetFlow']>0
+        assert (row['plume']>0)==firing==(3920<TICKS[i]<3952), row
         if 'events' in row:
             assert row['events']==[e['kind'] for e in events], i
         if not row['view']:

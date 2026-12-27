@@ -11,7 +11,7 @@ int main() {
     const auto mass = aggregate(pack, allParts);
     CHECK(std::abs(mass.kg - 640000) < 1e-6);
     auto spent = pack;
-    spent[HS1] = spent[HS2] = 0;
+    spent[HS1] = spent[HS2] = data::ejection_load; // main propellant exhausted
     auto burnt = aggregate(spent, allParts);
     CHECK(burnt.kg == 234000 && burnt.centre.z > mass.centre.z);
     CHECK(burnt.inertia.y < mass.inertia.y);
@@ -105,5 +105,40 @@ int main() {
         CHECK(moment.length()/momentum.length()<1e-9);
         CHECK(split.count==(mask==boosters ? 3u : 2u));
     }
-    std::cout << "Mass, frames, atmosphere, drag, free rotation, torque and separation passed.\n";
+    const auto t=data::ejection_span;
+    CHECK(ejectionRate(0)==0 && ejectionRate(t)==0 && ejectionRate(t/2)>0);
+    CHECK(ejectionSpent(-1)==0 && ejectionSpent(2*t)==data::ejection_load);
+    // Isolated one-step flux balance including all six spent parcels. The
+    // rotation test above checks the time integrator independently.
+    CHECK(ejection(CY,1).force.length()==0);
+    for(unsigned i:{HS1,HS2}) {
+        double sum=0;
+        for (int k=0;k<128;k++) {
+            const double h=t/128;
+            const auto dm=ejectionSpent((k+1)*h)-ejectionSpent(k*h);
+            const auto load=ejection(i,dm/h);
+            CHECK(load.force.y<0 && load.torque.x>0);
+            CHECK((i==HS1 ? -1 : 1)*load.force.x>0);
+            Vec3 impulse=load.force*h, moment=load.torque*h;
+            const double momentumScale=impulse.length(),momentScale=moment.length();
+            for(int j=0;j<6;j++) {
+                const double fraction=j<3?data::ejection_share:1.-data::ejection_share;
+                const auto& a=data::ejection_angles;
+                auto jet=Quaternion::about(Z,(i==HS1?-1:1)*(a[0]+(j%3-1)*a[1]))
+                         .apply(Quaternion::about(X,a[2]).apply(Y));
+                const auto& c=data::ejection_mounts;
+                const int offset=j<3?0:3;
+                const Vec3 exit{(i==HS1?1:-1)*(c[offset]+(j%3-1)*data::ejection_spacing),
+                    c[offset+1],c[offset+2]-data::stations[i]};
+                const auto exhaust=jet*(g0*data::ejection_isp*dm*fraction/3.);
+                impulse=impulse+exhaust;
+                moment=moment+exit.cross(exhaust);
+                sum+=dm*fraction/3.;
+            }
+            CHECK(impulse.length()/std::max(1.,2*momentumScale)<1e-9);
+            CHECK(moment.length()/std::max(1.,2*momentScale)<1e-9);
+        }
+        CHECK(std::abs(sum-data::ejection_load)/data::ejection_load<1e-9);
+    }
+    std::cout << "Mass, frames, atmosphere, drag, free rotation, torque, separation and jet momentum passed.\n";
 }

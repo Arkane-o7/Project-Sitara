@@ -1,9 +1,11 @@
 """Read the native packet independently, checking handedness and scale."""
 from pathlib import Path
 import struct
+import json
 import sys
 
 base=Path(sys.argv[1]) if len(sys.argv)>1 else Path('desktop/Content/FlightData')
+assembly=json.loads(Path('build/assets/assembly.json').read_text())['parts']
 for stem in ['vehicle','vehicle-low','pad','pad-low','rig']:
     source=(base/(stem+'.strm')).read_bytes()
     offset=0
@@ -28,6 +30,12 @@ for stem in ['vehicle','vehicle-low','pad','pad-low','rig']:
         check_anchor('CAL.socket',(200,100,300))
     if stem.startswith('vehicle'):
         for i,side,sign in ((1,'west',-1),(2,'east',1)):
+            booster=next(p for p in assembly if p['id']==f'HS.{i}')
+            for index in range(6):
+                for prefix in ('eject','stream'):
+                    name=prefix+str(index)
+                    x,y,z=(a-b for a,b in zip(booster['sockets'][name],booster['pivot_enu']))
+                    check_anchor(f'HS.{i}.'+name,(y*100,x*100,z*100))
             check_anchor(f'HS.{i}.rearEye',(-182,0,2165))
             check_anchor(f'HS.{i}.rearLook',(-174.5,-28*sign,2265))
             check_anchor('CY.'+side+'Eye',(6,214*sign,709))

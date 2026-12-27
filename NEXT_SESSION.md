@@ -6,4 +6,4 @@ Run `python3 tools/desktop.py` for the Mac game. Run `npm --prefix web run previ
 
 ## Now
 
-M1 F. Model the booster departure and visible motor pulse. Compare separation hardware to G53, the 2025 VSSC S200 assembly note and departure in the M4–M6 films. Then implement G orbital map and H replay, desktop title, failure debrief and all four M1 demonstrations. See [verification](documentation/m1-limb.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+M1 G. Add an independently checked coast prediction, surface stop and rotating ground track to the live core. Integrate the map, datums and one-revolution save and restore checks on desktop and browser. Then H replay, title, failure review and all four end-to-end demonstrations See [verification](documentation/m1-ejection.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.

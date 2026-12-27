@@ -75,6 +75,18 @@ int main() {
     CHECK(peak>small && small<500);
     s[66]=s[67]=0;
     CHECK(sample(700,640,0,0,0).empty() && si_plume_lamp(f)==0);
+    for(int i=0;i<12;i++) {
+        auto* jet=s+SI_FX_EJECT+7*i;
+        jet[0]=i*1.7;jet[1]=32;jet[2]=.5;jet[4]=-1;jet[6]=40;
+    }
+    const auto litParts=sample(197,137,0,0,2.);
+    CHECK(count(SI_EJECTION)>12*20 && !count(SI_BURN));
+    CHECK(litParts.size()>sample(197,137,0,1,2.).size());
+    CHECK(litParts==sample(197,137,0,0,2.));
+    s[SI_FX_EJECT+1]+=2;
+    CHECK(litParts!=sample(197,137,0,0,2.));
+    for(int i=0;i<12;i++)s[SI_FX_EJECT+7*i+6]=0;
+    CHECK(sample(197,137,0,0,2.).empty());
     s[70]=.68;
     sample(1300,1240,16,0,0);
     CHECK(count(SI_BURN)>4 && !count(SI_EXHAUST));

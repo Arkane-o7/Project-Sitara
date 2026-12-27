@@ -70,7 +70,7 @@ constexpr unsigned allParts = (1u<<Count)-1, boosters = bit(HS1)|bit(HS2);
 constexpr unsigned module = bit(SM)|bit(CM);
 using Stores = std::array<double,Count>;
 constexpr Stores inventory() {
-    return {data::booster_load,data::booster_load,data::core_load,
+    return {data::booster_load+data::ejection_load,data::booster_load+data::ejection_load,data::core_load,
             data::upper_load,data::service_load,0,0};
 }
 constexpr Vec3 station(unsigned i) { return {data::offsets[i],0,data::stations[i]}; }
@@ -79,6 +79,14 @@ struct Mass {
     Vec3 centre, inertia;
 };
 Mass aggregate(const Stores& stores,unsigned mask);
+// Body-frame resultant of the six separation motors. Momentum flux is
+// relative to the booster. The exhaust is no longer part of the tracked mass.
+struct MotorLoad {
+    Vec3 force, torque;
+};
+MotorLoad ejection(unsigned part, double flow);
+double ejectionRate(double age);
+double ejectionSpent(double age);
 struct Piece {
     Rigid body;
     unsigned mask{};

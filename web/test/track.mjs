@@ -80,7 +80,10 @@ try {
       assert(Math.abs(range*(displayed[2].includes('km')?1000:1)-g.reading[2])<.51)
       assert(Math.abs(rate-g.reading[3])<.051)
     }
-    data.push({index,tick:t,reading:g.reading,eye:enu(eye),aim:enu(optics.forward),up:enu(optics.upward),vertical:optics.vertical,
+    const plume=g.plume.counts[6]
+    assert.equal(plume>0,state.parts[0].jetFlow>0)
+    assert.equal(plume>0,t>3920&&t<3952)
+    data.push({index,tick:t,plume,reading:g.reading,eye:enu(eye),aim:enu(optics.forward),up:enu(optics.upward),vertical:optics.vertical,
       view:views[mode],events:events.map(e=>e.kind),ended})
     if(!touch && [1,15,16,24,26,30].includes(index))await page.keyboard.press('u')
     if(!touch||[0,4,7,15,24,25,27,30].includes(index)){

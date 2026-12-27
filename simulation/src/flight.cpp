@@ -221,8 +221,10 @@ void Flight::advanceFree(double t,double stepSize) {
     auto eng=engine(t+stepSize/2,seaLoad(a));
     const auto m=aggregate(stores,attached);
     double fraction=1;
-    for (unsigned i=0;i<Count;i++) if (eng.outflow[i]>0)
-        fraction=std::min(fraction,stores[i]/(stepSize*eng.outflow[i]));
+    for (unsigned i=0;i<Count;i++) if (eng.outflow[i]>0) {
+        const double reserve=i<=HS2?data::ejection_load:0.;
+        fraction=std::min(fraction,std::max(0.,stores[i]-reserve)/(stepSize*eng.outflow[i]));
+    }
     if (fraction<1) {
         // At most one bank is about to run dry. Keep the overlapping liquid
         // bank independent of the final fraction of an HS200 step.
@@ -266,7 +268,9 @@ void Flight::advanceFree(double t,double stepSize) {
 }
 
 void Flight::release(unsigned parts,const char* reason) {
-    const auto split=separate(primary,stores,attached,parts,data::gap_speed);
+    // Open both booster interfaces without an instantaneous velocity jump.
+    // Only their own motors accelerate the discarded bodies after release.
+    const auto split=separate(primary,stores,attached,parts,parts==boosters?0.:data::gap_speed);
     if (!split.count) return fail("invalid-release");
     primary=split.pieces[0].body;
     attached=split.pieces[0].mask;
@@ -283,20 +287,43 @@ void Flight::release(unsigned parts,const char* reason) {
     mark(reason,parts);
 }
 
+double Flight::jetFlow(unsigned part) const {
+    if (part>HS2 || detached[part].released<0 || detached[part].landed>=0) return 0;
+    return ejectionRate(seconds(tick-detached[part].released));
+}
+
 void Flight::advanceTracks() {
-    for (auto& tr:detached) {
+    for (unsigned i=0;i<Count;++i) {
+        auto& tr=detached[i];
         if (tr.released<0 || tr.landed>=0) continue;
         auto& b=tr.body;
-        auto& a=b.att;
-        const double w=a.rate.length();
-        if (w>0) a.q=(a.q*Quaternion::about(a.rate/w,w*dt)).unit();
         const auto before=b.s;
-        b.s=rk4(b.s,0,dt,[&](State s,double offset) {
-            const auto air=atmosphere(s.r.length()-data::radius,options.atmosphere);
-            const auto flow=s.v-spin.cross(s.r)-windAt(s.r,world()+offset,options.wind);
-            return State{s.v,attraction(s.r,options.j2)
-                +drag(air,flow,tr.area*options.dragScale)/tr.mass};
-        });
+        const Tick age=tick-tr.released;
+        const bool burning=i<=HS2 && age<ticks(data::ejection_span);
+        const unsigned n=(burning?8u:1u)*options.refinement;
+        const double h=dt/n;
+        const auto radius=data::radii[i], length=data::lengths[i];
+        const double k=(3*radius*radius+length*length)/12;
+        const Vec3 unitInertia{k,k,radius*radius/2};
+        for (unsigned j=0;j<n;++j) {
+            const double start=seconds(age)+j*h;
+            const double dm=burning?ejectionSpent(start+h)-ejectionSpent(start):0;
+            const auto jets=ejection(i,dm/h);
+            const Vec3 inertia=unitInertia*(tr.mass-.5*dm);
+            const auto half=burning?rotate(b.att,inertia,jets.torque,h/2):b.att;
+            const Vec3 force=half.q.apply(jets.force);
+            b.att=rotate(b.att,inertia,jets.torque,h);
+            b.s=rk4(b.s,0,h,[&](State s,double offset) {
+                const auto air=atmosphere(s.r.length()-data::radius,options.atmosphere);
+                const auto flow=s.v-spin.cross(s.r)-windAt(s.r,world()+j*h+offset,options.wind);
+                return State{s.v,attraction(s.r,options.j2)
+                    +(force+drag(air,flow,tr.area*options.dragScale))/(tr.mass-dm*(offset/h))};
+            });
+            if (burning) {
+                stores[i]=std::max(0.,stores[i]-dm);
+                tr.mass=data::dry[i]+stores[i];
+            }
+        }
         if (b.s.r.length()<=data::radius) {
             const double alt=before.r.length()-data::radius;
             const auto f=alt/(before.r.length()-b.s.r.length());
@@ -327,6 +354,8 @@ void Flight::evaluate(const Vec3& prior) {
             release(boosters,"booster-release");
         if ((attached&bit(ES)) && r.height>=data::escape_ceiling)
             release(bit(ES),"escape-release");
+        if (detached[HS1].released>=0 && tick-detached[HS1].released==ticks(data::ejection_span))
+            mark("ejection-end",boosters,2*data::ejection_load);
         if (!coreOff && coreOn && t>=ticks(data::core_start+data::core_span)) {
             coreOff=true;
             mark("core-cutoff",bit(LC),stores[LC]);

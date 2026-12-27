@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Model booster release with six firing nozzles per side, mass loss and torque. Inspect live discharge by motor group in the browser. Earlier flight saves remain tied to their original scenario [Review](documentation/m1-ejection.md).
+
 - Fly over a continuous Sriharikota coast and see a thinner atmospheric rim in the morning shadow. Both clients use a four-scene Sentinel-2 mosaic and historical NASA cloud cover with moving detail. Fixed rectangular exhaust glow, bright distant vegetation, Low shadow speckling and development module loading. [Review](documentation/m1-limb.md).
 
 - Follow either departing booster from the cryogenic stage or ride on the booster, with live altitude, speed, range and opening rate. Return automatically at the surface. [Review](documentation/m1-track.md).

@@ -103,6 +103,41 @@ Mass aggregate(const Stores& stores,unsigned mask) {
     return out;
 }
 
+// Smooth, finite pulse. The integral is analytic so neither changing step
+// size nor replaying a partial burn can create or drop propellant.
+double ejectionRate(double age) {
+    if (age<=0 || age>=data::ejection_span) return 0;
+    const double u=age/data::ejection_span;
+    return 6*u*(1-u)*data::ejection_load/data::ejection_span;
+}
+
+double ejectionSpent(double age) {
+    const double u=std::clamp(age/data::ejection_span,0.,1.);
+    return u*u*(3.-2.*u)*data::ejection_load;
+}
+
+MotorLoad ejection(unsigned part,double flow) {
+    MotorLoad load{};
+    if (part>HS2 || flow<=0) return load;
+    const double inward=part==HS1?1.:-1.;
+    const auto& p=data::ejection_mounts;
+    const auto& a=data::ejection_angles;
+    const double speed=g0*data::ejection_isp;
+    for (int b:{0,3}) {
+        const double share=b==0?data::ejection_share:1.-data::ejection_share;
+        for (int j=-1;j<=1;j++) {
+            const double az=a[0]+j*a[1];
+            const Vec3 nozzle{inward*(p[b]+data::ejection_spacing*j),p[b+1],
+                              p[b+2]-data::stations[part]};
+            const Vec3 axis{inward*std::sin(az)*std::cos(a[2]),std::cos(az)*std::cos(a[2]),std::sin(a[2])};
+            const Vec3 reaction=axis*(-speed*flow*share/3.);
+            load.force=load.force+reaction;
+            load.torque=load.torque+nozzle.cross(reaction);
+        }
+    }
+    return load;
+}
+
 Split separate(const Rigid& body,const Stores& stores,unsigned parent,unsigned release,double kick) {
     Split result{};
     if ((parent & release) != release || !release || parent == release) return result;

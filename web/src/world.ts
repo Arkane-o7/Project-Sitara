@@ -64,7 +64,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const blueprint={ship:m.ship.clone(true),parts:m.parts}
     const cabin=installCabin(m,low)
     const effects=await exhaust(m,low)
-    near.add(m.ship,landscape,effects.light,effects.plume)
+    near.add(m.ship,landscape,effects.light,effects.plume,...effects.lights)
     return {effects,m,cabin,blueprint,site}
   })
   let model:Awaited<typeof ready>|undefined

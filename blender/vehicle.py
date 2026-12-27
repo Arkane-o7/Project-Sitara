@@ -1,5 +1,7 @@
 """Original HLVM3 rehearsal. See research/geometry.md for evidence limits."""
-from math import pi, sin, cos, tau
+from math import pi, sin, cos, tau, radians
+import json
+from pathlib import Path
 from geometry import Part, polar
 from mathutils import Vector
 
@@ -63,11 +65,72 @@ def lens(p, name, origin, direction, bracket, size):
     p.rod("glass",eye-.018*axis,eye-.012*axis,.041,layer="optics")
 
 
+def ejectors(p,sign,x):
+    # G53 is a family precedent. The camera-constrained mounts and axes
+    # are the same estimates used by the flight model, in the same datum.
+    fields=json.loads((Path(__file__).resolve().parents[1]/"missions/gaganyaan/vehicle.json").read_text())["fields"]
+    mounts=fields["ejection_mounts"]["value"]
+    centre,fan,tilt=map(radians,fields["ejection_angles"]["value"])
+    pitch=fields["ejection_spacing"]["value"]
+    layer="ejection"
+    n=24 if p.detail else 12
+    for b in (0,3):
+        offset,y,z=mounts[b:b+3]
+        for j in (-1,0,1):
+            az=centre+j*fan
+            axis=Vector((-sign*sin(az)*cos(tilt),cos(az)*cos(tilt),sin(tilt)))
+            end=Vector((x-sign*(offset+j*pitch),y,z))
+            k=str(b+j+1)
+            p.socket("eject"+k,end)
+            p.socket("stream"+k,end+axis)
+            # Closed cartridge, collar, dark recess and flared annular wall.
+            p.rod("chalk",end-axis*.55,end-axis*.173,.121,.119,n=n,layer=layer)
+            p.rod("alloy",end-axis*.215,end-axis*.167,.127,n=n,layer=layer)
+            p.rod("carbon",end-axis*.17,end-axis*.118,.094,.055,n=n,layer=layer)
+            u=axis.cross(Vector((0,0,1))).normalized()
+            v=axis.cross(u)
+            profile=[(-.13,.065),(-.02,.11),(0,.11),(0,.093),(-.13,.043)]
+            points=[end+axis*h+r*(cos(i*tau/n)*u+sin(i*tau/n)*v)
+                    for h,r in profile for i in range(n)]
+            faces=[]
+            for a in range(len(profile)):
+                r=a*n
+                s=((a+1)%len(profile))*n
+                for i in range(n):
+                    m=(i+1)%n
+                    faces.append((r+i,r+m,s+m,s+i))
+            p.geo("gunmetal",points,faces,layer)
+
+
+def links(p,sign,core=False):
+    # G54 identifies forward bolt and aft links. Estimated paired flanges
+    # meet at |x| 2.095 m with a 0.2 mm split for the detached surfaces.
+    layer="interface"
+    for z in (6.63,20.54):
+        fore=z>12
+        if core:
+            p.box("steel",(sign*1.997,0,z),(.098,.82,.26),layer=layer)
+        else:
+            p.box("steel",(sign*2.353,0,z),(.124,.87,.24),layer=layer)
+            for side in (-1,1):
+                p.beam("chalk",(sign*2.24,side*.26,z),(sign*2.43,side*.385,z+.21),.083,layer=layer)
+        for y in ((0.,) if fore else (-.25,.25)):
+            radius=.118 if fore else .092
+            def rod(mat,a,b,r):
+                p.rod(mat,(sign*a,y,z),(sign*b,y,z),r,n=20 if p.detail else 10,layer=layer)
+            if core:
+                rod("alloy",2.037,2.0949,radius)
+            else:
+                rod("gunmetal",2.0951,2.139,radius)
+                rod("alloy",2.12,2.313,radius*.71)
+                rod("steel",2.255,2.302,radius*.96)
+
+
 def booster(sign, detail):
     # Cylinder size follows G12 as a proxy. Shoulder, taper, offsets and skirt are estimates.
     x = 3.92*sign
     p = Part("HS.1" if sign<0 else "HS.2","HS200 · "+("West" if sign<0 else "East"),
-             (x,0,0),["G05","G12","G14","G15","G16"],detail)
+             (x,0,0),["G05","G12","G14","G15","G16","G17","G38","G39","G53","G54"],detail)
     engine(p,x,0,1.42)
     p.band("ceramic",2.55,1.60,20,x,depth=.055,layer="shell")
     p.rod("steel",(x,0,2.53),(x,0,2.92),.6,n=24,layer="engine")
@@ -118,22 +181,19 @@ def booster(sign, detail):
         if detail:
             for z in range(3,21):
                 p.box("alloy",polar(a,1.622,z,x),(.008,.091,.021),a,layer="fixings")
-    # Both stage interfaces stop at the core wall. Fixtures leave with the booster.
-    for z in (6.63,20.54):
-        p.box("steel",(sign*2.16,0,z),(.37,.45,.18))
-        for side in (-1,1):
-            p.beam("chalk",(sign*1.983,side*.32,z),(sign*2.398,side*.43,z+.21),.117)
+    links(p,sign)
     for side in (-1,1):
         a=side*pi/2
         letters(p,x,a,12.29,"INDIA" if side*sign<0 else "ISRO",.615,1.04)
         letters(p,x,a,17.61,["भा","र","त"] if side*sign<0 else ["इ","स","रो"],.625,1.057)
     receivers(p)
+    ejectors(p,sign,x)
     p.socket("nozzle",(x,0,0))
     lens(p,"rear",(x,-1.82,21.65),(-sign*.28,.075,1),(x,-1.725,21.50),(.18,.34,.143))
     return p
 
 def liquid(detail):
-    p=Part("LC","L110-G · Liquid core",(0,0,0),["G05","G13","G15","G16"],detail)
+    p=Part("LC","L110-G · Liquid core",(0,0,0),["G05","G13","G15","G16","G53","G54"],detail)
     # The twin engine centres run perpendicular to the booster line.
     for y in (-.89,.89):
         engine(p,0,1.25,1,y)
@@ -169,6 +229,8 @@ def liquid(detail):
             p.band("chalk",z,2.075,.085,arc=(a+.62,a+2.52),n=24,depth=.08)
         for j in range(4):
             p.box("alloy",polar(a+j*.39,2.033,23.02),(.068,.112,.096),a+j*.39)
+    for sign in (-1,1):
+        links(p,sign,True)
     receivers(p)
     p.socket("nozzle1",(0,-.89,1.25))
     p.socket("nozzle2",(0,.89,1.25))

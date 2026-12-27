@@ -41,8 +41,17 @@ def check(path):
         rgb=subprocess.check_output(["magick",path/f"gl-{index:02}.png","-crop",
             "640x108+342+38","+repage","-depth","8","rgb:-"])
         dark=sum(a+b+c<114 for a,b,c in zip(rgb[::3],rgb[1::3],rgb[2::3]))
-        print('Low, shell patch',index,'dark pixels',dark)
-        assert dark<80
+        # The detached stage now rolls out of sunlight. Retain the
+        # original absolute test in sunlight. Also test both lit and
+        # dark skin for abrupt shadow jumps, excluding the time display.
+        values=[a+b+c for a,b,c in zip(rgb[::3],rgb[1::3],rgb[2::3])]
+        edges=sum(abs(values[y*640+x]-values[y*640+x-3])>65
+                  for y in range(108) for x in range(3,640)
+                  if index!=15 or x<220 or x>470 or y>61)
+        print('Low, shell patch',index,'dark pixels',dark,'abrupt changes',edges)
+        if index==4:
+            assert dark<80
+        assert edges<80
 
 
 if __name__=='__main__':

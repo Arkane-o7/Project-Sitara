@@ -219,12 +219,54 @@ struct si_plume {
             }
         }
     }
+    void ejectors(){
+        // Separate, hot near-fields at the six moving exits per booster.
+        // Visible length and opacity are illustrative. Zero mass flow is dark.
+        for (int j=0;j<12;j++) {
+            const int base=SI_FX_EJECT+7*j;
+            const double flow=state[base+6];
+            if (!(flow>0)) continue;
+            const auto origin=point(base),axis=point(base+3).unit();
+            if (axis.dot(axis)<.99) continue;
+            const double power=std::sqrt(std::min(flow/40.,1.8));
+            const double phase=world*27.+j*3.72;
+            const double reach=(.83+power*4.46)*(1.+.061*std::sin(phase));
+            const double vacuum=1.-std::clamp(std::sqrt(pressure/101325.),0.,1.);
+            const Vec3 normal=axis.cross(front);
+            const Vec3 side=normal.length()<.01?right:normal.unit();
+            const double transverse=normal.length();
+            const double axial=std::sqrt(std::max(0.,1.-transverse*transverse));
+            const int n=low?11:21;
+            for (int k=0;k<n;++k) {
+                const double u=(k+.42)/n;
+                const auto centre=origin+axis*(reach*u);
+                const double irregular=1.+.085*std::sin(phase-u*31.);
+                const double width=(.078+(.023+vacuum*.035)*reach*u)*irregular;
+                const double glow=power*irregular*(1.-u);
+                const Vec3 tint=emission*(10.*glow*glow*(1.-u))+amber*(2.9*glow);
+                const auto spread=side.cross(front).unit()*(reach*1.55/n*transverse+width*axial);
+                card(SI_EJECTION,centre,side*(width*1.2),spread,tint,
+                    (1.-smooth(.065,1.,u))*.79*power/(1.+4.*u),12+(j+k)%2);
+                // Faint shear around the filament keeps each triplet distinct.
+                if(k%2==0)
+                    card(SI_EJECTION,centre,side*(width*2.3),spread*1.72,amber*(2.7*glow),
+                         (.36-.17*u)*glow,12+(j+k/2)%2);
+                if(k%3==0) {
+                    cloud(SI_EJECTION,centre,width*4.2,phase+u,amber*(4.*glow),
+                          glow*.22,14);
+                    const Vec3 wake=centre+axis*(reach*.42*u);
+                    cloud(SI_EJECTION,wake,width*(3.5+u*5.),phase*.051+u,
+                          white*.24+amber*(.68*glow),.21*glow,(k+j)%12);
+                }
+            }
+        }
+    }
     int build(){
         total=0;lamp=0;std::fill_n(counts,SI_CHANNELS,0);
         right=point(SI_FX_RIGHT);up=point(SI_FX_UP);front=up.cross(right);
         pad=point(SI_FX_PAD);wind=point(SI_FX_WIND);down=point(SI_FX_AXIS);
         vent();
-        if(age>=0){water();deflection();jets();}
+        if(age>=0){water();deflection();jets();ejectors();}
         if (total>SI_FX_LIMIT)return -1;
         std::sort(sprites.begin(),sprites.begin()+total,[](const Card& a,const Card& b){
             return a.depth==b.depth?a.order<b.order:a.depth>b.depth;
