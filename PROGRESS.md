@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Service module reference audit
+
+Q02, Q06, Q11, Q18, Q34, Q35, Q37 and Q40. Indexed G66–69. Inspected the packaged M1 transfer, the integrated optical view and the separation sequence. `python3 -W error tools/module_survey.py artifacts/arrays/original artifacts/arrays/before` detected absent arrays on both LODs as expected. Saved the camera, analysis and `before/edges.jpg` locally. `python3 tools/check_kit.py` passes 121 source entries. No imported imagery. Current top shoulder fit and stowage fail review. No release clearance. [Verification](documentation/m2-service-survey.md).
+
 ## 2026-12-27 · M2 · Cabin conditions and 72-hour orbital endurance
 
 Q03, Q06, Q09, Q16, Q19, Q20, Q24, Q37 and Q40. Built independent `build/orbit` and `build/orbit-wasm` pilots. 23/23 tests each. `python3 tests/habitat.py build/orbit/pilot` exercises power, gas, warnings and recovery. `tests/coast72.py` followed a further 72 h after qualification. At 433 samples maximum differences were 0.160 m versus DOP853 and 0.000742 m across clients. Same 140 events, saves and replays. The earlier model remains available under `artifacts/package/isolated`. See `artifacts/orbit/restore72.log` and `sensitivity.log`. UI and panel motion remain open. In parallel, all nine M1 controller proofs passed with 46 matched 144 Hz states. Verified source tag `playable-m1-flights-01` at `2fbb7c8`. [Verification](documentation/m2-habitat.md).

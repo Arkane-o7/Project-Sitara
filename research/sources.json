@@ -1051,5 +1051,41 @@
     "supports": "Nominal solar radius 695700000 m, adopted astronomical unit 149597870700 m.",
     "limit": "Use for angular size in the disk model. Eclipse geometry uses the rehearsal sphere, ignoring atmospheric refraction.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G66",
+    "publisher": "Department of Space",
+    "title": "Annual report 2020–21, printed p. 74",
+    "url": "https://www.isro.gov.in/media_isro/pdf/AnnualReport/anual_report_2020-2021.pdf#page=75",
+    "supports": "Early hexagonal service structure and wing design status.",
+    "limit": "Preliminary review. The text omits the number and size of leaves.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G67",
+    "publisher": "HSFC",
+    "title": "Orbital module drawing, OM-1",
+    "url": "https://www.hsfc.gov.in/UploadFiles/uploads/OM-1.png",
+    "supports": "Two opposing wings with five rectangular bays per side, viewed from aft.",
+    "limit": "Schematic without scale or date. The illustrated finishes differ from the integrated article.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G68",
+    "publisher": "ISRO",
+    "title": "Integrated crew and service modules, 25 December 2026",
+    "url": "https://www.isro.gov.in/media_isro/image/index/Latest/Integrated_Crew_Module_Service_Module_Clean_Room.jpg",
+    "supports": "G05 clean-room view, gold thermal blankets and folded panels. Provides a second check on the bay count.",
+    "limit": "Publication date. Stage fixtures and handling covers do not imply flight hardware. Oblique view and inferred scale.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G69",
+    "publisher": "ISRO",
+    "title": "Crew and service module separation video, 16 October 2026",
+    "url": "https://www.isro.gov.in/media_isro/video/Gaganyaan_Mission_Crew_Module_Service.webm",
+    "supports": "G08 ground test, side view around 12–15 seconds. The gap opens below the crew module.",
+    "limit": "Ground articles, test equipment and slow motion. No inferred timing, impulse or service-module envelope.",
+    "reviewed": "2026-12-27"
   }
 ]

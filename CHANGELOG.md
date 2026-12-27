@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Recorded the missing solar arrays, service structure discrepancy and capsule shoulder residuals. Added a calibrated-view comparison for both GLBs. [Review](documentation/m2-service-survey.md).
+
 - Added a flight-linked power, gas, thermal and humidity model with seasonal sunlight, crew demand, switchable loads, alarms, reserve power and a three-day independent comparison. [Review](documentation/m2-habitat.md).
 
 - Added four unattended Unreal controller flights, native and WASM replay checks, exact render-size tests and an independent orbit and mass review. The runner supports offscreen Metal capture. [Review](documentation/m1-demonstrations.md).
