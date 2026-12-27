@@ -131,7 +131,11 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     j.put("sun",sun.direction); j.put("sunAU",sun.distanceAU);
     const double cosine=b.s.r.unit().dot(sun.direction);
     j.put("sunlit",cosine>=0 || b.s.r.cross(sun.direction).length()>data::radius);
-    j.put("cloudDeck",cloudDeck(f.world(),data::wind));
+    j.put("cloudDeck",cloudDeck(f.world(),f.options.wind));
+    // Keep local weather at the launch site after the vehicle moves away.
+    const auto point=site.up*(data::radius+data::deck+8.);
+    j.put("padWind",site.local(windAt(point,f.world(),f.options.wind)));
+    j.put("padSound",atmosphere(data::deck+8.,f.options.atmosphere).sound);
     j.put("wind",r.wind); j.put("rho",r.air.rho); j.put("pressure",r.air.pressure);
     j.optional("temperature",r.air.kelvin>0,r.air.kelvin);
     j.optional("sound",r.air.sound>0,r.air.sound);

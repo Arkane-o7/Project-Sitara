@@ -227,7 +227,7 @@ async function start(){
     paragraph('A fictional three-person rehearsal based on ISRO’s Gaganyaan programme and the uncrewed G1 hardware example. Launch timing, steering, masses, winds, service fittings and interiors are reconstructed.')
     paragraph('On the crew arm use O to open the covers, F to enter and B to secure your belt. O closes the covers. X shows the seat or exterior, Q selects a crew member and Z cycles the two windows. The cabin layout and mechanisms are illustrative.')
     paragraph('Use I for live inspection. Select a stage or press A/D, then 1–5 to change view. W/S moves the plane, X/Y/Z snaps, F flips it and Shift + arrows tilts it. Press Q to choose a layer, G to filter it and I to return. The mission clock keeps its current setting.')
-    paragraph('G cycles three virtual views of the crew bridge, cryogenic arm and ground leads until T+60. The arm sequence, release times and lower cable returns are illustrative. Crew and service arms must both clear before ignition.')
+    paragraph('J looks across the launch table. G cycles three virtual views of the crew bridge, cryogenic arm and ground leads until T+60. The arm sequence, release times and lower cable returns are illustrative. Crew and service arms must both clear before ignition.')
     paragraph('Space pauses the world. H holds or releases the count. C changes cameras. Drag or use the arrow keys to orbit. Use + or − to zoom, Home to reset, L for the log and U to hide or show the display. Escape opens the menu.')
     paragraph('The clock and flight dynamics run at 20 Hz. Time acceleration slows near critical events. A full engine-off turn with both apsides between 380 and 420 km is required for this rehearsal.')
     paragraph('Earth imagery by NASA Earth Observatory, Reto Stöckli, Robert Simmon and the Black Marble team. Contains modified Copernicus Sentinel data 2026. Cloud patterns and illumination are illustrative. Independent project with no agency endorsement.')
@@ -326,6 +326,8 @@ async function start(){
     else if(key==='z'&&pilot.state.boarded)setCamera(world.cameras.mode==='right'?'left':world.cameras.mode==='left'?'seat':'right')
     else if(key==='h'&&pilot.state.phase==='countdown')act(pilot.state.hold?'release':'hold')
     else if(key==='enter'&&command&&!primary.disabled)act(command)
+    else if(key==='j' && !inside(world.cameras.mode) && world.cameras.mode!=='walk' && pilot.state.met<=60)
+      setCamera(world.cameras.mode==='table'?'director':'table')
     else if(key==='g' && !inside(world.cameras.mode) && world.cameras.mode!=='walk' && pilot.state.met<=60){
       const mode=world.cameras.mode
       setCamera(mode==='bridge'?'cryo':mode==='cryo'?'leads':mode==='leads'?'director':'bridge')
@@ -386,7 +388,7 @@ async function start(){
   }
   window.render_game_to_text=()=>JSON.stringify({
     state:pilot.state,backend:world.backend,driver,mode:onTitle?'title':world.cameras.mode,
-    study:inspecting?study?.report():null,
+    study:inspecting?study?.report():null,plume:options.has("probe")?world.plume():undefined,
     memory:options.has('probe')?world.renderer.info.memory:undefined,
     basis:'ECI metres with north +Z. Render positions are east, up, south relative to the active mass centre.',
     resolution:[canvas.width,canvas.height],cm:world.position('CM'),west:world.position('HS.1'),

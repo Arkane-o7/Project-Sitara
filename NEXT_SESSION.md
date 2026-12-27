@@ -6,4 +6,4 @@ Run `python3 tools/desktop.py` for the Mac game. Run `npm --prefix web run previ
 
 ## Now
 
-Continue M1 D and E with G17 and an independent liftoff sequence. Implement and test shared physical vent, deluge, exhaust and delayed sound cues, including a held count, close service views, distant sound arrival and vacuum. Continue the control desk, map, camera set and M1 demonstrations. See [verification](documentation/m1-services.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+Continue M1 D/E with live distance-dependent launch audio for the near and remote cameras, cabin and vacuum. Verify wind, wave arrival, held count, pause, replay, one-shot handling, mix controls, captions and both actual clients. Continue the desk, map, camera suite and M1 demonstrations. See [verification](documentation/m1-plume.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.

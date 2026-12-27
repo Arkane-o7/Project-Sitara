@@ -3,6 +3,7 @@ from pathlib import Path
 from earth_data import layers
 from site_data import prepare
 from storage import check_space
+from mist_pack import pack as mist
 import argparse
 import shutil
 import subprocess
@@ -18,7 +19,7 @@ public=root/"build/web-data"
 asset_bytes = sum(path.stat().st_size for path in (root/"build/assets").glob("*.glb"))
 check_space(public, extra=asset_bytes + 100_000_000)
 public.mkdir(parents=True,exist_ok=True)
-for name in ("pilot.mjs","pilot.wasm","section.mjs","section.wasm","wasm-notices.txt"):
+for name in ("pilot.mjs","pilot.wasm","section.mjs","section.wasm","effects.mjs","effects.wasm","wasm-notices.txt"):
     src=root/"build/wasm"/name
     if args.bridge_only and name.startswith('pilot.'):
         (public/name).unlink(missing_ok=True)
@@ -33,6 +34,7 @@ def run(*args):
 run(sys.executable,"tests/asset.py","build/assets")
 run(sys.executable,"tests/orbit.py",native("orbit"),"--trace",public/"orbit.csv")
 run(native("clouds"),public/"clouds.bin")
+mist(public)
 prepare(public)
 for path in [*layers(),*(root/"build/assets").glob("*.glb"),root/"build/assets/assembly.json"]:
     shutil.copyfile(path,public/path.name)

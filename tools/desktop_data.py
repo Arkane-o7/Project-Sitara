@@ -10,6 +10,7 @@ import subprocess
 import sys
 
 from storage import check_space
+from mist_pack import pack as mist
 
 root=Path(__file__).resolve().parents[1]
 source=root/'build/assets'
@@ -119,6 +120,7 @@ def planet(folder):
     check_space(maps,extra=150_000_000)
     maps.mkdir(exist_ok=True,parents=True)
     prepare(maps)
+    mist(maps)
     for name in ["shar.bin","shar-low.bin"]:
         shutil.copyfile(maps/name,folder/name)
     shutil.copyfile(root/"assets/credits.csv",folder/"credits.csv")

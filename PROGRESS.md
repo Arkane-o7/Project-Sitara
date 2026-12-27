@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M1 · Watch the table clear at liftoff
+
+Q02, Q03, Q06, Q09, Q10, Q11, Q13, Q14, Q15, Q34. J now looks across the launch table. Two withheld spray rows missed the film by 5.44 and 7.78 px at 864 px. Matched 20 sampled frames across both Mac and browser presets. Replay, wind, hold, geometry, inspection, cutoffs and archive re-linking passed. Launch acoustics are pending. [Verification](documentation/m1-plume.md).
+
 ## 2026-12-27 · M1 · Hold and watch the service disconnects
 
 Q03, Q06, Q09, Q11, Q14, Q15, Q24. Corrected two moving hardware intersections, paired five sockets and drove three independent motions from the flight model. Inspected the new G views. Both Mac presets and browser backends matched 16 snapshots and 25 events. The older recording is retained and identified by model. [Verification](documentation/m1-services.md).

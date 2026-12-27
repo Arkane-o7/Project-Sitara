@@ -5,12 +5,13 @@ import type {V3} from './pilot'
 
 // Fixed pad viewpoints. The corresponding UE optics use the same horizontal FOV.
 const mounts:Record<string,{eye:V3;aim:V3;fov:number}>={
+  table:{eye:[-45.22,-42.419,14.284],aim:[-2.507,0,2.775],fov:43.361},
   bridge:{eye:[-8.1,2.9,41.24],aim:[1.4,5.55,38.63],fov:60},
   cryo:{eye:[-11.31,4.2,33.8],aim:[-1.81,5.74,30.72],fov:65},
   leads:{eye:[-9.35,6.28,3.68],aim:[-3.92,2.96,1.87],fov:59}
 }
 export const serviceView=(name:string)=>Object.hasOwn(mounts,name)
-export type CameraName='bridge'|'cryo'|'leads'|'director'|'chase'|'tower'|'remote'|'booster'|'onboard'|'map'|'walk'|'seat'|'left'|'right'
+export type CameraName='table'|'bridge'|'cryo'|'leads'|'director'|'chase'|'tower'|'remote'|'booster'|'onboard'|'map'|'walk'|'seat'|'left'|'right'
 const axis=new T.Vector3(0,1,0)
 const ease=(x:number)=>T.MathUtils.smoothstep(x,0,1)
 
@@ -157,7 +158,7 @@ export class Cameras {
         c.fov=43+(lens-43)*chase
         break
       }
-      case 'bridge':case 'cryo':case 'leads':{
+      case 'table':case 'bridge':case 'cryo':case 'leads':{
         const mount=mounts[this.mode]
         c.position.copy(pad).add(local(mount.eye))
         aim.copy(pad).add(local(mount.aim))

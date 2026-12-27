@@ -1,0 +1,84 @@
+#include "sitara/plume.h"
+#include <algorithm>
+#include <array>
+#include <cstdio>
+#include <cstdlib>
+#include <cmath>
+#include <limits>
+#include <vector>
+#define CHECK(x) do { if (!(x)) {std::fprintf(stderr,"line %d: %s\n",__LINE__,#x);std::exit(1);} } while (0)
+
+int main() {
+    auto* f=si_plume_new();
+    CHECK(f!=nullptr);
+    auto* s=si_plume_input(f);
+    s[0]=1;s[5]=1;s[11]=-1;
+    s[7]=90; s[8]=-5;
+    s[12]=-5;s[13]=.7;
+    s[15]=-.95;s[16]=92;s[17]=26;
+    auto pair=[&](int idx,double x,double y,double z) {
+        for (int k=0;k<2;k++) {
+            s[idx+3*k]=k?x:-x;s[idx+3*k+1]=90+y;s[idx+3*k+2]=z-5;
+        }
+    };
+    pair(18,3.92,-10.12,1.48);pair(24,3.92,9.405,1.48);
+    pair(30,9.86,0,-5.13);pair(36,3.92,0,0);
+    auto sample=[&](double world,double age,unsigned fire,int low=0,double atm=101100.) {
+        const int n=si_plume_render(f,world,age,atm,271226,fire,low);
+        CHECK(n>=0 && n<=SI_FX_LIMIT);
+        int total=0;
+        for (int i=0;i<SI_CHANNELS;++i) total+=si_plume_count(f,i);
+        CHECK(total==n);
+        const float* p=si_plume_vertices(f);
+        for(int v=0;v<n*4;++v,p+=SI_FX_STRIDE){
+            for (int j=0;j<SI_FX_STRIDE;++j) CHECK(std::isfinite(p[j]));
+            CHECK(p[3]>=0 && p[3]<=1 && p[4]>=0 && p[4]<=1);
+            CHECK(p[8]>0 && p[8]<=1);
+        }
+        return std::vector<float>(si_plume_vertices(f),p);
+    };
+    auto count=[&](int type){return si_plume_count(f,type);};
+    const auto before=sample(50,-1,0);
+    CHECK(count(SI_MIST)>0 && int(before.size())==count(SI_MIST)*4*SI_FX_STRIDE);
+    CHECK(si_plume_lamp(f)==0 && before!=sample(52,-1,0));
+    CHECK(before==sample(50,-1,0) && si_plume_changed(f));
+    CHECK(before==sample(50,-1,0) && !si_plume_changed(f));
+    s[0]=-1; // swivel even while the clock is stopped
+    CHECK(before!=sample(50,-1,0) && si_plume_changed(f));
+    s[0]=1;
+    CHECK(before==sample(50,-1,0) && si_plume_changed(f));
+    s[66]=s[67]=1800;
+    sample(60,0,3);
+    CHECK(count(SI_BURN)>0 && count(SI_WATER)==0 && si_plume_lamp(f)>0);
+    sample(60.6,.6,3);
+    CHECK(count(SI_STEAM)>0 && count(SI_WATER)==0);
+    const auto lit=sample(61.4,1.4,3);
+    CHECK(count(SI_WATER)>0 && count(SI_BURN)>0 && count(SI_STEAM)>0);
+    CHECK(lit.size()>sample(61.4,1.4,3,1).size());
+    CHECK(sample(61.4,1.4,3)==lit);
+    s[12]=4;
+    CHECK(sample(61.4,1.4,3)!=lit);
+    s[12]=-5;
+    CHECK(sample(61.4,1.4,3)==lit);
+    int peak=0,small=0;
+    for(int i=0;i<=900;i++) {
+        const double t=i*.05;
+        const double h=std::min(2500.,2.25*t*t);
+        s[38]=s[41]=h-5;
+        for(int low=0;low<=1;low++) {
+            const int n=int(sample(60+t,t,3,low).size()/4/SI_FX_STRIDE);
+            if(low)small=std::max(n,small); else peak=std::max(n,peak);
+            if (t>8) CHECK(count(SI_WATER)==0 && count(SI_MIST)==0);
+            if (t>38) CHECK(count(SI_STEAM)==0);
+        }
+    }
+    CHECK(peak>small && small<500);
+    s[66]=s[67]=0;
+    CHECK(sample(700,640,0,0,0).empty() && si_plume_lamp(f)==0);
+    s[70]=.68;
+    sample(1300,1240,16,0,0);
+    CHECK(count(SI_BURN)>4 && !count(SI_EXHAUST));
+    CHECK(si_plume_render(f,0,0,std::numeric_limits<double>::quiet_NaN(),0,0,0)<0);
+    si_plume_free(f);
+    std::printf("Launch cues, held vent, repeat, pressure, flow, inactive coast. Peak quads high %d low %d.\n",peak,small);
+}

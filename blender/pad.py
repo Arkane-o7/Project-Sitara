@@ -1,6 +1,7 @@
 """Second Launch Pad rehearsal. See research/pad.md for datums and proxy choices."""
 from geometry import Part
 from apron import apron, sign
+from suppression import suppression
 from connections import services, tether, anchors
 from lightning import lightning, BASE
 
@@ -268,7 +269,7 @@ def gate(detail):
     return p
 
 def mount(detail):
-    p=Part("MOUNT","Mobile launch pedestal",(0,0,0),["G15","G26","G28"],detail)
+    p=Part("MOUNT","Mobile launch pedestal",(0,0,0),["G15","G26","G28","G17","G38","G41","G42","synthetic"],detail)
     sign(p)
     # Use the documented early 19.5 m pedestal as a proxy for the current unit.
     p.layer="platform"
@@ -297,8 +298,14 @@ def mount(detail):
                 p.box("shade",(x,s*9.81,-2.8),(.98,.16,.62))
                 for k in range(4):
                     p.box("beam",(x,s*9.92,-3.02+k*.142),(1.03,.08,.05))
-        rails(p,(-9.54,s*9.49),(-1.24,s*9.49),0,6)
-        rails(p,(1.24,s*9.49),(9.54,s*9.49),0,6)
+        # The aft header takes the place of the rail alongside each bank.
+        if s<0:
+            rails(p,(-9.54,-9.49),(-1.24,-9.49),0,6)
+            rails(p,(1.24,-9.49),(9.54,-9.49),0,6)
+        else:
+            for side in (-1,1):
+                rails(p,(side*5.94,9.49),(side*9.54,9.49),0,3)
+                rails(p,(side*1.24,9.49),(side*1.89,9.49),0,1)
         rails(p,(s*9.54,-9.49),(s*9.54,9.49),0,14)
         p.box("rail",(.831*s,6.145,.016),(.042,4.91,.006),layer="walkway")
         for y in (4.42,6.19,7.96):
@@ -321,15 +328,8 @@ def mount(detail):
         for dx in (-.232,.232):
             p.box("steel",(x+dx,2.56,.38),(.106,.364,.739),layer="tie")
             p.rod("gunmetal",(x+dx-.06,2.56,.67),(x+dx+.06,2.56,.67),.129,n=12,layer="tie")
-        p.rod("guard",(x-2.38,-10.66,.56),(x+2.38,-10.66,.56),.37,n=20)
-        for i in range(6):
-            u=x-1.93+i*.774
-            p.rod("guard",(u,-10.66,.58),(u,-11.62,.58),.186,n=12)
-            p.rod("guard",(u,-11.62,.58),(u,-12.16,.13),.186,n=12)
-            p.rod("guard",(u,-12.16,.14),(u,-12.16,-.52),.186,n=12)
-            p.rod("alloy",(u,-10.66,.56),(u,-10.66,1.22),.128,.09)
-            p.rod("oxide",(u,-10.66,1.19),(u,-10.4,1.33),.12)
         rails(p,(s*6.72,-16.07),(s*6.72,-10.1),0,4)
+    suppression(p)
     return p
 
 

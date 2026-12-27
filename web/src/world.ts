@@ -44,7 +44,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     flood.shadow.bias=-.00009
   }
   const landscape=new T.Group()
-  const ready=Promise.all([loadAssembly(low),buildSite(low)]).then(([m,site])=>{
+  const ready=Promise.all([loadAssembly(low),buildSite(low)]).then(async([m,site])=>{
     landscape.add(m.pad,site)
     landscape.add(...lamps)
     cameras.tower.copy(local(m.parts.get('SLP')!.sockets.towerCam))
@@ -52,7 +52,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     // Preserve an untouched, shallow-buffer copy before adding dynamic instruments.
     const blueprint={ship:m.ship.clone(true),parts:m.parts}
     const cabin=installCabin(m,low)
-    const effects=exhaust(m,low)
+    const effects=await exhaust(m,low)
     near.add(m.ship,landscape,effects.light,effects.plume)
     return {effects,m,cabin,blueprint}
   })
@@ -134,7 +134,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     flood.visible=groundLight>0
     horizon.color.set(0x334767).lerp(new T.Color(0x9bc3e2),daylight)
     horizon.density=.00066*Math.exp(-Math.max(height,0)/2200)
-    effects.update(f,camera,pad,frame.vector(f.wind))
+    effects.update(frame,camera)
     earth.root.quaternion.copy(frame.planet)
     earth.sun.value.copy(localSun)
     sky.move(map,height,localSun,1)
@@ -148,6 +148,6 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const part=model.m.parts.get(id)!
     return model.m.objects.get(id)!.localToWorld(local(part.sockets[key]).sub(local(part.pivot_enu))).toArray()
   }
-  return {renderer,backend,enter,draw,set,cameras,position,connector,blueprint:()=>model!.blueprint,cabin:()=>model?.cabin.report()}
+  return {renderer,backend,enter,draw,set,cameras,position,connector,plume:()=>model?.effects.report(),blueprint:()=>model!.blueprint,cabin:()=>model?.cabin.report()}
 }
 export type World=Awaited<ReturnType<typeof openWorld>>

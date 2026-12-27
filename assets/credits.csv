@@ -1,7 +1,10 @@
 asset_id,revision,description,source_url_or_recipe,creator,license_or_permission,terms_url,reviewed_on,modifications,attribution,allowed_targets,review_status
 CAL,1,Scale and orientation rig,blender/assembly.py,Sitara,Original project work,,2026-12-27,Procedural metre rig,Sitara,All,authored
-LV,4,HLVM3 rehearsal including HS LC CY ES SM CM,blender/vehicle.py,Sitara,Original project work,,2026-12-27,Estimated slanted crowns and plain markings with G29–31 capsule and illustrative cabin in blender/cabin.py,Sitara,All,development
-SLP,5,Access tower and mount,blender/pad.py,Sitara,Original project work,,2026-12-27,Original G26 early pad proxy with estimated G15 positions and G27 arm with illustrative lift mechanism and revised running clearances,Sitara,All,development
+LV,5,HLVM3 rehearsal including HS LC CY ES SM CM,blender/vehicle.py,Sitara,Original project work,,2026-12-27,Estimated slanted crowns and plain markings with G29–31 capsule and illustrative cabin in blender/cabin.py,Sitara,All,development
+SLP,6,Access tower and mount,blender/pad.py,Sitara,Original project work,,2026-12-27,Original G26 early pad proxy with estimated G15 positions and G27 arm with illustrative lift mechanism and revised running clearances,Sitara,All,development
+MOUNT,2,Suppression manifolds and deck ducts,blender/suppression.py,Sitara,Original project work,,2026-12-27,Estimated geometry and counts after G17 and G38. Hidden routes illustrative,Sitara,All,development
+FX.mist,1,Optical depth and lighting atlas,tools/mist.cpp,Sitara,Original project work,,2026-12-27,Integrated 3D noise and analytic masks for the shared plume renderer,Sitara,All,development
+FX.plume,1,Launch plume and service vapour,simulation/src/plume.cpp,Sitara,Original project work,,2026-12-27,Original parcel model visually compared with G17 G38 G39 and informed by G42 G43,Sitara,All,development
 UMB,1,Three service arms and vehicle receivers,blender/connections.py,Sitara,Original project work,,2026-12-27,Illustrative reconstruction after G15 G17 G32 G33,Sitara,All,development
 T0,1,Booster checkout leads and receivers,blender/connections.py,Sitara,Original project work,,2026-12-27,Estimated circular connectors with idealised return after G15 G17 G33,Sitara,All,development
 LPS,3,Lightning protection and lighting towers,blender/lightning.py,Sitara,Original project work,,2026-12-27,Estimated G15 and G34 optical layout with 120 m steel proxy after G26 and G36,Sitara,All,development

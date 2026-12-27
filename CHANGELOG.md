@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added the J camera, moving vent cloud, four water banks, rising side clouds and pressure-dependent jets on both clients. Verified that Unreal relinks changes to the native library. [Review](documentation/m1-plume.md).
+
 - Added separate crew, service and lower lead motion, a hold interlock and three virtual close views. Kept earlier browser recordings when saving across a model change. [Review](documentation/m1-services.md).
 
 - Rebuilt the four protection towers and added shared SHAR approach roads, equipment stands and site lettering at both detail levels. [Review](documentation/m1-apron.md).

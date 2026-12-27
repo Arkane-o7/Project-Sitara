@@ -179,7 +179,13 @@ def upper(detail):
         a=1.92+i*.07
         p.rod("alloy",polar(a,2.046,24),polar(a,2.046,31.4),.061)
     receivers(p)
-    p.socket("vent", polar(1.92,2.09,31.38))
+    # Original vent cluster with an outward outlet clear of the service boom.
+    for i in range(3):
+        a=1.92+i*.07
+        p.rod("alloy",polar(a,2.045,31.38),polar(a,2.178,31.51),.062,n=10)
+        p.rod("steel",polar(a,2.16,31.51),polar(a,2.308,31.51),.084,.073,n=12)
+        p.rod("black",polar(a,2.308,31.51),polar(a,2.32,31.51),.064,n=12)
+    p.socket("vent",polar(1.99,2.32,31.51))
     p.socket("nozzle",(0,0,21.47))
     return p
 
@@ -206,7 +212,7 @@ def service(detail):
         p.rod("gunmetal",polar(a,.8,34.02),polar(a,.8,34.52),.25,.1,n=24,layer="engine")
         p.rod("black",polar(a,.8,34),polar(a,.8,34.03),.22,n=24,layer="engine")
         p.rod("alloy",polar(a,.83,34.59),polar(a,.83,36.43),.47,n=24,layer="tank")
-    p.socket("nozzle",(0,0,34))
+        p.socket("nozzle"+str(i+1),polar(a,.8,34))
     return p
 
 def escape(detail):

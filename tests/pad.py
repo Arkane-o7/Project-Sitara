@@ -50,6 +50,24 @@ def inspect(path):
         return axes
     span('SLP','shaft',(10,10,70))
     span('MOUNT','platform',(19.5,19.5,8.6))
+    span('MOUNT','diverter',(None,5.71,None))
+    # Physical spray outlets and render attachment centres share the same frame.
+    ends=groups['MOUNT','outlet']
+    for i,(x,y) in enumerate([(-3.92,-10.12),(3.92,-10.12),(-3.92,9.405),(3.92,9.405)]):
+        pos=model['MOUNT']['sockets']['spray'+str(i)]
+        close('header centre',math.dist(pos,(x,y,1.48)),0)
+        for k in range(-7,8):
+            tip=(x+.218*k,y,1.48)
+            face={p for p in ends if abs(p[1]-y)<1e-4 and math.dist(tip,p)<.07}
+            assert len(face)>=6,(tip,len(face))
+            for p in face:close('jet radius',math.dist(p,tip),.058)
+    outlets=model['SM']['sockets']
+    assert len([k for k in outlets if k.startswith('nozzle')])==5
+    for i in range(5):
+        x,y,z=outlets['nozzle'+str(i+1)]
+        close('SM exit',math.hypot(x,y),.8)
+        close('SM base',z,34)
+    close('vent',math.hypot(*model['CY']['sockets']['vent'][:2]),2.32)
     span('LPS','masts',(None,None,120))
     # G26/G36 120 m on the painted structure. Separate plinth and lead
     # independently constrained by G34 P20 and G15 foreshortening.

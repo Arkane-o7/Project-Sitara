@@ -646,5 +646,59 @@
     "supports": "Distinguishes steel structure, insulating mast and conductors in a new design.",
     "limit": "Third pad proposal. No dimensions or exact details transferred to SLP.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G38",
+    "publisher": "ISRO",
+    "title": "Chandrayaan-3 M4 liftoff and onboard views · 14 July 2023",
+    "url": "https://www.isro.gov.in/Chandrayaan3_onboard_video.html",
+    "supports": "Two oblique approaches to the launch table and water manifolds. Opposing fans, ignition and cloud shape.",
+    "limit": "Edited shots, conventional LVM3. Depth and durations are estimates.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G39",
+    "publisher": "ISRO",
+    "title": "LVM3 M5 CMS-03 launch cameras · 2 November 2025",
+    "url": "https://www.isro.gov.in/Mission_LVM3M5_CMS03_Liftoff_onboard_video.html",
+    "supports": "Independent front and side views of first exhaust light, lateral clouds and rising plume.",
+    "limit": "Dusk exposure clips the flame and hides the launcher. Edited sequence.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G40",
+    "publisher": "ISRO",
+    "title": "LVM3 M5 CMS-03 drone views",
+    "url": "https://www.isro.gov.in/Mission_LVM3M5_CMS03_Drone_video.html",
+    "supports": "Surroundings, water tower, apron and protection system proportions in daylight.",
+    "limit": "Prelaunch views. No plume or ground survey.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G41",
+    "publisher": "SDSC SHAR",
+    "title": "SLP mobile launch pedestal pipe removal scope pp. 22 and 25",
+    "url": "https://www.shar.gov.in/sdscshard/downloadTenderDocument.jsp?slnoOfCircular=PART_01&tendername=SDSC+SHAR%2FSOSE+Purchase%2FSH202500060501#page=25",
+    "supports": "Fire water ring header and fixed water monitors on mobile pedestals.",
+    "limit": "Removal scope. Does not identify the red water rows or size acoustic equipment.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G42",
+    "publisher": "ISRO",
+    "title": "RESPOND Basket 2025 · page 180",
+    "url": "https://www.isro.gov.in/media_isro/pdf/Respond_Basket_2025.pdf#page=180",
+    "supports": "Jet deflector duct, injection scheme and lift-off acoustics research objectives.",
+    "limit": "Indexed public passage. No SLP-specific flow, hardware or operating sequence.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G43",
+    "publisher": "NASA",
+    "title": "Suppressing ignition overpressure in solid rocket systems",
+    "url": "https://ntrs.nasa.gov/citations/19830009317",
+    "supports": "Water spray transverse to the exhaust as one method of reducing the initial pressure wave.",
+    "limit": "Generic mechanism. No transfer of Shuttle flow rates or equipment to SHAR.",
+    "reviewed": "2026-12-27"
   }
 ]

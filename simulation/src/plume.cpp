@@ -1,0 +1,276 @@
+#include "sitara/plume.h"
+#include "sitara/math.hpp"
+#include <array>
+#include <new>
+
+namespace {
+using namespace sitara;
+
+double smooth(double a,double b,double value){
+    const double t=std::clamp((value-a)/(b-a),0.,1.);
+    return t*t*(3.-2.*t);
+}
+struct Stream {
+    uint32_t x;
+    double next(){
+        x=x*1664525u+1013904223u;
+        uint32_t b=(x^(x>>16))*0x7feb352du;
+        b=(b^(b>>15))*0x846ca68bu;
+        return double(b^(b>>16))/4294967296.;
+    }
+    double signedUnit(){return next()*2-1;}
+    int sprite(){return int(next()*12);}
+};
+struct Card {
+    Vec3 p,r,u,rgb;
+    double depth,alpha;
+    int tile,order;
+};
+constexpr Vec3 white{1.,.966,.879},amber{1.,.329,.062};
+constexpr Vec3 emission{1.,.79,.51};
+
+} // namespace
+
+struct si_plume {
+    std::array<double,SI_FX_INPUT> state{},last{};
+    bool ready=false,changed=true;
+    std::array<Card,SI_FX_LIMIT> sprites{};
+    std::array<float,SI_FX_LIMIT*4*SI_FX_STRIDE> vertices{};
+    int counts[SI_CHANNELS]{};
+    int total=0;
+    double lamp=0,world=0,age=-1,pressure=0;
+    Vec3 right,up,front,pad,wind,down;
+    bool low=false;
+    unsigned seed=0,fire=0;
+
+    Vec3 point(int i) const {return {state[i],state[i+1],state[i+2]};}
+    void card(int channel,Vec3 at,Vec3 horizontal,Vec3 vertical,Vec3 rgb,double alpha,int tile){
+        if (alpha<.001) return;
+        if (total>=SI_FX_LIMIT){total=SI_FX_LIMIT+1;return;}
+        sprites[total]={at,horizontal,vertical,rgb,at.dot(front),std::min(1.,alpha),tile,total};
+        ++counts[channel];++total;
+    }
+    void cloud(int channel,Vec3 at,double size,double roll,Vec3 rgb,double alpha,int tile){
+        const double u=size*std::cos(roll),v=size*std::sin(roll);
+        card(channel,at,right*u+up*v,up*u-right*v,rgb,alpha,tile);
+    }
+    // Distance and lifetime are independent of sampling rate. Recreate parcels
+    // from their absolute birth indices, including parcels alive at scene load.
+    void vent(){
+        if(age>6.4)return;
+        const Vec3 mouth=point(SI_FX_VENT);
+        const double step=low?.166:.083;
+        const int last=int(std::floor(world/step));
+        for(int k=last;k>=last-int(6.4/step);--k){
+            const double born=k*step;
+            const double t=world-born;
+            if (age>=0 && t<=age) continue;
+            Stream r{seed^uint32_t(low?2*k:k)*1177u};
+            const double pulse=.69+.18*std::sin(born*1.91)+.13*std::sin(born*.72);
+            const double spread=1-std::exp(-1.65*t);
+            const Vec3 thrust=Vec3{-.88,2.23,-.25}*spread;
+            const Vec3 eddy=Vec3{r.signedUnit(),r.signedUnit(),r.signedUnit()}*(.068+.31*t);
+            const Vec3 pos=mouth+thrust+eddy+wind*(t-.61*spread)-Z*(.23*t+.08*t*t);
+            const double alpha=pulse*smooth(0,.09,t)*(1-smooth(.03,6.4,t))/(1+1.58*t);
+            cloud(SI_MIST,pos,.078+(.55+.24*r.next())*t,r.signedUnit()*.81+.32*t,
+                  Vec3{.62,.733,.89},alpha*(low?.78:.47),r.sprite());
+        }
+    }
+
+    // Ballistic sheets from opposed nozzle banks. The front and aft headers
+    // become visible at different times in the M6 film. Speeds are estimates.
+    void water(){
+        if (age<.70 || age>7.7) return;
+        const int n=low?9:18;
+        for(int i=0;i<4;i++){
+            const Vec3 at=point(SI_FX_BANK+3*i);
+            const double delay=i<2?1.17:.70;
+            const double s=i<2?1.:-1.;
+            for(int j=0;j<n;j++){
+                const double t=(j+.39)*.345/n;
+                const double start=age-delay-t;
+                const double flow=smooth(0.,.135,start)*(1.-smooth(5.3,6.05,start));
+                if (flow<.002)continue;
+                const double y=33.6*t;
+                const double h=1.01*t-4.905*t*t;
+                const double size=.26+1.3*t;
+                const Vec3 p=at+Vec3{0,s*y,h}+wind*(.031*t);
+                // Overlapping jetlets coalesce into a single fan. Two planes
+                // retain the sheet edge for cameras close to deck height.
+                const double flicker=.90+.095*std::sin(world*29.+i*1.32-23.*t);
+                card(SI_WATER,p,X*(1.78+2.*t),Y*(s*14./n)+Z*(.086-.43*t),
+                     Vec3{.72,.81,.89}*flicker,flow*.87,15);
+                for(int col=low?-1:-2;col<=(low?1:2);col++){
+                    const double x=(low?1.15:.66)*col;
+                    const Vec3 off=X*(x*(1+t)) + Z*(.2*size*std::sin(19*world-31*t+col));
+                    const double heat=smooth(4.,9.,y)*(1-smooth(2.,5.,age));
+                    cloud(SI_WATER,p+off,size*(low?2.4:1.64),.1*col,
+                        white*.74+Vec3{1.,.56,.17}*(2.8*heat),flow*(.4+.2*flicker),2+(j+4*col+12)%9);
+                }
+            }
+        }
+    }
+    void deflection(){
+        if(age<0 || age>=38.)return;
+        const double interval=low?.096:.032;
+        // Paired lateral outlets beneath the deck and a second, rising
+        // population where the exhaust impinges on the platform.
+        for(int k=0;k*interval<7.5;++k){
+            const double emit=k*interval;
+            double t=age-emit;
+            if(t<=0 || t>29.)continue;
+            Stream r{seed+uint32_t(low?3*k:k)*3157u};
+            const double side=(k%2)?1.:-1.;
+            const double force=std::exp(-emit*.48);
+            const double x=1-std::exp(-t/(.83+1.67*r.next()));
+            const double distance=(.44+.91*r.next())*(8.+34.*force)*x;
+            const double height=(.5+2.36*r.next())*(.41+force)*t;
+            const Vec3 drift=wind*(t-1.4*(1-std::exp(-t/1.4)));
+            const Vec3 at=point(SI_FX_DUCT+(side>0?3:0));
+            const Vec3 p=at+drift+Vec3{side*distance,r.signedUnit()*(2.28+distance*.24+t),
+                    1.72*r.signedUnit()+height+distance*.18};
+            const double rise=smooth(0.,.16,t);
+            const double vol=(.74+.54*r.next())*(3.22+8.4*x+2.42*std::sqrt(t)+.61*t);
+            const double fade=(1-smooth(3.,7.5,emit))*(1-smooth(7.,29.,t));
+            const double shade=.38+.65*force+.19*r.next();
+            const double hot=std::exp(-.33*t-.41*emit)*smooth(.69,2.65,age);
+            const Vec3 rgb=white*shade+amber*(.67*hot);
+            cloud(SI_STEAM,p,vol,r.signedUnit()+side*.177*t,rgb,
+                  fade*rise*(low?.95:.74),r.sprite());
+            if(k%2==0 && age>.54) {
+                const double sign=r.next()>.5?1.:-1.;
+                const double span=1.67*std::sqrt(t);
+                const double extent=(4.5+3.16*r.next())*x;
+                const Vec3 q=pad+drift+Vec3{sign*(3.6+extent)+span*r.signedUnit(),
+                  r.signedUnit()*(1.6+span+extent),-.87+t*(1.05+2.64*r.next())};
+                const double radius=(.88+3.02*std::sqrt(t)+t*1.36)*(.73+.51*r.next());
+                const Vec3 body=Vec3{.29,.285,.27}*(.65+.68*r.next())+white*(.58*force);
+                cloud(SI_STEAM,q,radius,sign*(.47+.17*t),body+amber*(hot*2.7),
+                    fade*rise*smooth(.54,1.23,age)*(low?.86:.54),r.sprite());
+            }
+        }
+    }
+
+    void jets(){
+        if(age<0 || !fire) return;
+        // Normalisation flows set the visual envelope only. A closed engine
+        // never emits. Pressure widens the envelope as the vehicle rises.
+        constexpr double scale[]={1850.,1850.,567.,49.,.71};
+        constexpr double radius[]={1.19,1.19,.604,1.15,.196};
+        constexpr double length[]={44.,44.,13.6,14.,1.24};
+        constexpr int owner[]={0,1,2,2,3,4,4,4,4,4};
+        const double expansion=1.-std::clamp(std::pow(pressure/101325.,.33),0.,1.);
+        for(int b=0;b<10;++b){
+            const int stage=owner[b];
+            if(!(fire&(1u<<stage)))continue;
+            const double power=std::sqrt(std::clamp(state[SI_FX_FLOW+stage]/scale[stage],0.,1.7));
+            if(power<1e-5) continue;
+            const Vec3 outlet=point(SI_FX_NOZZLE+3*b);
+            const bool solid=stage<2;
+            const double r=radius[stage], roll=world*24.+b*5.;
+            const double l=length[stage]*(.56+.44*power)*(.95+.036*std::sin(roll));
+            const Vec3 tint=solid?Vec3{1.,.24,.035}:stage==2?Vec3{1.,.39,.135}:Vec3{.21,.38,1.};
+            const Vec3 hot=solid?emission:stage==2?Vec3{.95,.65,.39}:Vec3{.57,.84,1.};
+            const double flux=(solid?8.9:stage==2?3.2:stage==3?1.51:1.3)*power;
+            const double h=outlet.z-pad.z;
+            if(solid) lamp+=2870.*power*(1.-smooth(3.,79.,h))*(.93+.059*std::sin(roll));
+            const int n=stage==4?9:low?21:39;
+            for(int j=0;j<n;j++){
+                const double u=(j+.36)/n;
+                const double d=l*u;
+                // Deflection takes over below the exhaust opening.
+                if(h<80 && d>h+5.8)break;
+                const double pulse=std::sin(roll*.97-26.*u)*std::cos(roll*.3-41.*u);
+                const double variation=1.+.098*pulse;
+                const double wide=variation*(r+.011*d)*(1.+(.42+(solid?3.4:2.12)*expansion)*u);
+                const Vec3 centre=outlet+down*d+(right*std::sin(roll*.4+16*u)
+                    +up*std::cos(roll*.32+20*u))*(wide*.18*u);
+                const double thinning=std::exp(-u*expansion*(solid?1.9:3.7));
+                const double edge=(1-smooth(.26,1.,u))*(1-.35*expansion)*thinning;
+                // A streak along the thrust axis plus soft frontal volume.
+                Vec3 side=down.cross(front).unit();
+                if(side.length()<.9)side=right;
+                const double axial=down.cross(front).length();
+                const double visibility=std::max(1.-axial,.31);
+                const Vec3 radiance=hot*(flux*(1.-.8*u)*variation)+tint*(flux*u);
+                card(SI_BURN,centre,side*(1.56*wide),down*(l*1.83/n),radiance,edge*.96,12);
+                const double pulseWidth=1.36*wide;
+                const Vec3 along=side.cross(front).unit()*(pulseWidth*(1.-axial)+axial*l*1.77/n);
+                card(SI_BURN,centre,side*pulseWidth,along,radiance,edge*visibility*(low?.84:.53),13);
+                if(solid && j%3==0){
+                    cloud(SI_HALO,centre,wide*(3.1+u*2.3),.2,tint*flux,edge*(low?.17:.099),14);
+                }
+            }
+            if(!solid || h<=16 || pressure<=700)continue;
+            const double strength=smooth(700.,7500.,pressure)*smooth(16.,58.,h)*power;
+            const int kMax=low?22:50;
+            // A short, entraining near wake. Far detached trails are separate work.
+            for(int k=0;k<kMax;k++){
+                const double phase=world*1.78+double(k)/kMax;
+                const double u=phase-std::floor(phase);
+                const double d=l*(.65+u*4.8);
+                if(h+4.<d)continue;
+                Stream rgen{seed+uint32_t(std::floor(phase))*773u+uint32_t(k*7+b)};
+                const Vec3 q=outlet+down*d+wind*(.32*u)+Vec3{rgen.signedUnit(),
+                    rgen.signedUnit(),rgen.signedUnit()}*(1.2+5.8*u);
+                const double a=smooth(0.,.07,u)*(1.-smooth(.44,1.,u))*strength;
+                cloud(SI_EXHAUST,q,(6.+u*21.)*(.74+.4*rgen.next()),.57*rgen.signedUnit()+u*.47,
+                    white*(.65-.28*u)+amber*(1.4*std::exp(-u*20.)),a*(low?.78:.58),rgen.sprite());
+            }
+        }
+    }
+    int build(){
+        total=0;lamp=0;std::fill_n(counts,SI_CHANNELS,0);
+        right=point(SI_FX_RIGHT);up=point(SI_FX_UP);front=up.cross(right);
+        pad=point(SI_FX_PAD);wind=point(SI_FX_WIND);down=point(SI_FX_AXIS);
+        vent();
+        if(age>=0){water();deflection();jets();}
+        if (total>SI_FX_LIMIT)return -1;
+        std::sort(sprites.begin(),sprites.begin()+total,[](const Card& a,const Card& b){
+            return a.depth==b.depth?a.order<b.order:a.depth>b.depth;
+        });
+        float* out=vertices.data();
+        for(int i=0;i<total;++i){
+            const auto& c=sprites[i];
+            for(int j=0;j<4;++j){
+                const int x=j==1||j==2,y=j>=2;
+                const Vec3 p=c.p+c.r*(2.*x-1.)+c.u*(1.-2.*y);
+                *out++=float(p.x);*out++=float(p.y);*out++=float(p.z);
+                *out++=float((c.tile%4+.012+.976*x)*.25);
+                *out++=float((c.tile/4+.012+.976*y)*.25);
+                *out++=float(c.rgb.x);*out++=float(c.rgb.y);*out++=float(c.rgb.z);
+                *out++=float(c.alpha);
+            }
+        }
+        return total;
+    }
+};
+
+extern "C" {
+si_plume* si_plume_new(){return new(std::nothrow) si_plume;}
+void si_plume_free(si_plume* scene){delete scene;}
+double* si_plume_input(si_plume* scene){return scene?scene->state.data():nullptr;}
+const float* si_plume_vertices(const si_plume* scene){return scene?scene->vertices.data():nullptr;}
+int si_plume_count(const si_plume* scene,int channel){
+    return scene && channel>=0 && channel<SI_CHANNELS ? scene->counts[channel]:0;
+}
+int si_plume_changed(const si_plume* scene){return scene && scene->changed;}
+double si_plume_lamp(const si_plume* scene){return scene?scene->lamp:0.;}
+int si_plume_render(si_plume* scene,double world,double age,double pressure,uint32_t seed,uint32_t fire,int low){
+    if(!scene || !std::isfinite(world) || world<0 || world>1.e8 || !std::isfinite(age) ||
+       !std::isfinite(pressure) || pressure<0 || age>world+.001) return -1;
+    for(double x:scene->state)if(!std::isfinite(x) || std::abs(x)>1.e10)return -1;
+    // Multiple video frames may share a fixed tick. Camera and socket
+    // movement during pause must still invalidate the sorted geometry.
+    scene->changed=!(scene->ready && scene->world==world && scene->age==age &&
+        scene->pressure==pressure && scene->seed==seed && scene->fire==fire &&
+        scene->low==(low!=0) && scene->state==scene->last);
+    if (!scene->changed)return scene->total;
+    scene->last=scene->state;
+    scene->world=world;scene->age=age;scene->pressure=pressure;
+    scene->seed=seed;scene->fire=fire;scene->low=low!=0;
+    const int n=scene->build();
+    scene->ready=n>=0;
+    return n;
+}
+}

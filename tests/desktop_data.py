@@ -31,6 +31,8 @@ for stem in ['vehicle','vehicle-low','pad','pad-low','rig']:
         check_anchor('HS.2.nozzle',(0,0,0))
         check_anchor('LC.nozzle1',(-89,0,125))
         check_anchor('LC.nozzle2',(89,0,125))
+        check_anchor('CY.vent',(211.91189,-94.4317,800))
+        check_anchor('SM.nozzle1',(0,80,0))
         for j in range(3):
             check_anchor('CM.eye'+str(j+1),(57.8,(j-1)*68,122.2))
             check_anchor('CM.panel'+str(j+1),(7.2,(j-1)*68,173.6))
@@ -38,6 +40,10 @@ for stem in ['vehicle','vehicle-low','pad','pad-low','rig']:
     if stem.startswith('pad'):
         check_anchor('ARM.crossing',(-440,-104,0))
         check_anchor('SLP.towerCam',(-337,353,4170))
+        for i,x in enumerate((-392,392,-392,392)):
+            check_anchor('MOUNT.spray'+str(i),(-1012 if i<2 else 940.5,x,148))
+        check_anchor('MOUNT.ductW',(0,-986,-513))
+        check_anchor('MOUNT.ductE',(0,986,-513))
     bounds={}
     for section in range(n):
         part,surface,mat=[label() for i in range(3)]

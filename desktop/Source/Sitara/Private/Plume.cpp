@@ -1,0 +1,156 @@
+#include "SitaraMode.h"
+#include "Camera/CameraActor.h"
+#include "Components/PointLightComponent.h"
+#include "Dom/JsonObject.h"
+#include "Engine/GameViewportClient.h"
+#include "Materials/MaterialInterface.h"
+#include "ProceduralMeshComponent.h"
+#include "UnrealClient.h"
+#include "sitara/plume.h"
+#include "sitara/api.h"
+
+struct FSitaraPlume
+{
+    si_plume* Particles=si_plume_new();
+    ~FSitaraPlume(){si_plume_free(Particles);}
+    TArray<FVector> V;
+    TArray<FVector2D> UV,Weight;
+    TArray<FColor> Ink;
+    TArray<int32> Triangles;
+    int32 LastCount=0;
+    void Submit(UProceduralMeshComponent* Mesh,int32 Count) {
+        const int32 Size=Count<=128?128:Count<=512?512:Count<=1024?1024:SI_FX_LIMIT;
+        const bool Grow=V.Num()!=Size*4;
+        if (Grow) {
+            V.SetNumZeroed(Size*4);
+            Ink.SetNumZeroed(Size*4);
+            UV.SetNumZeroed(Size*4);
+            Weight.SetNumZeroed(Size*4);
+            Triangles.Reset(Size*6);
+            for (int32 I=0;I<Size*4;I+=4) Triangles.Append({I,I+1,I+2,I+2,I+3,I});
+        }
+        const float* Src=si_plume_vertices(Particles);
+        for (int32 I=0;I<Count*4;++I,Src+=SI_FX_STRIDE) {
+            V[I]=FVector(Src[1],Src[0],Src[2])*100.;
+            UV[I]=FVector2D(Src[3],Src[4]);
+            const float M=FMath::Max(.01f,FMath::Max3(Src[5],Src[6],Src[7]));
+            Ink[I]=FLinearColor(Src[5]/M,Src[6]/M,Src[7]/M).ToFColor(false);
+            Weight[I]=FVector2D(M,Src[8]);
+        }
+        for(int32 I=Count*4;I<FMath::Min(LastCount,Size)*4;++I) {
+            V[I]=FVector::ZeroVector;Weight[I]=FVector2D::ZeroVector;
+        }
+        LastCount=Count;
+        if (Grow) Mesh->CreateMeshSection(0,V,Triangles,{},UV,Weight,{},{},Ink,{},false);
+        else Mesh->UpdateMeshSection(0,V,{},UV,Weight,{},{},Ink,{});
+    }
+};
+
+bool ASitaraMode::LoadPlume()
+{
+    UMaterialInterface* Material=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SitaraGenerated/M_Plume.M_Plume"));
+    if(!Material)return false;
+    Material->EnsureIsComplete();
+    Plume=MakeShared<FSitaraPlume>();
+    if(!Plume->Particles)return false;
+    Vapour=NewObject<UProceduralMeshComponent>(Display);
+    Vapour->SetMobility(EComponentMobility::Movable);
+    Vapour->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Vapour->SetCastShadow(false);
+    Vapour->SetMaterial(0,Material);
+    Vapour->RegisterComponent();
+    ExhaustLight=NewObject<UPointLightComponent>(Display);
+    ExhaustLight->SetMobility(EComponentMobility::Movable);
+    ExhaustLight->SetIntensityUnits(ELightUnits::Candelas);
+    ExhaustLight->SetAttenuationRadius(9600.f);
+    ExhaustLight->SetLightColor(FLinearColor(1.f,.322f,.077f));
+    ExhaustLight->SetCastShadows(false);
+    ExhaustLight->SetVisibility(false);
+    ExhaustLight->RegisterComponent();
+    for(const TCHAR* Socket:{TEXT("CY.vent"),TEXT("MOUNT.spray0"),TEXT("MOUNT.spray1"),
+        TEXT("MOUNT.spray2"),TEXT("MOUNT.spray3"),TEXT("MOUNT.ductW"),TEXT("MOUNT.ductE"),
+        TEXT("HS.1.nozzle"),TEXT("HS.2.nozzle"),TEXT("LC.nozzle1"),TEXT("LC.nozzle2"),
+        TEXT("CY.nozzle"),TEXT("SM.nozzle1"),TEXT("SM.nozzle2"),TEXT("SM.nozzle3"),
+        TEXT("SM.nozzle4"),TEXT("SM.nozzle5")})if(!Sockets.Contains(Socket))return false;
+    return true;
+}
+
+void ASitaraMode::UpdatePlume(const FVector& Eye,const FVector& Pad,const FQuat& Attitude)
+{
+    if(!Plume)return;
+    if(bShowRig || Study || bInCabin) {
+        Vapour->SetVisibility(false);
+        ExhaustLight->SetVisibility(false);
+        return;
+    }
+    si_plume* FX=Plume->Particles;
+    double* P=si_plume_input(FX);
+    auto Put=[P](int I,FVector A){P[I]=A.Y;P[I+1]=A.X;P[I+2]=A.Z;};
+    Put(SI_FX_RIGHT,Camera->GetActorRightVector());
+    Put(SI_FX_UP,Camera->GetActorUpVector());
+    Put(SI_FX_PAD,(Pad-Eye)*.01);
+    Put(SI_FX_AXIS,Attitude.RotateVector(-FVector::UpVector));
+    const auto& Wind=State->GetArrayField(TEXT("padWind"));
+    for(int I=0;I<3;++I)P[SI_FX_WIND+I]=Wind[I]->AsNumber();
+    Put(SI_FX_VENT,(Pad+Pivots[TEXT("CY")]+Sockets[TEXT("CY.vent")]-Eye)*.01);
+    static const TCHAR* Fixtures[]={TEXT("MOUNT.spray0"),TEXT("MOUNT.spray1"),TEXT("MOUNT.spray2"),
+        TEXT("MOUNT.spray3"),TEXT("MOUNT.ductW"),TEXT("MOUNT.ductE")};
+    for(int I=0;I<6;++I) Put(SI_FX_BANK+I*3,(Pad+Sockets[Fixtures[I]]-Eye)*.01);
+    static const TCHAR* Owners[]={TEXT("HS.1"),TEXT("HS.2"),TEXT("LC"),TEXT("LC"),TEXT("CY"),
+        TEXT("SM"),TEXT("SM"),TEXT("SM"),TEXT("SM"),TEXT("SM")};
+    static const TCHAR* Nozzles[]={TEXT("HS.1.nozzle"),TEXT("HS.2.nozzle"),TEXT("LC.nozzle1"),
+        TEXT("LC.nozzle2"),TEXT("CY.nozzle"),TEXT("SM.nozzle1"),TEXT("SM.nozzle2"),
+        TEXT("SM.nozzle3"),TEXT("SM.nozzle4"),TEXT("SM.nozzle5")};
+    FVector Source=FVector::ZeroVector;
+    for (int I=0;I<10;++I) {
+        const FVector Outlet=Meshes[Owners[I]]->GetComponentTransform().TransformPosition(Sockets[Nozzles[I]]);
+        Put(SI_FX_NOZZLE+I*3,(Outlet-Eye)*.01);
+        if(I<2)Source+=Outlet*.5;
+    }
+    const auto& Parts=State->GetArrayField(TEXT("parts"));
+    for(int I=0;I<5;++I) P[SI_FX_FLOW+I]=Parts[I]->AsObject()->GetNumberField(TEXT("flow"));
+    const double Age=State->HasTypedField<EJson::Null>(TEXT("releaseTick"))?-1.:State->GetNumberField(TEXT("met"));
+    const int N=si_plume_render(FX,State->GetNumberField(TEXT("world")),Age,State->GetNumberField(TEXT("pressure")),
+        uint32(State->GetNumberField(TEXT("seed"))),uint32(State->GetNumberField(TEXT("firing"))),bLow);
+    if (N<0) UE_LOG(LogTemp,Error,TEXT("SITARA invalid plume frame"));
+    Vapour->SetVisibility(N>0);
+    if(N>0) {
+        Vapour->SetWorldLocation(Eye);
+        if(si_plume_changed(FX))Plume->Submit(Vapour,N);
+    }
+    const double Intensity=si_plume_lamp(FX);
+    ExhaustLight->SetVisibility(Intensity>0);
+    if(Intensity>0) {
+        ExhaustLight->SetWorldLocation(Source+FVector(0,-130,-103));
+        ExhaustLight->SetIntensity(float(Intensity));
+    }
+    if(bLaunchProof) UE_LOG(LogTemp,Display,TEXT("SITARA effects=%lld cards=%d bins=%d,%d,%d,%d,%d,%d light=%.4f"),
+        static_cast<long long>(si_tick(Session)),N,si_plume_count(FX,0),si_plume_count(FX,1),si_plume_count(FX,2),
+        si_plume_count(FX,3),si_plume_count(FX,4),si_plume_count(FX,5),Intensity);
+}
+
+void ASitaraMode::LaunchProof()
+{
+    constexpr int64 Ticks[]={200,600,930,1190,1200,1203,1212,1223,1231,1243,1262,1283,1312,1360,1480,2000,3660,4080,8240,70000};
+    constexpr int Views[]={4,4,4,2,2,6,6,6,6,2,0,2,1,0,0,0,0,0,0,0};
+    static_assert(UE_ARRAY_COUNT(Ticks)==UE_ARRAY_COUNT(Views));
+    const int Frames=22, Index=ProbeFrame/Frames, Step=ProbeFrame%Frames;
+    if(Index>=UE_ARRAY_COUNT(Ticks)){
+        UE_LOG(LogTemp,Display,TEXT("SITARA launch proof complete"));
+        FPlatformMisc::RequestExit(false);
+        return;
+    }
+    if(Step==0){
+        bShowHud=false;
+        if(Index==0) {Issue(SI_BOARD); Issue(SI_READY); Issue(SI_COUNT);}
+        View=Views[Index];
+        si_advance(Session,Ticks[Index],0);
+        Sync(); Present();
+    }
+    if(Step==Frames-7){
+        const FString File=FPaths::ProjectSavedDir()/TEXT("Screenshots")/FString::Printf(TEXT("launch-%02d.png"),Index);
+        IFileManager::Get().MakeDirectory(*FPaths::GetPath(File),true);
+        FScreenshotRequest::RequestScreenshot(File,false,false);
+    }
+    ++ProbeFrame;
+}

@@ -119,6 +119,30 @@ def panel(default):
     finish(m)
 
 
+def fog_cards(atlas):
+    m=graph('M_Plume',True)
+    settings(m,blend_mode=u.BlendMode.BLEND_TRANSLUCENT)
+    sample=node(m,u.MaterialExpressionTextureSample,-1140,-120,texture=atlas,
+                sampler_type=u.MaterialSamplerType.SAMPLERTYPE_MASKS)
+    tint=node(m,u.MaterialExpressionVertexColor,-1140,-400)
+    weight=node(m,u.MaterialExpressionTextureCoordinate,-1140,200,coordinate_index=1)
+    # UV1 packs the positive HDR scale and optical weight. Tile data is linear.
+    for output_type,port,code,inputs,offset in [
+        (u.CustomMaterialOutputType.CMOT_FLOAT3,prop.MP_EMISSIVE_COLOR,
+         'return Ink * DepthTint.x * (.30 + .98 * Cloud.g);',
+         [('Ink',tint),('Cloud',sample),('DepthTint',weight)],-270),
+        (u.CustomMaterialOutputType.CMOT_FLOAT1,prop.MP_OPACITY,
+         'return saturate(Cloud.r * DepthTint.y);',
+         [('Cloud',sample),('DepthTint',weight)],145)]:
+        expr=node(m,u.MaterialExpressionCustom,-620,offset,code=code,output_type=output_type,
+                  inputs=[settings(u.CustomInput(),input_name=k) for k,_ in inputs])
+        for name,link in inputs:
+            if not edit.connect_material_expressions(link,'',expr,name):
+                raise ValueError('Missing plume channel '+name)
+        output(expr,port)
+    finish(m)
+
+
 def terrain(site):
     m=graph('M_Site')
     settings(m,blend_mode=u.BlendMode.BLEND_MASKED,opacity_mask_clip_value=.5)
@@ -187,6 +211,7 @@ paint()
 outline()
 studio()
 panel(day)
+fog_cards(image("T_Mist",True))
 terrain(site)
 planet(day,weather,site,image('T_Region'))
 u.log('SITARA materials ready')

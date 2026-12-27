@@ -152,12 +152,12 @@ void ASitaraHUD::DrawHUD()
     const bool Counting=Data && Data->GetStringField(TEXT("phase"))==TEXT("countdown");
     DrawRect(Panel,14*Scale,14*Scale,336*Scale,(Orbit?263.f:(Counting||Mode->bShowRig)?237.f:206.f)*Scale);
     DrawRect(Amber,14*Scale,14*Scale,44*Scale,3*Scale);
-    DrawRect(Panel,14*Scale,Canvas->SizeY-94*Scale,815*Scale,80*Scale);
+    DrawRect(Panel,14*Scale,Canvas->SizeY-94*Scale,886*Scale,80*Scale);
     auto Text=[&](float Y,const FString& Line,FLinearColor Colour,float Size=1.f) {
         DrawText(Line,Colour,Left,Y*Scale,GEngine->GetMediumFont(),Scale*Size*1.12f);
     };
     const TCHAR* Titles[]={TEXT("S I T A R A     /     GAGANYAAN"),TEXT("VIRTUAL    /    CREW BRIDGE"),
-        TEXT("VIRTUAL    /    CRYO ARM"),TEXT("VIRTUAL    /    GROUND LEADS")};
+        TEXT("VIRTUAL    /    CRYO ARM"),TEXT("VIRTUAL    /    GROUND LEADS"),TEXT("VIRTUAL    /    LAUNCH TABLE")};
     Text(30,Mode->bCatchingUp?TEXT("CLOCK CATCHING UP"):Titles[Mode->ServiceView()],Amber,1.15f);
     if (!Data) { Text(74,Mode->Feedback,White); return; }
     if (Mode->bOnFoot && !Mode->bShowRig) {
@@ -215,6 +215,6 @@ void ASitaraHUD::DrawHUD()
     const bool Error=!Mode->Feedback.IsEmpty();
     Text(Canvas->SizeY/Scale-80,Error?Mode->Feedback:Next,Error?Amber:White,1.18f);
     Text(Canvas->SizeY/Scale-49,Time<=60.?
-        TEXT("Space  Pause     1 2 3  Rate     C  Camera     G  Services     X  Cockpit     I  Inspect     R  Rig     Tab  HUD"):
+        TEXT("Space  Pause     1 2 3  Rate     C  Camera     G  Services     J  Table     X  Cockpit     I  Inspect     R  Rig     Tab  HUD"):
         TEXT("Space  Pause     1 2 3  Rate     C  Camera     X  Cockpit     I  Inspect     R  Rig     Tab  HUD"),White);
 }

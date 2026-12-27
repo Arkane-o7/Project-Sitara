@@ -1,6 +1,7 @@
 """Build or run a local Unreal development client. UE_ROOT is the parent of Engine."""
 from pathlib import Path
 import argparse
+import hashlib
 import os
 import platform
 import shutil
@@ -22,6 +23,7 @@ def main():
     parser.add_argument("--build",action="store_true",help="build SitaraEditor and exit")
     parser.add_argument("--materials",action="store_true",help="create or update local Unreal assets from source")
     parser.add_argument("--probe",action="store_true",help="capture actual game frames and compare the solver")
+    parser.add_argument("--launch",action="store_true",help="capture the live pad, exhaust and ascent sequence")
     parser.add_argument("--survey",action="store_true",help="capture site and orbital lighting comparisons")
     parser.add_argument("--keys",action="store_true",help="exercise the Unreal player controller")
     parser.add_argument("--low",action="store_true",help="use the lower detail exports")
@@ -48,6 +50,8 @@ def main():
         out=OUT/("survey-low" if args.low else "survey")
     if args.inspect:
         out=OUT/("inspect-low" if args.low else "inspect")
+    if args.launch:
+        out=OUT/("launch-low" if args.low else "launch")
     if not editor.is_file():
         parser.error("Install UE 5.9 or set UE_ROOT to the directory containing Engine.")
     if args.build:
@@ -84,18 +88,26 @@ def main():
         flags.append("-SitaraWalk")
     if args.study:
         flags.append("-SitaraStudy")
-    if not any((args.probe,args.keys,args.route,args.survey,args.cabin,args.inspect)):
+    if not any((args.probe,args.keys,args.route,args.survey,args.cabin,args.inspect,args.launch)):
         run(editor,PROJECT,*flags)
         return
     logfile=out/"probe.log"
     start=time.time()-1
     with logfile.open("w") as f:
         mode="-SitaraCabinTest" if args.cabin else "-SitaraSurvey" if args.survey else "-SitaraWalkTest" if args.route else "-SitaraKeys" if args.keys else "-SitaraProbe"
+        if args.launch:
+            mode="-SitaraLaunchTest"
         if args.inspect:
             mode="-SitaraInspectTest"
         run(editor,PROJECT,*flags,"-unattended","-NoSound",mode,"-stdout","-FullStdOutLogOutput",
             "-abslog="+str(out/"game.log"),stdout=f,stderr=subprocess.STDOUT)
-    if args.inspect:
+    native=ROOT/"build/native"/("libsitara.a" if mac else "Release/sitara.lib")
+    fingerprint=hashlib.sha256(native.read_bytes()).hexdigest()
+    if 'SITARA archive='+fingerprint not in logfile.read_text(errors="replace"):
+        raise ValueError("Game failed to report the current native library. Check "+str(logfile))
+    if args.launch:
+        run(sys.executable,"tests/launch.py",logfile)
+    elif args.inspect:
         run(sys.executable,"tests/desktop_inspect.py",logfile)
     elif args.survey:
         log=logfile.read_text(errors="replace")
@@ -106,7 +118,7 @@ def main():
     if args.probe:
         run(sys.executable,"tests/desktop_mesh.py",logfile)
     prefix,frames=next((name,order) for enabled,name,order in (
-        (args.inspect,"inspect",range(42)),(args.cabin,"cabin",range(18)),(args.survey,"survey",range(9)),
+        (args.launch,"launch",range(20)),(args.inspect,"inspect",range(42)),(args.cabin,"cabin",range(18)),(args.survey,"survey",range(9)),
         (args.route,"route",range(8)),(args.keys,"input",[0,5,7]),(True,"sitara",range(16))) if enabled)
     for i in frames:
         name=prefix+f"-{i:02}.png"

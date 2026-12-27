@@ -1,5 +1,6 @@
 using UnrealBuildTool;
 using System.IO;
+using System.Security.Cryptography;
 
 public class Sitara : ModuleRules
 {
@@ -19,6 +20,10 @@ public class Sitara : ModuleRules
         PrivateIncludePaths.Add(Path.Combine(Native, "generated"));
         PublicAdditionalLibraries.Add(Library);
         ExternalDependencies.Add(Library);
+        // Invalidating a UBT makefile alone can leave the game linked to an
+        // earlier static archive. Include its content in the compile actions.
+        string Digest = System.Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Library))).ToLowerInvariant();
+        PrivateDefinitions.Add("SITARA_CORE_DIGEST=\"" + Digest + "\"");
         string Packs = Path.Combine(Root, "desktop", "Content", "FlightData");
         if (Directory.Exists(Packs))
             foreach (string FilePath in Directory.GetFiles(Packs))

@@ -1,83 +1,108 @@
 import * as T from 'three/webgpu'
-import { local, type Assembly } from './assembly'
-import type {Snapshot} from './pilot'
-import {float, sin, vec3, uv, mix, uniform} from 'three/tsl'
+import {attribute, texture, uv} from 'three/tsl'
+import {local,type Assembly} from './assembly'
+import type {Frame} from './coordinates'
+import type {V3} from './pilot'
 
-// Reproducible illustrative volumes. Only active engine outlets emit light.
-export function exhaust(model:Assembly,low:boolean) {
-  const time=uniform(0)
-  const ray=uv().y
-  const shock=sin(ray.mul(55).add(time.mul(12))).mul(.06).add(.94)
-  const beams:{jet:T.Mesh;index:number;radius:number;length:number}[]=[]
-  for(const [index,id] of ['HS.1','HS.2','LC','CY','SM'].entries()) {
-    const p=model.parts.get(id)!
-    const solid=index<2
-    const mat=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,
-      blending:T.AdditiveBlending,forceSinglePass:true})
-    const colour=solid?vec3(1,.21,.03):index===2?vec3(.86,.35,.08):vec3(.17,.33,.95)
-    mat.colorNode=mix(colour,vec3(1,.86,.58),ray.pow(2)).mul(shock).mul(solid?2.6:1.4)
-    mat.opacityNode=ray.pow(solid?1.9:2.4).mul(.96)
-    const radius=[1.16,1.16,.65,1,.2][index],length=[28,28,15,17,1.6][index]
-    for (const [name,socket] of Object.entries(p.sockets)) {
-      if(!name.startsWith('nozzle'))continue
-      const shape=new T.CylinderGeometry(1,solid?2.1:3.3,1,24,1,true)
-      shape.translate(0,-.5,0)
-      const jet=new T.Mesh(shape,mat)
-      jet.position.copy(local(socket)).sub(local(p.pivot_enu))
-      model.objects.get(id)!.add(jet)
-      beams.push({jet,index,radius,length})
-    }
-  }
+interface Library {
+  HEAPF64:Float64Array
+  HEAPF32:Float32Array
+  _si_plume_new:()=>number
+  _si_plume_free:(id:number)=>void
+  _si_plume_input:(id:number)=>number
+  _si_plume_vertices:(id:number)=>number
+  _si_plume_render:(id:number,world:number,age:number,pressure:number,seed:number,firing:number,low:number)=>number
+  _si_plume_count:(id:number,channel:number)=>number
+  _si_plume_changed:(id:number)=>number
+  _si_plume_lamp:(id:number)=>number
+}
 
-  const light=new T.PointLight(0xff7429,0,130,1.85)
-  const generation=low?90:200
-  let seed=181269
-  const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
-  const cloud=new T.PlaneGeometry(2,2)
-  const material=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false})
-  const centre=uv().mul(2).sub(1)
-  const rad=centre.length()
-  const warp=sin(centre.x.mul(13).add(centre.y.mul(9))).mul(sin(centre.y.mul(17))).mul(.06)
-  material.opacityNode=float(1).sub(rad.add(warp)).clamp(0,1).pow(1.3).mul(.54)
-  material.colorNode=mix(vec3(.107,.125,.144),vec3(.41,.45,.51),uv().y)
-  const plume=new T.InstancedMesh(cloud,material,generation)
+// The flight worker owns numerical state. This second, stateless C++ module
+// evaluates the same camera-relative geometry as the Unreal game.
+export async function exhaust(model:Assembly,low:boolean) {
+  const path='/effects.mjs'
+  const [lib,atlas]=await Promise.all([
+    import(/* @vite-ignore */ path).then(m=>m.default() as Promise<Library>),
+    new T.TextureLoader().loadAsync('/T_Mist.png')
+  ])
+  const handle=lib._si_plume_new()
+  if(!handle)throw Error('Could not start the plume renderer')
+  const input=lib._si_plume_input(handle)>>3
+  const output=lib._si_plume_vertices(handle)>>2
+  const geometry=new T.BufferGeometry()
+  const count=1280*4
+  const map=new T.BufferAttribute(new Float32Array(count*2),2).setUsage(T.DynamicDrawUsage)
+  const vertex=new T.BufferAttribute(new Float32Array(count*3),3).setUsage(T.DynamicDrawUsage)
+  const ink=new T.BufferAttribute(new Float32Array(count*4),4).setUsage(T.DynamicDrawUsage)
+  geometry.setAttribute('position',vertex)
+  geometry.setAttribute('uv',map)
+  geometry.setAttribute('tintWeight',ink)
+  const indices=[]
+  for(let k=0;k<count;k+=4)indices.push(k,k+1,k+2,k+2,k+3,k)
+  geometry.setIndex(indices)
+  atlas.colorSpace=T.NoColorSpace
+  atlas.flipY=false
+  const material=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,
+    forceSinglePass:true,fog:false})
+  const mask=texture(atlas,uv())
+  const weight=attribute<'vec4'>('tintWeight','vec4')
+  material.colorNode=weight.rgb.mul(mask.g.mul(.98).add(.30))
+  material.opacityNode=weight.a.mul(mask.r).clamp(0,1)
+  const plume=new T.Mesh(geometry,material)
   plume.frustumCulled=false
   plume.renderOrder=4
-  plume.instanceMatrix.setUsage(T.DynamicDrawUsage)
-  const seeds=Array.from({length:generation},()=>[random(),random(),random(),random(),random()])
-  const tmp=new T.Object3D()
-  function update(f:Snapshot,camera:T.Camera,pad:T.Vector3,wind:T.Vector3) {
-    time.value=f.world%100
-    const near=f.met>=0 && f.met<32 && !!(f.firing&3)
-    plume.visible=near
-    light.position.copy(pad).y+=Math.max(-2,f.altitude-30)
-    light.intensity=near && f.met<10 ? 4300*Math.max(0,1-f.met/10):0
-    for(const b of beams) {
-      b.jet.visible=!!(f.firing & 1<<b.index)
-      const width=b.radius*(1+.26*(1-Math.min(1,f.pressure/101325)))
-      b.jet.scale.set(width,b.length*(.96+.04*Math.sin(24*f.world+b.index)),width)
-    }
-    if(!near)return
-    let count=0
-    for(const [start,volume,drift,lift,angle] of seeds) {
-      const age=f.met-start*8
-      if(age<0 || age>23)continue
-      const spread=1+.86*Math.sqrt(age)
-      const distance=(1-Math.exp(-age/2.7))*(20+38*volume)
-      const offsetX=(angle>.5?1:-1)*distance
-      tmp.position.copy(pad)
-      tmp.position.x+=offsetX
-      tmp.position.z+=(drift-.5)*spread*7
-      tmp.position.y+=-2+age*(.88+1.2*lift)
-      tmp.position.addScaledVector(wind,age*.66)
-      tmp.quaternion.copy(camera.quaternion)
-      tmp.rotateZ(angle*5+age*.084)
-      tmp.scale.setScalar((2+5.4*spread*(volume+.35))*Math.min(1,(23-age)/6))
-      tmp.updateMatrix()
-      plume.setMatrixAt(count++,tmp.matrix)
-    }
-    plume.count=count
-    plume.instanceMatrix.needsUpdate=true
+  const light=new T.PointLight(0xffffff,0,96,2)
+  light.color.setRGB(1,.322,.077)
+
+  const mount=model.parts.get('MOUNT')!.sockets
+  const fixed=[model.parts.get('CY')!.sockets.vent,
+      ...['spray0','spray1','spray2','spray3','ductW','ductE'].map(key=>mount[key])].map(local)
+  const jets:V3[]=[]
+  for(const [name,n] of [['HS.1',1],['HS.2',1],['LC',2],['CY',1],['SM',5]] as const){
+    const part=model.parts.get(name)!
+    for(let i=0;i<n;i++)jets.push(part.sockets[n===1?'nozzle':'nozzle'+(i+1)])
   }
-  return {plume,light,update}
+  if(jets.some(p=>!p))throw Error('Missing jet outlets in vehicle assembly')
+  const tmp=new T.Vector3()
+  const buf=lib.HEAPF64
+  function enu(i:number,p:T.Vector3) {
+    buf[input+i]=p.x;buf[input+i+1]=-p.z;buf[input+i+2]=p.y
+  }
+  function update(frame:Frame,camera:T.Camera) {
+    const f=frame.s
+    const eye=camera.position
+    enu(0,tmp.set(1,0,0).applyQuaternion(camera.quaternion))
+    enu(3,tmp.set(0,1,0).applyQuaternion(camera.quaternion))
+    enu(6,tmp.copy(frame.ground).sub(eye))
+    enu(9,tmp.set(0,-1,0).applyQuaternion(frame.ship))
+    buf.set(f.padWind,input+12)
+    for(let i=0;i<fixed.length;i++)enu(15+3*i,tmp.copy(fixed[i]).add(frame.ground).sub(eye))
+    for(let i=0;i<jets.length;i++)enu(36+3*i,frame.shipPoint(jets[i]).sub(eye))
+    for(let i=0;i<5;i++)buf[input+66+i]=f.parts[i].flow
+    const n=lib._si_plume_render(handle,f.world,f.releaseTick===null?-1:f.met,f.pressure,f.seed,f.firing,+low)
+    if(n<0 || n*4>count)throw Error('Invalid plume frame at '+f.tick)
+    light.intensity=lib._si_plume_lamp(handle)
+    light.visible=light.intensity>0
+    if(light.visible)light.position.copy(frame.shipPoint([0,0,0])).add(tmp.set(-1.3,-1.03,0))
+    plume.visible=n>0
+    if(!n)return
+    plume.position.copy(eye)
+    if(!lib._si_plume_changed(handle))return
+    const src=lib.HEAPF32
+    for(let i=0,p=output;i<4*n;i++,p+=9) {
+      vertex.setXYZ(i,src[p],src[p+2],-src[p+1])
+      map.setXY(i,src[p+3],src[p+4])
+      ink.setXYZW(i,src[p+5],src[p+6],src[p+7],src[p+8])
+    }
+    geometry.setDrawRange(0,6*n)
+    for(const a of [vertex,map,ink]) {
+      a.clearUpdateRanges()
+      a.addUpdateRange(0,4*n*a.itemSize)
+      a.needsUpdate=true
+    }
+  }
+  function report(){
+    return {counts:Array.from({length:6},(_,i)=>lib._si_plume_count(handle,i)),lamp:light.intensity}
+  }
+  return {plume,light,update,report}
 }

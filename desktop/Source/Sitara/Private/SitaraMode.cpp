@@ -70,6 +70,7 @@ ASitaraMode::ASitaraMode()
 void ASitaraMode::StartPlay()
 {
     Super::StartPlay();
+    UE_LOG(LogTemp,Display,TEXT("SITARA archive=%s"),UTF8_TO_TCHAR(SITARA_CORE_DIGEST));
     UWorld* World=GetWorld();
     Display=World->SpawnActor<AActor>();
     Camera=World->SpawnActor<ACameraActor>();
@@ -81,6 +82,7 @@ void ASitaraMode::StartPlay()
     PC->SetInputMode(FInputModeGameOnly());
     bLow=FParse::Param(FCommandLine::Get(),TEXT("SitaraLow"));
     bStudyProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraInspectTest"));
+    bLaunchProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraLaunchTest"));
     bProbe=FParse::Param(FCommandLine::Get(),TEXT("SitaraProbe"));
     bKeys=FParse::Param(FCommandLine::Get(),TEXT("SitaraKeys"));
     bCabinProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraCabinTest"));
@@ -130,6 +132,12 @@ void ASitaraMode::StartPlay()
         Lamp->SetCastShadows(false);
         Lamp->RegisterComponent();
         WorkLights.Add(Lamp);
+    }
+    if (!LoadPlume()) {
+        Feedback=TEXT("Missing plume assets. Run desktop_data.py and desktop.py --materials.");
+        UE_LOG(LogTemp,Error,TEXT("SITARA %s"),*Feedback);
+        si_close(Session); Session=nullptr;
+        return;
     }
     Sync();
     if (FParse::Param(FCommandLine::Get(),TEXT("SitaraStudy"))) ToggleStudy();
@@ -182,6 +190,7 @@ bool ASitaraMode::Issue(uint32 Action,double Value)
 void ASitaraMode::EndPlay(const EEndPlayReason::Type Reason)
 {
     Study.Reset();
+    Plume.Reset();
     si_close(Session);
     Session=nullptr;
     Super::EndPlay(Reason);
@@ -286,6 +295,13 @@ void ASitaraMode::Present()
         const double Span=HasCore?5300.:(HasUpper?2100.:780.);
         Fov=FMath::Clamp(FMath::RadiansToDegrees(2.*FMath::Atan(Span*1.15/FVector::Distance(Aim,Eye)))*Zoom,.05,55.);
     }
+    else if (View==6) {
+        // Fixed oblique framing for review against the M6 launch sequence.
+        Eye=Pad+Cm(FVector(-45.22,-42.419,14.284));
+        Aim=Pad+Cm(FVector(-2.507,0.,2.775));
+        Aim=Eye+((Aim-Eye).Rotation()+FRotator(ServiceTilt,ServiceAzimuth,0)).Vector()*500.;
+        Fov=FMath::Clamp(43.361*ServiceZoom,12.,100.);
+    }
     else if (View>=3) {
         // Virtual fixed cameras in the local ENU frame. Keep free orbit independent.
         static const FVector Eyes[]={{-8.1,2.9,41.24},{-11.31,4.2,33.8},{-9.35,6.28,3.68}};
@@ -307,6 +323,7 @@ void ASitaraMode::Present()
     Environment(Eye,Pad,Center,Sun);
     Camera->GetCameraComponent()->SetFieldOfView(static_cast<float>(Fov));
     Camera->SetActorLocationAndRotation(Eye,FRotationMatrix::MakeFromXZ(Aim-Eye,Horizon).Rotator());
+    UpdatePlume(Eye,Pad,Attitude);
 }
 
 void ASitaraMode::Input(float Seconds)
@@ -329,7 +346,14 @@ void ASitaraMode::Input(float Seconds)
     if (!bOnFoot && !bInCabin && PC->WasInputKeyJustPressed(EKeys::G)
         && State->GetNumberField(TEXT("met"))<=60.) {
         bShowRig=false;
-        View=View<3?3:View==5?0:View+1;
+        View=View<3?3:View>=5?0:View+1;
+        ServiceAzimuth=ServiceTilt=0;
+        ServiceZoom=1;
+    }
+    if (!bOnFoot && !bInCabin && PC->WasInputKeyJustPressed(EKeys::J)
+        && State->GetNumberField(TEXT("met"))<=60.) {
+        bShowRig=false;
+        View=View==6?0:6;
         ServiceAzimuth=ServiceTilt=0;
         ServiceZoom=1;
     }
@@ -377,6 +401,7 @@ void ASitaraMode::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     if (!Session || !State) return;
+    if (bLaunchProof) { LaunchProof(); return; }
     if (bProbe) { Probe(); return; }
     if (bSurvey) { Survey(); return; }
     if (bStudyProof) { ExerciseStudy(); DeltaSeconds=.05f; }
@@ -496,7 +521,7 @@ void ASitaraMode::ExerciseControls()
     }
     const FKey Keys[]={EKeys::Enter,EKeys::Enter,EKeys::Enter,EKeys::H,EKeys::Three,
                        EKeys::C,EKeys::SpaceBar,EKeys::C,EKeys::SpaceBar,EKeys::H,EKeys::C,
-                       EKeys::G,EKeys::G,EKeys::G,EKeys::G};
+                       EKeys::G,EKeys::G,EKeys::G,EKeys::G,EKeys::J,EKeys::J};
     const int Frame=ProbeFrame++ - 12;
     if (Frame<0) return;
     const int Index=Frame/10, Step=Frame%10;

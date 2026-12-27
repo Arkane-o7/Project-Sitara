@@ -15,6 +15,7 @@ class UCanvasRenderTarget2D;
 class UPointLightComponent;
 struct si_session;
 struct FSitaraStudy;
+struct FSitaraPlume;
 class FJsonObject;
 
 UCLASS()
@@ -59,6 +60,13 @@ private:
     bool LoadLandscape();
     void Environment(const FVector& Eye,const FVector& Pad,const FVector& Center,const FVector& Sun);
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> WorkLights;
+    UPROPERTY() TObjectPtr<UProceduralMeshComponent> Vapour;
+    UPROPERTY() TObjectPtr<UPointLightComponent> ExhaustLight;
+    TSharedPtr<FSitaraPlume> Plume;
+    bool LoadPlume();
+    void UpdatePlume(const FVector& Eye,const FVector& Pad,const FQuat& Attitude);
+    bool bLaunchProof=false;
+    void LaunchProof();
     UPROPERTY() TMap<FString,TObjectPtr<UProceduralMeshComponent>> Meshes;
     UPROPERTY() TMap<FString,TObjectPtr<UProceduralMeshComponent>> Covers;
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> CabinLights;
