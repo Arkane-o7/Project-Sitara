@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Deboost through the entry interface
+
+Q04, Q06, Q07, Q09, Q16, Q19, Q20, Q22, Q24 and Q40. A finite deboost, independent CM flight and live heat-shield alignment reached 120 km. The 481.10 s main burn used 342.631 kg. The independent preview and the later live crossing were 267.94 m apart. Checked conservation at manual release, half steps, rate caps, refusals, power loss, replay and restart. Only isolated simulation checks during quiet hours. Immediate deboost misses the intended sea. Full client builds, entry, chutes and recovery remain open. [Verification](documentation/m2-return.md).
+
 ## 2026-12-27 · M2 · Right-window controls
 
 Q03, Q06, Q09, Q16, Q19, Q20, Q24, Q30 and Q40. Added attitude and Earth observation controls in both clients. Two isolated 42-state core traces verified a 70-tick difference in the onset of daylight in mission time, interrupted exposure, a recorded surface position, service fuel, restoration and loss of power. The instrument test, shared C++ grid checks, controller plan and TypeScript passed. Live input, builds, captures and the new 134-point demonstration are pending during quiet hours. [Verification](documentation/m2-guide.md).

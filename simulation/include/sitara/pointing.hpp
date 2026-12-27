@@ -2,7 +2,7 @@
 #include "mechanics.hpp"
 
 namespace sitara {
-enum class Pointing { Drift, Hold, Track, Sun, Window, Retro };
+enum class Pointing { Drift, Hold, Track, Sun, Window, Retro, Shield };
 const char* name(Pointing mode);
 struct Misalignment {
     Vec3 angle,rate; // shortest corrective rotation and rate delta in current body axes
@@ -21,6 +21,6 @@ struct Sight {
 Attitude aim(Pointing mode,State orbit,Vec3 sun,Quaternion hold);
 Vec3 gradient(Vec3 radialBody,Vec3 inertia);
 Misalignment difference(Attitude actual,Attitude wanted);
-JetPulse jetCommand(Misalignment error,Vec3 inertia,double available,double interval);
+JetPulse jetCommand(Misalignment error,Vec3 inertia,double available,double interval,bool crew=false);
 Sight window(State s,Attitude a,Vec3 sun,double world);
 } // namespace sitara

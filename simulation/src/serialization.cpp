@@ -311,7 +311,7 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     j.put("cloudDeck",cloudDeck(f.world(),f.options.wind));
     const auto& c=f.steering;
     const bool orbital=f.phase==Phase::Orbit;
-    const bool tracking=orbital && c.mode!=Pointing::Drift;
+    const bool tracking=(orbital || f.returning()) && c.mode!=Pointing::Drift;
     const auto error=f.aimError();
     j.key("steering");s+='{';
     j.put("active",orbital);j.put("tidal",f.options.tidal);j.put("mode",name(c.mode));
@@ -319,7 +319,7 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     j.optional("errorDeg",tracking,error.angle.length()/rad);
     j.optional("errorRate",tracking,error.rate.length()/rad);
     j.put("correction",error.angle/rad);
-    j.put("target",tracking?aim(c.mode,b.s,sun.direction,c.hold).q:b.att.q);
+    j.put("target",tracking?f.commandFrame().q:b.att.q);
     j.put("torque",c.pulse.torque);j.put("jets",c.pulse.count);
     j.put("flow",c.pulse.kg/dt);j.put("spentKg",c.spent);
     j.put("observationHold",data::observation_hold);j.put("angleLimit",data::observation_angle/rad);
@@ -335,6 +335,27 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     };
     view("sight",orbital,orbital?window(b.s,b.att,sun.direction,f.world()):Sight{});
     view("fix",c.observed>=0,c.fix);
+    s+='}';
+    const auto& ret=f.home;
+    j.key("home");s+='{';
+    j.put("active",f.returning());j.put("armed",orbital && ret.armed>=0);
+    j.put("canCommit",f.canCommit());j.put("canSeparate",f.canSeparate());
+    j.tick("prepared",ret.armed);j.tick("start",ret.start);j.tick("stop",ret.stop);
+    j.tick("split",ret.split);j.tick("entry",ret.entry);
+    j.put("mainKg",ret.mainKg);j.put("dv",ret.dv);j.put("crewKg",ret.crewKg);
+    j.put("target",data::return_floor);j.put("margin",data::return_margin);
+    j.put("automatic",data::service_drop);j.put("earliest",data::service_early);
+    j.put("interface",data::entry_level);
+    const auto& plan=ret.plan;
+    j.key("plan");
+    if (!plan.valid) s+="null";
+    else {
+        s+='{';
+        j.tick("at",plan.at);j.put("burn",plan.burn);j.put("mainKg",plan.mainKg);
+        j.put("dv",plan.dv);j.put("flight",plan.flight);j.put("gammaDeg",plan.gamma/rad);
+        j.put("latitude",plan.lat/rad);j.put("longitude",plan.lon/rad);j.put("speed",plan.speed);
+        s+='}';
+    }
     s+='}';
     // Keep local weather at the launch site after the vehicle moves away.
     const auto point=site.up*(data::radius+data::deck+8.);

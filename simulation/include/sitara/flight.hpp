@@ -14,7 +14,7 @@ constexpr double dt = 1./hz;
 constexpr double seconds(Tick n) { return n/static_cast<double>(hz); }
 constexpr Tick ticks(double s) { return static_cast<Tick>(s*hz+0.5); }
 
-enum class Phase { Pad, Count, Ascent, Transfer, Circularize, Qualify, Orbit, Failed, Scrub };
+enum class Phase { Pad, Count, Ascent, Transfer, Circularize, Qualify, Orbit, Failed, Scrub, Deboost, Return, Approach, Entry };
 const char* name(Phase p);
 
 struct Event {
@@ -60,10 +60,23 @@ struct AttitudeControl {
     Sight fix;
     bool attending(Tick now) const;
 };
+// Evaluate a finite retrograde manoeuvre without moving the live vehicle.
+// This is an estimated profile referenced to its calculation tick.
+struct ReturnPlan {
+    Tick at{-1};
+    double burn{},mainKg{},dv{},flight{},gamma{},lat{},lon{},speed{};
+    bool valid{};
+};
+struct ReturnState {
+    ReturnPlan plan;
+    Tick armed{-1},start{-1},stop{-1},split{-1},entry{-1};
+    double mainKg{},dv{},crewKg{};
+};
 struct Flight {
     Settings options;
     Habitat habitat;
     AttitudeControl steering;
+    ReturnState home;
     std::uint32_t seed{data::seed};
     Tick tick{}, remaining{ticks(data::countdown)}, launched{-1}, cutoff{-1}, quiet{-1};
     Phase phase{Phase::Pad};
@@ -94,6 +107,15 @@ struct Flight {
     void switchDevice(Device circuit,bool on);
     bool point(Pointing mode);
     bool trim(int axis);
+    bool returning() const { return phase==Phase::Deboost || phase==Phase::Return ||
+                                     phase==Phase::Approach || phase==Phase::Entry; }
+    bool canCommit() const;
+    bool canSeparate() const;
+    bool armReturn();
+    bool cancelReturn();
+    bool commitReturn();
+    bool separateService();
+    Attitude commandFrame() const;
     Misalignment aimError() const;
     Sight windowView() const;
     Readings read() const;
@@ -105,6 +127,10 @@ private:
     Engine engine(double met,double pressure) const;
     void restrain();
     void advanceHabitat();
+    ReturnPlan previewReturn() const;
+    bool mayStart(const ReturnPlan& plan) const;
+    bool checkDeboost();
+    void evaluateReturn(const Readings& sample);
     void beginControl();
     void endControl();
     void coast(const char* reason);

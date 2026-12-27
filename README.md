@@ -125,6 +125,8 @@ For the [communications and interrupted reply tests](documentation/m2-network.md
 
 For the [orbital pointing exercise](documentation/m2-attitude.md) in development, run `python3 tests/pointing.py build/native/pilot` after rebuilding. It checks a real launch, a delayed daylight opportunity, powered orientation, manual trim and a restored observation. The [right-window controls](documentation/m2-guide.md) are in source and await live checks.
 
+The [finite return test](documentation/m2-return.md) in development uses `python3 tests/return_profile.py --native build/native/pilot --restore` with a matching rebuild. Verification so far covers the simulation through the 120 km interface. The packaged systems build predates these commands.
+
 ## Build the original vehicle and pad
 
 Run `python3 tools/assets.py --review artifacts/m0/final` with Blender 5.1.2. Use `--blender PATH` for a custom executable. Open the seven PNGs (including escape and ingress) under `artifacts/m0/final` and see the [geometry review](documentation/m0-assembly.md). Omit `--review artifacts/m0/final` for just the checked GLBs and JSON in `build/assets`. This includes the [crew module and hatch sweep](documentation/m1-capsule.md). Run `python3 tools/compare_cabin.py build/assets` to compare the exported shapes with two ISRO views.

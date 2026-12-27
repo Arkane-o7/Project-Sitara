@@ -54,6 +54,10 @@ const char* name(Phase p) {
         case Phase::Orbit: return "orbit";
         case Phase::Failed: return "failed";
         case Phase::Scrub: return "scrub";
+        case Phase::Deboost: return "deboost";
+        case Phase::Return: return "return";
+        case Phase::Approach: return "approach";
+        case Phase::Entry: return "entry";
     }
     return "unknown";
 }
@@ -154,10 +158,10 @@ Engine Flight::engine(double t,double pressure) const {
         }
         eng.thrust *= options.thrustScale;
     }
-    if (phase==Phase::Orbit) eng.outflow[SM]=steering.pulse.kg/dt;
-    if (phase==Phase::Circularize) {
+    if (phase==Phase::Orbit || returning()) eng.outflow[attached==bit(CM)?CM:SM]=steering.pulse.kg/dt;
+    if (phase==Phase::Circularize || phase==Phase::Deboost) {
         eng.thrust=data::service_thrust;
-        eng.outflow[SM]=eng.thrust/(g0*data::service_isp);
+        eng.outflow[SM]+=eng.thrust/(g0*data::service_isp);
         eng.firing=bit(SM);
     }
     return eng;
@@ -251,19 +255,20 @@ void Flight::advanceFree(double t,double stepSize) {
     };
     Attitude next;
     Vec3 axisMid;
-    if (phase==Phase::Orbit) {
+    if (phase==Phase::Orbit || returning()) {
         // After the unpowered qualification lap, no insertion servo.
         // The pulse budget is shared by all substeps of one control tick.
         const auto couple=[&](Attitude a,Vec3 r) {
             return steering.pulse.torque+(options.tidal?gradient(a.q.back(r),m.inertia):Vec3{});
         };
         auto applied=steering.pulse.torque;
-        if (options.tidal) {
+        axisMid=primary.att.q.apply(Z);
+        if (options.tidal || phase==Phase::Deboost) {
             const auto half=rotate(primary.att,m.inertia,couple(primary.att,primary.s.r),stepSize/2);
             applied=couple(half,middle.r);
+            axisMid=half.q.apply(Z);
         }
         next=rotate(primary.att,m.inertia,applied,stepSize);
-        axisMid=primary.att.q.apply(Z);
     } else {
         const auto prediction=moment(primary.att,guidance(t));
         const auto half=rotate(primary.att,m.inertia,prediction,stepSize/2);
@@ -273,6 +278,10 @@ void Flight::advanceFree(double t,double stepSize) {
     }
     const double flow=eng.totalFlow();
     const auto force=axisMid*eng.thrust;
+    if (phase==Phase::Deboost) {
+        home.mainKg+=stepSize*eng.thrust/(g0*data::service_isp);
+        home.dv+=stepSize*eng.thrust/(m.kg-.5*flow*stepSize);
+    }
     primary.s=rk4(primary.s,0,stepSize,[&](State s,double offset) {
         const double alt=s.r.length()-data::radius;
         const auto air=atmosphere(alt,options.atmosphere);
@@ -288,7 +297,8 @@ void Flight::advanceFree(double t,double stepSize) {
 void Flight::release(unsigned parts,const char* reason) {
     // Open both booster interfaces without an instantaneous velocity jump.
     // Only their own motors accelerate the discarded bodies after release.
-    const auto split=separate(primary,stores,attached,parts,parts==boosters?0.:data::gap_speed);
+    const double kick=parts==boosters?0.:parts==bit(SM)?data::service_gap:data::gap_speed;
+    const auto split=separate(primary,stores,attached,parts,kick);
     if (!split.count) return fail("invalid-release");
     primary=split.pieces[0].body;
     attached=split.pieces[0].mask;
@@ -359,6 +369,7 @@ void Flight::evaluate(const Vec3& prior) {
     if (r.pressure>maxQ) { maxQ=r.pressure; peakTick=tick; }
     maxG=std::max(maxG,r.proper/g0);
     if (r.height<=0) return fail("surface-contact");
+    if (returning()) return evaluateReturn(r);
     if (phase==Phase::Ascent) {
         if (!coreOn && t>=ticks(data::core_start)) {
             coreOn=true;
@@ -447,11 +458,23 @@ void Flight::reportWarnings(unsigned before) {
 
 void Flight::switchDevice(Device device,bool on) {
     const auto prev=habitat.warnings;
+    const bool hadPower=habitat.powered;
     habitat.set(device,on);
     mark(on?"circuit-on":"circuit-off",bit(CM),device);
     reportWarnings(prev);
-    if (phase==Phase::Orbit) {
-        if (!habitat.powered) coast("attitude-unpowered");
+    if (phase==Phase::Deboost && !habitat.powered) return fail("deboost-power-loss");
+    if (phase==Phase::Orbit || returning()) {
+        if (!habitat.powered) {
+            coast("attitude-unpowered");
+            if (phase==Phase::Orbit && home.armed>=0) cancelReturn();
+        }
+        if (phase==Phase::Approach && !hadPower && habitat.powered && stores[CM]>0) {
+            steering.mode=Pointing::Shield;
+            steering.selected=tick;
+            steering.locked=-1;
+            steering.stable=0;
+            mark("shield-control-restored",bit(CM));
+        }
         if (steering.observed<0 && (!habitat.powered || !habitat.enabled(ScienceDevice))) {
             if (steering.exposure>=ticks(1)) mark("observation-lost",bit(CM),seconds(steering.exposure));
             steering.exposure=0;
@@ -513,11 +536,12 @@ void Flight::step() {
         }
         return;
     }
+    if (phase==Phase::Deboost && !checkDeboost()) return;
     const auto prior=primary.s.r;
     advanceTracks();
     const double interval=dt/options.refinement;
     const auto time=met();
-    const bool orbital=phase==Phase::Orbit;
+    const bool orbital=phase==Phase::Orbit || returning();
     if (orbital) beginControl();
     for (unsigned i=0;i<options.refinement;i++) advanceFree(time+i*interval,interval);
     ++tick;
@@ -527,6 +551,7 @@ void Flight::step() {
     }
     evaluate(prior);
     advanceHabitat();
-    if (orbital && phase==Phase::Orbit) endControl();
+    if (phase==Phase::Deboost && !habitat.powered) return fail("deboost-power-loss");
+    if (orbital && (phase==Phase::Orbit || returning())) endControl();
 }
 } // namespace sitara

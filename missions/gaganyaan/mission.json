@@ -1,7 +1,7 @@
 {
   "id": "mission",
   "schema": 1,
-  "revision": 4,
+  "revision": 5,
   "reviewed": "2026-12-27",
   "applies": "gaganyaan.rehearsal.01",
   "fields": {
@@ -20,6 +20,12 @@
     "heading": {"value":108,"unit":"deg","range":[80,140],"basis":"illustrative","sources":["G19"],"note":"Illustrative east-southeast departure over the Bay of Bengal. No range clearance implied."},
     "pitch_times": {"value":[0,9,22,42,64,90,108,135,170,230,312],"unit":"s","range":[0,360],"basis":"illustrative","sources":["G17","G18","G25"],"note":"Illustrative launch steering against the broad M1 and M6 lower-stage envelope."},
     "elevation": {"value":[90,90,83,72,59,44,35,28,21,13,5],"unit":"deg","range":[-30,90],"basis":"illustrative","sources":["G17","G18","G25"],"note":"Local horizon angle commands, not observed attitudes. Perturb and measure insertion."},
+    "return_floor": {"value":-50000,"unit":"m","range":[-220000,-1000],"basis":"illustrative","sources":["G07","G74"],"note":"Two-body osculating altitude used to cut off the rehearsal deboost. No operational parameters are known."},
+    "return_margin": {"value":12,"unit":"kg","range":[1,100],"basis":"illustrative","sources":["G07","G71"],"note":"Service inventory allowance for pointing, finite burn uncertainty and coast control. Check again after the turn."},
+    "service_drop": {"value":170000,"unit":"m","range":[115000,190000],"basis":"estimated","sources":["G08","G73","G75"],"note":"Descending altitude for the automatic split. Approximate start of the stated independent CM control regime."},
+    "service_early": {"value":200000,"unit":"m","range":[150000,230000],"basis":"illustrative","sources":["G08"],"note":"Earliest crew release in the rehearsal after a confirmed return trajectory. No real interlock or tolerance implied."},
+    "service_gap": {"value":0.8,"unit":"m/s","range":[0.1,3],"basis":"illustrative","sources":["G08"],"note":"Simulated axial relative speed from a single equivalent release impulse. Actual mechanism uses multiple separate events."},
+    "entry_level": {"value":120000,"unit":"m","range":[95000,135000],"basis":"illustrative","sources":["G08","G75","P26"],"note":"Reference interface on the simulation sphere for reporting descent. Atmosphere acts continuously. P26 is an analogy to another spacecraft."},
     "transfer_floor": {"value":180000,"unit":"m","range":[150000,250000],"basis":"illustrative","sources":["G06"],"note":"Chosen game target for transfer perigee ahead of service module work."},
     "pitch_trim": {"value":4.3,"unit":"deg","range":[-10,10],"basis":"illustrative","sources":["G06","G22"],"note":"Fixed trim ramp from T+10 to 70 s. Adjusted for coupled core and upper-stage ascent."},
     "upper_angles": {"value":[35,28,12],"unit":"deg","range":[-45,75],"basis":"illustrative","sources":["G06","G22"],"note":"Horizon commands after core separation for transfer energy and radial velocity."},

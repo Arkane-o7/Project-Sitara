@@ -1,7 +1,7 @@
 {
   "id": "vehicle",
   "schema": 1,
-  "revision": 3,
+  "revision": 4,
   "reviewed": "2026-12-27",
   "applies": "gaganyaan.rehearsal.01",
   "parts": [
@@ -14,7 +14,7 @@
     "ES"
   ],
   "fields": {
-    "dry": {"value":[33010,33010,9600,4600,1800,5000,3200],"unit":"kg","range":[900,40000],"basis":"estimated","sources":["G04","G05","G12","G22"],"note":"Residual allocation after main and ejection stores, constrained by 640 t headline. CM includes crew. ES includes dormant escape motors."},
+    "dry": {"value":[33010,33010,9600,4600,1800,4950,3200],"unit":"kg","range":[900,40000],"basis":"estimated","sources":["G04","G05","G12","G22"],"note":"Residual allocation after main and ejection stores, constrained by 640 t headline. CM includes crew. 50 kg from the earlier CM allocation is now explicit control propellant. ES includes dormant escape motors."},
     "stations": {"value":[12,12,12.4,28.1,35.5,38,42],"unit":"m","range":[0,53],"basis":"estimated","sources":["G04","G16"],"note":"Approximate mass centres above assembly datum from v3 GLB envelopes."},
     "offsets": {"value":[-3.92,3.92,0,0,0,0,0],"unit":"m","range":[-5,5],"basis":"estimated","sources":["G15","G16"],"note":"Approximate centre lines in x from v3 assembly."},
     "radii": {"value":[1.6,1.6,2,2,2,2,2.4],"unit":"m","range":[0.5,3],"basis":"estimated","sources":["G12","G13","G15"],"note":"Cylinder approximations for inertia and drag."},

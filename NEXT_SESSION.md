@@ -8,7 +8,9 @@ Run `python3 tools/desktop.py --packaged` for the Mac systems build. Keep the re
 
 Check `python3 tools/quiet.py` before runtime work. In quiet hours keep the machine undisturbed. Use source work and small single-worker checks only. Keep unfinished development on `feature/crew-loop` in the separate .local/crew-loop checkout. After expiry check storage and verify the deferred desktop and browser changes offscreen and muted.
 
-Next implement return from orbit. Research the public sequence, define nominal rehearsal constraints and test a finite deboost with a real turn, measured propellant use, an entry interface and missed or refused burns. Continue to separation, entry, landing, recovery and the rest of M2. Preserve the existing certified coast and failure paths.
+Next use public evidence to model entry heating, aerodynamics, radio blackout and canopy deployment, then contact, recovery and an Arabian Sea pass forecast. Keep early manual deboost as a separate diagnostic, with explicit warnings for a predicted miss. Connect the return commands, cooling, and heat-shield instruments in both clients, and continue the M2 through M8 paths.
+
+After quiet hours run [return tests](documentation/m2-return.md) in the same native and WASM builds, restore on both and verify shared phases. Recheck the early arc through the interface. Confirmed source only through 120 km, no playable return yet.
 
 Check the [attitude controls](documentation/m2-guide.md) on both clients. The two launch epochs have different sunlight edges. Run the 134-point demonstration, inspect the view through the actual port and check focus and power.
 
@@ -20,4 +22,4 @@ The [escape exterior](research/geometry.md) is rebuilt in both clients. Keep its
 
 Keep the [folded camera and joint sweeps](documentation/m2-arrays.md) in the geometry review. The paired wings are live. The shoulder wrap and CM crown need another calibrated view.
 
-Preserve the main checkout's Mac systems archive in artifacts/package/focus, reference-d925, M1 artifacts/package/isolated and reference-9c. The main web distribution and local game still use d925. The matching radio pilots are in the main checkout's build/r-native and build/r-wasm. See [verification](documentation/m2-guide.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+Preserve the main checkout's Mac systems archive in artifacts/package/focus, reference-d925, M1 artifacts/package/isolated and reference-9c. The main web distribution and local game still use d925. The matching radio pilots are in the main checkout's build/r-native and build/r-wasm. See [verification](documentation/m2-return.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.

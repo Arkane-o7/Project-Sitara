@@ -15,7 +15,7 @@ add_custom_command(OUTPUT "${pack}" VERBATIM
   DEPENDS "${kit}/tools/scenario.py" "${kit}/research/sources.json"
     "${inputs}/reference.json" "${inputs}/vehicle.json" "${inputs}/propulsion.json"
     "${inputs}/mission.json" "${inputs}/environment.json" "${inputs}/habitat.json")
-add_library(sitara STATIC src/orbit.cpp src/mechanics.cpp src/air.cpp src/flight.cpp src/pointing.cpp src/duties.cpp src/forecast.cpp
+add_library(sitara STATIC src/orbit.cpp src/mechanics.cpp src/air.cpp src/flight.cpp src/pointing.cpp src/duties.cpp src/return.cpp src/forecast.cpp
   src/session.cpp src/network.cpp src/habitat.cpp src/control.cpp src/recorder.cpp src/serialization.cpp src/api.cpp src/access.cpp src/section.cpp src/plume.cpp src/acoustics.cpp src/mixer.cpp "${pack}")
 target_include_directories(sitara PUBLIC include "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_compile_features(sitara PUBLIC cxx_std_20)
@@ -108,6 +108,10 @@ if(BUILD_TESTING)
   add_executable(coast tests/coast.cpp)
   target_link_libraries(coast PRIVATE sitara)
   add_test(NAME coast_refinement COMMAND coast)
+  add_executable(return_test tests/return.cpp)
+  target_link_libraries(return_test PRIVATE sitara)
+  add_test(NAME return_profile COMMAND return_test)
+  add_test(NAME return_api COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/return_profile.py" --native $<TARGET_FILE:pilot> --restore)
   add_executable(pointing tests/pointing.cpp)
   target_link_libraries(pointing PRIVATE sitara)
   add_test(NAME pointing COMMAND pointing)

@@ -9,6 +9,7 @@ const char* name(Pointing mode) {
     case Pointing::Sun:return "sun";
     case Pointing::Window:return "window";
     case Pointing::Retro:return "retro";
+    case Pointing::Shield:return "shield";
     }
     return "unknown";
 }
@@ -47,11 +48,11 @@ Misalignment difference(Attitude actual,Attitude wanted) {
     return {e.u.unit()*angle,e.apply(wanted.rate)-actual.rate};
 }
 
-JetPulse jetCommand(Misalignment e,Vec3 j,double available,double interval) {
+JetPulse jetCommand(Misalignment e,Vec3 j,double available,double interval,bool crew) {
     if (available<=0 || interval<=0) return {};
     // Illustrative pulse allocation. Two opposed jets form each body
     // couple. The equal linear forces cancel. There is no main-engine thrust.
-    const auto& a=data::rcs_arm;
+    const auto& a=crew?data::cm_arm:data::rcs_arm;
     const auto maximum=Vec3{a[0],a[1],a[2]}*(2.*data::rcs_force);
     const Vec3 acceleration{maximum.x/j.x,maximum.y/j.y,maximum.z/j.z};
     const auto approach=[](double delta,double accel) {

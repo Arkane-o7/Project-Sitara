@@ -17,6 +17,7 @@ CONFIG = {
         'booster_load': 'kg', 'booster_span': 's', 'booster_isp': 's', 'booster_loss': 's',
         'core_load': 'kg', 'core_span': 's', 'core_thrust': 'N', 'upper_load': 'kg',
         'upper_thrust': 'N', 'upper_isp': 's', 'service_load': 'kg', 'service_thrust': 'N',
+        'cm_load':'kg', 'cm_arm':('m',3),
         'service_isp': 's', 'rcs_force':'N', 'rcs_isp':'s', 'rcs_arm':('m',3)},
     'environment': {
         'latitude': 'deg', 'longitude': 'deg', 'first_latitude': 'deg', 'first_longitude': 'deg',
@@ -42,6 +43,8 @@ CONFIG = {
         'o2_supply': 'kg/s', 'vapour_sink': 'kg/s',
         'warning_gas': ('Pa', 4)},
     'mission': {
+        'return_floor':'m','return_margin':'kg','service_drop':'m','service_early':'m',
+        'service_gap':'m/s','entry_level':'m',
         'slew_rate': 'deg/s', 'observation_hold':'s', 'observation_angle':'deg',
         'observation_rate':'deg/s', 'observation_sun':'deg',
         'disconnects': ('s', 4), 'rocker_return': 's',
@@ -154,8 +157,12 @@ def resolve(root):
             'mission.pitch_times', 'unordered pitch profile')
     require(out['core_start'] < out['booster_span'] and out['transfer_floor'] < out['lower'],
             'mission', 'invalid staging or transfer target')
+    require(out['entry_level'] < out['service_drop'],
+            'mission.service_drop','invalid descending return sequence')
+    require(out['service_drop'] < out['service_early'] < out['lower'],
+            'mission.service_early','invalid descending return sequence')
     mass = (sum(out['dry'])+2*(out['booster_load']+out['ejection_load'])+out['core_load']+
-            out['upper_load']+out['service_load'])
+            out['upper_load']+out['service_load']+out['cm_load'])
     require(abs(mass-640000) <= 5000, 'vehicle', 'mass exceeds tolerance for G04 headline')
     digest = hashlib.sha256(json.dumps(inputs, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
     return ref, out, digest

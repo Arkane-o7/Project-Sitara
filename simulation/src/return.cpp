@@ -1,0 +1,175 @@
+#include "sitara/flight.hpp"
+
+namespace sitara {
+namespace {
+constexpr double exhaust=g0*data::service_isp;
+constexpr double flow=data::service_thrust/exhaust;
+constexpr double mainLimit=900.; // Fault guard, not a published engine limit.
+
+// Approximate powered path for a reviewable entry preview. The actual
+// vehicle uses body-axis thrust and measured fuel, including jet pulses.
+State arc(State s,double kg,double step,double j2,bool firing) {
+    return rk4(s,0,step,[&](State state,double elapsed) {
+        auto acc=attraction(state.r,j2);
+        if (firing) {
+            const auto retro=state.r.cross(state.r.cross(state.v)).unit();
+            acc=acc+retro*(data::service_thrust/(kg-flow*elapsed));
+        }
+        return State{state.v,acc};
+    });
+}
+double floorOf(State state) {
+    return elements(state,data::mu,data::radius).periapsis;
+}
+}
+
+ReturnPlan Flight::previewReturn() const {
+    ReturnPlan p;
+    p.at=tick;
+    if (phase!=Phase::Orbit || attached!=module || flow<=0) return p;
+    State s=primary.s;
+    const double start=aggregate(stores,attached).kg;
+    double mass=start;
+    while (p.burn<mainLimit && floorOf(s)>data::return_floor) {
+        double step=2.;
+        auto next=arc(s,mass,step,options.j2,true);
+        if (floorOf(next)<=data::return_floor) {
+            double lo=0,hi=step;
+            for (int i=0;i<16;++i) {
+                const double mid=(lo+hi)*.5;
+                if (floorOf(arc(s,mass,mid,options.j2,true))<=data::return_floor) hi=mid;
+                else lo=mid;
+            }
+            step=hi;
+            next=arc(s,mass,step,options.j2,true);
+        }
+        p.burn+=step;
+        s=next;
+        mass=start-p.burn*flow;
+    }
+    if (p.burn<=0 || p.burn>=mainLimit || mass<=0) return p;
+    p.mainKg=start-mass;
+    p.dv=exhaust*std::log(start/mass);
+    p.flight=p.burn;
+    bool released=false;
+    const double crew=data::dry[CM]+stores[CM];
+    while (p.flight<4000) {
+        const double radius=data::radius+(released?data::entry_level:data::service_drop);
+        auto next=arc(s,mass,5.,options.j2,false);
+        if (next.r.length()>radius) {s=next;p.flight+=5.;continue;}
+        double lo=0,hi=5.;
+        for (int i=0;i<18;++i) {
+            const double mid=(lo+hi)*.5;
+            if (arc(s,mass,mid,options.j2,false).r.length()>radius) lo=mid;
+            else hi=mid;
+        }
+        p.flight+=hi;
+        s=arc(s,mass,hi,options.j2,false);
+        if (!released) {
+            const auto axis=s.r.cross(s.r.cross(s.v)).unit();
+            const double share=(mass-crew)/mass;
+            s.r=s.r+axis*((data::stations[CM]-data::stations[SM])*share);
+            s.v=s.v+axis*(data::service_gap*share);
+            mass=crew;
+            released=true;
+            continue;
+        }
+        const auto up=s.r.unit();
+        p.gamma=std::asin(std::clamp(s.v.unit().dot(up),-1.,1.));
+        p.speed=s.v.length();
+        p.lat=std::asin(std::clamp(up.z,-1.,1.));
+        p.lon=std::remainder(std::atan2(up.y,up.x)-spin.z*(world()+p.flight),tau);
+        p.valid=p.gamma<0;
+        break;
+    }
+    return p;
+}
+
+bool Flight::mayStart(const ReturnPlan& p) const {
+    return p.valid && phase==Phase::Orbit && attached==module && habitat.powered &&
+        stores[SM]>=p.mainKg+data::return_margin && stores[CM]>0 && habitat.cabinJ>0;
+}
+bool Flight::armReturn() {
+    if (home.armed>=0 || phase!=Phase::Orbit) return false;
+    const auto p=previewReturn();
+    if (!mayStart(p)) return false;
+    if (steering.mode!=Pointing::Retro && !point(Pointing::Retro)) return false;
+    home.armed=tick;
+    home.plan=p;
+    mark("return-armed",module,p.dv);
+    return true;
+}
+bool Flight::cancelReturn() {
+    if (home.armed<0 || phase!=Phase::Orbit) return false;
+    home=ReturnState{};
+    coast("return-drift");
+    mark("return-cancelled",module);
+    return true;
+}
+bool Flight::canCommit() const {
+    return home.armed>=0 && mayStart(home.plan) && steering.mode==Pointing::Retro &&
+        steering.locked>=0 && aimError().settled();
+}
+bool Flight::commitReturn() {
+    if (!canCommit()) return false;
+    // Validate again with the post-slew orbit and the actual remaining fuel.
+    const auto p=previewReturn();
+    if (!mayStart(p)) return false;
+    home.plan=p;
+    home.start=tick;
+    if (steering.observed<0 && steering.exposure>0) {
+        mark("observation-lost",bit(CM),seconds(steering.exposure));
+        steering.exposure=0;
+    }
+    transition(Phase::Deboost,"deboost-start",bit(SM),p.dv);
+    return true;
+}
+bool Flight::checkDeboost() {
+    if (!habitat.powered) fail("deboost-power-loss");
+    else if (steering.mode!=Pointing::Retro || aimError().angle.length()>2*rad)
+        fail("deboost-pointing-loss");
+    else if (stores[SM]<dt*(flow+6*data::rcs_force/(g0*data::rcs_isp))) fail("deboost-depleted");
+    else if (tick-home.start>=ticks(mainLimit)) fail("deboost-timeout");
+    else return true;
+    return false;
+}
+
+bool Flight::canSeparate() const {
+    return phase==Phase::Return && attached==module && primary.s.r.dot(primary.s.v)<0 &&
+           primary.s.r.length()<=data::radius+data::service_early;
+}
+bool Flight::separateService() {
+    if (!canSeparate()) return false;
+    home.split=tick;
+    release(bit(SM),"service-release");
+    if (terminal()) return false;
+    const auto warnings=habitat.warnings;
+    habitat.onService=false;
+    habitat.availableW=0;
+    habitat.set(ArrayDevice,false);
+    habitat.set(ReserveDevice,true);
+    steering.mode=Pointing::Shield;
+    steering.locked=-1;
+    steering.stable=0;
+    steering.selected=tick;
+    steering.pulse={};
+    transition(Phase::Approach,"crew-independent",bit(CM),stores[CM]);
+    reportWarnings(warnings);
+    return true;
+}
+
+void Flight::evaluateReturn(const Readings& r) {
+    if (phase==Phase::Deboost) {
+        if (r.orbit.periapsis<=data::return_floor) {
+            home.stop=tick;
+            transition(Phase::Return,"deboost-cutoff",bit(SM),r.orbit.periapsis);
+        }
+    } else if (phase==Phase::Return) {
+        if (r.height<=data::service_drop && r.radial<0) separateService();
+        else if (tick-home.stop>ticks(4000.)) fail("return-missed");
+    } else if (phase==Phase::Approach && r.height<=data::entry_level && r.radial<0) {
+        home.entry=tick;
+        transition(Phase::Entry,"entry-interface",bit(CM),r.relative.length());
+    }
+}
+} // namespace sitara

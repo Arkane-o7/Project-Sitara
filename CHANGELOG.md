@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a guarded deboost with a finite-burn preview, automatic or crew-commanded separation, independent capsule propellant, power transfer, shield orientation and a measured entry crossing in the simulation. [Review](documentation/m2-return.md).
+
 - Added the crew pointing panel, sight readings, hold trim, exterior switch and shared experiment controls in source. Both launch epochs have independent light threshold checks. Desktop and browser runs are pending. [Review](documentation/m2-guide.md).
 
 - Added orbital drift, six orientation choices, powered trim and an Earth observation that requires ten continuous seconds of stable daylight pointing. Checked pulse mass and control loss. Gravity-gradient torque remains an optional sensitivity test. [Review](documentation/m2-attitude.md).

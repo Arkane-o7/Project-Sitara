@@ -32,7 +32,8 @@ enum si_action {
     SI_CANCEL_CALL, // Withdraw a queued request before transmission.
     SI_POINTING, // 0 drift, 1 inertial hold, 2 track, 3 sun, 4 right window, 5 retrograde.
     SI_TRIM, // Signed axis 1..3. Increment the hold target by five degrees.
-    SI_TIDAL // Instructor experiment, enable or disable Earth gravity-gradient torque.
+    SI_TIDAL, // Instructor experiment, enable or disable Earth gravity-gradient torque.
+    SI_RETURN // Crew 0 cancel, 1 arm, 2 commit the planned deboost, 3 separate service.
 };
 enum si_result {
     SI_OK=0, SI_INVALID, SI_PAST, SI_SEQUENCE, SI_FULL, SI_INTERLOCK, SI_FORBIDDEN,

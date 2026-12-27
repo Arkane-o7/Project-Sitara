@@ -1195,5 +1195,32 @@
     "supports": "Crew observation opportunities and selected targets.",
     "limit": "The right window, task limits and service controls are original training choices.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G74",
+    "publisher": "ISRO",
+    "title": "Gaganyaan flight profile, February 2024, printed p. 13",
+    "url": "https://www.isro.gov.in/media_isro/pdf/9Years_Space_Achievement_Feb2024.pdf#page=7",
+    "supports": "Depicts deboost, service separation, atmospheric braking and a return to the Arabian Sea. Gives 36 min from deboost to landing.",
+    "limit": "Illustrated programme overview. Does not specify the clock origin, trajectory or hardware revision.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G75",
+    "publisher": "ISRO",
+    "title": "Crew propulsion demonstration, 5 April 2023",
+    "url": "https://www.isro.gov.in/System_Demonstration_Model_test.html",
+    "supports": "Three-axis crew control after service release. The development article used a 650 s exercise for the 170 to 7 km regime.",
+    "limit": "Ground test duration. Individual thruster duty, flight timeline and inventory undisclosed.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P26",
+    "publisher": "ESA",
+    "title": "Soyuz return home",
+    "url": "https://www.esa.int/articles/return-home",
+    "supports": "Entry convention and order of events. Soyuz uses a 122 km reference and separates its modules before atmospheric entry.",
+    "limit": "Different vehicle. A comparison for the provisional 120 km boundary only.",
+    "reviewed": "2026-12-27"
   }
 ]

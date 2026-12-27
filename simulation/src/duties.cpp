@@ -7,10 +7,23 @@ bool AttitudeControl::attending(Tick now) const {
         (locked>=0 && now-locked<ticks(2));
 }
 
-Misalignment Flight::aimError() const {
-    if (steering.mode==Pointing::Drift) return {};
+Attitude Flight::commandFrame() const {
+    if (steering.mode==Pointing::Drift) return primary.att;
+    if (steering.mode==Pointing::Shield) {
+        const auto& s=primary.s;
+        const auto flow=s.v-spin.cross(s.r)-windAt(s.r,world(),options.wind);
+        const auto z=-flow.unit();
+        auto x=s.r.cross(flow).unit();
+        if (x.length()<.5) x=z.cross(std::abs(z.z)>.9?X:Z).unit();
+        const auto q=Basis{x,z.cross(x),z}.rotation();
+        return {q,q.back(s.r.cross(s.v)/s.r.dot(s.r))};
+    }
     const auto sun=steering.mode==Pointing::Sun?solar(world()).direction:Vec3{};
-    return difference(primary.att,aim(steering.mode,primary.s,sun,steering.hold));
+    return aim(steering.mode,primary.s,sun,steering.hold);
+}
+
+Misalignment Flight::aimError() const {
+    return difference(primary.att,commandFrame());
 }
 
 Sight Flight::windowView() const {
@@ -24,11 +37,11 @@ void Flight::coast(const char* reason) {
     c.locked=-1;
     c.stable=0;
     c.selected=tick;
-    mark(reason,module);
+    mark(reason,attached);
 }
 
 bool Flight::point(Pointing mode) {
-    if (phase!=Phase::Orbit || attached!=module || mode==steering.mode ||
+    if (home.armed>=0 || phase!=Phase::Orbit || attached!=module || mode==steering.mode ||
         mode<Pointing::Drift || mode>Pointing::Retro) return false;
     if (mode!=Pointing::Drift && (!habitat.powered || stores[SM]<=0)) return false;
     auto& c=steering;
@@ -60,15 +73,18 @@ void Flight::beginControl() {
     c.pulse={};
     if (c.mode==Pointing::Drift) return;
     if (!habitat.powered) return coast("attitude-unpowered");
-    if (stores[SM]<=0) return coast("attitude-empty");
-    c.pulse=jetCommand(aimError(),aggregate(stores,attached).inertia,stores[SM],dt);
-    c.spent+=c.pulse.kg;
+    const bool crew=attached==bit(CM);
+    const auto tank=crew?CM:SM;
+    if (stores[tank]<=0) return coast("attitude-empty");
+    c.pulse=jetCommand(aimError(),aggregate(stores,attached).inertia,stores[tank],dt,crew);
+    if (crew) home.crewKg+=c.pulse.kg;
+    else c.spent+=c.pulse.kg;
 }
 
 void Flight::endControl() {
     auto& c=steering;
     if (c.mode!=Pointing::Drift) {
-        if (stores[SM]<=0) coast("attitude-empty");
+        if (stores[attached==bit(CM)?CM:SM]<=0) coast("attitude-empty");
         else if (!habitat.powered) coast("attitude-unpowered");
         else {
             const auto error=aimError();
@@ -76,16 +92,22 @@ void Flight::endControl() {
                 ++c.stable;
                 if (c.locked<0 && c.stable>=ticks(2)) {
                     c.locked=tick;
-                    mark("attitude-locked",module,static_cast<int>(c.mode));
+                    mark("attitude-locked",attached,static_cast<int>(c.mode));
+                    if (phase==Phase::Orbit && home.armed>=0) home.plan=previewReturn();
                 }
             } else {
                 c.stable=0;
                 if (c.locked>=0 && (error.angle.length()>rad || error.rate.length()>.16*rad)) {
                     c.locked=-1;
-                    mark("attitude-lost",module);
+                    mark("attitude-lost",attached);
                 }
             }
         }
+    }
+    if (phase!=Phase::Orbit) return;
+    if (home.armed>=0) {
+        if (c.mode==Pointing::Drift) cancelReturn();
+        else if (c.locked>=0 && tick-home.plan.at>=ticks(20.)) home.plan=previewReturn();
     }
     if (c.observed>=0) return;
     if (!habitat.powered || !habitat.enabled(ScienceDevice) ||

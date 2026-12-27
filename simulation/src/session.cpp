@@ -56,7 +56,7 @@ double Live::limit() const {
     if (control.active || control.network.attending(f.tick) || (f.habitat.warnings&~f.habitat.acknowledged)) return 1;
     const double t=f.met();
     if (f.phase==Phase::Orbit) {
-        if (f.steering.attending(f.tick)) return 1;
+        if (f.steering.attending(f.tick) || (f.home.armed>=0 && f.steering.locked>=0)) return 1;
         if (f.steering.mode!=Pointing::Drift && f.steering.locked<0) return 10;
     }
     if (f.phase==Phase::Pad && (access.heading>=0 || access.door || access.assist)) return 1;
@@ -76,6 +76,18 @@ double Live::limit() const {
     if (f.phase==Phase::Transfer) return f.primary.s.v.dot(f.primary.s.r.unit())<25 ? 5 : 500;
     if (f.phase==Phase::Circularize) return 10;
     if (f.phase==Phase::Qualify) return 1000;
+    if (f.phase==Phase::Deboost) {
+        const double elapsed=seconds(f.tick-f.home.start);
+        return elapsed<4. || elapsed>f.home.plan.burn-5.?1:25;
+    }
+    if (f.phase==Phase::Return) {
+        const double altitude=f.primary.s.r.length()-data::radius;
+        if (f.tick-f.home.stop<ticks(4) || altitude<data::service_drop+1800) return 1;
+        return altitude<data::service_early+2000?10:100;
+    }
+    if (f.phase==Phase::Approach)
+        return f.tick-f.home.split<ticks(5) || f.primary.s.r.length()<data::radius+data::entry_level+2000?1:25;
+    if (f.phase==Phase::Entry) return f.tick-f.home.entry<ticks(5)?1:10;
     return 1000;
 }
 double Live::effective() const { return std::min(requested,limit()); }
@@ -137,6 +149,13 @@ int Live::apply(const Command& c) {
         return c.value==0?control.network.cancel(f):SI_INVALID;
     }
     if (role==SI_COMMS) return SI_FORBIDDEN;
+    if (c.action==SI_RETURN) {
+        if (role!=SI_PILOT || c.target!=SI_CAPSULE) return SI_FORBIDDEN;
+        if (c.value!=std::trunc(c.value) || c.value<0 || c.value>3) return SI_INVALID;
+        const bool accepted=c.value==0?f.cancelReturn():c.value==1?f.armReturn():
+                            c.value==2?f.commitReturn():f.separateService();
+        return accepted?SI_OK:SI_INTERLOCK;
+    }
     if (c.action==SI_POINTING || c.action==SI_TRIM) {
         if (role!=SI_PILOT || c.target!=SI_CAPSULE) return SI_FORBIDDEN;
         if (c.value!=std::trunc(c.value)) return SI_INVALID;
@@ -252,7 +271,7 @@ si_session::si_session(std::uint32_t seed,std::uint32_t runId,std::uint32_t bran
 int si_session::send(Command c) {
     if (!c.sequence || (!log.empty() && c.sequence<=log.back().sequence)) return SI_SEQUENCE;
     if (c.issued!=state.flight.tick || c.at>maxTick || !std::isfinite(c.value) ||
-        c.action<SI_BOARD || c.action>SI_TIDAL || c.action==SI_AUTHORITY ||
+        c.action<SI_BOARD || c.action>SI_RETURN || c.action==SI_AUTHORITY ||
         c.target<SI_CAPSULE || c.target>SI_SERVICE || c.actor<SI_PILOT || c.actor>SI_COMMS)
         return SI_INVALID;
     if (c.at<c.issued) return SI_PAST;
