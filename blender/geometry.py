@@ -6,6 +6,8 @@ from mathutils import Vector, Matrix
 
 # sRGB albedo, metalness and perceptual roughness, illustrative finish samples.
 FINISH = {
+    "asphalt": ("363539",.01,.92), "sandstone": ("b5a28e",0.,.92),
+    "grass": ("727441",0.,.98),
     "thermal": ("a66645",.03,.72), "seam": ("797060",.35,.53),
     "liner": ("c8c9bf",.04,.58), "fabric": ("455a62",.02,.91),
     "piping": ("ccd2cd",.04,.65), "seal": ("212b31",.03,.73),

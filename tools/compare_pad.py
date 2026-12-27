@@ -6,11 +6,11 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tests"))
 from profile import read,bounds
 
-# Fit m625 and a second lens on m631 using the vehicle, mast tips and rear feet.
+# Fit m625 and a second lens on m631 using the vehicle, mast tips, lower chord lines and rear feet.
 # Hold back intermediate landings and tower framing. Image is 1100 x 733.
 CAMERAS={
-  25:(758.310646,177.872673,-6.40549798,.078878104,.384999336,.0129685885,-8.70351773),
-  31:(746.493275,175.710477,-6.10494782,.0879139965,.396681533,.0157943221,-8.13779110)
+  25:(767.069356,175.669964,-3.875074,.073231299,.372472479,.00683088,-8.179953),
+  31:(771.989682,176.692026,-4.272941,.086893210,.381498874,.009783849,-8.886204)
 }
 SHELVES={
   25:[(263,431),(297,198),(821,438),(776,217),(370,544),(378,400),(669,544),(658,405)],
@@ -34,9 +34,8 @@ def compare(glb):
     groups=read(glb)
     def centre(cloud):
         return tuple((lo+hi)*.5 for lo,hi in bounds(cloud))
-    shelves=groups['LPS','catwalks']
-    levels=[centre(p for p in shelves if abs(p[0]-x)<13 and abs(p[1]-y)<13 and abs(p[2]-z)<2.6)
-            for y in (-65,36) for x in (-42,42) for z in (28.4,70.4)]
+    levels=[centre(p for p in groups['LPS',layer] if p[0]*x>0 and p[1]*y>0 and abs(p[2]-z)<.2)
+            for y in (-1,1) for x in (-1,1) for layer,z in [('landing1',32.85),('landing2',78.9)]]
     for image in [25,31]:
         errors=[]
         for i,(v,t) in enumerate(zip(levels,SHELVES[image])):

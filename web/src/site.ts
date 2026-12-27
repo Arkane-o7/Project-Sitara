@@ -75,32 +75,14 @@ export async function buildSite(low:boolean) {
   seaShape.computeVertexNormals()
   const ocean=new T.Mesh(seaShape,new T.MeshStandardMaterial({color:0x26475a,roughness:.37,metalness:.13}))
   site.add(ocean)
-  const concrete:T.BufferGeometry[]=[],metal:T.BufferGeometry[]=[],paint:T.BufferGeometry[]=[]
-  const slab=(group:T.BufferGeometry[],x:number,y:number,z:number,w:number,h:number,d:number,ry=0)=>{
-    group.push(new T.BoxGeometry(w,h,d).rotateY(ry).translate(x,y,z))
-  }
-  // Estimated civil interface beneath the authored mobile platform.
-  for(const sign of [-1,1]){
-    slab(concrete,sign*30.6,-8.71,0,35.2,.22,96)
-    slab(concrete,0,-8.71,sign*28,26,.22,40)
-    slab(concrete,sign*9,-8.71,0,8,.22,16)
-    slab(concrete,0,-8.71,sign*6.5,10,.22,3)
-    for(let k=-6;k<=6;k++){
-      slab(paint,sign*29,-8.58,k*7,.14,.04,3.6)
-      slab(metal,sign*16.75,-8.58,k*7,.34,.08,6.9)
-    }
-    slab(concrete,-469,-8.73,sign*469,1200,.21,11,sign*Math.PI/4)
-  }
-  function merge(list:T.BufferGeometry[],color:number,roughness:number) {
-    const mesh=new T.Mesh(mergeGeometries(list),new T.MeshStandardMaterial({color,roughness}))
-    mesh.receiveShadow=true
-    mesh.castShadow=true
-    site.add(mesh)
-    for(const item of list)item.dispose()
-  }
-  merge(concrete,0x767473,.86)
-  merge(metal,0x425061,.5)
-  merge(paint,0xd9ae5e,.6)
+  // The foreground, lane markings and approach loop are shared authored
+  // geometry (YARD). Keep distant access spurs outside that footprint.
+  const concrete=[-1,1].map(sign=>new T.BoxGeometry(1160,.21,11)
+    .rotateY(sign*Math.PI/4).translate(-487,-8.73,sign*487))
+  const spurs=new T.Mesh(mergeGeometries(concrete),new T.MeshStandardMaterial({color:0x767473,roughness:.86}))
+  spurs.receiveShadow=true
+  site.add(spurs)
+  concrete.forEach(slab=>slab.dispose())
 
   // Spatially clustered low canopy. Keep the two visible diagonal access
   // corridors clear. Individual tree species and locations are illustrative.
@@ -117,7 +99,7 @@ export async function buildSite(low:boolean) {
     const radius=80+700*((cluster*.618)%1)
     const x=Math.cos(angle)*radius+(random()-.5)*104
     const z=Math.sin(angle)*radius+(random()-.5)*106
-    if(Math.abs(z)<65 && Math.abs(x)<70 || x>shore(-z)-85 || x<0 && Math.abs(Math.abs(x)-Math.abs(z))<16) {
+    if(Math.abs(z)<84 && Math.abs(x)<82 || Math.abs(x)<36 && z>63 && z<116 || x>shore(-z)-85 || x<0 && Math.abs(Math.abs(x)-Math.abs(z))<16) {
       tmp.scale.setScalar(0)
     }else{
       const size=1.3+random()*3

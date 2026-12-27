@@ -6,4 +6,4 @@ Run `python3 tools/desktop.py` for the Mac game. Run `npm --prefix web run previ
 
 ## Now
 
-Continue M1 with the SHAR service arm and upper and lower connections. Use M4 P20 and P21 as independent checks, G17 film frames and SHAR instrumentation and pigtail documents. Test service clearance and hold semantics in the core and actual mesh, then model vent, deluge, ignition and propagation. See [verification](documentation/m1-web-inspect.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+Continue M1 with the SHAR service disconnects using G32, G33, G34 and G17. First sweep the current UMB geometry against both HS envelopes and all working surfaces, then build true mating faces, verify held retraction and replay in the core and both renderers. Continue vent, deluge, ignition and sound propagation. See [verification](documentation/m1-apron.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.

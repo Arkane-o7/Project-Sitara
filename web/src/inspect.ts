@@ -109,11 +109,13 @@ export class Inspector {
       this.layer.dataset.selection=this.selected
       if(info.layers.includes('shell'))this.layer.value='shell'
     }
-    const refs=info?.provenance ?? ['G01','G04','G05']
+    const pad=mode==='pad'&&!info
+    const refs=info?.provenance ?? (pad?['G01','G04','G05','G26','G34','G36']:['G01','G04','G05'])
     const refHtml=refs.map(id=>'<a target="_blank" rel="noopener" href="'+this.sources[id].url+'" title="'+
       this.sources[id].title+'">'+id+'</a>').join(' &nbsp; ')
     selector('#note').innerHTML='<h2>'+(info?.label ?? 'Human-rated LVM3')+'</h2><p>'+purpose[this.selected]+
-      '</p><p>G1-based rehearsal. Paint, internal layouts and fittings are estimates.</p>'+refHtml
+      '</p><p>G1-based rehearsal. Paint, internal layouts and fittings are estimates.</p>'+
+      (pad?'<p>Pad layout reconstructed from photographs. Tower bases and tips are estimated.</p>':'')+refHtml
     this.apply()
     if(aim)this.frame()
   }

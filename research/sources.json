@@ -592,5 +592,59 @@
     "supports": "Unpressurised abort article built to represent overall flight size and mass. Front, rear and dressed views.",
     "limit": "Does not establish a crewed cabin, pressure door, flight colours or the latest dimensions.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G32",
+    "publisher": "SDSC SHAR",
+    "title": "Gaganyaan SLP instrumentation erection · 2022–23, §2",
+    "url": "https://www.shar.gov.in/sdscshard/downloadTenderDocument.jsp?slnoOfCircular=PART_01&tendername=SDSC+SHAR%2FSr.HPS%2FPT%2FRO-LSSF%2F23%2F2022-2023#page=2",
+    "supports": "Separates cryogenic arm retraction from earth-storable, cryogenic and safety system interfaces at SLP.",
+    "limit": "No release times or geometry.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G33",
+    "publisher": "SDSC SHAR",
+    "title": "Umbilical pigtails, annexure A, PDF p. 11",
+    "url": "https://www.isro.gov.in/media_isro/pdf/Tenders/2022/PT%20RO%20VALF-32-856-01.pdf#page=11",
+    "supports": "Flexible checkout cables between circular connectors and junction boxes at multiple heights on both pads.",
+    "limit": "Generic scope, no HLVM3 counts, locations or timings.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G34",
+    "publisher": "ISRO",
+    "title": "LVM3 M4 / Chandrayaan-3 gallery · July 2023",
+    "url": "https://www.isro.gov.in/chandrayaan3_gallery.html",
+    "supports": "P20 elevated, P21 low oblique and P16–19 close views of the assembly, lightning towers, crane, working galleries, service arm and apron.",
+    "limit": "Conventional stack, no crew arm. Different dates and elevation of the platforms from G15.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G35",
+    "publisher": "ISRO",
+    "title": "LVM3 M4 / Chandrayaan-3 mission brochure, PDF p. 8",
+    "url": "https://www.isro.gov.in/media_isro/pdf/Missions/LVM3/LVM3M4_Chandrayaan3_brochure.pdf#page=8",
+    "supports": "43.5 m overall height for fitting G34.",
+    "limit": "Conventional LVM3-M4 only.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G36",
+    "publisher": "SDSC SHAR",
+    "title": "Surface cleaning and application of epoxy primer and PU finish paints · 2026, p. 9",
+    "url": "https://eproc.isro.gov.in/viewDocumentPT?tenderId=SH202600074401#page=9",
+    "supports": "120 m height of lightning protection towers at both pads in maintenance scope.",
+    "limit": "No endpoints, plinth or mast height separately specified.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G37",
+    "publisher": "ISRO",
+    "title": "Technical consultancy · third pad, p. 120",
+    "url": "https://www.isro.gov.in/media_isro/pdf/Tenders/2025/1737Final_22122025.pdf#page=120",
+    "supports": "Distinguishes steel structure, insulating mast and conductors in a new design.",
+    "limit": "Third pad proposal. No dimensions or exact details transferred to SLP.",
+    "reviewed": "2026-12-27"
   }
 ]

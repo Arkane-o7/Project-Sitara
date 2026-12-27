@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Rebuilt the four protection towers and added shared SHAR approach roads, equipment stands and site lettering at both detail levels. [Review](documentation/m1-apron.md).
+
 - Added live browser inspection with a dedicated camera, tap selection, layer measurements and the same section code used by Unreal. [Review](documentation/m1-web-inspect.md).
 
 - Added live Mac vehicle inspection with reversible display copies, cuts, isolation, spacing, X-ray, filters, model dimensions, source IDs and current flight readings. [Review](documentation/m1-inspect.md).

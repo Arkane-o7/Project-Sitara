@@ -25,7 +25,8 @@ nav button[aria-pressed=true]{border-bottom-color:currentColor}
 .word img{width:38px}
 .index,.tools{position:absolute;width:clamp(220px,20vw,300px);top:50%;transform:translateY(-50%);max-height:71dvh;overflow:auto;scrollbar-width:thin}
 .index{left:var(--margin)}
-.tools{right:var(--margin);padding:1em;background:#080e16a3;border-radius:5px}
+@media(min-width:701px){main{background:linear-gradient(90deg,#080e16f2 0%,#080e16de 15%,transparent 34%,transparent 71%,#080e1699)}}
+.tools{right:var(--margin);padding:1em;background:#080e16e0;border-radius:5px}
 label,.eyebrow,dt,.measure span{font:500 .72rem/1.4 var(--mono);color:var(--soft);letter-spacing:.11em;text-transform:uppercase}
 label{display:block;margin:.5em 0}
 .eyebrow{color:var(--gold)}

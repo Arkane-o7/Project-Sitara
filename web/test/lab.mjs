@@ -25,6 +25,12 @@ try {
   if(tag==='gl')check.equal(s.backend,'WebGL 2')
   check.equal(s.mode,'assembly')
   check.ok(Math.abs(s.measured.height-53)<1e-5)
+  const ground=s.measured.ground
+  const bases=ground['LPS.foundations'],masts=ground['LPS.masts'],leads=ground['LPS.leads'],lawn=ground['YARD.lawn']
+  check.ok(Math.abs(masts[4]-masts[1]-120)<1e-5)
+  check.ok(Math.abs(masts[1]-bases[4])<1e-5 && Math.abs(masts[4]-leads[1])<1e-5)
+  check.ok(Math.abs(leads[4]-bases[1]-133.5)<1e-5)
+  check.ok(Math.abs(lawn[3]-lawn[0]-46)<1e-5 && Math.abs(lawn[5]-lawn[2]-59)<1e-5)
   const cm=s.measured.capsule
   check.ok(Math.abs(cm.diameter-3.5)<1e-5&&Math.abs(cm.base-36.7)<1e-5&&Math.abs(cm.top-39.7)<1e-5)
   for(const motor of Object.values(s.measured.motors)){

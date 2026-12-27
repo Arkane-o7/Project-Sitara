@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M1 · Reconstruct the SHAR lightning towers and approach
+
+Q03, Q09, Q11, Q25. Measured four photographs and both imports. Replaced the old mast layout, modelled separate feet, lattice, leads and approach loop. Repeated Mac probes, walk, survey, browser controls, inspection and parity. Three landing comparisons improved. The m625 maximum increased to 15.73 px. [Verification](documentation/m1-apron.md).
+
 ## 2026-12-27 · M1 · Inspect an active flight in the browser
 
 Q03, Q09, Q11, Q16, Q25, Q33. Corrected inverted bounds, preserved map origins, tested selection by click and tap, return to seat and map, and detachment through both runtimes at three settings. Measured 100 full cuts per preset. Repeated parity, launch, walk, ingress, handling and cadence tests. [Verification](documentation/m1-web-inspect.md).

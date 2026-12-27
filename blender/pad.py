@@ -1,5 +1,6 @@
 """Second Launch Pad rehearsal. See research/pad.md for datums and proxy choices."""
 from geometry import Part
+from apron import apron, sign
 from lightning import lightning, BASE
 
 TOP = 61.4
@@ -282,6 +283,7 @@ def gate(detail):
 
 def mount(detail):
     p=Part("MOUNT","Mobile launch pedestal",(0,0,0),["G15","G26","G28"],detail)
+    sign(p)
     # Use the documented early 19.5 m pedestal as a proxy for the current unit.
     p.layer="platform"
     for s in (-1,1):
@@ -343,4 +345,4 @@ def mount(detail):
 
 
 def pad(detail):
-    return [mount(detail),tower(detail),bridge(detail),lift(detail),gate(detail),services(detail),lightning(detail)]
+    return [mount(detail),tower(detail),bridge(detail),lift(detail),gate(detail),services(detail),lightning(detail),apron(detail)]

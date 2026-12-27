@@ -21,11 +21,31 @@ def inspect(path):
     span('SLP','shaft',(10,10,70))
     span('MOUNT','platform',(19.5,19.5,8.6))
     span('LPS','masts',(None,None,120))
-    masts=groups['LPS','masts']
-    for x in (-42,42):
-        for y in (-65,36):
-            tip=[p for p in masts if abs(p[0]-x)<.4 and abs(p[1]-y)<.4 and p[2]>111.39]
-            assert tip,(path,x,y)
+    # G26/G36 120 m on the painted structure. Separate plinth and lead
+    # independently constrained by G34 P20 and G15 foreshortening.
+    span('LPS','foundations',(None,None,2.7))
+    span('LPS','leads',(None,None,10.8))
+    for x in (-46,46):
+        for y in (-49,69):
+            def extent(key):
+                return bounds(p for p in groups['LPS',key] if abs(p[0]-x)<14 and abs(p[1]-y)<14)[2]
+            ground,foot=extent('foundations')
+            steel,collar=extent('masts')
+            insulator,tip=extent('leads')
+            close('grade',ground,-8.6)
+            close('joint',foot,steel)
+            close('steel',collar-steel,120)
+            close('collar',collar,insulator)
+            close('overall',tip-ground,133.5)
+    span('YARD','lawn',(46,59,None))
+    for s in (-1,1):
+        foot=bounds(p for p in groups['YARD','plinth'] if s*p[0]>0)
+        close('equipment plinth centre',sum(foot[0])/2,s*20.3)
+        close('foundation',foot[2][0],-8.6)
+        lane=bounds(p for p in groups['YARD','entry'] if s*p[0]>0)
+        close('asphalt centre',sum(lane[0])/2,s*26.1)
+        close('asphalt width',lane[0][1]-lane[0][0],5.5)
+        close('road begins',lane[1][1],-25.1)
     for letter in ['l','m','u']:
         sections=groups['SLP','platform-'+letter]
         x,y,z=bounds(sections)

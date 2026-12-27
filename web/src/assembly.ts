@@ -69,5 +69,24 @@ export function measure(model:Assembly) {
       center:shell.getCenter(v).x,size:vector(shell.getSize(v)),tip:crown.getCenter(v).x
     }
   }
-  return {height:bounds.getSize(v).y,motors,capsule:{diameter:2*capsuleRadius,base:capsuleBase,top:capsuleTop}}
+  const ground:Record<string,number[]>={}
+  model.pad.updateMatrixWorld(true)
+  for (const root of model.pad.children) {
+    const id=partOf(root)
+    root.traverse(obj=>{
+      if(!(obj instanceof T.Mesh))return
+      const key=id+'.'+partOf(obj,'surface')
+      if (!['LPS.masts','LPS.leads','LPS.foundations','YARD.lawn'].includes(key))return
+      const range=ground[key]??=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity]
+      const pos=obj.geometry.getAttribute('position')
+      for (let i=0;i<pos.count;i++) {
+        v.fromBufferAttribute(pos,i).applyMatrix4(obj.matrixWorld)
+        for(let a=0;a<3;a++) {
+          range[a]=Math.min(range[a],v.getComponent(a))
+          range[a+3]=Math.max(range[a+3],v.getComponent(a))
+        }
+      }
+    })
+  }
+  return {ground,height:bounds.getSize(v).y,motors,capsule:{diameter:2*capsuleRadius,base:capsuleBase,top:capsuleTop}}
 }
