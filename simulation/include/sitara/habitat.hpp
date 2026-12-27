@@ -41,6 +41,8 @@ struct Habitat {
     bool radioLive() const { return enabled(RadioDevice) && powered; }
     void set(Device d,bool on);
     void setAidLoad(double watts);
+    void leaveService();
+    void disconnectGround();
     void acknowledge() { acknowledged=warnings; }
     double o2Bottles() const { return serviceO2+cabinO2; }
     double availableO2() const { return cabinO2+(onService?serviceO2:0.); }

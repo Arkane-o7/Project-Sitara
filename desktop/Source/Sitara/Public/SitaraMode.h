@@ -184,6 +184,8 @@ private:
     int32 CameraStep=0,CameraCaptures=0;
     TArray<FString> CameraPlan;
     void ExerciseCamera();
+    bool bEscapeProof=false;
+    void ExerciseEscape();
     bool bTitleProof=false;
     void ExerciseTitle();
     void OpenTitle(bool Suspended);

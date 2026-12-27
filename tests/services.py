@@ -56,6 +56,7 @@ try:
     action(5)
     step(1660)
     assert state['met']==-7 and state['umbilical']==1 and not state['firing']
+    assert not state['habitat']['external'] and state['habitat']['service']
     step(1800)
     assert state['releaseTick']=='1800' and state['plug']==0 and state['firing']==3
     step(1808)

@@ -611,6 +611,11 @@ void Flight::step() {
             };
             move(arm,0,"arm-moving","arm-clear");
             if (arm>=1) move(umbilical,2,"umbilical-moving","umbilical-clear");
+            if (umbilical>=1 && habitat.externalFeed) {
+                const auto warnings=habitat.warnings;
+                habitat.disconnectGround();
+                reportWarnings(warnings);
+            }
             if (remaining==0) {
                 if (!poll || !checked || !boarded || arm<1 || umbilical<1) {
                     hold(true);

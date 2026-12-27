@@ -587,15 +587,16 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         const auto* track=first?&f.detached[first-1]:nullptr;
         if (track && track->released<0) return {};
         const bool ended=track && track->landed>=0;
+        const bool fixed=f.grounded() || (track && f.restrained(first-1));
         const auto current=track?track->body.s:f.primary.s;
-        const auto plan=forecast(current,f.world(),f.options.j2,Ballistic::from(f,first),f.grounded()||ended);
+        const auto plan=forecast(current,f.world(),f.options.j2,Ballistic::from(f,first),fixed||ended);
         const auto& e=plan.orbit;
         s.reserve(81000);
         s+='{';
         j.tick("tick",f.tick);
         j.put("events",f.events.size()); j.put("model",data::checksum);
         j.put("target",track?partName[first-1]:"stack");
-        j.put("status",ended?"landed":f.grounded()?"restrained":plan.impact?"surface":
+        j.put("status",ended?"landed":fixed?"restrained":plan.impact?"surface":
               e.bound && e.period<=7200.?"period":"limit");
         j.put("epoch",data::epoch+f.world());
         j.put("j2",f.options.j2);
@@ -667,6 +668,34 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     j.put("umbilical",f.umbilical); j.put("plug",f.plug);
     j.put("role",state.role); j.put("crew",state.crew);
     j.put("authority",state.authority);
+    if(f.escape.drill || f.escape.active() || f.canEscape()) {
+        const auto& e=f.escape;
+        j.key("escape");s+='{';
+        j.put("exercise",e.drill);
+        j.put("available",f.canEscape() && !state.paused && state.access.ready());
+        j.tick("fired",e.fired);
+        j.tick("liftoff",e.departed);
+        j.optional("supportSeconds",e.departed>=0,e.deckTime);
+        j.tick("serviceClear",e.moduleFree);
+        j.tick("shroudClear",e.clear);
+        j.put("grids",e.grids(f.tick));
+        j.optional("peakAltitude",e.active(),e.peakHeight);
+        j.optional("peakLoad",e.departed>=0,e.peakLoad);
+        j.optional("wingMargin",e.wingMargin<1.,e.wingMargin);
+        j.optional("crewMargin",e.crewMargin<1.,e.crewMargin);
+        j.optional("splitPressure",e.active() && f.detached[ES].released>=0,e.separationQ);
+        j.optional("opening",f.phase==Phase::Reorient,e.opening);
+        j.optional("shieldAngle",f.phase==Phase::Reorient,e.alpha/rad);
+        const auto age=f.phase==Phase::Escape?f.met():-1.;
+        const auto ratio=r.air.pressure/101325.;
+        const auto motor=[&](const char* key,EscapeMotor type,double delay) {
+            j.put(key,pulse(type,age-delay,ratio).force*f.options.thrustScale);
+        };
+        motor("lowN",EscapeMotor::Low,0.);
+        motor("highEachN",EscapeMotor::High,0.);
+        motor("pitchN",EscapeMotor::Pitch,data::pitch_times_es[0]);
+        s+='}';
+    }
     const auto& h=f.habitat;
     j.key("habitat");s+='{';
     j.put("occupants",f.boarded?h.occupants:0);
@@ -936,9 +965,9 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         const std::string_view e=it->key;
         if (e=="belt-secured" || e=="belt-released") cue=SI_CUE_BELT;
         else if (e=="hatch-sealed" || e=="inner-latched" || e=="outer-clear" || e=="hatch-open") cue=SI_CUE_HATCH;
-        else if (e=="cabin-ready" || e=="hold" || e=="resume") cue=SI_CUE_RELAY;
+        else if (e=="cabin-ready" || e=="hold" || e=="resume" || e=="escape-ignition") cue=SI_CUE_RELAY;
         else if (e=="solid-cutoff" || e=="core-cutoff" || e=="upper-cutoff" ||
-                 e=="early-cutoff" || e=="service-cutoff") cue=SI_CUE_STAGE;
+                 e=="early-cutoff" || e=="service-cutoff" || e=="shield-free") cue=SI_CUE_STAGE;
         else continue;
         contact=seconds(it->tick);
         break;
@@ -992,6 +1021,7 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         const auto& tr=f.detached[i];
         j.put("id",partName[i]);
         j.put("attached",attached);
+        if(f.restrained(i)) j.put("restrained",true);
         j.put("station",station(i));
         j.put("mass",i==CM && rig.start>=0?m.kg:data::dry[i]+f.stores[i]);
         j.put("propellant",f.stores[i]); j.put("initial",inventory()[i]);

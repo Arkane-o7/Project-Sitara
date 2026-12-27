@@ -24,7 +24,7 @@ struct Escape {
     double beforeWind{};
     Tick fired{-1},departed{-1},moduleFree{-1},clear{-1},peak{-1};
     double deckTime{},wingMargin{1.},crewMargin{1.};
-    double peakHeight{},peakLateral{},opening{},separationQ{},alpha{};
+    double peakHeight{},peakLateral{},peakLoad{},opening{},separationQ{},alpha{};
     bool active() const {return fired>=0;}
     double grids(Tick now) const;
 };

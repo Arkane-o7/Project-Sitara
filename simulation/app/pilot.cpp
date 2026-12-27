@@ -174,7 +174,7 @@ struct Pilot {
         if (original) output+=",\"replayEnd\":\""+std::to_string(si_tick(original.get()))+"\"";
         if (line=="starts" && result==SI_OK) {
             output+=",\"starts\":[";
-            for (unsigned id=SI_START_ORBIT;id<=SI_START_REPORT;++id) {
+            for (unsigned id=SI_START_ORBIT;id<=SI_START_LAST;++id) {
                 si_start_info b{};
                 if (si_describe_start(id,&b)!=SI_OK) throw std::runtime_error("phase");
                 if (id!=SI_START_ORBIT) output+=',';

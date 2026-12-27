@@ -115,6 +115,7 @@ export async function exhaust(model:Assembly,low:boolean) {
       enu(at,tmp.copy(exit).applyQuaternion(body.quaternion).add(body.position).sub(eye))
       enu(at+3,tmp.copy(direction).applyQuaternion(body.quaternion))
     }
+    buf[input+155]=f.parts[0].restrained?1:0
     const n=lib._si_plume_render(handle,f.world,f.releaseTick===null?-1:f.met,f.pressure,f.seed,f.firing,+low)
     if(n<0 || n*4>count)throw Error('Invalid plume frame at '+f.tick)
     light.intensity=lib._si_plume_lamp(handle)

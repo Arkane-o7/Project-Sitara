@@ -2,7 +2,7 @@ import type {Command,ReturnMeter,ReturnOption} from './pilot'
 
 const commands:Record<number,Command>={
   11:'role',17:'belt',29:'return',31:'bank',33:'backup',36:'inflate',37:'window',38:'aids',
-  41:'recover',43:'helm',44:'speed',46:'well',47:'exit'
+  41:'recover',43:'helm',44:'speed',46:'well',47:'exit',48:'escape'
 }
 export function dispatchKey(action:number):Command|undefined {return commands[action]}
 export function formatDuration(seconds:number){

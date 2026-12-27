@@ -31,7 +31,7 @@ void Live::sampleTracks() {
     if (regular) sample(0,f.primary.s.r);
     for (unsigned i=0;i<Count;++i) {
         const auto& b=f.detached[i];
-        if (b.released>=0 && b.landed<0 && (regular || b.released==f.tick)) sample(i+1,b.body.s.r);
+        if (!f.restrained(i) && b.released>=0 && b.landed<0 && (regular || b.released==f.tick)) sample(i+1,b.body.s.r);
     }
 }
 
@@ -55,7 +55,7 @@ double Live::limit() const {
     if (paused || f.terminal()) return 0;
     if (control.active || control.network.attending(f.tick) || (f.habitat.warnings&~f.habitat.acknowledged)) return 1;
     const double t=f.met();
-    if (f.phase==Phase::Deck) return 1;
+    if (f.phase==Phase::Deck || f.separating() || (f.held && f.canEscape())) return 1;
     if (f.phase==Phase::Afloat || f.phase==Phase::Secured) {
         const auto& s=f.sea;
         const auto& r=f.rescue;
@@ -185,7 +185,7 @@ int Live::apply(const Command& c) {
             (c.value>static_cast<double>(SI_OBSERVER) && c.value!=static_cast<double>(SI_COMMS) &&
              c.value!=static_cast<double>(SI_RECOVERY))) return SI_INVALID;
         if (c.value==static_cast<double>(SI_RECOVERY) && (f.phase!=Phase::Orbit &&
-            !f.returning() && f.phase!=Phase::Afloat && f.phase!=Phase::Secured && f.phase!=Phase::Deck)) return SI_INTERLOCK;
+            !f.returning() && !f.separating() && f.phase!=Phase::Afloat && f.phase!=Phase::Secured && f.phase!=Phase::Deck)) return SI_INTERLOCK;
         if (c.value==static_cast<double>(SI_COMMS) && !control.network.active) return SI_INTERLOCK;
         if (paused || c.value==role) return SI_INTERLOCK;
         access.heading=-1;
@@ -194,6 +194,22 @@ int Live::apply(const Command& c) {
         return SI_OK;
     }
     if (paused || f.terminal()) return SI_INTERLOCK;
+    if(c.action==SI_ESCAPE) {
+        if(c.value==0. || c.value==1.) {
+            if(c.actor!=SI_INSTRUCTOR || c.target!=SI_RANGE) return SI_FORBIDDEN;
+            return f.escapeDrill(c.value==1.)?SI_OK:SI_INTERLOCK;
+        }
+        if(c.value!=2.) return SI_INVALID;
+        if(c.actor!=role || !((role==SI_PILOT && c.target==SI_CAPSULE) ||
+                              (role==SI_DIRECTOR && c.target==SI_RANGE))) return SI_FORBIDDEN;
+        if(!access.ready() || (role==SI_DIRECTOR && (!control.contact || !f.radioLive())) ||
+           !f.startEscape()) return SI_INTERLOCK;
+        control.heldSince=-1;
+        control.active=control.resolved=false;
+        sampleTracks();
+        sampleSound();
+        return SI_OK;
+    }
     if (c.action==SI_TOW_FAULT) {
         if(c.actor!=SI_INSTRUCTOR || c.target!=SI_VESSEL) return SI_FORBIDDEN;
         if(c.value<=0. || c.value>=1.) return SI_INVALID;
@@ -473,7 +489,7 @@ int si_session::send(Command c) {
     const auto old=state.flight.phase;
     if (!c.sequence || (!log.empty() && c.sequence<=log.back().sequence)) return SI_SEQUENCE;
     if (c.issued!=state.flight.tick || c.at>maxTick || !std::isfinite(c.value) ||
-        c.action<SI_BOARD || c.action>SI_EXIT || c.action==SI_AUTHORITY ||
+        c.action<SI_BOARD || c.action>SI_ESCAPE || c.action==SI_AUTHORITY ||
         c.target<SI_CAPSULE || c.target>SI_VESSEL || c.actor<SI_PILOT || c.actor>SI_RECOVERY)
         return SI_INVALID;
     if (c.at<c.issued) return SI_PAST;

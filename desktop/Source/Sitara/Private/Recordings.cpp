@@ -384,20 +384,27 @@ void ASitaraHUD::DrawFiles(ASitaraMode& Mode) {
         const auto Cause=F->GetStringField(TEXT("cause"));
         const bool Passed=Phase==TEXT("orbit"),Failed=Phase==TEXT("failed"),Scrub=Phase==TEXT("scrub");
         const bool Recovered=Phase==TEXT("recovered");
+        const auto Escape=F->HasTypedField<EJson::Object>(TEXT("escape"))?
+            F->GetObjectField(TEXT("escape")):TSharedPtr<FJsonObject>();
+        const bool Aborted=Escape && Escape->HasTypedField<EJson::String>(TEXT("fired"));
         const bool Late=F->GetNumberField(TEXT("turns"))>=1. && !Passed;
         const bool Cut=F->HasTypedField<EJson::Number>(TEXT("cutoff"));
         const bool Miss=Failed && Cause==TEXT("surface-intersection");
         const auto Heading=Recovered?TEXT("Crew recovered"):Passed?TEXT("Orbit verified"):Miss?TEXT("Insertion failed"):
-            Failed?TEXT("Flight ended"):Scrub?TEXT("Count scrubbed"):Late?TEXT("Return in progress"):TEXT("Flight in progress");
+            Failed?TEXT("Flight ended"):Scrub?TEXT("Count scrubbed"):Aborted?TEXT("Pad escape"):Late?TEXT("Return in progress"):TEXT("Flight in progress");
         Text(28,57,Heading,Failed||Scrub?Orange:Paper,1.75f);
         const auto Time=SitaraEvents::Moment(FMath::RoundToInt64(20.*F->GetNumberField(TEXT("met"))));
         Text(449,68,FString::Printf(TEXT("T%s%s    /    Branch %d"),Time.StartsWith(TEXT("-"))?TEXT(""):TEXT("+"),
             *Time,int(F->GetNumberField(TEXT("branch")))),Blue);
         FString Reason=TEXT("Keep both apsides at 380 to 420 km through one unpowered revolution.");
         if (Scrub) Reason=TEXT("The flight director cancelled the count. Restart to make another attempt.");
+        else if (Aborted && Cause==TEXT("land-impact"))
+            Reason=TEXT("The capsule reached land. Offshore recovery was unavailable.");
         else if (Failed) Reason=Miss?TEXT("The path intersects Earth. Orbital speed was insufficient for a safe perigee."):
             TEXT("Flight ended    /    ")+Cause.Replace(TEXT("-"),TEXT(" "));
         else if (Recovered) Reason=TEXT("All three crew reached the ship. Select the flight log to review the handovers.");
+        else if (Aborted) Reason=TEXT("The launch vehicle stayed on the pad. Recover all three crew members.");
+        else if (Phase==TEXT("countdown") && Escape) Reason=TEXT("The launcher is restrained. The crew can command escape until ignition.");
         else if (Late) Reason=TEXT("The crew completed the orbit check. Open the log to review the return.");
         else if (Passed) Reason=TEXT("Both apsides stayed inside the 380 to 420 km band through one unpowered turn.");
         Text(30,112,Reason,Failed?Orange:Ice,1.06f);
@@ -422,7 +429,8 @@ void ASitaraHUD::DrawFiles(ASitaraMode& Mode) {
             };
             Number(40,198,TEXT("Latitude"),Spot(TEXT("latitude"),TEXT("N"),TEXT("S")));
             Number(40,225,TEXT("Longitude"),Spot(TEXT("longitude"),TEXT("E"),TEXT("W")));
-            Number(40,252,TEXT("Entry peak"),FString::Printf(TEXT("%.2f g"),F->GetObjectField(TEXT("entry"))->GetNumberField(TEXT("maxG"))));
+            if (Aborted) Number(40,252,TEXT("Escape peak"),FString::Printf(TEXT("%.2f g"),Escape->GetNumberField(TEXT("peakLoad"))));
+            else Number(40,252,TEXT("Entry peak"),FString::Printf(TEXT("%.2f g"),F->GetObjectField(TEXT("entry"))->GetNumberField(TEXT("maxG"))));
             Number(40,279,TEXT("Water peak"),FString::Printf(TEXT("%.2f g"),Sea->GetObjectField(TEXT("water"))->GetNumberField(TEXT("peakG"))));
             const auto Elapsed=FCString::Atoi64(*F->GetStringField(TEXT("tick")))-FCString::Atoi64(*Sea->GetStringField(TEXT("touch")));
             Number(40,306,TEXT("Recovery"),SitaraEvents::Moment(Elapsed));
@@ -430,6 +438,25 @@ void ASitaraHUD::DrawFiles(ASitaraMode& Mode) {
             for(int I=0;I<Menu.Transfers.Num();++I) Text(407,198+I*31,Menu.Transfers[I],Paper,1.06);
             Text(407,302,FString::Printf(TEXT("%d / 3 crew received"),Menu.Transfers.Num()),Ice,1.16);
             Text(407,334,FString::Printf(TEXT("%d events    /    %d commands"),Menu.Log.Num(),int(F->GetNumberField(TEXT("sequence")))),Blue);
+        } else if (Aborted) {
+            Text(40,165,TEXT("CAPSULE    /    ESCAPE FLIGHT"),Blue);
+            Text(407,165,TEXT("LAUNCH VEHICLE    /    RESTRAINED"),Blue);
+            Number(40,198,TEXT("Altitude"),Km(TEXT("altitude")));
+            Number(40,225,TEXT("Climb rate"),FString::Printf(TEXT("%.1f m/s"),F->GetNumberField(TEXT("vertical"))));
+            Number(40,252,TEXT("Peak height"),FString::Printf(TEXT("%.1f m"),Escape->GetNumberField(TEXT("peakAltitude"))));
+            const auto Optional=[&](const TCHAR* Key,double Scale,const TCHAR* Unit) {
+                if(!Escape->HasTypedField<EJson::Number>(Key)) return FString(TEXT("Pending"));
+                return FString::Printf(TEXT("%.2f %s"),Escape->GetNumberField(Key)*Scale,Unit);
+            };
+            Number(40,279,TEXT("Escape peak"),Optional(TEXT("peakLoad"),1.,TEXT("g")));
+            Number(40,306,TEXT("Split pressure"),Optional(TEXT("splitPressure"),.001,TEXT("kPa")));
+            Number(40,333,TEXT("Battery"),FString::Printf(TEXT("%.1f%%"),100.*F->GetObjectField(TEXT("habitat"))->GetNumberField(TEXT("charge"))));
+            Number(407,198,TEXT("Count held"),FString::Printf(TEXT("T-%.2f s"),F->GetNumberField(TEXT("countdown"))));
+            Number(407,225,TEXT("Wing margin"),Optional(TEXT("wingMargin"),1000.,TEXT("mm")));
+            Number(407,252,TEXT("Shell margin"),Optional(TEXT("crewMargin"),1000.,TEXT("mm")));
+            Number(407,279,TEXT("Grid stroke"),FString::Printf(TEXT("%.1f%%"),100.*Escape->GetNumberField(TEXT("grids"))));
+            Number(407,306,TEXT("Breakaway"),Optional(TEXT("supportSeconds"),1000.,TEXT("ms")));
+            Number(407,333,TEXT("Commands"),FString::FromInt(int(F->GetNumberField(TEXT("sequence")))));
         } else {
             Text(40,165,TEXT("OSCULATING    /    SPHERE"),Blue);
             Text(407,165,TEXT("PROPELLANT    /    LEFT AND INITIAL"),Blue);
@@ -453,7 +480,8 @@ void ASitaraHUD::DrawFiles(ASitaraMode& Mode) {
             Text(407,338,FString::Printf(TEXT("Peak   %.2f kPa    /    %.2f g"),
                 F->GetNumberField(TEXT("peakQ"))*.001,F->GetNumberField(TEXT("peakG"))),Blue);
         }
-        if (Cut) Text(30,386,FString::Printf(TEXT("TEST    /    Pitch bias %+.1f deg    /    Commanded upper cutoff at T+%.1f s"),
+        if (Aborted) Text(30,386,TEXT("Pad escape    /    Estimated motor curves and clearance envelopes"),Blue);
+        else if (Cut) Text(30,386,FString::Printf(TEXT("TEST    /    Pitch bias %+.1f deg    /    Commanded upper cutoff at T+%.1f s"),
             F->GetNumberField(TEXT("pitchFaultDeg")),F->GetNumberField(TEXT("cutoff"))),Orange);
         else if (F->HasTypedField<EJson::Number>(TEXT("coastMin")))
             Text(30,386,TEXT("Apsis range during orbit check    /    ")+Km(TEXT("coastMin"))+

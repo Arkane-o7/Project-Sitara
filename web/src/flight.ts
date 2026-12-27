@@ -182,7 +182,7 @@ async function start(){
     if(!rate.value)rate.value=String(f.requested)
     text('#rateNote',fraction>.35&&!f.paused?'Clock catching up':
       f.requested>f.rate&&!f.paused && f.limit>0?'Limited to '+f.rate+'× · '+f.phase:'')
-    const stage=f.releaseTick===null?'Sriharikota':(f.firing&3)?'HS200':(f.attached&4)?'L110-G':(f.attached&8)?'C32-G':(f.attached&16)?'Orbital module':'Crew module'
+    const stage=f.releaseTick===null?'Sriharikota':f.phase==='escape'?'Crew escape':(f.firing&3)?'HS200':(f.attached&4)?'L110-G':(f.attached&8)?'C32-G':(f.attached&16)?'Orbital module':'Crew module'
     const mount=flightView(world.cameras.mode)?carrier(world.cameras.mode,f):undefined
     const detached=separation(f,mount)
     $('#instruments').classList.toggle('flightLens',!!mount)
@@ -479,7 +479,7 @@ async function start(){
     })
     option('Fly from here',()=>branch(false))
     const f=pilot.state
-    if(f.met<550&&!f.paused&&f.cutoff==null&&!['failed','scrub'].includes(f.phase))
+    if(!f.escape?.fired&&f.met<550&&!f.paused&&f.cutoff==null&&!['failed','scrub'].includes(f.phase))
       option('Branch with cutoff at T+550 s',()=>branch(true),true)
     option('Cancel',close)
     option('Return to original flight',review)
@@ -497,12 +497,20 @@ async function start(){
       const result=f.phase==='failed'?(f.cause==='surface-intersection'?'Insertion failed. The path intersects Earth. Height alone cannot establish orbit.':
         'Flight ended · '+f.cause.replaceAll('-',' ')):recovery?'Crew recovered. All three are aboard the ship.':
         certified?'Orbit verified.':'Orbit qualification pending.'
-      paragraph(result+' '+(certified?'Both apsides stayed in the 380–420 km band for the first unpowered turn.':
+      if(f.escape?.fired)paragraph(recovery?'Pad escape complete. All three crew members reached the ship.':
+        f.cause==='land-impact'?'The capsule reached land. Sea recovery was unavailable.':
+        f.phase==='failed'?result:'Pad escape in progress. The launcher stayed on the ground.')
+      else paragraph(result+' '+(certified?'Both apsides stayed in the 380–420 km band for the first unpowered turn.':
         'Both apsides must stay between 380 and 420 km for a full unpowered turn.'))
       const dl=document.createElement('dl')
       dl.className='readout'
       const km=(n:number|null)=>n==null?'Unbound':(n*.001).toFixed(3)+' km'
       const figures=recovery&&f.returnDesk?f.returnDesk.meters.map(m=>[m.label,meter(m)]):
+        f.escape?.fired?[
+          ['Peak altitude',km(f.escape.peakAltitude)],['Vertical speed',f.vertical.toFixed(1)+' m/s'],
+          ['Escape peak',f.escape.peakLoad==null?'Pending':f.escape.peakLoad.toFixed(2)+' g'],
+          ['Split pressure',f.escape.splitPressure==null?'Pending':(f.escape.splitPressure/1000).toFixed(2)+' kPa'],
+          ['Grid stroke',Math.round(f.escape.grids*100)+'%'],['Branch',String(f.branch)]]:
         [['Height · sphere',km(f.altitude)],['Speed · inertial',f.speed.toFixed(1)+' m/s'],
          ['Perigee',km(f.perigee)],['Apogee',km(f.apogee)],['Quiet turns',f.turns.toFixed(6)],['Branch',String(f.branch)]]
       for(const [name,value] of figures){

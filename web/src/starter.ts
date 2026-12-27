@@ -17,10 +17,10 @@ export function phases(pilot:Pilot,fly:(phase:PhaseCard)=>void) {
     index=n
     const card=cards[n]
     for(const [i,b] of Array.from(list.children).entries())b.setAttribute('aria-pressed',String(i===n))
-    const tag=card.practice?'Early exercise':'Nominal'
+    const tag=card.id===8?'Pad exercise':card.practice?'Early exercise':'Nominal'
     $('#phaseTrack').textContent=tag+'   /   '+(card.role===7?'Recovery team':'Flight crew')
     $('#phaseName').textContent=card.name
-    const fraction=String(card.ticks%20*5).padStart(2,'0')
+    const fraction=String(Math.abs(card.ticks)%20*5).padStart(2,'0')
     $('#phaseTime').textContent=time(card.ticks/20)+'.'+fraction
     $('#phasePrior').textContent=card.prior
     $('#phaseCondition').textContent=card.condition
@@ -72,7 +72,7 @@ export function phases(pilot:Pilot,fly:(phase:PhaseCard)=>void) {
     if(e.metaKey||e.ctrlKey||e.altKey)return
     const key=e.key.toLowerCase()
     const delta=key==='arrowdown'||key==='arrowright'?1:key==='arrowleft'||key==='arrowup'?-1:0
-    if(delta||/^[1-7]$/.test(key)){
+    if(delta||/^[1-9]$/.test(key)){
       const next=delta?(index+delta+cards.length)%cards.length:Number(key)-1
       if(next<cards.length){select(next);focus(next)}
     }else if(key==='enter'&&list.contains(e.target as Node)){

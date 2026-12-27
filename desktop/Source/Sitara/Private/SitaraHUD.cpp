@@ -237,6 +237,9 @@ void ASitaraHUD::DrawHUD()
                 TEXT("Waiting for crew restraints"):TEXT("Q  Select loose belt     B  Secure");
             else Next=Data->GetBoolField(TEXT("checked"))?TEXT("Enter  Start count"):TEXT("Enter  Confirm ready");
         }
+        else if (Phase==TEXT("countdown") && Data->HasTypedField<EJson::Object>(TEXT("returnDesk")))
+            Next=Held?TEXT("N  Pad escape     H  Resume countdown"):TEXT("N  Pad escape     H  Hold count");
+        else if (Phase==TEXT("escape") || Phase==TEXT("reorient")) Next=TEXT("N  Escape instruments     F6  Report");
         else if (Phase==TEXT("countdown")) Next=Held?TEXT("H  Resume countdown"):TEXT("H  Hold count");
         else if (Phase==TEXT("orbit")) Next=TEXT("N  Return to Earth     G  Attitude     T  Radio     F4  Systems");
         else if (Data->HasTypedField<EJson::Object>(TEXT("returnDesk"))) Next=TEXT("N  Return and recovery     F6  Report");
@@ -334,11 +337,18 @@ void ASitaraHUD::DrawHUD()
     }
     FString Next=TEXT("Enter  Start countdown     K  Mission control");
     if (Phase==TEXT("RECOVERED")) Next=TEXT("Crew recovered     N  Summary     F6  Flight report     F8  Replay");
+    else if (Phase==TEXT("COUNTDOWN") && Data->HasTypedField<EJson::Object>(TEXT("returnDesk")))
+        Next=Hold?TEXT("N  Pad escape     H  Resume countdown"):TEXT("N  Pad escape     H  Hold count");
+    else if (Phase==TEXT("ESCAPE") || Phase==TEXT("REORIENT")) Next=TEXT("N  Escape instruments     F6  Report");
     else if (Phase!=TEXT("ORBIT") && Data->HasTypedField<EJson::Object>(TEXT("returnDesk"))) Next=TEXT("N  Return and recovery     F6  Report");
     else if (!Data->GetBoolField(TEXT("boarded"))) Next=TEXT("V  Walk the pad     Enter  Board and secure crew     K  Mission control");
     else if (!Data->GetBoolField(TEXT("checked"))) Next=TEXT("X  Cockpit     Enter  Acknowledge readiness     K  Mission control");
     else if (Phase==TEXT("COUNTDOWN")) Next=Hold?TEXT("H  Release hold"):TEXT("H  Hold countdown");
     else if (Phase==TEXT("SCRUB")) Next=TEXT("Scrubbed    /    Flight director cancelled this attempt");
+    else if (Phase==TEXT("FAILED") && Data->HasTypedField<EJson::Object>(TEXT("escape")))
+        Next=Data->GetStringField(TEXT("cause"))==TEXT("land-impact")?
+            TEXT("Inland impact. Sea recovery unavailable.    F6  Report     F8  Replay"):
+            Data->GetStringField(TEXT("cause")).Replace(TEXT("-"),TEXT(" "))+TEXT("     F6  Report");
     else if (Phase==TEXT("FAILED")) Next=Data->GetObjectField(TEXT("home"))->HasTypedField<EJson::Null>(TEXT("start")) && Data->GetBoolField(TEXT("intersects"))?
         TEXT("Insertion failed. The orbit intersects Earth.    F6  Flight report"):
         Data->GetStringField(TEXT("cause"))+TEXT("     F6  Flight report");

@@ -140,6 +140,20 @@ void Habitat::set(Device d,bool on) {
     caution();
 }
 
+void Habitat::disconnectGround() {
+    // The preceding interval has already used the available external
+    // supply. Re-evaluate the open contacts without billing another tick.
+    power(false,0.);
+    caution();
+}
+
+void Habitat::leaveService() {
+    externalFeed=onService=false;
+    availableW=0;
+    set(ArrayDevice,false);
+    set(ReserveDevice,true);
+}
+
 void Habitat::setAidLoad(double watts) {
     aidW=watts;
     power(externalFeed,0);

@@ -3,7 +3,7 @@ export type Quat=[number,number,number,number]
 interface Rigid {r:V3;v:V3;q:Quat;omega:V3}
 export type FlightPart={
   id:string; station:V3; mass:number; propellant:number; initial:number; flow:number
-  jetFlow:number; noseFlow:number; baseFlow:number
+  jetFlow:number; noseFlow:number; baseFlow:number; jettisonN?:number; restrained?:boolean
   released:string|null; landed:string|null
 } & ({attached:true}|({attached:false}&Rigid))
 export type StationReport={tick:string;received:string;met:number;altitude:number;velocity:number
@@ -68,13 +68,20 @@ export interface Snapshot extends Rigid {
     water:{origin:V3;phase:number;clearance:number;level:number
       floats?:{centre:V3;radius:number;fill:number;stuck:boolean;index:number}[]}|null}
   returnDesk:ReturnDesk|null
+  escape?:{
+    exercise:boolean;available:boolean;fired:string|null;liftoff:string|null
+    serviceClear:string|null;shroudClear:string|null;grids:number
+    supportSeconds:number|null;peakAltitude:number|null;peakLoad:number|null
+    wingMargin:number|null;crewMargin:number|null;splitPressure:number|null
+    opening:number|null;shieldAngle:number|null;lowN:number;highEachN:number;pitchN:number
+  }
   steering:Steering
   network:Network
   habitat:Habitat
   range:RangeData
   schema:number;scenario:string;revision:number;model:string;seed:number;run:number;branch:number
   tick:string;releaseTick:string|null;sequence:number;events:number;pending:number
-  phase:'pad'|'countdown'|'ascent'|'transfer'|'circularizing'|'qualifying'|'orbit'|'failed'|'scrub'|
+  phase:'pad'|'countdown'|'escape'|'reorient'|'ascent'|'transfer'|'circularizing'|'qualifying'|'orbit'|'failed'|'scrub'|
     'deboost'|'return'|'approach'|'entry'|'cover'|'drogue'|'extraction'|'descent'|'afloat'|'secured'|'deck'|'recovered'
   cause:string;epoch:number;world:number;met:number;countdown:number;paused:boolean;hold:boolean
   rate:number;requested:number;limit:number;boarded:boolean;checked:boolean;polled:boolean;arm:number;umbilical:number;plug:number
@@ -106,7 +113,7 @@ export type Reply={checkpoints?:Restart[];starts?:PhaseCard[];preparation?:{sour
 export const actions={
   board:1,ready:2,count:3,hold:4,release:5,scrub:6,pause:7,resume:8,rate:9,cutoff:10,role:11,crew:13,walk:14,use:15,hatch:16,belt:17,poll:18,report:19,pitch:20,circuit:21,acknowledge:22,
   call:23,readback:24,cancelCall:25,pointing:26,trim:27,
-  return:29,bank:31,backup:33,inflate:36,window:37,aids:38,recover:41,helm:43,speed:44,well:46,exit:47
+  return:29,bank:31,backup:33,inflate:36,window:37,aids:38,recover:41,helm:43,speed:44,well:46,exit:47,escape:48
 } as const
 export type Command=keyof typeof actions
 
@@ -162,7 +169,7 @@ export class Pilot {
     return this.run(()=>{
       const f=this.state
       if(allowed&&!allowed(f))throw Error('Conditions changed. Check the current controls.')
-      const actor=key==='cutoff'||key==='pitch'?5:f.role, target=key==='cutoff'?2:key==='pitch'?3:
+      const actor=key==='cutoff'||key==='pitch'?5:f.role, target=key==='cutoff'?2:key==='pitch'||key==='escape'&&actor===2?3:
         (['recover','helm','speed','well'].includes(key)||key==='exit'&&actor===7)?6:
         ['pause','resume','rate'].includes(key)?4:key==='walk'||key==='use'?5:
         ['role','poll','report','count','release','hold','scrub','call','cancelCall'].includes(key)?3:1

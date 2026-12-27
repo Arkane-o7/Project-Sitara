@@ -47,8 +47,9 @@ static void slicedLoading() {
     CHECK(si_load_work(j,100)==SI_INVALID && si_prepare_start(0,&j)==SI_INVALID && !j);
     CHECK(si_prepare_record(nullptr,10,&j)==SI_INVALID && !j);
     si_start_info info{};
-    for(unsigned i=1;i<=SI_START_REPORT;++i) {
-        CHECK(si_describe_start(i,&info)==SI_OK && info.mission_ticks>0);
+    for(unsigned i=1;i<=SI_START_LAST;++i) {
+        CHECK(si_describe_start(i,&info)==SI_OK);
+        CHECK(i==SI_START_ESCAPE ? info.mission_ticks==-140 && info.practice : info.mission_ticks>0);
         CHECK(si_prepare_start(i,&j)==SI_OK && si_load_tick(j)==0 && si_load_target(j)>info.mission_ticks);
         CHECK(si_load_work(j,1)==SI_OK && si_load_tick(j)==1);
         CHECK(!si_load_take(j));

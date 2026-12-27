@@ -1,4 +1,5 @@
 #include "return_desk.hpp"
+#include <bit>
 
 namespace sitara {
 namespace {
@@ -121,18 +122,54 @@ ReturnDesk::ReturnDesk(const Live& live,const Readings& r) {
     const auto& f=live.flight;
     const bool ship=live.role==SI_RECOVERY;
     const bool deck=f.phase==Phase::Deck;
+    if(f.canEscape() && (live.role==SI_PILOT || live.role==SI_DIRECTOR)) {
+        const bool linked=live.role==SI_PILOT || (live.control.contact && f.radioLive());
+        describe(f.held?"Pad hold":"Escape available",!linked?"No command link. The crew can still order escape.":
+            "Fire to carry the crew clear of the launcher. Wind and parachutes determine where they land.",true);
+        show("Count remaining",seconds(f.remaining),"s",2);
+        show("Crew aboard",std::popcount(unsigned(f.habitat.occupants)),"seats");
+        show("Arm clear",100*f.arm,"%",0);
+        show("Umbilical clear",100*f.umbilical,"%",0);
+        show("Wind east",r.wind.dot(launchFrame(f.world()).east),"m/s",1);
+        show("Escape propellant",f.stores[ES],"kg");
+        order("Fire escape motors",SI_ESCAPE,2,linked && !live.paused && live.access.ready(),true);
+        return;
+    }
+    if(f.separating() && (live.role==SI_PILOT || live.role==SI_DIRECTOR)) {
+        const auto& e=f.escape;
+        const bool attached=f.phase==Phase::Escape;
+        describe(attached?"Pad escape":"Capsule free",attached?
+            "The launcher stays on the pad. The tower will release when time, pressure and height allow.":
+            e.clear<0?"The tower is pulling away. The capsule is still inside its shroud.":
+            "The shield must face the incoming air before the parachute cover can open.");
+        show("Altitude",r.height,"m",1);
+        show("Vertical speed",r.radial,"m/s",1);
+        show("Air load",r.pressure*.001,"kPa",2);
+        if(attached) {
+            show("Thrust",r.engine.thrust*.001,"kN",1);
+            show("Grid fins",100*e.grids(f.tick),"%");
+            show("Crew load",r.proper/g0,"g",2);
+        } else {
+            show("Axial travel",e.opening,"m",1);
+            show("Shield angle",e.alpha/rad,"deg",1);
+            show("Escape peak",e.peakLoad,"g",2);
+        }
+        order("Recovery team",SI_ROLE,SI_RECOVERY,!live.paused);
+        return;
+    }
     if(f.phase==Phase::Recovered) {
         describe("Crew recovered","All three are aboard the ship. Review the event log or rewind the flight.");
         show("Elapsed",f.met(),"clock");
         show("At recovery",seconds(f.tick-f.sea.touch),"clock");
-        show("Entry peak",f.entry.maxG,"g",2);
+        if(f.escape.active()) show("Escape peak",f.escape.peakLoad,"g",2);
+        else show("Entry peak",f.entry.maxG,"g",2);
         show("Water peak",f.sea.peakG,"g",2);
         show("Tow peak",f.rescue.tow.peak*.001,"kN",2);
         show("Cradle load",f.well.support*.001,"kN",2);
         return;
     }
     if(f.terminal() || (live.role!=SI_PILOT && !ship) ||
-       (!f.returning() && f.phase!=Phase::Orbit && f.phase!=Phase::Afloat && f.phase!=Phase::Secured && !deck)) return;
+       (!f.returning() && !f.separating() && f.phase!=Phase::Orbit && f.phase!=Phase::Afloat && f.phase!=Phase::Secured && !deck)) return;
     if(deck) embark(live);
     else if(ship) recovery(live);
     else if(f.phase==Phase::Afloat || f.phase==Phase::Secured) landing(live);

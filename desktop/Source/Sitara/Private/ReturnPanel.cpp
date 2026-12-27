@@ -173,8 +173,11 @@ void ASitaraHUD::DrawReturn(ASitaraMode& Mode) {
     const auto& Values=Panel->GetArrayField(TEXT("meters"));
     Bar(0,0,356,624,Ink);
     Bar(0,0,90,3,Orange);
-    Label(18,20,196,Final?TEXT("RECOVERY LOG"):Ship?TEXT("RECOVERY TEAM"):TEXT("FLIGHT CREW"),Mint,1.02);
-    Label(220,20,118,FString(TEXT("T+"))+Duration(S->GetNumberField(TEXT("met"))),Paper,1.,2);
+    const auto Met=S->GetNumberField(TEXT("met"));
+    const bool Director=int(S->GetNumberField(TEXT("role")))==SI_DIRECTOR;
+    Label(18,20,196,Final?TEXT("RECOVERY LOG"):Ship?TEXT("RECOVERY TEAM"):
+        Director?TEXT("FLIGHT DIRECTOR"):TEXT("FLIGHT CREW"),Mint,1.02);
+    Label(220,20,118,FString(Met<0.?TEXT("T-"):TEXT("T+"))+Duration(FMath::Abs(Met)),Paper,1.,2);
     Label(18,56,319,Panel->GetStringField(TEXT("title")),Paper,1.91);
     for (int I=0;I<Values.Num();++I) {
         const auto Meter=Values[I]->AsObject();

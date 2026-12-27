@@ -53,10 +53,10 @@ struct FPage {
                     Buttons.Add({EChoice::Restore,X,Y-132+I*55.f,339,50,Saved[I].Label()});
             }
             else if (!Loading) {
-                for(int Id=1;Id<=SI_START_REPORT;++Id) {
+                for(int Id=1;Id<=SI_START_LAST;++Id) {
                     si_start_info Card{};
                     if (si_describe_start(Id,&Card)!=SI_OK) break;
-                    Buttons.Add({EChoice::Start,X,Y-139+(Id-1)*51.f,339,47,UTF8_TO_TCHAR(Card.name)});
+                    Buttons.Add({EChoice::Start,X,Y-140+(Id-1)*45.f,339,41,UTF8_TO_TCHAR(Card.name)});
                 }
             }
             Buttons.Add({EChoice::Back,X,Y+234,161,45,Loading?TEXT("Cancel"):TEXT("Back")});
@@ -194,8 +194,9 @@ void ASitaraMode::TitleInput(double Seconds) {
     if (Press(EKeys::Right)||Press(EKeys::Down)||Press(EKeys::Tab)||Press(EKeys::Gamepad_DPad_Right)||Press(EKeys::Gamepad_DPad_Down))
         Next=(Next+1)%Page.Buttons.Num();
     if (T.Phases || T.History) {
-        const FKey Keys[]={EKeys::One,EKeys::Two,EKeys::Three,EKeys::Four,EKeys::Five,EKeys::Six,EKeys::Seven};
-        for (int I=0;I<SI_START_REPORT && I<Page.Buttons.Num()-1;++I) if (Press(Keys[I])) Next=I;
+        const FKey Keys[]={EKeys::One,EKeys::Two,EKeys::Three,EKeys::Four,EKeys::Five,EKeys::Six,EKeys::Seven,EKeys::Eight};
+        static_assert(UE_ARRAY_COUNT(Keys)==SI_START_LAST);
+        for (int I=0;I<SI_START_LAST && I<Page.Buttons.Num()-1;++I) if (Press(Keys[I])) Next=I;
     }
     if (T.Choice!=Next) {
         T.Choice=Next;
@@ -395,16 +396,16 @@ void ASitaraHUD::DrawTitle(ASitaraMode& Mode) {
             si_start_info Card{};
             if (si_describe_start(T.Choice+1,&Card)==SI_OK) {
                 const FString Role=Card.role==SI_RECOVERY?TEXT("RECOVERY TEAM"):TEXT("FLIGHT CREW");
-                Text(CardX,Y-110,(Card.practice?FString(TEXT("EARLY EXERCISE")):FString(TEXT("NOMINAL")))+
+                Text(CardX,Y-110,(T.Choice+1==SI_START_ESCAPE?FString(TEXT("PAD EXERCISE")):Card.practice?FString(TEXT("EARLY EXERCISE")):FString(TEXT("NOMINAL")))+
                     TEXT("      /      ")+Role,Card.practice?Gold:Cool,14,90,true);
                 Text(CardX,Y-57,UTF8_TO_TCHAR(Card.name),Paper,30);
-                Text(CardX,Y-5,TEXT("T+")+SitaraEvents::Moment(Card.mission_ticks),Mist,19);
+                Text(CardX,Y-5,FString(Card.mission_ticks<0?TEXT("T"):TEXT("T+"))+SitaraEvents::Moment(Card.mission_ticks),Mist,19);
                 Text(CardX,Y+46,UTF8_TO_TCHAR(Card.prior),Paper,19);
                 Text(CardX,Y+79,UTF8_TO_TCHAR(Card.condition),Paper,19);
                 Text(CardX,Y+142,UTF8_TO_TCHAR(Card.next),Cool,18);
             } else Text(CardX,Y-77,TEXT("Return to the opening screen"),Mist,22);
             if (!T.Error.IsEmpty()) Text(CardX,Y+252,T.Error,Gold,16,0,true);
-            else Text(CardX,Y+252,TEXT("1 to 7    Choose      Enter    Start      Esc    Back"),Mist,16);
+            else Text(CardX,Y+252,TEXT("1 to 8    Choose      Enter    Start      Esc    Back"),Mist,16);
         }
     } else if (T.About) {
         Box(X-31,Y-217,615,459,FLinearColor(.003,.01,.019,.95));
@@ -569,6 +570,81 @@ void ASitaraMode::ExerciseTitle() {
         FFileHelper::SaveStringToFile(Data,*(File+TEXT(".json")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
         FScreenshotRequest::RequestScreenshot(File+TEXT(".png"),false,false);
         UE_LOG(LogTemp,Display,TEXT("SITARA title=%d tick=%lld home=%d"),I,static_cast<long long>(si_tick(Session)),int(Title.IsValid()));
+    }
+    ++ProbeFrame;
+}
+
+// Start through the player's phase picker. The two Return presses are
+// separate inputs, so the first must leave the loaded hold unchanged.
+void ASitaraMode::ExerciseEscape() {
+    auto* PC=GetWorld()->GetFirstPlayerController();
+    auto* Viewport=GetWorld()->GetGameViewport();
+    if (!PC || !Viewport || !PC->PlayerInput || TestLibrary.IsEmpty()) {
+        FPlatformMisc::RequestExit(false);
+        return;
+    }
+    struct FPoint { int64 Tick; FKey Input=EKeys::Invalid; };
+    const FPoint Plan[]={
+        {0},{0,EKeys::P},{0,EKeys::Eight},{1060,EKeys::Enter},{1060,EKeys::N},{1060,EKeys::Enter},
+        {1060,EKeys::Enter},{1060,EKeys::Three},{1065,EKeys::N},{1071},{1081},{1104},
+        {1143},{1300},{1460},{1469},{1502},{1570,EKeys::N},
+        {1646,EKeys::N},{1716},{2060},{5530},{5626,EKeys::N},{5627},
+        {6232},{14566},{15197},{77676},{77892},{81094},
+        {81454},{86199},{86304},{86344},{86844},{87344},
+        {87844},{87844,EKeys::F6}
+    };
+    static_assert(UE_ARRAY_COUNT(Plan)==38);
+    constexpr int Frames=21;
+    const int I=ProbeFrame/Frames,K=ProbeFrame%Frames;
+    if (I>=UE_ARRAY_COUNT(Plan)) {
+        UE_LOG(LogTemp,Display,TEXT("SITARA escape complete"));
+        FPlatformMisc::RequestExit(false);
+        return;
+    }
+    const auto& Step=Plan[I];
+    if (Step.Input.IsValid() && (K==2 || K==3)) {
+        const auto Device=IPlatformInputDeviceMapper::Get().GetDefaultInputDevice();
+        PC->InputKey(FInputKeyEventArgs(Viewport->Viewport,Device,Step.Input,
+            K==2?IE_Pressed:IE_Released,FPlatformTime::Cycles64()));
+    }
+    if (Title) TitleInput(.065);
+    else Input(.05);
+    if (K==9 && Title && Title->Loading) return;
+    if (I>=8 && K==9) {
+        // Same player commands as the headless recovery. No state injection.
+        if (si_tick(Session)<Step.Tick) si_advance(Session,Step.Tick,0);
+        Sync();
+        struct FOrder { int64 At; uint32 Action; double Value; };
+        constexpr FOrder Commands[]={
+            {5627,SI_ROLE,SI_RECOVERY},{6232,SI_RECOVER,1},{14566,SI_RECOVER,5},{15197,SI_RECOVER,6},
+            {77676,SI_WELL,1},{77892,SI_WELL,2},{81094,SI_WELL,4},{81094,SI_WELL,5},{81454,SI_WELL,6},
+            {86199,SI_EXIT,1},{86304,SI_EXIT,2},{86344,SI_EXIT,4},{86844,SI_EXIT,3},{87344,SI_EXIT,5}
+        };
+        for (const auto& C:Commands) if (C.At==Step.Tick && !Issue(C.Action,C.Value)) {
+            UE_LOG(LogTemp,Error,TEXT("SITARA escape recovery command rejected at %lld"),static_cast<long long>(Step.Tick));
+            FPlatformMisc::RequestExit(false);
+            return;
+        }
+    }
+    Present();
+    if (K==Frames-3) {
+        auto Out=MakeShared<FJsonObject>();
+        Out->SetObjectField(TEXT("state"),State);
+        Out->SetBoolField(TEXT("title"),Title.IsValid());
+        Out->SetNumberField(TEXT("choice"),Title?Title->Choice:-1);
+        Out->SetNumberField(TEXT("confirm"),ReturnConfirm);
+        Out->SetBoolField(TEXT("instruments"),bReturnDesk);
+        Out->SetBoolField(TEXT("menu"),Files.IsValid());
+        TArray<TSharedPtr<FJsonValue>> Events;
+        if (!SitaraEvents::ReadAll(Session,Events)) { FPlatformMisc::RequestExit(false); return; }
+        Out->SetArrayField(TEXT("events"),Events);
+        FString Data;
+        auto Writer=TJsonWriterFactory<TCHAR,TCondensedJsonPrintPolicy<TCHAR>>::Create(&Data);
+        FJsonSerializer::Serialize(Out,Writer);
+        const auto File=FPaths::ProjectSavedDir()/FString::Printf(TEXT("Screenshots/escape-%02d"),I);
+        FFileHelper::SaveStringToFile(Data,*(File+TEXT(".json")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+        FScreenshotRequest::RequestScreenshot(File+TEXT(".png"),false,false);
+        UE_LOG(LogTemp,Display,TEXT("SITARA escape=%d tick=%lld desk=%d"),I,static_cast<long long>(si_tick(Session)),int(bReturnDesk));
     }
     ++ProbeFrame;
 }

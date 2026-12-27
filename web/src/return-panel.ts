@@ -59,6 +59,8 @@ export function returnConsole(pilot:Pilot,queue:Queue,log:()=>void,review:()=>vo
     const f=pilot.state,d=f.returnDesk
     open.hidden=!live||!d
     if(d)write(open,f.phase==='recovered'?'Recovery log · N':f.role===7?'Recovery team · N':
+      f.phase==='countdown'?'Pad escape · N':
+      f.phase==='escape'||f.phase==='reorient'?'Escape instruments · N':
       f.phase==='orbit'?'Return to Earth · N':'Return and recovery · N')
     if(!panel.open)return
     if(!d||!live){close();return}
@@ -72,7 +74,7 @@ export function returnConsole(pilot:Pilot,queue:Queue,log:()=>void,review:()=>vo
       note=''
     }
     if(confirmation&&(!current()?.enabled||!same(current()!,confirmation)))confirmation=undefined
-    field('Role',final?'Recovery log':f.role===7?'Recovery team':'Flight crew')
+    field('Role',final?'Recovery log':f.role===7?'Recovery team':f.role===2?'Flight director':'Flight crew')
     field('Time',time(f.met))
     field('Rate',final?'Complete':f.paused?'Paused':f.rate+'×')
     field('Title',d.title)

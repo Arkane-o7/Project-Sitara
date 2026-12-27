@@ -56,15 +56,15 @@ struct si_plume {
     }
     // Distance and lifetime are independent of sampling rate. Recreate parcels
     // from their absolute birth indices, including parcels alive at scene load.
-    void vent(){
-        if(age>6.4)return;
+    void vent(bool restrained){
+        if(restrained?pad.length()>12000.:age>6.4)return;
         const Vec3 mouth=point(SI_FX_VENT);
         const double step=low?.166:.083;
         const int last=int(std::floor(world/step));
         for(int k=last;k>=last-int(6.4/step);--k){
             const double born=k*step;
             const double t=world-born;
-            if (age>=0 && t<=age) continue;
+            if (!restrained && age>=0 && t<=age) continue;
             Stream r{seed^uint32_t(low?2*k:k)*1177u};
             const double pulse=.69+.18*std::sin(born*1.91)+.13*std::sin(born*.72);
             const double spread=1-std::exp(-1.65*t);
@@ -265,8 +265,9 @@ struct si_plume {
         total=0;lamp=0;std::fill_n(counts,SI_CHANNELS,0);
         right=point(SI_FX_RIGHT);up=point(SI_FX_UP);front=up.cross(right);
         pad=point(SI_FX_PAD);wind=point(SI_FX_WIND);down=point(SI_FX_AXIS);
-        vent();
-        if(age>=0){water();deflection();jets();ejectors();}
+        const bool restrained=state[SI_FX_RESTRAINED]>.5;
+        vent(restrained);
+        if(age>=0 && !restrained){water();deflection();jets();ejectors();}
         if (total>SI_FX_LIMIT)return -1;
         std::sort(sprites.begin(),sprites.begin()+total,[](const Card& a,const Card& b){
             return a.depth==b.depth?a.order<b.order:a.depth>b.depth;

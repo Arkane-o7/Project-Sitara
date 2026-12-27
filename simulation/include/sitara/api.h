@@ -19,7 +19,7 @@ typedef struct si_session si_session;
 typedef struct si_loader si_loader;
 enum si_start {
     SI_START_ORBIT=1, SI_START_ENTRY, SI_START_WATER, SI_START_STERN,
-    SI_START_DROP, SI_START_PRACTICE, SI_START_REPORT
+    SI_START_DROP, SI_START_PRACTICE, SI_START_REPORT, SI_START_ESCAPE, SI_START_LAST=SI_START_ESCAPE
 };
 enum { SI_ABI=1, SI_CAP_TRAJECTORY=1, SI_CAP_REPLAY=2, SI_STOP_EVENT=1, SI_STOP_RATE=2 };
 enum si_section { SI_SNAPSHOT=1, SI_EVENTS, SI_SAVE, SI_COMMANDS, SI_FORECAST, SI_CHECKPOINTS };
@@ -56,7 +56,8 @@ enum si_action {
     SI_BOAT_SPEED, // Response boat speed setting in m/s.
     SI_TOW_FAULT, // Instructor fraction of release-link load remaining, before tow.
     SI_WELL, // 1 transfer, 2 haul, 3 ease, 4 latch, 5 seal stern, 6 drain.
-    SI_EXIT // Manual equalization (1), open pressure hatch (2), assist left to right (3..5).
+    SI_EXIT, // Manual equalization (1), open pressure hatch (2), assist left to right (3..5).
+    SI_ESCAPE // Instructor range 0 reset, 1 exercise wind. Pilot at capsule or director at range 2 escape.
 };
 enum si_result {
     SI_OK=0, SI_INVALID, SI_PAST, SI_SEQUENCE, SI_FULL, SI_INTERLOCK, SI_FORBIDDEN,

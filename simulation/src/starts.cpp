@@ -21,9 +21,10 @@ constexpr Destination stops[]{
     {5138335,Phase::Afloat,SI_RECOVERY,5138335,"stern-handoff"},
     {239935,Phase::Entry,SI_PILOT,227759,"entry-interface"},
     {245999,Phase::Afloat,SI_PILOT,245999,"splashdown"},
-    {5148296,Phase::Recovered,SI_RECOVERY,5148296,"crew-recovered"}
+    {5148296,Phase::Recovered,SI_RECOVERY,5148296,"crew-recovered"},
+    {1060,Phase::Count,SI_PILOT,1060,"hold"}
 };
-static_assert(std::size(stops)==SI_START_REPORT);
+static_assert(std::size(stops)==SI_START_LAST);
 struct Briefing {
     const char *name, *prior, *condition, *next;
 };
@@ -41,7 +42,9 @@ constexpr Briefing cards[]{
     {"Daylight splashdown","The crew returned early to a training area.",
      "A practice ship is nearby. Flotation is automatic.","Open N and send the recovery team."},
     {"Recovery report","All three crew members are aboard the ship.",
-     "The full rehearsal is available for review.","Use F6 for events or F8 to replay the flight."}
+     "The full rehearsal is available for review.","Use F6 for events or F8 to replay the flight."},
+    {"Pad escape","Crew aboard. The count is held at T-7 seconds.",
+     "Arm and umbilical clear. Wind is blowing offshore.","Open N and confirm escape to leave the booster."}
 };
 static_assert(std::size(cards)==std::size(stops));
 
@@ -53,7 +56,7 @@ int si_describe_start(uint32_t id,si_start_info* out) {
     if (tested!=data::checksum) return SI_INCOMPATIBLE;
     const auto& b=cards[id-1];
     const auto& d=stops[id-1];
-    *out={b.name,b.prior,b.condition,b.next,d.tick-ticks(data::countdown),d.role,practice(id)};
+    *out={b.name,b.prior,b.condition,b.next,d.tick-ticks(data::countdown),d.role,practice(id)||id==SI_START_ESCAPE};
     return SI_OK;
 }
 
@@ -70,6 +73,14 @@ int si_loader::plan(unsigned id) {
     const auto crew=[&](Tick tick,unsigned action,double value=0.) {
         order(tick,SI_PILOT,SI_CAPSULE,action,value);
     };
+    if(id==SI_START_ESCAPE) {
+        order(0,SI_INSTRUCTOR,SI_RANGE,SI_ESCAPE,1);
+        crew(0,SI_BOARD);
+        crew(0,SI_READY);
+        order(0,SI_PILOT,SI_RANGE,SI_COUNT);
+        order(target,SI_PILOT,SI_RANGE,SI_HOLD);
+        return SI_OK;
+    }
     const bool shortCourse=practice(id);
     if (shortCourse) order(0,SI_INSTRUCTOR,SI_RANGE,SI_STATION,1);
     crew(0,SI_BOARD);
@@ -118,6 +129,7 @@ bool si_loader::arrived() const {
     const auto& s=candidate->state;
     const auto& f=s.flight;
     const auto& d=stops[source-1];
+    if(source==SI_START_ESCAPE && !(f.held && f.canEscape() && f.escape.drill)) return false;
     return f.tick==target && f.phase==d.phase && s.role==d.role &&
         std::any_of(f.events.begin(),f.events.end(),[&](const Event& e) {
             return e.tick==d.eventTick && e.key==d.event;

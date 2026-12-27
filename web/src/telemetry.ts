@@ -15,6 +15,12 @@ const labels:Record<string,string>={
   ignition:'HS200 ignition',release:'Liftoff','core-start':'L110-G ignition','solid-cutoff':'HS200 burnout',
   'booster-release':'Boosters separated','ejection-end':'Separation motors off',
   'escape-release':'Escape system released',
+  'pad-exercise':'Offshore wind exercise','pad-reset':'Ordinary wind restored','pad-abort':'Pad escape commanded',
+  'escape-ignition':'Escape motors ignited','local-standby':'Recovery ship on station',
+  'escape-liftoff':'Crew stack clear of support','service-clear':'Folded wings clear',
+  'grids-open':'Grid fins extended','pitch-ignition':'Pitch motor ignited',
+  'high-tail':'High motors spent','low-tail':'Low motor spent',
+  'shield-free':'Capsule separated','shroud-clear':'Fairing clear of capsule',
   'core-cutoff':'Core shutdown','core-release':'Core separated','upper-start':'C32-G ignition',
   'upper-cutoff':'Upper stage shutdown','module-release':'Orbital module released',coasting:'Transfer coast',
   'service-start':'Circularization burn','service-cutoff':'Service engines off','coast-test':'Coast test started',
@@ -62,6 +68,8 @@ export function task(f:Snapshot):[string,string,string?,Command?]{
       if(f.range.manual)return ['Crew ready','Use Mission control to poll and authorize the count.']
       return ['Ready for count','The crew arm will retract during the 60-second count.','Start countdown','count']
     case 'countdown':
+      if(f.hold&&f.escape?.exercise&&f.returnDesk)
+        return ['Pad escape exercise','Open Pad escape with N and confirm the command. H resumes the launch instead.']
       if(f.hold&&f.range.manual)return ['Count on hold',f.range.veto?'Vehicle NO GO. The engineer must review a new sample.':'Return to Mission control for release.']
       if(f.hold)return ['Count on hold','Range time is advancing. The arm drives and countdown are held.','Release hold','release']
       return ['Count running',f.umbilical===1?'Arms clear. Booster leads release at liftoff.':
@@ -73,13 +81,17 @@ export function task(f:Snapshot):[string,string,string?,Command?]{
     case 'qualifying':return ['Orbit check',fixed(f.turns*100,1)+'% of one unpowered revolution. Both apsides must remain within 380–420 km.']
     case 'orbit':return ['Orbit verified','One full unpowered turn. Apsides stayed between '+fixed(f.coastMin!/1000)+' and '+fixed(f.coastMax!/1000)+' km.']
     case 'recovered':return ['Crew recovered','Open the flight report to review the three handovers.']
-    case 'failed':return [f.cause==='surface-intersection'||f.cause==='missed-transfer'||f.cause.includes('orbit')?'Orbit missed':'Flight ended',f.cause==='surface-intersection'?'The predicted path intersects Earth. Altitude alone cannot establish orbit.':f.cause.replaceAll('-',' ')]
+    case 'escape':return ['Pad escape','The crew stack is leaving the launcher. Open N for thrust, air load and fin travel.']
+    case 'reorient':return ['Capsule free','Watch the tower depart and the heat shield turn into the airflow.']
+    case 'failed':
+      if(f.escape?.fired&&f.cause==='land-impact')return ['Inland impact','The capsule fell short of the sea. Open the log to review the flight.']
+      return [f.cause==='surface-intersection'||f.cause==='missed-transfer'||f.cause.includes('orbit')?'Orbit missed':'Flight ended',f.cause==='surface-intersection'?'The predicted path intersects Earth. Altitude alone cannot establish orbit.':f.cause.replaceAll('-',' ')]
     case 'scrub':return ['Count scrubbed','The launch was cancelled.']
     default:return f.returnDesk?[f.returnDesk.title,f.returnDesk.note]:['','']
   }
 }
 export function separation(f:Snapshot,body?:FlightPart) {
-  if(!body || body.attached || body.landed!==null)return null
+  if(!body || body.attached || body.restrained || body.landed!==null)return null
   const dr=body.r.map((x,i)=>x-f.r[i])
   const distance=Math.hypot(...dr)
   const change=dr.reduce((s,x,i)=>s+x*(body.v[i]-f.v[i]),0)
@@ -97,6 +109,9 @@ export function instruments(f:Snapshot,globe:boolean,detached:number[]|null) {
       ['Speed · inertial',fixed(speed),'m/s'],
       ['Stack range',range<1000?fixed(range):fixed(range/1000,3),range<1000?'m':'km'],
       ['Range rate',(rate>0?'+':'')+fixed(rate),'m/s'])
+  }else if(f.escape?.fired&&!globe&&f.rig.start===null){
+    channels.splice(1,1,['Vertical',fixed(f.vertical,1),'m/s'],['Dynamic pressure',fixed(f.dynamic/1000,2),'kPa'],
+      ['Proper load',fixed(f.proper/9.80665,2),'g'])
   }else if(globe || ['transfer','qualifying','orbit','circularizing','failed'].includes(f.phase)){
     channels.push(['Perigee',fixed(f.perigee/1000),'km'],['Apogee',f.apogee===null?'—':fixed(f.apogee/1000),'km'],
       ['Inclination',f.inclination===null?'—':fixed(f.inclination*180/Math.PI,2),'°'],

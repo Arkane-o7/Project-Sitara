@@ -56,6 +56,18 @@ int main() {
     CHECK(count(SI_WATER)>0 && count(SI_BURN)>0 && count(SI_STEAM)>0);
     CHECK(lit.size()>sample(61.4,1.4,3,1).size());
     CHECK(sample(61.4,1.4,3)==lit);
+    // Same age as a launch, but the primary body left the carrier on
+    // the deck. The core remains cold. Never fire the water banks.
+    s[SI_FX_RESTRAINED]=1;
+    s[66]=s[67]=0;
+    for (const auto t:{1.4,7.,13.}) {
+        sample(60+t,t,t<7?64:0);
+        CHECK(count(SI_WATER)==0 && count(SI_STEAM)==0 && count(SI_MIST)>0);
+        CHECK(count(SI_BURN)==0 && count(SI_EJECTION)==0 && si_plume_lamp(f)==0.);
+    }
+    s[SI_FX_RESTRAINED]=0;
+    s[66]=s[67]=1800;
+    CHECK(sample(61.4,1.4,3)==lit);
     s[12]=4;
     CHECK(sample(61.4,1.4,3)!=lit);
     s[12]=-5;

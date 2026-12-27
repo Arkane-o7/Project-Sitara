@@ -59,12 +59,15 @@ bool Flight::startEscape() {
     // rotating launch frame, without a separation velocity jump.
     restrain();
     keepLower(world());
+    const auto warnings=habitat.warnings;
+    habitat.leaveService();
     escape.peakHeight=primary.s.r.length()-data::radius;
     rescue.withdraw();
     const auto ship=standby();
     rescue.ship={ship,ship};
     rescue.assigned=true;
     transition(Phase::Escape,"pad-abort",crewStack,seconds(remaining));
+    reportWarnings(warnings);
     mark("escape-ignition",bit(ES));
     mark("local-standby",0,seaRange(ship,geographic(data::latitude,data::longitude).up));
     return true;
@@ -171,7 +174,8 @@ void Flight::escapeStep() {
         const auto net=attraction(midpoint.s.r,options.j2)+acceleration;
         primary.s={state.r+midpoint.s.v*h,state.v+net*h};
         primary.att=rotate(primary.att,m.inertia,load.torque,h);
-        maxG=std::max(maxG,acceleration.length()/g0);
+        escape.peakLoad=std::max(escape.peakLoad,acceleration.length()/g0);
+        maxG=std::max(maxG,escape.peakLoad);
         if(tower) escape.peakLateral=std::max(escape.peakLateral,std::abs(frame.east.dot(acceleration)));
     }
     ++tick;

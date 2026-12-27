@@ -196,7 +196,8 @@ void ASitaraMode::StartPlay()
     bDirected=FParse::Param(Args,TEXT("SitaraDirected")) && !bOnFoot && !bShowRig;
     bRescueProof=!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraRescueTest"));
     bDescentProof=bRescueProof || (!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraDescentTest")));
-    bTitleProof=!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraTitleTest"));
+    bEscapeProof=!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraEscapeTest"));
+    bTitleProof=bEscapeProof || (!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraTitleTest")));
     const bool Testing=bCameraProof || bProbe || bStudyProof || bKeys || bWalkProof || bSurvey || bDeskProof ||
         bSoundProof || bTrackProof || bMapProof || bLaunchProof || !TestLibrary.IsEmpty();
     if (!Testing || bTitleProof) {
@@ -255,7 +256,8 @@ bool ASitaraMode::Issue(uint32 Action,double Value)
     const bool Vessel=Action==SI_RECOVER || Action==SI_HELM || Action==SI_BOAT_SPEED || Action==SI_WELL ||
         (Action==SI_EXIT && Sender==SI_RECOVERY);
     const auto Destination=Fault?(Action==SI_CUTOFF?SI_UPPER:SI_RANGE):
-        Vessel?SI_VESSEL:Clock?SI_CLOCK:Local?SI_SERVICE:Range?SI_RANGE:SI_CAPSULE;
+        Vessel?SI_VESSEL:Clock?SI_CLOCK:Local?SI_SERVICE:
+        (Range || (Action==SI_ESCAPE && Sender==SI_DIRECTOR))?SI_RANGE:SI_CAPSULE;
     const auto Code=si_send(Session,si_tick(Session),
         static_cast<uint32>(State->GetNumberField(TEXT("sequence")))+1,
         Fault?uint32(SI_INSTRUCTOR):Sender,Destination,Action,Value);
@@ -695,6 +697,7 @@ void ASitaraMode::Tick(float DeltaSeconds)
     }
     if (bCameraProof) { ExerciseCamera(); return; }
     if (bDescentProof) { ExerciseDescent(); return; }
+    if (bEscapeProof) { ExerciseEscape(); return; }
     if (bTitleProof) { ExerciseTitle(); return; }
     if (Title && !TestLibrary.IsEmpty()) {
         UE_LOG(LogTemp,Error,TEXT("SITARA unexpected title in recording or replay test at frame %d"),ProbeFrame);

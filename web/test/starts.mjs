@@ -6,16 +6,16 @@ import {mkdir,readFile} from 'node:fs/promises'
 const base=process.env.BASE??'http://127.0.0.1:4173'
 const out=process.env.ART??'../artifacts/starts/web'
 const ref=process.env.REF??'../artifacts/starter/native'
-const saved=await readFile('../artifacts/validated-short/native/orbit.sitara','utf8')
+const saved=await readFile(process.env.SAVED??'../artifacts/validated-short/native/orbit.sitara','utf8')
 const slot='sitara.rehearsal.1'
 await mkdir(out,{recursive:true})
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
 try {
   for(const [tag,query,width,height,ids] of [
-    ['gpu','',1280,720,[1,2,3,4,5,6,7]],
-    ['gl','&quality=low&backend=gl',1024,576,[5,7]],
+    ['gpu','',1280,720,[1,2,3,4,5,6,7,8]],
+    ['gl','&quality=low&backend=gl',1024,576,[5,7,8]],
     ['touch','&quality=low',393,852,[3,5]],
-    ['small','&quality=low&backend=gl',320,568,[6]],
+    ['small','&quality=low&backend=gl',320,568,[6,8]],
     ['side','&quality=low&backend=gl',667,375,[1]]]){
     if(process.env.ONLY&&!process.env.ONLY.split(',').includes(tag))continue
     const touch=width<820,page=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch})
@@ -63,7 +63,7 @@ try {
         else await key('p')
         await visible('#phasePicker')
         await visible('#phaseList button:first-child')
-        check.equal(await page.locator('#phaseList button').count(),7)
+        check.equal(await page.locator('#phaseList button').count(),8)
         if(id===ids[0]){
           await shot('choose')
           await fit('#phasePicker')
@@ -89,7 +89,7 @@ try {
         await fit('#phasePicker')
         await shot('card'+id)
         const want=JSON.parse(await readFile(ref+'/'+id+'.json','utf8'))
-        check.match(await page.locator('#phaseTrack').innerText(),id===5||id===6?/exercise/i:/nominal/i)
+        check.match(await page.locator('#phaseTrack').innerText(),id===5||id===6||id===8?/exercise/i:/nominal/i)
         if(touch)await click('#phaseFly')
         else await key('Enter')
         await wait()

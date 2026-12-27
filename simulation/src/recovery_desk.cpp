@@ -16,6 +16,7 @@ void atShip(ReturnDesk& d,const Flight& f) {
     const auto& target=r.estimate;
     const bool assigned=r.assigned;
     d.describe(assigned?(f.tick<r.ship.stop?"Ship underway":"On station"):"Stand by",
+        f.escape.active()?"Holding offshore. No predicted landing fix. Listen for the locator after splashdown.":
         assigned?"The landing point is an estimate. Wait for a transmitted fix or sighting after contact.":
         "Return to the crew and approve a timed return to send the recovery ship.");
     d.show("Ship latitude",scalar::asin(here.z)/rad,"lat",3);

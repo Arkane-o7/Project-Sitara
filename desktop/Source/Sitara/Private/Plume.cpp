@@ -151,6 +151,9 @@ void ASitaraMode::UpdatePlume(const FVector& Eye,const FVector& Pad,const FQuat&
             Put(Slot+3,Body.TransformVectorNoScale(Plume->Jets[K]));
         }
     }
+    bool Held=false;
+    Parts[0]->AsObject()->TryGetBoolField(TEXT("restrained"),Held);
+    P[SI_FX_RESTRAINED]=Held?1.:0.;
     const double Age=State->HasTypedField<EJson::Null>(TEXT("releaseTick"))?-1.:State->GetNumberField(TEXT("met"));
     const int N=si_plume_render(FX,State->GetNumberField(TEXT("world")),Age,State->GetNumberField(TEXT("pressure")),
         uint32(State->GetNumberField(TEXT("seed"))),uint32(State->GetNumberField(TEXT("firing"))),bLow);

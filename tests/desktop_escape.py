@@ -1,0 +1,57 @@
+"""Compare the actual UE title, double confirmation and recovery with the pilot."""
+import json
+from pathlib import Path
+import sys
+
+from mission import connection
+from portable import PILOT
+
+TIMES = [0, 0, 0, 1060, 1060, 1060, 1060, 1060, 1065, 1071, 1081, 1104, 1143, 1300, 1460, 1469, 1502, 1570,
+         1646, 1716, 2060, 5530, 5626, 5627, 6232, 14566, 15197, 77676, 77892,
+         81094, 81454, 86199, 86304, 86344, 86844, 87344, 87844, 87844]
+# Response times come from tests/abort.py. The pilot rechecks whether
+# every operation is legal at its specified time.
+ORDERS = {
+    6: [(1, 1, 48, 2)], 7: [(1, 4, 9, 1000)], 23: [(1, 4, 11, 7)],
+    24: [(7, 6, 41, 1)], 25: [(7, 6, 41, 5)], 26: [(7, 6, 41, 6)],
+    27: [(7, 6, 46, 1)], 28: [(7, 6, 46, 2)], 29: [(7, 6, 46, 4), (7, 6, 46, 5)],
+    30: [(7, 6, 46, 6)], 31: [(7, 6, 47, 1)], 32: [(7, 6, 47, 2)],
+    33: [(7, 6, 47, 4)], 34: [(7, 6, 47, 3)], 35: [(7, 6, 47, 5)]
+}
+
+
+def check(root):
+    rows = [json.loads((root/f'escape-{i:02d}.json').read_text()) for i in range(len(TIMES))]
+    assert rows[2]['title'] and rows[2]['choice'] == 7 and not rows[3]['title']
+    assert rows[4]['instruments'] and rows[5]['confirm'] == 48 and rows[5]['state']['hold']
+    assert not rows[6]['state']['hold'] and rows[6]['state']['phase'] == 'escape'
+    assert rows[7]['instruments'] and not rows[8]['instruments']
+    assert rows[17]['instruments'] and rows[22]['instruments']
+    assert rows[-1]['menu']
+    with connection(PILOT) as send:
+        send('prepare 8')
+        send('work 1060')
+        result = send('adopt')
+        events = result['events'].copy()
+        for i in range(3, len(rows)):
+            desired = TIMES[i]
+            if int(result['state']['tick']) != desired:
+                result = send(f'advance {desired} 0')
+                events.extend(result['events'])
+            for who, target, action, value in ORDERS.get(i, ()):
+                seq = result['state']['sequence']+1
+                result = send(f'cmd {desired} {seq} {who} {target} {action} {value}')
+                events.extend(result['events'])
+            s = rows[i]['state']
+            assert int(s['tick']) == desired, (i, s['tick'], desired)
+            assert rows[i]['events'] == events, (i, events[-2:], rows[i]['events'][-2:])
+            for key, v in result['state'].items():
+                assert s[key] == v, (i, key, str(s[key])[:95], str(v)[:95])
+            assert s == result['state']
+        assert s['phase'] == 'recovered' and s['recovery']['egress']['received'] == 7
+        assert s['sequence'] == 21 and len(events) == 121
+    print('Escape choice, double confirmation, 35 live states, 121 events and all three transfers passed.')
+
+
+if __name__ == '__main__':
+    check(Path(sys.argv[2]))

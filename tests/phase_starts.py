@@ -10,7 +10,7 @@ from portable import PILOT, pilot_args
 
 
 def guards(exe):
-    lines = [('read', 0), ('prepare 0', 1), ('prepare 8', 1), ('work 20', 5), ('adopt', 5),
+    lines = [('read', 0), ('prepare 0', 1), ('prepare 9', 1), ('work 20', 5), ('adopt', 5),
              ('cmd 0 1 1 1 1 0', 0), ('save', 0), ('prepare 1', 0), ('work 0', 1),
              ('work 176436', 0), ('adopt', 5), ('cmd 0 2 1 1 2 0', 5), ('prepare 2', 5),
              ('discard', 0), ('save', 0), ('rebuild malformed', 7), ('save', 0)]
@@ -84,14 +84,14 @@ def reference(send, flight, name):
 def compare(exe, root, source, output):
     directory = root/'native'
     flight = json.loads((directory/'flight.json').read_text())
-    name = ['','orbit','entry','afloat','stern','descent','afloat','recovered'][source]
+    name = ['','orbit','entry','afloat','stern','descent','afloat','recovered','hold'][source]
     with connection(exe) as send:
         expected = reference(send,flight,name)
         cards = send('starts')['starts']
-        assert [c['id'] for c in cards]==list(range(1,8))
+        assert [c['id'] for c in cards]==list(range(1,9))
         card = cards[source-1]
         assert card['ticks']==round(expected['met']*20) and card['role']==expected['role']
-        assert card['practice']==expected['recovery']['training']
+        assert card['practice']==(expected['escape']['exercise'] if source==8 else expected['recovery']['training'])
         assert all(0<len(card[k])<=52 for k in ['name','prior','condition','next'])
         live = send('reset 301 53')['state']
         adopted = load(send,source,live)
@@ -125,7 +125,8 @@ if __name__=='__main__':
     p.add_argument('--pilot',type=Path,default=PILOT)
     p.add_argument('--day',type=Path,default=Path('artifacts/bounded-flight'))
     p.add_argument('--short',type=Path,default=Path('artifacts/validated-short'))
-    p.add_argument('--starts',nargs='*',type=int,default=range(1,8))
+    p.add_argument('--escape',type=Path,default=Path('artifacts/escape-pair'),help='output directory of tests/abort.py')
+    p.add_argument('--starts',nargs='*',type=int,choices=range(1,9),default=range(1,9))
     p.add_argument('--output',type=Path)
     p.add_argument('--incompatible',type=Path,nargs='+',default=[],help='recordings from a different scenario revision')
     args=p.parse_args()
@@ -133,4 +134,4 @@ if __name__=='__main__':
     for old in args.incompatible:
         reject_old(args.pilot,old)
     for start in args.starts:
-        compare(args.pilot,args.short if start in (5,6) else args.day,start,args.output)
+        compare(args.pilot,args.escape if start==8 else args.short if start in (5,6) else args.day,start,args.output)

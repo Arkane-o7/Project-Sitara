@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Escape command, hold and three-seat recovery
+
+Q03, Q04, Q05, Q06, Q08, Q09, Q16, Q19, Q20, Q22, Q24, Q30, Q36, Q37, Q39 and Q40. P → 8 starts five live commands and holds at T−7 s. N and two confirmations fire the escape system on internal power. Fixed one stale ground power sample and false steam from the restrained launcher. Native 75/75 and WASM 74/74. Matching flight tapes through 16 guarded transitions, splashdown and 3/3 receipts. Restored both sides of the decision and the inland failure. Chrome passed the escape route on two renderers and two touch layouts. Mac development passed both profiles, 35 flight states and all 121 events each. Fins, plume, sound and dark shroud still open [Verification](documentation/m2-escape-controls.md).
+
 ## 2026-12-27 · M2 · Pad departure and fairing fit
 
 Q03, Q04, Q06, Q08, Q09, Q22, Q24, Q34, Q36, Q37, Q39 and Q40. Built the first pad escape in the real core. Corrected the thrust and support transition, double pitch event and a moving ring which clipped stowed panels in 39 poses. The new high and low geometry passed the sweep. Conservative wing margin above 15 mm on the pad case. 74 native and 73 WASM checks passed including nine pressure, wind and timing runs. Rehearsal impact 228.30 s at 8.765 m/s. Still air and onshore wind reached land. Both ordinary missions and all four restores match across engines. API, control desk, local retrieval after escape and visuals still to check. No claim of a delivered interactive abort. [Verification](documentation/m2-pad-escape.md).

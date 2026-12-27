@@ -165,10 +165,7 @@ bool Flight::separateService() {
     release(bit(SM),"service-release");
     if (terminal()) return false;
     const auto warnings=habitat.warnings;
-    habitat.onService=false;
-    habitat.availableW=0;
-    habitat.set(ArrayDevice,false);
-    habitat.set(ReserveDevice,true);
+    habitat.leaveService();
     steering.mode=Pointing::Shield;
     steering.locked=-1;
     steering.stable=0;
