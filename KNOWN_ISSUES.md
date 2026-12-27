@@ -4,6 +4,7 @@ These are active gaps. They do not stop the initial C++ and Blender work. Record
 
 | ID | Gap | What can proceed now | Evidence needed to close |
 | --- | --- | --- | --- |
+| ART-ES | [Crew escape exterior](research/geometry.md) is fitted to illustrations. Aft-side paint, mount angles and exact crewed hardware remain estimates. | Inspect the folded configuration in both clients. | Independent integrated views, marking review, and separate abort motion and effects tests. |
 | HW-01 | Windows, a low-end PC and specialist devices have no measurements. | Implement low settings, budgets, input fixtures and reproducible benchmark tracks from the start. | Named platform and device results per [quality standards](QUALITY_STANDARDS.md). Keep simulated device validation separate. |
 | DATA-01 | [Integrated trajectory](documentation/m1-ascent.md) passes under estimated conditions. Varying thrust by 1% causes a miss. G1 hardware, winds and site elevations remain uncertain. | Improve flight guidance, compare imagery and refine sensitivity. | Independent evidence bounds and feedback tests. |
 | ART-01 | [Capsule reconstruction](documentation/m1-capsule.md) front landmarks meet targets. Rear 6.77 px median on 320 px exceeds the target. The shroud mechanism, actual G1 fittings and crew layout are unresolved. | Keep the reconstruction labelled. Check a third view, hardware and livery, seat, launcher interfaces, service release and sections. | Matched role and camera reviews, physical and import checks and distribution records. |

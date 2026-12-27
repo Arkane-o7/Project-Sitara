@@ -880,5 +880,32 @@
     "supports": "Ground tracking support agreement dated 4 December 2024.",
     "limit": "No precise pass or link schedules.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G58",
+    "publisher": "HSFC",
+    "title": "Gaganyaan · HRLV with stage identification",
+    "url": "https://www.hsfc.gov.in/Gaganyaan",
+    "supports": "Shroud lattice, tower clusters, bilingual identifiers on shroud and liquid stage.",
+    "limit": "Illustrated C25-G configuration. Circumferential placement inferred.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G59",
+    "publisher": "ISRO",
+    "title": "Low altitude escape motor test",
+    "url": "https://www.isro.gov.in/Gaganyaan_LEM.html",
+    "supports": "Four reverse-flow nozzles on the low-altitude escape motor.",
+    "limit": "Ground-test description. No nozzle dimensions.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G60",
+    "publisher": "Everyday Astronaut",
+    "title": "TV-D1 abort demonstration",
+    "url": "https://everydayastronaut.com/gaganyaan-in-flight-abort-demo-tv-d1/",
+    "supports": "Four grid fins, stowed during ascent, and outward-pointing escape outlets.",
+    "limit": "TV-D1 is a test vehicle. Use as secondary configuration evidence only.",
+    "reviewed": "2026-12-27"
   }
 ]

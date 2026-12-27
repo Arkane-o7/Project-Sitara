@@ -83,6 +83,8 @@ def review(dest):
         if obj.get("part") in ("SLP","MOUNT","ARM","LIFT","GATE","UMB","LPS","YARD","T0"):
             obj.hide_render=True
     render("front",(0,-80,26.5),(0,0,26.5),58)
+    render("escape",(0,-40,42.6),(0,0,42.6),17.4)
+    render("ingress",(12,40,39),(0,0,42.6),17.4)
     render("joint",(6,-7,18.87),(1,0,20))
     # Bisect each physical solid independently. Keep open cuts visible in this diagnostic.
     import bmesh

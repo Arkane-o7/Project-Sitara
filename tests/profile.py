@@ -61,6 +61,34 @@ def check(groups):
         if abs(value-expected)>tolerance:
             raise ValueError(f"{label} = {value:.4f}, expected {expected} ± {tolerance}")
     near("height",total[2][1]-total[2][0],53)
+    # Audit the export itself. A capped cylinder has no inner lip and must fail.
+    for layer,r,z,lip in (("shroud_bells",2.625,39.59,.306),
+                          ("tower_bells",1.044,46.35,.242),
+                          ("upper_ports",.665,48.46,.144)):
+        for dx,dy in ((0,-1),(1,0),(0,1),(-1,0)):
+            centre = (dx*r,dy*r,z)
+            for radius in (lip,.83*lip):
+                ring = {v for v in groups["ES",layer] if abs(math.dist(v,centre)-radius)<1e-5}
+                if len(ring)<16:
+                    raise ValueError(f"Missing {layer} lip at {centre}")
+    for sx in (-1,1):
+        for sy in (-1,1):
+            panel = [(x,y,z) for x,y,z in groups["ES","fins"] if sx*x>0 and sy*y>0]
+            limits = bounds(panel)
+            near("fin top",limits[2][1],39.78,.02)
+            if len(panel)<300 or min(math.hypot(x,y) for x,y,z in panel)<2.16:
+                raise ValueError("Missing lattice or intrusion into the shroud")
+    flag = [v for v in groups["ES","paint"] if v[1]<0]
+    x,y,z = bounds(flag)
+    near("flag aspect",(x[1]-x[0])/(z[1]-z[0]),1.5,.005)
+    wheel = {v for v in flag if abs(math.hypot(v[0],v[2]-41.51)-.065)<1e-5}
+    if len(wheel)!=48 or y[1]>=0:
+        raise ValueError("Expected front-facing flag with 24 spokes")
+    for part,sign in (("ES",1),("LC",-1)):
+        mark = [v for v in groups[part,"paint"] if sign*v[1]>1]
+        if len(mark)<100:
+            raise ValueError(f"Missing {part} identifier")
+    print("Escape system: four folded fins, three outlet groups, tricolour and two identifiers")
     for id,sign in (("HS.1",-1),("HS.2",1)):
         xs,ys,zs=bounds(groups[id,"shell"])
         for label,axis,nom in [("E",xs,3.2),("N",ys,3.2),("Z",zs,20)]:

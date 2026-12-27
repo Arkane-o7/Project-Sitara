@@ -209,17 +209,18 @@ def bridge(detail):
             p.beam("oxide",(x,y,36.65),(x,y+.866,37.37),.081)
             p.beam("oxide",(x,y+.866,36.65),(x,y,37.37),.081)
             p.box("rail",(s*.73,y+.433,WALK+.015),(.071,.85,.012))
-        for y in (2.74,3.91,5.42,6.94,7.86):
+        for y in (3.46,3.91,5.42,6.94,7.86):
             p.box("beam",(x,y,38.68),(.098,.095,2.31))
-        p.box("steel",(x,5.34,39.81),(.15,5.32,.15))
+        p.box("steel",(x,5.7,39.81),(.15,4.60,.15))
         p.box("lamp",(x*.84,4.2,39.72),(.12,1.26,.065))
         p.box("steel",(x*.81,2.99,37.95),(.13,.88,.75))
         if detail:
             for i in range(3):
                 p.rod("alloy",(x,2.68,36.66+i*.19),(x,7.8,36.66+i*.19),.042,n=8)
-    p.box("chalk",(0,5.34,39.94),(2.05,5.32,.09))
+    # The canopy stops short of the north-facing escape outlet during retraction.
+    p.box("chalk",(0,5.7,39.94),(2.05,4.60,.09))
     for i in range(9):
-        p.box("truss",(0,2.76+i*.637,39.86),(1.84,.1,.124))
+        p.box("truss",(0,3.48+i*.55,39.86),(1.84,.1,.124))
     # Two rotary units are documented. Their exact placement is illustrative.
     for z in (36.47,40.04):
         p.rod("guard",(1.04,8,z-.24),(1.04,8,z+.23),.57,n=24)

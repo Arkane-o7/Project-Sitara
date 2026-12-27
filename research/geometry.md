@@ -91,3 +91,24 @@ HS.1, HS.2 and LC. Flight stack just before separation to 3 s after. Views from 
 | One forward joint and two lower links per booster | At 20.54 and 6.63 above datum. Split about 2.095 from core centre with 0.0002 clearance | Estimated interfaces. Computational seam is for opening without interpenetration. Fastener and bearing internals unverified. |
 
 [Comparison, import checks and clearance sweep](../documentation/m1-ejection.md). External contours and all motor placement remain provisional. A separate crewed view or dimensioned interface drawing would be more informative than further tuning to one edited movie.
+
+## Crew escape exterior · LV 8 · 2026-12-27
+
+The owner's front view shows a tricolour, a round shoulder, a central shroud outlet and paired stowed lattices. [G58, HSFC stage drawing](https://www.hsfc.gov.in/Gaganyaan) shows an ISRO identifier on the shoulder and liquid stage of an earlier C25-G stack. The rehearsal places the flag on the −Y shoulder and the reconstructed identifier on +Y and on the −Y core. The sides are inferred. No source here establishes final crewed livery.
+
+[G59, ISRO test](https://www.isro.gov.in/Gaganyaan_LEM.html) confirms four reverse-flow low-altitude motor outlets. [G60, TV-D1 account](https://everydayastronaut.com/gaganyaan-in-flight-abort-demo-tv-d1/) supports four folding fins and outward-facing escape outlets on the test vehicle. The model shows stowed fins. The two other banks of four ports, triangular corner cuts, hinge design, bore contours and cant angles are image-based approximations. Escape firing and fin deployment are outside this static reconstruction. The illustrative bridge canopy now begins at north 3.40 m to clear the north bell through retraction. The floor, hatch opening and origins are unchanged.
+
+**Projection check.** Use the front orthographic view in the escape review plate. Register the estimated 4.44 m cylinder to the 244 px width of the supplied 591 × 1280 image, axis x ≈ 281 and aft seam z 34.44 at y ≈ 1076. The table compares approximate vertical pixel positions using that one scale. These are calibration landmarks from a blurred illustration with several pixels of uncertainty. They provide no independent dimensional validation.
+
+| Feature | Reference y | Model y |
+| --- | ---: | ---: |
+| Upper port | 307 | 306 |
+| Tower bell lip centre | 420 | 422 |
+| Mast foot | 515 | 517 |
+| Shoulder break | 630 | 636 |
+| Tricolour centre | 683 | 687 |
+| Shroud bell lip centre | 790 | 793 |
+| Fin top | 778 | 783 |
+| Fin hinge | 895 | 896 |
+
+The biggest remaining visible differences are the shoulder transition and shadows beneath the outlets. The flag uses a 3:2 field and 24 spokes. The source crop is too soft to determine its exact size. Before freezing the asset, check the side/rear geometry against an independent integrated vehicle view, confirm the artwork and revisit the estimated interfaces. Local comparison images stay out of source control. Run the asset review and both clients' mesh and section checks after changes.

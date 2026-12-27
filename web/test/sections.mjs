@@ -10,7 +10,7 @@ import { primitive } from '../src/section.ts'
 const wasm=await instantiate()
 const loader=new GLTFLoader()
 const planes=[[0,0,1,0],[0,0,-1,0],[1,0,0,0],[1,0,0,-3.92],[1,0,0,3.92],
-  ...[.025,2.55,8,13,16.6,22.55,27,33.3,36.9,38.095,39.51,44,50].map(z=>[0,1,0,z])]
+  ...[.025,2.55,8,13,16.6,22.55,27,33.3,36.9,38.095,39.51,39.88,41.51,44,46.54,48.55,50].map(z=>[0,1,0,z])]
 for (let i=0;i<28;i++) planes.push([Math.sin(i*.21),.33*Math.cos(i*.61),Math.cos(i*.21),0])
 for (const [file,segments] of [['vehicle',72],['vehicle-low',32]]){
   const data=await readFile('../build/assets/'+file+'.glb')

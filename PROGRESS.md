@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M1 · Stowed crew escape assembly
+
+- Rebuilt the shoulder, four diamond lattices, canted outlets, mast and conformal markings. [Reference fit and limitations](research/geometry.md). The first bridge sweep hit the new outlet. Shortening the illustrative canopy cleared the full 181-sample swing without changing the floor. Each bell material now has closed walls for sectioning.
+- Ran `python3 tools/assets.py --out build/ces-assets` and promoted the checked GLBs to both clients. Hatch and arm sweeps passed both levels. From web, `node --experimental-strip-types test/sections.mjs` passed 50 planes per level. The 53 m vehicle has 270,472 and 119,960 triangles. The browser lab and live tower were visually checked. Local evidence is in `artifacts/ces/` including comparison.jpg, review.jpg, high-front.jpg, low-front.jpg, tower-3.jpg and Escape.mp4.
+- Ran `python3 tools/desktop_data.py`, rebuilt Unreal after the concurrent native archive changed, refreshed the final geometry with the same packer and ran `python3 tools/desktop.py --probe --mute` with and without `--low`. Both matched 16 snapshots. The largest imported extent difference across the scene was under 0.006 mm. Logs are in `artifacts/ue/{high,low}/probe.log`. No physical low-end PC, final flight livery, deployment motion or escape plume validation.
+
 ## 2026-12-27 · M1 · Replay from any camera and fly a different outcome
 
 Q03, Q14–16, Q24–26, Q30, Q32, Q40. Native and WebAssembly tests passed 20/20 per build. The Mac High and Low runs matched all 50 states with the sound panel, earlier cutoff, original orbit and branch reload. Each browser engine path passed 48 rendered checks across WebGPU, forced WebGL 2 and touch emulation. Fixed the rotated globe, labels, hidden menu and parked seat camera. Windows, hardware controller and long mission performance remain open. [Verification](documentation/m1-replay.md).

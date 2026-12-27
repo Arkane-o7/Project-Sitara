@@ -2,6 +2,7 @@
 from math import atan2,asin,cos,pi,sin,sqrt,tau
 from mathutils import Matrix,Vector
 from geometry import Part, polar
+from escape import SHOULDER
 
 BASE=36.70
 PORT=38.095
@@ -324,17 +325,12 @@ def cover(p):
     pierced(p,"shell","ceramic",34.44,39.87,lambda z:(2.22,2.16),
             [(pi/2,PORT-.399,PORT+.399,1.077,.98)])
     p.lathe("ceramic",[(34,2),(34.44,2.22),(34.44,2.16),(34,1.93)],layer="aft")
-    p.lathe("ceramic",[(39.87,2.22),(40.37,2.11),(42.8,.87),(43.15,.55),(43.15,.49),
-            (42.75,.826),(40.31,2.06),(39.87,2.16)],layer="ogive")
+    p.lathe("ceramic",SHOULDER+[(z,r-.06) for z,r in reversed(SHOULDER)],layer="ogive")
     hatch(p,True)
-    for z,mat in [(34.48,"carbon"),(35.27,"chalk"),(36.76,"steel"),(39.67,"steel")]:
-        p.band(mat,z,2.24,.101)
-        p.bolts(z+.05,2.24,total=48)
-    for i in range(8):
-        a=i*tau/8
-        if i==2:
-            for z,h in ((35.93,3.21),(39.2,1.1)):
-                p.box("chalk",polar(a,2.221,z),(.056,.063,h),a)
-        else:
-            p.box("chalk",polar(a,2.221,37),(.056,.063,5.5),a)
+    for z,mat,h in [(34.46,"steel",.043),(34.54,"chalk",.085),(37.57,"alloy",.036)]:
+        p.band(mat,z,2.24,h)
+        p.bolts(z+h/2,2.24,total=48)
+    for i in range(4):
+        a=i*tau/4+pi/4
+        p.box("chalk",polar(a,2.221,36.10),(.056,.063,2.98),a)
     p.socket("ingress",(0,2.22,PORT))

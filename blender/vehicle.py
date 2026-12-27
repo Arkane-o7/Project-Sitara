@@ -6,6 +6,8 @@ from geometry import Part, polar
 from mathutils import Vector
 
 from paint import letters
+from escape import hardware
+from livery import agency, tricolour
 from cabin import crew,cover
 from connections import receivers
 
@@ -193,7 +195,7 @@ def booster(sign, detail):
     return p
 
 def liquid(detail):
-    p=Part("LC","L110-G · Liquid core",(0,0,0),["G05","G13","G15","G16","G53","G54"],detail)
+    p=Part("LC","L110-G · Liquid core",(0,0,0),["G05","G13","G15","G16","G53","G54","G58"],detail)
     # The twin engine centres run perpendicular to the booster line.
     for y in (-.89,.89):
         engine(p,0,1.25,1,y)
@@ -231,6 +233,7 @@ def liquid(detail):
             p.box("alloy",polar(a+j*.39,2.033,23.02),(.068,.112,.096),a+j*.39)
     for sign in (-1,1):
         links(p,sign,True)
+    agency(p,-pi/2,20.52,1.94)
     receivers(p)
     p.socket("nozzle1",(0,-.89,1.25))
     p.socket("nozzle2",(0,.89,1.25))
@@ -296,20 +299,19 @@ def service(detail):
     return p
 
 def escape(detail):
-    p = Part("ES","Escape system and shroud",(0,0,34),["G01","G04","G29"],detail)
+    p = Part("ES","Escape system and shroud",(0,0,34),["G01","G04","G29","G58","G59","G60"],detail)
     cover(p)
-    p.band("ceramic",43,.597,8.4,depth=.077,layer="mast")
-    p.rod("ceramic",(0,0,51.4),(0,0,52.91),.598,.065,n=36)
+    p.band("ceramic",44.5,.46,7.15,depth=.055,layer="mast")
+    p.rod("ceramic",(0,0,51.65),(0,0,52.91),.46,.065,n=36)
     p.rod("steel",(0,0,52.91),(0,0,53),.065,.026)
-    for z in (43.2,45.6,46.15,49.26,50.2,51.24):
-        p.band("navy",z,.625,.13,depth=.044)
+    for z in (44.65,46.75,47.04,48.18,48.95,50.31,51.63):
+        p.band("alloy",z,.472,.036,depth=.022)
     for i in range(4):
         a=i*tau/4+pi/4
-        p.rod("steel",polar(a,.35,43.89),polar(a,1.68,42.78),.158,.47,n=24,layer="engine")
-        p.rod("black",polar(a,1.683,42.777),polar(a,1.701,42.763),.402,n=24,layer="engine")
-        p.rod("ceramic",polar(a,.45,50.92),polar(a,1.082,50.34),.085,.18,n=12)
-        p.rod("alloy",polar(a,.592,43.48),polar(a,.592,51.3),.048)
         p.rod("gunmetal",polar(a,.54,42.1),polar(a,.54,40.1),.33,layer="motor")
+    hardware(p)
+    tricolour(p)
+    agency(p,pi/2,41.53,1.56)
     return p
 
 def vehicle(detail):
