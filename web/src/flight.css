@@ -170,3 +170,25 @@ h2{font-size:24px;letter-spacing:-.025em;font-weight:500;margin:0}
  #cabin{top:68px}
  #procedure,#cabin{max-height:calc(100dvh - 140px)}
 }
+
+#caption{position:absolute;bottom:calc(var(--y) + 64px);left:50%;transform:translateX(-50%);
+ text-align:center;max-width:min(42vw,460px);background:#050e19eb;padding:6px 12px;
+ font-size:14px;font-weight:550;color:#f6f8fa;pointer-events:none}
+.level{display:grid;grid-template-columns:minmax(94px,1.2fr) minmax(82px,2fr) 42px;align-items:center;
+ min-height:46px;gap:9px;font-size:15px;border-top:1px solid var(--rule)}
+.level input{min-width:0;margin:0;accent-color:var(--amber);cursor:pointer;min-height:26px}
+.level input[type=checkbox]{grid-column:3;width:22px;justify-self:end}
+.level output{text-align:right;font:13px var(--mono)}
+@media(max-width:920px){
+ #caption{max-width:31vw;font-size:12px}
+}
+@media(max-width:600px) and (orientation:portrait){
+ #caption{bottom:43%;max-width:85vw;width:max-content}
+}
+@media(max-height:570px){
+ #caption{font-size:11px;bottom:66px;max-width:29vw}
+}
+#announce{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:600px) and (orientation:portrait){
+ #hud:has(#procedure[hidden]) #caption{bottom:calc(var(--y) + 67px)}
+}

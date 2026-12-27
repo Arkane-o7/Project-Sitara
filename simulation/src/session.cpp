@@ -4,6 +4,31 @@
 
 namespace sitara {
 
+AcousticSample AcousticSample::from(const Flight& f,const Readings& r) {
+    const auto site=launchFrame(f.world());
+    // Single effective exit plane. Booster pair symmetric, core and upper
+    // nozzles offset along the body axis relative to the stack datum.
+    const auto& engine=r.engine;
+    const double z=engine.firing&boosters?0.:engine.firing&bit(LC)?1.25:
+                   engine.firing&bit(CY)?21.47:34.;
+    const auto nozzle=f.primary.s.r+f.primary.att.q.apply(Z*z-r.mass.centre);
+    return {f.tick-f.launched,site.local(nozzle)-Z*(data::radius+data::deck),
+            engine.thrust,engine.totalFlow()};
+}
+
+void Live::sampleSound() {
+    const Flight& f=flight;
+    if (f.grounded()) return;
+    const Tick age=f.tick-f.launched;
+    if (age%5!=0) return;
+    while (!soundPath.empty() && soundPath.front().age<age-ticks(20))
+        soundPath.pop_front();
+    if (f.primary.s.r.length()>data::radius+86000.) return;
+    const auto r=f.read();
+    if (r.air.rho>0 && r.air.sound>0)
+        soundPath.push_back(AcousticSample::from(f,r));
+}
+
 // Every rate evaluates the same physical ticks. Stop before critical windows
 // so a player selecting a fast rate still reaches the live action in real time.
 double Live::limit() const {
@@ -140,6 +165,7 @@ Tick si_session::advance(Tick limit,std::uint32_t stop) {
     while (f.tick<limit && !state.paused && !f.terminal()) {
         const auto old=f.phase;
         f.step();
+        state.sampleSound();
         if (f.phase==Phase::Pad) state.access.step(f);
         auto& queue=state.pending;
         while (!queue.empty() && queue.front().at==f.tick) {

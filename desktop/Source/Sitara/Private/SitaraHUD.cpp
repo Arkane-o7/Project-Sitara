@@ -15,6 +15,53 @@ void ASitaraHUD::DrawHUD()
     const auto White=FLinearColor(.86f,.92f,.99f), Amber=FLinearColor(1,.45f,.13f);
     const float Left=32.f*Scale;
     const auto Panel=FLinearColor(.005f,.012f,.022f,.88f);
+    if (Mode->bMixOpen) {
+        const float W=Canvas->SizeX/Scale,H=Canvas->SizeY/Scale;
+        const float X=(W-480.f)/2,Y=FMath::Max(6.f,(H-442.f)/2);
+        const auto Line=[&](float A,float B,const FString& Value,FLinearColor Colour,float Size=1.f) {
+            DrawText(Value,Colour,(X+A)*Scale,(Y+B)*Scale,GEngine->GetMediumFont(),Scale*Size);
+        };
+        const auto Box=[&](float A,float B,float L,float D,FLinearColor C) {
+            DrawRect(C,(X+A)*Scale,(Y+B)*Scale,L*Scale,D*Scale);
+        };
+        Box(0,0,480,442,FLinearColor(.005,.016,.028,.965));
+        Box(0,0,74,3,Amber);
+        Line(22,19,TEXT("S O U N D     /     REHEARSAL"),Amber,1.18);
+        Line(22,49,Mode->HasAudio()?(Mode->bMuted?TEXT("Muted   /   M to unmute"):
+            TEXT("Live mix   /   M to mute")):TEXT("Audio unavailable   /   Captions independent"),White);
+        const TCHAR* Label[]={TEXT("Master"),TEXT("Airborne"),TEXT("Structure"),TEXT("Breathing"),
+            TEXT("Ambience"),TEXT("Quiet mix"),TEXT("Mono"),TEXT("Sound captions")};
+        const int Rows[]={0,1,2,3,6,8,9};
+        for (int I=0;I<8;I++) {
+            const float B=91+I*35;
+            const bool Chosen=I==Mode->MixRow;
+            if (Chosen) Box(12,B-7,456,32,FLinearColor(.16,.066,.023));
+            const double Value=I==7?double(Mode->bCaptions):Mode->Levels[Rows[I]];
+            Line(23,B,Label[I],Chosen?Amber:White,1.04);
+            if (I<5) {
+                Box(210,B+7,175,4,FLinearColor(.075,.123,.18));
+                Box(210,B+7,175*Value,4,Chosen?Amber:White);
+                Line(407,B,FString::Printf(TEXT("%.0f%%"),100*Value),White);
+            } else Line(407,B,Value>.5?TEXT("On"):TEXT("Off"),Value>.5?Amber:White);
+        }
+        Line(22,384,TEXT("Up / down   Select      Left / right   Change      F7   Back"),White);
+        Line(22,410,Data && Data->GetBoolField(TEXT("paused"))?TEXT("Paused    /    Space to resume"):
+             TEXT("Mission continues    /    Space to pause"),Amber);
+        return;
+    }
+    if (!Mode->Study && !Mode->bShowRig && Data) {
+        const bool Muted=Mode->bMuted || Mode->Levels[0]==0.;
+        const FString Audio=Muted?TEXT("Muted    /    M"):TEXT("F7    Sound");
+        DrawRect(Panel,Canvas->SizeX-139*Scale,14*Scale,125*Scale,33*Scale);
+        DrawText(Audio,Muted?Amber:White,Canvas->SizeX-125*Scale,22*Scale,GEngine->GetMediumFont(),Scale);
+        if (!Mode->SoundCaption.IsEmpty()) {
+            float Width=0,Height=0;
+            GetTextSize(Mode->SoundCaption,Width,Height,GEngine->GetMediumFont(),Scale);
+            const float X=(Canvas->SizeX-Width)*.5;
+            DrawRect(Panel,X-12*Scale,Canvas->SizeY-136*Scale,Width+24*Scale,33*Scale);
+            DrawText(Mode->SoundCaption,White,X,Canvas->SizeY-128*Scale,GEngine->GetMediumFont(),Scale);
+        }
+    }
     if (Mode->Study && Data) {
         const auto& Study=*Mode->Study;
         const auto& Pose=Study.Pose;

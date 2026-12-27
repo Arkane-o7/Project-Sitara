@@ -142,12 +142,21 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     renderer.clear(false,true,false)
     renderer.render(near,camera)
   }
+  const eye=new T.Vector3(),axis=new T.Vector3()
+  function sound(f:Snapshot){
+    if(!model || cameras.mode==='map')return
+    eye.copy(camera.position).sub(landscape.position)
+    axis.set(1,0,0).applyQuaternion(camera.quaternion)
+    const cabin=['seat','left','right'].includes(cameras.mode)
+    return model.effects.listen(f,[eye.x,-eye.z,eye.y],[axis.x,-axis.z,axis.y],
+      cabin?(f.access.sealed?2:1):0)
+  }
   function position(id:string){return model?.m.objects.get(id)?.getWorldPosition(new T.Vector3()).toArray()}
   function connector(id:string,key:string){
     if(!model)return
     const part=model.m.parts.get(id)!
     return model.m.objects.get(id)!.localToWorld(local(part.sockets[key]).sub(local(part.pivot_enu))).toArray()
   }
-  return {renderer,backend,enter,draw,set,cameras,position,connector,plume:()=>model?.effects.report(),blueprint:()=>model!.blueprint,cabin:()=>model?.cabin.report()}
+  return {renderer,backend,enter,draw,set,sound,cameras,position,connector,plume:()=>model?.effects.report(),blueprint:()=>model!.blueprint,cabin:()=>model?.cabin.report()}
 }
 export type World=Awaited<ReturnType<typeof openWorld>>

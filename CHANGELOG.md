@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Launch and cabin audio now follow release, distance, wind, propulsion and crew actions. Added independent levels, mute, mono, quiet and captions on both clients. [Review](documentation/m1-sound.md).
+
 - Added the J camera, moving vent cloud, four water banks, rising side clouds and pressure-dependent jets on both clients. Verified that Unreal relinks changes to the native library. [Review](documentation/m1-plume.md).
 
 - Added separate crew, service and lower lead motion, a hold interlock and three virtual close views. Kept earlier browser recordings when saving across a model change. [Review](documentation/m1-services.md).

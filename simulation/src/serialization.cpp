@@ -1,4 +1,5 @@
 #include "session.hpp"
+#include "sitara/audio.h"
 #include <charconv>
 #include <stdexcept>
 
@@ -136,6 +137,39 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     const auto point=site.up*(data::radius+data::deck+8.);
     j.put("padWind",site.local(windAt(point,f.world(),f.options.wind)));
     j.put("padSound",atmosphere(data::deck+8.,f.options.atmosphere).sound);
+    // A short-lived local mechanism cue. Looking back through the real
+    // event stream also reconstructs the last contact after loading a save.
+    double contact=-1;
+    unsigned cue=SI_CUE_NONE;
+    for (auto it=f.events.rbegin();it!=f.events.rend() && f.tick-it->tick<ticks(1.5);++it) {
+        const std::string_view e=it->key;
+        if (e=="belt-secured" || e=="belt-released") cue=SI_CUE_BELT;
+        else if (e=="hatch-sealed" || e=="inner-latched" || e=="outer-clear" || e=="hatch-open") cue=SI_CUE_HATCH;
+        else if (e=="cabin-ready" || e=="hold" || e=="resume") cue=SI_CUE_RELAY;
+        else if (e=="solid-cutoff" || e=="core-cutoff" || e=="upper-cutoff" ||
+                 e=="early-cutoff" || e=="service-cutoff") cue=SI_CUE_STAGE;
+        else continue;
+        contact=seconds(it->tick);
+        break;
+    }
+    j.put("soundCue",cue); j.put("soundTime",contact);
+    j.put("windSetting",f.options.wind);
+    j.put("airSetting",f.options.atmosphere);
+    // Compact, bounded knots: ticks from release, centimetres ENU, newtons,
+    // grams/second. Include the exact present endpoint between 4 Hz samples.
+    j.key("soundPath"); s+='[';
+    auto acoustic=[&](const AcousticSample& sample) {
+        if (s.back()!='[') s+=',';
+        j.value(sample.age);
+        for (double v:{sample.source.x*100,sample.source.y*100,sample.source.z*100,
+                       sample.thrust,sample.flow*1000}) {
+            s+=',';j.value(std::llround(v));
+        }
+    };
+    for (const auto& sample:state.soundPath) acoustic(sample);
+    if (!f.grounded() && (f.tick-f.launched)%5!=0 && r.air.rho>0 && r.air.sound>0)
+        acoustic(AcousticSample::from(f,r));
+    s+=']';
     j.put("wind",r.wind); j.put("rho",r.air.rho); j.put("pressure",r.air.pressure);
     j.optional("temperature",r.air.kelvin>0,r.air.kelvin);
     j.optional("sound",r.air.sound>0,r.air.sound);

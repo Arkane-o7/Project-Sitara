@@ -13,6 +13,7 @@ class UProceduralMeshComponent;
 class UStaticMeshComponent;
 class UCanvasRenderTarget2D;
 class UPointLightComponent;
+class USitaraSound;
 struct si_session;
 struct FSitaraStudy;
 struct FSitaraPlume;
@@ -39,6 +40,11 @@ public:
     int32 ServiceView() const { return !bShowRig && !bOnFoot && !bInCabin && View>=3 ? View-2 : 0; }
     TSharedPtr<FSitaraStudy> Study;
     bool InStudy() const;
+    bool bMuted=false, bCaptions=true, bMixOpen=false;
+    int32 MixRow=0;
+    double Levels[10]={.74,1.,1.,.84,1.,.82,.88,0.,0.,0.};
+    FString SoundCaption;
+    bool HasAudio() const;
 
 private:
     friend struct FSitaraStudy;
@@ -65,6 +71,12 @@ private:
     TSharedPtr<FSitaraPlume> Plume;
     bool LoadPlume();
     void UpdatePlume(const FVector& Eye,const FVector& Pad,const FQuat& Attitude);
+    UPROPERTY() TObjectPtr<USitaraSound> Speaker;
+    bool bSoundProof=false;
+    void StartAudio();
+    void UpdateAudio(const FVector& Eye,const FVector& Pad);
+    void SoundProof();
+    bool MixInput(APlayerController* PC);
     bool bLaunchProof=false;
     void LaunchProof();
     UPROPERTY() TMap<FString,TObjectPtr<UProceduralMeshComponent>> Meshes;

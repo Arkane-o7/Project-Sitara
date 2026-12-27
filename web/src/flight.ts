@@ -2,6 +2,7 @@ import './flight.css'
 import './study.css'
 import type {Study} from './study'
 import {Pilot, type Command} from './pilot'
+import {sound} from './sound'
 import {openWorld} from './world'
 import {type CameraName,serviceView} from './cameras'
 import {instruments,label,task,time} from './telemetry'
@@ -56,6 +57,7 @@ function saveLocal(key:string,record:string) {
 
 async function start(){
   const [world]=await Promise.all([openWorld(canvas),pilot.run('read')])
+  const audio=sound(options,notice)
   const cameraNames=Array.from(camera.options,x=>x.value as CameraName)
   const driver=pilot.native?'Native core · Development':'WebAssembly'
   let onTitle=true,display=true,elapsed=0,fraction=0,manualTicks=0,busy=false,beginning=false
@@ -133,7 +135,7 @@ async function start(){
     const event=Array.from(pilot.events).reverse().find(e=>e.kind!=='rate-requested'&&e.kind!=='paused'&&e.kind!=='resumed')
     text('#cue',event && f.world-Number(event.tick)/20<15?label(event):'')
   }
-  pilot.onchange=(_,seek)=>{if(seek){fraction=manualTicks=0}refresh()}
+  pilot.onchange=(_,seek)=>{if(seek){fraction=manualTicks=0;audio.reset()}refresh()}
   function setCamera(name:CameraName) {
     foot.stop()
     camera.value=name
@@ -144,6 +146,7 @@ async function start(){
     if(pilot.state.met>60 && serviceView(world.cameras.mode))setCamera('director')
     if(pilot.state.boarded && world.cameras.mode==='walk') setCamera(pilot.state.access.manual?'seat':'director')
     world.draw(pilot.state,onTitle,elapsed,inspecting)
+    if(!onTitle)audio.send(inspecting?undefined:world.sound(pilot.state))
     if(inspecting)study?.draw(pilot.state)
     if(!onTitle && world.cameras.mode!==camera.value) {
       camera.value=world.cameras.mode
@@ -153,6 +156,7 @@ async function start(){
   async function begin(record?:string|null){
     if(beginning)return
     beginning=true
+    void audio.enable()
     try{
       text('#loading','Preparing Sriharikota…')
       $('#loading').hidden=false
@@ -194,11 +198,20 @@ async function start(){
     body.append(node)
   }
   const close=()=>{drawer.close();if(!onTitle)canvas.focus()}
+  function mix(){
+    open('Sound')
+    audio.panel(body)
+    paragraph('Listen at 1× or slower. The map and inspection views are silent. The clock keeps running while this panel is open.')
+    option('Return to flight',close)
+    drawer.scrollTop=0
+    $('#close').focus()
+  }
   function menu(){
     open('Flight menu')
     paragraph('Gaganyaan · '+driver+' · '+world.backend+' · '+(low?'Low':'High'))
     paragraph('The clock keeps its current setting while this menu is open. Use Space to pause before opening it.')
     option('Return to flight',close)
+    option('Sound and captions · F7',mix)
     option('Save on this device',()=>queue(async()=>{
       const {save}=await pilot.run('save')
       if(!save)throw Error('Unable to save this flight')
@@ -228,7 +241,7 @@ async function start(){
     paragraph('On the crew arm use O to open the covers, F to enter and B to secure your belt. O closes the covers. X shows the seat or exterior, Q selects a crew member and Z cycles the two windows. The cabin layout and mechanisms are illustrative.')
     paragraph('Use I for live inspection. Select a stage or press A/D, then 1–5 to change view. W/S moves the plane, X/Y/Z snaps, F flips it and Shift + arrows tilts it. Press Q to choose a layer, G to filter it and I to return. The mission clock keeps its current setting.')
     paragraph('J looks across the launch table. G cycles three virtual views of the crew bridge, cryogenic arm and ground leads until T+60. The arm sequence, release times and lower cable returns are illustrative. Crew and service arms must both clear before ignition.')
-    paragraph('Space pauses the world. H holds or releases the count. C changes cameras. Drag or use the arrow keys to orbit. Use + or − to zoom, Home to reset, L for the log and U to hide or show the display. Escape opens the menu.')
+    paragraph('M mutes the sound. F7 opens the mix and captions. Space pauses the world. H holds or releases the count. C changes cameras. Drag or use the arrow keys to orbit. Use + or − to zoom, Home to reset, L for the log and U to hide or show the display. Escape opens the menu.')
     paragraph('The clock and flight dynamics run at 20 Hz. Time acceleration slows near critical events. A full engine-off turn with both apsides between 380 and 420 km is required for this rehearsal.')
     paragraph('Earth imagery by NASA Earth Observatory, Reto Stöckli, Robert Simmon and the Black Marble team. Contains modified Copernicus Sentinel data 2026. Cloud patterns and illumination are illustrative. Independent project with no agency endorsement.')
     for (const [path,title] of [['/sources.json','Reference register'],['/credits.csv','Asset credits'],['/three-LICENSE.txt','Three.js license']]){
@@ -309,7 +322,14 @@ async function start(){
   camera.onchange=()=>{setCamera(camera.value as CameraName);canvas.focus()}
   rate.onchange=()=>{act('rate',Number(rate.value));canvas.focus()}
   addEventListener('keydown',e=>{
+    if(!onTitle && !inspecting && e.key==='F7' && !e.repeat){
+      e.preventDefault()
+      if(drawer.open && $('#headline').textContent==='Sound')close()
+      else mix()
+      return
+    }
     if(drawer.open || onTitle)return
+    if(!e.repeat && e.key.toLowerCase()==='m'){audio.toggle();return}
     if(inspecting){study?.key(e);return}
     if(e.repeat)return
     const key=e.key.toLowerCase()
@@ -343,7 +363,7 @@ async function start(){
     previous=performance.now()
     if(document.hidden && !onTitle && !pilot.state.paused && !manual)pause()
   })
-  addEventListener('pagehide',()=>pilot.close(),{once:true})
+  addEventListener('pagehide',()=>{audio.close();pilot.close()},{once:true})
   text('#build',driver+' · '+world.backend)
   const lab=$<HTMLAnchorElement>('#explore')
   lab.href='/'+(low?'?quality=low':'')
@@ -389,6 +409,7 @@ async function start(){
   window.render_game_to_text=()=>JSON.stringify({
     state:pilot.state,backend:world.backend,driver,mode:onTitle?'title':world.cameras.mode,
     study:inspecting?study?.report():null,plume:options.has("probe")?world.plume():undefined,
+    audio:options.has('probe')?audio.report():undefined,
     memory:options.has('probe')?world.renderer.info.memory:undefined,
     basis:'ECI metres with north +Z. Render positions are east, up, south relative to the active mass centre.',
     resolution:[canvas.width,canvas.height],cm:world.position('CM'),west:world.position('HS.1'),

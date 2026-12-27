@@ -7,7 +7,7 @@ public class Sitara : ModuleRules
     public Sitara(ReadOnlyTargetRules Target) : base(Target)
     {
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
-        PublicDependencyModuleNames.AddRange(new [] { "Core", "CoreUObject", "Engine", "InputCore" });
+        PublicDependencyModuleNames.AddRange(new [] { "Core", "CoreUObject", "Engine", "InputCore", "AudioMixer" });
         PrivateDependencyModuleNames.AddRange(new [] { "Json", "ProceduralMeshComponent", "SlateCore", "Slate", "ApplicationCore" });
 
         string Root = Path.GetFullPath(Path.Combine(ModuleDirectory, "..", "..", ".."));

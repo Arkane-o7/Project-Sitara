@@ -1,0 +1,155 @@
+import receiver from './receiver.mjs?worker&url'
+import {fields,defaults} from './acoustics'
+
+export function caption(p:Float64Array) {
+  if(p[1]>1)return 'Time accelerated · Sound suspended'
+  if(p[4]){
+    if(p[8] && p[0]-p[7]<1)return ['', 'Restraint clicks', 'Hatch latch moves', 'Relay clicks', 'Engine cutoff · Structure settles'][p[8]]
+    if(p[6]>.6)return 'Airflow rattles the cabin'
+    return p[5]?'Vibration through the seat':'Ventilation and breathing'
+  }
+  if (p[14]>=0 && p[2]<p[14])return 'Ignition seen · Sound in '+(p[14]-p[2]).toFixed(1)+' s'
+  if (p[14]>=0 && p[2]<p[14]+1.5)return 'Ignition reaches microphone  +'+p[14].toFixed(2)+' s'
+  if(p[17]>.001)return 'Engine rumble'
+  if(p[10]>.015 && p[2]<0)return 'Venting · Wind across the pad'
+  return ''
+}
+
+export function sound(options:URLSearchParams,notice:(message:string)=>void){
+  const meter=options.has('probe')&&options.has('meter')
+  const isolate=meter&&options.has('isolated')
+  const settings=[...defaults]
+  const key='sitara.mix.1'
+  let captions=true,muted=false
+  try {
+    const item=JSON.parse(localStorage.getItem(key)??'null')
+    if(item && Array.isArray(item.mix) && item.mix.length===settings.length &&
+        item.mix.every((v:number)=>Number.isFinite(v)&&v>=0&&v<=1)) {
+      settings.splice(0,settings.length,...item.mix)
+      captions=item.captions!==false;muted=!!item.muted
+    }
+  }catch{/* Settings are optional in private windows. */}
+  if(options.has('mute'))muted=true
+  const label=document.querySelector<HTMLElement>('#caption')!
+  const announce=document.querySelector<HTMLElement>('#announce')!
+  const previous=new Float64Array(fields+defaults.length)
+  const next=new Float64Array(previous.length)
+  let context:AudioContext|undefined, node:AudioWorkletNode|undefined
+  let starting=false,seek=true,ready=false,problem='',rate=0,stats:unknown
+  const fail=()=>{
+    problem='Audio unavailable. Captions remain available in Sound.'
+    notice(problem)
+    node?.disconnect()
+    node=undefined
+    ready=false
+    void context?.close().catch(()=>{})
+    context=undefined
+  }
+  async function enable(){
+    if(starting)return
+    starting=true
+    try{
+      context??=new AudioContext({latencyHint:'interactive'})
+      if(context.state!=='running')await context.resume()
+      if(node)return
+      const [,module]=await Promise.all([
+        context.audioWorklet.addModule(receiver),
+        fetch('/mixer.wasm').then(async r=>{
+          if(!r.ok)throw Error('Mixer missing')
+          return WebAssembly.compile(await r.arrayBuffer())
+        })
+      ])
+      node=new AudioWorkletNode(context,'sitara-receiver',{
+        numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],
+        processorOptions:{module,meter}
+      })
+      node.port.onmessage=({data})=>{
+        if(data.ready){ready=true;rate=data.rate}
+        if(data.meter)stats=data.meter
+      }
+      node.onprocessorerror=fail
+      node.connect(context.destination)
+      problem=''
+      seek=true
+    }catch{fail()}
+    finally{starting=false}
+  }
+  function save(){
+    try{localStorage.setItem(key,JSON.stringify({mix:settings,muted,captions}))}catch{}
+  }
+  function toggle(){
+    muted=!muted
+    if(!muted)void enable()
+    save()
+    notice(muted?'Muted · M to unmute':'Sound on · F7 to adjust')
+  }
+  function send(p?:Float64Array){
+    const quiet=muted || settings[0]===0
+    let title=captions&&p?caption(p):''
+    if(quiet)title=title?'Muted · '+title:'Muted'
+    if(label.textContent!==title){
+      label.textContent=title;label.hidden=!title
+      const description=title.replace(/Sound in .+ s$/,'Waiting for sound')
+      if(announce.textContent!==description)announce.textContent=description
+    }
+    if(p)next.set(p)
+    else next.fill(0)
+    next.set(settings,fields)
+    if(muted || !p || document.hidden)next[fields]=0
+    if(isolate && p && p[0]<68){next[10]=0;next[fields+6]=0}
+    let changed=seek
+    for(let i=0;i<next.length && !changed;i++)changed=next[i]!==previous[i]
+    if(changed) {
+      previous.set(next)
+      if(node){node.port.postMessage({params:next,seek});seek=false}
+    }
+  }
+  const panel=(parent:HTMLElement)=>{
+    const summary=document.createElement('p')
+    summary.textContent=problem||(ready?'Stereo output · '+(rate/1000)+' kHz':'Connecting audio…')
+    parent.append(summary)
+    const control=(name:string,checked:boolean,action:(on:boolean)=>void)=>{
+      const line=document.createElement('label')
+      const input=document.createElement('input')
+      line.className='level'
+      line.append(name,input)
+      input.type='checkbox'
+      input.checked=checked
+      input.onchange=()=>{action(input.checked);save()}
+      parent.append(line)
+    }
+    control('Mute',muted,v=>{muted=v;if(!v)void enable()})
+    const groups=['Master','Airborne','Structure','Breathing','','','Ambience']
+    groups.forEach((name,i)=>{
+      if(!name)return
+      const line=document.createElement('label')
+      const input=document.createElement('input')
+      const number=document.createElement('output')
+      line.className='level'
+      input.type='range'
+      input.min='0';input.max='100';input.step='1'
+      input.value=String(Math.round(100*settings[i]))
+      input.setAttribute('aria-label',name)
+      number.textContent=input.value+'%'
+      input.oninput=()=>{
+        settings[i]=input.valueAsNumber/100
+        number.textContent=input.value+'%'
+        save()
+      }
+      line.append(name,input,number)
+      parent.append(line)
+    })
+    control('Quiet mix',!!settings[8],v=>settings[8]=+v)
+    control('Mono',!!settings[9],v=>settings[9]=+v)
+    control('Sound captions',captions,v=>captions=v)
+    if(problem) {
+      const retry=document.createElement('button')
+      retry.textContent='Retry audio'
+      retry.onclick=()=>{void enable()}
+      parent.append(retry)
+    }
+  }
+  return {enable,toggle,panel,send,reset:()=>{seek=true},
+    report:()=>({ready,problem,rate,muted,captions,mix:settings,stats,pose:Array.from(previous.slice(0,fields))}),
+    close:()=>{node?.disconnect();void context?.close()}}
+}

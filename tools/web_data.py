@@ -19,7 +19,7 @@ public=root/"build/web-data"
 asset_bytes = sum(path.stat().st_size for path in (root/"build/assets").glob("*.glb"))
 check_space(public, extra=asset_bytes + 100_000_000)
 public.mkdir(parents=True,exist_ok=True)
-for name in ("pilot.mjs","pilot.wasm","section.mjs","section.wasm","effects.mjs","effects.wasm","wasm-notices.txt"):
+for name in ("pilot.mjs","pilot.wasm","section.mjs","section.wasm","effects.mjs","effects.wasm","mixer.wasm","wasm-notices.txt"):
     src=root/"build/wasm"/name
     if args.bridge_only and name.startswith('pilot.'):
         (public/name).unlink(missing_ok=True)

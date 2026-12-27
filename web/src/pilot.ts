@@ -17,6 +17,7 @@ export interface Snapshot extends Rigid {
   frame:'ECI-epoch';radius:number;rotation:number;site:Quat;origin:V3
   sun:V3;sunAU:number;sunlit:boolean
   cloudDeck:V3;padWind:V3;padSound:number;wind:V3;rho:number;pressure:number;temperature:number|null;sound:number|null
+  windSetting:number;airSetting:number;soundCue:number;soundTime:number;soundPath:number[]
   attached:number;com:V3;inertia:V3;mass:number;relative:V3;thrust:number;firing:number
   altitude:number;speed:number;vertical:number;elevation:number;proper:number;dynamic:number
   mach:number|null;peakQ:number;peakG:number;peakTick:string|null;energy:number;eccentricity:number
@@ -62,7 +63,7 @@ export class Pilot {
       })
       const seek=/^(reset|restore|branch)\b/.test(text) && !reply.result
       if(seek)this.events=[]
-      if(reply.state.schema!==1 || reply.state.padWind?.length!==3 || !Number.isFinite(reply.state.padSound) || !Number.isFinite(reply.state.umbilical) || !Number.isFinite(reply.state.plug) || reply.state.frame!=='ECI-epoch' ||
+      if(reply.state.schema!==1 || !Array.isArray(reply.state.soundPath) || reply.state.padWind?.length!==3 || !Number.isFinite(reply.state.padSound) || !Number.isFinite(reply.state.umbilical) || !Number.isFinite(reply.state.plug) || reply.state.frame!=='ECI-epoch' ||
          this.events.length+reply.events.length!==reply.state.events) throw Error('Incompatible flight data or missing event')
       this.state=reply.state
       this.events.push(...reply.events)

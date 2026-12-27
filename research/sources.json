@@ -700,5 +700,50 @@
     "supports": "Water spray transverse to the exhaust as one method of reducing the initial pressure wave.",
     "limit": "Generic mechanism. No transfer of Shuttle flow rates or equipment to SHAR.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G44",
+    "publisher": "NASA Glenn",
+    "title": "Speed of Sound",
+    "url": "https://www.grc.nasa.gov/www/k-12/VirtualAero/BottleRocket/airplane/sound.html",
+    "supports": "Dry-gas sound speed proportional to the square root of absolute temperature.",
+    "limit": "Small disturbances. Does not model near-field launch shocks or wind shear.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G45",
+    "publisher": "NASA",
+    "title": "Modifications to the NASA SP-8072 distributed source method II",
+    "url": "https://ntrs.nasa.gov/api/citations/20090023640/downloads/20090023640.pdf?attachment=true#page=1",
+    "supports": "Dependence of launch noise on exhaust power and the location of source regions.",
+    "limit": "US launch acoustics reference. No acoustic efficiency adopted for HLVM3.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G46",
+    "publisher": "Gee et al.",
+    "title": "SLS far-field measurements of Artemis I · 2023",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/36858987/",
+    "supports": "Trench-related ignition directivity and low-frequency dominance over 1.5 to 5.2 km.",
+    "limit": "Indexed paper abstract. Measurement system and vehicle differ. No SHAR levels or exact spectral peak inferred.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G47",
+    "publisher": "NASA NTRS",
+    "title": "Plume-generated near-field acoustics during liftoff of Artemis I",
+    "url": "https://ntrs.nasa.gov/citations/20250005743",
+    "supports": "Tower sensors show a broader range of peak frequencies than the far field.",
+    "limit": "Qualitative comparison only. Vehicle and geometry specific.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G48",
+    "publisher": "NASA NTRS",
+    "title": "Development of acoustic mufflers for cabin noise reduction in Orion spacecraft",
+    "url": "https://ntrs.nasa.gov/citations/20210013754",
+    "supports": "Cabin ventilation as an audible steady source, with a distinct aerodynamic contribution during ascent.",
+    "limit": "Orion hardware. Gaganyaan ventilation design and frequency response not established.",
+    "reviewed": "2026-12-27"
   }
 ]

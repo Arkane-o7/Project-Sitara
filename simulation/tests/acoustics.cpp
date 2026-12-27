@@ -1,0 +1,85 @@
+#include "sitara/audio.h"
+#include <cstdio>
+#include <cmath>
+#include <cstdlib>
+#include <limits>
+
+#define TEST(c) do { if(!(c)) {std::fprintf(stderr,"Line %d: %s\n",__LINE__,#c); std::exit(1);} } while(0)
+
+int main(){
+    // Known travel time in a homogeneous translating medium. The transverse
+    // component matters even when the along-ray projection is zero.
+    TEST(std::abs(si_wave_time(1700,0,0,340,0,0,0)-5)<1e-12);
+    TEST(std::abs(si_wave_time(1700,0,0,340,10,0,0)-170./35.)<1e-12);
+    TEST(std::abs(si_wave_time(-1700,0,0,340,10,0,0)-170./33.)<1e-12);
+    TEST(std::abs(si_wave_time(1700,0,0,340,0,10,0)-1700/std::sqrt(340.*340.-100))<1e-12);
+    TEST(si_wave_time(1700,0,0,0,0,0,0)<0);
+    double in[SI_EAR_INPUT]{}, pose[SI_MIX_SIZE]{};
+    in[SI_E_TIME]=60;
+    in[SI_E_RATE]=1;
+    in[SI_E_SEED]=101;
+    in[SI_E_AIR]=1;
+    in[SI_E_RIGHT]=1;
+    in[SI_E_MET]=-1;
+    in[SI_E_EYE]=-1630;
+    in[SI_E_EYE+1]=-715;
+    in[SI_E_EYE+2]=-4;
+    in[SI_E_SWITCH]=-1;
+    auto check=[&](int samples=0){
+        TEST(si_listen(in,samples,pose)==1);
+        for(double v:pose) TEST(std::isfinite(v));
+    };
+    check();
+    TEST(pose[SI_S_VENT]>0 && !pose[SI_S_BLAST] && !pose[SI_S_JET]);
+    in[SI_E_MET]=0;
+    double* row=in+SI_E_PATH;
+    row[4]=10000000;row[5]=4000000;
+    check(1);
+    const double lag=pose[SI_S_DELAY];
+    TEST(lag>5.22 && lag<5.24);
+    TEST(!pose[SI_S_JET] && pose[SI_S_BLAST]>0 && pose[SI_S_PAN]>0);
+    in[SI_E_WIND]=8;
+    check(1);
+    TEST(pose[SI_S_DELAY]<lag);
+    in[SI_E_WIND]=0;
+    in[SI_E_EYE]=3.53;in[SI_E_EYE+1]=7.63;in[SI_E_EYE+2]=41.7;
+    check(1);
+    TEST(pose[SI_S_DELAY]>.124 && pose[SI_S_DELAY]<.126);
+    TEST(pose[SI_S_PAN]<0);
+    in[SI_E_EYE]=0;in[SI_E_EYE+1]=0;in[SI_E_EYE+2]=0;
+    // Constant receding source along the launch plane. Sound heard at 1s
+    // is from x = v * c/(v+c), not the current x or the pad.
+    in[SI_E_MET]=1;in[SI_E_TIME]=61;
+    for(int i=1;i<=4;i++) {
+        row[i*6]=i*5;row[i*6+1]=2500*i;row[i*6+4]=row[4];row[i*6+5]=row[5];
+    }
+    check(5);
+    TEST(pose[SI_S_JET]>0 && std::abs(pose[SI_S_EMIT]-340.2/440.2)<.0003);
+    TEST(std::abs(pose[SI_S_RANGE]-77.29)<.1);
+    TEST(pose[SI_S_JET_PAN]>.98);
+    // Occlusion by SHAR lift shaft.
+    in[SI_E_EYE+1]=-40;
+    check(5);
+    const double clear=pose[SI_S_BLAST];
+    in[SI_E_EYE+1]=40;
+    check(5);
+    TEST(pose[SI_S_BLAST] < .7*clear);
+    in[SI_E_EYE+1]=0;
+    in[SI_E_EYE+2]=400000;
+    in[SI_E_THRUST]=80000;
+    check(5);
+    TEST(!pose[SI_S_BLAST] && !pose[SI_S_JET] && !pose[SI_S_BREEZE] && !pose[SI_S_VENT]);
+    TEST(!pose[SI_S_STRUCTURE]);
+    in[SI_E_CABIN]=2;
+    check(5);
+    TEST(pose[SI_S_STRUCTURE]>0 && pose[SI_S_CABIN]);
+    in[SI_E_CABIN]=0;
+    in[SI_E_EYE+2]=0;
+    in[SI_E_AIR]=0;
+    check(5);
+    TEST(!pose[SI_S_BLAST] && !pose[SI_S_JET] && !pose[SI_S_BREEZE] && !pose[SI_S_VENT]);
+    TEST(!si_listen(in,SI_E_KNOTS+1,pose));
+    in[SI_E_TIME]=std::numeric_limits<double>::quiet_NaN();
+    TEST(!si_listen(in,5,pose));
+    std::printf("Wind, remote, tower, receding emitter, screening, vacuum and cabin passed. Still-air remote %.6f s\n",lag);
+}

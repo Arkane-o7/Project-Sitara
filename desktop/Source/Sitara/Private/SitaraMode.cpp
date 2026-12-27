@@ -1,5 +1,6 @@
 #include "SitaraMode.h"
 #include "Study.h"
+#include "SitaraSound.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Components/DirectionalLightComponent.h"
@@ -82,6 +83,7 @@ void ASitaraMode::StartPlay()
     PC->SetInputMode(FInputModeGameOnly());
     bLow=FParse::Param(FCommandLine::Get(),TEXT("SitaraLow"));
     bStudyProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraInspectTest"));
+    bSoundProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraSoundTest"));
     bLaunchProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraLaunchTest"));
     bProbe=FParse::Param(FCommandLine::Get(),TEXT("SitaraProbe"));
     bKeys=FParse::Param(FCommandLine::Get(),TEXT("SitaraKeys"));
@@ -121,8 +123,8 @@ void ASitaraMode::StartPlay()
         return;
     }
     // Illustrative work lights at the lift, landings, bridge and service equipment.
-    const float Levels[]={6.f,17.f,11.f,6.f,4.f,46.f,34.f};
-    for (float Level:Levels) {
+    const float LightLevels[]={6.f,17.f,11.f,6.f,4.f,46.f,34.f};
+    for (float Level:LightLevels) {
         auto* Lamp=NewObject<UPointLightComponent>(Display);
         Lamp->SetMobility(EComponentMobility::Movable);
         Lamp->SetIntensityUnits(ELightUnits::Candelas);
@@ -139,6 +141,7 @@ void ASitaraMode::StartPlay()
         si_close(Session); Session=nullptr;
         return;
     }
+    StartAudio();
     Sync();
     if (FParse::Param(FCommandLine::Get(),TEXT("SitaraStudy"))) ToggleStudy();
     Present();
@@ -191,6 +194,7 @@ void ASitaraMode::EndPlay(const EEndPlayReason::Type Reason)
 {
     Study.Reset();
     Plume.Reset();
+    if (Speaker) Speaker->Stop();
     si_close(Session);
     Session=nullptr;
     Super::EndPlay(Reason);
@@ -324,12 +328,14 @@ void ASitaraMode::Present()
     Camera->GetCameraComponent()->SetFieldOfView(static_cast<float>(Fov));
     Camera->SetActorLocationAndRotation(Eye,FRotationMatrix::MakeFromXZ(Aim-Eye,Horizon).Rotator());
     UpdatePlume(Eye,Pad,Attitude);
+    UpdateAudio(Eye,Pad);
 }
 
 void ASitaraMode::Input(float Seconds)
 {
     auto* PC=GetWorld()->GetFirstPlayerController();
     if (!PC) return;
+    if (MixInput(PC)) return;
     if (PC->WasInputKeyJustPressed(EKeys::I) || PC->WasInputKeyJustPressed(EKeys::Gamepad_Special_Left)) {
         ToggleStudy();
         if (!Study) return;
@@ -401,6 +407,7 @@ void ASitaraMode::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     if (!Session || !State) return;
+    if (bSoundProof) { SoundProof(); return; }
     if (bLaunchProof) { LaunchProof(); return; }
     if (bProbe) { Probe(); return; }
     if (bSurvey) { Survey(); return; }
@@ -521,7 +528,10 @@ void ASitaraMode::ExerciseControls()
     }
     const FKey Keys[]={EKeys::Enter,EKeys::Enter,EKeys::Enter,EKeys::H,EKeys::Three,
                        EKeys::C,EKeys::SpaceBar,EKeys::C,EKeys::SpaceBar,EKeys::H,EKeys::C,
-                       EKeys::G,EKeys::G,EKeys::G,EKeys::G,EKeys::J,EKeys::J};
+                       EKeys::G,EKeys::G,EKeys::G,EKeys::G,EKeys::J,EKeys::J,
+                       EKeys::M,EKeys::M,EKeys::F7,EKeys::Left,EKeys::Right,EKeys::Up,
+                       EKeys::Enter,EKeys::Right,EKeys::Up,EKeys::Enter,EKeys::Up,EKeys::Left,
+                       EKeys::SpaceBar,EKeys::F7,EKeys::SpaceBar};
     const int Frame=ProbeFrame++ - 12;
     if (Frame<0) return;
     const int Index=Frame/10, Step=Frame%10;
@@ -537,7 +547,9 @@ void ASitaraMode::ExerciseControls()
     }
     if (Step==8) {
         UE_LOG(LogTemp,Display,TEXT("SITARA key=%d view=%d snapshot=%s"),Index,View,*Read(Session,SI_SNAPSHOT));
-        if (Index==0 || Index==5 || Index==7) {
+        if (Index>=17) UE_LOG(LogTemp,Display,TEXT("SITARA mix=%d mute=%d menu=%d row=%d caption=%d gain=%.2f quiet=%.0f mono=%.0f"),
+            Index,bMuted,bMixOpen,MixRow,bCaptions,Levels[0],Levels[8],Levels[9]);
+        if (Index==0 || Index==5 || Index==7 || Index==29) {
             const FString File=FPaths::ProjectSavedDir()/TEXT("Screenshots")/FString::Printf(TEXT("input-%02d.png"),Index);
             IFileManager::Get().MakeDirectory(*FPaths::GetPath(File),true);
             FScreenshotRequest::RequestScreenshot(File,false,false);

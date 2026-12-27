@@ -5,6 +5,8 @@ SLP,6,Access tower and mount,blender/pad.py,Sitara,Original project work,,2026-1
 MOUNT,2,Suppression manifolds and deck ducts,blender/suppression.py,Sitara,Original project work,,2026-12-27,Estimated geometry and counts after G17 and G38. Hidden routes illustrative,Sitara,All,development
 FX.mist,1,Optical depth and lighting atlas,tools/mist.cpp,Sitara,Original project work,,2026-12-27,Integrated 3D noise and analytic masks for the shared plume renderer,Sitara,All,development
 FX.plume,1,Launch plume and service vapour,simulation/src/plume.cpp,Sitara,Original project work,,2026-12-27,Original parcel model visually compared with G17 G38 G39 and informed by G42 G43,Sitara,All,development
+SND.ear,1,Rotating launch-frame receiver and propagation,simulation/src/acoustics.cpp,Sitara,Original project work,,2026-12-27,Estimated propagation and occlusion informed by G42. No field recordings,Sitara,All,development
+SND.launch,1,Procedural outdoor and cabin synthesis,simulation/src/mixer.cpp,Sitara,Original project work,,2026-12-27,Seeded noise and analytic resonances. No sampled voices or broadcast audio,Sitara,All,development
 UMB,1,Three service arms and vehicle receivers,blender/connections.py,Sitara,Original project work,,2026-12-27,Illustrative reconstruction after G15 G17 G32 G33,Sitara,All,development
 T0,1,Booster checkout leads and receivers,blender/connections.py,Sitara,Original project work,,2026-12-27,Estimated circular connectors with idealised return after G15 G17 G33,Sitara,All,development
 LPS,3,Lightning protection and lighting towers,blender/lightning.py,Sitara,Original project work,,2026-12-27,Estimated G15 and G34 optical layout with 120 m steel proxy after G26 and G36,Sitara,All,development

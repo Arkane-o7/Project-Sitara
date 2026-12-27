@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M1 · Hear ignition arrive at the camera
+
+Q03, Q06, Q13, Q14, Q17, Q24, Q30, Q40. Two 15-test suites, restored histories, irregular playback blocks and live Mac and browser callbacks passed. Remote arrival at world launch time 60 was 5.189750 s against 5.189745 s calculated on Mac. Updated mono after switching, early air arrival and caption placement. The mix is procedural and uncalibrated. [Verification](documentation/m1-sound.md).
+
 ## 2026-12-27 · M1 · Watch the table clear at liftoff
 
 Q02, Q03, Q06, Q09, Q10, Q11, Q13, Q14, Q15, Q34. J now looks across the launch table. Two withheld spray rows missed the film by 5.44 and 7.78 px at 864 px. Matched 20 sampled frames across both Mac and browser presets. Replay, wind, hold, geometry, inspection, cutoffs and archive re-linking passed. Launch acoustics are pending. [Verification](documentation/m1-plume.md).

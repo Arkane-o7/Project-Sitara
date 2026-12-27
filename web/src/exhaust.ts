@@ -4,7 +4,9 @@ import {local,type Assembly} from './assembly'
 import type {Frame} from './coordinates'
 import type {V3} from './pilot'
 
-interface Library {
+import {listener,type EarLibrary} from './acoustics'
+
+interface Library extends EarLibrary {
   HEAPF64:Float64Array
   HEAPF32:Float32Array
   _si_plume_new:()=>number
@@ -104,5 +106,5 @@ export async function exhaust(model:Assembly,low:boolean) {
   function report(){
     return {counts:Array.from({length:6},(_,i)=>lib._si_plume_count(handle,i)),lamp:light.intensity}
   }
-  return {plume,light,update,report}
+  return {plume,light,update,report,listen:listener(lib)}
 }

@@ -15,8 +15,18 @@ struct Command {
     std::uint32_t sequence{}, actor{}, target{}, action{};
     double value{};
 };
+// Samples in rotating launch ENU, retained in flight checkpoints so a seek
+// far from the pad can hear emissions made before the restored tick.
+struct AcousticSample {
+    Tick age;
+    Vec3 source;
+    double thrust,flow;
+    static AcousticSample from(const Flight& f,const Readings& r);
+};
 struct Live {
     Flight flight;
+    std::deque<AcousticSample> soundPath;
+    void sampleSound();
     Access access;
     std::uint32_t random{}, role{SI_PILOT}, crew{1}, authority{};
     double requested{1};
