@@ -133,7 +133,7 @@ void ASitaraMode::CloseReplay() {
     Azimuth=R.Azimuth;Elevation=R.Elevation;Zoom=R.Zoom;
     FlightZoom=R.FlightZoom;ServiceAzimuth=R.ServiceAzimuth;ServiceTilt=R.ServiceTilt;ServiceZoom=R.ServiceZoom;
     Globe=MoveTemp(R.OldGlobe);
-    SetReplayMouse(false);
+    SetReplayMouse(bRadio);
     bMixOpen=false;
     LastPanelTick=-1;
     EndNotice=0;

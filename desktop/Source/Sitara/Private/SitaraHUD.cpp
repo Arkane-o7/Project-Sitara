@@ -13,6 +13,7 @@ void ASitaraHUD::DrawHUD()
     if (Mode->Title) {DrawTitle(*Mode);return;}
     if (Mode->Files && Mode->State) {DrawFiles(*Mode);return;}
     if (Mode->bSystems && Mode->State) {DrawSystems(*Mode);return;}
+    if (Mode->bRadio && !Mode->Replay && !Mode->Study && Mode->State) {DrawRadio(*Mode);return;}
     if (!Mode->bShowHud) return;
     if (Mode->Replay && !Mode->Study && !Mode->bMixOpen) {
         if (Mode->Globe) DrawMap(*Mode);
@@ -74,6 +75,13 @@ void ASitaraHUD::DrawHUD()
             DrawRect(Panel,X,14*Scale,W*Scale,33*Scale);
             DrawText(Warn?TEXT("F4    ")+Alert:FString(TEXT("F4    Systems")),Warn?Amber:White,
                 X+12*Scale,22*Scale,GEngine->GetMediumFont(),Scale);
+            const auto Network=Data->GetObjectField(TEXT("network"));
+            if (Network->GetBoolField(TEXT("active"))) {
+                const bool Call=Network->GetStringField(TEXT("stage"))==TEXT("readback");
+                DrawRect(Panel,X-115*Scale,14*Scale,115*Scale,33*Scale);
+                DrawText(Call?TEXT("T    Reply"):TEXT("T    Radio"),Call?Amber:White,
+                    X-102*Scale,22*Scale,GEngine->GetMediumFont(),Scale);
+            }
         }
         if (Data->HasTypedField<EJson::Number>(TEXT("cutoff"))) {
             DrawRect(Panel,Canvas->SizeX-269*Scale,51*Scale,255*Scale,34*Scale);

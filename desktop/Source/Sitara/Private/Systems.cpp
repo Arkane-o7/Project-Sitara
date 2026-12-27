@@ -65,7 +65,7 @@ FString ASitaraMode::SystemAlert() const {
 }
 
 bool ASitaraMode::SystemsInput(APlayerController* PC) {
-    if (Title || Files || bMixOpen || Study || Globe || Replay || AtDesk() || bOnFoot || !State) return false;
+    if (Title || Files || bMixOpen || bRadio || Study || Globe || Replay || AtDesk() || bOnFoot || !State) return false;
     const auto Hit=[PC](FKey K){return PC->WasInputKeyJustPressed(K);};
     if (!bSystems) {
         if (!(Hit(EKeys::F4) || Hit(EKeys::Gamepad_DPad_Down))) return false;

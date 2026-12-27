@@ -217,7 +217,8 @@ bool ASitaraMode::Issue(uint32 Action,double Value)
     const bool Clock=Action==SI_RATE || Action==SI_PAUSE || Action==SI_RESUME;
     const bool Local=Action==SI_WALK || Action==SI_USE;
     const bool Range=Action==SI_ROLE || Action==SI_HOLD || Action==SI_RELEASE || Action==SI_COUNT ||
-        Action==SI_POLL || Action==SI_VEHICLE_REPORT || Action==SI_SCRUB;
+        Action==SI_POLL || Action==SI_VEHICLE_REPORT || Action==SI_SCRUB ||
+        Action==SI_CALL || Action==SI_CANCEL_CALL;
     const uint32 Sender=static_cast<uint32>(State->GetNumberField(TEXT("role")));
     const auto Code=si_send(Session,si_tick(Session),
         static_cast<uint32>(State->GetNumberField(TEXT("sequence")))+1,
@@ -465,12 +466,13 @@ void ASitaraMode::Input(float Seconds)
     if (SystemsInput(PC)) return;
     if (ReplayInput(PC,Seconds)) return;
     if (!Replay && FileInput(PC)) return;
+    if (RadioInput(PC)) return;
     if (MixInput(PC)) return;
     if (!Replay && !Study && !Globe && DeskInput(PC)) return;
     if (PC->WasInputKeyJustPressed(EKeys::I) || PC->WasInputKeyJustPressed(EKeys::Gamepad_Special_Left)) {
         ToggleStudy();
         if (!Study) {
-            if (Replay) SetReplayMouse(true);
+            if (Replay || bRadio) SetReplayMouse(true);
             return;
         }
     }

@@ -13,6 +13,7 @@
 #include "Misc/Paths.h"
 #include "UnrealClient.h"
 #include "sitara/audio.h"
+#include "sitara/api.h"
 #include <atomic>
 
 struct FSitaraControls {
@@ -160,7 +161,9 @@ void ASitaraMode::UpdateAudio(const FVector& Eye,const FVector& Pad) {
     const FVector Position=(Eye-Pad)*.01,Right=Camera->GetActorRightVector();
     P[SI_E_EYE]=Position.Y; P[SI_E_EYE+1]=Position.X; P[SI_E_EYE+2]=Position.Z;
     P[SI_E_RIGHT]=Right.Y; P[SI_E_RIGHT+1]=Right.X; P[SI_E_RIGHT+2]=Right.Z;
-    P[SI_E_CABIN]=bInCabin && !AtDesk() && !Study && !bShowRig ?
+    const bool AtRadio=bRadio && !Replay && !Study && !Title;
+    const bool GroundRadio=AtRadio && int(State->GetNumberField(TEXT("role")))==SI_COMMS;
+    P[SI_E_CABIN]=(AtRadio?!GroundRadio:bInCabin) && !AtDesk() && !Study && !bShowRig ?
         (State->GetObjectField(TEXT("access"))->GetBoolField(TEXT("sealed"))?2:1):0;
     P[SI_E_THRUST]=State->GetNumberField(TEXT("thrust"));
     P[SI_E_Q]=State->GetNumberField(TEXT("dynamic"));
@@ -173,7 +176,7 @@ void ASitaraMode::UpdateAudio(const FVector& Eye,const FVector& Pad) {
         return;
     }
     FMemory::Memcpy(Frame.Levels,Levels,sizeof(Levels));
-    if (bMuted || Study || Globe || bShowRig) Frame.Levels[SI_BUS_MASTER]=0;
+    if (bMuted || Study || Globe || bShowRig || GroundRadio) Frame.Levels[SI_BUS_MASTER]=0;
     if (Speaker && Speaker->Feed) {
         if (bSoundProof) {
             if (P[SI_E_TIME]<68.) S[SI_S_VENT]=0;
@@ -186,7 +189,7 @@ void ASitaraMode::UpdateAudio(const FVector& Eye,const FVector& Pad) {
         Speaker->Feed->Offer(Frame);
     }
     SoundCaption.Reset();
-    if (!bCaptions || Study || Globe || bShowRig) return;
+    if (!bCaptions || Study || Globe || bShowRig || GroundRadio) return;
     if (S[SI_S_RATE]>1.) SoundCaption=TEXT("Time accelerated   /   Sound suspended");
     else if (S[SI_S_CABIN]) {
         const TCHAR* Events[]={TEXT(""),TEXT("Restraint clicks"),TEXT("Hatch latch moves"),

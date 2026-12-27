@@ -34,6 +34,9 @@ ARC=[
 
 
 def plan(route):
+    if route=='radio':
+        from radio_console import steps
+        return steps(plan('visit'))
     if route=='systems':
         from systems import steps
         return steps(plan('visit'))
@@ -165,7 +168,10 @@ def check_controls(views,route,events):
     if route=='systems':
         from systems import verify
         verify(ui,s,events)
-    if route in ('visit','manual','watch','systems'):
+    if route=='radio':
+        from radio_console import verify
+        verify(ui,s,events)
+    if route in ('visit','manual','watch','systems','radio'):
         for label,zone in [('walk','mount'),('underpass','threshold'),('lift','lift'),
                            ('return','lift'),('ride','lift'),('landing','lift'),
                            ('bridge','arm'),('hatch','hatch'),('seat','seated')]:
@@ -176,7 +182,7 @@ def check_controls(views,route,events):
         assert s['lift']['access']==s['return']['access']
         assert s['sealed']['access']['restraints']==7 and s['sealed']['access']['sealed']
         assert s['seat']['access']['manual']
-        if route in ('visit','watch','systems'):
+        if route in ('visit','watch','systems','radio'):
             for label,camera in [('movingArm',3),('umbilical',4),('ignition',2),('departure',2),
                                  ('aero',0),('core',7),('separation',7),('escape',0),('module',0)]:
                 assert ui[label]['directed'] and ui[label]['view']==camera,(label,ui[label])

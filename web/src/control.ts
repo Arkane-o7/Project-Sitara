@@ -135,6 +135,7 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
     if(!deskRole(f.role)){leave();return false}
     if(!saved)enter()
     if(station!==f.role){station=f.role;confirm=false;graph.reset();focus()}
+    button('deskRadio').hidden=!f.network.active
     const r=f.range,p=r.packet,dir=station===2
     const pad=f.phase==='pad',count=f.phase==='countdown',held=f.hold,ground=pad||count
     const fresh=r.fresh,denied=r.approved!==r.answered,veto=r.veto

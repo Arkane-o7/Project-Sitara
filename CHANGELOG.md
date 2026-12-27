@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added the radio consoles and interrupted reply exercises in desktop and browser source. Packet and panel logic checked. Interactive verification pending. [Review](documentation/m2-radio-controls.md).
+
 - Added local quiet hours for the development launchers, builds, asset generators and flight benchmarks.
 
 - Implemented direct ground passes, delayed telemetry, interrupted calls and a crew readback in the native and WASM pilots. Checked contact and prediction against a separate trajectory calculation. [Review](documentation/m2-network.md).

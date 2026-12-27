@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Radio controls in source
+
+Q03, Q06, Q09, Q16, Q19, Q20, Q22, Q23, Q24, Q37 and Q40. The two clients have a ground desk and crew reply panel in source. The native reference trace and browser display logic passed 35 named states, including a queued restore and an interrupted call delivered 1687.35 s after recording. Verified button geometry, route and command rules with a standalone C++ check, type-checked the browser and enumerated all seven desktop plans. The 121-point controller flight, web interaction test, rendering, listening and packaging are deferred under local quiet hours. The existing build is unchanged. [Verification](documentation/m2-radio-controls.md).
+
 ## 2026-12-27 · Local quiet hours
 
 `python3 tests/quiet_hours.py` passed eight entry paths with subprocess creation blocked, automatic expiry and early cancellation. `python3 tools/quiet.py` confirmed the local hold. The timer stays in ignored .local storage. The capture schedule checks the timer before starting. No graphical sessions or heavy builds were used to test the hold. Live verification remains deferred.

@@ -121,7 +121,7 @@ After the native build, run `python3 tests/ascent.py build/native/ascent artifac
 
 For [three days of crew and system checks](documentation/m2-habitat.md), run `python3 tests/habitat.py build/native/pilot` with the native build. Use `tests/coast72.py` for independent trajectory, consumption, replay and cross-platform checks. The M1 and orbital systems builds have separate save identities. Preserve the original package for earlier flights.
 
-For the [communications and interrupted reply tests](documentation/m2-network.md), run `python3 tests/network.py build/native/pilot` and `python3 tests/radio_parity.py` after rebuilding both pilots. The command-line network exercise has its own flight recording identity.
+For the [communications and interrupted reply tests](documentation/m2-network.md), run `python3 tests/network.py build/native/pilot` and `python3 tests/radio_parity.py` after rebuilding both pilots. The command-line network exercise has its own flight recording identity. The [radio controls and test instructions](documentation/m2-radio-controls.md) are a development preview in source. The packaged systems build above predates the radio panel.
 
 ## Build the original vehicle and pad
 

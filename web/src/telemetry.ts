@@ -20,6 +20,10 @@ const labels:Record<string,string>={
   'service-start':'Circularization burn','service-cutoff':'Service engines off','coast-test':'Coast test started',
   'array-deploy':'Solar array deploying','array-online':'Solar array deployed',
   'eclipse-entry':'Entered Earth shadow','eclipse-exit':'Left Earth shadow',
+  'signal-lost':'Signal lost','signal-acquired':'Carrier acquired','radio-interrupted':'Transmission interrupted',
+  'call-queued':'Cabin report requested','call-cancelled':'Call cancelled','call-received':'Crew call received',
+  'uplink-sent':'Request transmitted','call-missed':'Pass missed','readback-recorded':'Crew reply recorded',
+  'readback-sent':'Crew reply sent','readback-received':'Ground received crew reply',
   'orbit-certified':'Orbit verified','early-cutoff':'Early upper-stage cutoff','surface-intersection':'Orbit intersects Earth',
   'pitch-fault':'Instructor pitch bias armed','cutoff-armed':'Upper-stage cutoff scheduled','rate-requested':'Time rate set',paused:'World paused',resumed:'World running'
 }
@@ -31,7 +35,7 @@ export function label(e:Pick<FlightEvent,'kind'|'value'>){
     return (e.kind==='cabin-alarm'?'Warning':e.kind==='cabin-ack'?'Acknowledged':'Cleared')+' · '+warnings(e.value)
   if(e.kind==='station-go'||e.kind==='station-no-go')
     return stations[Math.log2(e.value)]+' · '+(e.kind==='station-go'?'GO':'NO GO')
-  if(e.kind==='role-changed')return ['','Crew','Flight director','Vehicle engineer','Observer'][e.value]
+  if(e.kind==='role-changed')return ['','Crew','Flight director','Vehicle engineer','Observer','Instructor','Communications'][e.value]
   const s=labels[e.kind]??e.kind.replaceAll('-',' ')
   return e.kind.startsWith('belt-')||e.kind==='crew-changed'?s+' · '+e.value:s
 }

@@ -31,6 +31,9 @@
    <button id="showSystems" title="Cabin systems · F4" aria-label="Cabin systems" aria-keyshortcuts="F4" aria-haspopup="dialog" hidden>
     <span aria-hidden="true">Systems · F4</span><b aria-hidden="true">SYS</b><i hidden>!</i>
    </button>
+   <button id="showRadio" title="Orbital radio · T" aria-label="Orbital radio" aria-keyshortcuts="T" aria-haspopup="dialog" hidden>
+    <span aria-hidden="true">Radio · T</span><b aria-hidden="true">Radio</b>
+   </button>
    </div>
    <div class="clock"><time id="met"></time>
     <div class="phaseRow"><span id="testFlight" hidden>Test <span id="trim"></span><span id="cut"></span> · </span><span id="phase"></span></div></div>
@@ -201,6 +204,7 @@
    <button id="toCrew" aria-keyshortcuts="K">Crew <kbd>K</kbd></button>
    <button id="toOther"></button>
    <div id="decisions">
+    <button id="deskRadio" aria-keyshortcuts="T" aria-haspopup="dialog" hidden>Orbital radio <kbd>T</kbd></button>
     <button id="poll" aria-keyshortcuts="P">Call poll <kbd>P</kbd></button>
     <button id="authorize" aria-keyshortcuts="Enter">Authorize <kbd>↵</kbd></button>
     <button id="veto" aria-keyshortcuts="N">No go <kbd>N</kbd></button>
@@ -278,6 +282,46 @@
   </section>
  </main>
  <div id="notice" role="status" hidden></div>
+ <dialog id="radio" aria-labelledby="radioName">
+  <div class="linkTop">
+   <h2 id="radioName">Orbital radio</h2>
+   <span id="radioJob"></span>
+   <time id="radioClock"></time><span id="radioSpeed"></span>
+   <button id="radioFlight" aria-keyshortcuts="Escape T">Flight</button>
+  </div>
+  <div id="radioDeck">
+   <section id="exchange" aria-label="Status exchange">
+    <h3>Cabin report <span id="carrier"></span></h3>
+    <ol id="radioSteps">
+     <li>Request<span></span></li>
+     <li>Uplink<span></span></li>
+     <li>Crew call<span></span></li>
+     <li>Delivery<span></span></li>
+    </ol>
+    <p id="radioMessage" role="status" aria-atomic="true"></p>
+    <div id="radioRoute" role="group" aria-label="Uplink station">
+     <button>Auto</button><button>Sriharikota</button><button>Kourou</button>
+    </div>
+    <button id="radioSend" aria-describedby="radioMessage" aria-keyshortcuts="Enter"></button>
+    <button id="radioRole" aria-keyshortcuts="K"></button>
+    <div class="linkKeys">
+     <button id="radioPause" aria-keyshortcuts="Space">Pause</button>
+     <select id="radioRate" aria-label="Requested radio time rate"></select>
+     <button id="radioSave" aria-keyshortcuts="F5">Save</button>
+     <button id="radioReview" aria-keyshortcuts="F8">Replay</button>
+    </div>
+    <p id="radioConfirm" role="status"></p>
+   </section>
+   <section id="radioData" aria-label="Coverage and readings">
+    <h3>Tracking <span>Rehearsal · Ideal horizon</span></h3>
+    <div id="linkSites"></div>
+    <p class="linkNote">North up · Hollow marker shows bearing only. Rise and set estimates assume a coast.</p>
+    <article id="radioSource"></article>
+    <article id="radioReply"></article>
+    <p id="radioAudio" role="status"></p>
+   </section>
+  </div>
+ </dialog>
  <dialog id="systems" aria-labelledby="systemsName">
   <div class="sysBar">
    <h2 id="systemsName">Cabin systems</h2>

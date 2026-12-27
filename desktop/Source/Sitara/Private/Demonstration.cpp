@@ -250,6 +250,9 @@ void ASitaraMode::DemoFrame() {
         Geometry.Add(MakeShared<FJsonValueObject>(Row));
     }
     Detail->SetArrayField(TEXT("wings"),Geometry);
+    Detail->SetBoolField(TEXT("radio"),bRadio && !Replay);
+    Detail->SetBoolField(TEXT("replay"),Replay.IsValid());
+    Detail->SetNumberField(TEXT("radioRoute"),RadioRoute);
     Detail->SetBoolField(TEXT("systems"),bSystems);
     Detail->SetBoolField(TEXT("guard"),bBreakerGuard);
     Detail->SetNumberField(TEXT("circuit"),SelectedCircuit());

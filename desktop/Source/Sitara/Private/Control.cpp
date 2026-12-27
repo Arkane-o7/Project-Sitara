@@ -307,6 +307,8 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
             Held?TEXT("P    Poll      H    Release      S    Scrub"):TEXT("H    Hold")):
             Veto?TEXT("R    Review sample"):TEXT("N    NO GO");
         Label(294,H-37,Hint,Paper,1.01);
+    } else if (St->GetObjectField(TEXT("network"))->GetBoolField(TEXT("active"))) {
+        Label(294,H-37,TEXT("T    Orbital radio"),Ice,1.01);
     }
     Label(W-24,H-37,TEXT("1  2  3    Rate       Space    Pause       F7    Audio"),Dim,.98,true);
 }

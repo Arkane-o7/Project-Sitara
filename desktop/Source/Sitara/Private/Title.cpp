@@ -96,8 +96,7 @@ void ASitaraMode::OpenTitle(bool Suspended) {
 
 void ASitaraMode::CloseTitle() {
     auto* PC=GetWorld()->GetFirstPlayerController();
-    PC->bShowMouseCursor=false;
-    PC->SetInputMode(FInputModeGameOnly());
+    SetReplayMouse(bRadio);
     if (PC->PlayerCameraManager) PC->PlayerCameraManager->SetGameCameraCutThisFrame();
     CastChecked<USitaraOptics>(Camera->GetCameraComponent())->Shift=FVector2D::ZeroVector;
     Title.Reset();

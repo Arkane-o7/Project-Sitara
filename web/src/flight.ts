@@ -1,4 +1,5 @@
 import './flight.css'
+import {orbitalRadio} from './radio'
 import {cabinSystems} from './systems'
 import {Timeline} from './timeline'
 import './study.css'
@@ -88,6 +89,14 @@ async function start(){
   const replay=new Timeline(pilot,queue)
   const act=(name:Command,value=0)=>queue(()=>replay.active?Promise.resolve():pilot.act(name,value))
   const systems=cabinSystems(pilot,act)
+  const radio=orbitalRadio(pilot,act,notice,async()=>{
+    let saved=''
+    await queue(async()=>{
+      const {save}=await pilot.run('save')
+      if(save){saveLocal(slot,save);saved='Flight saved on this device.'}
+    })
+    return saved||'Could not save. Check device storage.'
+  },review)
   const foot=walking(world.cameras,pilot,act)
   const desk=missionControl(world,pilot,act,foot.stop,menu,notice)
   const globe=orbitalMap(world.cameras,pilot,()=>{void queue(()=>pilot.run('read'))},message=>notice(message,'event'))
@@ -109,6 +118,7 @@ async function start(){
     systems.refresh(!replay.active)
     if(replay.active){if(desk.visible())desk.leave()}
     else if(desk.sync(f))return
+    radio.refresh(!replay.active)
     hud.classList.toggle('reviewing',replay.active)
     for(const id of ['#timeline','#replayRate','#fork','#endReview'])hidden($(id),!replay.active)
     if(!inspecting)hud.hidden=!display
@@ -204,7 +214,7 @@ async function start(){
     }
     refresh()
   }
-  let drawnWidth=innerWidth,drawnHeight=innerHeight
+  let drawnWidth=innerWidth,drawnHeight=innerHeight,listener=0
   function draw(){
     if(!directed && pilot.state.met>60 && serviceView(world.cameras.mode))setCamera('director')
     if(pilot.state.boarded && world.cameras.mode==='walk') setCamera(pilot.state.access.manual?'seat':'director')
@@ -216,7 +226,13 @@ async function start(){
       refresh()
     }
     if(!onTitle&&!inspecting&&world.cameras.mode==='map')globe.render()
-    if(!onTitle)audio.send(inspecting?undefined:world.sound(pilot.state,replay.active?replay.rate:pilot.state.rate))
+    if(!onTitle){
+      const receiver=radio.open()?pilot.state.role:0
+      if(receiver!==listener){listener=receiver;audio.reset()}
+      audio.send(inspecting||receiver===6?undefined:
+        world.sound(pilot.state,replay.active?replay.rate:pilot.state.rate,receiver===1))
+      if(receiver)text('#radioAudio',receiver===6?'Data link only · No voice channel':$('#caption').textContent??'')
+    }
     if(inspecting)study?.draw(pilot.state,replay.active)
     if(!directed && !onTitle && !desk.visible() && world.cameras.mode!==camera.value) {
       camera.value=world.cameras.mode
@@ -292,6 +308,7 @@ async function start(){
     paragraph('Gaganyaan · '+driver+' · '+world.backend+' · '+(low?'Low':'High'))
     paragraph('The clock keeps its current setting while this menu is open. Use Space to pause before opening it.')
     option('Return to flight',close)
+    if(pilot.state.network.active)option('Orbital radio · T',()=>{close();radio.show()})
     option('Sound and captions · F7',mix)
     option('Save on this device',()=>queue(async()=>{
       const {save}=await pilot.run('save')
@@ -326,6 +343,7 @@ async function start(){
     open('About this flight')
     paragraph('A fictional three-person rehearsal based on ISRO’s Gaganyaan programme and the uncrewed G1 hardware example. Launch timing, steering, masses, winds, service fittings and interiors are reconstructed.')
     paragraph('On the crew arm use O to open the covers, F to enter and B to secure your belt. O closes the covers. X shows the seat or exterior, Q selects a crew member and Z cycles the two windows. The cabin layout and mechanisms are illustrative.')
+    paragraph('After upper stage separation, T opens the radio. Select the next uplink with the arrow keys and request a report with Enter. K switches between ground and crew. Record a reply with Enter. If contact drops, the original sample waits for the next pass. Estimates use a clear horizon and omit future thrust. These are training procedures.')
     paragraph('K switches between your camera and the rehearsal control desk. As director, poll with P and authorize with Enter. Use E for vehicle, N for NO GO and R to review a newer sample. Switch back with D, repeat the poll and use H to release. F holds the graph for the arrow keys. This training station uses an assumed receiver, data delay and wind limit.')
     paragraph('Use I for live inspection. Select a stage or press A/D, then 1–5 to change view. W/S moves the plane, X/Y/Z snaps, F flips it and Shift + arrows tilts it. Press Q to choose a layer, G to filter it and I to return. The mission clock keeps its current setting.')
     paragraph('J looks across the launch table. G cycles three virtual views of the crew bridge, cryogenic arm and ground leads until T+60. The arm sequence, release times and lower cable returns are illustrative. Crew and service arms must both clear before ignition.')
@@ -498,7 +516,7 @@ async function start(){
   camera.onchange=()=>{setCamera(camera.value as Choice);canvas.focus()}
   rate.onchange=()=>{act('rate',Number(rate.value));canvas.focus()}
   addEventListener('keydown',e=>{
-    if(systems.open())return
+    if(systems.open()||radio.open())return
     if(!onTitle&&!inspecting&&!drawer.open&&!desk.visible()&&!replay.active&&e.key==='F4'&&!e.repeat){
       e.preventDefault()
       systems.show()
@@ -533,6 +551,11 @@ async function start(){
       if(key==='escape'){e.preventDefault();review();return}
       if(key==='enter'||key==='n'){e.preventDefault();branchPanel();return}
       if(!['c','u','4','i','g','z','x','y','j','s','w','d','p'].includes(key))return
+    }
+    if(key==='t'&&pilot.state.network.active&&!replay.active){
+      e.preventDefault()
+      radio.show()
+      return
     }
     if(desk.visible()||key==='k'){
       if(e.target instanceof HTMLSelectElement && key!=='k' && key!=='escape' ||

@@ -136,6 +136,7 @@ void ASitaraMode::ReplaceFlight(si_session* Next) {
     LastPanelEvent=0;
     Budget=EndNotice=0;
     bDirected=bCatchingUp=bScrubPrompt=bShowRig=bMixOpen=false;
+    bSystems=bBreakerGuard=false;
     Feedback.Reset();
     bResetReceiver=bShowHud=true;
     View=Port=0;
@@ -145,6 +146,9 @@ void ASitaraMode::ReplaceFlight(si_session* Next) {
     Channel=6;
     Cursor=0;
     Sync();
+    bRadio=int(State->GetNumberField(TEXT("role")))==SI_COMMS;
+    RadioRoute=int(State->GetObjectField(TEXT("network"))->GetNumberField(TEXT("route")));
+    SetReplayMouse(bRadio);
     const auto Access=State->GetObjectField(TEXT("access"));
     bInCabin=State->GetBoolField(TEXT("boarded")) && Access->GetBoolField(TEXT("manual"));
     bOnFoot=!State->GetBoolField(TEXT("boarded")) &&

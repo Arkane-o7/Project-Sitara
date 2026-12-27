@@ -6,12 +6,14 @@ Run `python3 tools/desktop.py --packaged` for the Mac systems build. Keep the re
 
 ## Now
 
-Check `python3 tools/quiet.py` before runtime work. During quiet hours, continue the radio integration with source review and lightweight checks. After expiry, verify the deferred desktop and browser changes offscreen and muted.
+Check `python3 tools/quiet.py` before runtime work. In quiet hours keep the machine undisturbed. Use source work and small single-worker checks only. Keep unfinished development on `feature/crew-loop` in the separate .local/crew-loop checkout. After expiry check storage and verify the deferred desktop and browser changes offscreen and muted.
+
+Next implement the orbital attitude duty and its verification. Read the core's attitude, orbit and energy paths and source evidence for the selected duty. Keep it flyable in the same continuous run. Follow with deorbit, entry and recovery.
+
+Rebuild from matching sources and run the [deferred controller and browser flights](documentation/m2-radio-controls.md) after quiet hours. Verify real output, audio routing, restore and replay, inspect frames and recheck the prior systems route. Rebuild the standalone only after these tests.
 
 The [escape exterior](research/geometry.md) is rebuilt in both clients. Keep its folded hardware in the next camera review. Check an independent side or rear view before locking the paint positions. Retain the hatch and arm sweeps when changing the nozzles.
 
 Keep the [folded camera and joint sweeps](documentation/m2-arrays.md) in the geometry review. The paired wings are live. The shoulder wrap and CM crown need another calibrated view.
 
-Next connect the tested [radio pilot](documentation/m2-network.md) to both players. Current build/r-native and build/r-wasm have network state and role 6, and the local Mac game plus web distribution still use d925. Keep the old standalone until the new controls pass. Start with a queued call via Kourou on the controller, force loss across the reply and receive the original sample via SHAR. Surface the latest sample time, route, geometric pass estimate and observer limitations. Keep the local K console distinct. Use the same cases for browser touch, keyboard and ground desk. Add tests for operating or leaving during pause and pressing a wrong key. Verify saved and replayed role 6. Follow with attitude tasks, deorbit, entry and recovery.
-
-Preserve artifacts/package/focus and reference-d925. M1 artifacts/package/isolated and reference-9c remain for comparison. See [verification](documentation/m2-network.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+Preserve the main checkout's Mac systems archive in artifacts/package/focus, reference-d925, M1 artifacts/package/isolated and reference-9c. The main web distribution and local game still use d925. The matching radio pilots are in the main checkout's build/r-native and build/r-wasm. See [verification](documentation/m2-radio-controls.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.

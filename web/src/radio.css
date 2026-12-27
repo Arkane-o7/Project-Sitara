@@ -1,0 +1,150 @@
+#hud #showRadio{font-family:var(--mono);padding-inline:12px}
+#showRadio b{display:none}
+#showRadio.caution{color:var(--amber)}
+#radio{
+ --live:#7ce4bb;--quiet:#b0c7d8;--rail:#233e53;--base:#0a1724;
+ width:min(1130px,96vw);max-width:100%;max-height:96dvh;padding:0 clamp(16px,2.4vw,32px);
+ border:1px solid #385062;border-radius:2px;background:linear-gradient(110deg,#0d1e2d,#07121e 64%);
+ box-shadow:0 15px 80px #0009;overscroll-behavior:contain;font-size:15px
+}
+#radio::backdrop{background:#03080ee6}
+#radio button,#radio select{font-size:14px;min-width:44px;min-height:44px;border-radius:2px;background:#183248;padding:0 10px}
+#radio :is(button,select):hover{background:#244761}
+#radio :focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+#radio :is(button,select)[aria-disabled=true]{color:var(--quiet);cursor:default;background:#142a3e}
+.linkTop,#radio h3,#radio h4,.radioTrace,#radioSteps li{display:flex;justify-content:space-between;align-items:center;gap:9px}
+.linkTop{padding:13px 0;gap:14px;border-bottom:1px solid var(--rule)}
+.linkTop::before{content:"";position:absolute;top:0;left:0;width:90px;height:3px;background:var(--amber)}
+#radioName{font-weight:550;font-size:clamp(22px,2.25vw,30px)}
+#radioJob,#radio h3,#radio h4 b{font:600 13px var(--mono);text-transform:uppercase;letter-spacing:.075em}
+#radioJob{color:var(--amber)}
+#radioClock{margin-left:auto;font:17px var(--mono)}
+#radioSpeed{color:var(--live);font:14px var(--mono);min-width:122px}
+#radioDeck{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(300px,1fr);gap:clamp(14px,2vw,30px);padding:20px 0 14px}
+#radio h3,#radio h4{margin:0}
+#radio h3{color:var(--text);line-height:1.4}
+#radio h3 span{font:400 13px var(--mono);letter-spacing:0;text-transform:none;color:var(--quiet)}
+#exchange{grid-column:2;grid-row:1}
+#radioSteps{list-style:none;padding:0;margin:15px 0}
+#radioSteps li{position:relative;padding:7px 0 7px 24px}
+#radioSteps li::before{content:"";position:absolute;left:0;width:9px;height:9px;border:1px solid var(--quiet);background:var(--base)}
+#radioSteps li:not(:last-child)::after{content:"";position:absolute;top:calc(50% + 6px);bottom:-13px;left:5px;width:1px;background:var(--rail)}
+#radioSteps li span{font:14px var(--mono);color:var(--quiet)}
+#radioSteps li.complete::before{background:var(--live);border-color:var(--live)}
+#radioSteps li[aria-current=step]{color:var(--amber)}
+#radioSteps li[aria-current=step]::before{border:2px solid var(--amber);width:7px;height:7px}
+#radioSteps li.complete span,#radioSource [data-status="On board"],#radioSource [data-status="Telemetry"],
+#radioReply [data-status="Reply received"]{color:var(--live)}
+#radioMessage{margin:6px 0;min-height:3em;color:var(--text);font-size:15px}
+#radioRoute,.linkKeys{display:flex;gap:6px}
+#radioRoute{margin:6px 0 16px}
+#radioRoute button{flex:1}
+#radioRoute button[aria-pressed=true]{color:#061420;background:var(--text)}
+#radioRoute button:not([aria-disabled=true])[aria-pressed=true]{background:var(--amber)}
+#radio #radioSend,#radio #radioRole{width:100%;margin-bottom:8px;font-size:16px;min-height:46px}
+#radio #radioSend[aria-disabled=false]{background:var(--amber);color:#101a20;font-weight:650}
+#radio #radioSend[aria-disabled=false]:hover{background:#ffc48c}
+.linkKeys{margin-top:7px;padding-top:14px;border-top:1px solid var(--rule)}
+.linkKeys :is(button,select){flex:auto}
+#radioAudio{color:var(--quiet);font-size:13px;margin:4px 0 0}
+#radioConfirm{font-size:14px;color:var(--amber);min-height:1.5em;margin:6px 0 0}
+#radioData{grid-row:1;grid-column:1;border-right:1px solid var(--rule);padding-right:clamp(14px,2vw,30px)}
+#linkSites{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:20px}
+#radio h4{font-size:18px;font-weight:550}
+#radio h4 b{font-size:11px}
+#linkSites>div{--track:var(--quiet)}
+#linkSites>div[data-status=linked]{--track:var(--live)}
+#linkSites>div[data-status=visible]{--track:var(--amber)}
+#linkSites>div :is(strong,b){color:var(--track);font-weight:550}
+.linkSky{display:flex;align-items:center;gap:6px;min-height:132px;font-size:13px;color:var(--quiet);line-height:1.75}
+.linkSky svg{width:38%;max-width:132px;flex:none;color:#7995ab}
+.linkSky text{font:12px var(--mono)}
+.linkSky :is(line,rect){stroke:var(--track);stroke-width:2;fill:var(--track)}
+[data-status=below] .linkSky rect{fill:var(--base)}
+.linkAngles{color:var(--text)}
+.linkLag{min-height:1.75em}
+.linkNote{font-size:13px;color:var(--quiet);margin:4px 0 15px}
+#radioData article{border-top:1px solid var(--rule);padding:15px 0 12px;min-height:138px}
+#radioData article p{color:var(--quiet)}
+#radioSource [data-status="Held"],#radioData .caution{color:var(--amber)}
+#radio dl{display:grid;grid-template-columns:1.3fr 1.1fr 1fr 1fr 1fr;gap:8px;margin:13px 0}
+#radio dt{font-family:inherit;line-height:1.4;text-transform:none;letter-spacing:0;color:var(--quiet);font-size:13px}
+#radio dd{font-weight:550;line-height:1.4;font-family:inherit;font-size:clamp(16px,1.5vw,20px);margin:1px 0 0;white-space:nowrap}
+.radioTrace{flex-wrap:wrap;font:12px/1.4 var(--mono);gap:2px 10px;color:var(--quiet)}
+.radioTrace strong{font-weight:500;color:var(--live)}
+@media(max-width:1140px){
+ #hud header:has(#showRadio:not([hidden])) .flightLeft{gap:7px}
+ #hud header:has(#showRadio:not([hidden])) #menu span{display:none}
+ #hud header:has(#showRadio:not([hidden])) #menu{margin:0}
+ #radio :is(.linkKeys,#radioRoute) :is(button,select){padding:0 5px}
+ .linkSky{font-size:12px;gap:2px;min-height:119px}
+ #radio h4{font-size:16px}
+ #radio h4 b{font-size:10px;letter-spacing:.025em}
+ #radio h3 span{font-size:12px}
+}
+@media(max-width:935px){
+ #radioDeck{grid-template-columns:1fr 1fr;gap:15px}
+ #linkSites{grid-template-columns:1fr;gap:12px}
+ .linkSky{min-height:95px;font-size:13px}
+ .linkSky svg{height:86px}
+ #radio dl{grid-template-columns:repeat(3,1fr)}
+ #radio h3{flex-wrap:wrap}
+ #exchange{position:sticky;top:18px;align-self:start}
+}
+@media(max-width:800px){
+ #hud #showRadio{min-width:44px;padding:0 6px}
+ #showRadio span{display:none}
+ #showRadio b{display:inline;font-size:12px}
+ #hud header:has(#showRadio:not([hidden])) .flightLeft{gap:3px}
+ #radioSpeed{min-width:0}
+}
+@media(max-width:705px){
+ #radio{width:100vw;height:100dvh;max-height:100dvh;border:0;padding-inline:clamp(12px,4vw,24px)}
+ .linkTop{display:grid;grid-template-columns:1fr auto auto;gap:4px 10px;background:var(--base);position:sticky;top:0;z-index:1;padding:10px 0}
+ #radioName{grid-column:1;grid-row:1}
+ #radioJob{grid-column:2;grid-row:1}
+ #radioClock{grid-column:1;margin-left:0;font-size:14px}
+ #radioSpeed{font-size:12px;text-align:right}
+ #radioFlight{grid-column:3;grid-row:1 / 3}
+ #radioDeck{display:flex;flex-direction:column;padding:16px 0 26px}
+ #exchange{position:static;width:100%}
+ #radioData{border:0;padding:16px 0 0;border-top:1px solid var(--rule)}
+ #radioSteps{margin:10px 0}
+ #radioSteps li{padding-block:4px}
+ #radio h3{font-size:12px;gap:3px 12px}
+ #linkSites{grid-template-columns:repeat(auto-fit,minmax(min(256px,100%),1fr))}
+ #radio h4{font-size:17px}
+ #radio h4 b{font-size:11px}
+ #radioMessage,#radioConfirm{font-size:14px}
+ #radioConfirm:empty{min-height:0}
+ #radio button,#radio select{scroll-margin-block:90px 14px}
+}
+@media(max-height:610px) and (min-width:706px){
+ #exchange{position:static}
+ .linkTop{padding:7px 0}
+ #radioDeck{padding:14px 0 9px}
+ #radioSteps{margin:7px 0}
+ #radioSteps li{padding-block:4px}
+ #radioMessage{font-size:14px}
+}
+@media(max-width:455px){
+ #hud header:has(#showRadio:not([hidden])){left:5px;right:5px;gap:2px}
+ #hud header:has(#showRadio:not([hidden])) #menu{min-width:44px}
+ #hud header:has(#showRadio:not([hidden])) .controls{gap:1px}
+ #hud header:has(#showRadio:not([hidden])) .controls select{max-width:60px;padding-inline:1px}
+ #hud header:has(#showRadio:not([hidden])) .clock time{font-size:12px}
+ #hud header:has(#showRadio:not([hidden])) .clock #phase{font-size:9px;letter-spacing:0}
+}
+@media(max-width:363px){
+ #hud header:has(#showRadio:not([hidden])){left:1px;right:1px;gap:0}
+ #hud header:has(#showRadio:not([hidden])) .flightLeft{gap:1px}
+ #hud header:has(#showRadio:not([hidden])) :is(#menu,#showRadio,#showSystems,#pause){max-width:44px;padding-inline:1px}
+ #hud header:has(#showRadio:not([hidden])) .controls select{max-width:53px}
+ #hud header:has(#showRadio:not([hidden])) .clock time{font-size:11px}
+ #hud header:has(#showRadio:not([hidden])) #showSystems i:not([hidden]){position:absolute;margin:-30px -32px 0 0}
+ .linkKeys{display:grid;grid-template-columns:1fr 1fr}
+ #radioJob{font-size:11px}
+ #radioClock{font-size:13px}
+ #radioName{font-size:20px}
+ #radio dd{font-size:14px}
+}
