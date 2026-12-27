@@ -4,6 +4,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+from quiet import defer_heavy_job
 from storage import check_space
 
 root=Path(__file__).resolve().parents[1]
@@ -12,6 +13,7 @@ parser.add_argument("--blender",default=shutil.which("blender") or "/Application
 parser.add_argument("--out",type=Path,default=Path("build/assets"))
 parser.add_argument("--review",type=Path)
 args=parser.parse_args()
+defer_heavy_job()
 # Allow for temporary copies and review renders, including a separate output volume.
 check_space(args.out, extra=250_000_000)
 if args.review:

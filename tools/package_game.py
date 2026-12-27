@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 
+from quiet import defer_heavy_job
 from storage import ROOT,GB,TARGET,check_space,footprint
 
 PROJECT=ROOT/"desktop/Sitara.uproject"
@@ -74,6 +75,7 @@ def main():
     if args.verify_only:
         print("Verified",verify(output))
         return
+    defer_heavy_job()
     if output.exists():
         parser.error("Archive already exists. Choose a fresh --output under artifacts/package to keep the previous game.")
     root=engine_root()

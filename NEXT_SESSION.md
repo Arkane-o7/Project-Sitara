@@ -6,6 +6,8 @@ Run `python3 tools/desktop.py --packaged` for the Mac systems build. Keep the re
 
 ## Now
 
+Check `python3 tools/quiet.py` before runtime work. During quiet hours, continue the radio integration with source review and lightweight checks. After expiry, verify the deferred desktop and browser changes offscreen and muted.
+
 The [escape exterior](research/geometry.md) is rebuilt in both clients. Keep its folded hardware in the next camera review. Check an independent side or rear view before locking the paint positions. Retain the hatch and arm sweeps when changing the nozzles.
 
 Keep the [folded camera and joint sweeps](documentation/m2-arrays.md) in the geometry review. The paired wings are live. The shoulder wrap and CM crown need another calibrated view.

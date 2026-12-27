@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · Local quiet hours
+
+`python3 tests/quiet_hours.py` passed eight entry paths with subprocess creation blocked, automatic expiry and early cancellation. `python3 tools/quiet.py` confirmed the local hold. The timer stays in ignored .local storage. The capture schedule checks the timer before starting. No graphical sessions or heavy builds were used to test the hold. Live verification remains deferred.
+
 ## 2026-12-27 · M2 · Orbital contacts and a delayed readback
 
 Q03, Q06, Q09, Q16, Q19, Q20, Q22, Q23, Q24, Q37 and Q40. Exercised queued uplink, receiver loss, route authority, missed contacts, actual sampled cabin response and retry. Pilot tests passed 25/25 for native and WASM. `tests/radio_parity.py` cross-loaded and rewound an interrupted report. The independent 72 h propagation matched 120 signal edges within a tick. A 5° mask reduced 60 ideal passes to 48. Evidence in artifacts/radio. User interface and blackout still pending. [Verification](documentation/m2-network.md).

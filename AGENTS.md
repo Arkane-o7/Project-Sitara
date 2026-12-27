@@ -1,5 +1,7 @@
 # Working on Sitara
 
+Before desktop interaction, automated runs or heavy work, check local quiet hours with `python3 tools/quiet.py`. While active, leave the cursor, keyboard, focus and audio alone. Defer app launches, browser tests, recording, GPU work, heavy builds and packaging. Continue with lightweight source work and small single-worker checks. Never bypass the hold. Prefer headless and muted verification for unattended work even after expiry.
+
 Build the game in this repository. The user wants autonomous implementation and will occasionally steer. Treat [the master prompt](MASTER_PROMPT.md) as the standing objective on a build task. Answer questions as questions. Respect newer user instructions, including pause or stop.
 
 ## Storage

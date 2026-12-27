@@ -2,6 +2,7 @@
 from pathlib import Path
 from earth_data import layers,weather
 from site_data import prepare
+from quiet import defer_heavy_job
 from storage import check_space
 from mist_pack import pack as mist
 import argparse
@@ -14,6 +15,7 @@ parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--bridge-only',action='store_true',
                     help='omit the flight WASM when testing the loopback server only')
 args=parser.parse_args()
+defer_heavy_job()
 public=root/"build/web-data"
 # Allow room for the staged assets, trace, Earth layers and metadata.
 asset_bytes = sum(path.stat().st_size for path in (root/"build/assets").glob("*.glb"))

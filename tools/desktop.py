@@ -11,6 +11,7 @@ import subprocess
 import sys
 import time
 import uuid
+from quiet import defer_heavy_job
 from storage import ROOT,check_space
 from package_game import ARCHIVE,engine_root,game
 
@@ -57,6 +58,7 @@ def main():
     parser.add_argument("--study",action="store_true",help="open at the live vehicle inspector")
     parser.add_argument("--inspect",action="store_true",help="exercise inspection, undo, release and restoration")
     args=parser.parse_args()
+    defer_heavy_job()
     try:
         width,height=map(int,args.size.lower().split('x'))
     except ValueError:

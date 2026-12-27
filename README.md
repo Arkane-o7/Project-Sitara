@@ -5,6 +5,8 @@ An independent, single-player spaceflight simulator of India's Gaganyaan program
 
 ## Fly on Mac
 
+For uninterrupted computer use, `python3 tools/quiet.py --hours 4` defers Sitara launches, benchmarks, heavy builds and asset jobs in the project tools. Run `python3 tools/quiet.py` for status or add `--hours 0` to end early. The timer is local and expires automatically. It does not stop running processes or control other apps.
+
 From this project folder run `python3 tools/desktop.py --packaged` for the local standalone game, or `python3 tools/desktop.py` with the development editor. On the [Earth opening](documentation/m1-title.md), **Enter** begins the Gaganyaan rehearsal, **I** opens the inspector, **V** starts the walk and **Space** stops camera motion. Press **R** here to resume the last recording. During a flight press **U**, then **Home** to suspend it on the title screen. Resume returns to that flight. Use `--steady` to start without title motion, `--size 1680x720` for a wide window or `--pad` to start at the exterior.
 
 To see the [solar wings open](documentation/m2-arrays.md), start from the exterior, press **Enter three times** and request fast flight with **3**. Switch to **1** near T+13:00. Watch the two banks unfold after upper-stage release. Press **I**, choose the service module with A or D and press **3** for a live cross-section. Press **K** for an oblique cut. **I** returns to flight.

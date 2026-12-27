@@ -9,6 +9,7 @@ from pathlib import Path
 import subprocess
 import sys
 
+from quiet import defer_heavy_job
 from storage import check_space
 from mist_pack import pack as mist
 
@@ -138,6 +139,7 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--output',type=Path,default=destination)
     args=parser.parse_args()
+    defer_heavy_job()
     check_space(args.output,extra=100_000_000)
     subprocess.run([sys.executable,'tests/asset.py',str(source)],cwd=root,check=True)
     args.output.mkdir(parents=True,exist_ok=True)

@@ -12,6 +12,7 @@ import sys
 import time
 
 from package_game import ARCHIVE,engine_root,verify
+from quiet import defer_heavy_job
 from storage import ROOT,GB,TARGET,footprint,check_space
 sys.path.insert(0,str(ROOT/'tests'))
 from flight_matrix import ROUTES,SUSTAINED,PRESETS,compare,destination,matrix,proof
@@ -155,6 +156,8 @@ def runtime_metadata(executable):
 
 
 def execute(archive,stage,existing,offscreen=False,sustained=False):
+    if stage in ('proof','time'):
+        defer_heavy_job()
     root=ARCHIVE.parent/'checks'/archive.name
     if offscreen:root=root/'offscreen'
     root.mkdir(exist_ok=True,parents=True)
@@ -176,6 +179,7 @@ def execute(archive,stage,existing,offscreen=False,sustained=False):
         matrix(root,sustained=sustained)
     print(json.dumps(info),flush=True)
     for route,tier,number,hz in trials:
+        defer_heavy_job()
         folder=destination(root,route,tier,number,hz)
         if existing and (folder/'machine.json').is_file():
             stored=json.loads((folder/'machine.json').read_text())
