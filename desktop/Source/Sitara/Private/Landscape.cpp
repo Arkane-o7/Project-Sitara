@@ -102,10 +102,12 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
     const double Day=FMath::SmoothStep(-.22,.15,SolarAngle);
     const double Air=FMath::Exp(-FMath::Max(0.,State->GetNumberField(TEXT("altitude")))/12000.);
     const double Local=1.-FMath::SmoothStep(220.,1550.,Pad.Size()*.01);
-    Sky->SetVisibility(!bShowRig);
+    auto* Back=InStudy()?StudyBackground.Get():static_cast<UMaterialInterface*>(Planet.Get());
+    if (Sky->GetMaterial(0)!=Back) Sky->SetMaterial(0,Back);
+    Sky->SetVisibility(!bShowRig || InStudy());
     Sky->SetWorldLocation(Eye);
     Ground->SetWorldLocation(Pad);
-    Ground->SetVisibility(!bShowRig && Range<27000.);
+    Ground->SetVisibility(!bShowRig && !InStudy() && Range<27000.);
     SiteSurface->SetScalarParameterValue(TEXT("Spill"),Local);
     auto Set=[this](const TCHAR* Key,FVector Value) {
         Planet->SetVectorParameterValue(Key,FLinearColor(Value.X,Value.Y,Value.Z));
@@ -128,6 +130,13 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
         Component->SetLightColor(Colour);
         Source->SetActorRotation(Facing);
     };
+    if (InStudy()) {
+        Light(0,FRotator(-36,35,0),FLinearColor(1,.92f,.81f),2.65f);
+        Light(1,FRotator(-18,216,0),FLinearColor(.64f,.81f,1),1.72f);
+        Light(2,FRotator(27,-80,0),FLinearColor(.45f,.68f,.96f),1.42f);
+        Light(3,(-Eye+FVector(0,0,2570)).Rotation(),FLinearColor(.85f,.92f,1),.85f);
+        return;
+    }
     if (bShowRig) {
         Light(0,FRotator(-28,35,0),FLinearColor(1,.84f,.69f),5.f);
         Light(1,FRotator(-45,216,0),FLinearColor(.48f,.66f,1),2.1f);

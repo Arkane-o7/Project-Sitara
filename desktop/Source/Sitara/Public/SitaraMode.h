@@ -8,11 +8,13 @@
 class ACameraActor;
 class ADirectionalLight;
 class UMaterialInstanceDynamic;
+class UMaterialInterface;
 class UProceduralMeshComponent;
 class UStaticMeshComponent;
 class UCanvasRenderTarget2D;
 class UPointLightComponent;
 struct si_session;
+struct FSitaraStudy;
 class FJsonObject;
 
 UCLASS()
@@ -33,8 +35,18 @@ public:
     bool bCatchingUp = false;
     bool bInCabin = false;
     int32 Port = 0;
+    TSharedPtr<FSitaraStudy> Study;
+    bool InStudy() const;
 
 private:
+    friend struct FSitaraStudy;
+    UPROPERTY() TArray<TObjectPtr<UProceduralMeshComponent>> StudyCopies;
+    UPROPERTY() TObjectPtr<UMaterialInterface> StudyOutline;
+    UPROPERTY() TObjectPtr<UMaterialInterface> StudyBackground;
+    TMap<FString,TArray<FString>> Layers;
+    bool bStudyProof = false;
+    void ExerciseStudy();
+    void ToggleStudy();
     UPROPERTY() TObjectPtr<ACameraActor> Camera;
     UPROPERTY() TObjectPtr<AActor> Display;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> GaugePoint;

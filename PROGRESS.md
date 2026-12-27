@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M1 · Inspect and reassemble the current vehicle in Unreal
+
+Q03, Q05, Q09, Q11, Q16, Q25. High and Low each passed 42 input captures with paused and live inspection, selection through the hollow casing and restoration on either side of booster release. Both probes, keys, route and Low cabin passed. 52.580 GB counted, 114.19 GB free. [Verification](documentation/m1-inspect.md).
+
 ## 2026-12-27 · M1 · Measure cut faces through both launcher exports
 
 Q03, Q09, Q11, Q25. 10/10 native and browser core. Both boosters passed the annulus area test at both resolutions. 3,537 partial cuts through real GLB geometry passed across 46 planes per asset. Corrected axial framing and a hidden phone checkbox, then repeated all three packaged lab runs. [Verification](documentation/m1-section.md).

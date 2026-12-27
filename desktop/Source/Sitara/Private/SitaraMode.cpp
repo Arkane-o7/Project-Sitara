@@ -1,4 +1,5 @@
 #include "SitaraMode.h"
+#include "Study.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Components/DirectionalLightComponent.h"
@@ -79,6 +80,7 @@ void ASitaraMode::StartPlay()
     PC->SetViewTarget(Camera);
     PC->SetInputMode(FInputModeGameOnly());
     bLow=FParse::Param(FCommandLine::Get(),TEXT("SitaraLow"));
+    bStudyProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraInspectTest"));
     bProbe=FParse::Param(FCommandLine::Get(),TEXT("SitaraProbe"));
     bKeys=FParse::Param(FCommandLine::Get(),TEXT("SitaraKeys"));
     bCabinProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraCabinTest"));
@@ -130,6 +132,7 @@ void ASitaraMode::StartPlay()
         WorkLights.Add(Lamp);
     }
     Sync();
+    if (FParse::Param(FCommandLine::Get(),TEXT("SitaraStudy"))) ToggleStudy();
     Present();
     UE_LOG(LogTemp,Display,TEXT("SITARA live ABI=%d components=%d"),SI_ABI,Meshes.Num());
 }
@@ -178,6 +181,7 @@ bool ASitaraMode::Issue(uint32 Action,double Value)
 
 void ASitaraMode::EndPlay(const EEndPlayReason::Type Reason)
 {
+    Study.Reset();
     si_close(Session);
     Session=nullptr;
     Super::EndPlay(Reason);
@@ -196,7 +200,7 @@ void ASitaraMode::Present()
     const FVector Locations[]={FVector(1246,0,203+Feet.Z),FVector(978,0,249),
         FVector(970,0,4002),FVector(657,15,3950),FVector(373,-24,3944)};
     for (int i=0;i<WorkLights.Num();++i) {
-        const bool On=!bShowRig && Pad.SizeSquared()<FMath::Square(20000.);
+        const bool On=!bShowRig && !Study && Pad.SizeSquared()<FMath::Square(20000.);
         WorkLights[i]->SetVisibility(On);
         if (On) {
             FVector At=Locations[i];
@@ -209,11 +213,11 @@ void ASitaraMode::Present()
     }
     if (State->GetBoolField(TEXT("boarded"))) bOnFoot=false;
     const double Degrees=-FMath::Fmod(State->GetNumberField(TEXT("world"))*20.,360.);
-    GaugePoint->SetVisibility(bShowRig);
+    GaugePoint->SetVisibility(bShowRig && !Study);
     GaugePoint->SetWorldLocation(FRotator(0,Degrees,0).RotateVector(Sockets[TEXT("CAL.socket")]));
     for (auto& Pair:Meshes) {
         const FString& Id=Pair.Key;
-        Pair.Value->SetVisibility((Id==TEXT("CAL"))==bShowRig);
+        Pair.Value->SetVisibility(!Study && ((Id==TEXT("CAL"))==bShowRig));
         if (Id==TEXT("CAL")) {
             Pair.Value->SetWorldLocationAndRotation(FVector::ZeroVector,FRotator::ZeroRotator);
         }
@@ -238,7 +242,7 @@ void ASitaraMode::Present()
             const FQuat Spin=UnrealRotation(SiteInv*Quat(Part,TEXT("q")));
             const FVector Offset=Spin.RotateVector(Pivots[Id]-Cm(Vec(Part,TEXT("station"))));
             const FVector Where=Cm(SiteInv.RotateVector(Vec(Part,TEXT("r"))-Position));
-            Mesh->SetVisibility(!bShowRig && Part->HasTypedField<EJson::Null>(TEXT("landed")));
+            Mesh->SetVisibility(!bShowRig && !Study && Part->HasTypedField<EJson::Null>(TEXT("landed")));
             Mesh->SetWorldLocationAndRotation(Where+Offset,Spin);
         }
     }
@@ -283,6 +287,7 @@ void ASitaraMode::Present()
     const FVector Center=Cm(SiteInv.RotateVector(-Position));
     const FVector Sun=Cm(SiteInv.RotateVector(Vec(State,TEXT("sun")))).GetSafeNormal();
     if (bSurvey) SurveyCamera(ProbeFrame/40,Center,Sun,Pad,Eye,Aim,Horizon,Fov);
+    if (Study) Study->View(*this,Eye,Aim,Horizon,Fov);
     Environment(Eye,Pad,Center,Sun);
     Camera->GetCameraComponent()->SetFieldOfView(static_cast<float>(Fov));
     Camera->SetActorLocationAndRotation(Eye,FRotationMatrix::MakeFromXZ(Aim-Eye,Horizon).Rotator());
@@ -292,6 +297,11 @@ void ASitaraMode::Input(float Seconds)
 {
     auto* PC=GetWorld()->GetFirstPlayerController();
     if (!PC) return;
+    if (PC->WasInputKeyJustPressed(EKeys::I) || PC->WasInputKeyJustPressed(EKeys::Gamepad_Special_Left)) {
+        ToggleStudy();
+        if (!Study) return;
+    }
+    if (Study) {Study->Input(*this,PC,Seconds); return;}
     if (PC->WasInputKeyJustPressed(EKeys::R)) bShowRig=!bShowRig;
     if (PC->WasInputKeyJustPressed(EKeys::Tab)) bShowHud=!bShowHud;
     if (PC->WasInputKeyJustPressed(EKeys::C) || PC->WasInputKeyJustPressed(EKeys::Gamepad_RightShoulder)) {
@@ -341,6 +351,7 @@ void ASitaraMode::Tick(float DeltaSeconds)
     if (!Session || !State) return;
     if (bProbe) { Probe(); return; }
     if (bSurvey) { Survey(); return; }
+    if (bStudyProof) { ExerciseStudy(); DeltaSeconds=.05f; }
     if (bKeys) ExerciseControls();
     if (bWalkProof) { ExerciseRoute(); DeltaSeconds=.05f; }
     Input(DeltaSeconds);
@@ -541,4 +552,59 @@ void ASitaraMode::Survey()
         FScreenshotRequest::RequestScreenshot(File,false,false);
     }
     ++ProbeFrame;
+}
+
+// Repeatable player input plus one accelerated jump using the same solver
+// as normal play. This is only enabled by the desktop verification command.
+void ASitaraMode::ExerciseStudy()
+{
+    auto* PC=GetWorld()->GetFirstPlayerController();
+    auto* Viewport=GetWorld()->GetGameViewport();
+    if (!PC || !Viewport || !PC->PlayerInput) {
+        UE_LOG(LogTemp,Error,TEXT("SITARA missing inspector controls"));
+        FPlatformMisc::RequestExit(false);
+        return;
+    }
+    const FKey Keys[]={EKeys::SpaceBar,EKeys::I,EKeys::D,EKeys::Two,EKeys::Three,EKeys::Z,
+        EKeys::W,EKeys::F,EKeys::G,EKeys::BackSpace,EKeys::Home,EKeys::Four,EKeys::W,EKeys::One,
+        EKeys::A,EKeys::A,EKeys::L,EKeys::Three,EKeys::Y,EKeys::K,EKeys::Home,EKeys::Five,EKeys::I,
+        EKeys::I,EKeys::D,EKeys::SpaceBar,EKeys::Invalid,EKeys::Home,EKeys::I,
+        EKeys::SpaceBar,EKeys::I,EKeys::Three,EKeys::W,EKeys::D,EKeys::D,EKeys::D,
+        EKeys::Two,EKeys::Three,EKeys::K,EKeys::Five,EKeys::Home,EKeys::I};
+    const int Frame=ProbeFrame++-20;
+    if (Frame<0) return;
+    const int Index=Frame/14,Step=Frame%14;
+    if (Index>=UE_ARRAY_COUNT(Keys)) {
+        UE_LOG(LogTemp,Display,TEXT("SITARA inspection complete"));
+        FPlatformMisc::RequestExit(false);
+        return;
+    }
+    if ((Step==0 || Step==3) && Keys[Index].IsValid()) {
+        const auto Device=IPlatformInputDeviceMapper::Get().GetDefaultInputDevice();
+        PC->InputKey(FInputKeyEventArgs(Viewport->Viewport,Device,Keys[Index],
+            Step==0 ? IE_Pressed : IE_Released,FPlatformTime::Cycles64()));
+    }
+    if (Index==26 && Step==0) {
+        Issue(SI_BOARD);
+        Issue(SI_READY);
+        Issue(SI_COUNT);
+        si_advance(Session,si_tick(Session)+4030,0);
+        Sync();
+    }
+    if (Step==10) {
+        const int Pick=Study?Study->Pick(Camera->GetActorLocation(),Camera->GetActorForwardVector()):-1;
+        UE_LOG(LogTemp,Display,TEXT("SITARA inspection=%d mode=%d id=%s shown=%d layer=%d caps=%d area=%.8f plane=%.6f spread=%.4f gap=%.6f ms=%.3f pick=%s eye=(%s) HS.1=(%s) CM=(%s) ARM=(%s) snapshot=%s"),
+            Index,Study?Study->Pose.Mode:0,Study?*Study->Parts[Study->Pose.Index].Id:TEXT("none"),
+            Study?Study->Shown.Num():0,Study?int(Study->Pose.bFilter):0,Study?Study->Caps:0,
+            Study?Study->Area:0.,Study?Study->Plane:0.,Study?Study->Pose.Spread:0.,
+            Study?Study->Gap:0.,Study?Study->LastMs:0.,Pick>0?*Study->Parts[Pick].Id:TEXT("none"),
+            *Camera->GetActorLocation().ToString(),
+            *Meshes[TEXT("HS.1")]->GetComponentLocation().ToString(),
+            *Meshes[TEXT("CM")]->GetComponentLocation().ToString(),
+            *Meshes[TEXT("ARM")]->GetComponentLocation().ToString(),
+            *Read(Session,SI_SNAPSHOT));
+        const FString File=FPaths::ProjectSavedDir()/TEXT("Screenshots")/FString::Printf(TEXT("inspect-%02d.png"),Index);
+        IFileManager::Get().MakeDirectory(*FPaths::GetPath(File),true);
+        FScreenshotRequest::RequestScreenshot(File,false,false);
+    }
 }

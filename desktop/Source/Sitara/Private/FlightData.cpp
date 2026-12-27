@@ -95,6 +95,7 @@ bool ASitaraMode::LoadPack(const FString& Pack)
         }
         else if (!Pivots[Id].Equals(Pivot,.01)) return false;
         const int32 MeshSection=Slot->GetNumSections();
+        Layers.FindOrAdd(Cover ? Id+TEXT(".cover") : Id).Add(Surface);
         Slot->CreateMeshSection(MeshSection,Points,Indices,Normals,{},{},{},false);
         auto* Material=UMaterialInstanceDynamic::Create(Base,Slot.Get());
         Material->SetVectorParameterValue(TEXT("Color"),Tint);

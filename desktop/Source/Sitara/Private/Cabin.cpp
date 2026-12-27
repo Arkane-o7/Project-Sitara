@@ -83,7 +83,7 @@ void ASitaraMode::UpdateCabin()
         Pair.Value->SetRelativeLocation(FVector(Travel[1]->AsNumber(),Travel[0]->AsNumber(),Travel[2]->AsNumber())*100.);
         Pair.Value->SetVisibility(Meshes[Pair.Key]->IsVisible());
     }
-    const bool Inside=!bShowRig && (bInCabin || !Access->GetBoolField(TEXT("sealed")));
+    const bool Inside=!InStudy() && !bShowRig && (bInCabin || !Access->GetBoolField(TEXT("sealed")));
     for (const auto& Light:CabinLights) Light->SetVisibility(Inside);
     Displays->SetVisibility(Inside);
     const int64 Now=si_tick(Session);

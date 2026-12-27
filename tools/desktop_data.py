@@ -145,6 +145,7 @@ def main():
     subprocess.run([sys.executable,'tests/asset.py',str(source)],cwd=root,check=True)
     args.output.mkdir(parents=True,exist_ok=True)
     manifest=json.loads((source/'assembly.json').read_bytes())
+    shutil.copyfile(source/'assembly.json',args.output/'assembly.json')
     parts={p['id']:p for p in manifest['parts']}
     for asset in ('rig','vehicle','vehicle-low','pad','pad-low'):
         pack(asset,parts,args.output)

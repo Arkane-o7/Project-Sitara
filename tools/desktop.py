@@ -29,6 +29,8 @@ def main():
     parser.add_argument("--walk",action="store_true",help="start on the launch deck")
     parser.add_argument("--route",action="store_true",help="exercise the walk and ride with controller events")
     parser.add_argument("--cabin",action="store_true",help="exercise manual entry, seat and window views")
+    parser.add_argument("--study",action="store_true",help="open at the live vehicle inspector")
+    parser.add_argument("--inspect",action="store_true",help="exercise inspection, undo, release and restoration")
     args=parser.parse_args()
     mac=sys.platform=="darwin"
     if not mac and sys.platform!="win32":
@@ -44,6 +46,8 @@ def main():
         out=OUT/("cabin-low" if args.low else "cabin")
     if args.survey:
         out=OUT/("survey-low" if args.low else "survey")
+    if args.inspect:
+        out=OUT/("inspect-low" if args.low else "inspect")
     if not editor.is_file():
         parser.error("Install UE 5.9 or set UE_ROOT to the directory containing Engine.")
     if args.build:
@@ -78,16 +82,22 @@ def main():
         flags.append("-SitaraRig")
     if args.walk:
         flags.append("-SitaraWalk")
-    if not args.probe and not args.keys and not args.route and not args.survey and not args.cabin:
+    if args.study:
+        flags.append("-SitaraStudy")
+    if not any((args.probe,args.keys,args.route,args.survey,args.cabin,args.inspect)):
         run(editor,PROJECT,*flags)
         return
     logfile=out/"probe.log"
     start=time.time()-1
     with logfile.open("w") as f:
         mode="-SitaraCabinTest" if args.cabin else "-SitaraSurvey" if args.survey else "-SitaraWalkTest" if args.route else "-SitaraKeys" if args.keys else "-SitaraProbe"
+        if args.inspect:
+            mode="-SitaraInspectTest"
         run(editor,PROJECT,*flags,"-unattended","-NoSound",mode,"-stdout","-FullStdOutLogOutput",
             "-abslog="+str(out/"game.log"),stdout=f,stderr=subprocess.STDOUT)
-    if args.survey:
+    if args.inspect:
+        run(sys.executable,"tests/desktop_inspect.py",logfile)
+    elif args.survey:
         log=logfile.read_text(errors="replace")
         if 'SITARA survey complete' not in log or ': Error:' in log or log.count('SITARA survey=')!=9:
             raise ValueError("Survey failed. Check "+str(logfile))
@@ -95,8 +105,11 @@ def main():
         run(sys.executable,"tests/desktop_cabin.py" if args.cabin else "tests/desktop_route.py" if args.route else "tests/desktop_input.py" if args.keys else "tests/parity.py",logfile)
     if args.probe:
         run(sys.executable,"tests/desktop_mesh.py",logfile)
-    for i in (range(18) if args.cabin else range(9) if args.survey else range(8) if args.route else [0,5,7] if args.keys else range(11)):
-        name=("cabin" if args.cabin else "survey" if args.survey else "route" if args.route else "input" if args.keys else "sitara")+f"-{i:02}.png"
+    prefix,frames=next((name,order) for enabled,name,order in (
+        (args.inspect,"inspect",range(42)),(args.cabin,"cabin",range(18)),(args.survey,"survey",range(9)),
+        (args.route,"route",range(8)),(args.keys,"input",[0,5,7]),(True,"sitara",range(11))) if enabled)
+    for i in frames:
+        name=prefix+f"-{i:02}.png"
         source=ROOT/"desktop/Saved/Screenshots"/name
         if source.stat().st_mtime<start or source.stat().st_size<1000:
             raise ValueError("Stale or invalid capture "+name)

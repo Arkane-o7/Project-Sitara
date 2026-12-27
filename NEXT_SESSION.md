@@ -6,4 +6,4 @@ Run `python3 tools/desktop.py` for the Mac game. Run `npm --prefix web run previ
 
 ## Now
 
-Integrate the tested section library in a separate Unreal display assembly. Exercise picking, pause, detachment and restoration. Integrate the same functions in live browser play and continue the first milestone. See [verification](documentation/m1-section.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+Finish the browser flight inspector. The first browser test fails at the missing launch control in the previous distribution. Use the existing working source under web, preserve flight and camera state, verify browser and bridge, then address service connections, local air, effects and sound. See [verification](documentation/m1-inspect.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.

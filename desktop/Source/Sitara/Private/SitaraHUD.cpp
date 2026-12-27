@@ -1,4 +1,5 @@
 #include "SitaraMode.h"
+#include "Study.h"
 #include "Dom/JsonObject.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
@@ -14,6 +15,97 @@ void ASitaraHUD::DrawHUD()
     const auto White=FLinearColor(.86f,.92f,.99f), Amber=FLinearColor(1,.45f,.13f);
     const float Left=32.f*Scale;
     const auto Panel=FLinearColor(.005f,.012f,.022f,.88f);
+    if (Mode->Study && Data) {
+        const auto& Study=*Mode->Study;
+        const auto& Pose=Study.Pose;
+        const auto& Focus=Study.Parts[Pose.Index];
+        const FLinearColor Ink(.006f,.021f,.037f,.95f),Mist(.46f,.62f,.76f),Sea(.24f,.84f,.74f);
+        const float W=Canvas->SizeX/Scale,H=Canvas->SizeY/Scale;
+        const auto Line=[&](float X,float Y,const FString& Value,FLinearColor Colour,float Size=1.f) {
+            DrawText(Value,Colour,X*Scale,Y*Scale,GEngine->GetMediumFont(),Scale*Size*1.08f);
+        };
+        const auto Bar=[&](float X,float Y,float Width,float Height,FLinearColor Colour) {
+            DrawRect(Colour,X*Scale,Y*Scale,Width*Scale,Height*Scale);
+        };
+        const TCHAR* Names[]={TEXT("Whole vehicle"),TEXT("West booster"),TEXT("East booster"),
+            TEXT("Liquid core"),TEXT("Cryogenic stage"),TEXT("Service module"),TEXT("Crew module"),TEXT("Escape system")};
+        const TCHAR* Views[]={TEXT("Exterior"),TEXT("Isolation"),TEXT("Section"),TEXT("Exploded"),TEXT("X-ray")};
+        Bar(18,22,244,366,Ink);
+        Bar(18,22,62,3,Amber);
+        Line(35,39,TEXT("S I T A R A    /    INSPECT"),Amber,1.10);
+        Line(35,74,TEXT("A  D    Choose a component"),Mist);
+        for (int I=0;I<Study.Parts.Num();++I) {
+            const auto& Part=Study.Parts[I];
+            const bool Chosen=I==Pose.Index;
+            const float Y=109+I*34;
+            if (Chosen) {
+                Bar(18,Y-7,244,32,FLinearColor(.17f,.083f,.035f));
+                Bar(18,Y-7,3,32,Amber);
+            }
+            Line(35,Y,I?Part.Id:TEXT("ALL"),Chosen?Amber:Mist,.95);
+            Line(90,Y,I<UE_ARRAY_COUNT(Names)?Names[I]:Part.Label,Chosen?Amber:White);
+            if (!Part.bAttached) Line(234,Y,TEXT("*"),Sea);
+        }
+        const float R=W-267;
+        Bar(R-16,22,265,330,Ink);
+        Line(R,39,FString::Printf(TEXT("T%+.1f s     %s"),Data->GetNumberField(TEXT("met")),
+            Data->GetBoolField(TEXT("paused"))?TEXT("PAUSED"):Data->GetBoolField(TEXT("hold"))?TEXT("HOLD"):TEXT("LIVE")),Sea);
+        Line(R,75,Focus.Label,White,1.10);
+        Line(R,100,!Pose.Index?TEXT("Attached assembly"):Focus.bLanded?TEXT("*  Surface contact"):
+            Focus.bAttached?TEXT("Attached"):TEXT("*  Detached body"),Mist);
+        Line(R,136,TEXT("Mass"),Mist);
+        Line(R,160,TEXT("Propellant"),Mist);
+        Line(R,184,TEXT("Outflow"),Mist);
+        Line(R+96,136,FString::Printf(TEXT("%.1f kg"),Focus.Mass),White);
+        Line(R+96,160,FString::Printf(TEXT("%.1f kg"),Focus.Store),White);
+        Line(R+96,184,FString::Printf(TEXT("%.2f kg/s"),Focus.Flow),White);
+        Line(R,220,TEXT("G1-based rehearsal"),Amber);
+        Line(R,243,TEXT("Estimated layout and gauges"),Mist,.96);
+        Line(R,276,TEXT("Geometry references"),White);
+        Line(R,300,Focus.Evidence,Mist,.92);
+        if (Pose.Index && Pose.Mode!=4) {
+            Bar(R-16,365,265,Pose.Mode==3?109:72,Ink);
+            Line(R,378,TEXT("Q    Layer     G    Filter"),Mist);
+            Line(R,405,Study.LayerName()+(Pose.bFilter?TEXT("    /    ONLY"):TEXT("")),Amber,1.06);
+            if (Pose.Mode==3) Line(R,436,FString::Printf(TEXT("%.5f m²     model cut"),Study.Area),White);
+        }
+        const TCHAR* Purpose[]={TEXT("Carries the crew to orbit"),TEXT("Provides liftoff thrust"),
+            TEXT("Provides liftoff thrust"),TEXT("Sustains the early climb"),TEXT("Accelerates to insertion"),
+            TEXT("Manoeuvres in orbit"),TEXT("Houses and returns the crew"),TEXT("Pulls the cabin clear on abort")};
+        Bar(18,401,244,73,Ink);
+        Line(35,414,Pose.Index<UE_ARRAY_COUNT(Purpose)?Purpose[Pose.Index]:TEXT(""),White,.96);
+        const double Length=Study.Bounds().GetSize().Z*.01;
+        Line(35,441,FString::Printf(TEXT("%.2f m   /   %s"),Length,
+            Pose.Mode==4 && !Pose.Index?TEXT("spread height"):TEXT("model height")),Mist);
+        const float Span=W*Study.ScaleFraction;
+        Bar(36,515,Span,2,Mist); Bar(35,510,2,12,Mist); Bar(35+Span,510,2,12,Mist);
+        Line(35,527,FString::Printf(TEXT("%g m   /   focus plane"),Study.ScaleMetres),White,.93);
+        if (Pose.Mode==3 || Pose.Mode==4) {
+            Bar(R-16,488,265,77,Ink);
+            const FString Orientation=FString::Printf(TEXT("E %+.2f    N %+.2f    U %+.2f"),
+                Pose.Normal.Y,Pose.Normal.X,Pose.Normal.Z);
+            Line(R,500,Pose.Mode==4?TEXT("Assembly spacing"):Orientation,Mist,.96);
+            const float Amount=Pose.Mode==4?Pose.Spread:
+                FMath::Clamp(.5+.5*Pose.Offset/FMath::Max(.01,Study.Limit()),0.,1.);
+            Bar(R,539,229,3,Mist);
+            Bar(R,539,229*Amount,3,Amber);
+            Bar(R+229*Amount-4,530,8,21,Amber);
+        }
+        Bar(18,H-123, W-36,105,Ink);
+        for (int I=0;I<5;++I) {
+            const float X=35+I*139;
+            Line(X,H-110,FString::Printf(TEXT("%d   %s"),I+1,Views[I]),Pose.Mode==I+1?Amber:White,1.02);
+        }
+        Line(W-530,H-110,TEXT("L  Solo     Backspace  Undo     Home  Reset     I  Return"),Sea);
+        FString Hint=TEXT("Pick a visible part     /     *  Detached bodies can be studied separately");
+        if (Pose.Mode==3) Hint=FString::Printf(
+            TEXT("Plane  %+.3f m     W S  Slide     X Y Z  Snap     F  Flip     K  Oblique     Shift + arrows  Tilt     Shift + W S  Fine"),Study.Plane);
+        if (Pose.Mode==4) Hint=FString::Printf(TEXT("Spacing   %.0f%%       W S  Adjust spacing       1  Reassemble"),Pose.Spread*100.);
+        if (!Study.Warning.IsEmpty()) Hint=Study.Warning;
+        Line(35,H-79,Hint,White);
+        Line(35,H-48,TEXT("Arrows or right drag  Orbit     Wheel or +/-  Zoom     Middle drag  Pan     Space  Pause     Tab  Hide instruments"),Mist);
+        return;
+    }
     const bool Orbit=Data && !Mode->bShowRig && Data->GetBoolField(TEXT("bound"))
         && !Data->HasTypedField<EJson::Null>(TEXT("releaseTick"));
     const bool Seated=Mode->bInCabin && !Mode->bShowRig && Data;
@@ -89,7 +181,7 @@ void ASitaraHUD::DrawHUD()
         }
         else if (Height>0) Next=TEXT("Cross the access arm to the capsule");
         Text(Canvas->SizeY/Scale-80,Mode->Feedback.IsEmpty()?Next:Mode->Feedback,White,1.18f);
-        Text(Canvas->SizeY/Scale-49,TEXT("WASD  Walk     Arrows  Look     T  Turn     F  Use     Space  Pause     1 2 3  Rate"),White);
+        Text(Canvas->SizeY/Scale-49,TEXT("WASD  Walk     Arrows  Look     T  Turn     F  Use     I  Inspect     Space  Pause     1 2 3  Rate"),White);
         return;
     }
     const double Time=Data->GetNumberField(TEXT("met"));
@@ -115,5 +207,5 @@ void ASitaraHUD::DrawHUD()
     else if (Phase!=TEXT("PAD")) Next=Phase==TEXT("ORBIT")?TEXT("Orbit verified"):TEXT("Automatic flight");
     const bool Error=!Mode->Feedback.IsEmpty();
     Text(Canvas->SizeY/Scale-80,Error?Mode->Feedback:Next,Error?Amber:White,1.18f);
-    Text(Canvas->SizeY/Scale-49,TEXT("Space  Pause     1 2 3  Rate     C  Camera     X  Cockpit     R  Scale rig     Tab  HUD"),White);
+    Text(Canvas->SizeY/Scale-49,TEXT("Space  Pause     1 2 3  Rate     C  Camera     X  Cockpit     I  Inspect     R  Rig     Tab  HUD"),White);
 }

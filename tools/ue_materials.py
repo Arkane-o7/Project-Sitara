@@ -83,6 +83,34 @@ def paint():
     finish(m)
 
 
+def outline():
+    # Surface normals provide a soft rim with minimal opacity over the tanks.
+    m=graph('M_Outline',True)
+    settings(m,blend_mode=u.BlendMode.BLEND_TRANSLUCENT,two_sided=False)
+    output(node(m,u.MaterialExpressionVectorParameter,-330,-300,parameter_name='Glow',
+                default_value=u.LinearColor(.37,.65,.85,1.)),prop.MP_EMISSIVE_COLOR)
+    rim=node(m,u.MaterialExpressionFresnel,-760,0)
+    opacity=node(m,u.MaterialExpressionCustom,-370,0,code='return .052+.32*Rim;',
+                 description='Shell depth cue',output_type=u.CustomMaterialOutputType.CMOT_FLOAT1,
+                 inputs=[settings(u.CustomInput(),input_name='Rim')])
+    if not edit.connect_material_expressions(rim,'',opacity,'Rim'):
+        raise ValueError('Missing shell rim')
+    output(opacity,prop.MP_OPACITY)
+    finish(m)
+
+
+def studio():
+    m=graph('M_Studio',True)
+    colour=node(m,u.MaterialExpressionCustom,-350,0,
+        code="""float2 uv=Parameters.SvPosition.xy*View.ViewSizeAndInvSize.zw;
+                float2 p=(uv-float2(.5,.4))*float2(1.65,1.1);
+                float falloff=exp(-3.6*dot(p,p));
+                return lerp(float3(.002,.004,.008),float3(.021,.043,.071),falloff);""",
+        description='Inspection backdrop',output_type=u.CustomMaterialOutputType.CMOT_FLOAT3)
+    output(colour,prop.MP_EMISSIVE_COLOR)
+    finish(m)
+
+
 def panel(default):
     m=graph('M_Readout',True)
     face=node(m,u.MaterialExpressionTextureSampleParameter2D,-340,40,
@@ -156,6 +184,8 @@ day=image('T_Day')
 site=image('T_SHAR')
 weather=image('T_Weather',True)
 paint()
+outline()
+studio()
 panel(day)
 terrain(site)
 planet(day,weather,site,image('T_Region'))
