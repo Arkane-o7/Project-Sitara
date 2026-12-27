@@ -27,3 +27,5 @@ subprocess.run([sys.executable,str(root/"tests/path_geometry.py"),str(args.out)]
 
 subprocess.run([args.blender,"--background","--factory-startup","--python-exit-code","1",
                 "--python",str(root/"blender/sweep_cabin.py"),"--",str(args.out)],check=True)
+subprocess.run([args.blender,"--background","--factory-startup","--python-exit-code","1",
+                "--python",str(root/"blender/sweep_services.py"),"--",str(args.out)],check=True)

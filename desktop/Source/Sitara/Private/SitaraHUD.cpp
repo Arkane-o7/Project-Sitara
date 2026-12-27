@@ -149,13 +149,16 @@ void ASitaraHUD::DrawHUD()
         Line(Left,Base+41*Scale,TEXT("Q  Crew     X  Seat / exterior     Z  Window     Arrows  Look     Home  Centre     Tab  HUD"),Amber);
         return;
     }
-    DrawRect(Panel,14*Scale,14*Scale,336*Scale,(Orbit?263.f:Mode->bShowRig?236.f:206.f)*Scale);
+    const bool Counting=Data && Data->GetStringField(TEXT("phase"))==TEXT("countdown");
+    DrawRect(Panel,14*Scale,14*Scale,336*Scale,(Orbit?263.f:(Counting||Mode->bShowRig)?237.f:206.f)*Scale);
     DrawRect(Amber,14*Scale,14*Scale,44*Scale,3*Scale);
-    DrawRect(Panel,14*Scale,Canvas->SizeY-94*Scale,735*Scale,80*Scale);
+    DrawRect(Panel,14*Scale,Canvas->SizeY-94*Scale,815*Scale,80*Scale);
     auto Text=[&](float Y,const FString& Line,FLinearColor Colour,float Size=1.f) {
         DrawText(Line,Colour,Left,Y*Scale,GEngine->GetMediumFont(),Scale*Size*1.12f);
     };
-    Text(30,Mode->bCatchingUp?TEXT("CLOCK CATCHING UP"):TEXT("S I T A R A     /     GAGANYAAN"),Amber,1.15f);
+    const TCHAR* Titles[]={TEXT("S I T A R A     /     GAGANYAAN"),TEXT("VIRTUAL    /    CREW BRIDGE"),
+        TEXT("VIRTUAL    /    CRYO ARM"),TEXT("VIRTUAL    /    GROUND LEADS")};
+    Text(30,Mode->bCatchingUp?TEXT("CLOCK CATCHING UP"):Titles[Mode->ServiceView()],Amber,1.15f);
     if (!Data) { Text(74,Mode->Feedback,White); return; }
     if (Mode->bOnFoot && !Mode->bShowRig) {
         const auto Access=Data->GetObjectField(TEXT("access"));
@@ -194,6 +197,10 @@ void ASitaraHUD::DrawHUD()
     Text(160,FString::Printf(TEXT("MASS  %8.0f kg"),Data->GetNumberField(TEXT("mass"))),White);
     Text(185,FString::Printf(TEXT("Q         %8.2f kPa"),Data->GetNumberField(TEXT("dynamic"))/1000),White);
     if (Mode->bShowRig) Text(225,TEXT("CAL 01    /    1 m gauge"),Amber);
+    else if (Phase==TEXT("COUNTDOWN")) {
+        Text(225,FString::Printf(TEXT("Crew arm   %.0f%%     Services   %.0f%%"),
+            Data->GetNumberField(TEXT("arm"))*100., Data->GetNumberField(TEXT("umbilical"))*100.),Amber);
+    }
     else if (Orbit) {
         Text(225,FString::Printf(TEXT("Pe %.1f    Ap %.1f km"),Data->GetNumberField(TEXT("perigee"))/1000,
               Data->GetNumberField(TEXT("apogee"))/1000),Amber);
@@ -207,5 +214,7 @@ void ASitaraHUD::DrawHUD()
     else if (Phase!=TEXT("PAD")) Next=Phase==TEXT("ORBIT")?TEXT("Orbit verified"):TEXT("Automatic flight");
     const bool Error=!Mode->Feedback.IsEmpty();
     Text(Canvas->SizeY/Scale-80,Error?Mode->Feedback:Next,Error?Amber:White,1.18f);
-    Text(Canvas->SizeY/Scale-49,TEXT("Space  Pause     1 2 3  Rate     C  Camera     X  Cockpit     I  Inspect     R  Rig     Tab  HUD"),White);
+    Text(Canvas->SizeY/Scale-49,Time<=60.?
+        TEXT("Space  Pause     1 2 3  Rate     C  Camera     G  Services     X  Cockpit     I  Inspect     R  Rig     Tab  HUD"):
+        TEXT("Space  Pause     1 2 3  Rate     C  Camera     X  Cockpit     I  Inspect     R  Rig     Tab  HUD"),White);
 }

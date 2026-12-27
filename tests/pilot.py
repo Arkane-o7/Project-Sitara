@@ -34,8 +34,11 @@ try:
     send('cmd 0 4 1 4 9 500')
     at=send('advance 1500 2')
     assert at['state']['tick']=='1000' and at['state']['rate']==1
+    clear=send('advance 1500 1')
+    assert clear['state']['tick']=='1060' and clear['state']['umbilical']==1
+    assert [e['kind'] for e in clear['events']]==['umbilical-clear']
     launched=send('advance 1500 1')
-    assert [e['kind'] for e in launched['events']]==['ignition','release']
+    assert [e['kind'] for e in launched['events']]==['ignition','release','plug-free']
     assert launched['state']['met']==0 and launched['state']['firing']==3
     save=send('save')['save']
     send('advance 10000 0')

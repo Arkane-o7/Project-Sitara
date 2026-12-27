@@ -7,6 +7,8 @@ const labels:Record<string,string>={
   'belt-secured':'Restraint secured','belt-released':'Restraint released','crew-changed':'Seat selected',
   'crew-seated':'Crew seated','cabin-ready':'Cabin ready','count-start':'Count started',
   hold:'Countdown on hold',resume:'Count resumed','arm-moving':'Arm retracting','arm-clear':'Arm clear',
+  'umbilical-moving':'Service arms retracting','umbilical-clear':'Service arms clear',
+  'plug-free':'Booster leads released','plug-parked':'Booster leads stowed',
   ignition:'HS200 ignition',release:'Liftoff','core-start':'L110-G ignition','solid-cutoff':'HS200 burnout',
   'booster-release':'Boosters separated','escape-release':'Escape system released',
   'core-cutoff':'Core shutdown','core-release':'Core separated','upper-start':'C32-G ignition',
@@ -36,8 +38,11 @@ export function task(f:Snapshot):[string,string,string?,Command?]{
       if(!f.checked)return ['Crew seated','Confirm the cabin is ready for the countdown.','Confirm ready','ready']
       return ['Ready for count','The crew arm will retract during the 60-second count.','Start countdown','count']
     case 'countdown':
-      if(f.hold)return ['Count on hold','Range time is advancing. The crew arm and countdown are held.','Release hold','release']
-      return ['Count running',f.arm===1?'Arm clear. Monitor for ignition.':f.arm>0?'Crew arm retracting.':'Hold at any time before ignition.','Hold count','hold']
+      if(f.hold)return ['Count on hold','Range time is advancing. The arm drives and countdown are held.','Release hold','release']
+      return ['Count running',f.umbilical===1?'Arms clear. Booster leads release at liftoff.':
+        f.umbilical>0?'Service arms retracting · '+Math.floor(100*f.umbilical)+'%':
+        f.arm===1?'Crew arm clear. Service lines connected.':f.arm>0?'Crew arm retracting · '+Math.floor(100*f.arm)+'%':
+        'Hold at any time before ignition.','Hold count','hold']
     case 'transfer':return ['Transfer orbit','The module is coasting toward apogee. The service engines will raise perigee.']
     case 'circularizing':return ['Service module','A finite burn is raising the low point of the orbit.']
     case 'qualifying':return ['Orbit check',fixed(f.turns*100,1)+'% of one unpowered revolution. Both apsides must remain within 380–420 km.']

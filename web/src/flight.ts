@@ -3,7 +3,7 @@ import './study.css'
 import type {Study} from './study'
 import {Pilot, type Command} from './pilot'
 import {openWorld} from './world'
-import type {CameraName} from './cameras'
+import {type CameraName,serviceView} from './cameras'
 import {instruments,label,task,time} from './telemetry'
 import {route,walking} from './walk'
 import {low,selector as $,options,problem,fullscreen} from './platform'
@@ -23,13 +23,35 @@ function text(css:string,s:string) {
 }
 let noticeTimer=0
 function notice(message:unknown) {
-  text('#notice',String(message))
+  const content=message instanceof Error?message.message:String(message)
+  if(drawer.open){
+    const warning=body.querySelector('[role="alert"]')??document.createElement('p')
+    warning.textContent=content
+    warning.setAttribute('role','alert')
+    body.prepend(warning)
+    drawer.scrollTop=0
+    return
+  }
+  text('#notice',content)
   $('#notice').hidden=false
   clearTimeout(noticeTimer)
   noticeTimer=window.setTimeout(()=>{$('#notice').hidden=true},4200)
 }
 function stored(){
   try {return localStorage.getItem(slot)}catch{return null}
+}
+
+const version=(record:string)=>/^SITARA-1 ([0-9a-f]{64}) /.exec(record)?.[1]
+function saveLocal(key:string,record:string) {
+  // Keep recordings from older model packs available for their own build.
+  const prior=localStorage.getItem(key)
+  if(prior && version(prior)!==version(record)) {
+    const backup=key+'.retained.'+(version(prior)??'unknown')
+    if(localStorage.getItem(backup) && localStorage.getItem(backup)!==prior)
+      throw Error('There are two earlier recordings for this model. Your saves are unchanged.')
+    localStorage.setItem(backup,prior)
+  }
+  localStorage.setItem(key,record)
 }
 
 async function start(){
@@ -65,7 +87,10 @@ async function start(){
     const cabin=inside(world.cameras.mode)
     const {access:a}=f
     walkOption.disabled=f.boarded
-    for(const item of Array.from(camera.options))if(inside(item.value as CameraName))item.disabled=!f.boarded
+    for(const item of Array.from(camera.options)){
+      if(inside(item.value as CameraName))item.disabled=!f.boarded
+      if(serviceView(item.value))item.disabled=f.met>60
+    }
     hidden(cover,!walkingNow||a.zone!=='hatch'||!!a.door)
     cover.disabled=f.paused
     text('#openCover',a.sealed?'Open covers · O':'Close covers · O')
@@ -92,7 +117,7 @@ async function start(){
     text('#rateNote',fraction>.35&&!f.paused?'Clock catching up':
       f.requested>f.rate&&!f.paused && f.limit>0?'Limited to '+f.rate+'× · '+f.phase:'')
     const stage=f.releaseTick===null?'Sriharikota':(f.firing&3)?'HS200':(f.attached&4)?'L110-G':(f.attached&8)?'C32-G':'Orbital module'
-    text('#location',turning?'Orbital elements':stage)
+    text('#location',turning?'Orbital elements':serviceView(world.cameras.mode)?'Virtual camera':stage)
     const dl=instruments(f,turning)
     if(current!==dl){$('#channels').innerHTML=dl;current=dl}
     const [title,hint,button,key]=walkingNow?route(f):task(f)
@@ -116,6 +141,7 @@ async function start(){
     refresh()
   }
   function draw(){
+    if(pilot.state.met>60 && serviceView(world.cameras.mode))setCamera('director')
     if(pilot.state.boarded && world.cameras.mode==='walk') setCamera(pilot.state.access.manual?'seat':'director')
     world.draw(pilot.state,onTitle,elapsed,inspecting)
     if(inspecting)study?.draw(pilot.state)
@@ -131,8 +157,13 @@ async function start(){
       text('#loading','Preparing Sriharikota…')
       $('#loading').hidden=false
       await world.enter()
-      if(record)await pilot.run('restore '+record)
+      if(record){
+        const pack=version(record)
+        if(pack && pack!==pilot.state.model)throw Error('This flight needs model '+pack.slice(0,12)+'. The earlier recording is preserved.')
+        await pilot.run('restore '+record)
+      }
       else if(!onTitle || pilot.state.tick!=='0' || pilot.state.sequence>0)await pilot.run('reset')
+      $('#notice').hidden=true
       display=true;onTitle=false;fraction=manualTicks=0;previous=performance.now()
       home.hidden=true
       hud.hidden=false
@@ -171,7 +202,7 @@ async function start(){
     option('Save on this device',()=>queue(async()=>{
       const {save}=await pilot.run('save')
       if(!save)throw Error('Unable to save this flight')
-      localStorage.setItem(slot,save)
+      saveLocal(slot,save)
       close();notice('Flight saved on this device')
     }))
     if(stored())option('Load saved flight',()=>queue(async()=>{await begin(stored());close()}))
@@ -196,6 +227,7 @@ async function start(){
     paragraph('A fictional three-person rehearsal based on ISRO’s Gaganyaan programme and the uncrewed G1 hardware example. Launch timing, steering, masses, winds, service fittings and interiors are reconstructed.')
     paragraph('On the crew arm use O to open the covers, F to enter and B to secure your belt. O closes the covers. X shows the seat or exterior, Q selects a crew member and Z cycles the two windows. The cabin layout and mechanisms are illustrative.')
     paragraph('Use I for live inspection. Select a stage or press A/D, then 1–5 to change view. W/S moves the plane, X/Y/Z snaps, F flips it and Shift + arrows tilts it. Press Q to choose a layer, G to filter it and I to return. The mission clock keeps its current setting.')
+    paragraph('G cycles three virtual views of the crew bridge, cryogenic arm and ground leads until T+60. The arm sequence, release times and lower cable returns are illustrative. Crew and service arms must both clear before ignition.')
     paragraph('Space pauses the world. H holds or releases the count. C changes cameras. Drag or use the arrow keys to orbit. Use + or − to zoom, Home to reset, L for the log and U to hide or show the display. Escape opens the menu.')
     paragraph('The clock and flight dynamics run at 20 Hz. Time acceleration slows near critical events. A full engine-off turn with both apsides between 380 and 420 km is required for this rehearsal.')
     paragraph('Earth imagery by NASA Earth Observatory, Reto Stöckli, Robert Simmon and the Black Marble team. Contains modified Copernicus Sentinel data 2026. Cloud patterns and illumination are illustrative. Independent project with no agency endorsement.')
@@ -224,7 +256,7 @@ async function start(){
     if(Number(f.tick)>100)option('Branch 5 seconds earlier',()=>queue(async()=>{
       const old=(await pilot.run('save')).save
       if(!old)throw Error('Could not preserve the original flight')
-      localStorage.setItem(slot+'.parent',old)
+      saveLocal(slot+'.parent',old)
       const now=pilot.state
       await pilot.run('branch '+(BigInt(now.tick)-100n)+' '+(now.branch+1))
       close()
@@ -294,8 +326,12 @@ async function start(){
     else if(key==='z'&&pilot.state.boarded)setCamera(world.cameras.mode==='right'?'left':world.cameras.mode==='left'?'seat':'right')
     else if(key==='h'&&pilot.state.phase==='countdown')act(pilot.state.hold?'release':'hold')
     else if(key==='enter'&&command&&!primary.disabled)act(command)
+    else if(key==='g' && !inside(world.cameras.mode) && world.cameras.mode!=='walk' && pilot.state.met<=60){
+      const mode=world.cameras.mode
+      setCamera(mode==='bridge'?'cryo':mode==='cryo'?'leads':mode==='leads'?'director':'bridge')
+    }
     else if(key==='c'){
-      const names=cameraNames.filter(n=>n==='walk'?!pilot.state.boarded:!inside(n)||pilot.state.boarded)
+      const names=cameraNames.filter(n=>!serviceView(n) && (n==='walk'?!pilot.state.boarded:!inside(n)||pilot.state.boarded))
       setCamera(names[(names.indexOf(world.cameras.mode)+1)%names.length])
     }
     else if(key==='l')log()
@@ -354,6 +390,7 @@ async function start(){
     memory:options.has('probe')?world.renderer.info.memory:undefined,
     basis:'ECI metres with north +Z. Render positions are east, up, south relative to the active mass centre.',
     resolution:[canvas.width,canvas.height],cm:world.position('CM'),west:world.position('HS.1'),
+    bridgeEnd:world.connector('ARM','crossing'),cryoEnd:world.connector('UMB','cryo'),plugEnd:world.connector('T0','west'),
     arm:world.position('ARM'),events:options.has('probe')?pilot.events:pilot.events.slice(-6),
     cabin:world.cabin(),lift:world.position('LIFT'),eye:world.cameras.camera.position.toArray(),
     task:(world.cameras.mode==='walk'?route:task)(pilot.state).slice(0,3)

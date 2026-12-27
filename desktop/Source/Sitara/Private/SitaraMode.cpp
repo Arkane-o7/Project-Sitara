@@ -118,8 +118,8 @@ void ASitaraMode::StartPlay()
         Session=nullptr;
         return;
     }
-    // Candela levels are illustrative. Car, two landings and bridge.
-    const float Levels[]={6.f,17.f,11.f,6.f,4.f};
+    // Illustrative work lights at the lift, landings, bridge and service equipment.
+    const float Levels[]={6.f,17.f,11.f,6.f,4.f,46.f,34.f};
     for (float Level:Levels) {
         auto* Lamp=NewObject<UPointLightComponent>(Display);
         Lamp->SetMobility(EComponentMobility::Movable);
@@ -198,13 +198,14 @@ void ASitaraMode::Present()
     const auto Access=State->GetObjectField(TEXT("access"));
     const FVector Feet=Cm(Vec(Access,TEXT("feet")));
     const FVector Locations[]={FVector(1246,0,203+Feet.Z),FVector(978,0,249),
-        FVector(970,0,4002),FVector(657,15,3950),FVector(373,-24,3944)};
+        FVector(970,0,4002),FVector(657,15,3950),FVector(373,-24,3944),
+        FVector(524,-274,3250),FVector(449,-584,345)};
     for (int i=0;i<WorkLights.Num();++i) {
         const bool On=!bShowRig && !Study && Pad.SizeSquared()<FMath::Square(20000.);
         WorkLights[i]->SetVisibility(On);
         if (On) {
             FVector At=Locations[i];
-            if (i>=3) {
+            if (i>=3 && i<=4) {
                 const FVector Pivot=Pivots[TEXT("ARM")];
                 At=Pivot+FRotator(0,-90*State->GetNumberField(TEXT("arm")),0).RotateVector(At-Pivot);
             }
@@ -222,12 +223,14 @@ void ASitaraMode::Present()
             Pair.Value->SetWorldLocationAndRotation(FVector::ZeroVector,FRotator::ZeroRotator);
         }
         else {
-            const double Sense=Id==TEXT("ARM") ? -1. : Id==TEXT("UMB") ? 1. : 0.;
-            const double Angle=Sense*90.*State->GetNumberField(TEXT("arm"));
+            FRotator Pose=FRotator::ZeroRotator;
+            if (Id==TEXT("ARM")) Pose.Yaw=-90.*State->GetNumberField(TEXT("arm"));
+            if (Id==TEXT("UMB")) Pose.Yaw=90.*State->GetNumberField(TEXT("umbilical"));
+            if (Id==TEXT("T0")) Pose.Pitch=-118.*State->GetNumberField(TEXT("plug"));
             FVector Origin=Pad+Pivots[Id];
             if (Id==TEXT("LIFT") || Id==TEXT("GATE")) Origin.Z+=Feet.Z;
             if (Id==TEXT("GATE")) Origin.Z+=Access->GetNumberField(TEXT("gate"))*115.;
-            Pair.Value->SetWorldLocationAndRotation(Origin,FRotator(0,Angle,0));
+            Pair.Value->SetWorldLocationAndRotation(Origin,Pose);
         }
     }
     for (const auto& Entry:State->GetArrayField(TEXT("parts"))) {
@@ -258,6 +261,7 @@ void ASitaraMode::Present()
     FVector Eye=Aim+OrbitFrame.RotateVector(FRotator(FMath::Clamp(Elevation+Rise*31.,-84.,84.),
         Azimuth,0).Vector())*Distance*Zoom;
     double Fov=53;
+    if (View>=3 && State->GetNumberField(TEXT("met"))>60.) View=0;
     if (bShowRig) {
         Aim=FVector(80,45,146);
         Eye=Aim+FRotator(15,Azimuth-30,0).Vector()*700.*Zoom;
@@ -281,6 +285,18 @@ void ASitaraMode::Present()
         Eye=Pad+FVector(-71500,-163000,-400);
         const double Span=HasCore?5300.:(HasUpper?2100.:780.);
         Fov=FMath::Clamp(FMath::RadiansToDegrees(2.*FMath::Atan(Span*1.15/FVector::Distance(Aim,Eye)))*Zoom,.05,55.);
+    }
+    else if (View>=3) {
+        // Virtual fixed cameras in the local ENU frame. Keep free orbit independent.
+        static const FVector Eyes[]={{-8.1,2.9,41.24},{-11.31,4.2,33.8},{-9.35,6.28,3.68}};
+        static const FVector Targets[]={{1.4,5.55,38.63},{-1.81,5.74,30.72},{-3.92,2.96,1.87}};
+        static const double Lenses[]={60.,65.,59.};
+        const int32 Slot=View-3;
+        Eye=Pad+Cm(Eyes[Slot]);
+        const FRotator PanHead=FRotator(ServiceTilt,ServiceAzimuth,0);
+        const FRotator Initial=Cm(Targets[Slot]-Eyes[Slot]).Rotation();
+        Aim=Eye+(Initial+PanHead).Vector()*500;
+        Fov=FMath::Clamp(Lenses[Slot]*ServiceZoom,12.,100.);
     }
     FVector Horizon=(!bShowRig && !bOnFoot && View==0)?Radial:FVector::UpVector;
     if (bInCabin && !bShowRig) Cockpit(Eye,Aim,Horizon,Fov);
@@ -306,9 +322,16 @@ void ASitaraMode::Input(float Seconds)
     if (PC->WasInputKeyJustPressed(EKeys::Tab)) bShowHud=!bShowHud;
     if (PC->WasInputKeyJustPressed(EKeys::C) || PC->WasInputKeyJustPressed(EKeys::Gamepad_RightShoulder)) {
         bShowRig=false;
-        View=(bOnFoot || bInCabin)?0:(View+1)%3;
+        View=(bOnFoot || bInCabin || View>=3)?0:(View+1)%3;
         bInCabin=false;
         bOnFoot=false;
+    }
+    if (!bOnFoot && !bInCabin && PC->WasInputKeyJustPressed(EKeys::G)
+        && State->GetNumberField(TEXT("met"))<=60.) {
+        bShowRig=false;
+        View=View<3?3:View==5?0:View+1;
+        ServiceAzimuth=ServiceTilt=0;
+        ServiceZoom=1;
     }
     if ((PC->WasInputKeyJustPressed(EKeys::V) || PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right))
         && !State->GetBoolField(TEXT("boarded"))) {
@@ -330,19 +353,24 @@ void ASitaraMode::Input(float Seconds)
     CabinInput(PC,Seconds);
     WalkInput(PC,Seconds);
     if ((bOnFoot || bInCabin) && !bShowRig) return;
-    if (PC->WasInputKeyJustPressed(EKeys::MouseScrollUp)) Zoom=FMath::Max(.22,Zoom*.9);
-    if (PC->WasInputKeyJustPressed(EKeys::MouseScrollDown)) Zoom=FMath::Min(4.,Zoom/.9);
-    if (PC->IsInputKeyDown(EKeys::Left)) Azimuth-=Seconds*42;
-    if (PC->IsInputKeyDown(EKeys::Right)) Azimuth+=Seconds*42;
-    if (PC->IsInputKeyDown(EKeys::Up)) Elevation+=Seconds*42;
-    if (PC->IsInputKeyDown(EKeys::Down)) Elevation-=Seconds*42;
+    const bool Service=ServiceView()!=0;
+    double& Yaw=Service?ServiceAzimuth:Azimuth;
+    double& Tilt=Service?ServiceTilt:Elevation;
+    double& Lens=Service?ServiceZoom:Zoom;
+    if (Service && PC->WasInputKeyJustPressed(EKeys::Home)) {Yaw=Tilt=0; Lens=1;}
+    if (PC->WasInputKeyJustPressed(EKeys::MouseScrollUp)) Lens=FMath::Max(.22,Lens*.9);
+    if (PC->WasInputKeyJustPressed(EKeys::MouseScrollDown)) Lens=FMath::Min(4.,Lens/.9);
+    if (PC->IsInputKeyDown(EKeys::Left)) Yaw-=Seconds*42;
+    if (PC->IsInputKeyDown(EKeys::Right)) Yaw+=Seconds*42;
+    if (PC->IsInputKeyDown(EKeys::Up)) Tilt+=Seconds*42;
+    if (PC->IsInputKeyDown(EKeys::Down)) Tilt-=Seconds*42;
     if (PC->IsInputKeyDown(EKeys::LeftMouseButton)) {
         float X=0,Y=0;
         PC->GetInputMouseDelta(X,Y);
-        Azimuth+=X*.25;
-        Elevation-=Y*.25;
+        Yaw+=X*.25;
+        Tilt-=Y*.25;
     }
-    Elevation=FMath::Clamp(Elevation,-79.,79.);
+    Tilt=FMath::Clamp(Tilt,Service?-58.:-79.,79.);
 }
 
 void ASitaraMode::Tick(float DeltaSeconds)
@@ -467,7 +495,8 @@ void ASitaraMode::ExerciseControls()
         return;
     }
     const FKey Keys[]={EKeys::Enter,EKeys::Enter,EKeys::Enter,EKeys::H,EKeys::Three,
-                       EKeys::C,EKeys::SpaceBar,EKeys::C,EKeys::SpaceBar,EKeys::H,EKeys::C};
+                       EKeys::C,EKeys::SpaceBar,EKeys::C,EKeys::SpaceBar,EKeys::H,EKeys::C,
+                       EKeys::G,EKeys::G,EKeys::G,EKeys::G};
     const int Frame=ProbeFrame++ - 12;
     if (Frame<0) return;
     const int Index=Frame/10, Step=Frame%10;
@@ -493,7 +522,7 @@ void ASitaraMode::ExerciseControls()
 
 void ASitaraMode::Probe()
 {
-    static const int64 Ticks[]={0,90,400,1200,1300,3900,4030,7000,18000,70000,177000};
+    static const int64 Ticks[]={0,90,400,550,700,930,1060,1200,1208,1300,3900,4030,7000,18000,70000,177000};
     constexpr int32 FramesPerShot=30;
     const int32 Index=ProbeFrame/FramesPerShot;
     const int32 Step=ProbeFrame%FramesPerShot;
@@ -504,7 +533,8 @@ void ASitaraMode::Probe()
     }
     if (Step==0) {
         bShowRig=Index<2;
-        bShowHud=Index!=1 && Index!=3;
+        View=Index==3?3:(Index==5 || Index==6)?4:Index==8?5:0;
+        bShowHud=Index!=1 && Ticks[Index]!=1200;
         if (Index==0) {
             Issue(SI_BOARD);
             Issue(SI_READY);
@@ -516,6 +546,12 @@ void ASitaraMode::Probe()
         const FVector Socket=GaugePoint->GetComponentLocation();
         for (const TCHAR* Id:{TEXT("HS.1"),TEXT("CM"),TEXT("ARM")}) {
             UE_LOG(LogTemp,Display,TEXT("SITARA item=%s at=%s"),Id,*Meshes[Id]->GetComponentLocation().ToString());
+        }
+        for (const TCHAR* Name:{TEXT("ARM.crossing"),TEXT("UMB.cryo"),TEXT("T0.west")}) {
+            FString Id,Key;
+            FString(Name).Split(TEXT("."),&Id,&Key);
+            const FVector P=Meshes[Id]->GetComponentTransform().TransformPosition(Sockets[Name]);
+            UE_LOG(LogTemp,Display,TEXT("SITARA item=%s at=%s"),Name,*P.ToString());
         }
         UE_LOG(LogTemp,Display,TEXT("SITARA shot=%d socket=%s snapshot=%s"),Index,*Socket.ToString(),*Read(Session,SI_SNAPSHOT));
     }

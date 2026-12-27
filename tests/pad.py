@@ -1,5 +1,6 @@
 """Check original construction proxies and moving hardware from exported vertices."""
 import math
+import json
 from pathlib import Path
 import sys
 from profile import bounds, read
@@ -9,8 +10,37 @@ def close(label, measured, nominal, tolerance=1e-4):
     assert abs(measured-nominal)<tolerance,(label,measured,nominal)
 
 
+def joints(path,groups,model):
+    ship=read(path.with_name(path.name.replace("pad","vehicle")))
+    sockets=[("UMB","LC","lower"),("UMB","LC","upper"),("UMB","CY","cryo"),
+             ("T0","HS.1","west"),("T0","HS.2","east")]
+    maximum=0.
+    for arm,part,label in sockets:
+        centre=model[part]["sockets"][label]
+        close("socket",math.dist(centre,model[arm]["sockets"][label]),0)
+        a=.194 if arm=="UMB" else 0
+        direction=(-math.sin(a),math.cos(a),0)
+        def depth(p):
+            return sum((x-y)*z for x,y,z in zip(p,centre,direction))
+        def contact(points,sign):
+            local=[p for p in points if math.dist(p,centre)<.35]
+            assert local and min(depth(q)*sign for q in local)>-1e-5,(part,label,sign)
+            ring={p for p in local if abs(depth(p))<1e-5}
+            assert len(ring)==(12 if "low" in path.name else 24),(part,label,len(ring))
+            for p in ring:
+                close("contact radius",math.dist(centre,p),.18 if arm=="UMB" else .18*.73)
+            return ring
+        left=contact(groups[arm,"coupling"],1)
+        right=contact(ship[part,"receiver"],-1)
+        maximum=max(maximum,max(min(math.dist(p,q) for p in right) for q in left))
+    assert maximum<1e-5,maximum
+    print(path.name,"five socket pairs, maximum vertex gap %.6f mm"%(1000*maximum))
+
+
 def inspect(path):
     groups=read(path)
+    model={p['id']:p for p in json.loads((path.parent/'assembly.json').read_text())['parts']}
+    joints(path,groups,model)
     def span(name,layer,dims):
         assert (name,layer) in groups,(path,name,layer)
         axes=bounds(groups[name,layer])
@@ -57,16 +87,27 @@ def inspect(path):
     close('landing',bounds(groups['SLP','landing'])[2][1],37.53)
     # Full ninety degree articulation in 1 degree samples. Nearest point to
     # the stack axis is checked separately at the fully withdrawn end.
-    for name,sense,anchor in [('ARM',1,(0,8)),('UMB',-1,(-3.1,8.65))]:
+    for name,sense,anchor in [('ARM',1,(1.04,8)),('UMB',-1,(.42,7.45))]:
         moving=[v for (part,_),pts in groups.items() if part==name for v in pts]
         assert moving
         a,b=anchor
-        minimum=math.inf
+        close("pivot",math.dist(anchor,model[name]["pivot_enu"][:2]),0)
+        minimum=clearance=math.inf
         for degree in range(91):
             angle=math.radians(degree)*sense
             c,s=math.cos(angle),math.sin(angle)
             rad=min(math.hypot(a+(x-a)*c-(y-b)*s,b+(x-a)*s+(y-b)*c) for x,y,z in moving)
             minimum=min(minimum,rad)
+            if name=='UMB':
+                # Secondary envelope check on the actual 3.2 m booster barrels.
+                for x,y,z in moving:
+                    if 2.55<=z<=22.55:
+                        e=a+(x-a)*c-(y-b)*s
+                        n=b+(x-a)*s+(y-b)*c
+                        clearance=min(clearance,math.hypot(abs(e)-3.92,n)-1.6)
+        if name=='UMB':
+            assert clearance>.1,(path,clearance)
+            print(path.name,'barrel margin %.4f m'%clearance)
         assert minimum>(2.31 if name=='ARM' else 2.05) and rad>6,(name,minimum,rad)
         print(path.name,name,'nearest %.3f m, withdrawn %.3f m'%(minimum,rad))
     print('Pad heights, twin leaves on three levels, four towers and attachment datums pass.')

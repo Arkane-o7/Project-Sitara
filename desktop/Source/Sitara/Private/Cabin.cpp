@@ -158,7 +158,10 @@ void ASitaraMode::PaintInstruments(UCanvas* Context,int32 Width,int32 Height)
         }
         Bar(20,235,492,Rail);
         Text(22,250,Frozen?TEXT("PAUSED"):Held?TEXT("HOLD"):Phase,Frozen||Held?Amber:White,1.72);
-        Text(300,252,State->GetNumberField(TEXT("arm"))==1?TEXT("ARM CLEAR"):TEXT("ARM IN"),Muted,1.42);
+        const double Arm=State->GetNumberField(TEXT("arm")),Umb=State->GetNumberField(TEXT("umbilical"));
+        const FString Stroke=Umb==1?TEXT("BOTH CLEAR"):Umb>0?FString::Printf(TEXT("UMB %d%%"),int(100*Umb)):
+            Arm==1?TEXT("ARM CLEAR"):Arm>0?FString::Printf(TEXT("ARM %d%%"),int(100*Arm)):TEXT("ARM IN");
+        Text(300,252,Stroke,Muted,1.42);
     }
 }
 

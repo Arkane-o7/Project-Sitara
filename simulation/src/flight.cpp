@@ -2,6 +2,14 @@
 
 namespace sitara {
 namespace {
+// Prescribed hydraulic strokes, zero velocity and acceleration at the
+// hard stops. The solid connectors use their own clock after liftoff.
+double stroke(Tick elapsed,Tick length) {
+    if (elapsed<=0) return 0;
+    if (elapsed>=length) return 1;
+    const double t=static_cast<double>(elapsed)/static_cast<double>(length);
+    return t*t*t*(10.+t*(-15.+6.*t));
+}
 struct Knot { double fraction, value; };
 // Synthetic progressive grain profile. Integral scaled to the motor load.
 constexpr Knot history[] = {
@@ -390,13 +398,19 @@ void Flight::step() {
         restrain();
         if (phase==Phase::Count && !held) {
             if (remaining>0) --remaining;
-            if (remaining<=ticks(40) && arm<1) {
-                if (arm==0) mark("arm-moving");
-                arm=std::min(1.,seconds(ticks(40)-remaining+1)/15.);
-                if (arm>=1) mark("arm-clear");
-            }
+            const auto move=[&](double& output,int first,const char* start,const char* clear) {
+                const Tick begin=ticks(data::disconnects[first]);
+                const Tick end=ticks(data::disconnects[first+1]);
+                if (remaining==begin) mark(start);
+                if (remaining<=begin && remaining>=end) {
+                    output=stroke(begin-remaining,begin-end);
+                    if (remaining==end) mark(clear);
+                }
+            };
+            move(arm,0,"arm-moving","arm-clear");
+            if (arm>=1) move(umbilical,2,"umbilical-moving","umbilical-clear");
             if (remaining==0) {
-                if (!poll || !checked || !boarded || arm<1) {
+                if (!poll || !checked || !boarded || arm<1 || umbilical<1) {
                     hold(true);
                     return;
                 }
@@ -406,6 +420,7 @@ void Flight::step() {
                 if (r.engine.thrust<=r.mass.kg*attraction(primary.s.r,options.j2).length())
                     return fail("insufficient-lift");
                 mark("release",allParts,r.engine.thrust);
+                mark("plug-free",boosters);
             }
         }
         return;
@@ -416,6 +431,10 @@ void Flight::step() {
     const auto time=met();
     for (unsigned i=0;i<options.refinement;i++) advanceFree(time+i*interval,interval);
     ++tick;
+    if (plug<1) {
+        plug=stroke(tick-launched,ticks(data::rocker_return));
+        if (plug==1) mark("plug-parked",boosters);
+    }
     evaluate(prior);
 }
 } // namespace sitara

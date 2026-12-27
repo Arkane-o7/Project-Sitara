@@ -107,7 +107,7 @@ def main():
         run(sys.executable,"tests/desktop_mesh.py",logfile)
     prefix,frames=next((name,order) for enabled,name,order in (
         (args.inspect,"inspect",range(42)),(args.cabin,"cabin",range(18)),(args.survey,"survey",range(9)),
-        (args.route,"route",range(8)),(args.keys,"input",[0,5,7]),(True,"sitara",range(11))) if enabled)
+        (args.route,"route",range(8)),(args.keys,"input",[0,5,7]),(True,"sitara",range(16))) if enabled)
     for i in frames:
         name=prefix+f"-{i:02}.png"
         source=ROOT/"desktop/Saved/Screenshots"/name

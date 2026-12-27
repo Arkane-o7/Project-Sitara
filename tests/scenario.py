@@ -28,6 +28,9 @@ with tempfile.TemporaryDirectory() as directory:
             ('propulsion', 'booster_load', 'value', -1, 'range'),
             ('propulsion', 'booster_load', 'sources', ['unregistered'], 'sources'),
             ('environment', 'latitude', 'value', float('nan'), 'finite'),
+            ('mission', 'disconnects', 'value', [40,25,25,7], 'expected distinct'),
+            ('mission', 'disconnects', 'value', [45,40,30,5.01], 'expected distinct'),
+            ('mission', 'rocker_return', 'value', .82, 'expected 20 Hz'),
             ('mission', 'countdown', 'value', True, 'number'),
             ('vehicle', 'dry', 'value', [1, 2], 'length'),
             ('vehicle', 'stations', None, None, 'missing')]:

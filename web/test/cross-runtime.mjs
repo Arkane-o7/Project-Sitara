@@ -22,7 +22,7 @@ try {
     }
     let from=0
     const frames=[]
-    for(const tick of [0,90,400,1200,1300,3900,4030,7000,18000,70000,177000]){
+    for(const tick of [0,90,400,550,700,930,1060,1200,1208,1300,3900,4030,7000,18000,70000,177000]){
       await page.evaluate(ms=>window.advanceTime(ms),50*(tick-from))
       const frame=await page.evaluate(()=>JSON.parse(window.render_game_to_text()))
       assert.equal(frame.driver,base.endsWith(':4174')?'Native core · Development':'WebAssembly')

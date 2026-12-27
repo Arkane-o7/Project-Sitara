@@ -9,9 +9,11 @@ import sys
 from portable import equivalent
 
 ROOT=Path(__file__).resolve().parents[1]
-TICKS=[0,90,400,1200,1300,3900,4030,7000,18000,70000,177000]
+TICKS=[0,90,400,550,700,930,1060,1200,1208,1300,3900,4030,7000,18000,70000,177000]
 IDS={'HS.1':'west','CM':'cm','ARM':'arm'}
-PIVOTS={p['id']:p['pivot_enu'] for p in json.loads((ROOT/'build/assets/assembly.json').read_text())['parts']}
+SOCKETS={'ARM.crossing':'bridgeEnd','UMB.cryo':'cryoEnd','T0.west':'plugEnd'}
+PACK={p['id']:p for p in json.loads((ROOT/'build/assets/assembly.json').read_text())['parts']}
+PIVOTS={name:p['pivot_enu'] for name,p in PACK.items()}
 
 
 def reference(exe):
@@ -61,6 +63,18 @@ def positions(state):
         yield name,rotate(state['site'],eci,True)
 
 
+def moving(state):
+    base=rotate(state['site'],sub(state['origin'],state['r']),True)
+    angles={'ARM':state['arm']*90,'UMB':-state['umbilical']*90,'T0':-118*state['plug']}
+    for path in SOCKETS:
+        name,key=path.split('.')
+        theta=math.radians(angles[name])/2
+        c,s=math.cos(theta),math.sin(theta)
+        q=(c,s,0,0) if name=='T0' else (c,0,0,s)
+        delta=sub(PACK[name]['sockets'][key],PIVOTS[name])
+        yield path,add(add(base,PIVOTS[name]),rotate(q,delta))
+
+
 def vector(s):
     raw=re.findall(r'[XYZ]=\s*([-+0-9.eE]+)',s)
     assert len(raw)==3,s
@@ -82,7 +96,7 @@ def unreal(path):
             locations[key]=vector(location)
         if 'SITARA shot=' in line:
             prefix,data=line.split(' snapshot=')
-            assert set(locations)==set(IDS)
+            assert set(locations)==set(IDS)|set(SOCKETS)
             yield json.loads(data),events[:],locations,vector(prefix.split(' socket=')[1])
             locations={}
     assert completed,'UE client did not finish the capture'
@@ -92,7 +106,7 @@ def browser(path,wasm):
     for frame in json.loads(path.read_text()):
         assert frame['driver']==('WebAssembly' if wasm else 'Native core · Development')
         locations={}
-        for key,name in IDS.items():
+        for key,name in {**IDS,**SOCKETS}.items():
             x,y,z=frame[name]
             locations[key]=(x,-z,y)
         yield frame['state'],frame['events'],locations,None
@@ -120,7 +134,7 @@ def main():
             else:
                 assert history==events,(path,i,'event mismatch',history,events)
                 assert ref==state,(path,i,'state mismatch',[key for key in ref if ref[key]!=state.get(key)])
-            for key,position in positions(ref):
+            for key,position in [*positions(ref),*moving(ref)]:
                 error=math.dist(loc[key],position)
                 assert error<.0001,(i,key,loc[key],position,error)
                 residuals.append(error)

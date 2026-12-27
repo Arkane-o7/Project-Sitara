@@ -35,6 +35,7 @@ public:
     bool bCatchingUp = false;
     bool bInCabin = false;
     int32 Port = 0;
+    int32 ServiceView() const { return !bShowRig && !bOnFoot && !bInCabin && View>=3 ? View-2 : 0; }
     TSharedPtr<FSitaraStudy> Study;
     bool InStudy() const;
 
@@ -82,6 +83,7 @@ private:
     double Heading = 0;
     double Pitch = -5;
     int32 View = 0;
+    double ServiceAzimuth=0, ServiceTilt=0, ServiceZoom=1;
     int32 ProbeFrame = 0;
     uint32 LastEvent = 0;
     bool bProbe = false;

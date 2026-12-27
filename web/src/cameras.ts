@@ -3,7 +3,14 @@ import { local } from './assembly'
 import { Frame } from './coordinates'
 import type {V3} from './pilot'
 
-export type CameraName='director'|'chase'|'tower'|'remote'|'booster'|'onboard'|'map'|'walk'|'seat'|'left'|'right'
+// Fixed pad viewpoints. The corresponding UE optics use the same horizontal FOV.
+const mounts:Record<string,{eye:V3;aim:V3;fov:number}>={
+  bridge:{eye:[-8.1,2.9,41.24],aim:[1.4,5.55,38.63],fov:60},
+  cryo:{eye:[-11.31,4.2,33.8],aim:[-1.81,5.74,30.72],fov:65},
+  leads:{eye:[-9.35,6.28,3.68],aim:[-3.92,2.96,1.87],fov:59}
+}
+export const serviceView=(name:string)=>Object.hasOwn(mounts,name)
+export type CameraName='bridge'|'cryo'|'leads'|'director'|'chase'|'tower'|'remote'|'booster'|'onboard'|'map'|'walk'|'seat'|'left'|'right'
 const axis=new T.Vector3(0,1,0)
 const ease=(x:number)=>T.MathUtils.smoothstep(x,0,1)
 
@@ -150,6 +157,15 @@ export class Cameras {
         c.fov=43+(lens-43)*chase
         break
       }
+      case 'bridge':case 'cryo':case 'leads':{
+        const mount=mounts[this.mode]
+        c.position.copy(pad).add(local(mount.eye))
+        aim.copy(pad).add(local(mount.aim))
+        c.up.copy(axis)
+        c.fov=2*Math.atan(Math.tan(mount.fov*Math.PI/360)/Math.max(c.aspect,.68))*180/Math.PI
+        c.near=.04
+        break
+      }
       case 'tower':
         c.position.copy(pad).add(this.tower)
         aim.copy(frame.shipPoint([0,0,38]))
@@ -180,7 +196,7 @@ export class Cameras {
         c.fov=65;c.near=.03
         break
     }
-    const mount=['seat','left','right','walk'].includes(this.mode)||this.mode==='booster' || this.mode==='onboard' || this.mode==='tower' || this.mode==='remote'
+    const mount=serviceView(this.mode)||['seat','left','right','walk'].includes(this.mode)||this.mode==='booster' || this.mode==='onboard' || this.mode==='tower' || this.mode==='remote'
     const orbit=c.position.clone().sub(aim)
     if(mount) {
       c.lookAt(aim)

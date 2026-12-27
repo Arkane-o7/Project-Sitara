@@ -54,7 +54,8 @@ struct Flight {
     Tick tick{}, remaining{ticks(data::countdown)}, launched{-1}, cutoff{-1}, quiet{-1};
     Phase phase{Phase::Pad};
     bool held{}, boarded{}, checked{}, poll{}, solidOff{}, coreOn{}, coreOff{}, upperOn{};
-    double arm{}, maxQ{}, maxG{}, sweep{}, minApsis{}, maxApsis{}, burnAt{};
+    double arm{}, umbilical{}, plug{}; // Normalised travel, 0 coupled to 1 parked.
+    double maxQ{}, maxG{}, sweep{}, minApsis{}, maxApsis{}, burnAt{};
     Tick peakTick{};
     double transferEnergy{};
     const char* cause{"none"};

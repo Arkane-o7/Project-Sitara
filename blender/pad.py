@@ -1,6 +1,7 @@
 """Second Launch Pad rehearsal. See research/pad.md for datums and proxy choices."""
 from geometry import Part
 from apron import apron, sign
+from connections import services, tether, anchors
 from lightning import lightning, BASE
 
 TOP = 61.4
@@ -165,7 +166,7 @@ def tower(detail):
             p.box("wall",(s*1.89,12.55,z),(.85,.31,.116))
         p.rod("copper",(s*1.69,11.92,BASE),(s*1.69,11.92,43),.105,n=10)
     # Leave 21 mm between the lift edge and both fixed floors.
-    floor(p,0,9.7465,WALK,2.45,3.493,"landing")
+    floor(p,0,9.757,WALK,2.45,3.472,"landing")
     floor(p,0,10.6165,0,2.45,1.753,"threshold")
     for z in (0,WALK):
         p.box("rail",(0,11.43,z+.011),(2.25,.09,.005),layer="threshold-mark")
@@ -181,6 +182,12 @@ def tower(detail):
                   (s*17.15,12+.21*k,31.24),.074,n=8)
         p.beam("steel",(s*5.51,14.61,29.26),(s*9.95,14.51,30.6),.2)
     crane(p)
+    anchors(p)
+    # The offset bridge hinge bears on fixed brackets above and below the
+    # rotary actuators. Leave the path to the lift clear.
+    for z in (36.09,40.71):
+        p.box("steel",(1.04,9.22,z),(.69,2.55,.22),layer="pintle")
+        p.rod("gunmetal",(1.04,8,z-.116),(1.04,8,z+.116),.52,n=20,layer="pintle")
     # Camera bracket and service hinge housing, set above the moving arm.
     p.box("steel",(3.54,9.02,41.38),(.71,2.99,.26))
     p.box("alloy",(3.53,7.94,41.7),(.34,.43,.32))
@@ -188,57 +195,36 @@ def tower(detail):
     return p
 
 def bridge(detail):
-    p=Part("ARM","Crew access arm",(0,8,WALK),["G03","G15","G27"],detail)
-    floor(p,0,5.25,WALK,1.86,5.5)
+    p=Part("ARM","Crew access arm",(1.04,8,WALK),["G03","G15","G27"],detail)
+    floor(p,0,5.32,WALK,1.86,5.36)
+    p.box("deck",(0,2.57,WALK-.073),(1.1,.14,.146),layer="deck")
     # Narrow entry guard with a gap to the fixed barrier when swinging.
     for s in (-1,1):
         x=.89*s
-        rails(p,(x,2.52),(x,7.89),WALK,6)
-        p.box("oxide",(x,5.25,36.65),(.11,5.5,.14))
+        rails(p,(x,2.68),(x,7.89),WALK,6)
+        p.box("oxide",(x,5.34,36.65),(.11,5.32,.14))
         for i in range(6):
-            y=2.52+i*.895
-            p.beam("oxide",(x,y,36.65),(x,y+.895,37.37),.081)
-            p.beam("oxide",(x,y+.895,36.65),(x,y,37.37),.081)
+            y=2.68+i*.866
+            p.beam("oxide",(x,y,36.65),(x,y+.866,37.37),.081)
+            p.beam("oxide",(x,y+.866,36.65),(x,y,37.37),.081)
             p.box("rail",(s*.73,y+.433,WALK+.015),(.071,.85,.012))
-        for y in (2.6,3.91,5.42,6.94,7.86):
+        for y in (2.74,3.91,5.42,6.94,7.86):
             p.box("beam",(x,y,38.68),(.098,.095,2.31))
-        p.box("steel",(x,5.25,39.81),(.15,5.5,.15))
+        p.box("steel",(x,5.34,39.81),(.15,5.32,.15))
         p.box("lamp",(x*.84,4.2,39.72),(.12,1.26,.065))
         p.box("steel",(x*.81,2.99,37.95),(.13,.88,.75))
         if detail:
             for i in range(3):
-                p.rod("alloy",(x,2.55,36.66+i*.19),(x,7.8,36.66+i*.19),.042,n=8)
-    p.box("chalk",(0,5.25,39.94),(2.05,5.5,.09))
+                p.rod("alloy",(x,2.68,36.66+i*.19),(x,7.8,36.66+i*.19),.042,n=8)
+    p.box("chalk",(0,5.34,39.94),(2.05,5.32,.09))
     for i in range(9):
-        p.box("truss",(0,2.66+i*.637,39.86),(1.84,.1,.124))
+        p.box("truss",(0,2.76+i*.637,39.86),(1.84,.1,.124))
     # Two rotary units are documented. Their exact placement is illustrative.
     for z in (36.47,40.04):
-        p.rod("guard",(0,8,z-.24),(0,8,z+.23),.57,n=24)
-        p.rod("gunmetal",(0,8,z+.23),(0,8,z+.33),.49,n=24)
-        p.rod("oxide",(0,8,z+.33),(0,8,z+.53),.33,n=16)
+        p.rod("guard",(1.04,8,z-.24),(1.04,8,z+.23),.57,n=24)
+        p.rod("gunmetal",(1.04,8,z+.23),(1.04,8,z+.33),.49,n=24)
+        p.rod("oxide",(1.04,8,z+.33),(1.04,8,z+.53),.33,n=16)
     p.socket("crossing",(0,3.6,WALK))
-    return p
-
-
-def services(detail):
-    p=Part("UMB","Service arms and connections",(-3.1,8.65,0),["G15","G26"],detail)
-    for j,z in enumerate((11.1,22.2,31.27)):
-        p.rod("guard",(-3.1,8.65,z-1.18),(-3.1,8.65,z+.46),.46,n=16)
-        p.box("steel",(-3.1,9.56,z),(.68,1.89,.56))
-        p.beam("truss",(-3.1,8.63,z),(-1.37,3.34,z),.82,.35)
-        p.beam("steel",(-3.1,8.63,z-1.12),(-1.37,3.34,z-.11),.19)
-        for k in range(3):
-            a=(-3.22+k*.20,8.52,z+.24)
-            b=(-1.6+k*.2,3.37,z+.24)
-            c=(-1.14+k*.18,1.77+.09*k,z+.24)
-            p.rod("alloy" if k==0 else "copper",a,b,.073,n=8)
-            p.rod("gunmetal",b,c,.084,n=8)
-            p.rod("oxide",b,(b[0],b[1],b[2]+.19),.11,n=8)
-        if detail:
-            for k in range(6):
-                y=4.13+k*.72
-                x=-1.37-(y-3.34)*.323
-                p.box("oxide",(x,y,z+.18),(.83,.105,.33),.3)
     return p
 
 
@@ -332,6 +318,9 @@ def mount(detail):
     rails(p,(-6.7,-16.07),(6.7,-16.07),0,12)
     for s in (-1,1):
         x=s*3.92
+        for dx in (-.232,.232):
+            p.box("steel",(x+dx,2.56,.38),(.106,.364,.739),layer="tie")
+            p.rod("gunmetal",(x+dx-.06,2.56,.67),(x+dx+.06,2.56,.67),.129,n=12,layer="tie")
         p.rod("guard",(x-2.38,-10.66,.56),(x+2.38,-10.66,.56),.37,n=20)
         for i in range(6):
             u=x-1.93+i*.774
@@ -345,4 +334,4 @@ def mount(detail):
 
 
 def pad(detail):
-    return [mount(detail),tower(detail),bridge(detail),lift(detail),gate(detail),services(detail),lightning(detail),apron(detail)]
+    return [mount(detail),tower(detail),bridge(detail),lift(detail),gate(detail),services(detail),tether(detail),lightning(detail),apron(detail)]

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added separate crew, service and lower lead motion, a hold interlock and three virtual close views. Kept earlier browser recordings when saving across a model change. [Review](documentation/m1-services.md).
+
 - Rebuilt the four protection towers and added shared SHAR approach roads, equipment stands and site lettering at both detail levels. [Review](documentation/m1-apron.md).
 
 - Added live browser inspection with a dedicated camera, tap selection, layer measurements and the same section code used by Unreal. [Review](documentation/m1-web-inspect.md).

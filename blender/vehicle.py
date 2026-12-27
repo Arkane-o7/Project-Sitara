@@ -4,6 +4,7 @@ from geometry import Part, polar
 
 from paint import letters
 from cabin import crew,cover
+from connections import receivers
 
 def engine(p, x, base, scale, y=0):
     # Bell wall and lip, distinct from the surrounding engine bay.
@@ -111,6 +112,7 @@ def booster(sign, detail):
         a=side*pi/2
         letters(p,x,a,12.29,"INDIA" if side*sign<0 else "ISRO",.615,1.04)
         letters(p,x,a,17.61,["भा","र","त"] if side*sign<0 else ["इ","स","रो"],.625,1.057)
+    receivers(p)
     p.socket("nozzle",(x,0,0))
     p.socket("camera",(x+sign*1.80,0,21))
     return p
@@ -152,6 +154,7 @@ def liquid(detail):
             p.band("chalk",z,2.075,.085,arc=(a+.62,a+2.52),n=24,depth=.08)
         for j in range(4):
             p.box("alloy",polar(a+j*.39,2.033,23.02),(.068,.112,.096),a+j*.39)
+    receivers(p)
     p.socket("nozzle1",(0,-.89,1.25))
     p.socket("nozzle2",(0,.89,1.25))
     return p
@@ -175,6 +178,7 @@ def upper(detail):
     for i in range(3):
         a=1.92+i*.07
         p.rod("alloy",polar(a,2.046,24),polar(a,2.046,31.4),.061)
+    receivers(p)
     p.socket("vent", polar(1.92,2.09,31.38))
     p.socket("nozzle",(0,0,21.47))
     return p

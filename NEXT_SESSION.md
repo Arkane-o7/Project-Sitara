@@ -6,4 +6,4 @@ Run `python3 tools/desktop.py` for the Mac game. Run `npm --prefix web run previ
 
 ## Now
 
-Continue M1 with the SHAR service disconnects using G32, G33, G34 and G17. First sweep the current UMB geometry against both HS envelopes and all working surfaces, then build true mating faces, verify held retraction and replay in the core and both renderers. Continue vent, deluge, ignition and sound propagation. See [verification](documentation/m1-apron.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+Continue M1 D and E with G17 and an independent liftoff sequence. Implement and test shared physical vent, deluge, exhaust and delayed sound cues, including a held count, close service views, distant sound arrival and vacuum. Continue the control desk, map, camera set and M1 demonstrations. See [verification](documentation/m1-services.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.

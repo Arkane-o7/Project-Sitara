@@ -36,7 +36,7 @@ for stem in ['vehicle','vehicle-low','pad','pad-low','rig']:
             check_anchor('CM.panel'+str(j+1),(7.2,(j-1)*68,173.6))
         check_anchor('ES.ingress',(222,0,409.5))
     if stem.startswith('pad'):
-        check_anchor('ARM.crossing',(-440,0,0))
+        check_anchor('ARM.crossing',(-440,-104,0))
         check_anchor('SLP.towerCam',(-337,353,4170))
     bounds={}
     for section in range(n):
@@ -47,7 +47,7 @@ for stem in ['vehicle','vehicle-low','pad','pad-low','rig']:
         assert max(idx)<size and ni%3==0
         bounds.setdefault(part,[]).extend((x+a,y+b,z+c) for a,b,c,*_ in points)
         if part=='HS.1':assert abs(y+392)<1e-4 and x==0
-        if part=='ARM':assert x==800 and abs(z-3753)<1e-3
+        if part=='ARM':assert x==800 and abs(y-104)<1e-3 and abs(z-3753)<1e-3
         if part=='SLP':assert x==1100 and y==0
     assert offset==len(source)
     if stem.startswith('vehicle'):

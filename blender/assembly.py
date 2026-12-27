@@ -80,7 +80,7 @@ def review(dest):
     render("perspective",(32,-52,10),(0,3,25))
     render("side",(80,6,26),(0,6,26),68)
     for obj in scene.objects:
-        if obj.get("part") in ("SLP","MOUNT","ARM","LIFT","GATE","UMB","LPS","YARD"):
+        if obj.get("part") in ("SLP","MOUNT","ARM","LIFT","GATE","UMB","LPS","YARD","T0"):
             obj.hide_render=True
     render("front",(0,-80,26.5),(0,0,26.5),58)
     render("joint",(6,-7,18.87),(1,0,20))

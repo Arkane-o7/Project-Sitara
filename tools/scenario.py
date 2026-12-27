@@ -20,6 +20,7 @@ CONFIG = {
         'deck': 'm', 'mu': 'm3/s2', 'sidereal_day': 's', 'j2': '1', 'wind': 'm/s',
         'density_scale': '1', 'epoch': 's'},
     'mission': {
+        'disconnects': ('s', 4), 'rocker_return': 's',
         'countdown': 's', 'core_start': 's', 'booster_delay': 's', 'upper_delay': 's',
         'escape_ceiling': 'm', 'heading': 'deg', 'pitch_times': ('s', 11),
         'elevation': ('deg', 11), 'transfer_floor': 'm', 'pitch_trim': 'deg',
@@ -94,6 +95,12 @@ def resolve(root):
             if unit == 'deg':
                 v = [math.radians(x) for x in v] if size else math.radians(v)
             out[key] = v
+    schedule = [out['countdown']] + out['disconnects']
+    require(all(a > b for a, b in zip(schedule, schedule[1:])) and
+            all(v*20 == round(v*20) for v in schedule),
+            'mission.disconnects', 'expected distinct descending 20 Hz countdown instants')
+    require(out['rocker_return']*20 == round(out['rocker_return']*20),
+            'mission.rocker_return', 'expected 20 Hz duration')
     knots = out['pitch_times'] + out['upper_knots']
     require(knots[0] == 0 and all(a < b for a, b in zip(knots, knots[1:])),
             'mission.pitch_times', 'unordered pitch profile')

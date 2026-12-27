@@ -10,7 +10,7 @@ export interface Snapshot extends Rigid {
   tick:string;releaseTick:string|null;sequence:number;events:number;pending:number
   phase:'pad'|'countdown'|'ascent'|'transfer'|'circularizing'|'qualifying'|'orbit'|'failed'|'scrub'
   cause:string;epoch:number;world:number;met:number;countdown:number;paused:boolean;hold:boolean
-  rate:number;requested:number;limit:number;boarded:boolean;checked:boolean;polled:boolean;arm:number
+  rate:number;requested:number;limit:number;boarded:boolean;checked:boolean;polled:boolean;arm:number;umbilical:number;plug:number
   role:number;crew:number;authority:number;cutoff:number|null
   access:{feet:V3;heading:number;direction:number;gate:number;zone:string
     door:number;sealed:boolean;inner:V3;outer:V3;travel:number;restraints:number;assist:number;manual:boolean}
@@ -62,7 +62,7 @@ export class Pilot {
       })
       const seek=/^(reset|restore|branch)\b/.test(text) && !reply.result
       if(seek)this.events=[]
-      if(reply.state.schema!==1 || reply.state.frame!=='ECI-epoch' ||
+      if(reply.state.schema!==1 || !Number.isFinite(reply.state.umbilical) || !Number.isFinite(reply.state.plug) || reply.state.frame!=='ECI-epoch' ||
          this.events.length+reply.events.length!==reply.state.events) throw Error('Incompatible flight data or missing event')
       this.state=reply.state
       this.events.push(...reply.events)

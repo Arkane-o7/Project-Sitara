@@ -47,7 +47,8 @@ function layout(g:CanvasRenderingContext2D,f:Snapshot){
     }
     bar(20,235,472,'#345465')
     draw(20,278,f.paused?'PAUSED':f.hold?'HOLD':f.phase.toUpperCase(),f.paused||f.hold?accent:pale,25)
-    draw(310,278,f.arm===1?'ARM CLEAR':'ARM IN',muted,22)
+    draw(310,278,f.umbilical===1?'BOTH CLEAR':f.umbilical>0?'UMB '+Math.floor(f.umbilical*100)+'%':
+      f.arm===1?'ARM CLEAR':f.arm>0?'ARM '+Math.floor(f.arm*100)+'%':'ARM IN',muted,22)
   }
 }
 

@@ -1,11 +1,13 @@
 {
   "id": "mission",
   "schema": 1,
-  "revision": 2,
+  "revision": 3,
   "reviewed": "2026-12-27",
   "applies": "gaganyaan.rehearsal.01",
   "fields": {
     "countdown": {"value":60,"unit":"s","range":[30,3600],"basis":"illustrative","sources":["G03"],"note":"Short rehearsal countdown."},
+    "disconnects": {"value":[40,25,20,7],"unit":"s","range":[1,60],"basis":"illustrative","sources":["G17","G27","G32"],"note":"Positive seconds remaining at crew arm start and clear, then service boom start and clear. Rehearsal schedule only. Large structures clear by the late views of M6."},
+    "rocker_return": {"value":0.8,"unit":"s","range":[0.4,2],"basis":"illustrative","sources":["G17","G33"],"note":"Spring-assisted return of two lower checkout plugs, beginning on actual release. Hardware and duration unresolved."},
     "core_start": {"value":108,"unit":"s","range":[95,125],"basis":"estimated","sources":["G18","G24","G25"],"note":"Estimate between M6 at 105.98 s and M1 at 110.84 s."},
     "booster_delay": {"value":1,"unit":"s","range":[0.1,5],"basis":"estimated","sources":["G17","G18"],"note":"Illustrative dwell after burnout."},
     "upper_delay": {"value":2,"unit":"s","range":[0.1,8],"basis":"estimated","sources":["G18"],"note":"Estimated coast and ignition delay. No flight-specific C32 data."},

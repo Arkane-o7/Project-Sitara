@@ -89,7 +89,8 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     landscape.position.copy(pad)
     landscape.visible=padDistance<55000 && camera.position.length()<1000000
     m.objects.get('ARM')!.rotation.y=f.arm*Math.PI/2
-    m.objects.get('UMB')!.rotation.y=-f.arm*Math.PI/2
+    m.objects.get('UMB')!.rotation.y=-f.umbilical*Math.PI/2
+    m.objects.get('T0')!.rotation.x=-f.plug*T.MathUtils.degToRad(118)
     m.objects.get('LIFT')!.position.y=f.access.feet[2]
     m.objects.get('GATE')!.position.y=m.parts.get('GATE')!.pivot_enu[2]+f.access.feet[2]+1.15*f.access.gate
     lamps[0].position.y=2.03+f.access.feet[2]
@@ -142,6 +143,11 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     renderer.render(near,camera)
   }
   function position(id:string){return model?.m.objects.get(id)?.getWorldPosition(new T.Vector3()).toArray()}
-  return {renderer,backend,enter,draw,set,cameras,position,blueprint:()=>model!.blueprint,cabin:()=>model?.cabin.report()}
+  function connector(id:string,key:string){
+    if(!model)return
+    const part=model.m.parts.get(id)!
+    return model.m.objects.get(id)!.localToWorld(local(part.sockets[key]).sub(local(part.pivot_enu))).toArray()
+  }
+  return {renderer,backend,enter,draw,set,cameras,position,connector,blueprint:()=>model!.blueprint,cabin:()=>model?.cabin.report()}
 }
 export type World=Awaited<ReturnType<typeof openWorld>>

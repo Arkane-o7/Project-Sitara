@@ -13,10 +13,10 @@ def sample(folder,n,x,y,w,h):
 
 
 def check(folder):
-    upper=sample(folder,3,1150,16,108,50)
-    lower=sample(folder,3,1150,512,108,92)
-    space=sample(folder,6,821,2,150,29)
-    earth=sample(folder,6,821,560,150,70)
+    upper=sample(folder,7,1150,16,108,50)
+    lower=sample(folder,7,1150,512,108,92)
+    space=sample(folder,11,821,2,150,29)
+    earth=sample(folder,11,821,560,150,70)
     print(folder,'pad sky',upper,lower,'space and Earth',space,earth)
     assert upper[2]>24 and lower[2]>upper[2]+5,"Missing sky gradient"
     assert lower[2]>lower[0]+12 and upper[1]>4,"Unlit pad sky"

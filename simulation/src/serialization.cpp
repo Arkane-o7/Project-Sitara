@@ -109,6 +109,7 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     j.put("rate",state.effective()); j.put("requested",state.requested); j.put("limit",state.limit());
     j.put("boarded",f.boarded); j.put("checked",f.checked);
     j.put("polled",f.poll); j.put("arm",f.arm);
+    j.put("umbilical",f.umbilical); j.put("plug",f.plug);
     j.put("role",state.role); j.put("crew",state.crew);
     j.put("authority",state.authority);
     const auto& access=state.access;
