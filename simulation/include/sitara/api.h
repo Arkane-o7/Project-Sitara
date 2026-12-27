@@ -57,7 +57,10 @@ enum si_action {
     SI_TOW_FAULT, // Instructor fraction of release-link load remaining, before tow.
     SI_WELL, // 1 transfer, 2 haul, 3 ease, 4 latch, 5 seal stern, 6 drain.
     SI_EXIT, // Manual equalization (1), open pressure hatch (2), assist left to right (3..5).
-    SI_ESCAPE // Instructor range 0 reset, 1 exercise wind. Pilot at capsule or director at range 2 escape.
+    SI_ESCAPE, // Instructor range 0 reset, 1 exercise wind. Pilot at capsule or director at range 2 escape.
+    // Readiness. 0 enter at tick zero, 1 inspect, 2 proceed, 3 hold/resume,
+    // 4 delegate phase, 5 take over, 6/7/8 set manual feed to 25/50/100%.
+    SI_WORKS
 };
 enum si_result {
     SI_OK=0, SI_INVALID, SI_PAST, SI_SEQUENCE, SI_FULL, SI_INTERLOCK, SI_FORBIDDEN,

@@ -22,7 +22,7 @@ bool Control::cleared(Tick now) const {
 unsigned Control::checks(const Flight& f,const Access& a,bool linked) {
     unsigned mask=linked?telemetry:0;
     if (f.boarded && f.checked && a.ready()) mask|=crew;
-    bool loaded=f.attached==allParts && f.grounded();
+    bool loaded=f.attached==allParts && f.grounded() && !f.yard.live();
     constexpr auto full=inventory();
     for (unsigned j=0;j<Count;++j)
         if (f.stores[j]<full[j]*.9999 || f.stores[j]>full[j]*1.0001) loaded=false;
@@ -31,7 +31,7 @@ unsigned Control::checks(const Flight& f,const Access& a,bool linked) {
     // still requires both contacts at their physical parked positions.
     const bool arms=f.arm>=0 && f.arm<=1 && f.umbilical>=0 && f.umbilical<=1 &&
                     (f.umbilical==0 || f.arm==1) && (f.remaining>0 || (f.arm==1 && f.umbilical==1));
-    if (f.grounded() && !a.direction && a.sealed() && arms) mask|=interfaces;
+    if (f.grounded() && !f.yard.live() && !a.direction && a.sealed() && arms) mask|=interfaces;
     if (padWind(f,launchFrame(f.world()))<=windLimit) mask|=weather;
     return mask;
 }

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The new optional ground sequence follows prepared stages through a measured rollout corridor, loading and boarding. The same pilot commands drive both cores. Older save readers remain separate. [Review](documentation/m2-yard.md).
+
 - Added a shared two-level coastal forest, modeled canopy heights with uncertainty and three calibrated views of the second pad in both development clients. [Review](documentation/m2-groves.md).
 
 - Moved the six postflight readings below the crew and added direct replay and report controls. The completed log now fits landscape phones down to 568 × 320 in the tested browser. [Review](documentation/m2-receipt.md).

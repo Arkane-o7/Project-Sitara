@@ -2122,5 +2122,95 @@
     "supports": "Annual modeled top height and uncertainty data at 10 m spacing.",
     "limit": "An earlier remote estimate. Nearby structures and small targets bias heights.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "R03",
+    "publisher": "Tata Consulting Engineers for SDSC SHAR",
+    "title": "SVAB rail drawings 04–07, incl. TCE.7517A-CV-404-T-6401 P0, 21 Nov 2014, archived sheets",
+    "url": "https://www.aame.in/2015/10/these-drawings-show-elements-of-isro.html",
+    "supports": "Layout, branch, radii, foundations, gauge and lengths. Compare the actual dimension chains in sheets 04 and 05.",
+    "limit": "Proposed alignment. Two sheets disagree on the SLP bend. Host is a secondary archive.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "R04",
+    "publisher": "SDSC SHAR",
+    "title": "SVAB wheel bogie general arrangement sheets 001 and 002, archived",
+    "url": "https://www.aame.in/2015/10/these-drawings-show-elements-of-isro.html",
+    "supports": "Twin wheelsets, beam spacing, MLP underside level and D1 axle dimensions.",
+    "limit": "Tender arrangement. Final hardware not verified.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "R05",
+    "publisher": "Tata Consulting Engineers for SDSC SHAR",
+    "title": "SVAB horizontal sliding doors, TCE 7517A-D-858-001 and archived elevation 06",
+    "url": "https://www.aame.in/2015/10/these-drawings-show-elements-of-isro.html",
+    "supports": "Seven door widths, heights, lateral travel, vehicle offset and rear service doors.",
+    "limit": "Proposed design. Exterior colour and finish checked separately.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "R06",
+    "publisher": "Tata Consulting Engineers for SDSC SHAR",
+    "title": "450 t and 60 t hook approaches, TCE 7517A-D-EOC-003, archived",
+    "url": "https://www.aame.in/2015/10/these-drawings-show-elements-of-isro.html",
+    "supports": "96 m elevation, overhead crane span, lift height and plan spacing.",
+    "limit": "Pre-construction dimensions, not a lift schedule.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "R07",
+    "publisher": "SDSC SHAR",
+    "title": "PT20/2014-15 approach platforms technical specification, archived copy",
+    "url": "https://abcdocz.com/doc/828344/sdsc-shar-hps-pt-20-2014-15",
+    "supports": "SVAB envelope 52 by 70 by 96 m and approach platform arrangement.",
+    "limit": "Archived tender text only, check against R05 and R06.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "R08",
+    "publisher": "ISRO",
+    "title": "TLP project specification, Dec 2025, pp. 90, 113, 116",
+    "url": "https://www.isro.gov.in/media_isro/pdf/Tenders/2025/1737Final_22122025.pdf#page=116",
+    "supports": "Explicit existing SVAB twin railway centres 14 m apart with 750 mm gauge on each side.",
+    "limit": "Future TLP extension, JDD and loads do not establish the SLP design.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "R09",
+    "publisher": "ISRO",
+    "title": "GSLV MkIII-M1 campaign entries, 14–22 July 2019",
+    "url": "https://www.isro.gov.in/ISRO_EN/Archives.html",
+    "supports": "Core loading preceded oxygen and hydrogen loading. Cryogenic operations can overlap.",
+    "limit": "Conventional C25 chronology only. No durations or capacities transferred to C32-G.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "R10",
+    "publisher": "SDSC SHAR",
+    "title": "Wheel bogie jacking system specification, April 2025, p. 48",
+    "url": "https://www.isro.gov.in/media_isro/pdf/Tenders/2025/PT008FINAL_04042025.pdf#page=48",
+    "supports": "Example of mechanical lock and 150 mm stroke in an MLP jack procurement.",
+    "limit": "Use as an analogue. Installed G1 lift, dwell and jack system uncertain.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "R11",
+    "publisher": "ISRO",
+    "title": "First HLVM3 campaign stacking, 18 December 2024",
+    "url": "https://www.isro.gov.in/LVM3_first_uncrewed_flight_Gaganyaan.html",
+    "supports": "Nozzle end segment started the campaign. Two S200 preparations, L110, C32 and escape system.",
+    "limit": "Uncrewed mission. Player lifts represent groups of previously prepared hardware.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "R12",
+    "publisher": "ISRO",
+    "title": "LVM3-M2 OneWeb India-1 campaign film, 22 October 2022",
+    "url": "https://www.isro.gov.in/ISRO_EN/LVM3_M2_Curtain_Raiser.html",
+    "supports": "Pedestal 14.8 s, track divergence 38.4 s, reverse sightline 48.8 s and both buildings 202.8 s.",
+    "limit": "An earlier conventional launcher on the original VAB track. Edited footage cannot establish SVAB timing.",
+    "reviewed": "2026-12-27"
   }
 ]

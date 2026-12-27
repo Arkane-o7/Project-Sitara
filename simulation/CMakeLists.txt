@@ -25,9 +25,9 @@ add_custom_command(OUTPUT "${pack}" VERBATIM
   DEPENDS "${kit}/tools/elevation.py" "${relief}"
     "${kit}/tools/shore.py" "${chart}" "${kit}/tools/scenario.py" "${kit}/research/sources.json"
     "${inputs}/reference.json" "${inputs}/vehicle.json" "${inputs}/propulsion.json"
-    "${inputs}/mission.json" "${inputs}/environment.json" "${inputs}/habitat.json" "${inputs}/entry.json"
+    "${inputs}/mission.json" "${inputs}/environment.json" "${inputs}/ground.json" "${inputs}/habitat.json" "${inputs}/entry.json"
     "${inputs}/escape.json" "${inputs}/parachutes.json" "${inputs}/water.json" "${inputs}/recovery.json" "${inputs}/well.json")
-add_library(sitara STATIC src/orbit.cpp src/mechanics.cpp src/air.cpp src/flight.cpp src/escape.cpp src/abort.cpp src/pointing.cpp src/duties.cpp src/return.cpp src/entry.cpp src/rig.cpp src/suspension.cpp src/parachutes.cpp src/forecast.cpp src/shore.cpp src/arrival.cpp "${shore}"
+add_library(sitara STATIC src/orbit.cpp src/mechanics.cpp src/air.cpp src/flight.cpp src/rail.cpp src/yard.cpp src/escape.cpp src/abort.cpp src/pointing.cpp src/duties.cpp src/return.cpp src/entry.cpp src/rig.cpp src/suspension.cpp src/parachutes.cpp src/forecast.cpp src/shore.cpp src/arrival.cpp "${shore}"
   src/opportunity.cpp src/station.cpp src/beacon.cpp src/boat.cpp src/search.cpp src/swimmer.cpp src/tow.cpp src/winch.cpp src/well.cpp src/egress.cpp src/elevation.cpp "${elevation}" src/waves.cpp src/hull.cpp src/heave.cpp src/splash.cpp src/adrift.cpp
   src/session.cpp src/network.cpp src/habitat.cpp src/control.cpp src/recorder.cpp src/loader.cpp src/starts.cpp
   src/return_desk.cpp src/recovery_desk.cpp src/serialization.cpp src/api.cpp src/access.cpp src/section.cpp src/ocean.cpp src/fabric.cpp src/plume.cpp src/acoustics.cpp src/mixer.cpp "${pack}")
@@ -128,6 +128,13 @@ if(BUILD_TESTING)
   add_executable(escape tests/escape.cpp)
   target_link_libraries(escape PRIVATE sitara)
   add_test(NAME escape_motors COMMAND escape)
+  add_executable(readiness tests/readiness.cpp)
+  target_link_libraries(readiness PRIVATE sitara)
+  add_test(NAME readiness COMMAND readiness)
+  add_test(NAME readiness_api COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/yard.py" --pilot $<TARGET_FILE:pilot>)
+  add_executable(rail_route tests/rail_route.cpp)
+  target_link_libraries(rail_route PRIVATE sitara)
+  add_test(NAME rail_route COMMAND rail_route)
   add_executable(pad_escape tests/pad_escape.cpp)
   target_link_libraries(pad_escape PRIVATE sitara)
   add_test(NAME pad_escape COMMAND pad_escape)

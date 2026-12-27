@@ -863,6 +863,32 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     j.put("frame","ECI-epoch"); j.put("radius",data::radius);
     j.put("rotation",spin.z*f.world()); j.put("site",site.rotation());
     j.put("railYaw",data::rail_yaw);
+    if (f.yard.job!=Job::Off) {
+        const auto& y=f.yard;
+        const auto pose=rail::pose(y.travel);
+        j.key("yard"); s+='{';
+        j.put("live",y.live()); j.put("segment",y.segment()); j.put("step",y.index());
+        j.put("title",y.title()); j.put("detail",y.detail());
+        j.put("running",y.running); j.put("automatic",y.automatic); j.put("stopped",y.stopped);
+        j.put("inspected",y.inspected); j.put("approved",y.approved()); j.put("released",y.released);
+        j.tick("began",y.began); j.tick("finished",y.finished);
+        j.put("worked",seconds(y.worked)); j.optional("duration",y.span()!=0,seconds(y.span()));
+        const auto progress=y.job==Job::CoreFill?f.stores[LC]/inventory()[LC]:
+            y.job==Job::Cryo?f.stores[CY]/inventory()[CY]:y.live()?y.fraction():1.;
+        j.put("fraction",progress);
+        j.put("payload",y.payload()); j.put("delta",y.suspended());
+        j.put("hookKg",y.onHook()); j.put("lowering",y.lowering());
+        j.put("braking",y.speed*y.speed/(2.*data::rail_accel));
+        j.put("gate",y.gate()); j.put("jack",y.jack()); j.put("liftRate",y.liftRate());
+        j.put("adjustable",y.adjustable()); j.put("feed",y.feed());
+        j.put("offset",pose.enu+Z*y.jack()); j.put("yaw",pose.yaw);
+        j.put("speed",y.speed); j.put("acceleration",y.acceleration);
+        j.put("distance",y.travel); j.put("turnback",rail::reverse); j.put("length",rail::distance);
+        j.put("direction",y.hauling()?(y.job==Job::Outbound?-1:1):0);
+        j.put("vented",y.vented); j.put("delivered",y.delivered);
+        j.put("flow",y.flow); j.put("loss",y.loss);
+        s+='}';
+    }
     j.put("origin",site.up*(data::radius+data::deck));
     const auto sun=solar(f.world());
     j.put("sun",sun.direction); j.put("sunAU",sun.distanceAU);
@@ -1068,7 +1094,8 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         j.put("noseFlow",jet*data::ejection_share/3);
         j.put("baseFlow",jet*(1.-data::ejection_share)/3);
         j.tick("released",tr.released); j.tick("landed",tr.landed);
-        if (!attached) j.body(tr.body);
+        if (!attached && f.yard.live()) j.put("pending",true);
+        else if (!attached) j.body(tr.body);
         s+='}';
     }
     s+="]}";

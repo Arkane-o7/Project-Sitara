@@ -1,0 +1,24 @@
+{
+  "id": "ground",
+  "schema": 1,
+  "revision": 1,
+  "reviewed": "2026-12-27",
+  "applies": "gaganyaan.rehearsal.01",
+  "fields": {
+    "rail_segments": {"value":[170,434.36,949.563,125.506,286.836,104.818,41.35],"unit":"m","range":[35,1300],"basis":"estimated","sources":["G19","A08","A09","R03","R01"],"note":"From SLP. Final tangent, SLP curve, southern straight including common tail, common tail, SVAB curve, outer tangent and track inside. G19 tie estimated. Drawing variants disagree on bend length."},
+    "rail_radius": {"value":600,"unit":"m","range":[400,900],"basis":"derived","sources":["R03"],"note":"Pair centre radii 593 and 607 m give centreline radius 600 m."},
+    "rail_pair": {"value":[14,0.75],"unit":"m","range":[0.5,18],"basis":"verified","sources":["R03","R08"],"note":"Existing SVAB twin track centres, then gauge at either side."},
+    "rail_grade": {"value":1.425,"unit":"m","range":[0,3],"basis":"estimated","sources":["R03"],"note":"Difference between two legible rail top levels. Smooth interpolation on the southern approach."},
+    "rail_stop": {"value":80,"unit":"m","range":[40,110],"basis":"illustrative","sources":["R03"],"note":"Turnback brake point beyond branch tangent on the common straight. No surveyed stop board."},
+    "svab_body": {"value":[52,70,96,28.65,5.75],"unit":"m","range":[0,112],"basis":"estimated","sources":["R03","R05","R06","R07","R01"],"note":"Proposed outside width, depth and height. Last two inferred from hook plan and elevation, distance in from doors and track offset from envelope centre."},
+    "svab_front": {"value":[29.5,24.7,22.5,22.5,22.5,22.5,22.5],"unit":"m","range":[15,32],"basis":"verified","sources":["R05"],"note":"Drawn clear opening widths HSD-1 to HSD-7. Check installed structure separately."},
+    "svab_roofs": {"value":[11,23,35,47,59,70,82],"unit":"m","range":[8,88],"basis":"verified","sources":["R05"],"note":"Drawn tops of seven sliding door levels above the gate sill."},
+    "svab_centres": {"value":[2.25,4.65,5.75,5.75,5.75,5.75,5.75],"unit":"m","range":[0,8],"basis":"estimated","sources":["R05"],"note":"Opening axis to left of vehicle as seen from outside the front entrance. Bottom callout and upper elevations."},
+    "carrier": {"value":[14,1.89,1.97,1,3.165,0.12],"unit":"m","range":[0.05,18],"basis":"estimated","sources":["R04","R10"],"note":"Distance between corner units, outer and inner axle pitch, wheel diameter and deck bearing elevation from drawings. Lift stroke estimated."},
+    "rail_pace": {"value":[0.16666666666666666,0.025,0.015],"unit":"m/s","range":[0.001,0.6],"basis":"illustrative","sources":["R03","R04","R01"],"note":"Yard travel, turnout approach and final docking limits. Rehearsal values, no operational settings."},
+    "rail_accel": {"value":0.003,"unit":"m/s2","range":[0.0001,0.012],"basis":"illustrative","sources":["R04"],"note":"Rate limit for smooth motion of the game's transfer trolley."},
+    "yard_lifts": {"value":[235,245,160,155,90],"unit":"s","range":[40,540],"basis":"illustrative","sources":["R02","R06","R11","G05","G68"],"note":"Final placement strokes of prepared HS.2, core, upper stage, integrated orbital module and escape system. Earlier operations condensed."},
+    "yard_services": {"value":[80,28,35,30,95,7200,1200,5400,90],"unit":"s","range":[10,25000],"basis":"illustrative","sources":["R05","R09","R10","G05","G27"],"note":"Gate stroke, jack lift, changeover, seat, connect, core, thermal conditioning, cryo and final leak check in the rehearsal. No G1 operations timetable inferred."},
+    "yard_loss": {"value":0.004,"unit":"kg/s","range":[0,0.15],"basis":"illustrative","sources":["R09","G05"],"note":"Lumped vapour loss during upper-stage loading and top-up while connected. This is not measured boiloff."}
+  }
+}

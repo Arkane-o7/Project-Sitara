@@ -141,6 +141,8 @@ The build also validates [mission data and mechanics](documentation/m0-mechanics
 
 ## Fly the headless rehearsal
 
+The [assembly, rollout and loading exercise](documentation/m2-yard.md) runs through crew recovery with `python3 tests/yard.py --full` after the native build. Use `--compare build/wasm/pilot.mjs` after the web core build. The optional ground route is currently available through the pilot command interface. Existing 3D starts still open at the pad or in flight.
+
 For the [pad escape trace](documentation/m2-pad-escape.md), run `build/native/pad_escape` or save the 20 Hz samples with `build/native/escape_run > artifacts/escape.csv`. Use `--east 0` for still air and an inland impact. Run `python3 tests/escape_run.py build/native/escape_run` to compare wind, density, hold and step changes. These commands use the flight core from the build above.
 
 After the native build, run `python3 tests/ascent.py build/native/ascent artifacts/flight`. Inspect `nominal.csv` and `nominal.log` there, or run `build/native/ascent --hold --interval 30`. Use `--cutoff 550` to demonstrate a shortfall. Time and mission elapsed time are seconds, vectors are inertial SI, pitch and inclination are degrees and apsides are metres above the spherical datum. See [flight and sensitivity results](documentation/m1-ascent.md).

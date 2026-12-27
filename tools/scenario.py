@@ -10,6 +10,22 @@ import elevation
 
 PARTS = ('HS.1', 'HS.2', 'LC', 'CY', 'SM', 'CM', 'ES')
 CONFIG = {
+    'ground': {
+        'rail_segments': ('m', 7),
+        'rail_radius': 'm',
+        'rail_pair': ('m', 2),
+        'rail_grade': 'm',
+        'rail_stop': 'm',
+        'svab_body': ('m', 5),
+        'svab_front': ('m', 7),
+        'svab_roofs': ('m', 7),
+        'svab_centres': ('m', 7),
+        'carrier': ('m', 6),
+        'rail_pace': ('m/s', 3),
+        'rail_accel': 'm/s2',
+        'yard_lifts': ('s', 5),
+        'yard_services': ('s', 9),
+        'yard_loss': 'kg/s'},
     'vehicle': {
         'dry': ('kg', 7), 'stations': ('m', 7), 'offsets': ('m', 7),
         'radii': ('m', 7), 'lengths': ('m', 7), 'drag_scale': '1', 'gap_speed': 'm/s',
@@ -171,6 +187,22 @@ def resolve(root):
             if unit in ('deg','deg/s'):
                 v = [math.radians(x) for x in v] if size else math.radians(v)
             out[key] = v
+    direct, bend, south, tail, fork, front, inside = out['rail_segments']
+    width, depth, height, bay, offset = out['svab_body']
+    require(south>tail>out['rail_stop']+12 and front>bay and inside>bay+11 and depth>bay+12 and
+            bend>fork and max(bend,fork)<1.5*out['rail_radius'],
+            'ground.rail_segments','turnout or bay has insufficient length')
+    require(out['rail_pair'][0]==out['carrier'][0] and .5<out['rail_pair'][1]<1 and
+            out['carrier'][1]>out['carrier'][3] and out['carrier'][5]<.15,
+            'ground.carrier','invalid wheel or lift geometry')
+    roof=out['svab_roofs']
+    require(all(a<b for a,b in zip(roof,roof[1:])) and 65<roof[-1]<height and
+            all(half-d>need for half,d,need in
+                zip([x*.5 for x in out['svab_front']],out['svab_centres'],[10.,6.,4.,4.,4.,4.,4.])),
+            'ground.svab_front','insufficient gate aperture')
+    require(out['rail_pace'][0]>out['rail_pace'][1]>out['rail_pace'][2] and
+            out['rail_pace'][0]**2/(2*out['rail_accel'])<20,
+            'ground.rail_pace','unsafe rehearsal braking envelope')
     require(abs(out['kourou'][0])<=math.pi/2,'environment.kourou','latitude out of range')
     require(0<=out['shar_receiver'][2]<100,'environment.shar_receiver','invalid receiver height')
     hinge, z, pitch, spacing, width, height = out['array_rig']

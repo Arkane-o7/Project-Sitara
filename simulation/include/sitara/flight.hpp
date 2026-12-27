@@ -11,6 +11,7 @@
 #include "recovery.hpp"
 #include "well.hpp"
 #include "egress.hpp"
+#include "yard.hpp"
 #include <cstdint>
 #include <vector>
 
@@ -124,6 +125,7 @@ struct Flight {
     Well well;
     Egress egress;
     Escape escape;
+    Yard yard;
     std::uint32_t seed{data::seed};
     Tick tick{}, remaining{ticks(data::countdown)}, launched{-1}, cutoff{-1}, quiet{-1};
     Phase phase{Phase::Pad};
@@ -145,6 +147,8 @@ struct Flight {
     bool terminal() const { return phase==Phase::Scrub || phase==Phase::Failed || phase==Phase::Recovered; }
     void mark(const char* key,unsigned mask=0,double value=0);
     void transition(Phase phase,const char* key,unsigned mask=0,double value=0);
+    bool beginWorks();
+    bool directWorks(unsigned command);
     bool board();
     bool ready();
     bool start();

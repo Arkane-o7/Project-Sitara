@@ -110,8 +110,27 @@ void Flight::fail(const char* reason) {
     transition(Phase::Failed,reason,attached);
 }
 
+bool Flight::beginWorks() {
+    if (tick!=0 || phase!=Phase::Pad || boarded || checked || yard.job!=Job::Off) return false;
+    yard.job=Job::Second;
+    yard.began=tick;
+    attached=bit(HS1);
+    stores={};
+    stores[HS1]=inventory()[HS1];
+    arm=umbilical=plug=1.;
+    restrain();
+    mark("yard-open",attached);
+    return true;
+}
+
+bool Flight::directWorks(unsigned command) {
+    if (!yard.order(*this,command)) return false;
+    restrain();
+    return true;
+}
+
 bool Flight::board() {
-    if (phase!=Phase::Pad || boarded) return false;
+    if (phase!=Phase::Pad || boarded || yard.live()) return false;
     boarded=true;
     mark("crew-seated",bit(CM));
     return true;
@@ -123,7 +142,7 @@ bool Flight::ready() {
     return true;
 }
 bool Flight::start() {
-    if (phase!=Phase::Pad || !checked || !boarded) return false;
+    if (phase!=Phase::Pad || yard.live() || !checked || !boarded) return false;
     poll=true;
     transition(Phase::Count,"count-start");
     return true;
@@ -144,7 +163,18 @@ bool Flight::scrub() {
 
 void Flight::restrain() {
     const auto site = launchFrame(world());
-    const auto z = aggregate(stores,attached).centre.z;
+    const auto centre=aggregate(stores,attached).centre;
+    if (yard.live()) {
+        const auto path=rail::pose(yard.travel);
+        const auto yaw=Quaternion::about(Z,path.yaw);
+        auto q=(site.rotation()*yaw).unit();
+        const auto r=site.up*(data::radius+data::deck)+
+                     site.global(path.enu+yaw.apply(centre)+Z*yard.jack());
+        const auto v=site.global(path.tangent*yard.speed+Z*yard.liftRate());
+        primary={{r,spin.cross(r)+v},{q,q.back(spin)+Z*(path.yawRate*yard.speed)}};
+        return;
+    }
+    const auto z=centre.z;
     const auto r = site.up*(data::radius+data::deck+z);
     const auto installed=installation(site);
     primary={{r,spin.cross(r)},{installed,installed.back(spin)}};
@@ -597,6 +627,7 @@ void Flight::step() {
     if (terminal()) return;
     if (grounded()) {
         ++tick;
+        if (yard.live()) yard.advance(*this);
         restrain();
         advanceHabitat();
         if (phase==Phase::Count && !held) {

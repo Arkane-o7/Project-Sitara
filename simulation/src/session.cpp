@@ -84,6 +84,7 @@ void Live::sampleSound() {
 double Live::limit() const {
     const auto& f=flight;
     if (paused || f.terminal()) return 0;
+    if (f.yard.live()) return f.yard.limit();
     if (control.active || control.network.attending(f.tick) || (f.habitat.warnings&~f.habitat.acknowledged)) return 1;
     const double t=f.met();
     if (f.phase==Phase::Deck || f.separating() || (f.held && f.canEscape())) return 1;
@@ -225,6 +226,21 @@ int Live::apply(const Command& c) {
         return SI_OK;
     }
     if (paused || f.terminal()) return SI_INTERLOCK;
+    if(c.action==SI_WORKS) {
+        if(c.target!=SI_RANGE || c.actor!=role) return SI_FORBIDDEN;
+        if(c.value<0 || c.value>8 || std::trunc(c.value)!=c.value) return SI_INVALID;
+        if(c.value==0.) {
+            if(role!=SI_PILOT && role!=SI_ENGINEER) return SI_FORBIDDEN;
+            if(access.manual || control.manual || control.active || !access.sealed() ||
+               access.heading>=0 || access.direction || !f.beginWorks()) return SI_INTERLOCK;
+            role=SI_ENGINEER;
+            f.mark("role-changed",0,role);
+            return SI_OK;
+        }
+        if(role!=SI_ENGINEER) return SI_FORBIDDEN;
+        return f.directWorks(static_cast<unsigned>(c.value))?SI_OK:SI_INTERLOCK;
+    }
+    if (f.yard.live()) return SI_INTERLOCK;
     if(c.action==SI_ESCAPE) {
         if(c.value==0. || c.value==1.) {
             if(c.actor!=SI_INSTRUCTOR || c.target!=SI_RANGE) return SI_FORBIDDEN;
@@ -533,7 +549,7 @@ int si_session::send(Command c) {
     const auto old=state.flight.phase;
     if (!c.sequence || (!log.empty() && c.sequence<=log.back().sequence)) return SI_SEQUENCE;
     if (c.issued!=state.flight.tick || c.at>maxTick || !std::isfinite(c.value) ||
-        c.action<SI_BOARD || c.action>SI_ESCAPE || c.action==SI_AUTHORITY ||
+        c.action<SI_BOARD || c.action>SI_WORKS || c.action==SI_AUTHORITY ||
         c.target<SI_CAPSULE || c.target>SI_VESSEL || c.actor<SI_PILOT || c.actor>SI_RECOVERY)
         return SI_INVALID;
     if (c.at<c.issued) return SI_PAST;
@@ -571,7 +587,16 @@ Tick si_session::advance(Tick limit,std::uint32_t stop) {
     const auto start=f.tick;
     while (f.tick<limit && !state.paused && !f.terminal()) {
         const auto old=f.phase;
+        const auto job=f.yard.job;
         f.step();
+        if (job!=f.yard.job) {
+            continueHere=true;
+            if (f.yard.job==Job::Complete && state.role==SI_ENGINEER) {
+                state.role=SI_PILOT;
+                state.requested=1.;
+                f.mark("role-changed",0,state.role);
+            }
+        }
         state.sampleSound();
         state.sampleTracks();
         if (f.phase==Phase::Pad) state.access.step(f);
