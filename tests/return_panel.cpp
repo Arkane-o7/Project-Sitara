@@ -17,6 +17,14 @@ int main() {
         for(double aspect:{4./3.,16./9.,21./9.}) {
             const int width=int(height*aspect);
             const FGrid grid(width,height);
+            for(auto key:{FlightReport,FlightReplay,Back}) {
+                const double x=grid.X+(key.X+.5*key.W)*grid.K;
+                const double y=grid.Y+(key.Y+.5*key.H)*grid.K;
+                assert(x>0 && y>0 && x<width && y<height);
+                assert(FlightReport.Contains(grid,x,y)==(key.X==FlightReport.X));
+                assert(FlightReplay.Contains(grid,x,y)==(key.X==FlightReplay.X));
+                assert(Back.Contains(grid,x,y)==(key.X==Back.X));
+            }
             for(int i=0;i<8;++i) {
                 const auto box=Row(i);
                 const double x=grid.X+(box.X+box.W*.5)*grid.K;

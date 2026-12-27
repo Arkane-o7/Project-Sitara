@@ -13,6 +13,9 @@ try{
  for(const [tag,query,width,height,restore] of [
    ['gpu','',1280,720,''],['gl','&backend=gl&quality=low',1024,576,'entry'],
    ['touch','&quality=low',393,852,'afloat'],['small','&backend=gl&quality=low',320,568,'orbit'],
+   ['tiny','&backend=gl&quality=low',320,568,'recovered'],
+   ['short','&backend=gl&quality=low',568,320,'recovered'],
+   ['wide','&backend=gl&quality=low',667,375,'recovered'],
    ['final','&backend=gl&quality=low',812,375,'recovered']]){
   if(process.env.ONLY&&!process.env.ONLY.split(',').includes(tag))continue
   const touch=width<=500||height<400
@@ -192,12 +195,38 @@ try{
       await to(5146158)
     }
     const result=await shot('complete')
+    await page.locator('#returnPanel').evaluate(panel=>{
+      const columns=panel.querySelector('#returnColumns')
+      const meters=columns.querySelectorAll('dd')
+      const controls=[...panel.querySelectorAll('button')].filter(b=>b.offsetWidth)
+      const minY=innerHeight*(innerWidth>innerHeight? .49:.57)
+      if (columns.getBoundingClientRect().top<minY) throw Error('Log hides the receiving deck')
+      if (meters.length!==6 || [...meters].some(m=>m.getBoundingClientRect().bottom>innerHeight+1))
+        throw Error('Some readings require scrolling')
+      for(const id of ['returnLog','returnReview','returnBack']){
+        const control=controls.find(n=>n.id===id)
+        if(!control || control.getBoundingClientRect().bottom>innerHeight+1)
+          throw Error('Cannot reach '+id)
+      }
+    })
+    const receipt=ref.frames.recovered.returnDesk.meters.map(({value,unit,decimals})=>{
+      if(unit!=='clock')return value.toFixed(decimals)+' '+unit
+      return [value/3600,value/60%60,value%60].map(n=>String(Math.floor(n)).padStart(2,'0')).join(':')
+    })
+    check.deepEqual(await page.locator('#returnMeters dd').allInnerTexts(),receipt)
     check.equal(result.recovery.egress.received,7)
     check.equal(result.habitat.occupants,0)
     check.deepEqual(result.r,ref.frames.recovered.r)
     check.deepEqual(result.v,ref.frames.recovered.v)
     const received=(await read()).events.filter(e=>e.kind==='crew-received')
     check.deepEqual(received.map(e=>e.value),[2,1,3])
+    await use('F8','#returnReview')
+    await page.locator('#timeline').waitFor({state:'visible',timeout:9000})
+    await page.screenshot({path:out+'/'+tag+'-replay.png'})
+    await use('F8','#endReview')
+    await page.locator('#timeline').waitFor({state:'hidden',timeout:9000})
+    check.deepEqual((await read()).state,result)
+    await use('n','#returnOpen')
     await use('F6','#returnLog')
     check.equal(await page.locator('#headline').innerText(),'Flight log')
     check.match(await page.locator('#body').innerText(),/Crew recovered/)

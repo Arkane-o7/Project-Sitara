@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Keep the receiving deck visible
+
+Q02, Q03, Q09, Q16, Q24, Q30, Q36, Q39 and Q40. Both Mac tiers and seven completed browser layouts showed the crew above the readings. Tested report and replay after recovery and exact return to the original flight. Extended escape probes agree with 41 pilot states and all 119 events. [Verification](documentation/m2-receipt.md).
+
 ## 2026-12-27 · M2 · Fly the registered launcher with the revised recovery crew
 
 Q02, Q03, Q04, Q09, Q10, Q11, Q19, Q30, Q34, Q35, Q36, Q37, Q39 and Q40. Rebuilt both vehicle and transfer rigs, checked STRM 3 and exercised all six seat orders. Verified 45 recovery views on each Mac tier, four browser layouts, live escape and 93 physical anchors. Both flight logs obscure a face in the final view. Review remains open. [Verification](documentation/m2-crew-merge.md).

@@ -1,4 +1,4 @@
-#returnOpen{width:100%;margin-top:12px;color:#9af0da;border:1px solid #9af0da75;background:#0d3235}
+#returnOpen{-webkit-tap-highlight-color:transparent;width:100%;margin-top:12px;color:#9af0da;border:1px solid #9af0da75;background:#0d3235}
 body:has(#returnPanel[open]) #hud{visibility:hidden}
 #returnPanel{
  --lit:#8de8cf;--ink:#081822;--line:#d2dfed30;--base:rgb(6 18 29/.94);
@@ -86,3 +86,67 @@ body:has(#returnPanel[open]) #hud{visibility:hidden}
  #returnSource{font-size:12px}
 }
 @media (pointer:coarse) and (min-width:731px){#returnKeys{display:none}}
+
+/* Keep the subjects visible between the log controls and the instrument strip. */
+#returnPanel.complete[open]{display:flex;flex-direction:column;gap:8px}
+#returnPanel.complete>header{flex:none}
+#returnPanel.complete #returnLog{width:auto}
+#returnPanel.complete #returnCaption:not(:empty){
+ order:1;margin:0;padding:4px 10px;align-self:flex-start;max-width:21%;pointer-events:none
+}
+#returnPanel.complete #returnColumns{
+ order:2;display:block;margin:auto 0 0;max-width:none
+}
+#returnPanel.complete #returnColumns section+section{display:none}
+#returnPanel.complete #returnColumns section:first-child{
+ display:grid;grid-template-columns:1fr auto;align-items:center;
+ padding:14px 18px;gap:6px 14px
+}
+#returnPanel.complete #returnTitle{margin:0;font-size:20px}
+#returnPanel.complete #returnMeters{
+ grid-column:1/-1;grid-row:2;grid-template-columns:repeat(6,minmax(0,1fr));margin:3px 0
+}
+#returnPanel.complete #returnMeters dt,
+#returnPanel.complete #returnMeters dd{
+ padding:3px 12px;justify-content:start;text-align:left;border-top:0;border-left:1px solid var(--line)
+}
+#returnPanel.complete #returnMeters dt{grid-row:1;font-size:13px}
+#returnPanel.complete #returnMeters dd{grid-row:2;font-size:clamp(16px,1.45vw,21px)}
+#returnPanel.complete #returnMeters :is(dt,dd):first-of-type{border:0;padding-left:0}
+#returnPanel.complete #returnHint{grid-column:1/-1;font-size:14px;margin:0}
+#returnPanel.complete #returnSource{grid-column:2;grid-row:1;text-align:right}
+@media (max-width:980px){
+ #returnPanel.complete #returnColumns section:first-child{padding:10px 12px}
+ #returnPanel.complete #returnMeters :is(dt,dd){padding:2px 7px}
+}
+@media (max-height:480px) and (min-width:554px){
+ #returnPanel.complete{--edge:6px}
+ #returnPanel.complete header{flex-wrap:nowrap;gap:6px}
+ #returnPanel.complete header::after{display:none}
+ #returnPanel.complete #returnBack{flex:0 0 auto}
+ #returnPanel.complete header button{font-size:13px;padding-inline:9px}
+ #returnPanel.complete #returnSource{font-size:11px}
+ #returnPanel.complete #returnMeters dt{font-size:12px;padding-inline:5px 0}
+ #returnPanel.complete #returnMeters dd{font-size:14px;padding-inline:5px 0}
+ #returnPanel.complete #returnColumns section:first-child{padding:7px 12px;gap:3px}
+ #returnPanel.complete #returnTitle{font-size:18px}
+ #returnPanel.complete #returnMeters{margin:0}
+ #returnPanel.complete #returnMeters :is(dt,dd){padding-block:0}
+ #returnPanel.complete #returnHint{font-size:13px}
+ #returnPanel.complete header{padding:3px 6px}
+}
+@media (max-width:553px),(max-width:730px) and (min-height:481px){
+ #returnPanel.complete header{gap:4px 6px;position:static}
+ #returnPanel.complete header button{flex:1;white-space:nowrap;padding:5px;font-size:13px}
+ #returnPanel.complete header::after{margin:0}
+ #returnPanel.complete #returnTitle{font-size:18px}
+ #returnPanel.complete #returnColumns section:first-child{grid-template-columns:1fr;gap:4px}
+ #returnPanel.complete #returnSource{grid-column:1;grid-row:auto;text-align:left;font-size:11px}
+ #returnPanel.complete #returnMeters{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:0}
+ #returnPanel.complete #returnMeters dt:nth-of-type(n+4){grid-row:3;padding-top:5px}
+ #returnPanel.complete #returnMeters dd:nth-of-type(n+4){grid-row:4}
+ #returnPanel.complete #returnMeters :is(dt,dd):nth-of-type(4){padding-left:0;border:0}
+ #returnPanel.complete #returnMeters dt{font-size:12px;padding-right:0}
+ #returnPanel.complete #returnMeters dd{font-size:14px;white-space:nowrap;padding-right:0}
+ #returnPanel.complete #returnHint{font-size:13px}
+}

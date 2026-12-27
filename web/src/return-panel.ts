@@ -81,7 +81,8 @@ export function returnConsole(pilot:Pilot,queue:Queue,log:()=>void,review:()=>vo
     field('Hint',d.note)
     $('#returnHint').classList.toggle('caution',d.caution)
     pause.hidden=speed.hidden=final
-    report.hidden=!final
+    report.hidden=$('#returnReview').hidden=!final
+    panel.classList.toggle('complete',final)
     $('#returnKeys').hidden=final
     write(pause,f.paused?'Resume':'Pause')
     const requested=String(f.requested).replace(/^0\./,'.')
@@ -149,6 +150,7 @@ export function returnConsole(pilot:Pilot,queue:Queue,log:()=>void,review:()=>vo
   open.onclick=show
   $('#returnBack').onclick=close
   report.onclick=()=>{close();log()}
+  $('#returnReview').onclick=()=>{close();review()}
   minus.onclick=()=>adjustBy(-1)
   plus.onclick=()=>adjustBy(1)
   pause.onclick=freeze

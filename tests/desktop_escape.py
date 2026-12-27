@@ -9,7 +9,7 @@ from portable import PILOT
 
 TIMES = [0, 0, 0, 1060, 1060, 1060, 1060, 1060, 1065, 1071, 1081, 1104, 1143, 1300, 1460, 1469, 1502, 1570,
          1675, 1716, 2060, 4798, 4894, 4895, 5374, 14503, 15152, 83510, 83725,
-         86963, 87323, 92068, 92174, 92214, 92714, 93214, 93714, 93714]
+         86963, 87323, 92068, 92174, 92214, 92714, 93214, 93714, 93714]+[93714]*6
 # Response times come from tests/abort.py. The pilot rechecks whether
 # every operation is legal at its specified time.
 ORDERS = {
@@ -49,7 +49,10 @@ def check(root):
     assert not rows[6]['state']['hold'] and rows[6]['state']['phase'] == 'escape'
     assert rows[7]['instruments'] and not rows[8]['instruments']
     assert rows[17]['instruments'] and rows[22]['instruments']
-    assert rows[-1]['menu']
+    assert rows[36]['instruments'] and rows[37]['menu']
+    assert not rows[38]['menu'] and rows[39]['replay'] and not rows[40]['replay']
+    assert rows[41]['menu'] and not rows[42]['menu'] and rows[43]['menu']
+    assert all(r['instruments'] for r in rows[36:])
     with connection(PILOT) as send:
         send('prepare 8')
         send('work 1060')
@@ -81,7 +84,7 @@ def check(root):
                     assert measured['visible'], (i,index,'hidden grid')
         assert s['phase'] == 'recovered' and s['recovery']['egress']['received'] == 7
         assert s['sequence'] == 21 and len(events) == 119
-    print('Escape choice, double confirmation, 35 live states, 119 events and all three transfers passed.')
+    print('Escape choice, double confirmation, 41 states, 119 events, all three transfers, replay and report controls passed.')
 
 
 if __name__ == '__main__':

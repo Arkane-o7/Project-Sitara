@@ -213,6 +213,7 @@ private:
     void ForkReplay();
     void PlayReplay(double Seconds);
     bool bResetReceiver=false;
+    void OpenFlightReport();
     bool FileInput(APlayerController* PC);
     FString FlightFolder() const;
     bool WriteRecording(FString& Status,const si_session* Original=nullptr) const;

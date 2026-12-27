@@ -219,6 +219,11 @@ int32 ASitaraMode::ReportPage() const {
     return Files && Files->Page==FSitaraFiles::EPage::Report?Files->Offset:-2;
 }
 
+void ASitaraMode::OpenFlightReport() {
+    Files=MakeShared<FSitaraFiles>();
+    Files->Report(Session,State);
+}
+
 bool ASitaraMode::FileInput(APlayerController* PC) {
     using Page=FSitaraFiles::EPage;
     auto Hit=[&](const FKey& Key){return PC->WasInputKeyJustPressed(Key);};
@@ -227,13 +232,13 @@ bool ASitaraMode::FileInput(APlayerController* PC) {
     const bool Report=Hit(EKeys::F6);
     if (!Files && !Toggle && !Save && !Load && !Report) return false;
     if (Files && Toggle) {Files.Reset();return true;}
-    if (!Files) Files=MakeShared<FSitaraFiles>();
-    auto& Menu=*Files;
     if (Report) {
-        if (Menu.Page==Page::Report) Files.Reset();
-        else {Menu=FSitaraFiles{};Menu.Report(Session,State);}
+        if (Files && Files->Page==Page::Report) Files.Reset();
+        else OpenFlightReport();
         return true;
     }
+    if (!Files) Files=MakeShared<FSitaraFiles>();
+    auto& Menu=*Files;
     if (Save) {
         Menu.Page=Page::Menu;
         Menu.Choice=0;

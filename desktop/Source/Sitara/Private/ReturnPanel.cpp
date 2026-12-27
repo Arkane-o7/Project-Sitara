@@ -77,6 +77,8 @@ bool ASitaraMode::ReturnInput(APlayerController* PC) {
         if (Width && Height && PC->GetMousePosition(X,Y)) {
             const FGrid Grid(Width,Height);
             const auto In=[&](FButtonRect Area){return Area.Contains(Grid,X,Y);};
+            if (Choices.IsEmpty() && In(FlightReport)) {OpenFlightReport();return true;}
+            if (Choices.IsEmpty() && In(FlightReplay)) {OpenReplay();return true;}
             Leave|=In(Back);
             Freeze|=In(SitaraReturn::Pause);
             if (In(Real)) Speed=1;
@@ -97,7 +99,11 @@ bool ASitaraMode::ReturnInput(APlayerController* PC) {
         return true;
     }
     if (Hit(EKeys::M)) {bMuted=!bMuted;return true;}
-    if (Choices.IsEmpty()) return true;
+    if (Choices.IsEmpty()) {
+        if (Use) OpenFlightReport();
+        else if (Hit(EKeys::Gamepad_FaceButton_Top)) OpenReplay();
+        return true;
+    }
     if (Vertical || Selected!=ReturnRow || Speed || Freeze) {
         ReturnConfirm=ReturnDial=-1;
         Feedback.Empty();
@@ -171,11 +177,38 @@ void ASitaraHUD::DrawReturn(ASitaraMode& Mode) {
     const auto& Choices=Panel->GetArrayField(TEXT("options"));
     const bool Final=Choices.IsEmpty();
     const auto& Values=Panel->GetArrayField(TEXT("meters"));
+    if (Final) {
+        // A full-height sidebar hid the nearest seat in both transfer views.
+        // Leave the middle of the camera clear from rail to rail.
+        const auto Receipt=S->GetObjectField(TEXT("recovery"))->GetObjectField(TEXT("egress"));
+        const int Flags=int(Receipt->GetNumberField(TEXT("received")));
+        const int Count=(Flags&1)+((Flags>>1)&1)+((Flags>>2)&1);
+        Bar(0,0,1152,77,Ink);
+        Bar(0,0,96,3,Orange);
+        Label(20,15,302,Panel->GetStringField(TEXT("title")),Paper,1.53);
+        Label(20,44,285,FString::Printf(TEXT("%d of 3 crew received"),Count),Mint,1.08);
+        Label(330,28,290,TEXT("T+")+Duration(S->GetNumberField(TEXT("met"))),Paper,1.24,2);
+        Key(FlightReport,TEXT("F6    Flight report"),true);
+        Key(FlightReplay,TEXT("F8    Replay"));
+        Key(Back,TEXT("N    Close"));
+        Bar(0,477,1152,147,Ink);
+        for (int I=0;I<Values.Num();++I) {
+            const auto Meter=Values[I]->AsObject();
+            const int X=20+186*I;
+            if (I) Bar(X-10,495,1,57,Rail);
+            Label(X,495,163,Meter->GetStringField(TEXT("label")),Dim,1.05);
+            Label(X,520,163,Reading(Meter),Paper,1.47);
+        }
+        Bar(20,568,1112,1,Rail);
+        Label(20,584,815,Panel->GetStringField(TEXT("note")),Paper,1.08);
+        Label(848,584,284,TEXT("REHEARSAL"),Dim,1.,2);
+        return;
+    }
     Bar(0,0,356,624,Ink);
     Bar(0,0,90,3,Orange);
     const auto Met=S->GetNumberField(TEXT("met"));
     const bool Director=int(S->GetNumberField(TEXT("role")))==SI_DIRECTOR;
-    Label(18,20,196,Final?TEXT("RECOVERY LOG"):Ship?TEXT("RECOVERY TEAM"):
+    Label(18,20,196,Ship?TEXT("RECOVERY TEAM"):
         Director?TEXT("FLIGHT DIRECTOR"):TEXT("FLIGHT CREW"),Mint,1.02);
     Label(220,20,118,FString(Met<0.?TEXT("T-"):TEXT("T+"))+Duration(FMath::Abs(Met)),Paper,1.,2);
     Label(18,56,319,Panel->GetStringField(TEXT("title")),Paper,1.91);
@@ -201,24 +234,15 @@ void ASitaraHUD::DrawReturn(ASitaraMode& Mode) {
         if (Width>320*G.K && !Phrase.IsEmpty()) {Hint();Phrase=Word;} else Phrase=Line;
     }
     if (!Phrase.IsEmpty()) Hint();
-    if (!Final) {
-        Label(18,513,197,Paused?TEXT("Paused"):FString::Printf(TEXT("Clock    %.2fx"),S->GetNumberField(TEXT("rate"))),Mint,1.09);
-        Label(219,513,118,TEXT("REHEARSAL"),Dim,1.,2);
-        Key(SitaraReturn::Pause,Paused?TEXT("Resume"):TEXT("Pause"));
-        Key(Real,TEXT("1x"),Requested==1);
-        Key(Fast,TEXT("10x"),Requested==10);
-        Key(Coast,TEXT("1000x"),Requested==1000);
-    } else {
-        const auto Receipt=S->GetObjectField(TEXT("recovery"))->GetObjectField(TEXT("egress"));
-        const int Flags=int(Receipt->GetNumberField(TEXT("received")));
-        const int Count=(Flags&1)+((Flags>>1)&1)+((Flags>>2)&1);
-        Label(18,511,319,FString::Printf(TEXT("%d of 3 crew received"),Count),Mint,1.39);
-        Label(18,565,319,TEXT("F6   Flight report        F8   Replay"),Paper,1.08);
-    }
-    Bar(804,0,348,Final?80:624,Ink);
-    Label(822,27,171,Final?TEXT("POSTFLIGHT"):TEXT("ACTIONS"),Dim,1.13);
+    Label(18,513,197,Paused?TEXT("Paused"):FString::Printf(TEXT("Clock    %.2fx"),S->GetNumberField(TEXT("rate"))),Mint,1.09);
+    Label(219,513,118,TEXT("REHEARSAL"),Dim,1.,2);
+    Key(SitaraReturn::Pause,Paused?TEXT("Resume"):TEXT("Pause"));
+    Key(Real,TEXT("1x"),Requested==1);
+    Key(Fast,TEXT("10x"),Requested==10);
+    Key(Coast,TEXT("1000x"),Requested==1000);
+    Bar(804,0,348,624,Ink);
+    Label(822,27,171,TEXT("ACTIONS"),Dim,1.13);
     Key(Back,TEXT("N    Close"));
-    if (Final) return;
     const int Selected=Move(Mode.ReturnRow,Choices.Num(),0);
     for (int I=0;I<Choices.Num();++I) {
         const auto Option=Choices[I]->AsObject();

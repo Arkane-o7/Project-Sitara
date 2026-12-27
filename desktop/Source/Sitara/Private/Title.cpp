@@ -591,9 +591,11 @@ void ASitaraMode::ExerciseEscape() {
         {1675,EKeys::N},{1716},{2060},{4798},{4894,EKeys::N},{4895},
         {5374},{14503},{15152},{83510},{83725},{86963},
         {87323},{92068},{92174},{92214},{92714},{93214},
-        {93714},{93714,EKeys::F6}
+        {93714},{93714,EKeys::F6},{93714,EKeys::F6},
+        {93714,EKeys::Gamepad_FaceButton_Top},{93714,EKeys::F8},
+        {93714,EKeys::Enter},{93714,EKeys::F6},{93714,EKeys::Gamepad_FaceButton_Bottom}
     };
-    static_assert(UE_ARRAY_COUNT(Plan)==38);
+    static_assert(UE_ARRAY_COUNT(Plan)==44);
     // Begin a normal count without the offshore exercise wind. Cancel a
     // first retry, branch, launch, then recover the original failed flight.
     const FPoint Inland[]={
@@ -645,6 +647,7 @@ void ASitaraMode::ExerciseEscape() {
         Out->SetNumberField(TEXT("confirm"),ReturnConfirm);
         Out->SetBoolField(TEXT("instruments"),bReturnDesk);
         ReportPanels(*Out,true);
+        Out->SetBoolField(TEXT("replay"),Replay.IsValid());
         Out->SetBoolField(TEXT("menu"),Files.IsValid());
         Out->SetNumberField(TEXT("report"),ReportPage());
         TArray<TSharedPtr<FJsonValue>> Events;
