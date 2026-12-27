@@ -34,6 +34,11 @@ node_modules/
 /desktop/**/Saved/
 /desktop/**/.vs/
 /desktop/**/Build/Receipts/
+/desktop/Build/*/FileOpenOrder/
+/desktop/Build/Mac/desktop.PackageVersionCounter
+/desktop/Build/Mac/Resources/Info.Template.plist
+/desktop/Build/Mac/Resources/Sandbox.NoNet.entitlements
+/desktop/Build/Mac/Resources/Sandbox.Server.entitlements
 
 /desktop/Content/FlightData/
 /desktop/DerivedDataCache/

@@ -39,6 +39,7 @@ public:
     bool bShowRig = false;
     bool bShowHud = true;
     bool bSteady = false;
+    bool bDirected = false;
     bool bOnFoot = false;
     bool bCatchingUp = false;
     bool bInCabin = false;
@@ -131,6 +132,16 @@ private:
     bool bTrackProof=false;
     bool bMapProof=false;
     FString TestLibrary;
+    bool CameraInput(APlayerController* PC);
+    int PreferredShot() const;
+    bool ClearPath(const FVector& Eye,const FVector& Aim,const FVector& Center) const;
+    void CutTo(int Shot);
+    void GradeShot(bool Enabled);
+    bool bAppliedGrade=false;
+    bool bCameraProof=false;
+    int32 CameraStep=0,CameraCaptures=0;
+    TArray<FString> CameraPlan;
+    void ExerciseCamera();
     bool bTitleProof=false;
     void ExerciseTitle();
     void OpenTitle(bool Suspended);

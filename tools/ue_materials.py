@@ -43,6 +43,11 @@ def image(name,mask=False):
     if name=='T_Weather':
         codec=u.TextureCompressionSettings.TC_VECTOR_DISPLACEMENTMAP
     settings(tex,srgb=not mask,address_y=u.TextureAddress.TA_CLAMP,compression_settings=codec)
+    # The two global maps are already held resident by the sky. Include
+    # their top mip at first draw so cities appear with the title, even
+    # when launching the cooked game without a populated streaming cache.
+    if name in ('T_Day','T_Weather'):
+        settings(tex,never_stream=True)
     save(tex)
     stamp.write_text(fingerprint)
     return tex

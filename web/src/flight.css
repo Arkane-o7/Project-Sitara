@@ -223,3 +223,4 @@ h2{font-size:24px;letter-spacing:-.025em;font-weight:500;margin:0}
  #home .actions{margin-top:10px}
  #home h1{margin-bottom:.14em}
 }
+canvas.cinematic{filter:contrast(1.055) saturate(.955)}

@@ -122,7 +122,7 @@ void ASitaraMode::ReplaceFlight(si_session* Next) {
     LastPanelTick=-1;
     LastPanelEvent=0;
     Budget=EndNotice=0;
-    bCatchingUp=bScrubPrompt=bShowRig=bMixOpen=false;
+    bDirected=bCatchingUp=bScrubPrompt=bShowRig=bMixOpen=false;
     Feedback.Reset();
     bResetReceiver=bShowHud=true;
     View=Port=0;

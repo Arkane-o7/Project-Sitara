@@ -171,8 +171,10 @@ void ASitaraMode::StartPlay()
     Sync();
     const auto* Args=FCommandLine::Get();
     bSteady=FParse::Param(Args,TEXT("SitaraSteady"));
+    bCameraProof=FParse::Param(Args,TEXT("SitaraCameraTest"));
+    bDirected=FParse::Param(Args,TEXT("SitaraDirected")) && !bOnFoot && !bShowRig;
     bTitleProof=!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraTitleTest"));
-    const bool Testing=bProbe || bStudyProof || bKeys || bWalkProof || bSurvey || bDeskProof ||
+    const bool Testing=bCameraProof || bProbe || bStudyProof || bKeys || bWalkProof || bSurvey || bDeskProof ||
         bSoundProof || bTrackProof || bMapProof || bLaunchProof || !TestLibrary.IsEmpty();
     if (FParse::Param(Args,TEXT("SitaraStudy"))) ToggleStudy();
     else if (bTitleProof || (!Testing && !bShowRig && !bOnFoot && !FParse::Param(Args,TEXT("SitaraPad"))))
@@ -290,9 +292,17 @@ void ASitaraMode::Present()
             Pair.Value->SetWorldLocationAndRotation(Origin,Pose);
         }
     }
+    double Escape=0.,Core=0.,Upper=0.;
     for (const auto& Entry:State->GetArrayField(TEXT("parts"))) {
         const Json Part=Entry->AsObject();
         const FString Id=Part->GetStringField(TEXT("id"));
+        if (!Part->GetBoolField(TEXT("attached"))) {
+            const auto Released=FCString::Atoi64(*Part->GetStringField(TEXT("released")));
+            const double Ease=FMath::SmoothStep(1.,11.,(si_tick(Session)-Released)*.05);
+            if (Id==TEXT("ES")) Escape=Ease;
+            else if (Id==TEXT("LC")) Core=Ease;
+            else if (Id==TEXT("CY")) Upper=Ease;
+        }
         auto* Mesh=Meshes.FindRef(Id).Get();
         if (!Mesh) continue;
         if (Part->GetBoolField(TEXT("attached"))) {
@@ -309,12 +319,29 @@ void ASitaraMode::Present()
     UpdateCabin();
     const uint32 Attached=static_cast<uint32>(State->GetNumberField(TEXT("attached")));
     const bool HasCore=(Attached&4)!=0, HasUpper=(Attached&8)!=0;
-    const double Height=HasCore?2650.:(HasUpper?3050.:3680.);
-    const double Distance=HasCore?12100.:(HasUpper?4900.:1630.);
+    // Follow a body datum, independent of the centre-of-mass change. Give
+    // each stage one second to part before the ten-second camera movement.
+    const double Height=2650.-600.*Escape+1000.*Core+635.*Upper;
+    const double Distance=12100.-2700.*Escape-4500.*Core-3270.*Upper;
+    const FVector Center=Cm(SiteInv.RotateVector(-Position));
+    const bool Direct=bDirected && !bShowRig && !bOnFoot && !bInCabin && !Title && !Globe && !Study && !AtDesk();
+    GradeShot(Direct);
+    if (Direct) {
+        int Shot=PreferredShot();
+        if (Shot==2 && !ClearPath(Pad+FVector(-71500,-163000,-400),
+                Attitude.RotateVector(FVector(0,0,Height)-Centre),Center)) Shot=0;
+        CutTo(Shot);
+    }
     FVector Aim=Attitude.RotateVector(FVector(0,0,Height)-Centre);
     const FVector Radial=Cm(SiteInv.RotateVector(Position)).GetSafeNormal();
     const double Rise=FMath::SmoothStep(110.,54000.,State->GetNumberField(TEXT("altitude")));
-    const FQuat OrbitFrame=FRotationMatrix::MakeFromZX(Radial,FVector::ForwardVector).ToQuat();
+    // Follow the actual orbital plane. A launch-site north axis can point
+    // at the local zenith and reverse the horizon half an orbit later.
+    const FVector Velocity=Cm(SiteInv.RotateVector(Vec(State,TEXT("v"))));
+    const FVector Normal=Velocity.Cross(Radial).GetSafeNormal();
+    const double Airborne=FMath::SmoothStep(2000.,19000.,State->GetNumberField(TEXT("altitude")));
+    const FVector North=FMath::Lerp(FVector::ForwardVector,Normal,Airborne);
+    const FQuat OrbitFrame=FRotationMatrix::MakeFromZX(Radial,North).ToQuat();
     FVector Eye=Aim+OrbitFrame.RotateVector(FRotator(FMath::Clamp(Elevation+Rise*31.,-84.,84.),
         Azimuth,0).Vector())*Distance*Zoom;
     double Fov=53;
@@ -340,7 +367,7 @@ void ASitaraMode::Present()
     }
     else if (View==2) {
         Eye=Pad+FVector(-71500,-163000,-400);
-        const double Span=HasCore?5300.:(HasUpper?2100.:780.);
+        const double Span=5300.-1200.*Escape-2100.*Core-1300.*Upper;
         Fov=FMath::Clamp(FMath::RadiansToDegrees(2.*FMath::Atan(Span*1.15/FVector::Distance(Aim,Eye)))*Zoom,.05,55.);
     }
     else if (View==6) {
@@ -380,7 +407,6 @@ void ASitaraMode::Present()
         FlightCamera(Eye,Aim,Horizon,Fov);
         if (!FlightView()) Horizon=Radial;
     }
-    const FVector Center=Cm(SiteInv.RotateVector(-Position));
     const FVector Sun=Cm(SiteInv.RotateVector(Vec(State,TEXT("sun")))).GetSafeNormal();
     if (bSurvey) SurveyCamera(ProbeFrame/40,Center,Sun,Pad,Eye,Aim,Horizon,Fov);
     if (Globe && !Study) MapCamera(SiteInv,Center,Eye,Aim,Horizon,Fov);
@@ -418,6 +444,7 @@ void ASitaraMode::Input(float Seconds)
     }
     if (Study) {Study->Input(*this,PC,Seconds); return;}
     if (MapInput(PC,Seconds)) return;
+    if (CameraInput(PC)) return;
     if (PC->WasInputKeyJustPressed(EKeys::R)) bShowRig=!bShowRig;
     if (PC->WasInputKeyJustPressed(EKeys::Tab)) bShowHud=!bShowHud;
     if (PC->WasInputKeyJustPressed(EKeys::C) || PC->WasInputKeyJustPressed(EKeys::Gamepad_RightShoulder)) {
@@ -477,6 +504,10 @@ void ASitaraMode::Input(float Seconds)
     if (Service && PC->WasInputKeyJustPressed(EKeys::Home)) {Yaw=Tilt=0; Lens=1;}
     if (PC->WasInputKeyJustPressed(EKeys::MouseScrollUp)) Lens=FMath::Max(.22,Lens*.9);
     if (PC->WasInputKeyJustPressed(EKeys::MouseScrollDown)) Lens=FMath::Min(4.,Lens/.9);
+    const float StickX=PC->GetInputAnalogKeyState(EKeys::Gamepad_RightX);
+    const float StickY=PC->GetInputAnalogKeyState(EKeys::Gamepad_RightY);
+    if (FMath::Abs(StickX)>.16) Yaw+=Seconds*62*StickX;
+    if (FMath::Abs(StickY)>.16) Tilt+=Seconds*62*StickY;
     if (PC->IsInputKeyDown(EKeys::Left)) Yaw-=Seconds*42;
     if (PC->IsInputKeyDown(EKeys::Right)) Yaw+=Seconds*42;
     if (PC->IsInputKeyDown(EKeys::Up)) Tilt+=Seconds*42;
@@ -494,6 +525,7 @@ void ASitaraMode::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     if (!Session || !State) return;
+    if (bCameraProof) { ExerciseCamera(); return; }
     if (bTitleProof) { ExerciseTitle(); return; }
     if (Title) { TitleInput(DeltaSeconds); Present(); return; }
     if (bReplayProof) { ExerciseReplay(); return; }

@@ -4,12 +4,15 @@ import argparse
 import hashlib
 import os
 import platform
+import plistlib
+import tempfile
 import shutil
 import subprocess
 import sys
 import time
 import uuid
 from storage import ROOT,check_space
+from package_game import ARCHIVE,engine_root,game
 
 PROJECT=ROOT/"desktop/Sitara.uproject"
 OUT=ROOT/"artifacts/ue"
@@ -21,6 +24,8 @@ def run(*args, **kwargs):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--packaged",action="store_true",help="run the archived development game without the editor")
+    parser.add_argument("--archive",type=Path,default=ARCHIVE,help="package root for --packaged")
     parser.add_argument("--build",action="store_true",help="build SitaraEditor and exit")
     parser.add_argument("--materials",action="store_true",help="create or update local Unreal assets from source")
     parser.add_argument("--probe",action="store_true",help="capture actual game frames and compare the solver")
@@ -30,6 +35,8 @@ def main():
     parser.add_argument("--pad",action="store_true",help="skip the opening and start at the launch exterior")
     parser.add_argument("--steady",action="store_true",help="disable automatic motion on the title")
     parser.add_argument("--size",default="1280x720",help="window size, e.g. 1920x1080")
+    parser.add_argument("--camera-test",action="store_true",help="measure tracking on both sides of every release")
+    parser.add_argument("--directed",action="store_true",help="use the optional camera director")
     parser.add_argument("--title-test",action="store_true",help="exercise title navigation, inspecting and resuming")
     parser.add_argument("--replay-test",action="store_true",help="review the ascent, inspect at separation and fly a different outcome")
     parser.add_argument("--files-test",action="store_true",help="check recording, restart and restore in an isolated test library")
@@ -55,9 +62,7 @@ def main():
     mac=sys.platform=="darwin"
     if not mac and sys.platform!="win32":
         parser.error("Use a Mac or Windows Unreal installation.")
-    base=Path("/Users/Shared") if mac else Path(os.environ.get("ProgramFiles","C:/Program Files"))
-    ue=Path(os.environ.get("UE_ROOT",str(base/"Epic Games"/"UE_5.9"))).expanduser()
-    engine=ue/"Engine"
+    engine=engine_root()/"Engine"
     batch=engine/"Build/BatchFiles"
     name="Mac" if mac else "Win64"
     editor=engine/"Binaries"/name/("UnrealEditor.app/Contents/MacOS/UnrealEditor" if mac else "UnrealEditor.exe")
@@ -70,6 +75,9 @@ def main():
         out=OUT/("inspect-low" if args.low else "inspect")
     if args.control:
         out=OUT/("control-low" if args.low else "control")
+    if args.camera_test:
+        plan="directed" if args.directed else "manual"
+        out=OUT/(plan+("-low" if args.low else ""))
     if args.title_test:
         out=OUT/("title"+("-low" if args.low else "")+("-"+args.size if args.size!="1280x720" else ""))
     if args.replay_test:
@@ -84,7 +92,16 @@ def main():
         out=OUT/("launch-low" if args.low else "launch")
     if args.sound:
         out=OUT/("sound-low" if args.low else "sound")
-    if not editor.is_file():
+    if args.packaged:
+        if args.build or args.materials:parser.error("Build and prepare assets before choosing --packaged.")
+        archive=args.archive.resolve()
+        executable=game(archive)
+        if not executable.is_file():parser.error("First run python3 tools/package_game.py")
+        command=[executable]
+        out=ROOT/"artifacts/package/checks"/archive.name/out.name
+    else:
+        command=[editor,PROJECT]
+    if not args.packaged and not editor.is_file():
         parser.error("Install UE 5.9 or set UE_ROOT to the directory containing Engine.")
     if args.build:
         check_space(PROJECT.parent,extra=4_000_000_000)
@@ -97,9 +114,9 @@ def main():
         run(*script,"SitaraEditor",name,"Development","-Project="+str(PROJECT),
             "-NoHotReload","-NoEngineChanges",*arch,"-MaxParallelActions=6","-NoUBA")
         return
-    if not os.access(editor,os.X_OK):
+    if not args.packaged and not os.access(editor,os.X_OK):
         parser.error("UnrealEditor is present but not executable. Wait for the installation to finish.")
-    if not (PROJECT.parent/"Content/FlightData/rig.strm").is_file():
+    if not args.packaged and not (PROJECT.parent/"Content/FlightData/rig.strm").is_file():
         parser.error("Prepare the game assets with python3 tools/desktop_data.py first.")
     check_space(out,extra=8_000_000_000)
     out.mkdir(exist_ok=True,parents=True)
@@ -112,10 +129,17 @@ def main():
             "-abslog="+str(OUT/"materials.log"))
         return
     flags=["-game","-windowed",f"-ResX={width}",f"-ResY={height}","-NoLiveCoding","-NoScreenMessages","-nosplash"]
+    if mac and args.packaged:
+        # On 5.9 Development the launch thread can tear down tracking tags
+        # while macOS is allocating. Leave the tracker alive and include
+        # its overhead when reporting performance from this launcher.
+        flags.append("-LLM")
     if args.low:
         flags.append("-SitaraLow")
     if args.pad:
         flags.append("-SitaraPad")
+    if args.directed and not args.camera_test:
+        flags.append("-SitaraDirected")
     if args.steady:
         flags.append("-SitaraSteady")
     if args.rig:
@@ -126,22 +150,47 @@ def main():
         flags.append("-SitaraStudy")
     if args.mute and not args.sound:
         flags.append("-SitaraMute")
-    if not any((args.probe,args.keys,args.route,args.survey,args.cabin,args.inspect,args.launch,args.sound,args.control,args.track,args.map_test,args.files_test,args.replay_test,args.title_test)):
-        run(editor,PROJECT,*flags)
+    if not any((args.probe,args.keys,args.route,args.survey,args.cabin,args.inspect,args.launch,args.sound,args.control,args.track,args.map_test,args.files_test,args.replay_test,args.title_test,args.camera_test)):
+        run(*command,*flags)
         return
+    if args.packaged:
+        # Proofs use isolated settings and recordings. The normal game uses
+        # its platform directory, even when run directly from the app bundle.
+        base=out
+        if mac:
+            # The signed app runs under Apple's application sandbox. A command
+            # line path outside its own container cannot receive captures.
+            with (executable.parents[1]/"Info.plist").open("rb") as handle:
+                identifier=plistlib.load(handle)["CFBundleIdentifier"]
+            if not identifier or "/" in identifier or identifier in (".",".."):
+                raise ValueError("Invalid packaged application identifier")
+            base=Path.home()/"Library/Containers"/identifier/"Data/Library/Caches"
+            base.mkdir(exist_ok=True,parents=True)
+        proof=tempfile.TemporaryDirectory(prefix="SitaraProof-",dir=base)
+        sandbox=Path(proof.name)
+        flags.append("-UserDir="+str(sandbox))
+        captures=sandbox/"Saved/Screenshots"
+    else:
+        captures=PROJECT.parent/"Saved/Screenshots"
+    captures.mkdir(exist_ok=True,parents=True)
     logfile=out/"probe.log"
     start=time.time()-1
     with logfile.open("w") as f:
         mode="-SitaraCabinTest" if args.cabin else "-SitaraSurvey" if args.survey else "-SitaraWalkTest" if args.route else "-SitaraKeys" if args.keys else "-SitaraProbe"
+        if args.camera_test:
+            script=captures/"camera-plan.txt"
+            run(sys.executable,"tests/director.py","prepare",script,plan)
+            shots=sum(line.endswith(' 1') for line in script.read_text().splitlines())
+            mode="-SitaraCameraTest"
         if args.replay_test or args.title_test:
             identity=uuid.uuid4().hex
-            recordings=ROOT/"desktop/Saved/Screenshots"/identity
+            recordings=captures/identity
             recordings.mkdir(parents=True)
             mode="-SitaraFilesTest="+identity
             flags.append("-SitaraTitleTest" if args.title_test else "-SitaraReplayTest")
         if args.files_test:
             identity=uuid.uuid4().hex
-            recordings=ROOT/"desktop/Saved/Screenshots"/identity
+            recordings=captures/identity
             run(sys.executable,"tests/desktop_files.py","prepare",recordings)
             mode="-SitaraFilesTest="+identity
         if args.map_test:
@@ -156,29 +205,33 @@ def main():
             mode="-SitaraInspectTest"
         if args.sound:
             mode="-SitaraSoundTest"
-        run(editor,PROJECT,*flags,"-unattended","-AudioMixer" if args.sound else "-NoSound",mode,"-stdout","-FullStdOutLogOutput",
-            "-abslog="+str(out/"game.log"),stdout=f,stderr=subprocess.STDOUT)
+        run(*command,*flags,"-unattended","-AudioMixer" if args.sound else "-NoSound",mode,"-stdout","-FullStdOutLogOutput",
+            "-abslog="+str((sandbox if args.packaged else out)/"game.log"),stdout=f,stderr=subprocess.STDOUT)
+    if args.packaged and (sandbox/"game.log").is_file():
+        shutil.copyfile(sandbox/"game.log",out/"game.log")
     native=ROOT/"build/native"/("libsitara.a" if mac else "Release/sitara.lib")
     fingerprint=hashlib.sha256(native.read_bytes()).hexdigest()
     if 'SITARA archive='+fingerprint not in logfile.read_text(errors="replace"):
         raise ValueError("Game failed to report the current native library. Check "+str(logfile))
     if args.sound:
-        raw=ROOT/"desktop/Saved/Screenshots/listener.f32"
+        raw=captures/"listener.f32"
         if raw.stat().st_mtime<start:
             raise ValueError("Missing audio recording")
         shutil.copyfile(raw,out/raw.name)
         run(sys.executable,"tests/desktop_audio.py",logfile)
+    elif args.camera_test:
+        run(sys.executable,"tests/director.py","check",out,plan)
     elif args.files_test or args.replay_test or args.title_test:
         suite,count=('files',48) if args.files_test else ('replay',50) if args.replay_test else ('title',33)
         for i in range(count):
-            raw=ROOT/"desktop/Saved/Screenshots"/f"{suite}-{i:02}.json"
+            raw=captures/f"{suite}-{i:02}.json"
             if raw.stat().st_mtime<start:
                 raise ValueError("Stale file test snapshot")
             shutil.copyfile(raw,out/raw.name)
         run(sys.executable,f"tests/desktop_{suite}.py",recordings,out)
     elif args.map_test:
         for i in range(24):
-            raw=ROOT/"desktop/Saved/Screenshots"/f"orbit-{i:02}.json"
+            raw=captures/f"orbit-{i:02}.json"
             if raw.stat().st_mtime<start:
                 raise ValueError("Stale map snapshot")
             shutil.copyfile(raw,out/raw.name)
@@ -186,7 +239,7 @@ def main():
         run(sys.executable,"tests/tracking.py",logfile)
     elif args.control:
         for i in range(19):
-            raw=ROOT/"desktop/Saved/Screenshots"/f"desk-{i:02}.json"
+            raw=captures/f"desk-{i:02}.json"
             if raw.stat().st_mtime<start:
                 raise ValueError("Stale desk snapshot")
             shutil.copyfile(raw,out/raw.name)
@@ -204,11 +257,12 @@ def main():
     if args.probe:
         run(sys.executable,"tests/desktop_mesh.py",logfile)
     prefix,frames=next((name,order) for enabled,name,order in (
+        (args.camera_test,"camera",range(shots if args.camera_test else 0)),
         (args.title_test,"title",range(33)),(args.replay_test,"replay",range(50)),(args.files_test,"files",range(48)),(args.map_test,"orbit",range(24)),(args.track,"track",range(31)),(args.control,"desk",range(19)),(args.sound,"sound",range(6)),(args.launch,"launch",range(20)),(args.inspect,"inspect",range(42)),(args.cabin,"cabin",range(18)),(args.survey,"survey",range(9)),
         (args.route,"route",range(8)),(args.keys,"input",[0,5,7,29]),(True,"sitara",range(16))) if enabled)
     for i in frames:
         name=prefix+f"-{i:02}.png"
-        source=ROOT/"desktop/Saved/Screenshots"/name
+        source=captures/name
         if source.stat().st_mtime<start or source.stat().st_size<1000:
             raise ValueError("Stale or invalid capture "+name)
         shutil.copyfile(source,out/name)

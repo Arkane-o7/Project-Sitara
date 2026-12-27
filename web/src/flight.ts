@@ -69,7 +69,9 @@ function saveLocal(key:string,record:string) {
 async function start(){
   const [world]=await Promise.all([openWorld(canvas),pilot.run('read')])
   const audio=sound(options,notice)
-  const cameraNames=Array.from(camera.options,x=>x.value as CameraName)
+  type Choice=CameraName|'cinematic'
+  const cameraNames=Array.from(camera.options,x=>x.value).filter(n=>n!=='cinematic') as CameraName[]
+  let directed=false
   const driver=pilot.native?'Native core · Development':'WebAssembly'
   let onTitle=true,display=true,elapsed=0,fraction=0,manualTicks=0,busy=false,beginning=false
   let previous=performance.now()
@@ -156,7 +158,8 @@ async function start(){
     const detached=separation(f,mount)
     $('#instruments').classList.toggle('flightLens',!!mount)
     $('#instruments').classList.toggle('mountedAscent',!!mount && f.phase==='ascent')
-    text('#location',turning?'Orbital elements':mount?(detached?mount.id+' · Detached':'Virtual · '+stage):
+    text('#location',turning?'Orbital elements':directed?'Cinematic · '+(world.cameras.mode==='west'?'Crown':
+      serviceView(world.cameras.mode)||world.cameras.mode==='remote'?world.cameras.mode:stage):mount?(detached?mount.id+' · Detached':'Virtual · '+stage):
       serviceView(world.cameras.mode)?'Virtual camera':stage)
     const dl=instruments(f,turning,detached)
     if(current!==dl){$('#channels').innerHTML=dl;current=dl}
@@ -180,12 +183,17 @@ async function start(){
     if(reply.forecastError)notice(reply.forecastError)
     refresh()
   }
-  function setCamera(name:CameraName,restore?:{yaw:number,tilt:number,zoom:number}) {
+  world.cameras.override=()=>{
+    if(directed&&!onTitle&&!inspecting&&!desk.visible())setCamera('chase')
+  }
+  function setCamera(choice:Choice,restore?:{yaw:number,tilt:number,zoom:number}) {
+    directed=choice==='cinematic'
+    const name=choice==='cinematic'?'director':choice
     foot.stop()
     const from=world.cameras.mode
     if(from!=='map'&&name==='map')globe.enter(from)
     if(name!=='map'&&pilot.mapBody!==null)globe.leave()
-    camera.value=name
+    camera.value=choice
     world.set(name)
     if(restore){
       const {yaw,tilt,zoom}=restore
@@ -195,13 +203,19 @@ async function start(){
   }
   let drawnWidth=innerWidth,drawnHeight=innerHeight
   function draw(){
-    if(pilot.state.met>60 && serviceView(world.cameras.mode))setCamera('director')
+    if(!directed && pilot.state.met>60 && serviceView(world.cameras.mode))setCamera('director')
     if(pilot.state.boarded && world.cameras.mode==='walk') setCamera(pilot.state.access.manual?'seat':'director')
-    world.draw(pilot.state,onTitle,elapsed,inspecting)
+    const auto=directed&&!onTitle&&!inspecting&&!desk.visible()
+    const prior=world.cameras.mode
+    world.draw(pilot.state,onTitle,elapsed,inspecting,auto)
+    if(auto && prior!==world.cameras.mode){
+      audio.reset()
+      refresh()
+    }
     if(!onTitle&&!inspecting&&world.cameras.mode==='map')globe.render()
     if(!onTitle)audio.send(inspecting?undefined:world.sound(pilot.state,replay.active?replay.rate:pilot.state.rate))
     if(inspecting)study?.draw(pilot.state,replay.active)
-    if(!onTitle && !desk.visible() && world.cameras.mode!==camera.value) {
+    if(!directed && !onTitle && !desk.visible() && world.cameras.mode!==camera.value) {
       camera.value=world.cameras.mode
       refresh()
       notice('Tracking ended at the surface. Following the crew.','event')
@@ -312,6 +326,7 @@ async function start(){
     paragraph('K switches between your camera and the rehearsal control desk. As director, poll with P and authorize with Enter. Use E for vehicle, N for NO GO and R to review a newer sample. Switch back with D, repeat the poll and use H to release. F holds the graph for the arrow keys. This training station uses an assumed receiver, data delay and wind limit.')
     paragraph('Use I for live inspection. Select a stage or press A/D, then 1–5 to change view. W/S moves the plane, X/Y/Z snaps, F flips it and Shift + arrows tilts it. Press Q to choose a layer, G to filter it and I to return. The mission clock keeps its current setting.')
     paragraph('J looks across the launch table. G cycles three virtual views of the crew bridge, cryogenic arm and ground leads until T+60. The arm sequence, release times and lower cable returns are illustrative. Crew and service arms must both clear before ignition.')
+    paragraph('Choose Cinematic or press P while flying to follow arm movement, the distant ignition and the booster release automatically. C, dragging the scene, or choosing another camera takes manual control. Continuous keeps one shot through the flight.')
     paragraph('M mutes the sound. F7 opens the mix and captions. Space pauses the world. H holds or releases the count. C changes cameras. Y cycles the virtual flight mounts. Look down from the cryogenic stage, or ride either booster. These lenses stay fixed to the hardware. Use C to follow the crew again. Drag or use the arrow keys to orbit. Use + or − to zoom, Home to reset, 4 for the map, L for the log, F8 to review the flight and U to hide or show the display. Escape opens the menu.')
     paragraph('On the map use D for an airborne part and G to cycle the ground track and inertial path. Pinch to zoom. Drag the time slider or use W/S to preview a coast without future thrust or staging. Home follows the vehicle again. Station times use the geometric horizon alone.')
     paragraph('The clock and flight dynamics run at 20 Hz. Time acceleration slows near critical events. A full engine-off turn with both apsides between 380 and 420 km is required for this rehearsal.')
@@ -333,7 +348,7 @@ async function start(){
     localStorage.setItem(slot+'.branch',String(id))
     return id
   }
-  let previousShot:{name:CameraName,yaw:number,tilt:number,zoom:number,hud:boolean}|undefined
+  let previousShot:{name:Choice,yaw:number,tilt:number,zoom:number,hud:boolean}|undefined
   function review(){
     if(replay.pending)return
     if(drawer.open)close()
@@ -347,7 +362,7 @@ async function start(){
         previousShot=undefined
       }else{
         const {mode,yaw,tilt,zoom}=desk.parked()??world.cameras
-        previousShot={name:mode,yaw,tilt,zoom,hud:display}
+        previousShot={name:directed?'cinematic':mode,yaw,tilt,zoom,hud:display}
         await replay.start()
         display=true
         refresh()
@@ -477,7 +492,7 @@ async function start(){
   $('#restraint').onclick=()=>{act('belt');canvas.focus()}
   $('#changeSeat').onclick=pickSeat
   primary.onclick=()=>{if(command){foot.stop();act(command);canvas.focus()}}
-  camera.onchange=()=>{setCamera(camera.value as CameraName);canvas.focus()}
+  camera.onchange=()=>{setCamera(camera.value as Choice);canvas.focus()}
   rate.onchange=()=>{act('rate',Number(rate.value));canvas.focus()}
   addEventListener('keydown',e=>{
     if(!onTitle && !inspecting && e.key==='F7' && !e.repeat){
@@ -508,7 +523,7 @@ async function start(){
       if(replay.key(key,e.shiftKey)){e.preventDefault();return}
       if(key==='escape'){e.preventDefault();review();return}
       if(key==='enter'||key==='n'){e.preventDefault();branchPanel();return}
-      if(!['c','u','4','i','g','z','x','y','j','s','w','d'].includes(key))return
+      if(!['c','u','4','i','g','z','x','y','j','s','w','d','p'].includes(key))return
     }
     if(desk.visible()||key==='k'){
       if(e.target instanceof HTMLSelectElement && key!=='k' && key!=='escape' ||
@@ -527,7 +542,8 @@ async function start(){
     }
     if(world.cameras.mode==='map'&&globe.key(key)){e.preventDefault();return}
     if(!replay.active&&foot.press(key)){e.preventDefault();return}
-    if(key==='v'&&!pilot.state.boarded){setCamera(world.cameras.mode==='walk'?'director':'walk');canvas.focus()}
+    if(key==='p'){e.preventDefault();setCamera(directed?'chase':'cinematic');canvas.focus()}
+    else if(key==='v'&&!pilot.state.boarded){setCamera(world.cameras.mode==='walk'?'director':'walk');canvas.focus()}
     else if(key===' '){e.preventDefault();pause()}
     else if(key==='o'){foot.stop();act('hatch')}
     else if(key==='b'&&pilot.state.boarded)act('belt')
@@ -545,7 +561,7 @@ async function start(){
     }
     else if(key==='y' && !inside(world.cameras.mode) && world.cameras.mode!=='walk')
       setCamera(nextFlight(world.cameras.mode,pilot.state))
-    else if(key==='c'&&flightView(world.cameras.mode))setCamera('chase')
+    else if(key==='c'&&(directed||flightView(world.cameras.mode)))setCamera('chase')
     else if(key==='c'){
       const names=cameraNames.filter(n=>!flightView(n) && !serviceView(n) && (n==='walk'?!pilot.state.boarded:!inside(n)||pilot.state.boarded))
       setCamera(names[(names.indexOf(world.cameras.mode)+1)%names.length])
@@ -625,7 +641,7 @@ async function start(){
     draw()
   }
   window.render_game_to_text=()=>JSON.stringify({
-    state:pilot.state,backend:world.backend,driver,mode:onTitle?'title':world.cameras.mode,
+    state:pilot.state,backend:world.backend,driver,directed,mode:onTitle?'title':world.cameras.mode,
     opening:onTitle?{moving:motion,elapsed}:null,
     replay:replay.report(),
     map:options.has('probe')&&world.cameras.mode==='map'?globe.report():null,

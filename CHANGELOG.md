@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Optional Cinematic direction in Unreal and the browser. Continuous staging keeps the crew in frame. Build and run a standalone Mac development game with local sandboxed saves. [Review](documentation/m1-director.md).
+
 - Open on a georeferenced India at sunrise, stop camera motion or resume a flight. Corrected cloud streaks, city light compression and the view on wide displays [Review](documentation/m1-title.md).
 
 - Inspect the folded grid fins, hollow escape outlets, tricolour and bilingual ISRO markings on both vehicle detail levels. The crew bridge canopy clears the new hardware.

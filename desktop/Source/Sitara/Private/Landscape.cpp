@@ -31,9 +31,9 @@ bool ASitaraMode::LoadLandscape()
     Sky->SetCastShadow(false);
     Sky->SetCanEverAffectNavigation(false);
     Sky->SetWorldScale3D(FVector(400000.));
-    Sky->RegisterComponent();
     Planet=UMaterialInstanceDynamic::Create(Dome,Sky);
     Sky->SetMaterial(0,Planet);
+    Sky->RegisterComponent();
 
     const FString File=FPaths::ProjectContentDir()/TEXT("FlightData")/
                        (bLow?TEXT("shar-low.bin"):TEXT("shar.bin"));

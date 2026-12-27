@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu'
 import {earthLayers} from './earth'
+import {remoteTest,shot} from './direction'
 import {loadAssembly,local} from './assembly'
 import {createRenderer,low} from './platform'
 import {Frame} from './coordinates'
@@ -64,12 +65,16 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const cabin=installCabin(m,low)
     const effects=await exhaust(m,low)
     near.add(m.ship,landscape,effects.light,effects.plume,...effects.lights)
-    return {effects,m,cabin,blueprint,site}
+    return {effects,m,cabin,blueprint,site,clear:remoteTest(m.objects)}
   })
   let model:Awaited<typeof ready>|undefined
   const enter=async()=>{model=await ready}
   function set(mode:CameraName){cameras.mode=mode;cameras.reset()}
-  function draw(f:Snapshot,home:boolean,elapsed:number,inspect=false) {
+  function draw(f:Snapshot,home:boolean,elapsed:number,inspect=false,directed=false) {
+    if(canvas.classList.contains('cinematic')!==directed){
+      canvas.classList.toggle('cinematic',directed)
+      renderer.toneMappingExposure=directed?1.07:1
+    }
     const frame=new Frame(f)
     const global=home || cameras.mode==='map'
     // Three's V grows northward. Compensate eastward surface
@@ -89,15 +94,18 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     }
     if(!model)return
     const {effects,m}=model
-    // Keep flight-space origins current even when another view is drawn.
-    if(!global && !cameras.place(frame)){ set('chase');cameras.place(frame) }
     const pad=frame.ground
-    const padDistance=camera.position.distanceTo(pad)
     landscape.position.copy(pad)
-    landscape.visible=padDistance<27000
     m.objects.get('ARM')!.rotation.y=f.arm*Math.PI/2
     m.objects.get('UMB')!.rotation.y=-f.umbilical*Math.PI/2
     m.objects.get('T0')!.rotation.x=-f.plug*T.MathUtils.degToRad(118)
+    if(directed){
+      const active=shot(frame,()=>model!.clear(frame))
+      if(active!==cameras.mode)set(active)
+    }
+    if(!global && !cameras.place(frame)){set('chase');cameras.place(frame)}
+    const padDistance=camera.position.distanceTo(pad)
+    landscape.visible=padDistance<27000
     m.objects.get('LIFT')!.position.y=f.access.feet[2]
     m.objects.get('GATE')!.position.y=m.parts.get('GATE')!.pivot_enu[2]+f.access.feet[2]+1.15*f.access.gate
     lamps[0].position.y=2.03+f.access.feet[2]

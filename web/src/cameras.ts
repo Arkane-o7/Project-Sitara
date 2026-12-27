@@ -27,6 +27,7 @@ export function nextFlight(current:CameraName,f:Snapshot):CameraName {
   const names=Object.keys(lenses) as FlightView[]
   return names.slice(flightView(current)?names.indexOf(current)+1:0).find(n=>signal(n,f))??'chase'
 }
+export const remoteOrigin=new T.Vector3(-1630,-4,715)
 const axis=new T.Vector3(0,1,0)
 const ease=(x:number)=>T.MathUtils.smoothstep(x,0,1)
 
@@ -37,6 +38,7 @@ export class Cameras {
   tower=new T.Vector3()
   sockets!:Record<string,V3>
   parts!:Map<string,Part>
+  override?:()=>void
   review?:(frame:Frame,camera:T.PerspectiveCamera)=>void
   orbital?:{
     place:(frame:Frame)=>void
@@ -51,6 +53,7 @@ export class Cameras {
   constructor(canvas:HTMLCanvasElement) {
     const fingers=new Map<number,{x:number,y:number,mode:CameraName}>()
     canvas.addEventListener('pointerdown',e=>{
+      if(e.isPrimary)this.override?.()
       canvas.focus()
       if(fingers.size>=2||fingers.size&&e.pointerType!=='touch')return
       canvas.setPointerCapture(e.pointerId)
@@ -74,9 +77,11 @@ export class Cameras {
     window.addEventListener('blur',()=>fingers.clear())
     canvas.addEventListener('wheel',e=>{
       e.preventDefault()
+      this.override?.()
       this.magnify(Math.exp(Math.sign(e.deltaY)*.12))
     },{passive:false})
     canvas.addEventListener('keydown',e=>{
+      if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-'].includes(e.key))this.override?.()
       switch(e.key) {
         case 'ArrowLeft':this.move(14,0);break
         case 'ArrowRight':this.move(-14,0);break
@@ -137,13 +142,22 @@ export class Cameras {
     const chase=this.mode==='chase' ? 1:air
     const short=!(f.attached&4)
     const capsule=!(f.attached&8)
-    const viewSpan=capsule?7:short?20:53
-    const span=viewSpan*(c.aspect<.8?1.45:1)
+    // Each stage keeps its geometry at separation. Give it a second to part
+    // before closing in on the surviving crew, even after a seek or restore.
+    const carry=(id:string)=>{
+      const released=f.parts.find(p=>p.id===id)!.released
+      return released===null?0:ease(((Number(f.tick)-Number(released))*.05-1)/10)
+    }
+    const escape=carry('ES'), core=carry('LC'), upper=carry('CY')
+    const frameSize=(full:number,bare:number,stage:number,module:number)=>
+      full+(bare-full)*escape+(stage-bare)*core+(module-stage)*upper
+    const length=frameSize(53,41,20,7)
+    const span=length*(c.aspect<.8?1.45:1)
     const offset=new T.Vector3(-.5,.22,1).normalize()
-    const centre=frame.shipPoint([0,0,capsule?36.9:short?30:26.5])
+    const centre=frame.shipPoint([0,0,frameSize(26.5,20.5,30.5,36.85)])
     const pad=frame.ground
     let aim=centre.clone(),glance=0
-    const lens=capsule?23:short?30:42
+    const lens=frameSize(42,39,30,23)
     const dirUp=frame.up
     c.up.copy(dirUp)
     switch(this.mode) {
@@ -205,7 +219,7 @@ export class Cameras {
         c.near=.04
         break
       case 'remote':
-        c.position.copy(pad).add(new T.Vector3(-1630,-4,715))
+        c.position.copy(pad).add(remoteOrigin)
         if(this.receiverAspect) {
           c.up.copy(axis)
           const height=capsule?7.8:short?21:53
@@ -250,6 +264,21 @@ export class Cameras {
       c.position.copy(aim).addScaledVector(orbit,this.zoom)
       if(f.releaseTick===null) c.position.y=Math.max(c.position.y,pad.y+1.55)
       c.lookAt(aim)
+      if(c.aspect<1.2){
+        // The stack turns broadside in ascent. Fit its projected lateral
+        // extent at the actual attitude, including the near end of the box.
+        // Dolly instead of changing the lens. Retain intentional user zoom.
+        const extent=new T.Vector3(frameSize(2.9,2.2,2.2,1.76)+3.36*(1-carry('HS.1')),
+          length*.5,frameSize(2.9,2.2,2.2,1.76))
+        const back=new T.Vector3(0,0,1).applyQuaternion(c.quaternion)
+        const right=new T.Vector3(1,0,0).applyQuaternion(c.quaternion)
+        const intoBody=frame.ship.clone().invert()
+        const slope=.86*c.aspect*Math.tan(c.fov*Math.PI/360)
+        const edge=(sign:number)=>back.clone().addScaledVector(right,sign/slope).applyQuaternion(intoBody)
+        const support=(a:T.Vector3)=>Math.abs(a.x)*extent.x+Math.abs(a.y)*extent.y+Math.abs(a.z)*extent.z
+        const distance=this.zoom*Math.max(support(edge(1)),support(edge(-1)))
+        if(distance>c.position.distanceTo(aim))c.position.copy(aim).addScaledVector(back,distance)
+      }
     }
     c.fov=T.MathUtils.clamp(c.fov,.1,99)
     c.far=Math.max(c.far,c.position.distanceTo(aim)*1.2)

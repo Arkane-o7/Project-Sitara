@@ -47,7 +47,7 @@ struct FSitaraReplay {
     TArray<FMarker> Events;
     FString Message;
     TSharedPtr<FSitaraMap> OldGlobe;
-    bool Rig=false,OnFoot=false,Seat=false,Hud=true;
+    bool Rig=false,OnFoot=false,Seat=false,Hud=true,Directed=false;
     int Camera=0,Port=0;
     double Pan=0,Nod=0,Heading=0,Pitch=0,Azimuth=0,Elevation=0,Zoom=1;
     double FlightZoom=1,ServiceAzimuth=0,ServiceTilt=0,ServiceZoom=1;
@@ -107,6 +107,7 @@ void ASitaraMode::OpenReplay() {
     R.Original=Session;
     R.End=si_tick(Session);
     R.Markers();
+    R.Directed=bDirected;
     R.Rig=bShowRig;R.OnFoot=bOnFoot;R.Seat=bInCabin;R.Hud=bShowHud;R.Camera=View;R.Port=Port;
     R.Pan=Pan;R.Nod=Nod;R.Heading=Heading;R.Pitch=Pitch;
     R.Azimuth=Azimuth;R.Elevation=Elevation;R.Zoom=Zoom;
@@ -126,6 +127,7 @@ void ASitaraMode::CloseReplay() {
     si_close(Session);
     Session=R.Original;
     R.Original=nullptr;
+    bDirected=R.Directed;
     bShowRig=R.Rig;bOnFoot=R.OnFoot;bInCabin=R.Seat;bShowHud=R.Hud;View=R.Camera;Port=R.Port;
     Pan=R.Pan;Nod=R.Nod;Heading=R.Heading;Pitch=R.Pitch;
     Azimuth=R.Azimuth;Elevation=R.Elevation;Zoom=R.Zoom;

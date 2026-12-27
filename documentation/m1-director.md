@@ -1,0 +1,44 @@
+# M1 H · Choosing a vantage point
+
+27 December 2026 · playable-m1-director-01 · Q01, Q03, Q09, Q12, Q14, Q15, Q30 and Q40
+
+Scenario `gaganyaan.rehearsal.01` revision 1, seed 271226. Tested on macOS 27.3 arm64, M4 Max, 36 GB, Apple Clang 21, Unreal 5.9 Development on Metal and Chrome 159.0.8154.113 on WebGPU and WebGL 2. These are functional checks and rendered comparisons. No timing or low-end hardware claim.
+
+## Choosing a view
+
+[Local instructions](../README.md). The exterior starts in a single continuous shot. From that view press P to turn on Cinematic, then Enter three times to seat the crew, confirm readiness and start the count. On the web use the camera menu or P. On Mac, D-pad Up also toggles the director. In control, P still starts a readiness poll. C returns to manual tracking. Turn with arrows, drag the scene or select a camera to take over. Re-enable directing at any time. F8 works with either choice.
+
+The director reads the live arm, umbilical, liftoff, engine and stage states. There is no independent movie clock. A held count leaves its service shot in place. The distant camera checks the sightline against the pad mesh and the spherical Earth. The view from the crown of the cryogenic stage watches the booster depart for six seconds before returning to the crew. Seeking reconstructs the shot from flight state. The grade adds a small contrast increase and reduces saturation. UE also adjusts vignette and bloom. Exposure and compositing differ between engines. Colour matching to calibrated footage is open. All virtual camera positions are design choices.
+
+## Reproduce
+
+With the assets and both clients built, run at the project root. Repeat the two camera commands with `--low`. To use the standalone build add `--packaged`. For the web comparison leave the preview running on port 4173. The browser test reads the first two Unreal files, `artifacts/ue/manual/frames.json` and `artifacts/ue/directed/frames.json`.
+
+```sh
+python3 tools/desktop.py --camera-test
+python3 tools/desktop.py --camera-test --directed
+python3 tests/long_save.py artifacts/wasm/long.save
+(cd web && node test/direction.mjs && node test/continuity.mjs && node test/persistence.mjs)
+```
+
+| Check | Result and observation | Evidence under artifacts |
+| --- | --- | --- |
+| Discontinuity before correction | **Fail.** Browser tracking jumped 44.47 m and 12° at tick 7240, then 30.25 m and 7° at 17568. Unreal also snapped between assembly lengths. | director/before.log, director/manual-before.log, director/ue-before-*.png |
+| Continuous flight after correction | **Pass.** Wait one second after physical release and then ease the framing over ten seconds. On each Unreal preset the largest eye movement relative to the CM across 705 adjacent pairs was 0.35635 m, maximum forward and up changes 0.02735° and 0.02699° and no lens jump. The orbit horizon now uses the velocity and radial vectors. | ue/manual*/camera-*.png and probe.log, director/manual.jpg |
+| Browser release sweep | **Pass.** Across 703 adjacent tick pairs per view the largest movement was 0.247 m on desktop and 0.403 m on portrait. All lens changes below 0.068°, pan and roll below 0.005°. | director/reg-continuity.log and reg-continuity/*.json |
+| Whole stack in portrait | **Fail then pass.** At 393 × 852 the stack tipped broadside beyond the frame. A dolly now uses the attitude and projected width, retaining player zoom. Independent projection of mesh bounds gave maximum width 85.29%, down from 111.84%. At 1280 × 720 and 1024 × 768 the maximum heights were 79.96%. | director/clipped.png, fitted.jpg, reg-direction.log |
+| Director and manual override | **Pass.** 53 mission samples plus five controller actions on each Unreal preset, including an injected D-pad event. All camera choices matched the state rules. Browser keyboard, pointer, touch override, replay and return passed. In the crown shot the booster cap initially fills the left half, then the released body recedes independently. The manual shot keeps the module over the same limb at cryogenic separation. | ue/directed*, director/reg-direction, director/compare.jpg, package/cuts.jpg |
+| Independence of telemetry | **Pass.** Every sampled Mac flight matched the native pilot. At the 53 samples on each of three browser views, maximum difference versus Unreal was 6.53e−8 m and 7.40e−11 m/s. Both CTest suites passed 20/20. | director/native.log, wasm.log, reg-direction.log, ue/*/frames.json |
+| Other browser inputs | **Pass.** WebGPU, GL and emulated touch completed flight, replay, map, controls and sound checks. Across 11 layouts the desk controls passed the size and clipping test. The initial persistence run timed out on a save from an earlier model. Regenerated the 4096-action fixture using the matching core and verified exact round trip and rejection of truncated and incompatible recordings. | director/reg-*.log |
+
+The camera sweeps step between sampled timestamps. They do not replace the end-to-end flights, physical controller trials, capture of timing distributions or reference-based review of the models.
+
+## First standalone Mac build
+
+[Prepare the Unreal client](../README.md) and run `python3 tools/package_game.py` from the root. Use `--output artifacts/package/dawn` for a separate build if a local app exists. The tool refuses to replace one. For a named build use `python3 tools/desktop.py --packaged --archive artifacts/package/dawn --title-test`. Omit `--archive` and its path for the default. Test runs check the native library digest and create an isolated temporary recording and screenshot folder under the app's own container. Ordinary play uses Unreal's platform saved-game location. No sandbox or signing setting on the machine was changed.
+
+- **Fail then pass.** UAT reported success for a 463 MB Mac archive containing the executable shell. The OS could not load `libtbb.12.dylib`. `--verify-only` rejected this copy for missing runtime and all three cooked containers. Replacing the archive step with a verified copy of the staged .app restored the payload. UE 5.9 arm64 Development built in 110.55 s, 0.956 GB on disk by file sizes. The staged app and the separate copy passed `codesign --verify --deep --strict`. See `artifacts/package/{missing-tbb,missing,dawn}.log`. Local signing is for development only.
+- **Fail then pass.** The sandbox declined writes to the test folder outside its container. Isolating test saves within the container and copying out fresh files restored all 33 title steps. The initial archive had a generic bundle ID. The current app uses `io.github.arkane-o7.sitara`, with a separate save library. The first local experiment remains under `artifacts/package/initial` for any earlier saves. No migration or deletion of player files.
+- **Fail then pass.** The first packaged title capture had no Earth. Removing the sky proxy delay alone yielded a blurry planet. Loading textures eagerly alone still gave a black sky. The project now creates the proxy at first use and loads only the two global maps at full detail up front. Other textures retain streaming. Both quality presets passed with 10/10 reference lights in the first 1280 × 720 test frame, median distance 0.374 px. The test takes its first capture on frame 19. Frames before it have no measured guarantee. See `artifacts/package/opening-pair.jpg`, `checks/dawn/title*/title-00.png` and `chase-dawn.jpg`.
+- **Pass.** On both presets of this second package, the 16-sample core probe and mesh checks, 53 manual captures, 58 director captures and 42 inspector states passed. The rebuilt package also passed `--keys`, `--track`, `--control`, `--map-test`, `--replay-test`, `--files-test`, `--route`, `--cabin`, `--sound`, `--survey` and `--launch`. The remote audio callback measured 5.189750 s vs 5.189745 s from the simulated path. See `artifacts/package/checks/{local,dawn}`. Earlier local proof results may be replaced on rerun.
+- **Open.** Two Development launches failed before the first game log, one in `FLLMGlobals::ClearTagDatas` and one in `FLLMTracker::PopTag` during LaunchServices allocation. This suggests an initialization race. UE 5.9 local source in `Runtime/Core/Private/HAL/LLM/LLM.cpp` shows the normal tracker shutdown path at startup. The Python launcher and `Launch SITARA.command` now pass `-LLM` to keep tracking active. Account for this overhead in profiling. The rebuilt control and sound checks passed. `python3 tests/mac_start.py` passed 24/24 separate launches of the command file, each with an empty user folder, a live simulation session and an orderly exit. See `artifacts/package/start.log` and `checks/local/start/start-*.log`. Direct launch of the app without these arguments still needs review. Windows packaging, low-spec PC, hardware controller, certification, distribution and benchmark budgets are untested. The complete M1 acceptance demonstrations are separate.

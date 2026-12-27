@@ -307,6 +307,8 @@ void ASitaraHUD::DrawHUD()
     if (ManualClearance && (Hold || (Phase==TEXT("PAD") && Data->GetBoolField(TEXT("checked")))))
         Next=TEXT("K  Flight director must clear the count");
     if (Mode->FlightView()) Next=TEXT("Virtual mount    /    Y  Next lens     +/-  Zoom     Home  Reset     C  Return to crew");
+    if (Mode->bDirected) Next+=TEXT("     /     Cinematic     P  Manual");
+    else if (Next.Len()<74) Next+=TEXT("     P  Cinematic");
     if (Mode->TrackEnded()) Next=TEXT("Camera reached the surface    /    Following the crew");
     const bool Error=!Mode->Feedback.IsEmpty();
     Text(Canvas->SizeY/Scale-80,Error?Mode->Feedback:Next,Error?Amber:White,1.18f);
