@@ -7,8 +7,8 @@ from locator import local, TOUCH, sample, BURN, distance
 from portable import PILOT, run, equivalent, commands
 
 GO = TOUCH + 480
-SEEN = 249075
-ALONG = 249662
+SEEN = 249309
+ALONG = 249896
 READY = TOUCH + 4200
 
 
@@ -42,12 +42,19 @@ def approach(exe, restore):
     assert boat(first)['alongside'] == str(ALONG) and boat(first)['steady'] == 4
     assert seek['state'] == far['state'] and review['state'] == first['state']
     assert near['state'] == live['state'] == final['state']
+    start=boat(rows[-12])['motion']
     for row in (seen, busy, first, near):
         s = row['state']
         b = boat(row)
         m = b['motion']
         assert math.hypot(*m['thrust']) <= 5600.0001
-        assert 0 < m['travel'] < 1450 and m['work'] > 0
+        # The registered rail changes release attitude and splash location.
+        # Compare against the actual transit. The new straight line alone
+        # exceeds the former 1450 m ceiling before the RHIB is alongside.
+        chord=math.dist(start['up'],m['up'])*s['radius']
+        assert 0 < chord <= m['travel'] < chord+8 and m['work'] > 0
+        if row is first:
+            assert abs(m['travel']-1471.839) < .1
         assert abs(math.hypot(*m['normal'])-1) < 1e-10 and abs(m['level']) <= .54
         assert abs(distance(m, s)-b['range']) < .9
         assert math.isclose(math.hypot(*m['velocity']), m['speed'])
@@ -56,7 +63,7 @@ def approach(exe, restore):
         replay = run(exe, ['restore ' + saved['save'], sample(ALONG), sample(READY), 'save'])
         assert replay[0]['state'] == seen['state'] and replay[1]['state'] == first['state']
         assert replay[2]['state'] == near['state'] and replay[-1]['save'] == final['save']
-    print('Direct fix at 155 s, matching course, 4 s stable, seek and saved approach passed.')
+    print('Direct fix at', (SEEN-GO)/20, 's, matching course, 4 s stable, seek and saved approach passed.')
     return rows
 
 

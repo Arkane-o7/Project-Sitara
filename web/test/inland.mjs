@@ -5,7 +5,7 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import check from 'node:assert/strict'
 const base=process.env.BASE??'http://127.0.0.1:4173'
 const art=process.env.ART??'../artifacts/inland/web'
-const ref=JSON.parse(await readFile(process.env.REF??'../artifacts/revisit/native/flight.json','utf8')).inland
+const ref=JSON.parse(await readFile(process.env.REF??'../artifacts/rail/escape/native/flight.json','utf8')).inland
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
 try{
   await mkdir(art,{recursive:true})
@@ -67,7 +67,7 @@ try{
       const fire=await press('Enter',choice)
       check.equal(fire.state.phase,'escape')
       await press('n','#returnBack')
-      await advance(3700)
+      await advance(Number(ref.tick)-1060-5)
       await shot('approach')
       const ended=await advance(6)
       check.deepEqual(ended.state,ref)

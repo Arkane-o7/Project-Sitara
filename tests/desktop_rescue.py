@@ -39,7 +39,7 @@ def compare(folder,out):
         elif not boat_view or distance<40:
             assert v['shift']==0
             assert abs(v['waterAtOrigin']+s['sea']['water']['clearance'])<.0003
-        if tick in [246591,248500]:
+        if tick in [246590,248500]:
             assert v['lines']>700
         if shot['lines']:
             assert v['lines']>=len(shot['lines'])*32

@@ -862,6 +862,7 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     j.optional("cutoff",f.options.earlyCutoff>=0,f.options.earlyCutoff);
     j.put("frame","ECI-epoch"); j.put("radius",data::radius);
     j.put("rotation",spin.z*f.world()); j.put("site",site.rotation());
+    j.put("railYaw",data::rail_yaw);
     j.put("origin",site.up*(data::radius+data::deck));
     const auto sun=solar(f.world());
     j.put("sun",sun.direction); j.put("sunAU",sun.distanceAU);

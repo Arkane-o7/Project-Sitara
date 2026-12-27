@@ -19,7 +19,7 @@ def check(library, root):
     actions = {
         2: 'cmd 0 1 1 1 1 0', 3: 'cmd 0 2 1 1 2 0', 4: 'cmd 0 3 1 3 3 0',
         5: 'advance 1060 0', 6: 'cmd 1060 4 1 3 4 0', 9: 'cmd 1060 5 1 1 48 2',
-        11: 'advance 4760 0', 12: 'advance 4765 0', 17: 'revisit 2',
+        11: 'advance 4796 0', 12: 'advance 4801 0', 17: 'revisit 2',
         18: 'cmd 1060 5 1 3 5 0', 19: 'advance 1200 0', 21: 'restore '+saves[0].read_text()
     }
     with connection(PILOT) as send:

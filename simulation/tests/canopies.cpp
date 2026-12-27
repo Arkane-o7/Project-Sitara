@@ -76,7 +76,7 @@ static void descend(Flight& f,bool detail) {
     const double delta=seconds(f.tick-f.home.start)-f.home.plan.flight-p.duration;
     std::printf("Projected %.4f %.4f. Actual %.4f %.4f. Launch-relative miss %.1f m, %.2f s, %.2f m/s\n",
         p.site.lat/rad,p.site.lon/rad,here.lat/rad,here.lon/rad,miss,delta,-r.radial-p.down);
-    CHECK(std::abs(here.level-345.986)<.50 && std::abs(here.level-p.site.level)<30.);
+    CHECK(std::abs(here.level-356.105)<.50 && std::abs(here.level-p.site.level)<30.);
     CHECK(p.site.chart.kind==SurfaceKind::Land && !p.site.chart.nearShore);
     CHECK(here.chart.kind==p.site.chart.kind);
     CHECK(miss<3000. && std::abs(delta)<8. && std::abs(-r.radial-p.down)<.35);

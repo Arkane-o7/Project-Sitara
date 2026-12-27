@@ -1,7 +1,7 @@
 {
   "id": "environment",
   "schema": 1,
-  "revision": 2,
+  "revision": 3,
   "reviewed": "2026-12-27",
   "applies": "gaganyaan.rehearsal.01",
   "fields": {
@@ -12,6 +12,7 @@
     "longitude": {"value":80.2304,"unit":"deg","range":[-180,180],"basis":"verified","sources":["G19"],"note":"SLP location field. Degrees east. Published precision only."},
     "first_latitude": {"value":13.733,"unit":"deg","range":[-90,90],"basis":"verified","sources":["G19"],"note":"FLP location field. Degrees north."},
     "first_longitude": {"value":80.235,"unit":"deg","range":[-180,180],"basis":"verified","sources":["G19"],"note":"FLP location field. Degrees east."},
+    "rail_yaw": {"value":45,"unit":"deg","range":[40,50],"basis":"estimated","sources":["G19","G26","G34","R01","A08","A09"],"note":"Counterclockwise from east toward north along the straight approach to the pad. Rounded to a degree. Body X lies along this axis during assembly and restraint. The crewed azimuth is reconstructed."},
     "deck": {"value":14,"unit":"m","range":[0,35],"basis":"estimated","sources":["G15","G17"],"note":"Illustrative height above spherical surface pending a terrain datum and deck survey."},
     "mu": {"value":398600435507000,"unit":"m3/s2","range":[398600435507000,398600435507000],"basis":"derived","sources":["P01"],"note":"DE440 Earth row. Converted cubic km to cubic m by 1e9."},
     "sidereal_day": {"value":86164.09054,"unit":"s","range":[86164,86165],"basis":"verified","sources":["P01"],"note":"Mean sidereal day. Uniform Earth spin approximation."},

@@ -5,7 +5,7 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises'
 
 const base=process.env.BASE??'http://127.0.0.1:4173'
 const art=process.env.ART??'../artifacts/escape/web'
-const ref=JSON.parse(await readFile(process.env.REF??'../artifacts/escape-pair/native/flight.json','utf8'))
+const ref=JSON.parse(await readFile(process.env.REF??'../artifacts/rail/escape/native/flight.json','utf8'))
 await mkdir(art,{recursive:true})
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
 try {
@@ -125,7 +125,7 @@ try {
       }
       await act('n','#returnOpen')
       await desk('angle')
-      await to(1646)
+      await to(1675)
       await same('cover')
       await to(2060)
       await desk('mains')

@@ -31,6 +31,13 @@ int main(){
     };
     check();
     TEST(pose[SI_S_VENT]>0 && !pose[SI_S_BLAST] && !pose[SI_S_JET]);
+    // Put the receiver at the physical vent after a 45 degree turn.
+    in[SI_E_EYE]=(-.944-2.119)*std::sqrt(.5);
+    in[SI_E_EYE+1]=(-.944+2.119)*std::sqrt(.5);
+    in[SI_E_EYE+2]=31.51;
+    check();
+    TEST(pose[SI_S_VENT_DELAY]<1e-10 && pose[SI_S_VENT_DELAY]>=0.);
+    in[SI_E_EYE]=-1630;in[SI_E_EYE+1]=-715;in[SI_E_EYE+2]=-4;
     in[SI_E_MET]=0;
     double* row=in+SI_E_PATH;
     row[4]=10000000;row[5]=4000000;
@@ -78,7 +85,11 @@ int main(){
     const double clear=pose[SI_S_BLAST];
     in[SI_E_EYE+1]=40;
     check(5);
+    TEST(pose[SI_S_BLAST] > .9*clear);
+    in[SI_E_EYE]=-40*std::sqrt(.5);in[SI_E_EYE+1]=40*std::sqrt(.5);
+    check(5);
     TEST(pose[SI_S_BLAST] < .7*clear);
+    in[SI_E_EYE]=0;
     in[SI_E_EYE+1]=0;
     in[SI_E_EYE+2]=400000;
     in[SI_E_THRUST]=80000;

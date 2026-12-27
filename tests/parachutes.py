@@ -7,7 +7,7 @@ import subprocess
 from portable import PILOT, equivalent, run
 from return_profile import launch
 
-START,EXTRACT,TAUT,CUT,FULL,LOW=226759,228124,228160,228300,228420,231914
+START,EXTRACT,TAUT,CUT,FULL,LOW=226759,228125,228161,228301,228421,231889
 gate=launch+[f'advance {START-1} 0']
 
 def verify(s):
@@ -121,7 +121,7 @@ def rare(exe,mode,restore):
 def warp(exe):
     rows=run(exe,gate+[f'advance {LOW} 2']*6)
     assert [(int(r['state']['tick']),r['state']['rate']) for r in rows[-6:]]==[
-        (226937,5),(227917,1),(228580,20),(231018,5),(231719,1),(LOW,1)]
+        (226937,5),(227918,1),(228581,20),(231000,5),(231694,1),(LOW,1)]
     assert 399 < rows[-3]['state']['terrain']['height'] < 400
     assert 89 < rows[-2]['state']['terrain']['height'] < 90
     print('Drogue stretch, extraction, disreefing and low approach are at 1x.')

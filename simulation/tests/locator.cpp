@@ -35,10 +35,10 @@ int main() {
     CHECK(f.commitReturn());
     CHECK(f.rescue.predicted>=0);
     const auto& ship=f.rescue.ship;
-    CHECK(seaRange(ship.at(f.tick),start)<1.e-5 && ship.start==f.tick && ship.stop<246000);
+    CHECK(seaRange(ship.at(f.tick),start)<1.e-5 && ship.start==f.tick && ship.stop<245999);
     CHECK(std::abs(seaRange(ship.destination,f.rescue.estimate.up)-data::station_offset)<.01);
     CHECK(ship.length>100. && ship.speed(ship.stop)==0.);
-    while(f.tick<246000 && !f.terminal()) {
+    while(f.tick<245999 && !f.terminal()) {
         const auto here=ship.at(f.tick);
         f.step();
         CHECK(seaRange(ship.at(f.tick),here)<=data::ship_speed*dt+1.e-5);

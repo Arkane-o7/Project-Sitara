@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 import math
 import re
-from parity import vector,rotate,sub,ROOT
+from parity import vector,rotate,sub,ROOT,installed
 
 text=Path(sys.argv[1]).read_text(errors='replace')
 assert 'SITARA cabin complete' in text and ': Error:' not in text
@@ -26,7 +26,7 @@ for j,(index,view,port,eye,inner,outer,painted,raw) in enumerate(captures):
         u=max(0,min(1,(a['travel']-.08)/.60))
         height=1.64-1.01*u*u*(3-2*u)
         x,y,z=a['feet']
-        assert math.dist(sub(vector(eye),offset),(x,y,z+height))<.0001
+        assert math.dist(sub(vector(eye),offset),installed(s,(x,y,z+height)))<.0001
     if j==1:assert a['inner']==[0,0,0] and 0<a['outer'][0]<1.12
     if j==2:assert 0<a['inner'][0]<.86
     if j==3:assert a['inner']==[.86,.186,0]

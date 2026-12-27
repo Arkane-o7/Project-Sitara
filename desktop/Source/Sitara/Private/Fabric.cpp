@@ -181,11 +181,11 @@ void ASitaraMode::UpdateFabric(const FVector& Eye,double Fov) {
 // Test isolation uses the same start plan and time integrator as the title.
 // No saved data or control settings are read from the player's profile.
 void ASitaraMode::ExerciseDescent() {
-    constexpr int64 DropTicks[]={239937,240037,240045,240051,240057,240077,240132,241401,241407,241421,241449,241497,241622,241702,242000,245961,246000,246018,246101,246601,246605,246661,246731};
-    constexpr int64 RescueTicks[]={246001,246480,246591,248500,249305,249660,249662,249701,249791,250052,
-        250178,250195,250278,250573,256000,270500,272118,272119,272334,
-        273535,274285,274785,275425,275471,275651,275830,275831,277735,280495,280576,280683,280703,280723,
-        280860,280935,280963,281023,281083,281155,281223,281423,281523,281723,282023,282223};
+    constexpr int64 DropTicks[]={239938,240038,240046,240052,240058,240078,240133,241401,241407,241421,241449,241497,241622,241702,242000,245960,245999,246017,246100,246600,246604,246660,246730};
+    constexpr int64 RescueTicks[]={246000,246479,246590,248500,249539,249894,249896,249935,250025,250286,
+        250412,250429,250524,250819,256000,271906,273524,273525,273740,
+        274941,275704,276204,276852,276898,277078,277257,277258,279162,281922,282003,282110,282130,282150,
+        282287,282362,282390,282450,282510,282582,282650,282850,282950,283150,283450,283650};
     const auto* Ticks=bRescueProof?RescueTicks:DropTicks;
     const int Count=bRescueProof?UE_ARRAY_COUNT(RescueTicks):UE_ARRAY_COUNT(DropTicks);
     const TCHAR* Suite=bRescueProof?TEXT("rescue"):TEXT("descent");
@@ -209,11 +209,11 @@ void ASitaraMode::ExerciseDescent() {
         if (bRescueProof) {
             struct FOrder { int64 At;uint32 Action;double Value; };
             constexpr FOrder Orders[]={
-                {246001,SI_ROLE,SI_RECOVERY},{246480,SI_RECOVER,1},{249662,SI_RECOVER,5},
-                {250278,SI_RECOVER,6},{272119,SI_WELL,1},{272334,SI_WELL,2},
-                {275471,SI_WELL,4},{275471,SI_WELL,5},{275831,SI_WELL,6},
-                {280576,SI_EXIT,1},{280683,SI_EXIT,2},{280723,SI_EXIT,4},
-                {281223,SI_EXIT,3},{281723,SI_EXIT,5}};
+                {246000,SI_ROLE,SI_RECOVERY},{246479,SI_RECOVER,1},{249896,SI_RECOVER,5},
+                {250524,SI_RECOVER,6},{273525,SI_WELL,1},{273740,SI_WELL,2},
+                {276898,SI_WELL,4},{276898,SI_WELL,5},{277258,SI_WELL,6},
+                {282003,SI_EXIT,1},{282110,SI_EXIT,2},{282150,SI_EXIT,4},
+                {282650,SI_EXIT,3},{283150,SI_EXIT,5}};
             for (const auto& Order:Orders) {
                 if ((I && Order.At<=Ticks[I-1]) || Order.At>Ticks[I]) continue;
                 if (Order.At>si_tick(Session)) si_advance(Session,Order.At,0);

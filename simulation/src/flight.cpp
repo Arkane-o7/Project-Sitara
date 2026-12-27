@@ -146,7 +146,8 @@ void Flight::restrain() {
     const auto site = launchFrame(world());
     const auto z = aggregate(stores,attached).centre.z;
     const auto r = site.up*(data::radius+data::deck+z);
-    primary={{r,spin.cross(r)},{site.rotation(),site.local(spin)}};
+    const auto installed=installation(site);
+    primary={{r,spin.cross(r)},{installed,installed.back(spin)}};
 }
 
 Engine Flight::engine(double t,double pressure) const {

@@ -4,7 +4,7 @@ import check from 'node:assert/strict'
 import {mkdir,writeFile} from 'node:fs/promises'
 const base=process.env.BASE??'http://127.0.0.1:4173'
 const out=process.env.ART??'../artifacts/descent/web'
-const ticks=[239937,240037,240045,240051,240057,240077,240132,241401,241407,241421,241449,241497,241622,241702,242000,245961,246000,246018,246101,246601]
+const ticks=[239938,240038,240046,240052,240058,240078,240133,241401,241407,241421,241449,241497,241622,241702,242000,245960,245999,246017,246100,246600]
 await mkdir(out,{recursive:true})
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
 try{
@@ -39,14 +39,14 @@ try{
         check.equal(Number(state.tick),target)
         check.equal(mode,'chase')
         check.equal(backend,query.includes('backend=gl')?'WebGL 2':'WebGPU')
-        if(target<240037){
+        if(target<240038){
           check.equal(fabric.objects,1)
           check.ok(fabric.triangles[0]>0 && !fabric.triangles[1])
         }
-        if(target>=240045&&target<=246000)check.ok(fabric.objects>=2 && fabric.triangles.every(n=>n>0))
+        if(target>=240046&&target<=245999)check.ok(fabric.objects>=2 && fabric.triangles.every(n=>n>0))
         check.equal(sea.visible,!!state.sea.water)
         check.equal(fabric.bags,state.sea.water?.floats?.filter(v=>v.radius>0).length??0)
-        if(target>=246101)check.equal(fabric.bags,3)
+        if(target>=246100)check.equal(fabric.bags,3)
         if(sea.visible)check.ok(Math.abs(sea.origin+state.sea.water.clearance)<.0003)
         if(state.rig.start!==null){
           if(target===241401){

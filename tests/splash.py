@@ -8,9 +8,9 @@ from portable import run, PILOT, equivalent
 from return_profile import launch
 from water_return import LOW, open_water
 
-TOUCH = 246000
+TOUCH = 245999
 PRIME, FILLED = TOUCH + 40, TOUCH + 140
-STEADY = 246264
+STEADY = 246234
 END = TOUCH + 900
 configure = open_water + ["advance 220000 0"]
 
@@ -90,13 +90,13 @@ def normal(exe, restore):
     return rows
 
 def missed(exe, restore):
-    rows = run(exe, launch + [sample(231921), sample(232730), 'save', 'seek 231921', 'live'])
+    rows = run(exe, launch + [sample(231896), sample(232730), 'save', 'seek 231896', 'live'])
     before, land = [row['state'] for row in rows[-5:-3]]
-    assert before['phase'] == 'descent' and land['tick'] == '231922'
+    assert before['phase'] == 'descent' and land['tick'] == '231897'
     assert land['phase'] == 'failed' and land['cause'] == 'land-impact'
     assert land['sea']['strike']['surface'] == 'land' and land['sea']['water'] is None
     ground = land['terrain']
-    assert abs(ground['level']-345.986) < .20 and 1 < ground['height'] < 2
+    assert abs(ground['level']-356.105) < .20 and 1 < ground['height'] < 2
     assert 0 < before['terrain']['height'] - ground['height'] < 1
     assert before['sea']['water'] is None
     assert abs(ground['level'] - land['sea']['strike']['level']) < 1e-6
@@ -147,17 +147,17 @@ def valves(exe, restore):
 
 
 def manual(exe, restore):
-    rows = run(exe, configure + ['cmd 220000 7 5 3 34 0',sample(245999),sample(246000),
-                                'cmd 246000 8 1 1 36 2',sample(246030),'save',sample(246120)])
+    rows = run(exe, configure + ['cmd 220000 7 5 3 34 0',sample(245998),sample(245999),
+                                'cmd 245999 8 1 1 36 2',sample(246029),'save',sample(246119)])
     first, before, request, partial, _, end = [r['state'] for r in rows[-6:]]
-    assert first['sea']['touch'] == '245999' and first['sea']['strike']['level'] == 0
+    assert first['sea']['touch'] == '245998' and first['sea']['strike']['level'] == 0
     assert before['sea']['canSecondary'] and not request['sea']['canSecondary']
-    assert request['sea']['secondary'] == '246000' and request['sea']['primary'] is None
+    assert request['sea']['secondary'] == '245999' and request['sea']['primary'] is None
     assert partial['sea']['water']['floats'][4]['fill'] == .15625
-    assert end['sea']['secondaryEnd'] == '246120' and end['sea']['primary'] == '246039'
+    assert end['sea']['secondaryEnd'] == '246119' and end['sea']['primary'] == '246038'
     measure(end)
     if restore:
-        assert run(exe, ['restore ' + rows[-2]['save'], sample(246120)])[-1]['state'] == end
+        assert run(exe, ['restore ' + rows[-2]['save'], sample(246119)])[-1]['state'] == end
     print('Calm surface and manual secondary inflation before automatic primary operation passed.')
     return rows
 
@@ -171,9 +171,9 @@ def guards(exe, restore):
         ('cmd 220000 7 1 1 36 1', 5), (sample(LOW), 0),
         (f'cmd {LOW} 7 5 3 34 2', 5), (sample(TOUCH), 0),
         (f'cmd {TOUCH} 7 1 1 36 1', 5), (f'cmd {TOUCH} 7 5 1 35 1', 5),
-        (sample(TOUCH+1), 0), ('cmd 246001 7 2 1 36 1', 6),
-        ('cmd 246001 7 1 1 36 3', 1), ('cmd 246001 7 1 1 21 -64', 0),
-        ('cmd 246001 8 1 1 36 1', 5), (sample(PRIME+5), 0),
+        (sample(TOUCH+1), 0), ('cmd 246000 7 2 1 36 1', 6),
+        ('cmd 246000 7 1 1 36 3', 1), ('cmd 246000 7 1 1 21 -64', 0),
+        ('cmd 246000 8 1 1 36 1', 5), (sample(PRIME+5), 0),
         (f'cmd {PRIME+5} 8 1 1 21 64', 0), (sample(PRIME+6), 0),
         (f'cmd {PRIME+6} 9 1 1 36 1', 5), (f'cmd {PRIME+6} 9 1 1 36 2', 0),
         (f'cmd {PRIME+6} 10 1 1 36 2', 5)]

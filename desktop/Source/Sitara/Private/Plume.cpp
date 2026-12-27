@@ -122,10 +122,11 @@ void ASitaraMode::UpdatePlume(const FVector& Eye,const FVector& Pad,const FQuat&
     Put(SI_FX_AXIS,Attitude.RotateVector(-FVector::UpVector));
     const auto& Wind=State->GetArrayField(TEXT("padWind"));
     for(int I=0;I<3;++I)P[SI_FX_WIND+I]=Wind[I]->AsNumber();
-    Put(SI_FX_VENT,(Pad+Pivots[TEXT("CY")]+Sockets[TEXT("CY.vent")]-Eye)*.01);
+    const FQuat Rail(FVector::UpVector,-State->GetNumberField(TEXT("railYaw")));
+    Put(SI_FX_VENT,(Pad+Rail.RotateVector(Pivots[TEXT("CY")]+Sockets[TEXT("CY.vent")])-Eye)*.01);
     static const TCHAR* Fixtures[]={TEXT("MOUNT.spray0"),TEXT("MOUNT.spray1"),TEXT("MOUNT.spray2"),
         TEXT("MOUNT.spray3"),TEXT("MOUNT.ductW"),TEXT("MOUNT.ductE")};
-    for(int I=0;I<6;++I) Put(SI_FX_BANK+I*3,(Pad+Sockets[Fixtures[I]]-Eye)*.01);
+    for(int I=0;I<6;++I) Put(SI_FX_BANK+I*3,(Pad+Rail.RotateVector(Sockets[Fixtures[I]])-Eye)*.01);
     static const TCHAR* Owners[]={TEXT("HS.1"),TEXT("HS.2"),TEXT("LC"),TEXT("LC"),TEXT("CY"),
         TEXT("SM"),TEXT("SM"),TEXT("SM"),TEXT("SM"),TEXT("SM")};
     static const TCHAR* Nozzles[]={TEXT("HS.1.nozzle"),TEXT("HS.2.nozzle"),TEXT("LC.nozzle1"),

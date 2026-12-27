@@ -13,7 +13,7 @@ static Flight prepareBoat() {
     CHECK(f.armReturn());
     while(f.tick<193041 && !f.terminal()) f.step();
     CHECK(f.commitReturn());
-    while(f.tick<246000 && !f.terminal()) f.step();
+    while(f.tick<245999 && !f.terminal()) f.step();
     CHECK(f.phase==Phase::Afloat && !f.orderBoat(BoatOrder::Track));
     return f;
 }

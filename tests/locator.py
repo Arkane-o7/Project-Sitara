@@ -38,7 +38,7 @@ def distance(fix, state):
 def signals(exe, restore):
     # Take the bus down one tick after transmission. Save while the radio
     # report is still in transit. Reject any early observation at the ship.
-    route = local + [sample(BURN+3000), sample(204886), sample(TOUCH),
+    route = local + [sample(BURN+3000), sample(204924), sample(TOUCH),
                      sample(SENT-1), sample(SENT), sample(SENT+1),
                      f'cmd {SENT+1} 8 1 1 21 -64', 'save']
     after = [sample(ARRIVED-1), sample(ARRIVED), sample(ARRIVED+500),
@@ -50,7 +50,7 @@ def signals(exe, restore):
         return fixes[next(i for i, s in enumerate(states) if s['tick'] == str(t))]
     ship = at(BURN+3000)['ship']
     assert ship['assigned'] and 0 < ship['speed'] <= 6
-    assert at(204886)['ship']['speed'] == 0
+    assert at(204924)['ship']['speed'] == 0
     assert abs(at(TOUCH)['best']['range']-1800) < .001
     assert at(SENT-1)['best']['source'] == 'prediction' and not at(SENT-1)['operating']
     sent = at(SENT)

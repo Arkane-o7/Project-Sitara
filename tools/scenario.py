@@ -33,7 +33,7 @@ CONFIG = {
         'service_isp': 's', 'rcs_force':'N', 'rcs_isp':'s', 'rcs_arm':('m',3)},
     'environment': {
         'latitude': 'deg', 'longitude': 'deg', 'first_latitude': 'deg', 'first_longitude': 'deg',
-        'deck': 'm', 'mu': 'm3/s2', 'sidereal_day': 's', 'j2': '1', 'wind': 'm/s',
+        'deck': 'm', 'rail_yaw': 'deg', 'mu': 'm3/s2', 'sidereal_day': 's', 'j2': '1', 'wind': 'm/s',
         'density_scale': '1', 'epoch': 's', 'station_lag':'s', 'kourou':('deg',2),
         'shar_receiver':('m',3)},
     'habitat': {
@@ -348,6 +348,9 @@ if __name__ == '__main__':
         result = generate(Path(sys.argv[1]))
         output = Path(sys.argv[2])
         output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(result)
+        # A new bibliographic entry may require revalidation but does not
+        # require all the native and WASM clients to compile unchanged data.
+        if not output.exists() or output.read_text()!=result:
+            output.write_text(result)
     except (ValueError, KeyError, TypeError, OSError, OverflowError) as e:
         sys.exit(f'Invalid scenario input: {e}')

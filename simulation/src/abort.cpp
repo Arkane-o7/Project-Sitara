@@ -24,8 +24,9 @@ Fit clearance(Rigid shell,double centre,Rigid inner,unsigned part) {
 }
 
 Rigid parked(const Basis& site,Vec3 station) {
-    const auto position=site.up*(data::radius+data::deck)+site.global(station);
-    return {{position,spin.cross(position)},{site.rotation(),site.local(spin)}};
+    const auto installed=installation(site);
+    const auto position=site.up*(data::radius+data::deck)+installed.apply(station);
+    return {{position,spin.cross(position)},{installed,installed.back(spin)}};
 }
 
 // The offshore duty vessel exists independently of the planned deorbit

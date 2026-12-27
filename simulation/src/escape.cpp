@@ -135,7 +135,7 @@ EscapeLoads pullAway(Rigid vehicle,Mass mass,double time,double age,double step,
     const auto side=X*(pitch.force*thrustScale);
     result.thrust=Z*((lowMotor.force+4.*high.force*scalar::cos(data::hem_angle))*thrustScale)+side;
     // Symmetric thrust groups share an axis. The single pitch motor
-    // acts near the nose in the east-facing body direction at liftoff.
+    // acts near the nose along body X, parallel to the rail at liftoff.
     result.torque=Z.cross(side)*(data::escape_lever[1]-mass.centre.z);
 
     const auto flow=a.q.back(s.v-spin.cross(s.r)-windAt(s.r,time,wind));

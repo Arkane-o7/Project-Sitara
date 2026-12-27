@@ -58,7 +58,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   const landscape=new T.Group()
   const ready=Promise.all([loadAssembly(low),buildSite(low,detail)]).then(async([m,site])=>{
     landscape.add(m.pad,site.root)
-    landscape.add(...lamps)
+    m.pad.add(...lamps)
     cameras.tower.copy(local(m.parts.get('SLP')!.sockets.towerCam))
     cameras.parts=m.parts
     cameras.sockets=m.parts.get('CM')!.sockets
@@ -101,6 +101,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const {effects,m}=model
     const pad=frame.ground
     landscape.position.copy(pad)
+    m.pad.quaternion.copy(frame.rail)
     m.objects.get('ARM')!.rotation.y=f.arm*Math.PI/2
     m.objects.get('UMB')!.rotation.y=-f.umbilical*Math.PI/2
     m.objects.get('T0')!.rotation.x=-f.plug*T.MathUtils.degToRad(118)
@@ -142,7 +143,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const daylight=T.MathUtils.smoothstep(sunElevation,-.16,.17)
     const groundLight=1-T.MathUtils.smoothstep(f.altitude,100,480)
     const air=1-T.MathUtils.smoothstep(height,2500,60000)
-    model.site.light(groundLight,padDistance)
+    model.site.light(groundLight,padDistance,f.railYaw)
     const cosine=frame.up.dot(localSun)
     const dusk=effects.twilight(cosine)*Math.exp(-Math.max(0,f.altitude)/12000)*(1-groundLight)
     horizonLight.copy(localSun).addScaledVector(frame.up,-cosine).normalize()
@@ -171,7 +172,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     sun.visible=f.sunlit
     sun.intensity=3.45
     sun.color.set(0xfff4e4).lerp(new T.Color(0xffb470),air*(1-daylight))
-    flood.position.set(-52,47,47).add(pad)
+    flood.position.set(-52,47,47).applyQuaternion(frame.rail).add(pad)
     flood.target.position.copy(pad).y+=24
     flood.intensity=(2.6-daylight*1.55)*groundLight
     const cabinView=['seat','left','right'].includes(cameras.mode)

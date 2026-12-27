@@ -6,13 +6,13 @@ from pathlib import Path
 from boat import GO, READY, dispatch, nav, sample, boat
 from portable import run, commands, equivalent, PILOT
 
-MET = 250297
-SECURED = 250736
-ABOARD = 250864
-PULL = 250899
-HAUL = 251249
-ALIGNED = 270291
-ARRIVAL = 272720
+MET = 250291
+SECURED = 250730
+ABOARD = 250859
+PULL = 250894
+HAUL = 251302
+ALIGNED = 271469
+ARRIVAL = 273917
 swim = dispatch + [sample(READY), nav(READY, 10, 5)]
 line = swim + [sample(PULL), nav(PULL, 11, 6)]
 

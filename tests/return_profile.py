@@ -6,8 +6,8 @@ from pathlib import Path
 import subprocess
 from portable import equivalent, PILOT, run
 
-# Escape geometry v3. Keep the exact lock and entry edges.
-ARM,LOCK,BURN,OFF,DROP,ENTRY=176596,179201,180000,189624,210872,214563
+# Rail alignment, environment v3. Keep the exact lock and entry edges.
+ARM,LOCK,BURN,OFF,DROP,ENTRY=176596,179233,180000,189624,210872,214564
 launch=['cmd 0 1 1 1 1 0','cmd 0 2 1 1 2 0','cmd 0 3 1 3 3 0','cmd 0 4 1 4 9 1000',
         f'advance {ARM} 0',f'cmd {ARM} 5 1 1 29 1',f'advance {LOCK} 0',
         f'advance {BURN} 0',f'cmd {BURN} 6 1 1 29 2']

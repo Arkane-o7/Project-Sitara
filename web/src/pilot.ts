@@ -89,7 +89,7 @@ export interface Snapshot extends Rigid {
   role:number;crew:number;authority:number;cutoff:number|null;pitchFaultDeg:number
   access:{feet:V3;heading:number;direction:number;gate:number;zone:string
     door:number;sealed:boolean;inner:V3;outer:V3;travel:number;restraints:number;assist:number;manual:boolean}
-  frame:'ECI-epoch';radius:number;rotation:number;site:Quat;origin:V3
+  frame:'ECI-epoch';radius:number;rotation:number;site:Quat;railYaw:number;origin:V3
   sun:V3;sunAU:number;sunlit:boolean
   cloudDeck:V3;padWind:V3;padSound:number;wind:V3;rho:number;pressure:number;temperature:number|null;sound:number|null
   windSetting:number;airSetting:number;soundCue:number;soundTime:number;soundPath:number[]

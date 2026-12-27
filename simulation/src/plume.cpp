@@ -1,5 +1,5 @@
 #include "sitara/plume.h"
-#include "sitara/math.hpp"
+#include "pad_frame.hpp"
 #include <array>
 #include <new>
 
@@ -69,7 +69,7 @@ struct si_plume {
             Stream r{seed^uint32_t(low?2*k:k)*1177u};
             const double pulse=.69+.18*std::sin(born*1.91)+.13*std::sin(born*.72);
             const double spread=1-std::exp(-1.65*t);
-            const Vec3 thrust=Vec3{-.88,2.23,-.25}*spread;
+            const Vec3 thrust=installed({-.88,2.23,-.25})*spread;
             const Vec3 eddy=Vec3{r.signedUnit(),r.signedUnit(),r.signedUnit()}*(.068+.31*t);
             const Vec3 pos=mouth+thrust+eddy+wind*(t-.61*spread)-Z*(.23*t+.08*t*t);
             const double alpha=pulse*smooth(0,.09,t)*(1-smooth(.03,6.4,t))/(1+1.58*t);
@@ -95,15 +95,15 @@ struct si_plume {
                 const double y=33.6*t;
                 const double h=1.01*t-4.905*t*t;
                 const double size=.26+1.3*t;
-                const Vec3 p=at+Vec3{0,s*y,h}+wind*(.031*t);
+                const Vec3 p=at+installed({0,s*y,h})+wind*(.031*t);
                 // Overlapping jetlets coalesce into a single fan. Two planes
                 // retain the sheet edge for cameras close to deck height.
                 const double flicker=.90+.095*std::sin(world*29.+i*1.32-23.*t);
-                card(SI_WATER,p,X*(1.78+2.*t),Y*(s*14./n)+Z*(.086-.43*t),
+                card(SI_WATER,p,installed(X)*(1.78+2.*t),installed(Y)*(s*14./n)+Z*(.086-.43*t),
                      Vec3{.72,.81,.89}*flicker,flow*.87,15);
                 for(int col=low?-1:-2;col<=(low?1:2);col++){
                     const double x=(low?1.15:.66)*col;
-                    const Vec3 off=X*(x*(1+t)) + Z*(.2*size*std::sin(19*world-31*t+col));
+                    const Vec3 off=installed(X)*(x*(1+t)) + Z*(.2*size*std::sin(19*world-31*t+col));
                     const double heat=smooth(4.,9.,y)*(1-smooth(2.,5.,age));
                     cloud(SI_WATER,p+off,size*(low?2.4:1.64),.1*col,
                         white*.74+Vec3{1.,.56,.17}*(2.8*heat),flow*(.4+.2*flicker),2+(j+4*col+12)%9);
@@ -128,8 +128,8 @@ struct si_plume {
             const double height=(.5+2.36*r.next())*(.41+force)*t;
             const Vec3 drift=wind*(t-1.4*(1-std::exp(-t/1.4)));
             const Vec3 at=point(SI_FX_DUCT+(side>0?3:0));
-            const Vec3 p=at+drift+Vec3{side*distance,r.signedUnit()*(2.28+distance*.24+t),
-                    1.72*r.signedUnit()+height+distance*.18};
+            const Vec3 p=at+drift+installed({side*distance,r.signedUnit()*(2.28+distance*.24+t),
+                    1.72*r.signedUnit()+height+distance*.18});
             const double rise=smooth(0.,.16,t);
             const double vol=(.74+.54*r.next())*(3.22+8.4*x+2.42*std::sqrt(t)+.61*t);
             const double fade=(1-smooth(3.,7.5,emit))*(1-smooth(7.,29.,t));
@@ -142,8 +142,8 @@ struct si_plume {
                 const double sign=r.next()>.5?1.:-1.;
                 const double span=1.67*std::sqrt(t);
                 const double extent=(4.5+3.16*r.next())*x;
-                const Vec3 q=pad+drift+Vec3{sign*(3.6+extent)+span*r.signedUnit(),
-                  r.signedUnit()*(1.6+span+extent),-.87+t*(1.05+2.64*r.next())};
+                const Vec3 q=pad+drift+installed({sign*(3.6+extent)+span*r.signedUnit(),
+                  r.signedUnit()*(1.6+span+extent),-.87+t*(1.05+2.64*r.next())});
                 const double radius=(.88+3.02*std::sqrt(t)+t*1.36)*(.73+.51*r.next());
                 const Vec3 body=Vec3{.29,.285,.27}*(.65+.68*r.next())+white*(.58*force);
                 cloud(SI_STEAM,q,radius,sign*(.47+.17*t),body+amber*(hot*2.7),

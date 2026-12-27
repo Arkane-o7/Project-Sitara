@@ -111,7 +111,7 @@ export async function exhaust(model:Assembly,low:boolean) {
     enu(6,tmp.copy(frame.ground).sub(eye))
     enu(9,tmp.set(0,-1,0).applyQuaternion(frame.ship))
     buf.set(f.padWind,input+12)
-    for(let i=0;i<fixed.length;i++)enu(15+3*i,tmp.copy(fixed[i]).add(frame.ground).sub(eye))
+    for(let i=0;i<fixed.length;i++)enu(15+3*i,tmp.copy(fixed[i]).applyQuaternion(frame.rail).add(frame.ground).sub(eye))
     for(let i=0;i<jets.length;i++)enu(36+3*i,frame.shipPoint(jets[i]).sub(eye))
     for(let i=0;i<5;i++)buf[input+66+i]=f.parts[i].flow
     for(let j=0;j<ejectors.length;j++){

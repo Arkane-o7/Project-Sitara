@@ -47,11 +47,19 @@ def rotate(q,v,inverse=False):
     return tuple(sum(a*b for a,b in zip(row,v)) for row in rows)
 
 
+def installed(state, p):
+    # Independently transform a point in the Blender rail datum into ENU.
+    a = state['railYaw']
+    c, s = math.cos(a), math.sin(a)
+    x,y,z = p
+    return x*c-y*s, x*s+y*c, z
+
+
 def positions(state):
     for name in IDS:
         if name=='ARM':
             base=rotate(state['site'],sub(state['origin'],state['r']),True)
-            yield name,add(base,PIVOTS[name])
+            yield name,add(base,installed(state,PIVOTS[name]))
             continue
         part=next(p for p in state['parts'] if p['id']==name)
         if part['landed'] is not None:
@@ -72,7 +80,7 @@ def moving(state):
         c,s=math.cos(theta),math.sin(theta)
         q=(c,s,0,0) if name=='T0' else (c,0,0,s)
         delta=sub(PACK[name]['sockets'][key],PIVOTS[name])
-        yield path,add(add(base,PIVOTS[name]),rotate(q,delta))
+        yield path,add(base,installed(state,add(PIVOTS[name],rotate(q,delta))))
 
 
 def vector(s):

@@ -135,12 +135,12 @@ export async function buildSite(low:boolean,photo:T.Texture) {
     tmp.updateMatrix()
     lamps.setMatrixAt(i,tmp.matrix)
   }
-  deck.add(lamps)
-  site.add(deck)
-  function light(local:number,range:number) {
+  site.add(deck,lamps)
+  function light(local:number,range:number,yaw:number) {
+    deck.rotation.y=yaw
     spill.value=local
     land.visible=range<18500
-    deck.visible=spurs.visible=range<5600
+    deck.visible=lamps.visible=spurs.visible=range<5600
     crowns.visible=range<2700
   }
   return {root:site,light}

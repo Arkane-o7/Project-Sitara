@@ -23,6 +23,8 @@ with tempfile.TemporaryDirectory() as directory:
 
     baseline = compile_pack()
     assert b'gaganyaan.rehearsal.01' in baseline
+    previous = output.stat().st_mtime_ns
+    assert compile_pack() == baseline and output.stat().st_mtime_ns == previous
     for name, key, field, bad, expected in [
             ('vehicle', 'escape_load', 'value', 2100, 'reserve must cover'),
             ('escape', 'escape_disk', 'value', 2.1, 'smaller than shroud'),
@@ -42,6 +44,7 @@ with tempfile.TemporaryDirectory() as directory:
             ('mission', 'slew_rate', 'value', 240, 'range'),
             ('propulsion', 'booster_load', 'value', -1, 'range'),
             ('propulsion', 'booster_load', 'sources', ['unregistered'], 'sources'),
+            ('environment', 'rail_yaw', 'value', 135, 'range'),
             ('environment', 'latitude', 'value', float('nan'), 'finite'),
             ('mission', 'disconnects', 'value', [40,25,25,7], 'expected distinct'),
             ('mission', 'disconnects', 'value', [45,40,30,5.01], 'expected distinct'),

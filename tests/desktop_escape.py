@@ -8,8 +8,8 @@ from mission import connection
 from portable import PILOT
 
 TIMES = [0, 0, 0, 1060, 1060, 1060, 1060, 1060, 1065, 1071, 1081, 1104, 1143, 1300, 1460, 1469, 1502, 1570,
-         1646, 1716, 2060, 5061, 5157, 5158, 5637, 14228, 14856, 79050, 79266,
-         82434, 82794, 87539, 87644, 87684, 88184, 88684, 89184, 89184]
+         1675, 1716, 2060, 4798, 4894, 4895, 5374, 14503, 15152, 83510, 83725,
+         86963, 87323, 92068, 92174, 92214, 92714, 93214, 93714, 93714]
 # Response times come from tests/abort.py. The pilot rechecks whether
 # every operation is legal at its specified time.
 ORDERS = {
@@ -29,7 +29,7 @@ def effects(root):
           re.findall(r'SITARA effects=(\d+) cards=(\d+) bins=([0-9,]+) light=([.0-9]+)',text)}
     peaks=0
     for tick,expected in [(1065,8),(1071,8),(1081,9),(1104,8),(1143,4),(1300,0),
-                          (1460,0),(1469,4),(1502,4),(1570,0),(1646,0)]:
+                          (1460,0),(1469,4),(1502,4),(1570,0),(1675,0)]:
         assert lights[tick]==(expected,4 if expected else 0), (tick,lights[tick])
         total,bins,lamp=rows[tick]
         mist,water,steam,wake,flame,halo,boosters=bins

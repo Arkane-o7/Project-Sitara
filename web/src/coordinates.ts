@@ -16,6 +16,7 @@ export class Frame {
   readonly toLocal:T.Quaternion
   readonly centre:T.Vector3
   readonly ground:T.Vector3
+  readonly rail:T.Quaternion
   readonly planet:T.Quaternion
   readonly ship:T.Quaternion
   readonly light:T.Vector3
@@ -24,11 +25,15 @@ export class Frame {
     this.toLocal=basis.clone().multiply(q(s.site).invert())
     this.centre=inertial(s.r)
     this.ground=this.point(s.origin)
+    this.rail=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),s.railYaw)
     this.planet=this.toLocal.clone().multiply(planetSpin(s)).multiply(inverse)
     this.ship=this.orientation(s.q)
     this.light=this.vector(s.sun)
     this.up=this.vector(s.r).normalize()
   }
+  // The access route, pedestal and fixed lenses share the rotated rail
+  // datum. Geography, sky, wind and inertial body transforms stay in ENU.
+  padPoint(p:T.Vector3){ return p.clone().applyQuaternion(this.rail).add(this.ground) }
   point(p:V3) { return inertial(p).sub(this.centre).applyQuaternion(this.toLocal) }
   vector(p:V3) { return inertial(p).applyQuaternion(this.toLocal) }
   orientation(quat:Quat){return this.toLocal.clone().multiply(q(quat)).multiply(inverse)}

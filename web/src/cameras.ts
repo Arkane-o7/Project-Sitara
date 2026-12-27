@@ -207,7 +207,7 @@ export class Cameras {
       case 'walk':
         if(f.boarded)return false
         c.up.copy(axis)
-        c.position.copy(pad).add(local(f.access.feet))
+        c.position.copy(frame.padPoint(local(f.access.feet)))
         {
           const crouch=T.MathUtils.smoothstep(f.access.travel,.08,.68)
           const facing=T.MathUtils.smoothstep(-Math.cos(this.yaw),.45,.89)
@@ -215,8 +215,7 @@ export class Cameras {
           c.position.y+=1.64-1.01*crouch
           glance=-.803*lower*(1-crouch)
         }
-        aim.copy(c.position)
-        aim.z-=2
+        aim.set(0,0,-2).applyQuaternion(frame.rail).add(c.position)
         c.fov=c.aspect<.8?81:63
         c.near=.03
         break
@@ -231,7 +230,11 @@ export class Cameras {
           c.position.copy(aim).addScaledVector(frame.vector(rescue.direction),range)
           break
         }
-        const observer=pad.clone().add(new T.Vector3(-22,1.7,82))
+        const observer=frame.padPoint(new T.Vector3(-22,1.7,82))
+        if(f.rig.start===null&&f.phase!=='entry'){
+          const follow=f.escape?.fired?1-ease((f.met-19)/9):1
+          offset.applyAxisAngle(axis,follow*f.railYaw)
+        }
         const trajectory=frame.vector(f.v).normalize()
         if(f.altitude>2000) {
           const side=trajectory.clone().cross(dirUp).normalize()
@@ -270,21 +273,21 @@ export class Cameras {
       }
       case 'table':case 'bridge':case 'cryo':case 'leads':{
         const mount=mounts[this.mode]
-        c.position.copy(pad).add(local(mount.eye))
-        aim.copy(pad).add(local(mount.aim))
+        c.position.copy(frame.padPoint(local(mount.eye)))
+        aim.copy(frame.padPoint(local(mount.aim)))
         c.up.copy(axis)
         c.fov=2*Math.atan(Math.tan(mount.fov*Math.PI/360)/Math.max(c.aspect,.68))*180/Math.PI
         c.near=.04
         break
       }
       case 'tower':
-        c.position.copy(pad).add(this.tower)
+        c.position.copy(frame.padPoint(this.tower))
         aim.copy(frame.shipPoint([0,0,38]))
         c.fov=74
         c.near=.04
         break
       case 'remote':
-        c.position.copy(pad).add(remoteOrigin)
+        c.position.copy(frame.padPoint(remoteOrigin))
         if(this.receiverAspect) {
           c.up.copy(axis)
           const height=capsule?7.8+12*reach:short?21:53

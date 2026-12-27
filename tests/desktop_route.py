@@ -4,7 +4,7 @@ from pathlib import Path
 import math
 import re
 import sys
-from parity import vector,sub,rotate
+from parity import vector,sub,rotate,installed
 
 data=Path(sys.argv[1]).read_text(errors='replace')
 assert 'SITARA route complete' in data and ': Error:' not in data
@@ -17,9 +17,9 @@ for (number,eye,car,raw),zone in zip(steps,['mount','threshold','lift','lift','l
     assert a['zone']==zone
     offset=rotate(state['site'],sub(state['origin'],state['r']),True)
     x,y,z=a['feet']
-    assert math.dist(sub(vector(car),offset),(0,12.55,z))<.0001
+    assert math.dist(sub(vector(car),offset),installed(state,(0,12.55,z)))<.0001
     if zone!='seated':
-        assert math.dist(sub(vector(eye),offset),(x,y,z+1.64))<.0001
+        assert math.dist(sub(vector(eye),offset),installed(state,(x,y,z+1.64)))<.0001
     if number=='3':
         assert a['gate']==0 and 0<z<37.53
     if number=='4':

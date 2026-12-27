@@ -32,7 +32,7 @@ try{
       await key(night?'3':'6')
       await key('Enter')
       const first=await capture(0),start=Number(first.state.tick)
-      check.equal(start,night?5106282:246000)
+      check.equal(start,night?5106282:245999)
       check.equal(first.state.phase,'afloat')
       check.equal(first.fabric.bags,0)
       check.equal(first.backend,query.includes('backend=gl')?'WebGL 2':'WebGPU')

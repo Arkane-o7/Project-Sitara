@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Registered the second launch pad and restrained vehicle to the rail corridor. Fixed a canopy crossing on the tested inland descent and rechecked both escape paths, all phase starts and the delay to the tower and remote microphones. Earlier recordings need their matching physical revision. [Review](documentation/m2-registration.md).
+
 - Save a failed pad escape and return to the hold before firing. Both development clients now show capsule centre height over local terrain at impact. [Review](documentation/m2-inland.md).
 
 - The escape now lights the actual bells and casts warm light. Wind carries the smoke. The microphone follows the sound of the departing tower. [Review](documentation/m2-escape-light.md).

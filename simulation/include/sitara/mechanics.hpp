@@ -49,6 +49,9 @@ struct Basis {
 
 Basis geographic(double latitude, double longitude);
 Basis launchFrame(double seconds);
+// Body-to-inertial at restraint. Keep local ENU geographic for weather,
+// headings and chart positions. This rotation is only the installation.
+Quaternion installation(const Basis& enu);
 struct Sun {
     Vec3 direction;
     double distanceAU;

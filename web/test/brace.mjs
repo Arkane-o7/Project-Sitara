@@ -6,7 +6,7 @@ import {Quaternion,Ray,Vector3} from 'three'
 import create from '../../build/wasm/effects.mjs'
 import assert from 'node:assert/strict'
 
-const file=process.argv[2]??'../artifacts/revisit/native/flight.json'
+const file=process.argv[2]??'../artifacts/rail/escape/native/flight.json'
 const f=JSON.parse(await readFile(file,'utf8')).inland
 const lib=await create()
 const scene=lib._si_fabric_new()
@@ -19,7 +19,9 @@ const ends=height=>{
   const half=(17.3-.168*Math.min(height,41)-.105*Math.max(height-41,0))/2
   return [new Vector3(46-half,-49-half,height-8.6),new Vector3(46,-49-half,height-8.6)]
 }
-const start=ends(31.7)[0],end=ends(41.45)[1]
+const yaw=process.argv.includes('--registered')?Math.PI/4:f.railYaw??0
+const up=new Vector3(0,0,1)
+const start=ends(31.7)[0].applyAxisAngle(up,yaw),end=ends(41.45)[1].applyAxisAngle(up,yaw)
 const ray=new Ray(start,end.clone().sub(start).normalize())
 const maximum=start.distanceTo(end)
 const [a,b,c,point]=Array.from({length:4},()=>new Vector3())

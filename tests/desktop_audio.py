@@ -13,7 +13,15 @@ m=re.search(r'SITARA microphone finished hz=(\d+) start=(\d+) release=(\d+) fram
 assert m,trace[-1200:]
 rate,start,release,frames=map(int,m.groups()[:4])
 lag=float(m[5])
-expected=.125130 if 'low' in log.parent.name else 5.189745
+# Independent frozen launch conditions at t = 60 s. The microphones ride
+# with the pedestal. Wind stays in geographic ENU. Use a fixed point
+# iteration to check the mixer's quadratic ray solution at ignition.
+x,y,z=(3.53,7.63,41.7) if 'low' in log.parent.name else (-1630,-715,-4)
+d=[(x-y)*math.sqrt(.5),(x+y)*math.sqrt(.5),z]
+wind=[-3.217899862,.453420007,0.]
+expected=0.
+for _ in range(8):
+    expected=math.dist(d,[expected*w for w in wind])/340.20965884
 assert abs(lag-expected)<.0001,(lag,expected)
 assert m[6]==m[7]=='0',m.groups()
 assert abs((release-start)/rate-1)<.12,m.groups()

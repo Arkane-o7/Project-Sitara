@@ -37,7 +37,7 @@ int main() {
     lower(inland);
     CHECK(inland.terminal() && std::string_view(inland.cause)=="land-impact");
     CHECK(inland.sea.site.chart.kind==SurfaceKind::Land && inland.read().height>1.);
-    CHECK(std::abs(inland.sea.level-345.986)<.20);
+    CHECK(std::abs(inland.sea.level-356.105)<.20);
     CHECK(std::abs(inland.sea.level-inland.sea.site.level)<1.e-6);
     CHECK(inland.read().height-inland.sea.level>1. && inland.read().height-inland.sea.level<2.);
     CHECK(std::abs(seconds(inland.tick-inland.home.start)-inland.home.plan.flight-

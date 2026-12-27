@@ -1,5 +1,6 @@
 #include "sitara/audio.h"
 #include "sitara/flight.hpp"
+#include "pad_frame.hpp"
 #include <array>
 
 // Propagation is a read-only client of a solved flight. It never advances
@@ -18,6 +19,8 @@ double travel(Vec3 d,double speed,Vec3 wind) {
 
 // Coarse occluder corresponding to the concrete lift shaft in blender/pad.py.
 bool screened(Vec3 from,Vec3 to) {
+    from=inPedestal(from);
+    to=inPedestal(to);
     double enter=0,leave=1;
     auto slab=[&](double p,double q,double lo,double hi) {
         if (std::abs(p-q)<1e-9) return p>lo && p<hi;
@@ -171,7 +174,7 @@ struct Listener {
             mix[SI_S_BREEZE]=(1-ramp(50.,300.,height(eye)))*
                 std::min(1.4,wind(eye,in[SI_E_TIME]).length()/5.)*atEye*(cabin==2?.025:cabin==1?.4:1.);
         }
-        const Vec3 vent{-.944,2.119,31.51};
+        const Vec3 vent=installed({-.944,2.119,31.51});
         const double ventDelay=delay(vent,in[SI_E_TIME]);
         if (ventDelay>=0 && (restrained || age<=ventDelay+.18)) {
             const double scale=(vent-eye).length()/16.;

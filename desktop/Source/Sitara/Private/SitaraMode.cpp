@@ -335,6 +335,11 @@ void ASitaraMode::Present()
     const FVector Centre=Cm(Vec(State,TEXT("com")));
     const auto Access=State->GetObjectField(TEXT("access"));
     const FVector Feet=Cm(Vec(Access,TEXT("feet")));
+    // Pad assets are local. Swapping north and east for Unreal reverses
+    // the sign of the rotation about up. Never rotate the terrain itself.
+    const double RailYaw=State->GetNumberField(TEXT("railYaw"));
+    const FQuat Rail(FVector::UpVector,-RailYaw);
+    const auto Installed=[&](const FVector& Local){return Pad+Rail.RotateVector(Local);};
     const FVector Locations[]={FVector(1246,0,203+Feet.Z),FVector(978,0,249),
         FVector(970,0,4002),FVector(657,15,3950),FVector(373,-24,3944),
         FVector(524,-274,3250),FVector(449,-584,345)};
@@ -347,7 +352,7 @@ void ASitaraMode::Present()
                 const FVector Pivot=Pivots[TEXT("ARM")];
                 At=Pivot+FRotator(0,-90*State->GetNumberField(TEXT("arm")),0).RotateVector(At-Pivot);
             }
-            WorkLights[i]->SetWorldLocation(Pad+At);
+            WorkLights[i]->SetWorldLocation(Installed(At));
         }
     }
     if (State->GetBoolField(TEXT("boarded"))) bOnFoot=false;
@@ -369,10 +374,10 @@ void ASitaraMode::Present()
             if (Id==TEXT("ARM")) Pose.Yaw=-90.*State->GetNumberField(TEXT("arm"));
             if (Id==TEXT("UMB")) Pose.Yaw=90.*State->GetNumberField(TEXT("umbilical"));
             if (Id==TEXT("T0")) Pose.Pitch=-118.*State->GetNumberField(TEXT("plug"));
-            FVector Origin=Pad+Pivots[Id];
+            FVector Origin=Installed(Pivots[Id]);
             if (Id==TEXT("LIFT") || Id==TEXT("GATE")) Origin.Z+=Feet.Z;
             if (Id==TEXT("GATE")) Origin.Z+=Access->GetNumberField(TEXT("gate"))*115.;
-            Pair.Value->SetWorldLocationAndRotation(Origin,Pose);
+            Pair.Value->SetWorldLocationAndRotation(Origin,Rail*Pose.Quaternion());
         }
     }
     Json RescueScene;
@@ -434,7 +439,7 @@ void ASitaraMode::Present()
     GradeShot(Direct);
     if (Direct) {
         int Shot=PreferredShot();
-        if (Shot==2 && !ClearPath(Pad+FVector(-71500,-163000,-400),
+        if (Shot==2 && !ClearPath(Installed(FVector(-71500,-163000,-400)),
                 Attitude.RotateVector(FVector(0,0,Height)-Centre),Center)) Shot=0;
         CutTo(Shot);
     }
@@ -446,13 +451,20 @@ void ASitaraMode::Present()
     const FVector Velocity=Cm(SiteInv.RotateVector(Vec(State,TEXT("v"))));
     const FVector Normal=Velocity.Cross(Radial).GetSafeNormal();
     const double Airborne=FMath::SmoothStep(2000.,19000.,State->GetNumberField(TEXT("altitude")));
-    const FVector North=FMath::Lerp(FVector::ForwardVector,Normal,Airborne);
+    const auto Rig=State->GetObjectField(TEXT("rig"));
+    const bool Returning=Rig->HasTypedField<EJson::String>(TEXT("start")) ||
+        State->GetStringField(TEXT("phase"))==TEXT("entry");
+    const auto Abort=State->HasTypedField<EJson::Object>(TEXT("escape"))?
+        State->GetObjectField(TEXT("escape")):nullptr;
+    const bool Escaping=Abort && Abort->HasTypedField<EJson::String>(TEXT("fired"));
+    const double Follow=Returning?0.:Escaping?
+        1.-FMath::SmoothStep(19.,28.,State->GetNumberField(TEXT("met"))):1.;
+    const FVector YardNorth=FQuat(FVector::UpVector,-Follow*RailYaw).RotateVector(FVector::ForwardVector);
+    const FVector North=FMath::Lerp(YardNorth,Normal,Airborne);
     const FQuat OrbitFrame=FRotationMatrix::MakeFromZX(Radial,North).ToQuat();
     FVector Eye=Aim+OrbitFrame.RotateVector(FRotator(FMath::Clamp(Elevation+Rise*31.,-84.,84.),
         Azimuth,0).Vector())*Distance*Zoom;
-    const auto Rig=State->GetObjectField(TEXT("rig"));
-    if ((Rig->HasTypedField<EJson::String>(TEXT("start")) ||
-         State->GetStringField(TEXT("phase"))==TEXT("entry")) && View==0) {
+    if (Returning && View==0) {
         const auto Age=[&](const Json& Obj,const TCHAR* Key) {
             return Obj->HasTypedField<EJson::String>(Key)?
                 double(si_tick(Session)-FCString::Atoi64(*Obj->GetStringField(Key)))*.05:0.;
@@ -482,37 +494,37 @@ void ASitaraMode::Present()
         const double Crouch=FMath::SmoothStep(.08,.68,Access->GetNumberField(TEXT("travel")));
         const double Facing=FMath::SmoothStep(.45,.89,-FMath::Cos(FMath::DegreesToRadians(Heading)));
         const double Lower=Feet.Z>3700?Facing*(1.-FMath::SmoothStep(298.,599.,Feet.X)):0.;
-        Eye=Pad+Feet+FVector(0,0,164.-101.*Crouch);
+        Eye=Installed(Feet)+FVector(0,0,164.-101.*Crouch);
         const double Angle=FMath::Clamp(Pitch-46.*Lower*(1.-Crouch),-84.,87.);
-        Aim=Eye+FRotator(Angle,Heading,0).Vector()*300.;
+        Aim=Eye+Rail.RotateVector(FRotator(Angle,Heading,0).Vector())*300.;
         Fov=94;
     }
     else if (View==1) {
-        Eye=Pad+Pivots[TEXT("SLP")]+Sockets[TEXT("SLP.towerCam")];
+        Eye=Installed(Pivots[TEXT("SLP")]+Sockets[TEXT("SLP.towerCam")]);
         Aim=Attitude.RotateVector(FVector(0,0,3800)-Centre);
         Fov=72;
     }
     else if (View==2) {
-        Eye=Pad+FVector(-71500,-163000,-400);
+        Eye=Installed(FVector(-71500,-163000,-400));
         const double Span=5300.-1200.*Escape-2100.*Core-1300.*Upper;
         Fov=FMath::Clamp(FMath::RadiansToDegrees(2.*FMath::Atan(Span*1.15/FVector::Distance(Aim,Eye)))*Zoom,.05,55.);
     }
     else if (View==6) {
         // Fixed oblique framing for review against the M6 launch sequence.
-        Eye=Pad+Cm(FVector(-45.22,-42.419,14.284));
-        Aim=Pad+Cm(FVector(-2.507,0.,2.775));
+        Eye=Installed(Cm(FVector(-45.22,-42.419,14.284)));
+        Aim=Installed(Cm(FVector(-2.507,0.,2.775)));
         Aim=Eye+((Aim-Eye).Rotation()+FRotator(ServiceTilt,ServiceAzimuth,0)).Vector()*500.;
         Fov=FMath::Clamp(43.361*ServiceZoom,12.,100.);
     }
     else if (View>=3 && View<=5) {
-        // Virtual fixed cameras in the local ENU frame. Keep free orbit independent.
+        // Virtual fixed cameras in the local deck frame. Keep free orbit independent.
         static const FVector Eyes[]={{-8.1,2.9,41.24},{-11.31,4.2,33.8},{-9.35,6.28,3.68}};
         static const FVector Targets[]={{1.4,5.55,38.63},{-1.81,5.74,30.72},{-3.92,2.96,1.87}};
         static const double Lenses[]={60.,65.,59.};
         const int32 Slot=View-3;
-        Eye=Pad+Cm(Eyes[Slot]);
+        Eye=Installed(Cm(Eyes[Slot]));
         const FRotator PanHead=FRotator(ServiceTilt,ServiceAzimuth,0);
-        const FRotator Initial=Cm(Targets[Slot]-Eyes[Slot]).Rotation();
+        const FRotator Initial=Rail.RotateVector(Cm(Targets[Slot]-Eyes[Slot])).Rotation();
         Aim=Eye+(Initial+PanHead).Vector()*500;
         Fov=FMath::Clamp(Lenses[Slot]*ServiceZoom,12.,100.);
     }
@@ -554,7 +566,7 @@ void ASitaraMode::Present()
     FVector Horizon=(!bShowRig && !bOnFoot && View==0)?Radial:FVector::UpVector;
     if (AtDesk()) {
         Aim=Attitude.RotateVector(FVector(0,0,Height)-Centre);
-        Eye=Pad+FVector(-71500,-163000,-400);
+        Eye=Installed(FVector(-71500,-163000,-400));
         const double Span=HasCore?5300.:(HasUpper?2100.:780.);
         // Centre the stack above the caption strip, including on ultrawide screens.
         int32 Width=0,HeightPx=0;

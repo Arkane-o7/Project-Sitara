@@ -144,7 +144,7 @@ try{
       await click('#radioSend')
       await to(195532)
       await click('#radioFlight')
-      await to(234437)
+      await to(234439)
       await key('g')
       await click('#guideScience')
       await click('#guideOptions button:first-child')
@@ -156,7 +156,7 @@ try{
       await shot('burn')
       await to(5084415)
       await shot('free')
-      await to(5088109)
+      await to(5088110)
     }
     if(!restore||restore==='entry'){
       await shot('entry')
@@ -166,7 +166,7 @@ try{
       check.equal(await page.locator('#returnAdjust output').innerText(),'0°')
       await to(5090047)
       await shot('blackout')
-      await to(5100335)
+      await to(5100336)
       await shot('drogue')
       await to(5101979)
       await shot('mains')
@@ -179,17 +179,17 @@ try{
       check.equal((await read()).state.role,7)
       await to(5106351)
       await shot('ship')
-      for(const [tick,i,name] of [[5106762,0,'boat'],[5110806,0,'swimmer'],[5111462,0,'tow'],
-        [5140128,0,'winches'],[5140344,0,'haul'],[5143355,2,'fixture'],[5143355,0,'gate'],
-        [5143715,0,'drain'],[5148460,0,'pressure'],[5148556,0,'hatch'],
-        [5148596,1,'first'],[5149096,0,'second'],[5149596,2,'last']]){
+      for(const [tick,i,name] of [[5106762,0,'boat'],[5110348,0,'swimmer'],[5111001,0,'tow'],
+        [5136220,0,'winches'],[5136435,0,'haul'],[5139417,2,'fixture'],[5139417,0,'gate'],
+        [5139777,0,'drain'],[5144522,0,'pressure'],[5144618,0,'hatch'],
+        [5144658,1,'first'],[5145158,0,'second'],[5145658,2,'last']]){
         const before=(await to(tick)).state
         check.ok(before.returnDesk.options[i].enabled,name)
         const after=(await select(i)).state
         check.equal(after.sequence,before.sequence+1,name)
         await shot(name)
       }
-      await to(5150096)
+      await to(5146158)
     }
     const result=await shot('complete')
     check.equal(result.recovery.egress.received,7)

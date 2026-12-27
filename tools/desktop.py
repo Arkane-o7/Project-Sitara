@@ -107,9 +107,13 @@ def main():
         out=OUT/("sound-low" if args.low else "sound")
     if (args.measure or args.cadence) and not args.demo:
         parser.error("Select a --demo for cadence or measurement.")
-    if args.offscreen and not (args.demo or args.probe or args.camera_test or args.title_test or args.files_test or
-                               args.replay_test or args.sound or args.launch or args.track or surface):
-        parser.error("Select --demo, --probe, --camera-test, --descent-test, --escape-test, --inland-test, --rescue-test, --files-test, --sound, --launch, --track, --replay-test or --title-test for offscreen capture.")
+    sequences=(args.probe,args.camera_test,args.title_test,args.files_test,args.replay_test,
+               args.sound,args.launch,args.track,surface,args.route,args.cabin,args.survey,
+               args.keys,args.control,args.inspect,args.map_test)
+    if sum(map(bool,sequences))>1:
+        parser.error("Select one capture sequence. --probe is the flight test and runs separately.")
+    if args.offscreen and not (args.demo or any(sequences)):
+        parser.error("Select --demo or a capture sequence such as --probe, --route, --cabin or --escape-test.")
     if args.demo:
         if any((args.pad,args.walk,args.rig,args.study,args.directed,args.camera_test,args.probe,args.keys,
                 surface,args.title_test,args.inspect,args.route,args.cabin,args.control,args.replay_test,args.track,

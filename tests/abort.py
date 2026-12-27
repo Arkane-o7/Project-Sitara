@@ -153,7 +153,7 @@ def rehearse(exe, out):
         assert not s['habitat']['service'] and s['habitat']['reserve'] and not s['habitat']['external']
         assert s['recovery']['first'] is None and s['recovery']['estimate'] is None
         f.command(9, 1000, 4)
-        for name, tick in [('fins', 1065), ('pitch', 1081), ('split', 1460), ('clear', 1469), ('cover', 1646)]:
+        for name, tick in [('fins', 1065), ('pitch', 1081), ('split', 1460), ('clear', 1469), ('cover', 1675)]:
             f.at(tick)
             check(f.state)
             for part in f.state['parts'][:5]:
@@ -201,7 +201,7 @@ def rehearse(exe, out):
         assert not any(k.startswith('secondary-') for k in kinds)
         bank = send('seek '+str(int(f.frames['afloat']['tick'])+300))['state']['sea']
         assert bank['primaryEnd'] and bank['jammed']==0 and bank['secondary'] is None
-        assert 14 < bank['water']['tiltDeg'] < 15
+        assert abs(bank['water']['tiltDeg']-13.54435) < .05
         assert send('live')['state'] == f.state
         assert not f.state['boarded'] and not f.state['habitat']['occupants']
         for name, expected in f.frames.items():

@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Register the pedestal and launch attitude
+
+Q02, Q03, Q04, Q06, Q09, Q10, Q11, Q13, Q15, Q19, Q24, Q34, Q36, Q37, Q39 and Q40. Two independent Sentinel-2 passes support a 45° corridor. The release, cameras, access route and sound now share that angle. The original canopy crossing reproduced at both levels and cleared after registration. 75 native and 74 WebAssembly checks, both return profiles and all eight phase starts passed. Mac and browser probes agreed with 93 pilot positions. Inland vegetation still disagrees between clients. [Verification](documentation/m2-registration.md).
+
 ## 2026-12-27 · M2 · Revisit the escape decision
 
 Q01, Q03, Q04, Q09, Q10, Q16, Q20, Q24, Q34, Q36, Q37, Q39 and Q40. Both Mac presets and all four Chrome layouts reached the ordinary inland contact, canceled a retry, launched a new branch and restored all 65 original events. Native 75/75, WebAssembly 74/74, water recovery and replay passed. Confirmed a separate tower intersection in both canopy meshes. Registration remains open. [Verification](documentation/m2-inland.md).

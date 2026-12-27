@@ -25,6 +25,10 @@ Basis launchFrame(double seconds) {
     return geographic(data::latitude,data::longitude + spin.z*seconds);
 }
 
+Quaternion installation(const Basis& enu) {
+    return (enu.rotation()*Quaternion::about(Z,data::rail_yaw)).unit();
+}
+
 Sun solar(double seconds) {
     // P05 and P06. Approximate equatorial coordinates of date in the
     // inertial axes fixed at the scenario's Greenwich meridian.

@@ -53,7 +53,8 @@ try{
     const seen=await until(a=>a.state.releaseTick!==null && a.audio.pose[14]>0,24000)
     await snap('light')
     const lag=seen.audio.pose[14]
-    const d=lens==='remote'?[-1630,-715,-4]:[3.53,7.63,41.7]
+    const [x,y,z]=lens==='remote'?[-1630,-715,-4]:[3.53,7.63,41.7]
+    const d=[(x-y)*Math.SQRT1_2,(x+y)*Math.SQRT1_2,z]
     const f=seen.state
     // Independent fixed-point solution. Wind changes a little between
     // emission and the first painted sample after ignition.

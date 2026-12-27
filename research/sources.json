@@ -2014,5 +2014,23 @@
     "supports": "Training film, 4 min 36 s",
     "limit": "Use garment details only. No astronaut likeness, text, video or audio is distributed.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "R01",
+    "publisher": "ISRO",
+    "title": "GSLV-F14 / INSAT-3DS photographs, February 2024",
+    "url": "https://www.isro.gov.in/GSLV_F14_INSAT_3DS_gallery.html",
+    "supports": "g2 shows the two approaches and g4 the rail entry at left of the umbilical tower when viewed from the front.",
+    "limit": "Different launcher. Use route geometry and relative positions only.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "R02",
+    "publisher": "ISRO",
+    "title": "Annual report 2024–25, human spaceflight",
+    "url": "https://www.isro.gov.in/media_isro/pdf/AnnualReport/Annual_Report_2024_25_Eng.pdf#page=80",
+    "supports": "First G1 S200 nozzle end segment over the base shroud at SVAB, 18 December 2024.",
+    "limit": "Uncrewed campaign. No published crewed integration timetable inferred.",
+    "reviewed": "2026-12-27"
   }
 ]

@@ -588,10 +588,10 @@ void ASitaraMode::ExerciseEscape() {
         {0},{0,EKeys::P},{0,EKeys::Eight},{1060,EKeys::Enter},{1060,EKeys::N},{1060,EKeys::Enter},
         {1060,EKeys::Enter},{1060,EKeys::Three},{1065,EKeys::N},{1071},{1081},{1104},
         {1143},{1300},{1460},{1469},{1502},{1570,EKeys::N},
-        {1646,EKeys::N},{1716},{2060},{5061},{5157,EKeys::N},{5158},
-        {5637},{14228},{14856},{79050},{79266},{82434},
-        {82794},{87539},{87644},{87684},{88184},{88684},
-        {89184},{89184,EKeys::F6}
+        {1675,EKeys::N},{1716},{2060},{4798},{4894,EKeys::N},{4895},
+        {5374},{14503},{15152},{83510},{83725},{86963},
+        {87323},{92068},{92174},{92214},{92714},{93214},
+        {93714},{93714,EKeys::F6}
     };
     static_assert(UE_ARRAY_COUNT(Plan)==38);
     // Begin a normal count without the offshore exercise wind. Cancel a
@@ -599,9 +599,9 @@ void ASitaraMode::ExerciseEscape() {
     const FPoint Inland[]={
         {0},{0,EKeys::Enter},{0,EKeys::Enter},{0,EKeys::Enter},{0,EKeys::Enter},
         {1060},{1060,EKeys::H},{1060,EKeys::N},{1060,EKeys::Enter},{1060,EKeys::Enter},
-        {1060,EKeys::N},{4760},{4765},{4765,EKeys::F6},{4765,EKeys::R},
-        {4765,EKeys::BackSpace},{4765,EKeys::Gamepad_FaceButton_Top},{1060,EKeys::Enter},
-        {1060,EKeys::H},{1200},{1200,EKeys::F9},{4765,EKeys::Enter}
+        {1060,EKeys::N},{4796},{4801},{4801,EKeys::F6},{4801,EKeys::R},
+        {4801,EKeys::BackSpace},{4801,EKeys::Gamepad_FaceButton_Top},{1060,EKeys::Enter},
+        {1060,EKeys::H},{1200},{1200,EKeys::F9},{4801,EKeys::Enter}
     };
     static_assert(UE_ARRAY_COUNT(Inland)==22);
     constexpr int Frames=21;
@@ -626,9 +626,9 @@ void ASitaraMode::ExerciseEscape() {
         Sync();
         struct FOrder { int64 At; uint32 Action; double Value; };
         constexpr FOrder Commands[]={
-            {5158,SI_ROLE,SI_RECOVERY},{5637,SI_RECOVER,1},{14228,SI_RECOVER,5},{14856,SI_RECOVER,6},
-            {79050,SI_WELL,1},{79266,SI_WELL,2},{82434,SI_WELL,4},{82434,SI_WELL,5},{82794,SI_WELL,6},
-            {87539,SI_EXIT,1},{87644,SI_EXIT,2},{87684,SI_EXIT,4},{88184,SI_EXIT,3},{88684,SI_EXIT,5}
+            {4895,SI_ROLE,SI_RECOVERY},{5374,SI_RECOVER,1},{14503,SI_RECOVER,5},{15152,SI_RECOVER,6},
+            {83510,SI_WELL,1},{83725,SI_WELL,2},{86963,SI_WELL,4},{86963,SI_WELL,5},{87323,SI_WELL,6},
+            {92068,SI_EXIT,1},{92174,SI_EXIT,2},{92214,SI_EXIT,4},{92714,SI_EXIT,3},{93214,SI_EXIT,5}
         };
         for (const auto& C:Commands) if (!bInlandProof && C.At==Step.Tick && !Issue(C.Action,C.Value)) {
             UE_LOG(LogTemp,Error,TEXT("SITARA escape recovery command rejected at %lld"),static_cast<long long>(Step.Tick));
