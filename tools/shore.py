@@ -159,6 +159,10 @@ def embed(path):
     blob = checked(OUTPUT.read_bytes())
     if blob[:8] != MAGIC or struct.unpack_from('<I', blob, 8 + 360 * 4)[0] != len(blob):
         raise ValueError('incorrect shoreline header')
+    embed_blocks(path, blob)
+
+
+def embed_blocks(path, blob):
     enc = [r'\%03o' % i for i in range(256)]
     path.parent.mkdir(exist_ok=True, parents=True)
     with path.open('w', encoding='ascii') as f:

@@ -148,6 +148,7 @@ struct Flight {
     bool faultFloats(unsigned mask);
     bool inflateBank(unsigned bank,bool manual=true);
     bool canInflate(unsigned bank) const;
+    double approachHeight() const;
     bool canCommit() const;
     bool canSeparate() const;
     bool armReturn();

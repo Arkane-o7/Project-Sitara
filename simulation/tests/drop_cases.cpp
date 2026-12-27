@@ -31,7 +31,7 @@ static Land drop(Flight f,int damage,double speedScale=1.,double breeze=3.) {
     const auto east=Z.cross(r0).unit();
     const auto mass=f.bodyMass().kg;
     bool delayed=false,stillReefed=false;
-    while (!f.terminal() && f.tick-start<ticks(520) && f.primary.s.r.length()>data::radius+10.) {
+    while (!f.terminal() && f.tick-start<ticks(520) && f.approachHeight()>10.) {
         if (damage==8 && !delayed && f.primary.s.r.length()<data::radius+5500.) {
             CHECK(f.phase==Phase::Entry && f.rig.start==-1 && f.deployBackup(1));
             CHECK(!f.deployBackup(1));
@@ -52,7 +52,7 @@ static Land drop(Flight f,int damage,double speedScale=1.,double breeze=3.) {
     const double dx=(fixed-r0).dot(east);
     std::printf("fault %d %.1f kg at %.2f m/s. After %.2f s, %.2f m alt, %.3f m/s down, east %.2f m, peak %.3f g. %s\n",
         damage,mass,v,time,r.height,-r.radial,dx,f.rig.peakG,name(f.phase));
-    CHECK(!f.terminal() && r.height<=10. && f.phase==Phase::Descent);
+    CHECK(!f.terminal() && f.approachHeight()<=10. && f.approachHeight()>1. && f.phase==Phase::Descent);
     CHECK(f.rig.peakG>1 && f.rig.peakG<10.);
     if (damage==-3) {
         CHECK(stillReefed && f.rig.fabric[9].cut-f.rig.fabric[9].stretch==ticks(13));

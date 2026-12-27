@@ -7,7 +7,7 @@ import subprocess
 from portable import PILOT, equivalent, run
 from return_profile import launch
 
-START,EXTRACT,TAUT,CUT,FULL,LOW=226757,228122,228158,228298,228418,232710
+START,EXTRACT,TAUT,CUT,FULL,LOW=226757,228122,228158,228298,228418,231873
 gate=launch+[f'advance {START-1} 0']
 
 def verify(s):
@@ -67,6 +67,7 @@ def normal(exe,restore):
     assert cap(CUT+50,7)['fill']>cap(CUT,7)['fill']
     assert s[FULL]['rig']['open']==2 and s[FULL+1]['rig']['open']==3
     assert 8.<-s[LOW]['vertical']<9. and s[LOW]['phase']=='descent'
+    assert 4 < s[LOW]['terrain']['height'] < 6 and s[LOW]['altitude']>350
     if restore:
         for t in [EXTRACT+13,TAUT+39]:
             restored=run(exe,['restore '+rows[indices[t]+1]['save'],f'advance {LOW} 0','save'])
@@ -116,7 +117,9 @@ def rare(exe,mode,restore):
 def warp(exe):
     rows=run(exe,gate+[f'advance {LOW} 2']*6)
     assert [(int(r['state']['tick']),r['state']['rate']) for r in rows[-6:]]==[
-        (226935,5),(227915,1),(228578,20),(231797,5),(232512,1),(LOW,1)]
+        (226935,5),(227915,1),(228578,20),(230989,5),(231681,1),(LOW,1)]
+    assert 399 < rows[-3]['state']['terrain']['height'] < 400
+    assert 89 < rows[-2]['state']['terrain']['height'] < 90
     print('Drogue stretch, extraction, disreefing and low approach are at 1x.')
     return rows
 

@@ -21,11 +21,11 @@ static void descend(Flight& f,bool detail) {
     const auto start=f.tick;
     auto events=f.events.size();
     const double initial=data::dry[CM]+f.stores[CM];
-    while (!f.terminal() && f.tick<start+ticks(540.) && f.primary.s.r.length()>data::radius+1.) {
-        if(f.read().height>4.) f.step();
+    while (!f.terminal() && f.tick<start+ticks(540.) && f.approachHeight()>1.) {
+        if(f.approachHeight()>4.) f.step();
         else {
-            // Isolate the existing one-metre reference-plane convergence
-            // check for the last few metres. The complete Flight now strikes
+            // Continue the suspension-only check to one metre above local
+            // terrain for both refinements. The complete Flight strikes
             // land earlier. tests/touchdown.cpp checks the actual collision.
             CHECK(f.phase==Phase::Descent && f.rig.openCount()==3);
             f.rig.advance(f.primary,f.bodyMass(),f.tick,f.descentAir(),f.options.refinement);
@@ -52,11 +52,11 @@ static void descend(Flight& f,bool detail) {
         }
     }
     const auto r=f.read();
-    std::printf("Tick %lld, %.2f m, %.4f m/s down, %.2f deg. Peak %.3fg at %.1f kN. Flight %.2f s. Peak lines (kN)",
+    std::printf("Tick %lld, %.2f m above datum, %.4f m/s down, %.2f deg. Peak %.3fg at %.1f kN. Flight %.2f s. Peak lines (kN)",
         (long long)f.tick,r.height,-r.radial,90.-r.elevation/rad,path.peakG,path.peakTension*.001,seconds(f.tick-start));
     for (const auto& c:path.fabric) std::printf(" %.1f",c.peak*.001);
     std::puts("");
-    CHECK(!f.terminal() && r.height<=1. && f.phase==Phase::Descent);
+    CHECK(!f.terminal() && f.approachHeight()<=1. && f.approachHeight()>0. && f.phase==Phase::Descent);
     CHECK(path.cover>start && path.cover<path.fabric[2].fired);
     CHECK(path.cover-start<=ticks(.35));
     CHECK(path.fabric[2].full>path.cover && path.fabric[2].released>path.fabric[2].full);
@@ -76,6 +76,7 @@ static void descend(Flight& f,bool detail) {
     const double delta=seconds(f.tick-f.home.start)-f.home.plan.flight-p.duration;
     std::printf("Projected %.4f %.4f. Actual %.4f %.4f. Launch-relative miss %.1f m, %.2f s, %.2f m/s\n",
         p.site.lat/rad,p.site.lon/rad,here.lat/rad,here.lon/rad,miss,delta,-r.radial-p.down);
+    CHECK(here.level>350. && std::abs(here.level-p.site.level)<30.);
     CHECK(p.site.chart.kind==SurfaceKind::Land && !p.site.chart.nearShore);
     CHECK(here.chart.kind==p.site.chart.kind);
     CHECK(miss<3000. && std::abs(delta)<8. && std::abs(-r.radial-p.down)<.35);

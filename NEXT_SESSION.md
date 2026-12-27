@@ -8,7 +8,9 @@ Run `python3 tools/desktop.py --packaged` for the Mac systems build. Keep the re
 
 Check `python3 tools/quiet.py` before runtime work. In quiet hours keep the machine undisturbed. Use source work and small single-worker checks only. Keep unfinished development on `feature/crew-loop` in the separate .local/crew-loop checkout. After expiry check storage and verify the deferred desktop and browser changes offscreen and muted.
 
-Check reusable global relief and independent local elevation at the inland impact. Add height above terrain, onset and rate tests while preserving the ocean case. Next implement a flight-derived Arabian Sea return window near three days. Keep the early inland and open-ocean arrivals as distinct controls.
+Find a real predicted Arabian Sea opportunity near three days from the mission state. Check the public timing and uncertainty in research/return.md, then test the forecast on a short reachable pass and compare it with an actual burn. Preserve the two early off-target flights. Continue the recovery with a powered beacon, uncertain search, assigned approach, tow, sheltered extraction and explicit failure. Keep both displays moving.
+
+Repeat the [terrain tests](documentation/m2-terrain.md), verify the full 12-ignition corridor and redraw the surface from the common grades. The real ground contact replaces the old sphere event at tick 231881. The original ocean flight still touches at 245999. Check both controlled and hard splash incoming loads.
 
 Repeat [touchdown and seven command cases](documentation/m2-splash.md) with matching pilots. Off-target water contact is tick 245999. Preserve separate apex lines and the unsupported-load nulls. Interactive recovery and the continuous three-day opportunity need work.
 
@@ -16,7 +18,7 @@ Repeat [wave, pressure and righting tests](documentation/m2-buoyancy.md). Confir
 
 Repeat the [coastline, forecast and ocean tests](documentation/m2-shore.md) in matched native and WASM builds. Tick 193041 is a short off-target ocean ignition. At tick 245980 the capsule descends through 9.37 m. Tick 180000 ignition remains the inland miss.
 
-Repeat [ten canopy checks](documentation/m2-parachutes.md) after the hold, including the three restores, the late and missing openings, the early cover command and all transitions. Keep the earliest entries until the final contact test can replace the old reference-plane sample. Public [descent images](research/return.md) are now visible. Obtain the missing cover, paired drogue and pilot motion and compare the rendered lines and lobes.
+Repeat [ten canopy checks](documentation/m2-parachutes.md) after the hold, including the three restores, the late and missing openings, the early cover command and all transitions. Public [descent images](research/return.md) are now visible. Obtain the missing cover, paired drogue and pilot motion and compare the rendered lines and lobes.
 
 After quiet hours run [return tests](documentation/m2-return.md), the [diameter sweep](documentation/m2-inertia.md) and the [atmospheric suite](documentation/m2-atmosphere.md) in matching native and WASM builds. Restore across a thermal fault and at the blackout peak. Check live displays of estimated heat, load, bank and carrier in both clients once connected.
 
@@ -30,4 +32,4 @@ The [escape exterior](research/geometry.md) is rebuilt in both clients. Keep its
 
 Keep the [folded camera and joint sweeps](documentation/m2-arrays.md) in the geometry review. The paired wings are live. The shoulder wrap and CM crown need another calibrated view.
 
-Preserve the main checkout's Mac systems archive in artifacts/package/focus, reference-d925, M1 artifacts/package/isolated and reference-9c. The main web distribution and local game still use d925. The matching radio pilots are in the main checkout's build/r-native and build/r-wasm. See [verification](documentation/m2-splash.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+Preserve the main checkout's Mac systems archive in artifacts/package/focus, reference-d925, M1 artifacts/package/isolated and reference-9c. The main web distribution and local game still use d925. The matching radio pilots are in the main checkout's build/r-native and build/r-wasm. See [verification](documentation/m2-terrain.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.

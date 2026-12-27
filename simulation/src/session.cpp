@@ -99,8 +99,9 @@ double Live::limit() const {
             return f.tick-f.rig.drogues<ticks(8.) || h<data::pilot_gate+550.?1:5;
         if (f.phase==Phase::Descent) {
             const auto& rig=f.rig;
-            if (f.tick-rig.settled<ticks(8.) || rig.openCount()<2 || h<90.) return 1;
-            return h<400.?5:20;
+            const double clearance=f.approachHeight();
+            if (f.tick-rig.settled<ticks(8.) || rig.openCount()<2 || clearance<90.) return 1;
+            return clearance<400.?5:20;
         }
         return 1;
     }

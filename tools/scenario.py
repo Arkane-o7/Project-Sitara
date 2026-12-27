@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 
 import shore
+import elevation
 
 PARTS = ('HS.1', 'HS.2', 'LC', 'CY', 'SM', 'CM', 'ES')
 CONFIG = {
@@ -210,6 +211,8 @@ def resolve(root):
     require(abs(mass-640000) <= 5000, 'vehicle', 'mass exceeds tolerance for G04 headline')
     shore.checked(shore.OUTPUT.read_bytes())
     inputs['coastline'] = shore.HASH
+    elevation.checked(elevation.OUTPUT.read_bytes())
+    inputs['relief'] = elevation.HASH
     digest = hashlib.sha256(json.dumps(inputs, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
     return ref, out, digest
 

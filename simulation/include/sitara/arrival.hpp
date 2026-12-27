@@ -6,8 +6,11 @@ namespace sitara {
 struct Footpoint {
     double lat{},lon{}; // radians, east positive
     Surface chart;
+    double level{}; // Estimated height above the spherical datum, zero at sea.
 };
 Footpoint footpoint(Vec3 position,double world);
+// Cheap broad phase. A positive grid sample can extend over the coastline.
+double terrainCandidate(Vec3 position,double world);
 
 struct Arrival {
     Footpoint site;

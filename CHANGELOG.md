@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added offline relief to the return forecast, land collision and final descent rate guards. Corrected the saved incoming load at sea. [Review](documentation/m2-terrain.md).
+
 - Coupled the descending capsule to waves, pressure, cutaway, six valves and power-dependent uprighting. The command interface reports relative contact speed, drift and unsupported impact loads. [Review](documentation/m2-splash.md).
 
 - Add wave-relative hull contact, distributed impact and buoyancy, individual primary and secondary floats, and measured changes to the launch-through-return checks. [Review](documentation/m2-buoyancy.md).

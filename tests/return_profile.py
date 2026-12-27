@@ -69,7 +69,9 @@ def verify(s,events):
     assert abs(plan['speed']-end['speed'])<1
     estimate = plan['nominalLanding']
     assert estimate['surface']=='land' and not estimate['nearShore']
-    assert abs(estimate['afterBurn']-(232723-BURN)/20)<8
+    # Contact of the CM hull on local terrain. Preserve the same time budget.
+    assert 330 < estimate['level'] < 380
+    assert abs(estimate['afterBurn']-(231881-BURN)/20)<8
     assert abs(estimate['toCover']-(226757-ENTRY)/20)<4
     assert abs(estimate['latitude']-18.175)<.025 and abs(estimate['longitude']-16.987)<.025
     assert abs(estimate['down']-8.562)<.35

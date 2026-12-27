@@ -1483,5 +1483,59 @@
     "supports": "Mass and shape recovery model. Boat approach, buoy, tow and deck lift context.",
     "limit": "Deck lifting is distinct from the G11 well deck option.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A29",
+    "publisher": "NOAA NCEI",
+    "title": "ETOPO1 Ice Surface, Amante and Eakins (2009)",
+    "url": "https://www.ncei.noaa.gov/products/etopo-global-relief-model",
+    "supports": "Grid-registered one arcminute topography, WGS84 and generic sea level. DOI 10.7289/V5C8276M.",
+    "limit": "Historical model. The rehearsal thins it to quarter-degree samples and excludes depths.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A30",
+    "publisher": "NOAA CoastWatch AOML",
+    "title": "ETOPO1 ice surface griddap",
+    "url": "https://cwcgom.aoml.noaa.gov/erddap/griddap/etopo180.html",
+    "supports": "Geographic registration, downloadable subset of A29, free redistribution with no accuracy warranty.",
+    "limit": "Large spacing at global scale. The A26–27 chart decides land versus ocean.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A31",
+    "publisher": "NOAA NCEI",
+    "title": "ETOPO1 FAQ",
+    "url": "https://www.ncei.noaa.gov/sites/default/files/2023-01/Frequently%20Asked%20Questions.pdf#page=1",
+    "supports": "Public-domain use, attribution and vertical datum.",
+    "limit": "Applies to ETOPO1 here. No navigation or survey use.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A32",
+    "publisher": "Mapzen via AWS",
+    "title": "Skadi N18E016",
+    "url": "https://elevation-tiles-prod.s3.amazonaws.com/skadi/N18/N18E016.hgt.gz",
+    "supports": "Land heights over the early inland training impact. Header dated 28 April 2016.",
+    "limit": "Filtered local estimate. A12–14 rights, attribution and provenance limits.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A33",
+    "publisher": "Mapzen via AWS",
+    "title": "Skadi N18E017",
+    "url": "https://elevation-tiles-prod.s3.amazonaws.com/skadi/N18/N18E017.hgt.gz",
+    "supports": "Adjacent elevation tile east of 17° E. Header dated 26 April 2016.",
+    "limit": "Same sources as A32. Local sites only.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A34",
+    "publisher": "Copernicus via AWS",
+    "title": "GLO-30 open distribution",
+    "url": "https://registry.opendata.aws/copernicus-dem/",
+    "supports": "Comparison of two independent COG regions across the 17° E seam. A10 product description.",
+    "limit": "Reference checks only. No data incorporated. Different vertical datum, possible shared infill.",
+    "reviewed": "2026-12-27"
   }
 ]

@@ -11,18 +11,24 @@ set(kit "${CMAKE_CURRENT_SOURCE_DIR}/..")
 set(inputs "${kit}/missions/gaganyaan")
 set(pack "${CMAKE_CURRENT_BINARY_DIR}/generated/sitara/data.hpp")
 set(shore "${CMAKE_CURRENT_BINARY_DIR}/generated/sitara/shore.inc")
+set(elevation "${CMAKE_CURRENT_BINARY_DIR}/generated/sitara/elevation.inc")
+set(relief "${kit}/assets/earth/relief.sit")
+add_custom_command(OUTPUT "${elevation}" VERBATIM
+  COMMAND "${Python3_EXECUTABLE}" "${kit}/tools/elevation.py" --embed "${elevation}"
+  DEPENDS "${kit}/tools/elevation.py" "${kit}/tools/shore.py" "${relief}")
 set(chart "${kit}/assets/earth/shore.sit")
 add_custom_command(OUTPUT "${shore}" VERBATIM
   COMMAND "${Python3_EXECUTABLE}" "${kit}/tools/shore.py" --embed "${shore}"
   DEPENDS "${kit}/tools/shore.py" "${chart}")
 add_custom_command(OUTPUT "${pack}" VERBATIM
   COMMAND "${Python3_EXECUTABLE}" "${kit}/tools/scenario.py" "${inputs}" "${pack}"
-  DEPENDS "${kit}/tools/shore.py" "${chart}" "${kit}/tools/scenario.py" "${kit}/research/sources.json"
+  DEPENDS "${kit}/tools/elevation.py" "${relief}"
+    "${kit}/tools/shore.py" "${chart}" "${kit}/tools/scenario.py" "${kit}/research/sources.json"
     "${inputs}/reference.json" "${inputs}/vehicle.json" "${inputs}/propulsion.json"
     "${inputs}/mission.json" "${inputs}/environment.json" "${inputs}/habitat.json" "${inputs}/entry.json"
     "${inputs}/parachutes.json" "${inputs}/water.json")
 add_library(sitara STATIC src/orbit.cpp src/mechanics.cpp src/air.cpp src/flight.cpp src/pointing.cpp src/duties.cpp src/return.cpp src/entry.cpp src/rig.cpp src/suspension.cpp src/parachutes.cpp src/forecast.cpp src/shore.cpp src/arrival.cpp "${shore}"
-  src/waves.cpp src/hull.cpp src/heave.cpp src/splash.cpp src/adrift.cpp
+  src/elevation.cpp "${elevation}" src/waves.cpp src/hull.cpp src/heave.cpp src/splash.cpp src/adrift.cpp
   src/session.cpp src/network.cpp src/habitat.cpp src/control.cpp src/recorder.cpp src/serialization.cpp src/api.cpp src/access.cpp src/section.cpp src/plume.cpp src/acoustics.cpp src/mixer.cpp "${pack}")
 target_include_directories(sitara PUBLIC include "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_compile_features(sitara PUBLIC cxx_std_20)
@@ -132,6 +138,9 @@ if(BUILD_TESTING)
   target_link_libraries(plunge PRIVATE sitara)
   add_test(NAME water_entry COMMAND plunge)
   add_test(NAME water_uprighting COMMAND plunge inverted)
+  add_executable(elevation_test tests/elevation.cpp)
+  target_link_libraries(elevation_test PRIVATE sitara)
+  add_test(NAME recovery_elevation COMMAND elevation_test)
   add_executable(shore_test tests/shore.cpp)
   target_link_libraries(shore_test PRIVATE sitara)
   add_test(NAME recovery_surface COMMAND shore_test)

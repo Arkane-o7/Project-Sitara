@@ -2,6 +2,8 @@
 
 27 December 2026 · Development model `70f1e8fd1ecc5db7401c18491dbd82b4a4dfa9eecaad6418127bad9e1a623d83`. This is an off-target training flight through the command interface. Both client displays, the nominal three-day sequence and interactive Navy recovery still need work.
 
+The [terrain follow-up](m2-terrain.md) supersedes the inland timing and corrects the incoming specific-force field, which previously read zero at water contact.
+
 ## Contact and flotation
 
 [Contact](../simulation/src/splash.cpp) searches the last 50 ms of flight for the first wet point on the rotating hull. It uses cubic Hermite translation, normalized linear attitude interpolation and the same time-dependent water plane as the [pressure solver](m2-buoyancy.md). The remaining fraction of the tick advances the floating body. `sea.strike` saves the instant, pose, local point, normal and lateral speeds relative to the moving water, tilt, location, chart confidence and incoming load. The discrete event uses the first tick at or after contact. Unknown or changing chart class fails explicitly. Inland contact is a failed recovery. At this revision land still follows the spherical datum without relief.

@@ -1,14 +1,30 @@
 #include "sitara/arrival.hpp"
 #include "sitara/entry.hpp"
+#include "sitara/elevation.hpp"
 
 namespace sitara {
 
-Footpoint footpoint(Vec3 position,double world) {
+namespace {
+Footpoint nadirPoint(Vec3 position,double world) {
     if (position.dot(position)<1.) return {};
     const auto up=position.unit();
     const double lat=std::asin(std::clamp(up.z,-1.,1.));
     const double lon=std::remainder(std::atan2(up.y,up.x)-spin.z*world,tau);
-    return {lat,lon,surface(lat/rad,lon/rad)};
+    return {lat,lon,{}};
+}
+}
+
+double terrainCandidate(Vec3 position,double world) {
+    const auto p=nadirPoint(position,world);
+    return relief(p.lat/rad,p.lon/rad);
+}
+
+Footpoint footpoint(Vec3 position,double world) {
+    if(position.dot(position)<1.) return {};
+    auto site=nadirPoint(position,world);
+    site.chart=surface(site.lat/rad,site.lon/rad);
+    if(site.chart.kind==SurfaceKind::Land) site.level=relief(site.lat/rad,site.lon/rad);
+    return site;
 }
 
 Arrival predictArrival(State s,double world,double kg,const DescentAir& a,unsigned refinement) {
@@ -61,8 +77,15 @@ Arrival predictArrival(State s,double world,double kg,const DescentAir& a,unsign
             return State{y.v,attraction(y.r,a.j2)+force/kg};
         });
         const double after=next.r.length()-data::radius;
-        if(after<=0.) {
-            const double t=std::clamp(height/(height-after),0.,1.);
+        if(after<8000. && after<=terrainCandidate(next.r,world+elapsed+step) &&
+           after<=footpoint(next.r,world+elapsed+step).level) {
+            double l=0.,t=1.;
+            for(int i=0;i<20;++i) {
+                const double x=.5*(l+t);
+                const auto r=s.r+(next.r-s.r)*x;
+                if(r.length()>data::radius+footpoint(r,world+elapsed+x*step).level) l=x;
+                else t=x;
+            }
             const auto r=s.r+(next.r-s.r)*t, v=s.v+(next.v-s.v)*t;
             elapsed+=t*step;
             if(pilots<0.) return {};

@@ -54,6 +54,18 @@ struct Json {
 void writeSea(Json& j,const Flight& f) {
     auto& out=j.out;
     const auto& s=f.sea;
+    j.key("terrain");
+    const bool reading=(f.suspended() || f.phase==Phase::Entry || s.touch>=0) &&
+                       f.primary.s.r.length()<data::radius+8000.;
+    const auto site=reading?footpoint(f.primary.s.r,s.touch==f.tick && !s.solved?s.when:f.world()):Footpoint{};
+    if(site.chart.kind==SurfaceKind::Unknown) out+="null";
+    else {
+        out+='{';
+        j.put("surface",site.chart.kind==SurfaceKind::Land?"land":"ocean");
+        j.put("level",site.level);j.put("height",f.primary.s.r.length()-data::radius-site.level);
+        j.put("nearShore",site.chart.nearShore);
+        out+='}';
+    }
     j.key("sea");out+='{';
     j.tick("patch",s.origin);j.put("swell",s.patch.swell);j.put("jammed",s.jammed);
     j.tick("touch",s.touch);j.tick("upright",s.upright);
@@ -77,7 +89,7 @@ void writeSea(Json& j,const Flight& f) {
         out+='}';
     }
     j.key("water");
-    if(s.origin<0 || (s.touch>=0 && !s.active())) out+="null";
+    if(s.origin<0 || site.chart.kind==SurfaceKind::Land || (s.touch>=0 && !s.active())) out+="null";
     else {
         const auto w=s.active()?s.now.wave:s.patch.sample(f.primary.s.r,f.world());
         out+='{';j.put("level",w.level);j.put("clearance",w.clearance);
@@ -421,7 +433,7 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
             s+='{';
             j.put("latitude",a.site.lat/rad);j.put("longitude",a.site.lon/rad);
             j.put("surface",a.site.chart.kind==SurfaceKind::Ocean?"ocean":"land");
-            j.put("nearShore",a.site.chart.nearShore);
+            j.put("nearShore",a.site.chart.nearShore);j.put("level",a.site.level);
             j.put("afterBurn",plan.flight+a.duration);j.put("toCover",a.cover);
             j.put("down",a.down);
             s+='}';

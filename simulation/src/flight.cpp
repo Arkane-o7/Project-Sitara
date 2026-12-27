@@ -589,7 +589,8 @@ void Flight::step() {
     else for (unsigned i=0;i<options.refinement;i++) advanceFree(time+i*interval,interval);
     ++tick;
     if (canopy) evaluateRig();
-    if (sea.origin>=0 && primary.s.r.length()<data::radius+8. && touchSurface(previous)) {
+    if ((canopy || phase==Phase::Entry) && primary.s.r.length()<data::radius+8000. &&
+        touchSurface(previous)) {
         advanceHabitat();
         return;
     }

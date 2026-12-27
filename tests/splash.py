@@ -28,6 +28,8 @@ def measure(s):
     assert abs(math.hypot(*hit['relative']) - math.hypot(hit['side'], hit['normal'])) < 1e-8
     assert abs(hit['gap']) < 1e-6
     assert 0 <= int(a['touch']) / 20 - hit['world'] < .05
+    assert s['terrain']['surface']=='ocean' and s['terrain']['level']==0
+    assert abs(s['terrain']['height']-s['altitude'])<1e-6
     assert abs(s['altitude'] - w['level'] - w['clearance']) < 1e-6
     assert abs(math.hypot(*w['force']) / s['mass'] - s['proper']) < 1e-8
     assert abs(s['world'] - hit['world'] - w['elapsed']) < 1e-8
@@ -65,6 +67,7 @@ def normal(exe, restore):
     events = [(e['kind'], e['value']) for e in rows[labels[TOUCH]]['events']]
     assert events[0][0] == 'splashdown' and events[1] == ('water-cutaway', 3)
     a = lambda t: states[t]['sea']
+    assert abs(a(TOUCH)['strike']['approachLoad']-states[TOUCH-1]['proper'])<.1
     assert 8.4 < a(TOUCH)['strike']['normal'] < 8.7
     assert 3 < a(TOUCH)['strike']['side'] < 4 and 26 < a(TOUCH)['strike']['inclination'] < 28
     assert a(PRIME-1)['primary'] is None and a(PRIME)['primary'] == str(PRIME)
@@ -87,11 +90,17 @@ def normal(exe, restore):
     return rows
 
 def missed(exe, restore):
-    rows = run(exe, launch + [sample(232717), sample(232730), 'save', 'seek 232717', 'live'])
+    rows = run(exe, launch + [sample(231880), sample(232730), 'save', 'seek 231880', 'live'])
     before, land = [row['state'] for row in rows[-5:-3]]
-    assert before['phase'] == 'descent' and land['tick'] == '232718'
+    assert before['phase'] == 'descent' and land['tick'] == '231881'
     assert land['phase'] == 'failed' and land['cause'] == 'land-impact'
     assert land['sea']['strike']['surface'] == 'land' and land['sea']['water'] is None
+    ground = land['terrain']
+    assert 350 < ground['level'] < 385 and 1 < ground['height'] < 2
+    assert 0 < before['terrain']['height'] - ground['height'] < 1
+    assert before['sea']['water'] is None
+    assert abs(ground['level'] - land['sea']['strike']['level']) < 1e-6
+    assert abs(ground['height'] + ground['level'] - land['altitude']) < 1e-6
     assert land['altitude'] > 1 and abs(land['sea']['strike']['gap']) < 1e-6
     assert rows[-2]['state'] == before and rows[-1]['state'] == land
     if restore:
@@ -107,6 +116,7 @@ def impact(exe, restore):
     a = fatal['sea']
     assert a['strike']['normal'] > 90 and a['strike']['surface'] == 'ocean'
     assert not a['afloat'] and a['primary'] is None and a['upright'] is None
+    assert fatal['proper']==a['strike']['approachLoad'] and fatal['proper']>1.
     assert not a['solved'] and a['water']['peakG'] is None and a['water']['force'] is None
     if restore:
         assert run(exe, ['restore ' + rows[-1]['save']])[0]['state'] == fatal

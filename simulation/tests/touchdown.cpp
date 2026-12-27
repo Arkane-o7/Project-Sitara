@@ -12,7 +12,7 @@ static Flight approach(Tick start) {
     CHECK(f.armReturn());
     while(f.tick<start && !f.terminal()) f.step();
     CHECK(f.commitReturn());
-    while(f.tick<start+ticks(3000) && !f.terminal() && f.read().height>14.) f.step();
+    while(f.tick<start+ticks(3000) && !f.terminal() && f.approachHeight()>14.) f.step();
     CHECK(f.suspended() && f.rig.openCount()==3);
     CHECK(f.sea.touch<0);
     return f;
@@ -22,11 +22,12 @@ static void lower(Flight& f) {
     const auto end=f.tick+100;
     while(f.tick<end && f.sea.touch<0 && !f.terminal()) f.step();
     const auto& s=f.sea;
-    std::printf("Tick %lld %s touch %.8f s %8.4f %9.4f. Wave %+.3f m. CG %.5f m. Normal %.4f m/s side %.4f m/s tilt %.3f°\n",
+    std::printf("Tick %lld %s touch %.8f s %8.4f %9.4f. Surface %+.3f m. CG %.5f m. Normal %.4f m/s side %.4f m/s tilt %.3f°\n",
         (long long)f.tick,name(f.phase),s.when,s.site.lat/rad,s.site.lon/rad,s.level,
         s.at.s.r.length()-data::radius,s.hit.normalSpeed,s.hit.sideSpeed,s.hit.angle/rad);
     CHECK(s.touch==f.tick && std::abs(s.hit.gap)<1.e-5);
     CHECK(s.when>f.world()-dt && s.when<=f.world());
+    CHECK(s.approachLoad>9. && s.approachLoad<11.);
     CHECK(s.hit.normalSpeed>7.5 && s.hit.normalSpeed<10.);
     CHECK(s.hit.angle>20*rad && s.hit.angle<35*rad && s.site.chart.kind!=SurfaceKind::Unknown);
 }
@@ -36,6 +37,11 @@ int main() {
     lower(inland);
     CHECK(inland.terminal() && std::string_view(inland.cause)=="land-impact");
     CHECK(inland.sea.site.chart.kind==SurfaceKind::Land && inland.read().height>1.);
+    CHECK(inland.sea.level>350. && inland.sea.level<385.);
+    CHECK(std::abs(inland.sea.level-inland.sea.site.level)<1.e-6);
+    CHECK(inland.read().height-inland.sea.level>1. && inland.read().height-inland.sea.level<2.);
+    CHECK(std::abs(seconds(inland.tick-inland.home.start)-inland.home.plan.flight-
+                   inland.home.plan.arrival.duration)<8.);
     auto offshore=approach(193041);
     auto fine=offshore;
     fine.options.refinement=2;

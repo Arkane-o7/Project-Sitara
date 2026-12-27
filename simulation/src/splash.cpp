@@ -45,15 +45,30 @@ bool Flight::inflateBank(unsigned bank,bool manual) {
     return true;
 }
 
+double Flight::approachHeight() const {
+    const double height=primary.s.r.length()-data::radius;
+    if(height>8000. || terrainCandidate(primary.s.r,world())<=0.) return height;
+    return height-footpoint(primary.s.r,world()).level;
+}
+
 bool Flight::touchSurface(const Rigid& prior) {
+    const double height=primary.s.r.length()-data::radius;
+    if(height>8. && height>terrainCandidate(primary.s.r,world())+8.) return false;
     const auto mass=bodyMass();
     const auto surfaceAt=[&](const Rigid& b,double t,SurfaceKind kind) {
         if(kind==SurfaceKind::Ocean) return sea.patch.sample(b.s.r,t);
         const auto up=b.s.r.unit();
-        return SeaSample{up,up,{},0.,b.s.r.length()-data::radius};
+        const auto east=Z.cross(up).unit();
+        const auto north=up.cross(east);
+        const double level=terrainCandidate(b.s.r,t);
+        const auto grade=[&](Vec3 dir) {
+            return (terrainCandidate(b.s.r+dir*5.,t)-terrainCandidate(b.s.r-dir*5.,t))*.1;
+        };
+        const auto normal=up-east*grade(east)-north*grade(north);
+        return SeaSample{up,normal,{},level,b.s.r.length()-data::radius-level};
     };
-    // Local chart classification at the actual descending CM. Land is still
-    // referenced to the sphere. Do not give inland impacts a buoyancy force.
+    // The chart chooses relief or the wave field. Terrain only contributes
+    // a contact plane, never a pressure force.
     const auto site=footpoint(primary.s.r,world());
     const auto kind=site.chart.kind;
     const auto wave=surfaceAt(primary,world(),kind);
@@ -67,6 +82,9 @@ bool Flight::touchSurface(const Rigid& prior) {
         else hi=mid;
     }
     auto& s=sea;
+    // Save the final air-load sample before the wet-state fallback can
+    // refer back to this field and before any suspension load is cut away.
+    s.approachLoad=read().proper;
     s.touch=tick;
     s.when=world()-(1.-hi)*dt;
     s.at=momentAt(prior,primary,hi);
@@ -75,7 +93,6 @@ bool Flight::touchSurface(const Rigid& prior) {
     s.level=here.level;
     s.hit=hullContact(s.at,mass,here);
     primary=s.at;
-    s.approachLoad=read().proper;
     if(s.site.chart.nearShore) mark("coastal-uncertainty",bit(CM));
     if(kind==SurfaceKind::Unknown || kind!=s.site.chart.kind) {
         fail("shore-unresolved");
