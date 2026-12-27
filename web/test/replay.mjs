@@ -92,13 +92,17 @@ try {
   const seek=async n=>{await page.fill('#playhead',String(n));return step()}
   const relevant=original.events.filter(e=>!['rate-requested','paused','resumed'].includes(e.kind))
   const previous=[...new Set(relevant.map(e=>Number(e.tick)).filter(t=>t<178000))].reverse()
-  assert.equal(Number(relevant.find(e=>e.kind==='coast-test').tick),65639)
-  assert.ok(previous.indexOf(65639)>=3)
+  // Both independent continuous mission fixtures use this current mass model.
+  const coast=Number(original.state.quietTick)
+  assert.equal(coast,65638)
+  assert.deepEqual(['service-cutoff','coast-test','eclipse-entry','eclipse-exit','orbit-certified']
+    .map(key=>Number(relevant.find(e=>e.kind===key).tick)),[coast,coast,71010,114304,176437])
+  assert.ok(previous.indexOf(coast)>=3)
   for(const [index,tick] of previous.entries()){
     const mark=touch?await click('#prevMark'):await key('PageUp')
     assert.equal(mark.state.tick,String(tick))
     if(index===1)await capture('previous',44)
-    if(tick===65639)break
+    if(tick===coast)break
   }
   await seek(0)
   await capture('start',2)

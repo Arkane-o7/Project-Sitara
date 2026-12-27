@@ -1,4 +1,5 @@
 #include "SitaraMode.h"
+#include "CheckpointLibrary.h"
 #include "Study.h"
 #include "SitaraSound.h"
 #include "SitaraCamera.h"
@@ -198,6 +199,10 @@ void ASitaraMode::StartPlay()
     bTitleProof=!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraTitleTest"));
     const bool Testing=bCameraProof || bProbe || bStudyProof || bKeys || bWalkProof || bSurvey || bDeskProof ||
         bSoundProof || bTrackProof || bMapProof || bLaunchProof || !TestLibrary.IsEmpty();
+    if (!Testing || bTitleProof) {
+        CheckpointQueue=MakeShared<FSitaraCheckpointQueue>();
+        CheckpointQueue->Library=FlightFolder();
+    }
     int32 Cadence=0;
     if (!TestLibrary.IsEmpty() && FParse::Value(Args,TEXT("SitaraDemo="),Cadence)) {
         if (!StartDemo(Cadence)) {
@@ -213,6 +218,11 @@ void ASitaraMode::StartPlay()
         OpenTitle(false);
     Present();
     UE_LOG(LogTemp,Display,TEXT("SITARA live ABI=%d components=%d"),SI_ABI,Meshes.Num());
+}
+
+void ASitaraMode::Preserve() {
+    if (CheckpointQueue && !Replay && !CheckpointQueue->Add(Read(Session,SI_CHECKPOINTS)))
+        Feedback=TEXT("Checkpoint write failed. Use F5 for a manual save.");
 }
 
 void ASitaraMode::Sync()
@@ -250,6 +260,7 @@ bool ASitaraMode::Issue(uint32 Action,double Value)
         static_cast<uint32>(State->GetNumberField(TEXT("sequence")))+1,
         Fault?uint32(SI_INSTRUCTOR):Sender,Destination,Action,Value);
     Feedback=Code==SI_OK ? FString() : FString(UTF8_TO_TCHAR(si_message(Code)));
+    if (Code==SI_OK) Preserve();
     Sync();
     if (Code==SI_INTERLOCK && Action==SI_ROLE && State->GetBoolField(TEXT("paused"))) Feedback=TEXT("Resume before changing station");
     if (Code!=SI_OK && (Action==SI_COUNT || Action==SI_RELEASE) && State->GetObjectField(TEXT("range"))->GetBoolField(TEXT("manual")))
@@ -272,6 +283,8 @@ bool ASitaraMode::Issue(uint32 Action,double Value)
 
 void ASitaraMode::EndPlay(const EEndPlayReason::Type Reason)
 {
+    CheckWrites(true);
+    CheckpointQueue.Reset();
     Title.Reset();
     Replay.Reset();
     Study.Reset();
@@ -670,6 +683,7 @@ void ASitaraMode::Input(float Seconds)
 void ASitaraMode::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    CheckWrites(false);
     if (!Session || !State) return;
     if (Demo) {
         DemoFrame();
@@ -682,6 +696,11 @@ void ASitaraMode::Tick(float DeltaSeconds)
     if (bCameraProof) { ExerciseCamera(); return; }
     if (bDescentProof) { ExerciseDescent(); return; }
     if (bTitleProof) { ExerciseTitle(); return; }
+    if (Title && !TestLibrary.IsEmpty()) {
+        UE_LOG(LogTemp,Error,TEXT("SITARA unexpected title in recording or replay test at frame %d"),ProbeFrame);
+        FPlatformMisc::RequestExit(false);
+        return;
+    }
     if (Title) { TitleInput(DeltaSeconds); Present(); return; }
     if (bReplayProof) { ExerciseReplay(); return; }
     if (!TestLibrary.IsEmpty()) { ExerciseFiles(); return; }
@@ -712,7 +731,10 @@ void ASitaraMode::StepFlight(float DeltaSeconds,int64 Limit,double* TimeSpent)
         const double Begin=TimeSpent?FPlatformTime::Seconds():0.;
         const int64 End=si_advance(Session,FMath::Min(Limit,Now+Steps),SI_STOP_EVENT|SI_STOP_RATE);
         if (TimeSpent) *TimeSpent+=(FPlatformTime::Seconds()-Begin)*1000.;
-        if (End>=Now) Budget=FMath::Max(0.,Budget-(End-Now)/(Rate*20));
+        if (End>=Now) {
+            Budget=FMath::Max(0.,Budget-(End-Now)/(Rate*20));
+            Preserve();
+        }
         else Feedback=TEXT("Recording time limit reached");
         Sync();
     }

@@ -105,8 +105,8 @@ def main():
         out=OUT/("sound-low" if args.low else "sound")
     if (args.measure or args.cadence) and not args.demo:
         parser.error("Select a --demo for cadence or measurement.")
-    if args.offscreen and not (args.demo or args.probe or args.title_test or surface):
-        parser.error("Select --demo, --probe, --descent-test, --rescue-test or --title-test for offscreen capture.")
+    if args.offscreen and not (args.demo or args.probe or args.title_test or args.files_test or args.replay_test or surface):
+        parser.error("Select --demo, --probe, --descent-test, --rescue-test, --files-test, --replay-test or --title-test for offscreen capture.")
     if args.demo:
         if any((args.pad,args.walk,args.rig,args.study,args.directed,args.camera_test,args.probe,args.keys,
                 surface,args.title_test,args.inspect,args.route,args.cabin,args.control,args.replay_test,args.track,
@@ -280,7 +280,7 @@ def main():
     elif args.camera_test:
         run(sys.executable,"tests/director.py","check",out,plan)
     elif args.files_test or args.replay_test or args.title_test or surface:
-        suite,count=('rescue',45) if args.rescue_test else ('descent',23) if args.descent_test else ('files',48) if args.files_test else ('replay',50) if args.replay_test else ('title',70)
+        suite,count=('rescue',45) if args.rescue_test else ('descent',23) if args.descent_test else ('files',48) if args.files_test else ('replay',50) if args.replay_test else ('title',91)
         for i in range(count):
             raw=captures/f"{suite}-{i:02}.json"
             if raw.stat().st_mtime<start:
@@ -316,7 +316,7 @@ def main():
         run(sys.executable,"tests/desktop_mesh.py",logfile)
     prefix,frames=next((name,order) for enabled,name,order in (
         (args.camera_test,"camera",range(shots if args.camera_test else 0)),
-        (args.rescue_test,"rescue",range(45)),(args.descent_test,"descent",range(23)),(args.title_test,"title",range(70)),(args.replay_test,"replay",range(50)),(args.files_test,"files",range(48)),(args.map_test,"orbit",range(24)),(args.track,"track",range(31)),(args.control,"desk",range(19)),(args.sound,"sound",range(6)),(args.launch,"launch",range(20)),(args.inspect,"inspect",range(42)),(args.cabin,"cabin",range(18)),(args.survey,"survey",range(9)),
+        (args.rescue_test,"rescue",range(45)),(args.descent_test,"descent",range(23)),(args.title_test,"title",range(91)),(args.replay_test,"replay",range(50)),(args.files_test,"files",range(48)),(args.map_test,"orbit",range(24)),(args.track,"track",range(31)),(args.control,"desk",range(19)),(args.sound,"sound",range(6)),(args.launch,"launch",range(20)),(args.inspect,"inspect",range(42)),(args.cabin,"cabin",range(18)),(args.survey,"survey",range(9)),
         (args.route,"route",range(8)),(args.keys,"input",[0,5,7,29]),(True,"sitara",range(16))) if enabled)
     for i in frames:
         name=prefix+f"-{i:02}.png"

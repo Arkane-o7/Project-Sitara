@@ -241,6 +241,12 @@ bool ASitaraMode::FileInput(APlayerController* PC) {
     }
     if (Load) {Menu.Browse(FlightFolder());return true;}
     if (Toggle) return true;
+    if (Menu.Page==Page::Menu && Hit(EKeys::J)) {
+        Files.Reset();
+        OpenTitle(true);
+        ShowCheckpoints();
+        return true;
+    }
     if (Menu.Page==Page::Menu && (Hit(EKeys::Home) || Hit(EKeys::Gamepad_FaceButton_Top))) {
         Files.Reset();
         OpenTitle(true);
@@ -265,7 +271,7 @@ bool ASitaraMode::FileInput(APlayerController* PC) {
             if (Hit(EKeys::End)) Menu.Offset=Last;
         }
     }
-    const int Rows=Menu.Page==Page::Menu?7:Menu.Page==Page::Load?Menu.Names.Num():0;
+    const int Rows=Menu.Page==Page::Menu?8:Menu.Page==Page::Load?Menu.Names.Num():0;
     if (Rows && (Down||Up)) {
         Menu.Choice=(Menu.Choice+int(Down)-int(Up)+Rows)%Rows;
         Menu.Status.Reset();
@@ -276,10 +282,11 @@ bool ASitaraMode::FileInput(APlayerController* PC) {
             case 0: Files.Reset();break;
             case 1: WriteRecording(Menu.Status);Menu.Choice=0;break;
             case 2: Menu.Browse(FlightFolder());break;
-            case 3: Menu.Report(Session,State);break;
-            case 4: OpenReplay();break;
+            case 3: Files.Reset();OpenTitle(true);ShowCheckpoints();break;
+            case 4: Menu.Report(Session,State);break;
+            case 5: OpenReplay();break;
             default:
-                Menu.Page=Menu.Choice==5?Page::Restart:Page::HighArc;
+                Menu.Page=Menu.Choice==6?Page::Restart:Page::HighArc;
                 Menu.Status.Reset();
                 break;
         }
@@ -350,11 +357,12 @@ void ASitaraHUD::DrawFiles(ASitaraMode& Mode) {
         Option(0,0,TEXT("Return to flight"),TEXT("U"));
         Option(1,1,TEXT("Save a new recording"),TEXT("F5"));
         Option(2,2,TEXT("Open a recording"),TEXT("F9"));
-        Option(3,3,TEXT("Flight report"),TEXT("F6"));
-        Option(4,4,TEXT("Replay this flight"),TEXT("F8"));
-        Option(5,5,TEXT("Restart rehearsal"),TEXT(""));
-        Option(6,6,TEXT("Try a high, short ascent"),TEXT("Test"));
-        Text(30,364,TEXT("Home    Title screen        /        Your current flight will stay suspended."),Blue);
+        Option(3,3,TEXT("Automatic checkpoints"),TEXT("J"));
+        Option(4,4,TEXT("Flight report"),TEXT("F6"));
+        Option(5,5,TEXT("Replay this flight"),TEXT("F8"));
+        Option(6,6,TEXT("Restart rehearsal"),TEXT(""));
+        Option(7,7,TEXT("Try a high, short ascent"),TEXT("Test"));
+        if(Menu.Status.IsEmpty()) Text(30,396,TEXT("Home    Title screen        /        Your current flight will stay suspended."),Blue);
     } else if (PageNow==Page::Report && Menu.Offset>=0) {
         const int Total=Menu.Log.Num();
         Text(28,57,TEXT("Flight log"),Paper,1.75f);

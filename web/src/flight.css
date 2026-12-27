@@ -259,3 +259,23 @@ canvas.cinematic{filter:contrast(1.055) saturate(.955)}
  #hud.following #returnOpen{grid-column:2;grid-row:1/3;margin:0;min-height:44px;align-self:center}
  #hud.following > #caption{left:var(--x);max-width:31vw;transform:none;text-align:left}
 }
+
+#home #checkpoints{position:absolute;top:var(--y);right:var(--x);min-height:44px;font-size:14px;
+  background:#0b2034e8;border:1px solid var(--rule);color:#ebf5ff}
+#home #checkpoints:hover{background:#224561}
+#drawer[data-panel=checkpoints]{scroll-padding-top:54px}
+#drawer[data-panel=checkpoints] #body button[data-tick]{
+  display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px;row-gap:5px;
+  line-height:1.25;padding:11px 14px;font-size:16px
+}
+#body button[data-tick] small{grid-column:1/-1;color:var(--ice);font:12px/1.3 var(--mono)}
+#body button[data-before=""] code{color:#9aead8}
+#body button[data-tick]:focus-visible{outline-offset:-2px}
+@media(max-width:520px){
+  #home:has(#checkpoints:not([hidden])) .stamp{right:calc(var(--x) + 106px);gap:8px;font-size:9px;letter-spacing:.05em}
+  #home #checkpoints{padding:0 8px;font-size:13px}
+  #drawer[data-panel=checkpoints]{width:96vw;padding-inline:13px;max-height:92dvh}
+  #drawer[data-panel=checkpoints] h2{font-size:19px}
+  #drawer[data-panel=checkpoints] #body button[data-tick]{font-size:15px;padding:11px 10px}
+  #body button[data-tick] small{font-size:11px}
+}

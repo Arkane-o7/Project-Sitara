@@ -458,7 +458,19 @@ si_session::si_session(std::uint32_t seed,std::uint32_t runId,std::uint32_t bran
     state.control.acquire(state.flight,state.access);
 }
 
+void si_session::protect(Tick tick,Phase previous) {
+    if(edgeCount==edges.size()) {
+        std::move(edges.begin()+1,edges.end(),edges.begin());
+        --edgeCount;
+    }
+    edges[edgeCount++]={tick,log.size(),previous,state.flight.phase};
+    continueHere=true;
+}
+
 int si_session::send(Command c) {
+    edgeCount=0;
+    continueHere=false;
+    const auto old=state.flight.phase;
     if (!c.sequence || (!log.empty() && c.sequence<=log.back().sequence)) return SI_SEQUENCE;
     if (c.issued!=state.flight.tick || c.at>maxTick || !std::isfinite(c.value) ||
         c.action<SI_BOARD || c.action>SI_EXIT || c.action==SI_AUTHORITY ||
@@ -478,15 +490,25 @@ int si_session::send(Command c) {
             [](Tick tick,const Command& item){return tick<item.at;});
         queue.insert(j,c);
     }
+    // The previous phase at the same tick excludes this command. By
+    // contrast a transition while advancing retains all issued commands.
+    if(state.flight.phase!=old) protect(c.issued,old);
     log.push_back(c);
+    // High-frequency locomotion and analogue input use the periodic
+    // clock, with an immediate checkpoint on coming to rest.
+    if((c.action!=SI_WALK && c.action!=SI_HELM && c.action!=SI_BOAT_SPEED) || c.value==0)
+        continueHere=true;
     return SI_OK;
 }
 
 Tick si_session::advance(Tick limit,std::uint32_t stop) {
+    edgeCount=0;
+    continueHere=false;
     auto& f=state.flight;
     if (limit<f.tick || limit>maxTick || (stop & ~(SI_STOP_EVENT|SI_STOP_RATE))) return -1;
     const double rate=state.effective();
     const auto first=f.events.size();
+    const auto start=f.tick;
     while (f.tick<limit && !state.paused && !f.terminal()) {
         const auto old=f.phase;
         f.step();
@@ -513,6 +535,7 @@ Tick si_session::advance(Tick limit,std::uint32_t stop) {
             if (result!=SI_OK) f.mark("command-rejected",0,c.sequence);
         }
         state.control.step(f,state.access);
+        if(!playback && old!=f.phase) protect(f.tick-1,old);
         if (!playback && (old!=f.phase || f.tick%ticks(300)==0)) {
             if (checkpoints.size()>=48) checkpoints.pop_front();
             checkpoints.push_back({state,log.size()});
@@ -520,6 +543,10 @@ Tick si_session::advance(Tick limit,std::uint32_t stop) {
         if ((stop&SI_STOP_EVENT) && f.events.size()!=first) break;
         if ((stop&SI_STOP_RATE) && state.effective()!=rate) break;
     }
+    // One continuation per request, even after a long advance. Space
+    // writes out on the accelerated coast, keep the close approach short.
+    const Tick period=ticks(rate>=100.?300.:30.);
+    if(!playback && f.tick/period!=start/period) continueHere=true;
     return f.tick;
 }
 

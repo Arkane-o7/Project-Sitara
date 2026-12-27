@@ -155,7 +155,10 @@ struct Pilot {
         return data;
     }
     const char* request(std::string_view line) {
-        const int result=execute(line);
+        const bool protect=line.starts_with("protect ");
+        if(protect) line.remove_prefix(8);
+        const bool eligible=line.starts_with("cmd ") || line.starts_with("advance ");
+        const int result=protect && !eligible?SI_INVALID:execute(line);
         const auto state=read(SI_SNAPSHOT);
         const auto events=read(SI_EVENTS,cursor);
         output="{\"result\":"+std::to_string(result)+",\"message\":\""+si_message(result)+
@@ -165,6 +168,7 @@ struct Pilot {
             output+=",\"preparation\":{\"source\":"+std::to_string(source)+",\"tick\":"+std::to_string(t)+
                    ",\"target\":"+std::to_string(end)+",\"ready\":"+(t==end?"true":"false")+"}";
         }
+        if (protect && result==SI_OK) output+=",\"checkpoints\":"+read(SI_CHECKPOINTS);
         if (line=="save") output+=",\"save\":\""+read(SI_SAVE)+"\"";
         if (result==SI_OK && line.starts_with("forecast ")) output+=",\"forecast\":"+prediction;
         if (original) output+=",\"replayEnd\":\""+std::to_string(si_tick(original.get()))+"\"";

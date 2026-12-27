@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Automatic recovery checkpoints
+
+Q03, Q04, Q08, Q09, Q22, Q24, Q27, Q30, Q36, Q39 and Q40. J on Earth opens local live and pre-transition recordings. The manual slot survives rotation and the crew and event history come back at the original tick. CTest passed 71 native and 70 WASM. Protected and baseline flights agreed through 282488 and 5148587. The 18 boundary files matched byte for byte on each flight. Fresh processes resumed at all 18 daylight transitions, two on day three. Verified three browser sizes and Mac High and Low, including an interrupted write and a damaged entry. The first menu order broke upward shortcuts. Grouped save choices and reran the recording and replay suites. Both 48-frame file suites, both 50-frame replay suites and 51 browser replay views passed.Power loss, packaged Mac, Windows and physical low-end hardware remain open. [Verification](documentation/m2-checkpoints.md).
+
 ## 2026-12-27 · M2 · Assisted transfers through the side port
 
 Q02, Q03, Q04, Q06, Q09, Q15, Q16, Q18, Q19, Q24, Q34, Q37 and Q40. Three original suits, attendants, deck and moving transfer chairs follow the shared recovery state. Corrected the outer seat trajectory, occupied centre clearance, deck travel and toe contacts. Well pack 3 uses digest 3e0b7977. Previous recordings need the previous build. Both full and daylight flights, seven resimulated starts and the prior-file refusal passed in both cores. CTest 70 native and 69 WebAssembly passed. All six seat orders passed the two geometry sweeps. The browser passed 45 operator views at four sizes, and Unreal passed 45 views and transform comparisons at each tier. The training analogue, transfer hardware and assisted motion are provisional. [Verification](documentation/m2-transfer.md).

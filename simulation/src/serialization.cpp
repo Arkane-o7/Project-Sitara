@@ -529,6 +529,29 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     if (section==SI_SAVE) return save();
     Json j;
     auto& s=j.out;
+    if (section==SI_CHECKPOINTS) {
+        if(playback || (!edgeCount && !continueHere)) return "[]";
+        s+='[';
+        const auto point=[&](Tick when,Phase phase,const char* before,std::size_t count) {
+            if(s.back()!= '[') s+=',';
+            s+='{';
+            j.put("run",run);
+            j.put("branch",branch);
+            j.tick("tick",when);
+            j.put("phase",name(phase));
+            j.key("before");
+            if(before) j.value(before); else s+="null";
+            j.put("record",save(when,count).c_str());
+            s+='}';
+        };
+        for(unsigned i=0;i<edgeCount;++i) {
+            const auto& e=edges[i];
+            point(e.tick,e.phase,name(e.next),e.count);
+        }
+        if(continueHere) point(f.tick,f.phase,nullptr,log.size());
+        s+=']';
+        return s;
+    }
     if (section==SI_EVENTS || section==SI_COMMANDS) {
         s+='[';
         const auto n=section==SI_EVENTS ? f.events.size() : log.size();

@@ -9,7 +9,7 @@ def check(folder,out):
     log=(out/'probe.log').read_text(errors='replace')
     assert 'SITARA title complete' in log and ': Error:' not in log
     assert 'Set new viewmode:' not in log
-    views=[json.loads((out/f'title-{i:02}.json').read_text()) for i in range(70)]
+    views=[json.loads((out/f'title-{i:02}.json').read_text()) for i in range(91)]
     f=[v['state'] for v in views]
     for i,v in enumerate(views):
         print(i,'title' if v['title'] else 'flight',v.get('choice','-'),v.get('error',''),v['inspect'],f[i]['tick'])
@@ -53,6 +53,35 @@ def check(folder,out):
             reference=send('adopt')
             assert reference['events']==result['events'],start
             assert reference['state']==result['state'],start
+    assert views[76]['title'] and not views[76]['suspended']
+    assert views[77]['library'] and views[77]['records'] in range(3,7)
+    assert views[78]['choice']==1 and not views[79]['title']
+    assert f[79]==f[74] and f[79]['tick']=='1199'
+    assert views[74]['events']==views[79]['events']
+    assert views[80]['menu'] and views[81]['library'] and views[81]['suspended']
+    assert views[82]['error'] and f[82]==f[79]
+    assert f[83]==f[75] and views[83]['events']==views[75]['events']
+    assert f[83]['phase']=='ascent' and f[83]['tick']=='1210'
+    assert f[85]==f[21] and not views[85]['menu']
+    library=folder/'Checkpoints'/f[74]['model']
+    assert views[87]['library'] and views[88]['title'] and 'damaged' in views[88]['error']
+    assert f[86]==f[87]==f[88]==f[89]
+    assert views[89]['choice']==1 and not views[90]['title']
+    assert f[90]==f[75] and views[90]['events']==views[75]['events']
+    part,=library.glob('*.pending')
+    cut=part.with_suffix('.sitara')
+    assert part.read_bytes()==cut.read_bytes()==b'SITARA-1 partial'
+    fresh=sorted(set(library.glob('*.sitara'))-{cut})
+    assert len([p for p in fresh if '__live__' in p.name])==2
+    assert len([p for p in fresh if '__before-' in p.name]) in range(2,5)
+    assert all(p.read_bytes().startswith(b'SITARA-1 ') for p in fresh)
+    assert views[77]['records']==len(fresh)-1 # periodic and boundary coincide
+    assert views[87]['records']==views[77]['records']+1 # only the completed name appears
+    assert len([p for p in fresh if '__before-ascent__' in p.name])==1
+    for record in fresh:
+        replay=run(PILOT,['restore '+record.read_text('ascii')])[0]['state']
+        assert replay['model']==f[74]['model']
+    print('Last two automatic saves and prior boundaries survived a new session. Manual slot preserved.')
     print('All seven reconstructed starts, recording protection, confirmation and cancellation passed.')
     files=list(folder.glob('*.sitara'))
     assert len(files)==1 and run(PILOT,['restore '+files[0].read_text('ascii')])[0]['state']==f[21]

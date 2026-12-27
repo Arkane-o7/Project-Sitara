@@ -25,6 +25,7 @@ struct FSitaraMap;
 struct FSitaraFiles;
 struct FSitaraReplay;
 struct FSitaraTitle;
+struct FSitaraCheckpointQueue;
 class FJsonObject;
 
 UCLASS()
@@ -186,6 +187,10 @@ private:
     bool bTitleProof=false;
     void ExerciseTitle();
     void OpenTitle(bool Suspended);
+    void ShowCheckpoints();
+    void Preserve();
+    void CheckWrites(bool Wait);
+    TSharedPtr<FSitaraCheckpointQueue> CheckpointQueue;
     void CloseTitle();
     void TitleInput(double Seconds);
     void TitleCamera(const FQuat& SiteInv,const FVector& Center,FVector& Eye,FVector& Aim,FVector& Horizon,double& Fov);

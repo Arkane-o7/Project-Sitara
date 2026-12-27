@@ -32,7 +32,8 @@ struct Reader {
 };
 }
 
-std::string si_session::save() const {
+std::string si_session::save(Tick tick,std::size_t count) const {
+    if(count>log.size() || tick<0 || tick>state.flight.tick) return {};
     std::string out(tag);
     out+=data::checksum;
     out+=" ";
@@ -40,9 +41,10 @@ std::string si_session::save() const {
     put(state.flight.seed);
     put(run);
     put(branch);
-    put(state.flight.tick);
-    put(log.size());
-    for (const auto& c:log) {
+    put(tick);
+    put(count);
+    for (std::size_t i=0;i<count;++i) {
+        const auto& c=log[i];
         put(c.issued); put(c.at); put(c.sequence); put(c.actor);
         put(c.target); put(c.action); put(std::bit_cast<std::uint64_t>(c.value));
     }

@@ -11,6 +11,7 @@ import {missionControl} from './control'
 import type {Study} from './study'
 import {Pilot, type Command, type PhaseCard} from './pilot'
 import {phases} from './starter'
+import {Checkpoints,rangeTime} from './checkpoints'
 import {sound} from './sound'
 import {openWorld} from './world'
 import {type CameraName,serviceView,flightView,carrier,signal,nextFlight,recoveryShot} from './cameras'
@@ -75,6 +76,8 @@ function saveLocal(key:string,record:string) {
 async function start(){
   const [world]=await Promise.all([openWorld(canvas),pilot.run('read')])
   const audio=sound(options,notice)
+  const checkpoints=new Checkpoints(pilot.state.model,notice)
+  const choosingCheckpoint=()=>drawer.open&&drawer.dataset.panel==='checkpoints'
   type Choice=CameraName|'cinematic'
   const cameraNames=Array.from(camera.options,x=>x.value).filter(n=>n!=='cinematic') as CameraName[]
   let directed=false
@@ -205,6 +208,7 @@ async function start(){
   }
   addEventListener('resize',refresh)
   pilot.onchange=(reply,seek)=>{
+    checkpoints.write(reply.checkpoints)
     if(seek){fraction=manualTicks=0;audio.reset()}
     if(reply.forecastError)notice(reply.forecastError)
     refresh()
@@ -293,6 +297,7 @@ async function start(){
     }
   }
   function open(title:string){
+    delete drawer.dataset.panel
     foot.stop()
     text('#headline',title)
     body.replaceChildren()
@@ -309,8 +314,51 @@ async function start(){
     if(warning)node.className='confirm'
     node.onclick=action
     body.append(node)
+    return node
   }
   const close=()=>{drawer.close();if(!onTitle)desk.visible()?desk.focus():canvas.focus()}
+  async function library(){
+    open('Automatic checkpoints')
+    drawer.dataset.panel='checkpoints'
+    drawer.scrollTop=0
+    paragraph('Opening this model’s recordings…')
+    const rows=await checkpoints.list().catch(()=>{throw Error('Cannot open checkpoints on this device. Manual recordings are separate.')})
+    if(!choosingCheckpoint())return
+    body.replaceChildren()
+    if(!rows.length)paragraph('No checkpoints for this model yet. Start a flight and make a change to keep a place here.')
+    else {
+      paragraph('Range time starts on the pad. Keep the two latest saves and the four most recent phase transitions, separate from manual recordings.')
+      const dates=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})
+      for(const row of rows){
+        const name=row.before?'Before '+row.before:row.phase[0].toUpperCase()+row.phase.slice(1)
+        const clock=rangeTime(row.tick)
+        const restore=()=>queue(async()=>{
+          close()
+          await begin(row.record)
+        })
+        const button=option('',()=>{
+          if(onTitle){void restore();return}
+          body.replaceChildren()
+          paragraph(name+' · '+clock+' range time')
+          paragraph('Replace the current flight? Your manual recordings will stay on this device.')
+          option('Load checkpoint',restore,true)
+          const back=option('Back to checkpoints',()=>queue(library))
+          drawer.scrollTop=0
+          back.focus()
+        })
+        button.dataset.tick=row.tick
+        button.dataset.before=row.before??''
+        const title=document.createElement('span')
+        title.textContent=name
+        const stamp=document.createElement('code')
+        stamp.textContent=clock
+        const sub=document.createElement('small')
+        sub.textContent=dates.format(row.when)+' · Run '+row.run+' · Branch '+row.branch
+        button.append(title,stamp,sub)
+      }
+    }
+    $('#close').focus()
+  }
   function mix(){
     open('Sound')
     audio.panel(body)
@@ -336,6 +384,7 @@ async function start(){
       close();notice('Flight saved on this device','saved')
     }))
     if(stored())option('Load saved flight',()=>queue(async()=>{await begin(stored());close()}))
+    option('Automatic checkpoints',()=>queue(library))
     option('Choose phase…',()=>{close();queue(()=>starts.show(true))})
     option('Controls and sources',about)
     option('Fullscreen',()=>queue(fullscreen))
@@ -493,6 +542,8 @@ async function start(){
   $('#chooseStart').onclick=()=>queue(()=>starts.show(false))
   $('#resume').onclick=()=>queue(()=>begin(stored()))
   $('#resume').hidden=!stored()
+  $('#checkpoints').onclick=()=>queue(library)
+  void checkpoints.list().then(rows=>{$('#checkpoints').hidden=!rows.length}).catch(()=>{})
   $('#menu').onclick=()=>{confirmFault=false;menu()}
   $('#about').onclick=about
   const motionButton=$('#motion')
@@ -559,6 +610,7 @@ async function start(){
     }
     if(drawer.open)return
     if(onTitle){
+      if(!e.repeat&&e.key.toLowerCase()==='j'){e.preventDefault();queue(library);return}
       if(!e.repeat&&e.key.toLowerCase()==='p'){e.preventDefault();queue(()=>starts.show(false));return}
       if(e.repeat||e.target instanceof HTMLButtonElement||e.target instanceof HTMLAnchorElement)return
       if(e.key===' '){e.preventDefault();setMotion(!motion)}
@@ -664,7 +716,7 @@ async function start(){
         replay.step(seconds*1000).catch(notice).finally(()=>{busy=false})
       }
     }
-    if(!onTitle && !beginning && !manual && !replay.active && !replay.pending && f.rate>0 && !document.hidden){
+    if(!onTitle && !beginning && !choosingCheckpoint() && !manual && !replay.active && !replay.pending && f.rate>0 && !document.hidden){
       // Store unused wall seconds. If a critical event interrupts a large
       // request, its remainder will be paid at the new effective rate.
       fraction+=seconds
@@ -702,7 +754,7 @@ async function start(){
     if(!replay.active)foot.drive()
     await actions
     if(replay.active&&!inspecting&&ms>0)await replay.step(ms)
-    if(!onTitle && ms>0 && !replay.active && !pilot.state.paused){
+    if(!onTitle && ms>0 && !choosingCheckpoint() && !replay.active && !pilot.state.paused){
       manualTicks+=ms/50
       const ticks=Math.floor(manualTicks+1e-9)
       manualTicks-=ticks

@@ -45,6 +45,13 @@ struct Checkpoint {
     Live state;
     std::size_t count;
 };
+// A replay prefix is sufficient for a durable restart. Keep the live
+// checkpoint cache separate from the lightweight publication hints.
+struct Boundary {
+    Tick tick{};
+    std::size_t count{};
+    Phase phase{},next{};
+};
 struct Recording {
     std::vector<Command> input;
     std::deque<Checkpoint> snapshots;
@@ -63,7 +70,12 @@ struct si_session {
     sitara::Tick advance(sitara::Tick limit,std::uint32_t stop);
     bool seekFrom(const std::vector<sitara::Command>& input,
                   const std::deque<sitara::Checkpoint>& snapshots,sitara::Tick tick);
-    std::string save() const;
+    std::array<sitara::Boundary,4> edges{};
+    unsigned edgeCount{};
+    bool continueHere{};
+    void protect(sitara::Tick tick,sitara::Phase previous);
+    std::string save(sitara::Tick tick,std::size_t count) const;
+    std::string save() const {return save(state.flight.tick,log.size());}
     int restore(std::string_view data);
     std::string read(std::uint32_t section,std::uint32_t first) const;
 };
