@@ -2,6 +2,14 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Pressure garment revision 3
+
+[Model review and reproduction](documentation/m2-transfer.md#pressure-suit-revision-3). Compared against the prior matching survey views, G115–119 and the supplied studio benchmark at approximately 350 pixels of figure height. The new pattern changes folds, webbing, fasteners, waist, arm equipment, knee panels, leg laces and soles. The closed, dark shield and relaxed stance are exclusive to the Blender studio. The in-game dry transfer retains visible faces and fixed upper-body poses.
+
+- Local evidence in `artifacts/suit-v3`. Ran Blender 5.1.2 with `--python blender/rescue.py -- artifacts/suit-v3/parts`. Ran `python3 tests/crew_fit.py build/native/pilot artifacts/suit-v3/parts` and `python3 tests/deck_fit.py build/native/pilot artifacts/suit-v3/parts`. Six orders passed on both tiers in crew.log and deck.log. The source-index re-export had identical binary data, mesh descriptors and accessors. Refreshed both development clients. Ran `python3 tests/launch_boat.py`, `python3 tests/well_mesh.py` and `python3 tests/desktop_data.py`. The packet test failed on the old format and passed after the STRM 3 recovery pack and fabric shading update.
+- Ran `python3 tools/desktop.py --build` then `python3 tools/desktop.py --rescue-test --offscreen --mute --size 1280x720` and again with `--low --size 1024x576`. Each agreed with 45 native views and actor positions. See ue-high.log, ue-low.log and Unreal.png. After `npm --prefix web run build` and the existing chunk warning, served web/dist on loopback 4198. In web ran `BASE=http://127.0.0.1:4198 ART=../artifacts/suit-v3/rescue node test/rescue.mjs`. All four browser configurations passed 45 views and 21 commands. Compared compare-game.jpg, fitted-15.jpg, the deck view and both Unreal frame 44 captures. No timing, night, standalone or physical Windows test.
+- Rendered the full body with `blender/suit_study.py` and the settings in the review. The initial camera was sideways in the suit frame. Corrected the up vector, deck edge, tread shape, sleeve lines and helmet coverage. Local studio output is separate from the web and Unreal captures. Verified Sitara-study.mp4 with ffprobe at 720 × 900, 24 fps, 96 frames. Inspected the first, middle and last frames. The 1728 × 2160 still and clip stay outside Git.
+
 ## 2026-12-27 · M2 · Recovery crew and receiving deck revision 2
 
 [Visual review and measurements](documentation/m2-transfer.md#receiving-deck-revision-2). Rebuilt the seated figures, two attendants, carriages and platform details. Fitted the original gear around a CC0 neutral head subset. Kept the simulation and tested clearance thresholds unchanged. Training analogy only. Face and hand poses are fixed and the materials still need work.

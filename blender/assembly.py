@@ -41,7 +41,8 @@ def export(out, name, parts, manifest, register=True):
     path = out / name
     bpy.context.view_layer.update()
     bpy.ops.export_scene.gltf(filepath=str(path),export_format="GLB",use_selection=True,
-                              export_yup=True, export_extras=True,export_animations=False)
+                              export_yup=True, export_extras=True,export_animations=False,
+                              export_vertex_color="ACTIVE")
     manifest["files"][name] = hashlib.sha256(path.read_bytes()).hexdigest()
 
 def review(dest):

@@ -16,7 +16,8 @@ for stem in ['vehicle','vehicle-low','pad','pad-low','rig','recovery','recovery-
         return data
 
     magic,version,n,count=read('4sIII')
-    assert magic==b'STRM' and version==2 and n>=1
+    assert magic==b'STRM' and version==(3 if stem.startswith('recovery') else 2) and n>=1
+    baked=set()
     def label():
         return read(f"{read('H')[0]}s")[0].decode()
     anchors={}
@@ -62,6 +63,14 @@ for stem in ['vehicle','vehicle-low','pad','pad-low','rig','recovery','recovery-
         part,surface,mat=[label() for i in range(3)]
         x,y,z,*rest,size,ni=read('3f6fII')
         points=[read('6f') for i in range(size)]
+        if version==3:
+            shade=read('B')[0]
+            assert shade in (0,1)
+            if shade:
+                values=read(f'{size}B')
+                assert min(values)>=65
+                if min(values)<210 and max(values)>230:
+                    baked.add((part,surface))
         idx=read(f'{ni}I')
         assert max(idx)<size and ni%3==0
         bounds.setdefault(part,[]).extend((x+a,y+b,z+c) for a,b,c,*_ in points)
@@ -77,6 +86,9 @@ for stem in ['vehicle','vehicle-low','pad','pad-low','rig','recovery','recovery-
         assert abs(max(z for x,y,z in bounds['CM'])-3970)<.005
         assert abs(min(z for x,y,z in bounds['CM'])-3670)<.005
     if stem.startswith('recovery'):
+        for i in range(1,4):
+            for part,layer in [('Suit','torso'),('Suit','sleeve'),('Boot','leg'),('Thigh','lap')]:
+                assert ('REC.'+part+str(i),layer) in baked,(i,part,layer)
         check_anchor('REC.Boat.eye',(0.,0.,48.))
         assert set(bounds)>={'REC.Boat','REC.Diver','REC.Swimmer','REC.Ship','REC.Gate','REC.Bed'}
         check_anchor('REC.Ship.sill',(0.,0.,-165.))

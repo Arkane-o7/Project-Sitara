@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Pressure suits have gathered knees, shaped boot treads, webbing, functional-looking cuff and service fittings, and baked shading on the fabric. The [standing study](documentation/m2-transfer.md#standing-model-study) uses a separate reflective shield for visual review. Refresh both recovery packets and the Unreal module together.
+
 - The recovery team now wears deck helmets and flotation vests. The three seated crew have visible faces, communications caps, folded suits and separate glove poses. The receiving platform has a work light, chair fittings and access panels. See the [visual review](documentation/m2-transfer.md#receiving-deck-revision-2).
 
 - Keep the last two live recordings and four earlier decisions across restarts on Mac and in the browser. Find them with J on Earth. Manual recordings remain separate. [Review](documentation/m2-checkpoints.md).

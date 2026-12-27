@@ -41,6 +41,31 @@ Both tiers passed all six orders at 20 Hz. An early finger hit the panel and an 
 
 The complete recovery pack now contains 270,012 triangles in 491 sections on High and 94,176 in 410 on Low. File sizes are about 7.1 and 3.1 MiB. The increase over revision 1 needs profiling on the intended hardware. The Mac tests check behaviour and appearance, without establishing a Windows frame rate.
 
+## Pressure suit revision 3
+
+Checkpoint `feat(crew): model pressure garment folds and carry fabric shading into Unreal`. Compare the browser survey 14 from `557dd04` with the current one at identical scale. Local pair in `artifacts/suit-v3/compare-game.jpg`. The original rigid knee pads, round harness cords and block soles are now gathered knee panels, flat webbing with metal keepers and rounded tread. The forearms carry a recessed dial and mirror. The [garment evidence](../research/recovery.md) covers these estimates and the visual benchmark.
+
+The near shot now shows shadows under buckles and across the compressed sleeves. The side view shows separate thigh flap fasteners, eyelets and the boot edge. The smaller deck view benefits most from better contrast at the elbows, wrists and waist. On Low, the coarse leg folds and simpler lacing remain visible. Garments still move as rigid segments. Seams along the arms can separate slightly from folds. Neither facial animation nor active handling by the attendants is included.
+
+Both tiers and all six orders pass the same geometry sweep. Minimum sampled clearance to the hatch is 36.66 mm. There were no sampled rack hits. The team, neighbouring passenger or rolling back and wall minima are 56.45, 20.56 and 619.63 mm respectively. The rounded welt reduces clearance to the adjacent occupant compared with revision 2. Seat contact spans −2.23 to −0.21 mm and the soles −1.25 to +1.04 mm.
+
+High now has 349,824 triangles over 527 sections in the full recovery pack. Low has 104,472 over 431. In Blender, each segment samples a fixed 20-ray hemisphere with 45 mm falloff. The result travels in glTF COLOR_0. In the recovery STRM version 3 only, just after each section's vertices, a byte marks whether one grayscale byte per vertex follows. Unreal uses these weights with the matte fabric material and keeps the metallic fittings on their hardware shader. The loader also accepts version 2. Rebuild both the packets and desktop client together. The live solver and recording version are unchanged.
+
+### Standing model study
+
+This is a separate Blender inspection of the same garment geometry. The relaxed grip, stance, closed reflective shield, studio lighting and fine yarn bump are exclusive to this view. There is no in-game visor switch. The full figure occupies about 350 pixels at the supplied reference scale. The harness, cuffs, lower leg openings and reflective helmet are readable at that size. The different garment and pose preclude a meaningful dimensional residual. The sleeves still show regular band spacing and cloth bunching is modelled by hand.
+
+From the repository root, with Blender 5.1 and ffmpeg available, run the following. Adjust the Blender path as needed.
+
+```sh
+D=artifacts/suit-v3
+mkdir -p "$D/studio"
+BLENDER=/Applications/Blender.app/Contents/MacOS/Blender
+"$BLENDER" -b --factory-startup --python-exit-code 1 --python blender/suit_study.py -- "$D/Sitara-study.png" 2160 24
+"$BLENDER" -b --factory-startup --python-exit-code 1 --python blender/suit_study.py -- "$D/studio/look.png" 900 5 96
+ffmpeg -framerate 24 -i "$D/studio/look-%04d.png" -c:v libx264 -pix_fmt yuv420p -crf 16 -movflags +faststart "$D/Sitara-study.mp4"
+```
+
 ## Repeat
 
 Start with the [ship build](m2-ship-view.md), using the new well pack and both rebuilt pilots. Run these in the project checkout. The geometry sweeps use NumPy and SciPy.
