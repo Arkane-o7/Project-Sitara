@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Follow either departing booster from the cryogenic stage or ride on the booster, with live altitude, speed, range and opening rate. Return automatically at the surface. [Review](documentation/m1-track.md).
+
 - Operate the director and vehicle desks in the browser. Check a 60-second history and delayed signals, authorize and hold a launch, and recover a partial poll on reload. [Review](documentation/m1-control-web.md).
 
 - Take the director or vehicle desk on Mac, call for readiness, inhibit launch, compare delayed signals with the live camera and resume or scrub. A frozen plot leaves the mission running. [Review](documentation/m1-control.md).

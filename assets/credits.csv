@@ -1,6 +1,6 @@
 asset_id,revision,description,source_url_or_recipe,creator,license_or_permission,terms_url,reviewed_on,modifications,attribution,allowed_targets,review_status
 CAL,1,Scale and orientation rig,blender/assembly.py,Sitara,Original project work,,2026-12-27,Procedural metre rig,Sitara,All,authored
-LV,5,HLVM3 rehearsal including HS LC CY ES SM CM,blender/vehicle.py,Sitara,Original project work,,2026-12-27,Estimated slanted crowns and plain markings with G29–31 capsule and illustrative cabin in blender/cabin.py,Sitara,All,development
+LV,6,HLVM3 rehearsal including HS LC CY ES SM CM,blender/vehicle.py,Sitara,Original project work,,2026-12-27,Estimated slanted crowns and plain markings with G29–31 capsule and illustrative cabin in blender/cabin.py and optional optics constrained in part by G17 and G38,Sitara,All,development
 SLP,6,Access tower and mount,blender/pad.py,Sitara,Original project work,,2026-12-27,Original G26 early pad proxy with estimated G15 positions and G27 arm with illustrative lift mechanism and revised running clearances,Sitara,All,development
 MOUNT,2,Suppression manifolds and deck ducts,blender/suppression.py,Sitara,Original project work,,2026-12-27,Estimated geometry and counts after G17 and G38. Hidden routes illustrative,Sitara,All,development
 FX.mist,1,Optical depth and lighting atlas,tools/mist.cpp,Sitara,Original project work,,2026-12-27,Integrated 3D noise and analytic masks for the shared plume renderer,Sitara,All,development

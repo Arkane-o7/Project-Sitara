@@ -67,7 +67,11 @@
    <select id="camera" aria-label="Camera">
     <option value="director">Director</option><option value="chase">Chase</option>
     <option value="tower">Tower</option><option value="remote">Remote</option>
-    <option value="booster">Booster</option><option value="onboard">Onboard</option>
+    <option value="onboard">Onboard</option>
+    <optgroup label="Virtual mounts · Y">
+     <option value="west">West crown</option><option value="east">East crown</option>
+     <option value="booster">West booster</option><option value="eastBooster">East booster</option>
+    </optgroup>
     <option value="map">Orbit map</option>
     <option value="table">Launch table · J</option>
     <option value="bridge">Crew bridge · G</option>
@@ -174,7 +178,7 @@
    <h2 id="partHeading"></h2>
    <div id="telemetryPart"></div>
    <p id="purpose"></p>
-   <p class="estimate">G1-based rehearsal · Layout and wall thickness estimated</p>
+   <p id="partEstimate" class="estimate">G1-based rehearsal · Layout and wall thickness estimated</p>
    <div id="evidencePart"></div>
   </section>
   <section id="bench" aria-label="Engineering controls">

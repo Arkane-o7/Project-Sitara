@@ -83,6 +83,7 @@ void ASitaraMode::StartPlay()
     PC->SetInputMode(FInputModeGameOnly());
     bLow=FParse::Param(FCommandLine::Get(),TEXT("SitaraLow"));
     bStudyProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraInspectTest"));
+    bTrackProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraTrackTest"));
     bDeskProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraControlTest"));
     bSoundProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraSoundTest"));
     bLaunchProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraLaunchTest"));
@@ -96,7 +97,8 @@ void ASitaraMode::StartPlay()
     Session=si_open(SI_ABI,sitara::data::scenario,sitara::data::revision,sitara::data::checksum,
                     sitara::data::seed,1,SI_CAP_TRAJECTORY|SI_CAP_REPLAY);
     if (!Session || !LoadPack(TEXT("rig")) || !LoadPack(bLow?TEXT("vehicle-low"):TEXT("vehicle"))
-                 || !LoadPack(bLow?TEXT("pad-low"):TEXT("pad")) || !Sockets.Contains(TEXT("CAL.socket")))
+                 || !LoadPack(bLow?TEXT("pad-low"):TEXT("pad")) || !Sockets.Contains(TEXT("CAL.socket"))
+                 || !Sockets.Contains(TEXT("CY.eastEye")) || !Sockets.Contains(TEXT("HS.1.rearLook")))
     {
         Feedback=TEXT("Missing or incompatible flight data. Run tools/desktop_data.py and rebuild.");
         UE_LOG(LogTemp,Error,TEXT("SITARA %s"),*Feedback);
@@ -282,7 +284,7 @@ void ASitaraMode::Present()
     FVector Eye=Aim+OrbitFrame.RotateVector(FRotator(FMath::Clamp(Elevation+Rise*31.,-84.,84.),
         Azimuth,0).Vector())*Distance*Zoom;
     double Fov=53;
-    if (View>=3 && State->GetNumberField(TEXT("met"))>60.) View=0;
+    if (View>=3 && View<=6 && State->GetNumberField(TEXT("met"))>60.) View=0;
     if (bShowRig) {
         Aim=FVector(80,45,146);
         Eye=Aim+FRotator(15,Azimuth-30,0).Vector()*700.*Zoom;
@@ -314,7 +316,7 @@ void ASitaraMode::Present()
         Aim=Eye+((Aim-Eye).Rotation()+FRotator(ServiceTilt,ServiceAzimuth,0)).Vector()*500.;
         Fov=FMath::Clamp(43.361*ServiceZoom,12.,100.);
     }
-    else if (View>=3) {
+    else if (View>=3 && View<=5) {
         // Virtual fixed cameras in the local ENU frame. Keep free orbit independent.
         static const FVector Eyes[]={{-8.1,2.9,41.24},{-11.31,4.2,33.8},{-9.35,6.28,3.68}};
         static const FVector Targets[]={{1.4,5.55,38.63},{-1.81,5.74,30.72},{-3.92,2.96,1.87}};
@@ -340,6 +342,10 @@ void ASitaraMode::Present()
         Horizon=FVector::UpVector;
     }
     else if (bInCabin && !bShowRig) Cockpit(Eye,Aim,Horizon,Fov);
+    else if (FlightView()) {
+        FlightCamera(Eye,Aim,Horizon,Fov);
+        if (!FlightView()) Horizon=Radial;
+    }
     const FVector Center=Cm(SiteInv.RotateVector(-Position));
     const FVector Sun=Cm(SiteInv.RotateVector(Vec(State,TEXT("sun")))).GetSafeNormal();
     if (bSurvey) SurveyCamera(ProbeFrame/40,Center,Sun,Pad,Eye,Aim,Horizon,Fov);
@@ -370,10 +376,12 @@ void ASitaraMode::Input(float Seconds)
         bInCabin=false;
         bOnFoot=false;
     }
+    if (!bOnFoot && !bInCabin && (PC->WasInputKeyJustPressed(EKeys::Y) ||
+        PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Left))) CycleFlight();
     if (!bOnFoot && !bInCabin && PC->WasInputKeyJustPressed(EKeys::G)
         && State->GetNumberField(TEXT("met"))<=60.) {
         bShowRig=false;
-        View=View<3?3:View>=5?0:View+1;
+        View=View<3 || View>=6?3:View>=5?0:View+1;
         ServiceAzimuth=ServiceTilt=0;
         ServiceZoom=1;
     }
@@ -404,6 +412,14 @@ void ASitaraMode::Input(float Seconds)
     CabinInput(PC,Seconds);
     WalkInput(PC,Seconds);
     if ((bOnFoot || bInCabin) && !bShowRig) return;
+    if (FlightView()) {
+        if (PC->WasInputKeyJustPressed(EKeys::Home)) FlightZoom=1.;
+        if (PC->WasInputKeyJustPressed(EKeys::MouseScrollUp) || PC->WasInputKeyJustPressed(EKeys::Equals))
+            FlightZoom=FMath::Max(.52,FlightZoom*.9);
+        if (PC->WasInputKeyJustPressed(EKeys::MouseScrollDown) || PC->WasInputKeyJustPressed(EKeys::Hyphen))
+            FlightZoom=FMath::Min(1.5,FlightZoom/.9);
+        return;
+    }
     const bool Service=ServiceView()!=0;
     double& Yaw=Service?ServiceAzimuth:Azimuth;
     double& Tilt=Service?ServiceTilt:Elevation;
@@ -428,6 +444,7 @@ void ASitaraMode::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     if (!Session || !State) return;
+    if (bTrackProof) { ExerciseTrack(); return; }
     if (bSoundProof) { SoundProof(); return; }
     if (bLaunchProof) { LaunchProof(); return; }
     if (bProbe) { Probe(); return; }

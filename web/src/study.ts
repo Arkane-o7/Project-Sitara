@@ -204,6 +204,8 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
       }))
     }
     layer.value=pose.layer
+    nodeText('#partEstimate',pose.layer==='optics'?'Illustrative camera positions, lenses and housings':
+      'G1-based rehearsal · Layout and wall thickness estimated')
   }
   for(const id of ids){
     const button=document.createElement('button')

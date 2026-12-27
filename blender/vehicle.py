@@ -1,6 +1,7 @@
 """Original HLVM3 rehearsal. See research/geometry.md for evidence limits."""
 from math import pi, sin, cos, tau
 from geometry import Part, polar
+from mathutils import Vector
 
 from paint import letters
 from cabin import crew,cover
@@ -47,6 +48,20 @@ def strakes(p, x, r, bottom, top, count):
 def chequers(p,x,r,z,count,h):
     for i in range(0,count,2):
         p.band("carbon",z,r,h,x,n=5,arc=(tau*i/count,tau*(i+1)/count),depth=.008)
+
+def lens(p, name, origin, direction, bracket, size):
+    # Camera positions and exterior cases are illustrative. G38/G17 constrain
+    # the downward field by the apparent size and offset of the HS200 crown.
+    eye, axis = Vector(origin), Vector(direction)
+    p.socket(name+"Eye", eye)
+    p.socket(name+"Look", eye+axis)
+    p.socket(name+"Up", eye+Vector((0,1,0)))
+    axis.normalize()
+    p.box("ceramic",bracket,size,layer="optics")
+    p.rod("alloy",eye-.114*axis,eye-.042*axis,.059,.054,layer="optics")
+    p.rod("rubber",eye-.043*axis,eye-.017*axis,.054,layer="optics")
+    p.rod("glass",eye-.018*axis,eye-.012*axis,.041,layer="optics")
+
 
 def booster(sign, detail):
     # Cylinder size follows G12 as a proxy. Shoulder, taper, offsets and skirt are estimates.
@@ -114,7 +129,7 @@ def booster(sign, detail):
         letters(p,x,a,17.61,["भा","र","त"] if side*sign<0 else ["इ","स","रो"],.625,1.057)
     receivers(p)
     p.socket("nozzle",(x,0,0))
-    p.socket("camera",(x+sign*1.80,0,21))
+    lens(p,"rear",(x,-1.82,21.65),(-sign*.28,.075,1),(x,-1.725,21.50),(.18,.34,.143))
     return p
 
 def liquid(detail):
@@ -160,7 +175,7 @@ def liquid(detail):
     return p
 
 def upper(detail):
-    p = Part("CY","C32-G · Cryogenic stage",(0,0,23.51),["G01","G05","G13","G15"],detail)
+    p = Part("CY","C32-G · Cryogenic stage",(0,0,23.51),["G01","G05","G13","G15","G17","G38"],detail)
     p.band("frost",23.51,2,10.49,depth=.058,layer="shell")
     engine(p,0,21.47,1.28)
     tank(p,24.1,27.17,1.86,"alloy")
@@ -187,6 +202,9 @@ def upper(detail):
         p.rod("black",polar(a,2.308,31.51),polar(a,2.32,31.51),.064,n=12)
     p.socket("vent",polar(1.99,2.32,31.51))
     p.socket("nozzle",(0,0,21.47))
+    for sign, side in ((-1,"west"),(1,"east")):
+        lens(p,side,(sign*2.14,.06,30.60),(sign*.2,-.166,-1),
+             (sign*2.08,.06,30.75),(.22,.166,.14))
     return p
 
 def service(detail):

@@ -1,4 +1,4 @@
-import type {Snapshot,FlightEvent,Command} from './pilot'
+import type {Snapshot,FlightEvent,Command,FlightPart} from './pilot'
 const fixed=(n:number,d=1)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})
 const labels:Record<string,string>={
   'vehicle-reviewed':'Vehicle reviewed','vehicle-no-go':'Vehicle · NO GO','count-scrubbed':'Launch scrubbed',
@@ -60,12 +60,26 @@ export function task(f:Snapshot):[string,string,string?,Command?]{
     default:return ['','']
   }
 }
-export function instruments(f:Snapshot,globe:boolean) {
+export function separation(f:Snapshot,body?:FlightPart) {
+  if(!body || body.attached || body.landed!==null)return null
+  const dr=body.r.map((x,i)=>x-f.r[i])
+  const distance=Math.hypot(...dr)
+  const change=dr.reduce((s,x,i)=>s+x*(body.v[i]-f.v[i]),0)
+  return [Math.hypot(...body.r)-f.radius,Math.hypot(...body.v),distance,distance?change/distance:0]
+}
+export function instruments(f:Snapshot,globe:boolean,detached:number[]|null) {
   const channels=[
-    [f.releaseTick===null?'Altitude · sphere':'Altitude · sphere',f.altitude<1000?fixed(f.altitude):fixed(f.altitude/1000,2),f.altitude<1000?'m':'km'],
+    ['Altitude · sphere',f.altitude<1000?fixed(f.altitude):fixed(f.altitude/1000,2),f.altitude<1000?'m':'km'],
     ['Speed · inertial',fixed(f.speed),'m/s']
   ]
-  if(globe || ['transfer','qualifying','orbit','circularizing','failed'].includes(f.phase)){
+  if(detached){
+    const [height,speed,range,rate]=detached
+    channels.splice(0,2,
+      ['Altitude · sphere',fixed(height/1000,3),'km'],
+      ['Speed · inertial',fixed(speed),'m/s'],
+      ['Stack range',range<1000?fixed(range):fixed(range/1000,3),range<1000?'m':'km'],
+      ['Range rate',(rate>0?'+':'')+fixed(rate),'m/s'])
+  }else if(globe || ['transfer','qualifying','orbit','circularizing','failed'].includes(f.phase)){
     channels.push(['Perigee',fixed(f.perigee/1000),'km'],['Apogee',f.apogee===null?'—':fixed(f.apogee/1000),'km'],
       ['Inclination',f.inclination===null?'—':fixed(f.inclination*180/Math.PI,2),'°'],
       ['Period',!f.period||f.intersects?'—':fixed(f.period/60,2),'min'])

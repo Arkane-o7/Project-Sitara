@@ -108,7 +108,7 @@ void ASitaraHUD::DrawHUD()
         Line(R+96,160,FString::Printf(TEXT("%.1f kg"),Focus.Store),White);
         Line(R+96,184,FString::Printf(TEXT("%.2f kg/s"),Focus.Flow),White);
         Line(R,220,TEXT("G1-based rehearsal"),Amber);
-        Line(R,243,TEXT("Estimated layout and gauges"),Mist,.96);
+        Line(R,243,Study.LayerName()==TEXT("optics")?TEXT("Illustrative camera housings"):TEXT("Estimated layout and gauges"),Mist,.96);
         Line(R,276,TEXT("Geometry references"),White);
         Line(R,300,Focus.Evidence,Mist,.92);
         if (Pose.Index && Pose.Mode!=4) {
@@ -154,8 +154,10 @@ void ASitaraHUD::DrawHUD()
         Line(35,H-48,TEXT("Arrows or right drag  Orbit     Wheel or +/-  Zoom     Middle drag  Pan     Space  Pause     Tab  Hide instruments"),Mist);
         return;
     }
-    const bool Orbit=Data && !Mode->bShowRig && Data->GetBoolField(TEXT("bound"))
-        && !Data->HasTypedField<EJson::Null>(TEXT("releaseTick"));
+    double HeightM=0,Speed=0,Range=0,RangeRate=0;
+    const bool Detached=Mode->DetachedReadings(HeightM,Speed,Range,RangeRate);
+    const bool Orbit=Data && !Detached && !Mode->bShowRig && Data->GetBoolField(TEXT("bound"))
+        && !Data->GetBoolField(TEXT("intersects")) && !Data->HasTypedField<EJson::Null>(TEXT("releaseTick"));
     const bool Seated=Mode->bInCabin && !Mode->bShowRig && Data;
     const bool ManualClearance=Data && Data->GetObjectField(TEXT("range"))->GetBoolField(TEXT("manual"));
     if (Seated) {
@@ -210,7 +212,7 @@ void ASitaraHUD::DrawHUD()
     };
     const TCHAR* Titles[]={TEXT("S I T A R A     /     GAGANYAAN"),TEXT("VIRTUAL    /    CREW BRIDGE"),
         TEXT("VIRTUAL    /    CRYO ARM"),TEXT("VIRTUAL    /    GROUND LEADS"),TEXT("VIRTUAL    /    LAUNCH TABLE")};
-    Text(30,Mode->bCatchingUp?TEXT("CLOCK CATCHING UP"):Titles[Mode->ServiceView()],Amber,1.15f);
+    Text(30,Mode->bCatchingUp?TEXT("CLOCK CATCHING UP"):Mode->FlightView()?Mode->FlightLabel():FString(Titles[Mode->ServiceView()]),Amber,1.15f);
     if (!Data) { Text(74,Mode->Feedback,White); return; }
     if (Mode->bOnFoot && !Mode->bShowRig) {
         const auto Access=Data->GetObjectField(TEXT("access"));
@@ -244,19 +246,29 @@ void ASitaraHUD::DrawHUD()
     const bool Hold=Data->GetBoolField(TEXT("hold"));
     Text(62,FString::Printf(TEXT("T%+.2f s    %s    %.2fx    %s"),Time,*Phase,Data->GetNumberField(TEXT("rate")),
          Data->GetBoolField(TEXT("paused")) ? TEXT("PAUSE") : (Hold ? TEXT("HOLD") : TEXT(""))),White);
-    Text(110,FString::Printf(TEXT("ALT     %8.3f km   sphere"),Data->GetNumberField(TEXT("altitude"))/1000),White);
-    Text(135,FString::Printf(TEXT("VEL     %8.1f m/s   inertial"),Data->GetNumberField(TEXT("speed"))),White);
-    Text(160,FString::Printf(TEXT("MASS  %8.0f kg"),Data->GetNumberField(TEXT("mass"))),White);
-    Text(185,FString::Printf(TEXT("Q         %8.2f kPa"),Data->GetNumberField(TEXT("dynamic"))/1000),White);
-    if (Mode->bShowRig) Text(225,TEXT("CAL 01    /    1 m gauge"),Amber);
-    else if (Phase==TEXT("COUNTDOWN")) {
-        Text(225,FString::Printf(TEXT("Crew arm   %d%%     Services   %d%%"),
-            int(Data->GetNumberField(TEXT("arm"))*100.),int(Data->GetNumberField(TEXT("umbilical"))*100.)),Amber);
+    if (Detached) {
+        Text(110,FString::Printf(TEXT("ALT     %8.3f km   sphere"),HeightM/1000.),White);
+        Text(135,FString::Printf(TEXT("VEL     %8.1f m/s   inertial"),Speed),White);
+        Text(160,Range<1000.?FString::Printf(TEXT("Stack range     %.1f m"),Range):
+            FString::Printf(TEXT("Stack range     %.3f km"),Range/1000.),Amber);
+        Text(185,FString::Printf(TEXT("Range rate     %+.1f m/s"),RangeRate),White);
     }
-    else if (Orbit) {
-        Text(225,FString::Printf(TEXT("Pe %.1f    Ap %.1f km"),Data->GetNumberField(TEXT("perigee"))/1000,
-              Data->GetNumberField(TEXT("apogee"))/1000),Amber);
-        Text(250,FString::Printf(TEXT("Quiet coast   %.4f turns"),Data->GetNumberField(TEXT("turns"))),White);
+    else {
+        Text(110,FString::Printf(TEXT("ALT     %8.3f km   sphere"),Data->GetNumberField(TEXT("altitude"))/1000),White);
+        Text(135,FString::Printf(TEXT("VEL     %8.1f m/s   inertial"),Data->GetNumberField(TEXT("speed"))),White);
+        Text(160,FString::Printf(TEXT("MASS  %8.0f kg"),Data->GetNumberField(TEXT("mass"))),White);
+        Text(185,FString::Printf(TEXT("Q         %8.2f kPa"),Data->GetNumberField(TEXT("dynamic"))/1000),White);
+        if (Mode->bShowRig) Text(225,TEXT("CAL 01    /    1 m gauge"),Amber);
+        else if (Phase==TEXT("COUNTDOWN")) {
+            Text(225,FString::Printf(TEXT("Crew arm   %d%%     Services   %d%%"),
+                int(Data->GetNumberField(TEXT("arm"))*100.),int(Data->GetNumberField(TEXT("umbilical"))*100.)),Amber);
+        }
+        else if (Orbit) {
+            Text(225,FString::Printf(TEXT("Pe %.1f    Ap %.1f km"),Data->GetNumberField(TEXT("perigee"))/1000,
+                  Data->GetNumberField(TEXT("apogee"))/1000),Amber);
+            if (Data->HasTypedField<EJson::Null>(TEXT("quietTick"))) Text(250,TEXT("Osculating orbit"),White);
+            else Text(250,FString::Printf(TEXT("Quiet coast   %.4f turns"),Data->GetNumberField(TEXT("turns"))),White);
+        }
     }
     FString Next=TEXT("Enter  Start countdown     K  Mission control");
     if (!Data->GetBoolField(TEXT("boarded"))) Next=TEXT("V  Walk the pad     Enter  Board and secure crew     K  Mission control");
@@ -267,9 +279,11 @@ void ASitaraHUD::DrawHUD()
     else if (Phase!=TEXT("PAD")) Next=Phase==TEXT("ORBIT")?TEXT("Orbit verified"):TEXT("Automatic flight");
     if (ManualClearance && (Hold || (Phase==TEXT("PAD") && Data->GetBoolField(TEXT("checked")))))
         Next=TEXT("K  Flight director must clear the count");
+    if (Mode->FlightView()) Next=TEXT("Virtual mount    /    Y  Next lens     +/-  Zoom     Home  Reset     C  Return to crew");
+    if (Mode->TrackEnded()) Next=TEXT("Camera reached the surface    /    Following the crew");
     const bool Error=!Mode->Feedback.IsEmpty();
     Text(Canvas->SizeY/Scale-80,Error?Mode->Feedback:Next,Error?Amber:White,1.18f);
     Text(Canvas->SizeY/Scale-49,Time<=60.?
-        TEXT("Space  Pause     1 2 3  Rate     C  Camera     G  Services     J  Table     X  Cockpit     I  Inspect     R  Rig     Tab  HUD"):
-        TEXT("Space  Pause     1 2 3  Rate     C  Camera     X  Cockpit     I  Inspect     R  Rig     Tab  HUD"),White);
+        TEXT("Space  Pause     1 2 3  Rate     C  View     Y  Flight     G  Arms     J  Table     X  Cockpit     I  Inspect     R  Rig     Tab  HUD"):
+        TEXT("Space  Pause     1 2 3  Rate     C  Camera     Y  Flight views     X  Cockpit     I  Inspect     R  Rig     Tab  HUD"),White);
 }

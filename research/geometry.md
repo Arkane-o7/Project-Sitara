@@ -65,3 +65,15 @@ The pressure vessel is a crewed reconstruction. G31 identifies the [TV-D1 abort 
 | SM | Upper flange to shield adapter 36.684 to 36.748 | Estimated contact only. G08 confirms a physical interface, without establishing these dimensions or the remainder of the service module |
 
 The [new comparison](../documentation/m1-capsule.md) supersedes earlier hatch, nose, seat and shield assumptions. Rear image residuals remain above target. Revisit the collar, rear fittings, windows, door motion, livery and occupancy as better evidence appears.
+
+## LV v6 · Onboard optics
+
+Axes below refer to the vertical assembly, in metres east, north and up from the nominal launch datum. These are **illustrative virtual camera housings** on the G1-based crew rehearsal. No specific flight-qualified camera, assigned pitch-plane sign, case drawing or reusable CAD was established. The earlier structural evidence G05, G12, G15 and G16 constrains the available clearance. G53 describes nose and base separation rockets on the older LVM3-X. The films do not establish the same hardware or force history on a crewed flight.
+
+| Carrier | Pupil and sight line | Evidence and uncertainty |
+| --- | --- | --- |
+| CY | (±2.140, 0.060, 30.600), axis proportional to (±0.200, −0.166, −1), 46° vertical | Apparent crown height and projected centre in the left view of [G38](https://www.isro.gov.in/Chandrayaan3_onboard_video.html). Offset and FOV trade off. Reflections and the second camera do not resolve the depth. Reconstructed mirror pair deliberately excludes the source's asymmetric right crop. |
+| HS.1, HS.2 | (±3.920, −1.820, 21.650), axis proportional to (∓0.280, 0.075, 1), 66° vertical | Original reverse angle selected to clear the nearer shoulder. Neither installation nor orientation measured. |
+| Cases | 82 mm exposed lens diameter, 12 mm behind optical origin, shoulder plate to shell | Original simple geometry. No separately verified mass or material properties. |
+
+See [comparisons and residuals](../documentation/m1-track.md) against the later [G39](https://www.isro.gov.in/Mission_LVM3M5_CMS03_Liftoff_onboard_video.html) and [G17](https://www.isro.gov.in/ISRO_EN/Mission_LVM3M6_Liftoff_video.html) films. These are engineering analogues from conventional launchers. Do not change the nominal HS200 diameter to fit the display crop.

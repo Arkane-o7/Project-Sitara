@@ -48,6 +48,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     landscape.add(m.pad,site)
     landscape.add(...lamps)
     cameras.tower.copy(local(m.parts.get('SLP')!.sockets.towerCam))
+    cameras.parts=m.parts
     cameras.sockets=m.parts.get('CM')!.sockets
     // Preserve an untouched, shallow-buffer copy before adding dynamic instruments.
     const blueprint={ship:m.ship.clone(true),parts:m.parts}
@@ -118,7 +119,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const sunElevation=map.position.clone().normalize().dot(localSun)
     const daylight=T.MathUtils.smoothstep(sunElevation,-.16,.17)
     const groundLight=1-T.MathUtils.smoothstep(f.altitude,100,480)
-    const air=1-T.MathUtils.smoothstep(f.altitude,2500,60000)
+    const air=1-T.MathUtils.smoothstep(height,2500,60000)
     ambient.intensity=.16+air*(.87+daylight*.85)+groundLight*.41
     sun.position.copy(localSun).multiplyScalar(100)
     sun.intensity=f.sunlit ? 3.45 : 0

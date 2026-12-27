@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M1 · Keep each separation camera on its stage
+
+Q02, Q03, Q09, Q11, Q14, Q15, Q18, Q25, Q30, Q32, Q34, Q37, Q40. Y changes among four virtual mounts. C returns. `python3 tools/assets.py` validated sight lines. `python3 tools/desktop.py --track` and `--low --track` passed 31 frames each and four detached readings. `node test/track.mjs` passed on both transports, WebGPU, WebGL 2 Low and touch emulation. `python3 tools/compare_mount.py` reported M4, M5 and M6 film residuals above target. See `artifacts/track` and `artifacts/ue/track*`. [Verification](documentation/m1-track.md).
+
 ## 2026-12-27 · M1 · Control the launch by keyboard or touch
 
 Q03, Q05, Q09, Q16, Q20, Q23, Q24, Q30, Q36, Q40. Choose Mission control on the browser flight page. `node test/control.mjs` matched 17 Mac samples for both runtime transports on three Chrome profiles. Restored and scrubbed a held save. `control-fit.mjs` passed 11 sizes. `control-live.mjs` reloaded a paused partial poll. Screens and samples in `artifacts/control/`. Real phone and low-end machines remain untested. [Verification](documentation/m1-control-web.md).

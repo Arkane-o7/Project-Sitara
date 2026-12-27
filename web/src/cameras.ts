@@ -1,7 +1,8 @@
 import * as T from 'three/webgpu'
 import { local } from './assembly'
 import { Frame } from './coordinates'
-import type {V3} from './pilot'
+import type {V3, Snapshot} from './pilot'
+import type {Part} from './assembly'
 
 // Fixed pad viewpoints. The corresponding UE optics use the same horizontal FOV.
 const mounts:Record<string,{eye:V3;aim:V3;fov:number}>={
@@ -11,7 +12,21 @@ const mounts:Record<string,{eye:V3;aim:V3;fov:number}>={
   leads:{eye:[-9.35,6.28,3.68],aim:[-3.92,2.96,1.87],fov:59}
 }
 export const serviceView=(name:string)=>Object.hasOwn(mounts,name)
-export type CameraName='table'|'bridge'|'cryo'|'leads'|'director'|'chase'|'tower'|'remote'|'booster'|'onboard'|'map'|'walk'|'seat'|'left'|'right'
+export type CameraName='table'|'bridge'|'cryo'|'leads'|'director'|'chase'|'tower'|'remote'|FlightView|'onboard'|'map'|'walk'|'seat'|'left'|'right'
+const lenses={
+  west:['CY','west',46],
+  east:['CY','east',46],
+  booster:['HS.1','rear',66],
+  eastBooster:['HS.2','rear',66]
+} as const
+type FlightView=keyof typeof lenses
+export const flightView=(name:string):name is FlightView=>Object.hasOwn(lenses,name)
+export const carrier=(name:FlightView,f:Snapshot)=>f.parts.find(p=>p.id===lenses[name][0])!
+export const signal=(name:FlightView,f:Snapshot)=>carrier(name,f).landed===null
+export function nextFlight(current:CameraName,f:Snapshot):CameraName {
+  const names=Object.keys(lenses) as FlightView[]
+  return names.slice(flightView(current)?names.indexOf(current)+1:0).find(n=>signal(n,f))??'chase'
+}
 const axis=new T.Vector3(0,1,0)
 const ease=(x:number)=>T.MathUtils.smoothstep(x,0,1)
 
@@ -21,6 +36,7 @@ export class Cameras {
   mode:CameraName='director'
   tower=new T.Vector3()
   sockets!:Record<string,V3>
+  parts!:Map<string,Part>
   receiverAspect=0
   yaw=0
   tilt=0
@@ -60,10 +76,11 @@ export class Cameras {
   }
   reset(){this.yaw=0;this.tilt=this.mode==='walk'?-.087:0;this.zoom=1}
   move(dx:number,dy:number) {
+    if(flightView(this.mode))return
     this.yaw+=dx*.005
     this.tilt=T.MathUtils.clamp(this.tilt+dy*.005,-1.36,this.mode==='walk'?1.51:1.1)
   }
-  magnify(r:number){this.zoom=T.MathUtils.clamp(this.zoom*r,.52,2.85)}
+  magnify(r:number){this.zoom=T.MathUtils.clamp(this.zoom*r,.52,flightView(this.mode)?1.5:2.85)}
   home(elapsed:number) {
     const c=this.map, portrait=innerWidth<innerHeight
     c.near=.1
@@ -95,6 +112,11 @@ export class Cameras {
     c.up.copy(axis)
     c.lookAt(0,0,0)
     c.updateProjectionMatrix()
+  }
+  optics(){
+    const c=this.camera
+    return {forward:new T.Vector3(0,0,-1).applyQuaternion(c.quaternion).toArray(),
+      upward:axis.clone().applyQuaternion(c.quaternion).toArray(),vertical:c.fov}
   }
   place(frame:Frame) {
     const f=frame.s
@@ -184,16 +206,20 @@ export class Cameras {
         }else c.fov=Math.max(.25,2*Math.atan(span*.73/c.position.distanceTo(aim))*180/Math.PI)
         c.near=10
         break
-      case 'booster':{
-        const booster=f.parts[0]
-        if(booster.landed!==null) return false
-        const mount=new T.Vector3(-2.1,9,.8)
-        const location=booster.attached ? frame.shipPoint(booster.station) : frame.point(booster.r)
-        const orientation=booster.attached?frame.ship:frame.orientation(booster.q)
-        c.position.copy(location).add(mount.applyQuaternion(orientation))
-        aim=location.clone().add(new T.Vector3(0,-11,0).applyQuaternion(orientation))
-        c.up.set(0,0,1).applyQuaternion(orientation)
-        c.fov=68;c.near=.04
+      case 'west':case 'east':case 'booster':case 'eastBooster':{
+        const [id,name,angle]=lenses[this.mode]
+        const body=carrier(this.mode,f)
+        if(body.landed!==null)return false
+        const sockets=this.parts.get(id)!.sockets
+        const point=(key:string)=>{
+          const v=sockets[name+key]
+          if(body.attached)return frame.shipPoint(v)
+          return local(v).sub(local(body.station)).applyQuaternion(frame.orientation(body.q)).add(frame.point(body.r))
+        }
+        c.position.copy(point('Eye'))
+        aim=point('Look')
+        c.up.copy(point('Up')).sub(c.position).normalize()
+        c.fov=angle;c.near=.03
         break
       }
       case 'onboard':
@@ -203,7 +229,7 @@ export class Cameras {
         c.fov=65;c.near=.03
         break
     }
-    const mount=serviceView(this.mode)||['seat','left','right','walk'].includes(this.mode)||this.mode==='booster' || this.mode==='onboard' || this.mode==='tower' || this.mode==='remote'
+    const mount=serviceView(this.mode)||['seat','left','right','walk'].includes(this.mode)||flightView(this.mode) || this.mode==='onboard' || this.mode==='tower' || this.mode==='remote'
     const orbit=c.position.clone().sub(aim)
     if(mount) {
       c.lookAt(aim)

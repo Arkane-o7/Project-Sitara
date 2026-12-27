@@ -5,8 +5,8 @@ import type {Study} from './study'
 import {Pilot, type Command} from './pilot'
 import {sound} from './sound'
 import {openWorld} from './world'
-import {type CameraName,serviceView} from './cameras'
-import {instruments,label,task,time} from './telemetry'
+import {type CameraName,serviceView,flightView,carrier,signal,nextFlight} from './cameras'
+import {instruments,separation,label,task,time} from './telemetry'
 import {route,walking} from './walk'
 import {low,selector as $,options,problem,fullscreen} from './platform'
 
@@ -102,6 +102,7 @@ async function start(){
     walkOption.disabled=f.boarded
     for(const item of Array.from(camera.options)){
       if(inside(item.value as CameraName))item.disabled=!f.boarded
+      if(flightView(item.value))item.disabled=!signal(item.value,f)
       if(serviceView(item.value))item.disabled=f.met>60
     }
     hidden(cover,!walkingNow||a.zone!=='hatch'||!!a.door)
@@ -133,8 +134,13 @@ async function start(){
     text('#rateNote',fraction>.35&&!f.paused?'Clock catching up':
       f.requested>f.rate&&!f.paused && f.limit>0?'Limited to '+f.rate+'× · '+f.phase:'')
     const stage=f.releaseTick===null?'Sriharikota':(f.firing&3)?'HS200':(f.attached&4)?'L110-G':(f.attached&8)?'C32-G':'Orbital module'
-    text('#location',turning?'Orbital elements':serviceView(world.cameras.mode)?'Virtual camera':stage)
-    const dl=instruments(f,turning)
+    const mount=flightView(world.cameras.mode)?carrier(world.cameras.mode,f):undefined
+    const detached=separation(f,mount)
+    $('#instruments').classList.toggle('flightLens',!!mount)
+    $('#instruments').classList.toggle('mountedAscent',!!mount && f.phase==='ascent')
+    text('#location',turning?'Orbital elements':mount?(detached?mount.id+' · Detached':'Virtual · '+stage):
+      serviceView(world.cameras.mode)?'Virtual camera':stage)
+    const dl=instruments(f,turning,detached)
     if(current!==dl){$('#channels').innerHTML=dl;current=dl}
     const [title,hint,button,key]=walkingNow?route(f):task(f)
     hidden($('#procedure'),!title||turning)
@@ -165,6 +171,7 @@ async function start(){
     if(inspecting)study?.draw(pilot.state)
     if(!onTitle && !desk.visible() && world.cameras.mode!==camera.value) {
       camera.value=world.cameras.mode
+      refresh()
       notice('Tracking ended at the surface. Following the crew.')
     }
   }
@@ -260,7 +267,7 @@ async function start(){
     paragraph('K switches between your camera and the rehearsal control desk. As director, poll with P and authorize with Enter. Use E for vehicle, N for NO GO and R to review a newer sample. Switch back with D, repeat the poll and use H to release. F holds the graph for the arrow keys. This training station uses an assumed receiver, data delay and wind limit.')
     paragraph('Use I for live inspection. Select a stage or press A/D, then 1–5 to change view. W/S moves the plane, X/Y/Z snaps, F flips it and Shift + arrows tilts it. Press Q to choose a layer, G to filter it and I to return. The mission clock keeps its current setting.')
     paragraph('J looks across the launch table. G cycles three virtual views of the crew bridge, cryogenic arm and ground leads until T+60. The arm sequence, release times and lower cable returns are illustrative. Crew and service arms must both clear before ignition.')
-    paragraph('M mutes the sound. F7 opens the mix and captions. Space pauses the world. H holds or releases the count. C changes cameras. Drag or use the arrow keys to orbit. Use + or − to zoom, Home to reset, L for the log and U to hide or show the display. Escape opens the menu.')
+    paragraph('M mutes the sound. F7 opens the mix and captions. Space pauses the world. H holds or releases the count. C changes cameras. Y cycles the virtual flight mounts. Look down from the cryogenic stage, or ride either booster. These lenses stay fixed to the hardware. Use C to follow the crew again. Drag or use the arrow keys to orbit. Use + or − to zoom, Home to reset, L for the log and U to hide or show the display. Escape opens the menu.')
     paragraph('The clock and flight dynamics run at 20 Hz. Time acceleration slows near critical events. A full engine-off turn with both apsides between 380 and 420 km is required for this rehearsal.')
     paragraph('Earth imagery by NASA Earth Observatory, Reto Stöckli, Robert Simmon and the Black Marble team. Contains modified Copernicus Sentinel data 2026. Cloud patterns and illumination are illustrative. Independent project with no agency endorsement.')
     for (const [path,title] of [['/sources.json','Reference register'],['/credits.csv','Asset credits'],['/three-LICENSE.txt','Three.js license']]){
@@ -378,8 +385,11 @@ async function start(){
       const mode=world.cameras.mode
       setCamera(mode==='bridge'?'cryo':mode==='cryo'?'leads':mode==='leads'?'director':'bridge')
     }
+    else if(key==='y' && !inside(world.cameras.mode) && world.cameras.mode!=='walk')
+      setCamera(nextFlight(world.cameras.mode,pilot.state))
+    else if(key==='c'&&flightView(world.cameras.mode))setCamera('chase')
     else if(key==='c'){
-      const names=cameraNames.filter(n=>!serviceView(n) && (n==='walk'?!pilot.state.boarded:!inside(n)||pilot.state.boarded))
+      const names=cameraNames.filter(n=>!flightView(n) && !serviceView(n) && (n==='walk'?!pilot.state.boarded:!inside(n)||pilot.state.boarded))
       setCamera(names[(names.indexOf(world.cameras.mode)+1)%names.length])
     }
     else if(key==='l')log()
@@ -435,6 +445,8 @@ async function start(){
   window.render_game_to_text=()=>JSON.stringify({
     state:pilot.state,backend:world.backend,driver,mode:onTitle?'title':world.cameras.mode,
     study:inspecting?study?.report():null,plume:options.has("probe")?world.plume():undefined,
+    reading:flightView(world.cameras.mode)?separation(pilot.state,carrier(world.cameras.mode,pilot.state)):null,
+    optics:options.has('probe')?world.cameras.optics():undefined,
     audio:options.has('probe')?audio.report():undefined,
     memory:options.has('probe')?world.renderer.info.memory:undefined,
     basis:'ECI metres with north +Z. Render positions are east, up, south relative to the active mass centre.',

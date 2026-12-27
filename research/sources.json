@@ -781,5 +781,14 @@
     "supports": "Gaganyaan mission control engineering, training and data links.",
     "limit": "Public programme context from indexed passages. No station console specification.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G53",
+    "publisher": "ISRO",
+    "title": "LVM3-X and CARE · separation system · p 2",
+    "url": "https://www.isro.gov.in/media_isro/pdf/LVM3-brochure.pdf#page=2",
+    "supports": "Three motors each on the S200 nose and base, pitch-down separation and forward and aft connections.",
+    "limit": "2014 LVM3-X only. Neither Gaganyaan motor geometry nor force history established.",
+    "reviewed": "2026-12-27"
   }
 ]

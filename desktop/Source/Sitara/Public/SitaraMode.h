@@ -37,7 +37,11 @@ public:
     bool bCatchingUp = false;
     bool bInCabin = false;
     int32 Port = 0;
-    int32 ServiceView() const { return !bShowRig && !bOnFoot && !bInCabin && View>=3 ? View-2 : 0; }
+    int32 ServiceView() const { return !bShowRig && !bOnFoot && !bInCabin && View>=3 && View<=6 ? View-2 : 0; }
+    int32 FlightView() const { return !bShowRig && !bOnFoot && !bInCabin && View>=7 ? View-6 : 0; }
+    FString FlightLabel() const;
+    bool DetachedReadings(double& Height,double& Speed,double& Range,double& Rate) const;
+    bool TrackEnded() const { return FPlatformTime::Seconds()<EndNotice; }
     TSharedPtr<FSitaraStudy> Study;
     bool InStudy() const;
     bool bMuted=false, bCaptions=true, bMixOpen=false;
@@ -112,6 +116,12 @@ private:
     double Heading = 0;
     double Pitch = -5;
     int32 View = 0;
+    bool bTrackProof=false;
+    double EndNotice=0.;
+    double FlightZoom=1.;
+    void FlightCamera(FVector& Eye,FVector& Aim,FVector& Horizon,double& Fov);
+    void CycleFlight();
+    void ExerciseTrack();
     double ServiceAzimuth=0, ServiceTilt=0, ServiceZoom=1;
     int32 ProbeFrame = 0;
     uint32 LastEvent = 0;

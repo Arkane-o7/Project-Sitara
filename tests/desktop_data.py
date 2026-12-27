@@ -27,7 +27,12 @@ for stem in ['vehicle','vehicle-low','pad','pad-low','rig']:
     if stem=='rig':
         check_anchor('CAL.socket',(200,100,300))
     if stem.startswith('vehicle'):
-        check_anchor('HS.1.camera',(0,-180,2100))
+        for i,side,sign in ((1,'west',-1),(2,'east',1)):
+            check_anchor(f'HS.{i}.rearEye',(-182,0,2165))
+            check_anchor(f'HS.{i}.rearLook',(-174.5,-28*sign,2265))
+            check_anchor('CY.'+side+'Eye',(6,214*sign,709))
+            check_anchor('CY.'+side+'Look',(-10.6,234*sign,609))
+            check_anchor('CY.'+side+'Up',(106,214*sign,709))
         check_anchor('HS.2.nozzle',(0,0,0))
         check_anchor('LC.nozzle1',(-89,0,125))
         check_anchor('LC.nozzle2',(89,0,125))

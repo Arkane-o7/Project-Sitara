@@ -6,4 +6,4 @@ Run `python3 tools/desktop.py` for the Mac game. Run `npm --prefix web run previ
 
 ## Now
 
-Continue M1 F. Keep booster cameras with the correct physical parent at separation, provide a deliberate return at loss and compare the two clients with M4, M5 and M6 films. Check the LVM3-X brochure p. 2 for paired groups of three ejection motors, distinguish the G1-based rehearsal. Then proceed to the map, title, save and four demonstrations. See [verification](documentation/m1-control-web.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+M1 F. Correct browser Earth tile and limb seams in the track suite (02, 23 and 24), compare with the desktop planet and SHAR data and check vehicle shadows. Then model the separation pulse and compare departure and plume sequence to G53 and the three films. Continue with orbital map, timeline, title and M1 demonstrations. See [verification](documentation/m1-track.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
