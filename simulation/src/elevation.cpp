@@ -1,3 +1,4 @@
+#include "sitara/scalar.hpp"
 #include "sitara/elevation.hpp"
 #include <algorithm>
 #include <cmath>
@@ -62,7 +63,7 @@ double relief(double lat,double lon) {
     const double east=(lon-80.2304)*108164.,north=(lat-13.7199)*110637.;
     const double d=std::max(std::abs(east),std::abs(north));
     const double h=5.24+(z-5.24)*fade((d-85.)/145.);
-    const double flp=std::hypot((lon-80.235)*108164.,(lat-13.733)*110637.);
+    const double flp=scalar::hypot((lon-80.235)*108164.,(lat-13.733)*110637.);
     return 7.+(h-7.)*fade((flp-65.)/85.);
 }
 }

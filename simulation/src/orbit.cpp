@@ -1,3 +1,4 @@
+#include "sitara/scalar.hpp"
 #include "sitara/orbit.hpp"
 
 namespace sitara {
@@ -16,7 +17,7 @@ Elements elements(State s, double mu, double radius) {
     e.periapsis = h.dot(h)/(mu*(1+e.eccentricity)) - radius;
     e.intersects = e.periapsis <= 0;
     e.planeDefined = h.length() > 1e-10;
-    if (e.planeDefined) e.inclination = std::atan2(std::hypot(h.x,h.y), h.z);
+    if (e.planeDefined) e.inclination = scalar::atan2(scalar::hypot(h.x,h.y), h.z);
     // Circular equatorial motion has no well-defined node or periapsis angle.
     // Radial or unbound motion has no usable orbital period.
     e.bound = e.energy < 0 && e.planeDefined && e.eccentricity < 1;

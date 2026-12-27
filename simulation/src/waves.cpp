@@ -1,11 +1,12 @@
+#include "sitara/scalar.hpp"
 #include "sitara/sea.hpp"
 
 namespace sitara {
 
 void SeaPatch::setOrigin(Vec3 position,double world) {
     const auto p=position.unit();
-    const auto longitude=std::remainder(std::atan2(p.y,p.x)-spin.z*world,tau);
-    axes=geographic(std::asin(std::clamp(p.z,-1.,1.)),longitude);
+    const auto longitude=std::remainder(scalar::atan2(p.y,p.x)-spin.z*world,tau);
+    axes=geographic(scalar::asin(std::clamp(p.z,-1.,1.)),longitude);
 }
 
 SeaSample SeaPatch::sample(Vec3 position,double world) const {
@@ -18,10 +19,10 @@ SeaSample SeaPatch::sample(Vec3 position,double world) const {
     for(unsigned i=0;i<data::wave_period.size();++i) {
         const double omega=tau/data::wave_period[i], k=omega*omega/g0;
         const auto d=data::wave_heading[i];
-        const Vec3 axis{std::cos(d),std::sin(d),0};
+        const Vec3 axis{scalar::cos(d),scalar::sin(d),0};
         const double a=k*axis.dot(local)-omega*world+phase*(i+1)+i*2.4;
         const double h=data::wave_amplitude[i]*swell;
-        const double crest=h*std::cos(a),change=h*std::sin(a);
+        const double crest=h*scalar::cos(a),change=h*scalar::sin(a);
         height+=crest;
         slope=slope-axis*(k*change);
         velocity=velocity+(axis*crest+Z*change)*omega;
@@ -67,7 +68,7 @@ HullContact hullContact(const Rigid& b,const Mass& m,const SeaSample& sea) {
     c.velocity=relative+b.att.q.apply(angular.cross(c.local));
     c.normalSpeed=-c.velocity.dot(normal);
     c.sideSpeed=(c.velocity+normal*c.normalSpeed).length();
-    c.angle=std::acos(std::clamp(b.att.q.apply(Z).dot(normal),-1.,1.));
+    c.angle=scalar::acos(std::clamp(b.att.q.apply(Z).dot(normal),-1.,1.));
     return c;
 }
 

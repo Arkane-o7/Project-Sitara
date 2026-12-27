@@ -1,3 +1,4 @@
+#include "sitara/scalar.hpp"
 #include "sitara/forecast.hpp"
 
 namespace sitara {
@@ -21,7 +22,7 @@ void Well::measure(const State& state,double epoch,double h) {
     local=axes.local(fixedAt(state.r,epoch)-gate*data::radius);
     velocity=axes.local(fixedAt(state.v-spin.cross(state.r),epoch));
     if(h<=0.) smooth=velocity;
-    else smooth=smooth+(velocity-smooth)*(1.-std::exp(-h/1.25));
+    else smooth=smooth+(velocity-smooth)*(1.-scalar::exp(-h/1.25));
 }
 
 SurfaceForce Well::windIn(const Rigid& cm,const Mass& m,double now,double h) {
@@ -67,7 +68,7 @@ SurfaceForce Well::windIn(const Rigid& cm,const Mass& m,double now,double h) {
         auto& l=lines[i];
         const double spool=data::well_motion[2];
         const double requestedTension=moving?tensions[i]:0.;
-        l.tension=std::lerp(previous[i],requestedTension,1.-std::exp(-h/.22));
+        l.tension=std::lerp(previous[i],requestedTension,1.-scalar::exp(-h/.22));
         if(l.speed < -spool) l.tension=0.;
         l.rest=l.length/(1.+stretch(l.tension));
         l.force=(l.eye-l.bridle).unit()*l.tension;
@@ -96,7 +97,7 @@ SurfaceForce Well::restrain(const Rigid& cm,const Mass& mass,double now) {
     support=0.;
     for(int i=0;i<6;++i) {
         const double a=tau*i/6.;
-        const auto arm=Vec3{std::cos(a)*data::hull_r[4],std::sin(a)*data::hull_r[4],data::hull_z[4]}-mass.centre;
+        const auto arm=Vec3{scalar::cos(a)*data::hull_r[4],scalar::sin(a)*data::hull_r[4],data::hull_z[4]}-mass.centre;
         const double gap=local.z+q.apply(arm).dot(up)-floor;
         if(gap>=0.) continue;
         const double speed=velocity.z+q.apply(rate.cross(arm)).dot(up);

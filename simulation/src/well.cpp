@@ -1,3 +1,4 @@
+#include "sitara/scalar.hpp"
 #include "sitara/forecast.hpp"
 
 namespace sitara {
@@ -6,12 +7,12 @@ double wetClearance(Vec3 local,const Rigid& cm,const Mass& mass,const Fills& fil
     if(local.y>lane[1]) return 100.;
     const auto& size=data::well_scale;
     const auto up=cm.att.q.back(cm.s.r.unit());
-    double top=(Z*data::hull_z.back()-mass.centre).dot(up)+.48*std::hypot(up.x,up.y);
+    double top=(Z*data::hull_z.back()-mass.centre).dot(up)+.48*scalar::hypot(up.x,up.y);
     for(unsigned i=0;i<6;++i) if(fill[i]>0.) {
         top=std::max(top,(floatStation(i)-mass.centre).dot(up)+floatRadius(i,fill[i]));
     }
     const double roof=size[2]-data::well_depth;
-    const double low=(Z*data::hull_z[0]-mass.centre).dot(up)-data::hull_r[1]*std::hypot(up.x,up.y);
+    const double low=(Z*data::hull_z[0]-mass.centre).dot(up)-data::hull_r[1]*scalar::hypot(up.x,up.y);
     return std::min({size[0]+local.y-lane[1],.5*size[1]-std::abs(local.x)-lane[1],
                      roof-top-local.z,local.z+low+data::well_depth});
 }
@@ -131,7 +132,7 @@ void Flight::checkWell() {
         mark("stern-crossing",bit(CM),gap);
     }
     if(!w.locked()) {
-        const auto offset=std::hypot(w.local.x,w.local.y+data::well_lane[0]);
+        const auto offset=scalar::hypot(w.local.x,w.local.y+data::well_lane[0]);
         const bool still=offset<data::well_fixture[1] && w.velocity.length()<.18 && sea.now.tilt<5.*rad;
         w.steady=still?w.steady+1:0;
         if(w.ready<0 && w.steady>=ticks(timings[1])) {

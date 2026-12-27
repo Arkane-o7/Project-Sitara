@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Reconciled post-insertion inertia and long-run math across the native and browser cores. The three-day command rehearsal now completes crew recovery with identical saves and events on both. Older development recordings require their original build. [Review](documentation/m2-flight-agreement.md).
+
 - Added a live mission driver with restorable bookmarks and shared guidance, readings and commands from return planning to crew recovery. [Review](documentation/m2-throughflight.md).
 
 - Manual hatch pressure relief, real restraint state and the individual assisted handover now lead to a terminal crew receipt in the flight core. [Review](documentation/m2-egress.md).

@@ -1,3 +1,4 @@
+#include "sitara/scalar.hpp"
 #include "sitara/flight.hpp"
 
 namespace sitara {
@@ -115,7 +116,7 @@ bool Flight::touchSurface(const Rigid& prior) {
     if(released) mark("water-cutaway",bit(CM),released);
     if(s.hit.normalSpeed>data::impact_limit) {
         s.now.wave=here;
-        s.now.tilt=std::acos(std::clamp(primary.att.q.apply(Z).dot(here.up),-1.,1.));
+        s.now.tilt=scalar::acos(std::clamp(primary.att.q.apply(Z).dot(here.up),-1.,1.));
         mark("impact-envelope",bit(CM),data::impact_limit);
         fail("hard-water-impact");
         return true;

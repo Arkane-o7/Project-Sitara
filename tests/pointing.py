@@ -4,9 +4,10 @@ import sys
 from pathlib import Path
 import json
 import subprocess
+from portable import pilot_args
 
 exe=Path(sys.argv[1])
-proc=subprocess.Popen([exe],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
+proc=subprocess.Popen(pilot_args(exe),stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
 events=[]
 current={}
 

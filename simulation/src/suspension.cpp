@@ -1,3 +1,4 @@
+#include "sitara/scalar.hpp"
 #include "sitara/rig.hpp"
 #include "sitara/entry.hpp"
 
@@ -52,7 +53,7 @@ Suspension Rig::forces(const Rigid& cm,Mass m,const ChuteNodes& points,double ti
                 const auto outward=c.spread-cluster[g]/count[g];
                 const auto flow=v.unit();
                 const auto lift=(outward-flow*outward.dot(flow)).unit();
-                const double radius=d*data::chord_ratio[g]*std::sqrt(fill)/(2.*std::sin(pi/count[g]));
+                const double radius=d*data::chord_ratio[g]*std::sqrt(fill)/(2.*scalar::sin(pi/count[g]));
                 const double sine=std::min(.48,1.05*radius/data::tether[g]);
                 force=force+lift*(force.length()*sine/std::sqrt(1.-sine*sine));
             }

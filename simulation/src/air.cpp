@@ -1,3 +1,4 @@
+#include "sitara/scalar.hpp"
 #include "sitara/mechanics.hpp"
 
 namespace sitara {
@@ -12,8 +13,8 @@ struct Layer {
     double temp, p;
     Layer at(double delta,double gradient) const {
         const double t = temp + delta*gradient;
-        const double ratio = gradient == 0 ? std::exp(-g0*delta/(gas*temp))
-            : std::pow(temp/t,g0/(gas*gradient));
+        const double ratio = gradient == 0 ? scalar::exp(-g0*delta/(gas*temp))
+            : scalar::pow(temp/t,g0/(gas*gradient));
         return {t,p*ratio};
     }
 };
@@ -54,7 +55,7 @@ Air atmosphere(double height,double densityScale) {
     for (unsigned i=1; i<std::size(high); ++i) if (height<=high[i].h) {
         const auto a = high[i-1], b = high[i];
         const double f = (height-a.h)/(b.h-a.h);
-        const auto blend = [=](double lo,double hi){ return densityScale*lo*std::pow(hi/lo,f); };
+        const auto blend = [=](double lo,double hi){ return densityScale*lo*scalar::pow(hi/lo,f); };
         // No continuous-fluid sound speed or Mach value above this cutoff.
         return {blend(a.rho,b.rho),blend(a.pressure,b.pressure),
                 a.temperature+f*(b.temperature-a.temperature),0};

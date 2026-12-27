@@ -1,3 +1,4 @@
+#include "sitara/scalar.hpp"
 #include "access.hpp"
 #include "sitara/api.h"
 
@@ -140,7 +141,7 @@ void Access::step(Flight& f) {
     // Axis projection gives wall sliding. Bound each substep to 17.5 mm,
     // well inside the narrowest barrier, irrespective of the render rate.
     const double a=heading*rad;
-    const double dx=std::sin(a)*(1.4*dt/4),dy=std::cos(a)*(1.4*dt/4);
+    const double dx=scalar::sin(a)*(1.4*dt/4),dy=scalar::cos(a)*(1.4*dt/4);
     for (int j=0;j<4;j++) {
         if (floor(feet.x+dx,feet.y,upstairs)) feet.x+=dx;
         if (floor(feet.x,feet.y+dy,upstairs)) feet.y+=dy;

@@ -1,10 +1,11 @@
+#include "sitara/scalar.hpp"
 #include "sitara/flight.hpp"
 
 namespace sitara {
 namespace {
 Vec3 fan(const Rigid& cm,unsigned index,unsigned count) {
     const double a=tau*index/count;
-    return cm.att.q.apply(X*std::cos(a)+Y*std::sin(a));
+    return cm.att.q.apply(X*scalar::cos(a)+Y*scalar::sin(a));
 }
 }
 

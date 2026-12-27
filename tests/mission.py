@@ -10,8 +10,8 @@ import subprocess
 from contextlib import contextmanager
 from pathlib import Path
 
-from portable import PILOT, equivalent
-from homeward import STAGES, miss
+from portable import pilot_args, PILOT, equivalent
+from homeward import STAGES, miss, check_stages
 from water_return import BURN
 from return_window import review
 from return_profile import ARM
@@ -33,7 +33,7 @@ RESCUE = ['rescue-contact', 'boat-launched', 'boat-sighting', 'boat-alongside',
 
 @contextmanager
 def connection(exe):
-    cmd = ['node', Path(__file__).with_name('worker.mjs'), exe] if exe.suffix == '.mjs' else [exe]
+    cmd = pilot_args(exe)
     with subprocess.Popen(cmd, text=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as process:
         def exchange(line):
             process.stdin.write(line+'\n')
@@ -224,7 +224,7 @@ def duties(f):
 def verify(f, exercise):
     assert f.state['phase'] == 'recovered' and f.state['cause'] == 'none'
     kinds = [e['kind'] for e in f.events]
-    assert [k for k in kinds if k in STAGES] == STAGES
+    check_stages(f.events, f.state, exercise)
     offset = 0
     for key in RESCUE:
         offset = kinds.index(key, offset)+1
@@ -307,4 +307,8 @@ if __name__ == '__main__':
         equivalent(native.frames, browser.frames, {})
         equivalent(native.events, browser.events, {})
         equivalent(native.stops, browser.stops, {})
-        print('Native and WASM bookmarks, commands, stops and events match.')
+        # Exercise the complete published values, including the small water
+        # forces where platform-dependent rounding used to affect contacts.
+        assert native.frames == browser.frames and native.events == browser.events
+        assert native.stops == browser.stops
+        print('Native and WASM bookmarks, commands, frames, stops and events match exactly.')

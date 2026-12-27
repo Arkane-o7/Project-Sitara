@@ -1,3 +1,4 @@
+#include "sitara/scalar.hpp"
 #include "sitara/forecast.hpp"
 
 namespace sitara {
@@ -131,7 +132,7 @@ Vec3 Recovery::steer(Tick now) {
         b.assigned=fix;
     }
     if(b.order==BoatOrder::Helm)
-        return (axes.north*std::cos(b.course)+axes.east*std::sin(b.course))*cap;
+        return (axes.north*scalar::cos(b.course)+axes.east*scalar::sin(b.course))*cap;
     if(b.order==BoatOrder::Track || b.order==BoatOrder::Fix) {
         b.goal=b.assigned.up;
         if(!close && seaRange(b.up,b.goal)<12. && (b.assigned.source==Source::Estimate ||
@@ -161,7 +162,7 @@ Vec3 Recovery::steer(Tick now) {
             // A single flank waypoint can become a trap when the boat
             // reaches it with the same cross-track angle. Aim one short
             // arc ahead and leave room inside the chord for the hull.
-            const double a=std::atan2(p.dot(toBoat.cross(axis)),toBoat.dot(axis));
+            const double a=scalar::atan2(p.dot(toBoat.cross(axis)),toBoat.dot(axis));
             const double step=std::clamp(a,-50.*rad,50.*rad);
             b.goal=displace(p,Quaternion::about(p,step).apply(toBoat)*(gap*1.48));
         }

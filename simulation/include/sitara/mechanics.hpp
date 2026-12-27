@@ -2,6 +2,7 @@
 
 #include "sitara/data.hpp"
 #include "orbit.hpp"
+#include "scalar.hpp"
 #include <array>
 
 namespace sitara {
@@ -26,7 +27,7 @@ struct Quaternion {
     constexpr Vec3 apply(Vec3 v) const { return v + u.cross(v*w+u.cross(v))*2; }
     constexpr Vec3 back(Vec3 v) const { return inverse().apply(v); }
     static Quaternion about(Vec3 axis, double angle) {
-        return {std::cos(angle/2),axis*std::sin(angle/2)};
+        return {scalar::cos(angle/2),axis*scalar::sin(angle/2)};
     }
 };
 struct Attitude {

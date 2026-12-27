@@ -8,7 +8,9 @@ The driver asks the pilot to stop at an event or a change in permitted speed. Ev
 
 Two routes share the approach and recovery logic. The short exercise chooses the training vessel at the pad and a manual ignition at tick 193041. The nominal route plans from the certified orbital state, sends the recovery vessel, handles a radio exchange at the next pass and holds the right window on a sunlit point. A second check of the predicted landing is required at the scheduled ignition. Both routes require the actual receiver and flotation state, boat motion, line loading, well clearance, pressure equalization and three separate receipts. The driver waits on each live interlock, with a finite test deadline that fails if an expected condition never arrives.
 
-## Results so far
+For the verified day-three run and updated short exercise on the new integrator see [flight agreement](m2-flight-agreement.md).
+
+## Initial results
 
 Quiet-hours checks used the current core in the same single-worker isolated probe as [the handover tests](m2-egress.md). Ran `python3 tests/mission.py --native .local/command_check --exercise --restore NAME` with one bookmark at a time. Orbit, entry and afloat resumed separately before adding the panel data. The recovered bookmark passed afterwards. Each process recreated the exact final save and complete event log. The continuous exercise also rewound to all three earlier points and returned to live without changing the result. Raw local evidence for the panel run is in `.local/desk/native/flight.json` beside the four command saves. Recreate it with `--output .local/desk`. Each fresh load currently re-integrates from the initial command, which can be slow for long coasts.
 

@@ -125,6 +125,7 @@ def planet(folder):
     for name in ["shar.bin","shar-low.bin"]:
         shutil.copyfile(maps/name,folder/name)
     shutil.copyfile(root/"assets/credits.csv",folder/"credits.csv")
+    shutil.copyfile(root/"simulation/vendor/musl/notices.txt",folder/"flight-math.txt")
     day,night,cover=layers()
     subprocess.run([root/'build/native'/('Release/clouds.exe' if sys.platform=='win32' else 'clouds'),
                     maps/'clouds.bin'],check=True)

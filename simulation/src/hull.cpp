@@ -1,3 +1,4 @@
+#include "sitara/scalar.hpp"
 #include "sitara/sea.hpp"
 
 namespace sitara {
@@ -5,11 +6,11 @@ namespace sitara {
 Vec3 floatStation(unsigned i) {
     const unsigned bank=i/3;
     const double a=(i%3+(bank?.5:0.))*tau/3.;
-    return (X*std::cos(a)+Y*std::sin(a))*data::float_mount[2*bank]+
+    return (X*scalar::cos(a)+Y*scalar::sin(a))*data::float_mount[2*bank]+
             Z*(data::stations[CM]+data::float_mount[2*bank+1]);
 }
 double floatRadius(unsigned i,double fill) {
-    return std::cbrt(.75*data::float_volume[i/3]*std::clamp(fill,0.,1.)/pi);
+    return scalar::cbrt(.75*data::float_volume[i/3]*std::clamp(fill,0.,1.)/pi);
 }
 
 WaterLoads waterLoads(const Rigid& body,const Mass& m,const SeaSample& wave,
@@ -32,8 +33,8 @@ WaterLoads waterLoads(const Rigid& body,const Mass& m,const SeaSample& wave,
     // force and moment along it (linear head times radius times lever).
     rings=std::clamp(rings,8u,192u);
     const double dTheta=tau/rings;
-    const auto cs=std::cos(dTheta),sn=std::sin(dTheta);
-    Vec3 dir{std::cos(.5*dTheta),std::sin(.5*dTheta),0};
+    const auto cs=scalar::cos(dTheta),sn=scalar::sin(dTheta);
+    Vec3 dir{scalar::cos(.5*dTheta),scalar::sin(.5*dTheta),0};
     for(unsigned i=0;i<rings;++i) {
         Vec3 p=Z*data::hull_z[0]-m.centre;
         double d=depth(p);
@@ -97,10 +98,10 @@ WaterLoads waterLoads(const Rigid& body,const Mass& m,const SeaSample& wave,
         const double arc=R*dTheta;
         for(unsigned i=0;i<rings;++i) {
             const auto arm=dir*R+Z*(data::stations[CM]+ring[2])-m.centre;
-            const double span=std::hypot(gradient.dot(dir),gradient.z);
+            const double span=scalar::hypot(gradient.dot(dir),gradient.z);
             const double h=std::clamp(depth(arm)/std::max(1.e-8,r*span),-1.,1.);
             if(h>-1.) {
-                const double segment=std::acos(-h)+h*std::sqrt(1.-h*h);
+                const double segment=scalar::acos(-h)+h*std::sqrt(1.-h*h);
                 const double volume=r*r*segment*arc;
                 result.collar+=volume;
                 const auto velocity=relative+rate.cross(arm);

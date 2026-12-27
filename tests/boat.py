@@ -8,7 +8,7 @@ from portable import PILOT, run, equivalent, commands
 
 GO = TOUCH + 480
 SEEN = 249099
-ALONG = 249686
+ALONG = 249687
 READY = TOUCH + 4200
 
 

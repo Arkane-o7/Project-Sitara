@@ -1,3 +1,4 @@
+#include "sitara/scalar.hpp"
 #include "session.hpp"
 #include "return_desk.hpp"
 #include "sitara/audio.h"
@@ -186,8 +187,8 @@ void writeRecovery(Json& j,const Flight& f) {
     j.put("operating",f.habitat.powered?r.working():0u);j.put("flash",r.flash);
     j.put("draw",f.habitat.powered?f.habitat.aidW:0.);
     const auto location=[&](Vec3 up) {
-        j.put("latitude",std::asin(std::clamp(up.z,-1.,1.))/rad);
-        j.put("longitude",std::atan2(up.y,up.x)/rad);
+        j.put("latitude",scalar::asin(std::clamp(up.z,-1.,1.))/rad);
+        j.put("longitude",scalar::atan2(up.y,up.x)/rad);
     };
     j.key("ship");out+='{';
     location(here);j.put("up",here);j.put("goal",vessel.destination);
@@ -207,7 +208,7 @@ void writeRecovery(Json& j,const Flight& f) {
         j.put("uncertainty",x.uncertainty(now));
         j.put("range",seaRange(here,x.up));
         const auto frame=seaAxes(here);
-        const double angle=std::atan2(frame.east.dot(x.up),frame.north.dot(x.up))/rad;
+        const double angle=scalar::atan2(frame.east.dot(x.up),frame.north.dot(x.up))/rad;
         j.put("bearing",angle<0.?angle+360.:angle);
         out+='}';
     };
@@ -239,7 +240,7 @@ void writeRecovery(Json& j,const Flight& f) {
         j.put("travel",b.travel);j.put("work",b.work);
         j.put("thrust",b.thrust);j.put("drag",b.drag);j.put("turnRate",b.turn/rad);
         const auto axes=seaAxes(b.up);
-        const double angle=std::atan2(b.heading.dot(axes.east),b.heading.dot(axes.north))/rad;
+        const double angle=scalar::atan2(b.heading.dot(axes.east),b.heading.dot(axes.north))/rad;
         j.put("bearing",angle<0.?angle+360.:angle);
         j.put("fromShip",seaRange(b.up,here));
         j.key("goal");
@@ -519,9 +520,9 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         const auto& a=net.stations[i];
         s+='{';j.put("name",sites[i].name);j.put("visible",a.visible());
         j.tick("edge",a.edge);
-        const double bearing=std::atan2(a.east,a.north)/rad;
+        const double bearing=scalar::atan2(a.east,a.north)/rad;
         j.put("azimuth",bearing<0?bearing+360.:bearing);
-        j.put("range",a.range);j.put("elevation",std::atan2(a.up,std::sqrt(std::max(0.,a.range*a.range-a.up*a.up)))/rad);
+        j.put("range",a.range);j.put("elevation",scalar::atan2(a.up,std::sqrt(std::max(0.,a.range*a.range-a.up*a.up)))/rad);
         j.put("lightSeconds",a.range/Network::propagation);j.put("delay",seconds(Network::delay(a.range)));s+='}';
     }
     s+=']';
@@ -675,7 +676,7 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     const auto horizontal=b.s.r.unit().cross(r.relative.unit());
     const auto right=b.att.q.apply(X);
     j.optional("bankDeg",f.phase==Phase::Entry && horizontal.length()>1.e-5 && std::abs(right.dot(axis))<.99999,
-               std::atan2(right.dot(axis.cross(horizontal)),right.dot(horizontal))/rad);
+               scalar::atan2(right.dot(axis.cross(horizontal)),right.dot(horizontal))/rad);
     j.put("bankDemandDeg",entry.bank/rad);j.put("incidenceDeg",load.alpha/rad);
     j.put("trimDeg",load.trim/rad);j.put("force",load.force);
     j.put("drag",load.drag);j.put("lift",load.lift);j.put("cd",load.cd);

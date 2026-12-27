@@ -1,3 +1,4 @@
+#include "sitara/scalar.hpp"
 #include "sitara/rig.hpp"
 #include "sitara/entry.hpp"
 
@@ -85,7 +86,7 @@ State Rig::root(unsigned id,const Rigid& cm,const ChuteNodes& points) const {
     // G29 Fig. 1. Tilt the effective attachment toward the hatch (+Y).
     // Tension and gravity determine the actual capsule attitude.
     const double angle=g==Mains?data::rig_angle:0.;
-    const auto offset=(Z*std::cos(angle)+Y*std::sin(angle))*data::rig_height;
+    const auto offset=(Z*scalar::cos(angle)+Y*scalar::sin(angle))*data::rig_height;
     return {cm.s.r+cm.att.q.apply(offset),cm.s.v+cm.att.q.apply(cm.att.rate.cross(offset))};
 }
 State Rig::anchor(unsigned id,const Rigid& cm) const {
@@ -113,7 +114,7 @@ void Rig::inflate(const Rigid& cm,Tick tick) {
         if (!c.linked()) {
             c.tension=0.;
             if(c.released>=0 && tick>c.released)
-                c.fill=landed[i] || c.fill<1.e-8?0.:c.fill*std::exp(-dt/.8);
+                c.fill=landed[i] || c.fill<1.e-8?0.:c.fill*scalar::exp(-dt/.8);
             continue;
         }
         const auto g=canopyGroup(i);

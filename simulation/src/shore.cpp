@@ -1,3 +1,4 @@
+#include "sitara/scalar.hpp"
 #include "sitara/shore.hpp"
 #include <algorithm>
 #include <cmath>
@@ -80,7 +81,7 @@ Surface surface(double lat,double lon) {
     if(lon==180.) lon=-180.;
     const int band=std::clamp(int(std::floor(lon))+180,0,359);
     // Neither pole has coastline within 3 km. Bound neighbour searches there.
-    Query q{lon*units,lat*units,std::max(.002,std::cos(lat*rad))};
+    Query q{lon*units,lat*units,std::max(.002,scalar::cos(lat*rad))};
     q.scan(band,true);
     const double reach=margin/(units*q.scale);
     for(int direction:{-1,1}) {

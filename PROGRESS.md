@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Certified orbit through three crew receipts on the same timeline
+
+Q04, Q05, Q06, Q07, Q09, Q16, Q19, Q20, Q22, Q24, Q28, Q37 and Q40. After the quiet hold, CMake Release, CTest and tests/mission.py proved the continuous day-three return on native and WASM. Matched 381 events, 445 observations, 28 commands, 20 critical transitions at 1× and all four fresh loads per build. The short flight, no-duty arrival and three desk comparisons also passed. CTest 67 native including the standalone return grid and 66 WASM. The editor game compiled. Checked the attitude demonstration in Unreal. The return interface, target footage and Windows remain open. Evidence in artifacts/bounded-flight, validated-short, homeward, verify and ue/offscreen. [Verification](documentation/m2-flight-agreement.md).
+
 ## 2026-12-27 · M2 · One short flight and a shared return panel
 
 Q04, Q05, Q06, Q07, Q09, Q16, Q19, Q20, Q22, Q24, Q28, Q37 and Q40. The isolated pilot reached the ship using 21 accepted commands. All 20 critical event stops returned 1×. Orbit, entry, sea and recovered restores reproduced the 154 events. Three shared panel checks passed. The nominal test ran through the early duties only. Complete cross-runtime tests and player-facing controls are open. [Verification](documentation/m2-throughflight.md).

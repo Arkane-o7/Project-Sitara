@@ -1,3 +1,4 @@
+#include "sitara/scalar.hpp"
 #include "sitara/forecast.hpp"
 
 namespace sitara {
@@ -43,7 +44,7 @@ const std::array<Site,2> sites{{
 }};
 
 Vec3 fixedAt(Vec3 v,double world) {
-    const double a=world*spin.z, c=std::cos(a), s=std::sin(a);
+    const double a=world*spin.z, c=scalar::cos(a), s=scalar::sin(a);
     return {c*v.x+s*v.y,-s*v.x+c*v.y,v.z};
 }
 

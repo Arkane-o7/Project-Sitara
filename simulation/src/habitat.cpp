@@ -1,3 +1,4 @@
+#include "sitara/scalar.hpp"
 #include "sitara/habitat.hpp"
 #include "sitara/wings.hpp"
 #include <bit>
@@ -20,7 +21,7 @@ constexpr double perCrew(double total,double sleepingRate,int asleep,int aboard)
     return sleepingRate*asleep+(total-sleepingRate*rest)/(day-rest)*(aboard-asleep);
 }
 double antoine(double T,double A,double B,double C) {
-    return 1.e5*std::pow(10.,A-B/(T+C));
+    return 1.e5*scalar::pow(10.,A-B/(T+C));
 }
 }
 
@@ -30,13 +31,13 @@ double illumination(Vec3 position,Sun sun) {
     if (position.dot(sun.direction)>=0.) return 1.;
     const double distance=position.length();
     const double offset=position.cross(sun.direction).length();
-    const double radius=std::asin(695700000./(149597870700.*sun.distanceAU));
+    const double radius=scalar::asin(695700000./(149597870700.*sun.distanceAU));
     if (offset>=data::radius+radius*distance) return 1.;
     if (offset<=data::radius-radius*distance) return 0.;
-    const double beta=std::asin(std::min(1.,offset/distance));
-    const double alpha=std::asin(std::min(1.,data::radius/distance));
+    const double beta=scalar::asin(std::min(1.,offset/distance));
+    const double alpha=scalar::asin(std::min(1.,data::radius/distance));
     const double f=std::clamp((beta-alpha)/radius,-1.,1.);
-    return (std::acos(-f)+f*std::sqrt(1-f*f))/pi;
+    return (scalar::acos(-f)+f*std::sqrt(1-f*f))/pi;
 }
 
 double vapourPressure(double kelvin) {
@@ -155,14 +156,14 @@ void Habitat::collect(const HabitatInput& env,double dt) {
     if (powered) {
         deployed+=dt/data::panel_time;
         if (deployed>1.-1.e-11) deployed=1.;
-        const double error=std::remainder(std::atan2(local.z,local.y)-hinge,tau);
+        const double error=std::remainder(scalar::atan2(local.z,local.y)-hinge,tau);
         const double bound=data::panel_slew*dt;
         hinge=std::remainder(hinge+std::clamp(error,-bound,bound),tau);
     }
-    incidence=std::clamp(local.y*std::cos(hinge)+local.z*std::sin(hinge),0.,1.);
+    incidence=std::clamp(local.y*scalar::cos(hinge)+local.z*scalar::sin(hinge),0.,1.);
     // Project the unfolding collecting area onto the mean tracking
     // plane. This estimates mutual shadowing while the leaves unfold.
-    const double projected=deployed==1.?1.:std::sin(opening(deployed));
+    const double projected=deployed==1.?1.:scalar::sin(opening(deployed));
     availableW=data::solar_flux*data::panel_area*data::panel_efficiency*projected*
         light*incidence/(env.sun.distanceAU*env.sun.distanceAU);
     if (enabled(ArrayDevice)) supplyW=availableW;
@@ -237,7 +238,7 @@ void Habitat::regulate(double dt) {
     if (powered && enabled(OxygenDevice)) {
         const double need=massAt(std::max(0.,data::o2_target-o2Pa()),oxygen,kelvin);
         const double room=massAt(std::max(0.,data::pressure_initial+500-totalPa()),oxygen,kelvin);
-        const double dose=std::min({need*(-std::expm1(-dt/30.)),room,data::o2_supply*dt});
+        const double dose=std::min({need*(-scalar::expm1(-dt/30.)),room,data::o2_supply*dt});
         const double service=onService?std::min(serviceO2,dose):0.;
         const double cabin=std::min(cabinO2,dose-service);
         serviceO2-=service;
@@ -245,14 +246,14 @@ void Habitat::regulate(double dt) {
         o2+=service+cabin;
     }
     if (powered && enabled(ScrubDevice)) {
-        const double amount=std::min(co2*(-std::expm1(-dt/data::scrub_tau)),data::co2_capacity-removed);
+        const double amount=std::min(co2*(-scalar::expm1(-dt/data::scrub_tau)),data::co2_capacity-removed);
         co2-=amount;
         removed+=amount;
     }
     const double saturation=massAt(vapourPressure(kelvin),waterMolar,kelvin);
     const bool cooling=powered && enabled(CoolingDevice);
     const double drying=cooling?std::min(data::vapour_sink*dt,
-        std::max(0.,vapour-.46*saturation)*(-std::expm1(-dt/90.))):0.;
+        std::max(0.,vapour-.46*saturation)*(-scalar::expm1(-dt/90.))):0.;
     const double liquid=std::max(drying,vapour-saturation);
     vapour-=liquid;
     condensed+=liquid;

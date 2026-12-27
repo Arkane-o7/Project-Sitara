@@ -1,3 +1,4 @@
+#include "sitara/scalar.hpp"
 #include "sitara/pointing.hpp"
 
 namespace sitara {
@@ -44,7 +45,7 @@ Misalignment difference(Attitude actual,Attitude wanted) {
     // Resolve the tie deterministically when the scalar part is zero.
     if (e.w<0 || (e.w==0 && (e.u.x<0 || (e.u.x==0 && (e.u.y<0 || (e.u.y==0 && e.u.z<0))))))
         e=e*(-1);
-    const auto angle=2*std::atan2(e.u.length(),e.w);
+    const auto angle=2*scalar::atan2(e.u.length(),e.w);
     return {e.u.unit()*angle,e.apply(wanted.rate)-actual.rate};
 }
 
@@ -94,7 +95,7 @@ Sight window(State s,Attitude a,Vec3 sun,double world) {
     Sight point;
     const auto ray=a.q.apply(X);
     const auto nadir=-s.r.unit();
-    point.angle=std::atan2(nadir.cross(ray).length(),nadir.dot(ray));
+    point.angle=scalar::atan2(nadir.cross(ray).length(),nadir.dot(ray));
     point.rate=(a.rate-a.q.back(s.r.cross(s.v)/s.r.dot(s.r))).length();
     const double b=ray.dot(s.r);
     const double disc=b*b-(s.r.dot(s.r)-data::radius*data::radius);
@@ -103,9 +104,9 @@ Sight window(State s,Attitude a,Vec3 sun,double world) {
     if (point.distance<0) return point;
     const auto ground=(s.r+ray*point.distance).unit();
     point.hit=true;
-    point.lat=std::asin(std::clamp(ground.z,-1.,1.));
-    point.lon=std::remainder(std::atan2(ground.y,ground.x)-spin.z*world,tau);
-    point.elevation=std::asin(std::clamp(ground.dot(sun),-1.,1.));
+    point.lat=scalar::asin(std::clamp(ground.z,-1.,1.));
+    point.lon=std::remainder(scalar::atan2(ground.y,ground.x)-spin.z*world,tau);
+    point.elevation=scalar::asin(std::clamp(ground.dot(sun),-1.,1.));
     point.steady=point.angle<=data::observation_angle && point.rate<=data::observation_rate;
     point.daylight=point.elevation>=data::observation_sun;
     return point;

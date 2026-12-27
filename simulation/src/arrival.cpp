@@ -1,3 +1,4 @@
+#include "sitara/scalar.hpp"
 #include "sitara/arrival.hpp"
 #include "sitara/entry.hpp"
 #include "sitara/elevation.hpp"
@@ -8,8 +9,8 @@ namespace {
 Footpoint nadirPoint(Vec3 position,double world) {
     if (position.dot(position)<1.) return {};
     const auto up=position.unit();
-    const double lat=std::asin(std::clamp(up.z,-1.,1.));
-    const double lon=std::remainder(std::atan2(up.y,up.x)-spin.z*world,tau);
+    const double lat=scalar::asin(std::clamp(up.z,-1.,1.));
+    const double lon=std::remainder(scalar::atan2(up.y,up.x)-spin.z*world,tau);
     return {lat,lon,{}};
 }
 }
@@ -64,7 +65,7 @@ Arrival predictArrival(State s,double world,double kg,const DescentAir& a,unsign
             const double area=crewArea*entryCd(mach)*a.dragScale;
             auto force=drag(air,v,area);
             if(cover<0.) {
-                const double gain=data::cm_ld*std::sin(entryTrim(air,speed))/std::sin(data::trim_angle);
+                const double gain=data::cm_ld*scalar::sin(entryTrim(air,speed))/scalar::sin(data::trim_angle);
                 const auto lift=v.cross(y.r.cross(v));
                 if(lift.dot(lift)>1.) force=force+lift.unit()*(force.length()*gain);
             } else {

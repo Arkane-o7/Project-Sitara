@@ -1,3 +1,4 @@
+#include "sitara/scalar.hpp"
 #include "sitara/flight.hpp"
 
 namespace sitara {
@@ -35,7 +36,7 @@ Attitude Flight::commandFrame() const {
         const double expected=data::bias_time*data::service_thrust/aggregate(stores,attached).kg;
         const auto miss=target.q.back(home.impulseError);
         const auto axis=miss.cross(Z);
-        const double angle=std::min(data::bias_angle,std::atan2(axis.length(),expected));
+        const double angle=std::min(data::bias_angle,scalar::atan2(axis.length(),expected));
         const auto correction=Quaternion::about(axis.unit(),angle);
         target.q=(target.q*correction).unit();
         target.rate=correction.back(target.rate);

@@ -1,3 +1,4 @@
+#include "sitara/scalar.hpp"
 #include "sitara/sea.hpp"
 
 namespace sitara {
@@ -34,7 +35,7 @@ Immersion advanceWater(Rigid& b,const Mass& m,const SeaPatch& patch,const Fills&
         b.att=rotate(b.att,m.inertia,state.total.moment,h);
     }
     sample(b,world+duration);
-    state.tilt=std::acos(std::clamp(b.att.q.apply(Z).dot(state.wave.up),-1.,1.));
+    state.tilt=scalar::acos(std::clamp(b.att.q.apply(Z).dot(state.wave.up),-1.,1.));
     return state;
 }
 } // namespace sitara

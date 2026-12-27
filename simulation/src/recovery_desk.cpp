@@ -1,3 +1,4 @@
+#include "sitara/scalar.hpp"
 #include "return_desk.hpp"
 #include <bit>
 
@@ -5,7 +6,7 @@ namespace sitara {
 namespace {
 double degreesTrue(Vec3 up,Vec3 direction) {
     const auto here=seaAxes(up);
-    const double a=std::atan2(here.east.dot(direction),here.north.dot(direction))/rad;
+    const double a=scalar::atan2(here.east.dot(direction),here.north.dot(direction))/rad;
     return a<0.?a+360.:a;
 }
 
@@ -17,8 +18,8 @@ void atShip(ReturnDesk& d,const Flight& f) {
     d.describe(assigned?(f.tick<r.ship.stop?"Ship underway":"On station"):"Stand by",
         assigned?"The landing point is an estimate. Wait for a transmitted fix or sighting after contact.":
         "Return to the crew and approve a timed return to send the recovery ship.");
-    d.show("Ship latitude",std::asin(here.z)/rad,"lat",3);
-    d.show("Ship longitude",std::atan2(here.y,here.x)/rad,"lon",3);
+    d.show("Ship latitude",scalar::asin(here.z)/rad,"lat",3);
+    d.show("Ship longitude",scalar::atan2(here.y,here.x)/rad,"lon",3);
     d.show("Speed",r.ship.speed(f.tick),"m/s",2);
     d.show("To station",std::max(0.,seconds(r.ship.stop-f.tick)),"clock",0,assigned);
     d.show("Est. range",target.valid()?seaRange(here,target.up)*.001:0.,"km",1,target.valid());
@@ -112,7 +113,7 @@ void wellDeck(ReturnDesk& d,const Flight& f) {
             w.ready>=0?"Position and speed are within tolerance. Latch the fixture before closing the gate.":
             w.moving?"Guide lines are centring the capsule. Watch clearance and speed.":
             "Haul to draw the capsule inside. Slack lines allow drift.");
-        d.show("To cradle",std::hypot(w.local.x,w.local.y+data::well_lane[0]),"m",2);
+        d.show("To cradle",scalar::hypot(w.local.x,w.local.y+data::well_lane[0]),"m",2);
         d.show("Cross offset",w.local.x,"m",2);
         d.show("Speed",w.velocity.length(),"m/s",2);
         d.show("Min. clearance",w.tightest,"m",2,w.tightest<100.);

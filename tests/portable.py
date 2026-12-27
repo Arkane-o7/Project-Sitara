@@ -38,9 +38,12 @@ def equivalent(a,b,stats,label=''):
         assert a==b,(label,a,b)
 
 
+def pilot_args(exe):
+    return ['node', Path(__file__).with_name('worker.mjs'), exe] if exe.suffix == '.mjs' else [exe]
+
+
 def run(exe,lines):
-    command=['node',Path(__file__).with_name('worker.mjs'),exe] if exe.suffix=='.mjs' else [exe]
-    raw=subprocess.check_output(command,input='\n'.join(lines)+'\n',text=True,timeout=60)
+    raw=subprocess.check_output(pilot_args(exe),input='\n'.join(lines)+'\n',text=True,timeout=60)
     rows=[json.loads(x) for x in raw.splitlines()]
     assert len(rows)==len(lines)
     for cmd,row in zip(lines,rows):
@@ -50,7 +53,7 @@ def run(exe,lines):
 
 def commands(exe, trials):
     """Check result codes and prove that rejected commands preserve the snapshot."""
-    args = ['node', Path(__file__).with_name('worker.mjs'), exe] if exe.suffix == '.mjs' else [exe]
+    args = pilot_args(exe)
     lines = ['read'] + [cmd for cmd, _ in trials]
     raw = subprocess.check_output(args, input='\n'.join(lines)+'\n', text=True, timeout=60)
     rows = [json.loads(line) for line in raw.splitlines()]

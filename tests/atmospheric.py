@@ -85,8 +85,8 @@ def fault(exe,restore):
 
 def bank(exe):
     rows=run(exe,launch+[f'advance {ENTRY} 0',f'cmd {ENTRY} 7 1 1 31 -60','advance 216700 0',
-                         'advance 221000 0','advance 224694 0'])
-    initial,began,turn,hot,end=[x['state'] for x in rows[-5:]]
+                         'advance 221000 0','advance 224694 0','advance 224695 0'])
+    initial,began,turn,hot,end,cover=[x['state'] for x in rows[-6:]]
     assert began['q']==initial['q'] and began['entry']['bankDeg']==initial['entry']['bankDeg']
     assert abs(began['entry']['bankDemandDeg']+60)<1e-12 and abs(began['entry']['bankDeg'])<1
     assert abs(turn['entry']['bankDeg']+60)<.5 and abs(hot['entry']['bankDeg']+60)<.5
@@ -94,6 +94,9 @@ def bank(exe):
         check_load(s)
     assert not end['entry']['canBank'] and 4.4<end['entry']['maxG']<4.6
     assert 12.9<geometry(end)[2]<13.1 and 7000<end['altitude']<7010
+    assert end['rig']['start'] is None and cover['rig']['start']=='224695'
+    assert cover['phase']=='cover' and 6990<cover['altitude']<=7000
+    assert any(e['kind']=='cover-mortars' for e in rows[-1]['events'])
     print('Finite bank consumed',round(end['home']['crewKg']-initial['home']['crewKg'],4),'kg and changed range.')
     return rows
 

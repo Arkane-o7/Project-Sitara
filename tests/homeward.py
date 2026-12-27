@@ -21,6 +21,24 @@ STAGES = ['orbit-certified','return-armed','deboost-start','deboost-cutoff',
           'splashdown','water-cutaway','primary-command','primary-inflation','upright']
 
 
+def check_stages(events, state, exercise):
+    # Balance is measured from heel and angular speed, independently of
+    # the gas timer. Pin each replay's actual order and both physical gates.
+    stages = STAGES if exercise else STAGES[:-2]+['upright', 'primary-inflation']
+    actual = [e['kind'] for e in events if e['kind'] in STAGES]
+    assert actual == stages, (actual, stages)
+    timed = {e['kind']: e for e in events if e['kind'] in STAGES}
+    sea = state['sea']
+    for key, source in (('touch', 'splashdown'), ('primary', 'primary-command'),
+                        ('primaryEnd', 'primary-inflation'), ('upright', 'upright')):
+        assert sea[key] == timed[source]['tick'], (key, sea[key], timed[source])
+    assert int(sea['primary']) == int(sea['touch']) + 40
+    assert int(sea['primaryEnd']) == int(sea['primary']) + 100
+    assert int(sea['upright']) >= int(sea['touch']) + 99
+    assert 0 <= timed['upright']['value'] <= 20 and timed['primary-inflation']['value'] == 3
+    assert 'upright-lost' not in [e['kind'] for e in events]
+
+
 def invoke(program, commands):
     cmd = ['node',Path(__file__).with_name('worker.mjs'),program] if program.suffix=='.mjs' else [program]
     raw = subprocess.check_output(cmd, input='\n'.join(commands)+'\n', text=True, timeout=480)
@@ -65,7 +83,7 @@ def flight(exe, control, restore, output):
     assert s['upright'] and s['water']['floats'][2]['fill']==1.
     assert final['habitat']['powered'] and 0<final['habitat']['cabinJ']
     assert final['habitat']['massResidualKg']<1e-6 and abs(final['habitat']['energyResidualJ'])<.1
-    assert [e['kind'] for e in events if e['kind'] in STAGES]==STAGES
+    check_stages(events, final, control)
     assert not [e for e in events if e['kind'] in ('command-rejected','cabin-alarm')]
     live_distance,live_delta = miss(home['plan'],hit,final['radius'])
     assert live_distance<3000. and abs(live_delta)<8.

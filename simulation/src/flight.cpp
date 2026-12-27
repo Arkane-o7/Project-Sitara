@@ -1,3 +1,4 @@
+#include "sitara/scalar.hpp"
 #include "sitara/flight.hpp"
 
 namespace sitara {
@@ -36,7 +37,7 @@ double solidRate(double t) {
 
 Vec3 horizontal(State s) { return s.r.cross(s.v).cross(s.r).unit(); }
 double seaLoad(const Air& air) { return std::clamp(air.pressure/101325.,0.,1.); }
-double normAngle(Vec3 a,Vec3 b) { return std::atan2(a.cross(b).length(),a.dot(b)); }
+double normAngle(Vec3 a,Vec3 b) { return scalar::atan2(a.cross(b).length(),a.dot(b)); }
 Vec3 capped(Vec3 v,double limit) {
     const auto len = v.length();
     return len>limit ? v*(limit/len) : v;
@@ -79,7 +80,7 @@ double areaFor(unsigned mask,double mach) {
     if ((mask & ~boosters)==0) frontal=0;
     for (auto i:{HS1,HS2}) if (mask&bit(i)) frontal+=1.6*1.6;
     const double x = (mach-1.08)/0.34;
-    const double cd = 0.32 + 0.28*std::exp(-x*x) + 0.075*std::min(mach,2.)/2;
+    const double cd = 0.32 + 0.28*scalar::exp(-x*x) + 0.075*std::min(mach,2.)/2;
     return frontal*pi*cd;
 }
 
@@ -210,7 +211,7 @@ Readings Flight::read() const {
                         : (thrust+d).length()/r.mass.kg;
     if(sea.active() && !sea.solved) r.proper=sea.approachLoad;
     r.radial=s.v.dot(s.r.unit());
-    r.elevation=std::asin(std::clamp(primary.att.q.apply(Z).dot(s.r.unit()),-1.,1.));
+    r.elevation=scalar::asin(std::clamp(primary.att.q.apply(Z).dot(s.r.unit()),-1.,1.));
     return r;
 }
 
@@ -239,10 +240,10 @@ Vec3 Flight::guidance(double t,State s) const {
     const auto up=s.r.unit();
     if (phase!=Phase::Ascent || cutoff>=0) return horizontal(s);
     const auto site=launchFrame(seconds(launched));
-    const auto bearing=site.east*std::sin(data::heading)+site.north*std::cos(data::heading);
+    const auto bearing=site.east*scalar::sin(data::heading)+site.north*scalar::cos(data::heading);
     const auto along=site.up.cross(bearing).cross(up).unit();
     const double a=pitch(t);
-    return up*std::sin(a)+along*std::cos(a);
+    return up*scalar::sin(a)+along*scalar::cos(a);
 }
 
 void Flight::advanceFree(double t,double stepSize) {
@@ -275,38 +276,47 @@ void Flight::advanceFree(double t,double stepSize) {
     const auto moment=[&](Attitude att,Vec3 commanded) {
         const Vec3 desired=att.q.back(commanded);
         const Vec3 axis=Z.cross(desired);
-        const Vec3 error=axis.unit()*std::atan2(axis.length(),desired.z);
+        const Vec3 error=axis.unit()*scalar::atan2(axis.length(),desired.z);
         const auto angular=capped(error*1.44-att.rate*2.16,limit);
         return product(m.inertia,angular);
     };
     Attitude next;
     Vec3 axisMid;
+    const double flow=eng.totalFlow();
     auto halfAttitude=primary.att.q;
     if (phase==Phase::Orbit || returning()) {
+        auto angularMass=m.inertia;
+        // Integrate the commanded torque with the propellant present at
+        // mid-step. Leading-edge inertia biased which tick fired a jet.
+        if (flow>0.) {
+            auto half=stores;
+            for (unsigned i=0;i<Count;++i) half[i]-=.5*eng.outflow[i]*stepSize;
+            angularMass=aggregate(half,attached).inertia;
+        }
         // After the unpowered qualification lap, no insertion servo.
         // The pulse budget is shared by all substeps of one control tick.
         const auto couple=[&](Attitude att,State s,double offset) {
             auto torque=steering.pulse.torque;
-            if (options.tidal) torque=torque+gradient(att.q.back(s.r),m.inertia);
+            if (options.tidal) torque=torque+gradient(att.q.back(s.r),angularMass);
             if (phase==Phase::Entry) {
                 const auto sample=atmosphere(s.r.length()-data::radius,options.atmosphere);
                 const auto rel=s.v-spin.cross(s.r)-windAt(s.r,seconds(launched)+t+offset,options.wind);
                 const auto load=entryLoad(sample,rel,att.q,options.dragScale);
                 const auto acc=attraction(s.r,options.j2)+load.force/m.kg-spin.cross(s.v);
                 const auto rate=rel.cross(acc)/std::max(1.,rel.dot(rel));
-                torque=torque+entryTorque(load,att,m.inertia,rate);
+                torque=torque+entryTorque(load,att,angularMass,rate);
             }
             return torque;
         };
         auto applied=steering.pulse.torque;
         axisMid=primary.att.q.apply(Z);
         if (options.tidal || phase==Phase::Deboost || phase==Phase::Entry) {
-            const auto half=rotate(primary.att,m.inertia,couple(primary.att,primary.s,0.),stepSize/2);
+            const auto half=rotate(primary.att,angularMass,couple(primary.att,primary.s,0.),stepSize/2);
             applied=couple(half,middle,stepSize/2);
             halfAttitude=half.q;
             axisMid=half.q.apply(Z);
         }
-        next=rotate(primary.att,m.inertia,applied,stepSize);
+        next=rotate(primary.att,angularMass,applied,stepSize);
     } else {
         const auto prediction=moment(primary.att,guidance(t));
         const auto half=rotate(primary.att,m.inertia,prediction,stepSize/2);
@@ -314,7 +324,6 @@ void Flight::advanceFree(double t,double stepSize) {
         next=rotate(primary.att,m.inertia,torque,stepSize);
         axisMid=half.q.apply(Z);
     }
-    const double flow=eng.totalFlow();
     const auto force=axisMid*eng.thrust;
     if (phase==Phase::Deboost) {
         home.mainKg+=stepSize*eng.thrust/(g0*data::service_isp);
@@ -455,8 +464,8 @@ void Flight::evaluate(const Vec3& prior) {
     } else if (phase==Phase::Transfer) {
         if (!e.bound || e.intersects) return fail("surface-intersection");
         const double a=-data::mu/(2*e.energy);
-        const double E=std::atan2(s.r.dot(s.v)/std::sqrt(data::mu*a),1-s.r.length()/a);
-        const double M=E-e.eccentricity*std::sin(E);
+        const double E=scalar::atan2(s.r.dot(s.v)/std::sqrt(data::mu*a),1-s.r.length()/a);
+        const double M=E-e.eccentricity*scalar::sin(E);
         const double toApo=(pi-M)*e.period/tau;
         const double ap=e.apoapsis+data::radius;
         const double dv=std::sqrt(data::mu/ap)-s.r.cross(s.v).length()/ap;
@@ -469,7 +478,7 @@ void Flight::evaluate(const Vec3& prior) {
         // The averaged radial J2 acceleration changes the circular-speed
         // target. Osculating apsides are still measured against central GM.
         const double k=data::radius/s.r.length();
-        const double si=std::sin(e.inclination);
+        const double si=scalar::sin(e.inclination);
         const double correction=1.5*options.j2*k*k*(1-1.5*si*si);
         const double velocity=std::sqrt(data::mu/s.r.length()*(1+correction));
         if (s.r.cross(s.v).length()/s.r.length()>=velocity) {

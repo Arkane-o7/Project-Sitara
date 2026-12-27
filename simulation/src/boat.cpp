@@ -1,3 +1,4 @@
+#include "sitara/scalar.hpp"
 #include "sitara/recovery.hpp"
 
 namespace sitara {
@@ -49,14 +50,14 @@ void Boat::watch(Vec3 location,Tick now,bool inView,unsigned seed) {
     if(seen<0) seen=now;
     const auto axes=seaAxes(location);
     const double a=(seed%65213)*tau/65213.+seconds(now)*.34;
-    const auto error=(axes.east*std::cos(a)+axes.north*std::sin(a))*data::boat_eye[3];
+    const auto error=(axes.east*scalar::cos(a)+axes.north*scalar::sin(a))*data::boat_eye[3];
     const Vec3 observed=displace(location,error);
     if(sight(now) && now>local.measured) {
         const double span=seconds(now-local.measured);
         // Filter differences of sightings. Never copy CM velocity into
         // the helmsman's estimate, including after visual reacquisition.
         const auto v=(observed-local.up)*(data::radius/span);
-        drift=drift+(v-drift)*(1.-std::exp(-span/1.8));
+        drift=drift+(v-drift)*(1.-scalar::exp(-span/1.8));
         drift=drift-observed*drift.dot(observed);
         drift=drift*(data::boat_motion[1]/std::max(data::boat_motion[1],drift.length()));
     } else drift={};
@@ -75,7 +76,7 @@ void Boat::propel(const SeaPatch& patch,double now,Vec3 command,Vec3 load,double
     const auto relative=velocity-water;
     const double v=relative.length();
     const auto goalHeading=wanted.length()>.25?wanted.unit():heading;
-    double angle=std::atan2(up.dot(heading.cross(goalHeading)),heading.dot(goalHeading));
+    double angle=scalar::atan2(up.dot(heading.cross(goalHeading)),heading.dot(goalHeading));
     const double bound=std::min(data::boat_turn,2.1/std::max(1.,v));
     const double targetRate=std::clamp(1.6*angle,-bound,bound);
     turn+=std::clamp(targetRate-turn,-.48*step,.48*step);

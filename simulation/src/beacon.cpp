@@ -1,3 +1,4 @@
+#include "sitara/scalar.hpp"
 #include "sitara/forecast.hpp"
 
 namespace sitara {
@@ -7,13 +8,13 @@ namespace {
 Observation observe(Vec3 pos,Source kind,double radius,Tick t,unsigned seed) {
     const auto axes=seaAxes(pos);
     const double a=tau*(double(seed%65521)/65521.)+seconds(t)*.13+(kind==Source::Flash?1.7:0.);
-    const auto error=(axes.east*std::cos(a)+axes.north*std::sin(a))*(radius*(.65+.28*std::sin(2.3*a)));
+    const auto error=(axes.east*scalar::cos(a)+axes.north*scalar::sin(a))*(radius*(.65+.28*scalar::sin(2.3*a)));
     return {displace(pos,error),t,t,radius,kind};
 }
 
 bool visible(double height,double distance,double receiver,double limit) {
     if(height<=0. || distance>limit) return false;
-    const auto arc=[](double h) {return data::radius*std::acos(data::radius/(data::radius+h));};
+    const auto arc=[](double h) {return data::radius*scalar::acos(data::radius/(data::radius+h));};
     return distance<=arc(height)+arc(receiver);
 }
 } // namespace

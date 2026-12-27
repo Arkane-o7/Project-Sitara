@@ -1,3 +1,4 @@
+#include "sitara/scalar.hpp"
 #include "sitara/mechanics.hpp"
 
 namespace sitara {
@@ -15,8 +16,8 @@ Quaternion Basis::rotation() const {
 }
 
 Basis geographic(double latitude,double longitude) {
-    const Vec3 east{-std::sin(longitude),std::cos(longitude),0};
-    const Vec3 up = east.cross(Z)*std::cos(latitude)+Z*std::sin(latitude);
+    const Vec3 east{-scalar::sin(longitude),scalar::cos(longitude),0};
+    const Vec3 up = east.cross(Z)*scalar::cos(latitude)+Z*scalar::sin(latitude);
     return {east,up.cross(east),up};
 }
 
@@ -31,12 +32,12 @@ Sun solar(double seconds) {
     constexpr double greenwich=(18.697375+24.065709824279*d0)*tau/24;
     const double days=d0+seconds/86400;
     const double anomaly=(357.529+.98560028*days)*rad;
-    const double lon=(280.459+.98564736*days + 1.915*std::sin(anomaly) +
-                      .020*std::sin(2*anomaly))*rad;
+    const double lon=(280.459+.98564736*days + 1.915*scalar::sin(anomaly) +
+                      .020*scalar::sin(2*anomaly))*rad;
     const double tilt=(23.439-.00000036*days)*rad;
-    const Vec3 equatorial{std::cos(lon),std::sin(lon)*std::cos(tilt),std::sin(lon)*std::sin(tilt)};
+    const Vec3 equatorial{scalar::cos(lon),scalar::sin(lon)*scalar::cos(tilt),scalar::sin(lon)*scalar::sin(tilt)};
     return {Quaternion::about(Z,-greenwich).apply(equatorial),
-            1.00014-.01671*std::cos(anomaly)-.00014*std::cos(2*anomaly)};
+            1.00014-.01671*scalar::cos(anomaly)-.00014*scalar::cos(2*anomaly)};
 }
 
 Vec3 attraction(Vec3 r,double j2) {
@@ -62,9 +63,9 @@ Attitude rotate(Attitude a,Vec3 inertia,Vec3 torque,double dt) {
 Vec3 cloudDeck(double time,double surface) {
     constexpr double height=6000,omega=.041,offset=height*.0004;
     const double a=time*omega+offset;
-    const double speed=surface*std::exp(-height/11000.);
-    return {-speed*(time+.12*(std::cos(offset)-std::cos(a))/omega),
-            speed*.21*(std::sin(.31*a)-std::sin(.31*offset))/(omega*.31),height};
+    const double speed=surface*scalar::exp(-height/11000.);
+    return {-speed*(time+.12*(scalar::cos(offset)-scalar::cos(a))/omega),
+            speed*.21*(scalar::sin(.31*a)-scalar::sin(.31*offset))/(omega*.31),height};
 }
 
 Vec3 windAt(Vec3 point,double time,double surface) {
@@ -73,8 +74,8 @@ Vec3 windAt(Vec3 point,double time,double surface) {
     const auto east = Z.cross(point).unit();
     const auto north = point.unit().cross(east);
     const double t = time*0.041+h*0.0004;
-    return (east*(-1-0.12*std::sin(t)) + north*(0.21*std::cos(0.31*t)))
-        * (surface*std::exp(-h/11000));
+    return (east*(-1-0.12*scalar::sin(t)) + north*(0.21*scalar::cos(0.31*t)))
+        * (surface*scalar::exp(-h/11000));
 }
 
 Vec3 drag(Air air,Vec3 relative,double areaCd) {
@@ -129,7 +130,7 @@ MotorLoad ejection(unsigned part,double flow) {
             const double az=a[0]+j*a[1];
             const Vec3 nozzle{inward*(p[b]+data::ejection_spacing*j),p[b+1],
                               p[b+2]-data::stations[part]};
-            const Vec3 axis{inward*std::sin(az)*std::cos(a[2]),std::cos(az)*std::cos(a[2]),std::sin(a[2])};
+            const Vec3 axis{inward*scalar::sin(az)*scalar::cos(a[2]),scalar::cos(az)*scalar::cos(a[2]),scalar::sin(a[2])};
             const Vec3 reaction=axis*(-speed*flow*share/3.);
             load.force=load.force+reaction;
             load.torque=load.torque+nozzle.cross(reaction);

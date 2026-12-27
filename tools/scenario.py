@@ -281,6 +281,9 @@ def resolve(root):
     inputs['coastline'] = shore.HASH
     elevation.checked(elevation.OUTPUT.read_bytes())
     inputs['relief'] = elevation.HASH
+    # A recording replays the equations as well as the data packs. Invalidate
+    # earlier development recordings when the integration rules change.
+    inputs['dynamics'] = 'orbital-inertia-midpoint.musl-1.2.6.1'
     digest = hashlib.sha256(json.dumps(inputs, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
     return ref, out, digest
 

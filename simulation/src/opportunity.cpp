@@ -1,3 +1,4 @@
+#include "sitara/scalar.hpp"
 #include "sitara/opportunity.hpp"
 #include "sitara/forecast.hpp"
 
@@ -34,12 +35,12 @@ struct Search {
             if(!p.valid || !a.valid()) break;
             const double when=seconds(c.at)+p.flight+a.duration;
             const auto down=geographic(a.site.lat,a.site.lon).up;
-            const double range=data::radius*std::atan2(down.cross(goal).length(),down.dot(goal));
+            const double range=data::radius*scalar::atan2(down.cross(goal).length(),down.dot(goal));
             if(when>=area.first && when<=area.last && range<=area.radius &&
                (!best.valid() || range<best.range) && a.site.chart.kind==SurfaceKind::Ocean &&
                !a.site.chart.nearShore && p.mainKg+data::return_margin<=f.stores[SM]) {
                 const auto sun=fixedAt(solar(when).direction,when);
-                best={p,f.tick,when,range,std::asin(std::clamp(down.dot(sun),-1.,1.))};
+                best={p,f.tick,when,range,scalar::asin(std::clamp(down.dot(sun),-1.,1.))};
                 best.targetLat=area.lat;
                 best.targetLon=area.lon;
                 best.radius=area.radius;
@@ -180,7 +181,7 @@ bool Flight::verifyWindow(const ReturnPlan& updated) const {
     if(here.chart.kind!=SurfaceKind::Ocean || here.chart.nearShore) return false;
     const auto a=geographic(here.lat,here.lon).up,b=geographic(there.lat,there.lon).up;
     const auto target=geographic(schedule.targetLat,schedule.targetLon).up;
-    const auto angle=std::atan2(a.cross(target).length(),a.dot(target));
+    const auto angle=scalar::atan2(a.cross(target).length(),a.dot(target));
     return data::radius*angle<=schedule.radius && data::radius*(a-b).length()<=data::return_drift;
 }
 

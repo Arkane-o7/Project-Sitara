@@ -1,3 +1,4 @@
+#include "sitara/scalar.hpp"
 #include "sitara/flight.hpp"
 
 namespace sitara {
@@ -53,7 +54,7 @@ ReturnPlan Flight::predictReturn(State s,Tick ignition) const {
     }
     if (p.burn<=0 || p.burn>=mainLimit || mass<=0) return p;
     p.mainKg=start-mass;
-    p.dv=exhaust*std::log(start/mass);
+    p.dv=exhaust*scalar::log(start/mass);
     p.flight=p.burn;
     bool released=false;
     const double crew=data::dry[CM]+stores[CM];
@@ -79,10 +80,10 @@ ReturnPlan Flight::predictReturn(State s,Tick ignition) const {
             continue;
         }
         const auto up=s.r.unit();
-        p.gamma=std::asin(std::clamp(s.v.unit().dot(up),-1.,1.));
+        p.gamma=scalar::asin(std::clamp(s.v.unit().dot(up),-1.,1.));
         p.speed=s.v.length();
-        p.lat=std::asin(std::clamp(up.z,-1.,1.));
-        p.lon=std::remainder(std::atan2(up.y,up.x)-spin.z*(epoch+p.flight),tau);
+        p.lat=scalar::asin(std::clamp(up.z,-1.,1.));
+        p.lon=std::remainder(scalar::atan2(up.y,up.x)-spin.z*(epoch+p.flight),tau);
         p.valid=p.gamma<0;
         if(p.valid) p.arrival=predictArrival(s,epoch+p.flight,crew,descentAir());
         break;

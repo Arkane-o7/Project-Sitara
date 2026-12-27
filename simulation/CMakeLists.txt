@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.22)
 if(CMAKE_HOST_APPLE AND NOT CMAKE_TOOLCHAIN_FILE AND NOT DEFINED CMAKE_OSX_DEPLOYMENT_TARGET AND "$ENV{MACOSX_DEPLOYMENT_TARGET}" STREQUAL "")
   set(CMAKE_OSX_DEPLOYMENT_TARGET "14.0" CACHE STRING "Minimum Mac version")
 endif()
-project(SitaraDynamics VERSION 0.1.0 LANGUAGES CXX)
+project(SitaraDynamics VERSION 0.1.0 LANGUAGES C CXX)
 include(CTest)
 
 find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter)
@@ -30,6 +30,16 @@ add_custom_command(OUTPUT "${pack}" VERBATIM
 add_library(sitara STATIC src/orbit.cpp src/mechanics.cpp src/air.cpp src/flight.cpp src/pointing.cpp src/duties.cpp src/return.cpp src/entry.cpp src/rig.cpp src/suspension.cpp src/parachutes.cpp src/forecast.cpp src/shore.cpp src/arrival.cpp "${shore}"
   src/opportunity.cpp src/station.cpp src/beacon.cpp src/boat.cpp src/search.cpp src/swimmer.cpp src/tow.cpp src/winch.cpp src/well.cpp src/egress.cpp src/elevation.cpp "${elevation}" src/waves.cpp src/hull.cpp src/heave.cpp src/splash.cpp src/adrift.cpp
   src/session.cpp src/network.cpp src/habitat.cpp src/control.cpp src/recorder.cpp src/return_desk.cpp src/recovery_desk.cpp src/serialization.cpp src/api.cpp src/access.cpp src/section.cpp src/plume.cpp src/acoustics.cpp src/mixer.cpp "${pack}")
+# One private set of double-precision routines for long, reproducible flights.
+# Embed these objects in the same archive linked by the standalone Unreal game.
+set(flight_math
+  sin cos __sin __cos __rem_pio2 __rem_pio2_large atan atan2 asin acos
+  exp expm1 pow log cbrt hypot exp_data log_data pow_data
+  __math_xflow __math_uflow __math_oflow __math_divzero __math_invalid)
+foreach(routine IN LISTS flight_math)
+  target_sources(sitara PRIVATE vendor/musl/${routine}.c)
+endforeach()
+target_compile_features(sitara PRIVATE c_std_11)
 target_include_directories(sitara PUBLIC include "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_compile_features(sitara PUBLIC cxx_std_20)
 set_target_properties(sitara PROPERTIES CXX_EXTENSIONS OFF)
@@ -48,11 +58,16 @@ target_link_libraries(orbit PRIVATE sitara)
 if(EMSCRIPTEN)
   set(notices "${CMAKE_CURRENT_BINARY_DIR}/wasm-notices.txt")
   file(WRITE "${notices}" "Sitara browser runtime\n")
+  file(READ "${CMAKE_CURRENT_SOURCE_DIR}/vendor/musl/notices.txt" kernel_notice)
+  file(APPEND "${notices}" "\nFlight math\n${kernel_notice}\n")
   foreach(terms LICENSE system/lib/libc/musl/COPYRIGHT system/lib/libcxx/LICENSE.TXT
                 system/lib/libcxxabi/LICENSE.TXT system/lib/compiler-rt/LICENSE.TXT)
     file(READ "${EMSCRIPTEN_ROOT_PATH}/${terms}" notice)
     file(APPEND "${notices}" "\nEmscripten / ${terms}\n${notice}\n")
   endforeach()
+  # Some test callers keep multiple complete vehicles alive during branches.
+  # Detect stack collisions before data corruption, including in the player.
+  target_link_options(sitara INTERFACE -sSTACK_SIZE=262144 -sSTACK_OVERFLOW_CHECK=2)
   target_compile_options(sitara PRIVATE -fexceptions)
   target_compile_options(pilot PRIVATE -fexceptions)
   target_link_options(pilot PRIVATE -fexceptions --no-entry -sENVIRONMENT=worker,node
@@ -84,6 +99,9 @@ if(EMSCRIPTEN)
   endforeach()
 endif()
 if(BUILD_TESTING)
+  add_executable(flight_math_test tests/flight_math.cpp)
+  target_link_libraries(flight_math_test PRIVATE sitara)
+  add_test(NAME flight_math COMMAND flight_math_test)
   add_test(NAME scenario COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/scenario.py")
   add_test(NAME pilot COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/pilot.py" $<TARGET_FILE:pilot>)
   add_test(NAME control COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/control.py" $<TARGET_FILE:pilot>)
@@ -163,6 +181,11 @@ if(BUILD_TESTING)
   add_executable(entry_test tests/entry.cpp)
   target_link_libraries(entry_test PRIVATE sitara)
   add_test(NAME crew_aerodynamics COMMAND entry_test)
+  if(NOT EMSCRIPTEN)
+    add_executable(return_panel "${kit}/tests/return_panel.cpp")
+    target_compile_features(return_panel PRIVATE cxx_std_20)
+    add_test(NAME return_panel COMMAND return_panel)
+  endif()
   add_test(NAME return_desk COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/return_desk.py" --native $<TARGET_FILE:pilot>)
   add_test(NAME short_mission COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/mission.py"
     --native $<TARGET_FILE:pilot> --exercise)

@@ -1,3 +1,4 @@
+#include "sitara/scalar.hpp"
 #include "sitara/entry.hpp"
 
 namespace sitara {
@@ -40,19 +41,19 @@ EntryLoad entryLoad(Air air,Vec3 relative,Quaternion attitude,double scale) {
     const double along=std::clamp(axis.dot(l.incident),-1.,1.);
     const auto crossflow=axis-l.incident*along;
     const double transverse=crossflow.length();
-    l.alpha=std::atan2(transverse,along);
+    l.alpha=scalar::atan2(transverse,along);
     // Approximate lift from the actual axis projected normal to the wind.
     // Limit beyond trim and fade it as the shield faces away. The constant
     // drag reference area is only appropriate near shield-first flight.
     l.drag=l.q*crewArea*l.cd*scale;
-    const auto slope=data::cm_ld/std::sin(data::trim_angle);
+    const auto slope=data::cm_ld/scalar::sin(data::trim_angle);
     const double liftScale=l.drag*slope*ramp(along,0.,.65)
-        *std::min(1.,1.5*std::sin(data::trim_angle)/std::max(transverse,1.e-12));
+        *std::min(1.,1.5*scalar::sin(data::trim_angle)/std::max(transverse,1.e-12));
     l.lift=liftScale*transverse;
     l.force=l.incident*l.drag+crossflow*liftScale;
     // This is a sensitivity to lower damping, not a prediction of stability.
     const double transonic=(mach-1.1)/.38;
-    l.damping=data::trim_damping*(1.-.72*std::exp(-transonic*transonic));
+    l.damping=data::trim_damping*(1.-.72*scalar::exp(-transonic*transonic));
     // P27/P28 SI cold-wall correlation. Fade below Mach 5 to avoid
     // applying the hypersonic approximation to the parachute descent.
     l.heat=data::heat_coefficient*std::sqrt(air.rho/data::heat_radius)
@@ -63,7 +64,7 @@ EntryLoad entryLoad(Air air,Vec3 relative,Quaternion attitude,double scale) {
 Vec3 entryTorque(const EntryLoad& l,Attitude a,Vec3 inertia,Vec3 flowRate) {
     // A small effective offset trims the capsule. Damping acts only on
     // pitch/yaw relative to the air stream, leaving bank for the CM jets.
-    const auto reference=Z*std::cos(l.trim)+Y*std::sin(l.trim);
+    const auto reference=Z*scalar::cos(l.trim)+Y*scalar::sin(l.trim);
     const auto delta=reference.cross(a.q.back(l.incident));
     const auto rate=a.rate-a.q.back(flowRate);
     const double k=l.q*crewArea*data::trim_arm;

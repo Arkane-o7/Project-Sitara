@@ -113,6 +113,9 @@ int main() {
     CHECK(!f.armReturn() && !f.commitReturn() && !f.separateService());
     CHECK(f.board() && f.ready() && f.start());
     while (f.phase!=Phase::Orbit && !f.terminal()) f.step();
+    CHECK(f.phase==Phase::Orbit && f.tick==176437);
+    CHECK(f.events.back().tick==f.tick && f.sweep>=tau && f.steering.mode==Pointing::Drift);
+    f.step(); // The control inputs in the API fixture begin on the following tick.
     CHECK(f.phase==Phase::Orbit && f.tick==176438);
     CHECK(f.stores[CM]>0 && data::dry[CM]+f.stores[CM]==5000.);
     auto empty=f;
@@ -153,9 +156,17 @@ int main() {
     auto automatic=toEntry(f,false);
     auto early=toEntry(f,true);
     CHECK(automatic.home.split>early.home.split);
-    auto fine=f;
-    fine.options.refinement=2;
-    fine=toEntry(fine,false);
-    CHECK(std::abs(fine.home.entry-automatic.home.entry)<=1);
-    CHECK((fine.primary.s.r-automatic.primary.s.r).length()<.1);
+    for (unsigned n:{2u,4u,8u}) {
+        auto fine=f;
+        fine.options.refinement=n;
+        fine=toEntry(fine,false);
+        const auto dr=(fine.primary.s.r-automatic.primary.s.r).length();
+        const auto dv=(fine.primary.s.v-automatic.primary.s.v).length();
+        std::printf("Entry at 1/%u step, difference %.8f m, %.10f m/s\n",n,dr,dv);
+        CHECK(fine.home.entry==automatic.home.entry && fine.home.stop==automatic.home.stop);
+        CHECK(fine.home.split==automatic.home.split);
+        CHECK(std::abs(fine.steering.spent-automatic.steering.spent)<1.e-8);
+        CHECK(std::abs(fine.home.crewKg-automatic.home.crewKg)<1.e-8);
+        CHECK(dr<.001 && dv<1.e-6);
+    }
 }

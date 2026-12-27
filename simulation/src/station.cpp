@@ -1,13 +1,14 @@
+#include "sitara/scalar.hpp"
 #include "sitara/flight.hpp"
 
 namespace sitara {
 double seaRange(Vec3 a,Vec3 b) {
-    return data::radius*std::atan2(a.cross(b).length(),a.dot(b));
+    return data::radius*scalar::atan2(a.cross(b).length(),a.dot(b));
 }
 
 Vec3 displace(Vec3 here,Vec3 tangentMetres) {
     const double h=tangentMetres.length()/data::radius;
-    return (here*std::cos(h)+tangentMetres.unit()*std::sin(h)).unit();
+    return (here*scalar::cos(h)+tangentMetres.unit()*scalar::sin(h)).unit();
 }
 
 Vec3 towards(Vec3 here,Vec3 there) {
@@ -52,7 +53,7 @@ bool ShipRoute::sail(Vec3 goal,Tick now,Tick deadline) {
     const int count=std::max(1,int(std::ceil(d/1000.)));
     for(int i=0;i<=count;++i) {
         const auto p=displace(here,heading*(d*i/count));
-        const auto chart=surface(std::asin(std::clamp(p.z,-1.,1.))/rad,std::atan2(p.y,p.x)/rad);
+        const auto chart=surface(scalar::asin(std::clamp(p.z,-1.,1.))/rad,scalar::atan2(p.y,p.x)/rad);
         if(chart.kind!=SurfaceKind::Ocean || chart.nearShore) return false;
     }
     *this={here,goal,now,arrival,d,rise};
