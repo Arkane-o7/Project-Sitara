@@ -76,13 +76,19 @@ export function suspension(lib:FabricLibrary,low:boolean) {
     objects=bags=triangles[0]=triangles[1]=0
     const mounted=!cover&&!!(s.attached&32)&&!(s.attached&64)
     const view=s.recovery?.view
+    const boat=view?.poses.find(p=>p.id==='REC.Boat')
+    const motion=s.recovery?.boat.motion
     const collar=s.recovery?.tow.fill??0
-    if(!mounted&&!collar&&!view?.lines.length&&!floats?.some(v=>v.radius>0)&&!canopies.some(v=>v.r&&!v.landed)&&(!cover||cover.landed))return
+    if(!mounted&&!boat&&!collar&&!view?.lines.length&&!floats?.some(v=>v.radius>0)&&!canopies.some(v=>v.r&&!v.landed)&&(!cover||cover.landed))return
     if(!handle)handle=lib._si_fabric_new()
     if(!handle)throw Error('Failed to allocate canopy geometry')
     const start=lib._si_fabric_input(handle)>>3
-    const data=lib.HEAPF64.subarray(start,start+186)
+    const data=lib.HEAPF64.subarray(start,start+197)
     data.fill(0)
+    if(boat&&motion&&motion.surge>2.4) {
+      data.set(boat.r,186);data.set(boat.q,189)
+      data.set([motion.surge,s.world,motion.trimDeg,motion.heave],193)
+    }
     data.set(s.r);data.set(s.site,3)
     data[7]=c.position.x;data[8]=-c.position.z;data[9]=c.position.y
     data[10]=2*Math.tan(c.fov*Math.PI/360)/Math.max(1,height)

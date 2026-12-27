@@ -56,6 +56,7 @@ CONFIG = {
         'aid_load':('W',2),'aid_period':('s',5),'aid_heights':('m',2),'aid_ranges':('m',2),
         'fix_error':'m','optical_error':'1','fix_growth':'m/s','contact_grace':('s',2),
         'boat_scale':('m',3),'boat_mass':'kg','boat_force':'N','boat_drag':('kg/m',2),
+        'ride_froude':('1',9),'ride_trim':('deg',9),'ride_lift':('1',9),
         'boat_speeds':('m/s',4),'boat_turn':'deg/s','boat_schedule':('s',3),
         'boat_eye':('m',4),'boat_reach':('m',5),'boat_stable':('s',3),'boat_motion':('m/s',2),'boat_radius':'m',
         'responder_mass':('kg',2),'buoy_ring':('m',3),'buoy_time':('s',3),'buoy_reach':('m',3),
@@ -228,6 +229,14 @@ def resolve(root):
     search,approach,tow,swim = out['boat_speeds']
     require(swim < tow < approach < search,
             'recovery.boat_speeds','impossible speed order')
+    knots=out['ride_froude']
+    require(knots[0]==0 and all(a<b for a,b in zip(knots,knots[1:]))
+            and knots[-1]*math.sqrt(9.80665*out['boat_scale'][0])>search,
+            'recovery.ride_froude','invalid speed grid')
+    require(knots[1]*math.sqrt(9.80665*out['boat_scale'][0])>tow,
+            'recovery.ride_froude','neutral range must include slow tow')
+    for key in ('ride_trim','ride_lift'):
+        require(all(v==0 for v in out[key][:2]),'recovery.'+key,'neutral at slow tow')
     require(search**2*out['boat_drag'][0] < out['boat_force'],
             'recovery.boat_force','insufficient thrust for assigned speed')
     lead,maximum,expiry = out['boat_schedule']

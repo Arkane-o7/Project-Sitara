@@ -147,6 +147,18 @@ void ASitaraMode::UpdateFabric(const FVector& Eye,double Fov) {
             const auto Visual=Rescue->GetObjectField(TEXT("view"));
             D[SI_RIG_COLLAR]=Rescue->GetObjectField(TEXT("tow"))->GetNumberField(TEXT("fill"));
             D[SI_RIG_COLLAR+1]=Visual->GetNumberField(TEXT("collarZ"));
+            for(const auto& PoseValue:Visual->GetArrayField(TEXT("poses"))) {
+                const auto Pose=PoseValue->AsObject();
+                if(Pose->GetStringField(TEXT("id"))!=TEXT("REC.Boat"))continue;
+                const auto Motion=Rescue->GetObjectField(TEXT("boat"))->GetObjectField(TEXT("motion"));
+                auto* Spray=D+SI_RIG_SPRAY;
+                VectorField(Pose,TEXT("r"),Spray);
+                VectorField(Pose,TEXT("q"),Spray+3,4);
+                Spray[7]=Motion->GetNumberField(TEXT("surge"));
+                Spray[8]=State->GetNumberField(TEXT("world"));
+                Spray[9]=Motion->GetNumberField(TEXT("trimDeg"));
+                Spray[10]=Motion->GetNumberField(TEXT("heave"));
+            }
             int Count=0;
             for (const auto& V:Visual->GetArrayField(TEXT("lines"))) {
                 if (!ensure(Count<5)) break;

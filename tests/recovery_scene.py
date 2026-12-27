@@ -58,8 +58,14 @@ def check(s):
         hull=poses["REC.Boat"]
         w,x,y,z=hull["q"]
         up=[2*(x*z+w*y),2*(y*z-w*x),1-2*(x*x+y*y)]
-        assert math.dist(up,eci(s,b["normal"]))<1e-7
-        world_eye=[v*(s["radius"]+b["level"]+.48) for v in eci(s,b["up"])]
+        bow=[2*(x*y-w*z),1-2*(x*x+z*z),2*(y*z+w*x)]
+        a=math.radians(b["trimDeg"])
+        assert math.dist([u*math.cos(a)+f*math.sin(a) for u,f in zip(up,bow)],eci(s,b["normal"]))<1e-7
+        if b["surge"]>8.:
+            assert 2.8<b["trimDeg"]<4.1 and b["heave"]>.04
+        if b["surge"]<1.5:
+            assert b["trimDeg"]==0 and b["heave"]==0
+        world_eye=[v*(s["radius"]+b["level"]+b["heave"]+.48) for v in eci(s,b["up"])]
         assert math.dist([v+.48*a for v,a in zip(hull["r"],up)],world_eye)<1e-5
         if "REC.Swimmer" in poses:
             swim=poses["REC.Swimmer"]

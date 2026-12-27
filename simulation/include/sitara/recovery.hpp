@@ -38,6 +38,9 @@ struct Boat {
     // Earth-fixed radial direction, horizontal heading and velocity over ground.
     Vec3 up,heading,velocity,thrust,drag,normal;
     double kg{data::boat_mass},turn{},level{},travel{},work{},course{},limit{data::boat_speeds[0]};
+    double surge{},trim{},heave{};
+    double eyeHeight() const {return level+heave+.48;}
+    void surface(const SeaPatch& patch,double now);
     Tick delay{},started{-1},seen{-1},lost{-1},steady{},alongside{-1};
     Observation local,assigned;
     Vec3 drift,goal;

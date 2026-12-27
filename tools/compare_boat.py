@@ -9,14 +9,15 @@ import math
 
 ROOT=Path(__file__).resolve().parents[1]
 ART=ROOT/'artifacts'
+# The original untrimmed frame is kept in documentation/m2-boat-view.md.
 # Frame, held-out feature, pixel y in reference and rendered frame.
 # G105 is slightly off axis and loaded differently. G106 speed is unknown.
 SIGHTS=(
-    ('G105','bow',(131,509,381),(490,791,397),[
-        ('tube crown',345,353),('apparent waterline',439,467)]),
-    ('G106','broadside',(47,720,332),(268,992,395),[
-        ('forward rubbing strip',269,368),('top of bow',241,334),
-        ('foremost operating console',214,296)]),
+    ('G105','idle-bow',(131,509,381),(493,836,387),[
+        ('tube crown',345,345),('apparent waterline',439,460)]),
+    ('G106','broadside',(47,720,332),(266,988,417),[
+        ('forward rubbing strip',269,345),('top of bow',241,315),
+        ('foremost operating console',214,288)]),
 )
 
 
@@ -30,7 +31,7 @@ def review(name,view,target,source,features):
         for length,rise in ((right-x,y-features[0][1]),(far-left,baseline-features[0][2])):
             print('Apparent strake slope, degrees',round(math.degrees(math.atan2(rise,length)),2))
 
-    photo=ART/'reference/rhib'/('0.jpg' if view=='bow' else '1.jpg')
+    photo=ART/'reference/rhib'/('0.jpg' if view=='idle-bow' else '1.jpg')
     frame=ART/'rescue/web'/('gpu-'+view+'.png')
     if not (photo.is_file() and frame.is_file()):
         return

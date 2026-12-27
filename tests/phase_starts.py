@@ -26,6 +26,17 @@ def guards(exe):
     print('Invalid start, lock, early adoption, cancellation, damaged input and live recording passed.')
 
 
+def reject_old(exe,path):
+    record=path.read_text('ascii').strip()
+    commands=['cmd 0 1 1 1 1 0','save','restore '+record,'rebuild '+record,'save']
+    out=subprocess.check_output(pilot_args(exe),input='\n'.join(commands)+'\n',text=True,timeout=90)
+    answers=list(map(json.loads,out.splitlines()))
+    assert [r['result'] for r in answers]==[0,0,8,8,0],[(r['result'],r['message']) for r in answers]
+    assert answers[1]['save']==answers[-1]['save']
+    assert all(r['state']==answers[0]['state'] for r in answers)
+    print(exe,path,'older revision rejected in restore and streamed load. Boarded session intact.')
+
+
 def load(send, source, live, record=None):
     begin = time.perf_counter()
     r = send('rebuild '+record if record else f'prepare {source}')
@@ -116,7 +127,10 @@ if __name__=='__main__':
     p.add_argument('--short',type=Path,default=Path('artifacts/validated-short'))
     p.add_argument('--starts',nargs='*',type=int,default=range(1,8))
     p.add_argument('--output',type=Path)
+    p.add_argument('--incompatible',type=Path,nargs='+',default=[],help='recordings from a different scenario revision')
     args=p.parse_args()
     guards(args.pilot)
+    for old in args.incompatible:
+        reject_old(args.pilot,old)
     for start in args.starts:
         compare(args.pilot,args.short if start in (5,6) else args.day,start,args.output)

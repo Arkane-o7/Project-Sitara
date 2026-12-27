@@ -48,6 +48,39 @@ static void mechanicsCheck() {
     CHECK(b.velocity.length()<.0001);
 }
 
+static void runningCheck() {
+    SeaPatch calm;
+    calm.current={};
+    calm.swell=0.;
+    Boat b;
+    b.up=X;b.heading=Z;
+    const auto sample=[&](double speed){
+        b.velocity=b.heading*speed;
+        b.surface(calm,1.);
+    };
+    sample(-4.);
+    CHECK(b.heave==0. && b.trim==0.);
+    sample(1.4);
+    CHECK(b.heave==0. && b.trim==0.);
+    const double scale=std::sqrt(g0*data::boat_scale[0]);
+    sample(.5*scale);
+    CHECK(b.heave<0. && b.trim>rad && b.trim<2.*rad);
+    sample(.9*scale);
+    const auto top=b.trim;
+    CHECK(top>3.7*rad && top<4.3*rad);
+    sample(1.1*scale);
+    CHECK(b.trim>3.4*rad && b.trim<top && b.heave>.065 && b.heave<.1);
+    const auto dry=b.heave;
+    // Z is north here. Running with a current at the same relative
+    // speed gives the same running attitude and absolute eye height.
+    calm.current.y=1.1;
+    sample(1.1*scale+1.1);
+    CHECK(std::abs(b.heave-dry)<1.e-10);
+    CHECK(std::abs(b.eyeHeight()-.48-dry)<1.e-10);
+    sample(1.1);
+    CHECK(b.trim==0. && b.heave==0. && std::abs(b.surge)<1.e-10);
+}
+
 static void lookoutCheck() {
     SeaPatch patch;
     patch.swell=3.;
@@ -102,6 +135,7 @@ static void routeCheck() {
 
 int main() {
     mechanicsCheck();
+    runningCheck();
     routeCheck();
     lookoutCheck();
     auto f=prepareBoat();

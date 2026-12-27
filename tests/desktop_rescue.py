@@ -34,10 +34,12 @@ def compare(folder,out):
         assert v['following']==bool(shot['shot']) and v['seaVisible']
         distance=math.hypot(*actors.get('REC.Boat',[0,0,0]))
         if v['following'] and distance>100:
-            assert abs(distance-v['shift'])<.0001 and abs(v['waterAtOrigin'])<.005
+            assert abs(distance-v['shift'])<.0001 and abs(v['waterAtOrigin']+s['recovery']['boat']['motion']['heave'])<.005
         elif not v['following'] or distance<40:
             assert v['shift']==0
             assert abs(v['waterAtOrigin']+s['sea']['water']['clearance'])<.0003
+        if tick in [246590,248500]:
+            assert v['lines']>700
         if shot['lines']:
             assert v['lines']>=len(shot['lines'])*32
         print(tick,s['phase'],sorted(actors),v['lines'],v['objects'])

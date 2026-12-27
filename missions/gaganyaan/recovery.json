@@ -1,7 +1,7 @@
 {
   "id": "recovery",
   "schema": 1,
-  "revision": 3,
+  "revision": 4,
   "reviewed": "2026-12-27",
   "applies": "gaganyaan.rehearsal.01",
   "fields": {
@@ -18,6 +18,9 @@
     "optical_error": {"value":0.05,"unit":"1","range":[0.01,0.4],"basis":"illustrative","sources":["G11","G91"],"note":"Fraction of distance for a cautious visual range and bearing observation."},
     "fix_growth": {"value":1.5,"unit":"m/s","range":[0.1,8],"basis":"illustrative","sources":["G11","G93"],"note":"Position uncertainty growth from the time of observation, allowing for surface drift."},
     "boat_scale": {"value":[7,2.56,1.65],"unit":"m","range":[0.2,10],"basis":"estimated","sources":["G88","G96","G98","G100"],"note":"Use the centre of the Indian seven-metre RHB envelope, a manufacturer example beam and an estimated seated lookout height."},
+    "ride_froude": {"value":[0,0.24,0.35,0.5,0.68,0.9,1.1,1.4,1.6],"unit":"1","range":[0,2],"basis":"estimated","sources":["P49","G100"],"note":"Knots for the calm-water running attitude. Length Froude number using positive through-water surge. Nominal overall length substitutes for waterline length."},
+    "ride_trim": {"value":[0,0,0.43,1.45,3.4,4,3.65,3.15,2.9],"unit":"deg","range":[0,6],"basis":"estimated","sources":["P49","G106"],"note":"Bow-up trim inferred from the untabbed model trend in Fig. 4, with a neutral low-speed towing band. Loading and hull shape differ."},
+    "ride_lift": {"value":[0,0,-0.002,-0.0035,0,0.007,0.011,0.014,0.015],"unit":"1","range":[-0.012,0.04],"basis":"estimated","sources":["P49"],"note":"Quasi-steady change of vertical position as fraction of length, scaled from the broad trend in Fig. 5. Negative is sinkage."},
     "boat_mass": {"value":2650,"unit":"kg","range":[1000,5000],"basis":"estimated","sources":["G96","G97","G98","G100"],"note":"Assumed fitted hoist case with three aboard, kept constant. The higher full-load limit also allows embarked survivors."},
     "boat_force": {"value":5600,"unit":"N","range":[1800,8500],"basis":"estimated","sources":["G98","G99"],"note":"Bounded propulsive effort. Allow some derating relative to commercial fast rescue boat examples."},
     "boat_drag": {"value":[20.6638,1250],"unit":"kg/m","range":[5,2500],"basis":"estimated","sources":["G96","G97","G98","G99","G100"],"note":"Fore-aft resistance balances 5.6 kN at 32 knots in still water. Estimated transverse resistance. Neither is a measured fit."},

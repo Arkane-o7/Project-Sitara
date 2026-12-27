@@ -102,7 +102,8 @@ void ASitaraMode::UpdateWater(const FVector& Eye) {
                 D[SI_SURF_FORWARD]=Ahead.X;
                 D[SI_SURF_FORWARD+1]=Ahead.Y;
                 D[SI_SURF_FORWARD+2]=Ahead.Z;
-                D[SI_SURF_SPEED]=Rescue->GetObjectField(TEXT("boat"))->GetObjectField(TEXT("motion"))->GetNumberField(TEXT("speed"));
+                const auto Motion=Rescue->GetObjectField(TEXT("boat"))->GetObjectField(TEXT("motion"));
+                D[SI_SURF_SPEED]=FMath::Max(0.,Motion->GetNumberField(TEXT("surge")));
                 D[SI_SURF_FOLLOW]=bFollowingRescue?1.:0.;
             }
         }

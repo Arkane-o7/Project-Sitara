@@ -60,6 +60,72 @@ struct si_fabric {
         mesh.panel(base,base+1,base+2,base+3);
     }
 
+    // Emit short ballistic paths from the planing chines and the prop.
+    // Birth phases are independent of camera and render cadence, so a
+    // rewind or a pause never restarts the particles. G106 guides scale.
+    bool spray(Vec3 plane,Vec3 x,Vec3 y,Vec3 z,double speed,double time) {
+        const double distance=(plane-eye).length();
+        if(distance>135. || speed<=2.4)return false;
+        const double run=std::clamp((speed-2.4)/5.,0.,1.);
+        const auto jet=std::min(speed,12.);
+        const int count=low?242:978;
+        auto& mesh=sheets[1];
+        for(int sign:{-1,1}) {
+            unsigned seed=sign<0?941u:4127u;
+            const auto draw=[&]() {
+                seed=1664525u*seed+1013904223u;
+                return (seed>>8)*(1./16777216.);
+            };
+            for(int i=0;i<count;i++) {
+                const bool prop=i%6==0;
+                const auto u=draw(),w=draw(),m=draw(),phase=draw();
+                const double t=std::fmod(time+phase*1.02,1.02);
+                const bool froth=i%3==1 || i%5==0;
+                const double lift=jet*(prop?.107+.14*w:.133+.285*w*w);
+                const double height=t*(lift-.5*g0*t);
+                if(height<=0.)continue;
+                const double outward=jet*(.081+.125*m);
+                const double aft=jet*(prop?1.15:.42+.43*u);
+                const auto p=plane+x*(sign*((prop?.11:.925+.18*u)+t*outward))
+                    +y*((prop?-2.89:1.91-1.17*u)-aft*t)+z*height;
+                const auto velocity=x*(sign*outward)-y*aft+z*(lift-g0*t);
+                const auto n=unit(eye-p,z);
+                const auto across=unit(velocity.cross(n),x);
+                const auto along=n.cross(across);
+                const auto tint=Vec3{.83,.947,.99}*(.87+.38*m);
+                const auto base=mesh.size();
+                const double fade=std::clamp(height/.032,.001,1.);
+                if(froth) {
+                    // A dense launch sheet breaks into separate puffs.
+                    // Fade to the outer contour so no rectangle is visible.
+                    const double span=(low?.128:.092)*(.73+.62*m+1.4*t);
+                    const auto side=across*span;
+                    const auto length=along*(span*1.56);
+                    const auto opacity=run*fade*(.47+.28*u)*std::exp(-3.65*t);
+                    mesh.point(p,n,tint,opacity);
+                    for(int k=0;k<6;++k) {
+                        constexpr double dx[]={1.,.5,-.5,-1.,-.5,.5};
+                        constexpr double dy[]={0.,.866,.866,0.,-.866,-.866};
+                        mesh.point(p+side*dx[k]+length*dy[k],n,tint,.001*opacity);
+                        mesh.indices.insert(mesh.indices.end(),{base,base+1u+unsigned(k),base+1u+unsigned((k+1)%6)});
+                    }
+                } else {
+                    const double size=(low?.007:.0033)*(.41+1.43*m);
+                    const double span=std::max(.52*distance*pixel,size);
+                    const auto side=across*span;
+                    const auto length=along*(span+.00195*velocity.length());
+                    const double alpha=run*fade*std::min(1.,size/span)*(.69+.27*u);
+                    mesh.point(p+length+side,n,tint,alpha);
+                    mesh.point(p+length-side,n,tint,alpha);
+                    mesh.point(p-length-side*.34,n,tint,alpha*.14);
+                    mesh.point(p-length+side*.34,n,tint,alpha*.14);
+                    mesh.panel(base,base+1,base+2,base+3);
+                }
+            }
+        }
+        return true;
+    }
+
     // Six radial ribs, recessed sectors and raised rim of the protective cap.
     // Its motion is a simulated point mass. Its face follows the two leaders.
     void cover(Vec3 centre,Vec3 axis) {
@@ -394,6 +460,15 @@ int si_fabric_render(si_fabric* f,int low) {
         if(l[6]<=0.)continue;
         f->hawser(pos(l),pos(l+3),l[6]);
         ++objects;
+    }
+    const auto* spray=d+SI_RIG_SPRAY;
+    if(spray[7]>2.4) {
+        const Quaternion q{spray[3],triple(spray+4)};
+        if(std::abs(q.norm2()-1.)>.001 || std::abs(spray[9])>30. || triple(spray).length()<1.)return -1;
+        const auto attitude=q*Quaternion::about(X,-rad*spray[9]);
+        const auto base=pos(spray)+site.back(q.apply(Z*.48)-triple(spray).unit()*(.48+spray[10]));
+        if(f->spray(base,site.back(attitude.apply(X)),site.back(attitude.apply(Y)),site.back(attitude.apply(Z)),
+                    spray[7],spray[8]))++objects;
     }
     if(f->sheets[0].size()>SI_RIG_LIMIT || f->sheets[1].size()>SI_RIG_LIMIT){
         for(auto& m:f->sheets)m.reset();

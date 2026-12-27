@@ -35,6 +35,32 @@ int main() {
         return cloth;
     };
     CHECK(sample().empty());
+    // A time-parametric spray envelope must survive a replay camera cut.
+    auto* splay=s+SI_RIG_SPRAY;
+    splay[2]=6371000.;
+    splay[3]=1.;
+    splay[7]=1.4;
+    CHECK(sample().empty() && !si_fabric_size(f,1));
+    splay[7]=9.5;
+    splay[8]=255410.25;
+    auto sheet=[&](int low=0) {
+        CHECK(sample(low).empty() && si_fabric_size(f,1)>100);
+        const auto* v=si_fabric_vertices(f,1);
+        return std::vector<float>(v,v+si_fabric_size(f,1)*SI_RIG_STRIDE);
+    };
+    const auto fast=sheet();
+    CHECK(sheet(1).size()*2<fast.size());
+    splay[8]+=.05;
+    CHECK(fast!=sheet());
+    splay[8]=255410.25;
+    CHECK(fast==sheet());
+    double port=0.,starboard=0.,peak=0.;
+    for(unsigned k=0;k<fast.size();k+=SI_RIG_STRIDE) {
+        port=std::min(port,double(fast[k]));starboard=std::max(starboard,double(fast[k]));
+        peak=std::max(peak,double(fast[k+2]));
+    }
+    CHECK(port<-1.4 && starboard>1.4 && peak>.4 && peak<1.25);
+    std::fill(splay,s+SI_RIG_INPUT,0.);
     auto deploy=[&](int i,double d) {
         double* node=s+SI_RIG_NODES+i*SI_RIG_NODE;
         node[0]=1; node[1]=1; node[2]=1;

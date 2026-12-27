@@ -201,9 +201,9 @@ void writeSurfaceView(Json& j,const Flight& f) {
     };
     Vec3 boat{},eye{};
     if(b.out()) {
-        const auto attitude=rotation*direction(b.normal,b.heading);
+        const auto attitude=rotation*direction(b.normal,b.heading)*Quaternion::about(X,b.trim);
         // Retain the exact load eye while the hull follows the slope.
-        eye=rotation.apply(b.up*(data::radius+b.level+.48));
+        eye=rotation.apply(b.up*(data::radius+b.eyeHeight()));
         boat=eye-attitude.apply(Z*.48);
         pose("REC.Boat",boat,attitude);
         if(t.inWater()==0.)pose("REC.Diver",boat,attitude);
@@ -328,6 +328,7 @@ void writeRecovery(Json& j,const Flight& f) {
         out+='{';
         location(b.up);j.put("up",b.up);j.put("heading",b.heading);j.put("normal",b.normal);
         j.put("velocity",b.velocity);j.put("speed",b.velocity.length());j.put("level",b.level);
+        j.put("surge",b.surge);j.put("trimDeg",b.trim/rad);j.put("heave",b.heave);
         j.put("travel",b.travel);j.put("work",b.work);
         j.put("thrust",b.thrust);j.put("drag",b.drag);j.put("turnRate",b.turn/rad);
         const auto axes=seaAxes(b.up);

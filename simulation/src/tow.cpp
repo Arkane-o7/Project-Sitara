@@ -62,7 +62,7 @@ SurfaceForce Flight::towLoad(double h) {
     auto& t=rescue.tow;
     const auto now=world()-h;
     const auto earth=Quaternion::about(Z,spin.z*now);
-    const auto eye=earth.apply(b.up*(data::radius+b.level+.48));
+    const auto eye=earth.apply(b.up*(data::radius+b.eyeHeight()));
     const auto wave=sea.patch.sample(eye,now);
     const auto v=spin.cross(eye)+earth.apply(b.velocity)+wave.up*wave.up.dot(wave.water);
     t.line=cable(primary,bodyMass(),eye,v,data::tow_length);

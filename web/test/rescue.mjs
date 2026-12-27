@@ -74,12 +74,18 @@ try{
           const boat=rescue.find(r=>r.id==='REC.Boat')
           const distance=Math.hypot(...boat.position)
           if(distance>100){
-            check.ok(Math.abs(sea.origin)<.005,'wave does not meet the boat '+sea.origin)
+            check.ok(Math.abs(sea.origin+s.recovery.boat.motion.heave)<.005,'wave does not meet the boat '+sea.origin)
             check.ok(Math.hypot(...sea.shift.map((v,i)=>v-boat.position[i]))<.0001)
           }
           if(distance<40)check.ok(Math.hypot(...sea.shift)===0)
-          check.equal(sea.craft[2],s.recovery.boat.motion.speed)
+          check.equal(sea.craft[2],Math.max(0,s.recovery.boat.motion.surge))
         }
+        if([246590,248500].includes(target)){
+          const {surge,heave,trimDeg}=s.recovery.boat.motion
+          check.ok(surge>8&&heave>.04&&trimDeg>3)
+          check.ok(fabric.triangles[1]>700)
+        }
+        if(target===249685)check.equal(s.recovery.boat.motion.trimDeg,0)
         if(target>=246479)check.ok(rescue.some(r=>r.id==='REC.Boat'))
         if(target>=249687&&target<250305)check.ok(rescue.some(r=>r.id==='REC.Swimmer'))
         if(target>=250305&&target<272382)check.equal(view.lines.length,1)
@@ -87,9 +93,10 @@ try{
         if(target>=250220)check.equal(s.recovery.tow.fill,1)
         check.deepEqual(errors,[])
         await shot(target)
-        if(!touch&&target===246590) {
+        if(!touch&&(target===246479||target===246590)) {
           await key('u')
-          for(const [label,drag] of [['broadside',166],['bow',480]]){
+          const angles=target===246479?[['idle-bow',445]]:[['broadside',166],['bow',480]]
+          for(const [label,drag] of angles){
             await page.mouse.move(650,290)
             await page.mouse.down()
             await page.mouse.move(650-drag,330,{steps:9})

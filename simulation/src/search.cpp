@@ -78,11 +78,8 @@ bool Flight::orderBoat(BoatOrder mode) {
         if((mode!=BoatOrder::Track && mode!=BoatOrder::Fix) || !dispatchable()) return false;
         b.started=tick;
         b.up=rescue.berth(tick);
-        const auto earth=Quaternion::about(Z,spin.z*world());
-        const auto wave=sea.patch.sample(earth.apply(b.up*data::radius),world());
-        b.level=wave.level;
-        b.normal=earth.back(wave.gradient).unit();
         b.heading=seaAxes(b.up).north;
+        b.surface(sea.patch,world());
         mark("boat-launched");
     }
     b.order=mode;

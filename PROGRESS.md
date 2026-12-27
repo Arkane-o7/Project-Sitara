@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Through-water running attitude and spray
+
+Q02, Q03, Q04, Q06, Q09, Q15, Q16, Q18, Q19, Q24, Q34, Q37 and Q40. The response craft now rises 7.7 cm at the surveyed speed. Improved the forward strip residual from 38 px low to 4 px high against a class analogue. Trim remains estimated. Ran both missions, all seven resumes, 70 native and 69 WASM checks. `python3 tools/desktop.py --rescue-test --offscreen --mute` and `--title-test` passed on both tiers. Verified 31 views on each of four browser configurations plus the phase chooser. Evidence in `artifacts/trim-{full,early,starts}`, `artifacts/rescue` and `artifacts/ue/offscreen`. Ship, night lighting and physical extraction still pending. [Verification](documentation/m2-trim.md).
+
 ## 2026-12-27 · M2 · Boat, diver, waterline and tow
 
 Q02, Q03, Q04, Q06, Q09, Q15, Q16, Q18, Q19, Q24, Q34, Q37 and Q40. Both clients follow the real recovery orders. Fixed the long-range sea, the tracking reversal, the instruction overlay and a one-step mismatch at the line endpoints. Both exports of the 7 m craft passed the mesh survey. The active actor positions matched the pilot. Ran 70 native and 69 WASM tests, both complete routes and all seven resumes. Run `python3 tools/desktop.py --rescue-test --offscreen --mute` or `--probe --offscreen --mute`, repeat with `--low --size 1024x576`. Inspected both Unreal tiers and four browser combinations in `artifacts/ue/offscreen` and `artifacts/rescue/web`. The boat still rides too flat against a class analogue. Ship, night and physical extraction remain open. [Verification](documentation/m2-boat-view.md).

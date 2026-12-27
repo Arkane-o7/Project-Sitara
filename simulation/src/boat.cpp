@@ -34,7 +34,10 @@ bool Boat::lineOfSight(Vec3 target,const SeaPatch& patch,double now,bool day) co
     const double distance=seaRange(at,target.unit());
     const double range=eye[day?0:1]/(1.+.24*std::max(0.,patch.swell-1.));
     if(distance>range) return false;
-    const auto a=at*(data::radius+level+data::boat_scale[2]);
+    // The lookout sits just aft of the running datum. Keep the
+    // measured water elevation separate from hull lift and trim.
+    const double offset=data::boat_scale[2]*scalar::cos(trim)-.26*scalar::sin(trim);
+    const auto a=at*(data::radius+level+heave+offset);
     const auto mark=target+target.unit()*eye[2];
     if(patch.sample(mark,now).clearance<=0.) return false;
     const auto ray=mark-a;
@@ -88,9 +91,9 @@ void Boat::propel(const SeaPatch& patch,double now,Vec3 command,Vec3 load,double
     // Limited vectoring at low speed. At cruising speed, slow down for
     // turns. Apply the reaction of the tow independently of the drive.
     const double cap=data::boat_force;
-    const double surge=std::clamp(wanted.dot(heading),-1.6,limit);
-    const double push=(surge-velocity.dot(heading)+current.dot(heading))*kg/1.25+
-                      data::boat_drag[0]*quadratic(surge)-load.dot(heading);
+    const double ordered=std::clamp(wanted.dot(heading),-1.6,limit);
+    const double push=(ordered-velocity.dot(heading)+current.dot(heading))*kg/1.25+
+                      data::boat_drag[0]*quadratic(ordered)-load.dot(heading);
     const double lateral=(tangent(command)-velocity).dot(side)*kg/1.15-load.dot(side);
     const double sideCap=cap*std::clamp(.65-v*.045,.2,.65);
     thrust=heading*std::clamp(push,-.58*cap,cap)+side*std::clamp(lateral,-sideCap,sideCap);
@@ -102,10 +105,26 @@ void Boat::propel(const SeaPatch& patch,double now,Vec3 command,Vec3 load,double
     up=displace(up,mid*step);
     velocity=tangent(velocity+delta);
     heading=tangent(heading).unit();
-    const auto after=Quaternion::about(Z,spin.z*(now+step));
-    const auto wave=patch.sample(after.apply(up*data::radius),now+step);
+    surface(patch,now+step);
+}
+
+void Boat::surface(const SeaPatch& patch,double now) {
+    const auto earth=Quaternion::about(Z,spin.z*now);
+    const auto wave=patch.sample(earth.apply(up*data::radius),now);
     level=wave.level;
-    normal=after.back(wave.gradient).unit();
+    normal=earth.back(wave.gradient).unit();
+    // P49 figs. 4–5. Quasi-steady trim and rise of a dissimilar planing
+    // hull. Scale by through-water surge, never speed over ground.
+    surge=heading.dot(velocity-earth.back(wave.water));
+    const auto length=data::boat_scale[0];
+    const auto& grid=data::ride_froude;
+    const double fr=std::clamp(surge/std::sqrt(length*g0),0.,grid.back());
+    unsigned i=1;
+    while(fr>grid[i])++i;
+    const double t=(fr-grid[i-1])/(grid[i]-grid[i-1]);
+    const auto sample=[&](const auto& a){return a[i-1]+t*(a[i]-a[i-1]);};
+    trim=sample(data::ride_trim);
+    heave=length*sample(data::ride_lift);
 }
 
 } // namespace sitara

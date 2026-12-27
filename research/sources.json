@@ -1780,5 +1780,14 @@
     "supports": "Equations 2 and 3 give a deep-water wake angle estimate using speed and hull length",
     "limit": "Scaling of optical wake only. Foam, near-hull disturbance, prop wash, transient turns and decay remain estimates. No use of embedded imagery.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P49",
+    "publisher": "Fu et al., NSWCCD and SAIC",
+    "title": "Deep-V planing hull tank experiments (2010)",
+    "url": "https://arxiv.org/pdf/1410.1818",
+    "supports": "Figures 4 and 5 on p. 4 show trim and heave versus speed. Table 4 on p. 12 supplies the 3.301 m reference length for Froude scaling",
+    "limit": "Different uninflated monohull in calm water. Approximate untabbed trends only. No direct measurements on an Indian recovery boat.",
+    "reviewed": "2026-12-27"
   }
 ]

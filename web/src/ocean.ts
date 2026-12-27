@@ -131,7 +131,7 @@ export function ocean(lib:OceanLibrary,field:T.Texture,low:boolean) {
       data.set(boat.r,28)
       const [w,x,y,z]=boat.q
       data.set([2*(x*y-w*z),1-2*(x*x+z*z),2*(y*z+w*x)],31)
-      data[34]=s.recovery.boat.motion.speed
+      data[34]=Math.max(0,s.recovery.boat.motion.surge)
       data[35]=follow?1:0
     }
     data[13]=c.position.x;data[14]=-c.position.z;data[15]=c.position.y

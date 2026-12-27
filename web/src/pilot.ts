@@ -63,7 +63,7 @@ export interface Snapshot extends Rigid {
   rig:{start:string|null;pilots:string|null;cover:RigNode|null;canopies:Chute[]}
   terrain:{surface:'land'|'ocean';nearShore:boolean}|null
   recovery:{ship:{up:V3};well:{start:string|null;depth:number};tow:{fill:number}
-    boat:{motion:{up:V3;heading:V3;speed:number}|null};view:RecoveryView|null}|null
+    boat:{motion:{up:V3;heading:V3;speed:number;surge:number;trimDeg:number;heave:number}|null};view:RecoveryView|null}|null
   sea:{touch:string|null;solved:boolean;swell:number;strike:{world:number;normal:number}|null
     water:{origin:V3;phase:number;clearance:number;level:number
       floats?:{centre:V3;radius:number;fill:number;stuck:boolean;index:number}[]}|null}
