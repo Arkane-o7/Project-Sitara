@@ -1,8 +1,8 @@
 import * as T from 'three/webgpu'
-import {Fn,If,Loop,abs,asin,atan,cameraPosition,dot,exp,float,length,log2,max,min,mix,
+import {Fn,If,Loop,abs,asin,atan,cameraPosition,cos,dFdx,dFdy,dot,exp,float,length,log2,max,min,mix,
   normalize,positionWorld,pow,select,smoothstep,sqrt,texture,uniform,vec2,vec3} from 'three/tsl'
 import type {Frame} from './coordinates'
-import type {buildEarth} from './earth'
+import type {earthLayers} from './earth'
 
 type Scalar=T.Node<'float'>
 type Triple=T.Node<'vec3'>
@@ -10,7 +10,7 @@ type Triple=T.Node<'vec3'>
 // Same optical model as desktop/Shaders/Planet.ush. In flight a ray sees one
 // globe plus atmosphere. The local relief mesh only supplies close detail.
 // Ray distances in km, east / up / south. Geographic V grows north in Three.
-export function createSky(low:boolean,earth:Awaited<ReturnType<typeof buildEarth>>,
+export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayers>>,
                           detail:T.Texture,region:T.Texture) {
   const up=uniform(new T.Vector3(0,1,0))
   const origin=uniform(new T.Vector3())
@@ -34,6 +34,7 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof buildEarth
 
   const shade=Fn(()=>{
     const ray=normalize(positionWorld.sub(cameraPosition))
+    const pixelAngle=max(length(dFdx(ray)),length(dFdy(ray))).toVar()
     const eye=up.mul(height.add(radius))
     const b=dot(eye,ray), c=height.mul(radius.mul(2).add(height))
     const disc=b.mul(b).sub(c)
@@ -134,11 +135,16 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof buildEarth
       const n=normalize(eye.add(ray.mul(cloudAt)))
       const uv=geographic(n).add(drift)
       const sheet=texture(air,uv).level(level).g
-      function grain(a:number,b:number){
+      // Match the flight shader's footprint, including grazing rays and
+      // the changing circumference of parallels on the Earth.
+      const incidence=max(.06,abs(dot(n,ray)))
+      const parallel=max(.12,cos(uv.y.sub(.5).mul(Math.PI)))
+      const lod=log2(max(.01,cloudAt.mul(pixelAngle).mul(4237.34).div(radius.mul(sqrt(incidence.mul(parallel))))))
+      function grain(a:number,b:number,bias:number){
         const st=uv.mul(vec2(a,b)).fract()
-        return texture(air,vec2(st.x,st.y.mul(2).sub(1).abs().oneMinus())).level(level).b
+        return texture(air,vec2(st.x,st.y.mul(2).sub(1).abs().oneMinus())).level(lod.add(bias).max(0)).b
       }
-      const coarse=grain(13,7),fine=grain(107,54)
+      const coarse=grain(13,7,0),fine=grain(107,54,3.041)
       const l=dot(n,sun), daylight=smoothstep(-.096,.23,l)
       const colour=mix(vec3(.016,.032,.069),vec3(.25,.38,.63),daylight)
         .add(mix(vec3(1,.32,.12),vec3(1,.98,.94),daylight).mul(smoothstep(-.065,.06,l))

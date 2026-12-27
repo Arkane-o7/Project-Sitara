@@ -1,6 +1,9 @@
 #include "SitaraMode.h"
 #include "Study.h"
 #include "SitaraSound.h"
+#include "SitaraCamera.h"
+#include "Misc/App.h"
+#include "Misc/ConfigCacheIni.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Components/DirectionalLightComponent.h"
@@ -71,11 +74,21 @@ ASitaraMode::ASitaraMode()
 void ASitaraMode::StartPlay()
 {
     Super::StartPlay();
+    // Presentation only. Recordings and the simulation have stable identifiers.
+    GConfig->GetString(TEXT("/Script/EngineSettings.GeneralProjectSettings"),TEXT("ProjectName"),ProductName,GGameIni);
+    if (ProductName.IsEmpty()) ProductName=FApp::GetProjectName();
+    for (TCHAR C:ProductName) {
+        if (C<'A'||C>'Z'||ProductName.Len()>8) {PanelName=ProductName;break;}
+        if (!PanelName.IsEmpty()) PanelName+=TEXT(" ");
+        PanelName.AppendChar(C);
+    }
     UE_LOG(LogTemp,Display,TEXT("SITARA archive=%s"),UTF8_TO_TCHAR(SITARA_CORE_DIGEST));
     UWorld* World=GetWorld();
     Display=World->SpawnActor<AActor>();
-    Camera=World->SpawnActor<ACameraActor>();
+    Camera=World->SpawnActor<ASitaraCamera>();
     Camera->GetCameraComponent()->bConstrainAspectRatio=false;
+    Camera->GetCameraComponent()->bOverrideAspectRatioAxisConstraint=true;
+    Camera->GetCameraComponent()->SetAspectRatioAxisConstraint(AspectRatio_MaintainXFOV);
     Camera->GetCameraComponent()->SetFieldOfView(53);
     APlayerController* PC=World->GetFirstPlayerController();
     if (!PC) return;
@@ -156,7 +169,14 @@ void ASitaraMode::StartPlay()
     }
     StartAudio();
     Sync();
-    if (FParse::Param(FCommandLine::Get(),TEXT("SitaraStudy"))) ToggleStudy();
+    const auto* Args=FCommandLine::Get();
+    bSteady=FParse::Param(Args,TEXT("SitaraSteady"));
+    bTitleProof=!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraTitleTest"));
+    const bool Testing=bProbe || bStudyProof || bKeys || bWalkProof || bSurvey || bDeskProof ||
+        bSoundProof || bTrackProof || bMapProof || bLaunchProof || !TestLibrary.IsEmpty();
+    if (FParse::Param(Args,TEXT("SitaraStudy"))) ToggleStudy();
+    else if (bTitleProof || (!Testing && !bShowRig && !bOnFoot && !FParse::Param(Args,TEXT("SitaraPad"))))
+        OpenTitle(false);
     Present();
     UE_LOG(LogTemp,Display,TEXT("SITARA live ABI=%d components=%d"),SI_ABI,Meshes.Num());
 }
@@ -213,6 +233,7 @@ bool ASitaraMode::Issue(uint32 Action,double Value)
 
 void ASitaraMode::EndPlay(const EEndPlayReason::Type Reason)
 {
+    Title.Reset();
     Replay.Reset();
     Study.Reset();
     Globe.Reset();
@@ -364,6 +385,15 @@ void ASitaraMode::Present()
     if (bSurvey) SurveyCamera(ProbeFrame/40,Center,Sun,Pad,Eye,Aim,Horizon,Fov);
     if (Globe && !Study) MapCamera(SiteInv,Center,Eye,Aim,Horizon,Fov);
     if (Study) Study->View(*this,Eye,Aim,Horizon,Fov);
+    if (Title) TitleCamera(SiteInv,Center,Eye,Aim,Horizon,Fov);
+    // Authored horizontal lenses keep at least their 16:9 framing on
+    // wide displays. Fitted lenses already account for the real viewport.
+    if (!Title && !Globe && !Study && !AtDesk() && !FlightView()) {
+        int W=0,H=0;
+        GetWorld()->GetFirstPlayerController()->GetViewportSize(W,H);
+        if (H>0 && W*9>H*16) Fov=2.*FMath::RadiansToDegrees(
+            FMath::Atan(FMath::Tan(FMath::DegreesToRadians(Fov*.5))*(W*9./(H*16.))));
+    }
     Environment(Eye,Pad,Center,Sun);
     Camera->GetCameraComponent()->SetFieldOfView(static_cast<float>(Fov));
     Camera->SetActorLocationAndRotation(Eye,FRotationMatrix::MakeFromXZ(Aim-Eye,Horizon).Rotator());
@@ -464,6 +494,8 @@ void ASitaraMode::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     if (!Session || !State) return;
+    if (bTitleProof) { ExerciseTitle(); return; }
+    if (Title) { TitleInput(DeltaSeconds); Present(); return; }
     if (bReplayProof) { ExerciseReplay(); return; }
     if (!TestLibrary.IsEmpty()) { ExerciseFiles(); return; }
     if (bMapProof) { ExerciseMap(); return; }

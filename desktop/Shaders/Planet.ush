@@ -25,6 +25,7 @@ const float3 betaR=float3(.005802,.013558,.033100);
 const float betaM=.00444;
 const float zCloud=6.;
 float3 ray=-normalize(ToEye);
+float pixelAngle=max(length(ddx(ray)),length(ddy(ray)));
 float3 sun=normalize(Solar);
 float R=Observer.y;
 float h=max(.0005,Observer.x);
@@ -138,13 +139,17 @@ if (hasCloud) {
     float3 normal=normalize(eye+ray*cloudAt);
     float2 uv=at.Map(normal,Geo.xy)+Flow.xy;
     float sheet=Texture2DSampleLevel(AirMass,AirMassSampler,uv,Geo.z).g;
-    // Fold smaller-scale samples before the polar clamp on the global map.
+    // Footprint of a pixel on the repeating cylindrical detail. Avoid
+    // undersampling the fine octave in long orbital and opening shots.
+    float incidence=max(.06,abs(dot(normal,ray)));
+    float parallel=max(.12,cos((uv.y-.5)*3.14159265));
+    float lod=log2(max(.01,cloudAt*pixelAngle*4237.34/(R*sqrt(incidence*parallel))));
     float2 grainUV=frac(uv*float2(13.,7.));
     grainUV.y=abs(2.*grainUV.y-1.);
-    float detail=Texture2DSampleLevel(AirMass,AirMassSampler,grainUV,Geo.z).b;
+    float detail=Texture2DSampleLevel(AirMass,AirMassSampler,grainUV,max(0.,lod)).b;
     grainUV=frac(uv*float2(107.,54.));
     grainUV.y=abs(2.*grainUV.y-1.);
-    float fine=Texture2DSampleLevel(AirMass,AirMassSampler,grainUV,Geo.z).b;
+    float fine=Texture2DSampleLevel(AirMass,AirMassSampler,grainUV,max(0.,lod+3.041)).b;
     float l=dot(normal,sun);
     float day=smoothstep(-.096,.23,l);
     float3 colour=lerp(float3(.016,.032,.069),float3(.25,.38,.63),day);

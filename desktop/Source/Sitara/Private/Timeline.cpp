@@ -84,7 +84,7 @@ struct FSitaraReplay {
 };
 
 double ASitaraMode::ObserverRate() const {
-    if (Files) return 0;
+    if (Files || Title) return 0;
     return Replay?(Replay->Playing && !Study?PlaybackRates[Replay->Rate]:0.):State->GetNumberField(TEXT("rate"));
 }
 

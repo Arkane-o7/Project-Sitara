@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Open on a georeferenced India at sunrise, stop camera motion or resume a flight. Corrected cloud streaks, city light compression and the view on wide displays [Review](documentation/m1-title.md).
+
 - Inspect the folded grid fins, hollow escape outlets, tricolour and bilingual ISRO markings on both vehicle detail levels. The crew bridge canopy clears the new hardware.
 
 - Replay and navigate the actual flight in both clients. Change cameras, inspect a release, preserve the original and try a cutoff branch. Added the high arc exercise and report to the browser. [Review](documentation/m1-replay.md).

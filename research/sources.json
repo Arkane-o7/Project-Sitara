@@ -907,5 +907,32 @@
     "supports": "Four grid fins, stowed during ascent, and outward-pointing escape outlets.",
     "limit": "TV-D1 is a test vehicle. Use as secondary configuration evidence only.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A23",
+    "publisher": "ISRO",
+    "title": "INSAT-3DS begins imaging the Earth",
+    "url": "https://www.isro.gov.in/ISRO_EN/INSAT-3DS_imaging_Earth.html",
+    "supports": "7 March 2024 Indian Ocean disc. Check land orientation, coverage scales and clouds at the limb.",
+    "limit": "False colour. Different sub-satellite point, date and sun. Visual reference only.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A24",
+    "publisher": "Natural Earth",
+    "title": "Populated Places simple 1:10m v5.1.2",
+    "url": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/",
+    "supports": "Independent ten-city WGS84 point check on the opening screenshots. Public domain under A02.",
+    "limit": "Generalised label locations, no brightness, centroid or street-level accuracy.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A25",
+    "publisher": "NASA Earth Observatory",
+    "title": "South Asian Night Lights",
+    "url": "https://science.nasa.gov/earth/earth-observatory/south-asian-night-lights-79682/",
+    "supports": "Suomi NPP VIIRS 12 November 2012. Compare the peninsula and regional clustering with the 2016 composite in use.",
+    "limit": "Related sensor, different date. Independent of the renderer but no radiometric calibration. Comparison only.",
+    "reviewed": "2026-12-27"
   }
 ]

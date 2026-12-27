@@ -20,6 +20,7 @@ struct FSitaraPlume;
 struct FSitaraMap;
 struct FSitaraFiles;
 struct FSitaraReplay;
+struct FSitaraTitle;
 class FJsonObject;
 
 UCLASS()
@@ -29,6 +30,7 @@ class SITARA_API ASitaraMode final : public AGameModeBase
 
 public:
     ASitaraMode();
+    FString ProductName,PanelName;
     virtual void StartPlay() override;
     virtual void Tick(float DeltaSeconds) override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
@@ -36,6 +38,7 @@ public:
     FString Feedback;
     bool bShowRig = false;
     bool bShowHud = true;
+    bool bSteady = false;
     bool bOnFoot = false;
     bool bCatchingUp = false;
     bool bInCabin = false;
@@ -50,6 +53,7 @@ public:
     TSharedPtr<FSitaraFiles> Files;
     TSharedPtr<FSitaraReplay> Replay;
     double ObserverRate() const;
+    TSharedPtr<FSitaraTitle> Title;
     bool InStudy() const;
     bool bMuted=false, bCaptions=true, bMixOpen=false;
     int32 MixRow=0;
@@ -127,6 +131,14 @@ private:
     bool bTrackProof=false;
     bool bMapProof=false;
     FString TestLibrary;
+    bool bTitleProof=false;
+    void ExerciseTitle();
+    void OpenTitle(bool Suspended);
+    void CloseTitle();
+    void TitleInput(double Seconds);
+    void TitleCamera(const FQuat& SiteInv,const FVector& Center,FVector& Eye,FVector& Aim,FVector& Horizon,double& Fov);
+    bool OpenLatest(FString& Error);
+    bool FreshMission(FString& Error);
     bool bReplayProof=false;
     void ExerciseReplay();
     void OpenReplay();
@@ -184,4 +196,5 @@ public:
     void DrawMap(ASitaraMode& Mode);
     void DrawFiles(ASitaraMode& Mode);
     void DrawReplay(ASitaraMode& Mode);
+    void DrawTitle(ASitaraMode& Mode);
 };

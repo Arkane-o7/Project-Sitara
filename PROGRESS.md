@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M1 H · From Earth to the pad
+
+Q03, Q07, Q12, Q31 and Q40. Run `python3 tools/desktop.py` and press Enter, or open `/flight.html` on the preview. A live Earth camera, mission choice, suspend and resume now run in the UE game. Both clients share the configured name and atmospheric layers. Fixed missing text, a wireframe shortcut, over-filtered lights and projection on nonstandard screens. The [A23–25 checks](research/earth.md) found ten city matches at each of four Mac sizes and presets and eight to ten across six browser sizes. `python3 tools/desktop.py --title-test` verifies 33 steps per run. `node test/title.mjs` also covers touch and reduced motion. Rebuilt both clients, validated credits and repeated native and WASM CTest (20/20 each). Desktop survey and tracking passed on both levels. High replay, files, walk, keys, control, cabin, map, probe, sound and inspect passed. Browser flight, survey, replay, replay-live, orbit, handling, study, control, services, plume, track, ingress, lab and cadence passed plus both 50-plane cuts and map pixel checks. Evidence under `artifacts/title/` and `artifacts/ue/title*/`. Windowed Mac and emulated mobile only. Packaging and the complete four runs remain open [Verification](documentation/m1-title.md).
+
 ## 2026-12-27 · M1 · Stowed crew escape assembly
 
 - Rebuilt the shoulder, four diamond lattices, canted outlets, mast and conformal markings. [Reference fit and limitations](research/geometry.md). The first bridge sweep hit the new outlet. Shortening the illustrative canopy cleared the full 181-sample swing without changing the floor. Each bell material now has closed walls for sectioning.

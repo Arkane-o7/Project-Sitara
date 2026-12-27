@@ -10,6 +10,7 @@ void ASitaraHUD::DrawHUD()
     Super::DrawHUD();
     auto* Mode=GetWorld()->GetAuthGameMode<ASitaraMode>();
     if (!Mode || !Canvas) return;
+    if (Mode->Title) {DrawTitle(*Mode);return;}
     if (Mode->Files && Mode->State) {DrawFiles(*Mode);return;}
     if (!Mode->bShowHud) return;
     if (Mode->Replay && !Mode->Study && !Mode->bMixOpen) {
@@ -100,7 +101,7 @@ void ASitaraHUD::DrawHUD()
         const TCHAR* Views[]={TEXT("Exterior"),TEXT("Isolation"),TEXT("Section"),TEXT("Exploded"),TEXT("X-ray")};
         Bar(18,22,244,366,Ink);
         Bar(18,22,62,3,Amber);
-        Line(35,39,TEXT("S I T A R A    /    INSPECT"),Amber,1.10);
+        Line(35,39,Mode->PanelName+TEXT("    /    INSPECT"),Amber,1.10);
         Line(35,74,TEXT("A  D    Choose a component"),Mist);
         for (int I=0;I<Study.Parts.Num();++I) {
             const auto& Part=Study.Parts[I];
@@ -233,7 +234,8 @@ void ASitaraHUD::DrawHUD()
     auto Text=[&](float Y,const FString& Line,FLinearColor Colour,float Size=1.f) {
         DrawText(Line,Colour,Left,Y*Scale,GEngine->GetMediumFont(),Scale*Size*1.12f);
     };
-    const TCHAR* Titles[]={TEXT("S I T A R A     /     GAGANYAAN"),TEXT("VIRTUAL    /    CREW BRIDGE"),
+    const FString Header=Mode->PanelName+TEXT("     /     GAGANYAAN");
+    const TCHAR* Titles[]={*Header,TEXT("VIRTUAL    /    CREW BRIDGE"),
         TEXT("VIRTUAL    /    CRYO ARM"),TEXT("VIRTUAL    /    GROUND LEADS"),TEXT("VIRTUAL    /    LAUNCH TABLE")};
     Text(30,Mode->bCatchingUp?TEXT("CLOCK CATCHING UP"):Mode->FlightView()?Mode->FlightLabel():FString(Titles[Mode->ServiceView()]),Amber,1.15f);
     if (!Data) { Text(74,Mode->Feedback,White); return; }

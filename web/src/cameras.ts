@@ -98,21 +98,23 @@ export class Cameras {
     this.tilt=T.MathUtils.clamp(this.tilt+dy*.005,-1.36,this.mode==='walk'?1.51:1.1)
   }
   magnify(r:number){if(this.mode==='map'&&this.orbital)return this.orbital.magnify(r);this.zoom=T.MathUtils.clamp(this.zoom*r,.52,flightView(this.mode)?1.5:2.85)}
-  home(elapsed:number) {
+  home(elapsed:number,frame:Frame) {
     const c=this.map, portrait=innerWidth<innerHeight
     c.near=.1
-    c.fov=portrait?48:40
+    c.fov=portrait?72:36
     c.aspect=innerWidth/innerHeight
-    const lon=1.42+Math.sin(elapsed*.018)*.12+this.yaw
-    const lat=.29+this.tilt*.67
-    const distance=portrait?Math.max(2.45,1.58/c.aspect):2.46
+    const lon=T.MathUtils.degToRad(94)+Math.sin(elapsed*.018)*.12+this.yaw
+    const lat=T.MathUtils.degToRad(14)+this.tilt*.67
+    const focal=.5/Math.tan(T.MathUtils.degToRad(c.fov*.5))
+    const radius=portrait?Math.min(.25,.592*c.aspect):Math.min(.354*c.aspect,.684)
+    const distance=Math.hypot(1,focal/radius)
     c.position.set(Math.cos(lat)*Math.cos(lon),Math.sin(lat),-Math.cos(lat)*Math.sin(lon))
-    c.position.multiplyScalar(1+(distance-1)*this.zoom)
-    c.up.copy(axis)
+    c.position.multiplyScalar(1+(distance-1)*this.zoom).applyQuaternion(frame.planet)
+    c.up.copy(axis).applyQuaternion(frame.planet)
     c.lookAt(0,0,0)
     c.rotateZ(.22)
     c.setViewOffset(innerWidth,innerHeight,portrait?-.085*innerWidth:-.277*innerWidth,
-      portrait?.21*innerHeight:-.03*innerHeight,innerWidth,innerHeight)
+      portrait?.27*innerHeight:-.03*innerHeight,innerWidth,innerHeight)
     c.updateProjectionMatrix()
   }
   globe(frame:Frame) {

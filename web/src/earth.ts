@@ -6,7 +6,7 @@ export const geographic = (lat: number, lon: number) => new T.Vector3(
   Math.cos(lat)*Math.cos(lon), Math.sin(lat), -Math.cos(lat)*Math.sin(lon)
 )
 
-export async function buildEarth(low: boolean) {
+export async function earthLayers() {
   const load = new T.TextureLoader()
   const [day,air]=await Promise.all([
     load.loadAsync('/world.200412.3x5400x2700.jpg'),
@@ -16,10 +16,14 @@ export async function buildEarth(low: boolean) {
   day.colorSpace = T.SRGBColorSpace
   for (const t of [day,air]) t.wrapS = T.RepeatWrapping
 
+  return {sun:uniform(geographic(-.31,2.68)),drift:uniform(new T.Vector2()),day,air}
+}
+
+// Only the separate engineering lab uses a mesh globe.
+export async function buildEarth(low:boolean){
+  const {sun,drift,day,air}=await earthLayers()
   const root = new T.Group()
   const globe = new T.SphereGeometry(1,low?128:256,low?72:144)
-  const sun = uniform(geographic(-.31,2.68))
-  const drift = uniform(new T.Vector2())
   const view = normalize(cameraPosition.sub(positionWorld))
   const n = normalize(normalWorld)
   const facing = dot(view,n).clamp(0,1)

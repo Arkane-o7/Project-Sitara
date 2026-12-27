@@ -36,7 +36,7 @@ def weather(folder,night,cover):
     """One non-colour, north-up RGB pack. R city, G historical cloud, B illustrative detail."""
     detail=folder/"clouds.bin"
     if detail.stat().st_size!=2048*1024:
-        raise ValueError("Bad spherical noise dimensions")
+        raise ValueError("Bad cylindrical noise dimensions")
     subprocess.run(["magick","(",night,"-resize","2048x1024!","-colorspace","Gray",")",
                     "(",cover,"-channel","R","-separate","+channel",")",
                     "(","-size","2048x1024","-depth","8","gray:"+str(detail),"-flip",")",

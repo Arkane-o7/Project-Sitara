@@ -138,6 +138,27 @@ void ASitaraMode::ReplaceFlight(si_session* Next) {
         (Access->GetNumberField(TEXT("direction"))!=0 || Access->GetArrayField(TEXT("feet"))[2]->AsNumber()>0.);
 }
 
+bool ASitaraMode::OpenLatest(FString& Error) {
+    FSitaraFiles List;
+    List.Browse(FlightFolder());
+    TArray<uint8> Bytes;
+    if (List.Names.IsEmpty() || !ReadBytes(FlightFolder()/List.Names[0],Bytes)) {
+        Error=TEXT("The latest recording is missing or damaged.");
+        return false;
+    }
+    const int Result=si_restore(Session,reinterpret_cast<const char*>(Bytes.GetData()),Bytes.Num());
+    if (Result!=SI_OK) {Error=UTF8_TO_TCHAR(si_message(Result));return false;}
+    ReplaceFlight(Session);
+    return true;
+}
+
+bool ASitaraMode::FreshMission(FString& Error) {
+    auto* Fresh=NewFlight(1+uint32(State->GetNumberField(TEXT("run"))));
+    if (!Fresh) {Error=TEXT("Could not start the rehearsal.");return false;}
+    ReplaceFlight(Fresh);
+    return true;
+}
+
 bool ASitaraMode::FileInput(APlayerController* PC) {
     using Page=FSitaraFiles::EPage;
     auto Hit=[&](const FKey& Key){return PC->WasInputKeyJustPressed(Key);};
@@ -161,6 +182,11 @@ bool ASitaraMode::FileInput(APlayerController* PC) {
     }
     if (Load) {Menu.Browse(FlightFolder());return true;}
     if (Toggle) return true;
+    if (Menu.Page==Page::Menu && (Hit(EKeys::Home) || Hit(EKeys::Gamepad_FaceButton_Top))) {
+        Files.Reset();
+        OpenTitle(true);
+        return true;
+    }
     if (Hit(EKeys::Escape) || Hit(EKeys::Gamepad_FaceButton_Right) || Hit(EKeys::BackSpace)) {
         if (Menu.Page==Page::Menu || Menu.Page==Page::Load) Files.Reset();
         else Menu=FSitaraFiles{};
@@ -232,7 +258,7 @@ void ASitaraHUD::DrawFiles(ASitaraMode& Mode) {
     DrawRect(FLinearColor(0,.003,.008,.5),0,0,Canvas->SizeX,Canvas->SizeY);
     Rect(0,0,760,482,Ink);
     Rect(0,0,120,3,Orange);
-    Text(28,22,TEXT("S I T A R A      /      GAGANYAAN REHEARSAL"),Orange,1.05);
+    Text(28,22,Mode.PanelName+TEXT("      /      GAGANYAAN REHEARSAL"),Orange,1.05);
     Text(545,22,TEXT("CLOCK SUSPENDED"),Ice);
     auto Option=[&](int Id,int Slot,const FString& Name,const FString& Key){
         const bool Selected=Id==Menu.Choice;
@@ -257,7 +283,7 @@ void ASitaraHUD::DrawFiles(ASitaraMode& Mode) {
         Option(4,4,TEXT("Replay this flight"),TEXT("F8"));
         Option(5,5,TEXT("Restart rehearsal"),TEXT(""));
         Option(6,6,TEXT("Try a high, short ascent"),TEXT("Test"));
-        Text(30,364,TEXT("Saves keep the flight commands and clock. Choose a new camera after loading."),Blue);
+        Text(30,364,TEXT("Home    Title screen        /        Your current flight will stay suspended."),Blue);
     } else if (PageNow==Page::Report) {
         const auto Phase=F->GetStringField(TEXT("phase"));
         const bool Passed=Phase==TEXT("orbit"),Failed=Phase==TEXT("failed"),Scrub=Phase==TEXT("scrub");

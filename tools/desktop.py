@@ -27,6 +27,10 @@ def main():
     parser.add_argument("--mute",action="store_true",help="start the game muted, retaining captions")
     parser.add_argument("--sound",action="store_true",help="exercise the Unreal audio callback without speaker output")
     parser.add_argument("--control",action="store_true",help="exercise the SHAR poll, hold and launch desks")
+    parser.add_argument("--pad",action="store_true",help="skip the opening and start at the launch exterior")
+    parser.add_argument("--steady",action="store_true",help="disable automatic motion on the title")
+    parser.add_argument("--size",default="1280x720",help="window size, e.g. 1920x1080")
+    parser.add_argument("--title-test",action="store_true",help="exercise title navigation, inspecting and resuming")
     parser.add_argument("--replay-test",action="store_true",help="review the ascent, inspect at separation and fly a different outcome")
     parser.add_argument("--files-test",action="store_true",help="check recording, restart and restore in an isolated test library")
     parser.add_argument("--map-test",action="store_true",help="check the orbit map, a complete coast, restore and high cutoff")
@@ -42,6 +46,12 @@ def main():
     parser.add_argument("--study",action="store_true",help="open at the live vehicle inspector")
     parser.add_argument("--inspect",action="store_true",help="exercise inspection, undo, release and restoration")
     args=parser.parse_args()
+    try:
+        width,height=map(int,args.size.lower().split('x'))
+    except ValueError:
+        parser.error("Use a size like 1280x720.")
+    if width<640 or height<360 or width>7680 or height>4320:
+        parser.error("Choose a window within 640x360 to 7680x4320.")
     mac=sys.platform=="darwin"
     if not mac and sys.platform!="win32":
         parser.error("Use a Mac or Windows Unreal installation.")
@@ -60,6 +70,8 @@ def main():
         out=OUT/("inspect-low" if args.low else "inspect")
     if args.control:
         out=OUT/("control-low" if args.low else "control")
+    if args.title_test:
+        out=OUT/("title"+("-low" if args.low else "")+("-"+args.size if args.size!="1280x720" else ""))
     if args.replay_test:
         out=OUT/("replay-low" if args.low else "replay")
     if args.files_test:
@@ -99,9 +111,13 @@ def main():
             "-nop4","-AllowCommandletRendering","-NoLiveCoding","-stdout","-FullStdOutLogOutput",
             "-abslog="+str(OUT/"materials.log"))
         return
-    flags=["-game","-windowed","-ResX=1280","-ResY=720","-NoLiveCoding","-NoScreenMessages","-nosplash"]
+    flags=["-game","-windowed",f"-ResX={width}",f"-ResY={height}","-NoLiveCoding","-NoScreenMessages","-nosplash"]
     if args.low:
         flags.append("-SitaraLow")
+    if args.pad:
+        flags.append("-SitaraPad")
+    if args.steady:
+        flags.append("-SitaraSteady")
     if args.rig:
         flags.append("-SitaraRig")
     if args.walk:
@@ -110,19 +126,19 @@ def main():
         flags.append("-SitaraStudy")
     if args.mute and not args.sound:
         flags.append("-SitaraMute")
-    if not any((args.probe,args.keys,args.route,args.survey,args.cabin,args.inspect,args.launch,args.sound,args.control,args.track,args.map_test,args.files_test,args.replay_test)):
+    if not any((args.probe,args.keys,args.route,args.survey,args.cabin,args.inspect,args.launch,args.sound,args.control,args.track,args.map_test,args.files_test,args.replay_test,args.title_test)):
         run(editor,PROJECT,*flags)
         return
     logfile=out/"probe.log"
     start=time.time()-1
     with logfile.open("w") as f:
         mode="-SitaraCabinTest" if args.cabin else "-SitaraSurvey" if args.survey else "-SitaraWalkTest" if args.route else "-SitaraKeys" if args.keys else "-SitaraProbe"
-        if args.replay_test:
+        if args.replay_test or args.title_test:
             identity=uuid.uuid4().hex
             recordings=ROOT/"desktop/Saved/Screenshots"/identity
             recordings.mkdir(parents=True)
             mode="-SitaraFilesTest="+identity
-            flags.append("-SitaraReplayTest")
+            flags.append("-SitaraTitleTest" if args.title_test else "-SitaraReplayTest")
         if args.files_test:
             identity=uuid.uuid4().hex
             recordings=ROOT/"desktop/Saved/Screenshots"/identity
@@ -152,8 +168,8 @@ def main():
             raise ValueError("Missing audio recording")
         shutil.copyfile(raw,out/raw.name)
         run(sys.executable,"tests/desktop_audio.py",logfile)
-    elif args.files_test or args.replay_test:
-        suite,count=('files',48) if args.files_test else ('replay',50)
+    elif args.files_test or args.replay_test or args.title_test:
+        suite,count=('files',48) if args.files_test else ('replay',50) if args.replay_test else ('title',33)
         for i in range(count):
             raw=ROOT/"desktop/Saved/Screenshots"/f"{suite}-{i:02}.json"
             if raw.stat().st_mtime<start:
@@ -188,7 +204,7 @@ def main():
     if args.probe:
         run(sys.executable,"tests/desktop_mesh.py",logfile)
     prefix,frames=next((name,order) for enabled,name,order in (
-        (args.replay_test,"replay",range(50)),(args.files_test,"files",range(48)),(args.map_test,"orbit",range(24)),(args.track,"track",range(31)),(args.control,"desk",range(19)),(args.sound,"sound",range(6)),(args.launch,"launch",range(20)),(args.inspect,"inspect",range(42)),(args.cabin,"cabin",range(18)),(args.survey,"survey",range(9)),
+        (args.title_test,"title",range(33)),(args.replay_test,"replay",range(50)),(args.files_test,"files",range(48)),(args.map_test,"orbit",range(24)),(args.track,"track",range(31)),(args.control,"desk",range(19)),(args.sound,"sound",range(6)),(args.launch,"launch",range(20)),(args.inspect,"inspect",range(42)),(args.cabin,"cabin",range(18)),(args.survey,"survey",range(9)),
         (args.route,"route",range(8)),(args.keys,"input",[0,5,7,29]),(True,"sitara",range(16))) if enabled)
     for i in frames:
         name=prefix+f"-{i:02}.png"
@@ -196,6 +212,8 @@ def main():
         if source.stat().st_mtime<start or source.stat().st_size<1000:
             raise ValueError("Stale or invalid capture "+name)
         shutil.copyfile(source,out/name)
+    if args.title_test:
+        run(sys.executable,"tests/dawn.py",out/"title-00.png")
     if args.map_test:
         run(sys.executable,"tests/desktop_map.py",out)
     if args.survey:

@@ -1,0 +1,100 @@
+// Opening, navigation, paused camera and input at small, wide and 4:3 sizes.
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+import {mkdir} from 'node:fs/promises'
+import {execFileSync} from 'node:child_process'
+
+const out=process.env.ART??'../artifacts/title/browser'
+const base=process.env.BASE??'http://127.0.0.1:4173'
+const browser=await chromium.launch({channel:'chrome',headless:true})
+await mkdir(out,{recursive:true})
+try {
+  for (const [tag,quality,w,h] of [
+    ['gpu','',1280,720],['gl','&quality=low&backend=gl',1024,768],
+    ['wide','',1680,720],['tablet','&quality=low',768,1024],
+    ['phone','&quality=low',393,852],['small','&quality=low&backend=gl',320,568],
+    ['side','&quality=low&backend=gl',667,375]]){
+    if(process.env.ONLY && process.env.ONLY!==tag)continue
+    const compact=w<820,reduced=tag==='gl'||tag==='phone'
+    const page=await browser.newPage({viewport:{width:w,height:h},hasTouch:compact,isMobile:compact,
+      reducedMotion:reduced?'reduce':'no-preference'})
+    const errors=[]
+    page.on('pageerror',err=>errors.push(err.message))
+    page.on('console',e=>{if(e.type()==='error')errors.push(e.text())})
+    const drive=async(ms=0)=>page.evaluate(async dt=>{
+      await window.advanceTime(dt)
+      return JSON.parse(window.render_game_to_text())
+    },ms)
+    const click=async selector=>{await page.locator(selector)[compact?'tap':'click']();return drive()}
+    const shot=async name=>{
+      const path=out+'/'+tag+'-'+name+'.png'
+      await page.screenshot({path,animations:'disabled'})
+      return path
+    }
+    await page.goto(base+'/flight.html?manual=1&probe=1'+quality)
+    await page.waitForFunction(()=>window.render_game_to_text&&document.querySelector('#loading').hidden,undefined,{timeout:20000})
+    const start=await drive()
+    const frame=await shot('title')
+    assert.equal(start.mode,'title')
+    assert.equal(start.state.tick,'0')
+    if(h>=568)execFileSync('python3',['../tests/dawn.py',frame],{stdio:'inherit'})
+    const layout=async()=>{
+      const items=await page.evaluate(()=>{
+        const list=['.stamp','#home section','#home footer','#begin','#explore','#resume','#about','#motion']
+        return Object.fromEntries(list.map(q=>[q,document.querySelector(q).getBoundingClientRect().toJSON()]))
+      })
+      for(const [key,r] of Object.entries(items)){
+        if(!r.width)continue
+        assert.ok(r.x>=-.1&&r.y>=-.1&&r.right<=w+.1&&r.bottom<=h+.1,key+' '+JSON.stringify(r))
+        if(!['.stamp','#home section','#home footer'].includes(key))assert.ok(r.height>=44,key+' short')
+      }
+      if(w<h)assert.ok(items['#home section'].y>=h*.48+16,tag+' title too close to limb '+items['#home section'].y)
+      assert.ok(items['.stamp'].bottom<=items['#home section'].y,tag+' identity overlaps')
+      assert.ok(items['#home section'].bottom<=items['#home footer'].y,tag+' footer overlaps')
+      assert.ok(items['#motion'].right<=items['#about'].x,tag+' controls overlap')
+    }
+    await layout()
+    const moved=await drive(21000)
+    assert.deepEqual(moved.state,start.state)
+    assert.equal(moved.opening.moving,!reduced)
+    assert.equal(moved.opening.elapsed,reduced?0:21)
+    await click('#motion')
+    const toggled=await drive(11000)
+    assert.equal(toggled.opening.elapsed,reduced?11:21)
+    await click('#about')
+    assert.equal(await page.locator('#headline').innerText(),'About this flight')
+    if(compact)await click('#close')
+    else {await page.keyboard.press('Escape');await page.locator('#close').waitFor({state:'hidden'})}
+    assert.equal(new URL(await page.locator('#explore').getAttribute('href'),base).pathname,'/')
+    assert.equal((await drive()).state.sequence,0)
+    if(compact)await click('#begin')
+    else {await page.locator('body > canvas').focus();await page.keyboard.press('Enter')}
+    assert.equal((await drive()).state.tick,'0')
+    await click('#primary')
+    await click('#menu')
+    await page.getByRole('button',{name:'Save on this device'}).click()
+    await drive()
+    await page.reload()
+    await page.locator('#resume').waitFor({timeout:15000})
+    await drive()
+    await shot('return')
+    await layout()
+    const loaded=await click('#resume')
+    assert.ok(loaded.state.boarded)
+    if(tag==='gpu'){
+      await page.reload()
+      await page.locator('#resume').waitFor({timeout:15000})
+      await page.locator('body > canvas').focus()
+      await page.keyboard.press('Space')
+      assert.equal((await drive(1100)).opening.elapsed,0)
+      await page.keyboard.press('v')
+      const walk=await drive()
+      assert.equal(walk.mode,'walk')
+      assert.equal(walk.state.tick,'0')
+      assert.ok(!walk.state.boarded)
+    }
+    assert.deepEqual(errors,[])
+    console.log(tag,start.backend,'opening, motion, about and resume passed')
+    await page.close()
+  }
+}finally{await browser.close()}

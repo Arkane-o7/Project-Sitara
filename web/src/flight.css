@@ -197,3 +197,29 @@ h2{font-size:24px;letter-spacing:-.025em;font-weight:500;margin:0}
 @media(max-width:600px) and (min-height:610px) and (orientation:portrait){
  #instruments.mountedAscent{top:auto;bottom:calc(var(--y) + 68px);transform:none}
 }
+
+#home footer{justify-content:flex-start}
+#home footer #about{margin-left:auto}
+#home #motion{padding:0 10px}
+#about{background:#030b1680}
+@media(orientation:portrait){
+ #home{background:linear-gradient(0deg,#050b13 7%,#050b13c9 39%,transparent 58%)}
+ #home section{top:auto;bottom:13%;transform:none;right:var(--x)}
+ h1{font-size:min(15.8vw,96px)}
+}
+@media(max-width:720px){
+ #home #build{display:none}
+}
+@media(max-width:375px){
+ #home .actions{gap:5px;margin-top:22px}
+ #home .actions>*{padding-inline:9px;min-height:44px}
+ #home .bright{gap:10px}
+ #home .intro{font-size:14px}
+ #home .stamp{letter-spacing:.08em}
+}
+
+@media(max-height:600px) and (orientation:portrait){
+ #home section{bottom:max(68px,calc(env(safe-area-inset-bottom) + 52px))}
+ #home .actions{margin-top:10px}
+ #home h1{margin-bottom:.14em}
+}

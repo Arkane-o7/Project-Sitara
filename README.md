@@ -1,11 +1,13 @@
 # SITARA
 ### Sriharikota to orbit and home
 
-An independent, single-player spaceflight simulator of India's Gaganyaan programme. **Sitara** is a working title. The early flight rehearsal runs in Unreal on Mac and locally in a browser using the same C++ flight model.
+An independent, single-player spaceflight simulator of India's Gaganyaan programme. **Sitara** is a working title. The desktop and browser labels use `ProjectName` from [DefaultGame.ini](desktop/Config/DefaultGame.ini). The early flight rehearsal runs in Unreal on Mac and locally in a browser using the same C++ flight model.
 
 ## Fly on Mac
 
-From this project folder run `python3 tools/desktop.py`. Try C for a view across the crew arm. Press V to walk or launch with `python3 tools/desktop.py --walk`. Follow the arrows with W, turn around with T, press F to ride the lift, then walk across the arm. F boards with assistance. For hands-on boarding, press O at the hatch, wait for both covers, then press F to enter. Use WASD to move and the mouse or arrows to look. See [route checks](documentation/m1-walk.md). From the exterior, Enter three times skips the walk, confirms readiness and starts the count. H holds or releases, Space pauses, 1/2/3 request 1×, 10× and 1000×. Drag or use the arrow keys to orbit. The wheel zooms. Tab hides the overlay and R toggles the calibration rig. Command-Q exits. Use `--low` for the reduced detail assets. Initial engine startup may take several minutes.
+From this project folder run `python3 tools/desktop.py`. On the [Earth opening](documentation/m1-title.md), **Enter** begins the Gaganyaan rehearsal, **I** opens the inspector, **V** starts the walk and **Space** stops camera motion. Press **R** here to resume the last recording. During a flight press **U**, then **Home** to suspend it on the title screen. Resume returns to that flight. Use `--steady` to start without title motion, `--size 1680x720` for a wide window or `--pad` to start at the exterior.
+
+From the exterior, try C for a view across the crew arm. Press V to walk or launch with `python3 tools/desktop.py --walk`. Follow the arrows with W, turn around with T, press F to ride the lift, then walk across the arm. F boards with assistance. For hands-on boarding, press O at the hatch, wait for both covers, then press F to enter. Use WASD to move and the mouse or arrows to look. See [route checks](documentation/m1-walk.md). From the exterior, Enter three times skips the walk, confirms readiness and starts the count. H holds or releases, Space pauses, 1/2/3 request 1×, 10× and 1000×. Drag or use the arrow keys to orbit. The wheel zooms. Tab hides the overlay and R toggles the calibration rig. Command-Q exits. Use `--low` for the reduced detail assets. Initial engine startup may take several minutes.
 
 Press **U** for [flight recordings and the instructor exercise](documentation/m1-recordings.md). Use Up, Down, Enter and Backspace, or F5 for a new save, F9 to load and F6 for the flight report. Saves in `desktop/Saved/Flights` keep the simulated mission. Opening the menu suspends the clock. To see a failed orbit above 400 km, press **U**, **Up**, **Enter** twice. This replaces the unsaved flight with a labelled test. Launch as usual and compare **L** with **F6** at cutoff.
 
@@ -41,6 +43,8 @@ python3 tools/desktop.py
 ## Fly in the browser
 
 After preparing the web build below, run `npm --prefix web run preview`. Open [the live rehearsal](http://127.0.0.1:4173/flight.html) or [WebGL 2 Low](http://127.0.0.1:4173/flight.html?quality=low&backend=gl). WebAssembly runs on your machine. For a native comparison only, `npm --prefix web run flight` serves [the bridge](http://127.0.0.1:4174/flight.html) with one C++ process per active tab. The two ports have separate browser save slots. A model change can make earlier recordings incompatible. The browser identifies their pack and retains the previous recording under its model hash when saving a new flight. Earlier recordings require the matching build.
+
+On the [Earth opening](documentation/m1-title.md), **Space** toggles motion and **V** enters the walk. The system reduced-motion setting is honoured. **Resume** restores a recording saved on this device. **Explore vehicle** opens the engineering lab.
 
 Select **Begin mission** and choose **Walk the pad** to follow the Mac route. On a touchscreen hold the arrow buttons and use **Turn**. For the shortcut press Enter three times to board, confirm readiness and start the countdown. Use H to hold and release, Space to pause, C to cycle cameras, L for the log, U to hide the display and Escape to save or test an early cutoff. Select 1000× for fast coast. The clock slows near critical events. Watch the boosters separate, follow the orbital module through circularization and choose **Orbit map** during the final coast.
 

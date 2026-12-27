@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import {buildEarth} from './earth'
+import {earthLayers} from './earth'
 import {loadAssembly,local} from './assembly'
 import {createRenderer,low} from './platform'
 import {Frame} from './coordinates'
@@ -11,7 +11,7 @@ import {exhaust} from './exhaust'
 import type {Snapshot} from './pilot'
 
 export async function openWorld(canvas:HTMLCanvasElement) {
-  const [{renderer,backend,resize},earth]=await Promise.all([createRenderer(canvas),buildEarth(low)])
+  const [{renderer,backend,resize},earth]=await Promise.all([createRenderer(canvas),earthLayers()])
   renderer.autoClear=false
   renderer.toneMapping=T.NeutralToneMapping
   renderer.setClearColor(0x000103,1)
@@ -23,7 +23,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   const sky=createSky(low,earth,detail,regional)
   const cameras=new Cameras(canvas)
   const {map,camera}=cameras
-  far.add(earth.root,sky.dome)
+  far.add(sky.dome)
   const ambient=new T.HemisphereLight(0xbcd9ff,0x7a675c,1.5)
   const sun=new T.DirectionalLight(0xffebd8,2)
   const flood=new T.DirectionalLight(0xffdcac,1.37)
@@ -72,8 +72,6 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   function draw(f:Snapshot,home:boolean,elapsed:number,inspect=false) {
     const frame=new Frame(f)
     const global=home || cameras.mode==='map'
-    sky.dome.visible=!home
-    earth.root.visible=home
     // Three's V grows northward. Compensate eastward surface
     // displacement in longitude using the site latitude.
     const [east,north,layer]=f.cloudDeck
@@ -82,15 +80,10 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     earth.drift.value.set(-east/(circumference*cosLat),-2*north/circumference)
     renderer.clear()
     if(global) {
-      if(home){
-        cameras.home(elapsed)
-        earth.root.rotation.set(0,f.rotation,0)
-        earth.sun.value.copy(local(f.sun))
-      }else{
-        cameras.globe(frame)
-        earth.sun.value.copy(frame.light)
-        sky.move(map,(map.position.length()-1)*f.radius,frame)
-      }
+      if(home)cameras.home(elapsed,frame)
+      else cameras.globe(frame)
+      earth.sun.value.copy(frame.light)
+      sky.move(map,(map.position.length()-1)*f.radius,frame)
       if(!inspect)renderer.render(far,map)
       if(home)return
     }
@@ -163,7 +156,6 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     horizon.color.set(0x334767).lerp(new T.Color(0x9bc3e2),daylight)
     horizon.density=.00066*Math.exp(-Math.max(height,0)/2200)
     effects.update(frame,camera)
-    earth.root.quaternion.copy(frame.planet)
     earth.sun.value.copy(localSun)
     sky.move(map,height,frame)
     renderer.render(far,map)

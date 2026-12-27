@@ -15,7 +15,7 @@ import {low,selector as $,options,problem,fullscreen} from './platform'
 const slot='sitara.rehearsal.1'
 const pilot=new Pilot()
 const manual=options.has('manual')
-const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches
+let motion=!matchMedia('(prefers-reduced-motion: reduce)').matches
 const canvas=$<HTMLCanvasElement>('canvas')
 const camera=$<HTMLSelectElement>('#camera'),rate=$<HTMLSelectElement>('#rate')
 const drawer=$<HTMLDialogElement>('#drawer'),body=$('#body')
@@ -430,6 +430,14 @@ async function start(){
   $('#resume').hidden=!stored()
   $('#menu').onclick=()=>{confirmFault=false;menu()}
   $('#about').onclick=about
+  const motionButton=$('#motion')
+  function setMotion(value:boolean){
+    motion=value
+    motionButton.textContent=motion?'Stop motion':'Start motion'
+  }
+  setMotion(motion)
+  motionButton.onclick=()=>setMotion(!motion)
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>setMotion(!e.matches))
   $('#log').onclick=log
   $('#close').onclick=close
   const pause=()=>{
@@ -478,7 +486,17 @@ async function start(){
       else mix()
       return
     }
-    if(drawer.open || onTitle)return
+    if(drawer.open)return
+    if(onTitle){
+      if(e.repeat||e.target instanceof HTMLButtonElement||e.target instanceof HTMLAnchorElement)return
+      if(e.key===' '){e.preventDefault();setMotion(!motion)}
+      if(e.key==='Enter'){e.preventDefault();queue(()=>begin())}
+      if(e.key.toLowerCase()==='v'){
+        e.preventDefault()
+        queue(async()=>{await begin();setCamera('walk')})
+      }
+      return
+    }
     if(!e.repeat && e.key.toLowerCase()==='m'){audio.toggle();return}
     if(inspecting){study?.key(e);return}
     if(e.repeat)return
@@ -608,6 +626,7 @@ async function start(){
   }
   window.render_game_to_text=()=>JSON.stringify({
     state:pilot.state,backend:world.backend,driver,mode:onTitle?'title':world.cameras.mode,
+    opening:onTitle?{moving:motion,elapsed}:null,
     replay:replay.report(),
     map:options.has('probe')&&world.cameras.mode==='map'?globe.report():null,
     study:inspecting?study?.report():null,plume:options.has("probe")?world.plume():undefined,

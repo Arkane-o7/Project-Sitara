@@ -37,8 +37,12 @@ def image(name,mask=False):
     tex=assets.load_asset(uri)
     if not tex:
         raise RuntimeError('Failed to import '+file.name)
-    settings(tex,srgb=not mask,address_y=u.TextureAddress.TA_CLAMP,
-             compression_settings=u.TextureCompressionSettings.TC_MASKS if mask else u.TextureCompressionSettings.TC_DEFAULT)
+    # The packed city, cloud and noise channels have unrelated values. Block
+    # compression created square light patches and lost cities at dawn.
+    codec=u.TextureCompressionSettings.TC_MASKS if mask else u.TextureCompressionSettings.TC_DEFAULT
+    if name=='T_Weather':
+        codec=u.TextureCompressionSettings.TC_VECTOR_DISPLACEMENTMAP
+    settings(tex,srgb=not mask,address_y=u.TextureAddress.TA_CLAMP,compression_settings=codec)
     save(tex)
     stamp.write_text(fingerprint)
     return tex
@@ -191,6 +195,8 @@ def planet(day,weather,site,region):
                         parameter_name=name,default_value=u.LinearColor(*values,1.))))
     for i,(name,tex) in enumerate([('Albedo',day),('AirMass',weather),('Detail',site),('Region',region)]):
         sampler=u.MaterialSamplerType.SAMPLERTYPE_MASKS if tex!=day else u.MaterialSamplerType.SAMPLERTYPE_COLOR
+        if tex==weather:
+            sampler=u.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR
         entries.append((name,node(m,u.MaterialExpressionTextureObjectParameter,-1050,540+i*360,
                             parameter_name=name,texture=tex,sampler_type=sampler)))
     custom=node(m,u.MaterialExpressionCustom,-480,0,

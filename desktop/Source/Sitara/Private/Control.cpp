@@ -153,7 +153,7 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
     Box(B,126,A,Bottom-126,Surface);
     Box(0,Bottom,W,H-Bottom,Base);
     Box(0,0,5,70,Orange);
-    Label(25,12,TEXT("S I T A R A    /    SHAR"),Orange,1.03f);
+    Label(25,12,Mode.PanelName+TEXT("    /    SHAR"),Orange,1.03f);
     Label(25,37,Director?TEXT("Flight director"):TEXT("Vehicle engineer"),Paper,1.32f);
     Label(A+19,14,TEXT("MISSION CLOCK"),Dim,.91);
     Label(A+19,33,When,Paper,1.44);
