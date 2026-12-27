@@ -87,6 +87,17 @@ double Live::limit() const {
     }
     if (f.phase==Phase::Approach)
         return f.tick-f.home.split<ticks(5) || f.primary.s.r.length()<data::radius+data::entry_level+2000?1:25;
+    if (f.suspended()) {
+        const double h=f.primary.s.r.length()-data::radius;
+        if (f.phase==Phase::Drogue)
+            return f.tick-f.rig.drogues<ticks(8.) || h<data::pilot_gate+550.?1:5;
+        if (f.phase==Phase::Descent) {
+            const auto& rig=f.rig;
+            if (f.tick-rig.settled<ticks(8.) || rig.openCount()<2 || h<90.) return 1;
+            return h<400.?5:20;
+        }
+        return 1;
+    }
     if (f.phase==Phase::Entry) {
         const auto& e=f.entry;
         if (f.tick-f.home.entry<ticks(5) || (e.loss>=0 && f.tick-e.loss<ticks(5)) ||
@@ -128,6 +139,11 @@ int Live::apply(const Command& c) {
         return SI_OK;
     }
     if (paused || f.terminal()) return SI_INTERLOCK;
+    if (c.action==SI_CANOPY_FAULT) {
+        if (c.actor!=SI_INSTRUCTOR || c.target!=SI_CAPSULE) return SI_FORBIDDEN;
+        if (std::trunc(c.value)!=c.value || c.value==0 || c.value<-3 || c.value>8) return SI_INVALID;
+        return f.canopyFault(static_cast<int>(c.value))?SI_OK:SI_INTERLOCK;
+    }
     if (c.action==SI_SHIELD) {
         if (c.actor!=SI_INSTRUCTOR || c.target!=SI_CAPSULE) return SI_FORBIDDEN;
         if (c.value<=0 || c.value>=1) return SI_INVALID;
@@ -168,6 +184,11 @@ int Live::apply(const Command& c) {
         return c.value==0?control.network.cancel(f):SI_INVALID;
     }
     if (role==SI_COMMS) return SI_FORBIDDEN;
+    if (c.action==SI_BACKUP) {
+        if (role!=SI_PILOT || c.target!=SI_CAPSULE) return SI_FORBIDDEN;
+        if (c.value!=1. && c.value!=2.) return SI_INVALID;
+        return f.deployBackup(static_cast<int>(c.value))?SI_OK:SI_INTERLOCK;
+    }
     if (c.action==SI_BANK) {
         if (role!=SI_PILOT || c.target!=SI_CAPSULE) return SI_FORBIDDEN;
         if (std::abs(c.value)>90.) return SI_INVALID;
@@ -300,7 +321,7 @@ si_session::si_session(std::uint32_t seed,std::uint32_t runId,std::uint32_t bran
 int si_session::send(Command c) {
     if (!c.sequence || (!log.empty() && c.sequence<=log.back().sequence)) return SI_SEQUENCE;
     if (c.issued!=state.flight.tick || c.at>maxTick || !std::isfinite(c.value) ||
-        c.action<SI_BOARD || c.action>SI_BANK || c.action==SI_AUTHORITY ||
+        c.action<SI_BOARD || c.action>SI_BACKUP || c.action==SI_AUTHORITY ||
         c.target<SI_CAPSULE || c.target>SI_SERVICE || c.actor<SI_PILOT || c.actor>SI_COMMS)
         return SI_INVALID;
     if (c.at<c.issued) return SI_PAST;

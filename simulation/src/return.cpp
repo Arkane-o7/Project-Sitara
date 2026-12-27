@@ -198,5 +198,7 @@ void Flight::evaluateEntry(const Readings& r) {
     }
     if (blocked) ++e.lostTicks;
     if (e.shield.left()<=0.) return fail("shield-breach");
+    if (r.height<=data::cover_gate && r.radial<0. && r.mach<.75 && r.pressure<13000.
+        && habitat.powered && rig.fault!=8) deployCover();
 }
 } // namespace sitara

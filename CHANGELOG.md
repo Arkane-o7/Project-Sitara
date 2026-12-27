@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added actual cover and canopy bodies, tension-only lines, independent pilot extraction, reefing, opening faults and backup deployment. Recorded air and load comparisons. [Review](documentation/m2-parachutes.md).
+
 - Added wind-relative lift, physical bank control, atmosphere and shield estimates, a carrier interruption and a replayable damage exercise through 7 km. [Review](documentation/m2-atmosphere.md).
 
 - Matched capsule inertia and drag area to the shield, and fed accumulated sideways thrust error back into the control jets. Added a twelve-case return comparison. [Review](documentation/m2-inertia.md).

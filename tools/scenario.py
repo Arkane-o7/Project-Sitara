@@ -42,6 +42,13 @@ CONFIG = {
         'cooling_max': 'W', 'scrub_tau': 's',
         'o2_supply': 'kg/s', 'vapour_sink': 'kg/s',
         'warning_gas': ('Pa', 4)},
+    'parachutes': {
+        'chute_size': ('m',4), 'chute_mass': ('kg',4), 'chute_station': ('m',4),
+        'chute_cd': ('1',4), 'chord_ratio': ('1',4), 'tether': ('m',4), 'line_k': ('N/m',4),
+        'launch_speed': ('m/s',4), 'open_span': ('s',4), 'reef_area': ('1',4),
+        'cutter_age': ('s',4), 'release_span': ('s',4), 'cover_kg': 'kg',
+        'cover_rise': 'm', 'cover_push': 'm/s', 'cover_cda': 'm2', 'cover_gate': 'm',
+        'pilot_gate': 'm', 'rig_angle': 'deg', 'rig_height': 'm'},
     'entry': {
         'cm_mach':('1',10), 'cm_cd':('1',10), 'cm_ld':'1', 'trim_angle':'deg',
         'trim_arm':'m','trim_damping':'1','heat_radius':'m','heat_coefficient':'kg^0.5/m',
@@ -163,6 +170,16 @@ def resolve(root):
             'mission.pitch_times', 'unordered pitch profile')
     require(out['core_start'] < out['booster_span'] and out['transfer_floor'] < out['lower'],
             'mission', 'invalid staging or transfer target')
+    for i in range(4):
+        reefed=i in (1,3)
+        require((out['reef_area'][i]<1)==reefed, 'parachutes.reef_area','invalid opening stages')
+        require(out['cutter_age'][i]>out['open_span'][i] if reefed else out['cutter_age'][i]==0,
+                'parachutes.cutter_age','invalid opening delay')
+        require((out['release_span'][i]>0)==reefed, 'parachutes.release_span','invalid opening span')
+        require((out['launch_speed'][i]==0)==(i==3), 'parachutes.launch_speed', 'only mains use extraction')
+        require(out['tether'][i]>.6*out['chute_size'][i], 'parachutes.tether','insufficient separation')
+    require(out['dry'][5] > 4*(out['cover_kg']+sum(n*m for n,m in zip((2,2,3,3),out['chute_mass']))),
+            'parachutes.chute_mass','insufficient capsule mass')
     mach = out['cm_mach']
     require(mach[0]==0 and mach[-1]>=12 and all(a < b for a,b in zip(mach,mach[1:])),
             'entry.cm_mach','unordered or incomplete Mach table')

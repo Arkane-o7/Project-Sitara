@@ -1,0 +1,29 @@
+{
+  "id": "parachutes",
+  "schema": 1,
+  "revision": 1,
+  "reviewed": "2026-12-27",
+  "applies": "gaganyaan.rehearsal.01",
+  "fields": {
+    "chute_size": {"value":[2.5,5.8,3.4,25],"unit":"m","range":[1.5,40],"basis":"verified","sources":["G78","G79"],"note":"Nominal diameters in order apex cover, drogue, pilot and main. Not apparent widths in flight."},
+    "chute_mass": {"value":[4,17,4,62],"unit":"kg","range":[1,130],"basis":"illustrative","sources":["G78","G80","G82"],"note":"Estimated moving masses including the line set, per unit. Counted within initial capsule mass until deployment."},
+    "chute_station": {"value":[1.52,1.17,1.16,1.13],"unit":"m","range":[0.25,1.7],"basis":"illustrative","sources":["G30","G84"],"note":"Axial packing centroid above the CM station, modelled on centreline. No internal layout claimed."},
+    "chute_cd": {"value":[0.66,0.55,0.67,0.72],"unit":"1","range":[0.15,1.3],"basis":"estimated","sources":["G29","G78","P34"],"note":"Effective Cd referenced to nominal circular area including cluster interference. Main calibrated to the tentative 8.5 m/s at 5 t."},
+    "chord_ratio": {"value":[0.7,0.67,0.7,0.69],"unit":"1","range":[0.3,1],"basis":"illustrative","sources":["P33","G78"],"note":"Apparent diameter over nominal for an inflated canopy. Used to estimate cluster splay, not drag."},
+    "tether": {"value":[4.8,10,7,35],"unit":"m","range":[2,60],"basis":"estimated","sources":["G78","P33"],"note":"Effective suspension and riser lengths including connection to the equivalent centre of pressure. Individual geometry unknown."},
+    "line_k": {"value":[54000,60000,24000,43000],"unit":"N/m","range":[10000,80000],"basis":"illustrative","sources":["G81","P34"],"note":"Effective stiffness of each tension-only line group, no material or strength claim."},
+    "launch_speed": {"value":[22,23,21,0],"unit":"m/s","range":[0,45],"basis":"illustrative","sources":["G79","G78"],"note":"Relative ejection speed of small packs. Each main is pulled by a pilot, without a mortar."},
+    "open_span": {"value":[0.4,0.58,0.55,1.8],"unit":"s","range":[0.1,5],"basis":"illustrative","sources":["G78","G79","P34"],"note":"Stretch to first inflated stage. Smooth area growth integrated from line extension, all figures estimated."},
+    "reef_area": {"value":[1,0.22,1,0.055],"unit":"1","range":[0.01,1],"basis":"illustrative","sources":["G79","G81","G83"],"note":"Initial drag-area fraction for the single reefed stage. Cover and pilot inflate without staging."},
+    "cutter_age": {"value":[0,3,0,7],"unit":"s","range":[0,20],"basis":"illustrative","sources":["G79","G81"],"note":"Cutter delay from taut line, independent of deployment time. Zero for unreefed canopies."},
+    "release_span": {"value":[0,1.6,0,6],"unit":"s","range":[0,12],"basis":"illustrative","sources":["G79","G81","P34"],"note":"Area growth after reefing-line cut. No flight timing or absolute shock load is known."},
+    "cover_kg": {"value":58,"unit":"kg","range":[15,150],"basis":"illustrative","sources":["G84"],"note":"Effective mass of protective apex cover excluding the cover chutes."},
+    "cover_rise": {"value":1.55,"unit":"m","range":[1,1.7],"basis":"estimated","sources":["G30","G84"],"note":"Apex centre height above the CM station in the model."},
+    "cover_push": {"value":4,"unit":"m/s","range":[0.5,15],"basis":"illustrative","sources":["G84","G78"],"note":"Release velocity along capsule axis in addition to cover line loading."},
+    "cover_cda": {"value":1.21,"unit":"m2","range":[0.1,5],"basis":"illustrative","sources":["G30","G84"],"note":"Average drag area of free cover, excluding the separation parachutes."},
+    "cover_gate": {"value":7000,"unit":"m","range":[5500,12000],"basis":"estimated","sources":["G73","G75","G78"],"note":"Nominal descent trigger used with dynamic pressure and speed checks. Derived from CM propulsion demonstration envelope."},
+    "pilot_gate": {"value":2500,"unit":"m","range":[1100,4500],"basis":"illustrative","sources":["G78","G80"],"note":"Lower altitude chosen for transition from the drogues to pilot extraction. Drop-test altitude does not determine orbital timing."},
+    "rig_angle": {"value":27,"unit":"deg","range":[0,45],"basis":"estimated","sources":["G29"],"note":"Tentative payload hang angle, side hatch high. Set by the effective bridle above the CM centre."},
+    "rig_height": {"value":1.55,"unit":"m","range":[0.7,2.3],"basis":"illustrative","sources":["G29","G30"],"note":"Bridle resultant distance from mass centre, changing with suspension group."}
+  }
+}

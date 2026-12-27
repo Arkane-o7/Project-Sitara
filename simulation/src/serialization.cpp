@@ -379,6 +379,42 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     j.put("blackout",entry.blackout);j.put("lostSeconds",seconds(entry.lostTicks));
     j.tick("loss",entry.loss);j.tick("clear",entry.clear);
     s+='}';
+    const auto& rig=f.rig;
+    j.key("rig");s+='{';
+    j.put("active",f.suspended());j.put("fault",rig.fault);
+    j.put("canCover",f.canDeploy(1));j.put("canExtract",f.canDeploy(2));
+    j.tick("start",rig.start);j.tick("coverReleased",rig.cover);j.tick("drogues",rig.drogues);
+    j.tick("pilots",rig.pilots);j.tick("mains",rig.mains);j.tick("descent",rig.settled);
+    j.tick("manualCover",rig.manualCover);j.tick("manualPilots",rig.manualPilots);
+    j.put("open",rig.openCount());j.put("force",rig.force);j.put("moment",rig.moment);
+    j.put("maxG",rig.peakG);j.put("peakTension",rig.peakTension);
+    j.key("cover");
+    if (rig.cover<0) s+="null";
+    else {
+        s+='{';j.put("mass",data::cover_kg);j.put("r",rig.nodes[coverNode].r);
+        j.put("v",rig.nodes[coverNode].v);j.put("landed",rig.landed[coverNode]);s+='}';
+    }
+    j.key("canopies");s+='[';
+    if (rig.start>=0) for (unsigned i=0;i<rig.fabric.size();++i) {
+        if (i) s+=',';
+        s+='{';
+        const auto& fabric=rig.fabric[i];
+        const auto group=canopyGroup(i);
+        j.put("index",i);j.put("group",group);j.put("stage",name(fabric.phase));
+        j.tick("fired",fabric.fired);j.tick("stretch",fabric.stretch);j.tick("cut",fabric.cut);
+        j.tick("full",fabric.full);j.tick("released",fabric.released);
+        j.put("diameter",data::chute_size[group]);j.put("length",data::tether[group]);
+        j.put("parent",rig.parent(i));j.put("mass",rig.weight(i));
+        j.put("fill",fabric.fill);j.put("areaCd",rig.areaCd(i));
+        j.put("extension",fabric.linked()?fabric.extension:0.);
+        j.put("tension",fabric.tension);j.put("peak",fabric.peak);j.put("landed",rig.landed[i]);
+        if (rig.active(i)) {
+            j.put("r",rig.nodes[i].r);j.put("v",rig.nodes[i].v);
+            if (fabric.linked()) j.put("anchor",rig.anchor(i,b).r);
+        }
+        s+='}';
+    }
+    s+="]}";
     // Keep local weather at the launch site after the vehicle moves away.
     const auto point=site.up*(data::radius+data::deck+8.);
     j.put("padWind",site.local(windAt(point,f.world(),f.options.wind)));
@@ -448,7 +484,7 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         j.put("id",partName[i]);
         j.put("attached",attached);
         j.put("station",station(i));
-        j.put("mass",data::dry[i]+f.stores[i]);
+        j.put("mass",i==CM && rig.start>=0?m.kg:data::dry[i]+f.stores[i]);
         j.put("propellant",f.stores[i]); j.put("initial",inventory()[i]);
         const double jet=f.jetFlow(i);
         j.put("flow",r.engine.outflow[i]+jet);

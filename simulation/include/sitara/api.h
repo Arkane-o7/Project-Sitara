@@ -35,7 +35,9 @@ enum si_action {
     SI_TIDAL, // Instructor experiment, enable or disable Earth gravity-gradient torque.
     SI_RETURN, // Crew 0 cancel, 1 arm, 2 commit the planned deboost, 3 separate service.
     SI_SHIELD, // Instructor CM fault before atmospheric entry. Fraction of original budget retained.
-    SI_BANK // Pilot requests signed entry bank in degrees, -90 to 90.
+    SI_BANK, // Pilot requests signed entry bank in degrees, -90 to 90.
+    SI_CANOPY_FAULT, // 1..7 jam mask, 8 inhibit auto start, -1..-3 delay a main cutter.
+    SI_BACKUP // Crew deploy the cover (1) or request extraction (2) in the descent window.
 };
 enum si_result {
     SI_OK=0, SI_INVALID, SI_PAST, SI_SEQUENCE, SI_FULL, SI_INTERLOCK, SI_FORBIDDEN,

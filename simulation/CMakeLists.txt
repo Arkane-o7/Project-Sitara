@@ -14,8 +14,9 @@ add_custom_command(OUTPUT "${pack}" VERBATIM
   COMMAND "${Python3_EXECUTABLE}" "${kit}/tools/scenario.py" "${inputs}" "${pack}"
   DEPENDS "${kit}/tools/scenario.py" "${kit}/research/sources.json"
     "${inputs}/reference.json" "${inputs}/vehicle.json" "${inputs}/propulsion.json"
-    "${inputs}/mission.json" "${inputs}/environment.json" "${inputs}/habitat.json" "${inputs}/entry.json")
-add_library(sitara STATIC src/orbit.cpp src/mechanics.cpp src/air.cpp src/flight.cpp src/pointing.cpp src/duties.cpp src/return.cpp src/entry.cpp src/forecast.cpp
+    "${inputs}/mission.json" "${inputs}/environment.json" "${inputs}/habitat.json" "${inputs}/entry.json"
+    "${inputs}/parachutes.json")
+add_library(sitara STATIC src/orbit.cpp src/mechanics.cpp src/air.cpp src/flight.cpp src/pointing.cpp src/duties.cpp src/return.cpp src/entry.cpp src/rig.cpp src/suspension.cpp src/parachutes.cpp src/forecast.cpp
   src/session.cpp src/network.cpp src/habitat.cpp src/control.cpp src/recorder.cpp src/serialization.cpp src/api.cpp src/access.cpp src/section.cpp src/plume.cpp src/acoustics.cpp src/mixer.cpp "${pack}")
 target_include_directories(sitara PUBLIC include "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_compile_features(sitara PUBLIC cxx_std_20)
@@ -109,6 +110,20 @@ if(BUILD_TESTING)
   target_link_libraries(coast PRIVATE sitara)
   add_test(NAME coast_refinement COMMAND coast)
   add_test(NAME entry_api COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/atmospheric.py" --native $<TARGET_FILE:pilot> --restore)
+  add_test(NAME parachute_api COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/parachutes.py" --native $<TARGET_FILE:pilot> --restore)
+  add_executable(drop_cases tests/drop_cases.cpp)
+  target_link_libraries(drop_cases PRIVATE sitara)
+  add_test(NAME drop_faults COMMAND drop_cases fault)
+  add_test(NAME drop_dispersion COMMAND drop_cases air)
+  add_executable(canopies tests/canopies.cpp)
+  target_link_libraries(canopies PRIVATE sitara)
+  add_test(NAME parachute_sequence COMMAND canopies)
+  add_executable(hang tests/hang.cpp)
+  target_link_libraries(hang PRIVATE sitara)
+  add_test(NAME main_suspension COMMAND hang)
+  add_executable(rig tests/rig.cpp)
+  target_link_libraries(rig PRIVATE sitara)
+  add_test(NAME rig_mechanics COMMAND rig)
   add_executable(plasma tests/plasma.cpp)
   target_link_libraries(plasma PRIVATE sitara)
   add_test(NAME radio_blackout COMMAND plasma)

@@ -58,6 +58,10 @@ const char* name(Phase p) {
         case Phase::Return: return "return";
         case Phase::Approach: return "approach";
         case Phase::Entry: return "entry";
+        case Phase::Cover: return "cover";
+        case Phase::Drogue: return "drogue";
+        case Phase::Extraction: return "extraction";
+        case Phase::Descent: return "descent";
     }
     return "unknown";
 }
@@ -168,11 +172,16 @@ Engine Flight::engine(double t,double pressure) const {
     return eng;
 }
 
+Mass Flight::bodyMass() const {
+    const auto intact=aggregate(stores,attached);
+    return rig.start<0?intact:rig.retained(intact);
+}
+
 Readings Flight::read() const {
     Readings r{};
     const auto& s=primary.s;
     r.orbit=elements(s,data::mu,data::radius);
-    r.mass=aggregate(stores,attached);
+    r.mass=bodyMass();
     r.height=s.r.length()-data::radius;
     r.air=atmosphere(r.height,options.atmosphere);
     r.wind=windAt(s.r,world(),options.wind);
@@ -182,7 +191,7 @@ Readings Flight::read() const {
     r.engine=engine(met(),seaLoad(r.air));
     const Vec3 thrust=primary.att.q.apply(Z)*r.engine.thrust;
     // A thermal failure freezes the same physical load on the final tick.
-    const Vec3 d=home.entry>=0?
+    const Vec3 d=rig.start>=0?rig.force:home.entry>=0?
         entryLoad(r.air,r.relative,primary.att.q,options.dragScale).force:
         drag(r.air,r.relative,areaFor(attached,r.mach)*options.dragScale);
     r.proper=grounded() ? (spin.cross(s.v)-attraction(s.r,options.j2)).length()
@@ -561,10 +570,13 @@ void Flight::step() {
     advanceTracks();
     const double interval=dt/options.refinement;
     const auto time=met();
-    const bool orbital=phase==Phase::Orbit || returning();
+    const bool canopy=suspended();
+    const bool orbital=!canopy && (phase==Phase::Orbit || returning());
     if (orbital) beginControl();
-    for (unsigned i=0;i<options.refinement;i++) advanceFree(time+i*interval,interval);
+    if (canopy) rig.advance(primary,bodyMass(),tick,descentAir(),options.refinement);
+    else for (unsigned i=0;i<options.refinement;i++) advanceFree(time+i*interval,interval);
     ++tick;
+    if (canopy) evaluateRig();
     if (plug<1) {
         plug=stroke(tick-launched,ticks(data::rocker_return));
         if (plug==1) mark("plug-parked",boosters);
@@ -572,6 +584,6 @@ void Flight::step() {
     evaluate(prior);
     advanceHabitat();
     if (phase==Phase::Deboost && !habitat.powered) return fail("deboost-power-loss");
-    if (orbital && (phase==Phase::Orbit || returning())) endControl();
+    if (orbital && !suspended() && (phase==Phase::Orbit || returning())) endControl();
 }
 } // namespace sitara

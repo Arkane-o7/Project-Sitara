@@ -4,18 +4,15 @@
 #include "habitat.hpp"
 #include "pointing.hpp"
 #include "entry.hpp"
+#include "tick.hpp"
+#include "rig.hpp"
 #include <cstdint>
 #include <vector>
 
 namespace sitara {
 
-using Tick = std::int64_t;
-constexpr Tick hz = 20;
-constexpr double dt = 1./hz;
-constexpr double seconds(Tick n) { return n/static_cast<double>(hz); }
-constexpr Tick ticks(double s) { return static_cast<Tick>(s*hz+0.5); }
-
-enum class Phase { Pad, Count, Ascent, Transfer, Circularize, Qualify, Orbit, Failed, Scrub, Deboost, Return, Approach, Entry };
+enum class Phase { Pad, Count, Ascent, Transfer, Circularize, Qualify, Orbit, Failed, Scrub, Deboost, Return, Approach, Entry,
+                   Cover, Drogue, Extraction, Descent };
 const char* name(Phase p);
 
 struct Event {
@@ -87,6 +84,7 @@ struct Flight {
     AttitudeControl steering;
     ReturnState home;
     EntryState entry;
+    Rig rig;
     std::uint32_t seed{data::seed};
     Tick tick{}, remaining{ticks(data::countdown)}, launched{-1}, cutoff{-1}, quiet{-1};
     Phase phase{Phase::Pad};
@@ -117,11 +115,16 @@ struct Flight {
     void switchDevice(Device circuit,bool on);
     bool point(Pointing mode);
     bool trim(int axis);
-    bool returning() const { return phase==Phase::Deboost || phase==Phase::Return ||
+    bool suspended() const { return phase==Phase::Cover || phase==Phase::Drogue ||
+                                   phase==Phase::Extraction || phase==Phase::Descent; }
+    bool returning() const { return suspended() || phase==Phase::Deboost || phase==Phase::Return ||
                                      phase==Phase::Approach || phase==Phase::Entry; }
     bool radioLive() const { return habitat.radioLive() && !entry.blackout; }
     bool canBank() const { return phase==Phase::Entry && steering.mode==Pointing::Shield &&
         habitat.powered && stores[CM]>0 && primary.s.r.length()>data::radius+35000.; }
+    bool canDeploy(int stage) const;
+    bool deployBackup(int stage);
+    bool canopyFault(int fault);
     bool canCommit() const;
     bool canSeparate() const;
     bool armReturn();
@@ -131,6 +134,8 @@ struct Flight {
     Attitude commandFrame() const;
     Misalignment aimError() const;
     Sight windowView() const;
+    Mass bodyMass() const;
+    DescentAir descentAir() const {return {options.j2,options.atmosphere,options.wind,options.dragScale};}
     Readings read() const;
     double jetFlow(unsigned part) const;
     Vec3 guidance(double t) const;
@@ -145,6 +150,9 @@ private:
     bool checkDeboost();
     void evaluateReturn(const Readings& sample);
     void evaluateEntry(const Readings& sample);
+    void deployCover();
+    void deployPilots();
+    void evaluateRig();
     void beginControl();
     void endControl();
     void coast(const char* reason);

@@ -1357,5 +1357,32 @@
     "supports": "Cold-gas flotation, independent umbilical disconnection and the loads from separating the protective cover.",
     "limit": "No published gas volume, harness geometry, cover mass, release altitude or complete operating logic.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P33",
+    "publisher": "NASA",
+    "title": "Parachute geometry and suspension ratios, PDF p. 27",
+    "url": "https://ntrs.nasa.gov/api/citations/19750012359/downloads/19750012359.pdf#page=27",
+    "supports": "Nominal and projected diameters differ. Suspension lengths vary with parachute type, permeability and intended operation.",
+    "limit": "Use to bracket plausible length choices only. Actual line geometry has not been located for the Gaganyaan flight.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P34",
+    "publisher": "NASA",
+    "title": "Reconstruction of Orion parachute inflation loads",
+    "url": "https://ntrs.nasa.gov/citations/20130010409",
+    "supports": "Individual inflation histories and load sharing matter in a cluster. Compare forces per line group as well as the payload total.",
+    "limit": "Orion has different canopies, masses, descent and suspension. No test coefficients transplanted.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P35",
+    "publisher": "NASA",
+    "title": "Added mass in CPAS main parachute clusters",
+    "url": "https://ntrs.nasa.gov/citations/20170004358",
+    "supports": "Entrained and displaced air affect transient forces during opening.",
+    "limit": "Highlights a limitation of the simpler mechanical tension and drag model. No calibrated added mass for this case.",
+    "reviewed": "2026-12-27"
   }
 ]

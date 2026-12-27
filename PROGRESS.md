@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Ten independently deployed parachutes
+
+Q04, Q06, Q07, Q09, Q16, Q19, Q20, Q22, Q24 and Q40. The nominal command sequence reached the last metre with 8.562 m/s of vertical speed, a 26.85° hang and 3.724 g peak during deployment. The smaller-step check closed within 0.003 m. Failed and delayed openings, manual backup, wind, payload sensitivity, mass, warp, rewind and save checks passed in isolation. This early arc ends over Africa. Land and water response, connected client controls and live inspection remain open. [Verification](documentation/m2-parachutes.md).
+
 ## 2026-12-27 · M2 · Lifting entry, blackout and heat damage
 
 Q04, Q06, Q07, Q09, Q16, Q19, Q20, Q22, Q24 and Q40. Flight reached 7 km at 147.52 m/s after a whole simulated descent. The lift-up case peaked at 3.212 g. The rotating-frame check differed by at most 219 m over twelve snapshots. Bank, density, area, delayed radio, warp, branch, restore and a 5% shield fault passed local source tests. The failed-state reading now retains lift. Client controls, rendering and full builds remain untested during the hold. [Verification](documentation/m2-atmosphere.md).
