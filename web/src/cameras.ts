@@ -38,25 +38,40 @@ export class Cameras {
   sockets!:Record<string,V3>
   parts!:Map<string,Part>
   review?:(frame:Frame,camera:T.PerspectiveCamera)=>void
+  orbital?:{
+    place:(frame:Frame)=>void
+    move:(dx:number,dy:number)=>void
+    magnify:(ratio:number)=>void
+    reset:()=>void
+  }
   receiverAspect=0
   yaw=0
   tilt=0
   zoom=1
   constructor(canvas:HTMLCanvasElement) {
-    let drag:number|null=null
-    let x=0,y=0
+    const fingers=new Map<number,{x:number,y:number,mode:CameraName}>()
     canvas.addEventListener('pointerdown',e=>{
       canvas.focus()
-      if(drag!==null)return
+      if(fingers.size>=2||fingers.size&&e.pointerType!=='touch')return
       canvas.setPointerCapture(e.pointerId)
-      x=e.clientX;y=e.clientY;drag=e.pointerId
+      fingers.set(e.pointerId,{x:e.clientX,y:e.clientY,mode:this.mode})
     })
     canvas.addEventListener('pointermove',e=>{
-      if(e.pointerId!==drag)return
-      this.move(x-e.clientX,y-e.clientY)
-      x=e.clientX;y=e.clientY
+      const start=fingers.get(e.pointerId)
+      if(!start||this.mode!==start.mode)return
+      if(fingers.size===1)this.move(start.x-e.clientX,start.y-e.clientY)
+      else for(const other of fingers.values())if(other!==start&&other.mode===this.mode){
+        const before=Math.hypot(other.x-start.x,other.y-start.y)
+        const after=Math.hypot(other.x-e.clientX,other.y-e.clientY)
+        if(before>5&&after>5)this.magnify(before/after)
+      }
+      start.x=e.clientX
+      start.y=e.clientY
     })
-    canvas.addEventListener('lostpointercapture',e=>{if(e.pointerId===drag)drag=null})
+    const release=(e:PointerEvent)=>{fingers.delete(e.pointerId)}
+    for(const name of ['lostpointercapture','pointerup','pointercancel'] as const)
+      canvas.addEventListener(name,release)
+    window.addEventListener('blur',()=>fingers.clear())
     canvas.addEventListener('wheel',e=>{
       e.preventDefault()
       this.magnify(Math.exp(Math.sign(e.deltaY)*.12))
@@ -75,13 +90,14 @@ export class Cameras {
       e.preventDefault()
     })
   }
-  reset(){this.yaw=0;this.tilt=this.mode==='walk'?-.087:0;this.zoom=1}
+  reset(){if(this.mode==='map')this.orbital?.reset();this.yaw=0;this.tilt=this.mode==='walk'?-.087:0;this.zoom=1}
   move(dx:number,dy:number) {
+    if(this.mode==='map'&&this.orbital)return this.orbital.move(dx,dy)
     if(flightView(this.mode))return
     this.yaw+=dx*.005
     this.tilt=T.MathUtils.clamp(this.tilt+dy*.005,-1.36,this.mode==='walk'?1.51:1.1)
   }
-  magnify(r:number){this.zoom=T.MathUtils.clamp(this.zoom*r,.52,flightView(this.mode)?1.5:2.85)}
+  magnify(r:number){if(this.mode==='map'&&this.orbital)return this.orbital.magnify(r);this.zoom=T.MathUtils.clamp(this.zoom*r,.52,flightView(this.mode)?1.5:2.85)}
   home(elapsed:number) {
     const c=this.map, portrait=innerWidth<innerHeight
     c.near=.1
@@ -100,19 +116,8 @@ export class Cameras {
     c.updateProjectionMatrix()
   }
   globe(frame:Frame) {
-    const c=this.map
-    c.near=.1
-    c.clearViewOffset()
-    c.aspect=innerWidth/innerHeight
-    c.fov=43
-    const focus=local(frame.s.r).normalize()
-    const d=Math.max(3.4,3.25/c.aspect)
-    c.position.copy(focus).applyAxisAngle(axis,this.yaw)
-    c.position.applyAxisAngle(c.position.clone().cross(axis).normalize(),this.tilt)
-    c.position.multiplyScalar(1+(d-1)*this.zoom)
-    c.up.copy(axis)
-    c.lookAt(0,0,0)
-    c.updateProjectionMatrix()
+    if(!this.orbital)throw Error('The orbital map is unavailable.')
+    this.orbital.place(frame)
   }
   optics(){
     const c=this.camera

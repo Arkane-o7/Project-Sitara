@@ -10,7 +10,8 @@ const passes=Number(process.env.PASSES||3),samples=Number(process.env.SAMPLES||1
 assert(Number.isInteger(passes)&&passes>0&&Number.isInteger(samples)&&samples>=60&&samples%3===0)
 const profiles=[['WebGPU','high',''],['WebGL 2','low','&backend=gl']]
 const browser=await chromium.launch({channel:'chrome',headless:true})
-const tracks=[['ascent',2800,'y'],['release',3875,''],['coast',18000,'c']]
+const map=process.env.MAP==='1'
+const tracks=map?[['ascent',2800,'4'],['release',3875,''],['coast',100000,'']]:[['ascent',2800,'y'],['release',3875,''],['coast',18000,'c']]
 const data={model:os.cpus()[0].model,ram:os.totalmem(),release:os.release(),
   browser:browser.version(),warmup:45,passes,samples,measurements:[]}
 const stats=a=>{
@@ -39,8 +40,13 @@ try{
       const check=await read()
       assert.deepEqual(check.resolution,[1280,720])
       assert.equal(check.backend,backend)
-      assert.equal(check.mode,name==='coast'?'chase':'west')
+      assert.equal(check.mode,map?'map':name==='coast'?'chase':'west')
       assert.equal(Number(check.state.tick),start)
+      if(map){
+        await step(0)
+        const state=await read()
+        assert.equal(state.map.plan.tick,state.state.tick)
+      }
       const run=await page.evaluate(async ({samples,warmup})=>{
         const frame=()=>new Promise(resolve=>requestAnimationFrame(()=>resolve(performance.now())))
         const collect=async n=>{
@@ -65,6 +71,7 @@ try{
       },{samples,warmup:data.warmup})
       assert.equal(Number(run.begin),tick)
       assert.equal(Number(run.end),tick+samples/3)
+      if(map)assert.equal(Number((await read()).map.plan.tick),tick+samples/3)
       assert.deepEqual(errors,[])
       const fps=Number((1000*samples/run.warm.intervals.reduce((sum,v)=>sum+v,0)).toFixed(1))
       const pacing=stats(run.warm.intervals),updateDraw=stats(run.warm.elapsed)

@@ -44,6 +44,37 @@
    <p class="kicker" id="location"></p>
    <dl id="channels"></dl>
   </section>
+  <section id="orbit" aria-label="Orbital map" hidden>
+   <section id="mapNumbers" aria-label="Tracked body">
+    <p class="kicker"><span id="mapName"></span></p>
+    <dl id="elements"></dl>
+   </section>
+   <section id="passes" aria-label="Coast prediction">
+    <p class="kicker">Coast prediction</p>
+    <div id="coastStop"></div>
+    <p class="orbitNote">Gravity and drag only.<br> No future burns or staging.</p>
+    <p class="kicker">Line of sight</p>
+    <div id="links"></div>
+    <p class="orbitNote">Geometric horizon.<br> Sriharikota site estimated.</p>
+   </section>
+   <div id="acceptance">
+    <span id="testStage"></span><output id="turnCount"></output>
+    <progress id="revolution" max="1" value="0" aria-label="Unpowered orbit check"></progress>
+   </div>
+   <div id="mapNav">
+    <div class="mapLegend"><span id="pastKey">Flown</span><span id="arcKey">Coast</span><span id="groundKey">Ground</span></div>
+    <div id="mapButtons">
+     <button id="bodyNext" title="Next tracked body · D" aria-keyshortcuts="D">Target</button>
+     <button id="pathLayer" title="Cycle layers · G" aria-keyshortcuts="G">Layers</button>
+     <button id="followVehicle" title="Follow current position · Home" aria-keyshortcuts="Home">Follow</button>
+     <button id="whichData" aria-controls="mapNumbers passes">Passes</button>
+    </div>
+    <div id="previewBar">
+     <input type="range" min="0" step="1" value="0" id="previewPoint" aria-label="Preview coast" aria-keyshortcuts="W S">
+     <output for="previewPoint" id="previewValue"></output>
+    </div>
+   </div>
+  </section>
   <section id="procedure">
    <span class="kicker" id="task"></span>
    <div id="hint"></div>
@@ -72,7 +103,7 @@
      <option value="west">West crown</option><option value="east">East crown</option>
      <option value="booster">West booster</option><option value="eastBooster">East booster</option>
     </optgroup>
-    <option value="map">Orbit map</option>
+    <option value="map">Orbit map · 4</option>
     <option value="table">Launch table · J</option>
     <option value="bridge">Crew bridge · G</option>
     <option value="cryo">Cryo arm · G</option>

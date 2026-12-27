@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M1 · Inspect a coast on the browser globe
+
+Q03, Q06, Q09, Q12, Q14, Q15, Q16, Q21, Q24, Q26, Q30, Q32, Q37, Q40. `npm --prefix web run build`, `node test/orbit.mjs` from web on ports 4173 and 4174, and `python3 tests/web_map.py artifacts/mapweb/reg-orbit` passed with the UE comparison. Each transport detected 2003/2040 visible points, 0/2148 far coincidences. Phone layout, pinch and stationary labels corrected. Save at 31%, reload and verify the full turn reproduced the forecast. Short manual rAF pacing reached 60 fps at 720p on this Mac in both backends. Additional control, flight, inspection, sound, plume, survey and route tests passed. Evidence in `artifacts/mapweb`. Physical phone, Windows, minimum PC untested [Verification](documentation/m1-map-web.md).
+
 ## 2026-12-27 · M1 · Forecast an unpowered coast and verify a full orbit on Mac
 
 Q03, Q06, Q09, Q12, Q14, Q15, Q16, Q21, Q22, Q24, Q26, Q30, Q32, Q37, Q40. `ctest` passed 18/18 on each Release target. `python3 tests/portable.py` and `python3 tests/forecast.py build/native/pilot build/wasm/pilot.mjs` matched histories, forecasts and replay after fixing a 2.098 m vacuum bias. `python3 tools/desktop.py --map-test` at High and Low passed 24 views each. T+680 s failure above 421 km, loss of HS.1, disk save at 31% and a second certification at 1.000008 turns reproduced. Corrected label overlap and ambiguous ground samples. Captures and comparisons in `artifacts/ue/orbit*`, `artifacts/map2`. Additional High runs passed `--keys`, `--control`, `--track`, `--inspect`, `--sound`, `--route` and `--cabin`. Untested on Windows, physical controller and minimum PC. Browser map features not yet connected [Verification](documentation/m1-map.md).

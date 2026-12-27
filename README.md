@@ -40,6 +40,8 @@ After preparing the web build below, run `npm --prefix web run preview`. Open [t
 
 Select **Begin mission** and choose **Walk the pad** to follow the Mac route. On a touchscreen hold the arrow buttons and use **Turn**. For the shortcut press Enter three times to board, confirm readiness and start the countdown. Use H to hold and release, Space to pause, C to cycle cameras, L for the log, U to hide the display and Escape to save or test an early cutoff. Select 1000× for fast coast. The clock slows near critical events. Watch the boosters separate, follow the orbital module through circularization and choose **Orbit map** during the final coast.
 
+Press **4** for the [browser orbital map](documentation/m1-map-web.md) and again to return. Drag to rotate, pinch or scroll to zoom. D chooses another airborne body, G changes paths and W/S or the slider previews a coast without future burns. **Follow** or Home resets the view. On a phone, **Passes** shows geometric station visibility, **Hide** enlarges the globe and **Data** restores the instruments.
+
 In the camera menu choose **West crown** or **East crown** to look down. Choose **West booster** or **East booster** to ride the released stage at T+136 s. Y and C work here too. Use **Chase** to return from a mount on touch devices.
 
 Select **Mission control** (or **Control** on a compact screen) for the [live launch console](documentation/m1-control-web.md). Use the same K, P, E, N, R, D, H, Z and F shortcuts as on Mac. On a phone use **Poll**, **Data**, **Plot** and **Log** to switch displays. Only the director can release the countdown after a manual poll. The symbol at the top left opens the save menu.

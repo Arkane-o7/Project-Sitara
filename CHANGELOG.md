@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Press 4 for the live browser globe, preview a coast, follow a detached part, pinch to zoom and check geometric station passes. Render the flight atmosphere and cloud layer at map scale [Review](documentation/m1-map-web.md).
+
 - Explore the live globe in Unreal with L. Switch paths, follow detached stages, preview coast and check geometric station passes. Compare actual orbit completion with a failed high cutoff [Review](documentation/m1-map.md).
 
 - Model booster release with six firing nozzles per side, mass loss and torque. Inspect live discharge by motor group in the browser. Earlier flight saves remain tied to their original scenario [Review](documentation/m1-ejection.md).

@@ -35,7 +35,14 @@ export interface Snapshot extends Rigid {
   parts:FlightPart[]
 }
 export type FlightEvent={index:number;tick:string;kind:string;parts:number;before:string;after:string;value:number}
-type Reply={result:number;message:string;state:Snapshot;events:FlightEvent[];save?:string}
+export type Forecast={
+  tick:string;events:number;model:string;target:string;status:'surface'|'period'|'restrained'|'limit'|'landed'
+  epoch:number;j2:number;rotation:number;speed:number;altitude:number
+  period:number|null;inclination:number|null;perigee:number|null;apogee:number|null
+  periDirection:V3|null;sites:{name:string;normal:V3;height:number;visible:boolean}[]
+  windows:[number,number,number][];path:number[];history:number[]
+}
+export type Reply={result:number;message:string;state:Snapshot;events:FlightEvent[];save?:string;forecast?:Forecast;forecastError?:string}
 export const actions={
   board:1,ready:2,count:3,hold:4,release:5,scrub:6,pause:7,resume:8,rate:9,cutoff:10,role:11,crew:13,walk:14,use:15,hatch:16,belt:17,poll:18,report:19
 } as const
@@ -49,6 +56,8 @@ export class Pilot {
   private chain:Promise<unknown>=Promise.resolve()
   state!:Snapshot
   events:FlightEvent[]=[]
+  mapBody:number|null=null
+  forecast?:Forecast
   onchange:(reply:Reply,seek:boolean)=>void=()=>{}
   constructor() {
     this.worker.onmessage=({data:{id,result,error}})=>{
@@ -68,13 +77,15 @@ export class Pilot {
       const id=this.next++, text=typeof line==='string'?line:line()
       const reply=await new Promise<Reply>((resolve,reject)=>{
         this.waiting.set(id,{resolve,reject})
-        this.worker.postMessage({id,line:text,native:this.native})
+        this.worker.postMessage({id,line:text,native:this.native,mapBody:this.mapBody})
       })
       const seek=/^(reset|restore|branch)\b/.test(text) && !reply.result
       if(seek)this.events=[]
       if(reply.state.schema!==1 || !Array.isArray(reply.state.range?.plot) || !Array.isArray(reply.state.soundPath) || reply.state.padWind?.length!==3 || !Number.isFinite(reply.state.padSound) || !Number.isFinite(reply.state.umbilical) || !Number.isFinite(reply.state.plug) || reply.state.frame!=='ECI-epoch' ||
          this.events.length+reply.events.length!==reply.state.events) throw Error('Incompatible flight data or missing event')
       this.state=reply.state
+      const p=reply.forecast
+      this.forecast=p&&p.tick===reply.state.tick&&p.events===reply.state.events&&p.model===reply.state.model?p:undefined
       this.events.push(...reply.events)
       this.onchange(reply,seek)
       if(reply.result)throw Error(reply.message)

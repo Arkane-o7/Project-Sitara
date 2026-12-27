@@ -1,0 +1,112 @@
+#orbit{--blue:#b3cfff;--aqua:#6fedf2;--aim:var(--amber);position:absolute;inset:0;color:var(--text)}
+#orbit.risk{--aim:#ff907c}
+#paths{pointer-events:none}
+#mapNumbers,#passes{position:absolute;top:47%;transform:translateY(-50%);width:188px;
+ background:linear-gradient(90deg,#07111bdd,#07111b71);padding:17px 14px;border-left:1px solid var(--rule)}
+#mapNumbers{left:var(--x)}
+#passes{right:var(--x);width:208px}
+#orbit .kicker{margin-bottom:12px;font-size:11px;letter-spacing:.11em}
+#passes .kicker{color:var(--aqua)}
+#coastStop{font-size:16px;line-height:1.45;color:var(--aim);font-weight:600;white-space:pre-line}
+#elements{gap:12px}
+#orbit dd{font-size:17px}
+#orbit .orbitNote{color:var(--ice);font-size:13px;line-height:1.45;margin:8px 0 22px}
+#passes p:last-child{margin-bottom:0}
+#links div+div{margin-top:14px}
+#links div{font-size:15px;font-weight:600}
+#links output{display:block;font:13px/1.6 var(--mono);color:var(--ice);white-space:nowrap}
+#links [data-visible=true]{color:#b6f3d2}
+#mapNav{position:absolute;left:var(--x);right:var(--x);bottom:calc(var(--y) + 63px);display:flex;gap:18px;align-items:center;justify-content:space-between}
+#mapButtons,#previewBar,.mapLegend{display:flex;gap:6px;align-items:center}
+.mapLegend{width:25%;gap:16px;white-space:nowrap;font:12px var(--mono)}
+.mapLegend span:before{content:"";display:inline-block;width:16px;border-top:2px solid currentColor;margin-right:6px;vertical-align:middle}
+#arcKey{color:var(--aim)}
+#pastKey{color:var(--blue)}
+#groundKey{color:var(--aqua)}
+#groundKey:before{border-top-style:dashed}
+#previewBar{width:28%;gap:12px}
+#previewPoint{min-width:56px;flex:1;height:44px;margin:0;pointer-events:auto;cursor:pointer;accent-color:var(--aim);touch-action:pan-y}
+#previewValue{font:12px/1.5 var(--mono);min-width:86px;white-space:pre-line}
+#whichData{display:none}
+#acceptance{position:absolute;top:calc(var(--y) + 58px);left:50%;transform:translateX(-50%);font:11px/1.5 var(--mono);
+ display:grid;grid-template-columns:1fr max-content;gap:5px 16px;text-transform:uppercase;letter-spacing:.08em;min-width:240px}
+#turnCount{color:var(--aqua)}
+#revolution{grid-column:1/-1;width:100%;height:3px;appearance:none;border:0;background:#304152}
+#revolution::-webkit-progress-bar{background:#304152}
+#revolution::-webkit-progress-value{background:var(--aqua)}
+#revolution::-moz-progress-bar{background:var(--aqua)}
+#orbit.risk #testStage{color:var(--aim)}
+#hud.orbiting #cue{display:none}
+#hud.orbiting #missionControl{margin-left:auto}
+#hud.orbiting footer{justify-content:start}
+#hud.orbiting .clock{left:50%}
+#hud.orbiting #rateNote{max-width:26vw;text-align:right}
+#hud.orbiting ~ #notice{pointer-events:none;top:auto;bottom:calc(var(--y) + 118px);
+ font:550 14px/1.45 system-ui,sans-serif;padding:7px 11px;text-align:center;width:max-content}
+@media(max-width:980px) and (min-width:761px){
+ #hud.orbiting{--x:16px}
+ #hud.orbiting #mapButtons button{padding:0 8px}
+ .mapLegend{gap:8px}
+ .mapLegend span:before{width:9px;margin-right:3px}
+ #mapNumbers{width:173px}
+ #passes{width:180px}
+ #links output{font-size:12px}
+}
+@media(max-width:760px),(max-height:570px){
+ #mapButtons #whichData{display:inline-flex}
+ #orbit:not([data-detail="passes"]) #passes,#orbit:not([data-detail="elements"]) #mapNumbers{display:none}
+ #mapNav{display:grid;grid-template-columns:1fr;gap:1px;bottom:calc(var(--y) + 52px)}
+ #hud.orbiting #mapButtons button{padding:0 6px;flex:1;font-size:13px}
+ #acceptance{font-size:10px;top:calc(var(--y) + 52px);min-width:180px}
+ #hud.orbiting .clock{left:37%}
+ #hud.orbiting #rateNote{font-size:9px;letter-spacing:0;top:calc(var(--y) + 47px)}
+ #mapButtons{grid-row:3;gap:5px}
+ .mapLegend{gap:18px;width:100%;justify-content:center;font-size:11px}
+ #previewBar{width:100%}
+ #previewValue{min-width:110px;white-space:normal}
+ #mapNumbers,#passes{padding:7px 11px;top:calc(var(--y) + 86px);transform:none;left:var(--x);right:var(--x);width:auto;background:#07111be6;border:0}
+ #orbit .kicker{font-size:10px;margin:0 0 5px}
+ #elements{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:4px;white-space:nowrap}
+ #elements dt{font-size:9px;letter-spacing:.025em}
+ #elements dd{font-size:13px}
+ #elements dd span{font-size:10px}
+ #passes{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+ #passes .kicker:nth-of-type(3){grid-row:1;grid-column:2}
+ #links{margin-top:19px}
+ #coastStop{font-size:13px}
+ #links{grid-column:2;grid-row:1/4}
+ #links div+div{margin-top:6px}
+ #links div{font-size:13px}
+ #links output{font-size:11px}
+ #orbit .orbitNote{font-size:11px;margin:4px 0 0}
+ #passes p:last-child{grid-column:1/-1}
+ #passes p:last-child br{display:none}
+ #hud.orbiting ~ #notice{font-size:12px;bottom:calc(var(--y) + 164px);max-width:94vw}
+}
+@media(max-height:570px) and (min-width:601px){
+ #hud.orbiting{--x:12px;--y:8px}
+ #hud.orbiting .clock{left:50%}
+ #mapNumbers,#passes{top:72px;width:224px;right:auto;left:12px;padding:7px}
+ #elements{grid-template-columns:1fr 1fr}
+ #passes{display:block}
+ #passes .orbitNote{font-size:10px}
+ #passes .orbitNote br{display:none}
+ #passes .kicker:nth-of-type(3){margin:3px 0 0}
+ #links{margin-top:4px}
+ #mapNav{left:auto;width:184px;bottom:64px}
+ #mapButtons{display:grid;grid-template-columns:1fr 1fr}
+ .mapLegend{gap:7px;font-size:10px}
+ .mapLegend span:before{display:none}
+ #previewValue{min-width:80px}
+ #acceptance{top:57px}
+ #hud.orbiting ~ #notice{bottom:62px;max-width:calc(100% - 477px)}
+}
+@media(max-width:370px){
+ #hud.orbiting{--x:8px;--y:8px}
+ #hud.orbiting footer button,#hud.orbiting #camera{padding:0 5px}
+ #hud.orbiting #camera{max-width:100px}
+ #hud.orbiting #mapButtons button{font-size:12px;padding:0 4px}
+ #hud.orbiting #rateNote{top:calc(var(--y) + 36px)}
+ #elements dt{font-size:8px}
+ #elements dd{font-size:12px}
+}

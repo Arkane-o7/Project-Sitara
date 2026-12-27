@@ -1,5 +1,6 @@
 // The worker owns the sole simulator instance and serializes messages.
 // The HTTP adapter is opt-in for local, native comparison runs.
+import type {Reply} from './pilot'
 import { client } from './wasm-client.mjs'
 type Transport=(line:string)=>Promise<unknown>
 
@@ -27,11 +28,24 @@ function localTransport():Transport {
 
 let transport:Transport
 let queue=Promise.resolve()
-self.onmessage=({data:{id,line,native}})=>{
+self.onmessage=({data:{id,line,native,mapBody}})=>{
   queue=queue.then(async()=>{
     try {
       transport??=native ? localTransport() : await wasmTransport()
-      const result=await transport(line)
+      const result=await transport(line) as Reply|null
+      // Serialize both reads before accepting the next clock command. Keep
+      // the flight reply even if a presentation-only request fails.
+      if(result && Number.isInteger(mapBody)){
+        const part=result.state.parts[mapBody-1]
+        const id=part && !part.attached && part.landed===null?mapBody:0
+        try {
+          const extra=await transport('forecast '+id) as Reply
+          if(extra.result || !extra.forecast || extra.forecast.tick!==result.state.tick ||
+             extra.forecast.events!==result.state.events || extra.forecast.model!==result.state.model)
+            throw Error('Forecast is out of date')
+          result.forecast=extra.forecast
+        } catch(error) { result.forecastError=String(error) }
+      }
       self.postMessage({id,result})
       if(line==='close') self.close()
     } catch (error) {

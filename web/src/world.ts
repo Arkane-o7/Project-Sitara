@@ -23,8 +23,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   const sky=createSky(low,earth,detail,regional)
   const cameras=new Cameras(canvas)
   const {map,camera}=cameras
-  const marker=new T.Mesh(new T.SphereGeometry(.012,16,10),new T.MeshBasicMaterial({color:0xffbe69}))
-  far.add(earth.root,sky.dome,marker)
+  far.add(earth.root,sky.dome)
   const ambient=new T.HemisphereLight(0xbcd9ff,0x7a675c,1.5)
   const sun=new T.DirectionalLight(0xffebd8,2)
   const flood=new T.DirectionalLight(0xffdcac,1.37)
@@ -73,9 +72,8 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   function draw(f:Snapshot,home:boolean,elapsed:number,inspect=false) {
     const frame=new Frame(f)
     const global=home || cameras.mode==='map'
-    marker.visible=!home&&global
-    sky.dome.visible=!global
-    earth.root.visible=global
+    sky.dome.visible=!home
+    earth.root.visible=home
     // Three's V grows northward. Compensate eastward surface
     // displacement in longitude using the site latitude.
     const [east,north,layer]=f.cloudDeck
@@ -84,11 +82,15 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     earth.drift.value.set(-east/(circumference*cosLat),-2*north/circumference)
     renderer.clear()
     if(global) {
-      if(home)cameras.home(elapsed)
-      else cameras.globe(frame)
-      earth.root.rotation.set(0,f.rotation,0)
-      earth.sun.value.copy(local(f.sun))
-      marker.position.copy(local(f.r)).divideScalar(f.radius)
+      if(home){
+        cameras.home(elapsed)
+        earth.root.rotation.set(0,f.rotation,0)
+        earth.sun.value.copy(local(f.sun))
+      }else{
+        cameras.globe(frame)
+        earth.sun.value.copy(frame.light)
+        sky.move(map,(map.position.length()-1)*f.radius,frame)
+      }
       if(!inspect)renderer.render(far,map)
       if(home)return
     }

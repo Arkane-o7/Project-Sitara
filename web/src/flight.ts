@@ -1,5 +1,6 @@
 import './flight.css'
 import './study.css'
+import {orbitalMap} from './orbital'
 import {missionControl} from './control'
 import type {Study} from './study'
 import {Pilot, type Command} from './pilot'
@@ -23,14 +24,14 @@ function text(css:string,s:string) {
   const node=$(css)
   if(node.textContent!==s)node.textContent=s
 }
-let noticeTimer=0
+let noticeTimer=0, noticeTick:number|undefined
 const hideConfirmation=()=>{
   const toast=$('#notice')
   if(!toast.hidden&&toast.dataset.saved==='true')toast.hidden=true
 }
 addEventListener('keydown',hideConfirmation,true)
 addEventListener('pointerdown',hideConfirmation,true)
-function notice(message:unknown) {
+function notice(message:unknown,lifetime?:'event'|'saved') {
   const content=message instanceof Error?message.message:String(message)
   if(drawer.open){
     const warning=body.querySelector('[role="alert"]')??document.createElement('p')
@@ -40,7 +41,8 @@ function notice(message:unknown) {
     drawer.scrollTop=0
     return
   }
-  $('#notice').dataset.saved=String(content==='Flight saved on this device')
+  $('#notice').dataset.saved=String(lifetime==='saved')
+  noticeTick=lifetime?Number(pilot.state.tick):undefined
   text('#notice',content)
   $('#notice').hidden=false
   clearTimeout(noticeTimer)
@@ -82,6 +84,7 @@ async function start(){
   const act=(name:Command,value=0)=>queue(()=>pilot.act(name,value))
   const foot=walking(world.cameras,pilot,act)
   const desk=missionControl(world,pilot,act,foot.stop,menu,notice)
+  const globe=orbitalMap(world.cameras,pilot,()=>{void queue(()=>pilot.run('read'))},message=>notice(message,'event'))
   const walkOption=$<HTMLOptionElement>('#camera option[value="walk"]')
   const inside=(name:CameraName)=>['seat','left','right'].includes(name)
   const cover=$<HTMLButtonElement>('#openCover')
@@ -92,10 +95,15 @@ async function start(){
   }
   function refresh(){
     const f=pilot.state
+    if(noticeTick!=null&&Math.abs(Number(f.tick)-noticeTick)>12*20){
+      $('#notice').hidden=true
+      noticeTick=undefined
+    }
     if(onTitle||beginning)return
     if(desk.sync(f))return
     if(!inspecting)hud.hidden=!display
     const turning=world.cameras.mode==='map'
+    if(turning)globe.update()
     const walkingNow=world.cameras.mode==='walk'&&!f.boarded
     const cabin=inside(world.cameras.mode)
     const {access:a}=f
@@ -124,7 +132,7 @@ async function start(){
     }
     hidden($('#walk'),!(!walkingNow&&!f.boarded&&!turning))
     hidden($('#steps'),!walkingNow || !!f.access.direction || !a.sealed || f.paused)
-    hidden($('#instruments'),walkingNow||cabin)
+    hidden($('#instruments'),walkingNow||cabin||turning)
     text('#met',time(f.met))
     text('#phase',f.paused?'Paused':f.hold?'Hold':f.phase==='qualifying'?'Orbit check':f.phase)
     text('#pause',f.paused?'▶':'Ⅱ')
@@ -156,9 +164,16 @@ async function start(){
     text('#cue',event && f.world-Number(event.tick)/20<15?label(event):'')
   }
   addEventListener('resize',refresh)
-  pilot.onchange=(_,seek)=>{if(seek){fraction=manualTicks=0;audio.reset()}refresh()}
+  pilot.onchange=(reply,seek)=>{
+    if(seek){fraction=manualTicks=0;audio.reset()}
+    if(reply.forecastError)notice(reply.forecastError)
+    refresh()
+  }
   function setCamera(name:CameraName) {
     foot.stop()
+    const from=world.cameras.mode
+    if(from!=='map'&&name==='map')globe.enter(from)
+    if(name!=='map'&&pilot.mapBody!==null)globe.leave()
     camera.value=name
     world.set(name)
     refresh()
@@ -167,12 +182,13 @@ async function start(){
     if(pilot.state.met>60 && serviceView(world.cameras.mode))setCamera('director')
     if(pilot.state.boarded && world.cameras.mode==='walk') setCamera(pilot.state.access.manual?'seat':'director')
     world.draw(pilot.state,onTitle,elapsed,inspecting)
+    if(!onTitle&&!inspecting&&world.cameras.mode==='map')globe.render()
     if(!onTitle)audio.send(inspecting?undefined:world.sound(pilot.state))
     if(inspecting)study?.draw(pilot.state)
     if(!onTitle && !desk.visible() && world.cameras.mode!==camera.value) {
       camera.value=world.cameras.mode
       refresh()
-      notice('Tracking ended at the surface. Following the crew.')
+      notice('Tracking ended at the surface. Following the crew.','event')
     }
   }
   async function begin(record?:string|null){
@@ -241,7 +257,7 @@ async function start(){
       const {save}=await pilot.run('save')
       if(!save)throw Error('Unable to save this flight')
       saveLocal(slot,save)
-      close();notice('Flight saved on this device')
+      close();notice('Flight saved on this device','saved')
     }))
     if(stored())option('Load saved flight',()=>queue(async()=>{await begin(stored());close()}))
     option('Controls and sources',about)
@@ -267,7 +283,8 @@ async function start(){
     paragraph('K switches between your camera and the rehearsal control desk. As director, poll with P and authorize with Enter. Use E for vehicle, N for NO GO and R to review a newer sample. Switch back with D, repeat the poll and use H to release. F holds the graph for the arrow keys. This training station uses an assumed receiver, data delay and wind limit.')
     paragraph('Use I for live inspection. Select a stage or press A/D, then 1–5 to change view. W/S moves the plane, X/Y/Z snaps, F flips it and Shift + arrows tilts it. Press Q to choose a layer, G to filter it and I to return. The mission clock keeps its current setting.')
     paragraph('J looks across the launch table. G cycles three virtual views of the crew bridge, cryogenic arm and ground leads until T+60. The arm sequence, release times and lower cable returns are illustrative. Crew and service arms must both clear before ignition.')
-    paragraph('M mutes the sound. F7 opens the mix and captions. Space pauses the world. H holds or releases the count. C changes cameras. Y cycles the virtual flight mounts. Look down from the cryogenic stage, or ride either booster. These lenses stay fixed to the hardware. Use C to follow the crew again. Drag or use the arrow keys to orbit. Use + or − to zoom, Home to reset, L for the log and U to hide or show the display. Escape opens the menu.')
+    paragraph('M mutes the sound. F7 opens the mix and captions. Space pauses the world. H holds or releases the count. C changes cameras. Y cycles the virtual flight mounts. Look down from the cryogenic stage, or ride either booster. These lenses stay fixed to the hardware. Use C to follow the crew again. Drag or use the arrow keys to orbit. Use + or − to zoom, Home to reset, 4 for the map, L for the log and U to hide or show the display. Escape opens the menu.')
+    paragraph('On the map use D for an airborne part and G to cycle the ground track and inertial path. Pinch to zoom. Drag the time slider or use W/S to preview a coast without future thrust or staging. Home follows the vehicle again. Station times use the geometric horizon alone.')
     paragraph('The clock and flight dynamics run at 20 Hz. Time acceleration slows near critical events. A full engine-off turn with both apsides between 380 and 420 km is required for this rehearsal.')
     paragraph('Earth imagery by NASA Earth Observatory, Reto Stöckli, Robert Simmon and the Black Marble team. Contains modified Copernicus Sentinel data 2026. Cloud patterns and illumination are illustrative. Independent project with no agency endorsement.')
     for (const [path,title] of [['/sources.json','Reference register'],['/credits.csv','Asset credits'],['/three-LICENSE.txt','Three.js license']]){
@@ -368,6 +385,13 @@ async function start(){
     if(key==='i'){e.preventDefault();inspect();return}
     if(key==='escape'){e.preventDefault();confirmFault=false;menu();return}
     if(e.target instanceof HTMLSelectElement || (e.target instanceof HTMLButtonElement && (key==='enter'||key===' ')))return
+    if(e.target instanceof HTMLInputElement && (key.startsWith('arrow')||['home','end','pageup','pagedown'].includes(key)))return
+    if(key==='4'){
+      e.preventDefault();setCamera(world.cameras.mode==='map'?globe.back():'map')
+      canvas.focus({preventScroll:true})
+      return
+    }
+    if(world.cameras.mode==='map'&&globe.key(key)){e.preventDefault();return}
     if(foot.press(key)){e.preventDefault();return}
     if(key==='v'&&!pilot.state.boarded){setCamera(world.cameras.mode==='walk'?'director':'walk');canvas.focus()}
     else if(key===' '){e.preventDefault();pause()}
@@ -452,6 +476,7 @@ async function start(){
   }
   window.render_game_to_text=()=>JSON.stringify({
     state:pilot.state,backend:world.backend,driver,mode:onTitle?'title':world.cameras.mode,
+    map:options.has('probe')&&world.cameras.mode==='map'?globe.report():null,
     study:inspecting?study?.report():null,plume:options.has("probe")?world.plume():undefined,
     reading:flightView(world.cameras.mode)?separation(pilot.state,carrier(world.cameras.mode,pilot.state)):null,
     optics:options.has('probe')?world.cameras.optics():undefined,
