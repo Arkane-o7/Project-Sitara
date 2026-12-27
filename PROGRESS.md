@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Operating the recovery desk
+
+Q04, Q05, Q06, Q07, Q09, Q16, Q19, Q20, Q22, Q23, Q24, Q37 and Q40. The assigned boat found the capsule after 155 s and held a stable stand-off after 184.35 s. Delay, blind search, rough-water lockout, helm, collision, recall, authority, rewind and restore passed in eight isolated pilot checks. Confirmed guidance ignores the unseen CM and corrected a turn that stranded the crew. Calibrated resistance to a public Navy class envelope. Live clients await the end of the hold. [Verification](documentation/m2-boat.md).
+
 ## 2026-12-27 · M2 · Vessel deployment and first contact
 
 Q04, Q06, Q07, Q09, Q16, Q20, Q22, Q24, Q37 and Q40. The short sea flight placed the ship 1.8 km south of forecast. Optical contact at +3.0 s and radio at +3.45 s survived a power cut between them. Separate outages, no receiver, rewind, restore, switch guards and charge accounting passed focused Clang and pilot checks. A missed search fails after ten exercise minutes. Corrected an immediate vessel reversal. Interactive response and full clients remain open during quiet hours. [Verification](documentation/m2-beacon.md).

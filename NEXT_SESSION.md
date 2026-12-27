@@ -8,7 +8,9 @@ Run `python3 tools/desktop.py --packaged` for the Mac systems build. Keep the re
 
 Check `python3 tools/quiet.py` before runtime work. In quiet hours keep the machine undisturbed. Use source work and small single-worker checks only. Keep unfinished development on `feature/crew-loop` in the separate .local/crew-loop checkout. After expiry check storage and verify the deferred desktop and browser changes offscreen and muted.
 
-Implement the recovery desk. Begin with a failing test for an assigned boat that can only steer from available reports until close-in contact. Include delay, surface flow, range, flotation, a separate recovery buoy and failure paths. Then couple tow loads, stern entry, drain, extraction, and debrief. Use [evidence](research/recovery.md) and the existing surface force input. Keep the nominal and short exercise assignments distinct.
+Implement swimmer transfer with a distinct recovery buoy. Start from the stable approach in tests/boat.py. Add an elastic tow with reaction on both bodies and compare load, force balance and wave sensitivity. Then handle stern transfer, fixture, draining, three crew and debrief. Use [recovery evidence](research/recovery.md).
+
+Repeat the [response boat](documentation/m2-boat.md) checks with both regular pilots. Reserve the local vessel and use role 7, target 6 for tests/boat.py. The order after the readiness gate has to stay distinct from automatic CM uprighting.
 
 Repeat [vessel and beacon](documentation/m2-beacon.md) C++ and pilot tests after quiet hours. Include --wasm and verify the desk only sees received fixes and the prediction. Use preflight SI_STATION 1 on the short recovery exercise.
 
@@ -36,4 +38,4 @@ The [escape exterior](research/geometry.md) is rebuilt in both clients. Keep its
 
 Keep the [folded camera and joint sweeps](documentation/m2-arrays.md) in the geometry review. The paired wings are live. The shoulder wrap and CM crown need another calibrated view.
 
-Preserve the main checkout's Mac systems archive in artifacts/package/focus, reference-d925, M1 artifacts/package/isolated and reference-9c. The main web distribution and local game still use d925. The matching radio pilots are in the main checkout's build/r-native and build/r-wasm. See [verification](documentation/m2-beacon.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+Preserve the main checkout's Mac systems archive in artifacts/package/focus, reference-d925, M1 artifacts/package/isolated and reference-9c. The main web distribution and local game still use d925. The matching radio pilots are in the main checkout's build/r-native and build/r-wasm. See [verification](documentation/m2-boat.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.

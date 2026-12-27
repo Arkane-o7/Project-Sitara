@@ -48,6 +48,20 @@ def run(exe,lines):
     return rows
 
 
+def commands(exe, trials):
+    """Check result codes and prove that rejected commands preserve the snapshot."""
+    args = ['node', Path(__file__).with_name('worker.mjs'), exe] if exe.suffix == '.mjs' else [exe]
+    lines = ['read'] + [cmd for cmd, _ in trials]
+    raw = subprocess.check_output(args, input='\n'.join(lines)+'\n', text=True, timeout=60)
+    rows = [json.loads(line) for line in raw.splitlines()]
+    assert len(rows) == len(lines)
+    for i, (cmd, expected) in enumerate(trials, 1):
+        assert rows[i]['result'] == expected, (cmd, rows[i]['message'])
+        if expected:
+            assert rows[i]['state'] == rows[i-1]['state'], cmd
+    return rows
+
+
 def check(native,wasm,cutoff,hold):
     commands=['cmd 0 1 1 1 1 0','cmd 0 2 1 1 2 0','cmd 0 3 1 1 3 0']
     if cutoff:

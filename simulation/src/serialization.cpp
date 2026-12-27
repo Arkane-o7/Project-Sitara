@@ -119,6 +119,37 @@ void writeRecovery(Json& j,const Flight& f) {
     fix("radio",r.radio);
     fix("optical",r.optical);
     fix("best",r.latest(now));
+    const auto& b=r.boat;
+    j.key("boat");out+='{';
+    j.put("order",name(b.order));j.put("dispatch",f.dispatchable());
+    j.tick("available",f.dispatchAt());j.put("delay",seconds(b.delay));
+    j.tick("started",b.started);j.tick("seen",b.seen);j.tick("lost",b.lost);
+    j.tick("alongside",b.alongside);j.put("steady",seconds(b.steady));
+    j.put("ready",f.boatReady());j.put("visible",b.visible);
+    j.put("avoiding",b.avoiding);j.put("leg",b.leg);
+    j.put("berth",r.berth(now));j.put("limit",b.limit);j.put("maximum",data::boat_speeds[0]);
+    j.put("course",b.course/rad);
+    fix("local",b.local);fix("assigned",b.assigned);
+    j.optional("range",b.sight(now),b.range(now));
+    j.optional("relative",b.sight(now),(b.velocity-b.drift).length());
+    j.key("motion");
+    if(!b.out()) out+="null";
+    else {
+        out+='{';
+        location(b.up);j.put("up",b.up);j.put("heading",b.heading);j.put("normal",b.normal);
+        j.put("velocity",b.velocity);j.put("speed",b.velocity.length());j.put("level",b.level);
+        j.put("travel",b.travel);j.put("work",b.work);
+        j.put("thrust",b.thrust);j.put("drag",b.drag);j.put("turnRate",b.turn/rad);
+        const auto axes=seaAxes(b.up);
+        const double angle=std::atan2(b.heading.dot(axes.east),b.heading.dot(axes.north))/rad;
+        j.put("bearing",angle<0.?angle+360.:angle);
+        j.put("fromShip",seaRange(b.up,here));
+        j.key("goal");
+        if(b.order==BoatOrder::Helm || b.goal.length()<.99) out+="null";
+        else j.value(b.goal);
+        out+='}';
+    }
+    out+='}';
     out+='}';
 }
 

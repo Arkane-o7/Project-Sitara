@@ -18,8 +18,8 @@ extern "C" {
 typedef struct si_session si_session;
 enum { SI_ABI=1, SI_CAP_TRAJECTORY=1, SI_CAP_REPLAY=2, SI_STOP_EVENT=1, SI_STOP_RATE=2 };
 enum si_section { SI_SNAPSHOT=1, SI_EVENTS, SI_SAVE, SI_COMMANDS, SI_FORECAST };
-enum si_actor { SI_PILOT=1, SI_DIRECTOR, SI_ENGINEER, SI_OBSERVER, SI_INSTRUCTOR, SI_COMMS };
-enum si_target { SI_CAPSULE=1, SI_UPPER, SI_RANGE, SI_CLOCK, SI_SERVICE };
+enum si_actor { SI_PILOT=1, SI_DIRECTOR, SI_ENGINEER, SI_OBSERVER, SI_INSTRUCTOR, SI_COMMS, SI_RECOVERY };
+enum si_target { SI_CAPSULE=1, SI_UPPER, SI_RANGE, SI_CLOCK, SI_SERVICE, SI_VESSEL };
 enum si_action {
     SI_BOARD=1, SI_READY, SI_COUNT, SI_HOLD, SI_RELEASE, SI_SCRUB,
     SI_PAUSE, SI_RESUME, SI_RATE, SI_CUTOFF, SI_ROLE, SI_AUTHORITY, SI_CREW,
@@ -44,7 +44,11 @@ enum si_action {
     SI_WINDOW, // Crew 0 cancel, 1 plan nominal, 2 plan earlier, 3 approve timed return.
     SI_AIDS, // Crew location aid switches. Bit 0 position, bit 1 light. Zero turns both off.
     SI_AID_FAULT, // Instructor open-circuit damage to one or both location aids.
-    SI_STATION // Instructor, before countdown. 0 nominal sea area, 1 short exercise.
+    SI_STATION, // Instructor, before countdown. 0 nominal sea area, 1 short exercise.
+    SI_RECOVER, // Recovery desk 1 follow reports, 2 last fix, 3 hold, 4 recall.
+    SI_DELAY, // Instructor at vessel. Delay responders by additional whole seconds.
+    SI_HELM, // Manual true heading in degrees, clockwise from north.
+    SI_BOAT_SPEED // Response boat speed setting in m/s.
 };
 enum si_result {
     SI_OK=0, SI_INVALID, SI_PAST, SI_SEQUENCE, SI_FULL, SI_INTERLOCK, SI_FORBIDDEN,

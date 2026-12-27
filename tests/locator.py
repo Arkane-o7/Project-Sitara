@@ -1,11 +1,9 @@
 """Open-water flights with and without a receiver on station, including interrupted power."""
 import argparse
-import json
 import math
 from pathlib import Path
-import subprocess
 
-from portable import PILOT, run, equivalent
+from portable import PILOT, run, equivalent, commands
 from return_profile import geometry
 from water_return import BURN, open_water
 from splash import TOUCH, sample
@@ -135,15 +133,7 @@ def guards(exe, restore):
         (f'cmd {TOUCH} 9 1 1 38 4', 1), (f'cmd {TOUCH} 9 1 1 38 2.5', 1),
         (f'cmd {TOUCH} 9 1 1 38 0', 0), (f'cmd {TOUCH} 10 1 1 38 0', 5),
         (sample(OVERDUE), 0), (f'cmd {OVERDUE} 10 1 1 38 3', 0), (sample(OVERDUE+40), 0)]
-    args = ['node', Path(__file__).with_name('worker.mjs'), exe] if exe.suffix == '.mjs' else [exe]
-    lines = ['read'] + [c for c, _ in trials]
-    raw = subprocess.check_output(args, input='\n'.join(lines)+'\n', text=True, timeout=60)
-    rows = [json.loads(line) for line in raw.splitlines()]
-    assert len(rows) == len(lines)
-    for i, (cmd, expected) in enumerate(trials, 1):
-        assert rows[i]['result'] == expected, (cmd, rows[i]['message'])
-        if expected:
-            assert rows[i]['state'] == rows[i-1]['state']
+    rows = commands(exe, trials)
     found = rows[-1]['state']['recovery']
     assert found['first'] == str(OVERDUE+40) and found['overdue'] == str(OVERDUE)
     assert found['draw'] == 12 and found['best']['source'] == 'flash'

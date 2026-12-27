@@ -139,6 +139,8 @@ Use `python3 tests/return_window.py --native build/native/pilot --restore` to re
 
 Use `python3 tests/locator.py --native build/native/pilot --restore` for the [recovery aids](documentation/m2-beacon.md). The short exercise assigns a ship before countdown. Compare it with `--case missed` to leave the ship at the nominal site.
 
+Run `python3 tests/boat.py --native build/native/pilot --restore` for the [recovery desk](documentation/m2-boat.md). Use `--case detour` for loss and reacquisition or `--case search` to start without either beacon.
+
 ## Build the original vehicle and pad
 
 Run `python3 tools/assets.py --review artifacts/m0/final` with Blender 5.1.2. Use `--blender PATH` for a custom executable. Open the seven PNGs (including escape and ingress) under `artifacts/m0/final` and see the [geometry review](documentation/m0-assembly.md). Omit `--review artifacts/m0/final` for just the checked GLBs and JSON in `build/assets`. This includes the [crew module and hatch sweep](documentation/m1-capsule.md). Run `python3 tools/compare_cabin.py build/assets` to compare the exported shapes with two ISRO views.

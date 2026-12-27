@@ -1,6 +1,6 @@
 #pragma once
 
-#include "mechanics.hpp"
+#include "sea.hpp"
 #include "tick.hpp"
 
 namespace sitara {
@@ -30,7 +30,30 @@ struct Observation {
     bool valid() const {return measured>=0 && received>=measured;}
 };
 
+enum class BoatOrder : unsigned {Berth,Track,Fix,Hold,Recall,Helm,Search};
+const char* name(BoatOrder order);
+
+struct Boat {
+    // Earth-fixed radial direction, horizontal heading and velocity over ground.
+    Vec3 up,heading,velocity,thrust,drag,normal;
+    double turn{},level{},travel{},work{},course{},limit{data::boat_speeds[0]};
+    Tick delay{},started{-1},seen{-1},lost{-1},steady{},alongside{-1};
+    Observation local,assigned;
+    Vec3 drift,goal;
+    unsigned leg{};
+    bool visible{},avoiding{};
+    BoatOrder order{BoatOrder::Berth};
+    bool out() const {return started>=0;}
+    bool sight(Tick now) const;
+    double range(Tick now) const;
+    Vec3 project(Tick now) const;
+    void propel(const SeaPatch& sea,double now,Vec3 command,Vec3 load={},double step=dt);
+    bool lineOfSight(Vec3 target,const SeaPatch& sea,double now,bool day) const;
+    void watch(Vec3 location,Tick now,bool inView,unsigned seed);
+};
+
 struct Recovery {
+    Boat boat;
     ShipRoute ship;
     Observation estimate,radio,optical,pending;
     Tick predicted{-1},enabled{-1},first{-1},lastSent{-1},overdue{-1};
@@ -39,6 +62,8 @@ struct Recovery {
     void withdraw() {estimate={};predicted=-1;assigned=false;}
     void resetSite(bool alternate);
     Observation latest(Tick tick) const;
+    Vec3 berth(Tick now) const;
+    Vec3 steer(Tick now);
     unsigned working() const {return requested & ~fault & 3u;}
 };
 } // namespace sitara

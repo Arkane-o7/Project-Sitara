@@ -159,6 +159,13 @@ struct Flight {
     bool deployBackup(int stage);
     bool canopyFault(int fault);
     bool placeShip(bool alternate);
+    bool delayBoat(double seconds);
+    Tick dispatchAt() const;
+    bool dispatchable() const;
+    bool boatReady() const;
+    bool orderBoat(BoatOrder mode);
+    bool steerBoat(double bearing);
+    bool throttleBoat(double speed);
     bool setAids(unsigned mask);
     bool faultAids(unsigned mask);
     bool setSwell(double value);
@@ -204,6 +211,8 @@ private:
     void acquireWater();
     void stationShip(const ReturnPlan& plan);
     void updateAids();
+    void updateBoat();
+    void watchBoat();
     void requestAids(unsigned mask);
     bool touchSurface(const Rigid& prior);
     void floatStep(double h);

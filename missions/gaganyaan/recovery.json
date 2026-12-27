@@ -1,7 +1,7 @@
 {
   "id": "recovery",
   "schema": 1,
-  "revision": 1,
+  "revision": 2,
   "reviewed": "2026-12-27",
   "applies": "gaganyaan.rehearsal.01",
   "fields": {
@@ -16,6 +16,18 @@
     "contact_grace": {"value":[60,600],"unit":"s","range":[10,1800],"basis":"illustrative","sources":["G11","G93"],"note":"Overdue signal caution and missed rendezvous exercise limit before any acquisition."},
     "fix_error": {"value":20,"unit":"m","range":[1,200],"basis":"illustrative","sources":["G91","G92"],"note":"Chosen horizontal error bound for the dual-source position aid. This does not reproduce a specific receiver distribution."},
     "optical_error": {"value":0.05,"unit":"1","range":[0.01,0.4],"basis":"illustrative","sources":["G11","G91"],"note":"Fraction of distance for a cautious visual range and bearing observation."},
-    "fix_growth": {"value":1.5,"unit":"m/s","range":[0.1,8],"basis":"illustrative","sources":["G11","G93"],"note":"Position uncertainty growth from the time of observation, allowing for surface drift."}
+    "fix_growth": {"value":1.5,"unit":"m/s","range":[0.1,8],"basis":"illustrative","sources":["G11","G93"],"note":"Position uncertainty growth from the time of observation, allowing for surface drift."},
+    "boat_scale": {"value":[7,2.56,1.65],"unit":"m","range":[0.2,10],"basis":"estimated","sources":["G88","G96","G98","G100"],"note":"Use the centre of the Indian seven-metre RHB envelope, a manufacturer example beam and an estimated seated lookout height."},
+    "boat_mass": {"value":2650,"unit":"kg","range":[1000,5000],"basis":"estimated","sources":["G96","G97","G98","G100"],"note":"Assumed fitted hoist case with three aboard, kept constant. The higher full-load limit also allows embarked survivors."},
+    "boat_force": {"value":5600,"unit":"N","range":[1800,8500],"basis":"estimated","sources":["G98","G99"],"note":"Bounded propulsive effort. Allow some derating relative to commercial fast rescue boat examples."},
+    "boat_drag": {"value":[20.6638,1250],"unit":"kg/m","range":[5,2500],"basis":"estimated","sources":["G96","G97","G98","G99","G100"],"note":"Fore-aft resistance balances 5.6 kN at 32 knots in still water. Estimated transverse resistance. Neither is a measured fit."},
+    "boat_speeds": {"value":[9.5,2.7,1.4,1.05],"unit":"m/s","range":[0.1,16],"basis":"illustrative","sources":["G11","G88","G96","G98"],"note":"Maximum assigned search speed, approach speed, tow cruise and swimmer speed."},
+    "boat_turn": {"value":22,"unit":"deg/s","range":[4,45],"basis":"illustrative","sources":["G96","G98"],"note":"Maximum heading rate at low speed, reduced in a high-speed turn."},
+    "boat_schedule": {"value":[24,1200,3600],"unit":"s","range":[1,5400],"basis":"illustrative","sources":["G11","G93"],"note":"Normal response lead after splash, maximum injected delay and exercise time limit for contact with the boat."},
+    "boat_eye": {"value":[160,90,1.12,0.42],"unit":"m","range":[0.1,500],"basis":"illustrative","sources":["G11","G88","G91"],"note":"Day and night recognition range, target height above CM centre and close-in sight error radius."},
+    "boat_reach": {"value":[14,9,6.4,12.6,1.9],"unit":"m","range":[1,30],"basis":"illustrative","sources":["G11","G88"],"note":"Berth north of stern, desired distance from capsule, inner and outer swimmer bounds, module watch radius."},
+    "boat_stable": {"value":[4,0.25,2.5],"unit":"s","range":[0.1,15],"basis":"illustrative","sources":["G11","G93"],"note":"Uninterrupted stable approach before diver transfer, sight cadence and maximum sight age."},
+    "boat_motion": {"value":[1.1,1.5],"unit":"m/s","range":[0.1,4],"basis":"illustrative","sources":["G11","G88"],"note":"Maximum horizontal closure for handover and upper bound on current compensation while tracking."},
+    "boat_radius": {"value":14000,"unit":"m","range":[3000,30000],"basis":"illustrative","sources":["G11","G93","G100"],"note":"Local exercise boundary and maximum dispatch radius. This is independent of fuel range."}
   }
 }

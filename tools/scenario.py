@@ -48,7 +48,10 @@ CONFIG = {
     'recovery': {
         'exercise_site':('deg',2),'ship_scale':('m',3),'ship_speed':'m/s','station_offset':'m',
         'aid_load':('W',2),'aid_period':('s',5),'aid_heights':('m',2),'aid_ranges':('m',2),
-        'fix_error':'m','optical_error':'1','fix_growth':'m/s','contact_grace':('s',2)},
+        'fix_error':'m','optical_error':'1','fix_growth':'m/s','contact_grace':('s',2),
+        'boat_scale':('m',3),'boat_mass':'kg','boat_force':'N','boat_drag':('kg/m',2),
+        'boat_speeds':('m/s',4),'boat_turn':'deg/s','boat_schedule':('s',3),
+        'boat_eye':('m',4),'boat_reach':('m',5),'boat_stable':('s',3),'boat_motion':('m/s',2),'boat_radius':'m'},
     'water': {
         'hull_z': ('m',19), 'hull_r': ('m',19), 'salt_water': 'kg/m3',
         'wave_period': ('s',3), 'wave_amplitude': ('m',3), 'wave_heading': ('deg',3),
@@ -210,6 +213,21 @@ def resolve(root):
             for x in out['aid_period']), 'recovery.aid_period', 'invalid beacon timing')
     require(out['contact_grace'][0]>delay and out['contact_grace'][1]>out['contact_grace'][0],
             'recovery.contact_grace', 'invalid search times')
+    berth,stand,close,reach,cm = out['boat_reach']
+    require(.5*out['boat_scale'][0]+cm < close < stand < reach < berth,
+            'recovery.boat_reach','invalid approach distances')
+    search,approach,tow,swim = out['boat_speeds']
+    require(swim < tow < approach < search,
+            'recovery.boat_speeds','impossible speed order')
+    require(search**2*out['boat_drag'][0] < out['boat_force'],
+            'recovery.boat_force','insufficient thrust for assigned speed')
+    lead,maximum,expiry = out['boat_schedule']
+    require(lead+maximum<expiry and all((x*20.).is_integer() for x in out['boat_schedule']),
+            'recovery.boat_schedule','invalid response times')
+    stable,sample,stale = out['boat_stable']
+    require(sample<stale<stable and all((x*20.).is_integer() for x in out['boat_stable']),
+            'recovery.boat_stable','invalid observation interval')
+    require(out['boat_eye'][0]>=out['boat_eye'][1]>berth, 'recovery.boat_eye','invalid lookout ranges')
     heel = out['heel_limits']
     require(heel[0]<heel[1]<heel[2], 'water.heel_limits','invalid tilt sequence')
     require(out['float_auto'][0]<out['float_auto'][1], 'water.float_auto','invalid backup sequence')

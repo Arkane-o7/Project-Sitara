@@ -59,6 +59,12 @@ double Live::limit() const {
         const auto& s=f.sea;
         const auto& r=f.rescue;
         const auto age=f.tick-s.touch;
+        const auto& b=r.boat;
+        if(b.out()) {
+            if(b.order==BoatOrder::Helm || f.tick-b.started<ticks(3.) || b.sight(f.tick) ||
+               (b.lost>=0 && f.tick-b.lost<ticks(3.))) return 1;
+            if(b.order==BoatOrder::Recall && seaRange(b.up,r.berth(f.tick))<85.) return 1;
+        } else if(role==SI_RECOVERY && std::abs(f.tick-f.dispatchAt())<=ticks(2.)) return 1;
         if((r.first>=0 && f.tick-r.first<ticks(5)) ||
             (r.first<0 && (std::abs(age-ticks(data::contact_grace[0]))<=ticks(3.) ||
                            age>=ticks(data::contact_grace[1]-5.)))) return 1;
@@ -151,7 +157,10 @@ int Live::apply(const Command& c) {
     if (c.action==SI_ROLE) {
         if (c.actor!=role) return SI_FORBIDDEN;
         if (c.value!=std::trunc(c.value) || c.value<static_cast<double>(SI_PILOT) ||
-            (c.value>static_cast<double>(SI_OBSERVER) && c.value!=static_cast<double>(SI_COMMS))) return SI_INVALID;
+            (c.value>static_cast<double>(SI_OBSERVER) && c.value!=static_cast<double>(SI_COMMS) &&
+             c.value!=static_cast<double>(SI_RECOVERY))) return SI_INVALID;
+        if (c.value==static_cast<double>(SI_RECOVERY) && (f.phase!=Phase::Orbit &&
+            !f.returning() && f.phase!=Phase::Afloat)) return SI_INTERLOCK;
         if (c.value==static_cast<double>(SI_COMMS) && !control.network.active) return SI_INTERLOCK;
         if (paused || c.value==role) return SI_INTERLOCK;
         access.heading=-1;
@@ -160,6 +169,11 @@ int Live::apply(const Command& c) {
         return SI_OK;
     }
     if (paused || f.terminal()) return SI_INTERLOCK;
+    if (c.action==SI_DELAY) {
+        if(c.actor!=SI_INSTRUCTOR || c.target!=SI_VESSEL) return SI_FORBIDDEN;
+        if(c.value<=0. || c.value>data::boat_schedule[1] || c.value!=std::trunc(c.value)) return SI_INVALID;
+        return f.delayBoat(c.value)?SI_OK:SI_INTERLOCK;
+    }
     if (c.action==SI_STATION) {
         if(c.actor!=SI_INSTRUCTOR || c.target!=SI_RANGE) return SI_FORBIDDEN;
         if(c.value!=0. && c.value!=1.) return SI_INVALID;
@@ -224,7 +238,20 @@ int Live::apply(const Command& c) {
         if (c.action==SI_CALL) return control.network.request(f,c.value);
         return c.value==0?control.network.cancel(f):SI_INVALID;
     }
-    if (role==SI_COMMS) return SI_FORBIDDEN;
+    if(c.action==SI_RECOVER || c.action==SI_HELM || c.action==SI_BOAT_SPEED) {
+        if(role!=SI_RECOVERY || c.target!=SI_VESSEL) return SI_FORBIDDEN;
+        if(c.action==SI_HELM) {
+            if(c.value<0. || c.value>=360.) return SI_INVALID;
+            return f.steerBoat(c.value)?SI_OK:SI_INTERLOCK;
+        }
+        if(c.action==SI_BOAT_SPEED) {
+            if(c.value<0. || c.value>data::boat_speeds[0]) return SI_INVALID;
+            return f.throttleBoat(c.value)?SI_OK:SI_INTERLOCK;
+        }
+        if(c.value<1. || c.value>4. || c.value!=std::trunc(c.value)) return SI_INVALID;
+        return f.orderBoat(static_cast<BoatOrder>(static_cast<unsigned>(c.value)))?SI_OK:SI_INTERLOCK;
+    }
+    if (role==SI_COMMS || role==SI_RECOVERY) return SI_FORBIDDEN;
     if (c.action==SI_AIDS) {
         if(role!=SI_PILOT || c.target!=SI_CAPSULE) return SI_FORBIDDEN;
         if(c.value<0. || c.value>3. || std::trunc(c.value)!=c.value) return SI_INVALID;
@@ -378,8 +405,8 @@ si_session::si_session(std::uint32_t seed,std::uint32_t runId,std::uint32_t bran
 int si_session::send(Command c) {
     if (!c.sequence || (!log.empty() && c.sequence<=log.back().sequence)) return SI_SEQUENCE;
     if (c.issued!=state.flight.tick || c.at>maxTick || !std::isfinite(c.value) ||
-        c.action<SI_BOARD || c.action>SI_STATION || c.action==SI_AUTHORITY ||
-        c.target<SI_CAPSULE || c.target>SI_SERVICE || c.actor<SI_PILOT || c.actor>SI_COMMS)
+        c.action<SI_BOARD || c.action>SI_BOAT_SPEED || c.action==SI_AUTHORITY ||
+        c.target<SI_CAPSULE || c.target>SI_VESSEL || c.actor<SI_PILOT || c.actor>SI_RECOVERY)
         return SI_INVALID;
     if (c.at<c.issued) return SI_PAST;
     if (log.size()>=maxCommands) return SI_FULL;

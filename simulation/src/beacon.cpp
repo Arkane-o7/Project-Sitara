@@ -22,6 +22,7 @@ double Observation::uncertainty(Tick now) const {
     return radius+data::fix_growth*seconds(std::max<Tick>(0,now-measured));
 }
 Observation Recovery::latest(Tick now) const {
+    if(boat.sight(now)) return boat.local;
     auto best=estimate;
     for(const auto& fix:{radio,optical}) {
         if(!fix.valid() || fix.received>now) continue;
@@ -91,7 +92,7 @@ void Flight::updateAids() {
         }
     }
     if(r.first>=0) return;
-    if(r.radio.valid() || r.optical.valid()) {
+    if(r.radio.valid() || r.optical.valid() || r.boat.sight(tick)) {
         r.first=tick;
         mark(r.overdue<0?"rescue-contact":"late-contact",0,r.latest(tick).uncertainty(tick));
         return;

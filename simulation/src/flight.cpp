@@ -575,7 +575,8 @@ void Flight::step() {
         ++tick;
         floatStep(dt);
         advanceHabitat();
-        updateAids();
+        updateBoat();
+        if(!terminal()) updateAids();
         return;
     }
     const auto previous=primary;

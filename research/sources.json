@@ -1627,5 +1627,32 @@
     "supports": "Comparable rescue-boat weights and speeds for plausibility checks.",
     "limit": "Only an analogue. Loading and equipment differ.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G98",
+    "publisher": "Fassmer",
+    "title": "FRIR 6.25, January 2022, pp. 1–2",
+    "url": "https://www.fassmer.de/media/21_07_bb_sb_frir_625.pdf#page=2",
+    "supports": "Perspective photo, plan, side and end views. The 6.25 m craft has a 2.63 m beam, 34 knot rated speed and 6.5 kN quoted towing force.",
+    "limit": "Use as an analogue. The propulsion arrangement and fittings differ from the open boats in ISRO imagery.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G99",
+    "publisher": "Survitec",
+    "title": "Fast rescue boats for P&O",
+    "url": "https://survitecgroup.com/media/news/survitec-to-supply-po-with-fast-rescue-boats",
+    "supports": "Manufacturer quotes 6.4 kN bollard pull with a Steyr 223 and at least 30 knots in the specified configuration.",
+    "limit": "A separate example for order of magnitude. No measured pull for Gaganyaan.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G100",
+    "publisher": "Indian Navy",
+    "title": "NCD 4026 issue 1, Nov 2026, enclosure 3, printed p. 64",
+    "url": "https://indiannavy.gov.in/sites/default/files/EOI%20-%20Vendor%20Assessment%20for%20Boat%20Procurement%20Latest.pdf",
+    "supports": "Seven-metre RHB design envelope and loading cases. Check proportions, loaded mass and speed against the 32 knot full-load requirement.",
+    "limit": "Procurement specification for a class. No identification, measurements or dated performance data for an ISRO recovery boat.",
+    "reviewed": "2026-12-27"
   }
 ]
