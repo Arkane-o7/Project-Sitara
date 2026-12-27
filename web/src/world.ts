@@ -129,7 +129,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
         if(camera.position.distanceToSquared(object.position)>1e9)object.visible=false
       }
     }
-    model.rescue.update(frame)
+    model.rescue.update(frame,cameras.mode==='seat'?f.crew:0)
     model.wings.apply(f.habitat)
     model.cabin.update(f,cameras.mode)
     if(inspect||global)return

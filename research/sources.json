@@ -1834,5 +1834,68 @@
     "supports": "Review of landing deck and water approach in 33 frames, one every 120 frames",
     "limit": "Mixed exercise including USS Somerset. No attribution of the well seen at 30 s to the Gaganyaan trial. No footage redistributed.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G112",
+    "publisher": "ISRO",
+    "title": "Annual report 2023–24, p. 125, flight suit testing",
+    "url": "https://www.isro.gov.in/media_isro/pdf/AnnualReport/Annual_Report_2023_24_English.pdf#page=125",
+    "supports": "Sokol KV2 test facility and separate indigenous IVA and training development",
+    "limit": "Training analogue. No claim of the selected suit for a flight.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G113",
+    "publisher": "Glavkosmos",
+    "title": "India suit fitting, 7 September 2020",
+    "url": "https://glavkosmos.com/en/russia-to-make-spacesuits-for-indian-cosmonauts/",
+    "supports": "Suit anthropometry and individual couch liners for the HSFC contract",
+    "limit": "No personal dimensions supplied. No inference of current flight hardware.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G114",
+    "publisher": "Smithsonian",
+    "title": "Sokol KV-2 pressure suit A19970069000",
+    "url": "https://www.si.edu/object/pressure-suit-sokol-kv-2-thagard%3Anasm_A19970069000",
+    "supports": "White and blue, separate gloves, integrated boot and head protection, V closure and lacing",
+    "limit": "Catalog description indexed. Direct object page returned HTTP 403. No scanned geometry.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G115",
+    "publisher": "ESA",
+    "title": "Sokol pressure testing in Baikonur, 28 July 2017",
+    "url": "https://www.esa.int/ESA_Multimedia/Images/2017/07/Sokol_suit_pressure_testing",
+    "supports": "Side-on reclined posture, flexed knees, arm folds, blue piping and back straps",
+    "limit": "Training reference only. No identity, patches or graphics in the model.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G116",
+    "publisher": "ESA",
+    "title": "Sokol preflight three-quarter view, 20 July 2019",
+    "url": "https://www.esa.int/ESA_Multimedia/Images/2019/07/Luca_Parmitano_in_his_Sokol_spacesuit3",
+    "supports": "Cap, communications boom, shoulder flange, upper chest valve and dark closure strip",
+    "limit": "Soyuz MS-13 hardware. Separate from Gaganyaan.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G117",
+    "publisher": "ESA",
+    "title": "Sokol preflight front view, 20 July 2019",
+    "url": "https://www.esa.int/ESA_Multimedia/Images/2019/07/Luca_Parmitano_in_his_Sokol_spacesuit2",
+    "supports": "Alternative forearm pose, hose loops and shoulder trim",
+    "limit": "Reference for reach and detail. Different wearer proportions.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G118",
+    "publisher": "ESA",
+    "title": "Sokol review at Star City, 29 January 2015",
+    "url": "https://www.esa.int/ESA_Multimedia/Videos/2015/01/Sokol_spacesuit",
+    "supports": "Training film, 4 min 36 s",
+    "limit": "Use garment details only. No astronaut likeness, text, video or audio is distributed.",
+    "reviewed": "2026-12-27"
   }
 ]

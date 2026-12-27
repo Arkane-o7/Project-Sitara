@@ -4,6 +4,7 @@
 #include "sitara/audio.h"
 #include "sitara/forecast.hpp"
 #include "sitara/wings.hpp"
+#include "sitara/transfer.hpp"
 #include <charconv>
 #include <stdexcept>
 
@@ -233,12 +234,45 @@ void writeSurfaceView(Json& j,const Flight& f) {
     const auto stern=rotation.apply(upright*data::radius);
     const auto ship=assigned?rotation*Basis{-axes.east,-axes.north,upright}.rotation():Quaternion{};
     const auto aboard=[&](Vec3 here){return stern+ship.apply(here);};
+    const auto port=[&](Vec3 local){return body.s.r+body.att.q.apply(local-mass.centre);};
+    const auto& exit=f.egress;
+    const auto& path=data::exit_path;
+    const auto head=port({0.,0.,path[1]});
     if(assigned) {
         pose("REC.Ship",stern,ship);
         pose("REC.Gate",aboard({0.,0.,-data::well_depth}),
              ship*Quaternion::about(X,(1.-w.gateFraction)*90.*rad));
         const double shoe=data::well_fixture[0]-data::well_depth-w.support/data::well_spring[0];
         pose("REC.Bed",aboard({0.,data::well_lane[0],shoe}),ship);
+        if(w.drain>=0 && w.depth<.28) {
+            const auto up=ship.apply(Z);
+            const auto landing=direction(up,body.att.q.apply(Y));
+            // Even across the well the steps must clear the wall buffers.
+            const double distance=.65*transferEase(w.depth,.008,.28);
+            const auto deck=head-up*(up.dot(head-stern)+data::well_depth);
+            const auto root=deck+landing.apply(Y*distance);
+            pose("REC.Landing",root,landing);
+            constexpr const char* chairs[][2]={{"REC.Chair1","REC.Back1"},
+                {"REC.Chair2","REC.Back2"},{"REC.Chair3","REC.Back3"}};
+            for(unsigned i=0;i<exit.crew.size();++i) {
+                const auto rig=chair(exit,i,f.tick);
+                const auto at=root+landing.apply({rig.base.x,rig.base.y,2.027});
+                pose(chairs[i][0],at,landing);
+                pose(chairs[i][1],at,landing*rig.hinge);
+            }
+        }
+        if(w.dry>=0) {
+            constexpr const char* segments[][3]={
+                {"REC.Suit1","REC.Thigh1","REC.Boot1"},
+                {"REC.Suit2","REC.Thigh2","REC.Boot2"},
+                {"REC.Suit3","REC.Thigh3","REC.Boot3"}};
+            for(unsigned i=0;i<exit.crew.size();++i) {
+                const auto person=handover(exit,i);
+                pose(segments[i][0],port(person.hip),body.att.q*person.back);
+                pose(segments[i][1],port(person.hip),body.att.q*person.thigh);
+                pose(segments[i][2],port(person.knee),body.att.q*person.boot);
+            }
+        }
     }
     out+=']';
     j.put("collarZ",data::stations[CM]+data::buoy_ring[2]-mass.centre.z);
@@ -257,7 +291,17 @@ void writeSurfaceView(Json& j,const Flight& f) {
     j.key("shot");
     if(w.active()) {
         out+='{';
-        if(w.closing>=0 && w.drain<0) {
+        if(w.dry>=0) {
+            // The last approach is in ship axes. Relocate the camera to
+            // the actual side opening once the footing is dry. Yaw on
+            // the water can put it on either side of the recovery vessel.
+            const bool done=exit.received==7;
+            j.put("subject","egress");
+            j.put("centre",head+body.att.q.apply(done?Vec3{0.,3.96,.18}:Vec3{0.,2.28,.065}));
+            j.put("direction",body.att.q.apply((done?Vec3{-.743,-.606,.31}:Vec3{-.904,.228,.445}).unit()));
+            j.put("width",done?4.58:5.47);
+        }
+        else if(w.closing>=0 && w.drain<0) {
             // Cut to a reverse angle down the well during closure. The
             // door is only visible from here after the boat has cleared.
             j.put("subject","gate");

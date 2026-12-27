@@ -18,6 +18,7 @@ struct Egress {
     double flow{},travel{};
     bool moving() const {return opening>=0 && open<0;}
     static Vec3 seat(unsigned index);
+    static Vec3 carriage(unsigned index,Tick roll);
     Vec3 position(unsigned index) const;
     Mass redistribute(Mass full,double airChange) const;
 };

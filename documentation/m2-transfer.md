@@ -1,0 +1,56 @@
+# From the cabin to three places on deck · M2
+
+In the development checkout use `python3 tools/desktop.py --mute` or the matching browser preview. On Earth press **P**, **4**, **Enter**, then follow the [ship sequence](m2-ship-view.md). On dry support open **N**. Choose **Equalize pressure** and watch differential and loading. Choose **Open hatch** when stable. Select one of the three seats. Close the panel to watch each transfer. Try the centre last. The rehearsal ends when all three people have arrived. A person passing the seal has left the cabin but still has to reach a bay. **P**, **7**, **Enter** prepares the finished reference mission.
+
+## What moves
+
+The cabin [mass, gas and restraint model](m2-egress.md) supplies the seat, passage, support share, clear and received times. Each occupied reference represents 70 kg plus 15 kg of garment from G29. The pressure shell uses the current centre of mass. The objects published in `recovery.view.poses` are full ECI transforms at the display epoch. Each person has a moving pelvis and torso, articulated thigh pair and lower legs. The selected cabin camera omits its own outer shell. A small pose solver maps the assisted reference to the pelvis and interpolates joint pitch against travel. With a person still in the centre, an outward crew member lifts the knees and tilts through the remaining space. This is constrained visual articulation, not inverse dynamics. Neutral posture and timing are estimates.
+
+A 1.596 m high receiving deck rolls toward the actual hatch normal, even when the capsule yaw differs between recoveries. Its remaining travel is limited to 650 mm. Two original attendants hold the fixed guide. Each carriage rolls from its own bay at 4.42 m to 2.64 m and reclines. The cross track is 3.60 m from the capsule axis. Both changes of direction occur at rest. The torso and rolling chair back rise together. Shins swing down only beyond the rollers. The deck wheels, pad and shoe heights are in metres relative to the well floor. The 2.027 m hip station above that floor is a fitting assumption. The model does not simulate personnel forces, finger contact, trolley motors, suit pressure or fabric strain. Well pack 3 includes the new approach and crossing geometry. Its digest begins `3e0b7977`. Older recordings require their matching build.
+
+## Model review
+
+REC.Suit, REC.Chair and REC.Landing revision 1. See [evidence and rights](../research/recovery.md) and G11, G29 and G112–118. The training garment is a Sokol KV2 analogue. The dark reflective visor, counted seat-code bars, gloves and sling path are game choices. The well access gear is original. No flight garment, actual crew identity or real rescue procedure is asserted.
+
+Compared the head-to-collar transition, piping, sleeves, valve and boots against G115–117 and the training film. For close inspection, camera 14 looks toward the middle seat, camera 15 is inside the guardrail looking across the right seat. The initial glove looked like a rounded plug. The revised one has curled separate fingers. The G115 couch has much higher knees than an upright receiving chair, the neck opening in G116 is uncovered and G117 has different arm placement. These are not calibrated views of this chair or these proportions. No defensible photographic residual is available. Larger suit folds, piping continuity, visor optics, shoulder and hose detail, skinning at joints, the seated harness fit and moving attendants need further work.
+
+The exported upper leg pivot separation is 412 mm. The provisional G29 seal is 604 mm high and 820 to 744 mm wide with an estimated 113 mm corner radius. The sweep checks vertices in a conservative wall band and an inclined box covering the panel and protruding switches. Distances to other people are nearest sampled vertex pairs, not continuous triangle clearance. The wall reserve uses the radial bound over all yaw angles centred at the fixture. A positive seat or sole gap is above the surface.
+
+| Test of both exported tiers | First observation | After changes |
+| --- | --- | --- |
+| Outer shoulder versus opening | About 225 mm inside the wall | Move laterally first. Minimum across seats, orders and tiers 15.75 mm clear |
+| Feet versus controls | 28 intrusion samples | Adjust shin pitch. No sampled hits |
+| Crew passing occupied centre | Nearest vertices 0.45 mm, visible overlap | Shape the path around the visor. Minimum 33.00 mm in the centre-last order |
+| Deck and team | 5.36 m beyond wall on approach, legs crossed arms | 619.63 mm radial reserve, closest team sample 68.83 mm |
+| Already received crew | Shared path crossed the work area | 25.29 mm minimum including rolling backs |
+| Low soles | Up to 7.15 mm high | Retain heel and toe tread. Both tiers range −1.38 to +1.04 mm |
+| Seat cushion | Up to 2.34 mm high | Both tiers range −2.29 to +0.34 mm |
+| Detailed glove | Low knuckle crossed by 2.71 mm | Tucked the fingertip and repeated the complete sweep |
+
+High has 151394 triangles over 401 packed sections and Low has 66054 over 344 for the whole recovery set. The hull, draft, lookout, gate, roller and cabin dimensions are tested separately. The under-arm region, rail occlusion on tight portrait views and low-poly silhouette still need attention.
+
+## Repeat
+
+Start with the [ship build](m2-ship-view.md), using the new well pack and both rebuilt pilots. Run these in the project checkout. The geometry sweeps use NumPy and SciPy.
+
+```sh
+python3 tools/quiet.py
+/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python-exit-code 1 --python blender/rescue.py -- build/assets
+python3 tests/launch_boat.py
+python3 tests/well_mesh.py
+python3 tests/crew_fit.py
+python3 tests/deck_fit.py
+python3 tests/recovery_scene.py build/native/pilot
+python3 tests/recovery_scene.py build/wasm/pilot.mjs
+ctest --test-dir build/native --output-on-failure
+ctest --test-dir build/wasm --output-on-failure
+python3 tests/mission.py --native build/native/pilot --wasm build/wasm/pilot.mjs --restore orbit entry afloat recovered --output artifacts/crew-full
+python3 tests/mission.py --native build/native/pilot --wasm build/wasm/pilot.mjs --restore orbit entry afloat recovered --exercise --output artifacts/crew-early
+python3 tests/phase_starts.py --pilot build/native/pilot --day artifacts/crew-full --short artifacts/crew-early --output artifacts/crew-starts/native
+```
+
+Repeat the last command with `build/wasm/pilot.mjs` and output `artifacts/crew-starts/wasm`. The runs additionally rejected the previous well recording with `--incompatible artifacts/pass/reference-a65/recovered.sitara`. Flight reports and event histories match across the two clients at 282488 ticks by day and 5148587 in the three-day mission. All six orderings were swept at 20 Hz. The separate browser and desktop inputs use order 2-1-3.
+
+Local evidence includes `artifacts/verify/crew-{fit-red,first-path,rack-red}.log`, `deck-neighbour-red.log`, `gloves-red.log`, `suit-sweep.log` and `deck-fit.log`. Earlier exports and captures remain in `artifacts/verify/pre-crew` and `artifacts/verify/crew-v1`. G115–118 appear only in local reference material under `artifacts/reference/suit`. No photographs, footage or builds are distributed with source.
+
+Offscreen development tests used `python3 tools/desktop.py --rescue-test --mute --offscreen --size 1280x720` and `--low --size 1024x576` after a build. Each produced 45 checks against the native pilot. Inspect frames 29–44 in `artifacts/ue/offscreen/rescue` and `rescue-low-1024x576`. Run `cd web && BASE=http://127.0.0.1:4175 ART=../artifacts/rescue/web node test/rescue.mjs` after rebuilding both data and code. WebGPU, WebGL and the two touch sizes each completed the 21-command flight and 45 views. See the close captures `gpu-suit-front.png` and `gl-suit-side.png`. Phase starts in `artifacts/crew-starts/web` also show the lit well at night. Browser builds warn about the main chunk size. These are development builds on the same Mac. Windows, the physical low-end target and the standalone archive have yet to run this revision.

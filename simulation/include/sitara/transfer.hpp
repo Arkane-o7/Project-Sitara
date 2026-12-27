@@ -1,0 +1,91 @@
+#pragma once
+#include "egress.hpp"
+
+namespace sitara {
+// Display kinematics for a compressed, assisted handover. All coordinates
+// are metres in the pressure vessel. The mass model owns the reference
+// point, load share, switch times and order. No second animation clock.
+struct TransferPose {
+    Vec3 hip,knee;
+    Quaternion back,thigh,boot;
+};
+
+inline double transferEase(double x,double a,double b) {
+    const double u=std::clamp((x-a)/(b-a),0.,1.);
+    return u*u*(3.-2.*u);
+}
+
+// Clearance envelope for an occupied centre couch. Stations along +Y,
+// height relative to the hatch centre and joint pitches in degrees. Fit
+// to the two exported suit tiers, reclined visor and inclined fascia. The
+// worker lifts the knees first and dips the shoulders under the coaming.
+// These are postures at measured distances, independent of clock or rate.
+inline void clearCrewmate(double lift,Vec3& hip,double& back,double& thigh,double& boot) {
+    struct Key {double y,z,back,thigh,boot;};
+    constexpr Key curve[]={
+        {0.,.121,12,-2,16},{.08,.126,14,2,16},{.16,.148,14,4,16},
+        {.24,.178,10,8,20},{.32,.199,6,10,24},{.4,.238,-2,10,28},
+        {.44,.262,-10,10,32},{.48,.264,-14,4,38},{.52,.269,-18,0,44},
+        {.56,.254,-18,-4,40},{.60,.249,-18,-6,38},{.64,.227,-16,-6,36},
+        {.76,.197,-16,-10,32},{.84,.17,-18,-12,28},{.88,.159,-18,-14,24},
+        {.96,.111,-22,-18,18},{1.,.093,-20,-18,16},{1.08,.083,-18,-18,8},
+        {1.16,.076,-16,-18,4},{1.28,.056,-12,-18,-2},{1.36,.056,-12,-16,-4},
+        {1.52,.058,-12,-16,-4},{1.6,.031,-12,-12,-2},{1.72,.029,-12,-8,2},
+        {1.85,.018,-8,-5,2},{2.15,0,0,0,0}};
+    if(hip.y>=curve[std::size(curve)-1].y) return;
+    unsigned n=1;
+    while(hip.y>curve[n].y)++n;
+    const auto a=curve[n-1],b=curve[n];
+    const double u=std::clamp((hip.y-a.y)/(b.y-a.y),0.,1.);
+    const double f=transferEase(lift,.52,1.);
+    const auto adjust=[&](double& v,double from,double to) {
+        v=std::lerp(v,std::lerp(from,to,u),f);
+    };
+    const auto z=data::exit_path[1];
+    adjust(hip.z,z+a.z,z+b.z);
+    adjust(back,a.back,b.back);
+    adjust(thigh,a.thigh,b.thigh);
+    adjust(boot,a.boot,b.boot);
+}
+
+inline TransferPose handover(const Egress& exit,unsigned index) {
+    const auto& path=data::exit_path;
+    const Vec3 seat=exit.seat(index);
+    const Vec3 p=exit.position(index);
+    const double rise=transferEase(p.z,seat.z,path[1]+.32);
+    const double lift=p.y>seat.y+.000001?1.:rise;
+    const double guide=transferEase(p.y,seat.y,path[0]);
+    const double leave=transferEase(p.y,path[0]-.64,path[0]-.09);
+    const double sit=transferEase(p.y,path[2],path[2]+.61);
+    // The socket changes from the couch seat reference to the centre
+    // of the transfer sling as it lifts clear of the head support.
+    Vec3 hip=p+Vec3{0.,-.183*(1.-guide),.125*(1.-lift)-.201*lift*(1.-guide)};
+    // The back reclines and the legs lengthen. Pivot the shins down only
+    // after the heels have passed the sill. Turn up to meet the receiver.
+    double spine=27.8*(1.-lift)+4.*lift*(1.-guide)-7.2*guide*(1.-leave)+75.5*sit;
+    double lap=-27.*(1.-lift)-7.7*lift*(1.-leave)-6.*sit;
+    double shin=22.*(1.-lift)+14.5*lift*(1.-leave)+
+        85.*transferEase(p.y,data::exit_cross-.27,data::exit_cross-.01);
+    if(index!=1 && exit.crew[1].outside<0 && lift>.52)
+        clearCrewmate(lift,hip,spine,lap,shin);
+    const auto back=Quaternion::about(X,spine*rad);
+    const auto thigh=Quaternion::about(X,lap*rad);
+    const auto boot=Quaternion::about(X,shin*rad);
+    return {hip,hip+thigh.apply({0.,-.412,0.}),back,thigh,boot};
+}
+struct ChairPose {
+    Vec3 base;
+    Quaternion hinge;
+};
+
+inline ChairPose chair(const Egress& exit,unsigned index,Tick tick) {
+    const auto& c=exit.crew[index];
+    const auto span=ticks(data::exit_time[6]);
+    const auto roll=c.start<0?span:std::max<Tick>(0,span-(tick-c.start));
+    const auto base=c.outside<0?Egress::carriage(index,roll):exit.position(index);
+    // Flatten the back during the approach. It raises with the occupant
+    // only when the hips are over the pad and the feet are clear.
+    const double tilt=75.5*rad*transferEase(base.y,data::exit_path[2],data::exit_path[2]+.61);
+    return {base,Quaternion::about(X,tilt)};
+}
+} // namespace sitara

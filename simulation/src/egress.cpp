@@ -23,6 +23,22 @@ Vec3 Egress::seat(unsigned index) {
     return {(double(index)-1.)*a[0],a[1],a[2]};
 }
 
+// A chair travels empty from its bay and returns loaded. On the common
+// track it has to clear the work party before translating sideways. Stop
+// before each change of axis. A centre chair can go straight through.
+Vec3 Egress::carriage(unsigned index,Tick roll) {
+    const auto& p=data::exit_path;
+    const Vec3 platform{0.,p[2],p[1]};
+    const Vec3 bay{seat(index).x*1.6,p[3],p[1]};
+    if(index==1) return between(platform,bay,eased(roll,span[6]));
+    const Vec3 turn{0.,data::exit_cross,p[1]};
+    const Vec3 aligned{bay.x,turn.y,p[1]};
+    const auto first=ticks(span[6]*.34),second=ticks(span[6]*.72);
+    if(roll<first) return between(platform,turn,eased(roll,seconds(first)));
+    if(roll<second) return between(turn,aligned,eased(roll-first,seconds(second-first)));
+    return between(aligned,bay,eased(roll-second,seconds(ticks(span[6])-second)));
+}
+
 Vec3 Egress::position(unsigned index) const {
     return crew[index].start<0?seat(index):crew[index].position;
 }
@@ -136,21 +152,27 @@ void Flight::stepExit() {
         const Vec3 lift{origin.x,origin.y,p[1]+.32};
         const Vec3 port{0,p[0],p[1]};
         const Vec3 platform{0,p[2],p[1]};
-        const Vec3 received{origin.x*1.6,p[3],p[1]};
         const auto age=tick-std::max(c.start,c.released);
         const auto through=age-ticks(span[3]+span[4]);
         const auto clear=through-ticks(span[5]);
         if(age<ticks(span[3])) {
             c.position=between(origin,lift,eased(age,span[3]));
         } else if(through<0) {
-            c.position=between(lift,port,eased(age-ticks(span[3]),span[4]));
+            // The outboard crew must clear the adjacent couch and
+            // line up with the port before translating toward it.
+            const auto approach=age-ticks(span[3]);
+            const auto lateral=ticks(span[4]*data::exit_align);
+            const Vec3 centre{0.,lift.y,lift.z};
+            if(i==1) c.position=between(lift,port,eased(approach,span[4]));
+            else if(approach<lateral) c.position=between(lift,centre,eased(approach,seconds(lateral)));
+            else c.position=between(centre,port,eased(approach-lateral,span[4]-seconds(lateral)));
         } else if(clear<0) {
             const double t=eased(through,span[5]);
             c.position=between(port,platform,t);
             c.weight=1.-t;
         } else {
             c.weight=0.;
-            c.position=between(platform,received,eased(clear,span[6]));
+            c.position=Egress::carriage(i,clear);
             if(c.outside<0) {
                 c.outside=tick;
                 habitat.disembark(1u<<i);

@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Assisted transfers through the side port
+
+Q02, Q03, Q04, Q06, Q09, Q15, Q16, Q18, Q19, Q24, Q34, Q37 and Q40. Three original suits, attendants, deck and moving transfer chairs follow the shared recovery state. Corrected the outer seat trajectory, occupied centre clearance, deck travel and toe contacts. Well pack 3 uses digest 3e0b7977. Previous recordings need the previous build. Both full and daylight flights, seven resimulated starts and the prior-file refusal passed in both cores. CTest 70 native and 69 WebAssembly passed. All six seat orders passed the two geometry sweeps. The browser passed 45 operator views at four sizes, and Unreal passed 45 views and transform comparisons at each tier. The training analogue, transfer hardware and assisted motion are provisional. [Verification](documentation/m2-transfer.md).
+
 ## 2026-12-27 · M2 · Live recovery vessel, five winches and draining well
 
 Q02, Q03, Q04, Q06, Q09, Q15, Q16, Q18, Q19, Q24, Q34, Q37 and Q40. Added the rehearsal vessel and stern operation. Corrected first-pass bridge station, lighting, approach crop and dry-deck leakage. Actual desktop probes on High and Low, 32 matched views each, 36 live frames in four browser configurations, 70 native and 69 WASM tests, both full and shortened flight logs with four fresh restores and seven reconstructed starts passed. See the commands and local images in the review. G109 discrepancy 1.31% median and 2.56% maximum, G108 door and lighting, night and crew extraction remain open. Title proof running separately. [Verification](documentation/m2-ship-view.md).

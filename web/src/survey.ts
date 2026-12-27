@@ -9,6 +9,22 @@ export function survey(n:number, frame:Frame, camera:T.PerspectiveCamera) {
   const up=camera.up.set(0,1,0)
   const aim=new T.Vector3()
   let angle:number
+  if(n===14||n===15){
+    // The graphic shield and arm markings are a rehearsal interpretation.
+    // Inspect the actual last transfer, preserving all seats and the ship.
+    const p=frame.s.recovery?.view?.poses.find(p=>p.id==='REC.Landing')
+    if(!p)throw Error('Receiving platform is not in view')
+    const q=frame.orientation(p.q)
+    const origin=frame.point(p.r)
+    const local=(x:number,y:number,z:number)=>new T.Vector3(x,z,-y).applyQuaternion(q).add(origin)
+    up.applyQuaternion(q)
+    eye.copy(n===14?local(0,2.47,2.605):local(1.817,4.188,2.344))
+    aim.copy(n===14?local(0,4.42,2.381):local(1.088,4.246,2.227))
+    camera.fov=n===14?32:92
+    camera.near=.025
+    camera.lookAt(aim)
+    return
+  }
   if(n>=11){
     const p=frame.s.recovery?.view?.poses.find(p=>p.id==='REC.Ship')
     if(!p)throw Error('Ship is not in view')

@@ -54,7 +54,7 @@ export type RecoveryView={
   poses:{id:string;r:V3;q:Quat}[]
   collarZ:number
   lines:{eye:V3;bridle:V3;rest:number}[]
-  shot:{subject:'boat'|'well'|'gate';centre:V3;direction:V3;width:number}|null
+  shot:{subject:'boat'|'well'|'gate'|'egress';centre:V3;direction:V3;width:number}|null
 }
 export type ReturnDesk={title:string;note:string;caution:boolean;options:ReturnOption[];meters:ReturnMeter[]}
 type RigNode={r:V3;landed:boolean}

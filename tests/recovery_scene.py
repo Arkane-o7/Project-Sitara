@@ -7,7 +7,8 @@ from mission import connection
 
 TICKS=[246000,246479,246590,248500,249330,249685,249687,249726,249816,250077,
        250203,250220,250305,250600,256000,270500,272381,272382,272598,
-       273800,274550,275050,275690,275736,275916,276095,276096,278000,280760,280841,281200,282488]
+       273800,274550,275050,275690,275736,275916,276095,276096,278000,280760,280841,280948,280968,280988,
+        281125,281200,281228,281288,281348,281420,281488,281688,281788,281988,282288,282488]
 INPUTS=[(246000,11,7),(246479,41,1),(249687,41,5),(250305,41,6),(272382,46,1),
         (272598,46,2),(275736,46,4),(275736,46,5),(276096,46,6),(280841,47,1),
         (280948,47,2),(280988,47,4),(281488,47,3),(281988,47,5)]
@@ -64,7 +65,35 @@ def dock(s,poses):
     if well['start'] is None:
         if view['shot']:assert view['shot']['subject']=='boat'
         return
-    assert view['shot']['subject'] in ('well','gate')
+    if 'REC.Landing' in poses:
+        landing=poses['REC.Landing']
+        assert abs(relative(landing['r'],ship)[2]+1.65)<1e-5
+        for i in range(1,4):
+            chair=poses['REC.Chair'+str(i)]
+            back=poses['REC.Back'+str(i)]
+            assert chair['q']==landing['q'] and chair['r']==back['r']
+            x,y,z=relative(chair['r'],landing)
+            assert abs(z-2.027)<1.e-5 and 2.63999<=y<=4.42001
+            # Cross-track outside the attendants. Only the bays permit
+            # travel away from this line on an outboard station.
+            if abs(y-3.6)>.00001:
+                assert min(abs(x),abs(x-(i-2)*1.088))<1.e-5
+            if well['dry'] is not None:
+                who=r['egress']['crew'][i-1]
+                if who['activity'] in ('receiving','aboard'):
+                    assert math.dist([x,y],who['position'][:2])<1.e-5
+                    assert math.dist(relative(poses['REC.Suit'+str(i)]['r'],chair),[0,0,0])<.008
+    if well['dry'] is not None:
+        assert view['shot']['subject']=='egress'
+        assert all('REC.'+part+str(i) in poses for i in range(1,4) for part in ('Suit','Thigh','Boot'))
+        for i in range(1,4):
+            hip=poses['REC.Suit'+str(i)]['r']
+            leg=poses['REC.Thigh'+str(i)]
+            knee=poses['REC.Boot'+str(i)]['r']
+            assert hip==leg['r']
+            assert math.dist(relative(knee,leg),[0,-.412,0])<1.e-5
+    else:
+        assert view['shot']['subject'] in ('well','gate')
     # The monitored position in ENU is measured at solver time.
     # The displayed origin and mooring eyes use the current display epoch.
     x,y,z=well['local']

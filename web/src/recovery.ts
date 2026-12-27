@@ -28,7 +28,7 @@ export async function recoveryAssets(low:boolean) {
       }
     })
   }
-  const update=(frame:Frame)=>{
+  const update=(frame:Frame,seat:number)=>{
     const view=frame.s.recovery?.view
     for(const p of parts.values())p.visible=false
     if(!view)return
@@ -37,7 +37,8 @@ export async function recoveryAssets(low:boolean) {
       if(!p)throw Error('Missing recovery part '+actor.id)
       p.position.copy(frame.point(actor.r))
       p.quaternion.copy(frame.orientation(actor.q))
-      p.visible=true
+      // The selected cabin camera sits inside its own helmet.
+      p.visible=actor.id!=='REC.Suit'+seat
       if(actor.id==='REC.Ship'){
         const close=p.position.lengthSq()<130*130
         for(const child of p.children)if(child instanceof T.PointLight)child.visible=close

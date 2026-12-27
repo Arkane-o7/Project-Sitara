@@ -84,6 +84,11 @@ def suit(p,hips,facing=0,post="helm"):
             hand=(side*.198,.481,.516)
             knee=(side*.145,.045,-.41)
             ankle=(side*.162,-.118,-.791)
+        elif post=="reception":
+            elbow=(side*.193,.173,.227)
+            hand=(side*.106,.568,.241)
+            knee=(side*.117,.061,-.381)
+            ankle=(side*.128,-.032,-.776)
         elif driver:
             elbow=(side*.263,.222,.292)
             hand=(side*.144,.46,.423)

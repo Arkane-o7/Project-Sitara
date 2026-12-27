@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Follow each of three people through the side port into a waiting reclining chair. The game now shows the actual assist order, so the first transfer changes how later occupants clear the centre seat. [Review](documentation/m2-transfer.md).
+
 - Follow the tow through a moving stern gate and pump down onto the load-bearing cradle. The rehearsal reconstruction uses live line positions, support load and water depth. [Review](documentation/m2-ship-view.md).
 
 - The rescue boat now changes trim, rise and spray with its motion relative to the water. Recovery pack 4 requires recordings from the matching model. [Review](documentation/m2-trim.md).

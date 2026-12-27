@@ -6,7 +6,8 @@ const base=process.env.BASE??'http://127.0.0.1:4173'
 const out=process.env.ART??'../artifacts/rescue/web'
 const ticks=[246000,246479,246590,248500,249330,249685,249687,249726,249816,250077,
   250203,250220,250305,250600,256000,270500,272381,272382,272598,273800,
-  274550,275050,275690,275736,275916,276095,276096,278000,280760,280841,280948,280988,281200,281488,281988,282488]
+  274550,275050,275690,275736,275916,276095,276096,278000,280760,280841,280948,280968,280988,
+  281125,281200,281228,281288,281348,281420,281488,281688,281788,281988,282288,282488]
 const orders=new Map([[246000,[4]],[246479,[0]],[249687,[0]],[250305,[0]],
   [272382,[0]],[272598,[0]],[275736,[2,0]],[276096,[0]],[280841,[0]],[280948,[0]],
   [280988,[1]],[281488,[0]],[281988,[2]]])
@@ -80,7 +81,7 @@ try{
           }
           if(distance<40||view.shot.subject!=='boat')check.ok(Math.hypot(...sea.shift)===0)
           if(target>=272382){
-            check.equal(view.shot.subject,target>=275736&&target<276096?'gate':'well')
+            check.equal(view.shot.subject,target>=280841?'egress':target>=275736&&target<276096?'gate':'well')
           }
           check.equal(sea.craft[2],Math.max(0,s.recovery.boat.motion.surge))
         }
@@ -95,6 +96,14 @@ try{
         if(target>=250305&&target<272382)check.equal(view.lines.length,1)
         if(target>=272598&&target<275736)check.equal(view.lines.length,5)
         if(target>=250220)check.equal(s.recovery.tow.fill,1)
+        if(target>=280841) {
+          check.ok(rescue.some(p=>p.id==='REC.Landing'))
+          check.equal(rescue.filter(p=>p.id.startsWith('REC.Suit')).length,3)
+          if(target===281288)check.equal(s.recovery.egress.crew[1].onCapsule,.5)
+          if(target===281788)check.equal(s.recovery.egress.crew[0].onCapsule,.5)
+          if(target===282288)check.equal(s.recovery.egress.crew[2].onCapsule,.5)
+          if(target===282488)check.equal(s.recovery.egress.received,7)
+        }
         check.deepEqual(errors,[])
         await shot(target)
         if(!touch&&(target===246479||target===246590)) {
@@ -112,9 +121,9 @@ try{
           await key('u')
           await frame()
         }
-        if(!touch&&(target===274550||target===276095)){
+        if(!touch&&(target===274550||target===276095||target===282488)){
           await key('u')
-          for(const [label,index] of target===274550?[['gallery',13]]:[['aerial',11],['quarter',12]]){
+          for(const [label,index] of target===282488?[['suit-front',14],['suit-side',15]]:target===274550?[['gallery',13]]:[['aerial',11],['quarter',12]]){
             await page.evaluate(i=>window.sitaraSurvey(i),index)
             const survey=await frame()
             check.deepEqual(survey.state,s)

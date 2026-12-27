@@ -1,7 +1,7 @@
 {
   "id": "well",
   "schema": 1,
-  "revision": 2,
+  "revision": 3,
   "reviewed": "2026-12-27",
   "applies": "gaganyaan.rehearsal.01",
   "fields": {
@@ -24,6 +24,8 @@
     "exit_mass": {"value":[70,15],"unit":"kg","range":[5,110],"basis":"verified","sources":["G29"],"note":"Design study masses on PDF page 48. The crew and flight suit are already counted in the loaded capsule."},
     "exit_time": {"value":[2,2,3,4,5,6,7],"unit":"s","range":[0.5,40],"basis":"illustrative","sources":["G11","G29","P43"],"note":"Steady pressure, hatch stroke, unfasten, lift from couch, move to the port, pass through and receive aboard."},
     "exit_couch": {"value":[0.68,0.19,37.553],"unit":"m","range":[0.01,40],"basis":"illustrative","sources":["G29"],"note":"Spacing, Y and Z of the three seat sockets in the reconstructed cabin, in the vehicle assembly frame."},
-    "exit_path": {"value":[1.45844,38.095,2.64,3.55],"unit":"m","range":[0.1,40],"basis":"illustrative","sources":["G29","G11"],"note":"Local Y and Z of the cabin port, then Y at the receiving platform and at transfer. Follow the authored hatch axis."}
+    "exit_align": {"value":0.38,"unit":"1","range":[0.2,0.62],"basis":"illustrative","sources":["G29","G115","G118"],"note":"Fraction of the approach interval used to clear the outer seat and align with the common bore. No prescribed crew procedure is public."},
+    "exit_cross": {"value":3.6,"unit":"m","range":[2.5,4],"basis":"illustrative","sources":["G11","G29"],"note":"Deck coordinate of the cross track. Leave the attendants clear of moving legs and allow any seat to be served first."},
+    "exit_path": {"value":[1.45844,38.095,2.64,4.42],"unit":"m","range":[0.1,40],"basis":"illustrative","sources":["G29","G11"],"note":"Local Y and Z of the cabin port, then Y at the receiving platform and at transfer. Follow the authored hatch axis."}
   }
 }
