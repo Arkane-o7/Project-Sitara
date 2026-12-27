@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Choose one of seven rehearsal starts on Earth. The game replays ordinary orders into a fresh simulation, shows progress, and can cancel without replacing the active flight or manual recording. [Review](documentation/m2-phase-starts.md).
+
 - Fly home from orbit, direct the recovery team and review individual crew receipts and mission events in the Unreal development game and browser. The desktop log now covers boarding through recovery. Distinguish a canopy in transit from a failed one and keep the mobile sight centred. [Review](documentation/m2-return-interface.md).
 
 - Reconciled post-insertion inertia and long-run math across the native and browser cores. The three-day command rehearsal now completes crew recovery with identical saves and events on both. Older development recordings require their original build. [Review](documentation/m2-flight-agreement.md).

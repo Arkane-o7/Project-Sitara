@@ -85,7 +85,8 @@ export type Forecast={
   periDirection:V3|null;sites:{name:string;normal:V3;height:number;visible:boolean}[]
   windows:[number,number,number][];path:number[];history:number[]
 }
-export type Reply={result:number;message:string;state:Snapshot;events:FlightEvent[];save?:string;forecast?:Forecast;forecastError?:string;replayEnd?:string}
+export type PhaseCard={id:number;name:string;prior:string;condition:string;next:string;ticks:number;role:number;practice:boolean}
+export type Reply={starts?:PhaseCard[];preparation?:{source:number;tick:number;target:number;ready:boolean};result:number;message:string;state:Snapshot;events:FlightEvent[];save?:string;forecast?:Forecast;forecastError?:string;replayEnd?:string}
 export const actions={
   board:1,ready:2,count:3,hold:4,release:5,scrub:6,pause:7,resume:8,rate:9,cutoff:10,role:11,crew:13,walk:14,use:15,hatch:16,belt:17,poll:18,report:19,pitch:20,circuit:21,acknowledge:22,
   call:23,readback:24,cancelCall:25,pointing:26,trim:27,
@@ -124,7 +125,7 @@ export class Pilot {
         this.waiting.set(id,{resolve,reject})
         this.worker.postMessage({id,line:text,native:this.native,mapBody:this.mapBody})
       })
-      const seek=/^(reset|restore|branch|seek|live)\b/.test(text) && !reply.result
+      const seek=/^(reset|restore|adopt|branch|seek|live)\b/.test(text) && !reply.result
       if(seek)this.events=[]
       if(reply.state.schema!==1 || reply.state.returnDesk===undefined || typeof reply.state.steering?.active!=='boolean' || !Array.isArray(reply.state.network?.stations) || !Number.isInteger(reply.state.habitat?.switches) || !Number.isFinite(reply.state.habitat.co2Pa) || !Array.isArray(reply.state.range?.plot) || !Array.isArray(reply.state.soundPath) || reply.state.padWind?.length!==3 || !Number.isFinite(reply.state.padSound) || !Number.isFinite(reply.state.umbilical) || !Number.isFinite(reply.state.plug) || reply.state.frame!=='ECI-epoch' ||
          this.events.length+reply.events.length!==reply.state.events) throw Error('Incompatible flight data or missing event')

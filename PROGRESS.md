@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Seven repeatable starting points and cancellable title loads
+
+Q04, Q05, Q06, Q07, Q09, Q16, Q19, Q20, Q22, Q24, Q28, Q37 and Q40. Compared each start with the uninterrupted mission in both pilots. The remaining commands produced the same recovered recording each time. `python3 tools/desktop.py --title-test --offscreen --mute` passed 70 observations at each of 1280×720 High and 1024×576 Low. Headless Chrome passed seven opening sizes and 13 phase starts across five layouts. Inspected the picker, loading progress, cancellation, day and night arrivals. Kept `artifacts/before-descent`, `artifacts/starter`, `artifacts/starts/web` and `artifacts/ue/offscreen/title*` locally. Restore still costs several seconds. The standalone package and new physical hardware tests remain pending. [Verification](documentation/m2-phase-starts.md).
+
 ## 2026-12-27 · M2 · From the opening screen through the third handover in both clients
 
 Q04, Q05, Q06, Q07, Q09, Q16, Q19, Q20, Q22, Q24, Q28, Q37 and Q40. Ran `python3 tools/desktop.py --demo return --offscreen --mute` at High 1280×720 and Low 1024×576. Both matched all 117 observations, 383 events and the final recording. Inspected both reports and the boarding log, entry, mains, water, boat and fixture. Chrome WebGPU and WebGL 2 passed the visible orders and four separate recording loads. Fixed a false chute warning, an overlapping report, touch contrast and a sight offset. Radio, pointing and cabin checks passed on four browser layouts. Local proof in `artifacts/ue/offscreen/return-*`, `artifacts/return/web` and `artifacts/verify`. The setup, commands and limitations are in the review. New package, abort, player phase picker and the exterior at sea remain open. [Verification](documentation/m2-return-interface.md).

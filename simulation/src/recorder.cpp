@@ -1,4 +1,4 @@
-#include "session.hpp"
+#include "loader.hpp"
 #include <bit>
 #include <charconv>
 
@@ -51,7 +51,7 @@ std::string si_session::save() const {
     out+=std::to_string(checksum);
     return out;
 }
-int si_session::restore(std::string_view bytes) {
+int si_loader::decode(std::string_view bytes) {
     if (bytes.size()>maxBytes) return SI_DAMAGED;
     const auto divider=bytes.rfind('#');
     if (divider==bytes.npos || divider+1==bytes.size()) return SI_DAMAGED;
@@ -62,11 +62,11 @@ int si_session::restore(std::string_view bytes) {
     if (result.ec!=std::errc{} || result.ptr!=last || sum!=crc(rd.text)) return SI_DAMAGED;
     if (!rd.skip(tag) || !rd.skip(data::checksum) || !rd.skip(" ")) return SI_INCOMPATIBLE;
     std::uint32_t seed,runId,branchId,count;
-    Tick target;
     if (!rd.pop(seed) || !rd.pop(runId) || !rd.pop(branchId) || !rd.pop(target) ||
         !rd.pop(count) || !seed || !runId || !branchId || count>maxCommands ||
         target<0 || target>maxTick) return SI_DAMAGED;
-    si_session candidate(seed,runId,branchId);
+    candidate=std::make_unique<si_session>(seed,runId,branchId);
+    commands.reserve(count);
     for (std::uint32_t i=0;i<count;i++) {
         Command c;
         std::uint64_t bits;
@@ -74,9 +74,8 @@ int si_session::restore(std::string_view bytes) {
             !rd.pop(c.target) || !rd.pop(c.action) || !rd.pop(bits) || c.issued>target ||
             c.issued<0) return SI_DAMAGED;
         c.value=std::bit_cast<double>(bits);
-        if (candidate.advance(c.issued,0)!=c.issued || candidate.send(c)!=SI_OK) return SI_DAMAGED;
+        if (!commands.empty() && c.issued<commands.back().issued) return SI_DAMAGED;
+        commands.push_back(c);
     }
-    if (!rd.text.empty() || candidate.advance(target,0)!=target) return SI_DAMAGED;
-    *this=std::move(candidate);
-    return SI_OK;
+    return rd.text.empty()?SI_OK:SI_DAMAGED;
 }

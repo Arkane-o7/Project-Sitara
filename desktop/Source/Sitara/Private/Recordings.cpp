@@ -194,7 +194,7 @@ void ASitaraMode::ReplaceFlight(si_session* Next) {
         (Access->GetNumberField(TEXT("direction"))!=0 || Access->GetArrayField(TEXT("feet"))[2]->AsNumber()>0.);
 }
 
-bool ASitaraMode::OpenLatest(FString& Error) {
+bool ASitaraMode::PrepareLatest(si_loader*& Job,FString& Error) {
     FSitaraFiles List;
     List.Browse(FlightFolder());
     TArray<uint8> Bytes;
@@ -202,9 +202,8 @@ bool ASitaraMode::OpenLatest(FString& Error) {
         Error=TEXT("The latest recording is missing or damaged.");
         return false;
     }
-    const int Result=si_restore(Session,reinterpret_cast<const char*>(Bytes.GetData()),Bytes.Num());
+    const int Result=si_prepare_record(reinterpret_cast<const char*>(Bytes.GetData()),Bytes.Num(),&Job);
     if (Result!=SI_OK) {Error=UTF8_TO_TCHAR(si_message(Result));return false;}
-    ReplaceFlight(Session);
     return true;
 }
 

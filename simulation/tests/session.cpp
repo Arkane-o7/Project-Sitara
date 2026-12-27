@@ -41,7 +41,45 @@ static std::string run(int fps) {
     si_close(s);
     return result;
 }
+static void slicedLoading() {
+    si_loader* j=nullptr;
+    CHECK(si_load_tick(j)==-1 && si_load_target(j)==-1 && !si_load_take(j));
+    CHECK(si_load_work(j,100)==SI_INVALID && si_prepare_start(0,&j)==SI_INVALID && !j);
+    CHECK(si_prepare_record(nullptr,10,&j)==SI_INVALID && !j);
+    si_start_info info{};
+    for(unsigned i=1;i<=SI_START_REPORT;++i) {
+        CHECK(si_describe_start(i,&info)==SI_OK && info.mission_ticks>0);
+        CHECK(si_prepare_start(i,&j)==SI_OK && si_load_tick(j)==0 && si_load_target(j)>info.mission_ticks);
+        CHECK(si_load_work(j,1)==SI_OK && si_load_tick(j)==1);
+        CHECK(!si_load_take(j));
+        si_load_close(j);
+    }
+    auto live=start();
+    programme(live);
+    for (int64_t tick:{0,10,450,799,1731}) {
+        CHECK(si_advance(live,tick,0)==tick);
+        auto bytes=readout(live,SI_SAVE);
+        CHECK(si_prepare_record(bytes.data(),bytes.size(),&j)==SI_OK);
+        bytes.clear();
+        CHECK(si_load_target(j)==tick);
+        CHECK(si_load_work(j,0)==SI_INVALID);
+        if (tick>0) {
+            CHECK(!si_load_take(j));
+            CHECK(si_load_work(j,tick-1)==SI_OK && !si_load_take(j));
+        }
+        CHECK(si_load_work(j,INT64_MAX)==SI_OK);
+        CHECK(si_load_work(j,100)==SI_OK && si_load_tick(j)==tick);
+        auto loaded=si_load_take(j);
+        CHECK(loaded && !si_load_take(j) && si_load_work(j,1)==SI_INVALID);
+        si_load_close(j);
+        for (auto kind:{SI_SAVE,SI_EVENTS,SI_SNAPSHOT,SI_COMMANDS})
+            CHECK(readout(loaded,kind)==readout(live,kind));
+        si_close(loaded);
+    }
+    si_close(live);
+}
 int main() {
+    slicedLoading();
     CHECK(!si_open(SI_ABI+1,si_scenario(),si_revision(),si_checksum(),1,1,0));
     CHECK(!si_open(SI_ABI,"somewhere",si_revision(),si_checksum(),1,1,0));
     CHECK(!si_open(SI_ABI,si_scenario(),si_revision(),"other",1,1,0));

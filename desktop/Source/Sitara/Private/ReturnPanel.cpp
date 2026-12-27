@@ -15,10 +15,11 @@ static FString Duration(double Seconds) {
 }
 static FString Reading(const FEntry& Meter) {
     if (Meter->HasTypedField<EJson::Null>(TEXT("value"))) return TEXT("—");
-    const double Value=Meter->GetNumberField(TEXT("value"));
+    const double Raw=Meter->GetNumberField(TEXT("value"));
     const FString Unit=Meter->GetStringField(TEXT("unit"));
     const int Digits=int(Meter->GetNumberField(TEXT("decimals")));
-    if (Unit==TEXT("clock")) return Duration(Value);
+    if (Unit==TEXT("clock")) return Duration(Raw);
+    const double Value=Display(Raw,Digits);
     if (Unit==TEXT("lat")||Unit==TEXT("lon")) {
         const TCHAR* Sign=Unit==TEXT("lat")?(Value<0?TEXT("S"):TEXT("N")):(Value<0?TEXT("W"):TEXT("E"));
         return FString::Printf(TEXT("%.3f° %s"),FMath::Abs(Value),Sign);

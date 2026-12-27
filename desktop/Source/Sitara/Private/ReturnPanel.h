@@ -11,6 +11,10 @@ inline constexpr FButtonRect Row(int i) {return {822,78+50*i,312,44};}
 inline int Move(int row,int count,int delta) {
     return count?(std::clamp(row,0,count-1)+delta+count)%count:0;
 }
+inline double Display(double value,int digits) {
+    const double unit=digits==0?1.:digits==1?.1:digits==2?.01:.001;
+    return std::abs(value)<unit*.5?0.:value;
+}
 inline double Adjust(double start,int delta,double low,double high,double step) {
     const double value=(std::round(start/step)+delta)*step;
     if(high==359. && low==0.) return std::fmod(value+360.,360.);

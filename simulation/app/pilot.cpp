@@ -14,6 +14,8 @@ namespace {
 struct SessionDelete { void operator()(si_session* s) const { si_close(s); } };
 using Handle=std::unique_ptr<si_session,SessionDelete>;
 
+using Load=std::unique_ptr<si_loader,decltype(&si_load_close)>;
+
 struct Tokens {
     std::string_view remaining;
     // Floating from_chars is only available from macOS 26 in Apple libc++.
@@ -41,6 +43,8 @@ struct Tokens {
 
 struct Pilot {
     Handle active, original;
+    Load job{nullptr,si_load_close};
+    std::uint32_t source{};
     std::uint32_t cursor{}, body{};
     std::string output, prediction;
     Pilot() { reset(sitara::data::seed,1); }
@@ -56,6 +60,34 @@ struct Pilot {
         const auto split=line.find(' ');
         const auto verb=line.substr(0,split);
         Tokens args{split==line.npos ? line.substr(line.size()) : line.substr(split+1)};
+        if (line=="read" || line=="save" || line=="log") return SI_OK;
+        if (line=="starts") {
+            si_start_info info{};
+            return si_describe_start(1,&info);
+        }
+        if (job) {
+            int64_t budget{};
+            if (verb=="work") return args.parse(budget)?si_load_work(job.get(),budget):SI_INVALID;
+            if (line=="adopt") {
+                Handle completed(si_load_take(job.get()));
+                if (!completed) return SI_INTERLOCK;
+                active.swap(completed);
+                cursor=0;
+            } else if (line!="discard") return SI_INTERLOCK;
+            job.reset();
+            return SI_OK;
+        }
+        if (verb=="work" || verb=="adopt" || verb=="discard") return SI_INTERLOCK;
+        if (verb=="prepare" || verb=="rebuild") {
+            if (original) return SI_FORBIDDEN;
+            source=0;
+            si_loader* fresh=nullptr;
+            if (verb=="prepare" && !args.parse(source)) return SI_INVALID;
+            const int result=verb=="prepare"?si_prepare_start(source,&fresh):
+                si_prepare_record(args.remaining.data(),args.remaining.size(),&fresh);
+            job.reset(fresh);
+            return result;
+        }
         if (line=="live") {
             if (!original) return SI_INTERLOCK;
             active=std::move(original);
@@ -68,7 +100,6 @@ struct Pilot {
             if (!args.remaining.empty() && !args.parse(seed,run)) return SI_INVALID;
             return reset(seed,run);
         }
-        if (line=="read" || line=="save" || line=="log") return SI_OK;
         auto* s=active.get();
         int64_t tick;
         uint32_t id;
@@ -129,9 +160,27 @@ struct Pilot {
         const auto events=read(SI_EVENTS,cursor);
         output="{\"result\":"+std::to_string(result)+",\"message\":\""+si_message(result)+
                "\",\"state\":"+state+",\"events\":"+events;
+        if (job) {
+            const auto t=si_load_tick(job.get()),end=si_load_target(job.get());
+            output+=",\"preparation\":{\"source\":"+std::to_string(source)+",\"tick\":"+std::to_string(t)+
+                   ",\"target\":"+std::to_string(end)+",\"ready\":"+(t==end?"true":"false")+"}";
+        }
         if (line=="save") output+=",\"save\":\""+read(SI_SAVE)+"\"";
         if (result==SI_OK && line.starts_with("forecast ")) output+=",\"forecast\":"+prediction;
         if (original) output+=",\"replayEnd\":\""+std::to_string(si_tick(original.get()))+"\"";
+        if (line=="starts" && result==SI_OK) {
+            output+=",\"starts\":[";
+            for (unsigned id=SI_START_ORBIT;id<=SI_START_REPORT;++id) {
+                si_start_info b{};
+                if (si_describe_start(id,&b)!=SI_OK) throw std::runtime_error("phase");
+                if (id!=SI_START_ORBIT) output+=',';
+                output+="{\"id\":"+std::to_string(id)+",\"name\":\""+b.name+"\",\"prior\":\""+b.prior+
+                        "\",\"condition\":\""+b.condition+"\",\"next\":\""+b.next+
+                        "\",\"ticks\":"+std::to_string(b.mission_ticks)+",\"role\":"+std::to_string(b.role)+
+                        ",\"practice\":"+(b.practice?"true":"false")+"}";
+            }
+            output+=']';
+        }
         if (line=="log") output+=",\"commands\":"+read(SI_COMMANDS);
         output+='}';
         // The JSON snapshot includes the event count. Obtain the next cursor

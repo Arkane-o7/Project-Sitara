@@ -15,6 +15,7 @@ class UCanvasRenderTarget2D;
 class UPointLightComponent;
 class USitaraSound;
 struct si_session;
+struct si_loader;
 struct FSitaraStudy;
 struct FSitaraRun;
 struct FSitaraPlume;
@@ -171,7 +172,7 @@ private:
     void CloseTitle();
     void TitleInput(double Seconds);
     void TitleCamera(const FQuat& SiteInv,const FVector& Center,FVector& Eye,FVector& Aim,FVector& Horizon,double& Fov);
-    bool OpenLatest(FString& Error);
+    bool PrepareLatest(si_loader*& Job,FString& Error);
     bool FreshMission(FString& Error);
     bool bReplayProof=false;
     void ExerciseReplay();

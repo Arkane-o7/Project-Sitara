@@ -29,7 +29,8 @@ add_custom_command(OUTPUT "${pack}" VERBATIM
     "${inputs}/parachutes.json" "${inputs}/water.json" "${inputs}/recovery.json" "${inputs}/well.json")
 add_library(sitara STATIC src/orbit.cpp src/mechanics.cpp src/air.cpp src/flight.cpp src/pointing.cpp src/duties.cpp src/return.cpp src/entry.cpp src/rig.cpp src/suspension.cpp src/parachutes.cpp src/forecast.cpp src/shore.cpp src/arrival.cpp "${shore}"
   src/opportunity.cpp src/station.cpp src/beacon.cpp src/boat.cpp src/search.cpp src/swimmer.cpp src/tow.cpp src/winch.cpp src/well.cpp src/egress.cpp src/elevation.cpp "${elevation}" src/waves.cpp src/hull.cpp src/heave.cpp src/splash.cpp src/adrift.cpp
-  src/session.cpp src/network.cpp src/habitat.cpp src/control.cpp src/recorder.cpp src/return_desk.cpp src/recovery_desk.cpp src/serialization.cpp src/api.cpp src/access.cpp src/section.cpp src/plume.cpp src/acoustics.cpp src/mixer.cpp "${pack}")
+  src/session.cpp src/network.cpp src/habitat.cpp src/control.cpp src/recorder.cpp src/loader.cpp src/starts.cpp
+  src/return_desk.cpp src/recovery_desk.cpp src/serialization.cpp src/api.cpp src/access.cpp src/section.cpp src/plume.cpp src/acoustics.cpp src/mixer.cpp "${pack}")
 # One private set of double-precision routines for long, reproducible flights.
 # Embed these objects in the same archive linked by the standalone Unreal game.
 set(flight_math

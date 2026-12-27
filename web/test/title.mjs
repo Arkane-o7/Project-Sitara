@@ -6,7 +6,7 @@ import {execFileSync} from 'node:child_process'
 
 const out=process.env.ART??'../artifacts/title/browser'
 const base=process.env.BASE??'http://127.0.0.1:4173'
-const browser=await chromium.launch({channel:'chrome',headless:true})
+const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
 await mkdir(out,{recursive:true})
 try {
   for (const [tag,quality,w,h] of [
@@ -40,7 +40,7 @@ try {
     if(h>=568)execFileSync('python3',['../tests/dawn.py',frame],{stdio:'inherit'})
     const layout=async()=>{
       const items=await page.evaluate(()=>{
-        const list=['.stamp','#home section','#home footer','#begin','#explore','#resume','#about','#motion']
+        const list=['.stamp','#home section','#home footer','#begin','#explore','#resume','#about','#motion','#chooseStart']
         return Object.fromEntries(list.map(q=>[q,document.querySelector(q).getBoundingClientRect().toJSON()]))
       })
       for(const [key,r] of Object.entries(items)){
@@ -51,7 +51,7 @@ try {
       if(w<h)assert.ok(items['#home section'].y>=h*.48+16,tag+' title too close to limb '+items['#home section'].y)
       assert.ok(items['.stamp'].bottom<=items['#home section'].y,tag+' identity overlaps')
       assert.ok(items['#home section'].bottom<=items['#home footer'].y,tag+' footer overlaps')
-      assert.ok(items['#motion'].right<=items['#about'].x,tag+' controls overlap')
+      assert.ok(items['#motion'].right<=items['#chooseStart'].x&&items['#chooseStart'].right<=items['#about'].x,tag+' controls overlap')
     }
     await layout()
     const moved=await drive(21000)

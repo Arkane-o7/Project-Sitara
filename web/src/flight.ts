@@ -9,7 +9,8 @@ import './study.css'
 import {orbitalMap} from './orbital'
 import {missionControl} from './control'
 import type {Study} from './study'
-import {Pilot, type Command} from './pilot'
+import {Pilot, type Command, type PhaseCard} from './pilot'
+import {phases} from './starter'
 import {sound} from './sound'
 import {openWorld} from './world'
 import {type CameraName,serviceView,flightView,carrier,signal,nextFlight} from './cameras'
@@ -90,6 +91,7 @@ async function start(){
     return actions
   }
   const replay=new Timeline(pilot,queue)
+  const starts=phases(pilot,card=>void queue(()=>begin(null,false,card)))
   const act=(name:Command,value=0)=>queue(()=>replay.active?Promise.resolve():pilot.act(name,value))
   const homeward=returnConsole(pilot,queue,log,review,audio.toggle)
   const systems=cabinSystems(pilot,act)
@@ -249,7 +251,7 @@ async function start(){
       notice('Tracking ended at the surface. Following the crew.','event')
     }
   }
-  async function begin(record?:string|null,exercise=false){
+  async function begin(record?:string|null,exercise=false,card?:PhaseCard){
     if(beginning)return
     beginning=true
     void audio.enable()
@@ -260,9 +262,10 @@ async function start(){
       if(record){
         const pack=version(record)
         if(pack && pack!==pilot.state.model)throw Error('This flight needs model '+pack.slice(0,12)+'. The earlier recording is preserved.')
-        await pilot.run('restore '+record)
-      }
-      else if(!onTitle || pilot.state.tick!=='0' || pilot.state.sequence>0){
+        if(!await starts.build(record))return
+      }else if(card){
+        if(!await starts.build(card))return
+      }else if(!onTitle || pilot.state.tick!=='0' || pilot.state.sequence>0){
         await pilot.run('reset')
         if(exercise){
           await pilot.act('pitch',7.7)
@@ -275,11 +278,12 @@ async function start(){
       desk.leave()
       hud.hidden=false
       beginning=false
-      setCamera(pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && pilot.state.phase==='pad' && (options.has('walk')||!!record&&pilot.state.access.feet[2]>0)?'walk':'director')
+      setCamera(card?'chase':pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && pilot.state.phase==='pad' && (options.has('walk')||!!record&&pilot.state.access.feet[2]>0)?'walk':'director')
       refresh()
       draw()
       if(desk.visible())desk.focus()
       else canvas.focus({preventScroll:true})
+      if(card?.role===7&&pilot.state.returnDesk)homeward.show()
     } finally {
       beginning=false;$('#loading').hidden=true
     }
@@ -328,6 +332,7 @@ async function start(){
       close();notice('Flight saved on this device','saved')
     }))
     if(stored())option('Load saved flight',()=>queue(async()=>{await begin(stored());close()}))
+    option('Choose phase…',()=>{close();queue(()=>starts.show(true))})
     option('Controls and sources',about)
     option('Fullscreen',()=>queue(fullscreen))
     if(pilot.state.releaseTick===null && pilot.state.cutoff===null)option(
@@ -481,6 +486,7 @@ async function start(){
   }
 
   $('#begin').onclick=()=>queue(()=>begin())
+  $('#chooseStart').onclick=()=>queue(()=>starts.show(false))
   $('#resume').onclick=()=>queue(()=>begin(stored()))
   $('#resume').hidden=!stored()
   $('#menu').onclick=()=>{confirmFault=false;menu()}
@@ -535,7 +541,7 @@ async function start(){
   camera.onchange=()=>{setCamera(camera.value as Choice);canvas.focus()}
   rate.onchange=()=>{act('rate',Number(rate.value));canvas.focus()}
   addEventListener('keydown',e=>{
-    if(systems.open()||radio.open()||guide.open()||homeward.open())return
+    if(starts.open()||beginning||systems.open()||radio.open()||guide.open()||homeward.open())return
     if(!onTitle&&!inspecting&&!drawer.open&&!desk.visible()&&!replay.active&&e.key==='F4'&&!e.repeat){
       e.preventDefault()
       systems.show()
@@ -549,6 +555,7 @@ async function start(){
     }
     if(drawer.open)return
     if(onTitle){
+      if(!e.repeat&&e.key.toLowerCase()==='p'){e.preventDefault();queue(()=>starts.show(false));return}
       if(e.repeat||e.target instanceof HTMLButtonElement||e.target instanceof HTMLAnchorElement)return
       if(e.key===' '){e.preventDefault();setMotion(!motion)}
       if(e.key==='Enter'){e.preventDefault();queue(()=>begin())}

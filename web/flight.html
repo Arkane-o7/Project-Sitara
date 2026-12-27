@@ -22,8 +22,33 @@
     <a class="plain" id="explore" href="/">Explore vehicle</a>
    </div>
   </section>
-  <footer><button id="motion" aria-keyshortcuts="Space">Stop motion</button><span id="build"></span><button id="about">About this flight</button></footer>
+  <footer><button id="motion" aria-keyshortcuts="Space">Stop motion</button><button id="chooseStart" aria-keyshortcuts="P" aria-haspopup="dialog">Choose phase</button><span id="build"></span><button id="about">About<span>&nbsp;this flight</span></button></footer>
  </main>
+ <dialog id="phasePicker" aria-labelledby="phaseHeading">
+  <div class="startTop">
+   <h2 id="phaseHeading">Choose a phase</h2>
+   <button id="phaseBack" aria-keyshortcuts="Escape">Back</button>
+  </div>
+  <div id="phaseBody">
+   <div id="phaseList" role="group" aria-label="Flight phases"></div>
+   <section aria-live="polite" aria-atomic="true">
+    <p id="phaseTrack"></p>
+    <h3 id="phaseName"></h3>
+    <time id="phaseTime"></time>
+    <p id="phasePrior"></p>
+    <p id="phaseCondition"></p>
+    <p id="phaseNext"></p>
+   </section>
+  </div>
+  <div id="phaseFoot"><span id="phaseHint"></span><button id="phaseFly" class="bright">Start here</button></div>
+ </dialog>
+ <dialog id="loadFlight" aria-labelledby="loadHeading">
+  <h2 id="loadHeading"></h2>
+  <p>Simulating the flight from the first command</p>
+  <output id="loadPercent" aria-live="off"></output>
+  <progress id="startMeter" aria-label="Flight preparation"></progress>
+  <button id="startCancel">Cancel</button>
+ </dialog>
  <main id="hud" hidden>
   <header>
    <div class="flightLeft">

@@ -1,0 +1,129 @@
+import './starter.css'
+import {selector as $} from './platform'
+import {time} from './telemetry'
+import type {Pilot, PhaseCard} from './pilot'
+
+export function phases(pilot:Pilot,fly:(phase:PhaseCard)=>void) {
+  const picker=$<HTMLDialogElement>('#phasePicker'),loading=$<HTMLDialogElement>('#loadFlight')
+  const list=$('#phaseList'),start=$<HTMLButtonElement>('#phaseFly'),hint=$('#phaseHint')
+  const meter=$<HTMLProgressElement>('#startMeter'),cancel=$<HTMLButtonElement>('#startCancel')
+  let index=0,cards:PhaseCard[]=[],live=false,confirmed=false,cancelled=false
+  const focus=(i:number)=>{
+    const b=list.children[i] as HTMLButtonElement
+    b.focus({preventScroll:true})
+    b.scrollIntoView({block:'nearest'})
+  }
+  const select=(n:number)=>{
+    index=n
+    const card=cards[n]
+    for(const [i,b] of Array.from(list.children).entries())b.setAttribute('aria-pressed',String(i===n))
+    const tag=card.practice?'Early exercise':'Nominal'
+    $('#phaseTrack').textContent=tag+'   /   '+(card.role===7?'Recovery team':'Flight crew')
+    $('#phaseName').textContent=card.name
+    const fraction=String(card.ticks%20*5).padStart(2,'0')
+    $('#phaseTime').textContent=time(card.ticks/20)+'.'+fraction
+    $('#phasePrior').textContent=card.prior
+    $('#phaseCondition').textContent=card.condition
+    $('#phaseNext').textContent=card.next
+    confirmed=false
+    start.textContent='Start here'
+    hint.textContent=live?'A new start replaces unsaved progress.':'Your recording stays on this device.'
+  }
+  async function show(replacing:boolean){
+    if(picker.open||loading.open)return
+    if(!cards.length){
+      const response=await pilot.run('starts')
+      if(!response.starts?.length)throw Error('Rebuild the pilot to enable phase selection.')
+      cards=response.starts
+      for(const [i,card] of cards.entries()){
+        const b=document.createElement('button')
+        b.type='button'
+        const number=document.createElement('span')
+        number.textContent=String(i+1).padStart(2,'0')
+        number.setAttribute('aria-hidden','true')
+        b.setAttribute('aria-keyshortcuts',String(i+1))
+        b.append(number,card.name)
+        b.onclick=()=>select(i)
+        list.append(b)
+      }
+    }
+    live=replacing
+    start.disabled=false
+    select(0)
+    picker.showModal()
+    list.scrollTop=picker.scrollTop=0
+    focus(0)
+  }
+  const apply=()=>{
+    if(start.disabled)return
+    if(live&&!confirmed){
+      start.textContent='Confirm start'
+      hint.textContent='Select again to replace the current flight.'
+      confirmed=true
+      start.focus()
+      return
+    }
+    start.disabled=true
+    fly(cards[index])
+  }
+  start.onclick=apply
+  $('#phaseBack').onclick=()=>picker.close()
+  picker.onkeydown=e=>{
+    if(e.metaKey||e.ctrlKey||e.altKey)return
+    const key=e.key.toLowerCase()
+    const delta=key==='arrowdown'||key==='arrowright'?1:key==='arrowleft'||key==='arrowup'?-1:0
+    if(delta||/^[1-7]$/.test(key)){
+      const next=delta?(index+delta+cards.length)%cards.length:Number(key)-1
+      if(next<cards.length){select(next);focus(next)}
+    }else if(key==='enter'&&list.contains(e.target as Node)){
+      const n=Array.from(list.children).indexOf(e.target as Element)
+      if(n!==index&&n>=0)select(n)
+      if(!e.repeat)apply()
+    }else return
+    e.preventDefault()
+  }
+  const stop=()=>{cancelled=true;cancel.disabled=true;cancel.textContent='Cancelling…'}
+  cancel.onclick=stop
+  loading.oncancel=e=>{e.preventDefault();stop()}
+  async function build(input:string|PhaseCard) {
+    const record=typeof input==='string'
+    $('#loadHeading').textContent=record?'Your recording':input.name
+    cancelled=false
+    cancel.disabled=false
+    cancel.textContent='Cancel'
+    meter.max=1;meter.value=0
+    $('#loadPercent').textContent='0%'
+    loading.showModal()
+    cancel.focus({preventScroll:true})
+    let pending=false
+    try{
+      const reply=await pilot.run(record?'rebuild '+input:'prepare '+input.id)
+      let status=reply.preparation
+      pending=true
+      for(;;){
+        if(!status)throw Error('No flight preparation in progress.')
+        if(cancelled)return false
+        meter.max=Math.max(1,status.target)
+        meter.value=status.ready?meter.max:status.tick
+        $('#loadPercent').textContent=Math.floor(100*meter.value/meter.max)+'%'
+        if(status.ready)break
+        // Short physical slices near entry bound latency of the cancel button.
+        const portion=status.target-status.tick<70000?4096:49152
+        status=(await pilot.run('work '+portion)).preparation
+      }
+      cancel.disabled=true
+      await pilot.run('adopt')
+      pending=false
+      if(picker.open)picker.close()
+      return true
+    }finally{
+      try{if(pending)await pilot.run('discard')}
+      finally{
+        loading.close()
+        start.disabled=false
+        if(picker.open){select(index);start.focus()}
+      }
+    }
+  }
+  return {show,build,open:()=>picker.open||loading.open}
+}
