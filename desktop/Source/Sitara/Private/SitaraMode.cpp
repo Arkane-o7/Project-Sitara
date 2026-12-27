@@ -466,13 +466,14 @@ void ASitaraMode::Input(float Seconds)
     if (SystemsInput(PC)) return;
     if (ReplayInput(PC,Seconds)) return;
     if (!Replay && FileInput(PC)) return;
+    if (GuideInput(PC)) return;
     if (RadioInput(PC)) return;
     if (MixInput(PC)) return;
     if (!Replay && !Study && !Globe && DeskInput(PC)) return;
     if (PC->WasInputKeyJustPressed(EKeys::I) || PC->WasInputKeyJustPressed(EKeys::Gamepad_Special_Left)) {
         ToggleStudy();
         if (!Study) {
-            if (Replay || bRadio) SetReplayMouse(true);
+            if (Replay || bRadio || bGuide) SetReplayMouse(true);
             return;
         }
     }

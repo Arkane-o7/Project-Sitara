@@ -34,6 +34,9 @@ ARC=[
 
 
 def plan(route):
+    if route=='attitude':
+        from attitude_console import steps
+        return steps(plan('visit'))
     if route=='radio':
         from radio_console import steps
         return steps(plan('visit'))
@@ -171,7 +174,10 @@ def check_controls(views,route,events):
     if route=='radio':
         from radio_console import verify
         verify(ui,s,events)
-    if route in ('visit','manual','watch','systems','radio'):
+    if route=='attitude':
+        from attitude_console import verify
+        verify(ui,s,events)
+    if route in ('visit','manual','watch','systems','radio','attitude'):
         for label,zone in [('walk','mount'),('underpass','threshold'),('lift','lift'),
                            ('return','lift'),('ride','lift'),('landing','lift'),
                            ('bridge','arm'),('hatch','hatch'),('seat','seated')]:
@@ -182,7 +188,7 @@ def check_controls(views,route,events):
         assert s['lift']['access']==s['return']['access']
         assert s['sealed']['access']['restraints']==7 and s['sealed']['access']['sealed']
         assert s['seat']['access']['manual']
-        if route in ('visit','watch','systems','radio'):
+        if route in ('visit','watch','systems','radio','attitude'):
             for label,camera in [('movingArm',3),('umbilical',4),('ignition',2),('departure',2),
                                  ('aero',0),('core',7),('separation',7),('escape',0),('module',0)]:
                 assert ui[label]['directed'] and ui[label]['view']==camera,(label,ui[label])
@@ -270,7 +276,12 @@ def orbit_and_mass(history,route):
             if last is not None:
                 dt=row['world']-last['world']
                 cosine=sum(x*y for x,y in zip(r,last['r']))/(length*math.hypot(*last['r']))
-                assert 0<=dt<120 and cosine>.98 and last['mass']==row['mass']
+                assert 0<=dt<120 and cosine>.98
+                if route=='attitude' and row['phase']=='orbit':
+                    spent=row['steering']['spentKg']-last['steering']['spentKg']
+                    assert spent>=0 and abs(last['mass']-row['mass']-spent)<1e-7
+                else:
+                    assert last['mass']==row['mass']
                 # Short chords, with direction independently checked against velocity.
                 if dt>0:
                     assert sum((x-y)*z for x,y,z in zip(r,last['r'],last['v']))>0

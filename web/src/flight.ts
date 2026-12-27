@@ -1,4 +1,5 @@
 import './flight.css'
+import {orbitalGuide} from './guide'
 import {orbitalRadio} from './radio'
 import {cabinSystems} from './systems'
 import {Timeline} from './timeline'
@@ -89,6 +90,7 @@ async function start(){
   const replay=new Timeline(pilot,queue)
   const act=(name:Command,value=0)=>queue(()=>replay.active?Promise.resolve():pilot.act(name,value))
   const systems=cabinSystems(pilot,act)
+  const guide=orbitalGuide(pilot,act,mode=>setCamera(mode,{yaw:0,tilt:0,zoom:1}),systems.show,audio.toggle)
   const radio=orbitalRadio(pilot,act,notice,async()=>{
     let saved=''
     await queue(async()=>{
@@ -116,6 +118,7 @@ async function start(){
     }
     if(onTitle||beginning)return
     systems.refresh(!replay.active)
+    guide.refresh(!replay.active)
     if(replay.active){if(desk.visible())desk.leave()}
     else if(desk.sync(f))return
     radio.refresh(!replay.active)
@@ -231,6 +234,7 @@ async function start(){
       if(receiver!==listener){listener=receiver;audio.reset()}
       audio.send(inspecting||receiver===6?undefined:
         world.sound(pilot.state,replay.active?replay.rate:pilot.state.rate,receiver===1))
+      if(guide.open())text('#guideSound',$('#caption').textContent??'')
       if(receiver)text('#radioAudio',receiver===6?'Data link only · No voice channel':$('#caption').textContent??'')
     }
     if(inspecting)study?.draw(pilot.state,replay.active)
@@ -308,6 +312,7 @@ async function start(){
     paragraph('Gaganyaan · '+driver+' · '+world.backend+' · '+(low?'Low':'High'))
     paragraph('The clock keeps its current setting while this menu is open. Use Space to pause before opening it.')
     option('Return to flight',close)
+    if(pilot.state.steering.active&&pilot.state.role===1)option('Attitude and Earth sight · G',()=>{close();guide.show()})
     if(pilot.state.network.active)option('Orbital radio · T',()=>{close();radio.show()})
     option('Sound and captions · F7',mix)
     option('Save on this device',()=>queue(async()=>{
@@ -343,6 +348,7 @@ async function start(){
     open('About this flight')
     paragraph('A fictional three-person rehearsal based on ISRO’s Gaganyaan programme and the uncrewed G1 hardware example. Launch timing, steering, masses, winds, service fittings and interiors are reconstructed.')
     paragraph('On the crew arm use O to open the covers, F to enter and B to secure your belt. O closes the covers. X shows the seat or exterior, Q selects a crew member and Z cycles the two windows. The cabin layout and mechanisms are illustrative.')
+    paragraph('After orbit verification press G. Choose Window with the arrows and Enter. Power the experiment with E and hold the right window steady above sunlit ground. Z shows the spacecraft from outside. In Hold, R changes the trim axis and Q or W moves the target by five degrees. Drift leaves the module free to turn.')
     paragraph('After upper stage separation, T opens the radio. Select the next uplink with the arrow keys and request a report with Enter. K switches between ground and crew. Record a reply with Enter. If contact drops, the original sample waits for the next pass. Estimates use a clear horizon and omit future thrust. These are training procedures.')
     paragraph('K switches between your camera and the rehearsal control desk. As director, poll with P and authorize with Enter. Use E for vehicle, N for NO GO and R to review a newer sample. Switch back with D, repeat the poll and use H to release. F holds the graph for the arrow keys. This training station uses an assumed receiver, data delay and wind limit.')
     paragraph('Use I for live inspection. Select a stage or press A/D, then 1–5 to change view. W/S moves the plane, X/Y/Z snaps, F flips it and Shift + arrows tilts it. Press Q to choose a layer, G to filter it and I to return. The mission clock keeps its current setting.')
@@ -516,7 +522,7 @@ async function start(){
   camera.onchange=()=>{setCamera(camera.value as Choice);canvas.focus()}
   rate.onchange=()=>{act('rate',Number(rate.value));canvas.focus()}
   addEventListener('keydown',e=>{
-    if(systems.open()||radio.open())return
+    if(systems.open()||radio.open()||guide.open())return
     if(!onTitle&&!inspecting&&!drawer.open&&!desk.visible()&&!replay.active&&e.key==='F4'&&!e.repeat){
       e.preventDefault()
       systems.show()
@@ -562,6 +568,9 @@ async function start(){
          e.target instanceof HTMLButtonElement && (key==='enter'||key===' '))return
       if(desk.key(key))e.preventDefault()
       return
+    }
+    if(key==='g'&&pilot.state.steering.active&&!replay.active&&world.cameras.mode!=='map'){
+      e.preventDefault();guide.show();return
     }
     if(key==='i'){e.preventDefault();inspect();return}
     if(key==='escape'){e.preventDefault();confirmFault=false;menu();return}

@@ -13,6 +13,7 @@ void ASitaraHUD::DrawHUD()
     if (Mode->Title) {DrawTitle(*Mode);return;}
     if (Mode->Files && Mode->State) {DrawFiles(*Mode);return;}
     if (Mode->bSystems && Mode->State) {DrawSystems(*Mode);return;}
+    if (Mode->bGuide && !Mode->Replay && !Mode->Study && Mode->State) {DrawGuide(*Mode);return;}
     if (Mode->bRadio && !Mode->Replay && !Mode->Study && Mode->State) {DrawRadio(*Mode);return;}
     if (!Mode->bShowHud) return;
     if (Mode->Replay && !Mode->Study && !Mode->bMixOpen) {
@@ -234,6 +235,7 @@ void ASitaraHUD::DrawHUD()
             else Next=Data->GetBoolField(TEXT("checked"))?TEXT("Enter  Start count"):TEXT("Enter  Confirm ready");
         }
         else if (Phase==TEXT("countdown")) Next=Held?TEXT("H  Resume countdown"):TEXT("H  Hold count");
+        else if (Phase==TEXT("orbit")) Next=TEXT("G  Attitude and Earth sight     T  Radio     F4  Systems");
         else if (Phase==TEXT("scrub")) Next=TEXT("Scrubbed    /    Flight director cancelled this attempt");
         else Next=Phase==TEXT("failed")?Data->GetStringField(TEXT("cause")):TEXT("Flight instruments   /   Spherical altitude and inertial speed");
         if (ManualClearance && (Held || (Phase==TEXT("pad") && Data->GetBoolField(TEXT("checked")))))
@@ -322,7 +324,7 @@ void ASitaraHUD::DrawHUD()
     else if (Phase==TEXT("FAILED")) Next=Data->GetBoolField(TEXT("intersects"))?
         TEXT("Insertion failed. The orbit intersects Earth.    F6  Flight report"):
         Data->GetStringField(TEXT("cause"))+TEXT("     F6  Flight report");
-    else if (Phase!=TEXT("PAD")) Next=Phase==TEXT("ORBIT")?TEXT("Orbit verified     F6  Flight report"):TEXT("Automatic flight");
+    else if (Phase!=TEXT("PAD")) Next=Phase==TEXT("ORBIT")?TEXT("Orbit verified     G  Attitude     T  Radio     F4  Systems     F6  Report"):TEXT("Automatic flight");
     if (ManualClearance && (Hold || (Phase==TEXT("PAD") && Data->GetBoolField(TEXT("checked")))))
         Next=TEXT("K  Flight director must clear the count");
     if (Mode->FlightView()) Next=TEXT("Virtual mount    /    Y  Next lens     +/-  Zoom     Home  Reset     C  Return to crew");

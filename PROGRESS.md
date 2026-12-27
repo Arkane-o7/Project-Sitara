@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Right-window controls
+
+Q03, Q06, Q09, Q16, Q19, Q20, Q24, Q30 and Q40. Added attitude and Earth observation controls in both clients. Two isolated 42-state core traces verified a 70-tick difference in the onset of daylight in mission time, interrupted exposure, a recorded surface position, service fuel, restoration and loss of power. The instrument test, shared C++ grid checks, controller plan and TypeScript passed. Live input, builds, captures and the new 134-point demonstration are pending during quiet hours. [Verification](documentation/m2-guide.md).
+
 ## 2026-12-27 · M2 · Commanded turns and a right-window duty
 
 Q06, Q09, Q16, Q19, Q20, Q21, Q22, Q24, Q37 and Q40. Focused C++ tests measured pulsed RCS use, gravity-gradient sensitivity, control loss and acquisition. A separate command check passed role and power guards, a 9.95 s interrupted exposure, save and replay. The right-window ray and the daylight intersection at tick 248837 matched independent calculations. No live app was launched. Full native and WASM builds, long-coast refinement and presentation remain pending under local quiet hours. [Verification](documentation/m2-attitude.md).

@@ -136,6 +136,9 @@ void ASitaraMode::ReplaceFlight(si_session* Next) {
     LastPanelEvent=0;
     Budget=EndNotice=0;
     bDirected=bCatchingUp=bScrubPrompt=bShowRig=bMixOpen=false;
+    bGuide=false;
+    GuideRow=0;
+    GuideAxis=1;
     bSystems=bBreakerGuard=false;
     Feedback.Reset();
     bResetReceiver=bShowHud=true;

@@ -24,6 +24,9 @@ const labels:Record<string,string>={
   'call-queued':'Cabin report requested','call-cancelled':'Call cancelled','call-received':'Crew call received',
   'uplink-sent':'Request transmitted','call-missed':'Pass missed','readback-recorded':'Crew reply recorded',
   'readback-sent':'Crew reply sent','readback-received':'Ground received crew reply',
+  'attitude-mode':'New attitude target','attitude-trim':'Hold adjusted','attitude-locked':'Tracking target',
+  'attitude-lost':'Tracking lost','attitude-unpowered':'Jets idle · No power','attitude-empty':'Service tank empty',
+  'observation-lost':'Reading interrupted','earth-observed':'Earth position recorded',
   'orbit-certified':'Orbit verified','early-cutoff':'Early upper-stage cutoff','surface-intersection':'Orbit intersects Earth',
   'pitch-fault':'Instructor pitch bias armed','cutoff-armed':'Upper-stage cutoff scheduled','rate-requested':'Time rate set',paused:'World paused',resumed:'World running'
 }

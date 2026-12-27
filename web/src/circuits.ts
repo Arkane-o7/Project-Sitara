@@ -4,7 +4,7 @@ export const circuits=[
  [2,'Oxygen supply','Feeds oxygen from the available bottles.'],
  [8,'Cooling','Removes heat and moisture from the cabin.'],
  [16,'Radio','Powers the radio. A station must also be in range.'],
- [32,'Experiment','Connects a test load to the electrical bus.'],
+ [32,'Experiment','Powers the right-window sight experiment.'],
  [1,'Solar feed','Connects the solar panels to the bus.'],
  [128,'CM reserve','Selects the crew battery in place of the service battery.'],
  [64,'Main bus','Supplies instruments, life support and radio.']

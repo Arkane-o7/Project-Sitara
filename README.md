@@ -123,7 +123,7 @@ For [three days of crew and system checks](documentation/m2-habitat.md), run `py
 
 For the [communications and interrupted reply tests](documentation/m2-network.md), run `python3 tests/network.py build/native/pilot` and `python3 tests/radio_parity.py` after rebuilding both pilots. The command-line network exercise has its own flight recording identity. The [radio controls and test instructions](documentation/m2-radio-controls.md) are a development preview in source. The packaged systems build above predates the radio panel.
 
-For the [orbital pointing exercise](documentation/m2-attitude.md) in development, run `python3 tests/pointing.py build/native/pilot` after rebuilding. It checks a real launch, a delayed daylight opportunity, powered orientation, manual trim and a restored observation.
+For the [orbital pointing exercise](documentation/m2-attitude.md) in development, run `python3 tests/pointing.py build/native/pilot` after rebuilding. It checks a real launch, a delayed daylight opportunity, powered orientation, manual trim and a restored observation. The [right-window controls](documentation/m2-guide.md) are in source and await live checks.
 
 ## Build the original vehicle and pad
 

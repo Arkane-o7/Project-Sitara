@@ -36,7 +36,18 @@ export type Network={
   queued:string|null;sent:string|null;asked:string|null;due:string|null;fresh:boolean
   stations:GroundStation[];latest:RadioPacket|null;stored:RadioPacket|null;report:RadioPacket|null
 }
+export type SurfaceFix={hit:true;distance:number;latitude:number;longitude:number;sunDeg:number}
+export type Sight={angleDeg:number;rate:number;steady:boolean;daylight:boolean}&
+  (SurfaceFix|{hit:false;distance:null;latitude:null;longitude:null;sunDeg:null})
+export type Steering={
+  active:boolean;tidal:boolean;mode:'drift'|'hold'|'track'|'sun'|'window'|'retro'
+  selected:string|null;lockTick:string|null;locked:boolean;errorDeg:number|null;errorRate:number|null
+  correction:V3;target:Quat;torque:V3;jets:number;flow:number;spentKg:number
+  observationHold:number;angleLimit:number;rateLimit:number;sunLimit:number
+  exposure:number;observed:string|null;sight:Sight|null;fix:(SurfaceFix&Sight)|null
+}
 export interface Snapshot extends Rigid {
+  steering:Steering
   network:Network
   habitat:Habitat
   range:RangeData
@@ -70,7 +81,7 @@ export type Forecast={
 export type Reply={result:number;message:string;state:Snapshot;events:FlightEvent[];save?:string;forecast?:Forecast;forecastError?:string;replayEnd?:string}
 export const actions={
   board:1,ready:2,count:3,hold:4,release:5,scrub:6,pause:7,resume:8,rate:9,cutoff:10,role:11,crew:13,walk:14,use:15,hatch:16,belt:17,poll:18,report:19,pitch:20,circuit:21,acknowledge:22,
-  call:23,readback:24,cancelCall:25
+  call:23,readback:24,cancelCall:25,pointing:26,trim:27
 } as const
 export type Command=keyof typeof actions
 
@@ -107,7 +118,7 @@ export class Pilot {
       })
       const seek=/^(reset|restore|branch|seek|live)\b/.test(text) && !reply.result
       if(seek)this.events=[]
-      if(reply.state.schema!==1 || !Array.isArray(reply.state.network?.stations) || !Number.isInteger(reply.state.habitat?.switches) || !Number.isFinite(reply.state.habitat.co2Pa) || !Array.isArray(reply.state.range?.plot) || !Array.isArray(reply.state.soundPath) || reply.state.padWind?.length!==3 || !Number.isFinite(reply.state.padSound) || !Number.isFinite(reply.state.umbilical) || !Number.isFinite(reply.state.plug) || reply.state.frame!=='ECI-epoch' ||
+      if(reply.state.schema!==1 || typeof reply.state.steering?.active!=='boolean' || !Array.isArray(reply.state.network?.stations) || !Number.isInteger(reply.state.habitat?.switches) || !Number.isFinite(reply.state.habitat.co2Pa) || !Array.isArray(reply.state.range?.plot) || !Array.isArray(reply.state.soundPath) || reply.state.padWind?.length!==3 || !Number.isFinite(reply.state.padSound) || !Number.isFinite(reply.state.umbilical) || !Number.isFinite(reply.state.plug) || reply.state.frame!=='ECI-epoch' ||
          this.events.length+reply.events.length!==reply.state.events) throw Error('Incompatible flight data or missing event')
       this.state=reply.state
       const p=reply.forecast

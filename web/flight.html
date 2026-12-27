@@ -106,6 +106,7 @@
    <span class="kicker" id="task"></span>
    <div id="hint"></div>
    <button class="bright" id="primary"></button>
+   <button id="guideOpen" aria-keyshortcuts="G" aria-haspopup="dialog" hidden>Attitude · G</button>
    <button id="openCover" hidden>Open covers · O</button>
    <button id="walk" hidden>Walk the pad · V</button>
    <div id="steps" hidden>
@@ -282,6 +283,53 @@
   </section>
  </main>
  <div id="notice" role="status" hidden></div>
+ <dialog id="guide" aria-labelledby="guideTitle">
+  <div id="guideBar">
+   <h2 id="guideTitle">Attitude</h2>
+   <time id="guideTime"></time><span id="guideSpeed"></span>
+   <button id="guidePause" aria-keyshortcuts="Space"></button>
+   <select id="guideRate" aria-label="Requested time rate"></select>
+   <button id="guideCamera" aria-keyshortcuts="Z"></button>
+   <button id="guideBack" aria-keyshortcuts="G Escape">Close</button>
+  </div>
+  <div id="sightMark" aria-hidden="true" hidden></div>
+  <div id="guideBody">
+   <div id="guideJump">
+    <button id="goTargets">Targets</button>
+    <button id="goSight">Earth sight</button>
+   </div>
+   <section id="targets" aria-labelledby="guideTrack">
+    <h3 id="guideTrack" role="status"></h3>
+    <div id="guideError"></div>
+    <div id="guideOptions" role="group" aria-label="Attitude target"></div>
+    <p id="guideTip"></p>
+    <div id="guideTrim" role="group" aria-label="Adjust inertial hold">
+     <button id="guideMinus" aria-label="Rotate hold minus five degrees" aria-keyshortcuts="Q">−5°</button>
+     <button id="guideAxis" aria-keyshortcuts="R"></button>
+     <button id="guidePlus" aria-label="Rotate hold plus five degrees" aria-keyshortcuts="W">+5°</button>
+    </div>
+    <p id="guideKeys">Use Hold for trim. R changes axis. Q and W adjust by 5°.</p>
+    <div id="guidePower">
+     <span class="kicker">Service fuel</span>
+     <div id="guideFuel"></div>
+     <div id="guideJets"></div>
+    </div>
+   </section>
+   <section id="observation" aria-labelledby="sightName">
+    <h3 id="sightName">Right window</h3>
+    <div id="sightPosition"></div>
+    <div id="sightAngle"></div>
+    <div id="sightSun"></div>
+    <div id="sightStatus"><span id="sightStep" role="status"></span><span id="sightTime"></span></div>
+    <progress id="sightProgress" aria-label="Daylight observation" max="1" value="0"></progress>
+    <button id="guideScience" aria-keyshortcuts="E"></button>
+    <div id="sightRecord" role="status"></div>
+    <p id="sightNote"></p>
+   </section>
+  </div>
+  <div id="guideNotice" role="status" hidden></div>
+  <div id="guideSound" role="status"></div>
+ </dialog>
  <dialog id="radio" aria-labelledby="radioName">
   <div class="linkTop">
    <h2 id="radioName">Orbital radio</h2>

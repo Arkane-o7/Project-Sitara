@@ -63,6 +63,8 @@ public:
     FString SoundCaption;
     bool HasAudio() const;
     bool AtDesk() const;
+    bool bGuide=false;
+    int32 GuideRow=0, GuideAxis=1;
     bool bRadio=false;
     int32 RadioRoute=0;
     bool bSystems=false, bBreakerGuard=false;
@@ -104,6 +106,7 @@ private:
     bool bDeskProof=false;
     int64 DeskFork=-1;
     bool SystemsInput(APlayerController* PC);
+    bool GuideInput(APlayerController* PC);
     bool RadioInput(APlayerController* PC);
     bool DeskInput(APlayerController* PC);
     void ExerciseDesk();
@@ -219,6 +222,7 @@ class SITARA_API ASitaraHUD final : public AHUD
     GENERATED_BODY()
 public:
     virtual void DrawHUD() override;
+    void DrawGuide(ASitaraMode& Mode);
     void DrawRadio(ASitaraMode& Mode);
     void DrawSystems(ASitaraMode& Mode);
     void DrawDesk(ASitaraMode& Mode);

@@ -26,7 +26,7 @@ constexpr FBreaker Breakers[]={
     {sitara::OxygenDevice,TEXT("Oxygen supply"),TEXT("Feeds oxygen from the available bottles.")},
     {sitara::CoolingDevice,TEXT("Cooling"),TEXT("Removes heat and moisture from the cabin.")},
     {sitara::RadioDevice,TEXT("Radio"),TEXT("Powers the radio. A station must also be in range.")},
-    {sitara::ScienceDevice,TEXT("Experiment"),TEXT("Connects a test load to the electrical bus.")},
+    {sitara::ScienceDevice,TEXT("Experiment"),TEXT("Powers the right-window sight experiment.")},
     {sitara::ArrayDevice,TEXT("Solar feed"),TEXT("Connects the solar panels to the bus.")},
     {sitara::ReserveDevice,TEXT("CM reserve"),TEXT("Selects the crew battery in place of the service battery.")},
     {sitara::BusDevice,TEXT("Main bus"),TEXT("Supplies instruments, life support and radio.")}
@@ -65,7 +65,7 @@ FString ASitaraMode::SystemAlert() const {
 }
 
 bool ASitaraMode::SystemsInput(APlayerController* PC) {
-    if (Title || Files || bMixOpen || bRadio || Study || Globe || Replay || AtDesk() || bOnFoot || !State) return false;
+    if (Title || Files || bMixOpen || bRadio || bGuide || Study || Globe || Replay || AtDesk() || bOnFoot || !State) return false;
     const auto Hit=[PC](FKey K){return PC->WasInputKeyJustPressed(K);};
     if (!bSystems) {
         if (!(Hit(EKeys::F4) || Hit(EKeys::Gamepad_DPad_Down))) return false;

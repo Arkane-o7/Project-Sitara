@@ -39,7 +39,7 @@ def main():
     parser.add_argument("--camera-test",action="store_true",help="measure tracking on both sides of every release")
     parser.add_argument("--directed",action="store_true",help="use the optional camera director")
     parser.add_argument("--offscreen",action="store_true",help="render unattended tests without a desktop window or display present")
-    parser.add_argument("--demo",choices=("visit","manual","hold","arc","watch","systems","radio"),help="run a controller demonstration in isolation")
+    parser.add_argument("--demo",choices=("visit","manual","hold","arc","watch","systems","radio","attitude"),help="run a controller demonstration in isolation")
     parser.add_argument("--cadence",type=int,choices=(30,60,144),help="fixed input clock in Hz, independent of measured frame time")
     parser.add_argument("--measure",type=int,choices=(1,2,3),help="time a demonstration without requesting screenshots")
     parser.add_argument("--title-test",action="store_true",help="exercise title navigation, inspecting and resuming")
