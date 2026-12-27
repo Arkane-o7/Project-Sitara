@@ -16,6 +16,25 @@ AcousticSample AcousticSample::from(const Flight& f,const Readings& r) {
             engine.thrust,engine.totalFlow()};
 }
 
+// Retain at most 100 minutes of actual positions per body. Replay and
+// branch restore rebuild the same grids, independent of selected views.
+void Live::sampleTracks() {
+    const auto& f=flight;
+    if (f.grounded()) return;
+    const bool regular=(f.tick-f.launched)%ticks(20)==0;
+    if (!regular && (f.events.empty() || f.events.back().tick!=f.tick)) return;
+    const auto sample=[&](unsigned id,Vec3 p) {
+        auto& q=traces[id];
+        while (!q.empty() && q.front().tick<f.tick-ticks(6000)) q.pop_front();
+        q.push_back({f.tick,p});
+    };
+    if (regular) sample(0,f.primary.s.r);
+    for (unsigned i=0;i<Count;++i) {
+        const auto& b=f.detached[i];
+        if (b.released>=0 && b.landed<0 && (regular || b.released==f.tick)) sample(i+1,b.body.s.r);
+    }
+}
+
 void Live::sampleSound() {
     const Flight& f=flight;
     if (f.grounded()) return;
@@ -82,6 +101,14 @@ int Live::apply(const Command& c) {
         return SI_OK;
     }
     if (paused || f.terminal()) return SI_INTERLOCK;
+    if (c.action==SI_PITCH_FAULT) {
+        if (c.actor!=SI_INSTRUCTOR || c.target!=SI_RANGE) return SI_FORBIDDEN;
+        if (c.value==0 || std::abs(c.value)>8) return SI_INVALID;
+        if (f.phase!=Phase::Pad || f.options.pitchBias!=data::pitch_trim) return SI_INTERLOCK;
+        f.options.pitchBias+=c.value*rad;
+        f.mark("pitch-fault",0,c.value);
+        return SI_OK;
+    }
     if (c.action==SI_CUTOFF) {
         if (c.actor!=SI_INSTRUCTOR || c.target!=SI_UPPER) return SI_FORBIDDEN;
         if (c.value< data::core_start+data::core_span+data::upper_delay || c.value>1100) return SI_INVALID;
@@ -169,7 +196,7 @@ si_session::si_session(std::uint32_t seed,std::uint32_t runId,std::uint32_t bran
 int si_session::send(Command c) {
     if (!c.sequence || (!log.empty() && c.sequence<=log.back().sequence)) return SI_SEQUENCE;
     if (c.issued!=state.flight.tick || c.at>maxTick || !std::isfinite(c.value) ||
-        c.action<SI_BOARD || c.action>SI_VEHICLE_REPORT || c.action==SI_AUTHORITY ||
+        c.action<SI_BOARD || c.action>SI_PITCH_FAULT || c.action==SI_AUTHORITY ||
         c.target<SI_CAPSULE || c.target>SI_SERVICE || c.actor<SI_PILOT || c.actor>SI_INSTRUCTOR)
         return SI_INVALID;
     if (c.at<c.issued) return SI_PAST;
@@ -198,6 +225,7 @@ Tick si_session::advance(Tick limit,std::uint32_t stop) {
         const auto old=f.phase;
         f.step();
         state.sampleSound();
+        state.sampleTracks();
         if (f.phase==Phase::Pad) state.access.step(f);
         auto& queue=state.pending;
         while (!queue.empty() && queue.front().at==f.tick) {

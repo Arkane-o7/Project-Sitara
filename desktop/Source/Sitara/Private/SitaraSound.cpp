@@ -173,7 +173,7 @@ void ASitaraMode::UpdateAudio(const FVector& Eye,const FVector& Pad) {
         return;
     }
     FMemory::Memcpy(Frame.Levels,Levels,sizeof(Levels));
-    if (bMuted || Study || bShowRig) Frame.Levels[SI_BUS_MASTER]=0;
+    if (bMuted || Study || Globe || bShowRig) Frame.Levels[SI_BUS_MASTER]=0;
     if (Speaker && Speaker->Feed) {
         if (bSoundProof) {
             if (P[SI_E_TIME]<68.) S[SI_S_VENT]=0;
@@ -182,7 +182,7 @@ void ASitaraMode::UpdateAudio(const FVector& Eye,const FVector& Pad) {
         Speaker->Feed->Offer(Frame);
     }
     SoundCaption.Reset();
-    if (!bCaptions || Study || bShowRig) return;
+    if (!bCaptions || Study || Globe || bShowRig) return;
     if (S[SI_S_RATE]>1.) SoundCaption=TEXT("Time accelerated   /   Sound suspended");
     else if (S[SI_S_CABIN]) {
         const TCHAR* Events[]={TEXT(""),TEXT("Restraint clicks"),TEXT("Hatch latch moves"),

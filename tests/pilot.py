@@ -25,12 +25,17 @@ def send(line, status=0):
 
 try:
     snap=send('read')
+    send('forecast 99',5)
+    send('forecast 1',5)
+    send('cmd 0 1 1 3 20 7.7',6)
+    send('cmd 0 1 5 3 20 9',1)
     assert snap['state']['phase']=='pad' and snap['state']['tick']=='0'
     assert len(snap['state']['parts'])==7
     send('cmd 0 1 1 1 2 0',5)
     send('cmd 0 1 1 1 1 0')
     send('cmd 0 2 1 1 2 0')
     send('cmd 0 3 1 1 3 0')
+    send('cmd 0 4 5 3 20 7.7',5)
     send('cmd 0 4 1 4 9 500')
     at=send('advance 1500 2')
     assert at['state']['tick']=='1000' and at['state']['rate']==1

@@ -23,8 +23,11 @@ struct AcousticSample {
     double thrust,flow;
     static AcousticSample from(const Flight& f,const Readings& r);
 };
+struct TrackSample { Tick tick; Vec3 position; };
 struct Live {
     Flight flight;
+    std::array<std::deque<TrackSample>,Count+1> traces;
+    void sampleTracks();
     std::deque<AcousticSample> soundPath;
     void sampleSound();
     Access access;

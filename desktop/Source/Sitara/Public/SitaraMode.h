@@ -17,6 +17,7 @@ class USitaraSound;
 struct si_session;
 struct FSitaraStudy;
 struct FSitaraPlume;
+struct FSitaraMap;
 class FJsonObject;
 
 UCLASS()
@@ -43,6 +44,7 @@ public:
     bool DetachedReadings(double& Height,double& Speed,double& Range,double& Rate) const;
     bool TrackEnded() const { return FPlatformTime::Seconds()<EndNotice; }
     TSharedPtr<FSitaraStudy> Study;
+    TSharedPtr<FSitaraMap> Globe;
     bool InStudy() const;
     bool bMuted=false, bCaptions=true, bMixOpen=false;
     int32 MixRow=0;
@@ -118,6 +120,10 @@ private:
     double Pitch = -5;
     int32 View = 0;
     bool bTrackProof=false;
+    bool bMapProof=false;
+    bool MapInput(APlayerController* PC,float Seconds);
+    void MapCamera(const FQuat& SiteInv,const FVector& Center,FVector& Eye,FVector& Aim,FVector& Horizon,double& Fov);
+    void ExerciseMap();
     double EndNotice=0.;
     double FlightZoom=1.;
     void FlightCamera(FVector& Eye,FVector& Aim,FVector& Horizon,double& Fov);
@@ -154,4 +160,5 @@ class SITARA_API ASitaraHUD final : public AHUD
 public:
     virtual void DrawHUD() override;
     void DrawDesk(ASitaraMode& Mode);
+    void DrawMap(ASitaraMode& Mode);
 };

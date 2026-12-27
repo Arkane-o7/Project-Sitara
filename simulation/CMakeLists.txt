@@ -15,7 +15,7 @@ add_custom_command(OUTPUT "${pack}" VERBATIM
   DEPENDS "${kit}/tools/scenario.py" "${kit}/research/sources.json"
     "${inputs}/reference.json" "${inputs}/vehicle.json" "${inputs}/propulsion.json"
     "${inputs}/mission.json" "${inputs}/environment.json")
-add_library(sitara STATIC src/orbit.cpp src/mechanics.cpp src/air.cpp src/flight.cpp
+add_library(sitara STATIC src/orbit.cpp src/mechanics.cpp src/air.cpp src/flight.cpp src/forecast.cpp
   src/session.cpp src/control.cpp src/recorder.cpp src/serialization.cpp src/api.cpp src/access.cpp src/section.cpp src/plume.cpp src/acoustics.cpp src/mixer.cpp "${pack}")
 target_include_directories(sitara PUBLIC include "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_compile_features(sitara PUBLIC cxx_std_20)
@@ -97,6 +97,10 @@ if(BUILD_TESTING)
   add_executable(plumes tests/plume.cpp)
   target_link_libraries(plumes PRIVATE sitara)
   add_test(NAME plumes COMMAND plumes)
+  add_executable(forecast tests/forecast.cpp)
+  target_link_libraries(forecast PRIVATE sitara)
+  add_test(NAME forecast COMMAND forecast)
+  add_test(NAME forecast_api COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/forecast.py" $<TARGET_FILE:pilot>)
   add_executable(ground tests/ground.cpp)
   target_link_libraries(ground PRIVATE sitara)
   add_test(NAME ground COMMAND ground)

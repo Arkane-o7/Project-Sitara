@@ -83,6 +83,7 @@ void ASitaraMode::StartPlay()
     PC->SetInputMode(FInputModeGameOnly());
     bLow=FParse::Param(FCommandLine::Get(),TEXT("SitaraLow"));
     bStudyProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraInspectTest"));
+    bMapProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraMapTest"));
     bTrackProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraTrackTest"));
     bDeskProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraControlTest"));
     bSoundProof=FParse::Param(FCommandLine::Get(),TEXT("SitaraSoundTest"));
@@ -170,7 +171,7 @@ void ASitaraMode::Sync()
 bool ASitaraMode::Issue(uint32 Action,double Value)
 {
     if (!Session || !State) return false;
-    const bool Fault=Action==SI_CUTOFF;
+    const bool Fault=Action==SI_CUTOFF || Action==SI_PITCH_FAULT;
     const bool Clock=Action==SI_RATE || Action==SI_PAUSE || Action==SI_RESUME;
     const bool Local=Action==SI_WALK || Action==SI_USE;
     const bool Range=Action==SI_ROLE || Action==SI_HOLD || Action==SI_RELEASE || Action==SI_COUNT ||
@@ -178,7 +179,7 @@ bool ASitaraMode::Issue(uint32 Action,double Value)
     const uint32 Sender=static_cast<uint32>(State->GetNumberField(TEXT("role")));
     const auto Code=si_send(Session,si_tick(Session),
         static_cast<uint32>(State->GetNumberField(TEXT("sequence")))+1,
-        Fault?uint32(SI_INSTRUCTOR):Sender,Fault?SI_UPPER:(Clock?SI_CLOCK:(Local?SI_SERVICE:(Range?SI_RANGE:SI_CAPSULE))),Action,Value);
+        Fault?uint32(SI_INSTRUCTOR):Sender,Fault?(Action==SI_CUTOFF?SI_UPPER:SI_RANGE):(Clock?SI_CLOCK:(Local?SI_SERVICE:(Range?SI_RANGE:SI_CAPSULE))),Action,Value);
     Feedback=Code==SI_OK ? FString() : FString(UTF8_TO_TCHAR(si_message(Code)));
     Sync();
     if (Code==SI_INTERLOCK && Action==SI_ROLE && State->GetBoolField(TEXT("paused"))) Feedback=TEXT("Resume before changing station");
@@ -203,6 +204,7 @@ bool ASitaraMode::Issue(uint32 Action,double Value)
 void ASitaraMode::EndPlay(const EEndPlayReason::Type Reason)
 {
     Study.Reset();
+    Globe.Reset();
     Plume.Reset();
     if (Speaker) Speaker->Stop();
     si_close(Session);
@@ -349,6 +351,7 @@ void ASitaraMode::Present()
     const FVector Center=Cm(SiteInv.RotateVector(-Position));
     const FVector Sun=Cm(SiteInv.RotateVector(Vec(State,TEXT("sun")))).GetSafeNormal();
     if (bSurvey) SurveyCamera(ProbeFrame/40,Center,Sun,Pad,Eye,Aim,Horizon,Fov);
+    if (Globe && !Study) MapCamera(SiteInv,Center,Eye,Aim,Horizon,Fov);
     if (Study) Study->View(*this,Eye,Aim,Horizon,Fov);
     Environment(Eye,Pad,Center,Sun);
     Camera->GetCameraComponent()->SetFieldOfView(static_cast<float>(Fov));
@@ -362,12 +365,13 @@ void ASitaraMode::Input(float Seconds)
     auto* PC=GetWorld()->GetFirstPlayerController();
     if (!PC) return;
     if (MixInput(PC)) return;
-    if (!Study && DeskInput(PC)) return;
+    if (!Study && !Globe && DeskInput(PC)) return;
     if (PC->WasInputKeyJustPressed(EKeys::I) || PC->WasInputKeyJustPressed(EKeys::Gamepad_Special_Left)) {
         ToggleStudy();
         if (!Study) return;
     }
     if (Study) {Study->Input(*this,PC,Seconds); return;}
+    if (MapInput(PC,Seconds)) return;
     if (PC->WasInputKeyJustPressed(EKeys::R)) bShowRig=!bShowRig;
     if (PC->WasInputKeyJustPressed(EKeys::Tab)) bShowHud=!bShowHud;
     if (PC->WasInputKeyJustPressed(EKeys::C) || PC->WasInputKeyJustPressed(EKeys::Gamepad_RightShoulder)) {
@@ -444,6 +448,7 @@ void ASitaraMode::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     if (!Session || !State) return;
+    if (bMapProof) { ExerciseMap(); return; }
     if (bTrackProof) { ExerciseTrack(); return; }
     if (bSoundProof) { SoundProof(); return; }
     if (bLaunchProof) { LaunchProof(); return; }

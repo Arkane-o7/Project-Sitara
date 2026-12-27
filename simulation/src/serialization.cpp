@@ -1,5 +1,6 @@
 #include "session.hpp"
 #include "sitara/audio.h"
+#include "sitara/forecast.hpp"
 #include <charconv>
 #include <stdexcept>
 
@@ -83,6 +84,63 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
             s+='}';
         }
         s+=']';
+        return s;
+    }
+    if (section==SI_FORECAST) {
+        if (first>Count) return {};
+        const auto* track=first?&f.detached[first-1]:nullptr;
+        if (track && track->released<0) return {};
+        const bool ended=track && track->landed>=0;
+        const auto current=track?track->body.s:f.primary.s;
+        const auto plan=forecast(current,f.world(),f.options.j2,Ballistic::from(f,first),f.grounded()||ended);
+        const auto& e=plan.orbit;
+        s.reserve(81000);
+        s+='{';
+        j.tick("tick",f.tick);
+        j.put("events",f.events.size()); j.put("model",data::checksum);
+        j.put("target",track?partName[first-1]:"stack");
+        j.put("status",ended?"landed":f.grounded()?"restrained":plan.impact?"surface":
+              e.bound && e.period<=7200.?"period":"limit");
+        j.put("epoch",data::epoch+f.world());
+        j.put("j2",f.options.j2);
+        j.put("rotation",spin.z*f.world());
+        j.put("speed",current.v.length()); j.put("altitude",current.r.length()-data::radius);
+        j.optional("period",e.bound,e.period);
+        j.optional("inclination",e.planeDefined,e.inclination);
+        j.optional("perigee",e.planeDefined,e.periapsis);
+        j.optional("apogee",e.bound,e.apoapsis);
+        j.key("periDirection");
+        if (e.planeDefined && e.eccentricity>1.e-8)
+            j.value((current.v.cross(current.r.cross(current.v))/data::mu-current.r.unit()).unit());
+        else s+="null";
+        j.key("sites");s+='[';
+        for (unsigned i=0;i<sites.size();++i) {
+            if (i) s+=',';
+            s+='{';
+            j.put("name",sites[i].name); j.put("normal",sites[i].normal);
+            j.put("height",sites[i].height);
+            j.put("visible",!ended && horizon(i,current.r,f.world())>0);
+            s+='}';
+        }
+        s+=']';
+        j.key("windows");s+='[';
+        for (const auto& pass:plan.windows) {
+            if (s.back()!='[') s+=',';
+            s+='['; j.value(pass.station); s+=','; j.value(pass.begin); s+=','; j.value(pass.end); s+=']';
+        }
+        s+=']';
+        auto point=[&](double offset,Vec3 p,Vec3 foot) {
+            if (s.back()!='[') s+=',';
+            j.value(offset);
+            for (double n:{p.x,p.y,p.z,foot.x,foot.y,foot.z}) { s+=','; j.value(n); }
+        };
+        j.key("history");s+='[';
+        for (const auto& v:state.traces[first]) if (v.tick<f.tick && f.tick-v.tick<=ticks(6000))
+            point(seconds(v.tick-f.tick),v.position,fixedAt(v.position,seconds(v.tick)).unit()*data::radius);
+        s+=']';
+        j.key("path");s+='[';
+        if (!ended) for (const auto& v:plan.path) point(v.offset,v.s.r,v.ground);
+        s+="]}";
         return s;
     }
     if (section!=SI_SNAPSHOT) return {};
@@ -207,6 +265,8 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         break;
     }
     j.put("soundCue",cue); j.put("soundTime",contact);
+    j.put("pitchFaultDeg",(f.options.pitchBias-data::pitch_trim)/rad);
+    j.optional("cutoffAt",f.options.earlyCutoff>=0,f.options.earlyCutoff);
     j.put("windSetting",f.options.wind);
     j.put("airSetting",f.options.atmosphere);
     // Compact, bounded knots: ticks from release, centimetres ENU, newtons,

@@ -1,5 +1,6 @@
 #include "control.hpp"
 #include "sitara/api.h"
+#include "sitara/forecast.hpp"
 
 namespace sitara {
 namespace {
@@ -39,9 +40,8 @@ void Control::acquire(const Flight& f,const Access& a) {
     // An illustrative local receiver west of the tower. Ground servicing
     // uses a wired path. In flight the local tangent masks the far side.
     const auto site=launchFrame(f.world());
-    const Vec3 station=(site.up*data::radius-site.east*4100.-site.north*850.).unit();
-    const Vec3 toVehicle=f.primary.s.r-station*(data::radius+8.);
-    contact=f.grounded() || toVehicle.dot(station)>0.;
+    const Vec3 toVehicle=fixedAt(f.primary.s.r,f.world())-sites[0].normal*(data::radius+sites[0].height);
+    contact=f.grounded() || toVehicle.dot(sites[0].normal)>0.;
     if (!contact) return;
     constexpr double light=299792458.;
     const auto delivery=f.tick+static_cast<Tick>(std::ceil((.20+toVehicle.length()/light)*hz));

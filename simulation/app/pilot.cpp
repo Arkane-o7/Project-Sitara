@@ -41,8 +41,8 @@ struct Tokens {
 
 struct Pilot {
     Handle active;
-    std::uint32_t cursor{};
-    std::string output;
+    std::uint32_t cursor{}, body{};
+    std::string output, prediction;
     Pilot() { reset(sitara::data::seed,1); }
     int reset(std::uint32_t seed,std::uint32_t run) {
         Handle next(si_open(SI_ABI,sitara::data::scenario,sitara::data::revision,
@@ -65,6 +65,10 @@ struct Pilot {
         auto* s=active.get();
         int64_t tick;
         uint32_t id;
+        if (verb=="forecast" && args.parse(body)) {
+            prediction=read(SI_FORECAST,body);
+            return prediction.empty()?SI_INTERLOCK:SI_OK;
+        }
         if (verb=="advance" && args.parse(tick,id))
             return si_advance(s,tick,id)<0 ? SI_INVALID : SI_OK;
         if (verb=="branch" && args.parse(tick,id)) {
@@ -86,8 +90,9 @@ struct Pilot {
         return SI_INVALID;
     }
     std::string read(std::uint32_t section,std::uint32_t first=0) {
-        std::string data(8192,'\0');
+        std::string data(section==SI_FORECAST?100000:8192,'\0');
         auto n=si_read(active.get(),section,first,data.data(),data.size());
+        if (!n && section==SI_FORECAST) return {};
         if (!n) throw std::runtime_error("read");
         if (n>data.size()) {
             data.resize(n);
@@ -104,6 +109,7 @@ struct Pilot {
         output="{\"result\":"+std::to_string(result)+",\"message\":\""+si_message(result)+
                "\",\"state\":"+state+",\"events\":"+events;
         if (line=="save") output+=",\"save\":\""+read(SI_SAVE)+"\"";
+        if (result==SI_OK && line.starts_with("forecast ")) output+=",\"forecast\":"+prediction;
         if (line=="log") output+=",\"commands\":"+read(SI_COMMANDS);
         output+='}';
         // The JSON snapshot includes the event count. Obtain the next cursor

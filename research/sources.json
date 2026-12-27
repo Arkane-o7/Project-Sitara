@@ -835,5 +835,50 @@
     "supports": "S200 forward bolt, aft links and bearing assembly. Fig 3.22 illustrates the bearing pair.",
     "limit": "Component identification. Does not establish the dimensions or release impulse of HS200.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P08",
+    "publisher": "NASA JPL NAIF",
+    "title": "Osculating elements from a state vector",
+    "url": "https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/cspice/oscelt_c.html",
+    "supports": "Inertial state, conic elements and degenerate cases.",
+    "limit": "Use independent numerical propagation for Sitara. A singular direction cannot locate an apsis.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P09",
+    "publisher": "ESA",
+    "title": "Kourou station",
+    "url": "https://www.esa.int/articles/about-us/directorates/operations/esa-ground-stations/kourou-station",
+    "supports": "Published coordinates of the Kourou 93 15 m antenna.",
+    "limit": "Map angles on the simulation sphere. Do not treat ellipsoidal height as a local terrain measurement.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G55",
+    "publisher": "ISRO",
+    "title": "Telemetry, Tracking and Command Network",
+    "url": "https://www.isro.gov.in/ISRO_EN/ISTRAC.html",
+    "supports": "ISTRAC network includes Sriharikota.",
+    "limit": "The local receiver in the launch simulation is illustrative.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G56",
+    "publisher": "ESA",
+    "title": "Support for Indian human spaceflight missions",
+    "url": "https://www.esa.int/Enabling_Support/Operations/ESA_to_support_Indian_human_spaceflight_missions",
+    "supports": "Gaganyaan ground coordination and planned Kourou support for a first mission.",
+    "limit": "December 2024 plan only. No guarantee of availability or assignment for this crewed rehearsal.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G57",
+    "publisher": "ISRO",
+    "title": "ESA technical implementing plan",
+    "url": "https://www.isro.gov.in/ISRO_EN/ISRO_ESA_GaganyaanMissions.html",
+    "supports": "Ground tracking support agreement dated 4 December 2024.",
+    "limit": "No precise pass or link schedules.",
+    "reviewed": "2026-12-27"
   }
 ]

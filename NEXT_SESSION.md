@@ -6,4 +6,4 @@ Run `python3 tools/desktop.py` for the Mac game. Run `npm --prefix web run previ
 
 ## Now
 
-M1 G. Add an independently checked coast prediction, surface stop and rotating ground track to the live core. Integrate the map, datums and one-revolution save and restore checks on desktop and browser. Then H replay, title, failure review and all four end-to-end demonstrations See [verification](documentation/m1-ejection.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+M1 G. Connect the new SI_FORECAST data to the browser map. The pending `web/test/orbit.mjs` fails at the missing 4 shortcut. Compare selection, preview, contact, orbit and restore at 1280 and phone sizes. Then finish H user saves, timeline, title and failure review. Check all four demonstrations. See [verification](documentation/m1-map.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.

@@ -49,6 +49,7 @@ void ASitaraHUD::DrawHUD()
              TEXT("Mission continues    /    Space to pause"),Amber);
         return;
     }
+    if (Data && Mode->Globe && !Mode->Study) {DrawMap(*Mode);return;}
     if (Data && Mode->AtDesk()) {DrawDesk(*Mode);return;}
     if (!Mode->Study && !Mode->bShowRig && Data) {
         const bool Muted=Mode->bMuted || Mode->Levels[0]==0.;
@@ -286,6 +287,6 @@ void ASitaraHUD::DrawHUD()
     const bool Error=!Mode->Feedback.IsEmpty();
     Text(Canvas->SizeY/Scale-80,Error?Mode->Feedback:Next,Error?Amber:White,1.18f);
     Text(Canvas->SizeY/Scale-49,Time<=60.?
-        TEXT("Space  Pause     1 2 3  Rate     C  View     Y  Flight     G  Arms     J  Table     X  Cockpit     I  Inspect     R  Rig     Tab  HUD"):
-        TEXT("Space  Pause     1 2 3  Rate     C  Camera     Y  Flight views     X  Cockpit     I  Inspect     R  Rig     Tab  HUD"),White);
+        TEXT("Space  Pause     1 2 3  Rate     C  View     Y  Flight     G  Arms     J  Table     X  Cockpit     I  Inspect     L  Map     Tab  HUD"):
+        TEXT("Space  Pause     1 2 3  Rate     C  Camera     Y  Flight views     X  Cockpit     I  Inspect     L  Map     Tab  HUD"),White);
 }

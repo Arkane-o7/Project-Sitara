@@ -97,7 +97,7 @@ bool ASitaraMode::LoadPlume()
 void ASitaraMode::UpdatePlume(const FVector& Eye,const FVector& Pad,const FQuat& Attitude)
 {
     if(!Plume)return;
-    if(bShowRig || Study || (bInCabin && !AtDesk())) {
+    if(bShowRig || Study || Globe || (bInCabin && !AtDesk())) {
         Vapour->SetVisibility(false);
         ExhaustLight->SetVisibility(false);
         for(auto& Jet:EjectionLights) Jet->SetVisibility(false);
