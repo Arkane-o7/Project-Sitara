@@ -1,7 +1,7 @@
 {
   "id": "vehicle",
   "schema": 1,
-  "revision": 8,
+  "revision": 9,
   "reviewed": "2026-12-27",
   "applies": "gaganyaan.rehearsal.01",
   "parts": [
@@ -14,7 +14,7 @@
     "ES"
   ],
   "fields": {
-    "dry": {"value":[26360,26360,9600,4600,1800,4950,12500],"unit":"kg","range":[900,40000],"basis":"estimated","sources":["G04","G05","G12","G22","H03","H13"],"note":"Uses the upper inert mass case from H13 p. 3 for the escape installation and retains G04 total mass. Residual booster tare is uncertain. See research/escape.md."},
+    "dry": {"value":[26360,26360,9600,4600,1800,4950,12550],"unit":"kg","range":[900,40000],"basis":"estimated","sources":["G04","G05","G12","G22","H03","H13"],"note":"H13 high inert case plus 50 kg residual allocation after pitch impulse sensitivity. Preserve G04 stack headline. Booster tare and modern masses remain estimates."},
     "stations": {"value":[12,12,12.4,28.1,35.5,37.954,42],"unit":"m","range":[0,53],"basis":"estimated","sources":["G04","G16","G30","G84"],"note":"Estimated mass centres above the assembly datum. CM from uniform sealed hull volume plus packed parachutes and cover first moments. See research/recovery.md for sensitivity. Other components from v3 GLB envelopes."},
     "offsets": {"value":[-3.92,3.92,0,0,0,0,0],"unit":"m","range":[-5,5],"basis":"estimated","sources":["G15","G16"],"note":"Approximate centre lines in x from v3 assembly."},
     "radii": {"value":[1.6,1.6,2,2,2,1.75,2.22],"unit":"m","range":[0.5,3],"basis":"estimated","sources":["G12","G13","G15","G30","H13","G58"],"note":"Uniform inertial cylinders. 3.50 m CM and 4.44 m estimated shroud. The projected area includes additional folded hardware."},
@@ -28,6 +28,6 @@
     "ejection_angles": {"value":[21.5,7,1],"unit":"deg","range":[0,30],"basis":"illustrative","sources":["G53","G38","G17"],"note":"Nozzle group tilt inward from body +y, fan half-angle and axial elevation. Absolute clocking unknown."},
     "ejection_spacing": {"value":0.33,"unit":"m","range":[0.26,0.45],"basis":"estimated","sources":["G38","G17"],"note":"Lateral exit pitch within a triplet from plume separation in two camera views."},
     "gap_speed": {"value":2.5,"unit":"m/s","range":[0,6],"basis":"estimated","sources":["G17"],"note":"Non-booster joints only. A short separation impulse represented by a relative speed. Test from zero to double."},
-    "escape_load": {"value":4000,"unit":"kg","range":[1800,5500],"basis":"estimated","sources":["H13","H03","G59"],"note":"LEM, four HEMs, CJM and estimated pitch loads. Qualification values combined for the rehearsal, different from TV-D1."}
+    "escape_load": {"value":3950,"unit":"kg","range":[1800,5500],"basis":"estimated","sources":["H13","H03","G59"],"note":"H13 qualification subtotal 3935 kg plus 15 kg for two illustrative pitch units."}
   }
 }

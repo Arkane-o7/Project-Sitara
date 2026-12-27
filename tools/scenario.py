@@ -21,7 +21,9 @@ CONFIG = {
         'lem_ground':'N', 'lem_span':'s', 'hem_angle':'deg',
         'escape_span':('s',2), 'escape_loss':('1',2),
         'pitch_charge':('kg',2), 'pitch_times_es':('s',2), 'pitch_isp':'s',
-        'grid_span':'s'},
+        'grid_span':'s', 'escape_aero':('1',4), 'escape_lever':('m',2),
+        'escape_clocks':('s',2), 'escape_q':('Pa',3), 'escape_alpha':'deg',
+        'escape_geometry':('m',2), 'pad_wind':'m/s', 'pad_ship':('m',2)},
     'propulsion': {
         'booster_load': 'kg', 'booster_span': 's', 'booster_isp': 's', 'booster_loss': 's',
         'core_load': 'kg', 'core_span': 's', 'core_thrust': 'N', 'upper_load': 'kg',
@@ -193,6 +195,13 @@ def resolve(root):
     require(out['escape_peak'][0] > out['lem_ground'], 'escape.lem_ground', 'must be below vacuum peak')
     require(out['escape_disk'] >= out['radii'][6], 'escape.escape_disk', 'smaller than shroud')
     require(sum(out['pitch_times_es']) < out['lem_span'], 'escape.pitch_times_es', 'outside main burn')
+    require(out['escape_clocks'][0] > 1.88*out['lem_span'], 'escape.escape_clocks', 'motor still active')
+    require(out['escape_q'][1] < out['escape_q'][0] < out['escape_q'][2],
+            'escape.escape_q', 'invalid pressure envelope')
+    require(out['escape_geometry'][0] < out['escape_geometry'][1],
+            'escape.escape_geometry', 'wake ends before clearance')
+    require(out['escape_lever'][1] > out['stations'][6],
+            'escape.escape_lever', 'pitch motor below centre')
     schedule = [out['countdown']] + out['disconnects']
     require(all(a > b for a, b in zip(schedule, schedule[1:])) and
             all(v*20 == round(v*20) for v in schedule),

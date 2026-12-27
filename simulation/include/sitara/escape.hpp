@@ -1,5 +1,6 @@
 #pragma once
 #include "mechanics.hpp"
+#include "tick.hpp"
 
 namespace sitara {
 // H13 gives individual test-motor charges and vacuum peaks. Forces for
@@ -15,4 +16,25 @@ struct MotorSample {
 
 MotorSample pulse(EscapeMotor motor,double age,double pressureRatio);
 double actionTime(EscapeMotor motor);
+
+// One vehicle continues to carry the crew. On the pad the lower assembly
+// stays restrained and every socket follows Earth's rotation.
+struct Escape {
+    bool drill{};
+    double beforeWind{};
+    Tick fired{-1},departed{-1},moduleFree{-1},clear{-1},peak{-1};
+    double deckTime{},wingMargin{1.},crewMargin{1.};
+    double peakHeight{},peakLateral{},opening{},separationQ{},alpha{};
+    bool active() const {return fired>=0;}
+    double grids(Tick now) const;
+};
+
+struct EscapeLoads {
+    Vec3 force{},torque{}; // inertial N and local Nm
+    Vec3 thrust{};         // local N
+    double flow{};         // kg/s for the complete active group
+};
+EscapeLoads pullAway(Rigid vehicle,Mass mass,double time,double age,double step,double wind,
+                     double density,double dragScale,double thrustScale);
+
 } // namespace sitara

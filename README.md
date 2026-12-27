@@ -133,6 +133,8 @@ The build also validates [mission data and mechanics](documentation/m0-mechanics
 
 ## Fly the headless rehearsal
 
+For the [pad escape trace](documentation/m2-pad-escape.md), run `build/native/pad_escape` or save the 20 Hz samples with `build/native/escape_run > artifacts/escape.csv`. Use `--east 0` for still air and an inland impact. Run `python3 tests/escape_run.py build/native/escape_run` to compare wind, density, hold and step changes. These commands use the flight core from the build above.
+
 After the native build, run `python3 tests/ascent.py build/native/ascent artifacts/flight`. Inspect `nominal.csv` and `nominal.log` there, or run `build/native/ascent --hold --interval 30`. Use `--cutoff 550` to demonstrate a shortfall. Time and mission elapsed time are seconds, vectors are inertial SI, pitch and inclination are degrees and apsides are metres above the spherical datum. See [flight and sensitivity results](documentation/m1-ascent.md).
 
 To run the [three-day command flight](documentation/m2-flight-agreement.md) from boarding to crew recovery use `python3 tests/mission.py --native build/native/pilot --restore orbit entry afloat recovered --output artifacts/verified-flight`. Add `--wasm build/wasm/pilot.mjs` for the second core and exact comparison. For an early manual return add `--exercise` and use a separate output folder. These are command-line tests. The [flight math](simulation/vendor/musl/README.md) update changes the development recording identifier. Keep older recordings with their matching build.

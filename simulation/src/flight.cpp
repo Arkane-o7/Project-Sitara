@@ -49,6 +49,8 @@ const char* name(Phase p) {
         case Phase::Pad: return "pad";
         case Phase::Count: return "countdown";
         case Phase::Ascent: return "ascent";
+        case Phase::Escape: return "escape";
+        case Phase::Reorient: return "reorient";
         case Phase::Transfer: return "transfer";
         case Phase::Circularize: return "circularizing";
         case Phase::Qualify: return "qualifying";
@@ -209,6 +211,18 @@ Readings Flight::read() const {
         drag(r.air,r.relative,areaFor(attached,r.mach)*options.dragScale);
     r.proper=grounded() ? (spin.cross(s.v)-attraction(s.r,options.j2)).length()
                         : (thrust+d).length()/r.mass.kg;
+    if(phase==Phase::Escape) {
+        const auto force=pullAway(primary,r.mass,world(),seconds(tick-escape.fired),0.,
+                                  options.wind,options.atmosphere,options.dragScale,options.thrustScale);
+        r.engine.outflow[ES]=force.flow;
+        r.engine.thrust=force.thrust.length();
+        r.engine.firing=r.engine.thrust>0.?bit(ES):0.;
+        r.proper=escape.departed<0 ? (spin.cross(s.v)-attraction(s.r,options.j2)).length()
+                                   : force.force.length()/r.mass.kg;
+    } else if(phase==Phase::Reorient) {
+        const auto load=entryLoad(r.air,r.relative,primary.att.q,options.dragScale);
+        r.proper=load.force.length()*wakeExposure()/r.mass.kg;
+    }
     if(sea.active() && !sea.solved) r.proper=sea.approachLoad;
     r.radial=s.v.dot(s.r.unit());
     r.elevation=scalar::asin(std::clamp(primary.att.q.apply(Z).dot(s.r.unit()),-1.,1.));
@@ -372,7 +386,7 @@ void Flight::release(unsigned parts,const char* reason) {
 }
 
 double Flight::jetFlow(unsigned part) const {
-    if (part>HS2 || detached[part].released<0 || detached[part].landed>=0) return 0;
+    if (part>HS2 || restrained(part) || detached[part].released<0 || detached[part].landed>=0) return 0;
     return ejectionRate(seconds(tick-detached[part].released));
 }
 
@@ -384,7 +398,9 @@ MotorSample Flight::jettison() const {
 }
 
 void Flight::advanceTracks() {
+    if(escape.active()) keepLower(world()+dt);
     for (unsigned i=0;i<Count;++i) {
+        if(restrained(i)) continue;
         auto& tr=detached[i];
         if (tr.released<0 || tr.landed>=0) continue;
         auto& b=tr.body;
@@ -562,7 +578,7 @@ void Flight::advanceHabitat() {
     const auto prior=habitat.warnings, priorSleep=habitat.asleep;
     const bool lit=habitat.light>=.5;
     const double opening=habitat.deployed;
-    const bool deploy=detached[CY].released>=0 && detached[CY].released<tick;
+    const bool deploy=!escape.active() && detached[CY].released>=0 && detached[CY].released<tick;
     const auto sun=solar(world()-.5*dt);
     const auto& s=primary.s;
     const bool external=grounded() && umbilical<1;
@@ -611,6 +627,10 @@ void Flight::step() {
         }
         return;
     }
+    if (separating()) {
+        escapeStep();
+        return;
+    }
     if (phase==Phase::Deboost && !checkDeboost()) return;
     if (phase==Phase::Afloat || phase==Phase::Secured || phase==Phase::Deck) {
         advanceTracks();
@@ -642,7 +662,7 @@ void Flight::step() {
         advanceHabitat();
         return;
     }
-    if (plug<1) {
+    if (plug<1 && !escape.active()) {
         plug=stroke(tick-launched,ticks(data::rocker_return));
         if (plug==1) mark("plug-parked",boosters);
     }

@@ -17,7 +17,7 @@
 namespace sitara {
 
 enum class Phase { Pad, Count, Ascent, Transfer, Circularize, Qualify, Orbit, Failed, Scrub, Deboost, Return, Approach, Entry,
-                   Cover, Drogue, Extraction, Descent, Afloat, Secured, Deck, Recovered };
+                   Cover, Drogue, Extraction, Descent, Afloat, Secured, Deck, Recovered, Escape, Reorient };
 const char* name(Phase p);
 
 struct Event {
@@ -123,6 +123,7 @@ struct Flight {
     Recovery rescue;
     Well well;
     Egress egress;
+    Escape escape;
     std::uint32_t seed{data::seed};
     Tick tick{}, remaining{ticks(data::countdown)}, launched{-1}, cutoff{-1}, quiet{-1};
     Phase phase{Phase::Pad};
@@ -148,6 +149,11 @@ struct Flight {
     bool ready();
     bool start();
     bool hold(bool on);
+    bool escapeDrill(bool on);
+    bool canEscape() const;
+    bool startEscape();
+    bool separating() const {return phase==Phase::Escape || phase==Phase::Reorient;}
+    bool restrained(unsigned part) const {return escape.active() && part<=SM;}
     bool scrub();
     void step();
     void switchDevice(Device circuit,bool on);
@@ -246,6 +252,10 @@ private:
     void coast(const char* reason);
     void reportWarnings(unsigned before);
     void advanceFree(double t,double step);
+    void escapeStep();
+    void keepLower(double time);
+    double wakeExposure() const;
+    void checkEscape();
     void advanceTracks();
     void release(unsigned parts,const char* reason);
     void evaluate(const Vec3& prior);

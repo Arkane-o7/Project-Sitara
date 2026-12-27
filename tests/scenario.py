@@ -26,6 +26,10 @@ with tempfile.TemporaryDirectory() as directory:
     for name, key, field, bad, expected in [
             ('vehicle', 'escape_load', 'value', 2100, 'reserve must cover'),
             ('escape', 'escape_disk', 'value', 2.1, 'smaller than shroud'),
+            ('escape', 'escape_q', 'value', [3000,3500,13000], 'invalid pressure envelope'),
+            ('escape', 'escape_clocks', 'value', [4,9], 'motor still active'),
+            ('escape', 'escape_geometry', 'value', [9,8], 'wake ends before clearance'),
+            ('escape', 'escape_lever', 'value', [1.5,36], 'pitch motor below centre'),
             ('escape', 'lem_ground', 'value', 900000, 'must be below vacuum peak'),
             ('escape', 'pitch_times_es', 'value', [3,3], 'outside main burn'),
             ('propulsion', 'booster_load', 'unit', 'tonnes', 'unit'),

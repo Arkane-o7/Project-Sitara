@@ -17,7 +17,7 @@ int main() {
     // itself flew without the additional low-altitude group.
     const auto escape=aggregate(pack,bit(CM)|bit(ES));
     CHECK(pack[ES]>=2098.+4*271.+753.);
-    CHECK(escape.kg==21500. && pack[ES]==4000. && data::radii[ES]==2.22);
+    CHECK(escape.kg==21500. && pack[ES]==3950. && data::radii[ES]==2.22);
     auto fired=pack;
     fired[ES]=0;
     const auto empty=aggregate(fired,bit(CM)|bit(ES));

@@ -251,6 +251,9 @@ def upper(detail):
     # Estimated annular load path to the 1.548 m SM mounting ring.
     # The centre stays open around the five inset service bells.
     p.band("alloy",33.95,1.967,.05,depth=.61,layer="adapter")
+    # Inferred interface at the cylinder seam. The smaller annulus stays
+    # with the carrier so it never has to pass over the stowed arrays.
+    p.lathe("ceramic",[(34,2),(34.44,2.22),(34.44,2.16),(34,1.93)],layer="collar")
     for i in range(12):
         a=i*tau/12
         p.beam("steel",polar(a,1.94,33.717),polar(a,1.43,33.935),.045,layer="adapter")

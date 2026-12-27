@@ -1,4 +1,5 @@
 #include "sitara/escape.hpp"
+#include "sitara/scalar.hpp"
 
 namespace sitara {
 namespace {
@@ -68,5 +69,65 @@ MotorSample pulse(EscapeMotor m,double age,double pressureRatio) {
     }
     const unsigned i=m==EscapeMotor::High?1:2;
     return shortCurve.sample(age,span,data::escape_charge[i],peak[i]*(1.-data::escape_loss[i-1]*p));
+}
+
+namespace {
+// Hydraulic end stops, no angular speed jump at either end.
+double gridStroke(double age) {
+    const double u=std::clamp(age/data::grid_span,0.,1.);
+    return u*u*(3.-2.*u);
+}
+}
+double Escape::grids(Tick now) const {
+    return active()?gridStroke(seconds(now-fired)):0.;
+}
+
+EscapeLoads pullAway(Rigid vehicle,Mass mass,double time,double age,double step,double wind,
+                     double density,double dragScale,double thrustScale) {
+    const auto& s=vehicle.s;
+    const auto& a=vehicle.att;
+    const auto air=atmosphere(s.r.length()-data::radius,density);
+    const auto ratio=air.pressure/101325.;
+    const auto sample=[&](EscapeMotor id,double delay) {
+        const double t=age-delay;
+        auto point=pulse(id,t,ratio);
+        if(step>0.) {
+            // Integrate across ignition and slope changes, including the tail.
+            const auto first=pulse(id,t-.5*step,ratio);
+            const auto last=pulse(id,t+.5*step,ratio);
+            point.flow=(last.spent-first.spent)/step;
+            point.force=point.exhaust*point.flow;
+        }
+        return point;
+    };
+    const auto lowMotor=sample(EscapeMotor::Low,0.);
+    const auto high=sample(EscapeMotor::High,0.);
+    const auto pitch=sample(EscapeMotor::Pitch,data::pitch_times_es[0]);
+    EscapeLoads result;
+    result.flow=lowMotor.flow+4.*high.flow+pitch.flow;
+    const auto side=X*(pitch.force*thrustScale);
+    result.thrust=Z*((lowMotor.force+4.*high.force*scalar::cos(data::hem_angle))*thrustScale)+side;
+    // Symmetric thrust groups share an axis. The single pitch motor
+    // acts near the nose in the east-facing body direction at liftoff.
+    result.torque=Z.cross(side)*(data::escape_lever[1]-mass.centre.z);
+
+    const auto flow=a.q.back(s.v-spin.cross(s.r)-windAt(s.r,time,wind));
+    const double speed=flow.length();
+    const double mach=air.sound>0.?speed/air.sound:0.;
+    const double disk=pi*data::escape_disk*data::escape_disk;
+    const double load=.5*air.rho*speed*speed*disk*dragScale;
+    const auto& aero=data::escape_aero;
+    const double transonic=(mach-1.06)/.24;
+    const auto resistance=load*(aero[0]+aero[3]*scalar::exp(-transonic*transonic));
+    const auto axial=Z*flow.z;
+    const auto normal=(flow-axial)*(-.5*air.rho*speed*disk*aero[1]*dragScale);
+    result.force=a.q.apply(result.thrust+normal-flow.unit()*resistance);
+    // Normal load acts behind the instantaneous mass centre. Estimate
+    // rotational damping as a fraction of the local critical value.
+    const double arm=data::escape_lever[0]*(.18+.82*gridStroke(age));
+    const auto rates=a.rate-a.q.back(spin);
+    const double damping=2.*aero[2]*std::sqrt(load*arm*aero[1]*mass.inertia.x);
+    result.torque=result.torque-Z.cross(normal)*arm-(rates-Z*rates.z)*damping;
+    return result;
 }
 } // namespace sitara

@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Pad departure and fairing fit
+
+Q03, Q04, Q06, Q08, Q09, Q22, Q24, Q34, Q36, Q37, Q39 and Q40. Built the first pad escape in the real core. Corrected the thrust and support transition, double pitch event and a moving ring which clipped stowed panels in 39 poses. The new high and low geometry passed the sweep. Conservative wing margin above 15 mm on the pad case. 74 native and 73 WASM checks passed including nine pressure, wind and timing runs. Rehearsal impact 228.30 s at 8.765 m/s. Still air and onshore wind reached land. Both ordinary missions and all four restores match across engines. API, control desk, local retrieval after escape and visuals still to check. No claim of a delivered interactive abort. [Verification](documentation/m2-pad-escape.md).
+
 ## 2026-12-27 · M2 · Motor charges and physical jettison
 
 Q03, Q04, Q06, Q08, Q09, Q22, Q24, Q34, Q36, Q37, Q39 and Q40. Applied the H13 static loads and corrected the folded area from 47,878 and 26,598 exported triangles. Simulated the detached motor and reserve. Repaired north wrap in the boat's helm dial. 72 native and 71 WASM tests passed. Both complete flights matched, plus seven starts, browser return and continuity, Mac probe and both Mac chase profiles. Full Mac controller rerun in progress. No new packaged build. [Verification](documentation/m2-jettison.md).

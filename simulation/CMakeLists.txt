@@ -27,7 +27,7 @@ add_custom_command(OUTPUT "${pack}" VERBATIM
     "${inputs}/reference.json" "${inputs}/vehicle.json" "${inputs}/propulsion.json"
     "${inputs}/mission.json" "${inputs}/environment.json" "${inputs}/habitat.json" "${inputs}/entry.json"
     "${inputs}/escape.json" "${inputs}/parachutes.json" "${inputs}/water.json" "${inputs}/recovery.json" "${inputs}/well.json")
-add_library(sitara STATIC src/orbit.cpp src/mechanics.cpp src/air.cpp src/flight.cpp src/escape.cpp src/pointing.cpp src/duties.cpp src/return.cpp src/entry.cpp src/rig.cpp src/suspension.cpp src/parachutes.cpp src/forecast.cpp src/shore.cpp src/arrival.cpp "${shore}"
+add_library(sitara STATIC src/orbit.cpp src/mechanics.cpp src/air.cpp src/flight.cpp src/escape.cpp src/abort.cpp src/pointing.cpp src/duties.cpp src/return.cpp src/entry.cpp src/rig.cpp src/suspension.cpp src/parachutes.cpp src/forecast.cpp src/shore.cpp src/arrival.cpp "${shore}"
   src/opportunity.cpp src/station.cpp src/beacon.cpp src/boat.cpp src/search.cpp src/swimmer.cpp src/tow.cpp src/winch.cpp src/well.cpp src/egress.cpp src/elevation.cpp "${elevation}" src/waves.cpp src/hull.cpp src/heave.cpp src/splash.cpp src/adrift.cpp
   src/session.cpp src/network.cpp src/habitat.cpp src/control.cpp src/recorder.cpp src/loader.cpp src/starts.cpp
   src/return_desk.cpp src/recovery_desk.cpp src/serialization.cpp src/api.cpp src/access.cpp src/section.cpp src/ocean.cpp src/fabric.cpp src/plume.cpp src/acoustics.cpp src/mixer.cpp "${pack}")
@@ -52,6 +52,8 @@ endif()
 
 add_executable(pilot app/pilot.cpp)
 target_link_libraries(pilot PRIVATE sitara)
+add_executable(escape_run app/escape_run.cpp)
+target_link_libraries(escape_run PRIVATE sitara)
 add_executable(ascent app/ascent.cpp)
 target_link_libraries(ascent PRIVATE sitara)
 add_executable(orbit app/orbit.cpp)
@@ -95,7 +97,7 @@ if(EMSCRIPTEN)
   target_link_options(effects PRIVATE --no-entry -sENVIRONMENT=web,node
     -sMODULARIZE=1 -sEXPORT_ES6=1 -sEXPORTED_RUNTIME_METHODS=HEAPF32,HEAPF64,HEAPU32)
   set_target_properties(pilot section effects PROPERTIES SUFFIX ".mjs")
-  foreach(program orbit ascent)
+  foreach(program orbit ascent escape_run)
     target_link_options(${program} PRIVATE -fexceptions -sENVIRONMENT=node -sEXIT_RUNTIME)
   endforeach()
 endif()
@@ -126,6 +128,10 @@ if(BUILD_TESTING)
   add_executable(escape tests/escape.cpp)
   target_link_libraries(escape PRIVATE sitara)
   add_test(NAME escape_motors COMMAND escape)
+  add_executable(pad_escape tests/pad_escape.cpp)
+  target_link_libraries(pad_escape PRIVATE sitara)
+  add_test(NAME pad_escape COMMAND pad_escape)
+  add_test(NAME pad_trace COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/escape_run.py" $<TARGET_FILE:escape_run>)
   add_test(NAME ascent COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/ascent.py" $<TARGET_FILE:ascent>)
   add_executable(mixer_test tests/mixer.cpp)
   target_link_libraries(mixer_test PRIVATE sitara)

@@ -324,7 +324,6 @@ def crew(detail):
 def cover(p):
     pierced(p,"shell","ceramic",34.44,39.87,lambda z:(2.22,2.16),
             [(pi/2,PORT-.399,PORT+.399,1.077,.98)])
-    p.lathe("ceramic",[(34,2),(34.44,2.22),(34.44,2.16),(34,1.93)],layer="aft")
     p.lathe("ceramic",SHOULDER+[(z,r-.06) for z,r in reversed(SHOULDER)],layer="ogive")
     hatch(p,True)
     for z,mat,h in [(34.46,"steel",.043),(34.54,"chalk",.085),(37.57,"alloy",.036)]:

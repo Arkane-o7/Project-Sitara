@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added the powered pad-escape core, conditional reorientation and descent, two physical clearance guards and a reproducible flight trace. The narrow collar remains on the carrier to clear stowed arrays. [Review](documentation/m2-pad-escape.md).
+
 - The tower now spends its jettison charge and accelerates away from the stack. Fixed the recovery boat heading control at north. [Review](documentation/m2-jettison.md).
 
 - Recomputed the rehearsal transfer with a heavier escape system. The boat now loses direct sight when the capsule crosses the stern. This comparison predates the full motor allocation. [Review](documentation/m2-escape-mass.md).

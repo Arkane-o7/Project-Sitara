@@ -11,7 +11,7 @@ static Flight launch(unsigned refinement) {
     CHECK(f.board() && f.ready() && f.start());
     while(f.detached[ES].released<0 && !f.terminal() && f.met()<200) f.step();
     CHECK(f.phase==Phase::Ascent && f.detached[ES].released==f.tick);
-    CHECK(f.stores[ES]==4000 && f.detached[ES].mass==16500);
+    CHECK(f.stores[ES]==3950 && f.detached[ES].mass==16500);
     return f;
 }
 
@@ -54,6 +54,7 @@ int main() {
     Flight fine=f;
     fine.options.refinement=2;
     auto opening=0.;
+    double narrowest=1.;
     while(f.tick-start<ticks(5)) {
         const double prior=f.stores[ES];
         f.step();
@@ -65,16 +66,28 @@ int main() {
         const double gap=(track.body.s.r-deck).dot(up)-data::stations[ES];
         CHECK(gap>opening);
         opening=gap;
-        CHECK(f.stores[ES]<=prior && f.stores[ES]>=4000.-charge-1e-8);
+        // Aft seam 34.44 and conservative polygonal bore 2.14 are
+        // checked independently against each exported resolution.
+        const auto normal=track.body.att.q.apply(Z);
+        const auto seam=track.body.s.r+normal*(34.44-data::stations[ES]);
+        for(const double z:{34.,36.79,39.70}) {
+            const auto delta=deck+f.primary.att.q.apply(Z)*z-seam;
+            const double radius=z<=36.79?2.11:1.75;
+            if(delta.dot(normal)+radius*normal.cross(f.primary.att.q.apply(Z)).length()>=0.)
+                narrowest=std::min(narrowest,2.14-radius-normal.cross(delta).length());
+        }
+        CHECK(f.stores[ES]<=prior && f.stores[ES]>=3950.-charge-1e-8);
         CHECK(std::abs(track.mass-data::dry[ES]-f.stores[ES])<1e-7);
-        if(f.tick==start+4) CHECK(f.stores[ES]<3990.);
+        if(f.tick==start+4) CHECK(f.stores[ES]<3940.);
     }
-    CHECK(std::abs(f.stores[ES]-(4000.-charge))<1e-7);
+    CHECK(std::abs(f.stores[ES]-(3950.-charge))<1e-7);
     const auto& last=f.detached[ES].body;
     const double gravity=(attraction(first.s.r,f.options.j2)+attraction(last.s.r,f.options.j2)).dot(up)*2.5;
     const auto gain=last.s.v.dot(up)-before-gravity;
     CHECK(gain>80. && gain<130. && opening>120.);
     CHECK(f.jettison().flow==0. && f.jettison().force==0.);
+    std::cout<<"Nominal release fit "<<narrowest<<" m\n";
+    CHECK(narrowest>.005 && narrowest<.031);
     std::cout<<"Axial clearance at five seconds "<<opening<<" m\n";
     std::cout<<"Ejected "<<charge<<" kg, axial increment "<<gain<<" m/s\n";
 }

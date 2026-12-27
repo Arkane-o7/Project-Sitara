@@ -1,7 +1,7 @@
 {
   "id": "escape",
   "schema": 1,
-  "revision": 1,
+  "revision": 2,
   "reviewed": "2026-12-27",
   "applies": "gaganyaan.rehearsal.01",
   "fields": {
@@ -13,9 +13,17 @@
     "hem_angle": {"value":31,"unit":"deg","range":[0,45],"basis":"estimated","sources":["H03","H13"],"note":"Historical HEM cant to stack axis, projected symmetrically across four outlets. Modern installation uncertain."},
     "escape_span": {"value":[2.95,3.05],"unit":"s","range":[1,6],"basis":"estimated","sources":["H13","H07"],"note":"Action times of HEM and CJM including the tail. Chosen to give a plausible impulse from the test load, peak and a smooth interpolated profile. No measured times."},
     "escape_loss": {"value":[0.087,0.042],"unit":"1","range":[0,0.3],"basis":"estimated","sources":["H13","G59"],"note":"Estimated sea-level fractional loss of HEM and CJM relative to vacuum. Larger expansion penalty assumed for HEM."},
-    "pitch_charge": {"value":[30,35],"unit":"kg","range":[1,150],"basis":"illustrative","sources":["H13","H04"],"note":"Low and high pitch motor budgets. Types documented, charges unknown. Do not treat as production values."},
-    "pitch_times_es": {"value":[0.9,0.75],"unit":"s","range":[0.1,4],"basis":"estimated","sources":["H04","H13"],"note":"Low-altitude pitch delay and firing interval. Earlier design delay and assumed duration."},
+    "pitch_charge": {"value":[4,11],"unit":"kg","range":[1,150],"basis":"illustrative","sources":["H13","H04"],"note":"Pitch units for low and high flight. Trial lateral acceleration ruled out the initial 30 kg low charge. This revised allocation is illustrative."},
+    "pitch_times_es": {"value":[0.9,1.2],"unit":"s","range":[0.1,4],"basis":"estimated","sources":["H04","H13"],"note":"Low-altitude pitch delay and firing interval. Earlier design delay and assumed duration."},
     "pitch_isp": {"value":204,"unit":"s","range":[125,255],"basis":"estimated","sources":["H07","H13"],"note":"Effective pitch impulse estimate, sea-level proxy. Unknown production curve."},
-    "grid_span": {"value":0.525,"unit":"s","range":[0.1,2],"basis":"estimated","sources":["H10"],"note":"Historical predicted time from folded to deployed. Treated as a continuous stroke on this vehicle."}
+    "grid_span": {"value":0.525,"unit":"s","range":[0.1,2],"basis":"estimated","sources":["H10"],"note":"Historical predicted time from folded to deployed. Treated as a continuous stroke on this vehicle."},
+    "escape_aero": {"value":[0.39,3.7,0.23,0.22],"unit":"1","range":[0.02,8],"basis":"estimated","sources":["H03","H04","H05"],"note":"Effective axial Cd, normal slope per radian, pitch damping ratio and transonic Cd increase. Estimated from the earlier flight profile and oscillation envelope. No modern force table."},
+    "escape_lever": {"value":[1.5,51.15],"unit":"m","range":[0.2,53],"basis":"estimated","sources":["H05","H10"],"note":"Open static margin aft of instantaneous centre, then pitch motor axial station from the common deck datum. H05 Figs. 22 and 24."},
+    "escape_clocks": {"value":[20,9.26],"unit":"s","range":[2,35],"basis":"estimated","sources":["H03","H04"],"note":"Earliest tower release after firing and earliest cover deployment after separation, based on 2018 demonstration. Also gated by loads and clearance."},
+    "escape_q": {"value":[3000,350,13000],"unit":"Pa","range":[100,18000],"basis":"estimated","sources":["H04","H13","G78"],"note":"Upper separation pressure objective then an illustrative drogue arming interval used with speed and attitude guards."},
+    "escape_alpha": {"value":40,"unit":"deg","range":[15,75],"basis":"estimated","sources":["H03","H04"],"note":"Historical heat-shield-first objective for deployment. Applied to this rehearsal only."},
+    "escape_geometry": {"value":[5.36,8.88],"unit":"m","range":[1,12],"basis":"estimated","sources":["H06","G58","G30"],"note":"Opening needed for the shell lip to clear the crown and approximate two diameter wake zone. Uses the current authored shroud."},
+    "pad_wind": {"value":-8,"unit":"m/s","range":[-12,-4],"basis":"illustrative","sources":["H03","H04"],"note":"Exercise uses a westerly wind. Negative in the windAt scale convention. No July 2018 sounding has been reconstructed."},
+    "pad_ship": {"value":[5100,-1300],"unit":"m","range":[-10000,10000],"basis":"illustrative","sources":["G11","A08","H01"],"note":"Separate standby exercise vessel, fixed east and north offset from SLP. Estimated, check shoreline before activation."}
   }
 }
