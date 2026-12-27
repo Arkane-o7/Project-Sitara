@@ -2,6 +2,8 @@
 
 27 December 2026 · Source checkpoint in `feature/crew-loop`. Model `ed6d1e6f9241ef2d8ed65d6db92913cfb237eb8934c839531ae4f3729aa93ca1`. [Sources and open assumptions](../research/return.md). The saved-flight identity changes because the crew fuel account is now explicit. Earlier packages and reference pilots remain separate. No new client build here.
 
+[The diameter correction](m2-inertia.md) supersedes the measurements below for subsequent builds. Keep this record with its source version.
+
 ## Rehearsal semantics
 
 From certified orbit, the crew can command action 29 on the capsule. The clock, actor, target, vehicle configuration, power, pointing, inventory and sequence matter.

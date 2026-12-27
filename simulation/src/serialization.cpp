@@ -343,6 +343,7 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     j.tick("prepared",ret.armed);j.tick("start",ret.start);j.tick("stop",ret.stop);
     j.tick("split",ret.split);j.tick("entry",ret.entry);
     j.put("mainKg",ret.mainKg);j.put("dv",ret.dv);j.put("crewKg",ret.crewKg);
+    j.put("impulseError",ret.impulseError);
     j.put("target",data::return_floor);j.put("margin",data::return_margin);
     j.put("automatic",data::service_drop);j.put("earliest",data::service_early);
     j.put("interface",data::entry_level);

@@ -19,7 +19,19 @@ Attitude Flight::commandFrame() const {
         return {q,q.back(s.r.cross(s.v)/s.r.dot(s.r))};
     }
     const auto sun=steering.mode==Pointing::Sun?solar(world()).direction:Vec3{};
-    return aim(steering.mode,primary.s,sun,steering.hold);
+    auto target=aim(steering.mode,primary.s,sun,steering.hold);
+    if (phase==Phase::Deboost) {
+        // Carry small accumulated lateral impulses into the next attitude
+        // request. Only the physical jets can change the resulting thrust.
+        const double expected=data::bias_time*data::service_thrust/aggregate(stores,attached).kg;
+        const auto miss=target.q.back(home.impulseError);
+        const auto axis=miss.cross(Z);
+        const double angle=std::min(data::bias_angle,std::atan2(axis.length(),expected));
+        const auto correction=Quaternion::about(axis.unit(),angle);
+        target.q=(target.q*correction).unit();
+        target.rate=correction.back(target.rate);
+    }
+    return target;
 }
 
 Misalignment Flight::aimError() const {
@@ -76,7 +88,7 @@ void Flight::beginControl() {
     const bool crew=attached==bit(CM);
     const auto tank=crew?CM:SM;
     if (stores[tank]<=0) return coast("attitude-empty");
-    c.pulse=jetCommand(aimError(),aggregate(stores,attached).inertia,stores[tank],dt,crew);
+    c.pulse=jetCommand(aimError(),aggregate(stores,attached).inertia,stores[tank],dt,crew,phase==Phase::Deboost);
     if (crew) home.crewKg+=c.pulse.kg;
     else c.spent+=c.pulse.kg;
 }

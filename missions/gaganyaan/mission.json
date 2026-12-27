@@ -1,7 +1,7 @@
 {
   "id": "mission",
   "schema": 1,
-  "revision": 5,
+  "revision": 6,
   "reviewed": "2026-12-27",
   "applies": "gaganyaan.rehearsal.01",
   "fields": {
@@ -21,6 +21,9 @@
     "pitch_times": {"value":[0,9,22,42,64,90,108,135,170,230,312],"unit":"s","range":[0,360],"basis":"illustrative","sources":["G17","G18","G25"],"note":"Illustrative launch steering against the broad M1 and M6 lower-stage envelope."},
     "elevation": {"value":[90,90,83,72,59,44,35,28,21,13,5],"unit":"deg","range":[-30,90],"basis":"illustrative","sources":["G17","G18","G25"],"note":"Local horizon angle commands, not observed attitudes. Perturb and measure insertion."},
     "return_floor": {"value":-50000,"unit":"m","range":[-220000,-1000],"basis":"illustrative","sources":["G07","G74"],"note":"Two-body osculating altitude used to cut off the rehearsal deboost. No operational parameters are known."},
+    "powered_band": {"value":0.025,"unit":"deg","range":[0.005,0.18],"basis":"illustrative","sources":["G07","G70"],"note":"Allow less angular drift during main-engine firing. A game control setting chosen by a 12-case Earth interface comparison."},
+    "bias_time": {"value":15,"unit":"s","range":[3,90],"basis":"illustrative","sources":["G07","G70"],"note":"Rehearsal feedback horizon for accumulated off-axis velocity increment during deboost. No flight software values are known."},
+    "bias_angle": {"value":0.35,"unit":"deg","range":[0.05,0.6],"basis":"illustrative","sources":["G07","G70"],"note":"Maximum change in requested pointing from off-axis feedback. Applied by finite jet control only."},
     "return_margin": {"value":12,"unit":"kg","range":[1,100],"basis":"illustrative","sources":["G07","G71"],"note":"Service inventory allowance for pointing, finite burn uncertainty and coast control. Check again after the turn."},
     "service_drop": {"value":170000,"unit":"m","range":[115000,190000],"basis":"estimated","sources":["G08","G73","G75"],"note":"Descending altitude for the automatic split. Approximate start of the stated independent CM control regime."},
     "service_early": {"value":200000,"unit":"m","range":[150000,230000],"basis":"illustrative","sources":["G08"],"note":"Earliest crew release in the rehearsal after a confirmed return trajectory. No real interlock or tolerance implied."},

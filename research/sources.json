@@ -1222,5 +1222,68 @@
     "supports": "Entry convention and order of events. Soyuz uses a 122 km reference and separates its modules before atmospheric entry.",
     "limit": "Different vehicle. A comparison for the provisional 120 km boundary only.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G76",
+    "publisher": "ISRO VSSC",
+    "title": "RESPOND Basket 2025, re-entry pitch stability, PDF p. 31",
+    "url": "https://www.isro.gov.in/media_isro/pdf/Respond_Basket_2025.pdf#page=31",
+    "supports": "Typical lift-to-drag ratio around 0.2 in re-entry modules and dynamic pitch stability concerns near transonic descent.",
+    "limit": "Research topic. No flight coefficients or stability derivatives provided.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "G77",
+    "publisher": "ISRO",
+    "title": "LVM3-X and CARE brochure, PDF p. 5",
+    "url": "https://www.isro.gov.in/media_isro/pdf/LVM3-brochure.pdf#page=5",
+    "supports": "Historical ablative heat shield, side panels and ballistic descent reference.",
+    "limit": "A 2014 suborbital experiment. No extrapolation of its speed, timing or thermal rating to the crew rehearsal.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P27",
+    "publisher": "NASA",
+    "title": "Sutton and Graves, TR R-376, 1971",
+    "url": "https://ntrs.nasa.gov/citations/19720003329",
+    "supports": "Stagnation-point convective heating correlation and gas mixture dependence.",
+    "limit": "Engineering approximation for blunt bodies. Omits radiative shock heating and detailed surface chemistry.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P28",
+    "publisher": "NASA",
+    "title": "Braun, Powell and Hartung, TP 3019, PDF pp. 16–17",
+    "url": "https://ntrs.nasa.gov/api/citations/19900016720/downloads/19900016720.pdf#page=17",
+    "supports": "Earth-specific coefficient in the convective heat flux relation and its dimensions.",
+    "limit": "Comparison constant only. The paper addresses a different vehicle and trajectory.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P29",
+    "publisher": "NASA",
+    "title": "Graves and Harpold, TN D-6725, PDF p. 12, table I",
+    "url": "https://ntrs.nasa.gov/api/citations/19720013191/downloads/19720013191.pdf#page=12",
+    "supports": "Reported range of analogous Apollo trim coefficients and roll control of the lift direction.",
+    "limit": "Use to bound a provisional Mach response only. Geometry, trim and mission differ from Gaganyaan.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P30",
+    "publisher": "NASA",
+    "title": "Comparison of measured and predicted Apollo blackout boundaries, PDF p. 40",
+    "url": "https://ntrs.nasa.gov/api/citations/19710011626/downloads/19710011626.pdf#page=40",
+    "supports": "Dependence of entry radio loss on the state of the surrounding ionized gas.",
+    "limit": "Blackout also varies with radio frequency and antenna geometry. No operational threshold supplied for this vehicle.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "P31",
+    "publisher": "NASA",
+    "title": "Demo-2 return expectations, 2020",
+    "url": "https://www.nasa.gov/humans-in-space/top-10-things-to-know-for-nasas-spacex-demo-2-return/",
+    "supports": "Several minutes of planned link loss during a low orbit return.",
+    "limit": "Crew Dragon example, projected before flight. No timing copied to Gaganyaan.",
+    "reviewed": "2026-12-27"
   }
 ]

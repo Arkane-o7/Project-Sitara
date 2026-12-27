@@ -31,16 +31,18 @@ node --check web/test/attitude.mjs
 (cd web && GOMAXPROCS=1 ./node_modules/.bin/tsc --noEmit)
 ```
 
+Following the [diameter change](m2-inertia.md), the source checks use these revised ticks. Earlier residuals apply to the earlier model.
+
 | World tick or result | Full boarding epoch | Quick launch epoch |
 | --- | ---: | ---: |
 | Start attitude exercise | 178100 | 176900 |
-| Tracking declared | 178511 | 177311 |
-| First qualifying light | 235375 | 234245 |
-| Experiment switched off at 9.95 s | 235573 | 234443 |
-| First complete measurement | 235774 | 234644 |
-| Recorded point | 7.34° N 50.54° E | 7.26° N 50.74° E |
+| Tracking declared | 178499 | 177299 |
+| First qualifying light | 235374 | 234243 |
+| Experiment switched off at 9.95 s | 235572 | 234441 |
+| First complete measurement | 235773 | 234642 |
+| Recorded point | 7.34° N 50.55° E | 7.26° N 50.74° E |
 
-- [Command traces](../tests/attitude_console.py) passed 42 states each with restore and a power cycle. Only core inputs are exercised here. The full epoch uses the same count time as the walk. Removing the 1200-tick boarding delay affects solar geometry. Subtracting it from all test ticks initially gave 6.45 s at the attempted interruption. Bracketing the light threshold at single ticks gave a 70-tick offset in mission time. Both checks require the same 9.95 s interrupted exposure.
+- [Command traces](../tests/attitude_console.py) passed 42 states each with restore and a power cycle. Only core inputs are exercised here. The full epoch uses the same count time as the walk. Removing the 1200-tick boarding delay affects solar geometry. Subtracting it from all test ticks initially gave 6.45 s at the attempted interruption. Bracketing the light threshold at single ticks gave a 70-tick offset in mission time in the original model and 69 ticks in the revised model. Both checks require the same 9.95 s interrupted exposure.
 - [Instrument test](../web/test/sight.mjs) passed against all 42 full-epoch snapshots including a powered-off sight, missed intercept and ground role. The HTML check caught an ID collision with the cutaway slider. The trim group now has a unique name. 279 unique IDs and 35 static guide targets checked. Browser test script syntax and TypeScript passed.
 - Both C++ [sight](../tests/guide_panel.cpp) and [radio](../tests/radio_panel.cpp) panel tests passed with the shared viewport transform. The controller plan has 134 points. Existing plans still generate 74 visit, 77 watch, 121 radio and 138 systems points. The independent mass check requires every drop to equal service jet use in the new exercise and retains constant mass in the original coast tests.
 

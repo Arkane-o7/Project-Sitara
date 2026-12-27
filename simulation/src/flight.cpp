@@ -67,6 +67,7 @@ bool inBand(const Elements& e) {
 }
 double areaFor(unsigned mask,double mach) {
     double frontal = (mask & bit(ES)) ? 2.4*2.4 : 4;
+    if (mask==bit(CM)) frontal=data::radii[CM]*data::radii[CM];
     if ((mask & ~boosters)==0) frontal=0;
     for (auto i:{HS1,HS2}) if (mask&bit(i)) frontal+=1.6*1.6;
     const double x = (mach-1.08)/0.34;
@@ -280,7 +281,9 @@ void Flight::advanceFree(double t,double stepSize) {
     const auto force=axisMid*eng.thrust;
     if (phase==Phase::Deboost) {
         home.mainKg+=stepSize*eng.thrust/(g0*data::service_isp);
-        home.dv+=stepSize*eng.thrust/(m.kg-.5*flow*stepSize);
+        const double dv=stepSize*eng.thrust/(m.kg-.5*flow*stepSize);
+        home.dv+=dv;
+        home.impulseError=home.impulseError+(axisMid+horizontal(middle))*dv;
     }
     primary.s=rk4(primary.s,0,stepSize,[&](State s,double offset) {
         const double alt=s.r.length()-data::radius;

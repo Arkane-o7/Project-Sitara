@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Crew diameter and return accuracy
+
+Q04, Q06, Q07, Q09, Q16, Q19, Q20, Q22 and Q40. Corrected CM dynamics to the 3.50 m modelled envelope. The resulting miss of 4858 m exposed a control error during main thrust. Finite jet feedback reduced this to 197 m with a worst case of 423.39 m over twelve additional ignition times. The original 2 km test stands. Updated attitude and pointing checks, reference propagation, saves, accelerated time and alternate service release passed isolated tests. Quiet hours still defer full builds and rendering. [Verification](documentation/m2-inertia.md).
+
 ## 2026-12-27 · M2 · Deboost through the entry interface
 
 Q04, Q06, Q07, Q09, Q16, Q19, Q20, Q22, Q24 and Q40. A finite deboost, independent CM flight and live heat-shield alignment reached 120 km. The 481.10 s main burn used 342.631 kg. The independent preview and the later live crossing were 267.94 m apart. Checked conservation at manual release, half steps, rate caps, refusals, power loss, replay and restart. Only isolated simulation checks during quiet hours. Immediate deboost misses the intended sea. Full client builds, entry, chutes and recovery remain open. [Verification](documentation/m2-return.md).

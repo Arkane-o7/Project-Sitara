@@ -8,6 +8,11 @@ using namespace sitara;
 
 int main() {
     const auto pack = inventory();
+    // G30 and the actual exported crew shield are 3.50 m across.
+    const auto capsule=aggregate(pack,bit(CM));
+    CHECK(data::radii[CM]*2==3.5 && data::lengths[CM]==3.);
+    CHECK(std::abs(capsule.inertia.z-5000.*1.75*1.75/2)<1e-9);
+    CHECK(std::abs(capsule.inertia.x-5000.*(3*1.75*1.75+9.)/12)<1e-9);
     const auto mass = aggregate(pack, allParts);
     CHECK(std::abs(mass.kg - 640000) < 1e-6);
     auto spent = pack;

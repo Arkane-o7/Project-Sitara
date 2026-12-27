@@ -1,7 +1,7 @@
 {
   "id": "vehicle",
   "schema": 1,
-  "revision": 4,
+  "revision": 5,
   "reviewed": "2026-12-27",
   "applies": "gaganyaan.rehearsal.01",
   "parts": [
@@ -17,7 +17,7 @@
     "dry": {"value":[33010,33010,9600,4600,1800,4950,3200],"unit":"kg","range":[900,40000],"basis":"estimated","sources":["G04","G05","G12","G22"],"note":"Residual allocation after main and ejection stores, constrained by 640 t headline. CM includes crew. 50 kg from the earlier CM allocation is now explicit control propellant. ES includes dormant escape motors."},
     "stations": {"value":[12,12,12.4,28.1,35.5,38,42],"unit":"m","range":[0,53],"basis":"estimated","sources":["G04","G16"],"note":"Approximate mass centres above assembly datum from v3 GLB envelopes."},
     "offsets": {"value":[-3.92,3.92,0,0,0,0,0],"unit":"m","range":[-5,5],"basis":"estimated","sources":["G15","G16"],"note":"Approximate centre lines in x from v3 assembly."},
-    "radii": {"value":[1.6,1.6,2,2,2,2,2.4],"unit":"m","range":[0.5,3],"basis":"estimated","sources":["G12","G13","G15"],"note":"Cylinder approximations for inertia and drag."},
+    "radii": {"value":[1.6,1.6,2,2,2,1.75,2.4],"unit":"m","range":[0.5,3],"basis":"estimated","sources":["G12","G13","G15","G30"],"note":"Cylinder approximations for inertia and drag. Use the 3.50 m CM external diameter from G30 and the matched shield mesh."},
     "lengths": {"value":[23,23,21,11,2.6,3,15],"unit":"m","range":[1,30],"basis":"estimated","sources":["G04","G12","G13"],"note":"Uniform cylinder mass lengths within the v3 envelopes."},
     "drag_scale": {"value":1,"unit":"1","range":[0.5,2],"basis":"estimated","sources":["G15","G16"],"note":"Illustrative transonic drag rise, frontal area by stage. Vary by at least 25 percent."},
     "ejection_load": {"value":240,"unit":"kg","range":[30,250],"basis":"illustrative","sources":["G53","G38","G17"],"note":"Per strap-on allocation from the earlier residual. Inferred departure only. No published HS200 motor load."},

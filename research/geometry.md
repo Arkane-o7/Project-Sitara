@@ -64,6 +64,8 @@ The pressure vessel is a crewed reconstruction. G31 identifies the [TV-D1 abort 
 | ES | Separate larger opening centred on CM, straight shroud 34.44 to 39.87, outside radius 2.22 | Inferred access requirement. Tracks on each side, offsets, moving panels and timing are game mechanisms |
 | SM | Upper flange to shield adapter 36.684 to 36.748 | Estimated contact only. G08 confirms a physical interface, without establishing these dimensions or the remainder of the service module |
 
+The [crew inertia comparison](../documentation/m2-inertia.md) brings the physical flight envelope into agreement with the measured shield. The former 4 m diameter belonged to the stage envelope and overestimated the independent crew module area by about 31%. The detailed mass distribution remains estimated.
+
 The [new comparison](../documentation/m1-capsule.md) supersedes earlier hatch, nose, seat and shield assumptions. Rear image residuals remain above target. Revisit the collar, rear fittings, windows, door motion, livery and occupancy as better evidence appears.
 
 ## LV v6 · Onboard optics

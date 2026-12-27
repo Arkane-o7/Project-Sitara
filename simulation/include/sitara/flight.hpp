@@ -71,6 +71,7 @@ struct ReturnState {
     ReturnPlan plan;
     Tick armed{-1},start{-1},stop{-1},split{-1},entry{-1};
     double mainKg{},dv{},crewKg{};
+    Vec3 impulseError{}; // Accumulated body-axis velocity increment minus retrograde, m/s
 };
 struct Flight {
     Settings options;

@@ -48,18 +48,22 @@ Misalignment difference(Attitude actual,Attitude wanted) {
     return {e.u.unit()*angle,e.apply(wanted.rate)-actual.rate};
 }
 
-JetPulse jetCommand(Misalignment e,Vec3 j,double available,double interval,bool crew) {
+JetPulse jetCommand(Misalignment e,Vec3 j,double available,double interval,bool crew,bool burning) {
     if (available<=0 || interval<=0) return {};
     // Illustrative pulse allocation. Two opposed jets form each body
     // couple. The equal linear forces cancel. There is no main-engine thrust.
     const auto& a=crew?data::cm_arm:data::rcs_arm;
     const auto maximum=Vec3{a[0],a[1],a[2]}*(2.*data::rcs_force);
     const Vec3 acceleration{maximum.x/j.x,maximum.y/j.y,maximum.z/j.z};
-    const auto approach=[](double delta,double accel) {
+    // While the service engines fire, a small persistent attitude error
+    // integrates to a lateral impulse. Narrow the coast deadband for the
+    // powered arc, preserving the same discrete jet impulse and limits.
+    const double deadband=burning?data::powered_band:.18*rad;
+    const auto approach=[deadband](double delta,double accel) {
         // A full tick of a jet pair cannot be made arbitrarily small.
         // Brake to a corridor around the target, then coast through it.
         // Rate errors large enough to brake still close the loop inside.
-        const double turn=std::max(0.,std::abs(delta)-.18*rad);
+        const double turn=std::max(0.,std::abs(delta)-deadband);
         const double braking=std::sqrt(2.*.65*accel*turn);
         return std::copysign(std::min(.32*turn,braking),delta);
     };
@@ -68,12 +72,12 @@ JetPulse jetCommand(Misalignment e,Vec3 j,double available,double interval,bool 
                  approach(e.angle.z,acceleration.z)};
     const auto reference=v.length()>data::slew_rate?v.unit()*data::slew_rate:v;
     const auto needed=reference+e.rate;
-    const auto fire=[interval](double rate,double accel,double angle,double closing) {
+    const auto fire=[interval,deadband](double rate,double accel,double angle,double closing) {
         const double bit=accel*interval;
         // Let a single-bit correction carry the axis back across the
         // allowed interval instead of immediately firing its opposite.
-        if (std::abs(closing)<bit && (std::abs(angle)<.18*rad ||
-                (std::abs(angle)<.32*rad && angle*closing<0))) return 0.;
+        if (std::abs(closing)<bit && (std::abs(angle)<deadband ||
+                (std::abs(angle)<deadband*(.32/.18) && angle*closing<0))) return 0.;
         return std::abs(rate)>.62*bit?std::copysign(1.,rate):0.;
     };
     const Vec3 sign{fire(needed.x,acceleration.x,e.angle.x,e.rate.x),

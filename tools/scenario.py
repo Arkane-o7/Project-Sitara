@@ -43,6 +43,7 @@ CONFIG = {
         'o2_supply': 'kg/s', 'vapour_sink': 'kg/s',
         'warning_gas': ('Pa', 4)},
     'mission': {
+        'powered_band':'deg','bias_time':'s','bias_angle':'deg',
         'return_floor':'m','return_margin':'kg','service_drop':'m','service_early':'m',
         'service_gap':'m/s','entry_level':'m',
         'slew_rate': 'deg/s', 'observation_hold':'s', 'observation_angle':'deg',
