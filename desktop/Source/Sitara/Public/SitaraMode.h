@@ -97,10 +97,12 @@ private:
     UPROPERTY() TObjectPtr<UStaticMeshComponent> GaugePoint;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Sky;
     UPROPERTY() TObjectPtr<UProceduralMeshComponent> Ground;
+    UPROPERTY() TObjectPtr<UProceduralMeshComponent> Grove;
     UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> Planet;
     UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> SiteSurface;
     UPROPERTY() TArray<TObjectPtr<ADirectionalLight>> Illumination;
     bool LoadLandscape();
+    bool LoadGrove();
     void Environment(const FVector& Eye,const FVector& Pad,const FVector& Center,const FVector& Sun);
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> WorkLights;
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> WellLights;

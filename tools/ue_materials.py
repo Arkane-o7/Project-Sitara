@@ -209,6 +209,40 @@ def ocean(ripples):
     finish(m)
 
 
+def grove(atlas):
+    m=graph('M_Grove')
+    settings(m,blend_mode=u.BlendMode.BLEND_MASKED,two_sided=True,opacity_mask_clip_value=.5)
+    sample=node(m,u.MaterialExpressionTextureSample,-1110,-360,texture=atlas,
+                sampler_type=u.MaterialSamplerType.SAMPLERTYPE_MASKS)
+    tint=node(m,u.MaterialExpressionVertexColor,-1110,-640)
+    depth=node(m,u.MaterialExpressionPixelDepth,-1110,120)
+    # Back faces of thin projections represent the same crown. Counter
+    # the automatic reversal of their normals on a two-sided material.
+    sign=node(m,u.MaterialExpressionTwoSidedSign,-1110,420)
+    look=node(m,u.MaterialExpressionCameraVectorWS,-1110,650)
+    uv=node(m,u.MaterialExpressionTextureCoordinate,-1110,850)
+    for kind,port,code,inputs,y in [
+        (u.CustomMaterialOutputType.CMOT_FLOAT3,prop.MP_NORMAL,
+         'return float3(0.,0.,Facing);',[('Facing',sign)],360),
+        (u.CustomMaterialOutputType.CMOT_FLOAT3,prop.MP_BASE_COLOR,
+         """return lerp(Ink,float3(.096,.068,.041),Crown.b) * (.37+1.04*Crown.g);""",
+         [('Ink',tint),('Crown',sample)],-350),
+        (u.CustomMaterialOutputType.CMOT_FLOAT1,prop.MP_OPACITY_MASK,
+         """float hash=frac(52.982*frac(dot(floor(Parameters.SvPosition.xy),float2(.06711056,.00583715))));
+            float top=Tex.y<.5?1.:smoothstep(.14,.47,abs(ViewRay.z));
+            return step(.34,Crown.r)*step(hash+.00001,top*(1.-smoothstep(96000.,216000.,Depth)));""",
+         [('Crown',sample),('Depth',depth),('ViewRay',look),('Tex',uv)],85)]:
+        expr=node(m,u.MaterialExpressionCustom,-570,y,code=code,output_type=kind,
+                  inputs=[settings(u.CustomInput(),input_name=k) for k,_ in inputs])
+        for name,link in inputs:
+            if not edit.connect_material_expressions(link,'',expr,name):
+                raise ValueError('Missing canopy input '+name)
+        output(expr,port)
+    output(node(m,u.MaterialExpressionConstant,-255,-110,r=.94),prop.MP_ROUGHNESS)
+    output(node(m,u.MaterialExpressionConstant,-255,-20,r=.14),prop.MP_SPECULAR)
+    finish(m)
+
+
 def terrain(site):
     m=graph('M_Site')
     settings(m,blend_mode=u.BlendMode.BLEND_MASKED,opacity_mask_clip_value=.5)
@@ -284,6 +318,7 @@ if os.environ.get('SITARA_RECOVERY_ONLY')!='1':
     studio()
     panel(day)
     fog_cards(image("T_Mist",True))
+    grove(image("T_Grove",True))
     terrain(site)
     planet(day,weather,site,image('T_Region',True))
 u.log('SITARA materials ready')

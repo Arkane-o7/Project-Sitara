@@ -73,6 +73,15 @@ ASitaraMode::ASitaraMode()
     HUDClass=ASitaraHUD::StaticClass();
 }
 
+// Preserve the original nine indices. At the pad visit the three matched
+// camera stations before advancing the simulation for the daylight pass.
+static int SurveyIndex(int Order)
+{
+    if (Order>=6 && Order<9) return Order+3;
+    if (Order>=9 && Order<12) return Order-3;
+    return Order;
+}
+
 void ASitaraMode::StartPlay()
 {
     Super::StartPlay();
@@ -600,7 +609,7 @@ void ASitaraMode::Present()
         if (!FlightView()) Horizon=Radial;
     }
     const FVector Sun=Cm(SiteInv.RotateVector(Vec(State,TEXT("sun")))).GetSafeNormal();
-    if (bSurvey) SurveyCamera(ProbeFrame/40,Center,Sun,Pad,Eye,Aim,Horizon,Fov);
+    if (bSurvey) SurveyCamera(SurveyIndex(ProbeFrame/40),Center,Sun,Pad,Eye,Aim,Horizon,Fov);
     if (Globe && !Study) MapCamera(SiteInv,Center,Eye,Aim,Horizon,Fov);
     if (Study) Study->View(*this,Eye,Aim,Horizon,Fov);
     if (Title) TitleCamera(SiteInv,Center,Eye,Aim,Horizon,Fov);
@@ -955,9 +964,9 @@ void ASitaraMode::Probe()
 
 void ASitaraMode::Survey()
 {
-    constexpr int64 Ticks[]={0,0,0,0,0,0,177000,177000,177000};
-    const int Index=ProbeFrame/40;
-    if (Index>=UE_ARRAY_COUNT(Ticks)) {
+    const int Order=ProbeFrame/40;
+    const int Index=SurveyIndex(Order);
+    if (Order>=15) {
         UE_LOG(LogTemp,Display,TEXT("SITARA survey complete"));
         FPlatformMisc::RequestExit(false);
         return;
@@ -965,7 +974,7 @@ void ASitaraMode::Survey()
     if (ProbeFrame%40==0) {
         bShowHud=false;
         if (Index==0) { Issue(SI_BOARD); Issue(SI_READY); Issue(SI_COUNT); }
-        si_advance(Session,Ticks[Index],0);
+        si_advance(Session,Order<9?0:177000,0);
         Sync();
         Present();
         UE_LOG(LogTemp,Display,TEXT("SITARA survey=%d tick=%lld fov=%.5f eye=%s direction=%s"),

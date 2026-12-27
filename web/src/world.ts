@@ -183,7 +183,9 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     if(!cabinView)ambient.intensity*=1-.72*model.rescue.shelter(camera.position)
     flood.visible=groundLight>0
     horizon.color.set(0x334767).lerp(new T.Color(0x9bc3e2),daylight)
-    horizon.density=.00066*Math.exp(-Math.max(height,0)/2200)
+    // Match the integrated sky across the near mesh. At 2.4 km the
+    // A15 green-band extinction is ~0.043, i.e. (0.000087 * 2400)^2.
+    horizon.density=.000087*Math.exp(-Math.max(height,0)/2200)
     effects.update(frame,camera)
     effects.fabric.update(frame,camera,canvas.height)
     effects.water.update(frame,camera,shotAt?.subject==='boat')

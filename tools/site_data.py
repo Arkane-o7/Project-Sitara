@@ -64,6 +64,10 @@ def prepare(folder, compare=False, cache=ROOT/"research/local/site"):
                     "compare" if compare else "prepare"], check=True)
     from terrain import generate
     generate(folder)
+    from stands import build
+    from grove_atlas import bake
+    build(folder,compare)
+    bake(folder)
 
 
 if __name__ == "__main__":
@@ -71,4 +75,6 @@ if __name__ == "__main__":
     parser.add_argument("--compare", action="store_true", help="also check December 2025")
     parser.add_argument("--output", type=Path, default=ROOT/"build/web-data")
     args = parser.parse_args()
+    from quiet import defer_heavy_job
+    defer_heavy_job()
     prepare(args.output, args.compare)

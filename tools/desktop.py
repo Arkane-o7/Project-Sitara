@@ -315,7 +315,7 @@ def main():
         run(sys.executable,"tests/desktop_inspect.py",logfile)
     elif args.survey:
         log=logfile.read_text(errors="replace")
-        if 'SITARA survey complete' not in log or ': Error:' in log or log.count('SITARA survey=')!=9:
+        if 'SITARA survey complete' not in log or ': Error:' in log or log.count('SITARA survey=')!=15:
             raise ValueError("Survey failed. Check "+str(logfile))
     else:
         run(sys.executable,"tests/desktop_cabin.py" if args.cabin else "tests/desktop_route.py" if args.route else "tests/desktop_input.py" if args.keys else "tests/parity.py",logfile)
@@ -323,7 +323,7 @@ def main():
         run(sys.executable,"tests/desktop_mesh.py",logfile)
     prefix,frames=next((name,order) for enabled,name,order in (
         (args.camera_test,"camera",range(shots if args.camera_test else 0)),
-        (args.inland_test,"inland",range(22)),(args.escape_test,"escape",range(44)),(args.rescue_test,"rescue",range(45)),(args.descent_test,"descent",range(23)),(args.title_test,"title",range(91)),(args.replay_test,"replay",range(50)),(args.files_test,"files",range(48)),(args.map_test,"orbit",range(24)),(args.track,"track",range(31)),(args.control,"desk",range(19)),(args.sound,"sound",range(6)),(args.launch,"launch",range(20)),(args.inspect,"inspect",range(42)),(args.cabin,"cabin",range(18)),(args.survey,"survey",range(9)),
+        (args.inland_test,"inland",range(22)),(args.escape_test,"escape",range(44)),(args.rescue_test,"rescue",range(45)),(args.descent_test,"descent",range(23)),(args.title_test,"title",range(91)),(args.replay_test,"replay",range(50)),(args.files_test,"files",range(48)),(args.map_test,"orbit",range(24)),(args.track,"track",range(31)),(args.control,"desk",range(19)),(args.sound,"sound",range(6)),(args.launch,"launch",range(20)),(args.inspect,"inspect",range(42)),(args.cabin,"cabin",range(18)),(args.survey,"survey",range(15)),
         (args.route,"route",range(8)),(args.keys,"input",[0,5,7,29]),(True,"sitara",range(16))) if enabled)
     for i in frames:
         name=prefix+f"-{i:02}.png"

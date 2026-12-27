@@ -89,6 +89,72 @@ bool ASitaraMode::LoadLandscape()
         Emitter->SetDynamicShadowCascades(bLow?1:3);
         Illumination.Add(Light);
     }
+    return LoadGrove();
+}
+
+bool ASitaraMode::LoadGrove()
+{
+    auto* Leaves=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SitaraGenerated/M_Grove.M_Grove"));
+    if (!Leaves) return false;
+    const FString File=FPaths::ProjectContentDir()/TEXT("FlightData")/
+                       (bLow?TEXT("stands-low.bin"):TEXT("stands.bin"));
+    TArray<uint8> Raw;
+    if (!FFileHelper::LoadFileToArray(Raw,*File) || Raw.Num()<16) return false;
+    FMemoryReader Input(Raw,true);
+    uint32 Magic=0,Version=0;
+    int32 Count=0,Stride=0;
+    Input << Magic << Version << Count << Stride;
+    if (Magic!=0x524f4653u || Version!=1 || Count<1 || Count>24000 || Stride!=28 ||
+        Input.TotalSize()!=16+Count*Stride) return false;
+    // Three two-sided cards per clump. The last projects the same crown
+    // from above to avoid a disappearing forest during ascent.
+    TArray<FVector> V,N;
+    TArray<FVector2D> UV;
+    TArray<FColor> Colour;
+    TArray<int32> Indices;
+    V.Reserve(12*Count);
+    N.Reserve(12*Count);
+    UV.Reserve(12*Count);
+    Colour.Reserve(12*Count);
+    Indices.Reserve(18*Count);
+    for (int32 I=0;I<Count;++I) {
+        float E=0,Y=0,Z=0,W=0,H=0,CrownYaw=0;
+        uint8 R=0,G=0,B=0,Shape=0;
+        Input << E << Y << Z << W << H << CrownYaw << R << G << B << Shape;
+        const FVector P=FVector(Y,E,Z)*100.;
+        if (P.ContainsNaN() || P.SizeSquared()>1.6e11 || !(W>1 && W<30 && H>1 && H<32) ||
+            !(CrownYaw>=0 && CrownYaw<6.284) || Shape>3) return false;
+        const FVector A=FVector(FMath::Sin(CrownYaw),FMath::Cos(CrownYaw),0.)*(50.*W);
+        const FVector D=FVector(A.Y,-A.X,0.);
+        const FVector Rise(0.,0.,H*50.);
+        auto Card=[&](FVector Mid,FVector Side,FVector Top,bool bCap) {
+            const int32 K=V.Num();
+            V.Append({Mid-Side+Top,Mid+Side+Top,Mid+Side-Top,Mid-Side-Top});
+            const double U=.25*Shape,T=bCap?.5:0.;
+            UV.Append({FVector2D(U,T),FVector2D(U+.25,T),FVector2D(U+.25,T+.5),FVector2D(U,T+.5)});
+            for (int32 J=0;J<4;++J) {
+                const FVector Radial=V[K+J]-Mid;
+                N.Add((FVector::UpVector+FVector(Radial.X,Radial.Y,0.)*(.012/W)).GetSafeNormal());
+                Colour.Emplace(R,G,B,255);
+            }
+            Indices.Append({K,K+1,K+2,K,K+2,K+3});
+        };
+        Card(P+Rise,A,Rise,false);
+        Card(P+Rise,D,Rise,false);
+        Card(P+Rise*1.26,A,-D,true);
+    }
+    if (Input.IsError()) return false;
+    Leaves->EnsureIsComplete();
+    Leaves->SetForceMipLevelsToBeResident(true,true,0.f);
+    Grove=NewObject<UProceduralMeshComponent>(Display);
+    Grove->SetMobility(EComponentMobility::Movable);
+    Grove->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Grove->SetCanEverAffectNavigation(false);
+    Grove->SetCastShadow(!bLow);
+    Grove->RegisterComponent();
+    Grove->CreateMeshSection(0,V,Indices,N,UV,Colour,{},false);
+    Grove->SetMaterial(0,Leaves);
+    UE_LOG(LogTemp,Display,TEXT("SITARA stands=%d faces=%d"),Count,Indices.Num()/3);
     return true;
 }
 
@@ -107,6 +173,8 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
     if (Sky->GetMaterial(0)!=Back) Sky->SetMaterial(0,Back);
     Sky->SetVisibility(!bShowRig || InStudy());
     Sky->SetWorldLocation(Eye);
+    Grove->SetWorldLocation(Pad);
+    Grove->SetVisibility(!bShowRig && !InStudy() && Range<5100.);
     Ground->SetWorldLocation(Pad);
     Ground->SetVisibility(!bShowRig && !InStudy() && Range<27000.);
     SiteSurface->SetScalarParameterValue(TEXT("Spill"),Local);
@@ -175,7 +243,21 @@ void ASitaraMode::SurveyCamera(int Index,const FVector& Center,const FVector& Su
     const FVector& Pad,FVector& Eye,FVector& Aim,FVector& Horizon,double& Fov)
 {
     Horizon=FVector::UpVector;
-    if (Index==0) {
+    if (Index>=9) {
+        // G34 P20, P21 and G15 m625. See tools/pad_survey.py. Same
+        // optical centre and horizontal field with a 16:9 vertical crop.
+        struct FSiteLens { FVector Eye,Look,Up; double Angle; };
+        const FSiteLens Lenses[]={
+            {FVector(-189.44721,188.92173,95.61515),FVector(0.69161173,-0.70535435,-0.15539774),FVector(0.10701569,-0.11270389,0.98784891),68.513453},
+            {FVector(-116.2936,116.79235,16.16413),FVector(0.70601784,-0.70712158,-0.03895995),FVector(0.02889035,-0.02620935,0.99923892),60.344796},
+            {FVector(-130.00152,118.43332,-3.87508),FVector(0.70504407,-0.60866696,0.36391949),FVector(-0.2709978,0.2429775,0.93140868),71.282158}
+        };
+        const auto& Lens=Lenses[(Index-9)%3];
+        Eye=Pad+Lens.Eye*100.;
+        Aim=Eye+Lens.Look*10000.;
+        Horizon=Lens.Up;
+        Fov=Lens.Angle;
+    } else if (Index==0) {
         Eye=Pad+FVector(0,3600,1100);
         Aim=Eye+FVector(-35,100,0);
         Fov=75;

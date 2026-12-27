@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-27 · M2 · Compare the Sriharikota tree line
+
+Q02, Q03, Q04, Q09, Q10, Q33, Q34, Q35, Q36, Q37, Q39 and Q40. Shared 15,866 / 6,899 clumps in Unreal and the browser from A08, A38 and A45. Tested terrain contact, independent date, shore, 15 lenses and times per profile, hold and escape, branch, retry, route and camera probes. Compared three ISRO views. All twelve short browser pacing runs averaged 60 fps on M4 Max. The lower photo and actual modest hardware remain open. [Verification](documentation/m2-groves.md).
+
 ## 2026-12-27 · M2 · Keep the receiving deck visible
 
 Q02, Q03, Q09, Q16, Q24, Q30, Q36, Q39 and Q40. Both Mac tiers and seven completed browser layouts showed the crew above the readings. Tested report and replay after recovery and exact return to the original flight. Extended escape probes agree with 41 pilot states and all 119 events. [Verification](documentation/m2-receipt.md).

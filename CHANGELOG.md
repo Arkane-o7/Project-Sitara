@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a shared two-level coastal forest, modeled canopy heights with uncertainty and three calibrated views of the second pad in both development clients. [Review](documentation/m2-groves.md).
+
 - Moved the six postflight readings below the crew and added direct replay and report controls. The completed log now fits landscape phones down to 568 × 320 in the tested browser. [Review](documentation/m2-receipt.md).
 
 - Brought the pressure garments, open helmets, transfer lights and current escape grid motion into one build. All six seat orders now follow the present hatch schedule in the geometry checks. [Review](documentation/m2-crew-merge.md).

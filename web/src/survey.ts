@@ -9,6 +9,21 @@ export function survey(n:number, frame:Frame, camera:T.PerspectiveCamera) {
   const up=camera.up.set(0,1,0)
   const aim=new T.Vector3()
   let angle:number
+  if(n>=16){
+    // G34 P20, P21 and G15 m625. Same pinholes as the Mac 16:9 review.
+    const lens=[
+      {eye:[188.92173,95.61515,189.44721],dir:[-0.70535435,-0.15539774,-0.69161173],up:[-0.11270389,0.98784891,-0.10701569],angle:68.513453},
+      {eye:[116.79235,16.16413,116.2936],dir:[-0.70712158,-0.03895995,-0.70601784],up:[-0.02620935,0.99923892,-0.02889035],angle:60.344796},
+      {eye:[118.43332,-3.87508,130.00152],dir:[-0.60866696,0.36391949,-0.70504407],up:[0.2429775,0.93140868,0.2709978],angle:71.282158}
+    ][n-16]
+    eye.fromArray(lens.eye).add(offset)
+    aim.fromArray(lens.dir).multiplyScalar(100).add(eye)
+    up.fromArray(lens.up)
+    camera.fov=T.MathUtils.radToDeg(2*Math.atan(Math.tan(lens.angle*Math.PI/360)/camera.aspect))
+    camera.near=.1
+    camera.lookAt(aim)
+    return
+  }
   if(n===14||n===15){
     // The graphic shield and arm markings are a rehearsal interpretation.
     // Inspect the actual last transfer, preserving all seats and the ship.

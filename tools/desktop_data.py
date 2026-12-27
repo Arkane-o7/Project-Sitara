@@ -144,7 +144,7 @@ def planet(folder):
     prepare(maps)
     mist(maps)
     mist(maps,"ripples","T_Ripples")
-    for name in ["shar.bin","shar-low.bin"]:
+    for name in ["shar.bin","shar-low.bin","stands.bin","stands-low.bin"]:
         shutil.copyfile(maps/name,folder/name)
     shutil.copyfile(root/"assets/credits.csv",folder/"credits.csv")
     shutil.copyfile(root/"simulation/vendor/musl/notices.txt",folder/"flight-math.txt")

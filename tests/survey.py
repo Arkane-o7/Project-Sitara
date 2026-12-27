@@ -54,6 +54,21 @@ def check(folder):
     print('Median bright surf',peak,'vs held-out',round(beach,2),'px, residual',round(residual,1),'m')
     assert residual<65
     # The survey holds either edge of a 0.53° disc in a 12.09° field.
+    # Near eye positions use the registered G34 and G15 lenses. Guard
+    # against missing ground passes at large camera-relative coordinates,
+    # a return of the blue fog shelf or replacement by a blank frame.
+    for i in range(9,12):
+        dawn,day=frame(folder,i),frame(folder,i+3)
+        def average(read):
+            return mean(sum(read(x,y))/3 for y in range(55,682,9) for x in range(8,1270,16))
+        dark_level,day_level=average(dawn),average(day)
+        assert 1<dark_level<day_level-12 and day_level<244,(i,dark_level,day_level)
+        if i<11:
+            top,bottom=(270,400) if i==9 else (356,432)
+            samples=[day(x,y) for y in range(top,bottom,3) for x in range(26,340,3)]
+            fraction=mean(g-r>max(1.4,r*.025) and g>.967*b for r,g,b in samples)
+            print('Local lens',i,round(dark_level,1),round(day_level,1),'left verge',round(fraction,2))
+            assert fraction>(.52 if i==9 else .32),fraction
     sky=frame(folder,4)
     assert min(sky(640,350))>150 and max(sky(640,32))<75
 

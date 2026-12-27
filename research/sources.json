@@ -2041,5 +2041,86 @@
     "supports": "Secondary garment analogue for the wrist dial and mirror, waist and sleeve restraints, laced front and service ports",
     "limit": "Individual Soyuz artefact. No Indian configuration, fit or dimensions inferred.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A37",
+    "publisher": "SDSC SHAR",
+    "title": "About the space centre",
+    "url": "https://www.shar.gov.in/sdscshar/newAboutus.jsp",
+    "supports": "Plantation, coastal scrub and grove communities on the island.",
+    "limit": "General description. No stem locations, species ratios or height survey.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A38",
+    "publisher": "ESA WorldCover consortium, Zanaga et al.",
+    "title": "10 m 2021 v200",
+    "url": "https://doi.org/10.5281/zenodo.7254221",
+    "supports": "Class 10 woodland, 20 shrubs and 30 grassland at N12E078.",
+    "limit": "Past land cover. Class edges and single pixels are uncertain.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A39",
+    "publisher": "ESA WorldCover",
+    "title": "Product user manual, v2.0",
+    "url": "https://worldcover2021.esa.int/data/docs/WorldCover_PUM_V2.0.pdf#page=15",
+    "supports": "Map legend, grid and class definitions.",
+    "limit": "Tree cover can include plantation and open canopy.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A40",
+    "publisher": "Sentinel Hub",
+    "title": "Normalized difference vegetation index",
+    "url": "https://custom-scripts.sentinel-hub.com/custom-scripts/sentinel-2/ndvi/",
+    "supports": "B08 and B04 reflectance ratio for green vegetation.",
+    "limit": "No heights or taxonomy inferred from index alone.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A41",
+    "publisher": "Sentinel Hub",
+    "title": "S2 L2A scene classes",
+    "url": "https://custom-scripts.sentinel-hub.com/custom-scripts/sentinel-2/scene-classification/",
+    "supports": "Class 4 vegetation, 5 other terrain and 6 water on the 20 m layer.",
+    "limit": "Cloud and shadow masks can disagree with 10 m reflectance.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A42",
+    "publisher": "World Agroforestry",
+    "title": "Casuarina equisetifolia profile, p. 1",
+    "url": "https://apps.worldagroforestry.org/treedb2/AFTPDFS/Casuarina_equisetifolia.PDF#page=1",
+    "supports": "Habit, fine branches, crown shapes and species height range.",
+    "limit": "Morphology analogue only. Island species and ages are unknown at this scale.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A43",
+    "publisher": "World Agroforestry",
+    "title": "Eucalyptus tereticornis profile, p. 1",
+    "url": "https://apps.worldagroforestry.org/treedb/AFTPDFS/Eucalyptus_tereticornis.PDF#page=1",
+    "supports": "Open to dense crowns, pale bark and upright trunk.",
+    "limit": "Analogue for foliage grouping, not a species identification.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A44",
+    "publisher": "ISRO",
+    "title": "Space India, Sriharikota flora, PDF p. 13",
+    "url": "https://www.isro.gov.in/media_isro/pdf/ResourcesPdf/SpaceIndia/publication%2842%29.pdf#page=13",
+    "supports": "Historic floristic study and diverse vegetation types.",
+    "limit": "Historical field inventory predates the new facilities.",
+    "reviewed": "2026-12-27"
+  },
+  {
+    "id": "A45",
+    "publisher": "Lang, Jetz, Schindler & Wegner",
+    "title": "ETH Global Canopy Height 2020, v1",
+    "url": "https://doi.org/10.3929/ethz-b-000609802",
+    "supports": "Annual modeled top height and uncertainty data at 10 m spacing.",
+    "limit": "An earlier remote estimate. Nearby structures and small targets bias heights.",
+    "reviewed": "2026-12-27"
   }
 ]

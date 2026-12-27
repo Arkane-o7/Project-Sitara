@@ -763,7 +763,7 @@ async function start(){
   if(manual && options.has('probe')){
     const {survey}=await import('./survey')
     Object.assign(window,{sitaraSurvey:(i:number)=>{
-      if(!Number.isInteger(i)||i< -1||i>15)throw Error('Unknown survey view')
+      if(!Number.isInteger(i)||i< -1||i>18)throw Error('Unknown survey view')
       world.cameras.review=i===-1?undefined:(frame,c)=>survey(i,frame,c)
       draw()
     }})
