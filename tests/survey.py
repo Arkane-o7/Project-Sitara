@@ -32,6 +32,18 @@ def first_pad(folder):
     cheek,opening,right=band(541,550),band(594,618),band(637,665)
     print('First Pad, returning wall, inside and right leaf',
           *(round(v,2) for v in (cheek,opening,right)))
+    # A daylight patch between the two east mast tips at the native
+    # sampling rate. At this range the thin cables previously broke up
+    # into isolated dark pixels on the browser renderers.
+    high=frame(folder,20)
+    flecks=0
+    for x in range(1002,1138):
+        for y in range(164,204):
+            above,here,below=(sum(high(x,r)) for r in (y-1,y,y+1))
+            if (above+below-2*here)>6*15:
+                flecks+=1
+    print('First Pad inter-mast sky, isolated dark samples',flecks)
+    assert flecks<=2,'Check subpixel wire aliasing'
     # Daylight ground picks in the original C56 and C60 crops. Compare
     # the near rail strip with the shoulders on both sides of the curve.
     for i,row in ((20,462),(21,482)):

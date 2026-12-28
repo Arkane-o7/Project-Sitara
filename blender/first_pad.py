@@ -346,4 +346,5 @@ def pif(detail):
 
 
 def first_pad(detail):
-    return [road(detail),*pif(detail)]
+    from first_lightning import lightning
+    return [road(detail),*pif(detail),*lightning(detail)]

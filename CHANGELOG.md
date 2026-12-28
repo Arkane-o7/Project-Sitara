@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- See the separate First Pad lightning towers and cables on approach. The browser now culls unresolved wires at distance. [Review](documentation/m3-first.md#three-lightning-towers).
+
 - Visit the First Pad integration hall and transfer track from the live rehearsal before boarding. Use F from the exterior and C to return to Second Pad. The phone fits the roof and pavement between the controls. [Review](documentation/m3-first.md#visit-before-boarding).
 
 - Rebuilt the transporter's wheel faces, covers and pivot housings against P10 and D1. Integrated diffuse light in the assembly hall on Mac and adjusted exposure at the doors. Kept running diameter, control and rail contact. [Review](documentation/m2-carrier.md#running-gear-and-reflected-light).

@@ -80,12 +80,18 @@ def rail_samples(path,height,u0,v0):
     from first_mesh import grid,vertices
     clearance=defaultdict(list)
     for part,layer,point in vertices(path):
-        if part!='FLP.Rail':
+        base=part.startswith('FLP.Mast') and layer=='pad'
+        if part!='FLP.Rail' and not base:
             continue
         e,n,_=grid(point)
         ground=height(((u0+1024)+(e+FLP[0])*.1)/2048,(v0-(n+FLP[1])*.1)/2048)
-        clearance[layer].append(point[2]-ground)
-    for layer,lo,hi in (('paving',.018,.105),('head',.095,.147),('apron',.026,.05)):
+        if base:
+            assert -.155<point[2]-ground<.024,(part,point[2]-ground)
+            if point[2]-ground>.01:
+                clearance['mast top'].append(point[2]-ground)
+        else:
+            clearance[layer].append(point[2]-ground)
+    for layer,lo,hi in (('paving',.018,.105),('head',.095,.147),('apron',.026,.05),('mast top',.018,.018)):
         values=clearance[layer]
         assert values,layer
         print(path.name,layer,len(values),'above grade',round(min(values),5),round(max(values),5))

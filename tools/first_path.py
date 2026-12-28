@@ -29,6 +29,9 @@ def at(station,offset=0.):
 # Inferred from the C56 ground projection, checked separately in C60.
 # Placement and height do not describe an operational safety system.
 MASTS=((-103.,31.),(43.,-70.),(55.,107.))
+# Keep the original clearance boxes pinned. The three structural centres
+# are the nearest 180 m equilateral triangle to the C56 base observations.
+LATTICES=((-105.299,30.438),(43.420,-70.967),(56.879,108.529))
 PARK=PAD+200.
 TURN_IN=at(0.)
 TURN_OUT=at(ARC)

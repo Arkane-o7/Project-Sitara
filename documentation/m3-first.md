@@ -102,3 +102,22 @@ done
 The empty launch end, bright track bed, sparse ground cover and missing roadside details are obvious in the player. The visit does not place another rocket at the site. The closed and open leaves are a single historical reference configuration. Travel clearance and drive mechanisms are pending.
 
 Adjacent controls passed the Mac `--route`, `--cabin` and `--track` tests (`tour4-*`) and the three browser flight profiles (`tour5-track.log`). The worst position difference across 31 tracking frames was below 0.4 micrometres on Mac and below 0.2 nanometres on the browser.
+
+## Three lightning towers
+
+The [C1 evidence and camera study](../research/first-pad.md#first-pad-lightning-towers) accompanies three separate steel lattices with individual feet, landings, tapered braces, upper heads and six fine spans. The physical widths are independent of zoom. A browser projection test stops drawing the wire group below a 0.22 px upper bound on line diameter. At normal survey range the original cables produced 37 isolated samples in the sky on WebGPU and nine with WebGL 2. All four profiles now measure zero in that area. The low profiles still lose fine truss details. UE appears too pale around the horizon.
+
+Rebuild the Blender assembly and both desktop streams as above, including the new manifest with all four additional parts. Check both clients again. The previous stage must fail `python3 tools/web_inputs.py` with missing mast and span groups. In addition to the B7 surveys and the visit run, use these commands.
+
+```sh
+python3 tools/first_optics.py
+python3 tools/enclosure_fit.py
+python3 tests/first_towers.py build/flpc1 artifacts/verify/flp-poses.json
+python3 tests/first_bed.py build/web-data --mesh --trees
+python3 tests/desktop_data.py
+python3 tools/web_inputs.py
+```
+
+- `artifacts/verify/flpc0-{masts,handoff}.log` caught the missing geometry. Measure the base sides along the 130° rail axis. The world bounding rectangle in the first check nearly contained a full diagonal. The corrected test checks 16.9 ± 0.3 m along each local side. The exported centre spacings are 180.000, 180.001 and 180.000 grid metres. The tip elevation is 130 m above the estimated apron. Both exported files passed the eight subdivisions per wire, 17,762 grade samples per tier and mast-pad surface checks. See `flpc1f-*.log`.
+- The original C56 view still misses the six landmarks by 1.69% median and 3.64% peak relative to 255 px. The largest C60 base error is 16.57 px. Alternate lens tests are recorded separately. These exceed the review targets. The game retains the existing ground fit. The launch end is incomplete.
+- `flpc1a-end20.jpg` and `flpc1a-end21.jpg` compare older and revised GPU output to photographic references. `flpc1-end20.jpg` and `flpc1b-end20.jpg` include UE. Keep the image comparisons local. `flpc1-flecks.log` reproduces the broken wires, `flpc1d-flecks.log` records the correction. Reviewed all four sets of 22 rendered survey views with the automated checks, then inspected both approaches. The visit passed on five browser layouts. Stream counts are 810 and 671 sections. Both tiers passed the earlier carrier, wheel contact and grade tests, along with the 471-angle high-detail clearance check. TS, quiet-hours and packaging checks passed.

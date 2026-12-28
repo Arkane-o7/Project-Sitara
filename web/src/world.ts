@@ -95,7 +95,11 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     near.add(m.ship,landscape,effects.light,effects.plume,effects.fabric.group,effects.water.mesh,...effects.lights)
     const wings=wingRig(m.objects.get('SM')!)
     const grids=gridRig(m.objects.get('ES')!)
-    return {effects,rescue,m,cabin,blueprint,site,wings,grids,motion:groundMotion(m),clear:remoteTest(m.objects)}
+    const [bottom,top]=m.parts.get('FLP.Wires')!.bounds_enu.map(local)
+    const wireSpan={centre:bottom.clone().lerp(top,.5),radius:bottom.distanceTo(top)*.5,
+                    mesh:m.objects.get('FLP.Wires')!}
+    return {effects,rescue,m,cabin,blueprint,site,wings,grids,wireSpan,
+            motion:groundMotion(m),clear:remoteTest(m.objects)}
   })
   let model:Awaited<typeof ready>|undefined
   const enter=async()=>{model=await ready}
@@ -160,6 +164,12 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     model.grids.apply(f.escape)
     model.cabin.update(f,cameras.mode)
     if(inspect||global)return
+    // The 12 mm overhead lines break up into dark speckles at distance.
+    // Bound the projected diameter at the near edge of the whole span.
+    const wires=model.wireSpan
+    const along=frame.padPoint(wires.centre).sub(camera.position).dot(camera.getWorldDirection(axis))
+    const focal=.5*canvas.height*camera.projectionMatrix.elements[5]
+    wires.mesh.visible=.012*focal>=.22*Math.max(0,along-wires.radius)
     const localSun=frame.light
     const height=(map.position.length()-1)*f.radius
     const pupilUp=map.position.clone().normalize()
