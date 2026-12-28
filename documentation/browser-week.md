@@ -87,3 +87,26 @@ On 28 December `python3 tests/quiet_hours.py` passed nine deferred Python jobs, 
 - `INDEX=$D/Sitara-Web-05/build-info.json ART=$D/package node test/package.mjs` gave visible Begin after 263 ms WebGPU and 349 ms forced WebGL 2 in this single local cold-profile sample including polling. Both opened the laboratory and boarded with external requests blocked. Real low-end and physical touch timings remain open.
 - `REF=$D/ground/native SCENE=../artifacts/verify/b5-scene.json ART=$D/ground/web node --experimental-strip-types test/ground.mjs` passed 12 preparations across PC and phone layouts, including the camera over the working bogie. The matched hall cover/floor red ratios were 0.927 and 0.932 in the browsers and 0.825 and 0.860 on Mac. For `tests/wheel_light.py` give only the shaded shots 08-0 and ground-42. It finds the corresponding sunlit shots itself. A second invocation incorrectly passed sunlight to the indoor floor test (web05-wheels-sun.log). The correct paired run and independent outdoor function both passed in web05-bogie and web05-openlight. The outdoor median sidewall red measured 217 and 226 respectively, with no clipped samples.
 - The real browser worker flew from Begin through deorbit and crew recovery, using controlled simulation time. Additional layouts resumed previously generated points. The pad escape reached recovery at 93,714 on four configurations. The seven First Pad views, 31 survey frames, elevator and hatch, controller, keyboard, camera track, flight transfer and model rejection checks ran on the extracted game. For each UI check use `ART=$D/$suite node --experimental-strip-types test/$suite.mjs` with the inputs required by that suite. See `artifacts/verify/web05-*.log` and `artifacts/check-05`. Local comparison sheets `w05-labels.jpg`, `w05-flight.jpg` and `w05-operations.jpg` show home, both pads, escape, wheels and return. The night entry is hard to read. The perimeter lighting and registration issues in [the First Pad review](m3-first.md#night-work-at-first-pad) remain.
+
+## Web-06 from an extraction
+
+28 December 2026 UTC. [Play Web-06](http://127.0.0.1:4193/flight.html) or run `python3 artifacts/package/Sitara-Web-06/serve_web.py --port 4193` from the main checkout. Choose **Begin mission → Camera → Engineer** before boarding. Try **F** and **F** again to record a reading and advance. At the First Pad, walk around the trench or choose point 5. **C** returns to the pilot. See [the controls and source tests](m3-field.md). The existing packaged Mac player predates this work.
+
+The source at `c852ea4` produced a 34,937,809-byte ZIP. SHA-256 is `386cd040ea3dd2567e464da6c69f70bb444381a52ce89007fa61c6cb5e31dafe`. The two ZIP copies compared equal and both extracted folders passed the 50-file check for model `62b83e9089d0`. The test server used a fresh extraction in `.local/crew-loop/artifacts/check-06`. Polling first observed the Begin action at 338 ms on forced WebGL 2 and 261 ms on WebGPU, one local observation per backend. Both opened offline and reached boarding after inspection.
+
+Repeat the preparation, extraction and worker checks above with a fresh suffix and port. The ordinary readiness flight and starting cards use separate generators. From the project root in the test checkout use the commands below with fresh output paths. The first ground browser attempt, `web06-ground.log`, correctly stopped for a missing 9.json after the ordinary readiness test. We generated all three cards separately for each pilot, compared them byte for byte, then ran the full browser ground check into `ground/web-2`.
+
+```sh
+python3 tests/yard.py --pilot build/native/pilot --compare build/wasm/pilot.mjs --full --output artifacts/check-06/ground
+python3 tests/yard_starts.py build/native/pilot --output artifacts/check-06/ground/native
+python3 tests/yard_starts.py build/wasm/pilot.mjs --output artifacts/check-06/ground/wasm
+cd web
+export BASE=http://127.0.0.1:4193 D=../artifacts/check-06
+REF=$D/ground/native SCENE=../artifacts/verify/b5-scene.json ART=$D/ground/web-2 node --experimental-strip-types test/ground.mjs
+for suite in field walking-resume first-visit survey controller ingress track keyboard-route flight-files walk control
+do
+  EARLIER=../../../artifacts/week-one/flight/native/orbit.sitara ART=$D/$suite node --experimental-strip-types test/$suite.mjs || exit 1
+done
+```
+
+The evidence is in `artifacts/verify/{b06,web06}-*.log` and the matching folders under `artifacts/check-06`. Shared-core runs matched the 381-event default flight (recovered at tick 5,146,158), the 154-event shorter exercise, the escape, the full readiness route, eight mission starts and the three preparation starts. The browser played to crew recovery and the escape exercise reached recovery on tick 93,714. Saved recordings, keyboard operation, ingress, hold and stale telemetry, seven First Pad views, 31 comparisons per graphics backend, all six survey layouts and the camera checks passed. Compare `w6-open.jpg` and `w6-return.jpg` locally. The entry shot still loses the capsule against dark water. Close First Pad detail, the physical mission room, actual handheld devices, Windows and low-end computers remain open.

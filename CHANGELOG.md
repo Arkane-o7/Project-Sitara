@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Web-06 combines the walkable pads and recorded engineering survey with the tested mission loop. [Review](documentation/browser-week.md#web-06-from-an-extraction).
+
 - Added the two-pad survey to Unreal with a walking plan, saved readings and six direct travel keys. [Review](documentation/m3-field.md#unreal-survey).
 
 - Added an optional six-point engineering survey on both pads. The walking boundaries, indicated positions and event log share the flight core. Fixed a duplicate stop when loading a saved walk. [Review](documentation/m3-field.md#browser-and-core-evidence).

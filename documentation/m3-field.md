@@ -2,7 +2,7 @@
 
 ## How to play in the browser
 
-In a fresh development build, start **Begin mission**. Before boarding, press **E** or choose **Camera → Engineer**. From one of the First Pad aerial views this starts on that pad. From the crew's launch site it starts at the left spray bar. The small plan uses the same permitted areas as the walk. A white pointer gives position and facing. The dashed line points to the nearest target. Rings indicate measuring stations, crosses mark the model features.
+In [Web-06](http://127.0.0.1:4193/flight.html) or a fresh development build, start **Begin mission**. Before boarding, press **E** or choose **Camera → Engineer**. From one of the First Pad aerial views this starts on that pad. From the crew's launch site it starts at the left spray bar. The small plan uses the same permitted areas as the walk. A white pointer gives position and facing. The dashed line points to the nearest target. Rings indicate measuring stations, crosses mark the model features.
 
 - Use **WASD**, turn by dragging or with the arrow keys and press **Home** to face the current target. The forward and back buttons support hold or the keyboard settings' tap mode. **T** turns around.
 - Come to rest within 1.2 m of a numbered station. Use **F**, **Enter** or **Log range**. A measurement is the horizontal distance from your actual standing position to the target in the model. The event log records the station number and the distance on the same tick. The stored value stays fixed as you walk.
@@ -13,7 +13,7 @@ The sight lines, places and walking speed are described in [the evidence and lim
 
 ## Reproduction
 
-From the [normal native and Wasm builds](../README.md), stage both new pilot files and the site data. Use the actual preview port. Stop if either local quiet check reports active hours. This development work is newer than Web-05.
+From the [normal native and Wasm builds](../README.md), stage both new pilot files and the site data. Use the actual preview port. Stop if either local quiet check reports active hours. Web-06 contains this work.
 
 ```sh
 python3 tests/field.py build/native/pilot --compare build/wasm/pilot.mjs
