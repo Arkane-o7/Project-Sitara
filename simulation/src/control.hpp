@@ -18,6 +18,7 @@ struct Packet {
     unsigned occupants{},switches{};
     bool reserve{},powered{};
     Tick reply{-1};
+    WeatherSample weather;
 };
 struct GroundCamera {
     // Illustrative telescope for both players. See research/control.md.
@@ -37,7 +38,7 @@ struct Control {
     std::deque<Packet> plot;
     bool contact{},manual{},active{},resolved{};
     unsigned objections{};
-    Tick requestAt{-1},replyAt{-1};
+    Tick requestAt{-1},replyAt{-1},weatherAt{-1};
     unsigned round{},answered{},approved{};
     Tick started{-1},vetoAt{-1},heldSince{-1};
     bool fresh(Tick now) const;

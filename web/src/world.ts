@@ -202,6 +202,9 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     ambient.color.set(0xbcd9ff)
     ambient.groundColor.set(0x7a675c)
     ambient.intensity=.28+air*(.69+daylight*.83)+groundLight*.4+.64*dusk
+    const cloud=f.storm?.overcast??0
+    const rain=T.MathUtils.smoothstep(cloud,.49,.92)
+    ambient.intensity*=1-.57*cloud
     effects.bay.cover(pad,camera.position,f.yard?.gate??0,ambient)
     // Sun map follows the physical camera carrier after it leaves the stack.
     // Centre the frustum on the hardware. Updating the pupil must not rotate the Sun.
@@ -237,7 +240,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     }
     sun.position.copy(sun.target.position).addScaledVector(localSun,90)
     sun.visible=distantSite?cosine>=-Math.sqrt(Math.max(0,1-1/map.position.lengthSq())):f.sunlit
-    sun.intensity=3.45
+    sun.intensity=3.45*Math.exp(-3.2*cloud)
     sun.color.set(0xfff4e4).lerp(new T.Color(0xffb470),air*(1-daylight))
     flood.position.set(-52,47,47).applyQuaternion(frame.rail).add(pad)
     flood.target.position.copy(pad).y+=24
@@ -253,7 +256,8 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     horizon.color.set(0x334767).lerp(new T.Color(0x9bc3e2),daylight)
     // Match the integrated sky across the near mesh. At 2.4 km the
     // A15 green-band extinction is ~0.043, i.e. (0.000087 * 2400)^2.
-    horizon.density=.000087*Math.exp(-Math.max(height,0)/2200)
+    if(cloud)horizon.color.multiplyScalar(1-.61*cloud)
+    horizon.density=(.000087+rain*.00057)*Math.exp(-Math.max(height,0)/2200)
     effects.update(frame,camera)
     effects.fabric.update(frame,camera,canvas.height)
     effects.water.update(frame,camera,shotAt?.subject==='boat')

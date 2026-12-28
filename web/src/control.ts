@@ -11,7 +11,8 @@ import type {CameraName} from './cameras'
 const trendNames=['','Altitude · km','Inertial speed · m/s','Dynamic pressure · kPa','Stack mass · t','Thrust · kN','Pad wind · m/s','Mass flow · kg/s',
   'Cabin pressure · kPa','CO₂ · Pa','Oxygen · kPa','Charge · %','Load · W','Air · K']
 const units=[1,1e-5,.001,.001,.001,.001,.001,.001,.001,.01,.001,.001,.1,.01]
-const deskRole=(role:number)=>role===2||role===3||role===8
+const windChannels=['East wind · m/s','North wind · m/s','Wind at 2 km · m/s','Wind at 6 km · m/s','Shear to 2 km · m/s','Cloud column · %']
+const deskRole=(role:number)=>role===2||role===3||role===8||role===9
 const button=(id:string)=>$<HTMLButtonElement>('#'+id)
 const set=(element:Element,text:string)=>{if(element.textContent!==text)element.textContent=text}
 const write=(id:string,text:string)=>set($('#'+id),text)
@@ -36,7 +37,8 @@ function plot(){
     freeze.disabled=n<0
     freeze.setAttribute('aria-pressed',String(!!locked))
     write('freeze',locked?'Return live':'Freeze')
-    write('channel',trendNames[column]+'  ›')
+    const weather=ref.role===9
+    write('channel',(weather?windChannels[column-8]:trendNames[column])+'  ›')
     older.hidden=newer.hidden=!locked
     older.disabled=offset>=n;newer.disabled=offset<=0
     hair.hidden=dot.hidden=n<0
@@ -48,7 +50,8 @@ function plot(){
       return
     }
     const x=(i:number)=>100*(1-(ref.world-rows[i][0]/20)/60)
-    const values=rows.map(r=>r[column]*units[column])
+    const scale=weather?(column===13?.1:.001):units[column]
+    const values=rows.map(r=>r[column]*scale)
     let low=Math.min(...values),high=Math.max(...values)
     const margin=Math.max(.005,(high-low)*.11)
     low-=margin;high+=margin
@@ -63,9 +66,9 @@ function plot(){
     dot.style.top=y(which)+'%'
   }
   return {
-    paint,reset(role=0){locked=undefined;offset=0;column=role===8?8:6},
+    paint,reset(role=0){locked=undefined;offset=0;column=role===8||role===9?8:6},
     move(key:string,f:Snapshot){
-      if(key==='z'){column=f.role===8?8+(column-7)%6:column%7+1;offset=0}
+      if(key==='z'){column=f.role===8||f.role===9?8+(column-7)%6:column%7+1;offset=0}
       if(key==='f' && (locked||f.range.plot.length)){locked=locked?undefined:f;offset=0}
       if(locked && key==='arrowleft')offset=Math.min(locked.range.plot.length-1,offset+1)
       if(locked && key==='arrowright')offset=Math.max(0,offset-1)
@@ -145,16 +148,17 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
     if(!saved)enter()
     if(station!==f.role){
       station=f.role;confirm=false;graph.reset(station);focus()
-      if(station===8)pane('telemetry')
+      if(station===8||station===9)pane('telemetry')
       else pane('readiness')
     }
     if(job.value!==String(station))job.value=String(station)
     job.disabled=f.paused||confirm
     room.sync(f,confirm)
     button('deskRadio').hidden=!f.network.active
-    const r=f.range,p=r.packet,dir=station===2,cabin=station===8
+    const r=f.range,p=r.packet,dir=station===2,cabin=station===8,weather=station===9
     const pad=f.phase==='pad',count=f.phase==='countdown',held=f.hold,ground=pad||count
-    const fresh=r.fresh,denied=r.approved!==r.answered,veto=r.veto||r.crewVeto,own=cabin?r.crewVeto:r.veto
+    const fresh=r.fresh,denied=r.approved!==r.answered,veto=r.veto||r.crewVeto||r.weatherVeto
+    const own=weather?r.weatherVeto:cabin?r.crewVeto:r.veto
     const age=p?reading(f.world-Number(p.tick)/20)+' s':'—'
     const closed=f.phase==='scrub'
     const holdTime=r.heldSince===null?'':reading(f.world-Number(r.heldSince)/20,1)+' s'
@@ -170,11 +174,15 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
     write('instruction',confirm?'End this attempt and cancel launch?':
       closed?'Attempt closed by the flight director.':f.paused?'Resume to continue the procedure.':
       !ground&&!fresh?'No coverage. Last reception held.':
+      weather&&r.weatherVeto?r.canReviewWeather?'Weather limits met. Review to withdraw NO GO.':
+        p?.holdSeconds?'Training hold. Each new flash can extend the wait.':'Await a fresh wind and storm report.':
+      weather&&ground?'Check wind and storm activity before GO.':
       cabin&&r.crewVeto?r.canReviewCrew?'Crew reply received. Review to withdraw NO GO.':
         p?.alarms?'Check cabin cautions before review.':'Return to the crew and send a cabin check.':
       cabin&&ground?'NO GO requests a check from the crew.':
       cabin&&p?p.alarms?warnings(p.alarms):'Cooling '+(p.switches&8?'on':'off')+' · Load '+reading(p.drawnW,1)+' W':
       !ground?'Telemetry received at SHAR.':
+      r.weatherVeto&&(dir||!r.veto)?'Weather NO GO. Check with Weather.':
       r.crewVeto&&(!r.veto||dir)?'Crew NO GO. Check with Crew systems.':
       r.veto?dir?'Vehicle NO GO. Switch to the engineer for review.':
         r.canReview?'A new sample is ready for review.':'Awaiting a new vehicle sample.':
@@ -189,11 +197,11 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
       p.belts.toString(2).split('1').length-1+'/3 belts · Covers '+(p.sealed?'sealed':'open'),
       reading(p.mass/1000)+' t · '+reading(p.flow,1)+' kg/s',
       'Arm '+Math.floor(100*p.arm)+'% · Services '+Math.floor(100*p.service)+'%',
-      reading(p.wind)+' m/s · Test limit '+r.windLimit,
+      p.holdSeconds?'Cell · ≥ '+Math.ceil(p.holdSeconds)+' s hold':reading(p.wind)+' m/s · Test limit '+r.windLimit,
       'SHAR · Age '+age]:[]
     for(const [i,node] of votes.entries()){
       const bit=1<<i,answered=r.answered&bit,approved=r.approved&bit
-      const stop=(r.veto&&i===1)||(r.crewVeto&&i===0)||(answered&&!approved)
+      const stop=(r.weatherVeto&&i===3)||(r.veto&&i===1)||(r.crewVeto&&i===0)||(answered&&!approved)
       const vote=stop?'NO GO':r.active&&!answered?'Polling':!ground?approved?'GO':'Auto':
         !fresh||!p||!(p.checks&bit)?'Wait':answered?'GO':'Ready'
       const field=node.children[1] as HTMLElement
@@ -209,13 +217,18 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
     write('lost',optics.state==='horizon'?'Below the camera horizon':'Target below camera resolution')
     write('videoMode',optics.visible?optics.state==='plume'?'Plume only':'Direct':'No view')
     tint($('#videoMode'),optics.visible?'blue':'amber')
-    write('sourceName',cabin?'Cabin':'Range telemetry')
-    const values=p?cabin?[p.airPa/1000,p.o2Pa/1000,p.co2Pa,p.kelvin,p.charge*100]:
+    write('sourceName',weather?'Weather':cabin?'Cabin':'Range telemetry')
+    const storm=p&&p.cellRange!==null
+    const metNames=storm?['Pad wind','Shear to 2 km','Cell centre','Flashes','Wait at least']:
+      ['Pad wind','Wind at 2 km','Wind at 6 km','Shear to 2 km','Storm cell']
+    const values=p?weather?storm?[p.wind,p.shear,p.cellRange!/1000,p.flashes,Math.ceil(p.holdSeconds)]:
+      [p.wind,p.wind2km,p.wind6km,p.shear,0]:cabin?[p.airPa/1000,p.o2Pa/1000,p.co2Pa,p.kelvin,p.charge*100]:
       [p.altitude/1000,p.velocity,p.dynamic/1000,p.thrust/1000,p.flow]:[]
-    const units=cabin?['kPa','kPa','Pa','K','%']:['km','m/s','kPa','kN','kg/s']
+    const units=weather?storm?['m/s','m/s','km','','s']:['m/s','m/s','m/s','m/s','']:cabin?['kPa','kPa','Pa','K','%']:['km','m/s','kPa','kN','kg/s']
     data.forEach((node,i)=>{
-      set(node.children[0],cabin&&i===4&&p?(p.reserve?'CM':'SM')+' battery':(cabin?habitat:names)[i])
-      set(node.children[1].children[0],p?reading(values[i],i===0?3:2):'—')
+      set(node.children[0],cabin&&i===4&&p?(p.reserve?'CM':'SM')+' battery':(weather?metNames:cabin?habitat:names)[i])
+      set(node.children[1].children[0],!p?'—':weather&&!storm&&i===4?'None':
+        reading(values[i],weather?storm&&i>=3?0:2:i===0?3:2))
       set(node.children[1].children[1],units[i])
     })
     history.forEach((li,i)=>{
@@ -240,10 +253,11 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
     allow('toOther',true,!confirm)
     allow('poll',dir&&(pad||held),!r.active&&!veto)
     allow('authorize',dir&&pad,clear)
+    allow('squall',weather&&ground&&!f.storm,r.canSquall)
     allow('veto',!dir&&ground&&!own)
-    allow('review',!dir&&ground&&own,cabin?r.canReviewCrew:r.canReview)
+    allow('review',!dir&&ground&&own,weather?r.canReviewWeather:cabin?r.canReviewCrew:r.canReview)
     write('deskHold',hint(held?'Release · H':'Hold · H'))
-    allow('deskHold',!cabin&&count&&(!held||dir),!held||clear)
+    allow('deskHold',!cabin&&!weather&&count&&(!held||dir),!held||clear)
     allow('scrub',dir&&held)
     allow('confirmScrub',confirm)
     $('#decisions').hidden=confirm
@@ -274,7 +288,7 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
     }
     if(room.key(k))return true
     if(k==='escape'||k==='k'){switchRole(1);return true}
-    const duty=k==='c'?8:k==='e'?3:k==='d'?2:0
+    const duty=k==='w'?9:k==='c'?8:k==='e'?3:k==='d'?2:0
     if(duty){if(f.role!==duty)switchRole(duty);return true}
     if(['z','f','arrowleft','arrowright'].includes(k)){
       graph.move(k,f);pane('trend');return true
@@ -288,8 +302,9 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
       const b=button(id)
       if(!b.disabled&&!b.hidden){focus();act(command,value)}
     }
-    const report=f.role===8?'crewReport':'report'
-    if(k==='p')issue('poll','poll')
+    const report=f.role===9?'weatherReport':f.role===8?'crewReport':'report'
+    if(k==='i')issue('squall','squall')
+    else if(k==='p')issue('poll','poll')
     else if(k==='h'||k==='enter'&&f.hold&&f.role===2)issue('deskHold',f.hold?'release':'hold')
     else if(k==='n')issue('veto',report)
     else if(k==='r'||k==='enter'&&f.role!==2)issue('review',report,1)
@@ -298,7 +313,7 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
     return true
   }
   for(const [id,k] of Object.entries({
-    missionControl:'k',toCrew:'k',authorize:'enter',deskHold:'h',veto:'n',review:'r',poll:'p',scrub:'s',
+    missionControl:'k',squall:'i',toCrew:'k',authorize:'enter',deskHold:'h',veto:'n',review:'r',poll:'p',scrub:'s',
     confirmScrub:'y',keepHold:'escape',channel:'z',freeze:'f',older:'arrowleft',newer:'arrowright',deskPause:' '
   }))button(id).onclick=()=>key(k)
   button('deskMenu').onclick=menu

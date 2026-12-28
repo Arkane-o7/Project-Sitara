@@ -2,6 +2,8 @@ import {circuits,warnings} from './circuits'
 import type {Snapshot,FlightEvent,Command,FlightPart} from './pilot'
 const fixed=(n:number,d=1)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})
 const labels:Record<string,string>={
+  'weather-reviewed':'Weather reviewed','weather-no-go':'Weather · NO GO','squall-start':'Training storm',
+  'weather-window':'Storm window clear','weather-flash':'Cell discharge',
   'crew-reviewed':'Crew check reviewed','crew-no-go':'Crew systems · NO GO','cabin-confirmed':'Cabin check sent',
   'vehicle-reviewed':'Vehicle reviewed','vehicle-no-go':'Vehicle · NO GO','count-scrubbed':'Launch scrubbed',
   'poll-open':'Poll opened','poll-go':'Poll · GO','poll-no-go':'Poll · NO GO','poll-withdrawn':'Poll withdrawn',
@@ -47,7 +49,7 @@ export function label(e:Pick<FlightEvent,'kind'|'value'>){
     return stations[Math.log2(e.value)]+' · '+(e.kind==='station-go'?'GO':'NO GO')
   if(e.kind==='crew-received')return 'Aboard ship · '+['','Left seat','Centre seat','Right seat'][e.value]
   if(e.kind==='crew-recovered')return 'Crew recovered'
-  if(e.kind==='role-changed')return ['','Crew','Flight director','Vehicle engineer','Observer','Instructor','Communications','Recovery team','Crew systems'][e.value]
+  if(e.kind==='role-changed')return ['','Crew','Flight director','Vehicle engineer','Observer','Instructor','Communications','Recovery team','Crew systems','Weather'][e.value]
   const s=labels[e.kind]??e.kind.replaceAll('-',' ')
   return e.kind.startsWith('belt-')||e.kind==='crew-changed'?s+' · '+e.value:s
 }
@@ -60,6 +62,8 @@ export function task(f:Snapshot):[string,string,string?,Command?]{
     if(f.range.needsReply)return ['Cabin check','Confirm all restraints, covers and cabin status for Crew systems.','Send check','checkCabin']
     return ['Cabin check sent','Open Mission control and select Crew systems to review the reply.']
   }
+  if(f.range.weatherVeto&&(f.phase==='pad'||f.phase==='countdown'))
+    return ['Weather hold','Open Mission control and select Weather to review the latest wind and storm report.']
   switch(f.phase){
     case 'pad':
       if(f.access.door)return ['Access covers',`${f.access.door>0?'Opening':'Closing'} · ${Math.round(f.access.travel*100)}% open`]

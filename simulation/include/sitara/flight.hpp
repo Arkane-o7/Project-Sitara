@@ -12,6 +12,7 @@
 #include "well.hpp"
 #include "egress.hpp"
 #include "yard.hpp"
+#include "weather.hpp"
 #include <cstdint>
 #include <vector>
 
@@ -126,6 +127,7 @@ struct Flight {
     Egress egress;
     Escape escape;
     Yard yard;
+    Squall squall;
     std::uint32_t seed{data::seed};
     Tick tick{}, remaining{ticks(data::countdown)}, launched{-1}, cutoff{-1}, quiet{-1};
     Phase phase{Phase::Pad};
@@ -155,6 +157,10 @@ struct Flight {
     bool hold(bool on);
     bool escapeDrill(bool on);
     bool canEscape() const;
+    bool canStartSquall() const {
+        return (phase==Phase::Pad || phase==Phase::Count) && !yard.live() && !squall.started()
+            && !escape.drill && umbilical==0;
+    }
     bool startEscape();
     bool separating() const {return phase==Phase::Escape || phase==Phase::Reorient;}
     bool restrained(unsigned part) const {return escape.active() && part<=SM;}

@@ -24,7 +24,7 @@ enum si_start {
 };
 enum { SI_ABI=1, SI_CAP_TRAJECTORY=1, SI_CAP_REPLAY=2, SI_STOP_EVENT=1, SI_STOP_RATE=2 };
 enum si_section { SI_SNAPSHOT=1, SI_EVENTS, SI_SAVE, SI_COMMANDS, SI_FORECAST, SI_CHECKPOINTS };
-enum si_actor { SI_PILOT=1, SI_DIRECTOR, SI_ENGINEER, SI_OBSERVER, SI_INSTRUCTOR, SI_COMMS, SI_RECOVERY, SI_CREW_SYSTEMS };
+enum si_actor { SI_PILOT=1, SI_DIRECTOR, SI_ENGINEER, SI_OBSERVER, SI_INSTRUCTOR, SI_COMMS, SI_RECOVERY, SI_CREW_SYSTEMS, SI_WEATHER };
 enum si_target { SI_CAPSULE=1, SI_UPPER, SI_RANGE, SI_CLOCK, SI_SERVICE, SI_VESSEL };
 enum si_action {
     SI_BOARD=1, SI_READY, SI_COUNT, SI_HOLD, SI_RELEASE, SI_SCRUB,
@@ -64,7 +64,9 @@ enum si_action {
     SI_WORKS,
     SI_FIELD, // Engineer observation. 0 desk, 1..3 Second Pad, 4..6 First Pad. SI_USE logs range.
     SI_CREW_REPORT, // Crew systems. 0 inhibit and request a cabin check, 1 review received reply.
-    SI_CHECK_CABIN // Pilot confirms current restraints, covers and cabin status from the capsule.
+    SI_CHECK_CABIN, // Pilot confirms current restraints, covers and cabin status from the capsule.
+    SI_WEATHER_REPORT, // Weather. 0 inhibit, 1 review latest received profile.
+    SI_SQUALL // Instructor at range. 0 start one convective crossing before disconnect.
 };
 enum si_result {
     SI_OK=0, SI_INVALID, SI_PAST, SI_SEQUENCE, SI_FULL, SI_INTERLOCK, SI_FORBIDDEN,

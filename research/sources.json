@@ -2545,5 +2545,68 @@
     "supports": "Environmental officer monitors thermal conditions and reports cabin concerns to the flight director.",
     "limit": "Analogous role for an uncrewed US flight. The Indian station, messages and clearance procedure are illustrative.",
     "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F36",
+    "publisher": "ISRO",
+    "title": "PSLV-C49 / EOS-01, 7 November 2020",
+    "url": "https://www.isro.gov.in/PSLV_1.html",
+    "supports": "The countdown was delayed nine minutes by weather.",
+    "limit": "Different vehicle and campaign. No cause beyond weather or human-flight limits can be inferred.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F37",
+    "publisher": "Space Physics Laboratory, VSSC",
+    "title": "Weather predictions in support of PSLV and GSLV",
+    "url": "https://www.spl.gov.in/SPLv2/index.php/nam-research/weather-predictions-in-support-of-pslv-gslv.html",
+    "supports": "Vertical profiles, shear and thunderstorm monitoring support launch decisions at Sriharikota.",
+    "limit": "Published practice informs the choice of variables. The exercise is an invented crossing.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F38",
+    "publisher": "Space Physics Laboratory, VSSC",
+    "title": "Annual report 2023–24, pp. 43–45",
+    "url": "https://www.spl.gov.in/SPLv2/images/Annual-Reports/SPL-AR-2024.pdf#page=45",
+    "supports": "SHAR radar comparison with IMD and GPM, plus weather support for LVM3-M4, C56 and C57.",
+    "limit": "The 16 December 2018 comparison concerns Phethai. Do not use those reflectivities as launch conditions.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F39",
+    "publisher": "US National Weather Service",
+    "title": "Thunderstorm life cycle",
+    "url": "https://www.weather.gov/spotterguide/life",
+    "supports": "Mature convection includes rain-cooled outflow spreading at ground level.",
+    "limit": "The model covers one passage, with assumed propagation, width and radial profile.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F40",
+    "publisher": "US National Weather Service",
+    "title": "Understanding lightning and thunderstorm electrification",
+    "url": "https://www.weather.gov/safety/lightning-science-electrification",
+    "supports": "Mixed-phase collisions and transport of ice and graupel help separate charge.",
+    "limit": "Simplified leaky reservoir only. Flash times are model events, without observed strikes or measured electric fields.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F41",
+    "publisher": "World Meteorological Organization",
+    "title": "International Cloud Atlas, cumulonimbus from aircraft",
+    "url": "https://cloudatlas.wmo.int/en/observation-of-clouds-from-aircraft-descriptions-cumulonimbus.html",
+    "supports": "Dark ragged base frequently below 2 km, upper cloud often beyond 10 km.",
+    "limit": "General morphology only. The selected base, anvil and optical depth are estimates.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F42",
+    "publisher": "US National Weather Service Green Bay",
+    "title": "Shelf cloud over Green Bay and Fox Valley, 13 June 2004",
+    "url": "https://www.weather.gov/grb/061304_shelfcloud",
+    "supports": "J. Last and S. Gasper show a low crenellated leading edge and a muted rain shaft from separate positions.",
+    "limit": "Visual comparison only, different climate and time of day. No image data in the build.",
+    "reviewed": "2026-12-28"
   }
 ]

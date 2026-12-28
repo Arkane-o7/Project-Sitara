@@ -844,6 +844,9 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     j.put("round",ops.round); j.put("manual",ops.manual);
     j.put("veto",bool(ops.objections&Control::vehicle));
     j.put("crewVeto",bool(ops.objections&Control::crew));
+    j.put("weatherVeto",bool(ops.objections&Control::weather));
+    j.put("canReviewWeather",ops.canReview(f.tick,Control::weather));
+    j.put("canSquall",f.canStartSquall() && !(ops.objections&Control::weather) && !state.paused);
     j.put("canReviewCrew",ops.canReview(f.tick,Control::crew));
     j.tick("crewRequest",ops.requestAt);
     // Only the pilot sees a reply before its sampled transmission arrives.
@@ -868,6 +871,11 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         j.put("met",p.met); j.put("altitude",p.altitude); j.put("velocity",p.velocity);
         j.put("dynamic",p.dynamic); j.put("mass",p.mass); j.put("thrust",p.thrust);
         j.put("wind",p.wind); j.put("flow",p.flow);
+        const auto& w=p.weather;
+        j.put("eastWind",w.east); j.put("northWind",w.north);
+        j.put("wind2km",w.wind2km); j.put("wind6km",w.wind6km); j.put("shear",w.shear);
+        j.put("overcast",w.overcast); j.put("flashes",w.flashes); j.tick("lastFlash",w.lastFlash);
+        j.optional("cellRange",w.range>=0,w.range); j.put("holdSeconds",seconds(w.clearance));
         j.put("arm",p.crewArm); j.put("service",p.serviceArm);
         j.put("firing",p.firing); j.put("belts",p.belts); j.put("checks",p.checks);
         j.put("sealed",p.sealed); j.put("checked",p.checked);
@@ -882,7 +890,8 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     j.key("plot");s+='[';
     // Bounded history only for subscribed workstations. Absent samples stay
     // absent. The client splits paths at gaps longer than the channel period.
-    const bool subscribed=state.role==SI_DIRECTOR || state.role==SI_ENGINEER || state.role==SI_CREW_SYSTEMS;
+    const bool subscribed=state.role==SI_DIRECTOR || state.role==SI_ENGINEER ||
+        state.role==SI_CREW_SYSTEMS || state.role==SI_WEATHER;
     if (subscribed) for (const auto& p:ops.plot) {
         if (f.tick-p.tick>Control::span+Control::cadence) continue;
         if (s.back()!='[') s+=',';
@@ -891,6 +900,10 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         for (double v:{p.altitude*100.,p.velocity*1000.,p.dynamic,p.mass,p.thrust,
                        p.wind*1000.,p.flow*1000.}) {
             s+=',';j.value(std::llround(v));
+        }
+        if (state.role==SI_WEATHER) for (double v:{p.weather.east,p.weather.north,p.weather.wind2km,
+                    p.weather.wind6km,p.weather.shear,p.weather.overcast}) {
+            s+=',';j.value(std::llround(v*1000.));
         }
         if (state.role==SI_CREW_SYSTEMS) for (double v:{p.life.air,p.life.co2*100.,
                     p.oxygen,p.life.charge*1e5,p.life.load*10.,p.life.temperature*100.}) {
@@ -907,7 +920,8 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
             if (key=="role-changed" || key=="paused" || key=="resumed" || key=="rate-requested") continue;
             const bool local=key=="count-start" || key=="count-scrubbed" || key=="hold" || key=="resume" ||
                              key.starts_with("poll-") || key.starts_with("station-") || key.starts_with("vehicle-") ||
-                             key=="crew-no-go" || key=="crew-reviewed";
+                             key=="crew-no-go" || key=="crew-reviewed" || key=="weather-no-go" ||
+                             key=="weather-reviewed" || key=="squall-start";
             // A local station action is known on issue. A flight event is
             // only visible when the next sampled packet has arrived.
             if (!local && it->tick>ops.latest.tick) continue;
@@ -1176,8 +1190,16 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     writeRecovery(j,f);
     writeDesk(j,ReturnDesk(state,r));
     // Keep local weather at the launch site after the vehicle moves away.
-    const auto point=site.up*(data::radius+data::deck+8.);
-    j.put("padWind",site.local(windAt(point,f.world(),f.options.wind)));
+    j.put("padWind",site.local(padWind(f,site)));
+    j.key("storm");
+    if (!f.squall.started()) s+="null";
+    else {
+        s+='{';
+        j.tick("onset",f.squall.onset);
+        j.put("east",f.squall.east(f.tick)); j.put("north",f.squall.offset);
+        j.put("distance",f.squall.distance(f.tick)); j.put("overcast",f.squall.overcast(f.tick));
+        s+='}';
+    }
     j.put("padSound",atmosphere(data::deck+8.,f.options.atmosphere).sound);
     // A short-lived local mechanism cue. Looking back through the real
     // event stream also reconstructs the last contact after loading a save.

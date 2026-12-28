@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M3 · Weather station and moving convective hold
+
+Q02, Q03, Q12, Q13, Q16, Q22–24, Q30, Q33, Q36 and Q40. A seeded storm changes wind vectors, shear, the 20 Hz charge balance, launch readiness and local browser sky. A new sample, review and poll are required before release. See research/control.md for F36–F42. wx13 passed nine tests on each pilot and six browser layouts. wx14 measured fixed-state drawing at 720p. UE controls, thunder, full requalification and low-end hardware remain open. [Verification](documentation/m3-room.md#weather-desk).
+
 ## 2026-12-28 · M3 · Crew systems and independent launch objections
 
 Q03, Q05, Q16, Q20, Q23, Q24, Q30, Q33, Q36 and Q40. Cabin switches, restraints, pressure, power and cooling now reach the station after transmission. The pilot can reply to a crew check. Its review cannot remove a separate vehicle veto. Native and Wasm passed eight tests each. The browser cleared six layouts, the live reload, hold, scrub and 11-size fit checks. Both Unreal presets passed the 58-frame seat and desk checks. The white monitor edge spill and short-screen pause occlusion reproduced and were corrected. See cd15-corrected.jpg, cd16-shots.jpg and cd9-crew-desk/phone-seat.png in artifacts/verify. The 1,346 redundant launcher PNGs are documented in [storage](STORAGE.md). The new duty is in source and the development preview, beyond the Web-07 ZIP. [Verification](documentation/m3-room.md#crew-systems).

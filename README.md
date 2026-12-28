@@ -15,6 +15,8 @@ For the [mission room](documentation/m3-room.md) in Web-07, choose **Begin missi
 
 The [crew systems station](documentation/m3-room.md#crew-systems) is in the [development preview](http://127.0.0.1:4185/flight.html) and desktop source, after Web-07. From **Begin mission** press **Enter** twice to board and confirm ready. Use **K**, **B**, then **C** to see the monitors. **N** asks for a check and stops a running count. Return with **K**, press **Enter** to reply, then **K**, **C** and **R** after the reply arrives. **D** returns to the director for a fresh poll.
 
+Try the [weather exercise](documentation/m3-room.md#weather-desk) in the [development preview](http://127.0.0.1:4185/flight.html). Choose **Begin mission**, press **Enter** three times, then **K → W → I** before the service arm starts moving. **B** opens the room. Use **3** to shorten the wait. Review with **R** when conditions improve, then **D → P**. Once all five desks answer GO use **H** to release. The passing storm and its launch limits are training assumptions. Web-07 predates this station.
+
 In the [walking survey](documentation/m3-field.md), choose **Begin mission → Camera → Engineer**, or press **E** before boarding. Walk with **WASD** and look with the arrow keys. Press **F** to log a horizontal distance or advance, choose a point in the lower left for direct travel, or use **C** to return. Point 5 overlooks the empty First Pad trench. For the current Unreal source build run `python3 tools/desktop.py --mute` after building, press **E** and use **1–6** for direct travel. The [Web-05 fallback](http://127.0.0.1:4192/flight.html) and packaged Mac build predate this walk.
 
 ## Fly on Mac

@@ -5,11 +5,6 @@
 #include "sitara/forecast.hpp"
 
 namespace sitara {
-namespace {
-double padWind(const Flight& f,const Basis& site) {
-    return windAt(site.up*(data::radius+data::deck+8.),f.world(),f.options.wind).length();
-}
-}
 
 GroundCamera GroundCamera::observe(const Flight& f,const Basis& site,unsigned firing) {
     const auto eye=site.up*(data::radius+data::deck)+installation(site).apply(pier);
@@ -40,6 +35,7 @@ bool Control::canReview(Tick now,unsigned station) const {
     if (!(objections&station) || !fresh(now) || !(latest.checks&station)) return false;
     if (station==crew) return latest.tick>requestAt && latest.reply>=requestAt &&
         latest.occupants==Access::seats && latest.powered && !latest.life.warnings;
+    if (station==weather) return latest.tick>weatherAt;
     return station==vehicle && latest.tick>vetoAt;
 }
 bool Control::cleared(Tick now) const {
@@ -59,7 +55,7 @@ unsigned Control::checks(const Flight& f,const Access& a,bool linked) {
     const bool arms=f.arm>=0 && f.arm<=1 && f.umbilical>=0 && f.umbilical<=1 &&
                     (f.umbilical==0 || f.arm==1) && (f.remaining>0 || (f.arm==1 && f.umbilical==1));
     if (f.grounded() && !f.yard.live() && !a.direction && a.sealed() && arms) mask|=interfaces;
-    if (padWind(f,launchFrame(f.world()))<=windLimit) mask|=weather;
+    if (!f.squall.remaining(f.tick) && padWind(f,launchFrame(f.world())).length()<=windLimit) mask|=weather;
     return mask;
 }
 
@@ -73,10 +69,11 @@ void Control::acquire(const Flight& f,const Access& a) {
     const auto delivery=f.tick+Network::delay(toVehicle.length());
     const auto r=f.read();
     transit={f.tick,delivery,f.met(),r.height,f.primary.s.v.length(),r.pressure,r.mass.kg,
-        r.engine.thrust,padWind(f,site),r.engine.totalFlow(),f.arm,f.umbilical,r.engine.firing,
+        r.engine.thrust,padWind(f,site).length(),r.engine.totalFlow(),f.arm,f.umbilical,r.engine.firing,
         a.restraints,checks(f,a,contact),a.sealed(),f.checked,
         RadioPacket::sample(f),f.habitat.o2Pa(),f.boarded?f.habitat.occupants:0u,
-        f.habitat.switches,f.habitat.usingReserve,f.habitat.powered,replyAt};
+        f.habitat.switches,f.habitat.usingReserve,f.habitat.powered,replyAt,
+        WeatherSample::observe(f,site)};
 }
 
 void Control::step(Flight& f,const Access& a) {
@@ -126,6 +123,8 @@ int Control::reply(Flight& f,const Access& a) {
 int Control::report(Flight& f,unsigned station,bool clear) {
     if (f.phase!=Phase::Pad && f.phase!=Phase::Count) return SI_INTERLOCK;
     if (clear?!canReview(f.tick,station):bool(objections&station)) return SI_INTERLOCK;
+    if (clear && station==weather && (f.squall.remaining(f.tick) ||
+        padWind(f,launchFrame(f.world())).length()>windLimit)) return SI_INTERLOCK;
     if (clear) objections&=~station;
     else objections|=station;
     manual=true;
@@ -137,11 +136,12 @@ int Control::report(Flight& f,unsigned station,bool clear) {
         active=false;
         f.mark("poll-withdrawn",0,round);
     }
-    if (clear) f.mark(station==crew?"crew-reviewed":"vehicle-reviewed",0,latest.tick);
+    if (clear) f.mark(station==crew?"crew-reviewed":station==weather?"weather-reviewed":"vehicle-reviewed",0,latest.tick);
     else {
         if (station==crew) requestAt=f.tick;
+        else if (station==weather) weatherAt=f.tick;
         else vetoAt=f.tick;
-        f.mark(station==crew?"crew-no-go":"vehicle-no-go");
+        f.mark(station==crew?"crew-no-go":station==weather?"weather-no-go":"vehicle-no-go");
         if (f.phase==Phase::Count && !f.held && f.hold(true)) heldSince=f.tick;
     }
     return SI_OK;

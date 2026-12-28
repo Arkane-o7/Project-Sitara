@@ -4,13 +4,13 @@ import {low} from './platform'
 import type {Snapshot} from './pilot'
 
 const white='#e3eeff',blue='#85cffa',ok='#72e8aa',amber='#ffbe63',red='#ff7964'
-// Twelve 4:3 cells, including two clocks and two crew systems displays.
+// Four columns of 4:3 cells with two clocks and paired systems displays.
 // A single upload per new receiver packet, local command or clock second.
 export function instruments(){
   const plate=document.createElement('canvas')
   const scale=low?.625:1
   plate.width=1536*scale
-  plate.height=864*scale
+  plate.height=1152*scale
   const ctx=plate.getContext('2d',{alpha:false})!
   const map=new T.CanvasTexture(plate)
   map.colorSpace=T.SRGBColorSpace
@@ -19,7 +19,7 @@ export function instruments(){
   let receipt:ReturnType<typeof record>|null=null
   function record(f:Snapshot){
     const r=f.range,p=r.packet
-    return {hold:f.hold,veto:r.veto,crewVeto:r.crewVeto,airPa:p?.airPa??null,alarms:p?.alarms??null,tick:p?.tick??null,belts:p?.belts??null,link:r.contact,
+    return {hold:f.hold,weatherVeto:r.weatherVeto,flashes:p?.flashes??null,wind:p?.wind??null,veto:r.veto,crewVeto:r.crewVeto,airPa:p?.airPa??null,alarms:p?.alarms??null,tick:p?.tick??null,belts:p?.belts??null,link:r.contact,
       stale:!r.fresh,approved:r.approved,checks:p?.checks??null,met:time(f.met),
       utc:new Date((f.epoch+f.world)*1000).toISOString().slice(11,19)}
   }
@@ -38,7 +38,7 @@ export function instruments(){
   }
   function draw(f:Snapshot){
     const r=f.range,p=r.packet, data=record(f)
-    const sig=[data.tick,data.met,data.utc,r.fresh,r.round,r.approved,r.answered,r.active,r.veto,r.crewVeto,r.contact,r.optical.state,f.hold,f.phase,f.sequence,f.run,f.branch,r.notices[0]?.tick].join('/')
+    const sig=[data.tick,data.met,data.utc,r.fresh,r.round,r.approved,r.answered,r.active,r.veto,r.crewVeto,r.weatherVeto,r.contact,r.optical.state,f.hold,f.phase,f.sequence,f.run,f.branch,r.notices[0]?.tick].join('/')
     if(sig===key)return
     key=sig
     receipt=data
@@ -61,9 +61,9 @@ export function instruments(){
       ink(text,20,y+24,20,blue,false,175)
       ink(value,362,y+24,21,color,true,163)
     }
-    const stage=f.phase==='scrub'?'SCRUBBED':f.hold?'COUNT HELD':r.veto||r.crewVeto?'NO GO':f.phase==='countdown'?'COUNT RUNNING':
+    const stage=f.phase==='scrub'?'SCRUBBED':f.hold?'COUNT HELD':r.veto||r.crewVeto||r.weatherVeto?'NO GO':f.phase==='countdown'?'COUNT RUNNING':
       f.phase==='pad'?r.cleared?'CLEARED':'PRELAUNCH':r.contact?'TRACKING':'NO CARRIER'
-    const accent=f.hold||r.veto||r.crewVeto||f.phase==='scrub'?red:r.cleared?ok:amber
+    const accent=f.hold||r.veto||r.crewVeto||r.weatherVeto||f.phase==='scrub'?red:r.cleared?ok:amber
     cell(0)
     ink('SDSC   /   REHEARSAL',21,38,22,blue)
     ink(data.met,192+147,121,48,white,true)
@@ -73,7 +73,7 @@ export function instruments(){
     banner(1,'STATION POLL')
     stations.forEach((name,j)=>{
       const mask=1<<j
-      const stop=j===0&&r.crewVeto||j===1&&r.veto||!!((r.answered&mask)&&!(r.approved&mask))
+      const stop=j===3&&r.weatherVeto||j===0&&r.crewVeto||j===1&&r.veto||!!((r.answered&mask)&&!(r.approved&mask))
       const state=stop?'NO GO':r.active&&!(r.answered&mask)?'POLLING':(r.approved&mask)?'GO':
         !r.fresh||!p||!(p.checks&mask)?'WAIT':'READY'
       row(j,name.toUpperCase(),state,stop?red:state==='GO'||state==='READY'?ok:amber)
@@ -134,6 +134,18 @@ export function instruments(){
     row(2,'COOLING',p?p.switches&8?'ON':'OFF':'—')
     row(3,'BELTS',p?[1,2,4].filter(m=>m&p.belts).length+' / 3':'—')
     row(4,'REPORT',r.crewVeto?r.canReviewCrew?'REVIEW':'NO GO':'NO VETO',r.crewVeto?red:blue)
+    banner(12,'WEATHER  /  TEST')
+    row(0,'PAD m/s',show(p?.wind??0,2),p&&p.wind>r.windLimit?red:white)
+    row(1,'CELL km',p?p.cellRange===null?'NONE':show(p.cellRange/1000,2):'—')
+    row(2,'FLASHES',show(p?.flashes??0,0))
+    row(3,'MIN WAIT s',show(Math.ceil(p?.holdSeconds??0),0))
+    row(4,'REPORT',r.weatherVeto?r.canReviewWeather?'REVIEW':'NO GO':'NO VETO',r.weatherVeto?red:blue)
+    banner(13,'PROFILE  m/s')
+    row(0,'EAST',show(p?.eastWind??0,2))
+    row(1,'NORTH',show(p?.northWind??0,2))
+    row(2,'2 km',show(p?.wind2km??0,2))
+    row(3,'6 km',show(p?.wind6km??0,2))
+    row(4,'SHEAR 2 km',show(p?.shear??0,2))
     for(let i=8;i<10;i++){
       cell(i)
       const clock=i%2===0

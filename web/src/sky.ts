@@ -1,6 +1,7 @@
 import * as T from 'three/webgpu'
 import {Fn,If,Loop,abs,asin,atan,cameraPosition,cos,dFdx,dFdy,dot,exp,float,length,log2,max,min,mix,
   normalize,positionWorld,pow,select,smoothstep,sqrt,texture,uniform,vec2,vec3} from 'three/tsl'
+import {localStorm} from './storm'
 import type {Frame} from './coordinates'
 import type {earthLayers} from './earth'
 
@@ -16,6 +17,7 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
   const origin=uniform(new T.Vector3())
   const height=uniform(0),radius=uniform(6378.1366),level=uniform(0)
   const {sun,day,air,drift}=earth
+  const storm=localStorm(low,air)
   const steps=low?7:16
   const geographic=(d:Triple)=>{
     const lateral=d.y.mul(origin.x).add(d.z.mul(origin.y))
@@ -155,13 +157,14 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
       const cloud=cloudLight.add(toCloud.mul(colour).mul(coarse.mul(.48).add(fine.mul(.24)).add(.59)))
       result.assign(mix(result,cloud,weight.mul(.95)))
     })
-    return max(result,vec3(0))
+    return max(storm.shade(result,eye,ray,sun,stop),vec3(0))
   })
   const material=new T.MeshBasicNodeMaterial({side:T.BackSide,depthWrite:false,depthTest:false})
   material.colorNode=shade()
   const dome=new T.Mesh(new T.SphereGeometry(.6,24,12),material)
   dome.frustumCulled=false
   const move=(camera:T.Camera,h:number,frame:Frame)=>{
+    storm.move(frame)
     dome.position.copy(camera.position)
     up.value.copy(camera.position).normalize()
     radius.value=frame.s.radius*.001

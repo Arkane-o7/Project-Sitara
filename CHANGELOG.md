@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a weather station to the browser room with delayed profiles and an optional training storm that holds the count until safe review. [Review](documentation/m3-room.md#weather-desk).
+
 - Coordinate a delayed [crew check](documentation/m3-room.md#crew-systems) from the 3D room and capsule, review pressure and load history and resolve overlapping crew and vehicle holds independently. Fixed crossed display edges in Unreal, keyboard station hints and short phone controls. [Review](documentation/m3-room.md#crew-systems).
 
 - Play the [launch room](documentation/m3-room.md) in Web-07 on port 4194. Watch the target leave camera range with telemetry still arriving, then lose and regain the RF link. The desk and room share the same optical reading in Unreal and the browser. [Review](documentation/browser-week.md#web-07-from-an-extraction).

@@ -151,3 +151,32 @@ done
 - The first browser attempt failed for a missing role selector (cd5red). Six layouts passed the two holds, crew reply and flight exercise. The room regression then found the elapsed-time label covering pause on 568 × 320 (cd7). The short landscape controls now occupy single rows. On a narrow phone the default seat gaze uses the primary monitor socket, with the age in view. Compare `artifacts/verify/cd7-room/short-veto.png` and `cd8-room/short-veto.png`, then `cd8-crew-desk/phone-seat.png` and `cd9-crew-desk/phone-seat.png`. All 11 layout checks and the director exercise passed. A new check caught an unchanged C after swapping to J (cd17red). Both keyboard routes passed the swap and disabled-letter checks (cd18).
 - Unreal's 46-frame reference lacked the new observations (cd10-red-ue). High and Low each passed 58 frames. At tick 648 the seated pilot sent the report. The desk still lacked it at 654. At 656 it could review and the existing vehicle no-go remained in force. Stale packet 12760 held across loss. Packet 119840 was fresh at 119849. Compare `artifacts/verify/cd12-shots.jpg` and `cd16-shots.jpg`. The 1,360 and 1,088 px shots revealed white bands covering the names. Thick line caps crossed the cell boundary. The pixel check failed on both edges at 100% bright. Explicit filled rectangles reduced the two edge proportions to 38.5% and 0% at 1,312 px, 45.5% and 0% at 1,120 px. See `cd14-spill.log`, `cd15-corrected.jpg`, `cd15-spill.log` and `cd16-spill.log`. The remaining stripe at the left is intentional.
 - This is an illustrative environment and readiness monitor. The station locations, vote timing, individual operator duties and cabin response protocol remain estimates. Physical phone, low-end machine, Windows and cooked-room tests remain open.
+
+## Weather desk
+
+28 December 2026 UTC. In the development browser build, press **K** at the pad, then **W** for Weather. **Z** cycles through east and north components, 2 and 6 km speeds, 2 km shear and the local storm column. **F** freezes a graph for inspection. The chair is at console 15. Use **B** and the Weather viewpoint to see the profile and the minimum wait on separate screens. Reproduction, assumptions and evidence [F36–F42](../research/control.md#weather-observations-and-training-assumptions) distinguish the rehearsal from a launch forecast.
+
+Try **Begin mission → Enter → Enter → Enter**. Before the service arm moves use **K → W → I** or choose **Training storm**. A weather objection freezes the launch countdown and arm travel together. Watch the wind reverse and the minimum wait change with each discharge. **3** requests fast time, capped at 100× for the crossing. Use **K** to return to the pad. Try the Tower camera and tilt upward with seven presses of ↑. Use **K → W** to return to the station. **R** requires a new safe sample, **D → P** starts another poll and **H** releases after all five GO votes. **N** can object under fair conditions too. Only a director can scrub.
+
+```sh
+python3 tools/quiet.py
+python3 ../../tools/quiet.py
+cmake --build build/native -j3
+cmake --build build/wasm -j3
+ctest --test-dir build/native --output-on-failure -R '^(weather_desk|crew_desk|optical|optical_geometry|control|pilot|plumes|scenario|radio_network)$'
+ctest --test-dir build/wasm --output-on-failure -R '^(weather_desk|crew_desk|optical|optical_geometry|control|pilot|plumes|scenario|radio_network)$'
+python3 tools/web_data.py
+python3 tools/web_inputs.py
+cd web
+node_modules/.bin/tsc --noEmit
+export BASE=http://127.0.0.1:4185
+for suite in weather-desk storm keyboard-route room crew-desk control
+do ART=../artifacts/verify/weather-$suite node --experimental-strip-types test/$suite.mjs || exit 1
+done
+PACE=1 ART=../artifacts/verify/weather-draw node test/storm.mjs
+```
+
+- Before implementation, station 9 failed in `artifacts/verify/wx1-test.log` and the browser selector failed in wx5. The final wx13 checks passed 9/9 on each pilot. The first discharge is tick 1499 in this script. At 1504 the receiver has neither a flash nor a notice. At 1505 it has both. The script checks ordinary flight on a branch before onset, manual vetoes, pause, loss of clearance, conflicting exercises, delayed profile values, save and replay with identical state, a fresh poll, ascent and a separate scrub.
+- The browser test passed at 1280×720 High, 1024×576 Low and four emulated touch sizes down to 320×640 and 568×320. Inspect `artifacts/verify/wx13-weather-desk/`. Room, crew, control and remapped keyboard checks also passed in wx8. The three-way assignment W → I, I → W, C → J changes the corresponding labels and accessibility shortcuts together.
+- The initial wx9 chase pair at T−57 showed changing exhaust and no local storm layer. The upward wx11 tower view exposed long streaks. Compare `artifacts/verify/wx12-compare.jpg` and `wx13-current.jpg`. The revised rays sample a folded vertical cloud section independently of the rain column. Both GPU paths captured 18 views each in `wx13-storm/`. A predominantly horizontal, uneven cloud base and a softer shaft now sit above the warm horizon. The degree of dimming is estimated. The model lacks a full convective forecast, individually rendered rain drops and thunder. Weather-specific audio is open.
+- Renderer diagnostic wx14 at 1280×720, fixed state in headless Chrome. After 30 warmups, each of the four 180-frame samples averaged 60.0 Hz. The p95 animation intervals for fair sky and closest approach were 18.0 and 17.8 ms on High WebGPU, 17.1 and 17.3 ms on Low WebGL 2. The corresponding CPU submission times were 3.6 and 3.7 ms, 4.5 and 4.6 ms. See `artifacts/verify/wx14-storm/*.json`. This isolates rendering on the development host. It excludes physics worker pacing, installed hardware and the low-end PC requirement.

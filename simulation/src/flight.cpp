@@ -232,6 +232,8 @@ Readings Flight::read() const {
     r.air=atmosphere(r.height,options.atmosphere);
     const double sky=well.active()?well.exposure():1.;
     r.wind=windAt(s.r,world(),options.wind*sky);
+    if (squall.started() && grounded())
+        r.wind=r.wind+launchFrame(world()).global(squall.outflow(tick,r.height));
     r.relative=s.v-spin.cross(s.r)-r.wind;
     r.pressure=0.5*r.air.rho*r.relative.dot(r.relative);
     r.mach=r.air.sound>0 ? r.relative.length()/r.air.sound : 0;
@@ -629,6 +631,7 @@ void Flight::step() {
     if (grounded()) {
         ++tick;
         if (yard.live()) yard.advance(*this);
+        if (squall.started()) squall.advance(*this);
         restrain();
         advanceHabitat();
         if (phase==Phase::Count && !held) {

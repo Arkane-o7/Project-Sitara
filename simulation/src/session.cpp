@@ -142,6 +142,8 @@ double Live::limit() const {
         if (f.steering.mode!=Pointing::Drift && f.steering.locked<0) return 10;
     }
     if (f.phase==Phase::Pad && (access.heading>=0 || access.door || access.assist || field.heading>=0)) return 1;
+    if (f.grounded() && f.squall.started() && (control.objections&Control::weather))
+        return f.squall.remaining(f.tick)?100:1;
     if (f.phase==Phase::Pad || f.held) return 10;
     if (f.phase==Phase::Count) return t< -10 ? 10 : 1;
     if (f.phase==Phase::Ascent) {
@@ -215,7 +217,8 @@ int Live::apply(const Command& c) {
         if (c.actor!=role) return SI_FORBIDDEN;
         if (c.value!=std::trunc(c.value) || c.value<static_cast<double>(SI_PILOT) ||
             (c.value>static_cast<double>(SI_OBSERVER) && c.value!=static_cast<double>(SI_COMMS) &&
-             c.value!=static_cast<double>(SI_RECOVERY) && c.value!=static_cast<double>(SI_CREW_SYSTEMS))) return SI_INVALID;
+             c.value!=static_cast<double>(SI_RECOVERY) && c.value!=static_cast<double>(SI_CREW_SYSTEMS) &&
+             c.value!=static_cast<double>(SI_WEATHER))) return SI_INVALID;
         if (c.value==static_cast<double>(SI_RECOVERY) && (f.phase!=Phase::Orbit &&
             !f.returning() && !f.separating() && f.phase!=Phase::Afloat && f.phase!=Phase::Secured && f.phase!=Phase::Deck)) return SI_INTERLOCK;
         if (c.value==static_cast<double>(SI_COMMS) && !control.network.active) return SI_INTERLOCK;
@@ -255,9 +258,21 @@ int Live::apply(const Command& c) {
         return f.directWorks(static_cast<unsigned>(c.value))?SI_OK:SI_INTERLOCK;
     }
     if (f.yard.live()) return SI_INTERLOCK;
+    if (c.action==SI_SQUALL) {
+        if (c.actor!=SI_INSTRUCTOR || c.target!=SI_RANGE) return SI_FORBIDDEN;
+        if (c.value!=0.) return SI_INVALID;
+        if (!f.canStartSquall() || (control.objections&Control::weather)) return SI_INTERLOCK;
+        const int result=control.report(f,Control::weather,false);
+        if (result!=SI_OK) return result;
+        f.squall.onset=f.tick;
+        f.squall.offset=500.+double(f.seed%601u);
+        f.mark("squall-start",0,f.squall.offset);
+        return SI_OK;
+    }
     if(c.action==SI_ESCAPE) {
         if(c.value==0. || c.value==1.) {
             if(c.actor!=SI_INSTRUCTOR || c.target!=SI_RANGE) return SI_FORBIDDEN;
+            if (f.squall.started()) return SI_INTERLOCK;
             return f.escapeDrill(c.value==1.)?SI_OK:SI_INTERLOCK;
         }
         if(c.value!=2.) return SI_INVALID;
@@ -345,7 +360,12 @@ int Live::apply(const Command& c) {
         if (c.value!=0 && c.value!=1) return SI_INVALID;
         return control.report(f,Control::crew,c.value==1);
     }
-    if (role==SI_CREW_SYSTEMS) return SI_FORBIDDEN;
+    if (c.action==SI_WEATHER_REPORT) {
+        if (role!=SI_WEATHER || c.target!=SI_RANGE) return SI_FORBIDDEN;
+        if (c.value!=0 && c.value!=1) return SI_INVALID;
+        return control.report(f,Control::weather,c.value==1);
+    }
+    if (role==SI_CREW_SYSTEMS || role==SI_WEATHER) return SI_FORBIDDEN;
     if (c.action==SI_CHECK_CABIN) {
         if (role!=SI_PILOT || c.target!=SI_CAPSULE) return SI_FORBIDDEN;
         return c.value==0?control.reply(f,access):SI_INVALID;
@@ -578,8 +598,8 @@ int si_session::send(Command c) {
     const auto old=state.flight.phase;
     if (!c.sequence || (!log.empty() && c.sequence<=log.back().sequence)) return SI_SEQUENCE;
     if (c.issued!=state.flight.tick || c.at>maxTick || !std::isfinite(c.value) ||
-        c.action<SI_BOARD || c.action>SI_CHECK_CABIN || c.action==SI_AUTHORITY ||
-        c.target<SI_CAPSULE || c.target>SI_VESSEL || c.actor<SI_PILOT || c.actor>SI_CREW_SYSTEMS)
+        c.action<SI_BOARD || c.action>SI_SQUALL || c.action==SI_AUTHORITY ||
+        c.target<SI_CAPSULE || c.target>SI_VESSEL || c.actor<SI_PILOT || c.actor>SI_WEATHER)
         return SI_INVALID;
     if (c.at<c.issued) return SI_PAST;
     if (state.flight.phase==Phase::Recovered) return SI_INTERLOCK;

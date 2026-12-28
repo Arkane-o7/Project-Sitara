@@ -64,7 +64,7 @@ export function roomPanel(world:World,change:(who:number)=>void,focus:()=>void,
     resize()
   }
   function select(name:string){
-    const who=name==='director'?2:name==='vehicle'?3:name==='cabin'?8:role
+    const who=name==='director'?2:name==='vehicle'?3:name==='cabin'?8:name==='weather'?9:role
     if(who!==role){
       if(paused){places.value=model?.report().view??'gallery';notice('Resume to change station.');return}
       change(who)
@@ -95,7 +95,7 @@ export function roomPanel(world:World,change:(who:number)=>void,focus:()=>void,
   },{passive:false})
   function sync(f:Snapshot,confirm:boolean){
     paused=f.paused
-    if(visible()&&f.role!==role)place(f.role===2?'director':f.role===8?'cabin':'vehicle')
+    if(visible()&&f.role!==role)place(f.role===2?'director':f.role===8?'cabin':f.role===9?'weather':'vehicle')
     role=f.role
     toggle.disabled=confirm
     if(confirm)desk.removeAttribute('data-clear')

@@ -1,7 +1,7 @@
 // Each letter belongs to one binding. The active context chooses its
 // operation. Flight messages and tapes never contain keyboard positions.
 const definitions={
-  forward:['w','Forward · preview ahead · raise cut'],
+  forward:['w','Forward · preview · raise cut · weather'],
   left:['a','Step left · prepare launch · previous part'],
   back:['s','Backward · preview back · scrub request'],
   right:['d','Step right · delegate · next part'],
@@ -24,7 +24,7 @@ const definitions={
   mount:['y','Next mount · confirm scrub'],
   table:['j','Recordings · launch table'],
   display:['u','Hide or show display'],
-  inspect:['i','Inspect live assembly'],
+  inspect:['i','Inspect assembly · training storm'],
   log:['l','Flight log · isolate component'],
   mute:['m','Mute']
 } as const

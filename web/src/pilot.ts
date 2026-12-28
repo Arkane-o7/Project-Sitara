@@ -22,11 +22,14 @@ export type Yard={
 }
 export type StationReport={tick:string;received:string;met:number;altitude:number;velocity:number
   dynamic:number;mass:number;thrust:number;wind:number;flow:number;arm:number;service:number
+  eastWind:number;northWind:number;wind2km:number;wind6km:number;shear:number;overcast:number
+  flashes:number;lastFlash:string|null;cellRange:number|null;holdSeconds:number
   firing:number;belts:number;checks:number;sealed:boolean;checked:boolean;reply:string|null
   airPa:number;o2Pa:number;co2Pa:number;kelvin:number;charge:number;drawnW:number
   occupants:number;switches:number;alarms:number;powered:boolean;reserve:boolean}
 export type GroundOptics={pier:V3;width:number;visible:boolean;state:'airframe'|'plume'|'horizon'|'unresolved'}
 export type RangeData={optical:GroundOptics;round:number;manual:boolean;veto:boolean;active:boolean;resolved:boolean
+  weatherVeto:boolean;canReviewWeather:boolean;canSquall:boolean
   crewVeto:boolean;crewRequest:string|null;needsReply:boolean;canReviewCrew:boolean
   approved:number;answered:number;cleared:boolean;canReview:boolean;contact:boolean;fresh:boolean
   started:string|null;heldSince:string|null;windLimit:number;packet:StationReport|null
@@ -110,6 +113,7 @@ export interface Snapshot extends Rigid {
     door:number;sealed:boolean;inner:V3;outer:V3;travel:number;restraints:number;assist:number;manual:boolean}
   frame:'ECI-epoch';radius:number;rotation:number;site:Quat;railYaw:number;origin:V3
   sun:V3;sunAU:number;sunlit:boolean
+  storm:{onset:string;east:number;north:number;distance:number;overcast:number}|null
   cloudDeck:V3;padWind:V3;padSound:number;wind:V3;rho:number;pressure:number;temperature:number|null;sound:number|null
   windSetting:number;airSetting:number;soundCue:number;soundTime:number;soundPath:number[]
   attached:number;com:V3;inertia:V3;mass:number;relative:V3;thrust:number;firing:number
@@ -139,7 +143,7 @@ export type Reply={checkpoints?:Restart[];starts?:PhaseCard[];preparation?:{sour
 export const actions={
   board:1,ready:2,count:3,hold:4,release:5,scrub:6,pause:7,resume:8,rate:9,cutoff:10,role:11,crew:13,walk:14,use:15,hatch:16,belt:17,poll:18,report:19,pitch:20,circuit:21,acknowledge:22,
   call:23,readback:24,cancelCall:25,pointing:26,trim:27,
-  return:29,bank:31,backup:33,inflate:36,window:37,aids:38,recover:41,helm:43,speed:44,well:46,exit:47,escape:48,works:49,field:50,crewReport:51,checkCabin:52
+  return:29,bank:31,backup:33,inflate:36,window:37,aids:38,recover:41,helm:43,speed:44,well:46,exit:47,escape:48,works:49,field:50,crewReport:51,checkCabin:52,weatherReport:53,squall:54
 } as const
 export type Command=keyof typeof actions
 
@@ -177,7 +181,7 @@ export class Pilot {
       })
       const seek=/^(reset|restore|adopt|branch|revisit|seek|live)\b/.test(text) && !reply.result
       if(seek)this.events=[]
-      if(reply.state.schema!==1 || reply.state.returnDesk===undefined || typeof reply.state.steering?.active!=='boolean' || !Array.isArray(reply.state.network?.stations) || !Number.isInteger(reply.state.habitat?.switches) || !Number.isFinite(reply.state.habitat.co2Pa) || typeof reply.state.range?.crewVeto!=='boolean' || !Array.isArray(reply.state.range?.plot) || !Array.isArray(reply.state.soundPath) || reply.state.padWind?.length!==3 || !Number.isFinite(reply.state.padSound) || !Number.isFinite(reply.state.umbilical) || !Number.isFinite(reply.state.plug) || reply.state.frame!=='ECI-epoch' ||
+      if(reply.state.schema!==1 || reply.state.returnDesk===undefined || typeof reply.state.steering?.active!=='boolean' || !Array.isArray(reply.state.network?.stations) || !Number.isInteger(reply.state.habitat?.switches) || !Number.isFinite(reply.state.habitat.co2Pa) || typeof reply.state.range?.weatherVeto!=='boolean' || typeof reply.state.range?.crewVeto!=='boolean' || !Array.isArray(reply.state.range?.plot) || !Array.isArray(reply.state.soundPath) || reply.state.padWind?.length!==3 || !Number.isFinite(reply.state.padSound) || !Number.isFinite(reply.state.umbilical) || !Number.isFinite(reply.state.plug) || reply.state.frame!=='ECI-epoch' ||
          this.events.length+reply.events.length!==reply.state.events) throw Error('Incompatible flight data or missing event')
       this.state=reply.state
       const p=reply.forecast
@@ -195,10 +199,10 @@ export class Pilot {
     return this.run(()=>{
       const f=this.state
       if(allowed&&!allowed(f))throw Error('Conditions changed. Check the current controls.')
-      const actor=key==='cutoff'||key==='pitch'?5:f.role, target=key==='cutoff'?2:key==='pitch'||key==='escape'&&actor===2?3:
+      const actor=key==='cutoff'||key==='pitch'||key==='squall'?5:f.role, target=key==='cutoff'?2:key==='pitch'||key==='escape'&&actor===2?3:
         (['recover','helm','speed','well'].includes(key)||key==='exit'&&actor===7)?6:
         ['pause','resume','rate'].includes(key)?4:key==='walk'||key==='use'||key==='field'?5:
-        ['role','poll','report','crewReport','count','release','hold','scrub','call','cancelCall','works'].includes(key)?3:1
+        ['role','poll','report','crewReport','weatherReport','squall','count','release','hold','scrub','call','cancelCall','works'].includes(key)?3:1
       return ['cmd',f.tick,f.sequence+1,actor,target,actions[key],value].join(' ')
     })
   }
