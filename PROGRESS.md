@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M3 · Web-08 extracted missions and stations
+
+Q03, Q05, Q23, Q30, Q33–36 and Q40. Verified the 54-file local build from 5933b4e. The three main browser paths reached tick 5146158 in recovery. Weather and crew passed six layouts each. Ground and mission cases agree between native and Wasm. Night entry visibility, Windows and physical device checks remain open. [Verification](documentation/browser-week.md#web-08-from-an-extraction).
+
 ## 2026-12-28 · M3 · Weather in Unreal and a shared optical path
 
 Q02, Q03, Q05, Q09, Q12, Q16, Q22–24, Q30, Q33, Q36 and Q40. A fresh sky material added the training cell. wx19 and wx20 passed, but contrast at the distant camera differed. The new optical path passed independent integration and four image checks. wx26 and wx27 passed 84 frames each, including the room during the storm. Web-08 extracted, verified 54 site files, started offline, boarded and passed the browser weather desk. Complete distribution checks are still underway. [Verification](documentation/m3-room.md#weather-on-desktop).

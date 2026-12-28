@@ -155,3 +155,22 @@ ART=$D/control node --experimental-strip-types test/control.mjs
 ```
 
 The phase routes preserved the manual recording. Browser WebGPU, WebGL 2 and emulated touch reached the same recovered tick as the native pilot. Additional short layouts and final-state reload checks also reached the recorded conclusion. The escape ended at tick 93714. Portable recordings, old model rejection, checksum rejection, private storage, the walk, a 600-tick hold, launch, stale link, restore and the scrub branch all passed. See `web07-{starts,escape,return,flight-files,walk,control}.log`. The visual review in `artifacts/verify/w7-return.jpg` shows the dark entry, canopy descent, swimmer and three recovered players.
+
+## Web-08 from an extraction
+
+28 December 2026 UTC. Run `python3 artifacts/package/Sitara-Web-08/serve_web.py --port 4195`. Begin mission, finish the three ingress steps, use K to take the director's chair, then C for crew systems or W for weather. Open B to look around. In Weather, start the storm with I before the service arm moves. Follow the hazard and the separate launch objections. [How to check the storm](m3-room.md#weather-on-desktop).
+
+The local archive built from `5933b4e` is 36,292,312 bytes, SHA-256 `d4f86d8621a17c3c30e9379241581af2bbc6d13a3548af7eb5bcd20949f64054`. The copy in the main checkout compared equal. Both extracted servers verified 54 files, model `62b83e9089d0`. Use the Web-06 and Web-07 procedures above with Web-08, port 4195 and fresh `artifacts/check-08` pilots and scene (`b08-scene.json`). Add these commands after the ordinary extraction tests.
+
+```sh
+cd web
+export BASE=http://127.0.0.1:4195 D=../artifacts/check-08
+for test in crew-desk weather-desk storm; do
+  ART=$D/$test node --experimental-strip-types test/$test.mjs || exit 1
+done
+python3 ../tests/weather_contrast.py $D/storm
+```
+
+The Begin button appeared after 350 ms on 1280 × 720 Low WebGL 2 and 267 ms on automatic WebGPU in the offline opening test. Both entered vehicle inspection and boarded. Gallery and aisle each gave 60.0 mean fps and 16.70–16.80 ms p95 across 240 intervals at 1920 × 1080 WebGPU and 1280 × 720 Low WebGL 2. Both duties passed the six layouts. The remote camera's storm to clear contrast ratio measured 0.495 and 0.477 respectively. See `artifacts/verify/web08-desks.jpg`.
+
+Native and Wasm reached tick 5146158 with 381 events, including checks from four saves. The short case reached 283650 with 154 events, and the escape reached 93714 with 119. All eight flight starts and three ground starts agreed. Browser preparation, phase cards, manual recording preservation, escape, full recovery on both backends and emulated touch, short layout reloads, portable files, checksum rejection, model boundary, private storage, walking, survey, field, camera tracking, controller, ingress, keyboard, hold, outage, replay and scrub passed. The capsule is still too dark in the night entry view. Inspect `artifacts/verify/web08-flight.jpg`, `{b08,web08}*.log` and `artifacts/check-08`. These results apply to muted headless Chrome on this Mac. Windows, physical touch, representative low-end machines and a current packaged UE build remain untested.
