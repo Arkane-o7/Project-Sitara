@@ -1,4 +1,4 @@
-// The same twenty-two fixed views and times as the Mac surface and horizon checks.
+// The same twenty-five fixed views and times as the Mac surface and horizon checks.
 import {openBrowser} from './browser.mjs'
 import {mkdir} from 'node:fs/promises'
 import assert from 'node:assert/strict'
@@ -25,7 +25,7 @@ try{
    }
    await page.keyboard.press('u')
    await page.locator('canvas').evaluate(el=>el.blur())
-   for(const i of [0,1,2,3,4,5,9,10,11,6,7,8,12,13,14,15,16,17,18,19,20,21]){
+   for(const i of [0,1,2,3,4,5,9,10,11,6,7,8,12,13,14,15,16,17,18,19,20,21,22,23,24]){
      if(i===6)await step(177000*50)
      const g=await page.evaluate(idx=>{
        window.sitaraSurvey(idx)
@@ -36,7 +36,7 @@ try{
      assert(!errors.length)
      await page.screenshot({path:folder+'/survey-'+String(i).padStart(2,'0')+'.png'})
    }
-   console.log(tag,'twenty-two comparisons')
+   console.log(tag,'twenty-five comparisons')
    await page.close()
  }
  execFileSync('python3',['../tests/survey.py',...profiles.map(([tag])=>out+'/'+tag)],{stdio:'inherit'})

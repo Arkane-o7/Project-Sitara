@@ -96,8 +96,8 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const wings=wingRig(m.objects.get('SM')!)
     const grids=gridRig(m.objects.get('ES')!)
     const [bottom,top]=m.parts.get('FLP.Wires')!.bounds_enu.map(local)
-    const wireSpan={centre:bottom.clone().lerp(top,.5),radius:bottom.distanceTo(top)*.5,
-                    mesh:m.objects.get('FLP.Wires')!}
+    const wireSpan={bounds:new T.Box3().setFromPoints([bottom,top]),
+                    inverse:new T.Quaternion(),mesh:m.objects.get('FLP.Wires')!}
     return {effects,rescue,m,cabin,blueprint,site,wings,grids,wireSpan,
             motion:groundMotion(m),clear:remoteTest(m.objects)}
   })
@@ -165,11 +165,15 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     model.cabin.update(f,cameras.mode)
     if(inspect||global)return
     // The 12 mm overhead lines break up into dark speckles at distance.
-    // Bound the projected diameter at the near edge of the whole span.
+    // A sphere included the observer under the overhead wires. Instead
+    // measure to the near edge of the pad-aligned box. Use the widest
+    // off-axis ray so a shifted or zoomed view retains resolvable spans.
     const wires=model.wireSpan
-    const along=frame.padPoint(wires.centre).sub(camera.position).dot(camera.getWorldDirection(axis))
-    const focal=.5*canvas.height*camera.projectionMatrix.elements[5]
-    wires.mesh.visible=.012*focal>=.22*Math.max(0,along-wires.radius)
+    const at=eye.subVectors(camera.position,pad).applyQuaternion(wires.inverse.copy(frame.rail).invert())
+    const optics=camera.projectionMatrix.elements
+    const corner=Math.hypot(1,(1+Math.abs(optics[8]))/optics[0],(1+Math.abs(optics[9]))/optics[5])
+    const focal=.5*canvas.height*optics[5]
+    wires.mesh.visible=.012*focal*corner>=.22*wires.bounds.distanceToPoint(at)
     const localSun=frame.light
     const height=(map.position.length()-1)*f.radius
     const pupilUp=map.position.clone().normalize()
@@ -205,10 +209,17 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const shotAt=['chase','director'].includes(cameras.mode)?recoveryShot(f):null
     if(shotAt)sun.target.position.copy(frame.point(shotAt.centre))
     let extent=flightView(cameras.mode)?15:returning?37:shotAt?Math.max(11,shotAt.width*.7):31
+    let mobileRange=Infinity
     if(padDistance<2600&&!flightView(cameras.mode)){
       const hall=frame.padPoint(local(m.parts.get('FLP.PIF')!.pivot_enu))
       hall.y+=33
-      if(camera.position.distanceToSquared(hall)<320*320){
+      const tower=frame.padPoint(local(m.parts.get('FLP.MST')!.pivot_enu))
+      tower.y+=38
+      mobileRange=camera.position.distanceTo(tower)
+      if(mobileRange<320){
+        sun.target.position.copy(tower)
+        extent=55
+      }else if(camera.position.distanceToSquared(hall)<320*320){
         sun.target.position.copy(hall)
         extent=51
       }
@@ -223,7 +234,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     sun.color.set(0xfff4e4).lerp(new T.Color(0xffb470),air*(1-daylight))
     flood.position.set(-52,47,47).applyQuaternion(frame.rail).add(pad)
     flood.target.position.copy(pad).y+=24
-    const table=f.yard?.live?effects.bay.padFill(pad.length()):1
+    const table=f.yard?.live?effects.bay.padFill(pad.length()):T.MathUtils.smoothstep(mobileRange,205,350)
     flood.intensity=(2.6-daylight*1.55)*groundLight*table
     const cabinView=['seat','left','right'].includes(cameras.mode)
     if(cabinView){

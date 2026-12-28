@@ -76,11 +76,12 @@ def survey(p):
     in that same view plane so each renderer can recover the field of view.
     """
     views=json.loads((ROOT/'assets/earth/first-cameras.json').read_text())
-    for key,name in (('P9','C56-P9'),('P10','C56-P10'),('C60','C60-6')):
+    for key,name in (('P9','C56-P9'),('P10','C56-P10'),('C60','C60-6'),
+                     ('M2','M2'),('M1','M1'),('M14','M14')):
         view=views[name]
         eye=Vector(view['eye'])
-        if key=='P9':
-            x,y,z,yaw=foundation(fp.HALL)
+        if key in ('P9','M2','M1','M14'):
+            x,y,z,yaw=foundation(fp.HALL if key=='P9' else fp.FACE)
             tilt=Vector((0.,0.,1.)).rotation_difference(Vector((x,y,6378136.6)).normalized())
             rotation=tilt@Quaternion((0.,0.,1.),yaw)
             eye=Vector((x,y,z))+rotation@eye
@@ -347,4 +348,5 @@ def pif(detail):
 
 def first_pad(detail):
     from first_lightning import lightning
-    return [road(detail),*pif(detail),*lightning(detail)]
+    from first_mobile import service_tower, spur
+    return [road(detail),*pif(detail),*lightning(detail),spur(detail),service_tower(detail)]

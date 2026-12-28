@@ -121,3 +121,31 @@ python3 tools/web_inputs.py
 - `artifacts/verify/flpc0-{masts,handoff}.log` caught the missing geometry. Measure the base sides along the 130° rail axis. The world bounding rectangle in the first check nearly contained a full diagonal. The corrected test checks 16.9 ± 0.3 m along each local side. The exported centre spacings are 180.000, 180.001 and 180.000 grid metres. The tip elevation is 130 m above the estimated apron. Both exported files passed the eight subdivisions per wire, 17,762 grade samples per tier and mast-pad surface checks. See `flpc1f-*.log`.
 - The original C56 view still misses the six landmarks by 1.69% median and 3.64% peak relative to 255 px. The largest C60 base error is 16.57 px. Alternate lens tests are recorded separately. These exceed the review targets. The game retains the existing ground fit. The launch end is incomplete.
 - `flpc1a-end20.jpg` and `flpc1a-end21.jpg` compare older and revised GPU output to photographic references. `flpc1-end20.jpg` and `flpc1b-end20.jpg` include UE. Keep the image comparisons local. `flpc1-flecks.log` reproduces the broken wires, `flpc1d-flecks.log` records the correction. Reviewed all four sets of 22 rendered survey views with the automated checks, then inspected both approaches. The visit passed on five browser layouts. Stream counts are 810 and 671 sections. Both tiers passed the earlier carrier, wheel contact and grade tests, along with the 471-angle high-detail clearance check. TS, quiet-hours and packaging checks passed.
+
+## Mobile service tower
+
+Use **F** four times from the unboarded exterior or select **Tower** in the First Pad group. Advance once for **Galleries**. The cabin and crew are still on Second Pad. The [fit](../research/first-pad.md#joint-front-and-side-registration) holds the blue enclosure at the transfer position. The nominal movement rail extends toward the estimated parking site. The 32 wheel contacts are geometric. There is no rolling simulation here yet. Fixed tower, mobile platform, trench, rear detail, upper machinery and service procedures remain open. Keep the human flight controls and PSLV configuration separate.
+
+### Rebuild and inspect
+
+Start with the A4 export instructions above using a fresh output directory. Regenerate the camera file before exporting if a lens changes. The M1, M2 and M14 names below mean photographs 1, 2 and 14 of the F11 set. Preserve the three original registered poses.
+
+```sh
+python3 tools/enclosure_fit.py
+python3 tools/first_frame.py --output artifacts/verify/flpm-poses.json
+cmp assets/earth/first-cameras.json artifacts/verify/flpm-poses.json
+python3 tests/first_lenses.py build/flpm2 artifacts/verify/flpm-poses.json
+python3 tests/first_mobile.py build/flpm2 artifacts/verify/flpm-poses.json
+python3 tests/first_towers.py build/flpm2 artifacts/verify/flpm-poses.json
+```
+
+Refresh the staged pad, credits, assembly and both sets of desktop streams. Verify using `python3 tests/desktop_data.py` and `python3 tools/web_inputs.py`. Rebuild the UE editor, then repeat the Mac surveys, browser survey, visit and ground sequence above. The survey is now 25 images. The last three check the full-height photographic views in a 16:9 window. The visit includes the first two with controls. Testing was muted, with headless Chrome and offscreen Unreal on the development Mac.
+
+### Evidence from 28 December
+
+- Missing enclosure, new camera sockets and absent input stops were caught in `artifacts/verify/flpm0-{mobile,sensor,first-visit}.log`. The rail crest test failed in `flpm1-mobile.log`. The end of a long flat slab was high by over 4 mm relative to the site sphere. M2 uses the site curvature with spans of at most 12 m.
+- `flpm2-{mobile,lenses,masts,front,contacts,running,track,tree,sight}.log` check both meshes with 32 wheels on 19.10 m centres, 76.25 m roof, 2.33 px median and 4.42 px peak across 18 held checks. All six survey poses transfer within 0.003 px. Earlier mast geometry, surface, wheel and sight checks still pass. Pack counts are 876 and 728 sections.
+- In `flpm2-panels.log` tower walls were nearly white on Mac. Low had full daylight in the rear. The browser had no shadow cast from the truss and 58/19 broken wire samples from below. Keep the Second Pad source out of this view, aim the existing browser shadow map at the mast end, use the local Mac diffuse/exposure treatment and extend the single Low cascade while near the enclosure. Cull spans with a view-dependent width bound using the actual box. The observer can be inside its enclosing sphere.
+- The large F11/2 left shutter patch has a median RGB near (183,200,220). Mac changed from (221,231,237) to (185,203,217) on both presets. WebGPU gave (160,188,215) and WebGL 2 (154,183,212). The two browser sky samples went down to one and zero. Solar time, weather, grading, paint and surface wear differ. See `flpm3-{web-survey,survey,survey-small}.log`. The `flpm3-*-comp*.jpg` local comparisons include restricted reference material.
+- `flpm3-edge.log` found loss of edge contrast at the horizon on WebGL 2. The initial RGB threshold of 41 missed two boundaries against similar blue sky in the last shot. Measure each scan's local clear-sky variation, require a sustained step with a floor of 12 and aggregate five parallel rows. The spatial targets stay at 1% median and 2% peak. `flpm4-panels.log` measures 26 edge positions through all four renderers. The largest median is 0.66% and peak 1.64%, both at the oblique view. These tests do not measure the upper carriage or the return wall.
+- `flpm3-first-visit/` covers five screen sizes and `flpm2-controller.log` and `flpm2-keyboard-route.log` cover controller, keys and remapping. The Mac lower panel covered the bogies during the visit. See `flpm3-uevisit.jpg` followed by `flpm4-verify.jpg`, ground frames 94–97 in `flpm4-ground/` and `flpm4-ground-low-1024x576/`. After moving the panel, mean absolute brightness change with HUD toggled is at most 1.01 at the wheels and at least 42 beneath the note. Both 109-frame runs passed. Native and Wasm scripts agree on 311 requests and 24 events. TypeScript, kit, quiet, browser input and package checks passed. No actual phone or Windows result.

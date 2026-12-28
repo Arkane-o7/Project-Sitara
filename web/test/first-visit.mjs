@@ -9,7 +9,7 @@ const out=process.env.ART??'../artifacts/verify/visit'
 const browser=await openBrowser()
 await mkdir(out,{recursive:true})
 const p9=JSON.parse(await readFile(new URL('../../assets/earth/first-cameras.json',import.meta.url),'utf8'))['C56-P9']
-const names=['siteHall','siteCurve','siteApproach']
+const names=['siteHall','siteCurve','siteApproach','siteTower','siteFrame']
 const near=(a,b,e=.00001)=>a.every((x,i)=>Math.abs(x-b[i])<e)
 const error=[]
 try{
@@ -130,6 +130,14 @@ try{
     const approach=touch?await press('#primary'):await key('f')
     await observe(approach,2)
     assert.ok(!near(curve.eye,approach.eye))
+    const tower=touch?await press('#primary'):await key('Enter')
+    await observe(tower,3)
+    const side=touch?await press('#primary'):await key('f')
+    await observe(side,4)
+    assert.ok(!near(side.eye,tower.eye))
+    const loop=touch?await press('#primary'):await key('f')
+    audit(loop,0)
+    assert.ok(near(loop.eye,hall.eye))
     const back=touch?await press('#firstBack'):await key('c')
     assert.equal(back.mode,'director')
     assert.deepEqual(start.state,back.state)
@@ -151,7 +159,7 @@ try{
     assert.ok(await page.locator('#camera option[value=siteHall]').isDisabled())
     assert.ok(!names.includes((await key('f')).mode))
     assert.deepEqual(error,[])
-    console.log(tag,'three camera stations, keyboard and pointer aim, return, boarding gate verified')
+    console.log(tag,'five camera stations, keyboard and pointer aim, return, boarding gate verified')
   }finally{await page.close()}
  }
 }finally{await browser.close()}

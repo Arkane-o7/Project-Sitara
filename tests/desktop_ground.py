@@ -188,7 +188,8 @@ def first_pad(actual):
     from yard_scene import add,near,rot,turn
     parts=json.loads((ROOT/'build/assets/assembly.json').read_text())['parts']
     points=next(p['sockets'] for p in parts if p['id']=='FLP.Rail')
-    for key,station in [('site-hall','P9'),('site-curve','P10'),('site-approach','C60')]:
+    for key,station in [('site-hall','P9'),('site-curve','P10'),('site-approach','C60'),
+                        ('site-tower','M2'),('site-frame','M1')]:
         d=actual[key]
         s=d['state']
         w,x,y,z=s['site']
@@ -215,6 +216,28 @@ def first_pad(actual):
     assert actual['site-right']['forward']!=actual['site-hall']['forward']
     same_eye('site-hall','site-right')
     print('First Pad lens transfer through the player, look, zoom, return and boarding lock passed.')
+
+
+def tower_panel(actual,out):
+    """Compare actual pixels with the same camera and the HUD toggled."""
+    import subprocess
+    from statistics import mean
+    frames={label:out/f'ground-{i:02d}.png' for i,(label,_,_) in enumerate(steps())}
+    w,h=(actual['site-tower'][size] for size in ('width','height'))
+    assert actual['site-tower']['hud'] and not actual['site-clear']['hud'] and actual['site-restore']['hud']
+    def sample(name,area):
+        x,y,b,r=area
+        crop=f'{round(w*b)}x{round(h*r)}+{round(w*x)}+{round(h*y)}'
+        return subprocess.check_output(['magick',frames[name],'-crop',crop,'+repage',
+                                        '-colorspace','Gray','-depth','8','gray:-'])
+    for key,area in [('feet',(.39,.887,.22,.058)),('note',(.027,.842,.218,.105))]:
+        reference=sample('site-clear',area)
+        for label in ('site-tower','site-restore'):
+            present=sample(label,area)
+            assert len(reference)==len(present)
+            delta=mean(abs(a-b) for a,b in zip(present,reference))
+            print('HUD change',label,key,round(delta,3))
+            assert delta<4 if key=='feet' else delta>12,(label,key,delta)
 
 
 def desktop(ref,library,out,pilot):
@@ -271,6 +294,7 @@ def desktop(ref,library,out,pilot):
     for n in ('assembly','cold','core','conditioning'):assert not actual[n]['mist'],n
     for n in ('dry','rest','vapour','valve','final'):assert actual[n]['mist'],n
     first_pad(actual)
+    tower_panel(actual,out)
     from hall_lighting import desktop_banks
     desktop_banks(actual,out)
     saved=list(library.glob('*.sitara'))

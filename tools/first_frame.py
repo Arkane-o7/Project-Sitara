@@ -165,6 +165,8 @@ def save(output):
         print(view.name,'camera',p.round(3))
         eye,axes,f=camera(p)
         records[view.name]=dict(eye=eye.tolist(),axes=axes.tolist(),focal=float(f),size=view.size)
+    from enclosure_fit import mobile_views
+    records.update(mobile_views())
     output.write_text(json.dumps(records,indent=2)+'\n')
 
 

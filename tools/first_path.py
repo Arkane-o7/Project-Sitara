@@ -14,6 +14,9 @@ START, END = radians(-7.5), radians(130.)
 ARC = (END-START)*RADIUS
 HALL = -640.
 PAD = ARC+125.
+# F11 image 1 shutter plane. The leading bogie projects about 6 m
+# ahead of it. Keep the approach limit at the nose of the bogie.
+FACE = PAD-9.8
 
 
 def at(station,offset=0.):

@@ -12,7 +12,7 @@ import numpy as np
 from first_mesh import G19,GRID,THETA,R
 
 HALL=np.array([-793.983626,-416.204680])
-SHOTS={'P9':'C56-P9','P10':'C56-P10','C60':'C60-6'}
+SHOTS={'P9':'C56-P9','P10':'C56-P10','C60':'C60-6','M2':'M2','M1':'M1','M14':'M14'}
 
 
 def anchors(path):
@@ -40,19 +40,20 @@ def origin(centre):
     return p
 
 
-def expected(view,hall):
+def expected(view,station):
     eye=np.array(view['eye'])
     axes=np.array(view['axes'])
-    if not hall:
+    if station in ('P10','C60'):
         loc=origin(eye[:2])+np.array([0.,0.,eye[2]])
         return loc,axes@spin(THETA)
-    base=origin(HALL)
+    hall=station=='P9'
+    base=origin(HALL if hall else np.array([3.18660035,19.94424880]))
     # Analytic Rodrigues rotation taking the SLP vertical to local vertical.
     n=np.array([*base[:2],R])
     n/=np.linalg.norm(n)
     x,y,z=np.cross([0.,0.,1.],n)
     K=np.array([[0.,-z,y],[z,0.,-x],[-y,x,0.]])
-    transform=(np.eye(3)+K+K@K/(1+n[2]))@spin(np.radians(-7.5)-THETA)
+    transform=(np.eye(3)+K+K@K/(1+n[2]))@spin(np.radians(-7.5 if hall else 130.)-THETA)
     return base+transform@eye,axes@transform.T
 
 
@@ -60,7 +61,7 @@ def check(path,records):
     pts=anchors(path)
     for prefix,key in SHOTS.items():
         view=records[key]
-        eye,axes=expected(view,prefix=='P9')
+        eye,axes=expected(view,prefix)
         W,H=view['size']
         f=view['focal']
         keys=[prefix+name for name in ('Eye','Look','Up','Edge')]

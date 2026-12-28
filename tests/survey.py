@@ -1,7 +1,7 @@
 """Black-box checks on projected world features in the Mac game survey."""
 from math import tan,asin,radians
 from pathlib import Path
-from statistics import mean
+from statistics import mean,median
 import subprocess
 import sys
 
@@ -21,6 +21,71 @@ def frame(folder,index):
         pos=(j*width+i)*3
         return tuple(b[pos:pos+3])
     return sample
+
+
+def edge_errors(read,idx):
+    # Paired side boundaries in the F11 stills. Work from the clear sky
+    # towards the body. A missing shot must fail even against a blue sky.
+    marks={22:[(345,199,499),(440,197,502),(520,195,505),(610,192,508)],
+           23:[(263,128,385),(348,122,386),(445,115,388),(515,110,389)],
+           24:[(393,210,493),(463,208,496),(536,206,499),(611,205,500),(688,203,501)]}
+    h=837 if idx==23 else 1032
+    span=708 if idx==23 else 855
+    scale=720/h
+    errors=[]
+    for row,left,right in marks[idx]:
+        for col,d in ((left,1),(right,-1)):
+            x=round(640+(col-h/3)*scale)
+            y=round(row*scale)
+            offsets=[]
+            for j in range(y-2,y+3):
+                clear=read(x-d*21,j)
+                def delta(k):
+                    rgb=read(x+k*d,j)
+                    return sum(abs(a-b) for a,b in zip(rgb,clear))
+                # Estimate local sky variation at that height. Require a
+                # sustained colour step rather than a single glint.
+                threshold=max(12,4*max(delta(k) for k in range(-21,-16)))
+                offsets.append(next((k for k in range(-16,18)
+                    if delta(k)>threshold and delta(k+1)>threshold),30))
+            errors.append(abs(median(offsets))*100/(span*scale))
+    print('Mobile',idx,'edge errors %',round(median(errors),2),round(max(errors),2),
+          'at',len(errors),'landmarks')
+    return errors
+
+
+def mobile(folder):
+    # F11/2 shutter field and the shaded service gap. Keep the central lane
+    # free of a second rocket. Require contrast, not campaign-specific paint
+    # or a simulated Sun at the photographer's unmeasured exact azimuth.
+    sample=frame(folder,22)
+    sky=0
+    for x in list(range(421,538))+list(range(752,862)):
+        for y in range(1,76):
+            a,b,c=(sum(sample(x,y+j)) for j in (-1,0,1))
+            sky+=int(a+c-2*b>6*15)
+    def band(x0,y0,x1,y1):
+        pixels=[sample(round(640+(x-344)*720/1032),round(y*720/1032))
+                for x in range(x0,x1,2) for y in range(y0,y1,2)]
+        return [median(ch) for ch in zip(*pixels)]
+    sides=[band(208,417,299,546),band(397,416,489,547)]
+    middle=band(321,339,370,412)
+    print('Mobile service tower, cladding RGB',sides,'gap',middle,'sky flecks',sky)
+    assert sky<=3,'Thin spans at steep angles'
+    for r,g,b in sides:
+        assert r<215 and b-r>=24 and b>g>r and g>124,'Lost the blue shutters'
+        assert g>middle[1]+30,'Bright flat interior'
+    for idx in (22,23,24):
+        errors=edge_errors(sample if idx==22 else frame(folder,idx),idx)
+        assert median(errors)<=1 and max(errors)<=2,'Check tower framing and cladding edges'
+    for idx in (23,24):
+        read=frame(folder,idx)
+        # The other two portraits have a blue tower centred on green steel.
+        # Check for shed colour over the photographed vertical range.
+        colours=[read(x,y) for x in range(515,760,3) for y in range(124,565,3)]
+        frac=mean(b-r>=22 and g>r and b>g for r,g,b in colours)
+        print('Mobile',idx,'blue fraction',round(frac,3))
+        assert frac>.22
 
 
 def first_pad(folder):
@@ -137,6 +202,7 @@ def check(folder):
     print('Changeover contrast, rail and verge',round(mean(edges),1),round(mean(contrasts),1))
     assert mean(contrasts)>15 and mean(edges)>30,'Check rail and ground depth at the changeover'
     first_pad(folder)
+    mobile(folder)
     sky=frame(folder,4)
     assert min(sky(640,350))>150 and max(sky(640,32))<75
 

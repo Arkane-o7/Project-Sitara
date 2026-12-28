@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M3 · Service tower, running gear and five stations
+
+Q03, Q06, Q10, Q33–36 and Q40. Two GLBs, 32 contacts each, a held F11/14 view, 26 silhouette landmarks per profile and four sets of 25 rendered views passed. Both 109-step Mac runs verify an unobstructed lower assembly. The tower is stationary and the launch end is unfinished. [Verification](documentation/m3-first.md#mobile-service-tower).
+
 ## 2026-12-28 · M3 · Three First Pad towers
 
 Q03, Q06, Q10, Q33–36 and Q40. The C1 mast, support and line measurements pass in both streams. Four client profiles passed the 22-view survey and the sky patch returned to zero isolated wire pixels. The second aerial fit and low-detail contrast need work. F17–22 and the enclosure measurements are indexed. [Verification](documentation/m3-first.md#three-lightning-towers).

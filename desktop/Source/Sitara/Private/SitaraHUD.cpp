@@ -260,22 +260,40 @@ void ASitaraHUD::DrawHUD()
     const bool Counting=Data && Data->GetStringField(TEXT("phase"))==TEXT("countdown");
     DrawRect(Panel,14*Scale,14*Scale,336*Scale,(Orbit?263.f:(Counting||Mode->bShowRig)?237.f:206.f)*Scale);
     DrawRect(Amber,14*Scale,14*Scale,44*Scale,3*Scale);
-    DrawRect(Panel,14*Scale,Canvas->SizeY-94*Scale,886*Scale,80*Scale);
+    const bool CloseTower=Mode->FirstView()>=4 && Data;
+    if (CloseTower)
+        DrawRect(Panel,14*Scale,Canvas->SizeY-152*Scale,372*Scale,138*Scale);
+    else
+        DrawRect(Panel,14*Scale,Canvas->SizeY-94*Scale,886*Scale,80*Scale);
     auto Text=[&](float Y,const FString& Line,FLinearColor Colour,float Size=1.f) {
         DrawText(Line,Colour,Left,Y*Scale,GEngine->GetMediumFont(),Scale*Size*1.12f);
     };
     if (Mode->FirstView() && Data) {
         const int I=Mode->FirstView()-1;
-        const TCHAR* Names[]={TEXT("INTEGRATION HALL"),TEXT("TRANSFER CURVE"),TEXT("PAD APPROACH")};
+        const TCHAR* Names[]={TEXT("INTEGRATION HALL"),TEXT("TRANSFER CURVE"),TEXT("PAD APPROACH"),
+            TEXT("MOBILE SERVICE TOWER"),TEXT("LOWER GALLERIES")};
         const TCHAR* Notes[]={TEXT("The high doors open in pairs to let PSLV pass."),
             TEXT("The estimated route runs from the hall on the left."),
-            TEXT("HLVM3 and the crew remain on Second Pad.")};
-        Text(30,FString::Printf(TEXT("FIRST PAD    /    %d OF 3"),I+1),Amber,1.15f);
+            TEXT("HLVM3 and the crew remain on Second Pad."),
+            TEXT("This tower rolls on 32 wheels."),
+            TEXT("The lower galleries open wider.")};
+        static_assert(UE_ARRAY_COUNT(Names)==ASitaraMode::VisitCount);
+        static_assert(UE_ARRAY_COUNT(Notes)==ASitaraMode::VisitCount);
+        Text(30,FString::Printf(TEXT("FIRST PAD    /    %d OF %d"),I+1,ASitaraMode::VisitCount),Amber,1.15f);
         Text(64,Names[I],White,1.15f);
         Text(108,TEXT("SECOND PAD    /    HLVM3"),Amber);
         Text(136,FString::Printf(TEXT("T%+.2f s     %s"),Data->GetNumberField(TEXT("met")),
             Data->GetBoolField(TEXT("paused"))?TEXT("Paused"):TEXT("Prelaunch")),White);
         Text(164,FString::Printf(TEXT("Stack mass     %.1f t"),Data->GetNumberField(TEXT("mass"))/1000.),White);
+        if (CloseTower) {
+            const float Y=Canvas->SizeY/Scale;
+            Text(Y-141,Notes[I],White,1.14f);
+            Text(Y-117,I==3?TEXT("The enclosure is empty."):TEXT("The launch platform passes below."),White);
+            Text(Y-91,TEXT("F  Next view      C  Second Pad"),Amber);
+            Text(Y-67,TEXT("Arrows  Look      +/-  Zoom      Home  Reset"),Amber);
+            Text(Y-43,TEXT("Space  Pause      Tab  HUD"),Amber);
+            return;
+        }
         Text(Canvas->SizeY/Scale-80,Notes[I],White,1.14f);
         Text(Canvas->SizeY/Scale-49,TEXT("F  Next view     C  Second Pad     Arrows  Look     +/-  Zoom     Home  Reset     Space  Pause     Tab  HUD"),Amber);
         return;

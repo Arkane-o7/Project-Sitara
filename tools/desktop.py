@@ -330,7 +330,7 @@ def main():
         log=logfile.read_text(errors="replace")
         if 'SITARA PIF lamp linear 4.0000 2.6615 1.4256' not in log:
             parser.error('Missing warm gallery lamp in the loaded material')
-        if 'SITARA survey complete' not in log or ': Error:' in log or log.count('SITARA survey=')!=22:
+        if 'SITARA survey complete' not in log or ': Error:' in log or log.count('SITARA survey=')!=25:
             raise ValueError("Survey failed. Check "+str(logfile))
     else:
         run(sys.executable,"tests/desktop_cabin.py" if args.cabin else "tests/desktop_route.py" if args.route else "tests/desktop_input.py" if args.keys else "tests/parity.py",logfile)
@@ -339,7 +339,7 @@ def main():
     prefix,frames=next((name,order) for enabled,name,order in (
         (args.camera_test,"camera",range(shots if args.camera_test else 0)),
         (bool(suite),suite,range(count)),
-        (args.map_test,"orbit",range(24)),(args.track,"track",range(31)),(args.control,"desk",range(19)),(args.sound,"sound",range(6)),(args.launch,"launch",range(20)),(args.inspect,"inspect",range(42)),(args.cabin,"cabin",range(18)),(args.survey,"survey",range(22)),
+        (args.map_test,"orbit",range(24)),(args.track,"track",range(31)),(args.control,"desk",range(19)),(args.sound,"sound",range(6)),(args.launch,"launch",range(20)),(args.inspect,"inspect",range(42)),(args.cabin,"cabin",range(18)),(args.survey,"survey",range(25)),
         (args.route,"route",range(8)),(args.keys,"input",[0,5,7,29]),(True,"sitara",range(16))) if enabled)
     for i in frames:
         name=prefix+f"-{i:02}.png"

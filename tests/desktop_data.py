@@ -62,7 +62,7 @@ for stem in ['vehicle','vehicle-low','pad','pad-low','rig','recovery','recovery-
         check_anchor('ARM.crossing',(-440,-104,0))
         check_anchor('SLP.towerCam',(-337,353,4170))
         rail=next(p for p in assembly if p['id']=='FLP.Rail')
-        for pose in ('P9','P10','C60'):
+        for pose in ('P9','P10','C60','M2','M1','M14'):
             for direction in ('Eye','Look','Up','Edge'):
                 key=pose+direction
                 x,y,z=(a-b for a,b in zip(rail['sockets'][key],rail['pivot_enu']))

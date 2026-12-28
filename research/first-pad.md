@@ -137,3 +137,22 @@ This is an alternate registration study. The player still uses B7. Recovered dis
 The ground photos [F11/1](https://www.isro.gov.in/media_isro/image/index/SPADEX/image1.jpg) and [F11/2](https://www.isro.gov.in/media_isro/image/index/SPADEX/image2.jpg) have D850 EXIF timestamps on 21 December 2024, twenty seconds apart. The [fit](../tools/enclosure_fit.py) uses their visible cladding and a 1.55 m observer height estimate. F01 and F02 bracket the nominal roof at 76 and 76.5 m. Using 76.25 m and enforcing a 38 mm equivalent full sensor gives 3.05 px RMS for the front edges at 688 × 1032. A weak focal prior gives 0.57 px with effective focal length 1,485 px. Do not assume an uncropped sensor. The estimated width is 25.25 m, the upper opening 6.68 m, first cladding seam 19.16 m and panel pitch 6.43 m. Shifting the height anchor by ±2 m gives 24.59–25.92 m width. The oblique pose puts the far edge near 20 m depth but misses the wheel centres by tens of pixels. That fit cannot establish the wheeled base.
 
 Compare against F11/14, [F19 images 36–39](https://www.isro.gov.in/PSLV_C59_PROBA3_Gallery.html), [F20 images 16 and 19](https://www.isro.gov.in/ISRO_EN/Mission_PSLVC61_EOS_09_Gallery.html) and [F21 images 22–27](https://www.isro.gov.in/Mission_PSLV_C62_Gallery.html). There are multiple enclosure configurations. The lower service structures open wider than the tall leaves. In F20 the enclosure parked beyond the launch point has a closed face. In F19 and F21 the central galleries are visible. The fixed tower remains next to the rocket. Distinguish the platform seen in the transfer shot from the empty launch installation. Retain [the dated film](https://www.isro.gov.in/mission_spadex_pslvc60_vehicle_movement_video.html) for motion review.
+
+### Joint front and side registration
+
+The first model assumed the bogie contact was behind the blue face. Its solution projected the near contact about 46 px too far left in image 1. Use the higher resolution oblique seam marks and solve for the longitudinal offset as part of the common [registration](../tools/enclosure_fit.py). Image 1 has a clear near wheel assembly. The far side is occluded. Use one lower contact from that view and both contacts from image 2. Estimate an eye height of 1.55 m above the working surface. Fit these two photographs with separate pinholes. Accept lower confidence for the rear upper edge, partly hidden feet and ridge.
+
+| Dimension | F11 joint fit, m | Authored, m |
+| --- | ---: | ---: |
+| Face width | 25.31 | 25.30 |
+| First broad panel | 18.63 | 18.65 |
+| Panel pitch | 6.46 | 6.45 |
+| Upper clear width | 6.69 | 6.70 |
+| Wheel centre spacing | 19.08 | 19.10 |
+| Leading wheel relative to front | −5.95 | −5.95 |
+| Rear corner relative to front | 20.17 | 20.20 |
+| Eave height | 73.02 | 73.00 |
+
+These are fitting values, not surveyed engineering dimensions. Fitted edge RMS is 0.74 px at 688 × 1032 and 1.40 px at 558 × 837. The rear upper corner still misses by about 18 px in the latter. The nominal ridge is the midpoint of the F01/F02 reports. The shutter plane sits 9.8 m ahead of the assumed vehicle station so the nose of the running gear is close to the earlier approach limit. F02 establishes 32 wheels. Axle pitch, four groups of four per side, radii, paint, upper screen, stair returns and folded platforms are approximations. The inferred enclosure configuration corresponds to the C60 transfer. The player does not recreate that flight.
+
+Reserve [F11/14](https://www.isro.gov.in/media_isro/image/index/SPADEX/image14.jpg) for verification. It is a Canon EOS R3 exposure dated 21 December 2024 at 12:29:08 in the file, recorded separately from the Nikon pair. Orient its pinhole using just the four outer corners and ridge. Compare ten intermediate seams and eight inner edges independently through the assembled mesh. The mobile tower is stationary at the pad in this review. The [results](../documentation/m3-first.md#mobile-service-tower) distinguish fitted and held views.

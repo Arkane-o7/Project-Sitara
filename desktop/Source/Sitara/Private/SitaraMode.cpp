@@ -812,7 +812,7 @@ void ASitaraMode::Input(float Seconds)
         bDirected=bShowRig=false;
         ServiceZoom=1.;
         ServiceAzimuth=ServiceTilt=0.;
-        CutTo(FirstStationView+FirstView()%3);
+        CutTo(FirstStationView+FirstView()%VisitCount);
         return;
     }
     if (PC->WasInputKeyJustPressed(EKeys::R)) bShowRig=!bShowRig;
@@ -1135,7 +1135,7 @@ void ASitaraMode::Survey()
 {
     const int Order=ProbeFrame/40;
     const int Index=SurveyIndex(Order);
-    if (Order>=22) {
+    if (Order>=25) {
         UE_LOG(LogTemp,Display,TEXT("SITARA survey complete"));
         FPlatformMisc::RequestExit(false);
         return;

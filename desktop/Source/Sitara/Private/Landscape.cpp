@@ -205,12 +205,16 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
     const double Span=UE_TWO_PI*(sitara::data::radius+Deck[2]->AsNumber());
     Set(TEXT("Flow"),FVector(-Deck[0]->AsNumber()/(Span*FMath::Cos(sitara::data::latitude)),
                             2.*Deck[1]->AsNumber()/Span,1.));
-    // Keep the single Low cascade. The rear of the PIF is 145 m from
-    // the front study position, beyond the usual 115 m near shadow map.
-    if (bLow && Pivots.Contains(TEXT("FLP.PIF"))) {
-        const FQuat Rail(FVector::UpVector,-State->GetNumberField(TEXT("railYaw")));
-        const FVector Hall=Pad+Rail.RotateVector(Pivots[TEXT("FLP.PIF")])+FVector(0,0,3300);
-        const float ShadowRange=FVector::DistSquared(Eye,Hall)<FMath::Square(17000.)?19200.f:11500.f;
+    // Both end structures extend beyond the single Low cascade at
+    // 115 m. Move its far limit only near the relevant site.
+    const FQuat ServiceRail(FVector::UpVector,-State->GetNumberField(TEXT("railYaw")));
+    const auto ToFacility=[&](const TCHAR* Name,double Up) {
+        const auto* SitePivot=Pivots.Find(Name);
+        return SitePivot?FVector::Distance(Eye,Pad+ServiceRail.RotateVector(*SitePivot)+FVector(0,0,Up))*.01:1.e6;
+    };
+    const double MobileRange=ToFacility(TEXT("FLP.MST"),3800.);
+    if (bLow) {
+        const float ShadowRange=FMath::Min(MobileRange,ToFacility(TEXT("FLP.PIF"),3300.))<170.?19200.f:11500.f;
         auto* Emitter=CastChecked<UDirectionalLightComponent>(Illumination[0]->GetLightComponent());
         if (Emitter->DynamicShadowDistanceMovableLight!=ShadowRange)
             Emitter->SetDynamicShadowDistanceMovableLight(ShadowRange);
@@ -228,7 +232,9 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
     // projected solid angle of each hemisphere. Two directional sectors
     // left vertical objects black at some wheel and truss orientations.
     // This site is in a fixed ENU frame. The up axis is world Z.
-    const double Tower=AtYard()?si_pad_fill(Pad.Size()*.01):1.;
+    // The Second Pad directional flood approximation cannot illuminate
+    // the separate service enclosure more than a kilometre away.
+    const double Tower=AtYard()?si_pad_fill(Pad.Size()*.01):FMath::SmoothStep(205.,350.,MobileRange);
     const double Track=(InStudy() || bShowRig)?0.:1.-Tower;
     const double Reflected=double(SI_H_BOUNCE)/SI_H_LUX_PER_UNIT;
     if (Track>0. || bRailLit) {
@@ -296,7 +302,8 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
 }
 
 namespace {
-constexpr const TCHAR* FirstStations[]={TEXT("P9"),TEXT("P10"),TEXT("C60")};
+constexpr const TCHAR* FirstStations[]={TEXT("P9"),TEXT("P10"),TEXT("C60"),TEXT("M2"),TEXT("M1"),TEXT("M14")};
+static_assert(UE_ARRAY_COUNT(FirstStations)==ASitaraMode::VisitCount+1);
 }
 
 bool ASitaraMode::HasFirstLenses() const
@@ -335,7 +342,7 @@ void ASitaraMode::SurveyCamera(int Index,const FVector& Center,const FVector& Su
 {
     Horizon=FVector::UpVector;
     if (Index>=19) {
-        FirstLens(FMath::Clamp(Index-19,0,2),Pad,Eye,Aim,Horizon,Fov);
+        FirstLens(FMath::Clamp(Index-19,0,int(UE_ARRAY_COUNT(FirstStations))-1),Pad,Eye,Aim,Horizon,Fov);
         return;
     }
     if (Index>=9) {
