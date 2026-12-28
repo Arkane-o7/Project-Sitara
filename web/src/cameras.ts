@@ -1,6 +1,7 @@
 import * as T from 'three/webgpu'
 import { local } from './assembly'
 import { Frame } from './coordinates'
+import {placeWorkLens} from './ground-optics'
 import type {V3, Snapshot} from './pilot'
 import type {Part} from './assembly'
 
@@ -75,6 +76,7 @@ export class Cameras {
     magnify:(ratio:number)=>void
     reset:()=>void
   }
+  workView=0
   receiverAspect=0
   yaw=0
   tilt=0
@@ -167,6 +169,13 @@ export class Cameras {
     c.fov=40
     c.near=.12
     c.far=65000
+    if(f.yard?.live){
+      const v=f.yard.views?.[this.workView]
+      if(!v)throw Error('Ground camera data missing. Rebuild the pilot.')
+      placeWorkLens(c,frame,v,this.yaw,this.tilt,this.zoom)
+      return this.project(frame)
+    }
+    if(c.view?.enabled)c.clearViewOffset()
     const air=ease((f.met-1.4)/12)
     const chase=this.mode==='chase' ? 1:air
     const short=!(f.attached&4)
@@ -356,6 +365,10 @@ export class Cameras {
     c.fov=T.MathUtils.clamp(c.fov,.1,99)
     c.far=Math.max(c.far,c.position.distanceTo(aim)*1.2)
     if(c.far>120000)c.near=Math.max(c.near,15)
+    return this.project(frame)
+  }
+  private project(frame:Frame) {
+    const c=this.camera
     this.review?.(frame,c)
     c.updateProjectionMatrix()
     this.map.clearViewOffset()
@@ -366,6 +379,10 @@ export class Cameras {
     this.map.quaternion.copy(c.quaternion)
     this.map.fov=c.fov
     this.map.aspect=c.aspect
+    if(c.view?.enabled){
+      const v=c.view
+      this.map.setViewOffset(v.fullWidth,v.fullHeight,v.offsetX,v.offsetY,v.width,v.height)
+    }
     this.map.updateProjectionMatrix()
     return true
   }

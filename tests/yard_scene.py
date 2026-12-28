@@ -98,7 +98,7 @@ def audit(s,pivots):
                                         .5+.5*math.cos(t['roll'])),key+' roll')
 
 
-def views(exe):
+def views(exe,lenses=False):
     with connection(exe) as send:
         f=Flight(send)
         assert 'yard' not in f.state
@@ -110,6 +110,19 @@ def views(exe):
             y=f.command(49,2,3)['yard']
             times={8:[100,2200,3200,4000],10:[1020,3180,6170,8080],
                    12:[7,125,950]}.get(i,[y['duration']*.5] if y['duration'] else [])
+            if lenses:
+                # Follow the last vertical approach, backing through the
+                # moving doorway, both bends, the empty return and stow.
+                if i<=6 or i==13:
+                    times=[y['duration']*k/10 for k in range(1,10)]+[y['duration']-.05]
+                elif i==8:
+                    times=[100,400,600,720,780,820,850,890,920,980,1100,1250,1350,
+                           1450,1560,1720,1900,2100,2400,2800,3200,3600,4100,4500,4754]
+                elif i==10:
+                    times=[40,240,580,900,1300,1800,2400,3100,3900,4800,5200,5800,
+                           6400,7100,7700,8250,8550,8750,8970,9180,9300,9440,9552]
+                elif i==12:
+                    times=[2,7,15,50,150,300,450,600,750,900,1050,1200,1400,1550,1661]
             start=f.tick
             if i==16:
                 first=f.at(start+1)
@@ -132,13 +145,14 @@ if __name__=='__main__':
     p.add_argument('pilot',type=Path)
     p.add_argument('--assets',type=Path)
     p.add_argument('--output',type=Path)
+    p.add_argument('--lenses',action='store_true',help='Sample approaches and swings for sightline checks')
     args=p.parse_args()
     pivots={}
     if args.assets:
         manifest=json.loads((args.assets/'assembly.json').read_text())
         pivots={p['id']:p['pivot_enu'] for p in manifest['parts']}
     frames={}
-    for name,s in views(args.pilot):
+    for name,s in views(args.pilot,args.lenses):
         audit(s,pivots)
         frames[name]=s
     if args.output:args.output.write_text(json.dumps(frames)+'\n')

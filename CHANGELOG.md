@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added three virtual cameras to each preparation task and measured the high-bay lifting reference. Live views still need inspection. [Review](documentation/m2-ground-optics.md).
+
 - Added the three Prepare launch entries and shared ground readings and commands on the development branch. Fixed crew handback while the unloaded carrier is moving. Runtime verification is pending. [Review](documentation/m2-ground-starts.md).
 
 - Added the moving ground scene contract, pending stage state and cold-stage effect timing. The earlier command pilot remains the last tested way into ground work. [Review](documentation/m2-carrier.md#moving-the-exported-parts--28-december).

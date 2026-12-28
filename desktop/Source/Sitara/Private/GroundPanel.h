@@ -13,6 +13,17 @@ inline constexpr FButtonRect Targets[]{
     {0,578,126,46},{134,578,124,46},{266,578,147,46}
 };
 static_assert(sizeof(Targets)/sizeof(*Targets)==View+1);
+struct FProjection {
+    double Horizontal,ShiftX,ShiftY;
+};
+// UE holds the horizontal angle. The browser holds the vertical angle.
+// The offset uses NDC in Unreal and fractions of the viewport in Three.
+inline FProjection Projection(double Vertical,double Zoom,double Aspect) {
+    const double Radians=std::acos(-1.)/180.;
+    const double Angle=std::clamp(Vertical*Zoom*std::clamp(.82/Aspect,1.,1.42),12.,99.);
+    return {2.*std::atan(Aspect*std::tan(.5*Angle*Radians))/Radians,
+            Aspect<.82?0.:.124,Aspect<.82?-.174:0.};
+}
 inline constexpr int Drive(double Feed,int Direction) {
     return std::clamp((Feed<.5?2:Feed<1.?3:4)+Direction,2,4);
 }

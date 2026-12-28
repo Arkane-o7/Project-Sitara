@@ -1,6 +1,8 @@
 #include "GroundPanel.h"
 #include "SitaraMode.h"
 #include "DeskReadings.h"
+#include "Camera/PlayerCameraManager.h"
+#include "Engine/World.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "GameFramework/PlayerController.h"
@@ -21,7 +23,17 @@ static int Clicked(APlayerController* PC) {
 }
 }
 
-void ASitaraMode::YardInput(APlayerController* PC) {
+void ASitaraMode::ResetWorkView(int32 Index) {
+    WorkView=Index;
+    WorkPan=WorkPitch=0.;
+    WorkZoom=1.;
+    bWorkPan=false;
+    bResetReceiver=true;
+    if (auto* PC=GetWorld()->GetFirstPlayerController(); PC && PC->PlayerCameraManager)
+        PC->PlayerCameraManager->SetGameCameraCutThisFrame();
+}
+
+void ASitaraMode::YardInput(APlayerController* PC,float Seconds) {
     using namespace SitaraGround;
     const auto Hit=[PC](const FKey& K){return PC->WasInputKeyJustPressed(K);};
     if (Hit(EKeys::Tab)) {
@@ -29,11 +41,34 @@ void ASitaraMode::YardInput(APlayerController* PC) {
         if (!Replay) SetReplayMouse(bShowHud);
         return;
     }
+    const int Mouse=bShowHud && !Replay?Clicked(PC):-1;
+    if (Mouse==SitaraGround::View || Hit(EKeys::C) || Hit(EKeys::Gamepad_RightShoulder)) {
+        ResetWorkView((WorkView+1)%3);
+        return;
+    }
+    if (Hit(EKeys::Home)) ResetWorkView(WorkView);
+    if (Hit(EKeys::MouseScrollUp) || Hit(EKeys::Equals)) WorkZoom=FMath::Max(.52,WorkZoom*.9);
+    if (Hit(EKeys::MouseScrollDown) || Hit(EKeys::Hyphen)) WorkZoom=FMath::Min(2.85,WorkZoom/.9);
+    const auto Axis=[&](const FKey& Negative,const FKey& Positive,const FKey& Stick) {
+        const float Drift=PC->GetInputAnalogKeyState(Stick);
+        const int Key=int(PC->IsInputKeyDown(Positive))-int(PC->IsInputKeyDown(Negative));
+        return Seconds*(42.*Key+(FMath::Abs(Drift)>.16?62.*Drift:0.));
+    };
+    WorkPan+=Axis(EKeys::Left,EKeys::Right,EKeys::Gamepad_RightX);
+    WorkPitch+=Axis(EKeys::Down,EKeys::Up,EKeys::Gamepad_RightY);
+    if (Hit(EKeys::LeftMouseButton)) bWorkPan=Mouse<0 && !Replay;
+    if (!PC->IsInputKeyDown(EKeys::LeftMouseButton)) bWorkPan=false;
+    if (bWorkPan) {
+        float PanX=0,PanY=0;
+        PC->GetInputMouseDelta(PanX,PanY);
+        WorkPan+=PanX*.25;
+        WorkPitch-=PanY*.25;
+    }
+    WorkPitch=FMath::Clamp(WorkPitch,-78.,63.);
     if (Replay) return;
     const auto Y=State->GetObjectField(TEXT("yard"));
     const auto Panel=Y->GetObjectField(TEXT("panel"));
     const auto& Choices=Panel->GetArrayField(TEXT("options"));
-    const int Mouse=bShowHud?Clicked(PC):-1;
     if (Mouse==Inspect) {ToggleStudy();return;}
     if (Mouse==Report) {OpenFlightReport();return;}
     if (Mouse==SitaraGround::Pause || Hit(EKeys::SpaceBar) || Hit(EKeys::Gamepad_Special_Right)) {
@@ -161,6 +196,11 @@ void ASitaraHUD::DrawYard(ASitaraMode& Mode) {
         TEXT("1–3   Time        H   Hold       Space   Pause"),Dim);
     Key(Inspect,TEXT("I    Inspect"));
     Key(Report,TEXT("F6    Events"));
+    const auto& Views=Yard->GetArrayField(TEXT("views"));
+    if (Views.IsValidIndex(Mode.WorkView)) {
+        const auto LabelText=Views[Mode.WorkView]->AsObject()->GetStringField(TEXT("label"));
+        Key(SitaraGround::View,TEXT("C    ")+LabelText);
+    }
     Box(608,578,544,46,Ink);
     Label(625,591,510,TEXT("U   Flight      F5   Save      F8   Replay      F7   Sound      Tab   Hide"),Paper,1.02f,1);
     if (!Mode.Feedback.IsEmpty() || !Mode.SoundCaption.IsEmpty()) {

@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M2 · Ground optics and integration geometry
+
+Q02–06, Q09, Q10, Q19, Q24, Q33–37, Q39 and Q40. Repositioned blocked lenses and retested 471 sightlines in each exported tier. The web optics passed 2,355 CPU projections and desktop lens conversion passed. A separate fit of G05 against the real GLB hardware gives 9.26 px median and 21.49 px peak on seven High checks. This is preliminary. No registered render or live player was run during the hold. Browser flow test added, syntax checked only. [Verification](documentation/m2-ground-optics.md).
+
 ## 2026-12-28 · M2 · Three live preparation starts and the engineer controls
 
 Q02–06, Q09, Q10, Q16, Q19, Q24, Q33–37, Q39 and Q40. Three candidate sessions matched the uninterrupted native command route including saves and handover at tick 620242. Fixed a rejected mid-withdrawal handback at tick 310910. The isolated panel test compared actual commands and readings. Checked 152 enabled web choices against 44 native snapshots, desktop controller increments and 180 button targets. Single-worker TypeScript passed. The hold continues. Both player interfaces are source only until rebuilt and exercised. [Verification](documentation/m2-ground-starts.md).

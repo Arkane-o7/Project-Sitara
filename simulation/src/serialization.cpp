@@ -3,6 +3,7 @@
 #include "return_desk.hpp"
 #include "yard_scene.hpp"
 #include "yard_panel.hpp"
+#include "yard_views.hpp"
 #include "sitara/audio.h"
 #include "sitara/forecast.hpp"
 #include "sitara/wings.hpp"
@@ -880,7 +881,16 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         const auto& pose=scene.deck;
         j.key("yard"); s+='{';
         j.put("live",y.live()); j.put("segment",y.segment()); j.put("step",y.index());
-        if (y.live()) writeDesk(j,groundPanel(state),"panel");
+        if (y.live()) {
+            writeDesk(j,groundPanel(state),"panel");
+            j.key("views");s+='[';
+            for (const auto& v:groundViews(y)) {
+                if (s.back()!='[')s+=',';
+                s+='{';j.put("label",v.label);j.put("eye",v.eye);j.put("aim",v.aim);
+                j.put("vertical",v.vertical);s+='}';
+            }
+            s+=']';
+        }
         j.put("title",y.title()); j.put("detail",y.detail());
         j.put("running",y.running); j.put("automatic",y.automatic); j.put("stopped",y.stopped);
         j.put("inspected",y.inspected); j.put("approved",y.approved()); j.put("released",y.released);

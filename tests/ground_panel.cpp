@@ -17,6 +17,19 @@ int main() {
         for(double aspect:{4./3.,16./9.,21./9.}) {
             const int width=int(height*aspect);
             const FGrid g(width,height);
+            for (const double lens:{40.8,49.,52.,64.,72.,92.}) {
+                for (const double ratio:{aspect,390./844.,320./568.}) {
+                    for (const double zoom:{.62,1.,1.5}) {
+                        const auto view=Projection(lens,zoom,ratio);
+                        const double radians=std::acos(-1.)/180.;
+                        const double vertical=2.*std::atan(std::tan(.5*view.Horizontal*radians)/ratio)/radians;
+                        const double target=std::clamp(lens*zoom*std::clamp(.82/ratio,1.,1.42),12.,99.);
+                        assert(std::abs(vertical-target)<1.e-10);
+                        assert(std::abs(view.ShiftX-(ratio<.82?0.:.124))<1.e-9);
+                        assert(std::abs(view.ShiftY-(ratio<.82?-.174:0.))<1.e-9);
+                    }
+                }
+            }
             for(const auto& box:Targets) {
                 const double x=g.X+(box.X+.5*box.W)*g.K;
                 const double y=g.Y+(box.Y+.5*box.H)*g.K;
@@ -32,5 +45,5 @@ int main() {
             }
         }
     }
-    std::printf("Controller steps and %d in-bounds ground targets at 15 sizes passed.\n",count);
+    std::printf("Camera conversion, controller steps and %d in-bounds ground targets at 15 sizes passed.\n",count);
 }

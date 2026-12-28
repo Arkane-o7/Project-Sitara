@@ -68,6 +68,7 @@ public:
     bool HasAudio() const;
     bool AtDesk() const;
     bool AtYard() const;
+    int32 WorkView=0;
     bool bReturnDesk=false;
     int32 ReturnRow=0, ReturnDial=-1, ReturnConfirm=-1;
     double ReturnValue=0, ConfirmValue=0;
@@ -136,7 +137,11 @@ private:
     bool ReturnInput(APlayerController* PC);
     bool GuideInput(APlayerController* PC);
     bool RadioInput(APlayerController* PC);
-    void YardInput(APlayerController* PC);
+    void YardInput(APlayerController* PC,float Seconds);
+    int32 WorkStep=0;
+    double WorkPan=0.,WorkPitch=0.,WorkZoom=1.;
+    bool bWorkPan=false;
+    void ResetWorkView(int32 Index);
     bool DeskInput(APlayerController* PC);
     void ExerciseDesk();
     bool bSoundProof=false;

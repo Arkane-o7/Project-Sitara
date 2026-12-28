@@ -176,6 +176,8 @@ void ASitaraMode::ReplaceFlight(si_session* Next) {
     Feedback.Reset();
     bResetReceiver=bShowHud=true;
     View=Port=0;
+    WorkStep=0;
+    ResetWorkView(0);
     Azimuth=194; Elevation=-14; Pitch=-5;
     Heading=Pan=Nod=ServiceAzimuth=ServiceTilt=0;
     Zoom=ServiceZoom=FlightZoom=1;

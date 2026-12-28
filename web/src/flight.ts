@@ -95,6 +95,15 @@ async function start(){
     return actions
   }
   const replay=new Timeline(pilot,queue)
+  const lens=$<HTMLSelectElement>('#workView')
+  const focusGround=(index:number)=>{
+    world.cameras.workView=index
+    lens.selectedIndex=index
+    world.cameras.reset()
+    audio.reset()
+  }
+  lens.onchange=()=>{focusGround(lens.selectedIndex);canvas.focus()}
+  let step=0
   const ground=readiness(pilot,queue,()=>replay.active,notice)
   const starts=phases(pilot,card=>void queue(()=>begin(null,false,card)))
   const act=(name:Command,value=0)=>queue(()=>replay.active?Promise.resolve():pilot.act(name,value))
@@ -128,6 +137,18 @@ async function start(){
     }
     if(onTitle||beginning)return
     const yard=f.yard?.live?f.yard:undefined
+    const job=yard?.step??0
+    if(step!==job){
+      step=job
+      focusGround(0)
+    }
+    hidden(lens,!yard)
+    if(yard?.views){
+      for(const [i,v] of yard.views.entries()){
+        const title=v.label+' · C'
+        if(lens.options[i].textContent!==title)lens.options[i].textContent=title
+      }
+    }
     ground.sync(f)
     homeward.refresh(!replay.active)
     systems.refresh(!replay.active)
@@ -291,6 +312,7 @@ async function start(){
         }
       }
       $('#notice').hidden=true
+      step=0;world.cameras.workView=0;lens.selectedIndex=0
       display=true;onTitle=false;fraction=manualTicks=0;previous=performance.now()
       home.hidden=true
       desk.leave()
@@ -427,7 +449,7 @@ async function start(){
   function about(){
     open('About this flight')
     paragraph('A fictional three-person rehearsal based on ISRO’s Gaganyaan programme and the uncrewed G1 hardware example. Launch timing, steering, masses, winds, service fittings and interiors are reconstructed.')
-    paragraph('A on the opening screen starts ground preparation. Enter checks the next task, then starts it. H holds or resumes work. D delegates the current phase or takes it back. Keys 1–3 set time to 1×, 10× or up to 1000×. Keys 4–6 set equipment to quarter, half or full speed. A moving carrier takes time to stop. Holding a pump leaves the world clock running. Use Space to pause everything. F5 saves your flight.')
+    paragraph('A on the opening screen starts ground preparation. Enter checks the next task, then starts it. H holds or resumes work. D delegates the current phase or takes it back. Keys 1–3 set time to 1×, 10× or up to 1000×. Keys 4–6 set equipment to quarter, half or full speed. C cycles three virtual cameras for each job. Drag or use arrows to look around, + and − to zoom and Home to reset. A moving carrier takes time to stop. Holding a pump leaves the world clock running. Use Space to pause everything. F5 saves your flight.')
     paragraph('On the crew arm use O to open the covers, F to enter and B to secure your belt. O closes the covers. X shows the seat or exterior, Q selects a crew member and Z cycles the two windows. The cabin layout and mechanisms are illustrative.')
     paragraph('After orbit verification press G. Choose Window with the arrows and Enter. Power the experiment with E and hold the right window steady above sunlit ground. Z shows the spacecraft from outside. In Hold, R changes the trim axis and Q or W moves the target by five degrees. Drift leaves the module free to turn.')
     paragraph('After orbit verification, open Return and recovery with N. Select a landing window, check the prediction and confirm to send the ship. Switch to the recovery team after splashdown. Use ↑ ↓ to select, ← → to adjust and Enter to apply. F6 opens the flight log.')
@@ -705,6 +727,7 @@ async function start(){
     if(e.target instanceof HTMLSelectElement || (e.target instanceof HTMLButtonElement && (key==='enter'||key===' ')))return
     if(e.target instanceof HTMLInputElement && (key.startsWith('arrow')||['home','end','pageup','pagedown'].includes(key)))return
     if(pilot.state.yard?.live){
+      if(key==='c'){e.preventDefault();focusGround((world.cameras.workView+1)%3);return}
       if(ground.key(key)){e.preventDefault();return}
       if(!replay.active&&['1','2','3'].includes(key)){
         e.preventDefault();act('rate',[1,10,1000][Number(key)-1]);return
@@ -836,7 +859,9 @@ async function start(){
     bridgeEnd:world.connector('ARM','crossing'),cryoEnd:world.connector('UMB','cryo'),plugEnd:world.connector('T0','west'),
     arm:world.position('ARM'),events:options.has('probe')?pilot.events:pilot.events.slice(-6),
     cabin:world.cabin(),lift:world.position('LIFT'),eye:world.cameras.camera.position.toArray(),
-    task:(world.cameras.mode==='walk'?route:task)(pilot.state).slice(0,3)
+    workLens:pilot.state.yard?.live?world.cameras.workView:null,
+    task:pilot.state.yard?.live?[pilot.state.yard.title,pilot.state.yard.panel?.note,pilot.state.yard.panel?.options[0].label]:
+      (world.cameras.mode==='walk'?route:task)(pilot.state).slice(0,3)
   })
 }
 start().catch(problem)

@@ -78,3 +78,9 @@
  #groundWork,#groundReadings{border:1px solid CanvasText}
  #hud #workDrive button[aria-pressed=true]{border:3px solid Highlight}
 }
+
+#hud.groundWork #workView{max-width:min(32vw,208px);text-overflow:ellipsis}
+@media(max-width:500px){
+ #hud.groundWork #workView{max-width:36vw;padding-inline:5px}
+ #hud.groundWork.reviewing #workView{max-width:25vw}
+}

@@ -1,9 +1,9 @@
 #include "SitaraMode.h"
-#include "Camera/PlayerCameraManager.h"
 #include "CheckpointLibrary.h"
 #include "Study.h"
 #include "SitaraSound.h"
 #include "SitaraCamera.h"
+#include "GroundPanel.h"
 #include "Misc/App.h"
 #include "Misc/ConfigCacheIni.h"
 #include "Camera/CameraActor.h"
@@ -387,6 +387,12 @@ void ASitaraMode::Present()
     GaugePoint->SetVisibility(bShowRig && !Study);
     GaugePoint->SetWorldLocation(FRotator(0,Degrees,0).RotateVector(Sockets[TEXT("CAL.socket")]));
     const Json Yard=State->HasTypedField<EJson::Object>(TEXT("yard"))?State->GetObjectField(TEXT("yard")):nullptr;
+    const int NewStep=Yard && Yard->GetBoolField(TEXT("live"))?int(Yard->GetNumberField(TEXT("step"))):0;
+    if (WorkStep!=NewStep) {
+        WorkStep=NewStep;
+        ResetWorkView(0);
+        Feedback.Reset();
+    }
     const bool Moving=Yard && Yard->HasTypedField<EJson::Array>(TEXT("poses"));
     if (Moving) {
         // The core maps authored pad points into the current pad frame. Apply
@@ -515,7 +521,7 @@ void ASitaraMode::Present()
     const double Reach=FMath::Sin(UE_HALF_PI*FMath::SmoothStep(0.,1.,Travel));
     const double Distance=12100.-2700.*Escape-4500.*Core-3270.*Upper+3200.*Reach;
     const FVector Center=Cm(SiteInv.RotateVector(-Position));
-    const bool Direct=bDirected && !bShowRig && !bOnFoot && !bInCabin && !Title && !Globe && !Study && !AtDesk();
+    const bool Direct=bDirected && !WorkStep && !bShowRig && !bOnFoot && !bInCabin && !Title && !Globe && !Study && !AtDesk();
     GradeShot(Direct);
     if (Direct) {
         int Shot=PreferredShot();
@@ -644,7 +650,28 @@ void ASitaraMode::Present()
         }
     }
     FVector Horizon=(!bShowRig && !bOnFoot && View==0)?Radial:FVector::UpVector;
-    if (AtDesk()) {
+    auto* Optics=CastChecked<USitaraOptics>(Camera->GetCameraComponent());
+    Optics->Shift=FVector2D::ZeroVector;
+    if (WorkStep && !Study && !Globe && !Title) {
+        const auto& Views=Yard->GetArrayField(TEXT("views"));
+        if (!Views.IsValidIndex(WorkView)) {
+            Feedback=TEXT("Rebuild the flight core for ground views.");
+            return;
+        }
+        const auto Lens=Views[WorkView]->AsObject();
+        Eye=Attitude.RotateVector(Cm(Vec(Lens,TEXT("eye")))-Centre);
+        const auto Focus=Attitude.RotateVector(Cm(Vec(Lens,TEXT("aim")))-Centre);
+        const auto Base=FRotationMatrix::MakeFromXZ(Focus-Eye,Attitude.GetUpVector()).ToQuat();
+        const auto Direction=Base*FRotator(WorkPitch,WorkPan,0.).Quaternion();
+        Aim=Eye+Direction.GetForwardVector()*FVector::Distance(Eye,Focus);
+        Horizon=Direction.GetUpVector();
+        int32 Width=0,HeightPx=0;
+        GetWorld()->GetFirstPlayerController()->GetViewportSize(Width,HeightPx);
+        const double Ratio=Width>0 && HeightPx>0?double(Width)/HeightPx:16./9.;
+        const auto Fit=SitaraGround::Projection(Lens->GetNumberField(TEXT("vertical")),WorkZoom,Ratio);
+        Fov=Fit.Horizontal;
+        Optics->Shift=FVector2D(Fit.ShiftX,Fit.ShiftY);
+    } else if (AtDesk()) {
         Aim=Attitude.RotateVector(FVector(0,0,Height)-Centre);
         Eye=Installed(FVector(-71500,-163000,-400));
         const double Span=HasCore?5300.:(HasUpper?2100.:780.);
@@ -668,7 +695,7 @@ void ASitaraMode::Present()
     if (Title) TitleCamera(SiteInv,Center,Eye,Aim,Horizon,Fov);
     // Authored horizontal lenses keep at least their 16:9 framing on
     // wide displays. Fitted lenses already account for the real viewport.
-    if (!Title && !Globe && !Study && !AtDesk() && !FlightView()) {
+    if (!Title && !Globe && !Study && !WorkStep && !AtDesk() && !FlightView()) {
         int W=0,H=0;
         GetWorld()->GetFirstPlayerController()->GetViewportSize(W,H);
         if (H>0 && W*9>H*16) Fov=2.*FMath::RadiansToDegrees(
@@ -703,7 +730,7 @@ void ASitaraMode::Input(float Seconds)
         }
     }
     if (Study) {Study->Input(*this,PC,Seconds); return;}
-    if (AtYard()) { YardInput(PC); return; }
+    if (AtYard()) { YardInput(PC,Seconds); return; }
     if (MapInput(PC,Seconds)) return;
     if (CameraInput(PC)) return;
     if (PC->WasInputKeyJustPressed(EKeys::R)) bShowRig=!bShowRig;
@@ -841,13 +868,7 @@ void ASitaraMode::StepFlight(float DeltaSeconds,int64 Limit,double* TimeSpent)
         }
         else Feedback=TEXT("Recording time limit reached");
         Sync();
-        if (GroundWork && !AtYard()) {
-            bResetReceiver=true;
-            Feedback.Reset();
-            if (!Study) SetReplayMouse(false);
-            if (auto* PC=GetWorld()->GetFirstPlayerController(); PC && PC->PlayerCameraManager)
-                PC->PlayerCameraManager->SetGameCameraCutThisFrame();
-        }
+        if (GroundWork && !AtYard() && !Study) SetReplayMouse(false);
     }
     bCatchingUp=Budget>.35 && Rate>0;
     Present();
