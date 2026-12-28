@@ -97,6 +97,8 @@
     {TEXT("site-clear"),EKeys::Tab,-1},
     {TEXT("site-restore"),EKeys::Tab,-1},
     {TEXT("site-frame"),EKeys::Gamepad_FaceButton_Bottom,-1},
+    {TEXT("site-duct"),EKeys::F,-1},
+    {TEXT("site-park"),EKeys::Gamepad_FaceButton_Bottom,-1},
     {TEXT("site-loop"),EKeys::Gamepad_FaceButton_Top,-1},
     {TEXT("site-exit"),EKeys::C,-1},
     {TEXT("walk"),EKeys::V,-1},

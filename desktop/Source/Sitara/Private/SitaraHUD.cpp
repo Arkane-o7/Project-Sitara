@@ -271,12 +271,14 @@ void ASitaraHUD::DrawHUD()
     if (Mode->FirstView() && Data) {
         const int I=Mode->FirstView()-1;
         const TCHAR* Names[]={TEXT("INTEGRATION HALL"),TEXT("TRANSFER CURVE"),TEXT("PAD APPROACH"),
-            TEXT("MOBILE SERVICE TOWER"),TEXT("LOWER GALLERIES")};
+            TEXT("MOBILE SERVICE TOWER"),TEXT("LOWER GALLERIES"),
+            TEXT("FLAME TRENCH"),TEXT("PARKED TOWER")};
         const TCHAR* Notes[]={TEXT("The high doors open in pairs to let PSLV pass."),
             TEXT("The estimated route runs from the hall on the left."),
             TEXT("HLVM3 and the crew remain on Second Pad."),
             TEXT("This tower rolls on 32 wheels."),
-            TEXT("The lower galleries open wider.")};
+            TEXT("The lower galleries open wider."),TEXT("Unloaded inspection"),
+            TEXT("Unloaded inspection")};
         static_assert(UE_ARRAY_COUNT(Names)==ASitaraMode::VisitCount);
         static_assert(UE_ARRAY_COUNT(Notes)==ASitaraMode::VisitCount);
         Text(30,FString::Printf(TEXT("FIRST PAD    /    %d OF %d"),I+1,ASitaraMode::VisitCount),Amber,1.15f);
@@ -288,7 +290,10 @@ void ASitaraHUD::DrawHUD()
         if (CloseTower) {
             const float Y=Canvas->SizeY/Scale;
             Text(Y-141,Notes[I],White,1.14f);
-            Text(Y-117,I==3?TEXT("The enclosure is empty."):TEXT("The launch platform passes below."),White);
+            const TCHAR* Details[]={TEXT("The enclosure is empty."),TEXT("The launch platform passes below."),
+                TEXT("The trench depth is estimated."),TEXT("Blue tower about 157 m down track.")};
+            static_assert(UE_ARRAY_COUNT(Details)==ASitaraMode::VisitCount-3);
+            Text(Y-117,Details[I-3],White);
             Text(Y-91,TEXT("F  Next view      C  Second Pad"),Amber);
             Text(Y-67,TEXT("Arrows  Look      +/-  Zoom      Home  Reset"),Amber);
             Text(Y-43,TEXT("Space  Pause      Tab  HUD"),Amber);

@@ -53,7 +53,7 @@ public:
     int32 Port = 0;
     int32 ServiceView() const { return !bShowRig && !bOnFoot && !bInCabin && View>=3 && View<=6 ? View-2 : 0; }
     static constexpr int FirstStationView=11;
-    static constexpr int VisitCount=5;
+    static constexpr int VisitCount=7;
     int32 FlightView() const { return !bShowRig && !bOnFoot && !bInCabin && View>=7 && View<FirstStationView ? View-6 : 0; }
     int32 FirstView() const { return !bShowRig && !bOnFoot && !bInCabin && View>=FirstStationView && View<FirstStationView+VisitCount ? View-FirstStationView+1 : 0; }
     bool CanVisit() const;

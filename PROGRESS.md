@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M3 · Seven First Pad views
+
+Q03, Q05–06, Q10, Q33–36 and Q40. The player can see the exposed site in both clients. Five browser viewports, 111 Mac observations per preset and four 28-view surveys pass. Predawn work lighting is missing. [Verification](documentation/m3-first.md#unloaded-inspection-in-the-game).
+
 ## 2026-12-28 · M3 · First Pad fixed tower and open flame trench
 
 Q03, Q06, Q10, Q33–36 and Q40. Eight held marks, the empty enclosure sweep, 84 passage rays, 56,000 terrain rays per tier and four 28-view surveys pass. F19 and F21 views expose the unloaded pedestal. Loaded motion, lighting match, ground cover and a player switch remain open. [Verification](documentation/m3-first.md#exposed-launch-end).

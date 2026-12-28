@@ -478,7 +478,7 @@ void ASitaraMode::Present()
             if (Id==TEXT("UMB")) Pose.Yaw=90.*State->GetNumberField(TEXT("umbilical"));
             if (Id==TEXT("T0")) Pose.Pitch=-118.*State->GetNumberField(TEXT("plug"));
             FVector Origin=Installed(Pivots[Id]);
-            if (Station>=25 && Id==TEXT("FLP.MST"))
+            if ((bSurvey?Station>=25:FirstView()>=6) && Id==TEXT("FLP.MST"))
                 Origin+=Rail.RotateVector(Sockets.FindChecked(TEXT("FLP.MST.Park")));
             if (Id==TEXT("LIFT") || Id==TEXT("GATE")) Origin.Z+=Feet.Z;
             if (Id==TEXT("GATE")) Origin.Z+=Access->GetNumberField(TEXT("gate"))*115.;
@@ -739,7 +739,10 @@ void ASitaraMode::Present()
         Horizon=FVector::UpVector;
     }
     else if (FirstView()) {
-        FirstLens(FirstView()-1,Pad,Eye,Aim,Horizon,Fov);
+        // M14 and U24 are reference holdouts in the survey.
+        static constexpr int VisitLens[]={0,1,2,3,4,6,7};
+        static_assert(UE_ARRAY_COUNT(VisitLens)==VisitCount);
+        FirstLens(VisitLens[FirstView()-1],Pad,Eye,Aim,Horizon,Fov);
         // Pan in lens coordinates to retain the small measured camera roll.
         const auto BaseLens=FRotationMatrix::MakeFromXZ(Aim-Eye,Horizon).ToQuat();
         const auto VisitDirection=BaseLens*FRotator(ServiceTilt,ServiceAzimuth,0.).Quaternion();

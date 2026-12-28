@@ -1093,6 +1093,7 @@ async function start(){
     study:inspecting?study?.report():null,plume:options.has("probe")?world.plume():undefined,
     reading:flightView(world.cameras.mode)?separation(pilot.state,carrier(world.cameras.mode,pilot.state)):null,
     optics:options.has('probe')?world.cameras.optics():undefined,
+    mst:options.has('probe')?world.position('FLP.MST'):undefined,
     rescue:options.has('probe')?world.rescue():undefined,
     hall:options.has('probe')?world.hall():undefined,
     sea:options.has('probe')?world.sea():undefined,

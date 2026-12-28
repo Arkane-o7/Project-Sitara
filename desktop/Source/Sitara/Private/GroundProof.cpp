@@ -104,6 +104,8 @@ void ASitaraMode::ExerciseGround() {
         Out->SetNumberField(TEXT("horizontal"),Optics->FieldOfView);
         Out->SetNumberField(TEXT("shiftX"),Optics->Shift.X);
         Out->SetNumberField(TEXT("shiftY"),Optics->Shift.Y);
+        if (const auto* MST=Meshes.FindRef(TEXT("FLP.MST")).Get())
+            Triple(*Out,TEXT("mst"),MST->GetComponentLocation());
         Triple(*Out,TEXT("eye"),Camera->GetActorLocation());
         Triple(*Out,TEXT("forward"),Camera->GetActorForwardVector());
         Triple(*Out,TEXT("up"),Camera->GetActorUpVector());

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added the unloaded First Pad trench and retracted enclosure inspection to the camera menu, F cycle and controller route. [Review](documentation/m3-first.md#unloaded-inspection-in-the-game).
+
 - Added the 52 m fixed tower, the empty launch table, three registered exposed views and a real opening through pavement and terrain. [Review](documentation/m3-first.md#exposed-launch-end).
 
 - Look up at the blue mobile service tower and inspect its lower galleries. The fifth station closes the loop. On Mac the help panel leaves the wheels in view. [Review](documentation/m3-first.md#mobile-service-tower).

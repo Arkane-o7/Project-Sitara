@@ -189,11 +189,15 @@ def first_pad(actual):
     parts=json.loads((ROOT/'build/assets/assembly.json').read_text())['parts']
     points=next(p['sockets'] for p in parts if p['id']=='FLP.Rail')
     for key,station in [('site-hall','P9'),('site-curve','P10'),('site-approach','C60'),
-                        ('site-tower','M2'),('site-frame','M1')]:
+                        ('site-tower','M2'),('site-frame','M1'),
+                        ('site-duct','U38'),('site-park','U23')]:
         d=actual[key]
         s=d['state']
         w,x,y,z=s['site']
         origin=rot((w,-x,-y,-z),diff(s['origin'],s['r']))
+        mst=next(p for p in parts if p['id']=='FLP.MST')
+        anchor=mst['sockets']['Park'] if station in ('U38','U23') else mst['pivot_enu']
+        near(times(as_enu(d['mst'],False),.01),add(origin,turn(s['railYaw'],anchor)),key+' MST',.0002)
         eye,aim,up,edge=[turn(s['railYaw'],points[station+p]) for p in ('Eye','Look','Up','Edge')]
         forward=unit(diff(aim,eye))
         near(times(as_enu(d['eye'],False),.01),add(origin,eye),key+' eye',.0002)
@@ -215,6 +219,8 @@ def first_pad(actual):
     assert actual['site-zoom']['horizontal']<actual['site-hall']['horizontal']
     assert actual['site-right']['forward']!=actual['site-hall']['forward']
     same_eye('site-hall','site-right')
+    for key in ('site-loop','site-exit','board','no-visit'):
+        assert dist(actual[key]['mst'],actual['site-hall']['mst'])<.03,key
     print('First Pad lens transfer through the player, look, zoom, return and boarding lock passed.')
 
 

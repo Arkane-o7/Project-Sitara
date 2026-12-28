@@ -122,6 +122,8 @@ async function run(tag,width,height,extra){
     assert.equal((await press(2)).mode,'siteApproach')
     assert.equal((await press(0)).mode,'siteTower')
     assert.equal((await press(2)).mode,'siteFrame')
+    assert.equal((await press(0)).mode,'siteDuct')
+    assert.equal((await press(2)).mode,'sitePark')
     const returned=await press(5)
     assert.equal(returned.mode,exterior.mode)
     assert.equal(returned.state.sequence,exterior.state.sequence)

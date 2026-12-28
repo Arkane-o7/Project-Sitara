@@ -6,6 +6,7 @@ import {createRenderer,low} from './platform'
 import {Frame} from './coordinates'
 import {groundMotion} from './ground'
 import {Cameras,flightView,carrier,recoveryShot,type CameraName} from './cameras'
+import {parkedFirst} from './first'
 import {buildSite} from './site'
 import {createSky} from './sky'
 import {installCabin} from './cabin'
@@ -134,7 +135,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     m.objects.get('ARM')!.rotation.y=f.arm*Math.PI/2
     m.objects.get('UMB')!.rotation.y=-f.umbilical*Math.PI/2
     const enclosure=m.parts.get('FLP.MST')!
-    const retracted=cameras.firstParkedReview
+    const retracted=cameras.review?cameras.firstParkedReview:parkedFirst(cameras.mode)
     m.objects.get('FLP.MST')!.position.copy(local(retracted?enclosure.sockets.Park:enclosure.pivot_enu))
     model.motion.pad(f)
     if(directed){

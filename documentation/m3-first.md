@@ -185,3 +185,18 @@ Use an active development server at the stated port. Start the browser there onl
 - `flpu4-{matrix,duct,patch}.log` cover both tiers. The eight held pedestal and tower marks project within 5.35 px median and 6.82 px peak of the F21/24 observations. Each table admits 84 test rays. The enclosure clears the pedestal and fixed tower in a conservative positive-X sweep in 10 cm bands, with 2 cm padding. This concerns the authored static clearance alone. No loaded transfer or virtual equipment actuation was tested.
 - Four faces replaced by eighteen on either terrain grid. 421.202 and 421.188 square metres open. 56,000 rays per tier verify opening and rim. Six deliberate header, index and geometry changes rejected. `flpu4-{type,pack,stage,camera,numeric,cross,kit,quiet}.log` cover both handoffs, 37 inputs, the two pilots and tooling.
 - `flpu2-rear-red.log` measured only 0.03 vertical green-channel change at the flat rear wall. Compare `artifacts/verify/flpu2-` and `flpu3-` with suffixes `web/gpu`, `web/gl`, `survey` and `survey-low`, images `survey-25.png` to `survey-27.png`. The new frame scores 10.12–21.03 on the two views. All four profiles pass the 28-view survey, including six distinct side slots. The images also show an overly clear distance view, plain paving, missing side buildings and sparse ground cover. Resolve these before claiming facility fidelity. Local comparison sheets with agency photographs stay out of version control.
+
+## Unloaded inspection in the game
+
+Choose **Begin mission**. Before boarding, press **F** six times for the trench, seven for the parked tower. In the browser you can choose **Trench** or **Parked tower** from **Camera**. **F** and **Enter** advance and wrap. **C** returns. The final two viewpoints are an alternate still of the empty installation. The previous five retain the covered configuration. The model remains on the Second Pad throughout and this inspection sends no equipment commands.
+
+```sh
+(cd web && for suite in first-visit controller keyboard-route ingress track survey
+do BASE=http://127.0.0.1:4185 node --experimental-strip-types "test/$suite.mjs" || exit 1
+done)
+python3 tools/desktop.py --mute --build
+python3 tools/desktop.py --mute --offscreen --ground-test
+python3 tools/desktop.py --mute --offscreen --ground-test --low --size 1024x576
+```
+
+On 28 December the previous five-stop client looped early in `flpv-red-first-visit.log`. After the change, `artifacts/verify/flpv1-first-visit` covers 1280 × 720 WebGPU, 1024 × 576 WebGL 2, two narrow touch sizes and landscape touch. Seven stations, frozen-state event equality, camera drag and pinch, 166.3 m actual model displacement, loop, exit and boarding lock pass. Direct touch selection and controller/keyboard routes were exercised in headless Chrome. The two Mac runs each logged 111 observations, 74 camera poses, 2,616 component transforms and returned to Second Pad. Check `flpv1-ground` and `flpv1-ground-low-1024x576`, particularly frames 98–101. The latter two runs reach the site after the preparation sequence in daylight. The direct browser start is predawn, exposing a dark launch-end apron. Test predawn explicitly on both. `flpv2-*.log` covers package inputs, type check, terrain, survey and both core commands. Controller events, display sizes and low graphics are software tests on one Mac.

@@ -9,7 +9,7 @@ const out=process.env.ART??'../artifacts/verify/visit'
 const browser=await openBrowser()
 await mkdir(out,{recursive:true})
 const p9=JSON.parse(await readFile(new URL('../../assets/earth/first-cameras.json',import.meta.url),'utf8'))['C56-P9']
-const names=['siteHall','siteCurve','siteApproach','siteTower','siteFrame']
+const names=['siteHall','siteCurve','siteApproach','siteTower','siteFrame','siteDuct','sitePark']
 const near=(a,b,e=.00001)=>a.every((x,i)=>Math.abs(x-b[i])<e)
 const error=[]
 try{
@@ -135,11 +135,24 @@ try{
     const side=touch?await press('#primary'):await key('f')
     await observe(side,4)
     assert.ok(!near(side.eye,tower.eye))
+    const duct=touch?await press('#primary'):await key('f')
+    await observe(duct,5)
+    const parked=touch?await press('#primary'):await key('Enter')
+    await observe(parked,6)
+    assert.ok(!near(parked.eye,duct.eye))
+    const distance=Math.hypot(...duct.mst.map((v,k)=>v-side.mst[k]))
+    assert.ok(Math.abs(distance-166.30)<.001,distance)
+    assert.ok(near(duct.mst,parked.mst))
     const loop=touch?await press('#primary'):await key('f')
     audit(loop,0)
     assert.ok(near(loop.eye,hall.eye))
+    assert.ok(near(loop.mst,side.mst))
+    const park=await select(names[6])
+    audit(park,6)
+    assert.ok(near(park.mst,parked.mst))
     const back=touch?await press('#firstBack'):await key('c')
     assert.equal(back.mode,'director')
+    assert.ok(near(start.mst,back.mst))
     assert.deepEqual(start.state,back.state)
     assert.ok(near(start.eye,back.eye))
     assert.deepEqual(back.optics,start.optics)
@@ -156,10 +169,10 @@ try{
     assert.ok(near(start.eye,again.eye))
     const boarded=await press('#primary')
     assert.ok(boarded.state.boarded)
-    assert.ok(await page.locator('#camera option[value=siteHall]').isDisabled())
+    for(const name of names)assert.ok(await page.locator('#camera option[value='+name+']').isDisabled())
     assert.ok(!names.includes((await key('f')).mode))
     assert.deepEqual(error,[])
-    console.log(tag,'five camera stations, keyboard and pointer aim, return, boarding gate verified')
+    console.log(tag,'seven camera stations, keyboard and pointer aim, return, boarding gate verified')
   }finally{await page.close()}
  }
 }finally{await browser.close()}

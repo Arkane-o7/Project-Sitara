@@ -344,7 +344,7 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
 namespace {
 constexpr const TCHAR* FirstStations[]={TEXT("P9"),TEXT("P10"),TEXT("C60"),TEXT("M2"),TEXT("M1"),TEXT("M14"),
     TEXT("U38"),TEXT("U23"),TEXT("U24")};
-static_assert(UE_ARRAY_COUNT(FirstStations)==ASitaraMode::VisitCount+4);
+static_assert(UE_ARRAY_COUNT(FirstStations)==ASitaraMode::VisitCount+2);
 }
 
 bool ASitaraMode::HasFirstLenses() const
