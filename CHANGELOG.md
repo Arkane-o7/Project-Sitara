@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Measured an experimental contact and air response with separate controls. Added independent all-tick clearance checks and comparison of both levels against G103. [Review](documentation/m2-cluster.md).
+
 - Added a CPU geometry check that reproduces main canopy intersections in the daylight exercise. [Review](documentation/m2-cluster.md).
 
 - Added independent outline measurements for the three mains across four lenses and both detail levels. Recorded the unresolved discrepancy in spacing. [Review](documentation/m2-flyout.md).

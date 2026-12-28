@@ -1,6 +1,9 @@
 #include "sitara/scalar.hpp"
 #include "sitara/rig.hpp"
 #include "sitara/entry.hpp"
+#ifdef SITARA_CLUSTER_TRIAL
+#include "cluster.hpp"
+#endif
 
 namespace sitara {
 namespace {
@@ -56,6 +59,12 @@ Suspension Rig::forces(const Rigid& cm,Mass m,const ChuteNodes& points,double ti
                 const double radius=d*data::chord_ratio[g]*std::sqrt(fill)/(2.*scalar::sin(pi/count[g]));
                 const double sine=std::min(.48,1.05*radius/data::tether[g]);
                 force=force+lift*(force.length()*sine/std::sqrt(1.-sine*sine));
+#ifdef SITARA_CLUSTER_TRIAL
+                if (g==Mains) {
+                    const auto d=cluster::geometry(*this,cm,points,i,time);
+                    force=cluster::clusterLoad(force,d.axis,d.turn,v,air.rho,fill);
+                }
+#endif
             }
         }
         result.accel[i]=attraction(p.r,env.j2)+force/weight(i);
@@ -79,6 +88,9 @@ Suspension Rig::forces(const Rigid& cm,Mass m,const ChuteNodes& points,double ti
             result.torque=result.torque+cm.att.q.back((anchor.r-cm.s.r).cross(pull));
         }
     }
+#ifdef SITARA_CLUSTER_TRIAL
+    cluster::respond(*this,cm,points,time,env,result);
+#endif
     return result;
 }
 

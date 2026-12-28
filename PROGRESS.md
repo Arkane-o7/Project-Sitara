@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M2 · Compare contact and air inertia on a separate target
+
+Q04, Q09, Q24, Q28, Q33, Q34, Q36, Q39 and Q40. Single-worker C++ checks with the existing core and alternate suspension object. `python3 tests/cluster.py` found positive bounds at all 4,717 nominal open ticks. Checked finer integration, jam, delayed cutter, double jam and land impact. `python3 -Werror tools/cluster_film.py` on fresh High and Low solver vertices reduced High median errors 20.72 → 9.54, 44.40 → 20.88 and 46.34 → 26.21 px. The early four-marker fit worsened. Peak lateral speed rose to 6.47 m/s and impact changed by 157 ticks. Do not promote this experiment. Keep camera agreement, hardware, client, build target and complete mission checks open. [Verification](documentation/m2-cluster.md).
+
 ## 2026-12-28 · M2 · Prove the canopy intersections
 
 Q04, Q09, Q24, Q28, Q33, Q34, Q36, Q39 and Q40. On study/cluster-response used a small C++ driver with the real core and measured each panel mesh. `python3 tests/cluster.py artifacts/verify/original-0-1-sea.csv artifacts/verify/run-original-0-1-sea.log --baseline` reproduced 12 intersections in 24 samples on both tiers over 4,584 steps. Without the baseline option the clearance test fails. Reproduced splashdown at 245999 and the inland negative control at 231897. `python3 tools/check_kit.py` passed with P52 added. Browser and graphical inspection pending. [Verification](documentation/m2-cluster.md).

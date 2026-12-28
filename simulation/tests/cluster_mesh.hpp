@@ -25,7 +25,9 @@ inline Sheet sampleSheet(const Flight& f,unsigned id,bool low) {
     std::fill(d,d+SI_RIG_INPUT,0.);
     auto put=[](double* to,Vec3 v){to[0]=v.x;to[1]=v.y;to[2]=v.z;};
     put(&d[SI_RIG_CM],f.primary.s.r);
-    d[SI_RIG_SITE]=1.;
+    const auto site=launchFrame(f.world()).rotation();
+    d[SI_RIG_SITE]=site.w;
+    put(&d[SI_RIG_SITE+1],site.u);
     d[SI_RIG_PIXEL]=.001;
     auto* c=&d[SI_RIG_NODES+SI_RIG_NODE*id];
     c[0]=c[1]=1.;
