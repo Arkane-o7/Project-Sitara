@@ -2,6 +2,16 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M2 · Web-04d rollout camera
+
+[Commands and setup](documentation/m2-ground-optics.md#web-04d--rollout-wheel-view). Local evidence under artifacts/bogie. Main and pad matched f42a5ab before the new First Pad work. Left the active worktrees alone.
+
+- Verified Web-04, rebuilt both pilots and effects, restaged the verified Web-04 exports and terrain, retained prior generated inputs and ran `python3 tools/web_inputs.py` on all 35 files. The old view failed 168 foreground rays on Low (red.log). The first move crossed service hardware (try.log). New native and Wasm dumps matched for 159 snapshots. Both levels passed 471 centre rays plus wheel and framing checks. The camera projection suite passed 2,355 cases. The full yard run recovered at tick 5781828 with 441 events and four restores matching (continuous.log).
+- Web-04b showed a covered hub at 320 × 568. The projection test caught the tyre below the controls (phone-red.log). Web-04c cleared the wheel but its sound caption still covered the rail (caption-red.log). Port 4190 failed Node fetch with bad port. Used 4191. Ran `python3 tools/package_web.py Sitara-Web-04d` and extracted the 32,640,442-byte ZIP. Verified 48 indexed files, both startup paths and 12 ground scenarios across five layouts. See package-04d.log, ground-04d.log, rollout-comparison.jpg and portrait-comparison.png.
+- Repacked the seven meshes via desktop_data.pack and recovery using the same web terrain buffers, retained earlier desktop data and restored the two missing generated Grove assets. Ran `python3 tests/desktop_data.py`. The editor built. After the first capture the verifier could not find hall_lighting. Built that CMake target and verified the retained High run, then ran Low. Each passed 92 observations, 70 camera poses, 2,484 components and independent save restore. Inspected mac.jpg. See ue-verify.log and ue-low.log.
+- Ran `ONLY=gpu,gl FLIGHT=../.local/crew-loop/artifacts/check-04/flight/native ART=../artifacts/bogie/return-04d BASE=http://127.0.0.1:4191 node test/return.mjs` from web on the final extraction. Both the WebGPU pad start and the WebGL 2 entry restore reached crew recovery at tick 5146158, with replay and flight report checked. Inspected complete.jpg and both comparisons.
+- Storage including Movies/Sitara measured 88.178 GB with 68.12 GB free. Real phone and Windows tests and the updated Mac standalone remain open.
+
 ## 2026-12-28 · M2 · Web-04 and the matching Mac ground tour
 
 Q03, Q06, Q10, Q33–36 and Q40. Two extractions checked the 48 indexed files. The full native and Wasm missions recovered at tick 5146158, the escape at 93714. All 12 extracted Chrome suites passed, including the scheduled return and manual file checks. Both Mac editor presets passed 92 observations. See the launch commands, comparison frames and logs in the linked record. Web-04 on port 4188 uses separate storage. Windows, an updated Mac package and physical low-end hardware remain open [Verification](documentation/m2-prepared.md#web-04--long-western-arms).

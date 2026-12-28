@@ -110,6 +110,19 @@ async function start(){
   lens.onchange=()=>{focusGround(lens.selectedIndex);canvas.focus()}
   let step=0
   const ground=readiness(pilot,queue,()=>replay.active,notice)
+  // Recalculate only when the viewport or a panel changes size.
+  const readings=$('#groundReadings'),orders=$('#groundWork')
+  function measureGround(){
+    world.cameras.workWindow=innerWidth<=660&&innerHeight>innerWidth&&
+      readings.offsetHeight&&orders.offsetHeight?{
+        top:readings.getBoundingClientRect().bottom/innerHeight,
+        bottom:orders.getBoundingClientRect().top/innerHeight
+      }:undefined
+  }
+  const panels=new ResizeObserver(measureGround)
+  panels.observe(readings)
+  panels.observe(orders)
+  addEventListener('resize',measureGround)
   const starts=phases(pilot,card=>void queue(()=>begin(null,false,card)))
   const act=(name:Command,value=0)=>queue(()=>replay.active?Promise.resolve():pilot.act(name,value))
   const homeward=returnConsole(pilot,queue,log,review,audio.toggle)
@@ -183,7 +196,7 @@ async function start(){
     hud.classList.toggle('landing',f.rig.start!==null&&!turning&&!cabin&&!replay.active)
     const captions=$('#caption')
     const narrow=!replay.active&&matchMedia('(max-width:600px) and (orientation:portrait)').matches
-    const parent=narrow&&cabin?$('#cabin'):narrow&&!turning&&f.rig.start!==null?$('#procedure'):hud
+    const parent=yard&&!replay.active?$('#groundMeta'):narrow&&cabin?$('#cabin'):narrow&&!turning&&f.rig.start!==null?$('#procedure'):hud
     if(captions.parentElement!==parent)parent.append(captions)
     hidden($('#cabin'),!cabin)
     if(cabin){

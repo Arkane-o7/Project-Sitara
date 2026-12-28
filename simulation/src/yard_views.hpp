@@ -20,9 +20,11 @@ inline std::array<YardView,3> groundViews(const Yard& y) {
     const YardView side{"Trackside",{-8.596,-94.301,floor+1.568},{0,0,20.5},40.8};
     // The stationary feet at x = ±9 hide a side dolly during withdrawal.
     // Follow the leading end of the truck from beyond the outermost post.
+    // During transport, look along the outer wheel faces from inside the
+    // gap between the pedestal feet. The aft post hid the first two hubs.
     const YardView truck=y.job==Withdraw?
         YardView{"Bogie",{-14.-retreat,-10.2,floor+1.1},{-9.4-retreat,-7.,floor+1.2},49}:
-        YardView{"Bogie",{-8.9,-11.35,floor+1.05},{-7,-7,floor+1.35},52};
+        YardView{"Bogie",{-6.65,-9.66,floor+.96},{-6.05,-7,floor+1.2},67};
     const YardView deck{"Pedestal",{-19,-12,floor+8.6},{-3,0,-1.8},46};
     // Look back toward the doors through the open working corridor.
     // The old gallery position was behind a west guide at every height.

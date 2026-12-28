@@ -8,7 +8,10 @@
 #groundReadings{left:var(--x);top:48%;transform:translateY(-50%);min-width:167px}
 #groundSource,#workStep{color:#9aeee1}
 #groundSource{margin:0 0 15px}
-#groundBasis{margin:9px 0 0;color:#f6cc91;font-size:13px;line-height:1.3}
+#groundMeta{margin-top:9px;display:flex;flex-direction:column;gap:3px}
+#groundBasis{margin:0;color:#f6cc91;font-size:13px;line-height:1.3}
+#hud #groundMeta #caption{position:static;transform:none;text-align:left;padding:0;
+ max-width:140px;width:auto;font-size:12px;line-height:1.3;background:none}
 #groundReadings dl{gap:12px;display:grid}
 #groundReadings dt{text-transform:uppercase}
 #groundReadings dd{font-size:clamp(16px,1.2vw,22px);white-space:nowrap}
@@ -65,6 +68,8 @@
  #hud.groundWork{--x:12px;--y:max(10px,env(safe-area-inset-top))}
  #groundReadings{top:calc(var(--y) + 67px);right:var(--x);transform:none;padding:7px 12px}
  #groundSource,#workKeys,#hud.groundWork #cue{display:none}
+ #groundMeta{flex-direction:row;align-items:center;justify-content:space-between;gap:6px}
+ #hud #groundMeta #caption{max-width:none;text-align:right;flex:1}
  #groundReadings dl{grid-template-columns:1fr 1fr;gap:4px 8px}
  #groundReadings dt{font-size:10px;letter-spacing:.04em}
  #groundReadings dd{font-size:14px;line-height:1.15}
@@ -84,4 +89,13 @@
 @media(max-width:500px){
  #hud.groundWork #workView{max-width:36vw;padding-inline:5px}
  #hud.groundWork.reviewing #workView{max-width:25vw}
+}
+
+/* Keep a clear strip of track above the commands on short phones. */
+@media(max-width:660px) and (max-height:700px) and (orientation:portrait){
+ #groundReadings{top:calc(var(--y) + 51px);padding-block:5px}
+ #groundMeta{margin-top:3px}
+ #groundReadings dl{row-gap:2px}
+ #groundWork{bottom:calc(var(--y) + 50px)}
+ #workNote{margin:4px 0 6px;line-height:1.3}
 }

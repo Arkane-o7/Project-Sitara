@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Web-04d clears a support post from the [transporter wheel camera](documentation/m2-ground-optics.md#web-04d--rollout-wheel-view). On phones the wheel stays between the instrument panel and the controls. Ground captions now sit with the instruments.
+
 - Web-04 runs the revised hall, checks three preparation starts and eight later phases and preserves 03b. Its offline extraction and the updated Mac ground tour passed [Review](documentation/m2-prepared.md#web-04--long-western-arms).
 
 - The west work platforms now park along the railway and expose the core lifting points. Both presets check the actual export through the swing. Staging rejects a pilot or platform from the older mechanism [Review](documentation/m2-platforms.md#registered-comparison).

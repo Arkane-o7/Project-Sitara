@@ -3,8 +3,9 @@
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {join} from 'node:path'
-import {DoubleSide,Quaternion,Raycaster,Vector3} from 'three'
+import {DoubleSide,PerspectiveCamera,Quaternion,Raycaster,Vector2,Vector3} from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {placeWorkLens} from '../src/ground-optics.ts'
 import {groundMotion} from '../src/ground.ts'
 
 const [framesPath,assetPath,quality]=process.argv.slice(2)
@@ -45,6 +46,49 @@ for(const suffix of (quality?[quality==='low'?'-low':'']:['-low',''])){
     const visible=Array.from(objects.values()).filter(o=>o.visible)
     for(const [n,v] of y.views.entries()){
       const eye=inPad(v.eye),aim=inPad(v.aim)
+      if(v.label==='Bogie'){
+        // The post beside the wheels can block half the image while a
+        // single ray through the optical centre still finds the truck.
+        const camera=new PerspectiveCamera(50,16/9)
+        placeWorkLens(camera,{ship:shipQ,shipPoint:inPad},v,0,0,1)
+        camera.updateProjectionMatrix()
+        camera.updateMatrixWorld()
+        // The loaded view should show the near hub and leave a strip
+        // of track below the tyre, including on the two approach bends.
+        if(y.step<12){
+          const axle=objects.get('AXLE02')
+          const hub=axle.localToWorld(new Vector3(0,0,.375))
+          const contact=hub.clone().addScaledVector(up,-.5).project(camera)
+          cast.far=eye.distanceTo(hub)
+          cast.set(eye,hub.clone().sub(eye).normalize())
+          const hit=cast.intersectObjects(visible,true)[0]
+          if(!hit||ids.get(hit.object)!=='AXLE02'||Math.abs(contact.x)>.35||contact.y<-.86)
+            blocked.push([id,n,v.label,'contact',hit&&ids.get(hit.object),contact.x.toFixed(2),contact.y.toFixed(2)])
+        }
+        cast.far=2
+        for(const x of [-.8,-.55,-.3,0,.3,.55,.8]){
+          cast.setFromCamera(new Vector2(x,0),camera)
+          const near=cast.intersectObjects(visible,true)[0]
+          if(near)blocked.push([id,n,v.label,'foreground',x,ids.get(near.object),near.distance.toFixed(2)])
+        }
+        // Check the whole wheel against the gap between the actual
+        // instrument and command panels on both phone layouts.
+        for(const [w,h,top,bottom] of [[320,568,157,292],[393,852,185,569]]){
+          camera.aspect=w/h
+          const gap={top:top/h,bottom:bottom/h}
+          placeWorkLens(camera,{ship:shipQ,shipPoint:inPad},v,0,0,1,gap)
+          camera.updateProjectionMatrix()
+          camera.updateMatrixWorld()
+          const axle=objects.get(y.step===12?'AXLE00':'AXLE02')
+          const hub=axle.localToWorld(new Vector3(0,0,.375))
+          for(const z of [-.5,.5]){
+            const point=hub.clone().addScaledVector(up,z).project(camera)
+            const pixel=(1-point.y)*h/2
+            if(pixel<top||pixel>bottom)
+              blocked.push([id,n,v.label,'phone',w,z,pixel.toFixed(1)])
+          }
+        }
+      }
       if(v.label==='High bay'){
         // A clear centre does not establish the seated stack is visible.
         // Sample its full height while the seven doors and jacks move.

@@ -2,7 +2,7 @@ import * as T from 'three/webgpu'
 import {decodeKey} from './keyboard'
 import { local } from './assembly'
 import { Frame } from './coordinates'
-import {placeWorkLens} from './ground-optics'
+import {placeWorkLens,type WorkWindow} from './ground-optics'
 import type {V3, Snapshot} from './pilot'
 import type {Part} from './assembly'
 
@@ -78,6 +78,7 @@ export class Cameras {
     reset:()=>void
   }
   workView=0
+  workWindow?:WorkWindow
   receiverAspect=0
   yaw=0
   tilt=0
@@ -173,7 +174,7 @@ export class Cameras {
     if(f.yard?.live){
       const v=f.yard.views?.[this.workView]
       if(!v)throw Error('Ground camera data missing. Rebuild the pilot.')
-      placeWorkLens(c,frame,v,this.yaw,this.tilt,this.zoom)
+      placeWorkLens(c,frame,v,this.yaw,this.tilt,this.zoom,this.workWindow)
       return this.project(frame)
     }
     if(c.view?.enabled)c.clearViewOffset()
