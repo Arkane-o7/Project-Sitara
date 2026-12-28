@@ -29,7 +29,7 @@ GroundCamera GroundCamera::observe(const Flight& f,const Basis& site,unsigned fi
 }
 
 bool Control::fresh(Tick now) const {
-    return contact && latest.tick>=0 && now-latest.tick<=maxAge;
+    return contact && latest.tick>=0 && latest.tick>=acquired && now-latest.tick<=maxAge;
 }
 bool Control::canReview(Tick now,unsigned station) const {
     if (!(objections&station) || !fresh(now) || !(latest.checks&station)) return false;
@@ -59,12 +59,24 @@ unsigned Control::checks(const Flight& f,const Access& a,bool linked) {
     return mask;
 }
 
+void Control::loseRadio() {
+    contact=false;
+    transit={};
+    auto& primary=dynamics.channels[0];
+    primary.contact=false;
+    primary.inbound={};
+    primary.loss="radio";
+}
+
 void Control::acquire(const Flight& f,const Access& a) {
     // An illustrative local receiver west of the tower. Ground servicing
     // uses a wired path. In flight the local tangent masks the far side.
     const auto site=launchFrame(f.world());
     const Vec3 toVehicle=fixedAt(f.primary.s.r,f.world())-sites[0].normal*(data::radius+sites[0].height);
+    const bool before=contact;
     contact=f.grounded() || (f.radioLive() && toVehicle.dot(sites[0].normal)>0.);
+    if (contact && !before) acquired=f.tick;
+    dynamics.acquire(f,contact);
     if (!contact) {transit={};return;}
     const auto delivery=f.tick+Network::delay(toVehicle.length());
     const auto r=f.read();
@@ -78,7 +90,8 @@ void Control::acquire(const Flight& f,const Access& a) {
 
 void Control::step(Flight& f,const Access& a) {
     const Tick now=f.tick;
-    if (!f.grounded() && !f.radioLive()) {contact=false;transit={};}
+    if (!f.grounded() && !f.radioLive() && contact) loseRadio();
+    dynamics.step(f);
     if (transit.received==now) {
         latest=transit;
         transit={};

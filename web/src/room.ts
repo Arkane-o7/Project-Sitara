@@ -128,8 +128,8 @@ export async function loadRoom(renderer:T.WebGPURenderer){
   install('Seat',seated.map(d=>pose(d)))
   scene.add(contact(all,seated))
   // Keep playable chairs clear. Pairing and assignment are illustrative.
-  const director=2*32+1,vehicle=2*13,cabin=2*12,weather=2*14
-  const people=seated.map((_,i)=>i).filter(i=>i!==director&&i!==vehicle&&i!==cabin&&i!==weather&&
+  const director=2*32+1,vehicle=2*13,cabin=2*12,weather=2*14,dynamics=2*15
+  const people=seated.map((_,i)=>i).filter(i=>i!==director&&i!==vehicle&&i!==cabin&&i!==weather&&i!==dynamics&&
     ((i*37+Math.floor(i/2)*13)%11<6))
   const actors=Array.from({length:3},(_,j)=>{
     const batch=people.filter(i=>(i+Math.floor(i/5))%3===j)
@@ -150,9 +150,9 @@ export async function loadRoom(renderer:T.WebGPURenderer){
   for(let i=0;i<8;i++)panel.append(hall['Clock'+i],1.28,.335,8+i%2,0,true)
   all.forEach((d,i)=>{
     const a=(key:string)=>add(d,unitDesk[key])
-    panel.append(a('Left'),.526,.345,i===32?1:i===13?5:i===12?10:i===14?12:[1,5,4,2][i%4])
+    panel.append(a('Left'),.526,.345,i===32?1:i===13?5:i===12?10:i===14?12:i===15?14:[1,5,4,2][i%4])
     tvOn(a('TV'),.526,.345)
-    panel.append(a('Right'),.526,.345,i===12?11:i===14?13:[2,3,7,4,1][i%5])
+    panel.append(a('Right'),.526,.345,i===12?11:i===14?13:i===15?15:[2,3,7,4,1][i%5])
     panel.append(a('TabletL'),.251,.14,8,-.84)
     panel.append(a('TabletR'),.251,.14,9,-.84)
   })
@@ -193,8 +193,8 @@ export async function loadRoom(renderer:T.WebGPURenderer){
       place([-.08982,-22.59059,8.55705],[0,0,3],2*T.MathUtils.radToDeg(Math.atan(210/283.01506)))
       camera.rotation.set(-.29286,-.03389,.02353,'YXZ')
       camera.aspect=631/420
-    }else if(view==='director'||view==='vehicle'||view==='cabin'||view==='weather'){
-      const id=view==='director'?director:view==='cabin'?cabin:view==='weather'?weather:vehicle
+    }else if(view==='director'||view==='vehicle'||view==='cabin'||view==='weather'||view==='dynamics'){
+      const id=view==='director'?director:view==='cabin'?cabin:view==='weather'?weather:view==='dynamics'?dynamics:vehicle
       const seat=seated[id]
       const eye=add(seat,[0,.099,1.238])
       if(camera.aspect<1.16){

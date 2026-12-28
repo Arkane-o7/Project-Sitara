@@ -218,7 +218,7 @@ int Live::apply(const Command& c) {
         if (c.value!=std::trunc(c.value) || c.value<static_cast<double>(SI_PILOT) ||
             (c.value>static_cast<double>(SI_OBSERVER) && c.value!=static_cast<double>(SI_COMMS) &&
              c.value!=static_cast<double>(SI_RECOVERY) && c.value!=static_cast<double>(SI_CREW_SYSTEMS) &&
-             c.value!=static_cast<double>(SI_WEATHER))) return SI_INVALID;
+             c.value!=static_cast<double>(SI_WEATHER) && c.value!=static_cast<double>(SI_DYNAMICS))) return SI_INVALID;
         if (c.value==static_cast<double>(SI_RECOVERY) && (f.phase!=Phase::Orbit &&
             !f.returning() && !f.separating() && f.phase!=Phase::Afloat && f.phase!=Phase::Secured && f.phase!=Phase::Deck)) return SI_INTERLOCK;
         if (c.value==static_cast<double>(SI_COMMS) && !control.network.active) return SI_INTERLOCK;
@@ -365,7 +365,17 @@ int Live::apply(const Command& c) {
         if (c.value!=0 && c.value!=1) return SI_INVALID;
         return control.report(f,Control::weather,c.value==1);
     }
-    if (role==SI_CREW_SYSTEMS || role==SI_WEATHER) return SI_FORBIDDEN;
+    if (c.action==SI_TRACK) {
+        if (role!=SI_DYNAMICS || c.target!=SI_RANGE) return SI_FORBIDDEN;
+        if (c.value<0 || c.value>static_cast<double>(Count) || c.value!=std::trunc(c.value)) return SI_INVALID;
+        return control.dynamics.select(f,static_cast<unsigned>(c.value));
+    }
+    if (c.action==SI_FLAG_PATH) {
+        if (c.value!=0 && c.value!=1) return SI_INVALID;
+        if (c.target!=SI_RANGE || role!=(c.value?SI_DIRECTOR:SI_DYNAMICS)) return SI_FORBIDDEN;
+        return control.dynamics.report(f,c.value==1);
+    }
+    if (role==SI_CREW_SYSTEMS || role==SI_WEATHER || role==SI_DYNAMICS) return SI_FORBIDDEN;
     if (c.action==SI_CHECK_CABIN) {
         if (role!=SI_PILOT || c.target!=SI_CAPSULE) return SI_FORBIDDEN;
         return c.value==0?control.reply(f,access):SI_INVALID;
@@ -496,7 +506,7 @@ int Live::apply(const Command& c) {
             if (!h.onService && (device==ReserveDevice || device==ArrayDevice)) return SI_INTERLOCK;
             f.switchDevice(device,c.value>0);
             control.network.switched(f);
-            if (!f.radioLive()) {control.contact=false;control.transit={};}
+            if (!f.radioLive()) control.loseRadio();
         }
         return SI_OK;
     }
@@ -598,8 +608,8 @@ int si_session::send(Command c) {
     const auto old=state.flight.phase;
     if (!c.sequence || (!log.empty() && c.sequence<=log.back().sequence)) return SI_SEQUENCE;
     if (c.issued!=state.flight.tick || c.at>maxTick || !std::isfinite(c.value) ||
-        c.action<SI_BOARD || c.action>SI_SQUALL || c.action==SI_AUTHORITY ||
-        c.target<SI_CAPSULE || c.target>SI_VESSEL || c.actor<SI_PILOT || c.actor>SI_WEATHER)
+        c.action<SI_BOARD || c.action>SI_FLAG_PATH || c.action==SI_AUTHORITY ||
+        c.target<SI_CAPSULE || c.target>SI_VESSEL || c.actor<SI_PILOT || c.actor>SI_DYNAMICS)
         return SI_INVALID;
     if (c.at<c.issued) return SI_PAST;
     if (state.flight.phase==Phase::Recovered) return SI_INTERLOCK;

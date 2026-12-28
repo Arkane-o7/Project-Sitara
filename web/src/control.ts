@@ -1,5 +1,6 @@
 import './control.css'
 import {warnings} from './circuits'
+import {trackUnits,trackChannels,differences,rangeMap,navigationFields,navigationNote,pathNotice} from './dynamics'
 import {roomPanel} from './room-panel'
 import {hint,shortcutList} from './keyboard'
 import {selector as $} from './platform'
@@ -12,7 +13,7 @@ const trendNames=['','Altitude · km','Inertial speed · m/s','Dynamic pressure 
   'Cabin pressure · kPa','CO₂ · Pa','Oxygen · kPa','Charge · %','Load · W','Air · K']
 const units=[1,1e-5,.001,.001,.001,.001,.001,.001,.001,.01,.001,.001,.1,.01]
 const windChannels=['East wind · m/s','North wind · m/s','Wind at 2 km · m/s','Wind at 6 km · m/s','Shear to 2 km · m/s','Cloud column · %']
-const deskRole=(role:number)=>role===2||role===3||role===8||role===9
+const deskRole=(role:number)=>role===2||role===3||role===8||role===9||role===10
 const button=(id:string)=>$<HTMLButtonElement>('#'+id)
 const set=(element:Element,text:string)=>{if(element.textContent!==text)element.textContent=text}
 const write=(id:string,text:string)=>set($('#'+id),text)
@@ -31,14 +32,16 @@ function plot(){
   const path=$('#series'),dot=$('#dot'),hair=$('#hair'),empty=$('#emptyPlot')
   const older=button('older'),newer=button('newer'),freeze=button('freeze')
   let locked:Snapshot|undefined,column=6,offset=0
+  const series=(f:Snapshot)=>f.role===10?f.range.tracking.plot.filter(r=>r.length>column):f.range.plot
   function paint(f:Snapshot){
-    const ref=locked??f,rows=ref.range.plot
+    const ref=locked??f,rows=series(ref)
     const n=rows.length-1
-    freeze.disabled=n<0
+    offset=Math.max(0,Math.min(offset,n))
+    freeze.disabled=n<0&&!locked
     freeze.setAttribute('aria-pressed',String(!!locked))
     write('freeze',locked?'Return live':'Freeze')
     const weather=ref.role===9
-    write('channel',(weather?windChannels[column-8]:trendNames[column])+'  ›')
+    write('channel',(ref.role===10?trackChannels[column]:weather?windChannels[column-8]:trendNames[column])+'  ›')
     older.hidden=newer.hidden=!locked
     older.disabled=offset>=n;newer.disabled=offset<=0
     hair.hidden=dot.hidden=n<0
@@ -50,7 +53,7 @@ function plot(){
       return
     }
     const x=(i:number)=>100*(1-(ref.world-rows[i][0]/20)/60)
-    const scale=weather?(column===13?.1:.001):units[column]
+    const scale=ref.role===10?trackUnits[column]:weather?(column===13?.1:.001):units[column]
     const values=rows.map(r=>r[column]*scale)
     let low=Math.min(...values),high=Math.max(...values)
     const margin=Math.max(.005,(high-low)*.11)
@@ -66,11 +69,11 @@ function plot(){
     dot.style.top=y(which)+'%'
   }
   return {
-    paint,reset(role=0){locked=undefined;offset=0;column=role===8||role===9?8:6},
+    paint,reset(role=0){locked=undefined;offset=0;column=role===10?5:role===8||role===9?8:6},
     move(key:string,f:Snapshot){
-      if(key==='z'){column=f.role===8||f.role===9?8+(column-7)%6:column%7+1;offset=0}
-      if(key==='f' && (locked||f.range.plot.length)){locked=locked?undefined:f;offset=0}
-      if(locked && key==='arrowleft')offset=Math.min(locked.range.plot.length-1,offset+1)
+      if(key==='z'){column=f.role===10?column%8+1:f.role===8||f.role===9?8+(column-7)%6:column%7+1;offset=0}
+      if(key==='f' && (locked||series(f).length)){locked=locked?undefined:f;offset=0}
+      if(locked && key==='arrowleft')offset=Math.min(series(locked).length-1,offset+1)
       if(locked && key==='arrowright')offset=Math.max(0,offset-1)
       paint(f)
     }
@@ -87,7 +90,9 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
   let station=1,confirm=false
   const job=$<HTMLSelectElement>('#job')
   job.onchange=()=>{switchRole(Number(job.value));focus()}
-  const graph=plot()
+  const graph=plot(),map=rangeMap(world.dayImage)
+  let orbitPage=false,tracked=-1
+  map.field.onchange=()=>{act('track',Number(map.field.value));focus()}
   const votes=stations.map(s=>row('#votes','<b>'+s+'</b><strong></strong><span></span>'))
   const names=['Altitude · sphere','Speed · inertial','Dynamic pressure','Thrust','Mass flow']
   const habitat=['Cabin pressure','Oxygen','Carbon dioxide','Air temperature','Battery']
@@ -118,6 +123,7 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
   function leave(){
     if(!saved)return
     room.leave()
+    map.release()
     root.hidden=true
     document.body.prepend(canvas)
     hud.append(caption,announce)
@@ -146,8 +152,16 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
   function sync(f:Snapshot){
     if(f.yard?.live||f.field||!deskRole(f.role)){leave();return false}
     if(!saved)enter()
-    if(station!==f.role){
+    const changed=station!==f.role
+    if(changed){
       station=f.role;confirm=false;graph.reset(station);focus()
+      orbitPage=false
+      if(station!==10)map.release()
+      root.toggleAttribute('data-tracking',station===10)
+      for(const id of ['groundScope','scopeInfo','trackBar'])$('#'+id).hidden=station!==10
+      $('#videoLabel').hidden=station===10
+      $('#readiness').setAttribute('aria-label',station===10?'Difference from the ascent plan':'Readiness')
+      $('[data-pane="readiness"]').textContent=station===10?'Plan':'Poll'
       if(station===8||station===9)pane('telemetry')
       else pane('readiness')
     }
@@ -156,10 +170,17 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
     room.sync(f,confirm)
     button('deskRadio').hidden=!f.network.active
     const r=f.range,p=r.packet,dir=station===2,cabin=station===8,weather=station===9
+    const dynamics=station===10,t=r.tracking,fix=t.sample
+    if(dynamics){
+      if(tracked!==t.body){tracked=t.body;graph.reset(10)}
+      map.paint(f)
+      write('trackPage',hint(orbitPage?'Fix · V':'Orbit · V'))
+    }
     const pad=f.phase==='pad',count=f.phase==='countdown',held=f.hold,ground=pad||count
-    const fresh=r.fresh,denied=r.approved!==r.answered,veto=r.veto||r.crewVeto||r.weatherVeto
+    const fresh=dynamics?t.fresh:r.fresh,denied=r.approved!==r.answered,veto=r.veto||r.crewVeto||r.weatherVeto
     const own=weather?r.weatherVeto:cabin?r.crewVeto:r.veto
-    const age=p?reading(f.world-Number(p.tick)/20)+' s':'—'
+    const source=dynamics?fix:p
+    const age=source?reading(f.world-Number(source.tick)/20)+' s':'—'
     const closed=f.phase==='scrub'
     const holdTime=r.heldSince===null?'':reading(f.world-Number(r.heldSince)/20,1)+' s'
     const clear=r.cleared||(count&&!r.manual)
@@ -168,11 +189,13 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
     write('clockUT',new Date((f.epoch+f.world)*1000).toISOString().slice(11,19)+' UTC')
     write('deskPause',f.paused?'Resume':'Pause')
     if(Number(span.value)!==f.requested)span.value=String(f.requested).replace(/^0\./,'.')
-    write('countState',closed?'Scrubbed':held?'Count held':count?'Count running':pad?'Prelaunch':fresh?'Tracking':'No carrier')
+    write('countState',closed?'Scrubbed':held?'Count held':count?'Count running':pad?'Prelaunch':dynamics&&!fix?'Acquiring':fresh?'Tracking':'No carrier')
     tint($('#countState'),denied||veto||closed?'red':held||!fresh||(pad&&!r.cleared)?'amber':'green')
     write('elapsed',f.paused?'Paused':(held?holdTime+'  ·  ':'')+f.rate+'×')
     write('instruction',confirm?'End this attempt and cancel launch?':
       closed?'Attempt closed by the flight director.':f.paused?'Resume to continue the procedure.':
+      dynamics?navigationNote(f):
+      dir&&pathNotice(t)?pathNotice(t):
       !ground&&!fresh?'No coverage. Last reception held.':
       weather&&r.weatherVeto?r.canReviewWeather?'Weather limits met. Review to withdraw NO GO.':
         p?.holdSeconds?'Training hold. Each new flash can extend the wait.':'Await a fresh wind and storm report.':
@@ -191,15 +214,26 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
       count&&!held?'Hold before ignition if needed.':
       held&&clear?'Cleared to release or scrub.':pad&&clear?'All five stations GO. Authorize the count.':
       pad&&!p?.checked?'Return to crew for boarding and readiness.':'Call a new readiness poll.')
-    write('pollTitle',ground?'Readiness':'Launch record')
-    write('round',r.round?'Poll '+String(r.round).padStart(2,'0'):'Automatic')
+    write('pollTitle',dynamics?'Ascent plan':ground?'Readiness':'Launch record')
+    write('round',dynamics?(fix?.offset?'Error':'No match'):r.round?'Poll '+String(r.round).padStart(2,'0'):'Automatic')
     const details=p?[
       p.belts.toString(2).split('1').length-1+'/3 belts · Covers '+(p.sealed?'sealed':'open'),
       reading(p.mass/1000)+' t · '+reading(p.flow,1)+' kg/s',
       'Arm '+Math.floor(100*p.arm)+'% · Services '+Math.floor(100*p.service)+'%',
       p.holdSeconds?'Cell · ≥ '+Math.ceil(p.holdSeconds)+' s hold':reading(p.wind)+' m/s · Test limit '+r.windLimit,
       'SHAR · Age '+age]:[]
+    const comparison=dynamics?differences(t):null
     for(const [i,node] of votes.entries()){
+      const result=node.children[1] as HTMLElement
+      if(comparison){
+        const [name,text,note]=comparison[i],a=fix?.offset
+        set(node.children[0],name)
+        set(result,a?text:'—')
+        tint(result,!fresh?'muted':a&&(i===3&&a.distance>t.limit||i===4&&a.deltaV>t.speedLimit)?'amber':'blue')
+        set(node.children[2],note)
+        continue
+      }
+      set(node.children[0],stations[i])
       const bit=1<<i,answered=r.answered&bit,approved=r.approved&bit
       const stop=(r.weatherVeto&&i===3)||(r.veto&&i===1)||(r.crewVeto&&i===0)||(answered&&!approved)
       const vote=stop?'NO GO':r.active&&!answered?'Polling':!ground?approved?'GO':'Auto':
@@ -209,15 +243,15 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
       tint(field,stop?'red':vote==='GO'||vote==='Ready'?'green':'amber')
       set(node.children[2],details[i]??'Acquiring')
     }
-    write('quality',p?(fresh?'Live · ':'Stale · ')+age:'Acquiring')
+    write('quality',source?(fresh?'Live · ':'Stale · ')+age:'Acquiring')
     tint($('#quality'),fresh?'green':'amber')
     tint($('#inbound'),fresh?'text':'muted')
     const optics=r.optical
-    if($('#lost').hidden!==optics.visible)$('#lost').hidden=optics.visible
+    if($('#lost').hidden!==(dynamics||optics.visible))$('#lost').hidden=dynamics||optics.visible
     write('lost',optics.state==='horizon'?'Below the camera horizon':'Target below camera resolution')
     write('videoMode',optics.visible?optics.state==='plume'?'Plume only':'Direct':'No view')
     tint($('#videoMode'),optics.visible?'blue':'amber')
-    write('sourceName',weather?'Weather':cabin?'Cabin':'Range telemetry')
+    write('sourceName',dynamics?orbitPage?'Orbit':'Fix':weather?'Weather':cabin?'Cabin':'Range telemetry')
     const storm=p&&p.cellRange!==null
     const metNames=storm?['Pad wind','Shear to 2 km','Cell centre','Flashes','Wait at least']:
       ['Pad wind','Wind at 2 km','Wind at 6 km','Shear to 2 km','Storm cell']
@@ -225,7 +259,15 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
       [p.wind,p.wind2km,p.wind6km,p.shear,0]:cabin?[p.airPa/1000,p.o2Pa/1000,p.co2Pa,p.kelvin,p.charge*100]:
       [p.altitude/1000,p.velocity,p.dynamic/1000,p.thrust/1000,p.flow]:[]
     const units=weather?storm?['m/s','m/s','km','','s']:['m/s','m/s','m/s','m/s','']:cabin?['kPa','kPa','Pa','K','%']:['km','m/s','kPa','kN','kg/s']
+    const fields=dynamics?navigationFields(t,orbitPage):null
     data.forEach((node,i)=>{
+      if(fields){
+        const [name,value,unit]=fields[i]
+        set(node.children[0],name)
+        set(node.children[1].children[0],value)
+        set(node.children[1].children[1],unit)
+        return
+      }
       set(node.children[0],cabin&&i===4&&p?(p.reserve?'CM':'SM')+' battery':(weather?metNames:cabin?habitat:names)[i])
       set(node.children[1].children[0],!p?'—':weather&&!storm&&i===4?'None':
         reading(values[i],weather?storm&&i>=3?0:2:i===0?3:2))
@@ -254,14 +296,20 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
     allow('poll',dir&&(pad||held),!r.active&&!veto)
     allow('authorize',dir&&pad,clear)
     allow('squall',weather&&ground&&!f.storm,r.canSquall)
-    allow('veto',!dir&&ground&&!own)
-    allow('review',!dir&&ground&&own,weather?r.canReviewWeather:cabin?r.canReviewCrew:r.canReview)
+    allow('flagPath',dynamics&&!ground&&f.phase!=='scrub',t.canFlag)
+    allow('readPath',dir&&t.flag?.ack===null)
+    allow('bias',dynamics&&pad&&!f.pitchFaultDeg,t.canBias)
+    allow('veto',!dir&&!dynamics&&ground&&!own)
+    allow('review',!dir&&!dynamics&&ground&&own,weather?r.canReviewWeather:cabin?r.canReviewCrew:r.canReview)
     write('deskHold',hint(held?'Release · H':'Hold · H'))
-    allow('deskHold',!cabin&&!weather&&count&&(!held||dir),!held||clear)
+    allow('deskHold',!cabin&&!weather&&!dynamics&&count&&(!held||dir),!held||clear)
     allow('scrub',dir&&held)
     allow('confirmScrub',confirm)
     $('#decisions').hidden=confirm
     $('#warning').hidden=!confirm
+    // Resolve new panel dimensions before the next draw, including paused
+    // handovers and immediate returns from the coverage map.
+    if(changed&&!room.visible())resize()
     return true
   }
   function switchRole(role:number){
@@ -288,8 +336,11 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
     }
     if(room.key(k))return true
     if(k==='escape'||k==='k'){switchRole(1);return true}
-    const duty=k==='w'?9:k==='c'?8:k==='e'?3:k==='d'?2:0
-    if(duty){if(f.role!==duty)switchRole(duty);return true}
+    const duty=k==='g'?10:k==='w'?9:k==='c'?8:k==='e'?3:k==='d'?2:0
+    if(duty){if(f.role!==duty)switchRole(duty);else room.seat(duty);return true}
+    if(f.role===10&&k==='v'){
+      orbitPage=!orbitPage;pane('telemetry');sync(f);focus();return true
+    }
     if(['z','f','arrowleft','arrowright'].includes(k)){
       graph.move(k,f);pane('trend');return true
     }
@@ -303,7 +354,10 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
       if(!b.disabled&&!b.hidden){focus();act(command,value)}
     }
     const report=f.role===9?'weatherReport':f.role===8?'crewReport':'report'
-    if(k==='i')issue('squall','squall')
+    if(f.role===10&&k==='i')issue('bias','pitch',2)
+    else if(f.role===10&&k==='n')issue('flagPath','flagPath')
+    else if(f.role===2&&k==='r')issue('readPath','flagPath',1)
+    else if(k==='i')issue('squall','squall')
     else if(k==='p')issue('poll','poll')
     else if(k==='h'||k==='enter'&&f.hold&&f.role===2)issue('deskHold',f.hold?'release':'hold')
     else if(k==='n')issue('veto',report)
@@ -313,7 +367,7 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
     return true
   }
   for(const [id,k] of Object.entries({
-    missionControl:'k',squall:'i',toCrew:'k',authorize:'enter',deskHold:'h',veto:'n',review:'r',poll:'p',scrub:'s',
+    missionControl:'k',bias:'i',flagPath:'n',readPath:'r',trackPage:'v',squall:'i',toCrew:'k',authorize:'enter',deskHold:'h',veto:'n',review:'r',poll:'p',scrub:'s',
     confirmScrub:'y',keepHold:'escape',channel:'z',freeze:'f',older:'arrowleft',newer:'arrowright',deskPause:' '
   }))button(id).onclick=()=>key(k)
   button('deskMenu').onclick=menu

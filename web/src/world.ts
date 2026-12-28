@@ -288,7 +288,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const part=model.m.parts.get(id)!
     return model.m.objects.get(id)!.localToWorld(local(part.sockets[key]).sub(local(part.pivot_enu))).toArray()
   }
-  return {renderer,backend,resize,enter,draw,set,sound,cameras,position,connector,
+  return {renderer,backend,resize,enter,draw,set,sound,cameras,position,connector,dayImage:earth.day.image as HTMLImageElement,
     rescue:()=>model?.rescue.report(),hall:()=>model?.effects.bay.report(),
     sea:()=>model?.effects.water.report(),fabric:()=>model?.effects.fabric.report(),wings:()=>model?.wings.report(cameras.camera),grids:()=>model?.grids.report(cameras.camera),plume:()=>model?.effects.report(),blueprint:()=>model!.blueprint,cabin:()=>model?.cabin.report()}
 }

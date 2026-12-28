@@ -77,6 +77,70 @@ const char* beforeWork(const Boundary& edge) {
     return workName[static_cast<unsigned>(edge.work)];
 }
 
+void writeTracking(Json& j,const Dynamics& d,Tick now,bool subscribed,bool canBias) {
+    auto& s=j.out;
+    const auto& receiver=d.track();
+    const auto& p=receiver.last;
+    const auto fix=[&](const GroundFix& w) {
+        j.put("latitude",w.latitude);j.put("longitude",w.longitude);j.put("altitude",w.altitude);
+    };
+    unsigned mask=0;
+    for (unsigned i=0;i<d.channels.size();++i) if (d.channels[i].last.tick>=0) mask|=1u<<i;
+    j.key("tracking");s+='{';
+    j.put("body",d.body);j.put("mask",mask);j.put("contact",receiver.contact);
+    j.put("link",receiver.loss);j.put("fresh",receiver.fresh(now));
+    j.put("limit",d.limit);j.put("speedLimit",d.speedLimit);j.put("canFlag",d.canFlag(now));
+    j.put("canBias",canBias);
+    j.key("flag");
+    if (d.flag.at<0) s+="null";
+    else {
+        const auto& a=d.flag;
+        s+='{';j.tick("at",a.at);j.tick("tick",a.source);j.tick("ack",a.ack);
+        j.put("body",a.body);j.put("distance",a.distance);j.put("deltaV",a.deltaV);s+='}';
+    }
+    j.key("sample");
+    if (p.tick<0) s+="null";
+    else {
+        const auto orbit=elements(p.state,data::mu,data::radius);
+        s+='{';j.tick("tick",p.tick);j.tick("received",p.received);j.put("met",p.met);
+        fix(p.ground);j.put("speed",p.state.v.length());j.put("powered",p.powered);
+        j.put("perigee",orbit.periapsis);j.optional("apogee",orbit.bound,orbit.apoapsis);
+        j.optional("period",orbit.bound,orbit.period);j.put("intersects",orbit.intersects);
+        j.optional("inclination",orbit.planeDefined,orbit.inclination/rad);
+        j.key("offset");
+        const auto& a=p.offset;
+        if (!a.compared) s+="null";
+        else {
+            s+='{';j.put("radial",a.radial);j.put("transverse",a.transverse);
+            j.put("normal",a.normal);j.put("distance",a.distance);j.put("deltaV",a.deltaV);
+            j.put("altitude",a.altitude);j.put("speed",a.speed);s+='}';
+        }
+        s+='}';
+    }
+    GroundFix end{};
+    const std::string_view forecast=subscribed?d.project(now,end):"inactive";
+    j.put("forecast",forecast.data());
+    j.key("projection");
+    if (forecast!="coast") s+="null";
+    else { s+='{';j.tick("tick",p.tick+d.lookAhead);fix(end);s+='}'; }
+    j.key("plot");s+='[';
+    if (subscribed) for (const auto& point:d.plot) {
+        if (now-point.tick>d.span+Network::cadence) continue;
+        if (s.back()!='[') s+=',';
+        s+='[';j.value(point.tick);
+        const auto column=[&](double x) { s+=',';j.value(std::llround(x)); };
+        column(point.ground.latitude*1.e6);column(point.ground.longitude*1.e6);
+        column(point.ground.altitude*100.);column(point.state.v.length()*1000.);
+        const auto& a=point.offset;
+        if (a.compared) {
+            column(a.radial*100.);column(a.transverse*100.);column(a.normal*100.);
+            column(a.deltaV*1000.);
+        }
+        s+=']';
+    }
+    s+=']';s+='}';
+}
+
 void writeDesk(Json& j,const Desk& desk,const char* key="returnDesk") {
     auto& out=j.out;
     j.key(key);
@@ -862,6 +926,8 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     j.put("state",lens.state);j.put("visible",lens.visible);
     s+='}';
     j.put("windLimit",Control::windLimit);
+    writeTracking(j,ops.dynamics,f.tick,state.role==SI_DYNAMICS,
+                  !state.paused && !f.yard.live() && f.phase==Phase::Pad && f.options.pitchBias==data::pitch_trim);
     j.key("packet");
     if (ops.latest.tick<0) s+="null";
     else {
@@ -913,7 +979,7 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     }
     s+=']';
     j.key("notices");s+='[';
-    if (subscribed) {
+    if (subscribed || state.role==SI_DYNAMICS) {
         int lines=0;
         for (auto it=f.events.rbegin();it!=f.events.rend() && lines<6;++it) {
             const std::string_view key=it->key;
@@ -921,7 +987,8 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
             const bool local=key=="count-start" || key=="count-scrubbed" || key=="hold" || key=="resume" ||
                              key.starts_with("poll-") || key.starts_with("station-") || key.starts_with("vehicle-") ||
                              key=="crew-no-go" || key=="crew-reviewed" || key=="weather-no-go" ||
-                             key=="weather-reviewed" || key=="squall-start";
+                             key=="weather-reviewed" || key=="squall-start" || key=="track-selected" ||
+                             key=="path-flagged" || key=="path-readback";
             // A local station action is known on issue. A flight event is
             // only visible when the next sampled packet has arrived.
             if (!local && it->tick>ops.latest.tick) continue;

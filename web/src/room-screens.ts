@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {tracks} from './dynamics'
 import {time,label,stations} from './telemetry'
 import {low} from './platform'
 import type {Snapshot} from './pilot'
@@ -19,7 +20,8 @@ export function instruments(){
   let receipt:ReturnType<typeof record>|null=null
   function record(f:Snapshot){
     const r=f.range,p=r.packet
-    return {hold:f.hold,weatherVeto:r.weatherVeto,flashes:p?.flashes??null,wind:p?.wind??null,veto:r.veto,crewVeto:r.crewVeto,airPa:p?.airPa??null,alarms:p?.alarms??null,tick:p?.tick??null,belts:p?.belts??null,link:r.contact,
+    const t=r.tracking
+    return {body:t.body,trackTick:t.sample?.tick??null,distance:t.sample?.offset?.distance??null,hold:f.hold,weatherVeto:r.weatherVeto,flashes:p?.flashes??null,wind:p?.wind??null,veto:r.veto,crewVeto:r.crewVeto,airPa:p?.airPa??null,alarms:p?.alarms??null,tick:p?.tick??null,belts:p?.belts??null,link:r.contact,
       stale:!r.fresh,approved:r.approved,checks:p?.checks??null,met:time(f.met),
       utc:new Date((f.epoch+f.world)*1000).toISOString().slice(11,19)}
   }
@@ -38,22 +40,24 @@ export function instruments(){
   }
   function draw(f:Snapshot){
     const r=f.range,p=r.packet, data=record(f)
-    const sig=[data.tick,data.met,data.utc,r.fresh,r.round,r.approved,r.answered,r.active,r.veto,r.crewVeto,r.weatherVeto,r.contact,r.optical.state,f.hold,f.phase,f.sequence,f.run,f.branch,r.notices[0]?.tick].join('/')
+    const sig=[data.tick,data.trackTick,data.body,r.tracking.fresh,data.met,data.utc,r.fresh,r.round,r.approved,r.answered,r.active,r.veto,r.crewVeto,r.weatherVeto,r.contact,r.optical.state,f.hold,f.phase,f.sequence,f.run,f.branch,r.notices[0]?.tick].join('/')
     if(sig===key)return
     key=sig
     receipt=data
-    const age=p?(f.world-Number(p.tick)/20).toFixed(1)+' S':'—'
     const indication=r.fresh?'RX':p?'STALE':'NO SAMPLE'
     const tint=r.fresh?ok:amber
     const show=(value:number,d:number)=>p?value.toFixed(d):'—'
-    const banner=(i:number,title:string)=>{
+    const banner=(i:number,title:string,track=false)=>{
+      const source=track?r.tracking.sample:p
+      const healthy=track?r.tracking.fresh:r.fresh
+      const inkTone=healthy?ok:amber
       cell(i)
       rect(0,0,384,50,'#14365d')
       rect(0,0,6,50,blue)
       ink(title,19,34,24)
-      ink(indication,368,31,18,tint,true,106)
-      ink(p?'PACKET  '+p.tick:'AWAITING CARRIER',18,271,17,tint)
-      ink(age,366,271,17,tint,true)
+      ink(healthy?'RX':source?'STALE':'NO SAMPLE',368,31,18,inkTone,true,106)
+      ink(source?'PACKET  '+source.tick:'AWAITING CARRIER',18,271,17,inkTone)
+      ink(source?(f.world-Number(source.tick)/20).toFixed(1)+' S':'—',366,271,17,inkTone,true)
     }
     const row=(j:number,text:string,value:string,color=white)=>{
       const y=61+j*36
@@ -146,6 +150,20 @@ export function instruments(){
     row(2,'2 km',show(p?.wind2km??0,2))
     row(3,'6 km',show(p?.wind6km??0,2))
     row(4,'SHEAR 2 km',show(p?.shear??0,2))
+    const track=r.tracking,fix=track.sample,error=fix?.offset
+    const amount=(v?:number,d=1)=>v==null?'—':v.toFixed(d)
+    banner(14,'RTN  /  '+tracks[track.body].toUpperCase(),true)
+    row(0,'RADIAL m',amount(error?.radial))
+    row(1,'TRANS. m',amount(error?.transverse))
+    row(2,'NORMAL m',amount(error?.normal))
+    row(3,'OFFSET m',amount(error?.distance),error&&error.distance>track.limit?amber:white)
+    row(4,'DELTA m/s',amount(error?.deltaV),error&&error.deltaV>track.speedLimit?amber:white)
+    banner(15,'GROUND TRACK',true)
+    row(0,'LAT deg',amount(fix?.latitude,4))
+    row(1,'LON deg',amount(fix?.longitude,4))
+    row(2,'ALT km',amount(fix?fix.altitude/1000:undefined,2))
+    row(3,'SPEED m/s',amount(fix?.speed))
+    row(4,'REPORT',!track.flag?'—':track.flag.ack?'ACK':'OPEN',track.flag?.ack===null?amber:blue)
     for(let i=8;i<10;i++){
       cell(i)
       const clock=i%2===0

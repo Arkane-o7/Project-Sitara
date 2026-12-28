@@ -3,6 +3,7 @@ import type {Snapshot,FlightEvent,Command,FlightPart} from './pilot'
 const fixed=(n:number,d=1)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})
 const labels:Record<string,string>={
   'weather-reviewed':'Weather reviewed','weather-no-go':'Weather · NO GO','squall-start':'Training storm',
+  'path-flagged':'Path deviation reported','path-readback':'Path report read back','track-selected':'Tracking target changed',
   'weather-window':'Storm window clear','weather-flash':'Cell discharge',
   'crew-reviewed':'Crew check reviewed','crew-no-go':'Crew systems · NO GO','cabin-confirmed':'Cabin check sent',
   'vehicle-reviewed':'Vehicle reviewed','vehicle-no-go':'Vehicle · NO GO','count-scrubbed':'Launch scrubbed',
@@ -49,7 +50,7 @@ export function label(e:Pick<FlightEvent,'kind'|'value'>){
     return stations[Math.log2(e.value)]+' · '+(e.kind==='station-go'?'GO':'NO GO')
   if(e.kind==='crew-received')return 'Aboard ship · '+['','Left seat','Centre seat','Right seat'][e.value]
   if(e.kind==='crew-recovered')return 'Crew recovered'
-  if(e.kind==='role-changed')return ['','Crew','Flight director','Vehicle engineer','Observer','Instructor','Communications','Recovery team','Crew systems','Weather'][e.value]
+  if(e.kind==='role-changed')return ['','Crew','Flight director','Vehicle engineer','Observer','Instructor','Communications','Recovery team','Crew systems','Weather','Dynamics'][e.value]
   const s=labels[e.kind]??e.kind.replaceAll('-',' ')
   return e.kind.startsWith('belt-')||e.kind==='crew-changed'?s+' · '+e.value:s
 }

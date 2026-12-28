@@ -1,6 +1,6 @@
 #pragma once
 #include "access.hpp"
-#include "network.hpp"
+#include "dynamics.hpp"
 #include <deque>
 
 namespace sitara {
@@ -34,10 +34,12 @@ struct Control {
     static constexpr Tick cadence=Network::cadence, span=1200, maxAge=30;
     static constexpr double windLimit=12.; // Illustrative gameplay envelope, m/s.
     Network network;
+    Dynamics dynamics;
     Packet transit,latest;
     std::deque<Packet> plot;
     bool contact{},manual{},active{},resolved{};
     unsigned objections{};
+    Tick acquired{-1};
     Tick requestAt{-1},replyAt{-1},weatherAt{-1};
     unsigned round{},answered{},approved{};
     Tick started{-1},vetoAt{-1},heldSince{-1};
@@ -46,6 +48,7 @@ struct Control {
     bool needsReply() const { return (objections&crew) && replyAt<requestAt; }
     bool cleared(Tick now) const;
     static unsigned checks(const Flight& flight,const Access& access,bool linked);
+    void loseRadio();
     void acquire(const Flight& flight,const Access& access);
     void step(Flight& flight,const Access& access);
     int poll(Flight& flight);

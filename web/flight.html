@@ -233,11 +233,12 @@
   <div class="deskHead">
    <button id="deskMenu" aria-label="Flight menu"><img src="/src/mark.svg" alt=""><span>SHAR <small>Gaganyaan rehearsal</small></span></button>
    <div class="deskIdentity"><label class="legend" for="job" id="jobLabel">Mission control</label>
-    <select id="job" aria-label="Mission control station" aria-keyshortcuts="D E C W">
+    <select id="job" aria-label="Mission control station" aria-keyshortcuts="D E C W G">
      <option value="2">Flight director · D</option>
      <option value="3">Vehicle · E</option>
      <option value="8">Crew systems · C</option>
      <option value="9">Weather · W</option>
+     <option value="10">Dynamics · G</option>
     </select>
    </div>
    <div class="deskTime"><span class="legend">Mission clock</span><time id="clockT"></time></div>
@@ -261,6 +262,7 @@
      <option value="vehicle">Vehicle seat</option>
      <option value="cabin">Crew systems</option>
      <option value="weather">Weather</option>
+     <option value="dynamics">Dynamics</option>
      <option value="aisle">Aisle</option>
      <option value="wall">Wall screens</option>
      <option value="front">Front row</option>
@@ -275,9 +277,14 @@
     <h2><span id="pollTitle">Readiness</span><span id="round"></span></h2>
     <div id="votes"></div>
    </section>
-   <section class="deskVideo" aria-label="Direct optical tracker">
-    <h2><span>02 &nbsp; / &nbsp; Optical tracker</span><span id="videoMode"></span></h2>
-    <div id="feed"><span id="lost" hidden>Acquiring image</span></div>
+   <section class="deskVideo" aria-label="Launch tracking">
+    <h2 id="videoLabel"><span>02 &nbsp; / &nbsp; Optical tracker</span><span id="videoMode"></span></h2>
+    <div id="trackBar" hidden>
+     <select id="trackField" aria-label="Tracked body"></select>
+     <span id="mapStatus"></span>
+     <button id="trackPage" aria-keyshortcuts="V"></button>
+    </div>
+    <div id="feed"><span id="lost" hidden>Acquiring image</span><div id="groundScope" hidden role="img" aria-label="SHAR ground track"></div><span id="scopeInfo" hidden></span></div>
    </section>
    <section id="telemetry" aria-label="Last received telemetry">
     <h2><span id="sourceName">Range telemetry</span><span id="quality"></span></h2>
@@ -313,6 +320,9 @@
     <button id="deskRadio" aria-keyshortcuts="T" aria-haspopup="dialog" hidden>Orbital radio <kbd>T</kbd></button>
     <button id="poll" aria-keyshortcuts="P">Call poll <kbd>P</kbd></button>
     <button id="authorize" aria-keyshortcuts="Enter">Authorize <kbd>↵</kbd></button>
+    <button hidden id="bias" aria-keyshortcuts="I" title="Apply a two-degree pitch bias for this flight">Test +2° <kbd>I</kbd></button>
+    <button hidden id="flagPath" aria-keyshortcuts="N">Flag path <kbd>N</kbd></button>
+    <button hidden id="readPath" aria-keyshortcuts="R">Read back <kbd>R</kbd></button>
     <button hidden id="squall" aria-keyshortcuts="I">Training storm <kbd>I</kbd></button>
     <button id="veto" aria-keyshortcuts="N">No go <kbd>N</kbd></button>
     <button id="review" aria-keyshortcuts="R">Review sample <kbd>R</kbd></button>

@@ -594,6 +594,7 @@ async function start(){
       explain('Before boarding, use Camera → Engineer or E for the ground survey. Walk with W A S D, turn by dragging or with the arrows. Home faces the nearest target. F logs a range or advances to the next point. Choose any point for fast travel. C returns to the crew. These measurements are estimates from the 3D models.')
       explain('K switches between your camera and the rehearsal control desk. B opens the 3D room. Drag or use the arrow keys to look around and Home to center. U hides the controls. As director, poll with P and authorize with Enter. Use E for vehicle, N for NO GO and R to review a newer sample. C opens Crew systems. Its NO GO needs a check sent from the capsule with Enter and a review after reception. Switch back with D, repeat the poll and use H to release. F holds the graph for the arrow keys. This training station uses an assumed receiver, data delay and wind limit.')
       explain('At Mission control, W opens Weather. I brings in a training storm before the service arm moves. Check the wind and flashes. Press 3 to accelerate the hold. R withdraws the weather objection once safe. Return to the director with D and poll again with P. All limits are for this exercise.')
+      explain('At Mission control, G opens Dynamics. I adds a +2° training error before launch. Use D to poll and authorize. Return with G to compare received positions with the nominal ascent. N flags an excursion. The director reads it back with R. Pick a separated body above the map and press V to switch between fix and orbit data. The 30-second coast assumes no thrust or staging.')
       explain('Use I for live inspection. Select a stage or press A/D, then 1–5 to change view. W/S moves the plane, X/Y/Z snaps, F flips it and Shift + arrows tilts it. Press Q to choose a layer, G to filter it and I to return. The mission clock keeps its current setting.')
       explain('J looks across the launch table. G cycles three virtual views of the crew bridge, cryogenic arm and ground leads until T+60. The arm sequence, release times and lower cable returns are illustrative. Crew and service arms must both clear before ignition.')
       explain('Choose Cinematic or press P while flying to follow arm movement, the distant ignition and the booster release automatically. C, dragging the scene, or choosing another camera takes manual control. Continuous keeps one shot through the flight.')
@@ -1002,7 +1003,7 @@ async function start(){
       radio.show()
       return
     }
-    if(key==='n'&&!replay.active&&pilot.state.returnDesk){
+    if(key==='n'&&!replay.active&&pilot.state.role!==10&&pilot.state.returnDesk){
       e.preventDefault();homeward.show();return
     }
     if(key==='f6'&&!replay.active){

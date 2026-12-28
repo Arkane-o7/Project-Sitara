@@ -64,7 +64,7 @@ export function roomPanel(world:World,change:(who:number)=>void,focus:()=>void,
     resize()
   }
   function select(name:string){
-    const who=name==='director'?2:name==='vehicle'?3:name==='cabin'?8:name==='weather'?9:role
+    const who=name==='director'?2:name==='vehicle'?3:name==='cabin'?8:name==='weather'?9:name==='dynamics'?10:role
     if(who!==role){
       if(paused){places.value=model?.report().view??'gallery';notice('Resume to change station.');return}
       change(who)
@@ -93,9 +93,12 @@ export function roomPanel(world:World,change:(who:number)=>void,focus:()=>void,
     e.preventDefault()
     model?.adjust(0,0,Math.exp(-e.deltaY*.001))
   },{passive:false})
+  function seat(id:number){
+    if(visible())place(id===2?'director':id===8?'cabin':id===9?'weather':id===10?'dynamics':'vehicle')
+  }
   function sync(f:Snapshot,confirm:boolean){
     paused=f.paused
-    if(visible()&&f.role!==role)place(f.role===2?'director':f.role===8?'cabin':f.role===9?'weather':'vehicle')
+    if(f.role!==role)seat(f.role)
     role=f.role
     toggle.disabled=confirm
     if(confirm)desk.removeAttribute('data-clear')
@@ -122,5 +125,5 @@ export function roomPanel(world:World,change:(who:number)=>void,focus:()=>void,
     if(visible()&&model)model.render(f,tracker)
     else tracker()
   }
-  return {leave,draw,visible,sync,key,report:()=>visible()?model?.report():null}
+  return {leave,draw,visible,sync,key,seat,report:()=>visible()?model?.report():null}
 }

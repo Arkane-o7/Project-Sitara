@@ -2617,5 +2617,41 @@
     "supports": "The reference path reduces luminous flux to 5% of its incident value.",
     "limit": "The 3 km core range, smooth radial rain shaft and transfer to rendered contrast are scenario estimates.",
     "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F44",
+    "publisher": "ISRO",
+    "title": "Mission Support",
+    "url": "https://www.isro.gov.in/missionsupport.html",
+    "supports": "ISTRAC names launch tracking, early orbit solutions, trajectory analysis, pass prediction and visibility services.",
+    "limit": "The public list does not specify the crewed rehearsal's operation, thresholds or latency.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F45",
+    "publisher": "ISRO",
+    "title": "PSLV-C1, Telemetry, Telecommand and Tracking Systems, p. 7",
+    "url": "https://www.isro.gov.in/media_isro/pdf/Publications/Brochures/pslv_c1_publication.pdf#page=7",
+    "supports": "Historical SHAR telemetry acquisition, redundant ground sites, radar tracking and distribution to flight displays.",
+    "limit": "The listed radar, transponder and visibility timings are specific to PSLV-C1. They do not establish coverage of separate HLVM3 pieces.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F46",
+    "publisher": "NASA",
+    "title": "Basics of Space Flight, Chapter 13, Spacecraft Navigation",
+    "url": "https://science.nasa.gov/learn/basics-of-space-flight/chapter13-1/",
+    "supports": "A reference trajectory and a position estimate from observations serve different navigation purposes.",
+    "limit": "The examples do not give an Indian ascent plan. The local estimator is an ideal instrument.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F47",
+    "publisher": "CCSDS",
+    "title": "Navigation Data, Definitions and Conventions, §4.3.7.4",
+    "url": "https://ccsds.org/Pubs/500x0g4.pdf#page=24",
+    "supports": "The local orbital frame uses radial, transverse and normal axes. The normal points along the orbital angular momentum.",
+    "limit": "The projection uses the simulated nominal trajectory. Thresholds and drills are original gameplay choices.",
+    "reviewed": "2026-12-28"
   }
 ]

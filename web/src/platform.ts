@@ -14,10 +14,15 @@ export async function createRenderer(canvas: HTMLCanvasElement) {
     forceWebGL:options.get('backend')==='gl', powerPreference:low?'low-power':'high-performance'})
   await renderer.init()
   const backend = renderer.backend instanceof T.WebGPUBackend ? 'WebGPU' : 'WebGL 2'
+  let width=0,height=0,density=0
   function resize() {
     const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight
-    renderer.setPixelRatio(Math.min(low ? 1 : 1.5, devicePixelRatio, Math.sqrt((low ? 921600 : 3686400)/(w*h))))
-    renderer.setSize(w,h,false)
+    const d=Math.min(low ? 1 : 1.5, devicePixelRatio, Math.sqrt((low ? 921600 : 3686400)/(w*h)))
+    // A late observer can clear the first camera frame even if the canvas
+    // already has exactly these dimensions. Use one atomic update per size.
+    if(w===width&&h===height&&d===density)return
+    renderer.setDrawingBufferSize(w,h,d)
+    width=w;height=h;density=d
   }
   resize()
   addEventListener('resize', resize)

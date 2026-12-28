@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M3 · Ascent comparison and tracking desk in the browser
+
+Q02, Q03, Q05, Q09, Q16, Q22–24, Q30, Q33, Q36 and Q40. The shared core carries delayed body fixes, RTN differences from a separate nominal ascent, a coast estimate and acknowledged reports. A two-degree fault moved the vehicle 2281.095 m from plan at T+110 s. Both builds passed ten focused CTests, link dropout and reacquisition. The browser passed seven layouts and two timed live report runs. Fixed stale camera frames and the 39-pixel phone map. The current archive and Unreal interface predate Dynamics. [Verification](documentation/m3-room.md#dynamics-and-tracking).
+
 ## 2026-12-28 · M3 · Web-08 extracted missions and stations
 
 Q03, Q05, Q23, Q30, Q33–36 and Q40. Verified the 54-file local build from 5933b4e. The three main browser paths reached tick 5146158 in recovery. Weather and crew passed six layouts each. Ground and mission cases agree between native and Wasm. Night entry visibility, Windows and physical device checks remain open. [Verification](documentation/browser-week.md#web-08-from-an-extraction).

@@ -212,3 +212,39 @@ The controls match **K → W → I** in the browser. **B** toggles the room. In 
 | Unreal Low | 42.93 | 22.61 | 39.05 | .579 |
 
 Values are standard deviations of display luma in the central crop. Exposure, framing, held MET and scene lighting differ between clients. Compare within each row. The weather passage has an approximate vertical structure and the station uses a local path to the pad. No operational accuracy or exact pixel parity is claimed.
+
+## Dynamics and tracking
+
+28 December 2026 UTC. Use the [development browser](http://127.0.0.1:4185/flight.html), or follow the [browser setup](../README.md#fly-in-the-browser) in the development checkout. The Web-08 download predates this duty.
+
+1. Choose **Begin mission**, then press **Enter** twice for boarding and readiness. Press **K** for Mission control, **G** for Dynamics. On touch use the station selector. The desk stays empty until release.
+2. For a deviation, use **Test +2°** or **I** before starting the countdown. This deliberately changes guidance for this flight. A clean flight needs no intervention.
+3. Go to the director with **D**, call the poll with **P**, wait for all five stations and press **Enter** to authorize. Use **G** to return to Dynamics. **2** requests 10× except during protected windows. **1** restores real time.
+4. **Plan** displays the displacement of the received fix from the independent ascent at the same epoch. Read the three projected components, total position error and velocity difference. **Data** compares height and speed. **V** switches between the received fix and instantaneous orbit estimates. **Z** cycles plot channels, **F** freezes only the plot and the left and right arrows step through received samples. The numeric status and camera keep updating. Use **B** then **G** for the tracking monitors. **B** closes the room.
+5. Above 500 m or 12 m/s, **N** reports the deviation. The director can read back the report with **D → R**. The report records the body and source tick. The limits are specific to this exercise. Acknowledging never changes guidance.
+6. Once a released body is detected, select it from the map menu. Its previous track does not connect to the new one. A green circle marks the received point. An amber square and a dashed line indicate the conditional coast endpoint 30 seconds after that fix. Unavailable forecasts show the reason. After loss the station holds the last fix with its age and disallows a new report. The optical camera, the primary radio and secondary tracking can lose coverage independently. See [model, assumptions and sources](../research/control.md#dynamics-and-tracking).
+
+### Tracking checks
+
+Run in the development tree with the prepared site and a local browser server on port 4185. Apply both quiet-hours checks and the storage forecast first.
+
+```sh
+for engine in native wasm; do
+  cmake --build build/$engine -j3 || exit 1
+  ctest --test-dir build/$engine --output-on-failure -j2 -R '^(dynamics|weather_desk|crew_desk|optical|optical_geometry|control|pilot|plumes|scenario|radio_network)$' || exit 1
+done
+python3 tests/optical.py build/native/pilot
+python3 tests/optical.py build/wasm/pilot.mjs
+python3 tools/web_data.py
+python3 tools/web_inputs.py
+cd web
+node_modules/.bin/tsc --noEmit
+for name in dynamics-live dynamics keyboard-route room crew-desk weather-desk control track survey; do
+  BASE=http://127.0.0.1:4185 ART=../artifacts/verify/next-$name node --experimental-strip-types test/$name.mjs || exit 1
+done
+```
+
+- Before implementation, role 10 failed in the pilot and the browser lacked the selector (`dy00-red.log` and `dy04-dynamics.log`). At T+110 s the 2° drill now gives 1084.580 m radial, −1999.484 m transverse and 170.713 m normal. The independent check projects the actual displacement from a separate clean flight and checks rotation, orbital elements, timing and velocity. The 30 s HS.1 prediction at tick 3980 agreed with its integrated height at 4580 within 0.001 m. Both use the same force laws. This checks numerical consistency only.
+- Cutting radio power initially left a fresh fix until the next tick (`dy11-link.log`). It now drops immediately. Power restored at tick 121002 still leaves the last sample stale at 121010. The first new solution arrives at 121015. Escape has no matched plan. Both native and Wasm passed all ten selected CTests, the separate optical test, restore and branching (`artifacts/verify/dy13-*.log`).
+- Switching back to the director exposed a stale or clear frame after an unnecessary canvas resize. The first and second camera images at the same tick now match byte for byte. Compare `artifacts/verify/dy07-lost.jpg` and `dy09-optics.jpg`. The smallest map used to be only 39 pixels high. Compare `dy06-handheld.jpg` and `dy09-short.jpg`. The new test requires 88 pixels or more and checks the action bounds, forecast, track change, monitor data, readback and loss down to 320 × 568 and 568 × 320. The keyboard, room, weather, cabin, control, camera and survey regressions are in `dy10-*.log`.
+- The final browser rerun (`dy14-dynamics.log`) passed seven layouts. Compare `dy14-compact.jpg` for the 320 × 568 director readback and booster selection. The live clock test delivered a flag and a director acknowledgement on each backend. During 10× ascent each run measured 240 animation intervals. On this Mac the 1920 × 1080 WebGPU trial averaged 60.0 fps with p95 16.70 ms. The 1280 × 720 Low WebGL 2 trial averaged 60.0 fps with p95 16.80 ms. The live reports used ticks 2530 and 2520 and were sent at ticks 2537 and 2532 respectively. See `artifacts/verify/dy14-dynamics-live`. These muted headless desktop runs do not establish low-end device or physical touchscreen performance.

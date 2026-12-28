@@ -64,10 +64,25 @@ def exercise(exe):
         s=send(f"cmd {s['tick']} {s['sequence']+1} 1 1 21 -16")['state']
         assert not s['range']['contact'] and s['range']['optical']==prior['optical']
         assert s['range']['packet']==prior['packet']
+        track=s['range']['tracking']
+        assert prior['tracking']['fresh'] and prior['tracking']['sample']['offset'] is None
+        assert not track['fresh'] and not track['contact'] and track['link']=='radio'
+        assert track['sample']==prior['tracking']['sample']
         save=send('save')['save']
         send('advance 122000 0')
         assert send('restore '+save)['state']==s
-        print('Receiver power independent, optical observation restored')
+        # A quick return of the carrier must not certify the previous fix.
+        s=send("advance 121002 0")['state']
+        send(f"cmd 121002 {s['sequence']+1} 1 1 21 16")
+        s=send("advance 121010 0")['state']
+        r=s['range']
+        assert r['contact'] and not r['fresh'] and not r['tracking']['fresh']
+        assert r['tracking']['sample']==track['sample']
+        s=send("advance 121015 0")['state']
+        r=s['range']
+        assert r['fresh'] and r['tracking']['fresh']
+        assert r['tracking']['sample']['tick']==r['packet']['tick']=='121010'
+        print('Receiver outage immediate, old fix stale until new arrival, optical observation restored')
 
 
 if __name__=='__main__': exercise(Path(sys.argv[1]))

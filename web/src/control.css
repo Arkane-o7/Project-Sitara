@@ -229,3 +229,41 @@
  #desk #inbound dd{font-size:13px}
  #desk #workstation .deskVideo h2 span:first-child{font-size:10px;letter-spacing:0}
 }
+
+#trackBar{display:flex;align-items:center;justify-content:space-between;padding:4px 8px;gap:5px;min-height:44px}
+#trackBar select{color:var(--blue)}
+#mapStatus,#scopeInfo{font:500 .92em var(--mono);text-align:center}
+#groundScope{position:absolute;inset:0;background:#071423}
+#groundScope canvas{display:block;width:100%;height:100%}
+#scopeInfo{position:absolute;bottom:6px;max-width:100%;background:#071423db;color:#f9c771;padding:5px 9px}
+#desk[data-tracking] #feed>canvas{visibility:hidden}
+#desk[data-tracking] #feed #caption:not(:empty){bottom:auto;top:0}
+#desk :is(#flagPath,#bias,#readPath):enabled{border-color:#a17944;color:var(--amber)}
+@media(max-width:1090px),(max-height:710px){
+ #trackBar{min-height:40px;padding:2px 4px}
+ #trackBar select,#trackBar button{min-width:52px;padding-inline:7px}
+ #mapStatus,#scopeInfo{font-size:11px}
+ #scopeInfo{padding:3px 6px;bottom:1px}
+}
+@media(max-width:710px) and (orientation:landscape){
+ #desk #trackBar{min-height:35px}
+ #desk #trackBar :is(button,select){min-height:34px;font-size:12px;padding-inline:4px}
+ #mapStatus{max-width:80px}
+}
+@media(max-width:355px){
+ #desk #trackBar :is(button,select){padding-inline:5px;min-width:0;font-size:12px}
+}
+#desk[data-tracking] #votes strong{text-transform:none}
+
+@media(max-width:620px) and (orientation:portrait) and (max-height:740px){
+ #desk[data-tracking]:not([data-room]){grid-template-rows:auto auto 44px minmax(302px,1fr) auto}
+ #desk[data-tracking] #workstation{grid-template-rows:minmax(144px,1fr) minmax(158px,43%)}
+ #desk[data-tracking] .deskHead{min-height:94px;padding-block:2px;row-gap:2px}
+ #desk:is([data-tracking],:has(#readPath:not([hidden]))) .deskActions{display:flex;gap:4px;padding-block:3px}
+ #desk:is([data-tracking],:has(#readPath:not([hidden]))) :is(.deskActions>button,#decisions){flex:1;min-width:0}
+ #desk:is([data-tracking],:has(#readPath:not([hidden]))) #decisions button{padding-inline:4px}
+ #desk[data-tracking] .deskAlert{min-height:68px;padding-block:1px;row-gap:0}
+ #desk[data-tracking] #workstation h2{min-height:24px}
+ #desk[data-tracking] #votes span{font-size:11px}
+ #desk[data-tracking] #inbound dd{font-size:14px}
+}
