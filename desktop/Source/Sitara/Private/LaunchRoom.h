@@ -31,7 +31,8 @@ struct FSitaraRoom {
     int32 Seat=0;
     int64 NextPose=-1,NextFeed=-1;
     int32 Captures=0,Updates=0;
-    FString Signature,Packet,Mission,UTC;
+    FString Signature,Packet,Mission,UTC,TrackTick;
+    double Deviation{};
     bool bFresh=false;
     double Pan=0.,Elevation=0.,Zoom=1.;
 

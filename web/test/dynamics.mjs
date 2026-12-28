@@ -126,8 +126,13 @@ try {
     assert.equal(room.body,1)
     await shot('seat')
     await key('b','openRoom')
-    await page.locator('#trackField').selectOption('0')
-    await frame()
+    if(!touch){
+      assert.equal((await key('q')).state.range.tracking.body,2)
+      assert.equal((await key('a')).state.range.tracking.body,0)
+    }else{
+      await page.locator('#trackField').selectOption('0')
+      await frame()
+    }
     const {state:lost}=await frame(12300)
     assert.ok(!lost.range.tracking.fresh)
     assert.equal(lost.range.tracking.sample.tick,lost.range.packet.tick)

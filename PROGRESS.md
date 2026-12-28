@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M3 · Dynamics in Unreal and direct browser comparison
+
+Q02, Q03, Q05, Q16, Q22–24, Q30, Q33, Q36 and Q40. UE 5.9 Mac built and passed 112 offscreen checkpoints per setting. Two fresh browser flights matched all 8843 numeric comparisons at 28 shared epochs. Fixed an overbright grid and a test input race. Q and A choose tracks on both clients. Physical controllers, Windows and packaging still need verification. [Verification](documentation/m3-room.md#tracking-on-desktop).
+
 ## 2026-12-28 · M3 · Ascent comparison and tracking desk in the browser
 
 Q02, Q03, Q05, Q09, Q16, Q22–24, Q30, Q33, Q36 and Q40. The shared core carries delayed body fixes, RTN differences from a separate nominal ascent, a coast estimate and acknowledged reports. A two-degree fault moved the vehicle 2281.095 m from plan at T+110 s. Both builds passed ten focused CTests, link dropout and reacquisition. The browser passed seven layouts and two timed live report runs. Fixed stale camera frames and the 39-pixel phone map. The current archive and Unreal interface predate Dynamics. [Verification](documentation/m3-room.md#dynamics-and-tracking).

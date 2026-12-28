@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Use the Dynamics desk in the Mac editor build. Compare booster motion and confirm deviations with the same controls and source ticks as the browser. [Review](documentation/m3-room.md#tracking-on-desktop).
+
 - Dynamics in the browser adds a ground track, selectable separated bodies and flight director readback. The camera now keeps the current frame across desk changes. [Review](documentation/m3-room.md#dynamics-and-tracking).
 
 - Web-08 adds the cabin and weather desks, the shared squall and independent holds to the portable browser build. [Review](documentation/browser-week.md#web-08-from-an-extraction).

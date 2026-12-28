@@ -286,7 +286,7 @@ bool ASitaraMode::Issue(uint32 Action,double Value)
     const bool Local=Action==SI_WALK || Action==SI_USE || Action==SI_FIELD;
     const bool Range=Action==SI_WORKS || Action==SI_ROLE || Action==SI_HOLD || Action==SI_RELEASE || Action==SI_COUNT ||
         Action==SI_POLL || Action==SI_WEATHER_REPORT || Action==SI_CREW_REPORT || Action==SI_VEHICLE_REPORT || Action==SI_SCRUB ||
-        Action==SI_CALL || Action==SI_CANCEL_CALL;
+        Action==SI_CALL || Action==SI_CANCEL_CALL || Action==SI_TRACK || Action==SI_FLAG_PATH;
     const uint32 Sender=static_cast<uint32>(State->GetNumberField(TEXT("role")));
     const bool Vessel=Action==SI_RECOVER || Action==SI_HELM || Action==SI_BOAT_SPEED || Action==SI_WELL ||
         (Action==SI_EXIT && Sender==SI_RECOVERY);

@@ -9,7 +9,7 @@ out=Path(sys.argv[2])
 log=(out/'probe.log').read_text(errors='replace')
 assert 'SITARA room complete' in log and ': Error:' not in log
 assert 'SITARA room desks=38 chairs=76 operators=41 tracker=' in log
-shots=[json.loads((out/f'room-{i:02}.json').read_text()) for i in range(84)]
+shots=[json.loads((out/f'room-{i:02}.json').read_text()) for i in range(112)]
 by={r['label']:r for r in shots}
 assert len(by)==len(shots)
 for row in shots:
@@ -94,5 +94,33 @@ assert by['reacquire']['feed']==by['expired']['feed']==by['limit']['feed']
 assert by['reacquire']['fresh'] and not by['reacquire']['optical']
 assert int(by['reacquire']['sample'])>int(by['expired']['sample'])
 assert not by['close']['room'] and state('back-seat')['role']==1
-print('84 captures, weather, storm hold, cabin displays, dual veto, delayed crew reply, poll, hold, pause, launch, loss and fresh reception',
+def track(key):return state('track-'+key)['range']['tracking']
+assert by['track-standby']['channel']==5 and track('standby')['sample'] is None
+assert state('track-standby')['role']==10
+assert abs(state('track-bias')['pitchFaultDeg']-2)<1e-12
+assert state('track-poll')['range']['cleared']
+assert state('track-count')['phase']=='countdown'
+assert track('initial')['fresh'] and not track('initial')['canFlag']
+assert track('compare')['sample']['offset']['distance']>1500 and track('compare')['canFlag']
+assert track('compare')['sample']['tick']==state('track-compare')['range']['packet']['tick']
+assert by['track-trace']['channel']==6 and by['track-lock']['frozen']
+assert by['track-earlier']['cursor']==1 and by['track-earlier']['frozen']
+assert track('flag')['flag']['ack'] is None and track('report')['flag']==track('flag')['flag']
+assert state('track-report')['role']==2 and not by['track-report']['frozen']
+assert int(track('ack')['flag']['ack'])==int(state('track-report')['tick'])
+assert track('pair')['mask']&7==7
+assert track('stage')['body']==1 and track('stage')['forecast']=='coast'
+assert int(track('stage')['projection']['tick'])-int(track('stage')['sample']['tick'])==600
+assert by['track-orbit']['orbitPage'] and not by['track-stage']['orbitPage']
+assert by['track-gallery']['room']=='Gallery'
+for label in ('track-seat','track-operator'):
+    assert by[label]['room']=='Dynamics' and state(label)['role']==10
+    fix=state(label)['range']['tracking']['sample']
+    assert by[label]['trackTick']==fix['tick']
+    assert abs(by[label]['deviation']-fix['offset']['distance'])<1e-6
+assert by['track-vehicle']['room']=='Vehicle'
+assert not by['track-desk']['room'] and track('next')['body']==2 and track('main')['body']==0
+assert not track('lost')['fresh'] and track('lost')['projection'] is None and not track('lost')['canFlag']
+assert state('track-crew')['role']==1
+print('112 captures, dynamics, weather, storm hold, cabin displays, dual veto, delayed crew reply, poll, hold, pause, launch, loss and fresh reception',
       by['out']['sample'],by['reacquire']['sample'])

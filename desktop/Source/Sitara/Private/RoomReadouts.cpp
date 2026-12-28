@@ -47,14 +47,24 @@ void ASitaraMode::PaintRoom(UCanvas* C,int32 Width,int32 Height) {
         C->K2_DrawText(Font,Value,P(X-(Right?Scale*Bounds.X:0.),Y-Scale*Bounds.Y*.5),FVector2D(K*Scale),Ink,
             0.,FLinearColor::Transparent,FVector2D::ZeroVector,false,false,false);
     };
+    const auto Track=Range->GetObjectField(TEXT("tracking"));
+    const auto Fix=SubReport(Track,TEXT("sample")),Offset=SubReport(Fix,TEXT("offset"));
+    const auto Advisory=SubReport(Track,TEXT("flag"));
+    const bool Tracking=Track->GetBoolField(TEXT("fresh"));
+    Room->TrackTick=Fix?Fix->GetStringField(TEXT("tick")):FString(TEXT("-"));
+    Room->Deviation=Offset?Offset->GetNumberField(TEXT("distance")):-1.;
     auto Banner=[&](int32 I,const TCHAR* Name){
         Cell=I;
         Rect(1,1,382,48,FLinearColor(.006,.041,.108));
         Rect(2,1,7,48,Blue);
         Text(21,25,Name,31,White,false,222);
-        Text(365,25,RX,23,Tint,true,100);
-        Text(17,265,Packet?FString(TEXT("PACKET  "))+Room->Packet:TEXT("AWAITING CARRIER"),21,Tint);
-        if (Packet) Text(365,265,FString::Printf(TEXT("%.1f s"),Time-.05*FCString::Atod(*Room->Packet)),22,Tint,true,116);
+        const bool Path=I>=14;
+        const auto& Stamp=Path?Room->TrackTick:Room->Packet;
+        const bool Sampled=Stamp!=TEXT("-");
+        const auto Tone=Path?(Tracking?Green:Amber):Tint;
+        Text(365,25,Path?FString(Tracking?TEXT("RX"):Sampled?TEXT("STALE"):TEXT("WAIT")):RX,23,Tone,true,100);
+        Text(17,265,Sampled?FString(TEXT("PACKET  "))+Stamp:TEXT("AWAITING CARRIER"),21,Tone);
+        if (Sampled) Text(365,265,FString::Printf(TEXT("%.1f s"),Time-.05*FCString::Atod(*Stamp)),22,Tone,true,116);
     };
     auto Row=[&](int32 I,const FString& Name,const FString& Data,FLinearColor Ink) {
         const double Y=79.+I*36.;
@@ -166,6 +176,24 @@ void ASitaraMode::PaintRoom(UCanvas* C,int32 Width,int32 Height) {
     Row(2,TEXT("2 km"),Number(TEXT("wind2km"),1.,2),White);
     Row(3,TEXT("6 km"),Number(TEXT("wind6km"),1.,2),White);
     Row(4,TEXT("SHEAR 2 km"),Number(TEXT("shear"),1.,2),White);
+    const auto Measured=[](const Report& Source,const TCHAR* Key,int Precision=1,double Factor=1.)->FString{
+        return Source?FString::Printf(TEXT("%.*f"),Precision,Source->GetNumberField(Key)*Factor):FString(TEXT("—"));
+    };
+    const FString TrackTitle=FString(TEXT("RTN  /  "))+Tracks[int32(Track->GetNumberField(TEXT("body")))];
+    Banner(14,*TrackTitle);
+    Row(0,TEXT("RADIAL m"),Measured(Offset,TEXT("radial")),White);
+    Row(1,TEXT("TRANS. m"),Measured(Offset,TEXT("transverse")),White);
+    Row(2,TEXT("NORMAL m"),Measured(Offset,TEXT("normal")),White);
+    Row(3,TEXT("OFFSET m"),Measured(Offset,TEXT("distance")),Room->Deviation>Track->GetNumberField(TEXT("limit"))?Amber:White);
+    Row(4,TEXT("DELTA m/s"),Measured(Offset,TEXT("deltaV")),Offset &&
+        Offset->GetNumberField(TEXT("deltaV"))>Track->GetNumberField(TEXT("speedLimit"))?Amber:White);
+    Banner(15,TEXT("GROUND TRACK"));
+    Row(0,TEXT("LAT deg"),Measured(Fix,TEXT("latitude"),4),White);
+    Row(1,TEXT("LON deg"),Measured(Fix,TEXT("longitude"),4),White);
+    Row(2,TEXT("ALT km"),Measured(Fix,TEXT("altitude"),2,.001),White);
+    Row(3,TEXT("SPEED m/s"),Measured(Fix,TEXT("speed")),White);
+    const bool Open=Advisory && Advisory->HasTypedField<EJson::Null>(TEXT("ack"));
+    Row(4,TEXT("REPORT"),!Advisory?TEXT("—"):Open?TEXT("OPEN"):TEXT("ACK"),Open?Amber:Blue);
     for (Cell=8;Cell<10;++Cell) {
         const bool Mission=Cell==8;
         Text(19,87,Mission?TEXT("MISSION TIME"):TEXT("UT   /   SHAR"),27,Blue);

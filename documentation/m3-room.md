@@ -248,3 +248,25 @@ done
 - Cutting radio power initially left a fresh fix until the next tick (`dy11-link.log`). It now drops immediately. Power restored at tick 121002 still leaves the last sample stale at 121010. The first new solution arrives at 121015. Escape has no matched plan. Both native and Wasm passed all ten selected CTests, the separate optical test, restore and branching (`artifacts/verify/dy13-*.log`).
 - Switching back to the director exposed a stale or clear frame after an unnecessary canvas resize. The first and second camera images at the same tick now match byte for byte. Compare `artifacts/verify/dy07-lost.jpg` and `dy09-optics.jpg`. The smallest map used to be only 39 pixels high. Compare `dy06-handheld.jpg` and `dy09-short.jpg`. The new test requires 88 pixels or more and checks the action bounds, forecast, track change, monitor data, readback and loss down to 320 × 568 and 568 × 320. The keyboard, room, weather, cabin, control, camera and survey regressions are in `dy10-*.log`.
 - The final browser rerun (`dy14-dynamics.log`) passed seven layouts. Compare `dy14-compact.jpg` for the 320 × 568 director readback and booster selection. The live clock test delivered a flag and a director acknowledgement on each backend. During 10× ascent each run measured 240 animation intervals. On this Mac the 1920 × 1080 WebGPU trial averaged 60.0 fps with p95 16.70 ms. The 1280 × 720 Low WebGL 2 trial averaged 60.0 fps with p95 16.80 ms. The live reports used ticks 2530 and 2520 and were sent at ticks 2537 and 2532 respectively. See `artifacts/verify/dy14-dynamics-live`. These muted headless desktop runs do not establish low-end device or physical touchscreen performance.
+
+## Tracking on desktop
+
+28 December 2026 UTC. In the built development checkout run `python3 tools/desktop.py --mute --pad`. Use **K → G** for Dynamics and **B → G** for its seat. Follow the [browser exercise](#dynamics-and-tracking). **Q** advances to the next detected body, **A** restores the primary and **V** toggles the right display. These three shortcuts also work in the browser. **N** reports a departure to the director. **D → R** reads it back. The ascent error, map, coast validity, source tick and acknowledgement are shared. The UE controller bindings are implemented but still need a physical device check. The camera for comparing the hall with G49 is reserved for tests.
+
+From the development checkout, prepare the existing materials and use fresh labels under the corresponding verified warm capture roots. Use the storage forecasts in [storage](../STORAGE.md) before each run. For the Low run, add `--low`, change the size to 1120x630, point REF to the matching room-low-1120x630 folder, change ART and pass `LOW=1` to the browser.
+
+```sh
+python3 tests/desktop_suites.py
+python3 tools/desktop.py --mute --build
+python3 tools/desktop.py --mute --offscreen --room-test --size 1312x738 --proof-label next-track
+UE=artifacts/ue/offscreen/room-1312x738/next-track
+python3 tests/room_monitor.py "$UE"/room-26.png "$UE"/room-54.png
+python3 tests/weather_contrast.py "$UE"
+WEB=artifacts/verify/next-compare
+(cd web && BASE=http://127.0.0.1:4185 ART=../$WEB REF=../$UE node --experimental-strip-types test/dynamics-parity.mjs)
+python3 tests/track_grid.py "$UE" "$WEB"
+```
+
+- The old probe ended at room-83 (`dy15-red.log`). Both final UE 5.9 Mac runs passed 112 shots, with the original 84 preserved and 28 steps in a fresh training flight. High evidence is in `artifacts/ue/offscreen/room-1312x738/dy23`. Low evidence is in `artifacts/ue/offscreen/room-low-1120x630/dy24`. Use 93 for ascent, 98 for readback, 101 for the first booster, 102 for orbit, 104 for the monitors and 110 for signal loss. Earlier contact and storm checks passed again. Both receiver and optical camera still operate independently.
+- The paired browser test presses the controls itself. Only the checker reads the desktop JSON. One repeat issued Enter during loading and remained on the pad (`dy23-compare.log`). The checker now waits for the boarding button at tick zero and checks command count, readiness, poll, launch state, full tracking object and the monitor values. Both independent repeats matched all 28 steps and 8843 numeric comparisons exactly (`dy25-compare.log` and `dy24-compare.log`). This does not establish equivalent rendering or real-world accuracy.
+- The first map grid measured 200 in an 8-bit luminance channel against a median of 12 over open water, compared with browser 37–39 over 9. HUD line alpha had left the grid too prominent. A test failed on this contrast (`dy21-grid.log`). The revised linear color gave 46 over 12 at both settings. Review `artifacts/verify/dy25-revised.jpg`. The labels, plate carrée plot and seat assignments remain illustrative. Seven browser layouts and two remapping paths passed again with Q and A. See `dy26-*.log`.

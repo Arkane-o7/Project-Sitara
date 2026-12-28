@@ -142,7 +142,7 @@ void FSitaraRoom::Place() {
         Group& Team=Heads[J];
         const FVector Pivot=Points[FString::Printf(TEXT("MCC.OP%d.Neck"),J)];
         for (int32 I=0;I<Chairs.Num();++I) {
-            if (I==24 || I==26 || I==28 || I==65 || (I*37+(I/2)*13)%11>=6 || (I+I/5)%3!=J) continue;
+            if (I==24 || I==26 || I==28 || I==30 || I==65 || (I*37+(I/2)*13)%11>=6 || (I+I/5)%3!=J) continue;
             Team.Seats.Add(I);
             Poses.Emplace(Chairs[I]);
             Team.Poses.Emplace(Chairs[I]+Pivot);

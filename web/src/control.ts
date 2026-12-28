@@ -338,6 +338,11 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
     if(k==='escape'||k==='k'){switchRole(1);return true}
     const duty=k==='g'?10:k==='w'?9:k==='c'?8:k==='e'?3:k==='d'?2:0
     if(duty){if(f.role!==duty)switchRole(duty);else room.seat(duty);return true}
+    if(f.role===10&&(k==='q'||k==='a')){
+      const target=k==='a'?0:Number(map.field.options[map.field.selectedIndex+1]?.value??0)
+      if(!map.field.disabled&&target!==f.range.tracking.body){focus();act('track',target)}
+      return true
+    }
     if(f.role===10&&k==='v'){
       orbitPage=!orbitPage;pane('telemetry');sync(f);focus();return true
     }

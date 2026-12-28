@@ -14,6 +14,7 @@ class UProceduralMeshComponent;
 class UStaticMeshComponent;
 class UExponentialHeightFogComponent;
 class UCanvasRenderTarget2D;
+class UTexture2D;
 class UPointLightComponent;
 class USitaraSound;
 struct si_session;
@@ -95,6 +96,7 @@ public:
     int32 SelectedCircuit() const;
     FString SystemAlert() const;
     bool bScrubPrompt=false;
+    bool bTrackOrbit=false;
     int32 Channel=6;
     int32 Cursor=0;
     TSharedPtr<FJsonObject> FrozenPlot;
@@ -314,6 +316,8 @@ public:
     void DrawSystems(ASitaraMode& Mode);
     void DrawYard(ASitaraMode& Mode);
     void DrawDesk(ASitaraMode& Mode);
+    void DrawTracking(ASitaraMode& Mode);
+    UPROPERTY() TObjectPtr<UTexture2D> TrackDay;
     void DrawField(ASitaraMode& Mode);
     void DrawMap(ASitaraMode& Mode);
     void DrawFiles(ASitaraMode& Mode);

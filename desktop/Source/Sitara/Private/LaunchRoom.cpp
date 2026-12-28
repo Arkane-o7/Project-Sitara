@@ -72,7 +72,7 @@ void FSitaraRoom::Focus(int32 View) {
     Seat=View;
     Pan=Elevation=0.;
     Zoom=1.;
-    Gallery->SetVisibility(Seat!=8);
+    Gallery->SetVisibility(Seat!=9);
 }
 
 bool ASitaraMode::OpenRoom() {
@@ -101,14 +101,14 @@ bool ASitaraMode::InRoom() const {
 
 FString ASitaraMode::RoomLabel() const {
     const TCHAR* Names[]={TEXT("Gallery"),TEXT("Aisle"),TEXT("Director"),TEXT("Vehicle"),TEXT("Wall"),
-                          TEXT("Front"),TEXT("Crew systems"),TEXT("Weather"),TEXT("Reference")};
+                          TEXT("Front"),TEXT("Crew systems"),TEXT("Weather"),TEXT("Dynamics"),TEXT("Reference")};
     return InRoom()?FString(Names[Room->Seat]):FString();
 }
 
 void ASitaraMode::RoomInput(APlayerController* PC,float Seconds) {
     const auto Hit=[PC](FKey Key){return PC->WasInputKeyJustPressed(Key);};
-    if (Hit(EKeys::L) || Hit(EKeys::Gamepad_DPad_Right)) Room->Focus((Room->Seat+1)%8);
-    if (Hit(EKeys::J) || Hit(EKeys::Gamepad_DPad_Left)) Room->Focus((Room->Seat+7)%8);
+    if (Hit(EKeys::L) || Hit(EKeys::Gamepad_DPad_Right)) Room->Focus((Room->Seat+1)%9);
+    if (Hit(EKeys::J) || Hit(EKeys::Gamepad_DPad_Left)) Room->Focus((Room->Seat+8)%9);
     if (Hit(EKeys::Home)) Room->Focus(Room->Seat);
     if (Hit(EKeys::MouseScrollUp) || Hit(EKeys::Equals) || Hit(EKeys::Gamepad_DPad_Up))
         Room->Zoom=FMath::Min(3.,Room->Zoom*1.12);
@@ -134,8 +134,8 @@ void FSitaraRoom::Frame(double Aspect,FVector& Eye,FVector& Aim,FVector& Horizon
     FVector Here(-1764.,-18.,448.),There(-540.,0.,199.);
     double Vertical=53.;
     if (Seat==1) { Here=FVector(-1371,-442,162);There=FVector(-1130,40,126);Vertical=55.; }
-    if (Seat==2 || Seat==3 || Seat==6 || Seat==7) {
-        const int32 Chair=Seat==2?65:Seat==6?24:Seat==7?28:26;
+    if (Seat==2 || Seat==3 || Seat==6 || Seat==7 || Seat==8) {
+        const int32 Chair=Seat==2?65:Seat==6?24:Seat==7?28:Seat==8?30:26;
         const FVector P=Chairs[Chair];
         Here=P+FVector(9.9,0,123.8);
         There=P+FVector(125,Seat==2?-14:14,123);
@@ -150,7 +150,7 @@ void FSitaraRoom::Frame(double Aspect,FVector& Eye,FVector& Aim,FVector& Horizon
     FQuat Orientation=(There-Here).Rotation().Quaternion()*FRotator(0,Pan,0).Quaternion()*
         FRotator(Elevation,0,0).Quaternion();
     double Half=FMath::Tan(FMath::DegreesToRadians(Vertical*.5))*Aspect/Zoom;
-    if (Seat==8) {
+    if (Seat==9) {
         // Test-only G49 camera. Centre-crop a wider framebuffer for comparison.
         Here=FVector(-2259.059,-8.982,855.705);
         Orientation=FRotator(FMath::RadiansToDegrees(-.29286),FMath::RadiansToDegrees(.03389),
@@ -191,7 +191,10 @@ void ASitaraMode::RoomCamera(FVector& Eye,FVector& Aim,FVector& Horizon,double& 
     Room->Move(Time);
     const auto Packet=Range->HasTypedField<EJson::Object>(TEXT("packet"))?
         Range->GetObjectField(TEXT("packet"))->GetStringField(TEXT("tick")):FString(TEXT("-"));
-    const auto Status=FString::Printf(TEXT("%s/%d/%d/%d/%d/%d/%d/%d/%d/%d/%d/%d/%d/%s/%s/%s"),
+    const auto Track=Range->GetObjectField(TEXT("tracking"));
+    const auto TrackStamp=Track->HasTypedField<EJson::Object>(TEXT("sample"))?
+        Track->GetObjectField(TEXT("sample"))->GetStringField(TEXT("tick")):FString(TEXT("-"));
+    const auto Status=TrackStamp+(Track->GetBoolField(TEXT("fresh"))?TEXT("+"):TEXT("-"))+FString::Printf(TEXT("%s/%d/%d/%d/%d/%d/%d/%d/%d/%d/%d/%d/%d/%s/%s/%s"),
         *Packet,int(Time),int(State->GetNumberField(TEXT("sequence"))),int(State->GetNumberField(TEXT("branch"))),
         int(Range->GetNumberField(TEXT("approved"))),int(Range->GetNumberField(TEXT("answered"))),
         Range->GetBoolField(TEXT("active")),Range->GetBoolField(TEXT("fresh")),Link,

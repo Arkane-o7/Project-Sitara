@@ -104,6 +104,34 @@ void ASitaraMode::ExerciseRoom() {
         {TEXT("reacquire"),EKeys::Invalid,-1},
         {TEXT("close"),EKeys::B,-2},
         {TEXT("back-seat"),EKeys::K,-2},
+        {TEXT("reset-track"),EKeys::Enter,6},
+        {TEXT("flight-ready"),EKeys::Enter,24},
+        {TEXT("track-dir"),EKeys::K,30},
+        {TEXT("track-standby"),EKeys::G,40},
+        {TEXT("track-bias"),EKeys::I,60},
+        {TEXT("track-back"),EKeys::D,70},
+        {TEXT("track-poll"),EKeys::P,130},
+        {TEXT("track-count"),EKeys::Enter,201},
+        {TEXT("track-initial"),EKeys::G,1440},
+        {TEXT("track-compare"),EKeys::Invalid,3525},
+        {TEXT("track-trace"),EKeys::Z,3560},
+        {TEXT("track-lock"),EKeys::F,3680},
+        {TEXT("track-earlier"),EKeys::Left,3740},
+        {TEXT("track-flag"),EKeys::N,3786},
+        {TEXT("track-report"),EKeys::D,3810},
+        {TEXT("track-ack"),EKeys::R,3850},
+        {TEXT("track-pair"),EKeys::G,4150},
+        {TEXT("track-stage"),EKeys::Q,4330},
+        {TEXT("track-orbit"),EKeys::V,4340},
+        {TEXT("track-gallery"),EKeys::B,4350},
+        {TEXT("track-seat"),EKeys::G,4410},
+        {TEXT("track-vehicle"),EKeys::E,4415},
+        {TEXT("track-operator"),EKeys::G,4460},
+        {TEXT("track-desk"),EKeys::B,4480},
+        {TEXT("track-next"),EKeys::Q,4510},
+        {TEXT("track-main"),EKeys::A,4550},
+        {TEXT("track-lost"),EKeys::Invalid,16100},
+        {TEXT("track-crew"),EKeys::K,16105},
     };
     constexpr int32 Frames=16;
     const int32 I=ProbeFrame/Frames,K=ProbeFrame%Frames;
@@ -120,6 +148,10 @@ void ASitaraMode::ExerciseRoom() {
     auto* PC=GetWorld()->GetFirstPlayerController();
     auto* Viewport=GetWorld()->GetGameViewport();
     if (!PC || !PC->PlayerInput || !Viewport || TestLibrary.IsEmpty() || !Session) {Fail();return;}
+    if (K==0 && FCString::Strcmp(Sample.Name,TEXT("reset-track"))==0) {
+        FString Failure;
+        if (!FreshMission(Failure)) {Fail();return;}
+    }
     const int32 Lift=Sample.Key==EKeys::Right?6:3;
     if (Sample.Key.IsValid() && (K==2 || K==Lift)) {
         const auto Device=IPlatformInputDeviceMapper::Get().GetDefaultInputDevice();
@@ -127,7 +159,7 @@ void ASitaraMode::ExerciseRoom() {
             K==2?IE_Pressed:IE_Released,FPlatformTime::Cycles64()));
     }
     Input(.05);
-    if (I==4 && K==3 && InRoom()) Room->Focus(8);
+    if (I==4 && K==3 && InRoom()) Room->Focus(9);
     if (I==5 && K==1 && InRoom()) Room->Focus(0);
     if (K==8) {
         // Integrate the whole interval. For reacquisition, stop at the first
@@ -156,6 +188,8 @@ void ASitaraMode::ExerciseRoom() {
         Out->SetBoolField(TEXT("hud"),bShowHud);
         Out->SetNumberField(TEXT("channel"),Channel);
         Out->SetBoolField(TEXT("frozen"),FrozenPlot.IsValid());
+        Out->SetNumberField(TEXT("cursor"),Cursor);
+        Out->SetBoolField(TEXT("orbitPage"),bTrackOrbit);
         Out->SetBoolField(TEXT("inSeat"),bInCabin);
         Out->SetStringField(TEXT("room"),RoomLabel());
         Out->SetNumberField(TEXT("fov"),Camera->GetCameraComponent()->FieldOfView);
@@ -168,6 +202,8 @@ void ASitaraMode::ExerciseRoom() {
             Out->SetArrayField(TEXT("direction"),Vec(V));
             Out->SetArrayField(TEXT("eye"),Vec(P));
             Out->SetNumberField(TEXT("atlas"),Room->Updates);
+            Out->SetStringField(TEXT("trackTick"),Room->TrackTick);
+            Out->SetNumberField(TEXT("deviation"),Room->Deviation);
             Out->SetNumberField(TEXT("feed"),Room->Captures);
             Out->SetNumberField(TEXT("lens"),Room->Lens->FOVAngle);
             Out->SetStringField(TEXT("sample"),Room->Packet);
