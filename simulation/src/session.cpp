@@ -215,7 +215,7 @@ int Live::apply(const Command& c) {
         if (c.actor!=role) return SI_FORBIDDEN;
         if (c.value!=std::trunc(c.value) || c.value<static_cast<double>(SI_PILOT) ||
             (c.value>static_cast<double>(SI_OBSERVER) && c.value!=static_cast<double>(SI_COMMS) &&
-             c.value!=static_cast<double>(SI_RECOVERY))) return SI_INVALID;
+             c.value!=static_cast<double>(SI_RECOVERY) && c.value!=static_cast<double>(SI_CREW_SYSTEMS))) return SI_INVALID;
         if (c.value==static_cast<double>(SI_RECOVERY) && (f.phase!=Phase::Orbit &&
             !f.returning() && !f.separating() && f.phase!=Phase::Afloat && f.phase!=Phase::Secured && f.phase!=Phase::Deck)) return SI_INTERLOCK;
         if (c.value==static_cast<double>(SI_COMMS) && !control.network.active) return SI_INTERLOCK;
@@ -340,6 +340,16 @@ int Live::apply(const Command& c) {
         return SI_OK;
     }
     if (c.actor==SI_OBSERVER || c.actor==SI_INSTRUCTOR || c.actor!=role) return SI_FORBIDDEN;
+    if (c.action==SI_CREW_REPORT) {
+        if (role!=SI_CREW_SYSTEMS || c.target!=SI_RANGE) return SI_FORBIDDEN;
+        if (c.value!=0 && c.value!=1) return SI_INVALID;
+        return control.report(f,Control::crew,c.value==1);
+    }
+    if (role==SI_CREW_SYSTEMS) return SI_FORBIDDEN;
+    if (c.action==SI_CHECK_CABIN) {
+        if (role!=SI_PILOT || c.target!=SI_CAPSULE) return SI_FORBIDDEN;
+        return c.value==0?control.reply(f,access):SI_INVALID;
+    }
     if (c.action==SI_CALL || c.action==SI_CANCEL_CALL) {
         if (role!=SI_COMMS || c.target!=SI_RANGE) return SI_FORBIDDEN;
         if (c.action==SI_CALL) return control.network.request(f,c.value);
@@ -435,7 +445,7 @@ int Live::apply(const Command& c) {
     if (c.action==SI_VEHICLE_REPORT) {
         if (role!=SI_ENGINEER || c.target!=SI_RANGE) return SI_FORBIDDEN;
         if (c.value!=0 && c.value!=1) return SI_INVALID;
-        return control.report(f,c.value==1);
+        return control.report(f,Control::vehicle,c.value==1);
     }
     if (c.action==SI_CREW) {
         if (role!=SI_PILOT) return SI_FORBIDDEN;
@@ -568,8 +578,8 @@ int si_session::send(Command c) {
     const auto old=state.flight.phase;
     if (!c.sequence || (!log.empty() && c.sequence<=log.back().sequence)) return SI_SEQUENCE;
     if (c.issued!=state.flight.tick || c.at>maxTick || !std::isfinite(c.value) ||
-        c.action<SI_BOARD || c.action>SI_FIELD || c.action==SI_AUTHORITY ||
-        c.target<SI_CAPSULE || c.target>SI_VESSEL || c.actor<SI_PILOT || c.actor>SI_RECOVERY)
+        c.action<SI_BOARD || c.action>SI_CHECK_CABIN || c.action==SI_AUTHORITY ||
+        c.target<SI_CAPSULE || c.target>SI_VESSEL || c.actor<SI_PILOT || c.actor>SI_CREW_SYSTEMS)
         return SI_INVALID;
     if (c.at<c.issued) return SI_PAST;
     if (state.flight.phase==Phase::Recovered) return SI_INTERLOCK;

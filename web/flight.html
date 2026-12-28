@@ -232,7 +232,13 @@
  <main id="desk" hidden tabindex="-1" aria-label="Sriharikota mission control">
   <div class="deskHead">
    <button id="deskMenu" aria-label="Flight menu"><img src="/src/mark.svg" alt=""><span>SHAR <small>Gaganyaan rehearsal</small></span></button>
-   <div class="deskIdentity"><span class="legend">Mission control</span><strong id="job"></strong></div>
+   <div class="deskIdentity"><label class="legend" for="job" id="jobLabel">Mission control</label>
+    <select id="job" aria-label="Mission control station" aria-keyshortcuts="D E C">
+     <option value="2">Flight director · D</option>
+     <option value="3">Vehicle · E</option>
+     <option value="8">Crew systems · C</option>
+    </select>
+   </div>
    <div class="deskTime"><span class="legend">Mission clock</span><time id="clockT"></time></div>
    <div class="deskUT"><span class="legend">Universal time</span><time id="clockUT"></time></div>
    <div class="deskTicks"><button id="deskPause" aria-keyshortcuts="Space">Pause</button><select id="deskRate" aria-label="Requested time rate"></select></div>
@@ -252,6 +258,7 @@
      <option value="gallery">Gallery</option>
      <option value="director">Director seat</option>
      <option value="vehicle">Vehicle seat</option>
+     <option value="cabin">Crew systems</option>
      <option value="aisle">Aisle</option>
      <option value="wall">Wall screens</option>
      <option value="front">Front row</option>
@@ -271,7 +278,7 @@
     <div id="feed"><span id="lost" hidden>Acquiring image</span></div>
    </section>
    <section id="telemetry" aria-label="Last received telemetry">
-    <h2>Range telemetry<span id="quality"></span></h2>
+    <h2><span id="sourceName">Range telemetry</span><span id="quality"></span></h2>
     <dl id="inbound"></dl>
    </section>
    <section id="trend" aria-label="Telemetry plot">

@@ -36,11 +36,14 @@ GroundCamera GroundCamera::observe(const Flight& f,const Basis& site,unsigned fi
 bool Control::fresh(Tick now) const {
     return contact && latest.tick>=0 && now-latest.tick<=maxAge;
 }
-bool Control::canReview(Tick now) const {
-    return veto && fresh(now) && latest.tick>vetoAt && (latest.checks&vehicle);
+bool Control::canReview(Tick now,unsigned station) const {
+    if (!(objections&station) || !fresh(now) || !(latest.checks&station)) return false;
+    if (station==crew) return latest.tick>requestAt && latest.reply>=requestAt &&
+        latest.occupants==Access::seats && latest.powered && !latest.life.warnings;
+    return station==vehicle && latest.tick>vetoAt;
 }
 bool Control::cleared(Tick now) const {
-    return resolved && !active && !veto && approved==all && fresh(now) && latest.checks==all;
+    return resolved && !active && !objections && approved==all && fresh(now) && latest.checks==all;
 }
 
 unsigned Control::checks(const Flight& f,const Access& a,bool linked) {
@@ -71,7 +74,9 @@ void Control::acquire(const Flight& f,const Access& a) {
     const auto r=f.read();
     transit={f.tick,delivery,f.met(),r.height,f.primary.s.v.length(),r.pressure,r.mass.kg,
         r.engine.thrust,padWind(f,site),r.engine.totalFlow(),f.arm,f.umbilical,r.engine.firing,
-        a.restraints,checks(f,a,contact),a.sealed(),f.checked};
+        a.restraints,checks(f,a,contact),a.sealed(),f.checked,
+        RadioPacket::sample(f),f.habitat.o2Pa(),f.boarded?f.habitat.occupants:0u,
+        f.habitat.switches,f.habitat.usingReserve,f.habitat.powered,replyAt};
 }
 
 void Control::step(Flight& f,const Access& a) {
@@ -90,7 +95,7 @@ void Control::step(Flight& f,const Access& a) {
     if (progress<10 || progress%10!=0) return;
     const unsigned station=1u<<unsigned(progress/10-1);
     answered|=station;
-    const bool ok=fresh(now) && (latest.checks&station) && (!veto || station!=vehicle);
+    const bool ok=fresh(now) && (latest.checks&station) && !(objections&station);
     if (ok) approved|=station;
     f.mark(ok?"station-go":"station-no-go",0,station);
     if (answered==all) {
@@ -110,10 +115,19 @@ int Control::poll(Flight& f) {
     return SI_OK;
 }
 
-int Control::report(Flight& f,bool clear) {
+int Control::reply(Flight& f,const Access& a) {
+    if (!needsReply() || !f.grounded() || !f.boarded || !f.checked || !a.ready() ||
+        f.habitat.occupants!=Access::seats || !f.habitat.powered) return SI_INTERLOCK;
+    replyAt=f.tick;
+    f.mark("cabin-confirmed",bit(CM),f.habitat.warnings);
+    return SI_OK;
+}
+
+int Control::report(Flight& f,unsigned station,bool clear) {
     if (f.phase!=Phase::Pad && f.phase!=Phase::Count) return SI_INTERLOCK;
-    if (clear?!canReview(f.tick):veto) return SI_INTERLOCK;
-    veto=!clear;
+    if (clear?!canReview(f.tick,station):bool(objections&station)) return SI_INTERLOCK;
+    if (clear) objections&=~station;
+    else objections|=station;
     manual=true;
     // Retain the original votes in the event stream only. Revoking a
     // clearance requires a new round, even once the veto is withdrawn.
@@ -123,10 +137,11 @@ int Control::report(Flight& f,bool clear) {
         active=false;
         f.mark("poll-withdrawn",0,round);
     }
-    if (clear) f.mark("vehicle-reviewed",0,latest.tick);
+    if (clear) f.mark(station==crew?"crew-reviewed":"vehicle-reviewed",0,latest.tick);
     else {
-        vetoAt=f.tick;
-        f.mark("vehicle-no-go");
+        if (station==crew) requestAt=f.tick;
+        else vetoAt=f.tick;
+        f.mark(station==crew?"crew-no-go":"vehicle-no-go");
         if (f.phase==Phase::Count && !f.held && f.hold(true)) heldSince=f.tick;
     }
     return SI_OK;

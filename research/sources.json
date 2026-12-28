@@ -2536,5 +2536,14 @@
     "supports": "Independent visual comparison of atmospheric loss, distant flame and sky trail.",
     "limit": "Sequence includes cuts. No continuous range, sensor dimensions or exact optical extinction recovered.",
     "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F35",
+    "publisher": "NASA",
+    "title": "Artemis I Mission Control at a Glance, 4 August 2022",
+    "url": "https://www.nasa.gov/missions/artemis/orion/artemis-i-mission-control-at-a-glance/",
+    "supports": "Environmental officer monitors thermal conditions and reports cabin concerns to the flight director.",
+    "limit": "Analogous role for an uncrewed US flight. The Indian station, messages and clearance procedure are illustrative.",
+    "reviewed": "2026-12-28"
   }
 ]

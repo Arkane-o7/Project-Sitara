@@ -19,7 +19,7 @@ const definitions={
   review:['r','Review sample · trim axis'],
   return:['n','Return or escape · report no go'],
   guide:['g','Bridge · attitude · map layers · filter'],
-  camera:['c','Cycle cameras'],
+  camera:['c','Cycle cameras · crew systems desk'],
   director:['p','Choose phase · cinematic · poll'],
   mount:['y','Next mount · confirm scrub'],
   table:['j','Recordings · launch table'],

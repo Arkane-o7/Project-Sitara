@@ -13,6 +13,11 @@ struct Packet {
     double crewArm{},serviceArm{};
     unsigned firing{},belts{},checks{};
     bool sealed{},checked{};
+    RadioPacket life{};
+    double oxygen{};
+    unsigned occupants{},switches{};
+    bool reserve{},powered{};
+    Tick reply{-1};
 };
 struct GroundCamera {
     // Illustrative telescope for both players. See research/control.md.
@@ -30,16 +35,20 @@ struct Control {
     Network network;
     Packet transit,latest;
     std::deque<Packet> plot;
-    bool contact{},manual{},veto{},active{},resolved{};
+    bool contact{},manual{},active{},resolved{};
+    unsigned objections{};
+    Tick requestAt{-1},replyAt{-1};
     unsigned round{},answered{},approved{};
     Tick started{-1},vetoAt{-1},heldSince{-1};
     bool fresh(Tick now) const;
-    bool canReview(Tick now) const;
+    bool canReview(Tick now,unsigned station) const;
+    bool needsReply() const { return (objections&crew) && replyAt<requestAt; }
     bool cleared(Tick now) const;
     static unsigned checks(const Flight& flight,const Access& access,bool linked);
     void acquire(const Flight& flight,const Access& access);
     void step(Flight& flight,const Access& access);
     int poll(Flight& flight);
-    int report(Flight& flight,bool clear);
+    int report(Flight& flight,unsigned station,bool clear);
+    int reply(Flight& flight,const Access& access);
 };
 } // namespace sitara

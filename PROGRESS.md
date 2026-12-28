@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M3 · Crew systems and independent launch objections
+
+Q03, Q05, Q16, Q20, Q23, Q24, Q30, Q33, Q36 and Q40. Cabin switches, restraints, pressure, power and cooling now reach the station after transmission. The pilot can reply to a crew check. Its review cannot remove a separate vehicle veto. Native and Wasm passed eight tests each. The browser cleared six layouts, the live reload, hold, scrub and 11-size fit checks. Both Unreal presets passed the 58-frame seat and desk checks. The white monitor edge spill and short-screen pause occlusion reproduced and were corrected. See cd15-corrected.jpg, cd16-shots.jpg and cd9-crew-desk/phone-seat.png in artifacts/verify. The 1,346 redundant launcher PNGs are documented in [storage](STORAGE.md). The new duty is in source and the development preview, beyond the Web-07 ZIP. [Verification](documentation/m3-room.md#crew-systems).
+
 ## 2026-12-28 · M3 · Web-07 and a finite optical range
 
 Q03, Q05, Q23, Q30, Q33–36 and Q40. The Web-07 extraction reached recovery at tick 5146158 and escape recovery at 93714. Saved games, phase starts, a 600-tick hold and a sibling scrub passed. The extracted room and desk pass at six layouts, with projector tracking independent of radio coverage. Three room files are mandatory. The shared core passed seven focused tests per target, including 13 limiting cases, and the complete native and Wasm flight. Unreal passed 46 frames on each preset. Compare the prior orbit image and new displays in [the camera report](documentation/m3-room.md#finite-tracking-camera). The assumed telescope, glare and cloud visibility remain open. [Verification](documentation/browser-week.md#web-07-from-an-extraction).

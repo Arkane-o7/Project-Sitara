@@ -19,6 +19,10 @@ export function roomPanel(world:World,change:(who:number)=>void,focus:()=>void,
   function place(view:string){
     places.value=view;recenter()
   }
+  // Keep the same keycap node so accessibility updates survive entering and
+  // leaving the room, including a keyboard change while the gallery is open.
+  const keycap=$('#openRoom kbd')
+  const toggleLabel=(text:string)=>toggle.replaceChildren(text+' ',keycap)
   function leave(){
     wanted=false
     if(!visible())return
@@ -28,7 +32,7 @@ export function roomPanel(world:World,change:(who:number)=>void,focus:()=>void,
     desk.removeAttribute('data-room')
     desk.removeAttribute('data-clear')
     toggle.setAttribute('aria-expanded','false')
-    toggle.innerHTML='Room <kbd>B</kbd>'
+    toggleLabel('Room')
     resize();focus()
   }
   async function open(){
@@ -46,7 +50,7 @@ export function roomPanel(world:World,change:(who:number)=>void,focus:()=>void,
         notice('Room unavailable. Live desk controls remain available. '+String(e))
       }finally{
         loading=false
-        toggle.innerHTML='Room <kbd>B</kbd>'
+        toggleLabel('Room')
       }
       if(!wanted||desk.hidden||!model)return
     }
@@ -55,12 +59,12 @@ export function roomPanel(world:World,change:(who:number)=>void,focus:()=>void,
     room.prepend(canvas)
     room.append(caption,announce)
     toggle.setAttribute('aria-expanded','true')
-    toggle.innerHTML='Desk <kbd>B</kbd>'
+    toggleLabel('Desk')
     place('gallery')
     resize()
   }
   function select(name:string){
-    const who=name==='director'?2:name==='vehicle'?3:role
+    const who=name==='director'?2:name==='vehicle'?3:name==='cabin'?8:role
     if(who!==role){
       if(paused){places.value=model?.report().view??'gallery';notice('Resume to change station.');return}
       change(who)
@@ -91,7 +95,7 @@ export function roomPanel(world:World,change:(who:number)=>void,focus:()=>void,
   },{passive:false})
   function sync(f:Snapshot,confirm:boolean){
     paused=f.paused
-    if(visible()&&f.role!==role)place(f.role===2?'director':'vehicle')
+    if(visible()&&f.role!==role)place(f.role===2?'director':f.role===8?'cabin':'vehicle')
     role=f.role
     toggle.disabled=confirm
     if(confirm)desk.removeAttribute('data-clear')

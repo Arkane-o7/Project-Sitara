@@ -2,6 +2,7 @@ import {circuits,warnings} from './circuits'
 import type {Snapshot,FlightEvent,Command,FlightPart} from './pilot'
 const fixed=(n:number,d=1)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})
 const labels:Record<string,string>={
+  'crew-reviewed':'Crew check reviewed','crew-no-go':'Crew systems · NO GO','cabin-confirmed':'Cabin check sent',
   'vehicle-reviewed':'Vehicle reviewed','vehicle-no-go':'Vehicle · NO GO','count-scrubbed':'Launch scrubbed',
   'poll-open':'Poll opened','poll-go':'Poll · GO','poll-no-go':'Poll · NO GO','poll-withdrawn':'Poll withdrawn',
   'lift-start':'Lift departing','lift-arrived':'Lift at landing','ingress-assisted':'Assisted boarding',
@@ -46,7 +47,7 @@ export function label(e:Pick<FlightEvent,'kind'|'value'>){
     return stations[Math.log2(e.value)]+' · '+(e.kind==='station-go'?'GO':'NO GO')
   if(e.kind==='crew-received')return 'Aboard ship · '+['','Left seat','Centre seat','Right seat'][e.value]
   if(e.kind==='crew-recovered')return 'Crew recovered'
-  if(e.kind==='role-changed')return ['','Crew','Flight director','Vehicle engineer','Observer','Instructor','Communications','Recovery team'][e.value]
+  if(e.kind==='role-changed')return ['','Crew','Flight director','Vehicle engineer','Observer','Instructor','Communications','Recovery team','Crew systems'][e.value]
   const s=labels[e.kind]??e.kind.replaceAll('-',' ')
   return e.kind.startsWith('belt-')||e.kind==='crew-changed'?s+' · '+e.value:s
 }
@@ -55,6 +56,10 @@ export function time(t:number) {
   return 'T'+(t<0?'−':'+')+[Math.floor(a/3600),Math.floor(a/60)%60,a%60].map(two).join(':')
 }
 export function task(f:Snapshot):[string,string,string?,Command?]{
+  if(f.range.crewVeto&&f.checked&&(f.phase==='pad'||f.phase==='countdown')){
+    if(f.range.needsReply)return ['Cabin check','Confirm all restraints, covers and cabin status for Crew systems.','Send check','checkCabin']
+    return ['Cabin check sent','Open Mission control and select Crew systems to review the reply.']
+  }
   switch(f.phase){
     case 'pad':
       if(f.access.door)return ['Access covers',`${f.access.door>0?'Opening':'Closing'} · ${Math.round(f.access.travel*100)}% open`]

@@ -189,3 +189,43 @@
  #hud footer :is(#log,#missionControl,#inspect){padding:0 4px}
  #hud #camera{max-width:24vw}
 }
+
+#desk #job{color:var(--blue);font-weight:550;padding-inline:9px}
+@media(max-width:620px),(max-width:860px) and (orientation:portrait){
+ #desk .deskIdentity{justify-content:space-between}
+ #desk #job{min-width:145px;max-width:54vw}
+}
+
+/* Give the station picker and the clock separate rows on a narrow phone.
+   Keep a single instrument row on short landscapes. */
+@media(max-width:620px),(max-width:860px) and (orientation:portrait){
+ #desk .deskHead{min-height:106px;row-gap:4px;padding-block:7px}
+ #desk .deskAlert{min-height:72px;padding-block:4px}
+ #desk:not([data-room]){grid-template-rows:auto auto auto minmax(286px,1fr) auto}
+ #desk #workstation{grid-template-rows:minmax(82px,1fr) minmax(204px,42%)}
+}
+@media(max-height:500px) and (min-width:500px) and (max-width:620px){
+ #desk .deskHead{display:flex;min-height:52px;padding-block:4px;gap:4px}
+ #desk .deskAlert{display:flex;min-height:54px;gap:7px}
+ #desk .deskIdentity .legend{display:none}
+ #desk #elapsed{white-space:normal;font-size:12px;text-align:right;max-width:92px}
+ #desk .deskActions{display:flex;gap:6px;padding-block:5px}
+ #desk #decisions,#desk #warning{margin-left:auto}
+ #desk .deskActions button{flex:0 0 auto}
+ #desk #instruction{font-size:12px}
+ #desk #workstation{grid-template-columns:1fr 1.25fr;grid-template-rows:1fr}
+ #desk #workstation section:not(.deskVideo){grid-area:1 / 2}
+ #desk:not([data-room]){grid-template-rows:48px 48px 44px minmax(131px,1fr) 49px}
+}
+
+@media(max-height:500px) and (min-width:500px) and (max-width:620px){
+ #desk .deskHead,#desk .deskAlert,#desk .deskActions{padding-block:2px;min-height:48px}
+ #desk .deskAlert{gap:6px}
+ #desk #countState{min-width:auto;gap:7px;white-space:nowrap;font-size:12px}
+ #desk #inbound>div,#desk #votes>div{gap:4px;line-height:1.1}
+ #desk #workstation h2{min-height:23px;font-size:11px}
+ #desk #votes span{font-size:11px}
+ #desk #votes b,#desk #inbound dt{font-size:12px}
+ #desk #inbound dd{font-size:13px}
+ #desk #workstation .deskVideo h2 span:first-child{font-size:10px;letter-spacing:0}
+}

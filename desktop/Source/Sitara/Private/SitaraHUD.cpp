@@ -249,7 +249,8 @@ void ASitaraHUD::DrawHUD()
         else if (Phase==TEXT("scrub")) Next=TEXT("Scrubbed    /    Flight director cancelled this attempt");
         else Next=Phase==TEXT("failed")?Data->GetStringField(TEXT("cause")):TEXT("Flight instruments   /   Spherical altitude and inertial speed");
         if (ManualClearance && (Held || (Phase==TEXT("pad") && Data->GetBoolField(TEXT("checked")))))
-            Next=TEXT("K  Flight director must clear the count");
+            Next=Data->GetObjectField(TEXT("range"))->GetBoolField(TEXT("needsReply"))?
+                TEXT("Enter  Send cabin check to Crew systems"):TEXT("K  Flight director must clear the count");
         if (Port && (static_cast<uint32>(Data->GetNumberField(TEXT("attached")))&64u))
             Next=TEXT("Shroud covers the window until separation.   X  Return to instruments");
         if (!Mode->Feedback.IsEmpty()) Next=Mode->Feedback;
@@ -401,7 +402,8 @@ void ASitaraHUD::DrawHUD()
         Data->GetStringField(TEXT("cause"))+TEXT("     F6  Flight report");
     else if (Phase!=TEXT("PAD")) Next=Phase==TEXT("ORBIT")?TEXT("Orbit verified     N  Return     G  Attitude     T  Radio     F4  Systems     F6  Report"):TEXT("Automatic flight");
     if (ManualClearance && (Hold || (Phase==TEXT("PAD") && Data->GetBoolField(TEXT("checked")))))
-        Next=TEXT("K  Flight director must clear the count");
+        Next=Data->GetObjectField(TEXT("range"))->GetBoolField(TEXT("needsReply"))?
+            TEXT("Enter  Send cabin check to Crew systems"):TEXT("K  Flight director must clear the count");
     if (Mode->FlightView()) Next=TEXT("Virtual mount    /    Y  Next lens     +/-  Zoom     Home  Reset     C  Return to crew");
     if (Mode->bDirected) Next+=TEXT("     /     Cinematic     P  Manual");
     else if (Next.Len()<74) Next+=TEXT("     P  Cinematic");

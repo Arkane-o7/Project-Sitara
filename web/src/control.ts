@@ -1,15 +1,17 @@
 import './control.css'
+import {warnings} from './circuits'
 import {roomPanel} from './room-panel'
-import {hint} from './keyboard'
+import {hint,shortcutList} from './keyboard'
 import {selector as $} from './platform'
 import {label,stations,time} from './telemetry'
 import type {Command,Pilot,Snapshot} from './pilot'
 import type {World} from './world'
 import type {CameraName} from './cameras'
 
-const trendNames=['','Altitude · km','Inertial speed · m/s','Dynamic pressure · kPa','Stack mass · t','Thrust · kN','Pad wind · m/s','Mass flow · kg/s']
-const units=[1,1e-5,.001,.001,.001,.001,.001,.001]
-const deskRole=(role:number)=>role===2||role===3
+const trendNames=['','Altitude · km','Inertial speed · m/s','Dynamic pressure · kPa','Stack mass · t','Thrust · kN','Pad wind · m/s','Mass flow · kg/s',
+  'Cabin pressure · kPa','CO₂ · Pa','Oxygen · kPa','Charge · %','Load · W','Air · K']
+const units=[1,1e-5,.001,.001,.001,.001,.001,.001,.001,.01,.001,.001,.1,.01]
+const deskRole=(role:number)=>role===2||role===3||role===8
 const button=(id:string)=>$<HTMLButtonElement>('#'+id)
 const set=(element:Element,text:string)=>{if(element.textContent!==text)element.textContent=text}
 const write=(id:string,text:string)=>set($('#'+id),text)
@@ -61,9 +63,9 @@ function plot(){
     dot.style.top=y(which)+'%'
   }
   return {
-    paint,reset(){locked=undefined;offset=0},
+    paint,reset(role=0){locked=undefined;offset=0;column=role===8?8:6},
     move(key:string,f:Snapshot){
-      if(key==='z'){column=column%7+1;offset=0}
+      if(key==='z'){column=f.role===8?8+(column-7)%6:column%7+1;offset=0}
       if(key==='f' && (locked||f.range.plot.length)){locked=locked?undefined:f;offset=0}
       if(locked && key==='arrowleft')offset=Math.min(locked.range.plot.length-1,offset+1)
       if(locked && key==='arrowright')offset=Math.max(0,offset-1)
@@ -80,9 +82,12 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
   const cams=world.cameras
   let saved:{mode:CameraName;yaw:number;tilt:number;zoom:number}|undefined
   let station=1,confirm=false
+  const job=$<HTMLSelectElement>('#job')
+  job.onchange=()=>{switchRole(Number(job.value));focus()}
   const graph=plot()
   const votes=stations.map(s=>row('#votes','<b>'+s+'</b><strong></strong><span></span>'))
   const names=['Altitude · sphere','Speed · inertial','Dynamic pressure','Thrust','Mass flow']
+  const habitat=['Cabin pressure','Oxygen','Carbon dioxide','Air temperature','Battery']
   const data=names.map((s,i)=>row('#inbound','<dt>'+s+'</dt><dd><b>—</b><span>'+['km','m/s','kPa','kN','kg/s'][i]+'</span></dd>'))
   const history=Array.from({length:6},()=>{
     const node=document.createElement('li')
@@ -138,17 +143,23 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
   function sync(f:Snapshot){
     if(f.yard?.live||f.field||!deskRole(f.role)){leave();return false}
     if(!saved)enter()
-    if(station!==f.role){station=f.role;confirm=false;graph.reset();focus()}
+    if(station!==f.role){
+      station=f.role;confirm=false;graph.reset(station);focus()
+      if(station===8)pane('telemetry')
+      else pane('readiness')
+    }
+    if(job.value!==String(station))job.value=String(station)
+    job.disabled=f.paused||confirm
     room.sync(f,confirm)
     button('deskRadio').hidden=!f.network.active
-    const r=f.range,p=r.packet,dir=station===2
+    const r=f.range,p=r.packet,dir=station===2,cabin=station===8
     const pad=f.phase==='pad',count=f.phase==='countdown',held=f.hold,ground=pad||count
-    const fresh=r.fresh,denied=r.approved!==r.answered,veto=r.veto
+    const fresh=r.fresh,denied=r.approved!==r.answered,veto=r.veto||r.crewVeto,own=cabin?r.crewVeto:r.veto
     const age=p?reading(f.world-Number(p.tick)/20)+' s':'—'
     const closed=f.phase==='scrub'
     const holdTime=r.heldSince===null?'':reading(f.world-Number(r.heldSince)/20,1)+' s'
     const clear=r.cleared||(count&&!r.manual)
-    write('job',(dir?'Flight director':'Vehicle engineer')+(f.cutoff===null?'':' · Test '+f.cutoff))
+    write('jobLabel','Mission control'+(f.cutoff===null?'':' · Test '+f.cutoff))
     write('clockT',time(f.met))
     write('clockUT',new Date((f.epoch+f.world)*1000).toISOString().slice(11,19)+' UTC')
     write('deskPause',f.paused?'Resume':'Pause')
@@ -158,8 +169,14 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
     write('elapsed',f.paused?'Paused':(held?holdTime+'  ·  ':'')+f.rate+'×')
     write('instruction',confirm?'End this attempt and cancel launch?':
       closed?'Attempt closed by the flight director.':f.paused?'Resume to continue the procedure.':
-      !ground?fresh?'Telemetry received at SHAR.':'No coverage. Last reception held.':
-      veto?dir?'Vehicle NO GO. Switch to the engineer for review.':
+      !ground&&!fresh?'No coverage. Last reception held.':
+      cabin&&r.crewVeto?r.canReviewCrew?'Crew reply received. Review to withdraw NO GO.':
+        p?.alarms?'Check cabin cautions before review.':'Return to the crew and send a cabin check.':
+      cabin&&ground?'NO GO requests a check from the crew.':
+      cabin&&p?p.alarms?warnings(p.alarms):'Cooling '+(p.switches&8?'on':'off')+' · Load '+reading(p.drawnW,1)+' W':
+      !ground?'Telemetry received at SHAR.':
+      r.crewVeto&&(!r.veto||dir)?'Crew NO GO. Check with Crew systems.':
+      r.veto?dir?'Vehicle NO GO. Switch to the engineer for review.':
         r.canReview?'A new sample is ready for review.':'Awaiting a new vehicle sample.':
       r.active?'Collecting five station reports.':
       !dir?'Report a vehicle NO GO to inhibit launch.':
@@ -176,7 +193,7 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
       'SHAR · Age '+age]:[]
     for(const [i,node] of votes.entries()){
       const bit=1<<i,answered=r.answered&bit,approved=r.approved&bit
-      const stop=(veto&&i===1)||(answered&&!approved)
+      const stop=(r.veto&&i===1)||(r.crewVeto&&i===0)||(answered&&!approved)
       const vote=stop?'NO GO':r.active&&!answered?'Polling':!ground?approved?'GO':'Auto':
         !fresh||!p||!(p.checks&bit)?'Wait':answered?'GO':'Ready'
       const field=node.children[1] as HTMLElement
@@ -192,8 +209,15 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
     write('lost',optics.state==='horizon'?'Below the camera horizon':'Target below camera resolution')
     write('videoMode',optics.visible?optics.state==='plume'?'Plume only':'Direct':'No view')
     tint($('#videoMode'),optics.visible?'blue':'amber')
-    const values=p?[p.altitude/1000,p.velocity,p.dynamic/1000,p.thrust/1000,p.flow]:[]
-    data.forEach((node,i)=>set(node.children[1].children[0],p?reading(values[i],i===0?3:2):'—'))
+    write('sourceName',cabin?'Cabin':'Range telemetry')
+    const values=p?cabin?[p.airPa/1000,p.o2Pa/1000,p.co2Pa,p.kelvin,p.charge*100]:
+      [p.altitude/1000,p.velocity,p.dynamic/1000,p.thrust/1000,p.flow]:[]
+    const units=cabin?['kPa','kPa','Pa','K','%']:['km','m/s','kPa','kN','kg/s']
+    data.forEach((node,i)=>{
+      set(node.children[0],cabin&&i===4&&p?(p.reserve?'CM':'SM')+' battery':(cabin?habitat:names)[i])
+      set(node.children[1].children[0],p?reading(values[i],i===0?3:2):'—')
+      set(node.children[1].children[1],units[i])
+    })
     history.forEach((li,i)=>{
       const event=r.notices[i]
       if(li.hidden===!!event)li.hidden=!event
@@ -209,15 +233,17 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
       if(b.disabled!==block)b.disabled=block
     }
     write('toOther',hint(dir?'Vehicle · E':'Director · D'))
-    button('toOther').setAttribute('aria-keyshortcuts',dir?'E':'D')
+    const otherKey=shortcutList(dir?'E':'D')
+    if(otherKey)button('toOther').setAttribute('aria-keyshortcuts',otherKey)
+    else button('toOther').removeAttribute('aria-keyshortcuts')
     allow('toCrew',true,!confirm)
     allow('toOther',true,!confirm)
     allow('poll',dir&&(pad||held),!r.active&&!veto)
     allow('authorize',dir&&pad,clear)
-    allow('veto',!dir&&ground&&!veto)
-    allow('review',!dir&&ground&&veto,r.canReview)
+    allow('veto',!dir&&ground&&!own)
+    allow('review',!dir&&ground&&own,cabin?r.canReviewCrew:r.canReview)
     write('deskHold',hint(held?'Release · H':'Hold · H'))
-    allow('deskHold',count&&(!held||dir),!held||clear)
+    allow('deskHold',!cabin&&count&&(!held||dir),!held||clear)
     allow('scrub',dir&&held)
     allow('confirmScrub',confirm)
     $('#decisions').hidden=confirm
@@ -248,7 +274,8 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
     }
     if(room.key(k))return true
     if(k==='escape'||k==='k'){switchRole(1);return true}
-    if(k==='e'&&f.role===2||k==='d'&&f.role===3){switchRole(f.role===2?3:2);return true}
+    const duty=k==='c'?8:k==='e'?3:k==='d'?2:0
+    if(duty){if(f.role!==duty)switchRole(duty);return true}
     if(['z','f','arrowleft','arrowright'].includes(k)){
       graph.move(k,f);pane('trend');return true
     }
@@ -261,10 +288,11 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
       const b=button(id)
       if(!b.disabled&&!b.hidden){focus();act(command,value)}
     }
+    const report=f.role===8?'crewReport':'report'
     if(k==='p')issue('poll','poll')
     else if(k==='h'||k==='enter'&&f.hold&&f.role===2)issue('deskHold',f.hold?'release':'hold')
-    else if(k==='n')issue('veto','report')
-    else if(k==='r'||k==='enter'&&f.role===3)issue('review','report',1)
+    else if(k==='n')issue('veto',report)
+    else if(k==='r'||k==='enter'&&f.role!==2)issue('review',report,1)
     else if(k==='enter')issue('authorize','count')
     else return false
     return true

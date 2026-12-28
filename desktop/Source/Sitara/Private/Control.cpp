@@ -18,8 +18,10 @@
 namespace {
 const TCHAR* GraphNames[]={TEXT(""),TEXT("Sphere altitude   /   km"),TEXT("Inertial speed   /   m/s"),
     TEXT("Dynamic pressure   /   kPa"),TEXT("Stack mass   /   t"),TEXT("Thrust   /   kN"),
-    TEXT("Pad wind   /   m/s"),TEXT("Propellant flow   /   kg/s")};
-const double Factors[]={1,1e-5,.001,.001,.001,.001,.001,.001};
+    TEXT("Pad wind   /   m/s"),TEXT("Propellant flow   /   kg/s"),
+    TEXT("Cabin pressure   /   kPa"),TEXT("CO2   /   Pa"),TEXT("Oxygen   /   kPa"),
+    TEXT("Charge   /   %"),TEXT("Load   /   W"),TEXT("Temperature   /   K")};
+const double Factors[]={1,1e-5,.001,.001,.001,.001,.001,.001,.001,.01,.001,.001,.1,.01};
 }
 
 bool ASitaraMode::AtYard() const {
@@ -30,7 +32,7 @@ bool ASitaraMode::AtYard() const {
 bool ASitaraMode::AtDesk() const {
     if (Replay || !State || AtYard() || InField()) return false;
     const int Job=int(State->GetNumberField(TEXT("role")));
-    return Job==SI_DIRECTOR || Job==SI_ENGINEER;
+    return Job==SI_DIRECTOR || Job==SI_ENGINEER || Job==SI_CREW_SYSTEMS;
 }
 
 bool ASitaraMode::DeskInput(APlayerController* PC,float Seconds) {
@@ -39,7 +41,8 @@ bool ASitaraMode::DeskInput(APlayerController* PC,float Seconds) {
         if (Issue(SI_ROLE,Id)) {
             bShowRig=false;bShowHud=true;bScrubPrompt=false;
             if (Id==SI_PILOT) bRoom=false;
-            else if (InRoom()) Room->Focus(Id==SI_DIRECTOR?2:3);
+            else if (InRoom()) Room->Focus(Id==SI_DIRECTOR?2:Id==SI_CREW_SYSTEMS?6:3);
+            Channel=Id==SI_CREW_SYSTEMS?8:6;
             FrozenPlot.Reset();Cursor=0;
         }
     };
@@ -71,18 +74,22 @@ bool ASitaraMode::DeskInput(APlayerController* PC,float Seconds) {
     }
     if (Hit(EKeys::Escape)) {Station(SI_PILOT);return true;}
     const bool Director=int(State->GetNumberField(TEXT("role")))==SI_DIRECTOR;
+    const bool Cabin=int(State->GetNumberField(TEXT("role")))==SI_CREW_SYSTEMS;
     const bool Held=State->GetBoolField(TEXT("hold"));
     const FString Phase=State->GetStringField(TEXT("phase"));
     const bool Count=Phase==TEXT("countdown"), OnPad=Count || Phase==TEXT("pad");
     const auto Ops=State->GetObjectField(TEXT("range"));
     if (!Feedback.IsEmpty() && !State->GetBoolField(TEXT("paused")) &&
-        (Ops->GetBoolField(TEXT("cleared")) || Ops->GetBoolField(TEXT("canReview")))) Feedback.Reset();
+        (Ops->GetBoolField(TEXT("cleared")) || Ops->GetBoolField(Cabin?TEXT("canReviewCrew"):TEXT("canReview")))) Feedback.Reset();
     const bool Confirm=Hit(EKeys::Enter) || Hit(EKeys::Gamepad_FaceButton_Bottom);
-    if (Hit(EKeys::Gamepad_RightShoulder) || (Director?Hit(EKeys::E):Hit(EKeys::D))) {
-        Station(Director?SI_ENGINEER:SI_DIRECTOR);return true;
+    if (!Cabin && Hit(EKeys::C)) {Station(SI_CREW_SYSTEMS);return true;}
+    if ((Cabin || Director) && Hit(EKeys::E)) {Station(SI_ENGINEER);return true;}
+    if (!Director && Hit(EKeys::D)) {Station(SI_DIRECTOR);return true;}
+    if (Hit(EKeys::Gamepad_RightShoulder)) {
+        Station(Director?SI_ENGINEER:Cabin?SI_DIRECTOR:SI_CREW_SYSTEMS);return true;
     }
     if (InRoom()) RoomInput(PC,Seconds);
-    if (!InRoom() && (Hit(EKeys::Z) || Hit(EKeys::Gamepad_DPad_Up))) {Channel=Channel%7+1;Cursor=0;}
+    if (!InRoom() && (Hit(EKeys::Z) || Hit(EKeys::Gamepad_DPad_Up))) {Channel=Cabin?8+(Channel-7)%6:Channel%7+1;Cursor=0;}
     if (!InRoom() && (Hit(EKeys::F) || Hit(EKeys::Gamepad_DPad_Down))) {
         if (FrozenPlot) FrozenPlot.Reset();
         else if (!Ops->GetArrayField(TEXT("plot")).IsEmpty()) FrozenPlot=State;
@@ -96,7 +103,8 @@ bool ASitaraMode::DeskInput(APlayerController* PC,float Seconds) {
     }
     if (!OnPad) return true;
     if (Count && (Hit(EKeys::H) || Hit(EKeys::Gamepad_FaceButton_Right))) {
-        if (!Held || Director) Issue(Held?SI_RELEASE:SI_HOLD);
+        if (Cabin) Feedback=TEXT("Use N for a crew NO GO");
+        else if (!Held || Director) Issue(Held?SI_RELEASE:SI_HOLD);
         else Feedback=TEXT("Only the director can release this hold");
     } else if (Director) {
         if (Hit(EKeys::P) || Hit(EKeys::Gamepad_FaceButton_Left)) Issue(SI_POLL);
@@ -108,8 +116,8 @@ bool ASitaraMode::DeskInput(APlayerController* PC,float Seconds) {
             else {bScrubPrompt=true;bShowHud=true;Feedback.Reset();}
         }
     } else {
-        if (Hit(EKeys::N) || Hit(EKeys::Gamepad_FaceButton_Left)) Issue(SI_VEHICLE_REPORT,0);
-        else if (Hit(EKeys::R) || Confirm) Issue(SI_VEHICLE_REPORT,1);
+        if (Hit(EKeys::N) || Hit(EKeys::Gamepad_FaceButton_Left)) Issue(Cabin?SI_CREW_REPORT:SI_VEHICLE_REPORT,0);
+        else if (Hit(EKeys::R) || Confirm) Issue(Cabin?SI_CREW_REPORT:SI_VEHICLE_REPORT,1);
     }
     return true;
 }
@@ -120,6 +128,8 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
     const auto Ops=St->GetObjectField(TEXT("range"));
     const auto Packet=Ops->HasTypedField<EJson::Object>(TEXT("packet"))?Ops->GetObjectField(TEXT("packet")):Report();
     const bool Director=int(St->GetNumberField(TEXT("role")))==SI_DIRECTOR;
+    const bool Cabin=int(St->GetNumberField(TEXT("role")))==SI_CREW_SYSTEMS;
+    const bool CrewVeto=Ops->GetBoolField(TEXT("crewVeto"));
     const bool Held=St->GetBoolField(TEXT("hold")),Paused=St->GetBoolField(TEXT("paused"));
     const bool Active=Ops->GetBoolField(TEXT("active")),Fresh=Ops->GetBoolField(TEXT("fresh"));
     const bool Cleared=Ops->GetBoolField(TEXT("cleared")),Veto=Ops->GetBoolField(TEXT("veto"));
@@ -160,7 +170,7 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
     }
     Box(0,0,5,70,Orange);
     Label(25,12,Mode.PanelName+TEXT("    /    SHAR"),Orange,1.03f);
-    Label(25,37,Director?TEXT("Flight director"):TEXT("Vehicle engineer"),Paper,1.32f);
+    Label(25,37,Director?TEXT("Flight director"):Cabin?TEXT("Crew systems"):TEXT("Vehicle engineer"),Paper,1.32f);
     Label(A+19,14,TEXT("MISSION CLOCK"),Dim,.91);
     Label(A+19,33,When,Paper,1.44);
     Label(A+238,14,TEXT("UNIVERSAL TIME"),Dim,.91);
@@ -175,7 +185,7 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
     Box(0,71,W,49,Tint);
     FString StateText=Held?TEXT("COUNT HELD"):Count?TEXT("COUNT RUNNING"):Pad?TEXT("PRELAUNCH"):
                       Cancelled?TEXT("SCRUBBED"):Fresh?TEXT("TRACKING"):TEXT("NO CARRIER");
-    const FLinearColor Flag=Veto || Cancelled || (Ground && Received!=Approved)?Warn:
+    const FLinearColor Flag=Veto || CrewVeto || Cancelled || (Ground && Received!=Approved)?Warn:
         Held || !Fresh || (Pad && !Cleared)?Orange:Mint;
     Box(24,88,10,13,Flag);
     Label(46,83,StateText,Flag,1.16);
@@ -183,7 +193,15 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
     if (Mode.bScrubPrompt) Action=TEXT("End this attempt?     Y   Scrub launch      Esc   Keep hold");
     else if (!Mode.Feedback.IsEmpty()) Action=Mode.Feedback;
     else if (Cancelled) Action=TEXT("Attempt closed by the flight director");
+    else if (!Ground && Cabin && Fresh && Packet)
+        Action=FString::Printf(TEXT("Cooling %s     Load %.1f W     %s"),
+            (int(Packet->GetNumberField(TEXT("switches")))&8)?TEXT("on"):TEXT("off"),
+            Packet->GetNumberField(TEXT("drawnW")),Packet->GetNumberField(TEXT("alarms"))?TEXT("Cautions active"):TEXT("No cautions"));
     else if (!Ground) Action=Fresh?TEXT("Telemetry received at SHAR"):TEXT("Outside local coverage. Values held at last reception.");
+    else if (Cabin && CrewVeto) Action=Ops->GetBoolField(TEXT("canReviewCrew"))?
+        TEXT("R   Review the received cabin check"):TEXT("K   Return to crew and send a cabin check");
+    else if (Cabin) Action=TEXT("N   Inhibit launch and request a cabin check");
+    else if (CrewVeto && (!Veto || Director)) Action=TEXT("Crew NO GO. C   Check with Crew systems");
     else if (Veto) Action=Director?TEXT("Vehicle NO GO. Switch to engineer with E to review."):
         Ops->GetBoolField(TEXT("canReview"))?TEXT("New sample received. R   Review and withdraw NO GO"):TEXT("Awaiting a new vehicle sample");
     else if (Active) Action=TEXT("Collecting five station reports");
@@ -196,7 +214,7 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
     Label(A+19,84,Action,Mode.bScrubPrompt?Warn:Paper,1.08);
     if (Held && !Ops->HasTypedField<EJson::Null>(TEXT("heldSince")))
         Label(W-25,84,FString::Printf(TEXT("HELD   %.1f s"),Time-.05*FCString::Atod(*Ops->GetStringField(TEXT("heldSince")))),Orange,1.14,true);
-    else Label(W-25,84,Director?TEXT("E    Vehicle desk"):TEXT("D    Flight director"),Ice,1.06,true);
+    else Label(W-25,84,Director?TEXT("C   Crew systems    E   Vehicle"):Cabin?TEXT("D   Director    E   Vehicle"):TEXT("D   Director    C   Crew systems"),Ice,1.06,true);
 
     if (Mode.InRoom()) {
         Box(0,H-69,W,69,Base);
@@ -205,7 +223,7 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
         Label(W-24,H-56,!Online?TEXT("OPTICS    NO VIEW"):Jet?TEXT("OPTICS    PLUME"):TEXT("OPTICS    LIVE"),Online?Mint:Orange,1.f,true);
         Label(24,H-29,TEXT("B   Desk      K   Crew"),Ice);
         const auto Hint=Director?(Count?Held?TEXT("P   Poll     H   Release     S   Scrub"):TEXT("H   Hold"):
-            TEXT("P   Poll     Enter   Authorize")):Veto?TEXT("R   Review"):TEXT("N   NO GO");
+            TEXT("P   Poll     Enter   Authorize")):(Cabin?CrewVeto:Veto)?TEXT("R   Review"):TEXT("N   NO GO");
         if (Ground) Label(272,H-29,Hint,Paper);
         Label(W-24,H-29,TEXT("1  2  3   Rate     Space   Pause"),Paused?Orange:Paper,1.f,true);
         return;
@@ -231,7 +249,7 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
         Box(24,Y-4,A-42,1,Rule);
         Label(24,Y+5,Stations[I],Paper,1.10);
         Label(24,Y+28,Packet || I==4?Details[I]:TEXT("No sample"),Dim,.96);
-        const bool Stop=(Veto && I==1) || (Received&Bit && !(Approved&Bit));
+        const bool Stop=(CrewVeto && I==0) || (Veto && I==1) || (Received&Bit && !(Approved&Bit));
         const bool Good=Ground?Fresh && (Mask&Bit) && !Stop:Approved&Bit;
         const TCHAR* Vote=Stop?TEXT("NO GO"):Active && !(Received&Bit)?TEXT("POLLING"):
             !Ground?(Good?TEXT("GO"):TEXT("AUTO")):!Fresh?TEXT("WAIT"):!Good?TEXT("WAIT"):
@@ -239,19 +257,24 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
         Label(A-18,Y+5,Vote,Stop?Warn:Good && (!Active || (Received&Bit))?Mint:Orange,1.02,true);
     }
 
-    Label(B+19,143,TEXT("RANGE TELEMETRY"),Dim);
+    Label(B+19,143,Cabin?TEXT("CABIN"):TEXT("RANGE TELEMETRY"),Dim);
     Label(W-24,143,!Packet?TEXT("WAIT"):Fresh?TEXT("LIVE"):TEXT("STALE"),Fresh?Mint:Orange,.98,true);
     const TCHAR* Names[]={TEXT("Altitude     /     sphere"),TEXT("Speed     /     inertial"),
         TEXT("Dynamic pressure"),TEXT("Thrust"),TEXT("Mass flow")};
     const TCHAR* Keys[]={TEXT("altitude"),TEXT("velocity"),TEXT("dynamic"),TEXT("thrust"),TEXT("flow")};
+    const TCHAR* Life[]={TEXT("Cabin pressure"),TEXT("Oxygen"),TEXT("Carbon dioxide"),TEXT("Air temperature"),
+        Packet && Packet->GetBoolField(TEXT("reserve"))?TEXT("CM battery"):TEXT("SM battery")};
+    const TCHAR* Channels[]={TEXT("airPa"),TEXT("o2Pa"),TEXT("co2Pa"),TEXT("kelvin"),TEXT("charge")};
+    const TCHAR* LifeUnits[]={TEXT("kPa"),TEXT("kPa"),TEXT("Pa"),TEXT("K"),TEXT("%")};
+    const double LifeScale[]={.001,.001,1.,1.,100.};
     const TCHAR* Units[]={TEXT("km"),TEXT("m/s"),TEXT("kPa"),TEXT("kN"),TEXT("kg/s")};
     for (int I=0;I<5;I++) {
         const float Y=178+Pitch*I;
         Box(B+19,Y-4,A-43,1,Rule);
-        Label(B+19,Y+3,Names[I],Dim,.95);
-        const double V=Read(Keys[I])*(I==1||I==4?1.:.001);
+        Label(B+19,Y+3,Cabin?Life[I]:Names[I],Dim,.95);
+        const double V=Cabin?Read(Channels[I])*LifeScale[I]:Read(Keys[I])*(I==1||I==4?1.:.001);
         Label(B+19,Y+21,!Packet?TEXT("--"):FString::Printf(TEXT("%.*f"),I==0?3:2,V),Fresh?Paper:Dim,1.38);
-        Label(W-24,Y+24,Units[I],Fresh?Ice:Dim,1.07,true);
+        Label(W-24,Y+24,Cabin?LifeUnits[I]:Units[I],Fresh?Ice:Dim,1.07,true);
     }
     if (!Online) {
         Box(A,126,B-A,Bottom-126,Base);
@@ -324,12 +347,12 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
     if (Ground) {
         const auto Hint=Director?(Pad?TEXT("P    Poll      Enter    Authorize"):
             Held?TEXT("P    Poll      H    Release      S    Scrub"):TEXT("H    Hold")):
-            Veto?TEXT("R    Review sample"):TEXT("N    NO GO");
+            (Cabin?CrewVeto:Veto)?TEXT("R    Review sample"):TEXT("N    NO GO");
         Label(294,H-37,Hint,Paper,1.01);
     } else if (St->GetObjectField(TEXT("network"))->GetBoolField(TEXT("active"))) {
         Label(294,H-37,TEXT("T    Orbital radio"),Ice,1.01);
     }
-    Label(753,H-37,TEXT("B   Room"),Mint,1.01);
+    Label(697,H-37,Cabin?TEXT("B   Room"):TEXT("C   Crew systems    B   Room"),Mint,1.01);
     Label(W-24,H-37,TEXT("1  2  3    Rate       Space    Pause       F7    Audio"),Dim,.98,true);
 }
 

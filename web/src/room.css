@@ -28,12 +28,12 @@
 }
 @media(max-width:620px),(max-width:860px) and (orientation:portrait){
  #desk .deskAlert{grid-template-columns:minmax(0,1fr) auto auto;gap:3px 7px}
- #desk #openRoom{grid-area:1 / 3;min-height:36px;min-width:63px}
+ #desk #openRoom{grid-area:1 / 3;min-height:44px;min-width:63px}
  #elapsed{justify-self:end}
  #roomNote{font-size:12px}
 }
 @media(max-height:500px){
  #desk[data-room]{grid-template-rows:auto auto minmax(158px,1fr) auto}
  #roomTools{bottom:5px}
- #desk #openRoom{min-height:32px}
+ #desk #openRoom{min-height:44px}
 }

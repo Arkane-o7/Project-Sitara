@@ -117,3 +117,37 @@ python3 tools/desktop.py --mute --offscreen --room-test --low --size 1152x648
 - Both seven-test runs passed. `tests/optical.py` measured the first unresolved sample of its sparse flight sweep at tick 4500 (139.11 km), then Earth occultation at tick 14020. Power loss changed the receiver independently. Save and restore reproduced the result. See `artifacts/verify/op7-*.log`.
 - The browser room test checks a visible climb and then loss of detail with continuing telemetry. See `op8-verify.jpg` and the [Web-07 extraction](browser-week.md#web-07-from-an-extraction). The Unreal captures are `artifacts/ue/offscreen/room-1344x756` and `room-low-1152x648`. Both passed 46 frames. At frame 38 the camera reached its 0.18335° horizontal limit. Frame 39 lost resolution with a fresh packet. Frames 41–42 lost sight over the horizon. At tick 119839, packet 119830 was fresh without an optical image. Frame 44 verifies the desk. Compare `artifacts/verify/mh3-orbit.jpg` against `op9-face.jpg` and `op10-face.jpg`.
 - The centre 631 × 420 crops from frame 04 passed `tests/room_light.py` at both sizes. Median absolute error was 5.3 levels in each, largest errors 11.7 and 11.9 and lamp miss 1 px. Warm setup took about 147 and 96 ms on this Mac. Slow first shader use remains open. Check `artifacts/verify/op{9,10}-{room,light}.log` and the two probe logs. The sensor and optical system remain illustrative. Cloud and glare, calibrated contrast, independently established SHAR equipment and real low-end measurements remain open.
+
+## Crew systems
+
+28 December 2026 UTC. On the development branch, **Begin mission → Enter → Enter → K → B → C** boards three crew, marks them ready and places the operator at Crew systems. In the browser choose the duty from the station menu, or the seat from the room selector. In Unreal, right shoulder cycles duties and the room has a seventh viewpoint. **N** reports a no-go and requests a cabin check. Switch with **K** and confirm with **Enter**. Go back with **K → C** and use **R** once the reply arrives. **D** returns to the director. **P** starts a fresh poll. After GO, start the countdown or release a hold. There is no required walk.
+
+The cabin and ground displays can be on different sampling ticks. The [model and evidence](../research/control.md#crew-systems-in-the-launch-room) explain the distinction. There are no invented vital signs. The crew station adds six channels to the 60-second plot. Z cycles pressure, CO₂, oxygen, charge, load and temperature. F freezes only this plot. No sample is drawn through a break. A crew review never removes a vehicle objection. Holding the count stops arm motion and leaves systems, sampling and the world clock running.
+
+```sh
+cmake --build build/native -j3
+cmake --build build/wasm -j3
+for d in native wasm
+do
+  ctest --test-dir build/$d -j2 -R '^(crew_desk|optical|optical_geometry|control|pilot|plumes|scenario|radio_network)$' --output-on-failure
+done
+python3 tools/web_data.py
+python3 tools/web_inputs.py
+python3 tests/desktop_suites.py
+python3 tools/desktop.py --mute --build
+python3 tools/desktop.py --mute --offscreen --room-test --size 1312x738
+python3 tools/desktop.py --mute --offscreen --room-test --low --size 1120x630
+python3 tests/room_monitor.py artifacts/ue/offscreen/room-1312x738/room-26.png artifacts/ue/offscreen/room-low-1120x630/room-26.png
+cd web
+node_modules/.bin/tsc --noEmit
+export BASE=http://127.0.0.1:4185
+for suite in crew-desk room control control-fit keyboard-route
+do
+  ART=../artifacts/verify/new-$suite node --experimental-strip-types test/$suite.mjs || exit 1
+done
+```
+
+- `tests/crew_desk.py` first failed when station 8 was unknown (cd1-red). Both eight-test sets passed (cd4) after adding role 8 and commands 51 and 52 without renumbering any previous input. The test opens a restraint, rejects an early reply and forbidden actions, uses two different request ticks, holds before launch, restores in transit, checks two independent vetoes and follows orbital cooling through the delayed sample. Old preflight routes use the existing five reports. Recordings using the new inputs need a new reader.
+- The first browser attempt failed for a missing role selector (cd5red). Six layouts passed the two holds, crew reply and flight exercise. The room regression then found the elapsed-time label covering pause on 568 × 320 (cd7). The short landscape controls now occupy single rows. On a narrow phone the default seat gaze uses the primary monitor socket, with the age in view. Compare `artifacts/verify/cd7-room/short-veto.png` and `cd8-room/short-veto.png`, then `cd8-crew-desk/phone-seat.png` and `cd9-crew-desk/phone-seat.png`. All 11 layout checks and the director exercise passed. A new check caught an unchanged C after swapping to J (cd17red). Both keyboard routes passed the swap and disabled-letter checks (cd18).
+- Unreal's 46-frame reference lacked the new observations (cd10-red-ue). High and Low each passed 58 frames. At tick 648 the seated pilot sent the report. The desk still lacked it at 654. At 656 it could review and the existing vehicle no-go remained in force. Stale packet 12760 held across loss. Packet 119840 was fresh at 119849. Compare `artifacts/verify/cd12-shots.jpg` and `cd16-shots.jpg`. The 1,360 and 1,088 px shots revealed white bands covering the names. Thick line caps crossed the cell boundary. The pixel check failed on both edges at 100% bright. Explicit filled rectangles reduced the two edge proportions to 38.5% and 0% at 1,312 px, 45.5% and 0% at 1,120 px. See `cd14-spill.log`, `cd15-corrected.jpg`, `cd15-spill.log` and `cd16-spill.log`. The remaining stripe at the left is intentional.
+- This is an illustrative environment and readiness monitor. The station locations, vote timing, individual operator duties and cabin response protocol remain estimates. Physical phone, low-end machine, Windows and cooked-room tests remain open.

@@ -4,7 +4,7 @@ import {low} from './platform'
 import type {Snapshot} from './pilot'
 
 const white='#e3eeff',blue='#85cffa',ok='#72e8aa',amber='#ffbe63',red='#ff7964'
-// Twelve cells, each a 4:3 plate. The clocks occupy the last third.
+// Twelve 4:3 cells, including two clocks and two crew systems displays.
 // A single upload per new receiver packet, local command or clock second.
 export function instruments(){
   const plate=document.createElement('canvas')
@@ -19,7 +19,7 @@ export function instruments(){
   let receipt:ReturnType<typeof record>|null=null
   function record(f:Snapshot){
     const r=f.range,p=r.packet
-    return {hold:f.hold,veto:r.veto,tick:p?.tick??null,belts:p?.belts??null,link:r.contact,
+    return {hold:f.hold,veto:r.veto,crewVeto:r.crewVeto,airPa:p?.airPa??null,alarms:p?.alarms??null,tick:p?.tick??null,belts:p?.belts??null,link:r.contact,
       stale:!r.fresh,approved:r.approved,checks:p?.checks??null,met:time(f.met),
       utc:new Date((f.epoch+f.world)*1000).toISOString().slice(11,19)}
   }
@@ -38,7 +38,7 @@ export function instruments(){
   }
   function draw(f:Snapshot){
     const r=f.range,p=r.packet, data=record(f)
-    const sig=[data.tick,data.met,data.utc,r.fresh,r.round,r.approved,r.answered,r.active,r.veto,r.contact,r.optical.state,f.hold,f.phase,f.sequence,f.run,f.branch,r.notices[0]?.tick].join('/')
+    const sig=[data.tick,data.met,data.utc,r.fresh,r.round,r.approved,r.answered,r.active,r.veto,r.crewVeto,r.contact,r.optical.state,f.hold,f.phase,f.sequence,f.run,f.branch,r.notices[0]?.tick].join('/')
     if(sig===key)return
     key=sig
     receipt=data
@@ -61,9 +61,9 @@ export function instruments(){
       ink(text,20,y+24,20,blue,false,175)
       ink(value,362,y+24,21,color,true,163)
     }
-    const stage=f.phase==='scrub'?'SCRUBBED':f.hold?'COUNT HELD':r.veto?'NO GO':f.phase==='countdown'?'COUNT RUNNING':
+    const stage=f.phase==='scrub'?'SCRUBBED':f.hold?'COUNT HELD':r.veto||r.crewVeto?'NO GO':f.phase==='countdown'?'COUNT RUNNING':
       f.phase==='pad'?r.cleared?'CLEARED':'PRELAUNCH':r.contact?'TRACKING':'NO CARRIER'
-    const accent=f.hold||r.veto||f.phase==='scrub'?red:r.cleared?ok:amber
+    const accent=f.hold||r.veto||r.crewVeto||f.phase==='scrub'?red:r.cleared?ok:amber
     cell(0)
     ink('SDSC   /   REHEARSAL',21,38,22,blue)
     ink(data.met,192+147,121,48,white,true)
@@ -73,7 +73,7 @@ export function instruments(){
     banner(1,'STATION POLL')
     stations.forEach((name,j)=>{
       const mask=1<<j
-      const stop=j===1&&r.veto||!!((r.answered&mask)&&!(r.approved&mask))
+      const stop=j===0&&r.crewVeto||j===1&&r.veto||!!((r.answered&mask)&&!(r.approved&mask))
       const state=stop?'NO GO':r.active&&!(r.answered&mask)?'POLLING':(r.approved&mask)?'GO':
         !r.fresh||!p||!(p.checks&mask)?'WAIT':'READY'
       row(j,name.toUpperCase(),state,stop?red:state==='GO'||state==='READY'?ok:amber)
@@ -122,7 +122,19 @@ export function instruments(){
       ink((Number(n.tick)/20).toFixed(1),18,82+j*36,16,blue,false,100)
       ink(label(n),128,82+j*36,18,white,false,235)
     }
-    for(let i=8;i<12;i++){
+    banner(10,'CREW SYSTEMS')
+    row(0,'AIR kPa',show((p?.airPa??0)/1000,3))
+    row(1,'O2 kPa',show((p?.o2Pa??0)/1000,3))
+    row(2,'CO2 Pa',show(p?.co2Pa??0,1))
+    row(3,'TEMP K',show(p?.kelvin??0,2))
+    row(4,'CAUTIONS',p?p.alarms?'ACTIVE':'NONE':'—',p?.alarms?amber:white)
+    banner(11,'CABIN CHECK')
+    row(0,'BATTERY',p?show(p.charge*100,1)+'%':'—')
+    row(1,'LOAD W',show(p?.drawnW??0,1))
+    row(2,'COOLING',p?p.switches&8?'ON':'OFF':'—')
+    row(3,'BELTS',p?[1,2,4].filter(m=>m&p.belts).length+' / 3':'—')
+    row(4,'REPORT',r.crewVeto?r.canReviewCrew?'REVIEW':'NO GO':'NO VETO',r.crewVeto?red:blue)
+    for(let i=8;i<10;i++){
       cell(i)
       const clock=i%2===0
       rect(0,0,384,288,'#070a11')

@@ -72,7 +72,7 @@ void FSitaraRoom::Focus(int32 View) {
     Seat=View;
     Pan=Elevation=0.;
     Zoom=1.;
-    Gallery->SetVisibility(Seat!=6);
+    Gallery->SetVisibility(Seat!=7);
 }
 
 bool ASitaraMode::OpenRoom() {
@@ -101,14 +101,14 @@ bool ASitaraMode::InRoom() const {
 
 FString ASitaraMode::RoomLabel() const {
     const TCHAR* Names[]={TEXT("Gallery"),TEXT("Aisle"),TEXT("Director"),TEXT("Vehicle"),TEXT("Wall"),
-                          TEXT("Front"),TEXT("Reference")};
+                          TEXT("Front"),TEXT("Crew systems"),TEXT("Reference")};
     return InRoom()?FString(Names[Room->Seat]):FString();
 }
 
 void ASitaraMode::RoomInput(APlayerController* PC,float Seconds) {
     const auto Hit=[PC](FKey Key){return PC->WasInputKeyJustPressed(Key);};
-    if (Hit(EKeys::L) || Hit(EKeys::Gamepad_DPad_Right)) Room->Focus((Room->Seat+1)%6);
-    if (Hit(EKeys::J) || Hit(EKeys::Gamepad_DPad_Left)) Room->Focus((Room->Seat+5)%6);
+    if (Hit(EKeys::L) || Hit(EKeys::Gamepad_DPad_Right)) Room->Focus((Room->Seat+1)%7);
+    if (Hit(EKeys::J) || Hit(EKeys::Gamepad_DPad_Left)) Room->Focus((Room->Seat+6)%7);
     if (Hit(EKeys::Home)) Room->Focus(Room->Seat);
     if (Hit(EKeys::MouseScrollUp) || Hit(EKeys::Equals) || Hit(EKeys::Gamepad_DPad_Up))
         Room->Zoom=FMath::Min(3.,Room->Zoom*1.12);
@@ -134,18 +134,22 @@ void FSitaraRoom::Frame(double Aspect,FVector& Eye,FVector& Aim,FVector& Horizon
     FVector Here(-1764.,-18.,448.),There(-540.,0.,199.);
     double Vertical=53.;
     if (Seat==1) { Here=FVector(-1371,-442,162);There=FVector(-1130,40,126);Vertical=55.; }
-    if (Seat==2 || Seat==3) {
-        const FVector P=Chairs[Seat==2?65:26];
+    if (Seat==2 || Seat==3 || Seat==6) {
+        const FVector P=Chairs[Seat==2?65:Seat==6?24:26];
         Here=P+FVector(9.9,0,123.8);
         There=P+FVector(125,Seat==2?-14:14,123);
         Vertical=64.;
+        if (Aspect<1.16) {
+            There=Desks[Seat==2?32:Seat==6?12:13]+Points.FindChecked(TEXT("MCC.Console.Left"));
+            Vertical=FMath::Max(62.,2.*FMath::RadiansToDegrees(FMath::Atan(31.8/FVector::Dist2D(Here,There)/Aspect)));
+        }
     }
     if (Seat==4) { Here=FVector(-860,5,236);There=FVector(0,5,398);Vertical=56.; }
     if (Seat==5) { Here=FVector(-304,416,179);There=FVector(-1025,-82,124);Vertical=48.; }
     FQuat Orientation=(There-Here).Rotation().Quaternion()*FRotator(0,Pan,0).Quaternion()*
         FRotator(Elevation,0,0).Quaternion();
     double Half=FMath::Tan(FMath::DegreesToRadians(Vertical*.5))*Aspect/Zoom;
-    if (Seat==6) {
+    if (Seat==7) {
         // Test-only G49 camera. Centre-crop a wider framebuffer for comparison.
         Here=FVector(-2259.059,-8.982,855.705);
         Orientation=FRotator(FMath::RadiansToDegrees(-.29286),FMath::RadiansToDegrees(.03389),
@@ -186,11 +190,11 @@ void ASitaraMode::RoomCamera(FVector& Eye,FVector& Aim,FVector& Horizon,double& 
     Room->Move(Time);
     const auto Packet=Range->HasTypedField<EJson::Object>(TEXT("packet"))?
         Range->GetObjectField(TEXT("packet"))->GetStringField(TEXT("tick")):FString(TEXT("-"));
-    const auto Status=FString::Printf(TEXT("%s/%d/%d/%d/%d/%d/%d/%d/%d/%d/%d/%s/%s/%s"),
+    const auto Status=FString::Printf(TEXT("%s/%d/%d/%d/%d/%d/%d/%d/%d/%d/%d/%d/%s/%s/%s"),
         *Packet,int(Time),int(State->GetNumberField(TEXT("sequence"))),int(State->GetNumberField(TEXT("branch"))),
         int(Range->GetNumberField(TEXT("approved"))),int(Range->GetNumberField(TEXT("answered"))),
         Range->GetBoolField(TEXT("active")),Range->GetBoolField(TEXT("fresh")),Link,
-        Range->GetBoolField(TEXT("veto")),State->GetBoolField(TEXT("hold")),*State->GetStringField(TEXT("phase")),
+        Range->GetBoolField(TEXT("veto")),Range->GetBoolField(TEXT("crewVeto")),State->GetBoolField(TEXT("hold")),*State->GetStringField(TEXT("phase")),
         *Optics->GetStringField(TEXT("state")),*SitaraControl::ClockText(State->GetNumberField(TEXT("met"))));
     if (Status!=Room->Signature) {
         Room->Signature=Status;

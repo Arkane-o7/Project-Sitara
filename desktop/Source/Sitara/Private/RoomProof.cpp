@@ -46,7 +46,18 @@ void ASitaraMode::ExerciseRoom() {
         {TEXT("count"),EKeys::Enter,592},
         {TEXT("engineer"),EKeys::E,637},
         {TEXT("veto"),EKeys::N,645},
-        {TEXT("sample"),EKeys::Invalid,659},
+        {TEXT("systems"),EKeys::C,646},
+        {TEXT("case"),EKeys::N,647},
+        {TEXT("request"),EKeys::K,648},
+        {TEXT("reply"),EKeys::Enter,650},
+        {TEXT("responded"),EKeys::K,651},
+        {TEXT("incoming"),EKeys::C,654},
+        {TEXT("oxygen"),EKeys::Z,656},
+        {TEXT("lock"),EKeys::F,658},
+        {TEXT("accepted"),EKeys::R,660},
+        {TEXT("gallery-return"),EKeys::B,661},
+        {TEXT("vehicle-return"),EKeys::E,662},
+        {TEXT("sample"),EKeys::Invalid,664},
         {TEXT("review"),EKeys::R,667},
         {TEXT("take"),EKeys::D,697},
         {TEXT("repoll"),EKeys::P,751},
@@ -63,6 +74,7 @@ void ASitaraMode::ExerciseRoom() {
         {TEXT("orbit"),EKeys::L,12500},
         {TEXT("out"),EKeys::L,15239},
         {TEXT("expired"),EKeys::Invalid,16639},
+        {TEXT("systems-out"),EKeys::C,16649},
         {TEXT("reacquire"),EKeys::Invalid,-1},
         {TEXT("close"),EKeys::B,-2},
         {TEXT("back-seat"),EKeys::K,-2},
@@ -89,7 +101,7 @@ void ASitaraMode::ExerciseRoom() {
             K==2?IE_Pressed:IE_Released,FPlatformTime::Cycles64()));
     }
     Input(.05);
-    if (I==4 && K==3 && InRoom()) Room->Focus(6);
+    if (I==4 && K==3 && InRoom()) Room->Focus(7);
     if (I==5 && K==1 && InRoom()) Room->Focus(0);
     if (K==8) {
         // Integrate the whole interval. For reacquisition, stop at the first
@@ -116,6 +128,8 @@ void ASitaraMode::ExerciseRoom() {
         Out->SetStringField(TEXT("label"),Sample.Name);
         Out->SetObjectField(TEXT("state"),State);
         Out->SetBoolField(TEXT("hud"),bShowHud);
+        Out->SetNumberField(TEXT("channel"),Channel);
+        Out->SetBoolField(TEXT("frozen"),FrozenPlot.IsValid());
         Out->SetBoolField(TEXT("inSeat"),bInCabin);
         Out->SetStringField(TEXT("room"),RoomLabel());
         Out->SetNumberField(TEXT("fov"),Camera->GetCameraComponent()->FieldOfView);

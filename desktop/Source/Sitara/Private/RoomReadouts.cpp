@@ -15,22 +15,29 @@ void ASitaraMode::PaintRoom(UCanvas* C,int32 Width,int32 Height) {
     Room->UTC=FDateTime::FromUnixTimestamp(int64(State->GetNumberField(TEXT("epoch"))+Time)).ToString(TEXT("%H:%M:%S"));
     Room->bFresh=Range->GetBoolField(TEXT("fresh"));
     ++Room->Updates;
+    const bool CrewVeto=Range->GetBoolField(TEXT("crewVeto"));
     const bool Veto=Range->GetBoolField(TEXT("veto")),Held=State->GetBoolField(TEXT("hold"));
     const bool Active=Range->GetBoolField(TEXT("active")),Clear=Range->GetBoolField(TEXT("cleared"));
     const auto Phase=State->GetStringField(TEXT("phase"));
     const int32 Received=int(Range->GetNumberField(TEXT("answered"))),Approved=int(Range->GetNumberField(TEXT("approved")));
-    const FString Stage=Phase==TEXT("scrub")?TEXT("SCRUBBED"):Held?TEXT("COUNT HELD"):Veto?TEXT("NO GO"):
+    const FString Stage=Phase==TEXT("scrub")?TEXT("SCRUBBED"):Held?TEXT("COUNT HELD") :(Veto||CrewVeto)?TEXT("NO GO"):
         Phase==TEXT("countdown")?TEXT("COUNT RUNNING"):Phase==TEXT("pad")?Clear?TEXT("CLEARED"):TEXT("PRELAUNCH"):
         Range->GetBoolField(TEXT("contact"))?TEXT("TRACKING"):TEXT("NO CARRIER");
     const FLinearColor White(.79,.89,1.),Blue(.23,.63,.97),Green(.16,.83,.44),Amber(1.,.515,.13),Red(1.,.19,.13);
     const FLinearColor Dark(.004,.011,.024),Rule(.032,.077,.14);
-    const auto Tint=Room->bFresh?Green:Amber,Accent=Veto||Held||Phase==TEXT("scrub")?Red:Clear?Green:Amber;
+    const auto Tint=Room->bFresh?Green:Amber,Accent=Veto||CrewVeto||Held||Phase==TEXT("scrub")?Red:Clear?Green:Amber;
     const FString RX=Room->bFresh?TEXT("RX"):Packet?TEXT("STALE"):TEXT("WAIT");
     const double K=Width/1536.;
     int32 Cell=0;
     auto P=[&](double X,double Y){return FVector2D(K*(384*(Cell%4)+X),K*(288*(Cell/4)+Y));};
     auto Line=[&](double X,double Y,double Right,double End,FLinearColor Ink,double Depth) {
         C->K2_DrawLine(P(X,Y),P(Right,End),Depth*K,Ink);
+    };
+    // Thick line caps extend beyond the endpoints and bleed into the
+    // neighbouring monitor. Draw filled regions with exact pixel extents.
+    auto Rect=[&](double X,double Y,double W,double H,FLinearColor Ink) {
+        C->K2_DrawTexture(nullptr,P(X,Y),FVector2D(W*K,H*K),FVector2D::ZeroVector,
+            FVector2D(1.,1.),Ink,BLEND_Opaque);
     };
     auto Text=[&](double X,double Y,const FString& Value,double Size,FLinearColor Ink,bool Right=false,double Limit=355.) {
         auto* Font=GEngine->GetMediumFont();
@@ -41,8 +48,8 @@ void ASitaraMode::PaintRoom(UCanvas* C,int32 Width,int32 Height) {
     };
     auto Banner=[&](int32 I,const TCHAR* Name){
         Cell=I;
-        Line(1,25,383,25,FLinearColor(.006,.041,.108),48);
-        Line(6,25,12,25,Blue,48);
+        Rect(1,1,382,48,FLinearColor(.006,.041,.108));
+        Rect(2,1,7,48,Blue);
         Text(21,25,Name,31,White,false,222);
         Text(365,25,RX,23,Tint,true,100);
         Text(17,265,Packet?FString(TEXT("PACKET  "))+Room->Packet:TEXT("AWAITING CARRIER"),21,Tint);
@@ -50,7 +57,7 @@ void ASitaraMode::PaintRoom(UCanvas* C,int32 Width,int32 Height) {
     };
     auto Row=[&](int32 I,const FString& Name,const FString& Data,FLinearColor Ink) {
         const double Y=79.+I*36.;
-        if (I%2==0) Line(13,Y,371,Y,FLinearColor(.006,.017,.044),33.);
+        if (I%2==0) Rect(13,Y-16.5,358,33,FLinearColor(.006,.017,.044));
         Text(20,Y,Name,24,Blue,false,166);
         Text(362,Y,Data,25,Ink,true,165);
     };
@@ -62,14 +69,14 @@ void ASitaraMode::PaintRoom(UCanvas* C,int32 Width,int32 Height) {
     };
     Text(20,29,TEXT("SDSC    /    REHEARSAL"),27,Blue);
     Text(362,97,Room->Mission,62,White,true);
-    Line(18,178,366,178,Accent,63.);
+    Rect(18,146.5,348,63,Accent);
     Text(32,178,Stage,40,Dark,false,320);
     Text(20,247,TEXT("UTC     ")+Room->UTC,32,White);
     Banner(1,TEXT("STATION POLL"));
     const int32 Checks=Packet?int(Packet->GetNumberField(TEXT("checks"))):0;
     for (int32 I=0;I<5;++I) {
         const int32 Bit=1<<I;
-        const bool Stop=(I==1 && Veto) || ((Received&Bit)!=0 && (Approved&Bit)==0);
+        const bool Stop=(I==0 && CrewVeto) || (I==1 && Veto) || ((Received&Bit)!=0 && (Approved&Bit)==0);
         const FString Status=Stop?TEXT("NO GO"):Active && !(Received&Bit)?TEXT("POLLING"):
             (Approved&Bit)?TEXT("GO"):!Room->bFresh || !(Checks&Bit)?TEXT("WAIT"):TEXT("READY");
         Row(I,FString(Stations[I]).ToUpper(),Status,Stop?Red:Status==TEXT("GO") || Status==TEXT("READY")?Green:Amber);
@@ -130,6 +137,19 @@ void ASitaraMode::PaintRoom(UCanvas* C,int32 Width,int32 Height) {
         Text(122,Y,Notice(Entry),23,White,false,244);
         ++Index;
     }
+    Banner(10,TEXT("CREW SYSTEMS"));
+    Row(0,TEXT("AIR kPa"),Number(TEXT("airPa"),.001,3),White);
+    Row(1,TEXT("O2 kPa"),Number(TEXT("o2Pa"),.001,3),White);
+    Row(2,TEXT("CO2 Pa"),Number(TEXT("co2Pa"),1.,1),White);
+    Row(3,TEXT("TEMP K"),Number(TEXT("kelvin"),1.,2),White);
+    const bool Alerts=Packet && Packet->GetNumberField(TEXT("alarms"))!=0;
+    Row(4,TEXT("CAUTIONS"),!Packet?TEXT("—"):Alerts?TEXT("ACTIVE"):TEXT("NONE"),Alerts?Amber:White);
+    Banner(11,TEXT("CABIN CHECK"));
+    Row(0,TEXT("BATTERY"),Percent(TEXT("charge")),White);
+    Row(1,TEXT("LOAD W"),Number(TEXT("drawnW"),1.,1),White);
+    Row(2,TEXT("COOLING"),!Packet?TEXT("—"):(int(Packet->GetNumberField(TEXT("switches")))&8)?TEXT("ON"):TEXT("OFF"),White);
+    Row(3,TEXT("BELTS"),Packet?FString::Printf(TEXT("%d / 3"),(Belts&1)+(Belts>>1&1)+(Belts>>2&1)):TEXT("—"),White);
+    Row(4,TEXT("REPORT"),CrewVeto?Range->GetBoolField(TEXT("canReviewCrew"))?TEXT("REVIEW"):TEXT("NO GO"):TEXT("NO VETO"),CrewVeto?Red:Blue);
     for (Cell=8;Cell<10;++Cell) {
         const bool Mission=Cell==8;
         Text(19,87,Mission?TEXT("MISSION TIME"):TEXT("UT   /   SHAR"),27,Blue);

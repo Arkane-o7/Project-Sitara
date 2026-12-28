@@ -9,7 +9,7 @@ out=Path(sys.argv[2])
 log=(out/'probe.log').read_text(errors='replace')
 assert 'SITARA room complete' in log and ': Error:' not in log
 assert 'SITARA room desks=38 chairs=76 operators=41 tracker=' in log
-shots=[json.loads((out/f'room-{i:02}.json').read_text()) for i in range(46)]
+shots=[json.loads((out/f'room-{i:02}.json').read_text()) for i in range(58)]
 by={r['label']:r for r in shots}
 assert len(by)==len(shots)
 for row in shots:
@@ -42,6 +42,19 @@ assert state('belts')['range']['packet']['belts']==7
 assert state('go')['range']['cleared'] and state('count')['phase']=='countdown'
 assert by['engineer']['room']=='Vehicle' and state('engineer')['role']==3
 assert state('veto')['range']['veto'] and state('veto')['hold']
+assert by['systems']['room']=='Crew systems' and state('systems')['role']==8
+assert state('case')['range']['veto'] and state('case')['range']['crewVeto']
+assert state('case')['range']['packet']['checks']==31 and by['case']['channel']==8
+assert by['request']['inSeat'] and state('request')['range']['needsReply']
+assert not state('reply')['range']['needsReply']
+assert state('incoming')['range']['packet']['reply'] is None
+assert state('oxygen')['range']['packet']['reply']=='648'
+assert state('oxygen')['range']['canReviewCrew'] and by['oxygen']['channel']==9
+assert by['lock']['frozen'] and not by['vehicle-return']['frozen']
+assert state('accepted')['range']['veto'] and not state('accepted')['range']['crewVeto']
+assert state('accepted')['met']==state('case')['met'] and state('accepted')['hold']
+assert state('systems-out')['role']==8 and not by['systems-out']['fresh']
+assert state('systems-out')['range']['packet']==state('expired')['range']['packet']
 assert not state('review')['range']['veto'] and state('review')['hold']
 assert by['take']['room']=='Director' and state('repoll')['range']['cleared']
 assert state('pause')['paused'] and state('pause')['tick']==state('repoll')['tick']
@@ -59,5 +72,5 @@ assert by['reacquire']['feed']==by['expired']['feed']==by['limit']['feed']
 assert by['reacquire']['fresh'] and not by['reacquire']['optical']
 assert int(by['reacquire']['sample'])>int(by['expired']['sample'])
 assert not by['close']['room'] and state('back-seat')['role']==1
-print('46 captures, camera controls, poll, hold, pause, launch, loss and fresh reception',
+print('58 captures, cabin displays, dual veto, delayed crew reply, poll, hold, pause, launch, loss and fresh reception',
       by['out']['sample'],by['reacquire']['sample'])

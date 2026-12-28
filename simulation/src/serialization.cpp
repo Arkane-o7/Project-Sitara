@@ -842,9 +842,15 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     s+='}';
     j.key("range");s+='{';
     j.put("round",ops.round); j.put("manual",ops.manual);
-    j.put("veto",ops.veto); j.put("active",ops.active); j.put("resolved",ops.resolved);
+    j.put("veto",bool(ops.objections&Control::vehicle));
+    j.put("crewVeto",bool(ops.objections&Control::crew));
+    j.put("canReviewCrew",ops.canReview(f.tick,Control::crew));
+    j.tick("crewRequest",ops.requestAt);
+    // Only the pilot sees a reply before its sampled transmission arrives.
+    j.put("needsReply",state.role==SI_PILOT && ops.needsReply());
+    j.put("active",ops.active); j.put("resolved",ops.resolved);
     j.put("approved",ops.approved);j.put("answered",ops.answered);
-    j.put("cleared",ops.cleared(f.tick));j.put("canReview",ops.canReview(f.tick));
+    j.put("cleared",ops.cleared(f.tick));j.put("canReview",ops.canReview(f.tick,Control::vehicle));
     j.tick("started",ops.started);j.tick("heldSince",ops.heldSince);
     j.put("contact",ops.contact);j.put("fresh",ops.fresh(f.tick));
     const auto lens=GroundCamera::observe(f,site,r.engine.firing);
@@ -865,12 +871,19 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         j.put("arm",p.crewArm); j.put("service",p.serviceArm);
         j.put("firing",p.firing); j.put("belts",p.belts); j.put("checks",p.checks);
         j.put("sealed",p.sealed); j.put("checked",p.checked);
+        j.tick("reply",p.reply);
+        j.put("airPa",p.life.air); j.put("co2Pa",p.life.co2); j.put("o2Pa",p.oxygen);
+        j.put("charge",p.life.charge); j.put("kelvin",p.life.temperature);
+        j.put("drawnW",p.life.load); j.put("alarms",p.life.warnings);
+        j.put("occupants",p.occupants); j.put("switches",p.switches);
+        j.put("reserve",p.reserve); j.put("powered",p.powered);
         s+='}';
     }
     j.key("plot");s+='[';
     // Bounded history only for subscribed workstations. Absent samples stay
     // absent. The client splits paths at gaps longer than the channel period.
-    if (state.role==SI_DIRECTOR || state.role==SI_ENGINEER) for (const auto& p:ops.plot) {
+    const bool subscribed=state.role==SI_DIRECTOR || state.role==SI_ENGINEER || state.role==SI_CREW_SYSTEMS;
+    if (subscribed) for (const auto& p:ops.plot) {
         if (f.tick-p.tick>Control::span+Control::cadence) continue;
         if (s.back()!='[') s+=',';
         s+='[';
@@ -879,17 +892,22 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
                        p.wind*1000.,p.flow*1000.}) {
             s+=',';j.value(std::llround(v));
         }
+        if (state.role==SI_CREW_SYSTEMS) for (double v:{p.life.air,p.life.co2*100.,
+                    p.oxygen,p.life.charge*1e5,p.life.load*10.,p.life.temperature*100.}) {
+            s+=',';j.value(std::llround(v));
+        }
         s+=']';
     }
     s+=']';
     j.key("notices");s+='[';
-    if (state.role==SI_DIRECTOR || state.role==SI_ENGINEER) {
+    if (subscribed) {
         int lines=0;
         for (auto it=f.events.rbegin();it!=f.events.rend() && lines<6;++it) {
             const std::string_view key=it->key;
             if (key=="role-changed" || key=="paused" || key=="resumed" || key=="rate-requested") continue;
             const bool local=key=="count-start" || key=="count-scrubbed" || key=="hold" || key=="resume" ||
-                             key.starts_with("poll-") || key.starts_with("station-") || key.starts_with("vehicle-");
+                             key.starts_with("poll-") || key.starts_with("station-") || key.starts_with("vehicle-") ||
+                             key=="crew-no-go" || key=="crew-reviewed";
             // A local station action is known on issue. A flight event is
             // only visible when the next sampled packet has arrived.
             if (!local && it->tick>ops.latest.tick) continue;
