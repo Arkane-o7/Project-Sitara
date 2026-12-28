@@ -40,11 +40,6 @@ constexpr Tick releaseTime=ticks(services[1]*gap/data::carrier[5]);
 // Rehearsal approach distances above mating planes, in metres. Earlier
 // horizontal positioning and rigging are outside these placement strokes.
 constexpr double drop[]{0.,23.,24.,16.,12.,7.};
-constexpr auto prepared() {
-    auto stores=inventory();
-    stores[LC]=stores[CY]=0.;
-    return stores;
-}
 constexpr double epsilon=1.e-7;
 double smooth(double u) {return u*u*u*(10.+u*(-15.+6.*u));}
 }
@@ -97,7 +92,7 @@ double Yard::liftRate() const {
     return (job==Lift?1.:-1.)*data::carrier[5]*strokeRate();
 }
 double Yard::onHook() const {
-    return segment()==1?aggregate(prepared(),payload()).kg:0.;
+    return segment()==1?aggregate(incoming(),payload()).kg:0.;
 }
 double Yard::lowering() const {
     return segment()==1?drop[index()]*strokeRate():0.;
@@ -264,7 +259,7 @@ void Yard::advance(Flight& f) {
     if (segment()==1) {
         f.attached|=payload();
         for (unsigned i=0;i<Count;++i)
-            if (payload()&(1u<<i)) f.stores[i]=prepared()[i];
+            if (payload()&(1u<<i)) f.stores[i]=incoming()[i];
     }
     const auto previous=segment();
     released|=flag();

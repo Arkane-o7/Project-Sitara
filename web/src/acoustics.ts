@@ -4,7 +4,7 @@ export interface EarLibrary {
   HEAPF64: Float64Array
   _si_ear_buffer:()=>number
   _si_ear_pose:()=>number
-  _si_listen:(p:number,n:number,q:number)=>number
+  _si_listen_from:(p:number,n:number,q:number,ventAge:number)=>number
 }
 
 // SI_MIX_SIZE and SI_LEVELS in sitara/audio.h. The worklet and offline
@@ -35,7 +35,7 @@ export function listener(lib:EarLibrary){
     buffer[i+16]=f.soundCue
     buffer[i+17]=f.parts[0].restrained?1:0
     buffer.set(path,i+18)
-    if(!lib._si_listen(p,path.length/6,q))throw Error('No acoustic solution at tick '+f.tick)
+    if(!lib._si_listen_from(p,path.length/6,q,f.yard?.ventAge??0))throw Error('No acoustic solution at tick '+f.tick)
     for(let k=0;k<fields;k++)params[k]=buffer[j+k]
     return params
   }

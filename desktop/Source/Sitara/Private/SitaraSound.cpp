@@ -174,7 +174,9 @@ void ASitaraMode::UpdateAudio(const FVector& Eye,const FVector& Pad) {
     P[SI_E_RESTRAINED]=Held?1.:0.;
     for (int32 I=0;I<History.Num();I++) P[SI_E_PATH+I]=History[I]->AsNumber();
     double* S=Frame.Pose;
-    if (!si_listen(P,History.Num()/SI_E_STRIDE,S)) {
+    const double VentAge=State->HasTypedField<EJson::Object>(TEXT("yard"))?
+        State->GetObjectField(TEXT("yard"))->GetNumberField(TEXT("ventAge")):0.;
+    if (!si_listen_from(P,History.Num()/SI_E_STRIDE,S,VentAge)) {
         UE_LOG(LogTemp,Error,TEXT("SITARA invalid receiver"));
         return;
     }

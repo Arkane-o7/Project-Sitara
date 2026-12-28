@@ -183,9 +183,11 @@ void ASitaraMode::UpdatePlume(const FVector& Eye,const FVector& Pad,const FQuat&
         Put(Slot+3,Tower.TransformVectorNoScale(Plume->EscapeAxes[I]));
     }
     P[SI_FX_SAMPLES]=0;
+    P[SI_FX_VENT_AGE]=State->HasTypedField<EJson::Object>(TEXT("yard"))?
+        State->GetObjectField(TEXT("yard"))->GetNumberField(TEXT("ventAge")):0.;
     if(Held && Motor) {
         const auto& Path=Motor->GetArrayField(TEXT("trail"));
-        if(Path.Num()%SI_FX_STEP || Path.Num()>SI_FX_INPUT-SI_FX_PATH) {
+        if(Path.Num()%SI_FX_STEP || Path.Num()>SI_FX_VENT_AGE-SI_FX_PATH) {
             UE_LOG(LogTemp,Error,TEXT("SITARA invalid escape plume history"));
             return;
         }

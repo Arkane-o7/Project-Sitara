@@ -329,7 +329,7 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
       group.visible=only?id===pose.id:part.attached
       const badge=buttons.get(id)!.querySelector('i')!
       badge.textContent=part.attached?'':'*'
-      badge.title=part.attached?'':part.landed===null?'Detached':'Surface contact'
+      badge.title=part.attached?'':part.pending?(part.suspended?'On the hook':'Awaiting installation'):part.landed===null?'Detached':'Surface contact'
       const option=component.options[ids.indexOf(id)]
       option.text=titles[id]+(part.attached?'':' *')
       group.position.copy(local(parts.get(id)!.pivot_enu))
@@ -374,7 +374,7 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
     store=part?.propellant??current.reduce((sum,p)=>sum+p.propellant,0)
     flow=part?.flow??current.reduce((sum,p)=>sum+p.flow,0)
     nodeText('#studyClock',time(state.met)+' · '+(replay?'Replay':state.paused?'Paused':state.hold?'Hold':'Live'))
-    nodeText('#statusPart',!part?'Attached assembly':part.attached?'Attached':part.landed===null?'Detached':'Surface contact')
+    nodeText('#statusPart',!part?'Attached assembly':part.attached?'Attached':part.pending?(part.suspended?'On the hook':'Awaiting installation'):part.landed===null?'Detached':'Surface contact')
     $('#studyPause').hidden=replay
     nodeText('#studyPause',state.paused?'Resume':'Pause')
     if(showingJets()&&part){

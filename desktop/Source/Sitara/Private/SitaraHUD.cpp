@@ -142,7 +142,8 @@ void ASitaraHUD::DrawHUD()
             Mode->Replay?TEXT("REPLAY"):Data->GetBoolField(TEXT("paused"))?TEXT("PAUSED"):Data->GetBoolField(TEXT("hold"))?TEXT("HOLD"):TEXT("LIVE")),Sea);
         Line(R,75,Focus.Label,White,1.10);
         Line(R,100,!Pose.Index?TEXT("Attached assembly"):Focus.bLanded?TEXT("*  Surface contact"):
-            Focus.bAttached?TEXT("Attached"):TEXT("*  Detached body"),Mist);
+            Focus.bAttached?TEXT("Attached"):Focus.bSuspended?TEXT("*  On the hook"):
+            Focus.bPending?TEXT("*  Awaiting installation"):TEXT("*  Detached body"),Mist);
         Line(R,136,TEXT("Mass"),Mist);
         Line(R,160,TEXT("Propellant"),Mist);
         Line(R,184,TEXT("Outflow"),Mist);
@@ -191,7 +192,7 @@ void ASitaraHUD::DrawHUD()
             Line(X,H-110,FString::Printf(TEXT("%d   %s"),I+1,Views[I]),Pose.Mode==I+1?Amber:White,1.02);
         }
         Line(W-530,H-110,TEXT("L  Solo     Backspace  Undo     Home  Reset     I  Return"),Sea);
-        FString Hint=TEXT("Pick a visible part     /     *  Detached bodies can be studied separately");
+        FString Hint=TEXT("Pick a visible part     /     *  Individual parts can be studied separately");
         if (Pose.Mode==3) Hint=FString::Printf(
             TEXT("Plane  %+.3f m     W S  Slide     X Y Z  Snap     F  Flip     K  Oblique     Shift + arrows  Tilt     Shift + W S  Fine"),Study.Plane);
         if (Pose.Mode==4) Hint=FString::Printf(TEXT("Spacing   %.0f%%       W S  Adjust spacing       1  Reassemble"),Pose.Spread*100.);

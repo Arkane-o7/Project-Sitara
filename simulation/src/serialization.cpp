@@ -1,6 +1,7 @@
 #include "sitara/scalar.hpp"
 #include "session.hpp"
 #include "return_desk.hpp"
+#include "yard_scene.hpp"
 #include "sitara/audio.h"
 #include "sitara/forecast.hpp"
 #include "sitara/wings.hpp"
@@ -874,7 +875,8 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     j.put("railYaw",data::rail_yaw);
     if (f.yard.job!=Job::Off) {
         const auto& y=f.yard;
-        const auto pose=rail::pose(y.travel);
+        const YardScene scene(y);
+        const auto& pose=scene.deck;
         j.key("yard"); s+='{';
         j.put("live",y.live()); j.put("segment",y.segment()); j.put("step",y.index());
         j.put("title",y.title()); j.put("detail",y.detail());
@@ -898,7 +900,7 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         j.key("trucks");s+='[';
         {
             for (unsigned i=0;i<4;++i) {
-                const auto t=rail::truck(y.travel-y.retreat,i);
+                const auto& t=scene.trucks[i];
                 if (i)s+=',';
                 s+='{';
                 j.put("pivot",t.pivot);j.put("swivel",t.swivel);
@@ -907,6 +909,20 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
             }
         }
         s+=']';
+        // Keep off-site snapshots compact once the launch area recedes.
+        if (y.live() || (b.s.r-site.up*(data::radius+data::deck)).length()<40000.) {
+            j.key("poses");s+='[';
+            scene.place(y,[&](const char* key,Vec3 offset,Quaternion rotation) {
+                if(s.back()!='[')s+=',';
+                s+='{';j.put("id",key);j.put("offset",offset);j.put("rotation",rotation);s+='}';
+            });
+            s+=']';
+        }
+        // Limit the history of a newly cold line to the time supported by
+        // the simulated loss ledger. No vapour from uncharged tanks.
+        const auto ventAge=!y.live()?0.:y.loss>0. && data::yard_loss>0.?
+            y.vented/data::yard_loss:-1.;
+        j.put("ventAge",ventAge);
         j.put("vented",y.vented); j.put("delivered",y.delivered);
         j.put("flow",y.flow); j.put("loss",y.loss);
         s+='}';
@@ -1106,8 +1122,13 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         j.put("attached",attached);
         if(f.restrained(i)) j.put("restrained",true);
         j.put("station",station(i));
-        j.put("mass",i==CM && rig.start>=0?m.kg:data::dry[i]+f.stores[i]);
-        j.put("propellant",f.stores[i]); j.put("initial",inventory()[i]);
+        // Charge on the hook belongs to the incoming stage. The flight
+        // inventory and primary centre change only on seating the load.
+        const bool suspended=!attached && f.yard.segment()==1 && (f.yard.payload()&(1u<<i));
+        const double stored=suspended?Yard::incoming()[i]:f.stores[i];
+        if (suspended) j.put("suspended",true);
+        j.put("mass",i==CM && rig.start>=0?m.kg:data::dry[i]+stored);
+        j.put("propellant",stored); j.put("initial",inventory()[i]);
         const double jet=f.jetFlow(i);
         const auto cjm=i==ES?f.jettison():MotorSample{};
         j.put("flow",r.engine.outflow[i]+jet+cjm.flow);

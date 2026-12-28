@@ -5,7 +5,19 @@ export type FlightPart={
   id:string; station:V3; mass:number; propellant:number; initial:number; flow:number
   jetFlow:number; noseFlow:number; baseFlow:number; jettisonN?:number; restrained?:boolean
   released:string|null; landed:string|null
-} & ({attached:true}|({attached:false}&Rigid))
+} & ({attached:true;pending?:never}|({attached:false;pending?:never}&Rigid)|
+  {attached:false;pending:true;suspended?:true})
+export type YardPose={id:string;offset:V3;rotation:Quat}
+export type Yard={
+  live:boolean;segment:number;step:number;title:string;detail:string
+  running:boolean;automatic:boolean;stopped:boolean;approved:boolean;inspected:number;released:number
+  began:string;finished:string|null;worked:number;duration:number|null;fraction:number
+  payload:number;delta:V3;hookKg:number;lowering:number;braking:number;gate:number;jack:number
+  liftRate:number;adjustable:boolean;feed:number;offset:V3;yaw:number;speed:number;acceleration:number
+  distance:number;turnback:number;length:number;direction:number;ram:number;retreat:number;park:number
+  trucks:{pivot:V3;swivel:number;roll:number;grade:number}[]
+  poses?:YardPose[];ventAge:number;vented:number;delivered:number;flow:number;loss:number
+}
 export type StationReport={tick:string;received:string;met:number;altitude:number;velocity:number
   dynamic:number;mass:number;thrust:number;wind:number;flow:number;arm:number;service:number
   firing:number;belts:number;checks:number;sealed:boolean;checked:boolean}
@@ -98,6 +110,7 @@ export interface Snapshot extends Rigid {
   mach:number|null;peakQ:number;peakG:number;peakTick:string|null;energy:number;eccentricity:number
   inBand:boolean;bound:boolean;intersects:boolean;perigee:number;apogee:number|null;period:number|null
   inclination:number|null;turns:number;quietTick:string|null;coastMin:number|null;coastMax:number|null
+  yard?:Yard
   parts:FlightPart[]
 }
 export type FlightEvent={index:number;tick:string;kind:string;parts:number;before:string;after:string;value:number}
@@ -114,7 +127,7 @@ export type Reply={checkpoints?:Restart[];starts?:PhaseCard[];preparation?:{sour
 export const actions={
   board:1,ready:2,count:3,hold:4,release:5,scrub:6,pause:7,resume:8,rate:9,cutoff:10,role:11,crew:13,walk:14,use:15,hatch:16,belt:17,poll:18,report:19,pitch:20,circuit:21,acknowledge:22,
   call:23,readback:24,cancelCall:25,pointing:26,trim:27,
-  return:29,bank:31,backup:33,inflate:36,window:37,aids:38,recover:41,helm:43,speed:44,well:46,exit:47,escape:48
+  return:29,bank:31,backup:33,inflate:36,window:37,aids:38,recover:41,helm:43,speed:44,well:46,exit:47,escape:48,works:49
 } as const
 export type Command=keyof typeof actions
 
@@ -173,7 +186,7 @@ export class Pilot {
       const actor=key==='cutoff'||key==='pitch'?5:f.role, target=key==='cutoff'?2:key==='pitch'||key==='escape'&&actor===2?3:
         (['recover','helm','speed','well'].includes(key)||key==='exit'&&actor===7)?6:
         ['pause','resume','rate'].includes(key)?4:key==='walk'||key==='use'?5:
-        ['role','poll','report','count','release','hold','scrub','call','cancelCall'].includes(key)?3:1
+        ['role','poll','report','count','release','hold','scrub','call','cancelCall','works'].includes(key)?3:1
       return ['cmd',f.tick,f.sequence+1,actor,target,actions[key],value].join(' ')
     })
   }

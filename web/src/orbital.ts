@@ -63,7 +63,7 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
     lastCamera=from
     const f=pilot.state
     const body=flightView(from)?carrier(from,f):null
-    pilot.mapBody=body&&!body.attached&&body.landed===null?1+f.parts.indexOf(body):0
+    pilot.mapBody=body&&!body.attached&&!body.pending&&body.landed===null?1+f.parts.indexOf(body):0
     layer=0;detail=0
     reset()
     request()
@@ -82,7 +82,7 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
   function cycle(){
     let next=pilot.mapBody??0
     do{next=(next+1)%(pilot.state.parts.length+1)}while(next&&
-      (pilot.state.parts[next-1].attached||pilot.state.parts[next-1].landed!==null))
+      (pilot.state.parts[next-1].attached||pilot.state.parts[next-1].pending||pilot.state.parts[next-1].landed!==null))
     if(next===pilot.mapBody){notice('No other airborne body');return}
     pilot.mapBody=next
     reset()
@@ -117,7 +117,7 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
     display.classList.add('orbiting')
     const f=pilot.state
     const part=pilot.mapBody?f.parts[pilot.mapBody-1]:null
-    if(part&&(part.attached||part.landed!==null)){
+    if(part&&(part.attached||part.pending||part.landed!==null)){
       pilot.mapBody=0;preview=0;follow=true
       if(part.landed!==null)notice(part.id+' reached the surface. Following the crew.')
     }
@@ -178,7 +178,7 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
     if(follow){
       let focus=f.r
       const part=pilot.mapBody?f.parts[pilot.mapBody-1]:null
-      if(part&&!part.attached)focus=part.r
+      if(part&&!part.attached&&!part.pending)focus=part.r
       if(preview&&p){
         focus=layer===2?rotate(point(p.path,preview*7+4),f.rotation):point(p.path,preview*7+1)
       }
@@ -281,7 +281,7 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
     if(risk)pin(point(p.path,p.path.length-6),red,'Surface',5,26)
     if(pilot.mapBody)pin(f.r,sky,gap(f.r)>.09?'Stack':'',4,16)
     f.parts.forEach(part=>{
-      if(!part.attached&&part.landed===null&&part.id!==p.target)
+      if(!part.attached&&!part.pending&&part.landed===null&&part.id!==p.target)
         pin(part.r,sky,gap(part.r)>.09?part.id:'',4,16)
     })
     pin(point(p.path,1),'#fff',$('#mapName').textContent!,8,-26)

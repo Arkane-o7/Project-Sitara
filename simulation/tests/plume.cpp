@@ -11,6 +11,7 @@
 int main() {
     auto* f=si_plume_new();
     CHECK(f!=nullptr);
+    CHECK(si_plume_input_size()==SI_FX_VENT_AGE+1);
     auto* s=si_plume_input(f);
     s[0]=1;s[5]=1;s[11]=-1;
     s[7]=90; s[8]=-5;
@@ -42,6 +43,13 @@ int main() {
     CHECK(si_twilight(-.5)==0. && si_twilight(.03)==0.);
     const auto before=sample(50,-1,0);
     CHECK(count(SI_MIST)>0 && int(before.size())==count(SI_MIST)*4*SI_FX_STRIDE);
+    s[SI_FX_VENT_AGE]=-1;
+    CHECK(sample(50,-1,0).empty() && si_plume_changed(f));
+    s[SI_FX_VENT_AGE]=.5;
+    const auto onset=sample(50,-1,0);
+    CHECK(!onset.empty() && onset.size()<before.size());
+    s[SI_FX_VENT_AGE]=0;
+    CHECK(before==sample(50,-1,0));
     CHECK(si_plume_lamp(f)==0 && before!=sample(52,-1,0));
     CHECK(before==sample(50,-1,0) && si_plume_changed(f));
     CHECK(before==sample(50,-1,0) && !si_plume_changed(f));

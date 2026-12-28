@@ -24,9 +24,11 @@ def axle(detail,key,x,y):
         centre=y+side*GAUGE/2
         half=.086
         # Revolved drum. The continuous tread is independent of its recesses.
-        def ring(mat,a,b,radius,end=None,layer='web'):
-            p.rod(mat,(x,centre+side*a,z),(x,centre+side*b,z),radius,end,n=n,layer=layer)
-        ring('head',-half,half,r,layer='tyre')
+        def ring(mat,a,b,radius,end=None,layer='web',segments=n):
+            p.rod(mat,(x,centre+side*a,z),(x,centre+side*b,z),radius,end,n=segments,layer=layer)
+        # Only the tread needs this resolution. Limit polygon sag between
+        # samples of the rotating steel wheel to 0.5 mm High and 1 mm Low.
+        ring('head',-half,half,r,layer='tyre',segments=72 if detail else 52)
         ring('steel',-half-.029,-half-.002,r+.012,r+.022)
         ring('gunmetal',half,half+.014,.41,.383)
         ring('oxide',half+.014,half+.031,.331,.319)

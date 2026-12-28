@@ -1,6 +1,6 @@
 """Running gear, seated anchors and clearance of the withdrawing transporter."""
 import json
-from math import dist, hypot, cos, sin
+from math import dist, hypot, cos, sin, pi
 from pathlib import Path
 import sys
 from profile import read, bounds, vertices
@@ -50,7 +50,9 @@ def measure(path):
             close(dist(parts[key]['pivot_enu'],centre),0,key)
             for side in (-1,1):
                 band=[p for p in g[key,'tyre'] if (p[1]-y)*side>0]
-                assert len(band)>=24
+                count=len(set((a,c) for a,b,c in band))
+                sag=.5*(1-cos(pi/count))
+                assert sag<(.001 if '-low' in path.name else .0005),(path,key,sag)
                 for a,b,c in band:
                     close(hypot(a-centre[0],c-centre[2]),.5,'tread')
                 close(sum(bounds(band)[1])/2,y+.375*side,'wheel gauge')

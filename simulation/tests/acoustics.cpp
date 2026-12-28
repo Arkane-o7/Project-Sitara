@@ -3,6 +3,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <limits>
+#include <initializer_list>
 
 #define TEST(c) do { if(!(c)) {std::fprintf(stderr,"Line %d: %s\n",__LINE__,#c); std::exit(1);} } while(0)
 
@@ -31,6 +32,13 @@ int main(){
     };
     check();
     TEST(pose[SI_S_VENT]>0 && !pose[SI_S_BLAST] && !pose[SI_S_JET]);
+    const double travel=pose[SI_S_VENT_DELAY];
+    TEST(travel>0);
+    for (double window:{-1.,travel-.01,travel+.01,0.}) {
+        TEST(si_listen_from(in,0,pose,window)==1);
+        TEST((pose[SI_S_VENT]>0)==(window==0 || window>=travel));
+    }
+    TEST(!si_listen_from(in,0,pose,std::numeric_limits<double>::quiet_NaN()));
     // Put the receiver at the physical vent after a 45 degree turn.
     in[SI_E_EYE]=(-.944-2.119)*std::sqrt(.5);
     in[SI_E_EYE+1]=(-.944+2.119)*std::sqrt(.5);

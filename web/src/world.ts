@@ -4,6 +4,7 @@ import {remoteTest,shot} from './direction'
 import {loadAssembly,local,wingRig,gridRig} from './assembly'
 import {createRenderer,low} from './platform'
 import {Frame} from './coordinates'
+import {groundMotion} from './ground'
 import {Cameras,flightView,carrier,recoveryShot,type CameraName} from './cameras'
 import {buildSite} from './site'
 import {createSky} from './sky'
@@ -94,7 +95,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     near.add(m.ship,landscape,effects.light,effects.plume,effects.fabric.group,effects.water.mesh,...effects.lights)
     const wings=wingRig(m.objects.get('SM')!)
     const grids=gridRig(m.objects.get('ES')!)
-    return {effects,rescue,m,cabin,blueprint,site,wings,grids,clear:remoteTest(m.objects)}
+    return {effects,rescue,m,cabin,blueprint,site,wings,grids,motion:groundMotion(m),clear:remoteTest(m.objects)}
   })
   let model:Awaited<typeof ready>|undefined
   const enter=async()=>{model=await ready}
@@ -128,7 +129,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     m.pad.quaternion.copy(frame.rail)
     m.objects.get('ARM')!.rotation.y=f.arm*Math.PI/2
     m.objects.get('UMB')!.rotation.y=-f.umbilical*Math.PI/2
-    m.objects.get('T0')!.rotation.x=-f.plug*T.MathUtils.degToRad(118)
+    model.motion.pad(f)
     if(directed){
       const active=shot(frame,()=>model!.clear(frame))
       if(active!==cameras.mode)set(active)
@@ -143,18 +144,16 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     // Keep the near end of the bridge from overexposing the shroud.
     lamps[4].intensity=1.2-.75*f.access.travel
     for(const part of f.parts){
-      const object=m.objects.get(part.id)!
-      object.visible=part.landed===null
-      const pivot=local(m.parts.get(part.id)!.pivot_enu)
-      if(part.attached){
-        object.quaternion.copy(frame.ship)
-        object.position.copy(pivot).sub(local(f.com)).applyQuaternion(frame.ship)
-      }else{
-        const position=frame.point(part.r)
-        object.quaternion.copy(frame.orientation(part.q))
-        object.position.copy(pivot).sub(local(part.station)).applyQuaternion(object.quaternion).add(position)
-        if(camera.position.distanceToSquared(object.position)>1e9)object.visible=false
+      if(part.attached||part.pending){
+        model.motion.stack(f,part,frame.ship)
+        continue
       }
+      const object=m.objects.get(part.id)!
+      const pivot=local(m.parts.get(part.id)!.pivot_enu)
+      const position=frame.point(part.r)
+      object.quaternion.copy(frame.orientation(part.q))
+      object.position.copy(pivot).sub(local(part.station)).applyQuaternion(object.quaternion).add(position)
+      object.visible=part.landed===null&&camera.position.distanceToSquared(object.position)<=1e9
     }
     model.rescue.update(frame,cameras.mode==='seat'?f.crew:0)
     model.wings.apply(f.habitat)
@@ -181,7 +180,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     sun.target.position.set(0,0,0)
     if(flightView(cameras.mode)){
       const body=carrier(cameras.mode,f)
-      if(!body.attached)sun.target.position.copy(frame.point(body.r))
+      if(!body.attached&&!body.pending)sun.target.position.copy(frame.point(body.r))
     }
     const returning=f.rig.start!==null&&f.sea.touch===null&&!flightView(cameras.mode)
     if(returning)sun.target.position.addScaledVector(frame.up,17)

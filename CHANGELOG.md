@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added the moving ground scene contract, pending stage state and cold-stage effect timing. The earlier command pilot remains the last tested way into ground work. [Review](documentation/m2-carrier.md#moving-the-exported-parts--28-december).
+
 - Ground 3 adds the transporter return, realigns the seated deck and exposes the hydraulic and wheel motion to both players. Earlier saves require their original builds. [Review](documentation/m2-carrier.md).
 
 - Verified the fitted suit harness on the graded route branch in the two representative Unreal settings and both browser backends. [Review](documentation/m2-crew-yard.md#jacket-fit-in-the-graded-route-build).

@@ -276,7 +276,7 @@ bool ASitaraMode::Issue(uint32 Action,double Value)
     const bool Fault=Action==SI_CUTOFF || Action==SI_PITCH_FAULT;
     const bool Clock=Action==SI_RATE || Action==SI_PAUSE || Action==SI_RESUME;
     const bool Local=Action==SI_WALK || Action==SI_USE;
-    const bool Range=Action==SI_ROLE || Action==SI_HOLD || Action==SI_RELEASE || Action==SI_COUNT ||
+    const bool Range=Action==SI_WORKS || Action==SI_ROLE || Action==SI_HOLD || Action==SI_RELEASE || Action==SI_COUNT ||
         Action==SI_POLL || Action==SI_VEHICLE_REPORT || Action==SI_SCRUB ||
         Action==SI_CALL || Action==SI_CANCEL_CALL;
     const uint32 Sender=static_cast<uint32>(State->GetNumberField(TEXT("role")));
@@ -385,10 +385,30 @@ void ASitaraMode::Present()
     const double Degrees=-FMath::Fmod(State->GetNumberField(TEXT("world"))*20.,360.);
     GaugePoint->SetVisibility(bShowRig && !Study);
     GaugePoint->SetWorldLocation(FRotator(0,Degrees,0).RotateVector(Sockets[TEXT("CAL.socket")]));
+    const Json Yard=State->HasTypedField<EJson::Object>(TEXT("yard"))?State->GetObjectField(TEXT("yard")):nullptr;
+    const bool Moving=Yard && Yard->HasTypedField<EJson::Array>(TEXT("poses"));
+    if (Moving) {
+        // The core maps authored pad points into the current pad frame. Apply
+        // this to each exported pivot before installing the pad in ENU.
+        for (const auto& Element:Yard->GetArrayField(TEXT("poses"))) {
+            const auto Transform=Element->AsObject();
+            const FString Id=Transform->GetStringField(TEXT("id"));
+            auto* Mesh=Meshes.FindRef(Id).Get();
+            if (!ensure(Mesh && Pivots.Contains(Id))) continue;
+            const FQuat Turn=UnrealRotation(Quat(Transform,TEXT("rotation")));
+            const FVector At=Cm(Vec(Transform,TEXT("offset")))+Turn.RotateVector(Pivots[Id]);
+            const FQuat Joint=Id==TEXT("T0")?
+                FRotator(-118.*State->GetNumberField(TEXT("plug")),0.,0.).Quaternion():FQuat::Identity;
+            Mesh->SetVisibility(!Study && !bShowRig);
+            Mesh->SetWorldLocationAndRotation(Installed(At),Rail*Turn*Joint);
+        }
+    }
     for (auto& Pair:Meshes) {
         const FString& Id=Pair.Key;
-        if (Id.StartsWith(TEXT("REC.")) || Id.StartsWith(TEXT("TRUCK")) ||
-            Id.StartsWith(TEXT("JACK")) || Id.StartsWith(TEXT("AXLE")) || Id==TEXT("CARRIER")) {
+        const bool Freight=Id.StartsWith(TEXT("TRUCK")) || Id.StartsWith(TEXT("JACK")) ||
+            Id.StartsWith(TEXT("AXLE")) || Id==TEXT("CARRIER");
+        if (Moving && (Freight || Id.StartsWith(TEXT("HSD")) || Id==TEXT("MOUNT") || Id==TEXT("T0"))) continue;
+        if (Id.StartsWith(TEXT("REC.")) || Freight) {
             Pair.Value->SetVisibility(false);
             continue;
         }
@@ -451,6 +471,18 @@ void ASitaraMode::Present()
     for (const auto& Entry:State->GetArrayField(TEXT("parts"))) {
         const Json Part=Entry->AsObject();
         const FString Id=Part->GetStringField(TEXT("id"));
+        if (Part->HasField(TEXT("pending"))) {
+            // No inertial track exists until this component is installed.
+            auto* Mesh=Meshes.FindRef(Id).Get();
+            if (!Mesh) continue;
+            const bool Suspended=Yard && Part->HasField(TEXT("suspended"));
+            Mesh->SetVisibility(Suspended && !bShowRig && !Study);
+            if (Suspended) {
+                const FVector Hook=Cm(Vec(Yard,TEXT("delta")));
+                Mesh->SetWorldLocationAndRotation(Attitude.RotateVector(Pivots[Id]+Hook-Centre),Attitude);
+            }
+            continue;
+        }
         if (!Part->GetBoolField(TEXT("attached"))) {
             const auto Released=FCString::Atoi64(*Part->GetStringField(TEXT("released")));
             const double Ease=FMath::SmoothStep(1.,11.,(si_tick(Session)-Released)*.05);

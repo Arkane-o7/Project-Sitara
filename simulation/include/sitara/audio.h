@@ -30,6 +30,9 @@ enum {
 SI_EXPORT double si_wave_time(double dx,double dy,double dz,double speed,
                               double east,double north,double up);
 SI_EXPORT int si_listen(const double* input,int knots,double* output);
+// Upper-stage vent history in seconds. Negative is dry, zero is a
+// preloaded vehicle, positive limits how far back a listener can hear.
+SI_EXPORT int si_listen_from(const double* input,int knots,double* output,double vent_age);
 // Scratch space in the standalone web listener. Native callers supply arrays.
 SI_EXPORT double* si_ear_buffer(void);
 SI_EXPORT double* si_ear_pose(void);

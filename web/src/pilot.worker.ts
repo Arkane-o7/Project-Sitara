@@ -37,7 +37,7 @@ self.onmessage=({data:{id,line,native,mapBody}})=>{
       // the flight reply even if a presentation-only request fails.
       if(result && Number.isInteger(mapBody)){
         const part=result.state.parts[mapBody-1]
-        const id=part && !part.attached && part.landed===null?mapBody:0
+        const id=part && !part.attached && !part.pending && part.landed===null?mapBody:0
         try {
           const extra=await transport('forecast '+id) as Reply
           if(extra.result || !extra.forecast || extra.forecast.tick!==result.state.tick ||

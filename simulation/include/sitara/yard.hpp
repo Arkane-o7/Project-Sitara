@@ -1,5 +1,6 @@
 #pragma once
 #include "sitara/rail.hpp"
+#include "sitara/mechanics.hpp"
 #include "sitara/tick.hpp"
 
 namespace sitara {
@@ -31,6 +32,11 @@ struct Yard {
     double jack() const;
     double liftRate() const;
     double ram() const;
+    static constexpr Stores incoming() {
+        auto stores=inventory();
+        stores[LC]=stores[CY]=0.;
+        return stores;
+    }
     double onHook() const;
     double lowering() const;
     bool adjustable() const;

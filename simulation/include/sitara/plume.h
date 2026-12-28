@@ -20,7 +20,9 @@ extern "C" {
 enum { SI_FX_RIGHT=0, SI_FX_UP=3, SI_FX_PAD=6, SI_FX_AXIS=9, SI_FX_WIND=12,
        SI_FX_VENT=15, SI_FX_BANK=18, SI_FX_DUCT=30, SI_FX_NOZZLE=36,
        SI_FX_FLOW=66, SI_FX_EJECT=71, SI_FX_RESTRAINED=155, SI_FX_ESCAPE=156,
-       SI_FX_SAMPLES=247, SI_FX_PATH=248, SI_FX_STEP=15, SI_FX_INPUT=SI_FX_PATH+83*SI_FX_STEP,
+       SI_FX_SAMPLES=247, SI_FX_PATH=248, SI_FX_STEP=15,
+       // As in si_listen_from. Negative when dry, zero on preloaded starts.
+       SI_FX_VENT_AGE=SI_FX_PATH+83*SI_FX_STEP, SI_FX_INPUT,
        SI_FX_STRIDE=9, SI_FX_LIMIT=1280 };
 enum { SI_MIST, SI_WATER, SI_STEAM, SI_EXHAUST, SI_BURN, SI_HALO, SI_EJECTION, SI_CHANNELS };
 typedef struct si_plume si_plume;
@@ -29,6 +31,7 @@ SI_EXPORT double si_twilight(double solar_sine);
 SI_EXPORT si_plume* si_plume_new(void);
 SI_EXPORT void si_plume_free(si_plume* scene);
 SI_EXPORT double* si_plume_input(si_plume* scene);
+SI_EXPORT int si_plume_input_size(void);
 // age = -1 before actual release, otherwise seconds since release.
 // Returns the number of quads, or -1 on invalid input or capacity overflow.
 SI_EXPORT int si_plume_render(si_plume* scene,double world,double age,double pressure_pa,

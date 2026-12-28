@@ -28,6 +28,8 @@ struct FStudyPart
     FBox Bounds=FBox(ForceInit);
     bool bAttached=true;
     bool bLanded=false;
+    bool bPending=false;
+    bool bSuspended=false;
     double Mass=0,Store=0,Flow=0;
 };
 

@@ -29,7 +29,8 @@ FMapJson BodyOf(const FMapJson& State,int Body) {
 bool Flying(const FMapJson& State,int Body) {
     if (!Body) return true;
     const auto& Part=BodyOf(State,Body);
-    return !Part->GetBoolField(TEXT("attached")) && Part->HasTypedField<EJson::Null>(TEXT("landed"));
+    return !Part->GetBoolField(TEXT("attached")) && !Part->HasField(TEXT("pending")) &&
+        Part->HasTypedField<EJson::Null>(TEXT("landed"));
 }
 FString MapTime(double Time) {
     const int S=FMath::FloorToInt(FMath::Abs(Time));

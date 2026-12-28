@@ -149,7 +149,7 @@ struct Listener {
             b=a;fb=fa;
         }
     }
-    void solve(int n) {
+    void solve(int n,double ventAge) {
         mix[SI_S_TIME]=in[SI_E_TIME];
         mix[SI_S_RATE]=in[SI_E_RATE];
         mix[SI_S_MET]=age;
@@ -176,7 +176,8 @@ struct Listener {
         }
         const Vec3 vent=installed({-.944,2.119,31.51});
         const double ventDelay=delay(vent,in[SI_E_TIME]);
-        if (ventDelay>=0 && (restrained || age<=ventDelay+.18)) {
+        if (ventDelay>=0 && (ventAge==0 || ventAge>=ventDelay) &&
+            (restrained || age<=ventDelay+.18)) {
             const double scale=(vent-eye).length()/16.;
             mix[SI_S_VENT]=transmission(vent)*atEye/(1.+scale*scale);
             mix[SI_S_VENT_PAN]=pan(vent);
@@ -208,6 +209,10 @@ double si_wave_time(double x,double y,double z,double speed,double e,double n,do
     return travel({x,y,z},speed,{e,n,u});
 }
 int si_listen(const double* p,int count,double* out) {
+    return si_listen_from(p,count,out,0.);
+}
+int si_listen_from(const double* p,int count,double* out,double ventAge) {
+    if (!std::isfinite(ventAge)) return 0;
     if (!p || !out || count<0 || count>SI_E_KNOTS) return 0;
     std::fill_n(out,SI_MIX_SIZE,0.);
     for (int i=0;i<SI_E_PATH+count*SI_E_STRIDE;i++)
@@ -223,7 +228,7 @@ int si_listen(const double* p,int count,double* out) {
     Listener receiver{p,out,{p[6],p[7],p[8]},{p[9],p[10],p[11]},
                       p[SI_E_MET],p[SI_E_TIME]-p[SI_E_MET],
                       p[SI_E_AIR],p[SI_E_WIND],p[SI_E_CABIN]};
-    receiver.solve(count);
+    receiver.solve(count,ventAge);
     return 1;
 }
 double* si_ear_buffer(){static double p[SI_EAR_INPUT];return p;}

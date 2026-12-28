@@ -91,7 +91,7 @@ export function task(f:Snapshot):[string,string,string?,Command?]{
   }
 }
 export function separation(f:Snapshot,body?:FlightPart) {
-  if(!body || body.attached || body.restrained || body.landed!==null)return null
+  if(!body || body.attached || body.pending || body.restrained || body.landed!==null)return null
   const dr=body.r.map((x,i)=>x-f.r[i])
   const distance=Math.hypot(...dr)
   const change=dr.reduce((s,x,i)=>s+x*(body.v[i]-f.v[i]),0)

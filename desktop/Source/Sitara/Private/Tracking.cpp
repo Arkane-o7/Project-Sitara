@@ -34,7 +34,7 @@ bool Airborne(const TSharedPtr<FJsonObject>& State, const FLens& Lens)
     for (const auto& Entry:State->GetArrayField(TEXT("parts"))) {
         const auto Part=Entry->AsObject();
         if (Part->GetStringField(TEXT("id"))==Lens.Parent)
-            return Part->HasTypedField<EJson::Null>(TEXT("landed"));
+            return !Part->HasField(TEXT("pending")) && Part->HasTypedField<EJson::Null>(TEXT("landed"));
     }
     return false;
 }
@@ -55,7 +55,8 @@ bool ASitaraMode::DetachedReadings(double& Height,double& Speed,double& Range,do
     };
     for (const auto& Value:State->GetArrayField(TEXT("parts"))) {
         const auto Part=Value->AsObject();
-        if (Part->GetStringField(TEXT("id"))!=Lens.Parent || Part->GetBoolField(TEXT("attached"))) continue;
+        if (Part->GetStringField(TEXT("id"))!=Lens.Parent || Part->GetBoolField(TEXT("attached")) ||
+            Part->HasField(TEXT("pending"))) continue;
         const FVector R=V(Part,TEXT("r")), D=R-V(State,TEXT("r")), Velocity=V(Part,TEXT("v"));
         Height=R.Length()-State->GetNumberField(TEXT("radius"));
         Speed=Velocity.Length();

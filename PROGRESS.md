@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M2 · Moving assembly and load accounting
+
+Q02–06, Q09, Q10, Q13, Q19, Q24, Q28, Q34, Q36–37, Q39 and Q40. The core reports 33 independent ground transforms and the actual charge on the hook. Ground vent effects now wait for vapor loss. Small native checks passed 44 states. Node verified 2,904 pad poses per tier using the client logic. The 1,408 tread contacts per tier exposed a 9.594 mm Low gap. Increased just the tread resolution. New export, Wasm and game tests are deferred during quiet hours. [Verification](documentation/m2-carrier.md#moving-the-exported-parts--28-december).
+
 ## 2026-12-28 · M2 · Pedestal seating and empty return
 
 Q02–04, Q06, Q09, Q10, Q19, Q33–37, Q39 and Q40. Revised the deck datum from the G34 photo fit, gave the fixed channel and mobile pedestal separate meshes and added four working truck poses. The command pilot brakes and withdraws the unloaded transporter. Both cores agree through 441 events and recovery. Both seated builds passed launch and the walk. The final Low Unreal probe and refreshed terrain survey remain open after quiet hours began. [Verification](documentation/m2-carrier.md).

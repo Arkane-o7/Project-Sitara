@@ -58,13 +58,15 @@ struct si_plume {
     // Distance and lifetime are independent of sampling rate. Recreate parcels
     // from their absolute birth indices, including parcels alive at scene load.
     void vent(bool restrained){
-        if(restrained?pad.length()>12000.:age>6.4)return;
+        const double ventAge=state[SI_FX_VENT_AGE];
+        if(ventAge<0 || (restrained?pad.length()>12000.:age>6.4))return;
         const Vec3 mouth=point(SI_FX_VENT);
         const double step=low?.166:.083;
         const int last=int(std::floor(world/step));
         for(int k=last;k>=last-int(6.4/step);--k){
             const double born=k*step;
             const double t=world-born;
+            if (ventAge>0 && t>ventAge) break;
             if (!restrained && age>=0 && t<=age) continue;
             Stream r{seed^uint32_t(low?2*k:k)*1177u};
             const double pulse=.69+.18*std::sin(born*1.91)+.13*std::sin(born*.72);
@@ -427,6 +429,7 @@ double si_twilight(double solarSine) {
 }
 si_plume* si_plume_new(){return new(std::nothrow) si_plume;}
 void si_plume_free(si_plume* scene){delete scene;}
+int si_plume_input_size(){return SI_FX_INPUT;}
 double* si_plume_input(si_plume* scene){return scene?scene->state.data():nullptr;}
 const float* si_plume_vertices(const si_plume* scene){return scene?scene->vertices.data():nullptr;}
 int si_plume_count(const si_plume* scene,int channel){

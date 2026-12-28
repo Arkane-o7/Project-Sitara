@@ -364,6 +364,8 @@ void FSitaraStudy::View(ASitaraMode& Owner,FVector& Eye,FVector& Aim,FVector& Up
         bool Attached=Part->GetBoolField(TEXT("attached"));
         bDirty|=Info->bAttached!=Attached;
         Info->bAttached=Attached;
+        Info->bPending=Part->HasField(TEXT("pending"));
+        Info->bSuspended=Part->HasField(TEXT("suspended"));
         Info->bLanded=!Part->HasTypedField<EJson::Null>(TEXT("landed"));
         Info->Mass=Part->GetNumberField(TEXT("mass"));
         Info->Store=Part->GetNumberField(TEXT("propellant"));

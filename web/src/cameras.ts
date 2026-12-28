@@ -22,7 +22,10 @@ const lenses={
 type FlightView=keyof typeof lenses
 export const flightView=(name:string):name is FlightView=>Object.hasOwn(lenses,name)
 export const carrier=(name:FlightView,f:Snapshot)=>f.parts.find(p=>p.id===lenses[name][0])!
-export const signal=(name:FlightView,f:Snapshot)=>carrier(name,f).landed===null
+export const signal=(name:FlightView,f:Snapshot)=>{
+  const part=carrier(name,f)
+  return !part.pending&&part.landed===null
+}
 export function nextFlight(current:CameraName,f:Snapshot):CameraName {
   const names=Object.keys(lenses) as FlightView[]
   return names.slice(flightView(current)?names.indexOf(current)+1:0).find(n=>signal(n,f))??'chase'
@@ -299,7 +302,7 @@ export class Cameras {
       case 'west':case 'east':case 'booster':case 'eastBooster':{
         const [id,name,angle]=lenses[this.mode]
         const body=carrier(this.mode,f)
-        if(body.landed!==null)return false
+        if(body.pending||body.landed!==null)return false
         const sockets=this.parts.get(id)!.sockets
         const point=(key:string)=>{
           const v=sockets[name+key]
