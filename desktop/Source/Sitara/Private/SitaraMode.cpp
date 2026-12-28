@@ -420,6 +420,23 @@ void ASitaraMode::Present()
     const bool Lit=Vessel && Vessel->IsVisible() && Vessel->GetComponentLocation().SizeSquared()<FMath::Square(13000.);
     for (const auto& Lamp:WellLights) Lamp->SetVisibility(Lit);
     if (TransferLight) TransferLight->SetVisibility(Lit && TransferLight->GetAttachParent()->IsVisible());
+    // Update after all actor poses, so neither the lamp nor ship trails a frame.
+    if (Lit && TransferLight) {
+        for (const auto& Pair:Visors) {
+            const auto* Suit=Meshes.FindChecked(Pair.Key).Get();
+            if (!Suit->IsVisible()) continue;
+            const FVector At=Suit->GetComponentTransform().TransformPosition(FVector(64.,0.,1.7));
+            const FVector Local=Vessel->GetComponentTransform().InverseTransformPosition(At)*.01;
+            auto Set=[&](const FName Name,const FVector& V) {
+                Pair.Value->SetVectorParameterValue(Name,FLinearColor(V.X,V.Y,V.Z,1.f));
+            };
+            Set(TEXT("Centre"),FVector(Local.Y,Local.X,Local.Z));
+            Set(TEXT("Starboard"),Vessel->GetRightVector());
+            Set(TEXT("Bow"),Vessel->GetForwardVector());
+            Set(TEXT("Roof"),Vessel->GetUpVector());
+            Set(TEXT("WorkLight"),(TransferLight->GetComponentLocation()-At).GetSafeNormal());
+        }
+    }
     double Escape=0.,Core=0.,Upper=0.;
     for (const auto& Entry:State->GetArrayField(TEXT("parts"))) {
         const Json Part=Entry->AsObject();

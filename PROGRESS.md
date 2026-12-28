@@ -2,6 +2,14 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M2 · Closed recovery visors
+
+[Revision 5 fit, evidence and limitations](documentation/m2-transfer.md#recovery-visor-revision-5). Rebuilt both tiers with Blender 5.1.2 using `--python blender/rescue.py -- artifacts/visor/parts`. Refreshed build/assets, build/web-data and desktop_data.recovery. Evidence is local under `artifacts/visor`.
+
+- Ran `python3 tests/visor_fit.py build/native/pilot build/assets` on the first export. The new 5 mm check failed. Retested the final export in `artifacts/visor/parts` after correcting the corner splits. All six lenses passed. See visor-test.log and visor-fixed.log. Ran crew_fit.py and deck_fit.py with the native pilot across all six orders. Minimum hatch margin 36.66 mm, no rack hits and 25.51 mm to the nearest neighbouring passenger or carriage. The final diagonal change leaves the swept vertices unchanged. See final-crew.log and final-deck.log. Also passed `python3 tests/desktop_data.py`, `python3 tests/launch_boat.py build/assets` and `python3 tests/well_mesh.py build/assets`.
+- Ran `SITARA_RECOVERY_ONLY=1 python3 tools/desktop.py --materials --mute`, `python3 tools/desktop.py --build` and `python3 tools/desktop.py --rescue-test --offscreen --mute --size 1280x720`. Repeated with `--low --size 1024x576`. Both matched the pilot at all 45 views. Inspected frame 44 in both.
+- Ran `npm --prefix web run build` with the existing bundle size warning. From web with web/dist served on loopback, `BASE=http://127.0.0.1:4198 ART=../artifacts/visor/rescue node test/rescue.mjs` passed 45 views and 21 commands each on WebGPU, WebGL 2 and two touch layouts. Inspected matched close-ups, the 240-frame 1600 × 900 clip and the Blender study from `--python blender/suit_study.py -- artifacts/visor/Sitara-visor.png 2400 32`. Night recovery, physical low-end performance and standalone packaging remain unverified.
+
 ## 2026-12-28 · M2 · Receiving motion and resting gloves
 
 [Revision 4 geometry, motion and captures](documentation/m2-transfer.md#receiving-motion-revision-4). The three occupants now move their heads, forearms and knee panels. Replay uses the existing simulation time. The seat and pressure logic are unchanged. Local proof in `artifacts/suit-v4`.

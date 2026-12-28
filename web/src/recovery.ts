@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {visor} from './visor'
 import type {Frame} from './coordinates'
 
 const upperBody=['REC.Suit','REC.Head','REC.ForeL','REC.ForeR']
@@ -9,6 +10,8 @@ const upperBody=['REC.Suit','REC.Head','REC.ForeL','REC.ForeR']
 export async function recoveryAssets(low:boolean) {
   const {scene}=await new GLTFLoader().loadAsync(low?'/recovery-low.glb':'/recovery.glb')
   const parts=new Map<string,T.Object3D>()
+  const lenses=new Map<T.Object3D,ReturnType<typeof visor>>()
+  let work:T.SpotLight
   for(const p of scene.children){
     const id=p.userData.part as string
     if(!id?.startsWith('REC.')||parts.has(id))throw Error('Invalid recovery model')
@@ -26,6 +29,7 @@ export async function recoveryAssets(low:boolean) {
     // sun's shadow under the ship roof. Keep the source in the bay.
     if(id==='REC.Landing'){
       const key=new T.SpotLight(0xfff0dc,low?12:23,5.5,1.05,.65)
+      work=key
       key.position.set(-1.24,4.04,-2.86)
       key.target.position.set(0,1.86,-4.1)
       if(!low){
@@ -40,6 +44,12 @@ export async function recoveryAssets(low:boolean) {
     p.visible=false
     p.traverse(o=>{
       if(o instanceof T.Mesh) {
+        if(o.userData.surface==='optics'){
+          const lens=visor()
+          o.material=lens.material
+          lenses.set(p,lens)
+          return
+        }
         o.castShadow=!low||id==='REC.Ship'||id==='REC.Gate'
         o.receiveShadow=true
       }
@@ -61,6 +71,8 @@ export async function recoveryAssets(low:boolean) {
         for(const child of p.children)if(child instanceof T.PointLight)child.visible=close
       }
     }
+    const ship=parts.get('REC.Ship')!
+    for(const [suit,lens] of lenses)if(suit.visible)lens.update(suit,ship,work)
   }
   const report=()=>[...parts].filter(([,part])=>part.visible).map(([id,part])=>({
     id,position:part.position.toArray(),rotation:part.quaternion.toArray()

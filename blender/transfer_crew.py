@@ -36,35 +36,17 @@ def tube(p,mat,profile,side=0.,rib=0.,start=True):
 
 def helmet(p,i,joints):
     from portrait import head
-    # The rear fabric extends above the neck seal. The upper visor is
-    # represented by its raised frame in this crew recovery study.
+    from visor import visor
+    visor(p)
     p.layer="hood"
     tube(p,"cap",[(.481,.018,.087,.078),(.523,.022,.087,.079),(.58,.017,.066,.062),(.628,.024,.058,.055)])
-    tube(p,"pressure",[(.511,-.018,.111,.078),(.584,-.021,.119,.075),
-                      (.683,-.026,.117,.066),(.74,-.017,.104,.049),(.77,.004,.074,.026)],rib=.034)
-    # Fabric crown, with lateral panel seams over the communications cap.
-    tube(p,"pressure",[(.706,-.023,.104,.053),(.742,-.008,.107,.063),
-                       (.765,.005,.089,.065),(.786,.017,.052,.038),(.792,.021,.021,.021)],rib=.023)
     p.layer="helmet"
     for y,r,w,mat in [(.48,.12,.017,"tape"),(.493,.129,.012,"nickel"),
                       (.505,.132,.015,"collar"),(.52,.133,.006,"nickel"),(.526,.125,.009,"cap")]:
         p.rod(mat,(0,y,.023),(0,y+w,.023),r,n=36 if p.detail else 16)
     for s in (-1,1):
-        pts=[(s*.12,.509,.039),(s*.127,.577,.014),(s*.119,.682,.002),
-             (s*.092,.746,.013),(s*.053,.783,.026),(0,.793,.032)]
-        if p.detail:
-            smooth=[pts[0]]
-            for a,b in zip(pts,pts[1:]):
-                smooth.extend([Vector(a).lerp(Vector(b),u) for u in (.25,.75)])
-            pts=[*smooth,pts[-1]]
-        cable(p,"collar",pts,.012)
-        cable(p,"nickel",[(x,y,z+.011) for x,y,z in pts],.004)
-        if p.detail:
-            cable(p,"tape",[(x,y,z-.011) for x,y,z in pts],.004)
-            for x,y,z in pts[1:-1:2]:
-                p.rod("chrome",(x,y,z+.009),(x,y,z+.016),.0026,n=7)
-        for off,r,mat in ((.121,.032,"nickel"),(.131,.023,"collar"),(.14,.01,"steel")):
-            p.rod(mat,(s*off,.602,.018),(s*(off+.011),.602,.018),r,n=16 if p.detail else 10)
+        for off,r,mat in ((.124,.029,"nickel"),(.132,.023,"collar"),(.14,.012,"steel")):
+            p.rod(mat,(s*off,.615,.025),(s*(off+.011),.615,.025),r,n=16 if p.detail else 10)
     if p.detail:
         for j in range(16):
             a=tau*j/16
@@ -72,6 +54,8 @@ def helmet(p,i,joints):
                   (.135*cos(a),.512,.023+.135*sin(a)),.0034,n=7)
     p.box("nickel",(0,.518,.153),(.053,.024,.012))
     p.box("gunmetal",(0,.519,.161),(.032,.012,.007))
+    p.box("nickel",(0,.53,.146),(.021,.027,.02))
+    p.box("black",(0,.535,.157),(.012,.009,.003))
     centre=Vector((0,.659,.029))
     if joints is not None:
         # Rotate inside the fixed pressure frame. Leave the neck seal on

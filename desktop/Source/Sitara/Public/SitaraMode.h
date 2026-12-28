@@ -105,6 +105,7 @@ private:
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> WorkLights;
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> WellLights;
     UPROPERTY() TObjectPtr<class USpotLightComponent> TransferLight;
+    UPROPERTY() TMap<FString,TObjectPtr<UMaterialInstanceDynamic>> Visors;
     UPROPERTY() TObjectPtr<UProceduralMeshComponent> Vapour;
     UPROPERTY() TObjectPtr<UPointLightComponent> ExhaustLight;
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> EjectionLights;

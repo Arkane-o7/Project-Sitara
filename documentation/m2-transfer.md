@@ -8,6 +8,16 @@ The cabin [mass, gas and restraint model](m2-egress.md) supplies the seat, passa
 
 A 1.596 m high receiving deck rolls toward the actual hatch normal, even when the capsule yaw differs between recoveries. Its remaining travel is limited to 650 mm. Two original attendants hold the fixed guide. Each carriage rolls from its own bay at 4.42 m to 2.64 m and reclines. The cross track is 3.60 m from the capsule axis. Both changes of direction occur at rest. The torso and rolling chair back rise together. Shins swing down only beyond the rollers. The deck wheels, pad and shoe heights are in metres relative to the well floor. The 2.027 m hip station above that floor is a fitting assumption. The model does not simulate personnel forces, finger contact, trolley motors, suit pressure or fabric strain. Well pack 3 includes the new approach and crossing geometry. Its digest begins `3e0b7977`. Older recordings require their matching build.
 
+## Recovery visor revision 5
+
+Compare the centre seat at tick 283650 in browser views 14 and 15 with `4cb7cdf`. The open arch has been replaced by a sealed-looking curved lens. The studio used to have a separate shield with a flat upper edge. Both views now use [the same surface](../blender/visor.py) with a dark inner hood, gasket, retaining bead, pivots and catch. See the [reference limits](../research/recovery.md). The closure is fixed to the suit. The head can still turn inside.
+
+In the game the view ray reflects across the lens normal. It intersects an approximation of the ship's two rows of overhead fixtures in ship coordinates. The warmer glint follows the lamp on the receiving platform. The gallery is a broad reflection and the glass becomes more opaque at grazing angles. The lamps fade near the capsule. This does not simulate refraction, local occlusion or reflections of every actor. The studio uses Cycles lights and a thin transparent layer, so its visor is darker.
+
+- Rebuild `blender/rescue.py` and both STRM packs, then refresh the Unreal materials with `SITARA_RECOVERY_ONLY=1 python3 tools/desktop.py --materials --mute`. Rebuild the desktop module and browser bundle. The whole recovery pack is 414,516 triangles across 587 sections on High and 122,034 across 479 on Low. The simulation and recording formats are unchanged.
+- Run `python3 tests/visor_fit.py build/native/pilot build/assets`. It checks the exported lens outline and winding, then bounds each moving head and microphone by every lens triangle plane. The first corner triangulation gave a negative margin on seat 3 despite the apparent visual gap. Changing the diagonal toward the lens centre removed thin triangles. Across 110 distinct rotations per seat the minimum plane margin now measures 16.03 mm on High and 16.75 mm on Low. This is a conservative sampled model check. It does not measure clearance to the fabric or certify hardware.
+- Local comparisons in `artifacts/visor` include `compare.jpg` at matching camera scale, `final-15.jpg`, `low-14.jpg`, `Unreal-high.png`, `Unreal-low.png` and the standing `Sitara-visor.png`. The silent `Receiving-crew.mp4` uses the same live sequence as revision 4. No build or capture is tracked.
+
 ## Receiving motion revision 4
 
 28 December 2026 · `feat(crew): articulate heads, forearms and knee panels during recovery`
@@ -70,7 +80,7 @@ High now has 349,824 triangles over 527 sections in the full recovery pack. Low 
 
 ### Standing model study
 
-This is a separate Blender inspection of the same garment geometry. The relaxed grip, stance, closed reflective shield, studio lighting and fine yarn bump are exclusive to this view. There is no in-game visor switch. The full figure occupies about 350 pixels at the supplied reference scale. The harness, cuffs, lower leg openings and reflective helmet are readable at that size. The different garment and pose preclude a meaningful dimensional residual. The sleeves still show regular band spacing and cloth bunching is modelled by hand.
+This is a separate Blender inspection of the same garment geometry. The relaxed grip, stance, studio lighting and fine yarn bump are exclusive to this view. Since revision 5 the closed shield geometry also appears on deck. There is no in-game visor switch. The full figure occupies about 350 pixels at the supplied reference scale. The harness, cuffs, lower leg openings and reflective helmet are readable at that size. The different garment and pose preclude a meaningful dimensional residual. The sleeves still show regular band spacing and cloth bunching is modelled by hand.
 
 From the repository root, with Blender 5.1 and ffmpeg available, run the following. Adjust the Blender path as needed.
 

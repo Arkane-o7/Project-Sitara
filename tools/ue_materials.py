@@ -155,6 +155,28 @@ def fog_cards(atlas):
     finish(m)
 
 
+def visor():
+    m=graph('M_Visor',True)
+    settings(m,blend_mode=u.BlendMode.BLEND_TRANSLUCENT,two_sided=False)
+    inputs=[('Eye',node(m,u.MaterialExpressionCameraVectorWS,-980,-650)),
+            ('LensNormal',node(m,u.MaterialExpressionPixelNormalWS,-980,-430))]
+    for i,key in enumerate(('Starboard','Bow','Roof','Centre','WorkLight')):
+        inputs.append((key,node(m,u.MaterialExpressionVectorParameter,-980,-210+i*250,
+                                parameter_name=key,default_value=u.LinearColor(0.,0.,1.,1.))))
+    for port,kind,entries,code,y in [
+            (prop.MP_EMISSIVE_COLOR,u.CustomMaterialOutputType.CMOT_FLOAT3,inputs,
+             (ROOT/'desktop/Shaders/Visor.ush').read_text(),-350),
+            (prop.MP_OPACITY,u.CustomMaterialOutputType.CMOT_FLOAT1,inputs[:2],
+             'return .77+.23*pow(1-saturate(dot(normalize(Eye),normalize(LensNormal))),2.6);',160)]:
+        shader=node(m,u.MaterialExpressionCustom,-430,y,description='Recovery visor',
+                    code=code,output_type=kind,inputs=[settings(u.CustomInput(),input_name=k) for k,_ in entries])
+        for key,source in entries:
+            if not edit.connect_material_expressions(source,'',shader,key):
+                raise ValueError('Missing visor input '+key)
+        output(shader,port)
+    finish(m)
+
+
 def descent():
     m=graph('M_Fabric')
     settings(m,two_sided=True)
@@ -273,6 +295,7 @@ def planet(day,weather,site,region):
     finish(m)
 
 
+visor()
 descent()
 ocean(image('T_Ripples',True))
 if os.environ.get('SITARA_RECOVERY_ONLY')!='1':

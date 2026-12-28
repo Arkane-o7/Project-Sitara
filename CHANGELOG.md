@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- All three astronauts now wear [curved tinted visors](documentation/m2-transfer.md#recovery-visor-revision-5). Ship lights move across the glass as the camera and chairs move. Both graphics settings use the same lighting model.
+
 - Astronauts now turn their heads and lower their hands onto their laps as the receiving chairs rise. Knee panels follow the bend of each leg. [Watch the transfer](documentation/m2-transfer.md#receiving-motion-revision-4) in the development build or browser.
 
 - Moved the six postflight readings below the crew and added direct replay and report controls. The completed log now fits landscape phones down to 568 × 320 in the tested browser. [Review](documentation/m2-receipt.md).

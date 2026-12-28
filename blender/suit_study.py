@@ -1,7 +1,7 @@
 """Studio inspection of the same garment pieces used in recovery.
 
 Blender in background mode, --python blender/suit_study.py -- OUTPUT.png [height] [samples] [frames].
-A separate closed shield and relaxed hands are for this fitting study only.
+Relaxed hands are for this fitting study only.
 """
 from pathlib import Path
 import sys
@@ -13,41 +13,32 @@ sys.path.insert(0,str(Path(__file__).parent))
 from geometry import FINISH,material
 import well_deck  # Shared recovery hardware finishes.
 from transfer_crew import torso,legs
-from marine import cable
 
 
-def shield(p):
-    FINISH['optical']=('081123',.62,.115)
-    p.layer='optics'
-    rows=[]
-    n=56
-    for j in range(39):
-        t=j/38
-        y=.523+t*.241
-        # Rim follows the upper hood. Tuck the bottom into the seal.
-        radius=.132*(1-.77*abs(t-.435)**2.45)*min(1.,(1.025-t)**.41*2.09)
-        depth=.168*(1-.89*abs(t-.46)**2.15)*min(1.,(1.015-t)**.42*2.2)
-        rows.append([(radius*sin(a),y,.019+depth*cos(a))
-                     for a in [(k/n-.5)*pi for k in range(n+1)]])
-    p.geo('optical',[v for row in rows for v in row],
-          [(k,k+1,k+n+2,k+n+1) for j in range(38) for k in range(j*(n+1),j*(n+1)+n)])
-    # Crown cover and the rubber gasket around the visor.
-    from marine import ellipse
-    ellipse(p,'pressure',(0,.738,-.004),(.12,.065,.124))
-    for k in (0,-1):
-        cable(p,'pressure',[(v[k][0]*1.04,v[k][1],v[k][2]-.016) for v in rows],.013)
-    for row in (rows[0],rows[-1]):
-        cable(p,'nickel',row,.004)
-    for k in (0,-1):
-        cable(p,'tape',[row[k] for row in rows],.006)
-    bsdf=material('optical').node_tree.nodes.get('Principled BSDF')
-    bsdf.inputs['Coat Weight'].default_value=.66
-    bsdf.inputs['Coat Roughness'].default_value=.048
+def optics():
+    # Thin smoked lens. Use straight-through transmission so the single
+    # surface does not refract rays as though the entire helmet were solid.
+    graph=material("optical").node_tree
+    bsdf=graph.nodes.get("Principled BSDF")
+    bsdf.inputs["Coat Weight"].default_value=.52
+    bsdf.inputs["Coat Roughness"].default_value=.07
+    clear=graph.nodes.new("ShaderNodeBsdfTransparent")
+    clear.inputs[0].default_value=(.27,.36,.46,1.)
+    angle=graph.nodes.new("ShaderNodeLayerWeight")
+    blend=graph.nodes.new("ShaderNodeMixShader")
+    fresnel=graph.nodes.new("ShaderNodeMath")
+    fresnel.operation="MULTIPLY_ADD"
+    fresnel.inputs[1].default_value=.62
+    fresnel.inputs[2].default_value=.38
+    graph.links.new(angle.outputs["Facing"],fresnel.inputs[0])
+    graph.links.new(fresnel.outputs[0],blend.inputs[0])
+    graph.links.new(clear.outputs[0],blend.inputs[1])
+    graph.links.new(bsdf.outputs[0],blend.inputs[2])
+    graph.links.new(blend.outputs[0],graph.nodes.get("Material Output").inputs[0])
 
 
 def fit():
     suit=torso(0,True,standing=True)
-    shield(suit)
     lap,shin=legs(0,True)
     # Relaxed stance, slight toe-out. The same joints are folded on deck.
     for p,offset in [(suit,0.),(lap,0.),(shin,-.412)]:
@@ -108,6 +99,7 @@ def render(dest,height=960,samples=8,frames=1):
     scene.world.node_tree.nodes['Background'].inputs['Color'].default_value=(0.,0.,0.,1.)
     scene.view_settings.exposure=-1.2
     fit()
+    optics()
     weave()
     FINISH['stage']=('141922',.18,.58)
     bpy.ops.mesh.primitive_plane_add(size=300,location=(0,-.885,0),rotation=(-pi/2,0,0))
@@ -121,12 +113,13 @@ def render(dest,height=960,samples=8,frames=1):
         lamp.data.color=color
         lamp.data.energy=power
         point(lamp,target)
-    light((-1.5,1.65,1.62),122,.77,1.12,(1,.89,.78))
-    light((1.1,.48,1.62),27,.23,.86,(.64,.78,1))
-    light((.75,.91,-.84),126,.32,1.34,(.55,.74,1))
+    light((-1.5,1.65,1.62),122,1.24,.33,(1,.89,.78))
+    light((1.1,.48,1.62),27,.13,1.13,(.64,.78,1))
+    light((.75,.91,-.84),126,.18,1.34,(.55,.74,1))
     light((-1.1,.34,-.75),75,.3,1.1,(1,.62,.32))
     light((0,1.58,-.4),40,1.2,.52,(.84,.94,1),(0,-.88,-.88))
     light((-.72,.7,1.68),9,.07,.09,(.7,.86,1))
+    light((1.25,1.67,.68),10,.65,.04,(.62,.8,1),(0,.64,.1))
     light((.61,.72,1.74),6,.055,.07,(.7,.86,1))
     bpy.ops.object.camera_add()
     camera=bpy.context.object

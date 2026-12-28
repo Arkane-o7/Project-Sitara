@@ -49,6 +49,7 @@ bool ASitaraMode::LoadPack(const FString& Pack)
         TEXT("/Game/SitaraGenerated/M_Hardware.M_Hardware"));
     if (!Base) return false;
     Base->EnsureIsComplete();
+    UMaterialInterface* Visor=nullptr;
     UMaterialInterface* Cloth=nullptr;
     if (Version==3) {
         Cloth=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SitaraGenerated/M_Fabric.M_Fabric"));
@@ -121,7 +122,16 @@ bool ASitaraMode::LoadPack(const FString& Pack)
         const int32 MeshSection=Slot->GetNumSections();
         Layers.FindOrAdd((Wing||Grid)?Surface:(Cover ? Id+TEXT(".cover") : Id)).Add(Surface);
         Slot->CreateMeshSection(MeshSection,Points,Indices,Normals,{},Colors,{},false);
-        if (!Colors.IsEmpty()) {
+        if (Surface==TEXT("optics") && Id.StartsWith(TEXT("REC.Suit"))) {
+            if (!Visor) {
+                Visor=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SitaraGenerated/M_Visor.M_Visor"));
+                if (!Visor) return false;
+                Visor->EnsureIsComplete();
+            }
+            auto* Lens=UMaterialInstanceDynamic::Create(Visor,Slot.Get());
+            Visors.Add(Id,Lens);
+            Slot->SetMaterial(MeshSection,Lens);
+        } else if (!Colors.IsEmpty()) {
             Slot->SetMaterial(MeshSection,Cloth);
         } else {
             auto* Material=UMaterialInstanceDynamic::Create(Base,Slot.Get());
