@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added a [local browser package](documentation/browser-week.md) with standard and low graphics launchers. Explore vehicle keeps the requested WebGL 2 renderer. Returning from the lab can reuse the flight worker when the browser caches the page.
+- Updated the standalone Mac Development build through pad escape and crew recovery.
+
 - Fixed jacket folds covering the flag, round emblem and seat bars on the three recovery suits. Both detail levels now include the wheel and emblem. The [chest check](documentation/m2-transfer.md#chest-markings-revision-6) runs during asset preparation.
 
 - All three astronauts now wear [curved tinted visors](documentation/m2-transfer.md#recovery-visor-revision-5). Ship lights move across the glass as the camera and chairs move. Both graphics settings use the same lighting model.

@@ -722,10 +722,16 @@ async function start(){
     if(document.hidden&&replay.active){replay.playing=false;replay.refresh()}
     else if(document.hidden && !onTitle && !pilot.state.paused && !manual)pause()
   })
-  addEventListener('pagehide',()=>{audio.close();pilot.close()},{once:true})
+  // Back from the lab can restore this document with its worker still in use.
+  addEventListener('pagehide',event=>{
+    if(!event.persisted){audio.close();pilot.close()}
+  })
   text('#build',driver+' · '+world.backend)
   const lab=$<HTMLAnchorElement>('#explore')
-  lab.href='/'+(low?'?quality=low':'')
+  const labOptions=new URLSearchParams()
+  if(low)labOptions.set('quality','low')
+  if(options.get('backend')==='gl')labOptions.set('backend','gl')
+  lab.search=labOptions.toString()
   $('#loading').hidden=true;home.hidden=false
   draw()
   function animate(now:number) {

@@ -2,6 +2,16 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M2 · Browser delivery week
+
+Q03, Q04, Q09, Q33, Q39 and Q40. Browser first for the owner's seven-day deadline. [Runbook and checks](documentation/browser-week.md). Current playable rehearsal is `artifacts/package/Sitara-Web-02.zip` (27,535,494 bytes). Keep the untested parts of M3–M8 open.
+
+- Cooked `python3 tools/package_game.py --output artifacts/package/mission-4c7c3b5` from 4c7c3b5 and repeated with `--verify-only`. Ran `python3 tools/desktop.py --packaged --archive artifacts/package/mission-4c7c3b5 --offscreen --mute` separately with `--rescue-test` and `--escape-test`. Passed 45 recovery views and the escape check with 41 states, 119 events, all three transfers, replay and report. Inspected rescue-44 and escape-39 in artifacts/package/checks/mission-4c7c3b5/offscreen. Mac Development only.
+- Ran the linked mission and abort commands into artifacts/week-one/flight and escape. Compared native and WASM at tick 5146158, including all events, commands and four fresh restores. The pad exercise also agreed through tick 93714. Logs at artifacts/week-one.log and artifacts/week-one/abort.log.
+- Ran `python3 tools/package_web.py Sitara-Web-02`. Unzipped to artifacts/week-one/unpacked, started the extracted Low launcher with `--no-open` and compared all 51 files to the ZIP and local folder. Verified module and WASM types, duplicate name and port handling, and no directory listing. Web-01 failed the forced WebGL lab assertion. With Web-02, `node test/package.mjs` passed ordinary Chrome startup, lab, Back and boarding on both graphics paths with off-site requests blocked. See artifacts/week-one/start2.
+- Ran web/test/escape.mjs on four layouts and return.mjs on eight with the extracted build. Full WebGPU flight, WebGL 2 entry through receipt, touch recovery, orbit cancellation, report layout and replay passed. Logs in artifacts/week-one/browser-escape.log and return2.log. Captures under escape2 and web2. Inspected the title, lab, pad, escape, parachutes and deck. Kept five 1920×1080 browser captures in Movies/Sitara/2026-12-28-Browser-Flight. Launch in Cinematic with U to hide the HUD at ticks 800, 1300, 3000, 6200 and 17000.
+- Ran `python3 tools/check_kit.py` and `python3 tools/storage.py --include ~/Movies/Sitara`. Counted 83.978 GB including Unreal, 49.62 GB free. No physical phone, entry-level PC, Windows, Linux, alternate browser, Shipping or full Mac continuous run verified here. Pad branch assets await integration.
+
 ## 2026-12-28 · M2 · Chest markings and harness
 
 [Revision 6](documentation/m2-transfer.md#chest-markings-revision-6) fixes cloth cutting across the tricolour, original emblem and equipment. Proof in `artifacts/badges`.

@@ -4,6 +4,7 @@ These are active gaps. They do not stop the initial C++ and Blender work. Record
 
 | ID | Gap | What can proceed now | Evidence needed to close |
 | --- | --- | --- | --- |
+| WEB-02 | [Offline browser rehearsal](documentation/browser-week.md) runs on Mac Chrome. The launcher needs Python 3.9+ and free loopback port 4179. Windows and Linux launch paths, other browsers and physical low-end and touch devices remain unverified. | Keep the extracted package smoke test and compare the two renderer paths. | Cold launches, save restore, input and timing results on each actual target. |
 | DEV-01 | Quiet hours check new project jobs only. Existing processes and direct third-party commands are outside the guard. | Keep active work lightweight and leave input alone. | Check deferred live runs after the local hold ends. |
 | ART-ES | [Articulated grids](research/geometry.md), [plumes](research/escape.md) and dawn separation passed both Mac tiers. High pitch location, brightness and fit to modern hardware remain estimates. | Compare independent side and rear views plus full daylight and night lighting. | Document fit, illumination and assumptions. |
 | HW-01 | Windows, a low-end PC and specialist devices have no measurements. | Implement low settings, budgets, input fixtures and reproducible benchmark tracks from the start. | Named platform and device results per [quality standards](QUALITY_STANDARDS.md). Keep simulated device validation separate. |

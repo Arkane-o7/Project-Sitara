@@ -1,8 +1,12 @@
-# Handoff · M2 orbital systems
+# Handoff · M2 browser delivery week
 
 Check [storage](STORAGE.md) with `python3 tools/storage.py` before large jobs. Unreal is installed.
 
-Run `python3 tools/desktop.py --packaged` for the Mac systems build. Keep the reference pilots in artifacts/pass/reference-d925. Run `npm --prefix web run preview` and open http://127.0.0.1:4173/flight.html for the WebAssembly rehearsal or / for the lab. See the [README](README.md) for preparation. Rebuild both CMake targets after core changes. Refresh the desktop module, client assets and browser distribution before comparing.
+The owner set a one-week deadline on 28 December 2026, browser first. Follow [the week plan](documentation/browser-week.md). Run `python3 artifacts/package/Sitara-Web-02/serve_web.py --no-open` for the verified rehearsal. Open http://127.0.0.1:4179/flight.html while running. Check for an existing server before starting another. Keep the ZIP and Mac archive as fallbacks. Web-01 drops forced WebGL when entering the lab. Use Web-02.
+
+Next, verify the pad branch is ready before integrating. Preserve its separate checkout. Refresh the site data and both pilots together. Check the new grove atlas and stand buffers in the web package, then repeat the extracted launch, lab, abort and return tests. Check controls, crew and camera clearance from the pad through boarding. Keep actual Windows, hardware and remaining roadmap checks open.
+
+Run `python3 tools/desktop.py --packaged --archive artifacts/package/mission-4c7c3b5` for the Mac Development build. Keep the reference pilots in artifacts/pass/reference-d925. Run `npm --prefix web run preview` and open http://127.0.0.1:4173/flight.html for the WebAssembly rehearsal or / for the lab. See the [README](README.md) for preparation. Rebuild both CMake targets after core changes. Refresh the desktop module, client assets and browser distribution before comparing.
 
 ## Now
 
