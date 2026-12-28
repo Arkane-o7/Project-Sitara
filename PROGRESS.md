@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M2 · Web-03b plays assembly, rollout and loading
+
+Q02–06, Q10, Q19, Q24, Q33–36, Q39 and Q40. Native and Wasm matched through crew recovery at tick 5,781,828 with 441 events from ground work. All 90 native and 86 Wasm tests passed. Fixed a blocked High bay view, replay Home and small button targets. Extracted Web-03b passed startup, 12 ground routes across five layouts, recording transfer, playback, keyboard, gamepad samples and resumed walking. Six further browser routes passed through escape, recovery, phase starts, ingress, walking and checkpoints. Found and fixed a one-ULP difference after Mac replay. Repeated 92 observations and 70 camera poses per tier. A guard and foreground column still conflict with G05. [Verification](documentation/m2-prepared.md).
+
 ## 2026-12-28 · M7 · Defer the unattended browser checks
 
 Q03 and Q39. The shared Playwright launcher checks quiet hours before suite setup and immediately before starting muted headless Chrome. Nine Python deferrals, the 44 suite imports and syntax passed. The real hold blocked the launcher module before Playwright loaded. No browser was opened. The allowed path awaits expiration. [Verification](documentation/browser-week.md#unattended-browser-checks).

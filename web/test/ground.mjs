@@ -172,9 +172,12 @@ try {
           const previous=await stored()
           await key('Escape')
           await page.getByRole('button',{name:'Automatic checkpoints'}).click()
-          const row='#body button[data-before=""][data-tick="'+held.state.tick+'"]'
+          // Holding is a separate decision at the last pumping tick.
+          // Preserve both tapes and choose the held one by its actual label.
+          const sameTick='#body button[data-before=""][data-tick="'+held.state.tick+'"]'
+          const row=sameTick+':has(span:text-is("Upper loading held"))'
           await page.locator(row).waitFor()
-          check.equal(await page.locator(row+' span').textContent(),'Upper loading held')
+          check.deepEqual(await page.locator(sameTick+' span').allTextContents(),['Upper loading held','Upper loading'])
           check.equal(await page.locator('#body button[data-before="loading"] span').textContent(),'Before loading')
           check.deepEqual((await drive(5000)).state,held.state)
           await shot('ground-checkpoints')
@@ -205,7 +208,8 @@ try {
             check.ok(parked.workAim[2]<1)
             await key('F8')
             check.ok(await page.locator('#workOrders').isHidden())
-            await key('Home')
+            const rewound=await key('Home')
+            check.equal(rewound.state.tick,'0')
             const first=await key('c')
             check.equal(first.state.yard.step,1)
             check.equal(first.workLens,1)

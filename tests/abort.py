@@ -116,7 +116,8 @@ def rehearse(exe, out):
     inland = alt(exe)
     with connection(exe) as send:
         live = send('read')['state']
-        card = send('starts')['starts'][-1]
+        # The three earlier ground phases follow the eight flight entries.
+        [card] = [c for c in send('starts')['starts'] if c['id'] == 8]
         assert card['id'] == 8 and card['ticks'] == -140 and card['practice'] and card['role'] == 1
         assert all(0 < len(card[k]) <= 52 for k in ('name', 'prior', 'condition', 'next'))
         start = load(send, 8, live)

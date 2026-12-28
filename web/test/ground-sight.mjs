@@ -45,6 +45,19 @@ for(const suffix of (quality?[quality==='low'?'-low':'']:['-low',''])){
     const visible=Array.from(objects.values()).filter(o=>o.visible)
     for(const [n,v] of y.views.entries()){
       const eye=inPad(v.eye),aim=inPad(v.aim)
+      if(v.label==='High bay'){
+        // A clear centre does not establish the seated stack is visible.
+        // Sample its full height while the seven doors and jacks move.
+        for(const z of [1,5,10,15,20,24,27,30,34,38,42,46,50]){
+          const point=inPad([0,0,z])
+          cast.far=point.distanceTo(eye)+2
+          cast.set(eye,point.sub(eye).normalize())
+          const hit=cast.intersectObjects(visible,true)[0]
+          const key=hit?ids.get(hit.object):'sky'
+          if(!s.parts.some(p=>p.attached&&p.id===key))
+            blocked.push([id,n,v.label,'height',z,key])
+        }
+      }
       const depth=eye.distanceTo(aim)
       assert.ok(depth>2&&v.vertical>=12&&v.vertical<=96,id+' '+JSON.stringify(v))
       cast.set(eye,aim.sub(eye).normalize())
@@ -56,13 +69,14 @@ for(const suffix of (quality?[quality==='low'?'-low':'']:['-low',''])){
       if(process.env.SIGHT_TRACE)console.log(id,n,v.label,first,hit?.distance.toFixed(3),left.toFixed(3))
       const wall=first==='SVAB'||first==='VAB'||first.startsWith('HSD')
       const subject=y.segment===1?s.parts.some(p=>p.suspended&&p.id===first):
+        v.label==='High bay'?s.parts.some(p=>p.attached&&p.id===first):
         v.label==='Bogie'?/^(TRUCK0|AXLE0.)$/.test(first):
         v.label==='Service arm'?first==='UMB':
         v.label==='Ground leads'?first==='T0':
         v.label==='Liquid core'?first==='LC':
         v.label==='Upper stage'?first==='CY':true
       const obstacle=!subject||hit?.distance<.55||wall&&left>1.2||first==='LPS'&&left>6
-      if(obstacle)blocked.push([id,n,v.label,first,hit.distance.toFixed(2),left.toFixed(2)])
+      if(obstacle)blocked.push([id,n,v.label,first,hit?.distance.toFixed(2),left.toFixed(2)])
       count++
     }
   }

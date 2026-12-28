@@ -32,6 +32,7 @@ Follow [browser preparation](../README.md#fly-in-the-browser) first. Refresh the
 python3 tools/quiet.py
 python3 tools/storage.py --extra-gb 0.7 --destination artifacts
 python3 tests/browser_package.py
+python3 tests/staged_terrain.py
 python3 tools/web_inputs.py
 python3 tools/package_web.py Sitara-Web-03
 unzip -q artifacts/package/Sitara-Web-03.zip -d artifacts/check-03
@@ -46,20 +47,22 @@ python3 tests/mission.py --native build/native/pilot --wasm build/wasm/pilot.mjs
 python3 tests/abort.py --pilot build/native/pilot --compare build/wasm/pilot.mjs --output artifacts/check-03/abort
 cd web
 export BASE=http://127.0.0.1:4179 D=../artifacts/check-03
-ART=$D/start node test/package.mjs
+INDEX=$D/Sitara-Web-03/build-info.json ART=$D/package node test/package.mjs
 ART=$D/escape REF=$D/abort/native/flight.json node test/escape.mjs
 ART=$D/return FLIGHT=$D/flight/native node test/return.mjs
 ```
 
 For the new ground branch, also run the [flight file transfer](m2-flight-files.md) and [preparation](m2-ground-input.md) checks after extracting. Web-02 remains available separately.
 
-Inspect the images. The start check uses ordinary time and blocks off-site requests. The long flight checks advance the real simulation clock under test control. Touch layouts in headless Chrome cannot establish real phone performance.
+Inspect the images. The start check uses ordinary time and blocks off-site requests. With `INDEX` it first compares the two web pages, pilot binary and JavaScript entries served on the fixed port to the expected extraction. It then checks the model reported by the live pilot. The `*-start.json` files include elapsed navigation time to the visible Begin button in a fresh profile. This includes automation overhead. The recorded body byte count only covers resources in the page timing buffer. The long flight checks advance the real simulation clock under test control. Touch layouts in headless Chrome cannot establish real phone performance.
 
 ## Input and extraction checks · 28 December
 
 These checks apply to the next package. Web-02 still uses its original launcher. The previous package source checked the filenames and nonzero sizes. The older pad staging directory met all 35 conditions with no assembly crane, access decks or compatible effects. Reproduced with `artifacts/verify/inputs-before.log`.
 
 The [package input check](../tools/web_inputs.py) compares copied bytes, the two export manifests, mesh names in both detail levels, the reference scenario and the Sriharikota data. It runs a [short flight comparison](../web/test/bundle.mjs) through the actual staged Emscripten module and native pilot. This includes issuing ground orders, a hoist motion, a hold and restoring the saved input stream. It checks the presence and sizes of the corresponding effects interfaces. A mixer export check plays no sound.
+
+The terrain check compares the staged cutout and all shore stations to A08, checks expected dimensions and reads the First Pad position, height and image coordinates from both binary grids. It samples the west, centre and east of each row inside the 80 m foundation. A grid with the earlier height error passed the structural checks but failed this one in `artifacts/verify/terrain-stage-stale.log`. [The separate test](../tests/staged_terrain.py) perturbs copies of the actual stage.
 
 The package tool also checks the assembled site against those original bytes after Vite finishes. It writes a local `build-info.json` with the model and a hash per site file. The launcher compares the extracted site with that list before serving anything. It reports the first affected name. The index detects incomplete and mixed extractions. It does not authenticate the publisher or certify that the visual result is correct. Keep that file next to the launcher.
 

@@ -703,7 +703,10 @@ void ASitaraMode::Present()
         const auto Focus=Attitude.RotateVector(Cm(Vec(Lens,TEXT("aim")))-Centre);
         const auto Base=FRotationMatrix::MakeFromXZ(Focus-Eye,Attitude.GetUpVector()).ToQuat();
         const auto Direction=Base*FRotator(WorkPitch,WorkPan,0.).Quaternion();
-        Aim=Eye+Direction.GetForwardVector()*FVector::Distance(Eye,Focus);
+        const double FocusDistance=FVector::Distance(Eye,Focus);
+        Eye=FVector(SitaraGround::LensCoordinate(Eye.X),SitaraGround::LensCoordinate(Eye.Y),
+                    SitaraGround::LensCoordinate(Eye.Z));
+        Aim=Eye+Direction.GetForwardVector()*FocusDistance;
         Horizon=Direction.GetUpVector();
         int32 Width=0,HeightPx=0;
         GetWorld()->GetFirstPlayerController()->GetViewportSize(Width,HeightPx);

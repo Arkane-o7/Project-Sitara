@@ -12,6 +12,16 @@ int main() {
     static_assert(Drive(1.,1)==4 && Drive(1.,-1)==3 && Drive(.5,1)==4);
     static_assert(Pace(1.,-1)==1 && Pace(1.,1)==10 && Pace(10.,1)==1000);
     static_assert(Pace(1000.,1)==1000 && Pace(1000.,-1)==10 && Pace(10.,-1)==1);
+    // Recorded camera heights in centimetres before and after the replay jump.
+    // The engine applies the new position as a delta from its current location.
+    for(double target:{-1962.7269076305222,1398.0634927530828,-354.60325750203174,4165.}){
+        const double end=LensCoordinate(target);
+        assert(std::abs(end-target)<.0000005);
+        for(double prior:{-170000.,-1962.7269076305222,0.,4165.,250000.}){
+            const double start=LensCoordinate(prior);
+            assert(start+(end-start)==end);
+        }
+    }
     int count=0;
     for(int height:{540,576,720,1080,1600}) {
         for(double aspect:{4./3.,16./9.,21./9.}) {

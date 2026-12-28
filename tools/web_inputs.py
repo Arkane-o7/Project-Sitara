@@ -1,11 +1,13 @@
 """Check the actual web handoff before bundling. Does not generate or fetch assets."""
 import argparse
 import json
+import math
 from pathlib import Path
 import struct
 import subprocess
 import sys
 
+import terrain
 from scenario import resolve
 from serve_web import digest
 from storage import ROOT
@@ -116,6 +118,36 @@ def check_site(folder):
     return len(high),len(low)
 
 
+def check_registration(folder):
+    # A matching header alone can admit an earlier grade or a shifted image.
+    coast = json.loads((folder/'site.json').read_text())
+    reference = json.loads((ROOT/'assets/earth/shar.json').read_text())
+    x0, y0 = 416788.3875092016, 1516881.5438172778  # G19, EPSG:32644
+    reference.update(origin=[x0,y0], pixel=[(x0-410200)/10,(1528340-y0)/10])
+    require(coast == reference, 'Refresh the G19 / A08 Sriharikota registration')
+    theta = math.radians(-coast['gridNorthDeg'])
+    c, s = math.cos(theta)/coast['scale'], math.sin(theta)/coast['scale']
+    u0, v0 = coast['pixel']
+    for low, name in enumerate(('shar.bin', 'shar-low.bin')):
+        rows, common, east = terrain.layout(coast, low)
+        with (folder/name).open('rb') as stream:
+            expected = struct.pack('<4sIII', b'SDEM', 1, len(common)+east+2, len(rows))
+            require(stream.read(16) == expected, 'Refresh the terrain grid in '+name)
+            for i, n in enumerate(rows):
+                if abs(n-terrain.FLP_N)>terrain.HALF:
+                    continue
+                _, cols = terrain.columns(coast, n, common, east)
+                for offset in (-terrain.HALF, 0, terrain.HALF):
+                    e = terrain.FLP_E + offset
+                    stream.seek(16 + 20*(i*len(cols)+cols.index(e)))
+                    x,y,z,u,v = struct.unpack('<5f', stream.read(20))
+                    ex, ey = c*e-s*n, s*e+c*n
+                    ez = 7-14-(ex*ex+ey*ey)/(2*terrain.R)
+                    require(math.hypot(x-ex, y-ey)<.002 and abs(z-ez)<.002 and
+                            abs(2048*u-1024-u0-e/10)<.001 and abs(2048*v-v0+n/10)<.001,
+                            'Check First Pad position, grade and texture coordinates in '+name)
+
+
 def changed_copies(stamps):
     return {key for key,path in COPIES.items() if not path.is_file() or digest(path)!=stamps[key]}
 
@@ -134,6 +166,7 @@ def validate(folder=DATA):
         errors.append(str(exc))
     try:
         high, low = check_site(folder)
+        check_registration(folder)
         print('Registered terrain and grove atlas with', high, 'High and', low, 'Low stands.', flush=True)
     except (OSError, ValueError, KeyError, struct.error) as exc:
         errors.append(str(exc))

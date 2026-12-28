@@ -24,7 +24,9 @@ inline std::array<YardView,3> groundViews(const Yard& y) {
         YardView{"Bogie",{-14.-retreat,-10.2,floor+1.1},{-9.4-retreat,-7.,floor+1.2},49}:
         YardView{"Bogie",{-8.9,-11.35,floor+1.05},{-7,-7,floor+1.35},52};
     const YardView deck{"Pedestal",{-19,-12,floor+8.6},{-3,0,-1.8},46};
-    const YardView hall{"High bay",{-24.,24.8,34.},{0.,0.,24.},92};
+    // Look back toward the doors through the open working corridor.
+    // The old gallery position was behind a west guide at every height.
+    const YardView hall{"High bay",{30.,15.,27.},{0.,0.,25.},92};
     const YardView line{"Service arm",{-23.5,2.2,25.},{.42,7.45,30.6},64};
     const YardView power{"Ground leads",{-9.35,6.28,3.68},{-3.92,2.56,.67},40};
     const YardView stand{"Pad",{-66.,-62.,31.},{0.,3.,24.},45};

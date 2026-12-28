@@ -57,13 +57,25 @@ class GameFiles(SimpleHTTPRequestHandler):
             super().log_request(code, size)
 
 
+def address(port, low):
+    if not 1 <= port <= 65535:
+        raise ValueError("Choose a local port from 1 to 65535.")
+    return f"http://127.0.0.1:{port}/flight.html" + ("?quality=low&backend=gl" if low else "")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--no-open", action="store_true", help="print the link without opening a browser")
     parser.add_argument("--low", action="store_true", help="start with low graphics and WebGL 2")
     parser.add_argument("--verify-only", action="store_true", help="check the extracted files and exit")
+    parser.add_argument("--port", type=int, default=4179,
+                        help="use a separate loopback port for testing, with separate browser saves")
     args = parser.parse_args()
     folder = Path(__file__).resolve().parent
+    try:
+        url = address(args.port, args.low)
+    except ValueError as error:
+        parser.error(str(error))
     try:
         model, count = verify_site(folder)
     except (OSError, ValueError) as error:
@@ -72,15 +84,14 @@ def main():
     if args.verify_only:
         return
     site = folder / "site"
-    # The fixed origin keeps browser checkpoints accessible across package updates.
+    # The default origin keeps browser checkpoints accessible across package updates.
     try:
-        server = ThreadingHTTPServer(("127.0.0.1", 4179), partial(GameFiles, directory=str(site)))
+        server = ThreadingHTTPServer(("127.0.0.1", args.port), partial(GameFiles, directory=str(site)))
     except OSError as exc:
-        parser.exit(1, f"Could not open port 4179. Close any earlier Sitara server with Ctrl+C and retry.\n{exc}\n")
+        parser.exit(1, f"Could not open port {args.port}. Close any earlier Sitara server with Ctrl+C and retry.\n{exc}\n")
     with server:
-        url = "http://127.0.0.1:4179/flight.html"
-        if args.low:
-            url += "?quality=low&backend=gl"
+        if args.port != 4179:
+            print("This port uses separate browser saves. Use Flight files to transfer them.", flush=True)
         print("Open", url, "\nLeave this window running while playing. Press Ctrl+C here to stop.", flush=True)
         try:
             if not args.no_open:

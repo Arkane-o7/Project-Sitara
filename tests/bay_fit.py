@@ -16,11 +16,12 @@ def compare(tag,a,b,err=.0003):
 def survey(file):
     g=read(file)
     assert ('RAIL','head') in g, 'Missing mechanism rail heads'
-    x,y,z,a=path.origin()
+    origin_x,origin_y,origin_z,a=path.origin()
     c,s=cos(a),sin(a)
     def position(p):
         u,v,w=p
-        return c*(u-x)+s*(v-y),c*(v-y)-s*(u-x),w-z
+        return (c*(u-origin_x)+s*(v-origin_y),
+                c*(v-origin_y)-s*(u-origin_x),w-origin_z)
     def bay(part,layer):
         return bounds(map(position,g[part,layer]))
     shell=bay('SVAB','cladding')

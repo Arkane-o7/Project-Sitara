@@ -5,7 +5,9 @@ An independent, single-player spaceflight simulator of India's Gaganyaan program
 
 ## Play the browser build
 
-Open **Start Sitara.command** in `artifacts/package/Sitara-Web-02` on this Mac, or run `python3 artifacts/package/Sitara-Web-02/serve_web.py`. While it runs, open [the mission](http://127.0.0.1:4179/flight.html) or [low graphics](http://127.0.0.1:4179/flight.html?quality=low&backend=gl). For a short exercise, select **Choose phase → Pad escape → Start here**, then **N**, **Enter** twice and **N** again. Press **Space** to pause.
+Open **Start Sitara.command** in `artifacts/package/Sitara-Web-03b` on this Mac, or run `python3 artifacts/package/Sitara-Web-03b/serve_web.py`. While it runs, open [the mission](http://127.0.0.1:4179/flight.html) or [low graphics](http://127.0.0.1:4179/flight.html?quality=low&backend=gl). For a short exercise, select **Choose phase → Pad escape → Start here**, then **N**, **Enter** twice and **N** again. Press **Space** to pause.
+
+For [preparation](documentation/m2-prepared.md), choose **Prepare launch → Vehicle assembly**. Enter checks a lift, Enter again starts it, H holds or resumes, C changes the camera and D delegates the phase. Use F8 to replay and Home to rewind. To play alongside an earlier server without disturbing it, add `--port 4187` and open [the second player](http://127.0.0.1:4187/flight.html). Each port has separate browser saves. Use **Recordings → Open or download a file** on Earth to move a recording.
 
 The local ZIP needs Python 3.9+ and a browser with WebGL 2. Extract the whole folder first. Generated packages stay out of Git. From a fresh checkout follow [browser preparation](#fly-in-the-browser), then [build and test a package](documentation/browser-week.md). This is a playable rehearsal in development.
 

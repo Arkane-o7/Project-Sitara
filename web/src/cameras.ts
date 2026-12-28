@@ -122,7 +122,6 @@ export class Cameras {
         case 'ArrowDown':this.move(0,-14);break
         case '+':case '=':this.magnify(.85);break
         case '-':this.magnify(1/.85);break
-        case 'Home':this.reset();break
         default:return
       }
       e.preventDefault()

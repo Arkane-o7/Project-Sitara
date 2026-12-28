@@ -884,6 +884,13 @@ async function start(){
       if(key==='enter'||key==='n'){e.preventDefault();branchPanel();return}
       if(!['c','u','4','i','g','z','x','y','j','s','w','d','p'].includes(key))return
     }
+    // Home belongs to the timeline in replay and to the inspector in Study.
+    // A canvas listener would otherwise consume it before this routing.
+    if(key==='home'&&e.target===canvas&&!desk.visible()){
+      e.preventDefault()
+      world.cameras.reset()
+      return
+    }
     if(key==='t'&&pilot.state.network.active&&!replay.active){
       e.preventDefault()
       radio.show()

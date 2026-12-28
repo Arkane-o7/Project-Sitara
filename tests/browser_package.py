@@ -6,7 +6,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
-from serve_web import verify_site, digest
+from serve_web import verify_site, digest, address
 from web_inputs import check_data, FILES, MOVING, check_site, write_index
 
 
@@ -33,6 +33,10 @@ def fixture(folder):
 
 
 def verify():
+    assert address(4179, False)=='http://127.0.0.1:4179/flight.html'
+    assert address(4187, True)=='http://127.0.0.1:4187/flight.html?quality=low&backend=gl'
+    for invalid in (-1, 0, 65536):
+        reject(lambda:address(invalid, False), 'port')
     assert len(FILES)==35 and len(MOVING)==13
     with TemporaryDirectory() as folder:
         root=Path(folder)

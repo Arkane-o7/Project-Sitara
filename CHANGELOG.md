@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a playable assembly-to-pad route to the offline rehearsal. Corrected High bay framing, Home in replay, touch target sizes and validation of ground starts and registered terrain. Restored identical eye coordinates after replay in the Mac player. [Review](documentation/m2-prepared.md).
+
 - Guarded all 44 browser suites with the same local quiet timer and muted their unattended output. [Review](documentation/browser-week.md#unattended-browser-checks).
 
 - Registered both sites to a common datum and constrained the First Pad grade on High and Low. Retained the conflicting integration hall heights and the independent imagery checks. [Review](research/first-pad.md).

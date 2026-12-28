@@ -70,7 +70,7 @@ void ASitaraMode::YardInput(APlayerController* PC,float Seconds) {
     const auto Panel=Y->GetObjectField(TEXT("panel"));
     const auto& Choices=Panel->GetArrayField(TEXT("options"));
     if (Mouse==Inspect) {ToggleStudy();return;}
-    if (Mouse==Report) {OpenFlightReport();return;}
+    if (Mouse==SitaraGround::Report) {OpenFlightReport();return;}
     if (Mouse==SitaraGround::Pause || Hit(EKeys::SpaceBar) || Hit(EKeys::Gamepad_Special_Right)) {
         Issue(State->GetBoolField(TEXT("paused"))?SI_RESUME:SI_PAUSE);
         return;
@@ -172,7 +172,7 @@ void ASitaraHUD::DrawYard(ASitaraMode& Mode) {
     const double Fraction=Yard->GetNumberField(TEXT("fraction"));
     Box(812,326,266,4,Rail);
     Box(812,326,266*Fraction,4,Mint);
-    Label(1080,317,56,FString::Printf(TEXT("%d%%"),FMath::FloorToInt(100.*Fraction)),Dim,1.f,2);
+    Label(1080,317,56,FString::Printf(TEXT("%d%%"),static_cast<int32>(FMath::FloorToInt(100.*Fraction))),Dim,1.f,2);
     FString Hint=Panel->GetStringField(TEXT("note"));
     for (int I=0;I<3 && !Hint.IsEmpty();++I) {
         int End=Hint.Len();
@@ -196,7 +196,7 @@ void ASitaraHUD::DrawYard(ASitaraMode& Mode) {
     Label(812,Manual?531:474,324,Manual?TEXT("1–3   Time       4–6   Equipment       H   Hold"):
         TEXT("1–3   Time        H   Hold       Space   Pause"),Dim);
     Key(Inspect,TEXT("I    Inspect"));
-    Key(Report,TEXT("F6    Events"));
+    Key(SitaraGround::Report,TEXT("F6    Events"));
     const auto& Views=Yard->GetArrayField(TEXT("views"));
     if (Views.IsValidIndex(Mode.WorkView)) {
         const auto LabelText=Views[Mode.WorkView]->AsObject()->GetStringField(TEXT("label"));

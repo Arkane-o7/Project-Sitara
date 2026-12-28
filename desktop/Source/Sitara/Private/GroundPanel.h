@@ -1,6 +1,7 @@
 #pragma once
 #include "PanelGrid.h"
 #include <algorithm>
+#include <cmath>
 
 namespace SitaraGround {
 using SitaraPanel::FGrid;
@@ -13,6 +14,13 @@ inline constexpr FButtonRect Targets[]{
     {0,578,126,46},{134,578,124,46},{266,578,147,46}
 };
 static_assert(sizeof(Targets)/sizeof(*Targets)==View+1);
+// SceneComponent applies (destination - old) to the old location. Store
+// the rendered lens on a binary centimetre grid so returning from another
+// shot gives the same double. The eye moves by at most 4.77 nm per axis.
+// This is solely a render transform. Solver and tape values stay untouched.
+inline double LensCoordinate(double Centimetres) {
+    return std::round(Centimetres*1048576.)/1048576.;
+}
 struct FProjection {
     double Horizontal,ShiftX,ShiftY;
 };

@@ -84,6 +84,7 @@ dialog::backdrop{background:#03080ebd}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;
  position:sticky;top:-20px;z-index:1;background:#0a1724;margin-bottom:8px}
 h2{font-size:24px;letter-spacing:-.025em;font-weight:500;margin:0}
+#close,#pause{min-width:44px;min-height:44px;flex-shrink:0}
 #close{font-size:24px}
 #body p{font-size:15px;color:var(--ice)}
 #body button,#body a{display:flex;background:#11283c;margin:6px 0;width:100%;justify-content:space-between;text-align:left}
