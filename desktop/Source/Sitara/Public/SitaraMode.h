@@ -256,6 +256,8 @@ private:
     bool bCabinProof = false;
     void CabinCapture(int Index);
     void Survey();
+    bool HasFirstLenses() const;
+    void FirstLens(int Index,const FVector& Pad,FVector& Eye,FVector& Aim,FVector& Horizon,double& Fov) const;
     void SurveyCamera(int Index,const FVector& Center,const FVector& Sun,
                       const FVector& Pad,FVector& Eye,FVector& Aim,FVector& Horizon,double& Fov);
     bool bLow = false;

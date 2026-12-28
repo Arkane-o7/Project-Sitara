@@ -26,7 +26,7 @@ def unreal(path):
     def label():
         return read('%ds'%read('H')[0])[0].decode()
     magic,version,n,anchors=read('4sIII')
-    assert magic==b'STRM' and version==2
+    assert magic==b'STRM' and version in (2,4)
     for i in range(anchors):
         label()
         read('3f')
@@ -35,6 +35,7 @@ def unreal(path):
     for i in range(n):
         key,layer,_=label(),label(),label()
         a,b,c,*_,count,indices=read('3f6fII')
+        if version==4:read('3f')
         p=a,b,c
         assert pivots.setdefault(key,p)==p
         if layer=='tyre' and key.startswith('AXLE'):

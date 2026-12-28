@@ -162,17 +162,22 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     if(inspect||global)return
     const localSun=frame.light
     const height=(map.position.length()-1)*f.radius
-    const sunElevation=map.position.clone().normalize().dot(localSun)
+    const pupilUp=map.position.clone().normalize()
+    const sunElevation=pupilUp.dot(localSun)
+    // A site lens may still be near the launch complex while the vehicle
+    // is over another continent. Use the observer's geometric horizon.
+    const distantSite=padDistance<27000&&height<6000&&camera.position.lengthSq()>1e8
+    const subjectUp=distantSite?pupilUp:frame.up
     const daylight=T.MathUtils.smoothstep(sunElevation,-.16,.17)
     const groundLight=1-T.MathUtils.smoothstep(f.altitude,100,480)
     const air=1-T.MathUtils.smoothstep(height,2500,60000)
     model.site.light(groundLight,padDistance,f.railYaw)
-    const cosine=frame.up.dot(localSun)
-    const dusk=effects.twilight(cosine)*Math.exp(-Math.max(0,f.altitude)/12000)*(1-groundLight)
-    horizonLight.copy(localSun).addScaledVector(frame.up,-cosine).normalize()
-    crossSky.crossVectors(frame.up,horizonLight)
+    const cosine=subjectUp.dot(localSun)
+    const dusk=effects.twilight(cosine)*Math.exp(-Math.max(0,distantSite?height:f.altitude)/12000)*(1-groundLight)
+    horizonLight.copy(localSun).addScaledVector(subjectUp,-cosine).normalize()
+    crossSky.crossVectors(subjectUp,horizonLight)
     ambient.position.set(0,1,0)
-    if(dusk>0)ambient.position.copy(frame.up).addScaledVector(horizonLight,1.24*dusk)
+    if(dusk>0)ambient.position.copy(subjectUp).addScaledVector(horizonLight,1.24*dusk)
       .addScaledVector(crossSky,.48*dusk).normalize()
     ambient.color.set(0xbcd9ff)
     ambient.groundColor.set(0x7a675c)
@@ -189,13 +194,21 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     if(returning)sun.target.position.addScaledVector(frame.up,17)
     const shotAt=['chase','director'].includes(cameras.mode)?recoveryShot(f):null
     if(shotAt)sun.target.position.copy(frame.point(shotAt.centre))
-    const extent=flightView(cameras.mode)?15:returning?37:shotAt?Math.max(11,shotAt.width*.7):31
+    let extent=flightView(cameras.mode)?15:returning?37:shotAt?Math.max(11,shotAt.width*.7):31
+    if(padDistance<2600&&!flightView(cameras.mode)){
+      const hall=frame.padPoint(local(m.parts.get('FLP.PIF')!.pivot_enu))
+      hall.y+=33
+      if(camera.position.distanceToSquared(hall)<320*320){
+        sun.target.position.copy(hall)
+        extent=51
+      }
+    }
     if(sun.shadow.camera.right!==extent){
       Object.assign(sun.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent})
       sun.shadow.camera.updateProjectionMatrix()
     }
     sun.position.copy(sun.target.position).addScaledVector(localSun,90)
-    sun.visible=f.sunlit
+    sun.visible=distantSite?cosine>=-Math.sqrt(Math.max(0,1-1/map.position.lengthSq())):f.sunlit
     sun.intensity=3.45
     sun.color.set(0xfff4e4).lerp(new T.Color(0xffb470),air*(1-daylight))
     flood.position.set(-52,47,47).applyQuaternion(frame.rail).add(pad)

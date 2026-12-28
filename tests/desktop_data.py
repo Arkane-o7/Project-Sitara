@@ -16,7 +16,8 @@ for stem in ['vehicle','vehicle-low','pad','pad-low','rig','recovery','recovery-
         return data
 
     magic,version,n,count=read('4sIII')
-    assert magic==b'STRM' and version==(3 if stem.startswith('recovery') else 2) and n>=1
+    expected_version=4 if stem.startswith('pad') else 3 if stem.startswith('recovery') else 2
+    assert magic==b'STRM' and version==expected_version and n>=1,(stem,version,expected_version)
     baked=set()
     visors=set()
     def label():
@@ -60,14 +61,31 @@ for stem in ['vehicle','vehicle-low','pad','pad-low','rig','recovery','recovery-
     if stem.startswith('pad'):
         check_anchor('ARM.crossing',(-440,-104,0))
         check_anchor('SLP.towerCam',(-337,353,4170))
+        rail=next(p for p in assembly if p['id']=='FLP.Rail')
+        for pose in ('P9','P10','C60'):
+            for direction in ('Eye','Look','Up','Edge'):
+                key=pose+direction
+                x,y,z=(a-b for a,b in zip(rail['sockets'][key],rail['pivot_enu']))
+                expected=struct.unpack('<3f',struct.pack('<3f',100*y,100*x,100*z))
+                assert anchors['FLP.Rail.'+key]==expected,key
         for i,x in enumerate((-392,392,-392,392)):
             check_anchor(('SERVICE' if i<2 else 'MOUNT')+'.spray'+str(i),(-1012 if i<2 else 940.5,x,148))
         check_anchor('SERVICE.ductW',(0,-986,-513))
         check_anchor('SERVICE.ductE',(0,986,-513))
     bounds={}
+    luminous=set()
     for section in range(n):
         part,surface,mat=[label() for i in range(3)]
         x,y,z,*rest,size,ni=read('3f6fII')
+        if version==4:
+            emitted=read('3f')
+            if max(emitted)>0:
+                luminous.add((part,surface,mat))
+            if mat in ('finish.lamp','finish.flood','finish.beacon'):
+                strength=9 if mat=='finish.flood' else 4
+                assert max(abs(a-b*strength) for a,b in zip(emitted,rest[:3]))<1.e-5,(mat,emitted)
+            else:
+                assert emitted==(0.,0.,0.),(mat,emitted)
         points=[read('6f') for i in range(size)]
         if version==3:
             shade=read('B')[0]
@@ -88,6 +106,9 @@ for stem in ['vehicle','vehicle-low','pad','pad-low','rig','recovery','recovery-
         if part=='ARM':assert x==800 and abs(y-104)<1e-3 and abs(z-3753)<1e-3
         if part=='SLP':assert x==1100 and y==0
     assert offset==len(source)
+    if version==4:
+        assert ('FLP.PIF','lamps','finish.lamp') in luminous
+        print(stem,len(luminous),'luminous sections with glTF colour and strength')
     if stem.startswith('vehicle'):
         assert set(bounds)=={'HS.1','HS.2','CY','LC','ES','SM','CM'}
         heights=[u for group in bounds.values() for _,_,u in group]

@@ -37,7 +37,8 @@ bool ASitaraMode::LoadPack(const FString& Pack)
     FMemoryReader Input(Raw,true);
     uint32 Magic=0, Version=0, Groups=0, Count=0;
     Input << Magic << Version << Groups << Count;
-    if (Magic!=0x4D525453u || (Version!=2 && Version!=3) || !Groups || Groups>1024 || Count>2048) return false;
+    const uint32 StreamVersion=Pack.StartsWith(TEXT("pad")) ? 4 : Pack.StartsWith(TEXT("recovery")) ? 3 : 2;
+    if (Magic!=0x4D525453u || Version!=StreamVersion || !Groups || Groups>1024 || Count>2048) return false;
     for (uint32 I=0;I<Count;++I)
     {
         const FString Key=ReadLabel(Input);
@@ -68,6 +69,12 @@ bool ASitaraMode::LoadPack(const FString& Pack)
         float Roughness=0, Metallic=0;
         uint32 V=0, I=0;
         Input << Tint.R << Tint.G << Tint.B << Tint.A << Roughness << Metallic << V << I;
+        FLinearColor Radiance=FLinearColor::Black;
+        if (Version==4) {
+            Input << Radiance.R << Radiance.G << Radiance.B;
+            for (float IntensityComponent:{Radiance.R,Radiance.G,Radiance.B})
+                if (!FMath::IsFinite(IntensityComponent) || IntensityComponent<0.f) return false;
+        }
         if (V>1000000 || I>6000000 || I%3 || !V || !I ||
             Input.TotalSize()-Input.Tell() < static_cast<int64>(V)*24+I*4) return false;
         TArray<FVector> Points, Normals;
@@ -138,6 +145,20 @@ bool ASitaraMode::LoadPack(const FString& Pack)
             Material->SetVectorParameterValue(TEXT("Color"),Tint);
             Material->SetScalarParameterValue(TEXT("Roughness"),Roughness);
             Material->SetScalarParameterValue(TEXT("Metallic"),Metallic);
+            // Linear face radiance from glTF. This is separate from the
+            // illuminance on surrounding surfaces and never keyed by name.
+            if (Radiance!=FLinearColor::Black) {
+                const FMaterialParameterInfo Key(TEXT("LampRadiance"));
+                Material->SetVectorParameterValue(Key.Name,Radiance);
+                FLinearColor Actual;
+                if (!Material->GetVectorParameterValue(Key,Actual) || !Actual.Equals(Radiance,.0001f)) {
+                    UE_LOG(LogTemp,Error,TEXT("SITARA missing lamp material. Rebuild with --materials."));
+                    return false;
+                }
+                if (Id==TEXT("FLP.PIF"))
+                    UE_LOG(LogTemp,Display,TEXT("SITARA PIF lamp linear %.4f %.4f %.4f"),
+                        Actual.R,Actual.G,Actual.B);
+            }
             Slot->SetMaterial(MeshSection,Material);
         }
         if (bProbe)

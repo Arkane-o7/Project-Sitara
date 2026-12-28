@@ -134,7 +134,8 @@ void ASitaraMode::StartPlay()
     if (!Session || !LoadPack(TEXT("rig")) || !LoadPack(bLow?TEXT("vehicle-low"):TEXT("vehicle"))
                  || !LoadPack(bLow?TEXT("recovery-low"):TEXT("recovery"))
                  || !LoadPack(bLow?TEXT("pad-low"):TEXT("pad")) || !Sockets.Contains(TEXT("CAL.socket"))
-                 || !Sockets.Contains(TEXT("CY.eastEye")) || !Sockets.Contains(TEXT("HS.1.rearLook")))
+                 || !Sockets.Contains(TEXT("CY.eastEye")) || !Sockets.Contains(TEXT("HS.1.rearLook"))
+                 || !HasFirstLenses())
     {
         Feedback=TEXT("Missing or incompatible flight data. Run tools/desktop_data.py and rebuild.");
         UE_LOG(LogTemp,Error,TEXT("SITARA %s"),*Feedback);
@@ -358,8 +359,16 @@ void ASitaraMode::Present()
 {
     if (!Session || !State || !Camera) return;
     const FQuat SiteInv=Quat(State,TEXT("site")).Inverse();
-    const FVector Position=Vec(State,TEXT("r"));
-    const FVector Pad=Cm(SiteInv.RotateVector(Vec(State,TEXT("origin"))-Position));
+    const FVector Craft=Vec(State,TEXT("r"));
+    const FVector Site=Vec(State,TEXT("origin"));
+    const FVector SiteRelative=Cm(SiteInv.RotateVector(Site-Craft));
+    // Pin the render origin to Sriharikota for the fixed daylight survey.
+    // Inertial positions and timestamps stay in the pilot's reference frame.
+    const int32 Station=bSurvey?SurveyIndex(ProbeFrame/40):-1;
+    const bool SurfaceOrigin=(Station==6 || Station>=12) && SiteRelative.SizeSquared()>1.e12;
+    const FVector Position=SurfaceOrigin?Site:Craft;
+    const FVector OffsetCM=SurfaceOrigin?-SiteRelative:FVector::ZeroVector;
+    const FVector Pad=SurfaceOrigin?FVector::ZeroVector:SiteRelative;
     const FQuat Attitude=UnrealRotation(SiteInv*Quat(State,TEXT("q")));
     const FVector Centre=Cm(Vec(State,TEXT("com")));
     const auto Access=State->GetObjectField(TEXT("access"));
@@ -373,7 +382,7 @@ void ASitaraMode::Present()
         FVector(970,0,4002),FVector(657,15,3950),FVector(373,-24,3944),
         FVector(524,-274,3250),FVector(449,-584,345)};
     for (int i=0;i<WorkLights.Num();++i) {
-        const bool On=!bShowRig && !Study && Pad.SizeSquared()<FMath::Square(20000.);
+        const bool On=!bShowRig && !Study && SiteRelative.SizeSquared()<FMath::Square(20000.);
         WorkLights[i]->SetVisibility(On);
         if (On) {
             FVector At=Locations[i];
@@ -540,7 +549,7 @@ void ASitaraMode::Present()
         auto* Mesh=Meshes.FindRef(Id).Get();
         if (!Mesh) continue;
         if (Part->GetBoolField(TEXT("attached"))) {
-            Mesh->SetWorldLocationAndRotation(Attitude.RotateVector(Pivots[Id]-Centre),Attitude);
+            Mesh->SetWorldLocationAndRotation(OffsetCM+Attitude.RotateVector(Pivots[Id]-Centre),Attitude);
         }
         else {
             const FQuat Spin=UnrealRotation(SiteInv*Quat(Part,TEXT("q")));
@@ -748,8 +757,10 @@ void ASitaraMode::Present()
     Camera->GetCameraComponent()->SetFieldOfView(static_cast<float>(Fov));
     Camera->SetActorLocationAndRotation(Eye,FRotationMatrix::MakeFromXZ(Aim-Eye,Horizon).Rotator());
     UpdatePlume(Eye,Pad,Attitude);
-    UpdateFabric(Eye,Fov);
-    UpdateWater(Eye);
+    UpdateFabric(Eye-OffsetCM,Fov);
+    UpdateWater(Eye-OffsetCM);
+    if (Canopies && Canopies->IsVisible()) Canopies->SetWorldLocation(OffsetCM);
+    if (SurfaceOrigin && Ocean && Ocean->IsVisible()) Ocean->AddWorldOffset(OffsetCM);
     UpdateAudio(Eye,Pad);
 }
 
@@ -1093,7 +1104,7 @@ void ASitaraMode::Survey()
 {
     const int Order=ProbeFrame/40;
     const int Index=SurveyIndex(Order);
-    if (Order>=19) {
+    if (Order>=22) {
         UE_LOG(LogTemp,Display,TEXT("SITARA survey complete"));
         FPlatformMisc::RequestExit(false);
         return;

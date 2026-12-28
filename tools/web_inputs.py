@@ -73,6 +73,9 @@ def check_models(folder, stamps):
     parts = {p['id'] for p in assembly['parts']}
     required = MOVING | {"ARM", "GATE", "LIFT", "CARRIER", "MOUNT", "T0", "VAB", "SVAB"}
     required.update({'FLP.PIF', 'FLP.Rail'})
+    first = next((part for part in assembly["parts"] if part['id']=='FLP.Rail'), None)
+    require(first and all(prefix+mark in first['sockets'] for prefix in ('P9','P10','C60')
+                          for mark in ('Eye','Look','Up','Edge')), 'Refresh the First Pad cameras')
     required.update(f'FLP.D{k}{side}' for k in range(1, 9) for side in 'LR')
     missing = required - parts
     require(not missing, 'Missing assembly pivots '+', '.join(sorted(missing)))

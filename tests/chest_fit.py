@@ -94,9 +94,8 @@ class Chest:
 def check(path):
     suits={f'REC.Suit{i}':Chest() for i in range(1,4)}
     for group in primitives(*document(path)):
-        part,_,material,_,_,_,points,_,indices,_=group
-        if part in suits:
-            suits[part].draw(material.removeprefix('finish.'),points,indices)
+        if group.part in suits:
+            suits[group.part].draw(group.finish.removeprefix('finish.'),group.positions,group.indices)
     ok=True
     for seat,(part,chest) in enumerate(suits.items(),1):
         lost=chest.inspect(seat)

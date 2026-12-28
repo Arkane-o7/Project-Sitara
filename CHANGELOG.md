@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added three matched First Pad research cameras to both survey suites. Corrected the orbital observer lighting error, the Low shadow reach near the hall and warm gallery lamps on Mac. [Review](documentation/m3-first.md#b7--player-registration-and-hall-lighting).
+
 - Added the graded First Pad transfer path, integration hall and sixteen sliding leaves to both detail levels. Camera tests check three different door states. [Review](documentation/m3-first.md).
 
 - Web-04d clears a support post from the [transporter wheel camera](documentation/m2-ground-optics.md#web-04d--rollout-wheel-view). On phones the wheel stays between the instrument panel and the controls. Ground captions now sit with the instruments.

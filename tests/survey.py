@@ -23,6 +23,33 @@ def frame(folder,index):
     return sample
 
 
+def first_pad(folder):
+    # C56 P9 at 1280 x 720. The rear wall behind the galleries receives
+    # less direct illumination than the ivory return on the front wall.
+    read=frame(folder,19)
+    def band(x0,x1):
+        return mean(sum(read(x,y))/3 for x in range(x0,x1,2) for y in range(233,365,3))
+    cheek,opening,right=band(541,550),band(594,618),band(637,665)
+    print('First Pad, returning wall, inside and right leaf',
+          *(round(v,2) for v in (cheek,opening,right)))
+    # Daylight ground picks in the original C56 and C60 crops. Compare
+    # the near rail strip with the shoulders on both sides of the curve.
+    for i,row in ((20,462),(21,482)):
+        view=frame(folder,i)
+        def strip(offset):
+            return mean(sum(view(x,y))/3 for x in range(555,716,3)
+                        for y in range(row+offset-1,row+offset+2))
+        route=strip(0)
+        near,far=strip(19),strip(-19)
+        print('First Pad, approach',i,'contrasts',round(route-near,2),round(route-far,2))
+        assert min(route-near,route-far)>15,'Lost track against one verge'
+    assert cheek-right>36,'Missing blue door or ivory panel'
+    assert cheek-opening>35,'Rear galleries receiving exterior illumination'
+    # Approximate reference ratio 56/154 in C56 P9. Different daylight and
+    # tone curves. Detect a missing shadow cascade or crushed rear detail.
+    assert .18<opening/cheek<.55,('Hall return relative to facade',opening/cheek)
+
+
 def check(folder):
     f=640/tan(radians(36))
     for i in (3,7):
@@ -97,6 +124,7 @@ def check(folder):
             edges.append(centre-min(level(x+s*j,y) for j in range(13,36)))
     print('Changeover contrast, rail and verge',round(mean(edges),1),round(mean(contrasts),1))
     assert mean(contrasts)>15 and mean(edges)>30,'Check rail and ground depth at the changeover'
+    first_pad(folder)
     sky=frame(folder,4)
     assert min(sky(640,350))>150 and max(sky(640,32))<75
 

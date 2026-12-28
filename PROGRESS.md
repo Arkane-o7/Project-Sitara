@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M3 · First Pad through both players
+
+Q03, Q06, Q10, Q33–36 and Q40. Three new survey poses passed in all 88 camera checks across Mac High/Low, Chrome WebGPU and WebGL2. Corrected solar horizon, position precision and Low shadow reach. Rebuilt and compared seven native streams after fixing the suit test. C56 P9 interior/wall reads 0.26 in Chrome and 0.40 on Mac against roughly 0.36 in the source. The lamp strips still need better contrast on Mac. Development cameras only. [Verification](documentation/m3-first.md#b7--player-registration-and-hall-lighting).
+
 ## 2026-12-28 · M2–M3 · Ground camera and First Pad integration
 
 Q03, Q06, Q10 and Q40. After joining 091e5a8 and 36dc9e6, 90 native and 86 Wasm tests passed. Both Mac Editor presets completed the 92-frame ground script and five headless Chrome layouts passed 12 ground routes. [Checks and evidence](documentation/m3-first.md#joined-ground-verification). Direct First Pad views and the dark Mac wheel housing need attention.

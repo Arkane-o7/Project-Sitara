@@ -1,5 +1,7 @@
 """Pack verified local GLB primitives as explicit UE XYZ centimetres, little endian."""
 import argparse
+from collections import namedtuple
+import math
 import shutil
 from site_data import prepare
 from earth_data import layers,weather
@@ -56,6 +58,9 @@ def sockets(table,parts):
             raise ValueError('Missing layer sockets '+root['name'])
 
 
+Primitive=namedtuple("Primitive", "part surface finish rgba roughness metallic positions normals indices shade emission")
+
+
 def primitives(table,data):
     def read(index):
         a=table['accessors'][index]
@@ -90,16 +95,23 @@ def primitives(table,data):
                         or channel['type']!='VEC4' or channel['count']!=len(positions)):
                     raise ValueError('Expected normalized RGBA16 garment tint')
                 shade=bytes(round(r/257) for r,g,b,a in read(key))
-            yield (node['extras']['part'],node['extras']['surface'],material['name'],
+            source=material.get('emissiveFactor',[0.]*3)
+            scale=material.get('extensions',{}).get('KHR_materials_emissive_strength',{}).get('emissiveStrength',1.)
+            if len(source)!=3 or not all(0<=x<=1 for x in source) or not math.isfinite(scale) or scale<0:
+                raise ValueError('Invalid lamp value in '+node['name'])
+            if 'emissiveTexture' in material:
+                raise ValueError('Unsupported emission map in '+node['name'])
+            emission=tuple(value*scale for value in source)
+            yield Primitive(node['extras']['part'],node['extras']['surface'],material['name'],
                    pbr.get('baseColorFactor',[1]*4),pbr.get('roughnessFactor',1),
-                   pbr.get('metallicFactor',1),positions,normals,indices,shade)
+                   pbr.get('metallicFactor',1),positions,normals,indices,shade,emission)
 
 
 def pack(name,parts,folder):
     table,data=document(source/(name+'.glb'))
     anchors=list(sockets(table,parts))
     groups=list(primitives(table,data))
-    version=3 if name.startswith('recovery') else 2
+    version=4 if name.startswith('pad') else 3 if name.startswith('recovery') else 2
     out=bytearray(struct.pack('<4sIII',b'STRM',version,len(groups),len(anchors)))
     def label(key):
         encoded=key.encode('ascii')
@@ -110,12 +122,14 @@ def pack(name,parts,folder):
         label(key)
         out.extend(struct.pack('<3f',*point))
     triangles=0
-    for part,surface,finish,rgba,roughness,metallic,positions,normals,indices,shade in groups:
+    for part,surface,finish,rgba,roughness,metallic,positions,normals,indices,shade,emission in groups:
         for key in (part,surface,finish):
             label(key)
         e,n,u=parts[part]['pivot_enu']
         out+=struct.pack('<3f6fII',100*n,100*e,100*u,*rgba,roughness,metallic,
                          len(positions),len(indices))
+        if version==4:
+            out+=struct.pack('<3f',*emission)
         for p,nrm in zip(positions,normals):
             out+=struct.pack('<6f',*vector(p,100),*vector(nrm))
         if version==3:

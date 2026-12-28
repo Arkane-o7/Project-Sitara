@@ -1,8 +1,11 @@
 // Camera-only counterpart to ASitaraMode::SurveyCamera. Metres, east / up / south.
 import * as T from 'three/webgpu'
 import type {Frame} from './coordinates'
+import {firstLens} from './first'
+import type {Part} from './assembly'
 
-export function survey(n:number, frame:Frame, camera:T.PerspectiveCamera) {
+export function survey(n:number, frame:Frame, camera:T.PerspectiveCamera,parts:Map<string,Part>) {
+  if(n>=23)return firstLens(frame,camera,parts.get('FLP.Rail')!,n-23)
   const offset=frame.ground
   const centre=frame.vector(frame.s.r).negate(), sun=frame.light
   const eye=camera.position

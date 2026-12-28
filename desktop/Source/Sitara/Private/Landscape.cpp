@@ -166,12 +166,15 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
     const FVector Up=(Eye-Center).GetSafeNormal();
     const double H=FVector::Distance(Eye,Center)*.01-sitara::data::radius;
     const double Range=FVector::Distance(Pad,Eye)*.01;
-    // Aim and intensity belong to the vehicle, even for the remote lens.
-    const FVector VehicleUp=(-Center).GetSafeNormal();
-    const double SolarAngle=FVector::DotProduct(VehicleUp,Sun);
+    // A fixed lens can remain at the launch site with the ship far away.
+    // The solar direction is shared. Its elevation and occlusion are local.
+    const bool DistantSite=Range<27000. && H<6000. &&
+        (Eye.SizeSquared()>1.e12 || State->GetNumberField(TEXT("altitude"))>10000.);
+    const FVector SubjectUp=DistantSite?Up:(-Center).GetSafeNormal();
+    const double SolarAngle=FVector::DotProduct(SubjectUp,Sun);
     const double Day=FMath::SmoothStep(-.22,.15,SolarAngle);
-    const double Air=FMath::Exp(-FMath::Max(0.,State->GetNumberField(TEXT("altitude")))/12000.);
-    const double Local=1.-FMath::SmoothStep(220.,1550.,Pad.Size()*.01);
+    const double Air=FMath::Exp(-FMath::Max(0.,DistantSite?H:State->GetNumberField(TEXT("altitude")))/12000.);
+    const double Local=DistantSite?0.:1.-FMath::SmoothStep(220.,1550.,Pad.Size()*.01);
     auto* Back=InStudy()?StudyBackground.Get():static_cast<UMaterialInterface*>(Planet.Get());
     if (Sky->GetMaterial(0)!=Back) Sky->SetMaterial(0,Back);
     Sky->SetVisibility(!bShowRig || InStudy());
@@ -194,6 +197,16 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
     const double Span=UE_TWO_PI*(sitara::data::radius+Deck[2]->AsNumber());
     Set(TEXT("Flow"),FVector(-Deck[0]->AsNumber()/(Span*FMath::Cos(sitara::data::latitude)),
                             2.*Deck[1]->AsNumber()/Span,1.));
+    // Keep the single Low cascade. The rear of the PIF is 145 m from
+    // the front study position, beyond the usual 115 m near shadow map.
+    if (bLow && Pivots.Contains(TEXT("FLP.PIF"))) {
+        const FQuat Rail(FVector::UpVector,-State->GetNumberField(TEXT("railYaw")));
+        const FVector Hall=Pad+Rail.RotateVector(Pivots[TEXT("FLP.PIF")])+FVector(0,0,3300);
+        const float ShadowRange=FVector::DistSquared(Eye,Hall)<FMath::Square(17000.)?19200.f:11500.f;
+        auto* Emitter=CastChecked<UDirectionalLightComponent>(Illumination[0]->GetLightComponent());
+        if (Emitter->DynamicShadowDistanceMovableLight!=ShadowRange)
+            Emitter->SetDynamicShadowDistanceMovableLight(ShadowRange);
+    }
     auto Light=[this](int Index,FRotator Facing,FLinearColor Colour,float Intensity) {
         ADirectionalLight* Source=Illumination[Index];
         auto* Component=Source->GetLightComponent();
@@ -217,7 +230,9 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
         Light(3,FRotator::ZeroRotator,FLinearColor::Black,0);
         return;
     }
-    const bool Visible=State->GetBoolField(TEXT("sunlit"));
+    const double Limb=sitara::data::radius/(sitara::data::radius+FMath::Max(0.,H));
+    const bool Visible=DistantSite?SolarAngle>=-FMath::Sqrt(FMath::Max(0.,1.-Limb*Limb)):
+                                   State->GetBoolField(TEXT("sunlit"));
     const double Redden=Air*(1.-Day);
     // Relative photographic exposure. Separate launch tower floods,
     // downward skylight and reflected earthshine from the direct beam.
@@ -228,12 +243,12 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
     // direct solar lamp is still off. Weight the indirect pair toward
     // the bright horizon as exposure adapts outside the floodlit pad.
     const double Dusk=si_twilight(SolarAngle)*Air*(1.-Local);
-    const FVector EastSky=(Sun-VehicleUp*SolarAngle).GetSafeNormal();
-    const FVector Cross=FVector::CrossProduct(VehicleUp,EastSky);
-    const auto Dome=FMath::Lerp(VehicleUp+FVector(.49,.62,0),
-        VehicleUp*.61+EastSky*.65+Cross*.79,FMath::Min(1.,1.6*Dusk));
-    const auto Bounce=FMath::Lerp(-VehicleUp-FVector(.14,.34,0),
-        -VehicleUp*.33-EastSky*.89+Cross*.48,FMath::Min(1.,1.6*Dusk));
+    const FVector EastSky=(Sun-SubjectUp*SolarAngle).GetSafeNormal();
+    const FVector Cross=FVector::CrossProduct(SubjectUp,EastSky);
+    const auto Dome=FMath::Lerp(SubjectUp+FVector(.49,.62,0),
+        SubjectUp*.61+EastSky*.65+Cross*.79,FMath::Min(1.,1.6*Dusk));
+    const auto Bounce=FMath::Lerp(-SubjectUp-FVector(.14,.34,0),
+        -SubjectUp*.33-EastSky*.89+Cross*.48,FMath::Min(1.,1.6*Dusk));
     // Normalise the overlap of both broad sectors near the horizon.
     const double Response=1.-.655*FMath::Min(1.,1.6*Dusk);
     // Replace blue sky fill with light scattered by the cream interior.
@@ -247,12 +262,49 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
           FMath::Lerp(Response*(.16+.30*Local+Day*.81+.61*Dusk),Reflected*.51,Interior));
 }
 
+namespace {
+constexpr const TCHAR* FirstStations[]={TEXT("P9"),TEXT("P10"),TEXT("C60")};
+}
+
+bool ASitaraMode::HasFirstLenses() const
+{
+    if (!Pivots.Contains(TEXT("FLP.Rail"))) return false;
+    for (const TCHAR* Station:FirstStations) {
+        const FString Key=FString(TEXT("FLP.Rail."))+Station;
+        for (const TCHAR* Point:{TEXT("Eye"),TEXT("Look"),TEXT("Up"),TEXT("Edge")})
+            if (!Sockets.Contains(Key+Point)) return false;
+    }
+    return true;
+}
+
+// The same four socket translations define this lens in both clients.
+// Rotate the authored points once. The regional terrain remains north-up.
+void ASitaraMode::FirstLens(int Index,const FVector& Pad,FVector& Eye,
+    FVector& Aim,FVector& Horizon,double& Fov) const
+{
+    const FQuat Rail(FVector::UpVector,-State->GetNumberField(TEXT("railYaw")));
+    const FString Key=FString(TEXT("FLP.Rail."))+FirstStations[Index];
+    const FVector Base=Pivots.FindChecked(TEXT("FLP.Rail"));
+    const auto Point=[&](const TCHAR* Part) {
+        return Pad+Rail.RotateVector(Base+Sockets.FindChecked(Key+Part));
+    };
+    Eye=Point(TEXT("Eye"));
+    Aim=Point(TEXT("Look"));
+    Horizon=(Point(TEXT("Up"))-Eye).GetSafeNormal();
+    Fov=2.*FMath::RadiansToDegrees(FMath::Atan2(
+        FVector::Distance(Point(TEXT("Edge")),Aim),FVector::Distance(Eye,Aim)));
+}
+
 // Repeatable photometric and geographical review views. Only the camera is
 // positioned for a comparison. The real flight state and solar clock run on.
 void ASitaraMode::SurveyCamera(int Index,const FVector& Center,const FVector& Sun,
     const FVector& Pad,FVector& Eye,FVector& Aim,FVector& Horizon,double& Fov)
 {
     Horizon=FVector::UpVector;
+    if (Index>=19) {
+        FirstLens(FMath::Clamp(Index-19,0,2),Pad,Eye,Aim,Horizon,Fov);
+        return;
+    }
     if (Index>=9) {
         // G34 P20, P21 and G15 m625. See tools/pad_survey.py. Same
         // optical centre and horizontal field with a 16:9 vertical crop.

@@ -88,6 +88,8 @@ def paint():
     colour=node(m,u.MaterialExpressionVectorParameter,-340,-280,parameter_name='Color',
                 default_value=u.LinearColor(.7,.7,.7,1))
     output(colour,prop.MP_BASE_COLOR)
+    output(node(m,u.MaterialExpressionVectorParameter,-340,-100,parameter_name='LampRadiance',
+                default_value=u.LinearColor(0.,0.,0.,1.)),prop.MP_EMISSIVE_COLOR)
     for i,(name,default,p) in enumerate([('Roughness',.55,prop.MP_ROUGHNESS),
                                           ('Metallic',0.,prop.MP_METALLIC)]):
         output(node(m,u.MaterialExpressionScalarParameter,-340,80+i*180,
