@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M3 · First Pad registration and shared foundation
+
+Q03, Q10, Q12, Q33, Q34, Q39 and Q40. F01–F08 distinguish the original enclosure from the later integration and transfer system. `tests/first_survey.py` locates G19 on both built meshes and checks two 10 m Copernicus scenes. `tests/first_grade.py` found a 0.335382 m High–Low gap inside the existing nominal grade. `--recipe` passes after a two-row constraint. Old exports still fail. The complete export, ground clearance, cost and visual checks are queued for after quiet hours. No First Pad structures or launch are claimed. [Verification](research/first-pad.md).
+
 ## 2026-12-28 · M1 / M2 · Local key profiles and tap movement
 
 Q03, Q04, Q28, Q30, Q33, Q36, Q39 and Q40. `node --experimental-strip-types web/test/keyboard.mjs` and `web/test/walking-input.mjs artifacts/verify/works-pilot` passed. The real pilot reached the lift at 121, landing at 601 and hatch at 757. The corrected rebinding check asserts a full second from 20 to 40. Single-worker TypeScript, two browser script syntax checks and the gamepad and inspection camera checks passed. Screen layouts and input on a running browser are still queued under quiet hours. [Verification](documentation/m1-controller.md#keyboard-and-tap-movement--28-december).

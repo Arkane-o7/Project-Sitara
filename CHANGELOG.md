@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Registered both sites to a common datum and constrained the First Pad grade on High and Low. Retained the conflicting integration hall heights and the independent imagery checks. [Review](research/first-pad.md).
+
 - Added shared browser letter assignments, Tab-accessible settings, tap movement and guards against a held confirmation, browser chords and a slider also commanding the vehicle. [Review](documentation/m1-controller.md#keyboard-and-tap-movement--28-december).
 
 - Added browser controller settings, remappable buttons, stick and trigger controls, focus navigation and input handover. Fixed reversed inspection zoom. Device and browser checks pending. [Review](documentation/m1-controller.md).

@@ -64,6 +64,51 @@ def sample(grid):
     return height
 
 
+# G19, metres in EPSG:32644 relative to the published SLP position.
+FLP_E,FLP_N=501.983802216,1447.29808457
+HALF=40.
+
+
+def layout(meta,low):
+    west=-(meta["pixel"][0]+1024)*10
+    top=meta["pixel"][1]*10
+    # Fixed dimensions per row. Converge on the sand, never bridge over
+    # the east coast. Retain every shore station even on low.
+    rows={top,top-20480,FLP_N-HALF,FLP_N,FLP_N+HALF}
+    rows.update(range(-9000,11251,250 if low else 125))
+    rows.update(range(-2000,2001,125 if low else 50))
+    rows.update(range(-150,151,25))
+    # The far reversing rail ends south of -1450 m in ENU. Retain a
+    # full graded shoulder before reverting to the regional row spacing.
+    rows.update(range(-1560,101,20 if low else 16))
+    rows=sorted(rows,reverse=True)
+    far=80 if low else 144
+    inner=32 if low else 64
+    east=22 if low else 38
+    common=[west+(-2000-west)*i/far for i in range(far)]
+    common.extend(-2000+(1800*i/inner) for i in range(inner))
+    common.extend(range(-200,201,25))
+    common=sorted(set(common).union(range(-1300,121,20 if low else 16)))
+    return rows,common,east
+
+
+def columns(meta,n,common,east):
+    t=min(80,max(0,(n+9000)/250))
+    a=min(79,int(t))
+    beach=meta['edge'][a]*(1-t+a)+meta['edge'][a+1]*(t-a)
+    cols=common+[200+(beach-250)*i/east for i in range(1,east+1)]+[beach-22,beach]
+    if abs(n-FLP_N)<=HALF:
+        # Bracket the whole square on every intervening row. Its corners
+        # fall inside the 65 m flat grade. Pinning only the centre lets a
+        # long triangle bridge the transition at one level of detail.
+        for e in (FLP_E-HALF,FLP_E,FLP_E+HALF):
+            k=min(range(len(common),len(common)+east),key=lambda i:abs(cols[i]-e))
+            cols[k]=e
+        if not all(a<b for a,b in zip(cols,cols[1:])):
+            raise ValueError('Crossed First Pad terrain columns')
+    return beach,cols
+
+
 def generate(folder):
     meta=json.loads((folder/"site.json").read_bytes())
     west=-(meta["pixel"][0]+1024)*10
@@ -75,38 +120,12 @@ def generate(folder):
     height=sample(source())
     graded=Reservation()
     foot=inputs('environment')['deck']+BASE-.16
-    # G19 FLP relative to SLP in the same projected CRS. Both LODs must
-    # contain the centre to allow future placement of a separate structure.
-    flp_e,flp_n=501.983802216,1447.29808457
-    def shore(n):
-        t=min(80,max(0,(n+9000)/250))
-        a=min(79,int(t))
-        return meta['edge'][a]*(1-t+a)+meta['edge'][a+1]*(t-a)
     for low in (False,True):
-        # Fixed dimensions per row. Converge on the sand, never bridge over
-        # the east coast. Retain every shore station even on low.
-        rows={top,top-20480,flp_n}
-        rows.update(range(-9000,11251,250 if low else 125))
-        rows.update(range(-2000,2001,125 if low else 50))
-        rows.update(range(-150,151,25))
-        # The far reversing rail ends south of -1450 m in ENU. Retain a
-        # full graded shoulder before reverting to the regional row spacing.
-        rows.update(range(-1560,101,20 if low else 16))
-        rows=sorted(rows,reverse=True)
-        far=80 if low else 144
-        inner=32 if low else 64
-        east=22 if low else 38
-        common=[west+(-2000-west)*i/far for i in range(far)]
-        common.extend(-2000+(1800*i/inner) for i in range(inner))
-        common.extend(range(-200,201,25))
-        common=sorted(set(common).union(range(-1300,121,20 if low else 16)))
+        rows,common,east=layout(meta,low)
         nx=len(common)+east+2
         data=bytearray(struct.pack("<4sIII",b"SDEM",1,nx,len(rows)))
         for n in rows:
-            beach=shore(n)
-            cols=common+[200+(beach-250)*i/east for i in range(1,east+1)]+[beach-22,beach]
-            if n==flp_n:
-                cols[min(range(len(cols)),key=lambda i:abs(cols[i]-flp_e))]=flp_e
+            beach,cols=columns(meta,n,common,east)
             for e in cols:
                 x,y=cos*e-sin*n,sin*e+cos*n
                 h=height(x,y)
@@ -115,7 +134,7 @@ def generate(folder):
                 h=foot+(h-foot)*blend*blend*(3-2*blend)
                 # The old FLP structures dominate the raw sample. Use the
                 # neighbourhood median inside the estimated facility footprint.
-                f=min(1,max(0,(math.hypot(e-flp_e,n-flp_n)-65)/85))
+                f=min(1,max(0,(math.hypot(e-FLP_E,n-FLP_N)-65)/85))
                 h=7+(h-7)*f*f*(3-2*f)
                 if e==beach:
                     h=-.20

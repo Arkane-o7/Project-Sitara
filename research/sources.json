@@ -2230,5 +2230,77 @@
     "supports": "Pedestal 14.8 s, track divergence 38.4 s, reverse sightline 48.8 s and both buildings 202.8 s.",
     "limit": "An earlier conventional launcher on the original VAB track. Edited footage cannot establish SVAB timing.",
     "reviewed": "2026-12-27"
+  },
+  {
+    "id": "F01",
+    "publisher": "ISRO",
+    "title": "Space India, April–June 1993, print pp. 3–4",
+    "url": "https://www.isro.gov.in/media_isro/pdf/ResourcesPdf/SpaceIndia/publication%2842%29.pdf#page=5",
+    "supports": "Original PSLV pad. Enclosing service tower 76.5 m, 3000 t. Open fixed umbilical tower 52 m. The upper clean volume spans levels 41–62 m.",
+    "limit": "Historic configuration. Later upgrades require a separate check.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F02",
+    "publisher": "ISRO",
+    "title": "Space on Wheels, first launch pad",
+    "url": "https://www.isro.gov.in/ISRO_EN/SpaceOnWheels.html",
+    "supports": "Mobile enclosure on 32 wheels and twin rails, reported as 76 m and about 3200 t.",
+    "limit": "Undated summary of the original process. Excludes the later PIF transfer.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F03",
+    "publisher": "SDSC SHAR",
+    "title": "PIF project description, PT/SCF/SCSD/39/2021-2022, pp. 28 and 32",
+    "url": "https://www.shar.gov.in/sdscshard/downloadTenderDocument.jsp?slnoOfCircular=PART_03&tendername=SDSC+SHAR%2FSr.HPS%2FPT%2FSCF%2FSCSD%2F39%2F2021-2022#page=28",
+    "supports": "Concrete integration building. A 30 by 35 m plan and 15 floors recur in both sections.",
+    "limit": "The same specification gives 64 m and 74 m heights. Roof datum unresolved.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F04",
+    "publisher": "Heavy Engineering Corporation",
+    "title": "Annual report 2023–24, horizontal sliding door, PDF p. 13",
+    "url": "https://heavyindustries.gov.in/sites/default/files/2024-12/ar_2023-24_english_compressed.pdf#page=13",
+    "supports": "Motorised PIF closure with eight pairs of doors.",
+    "limit": "The manufacturer describes a 60 m building. This gives no clear opening or roof height.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F05",
+    "publisher": "Tata Consulting Engineers",
+    "title": "TCExpression, Colours of Tata, p. 30",
+    "url": "https://www.tataconsultingengineers.com/TCExpression-Colours-of-TATA/files/basic-html/page30.html",
+    "supports": "PIF project scope, refurbishment building, bogie transfer and alteration of the FLP duct crossing for the mobile pedestal.",
+    "limit": "Engineering description gives no surveyed centres or exact route length.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F06",
+    "publisher": "ISRO",
+    "title": "PSLV-C60 and SpaDeX, December 2024, PDF p. 2",
+    "url": "https://www.isro.gov.in/media_isro/pdf/Missions/PSLVC60/PSLVC60-mission-brochure-english.pdf#page=2",
+    "supports": "First transfer with all four rocket stages assembled at PIF. Payload integration at the First Pad.",
+    "limit": "Applies to PSLV-C60 only. Different launcher and route from Gaganyaan.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F07",
+    "publisher": "ISRO",
+    "title": "Annual report 2023–24, PSLV integration facilities, PDF p. 127",
+    "url": "https://www.isro.gov.in/media_isro/pdf/AnnualReport/Annual_Report_2023_24_English.pdf#page=127",
+    "supports": "PSLV-C55 and C56 transferred with stages one and two integrated. Mobile pedestals, hauler, bogie and service building.",
+    "limit": "Intermediate operations. Do not apply the later C60 four-stage transfer to these flights.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F08",
+    "publisher": "Antrix",
+    "title": "First Launch Pad",
+    "url": "https://www.antrix.co.in/first-launch-pad/",
+    "supports": "Confirms published FLP coordinates and the approximately 3200 t mobile enclosure.",
+    "limit": "Shared programme information. No separate survey or build date for current equipment.",
+    "reviewed": "2026-12-28"
   }
 ]
