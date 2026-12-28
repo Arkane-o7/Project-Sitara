@@ -20,7 +20,9 @@ import {instruments,separation,label,task,time} from './telemetry'
 import {route,walking} from './walk'
 import {low,selector as $,options,problem,fullscreen} from './platform'
 
-const slot='sitara.rehearsal.1'
+import {slot,version,saveLocal} from './recording-data'
+import {flightFiles} from './flight-files'
+
 const pilot=new Pilot()
 const manual=options.has('manual')
 let motion=!matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -57,21 +59,17 @@ function notice(message:unknown,lifetime?:'event'|'saved') {
   clearTimeout(noticeTimer)
   noticeTimer=window.setTimeout(()=>{$('#notice').hidden=true},4200)
 }
-function stored(){
-  try {return localStorage.getItem(slot)}catch{return null}
+function stored(key=slot){
+  try {return localStorage.getItem(key)}catch{return null}
 }
 
-const version=(record:string)=>/^SITARA-1 ([0-9a-f]{64}) /.exec(record)?.[1]
-function saveLocal(key:string,record:string) {
-  // Keep recordings from older model packs available for their own build.
-  const prior=localStorage.getItem(key)
-  if(prior && version(prior)!==version(record)) {
-    const backup=key+'.retained.'+(version(prior)??'unknown')
-    if(localStorage.getItem(backup) && localStorage.getItem(backup)!==prior)
-      throw Error('There are two earlier recordings for this model. Your saves are unchanged.')
-    localStorage.setItem(backup,prior)
+function keepRecording(record:string){
+  try{saveLocal(slot,record)}
+  catch(error){
+    if(error instanceof DOMException)
+      throw Error('Device storage is unavailable. Use Flight files to download a copy.')
+    throw error
   }
-  localStorage.setItem(key,record)
 }
 
 async function start(){
@@ -114,7 +112,7 @@ async function start(){
     let saved=''
     await queue(async()=>{
       const {save}=await pilot.run('save')
-      if(save){saveLocal(slot,save);saved='Flight saved on this device.'}
+      if(save){keepRecording(save);saved='Flight saved on this device.'}
     })
     return saved||'Could not save. Check device storage.'
   },review)
@@ -328,6 +326,7 @@ async function start(){
       if(desk.visible())desk.focus()
       else canvas.focus({preventScroll:true})
       if(card?.role===7&&pilot.state.returnDesk)homeward.show()
+      return true
     } finally {
       beginning=false;$('#loading').hidden=true
     }
@@ -353,14 +352,37 @@ async function start(){
     return node
   }
   const close=()=>{drawer.close();if(!onTitle)desk.visible()?desk.focus():canvas.focus()}
+  const files=()=>queue(()=>flightFiles({
+    pilot,checkpoints,active:!onTitle,drawer,body,open,option,paragraph,notice,
+    back:()=>queue(library),
+    restore:async record=>{
+      let loaded=false
+      await queue(async()=>{
+        if(!choosingCheckpoint())return
+        if(await begin(record)){loaded=true;close()}
+      })
+      return loaded
+    }
+  }))
   async function library(){
-    open('Automatic checkpoints')
+    open(onTitle?'Recordings':'Automatic checkpoints')
     drawer.dataset.panel='checkpoints'
     drawer.scrollTop=0
-    paragraph('Opening this model’s recordings…')
-    const rows=await checkpoints.list().catch(()=>{throw Error('Cannot open checkpoints on this device. Manual recordings are separate.')})
-    if(!choosingCheckpoint())return
-    body.replaceChildren()
+    const filesButton=option('Open or download a file…',files)
+    const waiting=document.createElement('p')
+    waiting.textContent='Opening this model’s recordings…'
+    body.append(waiting)
+    $('#close').focus()
+    void populate(filesButton,waiting)
+  }
+  async function populate(filesButton:HTMLElement,waiting:HTMLElement){
+    const rows=await checkpoints.list().catch(()=>undefined)
+    if(!choosingCheckpoint()||!filesButton.isConnected)return
+    waiting.remove()
+    if(!rows){
+      paragraph('Cannot read automatic checkpoints on this device. Flight files remain available.')
+      return
+    }
     if(!rows.length)paragraph('No checkpoints for this model yet. Start a flight and make a change to keep a place here.')
     else {
       paragraph('Range time starts when the rehearsal begins. Two recent saves and four earlier decisions or transitions are kept separately from your manual recording.')
@@ -393,7 +415,6 @@ async function start(){
         button.append(title,stamp,sub)
       }
     }
-    $('#close').focus()
   }
   function mix(){
     open('Sound')
@@ -408,7 +429,7 @@ async function start(){
       if(replay.active)return
       const {save}=await pilot.run('save')
       if(!save)throw Error('Unable to save this flight')
-      saveLocal(slot,save)
+      keepRecording(save)
       if(drawer.open)close()
       notice('Flight saved on this device','saved')
     })
@@ -424,8 +445,10 @@ async function start(){
     if(pilot.state.network.active)option('Orbital radio · T',()=>{close();radio.show()})
     option('Sound and captions · F7',mix)
     option('Save on this device',saveFlight)
-    if(stored())option('Load saved flight',()=>queue(async()=>{await begin(stored());close()}))
+    const manualSave=stored()
+    if(manualSave)option('Load saved flight',()=>queue(async()=>{if(await begin(manualSave))close()}))
     option('Automatic checkpoints',()=>queue(library))
+    option('Flight files…',files)
     option('Choose phase…',()=>{close();queue(()=>starts.show(true))})
     option('Prepare launch…',()=>{close();queue(()=>starts.show(true,true))})
     option('Controls and sources',about)
@@ -602,18 +625,22 @@ async function start(){
       await pilot.run('branch '+(BigInt(pilot.state.tick)-100n)+' '+sibling)
       close()
     }))
-    if(localStorage.getItem(slot+'.parent'))option('Return to original branch',()=>queue(async()=>{
-      await begin(localStorage.getItem(slot+'.parent'));close()
+    const parent=stored(slot+'.parent')
+    if(parent)option('Return to original branch',()=>queue(async()=>{
+      if(await begin(parent))close()
     }))
   }
 
   $('#begin').onclick=()=>queue(()=>begin())
   $('#chooseStart').onclick=()=>queue(()=>starts.show(false))
   $('#prepareLaunch').onclick=()=>queue(()=>starts.show(false,true))
-  $('#resume').onclick=()=>queue(()=>begin(stored()))
+  $('#resume').onclick=()=>queue(async()=>{
+    const record=stored()
+    if(!record)throw Error('The manual save is unavailable. Open Recordings to choose another flight.')
+    await begin(record)
+  })
   $('#resume').hidden=!stored()
   $('#checkpoints').onclick=()=>queue(library)
-  void checkpoints.list().then(rows=>{$('#checkpoints').hidden=!rows.length}).catch(()=>{})
   $('#menu').onclick=()=>{confirmFault=false;menu()}
   $('#about').onclick=about
   const motionButton=$('#motion')
@@ -626,6 +653,11 @@ async function start(){
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>setMotion(!e.matches))
   $('#log').onclick=log
   $('#close').onclick=close
+  drawer.addEventListener('close',()=>{
+    // File and checkpoint rows hold immutable input streams. Release them
+    // as soon as browsing ends, including an Escape or platform back gesture.
+    if(!drawer.open&&drawer.dataset.panel==='checkpoints')body.replaceChildren()
+  })
   const pause=()=>{
     if(replay.active){if(!inspecting)replay.toggle();return}
     foot.stop();act(pilot.state.paused?'resume':'pause')
@@ -672,7 +704,7 @@ async function start(){
       systems.show()
       return
     }
-    if(!onTitle && !inspecting && e.key==='F7' && !e.repeat){
+    if(!onTitle && !inspecting && !choosingCheckpoint() && e.key==='F7' && !e.repeat){
       e.preventDefault()
       if(drawer.open && $('#headline').textContent==='Sound')close()
       else mix()
@@ -776,7 +808,7 @@ async function start(){
   document.addEventListener('visibilitychange',()=>{
     previous=performance.now()
     if(document.hidden&&replay.active){replay.playing=false;replay.refresh()}
-    else if(document.hidden && !onTitle && !pilot.state.paused && !manual)pause()
+    else if(document.hidden && !onTitle && !pilot.state.paused && !manual && !choosingCheckpoint())pause()
   })
   // Back from the lab can restore this document with its worker still in use.
   addEventListener('pagehide',event=>{

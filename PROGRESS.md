@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M2 · Portable browser flight recordings
+
+Q03, Q04, Q24, Q33–37, Q39 and Q40. Added a local file picker, download controls and a view of earlier model recordings. The new reader preserved 12 ground and legacy recordings byte for byte. The native and previous WebAssembly pilots restored the held lift and transporter brake. Malformed data, damaged checksums, archival collision and write failure checks passed. Browser and desktop file interactions remain open. [Verification](documentation/m2-flight-files.md).
+
 ## 2026-12-28 · M2 · Browser package tools on the ground branch
 
 Q03, Q04, Q24, Q33, Q39 and Q40. Integrated the main checkout at ae8968f into feature/pad-readiness. Both revisions of the progress and change records are retained. The standard and Low launchers, lab renderer selection and page return changes are in this branch. Compared the 51 files of Web-02 with the tested extraction and local bundle in the main checkout. Both agree with the 27,535,494 byte archive. See artifacts/verify/web-02-recheck.log. Single-worker TypeScript, kit, script syntax and the name and size check for 35 staged web inputs passed. The old staging directory passes that last check with stale models. No fresh builds or gameplay runs during quiet hours. [Verification](documentation/browser-week.md).

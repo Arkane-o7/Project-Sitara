@@ -58,6 +58,10 @@ Opening an HTML file directly will prevent the simulator from loading.
 Choose Begin mission and follow the on-screen instructions. Explore vehicle
 opens the engineering lab. Return with the browser's Back button.
 
+For the assembly hall, choose Prepare launch. Check a load, then start
+the lift. C changes the view, H holds or resumes and D delegates the work.
+Choose the rollout or loading entry to start later in the rehearsal.
+
 For a shorter flight, use Choose phase on the opening screen. Try descent
 to see the parachutes or the pad exercise to rehearse an escape.
 During flight, Space pauses the clock. N opens the return or recovery
@@ -65,6 +69,9 @@ controls when available. Use F8 for replay and F6 for the flight log.
 
 Use the same browser profile and address to keep local checkpoints. Clearing
 site data deletes them. Saves from the development preview use a different port.
+To keep a copy, press Escape and choose Flight files, then Download current
+flight. Open Recordings on Earth to choose a .sitara file. Use the same model
+version to resume a flight. Other versions stay available for download.
 
 This rehearsal includes approximations and unfinished features. See the
 credits, sources and license notices in site. Keep this build local.

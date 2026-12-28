@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Download a flight without replacing the manual save, inspect a local recording and retain earlier model copies. Flight files remain reachable without a saved browser session. [Review](documentation/m2-flight-files.md).
+
 - Integrated the local browser launchers with the pad work. Web-02 remains the tested download until the rebuilt clients pass their mission checks. [Review](documentation/browser-week.md).
 
 - Return to the checks just before an operation starts. Automatic saves identify the current job and held equipment through the handoff to the pilot. [Review](documentation/m2-checkpoints.md#before-the-equipment-starts).

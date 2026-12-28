@@ -48,4 +48,6 @@ ART=$D/escape REF=$D/abort/native/flight.json node test/escape.mjs
 ART=$D/return FLIGHT=$D/flight/native node test/return.mjs
 ```
 
+For the new ground branch, also run the [flight file transfer](m2-flight-files.md) and [preparation](m2-ground-input.md) checks after extracting. Web-02 remains available separately.
+
 Inspect the images. The start check uses ordinary time and blocks off-site requests. The long flight checks advance the real simulation clock under test control. Touch layouts in headless Chrome cannot establish real phone performance.

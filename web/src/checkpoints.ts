@@ -25,7 +25,7 @@ export class Checkpoints {
       }
     })
   }
-  private lane(before:boolean){return this.model+(before?'.before':'.live')}
+  private lane(before:boolean,model=this.model){return model+(before?'.before':'.live')}
   private async store(points:Restart[]) {
     const db=await this.database()
     await new Promise<void>((resolve,reject)=>{
@@ -72,13 +72,32 @@ export class Checkpoints {
       this.connection=undefined
     })
   }
-  async list():Promise<Entry[]>{
+  async previousModels():Promise<string[]>{
+    // Scan distinct lane names only. Never read every historical flight into
+    // memory or make a previous revision eligible for current rotation.
+    await this.pending
+    const db=await this.database()
+    const index=db.transaction('flights','readonly').objectStore('flights').index('lane')
+    return new Promise((resolve,reject)=>{
+      const models=new Set<string>()
+      const request=index.openKeyCursor(null,'nextunique')
+      request.onerror=()=>reject(request.error)
+      request.onsuccess=()=>{
+        const cursor=request.result
+        if(!cursor){resolve(Array.from(models));return}
+        const model=typeof cursor.key==='string' && /^([a-f0-9]{64})\.(live|before)$/.exec(cursor.key)?.[1]
+        if(model && model!==this.model)models.add(model)
+        cursor.continue()
+      }
+    })
+  }
+  async list(model=this.model):Promise<Entry[]>{
     await this.pending
     const db=await this.database()
     const tx=db.transaction('flights','readonly')
     const index=tx.objectStore('flights').index('lane')
     const results=await Promise.all([false,true].map(before=>new Promise<Entry[]>((resolve,reject)=>{
-      const request=index.getAll(this.lane(before))
+      const request=index.getAll(this.lane(before,model))
       request.onsuccess=()=>resolve(request.result)
       request.onerror=()=>reject(request.error)
     })))
