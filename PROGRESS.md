@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M2 · Follow both rail approaches
+
+Q03, Q04, Q06, Q09, Q10, Q33, Q34, Q36, Q37, Q39 and Q40. The native and WebAssembly rail and readiness checks passed. Tested 4,019 transporter positions and 27,251 ground samples per quality level. Replaced the misplaced VAB exclusion and retested both site meshes and tree contact. The command rehearsal reached recovery again. [Verification](documentation/m2-track.md).
+
 ## 2026-12-27 · M2 · Carry the assembled vehicle through recovery
 
 Q03, Q04, Q05, Q06, Q09, Q10, Q16, Q19, Q24, Q34, Q36, Q37, Q39 and Q40. Manual and delegated routes agree at 29,350.50 s. A brake and pump hold moved handoff to 29,550.70 s. All three people recovered after a daylight splashdown. Native and WebAssembly match on 432 events and 477 observations. Verified 78 and 77 tests respectively, plus eight starting states. The ground commands are available in the pilot. Both 3D scenes still need this sequence. [Verification](documentation/m2-yard.md).

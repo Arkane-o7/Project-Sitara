@@ -2,10 +2,28 @@
 #include <cmath>
 #include <iostream>
 #include <cstdlib>
+#include <string_view>
 using namespace sitara;
 #define CHECK(x) do { if (!(x)) { std::cerr<<__LINE__<<": "<<#x<<"\n";std::exit(1); } } while(0)
 
-int main() {
+int main(int argc,char** argv) {
+    if (argc==2 && std::string_view(argv[1])=="--samples") {
+        std::cout.precision(17);
+        auto report=[](double s) {
+            const auto root=rail::pose(s);
+            std::cout<<s<<" "<<root.enu.x<<" "<<root.enu.y<<" "<<root.enu.z<<" "<<root.yaw;
+            for (unsigned i=0;i<4;++i) {
+                const auto t=rail::truck(s,i);
+                std::cout<<" "<<t.pivot.x<<" "<<t.pivot.y<<" "<<t.pivot.z
+                         <<" "<<t.swivel<<" "<<t.roll;
+            }
+            std::cout<<"\n";
+        };
+        for (double s=0;s<rail::reverse;s+=.5) report(s);
+        for (double s=rail::reverse;s<rail::distance;s+=.5) report(s);
+        report(rail::distance);
+        return 0;
+    }
     const auto start=rail::pose(0);
     const auto pad=rail::pose(rail::distance);
     CHECK(pad.enu.length()<1.e-9 && pad.yaw==data::rail_yaw);

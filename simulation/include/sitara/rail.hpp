@@ -23,4 +23,12 @@ struct Pose {
 // For both the carrier and independent geometry checks. A line extends
 // beyond each endpoint so that a wheelset can straddle the reference point.
 Pose pose(double travelled);
+
+struct Truck {
+    Vec3 pivot;    // offset from carrier centre in body axes, m
+    double swivel; // relative yaw, rad
+    double roll;   // rotation about local +Y, rad
+};
+// The low bit selects the +Y rail pair, the next bit selects the +X end.
+Truck truck(double travelled,unsigned corner);
 } // namespace sitara::rail

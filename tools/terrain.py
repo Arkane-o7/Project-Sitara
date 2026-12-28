@@ -9,6 +9,7 @@ import subprocess
 import struct
 import sys
 from storage import check_space
+from yard_path import Reservation
 
 ROOT=Path(__file__).resolve().parents[1]
 URL="https://elevation-tiles-prod.s3.amazonaws.com/skadi/N13/N13E080.hgt.gz"
@@ -72,6 +73,7 @@ def generate(folder):
     cos=math.cos(theta)/scale
     sin=math.sin(theta)/scale
     height=sample(source())
+    graded=Reservation()
     # G19 FLP relative to SLP in the same projected CRS. Both LODs must
     # contain the centre to allow future placement of a separate structure.
     flp_e,flp_n=501.983802216,1447.29808457
@@ -86,6 +88,7 @@ def generate(folder):
         rows.update(range(-9000,11251,250 if low else 125))
         rows.update(range(-2000,2001,125 if low else 50))
         rows.update(range(-150,151,25))
+        rows.update(range(-1400,101,20 if low else 16))
         rows=sorted(rows,reverse=True)
         far=80 if low else 144
         inner=32 if low else 64
@@ -93,6 +96,7 @@ def generate(folder):
         common=[west+(-2000-west)*i/far for i in range(far)]
         common.extend(-2000+(1800*i/inner) for i in range(inner))
         common.extend(range(-200,201,25))
+        common=sorted(set(common).union(range(-1300,121,20 if low else 16)))
         nx=len(common)+east+2
         data=bytearray(struct.pack("<4sIII",b"SDEM",1,nx,len(rows)))
         for n in rows:
@@ -114,7 +118,7 @@ def generate(folder):
                     h=-.20
                 elif e>=beach-22:
                     h=min(2.4,max(.6,h))
-                z=h-14-(x*x+y*y)/(2*R)
+                z=graded.elevation(x,y,h-14-(x*x+y*y)/(2*R))
                 data.extend(struct.pack("<5f",x,y,z,(e-west)/20480,(top-n)/20480))
         file=folder/("shar-low.bin" if low else "shar.bin")
         file.write_bytes(data)

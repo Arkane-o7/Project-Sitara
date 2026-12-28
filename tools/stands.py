@@ -19,6 +19,7 @@ import zlib
 
 from quiet import defer_heavy_job
 from storage import check_space
+from yard_path import Reservation
 
 ROOT=Path(__file__).resolve().parents[1]
 SPEC=ROOT/'assets/earth/stands.json'
@@ -186,6 +187,7 @@ def placements(meta):
     installed=json.loads((ROOT/'missions/gaganyaan/environment.json').read_text())['fields']
     angle=math.radians(installed['rail_yaw']['value'])
     ca,sa=math.cos(angle),math.sin(angle)
+    reservation=Reservation()
     # G19 and the approach to both assembly buildings. Do not depend on a
     # camera position, capsule location, wind, pad clock or mission outcomes.
     for i in range(878,1270):
@@ -253,9 +255,7 @@ def placements(meta):
             margin=low_width*.55
             if abs(along)<83+margin and abs(side)<84+margin or pad<65+margin:
                 continue
-            if -1110<along<10 and abs(side)<12+margin:
-                continue
-            if along<0 and abs(along+1000)<88+margin and abs(side)<61+margin:
+            if reservation.nearest(along,side)[0]<12+margin:
                 continue
             # Entry road and cable service access.
             if -800<side<210 and abs(along)<7+margin:

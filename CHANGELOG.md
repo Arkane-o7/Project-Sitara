@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Follow the reconstructed corridor in the transport solver and reserve space below the rails and around both assembly buildings in the site data. [Review](documentation/m2-track.md).
+
 - The new optional ground sequence follows prepared stages through a measured rollout corridor, loading and boarding. The same pilot commands drive both cores. Older save readers remain separate. [Review](documentation/m2-yard.md).
 
 - Added a shared two-level coastal forest, modeled canopy heights with uncertainty and three calibrated views of the second pad in both development clients. [Review](documentation/m2-groves.md).

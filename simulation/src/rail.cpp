@@ -42,4 +42,35 @@ Pose pose(double s) {
     }
     return {-east*left,east,padYaw,0.,1};
 }
+
+// Put each truck pivot over its own rail pair and solve the fore-aft
+// constraint against the rigid crosshead. The slight sideways motion is
+// taken up in the model bearing. Only two independent angles per end.
+// The common tail extends past the stopping marker. Even a leading wheel
+// beyond that marker must remain on the same straight until reversal.
+Truck truck(double s,unsigned i) {
+    const Pose root=pose(s);
+    const auto xAxis=unit(root.yaw);
+    const auto yAxis=Z.cross(xAxis);
+    const double end=((i&2) ? .5 : -.5)*data::carrier[0];
+    const double side=((i&1) ? .5 : -.5)*data::rail_pair[0];
+    const double station=s<=reverse?-s:s-2.*reverse;
+    double d=end;
+    Vec3 local;
+    Pose path;
+    for (unsigned j=0;j<4;++j) {
+        const double at=s+d*root.direction;
+        if ((s<=reverse && at>reverse) || (s>reverse && at<reverse)) {
+            path=pose(reverse);
+            path.enu=path.enu-unit(longYaw)*std::abs(reverse-at);
+        } else path=pose(at);
+        const auto offset=path.enu-root.enu+Z.cross(unit(path.yaw))*side;
+        local={offset.dot(xAxis),offset.dot(yAxis),offset.z};
+        d+=end-local.x;
+    }
+    // Integral of (1 - signed curvature * side offset) ds along that rail.
+    // Stopping, reversing or revisiting a saved tick cannot advance a wheel.
+    const double length=station+d-end-side*(path.yaw-hallYaw);
+    return {local,path.yaw-root.yaw,2.*length/data::carrier[3]};
+}
 } // namespace sitara::rail
