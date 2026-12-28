@@ -194,6 +194,60 @@ void ASitaraMode::PaintRoom(UCanvas* C,int32 Width,int32 Height) {
     Row(3,TEXT("SPEED m/s"),Measured(Fix,TEXT("speed")),White);
     const bool Open=Advisory && Advisory->HasTypedField<EJson::Null>(TEXT("ack"));
     Row(4,TEXT("REPORT"),!Advisory?TEXT("—"):Open?TEXT("OPEN"):TEXT("ACK"),Open?Amber:Blue);
+    // A carrier, a telemetry frame and a cabin reply have independent
+    // timestamps. The onboard retry copy is not a ground instrument.
+    const auto Net=State->GetObjectField(TEXT("network"));
+    const auto Latest=SubReport(Net,TEXT("latest")),Delivery=SubReport(Net,TEXT("report"));
+    const bool Available=Net->GetBoolField(TEXT("active"));
+    const auto& Sites=Net->GetArrayField(TEXT("stations"));
+    const auto SiteName=[](int32 Id){return Id==1?TEXT("Sriharikota"):Id==2?TEXT("Kourou"):TEXT("NONE");};
+    Room->Receiver=int(Net->GetNumberField(TEXT("station")));
+    Room->NetStage=Net->GetStringField(TEXT("stage"));
+    Room->NetTick=Latest?Latest->GetStringField(TEXT("tick")):FString(TEXT("-"));
+    Room->ReplyTick=Delivery?Delivery->GetStringField(TEXT("tick")):FString(TEXT("-"));
+    Room->ReplyPa=Delivery?Delivery->GetNumberField(TEXT("airPa")):-1.;
+    const int64 NowTick=FCString::Atoi64(*State->GetStringField(TEXT("tick")));
+    const auto SampleAge=[&](const FString& Stamp){
+        if (Stamp==TEXT("-")) return FString(TEXT("—"));
+        const int64 Delta=NowTick-FCString::Atoi64(*Stamp);
+        return FString::Printf(TEXT("%.2f S"),.05*double(Delta));
+    };
+    Room->NetAge=SampleAge(Room->NetTick);
+    Room->ReplyAge=SampleAge(Room->ReplyTick);
+    const auto RadioBanner=[&](bool Reply){
+        Cell=Reply?17:16;
+        Rect(1,1,382,48,FLinearColor(.006,.041,.108));
+        Rect(2,1,7,48,Blue);
+        const auto& Stamp=Reply?Room->ReplyTick:Room->NetTick;
+        const bool HasPacket=Stamp!=TEXT("-");
+        const bool Live=Reply?Room->NetStage==TEXT("received"):Net->GetBoolField(TEXT("fresh"));
+        const auto Tone=Live?Green:Amber;
+        Text(21,25,Reply?TEXT("CABIN REPORT"):TEXT("ORBITAL RADIO"),31,White,false,222);
+        Text(365,25,!Available?TEXT("OFF"):Live?TEXT("RX"):!HasPacket?TEXT("WAIT"):Reply?TEXT("PRIOR"):TEXT("HELD"),23,Tone,true,100);
+        Text(17,265,HasPacket?FString(TEXT("PACKET  "))+Stamp:!Available?TEXT("AFTER SEPARATION"):
+            Reply?TEXT("AWAITING REPLY"):TEXT("AWAITING DATA"),21,Tone);
+        Text(365,265,Reply?Room->ReplyAge:Room->NetAge,22,Tone,true,120);
+    };
+    RadioBanner(false);
+    Row(0,TEXT("CARRIER"),SiteName(Room->Receiver),Room->Receiver?Green:Amber);
+    for (int32 J=0;J<2;++J) {
+        const auto Site=Sites.IsValidIndex(J)?Sites[J]->AsObject():Report();
+        const double Edge=Site && Site->HasTypedField<EJson::String>(TEXT("edge"))?
+            .05*FCString::Atod(*Site->GetStringField(TEXT("edge"))):-1.;
+        const auto Setting=Site && Site->GetBoolField(TEXT("visible"));
+        Row(J+1,FString(J?TEXT("KOU"):TEXT("SHAR"))+(Setting?TEXT(" SET"):TEXT(" RISE")),
+            Edge>Time?ClockText(Edge-Time+1.e-7).Right(8):FString(TEXT("—")),White);
+    }
+    const auto Linked=Sites.IsValidIndex(Room->Receiver-1)?Sites[Room->Receiver-1]->AsObject():Report();
+    Row(3,TEXT("DELAY s"),Measured(Linked,TEXT("delay"),2),White);
+    const int32 Missed=int32(Net->GetNumberField(TEXT("missed")));
+    Row(4,TEXT("MISSED"),Available?FString::FromInt(Missed):FString(TEXT("—")),Missed?Amber:White);
+    RadioBanner(true);
+    Row(0,TEXT("VIA"),Delivery?SiteName(int32(Delivery->GetNumberField(TEXT("station")))):TEXT("—"),White);
+    Row(1,TEXT("AIR kPa"),Measured(Delivery,TEXT("airPa"),2,.001),White);
+    Row(2,TEXT("CO2 Pa"),Measured(Delivery,TEXT("co2Pa")),White);
+    Row(3,TEXT("BATTERY"),Delivery?Measured(Delivery,TEXT("charge"),1,100.)+TEXT("%"):FString(TEXT("—")),White);
+    Row(4,TEXT("DELIVERED"),Available?FString::FromInt(int32(Net->GetNumberField(TEXT("completed")))):FString(TEXT("—")),White);
     for (Cell=8;Cell<10;++Cell) {
         const bool Mission=Cell==8;
         Text(19,87,Mission?TEXT("MISSION TIME"):TEXT("UT   /   SHAR"),27,Blue);

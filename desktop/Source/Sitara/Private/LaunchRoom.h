@@ -9,6 +9,7 @@ class UCanvasRenderTarget2D;
 class UTextureRenderTarget2D;
 class UMaterialInterface;
 class AActor;
+class FWorldSceneViewExtension;
 class ASitaraMode;
 
 // Room coordinates are in centimetres, +X toward the projection wall, +Y right.
@@ -27,11 +28,15 @@ struct FSitaraRoom {
     TMap<FString,UStaticMesh*> Shapes;
     TArray<FVector> Desks,Chairs;
     Group Heads[3];
+    TSharedPtr<FWorldSceneViewExtension,ESPMode::ThreadSafe> DisplayFilter;
     bool bVisible=false,bPicture=false,bLow=false;
     int32 Seat=0;
     int64 NextPose=-1,NextFeed=-1;
     int32 Captures=0,Updates=0;
     FString Signature,Packet,Mission,UTC,TrackTick;
+    FString NetStage,NetTick,ReplyTick,NetAge,ReplyAge;
+    int32 Receiver=0;
+    double ReplyPa=-1.;
     double Deviation{};
     bool bFresh=false;
     double Pan=0.,Elevation=0.,Zoom=1.;

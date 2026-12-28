@@ -22,7 +22,8 @@ export function instruments(){
   function record(f:Snapshot){
     const r=f.range,p=r.packet
     const t=r.tracking,n=f.network
-    return {netStage:n.stage,receiver:n.station,netTick:n.latest?.tick??null,
+    const age=(stamp?:string)=>stamp?((Number(f.tick)-Number(stamp))/20).toFixed(2)+' S':'—'
+    return {netAge:age(n.latest?.tick),replyAge:age(n.report?.tick),netStage:n.stage,receiver:n.station,netTick:n.latest?.tick??null,
       replyTick:n.report?.tick??null,replyPa:n.report?.airPa??null,body:t.body,trackTick:t.sample?.tick??null,distance:t.sample?.offset?.distance??null,hold:f.hold,weatherVeto:r.weatherVeto,flashes:p?.flashes??null,wind:p?.wind??null,veto:r.veto,crewVeto:r.crewVeto,airPa:p?.airPa??null,alarms:p?.alarms??null,tick:p?.tick??null,belts:p?.belts??null,link:r.contact,
       stale:!r.fresh,approved:r.approved,checks:p?.checks??null,met:time(f.met),
       utc:new Date((f.epoch+f.world)*1000).toISOString().slice(11,19)}
@@ -180,7 +181,7 @@ export function instruments(){
       ink(reply?'CABIN REPORT':'ORBITAL RADIO',19,34,24)
       ink(!n.active?'OFF':live?'RX':sample?reply?'PRIOR':'HELD':'WAIT',368,31,18,tone,true,106)
       ink(sample?'PACKET  '+sample.tick:n.active?'AWAITING '+(reply?'REPLY':'DATA'):'AFTER SEPARATION',18,271,17,tone)
-      ink(sample?((Number(f.tick)-Number(sample.tick))/20).toFixed(1)+' S':'—',366,271,17,tone,true)
+      ink(reply?data.replyAge:data.netAge,366,271,17,tone,true,120)
     }
     // Redraw the two bodies without disturbing their independent age lines.
     align(16)

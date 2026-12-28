@@ -39,7 +39,8 @@ bool ASitaraMode::AtYard() const {
 bool ASitaraMode::AtDesk() const {
     if (Replay || !State || AtYard() || InField()) return false;
     const int Job=int(State->GetNumberField(TEXT("role")));
-    return Job==SI_DIRECTOR || Job==SI_ENGINEER || Job==SI_CREW_SYSTEMS || Job==SI_WEATHER || Job==SI_DYNAMICS;
+    return Job==SI_DIRECTOR || Job==SI_ENGINEER || Job==SI_CREW_SYSTEMS || Job==SI_WEATHER || Job==SI_DYNAMICS ||
+        (Job==SI_COMMS && bRoom && !bRadio);
 }
 
 bool ASitaraMode::DeskInput(APlayerController* PC,float Seconds) {
@@ -106,6 +107,7 @@ bool ASitaraMode::DeskInput(APlayerController* PC,float Seconds) {
         Station(Director?SI_ENGINEER:Cabin?SI_WEATHER:Weather?SI_DYNAMICS:Dynamics?SI_DIRECTOR:SI_CREW_SYSTEMS);return true;
     }
     if (InRoom()) RoomInput(PC,Seconds);
+    if (int(State->GetNumberField(TEXT("role")))==SI_COMMS) return true;
     const auto Track=Ops->GetObjectField(TEXT("tracking"));
     const auto Report=SitaraControl::SubReport(Track,TEXT("flag"));
     if (Director && Report && Report->HasTypedField<EJson::Null>(TEXT("ack")) &&
@@ -173,6 +175,9 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
     const auto Ops=St->GetObjectField(TEXT("range"));
     const auto Packet=Ops->HasTypedField<EJson::Object>(TEXT("packet"))?Ops->GetObjectField(TEXT("packet")):Report();
     const bool Dynamics=int(St->GetNumberField(TEXT("role")))==SI_DYNAMICS;
+    const bool Comms=int(St->GetNumberField(TEXT("role")))==SI_COMMS;
+    const auto Net=St->GetObjectField(TEXT("network"));
+    const auto SiteName=[](int32 Id){return Id==1?TEXT("Sriharikota"):Id==2?TEXT("Kourou"):TEXT("Auto");};
     const auto Track=Ops->GetObjectField(TEXT("tracking"));
     const auto Flagged=SubReport(Track,TEXT("flag"));
     const bool Pending=Flagged && Flagged->HasTypedField<EJson::Null>(TEXT("ack"));
@@ -182,7 +187,7 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
     const bool Cabin=int(St->GetNumberField(TEXT("role")))==SI_CREW_SYSTEMS;
     const bool CrewVeto=Ops->GetBoolField(TEXT("crewVeto"));
     const bool Held=St->GetBoolField(TEXT("hold")),Paused=St->GetBoolField(TEXT("paused"));
-    const bool Active=Ops->GetBoolField(TEXT("active")),Fresh=(Dynamics?Track:Ops)->GetBoolField(TEXT("fresh"));
+    const bool Active=Ops->GetBoolField(TEXT("active")),Fresh=(Comms?Net:Dynamics?Track:Ops)->GetBoolField(TEXT("fresh"));
     const bool Cleared=Ops->GetBoolField(TEXT("cleared")),Veto=Ops->GetBoolField(TEXT("veto"));
     const FString Phase=St->GetStringField(TEXT("phase"));
     const bool Count=Phase==TEXT("countdown"),Pad=Phase==TEXT("pad"),Ground=Count||Pad;
@@ -221,7 +226,7 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
     }
     Box(0,0,5,70,Orange);
     Label(25,12,Mode.PanelName+TEXT("    /    SHAR"),Orange,1.03f);
-    Label(25,37,Dynamics?TEXT("Dynamics"):Director?TEXT("Flight director"):Weather?TEXT("Weather"):Cabin?TEXT("Crew systems"):TEXT("Vehicle engineer"),Paper,1.32f);
+    Label(25,37,Comms?TEXT("Communications"):Dynamics?TEXT("Dynamics"):Director?TEXT("Flight director"):Weather?TEXT("Weather"):Cabin?TEXT("Crew systems"):TEXT("Vehicle engineer"),Paper,1.32f);
     Label(A+19,14,TEXT("MISSION CLOCK"),Dim,.91);
     Label(A+19,33,When,Paper,1.44);
     Label(A+238,14,TEXT("UNIVERSAL TIME"),Dim,.91);
@@ -236,6 +241,10 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
     Box(0,71,W,49,Tint);
     FString StateText=Held?TEXT("COUNT HELD"):Count?TEXT("COUNT RUNNING"):Pad?TEXT("PRELAUNCH"):
                       Cancelled?TEXT("SCRUBBED"):Fresh?TEXT("TRACKING"):TEXT("NO CARRIER");
+    if (Comms) {
+        const auto Carrier=int(Net->GetNumberField(TEXT("station")));
+        StateText=Carrier?FString(SiteName(Carrier)).ToUpper():TEXT("NO CARRIER");
+    }
     const FLinearColor Flag=Veto || CrewVeto || WeatherVeto || Cancelled || (Ground && Received!=Approved)?Warn:
         Held || !Fresh || (Pad && !Cleared)?Orange:Mint;
     Box(24,88,10,13,Flag);
@@ -244,6 +253,19 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
     if (Mode.bScrubPrompt) Action=TEXT("End this attempt?     Y   Scrub launch      Esc   Keep hold");
     else if (!Mode.Feedback.IsEmpty()) Action=Mode.Feedback;
     else if (Cancelled) Action=TEXT("Attempt closed by the flight director");
+    else if (Comms) {
+        const auto Step=Net->GetStringField(TEXT("stage"));
+        const auto Delivery=SubReport(Net,TEXT("report"));
+        if (Paused) Action=TEXT("Resume to operate the station");
+        else if (Step==TEXT("received") && Delivery)
+            Action=FString::Printf(TEXT("Reply via %s     %.2f kPa     %.1f%%"),
+                SiteName(int(Delivery->GetNumberField(TEXT("station")))),
+                Delivery->GetNumberField(TEXT("airPa"))*.001,Delivery->GetNumberField(TEXT("charge"))*100.);
+        else if (Step==TEXT("idle")) Action=TEXT("Select an uplink and request a cabin report");
+        else if (Step==TEXT("queued")) Action=TEXT("Waiting for the selected uplink");
+        else if (Step==TEXT("uplink")) Action=TEXT("Request in transit");
+        else Action=TEXT("Awaiting a reply. K   Check the crew radio");
+    }
     else if (Director && Pending)
         Action=FString::Printf(TEXT("%s    %.2f km    dV %.1f m/s      R   Read back"),Tracks[int(Flagged->GetNumberField(TEXT("body")))],
             Flagged->GetNumberField(TEXT("distance"))*.001,Flagged->GetNumberField(TEXT("deltaV")));
@@ -290,14 +312,21 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
     if (Mode.InRoom()) {
         Box(0,H-69,W,69,Base);
         Label(24,H-57,Mode.RoomLabel(),Orange,1.12);
-        Label(159,H-56,TEXT("J / L   View     Arrows   Look     + / -   Zoom     Home   Reset     Tab   Clear"),Dim);
+        Label(199,H-56,TEXT("J / L   View     Arrows   Look     + / -   Zoom     Home   Reset     Tab   Clear"),Dim);
         Label(W-24,H-56,!Online?TEXT("OPTICS    NO VIEW"):Jet?TEXT("OPTICS    PLUME"):TEXT("OPTICS    LIVE"),Online?Mint:Orange,1.f,true);
         Label(24,H-29,TEXT("B   Desk      K   Crew"),Ice);
         const auto Hint=Director?(Count?Held?TEXT("P   Poll     H   Release     S   Scrub"):TEXT("H   Hold"):
             TEXT("P   Poll     Enter   Authorize")):(Weather?WeatherVeto:Cabin?CrewVeto:Veto)?TEXT("R   Review"):TEXT("N   NO GO");
-        if (Dynamics) Label(272,H-29,TEXT("Q   Next track     A   Primary"),Paper);
+        if (Comms) {
+            const auto Step=Net->GetStringField(TEXT("stage"));
+            const auto Operation=Step==TEXT("queued")?TEXT("Enter   Cancel"):
+                Step==TEXT("idle")||Step==TEXT("received")?TEXT("Enter   Request"):TEXT("Awaiting reply");
+            Label(250,H-29,FString::Printf(TEXT("Q   %s       %s"),SiteName(Mode.RadioRoute),Operation),Paper);
+        }
+        else if (Dynamics) Label(272,H-29,TEXT("Q   Next track     A   Primary"),Paper);
         else if (Ground) Label(272,H-29,Hint,Paper);
-        Label(645,H-29,Dynamics?TEXT("D   Director     W   Weather"):TEXT("G   Dynamics     W   Weather"),Mint);
+        Label(645,H-29,Comms?TEXT("D   Director    G   Dynamics"):Net->GetBoolField(TEXT("active"))?
+            TEXT("T   Communications"):Dynamics?TEXT("D   Director     W   Weather"):TEXT("G   Dynamics     W   Weather"),Mint);
         Label(W-24,H-29,TEXT("1  2  3   Rate     Space   Pause"),Paused?Orange:Paper,1.f,true);
         return;
     }

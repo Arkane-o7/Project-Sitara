@@ -132,6 +132,43 @@ void ASitaraMode::ExerciseRoom() {
         {TEXT("track-main"),EKeys::A,4550},
         {TEXT("track-lost"),EKeys::Invalid,16100},
         {TEXT("track-crew"),EKeys::K,16105},
+        {TEXT("reset-radio"),EKeys::K,0},
+        {TEXT("radio-crew"),EKeys::K,0},
+        {TEXT("radio-board"),EKeys::Enter,0},
+        {TEXT("radio-ready"),EKeys::Enter,0},
+        {TEXT("radio-start"),EKeys::Enter,0},
+        {TEXT("radio-coast"),EKeys::Three,178000},
+        {TEXT("radio-panel"),EKeys::T,178000},
+        {TEXT("radio-route"),EKeys::Left,178000},
+        {TEXT("radio-chair"),EKeys::B,178000},
+        {TEXT("radio-call"),EKeys::Enter,178000},
+        {TEXT("radio-cancel"),EKeys::Enter,178000},
+        {TEXT("radio-auto"),EKeys::Q,178000},
+        {TEXT("radio-shar"),EKeys::Q,178000},
+        {TEXT("radio-kou"),EKeys::Q,178000},
+        {TEXT("radio-queue"),EKeys::Enter,178000},
+        {TEXT("radio-pause"),EKeys::SpaceBar,178000},
+        {TEXT("radio-blocked"),EKeys::Enter,178000},
+        {TEXT("radio-resume"),EKeys::SpaceBar,178000},
+        {TEXT("radio-full"),EKeys::B,178000},
+        {TEXT("radio-return"),EKeys::B,178000},
+        {TEXT("radio-rise"),EKeys::Invalid,195522},
+        {TEXT("radio-old"),EKeys::Invalid,195534},
+        {TEXT("radio-new"),EKeys::Invalid,195535},
+        {TEXT("radio-settled"),EKeys::Invalid,195535},
+        {TEXT("radio-answer"),EKeys::K,205880},
+        {TEXT("radio-send"),EKeys::Enter,205880},
+        {TEXT("radio-loss"),EKeys::Invalid,205882},
+        {TEXT("radio-stored"),EKeys::B,205882},
+        {TEXT("radio-dir"),EKeys::D,205882},
+        {TEXT("radio-back"),EKeys::T,205882},
+        {TEXT("radio-retry"),EKeys::Invalid,239624},
+        {TEXT("radio-received"),EKeys::Invalid,239625},
+        {TEXT("radio-reply"),EKeys::B,239625},
+        {TEXT("radio-choice"),EKeys::Right,239625},
+        {TEXT("radio-fresh"),EKeys::B,239630},
+        {TEXT("radio-summary"),EKeys::B,239630},
+        {TEXT("radio-exit"),EKeys::Escape,239630},
     };
     constexpr int32 Frames=16;
     const int32 I=ProbeFrame/Frames,K=ProbeFrame%Frames;
@@ -148,7 +185,8 @@ void ASitaraMode::ExerciseRoom() {
     auto* PC=GetWorld()->GetFirstPlayerController();
     auto* Viewport=GetWorld()->GetGameViewport();
     if (!PC || !PC->PlayerInput || !Viewport || TestLibrary.IsEmpty() || !Session) {Fail();return;}
-    if (K==0 && FCString::Strcmp(Sample.Name,TEXT("reset-track"))==0) {
+    if (K==0 && (FCString::Strcmp(Sample.Name,TEXT("reset-track"))==0 ||
+                 FCString::Strcmp(Sample.Name,TEXT("reset-radio"))==0)) {
         FString Failure;
         if (!FreshMission(Failure)) {Fail();return;}
     }
@@ -159,7 +197,7 @@ void ASitaraMode::ExerciseRoom() {
             K==2?IE_Pressed:IE_Released,FPlatformTime::Cycles64()));
     }
     Input(.05);
-    if (I==4 && K==3 && InRoom()) Room->Focus(9);
+    if (I==4 && K==3 && InRoom()) Room->Focus(10);
     if (I==5 && K==1 && InRoom()) Room->Focus(0);
     if (K==8) {
         // Integrate the whole interval. For reacquisition, stop at the first
@@ -192,6 +230,8 @@ void ASitaraMode::ExerciseRoom() {
         Out->SetBoolField(TEXT("orbitPage"),bTrackOrbit);
         Out->SetBoolField(TEXT("inSeat"),bInCabin);
         Out->SetStringField(TEXT("room"),RoomLabel());
+        Out->SetBoolField(TEXT("radio"),bRadio);
+        Out->SetNumberField(TEXT("route"),RadioRoute);
         Out->SetNumberField(TEXT("fov"),Camera->GetCameraComponent()->FieldOfView);
         if (InRoom()) {
             const auto V=Camera->GetActorForwardVector();
@@ -204,6 +244,13 @@ void ASitaraMode::ExerciseRoom() {
             Out->SetNumberField(TEXT("atlas"),Room->Updates);
             Out->SetStringField(TEXT("trackTick"),Room->TrackTick);
             Out->SetNumberField(TEXT("deviation"),Room->Deviation);
+            Out->SetStringField(TEXT("netStage"),Room->NetStage);
+            Out->SetNumberField(TEXT("receiver"),Room->Receiver);
+            Out->SetStringField(TEXT("netTick"),Room->NetTick);
+            Out->SetStringField(TEXT("replyTick"),Room->ReplyTick);
+            Out->SetNumberField(TEXT("replyPa"),Room->ReplyPa);
+            Out->SetStringField(TEXT("netAge"),Room->NetAge);
+            Out->SetStringField(TEXT("replyAge"),Room->ReplyAge);
             Out->SetNumberField(TEXT("feed"),Room->Captures);
             Out->SetNumberField(TEXT("lens"),Room->Lens->FOVAngle);
             Out->SetStringField(TEXT("sample"),Room->Packet);

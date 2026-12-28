@@ -14,7 +14,7 @@ void ASitaraHUD::DrawTracking(ASitaraMode& Mode) {
     const auto Point=SubReport(Channel,TEXT("sample")),Ref=SubReport(Point,TEXT("offset"));
     const auto End=SubReport(Channel,TEXT("projection"));
     const auto ModeName=Channel->GetStringField(TEXT("forecast"));
-    const auto& Rows=Channel->GetArrayField(TEXT("plot"));
+    const auto& TrackingRows=Channel->GetArrayField(TEXT("plot"));
     const int32 Body=int32(Channel->GetNumberField(TEXT("body")));
     const bool Live=Channel->GetBoolField(TEXT("fresh"));
     const double Scale=FMath::Min(Canvas->SizeX/1280.,Canvas->SizeY/720.);
@@ -119,9 +119,9 @@ void ASitaraHUD::DrawTracking(ASitaraMode& Mode) {
     if (Point) {
         Label(Right-16,135,FString::Printf(TEXT("%.4f %s      %.4f %s"),FMath::Abs(Lat),Lat>=0?TEXT("N"):TEXT("S"),
             FMath::Abs(Lon),Lon>=0?TEXT("E"):TEXT("W")),Paper,1.,true);
-        for (int I=1;I<Rows.Num();++I) {
-            const auto& A=Rows[I-1]->AsArray();
-            const auto& B=Rows[I]->AsArray();
+        for (int I=1;I<TrackingRows.Num();++I) {
+            const auto& A=TrackingRows[I-1]->AsArray();
+            const auto& B=TrackingRows[I]->AsArray();
             if (B[0]->AsNumber()-A[0]->AsNumber()>10 || FMath::Abs(A[2]->AsNumber()-B[2]->AsNumber())>180.e6) continue;
             Line(Location(A[2]->AsNumber()*1.e-6,A[1]->AsNumber()*1.e-6),
                 Location(B[2]->AsNumber()*1.e-6,B[1]->AsNumber()*1.e-6),Tint,2.);

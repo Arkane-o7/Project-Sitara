@@ -8,11 +8,31 @@
 #include "Dom/JsonObject.h"
 #include "Engine/CanvasRenderTarget2D.h"
 #include "Engine/World.h"
+#include "Engine/GameViewportClient.h"
+#include "SceneViewExtension.h"
+#include "UnrealClient.h"
 #include "GameFramework/PlayerController.h"
 #include "InputCoreTypes.h"
 #include "Materials/MaterialInterface.h"
 #include "ProceduralMeshComponent.h"
 #include "sitara/api.h"
+
+// Temporal reconstruction reuses the previous numbers on animated console
+// textures. Use the engine's spatial fallback in the room viewport only.
+// Leave the optical capture, exterior views and the user's settings alone.
+class FControlDisplayFilter final : public FWorldSceneViewExtension {
+    TWeakObjectPtr<ASitaraMode> Mode;
+public:
+    FControlDisplayFilter(const FAutoRegister& Register,ASitaraMode& Owner)
+        : FWorldSceneViewExtension(Register,Owner.GetWorld()),Mode(&Owner) {}
+    void SetupViewFamily(FSceneViewFamily& Family) override {
+        auto* Owner=Mode.Get();
+        if (!Owner || !Owner->InRoom()) return;
+        const auto* Game=Owner->GetWorld()->GetGameViewport();
+        if (Game && Game->Viewport==Family.RenderTarget)
+            Family.EngineShowFlags.SetTemporalAA(false);
+    }
+};
 
 bool FSitaraRoom::Assemble(ASitaraMode& Owner,bool Low,UCanvasRenderTarget2D* Atlas) {
     bLow=Low;
@@ -54,6 +74,7 @@ bool FSitaraRoom::Assemble(ASitaraMode& Owner,bool Low,UCanvasRenderTarget2D* At
     Lens->HiddenActors.Add(Stage);
     Lens->RegisterComponent();
     Displays(Readout,Atlas,Target);
+    DisplayFilter=FSceneViewExtensions::NewExtension<FControlDisplayFilter>(Owner);
     UE_LOG(LogTemp,Display,TEXT("SITARA room desks=%d chairs=%d operators=%d tracker=%dx%d"),
         Desks.Num(),Chairs.Num(),Heads[0].Seats.Num()+Heads[1].Seats.Num()+Heads[2].Seats.Num(),
         Target->SizeX,Target->SizeY);
@@ -72,14 +93,14 @@ void FSitaraRoom::Focus(int32 View) {
     Seat=View;
     Pan=Elevation=0.;
     Zoom=1.;
-    Gallery->SetVisibility(Seat!=9);
+    Gallery->SetVisibility(Seat!=10);
 }
 
 bool ASitaraMode::OpenRoom() {
     if (!Room) {
         const double Start=FPlatformTime::Seconds();
         RoomAtlas=UCanvasRenderTarget2D::CreateCanvasRenderTarget2D(this,UCanvasRenderTarget2D::StaticClass(),
-            bLow?960:1536,bLow?720:1152);
+            bLow?960:1536,bLow?900:1440);
         auto Staging=MakeShared<FSitaraRoom>();
         if (!RoomAtlas || !Staging->Assemble(*this,bLow,RoomAtlas)) {
             Feedback=TEXT("Missing control room. Rebuild the desktop data and materials.");
@@ -101,14 +122,14 @@ bool ASitaraMode::InRoom() const {
 
 FString ASitaraMode::RoomLabel() const {
     const TCHAR* Names[]={TEXT("Gallery"),TEXT("Aisle"),TEXT("Director"),TEXT("Vehicle"),TEXT("Wall"),
-                          TEXT("Front"),TEXT("Crew systems"),TEXT("Weather"),TEXT("Dynamics"),TEXT("Reference")};
+                          TEXT("Front"),TEXT("Crew systems"),TEXT("Weather"),TEXT("Dynamics"),TEXT("Communications"),TEXT("Reference")};
     return InRoom()?FString(Names[Room->Seat]):FString();
 }
 
 void ASitaraMode::RoomInput(APlayerController* PC,float Seconds) {
     const auto Hit=[PC](FKey Key){return PC->WasInputKeyJustPressed(Key);};
-    if (Hit(EKeys::L) || Hit(EKeys::Gamepad_DPad_Right)) Room->Focus((Room->Seat+1)%9);
-    if (Hit(EKeys::J) || Hit(EKeys::Gamepad_DPad_Left)) Room->Focus((Room->Seat+8)%9);
+    if (Hit(EKeys::L) || Hit(EKeys::Gamepad_DPad_Right)) Room->Focus((Room->Seat+1)%10);
+    if (Hit(EKeys::J) || Hit(EKeys::Gamepad_DPad_Left)) Room->Focus((Room->Seat+9)%10);
     if (Hit(EKeys::Home)) Room->Focus(Room->Seat);
     if (Hit(EKeys::MouseScrollUp) || Hit(EKeys::Equals) || Hit(EKeys::Gamepad_DPad_Up))
         Room->Zoom=FMath::Min(3.,Room->Zoom*1.12);
@@ -134,8 +155,8 @@ void FSitaraRoom::Frame(double Aspect,FVector& Eye,FVector& Aim,FVector& Horizon
     FVector Here(-1764.,-18.,448.),There(-540.,0.,199.);
     double Vertical=53.;
     if (Seat==1) { Here=FVector(-1371,-442,162);There=FVector(-1130,40,126);Vertical=55.; }
-    if (Seat==2 || Seat==3 || Seat==6 || Seat==7 || Seat==8) {
-        const int32 Chair=Seat==2?65:Seat==6?24:Seat==7?28:Seat==8?30:26;
+    if (Seat==2 || Seat==3 || Seat==6 || Seat==7 || Seat==8 || Seat==9) {
+        const int32 Chair=Seat==2?65:Seat==6?24:Seat==7?28:Seat==8?30:Seat==9?32:26;
         const FVector P=Chairs[Chair];
         Here=P+FVector(9.9,0,123.8);
         There=P+FVector(125,Seat==2?-14:14,123);
@@ -150,7 +171,7 @@ void FSitaraRoom::Frame(double Aspect,FVector& Eye,FVector& Aim,FVector& Horizon
     FQuat Orientation=(There-Here).Rotation().Quaternion()*FRotator(0,Pan,0).Quaternion()*
         FRotator(Elevation,0,0).Quaternion();
     double Half=FMath::Tan(FMath::DegreesToRadians(Vertical*.5))*Aspect/Zoom;
-    if (Seat==9) {
+    if (Seat==10) {
         // Test-only G49 camera. Centre-crop a wider framebuffer for comparison.
         Here=FVector(-2259.059,-8.982,855.705);
         Orientation=FRotator(FMath::RadiansToDegrees(-.29286),FMath::RadiansToDegrees(.03389),
@@ -194,7 +215,16 @@ void ASitaraMode::RoomCamera(FVector& Eye,FVector& Aim,FVector& Horizon,double& 
     const auto Track=Range->GetObjectField(TEXT("tracking"));
     const auto TrackStamp=Track->HasTypedField<EJson::Object>(TEXT("sample"))?
         Track->GetObjectField(TEXT("sample"))->GetStringField(TEXT("tick")):FString(TEXT("-"));
-    const auto Status=TrackStamp+(Track->GetBoolField(TEXT("fresh"))?TEXT("+"):TEXT("-"))+FString::Printf(TEXT("%s/%d/%d/%d/%d/%d/%d/%d/%d/%d/%d/%d/%d/%s/%s/%s"),
+    const auto Net=State->GetObjectField(TEXT("network"));
+    const auto RadioStamp=[&](const TCHAR* PacketKey) {
+        return Net->HasTypedField<EJson::Object>(PacketKey)?
+            Net->GetObjectField(PacketKey)->GetStringField(TEXT("tick")):FString(TEXT("-"));
+    };
+    const auto RadioKey=FString::Printf(TEXT("%s/%s/%s/%d/%d/%d/%d/%d/"),
+        *Net->GetStringField(TEXT("stage")),*RadioStamp(TEXT("latest")),*RadioStamp(TEXT("report")),
+        int(Net->GetNumberField(TEXT("station"))),int(Net->GetNumberField(TEXT("missed"))),
+        Net->GetBoolField(TEXT("active")),Net->GetBoolField(TEXT("fresh")),int(Net->GetNumberField(TEXT("route"))));
+    const auto Status=RadioKey+TrackStamp+(Track->GetBoolField(TEXT("fresh"))?TEXT("+"):TEXT("-"))+FString::Printf(TEXT("%s/%d/%d/%d/%d/%d/%d/%d/%d/%d/%d/%d/%d/%s/%s/%s"),
         *Packet,int(Time),int(State->GetNumberField(TEXT("sequence"))),int(State->GetNumberField(TEXT("branch"))),
         int(Range->GetNumberField(TEXT("approved"))),int(Range->GetNumberField(TEXT("answered"))),
         Range->GetBoolField(TEXT("active")),Range->GetBoolField(TEXT("fresh")),Link,

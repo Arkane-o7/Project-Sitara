@@ -19,7 +19,7 @@ struct RoomSurface {
             V.Add(P+FVector(0,(I-.5)*Width,0)+Up*((.5-J)*Height));
             N.Add(Normal);
             if (Cell<0) UV.Emplace(I,J);
-            else UV.Emplace((Cell%4+.007+.986*I)/4.,(Cell/4+.5+(J-.5)*(Clock?.254:.98))/4.);
+            else UV.Emplace((Cell%4+.007+.986*I)/4.,(Cell/4+.5+(J-.5)*(Clock?.254:.98))/5.);
         }
         Indices.Append({K,K+1,K+2,K+1,K+3,K+2});
     }
@@ -73,9 +73,9 @@ void FSitaraRoom::Displays(UMaterialInterface* Readout,UCanvasRenderTarget2D* At
         Panel.Plate(Points[FString::Printf(TEXT("MCC.Hall.Clock%d"),I)],128.,33.5,8+I%2,0.,true);
     for (int32 I=0;I<Desks.Num();++I) {
         const auto P=[&](const TCHAR* Key){return Desks[I]+Points[FString(TEXT("MCC.Console."))+Key];};
-        Panel.Plate(P(TEXT("Left")),52.6,34.5,I==32?1:I==13?5:I==12?10:I==14?12:I==15?14:Left[I%4]);
+        Panel.Plate(P(TEXT("Left")),52.6,34.5,I==32?1:I==13?5:I==12?10:I==14?12:I==15?14:I==16?16:Left[I%4]);
         LensAt(P(TEXT("TV")),52.6,34.5);
-        Panel.Plate(P(TEXT("Right")),52.6,34.5,I==12?11:I==14?13:I==15?15:Right[I%5]);
+        Panel.Plate(P(TEXT("Right")),52.6,34.5,I==12?11:I==14?13:I==15?15:I==16?17:Right[I%5]);
         Panel.Plate(P(TEXT("TabletL")),25.1,14.,8,-.84);
         Panel.Plate(P(TEXT("TabletR")),25.1,14.,9,-.84);
     }

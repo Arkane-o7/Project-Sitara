@@ -5,6 +5,7 @@
 #include "GameFramework/PlayerController.h"
 #include "InputCoreTypes.h"
 #include "RadioPanel.h"
+#include "LaunchRoom.h"
 #include "sitara/api.h"
 
 namespace SitaraRadio {
@@ -50,7 +51,8 @@ bool ASitaraMode::RadioInput(APlayerController* PC) {
     if (!State || Title || Files || Replay || Study || Globe || bSystems || bMixOpen || bOnFoot) return false;
     const auto Hit=[PC](FKey Key){return PC->WasInputKeyJustPressed(Key);};
     const bool Toggle=Hit(EKeys::T)||Hit(EKeys::Gamepad_LeftTrigger);
-    if (!bRadio && !Toggle) return false;
+    const bool Chair=InRoom() && int(State->GetNumberField(TEXT("role")))==SI_COMMS;
+    if (!bRadio && !Toggle && !Chair) return false;
     const auto Net=State->GetObjectField(TEXT("network"));
     const bool FromGround=int(State->GetNumberField(TEXT("role")))==SI_COMMS;
     const bool Paused=State->GetBoolField(TEXT("paused"));
@@ -58,36 +60,54 @@ bool ASitaraMode::RadioInput(APlayerController* PC) {
     const auto ChangeSeat=[&](int Id,bool KeepOpen) {
         if (Paused && Id!=int(State->GetNumberField(TEXT("role")))) {
             Feedback=TEXT("Resume to change station.");
-            return;
+            return false;
         }
-        if (Id!=int(State->GetNumberField(TEXT("role"))) && !Issue(SI_ROLE,Id)) return;
+        if (Id!=int(State->GetNumberField(TEXT("role"))) && !Issue(SI_ROLE,Id)) return false;
         Feedback.Empty();
         bRadio=KeepOpen;
+        if (KeepOpen || Id==SI_PILOT) bRoom=false;
         bResetReceiver=true;
         bShowRig=bScrubPrompt=false;
         bShowHud=true;
         FrozenPlot.Reset();
         SetReplayMouse(KeepOpen);
+        return true;
     };
-    if (!bRadio) {
+    const bool RoomKey=Hit(EKeys::B)||Hit(EKeys::Gamepad_RightThumbstick);
+    if (!bRadio && !Chair) {
         if (!Net->GetBoolField(TEXT("active"))) {
             Feedback=TEXT("Orbital radio opens after upper stage separation.");
         } else {
             if (!CanSelect(Step)) RadioRoute=int(Net->GetNumberField(TEXT("route")));
-            ChangeSeat(SI_COMMS,true);
+            const bool AlreadyInRoom=InRoom();
+            if (ChangeSeat(SI_COMMS,!AlreadyInRoom) && AlreadyInRoom) Room->Focus(9);
         }
         return true;
     }
+    if (Chair) {
+        if (Toggle) { Room->Focus(9);return true; }
+        if (Hit(EKeys::K) || Hit(EKeys::Gamepad_LeftShoulder)) {ChangeSeat(SI_PILOT,true);return true;}
+        if (RoomKey || Hit(EKeys::Escape) || Hit(EKeys::Gamepad_FaceButton_Right)) {
+            ChangeSeat(SI_COMMS,true);return true;
+        }
+        if (Hit(EKeys::Q) || Hit(EKeys::Gamepad_FaceButton_Left)) {
+            if (CanSelect(Step) && !Paused) RadioRoute=Cycle(RadioRoute,1);
+            return true;
+        }
+        // Leave normal camera, station and time commands to the desk.
+        if (!Hit(EKeys::Enter) && !Hit(EKeys::Gamepad_FaceButton_Bottom)) return false;
+    }
     int Route=-1;
+    bool RequestRoom=RoomKey;
     const bool Left=Hit(EKeys::Left)||Hit(EKeys::Gamepad_DPad_Left);
     const bool Right=Hit(EKeys::Right)||Hit(EKeys::Gamepad_DPad_Right);
-    if (Left || Right) Route=Cycle(RadioRoute,int(Right)-int(Left));
+    if (!Chair && (Left || Right)) Route=Cycle(RadioRoute,int(Right)-int(Left));
     bool Exit=Toggle||Hit(EKeys::Escape)||Hit(EKeys::Gamepad_FaceButton_Right);
     bool Seat=Hit(EKeys::K)||Hit(EKeys::Gamepad_LeftShoulder);
     bool Confirm=Hit(EKeys::Enter)||Hit(EKeys::Gamepad_FaceButton_Bottom);
     bool Freeze=Hit(EKeys::SpaceBar)||Hit(EKeys::Gamepad_Special_Right);
     int Speed=Hit(EKeys::One)?1:Hit(EKeys::Two)?10:Hit(EKeys::Three)?1000:0;
-    if (Hit(EKeys::LeftMouseButton)) {
+    if (!Chair && Hit(EKeys::LeftMouseButton)) {
         int32 W=0,H=0;
         float X=0,Y=0;
         PC->GetViewportSize(W,H);
@@ -96,6 +116,7 @@ bool ASitaraMode::RadioInput(APlayerController* PC) {
             const auto In=[&](FButtonRect Area){return Area.Contains(Grid,X,Y);};
             Exit|=In(SitaraRadio::Flight);
             Seat|=In(Change);
+            RequestRoom|=In(Hall);
             Confirm|=In(Send);
             Freeze|=In(SitaraRadio::Pause);
             if (In(Auto)) Route=0;
@@ -107,6 +128,11 @@ bool ASitaraMode::RadioInput(APlayerController* PC) {
         }
     }
     if (Exit) {ChangeSeat(SI_PILOT,false);return true;}
+    if (RequestRoom) {
+        if (Paused && !FromGround) {Feedback=TEXT("Resume to change station.");return true;}
+        if (OpenRoom() && ChangeSeat(SI_COMMS,false)) {bRoom=true;Room->Focus(9);}
+        return true;
+    }
     if (Seat) {ChangeSeat(FromGround?SI_PILOT:SI_COMMS,true);return true;}
     if (Freeze) {Issue(Paused?SI_RESUME:SI_PAUSE);return true;}
     if (Speed) {Issue(SI_RATE,Speed);return true;}
@@ -304,7 +330,8 @@ void ASitaraHUD::DrawRadio(ASitaraMode& Mode) {
         Ground?TEXT("Waiting for crew report"):!Bus?TEXT("Crew instruments offline"):
         Stored?TEXT("Sending on next available link"):TEXT("Awaiting a request");
     Button(Send,Caption,Ready?Gold:Rail,Ready?Ink:Dim);
-    Button(Change,Ground?TEXT("K    Switch to crew"):TEXT("K    Switch to ground"),Rail,Paused?Dim:Paper);
+    Button(Change,Ground?TEXT("K    Crew"):TEXT("K    Ground"),Rail,Paused?Dim:Paper);
+    Button(Hall,TEXT("B    Room"),Rail,Paused && !Ground?Dim:Paper);
     Bar(750,551,374,1,Rail);
     Button(SitaraRadio::Pause,Paused?TEXT("Space   Resume"):TEXT("Space   Pause"),Rail,Paused?Gold:Paper);
     const auto Speed=[&](FButtonRect B,int Rate) {

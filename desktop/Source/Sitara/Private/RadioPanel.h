@@ -4,7 +4,7 @@
 namespace SitaraRadio {
 using SitaraPanel::FGrid;
 using SitaraPanel::FButtonRect;
-inline constexpr FButtonRect Flight{1004,14,120,46},Change{750,492,374,48},Send{750,433,374,49};
+inline constexpr FButtonRect Flight{1004,14,120,46},Change{750,492,201,48},Hall{958,492,166,48},Send{750,433,374,49};
 inline constexpr FButtonRect Auto{750,359,105,46},Shar{862,359,140,46},Kourou{1009,359,115,46};
 inline constexpr FButtonRect Pause{750,563,150,46},Normal{907,563,56,46},Fast{970,563,62,46},Coast{1039,563,85,46};
 

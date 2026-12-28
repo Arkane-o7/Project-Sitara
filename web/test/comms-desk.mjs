@@ -45,6 +45,8 @@ try{
     assert.equal(room.netTick,n.latest?.tick??null)
     assert.equal(room.replyTick,n.report?.tick??null)
     assert.equal(room.replyPa,n.report?.airPa??null)
+    if(name==='new')assert.equal(room.netAge,'0.25 S')
+    if(name==='received')assert.equal(room.replyAge,'1687.25 S')
     assert.equal(await page.locator('#radio').isVisible(),false)
     const colors=await checkRoomPixels(page,out+'/'+tag+'-'+name+'.png')
     const clipped=await page.evaluate(()=>Array.from(document.querySelectorAll('#desk button,#desk select,#instruction')).filter(e=>{
@@ -65,7 +67,12 @@ try{
   assert.equal(await page.locator('#job').getAttribute('aria-keyshortcuts'),'D E C W G')
   await use('k','toCrew')
   for(let i=0;i<3;i++)await page.locator('#primary').click()
-  await page.selectOption('#rate','1000')
+  if(touch)await page.selectOption('#rate','1000')
+  else{
+    assert.equal((await use('2')).state.requested,10)
+    assert.equal((await use('1')).state.requested,1)
+    assert.equal((await use('3')).state.requested,1000)
+  }
   await to(178000)
   assert.equal((await frame()).state.network.stations[1].edge,'195522')
   await use('t','showRadio')

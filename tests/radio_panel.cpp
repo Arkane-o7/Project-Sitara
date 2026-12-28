@@ -6,11 +6,11 @@
 int main() {
     using namespace SitaraRadio;
     for (auto size : {FGrid(1280,720),FGrid(1920,1080),FGrid(1024,768),FGrid(2560,1080),FGrid(800,600)}) {
-        for (auto key : {Flight,Change,Send,Auto,Shar,Kourou,Pause,Normal,Fast,Coast}) {
+        for (auto key : {Flight,Change,Hall,Send,Auto,Shar,Kourou,Pause,Normal,Fast,Coast}) {
             double x=size.X+size.K*(key.X+key.W*.5);
             double y=size.Y+size.K*(key.Y+key.H*.5);
             assert(key.Contains(size,x,y) && !key.Contains(size,x+size.K*key.W,y));
-            for (auto other : {Flight,Change,Send,Auto,Shar,Kourou,Pause,Normal,Fast,Coast}) {
+            for (auto other : {Flight,Change,Hall,Send,Auto,Shar,Kourou,Pause,Normal,Fast,Coast}) {
                 assert((key.X==other.X && key.Y==other.Y)==other.Contains(size,x,y));
             }
         }

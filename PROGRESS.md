@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M3 · Matched radio exchanges in Unreal
+
+Q02, Q03, Q05, Q16, Q22–24, Q30, Q33, Q36 and Q40. Mac UE and browser matched across 37 radio states and 1,314 numbers on each preset. Co21 and co22 passed 149 captures apiece and all 28 previous tracking comparisons. A new changed-to-settled screen test reduced 33.8% residual to zero in the sampled digits. Physical controllers, low-end devices and packaging remain open. [Verification](documentation/m3-room.md#matched-exchange).
+
 ## 2026-12-28 · M3 · Browser Communications chair
 
 Q02, Q03, Q05, Q16, Q22–24, Q30, Q33, Q36 and Q40. WebGPU and Low WebGL 2 passed the Kourou loss and later delivery via Sriharikota on six layouts. A compositor check caught a blank compact display and now passes on 60 frames. A real-clock exchange averaged 60.0 fps on this Mac for each backend. No device or desktop parity claim yet. [Verification](documentation/m3-room.md#communications-browser-checks).

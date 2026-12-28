@@ -9,7 +9,7 @@ out=Path(sys.argv[2])
 log=(out/'probe.log').read_text(errors='replace')
 assert 'SITARA room complete' in log and ': Error:' not in log
 assert 'SITARA room desks=38 chairs=76 operators=41 tracker=' in log
-shots=[json.loads((out/f'room-{i:02}.json').read_text()) for i in range(112)]
+shots=[json.loads((out/f'room-{i:02}.json').read_text()) for i in range(149)]
 by={r['label']:r for r in shots}
 assert len(by)==len(shots)
 for row in shots:
@@ -122,5 +122,37 @@ assert by['track-vehicle']['room']=='Vehicle'
 assert not by['track-desk']['room'] and track('next')['body']==2 and track('main')['body']==0
 assert not track('lost')['fresh'] and track('lost')['projection'] is None and not track('lost')['canFlag']
 assert state('track-crew')['role']==1
-print('112 captures, dynamics, weather, storm hold, cabin displays, dual veto, delayed crew reply, poll, hold, pause, launch, loss and fresh reception',
+def net(key):return state('radio-'+key)['network']
+def chair(key):return by['radio-'+key]
+for label in ('panel','route','full','answer','send','loss','reply','choice','summary'):
+    assert chair(label)['radio'] and not chair(label)['room'],label
+for label in ('chair','call','cancel','auto','shar','kou','queue','pause','blocked','resume',
+              'return','rise','old','new','settled','stored','back','retry','received','fresh'):
+    view=chair(label)
+    data=net(label)
+    assert view['room']=='Communications' and not view['radio'] and view['state']['role']==6,label
+    assert view['receiver']==data['station'] and view['netStage']==data['stage'],label
+    assert view['netTick']==(data['latest'] or {'tick':'-'})['tick'],label
+    assert view['replyTick']==(data['report'] or {'tick':'-'})['tick'],label
+    assert abs(view['replyPa']-(data['report'] or {'airPa':-1})['airPa'])<1e-6,label
+assert [chair(x)['route'] for x in ('route','chair','auto','shar','kou','full','choice','fresh')]==[2,2,0,1,2,2,0,0]
+assert net('call')['stage']=='queued' and net('cancel')['stage']=='idle'
+assert net('queue')['route']==2 and net('queue')['stage']=='queued'
+assert chair('pause')['state']['paused'] and chair('pause')['state']==chair('blocked')['state']
+assert not chair('resume')['state']['paused']
+assert net('rise')['stage']=='uplink' and net('rise')['station']==2
+assert not net('old')['fresh'] and net('old')['latest']['tick']=='130750'
+assert net('new')['fresh'] and net('new')['latest']['tick']=='195530'
+assert chair('new')['state']==chair('settled')['state']
+assert chair('new')['netAge']=='0.25 S'
+assert chair('received')['replyAge']=='1687.25 S'
+assert net('new')['stage']=='readback' and chair('answer')['state']['role']==1
+assert net('send')['stage']=='downlink' and net('stored')['stage']=='stored'
+assert chair('dir')['room']=='Director'
+assert net('retry')['station']==1 and net('retry')['report'] is None
+assert net('received')['report']['tick']=='205880' and net('received')['report']['received']=='239625'
+assert net('received')['report']['station']==1 and net('received')['completed']==1
+assert abs(chair('received')['replyPa']-chair('send')['state']['habitat']['airPa'])<1e-6
+assert not chair('exit')['room'] and not chair('exit')['radio'] and chair('exit')['state']['role']==1
+print('149 captures, radio loss, delayed crew delivery, dynamics, weather, storm hold, cabin displays, dual veto, delayed crew reply, poll, hold, pause, launch, loss and fresh reception',
       by['out']['sample'],by['reacquire']['sample'])

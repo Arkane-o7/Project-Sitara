@@ -10,7 +10,7 @@ from desktop import capture_bytes, recording_suite, room_cache_ready, proof_path
 from tempfile import TemporaryDirectory
 from desktop_ground import steps
 
-counts=dict(room=112,files=48,inland=22,escape=44,rescue=45,descent=23,replay=50,title=91,ground=len(steps()))
+counts=dict(room=149,files=48,inland=22,escape=44,rescue=45,descent=23,replay=50,title=91,ground=len(steps()))
 assert recording_suite(Namespace())==('',0)
 for label,count in counts.items():
     assert recording_suite(Namespace(**{label+'_test':True}))==(label,count)

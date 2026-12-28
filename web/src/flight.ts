@@ -1044,6 +1044,9 @@ async function start(){
     }
     if(world.cameras.mode==='map'&&globe.key(key)){e.preventDefault();return}
     if(!replay.active&&foot.press(key,e.key.toLowerCase())){e.preventDefault();return}
+    if(!replay.active&&['1','2','3'].includes(key)){
+      e.preventDefault();act('rate',[1,10,1000][Number(key)-1]);return
+    }
     if((key==='f'&&canVisit()&&!['walk','map'].includes(world.cameras.mode))||
        (key==='enter'&&visiting()>=0)){
       e.preventDefault();nextStation();return
