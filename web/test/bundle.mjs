@@ -41,6 +41,19 @@ await check('Pilot',async()=>{
     const ids=new Set(assembly.parts.map(p=>p.id))
     const absent=[...y.poses,...y.hoist,...y.platforms].map(p=>p.id).filter(id=>!ids.has(id))
     requireThat(!absent.length,'Assembly has no pivot for '+absent.join(', '))
+    // At this core rise the west leaves are fully deployed. The earlier
+    // short leaves use the same IDs but turn the other way. Detect both
+    // stale meshes and stale pilots, even with a matching flight model.
+    const pin=id=>assembly.parts.find(p=>p.id===id).pivot_enu
+    const east=pin('AP2.E')
+    for(const [id,turn] of [['AP2.A',1],['AP2.B',-1]]){
+      const [w,x,y,z]=lift.state.yard.platforms.find(p=>p.id===id).rotation
+      const span=Math.hypot(...pin(id).map((v,i)=>v-east[i]))
+      requireThat(Math.abs(span-Math.hypot(7.55,20.35+6.85))<.0001,
+        'Refresh the west carriage geometry for '+id)
+      requireThat(Math.hypot(w-Math.SQRT1_2,x,y,z-turn*Math.SQRT1_2)<1e-8,
+        'Refresh the swing direction in the flight modules for '+id)
+    }
     requireThat(hold.state.yard.stopped && hold.checkpoints[0].work==='Liquid core held' &&
       hold.checkpoints[0].record===record.save,'Interrupted lift was not preserved')
     for(const [i,reply] of replies.entries()){

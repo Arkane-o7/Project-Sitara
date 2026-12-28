@@ -8,10 +8,14 @@ from math import cos, sin, pi, hypot, ceil
 
 LEVELS=(12.5,25.35,31.90,38.75,50.5,62.5)
 HINGE=-6.85
-WEST=7.30
+WEST=20.35
+WEST_LEVELS=(12.5,25.35,37.5,46.85,55.,65.)
 PIVOT=7.55
 EAST_GUIDES=(-7.66,7.66)
 WEST_GUIDES=(-11.81,-8.83,8.83,11.81)
+# Portal setback in metres from track centre, inferred from G05. The
+# height limits and number of guides are from R07, not their setback.
+WEST_TRACK=24.35
 PINS={'AP2.E':(0.,HINGE,LEVELS[1]),'AP2.A':(-PIVOT,WEST,LEVELS[1]),
       'AP2.B':(PIVOT,WEST,LEVELS[1])}
 
@@ -92,25 +96,26 @@ def guides(p):
     # R07 8.1 and 9.3. Two I guides on the east side. Two pairs of
     # channels for the separate swinging platforms on the west side.
     for s,columns in ((-1,EAST_GUIDES),(1,WEST_GUIDES)):
+        y=-10.98 if s<0 else WEST_TRACK
         for x in columns:
-            p.box('portal-wall','limewash',x,s*12.08,40.5,1.04,1.26,81.)
-            y=s*10.98
+            p.box('portal-wall','limewash',x,y+s*1.10,40.5,1.04,1.26,81.)
             p.box('column','portal',x,y,41.5,.66,.68,65.)
             if p.detail:
                 for t in (-1,1):
                     p.box('column','truss',x+t*.306,y,41.5,.09,.91,65.)
                 for h in range(10,74,2):
-                    p.box('column','deck',x,s*11.43,h,.62,.51,.175)
+                    p.box('column','deck',x,y+s*.45,h,.62,.51,.175)
             p.box('column','alloy',x,y-s*.356,41.5,.202,.054,65.)
-        for i,h in enumerate(LEVELS):
+        heights=LEVELS if s<0 else WEST_LEVELS
+        for i,h in enumerate(heights):
             for x in columns:
-                p.box('winch','deck',x,s*10.31,h+.3,.85,.68,2.76)
-                p.box('winch','truss',x,s*9.88,h+.43,.692,.23,2.4)
+                p.box('winch','deck',x,y-s*.67,h+.3,.85,.68,2.76)
+                p.box('winch','truss',x,y-s*1.1,h+.43,.692,.23,2.4)
                 if p.detail:
                     for w in (h-.69,h+1.23):
-                        p.pin('winch','alloy',(x-.51,s*10.34,w),(x+.51,s*10.34,w),.189)
-                    p.pin('winch','cable',(x+.112,s*10.33,h+1.34),
-                          (x+.112,s*10.33,(LEVELS[i+1]-1.07) if i<5 else 73.),.023)
+                        p.pin('winch','alloy',(x-.51,y-s*.64,w),(x+.51,y-s*.64,w),.189)
+                    p.pin('winch','cable',(x+.112,y-s*.65,h+1.34),
+                          (x+.112,y-s*.65,(heights[i+1]-1.07) if i<5 else 73.),.023)
 
 
 def east_gallery(p):
@@ -143,7 +148,44 @@ def east_gallery(p):
                 p.box('landing','guard',x+s*.85,-11.12,z+.49,.065,.069,.98)
 
 
-def heads(p,h):
+def west_carriage(p,s,h):
+    # R07 §§9.2, 9.5 and 9.6. Each guide carriage serves one swivel.
+    # The carriage has a central opening and separate rear catwalk.
+    def at(x,y,z):
+        return s*x,y,h+z
+    rear=WEST_TRACK-.31
+    front=WEST+.46
+    for z in (-1.31,-.22):
+        for y in (front,rear):
+            p.beam('carriage','truss',at(8.,y,z),at(12.57,y,z),.231)
+        for x in (8.12,12.44):
+            p.beam('carriage','truss',at(x,front,z),at(x,rear,z),.227)
+    for x in (8.83,11.81):
+        p.box('carriage','portal',*at(x,rear-.72,-.21),.81,1.43,2.75)
+        p.beam('carriage','beam',at(x,front,-1.31),at(x,rear,-.22),.183)
+        for z in (-1.12,.77):
+            p.pin('carriage','gunmetal',at(x-.31,rear-.32,z),at(x+.31,rear-.32,z),.214)
+            if p.detail:
+                p.pin('carriage','alloy',at(x-.36,rear-.32,z),at(x+.36,rear-.32,z),.082)
+    p.box('carriage','walkgreen',*at(10.32,(rear+front)/2,-.092),4.55,rear-front,.184)
+    for x in (8.13,12.49):
+        p.rail('carriage',at(x,front,0),at(x,rear,0))
+    p.rail('carriage',at(9.18,front,0),at(12.43,front,0))
+    landing=(rear+27.23)*.5
+    span=27.23-rear
+    p.box('landing','truss',*at(10.32,landing,-.32),1.69,span,.48)
+    p.box('landing','walkgreen',*at(10.32,landing,-.064),1.75,span,.128)
+    for x in (9.48,11.16):
+        p.rail('landing',at(x,rear,0),at(x,27.17,0))
+    if p.detail:
+        p.rail('landing',at(9.52,rear+1.06,0),at(11.12,rear+1.06,0))
+        p.box('carriage','deck',*at(9.48,front+.72,.34),.65,1.22,.68)
+        for x in (9.35,9.61):
+            p.pin('carriage','steel',at(x,front+.4,.67),at(x,front+1.,.67),.118)
+            p.pin('carriage','cable',at(x,front+.4,.72),at(8.69,front+.7,1.22),.046)
+
+
+def heads(p,h,back):
     # Reconstructed east hinge beam with three barrels, drive and lights.
     p.box('base','truss',0,-8.79,h-.76,15.98,3.74,1.146)
     p.box('base','walkgreen',0,-8.98,h-.093,16.1,3.8,.186)
@@ -155,21 +197,21 @@ def heads(p,h):
         p.rail('base',(x,-9.87,h),(x,-7.12,h))
         p.pin('winch','crane',(x-.43,-8.39,h+.42),(x+.43,-8.39,h+.42),.317)
         p.box('winch','deck',x,-8.39,h+.112,1.05,.88,.214)
+    h=back
+    for s in (-1,1):
         # Large trunnions with top and bottom bearings for the west wings.
         x=s*PIVOT
-        p.box('swing','truss',x+s*2.77,9.57,h-.682,4.82,2.28,1.183)
-        p.box('swing','walkgreen',x+s*2.77,9.57,h-.081,4.84,2.31,.162)
-        p.box('swing','portal',x+s*.92,8.12,h+.784,.83,2.17,3.825)
+        west_carriage(p,s,h)
+        p.box('swing','portal',x+s*.92,WEST+1.74,h+.784,.83,2.17,3.825)
         p.pin('swing','steel',(x,WEST,h-1.22),(x,WEST,h+2.56),.152)
         for z in (h-1.27,h+2.34):
-            p.box('swing','beam',x+s*.36,WEST+.41,z,1.27,1.32,.263)
+            p.box('swing','beam',x+s*.36,WEST+.65,z,1.27,1.87,.263)
         p.pin('swing','guard',(x,WEST,h+2.46),(x,WEST,h+2.92),.338)
-        p.rail('swing',(x+s*5.16,8.4,h),(x+s*5.16,10.68,h))
         if p.detail:
             for t in (-1,1):
                 p.pin('winch','steel',(x+.3*s,WEST+t*.196,h+2.52),
-                      (x+s*1.32,9.42+t*.196,h+.72),.047)
-            p.box('winch','guard',x+s*1.31,9.42,h+.454,.64,.91,.867)
+                      (x+s*1.32,WEST+1.94+t*.196,h+.72),.047)
+            p.box('winch','guard',x+s*1.31,WEST+1.94,h+.454,.64,.91,.867)
 
 
 def white_leaf(p,index):
@@ -209,34 +251,86 @@ def white_leaf(p,index):
 
 
 def wing(p,s,index):
-    # Authored in stow, after a quarter turn about the vertical kingpin.
-    # Crop the inner end against the opposite swept half. The manual inserts
-    # and sliding gap covers described by R07 are omitted.
-    edge=2.53 if index<3 else 2.93
+    # In the deployed drawing X runs across a half-deck, Y back to the
+    # portal. Store it parked, parallel to the rails. A single rigid
+    # rotation in the solver returns it to the working position.
     def pt(x,y,z):
-        return s*(y-WEST),PIVOT-x,z
-    outline=[(.18,7.04),(.48,5.65),(1.16,3.81),(2.05,edge),
-             (5.79,edge),(6.5,1.99),(7.24,1.99)]
+        return s*(WEST-y),x-PIVOT,z
+    heel=WEST-.35
+    parked=index!=1
+    if parked:
+        # Shorter front edge on the stored sections. Only the moving
+        # pair carries the installed low-level booster insert here.
+        # A rounded recess around the vehicle, inboard of the girder.
+        # Derive a quadrant from a radius instead of sampling a silhouette.
+        nose=5.8 if index<3 else 5.46
+        r=1.89
+        outline=[(.18,9.39)]
+        segments=10 if p.detail else 5
+        for j in range(segments+1):
+            t=(pi*.5)*(j/segments)
+            outline.append((.22+r*sin(t),7.02+r*cos(t)))
+        outline.extend([(2.16,6.63),(5.7,nose),(7.24,nose)])
+    else:
+        nose=.54
+        outline=[(.18,7.04),(.48,5.65),(1.16,3.81),(2.05,3.32),
+                 (4.54,2.62),(5.79,2.53),(6.35,1.7),(6.54,nose),(7.24,nose)]
     for (x,y),(u,v) in zip(outline,outline[1:]):
-        pts=[pt(a,b,z) for z in (-.22,0.) for a,b in [(x,y),(u,v),(u,7.27),(x,7.27)]]
+        pts=[pt(a,b,z) for z in (-.22,0.) for a,b in [(x,y),(u,v),(u,heel),(x,heel)]]
         if s<0:pts=[pts[k] for k in (1,0,3,2,5,4,7,6)]
         p.add('swing','walkgreen',pts)
         p.beam('swing','portal',pt(x,y,-.22),pt(u,v,-.22),.132)
-        if p.detail:
-            p.beam('swing','beam',pt(u,v,-.24),pt(u,7.12,-.24),.14)
-    for h in (-.98,-.22):
-        p.beam('swing','truss',pt(.21,6.95,h),pt(7.32,6.95,h),.191)
-    p.beam('swing','truss',pt(7.27,6.95,-.96),pt(7.27,6.95,2.06),.237)
-    for h in (-.89,2.02):
-        p.beam('cleat','truss',pt(7.27,6.95,h),(0.,0.,h),.212)
-        p.pin('cleat','steel',(0.,0.,h-.108),(0.,0.,h+.108),.217)
-    p.beam('swing','portal',pt(.37,6.95,.064),pt(7.25,6.95,2.06),.134)
+        if p.detail and (not parked or u>=2.1):
+            p.beam('swing','beam',pt(u,v,-.24),pt(u,heel,-.24),.14)
+    for z in (-.98,-.22):
+        p.beam('swing','truss',pt(.21,heel,z),pt(7.32,heel,z),.191)
+    p.beam('swing','truss',pt(7.27,heel,-.96),pt(7.27,heel,2.06),.237)
+    for z in (-.89,2.02):
+        p.beam('cleat','truss',pt(7.27,heel,z),(0.,0.,z),.212)
+        p.pin('cleat','steel',(0.,0.,z-.108),(0.,0.,z+.108),.217)
     for i in range(6):
-        p.beam('swing','beam',pt(.21+i*1.18,6.95,-.95),pt(1.39+i*1.18,6.95,-.26),.108)
+        p.beam('swing','beam',pt(.21+i*1.18,heel,-.95),pt(1.39+i*1.18,heel,-.26),.108)
         if p.detail:
-            p.beam('swing','truss',pt(.21+i*1.18,6.95,-.26),pt(1.39+i*1.18,6.95,-.95),.088)
-    p.rail('swing',pt(7.19,2.01,0),pt(7.19,6.76,0))
-    p.rail('swing',pt(.51,7.13,0),pt(6.69,7.13,0))
+            p.beam('swing','truss',pt(.21+i*1.18,heel,-.26),pt(1.39+i*1.18,heel,-.95),.088)
+    # The upright lattice on the outside of the deck is visible across
+    # the near booster in G05. The rear bearing carries its top chord.
+    outer,inner=(7.23,5.71) if parked else (6.66,6.29)
+    def side(y,h,x=outer):
+        return pt(x,y,h)
+    # Fit the two leading lattice centres, retain a short transition to
+    # the trunnion. Do not stretch the end cells over the whole span.
+    start=7.25 if parked else nose+.17
+    pitch=1.70
+    count=int((heel-start)/pitch)-1
+    edges=[start+j*pitch for j in range(count+1)]
+    edges.extend([.5*(edges[-1]+heel),heel])
+    bottom,top=(-.18,2.04) if parked else (.06,2.)
+    for z in (bottom,top):
+        p.beam('swing','truss',side(start,z),side(heel,z),.21)
+    for j,a in enumerate(edges):
+        p.beam('swing','truss',side(a,bottom),side(a,top),.162)
+        if j==len(edges)-1:break
+        b=edges[j+1]
+        p.beam('swing','beam',side(a,bottom+.04),side(b,top-.04),.149)
+        p.beam('swing','beam',side(a,top-.04),side(b,bottom+.04),.133)
+        p.beam('swing','truss',side(a,top,inner),side(b,top,inner),.156)
+        p.beam('swing','truss',side(a,top,inner),side(a,top),.138)
+        if parked or p.detail:
+            p.beam('swing','beam',side(a,top,inner),side(b,top),.121)
+        if p.detail:
+            p.beam('swing','beam',side(a,top),side(b,top,inner),.114)
+            if b>outline[0][1]+.08:p.beam('swing','beam',pt(.25,b,-.24),pt(7.12,b,-.24),.14)
+    p.beam('swing','truss',side(heel,top,inner),side(heel,top),.156)
+    if parked:
+        p.beam('swing','truss',side(start,0.,inner),side(start,2.04,inner),.188)
+        p.beam('swing','beam',side(start,0.,inner),side(start,2.04),.174)
+        p.beam('swing','beam',side(start,2.04,inner),side(start,0.),.174)
+        p.rail('swing',pt(7.12,nose,0),pt(7.12,start,0))
+        p.rail('swing',pt(.34,15.5,0),pt(5.65,15.5,0))
+        p.rail('swing',pt(.34,13.83,0),pt(.34,15.5,0))
+    else:
+        p.rail('swing',pt(6.91,start,0),pt(6.91,heel-.19,0))
+    p.rail('swing',pt(.51,heel-.07,0),pt(6.69,heel-.07,0))
 
 
 def structure(detail):
@@ -245,11 +339,13 @@ def structure(detail):
     east_gallery(fixed)
     mobile={}
     for i,h in enumerate(LEVELS):
-        heads(fixed,h)
+        heads(fixed,h,WEST_LEVELS[i])
         for key,(x,y,_) in PINS.items():
             leaf=Forms(detail)
             if key=='AP2.E':white_leaf(leaf,i)
             else:wing(leaf,-1 if x<0 else 1,i)
             if i==1:mobile[key]=leaf
-            else:fixed.combine(leaf,lambda a,b,c:(a+x,b+y,c+h))
+            else:
+                z=h if key=='AP2.E' else WEST_LEVELS[i]
+                fixed.combine(leaf,lambda a,b,c:(a+x,b+y,c+z))
     return fixed,mobile

@@ -15,8 +15,10 @@ struct YardHoist {
         const double angle=.5*pi*u*u*u*(10.+u*(6.*u-15.));
         const auto hall=Quaternion::about(Z,rail::pose(0).yaw-data::rail_yaw);
         emit("AP2.E",Quaternion::about(hall.apply(X),-angle));
-        emit("AP2.A",Quaternion::about(Z,-angle));
-        emit("AP2.B",Quaternion::about(Z, angle));
+        // Long trusses park in opposite directions along the rails.
+        // Each turns towards the east from its own west-side guide.
+        emit("AP2.A",Quaternion::about(Z, angle));
+        emit("AP2.B",Quaternion::about(Z,-angle));
     }
 
     template<class Emit> static void place(const Yard& y,Emit emit) {

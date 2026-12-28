@@ -11,7 +11,7 @@ import numpy as np
 from yard_scene import ALIGNMENT, BASE, add, turn, rot
 from yard_platforms import verify
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'blender'))
-from approach import structure, PINS, LEVELS
+from approach import structure, PINS, LEVELS, WEST_LEVELS, WEST_TRACK
 from stack_frame import nearest
 from mission import connection, Flight, HZ
 
@@ -28,8 +28,10 @@ def array(forms):
 
 def sweep(moving):
     # Conservative bounds of the entire leaves in the transverse plane.
-    # A 0.25 degree grid bounds the unmeasured half-step below 17 mm for
-    # the longest reach. Endpoints include every vertex of every triangle.
+    # At 20.4 m radius the nearest half-step on this 0.10 degree grid
+    # is within 18 mm. Include every vertex of every triangle.
+    for z,(lo,hi) in zip(WEST_LEVELS,((11.5,23),(19,31),(27,38),(35,47),(47,59),(59,70))):
+        assert lo<=z<=hi
     nearest_seam=8.
     for key,forms in moving.items():
         sections=list(forms.triangles())
@@ -38,7 +40,8 @@ def sweep(moving):
         x,y,z=p.T
         u,v,w=PINS[key]
         assert 23.<w<27.
-        for a in np.linspace(0.,pi*.5,361):
+        assert np.hypot(x,y).max()<20.4
+        for a in np.linspace(0.,pi*.5,901):
             c,s=np.cos(a),np.sin(a)
             if key=='AP2.E':
                 e=v+c*y+s*z
@@ -49,16 +52,27 @@ def sweep(moving):
                 assert max(e[abs(x)<2.42])<-2.24
             else:
                 sign=1. if u>0. else -1.
-                e=v+s*sign*x+c*y
-                d=sign*(u+c*x-sign*s*y)
-                # The trunnion sleeve wraps the spindle on purpose. Its
-                # lateral limit is set by the inside of the fixed carriage.
-                trunnion=sign*(u+c*cleat[:,0]-sign*s*cleat[:,1])
-                assert trunnion.max()<7.90-.08 and trunnion.min()>6.93
+                e=v-s*sign*x+c*y
+                d=sign*(u+c*x+sign*s*y)
+                # The spindle sleeve stays under the bearing. The carriage
+                # sits behind the deployed section with its front chord
+                # at v+0.46 m.
+                trunnion=sign*(u+c*cleat[:,0]+sign*s*cleat[:,1])
+                back=v-s*sign*cleat[:,0]+c*cleat[:,1]
+                assert trunnion.max()<8.05 and trunnion.min()>6.93
+                assert back.max()<v+.46-.116-.08 and back.min()>v-.6
                 assert cleat[:,2].min()>-1.1385 and cleat[:,2].max()<2.2085
                 nearest_seam=min(nearest_seam,d.min())
-                assert d.min()>.05 and d.max()<7.69 and e.max()<15.
-                assert e.min()>1.86
+                # Keep the installed width and check both the parking
+                # volume and the entire arc against the gate and guides.
+                assert d.min()>.05 and d.max()<27.55 and e.max()<v-.06
+                if a==0:assert d.max()>27. and e.min()>12.
+                if a==pi*.5:assert d.max()<7.69
+                # The side girder now reaches the near shoulder. Keep
+                # the central strip clear, and explicitly check radial
+                # distance to the booster as the outboard end turns.
+                assert e.min()>.35 and np.all(e[d<6.1]>1.86)
+                assert np.hypot(d-3.92,e).min()>2.0
                 # Keep a separate bound for each facet of the oblique
                 # leading edge when near the liquid core.
                 if e.min()<2.24:
@@ -94,8 +108,12 @@ def envelope(fixed,mobile):
             anchors={round(k,2) for k in np.abs(col[:,0]) if abs(k)>5.}
             assert len(anchors)>=12
             for a in (-11.81,-8.83,-7.66,7.66,8.83,11.81):
-                end=col[np.abs(col[:,0]-a)<.36,1].mean()
-                assert end<0. if abs(a)==7.66 else end>0.
+                # Use the top cross-section, away from the support plates
+                # every two metres. Their triangles bias a full-height mean.
+                cap=col[(np.abs(col[:,0]-a)<.36)&(col[:,2]==74.),1]
+                mid=(cap.min()+cap.max())*.5
+                target=-10.98 if abs(a)==7.66 else WEST_TRACK
+                assert abs(mid-target)<.023,(a,mid,target)
 
 
 def obstacle(layers,t,a,b):

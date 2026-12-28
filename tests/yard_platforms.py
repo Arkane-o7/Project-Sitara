@@ -26,11 +26,12 @@ def verify(frames):
         assert len(poses)==len(y['platforms'])==3
         a=opening(y)*pi/2
         q=ALIGNMENT.hall
-        # Positive elevation when folded. The two trusses start pointing
-        # west, turn towards the vehicle and meet at the transverse plane.
+        # Positive elevation when folded. The long western trusses park
+        # parallel to the railway, one towards each end of the building.
+        # Their tips swing east (negative local Y) towards the stack.
         near(rot(poses['AP2.E'],(0,0,1)),turn(q,(0,sin(a),cos(a))),'fold')
         for key,sign in (('AP2.A',-1),('AP2.B',1)):
-            near(rot(poses[key],turn(q,(0,1,0))),turn(q,(-sign*sin(a),cos(a),0)),key)
+            near(rot(poses[key],turn(q,(sign,0,0))),turn(q,(sign*cos(a),-sin(a),0)),key)
         values.add(round(a,6))
         working+=1
     assert len(values)>=5

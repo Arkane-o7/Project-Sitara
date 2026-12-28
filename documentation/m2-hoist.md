@@ -30,7 +30,7 @@ node --experimental-strip-types web/test/ground-hoist.mjs artifacts/verify/yard-
 
 - `hoist-before.log` failed on the absent hoist. `hoist.log` then checked 55 working poses, 104 parked states, 880 endpoint pairs and signed winding over 16.410–51.570 m lengths.
 - `contact-bands.log` found raised mast rails reaching radius 0.48285 m through the first 0.460 m bore. The revised collar clears the eight rails and four shoes contact the bare cylinder. `tackle.log` found a minimum radial allowance of 4.792 mm Low and 6.685 mm High against the existing vehicle triangles after subtracting polygon sag. This is a section calculation on the recipe. Check the actual meshes again.
-- `lid-red.log` showed the old Upper end ray crossing the LC cover at radius 0.743 m. The separate aim and field for LC and CY clear both lids in the analytical check. `hoist-view.log` passed 2,355 projections. Full occlusion checks are pending.
+- `lid-red.log` showed the old Upper end ray crossing the LC cover at radius 0.743 m. The separate aim and field for LC and CY clear both lids in the analytical check. `hoist-view.log` passed 2,355 projections. See [the complete scene checks](m2-prepared.md#shared-geometry-and-sightlines).
 - The first pin comparison reversed the two ends. Sort by signed Y, then height. `pins-g05.log` gives maximum calibration errors of 12.05 to 6.66 px Low and 12.36 to 7.03 px High after rotating the frame. These four picks inform the fit. Keep the independent vehicle checks separate.
 - `crane-three.log` passed 111 active and 210 parked cases, including reverse and direct reset, using Three and the authored pivot list. The old pad correctly failed `crane-glb-old.log` for missing HOIST.FALL. Single-worker TypeScript and three native entry continuations passed.
 
@@ -38,7 +38,7 @@ node --experimental-strip-types web/test/ground-hoist.mjs artifacts/verify/yard-
 
 The nearest native approach to G05 is tick 8625, 1.371344 m above the seat. Both symmetric poses in the previous exports obscure all six trial rays to the two boosters and core. The first hits the outside wall. Its half-turn hits platform columns and winches. See `g05-corner-before.log`. Revisit [R07 §8.6.8](https://abcdocz.com/doc/828344/sdsc-shar-hps-pt-20-2014-15), the guide positions, service galleries and real platform cut-outs before making a registered render.
 
-After re-export, repeat the commands above for native and Wasm, then run these additional checks. The first is currently red. Preserve the structure in matched comparisons. Check both clients, report residual occlusions and follow [the ground camera protocol](m2-ground-optics.md). No asset or player gate has passed on these new exports.
+The [second comparison](m2-platforms.md#registered-comparison) now clears all four pins at the positive corner. The alternative pose is still occluded. Repeat the commands above for native and Wasm, then run these additional checks. Preserve the structure in matched comparisons. Check both clients and follow [the ground camera protocol](m2-ground-optics.md).
 
 ```sh
 python3 tools/stack_frame.py build/native/pilot build/assets artifacts/verify/g05-tackle.json --output artifacts/verify/g05-frame.json

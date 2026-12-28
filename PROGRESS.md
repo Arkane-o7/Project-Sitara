@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M2 · Longer western platform arms in the core lift
+
+Q03, Q06, Q10, Q33–36 and Q40. Rechecked R07 and R13. The repositioned guides and reversed swing leave all four pins and six stack directions clear at the positive G05 corner. In artifacts/verify, inspected ten g05-final Blender frames and hall-change.jpg. Withheld brace errors fell from 10.88% median to 2.14% High, still outside target. Run the registered comparison, then repeat CTest, tools/assets.py, tests/yard_scene.py and tools/web_data.py with both pilots. r4-ctest and r4-wtest passed 90 native and 86 Wasm tests. r4-sweep checked each GLB rotation, minimum lower bound 0.1981 m. r4-sight checked 471 centres per tier. The previous browser data failed r4-stale as intended. r4-ready passed the 35 regenerated inputs. This evidence does not verify new gameplay or photometry [Verification](documentation/m2-platforms.md#registered-comparison).
+
 ## 2026-12-28 · M2 · Flight reports, inspection and replay on the assembly build
 
 Q03, Q06, Q10, Q24, Q33–36, Q39 and Q40. Verified the Web-03b source tag at 48bc424. Two keyboard checks now exercise native range focus first and tab out before using flight shortcuts. Passed browser replay against Mac captures, mission control, failed inland escape, attitude, radio, transfer and recovery. Separated the escape propellant row from peak pressure in the Mac report. The regression saw eight lines before the correction and nine after, on both presets. [Verification](documentation/m2-prepared.md#inspection-branch-recovery-and-the-report).
