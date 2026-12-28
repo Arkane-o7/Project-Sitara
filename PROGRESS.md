@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M2 · Flight reports, inspection and replay on the assembly build
+
+Q03, Q06, Q10, Q24, Q33–36, Q39 and Q40. Verified the Web-03b source tag at 48bc424. Two keyboard checks now exercise native range focus first and tab out before using flight shortcuts. Passed browser replay against Mac captures, mission control, failed inland escape, attitude, radio, transfer and recovery. Separated the escape propellant row from peak pressure in the Mac report. The regression saw eight lines before the correction and nine after, on both presets. [Verification](documentation/m2-prepared.md#inspection-branch-recovery-and-the-report).
+
 ## 2026-12-28 · M2 · Web-03b plays assembly, rollout and loading
 
 Q02–06, Q10, Q19, Q24, Q33–36, Q39 and Q40. Native and Wasm matched through crew recovery at tick 5,781,828 with 441 events from ground work. All 90 native and 86 Wasm tests passed. Fixed a blocked High bay view, replay Home and small button targets. Extracted Web-03b passed startup, 12 ground routes across five layouts, recording transfer, playback, keyboard, gamepad samples and resumed walking. Six further browser routes passed through escape, recovery, phase starts, ingress, walking and checkpoints. Found and fixed a one-ULP difference after Mac replay. Repeated 92 observations and 70 camera poses per tier. A guard and foreground column still conflict with G05. [Verification](documentation/m2-prepared.md).

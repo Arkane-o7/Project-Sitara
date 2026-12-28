@@ -64,3 +64,39 @@ done
 Mac editor ground testing required two compile fixes. Qualifying the event report button removed an ambiguous name in a unity build. The display percentage now uses the integer width required by its format string. The first 92-point run completed but the comparison found a one-ULP difference after returning from replay. [Rounding just the eye transform in the engine](m2-ground-input.md) fixed the return. High and Low each passed all 92 observations, 70 views and 2,484 components. Selected frames 04, 23, 44, 49, 74 and 90 on both levels show matching text and camera framing. The truck is underlit, and the missing gallery detail is visible. See `artifacts/verify/03b-match.jpg`. This was offscreen Mac Development testing. The packaged Mac and Windows gates remain open.
 
 Repeated the browser command above with `escape return starts ingress walk checkpoints` and the native references in `artifacts/check-03`. The extracted game reproduced the on-hold escape, scheduled recovery, starts, hatch and belt sequence, walking and playback from the automatic checkpoints. See the `web03b-` logs for those six tests.
+
+## Inspection, branch recovery and the report
+
+The annotated source tag `playable-m2-pad-readiness-01` resolves on GitHub to `48bc424acb0a42a4f99f7be08525aa32bae1ecd8`. The first push used a colon after a zsh variable and failed locally. Pushed the explicit tag reference and verified the peeled ID. Both local ZIPs were byte identical. No builds or captures were published.
+
+### Actual player checks
+
+Run from the project working directory with the current desktop inputs. Use a test profile. These commands launch muted Mac editor processes, each with its own test library, then compare the extracted browser player to the corresponding desktop captures.
+
+```sh
+for check in replay files title escape
+do
+  python3 tools/desktop.py --mute --offscreen --${check}-test
+  python3 tools/desktop.py --mute --offscreen --${check}-test --low --size 1024x576
+done
+cd web
+export BASE=http://127.0.0.1:4187 UE=../artifacts/ue/offscreen
+for check in title systems radio attitude control rescue flight descent control-live
+do
+  ART=../artifacts/check-03b/$check node test/$check.mjs
+done
+REF=../artifacts/check-03/abort/native/flight.json ART=../artifacts/check-03b/inland node test/inland.mjs
+for check in study replay services continuity persistence handling
+do
+  ART=../artifacts/check-03b-recheck/$check node test/$check.mjs
+done
+```
+
+- Both desktop levels passed replay, suspended title navigation, escape, recovery, damaged and foreign recording rejection, held countdown and high arc restart. Escape covered 41 states and 119 events including all three transfers. See `artifacts/verify/b3-{replay,files,title,escape}-test*.log`, `03b-mac.jpg` and `artifacts/ue/offscreen`. This is still the editor path on one Mac.
+- All browser commands above passed. The ground team could resume its active poll after a real-time reload, hold the clock and return control. Four layouts reproduced the inland impact at tick 4801, retry, ignition and original branch. Both restore paths rejected corrupt and incompatible records and the long recording preserved 4,096 commands. Descent produced 20 frames per layout. Inspect `artifacts/verify/03b-flight.jpg` and `web03b-*.log`. The orbit shot into space is dark, the hatch is bright and the parachute overlap remains open.
+- Two older tests assumed game shortcuts would intercept keys in native range controls. In `web03b-study.log` the focused section plane ignored the filter key. In `web03b-replay.log` Page Down on the slider kept tick zero. Keep the focus guard. The tests now check the native behaviour, tab out, verify the new focus and apply all the original game checks. The High and Low booster section areas were 0.54272752 and 0.53993198 m² in the illustrated section model. Comparing the live branch, earlier events, inspection, failed branch and restored parent against UE passed on 16 views per desktop and 19 on mobile, including additional map layouts. See `web03b-recheck-{study,replay}.log`. Browser touch and controller tests use injected input.
+- The first `sight.mjs` invocation lacked stdin. Repeated the [guide commands](m2-guide.md) with `build/native/pilot` to feed it all 42 snapshots. The separate `node --experimental-strip-types test/hearing.mjs` run in `web` tested the DSP and propagation without audio output. See `b3-guide.log` and `web03b-hearing.log`.
+
+### Mac report correction after the tag
+
+Frames 40 and 47 in both file suites showed the escape propellant and peak telemetry overlapping. An image check of the inventory found eight separate text bands instead of nine in all four captures. See `artifacts/verify/b3-before-lines` and `b3-report-before.log`. Corrected the pitch of the seven rows from 23 to 20 canvas units without shrinking text. Ran `python3 tools/desktop.py --mute --build` and repeated both file suites above. Each image now has nine distinct bands with a minimum gap of five pixels on Low and six on High. All 48 library states passed in each run. See `b3-build-report.log`, `b3-report-files-test*.log`, `03b-report-pair.jpg` and `report47-fixed.png`. The new regression uses Pillow on the real frames. The Mac standalone package still predates this correction.

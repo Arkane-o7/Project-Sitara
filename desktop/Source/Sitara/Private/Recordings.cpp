@@ -498,7 +498,9 @@ void ASitaraHUD::DrawFiles(ASitaraMode& Mode) {
                 Text(407,YLine,Id,Blue);
                 Text(493,YLine,FString::Printf(TEXT("%.1f / %.1f kg"),
                     Part->GetNumberField(TEXT("propellant")),Initial),Paper,1.05);
-                YLine+=23;
+                // Reserve the eighth line for pressure and acceleration.
+                // The escape system is the seventh propellant entry.
+                YLine+=20;
             }
             Text(407,338,FString::Printf(TEXT("Peak   %.2f kPa    /    %.2f g"),
                 F->GetNumberField(TEXT("peakQ"))*.001,F->GetNumberField(TEXT("peakG"))),Blue);

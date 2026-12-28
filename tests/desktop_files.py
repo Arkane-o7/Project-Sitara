@@ -17,6 +17,30 @@ def prepare(folder):
     (folder/'9999-interrupted.pending').write_bytes(record[:-4])
 
 
+def check_rows(frame, parts):
+    """Count distinct, legible bands of ink in the rendered inventory."""
+    from PIL import Image
+    with Image.open(frame) as png:
+        w,h=png.size
+        scale=min(w/1140,h/680)
+        x,y=(w-760*scale)*.5,(h-482*scale)*.5
+        area=png.crop((round(x+399*scale),round(y+156*scale),
+                       round(x+731*scale),round(y+364*scale))).convert('RGB')
+    # Both label and value colours clear this threshold. Count them
+    # together so an overlap in either column closes the same gap.
+    rows=[]
+    for j in range(area.height):
+        ink=area.crop((0,j,area.width,j+1)).getextrema()[1][1]>110
+        if not ink:continue
+        if not rows or rows[-1][1]+1<j:rows.append([j,j])
+        else:rows[-1][1]=j
+    expected=sum(p['initial']>0 for p in parts)+2  # heading and peaks
+    print(frame.name, w,h,len(rows),'inventory lines incl. heading and peaks',rows)
+    assert len(rows)==expected, 'Propellant or peak row missing or overlapping'
+    assert min(b[0]-a[1]-1 for a,b in zip(rows,rows[1:]))>=max(1,int(2*scale))
+    assert min(b-a+1 for a,b in rows)>=int(6*scale)
+
+
 def check(folder, out):
     log = (out/'probe.log').read_text(errors='replace')
     assert 'SITARA recordings complete' in log and ': Error:' not in log
@@ -48,6 +72,7 @@ def check(folder, out):
     assert f[39]['altitude']>400000 and f[39]['perigee']<0 and f[39]['intersects']
     assert f[39]==f[40]==f[46]==f[47] and frames[39]['map'] and not frames[46]['map']
     assert frames[40]['page']==frames[47]['page']=='report'
+    for index in (40,47):check_rows(out/f'files-{index}.png',f[index]['parts'])
     assert 'Saved' in frames[43]['status']
     recordings = sorted(folder.glob('*.sitara'))
     assert len(recordings)==5

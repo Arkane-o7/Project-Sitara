@@ -106,6 +106,15 @@ try {
   }
   await seek(0)
   await capture('start',2)
+  if(!touch){
+    // Page Down on a focused range belongs to the native control. Tab
+    // away before driving the event shortcuts on this same timeline.
+    const focus=()=>page.evaluate(()=>document.activeElement.id)
+    assert.equal(await focus(),'playhead')
+    assert.equal((await key('PageDown')).state.tick,'0')
+    await key('Tab')
+    assert.equal(await focus(),'nextMark')
+  }
   for(let i=0;i<5;i++)touch?await click('#nextMark'):await key('PageDown')
   await capture('release',7)
   await page.selectOption('#camera','seat')

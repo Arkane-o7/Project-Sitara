@@ -21,7 +21,12 @@ try {
   const key=async k=>{await page.keyboard.press(k);await frame()}
   const click=async q=>{await page.locator(q).click({timeout:4000});await frame()}
   const choose=async id=>{
-    if(tag==='touch'){await page.selectOption('#component',id);await frame()}
+    if(tag==='touch'){
+      await page.focus('#component')
+      await page.selectOption('#component',id)
+      await key('Tab')
+      check.equal(await page.evaluate(()=>document.activeElement.id),'studyDetails')
+    }
     else await click('[data-study="'+id+'"]')
   }
   const shot=async id=>{
@@ -59,6 +64,14 @@ try {
   check.equal(top.offset,12.875)
   check.ok(Math.abs(top.area-(tag==='gpu'?.54272752:.53993199))<1e-6)
   await shot('motor')
+  // Native editors own the keyboard while focused. Test that the same
+  // letters are ignored here, then tab to the views and use them again.
+  check.equal(await page.evaluate(()=>document.activeElement.id),'adjust')
+  await key('f')
+  await key('g')
+  check.deepEqual((await read()).study,top)
+  await key('Shift+Tab')
+  check.equal(await page.evaluate(()=>document.activeElement.dataset.visual),'5')
   await key('f')
   await key('g')
   await shot('wall')

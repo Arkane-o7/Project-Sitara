@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed the overlap between escape propellant and peak readings on Mac. Tested the inspection and replay shortcuts after leaving sliders. [Review](documentation/m2-prepared.md#inspection-branch-recovery-and-the-report).
+
 - Added a playable assembly-to-pad route to the offline rehearsal. Corrected High bay framing, Home in replay, touch target sizes and validation of ground starts and registered terrain. Restored identical eye coordinates after replay in the Mac player. [Review](documentation/m2-prepared.md).
 
 - Guarded all 44 browser suites with the same local quiet timer and muted their unattended output. [Review](documentation/browser-week.md#unattended-browser-checks).
