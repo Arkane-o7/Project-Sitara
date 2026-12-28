@@ -1,0 +1,98 @@
+"""Check the handoff and extraction guards using tiny local files. No browser or bundle."""
+from pathlib import Path
+import json
+import struct
+import sys
+from tempfile import TemporaryDirectory
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
+from serve_web import verify_site, digest
+from web_inputs import check_data, FILES, MOVING, check_site, write_index
+
+
+def reject(call, match):
+    try:
+        call()
+    except ValueError as error:
+        assert match in str(error), str(error)
+        return
+    raise AssertionError('Not rejected: '+match)
+
+
+def fixture(folder):
+    for name in FILES:
+        (folder/name).write_bytes(name.encode())
+    (folder/'site.json').write_text(json.dumps(dict(crs=32644,spacing=250,edge=[2]*81)))
+    (folder/'T_Grove.png').write_bytes(b'\x89PNG\r\n\x1a\n'+b'\0'*8+struct.pack('>II',1024,512))
+    for k,suffix in enumerate(('','-low')):
+        (folder/('shar'+suffix+'.bin')).write_bytes(struct.pack('<4sIII',b'SDEM',1,2,2)+b'\0'*80)
+        data=bytearray(struct.pack('<4sIII',b'SFOR',1,3-k,28))
+        for i in range(3-k):
+            data+=struct.pack('<6f4B',i,0,1,4,7,0,0,0,0,2)
+        (folder/('stands'+suffix+'.bin')).write_bytes(data)
+
+
+def verify():
+    assert len(FILES)==35 and len(MOVING)==13
+    with TemporaryDirectory() as folder:
+        root=Path(folder)
+        site=root/'site'
+        site.mkdir()
+        fixture(site)
+        check_data(site)
+        assert check_site(site)==(3,2)
+        path=site/'stands-low.bin'
+        low=path.read_bytes()
+        path.write_bytes(low[:-1])
+        reject(lambda:check_site(site),'Invalid canopy')
+        path.write_bytes(low[:-1]+b'\x03')
+        reject(lambda:check_site(site),'Low canopy')
+        path.write_bytes(low)
+        sky=site/'T_Grove.png'
+        atlas=sky.read_bytes()
+        sky.write_bytes(b'not a texture')
+        reject(lambda:check_site(site),'atlas')
+        sky.write_bytes(atlas)
+        (site/'shar-low.bin').write_bytes(b'SDEM')
+        reject(lambda:check_site(site),'terrain')
+        fixture(site)
+        (site/'pilot.wasm').unlink()
+        reject(lambda:check_data(site),'pilot.wasm')
+        (site/'pilot.wasm').write_bytes(b'pilot.wasm')
+        (site/'old.js').write_text('obsolete')
+        reject(lambda:check_data(site),'old.js')
+        (site/'old.js').unlink()
+        stamps={p.name:digest(p) for p in site.iterdir()}
+        for name in ['flight.html','index.html']:(site/name).write_text(name)
+        (site/'assets').mkdir()
+        script=site/'assets/client.js'
+        script.write_text('entry')
+        folder_model='a'*64
+        build=lambda:write_index(site,folder_model,stamps)
+        path.write_bytes(low[:-3])
+        reject(build,'stands-low.bin')
+        path.write_bytes(low)
+        build()
+        verify=lambda:verify_site(root)
+        assert verify()==(folder_model,38)
+        (site/'.DS_Store').write_bytes(b'unrelated')
+        assert verify()==(folder_model,38)
+        script.write_text('other')
+        reject(verify,'assets/client.js')
+        script.unlink()
+        reject(verify,'assets/client.js')
+        script.write_text('entry')
+        manifest=root/'build-info.json'
+        data=json.loads(manifest.read_text())
+        del data['site']['pilot.wasm']
+        manifest.write_text(json.dumps(data))
+        reject(verify,'incomplete')
+        manifest.write_text('[]')
+        reject(verify,'incomplete')
+        manifest.unlink()
+        reject(verify,'build-info.json')
+    print('35 input names, terrain and canopy, mid-build change, missing, modified and incomplete extraction checks passed.')
+
+
+if __name__=='__main__':
+    verify()

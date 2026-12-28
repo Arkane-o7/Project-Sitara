@@ -31,8 +31,11 @@ Follow [browser preparation](../README.md#fly-in-the-browser) first. Refresh the
 ```sh
 python3 tools/quiet.py
 python3 tools/storage.py --extra-gb 0.7 --destination artifacts
+python3 tests/browser_package.py
+python3 tools/web_inputs.py
 python3 tools/package_web.py Sitara-Web-03
 unzip -q artifacts/package/Sitara-Web-03.zip -d artifacts/check-03
+python3 artifacts/check-03/Sitara-Web-03/serve_web.py --verify-only
 python3 artifacts/check-03/Sitara-Web-03/serve_web.py --no-open
 ```
 
@@ -51,3 +54,15 @@ ART=$D/return FLIGHT=$D/flight/native node test/return.mjs
 For the new ground branch, also run the [flight file transfer](m2-flight-files.md) and [preparation](m2-ground-input.md) checks after extracting. Web-02 remains available separately.
 
 Inspect the images. The start check uses ordinary time and blocks off-site requests. The long flight checks advance the real simulation clock under test control. Touch layouts in headless Chrome cannot establish real phone performance.
+
+## Input and extraction checks · 28 December
+
+These checks apply to the next package. Web-02 still uses its original launcher. The previous package source checked the filenames and nonzero sizes. The older pad staging directory met all 35 conditions with no assembly crane, access decks or compatible effects. Reproduced with `artifacts/verify/inputs-before.log`.
+
+The [package input check](../tools/web_inputs.py) compares copied bytes, the two export manifests, mesh names in both detail levels, the reference scenario and the Sriharikota data. It runs a [short flight comparison](../web/test/bundle.mjs) through the actual staged Emscripten module and native pilot. This includes issuing ground orders, a hoist motion, a hold and restoring the saved input stream. It checks the presence and sizes of the corresponding effects interfaces. A mixer export check plays no sound.
+
+The package tool also checks the assembled site against those original bytes after Vite finishes. It writes a local `build-info.json` with the model and a hash per site file. The launcher compares the extracted site with that list before serving anything. It reports the first affected name. The index detects incomplete and mixed extractions. It does not authenticate the publisher or certify that the visual result is correct. Keep that file next to the launcher.
+
+- `python3 tools/web_inputs.py` correctly rejected the old stage in `artifacts/verify/inputs-stale.log`. Found an eight-entry pilot, missing acoustic and lighting interfaces, outdated credits and 13 absent assembly pivots. The section and mixer interfaces, registered terrain headers, atlas dimensions and all 6,915 Low stand locations, heights and variants within 15,889 High entries passed. Independent native pilot samples in `bundle-current.log` have 33 transport poses, three platforms, six hoist poses and three optics at tick 8625. The old module comparison failed before the matching half of the test.
+- `python3 tests/browser_package.py` passed isolated small-file checks for absent and unexpected input, a truncated terrain grid, canopy mismatch, replacement between input and bundle, missing or changed script and incomplete index. The first run lacked the checker. Evidence is in `browser-proof-first.log` and `browser-proof.log`. No packages or browser launches during quiet hours.
+- Remains open until both pilots and GLB tiers are rebuilt, every source check passes, the package is freshly extracted, `--verify-only` works there and the extracted game is exercised. The release matrix still needs hardware and performance measurements.

@@ -1,0 +1,84 @@
+// Check the modules which will actually ship. No browser, GPU or sound device.
+import {execFileSync} from 'node:child_process'
+import {readFileSync} from 'node:fs'
+import {join,resolve} from 'node:path'
+import {pathToFileURL} from 'node:url'
+import {isDeepStrictEqual} from 'node:util'
+import {client} from '../src/wasm-client.mjs'
+
+const [root,executable,model]=process.argv.slice(2)
+const path=name=>resolve(root,name)
+const open=async name=>(await import(pathToFileURL(path(name)).href)).default()
+let errors=0
+async function check(area,audit){
+  try{console.log(area,await audit())}
+  catch(e){console.error(area,e.message);errors++}
+}
+function requireThat(ok,message){if(!ok)throw Error(message)}
+function functions(lib,names){
+  const absent=names.filter(name=>typeof lib[name]!=='function')
+  requireThat(!absent.length,'Rebuild missing functions '+absent.join(', '))
+}
+
+await check('Pilot',async()=>{
+  const commands=['starts','protect cmd 0 1 1 3 49 0','protect cmd 0 2 3 3 49 4',
+    'protect advance 8625 0','protect cmd 8625 3 3 3 49 3','save']
+  const run=execFileSync(executable,[],{encoding:'utf8',input:commands.join('\n')+'\n',maxBuffer:2*1024*1024})
+  const native=run.trim().split('\n').map(s=>JSON.parse(s))
+  const core=client(await open('pilot.mjs'))
+  try{
+    const replies=commands.map(command=>JSON.parse(core.send(command)))
+    const [cards,start,release,lift,hold,record]=replies
+    requireThat(cards.state.model===model,'Scenario inputs differ from the prepared model')
+    requireThat(cards.starts.length===11 && cards.starts.slice(-3).every(c=>c.ground),
+      'Expected eight flights and three ground starts')
+    requireThat(start.checkpoints?.[0]?.work==='Second booster' &&
+      release.checkpoints?.[0]?.before==='assembly','Pre-start work order is missing')
+    const y=lift.state.yard
+    requireThat(y.live && y.step===2 && y.poses.length===33 && y.hoist.length===6 &&
+      y.platforms.length===3 && y.views.length===3,'Missing carrier, crane, access decks or inspection poses')
+    const assembly=JSON.parse(readFileSync(path('assembly.json'),'utf8'))
+    const ids=new Set(assembly.parts.map(p=>p.id))
+    const absent=[...y.poses,...y.hoist,...y.platforms].map(p=>p.id).filter(id=>!ids.has(id))
+    requireThat(!absent.length,'Assembly has no pivot for '+absent.join(', '))
+    requireThat(hold.state.yard.stopped && hold.checkpoints[0].work==='Liquid core held' &&
+      hold.checkpoints[0].record===record.save,'Interrupted lift was not preserved')
+    for(const [i,reply] of replies.entries()){
+      requireThat(reply.result===0 && isDeepStrictEqual(reply,native[i]),
+        'Disagreement with the native pilot at '+commands[i])
+    }
+    const restart=JSON.parse(core.send('restore '+record.save))
+    requireThat(restart.result===0 && isDeepStrictEqual(restart.state,hold.state) &&
+      isDeepStrictEqual(restart.events,replies.flatMap(row=>row.events)),'Restart mismatch')
+    return model.slice(0,12)+' native and Wasm agree through the hold, events and restore'
+  }finally{core.close()}
+})
+await check('Effects',async()=>{
+  const lib=await open('effects.mjs')
+  functions(lib,['_si_plume_input_size','_si_listen_history','_si_ear_vent','_si_plume_new',
+    '_si_ocean_render','_si_hall_count','_si_hall_lights','_si_hall_cover','_si_hall_fade',
+    '_si_hall_stride','_si_pad_fill'])
+  requireThat(lib._si_plume_input_size()===1526,'Update the vent trail layout')
+  requireThat(lib._si_hall_stride()===10 && lib._si_hall_count(0)===9 && lib._si_hall_count(1)===4,
+    'Wrong assembly lighting table')
+  for(const low of [0,1]){
+    const index=lib._si_hall_lights(low)/8
+    const values=lib.HEAPF64.subarray(index,index+lib._si_hall_count(low)*10)
+    requireThat(index>0 && values.length===lib._si_hall_count(low)*10 &&
+      values.every((x,i)=>Number.isFinite(x)&&(i%10!==6||x>0)),'Invalid beam table')
+  }
+  return '1526 inputs, receiver, sea, pad, nine High and four Low beam sources'
+})
+await check('Section',async()=>{
+  const section=await open('section.mjs')
+  functions(section,['_si_slice_new','_si_slice_input','_si_slice_prepare','_si_slice_apply','_si_slice_output','_si_slice_free'])
+  return 'section module ready'
+})
+await check('Mixer',()=>{
+  const wasm=new WebAssembly.Module(readFileSync(join(root,'mixer.wasm')))
+  const names=new Set(WebAssembly.Module.exports(wasm).map(i=>i.name))
+  for(const name of ['si_synth_new','si_synth_free','si_synth_buffer','si_synth_output','si_synth_pose','si_synth_render'])
+    requireThat(names.has(name),'Missing mixer export '+name)
+  return 'six mixer entry points present'
+})
+if(errors)process.exitCode=1

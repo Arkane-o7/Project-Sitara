@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Before bundling, load the selected WebAssembly modules and compare an assembly hold against native. The next local launcher will name incomplete or changed site files before opening a browser. [Review](documentation/browser-week.md#input-and-extraction-checks--28-december).
+
 - Download a flight without replacing the manual save, inspect a local recording and retain earlier model copies. Flight files remain reachable without a saved browser session. [Review](documentation/m2-flight-files.md).
 
 - Integrated the local browser launchers with the pad work. Web-02 remains the tested download until the rebuilt clients pass their mission checks. [Review](documentation/browser-week.md).

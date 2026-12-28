@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M2 · Reject mixed browser builds
+
+Q03, Q04, Q09, Q24, Q33, Q34, Q39 and Q40. The previous 35 filenames passed with obsolete modules. The new checker identifies the outdated pilot, missing effects, credits and 13 assembly parts. Registered High and Low stand layers agree. Isolated tests rejected interrupted and mixed copies. The full positive path awaits new exports, rebuilt modules, extraction and gameplay. [Verification](documentation/browser-week.md#input-and-extraction-checks--28-december).
+
 ## 2026-12-28 · M2 · Portable browser flight recordings
 
 Q03, Q04, Q24, Q33–37, Q39 and Q40. Added a local file picker, download controls and a view of earlier model recordings. The new reader preserved 12 ground and legacy recordings byte for byte. The native and previous WebAssembly pilots restored the held lift and transporter brake. Malformed data, damaged checksums, archival collision and write failure checks passed. Browser and desktop file interactions remain open. [Verification](documentation/m2-flight-files.md).
