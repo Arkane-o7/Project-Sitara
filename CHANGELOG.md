@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- First Pad has a separate measured approach and camera comparison for C56 and C60. The dated image checks protect against fitting a route on bare dunes [Review](research/first-pad.md#comparing-the-two-aerial-views).
+
 - Web-04 runs the revised hall, checks three preparation starts and eight later phases and preserves 03b. Its offline extraction and the updated Mac ground tour passed [Review](documentation/m2-prepared.md#web-04--long-western-arms).
 
 - The west work platforms now park along the railway and expose the core lifting points. Both presets check the actual export through the swing. Staging rejects a pilot or platform from the older mechanism [Review](documentation/m2-platforms.md#registered-comparison).

@@ -1,5 +1,6 @@
 """Fetch only the selected pinned Sentinel-2 blocks used by the local site recipe."""
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from pathlib import Path
 import argparse
 import hashlib
@@ -36,30 +37,31 @@ SCENES = {
 }
 
 
+def fetch_block(request, *, cache, scenes=SCENES):
+    date, (number, start, length, expected) = request
+    output = cache / f"{date}-{number}.raw"
+    target = output if output.is_file() else output.with_suffix(".partial")
+    if target != output:
+        url = BASE + scenes[date][0] + "/TCI.tif"
+        subprocess.run(["curl", "-fsSL", "--proto", "=https", "--max-time", "800",
+                        "--retry", "2", "--max-filesize", str(length), "--range",
+                        f"{start}-{start+length-1}", url, "-o", str(target)], check=True)
+    if target.stat().st_size != length or hashlib.sha256(target.read_bytes()).hexdigest() != expected:
+        raise ValueError(f"Unexpected {target.name}. Review the scene before using it.")
+    if target != output:
+        target.replace(output)
+
+
 def prepare(folder, compare=False, cache=ROOT/"research/local/site"):
     check_space(folder, extra=50_000_000)
     check_space(cache, extra=40_000_000)
     folder.mkdir(exist_ok=True, parents=True)
     cache.mkdir(exist_ok=True, parents=True)
 
-    def fetch(request):
-        date, (number, start, length, expected) = request
-        output = cache / f"{date}-{number}.raw"
-        target = output if output.is_file() else output.with_suffix(".partial")
-        if target != output:
-            url = BASE + SCENES[date][0] + "/TCI.tif"
-            subprocess.run(["curl", "-fsSL", "--proto", "=https", "--max-time", "800",
-                            "--retry", "2", "--max-filesize", str(length), "--range",
-                            f"{start}-{start+length-1}", url, "-o", str(target)], check=True)
-        if target.stat().st_size != length or hashlib.sha256(target.read_bytes()).hexdigest() != expected:
-            raise ValueError(f"Unexpected {target.name}. Review the scene before using it.")
-        if target != output:
-            target.replace(output)
-
     jobs = [(date, block) for date, (_, blocks) in SCENES.items()
             if date != "20251215" or compare for block in blocks]
     with ThreadPoolExecutor(max_workers=3) as workers:
-        list(workers.map(fetch, jobs))
+        list(workers.map(partial(fetch_block,cache=cache), jobs))
     subprocess.run(["node", ROOT/"tools/site_raster.mjs", cache, folder,
                     "compare" if compare else "prepare"], check=True)
     from terrain import generate

@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M3 · First Pad approach and separate hall cameras
+
+Q03, Q06, Q10, Q34–36 and Q40. Five satellite dates, two different campaigns, a film and technical documents F09–F16 added. Reproduced a false fit before construction in flp-archive-red.log. The new whole-corridor check rejects that date and three synthetic controls. 2019, 2023, 2025 and 2026 fit radii from 261.9 to 266.9 m. Held ground residuals reached 5.84 px in C56 P10 and 6.58 px in C60 image 6. The door seams and roofline study remains provisional. See flp-history, flp-photos and flp-pose-final in artifacts/verify. Repeated tools/site_data.py --compare --output build/flp-compare. Both terrain and stand binaries and site.json matched Web-04 byte for byte. First grade, quiet hours and kit passed. No new flight hardware, terrain or buildings at this checkpoint [Verification](research/first-pad.md#comparing-the-two-aerial-views).
+
 ## 2026-12-28 · M2 · Web-04 and the matching Mac ground tour
 
 Q03, Q06, Q10, Q33–36 and Q40. Two extractions checked the 48 indexed files. The full native and Wasm missions recovered at tick 5146158, the escape at 93714. All 12 extracted Chrome suites passed, including the scheduled return and manual file checks. Both Mac editor presets passed 92 observations. See the launch commands, comparison frames and logs in the linked record. Web-04 on port 4188 uses separate storage. Windows, an updated Mac package and physical low-end hardware remain open [Verification](documentation/m2-prepared.md#web-04--long-western-arms).

@@ -2302,5 +2302,77 @@
     "supports": "Confirms published FLP coordinates and the approximately 3200 t mobile enclosure.",
     "limit": "Shared programme information. No separate survey or build date for current equipment.",
     "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F09",
+    "publisher": "ISRO",
+    "title": "PSLV-C56 / DS-SAR, July 2023, P7–P10 and night aerials",
+    "url": "https://www.isro.gov.in/PSLVC56_gallery.html",
+    "supports": "Two-stage transfer. PIF opening, stair, mobile enclosure, duct, three tall masts and the curved approach. P10 gives one camera.",
+    "limit": "Campaign photography. No metric calibration supplied. Night views show a separate state.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F10",
+    "publisher": "ISRO",
+    "title": "PSLV-C60 transfer film, 21 December 2024",
+    "url": "https://www.isro.gov.in/mission_spadex_pslvc60_vehicle_movement_video.html",
+    "supports": "PIF to MST, including travel direction and relative tower colours at frame 636.",
+    "limit": "Edited presentation. Frame times cannot establish transporter speed.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F11",
+    "publisher": "ISRO",
+    "title": "PSLV-C60 / SpaDeX gallery, December 2024",
+    "url": "https://www.isro.gov.in/mission_spadex_Gallery.html",
+    "supports": "Images 1–2 and 14 show the MST. Images 5–9 show the turn, 12 and 16 the PIF. Image 6 provides another aerial pose.",
+    "limit": "A different transfer and configuration to C56. No EXIF calibration assumed.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F12",
+    "publisher": "Copernicus via Element 84",
+    "title": "Sentinel-2 L2A 44PMA, 10 February 2017",
+    "url": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A_44PMA_20170210_0_L2A",
+    "supports": "Older diagonal and negative control for the southern transfer corridor.",
+    "limit": "10 m TCI. Cannot establish rail gauge, component commissioning or pad occupancy.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F13",
+    "publisher": "Copernicus via Element 84",
+    "title": "Sentinel-2 L2A 44PMA, 22 December 2019",
+    "url": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_44PMA_20191222_0_L2A",
+    "supports": "Bright approaches and broad curve visible during the earlier site works.",
+    "limit": "10 m TCI. Cannot establish rail gauge, component commissioning or pad occupancy.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F14",
+    "publisher": "Copernicus via Element 84",
+    "title": "Sentinel-2 L2A 44PMA, 20 April 2023",
+    "url": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A_44PMA_20230420_0_L2A",
+    "supports": "Independent check of the bend and PIF candidate around C55.",
+    "limit": "10 m TCI. Cannot establish rail gauge, component commissioning or pad occupancy.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F15",
+    "publisher": "SDSC SHAR via tender archive",
+    "title": "PIF-HSD-001/2018, issue P0, PDF pp. 81, 86–88 and 107",
+    "url": "https://ofbcipher.s3.amazonaws.com/tendersDataFiles/eprocure.gov.in/2018_SDSC_343324_1/Tendernotice_1.pdf#page=88",
+    "supports": "Seven front door pairs and one rear at PIF. Clearances, leaf spans, individual heights and references to the GA sheets.",
+    "limit": "Indexed bid specification. Direct retrieval gave HTTP 403. No as-built drawings or circulation rights established.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F16",
+    "publisher": "Department of Space",
+    "title": "Annual report 2024–25, printed p. 98, PDF p. 99",
+    "url": "https://www.isro.gov.in/media_isro/pdf/AnnualReport/Annual_Report_2024_25_Eng.pdf#page=99",
+    "supports": "PIF, pedestal, bogies, rail track, hauler, refurbishment and four-stage integration. C60 used the complex.",
+    "limit": "Indexed scope only. No gauge, speed, curve or inclination.",
+    "reviewed": "2026-12-28"
   }
 ]

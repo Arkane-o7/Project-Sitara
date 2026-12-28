@@ -39,13 +39,13 @@ def ground(folder,tier,ref):
         return sample((ref['u']+.1*grid_e)/2048,(ref['v']-.1*grid_n)/2048)
     return level
 
-def scene(date,ref,folder=ROOT/'research/local/site'):
+def scene(date,ref,folder=ROOT/'research/local/site',scenes=SCENES):
     # Column one, rows seven and eight of the Sentinel true-colour COG.
     # Keep only the 2000 m area around G19. Deflate + horizontal predictor.
     parts=[]
     for number,rows in [(78,slice(900,1024)),(89,slice(0,76))]:
         blob=(Path(folder)/f'{date}-{number}.raw').read_bytes()
-        digest=next(k[-1] for k in SCENES[date][1] if k[0]==number)
+        digest=next(k[-1] for k in scenes[date][1] if k[0]==number)
         if hashlib.sha256(blob).hexdigest()!=digest:
             raise ValueError('Changed FLP scene')
         raw=np.frombuffer(zlib.decompress(blob),dtype=np.uint8).reshape(1024,1024,3)
