@@ -37,3 +37,11 @@
  #roomTools{bottom:5px}
  #desk #openRoom{min-height:44px}
 }
+
+#desk #callRoute,#desk #callSend{min-height:44px}
+#desk #callSend:enabled{background:#ffc17c;color:#09182a;font-weight:650}
+#desk #callRoute{min-width:0}
+@media(max-height:500px),(max-width:620px){
+ #desk #decisions:has(#callSend:not([hidden])){display:flex;min-width:0;gap:5px}
+ #desk #callRoute,#desk #callSend{min-width:0;padding-inline:6px;font-size:13px}
+}

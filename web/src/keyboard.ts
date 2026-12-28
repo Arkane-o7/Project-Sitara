@@ -9,8 +9,8 @@ const definitions={
   use:['f','First Pad · lift or board · freeze graph · flip cut'],
   walk:['v','Walk · exterior view · orbit data'],
   cover:['o','Access covers'],
-  belt:['b','Restraint'],
-  seat:['q','Seat · trim down · layer · next track'],
+  belt:['b','Restraint · control room'],
+  seat:['q','Seat · trim down · layer · next track or uplink'],
   cabin:['x','Cockpit or exterior · section axis'],
   window:['z','Window · channel · acknowledge'],
   hold:['h','Hold or release'],
@@ -115,6 +115,15 @@ export function hint(text:string,p=profile){
 export function shortcutList(list:string,p=profile){
   return list.split(/\s+/).map(key=>key.length!==1||!letters.has(key.toLowerCase())
     ?key:p.letters?assigned(key,p):'').filter(Boolean).join(' ')
+}
+
+// Keep a disabled duty out of the announced shortcuts. Use the original
+// letter order so a rebind of one station cannot cascade into another.
+export function stationShortcuts(job:HTMLSelectElement){
+  const list=(job.dataset.keys??'').split(' ').filter((_,i)=>!job.options[i]?.disabled)
+  const next=shortcutList(list.join(' '))
+  if(next&&(job.getAttribute('aria-keyshortcuts')!==next))job.setAttribute('aria-keyshortcuts',next)
+  if(!next)job.removeAttribute('aria-keyshortcuts')
 }
 
 export function instruction(phase:string,source:string,p=profile){

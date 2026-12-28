@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {elapsed,stationName} from './contact'
 import {tracks} from './dynamics'
 import {time,label,stations} from './telemetry'
 import {low} from './platform'
@@ -11,7 +12,7 @@ export function instruments(){
   const plate=document.createElement('canvas')
   const scale=low?.625:1
   plate.width=1536*scale
-  plate.height=1152*scale
+  plate.height=1440*scale
   const ctx=plate.getContext('2d',{alpha:false})!
   const map=new T.CanvasTexture(plate)
   map.colorSpace=T.SRGBColorSpace
@@ -20,8 +21,9 @@ export function instruments(){
   let receipt:ReturnType<typeof record>|null=null
   function record(f:Snapshot){
     const r=f.range,p=r.packet
-    const t=r.tracking
-    return {body:t.body,trackTick:t.sample?.tick??null,distance:t.sample?.offset?.distance??null,hold:f.hold,weatherVeto:r.weatherVeto,flashes:p?.flashes??null,wind:p?.wind??null,veto:r.veto,crewVeto:r.crewVeto,airPa:p?.airPa??null,alarms:p?.alarms??null,tick:p?.tick??null,belts:p?.belts??null,link:r.contact,
+    const t=r.tracking,n=f.network
+    return {netStage:n.stage,receiver:n.station,netTick:n.latest?.tick??null,
+      replyTick:n.report?.tick??null,replyPa:n.report?.airPa??null,body:t.body,trackTick:t.sample?.tick??null,distance:t.sample?.offset?.distance??null,hold:f.hold,weatherVeto:r.weatherVeto,flashes:p?.flashes??null,wind:p?.wind??null,veto:r.veto,crewVeto:r.crewVeto,airPa:p?.airPa??null,alarms:p?.alarms??null,tick:p?.tick??null,belts:p?.belts??null,link:r.contact,
       stale:!r.fresh,approved:r.approved,checks:p?.checks??null,met:time(f.met),
       utc:new Date((f.epoch+f.world)*1000).toISOString().slice(11,19)}
   }
@@ -34,13 +36,15 @@ export function instruments(){
     ctx.textAlign=right?'right':'left'
     ctx.fillText(t,x,y,max)
   }
+  const align=(i:number)=>ctx.setTransform(scale,0,0,scale,384*scale*(i%4),288*scale*Math.floor(i/4))
   function cell(i:number){
-    ctx.setTransform(scale,0,0,scale,384*scale*(i%4),288*scale*Math.floor(i/4))
+    align(i)
     rect(0,0,384,288,'#091426')
   }
   function draw(f:Snapshot){
     const r=f.range,p=r.packet, data=record(f)
-    const sig=[data.tick,data.trackTick,data.body,r.tracking.fresh,data.met,data.utc,r.fresh,r.round,r.approved,r.answered,r.active,r.veto,r.crewVeto,r.weatherVeto,r.contact,r.optical.state,f.hold,f.phase,f.sequence,f.run,f.branch,r.notices[0]?.tick].join('/')
+    const n=f.network
+    const sig=[data.netStage,data.receiver,data.netTick,data.replyTick,n.active,n.fresh,n.missed,n.planned,n.route,data.tick,data.trackTick,data.body,r.tracking.fresh,data.met,data.utc,r.fresh,r.round,r.approved,r.answered,r.active,r.veto,r.crewVeto,r.weatherVeto,r.contact,r.optical.state,f.hold,f.phase,f.sequence,f.run,f.branch,r.notices[0]?.tick].join('/')
     if(sig===key)return
     key=sig
     receipt=data
@@ -164,6 +168,36 @@ export function instruments(){
     row(2,'ALT km',amount(fix?fix.altitude/1000:undefined,2))
     row(3,'SPEED m/s',amount(fix?.speed))
     row(4,'REPORT',!track.flag?'—':track.flag.ack?'ACK':'OPEN',track.flag?.ack===null?amber:blue)
+    // Ground has only delivered samples. A new carrier can precede the
+    // first complete frame. A crew copy in storage is never a delivery.
+    for(const i of [16,17]){
+      const reply=i===17,sample=reply?n.report:n.latest
+      const live=reply?n.stage==='received':n.fresh
+      const tone=live?ok:amber
+      cell(i)
+      rect(0,0,384,50,'#14365d')
+      rect(0,0,6,50,blue)
+      ink(reply?'CABIN REPORT':'ORBITAL RADIO',19,34,24)
+      ink(!n.active?'OFF':live?'RX':sample?reply?'PRIOR':'HELD':'WAIT',368,31,18,tone,true,106)
+      ink(sample?'PACKET  '+sample.tick:n.active?'AWAITING '+(reply?'REPLY':'DATA'):'AFTER SEPARATION',18,271,17,tone)
+      ink(sample?((Number(f.tick)-Number(sample.tick))/20).toFixed(1)+' S':'—',366,271,17,tone,true)
+    }
+    // Redraw the two bodies without disturbing their independent age lines.
+    align(16)
+    row(0,'CARRIER',n.station?stationName(n.station):'NONE',n.station?ok:amber)
+    n.stations.forEach((site,j)=>{
+      const e=Number(site.edge)-Number(f.tick)
+      row(j+1,(j===0?'SHAR':'KOU')+(site.visible?' SET':' RISE'),e>0?elapsed(e):'—')
+    })
+    row(3,'DELAY s',n.station?amount(n.stations[n.station-1].delay,2):'—')
+    row(4,'MISSED',n.active?String(n.missed):'—',n.missed?amber:white)
+    align(17)
+    const packet=n.report
+    row(0,'VIA',packet?stationName(packet.station):'—')
+    row(1,'AIR kPa',amount(packet?packet.airPa/1000:undefined,2))
+    row(2,'CO2 Pa',amount(packet?.co2Pa))
+    row(3,'BATTERY',packet?amount(packet.charge*100)+'%':'—')
+    row(4,'DELIVERED',n.active?String(n.completed):'—')
     for(let i=8;i<10;i++){
       cell(i)
       const clock=i%2===0

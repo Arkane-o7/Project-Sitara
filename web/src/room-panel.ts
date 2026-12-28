@@ -5,7 +5,7 @@ import type {Snapshot} from './pilot'
 import type {Room} from './room'
 
 export function roomPanel(world:World,change:(who:number)=>void,focus:()=>void,
-    resize:()=>void,notice:(s:string)=>void){
+    resize:()=>void,notice:(s:string)=>void,back:()=>void){
   const desk=$('#desk'),room=$('#controlHall'),feed=$('#feed')
   const canvas=$<HTMLCanvasElement>('canvas'),caption=$('#caption'),announce=$('#announce')
   const toggle=$<HTMLButtonElement>('#openRoom'),places=$<HTMLSelectElement>('#roomPlace')
@@ -35,11 +35,10 @@ export function roomPanel(world:World,change:(who:number)=>void,focus:()=>void,
     toggleLabel('Room')
     resize();focus()
   }
-  async function open(){
-    if(wanted){leave();return}
-    wanted=true
+  const close=()=>{leave();back()}
+  async function prepare(){
     if(!model){
-      if(loading)return
+      if(loading)return false
       loading=true
       toggle.textContent='Loading…'
       try{
@@ -52,19 +51,25 @@ export function roomPanel(world:World,change:(who:number)=>void,focus:()=>void,
         loading=false
         toggleLabel('Room')
       }
-      if(!wanted||desk.hidden||!model)return
     }
+    return !!model
+  }
+  async function open(view='gallery'){
+    if(wanted){close();return}
+    wanted=true
+    if(!model&&!await prepare())return
+    if(!wanted||desk.hidden||!model)return
     room.hidden=false
     desk.setAttribute('data-room','')
     room.prepend(canvas)
     room.append(caption,announce)
     toggle.setAttribute('aria-expanded','true')
     toggleLabel('Desk')
-    place('gallery')
+    place(view)
     resize()
   }
   function select(name:string){
-    const who=name==='director'?2:name==='vehicle'?3:name==='cabin'?8:name==='weather'?9:name==='dynamics'?10:role
+    const who=name==='director'?2:name==='vehicle'?3:name==='cabin'?8:name==='weather'?9:name==='dynamics'?10:name==='comms'?6:role
     if(who!==role){
       if(paused){places.value=model?.report().view??'gallery';notice('Resume to change station.');return}
       change(who)
@@ -94,10 +99,11 @@ export function roomPanel(world:World,change:(who:number)=>void,focus:()=>void,
     model?.adjust(0,0,Math.exp(-e.deltaY*.001))
   },{passive:false})
   function seat(id:number){
-    if(visible())place(id===2?'director':id===8?'cabin':id===9?'weather':id===10?'dynamics':'vehicle')
+    if(visible())place(id===2?'director':id===8?'cabin':id===9?'weather':id===10?'dynamics':id===6?'comms':'vehicle')
   }
   function sync(f:Snapshot,confirm:boolean){
     paused=f.paused
+    $<HTMLOptionElement>('option[value="comms"]',places).disabled=!f.network.active
     if(f.role!==role)seat(f.role)
     role=f.role
     toggle.disabled=confirm
@@ -109,7 +115,7 @@ export function roomPanel(world:World,change:(who:number)=>void,focus:()=>void,
     if(k==='u'){desk.toggleAttribute('data-clear');resize();focus();return true}
     if(k==='escape'){
       if(desk.hasAttribute('data-clear')){desk.removeAttribute('data-clear');resize()}
-      else leave()
+      else close()
       return true
     }
     if(k==='home'){recenter();return true}
@@ -118,12 +124,17 @@ export function roomPanel(world:World,change:(who:number)=>void,focus:()=>void,
                     k==='+'||k==='='?1.1:k==='-'?1/1.1:1)
       return true
     }
-    if(k==='z'||k==='f')leave()
+    if(k==='z'||k==='f')close()
     return false
   }
   function draw(f:Snapshot,tracker:()=>void){
-    if(visible()&&model)model.render(f,tracker)
+    if(visible()&&model){
+      // A two-line instruction can change the canvas between ticks. Commit
+      // its new size before drawing, ahead of the resize observer.
+      resize()
+      model.render(f,tracker)
+    }
     else tracker()
   }
-  return {leave,draw,visible,sync,key,seat,report:()=>visible()?model?.report():null}
+  return {prepare,open,leave,draw,visible,sync,key,seat,report:()=>visible()?model?.report():null}
 }

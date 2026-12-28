@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M3 · Browser Communications chair
+
+Q02, Q03, Q05, Q16, Q22–24, Q30, Q33, Q36 and Q40. WebGPU and Low WebGL 2 passed the Kourou loss and later delivery via Sriharikota on six layouts. A compositor check caught a blank compact display and now passes on 60 frames. A real-clock exchange averaged 60.0 fps on this Mac for each backend. No device or desktop parity claim yet. [Verification](documentation/m3-room.md#communications-browser-checks).
+
 ## 2026-12-28 · M3 · Dynamics in Unreal and direct browser comparison
 
 Q02, Q03, Q05, Q16, Q22–24, Q30, Q33, Q36 and Q40. UE 5.9 Mac built and passed 112 offscreen checkpoints per setting. Two fresh browser flights matched all 8843 numeric comparisons at 28 shared epochs. Fixed an overbright grid and a test input race. Q and A choose tracks on both clients. Physical controllers, Windows and packaging still need verification. [Verification](documentation/m3-room.md#tracking-on-desktop).

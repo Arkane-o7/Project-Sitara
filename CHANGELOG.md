@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Operate the Communications chair with T and B in the browser after separation. Request a cabin report, change to the crew and see a delayed reply at a different station. Prevent a resize erasing the room on smaller screens. [Review](documentation/m3-room.md#communications-browser-checks).
+
 - Use the Dynamics desk in the Mac editor build. Compare booster motion and confirm deviations with the same controls and source ticks as the browser. [Review](documentation/m3-room.md#tracking-on-desktop).
 
 - Dynamics in the browser adds a ground track, selectable separated bodies and flight director readback. The camera now keeps the current frame across desk changes. [Review](documentation/m3-room.md#dynamics-and-tracking).

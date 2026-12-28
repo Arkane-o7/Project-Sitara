@@ -270,3 +270,35 @@ python3 tests/track_grid.py "$UE" "$WEB"
 - The old probe ended at room-83 (`dy15-red.log`). Both final UE 5.9 Mac runs passed 112 shots, with the original 84 preserved and 28 steps in a fresh training flight. High evidence is in `artifacts/ue/offscreen/room-1312x738/dy23`. Low evidence is in `artifacts/ue/offscreen/room-low-1120x630/dy24`. Use 93 for ascent, 98 for readback, 101 for the first booster, 102 for orbit, 104 for the monitors and 110 for signal loss. Earlier contact and storm checks passed again. Both receiver and optical camera still operate independently.
 - The paired browser test presses the controls itself. Only the checker reads the desktop JSON. One repeat issued Enter during loading and remained on the pad (`dy23-compare.log`). The checker now waits for the boarding button at tick zero and checks command count, readiness, poll, launch state, full tracking object and the monitor values. Both independent repeats matched all 28 steps and 8843 numeric comparisons exactly (`dy25-compare.log` and `dy24-compare.log`). This does not establish equivalent rendering or real-world accuracy.
 - The first map grid measured 200 in an 8-bit luminance channel against a median of 12 over open water, compared with browser 37–39 over 9. HUD line alpha had left the grid too prominent. A test failed on this contrast (`dy21-grid.log`). The revised linear color gave 46 over 12 at both settings. Review `artifacts/verify/dy25-revised.jpg`. The labels, plate carrée plot and seat assignments remain illustrative. Seven browser layouts and two remapping paths passed again with Q and A. See `dy26-*.log`.
+
+## Communications chair
+
+28 December 2026 UTC. On the [development server](http://127.0.0.1:4185/flight.html) use **Begin mission**, **Enter** three times and **3**. Once the upper stage has separated, **T** opens the radio. **B** takes the operator to the matching chair. From another chair use **T** or the station list. **Q** cycles Auto, Sriharikota and Kourou. **Enter** calls or cancels an unsent request. **K** opens the crew side of the exchange. Once the call is received, **Enter** samples the instruments and attempts delivery. **B** returns to Communications. From the chair, **B** restores the detailed radio panel, which also exposes the readings as text. Use the onscreen station selector and action buttons for the same controls on touch screens. The chair is in development after Web-08.
+
+The [station and room evidence](../research/control.md#communications-chair) supports the rehearsal. The central optical screen can lose sight while the radio is linked. The left monitor shows carrier and pass estimates, delay, missed contacts and the last telemetry packet with age. The right monitor shows the most recent delivered response, including its battery, pressure and carbon dioxide readings, original tick, age and receiving station. A held sample has its own status. The viewer can change station or open the full radio panel without discarding an unsent uplink selection. Selecting a station before a call has no effect on the core until the operator requests the report.
+
+### Communications browser checks
+
+Use the quiet-hours and free-space checks first. In `web` on a checkout with the [prepared datasets](../README.md#fly-in-the-browser), run the development server on 4185. In a second shell run the following.
+
+```sh
+for test in comms-desk comms-live radio room keyboard-route dynamics room-review
+do
+  BASE=http://127.0.0.1:4185 ART=../artifacts/verify/comms-$test node --experimental-strip-types test/$test.mjs || break
+done
+```
+
+The scripted pass uses the standard rehearsal with an immediate launch decision. An actual player's time on the pad changes the timing. Local evidence in the development checkout is under `artifacts/verify`.
+
+| Situation | Observed network tick | What the chair showed |
+| --- | --- | --- |
+| Rise over Kourou | 195522 | Signal present, held packet 130750 |
+| Still waiting | 195534 | Packet 130750 |
+| Complete frame | 195535 | Packet 195530 |
+| Crew samples just before loss | 205880 | The crew keeps a copy after loss at 205882 |
+| Returning carrier via Sriharikota | 239624 | No reply displayed |
+| Delivered | 239625 | Report 205880, age 00:28:07.25, distinct from current telemetry 239620 |
+
+- `co01` rejected a missing station. `co05` caught a one-color room after a line wrap changed the render area. Both the clock and controls had continued to work. Resizing before drawing fixed this. `co09` caught the last completed request replacing a new uplink choice. `co10-comms-desk` passed all 60 composited captures at 1280 × 720 WebGPU and 1024 × 576, 393 × 852, 320 × 568, 844 × 390 and 568 × 320 Low WebGL 2. The central samples contained 105 to 121 quantized colors each. See `compact-old.png`, `gpu-stored.png` and `gpu-received.png` with each matching trace.
+- `co06-radio` passed the prior flat panel workflow, save, replay and delayed exchange on four layouts. `co06-room` and `co06-dynamics` passed. `co08-keyboard-route` verified both input layouts after correcting the premature shortcut announcement. `co08-room-review` was invalidated by a development reload and repeated on stable source.
+- The saved pass in `co10-comms-live` resumed under the ordinary animation loop. Both 1920 × 1080 WebGPU and 1280 × 720 Low WebGL 2 held the original reply tick 195571 while telemetry advanced from 195570 to 195650. Each run averaged 60.0 fps over 240 intervals, with 16.7 and 16.8 ms p95 respectively. `co10-room-review` measured 60.0 fps in gallery and aisle for both. These are headless, muted Chromium observations on this Mac. Emulated touch and the Low preset do not certify physical phones, other browsers or low-end computers. TypeScript, input pack, quiet hours and kit checks passed in `co10`.

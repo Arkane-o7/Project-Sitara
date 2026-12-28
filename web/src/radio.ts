@@ -79,9 +79,10 @@ function packetRow(el:HTMLElement){
 }
 
 export function orbitalRadio(pilot:Pilot,act:(key:Command,value?:number)=>Promise<void>,
-    notify:(text:string)=>void,save:()=>Promise<string>,review:()=>void){
+    notify:(text:string)=>void,save:()=>Promise<string>,review:()=>void,toRoom:()=>Promise<void>){
   const panel=$<HTMLDialogElement>('#radio')
   const button=$('#showRadio'),send=$<HTMLButtonElement>('#radioSend'),role=$('#radioRole')
+  const room=$('#radioRoom')
   const status=$('#radioMessage'),confirmation=$('#radioConfirm')
   const pause=$('#radioPause'),rate=$<HTMLSelectElement>('#radioRate')
   const route=Array.from(panel.querySelectorAll<HTMLButtonElement>('#radioRoute button'))
@@ -89,7 +90,7 @@ export function orbitalRadio(pilot:Pilot,act:(key:Command,value?:number)=>Promis
   const sites=[siteRow(),siteRow()]
   const source=packetRow($('#radioSource')),reply=packetRow($('#radioReply'))
   for(const option of $<HTMLSelectElement>('#rate').options)rate.append(option.cloneNode(true))
-  let selected=0,pending=false,lastTick=-1,crewReview=false
+  let selected=0,pending=false,lastTick=-1,crewReview=false,fromChair=false
   const confirm=(text:string)=>{
     write(confirmation,text)
     lastTick=Number(pilot.state.tick)
@@ -114,7 +115,8 @@ export function orbitalRadio(pilot:Pilot,act:(key:Command,value?:number)=>Promis
     if(opening&&f.role!==6&&!crewReview)return
     if(opening){
       crewReview=false
-      selected=n.route
+      if(!fromChair)selected=n.route
+      fromChair=false
       confirm('')
     }
     const view=contact(f)
@@ -127,6 +129,8 @@ export function orbitalRadio(pilot:Pilot,act:(key:Command,value?:number)=>Promis
     write(status,view.guidance)
     write(pause,f.paused?'Resume':'Pause')
     write(role,hint(view.ground?'Switch to crew · K':'Switch to ground · K'))
+    write(room,hint('Control room · B'))
+    attr(room,'aria-disabled',String(f.paused&&!view.ground))
     write(send,view.caption)
     attr(send,'aria-disabled',String(!view.command))
     attr(role,'aria-disabled',String(f.paused))
@@ -189,6 +193,22 @@ export function orbitalRadio(pilot:Pilot,act:(key:Command,value?:number)=>Promis
     if(!command){confirm(guidance);return}
     void issue(command,command==='call'?selected:0)
   }
+  async function sit(){
+    if(pending)return
+    if(pilot.state.role!==6){
+      if(pilot.state.paused){confirm('Resume to change station.');return}
+      await issue('role',6)
+    }
+    if(pilot.state.role===6&&panel.open)await toRoom()
+  }
+  function returnPanel(){
+    fromChair=true
+  }
+  function answer(){
+    if(pending||pilot.state.paused)return
+    crewReview=true
+    void issue('role',1)
+  }
   function storeFlight(){
     if(pending)return
     pending=true
@@ -201,6 +221,7 @@ export function orbitalRadio(pilot:Pilot,act:(key:Command,value?:number)=>Promis
   $('#radioFlight').onclick=exit
   send.onclick=primary
   role.onclick=swap
+  room.onclick=sit
   $('#radioSave').onclick=storeFlight
   $('#radioReview').onclick=()=>{if(!pending)review()}
   pause.onclick=freeze
@@ -213,6 +234,7 @@ export function orbitalRadio(pilot:Pilot,act:(key:Command,value?:number)=>Promis
     if(e.repeat){e.preventDefault();return}
     if(k==='escape'||k==='t')void exit()
     else if(k==='k')swap()
+    else if(k==='b')void sit()
     else if(k==='f5')storeFlight()
     else if(k==='f8'){if(!pending)review()}
     else if(k==='arrowleft'||k==='arrowright'){
@@ -224,5 +246,7 @@ export function orbitalRadio(pilot:Pilot,act:(key:Command,value?:number)=>Promis
     else return
     e.preventDefault()
   }
-  return {open:()=>panel.open,show,refresh}
+  return {open:()=>panel.open,show,refresh,primary,answer,returnPanel,
+    close:()=>panel.close(),selection:()=>selected,select:(i:number)=>{selected=i}}
 }
+export type OrbitalRadio=ReturnType<typeof orbitalRadio>

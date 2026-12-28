@@ -1,10 +1,12 @@
-import {actions,assign,describeKey,groups,hint,keyboardDefaults,keyProfile,setKeys,shortcutList,type KeyAction} from './keyboard'
+import {actions,assign,describeKey,groups,hint,keyboardDefaults,keyProfile,setKeys,shortcutList,stationShortcuts,type KeyAction} from './keyboard'
 import './keyboard.css'
 
 // Capture only authored hints. Never rewrite telemetry or running HTML.
 // Every rebind starts from the same source, including reset after a reload.
 export function installKeyHints(){
+  const job=document.querySelector<HTMLSelectElement>('#job')
   const updates:(()=>void)[]=[]
+  if(job)updates.push(()=>stationShortcuts(job))
   for(const prop of ['aria-keyshortcuts','title','label']){
     const selector=prop==='label'?'#camera optgroup[label]':'['+prop+']'
     for(const node of document.querySelectorAll<HTMLElement>(selector)){

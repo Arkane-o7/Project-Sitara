@@ -60,7 +60,7 @@ export function contact(s:Snapshot){
     idle?ground?'Choose the uplink and request a cabin report.':'Switch to ground to request a report.':
     stage==='queued'?'Waiting for a carrier on the selected route.':
     stage==='uplink'?'Request in transit to the crew.':
-    ground?'Switch to crew for the readback. The ground is waiting.':
+    ground?'Awaiting reply. Switch to crew to check the call.':
     stage==='stored'?'Reply stored. The next link will retry the original sample.':
     stage==='downlink'?'Reply in transit to the ground.':'Record the cabin readings for ground.'
   const steps=[n.queued?clock(n.queued):'Standby',n.via?stationName(n.via):'Pending',

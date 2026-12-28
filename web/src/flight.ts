@@ -149,9 +149,9 @@ async function start(){
       if(save){keepRecording(save);saved='Flight saved on this device.'}
     })
     return saved||'Could not save. Check device storage.'
-  },review)
+  },review,async():Promise<void>=>desk.fromRadio())
   const foot=walking(world.cameras,pilot,act,()=>!replay.active&&!replay.pending,()=>keyProfile().tap)
-  const desk=missionControl(world,pilot,act,foot.stop,menu,notice)
+  const desk=missionControl(world,pilot,act,foot.stop,menu,notice,radio,refresh)
   const globe=orbitalMap(world.cameras,pilot,()=>{void queue(()=>pilot.run('read'))},message=>notice(message,'event'))
   const walkOption=$<HTMLOptionElement>('#camera option[value="walk"]')
   const firstBack=$<HTMLButtonElement>('#firstBack')
@@ -590,7 +590,7 @@ async function start(){
       explain('On the crew arm use O to open the covers, F to enter and B to secure your belt. O closes the covers. X shows the seat or exterior, Q selects a crew member and Z cycles the two windows. The cabin layout and mechanisms are illustrative.')
       explain('After orbit verification press G. Choose Window with the arrows and Enter. Power the experiment with E and hold the right window steady above sunlit ground. Z shows the spacecraft from outside. In Hold, R changes the trim axis and Q or W moves the target by five degrees. Drift leaves the module free to turn.')
       explain('After orbit verification, open Return and recovery with N. Select a landing window, check the prediction and confirm to send the ship. Switch to the recovery team after splashdown. Use ↑ ↓ to select, ← → to adjust and Enter to apply. F6 opens the flight log.')
-      explain('After upper stage separation, T opens the radio. Select the next uplink with the arrow keys and request a report with Enter. K switches between ground and crew. Record a reply with Enter. If contact drops, the original sample waits for the next pass. Estimates use a clear horizon and omit future thrust. These are training procedures.')
+      explain('After upper stage separation, T opens the radio. Select the next uplink with the arrow keys and request a report with Enter. B opens the Communications chair. In the room use Q to cycle uplinks and B to return to the full panel. K switches between ground and crew. Record a reply with Enter. If contact drops, the original sample waits for the next pass. Estimates use a clear horizon and omit future thrust. These are training procedures.')
       explain('Before boarding, use Camera → Engineer or E for the ground survey. Walk with W A S D, turn by dragging or with the arrows. Home faces the nearest target. F logs a range or advances to the next point. Choose any point for fast travel. C returns to the crew. These measurements are estimates from the 3D models.')
       explain('K switches between your camera and the rehearsal control desk. B opens the 3D room. Drag or use the arrow keys to look around and Home to center. U hides the controls. As director, poll with P and authorize with Enter. Use E for vehicle, N for NO GO and R to review a newer sample. C opens Crew systems. Its NO GO needs a check sent from the capsule with Enter and a review after reception. Switch back with D, repeat the poll and use H to release. F holds the graph for the arrow keys. This training station uses an assumed receiver, data delay and wind limit.')
       explain('At Mission control, W opens Weather. I brings in a training storm before the service arm moves. Check the wind and flashes. Press 3 to accelerate the hold. R withdraws the weather objection once safe. Return to the director with D and poll again with P. All limits are for this exercise.')
@@ -1000,7 +1000,8 @@ async function start(){
     }
     if(key==='t'&&pilot.state.network.active&&!replay.active){
       e.preventDefault()
-      radio.show()
+      if(pilot.state.role===6&&desk.room.visible())desk.room.seat(6)
+      else radio.show()
       return
     }
     if(key==='n'&&!replay.active&&pilot.state.role!==10&&pilot.state.returnDesk){

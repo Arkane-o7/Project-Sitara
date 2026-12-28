@@ -41,7 +41,7 @@
 #radioRoute button{flex:1}
 #radioRoute button[aria-pressed=true]{color:#061420;background:var(--text)}
 #radioRoute button:not([aria-disabled=true])[aria-pressed=true]{background:var(--amber)}
-#radio #radioSend,#radio #radioRole{width:100%;margin-bottom:8px;font-size:16px;min-height:46px}
+#radio #radioSend,#radio #radioRole,#radio #radioRoom{width:100%;margin-bottom:8px;font-size:16px;min-height:46px}
 #radio #radioSend[aria-disabled=false]{background:var(--amber);color:#101a20;font-weight:650}
 #radio #radioSend[aria-disabled=false]:hover{background:#ffc48c}
 .linkKeys{margin-top:7px;padding-top:14px;border-top:1px solid var(--rule)}

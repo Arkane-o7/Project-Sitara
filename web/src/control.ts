@@ -1,8 +1,10 @@
 import './control.css'
 import {warnings} from './circuits'
 import {trackUnits,trackChannels,differences,rangeMap,navigationFields,navigationNote,pathNotice} from './dynamics'
+import {contact} from './contact'
+import type {OrbitalRadio} from './radio'
 import {roomPanel} from './room-panel'
-import {hint,shortcutList} from './keyboard'
+import {hint,shortcutList,stationShortcuts} from './keyboard'
 import {selector as $} from './platform'
 import {label,stations,time} from './telemetry'
 import type {Command,Pilot,Snapshot} from './pilot'
@@ -13,7 +15,7 @@ const trendNames=['','Altitude · km','Inertial speed · m/s','Dynamic pressure 
   'Cabin pressure · kPa','CO₂ · Pa','Oxygen · kPa','Charge · %','Load · W','Air · K']
 const units=[1,1e-5,.001,.001,.001,.001,.001,.001,.001,.01,.001,.001,.1,.01]
 const windChannels=['East wind · m/s','North wind · m/s','Wind at 2 km · m/s','Wind at 6 km · m/s','Shear to 2 km · m/s','Cloud column · %']
-const deskRole=(role:number)=>role===2||role===3||role===8||role===9||role===10
+const deskRole=(role:number)=>role===2||role===3||role===6||role===8||role===9||role===10
 const button=(id:string)=>$<HTMLButtonElement>('#'+id)
 const set=(element:Element,text:string)=>{if(element.textContent!==text)element.textContent=text}
 const write=(id:string,text:string)=>set($('#'+id),text)
@@ -81,7 +83,7 @@ function plot(){
 }
 
 export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:number)=>unknown,
-    stop:()=>void,menu:()=>void,notice:(text:string)=>void){
+    stop:()=>void,menu:()=>void,notice:(text:string)=>void,radio:OrbitalRadio,refresh:()=>void){
   const root=$('#desk'),feed=$('#feed'),hud=$('#hud')
   const canvas=$<HTMLCanvasElement>('canvas'),caption=$('#caption'),announce=$('#announce')
   const span=$<HTMLSelectElement>('#deskRate')
@@ -118,7 +120,19 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
     cams.receiverAspect=root.hasAttribute('data-room')?4/3:feed.clientWidth/Math.max(1,feed.clientHeight)
     world.resize()
   }
-  const room=roomPanel(world,switchRole,focus,resize,notice)
+  const commsJob=$<HTMLOptionElement>('option[value="6"]',job)
+  const route=$<HTMLSelectElement>('#callRoute')
+  route.onchange=()=>{if(!route.disabled)radio.select(Number(route.value));focus()}
+  const room=roomPanel(world,switchRole,focus,resize,notice,()=>{
+    if(station===6){radio.returnPanel();refresh()}
+  })
+  async function fromRadio(){
+    if(!await room.prepare()||!radio.open()||pilot.state.role!==6)return
+    radio.close()
+    if(!saved)enter()
+    await room.open('comms')
+    refresh()
+  }
   new ResizeObserver(resize).observe(feed)
   function leave(){
     if(!saved)return
@@ -150,7 +164,7 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
     pane('readiness')
   }
   function sync(f:Snapshot){
-    if(f.yard?.live||f.field||!deskRole(f.role)){leave();return false}
+    if(f.yard?.live||f.field||!deskRole(f.role)||f.role===6&&!room.visible()){leave();return false}
     if(!saved)enter()
     const changed=station!==f.role
     if(changed){
@@ -165,10 +179,23 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
       if(station===8||station===9)pane('telemetry')
       else pane('readiness')
     }
+    if(commsJob.disabled===f.network.active){
+      commsJob.disabled=!f.network.active
+      stationShortcuts(job)
+    }
     if(job.value!==String(station))job.value=String(station)
     job.disabled=f.paused||confirm
     room.sync(f,confirm)
-    button('deskRadio').hidden=!f.network.active
+    const comms=station===6?contact(f):null
+    button('deskRadio').hidden=!f.network.active||!!comms
+    button('deskRadio').setAttribute('aria-haspopup',room.visible()?'false':'dialog')
+    route.hidden=!comms
+    if(comms){
+      if(!comms.selectable)radio.select(f.network.route)
+      if(route.value!==String(radio.selection()))route.value=String(radio.selection())
+      route.disabled=f.paused||!comms.selectable
+      write('callSend',comms.command==='call'?'Request report':comms.command==='cancelCall'?'Cancel request':'Awaiting reply')
+    }
     const r=f.range,p=r.packet,dir=station===2,cabin=station===8,weather=station===9
     const dynamics=station===10,t=r.tracking,fix=t.sample
     if(dynamics){
@@ -177,7 +204,7 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
       write('trackPage',hint(orbitPage?'Fix · V':'Orbit · V'))
     }
     const pad=f.phase==='pad',count=f.phase==='countdown',held=f.hold,ground=pad||count
-    const fresh=dynamics?t.fresh:r.fresh,denied=r.approved!==r.answered,veto=r.veto||r.crewVeto||r.weatherVeto
+    const fresh=comms?f.network.fresh:dynamics?t.fresh:r.fresh,denied=r.approved!==r.answered,veto=r.veto||r.crewVeto||r.weatherVeto
     const own=weather?r.weatherVeto:cabin?r.crewVeto:r.veto
     const source=dynamics?fix:p
     const age=source?reading(f.world-Number(source.tick)/20)+' s':'—'
@@ -189,11 +216,13 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
     write('clockUT',new Date((f.epoch+f.world)*1000).toISOString().slice(11,19)+' UTC')
     write('deskPause',f.paused?'Resume':'Pause')
     if(Number(span.value)!==f.requested)span.value=String(f.requested).replace(/^0\./,'.')
-    write('countState',closed?'Scrubbed':held?'Count held':count?'Count running':pad?'Prelaunch':dynamics&&!fix?'Acquiring':fresh?'Tracking':'No carrier')
-    tint($('#countState'),denied||veto||closed?'red':held||!fresh||(pad&&!r.cleared)?'amber':'green')
+    write('countState',comms?comms.link:closed?'Scrubbed':held?'Count held':count?'Count running':pad?'Prelaunch':dynamics&&!fix?'Acquiring':fresh?'Tracking':'No carrier')
+    tint($('#countState'),comms?fresh?'green':'amber':denied||veto||closed?'red':held||!fresh||(pad&&!r.cleared)?'amber':'green')
     write('elapsed',f.paused?'Paused':(held?holdTime+'  ·  ':'')+f.rate+'×')
     write('instruction',confirm?'End this attempt and cancel launch?':
       closed?'Attempt closed by the flight director.':f.paused?'Resume to continue the procedure.':
+      comms?f.network.stage==='received'&&comms.reply?'Reply via '+comms.reply.receiver+' · '+comms.reply.pressure+' · '+comms.reply.charge:
+        comms.guidance:
       dynamics?navigationNote(f):
       dir&&pathNotice(t)?pathNotice(t):
       !ground&&!fresh?'No coverage. Last reception held.':
@@ -291,6 +320,7 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
     const otherKey=shortcutList(dir?'E':'D')
     if(otherKey)button('toOther').setAttribute('aria-keyshortcuts',otherKey)
     else button('toOther').removeAttribute('aria-keyshortcuts')
+    allow('callSend',!!comms,!!comms?.command)
     allow('toCrew',true,!confirm)
     allow('toOther',true,!confirm)
     allow('poll',dir&&(pad||held),!r.active&&!veto)
@@ -335,9 +365,18 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
       return k==='escape'||k==='y'
     }
     if(room.key(k))return true
+    if(k==='k'&&f.role===6){radio.answer();return true}
     if(k==='escape'||k==='k'){switchRole(1);return true}
     const duty=k==='g'?10:k==='w'?9:k==='c'?8:k==='e'?3:k==='d'?2:0
     if(duty){if(f.role!==duty)switchRole(duty);else room.seat(duty);return true}
+    if(f.role===6){
+      if(k==='q'&&!route.disabled){
+        radio.select((radio.selection()+1)%3)
+        route.value=String(radio.selection());focus()
+      }
+      if(k==='enter'&&!button('callSend').disabled){focus();radio.primary()}
+      if(!['1','2','3'].includes(k))return true
+    }
     if(f.role===10&&(k==='q'||k==='a')){
       const target=k==='a'?0:Number(map.field.options[map.field.selectedIndex+1]?.value??0)
       if(!map.field.disabled&&target!==f.range.tracking.body){focus();act('track',target)}
@@ -372,10 +411,10 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
     return true
   }
   for(const [id,k] of Object.entries({
-    missionControl:'k',bias:'i',flagPath:'n',readPath:'r',trackPage:'v',squall:'i',toCrew:'k',authorize:'enter',deskHold:'h',veto:'n',review:'r',poll:'p',scrub:'s',
+    callSend:'enter',missionControl:'k',bias:'i',flagPath:'n',readPath:'r',trackPage:'v',squall:'i',toCrew:'k',authorize:'enter',deskHold:'h',veto:'n',review:'r',poll:'p',scrub:'s',
     confirmScrub:'y',keepHold:'escape',channel:'z',freeze:'f',older:'arrowleft',newer:'arrowright',deskPause:' '
   }))button(id).onclick=()=>key(k)
   button('deskMenu').onclick=menu
   button('toOther').onclick=()=>key(station===2?'e':'d')
-  return {sync,key,leave,focus,room,visible:()=>!!saved,parked:()=>saved}
+  return {sync,key,leave,focus,room,fromRadio,visible:()=>!!saved,parked:()=>saved}
 }
