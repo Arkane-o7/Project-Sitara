@@ -188,10 +188,10 @@ void ASitaraMode::ReplaceFlight(si_session* Next) {
         (int(State->GetNumberField(TEXT("role")))==SI_RECOVERY || State->GetStringField(TEXT("phase"))==TEXT("recovered"));
     ReturnRow=0;
     ReturnDial=ReturnConfirm=-1;
-    SetReplayMouse(bRadio || bReturnDesk);
+    SetReplayMouse(bRadio || bReturnDesk || AtYard());
     const auto Access=State->GetObjectField(TEXT("access"));
     bInCabin=State->GetBoolField(TEXT("boarded")) && Access->GetBoolField(TEXT("manual"));
-    bOnFoot=State->GetStringField(TEXT("phase"))==TEXT("pad") && !State->GetBoolField(TEXT("boarded")) &&
+    bOnFoot=!AtYard() && State->GetStringField(TEXT("phase"))==TEXT("pad") && !State->GetBoolField(TEXT("boarded")) &&
         (Access->GetNumberField(TEXT("direction"))!=0 || Access->GetArrayField(TEXT("feet"))[2]->AsNumber()>0.);
 }
 

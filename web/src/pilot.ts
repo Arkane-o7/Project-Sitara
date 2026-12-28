@@ -9,7 +9,7 @@ export type FlightPart={
   {attached:false;pending:true;suspended?:true})
 export type YardPose={id:string;offset:V3;rotation:Quat}
 export type Yard={
-  live:boolean;segment:number;step:number;title:string;detail:string
+  live:boolean;segment:number;step:number;title:string;detail:string;panel?:ReturnDesk
   running:boolean;automatic:boolean;stopped:boolean;approved:boolean;inspected:number;released:number
   began:string;finished:string|null;worked:number;duration:number|null;fraction:number
   payload:number;delta:V3;hookKg:number;lowering:number;braking:number;gate:number;jack:number
@@ -121,7 +121,7 @@ export type Forecast={
   periDirection:V3|null;sites:{name:string;normal:V3;height:number;visible:boolean}[]
   windows:[number,number,number][];path:number[];history:number[]
 }
-export type PhaseCard={id:number;name:string;prior:string;condition:string;next:string;ticks:number;role:number;practice:boolean}
+export type PhaseCard={id:number;name:string;prior:string;condition:string;next:string;ticks:number;role:number;practice:boolean;ground:boolean}
 export type Restart={run:number;branch:number;tick:string;phase:string;before:string|null;record:string}
 export type Reply={checkpoints?:Restart[];starts?:PhaseCard[];preparation?:{source:number;tick:number;target:number;ready:boolean};result:number;message:string;state:Snapshot;events:FlightEvent[];save?:string;forecast?:Forecast;forecastError?:string;replayEnd?:string}
 export const actions={

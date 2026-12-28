@@ -23,7 +23,9 @@
     <a class="plain" id="explore" href="/">Explore vehicle</a>
    </div>
   </section>
-  <footer><button id="motion" aria-keyshortcuts="Space">Stop motion</button><button id="chooseStart" aria-keyshortcuts="P" aria-haspopup="dialog">Choose phase</button><span id="build"></span><button id="about">About<span>&nbsp;this flight</span></button></footer>
+  <footer><button id="motion" aria-keyshortcuts="Space">Stop motion</button><button id="chooseStart" aria-keyshortcuts="P" aria-haspopup="dialog" aria-label="Choose phase"><span>Choose phase</span><span>Phases</span></button>
+   <button id="prepareLaunch" aria-keyshortcuts="A" aria-haspopup="dialog" aria-label="Prepare launch"><span>Prepare launch</span><span>Ground</span></button>
+   <span id="build"></span><button id="about">About<span>&nbsp;this flight</span></button></footer>
  </main>
  <dialog id="phasePicker" aria-labelledby="phaseHeading">
   <div class="startTop">
@@ -127,6 +129,30 @@
     <datalist id="eventTimes"></datalist>
     <button id="nextMark" aria-label="Next event" aria-keyshortcuts="PageDown" title="Next event · Page Down">›</button>
    </div>
+  </section>
+  <section id="groundReadings" hidden aria-label="Live ground instruments">
+   <p class="kicker" id="groundSource">Vehicle engineer</p>
+   <dl></dl>
+  </section>
+  <section id="groundWork" hidden aria-labelledby="workTitle">
+   <div class="workHead"><span id="workStep"></span><span id="workState"></span></div>
+   <h2 id="workTitle" aria-live="polite" aria-atomic="true"></h2>
+   <div class="workTrack">
+    <progress id="workProgress" aria-label="Current step" max="1" value="0"></progress>
+    <span id="workPercent"></span>
+   </div>
+   <p id="workNote"></p>
+   <div id="workOrders">
+    <button class="bright" id="workPrimary" aria-keyshortcuts="Enter"></button>
+    <button id="workDelegate" aria-keyshortcuts="D"></button>
+    <div id="workDrive" role="group" aria-label="Equipment speed">
+     <span id="driveLabel"></span>
+     <button id="drive25" aria-keyshortcuts="4">25%</button>
+     <button id="drive50" aria-keyshortcuts="5">50%</button>
+     <button id="drive100" aria-keyshortcuts="6">100%</button>
+    </div>
+   </div>
+   <p id="workKeys">1–3 time · 4–6 equipment · H hold</p>
   </section>
   <section id="procedure">
    <span class="kicker" id="task"></span>

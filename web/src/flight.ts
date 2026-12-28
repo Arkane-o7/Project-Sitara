@@ -1,5 +1,6 @@
 import './flight.css'
-import {meter} from './return-controls'
+import {meter,formatDuration} from './return-controls'
+import {readiness} from './readiness'
 import {returnConsole} from './return-panel'
 import {orbitalGuide} from './guide'
 import {orbitalRadio} from './radio'
@@ -94,6 +95,7 @@ async function start(){
     return actions
   }
   const replay=new Timeline(pilot,queue)
+  const ground=readiness(pilot,queue,()=>replay.active,notice)
   const starts=phases(pilot,card=>void queue(()=>begin(null,false,card)))
   const act=(name:Command,value=0)=>queue(()=>replay.active?Promise.resolve():pilot.act(name,value))
   const homeward=returnConsole(pilot,queue,log,review,audio.toggle)
@@ -125,6 +127,8 @@ async function start(){
       noticeTick=undefined
     }
     if(onTitle||beginning)return
+    const yard=f.yard?.live?f.yard:undefined
+    ground.sync(f)
     homeward.refresh(!replay.active)
     systems.refresh(!replay.active)
     guide.refresh(!replay.active)
@@ -139,7 +143,7 @@ async function start(){
     const walkingNow=world.cameras.mode==='walk'&&!f.boarded
     const cabin=inside(world.cameras.mode)
     const {access:a}=f
-    walkOption.disabled=f.boarded||f.phase!=='pad'
+    walkOption.disabled=!!yard||f.boarded||f.phase!=='pad'
     for(const item of Array.from(camera.options)){
       if(inside(item.value as CameraName))item.disabled=!f.boarded
       if(flightView(item.value))item.disabled=!signal(item.value,f)
@@ -174,33 +178,39 @@ async function start(){
       text('#trim',(f.pitchFaultDeg?f.pitchFaultDeg.toFixed(1)+'° · ':'')+'Cutoff T+')
       text('#cut',f.cutoff+' s')
     }
-    text('#met',time(f.met))
-    text('#phase',f.paused?'Paused':f.hold?'Hold':f.phase==='qualifying'?'Orbit check':f.phase)
+    text('#met',yard?formatDuration((Number(f.tick)-Number(yard.began))/20):time(f.met))
+    text('#phase',f.paused?'Paused':yard?yard.panel!.title+' · '+f.rate+'×':f.hold?'Hold':f.phase==='qualifying'?'Orbit check':f.phase)
     text('#pause',f.paused?'▶':'Ⅱ')
     $('#pause').setAttribute('aria-label',f.paused?'Resume':'Pause')
     rate.value=String(f.requested).replace(/^0\./,'.')
     if(!rate.value)rate.value=String(f.requested)
     text('#rateNote',fraction>.35&&!f.paused?'Clock catching up':
-      f.requested>f.rate&&!f.paused && f.limit>0?'Limited to '+f.rate+'× · '+f.phase:'')
-    const stage=f.releaseTick===null?'Sriharikota':f.phase==='escape'?'Crew escape':(f.firing&3)?'HS200':(f.attached&4)?'L110-G':(f.attached&8)?'C32-G':(f.attached&16)?'Orbital module':'Crew module'
-    const mount=flightView(world.cameras.mode)?carrier(world.cameras.mode,f):undefined
-    const detached=separation(f,mount)
-    $('#instruments').classList.toggle('flightLens',!!mount)
-    $('#instruments').classList.toggle('mountedAscent',!!mount && f.phase==='ascent')
-    text('#location',turning?'Orbital elements':directed?'Cinematic · '+(world.cameras.mode==='west'?'Crown':
-      serviceView(world.cameras.mode)||world.cameras.mode==='remote'?world.cameras.mode:stage):mount?(detached?mount.id+' · Detached':'Virtual · '+stage):
-      serviceView(world.cameras.mode)?'Virtual camera':stage)
-    const dl=instruments(f,turning,detached)
-    if(current!==dl){$('#channels').innerHTML=dl;current=dl}
-    const [title,hint,button,key]=walkingNow?route(f):task(f)
-    hidden($('#procedure'),!title||turning)
-    text('#task',title); text('#hint',hint); text('#primary',button??'')
-    hidden(primary,!button)
-    primary.disabled=f.paused
-    command=key
-    if(cabin){
-      hidden($('#restraint'),f.checked||f.paused||key==='belt')
-      hidden($('#toggleHatch'),!!a.door||f.checked||f.paused||key==='hatch')
+      f.requested>f.rate&&!f.paused && f.limit>0?'Limited to '+f.rate+'× · '+(yard?'ground':f.phase):'')
+    if(yard){
+      command=undefined
+      hidden($('#procedure'),true)
+      hidden($('#instruments'),true)
+    }else{
+      const stage=f.releaseTick===null?'Sriharikota':f.phase==='escape'?'Crew escape':(f.firing&3)?'HS200':(f.attached&4)?'L110-G':(f.attached&8)?'C32-G':(f.attached&16)?'Orbital module':'Crew module'
+      const mount=flightView(world.cameras.mode)?carrier(world.cameras.mode,f):undefined
+      const detached=separation(f,mount)
+      $('#instruments').classList.toggle('flightLens',!!mount)
+      $('#instruments').classList.toggle('mountedAscent',!!mount && f.phase==='ascent')
+      text('#location',turning?'Orbital elements':directed?'Cinematic · '+(world.cameras.mode==='west'?'Crown':
+        serviceView(world.cameras.mode)||world.cameras.mode==='remote'?world.cameras.mode:stage):mount?(detached?mount.id+' · Detached':'Virtual · '+stage):
+        serviceView(world.cameras.mode)?'Virtual camera':stage)
+      const dl=instruments(f,turning,detached)
+      if(current!==dl){$('#channels').innerHTML=dl;current=dl}
+      const [title,hint,button,key]=walkingNow?route(f):task(f)
+      hidden($('#procedure'),!title||turning)
+      text('#task',title); text('#hint',hint); text('#primary',button??'')
+      hidden(primary,!button)
+      primary.disabled=f.paused
+      command=key
+      if(cabin){
+        hidden($('#restraint'),f.checked||f.paused||key==='belt')
+        hidden($('#toggleHatch'),!!a.door||f.checked||f.paused||key==='hatch')
+      }
     }
     const event=Array.from(pilot.events).reverse().find(e=>e.kind!=='role-changed'&&e.kind!=='rate-requested'&&e.kind!=='paused'&&e.kind!=='resumed')
     text('#cue',event && f.world-Number(event.tick)/20<15?label(event):'')
@@ -286,7 +296,7 @@ async function start(){
       desk.leave()
       hud.hidden=false
       beginning=false
-      setCamera(card?'chase':pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && pilot.state.phase==='pad' && (options.has('walk')||!!record&&pilot.state.access.feet[2]>0)?'walk':'director')
+      setCamera(card||pilot.state.yard?.live?'chase':pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && pilot.state.phase==='pad' && (options.has('walk')||!!record&&pilot.state.access.feet[2]>0)?'walk':'director')
       refresh()
       draw()
       if(desk.visible())desk.focus()
@@ -367,6 +377,16 @@ async function start(){
     drawer.scrollTop=0
     $('#close').focus()
   }
+  function saveFlight(){
+    return queue(async()=>{
+      if(replay.active)return
+      const {save}=await pilot.run('save')
+      if(!save)throw Error('Unable to save this flight')
+      saveLocal(slot,save)
+      if(drawer.open)close()
+      notice('Flight saved on this device','saved')
+    })
+  }
   function menu(){
     if(replay.active){replay.playing=false;replay.refresh();branchPanel();return}
     open('Flight menu')
@@ -377,18 +397,14 @@ async function start(){
     if(pilot.state.steering.active&&pilot.state.role===1)option('Attitude and Earth sight · G',()=>{close();guide.show()})
     if(pilot.state.network.active)option('Orbital radio · T',()=>{close();radio.show()})
     option('Sound and captions · F7',mix)
-    option('Save on this device',()=>queue(async()=>{
-      const {save}=await pilot.run('save')
-      if(!save)throw Error('Unable to save this flight')
-      saveLocal(slot,save)
-      close();notice('Flight saved on this device','saved')
-    }))
+    option('Save on this device',saveFlight)
     if(stored())option('Load saved flight',()=>queue(async()=>{await begin(stored());close()}))
     option('Automatic checkpoints',()=>queue(library))
     option('Choose phase…',()=>{close();queue(()=>starts.show(true))})
+    option('Prepare launch…',()=>{close();queue(()=>starts.show(true,true))})
     option('Controls and sources',about)
     option('Fullscreen',()=>queue(fullscreen))
-    if(pilot.state.releaseTick===null && pilot.state.cutoff===null)option(
+    if(!pilot.state.yard?.live && pilot.state.releaseTick===null && pilot.state.cutoff===null)option(
       confirmFault?'Confirm early cutoff at T+550 s':'Test an upper-stage cutoff',()=>{
         if(!confirmFault){confirmFault=true;menu();return}
         confirmFault=false
@@ -411,6 +427,7 @@ async function start(){
   function about(){
     open('About this flight')
     paragraph('A fictional three-person rehearsal based on ISRO’s Gaganyaan programme and the uncrewed G1 hardware example. Launch timing, steering, masses, winds, service fittings and interiors are reconstructed.')
+    paragraph('A on the opening screen starts ground preparation. Enter checks the next task, then starts it. H holds or resumes work. D delegates the current phase or takes it back. Keys 1–3 set time to 1×, 10× or up to 1000×. Keys 4–6 set equipment to quarter, half or full speed. A moving carrier takes time to stop. Holding a pump leaves the world clock running. Use Space to pause everything. F5 saves your flight.')
     paragraph('On the crew arm use O to open the covers, F to enter and B to secure your belt. O closes the covers. X shows the seat or exterior, Q selects a crew member and Z cycles the two windows. The cabin layout and mechanisms are illustrative.')
     paragraph('After orbit verification press G. Choose Window with the arrows and Enter. Power the experiment with E and hold the right window steady above sunlit ground. Z shows the spacecraft from outside. In Hold, R changes the trim axis and Q or W moves the target by five degrees. Drift leaves the module free to turn.')
     paragraph('After orbit verification, open Return and recovery with N. Select a landing window, check the prediction and confirm to send the ship. Switch to the recovery team after splashdown. Use ↑ ↓ to select, ← → to adjust and Enter to apply. F6 opens the flight log.')
@@ -565,6 +582,7 @@ async function start(){
 
   $('#begin').onclick=()=>queue(()=>begin())
   $('#chooseStart').onclick=()=>queue(()=>starts.show(false))
+  $('#prepareLaunch').onclick=()=>queue(()=>starts.show(false,true))
   $('#resume').onclick=()=>queue(()=>begin(stored()))
   $('#resume').hidden=!stored()
   $('#checkpoints').onclick=()=>queue(library)
@@ -636,7 +654,9 @@ async function start(){
     if(drawer.open)return
     if(onTitle){
       if(!e.repeat&&e.key.toLowerCase()==='j'){e.preventDefault();queue(library);return}
-      if(!e.repeat&&e.key.toLowerCase()==='p'){e.preventDefault();queue(()=>starts.show(false));return}
+      if(!e.repeat&&['a','p'].includes(e.key.toLowerCase())){
+        e.preventDefault();queue(()=>starts.show(false,e.key.toLowerCase()==='a'));return
+      }
       if(e.repeat||e.target instanceof HTMLButtonElement||e.target instanceof HTMLAnchorElement)return
       if(e.key===' '){e.preventDefault();setMotion(!motion)}
       if(e.key==='Enter'){e.preventDefault();queue(()=>begin())}
@@ -670,7 +690,8 @@ async function start(){
     if(key==='f6'&&!replay.active){
       e.preventDefault();log();return
     }
-    if(desk.visible()||key==='k'){
+    if(key==='f5'&&!replay.active){e.preventDefault();void saveFlight();return}
+    if(desk.visible()||key==='k'&&!pilot.state.yard?.live){
       if(e.target instanceof HTMLSelectElement && key!=='k' && key!=='escape' ||
          e.target instanceof HTMLButtonElement && (key==='enter'||key===' '))return
       if(desk.key(key))e.preventDefault()
@@ -683,6 +704,13 @@ async function start(){
     if(key==='escape'){e.preventDefault();confirmFault=false;menu();return}
     if(e.target instanceof HTMLSelectElement || (e.target instanceof HTMLButtonElement && (key==='enter'||key===' ')))return
     if(e.target instanceof HTMLInputElement && (key.startsWith('arrow')||['home','end','pageup','pagedown'].includes(key)))return
+    if(pilot.state.yard?.live){
+      if(ground.key(key)){e.preventDefault();return}
+      if(!replay.active&&['1','2','3'].includes(key)){
+        e.preventDefault();act('rate',[1,10,1000][Number(key)-1]);return
+      }
+      if(![' ','l','u'].includes(key))return
+    }
     if(key==='4'){
       e.preventDefault();setCamera(world.cameras.mode==='map'?globe.back():'map')
       canvas.focus({preventScroll:true})

@@ -7,7 +7,7 @@ export function phases(pilot:Pilot,fly:(phase:PhaseCard)=>void) {
   const picker=$<HTMLDialogElement>('#phasePicker'),loading=$<HTMLDialogElement>('#loadFlight')
   const list=$('#phaseList'),start=$<HTMLButtonElement>('#phaseFly'),hint=$('#phaseHint')
   const meter=$<HTMLProgressElement>('#startMeter'),cancel=$<HTMLButtonElement>('#startCancel')
-  let index=0,cards:PhaseCard[]=[],live=false,confirmed=false,cancelled=false
+  let index=0,all:PhaseCard[]=[],cards:PhaseCard[]=[],live=false,confirmed=false,cancelled=false
   const focus=(i:number)=>{
     const b=list.children[i] as HTMLButtonElement
     b.focus({preventScroll:true})
@@ -18,10 +18,12 @@ export function phases(pilot:Pilot,fly:(phase:PhaseCard)=>void) {
     const card=cards[n]
     for(const [i,b] of Array.from(list.children).entries())b.setAttribute('aria-pressed',String(i===n))
     const tag=card.id===8?'Pad exercise':card.practice?'Early exercise':'Nominal'
-    $('#phaseTrack').textContent=tag+'   /   '+(card.role===7?'Recovery team':'Flight crew')
+    const ground=card.ground
+    $('#phaseTrack').textContent=ground?'Ground operations   /   Vehicle engineer':
+      tag+'   /   '+(card.role===7?'Recovery team':'Flight crew')
     $('#phaseName').textContent=card.name
     const fraction=String(Math.abs(card.ticks)%20*5).padStart(2,'0')
-    $('#phaseTime').textContent=time(card.ticks/20)+'.'+fraction
+    $('#phaseTime').textContent=ground?'Before countdown':time(card.ticks/20)+'.'+fraction
     $('#phasePrior').textContent=card.prior
     $('#phaseCondition').textContent=card.condition
     $('#phaseNext').textContent=card.next
@@ -29,12 +31,19 @@ export function phases(pilot:Pilot,fly:(phase:PhaseCard)=>void) {
     start.textContent='Start here'
     hint.textContent=live?'A new start replaces unsaved progress.':'Your recording stays on this device.'
   }
-  async function show(replacing:boolean){
+  async function show(replacing:boolean,ground=false){
     if(picker.open||loading.open)return
-    if(!cards.length){
+    if(!all.length){
       const response=await pilot.run('starts')
       if(!response.starts?.length)throw Error('Rebuild the pilot to enable phase selection.')
-      cards=response.starts
+      all=response.starts
+    }
+    const group=all.filter(c=>c.ground===ground)
+    if(!group.length)throw Error('Rebuild the flight core to enable ground operations.')
+    $('#phaseHeading').textContent=ground?'Prepare launch':'Choose a phase'
+    if(cards[0]!==group[0]){
+      list.replaceChildren()
+      cards=group
       for(const [i,card] of cards.entries()){
         const b=document.createElement('button')
         b.type='button'

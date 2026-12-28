@@ -133,7 +133,10 @@ bool Yard::clear(const Flight& f) const {
     }
     if (job>Doors && gate()!=1.) return false;
     if (job==Points && (speed!=0. || travel!=rail::reverse)) return false;
-    if (job>=Anchor && (travel!=rail::distance || speed!=0.)) return false;
+    // Once the rams are clear, speed belongs to the empty carrier. The
+    // pedestal must remain parked while the driver hands control back.
+    const bool detached=job==Withdraw && running && ram()==-gap;
+    if (job>=Anchor && (travel!=rail::distance || (!detached && speed!=0.))) return false;
     if (job>Withdraw && (retreat!=park || ram()!=-gap)) return false;
     if (job>Connect && (f.umbilical || f.arm || f.plug)) return false;
     if (job>CoreFill && f.stores[LC]!=inventory()[LC]) return false;
@@ -142,27 +145,38 @@ bool Yard::clear(const Flight& f) const {
     return true;
 }
 
-bool Yard::order(Flight& f,unsigned command) {
+bool Yard::allows(const Flight& f,unsigned command) const {
     if (!live()) return false;
-    if (command>=6 && command<=8 && adjustable() && !automatic) {
-        const unsigned next=1u<<(command-6);
-        if (next==setting) return false;
-        setting=next;
+    switch (command) {
+        case 1:return !running && !approved() && clear(f);
+        case 2:return !running && approved() && clear(f);
+        case 3:return running;
+        case 4:return !automatic && !stopped && clear(f);
+        case 5:return automatic;
+        case 6:case 7:case 8:return adjustable() && !automatic && (1u<<(command-6))!=setting;
+        default:return false;
+    }
+}
+
+bool Yard::order(Flight& f,unsigned command) {
+    if (!allows(f,command)) return false;
+    if (command>=6) {
+        setting=1u<<(command-6);
         f.mark("work-feed",payload(),feed());
         return true;
     }
-    if (command==3 && running) {
+    if (command==3) {
         stopped=!stopped;
         if (stopped) flow=0.;
         f.mark(stopped?"work-held":"work-resumed",payload(),index());
         return true;
     }
-    if (command==5 && automatic) {
+    if (command==5) {
         automatic=false;
         f.mark("work-manual",payload(),index());
         return true;
     }
-    if (command==4 && !automatic && !stopped && clear(f)) {
+    if (command==4) {
         automatic=true;
         setting=4;
         f.mark("work-delegated",payload(),segment());
@@ -170,18 +184,14 @@ bool Yard::order(Flight& f,unsigned command) {
         if (!approved() && !order(f,1)) return false;
         return order(f,2);
     }
-    if (running || !clear(f)) return false;
-    if (command==1 && !approved()) {
+    if (command==1) {
         inspected|=flag();
         f.mark("work-checked",payload(),index());
         return true;
     }
-    if (command==2 && approved()) {
-        running=true;
-        f.mark("work-started",payload(),index());
-        return true;
-    }
-    return false;
+    running=true;
+    f.mark("work-started",payload(),index());
+    return true;
 }
 
 // Solve for a speed at the end of this tick from which constant braking

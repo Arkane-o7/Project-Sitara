@@ -2,6 +2,7 @@
 #include "session.hpp"
 #include "return_desk.hpp"
 #include "yard_scene.hpp"
+#include "yard_panel.hpp"
 #include "sitara/audio.h"
 #include "sitara/forecast.hpp"
 #include "sitara/wings.hpp"
@@ -55,9 +56,9 @@ struct Json {
     }
 };
 
-void writeDesk(Json& j,const ReturnDesk& desk) {
+void writeDesk(Json& j,const Desk& desk,const char* key="returnDesk") {
     auto& out=j.out;
-    j.key("returnDesk");
+    j.key(key);
     if(!desk.title) {out+="null";return;}
     out+='{';j.put("title",desk.title);j.put("note",desk.note);j.put("caution",desk.caution);
     j.key("meters");out+='[';
@@ -879,6 +880,7 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         const auto& pose=scene.deck;
         j.key("yard"); s+='{';
         j.put("live",y.live()); j.put("segment",y.segment()); j.put("step",y.index());
+        if (y.live()) writeDesk(j,groundPanel(state),"panel");
         j.put("title",y.title()); j.put("detail",y.detail());
         j.put("running",y.running); j.put("automatic",y.automatic); j.put("stopped",y.stopped);
         j.put("inspected",y.inspected); j.put("approved",y.approved()); j.put("released",y.released);

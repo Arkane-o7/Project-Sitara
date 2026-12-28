@@ -132,7 +132,7 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
     pane('readiness')
   }
   function sync(f:Snapshot){
-    if(!deskRole(f.role)){leave();return false}
+    if(f.yard?.live||!deskRole(f.role)){leave();return false}
     if(!saved)enter()
     if(station!==f.role){station=f.role;confirm=false;graph.reset();focus()}
     button('deskRadio').hidden=!f.network.active

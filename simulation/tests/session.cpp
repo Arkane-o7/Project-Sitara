@@ -49,8 +49,18 @@ static void slicedLoading() {
     si_start_info info{};
     for(unsigned i=1;i<=SI_START_LAST;++i) {
         CHECK(si_describe_start(i,&info)==SI_OK);
-        CHECK(i==SI_START_ESCAPE ? info.mission_ticks==-140 && info.practice : info.mission_ticks>0);
+        if(i>=SI_START_ASSEMBLY) CHECK(info.mission_ticks==-1200 && !info.practice && info.role==SI_ENGINEER);
+        else CHECK(i==SI_START_ESCAPE ? info.mission_ticks==-140 && info.practice : info.mission_ticks>0);
         CHECK(si_prepare_start(i,&j)==SI_OK && si_load_tick(j)==0 && si_load_target(j)>info.mission_ticks);
+        if(i==SI_START_ASSEMBLY) {
+            CHECK(si_load_target(j)==0);
+            CHECK(si_load_work(j,2048)==SI_OK && si_load_tick(j)==0); // first desktop slice
+            auto* bay=si_load_take(j);
+            CHECK(bay && si_tick(bay)==0 && !si_load_take(j));
+            si_close(bay);
+            si_load_close(j);
+            continue;
+        }
         CHECK(si_load_work(j,1)==SI_OK && si_load_tick(j)==1);
         CHECK(!si_load_take(j));
         si_load_close(j);

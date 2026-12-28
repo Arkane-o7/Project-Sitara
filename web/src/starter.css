@@ -1,5 +1,15 @@
-#home footer #chooseStart{background:#122739cc;border:1px solid var(--rule);font-weight:600}
-#home footer #chooseStart:hover{background:#223d56}
+#home footer :is(#chooseStart,#prepareLaunch){background:#122739cc;border:1px solid var(--rule);font-weight:600}
+#home footer :is(#chooseStart,#prepareLaunch):hover{background:#223d56}
+#home footer :is(#chooseStart,#prepareLaunch)>span+span{display:none}
+@media(max-width:935px){
+ #home footer #build{display:none}
+}
+@media(max-width:620px){
+ #home footer{gap:6px}
+ #home footer :is(#chooseStart,#prepareLaunch)>span:first-child{display:none}
+ #home footer :is(#chooseStart,#prepareLaunch)>span+span{display:inline}
+ #home footer button{padding-inline:9px}
+}
 #phasePicker,#loadFlight{
  --inset:clamp(18px,3vw,36px);--mint:#95e7d5;
  width:min(952px,95vw);max-width:none;max-height:94dvh;padding:var(--inset);
@@ -57,7 +67,7 @@
 }
 @media(max-width:490px){
  #home footer{gap:4px;justify-content:space-between;font-size:12px;left:9px;right:9px}
- #home #motion,#home #about,#home #chooseStart{padding-inline:6px;margin-left:0}
+ #home #motion,#home #about,#home #chooseStart,#home #prepareLaunch{padding-inline:6px;margin-left:0}
  #home #about span{display:none}
  #home #about{min-width:54px}
 }

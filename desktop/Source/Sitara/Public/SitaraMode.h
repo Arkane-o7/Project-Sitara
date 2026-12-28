@@ -67,6 +67,7 @@ public:
     FString SoundCaption;
     bool HasAudio() const;
     bool AtDesk() const;
+    bool AtYard() const;
     bool bReturnDesk=false;
     int32 ReturnRow=0, ReturnDial=-1, ReturnConfirm=-1;
     double ReturnValue=0, ConfirmValue=0;
@@ -135,6 +136,7 @@ private:
     bool ReturnInput(APlayerController* PC);
     bool GuideInput(APlayerController* PC);
     bool RadioInput(APlayerController* PC);
+    void YardInput(APlayerController* PC);
     bool DeskInput(APlayerController* PC);
     void ExerciseDesk();
     bool bSoundProof=false;
@@ -265,6 +267,7 @@ public:
     void DrawGuide(ASitaraMode& Mode);
     void DrawRadio(ASitaraMode& Mode);
     void DrawSystems(ASitaraMode& Mode);
+    void DrawYard(ASitaraMode& Mode);
     void DrawDesk(ASitaraMode& Mode);
     void DrawMap(ASitaraMode& Mode);
     void DrawFiles(ASitaraMode& Mode);

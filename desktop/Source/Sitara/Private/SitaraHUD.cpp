@@ -63,6 +63,7 @@ void ASitaraHUD::DrawHUD()
         return;
     }
     if (Data && Mode->Globe && !Mode->Study) {DrawMap(*Mode);return;}
+    if (!Mode->Study && Mode->AtYard()) {DrawYard(*Mode);return;}
     if (Data && Mode->AtDesk()) {DrawDesk(*Mode);return;}
     if (!Mode->Study && !Mode->bShowRig && Data) {
         const bool Muted=Mode->bMuted || Mode->Levels[0]==0.;

@@ -19,7 +19,8 @@ typedef struct si_session si_session;
 typedef struct si_loader si_loader;
 enum si_start {
     SI_START_ORBIT=1, SI_START_ENTRY, SI_START_WATER, SI_START_STERN,
-    SI_START_DROP, SI_START_PRACTICE, SI_START_REPORT, SI_START_ESCAPE, SI_START_LAST=SI_START_ESCAPE
+    SI_START_DROP, SI_START_PRACTICE, SI_START_REPORT, SI_START_ESCAPE,
+    SI_START_ASSEMBLY, SI_START_ROLLOUT, SI_START_LOADING, SI_START_LAST=SI_START_LOADING
 };
 enum { SI_ABI=1, SI_CAP_TRAJECTORY=1, SI_CAP_REPLAY=2, SI_STOP_EVENT=1, SI_STOP_RATE=2 };
 enum si_section { SI_SNAPSHOT=1, SI_EVENTS, SI_SAVE, SI_COMMANDS, SI_FORECAST, SI_CHECKPOINTS };
@@ -96,7 +97,8 @@ SI_EXPORT int si_restore(si_session* s,const char* source,size_t bytes);
 // one owner. All calls on an individual loader must be serialized. Work is
 // bounded in 20 Hz ticks. Take returns a new live session only after all
 // commands up to the target tick have succeeded. Close even after take.
-// Static text and the intended time in ticks since liftoff. A practice
+// Static text and the intended time in ticks since liftoff. All three
+// readiness starts have the same unopened countdown. A practice
 // station is a distinct early-return exercise, never a nominal start.
 typedef struct si_start_info {
     const char *name,*prior,*condition,*next;

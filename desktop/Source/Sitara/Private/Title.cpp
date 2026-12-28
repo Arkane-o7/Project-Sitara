@@ -33,7 +33,7 @@ void USitaraOptics::GetCameraView(float DeltaSeconds,FMinimalViewInfo& Result) {
 }
 
 namespace {
-enum class EChoice { Begin, Inspect, Resume, Info, Motion, Walk, Phases, Start, Back, Points, Restore, None };
+enum class EChoice { Begin, Inspect, Resume, Info, Motion, Walk, Phases, Prepare, Start, Back, Points, Restore, None };
 struct FOption {
     EChoice Id;
     float X,Y,W,H;
@@ -42,7 +42,7 @@ struct FOption {
 struct FPage {
     float S,W,H,X,Y;
     TArray<FOption,TInlineAllocator<9>> Buttons;
-    FPage(int Width,int Height,bool Resume,bool Moving,bool About,bool Phases,bool Loading,
+    FPage(int Width,int Height,bool Resume,bool Moving,bool About,bool Phases,bool Preparing,bool Loading,
           bool History,const TArray<SitaraCheckpoints::FPoint>& Saved) {
         S=FMath::Max(.1f,FMath::Min(Width/1190.f,Height/720.f));
         W=Width/S;H=Height/S;
@@ -53,10 +53,12 @@ struct FPage {
                     Buttons.Add({EChoice::Restore,X,Y-132+I*55.f,339,50,Saved[I].Label()});
             }
             else if (!Loading) {
-                for(int Id=1;Id<=SI_START_LAST;++Id) {
+                const int First=Preparing?SI_START_ASSEMBLY:SI_START_ORBIT;
+                const int Last=Preparing?SI_START_LAST:SI_START_ESCAPE;
+                for(int Id=First;Id<=Last;++Id) {
                     si_start_info Card{};
                     if (si_describe_start(Id,&Card)!=SI_OK) break;
-                    Buttons.Add({EChoice::Start,X,Y-140+(Id-1)*45.f,339,41,UTF8_TO_TCHAR(Card.name)});
+                    Buttons.Add({EChoice::Start,X,Y-140+(Id-First)*45.f,339,41,UTF8_TO_TCHAR(Card.name)});
                 }
             }
             Buttons.Add({EChoice::Back,X,Y+234,161,45,Loading?TEXT("Cancel"):TEXT("Back")});
@@ -70,6 +72,7 @@ struct FPage {
         Buttons.Add({EChoice::Inspect,X+204,Y+91,183,51,TEXT("Explore vehicle")});
         if (Resume) Buttons.Add({EChoice::Resume,X,Y+156,190,45,TEXT("Resume")});
         Buttons.Add({EChoice::Phases,X+(Resume?204.f:0.f),Y+156,183,45,TEXT("Choose phase")});
+        Buttons.Add({EChoice::Prepare,X+(Resume?408.f:204.f),Y+156,183,45,TEXT("Prepare launch")});
         Buttons.Add({EChoice::Info,W-223,H-76,172,46,TEXT("About this flight")});
         Buttons.Add({EChoice::Motion,46,H-76,163,46,Moving?TEXT("Stop motion"):TEXT("Start motion")});
         if (!Saved.IsEmpty()) Buttons.Add({EChoice::Points,W-223,35,172,46,TEXT("Checkpoints")});
@@ -87,7 +90,7 @@ struct FPage {
 
 struct FSitaraTitle {
     bool Suspended=false,Resume=false,About=false,ShowHud=true,Rig=false;
-    bool Phases=false,History=false;
+    bool Phases=false,Preparing=false,History=false;
     TArray<SitaraCheckpoints::FPoint> Saved;
     TUniquePtr<FPhaseStart> Loading;
     EChoice Confirm=EChoice::None;
@@ -131,7 +134,7 @@ void ASitaraMode::ShowCheckpoints() {
 
 void ASitaraMode::CloseTitle() {
     auto* PC=GetWorld()->GetFirstPlayerController();
-    SetReplayMouse(bRadio || bGuide || bReturnDesk);
+    SetReplayMouse(bRadio || bGuide || bReturnDesk || AtYard());
     if (PC->PlayerCameraManager) PC->PlayerCameraManager->SetGameCameraCutThisFrame();
     CastChecked<USitaraOptics>(Camera->GetCameraComponent())->Shift=FVector2D::ZeroVector;
     Title.Reset();
@@ -147,7 +150,7 @@ void ASitaraMode::TitleInput(double Seconds) {
     int W=0,H=0;
     PC->GetViewportSize(W,H);
     if (!W||!H) return;
-    FPage Page(W,H,T.Resume,!bSteady,T.About,T.Phases,T.Loading.IsValid(),T.History,T.Saved);
+    FPage Page(W,H,T.Resume,!bSteady,T.About,T.Phases,T.Preparing,T.Loading.IsValid(),T.History,T.Saved);
     int Next=T.Choice;
     // GetMousePosition can report the OS pointer even on an offscreen
     // viewport with input disabled. Automated controller runs have no mouse.
@@ -184,7 +187,7 @@ void ASitaraMode::TitleInput(double Seconds) {
     }
     if (Back || (Accept && Page.Buttons[Next].Id==EChoice::Back)) {
         if (T.History) { T.History=false;T.Choice=T.Suspended?2:0; }
-        if (T.Phases) { T.Phases=false; T.Choice=T.Suspended?2:0; }
+        if (T.Phases) { T.Phases=false; T.Preparing=false; T.Choice=T.Suspended?2:0; }
         if (T.About) {T.About=false;T.Choice=T.Suspended?2:0;}
         T.Error.Reset();T.Confirm=EChoice::None;
         return;
@@ -195,8 +198,8 @@ void ASitaraMode::TitleInput(double Seconds) {
         Next=(Next+1)%Page.Buttons.Num();
     if (T.Phases || T.History) {
         const FKey Keys[]={EKeys::One,EKeys::Two,EKeys::Three,EKeys::Four,EKeys::Five,EKeys::Six,EKeys::Seven,EKeys::Eight};
-        static_assert(UE_ARRAY_COUNT(Keys)==SI_START_LAST);
-        for (int I=0;I<SI_START_LAST && I<Page.Buttons.Num()-1;++I) if (Press(Keys[I])) Next=I;
+        static_assert(UE_ARRAY_COUNT(Keys)==SI_START_ESCAPE);
+        for (int I=0;I<SI_START_ESCAPE && I<Page.Buttons.Num()-1;++I) if (Press(Keys[I])) Next=I;
     }
     if (T.Choice!=Next) {
         T.Choice=Next;
@@ -225,9 +228,10 @@ void ASitaraMode::TitleInput(double Seconds) {
             return;
         }
         si_loader* Job=nullptr;
-        const int Code=si_prepare_start(Next+1,&Job);
+        const int Source=Next+(T.Preparing?SI_START_ASSEMBLY:SI_START_ORBIT);
+        const int Code=si_prepare_start(Source,&Job);
         if (Code!=SI_OK) { T.Error=UTF8_TO_TCHAR(si_message(Code));return; }
-        T.Loading=MakeUnique<FPhaseStart>(Job,Next+1);
+        T.Loading=MakeUnique<FPhaseStart>(Job,Source);
         T.Confirm=EChoice::None;
         T.Error.Reset();
         return;
@@ -240,6 +244,7 @@ void ASitaraMode::TitleInput(double Seconds) {
         if (Press(EKeys::I)||Press(EKeys::Gamepad_Special_Left)) Action=EChoice::Inspect;
         if (Press(EKeys::V)) Action=EChoice::Walk;
         if (Press(EKeys::P)) Action=EChoice::Phases;
+        if (Press(EKeys::A)) Action=EChoice::Prepare;
         if (Press(EKeys::J)) Action=EChoice::Points;
         if (T.Resume && Press(EKeys::R)) Action=EChoice::Resume;
     }
@@ -250,7 +255,8 @@ void ASitaraMode::TitleInput(double Seconds) {
         return;
     }
     if (Action==EChoice::Points) {ShowCheckpoints();return;}
-    if (Action==EChoice::Phases) {
+    if (Action==EChoice::Phases || Action==EChoice::Prepare) {
+        T.Preparing=Action==EChoice::Prepare;
         T.Phases=true;T.Choice=0;T.Confirm=EChoice::None;T.Error.Reset();
         return;
     }
@@ -308,7 +314,7 @@ void ASitaraMode::TitleCamera(const FQuat& SiteInv,const FVector& Center,FVector
 
 void ASitaraHUD::DrawTitle(ASitaraMode& Mode) {
     const auto& T=*Mode.Title;
-    FPage Page(Canvas->SizeX,Canvas->SizeY,T.Resume,!Mode.bSteady,T.About,T.Phases,T.Loading.IsValid(),T.History,T.Saved);
+    FPage Page(Canvas->SizeX,Canvas->SizeY,T.Resume,!Mode.bSteady,T.About,T.Phases,T.Preparing,T.Loading.IsValid(),T.History,T.Saved);
     const float S=Page.S,W=Page.W,H=Page.H,X=Page.X,Y=Page.Y;
     const auto Paper=FLinearColor(.92,.949,.97),Mist=FLinearColor(.57,.705,.8),
         Gold=FLinearColor(1.,.394,.12),Ink=FLinearColor(.004,.009,.016);
@@ -390,22 +396,25 @@ void ASitaraHUD::DrawTitle(ASitaraMode& Mode) {
             if (!T.Error.IsEmpty()) Text(CardX,Y+252,T.Error,Gold,16,0,true);
             else Text(CardX,Y+252,TEXT("Arrows    Choose      Enter    Load      Esc    Back"),Mist,16);
         } else {
-            Text(X,Y-192,TEXT("Choose a phase"),Paper,36);
+            Text(X,Y-192,T.Preparing?TEXT("Prepare launch"):TEXT("Choose a phase"),Paper,36);
             Text(CardX,Y-191,TEXT("GAGANYAAN     /     CREWED REHEARSAL"),Mist,13,127,true);
             Line(X+359,Y-137,X+359,Y+211,1,FLinearColor(.072,.107,.14));
             si_start_info Card{};
-            if (si_describe_start(T.Choice+1,&Card)==SI_OK) {
-                const FString Role=Card.role==SI_RECOVERY?TEXT("RECOVERY TEAM"):TEXT("FLIGHT CREW");
-                Text(CardX,Y-110,(T.Choice+1==SI_START_ESCAPE?FString(TEXT("PAD EXERCISE")):Card.practice?FString(TEXT("EARLY EXERCISE")):FString(TEXT("NOMINAL")))+
-                    TEXT("      /      ")+Role,Card.practice?Gold:Cool,14,90,true);
+            const int Source=T.Choice+(T.Preparing?SI_START_ASSEMBLY:SI_START_ORBIT);
+            if (T.Choice<Page.Buttons.Num()-1 && si_describe_start(Source,&Card)==SI_OK) {
+                const FString Role=Card.role==SI_ENGINEER?TEXT("VEHICLE ENGINEER"):
+                    Card.role==SI_RECOVERY?TEXT("RECOVERY TEAM"):TEXT("FLIGHT CREW");
+                const FString Track=T.Preparing?TEXT("GROUND OPERATIONS"):Source==SI_START_ESCAPE?
+                    TEXT("PAD EXERCISE"):Card.practice?TEXT("EARLY EXERCISE"):TEXT("NOMINAL");
+                Text(CardX,Y-110,Track+TEXT("      /      ")+Role,Card.practice?Gold:Cool,14,90,true);
                 Text(CardX,Y-57,UTF8_TO_TCHAR(Card.name),Paper,30);
-                Text(CardX,Y-5,FString(Card.mission_ticks<0?TEXT("T"):TEXT("T+"))+SitaraEvents::Moment(Card.mission_ticks),Mist,19);
+                Text(CardX,Y-5,T.Preparing?FString(TEXT("Before countdown")):FString(Card.mission_ticks<0?TEXT("T"):TEXT("T+"))+SitaraEvents::Moment(Card.mission_ticks),Mist,19);
                 Text(CardX,Y+46,UTF8_TO_TCHAR(Card.prior),Paper,19);
                 Text(CardX,Y+79,UTF8_TO_TCHAR(Card.condition),Paper,19);
                 Text(CardX,Y+142,UTF8_TO_TCHAR(Card.next),Cool,18);
             } else Text(CardX,Y-77,TEXT("Return to the opening screen"),Mist,22);
             if (!T.Error.IsEmpty()) Text(CardX,Y+252,T.Error,Gold,16,0,true);
-            else Text(CardX,Y+252,TEXT("1 to 8    Choose      Enter    Start      Esc    Back"),Mist,16);
+            else Text(CardX,Y+252,T.Preparing?TEXT("1 to 3    Choose      Enter    Start      Esc    Back"):TEXT("1 to 8    Choose      Enter    Start      Esc    Back"),Mist,16);
         }
     } else if (T.About) {
         Box(X-31,Y-217,615,459,FLinearColor(.003,.01,.019,.95));
@@ -431,7 +440,7 @@ void ASitaraHUD::DrawTitle(ASitaraMode& Mode) {
         if (!T.Error.IsEmpty()) Text(X,Info,T.Error,Gold,15,0,true);
         else if (T.Suspended) Text(X,Info,TEXT("Current flight suspended"),Mist,15);
         else if (T.Resume) Text(X,Info,TEXT("R    Resume your most recent recording"),Mist,15);
-        Text(240,H-53,TEXT("Arrows   Choose       Enter   Select       V   Walk the pad       P   Choose phase"),Mist,14);
+        Text(240,H-53,TEXT("Arrows   Choose     Enter   Select     V   Walk     P   Phases     A   Prepare launch"),Mist,14);
     }
     for (int I=0;I<Page.Buttons.Num();++I) {
         const auto& B=Page.Buttons[I];
@@ -440,7 +449,7 @@ void ASitaraHUD::DrawTitle(ASitaraMode& Mode) {
         const bool Foot=B.Id==EChoice::Motion || (B.Id==EChoice::Info && !T.About);
         const bool Toggle=B.Id==EChoice::Motion;
         if (Selected) Box(B.X,B.Y,B.W,B.H,Gold);
-        else if (Begin || B.Id==EChoice::Resume || B.Id==EChoice::Phases ||
+        else if (Begin || B.Id==EChoice::Resume || B.Id==EChoice::Phases || B.Id==EChoice::Prepare ||
                  B.Id==EChoice::Start || B.Id==EChoice::Back || B.Id==EChoice::Points || B.Id==EChoice::Restore) Box(B.X,B.Y,B.W,B.H,FLinearColor(.018,.041,.068));
         const auto Tint=Selected?Ink:Paper;
         const float Mid=B.Y+B.H*.5;
@@ -551,6 +560,7 @@ void ASitaraMode::ExerciseTitle() {
             Out->SetBoolField(TEXT("resume"),Title->Resume);
             Out->SetBoolField(TEXT("about"),Title->About);
             Out->SetBoolField(TEXT("phases"),Title->Phases);
+            Out->SetBoolField(TEXT("preparing"),Title->Preparing);
             Out->SetBoolField(TEXT("library"),Title->History);
             Out->SetNumberField(TEXT("records"),Title->Saved.Num());
             Out->SetBoolField(TEXT("loading"),Title->Loading.IsValid());

@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M2 · Three live preparation starts and the engineer controls
+
+Q02–06, Q09, Q10, Q16, Q19, Q24, Q33–37, Q39 and Q40. Three candidate sessions matched the uninterrupted native command route including saves and handover at tick 620242. Fixed a rejected mid-withdrawal handback at tick 310910. The isolated panel test compared actual commands and readings. Checked 152 enabled web choices against 44 native snapshots, desktop controller increments and 180 button targets. Single-worker TypeScript passed. The hold continues. Both player interfaces are source only until rebuilt and exercised. [Verification](documentation/m2-ground-starts.md).
+
 ## 2026-12-28 · M2 · Moving assembly and load accounting
 
 Q02–06, Q09, Q10, Q13, Q19, Q24, Q28, Q34, Q36–37, Q39 and Q40. The core reports 33 independent ground transforms and the actual charge on the hook. Ground vent effects now wait for vapor loss. Small native checks passed 44 states. Node verified 2,904 pad poses per tier using the client logic. The 1,408 tread contacts per tier exposed a 9.594 mm Low gap. Increased just the tread resolution. New export, Wasm and game tests are deferred during quiet hours. [Verification](documentation/m2-carrier.md#moving-the-exported-parts--28-december).

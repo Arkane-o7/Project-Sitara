@@ -5,6 +5,7 @@ import math
 from pathlib import Path
 
 from abort import probes
+from yard_panel import check as panel
 from mission import Flight, HZ, connection
 from portable import PILOT
 from return_window import sunlight
@@ -33,6 +34,7 @@ def locks(exe):
 
 
 def inspect(s):
+    panel(s)
     y = s['yard']
     assert y['live'] == (y['step'] < 18)
     assert len(y['trucks']) == 4

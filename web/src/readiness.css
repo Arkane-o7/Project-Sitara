@@ -1,0 +1,80 @@
+/* Ground work leaves the centre of the bay visible. The heading and
+   gauges stay available when only the command column needs to scroll. */
+#hud.groundWork :is(#missionControl,#camera,#instruments,#procedure,#cabin){display:none}
+#groundWork,#groundReadings{
+ position:absolute;background:linear-gradient(109deg,#04111df2,#061423db);
+ border-left:2px solid #88ddd6;padding:16px 18px
+}
+#groundReadings{left:var(--x);top:48%;transform:translateY(-50%);min-width:167px}
+#groundSource,#workStep{color:#9aeee1}
+#groundSource{margin:0 0 15px}
+#groundReadings dl{gap:12px;display:grid}
+#groundReadings dt{text-transform:uppercase}
+#groundReadings dd{font-size:clamp(16px,1.2vw,22px);white-space:nowrap}
+#groundWork{
+ width:clamp(320px,24vw,392px);right:var(--x);bottom:calc(var(--y) + 72px);
+ max-height:calc(100dvh - 2 * var(--y) - 158px);overflow:auto;overscroll-behavior:contain;
+ pointer-events:auto;scrollbar-width:thin
+}
+#groundWork.caution{border-color:var(--amber)}
+.workHead,.workTrack{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.workHead{font-size:11px;letter-spacing:.1em;font-weight:650;text-transform:uppercase}
+#workState{color:var(--amber)}
+#workTitle{font-size:clamp(19px,1.4vw,24px);line-height:1.24;margin:8px 0 6px;letter-spacing:-.018em}
+#workPercent{font:12px var(--mono);min-width:4ch;text-align:right}
+#workProgress{height:5px;border:none;flex:1;min-width:0;width:100%;background:#426077;accent-color:#93e8db}
+#workProgress::-webkit-progress-bar{background:#426077}
+#workProgress::-webkit-progress-value{background:#93e8db}
+#workProgress::-moz-progress-bar{background:#93e8db}
+#workNote{font-size:14px;line-height:1.45;margin:10px 0 14px;color:#e4eff9}
+#workOrders{display:grid;grid-template-columns:1fr 1.15fr;gap:9px}
+#hud #groundWork button{padding:3px 6px;min-height:44px;line-height:1.24;font-size:14px}
+#hud #groundWork button:focus-visible{outline-offset:1px}
+#workPrimary:has(+[hidden]){grid-column:1/-1}
+#workDrive{display:grid;grid-column:1/-1;grid-template-columns:minmax(40px,auto) repeat(3,1fr);align-items:center;gap:7px}
+#driveLabel{color:var(--ice);font-size:13px;margin-right:4px}
+#hud #groundWork #workDrive button[aria-pressed=true]{color:#adf3e5;background:#113739;border-color:#88ddd6;opacity:1}
+#workKeys{font-size:12px;color:var(--ice);margin:10px 0 0;letter-spacing:.01em}
+#hud.groundWork #cue{flex:1;min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#hud.groundWork.reviewing #groundWork{bottom:calc(var(--y) + 183px);max-height:calc(100dvh - 2 * var(--y) - 268px)}
+@media(max-width:960px),(max-height:660px){
+ #groundWork{width:281px;padding:12px}
+ #groundReadings{padding:12px;min-width:142px}
+ #groundReadings dd{font-size:15px}
+ #groundReadings dl{gap:8px}
+ #workTitle{font-size:18px}
+ #workNote{font-size:13px;margin:7px 0 10px}
+ #workOrders{gap:6px}
+ #hud #groundWork button{font-size:13px}
+ #workKeys{font-size:11px;margin-top:7px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #hud.groundWork{--x:12px;--y:max(10px,env(safe-area-inset-top))}
+ #groundWork{bottom:calc(var(--y) + 55px);max-height:calc(100dvh - 2 * var(--y) - 122px);padding:8px 10px}
+ #groundReadings{top:calc(var(--y) + 60px);transform:none;min-width:132px;padding:6px 10px}
+ #groundSource,#workKeys{display:none}
+ #groundReadings dl{gap:4px}
+ #groundReadings dt{letter-spacing:.025em}
+ #workTitle{font-size:16px;margin:3px 0}
+ #workNote{font-size:12px;margin:3px 0 6px}
+ #hud.groundWork.reviewing #groundWork{display:none}
+ #hud.groundWork.reviewing #groundReadings{max-height:calc(100dvh - 230px);overflow:auto;pointer-events:auto}
+}
+@media(max-width:660px) and (orientation:portrait){
+ #hud.groundWork{--x:12px;--y:max(10px,env(safe-area-inset-top))}
+ #groundReadings{top:calc(var(--y) + 67px);right:var(--x);transform:none;padding:7px 12px}
+ #groundSource,#workKeys,#hud.groundWork #cue{display:none}
+ #groundReadings dl{grid-template-columns:1fr 1fr;gap:4px 8px}
+ #groundReadings dt{font-size:10px;letter-spacing:.04em}
+ #groundReadings dd{font-size:14px;line-height:1.15}
+ #groundWork{left:var(--x);width:auto;bottom:calc(var(--y) + 54px);max-height:38dvh;padding:9px 12px}
+ #workTitle{font-size:17px;margin:4px 0}
+ #workNote{font-size:13px;line-height:1.3;margin:6px 0 8px}
+ #hud.groundWork.reviewing #groundWork{bottom:calc(var(--y) + 168px);max-height:26dvh}
+ #hud.groundWork #inspect{margin-left:auto}
+}
+@media(pointer:coarse){#workKeys{display:none}}
+@media(forced-colors:active){
+ #groundWork,#groundReadings{border:1px solid CanvasText}
+ #hud #workDrive button[aria-pressed=true]{border:3px solid Highlight}
+}

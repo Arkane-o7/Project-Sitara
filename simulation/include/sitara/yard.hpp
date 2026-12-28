@@ -45,6 +45,7 @@ struct Yard {
     const char* title() const;
     const char* detail() const;
     Vec3 suspended() const;
+    bool allows(const Flight& flight,unsigned command) const;
     bool order(Flight& flight,unsigned command);
     void advance(Flight& flight);
 private:

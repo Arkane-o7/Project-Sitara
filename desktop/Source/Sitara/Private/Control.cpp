@@ -35,8 +35,13 @@ FString ClockText(double Time) {
 }
 }
 
+bool ASitaraMode::AtYard() const {
+    return State && State->HasTypedField<EJson::Object>(TEXT("yard")) &&
+        State->GetObjectField(TEXT("yard"))->GetBoolField(TEXT("live"));
+}
+
 bool ASitaraMode::AtDesk() const {
-    if (Replay || !State) return false;
+    if (Replay || !State || AtYard()) return false;
     const int Job=int(State->GetNumberField(TEXT("role")));
     return Job==SI_DIRECTOR || Job==SI_ENGINEER;
 }

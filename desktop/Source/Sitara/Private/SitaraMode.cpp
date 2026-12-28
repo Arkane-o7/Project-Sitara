@@ -1,4 +1,5 @@
 #include "SitaraMode.h"
+#include "Camera/PlayerCameraManager.h"
 #include "CheckpointLibrary.h"
 #include "Study.h"
 #include "SitaraSound.h"
@@ -693,15 +694,16 @@ void ASitaraMode::Input(float Seconds)
     if (GuideInput(PC)) return;
     if (RadioInput(PC)) return;
     if (MixInput(PC)) return;
-    if (!Replay && !Study && !Globe && DeskInput(PC)) return;
+    if (!Replay && !Study && !Globe && !AtYard() && DeskInput(PC)) return;
     if (PC->WasInputKeyJustPressed(EKeys::I) || PC->WasInputKeyJustPressed(EKeys::Gamepad_Special_Left)) {
         ToggleStudy();
         if (!Study) {
-            if (Replay || bRadio || bGuide || bReturnDesk) SetReplayMouse(true);
+            if (Replay || bRadio || bGuide || bReturnDesk || AtYard()) SetReplayMouse(true);
             return;
         }
     }
     if (Study) {Study->Input(*this,PC,Seconds); return;}
+    if (AtYard()) { YardInput(PC); return; }
     if (MapInput(PC,Seconds)) return;
     if (CameraInput(PC)) return;
     if (PC->WasInputKeyJustPressed(EKeys::R)) bShowRig=!bShowRig;
@@ -827,6 +829,7 @@ void ASitaraMode::StepFlight(float DeltaSeconds,int64 Limit,double* TimeSpent)
     const double Rate=State->GetNumberField(TEXT("rate"));
     if (Rate>0) Budget+=DeltaSeconds;
     if (Budget*Rate*20>=1 && si_tick(Session)<Limit) {
+        const bool GroundWork=AtYard();
         const int64 Now=si_tick(Session);
         const int64 Steps=FMath::Min<int64>(1200,FMath::FloorToInt64(Budget*Rate*20));
         const double Begin=TimeSpent?FPlatformTime::Seconds():0.;
@@ -838,6 +841,13 @@ void ASitaraMode::StepFlight(float DeltaSeconds,int64 Limit,double* TimeSpent)
         }
         else Feedback=TEXT("Recording time limit reached");
         Sync();
+        if (GroundWork && !AtYard()) {
+            bResetReceiver=true;
+            Feedback.Reset();
+            if (!Study) SetReplayMouse(false);
+            if (auto* PC=GetWorld()->GetFirstPlayerController(); PC && PC->PlayerCameraManager)
+                PC->PlayerCameraManager->SetGameCameraCutThisFrame();
+        }
     }
     bCatchingUp=Budget>.35 && Rate>0;
     Present();

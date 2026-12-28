@@ -22,7 +22,10 @@ constexpr Destination stops[]{
     {239938,Phase::Entry,SI_PILOT,227762,"entry-interface"},
     {245999,Phase::Afloat,SI_PILOT,245999,"splashdown"},
     {5146158,Phase::Recovered,SI_RECOVERY,5146158,"crew-recovered"},
-    {1060,Phase::Count,SI_PILOT,1060,"hold"}
+    {1060,Phase::Count,SI_PILOT,1060,"hold"},
+    {0,Phase::Pad,SI_ENGINEER,0,"yard-open"},
+    {17700,Phase::Pad,SI_ENGINEER,17700,"escape-tower-seated"},
+    {340542,Phase::Pad,SI_ENGINEER,340542,"carrier-parked"}
 };
 static_assert(std::size(stops)==SI_START_LAST);
 struct Briefing {
@@ -44,7 +47,13 @@ constexpr Briefing cards[]{
     {"Recovery report","All three crew members are aboard the ship.",
      "The full rehearsal is available for review.","Use F6 for events or F8 to replay the flight."},
     {"Pad escape","Crew aboard. The count is held at T-7 seconds.",
-     "Arm and umbilical clear. Wind is blowing offshore.","Open N and confirm escape to leave the booster."}
+     "Arm and umbilical clear. Wind is blowing offshore.","Open N and confirm escape to leave the booster."},
+    {"Vehicle assembly","One booster is seated in the second high bay.",
+     "The second HS200 is on the hook.","Check the load before lowering it."},
+    {"Rollout","All five lifts are complete. The tanks are dry.",
+     "The doors are closed. The transporter is ready.","Inspect the opening and back out to the junction."},
+    {"Propellant loading","The pedestal is anchored on the Second Launch Pad.",
+     "The transporter has backed away.","Connect the services and monitor both stages."}
 };
 static_assert(std::size(cards)==std::size(stops));
 
@@ -56,7 +65,8 @@ int si_describe_start(uint32_t id,si_start_info* out) {
     if (tested!=data::checksum) return SI_INCOMPATIBLE;
     const auto& b=cards[id-1];
     const auto& d=stops[id-1];
-    *out={b.name,b.prior,b.condition,b.next,d.tick-ticks(data::countdown),d.role,practice(id)||id==SI_START_ESCAPE};
+    const auto clock=(id>=SI_START_ASSEMBLY?0:d.tick)-ticks(data::countdown);
+    *out={b.name,b.prior,b.condition,b.next,clock,d.role,practice(id)||id==SI_START_ESCAPE};
     return SI_OK;
 }
 
@@ -73,6 +83,15 @@ int si_loader::plan(unsigned id) {
     const auto crew=[&](Tick tick,unsigned action,double value=0.) {
         order(tick,SI_PILOT,SI_CAPSULE,action,value);
     };
+    if(id>=SI_START_ASSEMBLY) {
+        // Reissue accepted orders only. Each segment stops for inspection
+        // even when its predecessor was delegated to the ground team.
+        order(0,SI_PILOT,SI_RANGE,SI_WORKS);
+        if(id>=SI_START_ROLLOUT) order(0,SI_ENGINEER,SI_RANGE,SI_WORKS,4);
+        if(id>=SI_START_LOADING)
+            order(stops[SI_START_ROLLOUT-1].tick,SI_ENGINEER,SI_RANGE,SI_WORKS,4);
+        return SI_OK;
+    }
     if(id==SI_START_ESCAPE) {
         order(0,SI_INSTRUCTOR,SI_RANGE,SI_ESCAPE,1);
         crew(0,SI_BOARD);
@@ -129,6 +148,12 @@ bool si_loader::arrived() const {
     const auto& s=candidate->state;
     const auto& f=s.flight;
     const auto& d=stops[source-1];
+    if(source>=SI_START_ASSEMBLY) {
+        const auto expected=source==SI_START_ASSEMBLY?Job::Second:
+                            source==SI_START_ROLLOUT?Job::Doors:Job::Connect;
+        if(f.yard.job!=expected || f.yard.running || f.yard.automatic ||
+           f.yard.approved() || f.boarded || f.yard.speed!=0.) return false;
+    }
     if(source==SI_START_ESCAPE && !(f.held && f.canEscape() && f.escape.drill)) return false;
     return f.tick==target && f.phase==d.phase && s.role==d.role &&
         std::any_of(f.events.begin(),f.events.end(),[&](const Event& e) {
