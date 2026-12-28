@@ -29,6 +29,8 @@ constexpr FLens FlightLenses[]={
     {TEXT("HS.2"),TEXT("HS.2.rear"),TEXT("HS.2    /    EAST BOOSTER"),66.}
 };
 
+static_assert(7+UE_ARRAY_COUNT(FlightLenses)==ASitaraMode::FirstStationView);
+
 bool Airborne(const TSharedPtr<FJsonObject>& State, const FLens& Lens)
 {
     for (const auto& Entry:State->GetArrayField(TEXT("parts"))) {

@@ -620,6 +620,7 @@ void ASitaraMode::Present()
     }
     double Fov=53;
     if (View>=3 && View<=6 && State->GetNumberField(TEXT("met"))>60.) View=0;
+    if (View>=FirstStationView && !CanVisit()) CutTo(0);
     if (bShowRig) {
         Aim=FVector(80,45,146);
         Eye=Aim+FRotator(15,Azimuth-30,0).Vector()*700.*Zoom;
@@ -735,6 +736,16 @@ void ASitaraMode::Present()
         Fov=FMath::Clamp(FMath::RadiansToDegrees(2.*FMath::Atan(Span*2.85*Wide/FVector::Distance(Aim,Eye))),.05,55.);
         Horizon=FVector::UpVector;
     }
+    else if (FirstView()) {
+        FirstLens(FirstView()-1,Pad,Eye,Aim,Horizon,Fov);
+        // Pan in lens coordinates to retain the small measured camera roll.
+        const auto BaseLens=FRotationMatrix::MakeFromXZ(Aim-Eye,Horizon).ToQuat();
+        const auto VisitDirection=BaseLens*FRotator(ServiceTilt,ServiceAzimuth,0.).Quaternion();
+        Aim=Eye+VisitDirection.GetForwardVector()*10000.;
+        Horizon=VisitDirection.GetUpVector();
+        Fov=2.*FMath::RadiansToDegrees(FMath::Atan(
+            FMath::Tan(FMath::DegreesToRadians(.5*Fov))*ServiceZoom));
+    }
     else if (bInCabin && !bShowRig) Cockpit(Eye,Aim,Horizon,Fov);
     else if (FlightView()) {
         FlightCamera(Eye,Aim,Horizon,Fov);
@@ -764,6 +775,12 @@ void ASitaraMode::Present()
     UpdateAudio(Eye,Pad);
 }
 
+bool ASitaraMode::CanVisit() const
+{
+    return State && !Replay && !AtYard() && !AtDesk() && !bOnFoot && !bInCabin &&
+        !State->GetBoolField(TEXT("boarded")) && State->GetStringField(TEXT("phase"))==TEXT("pad");
+}
+
 void ASitaraMode::Input(float Seconds)
 {
     auto* PC=GetWorld()->GetFirstPlayerController();
@@ -787,11 +804,22 @@ void ASitaraMode::Input(float Seconds)
     if (AtYard()) { YardInput(PC,Seconds); return; }
     if (MapInput(PC,Seconds)) return;
     if (CameraInput(PC)) return;
+    const bool AdvanceSite=PC->WasInputKeyJustPressed(EKeys::F) ||
+        PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Top);
+    const bool Accept=PC->WasInputKeyJustPressed(EKeys::Enter) ||
+        (!bOnFoot && PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Bottom));
+    if ((AdvanceSite || (Accept && FirstView())) && CanVisit()) {
+        bDirected=bShowRig=false;
+        ServiceZoom=1.;
+        ServiceAzimuth=ServiceTilt=0.;
+        CutTo(FirstStationView+FirstView()%3);
+        return;
+    }
     if (PC->WasInputKeyJustPressed(EKeys::R)) bShowRig=!bShowRig;
     if (PC->WasInputKeyJustPressed(EKeys::Tab)) bShowHud=!bShowHud;
     if (PC->WasInputKeyJustPressed(EKeys::C) || PC->WasInputKeyJustPressed(EKeys::Gamepad_RightShoulder)) {
         bShowRig=false;
-        View=(bOnFoot || bInCabin || View>=3)?0:(View+1)%3;
+        CutTo((bOnFoot || bInCabin || View>=3)?0:(View+1)%3);
         bInCabin=false;
         bOnFoot=false;
     }
@@ -819,8 +847,7 @@ void ASitaraMode::Input(float Seconds)
     if (PC->WasInputKeyJustPressed(EKeys::SpaceBar) || PC->WasInputKeyJustPressed(EKeys::Gamepad_Special_Right))
         Issue(State->GetBoolField(TEXT("paused"))?SI_RESUME:SI_PAUSE);
     if (PC->WasInputKeyJustPressed(EKeys::H)) Issue(State->GetBoolField(TEXT("hold"))?SI_RELEASE:SI_HOLD);
-    if (PC->WasInputKeyJustPressed(EKeys::Enter)
-        || (!bOnFoot && PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Bottom))) {
+    if (Accept) {
         if (!State->GetBoolField(TEXT("boarded"))) Issue(SI_BOARD);
         else if (!State->GetBoolField(TEXT("checked"))) Issue(SI_READY);
         else Issue(SI_COUNT);
@@ -839,13 +866,17 @@ void ASitaraMode::Input(float Seconds)
             FlightZoom=FMath::Min(1.5,FlightZoom/.9);
         return;
     }
-    const bool Service=ServiceView()!=0;
+    const bool Service=ServiceView()!=0 || FirstView()!=0;
     double& Yaw=Service?ServiceAzimuth:Azimuth;
     double& Tilt=Service?ServiceTilt:Elevation;
     double& Lens=Service?ServiceZoom:Zoom;
     if (Service && PC->WasInputKeyJustPressed(EKeys::Home)) {Yaw=Tilt=0; Lens=1;}
-    if (PC->WasInputKeyJustPressed(EKeys::MouseScrollUp)) Lens=FMath::Max(.22,Lens*.9);
-    if (PC->WasInputKeyJustPressed(EKeys::MouseScrollDown)) Lens=FMath::Min(4.,Lens/.9);
+    if (PC->WasInputKeyJustPressed(EKeys::MouseScrollUp) ||
+        (FirstView() && PC->WasInputKeyJustPressed(EKeys::Equals)))
+        Lens=FMath::Max(FirstView()?.35:.22,Lens*.9);
+    if (PC->WasInputKeyJustPressed(EKeys::MouseScrollDown) ||
+        (FirstView() && PC->WasInputKeyJustPressed(EKeys::Hyphen)))
+        Lens=FMath::Min(FirstView()?1.55:4.,Lens/.9);
     const float StickX=PC->GetInputAnalogKeyState(EKeys::Gamepad_RightX);
     const float StickY=PC->GetInputAnalogKeyState(EKeys::Gamepad_RightY);
     if (FMath::Abs(StickX)>.16) Yaw+=Seconds*62*StickX;

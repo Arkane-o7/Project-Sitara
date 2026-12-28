@@ -156,9 +156,10 @@
    <p id="workKeys">1–3 time · 4–6 equipment · H hold</p>
   </section>
   <section id="procedure">
-   <span class="kicker" id="task"></span>
+   <span class="kicker" id="task" aria-live="polite" aria-atomic="true"></span>
    <div id="hint"></div>
    <button class="bright" id="primary"></button>
+   <button id="firstBack" hidden aria-keyshortcuts="C">Second Pad · C</button>
    <button id="returnOpen" aria-keyshortcuts="N" aria-haspopup="dialog" hidden>Return to Earth · N</button>
    <button id="guideOpen" aria-keyshortcuts="G" aria-haspopup="dialog" hidden>Attitude · G</button>
    <button id="openCover" aria-keyshortcuts="O" hidden>Open covers · O</button>
@@ -194,6 +195,11 @@
     <option value="bridge">Crew bridge · G</option>
     <option value="cryo">Cryo arm · G</option>
     <option value="leads">Ground leads · G</option>
+    <optgroup label="First Pad · F" id="firstGroup">
+     <option value="siteHall">Hall</option>
+     <option value="siteCurve">Curve</option>
+     <option value="siteApproach">Track</option>
+    </optgroup>
     <option value="walk">On foot</option>
     <option value="seat" disabled>Cockpit</option>
     <option value="right" disabled>Right window</option>

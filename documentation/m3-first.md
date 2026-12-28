@@ -73,3 +73,32 @@ On 28 December 2026 the Web-04d ground camera from main 091e5a8 was integrated w
 - Each pad has 15 emissive sections. The Mac parameter reads (4.0000, 2.6615, 1.4256). The full pack initially tripped an old ten-field unpack in the chest inspection. Switched that consumer to named fields. Regenerating to `build/b7check` gave byte-identical streams for both vehicles, pads, recovery sets and the rig. Suit markings, terrain staging, 1,408 wheel checks per tier, assets, the brief, browser packaging fixtures, quiet hours and TypeScript passed. No native standalone recook or updated player download in this test.
 - High/Low pad exports are 17,048,392/8,963,216 bytes, 381,404/194,796 triangles and 808/693 native sections. Watch that count when adding the enclosure. Preserve space for flight assets and check low-spec draw cost.
 - Local evidence in `artifacts/verify/` includes `flpb7-{lenses,front,ue-check,pack-fix,web-survey,survey,survey-small}.log`, `flpb7-web/{gpu,gl}`, `flpb7-survey{,-low}`, `flpb7-light.jpg` (Chrome B2/B7 and Mac B5/B7) and `flpb7-{19,20,21}-review.jpg`. The source and two actual players are followed by overlaid edges. The checked frames expose conspicuous bare roadside areas, a missing launch-end complex and low tree density. The blue panel is pale in UE, and lamps lose contrast at Low. Keep those differences open.
+
+## Visit before boarding
+
+In either development client use **F** from the exterior with an unboarded vehicle at Second Pad. The hall, transfer curve and pad approach use the three B7 lens frames above. The photographer's pose is a starting point. Pan and zoom belong to the viewer. The phone uses the actual space between instruments and controls to fit the roof and paving after a resize. Return with **C**. Camera cuts leave the rehearsal, crew, mission clock settings and history alone. Look for **First Pad** in the browser camera menu or use the secondary controller action. The Mac controller uses the top face button. Both accept the bottom button to advance and right shoulder to return. On foot, the boarding controls still apply.
+
+### Repeat the input tests
+
+Run the quiet and storage checks first. Use the same B7 and W4 data as [the wheel test](m2-carrier.md#running-gear-and-reflected-light). Rebuild the desktop editor after the camera input change.
+
+```sh
+python3 tools/desktop.py --mute --offscreen --ground-test
+python3 tools/desktop.py --mute --offscreen --ground-test --low --size 1024x576
+python3 tests/desktop_ground.py --pilot build/native/pilot --numeric artifacts/verify/tour4-numeric
+python3 tests/desktop_ground.py --pilot build/wasm/pilot.mjs
+# In web/ against the running local development build
+for t in first-visit controller keyboard-route ingress track
+do
+  BASE=http://127.0.0.1:4185 ART=../artifacts/verify/repeat-"$t" node --experimental-strip-types test/"$t".mjs || break
+done
+```
+
+- In `artifacts/verify/tour0-visit.log` the old player stayed in the director view. Early mobile controls overlapped. After correcting the layout, the roof still projected to 21.3% of screen height under an instrument panel ending at 24.5% on a 320 px phone. See `tour2a-visit.log`. The test projects P9 rows 225 and 916 through the live lens and requires a margin at each end.
+- `tour5-first-visit/` covers a 1280 × 720 WebGPU desktop, 1024 × 576 WebGL 2 and three emulated touch layouts down to 320 × 568. Compared the full state and event log at a frozen tick. Verified aim, mouse drag, touch pan, pinch, rotation, reset, map round trip, return and disabled cameras after boarding. `tour4-controller.log` and `tour4-keyboard-route.log` cover virtual controller input, a changed F binding and letter shortcuts disabled. `tour3-ingress.log` includes boarding and flight on three profiles. No physical phone or controller was connected.
+- In `tour0-ground-test.log` Enter boarded during the visit. A separate reset assertion in `tour1-ground-test.log` caught a 2.3 × 10⁻¹³ cm last-bit difference in the reported camera height. Check restoration within eight double-precision steps per position component, with identical axes and FOV. Also compare engine position to the assembled survey to 0.2 mm, axes to four parts per million and FOV to 0.0001°. `tour2-ground/` and `tour2-ground-low-1024x576/` passed all 105 observations each. Frames 87–99 cover handoff, the three stations, return, walk, board and the locked action. `tour2-mac.jpg` and `tour2-low.jpg` are the visual comparisons. The latter compares a daytime Mac ground handoff to a predawn browser start, so colour does not have a common exposure.
+- Both pilots passed 311 requests with 24 events on tick edges. The numeric test compared 9,072 browser poses and detected eight deliberate faults. Kit, quiet-hours, browser package input and TypeScript checks passed. These checks do not validate track gauge, neighbouring structures or real launch operations.
+
+The empty launch end, bright track bed, sparse ground cover and missing roadside details are obvious in the player. The visit does not place another rocket at the site. The closed and open leaves are a single historical reference configuration. Travel clearance and drive mechanisms are pending.
+
+Adjacent controls passed the Mac `--route`, `--cabin` and `--track` tests (`tour4-*`) and the three browser flight profiles (`tour5-track.log`). The worst position difference across 31 tracking frames was below 0.4 micrometres on Mac and below 0.2 nanometres on the browser.

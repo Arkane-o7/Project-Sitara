@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M3 · First Pad before boarding
+
+Q03, Q06, Q10, Q33–36 and Q40. Five browser layouts including touch rotation, re-assigned controls, both Mac ground routes with 105 observations each, flight tracking, ingress and cabin checks passed. Scope is three camera positions, with launch structures and moving doors still open. [Verification](documentation/m3-first.md#visit-before-boarding).
+
 ## 2026-12-28 · M2–M3 · Transporter surfaces and hall exposure
 
 Q03, Q06, Q10, Q33–36 and Q40. 32 faces and 24 bearing plates checked per tier. G34 P10 pivot now misses by 0.67 px. All twelve Chrome runs and both 96-state Mac drives passed. Mac High sampled wheel clipping fell from 84.9% to zero at the bend. The wheel shape and lighting are playable on the developer builds. No new downloadable build yet. [Verification](documentation/m2-carrier.md#running-gear-and-reflected-light).

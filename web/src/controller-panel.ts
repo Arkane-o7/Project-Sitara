@@ -111,6 +111,7 @@ export function controllerPanel(parent:HTMLElement,initial:Profile,connection:st
     const routes=[
       ['Opening screen',key('back')+' walks the pad. '+key('secondary')+' chooses a phase. '+key('alternate')+' opens ground operations.'],
       ['Ground',key('primary')+' checks then starts work. '+key('alternate')+' holds or resumes it. '+key('secondary')+' delegates.'],
+      ['First Pad',key('secondary')+' visits the hall from the exterior before boarding. '+key('primary')+' advances the view. '+key('camera')+' returns to Second Pad.'],
       ['Boarding',key('alternate')+' turns around. '+key('secondary')+' opens covers. '+key('primary')+' rides the lift, boards or follows the checklist.'],
       ['Flight',key('station')+' opens Mission control. '+key('camera')+' changes view. '+key('secondary')+' opens return or escape controls when available.'],
       ['Mission control',key('camera')+' changes desk. '+key('secondary')+' polls stations. '+key('alternate')+' requests or releases a hold.'],

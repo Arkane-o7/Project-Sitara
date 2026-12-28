@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu'
 import {decodeKey} from './keyboard'
+import {visitLens,firstIndex,type FirstView} from './first'
 import { local } from './assembly'
 import { Frame } from './coordinates'
 import {placeWorkLens,type WorkWindow} from './ground-optics'
@@ -14,7 +15,7 @@ const mounts:Record<string,{eye:V3;aim:V3;fov:number}>={
   leads:{eye:[-9.35,6.28,3.68],aim:[-3.92,2.96,1.87],fov:59}
 }
 export const serviceView=(name:string)=>Object.hasOwn(mounts,name)
-export type CameraName='table'|'bridge'|'cryo'|'leads'|'director'|'chase'|'tower'|'remote'|FlightView|'onboard'|'map'|'walk'|'seat'|'left'|'right'
+export type CameraName=FirstView|'table'|'bridge'|'cryo'|'leads'|'director'|'chase'|'tower'|'remote'|FlightView|'onboard'|'map'|'walk'|'seat'|'left'|'right'
 const lenses={
   west:['CY','west',46],
   east:['CY','east',46],
@@ -79,6 +80,7 @@ export class Cameras {
   }
   workView=0
   workWindow?:WorkWindow
+  siteWindow?:WorkWindow
   receiverAspect=0
   yaw=0
   tilt=0
@@ -162,7 +164,8 @@ export class Cameras {
   optics(){
     const c=this.camera
     return {forward:new T.Vector3(0,0,-1).applyQuaternion(c.quaternion).toArray(),
-      upward:axis.clone().applyQuaternion(c.quaternion).toArray(),vertical:c.fov}
+      upward:axis.clone().applyQuaternion(c.quaternion).toArray(),vertical:c.fov,
+      shift:c.view?.enabled?[c.view.offsetX/c.view.fullWidth,c.view.offsetY/c.view.fullHeight]:[0,0]}
   }
   place(frame:Frame) {
     const f=frame.s
@@ -171,6 +174,14 @@ export class Cameras {
     c.fov=40
     c.near=.12
     c.far=65000
+    const station=firstIndex(this.mode)
+    if(station>=0&&!f.yard?.live){
+      if(c.view?.enabled)c.clearViewOffset()
+      visitLens(frame,c,this.parts.get('FLP.Rail')!,station,this.zoom,this.siteWindow)
+      c.rotateY(this.yaw)
+      c.rotateX(this.tilt)
+      return this.project(frame)
+    }
     if(f.yard?.live){
       const v=f.yard.views?.[this.workView]
       if(!v)throw Error('Ground camera data missing. Rebuild the pilot.')

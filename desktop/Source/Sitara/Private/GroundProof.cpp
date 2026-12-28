@@ -106,6 +106,7 @@ void ASitaraMode::ExerciseGround() {
         Out->SetNumberField(TEXT("shiftY"),Optics->Shift.Y);
         Triple(*Out,TEXT("eye"),Camera->GetActorLocation());
         Triple(*Out,TEXT("forward"),Camera->GetActorForwardVector());
+        Triple(*Out,TEXT("up"),Camera->GetActorUpVector());
         TArray<TSharedPtr<FJsonValue>> Events;
         if (!SitaraEvents::ReadAll(Session,Events)) {FPlatformMisc::RequestExit(false);return;}
         Out->SetArrayField(TEXT("events"),Events);

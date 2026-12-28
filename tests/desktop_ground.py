@@ -182,6 +182,41 @@ def numeric(ref,recipe,folder):
     print('Rejected eight copied transform faults.')
 
 
+def first_pad(actual):
+    from math import atan2,degrees,dist,ulp
+    from ground_frame import as_enu,diff,times,unit
+    from yard_scene import add,near,rot,turn
+    parts=json.loads((ROOT/'build/assets/assembly.json').read_text())['parts']
+    points=next(p['sockets'] for p in parts if p['id']=='FLP.Rail')
+    for key,station in [('site-hall','P9'),('site-curve','P10'),('site-approach','C60')]:
+        d=actual[key]
+        s=d['state']
+        w,x,y,z=s['site']
+        origin=rot((w,-x,-y,-z),diff(s['origin'],s['r']))
+        eye,aim,up,edge=[turn(s['railYaw'],points[station+p]) for p in ('Eye','Look','Up','Edge')]
+        forward=unit(diff(aim,eye))
+        near(times(as_enu(d['eye'],False),.01),add(origin,eye),key+' eye',.0002)
+        near(as_enu(d['forward'],False),forward,key+' aim',.000004)
+        near(as_enu(d['up'],False),unit(diff(up,eye)),key+' roll',.000004)
+        expected=2*degrees(atan2(dist(edge,aim)*max(1.,d['width']*9/(d['height']*16)),dist(aim,eye)))
+        assert abs(d['horizontal']-expected)<.0001,(key,d['horizontal'],expected)
+    # UE serializes the eye in cm after a relative transform. A camera cut
+    # can round its last bits even at a frozen tick. Bound each component
+    # separately and require exact lens and attitude restoration.
+    def same_eye(start,end):
+        for x,y in zip(actual[start]['eye'],actual[end]['eye']):
+            assert abs(x-y)<=8*max(ulp(x),ulp(y)),(start,end,x,y)
+    for start,end in [('site-hall','site-reset'),('site-hall','site-loop'),
+                      ('site-exit','handoff'),('board','no-visit')]:
+        same_eye(start,end)
+        for name in ('forward','up','horizontal'):
+            assert actual[start][name]==actual[end][name],(start,end,name)
+    assert actual['site-zoom']['horizontal']<actual['site-hall']['horizontal']
+    assert actual['site-right']['forward']!=actual['site-hall']['forward']
+    same_eye('site-hall','site-right')
+    print('First Pad lens transfer through the player, look, zoom, return and boarding lock passed.')
+
+
 def desktop(ref,library,out,pilot):
     from ground_frame import check
     log=(out/'probe.log').read_text(errors='replace')
@@ -235,6 +270,7 @@ def desktop(ref,library,out,pilot):
     assert not any(actual[n]['pointer'] for n in ('handoff','board','present'))
     for n in ('assembly','cold','core','conditioning'):assert not actual[n]['mist'],n
     for n in ('dry','rest','vapour','valve','final'):assert actual[n]['mist'],n
+    first_pad(actual)
     from hall_lighting import desktop_banks
     desktop_banks(actual,out)
     saved=list(library.glob('*.sitara'))

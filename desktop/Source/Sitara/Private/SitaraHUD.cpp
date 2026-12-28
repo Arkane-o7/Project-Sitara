@@ -264,6 +264,22 @@ void ASitaraHUD::DrawHUD()
     auto Text=[&](float Y,const FString& Line,FLinearColor Colour,float Size=1.f) {
         DrawText(Line,Colour,Left,Y*Scale,GEngine->GetMediumFont(),Scale*Size*1.12f);
     };
+    if (Mode->FirstView() && Data) {
+        const int I=Mode->FirstView()-1;
+        const TCHAR* Names[]={TEXT("INTEGRATION HALL"),TEXT("TRANSFER CURVE"),TEXT("PAD APPROACH")};
+        const TCHAR* Notes[]={TEXT("The high doors open in pairs to let PSLV pass."),
+            TEXT("The estimated route runs from the hall on the left."),
+            TEXT("HLVM3 and the crew remain on Second Pad.")};
+        Text(30,FString::Printf(TEXT("FIRST PAD    /    %d OF 3"),I+1),Amber,1.15f);
+        Text(64,Names[I],White,1.15f);
+        Text(108,TEXT("SECOND PAD    /    HLVM3"),Amber);
+        Text(136,FString::Printf(TEXT("T%+.2f s     %s"),Data->GetNumberField(TEXT("met")),
+            Data->GetBoolField(TEXT("paused"))?TEXT("Paused"):TEXT("Prelaunch")),White);
+        Text(164,FString::Printf(TEXT("Stack mass     %.1f t"),Data->GetNumberField(TEXT("mass"))/1000.),White);
+        Text(Canvas->SizeY/Scale-80,Notes[I],White,1.14f);
+        Text(Canvas->SizeY/Scale-49,TEXT("F  Next view     C  Second Pad     Arrows  Look     +/-  Zoom     Home  Reset     Space  Pause     Tab  HUD"),Amber);
+        return;
+    }
     const FString Header=Mode->PanelName+TEXT("     /     GAGANYAAN");
     const TCHAR* Titles[]={*Header,TEXT("VIRTUAL    /    CREW BRIDGE"),
         TEXT("VIRTUAL    /    CRYO ARM"),TEXT("VIRTUAL    /    GROUND LEADS"),TEXT("VIRTUAL    /    LAUNCH TABLE")};
@@ -348,7 +364,7 @@ void ASitaraHUD::DrawHUD()
         Next=Hold?TEXT("N  Pad escape     H  Resume countdown"):TEXT("N  Pad escape     H  Hold count");
     else if (Phase==TEXT("ESCAPE") || Phase==TEXT("REORIENT")) Next=TEXT("N  Escape instruments     F6  Report");
     else if (Phase!=TEXT("ORBIT") && Data->HasTypedField<EJson::Object>(TEXT("returnDesk"))) Next=TEXT("N  Return and recovery     F6  Report");
-    else if (!Data->GetBoolField(TEXT("boarded"))) Next=TEXT("V  Walk the pad     Enter  Board and secure crew     K  Mission control");
+    else if (!Data->GetBoolField(TEXT("boarded"))) Next=TEXT("V  Walk     Enter  Board and secure crew     F  First Pad     K  Mission control");
     else if (!Data->GetBoolField(TEXT("checked"))) Next=TEXT("X  Cockpit     Enter  Acknowledge readiness     K  Mission control");
     else if (Phase==TEXT("COUNTDOWN")) Next=Hold?TEXT("H  Release hold"):TEXT("H  Hold countdown");
     else if (Phase==TEXT("SCRUB")) Next=TEXT("Scrubbed    /    Flight director cancelled this attempt");

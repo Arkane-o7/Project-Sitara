@@ -6,7 +6,7 @@ const definitions={
   back:['s','Backward · preview back · scrub request'],
   right:['d','Step right · delegate · next part'],
   reverse:['t','Turn around · orbital radio'],
-  use:['f','Lift or board · freeze graph · flip cut'],
+  use:['f','First Pad · lift or board · freeze graph · flip cut'],
   walk:['v','Walk or exterior view'],
   cover:['o','Access covers'],
   belt:['b','Restraint'],
