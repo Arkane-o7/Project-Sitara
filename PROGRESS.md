@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M2–3 · Web-05
+
+Q03, Q05–06, Q10 and Q33–36. The local ZIP includes the seven First Pad viewpoints, work lamps, corrected wheels and the shared flight. It passed an extracted browser flight to recovery, restored starts, escape, walking, role controls and file exchange. High and forced WebGL 2 both opened from the indexed extraction. Model 62b83e9089d0. The download is in artifacts/package on the main checkout. Windows, low-end hardware and physical touch remain open. [Verification](documentation/browser-week.md#web-05-from-an-extraction).
+
 ## 2026-12-28 · M3 · First Pad work lights
 
 Q03, Q06, Q10, Q33–36 and Q40. Three banks now light the exposed launch end according to the local Sun. Reference pedestal green was 164. Browser reached 164 and Mac 161. Both browser renderers and Mac tiers passed 31 review frames and the seven stops. The Mac perimeter is still black. The independent lamp top misses by 8.99 px. Reclaimed 442 MB of superseded export files. [Verification](documentation/m3-first.md#night-work-at-first-pad).
