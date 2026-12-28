@@ -153,8 +153,9 @@ void ASitaraHUD::DrawYard(ASitaraMode& Mode) {
     Key(Real,TEXT("1×"),Requested==1);
     Key(Fast,TEXT("10×"),Requested==10);
     Key(Coast,TEXT("1000×"),Requested==1000);
-    Box(0,160,199,293,Ink);
-    Box(0,160,2,293,Mint);
+    Box(0,160,199,320,Ink);
+    Box(0,160,2,320,Mint);
+    Label(16,448,167,Yard->GetStringField(TEXT("basis")),Orange);
     Label(16,176,167,int(S->GetNumberField(TEXT("role")))==SI_ENGINEER?
         TEXT("VEHICLE ENGINEER"):TEXT("INSTRUMENTS"),Mint);
     for (int I=0;I<Values.Num();++I) {

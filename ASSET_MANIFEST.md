@@ -24,6 +24,7 @@ Everything below is planned. Nothing is imported by this brief. Each family need
 | ENT | M2 | Shield heating, plasma, cabin glow, window effects and splash interaction | State-driven response and believable motion from each camera |
 | VAB | M2–3 | Assembly buildings, preparation spaces, high bay, lifting fixtures, rollout transport, tracks and supporting equipment | Vehicle fit, moving clearances, route continuity |
 | HOIST | M2 | [Bridge, two drums, falls, main block and five temporary frames](documentation/m2-hoist.md). Original SVAB reconstruction from R06, G05 and R11. | Check bridge and cable clearance, contact, G05 matched view, reverse seeks and reset after changing entry. |
+| AP2 | M2 | [Six working levels](documentation/m2-platforms.md) on eastern folding and western swinging supports. Level two moves through three independent pivots. | Sweep the vehicle, the swing seam and the exit envelope. Compare gallery edges, supports, handling views and covers to G05. |
 | FLP | M3 | First Launch Pad and its distinct service infrastructure | Separate layout and silhouette. Keep Gaganyaan on the Second Pad. |
 | SITE | M3 | Suits and checks area, transport, roads, floodlights, ground crews and supporting facilities | Connected, navigable and skippable route to the vehicle |
 | MCC | M3 | Control room, wall displays, consoles, seats, communications gear and lighting | All operational screens consume live data |

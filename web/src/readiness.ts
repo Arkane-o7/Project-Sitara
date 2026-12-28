@@ -15,6 +15,7 @@ export function readiness(pilot:Pilot,queue:(f:()=>Promise<unknown>)=>Promise<un
   const heading=$('#workTitle'),step=$('#workStep'),state=$('#workState'),note=$('#workNote')
   const progress=$<HTMLProgressElement>('#workProgress'),percent=$('#workPercent')
   const keys=$('#workKeys'),role=$('#groundSource'),feed=$('#driveLabel')
+  const basis=$('#groundBasis')
   const canvas=$('canvas')
   const gauges=Array.from({length:4},()=>{
     const pair=document.createElement('div')
@@ -72,6 +73,7 @@ export function readiness(pilot:Pilot,queue:(f:()=>Promise<unknown>)=>Promise<un
     put(step,p.title+' · '+String(y.step).padStart(2,'0')+' / 17')
     put(state,workStatus(s))
     put(note,p.note)
+    put(basis,y.basis??'Rehearsal')
     put(role,review?'Recorded instruments':s.role===3?'Vehicle engineer':'Ground instruments')
     progress.value=y.fraction
     // Do not round up to an apparent completion before the physical stop.

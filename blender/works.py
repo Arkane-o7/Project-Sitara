@@ -8,6 +8,7 @@ from pathlib import Path
 import sys
 
 from geometry import Part, FINISH
+from approach import structure, PINS
 from tackle import tackle
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
@@ -15,6 +16,7 @@ from yard_path import (ALIGNMENT, GROUND, BASE, GAUGE, PAIR, OFFSET, WIDTH,
                        HEIGHT, DEPTH, DOOR, ORIGINAL)
 
 FINISH.update({
+    'walkgreen':('496244',.14,.63),
     'cable':('43464a',.58,.49), 'rigging':('26867e',.24,.57),
     'limewash':('f5e8cf',.01,.8), 'salmon':('dea4a1',.01,.82),
     'dustpink':('c27983',.015,.76), 'rose':('a75059',.08,.64),
@@ -120,7 +122,7 @@ class Hall(Part):
     def __init__(self,name,label,detail,origin=None,evidence=None):
         x,y,z,a=origin or ALIGNMENT.origin()
         super().__init__(name,label,(x,y,z),evidence or
-                         ['R01','R05','R06','R07','R11','R12','R13','synthetic'],detail)
+                         ['R01','R05','R06','R07','R11','R12','R13','G05','synthetic'],detail)
         self.origin=x,y,z
         self.c,self.s=cos(a),sin(a)
 
@@ -272,7 +274,6 @@ def shell(p):
     mural(p)
 
 STACK=DOOR-DEPTH/2
-WORK_LEVELS=(13.5,22.,30.,38.5,50.,62.5)
 
 
 def fence(p,a,b,layer,paint='guard'):
@@ -286,18 +287,20 @@ def fence(p,a,b,layer,paint='guard'):
 
 
 def platforms(p):
-    # R07 and R13, two pairs of vertical guides. Seen parked and folded
-    # clear of the centre lane. The six chosen positions are illustrative.
-    x=STACK
+    # R07 sections 8 and 9. Author the fixed structure at the station.
+    # Moving parts use their own registered pins, parked in the export.
+    static,leaves=structure(p.detail)
+    static.emit(p,STACK)
+    u,v,w,a=ALIGNMENT.at(0.)
+    moving=[]
+    for key,forms in leaves.items():
+        x,y,z=PINS[key]
+        at=u+cos(a)*x-sin(a)*y,v+sin(a)*x+cos(a)*y,w+z,a
+        label='folding deck' if key=='AP2.E' else 'swinging half '+key[-1]
+        item=Hall(key,'SVAB · level two '+label,p.detail,at,['R07','R13','G05','synthetic'])
+        forms.emit(item)
+        moving.append(item)
     for side in (-1,1):
-        for u in (x+11.55,x+17.18):
-            y=side*8.45
-            p.box('highbay',(u,y,37),(.68,.87,74),layer='column')
-            p.box('chalk',(u-.39,y,37),(.17,1.16,74),layer='column')
-            p.box('shade',(u-.5,y,37),(.12,.21,74),layer='column')
-            for j in range(1,37 if p.detail else 19):
-                p.box('chalk',(u-.59,y,2*j if p.detail else 4*j),
-                      (.53,.86,.23),layer='column')
         for u in range(-30,31,10):
             y=OFFSET+side*23.7
             p.box('leaf',(u,y,41),(1.2,3.72,82),layer='pylon')
@@ -306,38 +309,6 @@ def platforms(p):
         y=OFFSET+18.75*side
         p.box('flute',(0,y+side*1.82,81.13),(68.8,6.41,1.59),layer='pylon')
         p.box('head',(0,y,82.045),(68.75,.42,.25),layer='runway')
-        for h in WORK_LEVELS:
-            p.box('highbay',(x+11.96,side*8.45,h-.88),(12.31,1.63,1.3),layer='winch')
-            p.box('deck',(x+8.46,side*8.45,h+.22),(1.64,1.72,.89),layer='winch')
-            p.rod('alloy',(x+8.46,side*9.43,h+.22),(x+8.46,side*7.48,h+.22),
-                  .29,n=10,layer='winch')
-            # Paired swinging wings parked along the sides of the opening.
-            v=side*7.64
-            p.box('highbay',(x+.48,v,h-.68),(11.76,1.12,1.31),layer='swing')
-            p.box('beam',(x+.48,v,h-.08),(11.76,1.63,.16),layer='swing')
-            for dy in (-.78,.78):
-                fence(p,(x-5.38,v+dy,h),(x+6.34,v+dy,h),'swing')
-            if p.detail:
-                for i in range(7):
-                    u=x-5.38+i*1.68
-                    p.beam('liner',(u,v-.65,h-1.24),(u+1.68,v-.65,h-.13),.119,layer='swing')
-    for h in WORK_LEVELS:
-        # Folding cross member. Alternating white struts are visible from
-        # below in the supplier fabrication photos. Hinge is aft of the load.
-        p.box('highbay',(x+9.9,0,h-1.42),(6.7,16,.33),layer='fold')
-        p.box('deck',(x+9.88,0,h-.1),(6.7,16,.2),layer='fold')
-        p.box('highbay',(x+6.76,0,h+2.67),(.59,13.4,5.4),layer='fold')
-        fence(p,(x+13.24,-8,h),(x+13.24,8,h),'fold')
-        for side in (-1,1):
-            p.box('beam',(x+6.37,side*6.55,h+2.67),(.51,.4,5.4),layer='fold')
-        for j in range(9):
-            v=-7.7+j*1.925
-            if p.detail or j%2==0:
-                p.box('liner',(x+6.43,v*.84,h+2.66),(.23,.12,5.36),layer='fold')
-            if p.detail:
-                p.beam('liner',(x+6.46,v,h-1.43),(x+6.46,v+1.925,h-.07),.145,layer='fold')
-        for u in (x+3,x+18):
-            p.box('lamp',(u,OFFSET+24.93,h+3.5),(2.18,.31,.41),layer='lamps')
     for h in (5.2,15.8,26.4,37,47.6,58.2,68.8,79.4):
         p.box('leaf',(0,OFFSET+23.28,h-.24),(67.4,3.89,.48),layer='gallery')
         fence(p,(-33.7,OFFSET+21.38,h),(33.7,OFFSET+21.38,h),'gallery')
@@ -345,6 +316,8 @@ def platforms(p):
             p.box('shade',(u,OFFSET+25.2,h+1.45),(1.38,.62,2.9),layer='gallery')
             if u%10:
                 p.box('flood',(u,OFFSET+21.2,h+2.56),(1.41,.22,.217),layer='lamps')
+
+    return moving
 
 
 def overhead(detail):
@@ -403,9 +376,9 @@ def earlier(detail):
 def works(detail):
     bay=Hall('SVAB','Second assembly hall · reconstructed',detail)
     shell(bay)
-    platforms(bay)
+    levels=platforms(bay)
     roof(bay)
     for s in (-1,1):
         for v in (-1,1):
             bay.box('steel',(STACK+s*9,v*9,-.105),(1.655,1.673,.21),layer='anchor')
-    return [rails(detail),earlier(detail),bay,*front(detail),*overhead(detail)]
+    return [rails(detail),earlier(detail),bay,*front(detail),*overhead(detail),*levels]

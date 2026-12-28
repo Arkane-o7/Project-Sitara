@@ -10,7 +10,8 @@ import {groundMotion} from '../src/ground.ts'
 const [frameFile,fixture,source]=process.argv.slice(2)
 const json=async path=>JSON.parse(await readFile(path,'utf8'))
 const frames=Object.values(await json(frameFile))
-const {pivots}=await json(fixture)
+const {pivots,level}=await json(fixture)
+assert.equal(Object.keys(level).length,3)
 assert.equal(Object.keys(pivots).length,10)
 const local=([x,y,z])=>new Vector3(x,z,-y)
 const up=new Vector3(0,1,0)
@@ -28,7 +29,7 @@ async function load(suffix){
       o.position.copy(local(point))
       pad.add(o)
     }
-    for(const [id,point] of Object.entries(pivots))add(id,point)
+    for(const [id,point] of Object.entries({...pivots,...level}))add(id,point)
     for(const {id} of frames[0].yard.poses)add(id,[0,0,0])
     return pad
   }
@@ -84,6 +85,15 @@ for(const suffix of (source==='--pivots'?['recipe']:['-low',''])){
       near(o.position,at,id)
       const target=point.applyQuaternion(q).add(at).applyQuaternion(pad.quaternion)
       near(o.localToWorld(witness.clone()),target,id+' turned')
+    }
+    for(const [id,pivot] of Object.entries(level)){
+      const deck=objects.get(id)
+      near(deck.position,local(pivot),id)
+      const joint=s.yard?.platforms?.find(p=>p.id===id)
+      const [w,x,y,z]=joint?.rotation??[1,0,0,0]
+      const q=new Quaternion(x,z,-y,w)
+      const target=witness.clone().applyQuaternion(q).add(local(pivot)).applyQuaternion(pad.quaternion)
+      near(deck.localToWorld(witness.clone()),target,id+' at hinge')
     }
     // Every actual wire vertex must remain in its sheave plane. The lower
     // set moves with the block. The upper set remains fixed to the trolley.

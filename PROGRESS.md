@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M2 · Opposing access platforms on six levels
+
+Q02–06, Q09, Q10, Q19, Q24, Q33–37, Q39 and Q40. Corrected guide count, arrangement, start elevation and stowed layout. Level two follows the pilot during the liquid-core and upper-stage approaches. The two recipes passed 361 angles per moving part and 1,521 sightlines each. The vehicle exports alone passed 165 sights each. Three starts, 2,355 camera projections, command grid and web types passed. Existing pad assets predate the change. Matched renders, whole bay visibility and both players still require verification. [Verification](documentation/m2-platforms.md).
+
 ## 2026-12-28 · M2 · Bridge, lifting frames and cable motion
 
 Q02–06, Q09, Q10, Q19, Q24, Q33–37, Q39 and Q40. The isolated pilot checked 880 cable pairs across 55 load states. Both recipe tiers agreed on ten pivots. Fixed the tower collar clearance and the two broad lid sightlines. Web transforms passed 321 forward and reverse cases on the authoring pivots. The G05 beam fit now gives at most 7.03 px residual on four calibration pins. Both old hall meshes obstruct all six trial rays at either fitted camera corner. The old pad has no moving cable geometry. Exports, live players and registered renders remain pending during the hold. [Verification](documentation/m2-hoist.md).

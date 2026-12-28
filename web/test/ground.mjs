@@ -83,6 +83,7 @@ try {
       const expected=await read(ref+'/'+(8+id)+'.json')
       check.equal(got.backend,query.includes('backend=gl')?'WebGL 2':'WebGPU')
       check.deepEqual(got.state,expected.state)
+      check.equal((await page.locator('#groundBasis').textContent()).trim(),expected.state.yard.basis)
       check.deepEqual(got.events,expected.events)
       check.equal(await stored(),before)
       await layout()

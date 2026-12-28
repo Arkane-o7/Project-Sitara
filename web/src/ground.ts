@@ -25,7 +25,7 @@ export function groundMotion({objects,parts}:Pick<Assembly,'objects'|'parts'>){
     }
   }
   const plug=objects.get('T0')!
-  let moving=false,lastFrame:string|undefined
+  let moving=false,atLevel=false,lastFrame:string|undefined
   function hoist(y:Snapshot['yard']){
     const poses=y?.hoist
     if(lastFrame){
@@ -60,6 +60,19 @@ export function groundMotion({objects,parts}:Pick<Assembly,'objects'|'parts'>){
   }
   function pad(f:Snapshot){
     hoist(f.yard)
+    const level=f.yard?.platforms
+    if(level){
+      if(level.length!==3)throw Error('Incomplete second work level')
+      for(const {id,rotation:[w,x,y,z]} of level){
+        const item=objects.get(id)
+        if(!item)throw Error('Missing platform '+id)
+        item.quaternion.set(x,z,-y,w)
+      }
+      atLevel=true
+    }else if(atLevel){
+      for(const id of ['AP2.E','AP2.A','AP2.B'])objects.get(id)!.quaternion.identity()
+      atLevel=false
+    }
     const poses=f.yard?.poses
     if(poses){
       if(poses.length!==rest.size)throw Error('Incomplete transporter poses')

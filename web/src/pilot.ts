@@ -10,14 +10,14 @@ export type FlightPart={
 export type YardView={label:string;eye:V3;aim:V3;vertical:number}
 export type YardPose={id:string;offset:V3;rotation:Quat}
 export type Yard={
-  live:boolean;segment:number;step:number;title:string;detail:string;panel?:ReturnDesk
+  live:boolean;segment:number;step:number;title:string;detail:string;basis?:string;panel?:ReturnDesk
   running:boolean;automatic:boolean;stopped:boolean;approved:boolean;inspected:number;released:number
   began:string;finished:string|null;worked:number;duration:number|null;fraction:number
   payload:number;delta:V3;hookKg:number;lowering:number;braking:number;gate:number;jack:number
   liftRate:number;adjustable:boolean;feed:number;offset:V3;yaw:number;speed:number;acceleration:number
   distance:number;turnback:number;length:number;direction:number;ram:number;retreat:number;park:number
   trucks:{pivot:V3;swivel:number;roll:number;grade:number}[]
-  views?:YardView[];poses?:YardPose[];hoist?:(YardPose&{stretch:number})[]
+  views?:YardView[];poses?:YardPose[];platforms?:{id:string;rotation:Quat}[];hoist?:(YardPose&{stretch:number})[]
   ventAge:number;vented:number;delivered:number;flow:number;loss:number
 }
 export type StationReport={tick:string;received:string;met:number;altitude:number;velocity:number

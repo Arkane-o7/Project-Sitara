@@ -10,6 +10,7 @@ def check(state):
     if not y['live']:
         assert 'panel' not in y
         return
+    assert y['basis']==('Illustrative rig','Estimated route','Estimated flows')[y['segment']-1]
     panel=y['panel']
     assert panel['title']==('Assembly','Rollout','Loading')[y['segment']-1]
     assert panel['note'] and len(panel['note'])<=90

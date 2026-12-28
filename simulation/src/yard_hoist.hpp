@@ -6,6 +6,19 @@ namespace sitara {
 // load has a different local fitting. The common scale is applied to the
 // vertical wires alone. Drum rotation is about each drum's authored pivot.
 struct YardHoist {
+    // R07 sections 8 and 9. Rehearsal schedule for level two only. The
+    // tools close while the core is above the opening and retract before
+    // the upper stage approaches the joint. Motion follows operator holds.
+    template<class Emit> static void access(const Yard& y,Emit emit) {
+        const double f=y.fraction();
+        const double u=y.job==Job::Liquid?std::min(1.,4.*f):std::max(0.,1.-3.*f);
+        const double angle=.5*pi*u*u*u*(10.+u*(6.*u-15.));
+        const auto hall=Quaternion::about(Z,rail::pose(0).yaw-data::rail_yaw);
+        emit("AP2.E",Quaternion::about(hall.apply(X),-angle));
+        emit("AP2.A",Quaternion::about(Z,-angle));
+        emit("AP2.B",Quaternion::about(Z, angle));
+    }
+
     template<class Emit> static void place(const Yard& y,Emit emit) {
         if (y.segment()!=1) return;
         struct Frame { const char* fixture; double spreader; };

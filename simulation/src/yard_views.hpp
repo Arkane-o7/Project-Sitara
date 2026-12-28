@@ -40,9 +40,13 @@ inline std::array<YardView,3> groundViews(const Yard& y) {
         // A broad handling cover would occupy the optical centre when
         // sighting the top seam. Aim through the wall below the rim.
         const bool covered=y.job==Liquid || y.job==Upper;
+        // On the core lift, keep the wide sightline above level two and
+        // the interface lens inside its clear opening as the bells pass.
+        const bool core=y.job==Liquid;
+        const auto eye=core?Vec3{.55,-2.44,foot+1.8}:Vec3{x+1.35,-5.55,foot+3.2};
         return {{
-            {"Integration",{-25.,18.4,z+8.},{x,0,z-2.},72.},
-            {"Interface",{x+1.35,-5.55,foot+3.2},{x,0,foot+(y.job==Upper?2.39:.75)},54.},
+            {"Integration",{-25.,13.65,z+(core?12.:8.)},{x,0,z+(core?8.6:-2.)},core?78.:72.},
+            {"Interface",eye,{x,0,foot+(y.job==Upper?2.39:.75)},core?68.:54.},
             {"Upper end",{x-7.2,5.1,head+4.9},{x-(y.job==Second?.65:0.),0,head-(covered?2.05:.5)},covered?68.:58.}
         }};
     }

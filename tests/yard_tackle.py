@@ -16,6 +16,7 @@ from yard_hoist import LIFTS
 from yard_path import OFFSET
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'blender'))
 from tackle import tackle
+from approach import PINS
 
 
 class Dimensions:
@@ -161,7 +162,8 @@ def measure(assets,suffix,frames):
                 assert any(dist(end,tuple((x+y)*.5 for x,y in zip(u,v)))<1.e-8
                            for _,u,v,r in rigging.rods['pin'])
     lc=by_name['SLING.LC']
-    return {'pivots':shape,'pins':[turn(lc.angle,q) for m,a,b,r in lc.rods['pendant']
+    level={key:add(floor,turn(heading,p)) for key,p in PINS.items()}
+    return {'pivots':shape,'level':level,'pins':[turn(lc.angle,q) for m,a,b,r in lc.rods['pendant']
                                     if m=='cable' for q in (a,b)]}
 
 

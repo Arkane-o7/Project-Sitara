@@ -8,6 +8,7 @@
 #groundReadings{left:var(--x);top:48%;transform:translateY(-50%);min-width:167px}
 #groundSource,#workStep{color:#9aeee1}
 #groundSource{margin:0 0 15px}
+#groundBasis{margin:9px 0 0;color:#f6cc91;font-size:13px;line-height:1.3}
 #groundReadings dl{gap:12px;display:grid}
 #groundReadings dt{text-transform:uppercase}
 #groundReadings dd{font-size:clamp(16px,1.2vw,22px);white-space:nowrap}

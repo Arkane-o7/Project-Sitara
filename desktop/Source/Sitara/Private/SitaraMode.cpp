@@ -410,6 +410,18 @@ void ASitaraMode::Present()
             Mesh->SetWorldLocationAndRotation(Installed(At),Rail*Turn*Joint);
         }
     }
+    const bool OnPlatform=Moving && Yard->HasTypedField<EJson::Array>(TEXT("platforms"));
+    if (OnPlatform) {
+        for (const auto& Element:Yard->GetArrayField(TEXT("platforms"))) {
+            const auto Joint=Element->AsObject();
+            const FString Id=Joint->GetStringField(TEXT("id"));
+            auto* Mesh=Meshes.FindRef(Id).Get();
+            if (!ensure(Mesh && Pivots.Contains(Id))) continue;
+            const FQuat Turn=UnrealRotation(Quat(Joint,TEXT("rotation")));
+            Mesh->SetVisibility(!Study && !bShowRig);
+            Mesh->SetWorldLocationAndRotation(Installed(Pivots[Id]),Rail*Turn);
+        }
+    }
     const bool Hoisting=Moving && Yard->HasTypedField<EJson::Array>(TEXT("hoist"));
     FString Fixture;
     if (Hoisting) {
@@ -429,6 +441,7 @@ void ASitaraMode::Present()
     }
     for (auto& Pair:Meshes) {
         const FString& Id=Pair.Key;
+        if (OnPlatform && Id.StartsWith(TEXT("AP2."))) continue;
         if (Id.StartsWith(TEXT("HOIST."))) {
             if (Id.StartsWith(TEXT("HOIST.SLING."))) {
                 if (Id!=Fixture) Pair.Value->SetVisibility(false);

@@ -33,6 +33,23 @@ def survey(file):
     compare('near roof',sum(old[0])*.5,-946.3)
     compare('VAB approach',sum(old[1])*.5,0.)
     compare('guide column',bay('SVAB','column')[2][1],74.)
+    compare('guide foot',bay('SVAB','column')[2][0],9.)
+    # R07 specifies two east guides and two pairs to the west.
+    guides={-1:[],1:[]}
+    for v in g['SVAB','column']:
+        u,y,h=position(v)
+        if abs(h-74)<.001:
+            guides[1 if y>0 else -1].append(u-DOOR+DEPTH/2)
+    for sign,expected in ((-1,(-7.66,7.66)),(1,(-11.81,-8.83,8.83,11.81))):
+        groups=[]
+        for u in sorted(guides[sign]):
+            if not groups or u-groups[-1][-1]>.8:groups.append([])
+            groups[-1].append(u)
+        assert len(groups)==len(expected),('guide count',sign)
+        for group,axis in zip(groups,expected):
+            compare('guide station',.5*(group[0]+group[-1]),axis)
+    for k in ('AP2.E','AP2.A','AP2.B'):
+        assert any(id==k for id,layer in g),k
     for lo,hi in [(11.5,19),(19,27),(27,35),(35,47),(47,59),(59,70)]:
         assert any(lo<position(p)[2]<hi for p in g['SVAB','swing'])
     largest=bounds(p for p in g['VAB','shutter'] if p[0]>old[0][1] and p[2]<BASE+13.01)
@@ -63,7 +80,8 @@ def survey(file):
            for i in range(3) for letter,sign in [('L',1),('R',-1)]}
     hits=set()
     for part,layer,tri in vertices(file,True):
-        if part!='SVAB' and part not in gates:continue
+        if part!='SVAB' and part not in gates and not part.startswith(('AP2.','HOIST.')):continue
+        if part.startswith('HOIST.SLING.'):continue  # Removed before opening the doors.
         shift=gates.get(part,0.)
         xyz=[position(p) for p in tri]
         (start,end),(left,right),(low,high)=bounds(xyz)

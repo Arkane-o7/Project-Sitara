@@ -884,6 +884,8 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         j.put("live",y.live()); j.put("segment",y.segment()); j.put("step",y.index());
         if (y.live()) {
             writeDesk(j,groundPanel(state),"panel");
+            j.put("basis",y.segment()==1?"Illustrative rig":y.segment()==2?
+                "Estimated route":"Estimated flows");
             j.key("views");s+='[';
             for (const auto& v:groundViews(y)) {
                 if (s.back()!='[')s+=',';
@@ -930,6 +932,14 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
                 s+='{';j.put("id",key);j.put("offset",offset);j.put("rotation",rotation);s+='}';
             });
             s+=']';
+            if (y.job==Job::Liquid || y.job==Job::Upper) {
+                j.key("platforms");s+='[';
+                YardHoist::access(y,[&](const char* key,Quaternion turn) {
+                    if(s.back()!='[')s+=',';
+                    s+='{';j.put("id",key);j.put("rotation",turn);s+='}';
+                });
+                s+=']';
+            }
             if (y.segment()==1) {
                 j.key("hoist");s+='[';
                 YardHoist::place(y,[&](const char* key,Vec3 offset,Quaternion turn,double stretch) {

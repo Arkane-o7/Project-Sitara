@@ -11,7 +11,7 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tests'))
 from profile import vertices
 from mission import connection, Flight, HZ
-from yard_scene import ALIGNMENT, BASE, add, turn
+from yard_scene import ALIGNMENT, BASE, add, rot, turn
 from yard_hoist import audit
 
 
@@ -72,7 +72,10 @@ def cast(a,b,tri):
     if 0.<hit<1.:return hit*dist(a,b)
 
 
-def trial(path,camera):
+def trial(path,camera,state):
+    poses={p['id']:p['rotation'] for p in state['yard']['platforms']}
+    parts=json.loads((path.parent/'assembly.json').read_text())['parts']
+    pivots={p['id']:p['pivot_enu'] for p in parts}
     x,y,z,a=ALIGNMENT.at(0)
     def point(p):
         return add((x,y,z-BASE),turn(a,p))
@@ -86,7 +89,10 @@ def trial(path,camera):
             candidate[3]-=pi
         choices.append((candidate,point(candidate[:3]),{}))
     for key,layer,tri in vertices(path,True):
-        if key!='SVAB' and not key.startswith('HSD'):continue
+        if key in poses:
+            pin=pivots[key]
+            tri=[add(pin,rot(poses[key],sub(v,pin))) for v in tri]
+        elif key!='SVAB' and not key.startswith('HSD'):continue
         lo=min(v[2] for v in tri)
         hi=max(v[2] for v in tri)
         if lo>camera[2]+z-BASE or hi<6.+z-BASE:continue
@@ -116,7 +122,7 @@ if __name__=='__main__':
         cam=fits[tier]['camera']
         assert abs(cam[7]-s['yard']['delta'][2])<.005
         path=args.assets/('pad'+('' if tier=='high' else tier)+'.glb')
-        result['cameras'][tier]=trial(path,cam)
+        result['cameras'][tier]=trial(path,cam,s)
     if not all(result['cameras'].values()):
         raise ValueError('Revisit the G05 pose against the actual bay')
     args.output.write_text(json.dumps(result)+'\n')
