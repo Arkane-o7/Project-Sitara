@@ -7,7 +7,7 @@ Dimensions are estimates for the G29 aperture, not anthropometric records.
 from math import cos,sin,tau
 from mathutils import Vector,Matrix
 from geometry import FINISH
-from suit_fabric import GarmentPart,pleat,jacket,tape,clasp,knee,instrument,connections,placket,sole
+from suit_fabric import GarmentPart,pleat,jacket,chest,tape,clasp,knee,instrument,connections,placket,sole
 from marine import cable,shell,ellipse,roundbox
 
 REFERENCES=["G29","G112","G113","G114","G115","G116","G117","G118","G119"]
@@ -88,8 +88,9 @@ def garment(p,points,radii,seed,folds,aspect=1.):
         for k in range(n):
             angle=tau*k/n
             roll=pleat(t,angle,seed,folds)
-            if p.layer=="sleeve" and folds==6 and .26<t<.86:
-                roll*=.41
+            if p.layer=="sleeve" and folds==6:
+                # Compression bands bear against the sleeve all around.
+                roll*=min(1.,max(0.,min(.48,(.28-t)*7), (t-.91)*12))
             r=base*(1+roll)
             row.append(centre+r*(cos(angle)*side+aspect*sin(angle)*up))
         sections.append(row)
@@ -113,9 +114,9 @@ def arm(p,s,i,standing,joints):
     garment(p,[a,a.lerp(b,.5),b],[.081,.076,.067],s+i,6)
     p.layer="web"
     # Shoulder patches and elbow load restraint tapes.
-    for t,r,w,mat in [(.29,.084,.046,"welting"),(.34,.084,.105,BANDS[i]),
-                       (.45,.082,.04,"welting"),(.799,.075,.06,"tape")]:
-        p.rod(mat,a.lerp(b,t),a.lerp(b,t+w),r,r-.0007,n=20 if p.detail else 10)
+    for t,r,w,mat in [(.29,.081,.05,"welting"),(.34,.0803,.11,BANDS[i]),
+                       (.45,.0796,.04,"welting"),(.799,.075,.06,"tape")]:
+        p.rod(mat,a.lerp(b,t),a.lerp(b,t+w),r,r-.0007,n=28 if p.detail else 16)
     edge=[a+Vector((s*.049,.05,.047)),a.lerp(b,.24)+Vector((s*.068,0,.053)),
           a.lerp(b,.52)+Vector((s*.071,0,.043)),b+Vector((s*.065,0,.03)),
           b+Vector((s*.04,-.041,.054)),c+Vector((s*.021,-.045,.02))]
@@ -131,7 +132,7 @@ def arm(p,s,i,standing,joints):
         cable(p,"lace",[v+Vector((s*.005,0,.004)) for v in edge],.0025,n=5)
         for j in range(4):
             u=.52+.067*j
-            p.rod("welting",a.lerp(b,u),a.lerp(b,u+.015),.079-.011*(u-.5),n=16)
+            p.rod("welting",a.lerp(b,u),a.lerp(b,u+.015),.078-.018*(u-.5),n=28)
     if joints is not None:
         label="ForeL" if s>0 else "ForeR"
         p=GarmentPart("REC."+label+str(i+1),"Forearm and glove",b,REFERENCES,p.detail)
@@ -186,30 +187,55 @@ def arm(p,s,i,standing,joints):
 
 
 def insignia(p,i):
-    # Illustrative field patches. Raised borders are sewn into the chest panel.
-    x,y=-.077,.386
-    for r,z,mat in ((.036,.134,"tape"),(.031,.137,"gilt"),(.028,.14,"welting")):
-        p.rod(mat,(x,y,z-.013),(x,y,z),r,n=22 if p.detail else 10)
-    if p.detail:
-        cable(p,"ivory",[(x-.017,y-.012,.142),(x+.005,y+.016,.142),
-                         (x+.01,y-.012,.142),(x+.005,y-.003,.142),(x-.017,y-.012,.142)],.0021,5)
-        for k in range(3):
-            ellipse(p,"ivory",(x-.011+.01*k,y+.015-.005*k,.143),(.0025,.0025,.0025))
-    # Small tricolour on the opposite shoulder panel.
-    x=.077
-    p.box("tape",(x,y,.127),(.072,.052,.016))
+    # Sew into the shaped jacket. Heights are relief above the panel in
+    # metres. Sink the edge of each backing through the coarser Low loft.
+    p.layer="insignia"
+    def at(x,y,rise):
+        return (x,y,chest(x,y)+rise)
+
+    def strip(mat,x,y,width,height,top,bottom):
+        # Cross sections from left to right. Shared division points keep
+        # neighbouring bands flush even on the most oblique viewing angle.
+        count=8 if p.detail else 4
+        rows=[]
+        for k in range(count+1):
+            u=x+width*(k/count-.5)
+            rows.append([at(u,y+sign*height/2,z) for sign,z in
+                         [(-1,bottom),(-1,top),(1,top),(1,bottom)]])
+        shell(p,mat,rows)
+
+    x,y=-.08,.386
+    # Concentric lofts keep the whole face curved, including the centre.
+    n=40 if p.detail else 20
+    rings=[(.031,-.003),(.031,.001),(.030,.0021),(.028,.0021),(.027,.0024),
+           (.025,.0024),(.024,.0021),(.018,.0021),(.012,.0021),(.006,.0021)]
+    def circle(r,h):
+        return [at(x+r*cos(tau*k/n),y+r*sin(tau*k/n),h) for k in range(n)]
+    face=[q for r,h in rings for q in circle(r,h)]
+    for j,mat in enumerate(["tape"]*3+["gilt"]*3+["welting"]*3):
+        start=j*n
+        p.geo(mat,face[start:start+2*n],
+              [(k,(k+1)%n,(k+1)%n+n,k+n) for k in range(n)])
+    p.geo("welting",face[-n:]+[at(x,y,.0021)],[(k,(k+1)%n,n) for k in range(n)])
+    outline=[(-.016,-.011),(.004,.015),(.01,-.011),(.005,-.003),(-.016,-.011)]
+    cable(p,"ivory",[at(x+a,y+b,.0034) for a,b in outline],.00165,6)
+    for k in range(3):
+        ellipse(p,"ivory",at(x-.011+.009*k,y+.014-.004*k,.0034),(.0018,)*3)
+
+    # Both tiers keep the full tricolour, wheel and seat-specific bars.
+    x=.08
+    strip("tape",x,y,.063,.044,.0016,-.003)
     for j,mat in enumerate(("saffron","white","india_green")):
-        p.box(mat,(x,y+(1-j)*.014,.136),(.063,.014,.003))
-    if p.detail:
-        rim=[(x+.0059*cos(tau*j/24),y+.0059*sin(tau*j/24),.138) for j in range(25)]
-        cable(p,"chakra",rim,.00051,n=4)
-        for pt in rim[:-1]:
-            p.rod("chakra",(x,y,.138),pt,.00018,n=4)
-    else:
-        p.rod("chakra",(x,y,.137),(x,y,.139),.0057,n=12)
-    p.box("tape",(x,.34,.14),(.069,.023,.014))
+        strip(mat,x,y+(1-j)*.0126,.0567,.0126,.0025,.001)
+    rim=[at(x+.0056*cos(tau*j/24),y+.0056*sin(tau*j/24),.003) for j in range(25)]
+    cable(p,"chakra",rim,.00048,n=5)
+    hub=at(x,y,.003)
+    for pt in rim[:-1]:
+        p.rod("chakra",hub,pt,.00017,n=4)
+    ellipse(p,"chakra",hub,(.001,.001,.00055))
+    strip("tape",.078,.34,.057,.022,.0016,-.003)
     for j in range(i+1):
-        p.box("ivory",(.055+j*.015,.34,.148),(.008,.015,.003))
+        strip("ivory",.078+.013*(j-i/2),.34,.007,.013,.0025,.001)
 
 
 def torso(i,detail,standing=False,joints=None):
@@ -218,34 +244,43 @@ def torso(i,detail,standing=False,joints=None):
     p.socket("flange",(0.,.515,.023))
     p.socket("crown",(0.,.799,.022))
     p.layer="torso"
-    jacket(p,i)
+    surface=jacket(p,i)
     p.layer="harness"
     for k in range(2):
         y=.262+.021*k
-        cable(p,"gusset",[(-.087,y,.131),(-.042,y-.006,.147),(.021,y+.004,.148),(.08,y,.136)],.006)
+        seam=[]
+        for j in range(33):
+            x=(j-16)*.0055
+            h=y+.004*sin(x*38)
+            seam.append((x,h,surface(x,h)+.002))
+        cable(p,"gusset",seam,.003)
     for side in (-1,1):
         path=[(side*.022,.077,.144),(side*.06,.17,.143),(side*.106,.284,.132),
               (side*.14,.384,.105),(side*.143,.463,.082),(side*.095,.489,.078)]
-        tape(p,"tape",[(x,y,z+.008) for x,y,z in path],.026,"gusset")
-        clasp(p,side,.141,.435,.11)
-        clasp(p,side,.098,.26,.149)
+        tape(p,"tape",[(x,y,z+.008) for x,y,z in path],.026,"gusset",surface)
+        clasp(p,side,.141,.435,surface)
+        clasp(p,side,.098,.26,surface)
+        # Follow the rounded shoulder instead of ending in free space.
         cable(p,"welting",[(side*.092,.475,.089),(side*.149,.477,.071),
-                           (side*.194,.47,.091),(side*.212,.426,.117)],.007)
+                           (side*.18,.473,.092),(side*.195,.46,.102),
+                           (side*.208,.432,.115),(side*.21,.412,.112)],.006)
         if detail:
             # Tabs, zipper teeth and compression webbing under the placket.
             for k in range(11):
                 t=k/11
                 x=side*(.074+.038*t)
                 y=.212+.093*t
-                z=.146-.016*t
-                p.rod("nickel",(x,y,z),(x+side*.008,y-.002,z),.002,n=5)
-            p.rod("wrist",(side*.133,.325,.109),(side*.133,.325,.133),.011,n=14)
-            p.rod("tape",(side*.133,.325,.132),(side*.133,.325,.136),.007,n=12)
+                tooth=[(u,v,surface(u,v)+.0056) for u,v in ((x,y),(x+side*.008,y-.002))]
+                p.rod("nickel",*tooth,.00165,n=6)
+            pin=Vector((side*.12,.325,surface(side*.12,.325)))
+            axis=Vector((side*.38,.28,1)).normalized()
+            p.rod("wrist",pin-axis*.002,pin+axis*.008,.01,n=16)
+            p.rod("tape",pin+axis*.007,pin+axis*.01,.006,n=12)
     p.box("tape",(0,.329,.153),(.091,.022,.011))
     p.box("steel",(0,.33,.16),(.045,.014,.005))
     p.box("tape",(0,.065,.137),(.133,.026,.019))
     p.box("wrist",(0,.068,.148),(.036,.031,.011))
-    for z,size,d,mat in ((.132,.044,.022,"tape"),(.152,.038,.02,"nickel"),
+    for z,size,d,mat in ((.119,.044,.036,"tape"),(.152,.038,.02,"nickel"),
                          (.167,.034,.022,"valve"),(.188,.023,.008,"collar")):
         p.rod(mat,(0,.39,z),(0,.39,z+d),size,n=16 if detail else 9)
     if detail:

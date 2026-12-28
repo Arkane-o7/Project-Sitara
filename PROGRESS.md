@@ -2,6 +2,14 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M2 · Chest markings and harness
+
+[Revision 6](documentation/m2-transfer.md#chest-markings-revision-6) fixes cloth cutting across the tricolour, original emblem and equipment. Proof in `artifacts/badges`.
+
+- Rebuilt both recovery meshes using Blender 5.1.2 with `--python blender/rescue.py -- artifacts/badges/parts`. Updated build/assets, build/web-data and both Unreal packs. `python3 tests/chest_fit.py artifacts/visor/parts` rejected the earlier exports. The same check passed on build/assets. Repacking via desktop_data.recovery ran the new check and produced byte-identical results to the tested STRMs. See regression.log and guard.log. The complete authoring and web data pipelines were not rerun.
+- Ran `python3 tests/desktop_data.py`, launch_boat.py and well_mesh.py on build/assets. Ran visor_fit.py and glove_fit.py with build/native/pilot and build/assets. Ran crew_fit.py and deck_fit.py with build/native/pilot and artifacts/badges/parts. Both tiers passed all six transfer orders. Minimum sampled hatch margin 36.66 mm, closest neighbour 25.51 mm and no rack hits. See crew.log and deck.log.
+- Ran `npm --prefix web run build` and web/test/rescue.mjs on local web/dist with BASE on 4278. All four layouts passed 45 views and 21 commands each. Inspected 18 close-ups and survey views 14 and 15. Ran `python3 tools/desktop.py --rescue-test --offscreen --mute --size 1280x720` and repeated with `--low --size 1024x576`. Both matched all 45 pilot views. Inspected Unreal-high.png and Unreal-low.png. Standalone packaging, night and physical low-end performance remain untested. Storage after verification was 81.71 GB including engine and social output with 53.40 GB free.
+
 ## 2026-12-28 · M2 · Closed recovery visors
 
 [Revision 5 fit, evidence and limitations](documentation/m2-transfer.md#recovery-visor-revision-5). Rebuilt both tiers with Blender 5.1.2 using `--python blender/rescue.py -- artifacts/visor/parts`. Refreshed build/assets, build/web-data and desktop_data.recovery. Evidence is local under `artifacts/visor`.

@@ -131,6 +131,7 @@ def pack(name,parts,folder):
 
 
 def recovery(folder):
+    subprocess.run([sys.executable,'tests/chest_fit.py',str(source)],cwd=root,check=True)
     manifest=json.loads((source/"recovery.json").read_bytes())
     parts={p["id"]:p for p in manifest["parts"]}
     for asset in ("recovery","recovery-low"):

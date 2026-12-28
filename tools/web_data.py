@@ -35,6 +35,7 @@ def run(*args):
     subprocess.run(args,cwd=root,check=True)
 run(sys.executable,"tests/asset.py","build/assets")
 run(sys.executable,"tests/launch_boat.py","build/assets")
+run(sys.executable,"tests/chest_fit.py","build/assets")
 run(sys.executable,"tests/well_mesh.py","build/assets")
 run(sys.executable,"tests/orbit.py",native("orbit"),"--trace",public/"orbit.csv")
 run(native("clouds"),public/"clouds.bin")
