@@ -417,8 +417,10 @@ void ASitaraMode::Present()
                 if (!ensure(Mesh)) continue;
                 Mesh->SetWorldLocationAndRotation(Cm(SiteInv.RotateVector(Vec(Pose,TEXT("r"))-Position)),
                     UnrealRotation(SiteInv*Quat(Pose,TEXT("q"))));
-                const bool OwnHelmet=bInCabin && Pose->GetStringField(TEXT("id"))==
-                    FString::Printf(TEXT("REC.Suit%d"),int(State->GetNumberField(TEXT("crew"))));
+                const FString Id=Pose->GetStringField(TEXT("id"));
+                const bool OwnHelmet=bInCabin && Id.EndsWith(FString::FromInt(int(State->GetNumberField(TEXT("crew")))))
+                    && (Id.StartsWith(TEXT("REC.Suit")) || Id.StartsWith(TEXT("REC.Head"))
+                        || Id.StartsWith(TEXT("REC.ForeL")) || Id.StartsWith(TEXT("REC.ForeR")));
                 Mesh->SetVisibility(!OwnHelmet);
             }
         }
@@ -427,6 +429,23 @@ void ASitaraMode::Present()
     const bool Lit=Vessel && Vessel->IsVisible() && Vessel->GetComponentLocation().SizeSquared()<FMath::Square(13000.);
     for (const auto& Lamp:WellLights) Lamp->SetVisibility(Lit);
     if (TransferLight) TransferLight->SetVisibility(Lit && TransferLight->GetAttachParent()->IsVisible());
+    // Update after all actor poses, so neither the lamp nor ship trails a frame.
+    if (Lit && TransferLight) {
+        for (const auto& Pair:Visors) {
+            const auto* Suit=Meshes.FindChecked(Pair.Key).Get();
+            if (!Suit->IsVisible()) continue;
+            const FVector At=Suit->GetComponentTransform().TransformPosition(FVector(64.,0.,1.7));
+            const FVector Local=Vessel->GetComponentTransform().InverseTransformPosition(At)*.01;
+            auto Set=[&](const FName Name,const FVector& V) {
+                Pair.Value->SetVectorParameterValue(Name,FLinearColor(V.X,V.Y,V.Z,1.f));
+            };
+            Set(TEXT("Centre"),FVector(Local.Y,Local.X,Local.Z));
+            Set(TEXT("Starboard"),Vessel->GetRightVector());
+            Set(TEXT("Bow"),Vessel->GetForwardVector());
+            Set(TEXT("Roof"),Vessel->GetUpVector());
+            Set(TEXT("WorkLight"),(TransferLight->GetComponentLocation()-At).GetSafeNormal());
+        }
+    }
     double Escape=0.,Core=0.,Upper=0.;
     for (const auto& Entry:State->GetArrayField(TEXT("parts"))) {
         const Json Part=Entry->AsObject();

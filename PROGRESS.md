@@ -2,9 +2,29 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M2 · Ground rehearsal through crew reception
+
+Q03, Q04, Q09, Q19, Q24, Q28, Q36, Q39 and Q40. Integrated d69c247 into the ground checkout. All 157 core tests passed. Reran readiness through recovery, ordinary flights, abort and all starts. Inspected Unreal at two settings and four browser profiles after pose checks. [Verification](documentation/m2-crew-yard.md).
+
 ## 2026-12-28 · M2 · Follow both rail approaches
 
 Q03, Q04, Q06, Q09, Q10, Q33, Q34, Q36, Q37, Q39 and Q40. The native and WebAssembly rail and readiness checks passed. Tested 4,019 transporter positions and 27,251 ground samples per quality level. Replaced the misplaced VAB exclusion and retested both site meshes and tree contact. The command rehearsal reached recovery again. [Verification](documentation/m2-track.md).
+
+## 2026-12-28 · M2 · Closed recovery visors
+
+[Revision 5 fit, evidence and limitations](documentation/m2-transfer.md#recovery-visor-revision-5). Rebuilt both tiers with Blender 5.1.2 using `--python blender/rescue.py -- artifacts/visor/parts`. Refreshed build/assets, build/web-data and desktop_data.recovery. Evidence is local under `artifacts/visor`.
+
+- Ran `python3 tests/visor_fit.py build/native/pilot build/assets` on the first export. The new 5 mm check failed. Retested the final export in `artifacts/visor/parts` after correcting the corner splits. All six lenses passed. See visor-test.log and visor-fixed.log. Ran crew_fit.py and deck_fit.py with the native pilot across all six orders. Minimum hatch margin 36.66 mm, no rack hits and 25.51 mm to the nearest neighbouring passenger or carriage. The final diagonal change leaves the swept vertices unchanged. See final-crew.log and final-deck.log. Also passed `python3 tests/desktop_data.py`, `python3 tests/launch_boat.py build/assets` and `python3 tests/well_mesh.py build/assets`.
+- Ran `SITARA_RECOVERY_ONLY=1 python3 tools/desktop.py --materials --mute`, `python3 tools/desktop.py --build` and `python3 tools/desktop.py --rescue-test --offscreen --mute --size 1280x720`. Repeated with `--low --size 1024x576`. Both matched the pilot at all 45 views. Inspected frame 44 in both.
+- Ran `npm --prefix web run build` with the existing bundle size warning. From web with web/dist served on loopback, `BASE=http://127.0.0.1:4198 ART=../artifacts/visor/rescue node test/rescue.mjs` passed 45 views and 21 commands each on WebGPU, WebGL 2 and two touch layouts. Inspected matched close-ups, the 240-frame 1600 × 900 clip and the Blender study from `--python blender/suit_study.py -- artifacts/visor/Sitara-visor.png 2400 32`. Night recovery, physical low-end performance and standalone packaging remain unverified.
+
+## 2026-12-28 · M2 · Receiving motion and resting gloves
+
+[Revision 4 geometry, motion and captures](documentation/m2-transfer.md#receiving-motion-revision-4). The three occupants now move their heads, forearms and knee panels. Replay uses the existing simulation time. The seat and pressure logic are unchanged. Local proof in `artifacts/suit-v4`.
+
+- Ran `cmake --build build/native --target pilot` and `cmake --build build/wasm --target pilot` in the SDK shell. Rebuilt Blender `blender/rescue.py`, refreshed the STRM recovery packs with `desktop_data.recovery`, updated the browser assets and ran `npm --prefix web run build` with the existing bundle warning. The new suit_motion and glove_fit tests failed before implementation and tuning respectively. Both passed after corrections. See red.log, glove-red.log, motion.log and glove.log. Both tiers passed tests/crew_fit.py and tests/deck_fit.py on all six orders. See crew-final.log and deck-final.log. Ran tests/launch_boat.py, tests/well_mesh.py and tests/desktop_data.py successfully.
+- Rebuilt the native egress target. `ctest --test-dir build/native --output-on-failure -R '^(recovery_scene|transfer_air|egress_api|recovery_records)$'` passed 4/4. `python3 tests/egress.py --native build/native/pilot --wasm build/wasm/pilot.mjs --restore` passed. See restore.log, checks.log and parity.log. Compared 45 original snapshots to the previous pilot from 7fdaf6e.
+- Ran `python3 tools/desktop.py --build`, then `python3 tools/desktop.py --rescue-test --offscreen --mute --size 1280x720` and repeated with `--low --size 1024x576`. Both passed all 45 actor checks. From web with web/dist on loopback 4198, `BASE=http://127.0.0.1:4198 ART=../artifacts/suit-v4/rescue node test/rescue.mjs` passed 45 views and 21 commands per configuration on WebGPU, WebGL 2 and two touch sizes. Checked the matched browser views, Unreal frame 44 on both tiers and the 240-frame browser clip. Face and finger animation, night review, low-end hardware and a new standalone archive remain open.
 
 ## 2026-12-27 · M2 · Carry the assembled vehicle through recovery
 

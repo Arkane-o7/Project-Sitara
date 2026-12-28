@@ -6,6 +6,7 @@ anything except the normal operator commands.
 """
 from pathlib import Path
 import sys
+import json
 import numpy as np
 from scipy.spatial.transform import Rotation
 from profile import read
@@ -14,14 +15,18 @@ import recovery_scene as run
 root=Path(__file__).resolve().parents[1]
 pilot=Path(sys.argv[1]) if len(sys.argv)>1 else root/'build/native/pilot'
 out=Path(sys.argv[2]) if len(sys.argv)>2 else root/'build/assets'
-rig={i:[f'REC.{part}{i}' for part in ('Suit','Thigh','Boot')] for i in (1,2,3)}
+rig={i:[f'REC.{part}{i}' for part in ('Suit','Thigh','Boot','Knee','Head','ForeL','ForeR')] for i in (1,2,3)}
 parts={part for seat in rig.values() for part in seat}
+# The GLB reader includes the root translation. Live actor transforms
+# replace that translation with an ECI joint centre on both clients.
+pivots={part["id"]:np.asarray(part["pivot_enu"]) for part in json.loads(
+    (out/"recovery.json").read_text())["parts"]}
 assets=[]
 for level in ('','-low'):
     glb=read(out/('recovery'+level+'.glb'))
     missing=parts-{p for p,_ in glb}
     assert not missing,missing
-    assets.append({p:np.unique([v for (part,_),vs in glb.items() if part==p for v in vs],axis=0)
+    assets.append({p:np.unique([v for (part,_),vs in glb.items() if part==p for v in vs],axis=0)-pivots[p]
                    for p in parts})
 
 

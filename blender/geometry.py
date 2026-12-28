@@ -108,9 +108,15 @@ class Part:
             mesh.polygons.foreach_set("use_smooth", [True]*len(f))
             # Keep folds continuous across the loft rings and retain hard
             # silhouette breaks on fittings and machined surfaces.
-            soft=self.id.startswith(("REC.Suit","REC.Boot","REC.Thigh","REC.Landing")) and layer in (
+            soft=self.id.startswith(("REC.Suit","REC.Boot","REC.Thigh","REC.Landing",
+                                     "REC.Head","REC.Fore","REC.Knee")) and layer in (
                 "sleeve","lap","leg","crew","glove","hood","visor","limbs","suit")
-            mesh.set_sharp_from_angle(angle=1.24 if soft else .26 if layer=="blankets" else .55)
+            # A creased front panel needs uninterrupted shading between
+            # tightly spaced compression folds. Fittings live on other layers.
+            if self.id.startswith("REC.Suit") and layer=="torso":
+                mesh.set_sharp_from_angle(angle=2.24)
+            else:
+                mesh.set_sharp_from_angle(angle=1.24 if soft else .26 if layer=="blankets" else .55)
             mesh.update()
             obj = bpy.data.objects.new(key, mesh)
             bpy.context.scene.collection.objects.link(obj)

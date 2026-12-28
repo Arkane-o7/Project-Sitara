@@ -2,7 +2,13 @@
 
 ## Unreleased
 
+- Combined the regraded rail approach with the seven-part recovery rigs and closed visors. Verified both clients and the connected pilot exercise. [Review](documentation/m2-crew-yard.md).
+
 - Follow the reconstructed corridor in the transport solver and reserve space below the rails and around both assembly buildings in the site data. [Review](documentation/m2-track.md).
+
+- All three astronauts now wear [curved tinted visors](documentation/m2-transfer.md#recovery-visor-revision-5). Ship lights move across the glass as the camera and chairs move. Both graphics settings use the same lighting model.
+
+- Astronauts now turn their heads and lower their hands onto their laps as the receiving chairs rise. Knee panels follow the bend of each leg. [Watch the transfer](documentation/m2-transfer.md#receiving-motion-revision-4) in the development build or browser.
 
 - The new optional ground sequence follows prepared stages through a measured rollout corridor, loading and boarding. The same pilot commands drive both cores. Older save readers remain separate. [Review](documentation/m2-yard.md).
 

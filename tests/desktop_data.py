@@ -18,6 +18,7 @@ for stem in ['vehicle','vehicle-low','pad','pad-low','rig','recovery','recovery-
     magic,version,n,count=read('4sIII')
     assert magic==b'STRM' and version==(3 if stem.startswith('recovery') else 2) and n>=1
     baked=set()
+    visors=set()
     def label():
         return read(f"{read('H')[0]}s")[0].decode()
     anchors={}
@@ -71,6 +72,10 @@ for stem in ['vehicle','vehicle-low','pad','pad-low','rig','recovery','recovery-
         if version==3:
             shade=read('B')[0]
             assert shade in (0,1)
+            if surface=='optics':
+                assert not shade and part not in visors and mat=='finish.optical',(part,mat)
+                assert all(abs(nx*nx+ny*ny+nz*nz-1)<1.e-4 for _,_,_,nx,ny,nz in points)
+                visors.add(part)
             if shade:
                 values=read(f'{size}B')
                 assert min(values)>=65
@@ -91,6 +96,7 @@ for stem in ['vehicle','vehicle-low','pad','pad-low','rig','recovery','recovery-
         assert abs(max(z for x,y,z in bounds['CM'])-3970)<.005
         assert abs(min(z for x,y,z in bounds['CM'])-3670)<.005
     if stem.startswith('recovery'):
+        assert visors=={'REC.Suit1','REC.Suit2','REC.Suit3'},visors
         for i in range(1,4):
             for part,layer in [('Suit','torso'),('Suit','sleeve'),('Boot','leg'),('Thigh','lap')]:
                 assert ('REC.'+part+str(i),layer) in baked,(i,part,layer)

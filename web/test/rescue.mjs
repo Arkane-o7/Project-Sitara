@@ -98,7 +98,9 @@ try{
         if(target>=250429)check.equal(s.recovery.tow.fill,1)
         if(target>=282003) {
           check.ok(rescue.some(p=>p.id==='REC.Landing'))
-          check.equal(rescue.filter(p=>p.id.startsWith('REC.Suit')).length,3)
+          for(const piece of ['Suit','Thigh','Boot','Knee','Head','ForeL','ForeR']){
+            for(let i=1;i<=3;i++)check.ok(rescue.some(p=>p.id==='REC.'+piece+i),piece+' missing at '+target)
+          }
           if(target===282450)check.equal(s.recovery.egress.crew[1].onCapsule,.5)
           if(target===282950)check.equal(s.recovery.egress.crew[0].onCapsule,.5)
           if(target===283450)check.equal(s.recovery.egress.crew[2].onCapsule,.5)
