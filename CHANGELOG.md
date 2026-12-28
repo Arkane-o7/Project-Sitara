@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Adjusted the mission room lighting and seated reach. Tested the clocks and screens during a radio outage. [Review](documentation/m3-room.md#diffuse-light-and-seated-fit).
+
 - Added a staffed SHAR room, live optical and telemetry displays and six viewpoints in the browser development build. [Review](documentation/m3-room.md).
 
 - Web-06 combines the walkable pads and recorded engineering survey with the tested mission loop. [Review](documentation/browser-week.md#web-06-from-an-extraction).

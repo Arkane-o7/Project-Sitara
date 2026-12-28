@@ -58,6 +58,7 @@ def verify(folder):
         def near(a,b,epsilon=.0002):assert abs(a-b)<epsilon,(a,b)
         deck=extent('Console','deck')
         near(deck[2][1],.74)
+        near(extent('Console','deskTop')[2][1],.74)
         near(deck[0][1]-deck[0][0],1.97)
         seat=extent('Seat','base')
         near(seat[2][0],0)

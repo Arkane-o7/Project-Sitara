@@ -38,7 +38,7 @@ def neutral(detail):
     return verts,faces
 
 
-def head(p,i,origin,rot,comms=True):
+def head(p,i,origin,rot,comms=True,*,bare=False):
     """Axes in the garment frame are +Y up, +Z forward."""
     verts,faces=neutral(p.detail)
     width=(.100,.094,.097)[i]
@@ -65,7 +65,7 @@ def head(p,i,origin,rot,comms=True):
         x,y,z=sum((verts[k] for k in f),Vector())/len(f)
         x=abs(x)
         colour=skin
-        if z<.63 or y>7.84-.47*x*x or (x>.63 and z<1.02):
+        if not bare and (z<.63 or y>7.84-.47*x*x or (x>.63 and z<1.02)):
             colour="cap"
         elif z>1.33 and ((y-6.625)/.105)**2+(x/.255)**2<1:
             colour=lip
@@ -89,13 +89,14 @@ def head(p,i,origin,rot,comms=True):
         if p.detail:
             cord("lash",[(side*a,b,c) for a,b,c in
                  ((.18,7.267,1.375),(.26,7.321,1.407),(.35,7.329,1.41),(.433,7.299,1.366))],.0014)
-        disc("cap",side*.73,7.02,.52,.207,.46,.364)
+        if not bare:disc("cap",side*.73,7.02,.52,.207,.46,.364)
         if comms:
             disc("ear",side*.84,7.05,.53,.15,.371,.317)
             cord("cap",[(side*.79,7.1,.8),(side*.65,6.55,.85),(side*.44,6.23,.99),
                          (side*.23,6.095,1.13),(0,6.097,1.17)],.009)
             cord("ear",[(side*.825,7.07,.62),(side*.84,7.53,.68),
                         (side*.59,7.97,.68),(side*.27,8.36,.67),(0,8.47,.66)],.012)
+    if bare:return
     cord("cap",[(x,7.84-.47*x*x,z) for x,z in
          [(-.685,1.035),(-.56,1.24),(-.36,1.398),(-.19,1.47),(0,1.49),
           (.19,1.47),(.36,1.398),(.56,1.24),(.685,1.035)]],.009)

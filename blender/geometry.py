@@ -108,7 +108,7 @@ class Part:
             mesh.polygons.foreach_set("use_smooth", [True]*len(f))
             # Keep folds continuous across the loft rings and retain hard
             # silhouette breaks on fittings and machined surfaces.
-            soft=self.id.startswith(("REC.Suit","REC.Boot","REC.Thigh","REC.Landing",
+            soft=self.id.startswith(("MCC.OP","MCC.Head","REC.Suit","REC.Boot","REC.Thigh","REC.Landing",
                                      "REC.Head","REC.Fore","REC.Knee")) and layer in (
                 "sleeve","lap","leg","crew","glove","hood","visor","limbs","suit")
             # A creased front panel needs uninterrupted shading between

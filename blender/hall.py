@@ -7,18 +7,19 @@ import bpy
 from mathutils import Matrix,Vector
 sys.path.insert(0,str(Path(__file__).parent))
 from assembly import export
-from geometry import FINISH,Part
+from geometry import FINISH
 from marine import cable,roundbox
+from hall_light import Interior,fixtures,HALF_WIDTH,FLARE,SLOPE
 from hall_staff import operator,portrait,seat
 
 FINISH.update(dict(
-    birch=("b38f66",0.,.77), veneer=("c29e75",.0,.72),
+    birch=("bb9e7e",0.,.77), veneer=("c6ab8c",.0,.72),
     oak=("8f6548",.01,.74), fibre=("755037",.01,.84),
     trough=("473426",.01,.82), plinth=("30231e",.02,.76),
     doorwood=("523b33",0.,.68), gridline=("535862",.04,.83),
-    tile=("85878b",.01,.67), ceiling=("949594",.02,.76),
+    tile=("858991",.01,.67), ceiling=("d9d8d5",.02,.76),
     blade=("474343",.05,.59), housing=("a6a4a0",.1,.51),
-    worktop=("c4c2bd",.0,.57), enamel=("a6a6a3",.04,.6),
+    worktop=("b6b7ba",.0,.73), enamel=("a6a6a3",.04,.6),
     shadow=("272933",.03,.89), shroud=("665e59",.04,.69),
     darkLCD=("101823",0.,.54), scarlet=("782324",.0,.90),
     cherry=("7c4732",0.,.58), keypad=("343840",.02,.69),
@@ -33,9 +34,9 @@ AISLE=.98
 PITCH=3.207
 FRONT=6.04
 LEVEL=1.284
-SIDE=9.29
-FAN=.465
-ROOF=.285
+SIDE=HALF_WIDTH
+FAN=FLARE
+ROOF=SLOPE
 CHAIR_Y=-1.388
 
 
@@ -50,7 +51,7 @@ def stations():
 def architecture(p):
     p.layer="floor"
     # Grey raised floor panels. No seam around a step between the banks.
-    p.box("tile",(0,-10.2,-.065),(38.,20.8,.13))
+    p.sheet("parquet","tile",(-19,-20.6,0),(38,0,0),(0,20.8,0),106,56)
     for i in range(-30,31):
         p.box("gridline",(.60*i,-10.2,-.004),(.009,20.6,.010))
     for j in range(1,35):
@@ -60,7 +61,9 @@ def architecture(p):
     for i in range(16):
         x=(i-7.5)*SIDE/8
         for j,(z,h) in enumerate(((1.14,2.28),(4.245,3.88))):
-            p.box("birch" if (i+j)%4 else "veneer",(x,-.028,z),(SIDE/8-.026,.055,h))
+            w=SIDE/8-.026
+            p.sheet("acoustic","birch" if (i+j)%4 else "veneer",
+                    (x-w*.5,-.0555,z-h*.5),(w,0,0),(0,0,h),4,10)
     p.box("trough",(0,-.068,2.29),(2*SIDE,.038,.036))
     p.box("plinth",(0,-.071,.085),(2*SIDE,.025,.17))
     for d in (-1,1):
@@ -71,10 +74,13 @@ def architecture(p):
             p.box(mat,(x,-y,z),(depth,w*m,h),angle)
         for k in range(15):
             i=(k+.5)*1.32
-            block("trough",i,6,1.33,.16,12,-.11)
+            block("plinth",i,6,1.33,.16,12,-.11)
             h=6.52+ROOF*(i+.65)
             for z,t in [(1.14,2.28),(3.24,1.84),((h+4.19)/2,h-4.19)]:
-                block("veneer" if k%4 else "birch",i,z,1.298,.09,t)
+                u=i-.649*d
+                p.sheet("acoustic","veneer" if k%4 else "birch",
+                        (d*(SIDE+FAN*u-.0497),-u,z-t*.5),(FAN*1.298,-1.298*d,0),(0,0,t),4,10)
+            block("trough",i+.647,5.14,.018,.077,10.3,.021)
             block("plinth",i,.083,1.32,.13,.166)
             if k%3==1:
                 block("oak",i+.47,5.1,.052,.106,4.86)
@@ -109,24 +115,24 @@ def architecture(p):
     p.layer="lights"
     rotation=Matrix.Rotation(-atan(ROOF),3,"X")
     length=sqrt(1+ROOF**2)
-    p.box("ceiling",(0,-10,6.30+10*ROOF),(38.,20.2*length,.16),rotation=rotation)
-    for r in range(10):
-        y=1.1+2.09*r
+    p.sheet("ceiling","ceiling",(-19,0,6.22),(38.,0,0),(0,-20,20*ROOF),112,60)
+    for r in range(1,20):
+        y=1.005*r
         h=6.22+ROOF*y
-        p.box("housing",(0,-y+.57,h-.186),(18.+2*FAN*y,.022,.024),rotation=rotation)
-        for i in range(-7,8):
-            x=2.43*i
-            if abs(x)+.75>SIDE+FAN*y:continue
-            p.box("blade",(x,-y,h-.027),(.71,.72,.066),rotation=rotation)
-            p.box("flood",(x,-y,h-.064),(.614,.622,.026),rotation=rotation)
-            if p.detail:
-                for dx in (-.148,.148):p.box("housing",(x+dx,-y,h-.08),(.018,.625,.014),rotation=rotation)
-                p.box("blade",(x+.94,-y,h-.028),(.34,.35,.072),rotation=rotation)
-                p.box("ceiling",(x+.94,-y,h-.072),(.25,.26,.02),rotation=rotation)
+        p.box("housing",(0,-y,h-.004),(18.+2*FAN*y,.013,.015),rotation=rotation)
+    for i in range(-10,11):
+        p.box("housing",(1.33*i,-10,6.212+10*ROOF),(.012,20*length,.013),rotation=rotation)
+    for x,ny,h in fixtures():
+        p.box("housing",(x,ny,h+.028),(.669,.669,.066),rotation=rotation)
+        p.box("flood",(x,ny,h-.004),(.617,.62,.026),rotation=rotation)
+        if p.detail:
+            for dx in (-.148,.148):p.box("housing",(x+dx,ny,h-.017),(.006,.625,.011),rotation=rotation)
+        p.box("blade",(x+1.10,ny+.13,h+.009),(.31,.285,.026),rotation=rotation)
+        p.box("housing",(x+1.10,ny+.13,h-.015),(.25,.22,.026),rotation=rotation)
 
 
 def room(detail):
-    p=Part("MCC.Hall","Mission control hall",(0,0,0),SOURCE,detail)
+    p=Interior("MCC.Hall","Mission control hall",(0,0,0),SOURCE,detail)
     architecture(p)
     for i in range(5):
         x=(i-2)*3.26
@@ -145,9 +151,15 @@ def room(detail):
     return p
 
 def console(detail):
-    p=Part("MCC.Console","Three-bay console",(0,0,0),SOURCE,detail)
+    p=Interior("MCC.Console","Three-bay console",(0,0,0),SOURCE,detail)
     p.layer="deck"
     p.box("worktop",(0,-.443,.716),(SPAN,1.014,.048))
+    # Replace the top quad by a regular grid so nearby objects cast
+    # short-range occlusion, including the phone, terminal and shelf.
+    _,faces,finishes=p.data["deck"]
+    assert faces[1]==(4,5,6,7)
+    del faces[1],finishes[1]
+    p.sheet("deskTop","worktop",(-SPAN/2,-.95,.74),(SPAN,0,0),(0,1.014,0),30,16)
     p.layer="frame"
     p.box("enamel",(0,-.18,.31),(SPAN-.04,.34,.62))
     p.box("shadow",(0,-.376,.302),(SPAN-.18,.048,.37))

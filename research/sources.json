@@ -2500,5 +2500,14 @@
     "supports": "Side view of a console hood, tray, tablet, handset, lanyard, shirt and seated operators.",
     "limit": "Shows the launch room in 2023. No current crewed configuration, model, video, audio or dialogue transferred.",
     "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F31",
+    "publisher": "Shahrukh Ansari and M I Khan, IJTRA",
+    "title": "Ergonomic design of VDT workplace for Indian software professionals, 2014, p. 63",
+    "url": "https://www.ijtra.com/download.php-paper-ergonomic-design-of-vdt-workplace-for-indian-software-professionals.pdf#page=2",
+    "supports": "Comparison ranges for seated eye and shoulder height and workstation dimensions.",
+    "limit": "Indian software workers, not a measurement of SHAR personnel, chairs or poses.",
+    "reviewed": "2026-12-28"
   }
 ]

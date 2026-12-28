@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M3 · Lighting, seated operators and loss of contact
+
+Q03, Q05, Q23, Q30, Q33–36 and Q40. Adjusted the lamp grid, indirect shading, chair and head fit against G49, F28–31. Re-exported and checked both mesh levels, six browser layouts, four timed camera runs and two contact losses. The five sample regions match within 8.9 display levels. Both rescue exports remain byte-identical. hc5 and hc6 evidence is under artifacts/verify. Unreal integration, hand detail and physical hardware checks remain open. [Verification](documentation/m3-room.md#diffuse-light-and-seated-fit).
+
 ## 2026-12-28 · M3 · Staffed launch room in Chrome
 
 Q03, Q05, Q23, Q30, Q33–36 and Q40. The development player can enter the room from the desk with B. Six layouts passed a real crew-to-station handoff, hold and return. See `artifacts/verify/hall{4,5,8}-room`, `hall6-room-review`, `hall8-wall.log` and `hall10-*.log`. The first documentation attempt lacked the room page. Corrected and checked 48 guarded browser suites plus 40 staged web files. The temporary redundant UAT stage was verified against the preserved Mac app before reclaiming 967,495,620 bytes. Web-06 remains the tested download. [Verification](documentation/m3-room.md).

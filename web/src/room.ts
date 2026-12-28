@@ -88,7 +88,7 @@ function contact(layout:Vec[],seats:Vec[]){
     ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore()
   }
   for(const [x,y] of layout){
-    spot(x,y-.62,1.94,1.25,.65);spot(x,y-.28,1.29,.49,.9)
+    spot(x,y-.62,2.42,1.75,.77);spot(x,y-.28,1.29,.53,.88)
     for(const s of [-.955,.955])spot(x+s,y-.46,.145,.68,.67)
   }
   for(const [x,y] of seats){spot(x,y,.62,.49,.68);spot(x,y,.28,.26,.53)}
@@ -156,14 +156,14 @@ export async function loadRoom(renderer:T.WebGPURenderer){
     panel.append(a('TabletL'),.251,.14,8,-.84)
     panel.append(a('TabletR'),.251,.14,9,-.84)
   })
-  const target=new T.RenderTarget(low?320:640,low?240:480,{type:T.HalfFloatType})
+  const target=new T.RenderTarget(low?320:640,low?240:480,{type:T.HalfFloatType,samples:low?0:4})
   const direct=tv.mesh(target.texture,true),lost=blank.mesh(lcd.map)
   scene.add(panel.mesh(lcd.map),direct,lost)
-  scene.add(new T.HemisphereLight(0xfff3e0,0x959cb8,1.57))
-  const key=new T.DirectionalLight(0xfff2df,1.64)
-  key.position.set(-4,8,-2)
-  const rear=new T.DirectionalLight(0xe9efff,.56)
-  rear.position.set(2,3,4)
+  scene.add(new T.HemisphereLight(0xfffcf6,0xdedbdb,1.61))
+  const key=new T.DirectionalLight(0xfff4e9,1.28)
+  key.position.set(-2,10,-4)
+  const rear=new T.DirectionalLight(0xdce6ff,.64)
+  rear.position.set(-.18,3,4)
   scene.add(key,rear)
   let view='gallery',yaw=0,pitch=0,zoom=1
   let tracked='',lastDynamic=-1
