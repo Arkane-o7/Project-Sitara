@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M2 · Web-04 and the matching Mac ground tour
+
+Q03, Q06, Q10, Q33–36 and Q40. Two extractions checked the 48 indexed files. The full native and Wasm missions recovered at tick 5146158, the escape at 93714. All 12 extracted Chrome suites passed, including the scheduled return and manual file checks. Both Mac editor presets passed 92 observations. See the launch commands, comparison frames and logs in the linked record. Web-04 on port 4188 uses separate storage. Windows, an updated Mac package and physical low-end hardware remain open [Verification](documentation/m2-prepared.md#web-04--long-western-arms).
+
 ## 2026-12-28 · M2 · Longer western platform arms in the core lift
 
 Q03, Q06, Q10, Q33–36 and Q40. Rechecked R07 and R13. The repositioned guides and reversed swing leave all four pins and six stack directions clear at the positive G05 corner. In artifacts/verify, inspected ten g05-final Blender frames and hall-change.jpg. Withheld brace errors fell from 10.88% median to 2.14% High, still outside target. Run the registered comparison, then repeat CTest, tools/assets.py, tests/yard_scene.py and tools/web_data.py with both pilots. r4-ctest and r4-wtest passed 90 native and 86 Wasm tests. r4-sweep checked each GLB rotation, minimum lower bound 0.1981 m. r4-sight checked 471 centres per tier. The previous browser data failed r4-stale as intended. r4-ready passed the 35 regenerated inputs. This evidence does not verify new gameplay or photometry [Verification](documentation/m2-platforms.md#registered-comparison).

@@ -4,7 +4,7 @@ These are active gaps. They do not stop the initial C++ and Blender work. Record
 
 | ID | Gap | What can proceed now | Evidence needed to close |
 | --- | --- | --- | --- |
-| WEB-02 | [Web-03b](documentation/m2-prepared.md) passed in isolated Mac Chrome sessions. Dark entry, load time and low-end performance need review. | Repeat the full extracted mission after final art and simulation changes. | Independent Windows, physical touch and low-end measurements. |
+| WEB-02 | [Web-04](documentation/m2-prepared.md#web-04--long-western-arms) passed in isolated Mac Chrome sessions. Dark entry, load time and low-end performance need review. | Repeat the full extracted mission after final art and simulation changes. | Independent Windows, physical touch and low-end measurements. |
 | DEV-01 | [Python tools and browser tests](documentation/browser-week.md#unattended-browser-checks) deferred during the hold and ran after expiry. Already-running processes and third-party commands remain outside this check. | Consult the local timer before starting work. | Continue checking all new launchers. |
 | ART-ES | [Articulated grids](research/geometry.md), [plumes](research/escape.md) and dawn separation passed both Mac tiers. High pitch location, brightness and fit to modern hardware remain estimates. | Compare independent side and rear views plus full daylight and night lighting. | Document fit, illumination and assumptions. |
 | HW-01 | Windows, a low-end PC and specialist devices have no measurements. | Implement low settings, budgets, input fixtures and reproducible benchmark tracks from the start. | Named platform and device results per [quality standards](QUALITY_STANDARDS.md). Keep simulated device validation separate. |

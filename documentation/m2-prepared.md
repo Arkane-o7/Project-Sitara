@@ -100,3 +100,32 @@ done
 ### Mac report correction after the tag
 
 Frames 40 and 47 in both file suites showed the escape propellant and peak telemetry overlapping. An image check of the inventory found eight separate text bands instead of nine in all four captures. See `artifacts/verify/b3-before-lines` and `b3-report-before.log`. Corrected the pitch of the seven rows from 23 to 20 canvas units without shrinking text. Ran `python3 tools/desktop.py --mute --build` and repeated both file suites above. Each image now has nine distinct bands with a minimum gap of five pixels on Low and six on High. All 48 library states passed in each run. See `b3-build-report.log`, `b3-report-files-test*.log`, `03b-report-pair.jpg` and `report47-fixed.png`. The new regression uses Pillow on the real frames. The Mac standalone package still predates this correction.
+
+## Web-04 · Long western arms
+
+The [registered lift](m2-platforms.md#registered-comparison) was rebuilt at source revision 0586ad5. Both pilots use model 62b83e9089d0. A stale-data trial rejected the older trusses before packaging. `tools/assets.py`, `tools/web_data.py`, `tools/web_inputs.py` and `tools/desktop_data.py` passed. The four terrain and vegetation binaries matched between the two staged clients. At 1,408 samples per tier, the wheel-to-rail gap reached 0.452 mm High and 0.953 mm Low. See the ignored `artifacts/verify/r4-*.log` files in .local/crew-loop.
+
+Both native and Wasm ran the [long, short and escape routes](browser-week.md#reproduce-the-browser-checks). Use `artifacts/check-04` with subdirectories `flight`, `early` (add `--exercise`) and `abort`. Compare the eight air/sea/escape starts with `tests/phase_starts.py` and the three preparation starts with `tests/yard_starts.py`. The long route reached tick 5,146,158 with 381 events, including a 942.3 m and +1.449 s miss at the final forecast. Orbit, entry, afloat and recovered files resumed with matching event histories. The short route returned at tick 283,650 with 154 events. Pad escape returned at tick 93,714 with 119 events. The separate long and short tests each caught all 20 expected transitions at 1×. Their results were identical between clients.
+
+The local ZIP has 32,640,005 bytes and SHA-256 `ce5e83c804b725cc3fdf604d1f68e56b79c2414e7d4604946f0de08f09d1b739`. Independently extracted into the main checkout and into `artifacts/check-04` in the branch. Both launchers verified the 48 site files. Use `python3 artifacts/package/Sitara-Web-04/serve_web.py --no-open --port 4188` from main when that port is free. The isolated testing address is [port 4188](http://127.0.0.1:4188/flight.html).
+
+On the extracted game, run these tests with muted headless Chrome. Prepare `ground/native`, `starts/native`, `early/native` and the full flight directories as above. `b4-scene.json` is from `python3 tests/yard_scene.py build/native/pilot --assets build/assets --output artifacts/verify/b4-scene.json`.
+
+```sh
+cd web
+export BASE=http://127.0.0.1:4188 D=../artifacts/check-04
+INDEX=$D/Sitara-Web-04/build-info.json ART=$D/package node test/package.mjs
+REF=$D/ground/native SCENE=../artifacts/verify/b4-scene.json ART=$D/ground/web node test/ground.mjs
+REF=$D/abort/native/flight.json ART=$D/escape node test/escape.mjs
+FLIGHT=$D/flight/native ART=$D/return-ui node test/return.mjs
+EARLIER=../../../artifacts/week-one/flight/native/orbit.sitara ART=$D/flight-files node test/flight-files.mjs
+REF=$D/starts/native SAVED=$D/early/native/orbit.sitara ART=$D/starts node test/starts.mjs
+for check in ingress walk checkpoints title systems
+do
+  ART=$D/$check node test/$check.mjs
+done
+```
+
+All twelve suites finished. In the offline fresh profiles the Begin button appeared at 663 ms WebGL 2 and 446 ms WebGPU. These single navigation samples include automation overhead. Inspected `hall04.jpg` and `04-trip.jpg` for both backends. The moving core, approach halves, doors and returned crew are visible. The left side of the wheel view is obscured by structure. WebGL 2 shows reduced fine detail.
+
+On Mac run `python3 tools/desktop.py --mute --build` followed by `python3 tools/desktop.py --mute --offscreen --ground-test` and repeat with `--low --size 1024x576`. Across 92 observations per tier, the tests checked 70 cameras, 2,484 components, 26 culled lamp observations and a manual recording. The maximum applied pivot difference was 0.0383 mm. Checked the 12 frames in `04-match.jpg`. High and Low show the same events, suspension panel, replay, loading hose and dark bogies. The lower chassis appears darker in the Mac view. Check indirect light and visibility against the photographic references. Still need the new packaged Mac build, Windows, real lower-end hardware and a physical touch device.

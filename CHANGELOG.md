@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Web-04 runs the revised hall, checks three preparation starts and eight later phases and preserves 03b. Its offline extraction and the updated Mac ground tour passed [Review](documentation/m2-prepared.md#web-04--long-western-arms).
+
 - The west work platforms now park along the railway and expose the core lifting points. Both presets check the actual export through the swing. Staging rejects a pilot or platform from the older mechanism [Review](documentation/m2-platforms.md#registered-comparison).
 
 - Fixed the overlap between escape propellant and peak readings on Mac. Tested the inspection and replay shortcuts after leaving sliders. [Review](documentation/m2-prepared.md#inspection-branch-recovery-and-the-report).
