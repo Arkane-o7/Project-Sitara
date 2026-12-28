@@ -380,7 +380,7 @@ def planet(day,weather,site,region):
     entries=[('ToEye',node(m,u.MaterialExpressionCameraVectorWS,-1080,-1050))]
     for i,(name,values) in enumerate([
         ('Radial',(0.,0.,1.)),('Solar',(0.,1.,0.)),('Observer',(.014,6378.1366,12.)),
-        ('Geo',(.2394574,1.4002846,0.)),('Flow',(0.,0.,1.))]):
+        ('Geo',(.2394574,1.4002846,0.)),('Flow',(0.,0.,1.)),('Storm',(0.,0.,0.))]):
         entries.append((name,node(m,u.MaterialExpressionVectorParameter,-1080,-840+i*265,
                         parameter_name=name,default_value=u.LinearColor(*values,1.))))
     for i,(name,tex) in enumerate([('Albedo',day),('AirMass',weather),('Detail',site),('Region',region)]):
@@ -402,13 +402,16 @@ def planet(day,weather,site,region):
 
 
 room_only=os.environ.get('SITARA_ROOM_ONLY')=='1'
-if not room_only:
+planet_only=os.environ.get('SITARA_PLANET_ONLY')=='1'
+if planet_only:
+    planet(image('T_Day'),image('T_Weather',True),image('T_SHAR',True),image('T_Region',True))
+if not room_only and not planet_only:
     visor()
     descent()
     ocean(image('T_Ripples',True))
-if room_only or os.environ.get('SITARA_RECOVERY_ONLY')!='1':
+if not planet_only and (room_only or os.environ.get('SITARA_RECOVERY_ONLY')!='1'):
     mission_room()
-if not room_only and os.environ.get('SITARA_RECOVERY_ONLY')!='1':
+if not room_only and not planet_only and os.environ.get('SITARA_RECOVERY_ONLY')!='1':
     day=image('T_Day')
     site=image('T_SHAR',True)
     weather=image('T_Weather',True)

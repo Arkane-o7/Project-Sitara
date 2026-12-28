@@ -2608,5 +2608,14 @@
     "supports": "J. Last and S. Gasper show a low crenellated leading edge and a muted rain shaft from separate positions.",
     "limit": "Visual comparison only, different climate and time of day. No image data in the build.",
     "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F43",
+    "publisher": "World Meteorological Organization",
+    "title": "OSCAR, meteorological optical range at the surface",
+    "url": "https://space.oscar.wmo.int/variables/view/meteorological_optical_range_mor_surface",
+    "supports": "The reference path reduces luminous flux to 5% of its incident value.",
+    "limit": "The 3 km core range, smooth radial rain shaft and transfer to rendered contrast are scenario estimates.",
+    "reviewed": "2026-12-28"
   }
 ]

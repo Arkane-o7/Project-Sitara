@@ -15,17 +15,18 @@ void ASitaraMode::PaintRoom(UCanvas* C,int32 Width,int32 Height) {
     Room->UTC=FDateTime::FromUnixTimestamp(int64(State->GetNumberField(TEXT("epoch"))+Time)).ToString(TEXT("%H:%M:%S"));
     Room->bFresh=Range->GetBoolField(TEXT("fresh"));
     ++Room->Updates;
+    const bool WeatherVeto=Range->GetBoolField(TEXT("weatherVeto"));
     const bool CrewVeto=Range->GetBoolField(TEXT("crewVeto"));
     const bool Veto=Range->GetBoolField(TEXT("veto")),Held=State->GetBoolField(TEXT("hold"));
     const bool Active=Range->GetBoolField(TEXT("active")),Clear=Range->GetBoolField(TEXT("cleared"));
     const auto Phase=State->GetStringField(TEXT("phase"));
     const int32 Received=int(Range->GetNumberField(TEXT("answered"))),Approved=int(Range->GetNumberField(TEXT("approved")));
-    const FString Stage=Phase==TEXT("scrub")?TEXT("SCRUBBED"):Held?TEXT("COUNT HELD") :(Veto||CrewVeto)?TEXT("NO GO"):
+    const FString Stage=Phase==TEXT("scrub")?TEXT("SCRUBBED"):Held?TEXT("COUNT HELD") :(Veto||CrewVeto||WeatherVeto)?TEXT("NO GO"):
         Phase==TEXT("countdown")?TEXT("COUNT RUNNING"):Phase==TEXT("pad")?Clear?TEXT("CLEARED"):TEXT("PRELAUNCH"):
         Range->GetBoolField(TEXT("contact"))?TEXT("TRACKING"):TEXT("NO CARRIER");
     const FLinearColor White(.79,.89,1.),Blue(.23,.63,.97),Green(.16,.83,.44),Amber(1.,.515,.13),Red(1.,.19,.13);
     const FLinearColor Dark(.004,.011,.024),Rule(.032,.077,.14);
-    const auto Tint=Room->bFresh?Green:Amber,Accent=Veto||CrewVeto||Held||Phase==TEXT("scrub")?Red:Clear?Green:Amber;
+    const auto Tint=Room->bFresh?Green:Amber,Accent=Veto||CrewVeto||WeatherVeto||Held||Phase==TEXT("scrub")?Red:Clear?Green:Amber;
     const FString RX=Room->bFresh?TEXT("RX"):Packet?TEXT("STALE"):TEXT("WAIT");
     const double K=Width/1536.;
     int32 Cell=0;
@@ -76,7 +77,7 @@ void ASitaraMode::PaintRoom(UCanvas* C,int32 Width,int32 Height) {
     const int32 Checks=Packet?int(Packet->GetNumberField(TEXT("checks"))):0;
     for (int32 I=0;I<5;++I) {
         const int32 Bit=1<<I;
-        const bool Stop=(I==0 && CrewVeto) || (I==1 && Veto) || ((Received&Bit)!=0 && (Approved&Bit)==0);
+        const bool Stop=(I==3 && WeatherVeto) || (I==0 && CrewVeto) || (I==1 && Veto) || ((Received&Bit)!=0 && (Approved&Bit)==0);
         const FString Status=Stop?TEXT("NO GO"):Active && !(Received&Bit)?TEXT("POLLING"):
             (Approved&Bit)?TEXT("GO"):!Room->bFresh || !(Checks&Bit)?TEXT("WAIT"):TEXT("READY");
         Row(I,FString(Stations[I]).ToUpper(),Status,Stop?Red:Status==TEXT("GO") || Status==TEXT("READY")?Green:Amber);
@@ -150,6 +151,21 @@ void ASitaraMode::PaintRoom(UCanvas* C,int32 Width,int32 Height) {
     Row(2,TEXT("COOLING"),!Packet?TEXT("—"):(int(Packet->GetNumberField(TEXT("switches")))&8)?TEXT("ON"):TEXT("OFF"),White);
     Row(3,TEXT("BELTS"),Packet?FString::Printf(TEXT("%d / 3"),(Belts&1)+(Belts>>1&1)+(Belts>>2&1)):TEXT("—"),White);
     Row(4,TEXT("REPORT"),CrewVeto?Range->GetBoolField(TEXT("canReviewCrew"))?TEXT("REVIEW"):TEXT("NO GO"):TEXT("NO VETO"),CrewVeto?Red:Blue);
+    Banner(12,TEXT("WEATHER  /  TEST"));
+    Row(0,TEXT("PAD m/s"),Number(TEXT("wind"),1.,2),Packet && Packet->GetNumberField(TEXT("wind"))>
+        Range->GetNumberField(TEXT("windLimit"))?Red:White);
+    Row(1,TEXT("CELL km"),Packet && Packet->HasTypedField<EJson::Null>(TEXT("cellRange"))?
+        TEXT("NONE"):Number(TEXT("cellRange"),.001,2),White);
+    Row(2,TEXT("FLASHES"),Number(TEXT("flashes"),1.,0),White);
+    Row(3,TEXT("MIN WAIT s"),Packet?FString::FromInt(FMath::CeilToInt(Packet->GetNumberField(TEXT("holdSeconds")))):TEXT("—"),White);
+    Row(4,TEXT("REPORT"),WeatherVeto?Range->GetBoolField(TEXT("canReviewWeather"))?TEXT("REVIEW"):TEXT("NO GO"):
+        TEXT("NO VETO"),WeatherVeto?Red:Blue);
+    Banner(13,TEXT("PROFILE  m/s"));
+    Row(0,TEXT("EAST"),Number(TEXT("eastWind"),1.,2),White);
+    Row(1,TEXT("NORTH"),Number(TEXT("northWind"),1.,2),White);
+    Row(2,TEXT("2 km"),Number(TEXT("wind2km"),1.,2),White);
+    Row(3,TEXT("6 km"),Number(TEXT("wind6km"),1.,2),White);
+    Row(4,TEXT("SHEAR 2 km"),Number(TEXT("shear"),1.,2),White);
     for (Cell=8;Cell<10;++Cell) {
         const bool Mission=Cell==8;
         Text(19,87,Mission?TEXT("MISSION TIME"):TEXT("UT   /   SHAR"),27,Blue);

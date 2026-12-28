@@ -7,6 +7,23 @@ import subprocess
 import sys
 
 
+def rain_column(s):
+    # Independent fine quadrature from the survey pier to the pad.
+    e,n,_=s['range']['optical']['pier']
+    a=s['railYaw']
+    east=e*math.cos(a)-n*math.sin(a)
+    north=n*math.cos(a)+e*math.sin(a)
+    cell=s['storm']
+    def beta(t):
+        dist=math.hypot(east*t-cell['east'],north*t-cell['north'])
+        u=min(1,max(0,(dist-1150)/2130))
+        return -math.log(.05)/3000*(1-u*u*(3-2*u))
+    assert abs(cell['extinction']-beta(0))<1e-10
+    average=sum(beta((i+.5)/1000) for i in range(1000))/1000
+    assert abs(cell['lensExtinction']-average)<4e-7
+    return math.exp(-average*math.hypot(e,n))
+
+
 def exercise(exe):
     with subprocess.Popen(pilot_args(exe),stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True) as proc:
         s={}
@@ -75,6 +92,7 @@ def exercise(exe):
         assert r()['notices'][0]['kind']=='weather-flash'
         to(3520)
         assert s['padWind'][0]<-12
+        approach=rain_column(s)
         direct=s['padWind']
         to(3525)
         assert p()['tick']=='3520' and math.isclose(p()['wind'],math.hypot(*direct))
@@ -84,7 +102,12 @@ def exercise(exe):
         save=send('save')['save']
         to(6530)
         assert 400 < s['storm']['distance'] < 1200 and s['storm']['overcast']>.8
+        minimum=rain_column(s)
+        assert .16<minimum<.27
         to(9535)
+        departure=rain_column(s)
+        assert departure<approach
+        print('Lens transmission on approach / centre / departure',approach,minimum,departure)
         assert p()['eastWind']>6
         assert s['hold'] and frozen==(s['met'],s['arm'])
         peak=s
@@ -106,6 +129,7 @@ def exercise(exe):
         assert r()['canReviewWeather']
         to(18535)
         assert r()['canReviewWeather'] and s['rate']==1 and p()['checks']==31
+        assert rain_column(s)==1.
         assert p()['flashes']>=3 and p()['holdSeconds']==0
         assert len(r()['plot'])==121
         row=r()['plot'][-1]

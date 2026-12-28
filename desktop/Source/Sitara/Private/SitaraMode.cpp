@@ -281,11 +281,11 @@ void ASitaraMode::Sync()
 bool ASitaraMode::Issue(uint32 Action,double Value)
 {
     if (!Session || !State || Replay) return false;
-    const bool Fault=Action==SI_CUTOFF || Action==SI_PITCH_FAULT;
+    const bool Fault=Action==SI_SQUALL || Action==SI_CUTOFF || Action==SI_PITCH_FAULT;
     const bool Clock=Action==SI_RATE || Action==SI_PAUSE || Action==SI_RESUME;
     const bool Local=Action==SI_WALK || Action==SI_USE || Action==SI_FIELD;
     const bool Range=Action==SI_WORKS || Action==SI_ROLE || Action==SI_HOLD || Action==SI_RELEASE || Action==SI_COUNT ||
-        Action==SI_POLL || Action==SI_CREW_REPORT || Action==SI_VEHICLE_REPORT || Action==SI_SCRUB ||
+        Action==SI_POLL || Action==SI_WEATHER_REPORT || Action==SI_CREW_REPORT || Action==SI_VEHICLE_REPORT || Action==SI_SCRUB ||
         Action==SI_CALL || Action==SI_CANCEL_CALL;
     const uint32 Sender=static_cast<uint32>(State->GetNumberField(TEXT("role")));
     const bool Vessel=Action==SI_RECOVER || Action==SI_HELM || Action==SI_BOAT_SPEED || Action==SI_WELL ||
@@ -302,6 +302,7 @@ bool ASitaraMode::Issue(uint32 Action,double Value)
     if (Code==SI_INTERLOCK && Action==SI_ROLE && State->GetBoolField(TEXT("paused"))) Feedback=TEXT("Resume before changing station");
     if (Code!=SI_OK && (Action==SI_COUNT || Action==SI_RELEASE) && State->GetObjectField(TEXT("range"))->GetBoolField(TEXT("manual")))
         Feedback=Sender==SI_DIRECTOR?TEXT("All five desks must report GO first"):TEXT("K   Return to flight director for clearance");
+    if (Code==SI_INTERLOCK && Action==SI_WEATHER_REPORT && Value>0) Feedback=TEXT("Wait for a fresh profile inside the weather limits");
     if (Code==SI_INTERLOCK && Action==SI_CREW_REPORT && Value>0) Feedback=TEXT("Await the crew reply and a fresh cabin sample");
     if (Code==SI_INTERLOCK && Action==SI_VEHICLE_REPORT && Value>0) Feedback=TEXT("Wait for a new vehicle sample before review");
     if (Code==SI_OK && Action==SI_USE && State->GetBoolField(TEXT("boarded"))

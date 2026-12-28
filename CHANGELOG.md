@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added weather operation to the Mac room, a finite optical rain path on both clients, separate proof directories and a measured storage estimate for repeated room tests. [Review](documentation/m3-room.md#weather-on-desktop).
+
 - Added a weather station to the browser room with delayed profiles and an optional training storm that holds the count until safe review. [Review](documentation/m3-room.md#weather-desk).
 
 - Coordinate a delayed [crew check](documentation/m3-room.md#crew-systems) from the 3D room and capsule, review pressure and load history and resolve overlapping crew and vehicle holds independently. Fixed crossed display edges in Unreal, keyboard station hints and short phone controls. [Review](documentation/m3-room.md#crew-systems).

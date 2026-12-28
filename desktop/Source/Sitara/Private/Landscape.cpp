@@ -4,6 +4,7 @@
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Components/DirectionalLightComponent.h"
+#include "Components/ExponentialHeightFogComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Dom/JsonObject.h"
 #include "Engine/DirectionalLight.h"
@@ -44,6 +45,16 @@ bool ASitaraMode::LoadLandscape()
     Planet=UMaterialInstanceDynamic::Create(Dome,Sky);
     Sky->SetMaterial(0,Planet);
     Sky->RegisterComponent();
+    RainHaze=NewObject<UExponentialHeightFogComponent>(Display);
+    RainHaze->SetMobility(EComponentMobility::Movable);
+    RainHaze->SetFogDensity(0.f);
+    RainHaze->SetFogHeightFalloff(.001f);
+    // The room is a separate interior and the sky ray already integrates
+    // distant precipitation. Only attenuate the local terrain and stack.
+    RainHaze->SetStartDistance(3200.f);
+    RainHaze->SetFogCutoffDistance(2700000.f);
+    RainHaze->SetDirectionalInscatteringColor(FLinearColor::Black);
+    RainHaze->RegisterComponent();
 
     const FString File=FPaths::ProjectContentDir()/TEXT("FlightData")/
                        (bLow?TEXT("shar-low.bin"):TEXT("shar.bin"));
@@ -245,6 +256,28 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
     const double Span=UE_TWO_PI*(sitara::data::radius+Deck[2]->AsNumber());
     Set(TEXT("Flow"),FVector(-Deck[0]->AsNumber()/(Span*FMath::Cos(sitara::data::latitude)),
                             2.*Deck[1]->AsNumber()/Span,1.));
+    FVector Cell(0.);
+    double Column=0.,Rain=0.;
+    if (State->HasTypedField<EJson::Object>(TEXT("storm"))) {
+        const auto Storm=State->GetObjectField(TEXT("storm"));
+        const double Age=State->GetNumberField(TEXT("world"))-.05*FCString::Atod(*Storm->GetStringField(TEXT("onset")));
+        const double Weight=FMath::SmoothStep(0.,6.,Age)*(1.-FMath::SmoothStep(8500.,13000.,Storm->GetNumberField(TEXT("distance"))));
+        Cell=FVector(Storm->GetNumberField(TEXT("east"))*.001,Storm->GetNumberField(TEXT("north"))*.001,Weight);
+        Column=Storm->GetNumberField(TEXT("overcast"));
+        if (!InStudy() && !bShowRig && Range<27000.)
+            Rain=Storm->GetNumberField(AtDesk()?TEXT("lensExtinction"):TEXT("extinction"));
+    }
+    Set(TEXT("Storm"),Cell);
+    if (Rain>0.) {
+        RainHaze->SetWorldLocation(Pad);
+        const auto NightColour=FLinearColor::FromSRGBColor(FColor(51,71,103));
+        const auto DayColour=FLinearColor::FromSRGBColor(FColor(155,195,226));
+        RainHaze->SetFogInscatteringColor(FMath::Lerp(NightColour,DayColour,float(Day))*float(1.-.61*Column));
+    }
+    // UE 5.9 converts density to 1/1000 cm. At zero slope the shader
+    // integrates with ln(2) and then exp2. Match natural extinction / m.
+    RainHaze->SetFogDensity(float(10.*Rain/(UE_LN2*UE_LN2)));
+    const double Attenuation=1.-.57*Column;
     // Both end structures extend beyond the single Low cascade at
     // 115 m. Move its far limit only near the relevant site.
     const FQuat ServiceRail(FVector::UpVector,-State->GetNumberField(TEXT("railYaw")));
@@ -279,7 +312,7 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
     const double Track=(InStudy() || bShowRig)?0.:1.-Tower;
     const double Reflected=double(SI_H_BOUNCE)/SI_H_LUX_PER_UNIT;
     if (Track>0. || bRailLit) {
-        const double SkyStrength=.28+Air*(.69+.83*Day)+.4;
+        const double SkyStrength=Attenuation*(.28+Air*(.69+.83*Day)+.4);
         // Meter the exterior against the same diffuse reference used in
         // the hall. Use the actual aperture rather than a time-dependent
         // auto-exposure so that a seek produces the identical EV.
@@ -322,7 +355,7 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
     const double Redden=Air*(1.-Day);
     // Relative photographic exposure. Separate launch tower floods,
     // downward skylight and reflected earthshine from the direct beam.
-    Light(0,(-Sun).Rotation(),FLinearColor(1,.955-.4*Redden,.89-.62*Redden),Visible?5.2f:0.f);
+    Light(0,(-Sun).Rotation(),FLinearColor(1,.955-.4*Redden,.89-.62*Redden),Visible?5.2f*FMath::Exp(-3.2*Column):0.f);
     Light(1,FRotator(-19,38,0),FLinearColor(1,.734,.494),Local*Tower*(3.42-1.7*Day));
     // Two broad sectors of sky and ground reflection. At dawn the
     // direct solar lamp is still off. Weight the indirect pair toward
@@ -335,7 +368,7 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
     const auto Bounce=FMath::Lerp(-SubjectUp-FVector(.14,.34,0),
         -SubjectUp*.33-EastSky*.89+Cross*.48,FMath::Min(1.,1.6*Dusk));
     // Normalise the overlap of both broad sectors near the horizon.
-    const double Response=1.-.655*FMath::Min(1.,1.6*Dusk);
+    const double Response=Attenuation*(1.-.655*FMath::Min(1.,1.6*Dusk));
     // Replace blue sky fill with light scattered by the cream interior.
     const auto Fill=[&](FLinearColor SkyTint,FLinearColor Wall) {
         return SkyTint*(1.f-float(Interior))+Wall*float(Interior);

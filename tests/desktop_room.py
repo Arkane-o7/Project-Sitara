@@ -9,7 +9,7 @@ out=Path(sys.argv[2])
 log=(out/'probe.log').read_text(errors='replace')
 assert 'SITARA room complete' in log and ': Error:' not in log
 assert 'SITARA room desks=38 chairs=76 operators=41 tracker=' in log
-shots=[json.loads((out/f'room-{i:02}.json').read_text()) for i in range(58)]
+shots=[json.loads((out/f'room-{i:02}.json').read_text()) for i in range(84)]
 by={r['label']:r for r in shots}
 assert len(by)==len(shots)
 for row in shots:
@@ -59,6 +59,28 @@ assert not state('review')['range']['veto'] and state('review')['hold']
 assert by['take']['room']=='Director' and state('repoll')['range']['cleared']
 assert state('pause')['paused'] and state('pause')['tick']==state('repoll')['tick']
 assert by['held']['inSeat'] and not by['held']['room'] and state('held')['hold']
+assert state('wx-station')['role']==9 and by['wx-station']['room']=='Weather'
+assert state('wx-alert')['range']['weatherVeto'] and not state('wx-alert')['range']['cleared']
+assert state('wx-alert')['range']['packet']['cellRange'] is None
+assert state('wx-cell')['range']['packet']['cellRange']>4500
+assert state('wx-plot')['range']['packet']['eastWind']<-12 and by['wx-plot']['channel']==8
+assert by['wx-trend']['channel']==9 and by['wx-lock']['frozen']
+assert by['wx-gust']['room']=='Weather' and not by['wx-gust']['frozen']
+assert state('wx-gust')['range']['packet']['flashes']>=2
+assert by['wx-board']['inSeat'] and not by['wx-tower']['inSeat']
+assert not by['wx-cloud']['room'] and state('wx-cloud')['storm']['overcast']>.8
+assert state('wx-veil')['role']==9 and not by['wx-veil']['room']
+assert state('wx-veil')['storm']['lensExtinction']>.0007 and by['wx-screen']['room']=='Gallery'
+assert state('wx-pass')['range']['packet']['eastWind']>6
+assert by['wx-seat']['inSeat']
+assert state('wx-vote')['range']['packet']['cellRange']>5000
+assert not state('wx-early')['range']['canReviewWeather'] and state('wx-early')['range']['weatherVeto']
+assert state('wx-check')['range']['canReviewWeather']
+assert not state('wx-review')['range']['weatherVeto'] and not state('wx-review')['range']['cleared']
+assert state('wx-votes')['range']['cleared'] and by['wx-gallery']['room']=='Gallery'
+for name in ('wx-alert','wx-plot','wx-cloud','wx-pass','wx-early','wx-gallery'):
+    assert state(name)['hold'] and state(name)['met']==state('launch')['met']
+    assert state(name)['arm']==state('launch')['arm']
 assert state('release')['releaseTick'] and not state('release')['hold']
 assert state('rising')['range']['packet']['altitude']>state('release')['range']['packet']['altitude']
 assert not by['out']['optical'] and not by['expired']['fresh']
@@ -72,5 +94,5 @@ assert by['reacquire']['feed']==by['expired']['feed']==by['limit']['feed']
 assert by['reacquire']['fresh'] and not by['reacquire']['optical']
 assert int(by['reacquire']['sample'])>int(by['expired']['sample'])
 assert not by['close']['room'] and state('back-seat')['role']==1
-print('58 captures, cabin displays, dual veto, delayed crew reply, poll, hold, pause, launch, loss and fresh reception',
+print('84 captures, weather, storm hold, cabin displays, dual veto, delayed crew reply, poll, hold, pause, launch, loss and fresh reception',
       by['out']['sample'],by['reacquire']['sample'])

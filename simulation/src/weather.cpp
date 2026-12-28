@@ -54,6 +54,23 @@ Vec3 Squall::outflow(Tick now,double height) const {
     return Vec3{-x*scale,-offset*scale,0.};
 }
 
+double Squall::extinction(Tick now,Vec3 local) const {
+    if (!started()) return 0.;
+    // Illustrative peak meteorological optical range 3 km, F43. The
+    // envelope follows the rain shaft, separate from background haze.
+    constexpr double beta=2.995732273553991/3000.; // -ln(0.05) / MOR, m^-1
+    const double dx=east(now)-local.x,dy=offset-local.y;
+    const double u=std::clamp((std::sqrt(dx*dx+dy*dy)-1150.)/2130.,0.,1.);
+    return beta*(1.-u*u*(3.-2.*u));
+}
+
+double Squall::pathAverage(Tick now,Vec3 observer) const {
+    constexpr int slices=24;
+    double sum=0.;
+    for (int i=0;i<slices;i++) sum+=extinction(now,observer*((i+.5)/slices));
+    return sum/slices;
+}
+
 Vec3 padWind(const Flight& f,const Basis& site,double height) {
     const auto base=windAt(site.up*(data::radius+height),f.world(),f.options.wind);
     return base+site.global(f.squall.outflow(f.tick,height));

@@ -180,3 +180,35 @@ PACE=1 ART=../artifacts/verify/weather-draw node test/storm.mjs
 - The browser test passed at 1280×720 High, 1024×576 Low and four emulated touch sizes down to 320×640 and 568×320. Inspect `artifacts/verify/wx13-weather-desk/`. Room, crew, control and remapped keyboard checks also passed in wx8. The three-way assignment W → I, I → W, C → J changes the corresponding labels and accessibility shortcuts together.
 - The initial wx9 chase pair at T−57 showed changing exhaust and no local storm layer. The upward wx11 tower view exposed long streaks. Compare `artifacts/verify/wx12-compare.jpg` and `wx13-current.jpg`. The revised rays sample a folded vertical cloud section independently of the rain column. Both GPU paths captured 18 views each in `wx13-storm/`. A predominantly horizontal, uneven cloud base and a softer shaft now sit above the warm horizon. The degree of dimming is estimated. The model lacks a full convective forecast, individually rendered rain drops and thunder. Weather-specific audio is open.
 - Renderer diagnostic wx14 at 1280×720, fixed state in headless Chrome. After 30 warmups, each of the four 180-frame samples averaged 60.0 Hz. The p95 animation intervals for fair sky and closest approach were 18.0 and 17.8 ms on High WebGPU, 17.1 and 17.3 ms on Low WebGL 2. The corresponding CPU submission times were 3.6 and 3.7 ms, 4.5 and 4.6 ms. See `artifacts/verify/wx14-storm/*.json`. This isolates rendering on the development host. It excludes physics worker pacing, installed hardware and the low-end PC requirement.
+
+## Weather on desktop
+
+28 December 2026 UTC. Update the native library first. The local development game requires a fresh planet material. Use `python3 tools/desktop.py --mute --materials` for a new set, or the isolated update below for an existing set. From the preparation checkout run the following commands, using a new proof label on each rerun.
+
+```sh
+python3 tools/desktop.py --mute --build
+SITARA_PLANET_ONLY=1 python3 tools/desktop.py --mute --materials
+python3 tests/desktop_suites.py
+python3 tools/desktop.py --mute --offscreen --room-test --size 1312x738 --proof-label wx26
+python3 tools/desktop.py --mute --offscreen --room-test --low --size 1120x630 --proof-label wx27
+H=artifacts/ue/offscreen/room-1312x738/wx26
+L=artifacts/ue/offscreen/room-low-1120x630/wx27
+python3 tests/room_monitor.py "$H"/room-{26,54}.png "$L"/room-{26,54}.png
+python3 tests/weather_contrast.py "$H" "$L" artifacts/verify/wx23-storm
+python3 tools/desktop.py --mute --pad
+```
+
+The controls match **K → W → I** in the browser. **B** toggles the room. In the room, **J / L** move the viewpoint. **W** takes over weather duty from another desk. The right shoulder cycles duties and the top face button starts the exercise at Weather. The new pad bindings still need a physical controller test.
+
+- The original 58-position tour failed the extended test. wx19 High and wx20 Low each passed 80 positions. The wire, cabin and delayed signal checks stayed in place. See `artifacts/verify/wx19-overview.jpg`. A rising cloud column darkened the pad while the long-range view remained unusually clear.
+- The added [rain path](../research/control.md#rain-path-to-the-tracker) test first failed for an absent extinction value in wx21. wx23 passed nine native and nine Wasm checks, six browser layouts and matched 720p frames from both renderers. wx24 exposed the missing closest-approach desktop frames. wx25 rebuilt the editor. wx26 High and wx27 Low passed 84 captures each, both monitor checks and the contrast test. The receiver held the tick 26150 packet through loss, then supplied a fresh sample from 133240. This host passed offscreen input and image checks. Installed Windows, cooked desktop, listening and low-end devices remain open.
+- Compare `artifacts/verify/wx23-beam.jpg`, `wx26-contrast.jpg` and `wx27-contrast.jpg`. The same region of the launch vehicle remains distinguishable through rain in all four views.
+
+| Tracking image | Approach | Core | Clear | Core / clear |
+| --- | ---: | ---: | ---: | ---: |
+| Browser High | 49.65 | 25.72 | 50.75 | .507 |
+| Browser Low | 51.85 | 25.19 | 52.78 | .477 |
+| Unreal High | 43.61 | 22.84 | 39.06 | .585 |
+| Unreal Low | 42.93 | 22.61 | 39.05 | .579 |
+
+Values are standard deviations of display luma in the central crop. Exposure, framing, held MET and scene lighting differ between clients. Compare within each row. The weather passage has an approximate vertical structure and the station uses a local path to the pad. No operational accuracy or exact pixel parity is claimed.

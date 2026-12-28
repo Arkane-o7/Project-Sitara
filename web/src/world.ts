@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {fog,positionView,uniform} from 'three/tsl'
 import {earthLayers} from './earth'
 import {remoteTest,shot} from './direction'
 import {loadAssembly,local,wingRig,gridRig} from './assembly'
@@ -33,8 +34,12 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   const ambient=new T.HemisphereLight(0xbcd9ff,0x7a675c,1.5)
   const sun=new T.DirectionalLight(0xffebd8,2)
   const flood=new T.DirectionalLight(0xffdcac,1.37)
-  const horizon=new T.FogExp2(0x374860,.00085)
-  near.fog=horizon
+  const horizon=uniform(new T.Color(0x374860)),dry=uniform(.000087),rain=uniform(0)
+  // Preserve the original quadratic clear haze. Rain adds optical depth
+  // linearly in path length instead of washing out nearby hardware.
+  const depth=positionView.z.negate().max(0)
+  const tau=dry.mul(dry,depth,depth).add(rain.mul(depth))
+  near.fogNode=fog(horizon,tau.negate().exp().oneMinus())
   near.add(ambient,sun,sun.target,flood,flood.target)
   const lamps=[[0,12.46,2.03,3,3.4],[0,9.78,2.49,8,5.8],[0,9.70,40.02,7,5.8],
     [.15,6.57,39.50,4,5.8],[-.24,3.73,39.44,2.4,5.8]].map(([e,n,u,p,d])=>{
@@ -203,7 +208,8 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     ambient.groundColor.set(0x7a675c)
     ambient.intensity=.28+air*(.69+daylight*.83)+groundLight*.4+.64*dusk
     const cloud=f.storm?.overcast??0
-    const rain=T.MathUtils.smoothstep(cloud,.49,.92)
+    const beta=f.storm?(cameras.mode==='remote'?f.storm.lensExtinction:f.storm.extinction):0
+    rain.value=beta
     ambient.intensity*=1-.57*cloud
     effects.bay.cover(pad,camera.position,f.yard?.gate??0,ambient)
     // Sun map follows the physical camera carrier after it leaves the stack.
@@ -253,11 +259,11 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     }
     if(!cabinView)ambient.intensity*=1-.72*model.rescue.shelter(camera.position)
     flood.visible=flood.intensity>0
-    horizon.color.set(0x334767).lerp(new T.Color(0x9bc3e2),daylight)
+    horizon.value.set(0x334767).lerp(new T.Color(0x9bc3e2),daylight)
     // Match the integrated sky across the near mesh. At 2.4 km the
     // A15 green-band extinction is ~0.043, i.e. (0.000087 * 2400)^2.
-    if(cloud)horizon.color.multiplyScalar(1-.61*cloud)
-    horizon.density=(.000087+rain*.00057)*Math.exp(-Math.max(height,0)/2200)
+    if(cloud)horizon.value.multiplyScalar(1-.61*cloud)
+    dry.value=.000087*Math.exp(-Math.max(height,0)/2200)
     effects.update(frame,camera)
     effects.fabric.update(frame,camera,canvas.height)
     effects.water.update(frame,camera,shotAt?.subject==='boat')

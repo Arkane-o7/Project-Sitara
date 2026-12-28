@@ -12,6 +12,7 @@ class UMaterialInterface;
 class UMaterialParameterCollection;
 class UProceduralMeshComponent;
 class UStaticMeshComponent;
+class UExponentialHeightFogComponent;
 class UCanvasRenderTarget2D;
 class UPointLightComponent;
 class USitaraSound;
@@ -111,6 +112,7 @@ private:
     UPROPERTY() TObjectPtr<AActor> Display;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> GaugePoint;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Sky;
+    UPROPERTY() TObjectPtr<UExponentialHeightFogComponent> RainHaze;
     UPROPERTY() TObjectPtr<UProceduralMeshComponent> Ground;
     UPROPERTY() TObjectPtr<UProceduralMeshComponent> Grove;
     UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> Planet;

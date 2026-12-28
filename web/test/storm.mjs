@@ -78,9 +78,11 @@ try{
       if(name==='core'){
         await pace(name)
         assert.ok(f.state.storm.overcast>.8)
+      }
+      if(name==='core'||name==='clear'||name==='front'){
         await page.locator('#camera').selectOption('remote')
         await frame()
-        await capture('remote')
+        await capture('remote-'+name)
         await page.locator('#camera').selectOption('chase')
         await frame()
       }

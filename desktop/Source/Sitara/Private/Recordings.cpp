@@ -184,7 +184,8 @@ void ASitaraMode::ReplaceFlight(si_session* Next) {
     Cursor=0;
     bRoom=false;
     Sync();
-    Channel=int(State->GetNumberField(TEXT("role")))==SI_CREW_SYSTEMS?8:6;
+    const int DeskRole=int(State->GetNumberField(TEXT("role")));
+    Channel=(DeskRole==SI_CREW_SYSTEMS || DeskRole==SI_WEATHER)?8:6;
     bRadio=int(State->GetNumberField(TEXT("role")))==SI_COMMS;
     RadioRoute=int(State->GetObjectField(TEXT("network"))->GetNumberField(TEXT("route")));
     bReturnDesk=State->HasTypedField<EJson::Object>(TEXT("returnDesk")) &&

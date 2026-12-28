@@ -164,4 +164,59 @@ if (hasCloud) {
     weight*=smoothstep(.03,.12,grazing);
     result=lerp(result,skyAtCloud+airBelowCloud*colour*(.59+.48*detail+.24*fine),weight*.95);
 }
+// Optional local passage. Match web/src/storm.ts in east, up, south km.
+// Only original blue-channel density detail enters the training weather.
+[branch] if (Storm.z>0. && abs(eye.z-R)<24.) {
+    float3 O=float3(eye.y-Storm.x,eye.z-R,Storm.y-eye.x);
+    float3 D=float3(ray.y,ray.z,-ray.x);
+    float3 delta=O-float3(0.,4.6,0.);
+    float along=dot(delta,D);
+    float extent=sqrt(max(0.,along*along-dot(delta,delta)+81.));
+    float entry=max(0.,-along-extent);
+    float exitAt=min(last,-along+extent);
+    int stepsLocal=Observer.z<10.?8:18;
+    float width=(exitAt-entry)/stepsLocal;
+    float3 lightLocal=lerp(float3(.013,.025,.051),float3(.43,.49,.61),smoothstep(-.19,.22,sun.z));
+    float duskLocal=smoothstep(-.14,-.03,sun.z)*(1.-smoothstep(-.02,.15,sun.z));
+    float3 rim=pow(max(0.,mu),4.)*duskLocal*float3(.49,.14,.04);
+    float trans=1.;
+    float3 scatter=0.;
+    [branch] if (width>0.) {
+        [loop] for (int j=0;j<stepsLocal;++j) {
+            float u=(j+.5)/stepsLocal;
+            float t=entry+(exitAt-entry)*u*u;
+            float3 p=O+D*t;
+            float radial=length(p.xz);
+            float2 turbulent=p.xz+p.y*float2(.94,-1.63);
+            float2 vertical=float2((p.x-p.z)*.67,p.y*1.93+radial*.62);
+            float2 largeUV=frac(turbulent*.024+float2(.207,.318));
+            float2 fineUV=frac(vertical*.065+float2(.56,.42));
+            float2 rainUV=frac(p.xz*.074+float2(.1,.93));
+            // The source image's V axis is inverted relative to Three.
+            largeUV.y=1.-abs(2.*largeUV.y-1.);
+            fineUV.y=1.-abs(2.*fineUV.y-1.);
+            rainUV.y=1.-abs(2.*rainUV.y-1.);
+            float large=Texture2DSampleLevel(AirMass,AirMassSampler,largeUV,1.6).b;
+            float small=Texture2DSampleLevel(AirMass,AirMassSampler,fineUV,1.1).b;
+            float streak=Texture2DSampleLevel(AirMass,AirMassSampler,rainUV,1.7).b;
+            float n=large*.73+small*.27;
+            float r=radial+p.y*.082-n*.62;
+            float shelf=smoothstep(2.35,3.76,r)*(1.-smoothstep(3.76,4.9,r));
+            float above=smoothstep(-.38,.4,p.y-(1.48-shelf*.57-n*.64));
+            float crown=smoothstep(8.2,11.7,p.y);
+            float cap=lerp(4.85,7.9,crown);
+            float envelope=(1.-smoothstep(cap-1.1,cap,r))*(1.-smoothstep(10.6,12.85,p.y));
+            float density=envelope*above*(n*1.7+.88);
+            float shaft=(1.-smoothstep(1.15,3.28,r))*(1.-above)*smoothstep(-.08,.12,p.y)*.38*(streak+.65);
+            float absorb=1.-exp(-(density+shaft)*width*u*2.*Storm.z);
+            float boundary=1.-envelope*above;
+            float skirt=shelf*(1.-smoothstep(.78,1.49,p.y))*above;
+            float3 src=lightLocal*(n*.58+.11+boundary*.34+crown*.48)
+                +rim*(boundary+.14)+lightLocal*skirt*(small+.82)*float3(1.65,1.37,1.12);
+            scatter+=lerp(lightLocal*.67,src,exp(-.054*t))*trans*absorb;
+            trans*=1.-absorb;
+        }
+        result=scatter+result*trans;
+    }
+}
 return max(0.,result*Flow.z);

@@ -57,6 +57,14 @@ drag to look or use arrows. Home recentres the shot. U clears the overlay.
 P calls a readiness poll. K returns to the pilot. A radio pass can deliver
 fresh readings even when the camera cannot resolve the vehicle.
 
+At the desk press D for director, E for Vehicle, C for Crew systems
+and W for Weather. N reports NO GO. To answer a crew check, press K
+to return to the capsule and Enter when ready, then K and C to review.
+Before service disconnect, W then I starts a training storm. Try 3 for
+fast time and watch the changing hold estimate. Press R once a fresh
+report meets the exercise limits. Use D then P for a new poll and H
+to release a held count when all five stations are GO.
+
 For the assembly hall, choose Prepare launch. Check a load, then start
 the lift. C changes the view, H holds or resumes and D delegates the work.
 Choose the rollout or loading entry to start later in the rehearsal.

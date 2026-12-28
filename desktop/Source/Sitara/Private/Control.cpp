@@ -21,6 +21,9 @@ const TCHAR* GraphNames[]={TEXT(""),TEXT("Sphere altitude   /   km"),TEXT("Inert
     TEXT("Pad wind   /   m/s"),TEXT("Propellant flow   /   kg/s"),
     TEXT("Cabin pressure   /   kPa"),TEXT("CO2   /   Pa"),TEXT("Oxygen   /   kPa"),
     TEXT("Charge   /   %"),TEXT("Load   /   W"),TEXT("Temperature   /   K")};
+const TCHAR* WindNames[]={TEXT("East wind   /   m/s"),TEXT("North wind   /   m/s"),
+    TEXT("Wind at 2 km   /   m/s"),TEXT("Wind at 6 km   /   m/s"),TEXT("Shear to 2 km   /   m/s"),
+    TEXT("Cloud column   /   %")};
 const double Factors[]={1,1e-5,.001,.001,.001,.001,.001,.001,.001,.01,.001,.001,.1,.01};
 }
 
@@ -32,7 +35,7 @@ bool ASitaraMode::AtYard() const {
 bool ASitaraMode::AtDesk() const {
     if (Replay || !State || AtYard() || InField()) return false;
     const int Job=int(State->GetNumberField(TEXT("role")));
-    return Job==SI_DIRECTOR || Job==SI_ENGINEER || Job==SI_CREW_SYSTEMS;
+    return Job==SI_DIRECTOR || Job==SI_ENGINEER || Job==SI_CREW_SYSTEMS || Job==SI_WEATHER;
 }
 
 bool ASitaraMode::DeskInput(APlayerController* PC,float Seconds) {
@@ -41,8 +44,8 @@ bool ASitaraMode::DeskInput(APlayerController* PC,float Seconds) {
         if (Issue(SI_ROLE,Id)) {
             bShowRig=false;bShowHud=true;bScrubPrompt=false;
             if (Id==SI_PILOT) bRoom=false;
-            else if (InRoom()) Room->Focus(Id==SI_DIRECTOR?2:Id==SI_CREW_SYSTEMS?6:3);
-            Channel=Id==SI_CREW_SYSTEMS?8:6;
+            else if (InRoom()) Room->Focus(Id==SI_DIRECTOR?2:Id==SI_CREW_SYSTEMS?6:Id==SI_WEATHER?7:3);
+            Channel=(Id==SI_CREW_SYSTEMS || Id==SI_WEATHER)?8:6;
             FrozenPlot.Reset();Cursor=0;
         }
     };
@@ -74,22 +77,24 @@ bool ASitaraMode::DeskInput(APlayerController* PC,float Seconds) {
     }
     if (Hit(EKeys::Escape)) {Station(SI_PILOT);return true;}
     const bool Director=int(State->GetNumberField(TEXT("role")))==SI_DIRECTOR;
+    const bool Weather=int(State->GetNumberField(TEXT("role")))==SI_WEATHER;
     const bool Cabin=int(State->GetNumberField(TEXT("role")))==SI_CREW_SYSTEMS;
     const bool Held=State->GetBoolField(TEXT("hold"));
     const FString Phase=State->GetStringField(TEXT("phase"));
     const bool Count=Phase==TEXT("countdown"), OnPad=Count || Phase==TEXT("pad");
     const auto Ops=State->GetObjectField(TEXT("range"));
     if (!Feedback.IsEmpty() && !State->GetBoolField(TEXT("paused")) &&
-        (Ops->GetBoolField(TEXT("cleared")) || Ops->GetBoolField(Cabin?TEXT("canReviewCrew"):TEXT("canReview")))) Feedback.Reset();
+        (Ops->GetBoolField(TEXT("cleared")) || Ops->GetBoolField(Weather?TEXT("canReviewWeather"):Cabin?TEXT("canReviewCrew"):TEXT("canReview")))) Feedback.Reset();
     const bool Confirm=Hit(EKeys::Enter) || Hit(EKeys::Gamepad_FaceButton_Bottom);
+    if (!Weather && Hit(EKeys::W)) {Station(SI_WEATHER);return true;}
     if (!Cabin && Hit(EKeys::C)) {Station(SI_CREW_SYSTEMS);return true;}
-    if ((Cabin || Director) && Hit(EKeys::E)) {Station(SI_ENGINEER);return true;}
+    if ((Cabin || Director || Weather) && Hit(EKeys::E)) {Station(SI_ENGINEER);return true;}
     if (!Director && Hit(EKeys::D)) {Station(SI_DIRECTOR);return true;}
     if (Hit(EKeys::Gamepad_RightShoulder)) {
-        Station(Director?SI_ENGINEER:Cabin?SI_DIRECTOR:SI_CREW_SYSTEMS);return true;
+        Station(Director?SI_ENGINEER:Cabin?SI_WEATHER:Weather?SI_DIRECTOR:SI_CREW_SYSTEMS);return true;
     }
     if (InRoom()) RoomInput(PC,Seconds);
-    if (!InRoom() && (Hit(EKeys::Z) || Hit(EKeys::Gamepad_DPad_Up))) {Channel=Cabin?8+(Channel-7)%6:Channel%7+1;Cursor=0;}
+    if (!InRoom() && (Hit(EKeys::Z) || Hit(EKeys::Gamepad_DPad_Up))) {Channel=(Cabin || Weather)?8+(Channel-7)%6:Channel%7+1;Cursor=0;}
     if (!InRoom() && (Hit(EKeys::F) || Hit(EKeys::Gamepad_DPad_Down))) {
         if (FrozenPlot) FrozenPlot.Reset();
         else if (!Ops->GetArrayField(TEXT("plot")).IsEmpty()) FrozenPlot=State;
@@ -102,8 +107,13 @@ bool ASitaraMode::DeskInput(APlayerController* PC,float Seconds) {
         Cursor=FMath::Clamp(Cursor+Direction,0,Rows.Num()-1);
     }
     if (!OnPad) return true;
+    if (Weather && (Hit(EKeys::I) || Hit(EKeys::Gamepad_FaceButton_Top))) {
+        if (Ops->GetBoolField(TEXT("canSquall"))) Issue(SI_SQUALL);
+        else Feedback=TEXT("Training storm unavailable");
+        return true;
+    }
     if (Count && (Hit(EKeys::H) || Hit(EKeys::Gamepad_FaceButton_Right))) {
-        if (Cabin) Feedback=TEXT("Use N for a crew NO GO");
+        if (Weather || Cabin) Feedback=TEXT("Use N for a station NO GO");
         else if (!Held || Director) Issue(Held?SI_RELEASE:SI_HOLD);
         else Feedback=TEXT("Only the director can release this hold");
     } else if (Director) {
@@ -116,8 +126,9 @@ bool ASitaraMode::DeskInput(APlayerController* PC,float Seconds) {
             else {bScrubPrompt=true;bShowHud=true;Feedback.Reset();}
         }
     } else {
-        if (Hit(EKeys::N) || Hit(EKeys::Gamepad_FaceButton_Left)) Issue(Cabin?SI_CREW_REPORT:SI_VEHICLE_REPORT,0);
-        else if (Hit(EKeys::R) || Confirm) Issue(Cabin?SI_CREW_REPORT:SI_VEHICLE_REPORT,1);
+        const auto ReportAction=Weather?SI_WEATHER_REPORT:Cabin?SI_CREW_REPORT:SI_VEHICLE_REPORT;
+        if (Hit(EKeys::N) || Hit(EKeys::Gamepad_FaceButton_Left)) Issue(ReportAction,0);
+        else if (Hit(EKeys::R) || Confirm) Issue(ReportAction,1);
     }
     return true;
 }
@@ -128,6 +139,8 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
     const auto Ops=St->GetObjectField(TEXT("range"));
     const auto Packet=Ops->HasTypedField<EJson::Object>(TEXT("packet"))?Ops->GetObjectField(TEXT("packet")):Report();
     const bool Director=int(St->GetNumberField(TEXT("role")))==SI_DIRECTOR;
+    const bool Weather=int(St->GetNumberField(TEXT("role")))==SI_WEATHER;
+    const bool WeatherVeto=Ops->GetBoolField(TEXT("weatherVeto"));
     const bool Cabin=int(St->GetNumberField(TEXT("role")))==SI_CREW_SYSTEMS;
     const bool CrewVeto=Ops->GetBoolField(TEXT("crewVeto"));
     const bool Held=St->GetBoolField(TEXT("hold")),Paused=St->GetBoolField(TEXT("paused"));
@@ -170,7 +183,7 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
     }
     Box(0,0,5,70,Orange);
     Label(25,12,Mode.PanelName+TEXT("    /    SHAR"),Orange,1.03f);
-    Label(25,37,Director?TEXT("Flight director"):Cabin?TEXT("Crew systems"):TEXT("Vehicle engineer"),Paper,1.32f);
+    Label(25,37,Director?TEXT("Flight director"):Weather?TEXT("Weather"):Cabin?TEXT("Crew systems"):TEXT("Vehicle engineer"),Paper,1.32f);
     Label(A+19,14,TEXT("MISSION CLOCK"),Dim,.91);
     Label(A+19,33,When,Paper,1.44);
     Label(A+238,14,TEXT("UNIVERSAL TIME"),Dim,.91);
@@ -185,7 +198,7 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
     Box(0,71,W,49,Tint);
     FString StateText=Held?TEXT("COUNT HELD"):Count?TEXT("COUNT RUNNING"):Pad?TEXT("PRELAUNCH"):
                       Cancelled?TEXT("SCRUBBED"):Fresh?TEXT("TRACKING"):TEXT("NO CARRIER");
-    const FLinearColor Flag=Veto || CrewVeto || Cancelled || (Ground && Received!=Approved)?Warn:
+    const FLinearColor Flag=Veto || CrewVeto || WeatherVeto || Cancelled || (Ground && Received!=Approved)?Warn:
         Held || !Fresh || (Pad && !Cleared)?Orange:Mint;
     Box(24,88,10,13,Flag);
     Label(46,83,StateText,Flag,1.16);
@@ -198,6 +211,11 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
             (int(Packet->GetNumberField(TEXT("switches")))&8)?TEXT("on"):TEXT("off"),
             Packet->GetNumberField(TEXT("drawnW")),Packet->GetNumberField(TEXT("alarms"))?TEXT("Cautions active"):TEXT("No cautions"));
     else if (!Ground) Action=Fresh?TEXT("Telemetry received at SHAR"):TEXT("Outside local coverage. Values held at last reception.");
+    else if (Weather && WeatherVeto) Action=Ops->GetBoolField(TEXT("canReviewWeather"))?
+        TEXT("R   Review and withdraw weather NO GO"):TEXT("Wait for wind and storm limits. Each flash can extend the hold.");
+    else if (Weather) Action=Ops->GetBoolField(TEXT("canSquall"))?
+        TEXT("I   Training storm       N   Report NO GO"):TEXT("N   Report a weather NO GO");
+    else if (WeatherVeto && (Director || (!CrewVeto && !Veto))) Action=TEXT("Weather NO GO. W   Check the latest wind and storm report");
     else if (Cabin && CrewVeto) Action=Ops->GetBoolField(TEXT("canReviewCrew"))?
         TEXT("R   Review the received cabin check"):TEXT("K   Return to crew and send a cabin check");
     else if (Cabin) Action=TEXT("N   Inhibit launch and request a cabin check");
@@ -223,8 +241,9 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
         Label(W-24,H-56,!Online?TEXT("OPTICS    NO VIEW"):Jet?TEXT("OPTICS    PLUME"):TEXT("OPTICS    LIVE"),Online?Mint:Orange,1.f,true);
         Label(24,H-29,TEXT("B   Desk      K   Crew"),Ice);
         const auto Hint=Director?(Count?Held?TEXT("P   Poll     H   Release     S   Scrub"):TEXT("H   Hold"):
-            TEXT("P   Poll     Enter   Authorize")):(Cabin?CrewVeto:Veto)?TEXT("R   Review"):TEXT("N   NO GO");
+            TEXT("P   Poll     Enter   Authorize")):(Weather?WeatherVeto:Cabin?CrewVeto:Veto)?TEXT("R   Review"):TEXT("N   NO GO");
         if (Ground) Label(272,H-29,Hint,Paper);
+        Label(677,H-29,Weather?TEXT("D   Director"):TEXT("W   Weather"),Mint);
         Label(W-24,H-29,TEXT("1  2  3   Rate     Space   Pause"),Paused?Orange:Paper,1.f,true);
         return;
     }
@@ -249,7 +268,7 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
         Box(24,Y-4,A-42,1,Rule);
         Label(24,Y+5,Stations[I],Paper,1.10);
         Label(24,Y+28,Packet || I==4?Details[I]:TEXT("No sample"),Dim,.96);
-        const bool Stop=(CrewVeto && I==0) || (Veto && I==1) || (Received&Bit && !(Approved&Bit));
+        const bool Stop=(WeatherVeto && I==3) || (CrewVeto && I==0) || (Veto && I==1) || (Received&Bit && !(Approved&Bit));
         const bool Good=Ground?Fresh && (Mask&Bit) && !Stop:Approved&Bit;
         const TCHAR* Vote=Stop?TEXT("NO GO"):Active && !(Received&Bit)?TEXT("POLLING"):
             !Ground?(Good?TEXT("GO"):TEXT("AUTO")):!Fresh?TEXT("WAIT"):!Good?TEXT("WAIT"):
@@ -257,7 +276,7 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
         Label(A-18,Y+5,Vote,Stop?Warn:Good && (!Active || (Received&Bit))?Mint:Orange,1.02,true);
     }
 
-    Label(B+19,143,Cabin?TEXT("CABIN"):TEXT("RANGE TELEMETRY"),Dim);
+    Label(B+19,143,Weather?TEXT("WEATHER"):Cabin?TEXT("CABIN"):TEXT("RANGE TELEMETRY"),Dim);
     Label(W-24,143,!Packet?TEXT("WAIT"):Fresh?TEXT("LIVE"):TEXT("STALE"),Fresh?Mint:Orange,.98,true);
     const TCHAR* Names[]={TEXT("Altitude     /     sphere"),TEXT("Speed     /     inertial"),
         TEXT("Dynamic pressure"),TEXT("Thrust"),TEXT("Mass flow")};
@@ -265,12 +284,27 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
     const TCHAR* Life[]={TEXT("Cabin pressure"),TEXT("Oxygen"),TEXT("Carbon dioxide"),TEXT("Air temperature"),
         Packet && Packet->GetBoolField(TEXT("reserve"))?TEXT("CM battery"):TEXT("SM battery")};
     const TCHAR* Channels[]={TEXT("airPa"),TEXT("o2Pa"),TEXT("co2Pa"),TEXT("kelvin"),TEXT("charge")};
+    const bool Cell=Packet && Packet->HasTypedField<EJson::Number>(TEXT("cellRange"));
+    const TCHAR* Forecast[]={TEXT("Pad wind"),TEXT("Shear to 2 km"),TEXT("Cell centre"),TEXT("Flashes"),TEXT("Wait at least")};
+    const TCHAR* Measures[]={TEXT("wind"),TEXT("shear"),TEXT("cellRange"),TEXT("flashes"),TEXT("holdSeconds")};
+    const TCHAR* WeatherUnits[]={TEXT("m/s"),TEXT("m/s"),TEXT("km"),TEXT(""),TEXT("s")};
+    const TCHAR* Wind[]={TEXT("Pad wind"),TEXT("Wind at 2 km"),TEXT("Wind at 6 km"),TEXT("Shear to 2 km"),TEXT("Storm cell")};
+    const TCHAR* WindKeys[]={TEXT("wind"),TEXT("wind2km"),TEXT("wind6km"),TEXT("shear")};
     const TCHAR* LifeUnits[]={TEXT("kPa"),TEXT("kPa"),TEXT("Pa"),TEXT("K"),TEXT("%")};
     const double LifeScale[]={.001,.001,1.,1.,100.};
     const TCHAR* Units[]={TEXT("km"),TEXT("m/s"),TEXT("kPa"),TEXT("kN"),TEXT("kg/s")};
     for (int I=0;I<5;I++) {
         const float Y=178+Pitch*I;
         Box(B+19,Y-4,A-43,1,Rule);
+        if (Weather) {
+            Label(B+19,Y+3,Cell?Forecast[I]:Wind[I],Dim,.95);
+            const double Q=Cell?Read(Measures[I])*(I==2?.001:1.):I<4?Read(WindKeys[I]):0.;
+            const FString Value=!Packet?TEXT("--"):!Cell && I==4?TEXT("None"):
+                FString::Printf(TEXT("%.*f"),Cell && I>=3?0:2,I==4?FMath::CeilToDouble(Q):Q);
+            Label(B+19,Y+21,Value,Fresh?Paper:Dim,1.38);
+            Label(W-24,Y+24,Cell?WeatherUnits[I]:I<4?TEXT("m/s"):TEXT(""),Fresh?Ice:Dim,1.07,true);
+            continue;
+        }
         Label(B+19,Y+3,Cabin?Life[I]:Names[I],Dim,.95);
         const double V=Cabin?Read(Channels[I])*LifeScale[I]:Read(Keys[I])*(I==1||I==4?1.:.001);
         Label(B+19,Y+21,!Packet?TEXT("--"):FString::Printf(TEXT("%.*f"),I==0?3:2,V),Fresh?Paper:Dim,1.38);
@@ -294,11 +328,14 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
     const auto& Source=Mode.FrozenPlot?Mode.FrozenPlot:St;
     const auto& Rows=Source->GetObjectField(TEXT("range"))->GetArrayField(TEXT("plot"));
     const double EndTime=Source->GetNumberField(TEXT("world"));
-    const auto Sample=[&](int I,int C) {return Rows[I]->AsArray()[C]->AsNumber()*Factors[C];};
+    const auto Sample=[&](int I,int C) {
+        const double Factor=Weather && C>=8?(C==13?.1:.001):Factors[C];
+        return Rows[I]->AsArray()[C]->AsNumber()*Factor;
+    };
     const float Left=107,Right=B-24,Top=Bottom+48,Foot=H-88;
     const int Column=Mode.Channel;
     const auto PointX=[&](int I) {return Right-(Right-Left)*float((EndTime-.05*Sample(I,0))/60.);};
-    Label(24,Bottom+13,GraphNames[Column],Paper,1.12);
+    Label(24,Bottom+13,Weather && Column>=8?WindNames[Column-8]:GraphNames[Column],Paper,1.12);
     Label(Right,Bottom+14,Mode.FrozenPlot?TEXT("FROZEN    /    Left   Right   sample"):TEXT("60 s    /    2 Hz     Z   Channel     F   Freeze"),
           Mode.FrozenPlot?Orange:Dim,.99,true);
     for (int I=0;I<=4;++I) {
@@ -347,12 +384,12 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
     if (Ground) {
         const auto Hint=Director?(Pad?TEXT("P    Poll      Enter    Authorize"):
             Held?TEXT("P    Poll      H    Release      S    Scrub"):TEXT("H    Hold")):
-            (Cabin?CrewVeto:Veto)?TEXT("R    Review sample"):TEXT("N    NO GO");
+            (Weather?WeatherVeto:Cabin?CrewVeto:Veto)?TEXT("R    Review sample"):TEXT("N    NO GO");
         Label(294,H-37,Hint,Paper,1.01);
     } else if (St->GetObjectField(TEXT("network"))->GetBoolField(TEXT("active"))) {
         Label(294,H-37,TEXT("T    Orbital radio"),Ice,1.01);
     }
-    Label(697,H-37,Cabin?TEXT("B   Room"):TEXT("C   Crew systems    B   Room"),Mint,1.01);
+    Label(646,H-37,Weather?TEXT("C   Crew systems     B   Room"):TEXT("C   Crew    W   Weather    B   Room"),Mint,.98);
     Label(W-24,H-37,TEXT("1  2  3    Rate       Space    Pause       F7    Audio"),Dim,.98,true);
 }
 

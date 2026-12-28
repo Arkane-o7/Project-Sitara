@@ -20,6 +20,8 @@ struct Squall {
     Tick remaining(Tick now) const;
     void advance(Flight& flight);
     Vec3 outflow(Tick now,double height) const;
+    double extinction(Tick now,Vec3 local={}) const;
+    double pathAverage(Tick now,Vec3 observer) const;
 };
 struct WeatherSample {
     double east{},north{},wind2km{},wind6km{},shear{},overcast{},range{-1};

@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import os
 import platform
+import re
 import plistlib
 import tempfile
 import shutil
@@ -25,7 +26,7 @@ def run(*args, **kwargs):
 
 def recording_suite(args):
     # Use one selection to name the UE flag, fresh snapshots and verifier.
-    counts={"room":58,"ground":0,"inland":22,"escape":44,"rescue":45,"descent":23,
+    counts={"room":84,"ground":0,"inland":22,"escape":44,"rescue":45,"descent":23,
             "title":91,"files":48,"replay":50}
     enabled=[name for name in counts if getattr(args,name+"_test",False)]
     if len(enabled)>1:
@@ -53,10 +54,41 @@ def capture_bytes(width, height, count, warm):
     return max(0 if warm else 8_000_000_000, 3_000_000_000 + frames)
 
 
+def room_cache_ready(out,width,height,low):
+    """Prior complete room run under the same editor, resolution and quality."""
+    try:
+        marker=b'SITARA room complete'
+        game=(out/'game.log').read_bytes()
+        if marker not in game or b'LogInit: Engine Version: 5.9.' not in game:return False
+        command=next(s for s in game.splitlines() if s.startswith(b'LogInit: Command Line:')).split()
+        if (b'-SitaraLow' in command)!=low:return False
+        if not all(k in command for k in (b'-SitaraRoomTest',b'-RenderOffScreen',
+                   f'-ResX={width}'.encode(),f'-ResY={height}'.encode())):return False
+        probe=(out/'probe.log').read_bytes()
+        if marker not in probe or b': Error:' in probe:return False
+        count=len(list(out.glob("room-*.json")))
+        if count<58:return False
+        header=bytes.fromhex("89504e470d0a1a0a0000000d49484452")+width.to_bytes(4,'big')+height.to_bytes(4,'big')
+        for i in range(count):
+            if not (out/f"room-{i:02}.json").stat().st_size:return False
+            with (out/f"room-{i:02}.png").open("rb") as f:
+                if f.read(24)!=header:return False
+        return True
+    except (OSError,StopIteration):
+        return False
+
+
+def proof_path(out,label):
+    if not re.fullmatch('[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}',label):
+        raise ValueError('Choose a short alphanumeric proof label, with optional underscores or hyphens.')
+    return out/label
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--packaged",action="store_true",help="run the archived development game without the editor")
     parser.add_argument("--archive",type=Path,default=ARCHIVE,help="package root for --packaged")
+    parser.add_argument("--proof-label",help="store a fresh offscreen suite in a separate subfolder")
     parser.add_argument("--build",action="store_true",help="build SitaraEditor and exit")
     parser.add_argument("--materials",action="store_true",help="create or update local Unreal assets from source")
     parser.add_argument("--probe",action="store_true",help="capture actual game frames and compare the solver")
@@ -163,6 +195,13 @@ def main():
         command=[editor,PROJECT]
     if args.offscreen:
         out=out.parent/"offscreen"/out.name
+    previous=out
+    if args.proof_label is not None:
+        if not suite or not args.offscreen or args.materials or args.build:
+            parser.error("--proof-label requires an offscreen recording suite.")
+        try:out=proof_path(previous,args.proof_label)
+        except ValueError as exc:parser.error(str(exc))
+        if out.exists():parser.error("Choose a fresh proof label. Existing captures are preserved.")
     if not args.packaged and not editor.is_file():
         parser.error("Install UE 5.9 or set UE_ROOT to the directory containing Engine.")
     if args.build:
@@ -180,11 +219,14 @@ def main():
         parser.error("UnrealEditor is present but not executable. Wait for the installation to finish.")
     if not args.packaged and not (PROJECT.parent/"Content/FlightData/rig.strm").is_file():
         parser.error("Prepare the game assets with python3 tools/desktop_data.py first.")
-    warm = (args.offscreen and suite=='ground' and not args.materials and
-            not args.build and not args.packaged and (out/'game.log').is_file() and
-            b'SITARA ground complete' in (out/'game.log').read_bytes())
+    warm=False
+    if args.offscreen and not args.materials and not args.build and not args.packaged:
+        if suite=='ground' and (previous/'game.log').is_file():
+            warm=b'SITARA ground complete' in (previous/'game.log').read_bytes()
+        if suite=='room':
+            warm=room_cache_ready(previous,width,height,args.low)
     check_space(out,extra=capture_bytes(width,height,count,warm))
-    out.mkdir(exist_ok=True,parents=True)
+    out.mkdir(exist_ok=args.proof_label is None,parents=True)
     if args.materials:
         recipe=ROOT/"tools/ue_materials.py"
         if not (ROOT/"build/ue-maps/T_Day.png").is_file():

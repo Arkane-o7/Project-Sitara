@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M3 · Weather in Unreal and a shared optical path
+
+Q02, Q03, Q05, Q09, Q12, Q16, Q22–24, Q30, Q33, Q36 and Q40. A fresh sky material added the training cell. wx19 and wx20 passed, but contrast at the distant camera differed. The new optical path passed independent integration and four image checks. wx26 and wx27 passed 84 frames each, including the room during the storm. Web-08 extracted, verified 54 site files, started offline, boarded and passed the browser weather desk. Complete distribution checks are still underway. [Verification](documentation/m3-room.md#weather-on-desktop).
+
 ## 2026-12-28 · M3 · Weather station and moving convective hold
 
 Q02, Q03, Q12, Q13, Q16, Q22–24, Q30, Q33, Q36 and Q40. A seeded storm changes wind vectors, shear, the 20 Hz charge balance, launch readiness and local browser sky. A new sample, review and poll are required before release. See research/control.md for F36–F42. wx13 passed nine tests on each pilot and six browser layouts. wx14 measured fixed-state drawing at 720p. UE controls, thunder, full requalification and low-end hardware remain open. [Verification](documentation/m3-room.md#weather-desk).

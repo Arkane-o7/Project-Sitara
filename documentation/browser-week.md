@@ -7,6 +7,7 @@ The owner has one week at most and will mainly play in the browser. Keep a teste
 Extract the whole ZIP. On Mac open **Start Sitara.command**. On Windows the corresponding launcher is **Start Sitara.cmd**. On Linux use `python3 serve_web.py`. The local launcher needs Python 3.9 or newer. Leave its terminal running, then stop it with Ctrl+C when done. Use **Start Sitara Low** or add `--low` to reduce rendering load. If Chrome is your preferred browser, open the printed link there.
 
 - **Begin mission** takes you to the pad. Board, confirm ready and start the count. Press **P** for cinematic cameras, **U** to hide the display and **Space** to pause.
+- **Launch control** opens on K. C selects Crew systems, W selects Weather, E selects Vehicle and D returns to the director. B toggles the room. Use [the exercise instructions](m3-room.md#weather-desk) to hold the count, track weather and poll again.
 - **Choose phase → Pad escape** starts at T−7. Press **N**, then **Enter** twice to confirm escape. Press **N** again to watch. For a daylight recovery try **Parachute descent**.
 - After orbit verification, press **N** to plan your return. Select a window and confirm dispatch. After splashdown select **Recovery team**. Follow the available actions through transfer. **F6** opens the log and **F8** reviews the flight.
 - Use the same browser profile at [the package address](http://127.0.0.1:4179/flight.html) for checkpoints. Development previews have separate storage. Both graphics presets share the package address. The site serves only this computer.

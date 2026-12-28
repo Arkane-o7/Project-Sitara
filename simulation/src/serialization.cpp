@@ -1196,6 +1196,9 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     else {
         s+='{';
         j.tick("onset",f.squall.onset);
+        const auto optic=Quaternion::about(Z,data::rail_yaw).apply(GroundCamera::pier);
+        j.put("extinction",f.squall.extinction(f.tick));
+        j.put("lensExtinction",f.squall.pathAverage(f.tick,optic));
         j.put("east",f.squall.east(f.tick)); j.put("north",f.squall.offset);
         j.put("distance",f.squall.distance(f.tick)); j.put("overcast",f.squall.overcast(f.tick));
         s+='}';
