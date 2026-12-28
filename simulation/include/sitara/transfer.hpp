@@ -73,6 +73,44 @@ inline TransferPose handover(const Egress& exit,unsigned index) {
     const auto boot=Quaternion::about(X,shin*rad);
     return {hip,hip+thigh.apply({0.,-.412,0.}),back,thigh,boot};
 }
+// Local to the torso. The collar and upper arms remain on the suit.
+// The egress clock drives the gesture, including pause and replay. All
+// angles are illustrative and have no effect on forces or seat status.
+struct ReceivingPose {
+    Quaternion head,left,right;
+};
+
+inline ReceivingPose receiveCrew(const HandOver& crew,unsigned index,Tick tick) {
+    if(crew.outside<0)return {};
+    const double t=std::clamp(seconds(tick-crew.outside)/data::exit_time[6],0.,1.);
+    const double sit=transferEase(t,.08,.42);
+    const double look=transferEase(t,.24,.52);
+    const double rest=transferEase(t,.64,.97);
+    // Look down as the chair tilts, then towards the receiving party.
+    constexpr double glance[]={19.,-18.,-7.};
+    constexpr double finalYaw[]={17.,-12.,-5.};
+    constexpr double finalPitch[]={-3.,5.,-4.};
+    const double yaw=glance[index]*look+(finalYaw[index]-glance[index])*rest;
+    const double nod=6.*(sit-look)+finalPitch[index]*rest;
+    const auto head=Quaternion::about(Y,rad*yaw)*Quaternion::about(X,rad*nod);
+    // Separate the gloves first. Drop the elbows' load only after the
+    // chair is clear. Stagger the two wrists and the final resting angles.
+    const auto arm=[&](double side,bool high) {
+        const double delay=high?.07:0.;
+        const double open=transferEase(t,.24+delay,.58+delay);
+        const double settle=transferEase(t,.46+delay,.91+delay);
+        // Joint limits fitted to both lap meshes, in degrees. Each arm
+        // has its own rest angle because the crossed grip is asymmetric.
+        struct Rest { double spread,drop; };
+        constexpr Rest left[]={{22.,15.1},{19.,40.1},{20.,36.3}};
+        constexpr Rest right[]={{25.,33.7},{16.,19.8},{21.,16.5}};
+        const Rest fit=side>0?left[index]:right[index];
+        return Quaternion::about(X,rad*fit.drop*settle)
+              *Quaternion::about(Y,rad*side*fit.spread*open);
+    };
+    return {head,arm(1.,index!=0),arm(-1.,index==0)};
+}
+
 struct ChairPose {
     Vec3 base;
     Quaternion hinge;

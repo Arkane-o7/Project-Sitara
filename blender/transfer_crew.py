@@ -34,7 +34,7 @@ def tube(p,mat,profile,side=0.,rib=0.,start=True):
     shell(p,mat,rows,not start)
 
 
-def helmet(p,i):
+def helmet(p,i,joints):
     from portrait import head
     # The rear fabric extends above the neck seal. The upper visor is
     # represented by its raised frame in this crew recovery study.
@@ -72,9 +72,15 @@ def helmet(p,i):
                   (.135*cos(a),.512,.023+.135*sin(a)),.0034,n=7)
     p.box("nickel",(0,.518,.153),(.053,.024,.012))
     p.box("gunmetal",(0,.519,.161),(.032,.012,.007))
+    centre=Vector((0,.659,.029))
+    if joints is not None:
+        # Rotate inside the fixed pressure frame. Leave the neck seal on
+        # the torso so the ring and its lock never move with the face.
+        p=GarmentPart("REC.Head"+str(i+1),"Headset and face",centre,REFERENCES,p.detail)
+        joints.append(p)
     p.layer="crew"
     rotation=Matrix.Rotation((-.15,.12,-.19)[i],3,"Y")@Matrix.Rotation((.22,.14,.18)[i],3,"X")
-    head(p,i,Vector((0,.659,.029)),rotation)
+    head(p,i,centre,rotation)
 
 
 def garment(p,points,radii,seed,folds,aspect=1.):
@@ -106,7 +112,7 @@ def garment(p,points,radii,seed,folds,aspect=1.):
     shell(p,"pressure",sections)
 
 
-def arm(p,s,i,standing):
+def arm(p,s,i,standing,joints):
     shoulder=Vector((s*.201,.409,.034))
     elbow=Vector((s*.221,.15,.051))
     # Keep hands inside the finite bore but stagger grip, height and inclination.
@@ -121,7 +127,6 @@ def arm(p,s,i,standing):
     ellipse(p,"pressure",a,(.081,.091,.083))
     ellipse(p,"gusset",b,(.067,.069,.066))
     garment(p,[a,a.lerp(b,.5),b],[.081,.076,.067],s+i,6)
-    garment(p,[b,b.lerp(c,.5),c],[.068,.062,.045],s-i,5)
     p.layer="web"
     # Shoulder patches and elbow load restraint tapes.
     for t,r,w,mat in [(.29,.084,.046,"welting"),(.34,.084,.105,BANDS[i]),
@@ -133,12 +138,29 @@ def arm(p,s,i,standing):
     if standing:
         edge[-2:]=[b+Vector((s*.058,-.029,.028)),b.lerp(c,.44)+Vector((s*.055,.005,.024)),
                        b.lerp(c,.63)+Vector((s*.049,.004,.022))]
+    if joints is not None:
+        # Terminate the upper welt at the fabric elbow. The lower run
+        # follows the forearm, through the gusset, instead of stretching.
+        edge=edge[:4]
     cable(p,"welting",edge,.006,n=7)
     if p.detail:
         cable(p,"lace",[v+Vector((s*.005,0,.004)) for v in edge],.0025,n=5)
         for j in range(4):
             u=.52+.067*j
             p.rod("welting",a.lerp(b,u),a.lerp(b,u+.015),.079-.011*(u-.5),n=16)
+    if joints is not None:
+        label="ForeL" if s>0 else "ForeR"
+        p=GarmentPart("REC."+label+str(i+1),"Forearm and glove",b,REFERENCES,p.detail)
+        joints.append(p)
+        p.layer="web"
+        seam=[b+Vector((s*.026,-.054,.019)),b.lerp(c,.29)+Vector((s*.018,-.056,.018)),
+              b.lerp(c,.62)+Vector((s*.022,-.045,.021))]
+        cable(p,"welting",seam,.006,n=7)
+        if p.detail:
+            cable(p,"lace",[v+Vector((s*.004,-.003,.002)) for v in seam],.0025,n=5)
+    p.layer="sleeve"
+    garment(p,[b,b.lerp(c,.5),c],[.068,.062,.045],s-i,5)
+    p.layer="web"
     instrument(p,s,b,c)
     p.layer="glove"
     for t,w,r,mat in [(.62,.048,.064,"welting"),(.69,.071,.06,"collar"),(.76,.042,.057,"nickel"),
@@ -206,7 +228,7 @@ def insignia(p,i):
         p.box("ivory",(.055+j*.015,.34,.148),(.008,.015,.003))
 
 
-def torso(i,detail,standing=False):
+def torso(i,detail,standing=False,joints=None):
     p=GarmentPart("REC.Suit"+str(i+1),"Pressure suit "+str(i+1),(0,0,0),REFERENCES,detail)
     p.socket("hips",(0.,0.,0.))
     p.socket("flange",(0.,.515,.023))
@@ -256,17 +278,22 @@ def torso(i,detail,standing=False):
     placket(p)
     connections(p)
     insignia(p,i)
-    for s in (-1,1): arm(p,s,i,standing)
-    helmet(p,i)
+    for s in (-1,1): arm(p,s,i,standing,joints)
+    helmet(p,i,joints)
     return p
 
 
-def legs(i,detail):
+def legs(i,detail,joints=None):
     name=str(i+1)
     p=GarmentPart("REC.Thigh"+name,"Upper legs "+name,(0,0,0),REFERENCES,detail)
     p.socket("knee",(0,-.412,0))
     b=GarmentPart("REC.Boot"+name,"Lower legs "+name,(0,0,0),REFERENCES,detail)
     b.socket("ankle",(0,-.383,0))
+    gusset=b
+    if joints is not None:
+        gusset=GarmentPart("REC.Knee"+name,"Knee gussets",(0,0,0),REFERENCES,detail)
+        gusset.layer="leg"
+        joints.append(gusset)
     for s in (-1,1):
         x=s*.093
         p.layer="lap"
@@ -294,7 +321,7 @@ def legs(i,detail):
         p.box("nickel",(x+s*.048,-.201,.078),(.037,.027,.009))
         p.box("tape",(x+s*.048,-.201,.084),(.029,.016,.007))
         b.layer="leg"
-        knee(b,x,s)
+        knee(gusset,x,s)
         garment(b,[(x,-.379,0),(x,-.292,0),(x,-.21,.003),(x,-.114,.004),(x,-.043,0),(x,.024,0)],
                 [.055,.064,.071,.075,.07,.064],i-s,8)
         cable(b,"welting",[(x+s*.066,.02,.034),(x+s*.078,-.125,.008),
@@ -326,4 +353,8 @@ def legs(i,detail):
 
 
 def pressure_suits(detail):
-    return [part for i in range(3) for part in (torso(i,detail),*legs(i,detail))]
+    parts=[]
+    for i in range(3):
+        joints=[]
+        parts.extend((torso(i,detail,joints=joints),*legs(i,detail,joints),*joints))
+    return parts

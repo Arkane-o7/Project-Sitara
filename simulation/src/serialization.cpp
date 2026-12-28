@@ -262,15 +262,24 @@ void writeSurfaceView(Json& j,const Flight& f) {
             }
         }
         if(w.dry>=0) {
-            constexpr const char* segments[][3]={
-                {"REC.Suit1","REC.Thigh1","REC.Boot1"},
-                {"REC.Suit2","REC.Thigh2","REC.Boot2"},
-                {"REC.Suit3","REC.Thigh3","REC.Boot3"}};
+            constexpr const char* segments[][7]={
+                {"REC.Suit1","REC.Thigh1","REC.Boot1","REC.Knee1","REC.Head1","REC.ForeL1","REC.ForeR1"},
+                {"REC.Suit2","REC.Thigh2","REC.Boot2","REC.Knee2","REC.Head2","REC.ForeL2","REC.ForeR2"},
+                {"REC.Suit3","REC.Thigh3","REC.Boot3","REC.Knee3","REC.Head3","REC.ForeL3","REC.ForeR3"}};
             for(unsigned i=0;i<exit.crew.size();++i) {
                 const auto person=handover(exit,i);
                 pose(segments[i][0],port(person.hip),body.att.q*person.back);
                 pose(segments[i][1],port(person.hip),body.att.q*person.thigh);
                 pose(segments[i][2],port(person.knee),body.att.q*person.boot);
+                // Both leg pitches are about X and always less than 180 degrees apart.
+                pose(segments[i][3],port(person.knee),body.att.q*(person.thigh+person.boot).unit());
+                const auto settle=receiveCrew(exit.crew[i],i,f.tick);
+                const auto joint=[&](unsigned j,Vec3 pivot,Quaternion local) {
+                    pose(segments[i][j],port(person.hip+person.back.apply(pivot)),body.att.q*person.back*local);
+                };
+                joint(4,{0.,.659,.029},settle.head);
+                joint(5,{.221,.15,.051},settle.left);
+                joint(6,{-.221,.15,.051},settle.right);
             }
         }
     }

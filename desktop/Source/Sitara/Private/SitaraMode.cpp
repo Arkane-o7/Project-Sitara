@@ -408,8 +408,10 @@ void ASitaraMode::Present()
                 if (!ensure(Mesh)) continue;
                 Mesh->SetWorldLocationAndRotation(Cm(SiteInv.RotateVector(Vec(Pose,TEXT("r"))-Position)),
                     UnrealRotation(SiteInv*Quat(Pose,TEXT("q"))));
-                const bool OwnHelmet=bInCabin && Pose->GetStringField(TEXT("id"))==
-                    FString::Printf(TEXT("REC.Suit%d"),int(State->GetNumberField(TEXT("crew"))));
+                const FString Id=Pose->GetStringField(TEXT("id"));
+                const bool OwnHelmet=bInCabin && Id.EndsWith(FString::FromInt(int(State->GetNumberField(TEXT("crew")))))
+                    && (Id.StartsWith(TEXT("REC.Suit")) || Id.StartsWith(TEXT("REC.Head"))
+                        || Id.StartsWith(TEXT("REC.ForeL")) || Id.StartsWith(TEXT("REC.ForeR")));
                 Mesh->SetVisibility(!OwnHelmet);
             }
         }

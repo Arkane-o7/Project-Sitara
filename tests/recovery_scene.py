@@ -96,7 +96,7 @@ def dock(s,poses):
                     assert math.dist(relative(poses['REC.Suit'+str(i)]['r'],chair),[0,0,0])<.008
     if well['dry'] is not None:
         assert view['shot']['subject']=='egress'
-        assert all('REC.'+part+str(i) in poses for i in range(1,4) for part in ('Suit','Thigh','Boot'))
+        assert all('REC.'+part+str(i) in poses for i in range(1,4) for part in ('Suit','Thigh','Boot','Knee','Head','ForeL','ForeR'))
         for i in range(1,4):
             hip=poses['REC.Suit'+str(i)]['r']
             leg=poses['REC.Thigh'+str(i)]

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Astronauts now turn their heads and lower their hands onto their laps as the receiving chairs rise. Knee panels follow the bend of each leg. [Watch the transfer](documentation/m2-transfer.md#receiving-motion-revision-4) in the development build or browser.
+
 - Moved the six postflight readings below the crew and added direct replay and report controls. The completed log now fits landscape phones down to 568 × 320 in the tested browser. [Review](documentation/m2-receipt.md).
 
 - Brought the pressure garments, open helmets, transfer lights and current escape grid motion into one build. All six seat orders now follow the present hatch schedule in the geometry checks. [Review](documentation/m2-crew-merge.md).

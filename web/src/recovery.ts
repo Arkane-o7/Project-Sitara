@@ -2,6 +2,8 @@ import * as T from 'three/webgpu'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import type {Frame} from './coordinates'
 
+const upperBody=['REC.Suit','REC.Head','REC.ForeL','REC.ForeR']
+
 // The shared simulation exports live inertial poses. Never infer boat
 // position from a sighting, a search target, or the capsule ground track.
 export async function recoveryAssets(low:boolean) {
@@ -53,7 +55,7 @@ export async function recoveryAssets(low:boolean) {
       p.position.copy(frame.point(actor.r))
       p.quaternion.copy(frame.orientation(actor.q))
       // The selected cabin camera sits inside its own helmet.
-      p.visible=actor.id!=='REC.Suit'+seat
+      p.visible=!seat||!upperBody.some(prefix=>actor.id===prefix+seat)
       if(actor.id==='REC.Ship'){
         const close=p.position.lengthSq()<130*130
         for(const child of p.children)if(child instanceof T.PointLight)child.visible=close

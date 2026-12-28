@@ -50,10 +50,10 @@ class Deck:
             return (back*rotate(a['q'])).apply(self.passenger[part])+rel
 
         who=s['recovery']['egress']['crew'][n-1]
-        torso,leg,boot=map(frame,rig[n])
+        torso,leg,boot,*joints=map(frame,rig[n])
         pan,spine=map(frame,self.cart(n))
         assert abs(pan[:,2].min()-1.596)<.003,(t,n,pan[:,2].min())
-        body=np.concatenate([torso,leg,boot])
+        body=np.concatenate([torso,leg,boot,*joints])
         users=np.concatenate([body,pan,spine])
         guide=users[(np.abs(users[:,0])>.272)&(users[:,1]>2.23)&(users[:,1]<2.948)]
         if len(guide):

@@ -2,6 +2,14 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M2 · Receiving motion and resting gloves
+
+[Revision 4 geometry, motion and captures](documentation/m2-transfer.md#receiving-motion-revision-4). The three occupants now move their heads, forearms and knee panels. Replay uses the existing simulation time. The seat and pressure logic are unchanged. Local proof in `artifacts/suit-v4`.
+
+- Ran `cmake --build build/native --target pilot` and `cmake --build build/wasm --target pilot` in the SDK shell. Rebuilt Blender `blender/rescue.py`, refreshed the STRM recovery packs with `desktop_data.recovery`, updated the browser assets and ran `npm --prefix web run build` with the existing bundle warning. The new suit_motion and glove_fit tests failed before implementation and tuning respectively. Both passed after corrections. See red.log, glove-red.log, motion.log and glove.log. Both tiers passed tests/crew_fit.py and tests/deck_fit.py on all six orders. See crew-final.log and deck-final.log. Ran tests/launch_boat.py, tests/well_mesh.py and tests/desktop_data.py successfully.
+- Rebuilt the native egress target. `ctest --test-dir build/native --output-on-failure -R '^(recovery_scene|transfer_air|egress_api|recovery_records)$'` passed 4/4. `python3 tests/egress.py --native build/native/pilot --wasm build/wasm/pilot.mjs --restore` passed. See restore.log, checks.log and parity.log. Compared 45 original snapshots to the previous pilot from 7fdaf6e.
+- Ran `python3 tools/desktop.py --build`, then `python3 tools/desktop.py --rescue-test --offscreen --mute --size 1280x720` and repeated with `--low --size 1024x576`. Both passed all 45 actor checks. From web with web/dist on loopback 4198, `BASE=http://127.0.0.1:4198 ART=../artifacts/suit-v4/rescue node test/rescue.mjs` passed 45 views and 21 commands per configuration on WebGPU, WebGL 2 and two touch sizes. Checked the matched browser views, Unreal frame 44 on both tiers and the 240-frame browser clip. Face and finger animation, night review, low-end hardware and a new standalone archive remain open.
+
 ## 2026-12-27 · M2 · Keep the receiving deck visible
 
 Q02, Q03, Q09, Q16, Q24, Q30, Q36, Q39 and Q40. Both Mac tiers and seven completed browser layouts showed the crew above the readings. Tested report and replay after recovery and exact return to the original flight. Extended escape probes agree with 41 pilot states and all 119 events. [Verification](documentation/m2-receipt.md).
