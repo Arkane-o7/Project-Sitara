@@ -2,6 +2,7 @@
 #include "SitaraCamera.h"
 #include "FlightEvents.h"
 #include "Dom/JsonObject.h"
+#include "Components/SpotLightComponent.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
@@ -129,6 +130,20 @@ void ASitaraMode::ExerciseGround() {
             }
         }
         Out->SetObjectField(TEXT("rig"),Rig);
+        Out->SetBoolField(TEXT("low"),bLow);
+        TArray<TSharedPtr<FJsonValue>> Lamps;
+        for(const auto& Source:BayLights) {
+            if (!Source->IsVisible()) continue;
+            auto Lamp=MakeShared<FJsonObject>();
+            Triple(*Lamp,TEXT("source"),Source->GetComponentLocation());
+            Triple(*Lamp,TEXT("beam"),Source->GetForwardVector());
+            Lamp->SetNumberField(TEXT("power"),Source->Intensity);
+            Lamp->SetNumberField(TEXT("inner"),Source->InnerConeAngle);
+            Lamp->SetNumberField(TEXT("outer"),Source->OuterConeAngle);
+            Lamp->SetNumberField(TEXT("radius"),Source->AttenuationRadius);
+            Lamps.Add(MakeShared<FJsonValueObject>(Lamp));
+        }
+        Out->SetArrayField(TEXT("lamps"),Lamps);
         FString Data;
         auto Writer=TJsonWriterFactory<TCHAR,TCondensedJsonPrintPolicy<TCHAR>>::Create(&Data);
         const auto File=FPaths::ProjectSavedDir()/FString::Printf(TEXT("Screenshots/ground-%02d"),I);

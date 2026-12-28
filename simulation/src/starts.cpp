@@ -48,7 +48,7 @@ constexpr Briefing cards[]{
      "The full rehearsal is available for review.","Use F6 for events or F8 to replay the flight."},
     {"Pad escape","Crew aboard. The count is held at T-7 seconds.",
      "Arm and umbilical clear. Wind is blowing offshore.","Open N and confirm escape to leave the booster."},
-    {"Vehicle assembly","One booster is seated in the second high bay.",
+    {"Vehicle assembly","One booster seated. Rig and lighting are estimates.",
      "The second HS200 is on the hook.","Check the load before lowering it."},
     {"Rollout","All five lifts are complete. The tanks are dry.",
      "The doors are closed. The transporter is ready.","Inspect the opening and back out to the junction."},

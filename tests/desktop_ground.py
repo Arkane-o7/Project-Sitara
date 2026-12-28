@@ -220,6 +220,8 @@ def desktop(ref,library,out,pilot):
     assert not any(actual[n]['pointer'] for n in ('handoff','board','present'))
     for n in ('assembly','cold','core','conditioning'):assert not actual[n]['mist'],n
     for n in ('dry','rest','vapour','valve','final'):assert actual[n]['mist'],n
+    from hall_lighting import desktop_banks
+    desktop_banks(actual,out)
     saved=list(library.glob('*.sitara'))
     assert len(saved)==1 and not list(library.glob('*.pending')),saved
     with connection(pilot) as send:

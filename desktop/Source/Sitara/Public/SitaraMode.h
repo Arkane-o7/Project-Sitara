@@ -27,6 +27,7 @@ struct FSitaraReplay;
 struct FSitaraTitle;
 struct FSitaraCheckpointQueue;
 class FJsonObject;
+class USpotLightComponent;
 
 UCLASS()
 class SITARA_API ASitaraMode final : public AGameModeBase
@@ -107,8 +108,11 @@ private:
     bool LoadGrove();
     void Environment(const FVector& Eye,const FVector& Pad,const FVector& Center,const FVector& Sun);
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> WorkLights;
+    UPROPERTY() TArray<TObjectPtr<USpotLightComponent>> BayLights;
+    void BuildBayLights();
+    double LightBay(const FVector& Eye,const FVector& Pad);
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> WellLights;
-    UPROPERTY() TObjectPtr<class USpotLightComponent> TransferLight;
+    UPROPERTY() TObjectPtr<USpotLightComponent> TransferLight;
     UPROPERTY() TMap<FString,TObjectPtr<UMaterialInstanceDynamic>> Visors;
     UPROPERTY() TObjectPtr<UProceduralMeshComponent> Vapour;
     UPROPERTY() TObjectPtr<UPointLightComponent> ExhaustLight;

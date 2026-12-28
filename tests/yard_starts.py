@@ -34,6 +34,7 @@ def compare(exe,output):
             assert all(0<len(card[k])<=52 for k in ('name','prior','condition','next'))
             assert card['ticks']==round(expected['met']*20)==-1200 and not card['practice']
             assert card['role']==3 and expected['yard']['step']==step
+            if source==9:assert 'Rig and lighting are estimates' in card['prior']
             original=send('reset 240 56')['state']
             prior=send('save')['save']
             send('prepare '+str(source))

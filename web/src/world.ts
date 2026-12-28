@@ -91,7 +91,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const blueprint={ship:m.ship.clone(true),parts:m.parts}
     const cabin=installCabin(m,low)
     const [effects,rescue]=await Promise.all([exhaust(m,low),recoveryAssets(low)])
-    near.add(rescue.scene)
+    near.add(rescue.scene,effects.bay.group)
     near.add(m.ship,landscape,effects.light,effects.plume,effects.fabric.group,effects.water.mesh,...effects.lights)
     const wings=wingRig(m.objects.get('SM')!)
     const grids=gridRig(m.objects.get('ES')!)
@@ -174,7 +174,10 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     ambient.position.set(0,1,0)
     if(dusk>0)ambient.position.copy(frame.up).addScaledVector(horizonLight,1.24*dusk)
       .addScaledVector(crossSky,.48*dusk).normalize()
+    ambient.color.set(0xbcd9ff)
+    ambient.groundColor.set(0x7a675c)
     ambient.intensity=.28+air*(.69+daylight*.83)+groundLight*.4+.64*dusk
+    effects.bay.cover(pad,camera.position,f.yard?.gate??0,ambient)
     // Sun map follows the physical camera carrier after it leaves the stack.
     // Centre the frustum on the hardware. Updating the pupil must not rotate the Sun.
     sun.target.position.set(0,0,0)
@@ -197,14 +200,15 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     sun.color.set(0xfff4e4).lerp(new T.Color(0xffb470),air*(1-daylight))
     flood.position.set(-52,47,47).applyQuaternion(frame.rail).add(pad)
     flood.target.position.copy(pad).y+=24
-    flood.intensity=(2.6-daylight*1.55)*groundLight
+    const table=f.yard?.live?effects.bay.padFill(pad.length()):1
+    flood.intensity=(2.6-daylight*1.55)*groundLight*table
     const cabinView=['seat','left','right'].includes(cameras.mode)
     if(cabinView){
       flood.intensity*=.045
       ambient.intensity=.5
     }
     if(!cabinView)ambient.intensity*=1-.72*model.rescue.shelter(camera.position)
-    flood.visible=groundLight>0
+    flood.visible=flood.intensity>0
     horizon.color.set(0x334767).lerp(new T.Color(0x9bc3e2),daylight)
     // Match the integrated sky across the near mesh. At 2.4 km the
     // A15 green-band extinction is ~0.043, i.e. (0.000087 * 2400)^2.
@@ -234,7 +238,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     return model.m.objects.get(id)!.localToWorld(local(part.sockets[key]).sub(local(part.pivot_enu))).toArray()
   }
   return {renderer,backend,resize,enter,draw,set,sound,cameras,position,connector,
-    rescue:()=>model?.rescue.report(),
+    rescue:()=>model?.rescue.report(),hall:()=>model?.effects.bay.report(),
     sea:()=>model?.effects.water.report(),fabric:()=>model?.effects.fabric.report(),wings:()=>model?.wings.report(cameras.camera),grids:()=>model?.grids.report(cameras.camera),plume:()=>model?.effects.report(),blueprint:()=>model!.blueprint,cabin:()=>model?.cabin.report()}
 }
 export type World=Awaited<ReturnType<typeof openWorld>>

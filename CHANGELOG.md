@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Lighting from the reconstructed assembly galleries and roof follows the working bay and opening doors. The warm launch flood no longer reaches the hall during preparation. The entry card identifies the rig and lighting as estimates. [Review](documentation/m2-bay-light.md).
+
 - Keep the operator’s chosen camera on return from replay. Add a desktop controller rehearsal covering assembly, carrier braking, a saved stop, interrupted filling and the handover to the pilot. [Review](documentation/m2-ground-input.md).
 
 - A dry tank stops producing vapour while existing mist drifts away and previously emitted sound travels to the listener. Refill follows the actual new loss and survives rewind. [Review](documentation/m2-vent.md).

@@ -30,7 +30,7 @@ add_custom_command(OUTPUT "${pack}" VERBATIM
 add_library(sitara STATIC src/orbit.cpp src/mechanics.cpp src/air.cpp src/flight.cpp src/rail.cpp src/yard.cpp src/escape.cpp src/abort.cpp src/pointing.cpp src/duties.cpp src/return.cpp src/entry.cpp src/rig.cpp src/suspension.cpp src/parachutes.cpp src/forecast.cpp src/shore.cpp src/arrival.cpp "${shore}"
   src/opportunity.cpp src/station.cpp src/beacon.cpp src/boat.cpp src/search.cpp src/swimmer.cpp src/tow.cpp src/winch.cpp src/well.cpp src/egress.cpp src/elevation.cpp "${elevation}" src/waves.cpp src/hull.cpp src/heave.cpp src/splash.cpp src/adrift.cpp
   src/session.cpp src/network.cpp src/habitat.cpp src/control.cpp src/recorder.cpp src/loader.cpp src/starts.cpp
-  src/return_desk.cpp src/recovery_desk.cpp src/serialization.cpp src/api.cpp src/access.cpp src/section.cpp src/ocean.cpp src/fabric.cpp src/plume.cpp src/acoustics.cpp src/mixer.cpp "${pack}")
+  src/return_desk.cpp src/recovery_desk.cpp src/serialization.cpp src/api.cpp src/access.cpp src/section.cpp src/ocean.cpp src/fabric.cpp src/plume.cpp src/hall.cpp src/acoustics.cpp src/mixer.cpp "${pack}")
 # One private set of double-precision routines for long, reproducible flights.
 # Embed these objects in the same archive linked by the standalone Unreal game.
 set(flight_math
@@ -89,7 +89,7 @@ if(EMSCRIPTEN)
   target_compile_options(mixer PRIVATE -fno-exceptions -ffp-contract=off)
   target_link_options(mixer PRIVATE --no-entry -sSTANDALONE_WASM=1 -sMALLOC=emmalloc -sALLOW_MEMORY_GROWTH=0)
   set_target_properties(mixer PROPERTIES SUFFIX ".wasm")
-  add_executable(effects src/ocean.cpp src/fabric.cpp src/plume.cpp src/acoustics.cpp)
+  add_executable(effects src/ocean.cpp src/fabric.cpp src/plume.cpp src/hall.cpp src/acoustics.cpp)
   target_link_libraries(effects PRIVATE sitara)
   target_include_directories(effects PRIVATE include)
   target_compile_features(effects PRIVATE cxx_std_20)
@@ -171,6 +171,9 @@ if(BUILD_TESTING)
   add_executable(fabric_test tests/fabric.cpp)
   target_link_libraries(fabric_test PRIVATE sitara)
   add_test(NAME fabric COMMAND fabric_test)
+  add_executable(hall_lighting tests/hall.cpp)
+  target_link_libraries(hall_lighting PRIVATE sitara)
+  add_test(NAME hall_lighting COMMAND hall_lighting)
   add_executable(plumes tests/plume.cpp)
   target_link_libraries(plumes PRIVATE sitara)
   add_test(NAME plumes COMMAND plumes)

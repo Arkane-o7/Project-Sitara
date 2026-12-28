@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M2 · Light on the assembly work levels
+
+Q02–06, Q09, Q10, Q19, Q24, Q33–37, Q39 and Q40. Fit a shared four and nine source interior to R18 and R19 analogues. Independent open-plane level means 304 to 344 lux. Checked 104 fixture corners using existing roof and west GLBs and the new east recipe, 471 camera positions and 12,246 web transforms. The old export fails the first east test as expected. Actual brightness, UE and WebAssembly runs remain open. [Verification](documentation/m2-bay-light.md).
+
 ## 2026-12-28 · M2 · Ground controls, saved stop and reversible camera
 
 Q02–06, Q09, Q10, Q19, Q24, Q33–37, Q39 and Q40. The native pilot matched 88 observations across direct and bounded time advances, with 24 events on their exact ticks. A braking carrier still moved at seven seconds and came to rest at tick 22027. Handover occurred at 621007. The Three.js routines passed 231 camera and 8,280 component checks against the authoring pivots. All eight corrupted copies were rejected. Added the isolated UE controller sequence and both lens restoration paths. Their live behavior, UE compilation and current exports await quiet hours. [Verification](documentation/m2-ground-input.md).

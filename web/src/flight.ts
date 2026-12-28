@@ -853,6 +853,7 @@ async function start(){
     reading:flightView(world.cameras.mode)?separation(pilot.state,carrier(world.cameras.mode,pilot.state)):null,
     optics:options.has('probe')?world.cameras.optics():undefined,
     rescue:options.has('probe')?world.rescue():undefined,
+    hall:options.has('probe')?world.hall():undefined,
     sea:options.has('probe')?world.sea():undefined,
     fabric:options.has('probe')?world.fabric():undefined,
     wings:options.has('probe')?world.wings():undefined,

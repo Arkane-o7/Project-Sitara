@@ -161,6 +161,7 @@ void ASitaraMode::StartPlay()
         Session=nullptr;
         return;
     }
+    BuildBayLights();
     // Illustrative work lights at the lift, landings, bridge and service equipment.
     const float LightLevels[]={6.f,17.f,11.f,6.f,4.f,46.f,34.f};
     for (float Level:LightLevels) {

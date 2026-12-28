@@ -1,5 +1,6 @@
 #include "SitaraMode.h"
 #include "sitara/plume.h"
+#include "sitara/hall.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Dom/JsonObject.h"
@@ -201,6 +202,7 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
         Component->SetLightColor(Colour);
         Source->SetActorRotation(Facing);
     };
+    const double Interior=LightBay(Eye,Pad);
     if (InStudy()) {
         Light(0,FRotator(-36,35,0),FLinearColor(1,.92f,.81f),2.65f);
         Light(1,FRotator(-18,216,0),FLinearColor(.64f,.81f,1),1.72f);
@@ -220,7 +222,8 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
     // Relative photographic exposure. Separate launch tower floods,
     // downward skylight and reflected earthshine from the direct beam.
     Light(0,(-Sun).Rotation(),FLinearColor(1,.955-.4*Redden,.89-.62*Redden),Visible?5.2f:0.f);
-    Light(1,FRotator(-19,38,0),FLinearColor(1,.734,.494),Local*(3.42-1.7*Day));
+    const double Tower=AtYard()?si_pad_fill(Pad.Size()*.01):1.;
+    Light(1,FRotator(-19,38,0),FLinearColor(1,.734,.494),Local*Tower*(3.42-1.7*Day));
     // Two broad sectors of sky and ground reflection. At dawn the
     // direct solar lamp is still off. Weight the indirect pair toward
     // the bright horizon as exposure adapts outside the floodlit pad.
@@ -233,10 +236,15 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
         -VehicleUp*.33-EastSky*.89+Cross*.48,FMath::Min(1.,1.6*Dusk));
     // Normalise the overlap of both broad sectors near the horizon.
     const double Response=1.-.655*FMath::Min(1.,1.6*Dusk);
-    Light(2,(-Dome).Rotation(),FLinearColor(.43,.63,1.),
-          Response*(.16+Air*(.55+1.35*Day)+.88*Dusk));
-    Light(3,(-Bounce).Rotation(),FLinearColor(.54,.71,1.),
-           Response*(.16+.30*Local+Day*.81+.61*Dusk));
+    // Replace blue sky fill with light scattered by the cream interior.
+    const double Reflected=double(SI_H_BOUNCE)/SI_H_LUX_PER_UNIT;
+    const auto Fill=[&](FLinearColor SkyTint,FLinearColor Wall) {
+        return SkyTint*(1.f-float(Interior))+Wall*float(Interior);
+    };
+    Light(2,(-Dome).Rotation(),Fill(FLinearColor(.43,.63,1.),FLinearColor(1.,.957,.89)),
+          FMath::Lerp(Response*(.16+Air*(.55+1.35*Day)+.88*Dusk),Reflected,Interior));
+    Light(3,(-Bounce).Rotation(),Fill(FLinearColor(.54,.71,1.),FLinearColor(.84,.79,.72)),
+          FMath::Lerp(Response*(.16+.30*Local+Day*.81+.61*Dusk),Reflected*.51,Interior));
 }
 
 // Repeatable photometric and geographical review views. Only the camera is

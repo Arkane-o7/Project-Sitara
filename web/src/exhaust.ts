@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {buildBay,type HallLibrary} from './hall'
 import {attribute, texture, uv} from 'three/tsl'
 import {local,type Assembly} from './assembly'
 import type {Frame} from './coordinates'
@@ -10,7 +11,7 @@ import {suspension,type FabricLibrary} from './fabric'
 
 import {ocean,type OceanLibrary} from './ocean'
 
-interface Library extends EarLibrary,FabricLibrary,OceanLibrary {
+interface Library extends EarLibrary,FabricLibrary,OceanLibrary,HallLibrary {
   HEAPF64:Float64Array
   HEAPF32:Float32Array
   _si_plume_input_size:()=>number
@@ -196,5 +197,5 @@ export async function exhaust(model:Assembly,low:boolean) {
   function report(){
     return {counts:Array.from({length:7},(_,i)=>lib._si_plume_count(handle,i)),lamp:light.intensity,active,lit}
   }
-  return {plume,light,lights,update,report,twilight:lib._si_twilight,listen:listener(lib),fabric:suspension(lib,low),water:ocean(lib,ripples,low)}
+  return {plume,light,lights,bay:buildBay(lib,low),update,report,twilight:lib._si_twilight,listen:listener(lib),fabric:suspension(lib,low),water:ocean(lib,ripples,low)}
 }
