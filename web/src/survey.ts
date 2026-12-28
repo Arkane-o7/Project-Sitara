@@ -14,13 +14,18 @@ export function survey(n:number, frame:Frame, camera:T.PerspectiveCamera) {
     const lens=[
       {eye:[188.92173,95.61515,189.44721],dir:[-0.70535435,-0.15539774,-0.69161173],up:[-0.11270389,0.98784891,-0.10701569],angle:68.513453},
       {eye:[116.79235,16.16413,116.2936],dir:[-0.70712158,-0.03895995,-0.70601784],up:[-0.02620935,0.99923892,-0.02889035],angle:60.344796},
-      {eye:[118.43332,-3.87508,130.00152],dir:[-0.60866696,0.36391949,-0.70504407],up:[0.2429775,0.93140868,0.2709978],angle:71.282158}
+      {eye:[118.43332,-3.87508,130.00152],dir:[-0.60866696,0.36391949,-0.70504407],up:[0.2429775,0.93140868,0.2709978],angle:71.282158},
+      // R12 registration, gate, changeover and integration floor.
+      {eye:[-92.4865408,45.9347689,-16.0365452],dir:[-0.5113849,-0.0936333,0.8542355],up:[-0.0405538,0.9955683,0.0848475],angle:31.514701},
+      {eye:[-308.7452202,27.975,1061.4412112],dir:[-0.7688477,0.0337751,-0.6385393],up:[0,1,0],angle:67},
+      {eye:[-242.8992172,139,1658.9220704],dir:[-0.2966375,-0.3141573,-0.9018378],up:[0,1,0],angle:61},
+      {eye:[-433.1401167,-6.025,945.8950744],dir:[-0.4823578,0.636173,-0.6021751],up:[0,1,0],angle:88}
     ][n-16]
     eye.fromArray(lens.eye).add(offset)
     aim.fromArray(lens.dir).multiplyScalar(100).add(eye)
     up.fromArray(lens.up)
     camera.fov=T.MathUtils.radToDeg(2*Math.atan(Math.tan(lens.angle*Math.PI/360)/camera.aspect))
-    camera.near=.1
+    camera.near=n>=19 && n<=21?2:.1
     camera.lookAt(aim)
     return
   }

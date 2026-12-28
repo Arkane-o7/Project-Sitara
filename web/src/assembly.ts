@@ -129,7 +129,8 @@ export function measure(model:Assembly) {
     root.traverse(obj=>{
       if(!(obj instanceof T.Mesh))return
       const key=id+'.'+partOf(obj,'surface')
-      if (!['LPS.masts','LPS.leads','LPS.foundations','YARD.lawn'].includes(key))return
+      if (!['LPS.masts','LPS.leads','LPS.foundations','YARD.lawn','RAIL.head',
+        'SVAB.cladding','SVAB.column','SVAB.runway','VAB.cladding'].includes(key))return
       const range=ground[key]??=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity]
       const pos=obj.geometry.getAttribute('position')
       for (let i=0;i<pos.count;i++) {

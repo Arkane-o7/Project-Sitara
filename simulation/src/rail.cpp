@@ -28,12 +28,20 @@ Pose pose(double s) {
     }
     if (s<=reverse) return {fork-north*(s-spur),-north,longYaw,0.,-1};
     const double left=distance-s;
-    if (left>=junction) return {fork-north*(left-junction),north,longYaw,0.,1};
+    // Both routes share a rail-top datum across the entire set of points.
+    constexpr double level=junction-data::rail_level;
+    if (left>=level) return {fork-north*(left-junction),north,longYaw,0.,1};
     if (left>=mainBend) {
-        const double span=junction-mainBend;
-        const double f=(left-mainBend)/span;
-        const double height=-data::rail_grade*f*f*(3.-2.*f);
-        const double slope=6.*data::rail_grade*f*(1.-f)/span;
+        // At each end use a cubic slope with zero first derivative.
+        // Its integral is an eighth of the rise over a fifth of the run.
+        constexpr double span=level-mainBend;
+        constexpr double steepest=1.25*data::rail_grade/span;
+        const double x=(left-mainBend)/span;
+        const double t=5.*std::min(x,1.-x);
+        const double end=.25*t*t*t*(1.-.5*t);
+        const double drop=t>=1. ? (x-.1)*1.25 : x<.5 ? end : 1.-end;
+        const double height=-data::rail_grade*drop;
+        const double slope=steepest*(t>=1. ? 1. : t*t*(3.-2.*t));
         return {south-north*(left-mainBend)+Z*height,north+Z*slope,longYaw,0.,1};
     }
     if (left>lengths[0]) {
@@ -71,6 +79,6 @@ Truck truck(double s,unsigned i) {
     // Integral of (1 - signed curvature * side offset) ds along that rail.
     // Stopping, reversing or revisiting a saved tick cannot advance a wheel.
     const double length=station+d-end-side*(path.yaw-hallYaw);
-    return {local,path.yaw-root.yaw,2.*length/data::carrier[3]};
+    return {local,path.yaw-root.yaw,2.*length/data::carrier[3],path.tangent.z*path.direction};
 }
 } // namespace sitara::rail

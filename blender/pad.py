@@ -1,5 +1,6 @@
 """Second Launch Pad rehearsal. See research/pad.md for datums and proxy choices."""
 from geometry import Part
+from works import works
 from apron import apron, sign
 from suppression import suppression
 from connections import services, tether, anchors
@@ -315,9 +316,6 @@ def mount(detail):
             y=-8.31+2.13*k
             p.box("rail",(s*8.45,y,.013),(.093,1.19,.018))
             p.box("lamp",(s*9.55,y,-.55),(.095,.52,.095))
-        # Twin paired rails. Final geodetic orientation remains under review.
-        for dy in (-.33,.33):
-            p.box("steel",(0,s*7+dy,BASE+.08),(190,.16,.18),layer="track")
     # Fixed service face, downcomers and water headers in the G15 views.
     p.layer="apron"
     p.box("wall",(0,-13,BASE/2-.1),(13.69,6.51,8.46))
@@ -335,4 +333,5 @@ def mount(detail):
 
 
 def pad(detail):
-    return [mount(detail),tower(detail),bridge(detail),lift(detail),gate(detail),services(detail),tether(detail),lightning(detail),apron(detail)]
+    return [mount(detail),tower(detail),bridge(detail),lift(detail),gate(detail),services(detail),tether(detail),lightning(detail),apron(detail),
+            *works(detail)]

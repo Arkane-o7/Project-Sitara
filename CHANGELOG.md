@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added both assembly halls and graded rail approaches, corrected the junction and kept the track visible at orbital camera offsets. Model 384680e3 uses ground revision 2. Retain earlier builds to load their recordings. [Review](documentation/m2-bay.md).
+
 - Combined the regraded rail approach with the seven-part recovery rigs and closed visors. Verified both clients and the connected pilot exercise. [Review](documentation/m2-crew-yard.md).
 
 - Follow the reconstructed corridor in the transport solver and reserve space below the rails and around both assembly buildings in the site data. [Review](documentation/m2-track.md).

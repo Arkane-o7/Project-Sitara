@@ -1,14 +1,15 @@
 {
   "id": "ground",
   "schema": 1,
-  "revision": 1,
-  "reviewed": "2026-12-27",
+  "revision": 2,
+  "reviewed": "2026-12-28",
   "applies": "gaganyaan.rehearsal.01",
   "fields": {
     "rail_segments": {"value":[170,434.36,949.563,125.506,286.836,104.818,41.35],"unit":"m","range":[35,1300],"basis":"estimated","sources":["G19","A08","A09","R03","R01"],"note":"From SLP. Final tangent, SLP curve, southern straight including common tail, common tail, SVAB curve, outer tangent and track inside. G19 tie estimated. Drawing variants disagree on bend length."},
     "rail_radius": {"value":600,"unit":"m","range":[400,900],"basis":"derived","sources":["R03"],"note":"Pair centre radii 593 and 607 m give centreline radius 600 m."},
     "rail_pair": {"value":[14,0.75],"unit":"m","range":[0.5,18],"basis":"verified","sources":["R03","R08"],"note":"Existing SVAB twin track centres, then gauge at either side."},
     "rail_grade": {"value":1.425,"unit":"m","range":[0,3],"basis":"estimated","sources":["R03"],"note":"Difference between two legible rail top levels. Smooth interpolation on the southern approach."},
+    "rail_level": {"value":160,"unit":"m","range":[100,250],"basis":"estimated","sources":["R03","R08"],"note":"Keep both routes flat until their outer rail heads and paved shoulders have separated. Rise over the remaining tangent with eased transitions over its first and last fifth."},
     "rail_stop": {"value":80,"unit":"m","range":[40,110],"basis":"illustrative","sources":["R03"],"note":"Turnback brake point beyond branch tangent on the common straight. No surveyed stop board."},
     "svab_body": {"value":[52,70,96,28.65,5.75],"unit":"m","range":[0,112],"basis":"estimated","sources":["R03","R05","R06","R07","R01"],"note":"Proposed outside width, depth and height. Last two inferred from hook plan and elevation, distance in from doors and track offset from envelope centre."},
     "svab_front": {"value":[29.5,24.7,22.5,22.5,22.5,22.5,22.5],"unit":"m","range":[15,32],"basis":"verified","sources":["R05"],"note":"Drawn clear opening widths HSD-1 to HSD-7. Check installed structure separately."},

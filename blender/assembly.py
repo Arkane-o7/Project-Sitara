@@ -45,7 +45,7 @@ def export(out, name, parts, manifest, register=True):
                               export_vertex_color="ACTIVE")
     manifest["files"][name] = hashlib.sha256(path.read_bytes()).hexdigest()
 
-def review(dest):
+def review(dest,site_parts):
     scene=bpy.context.scene
     scene.render.engine="CYCLES"
     scene.cycles.samples=5
@@ -81,7 +81,7 @@ def review(dest):
     render("perspective",(32,-52,10),(0,3,25))
     render("side",(80,6,26),(0,6,26),68)
     for obj in scene.objects:
-        if obj.get("part") in ("SLP","MOUNT","ARM","LIFT","GATE","UMB","LPS","YARD","T0"):
+        if obj.get("part") in site_parts:
             obj.hide_render=True
     render("front",(0,-80,26.5),(0,0,26.5),58)
     render("escape",(0,-40,42.6),(0,0,42.6),17.4)
@@ -113,13 +113,16 @@ def main():
     bpy.ops.object.delete()
     for detail in (False,True):
         for key,factory in (("vehicle",vehicle),("pad",pad)):
-            export(out,key+(".glb" if detail else "-low.glb"),factory(detail),info,detail)
+            parts=factory(detail)
+            export(out,key+(".glb" if detail else "-low.glb"),parts,info,detail)
+            if key=="pad":
+                site_parts={p.id for p in parts}
         if not detail:
             bpy.ops.object.select_all(action="SELECT")
             bpy.ops.object.delete()
     (out/"assembly.json").write_text(json.dumps(info,indent=2)+"\n")
     if len(args)>1:
-        review(Path(args[1]).resolve())
+        review(Path(args[1]).resolve(),site_parts)
 
 if __name__=="__main__":
     main()

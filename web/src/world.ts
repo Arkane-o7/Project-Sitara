@@ -56,6 +56,30 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     flood.shadow.bias=-.00009
   }
   const landscape=new T.Group()
+  const pupil=new T.Vector3()
+  function renderLocal(){
+    // Distant observers can be a planet diameter away from the vehicle.
+    // Rebase in doubles before the GPU rounds model and view matrices
+    // independently. Preserve the flight frame for input, audio and probes.
+    if(camera.position.lengthSq()<1e6){
+      renderer.render(near,camera)
+      return
+    }
+    pupil.copy(camera.position)
+    near.position.copy(pupil).negate()
+    // The hemisphere light uses a direction encoded as a world position.
+    ambient.position.add(pupil)
+    camera.position.set(0,0,0)
+    try {
+      renderer.render(near,camera)
+    }finally{
+      camera.position.copy(pupil)
+      ambient.position.sub(pupil)
+      near.position.set(0,0,0)
+      camera.updateMatrixWorld()
+      near.updateMatrixWorld(true)
+    }
+  }
   const ready=Promise.all([loadAssembly(low),buildSite(low,detail)]).then(async([m,site])=>{
     landscape.add(m.pad,site.root)
     m.pad.add(...lamps)
@@ -193,7 +217,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     sky.move(map,height,frame)
     renderer.render(far,map)
     renderer.clear(false,true,false)
-    renderer.render(near,camera)
+    renderLocal()
   }
   const eye=new T.Vector3(),axis=new T.Vector3()
   function sound(f:Snapshot,rate=f.rate,crewRadio=false){

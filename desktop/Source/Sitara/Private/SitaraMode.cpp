@@ -985,7 +985,7 @@ void ASitaraMode::Survey()
 {
     const int Order=ProbeFrame/40;
     const int Index=SurveyIndex(Order);
-    if (Order>=15) {
+    if (Order>=19) {
         UE_LOG(LogTemp,Display,TEXT("SITARA survey complete"));
         FPlatformMisc::RequestExit(false);
         return;

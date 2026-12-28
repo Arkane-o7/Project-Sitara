@@ -69,6 +69,23 @@ def check(folder):
             fraction=mean(g-r>max(1.4,r*.025) and g>.967*b for r,g,b in samples)
             print('Local lens',i,round(dark_level,1),round(day_level,1),'left verge',round(fraction,2))
             assert fraction>(.52 if i==9 else .32),fraction
+    # On the registered changeover view the straight pavement runs near
+    # x+y=1107. Compare its central strip to both verges and both rail beds.
+    # A rounded orbital translation submerged the entire road in WebGPU/GL.
+    crossing=frame(folder,17)
+    def level(x,y):
+        return sum(crossing(x,y))/3
+    contrasts=[]
+    edges=[]
+    for y in range(422,562,3):
+        x=1107-y
+        centre=mean(level(x+j,y) for j in range(-6,7))
+        shoulder=mean(level(x+j,y) for j in (-55,-49,49,55))
+        contrasts.append(centre-shoulder)
+        for s in (-1,1):
+            edges.append(centre-min(level(x+s*j,y) for j in range(13,36)))
+    print('Changeover contrast, rail and verge',round(mean(edges),1),round(mean(contrasts),1))
+    assert mean(contrasts)>15 and mean(edges)>30,'Check rail and ground depth at the changeover'
     sky=frame(folder,4)
     assert min(sky(640,350))>150 and max(sky(640,32))<75
 

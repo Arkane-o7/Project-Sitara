@@ -20,9 +20,10 @@ def follow(exe):
         tx, ty, tz, angle = path.at(distance)
         ae, an = absolute(tx, ty)
         worst = max(worst, math.dist((e, n, h), (ae, an, tz-BASE)), abs(yaw-angle-path.install))
-        assert len(angles) == 20
+        assert len(angles) == 24
         for i in range(4):
-            fore, lateral, rise, turn, roll = angles[5*i:5*i+5]
+            fore, lateral, rise, turn, roll, grade = angles[6*i:6*i+6]
+            assert 0<=grade<.003
             end = 7. if i & 2 else -7.
             side = PAIR*.5 if i & 1 else -PAIR*.5
             assert abs(end-fore)<1e-6 and abs(turn)<.012
@@ -47,6 +48,7 @@ def follow(exe):
                     d += dx*math.cos(ra)+dy*math.sin(ra)
                 lateral_error = -dx*math.sin(ra)+dy*math.cos(ra)-side
                 assert abs(rh-tz-rise)<.009
+                assert abs(rh-tz-rise-axle*grade)<.00018
                 contact=max(contact,abs(lateral_error))
     assert worst < 2e-7 and play < .044 and contact < .009 and spin < .001
     print(f'{len(lines)} stations, transform {worst:.2g} m, '

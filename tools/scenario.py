@@ -15,6 +15,7 @@ CONFIG = {
         'rail_radius': 'm',
         'rail_pair': ('m', 2),
         'rail_grade': 'm',
+        'rail_level': 'm',
         'rail_stop': 'm',
         'svab_body': ('m', 5),
         'svab_front': ('m', 7),
@@ -195,6 +196,15 @@ def resolve(root):
     require(out['rail_pair'][0]==out['carrier'][0] and .5<out['rail_pair'][1]<1 and
             out['carrier'][1]>out['carrier'][3] and out['carrier'][5]<.15,
             'ground.carrier','invalid wheel or lift geometry')
+    # The innermost through rail crosses the far branch rail. Keep a
+    # common top until both 10 m shoulders have cleared the through way.
+    flat=out['rail_level']
+    radius=out['rail_radius']
+    span=south-tail-flat
+    require(flat*flat>40*radius and span>0,
+            'ground.rail_level','crossing or rail grade outside fit allowance')
+    require(1.25*out['rail_grade']/span<.003,
+            'ground.rail_grade','crossing or rail grade outside fit allowance')
     roof=out['svab_roofs']
     require(all(a<b for a,b in zip(roof,roof[1:])) and 65<roof[-1]<height and
             all(half-d>need for half,d,need in

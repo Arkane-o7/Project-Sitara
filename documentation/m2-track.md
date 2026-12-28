@@ -2,6 +2,8 @@
 
 28 December 2026 · M2 · Q03, Q04, Q06, Q09, Q10, Q33, Q34, Q36, Q37, Q39, Q40 · feature/pad-readiness · rehearsal 98cdf48c · seed 271226 · Apple M4 Max 36 GB · clang 21 and Emscripten 7.0.5
 
+See the [subsequent GLB and live client checks](m2-bay.md) for the corrected original hall and junction grade. This record describes the earlier numerical route.
+
 The vehicle position follows the [two curves and reversing move](../research/pad.md). The four wheel units follow individual tangents, including the portion beyond the reversal marker. For each corner, constrain the pivot to the crosshead's longitudinal station, solve for its lateral displacement and integrate signed path length with the rail's offset around bends. This is a kinematic reconstruction. Bearing travel, rigid links and wheel slip still need independent observations. This test does not measure a manufactured vehicle.
 
 ## Reproduce

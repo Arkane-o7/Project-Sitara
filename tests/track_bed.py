@@ -10,8 +10,8 @@ import yard_path as yard
 from stands import surface
 
 
-def check(folder, low):
-    meta=json.loads((folder/'site.json').read_bytes())
+def check(folder, low, metadata=None):
+    meta=json.loads((metadata or folder/'site.json').read_bytes())
     a=math.radians(meta['gridNorthDeg'])
     c,s=math.cos(a)*meta['scale'],math.sin(a)*meta['scale']
     u0,v0=meta['pixel']
@@ -43,4 +43,5 @@ def check(folder, low):
 
 if __name__=='__main__':
     for suffix in ('','-low'):
-        check(Path(sys.argv[1] if len(sys.argv)>1 else 'build/web-data'),suffix)
+        check(Path(sys.argv[1] if len(sys.argv)>1 else 'build/web-data'),suffix,
+              Path(sys.argv[2]) if len(sys.argv)>2 else None)

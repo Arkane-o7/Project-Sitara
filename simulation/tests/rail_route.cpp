@@ -15,7 +15,7 @@ int main(int argc,char** argv) {
             for (unsigned i=0;i<4;++i) {
                 const auto t=rail::truck(s,i);
                 std::cout<<" "<<t.pivot.x<<" "<<t.pivot.y<<" "<<t.pivot.z
-                         <<" "<<t.swivel<<" "<<t.roll;
+                         <<" "<<t.swivel<<" "<<t.roll<<" "<<t.grade;
             }
             std::cout<<"\n";
         };
@@ -44,6 +44,11 @@ int main(int argc,char** argv) {
         CHECK(p.enu.z>=-data::rail_grade-1.e-6 && p.enu.z<=1.e-6);
     }
     CHECK(worst<.00002);
+    for (double s=0;s<=data::rail_level;s+=.25) {
+        const auto crossing=rail::pose(rail::distance-rail::junction+s);
+        CHECK(std::abs(crossing.enu.z+data::rail_grade)<1.e-8);
+        CHECK(std::abs(crossing.tangent.z)<1.e-9);
+    }
     for (int i=1;i<80;i++) {
         auto a=rail::pose(rail::reverse-i),b=rail::pose(rail::reverse+i);
         CHECK((a.enu-b.enu).length()<1.e-7);

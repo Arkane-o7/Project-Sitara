@@ -17,9 +17,11 @@ GROUND=inputs('ground')
 BASE=-8.6
 PAIR,GAUGE=GROUND['rail_pair']
 WIDTH,DEPTH,HEIGHT,DOOR,OFFSET=GROUND['svab_body']
-# Apparent centre on the earlier line. Roof centroids are subject to relief
-# displacement. Keep the original VAB level with its straight approach.
-ORIGINAL=(-1244.,-10.8)
+# The near roof and another roof 300 m beyond share the same corridor.
+# R01 / R12 agree with the near candidate. Working centre sits on the
+# straight line. The further bright roof remains an unassigned reservation.
+ORIGINAL=(-946.3,0.)
+ANNEX=(-1246.,-11.6)
 
 
 class PathGeometry:
@@ -28,6 +30,7 @@ class PathGeometry:
         straight,turn,length,tail,branch,external,inside=GROUND['rail_segments']
         self.r=GROUND['rail_radius']
         self.rise=GROUND['rail_grade']
+        self.level=GROUND['rail_level']
         self.tail=tail
         self.inside=inside
         self.external=external
@@ -55,8 +58,16 @@ class PathGeometry:
             a=(remaining-self.exit)/self.r
             return -self.exit-self.r*sin(a),self.r*(cos(a)-1),BASE,a
         s=remaining-self.bound
-        t=min(1.,s/(self.point-self.bound))
-        z=BASE-self.rise*t*t*(3.-2*t)
+        t=min(1.,s/(self.point-self.level-self.bound))
+        # Integrate the symmetric slope. It rises smoothly from zero in
+        # the first fifth, stays uniform, then mirrors into the flat crossing.
+        edge=min(t,1.-t)
+        if edge<.2:
+            a=5.*edge
+            f=.25*a**3*(1.-.5*a)
+        else:
+            f=(edge-.1)/.8
+        z=BASE-self.rise*(f if t<=.5 else 1.-f)
         return self.x-s*cos(self.line),self.y-s*sin(self.line),z,self.line
 
     def branch(self, s):
@@ -89,10 +100,10 @@ class PathGeometry:
                 for i in range(1,count+1):
                     result.append(fn(a+(b-a)*i/count))
             return result
-        main=sample(self.approach,[-18.,0.,self.exit,self.bound,self.point,self.point+self.tail])
+        main=sample(self.approach,[-18.,0.,self.exit,self.bound,self.point-self.level,self.point,self.point+self.tail])
         spur=sample(self.branch,[0.,self.split-self.outward,self.split-DOOR,
                                  self.split,self.split-DOOR+self.inside])
-        legacy=sample(lambda d:(-d,0.,BASE,0.),[self.exit,-ORIGINAL[0]+30.])
+        legacy=sample(lambda d:(-d,0.,BASE,0.),[self.exit,-ORIGINAL[0]+30.,-ANNEX[0]+30.])
         # Mesh strips are always ordered in the direction of +X at the pad.
         return main[::-1],spur,legacy[::-1]
 
@@ -125,7 +136,8 @@ class Reservation:
                 self.cells.setdefault(cell,[]).append((x,y,h))
         x,y,z,a=ALIGNMENT.origin()
         self.yards=[(x-sin(a)*OFFSET,y+cos(a)*OFFSET,z,cos(a),sin(a),DEPTH/2,WIDTH/2+12),
-                    (*ORIGINAL,BASE,1.,0.,36.,32.)]
+                    (*ORIGINAL,BASE,1.,0.,36.,32.),
+                    (*ANNEX,BASE,1.,0.,36.,32.)]
 
     def nearest(self, x, y):
         if x>245 or x<-1450 or abs(y)>1100:

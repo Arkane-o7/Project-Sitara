@@ -45,6 +45,8 @@ with tempfile.TemporaryDirectory() as directory:
             ('propulsion', 'booster_load', 'value', -1, 'range'),
             ('propulsion', 'booster_load', 'sources', ['unregistered'], 'sources'),
             ('ground', 'rail_segments','value',[170,434,949,66,287,105,41],'turnout or bay'),
+            ('ground', 'rail_level','value',124,'crossing or rail grade'),
+            ('ground', 'rail_grade','value',2.8,'crossing or rail grade'),
             ('ground', 'rail_pace','value',[.2,.02,.03],'unsafe rehearsal braking'),
             ('ground', 'carrier','value',[13,1.89,1.97,1,3.165,.12],'invalid wheel'),
             ('ground', 'svab_front','value',[19,23,22,22,22,22,22],'insufficient gate'),

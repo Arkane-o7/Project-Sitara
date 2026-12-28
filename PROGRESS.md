@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M2 · Two integration halls, exit and rail grade
+
+Q02–04, Q06, Q09, Q10, Q19, Q33–37, Q39 and Q40. Checked a second roof against both campaign views, corrected the original VAB position, rebuilt seven gate levels, removed two exit obstructions and kept the full junction level. Tested all 32 wheel loci at 4,019 stations per tier. Fixed the loss of web ground detail at orbital offsets. Reran all 157 core tests, continuous mission, two direct flights and abort, eight starts, editor imports, 19 survey views per profile, browser lab, walk, phase chooser and three held-count profiles per backend. WebGL 2 submission cost increased. SVAB still exceeds the photographic error limit. [Verification](documentation/m2-bay.md).
+
 ## 2026-12-28 · M2 · Ground rehearsal through crew reception
 
 Q03, Q04, Q09, Q19, Q24, Q28, Q36, Q39 and Q40. Integrated d69c247 into the ground checkout. All 157 core tests passed. Reran readiness through recovery, ordinary flights, abort and all starts. Inspected Unreal at two settings and four browser profiles after pose checks. [Verification](documentation/m2-crew-yard.md).

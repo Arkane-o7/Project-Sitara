@@ -100,11 +100,13 @@ def check():
         return [(u-x-(v-y)*(e-x)/(n-y)) for u,v in points]
     for date in DATES:
         photo=band(date,ROOT/'research/local/site')
-        old=roof(photo,enu,image(-870,-880))
+        old=roof(photo,enu,image(-660,-673))
+        far=roof(photo,enu,image(-870,-880))
         new=roof(photo,enu,image(-468,-930))
         points=corridor(photo,image)
         slope=median((b-a)/(l-k) for a,k in points for b,l in points if l-k>300)
-        print(date,'old VAB',tuple(round(x,1) for x in old),'SVAB',tuple(round(x,1) for x in new),
+        print(date,'old VAB',tuple(round(x,1) for x in old),'other roof',tuple(round(x,1) for x in far),
+              'SVAB',tuple(round(x,1) for x in new),
               len(points),'profiles at %.3f deg'%(90-math.degrees(math.atan(slope))))
         for arc in (424.343,434.360):
             candidate=min(range(120,211),key=lambda join:median(map(abs,residuals(arc,join,points))))

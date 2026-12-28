@@ -250,9 +250,14 @@ void ASitaraMode::SurveyCamera(int Index,const FVector& Center,const FVector& Su
         const FSiteLens Lenses[]={
             {FVector(-189.44721,188.92173,95.61515),FVector(0.69161173,-0.70535435,-0.15539774),FVector(0.10701569,-0.11270389,0.98784891),68.513453},
             {FVector(-116.2936,116.79235,16.16413),FVector(0.70601784,-0.70712158,-0.03895995),FVector(0.02889035,-0.02620935,0.99923892),60.344796},
-            {FVector(-130.00152,118.43332,-3.87508),FVector(0.70504407,-0.60866696,0.36391949),FVector(-0.2709978,0.2429775,0.93140868),71.282158}
+            {FVector(-130.00152,118.43332,-3.87508),FVector(0.70504407,-0.60866696,0.36391949),FVector(-0.2709978,0.2429775,0.93140868),71.282158},
+            // R12 registration, gate, changeover and integration floor.
+            {FVector(16.0365452,-92.4865408,45.9347689),FVector(-0.8542355,-0.5113849,-0.0936333),FVector(-0.0848475,-0.0405538,0.9955683),31.514701},
+            {FVector(-1061.4412112,-308.7452202,27.975),FVector(0.6385393,-0.7688477,0.0337751),FVector(0,0,1),67},
+            {FVector(-1658.9220704,-242.8992172,139),FVector(0.9018378,-0.2966375,-0.3141573),FVector(0,0,1),61},
+            {FVector(-945.8950744,-433.1401167,-6.025),FVector(0.6021751,-0.4823578,0.636173),FVector(0,0,1),88}
         };
-        const auto& Lens=Lenses[(Index-9)%3];
+        const auto& Lens=Lenses[Index>=15?Index-12:(Index-9)%3];
         Eye=Pad+Lens.Eye*100.;
         Aim=Eye+Lens.Look*10000.;
         Horizon=Lens.Up;

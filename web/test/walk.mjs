@@ -5,7 +5,7 @@ import {mkdir} from 'node:fs/promises'
 const dir=process.env.ART||'../artifacts/access/browser'
 const base=process.env.BASE||'http://127.0.0.1:4173'
 await mkdir(dir,{recursive:true})
-const browser=await chromium.launch({channel:'chrome',headless:true})
+const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
 try{
   for(const [tag,query,width,height] of [['gpu','',1440,900],['gl','&quality=low&backend=gl',1280,720],
                                           ['touch','&quality=low',393,852]]){
@@ -41,7 +41,7 @@ try{
       else await page.keyboard.up('w')
       await step()
     }
-    await page.goto(base+'/flight.html?manual=1'+query)
+    await page.goto(base+'/flight.html?manual=1&mute'+query)
     await page.click('#begin',{timeout:15000})
     await page.locator('#walk').waitFor()
     if(touch)await page.tap('#walk')

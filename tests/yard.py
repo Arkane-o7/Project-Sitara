@@ -35,6 +35,12 @@ def locks(exe):
 def inspect(s):
     y = s['yard']
     assert y['live'] == (y['step'] < 17)
+    assert len(y['trucks']) == (4 if y['live'] else 0)
+    for i,t in enumerate(y['trucks']):
+        assert abs(t['pivot'][0] - (7 if i&2 else -7))<1.e-6
+        assert abs(t['pivot'][1] - (7 if i&1 else -7))<.044
+        assert 0<=t['grade']<.003 and abs(t['swivel'])<.012
+        assert math.isfinite(t['roll'])
     assert y['released'] == 2**(y['step']-1)-1
     assert y['inspected'] == y['released']+(2**(y['step']-1) if y['approved'] else 0)
     assert 0 <= y['feed'] <= 1

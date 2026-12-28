@@ -28,6 +28,7 @@ struct Truck {
     Vec3 pivot;    // offset from carrier centre in body axes, m
     double swivel; // relative yaw, rad
     double roll;   // rotation about local +Y, rad
+    double grade;  // rise per horizontal metre along local +X
 };
 // The low bit selects the +Y rail pair, the next bit selects the +X end.
 Truck truck(double travelled,unsigned corner);

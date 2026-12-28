@@ -5,7 +5,7 @@ import { mkdir } from 'node:fs/promises'
 const base=process.env.BASE || 'http://127.0.0.1:5173'
 const out=process.env.ART || '../artifacts/m0/browser'
 await mkdir(out,{recursive:true})
-const browser=await chromium.launch({channel:'chrome',headless:true})
+const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
 try {
  for(const [tag,query,w,h] of [['gpu','',1440,900],['gl','?backend=gl&quality=low',1280,720],
    ['mobile','?quality=low',393,852]]) {
@@ -31,6 +31,14 @@ try {
   check.ok(Math.abs(masts[1]-bases[4])<1e-5 && Math.abs(masts[4]-leads[1])<1e-5)
   check.ok(Math.abs(leads[4]-bases[1]-133.5)<1e-5)
   check.ok(Math.abs(lawn[3]-lawn[0]-46)<1e-5 && Math.abs(lawn[5]-lawn[2]-59)<1e-5)
+  const span=(key,i)=>ground[key][i+3]-ground[key][i]
+  for(const [key,z] of [['SVAB.cladding',96],['VAB.cladding',82],['SVAB.column',74]]){
+    check.ok(Math.abs(span(key,1)-z)<.0001,key)
+  }
+  check.ok(Math.abs(ground['RAIL.head'][4]+8.6)<.0001)
+  check.ok(Math.abs(ground['SVAB.runway'][4]-ground['SVAB.cladding'][1]-82.17)<.0001)
+  check.ok(Math.abs(ground['SVAB.cladding'][1]+10.025)<.0001)
+  check.ok(Math.abs((ground['VAB.cladding'][3]+ground['VAB.cladding'][0])/2+946.3)<.0001)
   const cm=s.measured.capsule
   check.ok(Math.abs(cm.diameter-3.5)<1e-5&&Math.abs(cm.base-36.7)<1e-5&&Math.abs(cm.top-39.7)<1e-5)
   for(const motor of Object.values(s.measured.motors)){

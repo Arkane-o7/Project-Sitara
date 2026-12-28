@@ -1,6 +1,5 @@
 import * as T from 'three/webgpu'
 import {dot,length,max,min,mix,positionView,screenCoordinate,smoothstep,texture,uniform,uv,vec2,vec3} from 'three/tsl'
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
 import {buildGrove} from './grove'
 import {file} from './platform'
@@ -52,36 +51,20 @@ export async function buildSite(low:boolean,photo:T.Texture) {
   land.receiveShadow=true
   site.add(land)
 
-  // The foreground, lane markings and approach loop are shared authored
-  // geometry (YARD). Keep distant access spurs outside that footprint.
-  const concrete=[-1,1].map(sign=>new T.BoxGeometry(1160,.21,11)
-    .rotateY(sign*Math.PI/4).translate(-487,-8.73,sign*487))
-  const spurs=new T.Mesh(mergeGeometries(concrete),new T.MeshStandardMaterial({color:0x767473,roughness:.86}))
-  spurs.receiveShadow=true
-  site.add(spurs)
-  concrete.forEach(slab=>slab.dispose())
-
+  // Rails, approach paving and apron fixtures come from the shared pad export.
   site.add(crowns)
-  const tmp=new T.Object3D()
   const deck=new T.Group()
   for (const h of [5,24,43]) {
     const lamp=new T.PointLight(0xffcb90,380,21,1.8)
     lamp.position.set(2,h,-7.2)
     deck.add(lamp)
   }
-  const lamps=new T.InstancedMesh(new T.SphereGeometry(.14,6,4),new T.MeshBasicMaterial({color:0xffcd77}),66)
-  for(let i=0;i<lamps.count;i++){
-    tmp.scale.setScalar(1)
-    tmp.position.set(-24-i*7,-4,(i%2?1:-1)*(36+i*7))
-    tmp.updateMatrix()
-    lamps.setMatrixAt(i,tmp.matrix)
-  }
-  site.add(deck,lamps)
+  site.add(deck)
   function light(local:number,range:number,yaw:number) {
     deck.rotation.y=yaw
     spill.value=local
     land.visible=range<18500
-    deck.visible=lamps.visible=spurs.visible=range<5600
+    deck.visible=range<5600
     crowns.visible=range<5100
   }
   return {root:site,light}
