@@ -8,12 +8,14 @@ from pathlib import Path
 import sys
 
 from geometry import Part, FINISH
+from tackle import tackle
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
 from yard_path import (ALIGNMENT, GROUND, BASE, GAUGE, PAIR, OFFSET, WIDTH,
                        HEIGHT, DEPTH, DOOR, ORIGINAL)
 
 FINISH.update({
+    'cable':('43464a',.58,.49), 'rigging':('26867e',.24,.57),
     'limewash':('f5e8cf',.01,.8), 'salmon':('dea4a1',.01,.82),
     'dustpink':('c27983',.015,.76), 'rose':('a75059',.08,.64),
     'leaf':('a7a2a0',.14,.68), 'flute':('87847f',.16,.63),
@@ -345,35 +347,16 @@ def platforms(p):
                 p.box('flood',(u,OFFSET+21.2,h+2.56),(1.41,.22,.217),layer='lamps')
 
 
-def gantry(p):
-    # R06. Use a pair of box beams and a travelling winch frame. Modelled
-    # at the stack station, 37.5 m clear between rail axes.
-    for side in (-1,1):
-        y=OFFSET+side*18.75
-        p.box('crane',(STACK,y,83.31),(9.72,1.24,1.38),layer='bridge')
-        for i in (-3,-1,1,3):
-            u=STACK+i*1.38
-            p.rod('gunmetal',(u,y-.4,82.7),(u,y+.4,82.7),.53,n=16,layer='bridge')
-        u=STACK+side*2.69
-        p.box('saffron',(u,OFFSET,84.24),(1.26,37.5,2.81),layer='bridge')
-        p.box('crane',(u,OFFSET,82.91),(1.47,37.5,.22),layer='bridge')
-        p.box('steel',(u,OFFSET,85.74),(.26,36.95,.19),layer='bridge')
-        p.box('deck',(u+side*1.11,OFFSET,83.11),(1.27,36.66,.16),layer='bridge')
-        fence(p,(u+side*1.69,OFFSET-18.33,83.2),(u+side*1.69,OFFSET+18.33,83.2),
-              'bridge','rail')
-        if p.detail:
-            for j in range(-9,10):
-                p.box('crane',(u+side*.7,OFFSET+1.92*j,84.25),(.2,.081,2.72),layer='bridge')
-    p.box('rail',(STACK,0,86.5),(8.12,12.6,1.14),layer='hoist')
-    for side in (-1,1):
-        v=side*2.4
-        p.rod('steel',(STACK-3.67,v,88.26),(STACK+3.67,v,88.26),1.17,n=24,layer='hoist')
-        for x in (-3.75,3.75):
-            p.rod('crane',(STACK+x-.24,v,88.26),(STACK+x+.24,v,88.26),1.4,n=24,layer='hoist')
-        for i in range(-4,5):
-            if p.detail:
-                u=STACK+i*.66
-                p.rod('alloy',(u,v,88.26),(u+.16,v,88.26),1.206,n=24,layer='hoist')
+def overhead(detail):
+    u,v,w,a=ALIGNMENT.at(0.)
+    def make(key,label,position,angle):
+        x,y,z=position
+        origin=u+cos(a)*x-sin(a)*y,v+sin(a)*x+cos(a)*y,w+z,a+angle
+        return Hall(key,label,detail,origin,['R06','R11','G05','synthetic'])
+    return tackle(make,OFFSET,-BASE,fence)
+
+
+def roof(p):
     for x in range(-30,31,10):
         for z in (91.75,94.62):
             p.box('portal',(x,OFFSET,z),(.3,50.86,.31),layer='roof-frame')
@@ -421,8 +404,8 @@ def works(detail):
     bay=Hall('SVAB','Second assembly hall · reconstructed',detail)
     shell(bay)
     platforms(bay)
-    gantry(bay)
+    roof(bay)
     for s in (-1,1):
         for v in (-1,1):
             bay.box('steel',(STACK+s*9,v*9,-.105),(1.655,1.673,.21),layer='anchor')
-    return [rails(detail),earlier(detail),bay,*front(detail)]
+    return [rails(detail),earlier(detail),bay,*front(detail),*overhead(detail)]

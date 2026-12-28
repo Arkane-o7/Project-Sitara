@@ -2,24 +2,64 @@ import type {Quaternion} from 'three/webgpu'
 import type {Assembly} from './assembly'
 import type {FlightPart,Snapshot} from './pilot'
 
+export const atRest=(id:string)=>!/^(TRUCK|JACK|AXLE|CARRIER|HOIST\.SLING\.)/.test(id)
+
 // Poses arrive in the authored pad frame, metres, before the installation
 // angle on the shared parent. Never animate by integrating a render delta.
 export function groundMotion({objects,parts}:Pick<Assembly,'objects'|'parts'>){
   const rest=new Map<string,ReturnType<typeof remember>>()
+  const crane=new Map<string,ReturnType<typeof remember>>()
   function remember(id:string){
     const object=objects.get(id)!
-    return {object,pivot:object.position.clone(),visible:!/^(TRUCK|JACK|AXLE|CARRIER)/.test(id)}
+    return {object,pivot:object.position.clone(),visible:atRest(id)}
   }
   for(const id of objects.keys()){
-    if(/^(MOUNT$|T0$|HSD|TRUCK|JACK|AXLE|CARRIER$)/.test(id)){
+    if(id.startsWith('HOIST.')){
+      const start=remember(id)
+      crane.set(id,start)
+      start.object.visible=start.visible
+    }else if(/^(MOUNT$|T0$|HSD|TRUCK|JACK|AXLE|CARRIER$)/.test(id)){
       const start=remember(id)
       rest.set(id,start)
       start.object.visible=start.visible
     }
   }
   const plug=objects.get('T0')!
-  let moving=false
+  let moving=false,lastFrame:string|undefined
+  function hoist(y:Snapshot['yard']){
+    const poses=y?.hoist
+    if(lastFrame){
+      crane.get(lastFrame)!.object.visible=false
+      lastFrame=undefined
+      if(!poses){
+        for(const {object,pivot,visible} of crane.values()){
+          object.position.copy(pivot)
+          object.quaternion.identity()
+          object.scale.setScalar(1)
+          object.visible=visible
+        }
+      }
+    }
+    if(!poses){
+      if(y?.segment===1)throw Error('Ground motion requires hoist positions')
+      return
+    }
+    if(poses.length!==6)throw Error('Incomplete hoist')
+    for(const {id,rotation:[w,x,y,z],offset:[e,n,h],stretch} of poses){
+      const base=crane.get(id)
+      if(!base)throw Error('Missing crane part '+id)
+      const {object:o,pivot}=base
+      // Each drum winds about its own axle. Only the falls change length.
+      o.position.set(pivot.x+e,pivot.y+h,pivot.z-n)
+      o.quaternion.set(x,z,-y,w)
+      o.scale.y=stretch
+      o.visible=true
+      if(id.startsWith('HOIST.SLING.'))lastFrame=id
+    }
+    if(!lastFrame)throw Error('Missing lifting frame')
+  }
   function pad(f:Snapshot){
+    hoist(f.yard)
     const poses=f.yard?.poses
     if(poses){
       if(poses.length!==rest.size)throw Error('Incomplete transporter poses')

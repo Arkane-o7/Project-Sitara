@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M2 · Bridge, lifting frames and cable motion
+
+Q02–06, Q09, Q10, Q19, Q24, Q33–37, Q39 and Q40. The isolated pilot checked 880 cable pairs across 55 load states. Both recipe tiers agreed on ten pivots. Fixed the tower collar clearance and the two broad lid sightlines. Web transforms passed 321 forward and reverse cases on the authoring pivots. The G05 beam fit now gives at most 7.03 px residual on four calibration pins. Both old hall meshes obstruct all six trial rays at either fitted camera corner. The old pad has no moving cable geometry. Exports, live players and registered renders remain pending during the hold. [Verification](documentation/m2-hoist.md).
+
 ## 2026-12-28 · M2 · Ground optics and integration geometry
 
 Q02–06, Q09, Q10, Q19, Q24, Q33–37, Q39 and Q40. Repositioned blocked lenses and retested 471 sightlines in each exported tier. The web optics passed 2,355 CPU projections and desktop lens conversion passed. A separate fit of G05 against the real GLB hardware gives 9.26 px median and 21.49 px peak on seven High checks. This is preliminary. No registered render or live player was run during the hold. Browser flow test added, syntax checked only. [Verification](documentation/m2-ground-optics.md).

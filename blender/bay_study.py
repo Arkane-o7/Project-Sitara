@@ -37,6 +37,8 @@ for item in tuple(scene.objects):
     if bogie and name.startswith(movable):
         if not item.parent:
             actors[name]=(item,item.location.copy())
+    elif name.startswith('HOIST.'):
+        item.hide_render=name.startswith('HOIST.SLING.')
     elif name not in ('VAB','SVAB','RAIL') and not name.startswith('HSD'):
         item.hide_render=True
 

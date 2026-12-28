@@ -126,11 +126,36 @@ def solve(root,suffix):
                 residual=fit.tolist(),distances=distances.tolist(),withheld=dict(zip(NAMES,delta.tolist())))
 
 
+def compare_rig(result,fixture):
+    # Pins read from G05 are calibration marks, not withheld measurements.
+    # The upper and lower hardware silhouettes above still determine camera.
+    pins=np.array(json.loads(fixture.read_text())['pins'],float)
+    if pins.shape!=(4,3):raise ValueError('Expected four lifting-eye centres')
+    # Map the positive-Y end to the upper-left pendant in the image.
+    pins=pins[np.lexsort((pins[:,2],-pins[:,1]))]
+    photo=np.array([[1883,355],[1888,148],[2092,428],[2100,223]])
+    for tier,entry in result.items():
+        cam=entry['camera']
+        before=pins.copy()
+        before[:,0]=0.
+        before[:,1]=np.sign(before[:,1])*np.hypot(*pins[:,:2].T)
+        def error(p):
+            uv=project(p+(0.,0.,cam[7]),cam,SIZE)
+            return np.hypot(*(uv-photo).T)
+        old,new=error(before),error(pins)
+        print(tier,'G05 pin errors in px',old.round(2),'to',new.round(2))
+        if not np.isfinite(new).all() or max(new)>8 or not np.all(new<old):
+            raise ValueError('Check pendant geometry against G05')
+        entry['pinErrors']={'axis':old.tolist(),'fitted':new.tolist()}
+
+
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('assets',type=Path)
     p.add_argument('--output',type=Path)
+    p.add_argument('--fixture',type=Path,help='Dimension check from tests/yard_tackle.py')
     args=p.parse_args()
     np.seterr(all='raise',under='ignore')
     result={suffix or 'high':solve(args.assets,suffix) for suffix in ['-low','']}
+    if args.fixture:compare_rig(result,args.fixture)
     if args.output:args.output.write_text(json.dumps(result,indent=2)+'\n')

@@ -37,10 +37,13 @@ inline std::array<YardView,3> groundViews(const Yard& y) {
         const double foot=low[y.index()]+dz,head=high[y.index()]+dz;
         const double x=y.job==Second?3.92:0.;
         const double z=.5*(foot+head);
+        // A broad handling cover would occupy the optical centre when
+        // sighting the top seam. Aim through the wall below the rim.
+        const bool covered=y.job==Liquid || y.job==Upper;
         return {{
             {"Integration",{-25.,18.4,z+8.},{x,0,z-2.},72.},
             {"Interface",{x+1.35,-5.55,foot+3.2},{x,0,foot+(y.job==Upper?2.39:.75)},54.},
-            {"Upper end",{x-7.2,5.1,head+4.9},{x-(y.job==Second?.65:0.),0,head-.5},58.}
+            {"Upper end",{x-7.2,5.1,head+4.9},{x-(y.job==Second?.65:0.),0,head-(covered?2.05:.5)},covered?68.:58.}
         }};
     }
     if (y.job==Doors) return {{

@@ -2,6 +2,7 @@
 #include "session.hpp"
 #include "return_desk.hpp"
 #include "yard_scene.hpp"
+#include "yard_hoist.hpp"
 #include "yard_panel.hpp"
 #include "yard_views.hpp"
 #include "sitara/audio.h"
@@ -929,6 +930,15 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
                 s+='{';j.put("id",key);j.put("offset",offset);j.put("rotation",rotation);s+='}';
             });
             s+=']';
+            if (y.segment()==1) {
+                j.key("hoist");s+='[';
+                YardHoist::place(y,[&](const char* key,Vec3 offset,Quaternion turn,double stretch) {
+                    if(s.back()!='[')s+=',';
+                    s+='{';j.put("id",key);j.put("offset",offset);j.put("rotation",turn);
+                    j.put("stretch",stretch);s+='}';
+                });
+                s+=']';
+            }
         }
         // Limit the history of a newly cold line to the time supported by
         // the simulated loss ledger. No vapour from uncharged tanks.

@@ -17,7 +17,8 @@ export type Yard={
   liftRate:number;adjustable:boolean;feed:number;offset:V3;yaw:number;speed:number;acceleration:number
   distance:number;turnback:number;length:number;direction:number;ram:number;retreat:number;park:number
   trucks:{pivot:V3;swivel:number;roll:number;grade:number}[]
-  views?:YardView[];poses?:YardPose[];ventAge:number;vented:number;delivered:number;flow:number;loss:number
+  views?:YardView[];poses?:YardPose[];hoist?:(YardPose&{stretch:number})[]
+  ventAge:number;vented:number;delivered:number;flow:number;loss:number
 }
 export type StationReport={tick:string;received:string;met:number;altitude:number;velocity:number
   dynamic:number;mass:number;thrust:number;wind:number;flow:number;arm:number;service:number

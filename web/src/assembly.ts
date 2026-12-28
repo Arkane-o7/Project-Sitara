@@ -1,6 +1,7 @@
 import * as T from 'three/webgpu'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { file } from './platform'
+import {atRest} from './ground'
 import type {Habitat,Snapshot} from './pilot'
 
 type Triple = [number,number,number]
@@ -28,8 +29,8 @@ export async function loadAssembly(low:boolean) {
     if(p.id==='CAL') continue
     const item=objects.get(p.id)
     if(!item || item.position.distanceTo(local(p.pivot_enu))>1e-5) throw Error('Invalid pivot '+p.id)
-    // Seated and flight starts have no transporter underneath the vehicle.
-    if(/^(TRUCK|JACK|AXLE|CARRIER)/.test(p.id)) item.visible=false
+    // Entry from a flight start leaves the crane parked inside the hall.
+    if(!atRest(p.id))item.visible=false
     item.traverse(child=>{
       if(child instanceof T.Mesh) {
         child.castShadow=child.receiveShadow=true

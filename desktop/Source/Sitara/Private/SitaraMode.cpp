@@ -410,8 +410,33 @@ void ASitaraMode::Present()
             Mesh->SetWorldLocationAndRotation(Installed(At),Rail*Turn*Joint);
         }
     }
+    const bool Hoisting=Moving && Yard->HasTypedField<EJson::Array>(TEXT("hoist"));
+    FString Fixture;
+    if (Hoisting) {
+        for (const auto& Element:Yard->GetArrayField(TEXT("hoist"))) {
+            const auto Hoist=Element->AsObject();
+            const FString Id=Hoist->GetStringField(TEXT("id"));
+            auto* Mesh=Meshes.FindRef(Id).Get();
+            if (!ensure(Mesh && Pivots.Contains(Id))) continue;
+            if (Id.StartsWith(TEXT("HOIST.SLING."))) Fixture=Id;
+            // Drum axles are part-local. All other rotations are identity.
+            const FVector At=Pivots[Id]+Cm(Vec(Hoist,TEXT("offset")));
+            const FQuat Turn=UnrealRotation(Quat(Hoist,TEXT("rotation")));
+            const double Length=Hoist->GetNumberField(TEXT("stretch"));
+            Mesh->SetVisibility(!Study && !bShowRig);
+            Mesh->SetWorldTransform(FTransform(Rail*Turn,Installed(At),FVector(1.,1.,Length)));
+        }
+    }
     for (auto& Pair:Meshes) {
         const FString& Id=Pair.Key;
+        if (Id.StartsWith(TEXT("HOIST."))) {
+            if (Id.StartsWith(TEXT("HOIST.SLING."))) {
+                if (Id!=Fixture) Pair.Value->SetVisibility(false);
+                continue;
+            }
+            if (Hoisting) continue;
+            if (Id==TEXT("HOIST.FALL")) Pair.Value->SetWorldScale3D(FVector::OneVector);
+        }
         const bool Freight=Id.StartsWith(TEXT("TRUCK")) || Id.StartsWith(TEXT("JACK")) ||
             Id.StartsWith(TEXT("AXLE")) || Id==TEXT("CARRIER");
         if (Moving && (Freight || Id.StartsWith(TEXT("HSD")) || Id==TEXT("MOUNT") || Id==TEXT("T0"))) continue;
