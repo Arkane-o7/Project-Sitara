@@ -44,6 +44,17 @@ def measure(path):
             key=prefix+str(i)
             close(dist(parts[key]['pivot_enu'],(x,y,BASE)),0,key)
         close(bounds(g['JACK'+str(i),'bearing'])[2][1],BASE+BEARING,'ram top')
+        # R04 D1. In G34 P10 the three pivot plates on each side are
+        # near-square. Compare the actual front edges, not their envelopes.
+        truck=f'TRUCK{i}'
+        for side in (-1,1):
+            for along,height,layer in [(-1.93,.97,'rocker'),(1.93,.97,'rocker'),(0.,1.48,'pivot')]:
+                pts=[(a-x-along,c-BASE-height) for a,b,c in g[truck,layer]
+                     if (b-y)*side>(.32 if along else .47)]
+                for sx in (-1,1):
+                    for sz in (-1,1):
+                        err=min((hypot(a-.216*sx,b-.229*sz) for a,b in pts),default=10)
+                        assert err<.044,(truck,side,along,'bearing retainer corner error m',err)
         for j,u in enumerate(PITCH):
             key=f'AXLE{i}{j}'
             centre=x+u,y,BASE+.5

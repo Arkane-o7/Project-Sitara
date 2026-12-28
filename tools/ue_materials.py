@@ -83,17 +83,53 @@ def finish(m):
     u.log('SITARA generated '+m.get_path_name())
 
 
+def bounce_field():
+    name='MPC_Rail'
+    uri=OUT+'/'+name
+    fields=('UpperDiffuse','LowerDiffuse')
+    if assets.does_asset_exist(uri):
+        result=assets.load_asset(uri)
+    else:
+        result=tools.create_asset(name,OUT,u.MaterialParameterCollection,
+                                  u.MaterialParameterCollectionFactoryNew())
+    existing=result.get_editor_property('vector_parameters')
+    if [str(p.get_editor_property('parameter_name')) for p in existing]!=list(fields):
+        settings(result,vector_parameters=[
+            settings(u.CollectionVectorParameter(),parameter_name=f,default_value=u.LinearColor(0.,0.,0.,0.))
+            for f in fields])
+        save(result)
+    return result
+
+
 def paint():
+    field=bounce_field()
     m=graph('M_Hardware')
-    colour=node(m,u.MaterialExpressionVectorParameter,-340,-280,parameter_name='Color',
+    colour=node(m,u.MaterialExpressionVectorParameter,-960,-430,parameter_name='Color',
                 default_value=u.LinearColor(.7,.7,.7,1))
     output(colour,prop.MP_BASE_COLOR)
-    output(node(m,u.MaterialExpressionVectorParameter,-340,-100,parameter_name='LampRadiance',
-                default_value=u.LinearColor(0.,0.,0.,1.)),prop.MP_EMISSIVE_COLOR)
-    for i,(name,default,p) in enumerate([('Roughness',.55,prop.MP_ROUGHNESS),
-                                          ('Metallic',0.,prop.MP_METALLIC)]):
-        output(node(m,u.MaterialExpressionScalarParameter,-340,80+i*180,
-                    parameter_name=name,default_value=default),p)
+    metal=node(m,u.MaterialExpressionScalarParameter,-960,-210,parameter_name='Metallic',default_value=0.)
+    output(metal,prop.MP_METALLIC)
+    output(node(m,u.MaterialExpressionScalarParameter,-330,500,parameter_name='Roughness',
+                default_value=.55),prop.MP_ROUGHNESS)
+    # UE's additional radiance port sums diffuse interreflection with the
+    # separate self-lit component. Direct sources remain in the lit pass.
+    inputs=[('Coating',colour),('Metal',metal),
+            ('Lamp',node(m,u.MaterialExpressionVectorParameter,-960,-80,parameter_name='LampRadiance',
+                         default_value=u.LinearColor(0.,0.,0.,1.))),
+            ('Facing',node(m,u.MaterialExpressionPixelNormalWS,-960,120))]
+    for i,key in enumerate(('UpperDiffuse','LowerDiffuse')):
+        inputs.append((key,node(m,u.MaterialExpressionCollectionParameter,-960,230+150*i,
+                                collection=field,parameter_name=key)))
+    code="""float upper=saturate(0.5+0.5*Facing.z);
+float3 indirect=lerp(LowerDiffuse.rgb,UpperDiffuse.rgb,upper);
+return Lamp.rgb+indirect*Coating.rgb*((1.0-saturate(Metal))/3.14159265);"""
+    shade=node(m,u.MaterialExpressionCustom,-410,60,description='Diffuse yard interreflection and lamps',
+               code=code,output_type=u.CustomMaterialOutputType.CMOT_FLOAT3,
+               inputs=[settings(u.CustomInput(),input_name=k) for k,_ in inputs])
+    for key,source in inputs:
+        if not edit.connect_material_expressions(source,'',shade,key):
+            raise ValueError('Missing yard material input '+key)
+    output(shade,prop.MP_EMISSIVE_COLOR)
     finish(m)
 
 

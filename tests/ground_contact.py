@@ -15,7 +15,7 @@ from yard_scene import add, near, rot
 
 
 def unreal(path):
-    # Stream 2. Decode local positions in cm, with the actual uploaded pivot.
+    # Pad streams 2 and 4. Decode local positions in cm, with the actual uploaded pivot.
     f=memoryview(path.read_bytes())
     offset=0
     def read(fmt):

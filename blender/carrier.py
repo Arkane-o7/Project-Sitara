@@ -6,12 +6,15 @@ research/pad.md for the R01 and R12 comparisons and inferred equipment.
 """
 from math import cos, sin, tau
 
-from geometry import Part
+from geometry import Part, FINISH
 from yard_path import GROUND, BASE, PAIR, GAUGE
 
 SPAN, OUTER, INNER, DIAM, SEAT, STROKE=GROUND['carrier']
 AXLES=(-INNER/2-OUTER,-INNER/2,INNER/2,INNER/2+OUTER)
-EVIDENCE=['R04','R10','R01','R12','synthetic']
+EVIDENCE=['R04','R10','R01','R12','G34','synthetic']
+
+# Coated web and dark face flange. Pigment and roughness estimated.
+FINISH.update({'wheel':('d54d2d',.045,.48),'bearing':('312a30',.34,.51)})
 
 
 def axle(detail,key,x,y):
@@ -30,18 +33,23 @@ def axle(detail,key,x,y):
         # samples of the rotating steel wheel to 0.5 mm High and 1 mm Low.
         ring('head',-half,half,r,layer='tyre',segments=72 if detail else 52)
         ring('steel',-half-.029,-half-.002,r+.012,r+.022)
-        ring('gunmetal',half,half+.014,.41,.383)
-        ring('oxide',half+.014,half+.031,.331,.319)
-        ring('steel',half+.031,half+.06,.199,.153)
-        ring('guard',half+.06,half+.09,.118)
-        # Off-axis witness and the visible fasteners. Remain legible in Low.
-        p.box('chalk',(x+.262,centre+side*(half+.034),z),(.1,.009,.036),layer='web')
-        for k in range(8 if detail else 4):
-            a=k*tau/(8 if detail else 4)
-            u=x+cos(a)*.229
-            w=z+sin(a)*.229
-            p.rod('alloy',(u,centre+side*.11,w),(u,centre+side*.139,w),.025,n=6,layer='web')
-    p.rod('steel',(x,y-.337,z),(x,y+.337,z),.132,n=n,layer='web')
+        # G34 P10. The red web extends nearly to the polished tread. The
+        # dark band is the bearing flange, not a second tyre. Its 12 heads
+        # and the eight smaller cover fasteners follow the R04 D1 view.
+        ring('wheel',half,.102,.492,.483,segments=44 if detail else 28)
+        ring('bearing',.102,.131,.294,.285)
+        ring('wheel',.131,.172,.197,.193)
+        if detail:
+            ring('wheel',.172,.181,.193,.179)
+        for count,rad,foot,top,size,finish in (
+                (12,.247,.131,.154,.024,'steel'),
+                (8,.107,.181,.189,.014,'wheel')):
+            if not detail and count==8:continue
+            for k in range(count):
+                a=k*tau/count
+                u,w=x+cos(a)*rad,z+sin(a)*rad
+                p.rod(finish,(u,centre+side*foot,w),(u,centre+side*top,w),size,n=6,layer='web')
+    p.rod('steel',(x,y-.337,z),(x,y+.337,z),.15,n=n,layer='web')
     return p
 
 
@@ -55,6 +63,28 @@ def plate(p,mat,outline,y,width,layer):
     faces=[tuple(range(n)),tuple(reversed(range(n,2*n)))]
     faces.extend((i,i+n,(i+1)%n+n,(i+1)%n) for i in range(n))
     p.geo(mat,verts,faces,layer)
+
+
+def retainer(p,along,across,height,side,upper,detail):
+    """Square cheek, circular pin and double corner fasteners in R04 D1."""
+    z=BASE+height
+    layer='pivot' if upper else 'rocker'
+    edge=.473 if upper else .2455
+    face=.521 if upper else .388
+    def place(u,v,h):
+        return (along+u,across+side*v,z+h)
+    # Behind the front plate, the lower link moves out from the two
+    # narrow rocker webs. The narrow return clears both wheel lips.
+    p.box('guard',place(0,(edge+face)/2,.019),(.587,face-edge,.531),layer=layer)
+    p.box('bearing',place(0,face+.008,0),(.432,.022,.458),layer=layer)
+    p.rod('gunmetal',place(0,face+.019,0),place(0,face+.039,0),.15,n=24 if detail else 12,layer=layer)
+    if not detail:return
+    for sign in (-1,1):
+        p.box('wheel',place(.318*sign,face+.012,.038),(.039,.066,.601),layer=layer)
+        for end in (-1,1):
+            for u,w in ((.165,.12),(.118,.176)):
+                p.rod('steel',place(u*sign,face+.019,w*end),
+                      place(u*sign,face+.034,w*end),.023,n=6,layer=layer)
 
 
 def truck(detail,i):
@@ -75,6 +105,7 @@ def truck(detail,i):
                 p.box('guard',(mid+u,y0,BASE+.83),(.241,.085,.62),layer='rocker')
                 p.rod('seal',(mid+u,y0-.063,BASE+.5),(mid+u,y0+.063,BASE+.5),
                       .194,n=12,layer='rocker')
+            retainer(p,mid,y,.967,side,False,detail)
             if detail:
                 p.beam('guard',(mid-1.18,y0,BASE+1.339),(mid+1.18,y0,BASE+1.339),
                        .122,.047,layer='rocker')
@@ -101,8 +132,8 @@ def truck(detail,i):
     for w,h,z,mat in ((.92,.46,1.972,'oxide'),(1.31,.101,2.255,'guard')):
         p.box(mat,(x,y,BASE+z),(w,w,h),layer='pivot')
     for side in (-1,1):
-        p.rod('gunmetal',(x,y,BASE+1.56),(x,y+side*.527,BASE+1.56),.201,n=16,layer='pivot')
-        p.rod('alloy',(x,y+side*.527,BASE+1.56),(x,y+side*.548,BASE+1.56),.124,n=12,layer='pivot')
+        p.rod('gunmetal',(x,y,BASE+1.482),(x,y+side*.475,BASE+1.482),.15,n=16,layer='pivot')
+        retainer(p,x,y,1.482,side,True,detail)
     p.rod('steel',(x,y,BASE+2.304),(x,y,BASE+2.362),.49,n=20,layer='pivot')
     jack=Part(f'JACK{i}','Carrier · ram '+str(i+1),origin,EVIDENCE,detail)
     jack.layer='ram'

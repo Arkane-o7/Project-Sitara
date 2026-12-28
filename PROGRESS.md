@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M2–M3 · Transporter surfaces and hall exposure
+
+Q03, Q06, Q10, Q33–36 and Q40. 32 faces and 24 bearing plates checked per tier. G34 P10 pivot now misses by 0.67 px. All twelve Chrome runs and both 96-state Mac drives passed. Mac High sampled wheel clipping fell from 84.9% to zero at the bend. The wheel shape and lighting are playable on the developer builds. No new downloadable build yet. [Verification](documentation/m2-carrier.md#running-gear-and-reflected-light).
+
 ## 2026-12-28 · M3 · First Pad through both players
 
 Q03, Q06, Q10, Q33–36 and Q40. Three new survey poses passed in all 88 camera checks across Mac High/Low, Chrome WebGPU and WebGL2. Corrected solar horizon, position precision and Low shadow reach. Rebuilt and compared seven native streams after fixing the suit test. C56 P9 interior/wall reads 0.26 in Chrome and 0.40 on Mac against roughly 0.36 in the source. The lamp strips still need better contrast on Mac. Development cameras only. [Verification](documentation/m3-first.md#b7--player-registration-and-hall-lighting).

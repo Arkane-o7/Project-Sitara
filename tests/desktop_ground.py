@@ -16,7 +16,7 @@ STEPS=ROOT/'desktop/Source/Sitara/Private/GroundSteps.inl'
 START={'assembly':9,'rollout':10,'loading':11}
 WORK={
     'check':1, 'lift':2, 'delegate':4, 'doors':4, 'manual':5, 'brake':3,
-    'haul':3, 'connect':4, 'take':5, 'trickle':6, 'wait':3, 'restart':3,
+    'haul':3, 'depart':3, 'connect':4, 'take':5, 'trickle':6, 'wait':3, 'restart':3,
     'hold':3, 'resume':3, 'finish':4,
 }
 CLOCK={'pause':(7,0),'continue':(8,0),'accelerate':(9,1000)}
@@ -111,6 +111,8 @@ def audit(rows):
     assert yard('still')['speed']==0 and yard('still')['distance']>yard('brake')['distance']
     assert yard('move')['distance']>yard('still')['distance']
     assert rows['save']==rows['restore']==rows['live']
+    assert 2<yard('rail')['distance']<3
+    assert 100<yard('road-light')['distance']<160<yard('bend-light')['distance']
     assert yard('origin')['step']==1 and yard('first')['step']==1
     assert yard('core')['flow']>0 and yard('conditioning')['flow']==0
     assert yard('trickle')['feed']==.25
@@ -220,6 +222,7 @@ def desktop(ref,library,out,pilot):
         assert d['preparing'] and d['choice']==i and not d['titleError']
     for name,lens in {'booster-side':1,'liquid':0,'crane':1,'clamp':2,'centre':2,
                       'back':2,'rail':1,'origin':0,'replay-snap':2,'live':1,
+                      'door-light':1,'road-light':1,'bend-light':1,
                       'valve-side':1,'valve-detail':2}.items():
         assert actual[name]['lens']==lens,(name,actual[name]['lens'])
     for field in ('lens','pan','tilt','zoom','eye','forward'):

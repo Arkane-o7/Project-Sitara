@@ -1,6 +1,8 @@
 #include "SitaraMode.h"
 #include "sitara/plume.h"
 #include "sitara/hall.h"
+#include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Dom/JsonObject.h"
@@ -8,6 +10,8 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialParameterCollection.h"
+#include "Materials/MaterialParameterCollectionInstance.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "ProceduralMeshComponent.h"
@@ -19,7 +23,11 @@ bool ASitaraMode::LoadLandscape()
     auto* Dome=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SitaraGenerated/M_Planet.M_Planet"));
     auto* Site=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SitaraGenerated/M_Site.M_Site"));
     auto* Shell=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Sphere.Sphere"));
-    if (!Dome || !Site || !Shell) return false;
+    RailField=LoadObject<UMaterialParameterCollection>(nullptr,
+        TEXT("/Game/SitaraGenerated/MPC_Rail.MPC_Rail"));
+    if (!Dome || !Site || !Shell || !RailField ||
+        !RailField->GetVectorParameterByName(TEXT("UpperDiffuse")) ||
+        !RailField->GetVectorParameterByName(TEXT("LowerDiffuse"))) return false;
     // The first scene can precede compilation in a development game. Never
     // show fallback grey or black over the sky while waiting for its shaders.
     Dome->EnsureIsComplete();
@@ -216,6 +224,33 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
         Source->SetActorRotation(Facing);
     };
     const double Interior=LightBay(Eye,Pad);
+    // SVAB diffuse allowance and the open-air ground return use the
+    // projected solid angle of each hemisphere. Two directional sectors
+    // left vertical objects black at some wheel and truss orientations.
+    // This site is in a fixed ENU frame. The up axis is world Z.
+    const double Tower=AtYard()?si_pad_fill(Pad.Size()*.01):1.;
+    const double Track=(InStudy() || bShowRig)?0.:1.-Tower;
+    const double Reflected=double(SI_H_BOUNCE)/SI_H_LUX_PER_UNIT;
+    if (Track>0. || bRailLit) {
+        const double SkyStrength=.28+Air*(.69+.83*Day)+.4;
+        // Meter the exterior against the same diffuse reference used in
+        // the hall. Use the actual aperture rather than a time-dependent
+        // auto-exposure so that a seek produces the identical EV.
+        auto& Meter=Camera->GetCameraComponent()->PostProcessSettings;
+        if (!bRailLit) RailBias=Meter.AutoExposureBias;
+        const double EV=FMath::Log2(FMath::Max(1.,SkyStrength/Reflected));
+        Meter.bOverride_AutoExposureBias=Track>0.;
+        Meter.AutoExposureBias=RailBias-float(Track*(1.-Interior)*Day*EV);
+        const float Energy=float(Track*FMath::Lerp(SkyStrength,Reflected,Interior));
+        const auto Upper=FLinearColor::FromSRGBColor(FColor(188,217,255));
+        const auto Lower=FLinearColor::FromSRGBColor(FColor(122,103,92));
+        auto* Lighting=GetWorld()->GetParameterCollectionInstance(RailField);
+        Lighting->SetVectorParameterValue(TEXT("UpperDiffuse"),
+            Energy*FMath::Lerp(Upper,FLinearColor(1.f,.957f,.89f),float(Interior)));
+        Lighting->SetVectorParameterValue(TEXT("LowerDiffuse"),
+            Energy*FMath::Lerp(Lower,FLinearColor(.84f,.79f,.72f),float(Interior)));
+        bRailLit=Track>0.;
+    }
     if (InStudy()) {
         Light(0,FRotator(-36,35,0),FLinearColor(1,.92f,.81f),2.65f);
         Light(1,FRotator(-18,216,0),FLinearColor(.64f,.81f,1),1.72f);
@@ -237,7 +272,6 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
     // Relative photographic exposure. Separate launch tower floods,
     // downward skylight and reflected earthshine from the direct beam.
     Light(0,(-Sun).Rotation(),FLinearColor(1,.955-.4*Redden,.89-.62*Redden),Visible?5.2f:0.f);
-    const double Tower=AtYard()?si_pad_fill(Pad.Size()*.01):1.;
     Light(1,FRotator(-19,38,0),FLinearColor(1,.734,.494),Local*Tower*(3.42-1.7*Day));
     // Two broad sectors of sky and ground reflection. At dawn the
     // direct solar lamp is still off. Weight the indirect pair toward
@@ -252,14 +286,13 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
     // Normalise the overlap of both broad sectors near the horizon.
     const double Response=1.-.655*FMath::Min(1.,1.6*Dusk);
     // Replace blue sky fill with light scattered by the cream interior.
-    const double Reflected=double(SI_H_BOUNCE)/SI_H_LUX_PER_UNIT;
     const auto Fill=[&](FLinearColor SkyTint,FLinearColor Wall) {
         return SkyTint*(1.f-float(Interior))+Wall*float(Interior);
     };
     Light(2,(-Dome).Rotation(),Fill(FLinearColor(.43,.63,1.),FLinearColor(1.,.957,.89)),
-          FMath::Lerp(Response*(.16+Air*(.55+1.35*Day)+.88*Dusk),Reflected,Interior));
+          (1.-Track)*FMath::Lerp(Response*(.16+Air*(.55+1.35*Day)+.88*Dusk),Reflected,Interior));
     Light(3,(-Bounce).Rotation(),Fill(FLinearColor(.54,.71,1.),FLinearColor(.84,.79,.72)),
-          FMath::Lerp(Response*(.16+.30*Local+Day*.81+.61*Dusk),Reflected*.51,Interior));
+          (1.-Track)*FMath::Lerp(Response*(.16+.30*Local+Day*.81+.61*Dusk),Reflected*.51,Interior));
 }
 
 namespace {

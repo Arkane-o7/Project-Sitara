@@ -9,6 +9,7 @@ class ACameraActor;
 class ADirectionalLight;
 class UMaterialInstanceDynamic;
 class UMaterialInterface;
+class UMaterialParameterCollection;
 class UProceduralMeshComponent;
 class UStaticMeshComponent;
 class UCanvasRenderTarget2D;
@@ -103,6 +104,9 @@ private:
     UPROPERTY() TObjectPtr<UProceduralMeshComponent> Grove;
     UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> Planet;
     UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> SiteSurface;
+    UPROPERTY() TObjectPtr<UMaterialParameterCollection> RailField;
+    bool bRailLit=false;
+    float RailBias=0.f;
     UPROPERTY() TArray<TObjectPtr<ADirectionalLight>> Illumination;
     bool LoadLandscape();
     bool LoadGrove();
