@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Integrated the local browser launchers with the pad work. Web-02 remains the tested download until the rebuilt clients pass their mission checks. [Review](documentation/browser-week.md).
+
 - Return to the checks just before an operation starts. Automatic saves identify the current job and held equipment through the handoff to the pilot. [Review](documentation/m2-checkpoints.md#before-the-equipment-starts).
 
 - Lighting from the reconstructed assembly galleries and roof follows the working bay and opening doors. The warm launch flood no longer reaches the hall during preparation. The entry card identifies the rig and lighting as estimates. [Review](documentation/m2-bay-light.md).
@@ -21,6 +23,9 @@
 - Added the moving ground scene contract, pending stage state and cold-stage effect timing. The earlier command pilot remains the last tested way into ground work. [Review](documentation/m2-carrier.md#moving-the-exported-parts--28-december).
 
 - Ground 3 adds the transporter return, realigns the seated deck and exposes the hydraulic and wheel motion to both players. Earlier saves require their original builds. [Review](documentation/m2-carrier.md).
+
+- Added a [local browser package](documentation/browser-week.md) with standard and low graphics launchers. Explore vehicle keeps the requested WebGL 2 renderer. Returning from the lab can reuse the flight worker when the browser caches the page.
+- Updated the standalone Mac Development build through pad escape and crew recovery.
 
 - Verified the fitted suit harness on the graded route branch in the two representative Unreal settings and both browser backends. [Review](documentation/m2-crew-yard.md#jacket-fit-in-the-graded-route-build).
 

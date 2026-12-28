@@ -1,14 +1,18 @@
-# Handoff · M2 orbital systems
+# Handoff · M2 browser delivery week
 
 Check [storage](STORAGE.md) with `python3 tools/storage.py` before large jobs. Unreal is installed.
 
-Run `python3 tools/desktop.py --packaged` for the Mac systems build. Keep the reference pilots in artifacts/pass/reference-d925. Run `npm --prefix web run preview` and open http://127.0.0.1:4173/flight.html for the WebAssembly rehearsal or / for the lab. See the [README](README.md) for preparation. Rebuild both CMake targets after core changes. Refresh the desktop module, client assets and browser distribution before comparing.
+The owner set a one-week deadline on 28 December 2026, browser first. Follow [the week plan](documentation/browser-week.md). Run `python3 artifacts/package/Sitara-Web-02/serve_web.py --no-open` for the verified rehearsal. Open http://127.0.0.1:4179/flight.html while running. Check for an existing server before starting another. Keep the ZIP and Mac archive as fallbacks. Web-01 drops forced WebGL when entering the lab. Use Web-02.
+
+The package launchers above and below are in the main checkout. Preserve its tested extraction while working in the pad branch. Refresh site data and both pilots together. Check the new grove atlas and stand buffers in the web package, then repeat the extracted launch, lab, abort and return tests. Check controls, crew and camera clearance from the pad through boarding. Keep actual Windows, hardware and remaining roadmap checks open.
+
+Run `python3 tools/desktop.py --packaged --archive artifacts/package/mission-4c7c3b5` for the Mac Development build. Keep the reference pilots in artifacts/pass/reference-d925. Run `npm --prefix web run preview` and open http://127.0.0.1:4173/flight.html for the WebAssembly rehearsal or / for the lab. See the [README](README.md) for preparation. Rebuild both CMake targets after core changes. Refresh the desktop module, client assets and browser distribution before comparing.
 
 ## Now
 
 Check `python3 tools/quiet.py` before automated work and `python3 tools/storage.py` from the main checkout for the full storage picture. Keep jobs muted and offscreen. Keep the current work on `feature/pad-readiness` in the separate .local/crew-loop checkout until the playable changes are verified. As of 16:34 IST the owner is gaming until 20:34 IST, 28 December. Only lightweight text and single-worker checks during the hold. Recheck both copies of tools/quiet.py.
 
-Integrate origin/main ae8968f into the feature branch without disturbing the main checkout. Apply its browser delivery priority and preserve the tested Web-02 package.
+While quiet hours apply, protect local flight recordings across the change of physical model from Web-02 and prepare the new browser package verification. The input name check alone permits stale site, pilot and effects files.
 
 After quiet hours check both storage budgets. BEFORE re-exporting save build/assets/{pad,vehicle}{,-low}.glb and assembly.json to artifacts/verify/before-approach. Export both tiers, rebuild native, Wasm, effects and web data together. Verify measured mesh and source views per [platforms](documentation/m2-platforms.md), [hoist](documentation/m2-hoist.md), [carrier](documentation/m2-carrier.md#moving-the-exported-parts--28-december), [optics](documentation/m2-ground-optics.md) and [lighting](documentation/m2-bay-light.md). Old Low wheels, east fixtures, G05 and missing pivots have failing logs. Repeat P10 and G05 at the same ticks. Keep yard-scene.json separate from yard-optics.json and run tests/ground_contact.py, tools/stack_frame.py and the 159-state sight sweep.
 
@@ -24,4 +28,4 @@ The [escape exterior](research/geometry.md) is rebuilt in both clients. Keep the
 
 Keep the [folded camera and joint sweeps](documentation/m2-arrays.md) in the geometry review. The paired wings are live. The shoulder wrap and CM crown need another calibrated view.
 
-The registered launcher and revised crew were verified on main at 7fdaf6e, with newer suit work through 4c7c3b5 and port 4173. Its standalone Mac archive artifacts/package/focus and reference-d925 predate that work. Keep artifacts/package/isolated and reference-9c for M1 and the other saved reference pilot directories. Radio pilots are in the main checkout build/r-native and build/r-wasm. See [verification](documentation/m2-checkpoints.md#before-the-equipment-starts). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+The registered launcher and revised crew were verified on main at 7fdaf6e, with newer suit work through 4c7c3b5 and port 4173. Its standalone Mac archive artifacts/package/focus and reference-d925 predate that work. Keep artifacts/package/isolated and reference-9c for M1 and the other saved reference pilot directories. Radio pilots are in the main checkout build/r-native and build/r-wasm. See [verification](documentation/browser-week.md). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.

@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M2 · Browser package tools on the ground branch
+
+Q03, Q04, Q24, Q33, Q39 and Q40. Integrated the main checkout at ae8968f into feature/pad-readiness. Both revisions of the progress and change records are retained. The standard and Low launchers, lab renderer selection and page return changes are in this branch. Compared the 51 files of Web-02 with the tested extraction and local bundle in the main checkout. Both agree with the 27,535,494 byte archive. See artifacts/verify/web-02-recheck.log. Single-worker TypeScript, kit, script syntax and the name and size check for 35 staged web inputs passed. The old staging directory passes that last check with stale models. No fresh builds or gameplay runs during quiet hours. [Verification](documentation/browser-week.md).
+
 ## 2026-12-28 · M2 · Return to an equipment decision
 
 Q03, Q04, Q19, Q24, Q33–37, Q39 and Q40. The former Pad label omitted the current job. The pilot now retains the exact command prefix before starting each operation. Verified all 17 releases and eight full restores, plus rejection during replay. The extended 92-observation input run passed both native paths and the web transform checks. Rebuilt player checks are pending. [Verification](documentation/m2-checkpoints.md#before-the-equipment-starts).
@@ -41,6 +45,16 @@ Q02–06, Q09, Q10, Q13, Q19, Q24, Q28, Q34, Q36–37, Q39 and Q40. The core rep
 ## 2026-12-28 · M2 · Pedestal seating and empty return
 
 Q02–04, Q06, Q09, Q10, Q19, Q33–37, Q39 and Q40. Revised the deck datum from the G34 photo fit, gave the fixed channel and mobile pedestal separate meshes and added four working truck poses. The command pilot brakes and withdraws the unloaded transporter. Both cores agree through 441 events and recovery. Both seated builds passed launch and the walk. The final Low Unreal probe and refreshed terrain survey remain open after quiet hours began. [Verification](documentation/m2-carrier.md).
+
+## 2026-12-28 · M2 · Browser delivery week
+
+Q03, Q04, Q09, Q33, Q39 and Q40. Browser first for the owner's seven-day deadline. [Runbook and checks](documentation/browser-week.md). Current playable rehearsal is `artifacts/package/Sitara-Web-02.zip` (27,535,494 bytes). Keep the untested parts of M3–M8 open.
+
+- Cooked `python3 tools/package_game.py --output artifacts/package/mission-4c7c3b5` from 4c7c3b5 and repeated with `--verify-only`. Ran `python3 tools/desktop.py --packaged --archive artifacts/package/mission-4c7c3b5 --offscreen --mute` separately with `--rescue-test` and `--escape-test`. Passed 45 recovery views and the escape check with 41 states, 119 events, all three transfers, replay and report. Inspected rescue-44 and escape-39 in artifacts/package/checks/mission-4c7c3b5/offscreen. Mac Development only.
+- Ran the linked mission and abort commands into artifacts/week-one/flight and escape. Compared native and WASM at tick 5146158, including all events, commands and four fresh restores. The pad exercise also agreed through tick 93714. Logs at artifacts/week-one.log and artifacts/week-one/abort.log.
+- Ran `python3 tools/package_web.py Sitara-Web-02`. Unzipped to artifacts/week-one/unpacked, started the extracted Low launcher with `--no-open` and compared all 51 files to the ZIP and local folder. Verified module and WASM types, duplicate name and port handling, and no directory listing. Web-01 failed the forced WebGL lab assertion. With Web-02, `node test/package.mjs` passed ordinary Chrome startup, lab, Back and boarding on both graphics paths with off-site requests blocked. See artifacts/week-one/start2.
+- Ran web/test/escape.mjs on four layouts and return.mjs on eight with the extracted build. Full WebGPU flight, WebGL 2 entry through receipt, touch recovery, orbit cancellation, report layout and replay passed. Logs in artifacts/week-one/browser-escape.log and return2.log. Captures under escape2 and web2. Inspected the title, lab, pad, escape, parachutes and deck. Kept five 1920×1080 browser captures in Movies/Sitara/2026-12-28-Browser-Flight. Launch in Cinematic with U to hide the HUD at ticks 800, 1300, 3000, 6200 and 17000.
+- Ran `python3 tools/check_kit.py` and `python3 tools/storage.py --include ~/Movies/Sitara`. Counted 83.978 GB including Unreal, 49.62 GB free. No physical phone, entry-level PC, Windows, Linux, alternate browser, Shipping or full Mac continuous run verified here. Pad branch assets await integration.
 
 ## 2026-12-28 · M2 · Fitted recovery suits on the current site
 

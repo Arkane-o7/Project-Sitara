@@ -3,11 +3,17 @@
 
 An independent, single-player spaceflight simulator of India's Gaganyaan programme. **Sitara** is a working title. The desktop and browser labels use `ProjectName` from [DefaultGame.ini](desktop/Config/DefaultGame.ini). The early flight rehearsal runs in Unreal on Mac and locally in a browser using the same C++ flight model.
 
+## Play the browser build
+
+Open **Start Sitara.command** in `artifacts/package/Sitara-Web-02` on this Mac, or run `python3 artifacts/package/Sitara-Web-02/serve_web.py`. While it runs, open [the mission](http://127.0.0.1:4179/flight.html) or [low graphics](http://127.0.0.1:4179/flight.html?quality=low&backend=gl). For a short exercise, select **Choose phase → Pad escape → Start here**, then **N**, **Enter** twice and **N** again. Press **Space** to pause.
+
+The local ZIP needs Python 3.9+ and a browser with WebGL 2. Extract the whole folder first. Generated packages stay out of Git. From a fresh checkout follow [browser preparation](#fly-in-the-browser), then [build and test a package](documentation/browser-week.md). This is a playable rehearsal in development.
+
 ## Fly on Mac
 
 For uninterrupted computer use, `python3 tools/quiet.py --hours 4` defers Sitara launches, benchmarks, heavy builds and asset jobs in the project tools. Run `python3 tools/quiet.py` for status or add `--hours 0` to end early. The timer is local and expires automatically. It does not stop running processes or control other apps.
 
-From this project folder run `python3 tools/desktop.py --packaged` for the local standalone game, or `python3 tools/desktop.py` with the development editor. On the [Earth opening](documentation/m1-title.md), **Enter** begins the Gaganyaan rehearsal, **I** opens the inspector, **V** starts the walk and **Space** stops camera motion. Press **R** here to resume the last recording. During a flight press **U**, then **Home** to suspend it on the title screen. Resume returns to that flight. Use `--steady` to start without title motion, `--size 1680x720` for a wide window or `--pad` to start at the exterior.
+From this project folder run `python3 tools/desktop.py --packaged --archive artifacts/package/mission-4c7c3b5` for the latest local standalone game, or `python3 tools/desktop.py` with the development editor. On the [Earth opening](documentation/m1-title.md), **Enter** begins the Gaganyaan rehearsal, **I** opens the inspector, **V** starts the walk and **Space** stops camera motion. Press **R** here to resume the last recording. During a flight press **U**, then **Home** to suspend it on the title screen. Resume returns to that flight. Use `--steady` to start without title motion, `--size 1680x720` for a wide window or `--pad` to start at the exterior.
 
 To try the [combined recovery build](documentation/m2-crew-yard.md), run `python3 tools/desktop.py --mute`, press **P, 6, Enter** and use **N** to select the recovery team. Both clients now show the [two assembly halls and corrected junction](documentation/m2-bay.md). Run the [ground sequence](documentation/m2-yard.md) with `python3 tests/yard.py --full` after rebuilding the native pilot. [Ground revision 3](documentation/m2-carrier.md) uses model `62b83e90`. The pilot now retracts the four rams and withdraws the transporter before loading. Player controls for those steps are in development. Saves from earlier models require their original builds.
 

@@ -6,7 +6,7 @@ The owner approved the following scope in four interview rounds. Later answers s
 | --- | --- | --- |
 | Q01 | Cinematic, assisted and full simulation play | M1, M3 |
 | Q02 | Photorealistic environments, scale and materials | M1, M6, M8 |
-| Q03 | Desktop first plus browser | M0, M1, M7 |
+| Q03 | Browser first for delivery week, plus native Mac and Windows | M0, M1, M7 |
 | Q04 | Assembly to recovery, skippable phases | M2, M3 |
 | Q05 | Observer, astronaut, director and ground engineer in one world | M1, M3 |
 | Q06 | Maximum credible physics with explicit limits | M0–M4 |
@@ -59,3 +59,7 @@ These are defaults selected to make the project executable. The user did not spe
 ## Future changes
 
 Append a dated decision here when new evidence or explicit direction changes a material choice. Keep open questions in [issues](KNOWN_ISSUES.md).
+
+### 28 December 2026 · Q03
+
+The owner set a maximum of seven days and prioritized the browser while retaining the other platforms. This changes the delivery order from desktop first. Verify the extracted browser build first, including WebGPU, WebGL 2, recovery, abort and restore. Keep native checks and the full release criteria active. See [delivery week](documentation/browser-week.md).
