@@ -1908,6 +1908,24 @@
     "reviewed": "2026-12-27"
   },
   {
+    "id": "P50",
+    "publisher": "Ray and Bretz, NASA NTRS",
+    "title": "Photogrammetric analysis of CPAS main parachutes (2011)",
+    "url": "https://ntrs.nasa.gov/citations/20110011458",
+    "supports": "Use vent axes and separate skirt measurements to distinguish cluster spread from canopy breathing. Pages 7–8 describe time scales and angles for one trial.",
+    "limit": "Orion CPAS test hardware with calibrated cameras. Neither the lens nor its measurements carry over to IADT-02.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "P51",
+    "publisher": "Jing Pei, NASA Langley",
+    "title": "Nonlinear analysis of a two-parachute system undergoing pendulum motion (2019)",
+    "url": "https://ntrs.nasa.gov/citations/20200002651",
+    "supports": "Equations 1–6 distinguish relative wind, angular motion, axial and normal load. Tables 1–2 provide a comparison for canopy air inertia and aerodynamic coefficients.",
+    "limit": "Planar two-main Orion case. Angular response, mass, drag and line length for Gaganyaan remain uncertain.",
+    "reviewed": "2026-12-28"
+  },
+  {
     "id": "G107",
     "publisher": "US Navy, DVIDS",
     "title": "INS Jalashwa from USS Comstock, Bay of Bengal, 8 April 2025",
