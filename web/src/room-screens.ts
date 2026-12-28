@@ -1,0 +1,136 @@
+import * as T from 'three/webgpu'
+import {time,label,stations} from './telemetry'
+import {low} from './platform'
+import type {Snapshot} from './pilot'
+
+const white='#e3eeff',blue='#85cffa',ok='#72e8aa',amber='#ffbe63',red='#ff7964'
+// Twelve cells, each a 4:3 plate. The clocks occupy the last third.
+// A single upload per new receiver packet, local command or clock second.
+export function instruments(){
+  const plate=document.createElement('canvas')
+  const scale=low?.625:1
+  plate.width=1536*scale
+  plate.height=864*scale
+  const ctx=plate.getContext('2d',{alpha:false})!
+  const map=new T.CanvasTexture(plate)
+  map.colorSpace=T.SRGBColorSpace
+  map.anisotropy=low?1:4
+  let key=''
+  let receipt:ReturnType<typeof record>|null=null
+  function record(f:Snapshot){
+    const r=f.range,p=r.packet
+    return {hold:f.hold,veto:r.veto,tick:p?.tick??null,belts:p?.belts??null,link:r.contact,
+      stale:!r.fresh,approved:r.approved,checks:p?.checks??null,met:time(f.met),
+      utc:new Date((f.epoch+f.world)*1000).toISOString().slice(11,19)}
+  }
+  const rect=(x:number,y:number,w:number,h:number,color:string)=>{
+    ctx.fillStyle=color;ctx.fillRect(x,y,w,h)
+  }
+  function ink(t:string,x:number,y:number,size:number,color=white,right=false,max=355){
+    ctx.fillStyle=color
+    ctx.font='600 '+size+'px ui-monospace, Menlo, Consolas, monospace'
+    ctx.textAlign=right?'right':'left'
+    ctx.fillText(t,x,y,max)
+  }
+  function cell(i:number){
+    ctx.setTransform(scale,0,0,scale,384*scale*(i%4),288*scale*Math.floor(i/4))
+    rect(0,0,384,288,'#091426')
+  }
+  function draw(f:Snapshot){
+    const r=f.range,p=r.packet, data=record(f)
+    const sig=[data.tick,data.met,data.utc,r.fresh,r.round,r.approved,r.answered,r.active,r.veto,r.contact,f.hold,f.phase,f.sequence,f.run,f.branch,r.notices[0]?.tick].join('/')
+    if(sig===key)return
+    key=sig
+    receipt=data
+    const age=p?(f.world-Number(p.tick)/20).toFixed(1)+' S':'—'
+    const indication=r.fresh?'RX':p?'STALE':'NO SAMPLE'
+    const tint=r.fresh?ok:amber
+    const show=(value:number,d:number)=>p?value.toFixed(d):'—'
+    const banner=(i:number,title:string)=>{
+      cell(i)
+      rect(0,0,384,50,'#14365d')
+      rect(0,0,6,50,blue)
+      ink(title,19,34,24)
+      ink(indication,368,31,18,tint,true,106)
+      ink(p?'PACKET  '+p.tick:'AWAITING CARRIER',18,271,17,tint)
+      ink(age,366,271,17,tint,true)
+    }
+    const row=(j:number,text:string,value:string,color=white)=>{
+      const y=61+j*36
+      if(j%2===0)rect(12,y,360,33,'#0f2139')
+      ink(text,20,y+24,20,blue,false,175)
+      ink(value,362,y+24,21,color,true,163)
+    }
+    const stage=f.phase==='scrub'?'SCRUBBED':f.hold?'COUNT HELD':r.veto?'NO GO':f.phase==='countdown'?'COUNT RUNNING':
+      f.phase==='pad'?r.cleared?'CLEARED':'PRELAUNCH':r.contact?'TRACKING':'NO CARRIER'
+    const accent=f.hold||r.veto||f.phase==='scrub'?red:r.cleared?ok:amber
+    cell(0)
+    ink('SDSC   /   REHEARSAL',21,38,22,blue)
+    ink(data.met,192+147,121,48,white,true)
+    rect(20,148,344,63,accent)
+    ink(stage,36,190,30,'#151c25',false,310)
+    ink('UTC    '+data.utc,24,256,27)
+    banner(1,'STATION POLL')
+    stations.forEach((name,j)=>{
+      const mask=1<<j
+      const stop=j===1&&r.veto||!!((r.answered&mask)&&!(r.approved&mask))
+      const state=stop?'NO GO':r.active&&!(r.answered&mask)?'POLLING':(r.approved&mask)?'GO':
+        !r.fresh||!p||!(p.checks&mask)?'WAIT':'READY'
+      row(j,name.toUpperCase(),state,stop?red:state==='GO'||state==='READY'?ok:amber)
+    })
+    banner(2,'FLIGHT DATA')
+    row(0,'HEIGHT km',show((p?.altitude??0)/1000,3))
+    row(1,'SPEED m/s',show(p?.velocity??0,1))
+    row(2,'Q kPa',show((p?.dynamic??0)/1000,2))
+    row(3,'THRUST kN',show((p?.thrust??0)/1000,1))
+    row(4,'MASS t',show((p?.mass??0)/1000,2))
+    banner(3,'WIND   m/s')
+    const values=r.plot.map(d=>d[6]*.001)
+    if(values.length){
+      const a=Math.min(...values)-.015,b=Math.max(...values)+.015
+      ink(b.toFixed(2),16,85,16);ink(a.toFixed(2),16,235,16)
+      for(let i=0;i<=4;i++)rect(84,79+37*i,275,1,'#2e4c68')
+      for(let i=0;i<=6;i++)rect(84+i*45,79,1,149,'#2e4c68')
+      ctx.beginPath()
+      const end=r.plot.at(-1)![0]
+      r.plot.forEach((d,i)=>{
+        const x=358-(end-d[0])*274/1200,y=76+150*(b-values[i])/(b-a)
+        if(i===0||d[0]-r.plot[i-1][0]>10)ctx.moveTo(x,y)
+        else ctx.lineTo(x,y)
+      })
+      ctx.lineWidth=3;ctx.strokeStyle=ok;ctx.stroke()
+      ink(show(p?.wind??0,2),356,110,31,white,true)
+    }else ink('ACQUIRING',31,167,26,amber)
+    banner(4,'INTERFACES')
+    row(0,'RESTRAINTS',p?[1,2,4].filter(m=>m&p.belts).length+' / 3':'—')
+    row(1,'COVERS',p?p.sealed?'SEALED':'OPEN':'—')
+    row(2,'ACCESS ARM',p?(p.arm*100).toFixed(0)+'%':'—')
+    row(3,'SERVICES',p?(p.service*100).toFixed(0)+'%':'—')
+    row(4,'CREW',p?p.checked?'READY':'WAIT':'—')
+    banner(5,'PROPULSION')
+    row(0,'MASS kg',show(p?.mass??0,1))
+    row(1,'FLOW kg/s',show(p?.flow??0,1))
+    row(2,'THRUST kN',show((p?.thrust??0)/1000,1))
+    row(3,'REPORT',r.veto?'NO GO':'NO VETO',r.veto?red:blue)
+    row(4,'STATION','SHAR')
+    cell(6)
+    ink('OPTICAL TRACKER',25,61,24,blue)
+    ink('NO VIEW',25,149,42,amber)
+    ink('BELOW LOCAL HORIZON',25,233,20)
+    banner(7,'EVENT LOG')
+    for(const [j,n] of r.notices.slice(0,5).entries()){
+      ink((Number(n.tick)/20).toFixed(1),18,82+j*36,16,blue,false,100)
+      ink(label(n),128,82+j*36,18,white,false,235)
+    }
+    for(let i=8;i<12;i++){
+      cell(i)
+      const clock=i%2===0
+      rect(0,0,384,288,'#070a11')
+      ink(clock?'MISSION TIME':'UT  /  SHAR',18,98,22,blue)
+      ink(clock?data.met:data.utc,367,161,50,clock?red:ok,true,351)
+      ink(clock?stage:indication,18,217,26,clock?accent:tint)
+    }
+    map.needsUpdate=true
+  }
+  return {map,draw,report:()=>receipt}
+}

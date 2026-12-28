@@ -1,4 +1,5 @@
 import './control.css'
+import {roomPanel} from './room-panel'
 import {hint} from './keyboard'
 import {selector as $} from './platform'
 import {label,stations,time} from './telemetry'
@@ -101,12 +102,14 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
   const focus=()=>root.focus({preventScroll:true})
   function resize(){
     if(root.hidden)return
-    cams.receiverAspect=feed.clientWidth/Math.max(1,feed.clientHeight)
+    cams.receiverAspect=root.hasAttribute('data-room')?4/3:feed.clientWidth/Math.max(1,feed.clientHeight)
     world.resize()
   }
+  const room=roomPanel(world,switchRole,focus,resize,notice)
   new ResizeObserver(resize).observe(feed)
   function leave(){
     if(!saved)return
+    room.leave()
     root.hidden=true
     document.body.prepend(canvas)
     hud.append(caption,announce)
@@ -136,6 +139,7 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
     if(f.yard?.live||f.field||!deskRole(f.role)){leave();return false}
     if(!saved)enter()
     if(station!==f.role){station=f.role;confirm=false;graph.reset();focus()}
+    room.sync(f,confirm)
     button('deskRadio').hidden=!f.network.active
     const r=f.range,p=r.packet,dir=station===2
     const pad=f.phase==='pad',count=f.phase==='countdown',held=f.hold,ground=pad||count
@@ -240,6 +244,7 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
       else if(k==='y'&&!f.paused){confirm=false;act('scrub');focus()}
       return k==='escape'||k==='y'
     }
+    if(room.key(k))return true
     if(k==='escape'||k==='k'){switchRole(1);return true}
     if(k==='e'&&f.role===2||k==='d'&&f.role===3){switchRole(f.role===2?3:2);return true}
     if(['z','f','arrowleft','arrowright'].includes(k)){
@@ -268,5 +273,5 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
   }))button(id).onclick=()=>key(k)
   button('deskMenu').onclick=menu
   button('toOther').onclick=()=>key(station===2?'e':'d')
-  return {sync,key,leave,focus,visible:()=>!!saved,parked:()=>saved}
+  return {sync,key,leave,focus,room,visible:()=>!!saved,parked:()=>saved}
 }

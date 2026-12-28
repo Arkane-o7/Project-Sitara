@@ -11,6 +11,8 @@ For [preparation](documentation/m2-prepared.md), choose **Prepare launch → Veh
 
 The local ZIP needs Python 3.9+ and a browser with WebGL 2. Extract the whole folder first. Generated packages stay out of Git. From a fresh checkout follow [browser preparation](#fly-in-the-browser), then [build and test a package](documentation/browser-week.md). This is a playable rehearsal in development.
 
+In the [development mission room](documentation/m3-room.md) at [port 4185](http://127.0.0.1:4185/flight.html), choose **Begin mission**, press **K**, then **B**. Select **Aisle**, look around with the arrow keys or drag and use **U** for a clear view. **B** returns to the desk and **K** to the pilot. The Web-06 archive predates the 3D room.
+
 In the [Web-06 survey](documentation/m3-field.md), choose **Begin mission → Camera → Engineer**, or press **E** before boarding. Walk with **WASD** and look with the arrow keys. Press **F** to log a horizontal distance or advance, choose a point in the lower left for direct travel, or use **C** to return. Point 5 overlooks the empty First Pad trench. For the current Unreal source build run `python3 tools/desktop.py --mute` after building, press **E** and use **1–6** for direct travel. The [Web-05 fallback](http://127.0.0.1:4192/flight.html) and packaged Mac build predate this walk.
 
 ## Fly on Mac

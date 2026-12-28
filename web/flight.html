@@ -239,11 +239,28 @@
   </div>
   <div class="deskAlert">
    <strong id="countState"></strong><span id="instruction" role="status"></span><span id="elapsed"></span>
+   <button id="openRoom" aria-keyshortcuts="B" aria-controls="controlHall" aria-expanded="false">Room <kbd>B</kbd></button>
   </div>
   <div id="deskTabs" role="group" aria-label="Display">
    <button data-pane="readiness">Poll</button><button data-pane="telemetry">Data</button>
    <button data-pane="trend">Plot</button><button data-pane="record">Log</button>
   </div>
+  <section id="controlHall" hidden aria-label="Mission control room">
+   <div id="roomLook" aria-hidden="true"></div>
+   <div id="roomTools">
+    <select id="roomPlace" aria-label="Room viewpoint">
+     <option value="gallery">Gallery</option>
+     <option value="director">Director seat</option>
+     <option value="vehicle">Vehicle seat</option>
+     <option value="aisle">Aisle</option>
+     <option value="wall">Wall screens</option>
+     <option value="front">Front row</option>
+    </select>
+    <button id="roomReset" aria-keyshortcuts="Home">Recenter</button>
+    <span>Drag or use arrows to look · U for a clear view</span>
+   </div>
+   <div id="roomNote">SHAR · Training reconstruction</div>
+  </section>
   <div id="workstation">
    <section id="readiness" aria-label="Readiness">
     <h2><span id="pollTitle">Readiness</span><span id="round"></span></h2>

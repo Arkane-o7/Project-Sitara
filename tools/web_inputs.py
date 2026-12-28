@@ -17,9 +17,9 @@ DATA = ROOT / "build/web-data"
 WASM = {"effects.mjs", "effects.wasm", "mixer.wasm", "pilot.mjs", "pilot.wasm",
         "section.mjs", "section.wasm", "wasm-notices.txt"}
 GLBS = {"rig.glb", "pad.glb", "pad-low.glb", "vehicle.glb", "vehicle-low.glb",
-        "recovery.glb", "recovery-low.glb"}
+        "recovery.glb", "recovery-low.glb", "hall.glb", "hall-low.glb"}
 COPIES = {**{k: ROOT/"build/wasm"/k for k in WASM},
-          **{k: ROOT/"build/assets"/k for k in GLBS | {"assembly.json"}},
+          **{k: ROOT/"build/assets"/k for k in GLBS | {"assembly.json", "hall.json"}},
           "credits.csv": ROOT/"assets/credits.csv",
           "fixture.json": ROOT/"tests/fixtures/circular_orbit.json",
           "reference.json": ROOT/"missions/gaganyaan/reference.json",
@@ -67,8 +67,12 @@ def part_names(path):
 def check_models(folder, stamps):
     assembly = json.loads((folder/"assembly.json").read_text())
     recovery = json.loads((ROOT/"build/assets/recovery.json").read_text())
-    files = {**assembly["files"], **recovery["files"]}
-    require(set(files) == GLBS, 'Both assembly and recovery exports must be complete')
+    hall = json.loads((folder/"hall.json").read_text())
+    room = next((p for p in hall["parts"] if p["id"] == "MCC.Hall"),None)
+    require(room and sum(k.startswith("Station") for k in room["sockets"]) == 38,
+            "Missing mission control stations")
+    files = {**assembly["files"], **recovery["files"], **hall["files"]}
+    require(set(files) == GLBS, 'Assembly, recovery and mission control exports must be complete')
     for name, mark in files.items():
         require(mark == stamps[name], 'Manifest mismatch in '+name)
     parts = {p['id'] for p in assembly['parts']}

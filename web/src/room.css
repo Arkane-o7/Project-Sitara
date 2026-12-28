@@ -1,0 +1,39 @@
+/* The physical room uses the same live station header and actions. */
+#desk #openRoom {white-space:nowrap;border-color:#77a7c5;flex:none}
+#desk .deskAlert{gap:clamp(10px,1.9vw,28px)}
+#desk[data-room] {grid-template-rows:auto auto minmax(192px,1fr) auto;overflow:auto}
+#desk[data-room] #workstation,#desk[data-room] #deskTabs{display:none}
+#controlHall{position:relative;min-width:0;min-height:0;overflow:hidden;background:#151b27}
+#controlHall canvas,#roomLook{display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none}
+#roomLook{cursor:grab;touch-action:none}
+#roomLook:active{cursor:grabbing}
+#roomTools,#roomNote{
+ position:absolute;left:var(--pad);display:flex;align-items:center;gap:7px;
+ color:#e6f3ff;font-size:13px;text-shadow:0 1px 4px #000;max-width:calc(100% - 2 * var(--pad))
+}
+#roomTools{bottom:14px;flex-wrap:wrap}
+#roomNote,#roomTools span{padding:7px 10px;background:#061420d9;border-radius:4px;pointer-events:none}
+#roomNote{top:13px;border-left:3px solid #f5b877;letter-spacing:.06em}
+#desk #roomTools select,#desk #roomTools button{background:#0d2235f2;border:1px solid #81a5bd;color:#eef8ff}
+#desk #roomTools button:hover{background:#22547c}
+#desk #controlHall #caption{position:absolute;right:16px;top:14px;left:auto;bottom:auto;transform:none;background:#091522d4}
+#desk[data-clear]{display:block;overflow:hidden}
+#desk[data-clear] #controlHall{height:100%}
+#desk[data-clear] :is(.deskActions,.deskHead,.deskAlert,#roomTools,#roomNote,#caption){display:none}
+@media(max-width:860px),(max-height:570px){
+ #roomTools span,#desk #controlHall #caption{display:none}
+ #roomTools{bottom:8px}
+ #roomNote{top:8px}
+ #desk .deskAlert{gap:6px}
+}
+@media(max-width:620px),(max-width:860px) and (orientation:portrait){
+ #desk .deskAlert{grid-template-columns:minmax(0,1fr) auto auto;gap:3px 7px}
+ #desk #openRoom{grid-area:1 / 3;min-height:36px;min-width:63px}
+ #elapsed{justify-self:end}
+ #roomNote{font-size:12px}
+}
+@media(max-height:500px){
+ #desk[data-room]{grid-template-rows:auto auto minmax(158px,1fr) auto}
+ #roomTools{bottom:5px}
+ #desk #openRoom{min-height:32px}
+}

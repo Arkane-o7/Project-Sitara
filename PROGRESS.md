@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M3 · Staffed launch room in Chrome
+
+Q03, Q05, Q23, Q30, Q33–36 and Q40. The development player can enter the room from the desk with B. Six layouts passed a real crew-to-station handoff, hold and return. See `artifacts/verify/hall{4,5,8}-room`, `hall6-room-review`, `hall8-wall.log` and `hall10-*.log`. The first documentation attempt lacked the room page. Corrected and checked 48 guarded browser suites plus 40 staged web files. The temporary redundant UAT stage was verified against the preserved Mac app before reclaiming 967,495,620 bytes. Web-06 remains the tested download. [Verification](documentation/m3-room.md).
+
 ## 2026-12-28 · M3 · Web-06 rehearsal
 
 Q03, Q05–06, Q16, Q23, Q30 and Q40. Verified the extracted survey build on 4193, including the default flight, preparation, abort, phase starts, controller inputs, reload and crew transfer. Both copies of the 34,937,809-byte ZIP passed the package check. See `artifacts/verify/{web06,b06}-*.log`, `w6-open.jpg` and `w6-return.jpg`. Consolidated 1,969 more duplicate browser captures with all paths retained. [Verification](documentation/browser-week.md#web-06-from-an-extraction).

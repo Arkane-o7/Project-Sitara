@@ -35,6 +35,7 @@ def run(*args):
     subprocess.run(args,cwd=root,check=True)
 run(sys.executable,"tests/asset.py","build/assets")
 run(sys.executable,"tests/first_mesh.py","build/assets")
+run(sys.executable,"tests/mission_room.py","build/assets")
 run(sys.executable,"tests/launch_boat.py","build/assets")
 run(sys.executable,"tests/chest_fit.py","build/assets")
 run(sys.executable,"tests/well_mesh.py","build/assets")
@@ -48,7 +49,7 @@ weather(public,night,cover)
 # The non-colour pack replaces both intermediate files in the served build.
 (public/"clouds.bin").unlink()
 (public/night.name).unlink(missing_ok=True)
-for path in [day,*(root/"build/assets").glob("*.glb"),root/"build/assets/assembly.json"]:
+for path in [day,*(root/"build/assets").glob("*.glb"),root/"build/assets/assembly.json",root/"build/assets/hall.json"]:
     shutil.copyfile(path,public/path.name)
 shutil.copyfile(root/"assets/credits.csv",public/"credits.csv")
 shutil.copyfile(root/"web/node_modules/three/LICENSE",public/"three-LICENSE.txt")

@@ -373,7 +373,7 @@ async function start(){
     const auto=directed&&!onTitle&&!inspecting&&!desk.visible()
     const prior=world.cameras.mode
     if(observing&&pilot.state.field)plan(pilot.state.field,world.cameras.yaw)
-    world.draw(pilot.state,onTitle,elapsed,inspecting,auto)
+    desk.room.draw(pilot.state,()=>world.draw(pilot.state,onTitle,elapsed,inspecting,auto))
     if(auto && prior!==world.cameras.mode){
       audio.reset()
       refresh()
@@ -382,7 +382,7 @@ async function start(){
     if(!onTitle){
       const receiver=radio.open()?pilot.state.role:0
       if(receiver!==listener){listener=receiver;audio.reset()}
-      audio.send(inspecting||receiver===6?undefined:
+      audio.send(inspecting||receiver===6||desk.room.visible()?undefined:
         world.sound(pilot.state,replay.active?replay.rate:pilot.state.rate,receiver===1))
       if(homeward.open())text('#returnCaption',$('#caption').textContent??'')
       if(guide.open())text('#guideSound',$('#caption').textContent??'')
@@ -592,7 +592,7 @@ async function start(){
       explain('After orbit verification, open Return and recovery with N. Select a landing window, check the prediction and confirm to send the ship. Switch to the recovery team after splashdown. Use ↑ ↓ to select, ← → to adjust and Enter to apply. F6 opens the flight log.')
       explain('After upper stage separation, T opens the radio. Select the next uplink with the arrow keys and request a report with Enter. K switches between ground and crew. Record a reply with Enter. If contact drops, the original sample waits for the next pass. Estimates use a clear horizon and omit future thrust. These are training procedures.')
       explain('Before boarding, use Camera → Engineer or E for the ground survey. Walk with W A S D, turn by dragging or with the arrows. Home faces the nearest target. F logs a range or advances to the next point. Choose any point for fast travel. C returns to the crew. These measurements are estimates from the 3D models.')
-      explain('K switches between your camera and the rehearsal control desk. As director, poll with P and authorize with Enter. Use E for vehicle, N for NO GO and R to review a newer sample. Switch back with D, repeat the poll and use H to release. F holds the graph for the arrow keys. This training station uses an assumed receiver, data delay and wind limit.')
+      explain('K switches between your camera and the rehearsal control desk. B opens the 3D room. Drag or use the arrow keys to look around and Home to center. U hides the controls. As director, poll with P and authorize with Enter. Use E for vehicle, N for NO GO and R to review a newer sample. Switch back with D, repeat the poll and use H to release. F holds the graph for the arrow keys. This training station uses an assumed receiver, data delay and wind limit.')
       explain('Use I for live inspection. Select a stage or press A/D, then 1–5 to change view. W/S moves the plane, X/Y/Z snaps, F flips it and Shift + arrows tilts it. Press Q to choose a layer, G to filter it and I to return. The mission clock keeps its current setting.')
       explain('J looks across the launch table. G cycles three virtual views of the crew bridge, cryogenic arm and ground leads until T+60. The arm sequence, release times and lower cable returns are illustrative. Crew and service arms must both clear before ignition.')
       explain('Choose Cinematic or press P while flying to follow arm movement, the distant ignition and the booster release automatically. C, dragging the scene, or choosing another camera takes manual control. Continuous keeps one shot through the flight.')
@@ -1164,6 +1164,7 @@ async function start(){
     wings:options.has('probe')?world.wings():undefined,
     grids:options.has('probe')?world.grids():undefined,
     audio:options.has('probe')?audio.report():undefined,
+    room:options.has('probe')?desk.room.report():undefined,
     memory:options.has('probe')?world.renderer.info.memory:undefined,
     basis:'ECI metres with north +Z. Render positions are east, up, south relative to the active mass centre.',
     resolution:[canvas.width,canvas.height],cm:world.position('CM'),west:world.position('HS.1'),

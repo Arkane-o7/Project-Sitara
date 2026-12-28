@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a staffed SHAR room, live optical and telemetry displays and six viewpoints in the browser development build. [Review](documentation/m3-room.md).
+
 - Web-06 combines the walkable pads and recorded engineering survey with the tested mission loop. [Review](documentation/browser-week.md#web-06-from-an-extraction).
 
 - Added the two-pad survey to Unreal with a walking plan, saved readings and six direct travel keys. [Review](documentation/m3-field.md#unreal-survey).
