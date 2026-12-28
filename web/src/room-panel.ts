@@ -104,11 +104,18 @@ export function roomPanel(world:World,change:(who:number)=>void,focus:()=>void,
   }
   function sync(f:Snapshot,confirm:boolean){
     paused=f.paused
-    $<HTMLOptionElement>('option[value="comms"]',places).disabled=!f.network.active
+    const complete=f.phase==='recovered'
+    if(complete!==desk.hasAttribute('data-recovered')){
+      desk.toggleAttribute('data-recovered',complete)
+      for(const name of ['director','vehicle','cabin','weather','dynamics'])
+        $<HTMLOptionElement>('option[value="'+name+'"]',places).disabled=complete
+    }
+    $<HTMLOptionElement>('option[value="comms"]',places).disabled=complete||!f.network.active
     $<HTMLOptionElement>('option[value="recovery"]',places).disabled=!f.recovery?.available&&f.role!==7
     chart.disabled=f.role!==7||!f.recovery?.plot||f.range.optical.visible
     $('#roomPan').hidden=!chart.disabled
-    $('#roomSearch').hidden=chart.disabled
+    $('#roomSearch').hidden=chart.disabled||complete
+    $('#roomReview').hidden=chart.disabled||!complete
     if(f.role!==role)seat(f.role)
     else if(chart.disabled&&places.value==='search')seat(f.role)
     role=f.role

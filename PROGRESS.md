@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M3 · Seven desks in both development clients
+
+Q02, Q03, Q05, Q16, Q22–24, Q30, Q33, Q36 and Q40. The Mac editor passed 202 captures on each tier. Browser comparisons of 53 recovery states matched 14,684 numeric readings per tier, plus earlier radio and dynamics pairs. Reviewed the final held fix against the fresh direct fix in both renderers. Restored the last chart shortcut and disabled inapplicable terminal controls. The Mac build, six recovery layouts, room, keyboard, grid, weather and persistence checks passed. [Storage review](STORAGE.md#room-and-earlier-visual-checks) consolidated 2.189 GB of duplicate inactive test images with every path and hash preserved. Windows, hardware controllers, cooked builds and low-end devices remain untested here [Verification](documentation/m3-room.md#night-recovery-comparison).
+
 ## 2026-12-28 · M3 · A received position at the Recovery chair
 
 Q02, Q03, Q05, Q16, Q22–24, Q26, Q30, Q33, Q36 and Q40. Both native and Wasm passed 11 targeted tests plus native boat and locator workflows. In muted Chrome six layouts covered 66 chair states and 16 chart views. Two ran through all three transfers. The other four retained a fixed assignment, held, resumed tracking and handed back to the crew. Two live runs checked measurement age separately from exact same-tick data and measured 240 intervals each. The chart avoids hidden capsule positions and reuses the existing texture. Unreal, packaged builds, physical phones, Windows and low-end hardware are outstanding for this change [Verification](documentation/m3-room.md#search-checks).

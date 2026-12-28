@@ -1,4 +1,5 @@
 #include "ReturnPanel.h"
+#include "LaunchRoom.h"
 #include "DeskReadings.h"
 #include "SitaraMode.h"
 #include "Dom/JsonObject.h"
@@ -44,6 +45,8 @@ bool ASitaraMode::ReturnInput(APlayerController* PC) {
     int Selected=Move(ReturnRow,Choices.Num(),Vertical);
     bool Use=Hit(EKeys::Enter)||Hit(EKeys::Gamepad_FaceButton_Bottom);
     bool Leave=Toggle||Hit(EKeys::Escape)||Hit(EKeys::Gamepad_FaceButton_Right);
+    const bool Watch=int(State->GetNumberField(TEXT("role")))==SI_RECOVERY && !Choices.IsEmpty();
+    bool Chair=Hit(EKeys::B)||Hit(EKeys::Gamepad_FaceButton_Left);
     bool Freeze=Hit(EKeys::SpaceBar)||Hit(EKeys::Gamepad_Special_Right);
     int Speed=Hit(EKeys::One)?1:Hit(EKeys::Two)?10:Hit(EKeys::Three)?1000:0;
     if (Hit(EKeys::Gamepad_RightShoulder)) {
@@ -59,6 +62,7 @@ bool ASitaraMode::ReturnInput(APlayerController* PC) {
             const auto In=[&](FButtonRect Area){return Area.Contains(Grid,X,Y);};
             if (Choices.IsEmpty() && In(FlightReport)) {OpenFlightReport();return true;}
             if (Choices.IsEmpty() && In(FlightReplay)) {OpenReplay();return true;}
+            Chair|=In(RoomKey);
             Leave|=In(Back);
             Freeze|=In(SitaraReturn::Pause);
             if (In(Real)) Speed=1;
@@ -71,6 +75,19 @@ bool ASitaraMode::ReturnInput(APlayerController* PC) {
                 Use=I==ReturnRow || Choices[I]->AsObject()->GetNumberField(TEXT("step"))==0;
             }
         }
+    }
+    if (Watch && Chair) {
+        if (OpenRoom()) {
+            bRoom=bShowHud=true;
+            bReturnDesk=false;
+            bDirected=bInCabin=false;
+            ReturnConfirm=ReturnDial=-1;
+            RecoveryOrder.Reset();
+            Room->Focus(10);
+            SetReplayMouse(false);
+            Feedback.Reset();
+        }
+        return true;
     }
     if (Leave) {
         bReturnDesk=false;
@@ -221,7 +238,8 @@ void ASitaraHUD::DrawReturn(ASitaraMode& Mode) {
     Key(Fast,TEXT("10x"),Requested==10);
     Key(Coast,TEXT("1000x"),Requested==1000);
     Bar(804,0,348,624,Ink);
-    Label(822,27,171,TEXT("ACTIONS"),Dim,1.13);
+    if (Ship) Key(RoomKey,TEXT("B    Control room"));
+    else Label(822,27,171,TEXT("ACTIONS"),Dim,1.13);
     Key(Back,TEXT("N    Close"));
     const int Selected=Move(Mode.ReturnRow,Choices.Num(),0);
     for (int I=0;I<Choices.Num();++I) {

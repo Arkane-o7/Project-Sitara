@@ -9,7 +9,7 @@ out=Path(sys.argv[2])
 log=(out/'probe.log').read_text(errors='replace')
 assert 'SITARA room complete' in log and ': Error:' not in log
 assert 'SITARA room desks=38 chairs=76 operators=41 tracker=' in log
-shots=[json.loads((out/f'room-{i:02}.json').read_text()) for i in range(149)]
+shots=[json.loads((out/f'room-{i:02}.json').read_text()) for i in range(202)]
 by={r['label']:r for r in shots}
 assert len(by)==len(shots)
 for row in shots:
@@ -154,5 +154,42 @@ assert net('received')['report']['tick']=='205880' and net('received')['report']
 assert net('received')['report']['station']==1 and net('received')['completed']==1
 assert abs(chair('received')['replyPa']-chair('send')['state']['habitat']['airPa'])<1e-6
 assert not chair('exit')['room'] and not chair('exit')['radio'] and chair('exit')['state']['role']==1
-print('149 captures, radio loss, delayed crew delivery, dynamics, weather, storm hold, cabin displays, dual veto, delayed crew reply, poll, hold, pause, launch, loss and fresh reception',
+def boat(key):return by['sea-'+key]
+def ship(key):return boat(key)['state']['recovery']
+for row in shots[149:]:
+    if row['room'] not in ('Recovery','Search plot'):continue
+    s=row['state']
+    r=s['recovery']
+    assert s['role']==7 and not row['returnDesk'] and not row['optical'],row['label']
+    assert row['fixEpoch']==r['best']['epoch'] and row['fixSource']==r['best']['source']
+    assert abs(row['searchRadius']-r['best']['uncertainty'])<1e-6
+    assert row['approachTick']==r['approach']['tick']
+    assert abs(row['seaLevel']-r['approach']['level'])<1e-6
+    assert row['onShip']==bin(r['egress']['received'] if r['egress'] else 0).count('1')
+    assert row['plotHeld']==r['plot']['held'] and row['step']==r['plot']['step']
+    gap=r['plot']['boatToFix']
+    assert abs(row['boatToFix']-(-1 if gap is None else gap))<1e-6
+for key in ('desk','team','helm','log'):
+    assert boat(key)['returnDesk'] and not boat(key)['room'],key
+for key in ('seat','fixed-view','return','back','buoy','received'):
+    assert boat(key)['room']=='Recovery',key
+for key in ('estimate','flash','transit','radio','approach','swimmer','archive'):
+    assert boat(key)['room']=='Search plot',key
+assert boat('start')['state']['tick']=='5106283'
+assert boat('team')['state']['role']==7 and boat('director')['state']['role']==2
+assert ship('estimate')['best']['source']=='prediction'
+assert ship('flash')['best']['source']=='flash' and ship('transit')['radio'] is None
+assert ship('radio')['radio']['received']=='5106351' and ship('radio')['radio']['epoch']=='5106342'
+assert boat('pause')['state']['paused'] and boat('pause')['state']['sequence']==boat('blocked')['state']['sequence']
+assert boat('fixed-choice')['orderName']=='Go to fixed point'
+assert boat('follow-choice')['orderName']=='Launch and follow' and ship('launch')['boat']['order']=='follow'
+assert ship('approach')['best']['source']=='direct'
+for key in ('launch','swimmer','tow','transfer','haul','latch','gate','pump','balance','open','first','second','third'):
+    i=shots.index(boat(key))
+    assert shots[i]['state']['sequence']==shots[i-1]['state']['sequence']+1,key
+for key,mask in [('first',0),('one',2),('two',3),('received',7)]:
+    assert ship(key)['egress']['received']==mask,key
+assert boat('log')['state']['phase']=='recovered'
+assert boat('log')['state']['returnDesk']['title']=='Crew recovered'
+print('202 captures, night search, tow, well deck and all three transfers, radio loss, delayed crew delivery, dynamics, weather, storm hold, cabin displays, dual veto, delayed crew reply, poll, hold, pause, launch, loss and fresh reception',
       by['out']['sample'],by['reacquire']['sample'])

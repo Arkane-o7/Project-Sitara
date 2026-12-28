@@ -1,4 +1,5 @@
 #include "LaunchRoom.h"
+#include "RecoveryWatch.h"
 #include "ControlReadout.h"
 #include "SitaraMode.h"
 #include "Camera/CameraActor.h"
@@ -93,7 +94,7 @@ void FSitaraRoom::Focus(int32 View) {
     Seat=View;
     Pan=Elevation=0.;
     Zoom=1.;
-    Gallery->SetVisibility(Seat!=10);
+    Gallery->SetVisibility(Seat!=11);
 }
 
 bool ASitaraMode::OpenRoom() {
@@ -122,14 +123,15 @@ bool ASitaraMode::InRoom() const {
 
 FString ASitaraMode::RoomLabel() const {
     const TCHAR* Names[]={TEXT("Gallery"),TEXT("Aisle"),TEXT("Director"),TEXT("Vehicle"),TEXT("Wall"),
-                          TEXT("Front"),TEXT("Crew systems"),TEXT("Weather"),TEXT("Dynamics"),TEXT("Communications"),TEXT("Reference")};
+                          TEXT("Front"),TEXT("Crew systems"),TEXT("Weather"),TEXT("Dynamics"),TEXT("Communications"),
+                          TEXT("Recovery"),TEXT("Reference"),TEXT("Search plot")};
     return InRoom()?FString(Names[Room->Seat]):FString();
 }
 
 void ASitaraMode::RoomInput(APlayerController* PC,float Seconds) {
     const auto Hit=[PC](FKey Key){return PC->WasInputKeyJustPressed(Key);};
-    if (Hit(EKeys::L) || Hit(EKeys::Gamepad_DPad_Right)) Room->Focus((Room->Seat+1)%10);
-    if (Hit(EKeys::J) || Hit(EKeys::Gamepad_DPad_Left)) Room->Focus((Room->Seat+9)%10);
+    if (Hit(EKeys::L) || Hit(EKeys::Gamepad_DPad_Right)) Room->Focus((Room->Seat+1)%11);
+    if (Hit(EKeys::J) || Hit(EKeys::Gamepad_DPad_Left)) Room->Focus((Room->Seat+10)%11);
     if (Hit(EKeys::Home)) Room->Focus(Room->Seat);
     if (Hit(EKeys::MouseScrollUp) || Hit(EKeys::Equals) || Hit(EKeys::Gamepad_DPad_Up))
         Room->Zoom=FMath::Min(3.,Room->Zoom*1.12);
@@ -155,14 +157,17 @@ void FSitaraRoom::Frame(double Aspect,FVector& Eye,FVector& Aim,FVector& Horizon
     FVector Here(-1764.,-18.,448.),There(-540.,0.,199.);
     double Vertical=53.;
     if (Seat==1) { Here=FVector(-1371,-442,162);There=FVector(-1130,40,126);Vertical=55.; }
-    if (Seat==2 || Seat==3 || Seat==6 || Seat==7 || Seat==8 || Seat==9) {
-        const int32 Chair=Seat==2?65:Seat==6?24:Seat==7?28:Seat==8?30:Seat==9?32:26;
+    if (Seat==2 || Seat==3 || Seat==6 || Seat==7 || Seat==8 || Seat==9 || Seat==10 || Seat==12) {
+        const int32 Chair=Seat==2?65:Seat==6?24:Seat==7?28:Seat==8?30:Seat==9?32:(Seat==10 || Seat==12)?35:26;
         const FVector P=Chairs[Chair];
         Here=P+FVector(9.9,0,123.8);
-        There=P+FVector(125,Seat==2?-14:14,123);
+        There=P+FVector(125,Chair%2?-14:14,123);
         Vertical=64.;
-        if (Aspect<1.16) {
-            There=Desks[Chair/2]+Points.FindChecked(TEXT("MCC.Console.Left"));
+        if (Seat==12) {
+            There=Desks[Chair/2]+Points.FindChecked(TEXT("MCC.Console.TV"));
+            Vertical=2.*FMath::RadiansToDegrees(FMath::Atan(FMath::Max(32./Aspect,32.)/FVector::Dist(Here,There)));
+        } else if (Aspect<1.16) {
+            There=Desks[Chair/2]+Points.FindChecked(Seat==10?TEXT("MCC.Console.Right"):TEXT("MCC.Console.Left"));
             Vertical=FMath::Max(62.,2.*FMath::RadiansToDegrees(FMath::Atan(31.8/FVector::Dist2D(Here,There)/Aspect)));
         }
     }
@@ -171,7 +176,7 @@ void FSitaraRoom::Frame(double Aspect,FVector& Eye,FVector& Aim,FVector& Horizon
     FQuat Orientation=(There-Here).Rotation().Quaternion()*FRotator(0,Pan,0).Quaternion()*
         FRotator(Elevation,0,0).Quaternion();
     double Half=FMath::Tan(FMath::DegreesToRadians(Vertical*.5))*Aspect/Zoom;
-    if (Seat==10) {
+    if (Seat==11) {
         // Test-only G49 camera. Centre-crop a wider framebuffer for comparison.
         Here=FVector(-2259.059,-8.982,855.705);
         Orientation=FRotator(FMath::RadiansToDegrees(-.29286),FMath::RadiansToDegrees(.03389),
@@ -224,7 +229,14 @@ void ASitaraMode::RoomCamera(FVector& Eye,FVector& Aim,FVector& Horizon,double& 
         *Net->GetStringField(TEXT("stage")),*RadioStamp(TEXT("latest")),*RadioStamp(TEXT("report")),
         int(Net->GetNumberField(TEXT("station"))),int(Net->GetNumberField(TEXT("missed"))),
         Net->GetBoolField(TEXT("active")),Net->GetBoolField(TEXT("fresh")),int(Net->GetNumberField(TEXT("route"))));
-    const auto Status=RadioKey+TrackStamp+(Track->GetBoolField(TEXT("fresh"))?TEXT("+"):TEXT("-"))+FString::Printf(TEXT("%s/%d/%d/%d/%d/%d/%d/%d/%d/%d/%d/%d/%d/%s/%s/%s"),
+    const SitaraControl::FRecoveryWatch Search(State);
+    const int32 Role=int32(State->GetNumberField(TEXT("role")));
+    if (Room->Seat==12 && (Picture || !Search.Chart || Role!=SI_RECOVERY)) Room->Focus(10);
+    if (Role==SI_RECOVERY) {
+        const auto Order=Search.Selected(RecoveryOrder);
+        RecoveryOrder=Order?Order->GetStringField(TEXT("label")):FString();
+    }
+    const auto Status=FString::FromInt(Role)+TEXT("/")+Search.Signature()+RadioKey+TrackStamp+(Track->GetBoolField(TEXT("fresh"))?TEXT("+"):TEXT("-"))+FString::Printf(TEXT("%s/%d/%d/%d/%d/%d/%d/%d/%d/%d/%d/%d/%d/%s/%s/%s"),
         *Packet,int(Time),int(State->GetNumberField(TEXT("sequence"))),int(State->GetNumberField(TEXT("branch"))),
         int(Range->GetNumberField(TEXT("approved"))),int(Range->GetNumberField(TEXT("answered"))),
         Range->GetBoolField(TEXT("active")),Range->GetBoolField(TEXT("fresh")),Link,

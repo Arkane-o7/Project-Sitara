@@ -58,3 +58,9 @@ On 28 December 2026 UTC the launcher's completed jobs had left 1,346 redundant n
 ### Repeat room captures
 
 On 28 December the editor completed the 58-position room tour at High 1312×738 and Low 1120×630. The launcher now checks both completion logs, the UE 5.9 command, quality, resolution, contiguous JSON and matching PNG dimensions before applying the warm estimate to this suite. At least 58 previous observations are required. The estimate uses the **new** frame count. Each 84-frame pass at those sizes allows 3.897 GB or 3.677 GB including two copies, headers, snapshots and 3 GB headroom. Recheck the reported forecast before starting. A new `--proof-label` saves separate evidence within the original directory. A cold run, build, materials and packages retain their separate allowances. The label does not permit an existing proof directory to be overwritten.
+
+### Room and earlier visual checks
+
+28 December 2026 UTC. A further 6,459 inactive PNGs from completed reviews shared 2,188,607,121 bytes of identical content. An additional hard link preserves every review path. The audit compared full bytes, SHA-256, permissions, owner, group and extended attributes, checked for open handles, excluded active output folders and checked every path after replacement. Files with different data were left alone. The test checkout's ignored `artifacts/verify/paired-views-identical-20261228.tsv` retains both names, digest, size, time and original inode. Keep these review directories immutable. Use a new proof label or a fresh output path on reruns. The outer footprint fell from 94.031 GB to 91.851 GB and free space rose to 53.64 GB.
+
+The 202-position room proof forecasts 5.158 GB for warm High 1312 × 738 and 4.627 GB for Low 1120 × 630, run separately. Round up to 5.2 and 4.7 GB respectively. Use the current launcher for the exact frame count. Keep the general and cold allowances above for other paths.

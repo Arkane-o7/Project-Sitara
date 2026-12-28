@@ -204,7 +204,9 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
       stationShortcuts(job)
     }
     if(job.value!==String(station))job.value=String(station)
-    job.disabled=f.paused||confirm||f.phase==='recovered'
+    const complete=f.phase==='recovered'
+    job.disabled=f.paused||confirm||complete
+    span.disabled=button('deskPause').disabled=complete
     room.sync(f,confirm)
     const recovery=watch.sync(f)
     const comms=station===6?contact(f):null
@@ -380,6 +382,7 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
       if(k==='k'){switchRole(2);return true}
       return false
     }
+    if(f.role===7&&f.phase==='recovered'){room.key(k);return true}
     if(k===' '){act(f.paused?'resume':'pause');return true}
     if(confirm){
       if(k==='escape'){confirm=false;sync(f);focus()}
@@ -387,7 +390,6 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
       return k==='escape'||k==='y'
     }
     if(room.key(k))return true
-    if(f.role===7&&f.phase==='recovered')return true
     if(k==='k'&&f.role===6){radio.answer();return true}
     if(k==='escape'||k==='k'){switchRole(1);return true}
     const duty=k==='y'&&f.recovery?.available?7:k==='g'?10:k==='w'?9:k==='c'?8:k==='e'?3:k==='d'?2:0

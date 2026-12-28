@@ -35,6 +35,10 @@ struct FSitaraRoom {
     int32 Captures=0,Updates=0;
     FString Signature,Packet,Mission,UTC,TrackTick;
     FString NetStage,NetTick,ReplyTick,NetAge,ReplyAge;
+    FString FixEpoch,FixSource,ApproachTick;
+    double SearchRadius=-1.,SeaLevel=0.,BoatToFix=-1.,PlotStep=0.;
+    int32 OnShip=0;
+    bool bPlotHeld=false;
     int32 Receiver=0;
     double ReplyPa=-1.;
     double Deviation{};

@@ -91,6 +91,7 @@ public:
     int32 GuideRow=0, GuideAxis=1;
     bool bRadio=false;
     int32 RadioRoute=0;
+    FString RecoveryOrder;
     bool bSystems=false, bBreakerGuard=false;
     int32 CircuitRow=0;
     int32 SelectedCircuit() const;

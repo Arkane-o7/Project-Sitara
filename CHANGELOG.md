@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The Mac editor adds the Recovery chair, a live search plot, orders at sea and separate crew transfers. Both clients retain the final chart and log after completing the recovery [Review](documentation/m3-room.md#night-recovery-comparison).
+
 - The development browser has seven ground duties. Use the Recovery chair to compare a search prediction with delayed observations, launch a boat, haul the capsule aboard and assist the three crew in turn [Review](documentation/m3-room.md#search-checks).
 
 - Run the Communications exchange in Unreal. Keep old digits from blending into live room monitors, show radio ages to hundredths and restore 1, 2 and 3 in the browser flight view. [Review](documentation/m3-room.md#matched-exchange).

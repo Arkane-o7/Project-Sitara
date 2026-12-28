@@ -1,4 +1,5 @@
 #include "LaunchRoom.h"
+#include "RecoveryWatch.h"
 #include "SitaraMode.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
@@ -169,6 +170,59 @@ void ASitaraMode::ExerciseRoom() {
         {TEXT("radio-fresh"),EKeys::B,239630},
         {TEXT("radio-summary"),EKeys::B,239630},
         {TEXT("radio-exit"),EKeys::Escape,239630},
+        {TEXT("sea-start"),EKeys::Invalid,5106283},
+        {TEXT("sea-desk"),EKeys::N,5106283},
+        {TEXT("sea-option"),EKeys::Up,5106283},
+        {TEXT("sea-team"),EKeys::Enter,5106283},
+        {TEXT("sea-seat"),EKeys::B,5106283},
+        {TEXT("sea-estimate"),EKeys::A,5106283},
+        {TEXT("sea-flash"),EKeys::Invalid,5106342},
+        {TEXT("sea-transit"),EKeys::Invalid,5106350},
+        {TEXT("sea-radio"),EKeys::Invalid,5106351},
+        {TEXT("sea-fixed-view"),EKeys::A,5106351},
+        {TEXT("sea-director"),EKeys::D,5106351},
+        {TEXT("sea-return"),EKeys::Y,5106762},
+        {TEXT("sea-pause"),EKeys::SpaceBar,5106762},
+        {TEXT("sea-blocked"),EKeys::Enter,5106762},
+        {TEXT("sea-resume"),EKeys::SpaceBar,5106762},
+        {TEXT("sea-fixed-choice"),EKeys::Q,5106762},
+        {TEXT("sea-follow-choice"),EKeys::Q,5106762},
+        {TEXT("sea-launch"),EKeys::Enter,5106762},
+        {TEXT("sea-helm"),EKeys::B,5106762},
+        {TEXT("sea-back"),EKeys::B,5106762},
+        {TEXT("sea-approach"),EKeys::A,5110348},
+        {TEXT("sea-swimmer"),EKeys::Enter,5110348},
+        {TEXT("sea-buoy"),EKeys::A,5111001},
+        {TEXT("sea-tow"),EKeys::Enter,5111001},
+        {TEXT("sea-stern"),EKeys::Invalid,5136220},
+        {TEXT("sea-transfer"),EKeys::Enter,5136220},
+        {TEXT("sea-ready"),EKeys::Invalid,5136435},
+        {TEXT("sea-haul"),EKeys::Enter,5136435},
+        {TEXT("sea-aligned"),EKeys::Invalid,5139417},
+        {TEXT("sea-ease"),EKeys::Q,5139417},
+        {TEXT("sea-latch-choice"),EKeys::Q,5139417},
+        {TEXT("sea-latch"),EKeys::Enter,5139417},
+        {TEXT("sea-gate"),EKeys::Enter,5139417},
+        {TEXT("sea-closed"),EKeys::Invalid,5139777},
+        {TEXT("sea-pump"),EKeys::Enter,5139777},
+        {TEXT("sea-dry"),EKeys::Invalid,5144522},
+        {TEXT("sea-balance"),EKeys::Enter,5144522},
+        {TEXT("sea-pressure"),EKeys::Invalid,5144618},
+        {TEXT("sea-open"),EKeys::Enter,5144618},
+        {TEXT("sea-hatch"),EKeys::Invalid,5144658},
+        {TEXT("sea-centre"),EKeys::Q,5144658},
+        {TEXT("sea-first"),EKeys::Enter,5144658},
+        {TEXT("sea-one"),EKeys::Invalid,5145158},
+        {TEXT("sea-right"),EKeys::Q,5145158},
+        {TEXT("sea-left"),EKeys::Q,5145158},
+        {TEXT("sea-second"),EKeys::Enter,5145158},
+        {TEXT("sea-two"),EKeys::Invalid,5145658},
+        {TEXT("sea-next"),EKeys::Q,5145658},
+        {TEXT("sea-final"),EKeys::Q,5145658},
+        {TEXT("sea-third"),EKeys::Enter,5145658},
+        {TEXT("sea-received"),EKeys::Invalid,5146158},
+        {TEXT("sea-archive"),EKeys::A,5146158},
+        {TEXT("sea-log"),EKeys::B,5146158},
     };
     constexpr int32 Frames=16;
     const int32 I=ProbeFrame/Frames,K=ProbeFrame%Frames;
@@ -190,6 +244,17 @@ void ASitaraMode::ExerciseRoom() {
         FString Failure;
         if (!FreshMission(Failure)) {Fail();return;}
     }
+    if (K==0 && FCString::Strcmp(Sample.Name,TEXT("sea-start"))==0) {
+        // Use the same program as Choose phase. Only the offscreen test
+        // runs it synchronously. No initial vessel or observation injection.
+        si_loader* Job=nullptr;
+        if (si_prepare_start(SI_START_WATER,&Job)!=SI_OK) {Fail();return;}
+        const int Code=si_load_work(Job,si_load_target(Job));
+        si_session* Ready=Code==SI_OK?si_load_take(Job):nullptr;
+        si_load_close(Job);
+        if (!Ready) {Fail();return;}
+        ReplaceFlight(Ready);
+    }
     const int32 Lift=Sample.Key==EKeys::Right?6:3;
     if (Sample.Key.IsValid() && (K==2 || K==Lift)) {
         const auto Device=IPlatformInputDeviceMapper::Get().GetDefaultInputDevice();
@@ -197,7 +262,7 @@ void ASitaraMode::ExerciseRoom() {
             K==2?IE_Pressed:IE_Released,FPlatformTime::Cycles64()));
     }
     Input(.05);
-    if (I==4 && K==3 && InRoom()) Room->Focus(10);
+    if (I==4 && K==3 && InRoom()) Room->Focus(11);
     if (I==5 && K==1 && InRoom()) Room->Focus(0);
     if (K==8) {
         // Integrate the whole interval. For reacquisition, stop at the first
@@ -231,6 +296,7 @@ void ASitaraMode::ExerciseRoom() {
         Out->SetBoolField(TEXT("inSeat"),bInCabin);
         Out->SetStringField(TEXT("room"),RoomLabel());
         Out->SetBoolField(TEXT("radio"),bRadio);
+        Out->SetBoolField(TEXT("returnDesk"),bReturnDesk);
         Out->SetNumberField(TEXT("route"),RadioRoute);
         Out->SetNumberField(TEXT("fov"),Camera->GetCameraComponent()->FieldOfView);
         if (InRoom()) {
@@ -251,6 +317,20 @@ void ASitaraMode::ExerciseRoom() {
             Out->SetNumberField(TEXT("replyPa"),Room->ReplyPa);
             Out->SetStringField(TEXT("netAge"),Room->NetAge);
             Out->SetStringField(TEXT("replyAge"),Room->ReplyAge);
+            if (int(State->GetNumberField(TEXT("role")))==SI_RECOVERY) {
+                const auto Order=SitaraControl::FRecoveryWatch(State).Selected(RecoveryOrder);
+                Out->SetStringField(TEXT("orderName"),RecoveryOrder);
+                Out->SetBoolField(TEXT("orderReady"),Order && Order->GetBoolField(TEXT("enabled")));
+                Out->SetStringField(TEXT("fixSource"),Room->FixSource);
+                Out->SetStringField(TEXT("fixEpoch"),Room->FixEpoch);
+                Out->SetNumberField(TEXT("searchRadius"),Room->SearchRadius);
+                Out->SetStringField(TEXT("approachTick"),Room->ApproachTick);
+                Out->SetNumberField(TEXT("seaLevel"),Room->SeaLevel);
+                Out->SetNumberField(TEXT("onShip"),Room->OnShip);
+                Out->SetBoolField(TEXT("plotHeld"),Room->bPlotHeld);
+                Out->SetNumberField(TEXT("step"),Room->PlotStep);
+                Out->SetNumberField(TEXT("boatToFix"),Room->BoatToFix);
+            }
             Out->SetNumberField(TEXT("feed"),Room->Captures);
             Out->SetNumberField(TEXT("lens"),Room->Lens->FOVAngle);
             Out->SetStringField(TEXT("sample"),Room->Packet);

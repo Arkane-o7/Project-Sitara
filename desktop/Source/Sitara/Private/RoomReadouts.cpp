@@ -1,6 +1,7 @@
 #include "SitaraMode.h"
 #include "LaunchRoom.h"
 #include "ControlReadout.h"
+#include "SeaChart.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 
@@ -134,10 +135,16 @@ void ASitaraMode::PaintRoom(UCanvas* C,int32 Width,int32 Height) {
     Row(3,TEXT("REPORT"),Veto?TEXT("NO GO"):TEXT("NO VETO"),Veto?Red:Blue);
     Row(4,TEXT("STATION"),TEXT("SHAR"),White);
     Cell=6;
-    Text(20,54,TEXT("OPTICAL TRACKER"),31,Blue);
-    Text(20,134,TEXT("NO VIEW"),51,Amber);
-    const auto Mode=Range->GetObjectField(TEXT("optical"))->GetStringField(TEXT("state"));
-    Text(20,226,Mode==TEXT("horizon")?TEXT("BELOW CAMERA HORIZON"):TEXT("BELOW RESOLUTION"),26,White);
+    const FRecoveryWatch Search(State);
+    const auto Optics=Range->GetObjectField(TEXT("optical"));
+    if (int32(State->GetNumberField(TEXT("role")))==SI_RECOVERY && Search.Chart && !Optics->GetBoolField(TEXT("visible"))) {
+        DrawSeaChart(Search,Rect,Line,Text,White,Blue,Amber,Green);
+    } else {
+        Text(20,54,TEXT("OPTICAL TRACKER"),31,Blue);
+        Text(20,134,TEXT("NO VIEW"),51,Amber);
+        const auto Mode=Optics->GetStringField(TEXT("state"));
+        Text(20,226,Mode==TEXT("horizon")?TEXT("BELOW CAMERA HORIZON"):TEXT("BELOW RESOLUTION"),26,White);
+    }
     Banner(7,TEXT("EVENT LOG"));
     int Index=0;
     for (const auto& Raw:Range->GetArrayField(TEXT("notices"))) {
@@ -248,6 +255,43 @@ void ASitaraMode::PaintRoom(UCanvas* C,int32 Width,int32 Height) {
     Row(2,TEXT("CO2 Pa"),Measured(Delivery,TEXT("co2Pa")),White);
     Row(3,TEXT("BATTERY"),Delivery?Measured(Delivery,TEXT("charge"),1,100.)+TEXT("%"):FString(TEXT("—")),White);
     Row(4,TEXT("DELIVERED"),Available?FString::FromInt(int32(Net->GetNumberField(TEXT("completed")))):FString(TEXT("—")),White);
+    const auto& Best=Search.Best;
+    const auto& Gauge=Search.Sea;
+    Room->FixSource=Best?Best->GetStringField(TEXT("source")):FString(TEXT("-"));
+    Room->FixEpoch=Best?Best->GetStringField(TEXT("epoch")):FString(TEXT("-"));
+    Room->SearchRadius=Best?Best->GetNumberField(TEXT("uncertainty")):-1.;
+    Room->ApproachTick=Gauge?Gauge->GetStringField(TEXT("tick")):FString(TEXT("-"));
+    Room->SeaLevel=Gauge?Gauge->GetNumberField(TEXT("level")):0.;
+    Room->OnShip=Search.Received;
+    Room->bPlotHeld=Search.Held;
+    Room->PlotStep=Search.Chart?Search.Chart->GetNumberField(TEXT("step")):0.;
+    Room->BoatToFix=Search.Chart && Search.Chart->HasTypedField<EJson::Number>(TEXT("boatToFix"))?
+        Search.Chart->GetNumberField(TEXT("boatToFix")):-1.;
+    const auto Strip=[&](int32 Slot,const TCHAR* Title,const TCHAR* Status,const FString& Footer,FLinearColor Ink) {
+        Cell=Slot;
+        Rect(1,1,382,48,FLinearColor(.006,.041,.108));
+        Rect(2,1,7,48,Blue);
+        Text(21,25,Title,31,White,false,211.);
+        Text(365,25,Status,23,Ink,true,118.);
+        Text(17,265,Footer,21,Ink);
+    };
+    const auto FixTone=!Best || Search.Predicted || Search.Held?Amber:Green;
+    const FString Foot=Best?FString(Search.Predicted?TEXT("LANDING TICK  "):TEXT("FIX TICK  "))+Room->FixEpoch:TEXT("NO POSITION REPORT");
+    Strip(18,TEXT("RECOVERY"),Search.Source(),Foot,FixTone);
+    Row(0,TEXT("LAT deg"),Measured(Best,TEXT("latitude"),5),White);
+    Row(1,TEXT("LON deg"),Measured(Best,TEXT("longitude"),5),White);
+    Row(2,TEXT("RADIUS m"),Measured(Best,TEXT("uncertainty")),FixTone);
+    Row(3,TEXT("AGE s"),Best && !Search.Predicted?
+        FString::Printf(TEXT("%.2f"),.05*(FCString::Atod(*State->GetStringField(TEXT("tick")))-FCString::Atod(*Room->FixEpoch))):FString(TEXT("—")),White);
+    Row(4,TEXT("SHIP km"),Measured(Best,TEXT("range"),3,.001),White);
+    Strip(19,TEXT("APPROACH"),Gauge?TEXT("LOCAL"):TEXT("STANDBY"),
+          Gauge?FString(TEXT("WAVE GAUGE  "))+Room->ApproachTick:TEXT("AWAITING SPLASHDOWN"),Gauge?Green:Amber);
+    Row(0,TEXT("LEVEL m"),Measured(Gauge,TEXT("level"),2),White);
+    Row(1,TEXT("RISE m/s"),Measured(Gauge,TEXT("vertical"),2),White);
+    Row(2,TEXT("BOAT"),Search.Boat?Search.Boat->GetStringField(TEXT("order")).ToUpper():FString(TEXT("—")),White);
+    Row(3,TEXT("TRANSFER"),Search.Exit && Search.Exit->GetNumberField(TEXT("active"))?TEXT("ACTIVE"):
+        Search.InWell()?TEXT("WELL DECK"):TEXT("—"),White);
+    Row(4,TEXT("ON SHIP"),Gauge?FString::Printf(TEXT("%d / 3"),Room->OnShip):FString(TEXT("—")),Room->OnShip==3?Green:White);
     for (Cell=8;Cell<10;++Cell) {
         const bool Mission=Cell==8;
         Text(19,87,Mission?TEXT("MISSION TIME"):TEXT("UT   /   SHAR"),27,Blue);

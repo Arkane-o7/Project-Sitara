@@ -46,7 +46,7 @@ export function recoveryWatch(send:(order:ReturnOption)=>void,focus:()=>void){
     if(note.textContent!==msg)note.textContent=msg
     return {station,hint:s.phase==='recovered'?'All three aboard. Open the desk for the log.':
       !orders.length?d.title+' · Return to crew for flight controls.':
-      d.title+' · '+(r?.egress?received:'Boat '+r?.boat.order),caution:d.caution||!fix||fix.source==='prediction'||r?.plot?.held}
+      d.title+' · '+(r?.egress?received:'Boat '+r?.boat.order),caution:s.phase!=='recovered'&&(d.caution||!fix||fix.source==='prediction'||r?.plot?.held)}
   }
   function key(k:string){
     if(k==='enter')issue()

@@ -14,6 +14,7 @@
 #include "sitara/api.h"
 #include "ControlReadout.h"
 #include "LaunchRoom.h"
+#include "RecoveryWatch.h"
 
 namespace {
 const TCHAR* GraphNames[]={TEXT(""),TEXT("Sphere altitude   /   km"),TEXT("Inertial speed   /   m/s"),
@@ -40,20 +41,29 @@ bool ASitaraMode::AtDesk() const {
     if (Replay || !State || AtYard() || InField()) return false;
     const int Job=int(State->GetNumberField(TEXT("role")));
     return Job==SI_DIRECTOR || Job==SI_ENGINEER || Job==SI_CREW_SYSTEMS || Job==SI_WEATHER || Job==SI_DYNAMICS ||
-        (Job==SI_COMMS && bRoom && !bRadio);
+        (Job==SI_COMMS && bRoom && !bRadio) || (Job==SI_RECOVERY && bRoom && !bReturnDesk);
 }
 
 bool ASitaraMode::DeskInput(APlayerController* PC,float Seconds) {
     const auto Hit=[PC](FKey Key){return PC->WasInputKeyJustPressed(Key);};
     const auto Station=[this](int Id){
-        const int Seat=Id==SI_DIRECTOR?2:Id==SI_CREW_SYSTEMS?6:Id==SI_WEATHER?7:Id==SI_DYNAMICS?8:3;
+        const int Seat=Id==SI_DIRECTOR?2:Id==SI_CREW_SYSTEMS?6:Id==SI_WEATHER?7:Id==SI_DYNAMICS?8:Id==SI_RECOVERY?10:3;
         if (int(State->GetNumberField(TEXT("role")))==Id) {
             if (InRoom()) Room->Focus(Seat);
             return;
         }
         if (Issue(SI_ROLE,Id)) {
             bShowRig=false;bShowHud=true;bScrubPrompt=false;
-            if (Id==SI_PILOT) bRoom=false;
+            if (Id==SI_RECOVERY) {
+                bReturnDesk=!bRoom;
+                bDirected=bInCabin=false;
+                bResetReceiver=true;
+                View=ReturnRow=0;
+                ReturnConfirm=ReturnDial=-1;
+                if (bRoom) {RecoveryOrder.Reset();Room->Focus(Seat);}
+                SetReplayMouse(bReturnDesk);
+            }
+            else if (Id==SI_PILOT) bRoom=false;
             else if (InRoom()) Room->Focus(Seat);
             bTrackOrbit=false;
             Channel=Id==SI_DYNAMICS?5:(Id==SI_CREW_SYSTEMS || Id==SI_WEATHER)?8:6;
@@ -61,6 +71,28 @@ bool ASitaraMode::DeskInput(APlayerController* PC,float Seconds) {
         }
     };
     const bool Here=AtDesk();
+    const bool Recovery=Here && int(State->GetNumberField(TEXT("role")))==SI_RECOVERY;
+    if (Recovery && (Hit(EKeys::B) || Hit(EKeys::N) || Hit(EKeys::Escape) ||
+                     Hit(EKeys::Gamepad_RightThumbstick) || Hit(EKeys::Gamepad_FaceButton_Right))) {
+        bRoom=false;
+        bReturnDesk=bShowHud=true;
+        ReturnRow=0;
+        ReturnConfirm=ReturnDial=-1;
+        Feedback.Reset();
+        SetReplayMouse(true);
+        return true;
+    }
+    if (Recovery && (Hit(EKeys::A) || Hit(EKeys::Gamepad_FaceButton_Top)) &&
+        SitaraControl::FRecoveryWatch(State).Chart &&
+        !State->GetObjectField(TEXT("range"))->GetObjectField(TEXT("optical"))->GetBoolField(TEXT("visible"))) {
+        Room->Focus(Room->Seat==12?10:12);
+        return true;
+    }
+    if (Recovery && State->GetStringField(TEXT("phase"))==TEXT("recovered")) {
+        if (Hit(EKeys::Tab)) bShowHud=!bShowHud;
+        RoomInput(PC,Seconds);
+        return true;
+    }
     if (Hit(EKeys::K) || Hit(EKeys::Gamepad_LeftShoulder)) {
         Station(Here?SI_PILOT:SI_DIRECTOR);
         return true;
@@ -98,15 +130,29 @@ bool ASitaraMode::DeskInput(APlayerController* PC,float Seconds) {
     if (!Feedback.IsEmpty() && !State->GetBoolField(TEXT("paused")) &&
         (Ops->GetBoolField(TEXT("cleared")) || Ops->GetBoolField(Weather?TEXT("canReviewWeather"):Cabin?TEXT("canReviewCrew"):TEXT("canReview")))) Feedback.Reset();
     const bool Confirm=Hit(EKeys::Enter) || Hit(EKeys::Gamepad_FaceButton_Bottom);
+    const auto Rescue=SitaraControl::SubReport(State,TEXT("recovery"));
+    const bool Available=Rescue && Rescue->GetBoolField(TEXT("available"));
+    if (Hit(EKeys::Y) && Available) {Station(SI_RECOVERY);return true;}
     if (Hit(EKeys::G)) {Station(SI_DYNAMICS);return true;}
     if (Hit(EKeys::W)) {Station(SI_WEATHER);return true;}
     if (Hit(EKeys::C)) {Station(SI_CREW_SYSTEMS);return true;}
     if (Hit(EKeys::E)) {Station(SI_ENGINEER);return true;}
     if (Hit(EKeys::D)) {Station(SI_DIRECTOR);return true;}
     if (Hit(EKeys::Gamepad_RightShoulder)) {
-        Station(Director?SI_ENGINEER:Cabin?SI_WEATHER:Weather?SI_DYNAMICS:Dynamics?SI_DIRECTOR:SI_CREW_SYSTEMS);return true;
+        Station(Director?SI_ENGINEER:Cabin?SI_WEATHER:Weather?SI_DYNAMICS:Dynamics?(Available?SI_RECOVERY:SI_DIRECTOR):Recovery?SI_DIRECTOR:SI_CREW_SYSTEMS);return true;
     }
     if (InRoom()) RoomInput(PC,Seconds);
+    if (Recovery) {
+        const SitaraControl::FRecoveryWatch Search(State);
+        const bool Cycle=Hit(EKeys::Q) || Hit(EKeys::Gamepad_FaceButton_Left);
+        const auto Order=Search.Selected(RecoveryOrder,Cycle);
+        if (Cycle && Order && !State->GetBoolField(TEXT("paused"))) {
+            RecoveryOrder=Order->GetStringField(TEXT("label"));
+            Feedback.Reset();
+        } else if (Confirm && !Cycle && Order && Order->GetBoolField(TEXT("enabled")))
+            Issue(int(Order->GetNumberField(TEXT("action"))),Order->GetNumberField(TEXT("value")));
+        return true;
+    }
     if (int(State->GetNumberField(TEXT("role")))==SI_COMMS) return true;
     const auto Track=Ops->GetObjectField(TEXT("tracking"));
     const auto Report=SitaraControl::SubReport(Track,TEXT("flag"));
@@ -176,6 +222,8 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
     const auto Packet=Ops->HasTypedField<EJson::Object>(TEXT("packet"))?Ops->GetObjectField(TEXT("packet")):Report();
     const bool Dynamics=int(St->GetNumberField(TEXT("role")))==SI_DYNAMICS;
     const bool Comms=int(St->GetNumberField(TEXT("role")))==SI_COMMS;
+    const bool Recovery=int(St->GetNumberField(TEXT("role")))==SI_RECOVERY;
+    const FRecoveryWatch Search(St);
     const auto Net=St->GetObjectField(TEXT("network"));
     const auto SiteName=[](int32 Id){return Id==1?TEXT("Sriharikota"):Id==2?TEXT("Kourou"):TEXT("Auto");};
     const auto Track=Ops->GetObjectField(TEXT("tracking"));
@@ -226,7 +274,7 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
     }
     Box(0,0,5,70,Orange);
     Label(25,12,Mode.PanelName+TEXT("    /    SHAR"),Orange,1.03f);
-    Label(25,37,Comms?TEXT("Communications"):Dynamics?TEXT("Dynamics"):Director?TEXT("Flight director"):Weather?TEXT("Weather"):Cabin?TEXT("Crew systems"):TEXT("Vehicle engineer"),Paper,1.32f);
+    Label(25,37,Recovery?TEXT("Recovery"):Comms?TEXT("Communications"):Dynamics?TEXT("Dynamics"):Director?TEXT("Flight director"):Weather?TEXT("Weather"):Cabin?TEXT("Crew systems"):TEXT("Vehicle engineer"),Paper,1.32f);
     Label(A+19,14,TEXT("MISSION CLOCK"),Dim,.91);
     Label(A+19,33,When,Paper,1.44);
     Label(A+238,14,TEXT("UNIVERSAL TIME"),Dim,.91);
@@ -234,7 +282,7 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
     Label(B-27,14,TEXT("SIM RATE"),Dim,.91,true);
     Label(B-27,35,Paused?TEXT("PAUSED"):FString::Printf(TEXT("%.2gx"),St->GetNumberField(TEXT("rate"))),Paused?Orange:Paper,1.18,true);
     Label(W-24,14,TEXT("GAGANYAAN     /     REHEARSAL"),Dim,.98,true);
-    Label(W-24,38,TEXT("Second Launch Pad     02"),Paper,1.06,true);
+    Label(W-24,38,Recovery?TEXT("At sea    /    Training"):TEXT("Second Launch Pad     02"),Paper,1.06,true);
 
     // Annunciation comes from explicit interlocks. The operator's NO GO
     // cannot rewrite the measured vehicle channel.
@@ -245,13 +293,25 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
         const auto Carrier=int(Net->GetNumberField(TEXT("station")));
         StateText=Carrier?FString(SiteName(Carrier)).ToUpper():TEXT("NO CARRIER");
     }
-    const FLinearColor Flag=Veto || CrewVeto || WeatherVeto || Cancelled || (Ground && Received!=Approved)?Warn:
+    if (Recovery) StateText=Search.Complete?TEXT("RECOVERED"):Search.Exit?TEXT("CREW TRANSFER"):
+        Search.InWell()?TEXT("WELL DECK"):Search.Source();
+    const bool WatchCaution=Search.Held || Search.Predicted || !Search.Best || (Search.Panel && Search.Panel->GetBoolField(TEXT("caution")));
+    const FLinearColor Flag=Recovery?(WatchCaution && !Search.Complete?Orange:Mint):Veto || CrewVeto || WeatherVeto || Cancelled || (Ground && Received!=Approved)?Warn:
         Held || !Fresh || (Pad && !Cleared)?Orange:Mint;
     Box(24,88,10,13,Flag);
     Label(46,83,StateText,Flag,1.16);
     FString Action;
     if (Mode.bScrubPrompt) Action=TEXT("End this attempt?     Y   Scrub launch      Esc   Keep hold");
     else if (!Mode.Feedback.IsEmpty()) Action=Mode.Feedback;
+    else if (Recovery) {
+        if (Search.Complete) Action=TEXT("All three aboard. B   Open the recovery log");
+        else if (Paused) Action=TEXT("Resume to operate the station");
+        else if (Search.Exit) Action=FString::Printf(TEXT("Crew aboard ship     %d / 3"),Search.Received);
+        else if (Search.Panel) {
+            Action=Search.Panel->GetStringField(TEXT("title"));
+            if (Search.Best) Action+=FString::Printf(TEXT("     Search radius   %.1f m"),Search.Best->GetNumberField(TEXT("uncertainty")));
+        }
+    }
     else if (Cancelled) Action=TEXT("Attempt closed by the flight director");
     else if (Comms) {
         const auto Step=Net->GetStringField(TEXT("stage"));
@@ -307,12 +367,27 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
     Label(A+19,84,Action,Mode.bScrubPrompt?Warn:Paper,1.08);
     if (Held && !Ops->HasTypedField<EJson::Null>(TEXT("heldSince")))
         Label(W-25,84,FString::Printf(TEXT("HELD   %.1f s"),Time-.05*FCString::Atod(*Ops->GetStringField(TEXT("heldSince")))),Orange,1.14,true);
+    else if (Recovery) Label(W-25,84,Search.Complete?TEXT("TRANSFER COMPLETE"):TEXT("D   Director     K   Crew"),Ice,1.06,true);
+    else if (Search.Team && Search.Team->GetBoolField(TEXT("available"))) Label(W-25,84,TEXT("Y   Recovery    K   Crew"),Ice,1.06,true);
     else Label(W-25,84,Director?TEXT("C   Crew systems    E   Vehicle"):Cabin?TEXT("D   Director    E   Vehicle"):TEXT("D   Director    C   Crew systems"),Ice,1.06,true);
 
     if (Mode.InRoom()) {
         Box(0,H-69,W,69,Base);
         Label(24,H-57,Mode.RoomLabel(),Orange,1.12);
         Label(199,H-56,TEXT("J / L   View     Arrows   Look     + / -   Zoom     Home   Reset     Tab   Clear"),Dim);
+        if (Recovery) {
+            const bool Chart=Search.Chart && !Online;
+            Label(W-24,H-56,Chart?TEXT("A   Search plot"):TEXT("AWAITING WATER CONTACT"),Chart?Ice:Orange,1.f,true);
+            Label(24,H-29,Search.Complete?TEXT("B   Recovery log"):TEXT("B   Full desk"),Ice);
+            const auto Order=Search.Selected(Mode.RecoveryOrder);
+            if (Order) {
+                const bool Enabled=Order->GetBoolField(TEXT("enabled"));
+                Label(199,H-29,FString(TEXT("Q   "))+Order->GetStringField(TEXT("label")),Paper,1.09);
+                Label(537,H-29,Enabled?TEXT("Enter   Apply"):TEXT("WAIT"),Enabled?Mint:Orange);
+            } else if (!Search.Complete) Label(199,H-29,TEXT("K   Return to crew for flight controls"),Paper);
+            if (!Search.Complete) Label(W-24,H-29,TEXT("1  2  3   Rate     Space   Pause"),Paused?Orange:Paper,1.f,true);
+            return;
+        }
         Label(W-24,H-56,!Online?TEXT("OPTICS    NO VIEW"):Jet?TEXT("OPTICS    PLUME"):TEXT("OPTICS    LIVE"),Online?Mint:Orange,1.f,true);
         Label(24,H-29,TEXT("B   Desk      K   Crew"),Ice);
         const auto Hint=Director?(Count?Held?TEXT("P   Poll     H   Release     S   Scrub"):TEXT("H   Hold"):

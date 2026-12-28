@@ -3,7 +3,7 @@
 import {readFile,mkdir} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 
-export async function compareRoom(browser,name,offset,steps,check){
+export async function compareRoom(browser,name,offset,steps,check,phase=0){
   const source=process.env.REF
   assert.ok(source,'Set REF to a completed UE room check directory')
   const base=process.env.BASE??'http://127.0.0.1:4185'
@@ -26,13 +26,20 @@ export async function compareRoom(browser,name,offset,steps,check){
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
-  await page.goto(base+'/flight.html?manual&probe'+(low?'&backend=gl&quality=low':''))
-  await page.locator('#begin').click()
-  // Begin asynchronously loads the vehicle. Wait for the real controls and
-  // the input focus before the first Enter at tick zero.
-  await page.evaluate(()=>window.advanceTime(0))
-  await page.locator('#primary:not([disabled])').waitFor({state:'visible'})
-  let tick=0
+  await page.goto(base+'/flight.html?manual&mute&probe'+(low?'&backend=gl&quality=low':''))
+  if(phase){
+    await page.locator('#chooseStart').click()
+    await page.locator('#phaseList button:nth-child('+phase+')').click()
+    await page.locator('#phaseFly').click()
+  }else await page.locator('#begin').click()
+  // Wait for vehicle data and input focus before the first key.
+  const start=await page.evaluate(async()=>{
+    await window.advanceTime(0)
+    return JSON.parse(window.render_game_to_text()).state
+  })
+  if(!phase)await page.locator('#primary:not([disabled])').waitFor({state:'visible'})
+  let tick=Number(start.tick)
+  assert.equal(tick,phase===3?5106282:0)
   for(const [i,[key,stop]] of steps.entries()){
     const ue=JSON.parse(await readFile(source+'/room-'+(offset+i)+'.json','utf8'))
     if(key)await page.keyboard.press(key)
