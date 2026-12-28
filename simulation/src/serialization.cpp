@@ -847,6 +847,11 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     j.put("cleared",ops.cleared(f.tick));j.put("canReview",ops.canReview(f.tick));
     j.tick("started",ops.started);j.tick("heldSince",ops.heldSince);
     j.put("contact",ops.contact);j.put("fresh",ops.fresh(f.tick));
+    const auto lens=GroundCamera::observe(f,site,r.engine.firing);
+    j.key("optical");s+='{';
+    j.put("pier",lens.pier);j.put("width",lens.width);
+    j.put("state",lens.state);j.put("visible",lens.visible);
+    s+='}';
     j.put("windLimit",Control::windLimit);
     j.key("packet");
     if (ops.latest.tick<0) s+="null";

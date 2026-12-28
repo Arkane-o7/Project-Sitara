@@ -187,9 +187,11 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
     write('quality',p?(fresh?'Live · ':'Stale · ')+age:'Acquiring')
     tint($('#quality'),fresh?'green':'amber')
     tint($('#inbound'),fresh?'text':'muted')
-    if($('#lost').hidden!==r.contact)$('#lost').hidden=r.contact
-    write('videoMode',r.contact?'Direct':'No view')
-    tint($('#videoMode'),r.contact?'blue':'amber')
+    const optics=r.optical
+    if($('#lost').hidden!==optics.visible)$('#lost').hidden=optics.visible
+    write('lost',optics.state==='horizon'?'Below the camera horizon':'Target below camera resolution')
+    write('videoMode',optics.visible?optics.state==='plume'?'Plume only':'Direct':'No view')
+    tint($('#videoMode'),optics.visible?'blue':'amber')
     const values=p?[p.altitude/1000,p.velocity,p.dynamic/1000,p.thrust/1000,p.flow]:[]
     data.forEach((node,i)=>set(node.children[1].children[0],p?reading(values[i],i===0?3:2):'—'))
     history.forEach((li,i)=>{

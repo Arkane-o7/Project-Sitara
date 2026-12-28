@@ -219,10 +219,10 @@ export async function loadRoom(renderer:T.WebGPURenderer){
         for(const obj of heads)obj.instanceMatrix.needsUpdate=true
       }
     }
-    direct.visible=f.range.contact
+    direct.visible=f.range.optical.visible
     lost.visible=!direct.visible
     const signature=[f.run,f.branch,f.sequence,Math.floor(f.world*(low?5:10))].join('/')
-    if(f.range.contact&&signature!==tracked){
+    if(direct.visible&&signature!==tracked){
       const prior=renderer.getRenderTarget()
       renderer.setRenderTarget(target)
       try{drawTracker();tracked=signature}finally{renderer.setRenderTarget(prior)}
@@ -232,7 +232,7 @@ export async function loadRoom(renderer:T.WebGPURenderer){
   }
   function report(){
     return {view,desks:all.length,chairs:seated.length,agents:people.length,triangles,
-      eye:vector(camera.position),aim:vector(camera.getWorldDirection(new T.Vector3())),
+      eye:vector(camera.position),aim:vector(camera.getWorldDirection(new T.Vector3())),optical:direct.visible,tracked,
       fov:camera.getEffectiveFOV(),...lcd.report()}
   }
   return {set,adjust,render,report}

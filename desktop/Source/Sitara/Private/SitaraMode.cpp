@@ -750,15 +750,20 @@ void ASitaraMode::Present()
         Optics->Shift=FVector2D(Fit.ShiftX,Fit.ShiftY);
     } else if (AtDesk()) {
         Aim=Attitude.RotateVector(FVector(0,0,Height)-Centre);
-        Eye=Installed(FVector(-71500,-163000,-400));
+        const auto Optic=State->GetObjectField(TEXT("range"))->GetObjectField(TEXT("optical"));
+        Eye=Installed(Cm(Vec(Optic,TEXT("pier"))));
         const double Span=HasCore?5300.:(HasUpper?2100.:780.);
         // Centre the stack above the caption strip, including on ultrawide screens.
         int32 Width=0,HeightPx=0;
         GetWorld()->GetFirstPlayerController()->GetViewportSize(Width,HeightPx);
         const double Wide=FMath::Max(1.,Width*9./(16.*FMath::Max(HeightPx,1)));
         if (!InRoom()) Aim.Z-=Span*.17;
+        // A physical lens has finite magnification. At a desk the optical
+        // inset occupies only 48.6 percent of the framebuffer width.
         const double Factor=InRoom()?1.48:2.85*Wide;
-        Fov=FMath::Clamp(FMath::RadiansToDegrees(2.*FMath::Atan(Span*Factor/FVector::Distance(Aim,Eye))),.05,55.);
+        const double Floor=Optic->GetNumberField(TEXT("width"))*.5/(InRoom()?1.:.486);
+        const double Half=FMath::Max(Floor,Span*Factor/FVector::Distance(Aim,Eye));
+        Fov=FMath::Min(55.,FMath::RadiansToDegrees(2.*FMath::Atan(Half)));
         Horizon=FVector::UpVector;
     }
     else if (FirstView()) {

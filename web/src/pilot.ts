@@ -23,7 +23,8 @@ export type Yard={
 export type StationReport={tick:string;received:string;met:number;altitude:number;velocity:number
   dynamic:number;mass:number;thrust:number;wind:number;flow:number;arm:number;service:number
   firing:number;belts:number;checks:number;sealed:boolean;checked:boolean}
-export type RangeData={round:number;manual:boolean;veto:boolean;active:boolean;resolved:boolean
+export type GroundOptics={pier:V3;width:number;visible:boolean;state:'airframe'|'plume'|'horizon'|'unresolved'}
+export type RangeData={optical:GroundOptics;round:number;manual:boolean;veto:boolean;active:boolean;resolved:boolean
   approved:number;answered:number;cleared:boolean;canReview:boolean;contact:boolean;fresh:boolean
   started:string|null;heldSince:string|null;windLimit:number;packet:StationReport|null
   plot:number[][];notices:Pick<FlightEvent,'tick'|'kind'|'value'>[]}

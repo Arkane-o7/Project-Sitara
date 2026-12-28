@@ -9,7 +9,7 @@ out=Path(sys.argv[2])
 log=(out/'probe.log').read_text(errors='replace')
 assert 'SITARA room complete' in log and ': Error:' not in log
 assert 'SITARA room desks=38 chairs=76 operators=41 tracker=' in log
-shots=[json.loads((out/f'room-{i:02}.json').read_text()) for i in range(44)]
+shots=[json.loads((out/f'room-{i:02}.json').read_text()) for i in range(46)]
 by={r['label']:r for r in shots}
 assert len(by)==len(shots)
 for row in shots:
@@ -17,7 +17,8 @@ for row in shots:
     s=row['state']
     r=s['range']
     assert row['sample']==(r['packet']['tick'] if r['packet'] else '-'),row['label']
-    assert row['optical']==r['contact'] and row['lost']!=row['optical']
+    assert row['optical']==r['optical']['visible'] and row['lost']!=row['optical']
+    if row['optical']:assert row['lens']>=math.degrees(2*math.atan(.0016))-1e-6
     assert row['fresh']==r['fresh']
     assert row['utc']==datetime.fromtimestamp(int(s['epoch']+s['world']),timezone.utc).strftime('%H:%M:%S')
     t=abs(math.floor(s['met']))
@@ -50,7 +51,13 @@ assert state('rising')['range']['packet']['altitude']>state('release')['range'][
 assert not by['out']['optical'] and not by['expired']['fresh']
 assert by['out']['sample']==by['expired']['sample'] and not state('expired')['range']['plot']
 assert by['out']['met']!=by['expired']['met'] and by['out']['feed']==by['expired']['feed']
-assert by['reacquire']['feed']>by['expired']['feed'] and by['reacquire']['fresh']
+assert by['limit']['optical'] and abs(by['limit']['lens']-math.degrees(2*math.atan(.0016)))<1e-6
+assert not by['beyond']['optical'] and by['beyond']['fresh']
+assert state('beyond')['range']['optical']['state']=='unresolved'
+assert state('out')['range']['optical']['state']=='horizon'
+assert by['reacquire']['feed']==by['expired']['feed']==by['limit']['feed']
+assert by['reacquire']['fresh'] and not by['reacquire']['optical']
+assert int(by['reacquire']['sample'])>int(by['expired']['sample'])
 assert not by['close']['room'] and state('back-seat')['role']==1
-print('44 captures, camera controls, poll, hold, pause, launch, loss and fresh reception',
+print('46 captures, camera controls, poll, hold, pause, launch, loss and fresh reception',
       by['out']['sample'],by['reacquire']['sample'])

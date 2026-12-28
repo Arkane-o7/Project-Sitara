@@ -2509,5 +2509,32 @@
     "supports": "Comparison ranges for seated eye and shoulder height and workstation dimensions.",
     "limit": "Indian software workers, not a measurement of SHAR personnel, chairs or poses.",
     "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F32",
+    "publisher": "NASA Kennedy Space Center",
+    "title": "Shuttle Launch Imagery, 2006, p. 2",
+    "url": "https://www3.nasa.gov/centers/kennedy/pdf/167722main_LaunchImagery06.pdf#page=2",
+    "supports": "Short, medium and long-range trackers. A Cocoa Beach telescope has 5 m focal length.",
+    "limit": "Florida example used as a lens reference. Neither the detector nor the 5 m hardware is established for SHAR.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F33",
+    "publisher": "ISRO",
+    "title": "PSLV-C57 Aditya-L1, 2 September 2023, video elapsed 00:26–01:02",
+    "url": "https://www.isro.gov.in/PSLV_C57_Lift_off_video.html",
+    "supports": "Body, bright plume and trail occupy different angles in multiple SHAR tracking shots.",
+    "limit": "Edited PSLV sequence. No Gaganyaan performance, timings or optical specification implied.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F34",
+    "publisher": "ISRO",
+    "title": "PSLV-C56 DS-SAR, 30 July 2023, tracking video 00:10–01:13",
+    "url": "https://www.isro.gov.in/PSLVC56-tracking.html",
+    "supports": "Independent visual comparison of atmospheric loss, distant flame and sky trail.",
+    "limit": "Sequence includes cuts. No continuous range, sensor dimensions or exact optical extinction recovered.",
+    "reviewed": "2026-12-28"
   }
 ]

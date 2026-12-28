@@ -32,7 +32,7 @@ export function remoteTest(objects:Map<string,T.Object3D>){
   const end=new T.Vector3()
   let visible=false
   return (frame:Frame)=>{
-    const eye=line.start.copy(frame.padPoint(remoteOrigin))
+    const eye=line.start.copy(frame.padPoint(remoteOrigin(frame.s)))
     const aim=line.end.copy(frame.shipPoint([0,0,26.5]))
     const earth=frame.vector(frame.s.r).negate()
     if(line.closestPointToPoint(earth,true,point).distanceToSquared(earth)<frame.s.radius**2)return false

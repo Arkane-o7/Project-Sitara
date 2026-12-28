@@ -14,6 +14,15 @@ struct Packet {
     unsigned firing{},belts{},checks{};
     bool sealed{},checked{};
 };
+struct GroundCamera {
+    // Illustrative telescope for both players. See research/control.md.
+    static constexpr Vec3 pier{-1630.,-715.,-4.}; // installed pad frame, m
+    static constexpr double width=.016/5.; // full image width / focal length
+    const char* state{};
+    bool visible{};
+    static GroundCamera observe(const Flight& f,const Basis& site,unsigned firing);
+};
+
 struct Control {
     static constexpr unsigned crew=1,vehicle=2,interfaces=4,weather=8,telemetry=16,all=31;
     static constexpr Tick cadence=Network::cadence, span=1200, maxAge=30;

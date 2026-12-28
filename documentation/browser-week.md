@@ -110,3 +110,34 @@ done
 ```
 
 The evidence is in `artifacts/verify/{b06,web06}-*.log` and the matching folders under `artifacts/check-06`. Shared-core runs matched the 381-event default flight (recovered at tick 5,146,158), the 154-event shorter exercise, the escape, the full readiness route, eight mission starts and the three preparation starts. The browser played to crew recovery and the escape exercise reached recovery on tick 93,714. Saved recordings, keyboard operation, ingress, hold and stale telemetry, seven First Pad views, 31 comparisons per graphics backend, all six survey layouts and the camera checks passed. Compare `w6-open.jpg` and `w6-return.jpg` locally. The entry shot still loses the capsule against dark water. Close First Pad detail, the physical mission room, actual handheld devices, Windows and low-end computers remain open.
+
+## Web-07 from an extraction
+
+28 December 2026 UTC. Use `python3 artifacts/package/Sitara-Web-07/serve_web.py --port 4194`. Enter the [live launch room](m3-room.md) with K then B. The early survey, preparation and missions are still available. Per-origin browser saves stay separate. The local ZIP is 36,283,335 bytes with SHA-256 `ae0068cbf197d5176c831fac575e644b268d94c1478ca923d38680d2ab5b5ab0`. The copies compared equal. Both extractions passed the 54-file site check for model `62b83e9089d0`. Generated downloads and test evidence stay local.
+
+From the development checkout, repeat the Web-06 procedure with a fresh directory, port and label. Add the following checks with the current pilots. The packer test initially failed on the old count of 37 static inputs. The next check exposed an incomplete site index that could omit a room file. It now verifies all 40 inputs and checks each room file independently for deletion, damage and removal from the manifest.
+
+```sh
+python3 tests/browser_package.py
+python3 tests/staged_terrain.py
+python3 tools/web_inputs.py
+python3 tools/package_web.py Sitara-Web-07
+unzip -q artifacts/package/Sitara-Web-07.zip -d artifacts/check-07
+python3 artifacts/check-07/Sitara-Web-07/serve_web.py --verify-only
+# In another terminal serve that extraction with --no-open --port 4194.
+python3 tests/yard_scene.py build/native/pilot --assets build/assets --output artifacts/verify/b07-scene.json
+python3 tests/yard_scene.py build/wasm/pilot.mjs --assets build/assets --output artifacts/verify/b07-scene-wasm.json
+cmp artifacts/verify/b07-scene.json artifacts/verify/b07-scene-wasm.json
+cd web
+export BASE=http://127.0.0.1:4194 D=../artifacts/check-07
+INDEX=$D/Sitara-Web-07/build-info.json ART=$D/package node --experimental-strip-types test/package.mjs
+for suite in room room-review field walking-resume first-visit survey controller ingress track keyboard-route
+do
+  ART=$D/$suite node --experimental-strip-types test/$suite.mjs || exit 1
+done
+REF=$D/ground/native SCENE=../artifacts/verify/b07-scene.json ART=$D/ground/web-2 node --experimental-strip-types test/ground.mjs
+```
+
+On this Mac, the first observed Begin action took 343 ms on Low WebGL 2 and 260 ms on automatic WebGPU. Both opened offline, inspected the vehicle and returned to board. With the extracted room, 240 intervals per view in the gallery and aisle measured 16.70–16.80 ms at p95 at 1920 × 1080 WebGPU and 1280 × 720 Low WebGL 2. These are single headless desktop runs. The room controls passed all six layouts, including ingress, restraints, veto, pause and crew transfer. Inspect `artifacts/verify/web07-room-check.jpg` for the two camera heights, ascent, independent optical loss, radio loss and radio reacquisition.
+
+The native and Wasm pilots matched through tick 5146158, 381 events, four restores, the shorter exercise, escape and phase entries. The first ground browser run compared against Web-05 states without optical observations (`web07-ground.log`). Fresh independent pilots produced identical 44-state traces. All 12 browser preparations passed against those traces (`web07b-ground.log`). Field, survey, walking resume, first visit, controller, ingress, 31 camera comparisons per configuration and keyboard routes passed. Evidence is under `artifacts/verify/{b07,web07}*.log` and `artifacts/check-07`. The earlier limitations around entry lighting, First Pad detail and untested physical machines still apply.

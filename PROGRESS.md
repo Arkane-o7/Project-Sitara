@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M3 · Web-07 and a finite optical range
+
+Q03, Q05, Q23, Q30, Q33–36 and Q40. The extracted room and desk pass at six layouts, with projector tracking independent of radio coverage. Three room files are mandatory. The shared core passed seven focused tests per target, including 13 limiting cases, and the complete native and Wasm flight. Unreal passed 46 frames on each preset. Compare the prior orbit image and new displays in [the camera report](documentation/m3-room.md#finite-tracking-camera). The assumed telescope, glare and cloud visibility remain open. [Verification](documentation/browser-week.md#web-07-from-an-extraction).
+
 ## 2026-12-28 · M3 · Real-time launch room in Unreal
 
 Q03, Q05, Q23, Q30, Q33–36 and Q40. Mac developer player now renders an instanced training hall with 41 occupants and 203 screens and clocks. Two 44-stop desktop runs verified the shared core, receiver loss, reacquisition, cabin hold, release and cameras. The earlier 19-stop desk test passed. Median five-region image error 5.3 on both presets after a failed brightness comparison. See artifacts/ue/offscreen/room and room-low-1024x576, mh3–mh6 in artifacts/verify. Long-range optical resolution, first-entry cost, sound and packaged play remain open. [Verification](documentation/m3-room.md#unreal-room).

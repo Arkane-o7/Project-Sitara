@@ -37,7 +37,8 @@ def verify():
     assert address(4187, True)=='http://127.0.0.1:4187/flight.html?quality=low&backend=gl'
     for invalid in (-1, 0, 65536):
         reject(lambda:address(invalid, False), 'port')
-    assert len(FILES)==37 and {'cut.bin','cut-low.bin'}<=FILES and len(MOVING)==13
+    hall={'hall.json','hall.glb','hall-low.glb'}
+    assert len(FILES)==40 and hall|{'cut.bin','cut-low.bin'}<=FILES and len(MOVING)==13
     with TemporaryDirectory() as folder:
         root=Path(folder)
         site=root/'site'
@@ -78,9 +79,25 @@ def verify():
         path.write_bytes(low)
         build()
         verify=lambda:verify_site(root)
-        assert verify()==(folder_model,40)
+        assert verify()==(folder_model,43)
+        index=root/'build-info.json'
+        original=index.read_bytes()
+        for name in sorted(hall):
+            unit=site/name
+            contents=unit.read_bytes()
+            unit.unlink()
+            reject(verify,name)
+            unit.write_bytes(contents[:-1])
+            reject(verify,name)
+            unit.write_bytes(contents)
+            data=json.loads(original)
+            del data['site'][name]
+            data['count']-=1
+            index.write_text(json.dumps(data))
+            reject(verify,'incomplete')
+            index.write_bytes(original)
         (site/'.DS_Store').write_bytes(b'unrelated')
-        assert verify()==(folder_model,40)
+        assert verify()==(folder_model,43)
         script.write_text('other')
         reject(verify,'assets/client.js')
         script.unlink()
@@ -95,7 +112,7 @@ def verify():
         reject(verify,'incomplete')
         manifest.unlink()
         reject(verify,'build-info.json')
-    print('37 input names, terrain and canopy, mid-build change, missing, modified and incomplete extraction checks passed.')
+    print('40 input names, mission room, terrain and canopy, mid-build change, missing, modified and incomplete extraction checks passed.')
 
 
 if __name__=='__main__':

@@ -3,6 +3,7 @@
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Dom/JsonObject.h"
+#include "Components/SceneCaptureComponent2D.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
@@ -57,6 +58,8 @@ void ASitaraMode::ExerciseRoom() {
         {TEXT("release"),EKeys::H,1639},
         {TEXT("rising"),EKeys::L,2094},
         {TEXT("track"),EKeys::L,2350},
+        {TEXT("limit"),EKeys::Invalid,3900},
+        {TEXT("beyond"),EKeys::Invalid,5300},
         {TEXT("orbit"),EKeys::L,12500},
         {TEXT("out"),EKeys::L,15239},
         {TEXT("expired"),EKeys::Invalid,16639},
@@ -126,6 +129,7 @@ void ASitaraMode::ExerciseRoom() {
             Out->SetArrayField(TEXT("eye"),Vec(P));
             Out->SetNumberField(TEXT("atlas"),Room->Updates);
             Out->SetNumberField(TEXT("feed"),Room->Captures);
+            Out->SetNumberField(TEXT("lens"),Room->Lens->FOVAngle);
             Out->SetStringField(TEXT("sample"),Room->Packet);
             Out->SetStringField(TEXT("met"),Room->Mission);
             Out->SetStringField(TEXT("utc"),Room->UTC);

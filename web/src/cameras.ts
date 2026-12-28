@@ -60,7 +60,7 @@ function clearWell(frame:Frame,eye:T.Vector3){
   eye.copy(p.applyQuaternion(q).add(origin))
 }
 
-export const remoteOrigin=new T.Vector3(-1630,-4,715)
+export const remoteOrigin=(s:Snapshot)=>local(s.range.optical.pier)
 const axis=new T.Vector3(0,1,0)
 const ease=(x:number)=>T.MathUtils.smoothstep(x,0,1)
 
@@ -315,12 +315,13 @@ export class Cameras {
         c.near=.04
         break
       case 'remote':
-        c.position.copy(frame.padPoint(remoteOrigin))
+        c.position.copy(frame.padPoint(remoteOrigin(f)))
         if(this.receiverAspect) {
           c.up.copy(axis)
           const height=capsule?7.8+12*reach:short?21:53
           aim.copy(frame.shipPoint([0,0,capsule?36.8:short?30.5:26.5]))
-          c.fov=2*Math.atan(height*.79/Math.min(1,c.aspect*1.52)/c.position.distanceTo(aim))*180/Math.PI
+          const framing=height*.79/Math.min(1,c.aspect*1.52)/c.position.distanceTo(aim)
+          c.fov=2*Math.atan(Math.max(framing,f.range.optical.width/(2*c.aspect)))*180/Math.PI
         }else c.fov=Math.max(.25,2*Math.atan(span*.73/c.position.distanceTo(aim))*180/Math.PI)
         c.near=10
         break

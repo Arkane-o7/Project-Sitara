@@ -2,7 +2,7 @@
 
 ## Enter the room
 
-From **Begin mission**, use **K** or **Mission control**, then **B** or **Room**. Choose **Aisle** for a close view, or **Gallery** for the display bank. Drag or press the arrows to look around. The wheel or **+** and **−** change the lens. **Home** centers it. **U** toggles the controls. **B** or **Desk** brings back the full console. **K** changes to crew. These are browser development controls, newer than the Web-06 ZIP.
+From **Begin mission**, use **K** or **Mission control**, then **B** or **Room**. Choose **Aisle** for a close view, or **Gallery** for the display bank. Drag or press the arrows to look around. The wheel or **+** and **−** change the lens. **Home** centers it. **U** toggles the controls. **B** or **Desk** brings back the full console. **K** changes to crew. These controls are in [Web-07](browser-week.md#web-07-from-an-extraction).
 
 To exercise a real handoff, call a poll with **P** before boarding. Watch the crew report. Return with **K**, board and confirm readiness, use **X** for the seat and **K** then **B**. Poll again. When cleared press **Enter**, then switch to Vehicle with **E** and call **N** for no-go. The count holds. After a newer packet **R** acknowledges review. **D** returns to Director. A fresh poll must pass before release. Use **K** to see the hold in the capsule and **H** at the director station to resume the cleared count.
 
@@ -94,3 +94,26 @@ The lighting test first failed at 1262 × 840 (mh3-red-light). The filmic respon
 The initial High setup took 2501 ms with new shader work, 916 ms on a subsequent High run and 95 ms on a separate Low run. Those are single entry measurements and exclude startup. The long-range image was nearly featureless at 1601 and 2144 km. It needs a real angular resolution limit separate from the packet link. Other open work includes remaining stations, free movement, gesture and material detail, interior acoustics, a cooked room and tests on Windows and low-end hardware.
 
 The original 19-frame desk suite passed (mh5-desk). At tick 641 the hold began and lasted 600 ticks, including a pause at tick 773. There was exactly one flight release at 1981. The separate scrub branch ended without release. `python3 tools/desktop_data.py` repeated with all nine binary mesh packs matching pre-run hashes (mh6-full). The source kit, browser inputs, TypeScript and quiet guards passed.
+
+## Finite tracking camera
+
+28 December 2026 UTC. See the two independent agency films, the separate Florida telescope reference and the [assumptions](../research/control.md#finite-ground-optics). The native and WebAssembly clients now get a separate line of sight and angular limit for the ground image. The last packet, signal status, telemetry age and power state remain separate. Losing detail leaves a labelled empty view. A fresh radio packet in orbit no longer restores a blank white image.
+
+```sh
+cmake --build build/native -j3
+cmake --build build/wasm -j3
+for d in native wasm
+do
+  ctest --test-dir build/$d -R '^(optical|optical_geometry|control|pilot|plumes|scenario|radio_network)$' --output-on-failure
+done
+python3 tools/web_data.py
+python3 tools/web_inputs.py
+python3 tools/desktop.py --mute --build
+python3 tools/desktop.py --mute --offscreen --room-test --size 1344x756
+python3 tools/desktop.py --mute --offscreen --room-test --low --size 1152x648
+```
+
+- The first independent check failed for a missing optical observation (op3-red). It then expected a visible plume-only interval on this flight (op4-native-eye). At 134.71 km, the near-axial geometry gave 5.94 samples across the body and 5.89 across the projected plume. See op5-angle and op5-fault. The six and eight sample thresholds stayed fixed. The actual flight now has an exact set of expected categories. The separate C++ test checks all 13 controlled cases including a side-on jet at 150 km, axial view, cutoff, motor shutdown, the finite Earth segment and both diameter limits.
+- Both seven-test runs passed. `tests/optical.py` measured the first unresolved sample of its sparse flight sweep at tick 4500 (139.11 km), then Earth occultation at tick 14020. Power loss changed the receiver independently. Save and restore reproduced the result. See `artifacts/verify/op7-*.log`.
+- The browser room test checks a visible climb and then loss of detail with continuing telemetry. See `op8-verify.jpg` and the [Web-07 extraction](browser-week.md#web-07-from-an-extraction). The Unreal captures are `artifacts/ue/offscreen/room-1344x756` and `room-low-1152x648`. Both passed 46 frames. At frame 38 the camera reached its 0.18335° horizontal limit. Frame 39 lost resolution with a fresh packet. Frames 41–42 lost sight over the horizon. At tick 119839, packet 119830 was fresh without an optical image. Frame 44 verifies the desk. Compare `artifacts/verify/mh3-orbit.jpg` against `op9-face.jpg` and `op10-face.jpg`.
+- The centre 631 × 420 crops from frame 04 passed `tests/room_light.py` at both sizes. Median absolute error was 5.3 levels in each, largest errors 11.7 and 11.9 and lamp miss 1 px. Warm setup took about 147 and 96 ms on this Mac. Slow first shader use remains open. Check `artifacts/verify/op{9,10}-{room,light}.log` and the two probe logs. The sensor and optical system remain illustrative. Cloud and glare, calibrated contrast, independently established SHAR equipment and real low-end measurements remain open.

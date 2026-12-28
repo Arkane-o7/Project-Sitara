@@ -1,5 +1,6 @@
 #include "sitara/plume.h"
 #include "pad_frame.hpp"
+#include "plume_scale.hpp"
 #include "vent.hpp"
 #include <array>
 #include <new>
@@ -161,7 +162,6 @@ struct si_plume {
         // never emits. Pressure widens the envelope as the vehicle rises.
         constexpr double scale[]={1850.,1850.,567.,49.,.71};
         constexpr double radius[]={1.19,1.19,.604,1.15,.196};
-        constexpr double length[]={44.,44.,13.6,14.,1.24};
         constexpr int owner[]={0,1,2,2,3,4,4,4,4,4};
         const double expansion=1.-std::clamp(std::pow(pressure/101325.,.33),0.,1.);
         for(int b=0;b<10;++b){
@@ -172,7 +172,7 @@ struct si_plume {
             const Vec3 outlet=point(SI_FX_NOZZLE+3*b);
             const bool solid=stage<2;
             const double r=radius[stage], roll=world*24.+b*5.;
-            const double l=length[stage]*(.56+.44*power)*(.95+.036*std::sin(roll));
+            const double l=jetReach[stage]*(.56+.44*power)*(.95+.036*std::sin(roll));
             const Vec3 tint=solid?Vec3{1.,.24,.035}:stage==2?Vec3{1.,.39,.135}:Vec3{.21,.38,1.};
             const Vec3 hot=solid?emission:stage==2?Vec3{.95,.65,.39}:Vec3{.57,.84,1.};
             const double flux=(solid?8.9:stage==2?3.2:stage==3?1.51:1.3)*power;

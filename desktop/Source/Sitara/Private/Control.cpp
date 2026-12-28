@@ -54,7 +54,7 @@ bool ASitaraMode::DeskInput(APlayerController* PC,float Seconds) {
         bShowHud=true;
         return true;
     }
-    const bool Picture=InRoom() || State->GetObjectField(TEXT("range"))->GetBoolField(TEXT("contact"));
+    const bool Picture=InRoom() || State->GetObjectField(TEXT("range"))->GetObjectField(TEXT("optical"))->GetBoolField(TEXT("visible"));
     if (Hit(EKeys::Tab) && Picture && !bScrubPrompt) bShowHud=!bShowHud;
     if (!Picture) bShowHud=true;
     if (Hit(EKeys::SpaceBar) || Hit(EKeys::Gamepad_Special_Right))
@@ -146,7 +146,10 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
         if (End) GetTextSize(Name,Width,Height,GEngine->GetMediumFont(),Font);
         DrawText(Name,Color,X*Scale-Width,Y*Scale,GEngine->GetMediumFont(),Font);
     };
-    const bool Online=Ops->GetBoolField(TEXT("contact"));
+    const auto Optics=Ops->GetObjectField(TEXT("optical"));
+    const bool Online=Optics->GetBoolField(TEXT("visible"));
+    const auto OpticalMode=Optics->GetStringField(TEXT("state"));
+    const bool Jet=OpticalMode==TEXT("plume"),Below=OpticalMode==TEXT("horizon");
     const auto Utc=FDateTime::FromUnixTimestamp(int64(St->GetNumberField(TEXT("epoch"))+Time));
     const auto When=ClockText(St->GetNumberField(TEXT("met")));
     Box(0,0,W,126,Base);
@@ -199,7 +202,7 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
         Box(0,H-69,W,69,Base);
         Label(24,H-57,Mode.RoomLabel(),Orange,1.12);
         Label(159,H-56,TEXT("J / L   View     Arrows   Look     + / -   Zoom     Home   Reset     Tab   Clear"),Dim);
-        Label(W-24,H-56,Online?TEXT("OPTICS    LIVE"):TEXT("OPTICS    NO VIEW"),Online?Mint:Orange,1.f,true);
+        Label(W-24,H-56,!Online?TEXT("OPTICS    NO VIEW"):Jet?TEXT("OPTICS    PLUME"):TEXT("OPTICS    LIVE"),Online?Mint:Orange,1.f,true);
         Label(24,H-29,TEXT("B   Desk      K   Crew"),Ice);
         const auto Hint=Director?(Count?Held?TEXT("P   Poll     H   Release     S   Scrub"):TEXT("H   Hold"):
             TEXT("P   Poll     Enter   Authorize")):Veto?TEXT("R   Review"):TEXT("N   NO GO");
@@ -252,12 +255,12 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
     }
     if (!Online) {
         Box(A,126,B-A,Bottom-126,Base);
-        Label(A+32,275,TEXT("Beyond the local horizon"),Paper,1.46);
-        Label(A+32,317,TEXT("Waiting for the next SHAR pass"),Dim,1.10);
+        Label(A+32,275,Below?TEXT("Below the camera horizon"):TEXT("Target below camera resolution"),Paper,1.46);
+        Label(A+32,317,Fresh?TEXT("Radio telemetry is still live"):TEXT("Waiting for a fresh SHAR packet"),Dim,1.10);
     }
     Box(A,126,B-A,29,FLinearColor(.002,.006,.013,.88));
     Label(A+16,132,TEXT("CAM 02    /    OPTICAL TRACKER"),Paper,.94);
-    Label(B-16,132,Online?TEXT("DIRECT VIDEO"):TEXT("NO VIEW"),Online?Ice:Orange,.94,true);
+    Label(B-16,132,!Online?TEXT("NO VIEW"):Jet?TEXT("PLUME ONLY"):TEXT("DIRECT VIDEO"),Online?Ice:Orange,.94,true);
     if (Online && !Mode.SoundCaption.IsEmpty()) {
         Box(A,Bottom-30,B-A,30,FLinearColor(.002,.006,.013,.90));
         Label(A+16,Bottom-25,Mode.SoundCaption,Paper,.98);

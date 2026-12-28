@@ -98,7 +98,7 @@ void ASitaraMode::PaintRoom(UCanvas* C,int32 Width,int32 Height) {
         for (int I=1;I<Rows.Num();++I)
             if (Value(I,0)-Value(I-1,0)<=10) Line(X(I-1),Y(I-1),X(I),Y(I),Green,3.);
         Text(356,97,Number(TEXT("wind"),1.,2),35,White,true);
-    } else Text(31,159,Room->bLink?TEXT("ACQUIRING"):TEXT("NO CARRIER"),33,Amber);
+    } else Text(31,159,Range->GetBoolField(TEXT("contact"))?TEXT("ACQUIRING"):TEXT("NO CARRIER"),33,Amber);
     Banner(4,TEXT("INTERFACES"));
     const int Belts=Packet?int(Packet->GetNumberField(TEXT("belts"))):0;
     Row(0,TEXT("RESTRAINTS"),Packet?FString::Printf(TEXT("%d / 3"),(Belts&1)+(Belts>>1&1)+(Belts>>2&1)):TEXT("—"),White);
@@ -118,7 +118,8 @@ void ASitaraMode::PaintRoom(UCanvas* C,int32 Width,int32 Height) {
     Cell=6;
     Text(20,54,TEXT("OPTICAL TRACKER"),31,Blue);
     Text(20,134,TEXT("NO VIEW"),51,Amber);
-    Text(20,226,TEXT("LOCAL LINK UNAVAILABLE"),26,White);
+    const auto Mode=Range->GetObjectField(TEXT("optical"))->GetStringField(TEXT("state"));
+    Text(20,226,Mode==TEXT("horizon")?TEXT("BELOW CAMERA HORIZON"):TEXT("BELOW RESOLUTION"),26,White);
     Banner(7,TEXT("EVENT LOG"));
     int Index=0;
     for (const auto& Raw:Range->GetArrayField(TEXT("notices"))) {

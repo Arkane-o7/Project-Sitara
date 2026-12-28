@@ -38,7 +38,7 @@ export function instruments(){
   }
   function draw(f:Snapshot){
     const r=f.range,p=r.packet, data=record(f)
-    const sig=[data.tick,data.met,data.utc,r.fresh,r.round,r.approved,r.answered,r.active,r.veto,r.contact,f.hold,f.phase,f.sequence,f.run,f.branch,r.notices[0]?.tick].join('/')
+    const sig=[data.tick,data.met,data.utc,r.fresh,r.round,r.approved,r.answered,r.active,r.veto,r.contact,r.optical.state,f.hold,f.phase,f.sequence,f.run,f.branch,r.notices[0]?.tick].join('/')
     if(sig===key)return
     key=sig
     receipt=data
@@ -100,7 +100,7 @@ export function instruments(){
       })
       ctx.lineWidth=3;ctx.strokeStyle=ok;ctx.stroke()
       ink(show(p?.wind??0,2),356,110,31,white,true)
-    }else ink('ACQUIRING',31,167,26,amber)
+    }else ink(r.contact?'ACQUIRING':'NO CARRIER',31,167,26,amber)
     banner(4,'INTERFACES')
     row(0,'RESTRAINTS',p?[1,2,4].filter(m=>m&p.belts).length+' / 3':'—')
     row(1,'COVERS',p?p.sealed?'SEALED':'OPEN':'—')
@@ -116,7 +116,7 @@ export function instruments(){
     cell(6)
     ink('OPTICAL TRACKER',25,61,24,blue)
     ink('NO VIEW',25,149,42,amber)
-    ink('LOCAL LINK UNAVAILABLE',25,233,20)
+    ink(r.optical.state==='horizon'?'BELOW CAMERA HORIZON':'BELOW RESOLUTION',25,233,20)
     banner(7,'EVENT LOG')
     for(const [j,n] of r.notices.slice(0,5).entries()){
       ink((Number(n.tick)/20).toFixed(1),18,82+j*36,16,blue,false,100)

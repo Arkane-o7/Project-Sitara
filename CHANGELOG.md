@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Play the [launch room](documentation/m3-room.md) in Web-07 on port 4194. Watch the target leave camera range with telemetry still arriving, then lose and regain the RF link. The desk and room share the same optical reading in Unreal and the browser. [Review](documentation/browser-week.md#web-07-from-an-extraction).
+
 - Visit the staffed launch room in Unreal with K then B. The director and vehicle engineer can act on the same mission, including a veto visible to the crew. [Review](documentation/m3-room.md#unreal-room).
 
 - Adjusted the mission room lighting and seated reach. Tested the clocks and screens during a radio outage. [Review](documentation/m3-room.md#diffuse-light-and-seated-fit).

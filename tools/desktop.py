@@ -25,7 +25,7 @@ def run(*args, **kwargs):
 
 def recording_suite(args):
     # Use one selection to name the UE flag, fresh snapshots and verifier.
-    counts={"room":44,"ground":0,"inland":22,"escape":44,"rescue":45,"descent":23,
+    counts={"room":46,"ground":0,"inland":22,"escape":44,"rescue":45,"descent":23,
             "title":91,"files":48,"replay":50}
     enabled=[name for name in counts if getattr(args,name+"_test",False)]
     if len(enabled)>1:

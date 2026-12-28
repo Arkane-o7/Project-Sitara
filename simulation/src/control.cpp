@@ -1,4 +1,6 @@
 #include "control.hpp"
+#include "plume_scale.hpp"
+#include <algorithm>
 #include "sitara/api.h"
 #include "sitara/forecast.hpp"
 
@@ -7,6 +9,28 @@ namespace {
 double padWind(const Flight& f,const Basis& site) {
     return windAt(site.up*(data::radius+data::deck+8.),f.world(),f.options.wind).length();
 }
+}
+
+GroundCamera GroundCamera::observe(const Flight& f,const Basis& site,unsigned firing) {
+    const auto eye=site.up*(data::radius+data::deck)+installation(site).apply(pier);
+    const auto path=f.primary.s.r-eye;
+    const double distance=path.length();
+    if (distance<.01) return {"unresolved",false};
+    const auto ray=path*(1./distance);
+    // The camera is above the datum. Intersect a finite sight segment
+    // with the spherical Earth instead of using the RF station's horizon.
+    const auto nearest=eye+ray*std::clamp(-eye.dot(ray),0.,distance);
+    if (nearest.dot(nearest)<data::radius*data::radius) return {"horizon",false};
+    const double pitch=distance*(width/640.);
+    const double diameter=(f.attached&bit(LC))?4.:3.5;
+    if (diameter>=6.*pitch) return {"airframe",true};
+    // A bright jet can remain distinguishable after the body narrows to
+    // a few samples. Foreshortening matters for an almost axial sightline.
+    const double length=(firing&boosters)?jetReach[0]:(firing&bit(LC))?jetReach[2]:
+        (firing&bit(CY))?jetReach[3]:0.;
+    const double transverse=f.primary.att.q.apply(Z).cross(ray).length();
+    if (length*transverse>=8.*pitch) return {"plume",true};
+    return {"unresolved",false};
 }
 
 bool Control::fresh(Tick now) const {

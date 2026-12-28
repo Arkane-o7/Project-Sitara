@@ -50,6 +50,13 @@ Opening an HTML file directly will prevent the simulator from loading.
 Choose Begin mission and follow the on-screen instructions. Explore vehicle
 opens the engineering lab. Return with the browser's Back button.
 
+Before boarding, press E for the pad survey. Walk with WASD, look with
+the arrows and press F to log a distance. C returns to the crew.
+Press K for launch control and B to enter the room. Choose a viewpoint,
+drag to look or use arrows. Home recentres the shot. U clears the overlay.
+P calls a readiness poll. K returns to the pilot. A radio pass can deliver
+fresh readings even when the camera cannot resolve the vehicle.
+
 For the assembly hall, choose Prepare launch. Check a load, then start
 the lift. C changes the view, H holds or resumes and D delegates the work.
 Choose the rollout or loading entry to start later in the rehearsal.

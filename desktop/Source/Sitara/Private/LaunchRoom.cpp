@@ -1,4 +1,5 @@
 #include "LaunchRoom.h"
+#include "ControlReadout.h"
 #include "SitaraMode.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
@@ -15,13 +16,19 @@
 
 bool FSitaraRoom::Assemble(ASitaraMode& Owner,bool Low,UCanvasRenderTarget2D* Atlas) {
     bLow=Low;
+    const double Start=FPlatformTime::Seconds();
     auto* Finish=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SitaraGenerated/M_Gallery.M_Gallery"));
     auto* Readout=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SitaraGenerated/M_Readout.M_Readout"));
     auto* Floor=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SitaraGenerated/M_Rigging.M_Rigging"));
-    if (!Finish || !Readout || !Floor || !Read(Finish)) return false;
+    if (!Finish || !Readout || !Floor) return false;
     Finish->EnsureIsComplete();
     Readout->EnsureIsComplete();
     Floor->EnsureIsComplete();
+    const double Loaded=FPlatformTime::Seconds();
+    if (!Read(Finish)) return false;
+    const double Built=FPlatformTime::Seconds();
+    UE_LOG(LogTemp,Display,TEXT("SITARA room material ms=%.2f prototype ms=%.2f"),
+        (Loaded-Start)*1000.,(Built-Loaded)*1000.);
 
     // A separate local set, outside the flight scene. This origin cannot be
     // used for navigation, tracing the site, propagation or sound delay.
@@ -157,15 +164,17 @@ void ASitaraMode::RoomCamera(FVector& Eye,FVector& Aim,FVector& Horizon,double& 
     if (!Room->bVisible) return;
     const auto Range=State->GetObjectField(TEXT("range"));
     const bool Link=Range->GetBoolField(TEXT("contact"));
+    const auto Optics=Range->GetObjectField(TEXT("optical"));
+    const bool Picture=Optics->GetBoolField(TEXT("visible"));
     const double Time=State->GetNumberField(TEXT("world"));
     const int64 Sample=FMath::FloorToInt64(Time*(bLow?5.:10.));
-    if (Room->bLink!=Link) {
-        Room->bLink=Link;
-        Room->Optical->SetVisibility(Link);
-        Room->NoView->SetVisibility(!Link);
+    if (Room->bPicture!=Picture) {
+        Room->bPicture=Picture;
+        Room->Optical->SetVisibility(Picture);
+        Room->NoView->SetVisibility(!Picture);
         Room->NextFeed=-1;
     }
-    if (Link && Sample!=Room->NextFeed) {
+    if (Picture && Sample!=Room->NextFeed) {
         // Use the same live tracking solution as the flat desk, reframed
         // for a 4:3 monitor with no caption strip. No second pilot or replay.
         Room->Lens->SetWorldLocationAndRotation(Eye,FRotationMatrix::MakeFromXZ(Aim-Eye,Horizon).Rotator());
@@ -177,11 +186,12 @@ void ASitaraMode::RoomCamera(FVector& Eye,FVector& Aim,FVector& Horizon,double& 
     Room->Move(Time);
     const auto Packet=Range->HasTypedField<EJson::Object>(TEXT("packet"))?
         Range->GetObjectField(TEXT("packet"))->GetStringField(TEXT("tick")):FString(TEXT("-"));
-    const auto Status=FString::Printf(TEXT("%s/%d/%d/%d/%d/%d/%d/%d/%d/%d/%d/%s"),
+    const auto Status=FString::Printf(TEXT("%s/%d/%d/%d/%d/%d/%d/%d/%d/%d/%d/%s/%s/%s"),
         *Packet,int(Time),int(State->GetNumberField(TEXT("sequence"))),int(State->GetNumberField(TEXT("branch"))),
         int(Range->GetNumberField(TEXT("approved"))),int(Range->GetNumberField(TEXT("answered"))),
         Range->GetBoolField(TEXT("active")),Range->GetBoolField(TEXT("fresh")),Link,
-        Range->GetBoolField(TEXT("veto")),State->GetBoolField(TEXT("hold")),*State->GetStringField(TEXT("phase")));
+        Range->GetBoolField(TEXT("veto")),State->GetBoolField(TEXT("hold")),*State->GetStringField(TEXT("phase")),
+        *Optics->GetStringField(TEXT("state")),*SitaraControl::ClockText(State->GetNumberField(TEXT("met"))));
     if (Status!=Room->Signature) {
         Room->Signature=Status;
         RoomAtlas->FastUpdateResource();

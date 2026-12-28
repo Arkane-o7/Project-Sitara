@@ -27,7 +27,7 @@ struct FSitaraRoom {
     TMap<FString,UStaticMesh*> Shapes;
     TArray<FVector> Desks,Chairs;
     Group Heads[3];
-    bool bVisible=false,bLink=false,bLow=false;
+    bool bVisible=false,bPicture=false,bLow=false;
     int32 Seat=0;
     int64 NextPose=-1,NextFeed=-1;
     int32 Captures=0,Updates=0;
