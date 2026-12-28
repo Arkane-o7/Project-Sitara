@@ -124,7 +124,7 @@ export type Forecast={
   windows:[number,number,number][];path:number[];history:number[]
 }
 export type PhaseCard={id:number;name:string;prior:string;condition:string;next:string;ticks:number;role:number;practice:boolean;ground:boolean}
-export type Restart={run:number;branch:number;tick:string;phase:string;before:string|null;record:string}
+export type Restart={run:number;branch:number;tick:string;phase:string;work?:string;before:string|null;record:string}
 export type Reply={checkpoints?:Restart[];starts?:PhaseCard[];preparation?:{source:number;tick:number;target:number;ready:boolean};result:number;message:string;state:Snapshot;events:FlightEvent[];save?:string;forecast?:Forecast;forecastError?:string;replayEnd?:string}
 export const actions={
   board:1,ready:2,count:3,hold:4,release:5,scrub:6,pause:7,resume:8,rate:9,cutoff:10,role:11,crew:13,walk:14,use:15,hatch:16,belt:17,poll:18,report:19,pitch:20,circuit:21,acknowledge:22,

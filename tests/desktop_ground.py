@@ -45,12 +45,15 @@ def reference(pilot,bounded=False):
             state=result['state']
             tick=int(state['tick'])
             def command(target,action,value):
-                return send(f"cmd {tick} {state['sequence']+1} {state['role']} {target} {action} {value}")
+                return send(f"protect cmd {tick} {state['sequence']+1} {state['role']} {target} {action} {value}")
             if name in START:
                 result=load(send,START[name],state)
                 events=result['events'][:]
             elif name=='save':
                 record=send('save')['save']
+            elif name=='recover':
+                result=send('restore '+held)
+                events=result['events'][:]
             elif name=='restore':
                 result=send('restore '+record)
                 events=result['events'][:]
@@ -77,6 +80,10 @@ def reference(pilot,bounded=False):
                 result=(command(3,49,WORK[name]) if name in WORK else
                         command(4,*CLOCK[name]) if name in CLOCK else command(1,1,0))
                 events.extend(result['events'])
+                if name=='hold':
+                    [point]=result['checkpoints']
+                    assert point['work']=='Upper loading held'
+                    held=point['record']
             s=result['state']
             assert len(events)==s['events'],(name,len(events),s['events'])
             rows[name]=(s,events.copy())
@@ -108,6 +115,7 @@ def audit(rows):
     assert yard('core')['flow']>0 and yard('conditioning')['flow']==0
     assert yard('trickle')['feed']==.25
     assert yard('loss')['ventAge']==.1 and yard('dry')['ventAge']==-1
+    assert rows['recover']==rows['hold']
     assert yard('vapour')['ventAge']==.05 and yard('vapour')['ventTrail']
     assert yard('top-up')['step']==yard('final')['step']==17
     assert int(state('final')['tick'])+1==int(state('handoff')['tick'])
@@ -196,13 +204,17 @@ def desktop(ref,library,out,pilot):
             worst=max(worst,e)
             sights+=1
     title={'opening','starts','assembly-card','earth','choices','rollout-card','replace',
-           'title','work','loading-card','confirm'}
-    menus={'files','save','library','menu','summary'}
+           'title','work','loading-card','confirm','automatic','authorize'}
+    menus={'files','save','library','menu','summary','actions'}
     replay={'replay','origin','replay-lens','replay-snap','review','first'}
     for key,names in (('title',title),('menu',menus),('replay',replay),
-                      ('inspect',{'study'}),('walk',{'walk'}),('confirm',{'confirm','replace'})):
+                      ('inspect',{'study'}),('walk',{'walk'}),('confirm',{'confirm','replace','authorize'})):
         found={k for k,d in actual.items() if d[key]}
         assert found==names,(key,names^found)
+    for n in ('automatic','authorize'):
+        assert actual[n]['checkpoint']=='Upper loading held'
+        assert actual[n]['rangeTick']==int(ref['hold'][0]['tick'])
+    assert actual['recover']['pointer'] and not actual['recover']['title']
     for i,name in enumerate(('assembly-card','rollout-card','loading-card')):
         d=actual[name]
         assert d['preparing'] and d['choice']==i and not d['titleError']
@@ -227,6 +239,12 @@ def desktop(ref,library,out,pilot):
     with connection(pilot) as send:
         restored=send('restore '+saved[0].read_text())
         assert (restored['state'],restored['events'])==ref['save']
+        folder=library/'Checkpoints'/ref['board'][0]['model']
+        assert not list(folder.glob('*.pending'))
+        for name,step in [('second booster','check'),('rollout','rollout'),('loading','loading')]:
+            [file]=folder.glob(f'*__before-{name}__*.sitara')
+            restored=send('restore '+file.read_text())
+            assert (restored['state'],restored['events'])==ref[step],step
     print(len(ref),'UE observations,',sights,'camera poses,',poses,
           'components. Maximum applied pivot error',worst,'m. Manual save verified independently.')
 

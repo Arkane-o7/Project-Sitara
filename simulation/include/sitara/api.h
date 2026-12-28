@@ -86,6 +86,8 @@ SI_EXPORT int64_t si_advance(si_session* s,int64_t limit,uint32_t stop);
 // Read SI_CHECKPOINTS immediately after successful live si_send or si_advance.
 // An array of at most four pre-transition records followed by an optional
 // continuation. Each record is independently loadable with si_prepare_record.
+// Immediate starts of ground work retain the pre-order command prefix.
+// Optional work is its display label while phase remains pad.
 // It is a read-only view, not a second input stream. Never poll during replay.
 // SI_FORECAST first = 0 for the active stack, released part index + 1 otherwise.
 // Output path/history samples are flat [offset seconds, ECI m xyz, ECEF ground m xyz].

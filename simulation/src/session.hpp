@@ -55,6 +55,8 @@ struct Boundary {
     Tick tick{};
     std::size_t count{};
     Phase phase{},next{};
+    Job work{};
+    bool checked{},delegated{};
 };
 struct Recording {
     std::vector<Command> input;
@@ -78,7 +80,7 @@ struct si_session {
     std::array<sitara::Boundary,4> edges{};
     unsigned edgeCount{};
     bool continueHere{};
-    void protect(sitara::Tick tick,sitara::Phase previous);
+    sitara::Boundary& protect(sitara::Tick tick,sitara::Phase previous);
     std::string save(sitara::Tick tick,std::size_t count) const;
     std::string save() const {return save(state.flight.tick,log.size());}
     int restore(std::string_view data);

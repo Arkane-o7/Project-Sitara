@@ -12,7 +12,7 @@ import {missionControl} from './control'
 import type {Study} from './study'
 import {Pilot, type Command, type PhaseCard} from './pilot'
 import {phases} from './starter'
-import {Checkpoints,rangeTime} from './checkpoints'
+import {Checkpoints,checkpointName,rangeTime} from './checkpoints'
 import {sound} from './sound'
 import {openWorld} from './world'
 import {type CameraName,serviceView,flightView,carrier,signal,nextFlight,recoveryShot} from './cameras'
@@ -363,10 +363,10 @@ async function start(){
     body.replaceChildren()
     if(!rows.length)paragraph('No checkpoints for this model yet. Start a flight and make a change to keep a place here.')
     else {
-      paragraph('Range time starts on the pad. Keep the two latest saves and the four most recent phase transitions, separate from manual recordings.')
+      paragraph('Range time starts when the rehearsal begins. Two recent saves and four earlier decisions or transitions are kept separately from your manual recording.')
       const dates=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})
       for(const row of rows){
-        const name=row.before?'Before '+row.before:row.phase[0].toUpperCase()+row.phase.slice(1)
+        const name=checkpointName(row)
         const clock=rangeTime(row.tick)
         const restore=()=>queue(async()=>{
           close()

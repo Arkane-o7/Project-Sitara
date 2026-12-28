@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M2 · Return to an equipment decision
+
+Q03, Q04, Q19, Q24, Q33–37, Q39 and Q40. The former Pad label omitted the current job. The pilot now retains the exact command prefix before starting each operation. Verified all 17 releases and eight full restores, plus rejection during replay. The extended 92-observation input run passed both native paths and the web transform checks. Rebuilt player checks are pending. [Verification](documentation/m2-checkpoints.md#before-the-equipment-starts).
+
 ## 2026-12-28 · M2 · Light on the assembly work levels
 
 Q02–06, Q09, Q10, Q19, Q24, Q33–37, Q39 and Q40. Fit a shared four and nine source interior to R18 and R19 analogues. Independent open-plane level means 304 to 344 lux. Checked 104 fixture corners using existing roof and west GLBs and the new east recipe, 471 camera positions and 12,246 web transforms. The old export fails the first east test as expected. Actual brightness, UE and WebAssembly runs remain open. [Verification](documentation/m2-bay-light.md).

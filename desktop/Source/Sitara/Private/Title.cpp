@@ -110,6 +110,11 @@ void ASitaraMode::ReportStart(FJsonObject& Out) const {
     Out.SetBoolField(TEXT("preparing"),Title && Title->Preparing);
     Out.SetBoolField(TEXT("confirm"),Title && Title->Confirm!=EChoice::None);
     Out.SetStringField(TEXT("titleError"),Title?Title->Error:FString());
+    if (Title && Title->History && Title->Saved.IsValidIndex(Title->Choice)) {
+        const auto& Row=Title->Saved[Title->Choice];
+        Out.SetStringField(TEXT("checkpoint"),Row.Label());
+        Out.SetNumberField(TEXT("rangeTick"),Row.Tick);
+    }
 }
 
 void ASitaraMode::OpenTitle(bool Suspended) {
@@ -467,8 +472,10 @@ void ASitaraHUD::DrawTitle(ASitaraMode& Mode) {
         const float Mid=B.Y+B.H*.5;
         if (B.Id==EChoice::Start || B.Id==EChoice::Restore) {
             Text(B.X+18,Mid,FString::Printf(TEXT("%02d"),I+1),Selected?Tint:Mist,14);
-            Text(B.X+61,Mid,B.Label,Tint,B.Id==EChoice::Restore?16:18,0,Selected);
-            if (B.Id==EChoice::Restore) Text(B.X+227,Mid,T.Saved[I].Time(),Tint,14);
+            if (B.Id==EChoice::Restore) {
+                Text(B.X+57,Mid-9,B.Label,Tint,16,0,Selected);
+                Text(B.X+57,Mid+10,T.Saved[I].Time(),Selected?Tint:Mist,14);
+            } else Text(B.X+61,Mid,B.Label,Tint,18,0,Selected);
         } else Text(B.X+B.W*.5+(Begin?-17:Toggle?10:0),Mid,B.Label,Tint,Foot?15:17,0,true,true);
         if (Begin) {
             const float R=B.X+B.W-23;

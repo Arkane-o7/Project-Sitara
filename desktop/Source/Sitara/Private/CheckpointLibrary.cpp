@@ -43,8 +43,12 @@ bool Publish(IPlatformFile& Disk,const FString& Folder,const TSharedPtr<FJsonObj
         return false;
     const auto Type=Data->HasTypedField<EJson::String>(TEXT("before"))?
         TEXT("before-")+Data->GetStringField(TEXT("before")):FString(TEXT("live"));
+    // This filename field is for display only. Restoration always reads the
+    // protected command stream. Earlier records carry just the flight phase.
+    FString Place;
+    if (!Data->TryGetStringField(TEXT("work"),Place)) Place=Data->GetStringField(TEXT("phase"));
     const FString Path=Folder/FString::Printf(TEXT("%019lld__%s__%s__%s__%u__%u__%s"),
-        static_cast<long long>(Stamp),*Type,*Data->GetStringField(TEXT("phase")),*Data->GetStringField(TEXT("tick")),
+        static_cast<long long>(Stamp),*Type,*Place,*Data->GetStringField(TEXT("tick")),
         uint32(Data->GetNumberField(TEXT("run"))),uint32(Data->GetNumberField(TEXT("branch"))),
         *FGuid::NewGuid().ToString(EGuidFormats::Digits));
     const FString Part=Path+TEXT(".pending"),Final=Path+TEXT(".sitara");

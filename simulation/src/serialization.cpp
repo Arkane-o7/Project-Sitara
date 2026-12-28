@@ -58,6 +58,25 @@ struct Json {
     }
 };
 
+// Short fixed names also travel in the desktop library's display field.
+// Keep the actual session phase unchanged for all users of SI_CHECKPOINTS.
+constexpr const char* workName[]{
+    "", "second booster", "liquid core", "cryogenic stage", "orbital module", "escape system",
+    "bay doors", "pedestal lift", "backing out", "track change", "haul to pad", "anchoring",
+    "withdrawal", "service lines", "core loading", "chilldown", "upper loading", "load checks",
+    "ready to board"
+};
+static_assert(std::size(workName)==static_cast<unsigned>(Job::Complete)+1);
+
+const char* beforeWork(const Boundary& edge) {
+    if (edge.delegated) {
+        if (edge.work==Job::Second) return "assembly";
+        if (edge.work==Job::Doors) return "rollout";
+        if (edge.work==Job::Connect) return "loading";
+    }
+    return workName[static_cast<unsigned>(edge.work)];
+}
+
 void writeDesk(Json& j,const Desk& desk,const char* key="returnDesk") {
     auto& out=j.out;
     j.key(key);
@@ -545,13 +564,21 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     if (section==SI_CHECKPOINTS) {
         if(playback || (!edgeCount && !continueHere)) return "[]";
         s+='[';
-        const auto point=[&](Tick when,Phase phase,const char* before,std::size_t count) {
+        const auto point=[&](Tick when,Phase phase,const char* before,std::size_t count,
+                             Job job,bool checked,bool held) {
             if(s.back()!= '[') s+=',';
             s+='{';
             j.put("run",run);
             j.put("branch",branch);
             j.tick("tick",when);
             j.put("phase",name(phase));
+            if(job!=Job::Off) {
+                std::string work=workName[static_cast<unsigned>(job)];
+                work[0]=static_cast<char>(work[0]-'a'+'A');
+                if (held) work+=" held";
+                else if (checked) work+=" checked";
+                j.put("work",work.c_str());
+            }
             j.key("before");
             if(before) j.value(before); else s+="null";
             j.put("record",save(when,count).c_str());
@@ -559,9 +586,14 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         };
         for(unsigned i=0;i<edgeCount;++i) {
             const auto& e=edges[i];
-            point(e.tick,e.phase,name(e.next),e.count);
+            point(e.tick,e.phase,e.work==Job::Off?name(e.next):beforeWork(e),
+                  e.count,e.work,e.checked,false);
         }
-        if(continueHere) point(f.tick,f.phase,nullptr,log.size());
+        if(continueHere) {
+            const auto& y=f.yard;
+            const auto job=f.phase==Phase::Pad && !f.boarded?y.job:Job::Off;
+            point(f.tick,f.phase,nullptr,log.size(),job,y.approved() && !y.running,y.stopped);
+        }
         s+=']';
         return s;
     }

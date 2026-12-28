@@ -89,6 +89,11 @@ export class Checkpoints {
   }
 }
 
+export function checkpointName(row:Restart){
+  if(row.before)return 'Before '+row.before
+  return row.work??row.phase[0].toUpperCase()+row.phase.slice(1)
+}
+
 // Ticks are range time. Liftoff can move during a hold, so do not label
 // them MET. Preserve the 50 ms distinction on consecutive samples.
 export function rangeTime(tick:string) {

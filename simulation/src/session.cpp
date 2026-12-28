@@ -534,13 +534,14 @@ std::size_t si_session::escapeCommand() const {
     return log.size();
 }
 
-void si_session::protect(Tick tick,Phase previous) {
+Boundary& si_session::protect(Tick tick,Phase previous) {
     if(edgeCount==edges.size()) {
         std::move(edges.begin()+1,edges.end(),edges.begin());
         --edgeCount;
     }
     edges[edgeCount++]={tick,log.size(),previous,state.flight.phase};
     continueHere=true;
+    return edges[edgeCount-1];
 }
 
 int si_session::send(Command c) {
@@ -556,8 +557,19 @@ int si_session::send(Command c) {
     if (state.flight.phase==Phase::Recovered) return SI_INTERLOCK;
     if (log.size()>=maxCommands) return SI_FULL;
     if (c.at==c.issued) {
+        const auto& yard=state.flight.yard;
+        const bool idle=c.action==SI_WORKS && yard.live() && !yard.running;
+        const bool checked=idle && yard.approved();
         const int result=state.apply(c);
         if (result!=SI_OK) return result;
+        // Put the player at the controls before motion, retaining any checks
+        // and feed choices. A handover during an existing run is not a start.
+        if (idle && yard.running) {
+            auto& edge=protect(c.issued,old);
+            edge.work=yard.job;
+            edge.checked=checked;
+            edge.delegated=yard.automatic;
+        }
         if (state.control.transit.tick==c.at) state.control.acquire(state.flight,state.access);
     } else {
         auto& queue=state.pending;
