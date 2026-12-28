@@ -116,7 +116,7 @@ async function start(){
     })
     return saved||'Could not save. Check device storage.'
   },review)
-  const foot=walking(world.cameras,pilot,act)
+  const foot=walking(world.cameras,pilot,act,()=>!replay.active&&!replay.pending)
   const desk=missionControl(world,pilot,act,foot.stop,menu,notice)
   const globe=orbitalMap(world.cameras,pilot,()=>{void queue(()=>pilot.run('read'))},message=>notice(message,'event'))
   const walkOption=$<HTMLOptionElement>('#camera option[value="walk"]')
@@ -238,7 +238,7 @@ async function start(){
   addEventListener('resize',refresh)
   pilot.onchange=(reply,seek)=>{
     checkpoints.write(reply.checkpoints)
-    if(seek){fraction=manualTicks=0;audio.reset()}
+    if(seek){fraction=manualTicks=0;audio.reset();foot.restored()}
     if(reply.forecastError)notice(reply.forecastError)
     refresh()
   }
@@ -254,6 +254,7 @@ async function start(){
     if(name!=='map'&&pilot.mapBody!==null)globe.leave()
     camera.value=choice
     world.set(name)
+    if(name==='walk'&&pilot.state.access.feet[2]>0)world.cameras.yaw=Math.PI
     if(restore){
       if(restore.workView!==undefined&&pilot.state.yard?.live){
         step=pilot.state.yard.step
@@ -320,7 +321,7 @@ async function start(){
       desk.leave()
       hud.hidden=false
       beginning=false
-      setCamera(card||pilot.state.yard?.live?'chase':pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && pilot.state.phase==='pad' && (options.has('walk')||!!record&&pilot.state.access.feet[2]>0)?'walk':'director')
+      setCamera(card||pilot.state.yard?.live?'chase':pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && pilot.state.phase==='pad' && (options.has('walk')||!!record&&pilot.state.role===1&&foot.away())?'walk':'director')
       refresh()
       draw()
       if(desk.visible())desk.focus()

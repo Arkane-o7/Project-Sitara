@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M1 / M2 · Stop a recorded walk on live handover
+
+Q03, Q04, Q28, Q30, Q33, Q34, Q36 and Q40. `node --experimental-strip-types web/test/walking-input.mjs artifacts/verify/works-pilot` reproduced a 1.4 m drift with no key after restore. The new binding sends one stop and passed replay isolation, pause, keyboard, pointer cancellation, blur, simultaneous inputs and lift checks with real pilot state. TypeScript and kit passed. Kept the [canopy study](https://github.com/Arkane-o7/Project-Sitara/tree/28838e577a0fda20dea474f7c0cabe086f652251) isolated. Browser, Wasm, physical input and camera checks pending. [Verification](documentation/m1-ingress.md#on-foot-continuation--28-december).
+
 ## 2026-12-28 · M2 · Distinguish line spread from projected skirt size
 
 Q03, Q04, Q09, Q24, Q28, Q33, Q34, Q36, Q39 and Q40. Ran `python3 -Werror tools/cluster_projection.py --check artifacts/verify/projected-recheck.json` on retained High and Low runtime vertices. The original 17.96° cluster misses late held-out outlines by up to 56.6 px. Changing spread in the projection gives a best median of 2.24 px at 63.4 s with 8.46 px worst error. Scaling the chord alone conflicts with the independent side photos. Reproduced all 36 results byte for byte. Added P50–51. Camera, actual line length, temporal dynamics, gameplay recheck and visual acceptance remain open. [Verification](documentation/m2-flyout.md).

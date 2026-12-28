@@ -12,23 +12,55 @@ export function route(f:Snapshot):[string,string,string?,Command?] {
     return f.access.sealed?['At the hatch','Board with assistance or open the covers to work through the checklist.','Board crew · F','use']:
       ['Passage clear','Enter the capsule and take your seat.','Enter capsule · F','use']
   }
-  if(height>0)return ['Crew access arm','Cross the bridge to the capsule. Hold ↑ to walk or use WASD.']
-  return ['Launch deck','Follow the arrows into the lift. Hold ↑ to walk or use WASD.']
+  if(height>0)return ['Crew access arm','Face the capsule. Hold W or the ↑ button to cross. T turns you around.']
+  return ['Launch deck','Follow the arrows to the lift. Hold W or the ↑ button to walk.']
 }
 
-export function walking(cameras:Cameras,pilot:Pilot,send:(key:Command,value?:number)=>unknown){
-  const held=new Set<string>()
-  let last=-1
+export function walking(cameras:Cameras,pilot:Pilot,send:(key:Command,value?:number)=>unknown,
+                        live:()=>boolean=()=>true){
+  // A hardware key, a held button and each touch own separate sources.
+  // Releasing one must never cancel another input with the same direction.
+  const held=new Map<string,string>()
+  let last=pilot.state.access.heading
+  const entry=pilot.state.access.feet
+  let side=0,forward=0
+  function clear(){
+    held.clear()
+    side=forward=0
+  }
+  function restored(){
+    clear()
+    last=pilot.state.access.heading
+  }
+  function away(){
+    const a=pilot.state.access
+    return a.heading>=0||!!a.direction||a.feet.some((v,i)=>Math.abs(v-entry[i])>1e-6)
+  }
   function drive(){
-    const access=pilot.state?.access
-    if(!access || pilot.state.paused)return
-    if(access.direction || !access.sealed || pilot.state.boarded){last=-1;held.clear();return}
-    const delta=(a:string,b:string)=>Number(held.has(a))-Number(held.has(b))
-    const dx=delta('d','a'),dy=delta('w','s')
+    const f=pilot.state,a=f.access
+    if(!live()||f.paused){clear();return}
+    if(f.phase!=='pad'||f.role!==1||f.yard?.live||a.direction||!a.sealed||f.boarded){
+      last=-1
+      clear()
+      return
+    }
+    let dx=side,dy=forward
+    if(held.size){
+      const keys=new Set(held.values())
+      dx=Number(keys.has('d'))-Number(keys.has('a'))
+      dy=Number(keys.has('w'))-Number(keys.has('s'))
+    }
     const move=cameras.mode==='walk'&&(dx||dy)
     const theta=(Math.atan2(dx,dy)-cameras.yaw)*180/Math.PI
     const angle=move?(Math.round(theta*2)/2%360+360)%360:-1
-    if(last!==angle){last=angle;send('walk',angle)}
+    if(last!==angle){
+      last=angle
+      send('walk',angle)
+    }
+  }
+  function steer(x:number,y:number){
+    side=x;forward=y
+    drive()
   }
   function turn(){
     cameras.yaw+=Math.PI
@@ -36,36 +68,40 @@ export function walking(cameras:Cameras,pilot:Pilot,send:(key:Command,value?:num
     drive()
   }
   function stop(){
-    held.clear()
+    clear()
     drive()
   }
-  function press(key:string){
-    if(cameras.mode!=='walk')return false
+  function press(key:string,source=key){
+    if(cameras.mode!=='walk'||!live())return false
     if(['w','a','s','d'].includes(key)){
-      held.add(key)
+      held.set(source,key)
       drive()
     }else if(key==='t')turn()
-    else if(key==='f'){stop();send('use')}
-    else return false
+    else if(key==='f'){
+      stop()
+      if(!pilot.state.paused)send('use')
+    }else return false
     return true
   }
-  function release(key:string){
-    if(held.delete(key))drive()
+  function release(source:string){
+    if(held.delete(source))drive()
   }
   addEventListener('keyup',e=>release(e.key.toLowerCase()))
   addEventListener('blur',stop)
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
   document.querySelector<HTMLButtonElement>('#turnaround')!.onclick=turn
   for(const [id,key] of [['forward','w'],['back','s']]){
     const b=document.querySelector<HTMLButtonElement>('#'+id)!
     b.onpointerdown=e=>{
+      if(e.button!==0)return
       e.preventDefault()
       b.setPointerCapture(e.pointerId)
-      press(key)
+      press(key,'touch'+e.pointerId)
     }
-    b.onlostpointercapture=()=>release(key)
-    b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();press(key)}}
-    b.onkeyup=e=>{if(e.key===' '||e.key==='Enter')release(key)}
-    b.onblur=()=>release(key)
+    b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>release('touch'+e.pointerId)
+    b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();press(key,id)}}
+    b.onkeyup=e=>{if(e.key===' '||e.key==='Enter')release(id)}
+    b.onblur=()=>release(id)
   }
-  return {drive,press,stop}
+  return {drive,press,stop,steer,restored,away}
 }

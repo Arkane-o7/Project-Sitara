@@ -42,3 +42,21 @@ python3 tests/parity.py --wasm artifacts/ingress/reg-cross-runtime/high.json art
 - Inspect `artifacts/ue/{cabin,cabin-low}`, `artifacts/ingress/{desktop,low,final,touch}.jpg`, `artifacts/ingress/port{0,1,2}` and `artifacts/ingress/reg-*`. The near edge and the cover are visible from the arm, the window is occluded while the shroud is present and the actual cloud texture is visible on the Earth-facing side after release. External spill and the strength of highlights still differ. The assembly bundle remains about 921 kB before compression. Low is a setting on the available Mac. Low-end PC, Windows, real touch and controller hardware remain unmeasured.
 
 Additional checks after wire correction passed. `node test/cadence.mjs` in web reached 20 equal ticks at 30, 60 and 144 Hz. `node test/persistence.mjs` restored the 4096-command fixture, rejected truncation and allowed a fresh start. `ART=../artifacts/ingress/handling node test/handling.mjs` exercised live time, the countdown save and early cutoff branch. The native HTTP bridge was checked with `python3 tests/pilot.py build/native/pilot artifacts/flight/pilot.json` then `cd web && node test/bridge.mjs`. Also checked `artifacts/ingress/game-check` for the independent walking input trace.
+
+## On-foot continuation · 28 December
+
+The simulated heading persists in a command recording. The keyboard, pointer and stick that requested it may no longer be held on another device. A live player should not keep walking after loading a saved heading with no input. The old binding compared with its own initial value of −1 and never sent the necessary stop. In the [native-backed check](../web/test/walking-input.mjs), saving at tick 50 with a northward walk and continuing until tick 70 moved the crew member another 1.4 m.
+
+On the live client, clear held input on a seek, remember the recorded heading and issue a single neutral command if appropriate. The saved file and replay retain the original command history. No live commands during review. A paused state waits for resume. A different keyboard key, held arrow button and touch pointer can now be released independently. Loss of focus, pointer cancellation or opening the flight menu releases motion. The updated prompts distinguish the **↑ button** from the arrow keys for looking around. Restore a displaced pilot to the walking view. Above the launch deck the view faces the hatch.
+
+```sh
+python3 tools/quiet.py
+node --experimental-strip-types web/test/walking-input.mjs build/native/pilot
+node --experimental-strip-types web/test/walking-input.mjs build/wasm/pilot.mjs
+cd web
+BASE=http://127.0.0.1:4179 node test/walking-resume.mjs
+BASE=http://127.0.0.1:4179 node test/walk.mjs
+BASE=http://127.0.0.1:4179 node test/ingress.mjs
+```
+
+During quiet hours used `artifacts/verify/works-pilot`. The missing command is recorded in `artifacts/verify/walk-before.log`. The rerun in `walk-after.log` passed stationary continuation, exact tape round trip, overlapping inputs, focus loss, lift, pause, replay and disabled movement after boarding. Single-worker TypeScript, `node --check web/test/walking-resume.mjs` and `python3 tools/check_kit.py` passed. The event surface in the Node test is a fixture. Actual browser gestures, focus, playback and Wasm checks are pending.
