@@ -90,6 +90,8 @@ For the [packaged timing protocol](documentation/m1-performance.md), add `watch`
 
 ## Fly in the browser
 
+The development source adds [controller setup and assignments](documentation/m1-controller.md) under About and in the flight menu. The Web-02 archive predates these changes. Check the verification notes before using a device.
+
 For the [same return route](documentation/m2-return-interface.md) in a rebuilt web preview use `npm --prefix web run preview -- --port 4175` and open [the development flight](http://127.0.0.1:4175/flight.html). Begin on Earth, use the main action three times, select 1,000× and open the return panel with **N** after orbit verification. **F6** shows crew receipts and events.
 
 After preparing the web build below, run `npm --prefix web run preview`. Open [the live rehearsal](http://127.0.0.1:4173/flight.html) or [WebGL 2 Low](http://127.0.0.1:4173/flight.html?quality=low&backend=gl). WebAssembly runs on your machine. For a native comparison only, `npm --prefix web run flight` serves [the bridge](http://127.0.0.1:4174/flight.html) with one C++ process per active tab. The two ports have separate browser save slots. A model change can make earlier recordings incompatible. The browser identifies their pack and retains the previous recording under its model hash when saving a new flight. Earlier recordings require the matching build.

@@ -1,4 +1,7 @@
 import './flight.css'
+import {controller,type Context} from './controller'
+import type {PadAction} from './gamepad'
+import {controllerPanel} from './controller-panel'
 import {meter,formatDuration} from './return-controls'
 import {readiness} from './readiness'
 import {returnConsole} from './return-panel'
@@ -445,6 +448,7 @@ async function start(){
     if(pilot.state.steering.active&&pilot.state.role===1)option('Attitude and Earth sight · G',()=>{close();guide.show()})
     if(pilot.state.network.active)option('Orbital radio · T',()=>{close();radio.show()})
     option('Sound and captions · F7',mix)
+    option('Controller settings…',controllerOptions)
     option('Save on this device',saveFlight)
     const manualSave=stored()
     if(manualSave)option('Load saved flight',()=>queue(async()=>{if(await begin(manualSave))close()}))
@@ -476,6 +480,7 @@ async function start(){
   }
   function about(){
     open('About this flight')
+    option('Controller settings…',controllerOptions)
     paragraph('A fictional three-person rehearsal based on ISRO’s Gaganyaan programme and the uncrewed G1 hardware example. Launch timing, steering, masses, winds, service fittings and interiors are reconstructed.')
     paragraph('A on the opening screen starts ground preparation. Enter checks the next task, then starts it. H holds or resumes work. D delegates the current phase or takes it back. Keys 1–3 set time to 1×, 10× or up to 1000×. Keys 4–6 set equipment to quarter, half or full speed. C cycles three virtual cameras for each job. Drag or use arrows to look around, + and − to zoom and Home to reset. A moving carrier takes time to stop. Holding a pump leaves the world clock running. Use Space to pause everything. F5 saves your flight.')
     paragraph('On the crew arm use O to open the covers, F to enter and B to secure your belt. O closes the covers. X shows the seat or exterior, Q selects a crew member and Z cycles the two windows. The cabin layout and mechanisms are illustrative.')
@@ -698,6 +703,110 @@ async function start(){
   primary.onclick=()=>{if(command){foot.stop();act(command);canvas.focus()}}
   camera.onchange=()=>{setCamera(camera.value as Choice);canvas.focus()}
   rate.onchange=()=>{act('rate',Number(rate.value));canvas.focus()}
+  function cycleCamera(){
+    const mode=world.cameras.mode
+    if(pilot.state.yard?.live)focusGround((world.cameras.workView+1)%3)
+    else if(directed||flightView(mode))setCamera('chase')
+    else{
+      const names=cameraNames.filter(n=>!flightView(n)&&!serviceView(n)&&
+        (n==='walk'?!walkOption.disabled:!inside(n)||pilot.state.boarded))
+      setCamera(names[(names.indexOf(mode)+1)%names.length])
+    }
+  }
+  function controllerOptions(){
+    open('Controller')
+    drawer.dataset.panel='controller'
+    controllerPanel(body,pad.profile(),pad.status(),pad.set)
+    drawer.scrollTop=0
+    $('#close').focus({preventScroll:true})
+  }
+  function startWalking(){
+    void queue(async()=>{if(await begin())setCamera('walk')})
+  }
+  function padAction(key:PadAction,context:Context){
+    if(beginning||replay.pending)return
+    const f=pilot.state,mode=world.cameras.mode
+    if(context==='title'){
+      if(key==='primary')$('#begin').click()
+      else if(key==='back')startWalking()
+      else if(key==='secondary')$('#chooseStart').click()
+      else if(key==='alternate')$('#prepareLaunch').click()
+      else if(key==='camera')$('#checkpoints').click()
+      else if(key==='pause')motionButton.click()
+      else if(key==='menu')controllerOptions()
+      return
+    }
+    if(context==='study'){
+      if(key==='back')leaveStudy()
+      else if(key==='centre')$('#resetStudy').click()
+      else if(key==='pause'&&!replay.active)pause()
+      else if(key==='menu')mix()
+      return
+    }
+    if(key==='pause'){
+      if(replay.active||!['recovered','failed','scrub'].includes(f.phase))pause()
+      return
+    }
+    if(key==='review'){review();return}
+    if(key==='menu'){confirmFault=false;menu();return}
+    if(context==='desk'){
+      if(key==='back')desk.key('escape')
+      else if(key==='station')desk.key('k')
+      else if(key==='primary')desk.key('enter')
+      else if(key==='secondary')desk.key('p')
+      else if(key==='alternate')desk.key('h')
+      else if(key==='camera')$('#toOther').click()
+      return
+    }
+    if(key==='camera'){cycleCamera();canvas.focus();return}
+    if(key==='centre'){world.cameras.reset();canvas.focus();return}
+    if(context==='replay'){
+      if(key==='primary')branchPanel()
+      else if(key==='back')review()
+      else if(key==='secondary')replay.key('pageup',false)
+      else if(key==='alternate')replay.key('pagedown',false)
+      return
+    }
+    if(context==='ground'){
+      if(key==='primary')ground.key('enter')
+      else if(key==='secondary')ground.key('d')
+      else if(key==='alternate')ground.key('h')
+      else if(key==='back')menu()
+      return
+    }
+    if(key==='station')desk.key('k')
+    else if(key==='primary'&&!primary.hidden&&!primary.disabled&&command&&mode!=='map')primary.click()
+    else if(key==='back'){
+      if(mode==='map')setCamera(globe.back())
+      else if(!walkOption.disabled)setCamera(mode==='walk'?'director':'walk')
+      else if(f.boarded)setCamera(mode==='seat'?'director':'seat')
+    }else if(key==='secondary'){
+      if(f.returnDesk)homeward.show()
+      else if(context==='walk'&&!cover.hidden)cover.click()
+      else if(f.boarded&&f.phase==='pad'&&!f.checked&&!f.paused&&!f.access.door)cover.click()
+      else if(f.steering.active)guide.show()
+    }else if(key==='alternate'){
+      if(context==='walk')foot.press('t')
+      else setCamera(directed?'chase':'cinematic')
+    }
+  }
+  const pad=controller({
+    context:()=>onTitle?'title':inspecting?'study':replay.active?'replay':
+      desk.visible()?'desk':pilot.state.yard?.live?'ground':world.cameras.mode==='walk'?'walk':'flight',
+    action:padAction,
+    steer:foot.steer,
+    notice:message=>{
+      if(drawer.open&&drawer.dataset.panel==='controller')text('#padStatus',message)
+      else if(!drawer.open)notice(message,'event')
+    },
+    look:(dx,dy,zoom)=>{
+      if(onTitle||beginning||replay.pending)return
+      if(inspecting){study?.look(dx,dy,zoom);return}
+      world.cameras.override?.()
+      if(dx||dy)world.cameras.move(dx,dy)
+      if(zoom!==1)world.cameras.magnify(zoom)
+    }
+  })
   addEventListener('keydown',e=>{
     if(starts.open()||beginning||systems.open()||radio.open()||guide.open()||homeward.open())return
     if(!onTitle&&!inspecting&&!drawer.open&&!desk.visible()&&!replay.active&&e.key==='F4'&&!e.repeat){
@@ -722,7 +831,7 @@ async function start(){
       if(e.key==='Enter'){e.preventDefault();queue(()=>begin())}
       if(e.key.toLowerCase()==='v'){
         e.preventDefault()
-        queue(async()=>{await begin();setCamera('walk')})
+        startWalking()
       }
       return
     }
@@ -765,7 +874,7 @@ async function start(){
     if(e.target instanceof HTMLSelectElement || (e.target instanceof HTMLButtonElement && (key==='enter'||key===' ')))return
     if(e.target instanceof HTMLInputElement && (key.startsWith('arrow')||['home','end','pageup','pagedown'].includes(key)))return
     if(pilot.state.yard?.live){
-      if(key==='c'){e.preventDefault();focusGround((world.cameras.workView+1)%3);return}
+      if(key==='c'){e.preventDefault();cycleCamera();return}
       if(ground.key(key)){e.preventDefault();return}
       if(!replay.active&&['1','2','3'].includes(key)){
         e.preventDefault();act('rate',[1,10,1000][Number(key)-1]);return
@@ -798,11 +907,7 @@ async function start(){
     }
     else if(key==='y' && !inside(world.cameras.mode) && world.cameras.mode!=='walk')
       setCamera(nextFlight(world.cameras.mode,pilot.state))
-    else if(key==='c'&&(directed||flightView(world.cameras.mode)))setCamera('chase')
-    else if(key==='c'){
-      const names=cameraNames.filter(n=>!flightView(n) && !serviceView(n) && (n==='walk'?!pilot.state.boarded:!inside(n)||pilot.state.boarded))
-      setCamera(names[(names.indexOf(world.cameras.mode)+1)%names.length])
-    }
+    else if(key==='c')cycleCamera()
     else if(key==='l')log()
     else if(key==='u'){display=!display;hud.hidden=!display}
   })
@@ -826,6 +931,7 @@ async function start(){
   function animate(now:number) {
     const seconds=Math.max(0,(now-previous)*.001)
     previous=now
+    pad.tick(seconds,now)
     if(onTitle && motion)elapsed+=seconds
     const f=pilot.state
     if(!onTitle&&!replay.active)foot.drive()
@@ -871,6 +977,7 @@ async function start(){
       await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()))
       world.resize()
     }
+    if(manual)pad.tick(ms/1000,performance.now())
     if(!replay.active)foot.drive()
     await actions
     if(replay.active&&!inspecting&&ms>0)await replay.step(ms)

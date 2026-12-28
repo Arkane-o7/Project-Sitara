@@ -23,10 +23,11 @@ export function walking(cameras:Cameras,pilot:Pilot,send:(key:Command,value?:num
   const held=new Map<string,string>()
   let last=pilot.state.access.heading
   const entry=pilot.state.access.feet
-  let side=0,forward=0
+  let side=0,forward=0,steeredAt:string|undefined
   function clear(){
     held.clear()
     side=forward=0
+    steeredAt=undefined
   }
   function restored(){
     clear()
@@ -36,7 +37,7 @@ export function walking(cameras:Cameras,pilot:Pilot,send:(key:Command,value?:num
     const a=pilot.state.access
     return a.heading>=0||!!a.direction||a.feet.some((v,i)=>Math.abs(v-entry[i])>1e-6)
   }
-  function drive(){
+  function drive(immediate=false){
     const f=pilot.state,a=f.access
     if(!live()||f.paused){clear();return}
     if(f.phase!=='pad'||f.role!==1||f.yard?.live||a.direction||!a.sealed||f.boarded){
@@ -54,6 +55,15 @@ export function walking(cameras:Cameras,pilot:Pilot,send:(key:Command,value?:num
     const theta=(Math.atan2(dx,dy)-cameras.yaw)*180/Math.PI
     const angle=move?(Math.round(theta*2)/2%360+360)%360:-1
     if(last!==angle){
+      const analog=angle>=0&&!held.size
+      if(analog&&last>=0&&!immediate){
+        // Some displays sample a moving thumb dozens of times per world
+        // step. Keep the latest direction for the next tick. Ignore drift
+        // either side of north without delaying a release or a direct key.
+        const change=Math.abs(angle-last)
+        if(steeredAt===f.tick||Math.min(change,360-change)<=1)return
+      }
+      steeredAt=analog?f.tick:undefined
       last=angle
       send('walk',angle)
     }
@@ -65,7 +75,7 @@ export function walking(cameras:Cameras,pilot:Pilot,send:(key:Command,value?:num
   function turn(){
     cameras.yaw+=Math.PI
     cameras.tilt=-.087
-    drive()
+    drive(true)
   }
   function stop(){
     clear()
@@ -84,7 +94,7 @@ export function walking(cameras:Cameras,pilot:Pilot,send:(key:Command,value?:num
     return true
   }
   function release(source:string){
-    if(held.delete(source))drive()
+    if(held.delete(source))drive(true)
   }
   addEventListener('keyup',e=>release(e.key.toLowerCase()))
   addEventListener('blur',stop)

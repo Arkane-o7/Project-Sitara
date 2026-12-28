@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M1 / M2 · Browser controller and inspection zoom
+
+Q03, Q04, Q28, Q30, Q33, Q36, Q39 and Q40. `node --experimental-strip-types` passed the controller, walking and inspection checks with a native walking tape and the actual Three.js camera. A 300-sample stick sweep issued 91 headings within one tick before correction, then one. Both triggers now need to return to rest. Zoom-in from 50 m now moves to 43.10 m instead of 58 m. The Playwright route passes syntax checking only. Single-worker TypeScript and `python3 tools/check_kit.py` pass. No browser, physical controller, audio or GPU during quiet hours. [Verification](documentation/m1-controller.md).
+
 ## 2026-12-28 · M1 / M2 · Stop a recorded walk on live handover
 
 Q03, Q04, Q28, Q30, Q33, Q34, Q36 and Q40. `node --experimental-strip-types web/test/walking-input.mjs artifacts/verify/works-pilot` reproduced a 1.4 m drift with no key after restore. The new binding sends one stop and passed replay isolation, pause, keyboard, pointer cancellation, blur, simultaneous inputs and lift checks with real pilot state. TypeScript and kit passed. Kept the [canopy study](https://github.com/Arkane-o7/Project-Sitara/tree/28838e577a0fda20dea474f7c0cabe086f652251) isolated. Browser, Wasm, physical input and camera checks pending. [Verification](documentation/m1-ingress.md#on-foot-continuation--28-december).

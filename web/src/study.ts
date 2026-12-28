@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {studyLook} from './study-look'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {local,partOf,wingRig,gridRig} from './assembly'
 import {titles,offsets,purpose} from './components'
@@ -440,8 +441,8 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
       configure(false)
     }else if(k==='arrowleft'||k==='arrowright')controls.rotateLeft(k==='arrowleft'?.12:-.12)
     else if(k==='arrowup'||k==='arrowdown')controls.rotateUp(k==='arrowup'?.12:-.12)
-    else if(k==='+'||k==='=')controls.dollyIn(1.16)
-    else if(k==='-')controls.dollyOut(1.16)
+    else if(k==='+'||k==='=')look(0,0,1/1.16)
+    else if(k==='-')look(0,0,1.16)
     else return
     e.preventDefault()
   }
@@ -469,6 +470,9 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
       gap:objects.get('HS.1')!.position.distanceTo(objects.get('HS.2')!.position),
       eye:camera.position.toArray(),normal:direction().toArray()}
   }
-  return {show,hide,draw,key,report}
+  function look(dx:number,dy:number,zoom:number){
+    studyLook(controls,dx,dy,zoom)
+  }
+  return {show,hide,draw,key,report,look}
 }
 export type Study=Awaited<ReturnType<typeof openStudy>>

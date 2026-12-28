@@ -1,0 +1,32 @@
+/* Controller focus can follow a pointer, when :focus-visible is suppressed. */
+:root[data-pad-focus] :is(button,select,a,input,summary):focus {
+  outline:3px solid var(--amber);
+  outline-offset:-2px;
+  box-shadow:inset 0 0 0 3px var(--night)
+}
+:root[data-pad-focus] input[type=range]:focus {outline-offset:2px}
+@media(forced-colors:active){
+  :root[data-pad-focus] :is(button,select,a,input,summary):focus {outline-color:Highlight}
+}
+#drawer[data-panel=controller]{width:min(588px,94vw);scroll-padding:62px 8px 16px}
+#controller {padding-bottom:4px}
+#controller summary {cursor:pointer;min-height:44px;padding:10px 12px;background:#11283c;border-radius:4px}
+#controller details strong {display:block;font-weight:600;color:var(--text)}
+#controller fieldset {margin:16px 0;padding:0;min-inline-size:0;border:0}
+#controller legend {color:var(--amber);font-weight:600;font-size:17px;line-height:1.4;padding:0 0 6px}
+#controller label {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+ gap:8px 14px;min-height:48px;padding-block:4px;border-bottom:1px solid var(--rule)}
+#controller select {background:#142c40;padding:0 10px;width:184px;max-width:100%;font-size:15px}
+#controller input {accent-color:var(--amber);margin:0;cursor:pointer}
+#controller input[type=checkbox] {width:24px;height:24px;margin-right:10px}
+#controller .padRange {grid-template-columns:minmax(0,1fr) minmax(100px,34%) 54px}
+#controller .padRange input {width:100%;min-width:0;height:34px}
+#controller .padRange span:last-child {text-align:right;font:14px var(--mono);color:var(--ice)}
+#controller #padStatus {color:#ace8dd;min-height:1.5em;margin:6px 0 12px}
+@media(max-width:480px) {
+  #drawer[data-panel=controller]{padding-inline:16px;max-height:92dvh}
+  #controller .padRange {grid-template-columns:1fr auto}
+  #controller .padRange input {grid-column:1/-1;grid-row:2}
+  #controller label:has(select){grid-template-columns:minmax(0,1fr);padding-block:10px}
+  #controller select {width:100%}
+}

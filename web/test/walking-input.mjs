@@ -65,6 +65,32 @@ foot.steer(0,1)
 foot.steer(0,1)
 foot.steer(0,0)
 assert.deepEqual(drop(),[['walk',180],['walk',-1]])
+// Keep one changed analogue heading per tick regardless of display rate.
+// A stop, an explicit turn, and a keyboard input still take effect at once.
+camera.yaw=0
+for(let i=0;i<300;i++)foot.steer(i/300,1)
+assert.deepEqual(drop(),[['walk',0]])
+pilot.state=fly('read','advance 1 0').at(-1).state
+foot.drive()
+assert.deepEqual(drop(),[['walk',45]])
+pilot.state=fly('advance 2 0').at(-1).state
+foot.steer(1,.99)
+foot.steer(1,1)
+assert.deepEqual(drop(),[],'suppress noise within one degree')
+foot.steer(1,0)
+foot.press('t')
+foot.press('s')
+keyup('s')
+foot.steer(0,0)
+assert.deepEqual(drop(),[['walk',90],['walk',270],['walk',0],['walk',270],['walk',-1]])
+camera.yaw=0
+foot.steer(-.01,1)
+pilot.state=fly('advance 3 0').at(-1).state
+foot.steer(.009,1)
+assert.deepEqual(drop(),[['walk',359.5]],'ignore drift across north')
+foot.steer(.041,1)
+foot.steer(0,0)
+assert.deepEqual(drop(),[['walk',2.5],['walk',-1]])
 assert.match(route(pilot.state)[1],/Hold W/)
 live=false
 pilot.state=loaded.state
