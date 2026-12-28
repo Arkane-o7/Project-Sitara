@@ -166,6 +166,7 @@ def main():
     defer_heavy_job()
     check_space(args.output,extra=100_000_000)
     subprocess.run([sys.executable,'tests/asset.py',str(source)],cwd=root,check=True)
+    subprocess.run([sys.executable,'tests/first_mesh.py',str(source)],cwd=root,check=True)
     args.output.mkdir(parents=True,exist_ok=True)
     manifest=json.loads((source/'assembly.json').read_bytes())
     shutil.copyfile(source/'assembly.json',args.output/'assembly.json')

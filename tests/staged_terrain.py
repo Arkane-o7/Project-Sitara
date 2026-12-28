@@ -46,13 +46,22 @@ def verify(source):
                     f.write(struct.pack('<f', v[field]+delta))
                 reject(stage, 'First Pad')
                 grid.write_bytes(data)
+            # Far end of the long straight, far from the G19 square.
+            vertices=struct.iter_unpack('<5f',memoryview(data)[16:])
+            j,cell=min(enumerate(vertices),key=lambda p:
+                       (p[1][0]+298.)**2+(p[1][1]-1030.)**2)
+            with grid.open('r+b') as f:
+                f.seek(16+20*j+8)
+                f.write(struct.pack('<f',cell[2]+.01))
+            reject(stage,'First Pad transfer')
+            grid.write_bytes(data)
             with grid.open('r+b') as f:
                 f.seek(8)
                 f.write(struct.pack('<II', *reversed(struct.unpack_from('<II', data, 8))))
             reject(stage, 'grid')
             grid.write_bytes(data)
         check_registration(stage)
-    print('Both terrain tiers accepted. Rejected 3 chart shifts, 10 shifted anchor fields and 2 swapped dimensions.')
+    print('Both terrain tiers accepted. Rejected 3 chart shifts, 10 shifted anchor fields, 2 raised floors and 2 swapped dimensions.')
 
 
 if __name__ == '__main__':

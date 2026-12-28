@@ -10,6 +10,7 @@ import struct
 import sys
 from storage import check_space
 from yard_path import BASE, inputs, Reservation
+from first_path import FLP_E, FLP_N, clearance
 
 ROOT=Path(__file__).resolve().parents[1]
 URL="https://elevation-tiles-prod.s3.amazonaws.com/skadi/N13/N13E080.hgt.gz"
@@ -64,8 +65,6 @@ def sample(grid):
     return height
 
 
-# G19, metres in EPSG:32644 relative to the published SLP position.
-FLP_E,FLP_N=501.983802216,1447.29808457
 HALF=40.
 
 
@@ -81,6 +80,19 @@ def layout(meta,low):
     # The far reversing rail ends south of -1450 m in ENU. Retain a
     # full graded shoulder before reverting to the regional row spacing.
     rows.update(range(-1560,101,20 if low else 16))
+    # Keep every 250 m coastal station and the full SLP approach grid.
+    # Reuse rows within 5 m of an existing SLP sample in the north.
+    interval=20 if low else 16
+    near=5 if low else 3
+    rows={n for n in rows if not (-1560<=n<=100 and n%250 and
+                                  0<abs(math.remainder(n+1560,interval))<=near)}
+    if low:
+        for a in (875,1000,1125,1250):
+            rows.update((a+42,a+83))
+        rows.update((1562,1688))
+    else:
+        rows.update(range(925,1350,50))
+        rows.update((1525,1575,1675))
     rows=sorted(rows,reverse=True)
     far=80 if low else 144
     inner=32 if low else 64
@@ -109,6 +121,33 @@ def columns(meta,n,common,east):
     return beach,cols
 
 
+def grade_contacts(rows,grid):
+    """Find vertices supporting any triangle that can touch the pavement.
+
+    Proximity at vertices alone misses long triangles crossing a narrow
+    road. Both corridor distance and the apron margins are 1-Lipschitz.
+    A disc enclosing a triangle is disjoint when its centre margin exceeds
+    the radius. Otherwise pin all three corners, including on Low.
+    """
+    pins=set()
+    for i,(north,south) in enumerate(zip(rows,rows[1:])):
+        if north<FLP_N-610 or south>FLP_N+316:
+            continue
+        top,bottom=grid[i][1],grid[i+1][1]
+        for j in range(len(top)-1):
+            if max(top[j+1],bottom[j+1])<FLP_E-925 or min(top[j],bottom[j])>FLP_E+225:
+                continue
+            nw,ne,sw,se=(i,j),(i,j+1),(i+1,j),(i+1,j+1)
+            for tri in ((nw,ne,sw),(se,sw,ne)):
+                pts=[(grid[r][1][k],rows[r]) for r,k in tri]
+                e=sum(x for x,_ in pts)/3
+                n=sum(y for _,y in pts)/3
+                reach=max(math.hypot(x-e,y-n) for x,y in pts)
+                if clearance(e,n)<=reach+1.:
+                    pins.update(tri)
+    return pins
+
+
 def generate(folder):
     meta=json.loads((folder/"site.json").read_bytes())
     west=-(meta["pixel"][0]+1024)*10
@@ -124,9 +163,11 @@ def generate(folder):
         rows,common,east=layout(meta,low)
         nx=len(common)+east+2
         data=bytearray(struct.pack("<4sIII",b"SDEM",1,nx,len(rows)))
-        for n in rows:
-            beach,cols=columns(meta,n,common,east)
-            for e in cols:
+        grid=[columns(meta,n,common,east) for n in rows]
+        contact=grade_contacts(rows,grid)
+        for i,n in enumerate(rows):
+            beach,cols=grid[i]
+            for j,e in enumerate(cols):
                 x,y=cos*e-sin*n,sin*e+cos*n
                 h=height(x,y)
                 # Local apron on the current estimated working deck datum.
@@ -134,7 +175,11 @@ def generate(folder):
                 h=foot+(h-foot)*blend*blend*(3-2*blend)
                 # The old FLP structures dominate the raw sample. Use the
                 # neighbourhood median inside the estimated facility footprint.
-                f=min(1,max(0,(math.hypot(e-FLP_E,n-FLP_N)-65)/85))
+                original=(math.hypot(e-FLP_E,n-FLP_N)-65)/85
+                # Retain a margin for the triangles adjacent to each
+                # foundation. Preserve the regional surface farther out.
+                envelope=0. if (i,j) in contact else (clearance(e,n)-32.)/68.
+                f=min(1,max(0,min(original,envelope)))
                 h=7+(h-7)*f*f*(3-2*f)
                 if e==beach:
                     h=-.20

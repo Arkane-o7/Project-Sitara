@@ -1,6 +1,7 @@
 """Second Launch Pad rehearsal. See research/pad.md for datums and proxy choices."""
 from geometry import Part
 from works import works
+from first_pad import first_pad
 from carrier import carrier, skirt
 from apron import apron, sign
 from suppression import suppression
@@ -339,4 +340,4 @@ def mount(detail):
 
 def pad(detail):
     return [*mount(detail),*carrier(detail),tower(detail),bridge(detail),lift(detail),gate(detail),services(detail),tether(detail),lightning(detail),apron(detail),
-            *works(detail)]
+            *works(detail),*first_pad(detail)]

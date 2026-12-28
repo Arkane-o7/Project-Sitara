@@ -31,6 +31,7 @@ subprocess.run([sys.executable,str(root/"tests/cabin.py"),str(args.out)],check=T
 subprocess.run([sys.executable,str(root/"tests/profile.py"),str(args.out)],check=True)
 subprocess.run([sys.executable,str(root/"tests/mount.py"),str(args.out)],check=True)
 subprocess.run([sys.executable,str(root/"tests/pad.py"),str(args.out)],check=True)
+subprocess.run([sys.executable,str(root/"tests/first_mesh.py"),str(args.out)],check=True)
 subprocess.run([sys.executable,str(root/"tests/bay_fit.py"),str(args.out)],check=True)
 subprocess.run([sys.executable,str(root/"tests/carrier_fit.py"),str(args.out)],check=True)
 subprocess.run([sys.executable,str(root/"tests/path_geometry.py"),str(args.out)],check=True)

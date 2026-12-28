@@ -2,6 +2,9 @@
 
 Datum and uncertainty in research/first-pad.md. Independent of the renderers.
 """
+import argparse
+import json
+from pathlib import Path
 from typing import NamedTuple
 
 import numpy as np
@@ -117,11 +120,59 @@ def report(frame):
     print('Fit',distances(path,frame.ground).round(2))
     print('Check',distances(path,frame.withheld).round(2))
     if frame is C56:
-        print('Mast feet and launch opening',on_ground([(1048,264),(1133,314),(1384,289),(1185,293)],p,frame).round(1))
-    for station,h in ((LIMITS[0],60.),(LIMITS[0],64.),(LIMITS[0],74.),(LIMITS[1],76.)):
+        feet=on_ground([(1048,264),(1133,314),(1384,289)],p,frame)
+        print('Mast feet',feet.round(1))
+        for point,tip in zip(feet,[(1059,45),(1148,25),(1405,34)]):
+            def residual(h):
+                return project(point+[0,0,h[0]],p,frame)-tip
+            h=least_squares(residual,[120.])
+            print('Apparent mast height',round(float(h.x[0]),2),'m, delta px',h.fun.round(2))
+    else:
+        actual=project([[x,y,0.] for x,y in route.MASTS],p,frame)
+        # Front base partly hidden by road and MST. The tips are cropped.
+        print('Held C60 mast bases, delta px',(actual-[(1198,192),(1372,221),(1544,212)]).round(2))
+    for station,h in ((LIMITS[0],60.),(LIMITS[0],64.),(LIMITS[0],66.5),
+                      (LIMITS[0],74.),(LIMITS[1],76.)):
         print(round(station,2),h,project([*route.at(station)[:2],h],p,frame).round(2))
 
 
+FRONT=Frame('C56-P9',(2400,1350),(831,140),np.empty(0),np.empty(0),np.empty(0),(0.,0.))
+
+
+def fit_pif():
+    # Use six well-separated door edges plus the lintel. All fit objects
+    # are in the same PIF frame. Keep outer stair and crown independent.
+    points=np.array([(18.38,-7.5,0.),(18.38,7.5,0.),(18.38,-10.5,15.5),
+                     (18.38,10.5,15.5),(18.38,-3.5,41.2),(18.38,3.5,41.2),
+                     (19.165,-12.12,55.6),(19.165,18.12,55.6)])
+    pixels=np.array([(247,749),(374,748),(204,609),(401,609),
+                     (269,365),(335,365),(186,227),(474,228)])
+    def residual(q):
+        return (project(points,q,FRONT)-pixels).ravel()
+    result=least_squares(residual,[174.,7.,27.,180.,-1.,0.,1470.],
+                         bounds=([70.,-40.,0.,150.,-20.,-8.,650.],
+                                 [420.,55.,95.,210.,25.,8.,3800.]),x_scale='jac')
+    print('P9 opening and lintel',np.linalg.norm(result.fun.reshape(-1,2),axis=1).round(2))
+    if not result.success or result.active_mask.any():
+        raise ValueError('Front calibration reached a search boundary')
+    return result.x
+
+
+def save(output):
+    records={}
+    for view in (C56,C60,FRONT):
+        p=fit_pif() if view is FRONT else fit(view)
+        print(view.name,'camera',p.round(3))
+        eye,axes,f=camera(p)
+        records[view.name]=dict(eye=eye.tolist(),axes=axes.tolist(),focal=float(f),size=view.size)
+    output.write_text(json.dumps(records,indent=2)+'\n')
+
+
 if __name__=='__main__':
+    cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('--output',type=Path)
+    options=cli.parse_args()
     for item in (C56,C60):
         report(item)
+    if options.output:
+        save(options.output)

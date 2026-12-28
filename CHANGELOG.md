@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added the graded First Pad transfer path, integration hall and sixteen sliding leaves to both detail levels. Camera tests check three different door states. [Review](documentation/m3-first.md).
+
 - First Pad has a separate measured approach and camera comparison for C56 and C60. The dated image checks protect against fitting a route on bare dunes [Review](research/first-pad.md#comparing-the-two-aerial-views).
 
 - Web-04 runs the revised hall, checks three preparation starts and eight later phases and preserves 03b. Its offline extraction and the updated Mac ground tour passed [Review](documentation/m2-prepared.md#web-04--long-western-arms).

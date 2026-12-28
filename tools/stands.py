@@ -20,6 +20,7 @@ import zlib
 from quiet import defer_heavy_job
 from storage import check_space
 from yard_path import Reservation
+from first_path import clearance
 
 ROOT=Path(__file__).resolve().parents[1]
 SPEC=ROOT/'assets/earth/stands.json'
@@ -254,6 +255,8 @@ def placements(meta):
             low_width=min(28.,1.21*width)
             margin=low_width*.55
             if abs(along)<83+margin and abs(side)<84+margin or pad<65+margin:
+                continue
+            if clearance(e,north)<margin+1.:
                 continue
             if reservation.nearest(along,side)[0]<12+margin:
                 continue

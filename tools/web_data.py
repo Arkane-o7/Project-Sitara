@@ -34,6 +34,7 @@ def native(name):
 def run(*args):
     subprocess.run(args,cwd=root,check=True)
 run(sys.executable,"tests/asset.py","build/assets")
+run(sys.executable,"tests/first_mesh.py","build/assets")
 run(sys.executable,"tests/launch_boat.py","build/assets")
 run(sys.executable,"tests/chest_fit.py","build/assets")
 run(sys.executable,"tests/well_mesh.py","build/assets")

@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M3 · Graded First Pad and the PSLV integration hall
+
+Q03, Q06, Q10, Q33–36 and Q40. The exported approach and PIF pass 17,762 ground samples per tier, local canopy exclusions, 16 leaf measurements and three Blender comparisons in both tiers. A4 corrected the highest open pair in C56 and the two later aerial states. Rebuilt assets, checked both client packs and SLP rail contacts. The wide views still miss the crest. No player run on the new geometry yet. [Verification](documentation/m3-first.md).
+
 ## 2026-12-28 · M3 · First Pad approach and separate hall cameras
 
 Q03, Q06, Q10, Q34–36 and Q40. Five satellite dates, two different campaigns, a film and technical documents F09–F16 added. Reproduced a false fit before construction in flp-archive-red.log. The new whole-corridor check rejects that date and three synthetic controls. 2019, 2023, 2025 and 2026 fit radii from 261.9 to 266.9 m. Held ground residuals reached 5.84 px in C56 P10 and 6.58 px in C60 image 6. The door seams and roofline study remains provisional. See flp-history, flp-photos and flp-pose-final in artifacts/verify. Repeated tools/site_data.py --compare --output build/flp-compare. Both terrain and stand binaries and site.json matched Web-04 byte for byte. First grade, quiet hours and kit passed. No new flight hardware, terrain or buildings at this checkpoint [Verification](research/first-pad.md#comparing-the-two-aerial-views).

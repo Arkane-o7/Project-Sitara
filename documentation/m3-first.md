@@ -1,0 +1,50 @@
+# First Pad · Registered approach and integration hall
+
+## Ground and hall A4 · 28 December 2026
+
+Compare the [source study and its limits](../research/first-pad.md#ground-and-doors--28-december-2026). The First Pad is distinct from the Gaganyaan pad. Its new geometry is a work in progress on `feature/pad-readiness`. This checkpoint tests the shared assets, the terrain and input preparation. Web-04d remains the playable reference.
+
+### Measurements
+
+- The old ground beneath the new corridor ranged from −6.00 to +8.26 m from the selected grade. Six tree envelopes conflicted. A first buffer left a 115 mm error in a Low triangle. The new contact test reserves intersecting triangles. Every tier has 17,762 surface probes including both tangents, bend and estimated foundations. The maximum absolute errors are 0.062 and 0.116 mm. The maximum tier difference is 0.111 mm. These measure consistency with the chosen surface. The real elevations, profile and gauge remain uncertain.
+- The actual rail mesh has 2,688 and 1,632 head vertices within 95 to 147.1 mm of the triangulated terrain. No crown conflict among 2,472 and 1,059 local stands. Global counts 15,883 and 6,911. Keep 81 coastal stations. High has 353 × 333 points and 233,728 triangles, Low 220 × 191 and 83,220. Both remain within prior budgets. On the Second Pad 27,272 checks per tier found 149.6–168.7 and 156.0–177.2 mm at the running rails.
+- The integration hall has a 35 m depth, 30 m frontage, estimated 66.5 m body and 16 independent door leaves. The first version tilted relative to the local vertical by enough to miss the 3 mm test by about 1 mm. Rotate the structure into its local tangent frame. Keep the tolerance. The complete High pad file has 381,308 triangles in 17,040,448 bytes. Low has 194,784 in 8,960,420 bytes.
+- The near camera fit uses eight points with residuals 1.29–8.27 px. Ten separate GLB corners and seams miss by 0.56% median and 1.16% peak of the 628 px wall. Some dimensions used the same photograph. This is an image consistency check. The two additional independent wide shots still put the front roof edge 5.33 and 7.34 px low and 0.04 px left and 4.89 px right respectively.
+- A2 had an empty dark opening, broad pale band and all doors open. A3 restored the deep galleries and paired lights but closed one pair too many. The vertex check rejected a zero gap at pair six. A4 has 15, 7, 7, 7, 7, 7, 0 m in P9. The two top visible corners are 2.71 and 2.46 px away. The exported transfer pose uses the 7 m opening through the top. A separate regression rejected using that pose for all three photos. In P10 all seven pairs appear closed. In C60 image 6 only the first pair appears open. The final study checks all seven clear widths again after each pose. Neutral diagnostic renders exclude the moving vehicle, vegetation, sky and gameplay lights. Wing depths, finish, roof crown, mechanisms, internal framing and ground dressing need more work. No door motor is driven in a player yet.
+
+### Repeat
+
+Use the prepared toolchain and source scenes in the [build instructions](../README.md). Use the terrain Python environment for the archived satellite and site steps and NumPy and SciPy for camera fitting. Check quiet hours in both checkouts and allow room in the project storage budget.
+
+```sh
+python3 tools/quiet.py
+python3 tools/storage.py --extra-gb 1 --destination build
+python3 tests/first_transfer.py --archive
+python3 tools/site_data.py --compare --output build/flp-site2
+python3 tests/first_projection.py
+python3 tools/first_frame.py --output artifacts/verify/flp-poses.json
+python3 tools/assets.py
+python3 tests/first_mesh.py build/assets
+python3 tests/first_visual.py build/assets artifacts/verify/flp-poses.json
+python3 tools/web_data.py
+python3 tools/desktop_data.py
+python3 tools/web_inputs.py
+python3 tests/first_bed.py --trees --mesh
+python3 tests/staged_terrain.py
+python3 tests/desktop_data.py
+python3 tests/track_bed.py desktop/Content/FlightData build/web-data/site.json
+python3 tests/browser_package.py
+```
+
+Set `BLENDER` to the installed binary. In the feature checkout a fresh `build/flpa4` assembly export was compared byte for byte with the ordinary kit. Use the latter to reproduce.
+
+```sh
+for tier in '' -low
+do
+  "$BLENDER" --background --factory-startup --threads 3 --python-exit-code 1 \
+    --python blender/first_study.py -- build/assets build/flp-site2 \
+    artifacts/verify/flp-poses.json artifacts/verify/flpa4-poses "$tier" C60-6 C56-P10 C56-P9
+done
+```
+
+Evidence in `.local/crew-loop/artifacts/verify/` includes `flp-bed-red.log`, `flp-before-trees.log`, `flp1-surface.log`, `flp2-*.log`, `flp-mesh-red.log`, `flpa1-mesh.log`, `flpa3-door-red-study.log` and `flpa4-*.log`. The old terrain failed the grid check. The old assembly failed the new component check. Intentional 1 cm grade changes and 15 other chart or surface changes were rejected. Current data passed the 35 input checks. The web and desktop terrain and tree files match byte for byte. `flpa2`, `flpa3`, `flpa4` and `flpa4-poses` hold the three comparisons in both tiers. Compare `flp-hall-04.jpg`, `flp-hall-04-wide.jpg` and `flp-pif-retake.jpg` locally. Keep the source photographs and comparison sheets out of Git. A4 uses Blender 5.1.2 on Mac. A player test, door sweep, parking location, mobile enclosure, umbilical tower, frame-rate review and launch hardware remain open.

@@ -72,6 +72,8 @@ def check_models(folder, stamps):
         require(mark == stamps[name], 'Manifest mismatch in '+name)
     parts = {p['id'] for p in assembly['parts']}
     required = MOVING | {"ARM", "GATE", "LIFT", "CARRIER", "MOUNT", "T0", "VAB", "SVAB"}
+    required.update({'FLP.PIF', 'FLP.Rail'})
+    required.update(f'FLP.D{k}{side}' for k in range(1, 9) for side in 'LR')
     missing = required - parts
     require(not missing, 'Missing assembly pivots '+', '.join(sorted(missing)))
     for suffix in ('', '-low'):
@@ -133,19 +135,26 @@ def check_registration(folder):
         with (folder/name).open('rb') as stream:
             expected = struct.pack('<4sIII', b'SDEM', 1, len(common)+east+2, len(rows))
             require(stream.read(16) == expected, 'Refresh the terrain grid in '+name)
+            grid=[terrain.columns(coast,n,common,east) for n in rows]
+            def registered(i,j):
+                e,n=grid[i][1][j],rows[i]
+                stream.seek(16+20*(i*len(grid[i][1])+j))
+                x,y,z,u,v=struct.unpack('<5f',stream.read(20))
+                ex,ey=c*e-s*n,s*e+c*n
+                ez=7-14-(ex*ex+ey*ey)/(2*terrain.R)
+                return (math.hypot(x-ex,y-ey)<.002 and abs(z-ez)<.002 and
+                        abs(2048*u-1024-u0-e/10)<.001 and abs(2048*v-v0+n/10)<.001)
+
             for i, n in enumerate(rows):
                 if abs(n-terrain.FLP_N)>terrain.HALF:
                     continue
-                _, cols = terrain.columns(coast, n, common, east)
+                _, cols = grid[i]
                 for offset in (-terrain.HALF, 0, terrain.HALF):
                     e = terrain.FLP_E + offset
-                    stream.seek(16 + 20*(i*len(cols)+cols.index(e)))
-                    x,y,z,u,v = struct.unpack('<5f', stream.read(20))
-                    ex, ey = c*e-s*n, s*e+c*n
-                    ez = 7-14-(ex*ex+ey*ey)/(2*terrain.R)
-                    require(math.hypot(x-ex, y-ey)<.002 and abs(z-ez)<.002 and
-                            abs(2048*u-1024-u0-e/10)<.001 and abs(2048*v-v0+n/10)<.001,
+                    require(registered(i,cols.index(e)),
                             'Check First Pad position, grade and texture coordinates in '+name)
+            for i,j in sorted(terrain.grade_contacts(rows,grid)):
+                require(registered(i,j), 'Refresh the First Pad transfer grade in '+name)
 
 
 def changed_copies(stamps):
