@@ -1926,6 +1926,15 @@
     "reviewed": "2026-12-28"
   },
   {
+    "id": "P52",
+    "publisher": "John, Sukrutha and Karthikeyan, VSSC",
+    "title": "Modelling of Parachute Cluster Dynamics for Crew Module Descent (2025)",
+    "url": "https://doi.org/10.3233/ATDE250367",
+    "supports": "Sections 3.2–4.3 compare entrained air, cluster trim, canopy contact and crew module angular rates on the Indian Pad Abort Test.",
+    "limit": "Two mains after inflation. No measurement of the initial orientations. Contact coefficients approximate. Reference only, no copied assets.",
+    "reviewed": "2026-12-28"
+  },
+  {
     "id": "G107",
     "publisher": "US Navy, DVIDS",
     "title": "INS Jalashwa from USS Comstock, Bay of Bengal, 8 April 2025",

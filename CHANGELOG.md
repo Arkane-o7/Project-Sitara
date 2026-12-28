@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a CPU geometry check that reproduces main canopy intersections in the daylight exercise. [Review](documentation/m2-cluster.md).
+
 - Added independent outline measurements for the three mains across four lenses and both detail levels. Recorded the unresolved discrepancy in spacing. [Review](documentation/m2-flyout.md).
 
 - Before bundling, load the selected WebAssembly modules and compare an assembly hold against native. The next local launcher will name incomplete or changed site files before opening a browser. [Review](documentation/browser-week.md#input-and-extraction-checks--28-december).

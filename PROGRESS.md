@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M2 · Prove the canopy intersections
+
+Q04, Q09, Q24, Q28, Q33, Q34, Q36, Q39 and Q40. On study/cluster-response used a small C++ driver with the real core and measured each panel mesh. `python3 tests/cluster.py artifacts/verify/original-0-1-sea.csv artifacts/verify/run-original-0-1-sea.log --baseline` reproduced 12 intersections in 24 samples on both tiers over 4,584 steps. Without the baseline option the clearance test fails. Reproduced splashdown at 245999 and the inland negative control at 231897. `python3 tools/check_kit.py` passed with P52 added. Browser and graphical inspection pending. [Verification](documentation/m2-cluster.md).
+
 ## 2026-12-28 · M2 · Distinguish line spread from projected skirt size
 
 Q03, Q04, Q09, Q24, Q28, Q33, Q34, Q36, Q39 and Q40. Ran `python3 -Werror tools/cluster_projection.py --check artifacts/verify/projected-recheck.json` on retained High and Low runtime vertices. The original 17.96° cluster misses late held-out outlines by up to 56.6 px. Changing spread in the projection gives a best median of 2.24 px at 63.4 s with 8.46 px worst error. Scaling the chord alone conflicts with the independent side photos. Reproduced all 36 results byte for byte. Added P50–51. Camera, actual line length, temporal dynamics, gameplay recheck and visual acceptance remain open. [Verification](documentation/m2-flyout.md).
