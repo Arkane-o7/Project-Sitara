@@ -14,10 +14,10 @@ Y=-84.5
 def sign(p):
     """Original letter outlines on the service face. Agency mark omitted."""
     for x in (-6.21,6.21):
-        p.box("shade",(x,-16.41,-4.37),(.09,.04,7.55),layer="sign")
-    for z in (-.66,-8.08):
+        p.box("shade",(x,-16.41,BASE/2-.07),(.09,.04,-BASE-1.05),layer="sign")
+    for z in (-.66,BASE+.52):
         p.box("shade",(0,-16.41,z),(12.46,.04,.09),layer="sign")
-    for text,size,z,ink in (("SDSC SHAR",.54,-4.88,"navy"),("SRIHARIKOTA",.375,-6.06,"oxide")):
+    for text,size,z,ink in (("SDSC SHAR",.54,-4.07,"navy"),("SRIHARIKOTA",.375,-5.24,"oxide")):
         for i,c in enumerate(text):
             if c==" ":continue
             x=(i-(len(text)-1)*.5)*size
@@ -107,8 +107,7 @@ def access(p):
 
 
 def works(p):
-    # Walkway rails along the channels. Profile below grade and the
-    # transition into the buried jet deflector remain unresolved.
+    # Walkway rails along the channels. Subsurface shape estimated.
     for s in (-1,1):
         # The large red riser is only visible on the right in both G34
         # photos. The far end turns down ahead of the track bed.
@@ -130,7 +129,7 @@ def works(p):
                 p.box("concrete",(x,12,Z+.31),(.58,1.17,.62),layer="water")
             p.rod("guard",(-11,12,Z+.84),(-11,12,Z),.27,layer="water")
             p.rod("guard",(-69,12,Z+.84),(-69,12,Z),.27,layer="water")
-        for y in (-23.7,-9.5):
+        for y in (-23.7,-10.44):
             p.beam("sandstone",(s*35,y,Z-.1),(s*75,y,Z-.1),.38,.48,layer="edge")
             for i in range(15):
                 u=s*(35+40*i/14)
@@ -144,14 +143,23 @@ def apron(detail):
     p.layer="concrete"
     p.box("sandstone",(0,-29.5,Z-.176),(59,30,.312))
     p.box("sandstone",(0,-56.8,Z-.19),(48,25,.32))
-    p.box("concrete",(0,14,Z-.203),(116,47,.33))
+    # A continuous apron with an actual slot. The lower liner spans all
+    # coarse terrain cells affected by the grade cut at either detail level.
+    def slab(x,y,w,d,level,mat='concrete',thickness=.33):
+        p.box(mat,(x,y,Z+level-thickness*.5),(w,d,thickness))
+    slab(0,20.32,116,34.36,-.038)
+    slab(0,-6.32,116,6.36,-.038)
+    for side in (-1,1):
+        slab(side*34.07,0,47.86,6.28,-.038)
+        slab(side*28.57,0,36.86,76,-.123,'wall',.13)
+        slab(0,side*20.57,20.28,34.86,-.123,'wall',.13)
     p.box("sandstone",(0,-11.94,Z-.207),(62.3,5.25,.34))
     # Pavement joints, paired rails and the cable gutters in the approach.
     for i in range(-8,9):
         p.box("wall",(i*3.63,-29.45,Z-.018),(.022,29.7,.008))
     for s in (-1,1):
         monitor(p,s)
-        p.box("wall",(s*28,3.51,Z-.176),(55.9,1.94,.302))
+        p.box("wall",(s*28,3.827,Z-.176),(55.9,1.306,.302))
         p.box("portal",(s*28,4.13,Z-.173),(55.9,.11,.31))
         p.box("wall",(s*29,10,Z-.166),(57.94,1.82,.29))
     access(p)

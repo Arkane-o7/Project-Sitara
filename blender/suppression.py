@@ -2,9 +2,10 @@
 from math import pi, sin, cos
 
 
-def suppression(p):
+def suppression(mount,service):
     # Four elevated rows. Instrument datum is at the centre of each exit row.
     for i,(x,north) in enumerate([(-3.92,-10.12),(3.92,-10.12),(-3.92,9.405),(3.92,9.405)]):
+        p=mount if north>0 else service
         sign=-1 if north>0 else 1
         y=north-.49 if sign>0 else north+.221
         p.socket('spray'+str(i),(x,north,1.48))
@@ -43,10 +44,13 @@ def suppression(p):
                   n=10 if p.detail else 6,layer="outlet")
             if p.detail:
                 p.rod("oxide",(u,y,1.02),(u,y,1.06),.088,n=10)
-    # Two curved faces for lateral discharge. Keep the deck passage open.
+    # G26 fixed civil works. No depth is inferred from the quoted pile length.
+    # Estimated buried curve and hot-gas return. The duct sockets remain at
+    # the centre of the visible *above-grade* discharge envelope.
+    p=service
     p.layer="diverter"
-    profile=[(0,-2.67),(.58,-2.87),(1.64,-3.95),(2.87,-5.41),(4.32,-6.23),
-             (5.66,-6.58),(7.35,-6.58),(8.73,-6.29),(9.86,-5.84)]
+    profile=[(0,-8.92),(.58,-9.22),(1.64,-10.44),(2.87,-11.89),(4.32,-12.83),
+             (5.66,-13.18),(7.35,-13.14),(8.73,-12.04),(9.86,-9.25)]
     for sign in (-1,1):
         for (u,z),(v,w) in zip(profile,profile[1:]):
             ends=[(sign*u,z),(sign*v,w),(sign*v,w-.38),(sign*u,z-.38)]
@@ -54,5 +58,10 @@ def suppression(p):
             faces=[(0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]
             p.geo('gunmetal',verts,faces if sign>0 else [f[::-1] for f in faces])
         for y in (-3,3):
-            p.box("shade",(sign*6,y,-5.76),(7.67,.283,3.74),layer="duct-wall")
+            p.box("shade",(sign*5.01,y,-11.17),(10.02,.283,5.114),layer="duct-wall")
+            if p.detail:
+                for k in range(7):
+                    p.box("steel",(sign*(.64+1.436*k),y,-8.659),(1.402,.306,.084),layer="duct-wall")
+        p.box('seal',(sign*10.,0,-11.19),(.28,5.72,5.102),layer='duct-wall')
+        p.box('seal',(sign*4.99,0,-13.81),(10.,6.23,.16),layer='duct-wall')
         p.socket("ductW" if sign<0 else "ductE",(sign*9.86,0,-5.13))

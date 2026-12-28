@@ -80,8 +80,8 @@ bool ASitaraMode::LoadPlume()
         Jet->RegisterComponent();
         EjectionLights.Add(Jet);
     }
-    for(const TCHAR* Socket:{TEXT("CY.vent"),TEXT("MOUNT.spray0"),TEXT("MOUNT.spray1"),
-        TEXT("MOUNT.spray2"),TEXT("MOUNT.spray3"),TEXT("MOUNT.ductW"),TEXT("MOUNT.ductE"),
+    for(const TCHAR* Socket:{TEXT("CY.vent"),TEXT("SERVICE.spray0"),TEXT("SERVICE.spray1"),
+        TEXT("MOUNT.spray2"),TEXT("MOUNT.spray3"),TEXT("SERVICE.ductW"),TEXT("SERVICE.ductE"),
         TEXT("HS.1.nozzle"),TEXT("HS.2.nozzle"),TEXT("LC.nozzle1"),TEXT("LC.nozzle2"),
         TEXT("CY.nozzle"),TEXT("SM.nozzle1"),TEXT("SM.nozzle2"),TEXT("SM.nozzle3"),
         TEXT("SM.nozzle4"),TEXT("SM.nozzle5")})if(!Sockets.Contains(Socket))return false;
@@ -124,8 +124,8 @@ void ASitaraMode::UpdatePlume(const FVector& Eye,const FVector& Pad,const FQuat&
     for(int I=0;I<3;++I)P[SI_FX_WIND+I]=Wind[I]->AsNumber();
     const FQuat Rail(FVector::UpVector,-State->GetNumberField(TEXT("railYaw")));
     Put(SI_FX_VENT,(Pad+Rail.RotateVector(Pivots[TEXT("CY")]+Sockets[TEXT("CY.vent")])-Eye)*.01);
-    static const TCHAR* Fixtures[]={TEXT("MOUNT.spray0"),TEXT("MOUNT.spray1"),TEXT("MOUNT.spray2"),
-        TEXT("MOUNT.spray3"),TEXT("MOUNT.ductW"),TEXT("MOUNT.ductE")};
+    static const TCHAR* Fixtures[]={TEXT("SERVICE.spray0"),TEXT("SERVICE.spray1"),TEXT("MOUNT.spray2"),
+        TEXT("MOUNT.spray3"),TEXT("SERVICE.ductW"),TEXT("SERVICE.ductE")};
     for(int I=0;I<6;++I) Put(SI_FX_BANK+I*3,(Pad+Rail.RotateVector(Sockets[Fixtures[I]])-Eye)*.01);
     static const TCHAR* Owners[]={TEXT("HS.1"),TEXT("HS.2"),TEXT("LC"),TEXT("LC"),TEXT("CY"),
         TEXT("SM"),TEXT("SM"),TEXT("SM"),TEXT("SM"),TEXT("SM")};

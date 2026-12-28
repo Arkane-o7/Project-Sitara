@@ -1,6 +1,6 @@
 """Render the exported geometry using the two cameras from tools/bay_survey.py.
 
-Arguments are GLB folder, camera folder, output folder, optional -low.
+Arguments are GLB folder, camera folder, output folder, optional -low and --carrier.
 The studio floor, sky fill and study lighting are diagnostic only.
 """
 from pathlib import Path
@@ -12,7 +12,8 @@ from mathutils import Matrix, Vector
 
 args=sys.argv[sys.argv.index('--')+1:]
 folder,cameras,dest=map(lambda x:Path(x).resolve(),args[:3])
-tier=args[3] if len(args)>3 else ''
+tier='-low' if '-low' in args else ''
+bogie='--carrier' in args
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from yard_path import ALIGNMENT, OFFSET, BASE
 
@@ -29,9 +30,22 @@ scene.world.color=(.38,.48,.65)
 scene.view_settings.view_transform='AgX'
 
 bpy.ops.import_scene.gltf(filepath=str(folder/('pad'+tier+'.glb')))
+movable=('TRUCK','AXLE','JACK','CARRIER','MOUNT','T0')
+actors={}
 for item in tuple(scene.objects):
-    if item.get('part') not in ('VAB','SVAB','RAIL') and not item.get('part','').startswith('HSD'):
+    name=item.get('part','')
+    if bogie and name.startswith(movable):
+        if not item.parent:
+            actors[name]=(item,item.location.copy())
+    elif name not in ('VAB','SVAB','RAIL') and not name.startswith('HSD'):
         item.hide_render=True
+
+
+def position(front):
+    for key,(item,start) in actors.items():
+        lift=.12 if key.startswith(('MOUNT','T0','JACK')) else 0
+        item.location=start+Vector((front-9.75,0,lift))
+
 
 bpy.ops.object.light_add(type='SUN',location=(0,0,300))
 sun=bpy.context.object
@@ -66,12 +80,19 @@ for key,record in source.items():
     rot=Matrix((right*cos(roll)+up*sin(roll),up*cos(roll)-right*sin(roll),-fw)).transposed()
     cam.matrix_world=Matrix.Translation((x,y,z))@rot.to_4x4()
     width,height=record['size']
+    if bogie:
+        position(record['camera'][7])
     crop=(0,0,width,height) if key=='r12' else (160,1530,4200,1400)
+    if bogie:
+        crop=(4530,3780,1610,1020) if key=='r01' else (278,235,232,172)
     l,t,w,h=crop
     cam.data.shift_x=(l+w/2-width/2)/w
     cam.data.shift_y=(height/2-t-h/2)/w
     cam.data.lens=lens*cam.data.sensor_width/w
-    render(key,1260,420) if key=='r01' else render(key,820,462)
+    if bogie:
+        render('carry-'+key,966,612) if key=='r01' else render('carry-'+key,696,516)
+    else:
+        render(key,1260,420) if key=='r01' else render(key,820,462)
 
 
 def study(name,eye,target,lens=35):
@@ -80,6 +101,34 @@ def study(name,eye,target,lens=35):
     cam.location=eye
     cam.rotation_euler=(Vector(target)-Vector(eye)).to_track_quat('-Z','Y').to_euler()
     render(name,960,720)
+
+
+if bogie:
+    position(-78+9.75)
+    if (cameras/'p10.json').exists():
+        ref=json.loads((cameras/'p10.json').read_text())
+        x,y,z,yaw,tilt,roll,lens=ref['camera']
+        fw=Vector((-cos(yaw)*cos(tilt),sin(yaw)*cos(tilt),sin(tilt)))
+        right=Vector((sin(yaw),cos(yaw),0))
+        up=right.cross(fw)
+        rot=Matrix((right*cos(roll)+up*sin(roll),up*cos(roll)-right*sin(roll),-fw)).transposed()
+        ground_z=actors['CARRIER'][1].z
+        cam.matrix_world=Matrix.Translation((x-78,y,z+ground_z))@rot.to_4x4()
+        left,top=ref['crop']
+        width,height=ref['frame']
+        cam.data.shift_x=(left+568-width/2)/1136
+        cam.data.shift_y=(height/2-top-259)/1136
+        cam.data.lens=lens*cam.data.sensor_width/1136
+        render('side-p10',1136,518)
+    study('cross',(-60,-25,-4.55),(-78,0,-3.9),37)
+    study('equalizer',(-69,-14,-7.28),(-71,-7,-7.2),34)
+    study('seat',(-65,-4,-7.3),(-75,-6.5,-6.65),35)
+    for key,(item,_) in actors.items():
+        if key.startswith(('MOUNT','T0')):
+            item.hide_render=True
+            for child in item.children_recursive:child.hide_render=True
+    study('chassis',(-55,-27,8),(-78,0,-7),44)
+    sys.exit(0)
 
 
 x,y,z,a=ALIGNMENT.origin()

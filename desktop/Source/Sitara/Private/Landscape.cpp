@@ -56,7 +56,9 @@ bool ASitaraMode::LoadLandscape()
     for (int32 I=0;I<Width*Height;++I) {
         float E=0,Y=0,Z=0,U=0,T=0;
         Input << E << Y << Z << U << T;
-        const FVector P=FVector(Y,E,Z)*100.;
+        // Match site.ts. Coarse terrain relief stays beneath the separate apron liner.
+        const bool Pit=FMath::Max(FMath::Abs(E),FMath::Abs(Y))<12.5f;
+        const FVector P=FVector(Y,E,Pit?-28.f:Z)*100.;
         if (P.ContainsNaN() || U<0 || U>1 || T<0 || T>1) return false;
         V.Add(P);
         UV.Emplace(U,T);

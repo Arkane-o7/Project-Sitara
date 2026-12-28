@@ -6,7 +6,7 @@ CENTRES=[(-46,-49),(46,-49),(46,69),(-46,69)]
 PLINTH=2.7
 COLLAR=PLINTH+120
 TIP=COLLAR+10.8
-BASE=-8.6
+from yard_path import BASE
 
 
 def width(h):

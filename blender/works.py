@@ -57,9 +57,22 @@ def paved(p,path,branch):
     # The through way covers the overlapping paving at the two junctions.
     # The successive shoulders sit below the road and both rail beds.
     h=-.047-branch*.009
-    ribbon(p,line,[(-10.65,-.3),(-9.47,h-.008),(9.47,h-.008),(10.65,-.3)],
-           'sleeper','shoulder')
-    ribbon(p,line,[(-6.07,h),(6.07,h)],'tarmac','pavement')
+    # At the stand only the outer strips and running beams bridge the duct.
+    if branch==0:
+        solid=[pt for pt in line if pt[0]<-10.14]+[(-10.14,0.,BASE,0.)]
+        end=[(10.14,0.,BASE,0.),line[-1]]
+        full=(solid,end)
+        channel=[solid[-1],end[0]]
+        for s in (-1,1):
+            ribbon(p,channel,sorted([(s*10.65,-.3),(s*9.47,h-.008),(s*3.14,h-.008)]),
+                   'sleeper','shoulder')
+            ribbon(p,channel,sorted([(s*6.07,h),(s*3.14,h)]),'tarmac','pavement')
+    else:
+        full=(line,)
+    for segment in full:
+        ribbon(p,segment,[(-10.65,-.3),(-9.47,h-.008),(9.47,h-.008),(10.65,-.3)],
+               'sleeper','shoulder')
+        ribbon(p,segment,[(-6.07,h),(6.07,h)],'tarmac','pavement')
     for side in (-1,1):
         x=side*PAIR*.5
         d=h+.017
@@ -72,7 +85,8 @@ def paved(p,path,branch):
             ribbon(p,path,[(t-.034,-.12),(t-.034,0.),(t+.034,0.),(t+.034,-.12)],
                    'head','head')
         for y in (side*2.18,side*5.59):
-            ribbon(p,line,[(y-.047,h+.006),(y+.047,h+.006)],'rail','stripe')
+            for segment in full if abs(y)<3.14 else (line,):
+                ribbon(p,segment,[(y-.047,h+.006),(y+.047,h+.006)],'rail','stripe')
     if not p.detail:
         return
     def inlay(a,v,width,depth,mat,add):
@@ -83,7 +97,8 @@ def paved(p,path,branch):
                    for u,q in [(-width,-depth),(width,-depth),(width,depth),(-width,depth)]],
               [(0,1,2,3)],'pavement')
     for i,a in enumerate(path):
-        inlay(a,0,.021,5.993,'kerb',.002)
+        if branch!=0 or abs(a[0])>10.17:
+            inlay(a,0,.021,5.993,'kerb',.002)
         if i%3:continue
         for side in (-1,1):
             inlay(a,side*8.97,.24,.27,'concrete',.003)
@@ -407,4 +422,7 @@ def works(detail):
     shell(bay)
     platforms(bay)
     gantry(bay)
+    for s in (-1,1):
+        for v in (-1,1):
+            bay.box('steel',(STACK+s*9,v*9,-.105),(1.655,1.673,.21),layer='anchor')
     return [rails(detail),earlier(detail),bay,*front(detail)]

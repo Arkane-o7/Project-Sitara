@@ -17,7 +17,7 @@ const centre=new Vector3(...f.r).sub(new Vector3(...f.origin)).applyQuaternion(a
 // centreline crossings only. No allowance for member thickness.
 const ends=height=>{
   const half=(17.3-.168*Math.min(height,41)-.105*Math.max(height-41,0))/2
-  return [new Vector3(46-half,-49-half,height-8.6),new Vector3(46,-49-half,height-8.6)]
+  return [new Vector3(46-half,-49-half,height-7),new Vector3(46,-49-half,height-7)]
 }
 const yaw=process.argv.includes('--registered')?Math.PI/4:f.railYaw??0
 const up=new Vector3(0,0,1)

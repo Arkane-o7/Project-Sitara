@@ -65,8 +65,9 @@ export async function exhaust(model:Assembly,low:boolean) {
   light.color.setRGB(1,.322,.077)
 
   const mount=model.parts.get('MOUNT')!.sockets
-  const fixed=[model.parts.get('CY')!.sockets.vent,
-      ...['spray0','spray1','spray2','spray3','ductW','ductE'].map(key=>mount[key])].map(local)
+  const service=model.parts.get('SERVICE')!.sockets
+  const fixed=[model.parts.get('CY')!.sockets.vent,service.spray0,service.spray1,
+      mount.spray2,mount.spray3,service.ductW,service.ductE].map(local)
   const jets:V3[]=[]
   for(const [name,n] of [['HS.1',1],['HS.2',1],['LC',2],['CY',1],['SM',5]] as const){
     const part=model.parts.get(name)!

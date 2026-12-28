@@ -9,7 +9,7 @@ import subprocess
 import struct
 import sys
 from storage import check_space
-from yard_path import Reservation
+from yard_path import BASE, inputs, Reservation
 
 ROOT=Path(__file__).resolve().parents[1]
 URL="https://elevation-tiles-prod.s3.amazonaws.com/skadi/N13/N13E080.hgt.gz"
@@ -74,6 +74,7 @@ def generate(folder):
     sin=math.sin(theta)/scale
     height=sample(source())
     graded=Reservation()
+    foot=inputs('environment')['deck']+BASE-.16
     # G19 FLP relative to SLP in the same projected CRS. Both LODs must
     # contain the centre to allow future placement of a separate structure.
     flp_e,flp_n=501.983802216,1447.29808457
@@ -88,7 +89,9 @@ def generate(folder):
         rows.update(range(-9000,11251,250 if low else 125))
         rows.update(range(-2000,2001,125 if low else 50))
         rows.update(range(-150,151,25))
-        rows.update(range(-1400,101,20 if low else 16))
+        # The far reversing rail ends south of -1450 m in ENU. Retain a
+        # full graded shoulder before reverting to the regional row spacing.
+        rows.update(range(-1560,101,20 if low else 16))
         rows=sorted(rows,reverse=True)
         far=80 if low else 144
         inner=32 if low else 64
@@ -107,9 +110,9 @@ def generate(folder):
             for e in cols:
                 x,y=cos*e-sin*n,sin*e+cos*n
                 h=height(x,y)
-                # Preserve the G26 pedestal foot plane inside the site.
+                # Local apron on the current estimated working deck datum.
                 blend=min(1,max(0,(max(abs(x),abs(y))-85)/145))
-                h=5.24+(h-5.24)*blend*blend*(3-2*blend)
+                h=foot+(h-foot)*blend*blend*(3-2*blend)
                 # The old FLP structures dominate the raw sample. Use the
                 # neighbourhood median inside the estimated facility footprint.
                 f=min(1,max(0,(math.hypot(e-flp_e,n-flp_n)-65)/85))

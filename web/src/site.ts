@@ -28,7 +28,10 @@ export async function buildSite(low:boolean,photo:T.Texture) {
   const data=grid.attributes.position,coords=grid.attributes.uv
   for(let i=0;i<nx*ny;i++){
     const a=i*5
-    data.setXYZ(i,nodes[a],nodes[a+2],-nodes[a+1])
+    // Lower the coarse earth under the fixed apron liner. The fine
+    // concrete lip and both sloped deflector faces are in the shared pack.
+    const pit=Math.max(Math.abs(nodes[a]),Math.abs(nodes[a+1]))<12.5
+    data.setXYZ(i,nodes[a],pit?-28:nodes[a+2],-nodes[a+1])
     coords.setXY(i,nodes[a+3],1-nodes[a+4])
   }
   grid.computeVertexNormals()

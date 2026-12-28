@@ -387,7 +387,8 @@ void ASitaraMode::Present()
     GaugePoint->SetWorldLocation(FRotator(0,Degrees,0).RotateVector(Sockets[TEXT("CAL.socket")]));
     for (auto& Pair:Meshes) {
         const FString& Id=Pair.Key;
-        if (Id.StartsWith(TEXT("REC."))) {
+        if (Id.StartsWith(TEXT("REC.")) || Id.StartsWith(TEXT("TRUCK")) ||
+            Id.StartsWith(TEXT("JACK")) || Id.StartsWith(TEXT("AXLE")) || Id==TEXT("CARRIER")) {
             Pair.Value->SetVisibility(false);
             continue;
         }

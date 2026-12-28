@@ -1,10 +1,12 @@
 {
   "id": "ground",
   "schema": 1,
-  "revision": 2,
+  "revision": 3,
   "reviewed": "2026-12-28",
   "applies": "gaganyaan.rehearsal.01",
   "fields": {
+    "pedestal_height": {"value":7,"unit":"m","range":[4,11],"basis":"estimated","sources":["G34","G15","R04","G26"],"note":"Working deck over rail top when seated. Fitted G34 P10 to proposed axle centres and checked P7. Early G26 quotes 8.6 m for the MLP without identifying the working surface endpoints."},
+    "carrier_clear": {"value":[0.065,105],"unit":"m","range":[0.025,200],"basis":"illustrative","sources":["G26","R04","R10"],"note":"Ram retraction below anchored seat and empty transporter setback on the final tangent. No surveyed parking mark."},
     "rail_segments": {"value":[170,434.36,949.563,125.506,286.836,104.818,41.35],"unit":"m","range":[35,1300],"basis":"estimated","sources":["G19","A08","A09","R03","R01"],"note":"From SLP. Final tangent, SLP curve, southern straight including common tail, common tail, SVAB curve, outer tangent and track inside. G19 tie estimated. Drawing variants disagree on bend length."},
     "rail_radius": {"value":600,"unit":"m","range":[400,900],"basis":"derived","sources":["R03"],"note":"Pair centre radii 593 and 607 m give centreline radius 600 m."},
     "rail_pair": {"value":[14,0.75],"unit":"m","range":[0.5,18],"basis":"verified","sources":["R03","R08"],"note":"Existing SVAB twin track centres, then gauge at either side."},

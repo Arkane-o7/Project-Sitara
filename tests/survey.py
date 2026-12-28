@@ -7,9 +7,20 @@ import sys
 
 
 def frame(folder,index):
-    b=subprocess.check_output(['magick',folder/f'survey-{index:02}.png','-depth','8','rgb:-'])
-    assert len(b)==1280*720*3
-    return lambda x,y:tuple(b[(y*1280+x)*3:(y*1280+x+1)*3])
+    path=folder/f'survey-{index:02}.png'
+    width,height=map(int,subprocess.check_output(
+        ['magick','identify','-format','%w %h',path]).split())
+    assert width>=1024 and width*9==height*16,(width,height)
+    b=subprocess.check_output(['magick',path,'-depth','8','rgb:-'])
+    assert len(b)==width*height*3
+    # Survey landmarks are expressed in 1280 x 720 coordinates. Read native
+    # pixel centres directly, preserving contrasts and angular thresholds.
+    def sample(x,y):
+        i=int((x+.5)*width/1280)
+        j=int((y+.5)*height/720)
+        pos=(j*width+i)*3
+        return tuple(b[pos:pos+3])
+    return sample
 
 
 def check(folder):

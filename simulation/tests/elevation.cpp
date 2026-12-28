@@ -32,7 +32,7 @@ int main(int argc,char** argv) {
         CHECK(relief(a,-180.)==relief(a,180.));
         CHECK(std::abs(relief(a,179.9999999)-relief(a,-180.0000001))<1.e-6);
     }
-    CHECK(std::abs(relief(13.7199,80.2304)-5.24)<1.e-6);
+    CHECK(std::abs(relief(13.7199,80.2304)-6.84)<1.e-6);
     CHECK(std::abs(relief(13.733,80.235)-7.)<1.e-6);
     CHECK(std::abs(relief(18.1763,16.9862)-358.54)<18.);
     CHECK(std::abs(relief(18.1731,16.9914)-352.02)<18.);

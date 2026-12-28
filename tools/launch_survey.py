@@ -16,11 +16,11 @@ def points(lod):
     from profile import read,bounds
     packed=read(root/'build/assets'/('pad'+lod+'.glb'))
     x,y,z=bounds(packed['MOUNT','platform'])
-    sx,sy,sz=bounds(p for p in packed['MOUNT','apron'] if p[1]<-16.31)
+    sx,sy,sz=bounds(p for p in packed['SERVICE','apron'] if p[1]<-16.31)
     manifest=json.loads((root/'build/assets/assembly.json').read_text())
     parts={p['id']:p for p in manifest['parts']}
     foot=[parts[k]['sockets']['nozzle'][:2]+[.51] for k in ('HS.1','HS.2')]
-    banks=[parts['MOUNT']['sockets']['spray'+str(j)] for j in range(2)]
+    banks=[parts['SERVICE']['sockets']['spray'+str(j)] for j in range(2)]
     return np.array(foot+[[x[0],y[1],z[1]],[x[0],y[0],z[1]],[sx[0],sy[0],sz[1]],[sx[1],sy[0],sz[1]]]+banks)
 def project(xyz,camera):
     eye=np.array(camera[:3],dtype=float)

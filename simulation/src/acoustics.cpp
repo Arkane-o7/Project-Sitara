@@ -30,7 +30,7 @@ bool screened(Vec3 from,Vec3 to) {
         return enter<leave;
     };
     return slab(from.y,to.y,10.45,20.45) && slab(from.x,to.x,-5.,5.) &&
-           slab(from.z,to.z,-8.,61.4);
+           slab(from.z,to.z,-data::pedestal_height,70.-data::pedestal_height);
 }
 struct Node {
     double t;

@@ -893,11 +893,12 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         j.put("offset",pose.enu+Z*y.jack()); j.put("yaw",pose.yaw);
         j.put("speed",y.speed); j.put("acceleration",y.acceleration);
         j.put("distance",y.travel); j.put("turnback",rail::reverse); j.put("length",rail::distance);
-        j.put("direction",y.hauling()?(y.job==Job::Outbound?-1:1):0);
+        j.put("direction",y.hauling()?(y.job==Job::Inbound?1:-1):0);
+        j.put("ram",y.ram()); j.put("retreat",y.retreat);j.put("park",data::carrier_clear[1]);
         j.key("trucks");s+='[';
-        if (y.live()) {
+        {
             for (unsigned i=0;i<4;++i) {
-                const auto t=rail::truck(y.travel,i);
+                const auto t=rail::truck(y.travel-y.retreat,i);
                 if (i)s+=',';
                 s+='{';
                 j.put("pivot",t.pivot);j.put("swivel",t.swivel);

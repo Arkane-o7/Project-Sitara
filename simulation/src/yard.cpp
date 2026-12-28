@@ -24,7 +24,8 @@ constexpr Work book[]{
     {"Change tracks","Confirm zero speed and set the route for the Second Launch Pad.","turnout-locked"},
     {"Haul to the pad","Follow the northbound straight, then the curved approach to the stand.","carrier-arrived"},
     {"Anchor the pedestal","Check zero speed and lower onto the pad supports.","pedestal-anchored"},
-    {"Connect services","Verify the anchors before bringing in ground services and access.","services-connected"},
+    {"Withdraw the transporter","Retract all four rams and back the empty frame clear of the pedestal.","carrier-parked"},
+    {"Connect services","Verify the parked transporter and anchors before connecting the pad.","services-connected"},
     {"Load the core","Confirm ground supply. Follow propellant mass into the liquid core.","core-supplied",bit(LC)},
     {"Condition the lines","Prepare the cold transfer path. The upper tanks remain empty.","lines-conditioned",bit(CY)},
     {"Load the upper stage","Compare supply with vent losses. Holding the pump does not stop evaporation.","upper-supplied",bit(CY)},
@@ -33,6 +34,9 @@ constexpr Work book[]{
 };
 static_assert(std::size(book)==static_cast<unsigned>(Complete)+1);
 constexpr auto services=data::yard_services;
+constexpr double gap=data::carrier_clear[0],park=data::carrier_clear[1];
+// Match the average loaded lifting rate, with eased actuator endpoints.
+constexpr Tick releaseTime=ticks(services[1]*gap/data::carrier[5]);
 // Rehearsal approach distances above mating planes, in metres. Earlier
 // horizontal positioning and rigging are outside these placement strokes.
 constexpr double drop[]{0.,23.,24.,16.,12.,7.};
@@ -48,7 +52,7 @@ double smooth(double u) {return u*u*u*(10.+u*(-15.+6.*u));}
 const char* Yard::title() const {return book[index()].title;}
 const char* Yard::detail() const {return book[index()].detail;}
 unsigned Yard::payload() const {return book[index()].mask;}
-unsigned Yard::segment() const {return !live()?0:job<=Tower?1:job<=Anchor?2:3;}
+unsigned Yard::segment() const {return !live()?0:job<=Tower?1:job<=Withdraw?2:3;}
 
 Tick Yard::span() const {
     if (segment()==1) return ticks(data::yard_lifts[index()-1]);
@@ -67,6 +71,7 @@ Tick Yard::span() const {
 }
 
 double Yard::fraction() const {
+    if (job==Withdraw) return (retreat+gap+ram())/(park+gap);
     if (job==Outbound) return travel/rail::reverse;
     if (job==Inbound) return (travel-rail::reverse)/(rail::distance-rail::reverse);
     return span()?std::min(1.,.25*static_cast<double>(quarters)/static_cast<double>(span())):0.;
@@ -76,6 +81,11 @@ double Yard::gate() const {return job<Doors?0.:job==Doors?stroke():1.;}
 double Yard::jack() const {
     if (job<Lift || job>Anchor) return 0;
     return data::carrier[5]*(job==Lift?stroke():job==Anchor?1.-stroke():1.);
+}
+double Yard::ram() const {
+    if (job<Withdraw) return jack();
+    if (job>Withdraw || quarters>=4*releaseTime) return -gap;
+    return -gap*smooth(.25*static_cast<double>(quarters)/static_cast<double>(releaseTime));
 }
 double Yard::strokeRate() const {
     if (!running || stopped || !span()) return 0.;
@@ -103,6 +113,10 @@ Vec3 Yard::suspended() const {
 double Yard::limit() const {
     if (!running || stopped) return 1.;
     if (automatic) return 1000.;
+    if (job==Withdraw) {
+        if (retreat<.4 || park-retreat<.4) return 5.;
+        return retreat<24. || park-retreat<12.?50.:500.;
+    }
     if (hauling()) {
         const double left=(job==Outbound?rail::reverse:rail::distance)-travel;
         if (left<.4) return 5.;
@@ -125,6 +139,7 @@ bool Yard::clear(const Flight& f) const {
     if (job>Doors && gate()!=1.) return false;
     if (job==Points && (speed!=0. || travel!=rail::reverse)) return false;
     if (job>=Anchor && (travel!=rail::distance || speed!=0.)) return false;
+    if (job>Withdraw && (retreat!=park || ram()!=-gap)) return false;
     if (job>Connect && (f.umbilical || f.arm || f.plug)) return false;
     if (job>CoreFill && f.stores[LC]!=inventory()[LC]) return false;
     if (job==Verify && (f.stores!=inventory() ||
@@ -177,20 +192,21 @@ bool Yard::order(Flight& f,unsigned command) {
 // Solve for a speed at the end of this tick from which constant braking
 // can still stop the bogie at the marker. The displacement in this tick
 // is trapezoidal. A hold therefore coasts down instead of freezing position.
-bool Yard::drive(double target) {
-    const double remaining=target-travel;
+bool Yard::drive(double& distance,double target) {
+    const double remaining=target-distance;
     const double delta=data::rail_accel*dt;
     const double bound=std::sqrt(std::max(0.,2.*data::rail_accel*remaining-speed*delta+
                                             delta*delta*.25))-delta*.5;
-    const double approach=(job==Outbound?data::rail_pace[1]:data::rail_pace[2]);
+    const double approach=(job==Inbound?data::rail_pace[2]:data::rail_pace[1]);
     double limit=std::min(remaining<12.?approach:data::rail_pace[0],data::rail_pace[0]*feed());
-    if (travel<data::svab_body[3]+14.) limit=std::min(limit,data::rail_pace[1]);
+    if (travel<data::svab_body[3]+14. || (job==Withdraw && retreat<21.))
+        limit=std::min(limit,data::rail_pace[1]);
     const double next=std::clamp(stopped?0.:std::clamp(bound,0.,limit),speed-delta,speed+delta);
     acceleration=(next-speed)/dt;
-    travel=std::min(target,travel+dt*(speed+next)*.5);
+    distance=std::min(target,distance+dt*(speed+next)*.5);
     speed=next;
-    if (target-travel<epsilon && speed<1.e-9) {
-        travel=target;
+    if (target-distance<epsilon && speed<1.e-9) {
+        distance=target;
         speed=0.;
         return !stopped;
     }
@@ -215,9 +231,17 @@ void Yard::advance(Flight& f) {
     if (!running) return;
     if (hauling()) {
         if (!stopped) ++worked;
+        if (job==Withdraw && quarters<4*releaseTime) {
+            if (!stopped) {
+                quarters+=setting;
+                if (quarters>=4*releaseTime) f.mark("rams-clear",0,gap);
+            }
+            return;
+        }
         const auto rolling=speed>0.;
-        const auto arrived=drive(job==Outbound?rail::reverse:rail::distance);
-        if (stopped && rolling && speed==0.) f.mark("carrier-still",0,travel);
+        auto& distance=job==Withdraw?retreat:travel;
+        const auto arrived=drive(distance,job==Withdraw?park:job==Outbound?rail::reverse:rail::distance);
+        if (stopped && rolling && speed==0.) f.mark("carrier-still",0,distance);
         if (!arrived) return;
     } else {
         acceleration=0;
@@ -244,7 +268,7 @@ void Yard::advance(Flight& f) {
     }
     const auto previous=segment();
     released|=flag();
-    f.mark(book[index()].event,payload(),hauling()?travel:f.bodyMass().kg);
+    f.mark(book[index()].event,payload(),job==Withdraw?retreat:hauling()?travel:f.bodyMass().kg);
     job=static_cast<Job>(index()+1);
     worked=quarters=0;
     setting=4;

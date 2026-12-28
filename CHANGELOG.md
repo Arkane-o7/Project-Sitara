@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Ground 3 adds the transporter return, realigns the seated deck and exposes the hydraulic and wheel motion to both players. Earlier saves require their original builds. [Review](documentation/m2-carrier.md).
+
 - Verified the fitted suit harness on the graded route branch in the two representative Unreal settings and both browser backends. [Review](documentation/m2-crew-yard.md#jacket-fit-in-the-graded-route-build).
 
 - Added both assembly halls and graded rail approaches, corrected the junction and kept the track visible at orbital camera offsets. Model 384680e3 uses ground revision 2. Retain earlier builds to load their recordings. [Review](documentation/m2-bay.md).

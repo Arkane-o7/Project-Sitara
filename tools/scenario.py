@@ -11,6 +11,8 @@ import elevation
 PARTS = ('HS.1', 'HS.2', 'LC', 'CY', 'SM', 'CM', 'ES')
 CONFIG = {
     'ground': {
+        'pedestal_height': 'm',
+        'carrier_clear': ('m', 2),
         'rail_segments': ('m', 7),
         'rail_radius': 'm',
         'rail_pair': ('m', 2),
@@ -196,6 +198,11 @@ def resolve(root):
     require(out['rail_pair'][0]==out['carrier'][0] and .5<out['rail_pair'][1]<1 and
             out['carrier'][1]>out['carrier'][3] and out['carrier'][5]<.15,
             'ground.carrier','invalid wheel or lift geometry')
+    gap,park=out['carrier_clear']
+    require(out['carrier'][4]+2<out['pedestal_height']<out['svab_roofs'][0]-1.5,
+            'ground.pedestal_height','insufficient pedestal clearance')
+    require(.04<=gap<=.09 and 35<park<direct-12,
+            'ground.carrier_clear','invalid ram travel or parking position')
     # The innermost through rail crosses the far branch rail. Keep a
     # common top until both 10 m shoulders have cleared the through way.
     flat=out['rail_level']

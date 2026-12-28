@@ -170,8 +170,9 @@ void Flight::restrain() {
         auto q=(site.rotation()*yaw).unit();
         const auto r=site.up*(data::radius+data::deck)+
                      site.global(path.enu+yaw.apply(centre)+Z*yard.jack());
-        const auto v=site.global(path.tangent*yard.speed+Z*yard.liftRate());
-        primary={{r,spin.cross(r)+v},{q,q.back(spin)+Z*(path.yawRate*yard.speed)}};
+        const double pace=yard.job==Job::Withdraw?0.:yard.speed;
+        const auto v=site.global(path.tangent*pace+Z*yard.liftRate());
+        primary={{r,spin.cross(r)+v},{q,q.back(spin)+Z*(path.yawRate*pace)}};
         return;
     }
     const auto z=centre.z;

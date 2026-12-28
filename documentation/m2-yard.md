@@ -1,5 +1,7 @@
 # Review · Lifts, rollout and supply
 
+> This records the first implementation. [Ground 3](m2-carrier.md) now has 17 checks including the unloading and withdrawal of the transporter. Rebuild both pilots together. Historical timings and save IDs below refer to ground 1.
+
 27 December 2026 · M2 · Q03–06, Q09, Q10, Q16, Q19, Q24, Q34, Q36, Q37, Q39, Q40 · feature/pad-readiness · gaganyaan.rehearsal.01 · ground 1 · model 98cdf48c · seed 271226
 
 The launch team can now receive a vehicle built and loaded in the shared simulation. The default pad shortcut remains available. This checkpoint covers the simulation and command interface only. Desktop and browser scene integration, playthroughs, sound and performance measurements are pending under YARD-01.

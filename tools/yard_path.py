@@ -14,7 +14,7 @@ def inputs(name):
     return {k:v['value'] for k,v in fields.items()}
 
 GROUND=inputs('ground')
-BASE=-8.6
+BASE=-GROUND['pedestal_height']
 PAIR,GAUGE=GROUND['rail_pair']
 WIDTH,DEPTH,HEIGHT,DOOR,OFFSET=GROUND['svab_body']
 # The near roof and another roof 300 m beyond share the same corridor.

@@ -68,7 +68,8 @@ int main() {
     CHECK(y.travel==braking);
     CHECK(command(SI_WORKS,3)==SI_OK);
     CHECK(command(SI_WORKS,8)==SI_OK && command(SI_WORKS,4)==SI_OK);
-    bool turned=false;
+    bool turned=false,empty=false,stoppedClear=false;
+    double furthest=0;
     double maximum=0;
     while(y.running) {
         double before=y.speed;
@@ -84,10 +85,31 @@ int main() {
             const auto moving=site.local(f.primary.s.v-spin.cross(f.primary.s.r));
             CHECK(std::abs(moving.length()-y.speed)<1.e-5);
         }
+        if(y.job==Job::Withdraw && f.tick%100==0) {
+            const auto site=launchFrame(f.world());
+            const auto fixed=site.local(f.primary.s.v-spin.cross(f.primary.s.r));
+            CHECK(fixed.length()<1.e-7 && y.travel==rail::distance && y.jack()==0.);
+            if(y.ram()>-data::carrier_clear[0]) CHECK(y.retreat==0. && y.speed==0.);
+            else if(y.speed>0.) empty=true;
+            CHECK(y.retreat>=furthest);
+            furthest=y.retreat;
+            if(!stoppedClear && y.retreat>12.) {
+                CHECK(command(SI_WORKS,3)==SI_OK);
+                const double stopping=y.speed*y.speed/(2.*data::rail_accel);
+                const auto start=y.retreat;
+                step(ticks(80.));
+                CHECK(y.speed==0. && std::abs(y.retreat-start-stopping)<.000002);
+                CHECK(y.job==Job::Withdraw && f.umbilical==1 && f.arm==1);
+                CHECK(command(SI_WORKS,3)==SI_OK);
+                stoppedClear=true;
+            }
+        }
         CHECK(f.tick<ticks(40000));
     }
     CHECK(maximum<=data::rail_accel+.00001);
     CHECK(turned && y.travel==rail::distance && y.job==Job::Connect);
+    CHECK(empty && stoppedClear && y.retreat==data::carrier_clear[1]);
+    CHECK(y.ram()==-data::carrier_clear[0] && y.speed==0.);
     CHECK(!f.board() && !f.start());
     CHECK(command(SI_WORKS,4)==SI_OK);
     while(y.job!=Job::Cryo) {step(1);CHECK(f.tick<ticks(60000));}
@@ -105,7 +127,7 @@ int main() {
     CHECK(command(SI_WORKS,3)==SI_OK);
     while(y.live()) {step(1);CHECK(f.tick<ticks(72000));}
     CHECK(y.job==Job::Complete && live.role==SI_PILOT && f.stores==inventory());
-    CHECK(y.inspected==65535 && y.released==65535);
+    CHECK(y.inspected==131071 && y.released==131071);
     CHECK(std::abs(y.delivered-y.vented-f.stores[LC]-f.stores[CY])<.0001);
     CHECK(command(SI_BOARD,0,SI_CAPSULE)==SI_OK && command(SI_READY,0,SI_CAPSULE)==SI_OK);
     CHECK(command(SI_COUNT)==SI_OK);

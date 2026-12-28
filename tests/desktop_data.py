@@ -61,9 +61,9 @@ for stem in ['vehicle','vehicle-low','pad','pad-low','rig','recovery','recovery-
         check_anchor('ARM.crossing',(-440,-104,0))
         check_anchor('SLP.towerCam',(-337,353,4170))
         for i,x in enumerate((-392,392,-392,392)):
-            check_anchor('MOUNT.spray'+str(i),(-1012 if i<2 else 940.5,x,148))
-        check_anchor('MOUNT.ductW',(0,-986,-513))
-        check_anchor('MOUNT.ductE',(0,986,-513))
+            check_anchor(('SERVICE' if i<2 else 'MOUNT')+'.spray'+str(i),(-1012 if i<2 else 940.5,x,148))
+        check_anchor('SERVICE.ductW',(0,-986,-513))
+        check_anchor('SERVICE.ductE',(0,986,-513))
     bounds={}
     for section in range(n):
         part,surface,mat=[label() for i in range(3)]

@@ -1,12 +1,13 @@
 """Second Launch Pad rehearsal. See research/pad.md for datums and proxy choices."""
 from geometry import Part
 from works import works
+from carrier import carrier, skirt
 from apron import apron, sign
 from suppression import suppression
 from connections import services, tether, anchors
 from lightning import lightning, BASE
 
-TOP = 61.4
+TOP = BASE + 70.
 WALK = 37.53
 
 
@@ -81,11 +82,11 @@ def gallery(p,level,h,reach,depth):
 def crane(p):
     # Slewing head and visibly offset top chord, parked toward the west.
     p.layer="crane"
-    p.rod("steel",(0,15.45,TOP),(0,15.45,62.24),2.6,n=22)
-    p.box("crane",(1,15.45,63.24),(6.8,3.4,2.15))
-    p.box("shade",(1.75,13.71,63.43),(2.83,.23,.98))
+    p.rod("steel",(0,15.45,TOP),(0,15.45,TOP+.84),2.6,n=22)
+    p.box("crane",(1,15.45,TOP+1.84),(6.8,3.4,2.15))
+    p.box("shade",(1.75,13.71,TOP+2.03),(2.83,.23,.98))
     def q(t,side,level):
-        return (-t+.43*side,15.45+.421*t+side,62.09+level)
+        return (-t+.43*side,15.45+.421*t+side,TOP+.69+level)
     for j in (-1,1):
         for h in (0,2):
             p.beam("crane",q(0,j,h),q(16.6,j,h),.25)
@@ -95,7 +96,7 @@ def crane(p):
             p.beam("gunmetal",q(a,j,i%2*2),q(b,j,2-i%2*2),.139)
             p.beam("oxide",q(a,-1,0),q(b,1,0),.136)
         p.beam("crane",q(16.6,j,0),q(16.6,j,2),.166)
-    p.rod("beacon",(0,15.45,64.3),(0,15.45,64.8),.125,n=8)
+    p.rod("beacon",(0,15.45,TOP+2.9),(0,15.45,TOP+3.4),.125,n=8)
     p.layer="skin"
 
 def tower(detail):
@@ -103,9 +104,9 @@ def tower(detail):
     # Ten by ten shaft. Keep two actual openings in the front face.
     p.layer="shaft"
     for s in (-1,1):
-        p.box("wall",(s*4.87,15.45,26.4),(.26,10,70))
-        p.box("wall",(s*3.12,10.58,26.4),(3.24,.26,70))
-    p.box("portal",(0,20.32,26.4),(9.48,.26,70))
+        p.box("wall",(s*4.87,15.45,BASE+35),(.26,10,70))
+        p.box("wall",(s*3.12,10.58,BASE+35),(3.24,.26,70))
+    p.box("portal",(0,20.32,BASE+35),(9.48,.26,70))
     for lo,hi in ((BASE,0),(3.55,WALK),(WALK+3.48,TOP)):
         p.box("shade",(0,10.58,(lo+hi)/2),(3,.26,hi-lo))
     # Reconstructed wall seen from inside the moving car. Keep equipment
@@ -122,17 +123,17 @@ def tower(detail):
             p.box("rail",(-.27,10.735,z+.52),(.065,.032,.72),layer="shaft-track")
             p.box("beam",(0,10.735,z+1.28),(1.01,.022,.31),layer="shaft-track")
             p.box("lamp",(0,10.775,z+1.28),(.87,.061,.053),layer="shaft-track")
-    p.box("wall",(0,15.45,61.16),(10,10,.48))
+    p.box("wall",(0,15.45,TOP-.24),(10,10,.48))
     p.layer="elevation"
     for s in (-1,1):
-        for y in (10.31,20.59):
-            p.box("portal",(s*4.88,y,26.41),(.82,.47,69.96))
-            p.box("shade",(s*4.83,y,26.41),(.56,.71,69.96))
-            p.box("truss",(s*5.31,y,26.41),(.31,.91,69.96))
+        for y in (10.435,20.59):
+            p.box("portal",(s*4.88,y,BASE+35.01),(.82,.47,69.96))
+            p.box("shade",(s*4.83,y,BASE+35.01),(.56,.71,69.96))
+            p.box("truss",(s*5.31,y,BASE+35.01),(.31,.91,69.96))
             for i in range(29):
                 p.box("beam",(s*4.97,y,BASE+1.83+i*2.36),(1.08,.96,.12))
         for i in range(17):
-            h=4.17*i-8.34
+            h=4.17*i+BASE+.26
             p.box("steel",(s*2.97,10.4,h),(3.02,.15,.042))
             p.box("steel",(s*5.04,15.45,h),(.16,9.68,.054))
             if i<16:
@@ -162,14 +163,14 @@ def tower(detail):
             p.box("lamp",(s*.8,10.04,z+2.75),(1.39,.24,.14))
             p.box("green",(s*1.26,10.24,z+1.32),(.16,.18,.28))
             p.box("guard",(0,10.29,z+2.94),(2.89,.29,.17))
-            rails(p,(s*1.15,8.11),(s*1.15,10.37),z,3)
+            rails(p,(s*1.15,8.11 if z else 9.946),(s*1.15,10.37),z,3 if z else 1)
         for i in range(13):
             z=i*3.48+.7
             p.box("wall",(s*1.89,12.55,z),(.85,.31,.116))
         p.rod("copper",(s*1.69,11.92,BASE),(s*1.69,11.92,43),.105,n=10)
     # Leave 21 mm between the lift edge and both fixed floors.
     floor(p,0,9.757,WALK,2.45,3.472,"landing")
-    floor(p,0,10.6165,0,2.45,1.753,"threshold")
+    floor(p,0,10.7065,0,2.45,1.573,"threshold")
     for z in (0,WALK):
         p.box("rail",(0,11.43,z+.011),(2.25,.09,.005),layer="threshold-mark")
         for side in (-1,1):
@@ -271,18 +272,19 @@ def gate(detail):
     return p
 
 def mount(detail):
-    p=Part("MOUNT","Mobile launch pedestal",(0,0,0),["G15","G26","G28","G17","G38","G41","G42","synthetic"],detail)
-    sign(p)
+    p=Part("MOUNT","Mobile launch pedestal",(0,0,0),
+           ["G15","G26","G28","G17","G38","G41","G34","R01","R04","R12","synthetic"],detail)
+    service=Part("SERVICE","Fixed approach and exhaust passage",(0,0,0),
+                 ["G15","G17","G26","G38","G42","synthetic"],detail)
+    sign(service)
     # Use the documented early 19.5 m pedestal as a proxy for the current unit.
     p.layer="platform"
     for s in (-1,1):
         p.box("paving",(s*7.739,0,-.32),(4.022,5.82,.64))
         p.box("paving",(0,s*6.33,-.32),(19.5,6.84,.64))
-        p.box("wall",(s*9.56,0,-2.34),(.38,19.48,4.12))
-        p.box("wall",(0,s*9.56,-2.34),(18.79,.38,4.12))
-        for v in (-1,1):
-            p.box("wall",(s*7,v*7.94,-4.3),(2.59,2.93,8.6))
-            p.box("gunmetal",(s*7,v*7.94,-7.95),(2.86,3.15,1.22))
+    skirt(p)
+    # Only the short sill travels. The far edge remains 22 mm from the fixed floor.
+    p.box("deck",(0,9.813,-.06),(2.396,.17,.12),layer="sill")
     p.layer="frame"
     for s in (-1,1):
         for v in (-1,1):
@@ -290,16 +292,15 @@ def mount(detail):
             p.box("steel",(s*3.92,v*1.96,.36),(1.32,.86,.21))
             p.box("guard",(s*3.92,v*1.96,.481),(1.37,.89,.095))
             p.beam("truss",(s*3.92,v*3.8,-2.2),(s*3.92,v*1.95,-.45),.55)
-            p.box("wall",(v*7.07,s*5.83,-2.48),(2.29,4.82,3.93))
-        p.box("steel",(0,s*3.03,-2.1),(18.95,.24,3.61))
-        p.box("gunmetal",(s*5.87,0,-2.1),(.29,6.03,3.63))
-        for i in range(11):
-            x=-9.1+i*1.82
-            p.box("portal",(x,s*9.74,-2.27),(.13,.12,4.17))
-            if detail:
-                p.box("shade",(x,s*9.81,-2.8),(.98,.16,.62))
-                for k in range(4):
-                    p.box("beam",(x,s*9.92,-3.02+k*.142),(1.03,.08,.05))
+            p.box("wall",(v*7.07,s*5.83,-1.89),(2.29,4.82,3.12))
+            p.box("leaf",(v*3.164,s*9.69,-1.569),(.94,.019,1.26))
+            p.box("shade",(v*3.164,s*9.712,-1.569),(.618,.032,.983))
+        p.box("steel",(0,s*3.03,-1.917),(18.95,.24,3.224))
+        p.box("gunmetal",(s*5.87,0,-1.933),(.29,6.03,3.242))
+        for j in range(21):
+            x=-9.04+j*.904
+            p.box("flute",(x,s*9.728,-.451),(.061,.124,.807),layer="cleat")
+        p.rod("wall",(-9.66,s*9.739,-.19),(9.66,s*9.739,-.19),.123,n=12,layer="plumbing")
         # The aft header takes the place of the rail alongside each bank.
         if s<0:
             rails(p,(-9.54,-9.49),(-1.24,-9.49),0,6)
@@ -309,6 +310,7 @@ def mount(detail):
                 rails(p,(side*5.94,9.49),(side*9.54,9.49),0,3)
                 rails(p,(side*1.24,9.49),(side*1.89,9.49),0,1)
         rails(p,(s*9.54,-9.49),(s*9.54,9.49),0,14)
+        rails(p,(s*1.15,8.11),(s*1.15,9.852),0,3)
         p.box("rail",(.831*s,6.145,.016),(.042,4.91,.006),layer="walkway")
         for y in (4.42,6.19,7.96):
             p.beam("ceramic",(s*.23,y,.018),(0,y+.23,.018),.058,.008,layer="walkway")
@@ -317,21 +319,24 @@ def mount(detail):
             p.box("rail",(s*8.45,y,.013),(.093,1.19,.018))
             p.box("lamp",(s*9.55,y,-.55),(.095,.52,.095))
     # Fixed service face, downcomers and water headers in the G15 views.
-    p.layer="apron"
-    p.box("wall",(0,-13,BASE/2-.1),(13.69,6.51,8.46))
-    p.box("guard",(0,-13,-.09),(13.72,6.5,.16))
-    p.box("chalk",(0,-16.31,-4.37),(12.91,.18,7.67))
-    rails(p,(-6.7,-16.07),(6.7,-16.07),0,12)
+    service.layer="apron"
+    service.box("wall",(0,-13.082,BASE/2-.1),(13.69,6.346,-BASE-.14))
+    service.box("guard",(0,-13.082,-.09),(13.72,6.336,.16))
+    service.box("chalk",(0,-16.31,BASE*.5-.07),(12.91,.18,-BASE-.93))
+    rails(service,(-6.7,-16.07),(6.7,-16.07),0,12)
     for s in (-1,1):
         x=s*3.92
         for dx in (-.232,.232):
             p.box("steel",(x+dx,2.56,.38),(.106,.364,.739),layer="tie")
             p.rod("gunmetal",(x+dx-.06,2.56,.67),(x+dx+.06,2.56,.67),.129,n=12,layer="tie")
-        rails(p,(s*6.72,-16.07),(s*6.72,-10.1),0,4)
-    suppression(p)
-    return p
+        rails(service,(s*6.72,-16.07),(s*6.72,-10.1),0,4)
+    for s in (-1,1):
+        for v in (-1,1):
+            service.box('steel',(s*9,v*9,BASE-.105),(1.655,1.673,.21),layer='anchor')
+    suppression(p,service)
+    return [p,service]
 
 
 def pad(detail):
-    return [mount(detail),tower(detail),bridge(detail),lift(detail),gate(detail),services(detail),tether(detail),lightning(detail),apron(detail),
+    return [*mount(detail),*carrier(detail),tower(detail),bridge(detail),lift(detail),gate(detail),services(detail),tether(detail),lightning(detail),apron(detail),
             *works(detail)]

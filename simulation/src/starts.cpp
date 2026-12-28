@@ -6,7 +6,7 @@ using namespace sitara;
 namespace {
 // Input programs for tests/mission.py. A start replays the operations of
 // the uninterrupted flight. No position, load, resource or event is stored.
-constexpr std::string_view tested="384680e32bb6d825378108bb6cf78c8f6f83fa3026388f6edfdb9e2d1204af8b";
+constexpr std::string_view tested="62b83e9089d09737a942acab156f27f683a1e61ceac02e5165a37ccf5d1fa51e";
 struct Destination {
     Tick tick;
     Phase phase;

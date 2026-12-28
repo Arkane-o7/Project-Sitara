@@ -49,12 +49,14 @@ def inspect(path):
                 close((name,layer,axis),interval[1]-interval[0],expected)
         return axes
     span('SLP','shaft',(10,10,70))
-    span('MOUNT','platform',(19.5,19.5,8.6))
-    span('MOUNT','diverter',(None,5.71,None))
+    # G34 working deck estimated from the running gear, see carrier_survey.
+    span('MOUNT','platform',(19.5,19.5,7.0))
+    span('SERVICE','diverter',(None,5.71,None))
     # Physical spray outlets and render attachment centres share the same frame.
-    ends=groups['MOUNT','outlet']
     for i,(x,y) in enumerate([(-3.92,-10.12),(3.92,-10.12),(-3.92,9.405),(3.92,9.405)]):
-        pos=model['MOUNT']['sockets']['spray'+str(i)]
+        part='SERVICE' if i<2 else 'MOUNT'
+        ends=groups[part,'outlet']
+        pos=model[part]['sockets']['spray'+str(i)]
         close('header centre',math.dist(pos,(x,y,1.48)),0)
         for k in range(-7,8):
             tip=(x+.218*k,y,1.48)
@@ -80,7 +82,7 @@ def inspect(path):
             ground,foot=extent('foundations')
             steel,collar=extent('masts')
             insulator,tip=extent('leads')
-            close('grade',ground,-8.6)
+            close('grade',ground,-7.)
             close('joint',foot,steel)
             close('steel',collar-steel,120)
             close('collar',collar,insulator)
@@ -89,7 +91,7 @@ def inspect(path):
     for s in (-1,1):
         foot=bounds(p for p in groups['YARD','plinth'] if s*p[0]>0)
         close('equipment plinth centre',sum(foot[0])/2,s*20.3)
-        close('foundation',foot[2][0],-8.6)
+        close('foundation',foot[2][0],-7.)
         lane=bounds(p for p in groups['YARD','entry'] if s*p[0]>0)
         close('asphalt centre',sum(lane[0])/2,s*26.1)
         close('asphalt width',lane[0][1]-lane[0][0],5.5)

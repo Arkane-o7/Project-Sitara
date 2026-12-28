@@ -10,7 +10,7 @@ from subprocess import run
 import sys
 import numpy as np
 from scipy.optimize import least_squares
-from yard_path import ALIGNMENT
+from yard_path import ALIGNMENT, BASE
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tests'))
@@ -72,7 +72,7 @@ def solve(name,points):
     size,image,check,old=PHOTOS[name]
     ref,des,previous=points
     def full(cam):
-        return ref+[(cam[-1],0,-8.6),(cam[-1],0,0)]
+        return ref+[(cam[-1],0,BASE),(cam[-1],0,0)]
     def error(cam):
         r=project(full(cam),cam,size)-image
         # Allow for off-centre cropping of the transport cabin and grade.

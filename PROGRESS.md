@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M2 · Pedestal seating and empty return
+
+Q02–04, Q06, Q09, Q10, Q19, Q33–37, Q39 and Q40. Revised the deck datum from the G34 photo fit, gave the fixed channel and mobile pedestal separate meshes and added four working truck poses. The command pilot brakes and withdraws the unloaded transporter. Both cores agree through 441 events and recovery. Both seated builds passed launch and the walk. The final Low Unreal probe and refreshed terrain survey remain open after quiet hours began. [Verification](documentation/m2-carrier.md).
+
 ## 2026-12-28 · M2 · Fitted recovery suits on the current site
 
 Q03, Q04, Q09, Q19, Q24, Q28, Q36, Q39 and Q40. Integrated the chest and harness revision from 4c7c3b5. All six masks failed on old meshes and passed on new ones. Compared 45 states per profile across two Unreal and four browser runs. Rechecked the six transfer orders and the terrain and wheel contact. The projecting valve can occlude the flag in oblique views. [Verification](documentation/m2-crew-yard.md#jacket-fit-in-the-graded-route-build).

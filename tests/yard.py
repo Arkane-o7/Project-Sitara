@@ -13,7 +13,7 @@ from homeward import miss
 WORKS = 49
 ORDER = ('second-booster-seated', 'liquid-core-seated', 'upper-stage-seated',
          'orbital-module-seated', 'escape-tower-seated', 'bay-open', 'carrier-loaded',
-         'turnback-stop', 'turnout-locked', 'carrier-arrived', 'pedestal-anchored',
+         'turnback-stop', 'turnout-locked', 'carrier-arrived', 'pedestal-anchored', 'carrier-parked',
          'services-connected', 'core-supplied', 'lines-conditioned', 'upper-supplied',
          'yard-release')
 
@@ -34,8 +34,14 @@ def locks(exe):
 
 def inspect(s):
     y = s['yard']
-    assert y['live'] == (y['step'] < 17)
-    assert len(y['trucks']) == (4 if y['live'] else 0)
+    assert y['live'] == (y['step'] < 18)
+    assert len(y['trucks']) == 4
+    assert 0 <= y['retreat'] <= y['park'] == 105
+    assert -.0650001 <= y['ram'] <= .120001
+    if y['step'] < 12:
+        assert y['ram'] == y['jack'] and y['retreat'] == 0
+    elif y['step'] > 12 or y['retreat'] > 0:
+        assert y['ram'] == -.065 and y['jack'] == 0
     for i,t in enumerate(y['trucks']):
         assert abs(t['pivot'][0] - (7 if i&2 else -7))<1.e-6
         assert abs(t['pivot'][1] - (7 if i&1 else -7))<.044
@@ -72,14 +78,22 @@ def preparation(f, manual, held):
     first = order(0)
     assert first['distance'] == 0 and first['payload'] == 2 and first['delta'][2] > 0
     assert f.state['attached'] == 1
+    anchor=None
+    def check_return(state):
+        assert anchor is not None
+        for fixed,truck in zip(anchor,state['trucks']):
+            # Reprojecting the tangent through ENU costs a few ulps.
+            assert math.dist(fixed['pivot'],truck['pivot'])<1.e-12,(fixed,truck)
+            assert fixed['grade']==truck['grade']==0
+            assert abs(fixed['roll']-truck['roll']-2*state['retreat'])<1.e-10
     f.command(9, 1000, 4)
-    for index in range(1, 17):
+    for index in range(1, 18):
         y = inspect(f.state)
         assert y['step'] == index
         if index < 6:
             assert 0 < y['hookKg'] <= 450000 and y['lowering'] == 0
             before = f.state['mass']
-        if index in (1, 6, 12):
+        if index in (1, 6, 13):
             assert not y['automatic'] and not y['running']
         if manual:
             assert order(1)['approved']
@@ -87,8 +101,8 @@ def preparation(f, manual, held):
         elif not y['running']:
             y = order(4)
         assert y['running'] and y['automatic'] != manual
-        if index in (1, 6, 8, 10, 13, 15):
-            n = 1000 if index == 10 else 180 if index == 8 else int(y['duration']*.5)
+        if index in (1, 6, 8, 10, 12, 14, 16):
+            n = 1000 if index == 10 else 180 if index in (8, 12) else int(y['duration']*.5)
             after = inspect(f.at(f.tick+n*HZ))
             assert 0 < after['fraction'] < 1
             if index == 1:
@@ -97,15 +111,23 @@ def preparation(f, manual, held):
                 assert abs(after['gate']-.5) < 1.e-7
             if index in (8, 10):
                 assert after['speed'] > 0 and after['direction'] == (-1 if index == 8 else 1)
-            if held and index in (8, 15):
+            if index == 12:
+                assert after['speed'] > 0 and after['direction'] == -1
+                assert 0 < after['retreat'] < after['park'] and after['offset'] == [0, 0, 0]
+                assert after['distance'] == after['length'] and f.state['arm'] == 1
+                check_return(after)
+            if held and index in (8, 12, 16):
                 if not manual:
                     assert not order(5)['automatic']
                 held_at = order(3)
                 assert held_at['stopped'] and held_at['flow'] == 0
-                f.capture('braking' if index == 8 else 'venting')
+                f.capture({8:'braking', 12:'withdrawal', 16:'venting'}[index])
                 stopped = inspect(f.at(f.tick+100*HZ))
-                if index == 8:
-                    assert 0 < stopped['distance']-held_at['distance'] < 5 and stopped['speed'] == 0
+                if index in (8, 12):
+                    if index==12:
+                        check_return(stopped)
+                    key = 'distance' if index == 8 else 'retreat'
+                    assert 0 < stopped[key]-held_at[key] < 5 and stopped['speed'] == 0
                 else:
                     assert stopped['fraction'] < held_at['fraction'] and stopped['loss'] > 0
                     assert stopped['delivered'] == held_at['delivered']
@@ -121,8 +143,12 @@ def preparation(f, manual, held):
             assert turn['distance'] == turn['turnback'] and turn['speed'] == 0
         if index == 11:
             assert inspect(f.state)['offset'] == [0, 0, 0] and f.state['arm'] == 1
+            anchor=f.state['yard']['trucks']
+        if index == 12:
+            check_return(inspect(f.state))
     final = inspect(f.state)
-    assert final['released'] == 65535 and final['finished'] == f.state['tick']
+    assert final['retreat'] == final['park'] and final['speed'] == 0
+    assert final['released'] == 131071 and final['finished'] == f.state['tick']
     assert f.state['mass'] == ordinary['mass'] and f.state['parts'] == ordinary['parts']
     assert f.state['arm'] == f.state['umbilical'] == f.state['plug'] == 0
     assert [e['kind'] for e in f.events if e['kind'] in ORDER] == list(ORDER)
@@ -198,7 +224,7 @@ def fly(exe, root, full):
         assert send('live')['state'] == f.state
         commands = send('log')['commands']
         assert len(commands) == len(f.inputs)
-    for name in ('braking', 'venting', 'ready'):
+    for name in ('braking', 'withdrawal', 'venting', 'ready'):
         save, count = f.saves[name]
         with connection(exe) as send:
             restored = send('restore '+save)
@@ -212,7 +238,7 @@ def fly(exe, root, full):
             send('advance '+f.frames['orbit']['tick']+' 0')
             assert send('save')['save'] == f.saves['orbit'][0]
             assert send('read')['state'] == f.frames['orbit']
-    print('All three saves resumed to the same orbit. Replay and live return passed.', flush=True)
+    print('All four saves resumed to the same orbit. Replay and live return passed.', flush=True)
     result = dict(stops=f.stops, events=f.events, inputs=f.inputs, commands=commands, frames=f.frames)
     if folder:
         (folder/'flight.json').write_text(json.dumps(result, indent=2)+'\n')

@@ -35,9 +35,9 @@ try {
   for(const [key,z] of [['SVAB.cladding',96],['VAB.cladding',82],['SVAB.column',74]]){
     check.ok(Math.abs(span(key,1)-z)<.0001,key)
   }
-  check.ok(Math.abs(ground['RAIL.head'][4]+8.6)<.0001)
+  check.ok(Math.abs(ground['RAIL.head'][4]+7)<.0001)
   check.ok(Math.abs(ground['SVAB.runway'][4]-ground['SVAB.cladding'][1]-82.17)<.0001)
-  check.ok(Math.abs(ground['SVAB.cladding'][1]+10.025)<.0001)
+  check.ok(Math.abs(ground['SVAB.cladding'][1]+8.425)<.0001)
   check.ok(Math.abs((ground['VAB.cladding'][3]+ground['VAB.cladding'][0])/2+946.3)<.0001)
   const cm=s.measured.capsule
   check.ok(Math.abs(cm.diameter-3.5)<1e-5&&Math.abs(cm.base-36.7)<1e-5&&Math.abs(cm.top-39.7)<1e-5)

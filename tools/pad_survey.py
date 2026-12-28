@@ -7,6 +7,7 @@ import sys
 import numpy as np
 from scipy.optimize import least_squares
 from compare_pad import read, bounds, CAMERAS, SHELVES
+from yard_path import BASE
 
 DIMS={20:(1600,900),21:(1600,995),25:(1100,733),31:(1100,733)}
 # Each fit uses the base and tip of a conventional LVM3, the four mast tips
@@ -47,7 +48,7 @@ def project(xyz,cam,i):
     x,z=x*np.cos(roll)-z*np.sin(roll),z*np.cos(roll)+x*np.sin(roll)
     return np.array(DIMS[i])/2+np.stack([x*f/y,-z*f/y],axis=-1)
 
-def inverse(xy,cam,i,z=-8.6):
+def inverse(xy,cam,i,z=BASE):
     f,d,eye,az,el,roll,xeye=cam
     u,v=(np.asarray(xy)-np.array(DIMS[i])/2)/f
     u,v=u*np.cos(roll)-v*np.sin(roll),-u*np.sin(roll)-v*np.cos(roll)
@@ -133,7 +134,7 @@ def infer(frames):
     def loss(v):
         x,a,b,deck,tip=v[:5]
         axes=[(-x,a),(x,a),(-x,b),(x,b)]
-        base=[(0,0,0),(0,0,43.5)]+[(*xy,z) for z in (tip,-8.6) for xy in axes]
+        base=[(0,0,0),(0,0,43.5)]+[(*xy,z) for z in (tip,BASE) for xy in axes]
         result=[]
         for j,i in enumerate(frames):
             controls=CONTROL[i]+(REAR if i==21 else [])
@@ -146,7 +147,7 @@ def infer(frames):
     if not optimum.success:raise RuntimeError(optimum.message)
     x,a,b,deck,tip=optimum.x[:5]
     print(frames,'half width %.2f, y %.2f to %.2f, upper landing %.2f, tip %.2f above ground' %
-          (x,a,b,deck+8.6,tip+8.6))
+          (x,a,b,deck-BASE,tip-BASE))
 
 
 if __name__=='__main__':

@@ -19,7 +19,7 @@ def check(folder,level):
     assert all(-.0001<=u<=1.0001 and -.0001<=v<=1.0001 for _,_,_,u,v in samples)
     assert all(r[i][3]<r[i+1][3] for r in rows for i in range(nx-1))
     assert all(a[0][4]<b[0][4] for a,b in zip(rows,rows[1:]))
-    assert all(abs(z+8.76)<.01 for x,y,z,_,_ in samples if abs(x)<48 and abs(y)<48)
+    assert all(abs(z+7.16)<.01 for x,y,z,_,_ in samples if abs(x)<48 and abs(y)<48)
     def nearest(e,n):
         return min(samples,key=lambda p:math.hypot(p[0]-e,p[1]-n))
     x,y,z,u,v=nearest(0,0)
