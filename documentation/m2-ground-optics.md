@@ -47,3 +47,31 @@ Largest withheld error is on the far shoulder. The fitted near skirt shows oppos
 The best High fit places the eye at approximately −38.14, −22.23, +46.93 m in a symmetric vehicle frame. Rotating the entire solution half a turn exchanges indistinguishable boosters. The estimated field is 36° vertical. Do not assume that the signed coordinates lie inside the correct bay. Check the mirrored pose, real gallery corners and folded platforms. The fitted apparent core rise is 1.37 m. Inverting the two visible lines at the assumed cover plane yields about 3.75 m between pins, and 3.21 and 3.11 m apparent heights to the upper attachments with horizontal residuals of 32 and 49 mm. A representative symmetric 3.75 m spacing and 3.16 m drop are suitable for a visual trial only. They are inferred from one image. This is not an engineering design, operational procedure or a passed asset gate.
 
 Upcoming comparisons need the actual lifting geometry, registered renders, both tiers, collision sweeps and before-and-after frames. Keep the folded white beams, local task lights, green platforms, dark trusses and red guardrails in scope.
+
+## Web-04d · Rollout wheel view
+
+28 December 2026 · model 62b83e90 · Sitara virtual camera. The frame, suspension, rail geometry, events and operating limits are unchanged. The camera location is a game choice. See [carrier evidence](m2-carrier.md) for the underlying estimates.
+
+The old centre ray hit the bogie even when a pedestal support filled the left side of the picture. Three of seven horizontal rays met the support within two metres across 56 snapshots. Moving the lens to the first candidate position exposed a second obstacle near the final stop. The shared camera now looks through the space between the supports, with a 67° vertical field at default landscape zoom. Withdrawal keeps its separate leading view.
+
+The browser measures the free vertical space between the actual instruments and actions on small portrait displays. The optical offset places the hub in this space. Captions travel with the instruments. The projection check samples both sides of the frame and the near wheel from crown to rail. The Chrome check resizes during the same command sequence at rollout, anchoring and withdrawal, then checks the simulation state after each resize.
+
+Rebuild both pilots and the effects module as in [the browser instructions](../README.md). Refresh the prepared data before packaging. The verification commands below assume the normal build products, an extracted Web-04d and its server on port 4191.
+
+```sh
+D=artifacts/bogie
+python3 tests/yard_scene.py build/native/pilot --assets build/assets --lenses --output $D/native.json
+python3 tests/yard_scene.py build/wasm/pilot.mjs --assets build/assets --lenses --output $D/wasm.json
+cmp $D/native.json $D/wasm.json
+node --experimental-strip-types web/test/ground-sight.mjs $D/native.json build/assets
+node --experimental-strip-types web/test/ground-projection.mjs $D/native.json
+python3 tests/yard_starts.py build/native/pilot --output $D/ground/native
+python3 tests/yard_scene.py build/native/pilot --assets build/assets --output $D/route.json
+python3 tests/yard.py --pilot build/native/pilot --compare build/wasm/pilot.mjs --output $D/continuous --full
+cd web
+export D=../artifacts/bogie BASE=http://127.0.0.1:4191
+INDEX=$D/Sitara-Web-04d/build-info.json ART=$D/start-04d node test/package.mjs
+REF=$D/ground/native SCENE=$D/route.json ART=$D/ground-04d node test/ground.mjs
+```
+
+The Mac editor check needs the native `hall_lighting` target as well as `pilot`. Rebuild with `python3 tools/desktop.py --mute --build`, run `python3 tools/desktop.py --mute --offscreen --ground-test` and repeat with `--low --size 1024x576`. Inspect ground-42 for the wheel and ground-44 for manual framing. The shaded chassis is still dark, especially on High. The existing standalone Mac package predates this change.

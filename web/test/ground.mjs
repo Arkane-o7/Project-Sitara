@@ -61,6 +61,12 @@ try {
             if(!el.matches('select')&&el.scrollWidth>el.clientWidth+1)failures.push([el.id,'clipped',el.textContent])
           }
         }
+        const caption=document.querySelector('#caption')
+        if(!caption.hidden){
+          const r=caption.getBoundingClientRect(),g=box('#groundReadings')
+          if(r.left<g.left-1||r.right>g.right+1||r.top<g.top-1||r.bottom>g.bottom+1)
+            failures.push(['caption outside instruments',r.toJSON()])
+        }
         for(const id of ['#missionControl','#camera','#walk','#primary'])if(box(id).width)failures.push(id)
         return failures
       })
@@ -136,6 +142,21 @@ try {
                 check.equal(got.workLens,index)
                 check.deepEqual(got.state,s)
                 if(index)await shot(name+'-lens-'+index)
+                if(index===1&&tag==='gl'&&['move-08-0','move-11-0','move-12-1'].includes(name)){
+                  // Check the HUD space used by the wheel projection tests.
+                  for(const [w,h,minGap] of [[320,568,135],[393,852,383]]){
+                    await page.setViewportSize({width:w,height:h})
+                    await drive()
+                    await layout()
+                    const gap=await page.evaluate(()=>document.querySelector('#groundWork').getBoundingClientRect().top-
+                      document.querySelector('#groundReadings').getBoundingClientRect().bottom)
+                    check.ok(gap>=minGap,name+' '+w+' obscured wheel, visible height '+gap)
+                    check.deepEqual((await drive()).state,s)
+                    await shot(name+'-bogie-'+w)
+                  }
+                  await page.setViewportSize({width,height})
+                  await drive()
+                }
               }
             }
           }
