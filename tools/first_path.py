@@ -35,6 +35,9 @@ MASTS=((-103.,31.),(43.,-70.),(55.,107.))
 # Keep the original clearance boxes pinned. The three structural centres
 # are the nearest 180 m equilateral triangle to the C56 base observations.
 LATTICES=((-105.299,30.438),(43.420,-70.967),(56.879,108.529))
+# Distinguish the paved run-out limit from the retracted blue shutter
+# face. F19/F21 constrain the latter. Retain clear ground to the former.
+RETRACTED=PAD+156.5
 PARK=PAD+200.
 TURN_IN=at(0.)
 TURN_OUT=at(ARC)

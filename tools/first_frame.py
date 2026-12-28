@@ -167,6 +167,8 @@ def save(output):
         records[view.name]=dict(eye=eye.tolist(),axes=axes.tolist(),focal=float(f),size=view.size)
     from enclosure_fit import mobile_views
     records.update(mobile_views())
+    from first_support import support_views
+    records.update(support_views())
     output.write_text(json.dumps(records,indent=2)+'\n')
 
 

@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M3 · First Pad fixed tower and open flame trench
+
+Q03, Q06, Q10, Q33–36 and Q40. Eight held marks, the empty enclosure sweep, 84 passage rays, 56,000 terrain rays per tier and four 28-view surveys pass. F19 and F21 views expose the unloaded pedestal. Loaded motion, lighting match, ground cover and a player switch remain open. [Verification](documentation/m3-first.md#exposed-launch-end).
+
 ## 2026-12-28 · M3 · Service tower, running gear and five stations
 
 Q03, Q06, Q10, Q33–36 and Q40. Two GLBs, 32 contacts each, a held F11/14 view, 26 silhouette landmarks per profile and four sets of 25 rendered views passed. Both 109-step Mac runs verify an unobstructed lower assembly. The tower is stationary and the launch end is unfinished. [Verification](documentation/m3-first.md#mobile-service-tower).

@@ -73,14 +73,54 @@ bool ASitaraMode::LoadLandscape()
         UV.Emplace(U,T);
     }
     if (Input.IsError()) return false;
+    // The base grid remains intact for survey and canopy checks. SCUT
+    // substitutes only the triangles that meet the First Pad trench.
+    const FString CutFile=FPaths::ProjectContentDir()/TEXT("FlightData")/
+                          (bLow?TEXT("cut-low.bin"):TEXT("cut.bin"));
+    TArray<uint8> CutData;
+    if (!FFileHelper::LoadFileToArray(CutData,*CutFile) || CutData.Num()<24) return false;
+    FMemoryReader Repair(CutData,true);
+    int32 W=0,H=0,Count=0,Extra=0;
+    Repair << Magic << Version << W << H << Count << Extra;
+    if (Magic!=0x54554353u || Version!=1 || W!=Width || H!=Height ||
+        Count<=0 || Count>128 || Extra<=0 || Extra>3072 || Extra%3 ||
+        Repair.TotalSize()!=24+Count*4+Extra*20) return false;
+    TArray<int32> Skip;
+    Skip.SetNumUninitialized(Count);
+    for (int32& Id:Skip) Repair << Id;
+    int32 Face=0,Removed=0;
+    auto Emit=[&](int32 A,int32 B,int32 C) {
+        if (Removed<Count && Skip[Removed]==Face) ++Removed;
+        else Indices.Append({A,B,C});
+        ++Face;
+    };
     for (int32 Row=0;Row<Height;++Row) for (int32 Col=0;Col<Width;++Col) {
         const int32 I=Row*Width+Col;
         const FVector East=V[Col+1<Width?I+1:I]-V[Col?I-1:I];
         const FVector South=V[Row+1<Height?I+Width:I]-V[Row?I-Width:I];
         N.Add(FVector::CrossProduct(East,South).GetSafeNormal());
-        if (Col+1<Width && Row+1<Height)
-            Indices.Append({I,I+Width,I+1,I+1,I+Width,I+Width+1});
+        if (Col+1<Width && Row+1<Height) {
+            Emit(I,I+Width,I+1);
+            Emit(I+1,I+Width,I+Width+1);
+        }
     }
+    if (Removed!=Count) return false;
+    for (int32 I=0;I<Extra;++I) {
+        float E=0,Y=0,Z=0,U=0,T=0;
+        Repair << E << Y << Z << U << T;
+        const FVector P=FVector(Y,E,Z)*100.;
+        if (P.ContainsNaN() || U<0 || U>1 || T<0 || T>1) return false;
+        Indices.Add(V.Add(P));
+        UV.Emplace(U,T);
+        if (I%3==2) {
+            const int32 K=V.Num()-1;
+            const FVector Normal=FVector::CrossProduct(V[K]-V[K-2],V[K-1]-V[K-2]).GetSafeNormal();
+            if (Normal.Z<0.99) return false;
+            N.Append({Normal,Normal,Normal});
+        }
+    }
+    if (Repair.IsError()) return false;
+    UE_LOG(LogTemp,Display,TEXT("SITARA First Pad trench removed=%d added=%d"),Removed,Extra/3);
     Ground=NewObject<UProceduralMeshComponent>(Display);
     Ground->SetMobility(EComponentMobility::Movable);
     Ground->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -302,13 +342,16 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
 }
 
 namespace {
-constexpr const TCHAR* FirstStations[]={TEXT("P9"),TEXT("P10"),TEXT("C60"),TEXT("M2"),TEXT("M1"),TEXT("M14")};
-static_assert(UE_ARRAY_COUNT(FirstStations)==ASitaraMode::VisitCount+1);
+constexpr const TCHAR* FirstStations[]={TEXT("P9"),TEXT("P10"),TEXT("C60"),TEXT("M2"),TEXT("M1"),TEXT("M14"),
+    TEXT("U38"),TEXT("U23"),TEXT("U24")};
+static_assert(UE_ARRAY_COUNT(FirstStations)==ASitaraMode::VisitCount+4);
 }
 
 bool ASitaraMode::HasFirstLenses() const
 {
-    if (!Pivots.Contains(TEXT("FLP.Rail"))) return false;
+    if (!Pivots.Contains(TEXT("FLP.Rail")) || !Sockets.Contains(TEXT("FLP.MST.Park")) ||
+        !Pivots.Contains(TEXT("FLP.Fixed")) || !Pivots.Contains(TEXT("FLP.Mobile")) ||
+        !Pivots.Contains(TEXT("FLP.Trench"))) return false;
     for (const TCHAR* Station:FirstStations) {
         const FString Key=FString(TEXT("FLP.Rail."))+Station;
         for (const TCHAR* Point:{TEXT("Eye"),TEXT("Look"),TEXT("Up"),TEXT("Edge")})

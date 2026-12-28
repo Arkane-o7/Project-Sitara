@@ -8,6 +8,7 @@ import subprocess
 import sys
 
 import terrain
+from first_cut import encode as cut_patch
 from scenario import resolve
 from serve_web import digest
 from storage import ROOT
@@ -26,7 +27,7 @@ COPIES = {**{k: ROOT/"build/wasm"/k for k in WASM},
           "three-LICENSE.txt": ROOT/"web/node_modules/three/LICENSE"}
 FILES = set(COPIES) | set("""
 T_Mist.png T_Ripples.png T_Weather.png T_Grove.png orbit.csv region.jpg
-shar-low.bin shar.bin shar.jpg site.json sriharikota.jpg
+shar-low.bin shar.bin cut.bin cut-low.bin shar.jpg site.json sriharikota.jpg
 stands.bin stands-low.bin world.200412.3x5400x2700.jpg
 """.split())
 MOVING = {"AP2.E", "AP2.A", "AP2.B",
@@ -73,9 +74,11 @@ def check_models(folder, stamps):
     parts = {p['id'] for p in assembly['parts']}
     required = MOVING | {"ARM", "GATE", "LIFT", "CARRIER", "MOUNT", "T0", "VAB", "SVAB"}
     required.update({'FLP.PIF', 'FLP.Rail', 'FLP.Mast1', 'FLP.Mast2', 'FLP.Mast3', 'FLP.Wires',
-                     'FLP.MST', 'FLP.Spur'})
+                     'FLP.MST', 'FLP.Spur', 'FLP.Fixed', 'FLP.Mobile', 'FLP.Trench'})
+    tower=next((part for part in assembly["parts"] if part['id']=='FLP.MST'),None)
+    require(tower and 'Park' in tower['sockets'], 'Missing parked tower station')
     first = next((part for part in assembly["parts"] if part['id']=='FLP.Rail'), None)
-    require(first and all(prefix+mark in first['sockets'] for prefix in ('P9','P10','C60','M2','M1','M14')
+    require(first and all(prefix+mark in first['sockets'] for prefix in ('P9','P10','C60','M2','M1','M14','U38','U23','U24')
                           for mark in ('Eye','Look','Up','Edge')), 'Refresh the First Pad cameras')
     required.update(f'FLP.D{k}{side}' for k in range(1, 9) for side in 'LR')
     missing = required - parts
@@ -161,6 +164,14 @@ def check_registration(folder):
                 require(registered(i,j), 'Refresh the First Pad transfer grade in '+name)
 
 
+def check_cut(folder):
+    coast=json.loads((folder/'site.json').read_bytes())
+    for tier in ('','-low'):
+        grid=(folder/f'shar{tier}.bin').read_bytes()
+        require((folder/f'cut{tier}.bin').read_bytes()==cut_patch(grid,coast),
+                'Refresh First Pad terrain cut '+tier)
+
+
 def changed_copies(stamps):
     return {key for key,path in COPIES.items() if not path.is_file() or digest(path)!=stamps[key]}
 
@@ -180,6 +191,7 @@ def validate(folder=DATA):
     try:
         high, low = check_site(folder)
         check_registration(folder)
+        check_cut(folder)
         print('Registered terrain and grove atlas with', high, 'High and', low, 'Low stands.', flush=True)
     except (OSError, ValueError, KeyError, struct.error) as exc:
         errors.append(str(exc))

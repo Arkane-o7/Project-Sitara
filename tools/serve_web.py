@@ -25,7 +25,7 @@ def verify_site(folder):
     info = json.loads(index.read_text(encoding="utf8"))
     files = info.get("site") if isinstance(info,dict) else None
     required = {"index.html", "flight.html", "assembly.json", "pilot.wasm", "effects.wasm",
-                "pilot.mjs", "effects.mjs", "T_Grove.png", "stands.bin", "stands-low.bin"}
+                "pilot.mjs", "effects.mjs", "T_Grove.png", "cut.bin", "cut-low.bin", "stands.bin", "stands-low.bin"}
     if (not isinstance(files,dict) or info.get("schema")!=1 or not required.issubset(files)
             or info.get("count")!=len(files) or not re.fullmatch("[a-f0-9]{64}",str(info.get("model","")))):
         raise ValueError("The site index is incomplete.")

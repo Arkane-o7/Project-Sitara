@@ -71,6 +71,7 @@ export class Cameras {
   sockets!:Record<string,V3>
   parts!:Map<string,Part>
   override?:()=>void
+  firstParkedReview=false
   review?:(frame:Frame,camera:T.PerspectiveCamera)=>void
   orbital?:{
     place:(frame:Frame)=>void

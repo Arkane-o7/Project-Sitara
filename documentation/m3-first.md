@@ -149,3 +149,39 @@ Refresh the staged pad, credits, assembly and both sets of desktop streams. Veri
 - The large F11/2 left shutter patch has a median RGB near (183,200,220). Mac changed from (221,231,237) to (185,203,217) on both presets. WebGPU gave (160,188,215) and WebGL 2 (154,183,212). The two browser sky samples went down to one and zero. Solar time, weather, grading, paint and surface wear differ. See `flpm3-{web-survey,survey,survey-small}.log`. The `flpm3-*-comp*.jpg` local comparisons include restricted reference material.
 - `flpm3-edge.log` found loss of edge contrast at the horizon on WebGL 2. The initial RGB threshold of 41 missed two boundaries against similar blue sky in the last shot. Measure each scan's local clear-sky variation, require a sustained step with a floor of 12 and aggregate five parallel rows. The spatial targets stay at 1% median and 2% peak. `flpm4-panels.log` measures 26 edge positions through all four renderers. The largest median is 0.66% and peak 1.64%, both at the oblique view. These tests do not measure the upper carriage or the return wall.
 - `flpm3-first-visit/` covers five screen sizes and `flpm2-controller.log` and `flpm2-keyboard-route.log` cover controller, keys and remapping. The Mac lower panel covered the bogies during the visit. See `flpm3-uevisit.jpg` followed by `flpm4-verify.jpg`, ground frames 94–97 in `flpm4-ground/` and `flpm4-ground-low-1024x576/`. After moving the panel, mean absolute brightness change with HUD toggled is at most 1.01 at the wheels and at least 42 beneath the note. Both 109-frame runs passed. Native and Wasm scripts agree on 311 requests and 24 events. TypeScript, kit, quiet, browser input and package checks passed. No actual phone or Windows result.
+
+## Exposed launch end
+
+[Evidence, attempted alternatives, estimates and remaining errors](../research/first-pad.md#fixed-tower-launch-pedestal-and-trench--28-december-2026). Survey 25 looks across the duct from F19/38. Frames 26 and 27 reproduce F21/23 and /24 as **empty site inspections**. The mobile service tower uses a single shared Park anchor 166.3 m along the track in these three views. Other cameras retain the covered configuration. This geometry study does not move the crew, simulate a PSLV flight or claim measured travel time. The fixed service tower, central support and flame duct are permanent parts of both poses.
+
+### Rebuild
+
+Start with [the development setup](../README.md). Rerun these commands after changing the pad or terrain. The lens fits and mesh measurements need NumPy and SciPy. The game uses the checked-in camera file and the exported GLBs.
+
+```sh
+python3 -Werror tools/first_support.py
+python3 tools/first_frame.py --output build/first-cameras.json
+cmp build/first-cameras.json assets/earth/first-cameras.json
+python3 tools/assets.py
+python3 -Werror tests/first_support.py build/assets build/first-cameras.json
+python3 tests/first_lenses.py build/assets build/first-cameras.json
+python3 tools/web_data.py
+python3 -Werror tests/first_cut.py build/web-data
+python3 tests/staged_terrain.py
+python3 tools/web_inputs.py
+(cd web && BASE=http://127.0.0.1:4185 node test/survey.mjs)
+python3 tools/desktop_data.py
+python3 tools/desktop.py --mute --build
+python3 tools/desktop.py --mute --offscreen --survey
+python3 tools/desktop.py --mute --offscreen --survey --low --size 1024x576
+```
+
+Use an active development server at the stated port. Start the browser there only after building the data. The SCUT 1 files beside the unmodified SDEM grids are required by both clients. They store sorted face IDs and replacement triangles with original UV and height interpolation. Regional datum, shore, grove and track checks continue to operate on the measured grid.
+
+### Verified on 28 December
+
+- The old export failed `flpu-red.log` on the missing pedestal. Separating the footings from the measured tower legs fixed the `flpu1-support.log` discrepancy. The six previous lenses compare exactly. The parked camera checks use three further pinholes.
+- `artifacts/verify/flpu3-{asset,mobile,lenses,masts,front,track,tree,pad-packet}.log` cover the new GLBs and the other landmarks. The two native pad packs contain 920 and 762 sections with 485,082 and 238,174 triangles respectively. The section ceiling remains 1024.
+- `flpu4-{matrix,duct,patch}.log` cover both tiers. The eight held pedestal and tower marks project within 5.35 px median and 6.82 px peak of the F21/24 observations. Each table admits 84 test rays. The enclosure clears the pedestal and fixed tower in a conservative positive-X sweep in 10 cm bands, with 2 cm padding. This concerns the authored static clearance alone. No loaded transfer or virtual equipment actuation was tested.
+- Four faces replaced by eighteen on either terrain grid. 421.202 and 421.188 square metres open. 56,000 rays per tier verify opening and rim. Six deliberate header, index and geometry changes rejected. `flpu4-{type,pack,stage,camera,numeric,cross,kit,quiet}.log` cover both handoffs, 37 inputs, the two pilots and tooling.
+- `flpu2-rear-red.log` measured only 0.03 vertical green-channel change at the flat rear wall. Compare `artifacts/verify/flpu2-` and `flpu3-` with suffixes `web/gpu`, `web/gl`, `survey` and `survey-low`, images `survey-25.png` to `survey-27.png`. The new frame scores 10.12–21.03 on the two views. All four profiles pass the 28-view survey, including six distinct side slots. The images also show an overly clear distance view, plain paving, missing side buildings and sparse ground cover. Resolve these before claiming facility fidelity. Local comparison sheets with agency photographs stay out of version control.

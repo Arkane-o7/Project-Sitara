@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added the 52 m fixed tower, the empty launch table, three registered exposed views and a real opening through pavement and terrain. [Review](documentation/m3-first.md#exposed-launch-end).
+
 - Look up at the blue mobile service tower and inspect its lower galleries. The fifth station closes the loop. On Mac the help panel leaves the wheels in view. [Review](documentation/m3-first.md#mobile-service-tower).
 
 - See the separate First Pad lightning towers and cables on approach. The browser now culls unresolved wires at distance. [Review](documentation/m3-first.md#three-lightning-towers).

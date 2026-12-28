@@ -5,6 +5,7 @@ end. See research/first-pad.md for evidence, assumptions and other states.
 This is an empty infrastructure model. No second mission is running.
 """
 from math import ceil
+from mathutils import Vector
 from geometry import FINISH
 from first_pad import Upright,foundation,fp
 
@@ -17,6 +18,8 @@ FINISH.update({
     'mst_band':('48435a',.12,.61),
     'mst_fern':('66825c',.18,.6),
     'mst_leaf':('97aa7a',.14,.56),
+    'mst_inner':('363742',.19,.68),
+    'mst_rear':('878b86',.19,.7),
     'mst_shadow':('273335',.19,.66),
     'mst_deck':('8a928c',.22,.57),
     'mst_drive':('b63f20',.31,.48),
@@ -73,9 +76,12 @@ def spur(detail):
         for i in range(count):
             block(p,material,x0+(i+.5)*step,(y0+y1)/2,z-depth/2,
                   step,abs(y1-y0),depth,layer)
-    strip(-29,5.,-31,31,.015,'mst_worn')
-    strip(14.6,41,-33.,33.,.015,'mst_worn')
-    strip(5.,14.6,-31,31,.011,'mst_way','deflector')
+    # Two complete rails cross the open duct on bridge beams. The
+    # approach pavement stops separately on the near side.
+    strip(-29,5.90,-31,31,.015,'mst_worn')
+    strip(13.70,41,-33.,33.,.015,'mst_worn')
+    for s in (-1,1):
+        strip(5.90,13.70,s*27.,s*31.,.015,'mst_worn')
     strip(41,end,-13.4,13.4,.018,'mst_worn')
     strip(27.,end,-8.16,8.16,.042,'mst_way')
     for s in (-1,1):
@@ -224,11 +230,33 @@ def skin(p,s):
                 for h in ([-.31,0,.31] if i%4==0 else [.34]):
                     block(p,'mst_trim',x,(EDGE+.177)*s,z+h,1.04,.069,.085,'windows')
     block(p,'mst_trim',DEPTH-.31,s*EDGE*.5,37.9,.62,EDGE,70.2,'back')
+    rear(p,s)
     if p.detail:
         for i in range(7):
             x=2.05+2.69*i
             p.beam('mst_fern',(x,EDGE*s,5.46),(x,(EDGE+1.09)*s,3.15),.1,layer='lower')
         block(p,'pif_steel',10.,(EDGE+.91)*s,2.72,19.,.18,.16,'drain')
+
+
+def rear(p,s):
+    # F21/23 and /24 reveal the inner rear wall and repeated V frames
+    # through the front opening. Remain behind the fixed service risers.
+    x=19.415
+    lo,hi=3.12,56.41
+    block(p,'mst_inner',19.545,s*4.10,(lo+hi)/2,.058,8.20,hi-lo,'crosswall')
+    for side in (0.09,3.63,7.26):
+        block(p,'mst_rear',x,s*side,(lo+hi)/2,.18,.18,hi-lo,'crosswall')
+    levels=(3.22,7.98,12.8,15.18,18.8,22.,25.2,28.4,31.7,
+            35.,38.2,41.4,44.6,49.2,54.3,56.32)
+    for i,(a,b) in enumerate(zip(levels,levels[1:])):
+        block(p,'mst_rear',x-.025,3.63*s,a,.22,7.27,.26,'crosswall')
+        u,v=(a,b) if i==0 else (b,a)
+        for p0,p1 in ((0.,3.63),(7.26,3.63)):
+            p.beam('mst_rear',(x,s*p0,u+.08),(x,s*p1,v-.08),.195,layer='crosswall')
+        if p.detail:
+            block(p,'mst_shadow',x-.101,3.63*s,a-.18,.06,7.26,.11,'crosswall')
+            if i in (10,11,12):
+                block(p,'mst_sheet',x-.03,s*1.25,a+1.35,.11,.60,.70,'crosswall')
 
 
 def galleries(p,s):
@@ -345,4 +373,10 @@ def service_tower(detail):
         galleries(p,sign)
     roof(p)
     gantry(p)
+    # An alternate still for the empty inspection. Use the exact same
+    # surveyed rail basis as the long straight, including spherical drop.
+    run=fp.RETRACTED-fp.FACE
+    point=Vector(p.origin)+p.orientation@Vector((run,0.,-run*run/(2*6378136.6)))
+    p.socket('Park',point)
+    p.sockets['Park']=[a+b for a,b in zip(p.pivot,p.nodes[-1].location)]
     return p

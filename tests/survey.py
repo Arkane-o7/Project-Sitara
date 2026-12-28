@@ -88,6 +88,27 @@ def mobile(folder):
         assert frac>.22
 
 
+def support(folder):
+    # F21 images 23 and 24. Keep the central braces readable on the
+    # opposite sight lines. Empty space with a solid rear panel failed on
+    # both renderers, with <0.2 mean vertical green step at this distance.
+    for index,x,y in ((26,749,286),(27,538,334)):
+        sample=frame(folder,index)
+        slope=mean(abs(sample(i,j+1)[1]-sample(i,j)[1])
+                   for i in range(x-9,x+9) for j in range(y-59,y+57))
+        print('Parked tower',index,'vertical contrast',round(slope,2))
+        assert slope>4.,'Check the rear transfer frame'
+    read=frame(folder,25)
+    # Six ports in the side of the unloaded launch support. Count contiguous
+    # dark runs over multiple heights, keeping the sunlit sill on each side.
+    runs=[]
+    for y in range(556,568):
+        lum=[sum(read(x,y))/3 for x in range(601,655)]
+        runs.append(sum(a>87>=b for a,b in zip(lum,lum[1:])))
+    print('Port cuts',runs)
+    assert sum(n==6 for n in runs)>=3,'Check pedestal apertures'
+
+
 def first_pad(folder):
     # C56 P9 at 1280 x 720. The rear wall behind the galleries receives
     # less direct illumination than the ivory return on the front wall.
@@ -203,6 +224,7 @@ def check(folder):
     assert mean(contrasts)>15 and mean(edges)>30,'Check rail and ground depth at the changeover'
     first_pad(folder)
     mobile(folder)
+    support(folder)
     sky=frame(folder,4)
     assert min(sky(640,350))>150 and max(sky(640,32))<75
 

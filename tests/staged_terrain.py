@@ -7,12 +7,12 @@ import struct
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'tools'))
-from web_inputs import DATA, check_registration
+from web_inputs import DATA, check_registration, check_cut
 
 
-def reject(folder, phrase):
+def reject(folder, phrase, check=check_registration):
     try:
-        check_registration(folder)
+        check(folder)
     except ValueError as error:
         assert phrase in str(error), error
         return
@@ -23,8 +23,19 @@ def verify(source):
     check_registration(source)
     with TemporaryDirectory() as target:
         stage = Path(target)
-        for name in ('site.json', 'shar.bin', 'shar-low.bin'):
+        for name in ('site.json', 'shar.bin', 'shar-low.bin', 'cut.bin', 'cut-low.bin'):
             shutil.copyfile(source/name, stage/name)
+        check_cut(stage)
+        for name in ('cut.bin','cut-low.bin'):
+            cut = stage/name
+            clean = cut.read_bytes()
+            for offset in (4, 24, len(clean)-1):
+                changed = bytearray(clean)
+                changed[offset] ^= 1
+                cut.write_bytes(changed)
+                reject(stage, 'terrain cut', check_cut)
+            cut.write_bytes(clean)
+        print('Rejected changes to both trench packet headers, face IDs and vertices.')
         path = stage/'site.json'
         original = path.read_bytes()
         for field, index in (('pixel', 0), ('edge', 1), ('origin', 1)):

@@ -66,6 +66,8 @@ def prepare(folder, compare=False, cache=ROOT/"research/local/site"):
                     "compare" if compare else "prepare"], check=True)
     from terrain import generate
     generate(folder)
+    from first_cut import build as cut_trench
+    cut_trench(folder)
     from stands import build
     from grove_atlas import bake
     build(folder,compare)

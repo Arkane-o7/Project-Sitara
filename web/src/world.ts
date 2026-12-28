@@ -133,6 +133,9 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     m.pad.quaternion.copy(frame.rail)
     m.objects.get('ARM')!.rotation.y=f.arm*Math.PI/2
     m.objects.get('UMB')!.rotation.y=-f.umbilical*Math.PI/2
+    const enclosure=m.parts.get('FLP.MST')!
+    const retracted=cameras.firstParkedReview
+    m.objects.get('FLP.MST')!.position.copy(local(retracted?enclosure.sockets.Park:enclosure.pivot_enu))
     model.motion.pad(f)
     if(directed){
       const active=shot(frame,()=>model!.clear(frame))

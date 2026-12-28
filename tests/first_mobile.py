@@ -19,7 +19,7 @@ PITCH=6.45
 def source(path):
     p=defaultdict(list)
     for part,layer,point in vertices(path):
-        if part in ('FLP.MST','FLP.Spur','FLP.Fixed','FLP.Mobile'):
+        if part in ('FLP.MST','FLP.Spur','FLP.Fixed','FLP.Mobile','FLP.Trench'):
             p[part,layer].append(grid(point))
     assert ('FLP.MST','shutter') in p,'Missing mobile service tower'
     for key,pts in p.items():

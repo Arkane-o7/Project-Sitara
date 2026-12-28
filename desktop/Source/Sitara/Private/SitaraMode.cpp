@@ -478,6 +478,8 @@ void ASitaraMode::Present()
             if (Id==TEXT("UMB")) Pose.Yaw=90.*State->GetNumberField(TEXT("umbilical"));
             if (Id==TEXT("T0")) Pose.Pitch=-118.*State->GetNumberField(TEXT("plug"));
             FVector Origin=Installed(Pivots[Id]);
+            if (Station>=25 && Id==TEXT("FLP.MST"))
+                Origin+=Rail.RotateVector(Sockets.FindChecked(TEXT("FLP.MST.Park")));
             if (Id==TEXT("LIFT") || Id==TEXT("GATE")) Origin.Z+=Feet.Z;
             if (Id==TEXT("GATE")) Origin.Z+=Access->GetNumberField(TEXT("gate"))*115.;
             Pair.Value->SetWorldLocationAndRotation(Origin,Rail*Pose.Quaternion());
@@ -1135,7 +1137,7 @@ void ASitaraMode::Survey()
 {
     const int Order=ProbeFrame/40;
     const int Index=SurveyIndex(Order);
-    if (Order>=25) {
+    if (Order>=28) {
         UE_LOG(LogTemp,Display,TEXT("SITARA survey complete"));
         FPlatformMisc::RequestExit(false);
         return;

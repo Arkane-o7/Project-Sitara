@@ -2374,5 +2374,77 @@
     "supports": "PIF, pedestal, bogies, rail track, hauler, refurbishment and four-stage integration. C60 used the complex.",
     "limit": "Indexed scope only. No gauge, speed, curve or inclination.",
     "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F17",
+    "publisher": "Kumar, Hegde and Darji",
+    "title": "IET Science, Measurement & Technology 1(5), 2007, §1",
+    "url": "https://doi.org/10.1049/iet-smt:20060051",
+    "supports": "Pad I, three 120 m towers, 10 m heads, approximately 180 m apart and six 12 mm shield wires.",
+    "limit": "Historical dimensions. No electrical behaviour inferred.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F18",
+    "publisher": "Lightning protection system to Indian satellite launch pads",
+    "title": "thesis abstract",
+    "url": "https://www.researchgate.net/publication/30506998_Lightning_Protection_System_To_Indian_Satellite_Launch_Pads_Stroke_Classification_And_Evaluation_Of_Current_In_The_Intercepted_Strokes",
+    "supports": "Distinguishes the three Pad I towers from Pad II and corroborates approximate spacing.",
+    "limit": "Related research programme. No independent ground survey.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F19",
+    "publisher": "ISRO",
+    "title": "PSLV-C59 and Proba-3, December 2024, images 36–39",
+    "url": "https://www.isro.gov.in/PSLV_C59_PROBA3_Gallery.html",
+    "supports": "Enclosure, pedestal, duct, mast taper, exposed service tower and the view across both pads.",
+    "limit": "Reference only.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F20",
+    "publisher": "ISRO",
+    "title": "PSLV-C61 and EOS-09, May 2025, images 1, 5, 6, 16 and 19",
+    "url": "https://www.isro.gov.in/ISRO_EN/Mission_PSLVC61_EOS_09_Gallery.html",
+    "supports": "Coast, mast silhouette, hall and pad relative positions, open and closed faces of enclosure.",
+    "limit": "Reference only.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F21",
+    "publisher": "ISRO",
+    "title": "PSLV-C62 and EOS-N1, January 2026, gallery 20 and 22–27",
+    "url": "https://www.isro.gov.in/Mission_PSLV_C62_Gallery.html",
+    "supports": "Open launch end, mobile platform, parallel rails, deflector trench and the fixed tower.",
+    "limit": "Reference only. Preserve differences from C60.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F22",
+    "publisher": "Space Radar",
+    "title": "SDSC FLP, 2026",
+    "url": "https://models.spaceradar.ai/sdsc-flp/",
+    "supports": "Self-described MIT procedural model with stated geometric estimates.",
+    "limit": "Compared published measurements only. No mesh, source or texture incorporated.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F23",
+    "publisher": "ISRO",
+    "title": "PSLV-C59 Proba-3 brochure, December 2024, PDF pp. 2–3",
+    "url": "https://www.isro.gov.in/media_isro/pdf/PSLVC59/PSLV_C59_Brochure.pdf#page=2",
+    "supports": "C59 height 44.5 m, used for the F19/38 scale check.",
+    "limit": "Scale reference only. The nozzle to table datum remains estimated.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F24",
+    "publisher": "ISRO",
+    "title": "PSLV-C62 EOS-N1 brochure, January 2026, PDF pp. 2–3",
+    "url": "https://www.isro.gov.in/media_isro/pdf/PSLVC62/PSLV_C62_Brochure080126.pdf#page=2",
+    "supports": "C62 height 44.4 m and 2.8 m PS1 core in the F21 launch configuration.",
+    "limit": "Exposed UT and parked enclosure observations. No additional launch in the simulator.",
+    "reviewed": "2026-12-28"
   }
 ]

@@ -12,7 +12,8 @@ import numpy as np
 from first_mesh import G19,GRID,THETA,R
 
 HALL=np.array([-793.983626,-416.204680])
-SHOTS={'P9':'C56-P9','P10':'C56-P10','C60':'C60-6','M2':'M2','M1':'M1','M14':'M14'}
+SHOTS={'P9':'C56-P9','P10':'C56-P10','C60':'C60-6','M2':'M2','M1':'M1','M14':'M14',
+       'U38':'U38','U23':'U23','U24':'U24'}
 
 
 def anchors(path):

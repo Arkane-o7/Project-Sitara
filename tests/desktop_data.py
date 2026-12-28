@@ -61,8 +61,11 @@ for stem in ['vehicle','vehicle-low','pad','pad-low','rig','recovery','recovery-
     if stem.startswith('pad'):
         check_anchor('ARM.crossing',(-440,-104,0))
         check_anchor('SLP.towerCam',(-337,353,4170))
+        mast=next(p for p in assembly if p['id']=='FLP.MST')
+        x,y,z=(a-b for a,b in zip(mast['sockets']['Park'],mast['pivot_enu']))
+        check_anchor('FLP.MST.Park',(100*y,100*x,100*z))
         rail=next(p for p in assembly if p['id']=='FLP.Rail')
-        for pose in ('P9','P10','C60','M2','M1','M14'):
+        for pose in ('P9','P10','C60','M2','M1','M14','U38','U23','U24'):
             for direction in ('Eye','Look','Up','Edge'):
                 key=pose+direction
                 x,y,z=(a-b for a,b in zip(rail['sockets'][key],rail['pivot_enu']))

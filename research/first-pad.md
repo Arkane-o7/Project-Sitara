@@ -156,3 +156,24 @@ The first model assumed the bogie contact was behind the blue face. Its solution
 These are fitting values, not surveyed engineering dimensions. Fitted edge RMS is 0.74 px at 688 × 1032 and 1.40 px at 558 × 837. The rear upper corner still misses by about 18 px in the latter. The nominal ridge is the midpoint of the F01/F02 reports. The shutter plane sits 9.8 m ahead of the assumed vehicle station so the nose of the running gear is close to the earlier approach limit. F02 establishes 32 wheels. Axle pitch, four groups of four per side, radii, paint, upper screen, stair returns and folded platforms are approximations. The inferred enclosure configuration corresponds to the C60 transfer. The player does not recreate that flight.
 
 Reserve [F11/14](https://www.isro.gov.in/media_isro/image/index/SPADEX/image14.jpg) for verification. It is a Canon EOS R3 exposure dated 21 December 2024 at 12:29:08 in the file, recorded separately from the Nikon pair. Orient its pinhole using just the four outer corners and ridge. Compare ten intermediate seams and eight inner edges independently through the assembled mesh. The mobile tower is stationary at the pad in this review. The [results](../documentation/m3-first.md#mobile-service-tower) distinguish fitted and held views.
+
+## Fixed tower, launch pedestal and trench · 28 December 2026
+
+The [1993 facility description](https://www.isro.gov.in/media_isro/pdf/ResourcesPdf/SpaceIndia/publication%2842%29.pdf#page=5) supplies the fixed tower's 52 m envelope, service functions, central ring and exhaust openings. F05 and F16 describe later pedestal transfer and the modified duct. Keep the straddle tower and the launch pedestal separate. F10 shows a transfer under way, with much of the final installation hidden. No independent verified CAD, dimensioned as-built section of the modern trench, load drawing or rights-cleared measured mesh surfaced in the follow-up search. The Second Pad 70 m tower from the C6 mission material is a different installation.
+
+Use [F19 image 38](https://www.isro.gov.in/PSLV_C59_PROBA3_Gallery.html) for the open side, six black slots, service lines, spans and ramp outlet. Use [F21 images 23 and 24](https://www.isro.gov.in/Mission_PSLV_C62_Gallery.html) for the covered side, retracted enclosure and asymmetric accessories. Check gross arrangement against the ground-level F19/39 and the C61 photos. Preserve a blank trim panel in place of agency insignia. Do not attach a second rocket or loose umbilicals. Campaign lighting, sky and hardware connections differ from this unloaded inspection.
+
+In [first_support.py](../tools/first_support.py), estimate both pinholes, including roll and focal length, with the physical dimensions shared. F23 and F24 give 44.5 m and 44.4 m for the two different PSLV configurations. Use these as a scale check with nozzle datum at deck level. Allow for an unknown base offset, lens distortion, occlusion and hand placement of marks. F19/38 and F21/23 at 456 × 737 and 490 × 735 supply the dimensions. Remove a hidden far corner from F19. Check rail picks against the visible dark lines. Reserve F21/24 at 489 × 734 for a separate view with six orientation landmarks and rail lines.
+
+| Estimated in metres | Joint fit | Authored |
+| --- | ---: | ---: |
+| Table length along tracks | 10.344 | 10.30 |
+| Transverse breadth | 10.068 | 10.05 |
+| Deck above grade | 5.879 | 5.90 |
+| Underside | 2.354 | 2.35 |
+| Fixed tower setback from rocket | 6.690 | 6.70 |
+| Tower breadth | 3.458 | 3.45 |
+| Tower depth | 2.881 | 2.90 |
+| Parked front from rocket | 156.538 | 156.50 |
+
+The last measurement is to the shutter plane. It is distinct from the estimated 200 m spur allowance. The original 80 m F22 park hypothesis and 12 × 12 × 10 m pedestal are inconsistent with the joint projection. Hold the older 19.1 m gauge fixed pending a measured track plan. The third photo still misses a rail by up to 7.47 px and the guessed deck centre by 8.6 px. These are perspective estimates. Neither these values nor the 7.8 × 54 m opening, 5.64 m floor depth, ramp profile, internal braces, steps, pipe bends, restraints, platform levels and paint are engineering measurements. Keep the launch-end audit open.
