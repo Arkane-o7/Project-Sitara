@@ -247,7 +247,7 @@ async function start(){
   world.cameras.override=()=>{
     if(directed&&!onTitle&&!inspecting&&!desk.visible())setCamera('chase')
   }
-  function setCamera(choice:Choice,restore?:{yaw:number,tilt:number,zoom:number}) {
+  function setCamera(choice:Choice,restore?:{yaw:number,tilt:number,zoom:number,workView?:number}) {
     directed=choice==='cinematic'
     const name=choice==='cinematic'?'director':choice
     foot.stop()
@@ -257,6 +257,10 @@ async function start(){
     camera.value=choice
     world.set(name)
     if(restore){
+      if(restore.workView!==undefined&&pilot.state.yard?.live){
+        step=pilot.state.yard.step
+        focusGround(restore.workView)
+      }
       const {yaw,tilt,zoom}=restore
       Object.assign(world.cameras,{yaw,tilt,zoom})
     }
@@ -479,7 +483,7 @@ async function start(){
     localStorage.setItem(slot+'.branch',String(id))
     return id
   }
-  let previousShot:{name:Choice,yaw:number,tilt:number,zoom:number,hud:boolean}|undefined
+  let previousShot:{name:Choice,yaw:number,tilt:number,zoom:number,hud:boolean,workView?:number}|undefined
   function review(){
     if(replay.pending)return
     if(drawer.open)close()
@@ -493,7 +497,8 @@ async function start(){
         previousShot=undefined
       }else{
         const {mode,yaw,tilt,zoom}=desk.parked()??world.cameras
-        previousShot={name:directed?'cinematic':mode,yaw,tilt,zoom,hud:display}
+        previousShot={name:directed?'cinematic':mode,yaw,tilt,zoom,hud:display,
+          workView:pilot.state.yard?.live?world.cameras.workView:undefined}
         await replay.start()
         display=true
         refresh()
@@ -860,6 +865,7 @@ async function start(){
     arm:world.position('ARM'),events:options.has('probe')?pilot.events:pilot.events.slice(-6),
     cabin:world.cabin(),lift:world.position('LIFT'),eye:world.cameras.camera.position.toArray(),
     workLens:pilot.state.yard?.live?world.cameras.workView:null,
+    workAim:pilot.state.yard?.live?[world.cameras.yaw,world.cameras.tilt,world.cameras.zoom]:null,
     task:pilot.state.yard?.live?[pilot.state.yard.title,pilot.state.yard.panel?.note,pilot.state.yard.panel?.options[0].label]:
       (world.cameras.mode==='walk'?route:task)(pilot.state).slice(0,3)
   })

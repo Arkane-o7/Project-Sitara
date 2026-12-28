@@ -135,6 +135,8 @@ if(BUILD_TESTING)
   add_test(NAME ground_scene COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/yard_scene.py" $<TARGET_FILE:pilot>)
   add_test(NAME ground_lenses COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/yard_scene.py" $<TARGET_FILE:pilot> --lenses)
   if(NOT EMSCRIPTEN)
+    add_test(NAME ground_tour COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/desktop_ground.py" --pilot $<TARGET_FILE:pilot>)
+    add_test(NAME desktop_suites COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/desktop_suites.py")
     add_executable(vent_paths tests/vent_paths.cpp)
     target_link_libraries(vent_paths PRIVATE sitara)
     add_test(NAME ground_vent COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/yard_vent.py"

@@ -100,6 +100,18 @@ struct FSitaraTitle {
     FString Error;
 };
 
+bool ASitaraMode::StartingPhase() const {
+    return Title && Title->Loading.IsValid();
+}
+
+void ASitaraMode::ReportStart(FJsonObject& Out) const {
+    Out.SetBoolField(TEXT("title"),Title.IsValid());
+    Out.SetNumberField(TEXT("choice"),Title?Title->Choice:-1);
+    Out.SetBoolField(TEXT("preparing"),Title && Title->Preparing);
+    Out.SetBoolField(TEXT("confirm"),Title && Title->Confirm!=EChoice::None);
+    Out.SetStringField(TEXT("titleError"),Title?Title->Error:FString());
+}
+
 void ASitaraMode::OpenTitle(bool Suspended) {
     if (Study) ToggleStudy();
     Title=MakeShared<FSitaraTitle>();

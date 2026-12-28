@@ -23,6 +23,22 @@ def run(*args, **kwargs):
     subprocess.run(args, cwd=ROOT, check=True, **kwargs)
 
 
+def recording_suite(args):
+    # Use one selection to name the UE flag, fresh snapshots and verifier.
+    counts={"ground":0,"inland":22,"escape":44,"rescue":45,"descent":23,
+            "title":91,"files":48,"replay":50}
+    enabled=[name for name in counts if getattr(args,name+"_test",False)]
+    if len(enabled)>1:
+        raise ValueError("Select one capture sequence at a time.")
+    if not enabled:return "",0
+    name=enabled[0]
+    if name=="ground":
+        script=ROOT/"desktop/Source/Sitara/Private/GroundSteps.inl"
+        counts[name]=sum(line.lstrip().startswith('{TEXT(') for line in script.read_text().splitlines())
+        if not counts[name]:raise ValueError("Ground test contains no observations")
+    return name,counts[name]
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--packaged",action="store_true",help="run the archived development game without the editor")
@@ -43,6 +59,7 @@ def main():
     parser.add_argument("--cadence",type=int,choices=(30,60,144),help="fixed input clock in Hz, independent of measured frame time")
     parser.add_argument("--measure",type=int,choices=(1,2,3),help="time a demonstration without requesting screenshots")
     parser.add_argument("--inland-test",action="store_true",help="escape inland, retry at hold and open the saved impact")
+    parser.add_argument("--ground-test",action="store_true",help="exercise assembly, rollout, refilling, replay and boarding")
     parser.add_argument("--escape-test",action="store_true",help="exercise a held pad escape and all three recoveries")
     parser.add_argument("--rescue-test",action="store_true",help="exercise the live boat, tow and well handoff")
     parser.add_argument("--descent-test",action="store_true",help="check fabric geometry on a live daylight return")
@@ -62,9 +79,10 @@ def main():
     parser.add_argument("--study",action="store_true",help="open at the live vehicle inspector")
     parser.add_argument("--inspect",action="store_true",help="exercise inspection, undo, release and restoration")
     args=parser.parse_args()
-    if sum((args.inland_test,args.escape_test,args.rescue_test,args.descent_test,args.title_test))>1:
-        parser.error("Select one capture sequence at a time.")
-    surface=args.inland_test or args.rescue_test or args.descent_test or args.escape_test
+    try:
+        suite,count=recording_suite(args)
+    except ValueError as exc:
+        parser.error(str(exc))
     defer_heavy_job()
     try:
         width,height=map(int,args.size.lower().split('x'))
@@ -91,12 +109,9 @@ def main():
     if args.camera_test:
         plan="directed" if args.directed else "manual"
         out=OUT/(plan+("-low" if args.low else ""))
-    if surface or args.title_test:
-        out=OUT/(("inland" if args.inland_test else "escape" if args.escape_test else "rescue" if args.rescue_test else "descent" if args.descent_test else "title")+("-low" if args.low else "")+("-"+args.size if args.size!="1280x720" else ""))
-    if args.replay_test:
-        out=OUT/("replay-low" if args.low else "replay")
-    if args.files_test:
-        out=OUT/("files-low" if args.low else "files")
+    if suite:
+        custom=args.size!="1280x720" and suite not in ("files","replay")
+        out=OUT/(suite+("-low" if args.low else "")+("-"+args.size if custom else ""))
     if args.map_test:
         out=OUT/("orbit-low" if args.low else "orbit")
     if args.track:
@@ -107,8 +122,8 @@ def main():
         out=OUT/("sound-low" if args.low else "sound")
     if (args.measure or args.cadence) and not args.demo:
         parser.error("Select a --demo for cadence or measurement.")
-    sequences=(args.probe,args.camera_test,args.title_test,args.files_test,args.replay_test,
-               args.sound,args.launch,args.track,surface,args.route,args.cabin,args.survey,
+    sequences=(args.probe,args.camera_test,bool(suite),
+               args.sound,args.launch,args.track,args.route,args.cabin,args.survey,
                args.keys,args.control,args.inspect,args.map_test)
     if sum(map(bool,sequences))>1:
         parser.error("Select one capture sequence. --probe is the flight test and runs separately.")
@@ -116,8 +131,8 @@ def main():
         parser.error("Select --demo or a capture sequence such as --probe, --route, --cabin or --escape-test.")
     if args.demo:
         if any((args.pad,args.walk,args.rig,args.study,args.directed,args.camera_test,args.probe,args.keys,
-                surface,args.title_test,args.inspect,args.route,args.cabin,args.control,args.replay_test,args.track,
-                args.map_test,args.files_test,args.sound,args.survey,args.launch,args.build,args.materials)):
+                suite,args.inspect,args.route,args.cabin,args.control,args.track,
+                args.map_test,args.sound,args.survey,args.launch,args.build,args.materials)):
             parser.error("Run each demonstration separately from other tests.")
         cadence=args.cadence or (60 if args.demo in ('manual','hold','watch') else 30)
         mode_name="run"+str(args.measure) if args.measure else "proof"
@@ -194,7 +209,7 @@ def main():
         flags.append("-SitaraStudy")
     if (args.mute or args.demo) and not args.sound:
         flags.append("-SitaraMute")
-    if not any((args.probe,args.keys,args.route,args.survey,args.cabin,args.inspect,args.launch,args.sound,args.control,args.track,args.map_test,args.files_test,args.replay_test,args.title_test,surface,args.camera_test,args.demo)):
+    if not args.demo and not any(sequences):
         run(*command,*flags)
         return
     if args.packaged:
@@ -234,12 +249,12 @@ def main():
             run(sys.executable,"tests/director.py","prepare",script,plan)
             shots=sum(line.endswith(' 1') for line in script.read_text().splitlines())
             mode="-SitaraCameraTest"
-        if args.replay_test or args.title_test or surface:
+        if suite and suite!="files":
             identity=uuid.uuid4().hex
             recordings=captures/identity
             recordings.mkdir(parents=True)
             mode="-SitaraFilesTest="+identity
-            flags.append("-SitaraInlandTest" if args.inland_test else "-SitaraEscapeTest" if args.escape_test else "-SitaraRescueTest" if args.rescue_test else "-SitaraDescentTest" if args.descent_test else "-SitaraTitleTest" if args.title_test else "-SitaraReplayTest")
+            flags.append("-Sitara"+suite.capitalize()+"Test")
         if args.files_test:
             identity=uuid.uuid4().hex
             recordings=captures/identity
@@ -286,14 +301,12 @@ def main():
         run(sys.executable,"tests/desktop_audio.py",logfile)
     elif args.camera_test:
         run(sys.executable,"tests/director.py","check",out,plan)
-    elif args.files_test or args.replay_test or args.title_test or surface:
-        suite,count=('inland',22) if args.inland_test else ('escape',44) if args.escape_test else ('rescue',45) if args.rescue_test else ('descent',23) if args.descent_test else ('files',48) if args.files_test else ('replay',50) if args.replay_test else ('title',91)
+    elif suite:
         for i in range(count):
             raw=captures/f"{suite}-{i:02}.json"
             if raw.stat().st_mtime<start:
                 raise ValueError("Stale file test snapshot")
             shutil.copyfile(raw,out/raw.name)
-        run(sys.executable,f"tests/desktop_{suite}.py",recordings,out)
     elif args.map_test:
         for i in range(24):
             raw=captures/f"orbit-{i:02}.json"
@@ -323,7 +336,8 @@ def main():
         run(sys.executable,"tests/desktop_mesh.py",logfile)
     prefix,frames=next((name,order) for enabled,name,order in (
         (args.camera_test,"camera",range(shots if args.camera_test else 0)),
-        (args.inland_test,"inland",range(22)),(args.escape_test,"escape",range(44)),(args.rescue_test,"rescue",range(45)),(args.descent_test,"descent",range(23)),(args.title_test,"title",range(91)),(args.replay_test,"replay",range(50)),(args.files_test,"files",range(48)),(args.map_test,"orbit",range(24)),(args.track,"track",range(31)),(args.control,"desk",range(19)),(args.sound,"sound",range(6)),(args.launch,"launch",range(20)),(args.inspect,"inspect",range(42)),(args.cabin,"cabin",range(18)),(args.survey,"survey",range(19)),
+        (bool(suite),suite,range(count)),
+        (args.map_test,"orbit",range(24)),(args.track,"track",range(31)),(args.control,"desk",range(19)),(args.sound,"sound",range(6)),(args.launch,"launch",range(20)),(args.inspect,"inspect",range(42)),(args.cabin,"cabin",range(18)),(args.survey,"survey",range(19)),
         (args.route,"route",range(8)),(args.keys,"input",[0,5,7,29]),(True,"sitara",range(16))) if enabled)
     for i in frames:
         name=prefix+f"-{i:02}.png"
@@ -331,6 +345,9 @@ def main():
         if source.stat().st_mtime<start or source.stat().st_size<1000:
             raise ValueError("Stale or invalid capture "+name)
         shutil.copyfile(source,out/name)
+    if suite:
+        # Preserve the new screenshots for diagnosis even on a failed comparison.
+        run(sys.executable,f"tests/desktop_{suite}.py",recordings,out)
     if args.title_test:
         run(sys.executable,"tests/dawn.py",out/"title-00.png")
         run(sys.executable,"tests/deck_log.py",out)

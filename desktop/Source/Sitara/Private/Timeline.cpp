@@ -46,6 +46,8 @@ struct FSitaraReplay {
     TSharedPtr<FSitaraMap> OldGlobe;
     bool Rig=false,OnFoot=false,Seat=false,Hud=true,Directed=false;
     int Camera=0,Port=0;
+    int32 WorkStep=0,WorkView=0;
+    double WorkPan=0,WorkPitch=0,WorkZoom=1;
     double Pan=0,Nod=0,Heading=0,Pitch=0,Azimuth=0,Elevation=0,Zoom=1;
     double FlightZoom=1,ServiceAzimuth=0,ServiceTilt=0,ServiceZoom=1;
     ~FSitaraReplay() { si_close(Original); }
@@ -103,6 +105,8 @@ void ASitaraMode::OpenReplay() {
     R.Pan=Pan;R.Nod=Nod;R.Heading=Heading;R.Pitch=Pitch;
     R.Azimuth=Azimuth;R.Elevation=Elevation;R.Zoom=Zoom;
     R.FlightZoom=FlightZoom;R.ServiceAzimuth=ServiceAzimuth;R.ServiceTilt=ServiceTilt;R.ServiceZoom=ServiceZoom;
+    R.WorkStep=WorkStep;R.WorkView=WorkView;
+    R.WorkPan=WorkPan;R.WorkPitch=WorkPitch;R.WorkZoom=WorkZoom;
     R.OldGlobe=MoveTemp(Globe);
     bShowHud=bResetReceiver=true;
     bShowRig=false;
@@ -124,13 +128,18 @@ void ASitaraMode::CloseReplay() {
     Azimuth=R.Azimuth;Elevation=R.Elevation;Zoom=R.Zoom;
     FlightZoom=R.FlightZoom;ServiceAzimuth=R.ServiceAzimuth;ServiceTilt=R.ServiceTilt;ServiceZoom=R.ServiceZoom;
     Globe=MoveTemp(R.OldGlobe);
-    SetReplayMouse(bRadio || bGuide || bReturnDesk || AtYard());
+    // A replay can cross the entire assembly and boarding boundary.
+    // Reinstall the parked optics before the next Present() resets a new job.
+    WorkStep=R.WorkStep;
+    ResetWorkView(R.WorkView);
+    WorkPan=R.WorkPan;WorkPitch=R.WorkPitch;WorkZoom=R.WorkZoom;
     bMixOpen=false;
     LastPanelTick=-1;
     EndNotice=0;
     bResetReceiver=true;
     Sync();
     Replay.Reset();
+    SetReplayMouse(bRadio || bGuide || bReturnDesk || (bShowHud && AtYard()));
 }
 
 void ASitaraMode::SeekReplay(int64 Target,bool bJump) {

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep the operator’s chosen camera on return from replay. Add a desktop controller rehearsal covering assembly, carrier braking, a saved stop, interrupted filling and the handover to the pilot. [Review](documentation/m2-ground-input.md).
+
 - A dry tank stops producing vapour while existing mist drifts away and previously emitted sound travels to the listener. Refill follows the actual new loss and survives rewind. [Review](documentation/m2-vent.md).
 
 - Replaced four assumed high-bay guides with the six described by R07, added work-deck motion in the second level and moved the core cameras clear of the platforms. [Review](documentation/m2-platforms.md).

@@ -200,6 +200,10 @@ private:
     bool bEscapeProof=false;
     bool bInlandProof=false;
     void ExerciseEscape();
+    bool bGroundProof=false;
+    void ExerciseGround();
+    bool StartingPhase() const;
+    void ReportStart(FJsonObject& Out) const;
     bool bTitleProof=false;
     void ExerciseTitle();
     void OpenTitle(bool Suspended);

@@ -225,7 +225,8 @@ void ASitaraMode::StartPlay()
     bDescentProof=bRescueProof || (!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraDescentTest")));
     bInlandProof=!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraInlandTest"));
     bEscapeProof=bInlandProof || (!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraEscapeTest")));
-    bTitleProof=bEscapeProof || (!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraTitleTest")));
+    bGroundProof=!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraGroundTest"));
+    bTitleProof=bGroundProof || bEscapeProof || (!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraTitleTest")));
     const bool Testing=bCameraProof || bProbe || bStudyProof || bKeys || bWalkProof || bSurvey || bDeskProof ||
         bSoundProof || bTrackProof || bMapProof || bLaunchProof || !TestLibrary.IsEmpty();
     if (!Testing || bTitleProof) {
@@ -862,6 +863,7 @@ void ASitaraMode::Tick(float DeltaSeconds)
     }
     if (bCameraProof) { ExerciseCamera(); return; }
     if (bDescentProof) { ExerciseDescent(); return; }
+    if (bGroundProof) { ExerciseGround(); return; }
     if (bEscapeProof) { ExerciseEscape(); return; }
     if (bTitleProof) { ExerciseTitle(); return; }
     if (Title && !TestLibrary.IsEmpty()) {
