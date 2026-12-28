@@ -1,6 +1,6 @@
 // Repeat a held-count view on identical hardware in both clients.
 // Each pass runs the actual render loop with controlled simulation time.
-import {chromium} from 'playwright'
+import {openBrowser} from './browser.mjs'
 import {mkdir,writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import os from 'node:os'
@@ -9,7 +9,7 @@ const base=process.env.BASE??'http://127.0.0.1:4173'
 const out=process.env.ART??'../artifacts/forest/pacing'
 const passes=Number(process.env.PASSES||3),samples=Number(process.env.SAMPLES||180)
 assert(passes>=1&&Number.isInteger(passes)&&samples>=60&&Number.isInteger(samples))
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
+const browser=await openBrowser()
 const report={host:os.cpus()[0].model,ram:os.totalmem(),os:os.release(),browser:browser.version(),
               passes,samples,measurements:[]}
 const stats=values=>{

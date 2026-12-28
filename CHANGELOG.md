@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Guarded all 44 browser suites with the same local quiet timer and muted their unattended output. [Review](documentation/browser-week.md#unattended-browser-checks).
+
 - Registered both sites to a common datum and constrained the First Pad grade on High and Low. Retained the conflicting integration hall heights and the independent imagery checks. [Review](research/first-pad.md).
 
 - Added shared browser letter assignments, Tab-accessible settings, tap movement and guards against a held confirmation, browser chords and a slider also commanding the vehicle. [Review](documentation/m1-controller.md#keyboard-and-tap-movement--28-december).

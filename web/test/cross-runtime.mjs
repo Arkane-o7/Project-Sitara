@@ -1,12 +1,12 @@
 // Use the same input ticks and event stream as the Unreal game probe.
 import assert from 'node:assert/strict'
-import {chromium} from 'playwright'
+import {openBrowser} from './browser.mjs'
 import {mkdir,writeFile} from 'node:fs/promises'
 
 const dir=process.env.ART||'../artifacts/parity'
 const base=process.env.BASE||'http://127.0.0.1:4173'
 await mkdir(dir,{recursive:true})
-const browser=await chromium.launch({channel:'chrome',headless:true})
+const browser=await openBrowser()
 try {
   for(const [name,query] of [['high',''],['low','&quality=low&backend=gl']]){
     const page=await browser.newPage({viewport:{width:1280,height:720}})

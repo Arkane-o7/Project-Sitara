@@ -1,12 +1,12 @@
 // Replay the keyboard exercise at the UE input ticks through the browser's live station UI.
-import {chromium} from 'playwright'
+import {openBrowser} from './browser.mjs'
 import assert from 'node:assert/strict'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 
 const out=process.env.ART??'../artifacts/control/web'
 const url=process.env.BASE??'http://127.0.0.1:4173'
 const suite=process.env.UE
-const browser=await chromium.launch({channel:'chrome',headless:true})
+const browser=await openBrowser()
 await mkdir(out,{recursive:true})
 try {
   for(const [id,width,height,query] of [['gpu',1280,720,''],['gl',1366,768,'&quality=low&backend=gl'],['touch',390,844,'']]){

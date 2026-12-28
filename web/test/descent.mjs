@@ -1,12 +1,12 @@
 // Render the actual training pass without injecting any poses or countdowns.
-import {chromium} from 'playwright'
+import {openBrowser} from './browser.mjs'
 import check from 'node:assert/strict'
 import {mkdir,writeFile} from 'node:fs/promises'
 const base=process.env.BASE??'http://127.0.0.1:4173'
 const out=process.env.ART??'../artifacts/descent/web'
 const ticks=[239938,240038,240046,240052,240058,240078,240133,241401,241407,241421,241449,241497,241622,241702,242000,245960,245999,246017,246100,246600]
 await mkdir(out,{recursive:true})
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
+const browser=await openBrowser()
 try{
   for(const [tag,query,width,height] of [
     ['gpu','',1280,720],['gl','&quality=low&backend=gl',1024,576],

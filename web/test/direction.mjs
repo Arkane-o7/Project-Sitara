@@ -1,5 +1,5 @@
 // Follow the same command stream as tests/director.py in the real web client.
-import {chromium} from 'playwright'
+import {openBrowser} from './browser.mjs'
 import {extents} from './visibility.mjs'
 import {strict as assert} from 'node:assert'
 import {readFile,mkdir,writeFile} from 'node:fs/promises'
@@ -8,7 +8,7 @@ const out=process.env.ART||'../artifacts/director/web'
 const base=process.env.BASE||'http://127.0.0.1:4173'
 const root=process.env.UE||'../artifacts/ue'
 const source=JSON.parse(await readFile(root+'/manual/frames.json','utf8'))
-const browser=await chromium.launch({channel:'chrome',headless:true})
+const browser=await openBrowser()
 await mkdir(out,{recursive:true})
 try {
   for(const [tag,quality,width,height] of [['gpu','',1280,720],['gl','&quality=low&backend=gl',1024,768],['touch','&quality=low',393,852]]){

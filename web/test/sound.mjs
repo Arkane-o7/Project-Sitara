@@ -1,10 +1,10 @@
-import { chromium } from 'playwright'
+import {openBrowser} from './browser.mjs'
 import { strict as check } from 'node:assert'
 import {mkdir,writeFile} from 'node:fs/promises'
 const host=process.env.BASE??'http://127.0.0.1:4173'
 const out=process.env.ART??'../artifacts/mix/web'
 await mkdir(out,{recursive:true})
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
+const browser=await openBrowser()
 try{
  for (const [tag,lens,q,width,height] of [
       ['gpu','remote','',1280,720],

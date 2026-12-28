@@ -33,8 +33,13 @@ def defer_heavy_job():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--hours", type=float, help="set quiet hours from now, or 0 to end early")
-    hours = parser.parse_args().hours
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--check", action="store_true", help="exit nonzero while a job should be deferred")
+    group.add_argument("--hours", type=float, help="set quiet hours from now, or 0 to end early")
+    args = parser.parse_args()
+    hours = args.hours
+    if args.check:
+        return defer_heavy_job()
     if hours is not None:
         if not math.isfinite(hours) or hours < 0:
             parser.error("Use a finite nonnegative duration.")

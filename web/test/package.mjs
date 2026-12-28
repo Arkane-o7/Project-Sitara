@@ -1,12 +1,12 @@
 // Run against an extracted package, with no clock overrides or development bridge.
-import {chromium} from 'playwright'
+import {openBrowser} from './browser.mjs'
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 
 const origin='http://127.0.0.1:4179'
 const out=process.env.ART??'../artifacts/package/checks/browser'
 await mkdir(out,{recursive:true})
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
+const browser=await openBrowser()
 try {
   for(const [tag,query] of [['low','?quality=low&backend=gl'],['auto','']]){
     const context=await browser.newContext({viewport:{width:1280,height:720},serviceWorkers:'block'})

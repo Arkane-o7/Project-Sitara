@@ -1,11 +1,11 @@
 // Drive the real secondary circuit from the return desk after splashdown.
-import {chromium} from 'playwright'
+import {openBrowser} from './browser.mjs'
 import check from 'node:assert/strict'
 import {mkdir,writeFile} from 'node:fs/promises'
 const base=process.env.BASE??'http://127.0.0.1:4173'
 const out=process.env.ART??'../artifacts/water/web'
 await mkdir(out,{recursive:true})
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
+const browser=await openBrowser()
 try{
   for(const [tag,query,width,height] of [
     ['gpu','',1280,720],['gl','&quality=low&backend=gl',1024,576],

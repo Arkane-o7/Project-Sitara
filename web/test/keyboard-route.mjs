@@ -1,12 +1,12 @@
 // Exercise letter shortcuts and native focus on the offline player.
 // No state is injected. Input goes to the rendered controls and worker.
 import assert from 'node:assert/strict'
-import {chromium} from 'playwright'
+import {openBrowser} from './browser.mjs'
 import {mkdir} from 'node:fs/promises'
 const base=process.env.BASE??'http://127.0.0.1:4179'
 const out=process.env.ART??'../artifacts/verify/keys'
 await mkdir(out,{recursive:true})
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
+const browser=await openBrowser()
 try{
   for(const [tag,width,height,query] of [
     ['high',1280,720,''],['touch',393,852,'&quality=low&backend=gl']]){

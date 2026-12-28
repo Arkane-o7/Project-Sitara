@@ -1,10 +1,10 @@
 // Real time and pointer test, including a reload in the middle of a poll.
-import {chromium} from 'playwright'
+import {openBrowser} from './browser.mjs'
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 const out=process.env.ART??'../artifacts/control/live'
 const base=process.env.BASE??'http://127.0.0.1:4173'
-const browser=await chromium.launch({channel:'chrome'})
+const browser=await openBrowser()
 await mkdir(out,{recursive:true})
 try{
   const p=await browser.newPage({viewport:{width:1280,height:800}})

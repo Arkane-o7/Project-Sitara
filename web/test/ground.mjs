@@ -1,6 +1,6 @@
 // Play the ground rehearsal through visible controls and the normal worker.
 // The manual clock only supplies elapsed time. No physical state is injected.
-import {chromium} from 'playwright'
+import {openBrowser} from './browser.mjs'
 import check from 'node:assert/strict'
 import {mkdir,readFile} from 'node:fs/promises'
 
@@ -11,7 +11,7 @@ const read=async name=>JSON.parse(await readFile(name,'utf8'))
 const route=await read(process.env.SCENE??'../artifacts/verify/yard-scene.json')
 const slot='sitara.rehearsal.1'
 await mkdir(out,{recursive:true})
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
+const browser=await openBrowser()
 
 try {
   for(const [tag,query,width,height,paths] of [

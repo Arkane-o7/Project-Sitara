@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M7 · Defer the unattended browser checks
+
+Q03 and Q39. The shared Playwright launcher checks quiet hours before suite setup and immediately before starting muted headless Chrome. Nine Python deferrals, the 44 suite imports and syntax passed. The real hold blocked the launcher module before Playwright loaded. No browser was opened. The allowed path awaits expiration. [Verification](documentation/browser-week.md#unattended-browser-checks).
+
 ## 2026-12-28 · M3 · First Pad registration and shared foundation
 
 Q03, Q10, Q12, Q33, Q34, Q39 and Q40. F01–F08 distinguish the original enclosure from the later integration and transfer system. `tests/first_survey.py` locates G19 on both built meshes and checks two 10 m Copernicus scenes. `tests/first_grade.py` found a 0.335382 m High–Low gap inside the existing nominal grade. `--recipe` passes after a two-row constraint. Old exports still fail. The complete export, ground clearance, cost and visual checks are queued for after quiet hours. No First Pad structures or launch are claimed. [Verification](research/first-pad.md).

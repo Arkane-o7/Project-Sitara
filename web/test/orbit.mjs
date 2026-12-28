@@ -1,5 +1,5 @@
 // Compare active browser projection, target loss and saved paths to Unreal.
-import {chromium} from 'playwright'
+import {openBrowser} from './browser.mjs'
 import check from 'node:assert/strict'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 
@@ -7,7 +7,7 @@ const base=process.env.BASE??'http://127.0.0.1:4173'
 const out=process.env.ART??'../artifacts/map/web'
 const ue=process.env.UE??'../artifacts/ue'
 await mkdir(out,{recursive:true})
-const browser=await chromium.launch({channel:'chrome',headless:true})
+const browser=await openBrowser()
 try {
  for(const [tag,q,width,height] of [['gpu','',1280,720],['gl','&backend=gl&quality=low',1366,768],
     ['touch','&quality=low',393,852]]){

@@ -1,5 +1,5 @@
 // A real worker, including long flight loads and the interface above it.
-import {chromium} from 'playwright'
+import {openBrowser} from './browser.mjs'
 import check from 'node:assert/strict'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 
@@ -8,7 +8,7 @@ const out=process.env.ART??'../artifacts/return-ui/web'
 const flight=process.env.FLIGHT??'../artifacts/bounded-flight/native'
 const ref=JSON.parse(await readFile(flight+'/flight.json','utf8'))
 await mkdir(out,{recursive:true})
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
+const browser=await openBrowser()
 try{
  for(const [tag,query,width,height,restore] of [
    ['gpu','',1280,720,''],['gl','&backend=gl&quality=low',1024,576,'entry'],

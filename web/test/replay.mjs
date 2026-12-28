@@ -1,12 +1,12 @@
 // Exercise the running browser and compare each shared state to the Mac controller.
-import {chromium} from 'playwright'
+import {openBrowser} from './browser.mjs'
 import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 const out=process.env.ART??'../artifacts/replay/web'
 const base=process.env.BASE??'http://127.0.0.1:4173'
 const ue=process.env.UE??'../artifacts/ue'
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
+const browser=await openBrowser()
 try {
  await mkdir(out,{recursive:true})
  for(const [tag,q,width,height] of [['gpu','',1280,720],['gl','&quality=low&backend=gl',1366,768],['touch','&quality=low',393,852]]){

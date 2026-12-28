@@ -1,12 +1,12 @@
 // Exercise the ordinary countdown and the terminal inland branch. No
 // injected state or drill winds. Keep the original available throughout.
-import {chromium} from 'playwright'
+import {openBrowser} from './browser.mjs'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import check from 'node:assert/strict'
 const base=process.env.BASE??'http://127.0.0.1:4173'
 const art=process.env.ART??'../artifacts/inland/web'
 const ref=JSON.parse(await readFile(process.env.REF??'../artifacts/rail/escape/native/flight.json','utf8')).inland
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
+const browser=await openBrowser()
 try{
   await mkdir(art,{recursive:true})
   for(const [tag,width,height,query] of [

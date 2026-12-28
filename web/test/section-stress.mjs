@@ -1,10 +1,10 @@
-import {chromium} from 'playwright'
+import {openBrowser} from './browser.mjs'
 import assert from 'node:assert/strict'
 import {writeFile,mkdir} from 'node:fs/promises'
 
 const base=process.env.BASE??'http://127.0.0.1:4173'
 const dir=process.env.ART??'../artifacts/section/stress'
-const browser=await chromium.launch({channel:'chrome',headless:true})
+const browser=await openBrowser()
 try{
   await mkdir(dir,{recursive:true})
   for(const [name,q] of [['low','&backend=gl&quality=low'],['high','']]){

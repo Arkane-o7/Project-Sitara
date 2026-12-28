@@ -1,5 +1,5 @@
 // Operate the boat through the ordinary recovery UI. No injected positions.
-import {chromium} from 'playwright'
+import {openBrowser} from './browser.mjs'
 import check from 'node:assert/strict'
 import {mkdir,writeFile} from 'node:fs/promises'
 const base=process.env.BASE??'http://127.0.0.1:4173'
@@ -12,7 +12,7 @@ const orders=new Map([[246000,[4]],[246479,[0]],[249896,[0]],[250524,[0]],
   [273525,[0]],[273740,[0]],[276898,[2,0]],[277258,[0]],[282003,[0]],[282110,[0]],
   [282150,[1]],[282650,[0]],[283150,[2]]])
 await mkdir(out,{recursive:true})
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
+const browser=await openBrowser()
 try{
   for(const [tag,query,width,height] of [
     ['gpu','',1280,720],['gl','&quality=low&backend=gl',1024,576],

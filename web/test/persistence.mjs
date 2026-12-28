@@ -1,5 +1,5 @@
 // Local, throwaway Chrome profile. Do not mutate a player's actual saves.
-import {chromium} from 'playwright'
+import {openBrowser} from './browser.mjs'
 import assert from 'node:assert/strict'
 import {mkdir,readFile} from 'node:fs/promises'
 import {execFileSync} from 'node:child_process'
@@ -15,7 +15,7 @@ if(!process.argv[2]){
 const save=await readFile(fixture,'utf8')
 const old=save.replace(/^SITARA-1 [0-9a-f]{64}/,'SITARA-1 '+'0'.repeat(64))
 assert.notEqual(old,save)
-const browser=await chromium.launch({channel:'chrome',headless:true})
+const browser=await openBrowser()
 const base=process.env.BASE||'http://127.0.0.1:4173'
 try{
   for(const [label,record] of [['valid',save],['truncated',save.slice(0,-1)],['incompatible',old]]){

@@ -1,12 +1,12 @@
 // The same nineteen fixed views and times as the Mac surface and horizon checks.
-import {chromium} from 'playwright'
+import {openBrowser} from './browser.mjs'
 import {mkdir} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 
 const base=process.env.BASE??'http://127.0.0.1:4173'
 const out=process.env.ART??'../artifacts/limb/web'
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
+const browser=await openBrowser()
 try{
  const profiles=[['gpu',''],['gl','&quality=low&backend=gl']]
  for(const [tag,query] of profiles){

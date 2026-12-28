@@ -1,5 +1,5 @@
 // Short 720p pacing diagnostic on the production build. This is not release hardware qualification.
-import {chromium} from 'playwright'
+import {openBrowser} from './browser.mjs'
 import {mkdir,writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import os from 'node:os'
@@ -9,7 +9,7 @@ const out=process.env.ART??'../artifacts/limb/pacing'
 const passes=Number(process.env.PASSES||3),samples=Number(process.env.SAMPLES||180)
 assert(Number.isInteger(passes)&&passes>0&&Number.isInteger(samples)&&samples>=60&&samples%3===0)
 const profiles=[['WebGPU','high',''],['WebGL 2','low','&backend=gl']]
-const browser=await chromium.launch({channel:'chrome',headless:true})
+const browser=await openBrowser()
 const map=process.env.MAP==='1'
 const tracks=map?[['ascent',2800,'4'],['release',3875,''],['coast',100000,'']]:[['ascent',2800,'y'],['release',3875,''],['coast',18000,'c']]
 const data={model:os.cpus()[0].model,ram:os.totalmem(),release:os.release(),

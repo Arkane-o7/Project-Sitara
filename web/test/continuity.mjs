@@ -1,12 +1,12 @@
 // Measure actual camera movement relative to the surviving crew module.
 // Sample before and after each release, including on the release step.
-import {chromium} from 'playwright'
+import {openBrowser} from './browser.mjs'
 import assert from 'node:assert/strict'
 import {mkdir,writeFile} from 'node:fs/promises'
 const base=process.env.BASE||'http://127.0.0.1:4173'
 const dir=process.env.ART||'../artifacts/director/manual'
 await mkdir(dir,{recursive:true})
-const browser=await chromium.launch({channel:'chrome',headless:true})
+const browser=await openBrowser()
 const norm=v=>Math.hypot(...v)
 const sub=(a,b)=>a.map((n,i)=>n-b[i])
 const angle=(a,b)=>2*Math.asin(Math.min(1,norm(sub(a,b))*.5))*180/Math.PI

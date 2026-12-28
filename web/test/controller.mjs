@@ -1,12 +1,12 @@
 // Only the Gamepad API is substituted. The extracted game runs its own WASM
 // pilot. Never assign to application state, or fabricate telemetry here.
 import assert from 'node:assert/strict'
-import {chromium} from 'playwright'
+import {openBrowser} from './browser.mjs'
 import {mkdir,writeFile} from 'node:fs/promises'
 const out=process.env.ART??'../artifacts/verify/controllers'
 const base=process.env.BASE??'http://127.0.0.1:4179'
 await mkdir(out,{recursive:true})
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
+const browser=await openBrowser()
 
 async function run(tag,width,height,extra){
   const page=await browser.newPage({hasTouch:tag==='touch',viewport:{width,height},reducedMotion:'reduce'})

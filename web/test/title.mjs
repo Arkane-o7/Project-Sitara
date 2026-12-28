@@ -1,12 +1,12 @@
 // Opening, navigation, paused camera and input at small, wide and 4:3 sizes.
-import {chromium} from 'playwright'
+import {openBrowser} from './browser.mjs'
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 import {execFileSync} from 'node:child_process'
 
 const out=process.env.ART??'../artifacts/title/browser'
 const base=process.env.BASE??'http://127.0.0.1:4173'
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
+const browser=await openBrowser()
 await mkdir(out,{recursive:true})
 try {
   for (const [tag,quality,w,h] of [

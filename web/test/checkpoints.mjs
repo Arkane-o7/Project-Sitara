@@ -1,11 +1,11 @@
 // Disposable browser profile. Only operate the actual public controls.
-import {chromium} from 'playwright'
+import {openBrowser} from './browser.mjs'
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 const base=process.env.BASE||'http://127.0.0.1:4173'
 const out=process.env.ART||'../artifacts/auto/web'
 await mkdir(out,{recursive:true})
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
+const browser=await openBrowser()
 try{
   for(const [tag,width,height] of [['wide',1280,720],['touch',390,844],['small',320,568]]){
     if(process.env.ONLY&&!process.env.ONLY.split(',').includes(tag))continue

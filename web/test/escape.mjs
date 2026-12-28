@@ -1,5 +1,5 @@
 // Ordinary keyboard or touch commands, compared with the native abort tape.
-import {chromium} from 'playwright'
+import {openBrowser} from './browser.mjs'
 import check from 'node:assert/strict'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 
@@ -7,7 +7,7 @@ const base=process.env.BASE??'http://127.0.0.1:4173'
 const art=process.env.ART??'../artifacts/escape/web'
 const ref=JSON.parse(await readFile(process.env.REF??'../artifacts/rail/escape/native/flight.json','utf8'))
 await mkdir(art,{recursive:true})
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
+const browser=await openBrowser()
 try {
   for(const [tag,width,height,query] of [
     ['gpu',1280,720,''],['gl',1024,576,'&quality=low&backend=gl'],

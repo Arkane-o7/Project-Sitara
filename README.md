@@ -11,7 +11,7 @@ The local ZIP needs Python 3.9+ and a browser with WebGL 2. Extract the whole fo
 
 ## Fly on Mac
 
-For uninterrupted computer use, `python3 tools/quiet.py --hours 4` defers Sitara launches, benchmarks, heavy builds and asset jobs in the project tools. Run `python3 tools/quiet.py` for status or add `--hours 0` to end early. The timer is local and expires automatically. It does not stop running processes or control other apps.
+For uninterrupted computer use, `python3 tools/quiet.py --hours 4` defers Sitara launches, benchmarks, heavy builds and asset jobs in the project tools. Run `python3 tools/quiet.py` for status or add `--hours 0` to end early. Scripts can use `python3 tools/quiet.py --check` to exit with an error during quiet hours. [Browser checks](documentation/browser-week.md#unattended-browser-checks) defer automatically, then run headless and muted when allowed. The timer is local and expires automatically. It does not stop running processes or control other apps.
 
 From this project folder run `python3 tools/desktop.py --packaged --archive artifacts/package/mission-4c7c3b5` for the latest local standalone game, or `python3 tools/desktop.py` with the development editor. On the [Earth opening](documentation/m1-title.md), **Enter** begins the Gaganyaan rehearsal, **I** opens the inspector, **V** starts the walk and **Space** stops camera motion. Press **R** here to resume the last recording. During a flight press **U**, then **Home** to suspend it on the title screen. Resume returns to that flight. Use `--steady` to start without title motion, `--size 1680x720` for a wide window or `--pad` to start at the exterior.
 

@@ -1,5 +1,5 @@
 // Drive the visible phase chooser. Never inject physical state.
-import {chromium} from 'playwright'
+import {openBrowser} from './browser.mjs'
 import check from 'node:assert/strict'
 import {mkdir,readFile} from 'node:fs/promises'
 
@@ -9,7 +9,7 @@ const ref=process.env.REF??'../artifacts/starter/native'
 const saved=await readFile(process.env.SAVED??'../artifacts/validated-short/native/orbit.sitara','utf8')
 const slot='sitara.rehearsal.1'
 await mkdir(out,{recursive:true})
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
+const browser=await openBrowser()
 try {
   for(const [tag,query,width,height,ids] of [
     ['gpu','',1280,720,[1,2,3,4,5,6,7,8]],

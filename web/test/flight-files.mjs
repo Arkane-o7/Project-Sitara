@@ -1,6 +1,6 @@
 // Exercise native to browser, downloaded browser to native, and no-storage use.
 // Run from web/ against an unpacked build with its own local server.
-import {chromium} from 'playwright'
+import {openBrowser} from './browser.mjs'
 import {execFileSync} from 'node:child_process'
 import {readFile,mkdir} from 'node:fs/promises'
 import assert from 'node:assert/strict'
@@ -22,7 +22,7 @@ assert.notEqual(oldModel,save.state.model)
 const stored=native('cmd 0 1 1 1 1 0','save')[1].save
 const damaged=copy.slice(0,-2)
 await mkdir(out,{recursive:true})
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
+const browser=await openBrowser()
 try{
   for(const [tag,width,height,privateMode] of [
     ['wide',1280,720,false],['low',1024,576,false],['touch',320,568,false],['private',667,375,true]]){

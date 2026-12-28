@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
-import {chromium} from 'playwright'
+import {openBrowser} from './browser.mjs'
 
 const app=process.env.BASE||'http://127.0.0.1:4173'
-const browser=await chromium.launch({channel:'chrome',headless:true})
+const browser=await openBrowser()
 try {
   let expected=null
   for(const fps of [30,60,144]){

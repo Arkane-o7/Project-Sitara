@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import {mkdir} from 'node:fs/promises'
-import {chromium} from 'playwright'
+import {openBrowser} from './browser.mjs'
 
 const out=process.env.ART??'../artifacts/verify/walking'
 const base=process.env.BASE??'http://127.0.0.1:4179'
@@ -20,7 +20,7 @@ function record(lines){
 const deck=record(['advance 50 0'])
 const arm=record(['advance 121 0','cmd 121 2 1 5 15 0','advance 601 0'])
 assert.equal(arm.state.access.feet[2],37.53)
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
+const browser=await openBrowser()
 try {
   for(const [label,source,query] of [['deck',deck,''],['arm',arm,'&backend=gl&quality=low']]){
     const page=await browser.newPage({viewport:label==='arm'?{width:393,height:852}:{width:1280,height:720},hasTouch:true})

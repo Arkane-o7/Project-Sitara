@@ -1,11 +1,11 @@
-import { chromium } from 'playwright'
+import {openBrowser} from './browser.mjs'
 import { strict as check } from 'node:assert'
 import { mkdir } from 'node:fs/promises'
 
 const base=process.env.BASE || 'http://127.0.0.1:5173'
 const out=process.env.ART || '../artifacts/m0/browser'
 await mkdir(out,{recursive:true})
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
+const browser=await openBrowser()
 try {
  for(const [tag,query,w,h] of [['gpu','',1440,900],['gl','?backend=gl&quality=low',1280,720],
    ['mobile','?quality=low',393,852]]) {

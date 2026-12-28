@@ -1,5 +1,5 @@
 // Flight controls, old data pack retention, metrology and real service camera renders.
-import {chromium} from 'playwright'
+import {openBrowser} from './browser.mjs'
 import {mkdir,readFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 
@@ -9,7 +9,7 @@ const prior=(await readFile(new URL('../../tests/fixtures/rehearsal_v2.txt',impo
 const version=prior.split(' ')[1]
 const slot='sitara.rehearsal.1'
 await mkdir(out,{recursive:true})
-const browser=await chromium.launch({channel:'chrome',headless:true})
+const browser=await openBrowser()
 try{
   for(const [name,query] of [['gpu',''],['gl','&quality=low&backend=gl']]){
     const page=await browser.newPage({viewport:{width:1280,height:720}})

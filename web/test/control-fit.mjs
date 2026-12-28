@@ -1,10 +1,10 @@
-import {chromium} from 'playwright'
+import {openBrowser} from './browser.mjs'
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 
 const out=process.env.ART??'../artifacts/control/fit'
 const base=process.env.BASE??'http://127.0.0.1:4173'
-const browser=await chromium.launch({channel:'chrome'})
+const browser=await openBrowser()
 const issues=[]
 try{
   const page=await browser.newPage({viewport:{width:1280,height:720},hasTouch:true})

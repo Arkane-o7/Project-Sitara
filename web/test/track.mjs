@@ -1,12 +1,12 @@
 // Both flight camera paths live on real controllers. Check pose against native after capture.
-import {chromium} from 'playwright'
+import {openBrowser} from './browser.mjs'
 import assert from 'node:assert/strict'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {execFileSync} from 'node:child_process'
 
 const out=process.env.ART??'../artifacts/track/web'
 const base=process.env.BASE??'http://127.0.0.1:4173'
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']})
+const browser=await openBrowser()
 const ticks=[0,1200,2800,3500,3800,3900,3919,3919,3920,3921,3925,3930,3940,3960,3960,3960,3980,3980,3980,4020,4020,4020,4100,4700,8000,11000,11000,15500,18000,18000,18000]
 const keys='y--yyyyy------yy-ycyyy----y--yy'
 const views={chase:0,west:7,east:8,booster:9,eastBooster:10}

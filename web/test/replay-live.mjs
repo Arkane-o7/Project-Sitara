@@ -1,12 +1,12 @@
 // Wall-clock playback through the worker. Start at control and return to the
 // same paused poll, including the camera that was parked when switching roles.
-import {chromium} from 'playwright'
+import {openBrowser} from './browser.mjs'
 import {mkdir} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 
 const out=process.env.ART??'../artifacts/replay/live'
 const base=process.env.BASE??'http://127.0.0.1:4173'
-const browser=await chromium.launch({channel:'chrome'})
+const browser=await openBrowser()
 try{
   await mkdir(out,{recursive:true})
   const page=await browser.newPage({viewport:{width:1280,height:800}})
