@@ -2,11 +2,15 @@
 
 ## Unreleased
 
+- Verified the fitted suit harness on the graded route branch in the two representative Unreal settings and both browser backends. [Review](documentation/m2-crew-yard.md#jacket-fit-in-the-graded-route-build).
+
 - Added both assembly halls and graded rail approaches, corrected the junction and kept the track visible at orbital camera offsets. Model 384680e3 uses ground revision 2. Retain earlier builds to load their recordings. [Review](documentation/m2-bay.md).
 
 - Combined the regraded rail approach with the seven-part recovery rigs and closed visors. Verified both clients and the connected pilot exercise. [Review](documentation/m2-crew-yard.md).
 
 - Follow the reconstructed corridor in the transport solver and reserve space below the rails and around both assembly buildings in the site data. [Review](documentation/m2-track.md).
+
+- Fixed jacket folds covering the flag, round emblem and seat bars on the three recovery suits. Both detail levels now include the wheel and emblem. The [chest check](documentation/m2-transfer.md#chest-markings-revision-6) runs during asset preparation.
 
 - All three astronauts now wear [curved tinted visors](documentation/m2-transfer.md#recovery-visor-revision-5). Ship lights move across the glass as the camera and chairs move. Both graphics settings use the same lighting model.
 

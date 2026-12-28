@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M2 · Fitted recovery suits on the current site
+
+Q03, Q04, Q09, Q19, Q24, Q28, Q36, Q39 and Q40. Integrated the chest and harness revision from 4c7c3b5. All six masks failed on old meshes and passed on new ones. Compared 45 states per profile across two Unreal and four browser runs. Rechecked the six transfer orders and the terrain and wheel contact. The projecting valve can occlude the flag in oblique views. [Verification](documentation/m2-crew-yard.md#jacket-fit-in-the-graded-route-build).
+
 ## 2026-12-28 · M2 · Two integration halls, exit and rail grade
 
 Q02–04, Q06, Q09, Q10, Q19, Q33–37, Q39 and Q40. Checked a second roof against both campaign views, corrected the original VAB position, rebuilt seven gate levels, removed two exit obstructions and kept the full junction level. Tested all 32 wheel loci at 4,019 stations per tier. Fixed the loss of web ground detail at orbital offsets. Reran all 157 core tests, continuous mission, two direct flights and abort, eight starts, editor imports, 19 survey views per profile, browser lab, walk, phase chooser and three held-count profiles per backend. WebGL 2 submission cost increased. SVAB still exceeds the photographic error limit. [Verification](documentation/m2-bay.md).
@@ -13,6 +17,14 @@ Q03, Q04, Q09, Q19, Q24, Q28, Q36, Q39 and Q40. Integrated d69c247 into the grou
 ## 2026-12-28 · M2 · Follow both rail approaches
 
 Q03, Q04, Q06, Q09, Q10, Q33, Q34, Q36, Q37, Q39 and Q40. The native and WebAssembly rail and readiness checks passed. Tested 4,019 transporter positions and 27,251 ground samples per quality level. Replaced the misplaced VAB exclusion and retested both site meshes and tree contact. The command rehearsal reached recovery again. [Verification](documentation/m2-track.md).
+
+## 2026-12-28 · M2 · Chest markings and harness
+
+[Revision 6](documentation/m2-transfer.md#chest-markings-revision-6) fixes cloth cutting across the tricolour, original emblem and equipment. Proof in `artifacts/badges`.
+
+- Rebuilt both recovery meshes using Blender 5.1.2 with `--python blender/rescue.py -- artifacts/badges/parts`. Updated build/assets, build/web-data and both Unreal packs. `python3 tests/chest_fit.py artifacts/visor/parts` rejected the earlier exports. The same check passed on build/assets. Repacking via desktop_data.recovery ran the new check and produced byte-identical results to the tested STRMs. See regression.log and guard.log. The complete authoring and web data pipelines were not rerun.
+- Ran `python3 tests/desktop_data.py`, launch_boat.py and well_mesh.py on build/assets. Ran visor_fit.py and glove_fit.py with build/native/pilot and build/assets. Ran crew_fit.py and deck_fit.py with build/native/pilot and artifacts/badges/parts. Both tiers passed all six transfer orders. Minimum sampled hatch margin 36.66 mm, closest neighbour 25.51 mm and no rack hits. See crew.log and deck.log.
+- Ran `npm --prefix web run build` and web/test/rescue.mjs on local web/dist with BASE on 4278. All four layouts passed 45 views and 21 commands each. Inspected 18 close-ups and survey views 14 and 15. Ran `python3 tools/desktop.py --rescue-test --offscreen --mute --size 1280x720` and repeated with `--low --size 1024x576`. Both matched all 45 pilot views. Inspected Unreal-high.png and Unreal-low.png. Standalone packaging, night and physical low-end performance remain untested. Storage after verification was 81.71 GB including engine and social output with 53.40 GB free.
 
 ## 2026-12-28 · M2 · Closed recovery visors
 

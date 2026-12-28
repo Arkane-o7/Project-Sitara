@@ -72,6 +72,11 @@ def pleat(t,a,seed,folds):
     return (ridge*gather+bias)*min(1,9*t,9*(1-t))
 
 
+def chest(x,y):
+    """Front of the reinforced panel shared by the cloth and sewn patches."""
+    return .149-.28*(y-.35)-1.58*x*x
+
+
 def jacket(p,i):
     # Tailor individual front and back sections beneath the double V closure.
     knots=[(-.094,0,.109,.077),(-.036,.004,.159,.101),(.027,.009,.166,.111),
@@ -89,36 +94,69 @@ def jacket(p,i):
         row=[]
         for m in range(n):
             a=m*tau/n
-            # Flatten beneath the patches. Wrinkles fan from the waist.
+            # Wrinkles fan from the waist and taper into the chest panel.
             gather=.76 if y<.31 else .39
+            # Compression along the two webbing runs limits the tall waist
+            # folds without smoothing the fabric between the straps.
+            if 0<a<tau/2:
+                off=abs(abs(w*cos(a))-(.4*y-.008))
+                gather*=1-.9*max(0.,min(1.,(.079-off)/.048,(y-.07)/.045))
             f=1+gather*pleat(j/count,a+.28*cos(y*10),i+3,9)
-            row.append((w*f*cos(a),y,z+h*f*sin(a)))
+            x=w*f*cos(a)
+            front=z+h*f*sin(a)
+            if 0<a<tau/2:
+                t=max(0.,min(1.,(y-.286)/.037,(.466-y)/.034,(.174-abs(x))/.041))
+                front+=(chest(x,y)-front)*t*t*(3-2*t)
+            row.append((x,y,front))
         rows.append(row)
     shell(p,"pressure",rows)
+    v,f,_=p.data["torso"]
+    cloth=BVHTree.FromPolygons(v,f)
+    def surface(x,y):
+        hit=cloth.ray_cast((x,y,.25),(0,0,-1))[0]
+        if hit is None:
+            raise ValueError(f"Jacket missing below strap at {x}, {y}")
+        # The outer edge rides up over the shoulder cap.
+        shoulder=1-((abs(x)-.201)/.081)**2-((y-.409)/.091)**2
+        return max(hit.z,.034+.083*sqrt(max(0.,shoulder)))
+    return surface
 
 
-def tape(p,mat,centres,width,edge):
+def tape(p,mat,centres,width,edge,surface):
     """Flat bias binding with separate raised edges."""
     sections=[]
-    path=list(map(Vector,centres))
+    path=[]
+    for start,end in zip(centres,centres[1:]):
+        steps=max(1,round((end[1]-start[1])/.012))
+        path.extend(Vector(start).lerp(Vector(end),k/steps) for k in range(steps))
+    path.append(Vector(centres[-1]))
     for i,c in enumerate(path):
         tangent=path[min(i+1,len(path)-1)]-path[max(i-1,0)]
-        normal=Vector((c.x*3,0,1)).normalized()
-        side=tangent.cross(normal).normalized()
-        sections.append([c+side*(k*width)+normal*d for k,d in
-                         [(-.5,-.004),(-.5,.001),(0,.003),(.5,.001),(.5,-.004)]])
-    shell(p,mat,sections)
+        side=Vector((tangent.y,-tangent.x,0)).normalized()
+        row=[]
+        for k,d in [(-.5,-.003),(-.5,.004),(0,.005),(.5,.004),(.5,-.003)]:
+            q=c+side*(k*width)
+            if .08<q.y<.467:
+                q.z=surface(q.x,q.y)
+            row.append(q+Vector((0,0,d)))
+        sections.append(row)
+    shell(p,mat,sections,reverse=True)
     if p.detail:
         for j in (1,3):
             cable(p,edge,[r[j] for r in sections],.00145,5)
 
 
-def clasp(p,s,x,y,z):
-    # Folded keeper and crossbar sitting on top of a strap.
+def clasp(p,s,x,y,surface):
+    # Bridge the cloth with a rigid keeper. The outer shoulder is higher
+    # than the centre of the web, so fit the plane across its whole width.
+    slope=(surface(s*(x+.019),y)-surface(s*(x-.019),y))/.038
+    z=max(surface(s*(x+a),y+b)-slope*a for a in (-.019,-.01,0,.01,.019)
+          for b in (-.012,0,.012))+.006
     def at(a,b,d=0):
-        return (s*(x+a),y+b,z+d-.34*a)
-    cable(p,"nickel",[at(a,b) for a,b in
-          [(-.019,-.012),(-.019,.012),(.019,.012),(.019,-.012),(-.019,-.012)]],.0035,7)
+        return (s*(x+a),y+b,z+d+slope*a)
+    for sign in (-1,1):
+        p.rod("nickel",at(sign*.019,-.012),at(sign*.019,.012),.0033,n=8)
+        p.rod("nickel",at(-.021,sign*.012),at(.021,sign*.012),.0033,n=8)
     p.rod("steel",at(-.02,0),at(.02,0),.003,n=7)
     if p.detail:
         p.rod("alloy",at(0,-.012,.003),at(0,.003,.004),.0026,n=5)
