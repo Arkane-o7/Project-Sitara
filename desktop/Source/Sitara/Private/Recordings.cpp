@@ -195,6 +195,10 @@ void ASitaraMode::ReplaceFlight(si_session* Next) {
     bInCabin=State->GetBoolField(TEXT("boarded")) && Access->GetBoolField(TEXT("manual"));
     bOnFoot=!AtYard() && State->GetStringField(TEXT("phase"))==TEXT("pad") && !State->GetBoolField(TEXT("boarded")) &&
         (Access->GetNumberField(TEXT("direction"))!=0 || Access->GetArrayField(TEXT("feet"))[2]->AsNumber()>0.);
+    if (InField()) {
+        bOnFoot=true;
+        FaceMark();
+    }
 }
 
 bool ASitaraMode::PrepareLatest(si_loader*& Job,FString& Error) {

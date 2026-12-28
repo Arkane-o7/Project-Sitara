@@ -6,7 +6,7 @@ import sys
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
-from desktop import recording_suite
+from desktop import capture_bytes, recording_suite
 from desktop_ground import steps
 
 counts=dict(files=48,inland=22,escape=44,rescue=45,descent=23,replay=50,title=91,ground=len(steps()))
@@ -20,4 +20,14 @@ for a,b in combinations(counts,2):
     except ValueError:
         continue
     raise AssertionError((a,b))
+# A ground tour at 1280x720 has raw frames and snapshots in a bounded set.
+# Keep the usual allowance on a first launch. Include archive copies and
+# catch high-resolution runs that exceed the old flat 8 GB estimate.
+n=len(steps())
+assert capture_bytes(1280,720,n,False)==8_000_000_000
+assert 4_000_000_000<=capture_bytes(1280,720,n,True)<8_000_000_000
+assert capture_bytes(1024,576,n,True)<capture_bytes(1280,720,n,True)
+assert capture_bytes(7680,4320,n,True)>n*7680*4320*8
+assert capture_bytes(7680,4320,n,False)>8_000_000_000
+assert capture_bytes(1280,720,0,True)==8_000_000_000
 print('Eight isolated recording suites and 28 conflicting selections passed.')

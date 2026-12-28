@@ -39,6 +39,20 @@ def recording_suite(args):
     return name,counts[name]
 
 
+def capture_bytes(width, height, count, warm):
+    """Bound the finite screenshot set separately from engine startup.
+
+    Two sets (render and review), five bytes per pixel for a full RGBA
+    frame including encoder overhead, plus 0.5 MB for each JSON report.
+    Previous 720p runs wrote about 100 MB per set. Keep 3 GB for logs,
+    save copies and cache growth after a successful same-size run.
+    """
+    if not count:
+        return 8_000_000_000
+    frames = 2 * count * (width * height * 5 + 500_000)
+    return max(0 if warm else 8_000_000_000, 3_000_000_000 + frames)
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--packaged",action="store_true",help="run the archived development game without the editor")
@@ -165,7 +179,10 @@ def main():
         parser.error("UnrealEditor is present but not executable. Wait for the installation to finish.")
     if not args.packaged and not (PROJECT.parent/"Content/FlightData/rig.strm").is_file():
         parser.error("Prepare the game assets with python3 tools/desktop_data.py first.")
-    check_space(out,extra=8_000_000_000)
+    warm = (args.offscreen and suite=='ground' and not args.materials and
+            not args.build and not args.packaged and (out/'game.log').is_file() and
+            b'SITARA ground complete' in (out/'game.log').read_bytes())
+    check_space(out,extra=capture_bytes(width,height,count,warm))
     out.mkdir(exist_ok=True,parents=True)
     if args.materials:
         recipe=ROOT/"tools/ue_materials.py"

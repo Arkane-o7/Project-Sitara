@@ -41,7 +41,7 @@ bool ASitaraMode::AtYard() const {
 }
 
 bool ASitaraMode::AtDesk() const {
-    if (Replay || !State || AtYard()) return false;
+    if (Replay || !State || AtYard() || InField()) return false;
     const int Job=int(State->GetNumberField(TEXT("role")));
     return Job==SI_DIRECTOR || Job==SI_ENGINEER;
 }

@@ -1,6 +1,6 @@
 // Drive the on-foot engineer with the public UI and the real WebAssembly session.
 import {openBrowser} from './browser.mjs'
-import {mkdir} from 'node:fs/promises'
+import {mkdir,writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 
 const base=process.env.BASE??'http://127.0.0.1:4179'
@@ -51,6 +51,11 @@ try{
       assert.equal(await page.locator('#camera').isVisible(),false)
       assert.equal(Math.hypot(...s.eye)>900,n>=4)
       assert.equal(await page.locator('#primary').isEnabled(),true)
+      const {origin,r,site,railYaw,field}=s.state
+      await writeFile(out+'/'+tag+'-point'+n+'.json',JSON.stringify({
+        label:'point'+n,state:{origin,r,site,railYaw,field},eye:s.eye,
+        forward:s.optics.forward,up:s.optics.upward
+      })+'\n')
       await shot('point'+n)
       const failed=await page.evaluate(()=>{
         const fails=[]

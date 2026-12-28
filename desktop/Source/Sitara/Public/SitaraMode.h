@@ -73,6 +73,10 @@ public:
     FString SoundCaption;
     bool HasAudio() const;
     bool AtDesk() const;
+    bool InField() const;
+    double FieldHeading() const { return Heading; }
+    bool FieldInput(APlayerController* PC,float Seconds);
+    void FaceMark();
     bool AtYard() const;
     int32 WorkView=0;
     bool bReturnDesk=false;
@@ -297,6 +301,7 @@ public:
     void DrawSystems(ASitaraMode& Mode);
     void DrawYard(ASitaraMode& Mode);
     void DrawDesk(ASitaraMode& Mode);
+    void DrawField(ASitaraMode& Mode);
     void DrawMap(ASitaraMode& Mode);
     void DrawFiles(ASitaraMode& Mode);
     void DrawReplay(ASitaraMode& Mode);

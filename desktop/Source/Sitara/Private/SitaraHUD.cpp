@@ -65,6 +65,7 @@ void ASitaraHUD::DrawHUD()
     if (Data && Mode->Globe && !Mode->Study) {DrawMap(*Mode);return;}
     if (!Mode->Study && Mode->AtYard()) {DrawYard(*Mode);return;}
     if (Data && Mode->AtDesk()) {DrawDesk(*Mode);return;}
+    if (Data && !Mode->Study && Mode->InField()) {DrawField(*Mode);return;}
     if (!Mode->Study && !Mode->bShowRig && Data) {
         const bool Muted=Mode->bMuted || Mode->Levels[0]==0.;
         const FString Audio=Muted?TEXT("Muted    /    M"):TEXT("F7    Sound");
@@ -387,7 +388,7 @@ void ASitaraHUD::DrawHUD()
         Next=Hold?TEXT("N  Pad escape     H  Resume countdown"):TEXT("N  Pad escape     H  Hold count");
     else if (Phase==TEXT("ESCAPE") || Phase==TEXT("REORIENT")) Next=TEXT("N  Escape instruments     F6  Report");
     else if (Phase!=TEXT("ORBIT") && Data->HasTypedField<EJson::Object>(TEXT("returnDesk"))) Next=TEXT("N  Return and recovery     F6  Report");
-    else if (!Data->GetBoolField(TEXT("boarded"))) Next=TEXT("V  Walk     Enter  Board and secure crew     F  First Pad     K  Mission control");
+    else if (!Data->GetBoolField(TEXT("boarded"))) Next=TEXT("V  Crew walk     Enter  Board     F  First Pad     E  Engineer     K  Mission control");
     else if (!Data->GetBoolField(TEXT("checked"))) Next=TEXT("X  Cockpit     Enter  Acknowledge readiness     K  Mission control");
     else if (Phase==TEXT("COUNTDOWN")) Next=Hold?TEXT("H  Release hold"):TEXT("H  Hold countdown");
     else if (Phase==TEXT("SCRUB")) Next=TEXT("Scrubbed    /    Flight director cancelled this attempt");

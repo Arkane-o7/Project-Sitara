@@ -28,11 +28,19 @@ def steps():
     for line in STEPS.read_text().splitlines():
         if line.startswith('//'):continue
         label,key,tick=pattern.fullmatch(line.strip()).groups()
-        assert int(tick)<0 or key=='Invalid'
+        assert int(tick)<0 or key=='Invalid' or (label=='field-stride' and key=='D')
         rows.append((label,key,int(tick)))
     keys={label for label,_,_ in rows}
     assert len(keys)==len(rows) and set(START)|set(WORK)|set(CLOCK)<=keys
     return rows
+
+
+SURVEY={
+    'left':(5,50,1),'bar':(5,15,0),'right':(5,50,2),'mark':(5,15,0),
+    'booster':(5,50,3),'measure':(5,15,0),'post':(5,50,4),'stamp':(5,15,0),
+    'lip':(5,50,5),'record':(5,15,0),'rail':(5,50,6),'log':(5,15,0),
+    'pause':(4,7,0),'play':(4,8,0),'control':(5,50,0),'crew':(3,11,1),
+    'back':(5,50,1),'exit':(3,11,1)}
 
 
 def reference(pilot,bounded=False):
@@ -61,7 +69,14 @@ def reference(pilot,bounded=False):
                 result=send('live' if name in ('live','present') else
                             'seek 0' if name in ('origin','first') else f'seek {tick}')
                 events=result['events'][:]
+            elif name.startswith('field-') and name[6:] in SURVEY:
+                result=command(*SURVEY[name[6:]])
+                events.extend(result['events'])
             elif goal>=0:
+                if name=='field-stride':
+                    result=command(5,14,90)
+                    events.extend(result['events'])
+                    state=result['state']
                 assert goal>tick,(name,goal,tick)
                 while tick<goal:
                     limit=min(goal,tick+1200) if bounded else goal
@@ -76,6 +91,10 @@ def reference(pilot,bounded=False):
                             assert int(event['tick'])==tick,(name,tick,event)
                             edges+=1
                 assert tick==goal
+                if name=='field-stride':
+                    state=result['state']
+                    result=command(5,14,-1)
+                    events.extend(result['events'])
             elif name in WORK or name in CLOCK or name=='board':
                 result=(command(3,49,WORK[name]) if name in WORK else
                         command(4,*CLOCK[name]) if name in CLOCK else command(1,1,0))
@@ -124,6 +143,13 @@ def audit(rows):
     assert not yard('handoff')['live'] and yard('handoff')['finished']==state('handoff')['tick']
     assert state('handoff')['requested']==1 and state('handoff')['rate']==1
     assert state('handoff')['role']==1 and not state('handoff')['boarded']
+    field=state('field-stride')['field']
+    assert abs(field['feet'][0]+2.61)<.00001 and field['heading']==-1
+    assert state('field-pause')['paused'] and not state('field-play')['paused']
+    assert state('field-log')['field']['logged']==state('field-back')['field']['logged']==63
+    assert state('field-control')['role']==3 and 'field' not in state('field-control')
+    assert state('field-exit')['role']==1 and 'field' not in state('field-exit')
+    assert state('field-exit')['access']==state('handoff')['access']
     assert state('board')['boarded'] and rows['present']==rows['board']
     print(len(rows),'solver frames. Last state has',len(rows['board'][1]),'events.')
 
@@ -274,7 +300,7 @@ def desktop(ref,library,out,pilot):
     menus={'files','save','library','menu','summary','actions'}
     replay={'replay','origin','replay-lens','replay-snap','review','first'}
     for key,names in (('title',title),('menu',menus),('replay',replay),
-                      ('inspect',{'study'}),('walk',{'walk'}),('confirm',{'confirm','replace','authorize'})):
+                      ('inspect',{'study'}),('walk',{'walk'}|{k for k in ref if 'field' in ref[k][0]}),('confirm',{'confirm','replace','authorize'})):
         found={k for k,d in actual.items() if d[key]}
         assert found==names,(key,names^found)
     for n in ('automatic','authorize'):
@@ -300,6 +326,8 @@ def desktop(ref,library,out,pilot):
     for n in ('assembly','cold','core','conditioning'):assert not actual[n]['mist'],n
     for n in ('dry','rest','vapour','valve','final'):assert actual[n]['mist'],n
     first_pad(actual)
+    from field_camera import check as field_camera
+    field_camera(actual.values())
     tower_panel(actual,out)
     from hall_lighting import desktop_banks
     desktop_banks(actual,out)

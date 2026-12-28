@@ -39,3 +39,22 @@ The first pass (field4) ran 91 native and 87 Wasm tests. The geometry test reads
 A broader resume check in `field8-walking-resume.log` caught two neutral commands on load. Resetting input history only at a recording seek now sends one. The field9 resume check preserved the original bytes and brought the engineer to rest at tick 26 with the saved reading intact. The initial field6 walk binding invocation omitted the pilot argument. The corrected native and Wasm calls in field7 passed, as did the crew route, control, ingress and camera track. The logged distance was originally formatted from the current position even after the player moved. The additional test in `field9-stale.log` required a separate stored value. It now comes from the measurement event.
 
 After the stored-range change, the complete field10 passes ran 91 native and 87 Wasm cases, 65 observations in both transfer directions, the two mesh checks, TypeScript, six browser layouts and all three walking resumes. The saved tick-26 field stop came back with its original bytes and first flagged observation. The field10 evidence is under `artifacts/verify`.
+
+## Unreal survey
+
+In the current development checkout, start `python3 tools/desktop.py --mute` after preparing and building the desktop game. Use **E** before boarding. On foot, use **WASD**, arrows and **Home** as in the browser. **F** or **Enter** records a range or goes to the next point. **1** through **6** move directly. **K** opens the telemetry desk, **C** returns to the pilot and **Tab** hides the plan. The installed desktop package predates the walk. A physical gamepad and small desktop windows remain untested.
+
+28 December 2026 UTC. Initially the former 111-input route had no survey observations. The new route must log all six points from ordinary key commands, take one 1.31 m stride, rotate, recenter, pause, use the desk, return and board. A native compile failed in fm1 because of private heading access. A read-only accessor fixed this. After the capacity check below, the following completed.
+
+```sh
+python3 tests/desktop_suites.py
+python3 tests/storage_test.py
+python3 tools/desktop.py --mute --build
+python3 tools/desktop.py --mute --offscreen --ground-test
+python3 tools/desktop.py --mute --offscreen --ground-test --low --size 1024x576
+python3 -Werror tests/field_camera.py artifacts/verify/field11-field artifacts/verify/fm2-ground{,-low-1024x576}
+```
+
+Both Unreal runs matched the solver in 132 observations and checked 2,616 components each. The input recording reached 92 events after 621,027 ticks. The independent comparison reconstructed the tangent frame from the parked tower and pad coordinates and tested 18 field eyes on each Mac run and 36 across the six browser layouts. Maximum error was 0.0201 mm in applied eye position and 2.47 × 10⁻⁹ in the forward unit vector. The High pass ran the eye comparison as a separate command. The Low pass also ran it during the ground suite. The High and Low wheel-light checks passed. Seated role transfer and subsequent crew boarding remain in the proof.
+
+Local evidence lives in `artifacts/verify`. See `fm1-predict.log`, `fm1-cross.log`, `fm2-build.log`, `fm2-ground-test{,-small}.log`, `fm2-joint.log` and `fm2-pixels.log`. Inspect `fm2-stations.jpg` and `fm2-small.jpg` or source frames 102–122 in the two fm2 ground directories. The map and ranges are readable at these resolutions. The First Pad posts are plainly blocky at eye level, the spray bars need more fittings, and the optical feed at the desk is too bright. Both pads still need independent matched ground references. These are measurements inside a training model.

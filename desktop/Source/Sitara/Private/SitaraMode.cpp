@@ -282,7 +282,7 @@ bool ASitaraMode::Issue(uint32 Action,double Value)
     if (!Session || !State || Replay) return false;
     const bool Fault=Action==SI_CUTOFF || Action==SI_PITCH_FAULT;
     const bool Clock=Action==SI_RATE || Action==SI_PAUSE || Action==SI_RESUME;
-    const bool Local=Action==SI_WALK || Action==SI_USE;
+    const bool Local=Action==SI_WALK || Action==SI_USE || Action==SI_FIELD;
     const bool Range=Action==SI_WORKS || Action==SI_ROLE || Action==SI_HOLD || Action==SI_RELEASE || Action==SI_COUNT ||
         Action==SI_POLL || Action==SI_VEHICLE_REPORT || Action==SI_SCRUB ||
         Action==SI_CALL || Action==SI_CANCEL_CALL;
@@ -481,7 +481,7 @@ void ASitaraMode::Present()
             if (Id==TEXT("UMB")) Pose.Yaw=90.*State->GetNumberField(TEXT("umbilical"));
             if (Id==TEXT("T0")) Pose.Pitch=-118.*State->GetNumberField(TEXT("plug"));
             FVector Origin=Installed(Pivots[Id]);
-            if ((bSurvey?Station>=25:FirstView()>=6) && Id==TEXT("FLP.MST"))
+            if ((bSurvey?Station>=25:(InField() || FirstView()>=6)) && Id==TEXT("FLP.MST"))
                 Origin+=Rail.RotateVector(Sockets.FindChecked(TEXT("FLP.MST.Park")));
             if (Id==TEXT("LIFT") || Id==TEXT("GATE")) Origin.Z+=Feet.Z;
             if (Id==TEXT("GATE")) Origin.Z+=Access->GetNumberField(TEXT("gate"))*115.;
@@ -623,6 +623,7 @@ void ASitaraMode::Present()
         const double Level=100.*State->GetNumberField(TEXT("altitude"))+Eye.Dot(Radial);
         Eye+=Radial*FMath::Max(0.,95.-Level);
     }
+    FVector FieldUp=FVector::UpVector;
     double Fov=53;
     if (View>=3 && View<=6 && State->GetNumberField(TEXT("met"))>60.) View=0;
     if (View>=FirstStationView && !CanVisit()) CutTo(0);
@@ -630,6 +631,23 @@ void ASitaraMode::Present()
         Aim=FVector(80,45,146);
         Eye=Aim+FRotator(15,Azimuth-30,0).Vector()*700.*Zoom;
         Fov=62;
+    }
+    else if (bOnFoot && InField()) {
+        const auto Survey=State->GetObjectField(TEXT("field"));
+        const FVector Here=Cm(Vec(Survey,TEXT("feet")));
+        FVector Base=FVector::ZeroVector;
+        FVector Up=FVector::UpVector,Side=FVector::RightVector;
+        if (Survey->GetNumberField(TEXT("at"))>=4.) {
+            Base=Pivots.FindChecked(TEXT("FLP.Trench"));
+            Up=(Base+FVector(0.,0.,637814360.)).GetSafeNormal();
+            Side=FVector::VectorPlaneProject(Sockets.FindChecked(TEXT("FLP.MST.Park")),Up).GetSafeNormal();
+        }
+        const FVector Ahead=FVector::CrossProduct(Side,Up);
+        const FVector Look=FRotator(Pitch,Heading,0.).Vector();
+        Eye=Installed(Base+Ahead*Here.X+Side*Here.Y+Up*(Here.Z+164.));
+        Aim=Eye+Rail.RotateVector(Ahead*Look.X+Side*Look.Y+Up*Look.Z)*300.;
+        FieldUp=Rail.RotateVector(Up);
+        Fov=FMath::RadiansToDegrees(2.*FMath::Atan(FMath::Tan(FMath::DegreesToRadians(33.))*16./9.));
     }
     else if (bOnFoot) {
         const double Crouch=FMath::SmoothStep(.08,.68,Access->GetNumberField(TEXT("travel")));
@@ -704,7 +722,7 @@ void ASitaraMode::Present()
             }
         }
     }
-    FVector Horizon=(!bShowRig && !bOnFoot && View==0)?Radial:FVector::UpVector;
+    FVector Horizon=(!bShowRig && !bOnFoot && View==0)?Radial:FieldUp;
     auto* Optics=CastChecked<USitaraOptics>(Camera->GetCameraComponent());
     Optics->Shift=FVector2D::ZeroVector;
     if (WorkStep && !Study && !Globe && !Title) {
@@ -800,7 +818,7 @@ void ASitaraMode::Input(float Seconds)
     if (GuideInput(PC)) return;
     if (RadioInput(PC)) return;
     if (MixInput(PC)) return;
-    if (!Replay && !Study && !Globe && !AtYard() && DeskInput(PC)) return;
+    if (!Replay && !Study && !Globe && !AtYard() && !InField() && DeskInput(PC)) return;
     if (PC->WasInputKeyJustPressed(EKeys::I) || PC->WasInputKeyJustPressed(EKeys::Gamepad_Special_Left)) {
         ToggleStudy();
         if (!Study) {
@@ -810,6 +828,7 @@ void ASitaraMode::Input(float Seconds)
     }
     if (Study) {Study->Input(*this,PC,Seconds); return;}
     if (AtYard()) { YardInput(PC,Seconds); return; }
+    if (!Globe && FieldInput(PC,Seconds)) return;
     if (MapInput(PC,Seconds)) return;
     if (CameraInput(PC)) return;
     const bool AdvanceSite=PC->WasInputKeyJustPressed(EKeys::F) ||

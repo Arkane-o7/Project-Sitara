@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M3 · Two-pad walk in Unreal
+
+Q03, Q05–06, Q16, Q33–37 and Q40. Mac High and Low each passed 132 observations with six station readings, the walk, pause, desk handoff, return, boarding and manual save. Compared 72 walking cameras across both clients. See `artifacts/verify/fm2-{stations,small}.jpg` and `fm2-joint.log`. Consolidated 2,467 duplicate archived frames as hard links, preserving every path. After both runs, 91.744 GB including Unreal. The current Mac package predates this work. [Verification](documentation/m3-field.md#unreal-survey).
+
 ## 2026-12-28 · M3 · Ground engineer on foot
 
 Q03, Q05–06, Q16, Q33–37 and Q40. Action 50 takes a ground engineer to either pad before boarding. The pilot resolves walking, six horizontal observations, limits, pause, recording and role transfer. Both mesh tiers passed 90,751 support samples including the documented 164 mm joint. Six headless browser profiles logged all six readings, opened the desk and returned to boarding. The walk is in the development preview on 4185. Keep Web-05 on 4192 pending a new package. Unreal field input and physical devices remain unverified. [Verification](documentation/m3-field.md#browser-and-core-evidence).

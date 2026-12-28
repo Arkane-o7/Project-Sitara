@@ -42,3 +42,9 @@ The Blender export, web data preparation and missing Earth-layer downloads check
 Prefer avoiding duplicates in the first place. At a checkpoint, review generated files and reclaim only stale, ignored, reproducible Sitara outputs made by the current workflow, after a tested replacement exists and no job is using them. Keep sufficient evidence and a documented rebuild path. Report what was removed and space recovered. The checker itself deletes nothing.
 
 Preserve source art, working models, saves, replays, Git history, active builds, unique evidence, downloaded originals without a recovery path and all unrelated data. Never blanket-clean the checkout, purge shared caches or change a shared engine installation automatically. Leave ambiguous files in place. Keep flight physics, visual accuracy, offline play and platform goals intact.
+
+### Archived ground checks
+
+On 28 December 2026 UTC we consolidated 2,467 identical, inactive screenshots in the local flp, tour and wheel verification directories. Hard links retained all review paths and reclaimed 1,342,493,734 bytes. The ignored local `artifacts/verify/archive-identical-20261228.tsv` records each previous name, identical source, digest, length and original timestamp. Treat these directories as immutable. Write new captures and copies to fresh folders. Never overwrite individual files in these historical directories.
+
+The Unreal launcher estimates a repeated offscreen ground test from two copies of its full frame count at five bytes per pixel, 500 kB per JSON report and a further 3 GB for logs, saves and cache growth. A 132-frame capture at 1280 × 720 forecasts 4.349 GB. This size estimate requires a completed run in that resolution's output directory, with no rebuild, material generation or packaging. For a cold run or general launch retain at least 8 GB. Project and free-space limits still apply. Check the whole checkout from its outer root when using nested worktrees.

@@ -11,7 +11,7 @@ For [preparation](documentation/m2-prepared.md), choose **Prepare launch → Veh
 
 The local ZIP needs Python 3.9+ and a browser with WebGL 2. Extract the whole folder first. Generated packages stay out of Git. From a fresh checkout follow [browser preparation](#fly-in-the-browser), then [build and test a package](documentation/browser-week.md). This is a playable rehearsal in development.
 
-In the [development browser build](documentation/m3-field.md), choose **Begin mission → Camera → Engineer**, or press **E** before boarding. Walk with **WASD** and look with the arrow keys. Press **F** to log a horizontal distance or advance, choose a point in the lower left for direct travel, or use **C** to return. Point 5 overlooks the empty First Pad trench. This walk is newer than the Web-05 ZIP.
+In the [development browser build](documentation/m3-field.md), choose **Begin mission → Camera → Engineer**, or press **E** before boarding. Walk with **WASD** and look with the arrow keys. Press **F** to log a horizontal distance or advance, choose a point in the lower left for direct travel, or use **C** to return. Point 5 overlooks the empty First Pad trench. For the current Unreal source build run `python3 tools/desktop.py --mute` after building, press **E** and use **1–6** for direct travel. This walk is newer than Web-05 and the packaged Mac build.
 
 ## Fly on Mac
 

@@ -8,7 +8,8 @@ void ASitaraMode::WalkInput(APlayerController* PC,float Seconds)
 {
     if (State->GetBoolField(TEXT("boarded"))) return;
     const auto Access=State->GetObjectField(TEXT("access"));
-    const double Previous=Access->GetNumberField(TEXT("heading"));
+    const auto Walker=InField()?State->GetObjectField(TEXT("field")):Access;
+    const double Previous=Walker->GetNumberField(TEXT("heading"));
     const bool Paused=State->GetBoolField(TEXT("paused"));
     if (!bOnFoot || bShowRig) {
         if (Previous>=0 && !Paused) Issue(SI_WALK,-1);
@@ -27,7 +28,10 @@ void ASitaraMode::WalkInput(APlayerController* PC,float Seconds)
         Heading+=180;
         Pitch=-5;
     }
-    if (PC->WasInputKeyJustPressed(EKeys::Home)) {Heading=0;Pitch=-5;}
+    if (PC->WasInputKeyJustPressed(EKeys::Home)) {
+        if (InField()) FaceMark();
+        else {Heading=0;Pitch=-5;}
+    }
     Heading=FMath::UnwindDegrees(Heading);
     if (Paused || Access->GetNumberField(TEXT("direction"))!=0) return;
     if (PC->WasInputKeyJustPressed(EKeys::F) || PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Bottom)) {

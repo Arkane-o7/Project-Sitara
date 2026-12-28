@@ -54,7 +54,9 @@ void ASitaraMode::ExerciseGround() {
     }
     const auto& Step=Plan[I];
     // Leave two additional game ticks for continuous camera axes.
-    const int Release=(Step.Key==EKeys::Right || Step.Key==EKeys::Up)?5:3;
+    // Hold the engineer's strafe through the 20-tick interval.
+    const int Release=Step.Key==EKeys::D && Step.Goal>=0?12:
+        (Step.Key==EKeys::Right || Step.Key==EKeys::Up)?5:3;
     if (Step.Key.IsValid() && (K==2 || K==Release)) {
         const auto Device=IPlatformInputDeviceMapper::Get().GetDefaultInputDevice();
         PC->InputKey(FInputKeyEventArgs(Viewport->Viewport,Device,Step.Key,
