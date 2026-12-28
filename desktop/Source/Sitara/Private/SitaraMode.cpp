@@ -78,9 +78,11 @@ ASitaraMode::ASitaraMode()
 // camera stations before advancing the simulation for the daylight pass.
 static int SurveyIndex(int Order)
 {
-    if (Order>=6 && Order<9) return Order+3;
-    if (Order>=9 && Order<12) return Order-3;
-    return Order;
+    // Predawn views (including N25 and U38) come first. Never
+    // rewind a live session between renderer observations.
+    static constexpr int Stations[]={0,1,2,3,4,5,9,10,11,28,30,6,7,8,
+        12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,29};
+    return Order<UE_ARRAY_COUNT(Stations)?Stations[Order]:-1;
 }
 
 void ASitaraMode::StartPlay()
@@ -163,6 +165,7 @@ void ASitaraMode::StartPlay()
         return;
     }
     BuildBayLights();
+    BuildStandards();
     // Illustrative work lights at the lift, landings, bridge and service equipment.
     const float LightLevels[]={6.f,17.f,11.f,6.f,4.f,46.f,34.f};
     for (float Level:LightLevels) {
@@ -1140,7 +1143,7 @@ void ASitaraMode::Survey()
 {
     const int Order=ProbeFrame/40;
     const int Index=SurveyIndex(Order);
-    if (Order>=28) {
+    if (Index<0) {
         UE_LOG(LogTemp,Display,TEXT("SITARA survey complete"));
         FPlatformMisc::RequestExit(false);
         return;
@@ -1148,7 +1151,7 @@ void ASitaraMode::Survey()
     if (ProbeFrame%40==0) {
         bShowHud=false;
         if (Index==0) { Issue(SI_BOARD); Issue(SI_READY); Issue(SI_COUNT); }
-        si_advance(Session,Order<9?0:177000,0);
+        si_advance(Session,Order<11?0:177000,0);
         Sync();
         Present();
         UE_LOG(LogTemp,Display,TEXT("SITARA survey=%d tick=%lld fov=%.5f eye=%s direction=%s"),

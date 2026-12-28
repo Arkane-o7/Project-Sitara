@@ -16,6 +16,7 @@ from stands import surface
 # Read the grid-local G19 proxy from the separate pyproj survey.
 FLP=(501.983802216,1447.29808457)
 MASTS=[(-103.,31.),(43.,-70.),(55.,107.)]
+LIGHTS=[(-92.798,-11.904),(15.567,107.09),(73.321,-27.857)]
 R=6378136.6
 
 
@@ -39,7 +40,8 @@ def positions():
             yield f'station {station}',e-d*math.sin(h),n+d*math.cos(h)
     for name,e,n,w in [('MST',-3.,27.,50),('PIF',-794.,-416.,44),
                        ('parking',-132.,181.,26),
-                       *((f'Mast {i}',*point,14) for i,point in enumerate(MASTS,1))]:
+                       *((f'Mast {i}',*point,14) for i,point in enumerate(MASTS,1)),
+                       *((f'Light {i}',*point,8) for i,point in enumerate(LIGHTS,1))]:
         for u in range(-w,w+1,2):
             for v in range(-w,w+1,2):
                 yield name,e+u,n+v
@@ -56,7 +58,7 @@ def trees(folder,tier,c,t):
     near=0
     errors=[]
     pads=[(-3.,27.,50.),(-794.,-416.,44.),(-132.,181.,26.),
-          *((x,y,14.) for x,y in MASTS)]
+          *((x,y,14.) for x,y in MASTS),*((x,y,8.) for x,y in LIGHTS)]
     for x,y,_,w,*rest in struct.iter_unpack('<6f4B',grid[16:]):
         e=(c*x+t*y)/(c*c+t*t)-FLP[0]
         n=(c*y-t*x)/(c*c+t*t)-FLP[1]

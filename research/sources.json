@@ -2446,5 +2446,23 @@
     "supports": "C62 height 44.4 m and 2.8 m PS1 core in the F21 launch configuration.",
     "limit": "Exposed UT and parked enclosure observations. No additional launch in the simulator.",
     "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F25",
+    "publisher": "ISRO",
+    "title": "PSLV-C56 DS-SAR brochure, July 2023, PDF p. 5",
+    "url": "https://www.isro.gov.in/media_isro/pdf/Missions/PSLVC56/PSLV_C56_Mission_Brochure.pdf#page=5",
+    "supports": "Vehicle height 44.4 m. Used with the deck for the F09 night-camera check.",
+    "limit": "Scale reference. Base datum, camera metadata and crop assumptions have uncertainty.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F26",
+    "publisher": "ISRO",
+    "title": "PSLV-C61 EOS-09 brochure, May 2025, PDF p. 2",
+    "url": "https://www.isro.gov.in/media_isro/pdf/PSLVC61/PSLV_C61_EOS_09_Brochure.pdf#page=2",
+    "supports": "Vehicle height 44.5 m for the F20 camera fit.",
+    "limit": "Scale reference only. No flight recreation.",
+    "reviewed": "2026-12-28"
   }
 ]

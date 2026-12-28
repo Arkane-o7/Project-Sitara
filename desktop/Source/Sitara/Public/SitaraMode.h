@@ -117,6 +117,11 @@ private:
     void Environment(const FVector& Eye,const FVector& Pad,const FVector& Center,const FVector& Sun);
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> WorkLights;
     UPROPERTY() TArray<TObjectPtr<USpotLightComponent>> BayLights;
+    UPROPERTY() TArray<TObjectPtr<USpotLightComponent>> StandardLights;
+    UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> StandardGlass;
+    FLinearColor StandardRadiance=FLinearColor::Black;
+    void BuildStandards();
+    void LightStandards(const FVector& Pad,const FQuat& Rail,double Range,double SiteSun);
     void BuildBayLights();
     double LightBay(const FVector& Eye,const FVector& Pad);
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> WellLights;

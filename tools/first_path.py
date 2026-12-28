@@ -38,6 +38,9 @@ LATTICES=((-105.299,30.438),(43.420,-70.967),(56.879,108.529))
 # Distinguish the paved run-out limit from the retracted blue shutter
 # face. F19/F21 constrain the latter. Retain clear ground to the former.
 RETRACTED=PAD+156.5
+# Separate short work-light standards, based on F09, F11 and F20.
+FLOODS=((27.5,94.),(49.,-65.5),(-91.5,-23.))
+LIGHT_BASES=tuple(at(PAD+x,y)[:2] for x,y in FLOODS)
 PARK=PAD+200.
 TURN_IN=at(0.)
 TURN_OUT=at(ARC)
@@ -63,7 +66,7 @@ def corridor(e,n):
 # Reserve just the equipment footprints and a vehicle-width approach.
 # The distance is also used for the continuous grade under these areas.
 APRON=tuple((x,y,w) for (x,y,_),w in ((at(HALL),44.),(at(PAD),50.),(at(PARK),26.)))
-FOOTPRINTS=APRON+tuple((x,y,14.) for x,y in MASTS)
+FOOTPRINTS=APRON+tuple((x,y,14.) for x,y in MASTS)+tuple((x,y,8.5) for x,y in LIGHT_BASES)
 
 
 def clearance(grid_e,grid_n):

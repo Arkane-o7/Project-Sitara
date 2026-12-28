@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M3 · First Pad work lights
+
+Q03, Q06, Q10, Q33–36 and Q40. Three banks now light the exposed launch end according to the local Sun. Reference pedestal green was 164. Browser reached 164 and Mac 161. Both browser renderers and Mac tiers passed 31 review frames and the seven stops. The Mac perimeter is still black. The independent lamp top misses by 8.99 px. Reclaimed 442 MB of superseded export files. [Verification](documentation/m3-first.md#night-work-at-first-pad).
+
 ## 2026-12-28 · M3 · Seven First Pad views
 
 Q03, Q05–06, Q10, Q33–36 and Q40. The player can see the exposed site in both clients. Five browser viewports, 111 Mac observations per preset and four 28-view surveys pass. Predawn work lighting is missing. [Verification](documentation/m3-first.md#unloaded-inspection-in-the-game).

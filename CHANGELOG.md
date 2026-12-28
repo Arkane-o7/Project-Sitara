@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added First Pad work lights to the predawn visit and verified their day transition against independent survey frames. [Review](documentation/m3-first.md#night-work-at-first-pad).
+
 - Added the unloaded First Pad trench and retracted enclosure inspection to the camera menu, F cycle and controller route. [Review](documentation/m3-first.md#unloaded-inspection-in-the-game).
 
 - Added the 52 m fixed tower, the empty launch table, three registered exposed views and a real opening through pavement and terrain. [Review](documentation/m3-first.md#exposed-launch-end).

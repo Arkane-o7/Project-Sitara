@@ -225,6 +225,8 @@ def check(folder):
     first_pad(folder)
     mobile(folder)
     support(folder)
+    from first_exposure import inspect
+    inspect(folder,frame)
     sky=frame(folder,4)
     assert min(sky(640,350))>150 and max(sky(640,32))<75
 

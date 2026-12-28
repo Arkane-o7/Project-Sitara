@@ -78,10 +78,10 @@ def survey(p):
     views=json.loads((ROOT/'assets/earth/first-cameras.json').read_text())
     for key,name in (('P9','C56-P9'),('P10','C56-P10'),('C60','C60-6'),
                      ('M2','M2'),('M1','M1'),('M14','M14'),
-                     ('U38','U38'),('U23','U23'),('U24','U24')):
+                     ('U38','U38'),('U23','U23'),('U24','U24'),('N25','N25'),('N19','N19')):
         view=views[name]
         eye=Vector(view['eye'])
-        if key in ('P9','M2','M1','M14','U38','U23','U24'):
+        if key in ('P9','M2','M1','M14','U38','U23','U24','N25','N19'):
             x,y,z,yaw=foundation(fp.HALL if key=='P9' else fp.FACE)
             tilt=Vector((0.,0.,1.)).rotation_difference(Vector((x,y,6378136.6)).normalized())
             rotation=tilt@Quaternion((0.,0.,1.),yaw)
@@ -354,5 +354,6 @@ def first_pad(detail):
     from first_lightning import lightning
     from first_mobile import service_tower, spur
     from first_hardware import hardware
+    from first_lights_mesh import standards
     return [road(detail),*pif(detail),*lightning(detail),spur(detail),
-            *hardware(detail),service_tower(detail)]
+            *hardware(detail),standards(detail),service_tower(detail)]

@@ -155,6 +155,10 @@ bool ASitaraMode::LoadPack(const FString& Pack)
                     UE_LOG(LogTemp,Error,TEXT("SITARA missing lamp material. Rebuild with --materials."));
                     return false;
                 }
+                if (Id==TEXT("FLP.Light") && Surface==TEXT("arrays")) {
+                    StandardGlass=Material;
+                    StandardRadiance=Radiance;
+                }
                 if (Id==TEXT("FLP.PIF"))
                     UE_LOG(LogTemp,Display,TEXT("SITARA PIF lamp linear %.4f %.4f %.4f"),
                         Actual.R,Actual.G,Actual.B);

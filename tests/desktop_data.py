@@ -64,8 +64,12 @@ for stem in ['vehicle','vehicle-low','pad','pad-low','rig','recovery','recovery-
         mast=next(p for p in assembly if p['id']=='FLP.MST')
         x,y,z=(a-b for a,b in zip(mast['sockets']['Park'],mast['pivot_enu']))
         check_anchor('FLP.MST.Park',(100*y,100*x,100*z))
+        standards=next(p for p in assembly if p['id']=='FLP.Light')
+        for key in ('Aim','Bank1','Bank2','Bank3'):
+            x,y,z=(a-b for a,b in zip(standards['sockets'][key],standards['pivot_enu']))
+            check_anchor('FLP.Light.'+key,(100*y,100*x,100*z))
         rail=next(p for p in assembly if p['id']=='FLP.Rail')
-        for pose in ('P9','P10','C60','M2','M1','M14','U38','U23','U24'):
+        for pose in ('P9','P10','C60','M2','M1','M14','U38','U23','U24','N25','N19'):
             for direction in ('Eye','Look','Up','Edge'):
                 key=pose+direction
                 x,y,z=(a-b for a,b in zip(rail['sockets'][key],rail['pivot_enu']))
@@ -111,6 +115,7 @@ for stem in ['vehicle','vehicle-low','pad','pad-low','rig','recovery','recovery-
     assert offset==len(source)
     if version==4:
         assert ('FLP.PIF','lamps','finish.lamp') in luminous
+        assert ('FLP.Light','arrays','finish.flood') in luminous
         print(stem,len(luminous),'luminous sections with glTF colour and strength')
     if stem.startswith('vehicle'):
         assert set(bounds)=={'HS.1','HS.2','CY','LC','ES','SM','CM'}

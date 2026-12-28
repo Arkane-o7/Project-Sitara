@@ -4,7 +4,7 @@ import * as T from 'three/webgpu'
 import {local,type Part} from './assembly'
 import type {Frame} from './coordinates'
 
-const firstNames=['P9','P10','C60','M2','M1','M14','U38','U23','U24'] as const
+const firstNames=['P9','P10','C60','M2','M1','M14','U38','U23','U24','N25','N19','U38'] as const
 export const visits=[
   {id:'siteHall',title:'Integration hall',hint:'The high doors open in pairs to let PSLV pass.'},
   {id:'siteCurve',title:'Transfer curve',hint:'The estimated route runs from the hall on the left.'},

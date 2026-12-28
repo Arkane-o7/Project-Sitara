@@ -1,4 +1,4 @@
-// The same twenty-eight fixed views and times as the Mac surface and horizon checks.
+// The same thirty-one fixed views and times as the Mac surface and horizon checks.
 import {openBrowser} from './browser.mjs'
 import {mkdir} from 'node:fs/promises'
 import assert from 'node:assert/strict'
@@ -25,18 +25,18 @@ try{
    }
    await page.keyboard.press('u')
    await page.locator('canvas').evaluate(el=>el.blur())
-   for(const i of [0,1,2,3,4,5,9,10,11,6,7,8,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27]){
+   for(const i of [0,1,2,3,4,5,9,10,11,28,30,6,7,8,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,29]){
      if(i===6)await step(177000*50)
      const g=await page.evaluate(idx=>{
        window.sitaraSurvey(idx)
        return JSON.parse(window.render_game_to_text())
      },i<9?i:i>=15?i+4:16+(i-9)%3)
-     assert.equal(Number(g.state.tick),i<6||i>=9&&i<=11?0:177000)
+     assert.equal(Number(g.state.tick),i<6||i>=9&&i<=11||i===28||i===30?0:177000)
      assert.deepEqual(g.resolution,[1280,720])
      assert(!errors.length)
      await page.screenshot({path:folder+'/survey-'+String(i).padStart(2,'0')+'.png'})
    }
-   console.log(tag,'twenty-eight comparisons')
+   console.log(tag,'thirty-one comparisons')
    await page.close()
  }
  execFileSync('python3',['../tests/survey.py',...profiles.map(([tag])=>out+'/'+tag)],{stdio:'inherit'})

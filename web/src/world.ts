@@ -6,6 +6,7 @@ import {createRenderer,low} from './platform'
 import {Frame} from './coordinates'
 import {groundMotion} from './ground'
 import {Cameras,flightView,carrier,recoveryShot,type CameraName} from './cameras'
+import {workStandards} from './first-light'
 import {parkedFirst} from './first'
 import {buildSite} from './site'
 import {createSky} from './sky'
@@ -99,7 +100,8 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const [bottom,top]=m.parts.get('FLP.Wires')!.bounds_enu.map(local)
     const wireSpan={bounds:new T.Box3().setFromPoints([bottom,top]),
                     inverse:new T.Quaternion(),mesh:m.objects.get('FLP.Wires')!}
-    return {effects,rescue,m,cabin,blueprint,site,wings,grids,wireSpan,
+    const standard=workStandards(m.pad,m.objects.get('FLP.Light')!,m.parts.get('FLP.Light')!,low)
+    return {effects,rescue,m,cabin,blueprint,site,wings,grids,wireSpan,standard,
             motion:groundMotion(m),clear:remoteTest(m.objects)}
   })
   let model:Awaited<typeof ready>|undefined
@@ -228,6 +230,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
         extent=51
       }
     }
+    model.standard(localSun.y,mobileRange)
     if(sun.shadow.camera.right!==extent){
       Object.assign(sun.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent})
       sun.shadow.camera.updateProjectionMatrix()

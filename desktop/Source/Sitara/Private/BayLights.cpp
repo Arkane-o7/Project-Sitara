@@ -2,6 +2,7 @@
 #include "Components/SpotLightComponent.h"
 #include "Dom/JsonObject.h"
 #include "GameFramework/Actor.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "sitara/hall.h"
 
 namespace {
@@ -46,4 +47,44 @@ double ASitaraMode::LightBay(const FVector& Eye,const FVector& Pad) {
     if (Fade<=0.) return 0.;
     const double Gate=AtYard()?State->GetObjectField(TEXT("yard"))->GetNumberField(TEXT("gate")):0.;
     return si_hall_cover(P.Y,P.X,P.Z,Gate);
+}
+
+
+// First Pad work standards. A single light represents each bank. The
+// fixture glass uses the same daylight fade even when the beam is culled.
+void ASitaraMode::BuildStandards() {
+    for (int I=0;I<3;++I) {
+        auto* Lamp=NewObject<USpotLightComponent>(Display);
+        Lamp->SetMobility(EComponentMobility::Movable);
+        Lamp->SetIntensityUnits(ELightUnits::Candelas);
+        Lamp->SetOuterConeAngle(19.f);
+        Lamp->SetInnerConeAngle(11.21f);
+        Lamp->SetAttenuationRadius(18000.f);
+        Lamp->SetLightColor(FLinearColor(1.f,.644f,.287f));
+        Lamp->SetSourceRadius(38.f);
+        Lamp->SetCastShadows(!bLow && I==2);
+        Lamp->SetVisibility(false);
+        Lamp->RegisterComponent();
+        StandardLights.Add(Lamp);
+    }
+}
+
+void ASitaraMode::LightStandards(const FVector& Pad,const FQuat& Rail,double Range,double SiteSun) {
+    if (!StandardGlass || StandardLights.Num()!=3) return;
+    const double Power=1.-FMath::SmoothStep(-.105,.035,SiteSun);
+    const double Fade=(bShowRig || InStudy() || Globe || Title)?0.:
+                       Power*(1.-FMath::SmoothStep(640.,1050.,Range));
+    StandardGlass->SetVectorParameterValue(TEXT("LampRadiance"),StandardRadiance*float(Power));
+    const FVector Base=Pivots.FindChecked(TEXT("FLP.Light"));
+    const FVector Target=Sockets.FindChecked(TEXT("FLP.Light.Aim"));
+    const double Source[]={11700.,10400.,26700.};
+    for (int I=0;I<3;++I) {
+        auto* Lamp=StandardLights[I].Get();
+        Lamp->SetVisibility(Fade>0.);
+        if (Fade<=0.) continue;
+        const FVector Point=Sockets.FindChecked(FString::Printf(TEXT("FLP.Light.Bank%d"),I+1));
+        Lamp->SetWorldLocationAndRotation(Pad+Rail.RotateVector(Base+Point),
+                                          Rail.RotateVector(Target-Point).Rotation());
+        Lamp->SetIntensity(float(Source[I]*Fade));
+    }
 }

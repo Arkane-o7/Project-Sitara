@@ -169,6 +169,8 @@ def save(output):
     records.update(mobile_views())
     from first_support import support_views
     records.update(support_views())
+    from first_lights import night_views
+    records.update(night_views())
     output.write_text(json.dumps(records,indent=2)+'\n')
 
 

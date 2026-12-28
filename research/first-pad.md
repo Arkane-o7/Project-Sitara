@@ -177,3 +177,21 @@ In [first_support.py](../tools/first_support.py), estimate both pinholes, includ
 | Parked front from rocket | 156.538 | 156.50 |
 
 The last measurement is to the shutter plane. It is distinct from the estimated 200 m spur allowance. The original 80 m F22 park hypothesis and 12 × 12 × 10 m pedestal are inconsistent with the joint projection. Hold the older 19.1 m gauge fixed pending a measured track plan. The third photo still misses a rail by up to 7.47 px and the guessed deck centre by 8.6 px. These are perspective estimates. Neither these values nor the 7.8 × 54 m opening, 5.64 m floor depth, ramp profile, internal braces, steps, pipe bends, restraints, platform levels and paint are engineering measurements. Keep the launch-end audit open.
+
+## Short lighting standards
+
+These are separate from the three taller lightning protection towers. Use `python3 -Werror tools/first_lights.py` for the fit and `tools/first_frame.py` for the review cameras. The assets use original lattice, panel, reflector and lens geometry. No photograph is a texture. The search for dimensioned mast drawings, manufacturer schedules, calibrated nighttime film and reusable models did not establish fixture type, precise beam distribution or actual switching logic.
+
+The two originals in [F09](https://www.isro.gov.in/PSLVC56_gallery.html) have camera dates of 27 July 2023 at 01:54:33 and 01:44:00. No time zone assumed. The exposure fields agree at ISO 800, f/5.6, 1/80 s. Retain the uncropped 5472 × 3078 [DJI_0025](https://www.isro.gov.in/media_isro/image/index/PSLVC56/DJI_0025.jpg) at 723 px wide for N25. For N04 scale the 4600 × 2988 [DJI_0004](https://www.isro.gov.in/media_isro/image/index/PSLVC56/DJI_0004.jpg) to 1150 wide, remove 248 px left, 249 above and measure at 85%. These image coordinates appear in the solver. Use the camera flight displacement as a soft constraint. Relative altitudes 24.8 and 116.3 m, gimbal headings −47.70° and −163.50°, pitches 0° and −19.3° and a nominal calibrated focal length of 3666.67 px guide the initial poses. Project the WGS84 positions into UTM 44N, subtract the A08 origin, First Pad anchor and rail station and rotate into the local along/across frame. The resulting initial offsets are (−69.27, 5.40) and (180.68, −189.77) m. The joint fit needed a common (−14.62, −9.34) m horizontal adjustment. The source of this bias remains open. Keep the rest of the island fixed.
+
+The same two lit structures in both photographs gave an implausible fit, missing by up to 82 px. F09 P10 and F11/6 each show three short structures, about 34–37 m tall. Their independent back-projected feet disagree by up to about 24 m. Treat the two pairs as 1 and 2 in N25 and 1 and 3 in N04. Use the [F25 vehicle height](https://www.isro.gov.in/media_isro/pdf/Missions/PSLVC56/PSLV_C56_Mission_Brochure.pdf#page=5) of 44.4 m and the estimated launch deck to constrain the scene scale. The interpretation fits the visible luminous ends within 4.51 px. It does not establish which circuits were operating.
+
+| Standard | Fitted along, across in m | Model in m |
+| --- | --- | --- |
+| 1 | 27.35, 94.12 | 27.5, 94 |
+| 2 | 48.86, −65.27 | 49, −65.5 |
+| 3 | −91.66, −23.22 | −91.5, −23 |
+
+The fitted luminous span is 20.82–33.68 m. The authored heads reach about 35.1 m. After export both detail tiers miss the N25 light edges by up to 7.23 px. Check the second standard against [F20/19](https://www.isro.gov.in/ISRO_EN/Mission_PSLVC61_EOS_09_Gallery.html) at 708 × 464 with [F26](https://www.isro.gov.in/media_isro/pdf/PSLVC61/PSLV_C61_EOS_09_Brochure.pdf#page=2) providing the separate 44.5 m scale. The measured top is (560, 231) and the model projects to (553.36, 224.94). The 8.99 px residual is large relative to a roughly 132 px structure. Keep the locations, height, lamp arrangement and apparent brightness provisional. Further comparison needs an independent close view including the feet.
+
+Use [the paired game exposures](../documentation/m3-first.md#night-work-at-first-pad) to check the light balance. The aim point, work-light strengths, dusk transition, distance cutoff and spill are visual estimates. The game shows the unloaded launch end at the rehearsal's Sun angle. The reference pictures show rockets, different mission dates and a darker sky. Compare fixed windows and geometry without treating JPEG values as lux.

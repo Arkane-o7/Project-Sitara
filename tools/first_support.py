@@ -56,7 +56,7 @@ OTHER=Observation('U24',(489,734),(-117,31,22,-11,2,0,1470),{
 def stations(frame,proportions):
     depth,width,h,apron,tower,span,thick,park=proportions
     d,w=depth/2,width/2
-    p={'tip':(0,0,h+(.1 if frame is C59 else 0)+44.4),'ring':(0,0,h),
+    p={'tip':(0,0,h+(.1 if frame is C59 or frame.name=='N19' else 0)+44.4),'ring':(0,0,h),
        'rail':(tower,0,52.),'ridge':(park,0,76.25)}
     for i,(x,y,label) in enumerate([(-1,1,'D'),(-1,-1,'A'),(1,-1,'C'),(1,1,'E')]):
         p[label]=(x*d,y*w,h)

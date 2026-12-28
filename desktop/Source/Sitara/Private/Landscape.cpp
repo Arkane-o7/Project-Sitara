@@ -253,6 +253,7 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
         return SitePivot?FVector::Distance(Eye,Pad+ServiceRail.RotateVector(*SitePivot)+FVector(0,0,Up))*.01:1.e6;
     };
     const double MobileRange=ToFacility(TEXT("FLP.MST"),3800.);
+    LightStandards(Pad,ServiceRail,MobileRange,Sun.Z);
     if (bLow) {
         const float ShadowRange=FMath::Min(MobileRange,ToFacility(TEXT("FLP.PIF"),3300.))<170.?19200.f:11500.f;
         auto* Emitter=CastChecked<UDirectionalLightComponent>(Illumination[0]->GetLightComponent());
@@ -286,7 +287,11 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
         if (!bRailLit) RailBias=Meter.AutoExposureBias;
         const double EV=FMath::Log2(FMath::Max(1.,SkyStrength/Reflected));
         Meter.bOverride_AutoExposureBias=Track>0.;
-        Meter.AutoExposureBias=RailBias-float(Track*(1.-Interior)*Day*EV);
+        // Retain the metered night exposure under the First Pad work
+        // lamps. The hall and Second Pad use their own exposure paths.
+        const double Night=AtYard()?0.:1.-FMath::SmoothStep(-.105,.035,Sun.Z);
+        const double Correction=FMath::Lerp(Day*EV,1.16,Night);
+        Meter.AutoExposureBias=RailBias-float(Track*(1.-Interior)*Correction);
         const float Energy=float(Track*FMath::Lerp(SkyStrength,Reflected,Interior));
         const auto Upper=FLinearColor::FromSRGBColor(FColor(188,217,255));
         const auto Lower=FLinearColor::FromSRGBColor(FColor(122,103,92));
@@ -343,12 +348,16 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
 
 namespace {
 constexpr const TCHAR* FirstStations[]={TEXT("P9"),TEXT("P10"),TEXT("C60"),TEXT("M2"),TEXT("M1"),TEXT("M14"),
-    TEXT("U38"),TEXT("U23"),TEXT("U24")};
-static_assert(UE_ARRAY_COUNT(FirstStations)==ASitaraMode::VisitCount+2);
+    TEXT("U38"),TEXT("U23"),TEXT("U24"),TEXT("N25"),TEXT("N19"),TEXT("U38")};
+static_assert(UE_ARRAY_COUNT(FirstStations)==ASitaraMode::VisitCount+5);
 }
 
 bool ASitaraMode::HasFirstLenses() const
 {
+    if (!Pivots.Contains(TEXT("FLP.Light")) || !StandardGlass ||
+        !Sockets.Contains(TEXT("FLP.Light.Aim"))) return false;
+    for (int I=1;I<=3;++I)
+        if (!Sockets.Contains(FString::Printf(TEXT("FLP.Light.Bank%d"),I))) return false;
     if (!Pivots.Contains(TEXT("FLP.Rail")) || !Sockets.Contains(TEXT("FLP.MST.Park")) ||
         !Pivots.Contains(TEXT("FLP.Fixed")) || !Pivots.Contains(TEXT("FLP.Mobile")) ||
         !Pivots.Contains(TEXT("FLP.Trench"))) return false;

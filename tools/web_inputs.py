@@ -74,11 +74,14 @@ def check_models(folder, stamps):
     parts = {p['id'] for p in assembly['parts']}
     required = MOVING | {"ARM", "GATE", "LIFT", "CARRIER", "MOUNT", "T0", "VAB", "SVAB"}
     required.update({'FLP.PIF', 'FLP.Rail', 'FLP.Mast1', 'FLP.Mast2', 'FLP.Mast3', 'FLP.Wires',
-                     'FLP.MST', 'FLP.Spur', 'FLP.Fixed', 'FLP.Mobile', 'FLP.Trench'})
+                     'FLP.MST', 'FLP.Spur', 'FLP.Fixed', 'FLP.Mobile', 'FLP.Trench', 'FLP.Light'})
     tower=next((part for part in assembly["parts"] if part['id']=='FLP.MST'),None)
     require(tower and 'Park' in tower['sockets'], 'Missing parked tower station')
+    lights=next((part for part in assembly['parts'] if part['id']=='FLP.Light'),None)
+    require(lights and {'Aim','Bank1','Bank2','Bank3'}<=lights['sockets'].keys(),
+            'Missing First Pad work-light sockets')
     first = next((part for part in assembly["parts"] if part['id']=='FLP.Rail'), None)
-    require(first and all(prefix+mark in first['sockets'] for prefix in ('P9','P10','C60','M2','M1','M14','U38','U23','U24')
+    require(first and all(prefix+mark in first['sockets'] for prefix in ('P9','P10','C60','M2','M1','M14','U38','U23','U24','N25','N19')
                           for mark in ('Eye','Look','Up','Edge')), 'Refresh the First Pad cameras')
     required.update(f'FLP.D{k}{side}' for k in range(1, 9) for side in 'LR')
     missing = required - parts

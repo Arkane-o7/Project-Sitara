@@ -200,3 +200,38 @@ python3 tools/desktop.py --mute --offscreen --ground-test --low --size 1024x576
 ```
 
 On 28 December the previous five-stop client looped early in `flpv-red-first-visit.log`. After the change, `artifacts/verify/flpv1-first-visit` covers 1280 × 720 WebGPU, 1024 × 576 WebGL 2, two narrow touch sizes and landscape touch. Seven stations, frozen-state event equality, camera drag and pinch, 166.3 m actual model displacement, loop, exit and boarding lock pass. Direct touch selection and controller/keyboard routes were exercised in headless Chrome. The two Mac runs each logged 111 observations, 74 camera poses, 2,616 component transforms and returned to Second Pad. Check `flpv1-ground` and `flpv1-ground-low-1024x576`, particularly frames 98–101. The latter two runs reach the site after the preparation sequence in daylight. The direct browser start is predawn, exposing a dark launch-end apron. Test predawn explicitly on both. `flpv2-*.log` covers package inputs, type check, terrain, survey and both core commands. Controller events, display sizes and low graphics are software tests on one Mac.
+
+## Night work at First Pad
+
+In a current development game choose **Begin mission**, then **F** six times or **Camera → Trench** before boarding. Try **Home** after looking around and **C** to return. The real mission stays on the Second Pad. The [F09 and F20 study](../research/first-pad.md#short-lighting-standards) locates three additional short light towers and records the daylight error.
+
+1. Repeat the exposed launch end data build above, including the terrain, both trench and stand tiers and the new camera file. Include `python3 -Werror tools/first_lights.py`, then rebuild the pad through `blender/assembly.py`. Both clients read the same four sockets.
+2. Run the commands below, using the first two inputs from the same export. Repeat the seven-stop checks above. Keep the Mac builds sequential and muted.
+3. Inspect game frames 28 (C56 pose N25, predawn), 29 (C61 pose N19, day), 30 (U38 at night), plus the player's Trench view. The fixed images use the simulation clock, not sky overrides. The 23 m aim, 19° half cone and nominal 11,700 / 10,400 / 26,700 scene strengths are estimates. The Sun at Sriharikota controls emission and the lights fade out between 640 and 1050 m camera range. High shadows one beam. Low omits those shadows.
+
+```sh
+python3 -Werror tools/first_frame.py --output build/first-cameras.json
+cmp build/first-cameras.json assets/earth/first-cameras.json
+python3 -Werror tests/first_lamping.py build/assets build/first-cameras.json
+python3 -Werror tests/first_bed.py build/web-data --mesh --trees
+python3 -Werror tests/first_cut.py build/web-data
+(cd web && BASE=http://127.0.0.1:4185 ART=../artifacts/verify/flpl7-web node --experimental-strip-types test/survey.mjs)
+python3 tests/first_exposure.py artifacts/verify/flpl7-web/gpu artifacts/verify/flpl7-web/gl
+python3 tools/desktop.py --mute --offscreen --survey
+python3 tools/desktop.py --mute --offscreen --survey --low
+```
+
+28 December 2026 UTC, Apple silicon. Median displayed sRGB triplets in N25, ordered red / green / blue. Windows at 723 × 407 start at (379,318), (379,360), (682,295) and measure 55 × 17, 70 × 26, 40 × 32 px. The photo is a comparison of local contrast, with a different sky and a rocket on deck.
+
+| Image | Pedestal | Apron | Outer area |
+| --- | --- | --- | --- |
+| F09/25 | 189 / 164 / 127 | 120 / 95 / 65 | 53 / 51 / 41 |
+| Browser before beams | 61 / 70 / 88 | 83 / 93 / 100 | — |
+| Mac before beams | 106 / 118 / 139 | 138 / 148 / 154 | — |
+| Mac before final metering | 217 / 206 / 190 | 160 / 160 / 159 | — |
+| Browser WebGPU and WebGL 2 | 192 / 164 / 135 | 119 / 113 / 107 | 3 / 15 / 27 |
+| Mac High and Low | 179 / 161 / 137 | 104 / 104 / 103 | 0 / 0 / 0 |
+
+The pedestal now reads brighter than the slab. The slab lacks warmth, the perimeter lacks artificial spill and the Mac clips it to black. Background structures and haze are missing. Keep these differences open. The daylight head has zero to seven very bright samples, under the 25 limit. In the Mac metering change from pass 5 to 7 the two First Pad night views changed by about 17–18 RGB levels on average. Day view 29, frames 0–5 and 16–27 showed mean channel changes of at most 0.002 levels in either preset.
+
+Local proof in `artifacts/verify` includes `flpl-red*.log` (old grade off by 321 mm and three overlapping stands), `flpl1-red-array.log` (missing mesh), `flpl1-positions.log`, `flpl1-forest.log` and `flpl7-*.log`. After grading, 18,005 surface checks per tier passed with no tree conflicts and 0.111 mm maximum tier difference. `flpl1-web/gpu`, `flpl5-survey` and `flpl7-{web,survey,survey-low}` retain the comparison frames. See `flpl7-night.jpg`, `flpl7-day.jpg`, `flpl7-control.log` and `flpl7-visit.jpg`. `flpl8-*.log` covers the kit, quiet guard, packaging inputs, TypeScript, camera, numeric cross-check, controller, ingress, track, seven stops in five layouts and both 111-observation Mac ground checks including manual saves. Reclaimed 441,851,115 bytes of obsolete intermediate Blender exports in build (flpa1–3, flpb1/2/4, flpm1, flpu1/2 and flpl1) after verifying flpl7 against the staged replacement. Retained the sources, logs, earlier review images and playable packages.
