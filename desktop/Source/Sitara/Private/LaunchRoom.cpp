@@ -1,0 +1,192 @@
+#include "LaunchRoom.h"
+#include "SitaraMode.h"
+#include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Components/SceneCaptureComponent2D.h"
+#include "Dom/JsonObject.h"
+#include "Engine/CanvasRenderTarget2D.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "InputCoreTypes.h"
+#include "Materials/MaterialInterface.h"
+#include "ProceduralMeshComponent.h"
+#include "sitara/api.h"
+
+bool FSitaraRoom::Assemble(ASitaraMode& Owner,bool Low,UCanvasRenderTarget2D* Atlas) {
+    bLow=Low;
+    auto* Finish=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SitaraGenerated/M_Gallery.M_Gallery"));
+    auto* Readout=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SitaraGenerated/M_Readout.M_Readout"));
+    auto* Floor=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SitaraGenerated/M_Rigging.M_Rigging"));
+    if (!Finish || !Readout || !Floor || !Read(Finish)) return false;
+    Finish->EnsureIsComplete();
+    Readout->EnsureIsComplete();
+    Floor->EnsureIsComplete();
+
+    // A separate local set, outside the flight scene. This origin cannot be
+    // used for navigation, tracing the site, propagation or sound delay.
+    Stage=Owner.GetWorld()->SpawnActor<AActor>();
+    if (!Stage) return false;
+    auto* Origin=NewObject<USceneComponent>(Stage);
+    Stage->SetRootComponent(Origin);
+    Origin->RegisterComponent();
+    Stage->SetActorLocation(FVector(111300.,-29300.,-312000.));
+    Stage->SetActorHiddenInGame(true);
+    Place();
+    Contact(Floor);
+
+    auto* Target=NewObject<UTextureRenderTarget2D>(Stage);
+    Target->ClearColor=FLinearColor::Black;
+    Target->InitCustomFormat(bLow?320:640,bLow?240:480,PF_FloatRGBA,true);
+    Target->UpdateResourceImmediate(true);
+    Lens=NewObject<USceneCaptureComponent2D>(&Owner);
+    Lens->TextureTarget=Target;
+    Lens->CaptureSource=SCS_SceneColorHDR;
+    Lens->bCaptureEveryFrame=false;
+    Lens->bCaptureOnMovement=false;
+    Lens->HiddenActors.Add(Stage);
+    Lens->RegisterComponent();
+    Displays(Readout,Atlas,Target);
+    UE_LOG(LogTemp,Display,TEXT("SITARA room desks=%d chairs=%d operators=%d tracker=%dx%d"),
+        Desks.Num(),Chairs.Num(),Heads[0].Seats.Num()+Heads[1].Seats.Num()+Heads[2].Seats.Num(),
+        Target->SizeX,Target->SizeY);
+    return true;
+}
+
+void FSitaraRoom::Show(bool On) {
+    if (bVisible==On) return;
+    bVisible=On;
+    Stage->SetActorHiddenInGame(!On);
+    NextFeed=NextPose=-1;
+    Signature.Reset();
+}
+
+void FSitaraRoom::Focus(int32 View) {
+    Seat=View;
+    Pan=Elevation=0.;
+    Zoom=1.;
+    Gallery->SetVisibility(Seat!=6);
+}
+
+bool ASitaraMode::OpenRoom() {
+    if (!Room) {
+        const double Start=FPlatformTime::Seconds();
+        RoomAtlas=UCanvasRenderTarget2D::CreateCanvasRenderTarget2D(this,UCanvasRenderTarget2D::StaticClass(),
+            bLow?960:1536,bLow?540:864);
+        auto Staging=MakeShared<FSitaraRoom>();
+        if (!RoomAtlas || !Staging->Assemble(*this,bLow,RoomAtlas)) {
+            Feedback=TEXT("Missing control room. Rebuild the desktop data and materials.");
+            RoomAtlas=nullptr;
+            return false;
+        }
+        Room=Staging;
+        RoomAtlas->ClearColor=FLinearColor(.003,.007,.018,1.);
+        RoomAtlas->OnCanvasRenderTargetUpdate.AddDynamic(this,&ASitaraMode::PaintRoom);
+        UE_LOG(LogTemp,Display,TEXT("SITARA room setup ms=%.2f"),1000.*(FPlatformTime::Seconds()-Start));
+    }
+    Room->Focus(0);
+    return true;
+}
+
+bool ASitaraMode::InRoom() const {
+    return bRoom && Room && AtDesk() && !Title && !Globe && !Study;
+}
+
+FString ASitaraMode::RoomLabel() const {
+    const TCHAR* Names[]={TEXT("Gallery"),TEXT("Aisle"),TEXT("Director"),TEXT("Vehicle"),TEXT("Wall"),
+                          TEXT("Front"),TEXT("Reference")};
+    return InRoom()?FString(Names[Room->Seat]):FString();
+}
+
+void ASitaraMode::RoomInput(APlayerController* PC,float Seconds) {
+    const auto Hit=[PC](FKey Key){return PC->WasInputKeyJustPressed(Key);};
+    if (Hit(EKeys::L) || Hit(EKeys::Gamepad_DPad_Right)) Room->Focus((Room->Seat+1)%6);
+    if (Hit(EKeys::J) || Hit(EKeys::Gamepad_DPad_Left)) Room->Focus((Room->Seat+5)%6);
+    if (Hit(EKeys::Home)) Room->Focus(Room->Seat);
+    if (Hit(EKeys::MouseScrollUp) || Hit(EKeys::Equals) || Hit(EKeys::Gamepad_DPad_Up))
+        Room->Zoom=FMath::Min(3.,Room->Zoom*1.12);
+    if (Hit(EKeys::MouseScrollDown) || Hit(EKeys::Hyphen) || Hit(EKeys::Gamepad_DPad_Down))
+        Room->Zoom=FMath::Max(.7,Room->Zoom/1.12);
+    const auto Axis=[&](FKey Down,FKey Up,FKey Stick){
+        const float Analog=PC->GetInputAnalogKeyState(Stick);
+        return Seconds*(52.*(int(PC->IsInputKeyDown(Up))-int(PC->IsInputKeyDown(Down)))+
+            (FMath::Abs(Analog)>.16?67.*Analog:0.))/Room->Zoom;
+    };
+    Room->Pan+=Axis(EKeys::Left,EKeys::Right,EKeys::Gamepad_RightX);
+    Room->Elevation+=Axis(EKeys::Down,EKeys::Up,EKeys::Gamepad_RightY);
+    if (PC->IsInputKeyDown(EKeys::LeftMouseButton)) {
+        float X=0,Y=0;
+        PC->GetInputMouseDelta(X,Y);
+        Room->Pan+=X*.21/Room->Zoom;
+        Room->Elevation-=Y*.21/Room->Zoom;
+    }
+    Room->Elevation=FMath::Clamp(Room->Elevation,-55.,60.);
+}
+
+void FSitaraRoom::Frame(double Aspect,FVector& Eye,FVector& Aim,FVector& Horizon,double& Fov) {
+    FVector Here(-1764.,-18.,448.),There(-540.,0.,199.);
+    double Vertical=53.;
+    if (Seat==1) { Here=FVector(-1371,-442,162);There=FVector(-1130,40,126);Vertical=55.; }
+    if (Seat==2 || Seat==3) {
+        const FVector P=Chairs[Seat==2?65:26];
+        Here=P+FVector(9.9,0,123.8);
+        There=P+FVector(125,Seat==2?-14:14,123);
+        Vertical=64.;
+    }
+    if (Seat==4) { Here=FVector(-860,5,236);There=FVector(0,5,398);Vertical=56.; }
+    if (Seat==5) { Here=FVector(-304,416,179);There=FVector(-1025,-82,124);Vertical=48.; }
+    FQuat Orientation=(There-Here).Rotation().Quaternion()*FRotator(0,Pan,0).Quaternion()*
+        FRotator(Elevation,0,0).Quaternion();
+    double Half=FMath::Tan(FMath::DegreesToRadians(Vertical*.5))*Aspect/Zoom;
+    if (Seat==6) {
+        // Test-only G49 camera. Centre-crop a wider framebuffer for comparison.
+        Here=FVector(-2259.059,-8.982,855.705);
+        Orientation=FRotator(FMath::RadiansToDegrees(-.29286),FMath::RadiansToDegrees(.03389),
+            FMath::RadiansToDegrees(-.02353)).Quaternion();
+        Half=FMath::Max(315.5,210.*Aspect)/283.01506;
+    }
+    Fov=2.*FMath::RadiansToDegrees(FMath::Atan(Half));
+    Eye=Stage->GetActorLocation()+Here;
+    Aim=Eye+Orientation.GetForwardVector()*300.;
+    Horizon=Orientation.GetUpVector();
+}
+
+void ASitaraMode::RoomCamera(FVector& Eye,FVector& Aim,FVector& Horizon,double& Fov) {
+    if (!Room) return;
+    Room->Show(InRoom());
+    if (!Room->bVisible) return;
+    const auto Range=State->GetObjectField(TEXT("range"));
+    const bool Link=Range->GetBoolField(TEXT("contact"));
+    const double Time=State->GetNumberField(TEXT("world"));
+    const int64 Sample=FMath::FloorToInt64(Time*(bLow?5.:10.));
+    if (Room->bLink!=Link) {
+        Room->bLink=Link;
+        Room->Optical->SetVisibility(Link);
+        Room->NoView->SetVisibility(!Link);
+        Room->NextFeed=-1;
+    }
+    if (Link && Sample!=Room->NextFeed) {
+        // Use the same live tracking solution as the flat desk, reframed
+        // for a 4:3 monitor with no caption strip. No second pilot or replay.
+        Room->Lens->SetWorldLocationAndRotation(Eye,FRotationMatrix::MakeFromXZ(Aim-Eye,Horizon).Rotator());
+        Room->Lens->FOVAngle=Fov;
+        Room->Lens->CaptureSceneDeferred();
+        ++Room->Captures;
+        Room->NextFeed=Sample;
+    }
+    Room->Move(Time);
+    const auto Packet=Range->HasTypedField<EJson::Object>(TEXT("packet"))?
+        Range->GetObjectField(TEXT("packet"))->GetStringField(TEXT("tick")):FString(TEXT("-"));
+    const auto Status=FString::Printf(TEXT("%s/%d/%d/%d/%d/%d/%d/%d/%d/%d/%d/%s"),
+        *Packet,int(Time),int(State->GetNumberField(TEXT("sequence"))),int(State->GetNumberField(TEXT("branch"))),
+        int(Range->GetNumberField(TEXT("approved"))),int(Range->GetNumberField(TEXT("answered"))),
+        Range->GetBoolField(TEXT("active")),Range->GetBoolField(TEXT("fresh")),Link,
+        Range->GetBoolField(TEXT("veto")),State->GetBoolField(TEXT("hold")),*State->GetStringField(TEXT("phase")));
+    if (Status!=Room->Signature) {
+        Room->Signature=Status;
+        RoomAtlas->FastUpdateResource();
+    }
+    int W=0,H=0;
+    GetWorld()->GetFirstPlayerController()->GetViewportSize(W,H);
+    Room->Frame(H>0?double(W)/H:16./9.,Eye,Aim,Horizon,Fov);
+}

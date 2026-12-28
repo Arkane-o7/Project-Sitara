@@ -22,6 +22,7 @@ struct FSitaraRun;
 struct FSitaraPlume;
 struct FSitaraFabric;
 struct FSitaraWater;
+struct FSitaraRoom;
 struct FSitaraMap;
 struct FSitaraFiles;
 struct FSitaraReplay;
@@ -73,6 +74,8 @@ public:
     FString SoundCaption;
     bool HasAudio() const;
     bool AtDesk() const;
+    bool InRoom() const;
+    FString RoomLabel() const;
     bool InField() const;
     double FieldHeading() const { return Heading; }
     bool FieldInput(APlayerController* PC,float Seconds);
@@ -152,6 +155,14 @@ private:
     bool LoadPlume();
     void UpdatePlume(const FVector& Eye,const FVector& Pad,const FQuat& Attitude);
     UPROPERTY() TObjectPtr<USitaraSound> Speaker;
+    TSharedPtr<FSitaraRoom> Room;
+    bool bRoom=false,bRoomProof=false;
+    UPROPERTY() TObjectPtr<UCanvasRenderTarget2D> RoomAtlas;
+    bool OpenRoom();
+    void RoomInput(APlayerController* PC,float Seconds);
+    void ExerciseRoom();
+    void RoomCamera(FVector& Eye,FVector& Aim,FVector& Horizon,double& Fov);
+    UFUNCTION() void PaintRoom(UCanvas* Context,int32 Width,int32 Height);
     bool bDeskProof=false;
     int64 DeskFork=-1;
     bool SystemsInput(APlayerController* PC);
@@ -163,7 +174,7 @@ private:
     double WorkPan=0.,WorkPitch=0.,WorkZoom=1.;
     bool bWorkPan=false;
     void ResetWorkView(int32 Index);
-    bool DeskInput(APlayerController* PC);
+    bool DeskInput(APlayerController* PC,float Seconds);
     void ExerciseDesk();
     bool bSoundProof=false;
     void StartAudio();

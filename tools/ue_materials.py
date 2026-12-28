@@ -161,6 +161,40 @@ def studio():
     finish(m)
 
 
+def mission_room():
+    # The interior uses its own diffuse field in local north/east/up axes.
+    # UV pairs carry linear reflectance, the area mask and the finish index.
+    m=graph('M_Gallery',True)
+    settings(m,used_with_instanced_static_meshes=True,two_sided=False)
+    inputs=[('RG',node(m,u.MaterialExpressionTextureCoordinate,-890,-300,coordinate_index=0)),
+            ('BK',node(m,u.MaterialExpressionTextureCoordinate,-890,-90,coordinate_index=1)),
+            ('Facing',node(m,u.MaterialExpressionPixelNormalWS,-890,120)),
+            ('EyeRay',node(m,u.MaterialExpressionCameraVectorWS,-890,330))]
+    code="""float3 base=float3(RG.xy,BK.x);
+if (BK.y>1.5) return base*1.9;
+float alloy=step(0.5,BK.y);
+float3 main=normalize(float3(4.,-2.,10.));
+float3 rear=normalize(float3(-4.,-.18,3.));
+float3 n=normalize(Facing);
+float3 key=float3(1.,.905,.817)*1.28*saturate(dot(main,n));
+float3 back=float3(.716,.791,1.)*.64*saturate(dot(rear,n));
+float3 bounce=lerp(float3(.73,.71,.71),float3(1.,.974,.92),.5+.5*n.z)*1.61;
+float3 rim=lerp(float3(.035,.035,.035),base,.53*alloy);
+float gloss=lerp(9.,33.,alloy);
+float peak=pow(saturate(dot(n,normalize(EyeRay+main))),gloss);
+// Match the photographic floor and ceiling in the fixed filmic pipeline.
+return .435*((key+back+bounce)*base*(1.-.53*alloy)/3.14159265
+    + rim*key*peak*(.18+.35*alloy));"""
+    shade=node(m,u.MaterialExpressionCustom,-405,50,description='Diffuse ceiling, glints and luminaires',
+               code=code,output_type=u.CustomMaterialOutputType.CMOT_FLOAT3,
+               inputs=[settings(u.CustomInput(),input_name=k) for k,_ in inputs])
+    for key,source in inputs:
+        if not edit.connect_material_expressions(source,'',shade,key):
+            raise ValueError('Missing room material input '+key)
+    output(shade,prop.MP_EMISSIVE_COLOR)
+    finish(m)
+
+
 def panel(default):
     m=graph('M_Readout',True)
     face=node(m,u.MaterialExpressionTextureSampleParameter2D,-340,40,
@@ -367,10 +401,14 @@ def planet(day,weather,site,region):
     finish(m)
 
 
-visor()
-descent()
-ocean(image('T_Ripples',True))
-if os.environ.get('SITARA_RECOVERY_ONLY')!='1':
+room_only=os.environ.get('SITARA_ROOM_ONLY')=='1'
+if not room_only:
+    visor()
+    descent()
+    ocean(image('T_Ripples',True))
+if room_only or os.environ.get('SITARA_RECOVERY_ONLY')!='1':
+    mission_room()
+if not room_only and os.environ.get('SITARA_RECOVERY_ONLY')!='1':
     day=image('T_Day')
     site=image('T_SHAR',True)
     weather=image('T_Weather',True)

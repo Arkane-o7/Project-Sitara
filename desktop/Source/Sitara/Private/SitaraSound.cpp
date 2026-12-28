@@ -182,7 +182,7 @@ void ASitaraMode::UpdateAudio(const FVector& Eye,const FVector& Pad) {
         return;
     }
     FMemory::Memcpy(Frame.Levels,Levels,sizeof(Levels));
-    if (bMuted || Study || Globe || bShowRig || GroundRadio) Frame.Levels[SI_BUS_MASTER]=0;
+    if (bMuted || Study || Globe || bShowRig || GroundRadio || InRoom()) Frame.Levels[SI_BUS_MASTER]=0;
     if (Speaker && Speaker->Feed) {
         if (bSoundProof) {
             if (P[SI_E_TIME]<68.) S[SI_S_VENT]=0;

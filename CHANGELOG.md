@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Visit the staffed launch room in Unreal with K then B. The director and vehicle engineer can act on the same mission, including a veto visible to the crew. [Review](documentation/m3-room.md#unreal-room).
+
 - Adjusted the mission room lighting and seated reach. Tested the clocks and screens during a radio outage. [Review](documentation/m3-room.md#diffuse-light-and-seated-fit).
 
 - Added a staffed SHAR room, live optical and telemetry displays and six viewpoints in the browser development build. [Review](documentation/m3-room.md).

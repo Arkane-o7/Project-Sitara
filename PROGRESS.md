@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M3 · Real-time launch room in Unreal
+
+Q03, Q05, Q23, Q30, Q33–36 and Q40. Mac developer player now renders an instanced training hall with 41 occupants and 203 screens and clocks. Two 44-stop desktop runs verified the shared core, receiver loss, reacquisition, cabin hold, release and cameras. The earlier 19-stop desk test passed. Median five-region image error 5.3 on both presets after a failed brightness comparison. See artifacts/ue/offscreen/room and room-low-1024x576, mh3–mh6 in artifacts/verify. Long-range optical resolution, first-entry cost, sound and packaged play remain open. [Verification](documentation/m3-room.md#unreal-room).
+
 ## 2026-12-28 · M3 · Lighting, seated operators and loss of contact
 
 Q03, Q05, Q23, Q30, Q33–36 and Q40. Adjusted the lamp grid, indirect shading, chair and head fit against G49, F28–31. Re-exported and checked both mesh levels, six browser layouts, four timed camera runs and two contact losses. The five sample regions match within 8.9 display levels. Both rescue exports remain byte-identical. hc5 and hc6 evidence is under artifacts/verify. Unreal integration, hand detail and physical hardware checks remain open. [Verification](documentation/m3-room.md#diffuse-light-and-seated-fit).

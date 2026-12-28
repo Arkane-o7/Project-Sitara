@@ -8,7 +8,8 @@ public class Sitara : ModuleRules
     {
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
         PublicDependencyModuleNames.AddRange(new [] { "Core", "CoreUObject", "Engine", "InputCore", "AudioMixer" });
-        PrivateDependencyModuleNames.AddRange(new [] { "Json", "ProceduralMeshComponent", "SlateCore", "Slate", "ApplicationCore", "RenderCore", "Renderer", "RHI" });
+        PrivateDependencyModuleNames.AddRange(new [] { "Json", "ProceduralMeshComponent", "SlateCore", "Slate", "ApplicationCore", "RenderCore", "Renderer", "RHI",
+            "MeshDescription", "StaticMeshDescription", "MeshConversion" });
 
         string Root = Path.GetFullPath(Path.Combine(ModuleDirectory, "..", "..", ".."));
         string Native = Path.Combine(Root, "build", "native");

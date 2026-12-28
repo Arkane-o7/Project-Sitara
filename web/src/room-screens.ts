@@ -116,7 +116,7 @@ export function instruments(){
     cell(6)
     ink('OPTICAL TRACKER',25,61,24,blue)
     ink('NO VIEW',25,149,42,amber)
-    ink('BELOW LOCAL HORIZON',25,233,20)
+    ink('LOCAL LINK UNAVAILABLE',25,233,20)
     banner(7,'EVENT LOG')
     for(const [j,n] of r.notices.slice(0,5).entries()){
       ink((Number(n.tick)/20).toFixed(1),18,82+j*36,16,blue,false,100)

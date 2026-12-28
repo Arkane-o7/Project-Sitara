@@ -61,7 +61,7 @@ def sockets(table,parts):
 Primitive=namedtuple("Primitive", "part surface finish rgba roughness metallic positions normals indices shade emission")
 
 
-def primitives(table,data):
+def primitives(table,data,*,interior=False):
     def read(index):
         a=table['accessors'][index]
         v=table['bufferViews'][a['bufferView']]
@@ -86,14 +86,15 @@ def primitives(table,data):
             material=table['materials'][primitive['material']]
             pbr=material['pbrMetallicRoughness']
             shade=b''
-            # Only matte cloth receives the short-range bake. Leave machined
-            # inserts and glossy eyes on their own hardware material.
-            if 'COLOR_0' in attrs and pbr.get('roughnessFactor',1)>=.62 and pbr.get('metallicFactor',1)<.2:
+            # In the rescue pack only matte cloth receives the bake. The
+            # hall bakes fixture diffusion and local contact on all finishes.
+            matte=pbr.get('roughnessFactor',1)>=.62 and pbr.get('metallicFactor',1)<.2
+            if 'COLOR_0' in attrs and (interior or matte):
                 key=attrs['COLOR_0']
                 channel=table['accessors'][key]
                 if (channel['componentType']!=5123 or not channel.get('normalized')
                         or channel['type']!='VEC4' or channel['count']!=len(positions)):
-                    raise ValueError('Expected normalized RGBA16 garment tint')
+                    raise ValueError('Expected normalized RGBA16 surface tint')
                 shade=bytes(round(r/257) for r,g,b,a in read(key))
             source=material.get('emissiveFactor',[0.]*3)
             scale=material.get('extensions',{}).get('KHR_materials_emissive_strength',{}).get('emissiveStrength',1.)
@@ -152,6 +153,43 @@ def recovery(folder):
         pack(asset,parts,folder)
 
 
+def mission_room(folder):
+    """Batch by prototype, keep sockets at source precision and avoid repeating vertices."""
+    parts={p['id']:p for p in json.loads((source/'hall.json').read_text())['parts']}
+    for name in ('hall-low','hall'):
+        table,data=document(source/(name+'.glb'))
+        anchors=list(sockets(table,parts))
+        mesh={}
+        for p in primitives(table,data,interior=True):
+            kind='MCC.Gallery' if p.surface=='gallery' else p.part
+            vertices,indices=mesh.setdefault(kind,(bytearray(),[]))
+            base=len(vertices)//40
+            finish=2 if max(p.emission)>0 else int(p.metallic>.48)
+            for i,(pos,normal) in enumerate(zip(p.positions,p.normals)):
+                shade=p.shade[i]/255 if p.shade else 1.
+                rgb=[channel*shade for channel in p.rgba[:3]]
+                vertices+=struct.pack('<10f',*vector(pos,100),*vector(normal),*rgb,finish)
+            indices.extend(base+i for i in p.indices)
+        out=bytearray(struct.pack('<4sIII',b'SHRM',1,len(anchors),len(mesh)))
+        def label(key):
+            encoded=key.encode('ascii')
+            if not 0<len(encoded)<=96:raise ValueError(key)
+            out.extend(struct.pack('<H',len(encoded))+encoded)
+        for key,point in anchors:
+            label(key)
+            out+=struct.pack('<3f',*point)
+        for key,(vertices,indices) in mesh.items():
+            label(key)
+            out+=struct.pack('<II',len(vertices)//40,len(indices))+vertices
+            out+=struct.pack('<%dI'%len(indices),*indices)
+        path=folder/(name+'.mcc')
+        temp=path.with_suffix('.tmp')
+        temp.write_bytes(out)
+        temp.replace(path)
+    subprocess.run([sys.executable,'tests/desktop_hall_data.py',str(source),str(folder.resolve())],
+                   cwd=root,check=True)
+
+
 def planet(folder):
     maps=root/"build/ue-maps"
     check_space(maps,extra=150_000_000)
@@ -190,6 +228,7 @@ def main():
     subprocess.run([sys.executable,'tests/launch_boat.py',str(source)],cwd=root,check=True)
     subprocess.run([sys.executable,'tests/well_mesh.py',str(source)],cwd=root,check=True)
     recovery(args.output)
+    mission_room(args.output)
     planet(args.output)
 
 

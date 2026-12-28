@@ -230,6 +230,7 @@ void ASitaraMode::StartPlay()
     bDescentProof=bRescueProof || (!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraDescentTest")));
     bInlandProof=!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraInlandTest"));
     bEscapeProof=bInlandProof || (!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraEscapeTest")));
+    bRoomProof=!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraRoomTest"));
     bGroundProof=!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraGroundTest"));
     bTitleProof=bGroundProof || bEscapeProof || (!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraTitleTest")));
     const bool Testing=bCameraProof || bProbe || bStudyProof || bKeys || bWalkProof || bSurvey || bDeskProof ||
@@ -755,8 +756,9 @@ void ASitaraMode::Present()
         int32 Width=0,HeightPx=0;
         GetWorld()->GetFirstPlayerController()->GetViewportSize(Width,HeightPx);
         const double Wide=FMath::Max(1.,Width*9./(16.*FMath::Max(HeightPx,1)));
-        Aim.Z-=Span*.17;
-        Fov=FMath::Clamp(FMath::RadiansToDegrees(2.*FMath::Atan(Span*2.85*Wide/FVector::Distance(Aim,Eye))),.05,55.);
+        if (!InRoom()) Aim.Z-=Span*.17;
+        const double Factor=InRoom()?1.48:2.85*Wide;
+        Fov=FMath::Clamp(FMath::RadiansToDegrees(2.*FMath::Atan(Span*Factor/FVector::Distance(Aim,Eye))),.05,55.);
         Horizon=FVector::UpVector;
     }
     else if (FirstView()) {
@@ -791,14 +793,16 @@ void ASitaraMode::Present()
             FMath::Atan(FMath::Tan(FMath::DegreesToRadians(Fov*.5))*(W*9./(H*16.))));
     }
     Environment(Eye,Pad,Center,Sun);
-    Camera->GetCameraComponent()->SetFieldOfView(static_cast<float>(Fov));
-    Camera->SetActorLocationAndRotation(Eye,FRotationMatrix::MakeFromXZ(Aim-Eye,Horizon).Rotator());
     UpdatePlume(Eye,Pad,Attitude);
     UpdateFabric(Eye-OffsetCM,Fov);
     UpdateWater(Eye-OffsetCM);
     if (Canopies && Canopies->IsVisible()) Canopies->SetWorldLocation(OffsetCM);
     if (SurfaceOrigin && Ocean && Ocean->IsVisible()) Ocean->AddWorldOffset(OffsetCM);
-    UpdateAudio(Eye,Pad);
+    const FVector Receiver=Eye;
+    RoomCamera(Eye,Aim,Horizon,Fov);
+    Camera->GetCameraComponent()->SetFieldOfView(static_cast<float>(Fov));
+    Camera->SetActorLocationAndRotation(Eye,FRotationMatrix::MakeFromXZ(Aim-Eye,Horizon).Rotator());
+    UpdateAudio(Receiver,Pad);
 }
 
 bool ASitaraMode::CanVisit() const
@@ -818,7 +822,7 @@ void ASitaraMode::Input(float Seconds)
     if (GuideInput(PC)) return;
     if (RadioInput(PC)) return;
     if (MixInput(PC)) return;
-    if (!Replay && !Study && !Globe && !AtYard() && !InField() && DeskInput(PC)) return;
+    if (!Replay && !Study && !Globe && !AtYard() && !InField() && DeskInput(PC,Seconds)) return;
     if (PC->WasInputKeyJustPressed(EKeys::I) || PC->WasInputKeyJustPressed(EKeys::Gamepad_Special_Left)) {
         ToggleStudy();
         if (!Study) {
@@ -934,6 +938,7 @@ void ASitaraMode::Tick(float DeltaSeconds)
         if (auto* Viewport=GetWorld()->GetGameViewport()) Viewport->SetIgnoreInput(true);
         return;
     }
+    if (bRoomProof) { ExerciseRoom(); return; }
     if (bCameraProof) { ExerciseCamera(); return; }
     if (bDescentProof) { ExerciseDescent(); return; }
     if (bGroundProof) { ExerciseGround(); return; }

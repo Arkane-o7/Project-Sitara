@@ -25,7 +25,7 @@ def run(*args, **kwargs):
 
 def recording_suite(args):
     # Use one selection to name the UE flag, fresh snapshots and verifier.
-    counts={"ground":0,"inland":22,"escape":44,"rescue":45,"descent":23,
+    counts={"room":44,"ground":0,"inland":22,"escape":44,"rescue":45,"descent":23,
             "title":91,"files":48,"replay":50}
     enabled=[name for name in counts if getattr(args,name+"_test",False)]
     if len(enabled)>1:
@@ -73,6 +73,7 @@ def main():
     parser.add_argument("--cadence",type=int,choices=(30,60,144),help="fixed input clock in Hz, independent of measured frame time")
     parser.add_argument("--measure",type=int,choices=(1,2,3),help="time a demonstration without requesting screenshots")
     parser.add_argument("--inland-test",action="store_true",help="escape inland, retry at hold and open the saved impact")
+    parser.add_argument("--room-test",action="store_true",help="check the physical launch room and SHAR receiver")
     parser.add_argument("--ground-test",action="store_true",help="exercise assembly, rollout, refilling, replay and boarding")
     parser.add_argument("--escape-test",action="store_true",help="exercise a held pad escape and all three recoveries")
     parser.add_argument("--rescue-test",action="store_true",help="exercise the live boat, tow and well handoff")

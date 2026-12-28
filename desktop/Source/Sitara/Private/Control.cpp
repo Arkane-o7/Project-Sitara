@@ -12,27 +12,14 @@
 #include "Misc/FileHelper.h"
 #include "UnrealClient.h"
 #include "sitara/api.h"
+#include "ControlReadout.h"
+#include "LaunchRoom.h"
 
 namespace {
-using Report=TSharedPtr<FJsonObject>;
-const TCHAR* Stations[]={TEXT("Crew"),TEXT("Vehicle"),TEXT("Interfaces"),TEXT("Weather"),TEXT("Telemetry")};
 const TCHAR* GraphNames[]={TEXT(""),TEXT("Sphere altitude   /   km"),TEXT("Inertial speed   /   m/s"),
     TEXT("Dynamic pressure   /   kPa"),TEXT("Stack mass   /   t"),TEXT("Thrust   /   kN"),
     TEXT("Pad wind   /   m/s"),TEXT("Propellant flow   /   kg/s")};
 const double Factors[]={1,1e-5,.001,.001,.001,.001,.001,.001};
-FString Notice(const Report& E) {
-    FString K=E->GetStringField(TEXT("kind"));
-    if (K.StartsWith(TEXT("station-"))) {
-        const int Mask=int(E->GetNumberField(TEXT("value")));
-        for (int I=0;I<5;I++) if (Mask==(1<<I))
-            return FString(Stations[I])+(K==TEXT("station-go")?TEXT("   GO"):TEXT("   NO GO"));
-    }
-    return K.Replace(TEXT("-"),TEXT(" ")).ToUpper();
-}
-FString ClockText(double Time) {
-    const int S=Time<0?FMath::CeilToInt(-Time):FMath::FloorToInt(Time);
-    return FString::Printf(TEXT("T%s%02d:%02d:%02d"),Time<0?TEXT("-"):TEXT("+"),S/3600,S/60%60,S%60);
-}
 }
 
 bool ASitaraMode::AtYard() const {
@@ -46,11 +33,13 @@ bool ASitaraMode::AtDesk() const {
     return Job==SI_DIRECTOR || Job==SI_ENGINEER;
 }
 
-bool ASitaraMode::DeskInput(APlayerController* PC) {
+bool ASitaraMode::DeskInput(APlayerController* PC,float Seconds) {
     const auto Hit=[PC](FKey Key){return PC->WasInputKeyJustPressed(Key);};
     const auto Station=[this](int Id){
         if (Issue(SI_ROLE,Id)) {
             bShowRig=false;bShowHud=true;bScrubPrompt=false;
+            if (Id==SI_PILOT) bRoom=false;
+            else if (InRoom()) Room->Focus(Id==SI_DIRECTOR?2:3);
             FrozenPlot.Reset();Cursor=0;
         }
     };
@@ -60,9 +49,14 @@ bool ASitaraMode::DeskInput(APlayerController* PC) {
         return true;
     }
     if (!Here) return false;
-    if (Hit(EKeys::Tab) && State->GetObjectField(TEXT("range"))->GetBoolField(TEXT("contact")))
-        bShowHud=!bShowHud;
-    if (!State->GetObjectField(TEXT("range"))->GetBoolField(TEXT("contact"))) bShowHud=true;
+    if (!bScrubPrompt && (Hit(EKeys::B) || Hit(EKeys::Gamepad_RightThumbstick))) {
+        bRoom=!bRoom && OpenRoom();
+        bShowHud=true;
+        return true;
+    }
+    const bool Picture=InRoom() || State->GetObjectField(TEXT("range"))->GetBoolField(TEXT("contact"));
+    if (Hit(EKeys::Tab) && Picture && !bScrubPrompt) bShowHud=!bShowHud;
+    if (!Picture) bShowHud=true;
     if (Hit(EKeys::SpaceBar) || Hit(EKeys::Gamepad_Special_Right))
         Issue(State->GetBoolField(TEXT("paused"))?SI_RESUME:SI_PAUSE);
     if (Hit(EKeys::One)) Issue(SI_RATE,1);
@@ -87,13 +81,14 @@ bool ASitaraMode::DeskInput(APlayerController* PC) {
     if (Hit(EKeys::Gamepad_RightShoulder) || (Director?Hit(EKeys::E):Hit(EKeys::D))) {
         Station(Director?SI_ENGINEER:SI_DIRECTOR);return true;
     }
-    if (Hit(EKeys::Z) || Hit(EKeys::Gamepad_DPad_Up)) {Channel=Channel%7+1;Cursor=0;}
-    if (Hit(EKeys::F) || Hit(EKeys::Gamepad_DPad_Down)) {
+    if (InRoom()) RoomInput(PC,Seconds);
+    if (!InRoom() && (Hit(EKeys::Z) || Hit(EKeys::Gamepad_DPad_Up))) {Channel=Channel%7+1;Cursor=0;}
+    if (!InRoom() && (Hit(EKeys::F) || Hit(EKeys::Gamepad_DPad_Down))) {
         if (FrozenPlot) FrozenPlot.Reset();
         else if (!Ops->GetArrayField(TEXT("plot")).IsEmpty()) FrozenPlot=State;
         Cursor=0;
     }
-    if (FrozenPlot) {
+    if (!InRoom() && FrozenPlot) {
         const auto& Rows=FrozenPlot->GetObjectField(TEXT("range"))->GetArrayField(TEXT("plot"));
         const int Direction=int(Hit(EKeys::Left)||Hit(EKeys::Gamepad_DPad_Left))-
                             int(Hit(EKeys::Right)||Hit(EKeys::Gamepad_DPad_Right));
@@ -110,7 +105,7 @@ bool ASitaraMode::DeskInput(APlayerController* PC) {
             else if (!Count) Issue(SI_COUNT);
         } else if (Count && (Hit(EKeys::S) || Hit(EKeys::Gamepad_FaceButton_Top))) {
             if (!Held) Feedback=TEXT("Hold with H before confirming a scrub");
-            else {bScrubPrompt=true;Feedback.Reset();}
+            else {bScrubPrompt=true;bShowHud=true;Feedback.Reset();}
         }
     } else {
         if (Hit(EKeys::N) || Hit(EKeys::Gamepad_FaceButton_Left)) Issue(SI_VEHICLE_REPORT,0);
@@ -120,6 +115,7 @@ bool ASitaraMode::DeskInput(APlayerController* PC) {
 }
 
 void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
+    using namespace SitaraControl;
     const auto& St=Mode.State;
     const auto Ops=St->GetObjectField(TEXT("range"));
     const auto Packet=Ops->HasTypedField<EJson::Object>(TEXT("packet"))?Ops->GetObjectField(TEXT("packet")):Report();
@@ -154,9 +150,11 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
     const auto Utc=FDateTime::FromUnixTimestamp(int64(St->GetNumberField(TEXT("epoch"))+Time));
     const auto When=ClockText(St->GetNumberField(TEXT("met")));
     Box(0,0,W,126,Base);
-    Box(0,126,A,Bottom-126,Surface);
-    Box(B,126,A,Bottom-126,Surface);
-    Box(0,Bottom,W,H-Bottom,Base);
+    if (!Mode.InRoom()) {
+        Box(0,126,A,Bottom-126,Surface);
+        Box(B,126,A,Bottom-126,Surface);
+        Box(0,Bottom,W,H-Bottom,Base);
+    }
     Box(0,0,5,70,Orange);
     Label(25,12,Mode.PanelName+TEXT("    /    SHAR"),Orange,1.03f);
     Label(25,37,Director?TEXT("Flight director"):TEXT("Vehicle engineer"),Paper,1.32f);
@@ -196,6 +194,19 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
     if (Held && !Ops->HasTypedField<EJson::Null>(TEXT("heldSince")))
         Label(W-25,84,FString::Printf(TEXT("HELD   %.1f s"),Time-.05*FCString::Atod(*Ops->GetStringField(TEXT("heldSince")))),Orange,1.14,true);
     else Label(W-25,84,Director?TEXT("E    Vehicle desk"):TEXT("D    Flight director"),Ice,1.06,true);
+
+    if (Mode.InRoom()) {
+        Box(0,H-69,W,69,Base);
+        Label(24,H-57,Mode.RoomLabel(),Orange,1.12);
+        Label(159,H-56,TEXT("J / L   View     Arrows   Look     + / -   Zoom     Home   Reset     Tab   Clear"),Dim);
+        Label(W-24,H-56,Online?TEXT("OPTICS    LIVE"):TEXT("OPTICS    NO VIEW"),Online?Mint:Orange,1.f,true);
+        Label(24,H-29,TEXT("B   Desk      K   Crew"),Ice);
+        const auto Hint=Director?(Count?Held?TEXT("P   Poll     H   Release     S   Scrub"):TEXT("H   Hold"):
+            TEXT("P   Poll     Enter   Authorize")):Veto?TEXT("R   Review"):TEXT("N   NO GO");
+        if (Ground) Label(272,H-29,Hint,Paper);
+        Label(W-24,H-29,TEXT("1  2  3   Rate     Space   Pause"),Paused?Orange:Paper,1.f,true);
+        return;
+    }
 
     const auto Read=[&](const TCHAR* K){return Packet?Packet->GetNumberField(K):0.;};
     const int Mask=int(Read(TEXT("checks")));
@@ -315,6 +326,7 @@ void ASitaraHUD::DrawDesk(ASitaraMode& Mode) {
     } else if (St->GetObjectField(TEXT("network"))->GetBoolField(TEXT("active"))) {
         Label(294,H-37,TEXT("T    Orbital radio"),Ice,1.01);
     }
+    Label(753,H-37,TEXT("B   Room"),Mint,1.01);
     Label(W-24,H-37,TEXT("1  2  3    Rate       Space    Pause       F7    Audio"),Dim,.98,true);
 }
 

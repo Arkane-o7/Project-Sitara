@@ -1,0 +1,56 @@
+"""Cross-check real UE room widgets, rendered poses and live link transitions."""
+from datetime import datetime,timezone
+from pathlib import Path
+import json
+import math
+import sys
+
+out=Path(sys.argv[2])
+log=(out/'probe.log').read_text(errors='replace')
+assert 'SITARA room complete' in log and ': Error:' not in log
+assert 'SITARA room desks=38 chairs=76 operators=41 tracker=' in log
+shots=[json.loads((out/f'room-{i:02}.json').read_text()) for i in range(44)]
+by={r['label']:r for r in shots}
+assert len(by)==len(shots)
+for row in shots:
+    if not row['room']:continue
+    s=row['state']
+    r=s['range']
+    assert row['sample']==(r['packet']['tick'] if r['packet'] else '-'),row['label']
+    assert row['optical']==r['contact'] and row['lost']!=row['optical']
+    assert row['fresh']==r['fresh']
+    assert row['utc']==datetime.fromtimestamp(int(s['epoch']+s['world']),timezone.utc).strftime('%H:%M:%S')
+    t=abs(math.floor(s['met']))
+    assert row['met']=='T'+('-' if s['met']<0 else '+')+f'{t//3600:02d}:{t//60%60:02d}:{t%60:02d}',row['label']
+    assert row['feed']>0 and row['atlas']>0
+    assert abs(math.hypot(*row['direction'])-1)<1e-5
+
+def state(key):return by[key]['state']
+assert by['gallery']['room']=='Gallery' and by['gallery']['hud'] and not by['clear']['hud']
+assert state('poll')['range']['approved']==30
+assert by['reference']['room']=='Reference'
+assert math.dist(by['reference']['eye'],(-2259.059,-8.982,855.705))<.02
+for name in ('aisle','director','vehicle','wall','front'):
+    assert by[name]['room'].lower()==name and not by[name]['hud']
+assert by['back']['room']=='Wall'
+assert math.dist(by['director']['direction'],by['look']['direction'])>.06
+assert by['zoom']['fov']<by['look']['fov']
+assert by['director']['direction']==by['reset']['direction'] and by['reset']['fov']==by['director']['fov']
+assert not by['chart']['room'] and state('chart')['role']==2
+assert state('belts')['range']['packet']['belts']==7
+assert state('go')['range']['cleared'] and state('count')['phase']=='countdown'
+assert by['engineer']['room']=='Vehicle' and state('engineer')['role']==3
+assert state('veto')['range']['veto'] and state('veto')['hold']
+assert not state('review')['range']['veto'] and state('review')['hold']
+assert by['take']['room']=='Director' and state('repoll')['range']['cleared']
+assert state('pause')['paused'] and state('pause')['tick']==state('repoll')['tick']
+assert by['held']['inSeat'] and not by['held']['room'] and state('held')['hold']
+assert state('release')['releaseTick'] and not state('release')['hold']
+assert state('rising')['range']['packet']['altitude']>state('release')['range']['packet']['altitude']
+assert not by['out']['optical'] and not by['expired']['fresh']
+assert by['out']['sample']==by['expired']['sample'] and not state('expired')['range']['plot']
+assert by['out']['met']!=by['expired']['met'] and by['out']['feed']==by['expired']['feed']
+assert by['reacquire']['feed']>by['expired']['feed'] and by['reacquire']['fresh']
+assert not by['close']['room'] and state('back-seat')['role']==1
+print('44 captures, camera controls, poll, hold, pause, launch, loss and fresh reception',
+      by['out']['sample'],by['reacquire']['sample'])
