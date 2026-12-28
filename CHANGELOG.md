@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The development browser has seven ground duties. Use the Recovery chair to compare a search prediction with delayed observations, launch a boat, haul the capsule aboard and assist the three crew in turn [Review](documentation/m3-room.md#search-checks).
+
 - Run the Communications exchange in Unreal. Keep old digits from blending into live room monitors, show radio ages to hundredths and restore 1, 2 and 3 in the browser flight view. [Review](documentation/m3-room.md#matched-exchange).
 
 - Operate the Communications chair with T and B in the browser after separation. Request a cabin report, change to the crew and see a delayed reply at a different station. Prevent a resize erasing the room on smaller screens. [Review](documentation/m3-room.md#communications-browser-checks).

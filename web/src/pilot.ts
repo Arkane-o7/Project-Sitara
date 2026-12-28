@@ -83,6 +83,13 @@ export type ReturnOption={
   label:string;action:number;value:number;enabled:boolean;confirm:boolean;step:number;min:number;max:number
 }
 export type ReturnMeter={label:string;value:number|null;unit:string;decimals:number}
+export type SearchFix={
+  latitude:number;longitude:number;epoch:string;received:string
+  source:'prediction'|'flash'|'radio'|'direct';uncertainty:number;range:number;bearing:number
+}
+export type SeaOffset={east:number;north:number}
+export type SearchPlot={step:number;boatToFix:number|null;held:boolean;fix:SeaOffset|null;target:SeaOffset|null;boat:SeaOffset|null}
+export type SeaWatch={tick:string;latitude:number;longitude:number;level:number;vertical:number}
 export type RecoveryView={
   poses:{id:string;r:V3;q:Quat}[]
   collarZ:number
@@ -95,8 +102,9 @@ type Chute=Partial<RigNode>&{index:number;anchor?:V3;fill:number;released:string
 export interface Snapshot extends Rigid {
   rig:{start:string|null;pilots:string|null;cover:RigNode|null;canopies:Chute[]}
   terrain:{surface:'land'|'ocean';nearShore:boolean;level:number;height:number}|null
-  recovery:{ship:{up:V3};well:{start:string|null;depth:number;width:number;height:number;length:number;gate:number};tow:{fill:number}
-    boat:{motion:{up:V3;heading:V3;speed:number;surge:number;trimDeg:number;heave:number}|null};view:RecoveryView|null}|null
+  recovery:{available:boolean;approach:SeaWatch|null;best:SearchFix|null;plot:SearchPlot|null
+    egress:{active:number;received:number}|null;ship:{up:V3;assigned:boolean};well:{start:string|null;depth:number;width:number;height:number;length:number;gate:number};tow:{fill:number}
+    boat:{order:string;ready:boolean;motion:{up:V3;heading:V3;speed:number;surge:number;trimDeg:number;heave:number}|null};view:RecoveryView|null}|null
   sea:{touch:string|null;solved:boolean;swell:number;strike:{world:number;normal:number}|null
     water:{origin:V3;phase:number;clearance:number;level:number
       floats?:{centre:V3;radius:number;fill:number;stuck:boolean;index:number}[]}|null}

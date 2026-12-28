@@ -330,3 +330,38 @@ Use the [tracking tests](#tracking-on-desktop) for the earlier checks too. For e
 - The [instrument pair](../research/control.md#communications-chair) showed 0.2 s in Unreal and 0.3 s in the browser for five ticks. `co19` rejected the absent exact display value. Both use hundredths of a second now. The updated test repeats radio reception at tick 195535, with identical camera, texture update count and simulation state. Measure the RMS difference in the packet number and age against their settled appearance, relative to the whole old-to-new change. Require a visible signal over 4 luma levels and residual below 5%. `co20` failed at 33.8% on the packet number. See `artifacts/verify/co21-readback.jpg` for the same source state and lens before and after. `co21-monitor.jpg` compares Unreal and browser.
 - The UE 5.9 editor built on Mac. `co21` and `co22` passed 149 captures each, with all earlier duties, feed bounds, Weather contrast and Dynamics grid checks. On High the two changes measured 12.28 and 31.52 luma levels RMS. On Low they were 11.61 and 32.31. Residual was 0.00 in all four measurements. For each preset 37 radio states and 1,314 numbers matched between UE and Chrome, along with 28 Dynamics states and 8,843 numbers. Maximum numeric difference was zero. The age strings and receiver fields matched. For graphics evidence use `artifacts/ue/offscreen/room-1312x738/co21` and `artifacts/ue/offscreen/room-low-1120x630/co22`, frames 118, 120, 133–135, 139, 142 and 143, and `artifacts/verify/co21-communications` and `co22-communications`.
 - Keyboard remapping and live replay passed in `co18`. The final browser checks in `co22` passed six layouts including the flight rate keys on keyboard, quiet hours, input pack, TypeScript and kit checks. Both live presets averaged 60.0 fps with 16.70 ms p95 over 240 intervals. No Windows, physical device, packaged parity, headset or low-end hardware result is inferred from the Mac editor and browser here.
+
+## Recovery chair
+
+28 December 2026 UTC. In the [development browser](http://127.0.0.1:4185/flight.html) choose **Choose phase → Night splashdown → Start here**. Press **N**, select **Recovery team** and choose **Control room** or press **B**. The other ground desks can hand over with **Y** when eligible. Use **Q** or the order list, then **Enter** or **Apply**. **B** opens the extended desk for heading and speed. **K** hands back to the flight crew.
+
+- Wait for the flash and the first received radio position. The left screen gives the report epoch, local search radius and surface range from the ship. Forecasts have a landing tick and no observational age. An overdue report turns amber. The right screen samples the waves at the approach to the ship and counts people transferred.
+- Press **A** or select **Search plot**. North is up. The white square is the ship, the cross the best available estimate, the blue ring the boat. The plotted radius uses the stated scale. Choose **Go to fixed point** to leave a diamond at the original assignment as later reports shift the cross. **Follow updates** hands steering back to the boat. The numeric range is from the boat to the reported fix. All symbols can occupy the same point.
+- Wait for launch clearance, follow the reports, send the swimmer and begin towing. Transfer to the ship, haul in, latch the fixture and close the gate. Drain, equalize and open the hatch. Assist each person aboard. Open the desk for the mission review.
+- [The sources and estimates](../research/recovery.md#recovery-chair-and-search-plot) distinguish the training instruments from the trial evidence. The new chart draws in the optical picture's vacant texture cell only during the Recovery duty with a surface plot available and no live optical picture. The other two displays use spare cells on the existing texture. Neither resolution tier needs an additional display texture.
+
+### Search checks
+
+From the prepared feature checkout, after both quiet checks, the native and Emscripten build directories and the preview on 4185 are available.
+
+```sh
+for platform in native wasm
+do
+  cmake --build build/$platform -j3
+  ctest --test-dir build/$platform --output-on-failure -j2 -R '^(dynamics|recovery_watch|weather_desk|crew_desk|optical|optical_geometry|control|pilot|plumes|scenario|radio_network)$'
+done
+python3 tests/boat.py --native build/native/pilot --restore
+python3 tests/locator.py --native build/native/pilot --restore
+python3 tools/web_data.py
+cd web
+node_modules/.bin/tsc --noEmit
+for test in recovery-desk recovery-live comms-desk keyboard-route room dynamics
+do
+  node --experimental-strip-types test/$test.mjs
+done
+```
+
+- Local evidence under `artifacts/verify`. Both `rc17-ctest-*` runs passed 11 selected checks. The new test verifies the 185 m approach offset, a finite difference of the surface height, calm water, delayed delivery, held fix, radius, range, retained assignment, sighting and restore. `rc17-desk` and `rc17-locator` passed the earlier navigation, accident, aid failure, rate and restore paths. The first missing-range failure is in `rc15-watch.log`. The new field agrees with the existing boat meter.
+- `rc10` exposed clipping of the rate menu at 320 px. `rc14-comp.jpg` and `rc14-touch.jpg` showed symbols concealing one another. Compare `rc18-comp.jpg` and `rc18-touch.jpg` for the nested shapes and numeric range. `rc18-recovery-desk` passed 66 chair states across six layouts plus close views, from 320 × 568 and 568 × 320 through 1280 × 720. Two runs continued through the three transfers and opened the final log. Four ran a fixed assignment, hold, handover and return to crew. The composited views and the underlying readings were checked separately. `rc18-comms-desk`, `rc18-keyboard-route`, `rc18-room` and `rc18-dynamics` passed.
+- `rc19-recovery-live.log` exposed a 1.42 m gap when comparing a monitor sample with a later core tick. The sea display and chart sample at least once per five ticks, plus relevant events. `rc20-recovery-live/{gpu,gl}-timing.json` includes the unsynchronized snapshot and a separate comparison at exactly the display tick. Both unsynchronized samples were three ticks old (0.15 s). Values matched the same-tick state exactly. The boat closed from 1560.8 m to 1464.6 m on WebGPU at 1920 × 1080 and to 1461.3 m on Low WebGL 2 at 1280 × 720. Both measured 240 intervals at 60.0 fps, median and p95 16.70 ms, in muted headless Chrome on this Mac. Inspect `rc20-plan.jpg`, `rc20-gl.jpg` and the PNGs alongside the timing records. This does not qualify low-end hardware, a physical phone or desktop parity.
+- After adding the keyboard hints, `rc19-types.log`, `rc19-quiet.log`, `rc20-recovery-desk.log` and `rc20-keyboard-route.log` passed, including 59 guarded suites in the quiet-hours inventory, all six layouts, key reassignment, letter lockout and the tap route.

@@ -45,3 +45,25 @@
  #desk #decisions:has(#callSend:not([hidden])){display:flex;min-width:0;gap:5px}
  #desk #callRoute,#desk #callSend{min-width:0;padding-inline:6px;font-size:13px}
 }
+
+#desk #watchOrder,#desk #watchApply{min-height:44px}
+#desk #watchApply:enabled{background:#a2ecdc;color:#0b2430;font-weight:650}
+#desk #watchOrder{min-width:0}
+@media(max-height:500px),(max-width:620px){
+ #desk #decisions:has(#watchOrder:not([hidden])){display:flex;min-width:0;gap:5px}
+ #desk #watchOrder,#desk #watchApply{min-width:0;padding-inline:6px;font-size:13px}
+ #desk #watchApply{flex:0 1 76px}
+ #desk #watchOrder{flex:1}
+}
+
+/* Leave room for the native arrow and the full order even in a single-row
+   landscape toolbar. A select's scrollWidth excludes its displayed text. */
+#desk #watchOrder{flex:1 0 178px;min-width:178px}
+#desk #watchApply{flex:none;min-width:66px}
+@media(max-width:350px){
+ #desk #deskRate{width:73px;max-width:73px;padding-inline:4px}
+ #desk .deskTicks{gap:3px}
+}
+@media(max-width:499px) and (orientation:portrait){
+ #desk #watchOrder{min-width:0;flex:1}
+}

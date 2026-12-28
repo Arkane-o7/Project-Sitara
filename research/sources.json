@@ -2653,5 +2653,14 @@
     "supports": "The local orbital frame uses radial, transverse and normal axes. The normal points along the orbital angular momentum.",
     "limit": "The projection uses the simulated nominal trajectory. Thresholds and drills are original gameplay choices.",
     "reviewed": "2026-12-28"
+  },
+  {
+    "id": "P52",
+    "publisher": "USGS",
+    "title": "Map Projections Used by the USGS, Bulletin 1532, p. 184",
+    "url": "https://pubs.usgs.gov/bul/1532/report.pdf#page=200",
+    "supports": "Distances from the projection centre scale with great-circle distance and directions from it follow true azimuth on the sphere.",
+    "limit": "The game uses a ship-centred sphere. Other point pairs and areas can be distorted. The screen and symbol conventions are illustrative.",
+    "reviewed": "2026-12-28"
   }
 ]

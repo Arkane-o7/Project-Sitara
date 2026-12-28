@@ -173,6 +173,10 @@ struct Flight {
                                    phase==Phase::Extraction || phase==Phase::Descent; }
     bool returning() const { return suspended() || phase==Phase::Deboost || phase==Phase::Return ||
                                      phase==Phase::Approach || phase==Phase::Entry; }
+    bool recoveryAvailable() const {
+        return phase==Phase::Orbit || returning() || separating() || phase==Phase::Afloat ||
+               phase==Phase::Secured || phase==Phase::Deck;
+    }
     bool radioLive() const { return habitat.radioLive() && !entry.blackout; }
     bool canBank() const { return phase==Phase::Entry && steering.mode==Pointing::Shield &&
         habitat.powered && stores[CM]>0 && primary.s.r.length()>data::radius+35000.; }

@@ -440,6 +440,43 @@ void writeSurfaceView(Json& j,const Flight& f) {
     out+='}';
 }
 
+// North-up range plot (USGS Bulletin 1532, p. 184). The only positions
+// are the ship's own, the response boat's, the received location and any
+// separately retained assignment. No flight-body position enters this view.
+void writeSearchPlot(Json& j,const Recovery& r,Tick now,Vec3 origin) {
+    const auto axes=seaAxes(origin);
+    const auto best=r.latest(now);
+    const auto& b=r.boat;
+    const auto& period=data::aid_period;
+    const bool held=(best.source==Source::Radio && now-best.received>=ticks(period[1])) ||
+                    (best.source==Source::Flash && now-best.received>=ticks(period[2])) ||
+                    (best.source==Source::Direct && !b.visible);
+    auto& out=j.out;
+    out+='{';
+    j.put("held",held);
+    double extent=0.;
+    const auto point=[&](const char* key,bool known,Vec3 location,double radius=0.) {
+        j.key(key);
+        if (!known) {out+="null";return;}
+        const auto offset=towards(origin,location)*seaRange(origin,location);
+        const double east=offset.dot(axes.east),north=offset.dot(axes.north);
+        extent=std::max(extent,std::max(std::abs(east),std::abs(north))+radius);
+        out+='{';j.put("east",east);j.put("north",north);out+='}';
+    };
+    point("fix",best.valid(),best.up,best.valid()?best.uncertainty(now):0.);
+    point("boat",b.out(),b.up);
+    j.optional("boatToFix",b.out()&&best.valid(),b.out()&&best.valid()?seaRange(b.up,best.up):0.);
+    point("target",b.order==BoatOrder::Fix && b.assigned.valid(),b.assigned.up);
+    // Four intervals per side. Reframe in 1, 2, 5 steps to keep the
+    // instrument steady while a new observation reduces the search area.
+    double step=1.;
+    for(double unit=1.;4.*step<extent;unit*=10.) {
+        step=4.*unit>=extent?unit:8.*unit>=extent?2.*unit:5.*unit;
+    }
+    j.put("step",step);
+    out+='}';
+}
+
 void writeRecovery(Json& j,const Flight& f) {
     const auto& r=f.rescue;
     const auto& vessel=r.ship;
@@ -457,6 +494,25 @@ void writeRecovery(Json& j,const Flight& f) {
         j.put("latitude",scalar::asin(std::clamp(up.z,-1.,1.))/rad);
         j.put("longitude",scalar::atan2(up.y,up.x)/rad);
     };
+    j.put("available",f.recoveryAvailable());
+    j.key("plot");
+    if(f.sea.touch<0) out+="null";
+    else writeSearchPlot(j,r,now,here);
+    // A virtual wave gauge at the first tow alignment point, outside the
+    // flooded deck. Use Earth-fixed station geometry and the same rotating
+    // surface as the hull calculation. No sample before splashdown.
+    j.key("approach");
+    if(f.sea.touch<0) out+="null";
+    else {
+        const auto point=displace(here,seaAxes(here).north*data::tow_approach[0]);
+        const auto position=Quaternion::about(Z,spin.z*f.world()).apply(point)*data::radius;
+        const auto surface=f.sea.patch.sample(position,f.world());
+        out+='{';location(point);
+        j.tick("tick",now);
+        j.put("level",surface.level);
+        j.put("vertical",surface.water.dot(surface.up));
+        out+='}';
+    }
     j.key("ship");out+='{';
     location(here);j.put("up",here);j.put("goal",vessel.destination);
     j.tick("start",vessel.start);j.tick("stop",vessel.stop);

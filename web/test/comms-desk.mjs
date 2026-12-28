@@ -37,7 +37,7 @@ try{
     const {room,state}=await frame(),n=state.network
     assert.equal(state.role,6)
     assert.equal(room.view,'comms')
-    assert.equal(await page.locator('#job').getAttribute('aria-keyshortcuts'),'D E C W G T')
+    assert.equal(await page.locator('#job').getAttribute('aria-keyshortcuts'),state.recovery.available?'D E C W G T Y':'D E C W G T')
     assert.equal(room.agents,41)
     assert.equal(n.stage,stage)
     assert.equal(room.netStage,stage)

@@ -2,7 +2,7 @@
 // operation. Flight messages and tapes never contain keyboard positions.
 const definitions={
   forward:['w','Forward · preview · raise cut · weather'],
-  left:['a','Step left · prepare · previous part · primary track'],
+  left:['a','Step left · prepare · previous part · primary track · search plot'],
   back:['s','Backward · preview back · scrub request'],
   right:['d','Step right · delegate · next part'],
   reverse:['t','Turn around · orbital radio'],
@@ -10,7 +10,7 @@ const definitions={
   walk:['v','Walk · exterior view · orbit data'],
   cover:['o','Access covers'],
   belt:['b','Restraint · control room'],
-  seat:['q','Seat · trim down · layer · next track or uplink'],
+  seat:['q','Seat · trim down · layer · track, uplink or recovery order'],
   cabin:['x','Cockpit or exterior · section axis'],
   window:['z','Window · channel · acknowledge'],
   hold:['h','Hold or release'],
@@ -21,7 +21,7 @@ const definitions={
   guide:['g','Bridge · attitude · map · filter · dynamics'],
   camera:['c','Cycle cameras · crew systems desk'],
   director:['p','Choose phase · cinematic · poll'],
-  mount:['y','Next mount · confirm scrub'],
+  mount:['y','Next mount · confirm scrub · recovery'],
   table:['j','Recordings · launch table'],
   display:['u','Hide or show display'],
   inspect:['i','Inspect assembly · storm · pitch exercise'],

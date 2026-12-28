@@ -219,8 +219,7 @@ int Live::apply(const Command& c) {
             (c.value>static_cast<double>(SI_OBSERVER) && c.value!=static_cast<double>(SI_COMMS) &&
              c.value!=static_cast<double>(SI_RECOVERY) && c.value!=static_cast<double>(SI_CREW_SYSTEMS) &&
              c.value!=static_cast<double>(SI_WEATHER) && c.value!=static_cast<double>(SI_DYNAMICS))) return SI_INVALID;
-        if (c.value==static_cast<double>(SI_RECOVERY) && (f.phase!=Phase::Orbit &&
-            !f.returning() && !f.separating() && f.phase!=Phase::Afloat && f.phase!=Phase::Secured && f.phase!=Phase::Deck)) return SI_INTERLOCK;
+        if (c.value==static_cast<double>(SI_RECOVERY) && !f.recoveryAvailable()) return SI_INTERLOCK;
         if (c.value==static_cast<double>(SI_COMMS) && !control.network.active) return SI_INTERLOCK;
         if (paused || c.value==role) return SI_INTERLOCK;
         access.heading=-1;

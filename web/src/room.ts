@@ -128,8 +128,8 @@ export async function loadRoom(renderer:T.WebGPURenderer){
   install('Seat',seated.map(d=>pose(d)))
   scene.add(contact(all,seated))
   // Keep playable chairs clear. Pairing and assignment are illustrative.
-  const director=2*32+1,vehicle=2*13,cabin=2*12,weather=2*14,dynamics=2*15,comms=2*16
-  const people=seated.map((_,i)=>i).filter(i=>i!==director&&i!==vehicle&&i!==cabin&&i!==weather&&i!==dynamics&&i!==comms&&
+  const director=2*32+1,vehicle=2*13,cabin=2*12,weather=2*14,dynamics=2*15,comms=2*16,recovery=2*17+1
+  const people=seated.map((_,i)=>i).filter(i=>i!==director&&i!==vehicle&&i!==cabin&&i!==weather&&i!==dynamics&&i!==comms&&i!==recovery&&
     ((i*37+Math.floor(i/2)*13)%11<6))
   const actors=Array.from({length:3},(_,j)=>{
     const batch=people.filter(i=>(i+Math.floor(i/5))%3===j)
@@ -150,9 +150,9 @@ export async function loadRoom(renderer:T.WebGPURenderer){
   for(let i=0;i<8;i++)panel.append(hall['Clock'+i],1.28,.335,8+i%2,0,true)
   all.forEach((d,i)=>{
     const a=(key:string)=>add(d,unitDesk[key])
-    panel.append(a('Left'),.526,.345,i===32?1:i===13?5:i===12?10:i===14?12:i===15?14:i===16?16:[1,5,4,2][i%4])
+    panel.append(a('Left'),.526,.345,i===32?1:i===13?5:i===12?10:i===14?12:i===15?14:i===16?16:i===17?18:[1,5,4,2][i%4])
     tvOn(a('TV'),.526,.345)
-    panel.append(a('Right'),.526,.345,i===12?11:i===14?13:i===15?15:i===16?17:[2,3,7,4,1][i%5])
+    panel.append(a('Right'),.526,.345,i===12?11:i===14?13:i===15?15:i===16?17:i===17?19:[2,3,7,4,1][i%5])
     panel.append(a('TabletL'),.251,.14,8,-.84)
     panel.append(a('TabletR'),.251,.14,9,-.84)
   })
@@ -193,16 +193,21 @@ export async function loadRoom(renderer:T.WebGPURenderer){
       place([-.08982,-22.59059,8.55705],[0,0,3],2*T.MathUtils.radToDeg(Math.atan(210/283.01506)))
       camera.rotation.set(-.29286,-.03389,.02353,'YXZ')
       camera.aspect=631/420
-    }else if(view==='director'||view==='vehicle'||view==='cabin'||view==='weather'||view==='dynamics'||view==='comms'){
-      const id=view==='director'?director:view==='cabin'?cabin:view==='weather'?weather:view==='dynamics'?dynamics:view==='comms'?comms:vehicle
+    }else if(view==='director'||view==='vehicle'||view==='cabin'||view==='weather'||view==='dynamics'||view==='comms'||view==='recovery'||view==='search'){
+      const id=view==='director'?director:view==='cabin'?cabin:view==='weather'?weather:view==='dynamics'?dynamics:view==='comms'?comms:view==='recovery'||view==='search'?recovery:vehicle
       const seat=seated[id]
       const eye=add(seat,[0,.099,1.238])
-      if(camera.aspect<1.16){
+      if(view==='search'){
+        const centre=add(all[Math.floor(id/2)],unitDesk.TV)
+        const distance=Math.hypot(centre[0]-eye[0],centre[1]-eye[1],centre[2]-eye[2])
+        const half=Math.max(.32/camera.aspect,.25)
+        place(eye,centre,T.MathUtils.radToDeg(2*Math.atan(half/distance)))
+      }else if(camera.aspect<1.16){
         // Keep the primary monitor and its packet age together on a phone.
-        const panel=add(all[Math.floor(id/2)],unitDesk.Left)
+        const panel=add(all[Math.floor(id/2)],view==='recovery'?unitDesk.Right:unitDesk.Left)
         const width=2*Math.atan(.318/Math.hypot(panel[0]-eye[0],panel[1]-eye[1])/camera.aspect)
         place(eye,panel,Math.max(62,T.MathUtils.radToDeg(width)))
-      }else place(eye,add(seat,[view==='director'?-.14:.14,1.25,1.23]),64)
+      }else place(eye,add(seat,[id%2?-.14:.14,1.25,1.23]),64)
     }else if(view==='aisle')place([-4.42,-13.71,1.62],[.4,-11.3,1.26],55)
     else if(view==='wall')place([.05,-8.6,2.36],[.05,0,3.98],56)
     else if(view==='front')place([4.16,-3.04,1.79],[-.82,-10.25,1.24],48)

@@ -21,6 +21,7 @@ export function roomPanel(world:World,change:(who:number)=>void,focus:()=>void,
   }
   // Keep the same keycap node so accessibility updates survive entering and
   // leaving the room, including a keyboard change while the gallery is open.
+  const chart=$<HTMLOptionElement>('option[value="search"]',places)
   const keycap=$('#openRoom kbd')
   const toggleLabel=(text:string)=>toggle.replaceChildren(text+' ',keycap)
   function leave(){
@@ -69,7 +70,7 @@ export function roomPanel(world:World,change:(who:number)=>void,focus:()=>void,
     resize()
   }
   function select(name:string){
-    const who=name==='director'?2:name==='vehicle'?3:name==='cabin'?8:name==='weather'?9:name==='dynamics'?10:name==='comms'?6:role
+    const who=name==='director'?2:name==='vehicle'?3:name==='cabin'?8:name==='weather'?9:name==='dynamics'?10:name==='comms'?6:name==='recovery'?7:role
     if(who!==role){
       if(paused){places.value=model?.report().view??'gallery';notice('Resume to change station.');return}
       change(who)
@@ -99,12 +100,17 @@ export function roomPanel(world:World,change:(who:number)=>void,focus:()=>void,
     model?.adjust(0,0,Math.exp(-e.deltaY*.001))
   },{passive:false})
   function seat(id:number){
-    if(visible())place(id===2?'director':id===8?'cabin':id===9?'weather':id===10?'dynamics':id===6?'comms':'vehicle')
+    if(visible())place(id===2?'director':id===8?'cabin':id===9?'weather':id===10?'dynamics':id===6?'comms':id===7?'recovery':'vehicle')
   }
   function sync(f:Snapshot,confirm:boolean){
     paused=f.paused
     $<HTMLOptionElement>('option[value="comms"]',places).disabled=!f.network.active
+    $<HTMLOptionElement>('option[value="recovery"]',places).disabled=!f.recovery?.available&&f.role!==7
+    chart.disabled=f.role!==7||!f.recovery?.plot||f.range.optical.visible
+    $('#roomPan').hidden=!chart.disabled
+    $('#roomSearch').hidden=chart.disabled
     if(f.role!==role)seat(f.role)
+    else if(chart.disabled&&places.value==='search')seat(f.role)
     role=f.role
     toggle.disabled=confirm
     if(confirm)desk.removeAttribute('data-clear')
@@ -119,6 +125,7 @@ export function roomPanel(world:World,change:(who:number)=>void,focus:()=>void,
       return true
     }
     if(k==='home'){recenter();return true}
+    if(k==='a'&&!chart.disabled){place(places.value==='search'?'recovery':'search');return true}
     if(['arrowleft','arrowright','arrowup','arrowdown','+','=','-'].includes(k)){
       model?.adjust(k==='arrowleft'?-6:k==='arrowright'?6:0,k==='arrowup'?5:k==='arrowdown'?-5:0,
                     k==='+'||k==='='?1.1:k==='-'?1/1.1:1)

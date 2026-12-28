@@ -2,6 +2,8 @@ import './control.css'
 import {warnings} from './circuits'
 import {trackUnits,trackChannels,differences,rangeMap,navigationFields,navigationNote,pathNotice} from './dynamics'
 import {contact} from './contact'
+import {recoveryWatch} from './recovery-watch'
+import type {ReturnConsole} from './return-panel'
 import type {OrbitalRadio} from './radio'
 import {roomPanel} from './room-panel'
 import {hint,shortcutList,stationShortcuts} from './keyboard'
@@ -83,7 +85,7 @@ function plot(){
 }
 
 export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:number)=>unknown,
-    stop:()=>void,menu:()=>void,notice:(text:string)=>void,radio:OrbitalRadio,refresh:()=>void){
+    stop:()=>void,menu:()=>void,notice:(text:string)=>void,radio:OrbitalRadio,homeward:ReturnConsole,refresh:()=>void){
   const root=$('#desk'),feed=$('#feed'),hud=$('#hud')
   const canvas=$<HTMLCanvasElement>('canvas'),caption=$('#caption'),announce=$('#announce')
   const span=$<HTMLSelectElement>('#deskRate')
@@ -120,12 +122,22 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
     cams.receiverAspect=root.hasAttribute('data-room')?4/3:feed.clientWidth/Math.max(1,feed.clientHeight)
     world.resize()
   }
+  const watch=recoveryWatch(homeward.issueOrder,focus)
+  const recoveryJob=$<HTMLOptionElement>('option[value="7"]',job)
   const commsJob=$<HTMLOptionElement>('option[value="6"]',job)
   const route=$<HTMLSelectElement>('#callRoute')
   route.onchange=()=>{if(!route.disabled)radio.select(Number(route.value));focus()}
   const room=roomPanel(world,switchRole,focus,resize,notice,()=>{
     if(station===6){radio.returnPanel();refresh()}
+    if(station===7)refresh()
   })
+  async function fromRecovery(){
+    if(!await room.prepare()||!homeward.open()||pilot.state.role!==7)return
+    homeward.close()
+    if(!saved)enter()
+    await room.open('recovery')
+    refresh()
+  }
   async function fromRadio(){
     if(!await room.prepare()||!radio.open()||pilot.state.role!==6)return
     radio.close()
@@ -164,7 +176,13 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
     pane('readiness')
   }
   function sync(f:Snapshot){
-    if(f.yard?.live||f.field||!deskRole(f.role)||f.role===6&&!room.visible()){leave();return false}
+    if(f.role===7&&(!room.visible()||!f.returnDesk)){
+      const wasDesk=!!saved
+      leave()
+      if(wasDesk)homeward.show()
+      return false
+    }
+    if(f.yard?.live||f.field||(!deskRole(f.role)&&f.role!==7)||f.role===6&&!room.visible()){leave();return false}
     if(!saved)enter()
     const changed=station!==f.role
     if(changed){
@@ -179,15 +197,18 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
       if(station===8||station===9)pane('telemetry')
       else pane('readiness')
     }
-    if(commsJob.disabled===f.network.active){
+    const canRecover=!!f.recovery?.available||f.role===7
+    if(commsJob.disabled===f.network.active||recoveryJob.disabled===canRecover){
+      recoveryJob.disabled=!canRecover
       commsJob.disabled=!f.network.active
       stationShortcuts(job)
     }
     if(job.value!==String(station))job.value=String(station)
-    job.disabled=f.paused||confirm
+    job.disabled=f.paused||confirm||f.phase==='recovered'
     room.sync(f,confirm)
+    const recovery=watch.sync(f)
     const comms=station===6?contact(f):null
-    button('deskRadio').hidden=!f.network.active||!!comms
+    button('deskRadio').hidden=!f.network.active||!!comms||!!recovery
     button('deskRadio').setAttribute('aria-haspopup',room.visible()?'false':'dialog')
     route.hidden=!comms
     if(comms){
@@ -216,11 +237,12 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
     write('clockUT',new Date((f.epoch+f.world)*1000).toISOString().slice(11,19)+' UTC')
     write('deskPause',f.paused?'Resume':'Pause')
     if(Number(span.value)!==f.requested)span.value=String(f.requested).replace(/^0\./,'.')
-    write('countState',comms?comms.link:closed?'Scrubbed':held?'Count held':count?'Count running':pad?'Prelaunch':dynamics&&!fix?'Acquiring':fresh?'Tracking':'No carrier')
-    tint($('#countState'),comms?fresh?'green':'amber':denied||veto||closed?'red':held||!fresh||(pad&&!r.cleared)?'amber':'green')
+    write('countState',recovery?recovery.station:comms?comms.link:closed?'Scrubbed':held?'Count held':count?'Count running':pad?'Prelaunch':dynamics&&!fix?'Acquiring':fresh?'Tracking':'No carrier')
+    tint($('#countState'),recovery?recovery.caution?'amber':'green':comms?fresh?'green':'amber':denied||veto||closed?'red':held||!fresh||(pad&&!r.cleared)?'amber':'green')
     write('elapsed',f.paused?'Paused':(held?holdTime+'  ·  ':'')+f.rate+'×')
     write('instruction',confirm?'End this attempt and cancel launch?':
       closed?'Attempt closed by the flight director.':f.paused?'Resume to continue the procedure.':
+      recovery?recovery.hint:
       comms?f.network.stage==='received'&&comms.reply?'Reply via '+comms.reply.receiver+' · '+comms.reply.pressure+' · '+comms.reply.charge:
         comms.guidance:
       dynamics?navigationNote(f):
@@ -321,8 +343,8 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
     if(otherKey)button('toOther').setAttribute('aria-keyshortcuts',otherKey)
     else button('toOther').removeAttribute('aria-keyshortcuts')
     allow('callSend',!!comms,!!comms?.command)
-    allow('toCrew',true,!confirm)
-    allow('toOther',true,!confirm)
+    allow('toCrew',true,!confirm&&f.phase!=='recovered')
+    allow('toOther',true,!confirm&&f.phase!=='recovered')
     allow('poll',dir&&(pad||held),!r.active&&!veto)
     allow('authorize',dir&&pad,clear)
     allow('squall',weather&&ground&&!f.storm,r.canSquall)
@@ -354,7 +376,7 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
       if(k==='k'&&!f.paused){stop();act('field',0);return true}
       return false
     }
-    if(!deskRole(f.role)){
+    if(!deskRole(f.role)&&!(f.role===7&&room.visible())){
       if(k==='k'){switchRole(2);return true}
       return false
     }
@@ -365,10 +387,12 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
       return k==='escape'||k==='y'
     }
     if(room.key(k))return true
+    if(f.role===7&&f.phase==='recovered')return true
     if(k==='k'&&f.role===6){radio.answer();return true}
     if(k==='escape'||k==='k'){switchRole(1);return true}
-    const duty=k==='g'?10:k==='w'?9:k==='c'?8:k==='e'?3:k==='d'?2:0
+    const duty=k==='y'&&f.recovery?.available?7:k==='g'?10:k==='w'?9:k==='c'?8:k==='e'?3:k==='d'?2:0
     if(duty){if(f.role!==duty)switchRole(duty);else room.seat(duty);return true}
+    if(f.role===7&&!['1','2','3'].includes(k)){watch.key(k);return true}
     if(f.role===6){
       if(k==='q'&&!route.disabled){
         radio.select((radio.selection()+1)%3)
@@ -416,5 +440,5 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
   }))button(id).onclick=()=>key(k)
   button('deskMenu').onclick=menu
   button('toOther').onclick=()=>key(station===2?'e':'d')
-  return {sync,key,leave,focus,room,fromRadio,visible:()=>!!saved,parked:()=>saved}
+  return {sync,key,leave,focus,room,fromRadio,fromRecovery,visible:()=>!!saved,parked:()=>saved}
 }

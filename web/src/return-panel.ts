@@ -11,8 +11,9 @@ const field=(key:string,value:string)=>write($('#return'+key),value)
 const same=(a:ReturnOption,b:ReturnOption)=>a.action===b.action&&a.label===b.label&&
   a.min===b.min&&a.max===b.max&&a.step===b.step&&(a.step>0||a.value===b.value)
 
-export function returnConsole(pilot:Pilot,queue:Queue,log:()=>void,review:()=>void,mute:()=>void){
+export function returnConsole(pilot:Pilot,queue:Queue,log:()=>void,review:()=>void,mute:()=>void,toRoom:()=>Promise<void>){
   const panel=$<HTMLDialogElement>('#returnPanel'),open=$('#returnOpen')
+  const room=$('#returnRoom')
   const choices=$('#returnChoices'),adjust=$('#returnAdjust'),message=$('#returnFeedback')
   const speed=$<HTMLSelectElement>('#returnSpeed'),pause=$('#returnPause'),report=$('#returnLog')
   const minus=$('button:first-child',adjust),plus=$('button:last-child',adjust)
@@ -66,6 +67,8 @@ export function returnConsole(pilot:Pilot,queue:Queue,log:()=>void,review:()=>vo
     if(!panel.open)return
     if(!d||!live){close();return}
     const final=d.options.length===0
+    room.hidden=f.role!==7||final
+    write(room,hint('Control room · B'))
     const key=[f.role,...d.options.map(o=>o.action+' '+o.label)].join('|')
     const refocus=key!==group&&(choices.contains(document.activeElement)||adjust.contains(document.activeElement))
     if(key!==group){
@@ -148,6 +151,8 @@ export function returnConsole(pilot:Pilot,queue:Queue,log:()=>void,review:()=>vo
     refresh()
   }
   const freeze=()=>issue(pilot.state.paused?'resume':'pause')
+  const sit=()=>{if(!room.hidden&&!pending)void toRoom()}
+  room.onclick=sit
   open.onclick=show
   $('#returnBack').onclick=close
   report.onclick=()=>{close();log()}
@@ -163,6 +168,7 @@ export function returnConsole(pilot:Pilot,queue:Queue,log:()=>void,review:()=>vo
     const count=pilot.state.returnDesk?.options.length??0
     if(e.repeat&&!k.startsWith('arrow')){e.preventDefault();return}
     if(k==='escape'||k==='n')close()
+    else if(k==='b'&&!room.hidden)sit()
     else if(k==='m')mute()
     else if(k==='f6'){close();log()}
     else if(k==='f8'){close();review()}
@@ -178,5 +184,9 @@ export function returnConsole(pilot:Pilot,queue:Queue,log:()=>void,review:()=>vo
     e.preventDefault()
     e.stopPropagation()
   }
-  return {refresh,show,open:()=>panel.open}
+  return {refresh,show,close,open:()=>panel.open,issueOrder:(order:ReturnOption)=>{
+    const key=dispatchKey(order.action)
+    if(key&&order.enabled&&!order.confirm&&!order.step)issue(key,order.value,order)
+  }}
 }
+export type ReturnConsole=ReturnType<typeof returnConsole>

@@ -50,6 +50,7 @@ body:has(#returnPanel[open]) #hud{visibility:hidden}
 #returnKeys,#returnFeedback{margin:12px 3px 0}
 #returnFeedback{color:#ffcd97}
 #returnFeedback:empty{display:none}
+#returnPanel #returnRoom{width:100%;margin-top:10px;color:var(--lit);border-color:#83d0c087}
 #returnCaption:not(:empty){display:block;width:fit-content;max-width:100%;margin:16px auto 0;
  padding:10px 15px;font-size:14px;text-align:center}
 #returnLog{width:100%}

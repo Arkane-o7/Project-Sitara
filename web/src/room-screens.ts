@@ -1,8 +1,10 @@
 import * as T from 'three/webgpu'
+import {aboard,positionSource} from './recovery-watch'
 import {elapsed,stationName} from './contact'
 import {tracks} from './dynamics'
 import {time,label,stations} from './telemetry'
 import {low} from './platform'
+import {seaChart} from './sea-chart'
 import type {Snapshot} from './pilot'
 
 const white='#e3eeff',blue='#85cffa',ok='#72e8aa',amber='#ffbe63',red='#ff7964'
@@ -21,9 +23,11 @@ export function instruments(){
   let receipt:ReturnType<typeof record>|null=null
   function record(f:Snapshot){
     const r=f.range,p=r.packet
-    const t=r.tracking,n=f.network
+    const t=r.tracking,n=f.network,best=f.recovery?.best,sea=f.recovery?.approach
     const age=(stamp?:string)=>stamp?((Number(f.tick)-Number(stamp))/20).toFixed(2)+' S':'—'
-    return {netAge:age(n.latest?.tick),replyAge:age(n.report?.tick),netStage:n.stage,receiver:n.station,netTick:n.latest?.tick??null,
+    const chart=f.role===7&&!r.optical.visible?f.recovery?.plot??null:null
+    return {chart,fixEpoch:best?.epoch??null,fixSource:best?.source??null,searchRadius:best?.uncertainty??null,
+      approachTick:sea?.tick??null,seaLevel:sea?.level??null,transferred:aboard(f),netAge:age(n.latest?.tick),replyAge:age(n.report?.tick),netStage:n.stage,receiver:n.station,netTick:n.latest?.tick??null,
       replyTick:n.report?.tick??null,replyPa:n.report?.airPa??null,body:t.body,trackTick:t.sample?.tick??null,distance:t.sample?.offset?.distance??null,hold:f.hold,weatherVeto:r.weatherVeto,flashes:p?.flashes??null,wind:p?.wind??null,veto:r.veto,crewVeto:r.crewVeto,airPa:p?.airPa??null,alarms:p?.alarms??null,tick:p?.tick??null,belts:p?.belts??null,link:r.contact,
       stale:!r.fresh,approved:r.approved,checks:p?.checks??null,met:time(f.met),
       utc:new Date((f.epoch+f.world)*1000).toISOString().slice(11,19)}
@@ -45,7 +49,9 @@ export function instruments(){
   function draw(f:Snapshot){
     const r=f.range,p=r.packet, data=record(f)
     const n=f.network
-    const sig=[data.netStage,data.receiver,data.netTick,data.replyTick,n.active,n.fresh,n.missed,n.planned,n.route,data.tick,data.trackTick,data.body,r.tracking.fresh,data.met,data.utc,r.fresh,r.round,r.approved,r.answered,r.active,r.veto,r.crewVeto,r.weatherVeto,r.contact,r.optical.state,f.hold,f.phase,f.sequence,f.run,f.branch,r.notices[0]?.tick].join('/')
+    const rescue=f.recovery,best=rescue?.best,sea=rescue?.approach
+    const sig=[f.role,rescue?.plot?.held,rescue?.plot?.step,r.optical.visible,data.fixEpoch,data.fixSource,data.transferred,rescue?.boat.order,rescue?.boat.ready,rescue?.egress?.active,
+      sea?Math.floor(Number(sea.tick)/5):'-',data.netStage,data.receiver,data.netTick,data.replyTick,n.active,n.fresh,n.missed,n.planned,n.route,data.tick,data.trackTick,data.body,r.tracking.fresh,data.met,data.utc,r.fresh,r.round,r.approved,r.answered,r.active,r.veto,r.crewVeto,r.weatherVeto,r.contact,r.optical.state,f.hold,f.phase,f.sequence,f.run,f.branch,r.notices[0]?.tick].join('/')
     if(sig===key)return
     key=sig
     receipt=data
@@ -123,9 +129,14 @@ export function instruments(){
     row(3,'REPORT',r.veto?'NO GO':'NO VETO',r.veto?red:blue)
     row(4,'STATION','SHAR')
     cell(6)
-    ink('OPTICAL TRACKER',25,61,24,blue)
-    ink('NO VIEW',25,149,42,amber)
-    ink(r.optical.state==='horizon'?'BELOW CAMERA HORIZON':'BELOW RESOLUTION',25,233,20)
+    const chart=data.chart
+    if(chart){
+      seaChart(ctx,rect,ink,chart,best)
+    }else{
+      ink('OPTICAL TRACKER',25,61,24,blue)
+      ink('NO VIEW',25,149,42,amber)
+      ink(r.optical.state==='horizon'?'BELOW CAMERA HORIZON':'BELOW RESOLUTION',25,233,20)
+    }
     banner(7,'EVENT LOG')
     for(const [j,n] of r.notices.slice(0,5).entries()){
       ink((Number(n.tick)/20).toFixed(1),18,82+j*36,16,blue,false,100)
@@ -199,6 +210,31 @@ export function instruments(){
     row(2,'CO2 Pa',amount(packet?.co2Pa))
     row(3,'BATTERY',packet?amount(packet.charge*100)+'%':'—')
     row(4,'DELIVERED',n.active?String(n.completed):'—')
+    // A predicted landing epoch can be in the future. Age always refers
+    // to an observation, never to the prediction's target time.
+    const forecast=best?.source==='prediction'
+    const fixTone=!best||forecast||rescue?.plot?.held?amber:ok
+    const strip=(slot:number,title:string,status:string,footer:string,tone:string)=>{
+      cell(slot)
+      rect(0,0,384,50,'#14365d')
+      rect(0,0,6,50,blue)
+      ink(title,19,34,24)
+      ink(status,365,32,18,tone,true,107)
+      ink(footer,18,271,17,tone)
+    }
+    strip(18,'RECOVERY',positionSource(best,rescue?.plot?.held).toUpperCase(),
+      !best?'NO POSITION REPORT':(forecast?'LANDING TICK  ':'FIX TICK  ')+best.epoch,fixTone)
+    row(0,'LAT deg',amount(best?.latitude,5))
+    row(1,'LON deg',amount(best?.longitude,5))
+    row(2,'RADIUS m',amount(best?.uncertainty),fixTone)
+    row(3,'AGE s',best&&!forecast?amount((Number(f.tick)-Number(best.epoch))/20,2):'—')
+    row(4,'SHIP km',amount(best?best.range/1000:undefined,3))
+    strip(19,'APPROACH',sea?'LOCAL':'STANDBY',sea?'WAVE GAUGE  '+sea.tick:'AWAITING SPLASHDOWN',sea?ok:amber)
+    row(0,'LEVEL m',amount(sea?.level,2))
+    row(1,'RISE m/s',amount(sea?.vertical,2))
+    row(2,'BOAT',rescue?.boat.order.toUpperCase()??'—')
+    row(3,'TRANSFER',rescue?.egress?.active?'ACTIVE':rescue?.well?.start?'WELL DECK':'—')
+    row(4,'ON SHIP',sea?data.transferred+' / 3':'—',data.transferred===3?ok:white)
     for(let i=8;i<10;i++){
       cell(i)
       const clock=i%2===0
