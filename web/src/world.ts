@@ -137,7 +137,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     m.objects.get('ARM')!.rotation.y=f.arm*Math.PI/2
     m.objects.get('UMB')!.rotation.y=-f.umbilical*Math.PI/2
     const enclosure=m.parts.get('FLP.MST')!
-    const retracted=cameras.review?cameras.firstParkedReview:parkedFirst(cameras.mode)
+    const retracted=cameras.review?cameras.firstParkedReview:!!f.field||parkedFirst(cameras.mode)
     m.objects.get('FLP.MST')!.position.copy(local(retracted?enclosure.sockets.Park:enclosure.pivot_enu))
     model.motion.pad(f)
     if(directed){

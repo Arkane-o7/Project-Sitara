@@ -133,7 +133,7 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
     pane('readiness')
   }
   function sync(f:Snapshot){
-    if(f.yard?.live||!deskRole(f.role)){leave();return false}
+    if(f.yard?.live||f.field||!deskRole(f.role)){leave();return false}
     if(!saved)enter()
     if(station!==f.role){station=f.role;confirm=false;graph.reset();focus()}
     button('deskRadio').hidden=!f.network.active
@@ -226,6 +226,10 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
   }
   function key(k:string) {
     const f=pilot.state
+    if(f.field){
+      if(k==='k'&&!f.paused){stop();act('field',0);return true}
+      return false
+    }
     if(!deskRole(f.role)){
       if(k==='k'){switchRole(2);return true}
       return false

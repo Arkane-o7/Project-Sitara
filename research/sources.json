@@ -2464,5 +2464,14 @@
     "supports": "Vehicle height 44.5 m for the F20 camera fit.",
     "limit": "Scale reference only. No flight recreation.",
     "reviewed": "2026-12-28"
+  },
+  {
+    "id": "F27",
+    "publisher": "Sports Medicine",
+    "title": "Outdoor Walking Speeds of Apparently Healthy Adults, 2021",
+    "url": "https://link.springer.com/article/10.1007/s40279-020-01351-3",
+    "supports": "Usual pace of 1.31 m/s averaged across the included outdoor walking studies.",
+    "limit": "Population estimate on ordinary terrain. No ISRO site gait or safety procedure inferred.",
+    "reviewed": "2026-12-28"
   }
 ]

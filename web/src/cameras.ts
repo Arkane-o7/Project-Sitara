@@ -3,6 +3,7 @@ import {decodeKey} from './keyboard'
 import {visitLens,firstIndex,type FirstView} from './first'
 import { local } from './assembly'
 import { Frame } from './coordinates'
+import {surveyFrame} from './field'
 import {placeWorkLens,type WorkWindow} from './ground-optics'
 import type {V3, Snapshot} from './pilot'
 import type {Part} from './assembly'
@@ -232,6 +233,7 @@ export class Cameras {
       }
       case 'walk':
         if(f.boarded)return false
+        if(f.field){aim=surveyFrame(f.field,frame,c,this.parts);break}
         c.up.copy(axis)
         c.position.copy(frame.padPoint(local(f.access.feet)))
         {

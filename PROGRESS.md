@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M3 · Ground engineer on foot
+
+Q03, Q05–06, Q16, Q33–37 and Q40. Action 50 takes a ground engineer to either pad before boarding. The pilot resolves walking, six horizontal observations, limits, pause, recording and role transfer. Both mesh tiers passed 90,751 support samples including the documented 164 mm joint. Six headless browser profiles logged all six readings, opened the desk and returned to boarding. The walk is in the development preview on 4185. Keep Web-05 on 4192 pending a new package. Unreal field input and physical devices remain unverified. [Verification](documentation/m3-field.md#browser-and-core-evidence).
+
 ## 2026-12-28 · M2–3 · Web-05
 
 Q03, Q05–06, Q10 and Q33–36. The local ZIP includes the seven First Pad viewpoints, work lamps, corrected wheels and the shared flight. It passed an extracted browser flight to recovery, restored starts, escape, walking, role controls and file exchange. High and forced WebGL 2 both opened from the indexed extraction. Model 62b83e9089d0. The download is in artifacts/package on the main checkout. Windows, low-end hardware and physical touch remain open. [Verification](documentation/browser-week.md#web-05-from-an-extraction).

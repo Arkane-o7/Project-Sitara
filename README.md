@@ -11,6 +11,8 @@ For [preparation](documentation/m2-prepared.md), choose **Prepare launch → Veh
 
 The local ZIP needs Python 3.9+ and a browser with WebGL 2. Extract the whole folder first. Generated packages stay out of Git. From a fresh checkout follow [browser preparation](#fly-in-the-browser), then [build and test a package](documentation/browser-week.md). This is a playable rehearsal in development.
 
+In the [development browser build](documentation/m3-field.md), choose **Begin mission → Camera → Engineer**, or press **E** before boarding. Walk with **WASD** and look with the arrow keys. Press **F** to log a horizontal distance or advance, choose a point in the lower left for direct travel, or use **C** to return. Point 5 overlooks the empty First Pad trench. This walk is newer than the Web-05 ZIP.
+
 ## Fly on Mac
 
 For uninterrupted computer use, `python3 tools/quiet.py --hours 4` defers Sitara launches, benchmarks, heavy builds and asset jobs in the project tools. Run `python3 tools/quiet.py` for status or add `--hours 0` to end early. Scripts can use `python3 tools/quiet.py --check` to exit with an error during quiet hours. [Browser checks](documentation/browser-week.md#unattended-browser-checks) defer automatically, then run headless and muted when allowed. The timer is local and expires automatically. It does not stop running processes or control other apps.

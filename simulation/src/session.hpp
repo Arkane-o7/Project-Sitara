@@ -3,6 +3,7 @@
 #include "sitara/api.h"
 #include "sitara/flight.hpp"
 #include "control.hpp"
+#include "field.hpp"
 #include "vent.hpp"
 #include <string>
 #include <string_view>
@@ -36,6 +37,7 @@ struct Live {
     void sampleSound();
     VentTrace vapour;
     Access access;
+    Field field;
     Control control;
     std::uint32_t random{}, role{SI_PILOT}, crew{1}, authority{};
     double requested{1};

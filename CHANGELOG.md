@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added an optional six-point engineering survey on both pads. The walking boundaries, indicated positions and event log share the flight core. Fixed a duplicate stop when loading a saved walk. [Review](documentation/m3-field.md#browser-and-core-evidence).
+
 - Verified Web-05 from a fresh extraction through crew recovery with ground operations, role switching, file transfer and the seven First Pad viewpoints. [Review](documentation/browser-week.md#web-05-from-an-extraction).
 
 - Added First Pad work lights to the predawn visit and verified their day transition against independent survey frames. [Review](documentation/m3-first.md#night-work-at-first-pad).

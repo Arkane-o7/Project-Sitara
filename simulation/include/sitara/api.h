@@ -61,7 +61,8 @@ enum si_action {
     SI_ESCAPE, // Instructor range 0 reset, 1 exercise wind. Pilot at capsule or director at range 2 escape.
     // Readiness. 0 enter at tick zero, 1 inspect, 2 proceed, 3 hold/resume,
     // 4 delegate phase, 5 take over, 6/7/8 set manual feed to 25/50/100%.
-    SI_WORKS
+    SI_WORKS,
+    SI_FIELD // Engineer observation. 0 desk, 1..3 Second Pad, 4..6 First Pad. SI_USE logs range.
 };
 enum si_result {
     SI_OK=0, SI_INVALID, SI_PAST, SI_SEQUENCE, SI_FULL, SI_INTERLOCK, SI_FORBIDDEN,

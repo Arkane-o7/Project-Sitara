@@ -50,7 +50,7 @@ export function walking(cameras:Cameras,pilot:Pilot,send:(key:Command,value?:num
   }
   function restored(){
     clear()
-    last=pilot.state.access.heading
+    last=pilot.state.field?.heading??pilot.state.access.heading
   }
   function away(){
     const a=pilot.state.access
@@ -59,12 +59,16 @@ export function walking(cameras:Cameras,pilot:Pilot,send:(key:Command,value?:num
   function drive(immediate=false){
     const f=pilot.state,a=f.access
     if(!live()||f.paused){clear();return}
-    if(f.phase!=='pad'||f.role!==1||f.yard?.live||a.direction||!a.sealed||f.boarded){
+    if(f.phase!=='pad'||(f.role!==1&&!f.field)||f.yard?.live||a.direction||!a.sealed||f.boarded){
       last=-1
       clear()
       return
     }
-    if(latched&&a.zone!==latched.zone){
+    if(latched&&f.field&&f.field.gap<=1.20&&latched.zone!==String(f.field.station)){
+      // A latched walk comes to rest on reaching another survey mark.
+      clear()
+    }
+    if(latched&&!f.field&&a.zone!==latched.zone){
       if(a.zone==='lift'||a.zone==='hatch')clear()
       else latched.zone=a.zone
     }
@@ -113,7 +117,7 @@ export function walking(cameras:Cameras,pilot:Pilot,send:(key:Command,value?:num
         const cancel=latched?.key===key
         clear()
         if(!cancel){
-          latched={key,zone:pilot.state.access.zone}
+          latched={key,zone:pilot.state.field?String(pilot.state.field.station):pilot.state.access.zone}
           held.set('tap',key)
           sync()
         }

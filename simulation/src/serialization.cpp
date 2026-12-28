@@ -904,6 +904,36 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     j.put("restraints",access.restraints); j.put("assist",access.assist);
     j.put("manual",access.manual);
     s+='}';
+    if (state.field.at) {
+        const auto& walk=state.field;
+        const unsigned n=walk.nearest();
+        const auto& mark=Field::marks[n-1];
+        const double gap=walk.distance(mark.stand);
+        j.key("field");s+='{';
+        j.put("at",walk.at);j.put("station",n);j.put("name",mark.name);
+        j.put("feet",walk.feet);j.put("heading",walk.heading);
+        j.put("target",mark.target);j.put("stand",mark.stand);
+        j.put("gap",gap);j.put("plan",walk.distance(mark.target));
+        j.put("logged",walk.logged);
+        j.optional("recorded",(walk.logged&(1u<<(n-1)))!=0,walk.readings[n-1]);
+        j.key("areas"); s+='[';
+        for (const auto& patch:Field::ground) if(patch.first==walk.first()) {
+            if(s.back()!= '[') s+=',';
+            s+='[';j.value(patch.x0);s+=',';j.value(patch.y0);s+=',';
+            j.value(patch.x1);s+=',';j.value(patch.y1);s+=']';
+        }
+        s+=']';
+        j.key("stops");s+='[';
+        for (unsigned i=0;i<Field::count;++i) {
+            const auto& stop=Field::marks[i];
+            if (i) s+=',';
+            s+='{';j.put("name",stop.name);j.put("stand",stop.stand);j.put("target",stop.target);s+='}';
+        }
+        s+=']';
+        j.put("canLog",!state.paused && walk.heading<0 && gap<=Field::reach &&
+                        !(walk.logged&(1u<<(n-1))));
+        s+='}';
+    }
     j.optional("cutoff",f.options.earlyCutoff>=0,f.options.earlyCutoff);
     j.put("frame","ECI-epoch"); j.put("radius",data::radius);
     j.put("rotation",spin.z*f.world()); j.put("site",site.rotation());

@@ -1,0 +1,39 @@
+/* Survey controls flank the ground view. Keep the observation point clear. */
+#fieldGuide{
+ position:absolute;top:calc(var(--y) + 88px);left:var(--x);width:236px;
+ background:linear-gradient(120deg,#05111fee,#071422cd);padding:12px 14px;
+ border-top:1px solid #9ab6cc60;font:500 12px/1.5 var(--mono);color:var(--ice)
+}
+#fieldGuide>div:first-child{display:flex;justify-content:space-between;align-items:center}
+#fieldPad{color:var(--amber);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+#fieldPlan{width:100%;display:block;margin:4px 0;font:600 11px var(--mono)}
+#fieldNote{font:12px/1.4 system-ui,sans-serif}
+#hud.surveying #procedure{width:min(314px,33vw);display:grid;gap:8px;grid-template-columns:1fr 1fr;
+ max-height:calc(100dvh - var(--y)*2 - 133px);padding:15px 17px}
+#hud.surveying #procedure :is(#primary,#firstBack,#steps,#caption,#task){margin:0}
+#hud.surveying :is(#task,#hint,#steps,#caption){grid-column:1 / -1}
+#hud.surveying #caption{text-align:left;font-size:11px;grid-row:5}
+#hud.surveying #procedure :is(#primary,#firstBack){padding:0 7px;font-size:14px;min-height:44px}
+#fieldStop{max-width:min(270px,30vw);text-overflow:ellipsis}
+#hud.surveying #cue{display:none}
+@media(max-width:950px){
+ #hud.surveying #procedure{width:255px;gap:6px;padding:10px}
+ #hud.surveying #procedure :is(#hint,#primary,#firstBack){font-size:13px}
+ #fieldGuide{width:192px;top:calc(var(--y) + 60px);padding:8px 10px;font-size:11px}
+ #fieldPad{font-size:10px}
+ #fieldNote{font-size:11px}
+}
+@media(max-width:660px) and (orientation:portrait){
+ #hud.surveying #procedure{width:auto;left:10px;right:10px;bottom:calc(var(--y) + 53px)}
+ #fieldGuide{left:10px;top:calc(var(--y) + 55px);width:174px}
+ #fieldNote{font-size:10px}
+ #fieldStop{padding:0 5px;max-width:26vw;font-size:12px}
+}
+@media(max-height:475px) and (orientation:landscape){
+ #hud.surveying #procedure{padding:8px;gap:4px;bottom:calc(var(--y) + 46px);max-height:calc(100dvh - 108px);width:224px}
+ #hud.surveying #procedure :is(#hint,#primary,#firstBack){font-size:12px}
+ #hud.surveying #procedure #caption{font-size:10px}
+ #fieldGuide{top:calc(var(--y) + 50px);width:170px;padding:6px 8px}
+ #fieldNote{font-size:10px}
+ #fieldStop{font-size:12px;max-width:26vw}
+}

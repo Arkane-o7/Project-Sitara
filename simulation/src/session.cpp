@@ -141,7 +141,7 @@ double Live::limit() const {
         } else if (f.home.armed>=0 && f.steering.locked>=0) return 1;
         if (f.steering.mode!=Pointing::Drift && f.steering.locked<0) return 10;
     }
-    if (f.phase==Phase::Pad && (access.heading>=0 || access.door || access.assist)) return 1;
+    if (f.phase==Phase::Pad && (access.heading>=0 || access.door || access.assist || field.heading>=0)) return 1;
     if (f.phase==Phase::Pad || f.held) return 10;
     if (f.phase==Phase::Count) return t< -10 ? 10 : 1;
     if (f.phase==Phase::Ascent) {
@@ -221,12 +221,26 @@ int Live::apply(const Command& c) {
         if (c.value==static_cast<double>(SI_COMMS) && !control.network.active) return SI_INTERLOCK;
         if (paused || c.value==role) return SI_INTERLOCK;
         access.heading=-1;
+        field.leave();
         role=static_cast<unsigned>(c.value);
         f.mark("role-changed",0,role);
         return SI_OK;
     }
     if (paused || f.terminal()) return SI_INTERLOCK;
+    if(c.action==SI_FIELD) {
+        if(c.target!=SI_SERVICE || c.actor!=role || (role!=SI_PILOT && role!=SI_ENGINEER)) return SI_FORBIDDEN;
+        if(c.value<0 || c.value>Field::count || c.value!=std::trunc(c.value)) return SI_INVALID;
+        if(f.yard.live() || f.phase!=Phase::Pad || f.boarded || access.direction ||
+           access.heading>=0 || !access.sealed()) return SI_INTERLOCK;
+        if(!field.at && !c.value) return SI_INTERLOCK;
+        if(role!=SI_ENGINEER) {
+            role=SI_ENGINEER;
+            f.mark("role-changed",0,role);
+        }
+        return field.visit(f,static_cast<unsigned>(c.value));
+    }
     if(c.action==SI_WORKS) {
+        if(field.at) return SI_INTERLOCK;
         if(c.target!=SI_RANGE || c.actor!=role) return SI_FORBIDDEN;
         if(c.value<0 || c.value>8 || std::trunc(c.value)!=c.value) return SI_INVALID;
         if(c.value==0.) {
@@ -457,6 +471,10 @@ int Live::apply(const Command& c) {
         return SI_OK;
     }
     if (c.action==SI_WALK || c.action==SI_USE) {
+        if (field.at && c.actor==SI_ENGINEER && c.target==SI_SERVICE) {
+            if (f.boarded || f.phase!=Phase::Pad) return SI_INTERLOCK;
+            return c.action==SI_WALK?field.move(c.value):field.measure(f);
+        }
         if (c.target!=SI_SERVICE || c.actor!=SI_PILOT) return SI_FORBIDDEN;
         if (f.boarded || f.phase!=Phase::Pad) return SI_INTERLOCK;
         return c.action==SI_WALK?access.move(c.value):access.use(f,crew);
@@ -550,7 +568,7 @@ int si_session::send(Command c) {
     const auto old=state.flight.phase;
     if (!c.sequence || (!log.empty() && c.sequence<=log.back().sequence)) return SI_SEQUENCE;
     if (c.issued!=state.flight.tick || c.at>maxTick || !std::isfinite(c.value) ||
-        c.action<SI_BOARD || c.action>SI_WORKS || c.action==SI_AUTHORITY ||
+        c.action<SI_BOARD || c.action>SI_FIELD || c.action==SI_AUTHORITY ||
         c.target<SI_CAPSULE || c.target>SI_VESSEL || c.actor<SI_PILOT || c.actor>SI_RECOVERY)
         return SI_INVALID;
     if (c.at<c.issued) return SI_PAST;
@@ -612,7 +630,7 @@ Tick si_session::advance(Tick limit,std::uint32_t stop) {
         }
         state.sampleSound();
         state.sampleTracks();
-        if (f.phase==Phase::Pad) state.access.step(f);
+        if (f.phase==Phase::Pad) {state.access.step(f);state.field.step();}
         if (f.phase==Phase::Deck || f.phase==Phase::Recovered) {
             state.access.followEgress(f.egress);
             const auto remaining=f.habitat.occupants;

@@ -23,6 +23,7 @@ import {openWorld} from './world'
 import {type CameraName,serviceView,flightView,carrier,signal,nextFlight,recoveryShot} from './cameras'
 import {instruments,separation,label,task,time} from './telemetry'
 import {route,walking} from './walk'
+import {surveyPlan,surveyCard,centreSurvey,nextPoint} from './field'
 import {visits,firstIndex,firstCard} from './first'
 import {low,selector as $,options,problem,fullscreen} from './platform'
 
@@ -86,7 +87,7 @@ async function start(){
   const checkpoints=new Checkpoints(pilot.state.model,notice)
   const choosingCheckpoint=()=>drawer.open&&drawer.dataset.panel==='checkpoints'
   type Choice=CameraName|'cinematic'
-  const cameraNames=Array.from(camera.options,x=>x.value).filter(n=>n!=='cinematic') as CameraName[]
+  const cameraNames=Array.from(camera.options,x=>x.value).filter(n=>n!=='cinematic'&&n!=='engineer') as CameraName[]
   let directed=false
   const driver=pilot.native?'Native core · Development':'WebAssembly'
   let onTitle=true,display=true,elapsed=0,fraction=0,manualTicks=0,busy=false,beginning=false
@@ -156,7 +157,28 @@ async function start(){
   const firstBack=$<HTMLButtonElement>('#firstBack')
   const firstGroup=$<HTMLOptGroupElement>('#firstGroup')
   const visiting=()=>firstIndex(world.cameras.mode)
-  const canVisit=()=>!pilot.state.yard?.live&&!pilot.state.boarded&&pilot.state.phase==='pad'&&!replay.active
+  const fieldStop=$<HTMLSelectElement>('#fieldStop')
+  const fieldGuide=$('#fieldGuide')
+  const engineer=$<HTMLOptionElement>('#camera option[value="engineer"]')
+  const plan=surveyPlan(fieldStop)
+  let observing=0
+  function returnCrew(){
+    if(pilot.state.paused){notice('Resume to return to the crew.');return}
+    foot.stop();act('role',1);canvas.focus()
+  }
+  function fieldVisit(n=visiting()>=0?4:1){
+    camera.value=world.cameras.mode
+    if(pilot.state.paused||replay.active)return
+    if(world.cameras.mode==='map')globe.leave()
+    foot.stop();act('field',n);canvas.focus()
+  }
+  function resetAim(){
+    world.cameras.reset()
+    if(pilot.state.field&&world.cameras.mode==='walk')
+      Object.assign(world.cameras,centreSurvey(pilot.state.field))
+  }
+  fieldStop.onchange=()=>fieldVisit(Number(fieldStop.value))
+  const canVisit=()=>!pilot.state.field&&!pilot.state.yard?.live&&!pilot.state.boarded&&pilot.state.phase==='pad'&&!replay.active
   function nextStation(){
     if(!canVisit())return
     setCamera(visits[(visiting()+1)%visits.length].id)
@@ -193,6 +215,28 @@ async function start(){
     homeward.refresh(!replay.active)
     systems.refresh(!replay.active)
     guide.refresh(!replay.active)
+    const field=replay.active?undefined:f.field
+    if((field?.at??0)!==observing){
+      observing=field?.at??0
+      directed=false
+      // Only a recording seek resets input history. On a loaded walk the
+      // camera switch may already have sent the single neutral command.
+      if(!replay.active){
+        world.set(field?'walk':'director')
+        camera.value=world.cameras.mode
+        resetAim()
+      }
+    }
+    hud.classList.toggle('surveying',!!field)
+    hidden(fieldStop,!field)
+    hidden(fieldGuide,!field)
+    hidden(camera,!!field)
+    engineer.disabled=!!field||!!yard||f.boarded||f.phase!=='pad'||f.paused||
+      !f.access.sealed||!!f.access.direction||replay.active
+    if(field){
+      fieldStop.disabled=f.paused
+      plan(field,world.cameras.yaw)
+    }
     if(replay.active){if(desk.visible())desk.leave()}
     else if(desk.sync(f))return
     radio.refresh(!replay.active)
@@ -204,8 +248,9 @@ async function start(){
     if(firstGroup.disabled!==blockVisit)firstGroup.disabled=blockVisit
     hud.classList.toggle('visiting',station>=0)
     if(station<0)world.cameras.siteWindow=undefined
-    hidden(firstBack,station<0)
-    text('#firstBack',keyHint('Second Pad · C'))
+    hidden(firstBack,station<0&&!field)
+    text('#firstBack',keyHint(field?'Crew · C':'Second Pad · C'))
+    firstBack.disabled=!!field&&f.paused
     const turning=world.cameras.mode==='map'
     if(turning)globe.update()
     const walkingNow=world.cameras.mode==='walk'&&!f.boarded
@@ -217,7 +262,7 @@ async function start(){
       if(flightView(item.value))item.disabled=!signal(item.value,f)
       if(serviceView(item.value))item.disabled=f.met>60
     }
-    hidden(cover,!walkingNow||a.zone!=='hatch'||!!a.door)
+    hidden(cover,!!field||!walkingNow||a.zone!=='hatch'||!!a.door)
     cover.disabled=f.paused
     text('#openCover',keyHint(a.sealed?'Open covers · O':'Close covers · O'))
     hud.classList.toggle('following',!!recoveryShot(f)&&!turning&&
@@ -225,7 +270,7 @@ async function start(){
     hud.classList.toggle('landing',f.rig.start!==null&&!turning&&!cabin&&!replay.active)
     const captions=$('#caption')
     const narrow=!replay.active&&matchMedia('(max-width:600px) and (orientation:portrait)').matches
-    const parent=station>=0?$('#procedure'):yard&&!replay.active?$('#groundMeta'):narrow&&cabin?$('#cabin'):narrow&&!turning&&f.rig.start!==null?$('#procedure'):hud
+    const parent=station>=0||field?$('#procedure'):yard&&!replay.active?$('#groundMeta'):narrow&&cabin?$('#cabin'):narrow&&!turning&&f.rig.start!==null?$('#procedure'):hud
     if(captions.parentElement!==parent)parent.append(captions)
     hidden($('#cabin'),!cabin)
     if(cabin){
@@ -271,10 +316,10 @@ async function start(){
         serviceView(world.cameras.mode)?'Virtual camera':stage)
       const dl=instruments(f,turning,detached)
       if(current!==dl){$('#channels').innerHTML=dl;current=dl}
-      const [title,hint,button,key]=station>=0?firstCard(station):walkingNow?route(f):task(f)
+      const [title,hint,button,key]=field?surveyCard(field):station>=0?firstCard(station):walkingNow?route(f):task(f)
       hidden($('#procedure'),!title||turning)
       text('#task',title)
-      text('#hint',station>=0?hint:instruction(f.phase,hint))
+      text('#hint',station>=0||field?hint:instruction(f.phase,hint))
       text('#primary',button?keyHint(button):'')
       hidden(primary,!button)
       primary.disabled=station<0&&f.paused
@@ -307,7 +352,8 @@ async function start(){
     if(name!=='map'&&pilot.mapBody!==null)globe.leave()
     camera.value=choice
     world.set(name)
-    if(name==='walk'&&pilot.state.access.feet[2]>0)world.cameras.yaw=Math.PI
+    if(name==='walk'&&pilot.state.field)resetAim()
+    else if(name==='walk'&&pilot.state.access.feet[2]>0)world.cameras.yaw=Math.PI
     if(restore){
       if(restore.workView!==undefined&&pilot.state.yard?.live){
         step=pilot.state.yard.step
@@ -326,6 +372,7 @@ async function start(){
     if(pilot.state.boarded && world.cameras.mode==='walk') setCamera(pilot.state.access.manual?'seat':'director')
     const auto=directed&&!onTitle&&!inspecting&&!desk.visible()
     const prior=world.cameras.mode
+    if(observing&&pilot.state.field)plan(pilot.state.field,world.cameras.yaw)
     world.draw(pilot.state,onTitle,elapsed,inspecting,auto)
     if(auto && prior!==world.cameras.mode){
       audio.reset()
@@ -376,7 +423,7 @@ async function start(){
       desk.leave()
       hud.hidden=false
       beginning=false
-      setCamera(card||pilot.state.yard?.live?'chase':pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && pilot.state.phase==='pad' && (options.has('walk')||!!record&&pilot.state.role===1&&foot.away())?'walk':'director')
+      setCamera(pilot.state.field?'walk':card||pilot.state.yard?.live?'chase':pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && pilot.state.phase==='pad' && (options.has('walk')||!!record&&pilot.state.role===1&&foot.away())?'walk':'director')
       refresh()
       draw()
       if(desk.visible())desk.focus()
@@ -544,6 +591,7 @@ async function start(){
       explain('After orbit verification press G. Choose Window with the arrows and Enter. Power the experiment with E and hold the right window steady above sunlit ground. Z shows the spacecraft from outside. In Hold, R changes the trim axis and Q or W moves the target by five degrees. Drift leaves the module free to turn.')
       explain('After orbit verification, open Return and recovery with N. Select a landing window, check the prediction and confirm to send the ship. Switch to the recovery team after splashdown. Use ↑ ↓ to select, ← → to adjust and Enter to apply. F6 opens the flight log.')
       explain('After upper stage separation, T opens the radio. Select the next uplink with the arrow keys and request a report with Enter. K switches between ground and crew. Record a reply with Enter. If contact drops, the original sample waits for the next pass. Estimates use a clear horizon and omit future thrust. These are training procedures.')
+      explain('Before boarding, use Camera → Engineer or E for the ground survey. Walk with W A S D, turn by dragging or with the arrows. Home faces the nearest target. F logs a range or advances to the next point. Choose any point for fast travel. C returns to the crew. These measurements are estimates from the 3D models.')
       explain('K switches between your camera and the rehearsal control desk. As director, poll with P and authorize with Enter. Use E for vehicle, N for NO GO and R to review a newer sample. Switch back with D, repeat the poll and use H to release. F holds the graph for the arrow keys. This training station uses an assumed receiver, data delay and wind limit.')
       explain('Use I for live inspection. Select a stage or press A/D, then 1–5 to change view. W/S moves the plane, X/Y/Z snaps, F flips it and Shift + arrows tilts it. Press Q to choose a layer, G to filter it and I to return. The mission clock keeps its current setting.')
       explain('J looks across the launch table. G cycles three virtual views of the crew bridge, cryogenic arm and ground leads until T+60. The arm sequence, release times and lower cable returns are illustrative. Crew and service arms must both clear before ignition.')
@@ -762,11 +810,16 @@ async function start(){
   $('#toggleHatch').onclick=cover.onclick
   $('#restraint').onclick=()=>{act('belt');canvas.focus()}
   $('#changeSeat').onclick=pickSeat
-  firstBack.onclick=()=>{setCamera('director');canvas.focus()}
-  primary.onclick=()=>{if(visiting()>=0)nextStation();else if(command){foot.stop();act(command);canvas.focus()}}
-  camera.onchange=()=>{setCamera(camera.value as Choice);canvas.focus()}
+  firstBack.onclick=()=>{if(observing)returnCrew();else{setCamera('director');canvas.focus()}}
+  primary.onclick=()=>{
+    if(visiting()>=0)nextStation()
+    else if(command==='field'&&pilot.state.field)fieldVisit(nextPoint(pilot.state.field))
+    else if(command){foot.stop();act(command);canvas.focus()}
+  }
+  camera.onchange=()=>{if(camera.value==='engineer')fieldVisit();else setCamera(camera.value as Choice);canvas.focus()}
   rate.onchange=()=>{act('rate',Number(rate.value));canvas.focus()}
   function cycleCamera(){
+    if(observing){returnCrew();return}
     const mode=world.cameras.mode
     if(pilot.state.yard?.live)focusGround((world.cameras.workView+1)%3)
     else if(visiting()>=0)setCamera('director')
@@ -834,7 +887,7 @@ async function start(){
       return
     }
     if(key==='camera'){cycleCamera();canvas.focus();return}
-    if(key==='centre'){world.cameras.reset();canvas.focus();return}
+    if(key==='centre'){resetAim();canvas.focus();return}
     if(context==='replay'){
       if(key==='primary')branchPanel()
       else if(key==='back')review()
@@ -849,7 +902,10 @@ async function start(){
       else if(key==='back')menu()
       return
     }
-    if(key==='station')desk.key('k')
+    if(f.field&&key==='back')returnCrew()
+    else if(f.field&&key==='secondary')fieldVisit(nextPoint(f.field))
+    else if(f.field&&key==='alternate')foot.press('t')
+    else if(key==='station')desk.key('k')
     else if(key==='primary'&&visiting()>=0)nextStation()
     else if(key==='primary'&&!primary.hidden&&!primary.disabled&&command&&mode!=='map')primary.click()
     else if(key==='back'){
@@ -937,7 +993,7 @@ async function start(){
     // A canvas listener would otherwise consume it before this routing.
     if(key==='home'&&e.target===canvas&&!desk.visible()){
       e.preventDefault()
-      world.cameras.reset()
+      resetAim()
       return
     }
     if(key==='t'&&pilot.state.network.active&&!replay.active){
@@ -970,6 +1026,13 @@ async function start(){
         e.preventDefault();act('rate',[1,10,1000][Number(key)-1]);return
       }
       if(![' ','l','u'].includes(key))return
+    }
+    if(observing){
+      if(key==='c'||key==='e'||key==='v'){e.preventDefault();returnCrew();return}
+      if(key==='f'||key==='enter'){e.preventDefault();primary.click();return}
+      if(!['w','a','s','d','t',' ','u','l'].includes(key))return
+    }else if(key==='e'&&!engineer.disabled){
+      e.preventDefault();fieldVisit();return
     }
     if(key==='4'){
       e.preventDefault();setCamera(world.cameras.mode==='map'?globe.back():'map')
