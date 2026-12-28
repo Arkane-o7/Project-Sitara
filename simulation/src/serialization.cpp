@@ -950,11 +950,18 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
                 s+=']';
             }
         }
-        // Limit the history of a newly cold line to the time supported by
-        // the simulated loss ledger. No vapour from uncharged tanks.
-        const auto ventAge=!y.live()?0.:y.loss>0. && data::yard_loss>0.?
-            y.vented/data::yard_loss:-1.;
-        j.put("ventAge",ventAge);
+        // Mass loss is cumulative. A new discharge begins with its first
+        // evaporating tick even if the tank has run dry several times.
+        j.put("ventAge",y.live()?state.vapour.age():0.);
+        const auto history=y.live()?state.vapour.length():0u;
+        if (history) {
+            j.key("ventTrail");s+='[';
+            for (unsigned i=0;i<history;++i) {
+                if (i) s+=',';
+                j.value(state.vapour.recent[i]);
+            }
+            s+=']';
+        }
         j.put("vented",y.vented); j.put("delivered",y.delivered);
         j.put("flow",y.flow); j.put("loss",y.loss);
         s+='}';

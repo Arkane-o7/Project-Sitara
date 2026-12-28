@@ -589,6 +589,7 @@ Tick si_session::advance(Tick limit,std::uint32_t stop) {
         const auto old=f.phase;
         const auto job=f.yard.job;
         f.step();
+        if (job==Job::Cryo || job==Job::Verify) state.vapour.sample(f.yard.loss>0.);
         if (job!=f.yard.job) {
             continueHere=true;
             if (f.yard.job==Job::Complete && state.role==SI_ENGINEER) {

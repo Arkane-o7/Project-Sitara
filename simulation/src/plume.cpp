@@ -1,5 +1,6 @@
 #include "sitara/plume.h"
 #include "pad_frame.hpp"
+#include "vent.hpp"
 #include <array>
 #include <new>
 
@@ -58,15 +59,15 @@ struct si_plume {
     // Distance and lifetime are independent of sampling rate. Recreate parcels
     // from their absolute birth indices, including parcels alive at scene load.
     void vent(bool restrained){
-        const double ventAge=state[SI_FX_VENT_AGE];
-        if(ventAge<0 || (restrained?pad.length()>12000.:age>6.4))return;
+        const VentWindow window{state[SI_FX_VENT_AGE],state.data()+SI_FX_VENT_TRAIL};
+        if (restrained?pad.length()>12000.:age>6.4) return;
         const Vec3 mouth=point(SI_FX_VENT);
         const double step=low?.166:.083;
         const int last=int(std::floor(world/step));
         for(int k=last;k>=last-int(6.4/step);--k){
             const double born=k*step;
             const double t=world-born;
-            if (ventAge>0 && t>ventAge) break;
+            if (!window.emitted(t)) continue;
             if (!restrained && age>=0 && t<=age) continue;
             Stream r{seed^uint32_t(low?2*k:k)*1177u};
             const double pulse=.69+.18*std::sin(born*1.91)+.13*std::sin(born*.72);
@@ -442,6 +443,8 @@ int si_plume_render(si_plume* scene,double world,double age,double pressure,uint
     if(!scene || !std::isfinite(world) || world<0 || world>1.e8 || !std::isfinite(age) ||
        !std::isfinite(pressure) || pressure<0 || age>world+.001) return -1;
     for(double x:scene->state)if(!std::isfinite(x) || std::abs(x)>1.e10)return -1;
+    const VentWindow window{scene->state[SI_FX_VENT_AGE],scene->state.data()+SI_FX_VENT_TRAIL};
+    if (!window.valid()) return -1;
     const double samples=scene->state[SI_FX_SAMPLES];
     if(samples<0 || samples>83 || samples!=std::floor(samples))return -1;
     for(int i=0;i<int(samples);++i) {

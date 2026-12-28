@@ -1,5 +1,6 @@
 #pragma once
 #include "api.h"
+#include "vent.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -33,9 +34,14 @@ SI_EXPORT int si_listen(const double* input,int knots,double* output);
 // Upper-stage vent history in seconds. Negative is dry, zero is a
 // preloaded vehicle, positive limits how far back a listener can hear.
 SI_EXPORT int si_listen_from(const double* input,int knots,double* output,double vent_age);
+// Optional history for prior discharges separated by dry intervals.
+// The history buffer contains SI_VENT_WORDS unsigned words in doubles.
+SI_EXPORT int si_listen_history(const double* input,int knots,double* output,double vent_age,
+                                const double* history);
 // Scratch space in the standalone web listener. Native callers supply arrays.
 SI_EXPORT double* si_ear_buffer(void);
 SI_EXPORT double* si_ear_pose(void);
+SI_EXPORT double* si_ear_vent(void);
 
 // No allocation or game calls from the audio thread after construction.
 // One synth per listener, delivered in bounded interleaved stereo blocks.

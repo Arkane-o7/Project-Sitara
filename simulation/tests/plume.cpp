@@ -11,7 +11,7 @@
 int main() {
     auto* f=si_plume_new();
     CHECK(f!=nullptr);
-    CHECK(si_plume_input_size()==SI_FX_VENT_AGE+1);
+    CHECK(si_plume_input_size()==SI_FX_VENT_AGE+1+SI_VENT_WORDS);
     auto* s=si_plume_input(f);
     s[0]=1;s[5]=1;s[11]=-1;
     s[7]=90; s[8]=-5;
@@ -48,6 +48,17 @@ int main() {
     s[SI_FX_VENT_AGE]=.5;
     const auto onset=sample(50,-1,0);
     CHECK(!onset.empty() && onset.size()<before.size());
+    // Residual cloud emitted 1.6 to 3.2 seconds ago, with no new flow.
+    s[SI_FX_VENT_TRAIL+1]=4294967295.;
+    s[SI_FX_VENT_AGE]=-1;
+    const auto tail=sample(50,-1,0);
+    CHECK(!tail.empty() && tail.size()<before.size());
+    s[SI_FX_VENT_AGE]=.5;
+    CHECK(sample(50,-1,0).size()==tail.size()+onset.size());
+    s[SI_FX_VENT_TRAIL+1]=.5;
+    CHECK(si_plume_render(f,50,-1,101100,271226,0,0)==-1);
+    s[SI_FX_VENT_TRAIL+1]=0;
+    CHECK(sample(50,-1,0)==onset);
     s[SI_FX_VENT_AGE]=0;
     CHECK(before==sample(50,-1,0));
     CHECK(si_plume_lamp(f)==0 && before!=sample(52,-1,0));

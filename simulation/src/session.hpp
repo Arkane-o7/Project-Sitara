@@ -3,6 +3,7 @@
 #include "sitara/api.h"
 #include "sitara/flight.hpp"
 #include "control.hpp"
+#include "vent.hpp"
 #include <string>
 #include <string_view>
 #include <deque>
@@ -33,6 +34,7 @@ struct Live {
     void sampleTracks();
     std::deque<AcousticSample> soundPath;
     void sampleSound();
+    VentTrace vapour;
     Access access;
     Control control;
     std::uint32_t random{}, role{SI_PILOT}, crew{1}, authority{};

@@ -1,6 +1,7 @@
 #include "sitara/audio.h"
 #include "sitara/flight.hpp"
 #include "pad_frame.hpp"
+#include "vent.hpp"
 #include <array>
 
 // Propagation is a read-only client of a solved flight. It never advances
@@ -149,7 +150,7 @@ struct Listener {
             b=a;fb=fa;
         }
     }
-    void solve(int n,double ventAge) {
+    void solve(int n,VentWindow discharge) {
         mix[SI_S_TIME]=in[SI_E_TIME];
         mix[SI_S_RATE]=in[SI_E_RATE];
         mix[SI_S_MET]=age;
@@ -176,7 +177,7 @@ struct Listener {
         }
         const Vec3 vent=installed({-.944,2.119,31.51});
         const double ventDelay=delay(vent,in[SI_E_TIME]);
-        if (ventDelay>=0 && (ventAge==0 || ventAge>=ventDelay) &&
+        if (discharge.emitted(ventDelay) &&
             (restrained || age<=ventDelay+.18)) {
             const double scale=(vent-eye).length()/16.;
             mix[SI_S_VENT]=transmission(vent)*atEye/(1.+scale*scale);
@@ -212,7 +213,11 @@ int si_listen(const double* p,int count,double* out) {
     return si_listen_from(p,count,out,0.);
 }
 int si_listen_from(const double* p,int count,double* out,double ventAge) {
-    if (!std::isfinite(ventAge)) return 0;
+    return si_listen_history(p,count,out,ventAge,nullptr);
+}
+int si_listen_history(const double* p,int count,double* out,double ventAge,const double* trail) {
+    const VentWindow discharge{ventAge,trail};
+    if (!discharge.valid()) return 0;
     if (!p || !out || count<0 || count>SI_E_KNOTS) return 0;
     std::fill_n(out,SI_MIX_SIZE,0.);
     for (int i=0;i<SI_E_PATH+count*SI_E_STRIDE;i++)
@@ -228,8 +233,9 @@ int si_listen_from(const double* p,int count,double* out,double ventAge) {
     Listener receiver{p,out,{p[6],p[7],p[8]},{p[9],p[10],p[11]},
                       p[SI_E_MET],p[SI_E_TIME]-p[SI_E_MET],
                       p[SI_E_AIR],p[SI_E_WIND],p[SI_E_CABIN]};
-    receiver.solve(count,ventAge);
+    receiver.solve(count,discharge);
     return 1;
 }
+double* si_ear_vent(){static double words[SI_VENT_WORDS];return words;}
 double* si_ear_buffer(){static double p[SI_EAR_INPUT];return p;}
 double* si_ear_pose(){static double p[SI_MIX_SIZE];return p;}

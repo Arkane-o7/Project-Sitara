@@ -1,5 +1,6 @@
 #pragma once
 #include "api.h"
+#include "vent.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -22,7 +23,8 @@ enum { SI_FX_RIGHT=0, SI_FX_UP=3, SI_FX_PAD=6, SI_FX_AXIS=9, SI_FX_WIND=12,
        SI_FX_FLOW=66, SI_FX_EJECT=71, SI_FX_RESTRAINED=155, SI_FX_ESCAPE=156,
        SI_FX_SAMPLES=247, SI_FX_PATH=248, SI_FX_STEP=15,
        // As in si_listen_from. Negative when dry, zero on preloaded starts.
-       SI_FX_VENT_AGE=SI_FX_PATH+83*SI_FX_STEP, SI_FX_INPUT,
+       SI_FX_VENT_AGE=SI_FX_PATH+83*SI_FX_STEP, SI_FX_VENT_TRAIL,
+       SI_FX_INPUT=SI_FX_VENT_TRAIL+SI_VENT_WORDS,
        SI_FX_STRIDE=9, SI_FX_LIMIT=1280 };
 enum { SI_MIST, SI_WATER, SI_STEAM, SI_EXHAUST, SI_BURN, SI_HALO, SI_EJECTION, SI_CHANNELS };
 typedef struct si_plume si_plume;

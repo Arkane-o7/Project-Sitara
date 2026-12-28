@@ -4,7 +4,7 @@ import {local,type Assembly} from './assembly'
 import type {Frame} from './coordinates'
 import type {V3} from './pilot'
 
-import {listener,type EarLibrary} from './acoustics'
+import {listener,ventHistory,ventWords,type EarLibrary} from './acoustics'
 
 import {suspension,type FabricLibrary} from './fabric'
 
@@ -36,7 +36,8 @@ export async function exhaust(model:Assembly,low:boolean) {
     new T.TextureLoader().loadAsync('/T_Ripples.png')
   ])
   const ventAge=248+83*15
-  if(lib._si_plume_input_size?.()!==ventAge+1||typeof lib._si_listen_from!=='function')
+  if(lib._si_plume_input_size?.()!==ventAge+1+ventWords||
+     typeof lib._si_listen_history!=='function'||typeof lib._si_ear_vent!=='function')
     throw Error('Rebuild the effects module and refresh the web data before launch.')
   const handle=lib._si_plume_new()
   if(!handle)throw Error('Could not start the plume renderer')
@@ -152,7 +153,7 @@ export async function exhaust(model:Assembly,low:boolean) {
       enu(slot+3,tmp.copy(direction).applyQuaternion(tower.quaternion))
     }
     buf[input+247]=0
-    buf[input+ventAge]=f.yard?.ventAge??0
+    buf[input+ventAge]=ventHistory(buf,input+ventAge+1,f.yard)
     if(f.parts[0].restrained&&f.escape){
       const path=f.escape.trail
       if(path.length%15||path.length>83*15)throw Error('Invalid shroud history')

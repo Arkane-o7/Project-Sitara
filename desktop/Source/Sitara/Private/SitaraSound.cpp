@@ -1,5 +1,6 @@
 #include "SitaraSound.h"
 #include "SitaraMode.h"
+#include "GroundVent.h"
 #include "Camera/CameraActor.h"
 #include "Dom/JsonObject.h"
 #include "Engine/Engine.h"
@@ -174,9 +175,9 @@ void ASitaraMode::UpdateAudio(const FVector& Eye,const FVector& Pad) {
     P[SI_E_RESTRAINED]=Held?1.:0.;
     for (int32 I=0;I<History.Num();I++) P[SI_E_PATH+I]=History[I]->AsNumber();
     double* S=Frame.Pose;
-    const double VentAge=State->HasTypedField<EJson::Object>(TEXT("yard"))?
-        State->GetObjectField(TEXT("yard"))->GetNumberField(TEXT("ventAge")):0.;
-    if (!si_listen_from(P,History.Num()/SI_E_STRIDE,S,VentAge)) {
+    double Trail[SI_VENT_WORDS];
+    const double VentAge=SitaraGround::Vent(State,Trail);
+    if (!si_listen_history(P,History.Num()/SI_E_STRIDE,S,VentAge,Trail)) {
         UE_LOG(LogTemp,Error,TEXT("SITARA invalid receiver"));
         return;
     }

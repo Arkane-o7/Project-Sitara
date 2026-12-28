@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M2 · Interrupted upper-stage fill and residual mist
+
+Q02–04, Q06, Q09, Q10, Q19, Q33–37, Q39 and Q40. The second discharge inherited 37.112 s of cumulative loss at 0.05 s of fresh vapour. It now follows the actual wet samples. Five saves survived seek and sliced restore. 18,432 pilot intervals, 36 cloud counts, 144 receiver paths, 36,864 transferred bits and 9,623,552 midpoint and boundary checks passed. Repeated both pilot walks natively. The 159 poses, camera checks, 44-state run, starts and web types passed. Full builds, Wasm comparison, actual visuals and listening remain pending during quiet hours. [Verification](documentation/m2-vent.md).
+
 ## 2026-12-28 · M2 · Opposing access platforms on six levels
 
 Q02–06, Q09, Q10, Q19, Q24, Q33–37, Q39 and Q40. Corrected guide count, arrangement, start elevation and stowed layout. Level two follows the pilot during the liquid-core and upper-stage approaches. The two recipes passed 361 angles per moving part and 1,521 sightlines each. The vehicle exports alone passed 165 sights each. Three starts, 2,355 camera projections, command grid and web types passed. Existing pad assets predate the change. Matched renders, whole bay visibility and both players still require verification. [Verification](documentation/m2-platforms.md).

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A dry tank stops producing vapour while existing mist drifts away and previously emitted sound travels to the listener. Refill follows the actual new loss and survives rewind. [Review](documentation/m2-vent.md).
+
 - Replaced four assumed high-bay guides with the six described by R07, added work-deck motion in the second level and moved the core cameras clear of the platforms. [Review](documentation/m2-platforms.md).
 
 - Added a travelling bridge, opposed drums, changing cable lengths and five temporary lifting frames to the authoring and player sources. The core supplies placement for both clients. [Review](documentation/m2-hoist.md).

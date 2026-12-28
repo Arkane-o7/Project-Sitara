@@ -155,5 +155,10 @@ if __name__=='__main__':
     for name,s in views(args.pilot,args.lenses):
         audit(s,pivots)
         frames[name]=s
+    if args.lenses:
+        from yard_hoist import audit as hoist
+        from yard_platforms import verify
+        verify(frames)
+        for s in frames.values():hoist(s)
     if args.output:args.output.write_text(json.dumps(frames)+'\n')
     print(len(frames),'states, 33 pad transforms and 16 axle witnesses each. Checked all 17 approvals.')
