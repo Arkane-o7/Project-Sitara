@@ -1,0 +1,116 @@
+import {actions,assign,describeKey,groups,hint,keyboardDefaults,keyProfile,setKeys,shortcutList,type KeyAction} from './keyboard'
+import './keyboard.css'
+
+// Capture only authored hints. Never rewrite telemetry or running HTML.
+// Every rebind starts from the same source, including reset after a reload.
+export function installKeyHints(){
+  const updates:(()=>void)[]=[]
+  for(const prop of ['aria-keyshortcuts','title','label']){
+    const selector=prop==='label'?'#camera optgroup[label]':'['+prop+']'
+    for(const node of document.querySelectorAll<HTMLElement>(selector)){
+      const initial=node.getAttribute(prop)!
+      if(!/\b[A-Z]\b/.test(initial))continue
+      updates.push(()=>{
+        const next=prop==='aria-keyshortcuts'?shortcutList(initial):hint(initial)
+        if(next)node.setAttribute(prop,next)
+        else node.removeAttribute(prop)
+      })
+    }
+  }
+  for(const node of document.querySelectorAll<HTMLElement>(
+    '#desk kbd,#camera option,#walk,#changeSeat,#guideOpen,#systemsAck,#studyHelp,#returnKeys,#guideKeys')){
+    const original=node.textContent??''
+    if(!/\b[A-Z]\b/.test(original))continue
+    updates.push(()=>{
+      const enabled=keyProfile().letters
+      if(node.tagName==='KBD')node.hidden=!enabled
+      if(!enabled&&node.id==='studyHelp')node.textContent='1–5 view · Arrows orbit · +/− zoom · Escape flight'
+      else if(!enabled&&node.id==='returnKeys')node.textContent='↑ ↓ select · Enter applies · Escape closes'
+      else if(!enabled&&node.id==='guideKeys')node.textContent='Use Hold for trim. Select an axis and adjust by 5°.'
+      else node.textContent=hint(original)
+    })
+  }
+  const sync=()=>updates.forEach(update=>update())
+  sync()
+  return sync
+}
+
+export function keyboardPanel(parent:HTMLElement,changed:()=>void){
+  let layout=keyProfile()
+  const section=document.createElement('section')
+  section.id='keyboard'
+  const intro=document.createElement('p')
+  intro.textContent='Choose a letter to swap two shortcuts. The same letter can have different actions on foot, in a console or in the inspector.'
+  const enable=document.createElement('label')
+  const box=document.createElement('input')
+  box.id='keyLetters'
+  box.type='checkbox'
+  enable.append('Use letter shortcuts',box)
+  const movement=document.createElement('label')
+  const tap=document.createElement('input')
+  tap.type='checkbox'
+  tap.id='tapWalk'
+  movement.append('Tap to walk instead of holding',tap)
+  const note=document.createElement('p')
+  note.textContent='With tap enabled, press a direction again to stop. Walking also stops on arrival at the lift or hatch. Sticks always return to rest on release.'
+  const status=document.createElement('p')
+  status.setAttribute('role','status')
+  const help=document.createElement('p')
+  help.textContent='Tab moves focus. Enter selects. Escape closes a panel. Space pauses during flight. Numbers, arrows and function keys stay fixed.'
+  section.append(intro,enable,help,movement,note,status)
+  const controls=new Map<KeyAction,HTMLSelectElement>()
+  function refresh(){
+    box.checked=layout.letters
+    tap.checked=layout.tap
+    for(const [name,control] of controls){
+      control.value=layout.keys[name]
+      control.disabled=!layout.letters
+    }
+  }
+  function commit(message:string){
+    const saved=setKeys(layout)
+    refresh()
+    changed()
+    status.textContent=saved?message:'Applied for this session. Device storage is unavailable.'
+  }
+  box.onchange=()=>{
+    layout={...layout,letters:box.checked}
+    commit(box.checked?'Letter shortcuts restored.':'Letter shortcuts off. Use Tab to reach a control.')
+  }
+  tap.onchange=()=>{
+    layout={...layout,tap:tap.checked}
+    commit(tap.checked?'Tap a direction once to walk and again to stop.':'Hold a direction to keep walking.')
+  }
+  for(const group of groups){
+    const field=document.createElement('fieldset')
+    const legend=document.createElement('legend')
+    legend.textContent=group.title
+    field.append(legend)
+    for(const name of group.actions){
+      const row=document.createElement('label')
+      const select=document.createElement('select')
+      select.dataset.action=name
+      for(const key of 'abcdefghijklmnopqrstuvwxyz')select.add(new Option(key.toUpperCase(),key))
+      select.onchange=()=>{
+        const previous=actions.find(a=>layout.keys[a]===select.value)!
+        layout=assign(layout,name,select.value)
+        commit(describeKey(name)+' now uses '+select.value.toUpperCase()+'. '+describeKey(previous)+
+          ' now uses '+layout.keys[previous].toUpperCase()+'.')
+      }
+      controls.set(name,select)
+      row.append(describeKey(name),select)
+      field.append(row)
+    }
+    section.append(field)
+  }
+  const restore=document.createElement('button')
+  restore.type='button'
+  restore.textContent='Restore keyboard defaults'
+  restore.onclick=()=>{
+    layout=keyboardDefaults()
+    commit('Default keyboard shortcuts restored.')
+  }
+  section.append(restore)
+  parent.append(section)
+  refresh()
+}

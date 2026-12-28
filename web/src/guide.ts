@@ -1,4 +1,5 @@
 import './guide.css'
+import {decodeKey,hint} from './keyboard'
 import {selector as $} from './platform'
 import {move,sight,targets} from './sight'
 import {time} from './telemetry'
@@ -72,7 +73,7 @@ export function orbitalGuide(pilot:Pilot,act:(key:Command,value?:number)=>Promis
     const progress=$<HTMLProgressElement>('#sightProgress')
     progress.hidden=!v.power
     if(progress.value!==v.fraction)progress.value=v.fraction
-    write(arm,v.armed?'Experiment on · Switch off':'Power experiment · E')
+    write(arm,v.armed?'Experiment on · Switch off':hint('Power experiment · E'))
     attribute(arm,'pressed',v.armed)
     attribute(arm,'disabled',!v.science)
     field('#sightRecord',v.fix)
@@ -142,10 +143,8 @@ export function orbitalGuide(pilot:Pilot,act:(key:Command,value?:number)=>Promis
   panel.oncancel=e=>{e.preventDefault();close()}
   panel.onkeydown=e=>{
     e.stopPropagation()
-    if(e.metaKey||e.ctrlKey||e.altKey)return
-    const k=e.key.toLowerCase()
-    if(k==='tab')return
-    if(e.target===rate&&k!=='escape'&&k!=='g'&&k!=='f4')return
+    const k=decodeKey(e)
+    if(!k||k==='tab')return
     if(e.repeat&&!k.startsWith('arrow')){e.preventDefault();return}
     if(k==='escape'||k==='g')close()
     else if(k==='m')mute()

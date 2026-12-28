@@ -1,4 +1,5 @@
 import './radio.css'
+import {decodeKey,hint} from './keyboard'
 import {contact,type Panel} from './contact'
 import {selector as $} from './platform'
 import type {Command,Pilot} from './pilot'
@@ -107,7 +108,7 @@ export function orbitalRadio(pilot:Pilot,act:(key:Command,value?:number)=>Promis
     const waiting=n.stage==='readback'
     button.classList.toggle('caution',waiting)
     attr(button,'aria-label',waiting?'Orbital radio · Crew reply requested':'Orbital radio')
-    write($('span',button),waiting?'Reply · T':'Radio · T')
+    write($('span',button),hint(waiting?'Reply · T':'Radio · T'))
     write($('b',button),waiting?'Reply':'Radio')
     const opening=!panel.open
     if(opening&&f.role!==6&&!crewReview)return
@@ -125,7 +126,7 @@ export function orbitalRadio(pilot:Pilot,act:(key:Command,value?:number)=>Promis
     write($('#carrier'),view.link)
     write(status,view.guidance)
     write(pause,f.paused?'Resume':'Pause')
-    write(role,view.ground?'Switch to crew · K':'Switch to ground · K')
+    write(role,hint(view.ground?'Switch to crew · K':'Switch to ground · K'))
     write(send,view.caption)
     attr(send,'aria-disabled',String(!view.command))
     attr(role,'aria-disabled',String(f.paused))
@@ -207,11 +208,9 @@ export function orbitalRadio(pilot:Pilot,act:(key:Command,value?:number)=>Promis
   panel.oncancel=e=>{e.preventDefault();void exit()}
   panel.onkeydown=e=>{
     e.stopPropagation()
-    if(e.metaKey||e.ctrlKey||e.altKey)return
-    const k=e.key.toLowerCase()
-    if(k==='tab')return
+    const k=decodeKey(e)
+    if(!k||k==='tab')return
     if(e.repeat){e.preventDefault();return}
-    if(e.target===rate&&k!=='escape'&&k!=='t')return
     if(k==='escape'||k==='t')void exit()
     else if(k==='k')swap()
     else if(k==='f5')storeFlight()

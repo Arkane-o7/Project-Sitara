@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-28 · M1 / M2 · Local key profiles and tap movement
+
+Q03, Q04, Q28, Q30, Q33, Q36, Q39 and Q40. `node --experimental-strip-types web/test/keyboard.mjs` and `web/test/walking-input.mjs artifacts/verify/works-pilot` passed. The real pilot reached the lift at 121, landing at 601 and hatch at 757. The corrected rebinding check asserts a full second from 20 to 40. Single-worker TypeScript, two browser script syntax checks and the gamepad and inspection camera checks passed. Screen layouts and input on a running browser are still queued under quiet hours. [Verification](documentation/m1-controller.md#keyboard-and-tap-movement--28-december).
+
 ## 2026-12-28 · M1 / M2 · Browser controller and inspection zoom
 
 Q03, Q04, Q28, Q30, Q33, Q36, Q39 and Q40. `node --experimental-strip-types` passed the controller, walking and inspection checks with a native walking tape and the actual Three.js camera. A 300-sample stick sweep issued 91 headings within one tick before correction, then one. Both triggers now need to return to rest. Zoom-in from 50 m now moves to 43.10 m instead of 58 m. The Playwright route passes syntax checking only. Single-worker TypeScript and `python3 tools/check_kit.py` pass. No browser, physical controller, audio or GPU during quiet hours. [Verification](documentation/m1-controller.md).

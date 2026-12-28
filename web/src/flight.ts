@@ -1,4 +1,6 @@
 import './flight.css'
+import {decodeKey,guardHold,hint as keyHint,instruction,keyProfile} from './keyboard'
+import {installKeyHints,keyboardPanel} from './keyboard-panel'
 import {controller,type Context} from './controller'
 import type {PadAction} from './gamepad'
 import {controllerPanel} from './controller-panel'
@@ -44,6 +46,7 @@ const hideConfirmation=()=>{
   if(!toast.hidden&&toast.dataset.saved==='true')toast.hidden=true
 }
 addEventListener('keydown',hideConfirmation,true)
+addEventListener('keydown',guardHold,true)
 addEventListener('pointerdown',hideConfirmation,true)
 function notice(message:unknown,lifetime?:'event'|'saved') {
   const content=message instanceof Error?message.message:String(message)
@@ -76,6 +79,7 @@ function keepRecording(record:string){
 }
 
 async function start(){
+  const keyHints=installKeyHints()
   const [world]=await Promise.all([openWorld(canvas),pilot.run('read')])
   const audio=sound(options,notice)
   const checkpoints=new Checkpoints(pilot.state.model,notice)
@@ -119,7 +123,7 @@ async function start(){
     })
     return saved||'Could not save. Check device storage.'
   },review)
-  const foot=walking(world.cameras,pilot,act,()=>!replay.active&&!replay.pending)
+  const foot=walking(world.cameras,pilot,act,()=>!replay.active&&!replay.pending,()=>keyProfile().tap)
   const desk=missionControl(world,pilot,act,foot.stop,menu,notice)
   const globe=orbitalMap(world.cameras,pilot,()=>{void queue(()=>pilot.run('read'))},message=>notice(message,'event'))
   const walkOption=$<HTMLOptionElement>('#camera option[value="walk"]')
@@ -146,7 +150,7 @@ async function start(){
     hidden(lens,!yard)
     if(yard?.views){
       for(const [i,v] of yard.views.entries()){
-        const title=v.label+' · C'
+        const title=v.label+keyHint(' · C')
         if(lens.options[i].textContent!==title)lens.options[i].textContent=title
       }
     }
@@ -173,7 +177,7 @@ async function start(){
     }
     hidden(cover,!walkingNow||a.zone!=='hatch'||!!a.door)
     cover.disabled=f.paused
-    text('#openCover',a.sealed?'Open covers · O':'Close covers · O')
+    text('#openCover',keyHint(a.sealed?'Open covers · O':'Close covers · O'))
     hud.classList.toggle('following',!!recoveryShot(f)&&!turning&&
       ['chase','director'].includes(world.cameras.mode)&&!replay.active)
     hud.classList.toggle('landing',f.rig.start!==null&&!turning&&!cabin&&!replay.active)
@@ -185,11 +189,13 @@ async function start(){
     if(cabin){
       const secured=!!(a.restraints&(1<<(f.crew-1)))
       text('#station','Seat 0'+f.crew+' · Reconstruction')
-      text('#viewNote',world.cameras.mode!=='seat' && (f.attached&64)?
-        'Shroud in place until separation. X returns to instruments.':
-        'Z for windows · X for seat or exterior')
-      text('#restraint',secured?'Release · B':'Secure · B')
-      text('#toggleHatch',a.sealed?'Open · O':'Close · O')
+      const shroud=world.cameras.mode!=='seat'&&!!(f.attached&64)
+      text('#viewNote',keyProfile().letters?
+        keyHint(shroud?'Shroud in place until separation. X returns to instruments.':
+          'Z for windows · X for seat or exterior'):
+        shroud?'Shroud in place until separation.':'Choose a window or exterior with Camera.')
+      text('#restraint',keyHint(secured?'Release · B':'Secure · B'))
+      text('#toggleHatch',keyHint(a.sealed?'Open · O':'Close · O'))
       $<HTMLButtonElement>('#changeSeat').disabled=f.paused
     }
     hidden($('#walk'),!(!walkingNow&&!f.boarded&&f.phase==='pad'&&!turning))
@@ -225,7 +231,9 @@ async function start(){
       if(current!==dl){$('#channels').innerHTML=dl;current=dl}
       const [title,hint,button,key]=walkingNow?route(f):task(f)
       hidden($('#procedure'),!title||turning)
-      text('#task',title); text('#hint',hint); text('#primary',button??'')
+      text('#task',title)
+      text('#hint',instruction(f.phase,hint))
+      text('#primary',button?keyHint(button):'')
       hidden(primary,!button)
       primary.disabled=f.paused
       command=key
@@ -444,10 +452,11 @@ async function start(){
     paragraph('Gaganyaan · '+driver+' · '+world.backend+' · '+(low?'Low':'High'))
     paragraph('The clock keeps its current setting while this menu is open. Use Space to pause before opening it.')
     option('Return to flight',close)
-    if(pilot.state.returnDesk)option('Return and recovery · N',()=>{close();homeward.show()})
-    if(pilot.state.steering.active&&pilot.state.role===1)option('Attitude and Earth sight · G',()=>{close();guide.show()})
-    if(pilot.state.network.active)option('Orbital radio · T',()=>{close();radio.show()})
+    if(pilot.state.returnDesk)option(keyHint('Return and recovery · N'),()=>{close();homeward.show()})
+    if(pilot.state.steering.active&&pilot.state.role===1)option(keyHint('Attitude and Earth sight · G'),()=>{close();guide.show()})
+    if(pilot.state.network.active)option(keyHint('Orbital radio · T'),()=>{close();radio.show()})
     option('Sound and captions · F7',mix)
+    option('Keyboard settings…',keyboardOptions)
     option('Controller settings…',controllerOptions)
     option('Save on this device',saveFlight)
     const manualSave=stored()
@@ -480,19 +489,27 @@ async function start(){
   }
   function about(){
     open('About this flight')
+    option('Keyboard settings…',keyboardOptions)
     option('Controller settings…',controllerOptions)
     paragraph('A fictional three-person rehearsal based on ISRO’s Gaganyaan programme and the uncrewed G1 hardware example. Launch timing, steering, masses, winds, service fittings and interiors are reconstructed.')
-    paragraph('A on the opening screen starts ground preparation. Enter checks the next task, then starts it. H holds or resumes work. D delegates the current phase or takes it back. Keys 1–3 set time to 1×, 10× or up to 1000×. Keys 4–6 set equipment to quarter, half or full speed. C cycles three virtual cameras for each job. Drag or use arrows to look around, + and − to zoom and Home to reset. A moving carrier takes time to stop. Holding a pump leaves the world clock running. Use Space to pause everything. F5 saves your flight.')
-    paragraph('On the crew arm use O to open the covers, F to enter and B to secure your belt. O closes the covers. X shows the seat or exterior, Q selects a crew member and Z cycles the two windows. The cabin layout and mechanisms are illustrative.')
-    paragraph('After orbit verification press G. Choose Window with the arrows and Enter. Power the experiment with E and hold the right window steady above sunlit ground. Z shows the spacecraft from outside. In Hold, R changes the trim axis and Q or W moves the target by five degrees. Drift leaves the module free to turn.')
-    paragraph('After orbit verification, open Return and recovery with N. Select a landing window, check the prediction and confirm to send the ship. Switch to the recovery team after splashdown. Use ↑ ↓ to select, ← → to adjust and Enter to apply. F6 opens the flight log.')
-    paragraph('After upper stage separation, T opens the radio. Select the next uplink with the arrow keys and request a report with Enter. K switches between ground and crew. Record a reply with Enter. If contact drops, the original sample waits for the next pass. Estimates use a clear horizon and omit future thrust. These are training procedures.')
-    paragraph('K switches between your camera and the rehearsal control desk. As director, poll with P and authorize with Enter. Use E for vehicle, N for NO GO and R to review a newer sample. Switch back with D, repeat the poll and use H to release. F holds the graph for the arrow keys. This training station uses an assumed receiver, data delay and wind limit.')
-    paragraph('Use I for live inspection. Select a stage or press A/D, then 1–5 to change view. W/S moves the plane, X/Y/Z snaps, F flips it and Shift + arrows tilts it. Press Q to choose a layer, G to filter it and I to return. The mission clock keeps its current setting.')
-    paragraph('J looks across the launch table. G cycles three virtual views of the crew bridge, cryogenic arm and ground leads until T+60. The arm sequence, release times and lower cable returns are illustrative. Crew and service arms must both clear before ignition.')
-    paragraph('Choose Cinematic or press P while flying to follow arm movement, the distant ignition and the booster release automatically. C, dragging the scene, or choosing another camera takes manual control. Continuous keeps one shot through the flight.')
-    paragraph('M mutes the sound. F7 opens the mix and captions. Space pauses the world. H holds or releases the count. C changes cameras. Y cycles the virtual flight mounts. Look down from the cryogenic stage, or ride either booster. These lenses stay fixed to the hardware. Use C to follow the crew again. Drag or use the arrow keys to orbit. Use + or − to zoom, Home to reset, 4 for the map, L for the log, F8 to review the flight and U to hide or show the display. Escape opens the menu.')
-    paragraph('On the map use D for an airborne part and G to cycle the ground track and inertial path. Pinch to zoom. Drag the time slider or use W/S to preview a coast without future thrust or staging. Home follows the vehicle again. Station times use the geometric horizon alone.')
+    if(keyProfile().letters){
+      const explain=(words:string)=>paragraph(keyHint(words))
+      explain('A on the opening screen starts ground preparation. Enter checks the next task, then starts it. H holds or resumes work. D delegates the current phase or takes it back. Keys 1–3 set time to 1×, 10× or up to 1000×. Keys 4–6 set equipment to quarter, half or full speed. C cycles three virtual cameras for each job. Drag or use arrows to look around, + and − to zoom and Home to reset. The moving carrier takes time to stop. Holding a pump leaves the world clock running. Use Space to pause everything. F5 saves your flight.')
+      explain('On the crew arm use O to open the covers, F to enter and B to secure your belt. O closes the covers. X shows the seat or exterior, Q selects a crew member and Z cycles the two windows. The cabin layout and mechanisms are illustrative.')
+      explain('After orbit verification press G. Choose Window with the arrows and Enter. Power the experiment with E and hold the right window steady above sunlit ground. Z shows the spacecraft from outside. In Hold, R changes the trim axis and Q or W moves the target by five degrees. Drift leaves the module free to turn.')
+      explain('After orbit verification, open Return and recovery with N. Select a landing window, check the prediction and confirm to send the ship. Switch to the recovery team after splashdown. Use ↑ ↓ to select, ← → to adjust and Enter to apply. F6 opens the flight log.')
+      explain('After upper stage separation, T opens the radio. Select the next uplink with the arrow keys and request a report with Enter. K switches between ground and crew. Record a reply with Enter. If contact drops, the original sample waits for the next pass. Estimates use a clear horizon and omit future thrust. These are training procedures.')
+      explain('K switches between your camera and the rehearsal control desk. As director, poll with P and authorize with Enter. Use E for vehicle, N for NO GO and R to review a newer sample. Switch back with D, repeat the poll and use H to release. F holds the graph for the arrow keys. This training station uses an assumed receiver, data delay and wind limit.')
+      explain('Use I for live inspection. Select a stage or press A/D, then 1–5 to change view. W/S moves the plane, X/Y/Z snaps, F flips it and Shift + arrows tilts it. Press Q to choose a layer, G to filter it and I to return. The mission clock keeps its current setting.')
+      explain('J looks across the launch table. G cycles three virtual views of the crew bridge, cryogenic arm and ground leads until T+60. The arm sequence, release times and lower cable returns are illustrative. Crew and service arms must both clear before ignition.')
+      explain('Choose Cinematic or press P while flying to follow arm movement, the distant ignition and the booster release automatically. C, dragging the scene, or choosing another camera takes manual control. Continuous keeps one shot through the flight.')
+      explain('M mutes the sound. F7 opens the mix and captions. Space pauses the world. H holds or releases the count. C changes cameras. Y cycles the virtual flight mounts. Look down from the cryogenic stage, or ride either booster. These lenses stay fixed to the hardware. Use C to follow the crew again. Drag or use the arrow keys to orbit. Use + or − to zoom, Home to reset, 4 for the map, L for the log, F8 to review the flight and U to hide or show the display. Escape opens the menu.')
+      explain('On the map use D for an airborne part and G to cycle the ground track and inertial path. Pinch to zoom. Drag the time slider or use W/S to preview a coast without future thrust or staging. Home follows the vehicle again. Station times use the geometric horizon alone.')
+    }else{
+      paragraph('Letter shortcuts are off. Tab through the controls and press Enter to choose. Switch them on in Keyboard settings for a guide to each shortcut.')
+      paragraph('Choose Prepare launch for ground operations, or Begin mission to start at the pad. Use Walk the pad to board by the lift, or Board crew for assistance. Choose a seat from Camera.')
+      paragraph('Space pauses the world. Open the return console to plan recovery. F5 saves this flight, F6 opens the report and F8 opens replay.')
+    }
     paragraph('The clock and flight dynamics run at 20 Hz. Time acceleration slows near critical events. A full engine-off turn with both apsides between 380 and 420 km is required for this rehearsal.')
     paragraph('Earth imagery by NASA Earth Observatory, Reto Stöckli, Robert Simmon and the Black Marble team. Contains modified Copernicus Sentinel data 2026. Cloud patterns and illumination are illustrative. Independent project with no agency endorsement.')
     for (const [path,title] of [['/sources.json','Reference register'],['/credits.csv','Asset credits'],['/three-LICENSE.txt','Three.js license'],['/wasm-notices.txt','Simulation licenses']]){
@@ -713,6 +730,17 @@ async function start(){
       setCamera(names[(names.indexOf(mode)+1)%names.length])
     }
   }
+  function keyboardOptions(){
+    open('Keyboard')
+    drawer.dataset.panel='keyboard'
+    keyboardPanel(body,()=>{
+      foot.stop()
+      keyHints()
+      refresh()
+    })
+    drawer.scrollTop=0
+    $('#close').focus({preventScroll:true})
+  }
   function controllerOptions(){
     open('Controller')
     drawer.dataset.panel='controller'
@@ -795,6 +823,7 @@ async function start(){
       desk.visible()?'desk':pilot.state.yard?.live?'ground':world.cameras.mode==='walk'?'walk':'flight',
     action:padAction,
     steer:foot.steer,
+    cancelWalk:foot.stop,
     notice:message=>{
       if(drawer.open&&drawer.dataset.panel==='controller')text('#padStatus',message)
       else if(!drawer.open)notice(message,'event')
@@ -807,7 +836,16 @@ async function start(){
       if(zoom!==1)world.cameras.magnify(zoom)
     }
   })
+  // Some panels own keyboard events, including propagation. Reserve
+  // Save before they run, so an unavailable command cannot reload a flight.
   addEventListener('keydown',e=>{
+    if(e.key==='F5'&&decodeKey(e)&&!radio.open()&&(beginning||!onTitle&&
+       (drawer.open||starts.open()||inspecting||systems.open()||guide.open()||
+        homeward.open()||replay.active)))e.preventDefault()
+  },true)
+  addEventListener('keydown',e=>{
+    const key=decodeKey(e)
+    if(!key)return
     if(starts.open()||beginning||systems.open()||radio.open()||guide.open()||homeward.open())return
     if(!onTitle&&!inspecting&&!drawer.open&&!desk.visible()&&!replay.active&&e.key==='F4'&&!e.repeat){
       e.preventDefault()
@@ -822,27 +860,25 @@ async function start(){
     }
     if(drawer.open)return
     if(onTitle){
-      if(!e.repeat&&e.key.toLowerCase()==='j'){e.preventDefault();queue(library);return}
-      if(!e.repeat&&['a','p'].includes(e.key.toLowerCase())){
-        e.preventDefault();queue(()=>starts.show(false,e.key.toLowerCase()==='a'));return
+      if(!e.repeat&&key==='j'){e.preventDefault();queue(library);return}
+      if(!e.repeat&&['a','p'].includes(key)){
+        e.preventDefault();queue(()=>starts.show(false,key==='a'));return
       }
       if(e.repeat||e.target instanceof HTMLButtonElement||e.target instanceof HTMLAnchorElement)return
       if(e.key===' '){e.preventDefault();setMotion(!motion)}
       if(e.key==='Enter'){e.preventDefault();queue(()=>begin())}
-      if(e.key.toLowerCase()==='v'){
+      if(key==='v'){
         e.preventDefault()
         startWalking()
       }
       return
     }
-    if(!e.repeat && e.key.toLowerCase()==='m'){audio.toggle();return}
-    if(inspecting){study?.key(e);return}
+    if(!e.repeat&&key==='m'){audio.toggle();return}
+    if(inspecting){study?.key(e,key);return}
     if(e.repeat)return
-    const key=e.key.toLowerCase()
     if(key==='f8'){e.preventDefault();review();return}
     if(replay.active){
-      if(e.target instanceof HTMLSelectElement || (e.target instanceof HTMLButtonElement && (key==='enter'||key===' ')))return
-      if(e.target instanceof HTMLInputElement&&['home','end','arrowleft','arrowright'].includes(key))return
+      if(e.target instanceof HTMLButtonElement&&(key==='enter'||key===' '))return
       if(replay.key(key,e.shiftKey)){e.preventDefault();return}
       if(key==='escape'){e.preventDefault();review();return}
       if(key==='enter'||key==='n'){e.preventDefault();branchPanel();return}
@@ -861,8 +897,7 @@ async function start(){
     }
     if(key==='f5'&&!replay.active){e.preventDefault();void saveFlight();return}
     if(desk.visible()||key==='k'&&!pilot.state.yard?.live){
-      if(e.target instanceof HTMLSelectElement && key!=='k' && key!=='escape' ||
-         e.target instanceof HTMLButtonElement && (key==='enter'||key===' '))return
+      if(e.target instanceof HTMLButtonElement&&(key==='enter'||key===' '))return
       if(desk.key(key))e.preventDefault()
       return
     }
@@ -871,8 +906,7 @@ async function start(){
     }
     if(key==='i'){e.preventDefault();inspect();return}
     if(key==='escape'){e.preventDefault();confirmFault=false;menu();return}
-    if(e.target instanceof HTMLSelectElement || (e.target instanceof HTMLButtonElement && (key==='enter'||key===' ')))return
-    if(e.target instanceof HTMLInputElement && (key.startsWith('arrow')||['home','end','pageup','pagedown'].includes(key)))return
+    if(e.target instanceof HTMLButtonElement&&(key==='enter'||key===' '))return
     if(pilot.state.yard?.live){
       if(key==='c'){e.preventDefault();cycleCamera();return}
       if(ground.key(key)){e.preventDefault();return}
@@ -887,7 +921,7 @@ async function start(){
       return
     }
     if(world.cameras.mode==='map'&&globe.key(key)){e.preventDefault();return}
-    if(!replay.active&&foot.press(key)){e.preventDefault();return}
+    if(!replay.active&&foot.press(key,e.key.toLowerCase())){e.preventDefault();return}
     if(key==='p'){e.preventDefault();setCamera(directed?'chase':'cinematic');canvas.focus()}
     else if(key==='v'&&!pilot.state.boarded&&pilot.state.phase==='pad'){setCamera(world.cameras.mode==='walk'?'director':'walk');canvas.focus()}
     else if(key===' '){e.preventDefault();pause()}
@@ -896,7 +930,7 @@ async function start(){
     else if(key==='q'&&pilot.state.boarded&&!pilot.state.paused)pickSeat()
     else if(key==='x'&&pilot.state.boarded)setCamera(world.cameras.mode==='seat'?'director':'seat')
     else if(key==='z'&&pilot.state.boarded)setCamera(world.cameras.mode==='right'?'left':world.cameras.mode==='left'?'seat':'right')
-    else if(key==='h'&&pilot.state.hold&&pilot.state.range.manual)notice('K · Only the flight director can release this hold.')
+    else if(key==='h'&&pilot.state.hold&&pilot.state.range.manual)notice('Only the flight director can release this hold.')
     else if(key==='h'&&pilot.state.phase==='countdown')act(pilot.state.hold?'release':'hold')
     else if(key==='enter'&&command&&!primary.disabled)act(command)
     else if(key==='j' && !inside(world.cameras.mode) && world.cameras.mode!=='walk' && pilot.state.met<=60)

@@ -6,6 +6,7 @@ type Port={
   action:(key:PadAction,context:Context)=>void
   look:(dx:number,dy:number,zoom:number)=>void
   steer:(x:number,y:number)=>void
+  cancelWalk:()=>void
   notice:(message:string)=>void
 }
 const pages:Record<Context,string>={
@@ -20,7 +21,8 @@ const pause:Record<string,string>={
 }
 const choices='summary,button:not(:disabled),select:not(:disabled),input:not(:disabled):not([type=file]),a[href]'
 const usable=(e:HTMLElement)=>!e.closest('[hidden],[inert]')&&e.getClientRects().length>0&&
-  getComputedStyle(e).visibility==='visible'&&e.id!=='forward'&&e.id!=='back'
+  getComputedStyle(e).visibility==='visible'&&
+  (e.id!=='forward'&&e.id!=='back'||e.hasAttribute('aria-pressed'))
 const focus=(control:HTMLElement)=>{
   document.documentElement.dataset.padFocus=''
   control.focus({preventScroll:true})
@@ -98,7 +100,10 @@ export function controller(port:Port){
   const disconnect=()=>{
     reader.disconnect()
     connecting=false
-    stop()
+    // A directional pad can also activate a latched walk button. An
+    // unplugged player must not keep moving with both sticks at rest.
+    usingStick=false
+    port.cancelWalk()
     unfocus()
     if(!document.hidden)port.notice('Controller disconnected. Keyboard and touch are still available.')
   }

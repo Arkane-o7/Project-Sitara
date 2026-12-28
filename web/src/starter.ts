@@ -1,4 +1,5 @@
 import './starter.css'
+import {decodeKey} from './keyboard'
 import {selector as $} from './platform'
 import {time} from './telemetry'
 import type {Pilot, PhaseCard} from './pilot'
@@ -78,8 +79,8 @@ export function phases(pilot:Pilot,fly:(phase:PhaseCard)=>void) {
   start.onclick=apply
   $('#phaseBack').onclick=()=>picker.close()
   picker.onkeydown=e=>{
-    if(e.metaKey||e.ctrlKey||e.altKey)return
-    const key=e.key.toLowerCase()
+    const key=decodeKey(e)
+    if(!key)return
     const delta=key==='arrowdown'||key==='arrowright'?1:key==='arrowleft'||key==='arrowup'?-1:0
     if(delta||/^[1-9]$/.test(key)){
       const next=delta?(index+delta+cards.length)%cards.length:Number(key)-1

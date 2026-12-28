@@ -1,4 +1,5 @@
 import './readiness.css'
+import {hint,keyProfile} from './keyboard'
 import {meter} from './return-controls'
 import {pickOrder,stillValid,workStatus,type WorkOrder} from './work-orders'
 import {selector as $} from './platform'
@@ -92,13 +93,13 @@ export function readiness(pilot:Pilot,queue:(f:()=>Promise<unknown>)=>Promise<un
       put(feed,type)
       drive.setAttribute('aria-label',type+' setting')
     }
-    put(keys,'1–3 time'+(manual?' · 4–6 equipment':'')+(y.running?' · H hold':''))
+    put(keys,'1–3 time'+(manual?' · 4–6 equipment':'')+(y.running&&keyProfile().letters?hint(' · H hold'):''))
     for(const [i,b] of buttons.entries()){
       const o=p.options[i]
       b.hidden=!o
       if(!o)continue
       b.disabled=!o.enabled
-      if(i<2)put(b,o.label+' · '+(i?'D':'↵'))
+      if(i<2)put(b,o.label+(i?hint(' · D'):' · ↵'))
       else b.setAttribute('aria-pressed',String(y.feed===2**(o.value-8)))
     }
   }

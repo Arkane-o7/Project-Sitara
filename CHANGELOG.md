@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added shared browser letter assignments, Tab-accessible settings, tap movement and guards against a held confirmation, browser chords and a slider also commanding the vehicle. [Review](documentation/m1-controller.md#keyboard-and-tap-movement--28-december).
+
 - Added browser controller settings, remappable buttons, stick and trigger controls, focus navigation and input handover. Fixed reversed inspection zoom. Device and browser checks pending. [Review](documentation/m1-controller.md).
 
 - Restoring a live walk now releases stale movement, preserves the original recording and faces the hatch above the pad. Independent inputs release separately. [Review](documentation/m1-ingress.md#on-foot-continuation--28-december).

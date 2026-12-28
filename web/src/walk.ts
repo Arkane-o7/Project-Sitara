@@ -17,15 +17,34 @@ export function route(f:Snapshot):[string,string,string?,Command?] {
 }
 
 export function walking(cameras:Cameras,pilot:Pilot,send:(key:Command,value?:number)=>unknown,
-                        live:()=>boolean=()=>true){
+                        live:()=>boolean=()=>true,tap:()=>boolean=()=>false){
   // A hardware key, a held button and each touch own separate sources.
   // Releasing one must never cancel another input with the same direction.
   const held=new Map<string,string>()
   let last=pilot.state.access.heading
   const entry=pilot.state.access.feet
   let side=0,forward=0,steeredAt:string|undefined
+  let latched:{key:string,zone:string}|undefined
+  const arrows=[['forward','w'],['back','s']].map(([id,key])=>({
+    id,key,b:document.querySelector<HTMLButtonElement>('#'+id)!
+  }))
+  let displayed='initial'
+  function sync(){
+    const active=tap()?latched?.key??'idle':'hold'
+    if(displayed===active)return
+    displayed=active
+    for(const {b,key} of arrows){
+      if(active==='hold')b.removeAttribute('aria-pressed')
+      else b.setAttribute('aria-pressed',String(active===key))
+      b.textContent=active===key?'■':key==='w'?'↑':'↓'
+      b.title=active==='hold'?'Hold to walk '+(key==='w'?'forward':'backward'):
+        active===key?'Tap again to stop':'Tap to walk '+(key==='w'?'forward':'backward')
+    }
+  }
   function clear(){
     held.clear()
+    latched=undefined
+    sync()
     side=forward=0
     steeredAt=undefined
   }
@@ -44,6 +63,10 @@ export function walking(cameras:Cameras,pilot:Pilot,send:(key:Command,value?:num
       last=-1
       clear()
       return
+    }
+    if(latched&&a.zone!==latched.zone){
+      if(a.zone==='lift'||a.zone==='hatch')clear()
+      else latched.zone=a.zone
     }
     let dx=side,dy=forward
     if(held.size){
@@ -69,10 +92,12 @@ export function walking(cameras:Cameras,pilot:Pilot,send:(key:Command,value?:num
     }
   }
   function steer(x:number,y:number){
+    if(latched&&(x||y))clear()
     side=x;forward=y
     drive()
   }
   function turn(){
+    if(latched)clear()
     cameras.yaw+=Math.PI
     cameras.tilt=-.087
     drive(true)
@@ -84,7 +109,15 @@ export function walking(cameras:Cameras,pilot:Pilot,send:(key:Command,value?:num
   function press(key:string,source=key){
     if(cameras.mode!=='walk'||!live())return false
     if(['w','a','s','d'].includes(key)){
-      held.set(source,key)
+      if(tap()){
+        const cancel=latched?.key===key
+        clear()
+        if(!cancel){
+          latched={key,zone:pilot.state.access.zone}
+          held.set('tap',key)
+          sync()
+        }
+      }else held.set(source,key)
       drive()
     }else if(key==='t')turn()
     else if(key==='f'){
@@ -100,18 +133,24 @@ export function walking(cameras:Cameras,pilot:Pilot,send:(key:Command,value?:num
   addEventListener('blur',stop)
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
   document.querySelector<HTMLButtonElement>('#turnaround')!.onclick=turn
-  for(const [id,key] of [['forward','w'],['back','s']]){
-    const b=document.querySelector<HTMLButtonElement>('#'+id)!
+  for(const {b,id,key} of arrows){
+    // Use a completed native click for tap mode. Pointer cancellation,
+    // scrolling away and keyboard repeats must never start a movement.
+    b.onclick=()=>{if(tap())press(key,id)}
     b.onpointerdown=e=>{
-      if(e.button!==0)return
+      if(e.button!==0||tap())return
       e.preventDefault()
       b.setPointerCapture(e.pointerId)
       press(key,'touch'+e.pointerId)
     }
     b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>release('touch'+e.pointerId)
-    b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();press(key,id)}}
+    b.onkeydown=e=>{
+      if(tap()||e.defaultPrevented||e.isComposing||e.metaKey||e.ctrlKey||e.altKey)return
+      if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)press(key,id)}
+    }
     b.onkeyup=e=>{if(e.key===' '||e.key==='Enter')release(id)}
     b.onblur=()=>release(id)
   }
+  sync()
   return {drive,press,stop,steer,restored,away}
 }

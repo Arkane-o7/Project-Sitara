@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {walking,route} from '../src/walk.ts'
+import {assign,keyboardDefaults,decodeKey} from '../src/keyboard.ts'
 
 const core=process.argv[2]
 function fly(...commands){
@@ -24,7 +25,7 @@ assert.ok(continued.state.access.feet[1]>loaded.state.access.feet[1]+1.39)
 // Only input bindings are stand-ins. All vehicle state is from the pilot.
 const listeners=new EventTarget()
 globalThis.addEventListener=listeners.addEventListener.bind(listeners)
-const nodes=new Map(['#forward','#back','#turnaround'].map(k=>[k,{setPointerCapture(){}}]))
+const nodes=new Map(['#forward','#back','#turnaround'].map(k=>[k,{attrs:new Map(),setPointerCapture(){},setAttribute(k,v){this.attrs.set(k,v)},removeAttribute(k){this.attrs.delete(k)}}]))
 globalThis.document={querySelector:k=>nodes.get(k),addEventListener:globalThis.addEventListener}
 const camera={mode:'walk',yaw:0,tilt:0},pilot={state:loaded.state},sent=[]
 let live=true
@@ -92,6 +93,23 @@ foot.steer(.041,1)
 foot.steer(0,0)
 assert.deepEqual(drop(),[['walk',2.5],['walk',-1]])
 assert.match(route(pilot.state)[1],/Hold W/)
+// Rebind on foot, then restore defaults before releasing the original
+// physical key. The flight still receives an immediate stop.
+let layout=assign(keyboardDefaults(),'forward','i')
+const physical='i'
+const action=decodeKey({key:physical},layout)
+assert.ok(foot.press(action,physical))
+layout=keyboardDefaults()
+assert.equal(decodeKey({key:physical},layout),'i')
+keyup('I')
+const bound=drop()
+assert.deepEqual(bound,[['walk',0],['walk',-1]])
+const [,,released,end]=fly('cmd 0 1 1 5 14 '+bound[0][1],'advance 20 0',
+  'cmd 20 2 1 5 14 '+bound[1][1],'advance 40 0')
+assert.equal(released.state.access.heading,-1)
+assert.equal(Number(end.state.tick)-Number(released.state.tick),20)
+assert.deepEqual(end.state.access.feet,released.state.access.feet)
+console.log('Rebound walking order stopped on original physical key release at tick',released.state.tick)
 live=false
 pilot.state=loaded.state
 foot.restored()
@@ -129,3 +147,62 @@ other.drive()
 assert.deepEqual(drop(),[])
 assert.equal(fly('restore '+tape.save,'save').at(-1).save,tape.save)
 console.log('Keyboard, duplicate sources, pointer cancellation, stick, focus, replay, pause, lift and boarding passed')
+drop()
+camera.yaw=0
+pad.state=initial.state
+let tap=true
+const steps=walking(camera,pad,(...a)=>sent.push(a),()=>true,()=>tap)
+steps.press('w')
+keyup('w')
+steps.drive()
+assert.deepEqual(drop(),[['walk',0]])
+assert.equal(forward.attrs.get('aria-pressed'),'true')
+const onLift=fly('cmd 0 1 1 5 14 0','advance 121 0').at(-1)
+pad.state=onLift.state
+assert.equal(pad.state.access.zone,'lift')
+steps.drive()
+assert.deepEqual(drop(),[['walk',-1]],'stop on lift arrival')
+assert.equal(forward.attrs.get('aria-pressed'),'false')
+pad.state=fly('restore '+tape.save,'advance 70 0').at(-1).state
+steps.restored()
+steps.drive()
+assert.deepEqual(drop(),[['walk',-1]])
+forward.onpointerdown(touch(21))
+forward.onpointercancel(touch(21))
+assert.deepEqual(drop(),[],'a cancelled tap cannot start walking')
+forward.onclick()
+assert.deepEqual(drop(),[['walk',0]])
+forward.onclick()
+assert.deepEqual(drop(),[['walk',-1]])
+steps.press('a')
+steps.press('d')
+steps.press('d')
+assert.deepEqual(drop(),[['walk',270],['walk',90],['walk',-1]])
+back.onclick()
+listeners.dispatchEvent(new Event('blur'))
+assert.deepEqual(drop(),[['walk',180],['walk',-1]])
+steps.press('w')
+steps.steer(1,0)
+steps.steer(0,0)
+assert.deepEqual(drop(),[['walk',0],['walk',90],['walk',-1]])
+const ride=['cmd 0 1 1 5 14 0','advance 121 0','cmd 121 2 1 5 14 -1',
+  'cmd 121 3 1 5 15 0','advance 601 0']
+pad.state=fly(...ride).at(-1).state
+steps.restored()
+assert.equal(pad.state.access.feet[2],37.53)
+camera.yaw=Math.PI
+forward.onclick()
+assert.deepEqual(drop(),[['walk',180]])
+ride.push('cmd 601 4 1 5 14 180','advance 757 0')
+pad.state=fly(...ride).at(-1).state
+assert.equal(pad.state.access.zone,'hatch')
+steps.drive()
+assert.deepEqual(drop(),[['walk',-1]])
+const parked=fly(...ride,'cmd 757 5 1 5 14 -1','advance 777 0').at(-1).state
+assert.equal(parked.tick,'777')
+assert.deepEqual(parked.access.feet,pad.state.access.feet)
+console.log('Pilot travelled deck to hatch by lift. At rest from 757 to',parked.tick)
+tap=false
+steps.stop()
+assert.equal(forward.attrs.has('aria-pressed'),false)
+console.log('Tap to walk, directional takeover, lift stop, cancellation, blur and mode reset passed')

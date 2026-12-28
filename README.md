@@ -90,7 +90,7 @@ For the [packaged timing protocol](documentation/m1-performance.md), add `watch`
 
 ## Fly in the browser
 
-The development source adds [controller setup and assignments](documentation/m1-controller.md) under About and in the flight menu. The Web-02 archive predates these changes. Check the verification notes before using a device.
+The development source adds [keyboard and tap movement](documentation/m1-controller.md#keyboard-and-tap-movement--28-december) and [controller settings](documentation/m1-controller.md) under About and in the flight menu. The Web-02 archive predates these changes. Check the verification notes before using a device.
 
 For the [same return route](documentation/m2-return-interface.md) in a rebuilt web preview use `npm --prefix web run preview -- --port 4175` and open [the development flight](http://127.0.0.1:4175/flight.html). Begin on Earth, use the main action three times, select 1,000× and open the return panel with **N** after orbit verification. **F6** shows crew receipts and events.
 

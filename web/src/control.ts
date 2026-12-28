@@ -1,4 +1,5 @@
 import './control.css'
+import {hint} from './keyboard'
 import {selector as $} from './platform'
 import {label,stations,time} from './telemetry'
 import type {Command,Pilot,Snapshot} from './pilot'
@@ -201,7 +202,7 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
       const block=f.paused||!enabled
       if(b.disabled!==block)b.disabled=block
     }
-    write('toOther',dir?'Vehicle · E':'Director · D')
+    write('toOther',hint(dir?'Vehicle · E':'Director · D'))
     button('toOther').setAttribute('aria-keyshortcuts',dir?'E':'D')
     allow('toCrew',true,!confirm)
     allow('toOther',true,!confirm)
@@ -209,7 +210,7 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
     allow('authorize',dir&&pad,clear)
     allow('veto',!dir&&ground&&!veto)
     allow('review',!dir&&ground&&veto,r.canReview)
-    write('deskHold',held?'Release · H':'Hold · H')
+    write('deskHold',hint(held?'Release · H':'Hold · H'))
     allow('deskHold',count&&(!held||dir),!held||clear)
     allow('scrub',dir&&held)
     allow('confirmScrub',confirm)

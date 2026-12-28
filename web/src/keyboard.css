@@ -1,0 +1,14 @@
+#drawer[data-panel=keyboard] {width:min(548px,94vw);scroll-padding:70px 12px 16px}
+#keyboard label {display:grid;grid-template-columns:minmax(0,1fr) 72px;align-items:center;gap:12px;
+  min-height:52px;padding-block:4px;border-bottom:1px solid var(--rule);font-size:15px}
+#keyboard input {width:24px;height:24px;margin:0;justify-self:center;accent-color:var(--amber)}
+#keyboard fieldset {min-inline-size:0;border:0;padding:0;margin:20px 0}
+#keyboard legend {color:var(--amber);padding:0;font-size:17px;font-weight:600}
+#keyboard select {background:#142c40;padding-inline:12px;width:100%;font:16px var(--mono)}
+#keyboard select:disabled {opacity:.65;cursor:default}
+#keyboard [role=status] {color:#ace8dd}
+#keyboard [role=status]:empty {margin:0}
+@media(max-width:480px){
+  #drawer[data-panel=keyboard] {padding-inline:16px;max-height:92dvh}
+  #keyboard label {grid-template-columns:minmax(0,1fr) 62px}
+}

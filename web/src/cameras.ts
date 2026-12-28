@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {decodeKey} from './keyboard'
 import { local } from './assembly'
 import { Frame } from './coordinates'
 import {placeWorkLens} from './ground-optics'
@@ -112,6 +113,7 @@ export class Cameras {
       this.magnify(Math.exp(Math.sign(e.deltaY)*.12))
     },{passive:false})
     canvas.addEventListener('keydown',e=>{
+      if(!decodeKey(e))return
       if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-'].includes(e.key))this.override?.()
       switch(e.key) {
         case 'ArrowLeft':this.move(14,0);break

@@ -74,6 +74,7 @@ dd span{font:12px/1.4 var(--mono);color:var(--ice)}
 #steps{margin-top:10px;display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:6px;user-select:none}
 #steps button{touch-action:none;-webkit-touch-callout:none}
 #hud #steps button:not(#turnaround){font-size:21px}
+#hud #steps button[aria-pressed=true]{background:var(--amber);color:var(--night);border:2px solid var(--night)}
 #cue{font-size:14px;font-weight:550;letter-spacing:.03em}
 #notice{position:fixed;z-index:3;top:22%;left:50%;transform:translateX(-50%);max-width:85vw;
  border:1px solid var(--rule);background:var(--panel);padding:14px 20px}

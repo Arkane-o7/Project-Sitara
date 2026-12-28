@@ -1,4 +1,5 @@
 import './systems.css'
+import {decodeKey} from './keyboard'
 import {selector as $} from './platform'
 import type {Command,Habitat,Pilot,Snapshot} from './pilot'
 import {circuits,warnings} from './circuits'
@@ -145,8 +146,8 @@ export function cabinSystems(pilot:Pilot,act:(key:Command,value?:number)=>Promis
   }
   panel.onkeydown=e=>{
     e.stopPropagation()
-    if(e.altKey||e.ctrlKey||e.metaKey)return
-    const key=e.key.toLowerCase()
+    const key=decodeKey(e)
+    if(!key)return
     if(e.repeat&&['enter',' ','z','f4'].includes(key)){e.preventDefault();return}
     if(key==='f4'){e.preventDefault();back();return}
     if(key==='escape'){
@@ -154,7 +155,6 @@ export function cabinSystems(pilot:Pilot,act:(key:Command,value?:number)=>Promis
       if(guard){guard=false;refresh()}else back()
       return
     }
-    if(e.target===rate)return
     if(['arrowup','arrowdown'].includes(key)){
       e.preventDefault()
       keys[(row+keys.length+(key==='arrowdown'?1:-1))%keys.length].focus()

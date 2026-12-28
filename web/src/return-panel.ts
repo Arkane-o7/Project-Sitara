@@ -1,4 +1,5 @@
 import './return-panel.css'
+import {decodeKey,hint} from './keyboard'
 import {selector as $} from './platform'
 import {time} from './telemetry'
 import {dial,dispatchKey,meter,nextRow} from './return-controls'
@@ -58,10 +59,10 @@ export function returnConsole(pilot:Pilot,queue:Queue,log:()=>void,review:()=>vo
   function refresh(live=true){
     const f=pilot.state,d=f.returnDesk
     open.hidden=!live||!d
-    if(d)write(open,f.phase==='recovered'?'Recovery log · N':f.role===7?'Recovery team · N':
+    if(d)write(open,hint(f.phase==='recovered'?'Recovery log · N':f.role===7?'Recovery team · N':
       f.phase==='countdown'?'Pad escape · N':
       f.phase==='escape'||f.phase==='reorient'?'Escape instruments · N':
-      f.phase==='orbit'?'Return to Earth · N':'Return and recovery · N')
+      f.phase==='orbit'?'Return to Earth · N':'Return and recovery · N'))
     if(!panel.open)return
     if(!d||!live){close();return}
     const final=d.options.length===0
@@ -157,10 +158,9 @@ export function returnConsole(pilot:Pilot,queue:Queue,log:()=>void,review:()=>vo
   speed.onchange=()=>issue('rate',Number(speed.value))
   panel.oncancel=e=>{e.preventDefault();close()}
   panel.onkeydown=e=>{
-    if(e.metaKey||e.ctrlKey||e.altKey||e.key==='Tab')return
-    const k=e.key.toLowerCase()
+    const k=decodeKey(e)
+    if(!k||k==='tab')return
     const count=pilot.state.returnDesk?.options.length??0
-    if(e.target===speed&&!['n','escape','f6','f8'].includes(k))return
     if(e.repeat&&!k.startsWith('arrow')){e.preventDefault();return}
     if(k==='escape'||k==='n')close()
     else if(k==='m')mute()

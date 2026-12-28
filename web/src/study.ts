@@ -408,11 +408,8 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
     camera.updateProjectionMatrix()
     world.renderer.render(scene,camera)
   }
-  function key(e:KeyboardEvent){
-    const k=e.key.toLowerCase()
+  function key(e:KeyboardEvent,k:string){
     if(k==='escape'||k==='i'){e.preventDefault();if(!e.repeat)leave();return}
-    if(e.target instanceof HTMLSelectElement && ['arrowleft','arrowright','arrowup','arrowdown',' ','enter','home','end'].includes(k))return
-    if(e.target instanceof HTMLInputElement && (k.startsWith('arrow')||['home','end'].includes(k)))return
     if(e.target instanceof HTMLButtonElement && (k==='enter'||k===' '))return
     if(e.repeat&&!k.startsWith('arrow')&&!['w','s','+','-','='].includes(k))return
     if(k===' ')pause()
