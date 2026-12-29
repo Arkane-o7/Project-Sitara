@@ -11,7 +11,10 @@ assert(Number.isInteger(passes)&&passes>0&&Number.isInteger(samples)&&samples>=6
 const profiles=[['WebGPU','high',''],['WebGL 2','low','&backend=gl']]
 const browser=await openBrowser()
 const map=process.env.MAP==='1'
-const tracks=map?[['ascent',2800,'4'],['release',3875,''],['coast',100000,'']]:[['ascent',2800,'y'],['release',3875,''],['coast',18000,'c']]
+const ground=process.env.GROUND==='1'
+assert.ok(!map||!ground,'Choose one camera profile')
+const tracks=ground?[['pad',1140,'c'],['rise',1350,''],['trail',1830,'']]:
+  map?[['ascent',2800,'4'],['release',3875,''],['coast',100000,'']]:[['ascent',2800,'y'],['release',3875,''],['coast',18000,'c']]
 const data={model:os.cpus()[0].model,ram:os.totalmem(),release:os.release(),
   browser:browser.version(),warmup:45,passes,samples,measurements:[]}
 const stats=a=>{
@@ -40,7 +43,7 @@ try{
       const check=await read()
       assert.deepEqual(check.resolution,[1280,720])
       assert.equal(check.backend,backend)
-      assert.equal(check.mode,map?'map':name==='coast'?'chase':'west')
+      assert.equal(check.mode,map?'map':ground||name==='coast'?'chase':'west')
       assert.equal(Number(check.state.tick),start)
       if(map){
         await step(0)

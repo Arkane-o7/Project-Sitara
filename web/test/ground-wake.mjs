@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
+import {execFileSync} from 'node:child_process'
 import {openBrowser} from './browser.mjs'
 
 const base=process.env.BASE??'http://127.0.0.1:4324'
@@ -32,7 +33,8 @@ try{
       assert.equal(Number(r.state.tick),t)
       assert.equal(r.backend,tag==='gpu'?'WebGPU':'WebGL 2')
       assert.deepEqual(r.resolution,[1280,720])
-      await page.screenshot({path:out+'/'+tag+'-'+name+'.png'})
+      const file=out+'/'+tag+'-'+name+'.png'
+      await page.screenshot({path:file})
       const held=await step()
       assert.deepEqual(held.plume,r.plume)
       assert.deepEqual(held.state,r.state)
@@ -41,6 +43,25 @@ try{
       // A revised build must carry the wake even on a direct seek.
       if(reference||r.plume.wake){
         const {cards,extent}=r.plume.wake
+        const green=box=>execFileSync('magick',[file,'-crop',box,'+repage','-depth','8','rgb:-'])
+          .filter((_,i)=>i%3===1)
+        if(name==='approach'){
+          // A wide map with the vehicle bias left stripes across the lawn.
+          // Compare adjacent scanlines inside the verge away from the kerb.
+          const g=green('112x65+482+557')
+          assert.equal(g.length,112*65)
+          const lines=g.filter((v,i)=>i>=112&&Math.abs(v-g[i-112])>25).length
+          assert.ok(lines<.01*g.length,'Check wide shadow map bias on the grass')
+        }
+        if(name==='down-1830'){
+          // Inspect the distant exhaust below the old near-plume limit.
+          // This catches an unbound draw even if the history is populated.
+          const g=green('150x85+480+505')
+          assert.equal(g.length,150*85)
+          const mean=g.reduce((s,v)=>s+v,0)/g.length
+          console.log(tag,'wake green mean',mean)
+          assert.ok(mean>39&&mean<75,'Missing or overexposed exhaust trail')
+        }
         assert.ok(cards<=(tag==='gpu'?400:200))
         if(t<1200||t>=4100)assert.deepEqual({cards,extent},{cards:0,extent:0})
         if(t>=1510&&t<=2640){

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Verified the offline [Web-11b-Ground package](documentation/ground-wake.md#web-11b-ground) with assembly hall shadows, weathered transport rails and a repeatable chase-camera recording.
+
 - Added [ground textures, layered foliage, apron wear, pad shadows and a wind-driven smoke trail](documentation/ground-wake.md) to the browser flight.
 
 - Verified the offline [Web-11b-Dawn package](documentation/visual-overhaul.md#web-11b-dawn-verification) and corrected stale exhaust glow after rapid camera changes.

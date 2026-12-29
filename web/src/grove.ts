@@ -4,7 +4,7 @@ import {file} from './platform'
 
 // SFOR v1 uses the same ENU placement and terrain height as the Unreal client.
 // Only the basis changes. North points down -Z and height is +Y.
-export async function buildGrove(low:boolean) {
+export async function buildGrove(low:boolean,solar:T.Node<'vec3'>) {
   const [raw,atlas]=await Promise.all([
     file(low?'/stands-low.bin':'/stands.bin').then(r=>r.arrayBuffer()),
     new T.TextureLoader().loadAsync('/T_Grove.png')
@@ -143,9 +143,12 @@ export async function buildGrove(low:boolean) {
   branch.maskNode=leaf.r.greaterThan(.52).and(rate.greaterThan(noise.add(.00001)))
   const lit=normalize(vec3(local.x,local.y,max(.12,local.dot(local).oneMinus().max(0).sqrt())))
   branch.normalNode=lit
-  branch.colorNode=kind.rgb.mul(leaf.g.mul(leaf.g).mul(1.45).add(.39))
-    .mul(local.y.mul(.37).add(.86))
+  branch.colorNode=kind.rgb.mul(leaf.g.mul(leaf.g).mul(1.78).add(.43))
+    .mul(local.y.mul(.43).add(.9))
+  // A small diffuse leaf transmission term keeps shaded crowns legible.
+  branch.emissiveNode=kind.rgb.mul(leaf.g).mul(.077).mul(smoothstep(-.04,.24,solar.y))
   const detail=new T.Mesh(cards,branch)
+  detail.receiveShadow=true
   detail.frustumCulled=false
   detail.name='Sriharikota · crown clusters'
   clumps.add(detail)

@@ -107,7 +107,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     }
   }
   const ready=Promise.all([loadAssembly(low),buildSite(low,detail)]).then(async([m,site])=>{
-    weatherPad(m.pad,site.grain)
+    weatherPad(m.pad,site.grain,site.hallSun)
     landscape.add(m.pad,site.root)
     m.pad.add(...lamps)
     cameras.tower.copy(local(m.parts.get('SLP')!.sockets.towerCam))

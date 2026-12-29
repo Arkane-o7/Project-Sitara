@@ -1,14 +1,14 @@
 import * as T from 'three/webgpu'
 import {abs,exp,float,fwidth,length,materialColor,materialRoughness,max,min,mix,normalLocal,
   positionLocal,smoothstep,texture,vec2,vec3} from 'three/tsl'
-import {apronLight} from './ground-detail'
+import {apronLight,hallLight} from './ground-detail'
 
-type Finish='slab'|'tar'|'lawn'|'wall'|'paint'|'deck'
+type Finish='slab'|'tar'|'lawn'|'wall'|'paint'|'deck'|'rail'|'hall'
 type V2=T.Node<'vec2'>
 
 // Only the pad meshes listed below share these local metres. A separate
 // material instance protects shared paint, signage, the crew and the rig.
-export function weatherPad(pad:T.Group,grain:T.Texture){
+export function weatherPad(pad:T.Group,grain:T.Texture,hallSun:T.Node<'vec3'>){
   const materials=new Map<string,T.MeshStandardNodeMaterial>()
   function weather(m:T.MeshStandardMaterial,style:Finish){
     const key=m.uuid+style
@@ -53,6 +53,24 @@ export function weatherPad(pad:T.Group,grain:T.Texture){
       const track=tyre.mul(wide.g.mul(.32).add(.12))
       surface.colorNode=source.mul(dust.sub(track)).add(vec3(.033,.026,.017).mul(gravel))
       surface.roughnessNode=mid.g.mul(.21).add(.8).sub(track.mul(.59))
+    }else if(style==='rail'){
+      // Keep the authored joints, paired steel rails and painted stripes
+      // independent. Stain the paving and surrounding shoulder only.
+      const grit=mid.g.mul(.41).add(fine.g.mul(.26)).add(.64)
+      const wet=smoothstep(.42,.78,wide.r.mul(.58).add(mid.r.mul(.42)))
+      const stone=mix(vec3(1.06,1.04,1.01),vec3(.53,.48,.41),wet)
+      surface.colorNode=source.mul(stone).mul(grit).mul(hallLight(p,hallSun))
+      surface.roughnessNode=materialRoughness.sub(wet.mul(.21))
+    }else if(style==='hall'){
+      const h=positionLocal.y
+      const field=vec2(mix(positionLocal.z,positionLocal.x,abs(normalLocal.z)),h)
+      const stain=sample(field.mul(vec2(1.3,.17)),19).r
+      const dust=sample(field,9).g
+      const foot=exp(h.add(stain.mul(2)).max(0).mul(-.31))
+      const oxide=smoothstep(.46,.75,stain).mul(.18).add(foot.mul(.78))
+      surface.colorNode=source.mul(dust.mul(.24).add(.84))
+        .mul(mix(vec3(1),vec3(.32,.265,.22),oxide))
+      surface.roughnessNode=materialRoughness.add(stain.mul(.13))
     }else if(style==='slab'||style==='deck'){
       const fixed=style==='slab'
       const line=joints(p,3.63,4.82)
@@ -95,7 +113,9 @@ export function weatherPad(pad:T.Group,grain:T.Texture){
       if(name==='grass')style='lawn'
       else if(name==='asphalt')style='tar'
       else if(['concrete','sandstone','wall'].includes(name)&&surface!=='plinth')style='slab'
-    }else if(part==='SERVICE'&&surface==='apron'&&(name==='chalk'||name==='wall')){
+    }else if(part==='RAIL'&&['tarmac','sleeper','kerb','concrete'].includes(name))style='rail'
+    else if((part==='VAB'||part==='SVAB')&&['leaf','salmon','dustpink','limewash'].includes(name))style='hall'
+    else if(part==='SERVICE'&&surface==='apron'&&(name==='chalk'||name==='wall')){
       style=name==='chalk'?'paint':'wall'
     }else if(part==='MOUNT'&&name==='paving')style='deck'
     else if(part==='LPS'&&surface==='apron'&&name==='concrete')style='slab'

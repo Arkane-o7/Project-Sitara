@@ -1,7 +1,7 @@
 import * as T from 'three/webgpu'
 import {dot,float,length,max,min,mix,positionLocal,positionView,smoothstep,texture,uniform,uv,vec2,vec3} from 'three/tsl'
 
-import {apronLight,groundDetail} from './ground-detail'
+import {apronLight,groundDetail,hallLight} from './ground-detail'
 import {buildGrove} from './grove'
 import {file} from './platform'
 
@@ -12,10 +12,11 @@ interface Coast {
 
 export async function buildSite(low:boolean,photo:T.Texture) {
   const site=new T.Group()
+  const solar=uniform(new T.Vector3())
   const [meta,raw,crowns,cut]=await Promise.all([
     file('/site.json').then(r=>r.json() as Promise<Coast>),
     file(low?'/shar-low.bin':'/shar.bin').then(r=>r.arrayBuffer()),
-    buildGrove(low),
+    buildGrove(low,solar),
     file(low?'/cut-low.bin':'/cut.bin').then(r=>r.arrayBuffer())
   ])
   if(meta.crs!==32644 || meta.edge.length!==81 || meta.spacing!==250)throw Error('Invalid Sriharikota data')
@@ -78,7 +79,7 @@ export async function buildSite(low:boolean,photo:T.Texture) {
   groundMaterial.maskNode=weight.greaterThan(.00001)
   const spill=uniform(0)
   const yawAxis=uniform(new T.Vector2(1,0))
-  const solar=uniform(new T.Vector3())
+  const hallSun=uniform(new T.Vector3())
   const grain=groundDetail(low)
   // Use local metres, independent of the rebased flight origin. The DEM
   // and registered satellite raster retain their original coordinates.
@@ -111,7 +112,7 @@ export async function buildSite(low:boolean,photo:T.Texture) {
   const soil=wooded.mul(shade.oneMinus())
   const yard=smoothstep(45,61,max(pad.x.abs(),pad.y.abs()))
   const stone=vec3(.147,.141,.137).mul(mid.r.mul(.46).add(fine.g.mul(.24)).add(.65))
-  const base=mix(stone,soil,yard).mul(apronLight(pad))
+  const base=mix(stone,soil,yard).mul(apronLight(pad)).mul(hallLight(pad,hallSun))
   groundMaterial.colorNode=base.mul(spill.mul(smoothstep(55,215,length(p)).mul(.66).add(.31)).oneMinus())
   const land=new T.Mesh(grid,groundMaterial)
   land.renderOrder=-5
@@ -136,6 +137,7 @@ export async function buildSite(low:boolean,photo:T.Texture) {
     // Other deck lamps fall off before reaching the crew station.
     upper.intensity=inside?0:128
     solar.value.copy(sun)
+    hallSun.value.copy(sun).applyAxisAngle(deck.up,-yaw)
     yawAxis.value.set(Math.cos(yaw),Math.sin(yaw))
     deck.rotation.y=yaw
     spill.value=local
@@ -144,5 +146,5 @@ export async function buildSite(low:boolean,photo:T.Texture) {
     crowns.clumps.visible=range<5100
     crowns.detail.visible=range<(low?840:1610)
   }
-  return {root:site,light,grain}
+  return {root:site,light,grain,hallSun}
 }

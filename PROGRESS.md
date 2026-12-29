@@ -2,6 +2,16 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M3 · Web-11b-Ground from the extracted ZIP
+
+From .local/launch-light, `python3 tools/web_inputs.py` verified both pilots and 41 inputs. `python3 tools/package_web.py Sitara-Web-11b-Ground` built the [archive](documentation/ground-wake.md#web-11b-ground) now in artifacts/package in main. Inspected the extraction on 4325. Offline startup, vehicle inspection, boarding, flight to tick 178142 on three layouts, 31 survey views, portrait cuts, plume and sky crossing passed. See artifacts/g-final*, g-build.log and g-field.log. The previous development run passed all six on-foot layouts before the last change to foliage lighting. The track and web_limb checks passed on a1bf111 with 31 camera comparisons per layout, no empty sky and restored crown mean 185.81.
+
+The 4325 and Dawn 4323 comparison matched all state hashes and lenses across 19 views on both backends. A 90-sample warm 720p run on an Apple M4 Max gave 60 fps across the pad, rise and trail segments on High WebGPU and Low WebGL 2. The worst 95th percentile was 17.6 ms. See artifacts/g-pacing-{0,1}. No physical phone, low-end PC or UE visual parity result. The large bundle warning persists.
+
+The first escape comparison used the old check-10b-sky tape. That tape lacks the recovery crew upper arms. `python3 tests/abort.py --pilot build/native/pilot --compare ../../artifacts/package/Sitara-Web-11b-Ground/site/pilot.mjs --output artifacts/g-recovery` matched 119 events and all four restorations. With the fresh native recording, test/escape.mjs passed through recovery at 93714 on four layouts. Normal booster smoke remained off during pad escape. Evidence in g-pilots.log and g-final-escape.
+
+Captured test/ascent-reel.mjs --trail --movie from each ZIP. Inspected g-trail-movie.jpg and clip-review.jpg at the cut. ffprobe verified 200 frames, 20 fps, H.264 on both. Movies/Sitara/2026-12-29-Ground-and-Wake includes the 900 × 1600 silent clip, 1440 × 1440 comparison, stills and caption with credits. These are local test captures. In-game film editing and export remain open. Storage after cleanup measured 91.766 GB including UE and Movies, with 50.85 GB free.
+
 ## 2026-12-29 · M3 · Ground and wake preview
 
 Compared the [site and booster wake](documentation/ground-wake.md) to Dawn 6f346be on 4323. In .local/launch-light, python3 tools/web_inputs.py and TypeScript passed. On 4324, node test/ground-wake.mjs matched all 19 state hashes and camera records per tier in artifacts/dawn-before and wake3. Visual iteration caught elevated trunks, ground stripes under the wide shadow camera and a swollen Low trail. The first survey failed the original verge test. After the vegetation and shadow adjustments, node test/survey.mjs passed 31 views on each backend with verge fractions 0.63 and 0.53 at lens 9. See artifacts/gs/reg-survey, g-survey.log and ground-skill. The headless smoke test reached the pad. Packaging, flight and pacing checks remain.

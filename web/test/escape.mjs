@@ -113,6 +113,7 @@ try {
         const {plume}=await to(tick)
         const expected=({hinge:8,open:8,pitch:9,leave:8,climb:4,clear:4,shroud:4})[name]??0
         const [,water,steam,wake,flame,halo,boosters]=plume.counts
+        check.deepEqual(plume.wake,{cards:0,extent:0},name+' no stack trail')
         check.equal(plume.active,expected,name+' jet count')
         check.equal(plume.lit,expected?4:0,name+' spill')
         check.equal(flame>0,expected>0,name+' flame')

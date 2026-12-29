@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import {abs,exp,length,max,min,vec2} from 'three/tsl'
+import {abs,dot,exp,length,max,min,smoothstep,vec2} from 'three/tsl'
 
 // Periodic material data in linear space. R is soil variation, G granular
 // aggregate, B erosion lines. Frequencies and colours are illustrative.
@@ -58,4 +58,32 @@ export function apronLight(p:T.Node<'vec2'>){
   const near=min(min(small,main),leg)
   return exp(near.mul(-3.1)).mul(.52).add(exp(main.mul(-.28)).mul(.36))
     .add(exp(min(leg,small).mul(-.91)).mul(.33)).add(exp(pipe.mul(-1.7)).mul(.48)).clamp(0,.91).oneMinus()
+}
+
+// At the halls the pad's fine shadow map is a kilometre away. Project
+// the fixed envelopes along the local Sun onto the flat rail datum.
+// Dimensions and bay frame from blender/works.py and tools/yard_path.py.
+type V2=T.Node<'vec2'>
+export function hallLight(p:V2,sun:T.Node<'vec3'>){
+  const ray=sun.xz.negate().div(sun.y.max(.20))
+  const day=smoothstep(.006,.18,sun.y)
+  function block(q:V2,slope:V2,w:number,d:number,h:number){
+    // The swept rectangle is bounded by its two local axes and a
+    // third perpendicular to the sweep. This also works at noon.
+    const half=slope.mul(h*.5)
+    const extent=vec2(w,d)
+    const side=abs(q.sub(half)).sub(extent).sub(abs(half))
+    const across=vec2(half.y,half.x.negate()).div(length(half).max(.0001))
+    const diagonal=abs(dot(across,q)).sub(dot(abs(across),extent))
+    const far=max(max(side.x,side.y),diagonal)
+    const root=length(max(abs(q).sub(extent),vec2(0)))
+    const penumbra=smoothstep(-1.3,2.2,far).oneMinus().mul(day).mul(.59)
+    const contact=exp(root.mul(-.25)).mul(.67)
+    return max(contact,penumbra)
+  }
+  const a=block(p.add(vec2(946.3,0)),ray,26,20.4,82)
+  const c=.36049917,s=.93275953
+  const rotate=(v:V2)=>vec2(dot(v,vec2(c,-s)),dot(v,vec2(s,c)))
+  const q=rotate(p.sub(vec2(-972.13274,332.63849))).add(vec2(0,5.75))
+  return max(a,block(q,rotate(ray),35,26,96)).oneMinus()
 }
