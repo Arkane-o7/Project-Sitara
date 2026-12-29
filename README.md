@@ -5,6 +5,8 @@ Direct a fictional Gaganyaan rehearsal from the launch pad at Sriharikota to orb
 
 ## Play the browser build
 
+[Watch the launch](http://127.0.0.1:4185/flight.html?film=launch) with **Scenes → Ignition** and **Space**. **Scenes → Booster release** leads into an aft view. See [film controls](documentation/director.md#cobalt-with-the-editor) and the development launch command below.
+
 [Grade a shot](http://127.0.0.1:4185/flight.html?film=launch) in **Camera → Colour & framing**. Save Monochrome at 1200 and Neutral at 1240 with **Add key**, then scrub. Use the launch command below. [Controls and evidence](documentation/director.md#colour-and-framing).
 
 [Try flight variants](http://127.0.0.1:4185/flight.html?film=launch) from the main folder with `npm --prefix .local/crew-loop/web run dev -- --port 4185`. In **Scenes → Flight variants** compare **Nominal burn** with **Early cutoff** from the same parent. **Projects** keeps the films separate. [Controls and test results](documentation/director.md#flight-variants).
