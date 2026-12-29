@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Web-16 Cobalt](documentation/cobalt.md#web-16-cobalt) brings mission lighting, vehicle finish, crew animation, replayable camera grades and the onboard receiver together in the local browser build.
+
 - Added fixture-based diffuse bounce in assembly, close motor fittings, frost, wind-driven foliage and an earlier cut on narrow screens to preserve booster separation.
 
 - Added a tower-clearance tracking shot and an aft insert to fresh full rehearsals. The live director gains Cobalt plume and surface lighting. [Review](documentation/director.md#cobalt-with-the-editor).

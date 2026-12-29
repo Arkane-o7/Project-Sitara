@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## Web-16 Cobalt · Extracted release
+
+Ran tools/check_kit.py, tools/web_inputs.py and tools/package_web.py Sitara-Web-16-Cobalt. Verified all 60 site files, both offline launches, tests, replay, manual control and comparative flight capture from 4355. [Motion method, SHA-256 and evidence](documentation/cobalt.md#web-16-cobalt). See artifacts/zip16-* under mission-light and artifacts/review/Sitara-Cobalt*.mp4 in main. Storage including UE and local movies stood at 98.716 GB. Another 0.85 GB fits the budget. The horizontal haze break at recovery needs additional work.
+
 ## Cobalt · Assembly through clearance
 
 Added cached diffuse bounce from the assembly light fixtures, wider High hall contact shadows, motor joint finish, load-dependent frost and wind moving across the grove. The dev build on 4350 passed tsc --noEmit and test/{assembly-light,launch-look,film-motion}.mjs with the mission-native pilot. Inspect artifacts/{before16,bay16,tall16}-assembly-light, bay16-{surfaces,cinema} and vertical16.jpg under the mission-light worktree. The narrow telephoto trial obscured a motor at 1288. Both engines passed after shortening the portrait hold. [Costs and inferred details](documentation/cobalt.md#assembly-and-scale). Latest 1.2 GB forecast totals 99.307 GB, 40.87 GB free before writes. Native packaging still blocked.
