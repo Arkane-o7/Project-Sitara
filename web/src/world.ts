@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu'
 import {fog,positionView,uniform} from 'three/tsl'
+import {fittingRoom} from './fitting'
 import {earthLayers} from './earth'
 import {remoteTest,shot} from './direction'
 import {loadAssembly,local,wingRig,gridRig} from './assembly'
@@ -108,6 +109,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
                     inverse:new T.Quaternion(),mesh:m.objects.get('FLP.Wires')!}
     const standard=workStandards(m.pad,m.objects.get('FLP.Light')!,m.parts.get('FLP.Light')!,low)
     return {effects,rescue,m,cabin,blueprint,site,wings,grids,wireSpan,standard,
+            fitting:fittingRoom(rescue.parts,low),
             car:liftLighting(m.objects.get('LIFT')!),
             motion:groundMotion(m),clear:remoteTest(m.objects)}
   })
@@ -128,6 +130,10 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const cosLat=Math.hypot(f.origin[0],f.origin[1])/Math.hypot(...f.origin)
     earth.drift.value.set(-east/(circumference*cosLat),-2*north/circumference)
     renderer.clear()
+    if(model&&!home&&!inspect&&f.role===1&&f.prep&&!f.prep.trip){
+      renderer.render(model.fitting.draw(f,cameras),camera)
+      return
+    }
     if(global) {
       if(home)cameras.home(elapsed,frame)
       else cameras.globe(frame)
@@ -279,7 +285,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   }
   const eye=new T.Vector3(),axis=new T.Vector3()
   function sound(f:Snapshot,rate=f.rate,crewRadio=false){
-    if(!model || cameras.mode==='map'&&!crewRadio)return
+    if(!model || cameras.mode==='map'&&!crewRadio || f.prep&&!f.prep.trip&&f.role===1)return
     eye.copy(camera.position).sub(landscape.position)
     axis.set(1,0,0).applyQuaternion(camera.quaternion)
     const cabin=crewRadio||['seat','left','right'].includes(cameras.mode)
@@ -293,7 +299,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     return model.m.objects.get(id)!.localToWorld(local(part.sockets[key]).sub(local(part.pivot_enu))).toArray()
   }
   return {renderer,backend,resize,enter,draw,set,sound,cameras,position,connector,dayImage:earth.day.image as HTMLImageElement,
-    rescue:()=>model?.rescue.report(),hall:()=>model?.effects.bay.report(),
+    fitting:()=>model?.fitting.report(),rescue:()=>model?.rescue.report(),hall:()=>model?.effects.bay.report(),
     entryLight:()=>model?.effects.entry.report(),
     sea:()=>model?.effects.water.report(),fabric:()=>model?.effects.fabric.report(),wings:()=>model?.wings.report(cameras.camera),grids:()=>model?.grids.report(cameras.camera),plume:()=>model?.effects.report(),blueprint:()=>model!.blueprint,cabin:()=>model?.cabin.report()}
 }

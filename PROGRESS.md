@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M3 · Three-dimensional fitting room
+
+Q02–06, Q09, Q19, Q28, Q33–37 and Q40. The browser fitting room passes 88 states across five layouts, including 3D pose checks. All six measured seat and detail combinations meet the corrected support tolerances on sampled cuts. Side pose, indoor sound and other clients remain open. [Verification](documentation/m3-prep.md#fitting-room).
+
 ## 2026-12-29 · M3 · Operate the suit exercise in the browser
 
 Q03–05, Q09, Q16, Q19, Q22, Q24, Q28, Q30, Q36 and Q40. The optional checklist uses the same shared-core pressure, leak, handoff and transfer commands in five layouts. Controller-only and keyboard tests reached the existing walking route. The 3D room, van, stairs and indoor acoustics are still pending. [Verification](documentation/m3-prep.md#browser-controls).

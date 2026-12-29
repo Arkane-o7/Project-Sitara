@@ -90,7 +90,11 @@ def check_models(folder, stamps):
     required.update(f'FLP.D{k}{side}' for k in range(1, 9) for side in 'LR')
     missing = required - parts
     require(not missing, 'Missing assembly pivots '+', '.join(sorted(missing)))
+    suit_parts = {'REC.Fitting'} | {f'REC.{key}{i}' for i in (1,2,3)
+        for key in ('Liner', 'Rig', 'Blind', 'Dial', 'Feed', 'Head', 'Suit', 'Boot', 'Thigh', 'ForeL', 'ForeR')}
     for suffix in ('', '-low'):
+        require(suit_parts <= part_names(folder/('recovery'+suffix+'.glb')),
+                'Refresh the fitting room and suit rigs '+suffix)
         installed = part_names(folder/("pad"+suffix+".glb")) | part_names(folder/("vehicle"+suffix+".glb"))
         missing = required - installed
         require(not missing, 'Missing '+(suffix or 'High')+' geometry '+', '.join(sorted(missing)))

@@ -122,6 +122,22 @@ async function start(){
         bottom:orders.getBoundingClientRect().top/innerHeight
       }:undefined
   }
+  const crewView=$<HTMLSelectElement>('#crewView')
+  const crewControls=$('#crewPanel'),crewSeats=$('#suitRoster')
+  function focusCrew(n:number){
+    crewView.selectedIndex=n
+    world.cameras.crewView=n
+    world.cameras.reset()
+  }
+  crewView.onchange=()=>{focusCrew(crewView.selectedIndex);canvas.focus()}
+  function frameCrew(){
+    world.cameras.crewWindow=crewControls.hidden||hud.hidden||innerWidth>680||innerWidth>innerHeight?
+      undefined:{top:crewSeats.getBoundingClientRect().bottom/innerHeight,
+        bottom:crewControls.getBoundingClientRect().top/innerHeight}
+  }
+  const fitPanels=new ResizeObserver(frameCrew)
+  for(const p of [crewControls,crewSeats,hud])fitPanels.observe(p)
+  addEventListener('resize',frameCrew)
   const visitNote=$('#procedure'),visitHead=$('.clock'),visitData=$('#instruments')
   function measureSite(){
     if(!hud.classList.contains('visiting')||hud.hidden)return
@@ -291,6 +307,13 @@ async function start(){
     const outside=station<0&&!walkingNow&&!f.boarded&&f.phase==='pad'&&!turning&&!yard
     hidden($('#walk'),!outside||!!f.prep)
     departure.refresh(f,outside,replay.active)
+    const room=!!f.prep&&!f.prep.trip
+    if(room&&crewView.hidden){
+      directed=false
+      if(!replay.active){world.set('director');camera.value='director'}
+      focusCrew(0)
+    }
+    hidden(crewView,!room)
     hud.classList.toggle('preparing',!!f.prep)
     hidden($('#steps'),!walkingNow || !!f.access.direction || !a.sealed || f.paused)
     hidden($('#instruments'),walkingNow||cabin||turning)
@@ -838,7 +861,10 @@ async function start(){
   function cycleCamera(){
     if(observing){returnCrew();return}
     const mode=world.cameras.mode
-    if(pilot.state.prep)return
+    if(pilot.state.prep){
+      if(!crewView.hidden)focusCrew((world.cameras.crewView+1)%crewView.options.length)
+      return
+    }
     if(pilot.state.yard?.live)focusGround((world.cameras.workView+1)%3)
     else if(visiting()>=0)setCamera('director')
     else if(directed||flightView(mode))setCamera('chase')
@@ -1214,6 +1240,7 @@ async function start(){
       bridgeEnd:world.connector('ARM','crossing'),cryoEnd:world.connector('UMB','cryo'),plugEnd:world.connector('T0','west'),
       arm:world.position('ARM'),events:options.has('probe')?events:events.slice(-6),
       cabin:world.cabin(),lift:world.position('LIFT'),eye:world.cameras.camera.position.toArray(),
+      fitting:state.prep&&!state.prep.trip?{lens:world.cameras.crewView,parts:world.fitting()}:null,
       workLens:state.yard?.live?world.cameras.workView:null,
       workAim:state.yard?.live?[world.cameras.yaw,world.cameras.tilt,world.cameras.zoom]:null,
       task:state.prep?departure.task(state):state.yard?.live?[state.yard.title,state.yard.panel?.note,state.yard.panel?.options[0].label]:

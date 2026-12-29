@@ -17,6 +17,7 @@ from marine import shell,ellipse,cable,roundbox
 from sea_crew import aboard,rescue_team
 from recovery_ship import ship_parts
 from transfer_crew import pressure_suits
+from fitting import fitting
 from recovery_platform import landing,receivers
 
 
@@ -167,7 +168,7 @@ def build(out):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         bpy.context.scene.unit_settings.system="METRIC"
         parts=[craft(detail),*rescue_team(detail),*ship_parts(detail),*pressure_suits(detail),
-               landing(detail),*receivers(detail)]
+               landing(detail),*receivers(detail),*fitting(detail)]
         export(out,"recovery.glb" if detail else "recovery-low.glb",parts,info,detail)
     (out/"recovery.json").write_text(json.dumps(info,indent=2)+"\n")
 

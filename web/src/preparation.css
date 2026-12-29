@@ -80,3 +80,7 @@
 @media(max-height:500px) and (orientation:landscape){
  #hud.preparing > #caption{left:calc(50% - 65px);max-width:calc(100vw - 2 * var(--x) - 503px);padding-inline:3px;font-size:11px}
 }
+#hud #crewView{max-width:clamp(70px,26vw,145px)}
+@media(max-width:440px){
+ #hud footer #crewView{font-size:12px;padding-inline:4px;min-width:48px;max-width:24vw}
+}

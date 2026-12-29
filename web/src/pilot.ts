@@ -103,7 +103,7 @@ export type SuitTest={
   step:'change'|'donning'|'gloves'|'closing'|'test'|'charging'|'relief'|'refit'|'fan'|'starting'|'portable'
   outcome:'none'|'pass'|'leak'|'stopped'
   pressurePa:number;elapsedSeconds:number;fillSeconds:number|null;trials:number;next:number
-  ringFault:boolean;fraction:number;assisted:boolean
+  ringFault:boolean;fraction:number;assisted:boolean;visor:number
 }
 export type CrewTrip={
   stage:'ride'|'parked'|'walk'|'deck';rear:V3;heading:number;curvature:number;steer:number
@@ -111,6 +111,7 @@ export type CrewTrip={
   feet:V3;look:V3;progress:number
 }
 export type Preparation={
+  rig:{id:string;r:V3;q:Quat}[]
   began:string;startPa:number;goalPa:number;windowSeconds:number;ready:boolean;delegate:boolean
   crew:[SuitTest,SuitTest,SuitTest];trip?:CrewTrip
 }

@@ -2860,5 +2860,50 @@
     "supports": "Opposite front quarter reveals the roof transition, left aperture and windscreen cowl.",
     "limit": "Another conversion. Reference only.",
     "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G135",
+    "publisher": "ESA",
+    "title": "Sokol suit checks, 6 June 2018",
+    "url": "https://www.esa.int/ESA_Multimedia/Images/2018/06/Sokol_suit_checks2",
+    "supports": "Near-side projection of the clothed torso, knee and boot, gusseted cradle, piping and tubular frame.",
+    "limit": "Soyuz fit check only. Frame dimensions and optical calibration unknown.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G136",
+    "publisher": "ESA",
+    "title": "Sokol suit readiness, 6 June 2018",
+    "url": "https://www.esa.int/ESA_Multimedia/Images/2018/06/Sokol_suit_readiness",
+    "supports": "Seated communications cap, blue service unit and white suit, partly open.",
+    "limit": "Different operation and vehicle. No reproduction of the person or insignia.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G137",
+    "publisher": "ESA",
+    "title": "Sokol suit pressure testing, September 2015",
+    "url": "https://www.esa.int/ESA_Multimedia/Images/2015/09/Sokol_suit_pressure_testing",
+    "supports": "Foot end, heel height, clearance between knees and pressure instrument faces.",
+    "limit": "Analogue scene. No pressures inferred from the dials.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G138",
+    "publisher": "ESA",
+    "title": "Sokol suit pressure testing, July 2017",
+    "url": "https://www.esa.int/ESA_Multimedia/Images/2017/07/Sokol_suit_pressure_testing2",
+    "supports": "Second lateral view of the stand, torso, folded limbs and raised forearms.",
+    "limit": "Posture reference without dimensions.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G139",
+    "publisher": "Samantha Cristoforetti via Commons",
+    "title": "Soyuz seat training model, 12 December 2011",
+    "url": "https://commons.wikimedia.org/wiki/File%3ATraining_model_of_a_Soyuz_seat_Kazbek_with_its_shock-absorber._%286498598859%29.jpg",
+    "supports": "Empty contoured seat, border around the cushion, separate headrest, harness, shock column and flanges.",
+    "limit": "Museum training article in a different stand from the pressure rig.",
+    "reviewed": "2026-12-29"
   }
 ]

@@ -1,5 +1,6 @@
 #include "sitara/scalar.hpp"
 #include "session.hpp"
+#include "prep_scene.hpp"
 #include "return_desk.hpp"
 #include "yard_scene.hpp"
 #include "yard_hoist.hpp"
@@ -1073,6 +1074,13 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         j.put("startPa",SuitCheck::startPa); j.put("goalPa",SuitCheck::goalPa);
         j.put("windowSeconds",seconds(SuitCheck::window));
         const auto& trip=prep.trip;
+        j.key("rig"); s+='[';
+        const auto place=[&](const char* key,Vec3 p,Quaternion q) {
+            if(s.back()!='[') s+=',';
+            s+='{'; j.put("id",key); j.put("r",p); j.put("q",q); s+='}';
+        };
+        if (trip.stage==CrewTrip::Stage::Room) suitRoom(prep,f.tick,place);
+        s+=']';
         if (trip.stage!=CrewTrip::Stage::Room) {
             const auto pose=CrewTrip::pose(trip.distance);
             const auto walk=trip.walker();
@@ -1100,6 +1108,7 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
             s+='{';
             j.put("step",suit.name()); j.put("outcome",suit.result());
             j.put("ringFault",suit.leak);
+            j.put("visor",shieldAngle(suit));
             j.put("next",suit.next()); j.put("trials",suit.trials);
             j.put("assisted",state.manualSuit()!=i+1);
             j.put("pressurePa",suit.pressure);

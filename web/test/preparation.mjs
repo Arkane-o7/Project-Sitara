@@ -38,6 +38,17 @@ try {
         return {clip,overlap,overflow,scroll:document.body.scrollWidth>innerWidth}
       })
       assert(!Object.values(check).some(Boolean),JSON.stringify({name,tag,check}))
+      if(f.fitting){
+        const poses=f.state.prep.rig
+        assert.equal(f.fitting.parts.length,poses.length)
+        for(const item of f.fitting.parts){
+          const ref=poses.find(s=>s.id===item.id)
+          const [x,y,z]=ref.r,[w,u,v,t]=ref.q
+          assert.deepEqual(item.position,[x,z,-y||0])
+          assert(Math.hypot(...item.rotation.map((a,i)=>a-[u,t,-v,w][i]))<1e-6,item.id)
+          if(item.id.startsWith('REC.Suit'))assert.equal(item.visor,f.state.prep.crew[Number(item.id.slice(-1))-1].visor)
+        }
+      }
       seen.push({name,prep:f.state.prep,seat:f.state.crew,eye:f.eye})
       return f
     }
@@ -82,6 +93,7 @@ try {
       assert.equal(f.state.crew,2)
       await key('q','suitSeat3')
       await key('q','suitSeat1')
+      await snap('changing')
       await tick(8100)
       await next()
       await tick(5100)
@@ -115,6 +127,15 @@ try {
     await tick(37650)
     f=await snap('pressure')
     assert.equal(f.state.prep.crew[0].step,'charging')
+    for(const [i,name] of ['dial','side','wide','person'].entries()){
+      if(touch){
+        await page.selectOption('#crewView',{index:(i+1)%4})
+        await tick()
+      }else await key('c')
+      const lens=await snap(name)
+      assert.equal(lens.fitting.lens,(i+1)%4)
+      assert.deepEqual(lens.state,f.state)
+    }
     assert(f.state.prep.crew[0].pressurePa>21000&&f.state.prep.crew[0].pressurePa<23000)
     await tick(47000)
     await next()

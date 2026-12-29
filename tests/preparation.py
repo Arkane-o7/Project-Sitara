@@ -47,7 +47,11 @@ def check(exe):
         send('read')
         original=send('save')['save']
         assert 'prep' not in state
+        def poses():
+            return {m['id']:m for m in state['prep']['rig']}
         prep(0)
+        assert {'REC.Fitting','REC.Liner1','REC.Head1','REC.Rig1','REC.Dial1'}<=poses().keys()
+        assert 'REC.Suit1' not in poses()
         assert not state['prep']['ready'] and seat()['step']=='change'
         prep(0,5)
         prep(1.5,1)
@@ -66,6 +70,7 @@ def check(exe):
         assert seat()['ringFault'] and state['prep']['began']==state['tick']
         prep(1)
         advance(200)
+        assert 'REC.Blind1' in poses()
         assert seat()['step']=='donning' and abs(seat()['fraction']-.5)<1e-10
         cmd(13,2,1)
         assert seat(2)['step']=='donning' and state['crew']==2
@@ -77,6 +82,9 @@ def check(exe):
         assert seat()['step']=='test'
         prep(3)
         advance(500)
+        assert 'REC.Blind1' not in poses() and 'REC.Suit1' in poses() and 'REC.Feed1' in poses()
+        w,x,y,z=poses()['REC.Dial1']['q']
+        assert abs(2*math.degrees(math.atan2(y,w))-(-130+260*seat()['pressurePa']/40000))<.001
         assert 0<seat()['pressurePa']<20000 and seat()['step']=='charging'
         predicted=fill_time(0.,seat()['pressurePa'],.00056)
         assert abs(predicted-25.)<.01,predicted

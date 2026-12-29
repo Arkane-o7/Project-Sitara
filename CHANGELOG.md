@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added three seated 3D suit stations, animated privacy screens, a mechanical pressure gauge per seat, movable visors and four room cameras. [Review](documentation/m3-prep.md#fitting-room).
+
 - Added a keyboard, pointer, touch and controller route through preflight checks, delegation and a recorded van stop. Corrected caption overlap on compact screens. [Review](documentation/m3-prep.md#browser-controls).
 
 - Added an optional recorded three-seat suit check, recoverable loose ring and 98.447 m final approach to the shared simulation. The default countdown remains available. [Review](documentation/m3-prep.md).

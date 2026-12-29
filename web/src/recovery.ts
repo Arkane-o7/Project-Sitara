@@ -85,5 +85,5 @@ export async function recoveryAssets(low:boolean) {
     const centre=new T.Vector3(0,2,-4).applyQuaternion(deck.quaternion).add(deck.position)
     return 1-T.MathUtils.smoothstep(eye.distanceTo(centre),6,12)
   }
-  return {scene,update,report,shelter}
+  return {scene,update,report,shelter,parts}
 }

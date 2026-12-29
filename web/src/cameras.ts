@@ -80,6 +80,8 @@ export class Cameras {
     magnify:(ratio:number)=>void
     reset:()=>void
   }
+  crewView=0
+  crewWindow?:{top:number,bottom:number}
   workView=0
   workWindow?:WorkWindow
   siteWindow?:WorkWindow

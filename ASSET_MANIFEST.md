@@ -19,6 +19,7 @@ Everything below is planned. Nothing is imported by this brief. Each family need
 | GEO | M1–6 | Sriharikota terrain and shore, Pulicat Lake, Bay of Bengal, vegetation, roads and local water | Matched coordinates from ground to space, no tile seams |
 | SKY | M1–6 | Earth base, elevation, reflectance, lights, water, atmosphere, cloud fields, Moon, stars, Sun and eclipse shadows | Day, night, oblique limb, glint and high-altitude transitions |
 | FX | M1–6 | Vapour, frost, deflected exhaust, steam, spray, shock features when physically justified, dust, heat distortion and light spill | Compare stages and pressure regimes, no visible emitter boundaries |
+| REC.Fitting, REC.Rig, REC.Liner, REC.Dial, REC.Feed, REC.Blind | M3 | [Optional fit check](documentation/m3-prep.md#fitting-room), three instrumented seats, pressure line, garments and privacy blinds. G115 and G135–139 guide posture. | Compare room lighting, frame, contacts and moving joints at both detail levels. No claim of SHAR room geometry. |
 | CREW | M1–3 | Three original crew, hands, launch suits, cabin attire, ground personnel, controllers and recovery staff | Scale, articulation, restraints, walking, push-off, grip and seated pose |
 | REC | M2 | Cover, canopy types, bridles and lines, flotation, beacon, boats, recovery ship with well deck, swimmers, tow and cradle | Deployment order, changing tension, wet materials and buoyancy |
 | ENT | M2 | Shield heating, plasma, cabin glow, window effects and splash interaction | State-driven response and believable motion from each camera |
