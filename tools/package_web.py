@@ -39,13 +39,20 @@ Mac       Double-click Start Sitara.command
 Windows   Run Start Sitara.cmd
 Linux     Run python3 serve_web.py in this folder
 
-To direct the 23-second flight, use Direct a Film or Direct a Film Low
+To direct the 37-second India film, use Direct a Film or Direct a Film Low
 instead of Start Sitara. From a terminal use python3 serve_web.py --film
 or add --low for WebGL 2. Let the pilot prepare the mission and choose
-Play reel. You can tap the picture or press Esc to pause and return.
+Play reel with Hide editor checked. Tap the picture or press Esc to pause and return.
 H hides the controls while editing. To change an angle, open Edit,
 Build a reel, select the clip and choose Cue. To save a movie without
 a frame archive choose Export reel, WebM only, then Render movie.
+
+Use Scenes to visit India on the first and long passes. Pick Virtual
+orbital camera and Surface coordinates. Change the lens, choose a point
+and set a key. Use Level horizon for a view of the limb. The camera is
+virtual. The crew's observation uses the recorded spacecraft orientation.
+For the 23-second version without the two additional shots visit
+http://127.0.0.1:4179/flight.html?film=window&reel=flight
 
 The launcher checks for missing or damaged files before opening the game.
 Keep build-info.json beside the launcher.

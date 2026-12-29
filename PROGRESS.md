@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M3 and M6 · The peninsula at daylight and after dark
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. 5037ba2 verified on main. Replaced blurred India, the 10° N lighting step and distant square highlights with A05 and A06 maps. shore50 checked two independent geographies, both backends, A47 shoals, A24 city locations, a dark sea control, cloud crossing and hardware bounce. Measured texture allocations and reviewed shore32-side.jpg and shore50-world.jpg. The 37-second edit retains the 23-second version and the regular start. 45 inputs, 357 sources and 41 decisions passed. Geographic fidelity and individual lights are limited by resolution and historical composites. The editor launch switch now selects India. Extraction and local launch tests follow. [Verification](research/earth.md#flight-rendering-checks).
+
 ## 2026-12-29 · M4 and M6 · Surface tracking and two recorded India passes
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. With Web-20 3a9fd30 and its peeled tag verified, added the 37-second India edit and kept the 23-second window cut. Compared NASA photographs, native states and A24 settlement projections with both backends. Both showed 740 distinct pilot ticks. Inspected all six movie cuts, decoded 1,776,000 stereo samples with zero lag and found the first engine sample within one sample of the wind solution. Reopening now preserves clean screening. Removed an unnecessary resize redraw during a seek after a 5,292 ms delay on repeat. shore25 repeat preview passed the lighting and gap checks. See shore15, shore17, shore21-2, shore22-cuts.jpg and shore25. The regional boundary, mixed source dates and independent hardware review remain open. [Verification](documentation/director.md#india-from-orbit).

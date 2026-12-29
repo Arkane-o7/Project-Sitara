@@ -35,14 +35,15 @@ def fixture(folder):
 def verify():
     assert address(4179, False)=='http://127.0.0.1:4179/flight.html'
     assert address(4179, False)=='http://127.0.0.1:4179/flight.html'
-    film='http://127.0.0.1:4337/flight.html?film=window&reel=flight'
-    assert address(4337, False, True)==film
-    assert address(4337, True, True)==film+'&quality=low&backend=gl'
+    film='http://127.0.0.1:4338/flight.html?film=india&reel=flight'
+    assert address(4338, False, True)==film
+    assert address(4338, True, True)==film+'&quality=low&backend=gl'
     assert address(4187, True)=='http://127.0.0.1:4187/flight.html?quality=low&backend=gl'
     for invalid in (-1, 0, 65536):
         reject(lambda:address(invalid, False), 'port')
     hall={'hall.json','hall.glb','hall-low.glb'}
-    assert len(FILES)==41 and hall|{'night.bin','cut.bin','cut-low.bin'}<=FILES and len(MOVING)==13
+    earth={'night.bin','peninsula.jpg','peninsula-night.bin','night-world.bin','night-world-low.bin'}
+    assert len(FILES)==45 and hall|earth|{'cut.bin','cut-low.bin'}<=FILES and len(MOVING)==13
     with TemporaryDirectory() as folder:
         root=Path(folder)
         site=root/'site'
@@ -83,10 +84,10 @@ def verify():
         path.write_bytes(low)
         build()
         verify=lambda:verify_site(root)
-        assert verify()==(folder_model,44)
+        assert verify()==(folder_model,len(FILES)+3)
         index=root/'build-info.json'
         original=index.read_bytes()
-        for name in sorted(hall|{'night.bin'}):
+        for name in sorted(hall|earth):
             unit=site/name
             contents=unit.read_bytes()
             unit.unlink()
@@ -101,7 +102,7 @@ def verify():
             reject(verify,'incomplete')
             index.write_bytes(original)
         (site/'.DS_Store').write_bytes(b'unrelated')
-        assert verify()==(folder_model,44)
+        assert verify()==(folder_model,len(FILES)+3)
         script.write_text('other')
         reject(verify,'assets/client.js')
         script.unlink()
@@ -116,7 +117,7 @@ def verify():
         reject(verify,'incomplete')
         manifest.unlink()
         reject(verify,'build-info.json')
-    print('41 input names, regional lights, mission room, terrain and canopy, mid-build change, missing, modified and incomplete extraction checks passed.')
+    print('45 input names, peninsula day and night, mission room, terrain and canopy, mid-build change, missing, modified and incomplete extraction checks passed.')
 
 
 if __name__=='__main__':

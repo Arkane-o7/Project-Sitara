@@ -27,7 +27,9 @@ def verify_site(folder):
     files = info.get("site") if isinstance(info,dict) else None
     required = {"index.html", "flight.html", "assembly.json", "pilot.wasm", "effects.wasm",
                 "hall.glb", "hall-low.glb", "hall.json",
-                "pilot.mjs", "effects.mjs", "T_Grove.png", "night.bin", "cut.bin", "cut-low.bin", "stands.bin", "stands-low.bin"}
+                "pilot.mjs", "effects.mjs", "T_Grove.png", "night.bin", "peninsula.jpg",
+                "peninsula-night.bin", "night-world.bin", "night-world-low.bin",
+                "cut.bin", "cut-low.bin", "stands.bin", "stands-low.bin"}
     if (not isinstance(files,dict) or info.get("schema")!=1 or not required.issubset(files)
             or info.get("count")!=len(files) or not re.fullmatch("[a-f0-9]{64}",str(info.get("model","")))):
         raise ValueError("The site index is incomplete.")
@@ -64,7 +66,7 @@ def address(port, low, film=False):
         raise ValueError("Choose a local port from 1 to 65535.")
     query = {}
     if film:
-        query.update(film="window", reel="flight")
+        query.update(film="india", reel="flight")
     if low:
         query.update(quality="low", backend="gl")
     return f"http://127.0.0.1:{port}/flight.html" + ("?" + urlencode(query) if query else "")
@@ -73,7 +75,7 @@ def address(port, low, film=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--no-open", action="store_true", help="print the link without opening a browser")
-    parser.add_argument("--film", action="store_true", help="open the editable launch and orbit reel")
+    parser.add_argument("--film", action="store_true", help="open the editable launch film with two passes over India")
     parser.add_argument("--low", action="store_true", help="start with low graphics and WebGL 2")
     parser.add_argument("--verify-only", action="store_true", help="check the extracted files and exit")
     parser.add_argument("--port", type=int, default=4179,

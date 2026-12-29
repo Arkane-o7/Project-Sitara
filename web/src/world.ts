@@ -12,7 +12,7 @@ import * as T from 'three/webgpu'
 import {fog,positionView,renderGroup,uniform} from 'three/tsl'
 import {transferRig} from './transport'
 import {fittingRoom} from './fitting'
-import {coastalLights,earthLayers} from './earth'
+import {peninsulaLayers,earthLayers} from './earth'
 import {remoteTest,shot} from './direction'
 import {loadAssembly,local,wingRig,gridRig} from './assembly'
 import {createRenderer,low,options} from './platform'
@@ -39,10 +39,10 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
   renderer.setClearColor(0x000103,1)
   const near=new T.Scene(),far=new T.Scene()
   const loader=new T.TextureLoader()
-  const [detail,regional,night]=await Promise.all([loader.loadAsync('/shar.jpg'),loader.loadAsync('/region.jpg'),coastalLights()])
+  const [detail,regional,peninsula]=await Promise.all([loader.loadAsync('/shar.jpg'),loader.loadAsync('/region.jpg'),peninsulaLayers(low)])
   // A22: L2A TCI values encode reflectance up to 0.25, without sRGB decoding.
   detail.colorSpace=regional.colorSpace=T.NoColorSpace
-  const sky=createSky(low,earth,detail,regional,night)
+  const sky=createSky(low,earth,detail,regional,peninsula)
   const coverage=cloudSampler(earth.air.image as HTMLImageElement)
   let indirect=options.get('indirect')!=='0'
   let reflected:ReturnType<typeof discLight>|null=null

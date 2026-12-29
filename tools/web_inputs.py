@@ -7,7 +7,7 @@ import struct
 import subprocess
 import sys
 
-from earth_data import NIGHT_CROP
+from earth_data import NIGHT_CROP, PENINSULA, GLOBAL_NIGHT
 import terrain
 from first_cut import encode as cut_patch
 from scenario import resolve
@@ -27,7 +27,8 @@ COPIES = {**{k: ROOT/"build/wasm"/k for k in WASM},
           "sources.json": ROOT/"research/sources.json",
           "three-LICENSE.txt": ROOT/"web/node_modules/three/LICENSE"}
 FILES = set(COPIES) | set("""
-T_Mist.png T_Ripples.png T_Weather.png T_Grove.png orbit.csv region.jpg night.bin
+T_Mist.png T_Ripples.png T_Weather.png T_Grove.png orbit.csv region.jpg night.bin peninsula.jpg peninsula-night.bin
+night-world.bin night-world-low.bin
 shar-low.bin shar.bin cut.bin cut-low.bin shar.jpg site.json sriharikota.jpg
 stands.bin stands-low.bin world.200412.3x5400x2700.jpg
 """.split())
@@ -197,6 +198,9 @@ def validate(folder=DATA):
     errors = []
     if stamps['night.bin']!=NIGHT_CROP:
         errors.append('Rebuild the regional night lights with tools/web_data.py')
+    for name,expected in (PENINSULA|GLOBAL_NIGHT).items():
+        if stamps[name]!=expected:
+            errors.append(f'Rebuild {name} with tools/web_data.py')
     wrong = changed_copies(stamps)
     if wrong:
         errors.append("Re-run tools/web_data.py to refresh "+", ".join(sorted(wrong)))

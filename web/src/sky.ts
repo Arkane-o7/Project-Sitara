@@ -3,7 +3,7 @@ import {Fn,If,Loop,abs,asin,atan,cameraPosition,cos,dFdx,dFdy,dot,exp,float,leng
   normalize,positionWorld,pow,select,smoothstep,sqrt,texture,uniform,vec2,vec3} from 'three/tsl'
 import {localStorm} from './storm'
 import type {Frame} from './coordinates'
-import type {earthLayers} from './earth'
+import type {earthLayers,peninsulaLayers} from './earth'
 
 type Scalar=T.Node<'float'>
 type Triple=T.Node<'vec3'>
@@ -12,7 +12,7 @@ type Triple=T.Node<'vec3'>
 // globe plus atmosphere. The local relief mesh only supplies close detail.
 // Ray distances in km, east / up / south. Geographic V grows north in Three.
 export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayers>>,
-                          detail:T.Texture,region:T.Texture,night:T.Texture) {
+                          detail:T.Texture,region:T.Texture,peninsula:Awaited<ReturnType<typeof peninsulaLayers>>) {
   // Below the source footprint, vary the light distribution without
   // drawing invented streets or adding emission beyond the recorded areas.
   const sparkle=new Uint8Array(256*256)
@@ -134,6 +134,20 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
       const daylight=smoothstep(-.105,.16,l)
       const albedo=texture(day,uv).level(level).rgb.toVar()
       const city=texture(air,uv).level(level).r.toVar()
+      // C1, 70–86° E and 4–20° N. Textures share the north-west
+      // corner. Three flips the JPEG vertically on upload.
+      const area=vec2(uv.x.fract().mul(360).sub(250),float(110).sub(uv.y.mul(180))).div(16)
+      const rim=min(area,area.oneMinus())
+      const inside=min(rim.x,rim.y)
+      const incidence=abs(dot(normal,ray)).max(.06)
+      const footprint=surface.mul(pixelAngle).div(sqrt(incidence))
+      const areaMip=log2(max(1,footprint.mul(low?.54:1.08)))
+      const blendArea=smoothstep(0,.115,inside).mul(smoothstep(3,12,surface))
+        .mul(smoothstep(4.5,6.8,areaMip).oneMinus())
+      If(inside.greaterThan(0).and(l.greaterThan(-.105)),()=>{
+        const colour=texture(peninsula.day,vec2(area.x,area.y.oneMinus())).level(areaMip).rgb
+        albedo.assign(mix(albedo,colour,blendArea))
+      })
       const sea=smoothstep(.006,.047,albedo.b.sub(albedo.r)).toVar()
       const sunward=radius.mul(l.max(0))
       const rise=layer.mul(radius.mul(2).add(layer))
@@ -166,27 +180,44 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
         layer(region,.016,true)
         layer(detail,.082,false)
       })
-      // NASA C1, 240 samples/degree. The binary texture starts in the
-      // north-west. Blend back to the global pack before the crop edge.
+      // Blend radiance proxies *before* assigning the display palette.
+      // The inner coast uses 240 samples/degree. Keep the filtering
+      // footprint in kilometres across all three grids.
       const emission=vec3(2.6,1.29,.48).mul(city).mul(city).toVar()
-      const localUV=vec2(uv.x.fract().mul(360).sub(255),float(108).sub(uv.y.mul(180))).div(8)
-      const margin=min(localUV,localUV.oneMinus())
-      const inside=min(margin.x,margin.y)
-      If(inside.greaterThan(0).and(l.lessThan(.012)),()=>{
-        const incidence=abs(dot(normal,ray)).max(.06)
-        const footprint=surface.mul(pixelAngle).div(sqrt(incidence)).mul(2.16)
-        const mip=log2(max(1,footprint))
-        const lights=texture(night,localUV).level(mip).r
-        const blend=smoothstep(0,.075,inside).mul(smoothstep(3,12,surface))
-          .mul(smoothstep(4.5,6.8,mip).oneMinus())
-        const speck=texture(flecks,localUV.mul(103)).level(log2(max(1,footprint.mul(13.73)))).r
-        const cool=vec3(1,.84,.62),warm=vec3(1,.55,.24)
-        const tint=mix(warm,cool,speck.mul(1.3).clamp(0,1))
-        const density=lights.mul(lights).mul(lights)
-        const strength=density.mul(speck.mul(1.85).add(.047))
-        const diffuse=texture(night,localUV).level(mip.add(2.3)).r
-        const scattered=vec3(1,.48,.21).mul(diffuse.mul(diffuse)).mul(.048)
-        emission.assign(mix(emission,tint.mul(strength).add(scattered),blend))
+      If(surface.greaterThan(3).and(l.lessThan(.012)),()=>{
+        // The final row on Low contains half a source row of padding.
+        const globalUV=vec2(uv.x,uv.y.oneMinus().mul(low?1687.5/1688:1))
+        const lod=log2(max(1,footprint.mul(low?.084:.168)))
+        const lights=texture(peninsula.world,globalUV).level(lod).r.toVar()
+        const diffuse=texture(peninsula.world,globalUV).level(lod.add(1.2)).r.toVar()
+        const coast=area.mul(2).sub(vec2(.625,.25))
+        If(inside.greaterThan(0),()=>{
+          lights.assign(mix(lights,texture(peninsula.night,area).level(areaMip).r,blendArea))
+          diffuse.assign(mix(diffuse,texture(peninsula.night,area).level(areaMip.add(2.3)).r,blendArea))
+          const margin=min(coast,coast.oneMinus())
+          const edge=min(margin.x,margin.y)
+          If(edge.greaterThan(0),()=>{
+            const mip=log2(max(1,footprint.mul(2.16)))
+            const blend=smoothstep(0,.085,edge).mul(smoothstep(4.5,6.8,mip).oneMinus())
+            lights.assign(mix(lights,texture(peninsula.coast,coast).level(mip).r,blend))
+            diffuse.assign(mix(diffuse,texture(peninsula.coast,coast).level(mip.add(2.3)).r,blend))
+          })
+        })
+        // A06 is grayscale. Vary tint and concentration inside recorded
+        // emission. Use integer repeats across the longitude seam.
+        const grain=texture(flecks,coast.mul(5)).level(log2(max(1,footprint.mul(1.44)))).r
+        const fine=texture(flecks,coast.mul(11)).level(log2(max(1,footprint.mul(3.16)))).r
+        const cool=vec3(.79,.94,1),warm=vec3(1,.49,.18)
+        const colour=texture(flecks,coast.mul(12/45)).level(log2(max(1,footprint.mul(.078)))).r
+        const tint=mix(warm,cool,colour.mul(1.12).add(grain.mul(.85)).add(.23).clamp(0,1))
+        // Keep a shallow response at the dim end of the display map.
+        // The original zero stays black. Avoid losing isolated towns
+        // once several 3 km footprints contribute to a single texel.
+        const density=mix(lights.mul(lights),lights,float(.25))
+        const strength=density.mul(grain.mul(.91).add(fine.mul(.86)).add(.054))
+        const scattered=vec3(1,.68,.44).mul(diffuse.mul(diffuse)).mul(.039)
+        const local=tint.mul(strength).add(scattered)
+        emission.assign(mix(emission,local,smoothstep(3,12,surface)))
       })
       const hue=mix(vec3(1,.38,.105),vec3(1,.99,.94),daylight)
       const incident=hue.mul(max(0,l).mul(2.6).add(daylight.mul(.23))).mul(shadow.mul(.67).oneMinus())

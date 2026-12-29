@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Film a sharper peninsula, night coast and independent eclipse. Reduce light maps for Low with a bounded decoder and preserve dim sources. Direct a Film now opens the seven-shot edit. [Review](research/earth.md#flight-rendering-checks).
+
 - Track geographic targets from orbit and cut a 37-second flight over India. Keep the crew sightline intact, preserve the screening preference and avoid a stray lighting pass when restarting. [Review](documentation/director.md#india-from-orbit).
 
 - Web-20 Window adds Direct a Film and Direct a Film Low to the local offline package. The existing rehearsal launchers keep their original routes. [Review](documentation/director.md#web-20-window).

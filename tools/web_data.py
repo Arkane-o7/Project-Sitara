@@ -1,6 +1,6 @@
 """Assemble checked client inputs, fetching missing Earth layers if necessary."""
 from pathlib import Path
-from earth_data import layers,weather,regional_lights
+from earth_data import layers,weather,regional_lights,peninsula,world_lights
 from site_data import prepare
 from quiet import defer_heavy_job
 from storage import check_space
@@ -19,7 +19,7 @@ defer_heavy_job()
 public=root/"build/web-data"
 # Allow room for the staged assets, trace, Earth layers and metadata.
 asset_bytes = sum(path.stat().st_size for path in (root/"build/assets").glob("*.glb"))
-check_space(public, extra=asset_bytes + 100_000_000)
+check_space(public, extra=asset_bytes + 200_000_000)
 public.mkdir(parents=True,exist_ok=True)
 for name in ("pilot.mjs","pilot.wasm","section.mjs","section.wasm","effects.mjs","effects.wasm","mixer.wasm","wasm-notices.txt"):
     src=root/"build/wasm"/name
@@ -48,6 +48,8 @@ prepare(public)
 day,night,cover=layers()
 weather(public,night,cover)
 regional_lights(public)
+peninsula(public)
+world_lights(public)
 # The non-colour pack replaces both intermediate files in the served build.
 (public/"clouds.bin").unlink()
 (public/night.name).unlink(missing_ok=True)

@@ -2145,9 +2145,18 @@
     "id": "A46",
     "publisher": "NASA Earth Observatory",
     "title": "India by Night and Day",
-    "url": "https://science.nasa.gov/earth/earth-observatory/india-by-night-and-day-85153//",
+    "url": "https://science.nasa.gov/earth/earth-observatory/india-by-night-and-day-85153/",
     "supports": "Gemini 11 S66-54677 and ISS042-E-135100 show the coast, cloud bands and contrasting settlement lights.",
     "limit": "Visual reference only. Different dates, lenses, orbits and processing preclude a calibration of this fictional flight.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "A47",
+    "publisher": "ESA",
+    "title": "Earth from Space · Adam’s Bridge",
+    "url": "https://www.esa.int/it/media/earth-from-space-adam-s-bridge-en-378203",
+    "supports": "Sentinel-2 overview of the shoals, the shape of the islands and variations in near-shore water colour.",
+    "limit": "2024 reference image. Tides, sediment and processing differ from the December 2004 albedo layer. Visual comparison only.",
     "reviewed": "2026-12-29"
   },
   {

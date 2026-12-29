@@ -2,17 +2,57 @@ import * as T from 'three/webgpu'
 import { cameraPosition, dot, float, max, mix, normalWorld, normalize, positionWorld, pow,
   smoothstep, texture, uniform, uv, vec2, vec3 } from 'three/tsl'
 import {file} from './platform'
+import {unpack} from './night'
 
-// The C1 night tile stays in one 8-bit channel on both backends.
-export async function coastalLights(){
-  const pixels=new Uint8Array(await (await file('/night.bin')).arrayBuffer())
-  if(pixels.length!==1920*1920)throw Error('Incomplete regional night layer')
-  const map=new T.DataTexture(pixels,1920,1920,T.RedFormat)
+// Keep C1 night samples in one channel. On Low, halve the added
+// regional layers but retain all of the original high-detail coast.
+async function lights(path:string,half=false){
+  const data=new Uint8Array(await (await file(path)).arrayBuffer())
+  if(data.length!==1920*1920)throw Error('Incomplete regional night layer')
+  const n=half?960:1920
+  const pixels=half?new Uint8Array(n*n):data
+  if(half)for(let y=0,k=0;y<n;y++)for(let x=0;x<n;x++){
+    const i=y*3840+x*2
+    pixels[k++]=(data[i]+data[i+1]+data[i+1920]+data[i+1921]+2)>>2
+  }
+  return luminance(pixels,n,n)
+}
+
+async function globalLights(low:boolean){
+  const source=await file(low?'/night-world-low.bin':'/night-world.bin')
+  const bytes=new Uint8Array(await source.arrayBuffer())
+  const width=low?3375:6750,height=low?1688:3375
+  const map=luminance(unpack(bytes,width*height),width,height)
+  map.wrapS=T.RepeatWrapping
+  return map
+}
+
+function luminance(pixels:Uint8Array<ArrayBuffer>,width:number,height:number){
+  const map=new T.DataTexture(pixels,width,height,T.RedFormat)
   map.generateMipmaps=true
   map.magFilter=T.LinearFilter
   map.minFilter=T.LinearMipmapLinearFilter
   map.needsUpdate=true
   return map
+}
+
+export async function peninsulaLayers(low:boolean){
+  const [image,night,coast,world]=await Promise.all([
+    new T.ImageLoader().loadAsync('/peninsula.jpg'),lights('/peninsula-night.bin',low),lights('/night.bin'),globalLights(low)
+  ])
+  if(image.width!==1920||image.height!==1920)throw Error('Incomplete regional daylight layer')
+  const day=new T.Texture()
+  if(low){
+    const surface=document.createElement('canvas')
+    surface.width=surface.height=960
+    const ctx=surface.getContext('2d')
+    if(!ctx)throw Error('Could not scale the daylight layer')
+    ctx.drawImage(image,0,0,960,960)
+    day.image=surface
+  }else day.image=image
+  day.colorSpace=T.SRGBColorSpace
+  day.needsUpdate=true
+  return {day,night,coast,world}
 }
 
 export const geographic = (lat: number, lon: number) => new T.Vector3(
