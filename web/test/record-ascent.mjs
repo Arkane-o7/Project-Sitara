@@ -15,7 +15,8 @@ try{
   const page=await browser.newPage({viewport:{width:1280,height:720}})
   const errors=[],shots=[]
   const low=process.env.ONLY==='gl'
-  const onboard=process.env.SEAT==='1'
+  const reverse=process.env.CREW==='1'
+  const onboard=reverse||process.env.SEAT==='1'
   page.on('pageerror',e=>errors.push(e.message))
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
   const key=k=>page.keyboard.press(k)
@@ -61,10 +62,21 @@ try{
   await key('Enter')
   assert.equal((await at(137)).attached&3,0)
   await at(138.4)
+  const exterior=shots.slice(2)
   if(onboard)await key('x')
+  if(reverse){
+    for(const [met,mode] of [[140.3,'seat'],[142.9,'cabin'],[145.7,'centreCrew']]){
+      await at(met)
+      const shot=shots.at(-1)
+      assert.equal(shot.mode,mode)
+      assert.ok(shot.capture.video&&shot.ray.cabin&&shot.ray.structure>0)
+      await key(mode==='centreCrew'?'x':'Shift+x')
+    }
+  }
   const last=await at(onboard?146:141)
   assert.equal(last.authority,1)
-  const chase=shots.slice(2,onboard?-1:undefined)
+  const chase=onboard?exterior:shots.slice(2)
+  if(reverse)assert.equal(shots.at(-1).mode,'seat')
   assert.ok(chase.every(x=>x.capture.video&&x.mode==='chase'))
   assert.ok(chase.every(x=>x.ray.minimum>0&&x.ray.primary===0&&x.ray.secondary===0))
   if(onboard)assert.ok(shots.at(-1).ray.cabin&&shots.at(-1).ray.structure>0)
@@ -85,6 +97,6 @@ try{
   assert.ok(Number(info.format.duration)>=32)
   assert.deepEqual(errors,[])
   await writeFile(out+'/take.json',JSON.stringify({shots,info,name},null,2))
-  checkTake(result)
+  checkTake(result,onboard)
   console.log(name,info.format.duration,'seconds of manual flight and staging')
 }finally{await browser.close()}

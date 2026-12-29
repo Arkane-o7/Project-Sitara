@@ -4,6 +4,10 @@
 
 - Press **8** in pilot view to fly by the [local horizon](documentation/piloting.md#attitude-and-velocity) and see the angle between the nose and your motion. Tap the dial to change velocity frames.
 
+- Reframe crew close-ups for narrow screens, soften lamp glare and replace triangular colour boundaries at the cap and lips. Eye movements, breathing and glove tension now use mission time and proper acceleration.
+
+- Cycle through the occupied cabin, all three seats and both window profiles with Shift+X during flight or choose a crew shot in Photo mode. Prepare the cabin before the countdown so the first cockpit cut can stay in the recording.
+
 - [Web-23 Insertion](documentation/web-23.md) packages the new instruments, retry paths, service controls and sunrise for offline browser play.
 
 - Start [insertion practice](documentation/piloting.md#insertion-practice-checks) from the ninth flight choice. Reopen a mid-burn save and finish the orbit. Short screens keep **Start here** in view.

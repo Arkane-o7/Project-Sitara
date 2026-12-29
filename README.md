@@ -1,6 +1,8 @@
 # SITARA
 ### Fly an Indian spacecraft from launch through recovery
 
+For the live crew cameras run `npm --prefix web run dev -- --port 4350` in the source checkout and [open Flight](http://127.0.0.1:4350/flight.html). Choose **Fly**, press **Shift+X** for the cabin, **X** for instruments, **F2** to frame a photo or **F3** to record. Camera choices are also on the flight display.
+
 Pilot a fictional Gaganyaan rehearsal from Sriharikota. Choose assistance, steer the rocket, shed spent stages and see whether your trajectory clears Earth. Explore the vehicle, take a crew seat or run a control desk. Review a recording and fly a different branch. [SITARA](PROJECT_VISION.md) is a working title. Both the local browser and desktop clients use the C++ flight model. New controls arrive in the browser first.
 
 ## Play Web-23 Insertion
