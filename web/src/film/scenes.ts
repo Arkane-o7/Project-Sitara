@@ -1,10 +1,12 @@
-import type {FlightEvent} from '../pilot'
+import {groundEdit,groundScenes} from './ground'
+import type {FlightEvent,Snapshot} from '../pilot'
 import {departureEdit,departureScenes} from './departure'
 import {createProject,defaultLens,onAir,upsert,type Flight,type Mount} from './project'
 
 // Scene names resolve against actual pilot events. No scheduled tick stands
 // in for a missing phase on a shorter mission, a branch or an aborted flight.
 export const scenes=[
+  ...groundScenes,
   ...departureScenes,
   ['launch','Ignition','ignition'],
   ['stage','Booster release','booster-release'],
@@ -21,18 +23,19 @@ export const scenes=[
   ['recovery','Crew recovered','crew-recovered']
 ] as const
 export type Scene=typeof scenes[number]
+export const fromGround=(scene:Scene)=>groundScenes.some(s=>s[0]===scene[0])
 export const fromDeparture=(scene:Scene)=>departureScenes.some(s=>s[0]===scene[0])
 export function eventTick(events:FlightEvent[],kind:string){
   const match=events.find(e=>e.kind===kind)
   return match?Number(match.tick):undefined
 }
 
-export function missionProject(source:Flight,events:FlightEvent[],scene?:Scene){
+export function missionProject(source:Flight,events:FlightEvent[],scene?:Scene,survey:Snapshot[]=[]){
   const ignition=eventTick(events,'ignition')
   const tick=scene?eventTick(events,scene[2]):ignition??0
   if(tick===undefined)throw Error('The pilot did not reach this scene.')
   const p=createProject(source,tick)
-  p.name=scene?(fromDeparture(scene)?'Crew departure · Exercise':'Gaganyaan · Full rehearsal'):'Imported flight · Take 1'
+  p.name=scene?(fromGround(scene)?'Ground to flight · Exercise':fromDeparture(scene)?'Crew departure · Exercise':'Gaganyaan · Full rehearsal'):'Imported flight · Take 1'
   p.cameras=[]
   p.cuts=[]
   const add=(name:string,mount:Mount,focal:number,exposure=0)=>{
@@ -89,5 +92,8 @@ export function missionProject(source:Flight,events:FlightEvent[],scene?:Scene){
     if(inside!==undefined)ramp(sea,inside-150,inside+90,35,0)
   }
   departureEdit(p,events)
+  groundEdit(p,events,survey)
+  // Imported recordings can begin with an idle interval on the pad.
+  if(p.cuts[0].tick!==0)cut(0,chase)
   return p
 }

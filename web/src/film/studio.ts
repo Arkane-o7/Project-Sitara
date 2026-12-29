@@ -4,7 +4,8 @@ import {openWorld} from '../world'
 import type {Pilot,Snapshot} from '../pilot'
 import {exportPanel} from './output/panel'
 import {screen,icon} from './screen'
-import {available,compose,crewShot,fly,preset,selectCamera,wrap} from './lens'
+import {workView} from './ground'
+import {available,compose,contextMount,crewShot,fly,preset,selectCamera,wrap} from './lens'
 import {rail} from './rail'
 import {rehearsal,reopen,type Take} from './replay'
 import {label} from '../telemetry'
@@ -53,7 +54,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
   const editor=sequence({edit:()=>edit,stamp:timeline.stamp,change,review,
     newCamera:duplicate=>change(e=>{
       const mounts:Mount[]=['free','range','onboard','left','chase']
-      const mount=crewShot(frame.state)??mounts[project.cameras.length%mounts.length]
+      const mount=contextMount(frame.state)??mounts[project.cameras.length%mounts.length]
       e.add(preset(mount,frame.state),duplicate)
       $('#filmInspector').scrollTop=0
     })
@@ -83,7 +84,13 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
       if(document.activeElement!==el)el.value=String(+x.toFixed(3))
     }
     const mount=select('Mount')
-    for(const opt of mount.options)opt.disabled=!available(opt.value as Mount,frame.state)
+    const label=(m:Mount)=>workView(m,frame.state)?.label??mounts[m]
+    for(const opt of mount.options){
+      const m=opt.value as Mount
+      opt.disabled=!available(m,frame.state)
+      const text=label(m)
+      if(opt.textContent!==text)opt.textContent=text
+    }
     mount.value=lens.mount
     select('Target').disabled=!!crewShot(frame.state)
     select('Target').value=lens.target
@@ -110,7 +117,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     $('#filmGuide').textContent=draft?'Add a key to keep this framing when you scrub.':guide
     $('#keyPose span').textContent=key?'Update key':'Add key'
     button('Drop').disabled=!key
-    $('#filmGlass').textContent=mounts[lens.mount]+'  ·  '+(+lens.focal.toFixed(1))+' mm'
+    $('#filmGlass').textContent=label(lens.mount)+'  ·  '+(+lens.focal.toFixed(1))+' mm'
     $('#filmActive').textContent=(edit.preview?'Preview · ':'')+track.name
     $('#filmActive').dataset.preview=String(!!edit.preview)
     $('#filmStats').textContent=canvas.width+' × '+canvas.height+'   /   '+world.backend
@@ -128,7 +135,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     if(rendering)requireDevice()
     if(!available(lens.mount,state)){
       if(rendering)throw Error('Missing '+mounts[lens.mount]+' at tick '+state.tick+'. Check the cut.')
-      const fallback=crewShot(state)??'chase'
+      const fallback=contextMount(state)??'chase'
       status('Mount unavailable · Showing '+mounts[fallback],true)
       lens=preset(fallback,state)
     }

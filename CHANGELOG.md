@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Film assembly, rollout, propellant servicing, boarding and ignition in one editable rehearsal. The southern rail now has measured vegetation coverage and the range camera retains its sightline. [Review](documentation/director.md#ground-to-flight).
+
 - Web-17 Shutter adds a local launch film build with integrated exposure sampling and independent radio levels. [Review](documentation/director.md#web-17-shutter).
 
 - Combined the Cobalt daylight return with shutter-aware offline output. [Review](documentation/director.md#marine-light-integration).

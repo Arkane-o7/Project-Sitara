@@ -1,6 +1,7 @@
 import * as T from 'three/webgpu'
 import {local} from '../assembly'
-import type {Frame} from '../coordinates'
+import {workFocal,workSlot,workView} from './ground'
+import {Frame} from '../coordinates'
 import type {World} from '../world'
 import type {CameraName} from '../cameras'
 import type {Snapshot,V3} from '../pilot'
@@ -17,7 +18,12 @@ export function crewShot(s:Snapshot):Mount|undefined{
   const trip=s.role===1?s.prep?.trip:undefined
   if(trip)return trip.stage==='walk'||trip.stage==='deck'?'walk':'van'
 }
+export function contextMount(s:Snapshot):Mount|undefined{
+  return s.yard?.live?'yardWide':crewShot(s)
+}
 export function available(mount:Mount,s:Snapshot){
+  if(s.yard?.live)return mount==='free'||!!workView(mount,s)
+  if(workSlot(mount)>=0)return false
   const crew=crewShot(s)
   if(crew==='fitting')return Object.hasOwn(fitViews,mount)
   if(crew==='van')return Object.hasOwn(rideViews,mount)
@@ -29,6 +35,7 @@ export function available(mount:Mount,s:Snapshot){
 export function mode(mount:Mount):CameraName{
   switch(mount){
     case 'free':case 'range':return 'remote'
+    case 'yardWide':case 'yardDetail':case 'yardAlternate':
     case 'chair':case 'dial':case 'side':case 'fitting':
     case 'road':case 'van':case 'riders':case 'passenger':return 'chase'
     default:return mount
@@ -38,10 +45,26 @@ export function selectCamera(world:World,mount:Mount){
   const camera=mode(mount)
   if(camera!==world.cameras.mode)world.set(camera)
   world.cameras.crewView=views[mount]??0
+  world.cameras.workView=Math.max(0,workSlot(mount))
   return camera
 }
 export function preset(mount:Mount,s:Snapshot){
-  return defaultLens(mount,Math.hypot(...s.range.optical.pier))
+  const lens=defaultLens(mount,Math.hypot(...s.range.optical.pier))
+  const v=workView(mount==='free'?'yardWide':mount,s)
+  if(!v)return lens
+  lens.focal=workFocal(v)
+  if(mount==='free'){
+    // Detach at the current survey eye in the fixed pad frame. The ENU
+    // position must stay behind when the train carries the stack away.
+    const f=new Frame(s),inv=f.rail.clone().invert()
+    const eye=f.shipPoint(v.eye),axis=f.shipPoint(v.aim).sub(eye).applyQuaternion(inv)
+    const p=eye.sub(f.ground).applyQuaternion(inv)
+    lens.pos=[p.x,-p.z,p.y]
+    lens.target='fixed'
+    lens.pan=Math.atan2(-axis.x,-axis.z)/rad
+    lens.tilt=Math.atan2(axis.y,Math.hypot(axis.x,axis.z))/rad
+  }
+  return lens
 }
 export function compose(frame:Frame,c:T.PerspectiveCamera,lens:Lens,sensor:number,subject?:number){
   if(c.view?.enabled)c.clearViewOffset()
@@ -50,7 +73,8 @@ export function compose(frame:Frame,c:T.PerspectiveCamera,lens:Lens,sensor:numbe
     c.near=.12
     c.far=Math.max(45000,c.position.length()*1.6)
   }
-  let plane=frame.shipPoint([0,0,26.5])
+  const survey=workView(lens.mount,frame.s)
+  let plane=frame.shipPoint(survey?.aim??[0,0,26.5])
   if(lens.target!=='native'&&!crewShot(frame.s)){
     const up=new T.Vector3(0,1,0)
     const ground=['free','tower','range'].includes(lens.mount)

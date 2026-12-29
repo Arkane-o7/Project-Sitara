@@ -5,6 +5,10 @@ Direct a fictional Gaganyaan rehearsal from the launch pad at Sriharikota to orb
 
 ## Play the browser build
 
+[**Direct assembly and rollout**](http://127.0.0.1:4185/flight.html?film=launch) · [Low preview](http://127.0.0.1:4185/flight.html?film=launch&quality=low&backend=gl) · [Recording and lenses](documentation/director.md#ground-to-flight)
+
+In the development build choose **Scenes → At the junction**, enter tick **114899** and press **Space**. Preview **Ground · Reverse** at **Approach to the pad** for the view over the deck. Choose **Scenes → Suit room** or **Ignition** to jump ahead on that recording. Ground timings and the pier are estimates. Restart from the main checkout with `cd .local/crew-loop/web && npm run dev -- --port 4185`. Save before page reloads. Web-17 below remains the previous extracted build.
+
 [**Direct Web-17 Shutter**](http://127.0.0.1:4334/flight.html?film=launch) · [Use WebGL 2 Low](http://127.0.0.1:4334/flight.html?film=launch&quality=low&backend=gl) · [Export checks](documentation/director.md#web-17-shutter)
 
 Restart the verified extraction from the main checkout with `python3 .local/crew-loop/artifacts/verify/film168/Sitara-Web-17-Shutter/serve_web.py --no-open --port 4334`. Choose **Shots → Use three-shot launch**, then **Sound → Range microphone**. Render ticks 1198–1530 as WebM at 960 × 540, 23.976 fps with a 180° shutter. Try 1198–1314 at 24 fps for a short test. Keep the tab open during export.

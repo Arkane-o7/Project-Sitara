@@ -1,5 +1,5 @@
 import {Quaternion} from 'three/webgpu'
-import type {Snapshot,V3,Quat,FlightPart} from '../../pilot'
+import type {Snapshot,V3,Quat,FlightPart,Yard,YardPose} from '../../pilot'
 import {tickHz} from '../project'
 
 const attitude=([w,x,y,z]:Quat)=>new Quaternion(x,y,z,w)
@@ -35,7 +35,44 @@ function unit(a:V3,b:V3,u:number):V3{
   const v=vector(a,b,u),n=Math.hypot(...v)
   return n<1e-8?a:v.map(k=>k/n) as V3
 }
+// The carrier, hoist, opening and camera must all move on the same
+// fractional frame. Preserve the original sample's job and other flags.
+function yardMotion(a:Yard,b:Yard,u:number):Yard{
+  const p={...a,delta:vector(a.delta,b.delta,u),offset:vector(a.offset,b.offset,u),yaw:angle(a.yaw,b.yaw,u)}
+  for(const k of ['gate','jack','ram','retreat','distance','lowering','speed','ventAge'] as const)
+    p[k]=blend(a[k],b[k],u)
+  const pose=(x:YardPose,y:YardPose)=>({
+    id:x.id,offset:vector(x.offset,y.offset,u),rotation:rotation(x.rotation,y.rotation,u)
+  })
+  p.poses=a.poses?.map((v,i)=>pose(v,b.poses![i]))
+  p.hoist=a.hoist?.map((v,i)=>{
+    const w=b.hoist![i]
+    return {...pose(v,w),stretch:blend(v.stretch,w.stretch,u)}
+  })
+  p.platforms=a.platforms?.map((v,i)=>({id:v.id,rotation:rotation(v.rotation,b.platforms![i].rotation,u)}))
+  p.trucks=a.trucks.map((v,i)=>{
+    const w=b.trucks[i]
+    return {pivot:vector(v.pivot,w.pivot,u),swivel:angle(v.swivel,w.swivel,u),
+      roll:angle(v.roll,w.roll,u),grade:angle(v.grade,w.grade,u)}
+  })
+  p.views=a.views?.map((v,i)=>{
+    const w=b.views![i]
+    return {...v,eye:vector(v.eye,w.eye,u),aim:vector(v.aim,w.aim,u)}
+  })
+  return p
+}
+function yardBoundary(a?:Yard,b?:Yard){
+  if(!a?.live||!b?.live)return !!a?.live!==!!b?.live
+  if(a.step!==b.step||a.payload!==b.payload||a.trucks.length!==b.trucks.length||
+    a.views?.length!==b.views?.length||a.views?.some((v,i)=>v.label!==b.views![i].label))return true
+  for(const k of ['poses','hoist','platforms'] as const){
+    const x=a[k],y=b[k]
+    if(x?.length!==y?.length||x?.some((v,i)=>v.id!==y![i].id))return true
+  }
+  return false
+}
 function groundMotion(p:Snapshot,a:Snapshot,b:Snapshot,u:number){
+  if(a.yard?.live&&b.yard?.live)p.yard=yardMotion(a.yard,b.yard,u)
   const x=a.access,y=b.access
   p.access={...x,feet:vector(x.feet,y.feet,u),travel:blend(x.travel,y.travel,u),gate:blend(x.gate,y.gate,u),
     inner:vector(x.inner,y.inner,u),outer:vector(x.outer,y.outer,u)}
@@ -85,7 +122,7 @@ function returnMotion(p:Snapshot,a:Snapshot,b:Snapshot,u:number){
 // Only the visual state is interpolated. Keep the snapshots used for
 // telemetry and the event log intact, including at release and impact.
 function discontinuity(a:Snapshot,b:Snapshot){
-  return +b.tick!==+a.tick+1||a.phase!==b.phase||a.events!==b.events||
+  return +b.tick!==+a.tick+1||a.phase!==b.phase||a.events!==b.events||yardBoundary(a.yard,b.yard)||
     a.prep?.trip?.stage!==b.prep?.trip?.stage||a.rig.cover?.landed!==b.rig.cover?.landed||
     a.rig.canopies.length!==b.rig.canopies.length||a.rig.canopies.some((c,i)=>{
       const d=b.rig.canopies[i]

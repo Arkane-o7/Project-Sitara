@@ -28,6 +28,7 @@ export async function mix(job:Job,stage:Stage,folder:FileSystemDirectoryHandle,s
     const packetBatch:Packet[]=[]
     const at=(t:number)=>Math.min(clock.samples,Math.round(clock.time(t)*sampleRate))
     const changes:{tick:number;sample:number;camera:number;delay:number;cabin:number}[]=[]
+    const edits=new Set(project.cuts.map(c=>c.tick))
     let lastCamera=0,lastMount=''
     // Prime filters and source clocks from real poses before the in point.
     // Cuts only reset the synth if the microphone travels with the lens.
@@ -36,13 +37,13 @@ export async function mix(job:Job,stage:Stage,folder:FileSystemDirectoryHandle,s
       const {state}=await stage.seek(tick)
       if(+state.tick!==tick)throw Error('Stale microphone pose at tick '+tick+'.')
       const track=onAir(project,tick),lens=keyed(track,tick)
-      const cut=lastCamera!==track.id||lastMount!==lens.mount
+      const cut=edits.has(tick)||lastCamera!==track.id||lastMount!==lens.mount
       const params=stage.listen(state,lens,project.listener)
       if(!params)throw Error('No microphone position at tick '+tick+'.')
       if(tick===start||tick>start&&(cut||state.releaseTick===state.tick))
         changes.push({tick,sample:at(tick),camera:track.id,delay:params[14],cabin:params[4]})
       const next=onAir(project,tick+1)
-      const move=project.listener==='camera'&&(next.id!==track.id||keyed(next,tick+1).mount!==lens.mount)
+      const move=project.listener==='camera'&&(edits.has(tick+1)||next.id!==track.id||keyed(next,tick+1).mount!==lens.mount)
       packetBatch.push({params:params.slice(),start:tick<start?-1:at(tick),end:at(tick+1),
         reset:lastCamera===0||project.listener==='camera'&&cut,fade:move||tick+1===end})
       lastCamera=track.id

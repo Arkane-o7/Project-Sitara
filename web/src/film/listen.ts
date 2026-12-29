@@ -19,7 +19,7 @@ export function listen({world,edit,pause,change,notice}:Options){
   const player=sound(options,s=>notice(s,true))
   const panel=$<HTMLDialogElement>('#filmSoundPanel'),source=select('Listener')
   const rows=new Map<Name,[HTMLInputElement,HTMLOutputElement]>()
-  let lastSource='',lastCamera=0
+  let lastSource='',lastCamera=0,lastCut=-1,lastMount=''
   const audio=$('#filmAcoustic'),delay=$('#filmDelay')
   for(const name of Object.keys(bands) as Name[]){
     const label=document.createElement('label')
@@ -63,7 +63,10 @@ export function listen({world,edit,pause,change,notice}:Options){
       delay.textContent='No microphone at this position.'
       return
     }
-    if(!rate||lastSource!==p.listener||p.listener==='camera'&&lastCamera!==e.track.id)player.reset()
+    const moved=lastCamera!==e.track.id||lastCut!==e.cut.tick||lastMount!==e.lens.mount
+    if(!rate||lastSource!==p.listener||p.listener==='camera'&&moved)player.reset()
+    lastCut=e.cut.tick
+    lastMount=e.lens.mount
     lastSource=p.listener
     lastCamera=e.track.id
     player.send(out,levels(p))

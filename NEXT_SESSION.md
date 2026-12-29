@@ -1,5 +1,9 @@
 # Handoff · Browser filmmaking and mission rehearsal
 
+[**Direct assembly and rollout**](http://127.0.0.1:4185/flight.html?film=launch) · [Low preview](http://127.0.0.1:4185/flight.html?film=launch&quality=low&backend=gl) · [Recording and lenses](documentation/director.md#ground-to-flight)
+
+In the development build choose **Scenes → At the junction**, enter tick **114899** and press **Space**. Preview **Ground · Reverse** at **Approach to the pad** for the view over the deck. Choose **Scenes → Suit room** or **Ignition** to jump ahead on that recording. Ground timings and the pier are estimates. Restart from the main checkout with `cd .local/crew-loop/web && npm run dev -- --port 4185`. Save before page reloads. Web-17 below remains the previous extracted build.
+
 [**Direct Web-17 Shutter**](http://127.0.0.1:4334/flight.html?film=launch) · [Use WebGL 2 Low](http://127.0.0.1:4334/flight.html?film=launch&quality=low&backend=gl) · [Export checks](documentation/director.md#web-17-shutter)
 
 Restart the verified extraction from the main checkout with `python3 .local/crew-loop/artifacts/verify/film168/Sitara-Web-17-Shutter/serve_web.py --no-open --port 4334`. Choose **Shots → Use three-shot launch**, then **Sound → Range microphone**. Render ticks 1198–1530 as WebM at 960 × 540, 23.976 fps with a 180° shutter. Try 1198–1314 at 24 fps for a short test. Keep the tab open during export.
@@ -33,7 +37,7 @@ The crew worktree includes visual revisions through ca78956. The Web-10b baselin
 
 ## Now
 
-**Owner priority, 29 December 2026.** Continue [the launch film](ROADMAP.md#direct-a-launch-film) on feature/film-director in .local/crew-loop. Keep Dawn, Ground, the pose evidence and concurrent branches. The Web-12-Director extraction stays on 4331. Keep 4185 for development. Use the simulated yard events to open assembly, rollout and service shots in Director and follow the same recording to crew departure and ignition. Preserve concurrent arm work and integrate reviewed changes.
+**Owner priority, 29 December 2026.** Continue [the launch film](ROADMAP.md#direct-a-launch-film) on feature/film-director in .local/crew-loop. Keep Dawn, Ground, the pose evidence and concurrent branches. The Web-12-Director extraction stays on 4331. Keep 4185 for development. Package this campaign on both backends, then let a film join short ranges from the long recording without exporting hours of intervening work. Preserve concurrent arm work and integrate reviewed changes.
 
 Check `python3 tools/quiet.py` and `python3 ../../tools/quiet.py` in the .local/crew-loop checkout before automated work. Use `python3 tools/storage.py --include ~/Movies/Sitara` from the main checkout. Keep all testing muted and offscreen. Keep the playable main checkout and the pad branch independent until tests pass.
 
@@ -51,4 +55,4 @@ The [escape exterior](research/geometry.md) is rebuilt in both clients. Keep the
 
 Keep the [folded camera and joint sweeps](documentation/m2-arrays.md) in the geometry review. The paired wings are live. The shoulder wrap and CM crown need another calibrated view.
 
-The registered launcher and revised crew were verified on main at 7fdaf6e, with newer suit work through 4c7c3b5 and port 4173. Its older standalone Mac archive artifacts/package/local and reference-d925 predate that work. Keep artifacts/package/isolated and reference-9c for M1 and the other saved reference pilot directories. Radio pilots are in the main checkout build/r-native and build/r-wasm. See [verification](documentation/director.md#web-17-shutter). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+The registered launcher and revised crew were verified on main at 7fdaf6e, with newer suit work through 4c7c3b5 and port 4173. Its older standalone Mac archive artifacts/package/local and reference-d925 predate that work. Keep artifacts/package/isolated and reference-9c for M1 and the other saved reference pilot directories. Radio pilots are in the main checkout build/r-native and build/r-wasm. See [verification](documentation/director.md#ground-to-flight). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.

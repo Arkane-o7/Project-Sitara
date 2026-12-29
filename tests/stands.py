@@ -110,12 +110,28 @@ def stands(folder,low,obs,held):
     assert clear.sum()>.75*count
     agreement=(ndvi[clear]>.50).mean()
     assert agreement>.83,agreement
+    # Independent bounds around the SLP reversing stop. The former crop
+    # ended at row 1269 and left both tier meshes blank around this rail.
+    # A08, A09 have 50 and 48 high-vigour class-4 pixels in 150 m here.
+    # Cover the grove without carpeting the sandy majority of this area.
+    turn=np.hypot(x+350,y+1410)<150
+    total=np.count_nonzero(turn)
+    print('Reversing stop, 150 m',total,'stands')
+    assert (10 if low else 20)<=total<=80,total
+    assert np.count_nonzero(turn&(cls==4))>=.5*total
     # Keep both launch footprints, the principal vehicle corridor and open beach clear.
     along=(x+y)*np.sqrt(.5)
     across=(y-x)*np.sqrt(.5)
     assert np.all((np.abs(along)>82+w*.5)|(np.abs(across)>83+w*.5))
     assert np.all(np.hypot(x-497.53,y-1449.35)>64+w*.5)
     assert np.all((along>0)|(along<-1070)|(np.abs(across)>9+w*.5))
+    # The installed educational telescope sits at (-1630, -715, -4)
+    # in rail coordinates. Check both tier footprints from exported ENU.
+    optical_distance=np.hypot(1630,715)
+    down=optical_distance+(1630*along+715*across)/optical_distance
+    off=np.abs(715*along-1630*across)/optical_distance
+    assert not np.any((down>0)&(down<optical_distance)&(off<w*.55+down*6/optical_distance)&
+                      (z+h>-4+4*down/optical_distance)), 'Stand crossing the range telescope axis'
     # The inland landing pixel and the immediate capsule envelope must stay clear by evidence.
     assert not np.any((j==651)&(i==1125))
     gap=np.hypot(x+68.4,y-200.2)-w/2

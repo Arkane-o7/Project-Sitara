@@ -4,21 +4,26 @@ import assert from 'node:assert/strict'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
 import {openBrowser} from './browser.mjs'
-import {departureCommands as commands} from './crew-route.mjs'
+import {departureCommands} from './crew-route.mjs'
+import {yardCommands,yardMilestones} from './yard-route.mjs'
+const ground=process.env.GROUND==='1'
+const commands=ground?yardCommands:departureCommands
 
 const out=process.env.ART??'../artifacts/film-crew'
 const base=process.env.BASE??'http://127.0.0.1:4185'
-const scenes=[
+const crew=[
   ['suits',1,'fitting'],['gloves',402,'chair'],['pressure',503,'dial'],['ready',2110,'fitting'],
   ['van',2200,'van'],['park',2678,'van'],['steps',2820,'walk'],['deck',4085,'walk'],
   ['lift',4545,'walk'],['arm',5025,'walk'],['covers',5181,'walk'],['seat',5261,'seat'],
   ['count',5350,'seat'],['launch',6550,'free'],['stage',9270,'chase']
 ]
-const between=[220,530,1714,1715,2199,2314,2510,2819,2821,3230,4084,4420,4831,5136,5220,5260,5262,6050]
+const scenes=ground?[...yardMilestones.map(([id,t])=>[id,t,'yardWide']),
+  ...crew.map(([id,t,m])=>[id,t+620242,m])]:crew
+const between=ground?[1200,4699,9520,15820,17699,19299,19859,22320,42000,114949,115649,184372,306709,307612,315550,430000,583201,620241,620242]:[220,530,1714,1715,2199,2314,2510,2819,2821,3230,4084,4420,4831,5136,5220,5260,5262,6050]
 const times=[...scenes.map(r=>r[1]),...between]
 const native=spawnSync(process.env.PILOT??'../build/native/pilot',[],{
   input:[...commands,...times.map(t=>'seek '+t)].join('\n')+'\n',
-  encoding:'utf8',maxBuffer:16*1024*1024
+  encoding:'utf8',maxBuffer:32*1024*1024
 })
 assert.equal(native.status,0,native.stderr)
 const rows=native.stdout.trim().split('\n').map(s=>JSON.parse(s))
@@ -47,7 +52,7 @@ try{
   }
   const check=async tick=>{
     try{await ready(tick)}catch(e){
-      console.error('Expected tick',tick,'presented',(await read())?.presented,errors.slice(0,2))
+      console.error('Expected tick',tick,'presented',(await read())?.presented,errors.slice(0,2),await page.locator('#filmStatus').textContent())
       await shot('incomplete-'+tick)
       throw e
     }
@@ -75,32 +80,74 @@ try{
   }
   await page.goto(base+'/flight.html?film=launch&mute&probe&'+(tier==='gl'?'backend=gl&quality=low':'quality=high'))
   await ready(1200)
+  if(ground){
+    const before=await read()
+    await click('#filmScenes')
+    await click('[data-scene="approach"]')
+    await click('#filmBuildCancel')
+    await page.locator('#filmBuild').waitFor({state:'hidden'})
+    assert.deepEqual((await read()).film,before.film)
+    assert.match(await page.locator('#filmStatus').textContent(),/cancelled/i)
+    console.log('Cancelled ground exercise kept the launch take')
+  }
   for(const [id] of scenes){
-    await jump(id)
+    const f=await jump(id)
     await shot(id)
+    if(ground&&f.state.yard?.live){
+      const mount=page.locator('#filmMount')
+      for(const [slot,m] of ['yardWide','yardDetail','yardAlternate'].entries()){
+        const v=f.state.yard.views[slot]
+        const track=f.film.cameras.find(c=>c.pose.mount===m)
+        await page.locator('#filmCamera').selectOption(String(track.id))
+        const next=await check(+f.state.tick)
+        assert.ok((await page.locator('#filmGlass').textContent()).includes(v.label))
+        if(slot)await shot(id+'-'+slot)
+        // The editorial reverse angle must include the nearest corner
+        // of the pedestal. Reset must still restore the raw pilot lens.
+        if(v.label==='Approach'){
+          assert.ok(next.optics.vertical>v.vertical&&next.optics.vertical<v.vertical+13)
+          await click('#filmReset')
+        }
+        const original=v.label==='Approach'?await check(+f.state.tick):next
+        assert.ok(Math.abs(original.optics.vertical-v.vertical)<1e-5)
+      }
+      await click('#filmSequence')
+      if(id==='rollout'){
+        await mount.selectOption('free')
+        const detached=await check(+f.state.tick)
+        assert.equal(detached.film.mount,'free')
+        assert.equal(detached.film.target,'fixed')
+        assert.ok(Math.hypot(...detached.eye.map((x,i)=>x-f.eye[i]))<1e-5)
+        await field('East',detached.film.pos[0]+3)
+        const moved=await check(+f.state.tick)
+        assert.ok(Math.abs(Math.hypot(...moved.eye.map((x,i)=>x-detached.eye[i]))-3)<1e-5)
+        await mount.selectOption('yardWide')
+      }
+    }
   }
   for(const tick of between){
     await field('Tick',tick)
     await check(tick)
-    if([220,1714,2314,2510,3230,4831,5136,5220,5260].includes(tick))await shot(tick)
+    if(ground||[220,1714,2314,2510,3230,4831,5136,5220,5260].includes(tick))await shot(tick)
   }
-  const a=await jump('gloves')
+  const editScene=ground?'approach':'gloves',edited=ground?115650:402
+  const a=await jump(editScene)
   await field('Focal',32)
   await field('Pan',-4)
   await click('#keyPose')
-  const b=await check(402)
+  const b=await check(edited)
   assert.notDeepEqual(a.optics,b.optics)
   await click('#filmSave')
   await page.reload()
   await ready(1200)
   await click('#filmLibrary')
   await click('#filmProjects button')
-  const c=await check(402)
+  const c=await check(edited)
   assert.deepEqual(b.optics,c.optics)
   assert.deepEqual(b.eye,c.eye)
   assert.deepEqual(b.film,c.film)
   await jump('seat')
-  const d=await jump('gloves')
+  const d=await jump(editScene)
   assert.deepEqual(c.optics,d.optics)
   assert.deepEqual(c.eye,d.eye)
   assert.deepEqual(errors,[])

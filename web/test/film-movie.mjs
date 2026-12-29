@@ -6,7 +6,8 @@ const base=process.env.BASE??'http://127.0.0.1:4185'
 const out=process.env.ART??'../artifacts/film-movie'
 await mkdir(out,{recursive:true})
 const splash=process.argv.includes('--splashdown'),departure=process.argv.includes('--departure')
-assert.ok(!splash||!departure)
+const yard=process.argv.includes('--yard')
+assert.ok([splash,departure,yard].filter(Boolean).length<=1)
 const browser=await openBrowser()
 try{
  for(const tier of ['gl','gpu']){
@@ -31,7 +32,11 @@ try{
   await page.goto(base+'/flight.html?film=launch&mute&'+(tier==='gl'?'backend=gl&quality=low':'quality=high'))
   await el('Play').waitFor({timeout:22000})
   await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).presented==='1200')
-  if(departure){
+  if(yard){
+    await click('Scenes')
+    await page.locator('[data-scene="junction"]').click()
+    await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).presented==='114950')
+  }else if(departure){
     await click('Scenes')
     await page.locator('[data-scene="ready"]').click()
     await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).presented==='2110')
@@ -45,14 +50,14 @@ try{
     await click('LaunchEdit')
   }
   await click('Sound')
-  await choose('Listener',splash||departure?'camera':'range')
+  await choose('Listener',splash||departure||yard?'camera':'range')
   await click('SoundClose')
   await choose('Rate','10')
   const before=await read()
   await click('Export')
   await choose('Format','movie')
-  await field('In',departure?2100:splash?5106262:1198)
-  await field('Out',departure?'2220':splash?'5106402':process.env.FULL?'1530':'1314')
+  await field('In',yard?114899:departure?2100:splash?5106262:1198)
+  await field('Out',yard?'115019':departure?'2220':splash?'5106402':process.env.FULL?'1530':'1314')
   await choose('Resolution','960x540')
   await choose('Fps',process.env.FPS??'24/1')
   await choose('Shutter',process.env.SHUTTER??'0')

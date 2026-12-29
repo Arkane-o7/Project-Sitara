@@ -48,6 +48,15 @@ try{
       assert.equal(r.lighting.exposure,1.055)
       assert.equal(r.lighting.bloom,tag==='gpu')
       assert.ok(Math.abs(r.plume.deck+r.plume.ducts[0]+r.plume.ducts[1]-r.plume.lamp)<1e-6)
+      if(t===1189||t===1239){
+        // Keep the portrait range view legible before the frontal cut.
+        // A new southern grove once covered the whole vehicle on High.
+        const field=execFileSync('magick',[path,'-crop','100x577+220+165','+repage','-colorspace','Gray','-depth','8','gray:-'])
+        assert.equal(field.length,57700)
+        const lit=field.reduce((n,value)=>n+Number(value>92),0)/field.length
+        console.log(tag,t,'lit fraction of the vehicle strip',lit)
+        assert.ok(lit>.35&&lit<.90,'The range camera lost its view of the stack')
+      }
       if(t===1239)assert.ok(r.plume.ducts.every(n=>n>0))
       if(t===1288||t===2185)assert.deepEqual(r.plume.ducts,[0,0])
       if(t===2185){

@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Direct the launch campaign from the first lift
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Added 17 event-led operations and 51 editable survey views in Director. Both renderers checked 110 poses at 51 distinct ticks against the independent full native command series, including camera reload, cancellation and crew handoff. Fixed a missing southern canopy, dark terrain, clipped pedestal and a new telescope occlusion. Check film172–film194 in artifacts/verify. The six-second sound and video comparisons passed. Tested TypeScript, the kit, terrain and storage thresholds. Shared inactive identical archive files after full verification, see STORAGE.md. Mac and weak-PC image checks remain open. [Verification](documentation/director.md#ground-to-flight).
+
 ## 2026-12-29 · M4 and M6 · Check the extracted shutter build
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Built and extracted the Web-17 archive from d8d7190, verified the peeled source tag on origin and started port 4334. Both player backends passed the offline launch, measured shutter and half-speed edit checks. A new muted player dropped zero of 140 frames on the extracted Low movie. See film168–film170 in artifacts/verify. Native ground probe film167 reached ascent at tick 634742. Check storage before the next run. The last total was 99.531 GB and 39.23 GB free. [Verification](documentation/director.md#web-17-shutter).

@@ -259,7 +259,9 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     for(const lamp of lamps)lamp.visible=cameras.mode==='walk'||(crossing&&inside<1)
     lamps[2].intensity=7*(1-inside)
     model.arm.update(f,entry||open,inside,onArm)
-    model.site.light(groundLight,padDistance,f.railYaw,inside,localSun)
+    // Limit the warm pad spill at night. Applying the attenuation at
+    // midday also erased 97% of the terrain response beyond 215 metres.
+    model.site.light(groundLight*(1-daylight),padDistance,f.railYaw,inside,localSun)
     const cosine=subjectUp.dot(localSun)
     const exterior=!f.yard?.live&&!f.field&&!cabinView&&cameras.mode!=='walk'
     const dawn=effects.twilight(cosine)*Math.exp(-Math.max(0,distantSite?height:f.altitude)/12000)

@@ -64,7 +64,7 @@ export function departureEdit(p:Project,events:FlightEvent[]){
   }
   const cut=(tick:number,camera:number)=>upsert(p.cuts,{tick,camera})
   const room=camera('fitting','Suit room')
-  cut(0,room)
+  cut(+at('crew-preparation')!.tick,room)
   const next=(kind:string,add:()=>number)=>{
     const event=at(kind)
     if(event)cut(+event.tick,add())

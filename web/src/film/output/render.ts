@@ -1,5 +1,5 @@
 import type {FlightEvent,Snapshot} from '../../pilot'
-import {onAir,keyed,tickHz,type Lens,type Project} from '../project'
+import {onAir,keyed,segment,tickHz,type Lens,type Project} from '../project'
 import {cadence,type Job,type Picture} from './cadence'
 import {sampler} from './sample'
 import {shutterPlan} from './shutter'
@@ -41,7 +41,10 @@ export async function renderFrames(job:Job,stage:Stage,folder:FileSystemDirector
       const pts=clock.pts(index),tick=clock.tick(pts[0]/pts[1])
       const track=onAir(project,tick)
       const {shown,source,blend}=await sample(tick)
-      const picture:Picture={index,pts,tick,camera:track.id,source,blend}
+      // A survey slot can have a different physical eye after a cut.
+      // The camera ID alone cannot identify the shot in the movie.
+      const shot=segment(project.cuts,tick)
+      const picture:Picture={index,pts,tick,camera:track.id,shot,source,blend}
       let exposure=expose(index)
       if(exposure){
         const stop=await sample.holdAt(tick,exposure.ticks.at(-1)!)

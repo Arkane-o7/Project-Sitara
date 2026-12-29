@@ -227,7 +227,7 @@ export function screen(canvas:HTMLCanvasElement){
   </dialog>
   <dialog id="filmScenePanel" aria-labelledby="filmSceneHeading">
     <div class="film-row"><h2 id="filmSceneHeading">Choose a scene</h2><button id="filmSceneClose" aria-label="Close scenes">${icon('close')}</button></div>
-    <p>Jump to a recorded event or start a separate take. The crew exercise runs from suit checks through ascent.</p>
+    <p>Jump within the recording or start another take. Both exercises reach ascent. Assembly and rollout use estimated lifts, loading and travel times.</p>
     <div class="film-row film-variants"><button id="filmVariants" aria-haspopup="dialog">Flight variants</button>
       <span id="filmBranchInfo"></span></div>
     <div id="filmSceneList"></div>

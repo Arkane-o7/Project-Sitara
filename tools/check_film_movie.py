@@ -42,7 +42,7 @@ def decode_audio(file, mix, samples):
     return peaks, similarity
 
 
-def check(folder, tier, splashdown=False, departure=False, shutter=0):
+def check(folder, tier, splashdown=False, departure=False, shutter=0, yard=False):
     file = folder / (tier+".webm")
     info = probe(file, "-show_streams", "-show_format")
     streams = {s["codec_type"]: s for s in info["streams"]}
@@ -65,6 +65,13 @@ def check(folder, tier, splashdown=False, departure=False, shutter=0):
                 assert z.getinfo(name).file_size == 44+4*sound["samples"]
         mix = z.read("mix.wav")
         peaks, similarity = decode_audio(file, mix, sound["samples"])
+        if yard:
+            assert not departure and not splashdown and sound["listener"] == "camera"
+            assert sound["samples"] == 288000
+            assert [c["sample"] for c in sound["changes"]] == [0, 122400]
+            assert not any(z.read("engines.wav")[44:])
+            assert not any(z.read("breathing.wav")[44:])
+            assert any(mix[44:])
         if departure:
             assert not splashdown and sound["listener"] == "camera"
             assert sound["samples"] == 288000
@@ -98,7 +105,7 @@ def check(folder, tier, splashdown=False, departure=False, shutter=0):
         for k in ("source", "events", "speeds", "frame", "start", "end", "cuts"):
             assert m[k] == sound[k], k
         assert len(m["events"]) == len(set(e["index"] for e in m["events"]))
-        event, tick = (("crew-van", 2200) if departure else
+        event, tick = (("turnback-stop", 114950) if yard else ("crew-van", 2200) if departure else
                        ("splashdown", 5106282) if splashdown else ("ignition", 1200))
         assert sum(e["kind"] == event for e in m["events"]) == 1
         assert m["start"] <= tick <= m["end"]
@@ -109,6 +116,11 @@ def check(folder, tier, splashdown=False, departure=False, shutter=0):
         w, h = video["width"], video["height"]
         assert (w, h) == (m["frame"]["width"], m["frame"]["height"])
         indices = [i for i, f in enumerate(m["frames"]) if i and f["camera"] != m["frames"][i-1]["camera"]]
+        if yard:
+            assert indices == [], "the junction cut deliberately reuses the same camera"
+            indices = [i for i, f in enumerate(m["frames"]) if i and f["shot"] != m["frames"][i-1]["shot"]]
+            assert indices == [62]
+            assert m["frames"][61]["tick"] < tick <= m["frames"][62]["tick"]
         assert indices and all(frames[i]["key_frame"] for i in indices)
         if shutter:
             # These export fixtures use normal source speed throughout.
@@ -165,7 +177,8 @@ if __name__ == "__main__":
     parser.add_argument("tiers", nargs="*", default=["gl", "gpu"])
     parser.add_argument("--splashdown", action="store_true", help="check the night recovery camera cut")
     parser.add_argument("--departure", action="store_true", help="check cuts from the suit station to the van")
+    parser.add_argument("--yard", action="store_true", help="inspect a ground cut using the same camera twice")
     parser.add_argument("--shutter", type=int, default=0, choices=(0, 90, 180, 270, 360))
     args = parser.parse_args()
     for backend in args.tiers:
-        check(args.directory, backend, args.splashdown, args.departure, args.shutter)
+        check(args.directory, backend, args.splashdown, args.departure, args.shutter, args.yard)

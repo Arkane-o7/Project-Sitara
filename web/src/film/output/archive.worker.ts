@@ -59,9 +59,9 @@ async function run(m:Message){
     archive.put('manifest.json',{...m.manifest,frames:records})
     const bytes=archive.finish()
     const pictures=new Float64Array(records.length*3)
-    records.forEach(({camera},i)=>{
+    records.forEach(({shot},i)=>{
       const item=archive!.entries[i]
-      pictures.set([item.offset+entry(item).length,item.bytes,camera],3*i)
+      pictures.set([item.offset+entry(item).length,item.bytes,shot],3*i)
     })
     close()
     return {bytes,pictures}

@@ -19,7 +19,7 @@ import zlib
 
 from quiet import defer_heavy_job
 from storage import check_space
-from yard_path import Reservation
+from yard_path import ALIGNMENT, Reservation
 from first_path import clearance
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -191,7 +191,12 @@ def placements(meta):
     reservation=Reservation()
     # G19 and the approach to both assembly buildings. Do not depend on a
     # camera position, capsule location, wind, pad clock or mission outcomes.
-    for i in range(878,1270):
+    # The newer branch and the reversing tail extend south of row 1269.
+    # Increase sampling near these two surveyed tracks as on the older
+    # straight. Use the fine reservation below for actual clearances.
+    main,branch,_=ALIGNMENT.lines(30.)
+    route=[(a,b) for a,b,_,_ in main+branch if b<-120.]
+    for i in range(878,1360):
         for j in range(486,792):
             if classes[(i//2)*512+j//2]!=4:
                 continue
@@ -213,6 +218,11 @@ def placements(meta):
             pad=math.hypot(x-ORIGIN[0],y-ORIGIN[1])
             l=math.hypot(x,y)
             corridor=math.hypot(along+max(0,min(-along,1070)),side)
+            if side<-120.:
+                gap=min((along-a)**2+(side-b)**2 for a,b in route)**.5
+                # Keep dense patches at the tracks. Thin the additional
+                # samples over a shorter distance than the pad surrounds.
+                corridor=min(corridor,gap*2.8)
             near=min(l,pad,corridor+135)
             if near>1100:
                 continue
@@ -259,6 +269,16 @@ def placements(meta):
             if clearance(e,north)<margin+1.:
                 continue
             if reservation.nearest(along,side)[0]<12+margin:
+                continue
+            # Keep the installed educational telescope's view through
+            # the transport reserve clear. One fixed corridor in both
+            # tiers, independent of player cameras and launch state.
+            # See GroundCamera::pier and research/control.md. The 6 m
+            # radius encloses both motors at the vehicle end.
+            baseline=math.hypot(1630,715)
+            along_optic=baseline+(1630*along+715*side)/baseline
+            off_optic=abs(715*along-1630*side)/baseline
+            if 0<along_optic<baseline and off_optic<margin+6*along_optic/baseline:
                 continue
             # Entry road and cable service access.
             if -800<side<210 and abs(along)<7+margin:
