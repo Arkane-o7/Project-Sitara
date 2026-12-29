@@ -1276,4 +1276,8 @@ async function start(){
     })
   }
 }
-start().catch(problem)
+const studioURL=new URL(location.href)
+studioURL.searchParams.set('film','launch')
+$<HTMLAnchorElement>('#directFilm').href=studioURL.href
+if(options.has('film'))import('./film/studio').then(m=>m.openStudio(canvas,pilot)).catch(problem)
+else start().catch(problem)

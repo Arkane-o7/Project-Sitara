@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Web-12-Director
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Built the player path at ignition and the separate keyed take. Fixed stale haze on static trusses, checked identical PNGs, two staging seeks, module and save identity, bad recording rejection and seven widths. Validated the local archive in film15, repeated the player tests and verified the normal flight and replay after a competing load timed out. See film02 through film16 under artifacts/verify. Multiple cameras and export remain open. [Verification](documentation/director.md#web-12-director).
+
 ## 2026-12-29 · M3 and M6 · Ground continuity
 
 Q02, Q06, Q11, Q15, Q33 and Q38. Integrated e05bca8 into the crew and director worktree. TypeScript and 38 matched views passed. Inspected the launch and wake after the merge. The public entry test still stops at the missing Direct a film link. [Verification](documentation/director.md#ground-in-the-crew-checkout).

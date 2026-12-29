@@ -47,6 +47,14 @@ For slower computers choose Start Sitara Low or open
 http://127.0.0.1:4179/flight.html?quality=low&backend=gl
 Opening an HTML file directly will prevent the simulator from loading.
 
+Choose Direct a film for an independent recording of a fictional launch.
+It opens paused at ignition. Switch to Range tracker and add a key. Set
+Tick to 1360, press Enter, change Focal length to 350 mm and add a key.
+Click the first key, then Play. Choose Events to jump to staging. Use
+Zoom in for a closer look at the timeline. Save still downloads a clean
+PNG at the preview size. Save and Projects keep edits in this browser
+at this address. Keep browser storage to retain them.
+
 Choose Begin mission and follow the on-screen instructions. Explore vehicle
 opens the engineering lab. Return with the browser's Back button.
 

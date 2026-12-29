@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Web-12-Director opens at ignition from the title and supports a tracked or free take, two or more keys, local reopen, frame stepping and clean stills. [Review](documentation/director.md#web-12-director).
+
 - Brought the reviewed Ground site and smoke into the seated crew build. [Review](documentation/director.md#ground-in-the-crew-checkout).
 
 - Verified the offline [Web-11b-Ground package](documentation/ground-wake.md#web-11b-ground) with assembly hall shadows, weathered transport rails and a repeatable chase-camera recording.
