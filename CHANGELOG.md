@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Web-15 Departure combines suit-room sound, the crew journey, Horizon illumination and movie export. Added a six-second shot recipe. [Review](documentation/director.md#web-15-departure).
+
 - Included the escape lamp fix in the crew build and put the six-second departure recipe in the offline guide. [Review](documentation/director.md#escape-branch-integration).
 
 - Preserved room and sea microphones across edits and checked three independent movies, including the transition from the suit room to the road. [Review](documentation/director.md#cut-from-the-suit-room-to-the-road).

@@ -1,9 +1,11 @@
 # SITARA
 ### A cinematic spaceflight simulator for filming Indian space exploration
 
-Direct a fictional Gaganyaan rehearsal from the launch pad at Sriharikota to orbit and back. Switch cameras, hide the instruments and revisit the flight in replay. The [filmmaking roadmap](ROADMAP.md#direct-a-launch-film) covers the planned shot editor and offline export. **Sitara** is a working title. The desktop and browser labels use `ProjectName` from [DefaultGame.ini](desktop/Config/DefaultGame.ini). The early flight rehearsal runs in Unreal on Mac and locally in a browser using the same C++ flight model.
+Direct a fictional Gaganyaan rehearsal from the launch pad at Sriharikota to orbit and back. Switch cameras, hide the instruments and revisit the flight in replay. The [filmmaking roadmap](ROADMAP.md#direct-a-launch-film) covers the shot editor and offline export. **Sitara** is a working title. The desktop and browser labels use `ProjectName` from [DefaultGame.ini](desktop/Config/DefaultGame.ini). The early flight rehearsal runs in Unreal on Mac and locally in a browser using the same C++ flight model.
 
 ## Play the browser build
+
+[Direct Web-15 Departure](http://127.0.0.1:4333/flight.html?film=launch) or [use WebGL 2 Low](http://127.0.0.1:4333/flight.html?film=launch&quality=low&backend=gl). Restart the extraction from the main checkout with `python3 .local/crew-loop/artifacts/verify/film120/Sitara-Web-15-Departure/serve_web.py --no-open --port 4333`. Select **Scenes → Ready to leave**, press **Space**, then try **Export → WebM** at 960 × 540, 24 fps, In 2100, Out 2220. [Checks, controls and limitations](documentation/director.md#web-15-departure).
 
 [Board Web-14d Horizon at dawn](http://127.0.0.1:4354/flight.html?arm=1) or use [WebGL 2 Low](http://127.0.0.1:4354/flight.html?arm=1&quality=low&backend=gl). From the main checkout run `python3 artifacts/package/Sitara-Web-14d-Horizon/serve_web.py --no-open --port 4354`. Choose **Begin mission** and use the boarding controls below.
 

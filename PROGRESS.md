@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Verify Web-15 Departure
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Rebuilt main and checked 41 files. Ran tools/package_web.py Sitara-Web-15-Departure from ab67296 and verified the 60-file extraction on 4333. Compared all 18 WAV files across backends. The three packaged movies played without reported drops. Both backends passed scene, crew and native comparisons (film119–125). Tagged the source and verified the peeled remote commit. Separate working files for physical variants remain outside this package. [Verification](documentation/director.md#web-15-departure).
+
 ## 2026-12-29 · M4 and M6 · Keep escape lights ready on a camera cut
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Integrated f5e05d8 and tested the 44-field build. After TypeScript, all four escape layouts reached the native recovery tick with unchanged shader counts through ignition (film117 and film118). The main preparation check failed on the older crew model and source index, logged under film118-main-inputs. Backed up 29 generated files in film119 before synchronizing. [Verification](documentation/director.md#escape-branch-integration).
