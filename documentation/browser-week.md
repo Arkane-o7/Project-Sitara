@@ -6,11 +6,26 @@ The owner has one week at most and will mainly play in the browser. Keep a teste
 
 Extract the whole ZIP. On Mac open **Start Sitara.command**. On Windows the corresponding launcher is **Start Sitara.cmd**. On Linux use `python3 serve_web.py`. The local launcher needs Python 3.9 or newer. Leave its terminal running, then stop it with Ctrl+C when done. Use **Start Sitara Low** or add `--low` to reduce rendering load. If Chrome is your preferred browser, open the printed link there.
 
+- **Fly HLVM3** starts at T−5. Use W/S, A/D and Q/E to fly. R changes steering assistance. V enables manual stages and Enter fires a ready action. Open the map with 4. Use F2 for photos or press F3 to start and finish a video while flying. See [controls and limits](piloting.md).
 - **Begin mission** takes you to the pad. Board, confirm ready and start the count. Press **P** for cinematic cameras, **U** to hide the display and **Space** to pause.
 - **Launch control** opens on K. C selects Crew systems, W selects Weather, E selects Vehicle and D returns to the director. B toggles the room. Use [the exercise instructions](m3-room.md#weather-desk) to hold the count, track weather and poll again.
 - **Choose phase → Pad escape** starts at T−7. Press **N**, then **Enter** twice to confirm escape. Press **N** again to watch. For a daylight recovery try **Parachute descent**.
 - After orbit verification, press **N** to plan your return. Select a window and confirm dispatch. After splashdown select **Recovery team**. Follow the available actions through transfer. **F6** opens the log and **F8** reviews the flight.
 - Use the same browser profile at [the package address](http://127.0.0.1:4179/flight.html) for checkpoints. Development previews have separate storage. Both graphics presets share the package address. The site serves only this computer.
+
+## Web-22 Flight
+
+Built from 3d911ac, annotated tag playable-m1-web-22-flight, on 29 December 2026 UTC. The tag object and peeled commit were verified on GitHub. The package stays local. Archive SHA-256 `82632546acd877d3cbd8cf1c0581954127a17633df3deb0cd1fb243dd9db02c9`, 42,526,496 bytes. The independent extraction serves [Web-22](http://127.0.0.1:4339/flight.html) on port 4339 and leaves Web-21 on 4338.
+
+With the current data in the crew checkout, check quiet hours, forecast 0.53 GB from the main checkout, then use `python3 tools/package_web.py Sitara-Web-22-Flight`. Choose a new name when repeating. Use `unzip -q` into a fresh directory after another 0.16 GB preflight. From the extracted folder run `python3 serve_web.py --verify-only`, then `./Start\ Sitara.command --no-open --port 4339`. The launcher and the Low launcher each verified all 64 indexed site files. Vite still warns about bundle sizes. Windows and real low-end hardware remain open.
+
+In the crew checkout, artifacts/verify/fly41-build.log and launch22-01 through launch22-05 hold the checks. For the browser scripts use `BASE=http://127.0.0.1:4339` from web with fresh ART directories and headless, muted Chrome. Use the same ART when decoding the output.
+
+- launch22-02-peer ran `python3 tests/portable.py --wasm PATH/TO/site/pilot.mjs`. All 76 normal, 73 held and 42 early-cutoff samples and cross-loading passed. No position or velocity discrepancy against native.
+- launch22-02-entry ran test/package.mjs with INDEX pointing at the extracted build-info.json, checked the served JavaScript, pilot and HTML hashes, blocked off-site requests and measured the opening screen, lab visit, return and boarding. Low WebGL 2 opened in 409 ms and WebGPU in 330 ms on this Mac. These are single observations.
+- test/fly.mjs passed on WebGL 2, WebGPU and the 320 px layout. Active steering, hold, lost focus, release, stage, map and restart gave the same measured 584.05 m deviation at T+40. test/fly-live.mjs on Low covered the running clock, saved stick, reload, controller disconnect, pause and review. test/capture-controls.mjs passed the seven header sizes, replay view, selection, touch and fallback cases. See launch22-02-scenes.jpg.
+- [Capture tests](piloting.md#capture-checks) with ONLY=gl,gpu recorded 234 pictures in each clip. Measured launch delays were 339 ms on Low and 337 ms on High against 312 ms of travel. Both loaded, sought and played to the end with zero reported playback drops. See launch22-02-playback.jpg. These clips use a controlled audio diagnostic and the game's own flight. Timing on a different device can vary.
+- launch22-04-flight ran test/flight.mjs on Low and reached tick 178142 with 1.00000845 unpowered turns. launch22-04-film-movie exercised the optional offline WebM, image sequence and mix on Low. launch22-05-decoded ran `python3 tools/check_film_movie.py ART gl`. It decoded 140 frames at 960 × 540, the cut at frame 123 and 280,000 stereo sample frames. Correlation against the mix exceeded 0.99946 with zero sample offset on each block. test/film-watch.mjs played to 5.833333 s with no dropped pictures and sought across the cut. See [staging storage](../STORAGE.md#web-22-staging).
 
 ## Work in priority order
 

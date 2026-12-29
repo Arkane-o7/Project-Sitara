@@ -4,7 +4,9 @@
 
 [Play](http://127.0.0.1:4185/flight.html) · [Low](http://127.0.0.1:4185/flight.html?backend=gl&quality=low) · [Flight review](documentation/piloting.md). Restart from main with `npm --prefix .local/crew-loop/web run dev -- --port 4185`. Select Fly HLVM3, use W/S, A/D and Q/E at ignition, R for direct and V for manual stages. Inspect the live trajectory with 4. Use F2 for a photo and F3 to start or finish recording while you fly. See [capture checks](documentation/piloting.md#capture-checks).
 
-**Next action.** Verify a fresh local Sitara-Web-22-Flight extraction with the package, fly, capture-controls, flight-capture and playback checks on port 4339. Keep the advanced editor reachable. Extend the in-flight display with surface-relative speed, climb, thrust, propellant and the orbital objective. Verify a deliberate miss and correction. Continue the native controls. The count is about 98.9 GB including Unreal and Movies with about 33 GB free. Forecast every heavy write from the main checkout and keep the quiet checks below.
+[Play Web-22 Flight](http://127.0.0.1:4339/flight.html) · [Package details](documentation/browser-week.md#web-22-flight). The verified local ZIP is in .local/crew-loop/artifacts/package. Restart from main with `python3 .local/crew-loop/artifacts/verify/launch22-01/Sitara-Web-22-Flight/serve_web.py --no-open --port 4339`. Preserve this extraction.
+
+**Next action.** Extend the in-flight display with surface-relative speed, climb, thrust, propellant and the orbital objective. Verify a deliberate miss and correction. Continue the native controls. The count is about 99.2 GB including Unreal and Movies with about 32.6 GB free. Forecast every heavy write from the main checkout and keep the quiet checks below.
 
 ## Earlier optional camera checkpoints
 

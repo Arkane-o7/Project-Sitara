@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Web-22 Flight](documentation/browser-week.md#web-22-flight) packages the playable rocket and in-flight cameras together. Tested the local ZIP on both graphics paths and preserved the Web-21 fallback.
+
 - Take [clean photos and video](documentation/piloting.md#photos-and-video) from the flight and replay cameras. Keep steering as you record. Added seeking to the tested Chromium VP8 and Opus clips.
 
 - Fly HLVM3 from T−5 with assisted or direct steering, manual staging, a live guidance display, map and resumable pilot commands. Improved the compact chase view and [dawn city lights](documentation/piloting.md#adjacent-checks). The original pad and rehearsal remain available.

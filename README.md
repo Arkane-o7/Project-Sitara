@@ -3,6 +3,12 @@
 
 Pilot a fictional Gaganyaan rehearsal from Sriharikota. Choose assistance, steer the rocket, shed spent stages and see whether your trajectory clears Earth. Explore the vehicle, take a crew seat or run a control desk. Review a recording and fly a different branch. [SITARA](PROJECT_VISION.md) is a working title. Both the local browser and desktop clients use the C++ flight model. New controls arrive in the browser first.
 
+## Play Web-22 Flight
+
+[Play the extracted game](http://127.0.0.1:4339/flight.html) · [Low graphics](http://127.0.0.1:4339/flight.html?quality=low&backend=gl) · [Package checks](documentation/browser-week.md#web-22-flight)
+
+On the development Mac the local ZIP is `.local/crew-loop/artifacts/package/Sitara-Web-22-Flight.zip`. For offline use, extract it fully. Open **Start Sitara.command** or **Start Sitara Low.command** on Mac. From the extracted directory run `python3 serve_web.py` or add `--low`. This uses port 4179 by default. To restart the checked copy at 4339 from main use `python3 .local/crew-loop/artifacts/verify/launch22-01/Sitara-Web-22-Flight/serve_web.py --no-open --port 4339`. Chrome on this Mac is the tested platform.
+
 ## Play the browser build
 
 [**Fly HLVM3**](http://127.0.0.1:4185/flight.html) · [Low graphics](http://127.0.0.1:4185/flight.html?backend=gl&quality=low) · [Skip to T−5](http://127.0.0.1:4185/flight.html?fly=1) · [Controls and verification](documentation/piloting.md)
