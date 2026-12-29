@@ -27,6 +27,11 @@ try{
     await page.locator('[data-scene="pressure"]').click()
     await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).presented==='503')
   }
+  if(process.env.RADIO){
+    await click('Scenes')
+    await page.locator('[data-scene="orbit"]').click()
+    await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).presented==='176595',undefined,{timeout:90000})
+  }
   const original=await read()
   const mic=async s=>{
     await click('Sound')
@@ -54,6 +59,27 @@ try{
     const after=await read()
     for(const k of ['state','events','eye','optics','presented'])assert.deepEqual(after[k],before[k])
     assert.deepEqual(after.film.source,original.film.source)
+  }
+  if(process.env.RADIO){
+    const pass=(name)=>render(name,195518,195548,'20/1')
+    await mic('cabin')
+    await pass('receiver')
+    await click('Sound')
+    const radio=page.getByRole('slider',{name:'Radio'})
+    assert.equal(await radio.count(),1,'Radio has an independent fader')
+    await page.screenshot({path:out+'/'+tier+'-radio.png'})
+    await radio.press('Home')
+    assert.equal(await radio.inputValue(),'0')
+    await click('SoundClose')
+    await pass('muted')
+    await click('Sound')
+    await radio.press('End')
+    await choose('Listener','camera')
+    await click('SoundClose')
+    await pass('orbital')
+    assert.deepEqual(errors,[])
+    await page.close()
+    continue
   }
   if(process.env.CREW){
     await mic('camera')

@@ -23,7 +23,7 @@ def arrival(state):
     return t
 
 
-def inspect(path, *, ambience=True):
+def inspect(path, *, ambience=True, audible=True):
     stems = {}
     with ZipFile(path) as z:
         assert z.testzip() is None
@@ -50,8 +50,8 @@ def inspect(path, *, ambience=True):
                 assert max(abs(int(x.min())), abs(int(x.max()))) / 32768 == record["peak"] < 1
                 assert not np.any(x[active:]) and record["padding"] == samples-active
                 stems[name] = x
-        assert sorted(stems) == ["ambience", "breathing", "engines", "mix", "structure", "vent"]
-        assert np.any(stems["mix"])
+        assert sorted(stems) == ["ambience", "breathing", "engines", "mix", "radio", "structure", "vent"]
+        assert bool(np.any(stems["mix"])) == audible
         assert bool(np.any(stems["ambience"])) == ambience
     return m, stems
 
@@ -132,19 +132,69 @@ def crew(folder, tier):
     return result
 
 
+def radio(folder, tier):
+    result = {}
+    for name in ("receiver", "muted", "orbital"):
+        path = folder / f"{tier}-{name}.zip"
+        cabin = name != "orbital"
+        m, tracks = inspect(path, ambience=cabin, audible=cabin)
+        if not cabin:
+            assert not any(np.any(v) for v in tracks.values()), "External vacuum"
+        assert m["listener"] == ("camera" if name == "orbital" else "cabin")
+        assert m["gains"][4] == (0 if name == "muted" else 1)
+        event = {e["kind"]: e["sample"] for e in m["events"]}
+        opening, request = event["signal-acquired"], event["call-received"]
+        assert opening == 4*2400 and request == 9*2400
+        assert event["readback-sent"] == request
+        receiver = tracks["radio"]
+        if name == "receiver":
+            assert not np.any(receiver[:opening])
+            assert np.any(receiver[opening:opening+100])
+            # The link opens once. The delivered request at +250 ms
+            # adds two bursts even if readback is automatic that tick.
+            for start in (opening, request, request+round(.233*48000)):
+                burst = receiver[start+4800:start+9600, 0].astype(float)
+                hz = np.fft.rfftfreq(len(burst), 1/48000)
+                spectrum = abs(np.fft.rfft(burst*np.hanning(len(burst))))
+                # A 39 Hz phase modulation at this depth puts the largest
+                # pair of sidebands at ±5 times the modulation frequency.
+                left = (hz >= 910) & (hz <= 940)
+                right = (hz >= 1300) & (hz <= 1330)
+                for band in (left, right):
+                    assert spectrum[band].max() > .7*spectrum.max()
+                    assert spectrum[band].max() > 50*np.median(spectrum)
+                carrier = np.arange(4800, 9600) / 48000 - .064
+                phase = 2*np.pi*1120*(carrier+.0009*np.sin(2*np.pi*39*carrier))
+                assert np.corrcoef(burst, np.sin(phase))[0, 1] > .80
+            assert not np.any(receiver[request+14*2400:])
+            assert np.array_equal(receiver[:, 0], receiver[:, 1])
+        else:
+            assert not np.any(receiver), name
+        for key, x in tracks.items():
+            result[name + "/" + key] = x
+        print(tier, name, opening, request, "peak", int(np.abs(receiver).max()))
+    for key in tracks:
+        same = np.array_equal(result["receiver/"+key], result["muted/"+key])
+        assert same == (key not in ("mix", "radio")), key
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("directory", type=Path)
-    parser.add_argument("--crew", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--crew", action="store_true")
+    mode.add_argument("--radio", action="store_true")
     parser.add_argument("tiers", nargs="*", default=["gl", "gpu"])
     args = parser.parse_args()
     first = None
     for tier in args.tiers:
-        tracks = (crew if args.crew else check)(args.directory, tier)
+        tracks = (radio if args.radio else crew if args.crew else check)(args.directory, tier)
         if first:
             for k, v in first.items():
                 assert np.array_equal(v, tracks[k]), k
-            print("Room WAVs identical across rendering backends" if args.crew else
+            print("Communications WAVs identical across rendering backends" if args.radio else
+                  "Room WAVs identical across rendering backends" if args.crew else
                   "Fixed location WAVs identical across rendering backends")
         first = tracks
 

@@ -190,12 +190,14 @@ void ASitaraMode::UpdateAudio(const FVector& Eye,const FVector& Pad) {
         if (Link->GetBoolField(TEXT("active")) && Link->GetNumberField(TEXT("station"))>0 &&
             Link->TryGetStringField(TEXT("acquired"),Acquired)) {
             const int64 Start=FCString::Atoi64(*Acquired);
-            const bool Call=Link->GetStringField(TEXT("stage"))==TEXT("readback") &&
-                Link->TryGetStringField(TEXT("asked"),Asked) && FCString::Atoi64(*Asked)>=Start;
-            const double Age=(int64(si_tick(Session))-(Call?FCString::Atoi64(*Asked):Start))*.05;
+            // An automatic reply can advance past readback in the same tick.
+            const int64 Requested=Link->TryGetStringField(TEXT("asked"),Asked)?FCString::Atoi64(*Asked):-1;
+            const bool Call=Requested>=Start;
+            const double Age=(int64(si_tick(Session))-(Call?Requested:Start))*.05;
             if (Age>=0. && Age<.7) {
                 S[SI_S_LINK]=Call?2.:1.;
                 S[SI_S_LINK_TIME]=P[SI_E_TIME]-Age;
+                S[SI_S_LINK_LEAD]=Call?(Requested-Start)*.05:0.;
             }
         }
     }

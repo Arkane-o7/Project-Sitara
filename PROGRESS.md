@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Separate the crew receiver from flight sound
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Confirmed a same-tick automatic readback in the real rehearsal. Fixed the missed call, preserved the acquisition tail and added a seventh WAV and independent fader. Native, Wasm, browser and waveform checks passed in film152 and film153. Physical playback and the UE receiver are untested. [Verification](documentation/director.md#crew-receiver).
+
 ## 2026-12-29 · M4 and M6 · Check Cobalt across camera cuts
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Integrated dd52325 into the editor. Three shared tests passed natively and in Wasm. The browser matched 31 pilot states on each backend, four radio layouts, the full scene tour, grading and four flight variants. See film148 and film149 under artifacts/verify. Automatic readback can skip the sound trigger at tick 195527. New desktop camera and sound changes remain unbuilt here. [Verification](documentation/director.md#cobalt-with-the-editor).

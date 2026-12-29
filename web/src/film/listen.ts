@@ -7,7 +7,7 @@ import type {Project} from './project'
 import {button,select} from './sequence'
 
 export const levels=({mix}:Project)=>[1,mix.exterior,mix.structure??1,mix.crew,mix.radio,1,mix.ambience??1,1]
-const bands={exterior:'Airborne',structure:'Structure',crew:'Breathing',ambience:'Ambience'}
+const bands={exterior:'Airborne',structure:'Structure',crew:'Breathing',radio:'Radio',ambience:'Ambience'}
 type Name=keyof typeof bands
 
 type Options={

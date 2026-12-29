@@ -23,7 +23,7 @@ export function ventHistory(buf:Float64Array,i:number,y:Snapshot['yard']){
 // render share a single parameter packet, independent of the browser clock.
 export const fields=44, buses=10
 export const stationBase=29,stationStride=5
-export const link=stationBase,arrival=stationBase+1
+export const link=stationBase,arrival=stationBase+1,lead=stationBase+2
 export const stations=[stationBase,stationBase+stationStride,stationBase+stationStride*2]
 export const defaults=[.74,1,1,.84,1,.82,.88,0,0,0]
 
@@ -105,13 +105,16 @@ export function listener(lib:EarLibrary){
     if(!lib._si_listen_history(p,path.length/6,q,age,trail))throw Error('No acoustic solution at tick '+f.tick)
     const packet=copy()
     const n=f.network
-    if(cabin&&n.active&&n.station&&f.habitat.radio&&!f.entry.blackout){
-      const readback=n.stage==='readback'&&n.asked!==null&&Number(n.asked)>=Number(n.acquired)
+    if(cabin&&n.active&&n.station&&n.acquired!==null&&f.habitat.radio&&!f.entry.blackout){
+      // Automatic readback can be sent on the delivery tick. Its stage
+      // has already changed when the camera samples the recording.
+      const readback=n.asked!==null&&Number(n.asked)>=Number(n.acquired)
       const start=readback?n.asked:n.acquired
       const age=(Number(f.tick)-Number(start))*.05
       if(start!==null&&age>=0&&age<.7){
         packet[link]=readback?2:1
         packet[arrival]=f.world-age
+        packet[lead]=readback?(Number(start)-Number(n.acquired))*.05:0
       }
     }
     return packet

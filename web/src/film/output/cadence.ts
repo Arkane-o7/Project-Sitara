@@ -10,6 +10,7 @@ export type Print=Picture & {crc:number;bytes:number}
 export type Job=Range & {project:Project;backend:string;quality:string;format:'frames'|'audio'|'movie'}
 export const fileName=(i:number)=>'frames/'+String(i).padStart(6,'0')+'.png'
 export const sampleRate=48000
+export const stemNames=['mix','engines','vent','structure','breathing','radio','ambience'] as const
 
 export function cadence({project,start,end}:Job){
   const {frame}=project
@@ -40,7 +41,7 @@ export function forecast(job:Job){
   const images=count*(Math.ceil((width*4+1)*height*1.02)+65536)
   const documents=JSON.stringify(job.project).length*3+count*1024+2**20
   const reserve=64*2**20
-  const stems=6*(4*samples+44)
+  const stems=stemNames.length*(4*samples+44)
   if(job.format!=='frames'&&samples*4+44>=0xffffffff)throw Error('Render a shorter WAV range.')
   // Also reserve compressed sound scratch and a high motion budget for
   // WebM. This is a forecast. Keep handling capacity changes at write time.

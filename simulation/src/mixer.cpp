@@ -245,8 +245,14 @@ struct si_synth {
                 s.centre(structure*(air+vibrate));
             }
             s.pan(structure*contact(t-p[SI_S_SWITCH],int(p[SI_S_CUE]),seed+31),.19);
-            if(p[SI_S_LINK]>0.)
-                s.centre(level[SI_BUS_RADIO]*receiver(t-p[SI_S_LINK_TIME],int(p[SI_S_LINK]),seed+213));
+            if (p[SI_S_LINK]>0. && level[SI_BUS_RADIO]>0.) {
+                const auto code=int(p[SI_S_LINK]);
+                const double elapsed=t-p[SI_S_LINK_TIME],lead=p[SI_S_LINK_LEAD];
+                double monitor=receiver(elapsed,code,seed+213);
+                if (code==2 && lead>0.)
+                    monitor+=receiver(elapsed+lead,1,seed+213);
+                s.centre(level[SI_BUS_RADIO]*monitor);
+            }
         }
         return s;
     }
@@ -263,7 +269,7 @@ struct si_synth {
                 const double f=1./blend--;
                 for (int k=0;k<SI_MIX_SIZE;k++) {
                     if (k==SI_S_CUE || k==SI_S_SWITCH || k==SI_S_CABIN || k==SI_S_RESTRAINED || k==SI_S_DELAY ||
-                        k==SI_S_SEED || (target[SI_S_ROOM]==0. && (k==SI_S_LINK || k==SI_S_LINK_TIME)))
+                        k==SI_S_SEED || (target[SI_S_ROOM]==0. && k>=SI_S_LINK && k<=SI_S_LINK_LEAD))
                         p[k]=target[k];
                     else p[k]+=(target[k]-p[k])*f;
                 }

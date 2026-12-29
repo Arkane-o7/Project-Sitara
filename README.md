@@ -5,6 +5,8 @@ Direct a fictional Gaganyaan rehearsal from the launch pad at Sriharikota to orb
 
 ## Play the browser build
 
+[Isolate the receiver](http://127.0.0.1:4185/flight.html?film=launch) from **Scenes → Orbit confirmed**. Select **Sound → Crew seat** and export the WAVs at ticks 195518–195548. [Radio controls and verification](documentation/director.md#crew-receiver).
+
 [Watch the launch](http://127.0.0.1:4185/flight.html?film=launch) with **Scenes → Ignition** and **Space**. **Scenes → Booster release** leads into an aft view. See [film controls](documentation/director.md#cobalt-with-the-editor) and the development launch command below.
 
 [Grade a shot](http://127.0.0.1:4185/flight.html?film=launch) in **Camera → Colour & framing**. Save Monochrome at 1200 and Neutral at 1240 with **Add key**, then scrub. Use the launch command below. [Controls and evidence](documentation/director.md#colour-and-framing).
