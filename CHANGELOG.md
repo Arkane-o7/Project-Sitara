@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- [Sunrise on HLVM3](documentation/ascent-dawn.md) now warms the vehicle gradually as the atmosphere filters direct sunlight. The chase camera adapts to deep shadow. Live booster separation recording still needs work.
+- [Keep the countdown and booster separation visible](documentation/ascent-dawn.md#countdown-and-separation-retest). In the development build the five-second countdown starts after launch preparation. The chase lights stay ready through separation. Tested in-game recording on both browser graphics paths.
+
+- [Sunrise on HLVM3](documentation/ascent-dawn.md) now warms the vehicle gradually as the atmosphere filters direct sunlight. The chase camera adapts to deep shadow.
 
 - Read [flight, fuel and orbit](documentation/piloting.md#read-the-climb) as you fly. See why a vertical climb misses orbit. Rewind the ascent and try a different turn with the original flight preserved.
 

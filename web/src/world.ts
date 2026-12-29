@@ -143,7 +143,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     const cabin=installCabin(m,low)
     const [effects,rescue]=await Promise.all([exhaust(m,low,earth.air),recoveryAssets(low)])
     near.add(rescue.scene,effects.bay.group)
-    near.add(m.ship,landscape,effects.light,...effects.ducts,effects.bounce,effects.wake,effects.plume,effects.fabric.group,effects.water.mesh,effects.water.impact,...effects.lights)
+    near.add(m.ship,landscape,site.deck,...effects.bank,effects.wake,effects.plume,effects.fabric.group,effects.water.mesh,effects.water.impact)
     const wings=wingRig(m.objects.get('SM')!)
     const grids=gridRig(m.objects.get('ES')!)
     const [bottom,top]=m.parts.get('FLP.Wires')!.bounds_enu.map(local)
@@ -275,6 +275,11 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     model.site.light(groundLight*(1-daylight),padDistance,f.railYaw,inside,localSun)
     const cosine=subjectUp.dot(localSun)
     const exterior=!f.yard?.live&&!f.field&&!cabinView&&cameras.mode!=='walk'
+    // Keep the three finite-range work lamps registered even as the pad
+    // leaves the view. Their hard cutoff is at most 21 m from the bulbs.
+    const climb=exterior&&['pad','countdown','ascent'].includes(f.phase)&&!f.escape?.exercise
+    model.site.deck.position.copy(pad)
+    model.site.deck.visible=climb||landscape.visible&&padDistance<5600
     const dawn=effects.twilight(cosine)*Math.exp(-Math.max(0,distantSite?height:f.altitude)/12000)
     const dusk=dawn*(exterior?T.MathUtils.smoothstep(f.altitude,12,85):1-groundLight)
     horizonLight.copy(localSun).addScaledVector(subjectUp,-cosine).normalize()
@@ -352,15 +357,22 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     const limb=distantSite?0:T.MathUtils.smoothstep(f.altitude,14000,25000)
     if(limb)effects.sunBeam(f.radius,f.altitude,cosine,f.sunAU,beam).lerp(geometric,1-limb)
     else beam.copy(geometric)
-    sun.visible=beam.r>1e-5
+    // Keep the exterior rig through liftoff, fading pad lights and first
+    // sunlight. Changing the light list rebuilds every lit material, even
+    // when the new light has barely reached the vehicle. Skip the shadow
+    // passes for dark lamps while retaining their shader bindings.
+    const sunlight=beam.r>1e-5
+    sun.visible=climb||sunlight
+    sun.shadow.autoUpdate=sunlight
     // Low-angle diffuse sky on the curved airframe before direct sunrise.
     // The source tracks the solar azimuth, independently of camera orbit.
     skyKey.target.position.copy(sun.target.position)
     skyKey.position.copy(skyKey.target.position).addScaledVector(horizonLight,80)
       .addScaledVector(subjectUp,23)
     skyKey.intensity=2.3*dusk*(1-cloud)
-    skyKey.visible=skyKey.intensity>.001&&!cabinView
-    sun.intensity=3.45*Math.exp(-3.2*cloud)
+    if(skyKey.intensity<=.001)skyKey.intensity=0
+    skyKey.visible=climb||skyKey.intensity>0&&!cabinView
+    sun.intensity=sunlight?3.45*Math.exp(-3.2*cloud):0
     sun.color.set(0xfff4e4).lerp(new T.Color(0xffb470),air*(1-daylight)).multiply(beam)
     flood.position.set(-52,47,47).applyQuaternion(frame.rail).add(pad)
     flood.target.position.copy(pad).y+=24
@@ -376,7 +388,8 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     if(!cabinView)ambient.intensity*=1-.72*model.rescue.shelter(camera.position)
     // A finite bank illuminates the stack, leaving more distant masts
     // and trees in ambient light. Keep the hall and crew lights separate.
-    padKey.visible=exterior&&flood.intensity>0
+    padKey.visible=climb||exterior&&flood.intensity>0
+    padKey.shadow.autoUpdate=flood.intensity>0
     if(padKey.visible){
       padKey.position.set(-40,35,40).applyQuaternion(frame.rail).add(pad)
       padKey.target.position.copy(flood.target.position)

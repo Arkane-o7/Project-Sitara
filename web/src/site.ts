@@ -132,7 +132,6 @@ export async function buildSite(low:boolean,photo:T.Texture) {
     lamp.target.position.set(0,h-1.1,0)
     deck.add(lamp,lamp.target)
   }
-  site.add(deck)
   function light(local:number,range:number,yaw:number,inside:number,sun:T.Vector3) {
     // The top lamp was flooding the sealed cabin through the hull.
     // Other deck lamps fall off before reaching the crew station.
@@ -143,7 +142,6 @@ export async function buildSite(low:boolean,photo:T.Texture) {
     deck.rotation.y=yaw
     spill.value=local
     land.visible=range<18500
-    deck.visible=range<5600
     crowns.clumps.visible=range<5100
     crowns.detail.visible=range<(low?840:1610)
   }
@@ -151,5 +149,5 @@ export async function buildSite(low:boolean,photo:T.Texture) {
     fadeScale.value=+land
     crowns.fadeScale.value=+trees
   }
-  return {root:site,light,grain,hallSun,fades,wind:crowns.move}
+  return {root:site,deck,light,grain,hallSun,fades,wind:crowns.move}
 }

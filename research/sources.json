@@ -3240,6 +3240,15 @@
     "reviewed": "2026-12-29"
   },
   {
+    "id": "G160",
+    "publisher": "NASA Glenn",
+    "title": "Mach Angle · Rocket model",
+    "url": "https://www.grc.nasa.gov/WWW/k-12/rocket/machang.html",
+    "supports": "For a steady supersonic source, small disturbances propagate within a downstream cone. Its half-angle has sine equal to the reciprocal Mach number.",
+    "limit": "The rehearsal accelerates and turns in a stratified atmosphere. Check travel from the actual emission history. The ideal cone alone cannot establish a microphone level.",
+    "reviewed": "2026-12-29"
+  },
+  {
     "id": "T23",
     "publisher": "W3C",
     "title": "CSS Color Module Level 4, sample colour conversion code",

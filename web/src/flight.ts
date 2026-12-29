@@ -543,10 +543,26 @@ async function start(){
       home.hidden=true
       desk.leave()
       hud.hidden=!display
+      // Leave the input gate and loading message up until the first
+      // exterior frame has actually had a chance to reach the screen.
+      // The clock must not repay shader compilation as missed flight ticks.
+      if(fly&&!manual){
+        text('#loading','Preparing launch lights…')
+        await new Promise(requestAnimationFrame)
+      }
+      // Initialise the first command before the controls become visible.
       beginning=false
       setCamera(fly||record&&pilot.state.authority?'chase':cinema?'cinematic':pilot.state.field?'walk':card||pilot.state.yard?.live?'chase':pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && pilot.state.phase==='pad' && (arm||options.has('walk')||!!record&&pilot.state.role===1&&foot.away())?'walk':'director')
       refresh()
       draw()
+      if(fly&&!manual){
+        beginning=true
+        await new Promise(requestAnimationFrame)
+        await new Promise(requestAnimationFrame)
+      }
+      previous=performance.now()
+      waveClock=undefined
+      beginning=false
       if(desk.visible())desk.focus()
       else canvas.focus({preventScroll:true})
       if(!cinema&&card?.role===7&&pilot.state.returnDesk)homeward.show()
@@ -1307,6 +1323,10 @@ async function start(){
   if(requested)await starts.show(false,false,requested)
   else if(options.get('fly')==='1')await flyRocket()
   function animate(now:number) {
+    if(beginning&&!onTitle){
+      requestAnimationFrame(animate)
+      return
+    }
     const seconds=Math.max(0,(now-previous)*.001)
     previous=now
     pad.tick(seconds,now)

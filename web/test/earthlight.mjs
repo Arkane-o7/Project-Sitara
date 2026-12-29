@@ -27,6 +27,8 @@ try{
     const rows=[]
     for(const t of [4600,11000,19000,30000,75000]){
       const v=await advance(t)
+      assert.equal(Number(v.state.tick),t)
+      assert.ok(v.state.releaseTick!==null,'Begin mission must offer boarding before the first primary click')
       assert.equal(v.backend,tag==='gpu'?'WebGPU':'WebGL 2')
       if(pilot.has(t))assert.deepEqual(v.state,pilot.get(t))
       else pilot.set(t,v.state)

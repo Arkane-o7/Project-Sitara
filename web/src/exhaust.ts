@@ -142,6 +142,30 @@ export async function exhaust(model:Assembly,low:boolean,air:T.Texture) {
     flash.visible=false
     return flash
   })
+  // Keep the same four GPU light bindings across release. Three compiles
+  // variants for every material when the list changes, which used to drop
+  // the whole ejection in a cold live recording. Preserve the logical
+  // sources for apron illumination and the plume report.
+  const sources=[light,...ducts,bounce,...lights]
+  const bank=sources.map(()=>new T.PointLight())
+  function bindLights(reserve:boolean){
+    let index=0
+    for(const source of sources){
+      if(!source.visible||source.intensity<=0)continue
+      const lamp=bank[index++]
+      lamp.visible=true
+      lamp.intensity=source.intensity
+      lamp.decay=source.decay
+      lamp.distance=source.distance
+      lamp.position.copy(source.position)
+      lamp.color.copy(source.color)
+    }
+    for(;index<bank.length;index++){
+      const lamp=bank[index]
+      lamp.visible=reserve&&index<4
+      lamp.intensity=0
+    }
+  }
   const ejectors=Array.from({length:12},(_,j)=>{
     const i=Math.floor(j/6),k=j%6
     const part=model.parts.get('HS.'+(i+1))!
@@ -285,6 +309,7 @@ export async function exhaust(model:Assembly,low:boolean,air:T.Texture) {
       for(const lamp of ducts)lamp.visible=false
       for(const lamp of lights)lamp.visible=false
     }
+    bindLights(!closed&&(armed||drill||exterior&&f.phase==='ascent'))
     plume.visible=n>0
     if(!n)return
     plume.position.copy(eye)
@@ -303,11 +328,11 @@ export async function exhaust(model:Assembly,low:boolean,air:T.Texture) {
     }
   }
   function report(){
-    return {wake:wake.report(),counts:Array.from({length:7},(_,i)=>lib._si_plume_count(handle,i)),lamp:total,deck:light.intensity,ducts:ducts.map(l=>l.intensity),active,lit}
+    return {bank:bank.filter(l=>l.visible).map(l=>l.intensity),wake:wake.report(),counts:Array.from({length:7},(_,i)=>lib._si_plume_count(handle,i)),lamp:total,deck:light.intensity,ducts:ducts.map(l=>l.intensity),active,lit}
   }
   function sunBeam(radius:number,altitude:number,sine:number,distanceAU:number,beam:T.Color){
     const at=lib._si_plume_sun(handle,radius,altitude,sine,distanceAU)>>3
     return beam.fromArray(lib.HEAPF64,at)
   }
-  return {sunBeam,plume,wake:wake.mesh,light,ducts,bounce,lights,entry:entryLight(lib,model.objects.get('CM')!,low,ripples),bay:buildBay(lib,low),update,report,twilight:lib._si_twilight,listen:listener(lib),fabric:suspension(lib,low),water:ocean(lib,ripples,low)}
+  return {sunBeam,plume,wake:wake.mesh,bank,ducts,entry:entryLight(lib,model.objects.get('CM')!,low,ripples),bay:buildBay(lib,low),update,report,twilight:lib._si_twilight,listen:listener(lib),fabric:suspension(lib,low),water:ocean(lib,ripples,low)}
 }

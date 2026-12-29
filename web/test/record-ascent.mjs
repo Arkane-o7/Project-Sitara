@@ -1,5 +1,7 @@
 // One real-time player take through dawn and a manual booster release.
 // The normal recording path supplies all video and game audio.
+import {checkTake} from './ascent-packets.mjs'
+import {rayBound} from './ascent-rays.mjs'
 import {openBrowser} from './browser.mjs'
 import {checkQuiet} from './motion-capture.mjs'
 import {mkdir,writeFile} from 'node:fs/promises'
@@ -12,6 +14,8 @@ const browser=await openBrowser()
 try{
   const page=await browser.newPage({viewport:{width:1280,height:720}})
   const errors=[],shots=[]
+  const low=process.env.ONLY==='gl'
+  const onboard=process.env.SEAT==='1'
   page.on('pageerror',e=>errors.push(e.message))
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
   const key=k=>page.keyboard.press(k)
@@ -22,7 +26,7 @@ try{
       const {state:f,backend,mode,lighting,capture}=r
       if(f.met>=met){
         shots.push({tick:f.tick,met:f.met,backend,mode,firing:f.firing,attached:f.attached,
-          pilot:f.pilot,capture,beam:lighting.beam,exposure:lighting.exposure})
+          pilot:f.pilot,ray:rayBound(r),capture,beam:lighting.beam,exposure:lighting.exposure})
         console.log(f.met,mode,f.firing,f.attached,f.pilot?.ready,capture.video)
         return f
       }
@@ -32,13 +36,18 @@ try{
         met,{timeout:1400}).catch(e=>{if(e.name!=='TimeoutError')throw e})
     }
   }
-  await page.goto(base+'/flight.html?probe&meter&isolated')
+  await page.goto(base+'/flight.html?probe&meter&isolated'+(low?'&backend=gl&quality=low':''))
   await page.waitForFunction(()=>!!window.render_game_to_text&&document.querySelector('#loading').hidden)
   await page.locator('#fly').click()
-  await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).audio?.ready)
+  await page.waitForFunction(()=>{
+    const r=JSON.parse(window.render_game_to_text())
+    return r.audio?.ready&&r.mode==='chase'&&r.state.phase==='countdown'&&document.querySelector('#loading').hidden
+  })
   const start=performance.now()
   await key('v')
+  await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).state.pilot.manualStages)
   await key('2')
+  await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).state.requested===10,null,{timeout:3000})
   await at(101)
   await key('1')
   await at(107)
@@ -51,9 +60,14 @@ try{
   assert.equal((await at(136.3)).pilot.ready,'boosters')
   await key('Enter')
   assert.equal((await at(137)).attached&3,0)
-  const last=await at(141)
+  await at(138.4)
+  if(onboard)await key('x')
+  const last=await at(onboard?146:141)
   assert.equal(last.authority,1)
-  assert.ok(shots.slice(2).every(x=>x.capture.video&&x.mode==='chase'))
+  const chase=shots.slice(2,onboard?-1:undefined)
+  assert.ok(chase.every(x=>x.capture.video&&x.mode==='chase'))
+  assert.ok(chase.every(x=>x.ray.minimum>0&&x.ray.primary===0&&x.ray.secondary===0))
+  if(onboard)assert.ok(shots.at(-1).ray.cabin&&shots.at(-1).ray.structure>0)
   const wait=page.waitForEvent('download',{timeout:12000})
   await key('F3')
   const movie=await wait
@@ -71,5 +85,6 @@ try{
   assert.ok(Number(info.format.duration)>=32)
   assert.deepEqual(errors,[])
   await writeFile(out+'/take.json',JSON.stringify({shots,info,name},null,2))
+  checkTake(result)
   console.log(name,info.format.duration,'seconds of manual flight and staging')
 }finally{await browser.close()}
