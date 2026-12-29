@@ -8,11 +8,42 @@ import {clamp,defaultLens,type Lens,type Mount} from './project'
 
 const rad=Math.PI/180
 export const wrap=(degrees:number)=>((degrees+180)%360+360)%360-180
-export const mode=(mount:Mount):CameraName=>mount==='free'||mount==='range'?'remote':mount
+const fitViews={chair:0,dial:1,side:2,fitting:3}
+const rideViews={road:0,passenger:1,riders:2,van:3}
+const views:Partial<Record<Mount,number>>={...fitViews,...rideViews}
+export const room=(s:Snapshot)=>s.role===1&&!!s.prep&&!s.prep.trip
+export function crewShot(s:Snapshot):Mount|undefined{
+  if(room(s))return 'fitting'
+  const trip=s.role===1?s.prep?.trip:undefined
+  if(trip)return trip.stage==='walk'||trip.stage==='deck'?'walk':'van'
+}
+export function available(mount:Mount,s:Snapshot){
+  const crew=crewShot(s)
+  if(crew==='fitting')return Object.hasOwn(fitViews,mount)
+  if(crew==='van')return Object.hasOwn(rideViews,mount)
+  if(crew==='walk')return mount==='walk'
+  if(Object.hasOwn(fitViews,mount)||Object.hasOwn(rideViews,mount))return false
+  if(mount==='walk')return !s.boarded
+  return !['seat','left','right'].includes(mount)||s.boarded
+}
+export function mode(mount:Mount):CameraName{
+  switch(mount){
+    case 'free':case 'range':return 'remote'
+    case 'chair':case 'dial':case 'side':case 'fitting':
+    case 'road':case 'van':case 'riders':case 'passenger':return 'chase'
+    default:return mount
+  }
+}
+export function selectCamera(world:World,mount:Mount){
+  const camera=mode(mount)
+  if(camera!==world.cameras.mode)world.set(camera)
+  world.cameras.crewView=views[mount]??0
+  return camera
+}
 export function preset(mount:Mount,s:Snapshot){
   return defaultLens(mount,Math.hypot(...s.range.optical.pier))
 }
-export function compose(frame:Frame,c:T.PerspectiveCamera,lens:Lens,sensor:number){
+export function compose(frame:Frame,c:T.PerspectiveCamera,lens:Lens,sensor:number,subject?:number){
   if(c.view?.enabled)c.clearViewOffset()
   if(lens.mount==='free'){
     c.position.copy(frame.padPoint(local(lens.pos)))
@@ -20,7 +51,7 @@ export function compose(frame:Frame,c:T.PerspectiveCamera,lens:Lens,sensor:numbe
     c.far=Math.max(45000,c.position.length()*1.6)
   }
   let plane=frame.shipPoint([0,0,26.5])
-  if(lens.target!=='native'){
+  if(lens.target!=='native'&&!crewShot(frame.s)){
     const up=new T.Vector3(0,1,0)
     const ground=['free','tower','range'].includes(lens.mount)
     c.up.copy(ground?up:frame.up)
@@ -36,7 +67,7 @@ export function compose(frame:Frame,c:T.PerspectiveCamera,lens:Lens,sensor:numbe
   c.rotateZ(lens.roll*rad)
   c.fov=2*Math.atan(sensor/(2*lens.focal*c.aspect))/rad
   const axial=plane.clone().sub(c.position).dot(new T.Vector3(0,0,-1).applyQuaternion(c.quaternion))
-  const distance=lens.focus||(lens.mount==='seat'?.8:['left','right'].includes(lens.mount)?1000000:
+  const distance=lens.focus||subject||(lens.mount==='seat'?.8:['left','right'].includes(lens.mount)?1000000:
     lens.mount==='onboard'?18:axial>0?axial:1000000)
   return Math.max(lens.focal/1000+.01,distance)
 }

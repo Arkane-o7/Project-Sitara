@@ -161,9 +161,12 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     earth.drift.value.set(-east/(circumference*cosLat),-2*north/circumference)
     renderer.clear()
     if(model&&!home&&!inspect&&f.role===1&&f.prep&&!f.prep.trip){
-      const room=model.fitting.draw(f,cameras)
-      if(contact)contact(()=>renderer.render(room,camera))
-      else renderer.render(room,camera)
+      const space=model.fitting.draw(f,cameras,frame)
+      const render=()=>renderer.render(space,camera)
+      if(!cameras.composition?.finish?.(render,!!contact)){
+        if(contact)contact(render)
+        else render()
+      }
       return
     }
     if(global) {
@@ -418,13 +421,15 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   }
   const eye=new T.Vector3(),axis=new T.Vector3()
   function sound(f:Snapshot,rate=f.rate,crewRadio=false,ground=landscape.position){
-    if(!model || cameras.mode==='map'&&!crewRadio || f.prep&&!f.prep.trip&&f.role===1)return
-    eye.copy(camera.position).sub(ground)
+    if(!model || cameras.mode==='map'&&!crewRadio)return
+    const room=!!f.prep&&!f.prep.trip&&f.role===1&&!crewRadio
+    eye.copy(camera.position)
+    if(!room)eye.sub(ground)
     axis.set(1,0,0).applyQuaternion(camera.quaternion)
     const cabin=crewRadio||['seat','left','right'].includes(cameras.mode)
     const params=model.effects.listen(f,[eye.x,-eye.z,eye.y],[axis.x,-axis.z,axis.y],
-      cabin?(f.access.sealed?2:1):0,rate)
-    if(!cabin&&f.sea.water&&camera.position.lengthSq()<1e8){
+      cabin?(f.access.sealed?2:1):0,rate,room)
+    if(!room&&!cabin&&f.sea.water&&camera.position.lengthSq()<1e8){
       const height=f.sea.water.clearance+camera.position.dot(new Frame(f).up)
       params[breeze]=Math.max(params[breeze],seaAmbience(f,height,camera.position.length()))
     }
@@ -435,7 +440,8 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     if(source==='camera'){
       if(!offline)return sound(f,rate)
       const pose=new Frame(f)
-      if(!cameras.place(pose,false))throw Error('Missing microphone mount at tick '+f.tick+'.')
+      if(f.role===1&&f.prep&&!f.prep.trip)model.fitting.place(f,cameras,pose)
+      else if(!cameras.place(pose,false))throw Error('Missing microphone mount at tick '+f.tick+'.')
       return sound(f,rate,false,pose.ground)
     }
     const frame=new Frame(f),seat=source==='cabin'

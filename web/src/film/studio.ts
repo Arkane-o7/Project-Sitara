@@ -4,7 +4,7 @@ import {openWorld} from '../world'
 import type {Pilot,Snapshot} from '../pilot'
 import {exportPanel} from './output/panel'
 import {screen,icon} from './screen'
-import {compose,fly,mode,preset,wrap} from './lens'
+import {available,compose,crewShot,fly,preset,selectCamera,wrap} from './lens'
 import {rail} from './rail'
 import {rehearsal,reopen,type Take} from './replay'
 import {picker,type Draft} from './picker'
@@ -50,7 +50,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
   const editor=sequence({edit:()=>edit,stamp:timeline.stamp,change,review,
     newCamera:duplicate=>change(e=>{
       const mounts:Mount[]=['free','range','onboard','left','chase']
-      const mount=mounts[project.cameras.length%mounts.length]
+      const mount=crewShot(frame.state)??mounts[project.cameras.length%mounts.length]
       e.add(preset(mount,frame.state),duplicate)
       $('#filmInspector').scrollTop=0
     })
@@ -79,7 +79,10 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
       const el=input(name)
       if(document.activeElement!==el)el.value=String(+x.toFixed(3))
     }
-    select('Mount').value=lens.mount
+    const mount=select('Mount')
+    for(const opt of mount.options)opt.disabled=!available(opt.value as Mount,frame.state)
+    mount.value=lens.mount
+    select('Target').disabled=!!crewShot(frame.state)
     select('Target').value=lens.target
     for(const k of ['focal','pan','tilt','roll'] as const)set(k[0].toUpperCase()+k.slice(1),lens[k])
     ;['East','North','Height'].forEach((s,i)=>set(s,lens.pos[i]))
@@ -102,8 +105,13 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
   }
   function paint(state:Snapshot,lens:Lens){
     if(rendering)requireDevice()
-    const camera=mode(lens.mount)
-    if(world.cameras.mode!==camera)world.set(camera)
+    if(!available(lens.mount,state)){
+      if(rendering)throw Error('Missing '+mounts[lens.mount]+' at tick '+state.tick+'. Check the cut.')
+      const fallback=crewShot(state)??'chase'
+      status('Mount unavailable · Showing '+mounts[fallback],true)
+      lens=preset(fallback,state)
+    }
+    const camera=selectCamera(world,lens.mount)
     const before=world.renderer.toneMappingExposure
     shot=lens
     world.renderer.toneMappingExposure=2**(lens.exposure??0)
@@ -175,7 +183,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     controls()
   }
   world.cameras.composition={
-    frame:(f,c)=>{distance=compose(f,c,shot??edit.lens,project.frame.sensor)},
+    frame:(f,c,d)=>{distance=compose(f,c,shot??edit.lens,project.frame.sensor,d)},
     finish:(draw,contact)=>optics(draw,shot??edit.lens,project.frame.sensor,distance,contact),
     move:(x,y)=>aim(l=>{
       const perPixel=world.cameras.camera.fov/canvas.clientHeight
@@ -427,8 +435,10 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
       world.cameras.receiverAspect=p.frame.width/p.frame.height
       if(format!=='audio')world.outputSize(p.frame.width,p.frame.height)
       const listen=(state:Snapshot,lens:Lens,source:Project['listener'])=>{
-        const camera=mode(lens.mount)
-        if(source==='camera'&&world.cameras.mode!==camera)world.set(camera)
+        if(source==='camera'){
+          if(!available(lens.mount,state))throw Error('Missing microphone mount at tick '+state.tick+'.')
+          selectCamera(world,lens.mount)
+        }
         shot=lens
         try{return world.microphone(state,1,source,true)}
         finally{shot=undefined}

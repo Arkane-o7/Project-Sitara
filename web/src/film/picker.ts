@@ -3,7 +3,7 @@ import {readRecording} from '../recording-data'
 import type {Progress} from '../load-flight'
 import type {Edit} from './edit'
 import {button,input} from './sequence'
-import {eventTick,scenes,type Scene} from './scenes'
+import {eventTick,scenes,fromDeparture,type Scene} from './scenes'
 import type {Replay,Take} from './replay'
 
 export type Draft={edit:Edit;saved:boolean}
@@ -42,13 +42,15 @@ export function picker({current,stamp,pause,ready,jump,open,report}:Options){
     const list=$('#filmSceneList'),shelf=$('#filmDrafts')
     list.replaceChildren()
     shelf.replaceChildren()
-    const absent:Scene[]=[]
+    const absent:Scene[]=[],crew:Scene[]=[]
+    const isExercise=events.some(e=>e.kind==='crew-preparation')
     const here=document.createElement('div')
     here.className='film-scenes'
     for(const scene of scenes){
       const [id,name,kind]=scene
+      if(fromDeparture(scene)&&!isExercise){crew.push(scene);continue}
       const tick=eventTick(events,kind)
-      if(tick===undefined){absent.push(scene);continue}
+      if(tick===undefined){(fromDeparture(scene)?crew:absent).push(scene);continue}
       const item=row(here,name,stamp(tick),()=>jump(tick))
       item.dataset.scene=id
       if(tick===project.tick)item.setAttribute('aria-current','true')
@@ -57,11 +59,12 @@ export function picker({current,stamp,pause,ready,jump,open,report}:Options){
       heading(list,'In this take')
       list.append(here)
     }
-    if(absent.length){
-      heading(list,'Full rehearsal · New take')
+    for(const group of [absent,crew]){
+      if(!group.length)continue
+      heading(list,group===crew?'Crew departure · New exercise':'Full rehearsal · New take')
       const other=document.createElement('div')
       other.className='film-scenes'
-      for(const scene of absent)
+      for(const scene of group)
         row(other,scene[1],'',()=>void open({scene})).dataset.scene=scene[0]
       list.append(other)
     }
@@ -94,7 +97,8 @@ export function picker({current,stamp,pause,ready,jump,open,report}:Options){
     cancel.disabled=false
     cancel.onclick=()=>{cancelled=true;cancel.disabled=true;cancel.textContent='Cancelling…'}
     build.oncancel=e=>{e.preventDefault();cancel.click()}
-    $('#filmBuildTitle').textContent='scene' in take?'Full rehearsal · '+take.scene[1]:'Restoring the flight'
+    $('#filmBuildTitle').textContent='scene' in take?
+      (fromDeparture(take.scene)?'Crew departure · ':'Full rehearsal · ')+take.scene[1]:'Restoring the flight'
     meter.max=1
     meter.value=0
     const status=$('#filmBuildTime')

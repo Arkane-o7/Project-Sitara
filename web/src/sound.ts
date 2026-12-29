@@ -1,8 +1,13 @@
 import receiver from './receiver.mjs?worker&url'
-import {breeze,fields,defaults} from './acoustics'
+import {breeze,fields,defaults,stations} from './acoustics'
 
 export function caption(p:Float64Array) {
   if(p[1]>1)return 'Time accelerated · Sound suspended'
+  if(p[28]){
+    if(stations.some(i=>p[i]>0))return 'Air flowing through the suits'
+    if(stations.some(i=>p[i+1]>0))return 'Portable ventilation fans'
+    return 'Breathing in the suit room'
+  }
   if(p[4]){
     if(p[8] && p[0]-p[7]<1)return ['', 'Restraint clicks', 'Hatch latch moves', 'Relay clicks', 'Engine cutoff · Structure settles'][p[8]]
     if(p[6]>.6)return 'Airflow rattles the cabin'

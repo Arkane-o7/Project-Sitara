@@ -4,6 +4,12 @@
 
 - The browser crew now blink, breathe and flex their gloves during pressure checks. The capsule carries its [heating history](documentation/cobalt.md) through descent and recovery.
 
+- Included the escape lamp fix in the crew build and put the six-second departure recipe in the offline guide. [Review](documentation/director.md#escape-branch-integration).
+
+- Preserved room and sea microphones across edits and checked three independent movies, including the transition from the suit room to the road. [Review](documentation/director.md#cut-from-the-suit-room-to-the-road).
+
+- Film the pressure check, van, lift and boarding on one recording. Follow the crew with editable lenses, reconstructed fan and airflow audio, and smoother motion on export. [Review](documentation/director.md#film-the-departure-exercise).
+
 - [Web-14d Horizon](documentation/mission-light.md#web-14d-horizon) keeps the four escape light sources ready during the hold. The first powered picture no longer requires four extra rendering programs on the tested Mac.
 
 - [Web-14c Horizon](documentation/mission-light.md#web-14c-horizon) carries the sea wind, delayed splash and sheltered well through play, Director and the movie mix. A new check compares the decoded impact with the recorded contact and the six WAV tracks.

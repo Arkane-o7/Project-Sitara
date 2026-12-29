@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {animateSuit} from './crew-life'
 import {abs,cameraPosition,dot,float,length,materialColor,mix,modelWorldMatrixInverse,
   normalLocal,normalWorld,normalize,positionLocal,positionWorld,reflect,smoothstep,texture,texture3D,uniform,vec3,vec4} from 'three/tsl'
 import type {Assembly} from './assembly'
@@ -144,6 +145,7 @@ export function armLight(m:Assembly,parts:Map<string,T.Object3D>,grain:T.Texture
     arm.updateWorldMatrix(true,false)
     inverse.value.copy(arm.matrixWorld).invert()
     const lift=T.MathUtils.smoothstep(n,3.2,4.95)*(1-T.MathUtils.smoothstep(n,6.1,8))
+    animateSuit('REC.ForeR1',fore,f,lift)
     const sway=Math.sin(5.3*n+4*x)*.027
     upper.position.set(Math.max(-.63,x-.205),h+1.45,-n)
     reach.set(-.02,-1+.65*lift,.04+lift+sway).normalize()

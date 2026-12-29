@@ -128,5 +128,36 @@ int main(){
     TEST(!si_listen(in,SI_E_KNOTS+1,pose));
     in[SI_E_TIME]=std::numeric_limits<double>::quiet_NaN();
     TEST(!si_listen(in,5,pose));
+    // Room coordinates are local to the fitting rig. One metre to the right,
+    // 2 m to the left, then 3 m above the eye. Same pressure on each suit.
+    double room[SI_ROOM_INPUT]{};
+    room[SI_R_RIGHT]=1;
+    room[SI_R_RATE]=1;
+    for (int i=0;i<3;i++) {
+        auto* p=room+SI_R_STATIONS+i*SI_R_STRIDE;
+        p[i==2?2:0]=i==0?1:i==1?-2:3;
+        p[3]=35463.75;
+        p[4]=2; // relief
+        p[5]=i==0;
+        p[7]=.65; // closed faceplate transmission
+    }
+    TEST(si_listen_room(room,pose));
+    TEST(pose[SI_S_ROOM]==1 && !pose[SI_S_CABIN] && pose[SI_S_DELAY]<0);
+    const auto* a=pose+SI_S_STATIONS;
+    const auto* b=a+SI_S_STRIDE;
+    const auto* c=b+SI_S_STRIDE;
+    TEST(a[0]>b[0] && b[0]>c[0] && c[0]>0);
+    TEST(a[1]>0 && b[1]==0 && a[2]>0);
+    TEST(a[3]>.99 && b[3]<-.99 && std::abs(c[3])<1.e-9);
+    TEST(std::abs(a[4]-1./343.)<1.e-10);
+    const double vent=a[0];
+    room[SI_R_STATIONS+3]=0;
+    TEST(si_listen_room(room,pose) && a[0]==0);
+    room[SI_R_STATIONS+4]=1;
+    TEST(si_listen_room(room,pose) && a[0]>0 && a[0]<vent);
+    room[SI_R_STATIONS+3]=-1;
+    TEST(!si_listen_room(room,pose));
+    room[SI_R_STATIONS+3]=std::numeric_limits<double>::quiet_NaN();
+    TEST(!si_listen_room(room,pose));
     std::printf("Wind, remote, tower, receding emitter, screening, vacuum and cabin passed. Still-air remote %.6f s\n",lag);
 }

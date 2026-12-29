@@ -5,6 +5,7 @@ export interface EarLibrary {
   _si_ear_buffer:()=>number
   _si_ear_pose:()=>number
   _si_ear_vent:()=>number
+  _si_listen_room:(input:number,output:number)=>number
   _si_listen_history:(p:number,n:number,q:number,ventAge:number,words:number)=>number
 }
 
@@ -20,7 +21,9 @@ export function ventHistory(buf:Float64Array,i:number,y:Snapshot['yard']){
 
 // SI_MIX_SIZE and SI_LEVELS in sitara/audio.h. The worklet and offline
 // render share a single parameter packet, independent of the browser clock.
-export const fields=28, buses=10
+export const fields=44, buses=10
+export const stationBase=29,stationStride=5
+export const stations=[stationBase,stationBase+stationStride,stationBase+stationStride*2]
 export const defaults=[.74,1,1,.84,1,.82,.88,0,0,0]
 
 // Feed the existing stereo ambience generator (SI_S_BREEZE) at an
@@ -51,7 +54,35 @@ export function listener(lib:EarLibrary){
   const buffer=lib.HEAPF64
   const params=new Float64Array(fields+buses)
   params.set(defaults,fields)
-  return (f:Snapshot,eye:V3,right:V3,cabin:number,rate=f.rate)=>{
+  const copy=()=>{
+    for(let k=0;k<fields;k++)params[k]=buffer[j+k]
+    return params
+  }
+  return (f:Snapshot,eye:V3,right:V3,cabin:number,rate=f.rate,room=false)=>{
+    if(room){
+      const prep=f.prep
+      if(!prep||prep.trip)throw Error('Suit rig missing at tick '+f.tick+'.')
+      buffer[i]=f.world
+      buffer[i+1]=rate
+      buffer[i+2]=f.seed
+      buffer.set(eye,i+3)
+      buffer.set(right,i+6)
+      for(let seat=0;seat<3;seat++){
+        const head=prep.rig.find(r=>r.id==='REC.Head'+(seat+1))
+        const suit=prep.crew[seat]
+        if(!head||!suit)throw Error('Missing suit source at seat '+(seat+1)+'.')
+        const offset=i+9+8*seat
+        buffer.set(head.r,offset)
+        buffer[offset+3]=suit.pressurePa
+        buffer[offset+4]=suit.step==='charging'?1:suit.step==='relief'?2:0
+        buffer[offset+5]=suit.step==='portable'?1:suit.step==='starting'?suit.fraction:0
+        buffer[offset+6]=+suit.ringFault
+        // Estimated acoustic attenuation as the visor swings down.
+        buffer[offset+7]=.32+.55*Math.min(1,Math.abs(suit.visor)/(Math.PI*.4))
+      }
+      if(!lib._si_listen_room(p,q))throw Error('No suit receiver at tick '+f.tick+'.')
+      return copy()
+    }
     const path=f.soundPath
     if(!path || path.length>83*6 || path.length%6)throw Error('Incompatible acoustic history')
     buffer[i]=f.world
@@ -71,7 +102,6 @@ export function listener(lib:EarLibrary){
     buffer.set(path,i+18)
     const age=ventHistory(buffer,trail>>3,f.yard)
     if(!lib._si_listen_history(p,path.length/6,q,age,trail))throw Error('No acoustic solution at tick '+f.tick)
-    for(let k=0;k<fields;k++)params[k]=buffer[j+k]
-    return params
+    return copy()
   }
 }

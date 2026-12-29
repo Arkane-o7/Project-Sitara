@@ -1,9 +1,11 @@
 import type {FlightEvent} from '../pilot'
+import {departureEdit,departureScenes} from './departure'
 import {createProject,defaultLens,onAir,upsert,type Flight,type Mount} from './project'
 
 // Scene names resolve against actual pilot events. No scheduled tick stands
 // in for a missing phase on a shorter mission, a branch or an aborted flight.
 export const scenes=[
+  ...departureScenes,
   ['launch','Ignition','ignition'],
   ['stage','Booster release','booster-release'],
   ['separation','Module release','module-release'],
@@ -19,6 +21,7 @@ export const scenes=[
   ['recovery','Crew recovered','crew-recovered']
 ] as const
 export type Scene=typeof scenes[number]
+export const fromDeparture=(scene:Scene)=>departureScenes.some(s=>s[0]===scene[0])
 export function eventTick(events:FlightEvent[],kind:string){
   const match=events.find(e=>e.kind===kind)
   return match?Number(match.tick):undefined
@@ -29,7 +32,7 @@ export function missionProject(source:Flight,events:FlightEvent[],scene?:Scene){
   const tick=scene?eventTick(events,scene[2]):ignition??0
   if(tick===undefined)throw Error('The pilot did not reach this scene.')
   const p=createProject(source,tick)
-  p.name=scene?'Gaganyaan · Full rehearsal':'Imported flight · Take 1'
+  p.name=scene?(fromDeparture(scene)?'Crew departure · Exercise':'Gaganyaan · Full rehearsal'):'Imported flight · Take 1'
   p.cameras=[]
   p.cuts=[]
   const add=(name:string,mount:Mount,focal:number,exposure=0)=>{
@@ -72,5 +75,6 @@ export function missionProject(source:Flight,events:FlightEvent[],scene?:Scene){
     const inside=eventTick(events,'stern-crossing')
     if(inside!==undefined)ramp(sea,inside-150,inside+90,35,0)
   }
+  departureEdit(p,events)
   return p
 }

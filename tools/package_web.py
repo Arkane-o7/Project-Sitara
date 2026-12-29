@@ -61,6 +61,12 @@ Radio blackout, Splashdown or Crew recovered to film later phases.
 The simulator prepares the selected flight before switching. Cancel
 keeps the current take.
 
+For a six-second cut, open Scenes and choose Ready to leave in the separate
+Crew departure exercise. Select Export and choose WebM, ticks 2100 to 2220,
+960 x 540 and 24 fps. Watch the seat profile cut to the full room and the van.
+Pressure check and Van departure put the playhead on either side of that cut.
+Use the camera listener for a microphone that changes with the picture.
+
 For a launch shot, switch to Range tracker and add a key. Set
 Tick to 1360, press Enter, change Focal length to 350 mm and add a key.
 Click the first key, then Play. Choose Events to jump to staging. Use

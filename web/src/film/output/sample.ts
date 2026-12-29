@@ -23,6 +23,65 @@ function piece(a:FlightPart,b:FlightPart,u:number):FlightPart{
   return {...a,...rigid(a,b,u)}
 }
 
+type Pose={id:string;r:V3;q:Quat}
+const angle=(a:number,b:number,u:number)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*u
+function poses(a:Pose[],b:Pose[],u:number){
+  return a.map((p,i)=>{
+    const q=b[i]
+    return q?.id===p.id?{...p,r:vector(p.r,q.r,u),q:rotation(p.q,q.q,u)}:p
+  })
+}
+function unit(a:V3,b:V3,u:number):V3{
+  const v=vector(a,b,u),n=Math.hypot(...v)
+  return n<1e-8?a:v.map(k=>k/n) as V3
+}
+function groundMotion(p:Snapshot,a:Snapshot,b:Snapshot,u:number){
+  const x=a.access,y=b.access
+  p.access={...x,feet:vector(x.feet,y.feet,u),travel:blend(x.travel,y.travel,u),gate:blend(x.gate,y.gate,u),
+    inner:vector(x.inner,y.inner,u),outer:vector(x.outer,y.outer,u)}
+  if(!a.prep||!b.prep)return
+  const start=a.prep,end=b.prep
+  const room=p.prep={...start,rig:poses(start.rig,end.rig,u),crew:[...start.crew] as typeof start.crew}
+  for(let i=0;i<3;i++){
+    const v=start.crew[i],w=end.crew[i]
+    if(v.step===w.step)room.crew[i]={...v,visor:blend(v.visor,w.visor,u)}
+  }
+  const c=start.trip,d=end.trip
+  if(c&&d&&c.stage===d.stage)room.trip={...c,feet:vector(c.feet,d.feet,u),look:unit(c.look,d.look,u),
+    rear:vector(c.rear,d.rear,u),heading:angle(c.heading,d.heading,u),distance:blend(c.distance,d.distance,u)}
+}
+function returnMotion(p:Snapshot,a:Snapshot,b:Snapshot,u:number){
+  const x=a.rig,y=b.rig
+  p.rig={...x,canopies:x.canopies.map((c,i)=>{
+    const d=y.canopies[i]
+    if(c.index!==d?.index||!c.r||!d.r||c.stage!==d.stage||c.landed!==d.landed||c.released!==d.released)return c
+    return {...c,r:vector(c.r,d.r,u),fill:blend(c.fill,d.fill,u),
+      anchor:c.anchor&&d.anchor?vector(c.anchor,d.anchor,u):c.anchor}
+  })}
+  if(x.cover&&y.cover&&x.cover.landed===y.cover.landed)
+    p.rig.cover={...x.cover,r:vector(x.cover.r,y.cover.r,u)}
+  const h=a.sea.water,j=b.sea.water
+  if(h&&j)p.sea={...a.sea,water:{...h,origin:vector(h.origin,j.origin,u),phase:blend(h.phase,j.phase,u),
+    clearance:blend(h.clearance,j.clearance,u),level:blend(h.level,j.level,u),
+    gradient:vector(h.gradient,j.gradient,u),elapsed:blend(h.elapsed,j.elapsed,u),
+    floats:h.floats?.map((v,i)=>{
+      const w=j.floats?.[i]
+      return w&&v.index===w.index?{...v,centre:vector(v.centre,w.centre,u),radius:blend(v.radius,w.radius,u),
+        fill:blend(v.fill,w.fill,u)}:v
+    })}}
+  const c=a.recovery?.view,d=b.recovery?.view
+  if(!a.recovery||!b.recovery||!c||!d)return
+  const shot=c.shot&&d.shot&&c.shot.subject===d.shot.subject?
+    {...c.shot,centre:vector(c.shot.centre,d.shot.centre,u),direction:unit(c.shot.direction,d.shot.direction,u),
+      width:blend(c.shot.width,d.shot.width,u)}:c.shot
+  const lines=c.lines.map((v,i)=>{
+    const w=d.lines[i]
+    return w?{eye:vector(v.eye,w.eye,u),bridle:vector(v.bridle,w.bridle,u),rest:blend(v.rest,w.rest,u)}:v
+  })
+  p.recovery={...a.recovery,view:{...c,poses:poses(c.poses,d.poses,u),collarZ:blend(c.collarZ,d.collarZ,u),lines,shot},
+    tow:{...a.recovery.tow,fill:blend(a.recovery.tow.fill,b.recovery.tow.fill,u)}}
+}
+
 // Only the visual state is interpolated. Keep the snapshots used for
 // telemetry and the event log intact, including at release and impact.
 export function visual(a:Snapshot,b:Snapshot,u:number){
@@ -37,7 +96,14 @@ export function visual(a:Snapshot,b:Snapshot,u:number){
   for(const k of ['origin','sun','relative','com','wind','padWind','cloudDeck'] as const)p[k]=vector(a[k],b[k],u)
   for(const k of ['world','met','arm','umbilical','plug','altitude','speed','vertical','rho','pressure','thrust','proper','dynamic'] as const)
     p[k]=blend(a[k],b[k],u)
-  p.rotation=a.rotation+Math.atan2(Math.sin(b.rotation-a.rotation),Math.cos(b.rotation-a.rotation))*u
+  p.rotation=angle(a.rotation,b.rotation,u)
+  if(a.phase==='pad'||a.prep)groundMotion(p,a,b,u)
+  if(a.rig.start!==null||a.sea.water||a.recovery?.view)returnMotion(p,a,b,u)
+  const h=a.habitat,k=b.habitat
+  if(h.deployed!==k.deployed)p.habitat={...h,deployed:blend(h.deployed,k.deployed,u),
+    hinge:blend(h.hinge,k.hinge,u),wings:h.wings.map((v,i)=>({
+      offset:vector(v.offset,k.wings[i].offset,u),rotation:rotation(v.rotation,k.wings[i].rotation,u)
+    }))}
   return p
 }
 

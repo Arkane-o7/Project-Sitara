@@ -94,7 +94,7 @@ export class Cameras {
   parts!:Map<string,Part>
   override?:()=>void
   composition?:{
-    frame:(frame:Frame,camera:T.PerspectiveCamera)=>void
+    frame:(frame:Frame,camera:T.PerspectiveCamera,subject?:number)=>void
     finish?:(draw:()=>void,contact:boolean)=>boolean
     move:(dx:number,dy:number)=>void
     magnify:(ratio:number)=>void
@@ -211,8 +211,7 @@ export class Cameras {
     c.near=.12
     c.far=65000
     if(f.role===1&&f.prep?.trip){
-      approachLens(frame,this)
-      return this.project(frame)
+      return this.project(frame,approachLens(frame,this))
     }
     const station=firstIndex(this.mode)
     if(station>=0&&!f.yard?.live){
@@ -477,9 +476,10 @@ export class Cameras {
     if(c.far>120000)c.near=Math.max(c.near,15)
     return this.project(frame)
   }
-  private project(frame:Frame) {
+  private project(frame:Frame,subject?:number) {
     const c=this.camera
-    this.composition?.frame(frame,c)
+    if(this.receiverAspect)c.aspect=this.receiverAspect
+    this.composition?.frame(frame,c,subject)
     this.review?.(frame,c)
     c.updateProjectionMatrix()
     this.map.clearViewOffset()

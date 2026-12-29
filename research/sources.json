@@ -3094,5 +3094,23 @@
     "supports": "Luma weights, colour difference normalization and video range for 8-bit coding",
     "limit": "Conversion for the VP8 compatibility path. Display primaries and transfer remain those of the canvas.",
     "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G147",
+    "publisher": "NASA Glenn",
+    "title": "Acoustic Measurements of an Uninstalled Spacecraft Cabin Ventilation Fan Prototype, slides 20–21",
+    "url": "https://ntrs.nasa.gov/api/citations/20240012498/downloads/Koch_NYC_NC12finalpptx1.pdf#page=20",
+    "supports": "Blade-passing harmonics and broadband motor sound in tests of a prototype.",
+    "limit": "Spectral character only. No portable fan frequency, output or Gaganyaan measurement.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G148",
+    "publisher": "NASA Johnson",
+    "title": "xEMU Suit Integrated Audio Communications System, 2024",
+    "url": "https://ntrs.nasa.gov/citations/20240004013",
+    "supports": "Abstract identifies turbulent duct flow, gas inlets and acoustic paths in pressure testing.",
+    "limit": "NASA EVA suit. No Indian pressure trace, microphone calibration or audio sample.",
+    "reviewed": "2026-12-29"
   }
 ]

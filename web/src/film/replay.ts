@@ -1,6 +1,7 @@
 import {Pilot} from '../pilot'
 import {loadFlight,type Progress} from '../load-flight'
-import {missionProject,type Scene} from './scenes'
+import {departure} from './departure'
+import {missionProject,fromDeparture,type Scene} from './scenes'
 import {createProject,sourceOf,type Project} from './project'
 
 export async function rehearsal(pilot:Pilot){
@@ -37,7 +38,10 @@ export async function reopen(take:Take,progress:Progress){
   try{
     const project='project' in take?take.project:undefined
     const record=project?.source.record??('record' in take?take.record:undefined)
-    if(!await loadFlight(pilot,record??7,progress))return
+    if('scene' in take&&fromDeparture(take.scene)){
+      await departure(pilot)
+      if(!progress({source:0,tick:+pilot.state.tick,target:+pilot.state.tick,ready:true}))return
+    }else if(!await loadFlight(pilot,record??7,progress))return
     const {state,save}=await pilot.run('save')
     if(!save||record!==undefined&&save!==record)
       throw Error('The pilot could not reproduce the original recording.')

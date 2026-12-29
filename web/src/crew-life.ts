@@ -10,6 +10,7 @@ const gauss=(x:number,y:number)=>Math.exp(-x*x-y*y)
 type Motion='blink'|'focus'|'fingers'|'chest'
 type Link={mesh:T.Mesh;names:Motion[]}
 const actors=new WeakMap<T.Object3D,Link[]>()
+const garments=new WeakMap<T.BufferGeometry,T.BufferGeometry>()
 function map(id:string,part:T.Object3D,i:number){
   const links:Link[]=[]
   const head=id.startsWith('REC.Head')
@@ -27,7 +28,11 @@ function map(id:string,part:T.Object3D,i:number){
     if(head&&!/^(skin\d|lip\d|sclera|iris|lash|white|beard)$/.test(mat))return
     if(!head&&!hand&&!suit)return
     const names:Motion[]=head?['blink','focus']:hand?['fingers']:['chest']
-    const g=o.geometry as T.BufferGeometry
+    // The fitting, walk, transfer and bay have independent Mesh objects
+    // over one GLB. Never add targets to a geometry already in use by
+    // a rigid clone. The animated copies can share the target buffers.
+    const original=o.geometry as T.BufferGeometry
+    const g=garments.get(original)??original.clone()
     if(!g.morphAttributes.position){
       const pos=g.getAttribute('position'),col=g.getAttribute('color')
       const morph=names.map(()=>new T.BufferAttribute(new Float32Array(pos.count*3),3))
@@ -69,6 +74,8 @@ function map(id:string,part:T.Object3D,i:number){
       g.morphAttributes.position=morph
       g.morphTargetsRelative=true
     }
+    garments.set(original,g)
+    o.geometry=g
     o.updateMorphTargets()
     links.push({mesh:o,names})
   })
@@ -78,7 +85,7 @@ function map(id:string,part:T.Object3D,i:number){
 
 // No wall-clock oscillators. Changing camera, replay direction or export
 // cadence must leave the same expression and glove shape at a given tick.
-export function animateSuit(id:string,part:T.Object3D,s:Snapshot){
+export function animateSuit(id:string,part:T.Object3D,s:Snapshot,reach=0){
   const match=/^REC\.(?:Head|Suit|Fore[LR])([123])$/.exec(id)
   if(!match)return
   const i=Number(match[1])-1
@@ -93,7 +100,7 @@ export function animateSuit(id:string,part:T.Object3D,s:Snapshot){
   const grip=crew?.step==='gloves'||crew?.step==='charging'||crew?.step==='refit'
   const effort=grip?Math.sin(Math.PI*crew.fraction)**2:0
   const values={blink,focus:.11+.56*effort+.3*fraction+.06*breath,
-    fingers:.12+.67*effort+.12*breath,chest:.46*breath+.52*fraction}
+    fingers:.12+Math.max(.67*effort,.52*reach)+.12*breath,chest:.46*breath+.52*fraction}
   for(const {mesh,names} of links)for(let j=0;j<names.length;j++)mesh.morphTargetInfluences![j]=values[names[j]]
 }
 
