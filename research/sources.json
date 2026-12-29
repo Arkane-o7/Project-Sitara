@@ -2905,5 +2905,23 @@
     "supports": "Empty contoured seat, border around the cushion, separate headrest, harness, shock column and flanges.",
     "limit": "Museum training article in a different stand from the pressure rig.",
     "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G140",
+    "publisher": "Ministry of Road Transport and Highways",
+    "title": "AIS-008 Revision 1, colour of light",
+    "url": "https://morth.nic.in/sites/default/files/ASI/5262017111731AM7_AIS-008_Rev1_amds.pdf#page=27",
+    "supports": "White dipped lamps, red stop and rear position lamps, amber side markers.",
+    "limit": "Used for appearance. No certification, measured beam photometry or Gaganyaan vehicle identification.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G141",
+    "publisher": "Tata Motors",
+    "title": "Winger school variant, technical specifications",
+    "url": "https://testbusesandvans.tatamotors.com/assets/buses/files/2024-02/Winger%20School%20One%20Fold%20Aw%20Final%20CTC%20v2.pdf?VersionId=1Ncq8ugbzS9WmDp4kuj_he1zivDYcVPN#page=1",
+    "supports": "3,488 mm option, 1,905 mm width, 2,490 mm standard and 2,670 mm air-conditioned height.",
+    "limit": "Different interior and 5,478 mm body. Use to distinguish cooling equipment from the cabin.",
+    "reviewed": "2026-12-29"
   }
 ]

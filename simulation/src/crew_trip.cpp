@@ -87,6 +87,7 @@ int CrewTrip::next(Flight& f) {
         f.mark("crew-van");
     } else if(stage==Stage::Parked && door==doorTime) {
         stage=Stage::Walk;
+        brakeApplied=false;
         f.mark("crew-approach");
     } else return SI_INTERLOCK;
     return SI_OK;
@@ -95,6 +96,7 @@ int CrewTrip::next(Flight& f) {
 int CrewTrip::stop(Flight& f,bool wait) {
     if((stage!=Stage::Ride && stage!=Stage::Walk) || wait==hold) return SI_INTERLOCK;
     hold=wait;
+    if(stage==Stage::Ride && speed==0.) brakeApplied=wait;
     f.mark(hold?"crew-transfer-hold":"crew-transfer-go");
     return SI_OK;
 }
@@ -125,10 +127,12 @@ void CrewTrip::advance(Flight& f) {
     const auto slow=std::max(0.,speed-brake*dt);
     const auto nextSpeed=hold?slow:std::max(slow,std::min({limit,speed+acceleration*dt,safe}));
     auto ds=nextSpeed==0.?speed*speed/(2*brake):(speed+nextSpeed)*.5*dt;
+    brakeApplied=nextSpeed<speed;
     speed=nextSpeed;
     if(room-ds<1.e-8) {
         ds=room;
         stage=Stage::Parked;
+        brakeApplied=true;
         speed=0.;
         hold=false;
         f.mark("crew-parked");

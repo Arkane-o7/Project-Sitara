@@ -169,7 +169,7 @@ def check(exe):
         prep(10)
         advance(100)
         stopped=trip().copy()
-        assert stopped['hold'] and stopped['speed']==0 and not stopped['door']
+        assert stopped['hold'] and stopped['brake'] and stopped['speed']==0 and not stopped['door']
         assert abs(stopped['distance']-before['distance']-before['speed']**2/3)<.003
         advance(100)
         assert stopped==trip()
@@ -190,7 +190,7 @@ def check(exe):
         prep(10)
         waiting=trip().copy()
         advance(60)
-        assert waiting==trip()
+        assert waiting==trip() and not waiting['brake']
         prep(11)
         heights=[]
         for _ in range(100):

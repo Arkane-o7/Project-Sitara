@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu'
 import {fog,positionView,uniform} from 'three/tsl'
+import {transferRig} from './transport'
 import {fittingRoom} from './fitting'
 import {earthLayers} from './earth'
 import {remoteTest,shot} from './direction'
@@ -109,7 +110,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
                     inverse:new T.Quaternion(),mesh:m.objects.get('FLP.Wires')!}
     const standard=workStandards(m.pad,m.objects.get('FLP.Light')!,m.parts.get('FLP.Light')!,low)
     return {effects,rescue,m,cabin,blueprint,site,wings,grids,wireSpan,standard,
-            fitting:fittingRoom(rescue.parts,low),
+            fitting:fittingRoom(rescue.parts,low),transport:transferRig(m.pad,rescue.parts,low),
             car:liftLighting(m.objects.get('LIFT')!),
             motion:groundMotion(m),clear:remoteTest(m.objects)}
   })
@@ -153,6 +154,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const retracted=cameras.review?cameras.firstParkedReview:!!f.field||parkedFirst(cameras.mode)
     m.objects.get('FLP.MST')!.position.copy(local(retracted?enclosure.sockets.Park:enclosure.pivot_enu))
     model.motion.pad(f)
+    model.transport.update(f)
     if(directed){
       const active=shot(frame,()=>model!.clear(frame))
       if(active!==cameras.mode)set(active)
@@ -248,6 +250,12 @@ export async function openWorld(canvas:HTMLCanvasElement) {
         extent=51
       }
     }
+    const trip=f.prep?.trip
+    if(trip&&f.role===1){
+      const ride=trip.stage==='parked'||trip.stage==='ride'
+      sun.target.position.copy(frame.padPoint(local(ride?trip.rear:trip.feet))).y+=1.27
+      extent=ride?11:18
+    }
     model.standard(localSun.y,mobileRange)
     if(sun.shadow.camera.right!==extent){
       Object.assign(sun.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent})
@@ -299,6 +307,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     return model.m.objects.get(id)!.localToWorld(local(part.sockets[key]).sub(local(part.pivot_enu))).toArray()
   }
   return {renderer,backend,resize,enter,draw,set,sound,cameras,position,connector,dayImage:earth.day.image as HTMLImageElement,
+    transport:()=>model?.transport.report(),headlights:()=>model?.transport.lamps(),
     fitting:()=>model?.fitting.report(camera),rescue:()=>model?.rescue.report(),hall:()=>model?.effects.bay.report(),
     entryLight:()=>model?.effects.entry.report(),
     sea:()=>model?.effects.water.report(),fabric:()=>model?.effects.fabric.report(),wings:()=>model?.wings.report(cameras.camera),grids:()=>model?.grids.report(cameras.camera),plume:()=>model?.effects.report(),blueprint:()=>model!.blueprint,cabin:()=>model?.cabin.report()}

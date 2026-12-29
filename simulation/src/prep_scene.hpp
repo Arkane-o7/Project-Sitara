@@ -1,5 +1,6 @@
 #pragma once
 #include "preparation.hpp"
+#include <string>
 
 namespace sitara {
 // Shared presentation joints in the room frame. None drives completion
@@ -21,6 +22,14 @@ inline double shieldAngle(const SuitCheck& suit) {
 }
 
 template<class Emit>
+void crewPart(Emit emit,unsigned i,const char* prefix,Vec3 position,Quaternion q) {
+    std::string name="REC.";
+    name+=prefix;
+    name+=static_cast<char>('1'+i);
+    emit(name.c_str(),position,q);
+}
+
+template<class Emit>
 void suitRoom(const Preparation& room, Tick tick, Emit emit) {
     using Step=SuitCheck::Step;
     const auto pitch=[](double degrees){return Quaternion::about(X,degrees*rad);};
@@ -29,11 +38,7 @@ void suitRoom(const Preparation& room, Tick tick, Emit emit) {
     for (unsigned i=0;i<room.suits.size();++i) {
         const auto& suit=room.suits[i];
         const auto part=[&](const char* prefix,Vec3 position,Quaternion q=Quaternion{}) {
-            char name[32]="REC.";
-            int n=4;
-            while(*prefix) name[n++]=*prefix++;
-            name[n]=static_cast<char>('1'+i);
-            emit(name,position,q);
+            crewPart(emit,i,prefix,position,q);
         };
         const auto x=(static_cast<double>(i)-1)*2.4;
         const auto localTime=seconds(suit.elapsed);
@@ -88,6 +93,53 @@ void suitRoom(const Preparation& room, Tick tick, Emit emit) {
             const auto wrist=rest*(1.-lift)+(high?9.:3.)*lift-48.*lift*(1.-lift);
             joint(side==1?"ForeL":"ForeR",elbow,
                   pitch(breathe-17.*fit+wrist)*yaw(side*(45.*lift-1.-15.*fit))*turn);
+        }
+    }
+}
+
+// Rear axle at grade. Axes are right, forward and up. A positive heading
+// turns the nose to the right. The outer tyre travels farther on the bend.
+template<class Emit>
+void crewTransport(const Preparation& prep,Tick tick,Emit emit) {
+    const auto& trip=prep.trip;
+    const auto pose=CrewTrip::pose(trip.distance);
+    const auto chassis=Quaternion::about(Z,-pose.heading);
+    const auto point=[&](Vec3 p) {return pose.rear+chassis.apply(p);};
+    emit("REC.Van",pose.rear,chassis);
+    const double opening=static_cast<double>(trip.door)/CrewTrip::doorTime;
+    emit("REC.Slide",point({-.108*easeSuit(opening/.2),-1.02*easeSuit((opening-.2)/.8),0.}),chassis);
+    constexpr const char* tyres[]={"REC.WheelLR","REC.WheelRR","REC.WheelLF","REC.WheelRF"};
+    for(unsigned i=0;i<trip.wheels.size();++i) {
+        const auto x=(i%2?1.:-1.)*CrewTrip::halfTrack;
+        const auto y=i>=2?CrewTrip::wheelbase:0.;
+        const auto k=pose.curvature;
+        const double angle=scalar::atan2(y*k,1.-x*k);
+        const auto spin=Quaternion::about(X,-trip.wheels[i]);
+        emit(tyres[i],point({x,y,CrewTrip::radius}),chassis*Quaternion::about(Z,-angle)*spin);
+    }
+    if(trip.stage==CrewTrip::Stage::Walk || trip.stage==CrewTrip::Stage::Deck) return;
+    // Astronaut local +Y follows the spine, +Z points out of the visor.
+    constexpr Vec3 seats[]={{-.46,.52,.935},{.46,.52,.935},{.46,1.66,.935}};
+    const auto forward=Quaternion::about(Z,pi);
+    const auto back=forward*Quaternion::about(X,82.*rad);
+    const auto thigh=forward*Quaternion::about(X,-6.*rad);
+    const auto shin=forward*Quaternion::about(X,83.*rad);
+    for(unsigned i=0;i<prep.suits.size();++i) {
+        const auto hip=seats[i];
+        const auto knee=hip+thigh.apply({0,-.412,0});
+        const auto part=[&](const char* key,Vec3 p,Quaternion q) {
+            crewPart(emit,i,key,point(p),chassis*q);
+        };
+        part("Thigh",hip,thigh);
+        part("Knee",knee,(thigh+shin).unit());
+        part("Boot",knee,shin);
+        part("Suit",hip,back);
+        const auto watch=seconds(tick-prep.began)*.43+i*1.6;
+        const auto glance=rad*(5.*scalar::sin(watch)-8.*easeSuit(opening));
+        part("Head",hip+back.apply({0,.659,.029}),back*Quaternion::about(Y,glance));
+        for(int s:{1,-1}) {
+            part(s==1?"UpperL":"UpperR",hip+back.apply({s*.201,.409,.034}),back);
+            part(s==1?"ForeL":"ForeR",hip+back.apply({s*.221,.15,.051}),back);
         }
     }
 }

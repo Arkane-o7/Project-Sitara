@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M3 · Final approach shuttle
+
+Q02–06, Q09, Q19, Q22–24, Q28, Q33–37 and Q40. Added a moving vehicle and three passengers to the final 98.447 m. Port door and individual wheels follow the shared core. Corrected tyre, pavement, obstruction, light and camera problems. Verified paired states at 115 road positions, four tyre contact samples per pose across 241 poses per tier, six camera modes on two renderers and five layouts. The missing service flights still interrupt the view on the walk. [Verification](documentation/m3-prep.md#shuttle).
+
 ## 2026-12-29 · M3 · Suit posture and extraction
 
 Q02–06, Q09, Q19, Q28, Q33–37 and Q40. Raised the fitting cradle, separated all six shoulder and forearm pairs, corrected hand travel over bent legs and fitted the camera to the visible controls. Verified 125 paired core states, 100 native tests, 516 glove measurements, six transfer orders, five browser layouts and 45 Mac rescue views per tier. Consolidated 723 MB of exact historical image copies while preserving paths. Van, stair visuals, room audio and native prep remain open. [Verification](documentation/m3-prep.md#moving-shoulders-and-contact-checks).

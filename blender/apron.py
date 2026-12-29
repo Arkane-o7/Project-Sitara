@@ -154,6 +154,12 @@ def apron(detail):
         slab(side*28.57,0,36.86,76,-.123,'wall',.13)
         slab(0,side*20.57,20.28,34.86,-.123,'wall',.13)
     p.box("sandstone",(0,-11.94,Z-.207),(62.3,5.25,.34))
+    # Bring the shuttle bay and pedestrian apron up to the road datum.
+    # Prior concrete stopped at Z-20 mm. The actual lane terminates here.
+    slab(-18.0725,-20.68,22.455,8.84,0.,'concrete',.095)
+    for x in (-28.31,-23.89):
+        p.box('chalk',(x,-21.78,Z+.0008),(.078,5.86,.002),layer='bay')
+    p.box('chalk',(-26.10,-18.81,Z+.0008),(4.50,.079,.002),layer='bay')
     # Pavement joints, paired rails and the cable gutters in the approach.
     for i in range(-8,9):
         p.box("wall",(i*3.63,-29.45,Z-.018),(.022,29.7,.008))

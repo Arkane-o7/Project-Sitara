@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {approachLens} from './transport'
 import {decodeKey} from './keyboard'
 import {visitLens,firstIndex,type FirstView} from './first'
 import { local } from './assembly'
@@ -178,6 +179,10 @@ export class Cameras {
     c.fov=40
     c.near=.12
     c.far=65000
+    if(f.role===1&&f.prep?.trip){
+      approachLens(frame,this)
+      return this.project(frame)
+    }
     const station=firstIndex(this.mode)
     if(station>=0&&!f.yard?.live){
       if(c.view?.enabled)c.clearViewOffset()

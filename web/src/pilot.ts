@@ -107,7 +107,7 @@ export type SuitTest={
 }
 export type CrewTrip={
   stage:'ride'|'parked'|'walk'|'deck';rear:V3;heading:number;curvature:number;steer:number
-  hold:boolean;speed:number;distance:number;length:number;door:number;wheels:[number,number,number,number]
+  hold:boolean;brake:boolean;speed:number;distance:number;length:number;door:number;wheels:[number,number,number,number]
   feet:V3;look:V3;progress:number
 }
 export type Preparation={

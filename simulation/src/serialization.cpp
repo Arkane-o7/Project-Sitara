@@ -1082,12 +1082,14 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
             s+='{'; j.put("id",key); j.put("r",p); j.put("q",q); s+='}';
         };
         if (trip.stage==CrewTrip::Stage::Room) suitRoom(prep,f.tick,place);
+        else crewTransport(prep,f.tick,place);
         s+=']';
         if (trip.stage!=CrewTrip::Stage::Room) {
             const auto pose=CrewTrip::pose(trip.distance);
             const auto walk=trip.walker();
             j.key("trip"); s+='{';
             j.put("stage",trip.name()); j.put("hold",trip.hold);
+            j.put("brake",trip.brakeApplied);
             j.put("rear",pose.rear); j.put("heading",pose.heading);
             j.put("steer",scalar::atan(pose.curvature*CrewTrip::wheelbase));
             j.put("curvature",pose.curvature);

@@ -8,7 +8,7 @@ namespace sitara {
 struct CrewTrip {
     enum class Stage {Room,Ride,Parked,Walk,Deck};
     Stage stage=Stage::Room;
-    bool hold{};
+    bool hold{},brakeApplied{};
     static constexpr double wheelbase=3.488, halfTrack=.797, radius=.345;
     struct Pose {Vec3 rear; double heading,curvature;};
     struct Walker {Vec3 feet,look; double fraction;};
