@@ -90,7 +90,7 @@ async function start(){
   const choosingCheckpoint=()=>drawer.open&&drawer.dataset.panel==='checkpoints'
   type Choice=CameraName|'cinematic'
   const cameraNames=Array.from(camera.options,x=>x.value).filter(n=>n!=='cinematic'&&n!=='engineer') as CameraName[]
-  let directed=false
+  let directed=false,cleanStart=false
   const driver=pilot.native?'Native core · Development':'WebAssembly'
   let onTitle=true,display=true,elapsed=0,fraction=0,manualTicks=0,busy=false,beginning=false
   let previous=performance.now(),waveClock:number|undefined
@@ -161,7 +161,7 @@ async function start(){
   panels.observe(readings)
   panels.observe(orders)
   addEventListener('resize',measureGround)
-  const starts=phases(pilot,card=>void queue(()=>begin(null,false,card)))
+  const starts=phases(pilot,(card,cinema)=>void queue(()=>begin(null,false,card,cinema)))
   const act=(name:Command,value=0)=>queue(()=>replay.active?Promise.resolve():pilot.act(name,value))
   const departure=preparation(()=>pilot.state,act,()=>canvas.focus(),()=>setCamera('walk'))
   const homeward=returnConsole(pilot,queue,log,review,audio.toggle,async():Promise<void>=>desk.fromRecovery())
@@ -456,7 +456,7 @@ async function start(){
     presented=pilot.state
     frameEvents=pilot.events
   }
-  async function begin(record?:string|null,exercise=false,card?:PhaseCard){
+  async function begin(record?:string|null,exercise=false,card?:PhaseCard,cinema=false){
     if(beginning)return
     beginning=true
     void audio.enable()
@@ -481,17 +481,18 @@ async function start(){
       if(arm)await armStart(pilot)
       $('#notice').hidden=true
       step=0;world.cameras.workView=0;lens.selectedIndex=0
-      display=true;onTitle=false;fraction=manualTicks=0;previous=performance.now()
+      cleanStart=cinema
+      display=!cinema;onTitle=false;fraction=manualTicks=0;previous=performance.now()
       home.hidden=true
       desk.leave()
-      hud.hidden=false
+      hud.hidden=!display
       beginning=false
-      setCamera(pilot.state.field?'walk':card||pilot.state.yard?.live?'chase':pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && pilot.state.phase==='pad' && (arm||options.has('walk')||!!record&&pilot.state.role===1&&foot.away())?'walk':'director')
+      setCamera(cinema?'cinematic':pilot.state.field?'walk':card||pilot.state.yard?.live?'chase':pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && pilot.state.phase==='pad' && (arm||options.has('walk')||!!record&&pilot.state.role===1&&foot.away())?'walk':'director')
       refresh()
       draw()
       if(desk.visible())desk.focus()
       else canvas.focus({preventScroll:true})
-      if(card?.role===7&&pilot.state.returnDesk)homeward.show()
+      if(!cinema&&card?.role===7&&pilot.state.returnDesk)homeward.show()
       return true
     } finally {
       beginning=false;$('#loading').hidden=true
@@ -814,6 +815,15 @@ async function start(){
   }
 
   $('#begin').onclick=()=>queue(()=>begin())
+  // Touch users can return from a clean shot without a hardware keyboard.
+  canvas.addEventListener('click',()=>{
+    if(cleanStart&&!onTitle&&!display&&!inspecting&&!replay.active){
+      cleanStart=false
+      display=true
+      hud.hidden=false
+      if(pilot.state.prep)frameCrew()
+    }
+  })
   $('#chooseStart').onclick=()=>queue(()=>starts.show(false))
   $('#prepareLaunch').onclick=()=>queue(()=>starts.show(false,true))
   $('#resume').onclick=()=>queue(async()=>{
@@ -1168,6 +1178,7 @@ async function start(){
     else if(key==='c')cycleCamera()
     else if(key==='l')log()
     else if(key==='u'){
+      cleanStart=false
       display=!display
       hud.hidden=!display
       // Manual-step rendering can run before the next resize callback.
@@ -1191,6 +1202,9 @@ async function start(){
   lab.search=labOptions.toString()
   $('#loading').hidden=true;home.hidden=false
   draw()
+  const shots=new Map([['orbit',1],['entry',2],['night',3],['tow',4],['descent',5],['splashdown',6],['recovery',7]])
+  const requested=shots.get(options.get('shot')??'')
+  if(requested)await starts.show(false,false,requested)
   function animate(now:number) {
     const seconds=Math.max(0,(now-previous)*.001)
     previous=now

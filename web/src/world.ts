@@ -140,7 +140,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const standard=workStandards(m.pad,m.objects.get('FLP.Light')!,m.parts.get('FLP.Light')!,low)
     const arm=armLight(m,rescue.parts,site.grain,low,options.get('indirect')!=='0')
     return {effects,rescue,m,cabin,arm,hull:hullLight(m,site.grain),apron,blueprint,site,wings,grids,wireSpan,standard,
-            towerLight:towerLight(m.objects.get('LPS')!),
+            towerLight:towerLight(m.objects.get('LPS')!,low),
             fitting:fittingRoom(rescue.parts,low),transport:transferRig(m.pad,rescue.parts,low),
             deck:deckLight(rescue.parts,site.grain),car:liftLighting(m.objects.get('LIFT')!),
             motion:groundMotion(m),clear:remoteTest(m.objects)}
@@ -309,7 +309,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     sun.shadow.normalBias=yardShadow?(low?.29:.095):(low?.11:.04)
     sun.shadow.bias=yardShadow?(low?-.00125:-.00042):(low?-.00042:-.00016)
     model.standard(localSun.y,mobileRange)
-    model.towerLight(camera,localSun.y,padDistance)
+    model.towerLight(camera,localSun.y,padDistance,beta)
     if(sun.shadow.camera.right!==extent){
       Object.assign(sun.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,far:yardShadow?410:168})
       sun.shadow.camera.updateProjectionMatrix()
@@ -373,6 +373,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     coastal.value=(.000060+.000095*daylight)*Math.exp(-Math.max(height,0)/980)
     dry.value=.000087*Math.exp(-Math.max(height,0)/2200)
     effects.update(frame,camera,exterior)
+    model.apron.illuminate(effects.ducts,frame.ground,frame.rail)
     effects.entry.update(frame,camera)
     effects.fabric.update(frame,camera,canvas.height)
     effects.water.update(frame,camera,shotAt?.subject==='boat')

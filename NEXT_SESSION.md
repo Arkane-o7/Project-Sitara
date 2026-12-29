@@ -1,8 +1,6 @@
 # Handoff · Browser filmmaking and mission rehearsal
 
-On feature/mission-light, integrate the concurrent movie export and refresh the web input manifest before the pad and distribution checks. The well lighting passed both renderers. Inspect artifacts/well-rescue at 281922 and 283650.
-
-On feature/mission-light, use the prepared .local/mission-light checkout and `npm --prefix web run dev -- --port 4350`. Preserve 4330. Compare entry-light, water and crew-finish against the before captures. Check the current film cache key before merging. See [mission lighting](documentation/mission-light.md).
+[Web-14 Horizon](http://127.0.0.1:4351/flight.html?shot=splashdown) runs from a verified extraction. Restart with the README command. In .local/mission-light integrate ed8ec6a for full mission film scenes, run film-scenes, exercise the public shot links again and preserve 4351. See [mission lighting evidence](documentation/mission-light.md#web-14-horizon). Check the current storage total and quiet hours first.
 
 Check [storage](STORAGE.md) with `python3 tools/storage.py` before large jobs. Unreal is installed.
 

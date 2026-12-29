@@ -4,11 +4,12 @@ import {selector as $} from './platform'
 import {time} from './telemetry'
 import type {Pilot, PhaseCard} from './pilot'
 
-export function phases(pilot:Pilot,fly:(phase:PhaseCard)=>void) {
+export function phases(pilot:Pilot,fly:(phase:PhaseCard,cinematic:boolean)=>void) {
   const picker=$<HTMLDialogElement>('#phasePicker'),loading=$<HTMLDialogElement>('#loadFlight')
   const list=$('#phaseList'),start=$<HTMLButtonElement>('#phaseFly'),hint=$('#phaseHint')
   const meter=$<HTMLProgressElement>('#startMeter'),cancel=$<HTMLButtonElement>('#startCancel')
   let index=0,all:PhaseCard[]=[],cards:PhaseCard[]=[],live=false,confirmed=false,cancelled=false
+  let bookmark:number|undefined
   const focus=(i:number)=>{
     const b=list.children[i] as HTMLButtonElement
     b.focus({preventScroll:true})
@@ -30,9 +31,10 @@ export function phases(pilot:Pilot,fly:(phase:PhaseCard)=>void) {
     $('#phaseNext').textContent=card.next
     confirmed=false
     start.textContent='Start here'
-    hint.textContent=live?'A new start replaces unsaved progress.':'Your recording stays on this device.'
+    hint.textContent=card.id===bookmark?'Tap or press U for controls. P releases the camera.':
+      live?'A new start replaces unsaved progress.':'Your recording stays on this device.'
   }
-  async function show(replacing:boolean,ground=false){
+  async function show(replacing:boolean,ground=false,requested?:number){
     if(picker.open||loading.open)return
     if(!all.length){
       const response=await pilot.run('starts')
@@ -59,10 +61,14 @@ export function phases(pilot:Pilot,fly:(phase:PhaseCard)=>void) {
     }
     live=replacing
     start.disabled=false
-    select(0)
+    // A shared shot still goes through the visible phase chooser. It
+    // cannot replace an active rehearsal, bypass confirmation or preload
+    // a fabricated vehicle state.
+    bookmark=replacing||ground?undefined:requested
+    select(Math.max(0,cards.findIndex(c=>c.id===bookmark)))
     picker.showModal()
     list.scrollTop=picker.scrollTop=0
-    focus(0)
+    focus(index)
   }
   const apply=()=>{
     if(start.disabled)return
@@ -74,7 +80,7 @@ export function phases(pilot:Pilot,fly:(phase:PhaseCard)=>void) {
       return
     }
     start.disabled=true
-    fly(cards[index])
+    fly(cards[index],cards[index].id===bookmark)
   }
   start.onclick=apply
   $('#phaseBack').onclick=()=>picker.close()

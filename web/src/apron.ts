@@ -10,6 +10,7 @@ type V2=T.Node<'vec2'>
 // material instance protects shared paint, signage, the crew and the rig.
 export function weatherPad(pad:T.Group,mount:T.Object3D,grain:T.Texture,hallSun:T.Node<'vec3'>){
   const wetness=uniform(0)
+  const west=uniform(new T.Vector4()),east=uniform(new T.Vector4())
   const inverse=uniform(new T.Matrix4())
   let override:number|null=null
   // Project the four feet into the current MOUNT frame after groundMotion.
@@ -46,7 +47,18 @@ export function weatherPad(pad:T.Group,mount:T.Object3D,grain:T.Texture,hallSun:
     const fresnel=incident.y.abs().oneMinus().pow(5).mul(.84).add(.027)
     const shapes=vec3(.085,.11,.14).mul(sign.add(shaft.mul(.65)))
       .add(vec3(1.63,1.82,2.10).mul(lamps).mul(sign.oneMinus()))
-    return shapes.mul(fresnel).mul(water).mul(tableLight)
+    // The wet film also sees the hot gases at the two actual outlet
+    // lamps. Keep their analytic image separate from the PBR point
+    // light. A broad source breaks up with the sampled surface slope.
+    function jet(source:T.Node<'vec4'>){
+      const delta=source.xyz.sub(pos)
+      const t=delta.dot(ray).max(0)
+      const miss=length(delta.sub(ray.mul(t)))
+      const lobe=miss.div(t.mul(.046).add(1.86))
+      return exp(lobe.mul(lobe).mul(-1.3)).mul(source.w).mul(smoothstep(1,6,t))
+    }
+    const flame=vec3(1,.29,.067).mul(jet(west).add(jet(east)))
+    return shapes.add(flame).mul(fresnel).mul(water).mul(tableLight)
   }
   const materials=new Map<string,T.MeshStandardNodeMaterial>()
   function weather(m:T.MeshStandardMaterial,style:Finish){
@@ -177,6 +189,15 @@ export function weatherPad(pad:T.Group,mount:T.Object3D,grain:T.Texture,hallSun:
   })
   return {
     set:(wet:number|null)=>{override=wet},
+    illuminate:(ducts:T.PointLight[],ground:T.Vector3,rail:T.Quaternion)=>{
+      const local=rail.clone().invert()
+      for(const [i,lamp] of ducts.entries()){
+        const outlet=i?east:west
+        if(!lamp.visible||!lamp.intensity){outlet.value.w=0;continue}
+        const pos=lamp.position.clone().sub(ground).applyQuaternion(local)
+        outlet.value.set(pos.x,pos.y,pos.z,lamp.intensity/165)
+      }
+    },
     update:(extinction:number)=>{
       wetness.value=override??T.MathUtils.smoothstep(extinction,0,.00093)
       mount.updateMatrix()

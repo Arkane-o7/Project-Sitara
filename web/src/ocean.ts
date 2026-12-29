@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu'
 import {impactFan} from './impact'
-import {Fn,If,abs,attribute,dot,exp,float,length,max,min,mix,normalize,pow,reflect,screenCoordinate,sin,
+import {Fn,If,abs,attribute,dot,exp,float,length,max,min,mix,normalize,pow,reflect,sin,
   smoothstep,step,texture,uniform,vec2,vec3} from 'three/tsl'
 import type {Frame} from './coordinates'
 
@@ -27,24 +27,37 @@ function lighting(field:T.Texture) {
   const [eye,sun,first,last,breaker,hullAt,craft,boatAxis,sill,bay]=Array.from({length:10},()=>uniform(new T.Vector3()))
   const floats=Array.from({length:6},()=>uniform(new T.Vector4()))
   const impact=uniform(new T.Vector3())
-  const material=new T.MeshBasicNodeMaterial({side:T.DoubleSide,fog:false})
+  const seaOffset=uniform(new T.Vector2())
+  const material=new T.MeshBasicNodeMaterial({side:T.DoubleSide,fog:false,
+    transparent:true,forceSinglePass:true,depthWrite:true})
   const p=attribute<'vec3'>('seaCoord','vec3')
   const altitude=eye.z.sub(p.z).sub(dot(p.xy,p.xy).div(12756273))
   const vanish=smoothstep(1100,2610,altitude)
   const fade=smoothstep(1400,8300,length(eye.sub(p)))
   const blend=mix(1,vanish.oneMinus().mul(fade.oneMinus()),smoothstep(150,800,altitude))
-  const grain=dot(screenCoordinate.xy.floor(),vec2(.06711056,.00583715)).fract().mul(52.982).fract()
+
   const dock=sill.xy.sub(p.xy)
   const inside=step(0,sill.z).mul(step(abs(dock.x),bay.x.add(.14)))
     .mul(step(-.06,dock.y)).mul(step(dock.y,bay.y.add(.23)))
   const dry=inside.mul(smoothstep(.002,.032,sill.z).oneMinus())
-  material.maskNode=blend.greaterThan(grain.add(.00001).add(dry))
+  // At parachute altitude the old screen-door mask left a fixed
+  // stipple on the ocean. Composite the continuous coverage against
+  // the curved planet instead. Keep full depth at the capsule.
+  const coverage=blend.mul(dry.oneMinus())
+  material.maskNode=coverage.greaterThan(.00001)
+  material.opacityNode=coverage
   material.colorNode=Fn(()=>{
     const slope=attribute<'vec3'>('slope','vec3')
     const v=normalize(eye.sub(p)).toVar(),range=length(eye.sub(p)).toVar()
     const waves=texture(field,p.xy.div(48).add(first.xy)).rgb.sub(.5).toVar()
     const chop=texture(field,p.xy.div(11).add(vec2(first.z,last.x))).rgb.sub(.5).toVar()
     const fine=texture(field,p.xy.div(2.3).add(last.yz)).rgb.sub(.5).toVar()
+    // Broader bands of short-wave roughness remain visible when the
+    // capillary map filters down to its mean from the parachute camera.
+    const st=p.xy.add(seaOffset)
+    const drift=texture(field,st.div(vec2(3280,1760))).rgb.sub(.5)
+    const slick=texture(field,st.div(vec2(626,369)).add(drift.xy.mul(.14))).rgb.sub(.5)
+    const gust=drift.z.mul(.59).add(slick.z.mul(.41))
     const shelter=inside.mul(smoothstep(0,6.2,dock.y))
     const strength=breaker.x.mul(max(slope.z.clamp(0,1),shelter.mul(.23)))
     const gradients=slope.xy.add(waves.xy.mul(.52).add(chop.xy.mul(.39)).add(fine.xy.mul(.31)).mul(strength)).toVar()
@@ -73,6 +86,8 @@ function lighting(field:T.Texture) {
     const lace=texture(field,p.xy.mul(.97).add(last.zy).add(chop.xy.mul(.046))).rgb.sub(.5)
     const near=smoothstep(14,115,range).oneMinus()
     gradients.addAssign(lace.xy.mul(.24).mul(near).mul(strength))
+    const open=smoothstep(100,630,range).mul(shelter.oneMinus()).mul(strength)
+    gradients.addAssign(drift.xy.mul(.078).add(slick.xy.mul(.044)).mul(open))
     const normal=normalize(vec3(gradients,1)).toVar()
     const ray=reflect(v.negate(),normal).toVar()
     const facing=dot(normal,v).clamp(0,1)
@@ -93,6 +108,8 @@ function lighting(field:T.Texture) {
     const spec=pow(dot(half,v).clamp(0,1).oneMinus(),5).mul(.9791).add(.0209)
     const glint=min(20,spec.mul(distribution).div(max(.2,facing.mul(4)))).mul(direct)
     const surface=mix(water,sky,fresnel).add(beam.mul(glint.mul(3.25))).toVar()
+    const broken=gust.mul(.71).add(smoothstep(.15,.42,slick.z.add(drift.z.mul(.47))).mul(.25))
+    surface.mulAssign(broken.mul(open).mul(day).add(1))
     // Intersect the reflected ray with an approximate ceiling. Only
     // lamp strips inside the well contribute. Stern rays still see sky.
     const roof=dock.sub(ray.xy.mul(bay.z.sub(sill.z).div(max(.055,ray.z))))
@@ -147,16 +164,17 @@ function lighting(field:T.Texture) {
     const mist=mix(horizon,water.mul(1.8),smoothstep(.008,.215,v.z))
     return max(vec3(0),mix(surface,mist,exp(range.mul(-.000136)).oneMinus()))
   })()
-  return {material,floats,impact,inputs:[eye,sun,first,last,breaker,hullAt,craft,boatAxis,sill,bay]}
+  return {material,floats,impact,seaOffset,inputs:[eye,sun,first,last,breaker,hullAt,craft,boatAxis,sill,bay]}
 }
 
 export function ocean(lib:OceanLibrary,field:T.Texture,low:boolean) {
-  const {material,inputs,floats,impact}=lighting(field)
+  const {material,inputs,floats,impact,seaOffset}=lighting(field)
   const fan=impactFan(low)
   const point=new T.Vector3()
   const geo=new T.BufferGeometry()
   const mesh=new T.Mesh(geo,material)
   mesh.visible=false
+  mesh.renderOrder=-1
   mesh.frustumCulled=false
   let handle=0,vertices=0,origin=0,revision=0
   const dynamic=(size:number)=>new T.BufferAttribute(new Float32Array(size*3),3).setUsage(T.DynamicDrawUsage)
@@ -200,6 +218,12 @@ export function ocean(lib:OceanLibrary,field:T.Texture,low:boolean) {
     mesh.quaternion.setFromRotationMatrix(axes.makeBasis(east,up,north.negate()))
     mesh.position.set(params[p+24],params[p+26],-params[p+25])
     for(let i=0;i<inputs.length;i++)inputs[i].value.fromArray(params,p+9+3*i+(i>=5?3:0))
+    // Measure from the rotating sea datum. A moving lens or a switch
+    // between boat and capsule must not move the roughness field.
+    const [x,y,z]=water.origin,cos=Math.cos(s.rotation),sin=Math.sin(s.rotation)
+    const reference=frame.point([(x*cos-y*sin)*s.radius,(x*sin+y*cos)*s.radius,z*s.radius])
+    point.copy(mesh.position).sub(reference)
+    seaOffset.value.set(point.dot(east),-point.dot(north))
     // Transform the current C++ bag centres and the fixed first-contact
     // point to the same ENU basis as the patch, including a following boat.
     for(const ball of floats)ball.value.set(0,0,0,0)

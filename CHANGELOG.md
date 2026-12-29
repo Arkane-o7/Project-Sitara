@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Web-14 Horizon](documentation/mission-light.md#web-14-horizon) adds seven cinematic phase links, the pad lamp shafts, wet exhaust reflections and continuous water coverage at parachute altitude. Retains Web-13's movie export and the playable approach through the hatch.
+
 - Carry reflections and re-entry light onto the spacecraft, scatter spray at the actual impact, reflect the six inflation volumes and retain a wet deck after recovery. [Evidence](documentation/mission-light.md#return-and-retrieval).
 
 - Light the orbital stack from the sunlit portion of Earth and resolve shadows across cloud banks on both browser renderers. [Measurements](documentation/mission-light.md).

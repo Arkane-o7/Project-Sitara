@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Web-14 Horizon
+
+Ran tools/check_kit.py, tools/web_inputs.py, TypeScript, launch-look, optical, ground-wake (g-final pose comparison), arm-light, surfaces, ingress, arm-motion and descent. Added seven clean camera bookmarks and corrected a dotted ocean at tick 242938. Passed ocean, fabric, entry, entry_light, mixer and return native unit binaries and tests/{water_return,boat,well}.py against both pilots. Rejected the older packaged Mac fingerprint in tools/desktop.py even though tests/launch.py passed. Ran tools/package_web.py Sitara-Web-14-Horizon, compared the extraction byte-for-byte and served the copy in the main checkout on 4351. Passed package with INDEX, mission-shots with PACE=1, arm-light with TIMING=1, launch-look, earthlight, sky-crossing, entry-light and water on the extraction. See .local/mission-light/artifacts/{beam,blend,swell,zip}-* and [measurements](documentation/mission-light.md#web-14-horizon). Follow up on the motion and movie checks, full rehearsal director from ed8ec6a and native gap.
+
 ## 2026-12-29 · M4 and M6 · Mission lighting with Director
 
 Integrated 6604ae7 and kept independent format and visual revision keys. Matched research/sources.json in build/web-data. Passed tools/web_inputs.py (41 files), TypeScript, film-store and film-movie on both backends. In .local/mission-light/artifacts/sync-film-movie, tools/check_film_movie.py decoded both 140 frame VP8 movies, each with a cut at 123 and maximum timestamp error 0.034 ms. Minimum audio correlation 0.9938. Also see sync-film-store.log for interruption and quota checks. Retest movie output after the next launch lighting change.
