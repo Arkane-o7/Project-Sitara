@@ -2,6 +2,14 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Match shutter exposures with the marine horizon
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Integrated Web-16b with the offline optics and verified both cache revisions. Repeated shader, visual and motion checks in film166. The independent ground-to-ascent trial in film167 reached ignition. UE and Metal need a full build. [Verification](documentation/director.md#marine-light-integration).
+
+## Web-16b · Final radio and sync check
+
+Verified the tag playable-m6-web-16b-cobalt at 9b15098190e6ac98f5f562ad72255c56f4dcf952 and main through e811750. Repeated the entire RADIO=1 test/film-mix.mjs pair on the 4356 extraction without parallel renders and ran tools/check_film_mix.py --radio. No timeout. Both backends produced byte-identical tracks and peaks of 2010, 0 and 0 for cabin, muted and orbital monitoring. See artifacts/cold16b-film-mix in mission-light. Final outer storage check including the engine and movies reported 99.129 GB and 39.65 GB free.
+
 ## 2026-12-29 · M4 and M6 · Integrate motion inside each exposure
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Offline frames and movies average real replay subframes in linear light. Release, cut, focus and speed boundaries are protected. film154–165 covered both backends, editor layouts, two 399-picture movies, a one-degree pan and 4K cancellation and repair. The last budget check counted 99.108 GB with 39.65 GB free. See STORAGE.md for 705,020,719 counted bytes recovered from verified duplicates. [Verification](documentation/director.md#shutter-timing).

@@ -376,3 +376,9 @@ Measured on an Apple M4 Max with Chromium 159.0.8154.113. The 4K check starts in
 | WebGPU High | 34,346,169 bytes | 1.3 s | 2,276,576 KiB | 31.3 s |
 
 The 399-frame movies each ran 16.641625 s. All 3,192 sample times, shot IDs, mission events and seven WAVs matched across the profiles. Cuts at pictures 123 and 387 were keyframes. FFmpeg decoded all images within 51 µs of nominal presentation time. Each second of Opus was within two samples of the mix. In new Chromium processes, both movies played to the end with zero dropped pictures and six seeks around the edits. These playback numbers do not measure simulator frame rate. The Mac editor and Windows path have no equivalent offline shutter verification yet.
+
+### Marine light integration
+
+Merged the [Web-16b marine pass](cobalt.md#web-16b-cobalt) after the initial offline checks. Kept a separate film revision in the resume key, so exposure changes and world changes can invalidate old pictures independently. Repeated the planet shader command from the Cobalt notes, TypeScript, mission-shots, film-shutter with check_film_shutter.py and SHUTTER=180 film-export with check_film_frames.py --shutter 180. In artifacts/verify/film166-* the shader compiled to 17,972 bytes, both browsers passed the seven camera starts and the two exposure tests. film166-marine.jpg compares canopies, spray, sea and flotation in the same poses. The isolated DirectX compile leaves UE scene integration and Metal open.
+
+The film167-ground-probe.log native trial delegated the three ground segments described in tests/yard_starts.py, then ran the crew-route.mjs orders relative to handoff. The pilot recorded yard release at 620242, ignition at 626792 and continued into ascent. This verifies the command path only. Director still needs its own ground camera controls, seek and export checks.

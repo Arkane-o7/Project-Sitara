@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Combined the Cobalt daylight return with shutter-aware offline output. [Review](documentation/director.md#marine-light-integration).
+
 - Choose shutter angle in Export. Reopen the take, resume a verified frame sequence and keep the movie, sound and pilot ledger in sync. [Review](documentation/director.md#shutter-timing).
 
 - [Web-16b Cobalt](documentation/cobalt.md#web-16b-cobalt) includes the marine horizon and separate radio export. Added a repeatable assembly, suit and handover capture against a previous browser build.
