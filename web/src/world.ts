@@ -24,7 +24,7 @@ import {recoveryAssets} from './recovery'
 import type {Snapshot} from './pilot'
 
 export async function openWorld(canvas:HTMLCanvasElement) {
-  const [{renderer,backend,resize},earth]=await Promise.all([createRenderer(canvas),earthLayers()])
+  const [{renderer,backend,resize,outputSize},earth]=await Promise.all([createRenderer(canvas),earthLayers()])
   renderer.autoClear=false
   renderer.toneMapping=T.NeutralToneMapping
   renderer.setClearColor(0x000103,1)
@@ -395,7 +395,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const part=model.m.parts.get(id)!
     return model.m.objects.get(id)!.localToWorld(local(part.sockets[key]).sub(local(part.pivot_enu))).toArray()
   }
-  return {renderer,backend,resize,enter,draw,set,sound,microphone,cameras,position,connector,dayImage:earth.day.image as HTMLImageElement,
+  return {renderer,backend,resize,outputSize,enter,draw,set,sound,microphone,cameras,position,connector,dayImage:earth.day.image as HTMLImageElement,
     transport:()=>model?.transport.report(),headlights:()=>model?.transport.lamps(),
     fitting:()=>model?.fitting.report(camera),rescue:()=>model?.rescue.report(),hall:()=>model?.effects.bay.report(),
     entryLight:()=>model?.effects.entry.report(),

@@ -1,7 +1,8 @@
 import './studio.css'
 import {low,selector as $} from '../platform'
 import {openWorld} from '../world'
-import type {Pilot} from '../pilot'
+import type {Pilot,Snapshot} from '../pilot'
+import {exportPanel} from './output/panel'
 import {screen,icon} from './screen'
 import {compose,fly,mode,preset,wrap} from './lens'
 import {rail} from './rail'
@@ -29,7 +30,15 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
   await world.enter()
   const root=screen(canvas)
   const optics=opticalPass(world.renderer,world.cameras.camera,low)
-  let distance=0
+  let distance=0,rendering=false
+  let shot:Lens|undefined
+  let lost=false
+  const onDeviceLost=world.renderer.onDeviceLost.bind(world.renderer)
+  world.renderer.onDeviceLost=info=>{lost=true;onDeviceLost(info)}
+  canvas.addEventListener('webglcontextlost',()=>{lost=true})
+  const requireDevice=()=>{
+    if(lost)throw Error('Graphics device lost. Reopen the film and resume the render.')
+  }
   const shell=$('#filmStage'),message=$('#filmStatus')
   let replay=first,project=replay.project,frame=replay.frame
   let edit=new Edit(project),clock=timeMap(project)
@@ -90,14 +99,23 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     $('#filmActive').dataset.preview=String(!!edit.preview)
     $('#filmStats').textContent=canvas.width+' × '+canvas.height+'   /   '+world.backend
   }
-  function draw(){
-    const camera=mode(edit.lens.mount)
+  function paint(state:Snapshot,lens:Lens){
+    if(rendering)requireDevice()
+    const camera=mode(lens.mount)
     if(world.cameras.mode!==camera)world.set(camera)
     const before=world.renderer.toneMappingExposure
-    world.renderer.toneMappingExposure=2**(edit.lens.exposure??0)
-    try{world.draw(frame.state,false,frame.state.world)}
-    finally{world.renderer.toneMappingExposure=before}
-    if(world.cameras.mode!==camera)status('This mount is unavailable. Showing the chase camera.',true)
+    shot=lens
+    world.renderer.toneMappingExposure=2**(lens.exposure??0)
+    try{world.draw(state,false,state.world)}
+    finally{world.renderer.toneMappingExposure=before;shot=undefined}
+    if(world.cameras.mode!==camera){
+      if(rendering)throw Error('Requested mount is unavailable at tick '+state.tick+'. Check the cut.')
+      status('This mount is unavailable. Showing the chase camera.',true)
+    }
+  }
+  function draw(){
+    if(rendering)return
+    paint(frame.state,edit.lens)
     presented=frame.state.tick
     audio.send(frame.state,playing?edit.speed.rate*Number(rate.value):0)
   }
@@ -107,6 +125,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     controls()
   }
   function resize(){
+    if(rendering)return
     const aspect=project.frame.width/project.frame.height
     const width=Math.min(shell.clientWidth,shell.clientHeight*aspect)
     if(width<1)return
@@ -155,8 +174,8 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     controls()
   }
   world.cameras.composition={
-    frame:(f,c)=>{distance=compose(f,c,edit.lens,project.frame.sensor)},
-    finish:(draw,contact)=>optics(draw,edit.lens,project.frame.sensor,distance,contact),
+    frame:(f,c)=>{distance=compose(f,c,shot??edit.lens,project.frame.sensor)},
+    finish:(draw,contact)=>optics(draw,shot??edit.lens,project.frame.sensor,distance,contact),
     move:(x,y)=>aim(l=>{
       const perPixel=world.cameras.camera.fov/canvas.clientHeight
       l.pan=wrap(l.pan+x*perPixel)
@@ -385,6 +404,24 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
       panel.showModal()
     }catch(e){report(e)}
   }
+  exportPanel({
+    edit:()=>edit,pause,ready:()=>!opening&&!seeking&&!rendering,backend:world.backend,download,
+    warn:message=>status(message,true),
+    commit:p=>{
+      if(JSON.stringify(project.output)===JSON.stringify(p.output)&&JSON.stringify(project.frame)===JSON.stringify(p.frame))return
+      edit.remember()
+      project.frame=p.frame
+      project.output=p.output
+      dirty()
+    },
+    begin:({project:p})=>{
+      rendering=true
+      world.cameras.receiverAspect=p.frame.width/p.frame.height
+      world.outputSize(p.frame.width,p.frame.height)
+      return {canvas,events:replay.events,seek:replay.seek,paint,requireDevice}
+    },
+    finish:()=>{rendering=false;world.outputSize();resize()}
+  })
   button('Still').onclick=()=>{
     pause()
     if(seeking||opening){status('Wait for the frame to settle.');return}

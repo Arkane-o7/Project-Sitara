@@ -22,6 +22,7 @@ export type Project={
   schema:1; id:string; name:string; saved:number; source:Flight; tick:number
   preview?:number|null; cameras:CameraTrack[]; cuts:Cut[]; speeds:{tick:number;rate:number}[]
   frame:{width:number;height:number;fps:[number,number];sensor:number}
+  output?:{start:number;end:number}
   listener:'camera'|'range'|'cabin'; mix:{exterior:number;crew:number;radio:number;ambience?:number;structure?:number}
 }
 export const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v))
@@ -108,6 +109,7 @@ export function decodeProject(text:string):Project{
     !ordered(p.cuts)||p.cuts[0]?.tick!==0||!p.cuts.every(k=>p.cameras.some(c=>c.id===k.camera))||
     !ordered(p.speeds)||p.speeds[0]?.tick!==0||!p.speeds.every(k=>numeric(k.rate,.05,100))||
     !f||![f.width,f.height].every(x=>Number.isInteger(x)&&numeric(x,64,8192))||
+    p.output!==undefined&&(!p.output||!tick(p.output.start)||!tick(p.output.end)||p.output.end<=p.output.start)||
     !Array.isArray(f.fps)||f.fps.length!==2||!f.fps.every(x=>Number.isInteger(x)&&numeric(x,1,120000))||
     !numeric(f.fps[0]/f.fps[1],1,120)||!numeric(f.sensor,8,80)||
     !['camera','range','cabin'].includes(p.listener)||![p.mix?.exterior,p.mix?.crew,p.mix?.radio,p.mix?.ambience??1,p.mix?.structure??1].every(v=>numeric(v,0,2)))

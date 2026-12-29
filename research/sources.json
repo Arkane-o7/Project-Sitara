@@ -2986,5 +2986,41 @@
     "supports": "Depth-driven defocus, aperture and foreground coverage.",
     "limit": "Postprocessing has one visible depth per pixel. Reference only.",
     "reviewed": "2026-12-29"
+  },
+  {
+    "id": "T11",
+    "publisher": "WHATWG",
+    "title": "File System Standard",
+    "url": "https://fs.spec.whatwg.org/",
+    "supports": "Browser-private directories and worker access handles for render checkpoints",
+    "limit": "Local storage can be evicted. Back up finished files independently.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "T12",
+    "publisher": "WHATWG",
+    "title": "Storage Standard",
+    "url": "https://storage.spec.whatwg.org/",
+    "supports": "Estimate available browser quota before rendering",
+    "limit": "Estimates can change and do not measure physical free space.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "T13",
+    "publisher": "PKWARE",
+    "title": "APPNOTE, sections 4.3 and 4.5",
+    "url": "https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT",
+    "supports": "ZIP records, checksums and large archive fields for frame sequences",
+    "limit": "Store entries without applying further compression. No external implementation bundled.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "T14",
+    "publisher": "WHATWG",
+    "title": "HTML Living Standard, canvas",
+    "url": "https://html.spec.whatwg.org/multipage/canvas.html",
+    "supports": "Request a PNG snapshot of the clean drawing surface",
+    "limit": "Independent checks still needed for device loss, stale frames and output size.",
+    "reviewed": "2026-12-29"
   }
 ]

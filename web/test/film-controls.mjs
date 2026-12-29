@@ -25,7 +25,7 @@ try{
     const result=await page.evaluate(()=>{
       const el=s=>document.querySelector(s)
       const box=s=>el(s).getBoundingClientRect()
-      const visible=['#filmHome','#filmTitle','#filmLibrary','#filmSave','#filmStill','#filmStage','canvas',
+      const visible=['#filmHome','#filmTitle','#filmLibrary','#filmSave','#filmStill','#filmExport','#filmSound','#filmStage','canvas',
         '#filmPlay','#filmNext','#filmTick','#filmEvents','#filmNeedle','#filmRail']
       const bad=[]
       for(const s of visible){
@@ -39,6 +39,20 @@ try{
     })
     if(result.length)issues.push({width,result})
     await page.screenshot({path:out+'/'+width+'.png'})
+    await page.tap('#filmExport')
+    const fit=await page.locator('#filmExportPanel').evaluate(dialog=>{
+      const panel=dialog.getBoundingClientRect()
+      const bad=[...dialog.querySelectorAll('input, select, button:not([hidden])')].filter(el=>{
+        const box=el.getBoundingClientRect()
+        return box.left<panel.left||box.right>panel.right||!box.width||!box.height
+      }).map(n=>n.id)
+      if(dialog.scrollWidth>dialog.clientWidth)bad.push('panel width')
+      return bad
+    })
+    if(fit.length)issues.push({width,fit})
+    if(width<800)await page.screenshot({path:out+'/'+width+'-export.png'})
+    await page.keyboard.press('Escape')
+    assert.equal(await page.locator('#filmExportPanel').isVisible(),false)
     assert.deepEqual((await view()).state,before.state)
   }
   console.log('layout',JSON.stringify(issues))

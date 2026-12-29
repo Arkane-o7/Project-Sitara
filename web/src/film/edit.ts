@@ -47,6 +47,7 @@ export class Edit {
     const prior=src.pop()
     if(!prior)return false
     dest.push(this.snapshot())
+    delete this.project.output
     Object.assign(this.project,prior.edit)
     this.lens=prior.lens
     this.preview=prior.preview

@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Independent frame export and recovery
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Verified a new player export on 4185. In web run node --experimental-strip-types test/film-export.mjs with BASE=http://127.0.0.1:4185 and ART=../artifacts/verify/film37. Run film-store for gl and gpu in film38 and film39. Python tools/check_film_frames.py checked the images and ledgers. Fresh 24 fps half-speed runs at two preview speeds matched. Both tiers stopped after two 4K frames, recovered on reload, detected a damaged PNG and matched fresh pictures. film40–43 cover adjacent checks, undo correction, 65,536 ZIP members and seven layouts. Inspected film36-roll.jpg, film37-roll.jpg, film38/review.jpg and the narrow dialogs. Counted 95.38 GB including the engine before the last small checks. No discrete low-end machine, physical disk exhaustion, multi-GB stress run or motion blur check. [Verification](documentation/director.md#offline-frame-sequences).
+
 ## 2026-12-29 · M4 and M6 · Focus pulls, shot library and microphone timing
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Verified the three-shot launch, reusable moves, project transfer, depth focus, exposure, cut-aware sound and the live ignition clock fix on 4185. Run python3 tools/check_kit.py and python3 tools/web_inputs.py, then node_modules/.bin/tsc --noEmit from web and node --experimental-strip-types test/NAME.mjs with BASE=http://127.0.0.1:4185 for sound, film-listener, film, film-focus, film-shots, film-cuts, film-controls, film-time, flight and replay-live. All passed, see artifacts/verify/film34-*.log, film34-timing.jpg and earlier red/green captures. The first plume had sent 800 ms of simulation in 27 ms of sound. Retesting the tower gave 0.124958 s and both Director backends measured 5.220625 s for the range microphone. No audible device evaluation. No final cinematic render yet. [Verification](documentation/director.md#focus-saved-shots-and-sound).

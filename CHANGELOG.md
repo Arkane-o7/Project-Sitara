@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Export clean numbered frames in a resumable ZIP with a portable edit, timing and event record. A 4K render can run independently of preview resolution and speed. [Review](documentation/director.md#offline-frame-sequences).
+
 - Director adds focus pulls, exposure, a reusable launch edit, portable film files and a microphone that stays at the range across cuts. The live clock now waits for the first ignition frame. [Review](documentation/director.md#focus-saved-shots-and-sound).
 
 - Preview, name and duplicate cameras. Cut between them, move keys, adjust film speed, undo edits or return to the sequence. [Review](documentation/director.md#camera-cuts-and-speed).

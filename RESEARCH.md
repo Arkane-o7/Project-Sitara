@@ -371,6 +371,10 @@ For the analytic test, take P01's Earth gravitational parameter of 398600.435507
 | T08 | [Epic · Interchange framework](https://dev.epicgames.com/documentation/en-us/unreal-engine/interchange-framework-in-unreal-engine) | Test the UE import pipeline. | Validate hierarchy and materials in the installed engine. |
 | T09 | [Pharr, Jakob and Humphreys · Physically Based Rendering, 4th ed., 2023, §5.2.3, Fig. 5.9 and Eq. 5.2](https://pbr-book.org/4ed/Cameras_and_Film/Projective_Camera_Models) | Axial plane of focus and the ideal thin lens. | No measurements of the flight optics. Reference only. |
 | T10 | [Earl Hammon Jr. · GPU Gems 3, 2007, chapter 28, §§28.3–28.4](https://developer.nvidia.com/gpugems/gpugems3/part-iv-image-effects/chapter-28-practical-post-process-depth-field) | Depth-driven defocus, aperture and foreground coverage. | Postprocessing has one visible depth per pixel. Reference only. |
+| T11 | [WHATWG · File System Standard](https://fs.spec.whatwg.org/) | Browser-private directories and worker access handles for render checkpoints | Local storage can be evicted. Back up finished files independently. |
+| T12 | [WHATWG · Storage Standard](https://storage.spec.whatwg.org/) | Estimate available browser quota before rendering | Estimates can change and do not measure physical free space. |
+| T13 | [PKWARE · APPNOTE, sections 4.3 and 4.5](https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT) | ZIP records, checksums and large archive fields for frame sequences | Store entries without applying further compression. No external implementation bundled. |
+| T14 | [WHATWG · HTML Living Standard, canvas](https://html.spec.whatwg.org/multipage/canvas.html) | Request a PNG snapshot of the clean drawing surface | Independent checks still needed for device loss, stale frames and output size. |
 
 ## Evidence protocol
 

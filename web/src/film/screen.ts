@@ -6,6 +6,7 @@ const paths={
   sound:'M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6m3-9q6 6 0 12',
   folder:'M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
   save:'M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 3v6h9V3M7 21v-7h10v7',
+  export:'M12 16V3M7 8l5-5 5 5M4 13v7h16v-7',
   still:'M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
   key:'M12 2 22 12 12 22 2 12Z M9 12h6M12 9v6',
   play:'M6 4l14 8-14 8Z',pause:'M8 4v16m8-16v16',
@@ -33,7 +34,8 @@ export function screen(canvas:HTMLCanvasElement){
     <button id="filmSound" aria-haspopup="dialog" aria-label="Sound settings" title="Sound settings">${icon('sound')}</button>
     <button id="filmLibrary" aria-haspopup="dialog" aria-label="Projects" title="Open projects">${icon('folder')}<span>Projects</span></button>
     <button id="filmSave" title="Save project" aria-label="Save project">${icon('save')}<span>Save</span></button>
-    <button id="filmStill" class="film-gold" title="Download the clean frame as PNG" aria-label="Save still">${icon('still')}<span>Save still</span></button>
+    <button id="filmStill" title="Download the clean frame as PNG" aria-label="Save still">${icon('still')}<span>Still</span></button>
+    <button id="filmExport" class="film-gold" title="Render a film" aria-haspopup="dialog" aria-label="Export film">${icon('export')}<span>Export</span></button>
   </div>
   <div class="film-main">
     <div class="film-monitor">
@@ -145,6 +147,26 @@ export function screen(canvas:HTMLCanvasElement){
       <input id="filmScrub" type="range" min="0" step="1" aria-label="Scrub flight">
     </div>
   </div>
+  <dialog id="filmExportPanel" aria-labelledby="filmOutputTitle">
+    <div class="film-row"><h2 id="filmOutputTitle">Export film</h2><button id="filmExportClose" aria-label="Close export">${icon('close')}</button></div>
+    <p id="filmOutputIntro">Numbered PNG frames from the cut list. Preview speed and overlays stay out of the render.</p>
+    <fieldset id="filmOutputSettings">
+      <label>In tick<input id="filmIn" type="number" min="0" step="1" required></label>
+      <label>Out tick · exclusive<input id="filmOut" type="number" min="1" step="1" required></label>
+      <label>Frame size<select id="filmResolution"></select></label>
+      <label>Frames per second<select id="filmFps"></select></label>
+      <label class="film-resume"><input id="filmResume" type="checkbox" checked>Reuse verified frames</label>
+    </fieldset>
+    <div id="filmForecast"></div>
+    <progress id="filmProgress" aria-label="Render progress" value="0" max="1"></progress>
+    <p role="status" id="filmProgressNote"></p>
+    <div class="film-row film-actions">
+      <button id="filmRender" class="film-gold">Render frames</button>
+      <button id="filmCancelRender" hidden>Stop after frame</button>
+      <button id="filmDownloadFrames" class="film-gold" hidden>Save ZIP</button>
+      <button id="filmClearRender" hidden>Clear cache</button>
+    </div>
+  </dialog>
   <dialog id="filmSoundPanel" aria-labelledby="filmSoundTitle">
     <div class="film-row"><h2 id="filmSoundTitle">Sound</h2><button id="filmSoundClose" aria-label="Close sound">${icon('close')}</button></div>
     <label>Listen from<select id="filmListener">

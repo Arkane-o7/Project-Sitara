@@ -15,7 +15,14 @@ export async function createRenderer(canvas: HTMLCanvasElement) {
   await renderer.init()
   const backend = renderer.backend instanceof T.WebGPUBackend ? 'WebGPU' : 'WebGL 2'
   let width=0,height=0,density=0
+  let locked=false
+  function outputSize(w?:number,h?:number){
+    locked=!!w&&!!h
+    if(w&&h)renderer.setDrawingBufferSize(w,h,1)
+    else{width=height=density=0;resize()}
+  }
   function resize() {
+    if(locked)return
     const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight
     const d=Math.min(low ? 1 : 1.5, devicePixelRatio, Math.sqrt((low ? 921600 : 3686400)/(w*h)))
     // A late observer can clear the first camera frame even if the canvas
@@ -26,7 +33,7 @@ export async function createRenderer(canvas: HTMLCanvasElement) {
   }
   resize()
   addEventListener('resize', resize)
-  return { renderer, backend, resize }
+  return { renderer, backend, resize, outputSize }
 }
 
 export async function file(url:string) {

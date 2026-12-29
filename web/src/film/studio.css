@@ -239,3 +239,23 @@
 #filmSoundPanel output{width:48px;text-align:right}
 #filmSoundPanel #filmMute{background:#24384a}
 @media(max-width:480px){#filmEditor .film-bar{gap:2px}#filmEditor .film-bar button{padding-inline:8px}}
+
+#filmEditor #filmExportPanel{width:min(490px,96vw)}
+#filmExportPanel h2{margin:0 auto 0 0;font-size:21px;letter-spacing:-.35px}
+#filmExportPanel p{font-size:14px;line-height:1.45;color:var(--soft);margin:12px 0}
+#filmOutputSettings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;border:0;padding:4px 0 10px;margin:0;min-width:0}
+#filmOutputSettings label{display:grid;gap:5px;font-size:13px;color:#c2cfd8;min-width:0}
+#filmEditor #filmOutputSettings :is(select,input[type=number]){width:100%;height:40px;background:#091017;border:1px solid #31414f;font:14px var(--mono);padding:4px 9px}
+#filmOutputSettings .film-resume{display:flex;align-items:center;gap:9px;grid-column:1/-1;cursor:pointer;min-height:32px}
+#filmEditor #filmResume{accent-color:var(--amber);width:17px;height:17px;min-height:0}
+#filmForecast{color:var(--tint);font-size:14px;font-variant-numeric:tabular-nums}
+#filmProgress{appearance:auto;width:100%;height:9px;accent-color:var(--tint);margin-top:9px}
+#filmEditor #filmProgressNote{min-height:40px;font-size:13px;margin:6px 0 12px;font-variant-numeric:tabular-nums}
+#filmExportPanel[data-state=error] #filmProgressNote{color:#ffbb96}
+#filmEditor #filmExportPanel .film-actions{flex-wrap:wrap;gap:8px}
+#filmEditor #filmClearRender{margin-left:auto;color:var(--soft);padding:0 6px}
+@media(max-width:440px){
+ #filmEditor #filmExportPanel{padding:15px}
+ #filmEditor .film-bar button,#filmEditor .film-bar a{padding-inline:6px}
+ #filmEditor #filmOutputSettings :is(select,input[type=number]){padding-inline:4px;font-size:13px}
+}
