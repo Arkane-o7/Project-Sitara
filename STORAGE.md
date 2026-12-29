@@ -142,3 +142,7 @@ On 29 December 2026, verified four independent offline builds from Web-14 throug
 ### Cobalt capture review
 
 On 29 December 2026 the outer count reached 98.901 GB. Consolidated 2,218 identical closed browser test outputs in the old arm, launch, surface and mission lighting test folders. Each pair passed ignored-path, owner, mode, extended-attribute, regular-file, idle, SHA-256 and byte checks. Hard links preserve all names, including identical test ZIP payloads. The ignored mission-light artifacts/identical15.tsv records both names, digest, size, prior timestamp and inode pair. Never overwrite those historical outputs. Run tests into a fresh ART directory. No packages, originals, application files or flight recordings were removed. Saved 1,454,311,444 logical bytes. The next count was 97.482 GB with 42.08 GB free.
+
+### Web-16 browser handoff
+
+On 29 December 2026, Web-16 Cobalt's main-checkout ZIP passed a SHA-256 comparison and archive CRC. Every extracted delivery file in main and the lighting checkout matched its archived bytes. Kept the main ZIP and server folder, removed only this job's ignored duplicate staging copies in the lighting checkout (143,658,661 bytes). The subsequent whole-project tally including UE and review movies reached 98.947 GB. The 0.75 GB follow-up allowance fits. The 4 GB Unreal build allowance does not.

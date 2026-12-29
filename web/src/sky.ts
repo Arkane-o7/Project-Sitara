@@ -202,6 +202,20 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
       const glow=emission.mul(smoothstep(-.14,.012,l).oneMinus())
       solid.assign(albedo.mul(incident).add(vec3(1.1,.92,.73).mul(spec).mul(sea).mul(smoothstep(-.006,.045,l)).mul(shadow.mul(.85).oneMinus()))
         .add(glow))
+      // The clipped local ocean hands over to the planet under the
+      // parachutes. Resolve wind lanes at the footprint of this pixel.
+      const openSea=smoothstep(.001,.009,albedo.b.sub(albedo.r))
+      If(height.lessThan(9).and(l.greaterThan(.005)).and(openSea.greaterThan(.1)),()=>{
+        const st=uv.add(drift).mul(vec2(845,423)).fract()
+        const lane=texture(air,vec2(st.x,st.y.mul(2).sub(1).abs().oneMinus()))
+          .level(log2(max(1,pixelAngle.mul(surface).mul(43)))).b
+        const view=dot(ray,normal).negate().clamp(0,1)
+        const fresnel=view.oneMinus().pow(5).mul(.962).add(.021)
+        const factor=smoothstep(4,9,height).oneMinus().mul(smoothstep(.005,.18,l)).mul(openSea)
+        const reflected=vec3(.256,.474,.684).mul(fresnel).mul(.34)
+        const coast=solid.mul(lane.mul(.32).add(.895)).add(reflected.mul(lane.mul(.35).add(.71)))
+        solid.assign(mix(solid,coast,factor.mul(smoothstep(.09,1.9,surface))))
+      })
     }).Else(()=>{
       const discLight=smoothstep(.999987,.999991,mu).mul(30).add(pow(mu.max(0),1600).mul(.07))
       solid.assign(vec3(1,.96,.87).mul(discLight))
@@ -325,6 +339,56 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
       const cloud=cloudLight.mul(weight).add(toCloud.max(0).mul(scatter).mul(fillLight))
       const horizon=smoothstep(0,3.6,outer.div(radius.mul(2)))
       result.assign(mix(result,result.mul(transmission).add(cloud),horizon))
+    })
+    // Sunlit marine boundary layer. March along the curved horizon in
+    // kilometres. The observer's air mass and the low droplets travel
+    // with the same simulated displacement as the higher cloud field.
+    const slope=dot(ray,up)
+    If(height.lessThan(5).and(solar.greaterThan(-.035)).and(abs(slope).lessThan(.39)),()=>{
+      const atSea=texture(day,geographic(up)).level(float(0)).rgb.toVar()
+      const ocean=smoothstep(.0005,.007,atSea.b.sub(atSea.r))
+      const amount=ocean.mul(smoothstep(-.035,.095,solar)).mul(smoothstep(2,5,height).oneMinus())
+      If(amount.greaterThan(.001),()=>{
+        const elevation=slope.add(sqrt(c).div(height.add(radius)))
+        const mist=exp(abs(elevation).mul(-39)).mul(smoothstep(1.2,12,stop))
+        const forward=mu.max(0).pow(5)
+        const veil=mix(vec3(.427,.56,.72),vec3(1.08,.86,.65),forward)
+        const incoming=mix(result,veil,mist.mul(.54)).toVar()
+        const colour=vec3(0).toVar(),tau=float(1).toVar()
+        const count=12
+        const step=max(0,min(42,stop).sub(6)).div(count).toVar()
+        If(step.greaterThan(0).and(elevation.greaterThan(.002)),()=>{
+          Loop(count,({i})=>{
+            const d=float(i).add(.5).mul(step).add(6).toVar()
+            const z=height.add(slope.mul(d)).add(d.mul(d).div(radius.mul(2))).toVar()
+            If(z.greaterThan(.43).and(z.lessThan(2.41)),()=>{
+              const n=normalize(eye.add(ray.mul(d)))
+              const uv=geographic(n).add(drift).toVar()
+              const sample=(st:T.Node<'vec2'>,mip:number)=>{
+                const tile=st.fract()
+                return texture(air,vec2(tile.x,tile.y.mul(2).sub(1).abs().oneMinus())).level(float(mip)).b
+              }
+              const broad=sample(uv.mul(vec2(282,141)),2.2).toVar()
+              const q=uv.mul(vec2(791,396))
+              const uv2=vec2(q.x.sub(q.y),z.mul(.078).add(q.x.add(q.y).mul(.31)))
+              const fleck=sample(uv2,1.35).toVar()
+              const top=broad.mul(1.05).add(fleck.mul(.49)).add(.28).toVar()
+              const lowEdge=smoothstep(.48,.8,z.add(fleck.mul(.15)))
+              const puff=lowEdge.mul(smoothstep(-.09,.23,top.sub(z)))
+                .mul(smoothstep(.55,.86,broad)).mul(smoothstep(7,15,d).mul(smoothstep(29,42,d).oneMinus()))
+              const rim=smoothstep(-.79,.06,z.sub(top)).mul(.65).add(fleck.mul(.35))
+              const lit=mix(vec3(.145,.215,.344),vec3(1.72,1.62,1.38),rim)
+                .add(vec3(.51,.46,.35).mul(forward))
+              const airlight=mix(veil,lit,exp(d.mul(-.024)))
+              const absorb=exp(step.mul(puff).mul(-.31)).oneMinus().toVar()
+              colour.addAssign(airlight.mul(absorb).mul(tau))
+              tau.mulAssign(absorb.oneMinus())
+            })
+          })
+        })
+        const bank=mix(incoming,incoming.mul(tau).add(colour),smoothstep(.002,.023,elevation).mul(.82))
+        result.assign(mix(result,bank,amount.mul(smoothstep(.22,.39,abs(slope)).oneMinus())))
+      })
     })
     return max(storm.shade(result,eye,ray,sun,stop),vec3(0))
   })

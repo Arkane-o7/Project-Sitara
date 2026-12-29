@@ -1,5 +1,7 @@
 # Known issues and untested targets
 
+Planet.ush passed an isolated DirectX shader compile. The linked Unreal material and Metal appearance need a fresh capture. Marine coverage uses an approximate ocean mask, with a possible soft transition near shore.
+
 Cobalt's assembly irradiance field approximates an empty hall. Its first setup cost 48.9 ms on High in one run. Mobile performance, measured lamp output and full moving occlusion are unverified.
 
 Cobalt's older UE camera reference differs in state keys from the new pilot. Retain the failing comparison and obtain a new matching offscreen run when space permits. The latest editor build forecast is 101.638 GB including the engine, above budget. No new UE frame or material proof. See [the test notes](documentation/cobalt.md#validation).

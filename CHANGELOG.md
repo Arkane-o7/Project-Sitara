@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added sunlit marine haze, a moving cloud bank and wind lanes under the main parachutes. Included a [standalone planet shader check](documentation/cobalt.md#a-marine-horizon).
+
 - [Web-16 Cobalt](documentation/cobalt.md#web-16-cobalt) brings mission lighting, vehicle finish, crew animation, replayable camera grades and the onboard receiver together in the local browser build.
 
 - Added fixture-based diffuse bounce in assembly, close motor fittings, frost, wind-driven foliage and an earlier cut on narrow screens to preserve booster separation.

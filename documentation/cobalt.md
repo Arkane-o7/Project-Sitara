@@ -41,3 +41,22 @@ python3 artifacts/package/Sitara-Web-16-Cobalt/serve_web.py --no-open --port 435
 The extraction passed package, cinema, crew-finish, assembly-light, launch-look, mission-shots, film-grade, radio and replay-live. The 31-pose check matched the C++ pilot on both backends. The new moving-light check uses one step per requested frame with the HUD hidden and no screenshots. Compare old16-moving-light and zip16-moving-light in the worktree. With 1280 × 720 headless Chrome, each backend clocked 285 frames through ignition and clearance and 110 in orbit. Medians were 16.7 ms. P95 rose from 16.7 to 16.8 ms except on Low at launch, which stayed at 16.7. The largest observed interval was 16.8 ms. This measures browser pacing at the local refresh rate. It cannot establish GPU headroom, physical mobile performance or real-time sound latency.
 
 Compare stock15-flight against new16-flight in the worktree. The two captures ran test/flight-motion.mjs --movie --full against ports 4354 and 4355. All 1,029 positions, ticks, camera modes and phases match across all 13 excerpts on both engines. The automatic camera origin changed for 43 rise frames. The old view is on the left of artifacts/review/Sitara-Cobalt-comparison.mp4 in the main checkout. The camera-only film is Sitara-Cobalt.mp4. Both are silent, 20 fps and 51.45 seconds. This includes two later live rehearsal starts and manual dry and wet comparison passes. It is not one uninterrupted spaceflight.
+
+## A marine horizon
+
+In the [IADT-02 photograph](https://www.isro.gov.in/media_isro/image/index/Latest/iADT_img3.jpg.webp) the water loses contrast at long range. The [ISRO account](https://www.isro.gov.in/ISRO_conducts_Second_Integrated_Air_Drop_Test_for_Gaganyaan.html) identifies the test. The photo guides relative contrast only. The broken bank, drop density, colour and height are art direction for the fictional rehearsal. The Earth's colour texture provides a soft ocean mask and the blue channel of our original weather texture supplies detail. The 12 samples track the pilot's cloud displacement. Low and High share the sample planes so a horizon line cannot jump between the modes. A separate view-dependent water term takes over beyond the local wave mesh. No new image files enter the game.
+
+At 246015 in the default splashdown shot, compare zip16-mission-shots, mist16b-mission-shots and bank16-mission-shots. The first revision had too little contrast. The second streaked across submerged sight lines. The current version fades the bank above the curved horizon. The clear left patch spans 13 green codes on High and 12 on Low, versus 5 and 7 for Web-16. Check mist16dd-mission-shots for the wind lanes at 242938. Keep a separate eye on exposure at night.
+
+Run the isolated shader check on macOS with UE_ROOT set to the local engine installation directory (the parent of Engine). This compiles the actual shader body with matching texture slots in a small pixel-shader wrapper.
+
+```sh
+python3 tools/quiet.py --check
+lib="$UE_ROOT/Engine/Binaries/ThirdParty/ShaderConductor/Mac"
+inc="$UE_ROOT/Engine/Source/ThirdParty/ShaderConductor/ShaderConductor/External/DirectXShaderCompiler/include/dxc"
+mkdir -p artifacts
+xcrun clang++ -std=c++17 -I"$inc" -L"$lib" -Wl,-rpath,"$lib" -ldxcompiler tools/check_planet.cpp -o artifacts/check-planet
+artifacts/check-planet desktop/Shaders/Planet.ush
+```
+
+Original DXIL size 14,652 bytes. Revised size 17,972 bytes. The check covers DirectX shader compilation only. UE's generated material, Metal performance and scene capture still need a full run.
