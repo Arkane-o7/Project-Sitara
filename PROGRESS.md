@@ -2,9 +2,13 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
-## Web-15 · Crew and capsule
+## Cobalt · Crew and capsule
 
-In mission-light with BASE=http://127.0.0.1:4350, ./node_modules/.bin/tsc --noEmit from web using its local bin, then node --experimental-strip-types test/{preparation,crew-finish,water}.mjs separately. Both browser profiles passed 20 preparation states, 116 expression samples, transfers and the water drill including night. See [comparison and visual limits](documentation/cobalt.md). Matched Horizon motion baseline in artifacts/stock15-flight on 4354. Integrate the new main audio and departure changes before continuing. No new native result here.
+In mission-light with BASE=http://127.0.0.1:4350, ./node_modules/.bin/tsc --noEmit from web using its local bin, then node --experimental-strip-types test/{preparation,crew-finish,water}.mjs separately. Both browser profiles passed 20 preparation states, 116 expression samples, transfers and the water drill including night. See [comparison and visual limits](documentation/cobalt.md). Matched Horizon motion baseline in artifacts/stock15-flight on 4354. Rebuilt the 44-field mixer and effects with emcmake and cmake --build build/wasm. The first integrated test failed at the hatch on tick 5181. Isolated animated geometry, bound the walking glove, then node --experimental-strip-types test/film-crew.mjs passed both profiles against build/mission-native/pilot, including the restored edit. See artifacts/clone15-film-crew and retake15-film-crew/gl-incomplete-5181.jpg. No new native result here.
+
+## 2026-12-29 · M4 and M6 · Verify Web-15 Departure
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Rebuilt main and checked 41 files. Ran tools/package_web.py Sitara-Web-15-Departure from ab67296 and verified the 60-file extraction on 4333. Compared all 18 WAV files across backends. The three packaged movies played without reported drops. Both backends passed scene, crew and native comparisons (film119–125). Tagged the source and verified the peeled remote commit. Separate working files for physical variants remain outside this package. [Verification](documentation/director.md#web-15-departure).
 
 ## 2026-12-29 · M4 and M6 · Keep escape lights ready on a camera cut
 
