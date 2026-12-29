@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {execFileSync} from 'node:child_process'
+import {entrySamples,checkEntrySamples} from './entry-samples.mjs'
 import {openBrowser} from './browser.mjs'
 import {checkQuiet} from './motion-capture.mjs'
 const base=process.env.BASE??'http://127.0.0.1:4185'
@@ -21,12 +22,12 @@ try{
     const tick=5088110+20*offset
     for(;;){
       checkQuiet()
-      const {state:s,capture,landing,mode,backend}=await read()
+      const {state:s,capture,landing,mode,backend,audio}=await read()
       assert.equal(s.phase,'entry')
       if(Number(s.tick)>=tick&&landing?.goalDeg===s.entry.bankDemandDeg&&
         Number(landing.tick)<=Number(s.tick)&&Number(s.tick)-Number(landing.tick)<40){
         const sample={tick:s.tick,capture,mode,backend,altitude:s.altitude,goal:s.entry.bankDemandDeg,
-          bank:s.entry.bankDeg,blackout:s.entry.blackout,heat:s.entry.heatWm2,rate:s.rate,landing}
+          bank:s.entry.bankDeg,blackout:s.entry.blackout,heat:s.entry.heatWm2,rate:s.rate,dynamic:s.dynamic,flow:audio.pose[32],landing}
         console.log(offset,s.tick,sample.mode,sample.rate,sample.bank,sample.goal,Math.round(landing.hold.miss))
         shots.push(sample)
         return sample
@@ -95,7 +96,12 @@ try{
     assert.ok(t.at(-1)-t[0]>=10&&gaps.every(n=>n>0))
   }
   console.log('ms to level acknowledgement',acknowledgement,JSON.stringify(stats))
-  await writeFile(out+'/checks.json',JSON.stringify({acknowledgement,stats,shots},null,2))
+  const samples=entrySamples(path)
+  console.log('Decoded levels',JSON.stringify(samples))
+  await writeFile(out+'/checks.json',JSON.stringify({acknowledgement,stats,shots,samples},null,2))
+  checkEntrySamples(samples)
+  assert.equal(turning.flow,0)
+  assert.ok(hot.flow>0&&hot.flow<level.flow)
   assert.ok(stats.video.gap<=.30&&stats.audio.gap<=.15)
   for(const k of ['start','end'])assert.ok(Math.abs(stats.video[k]-stats.audio[k])<.25)
   checkQuiet()

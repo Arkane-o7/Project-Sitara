@@ -5,6 +5,7 @@ export interface EarLibrary {
   _si_ear_buffer:()=>number
   _si_ear_pose:()=>number
   _si_ear_vent:()=>number
+  _si_listen_motion:(p:number,q:number,speed:number,distance:number)=>number
   _si_listen_room:(input:number,output:number)=>number
   _si_listen_history:(p:number,n:number,q:number,ventAge:number,words:number)=>number
 }
@@ -30,7 +31,7 @@ export const defaults=[.74,1,1,.84,1,.82,.88,0,0,0]
 // Feed the existing stereo ambience generator (SI_S_BREEZE) at an
 // exterior return microphone. The envelopes are illustrative. Every
 // parameter is evaluated at the requested tick, including after a seek.
-export const breeze=9
+export const breeze=9,flow=stationBase+3
 export function seaAmbience(f:Pick<Snapshot,'sea'|'terrain'|'wind'|'recovery'|'sound'>,
     height:number,distance:number){
   const {water,strike,swell}=f.sea
@@ -59,7 +60,7 @@ export function listener(lib:EarLibrary){
     for(let k=0;k<fields;k++)params[k]=buffer[j+k]
     return params
   }
-  return (f:Snapshot,eye:V3,right:V3,cabin:number,rate=f.rate,room=false)=>{
+  return (f:Snapshot,eye:V3,right:V3,cabin:number,rate=f.rate,room=false,chaseDistance?:number)=>{
     if(room){
       const prep=f.prep
       if(!prep||prep.trip)throw Error('Suit rig missing at tick '+f.tick+'.')
@@ -103,6 +104,9 @@ export function listener(lib:EarLibrary){
     buffer.set(path,i+18)
     const age=ventHistory(buffer,trail>>3,f.yard)
     if(!lib._si_listen_history(p,path.length/6,q,age,trail))throw Error('No acoustic solution at tick '+f.tick)
+    if(chaseDistance!==undefined&&!cabin&&(f.entry.active||f.rig.active)&&
+       !lib._si_listen_motion(p,q,Math.hypot(...f.relative),chaseDistance))
+      throw Error('Invalid chase microphone at tick '+f.tick)
     const packet=copy()
     const n=f.network
     if(cabin&&n.active&&n.station&&n.acquired!==null&&f.habitat.radio&&!f.entry.blackout){

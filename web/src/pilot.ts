@@ -120,7 +120,7 @@ export interface Snapshot extends Rigid {
   entry:{active:boolean;heatWm2:number;skinK:number;incidenceDeg:number;trimDeg:number
     maxWm2:number;maxK:number;energyJm2:number;peakHeat:string|null;blackout:boolean
     canBank:boolean;bankDeg:number|null;bankDemandDeg:number;remaining:number;maxG:number}
-  rig:{fault:number;start:string|null;pilots:string|null;cover:RigNode|null;canopies:Chute[]}
+  rig:{active:boolean;fault:number;start:string|null;pilots:string|null;cover:RigNode|null;canopies:Chute[]}
   terrain:{surface:'land'|'ocean';nearShore:boolean;level:number;height:number}|null
   recovery:{available:boolean;approach:SeaWatch|null;best:SearchFix|null;plot:SearchPlot|null
     egress:{active:number;received:number}|null;ship:{up:V3;assigned:boolean};well:{start:string|null;depth:number;width:number;height:number;length:number;gate:number};tow:{fill:number}

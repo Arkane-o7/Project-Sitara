@@ -544,7 +544,8 @@ export class Cameras {
           const padX=side?Math.min(38,innerWidth*.033):0
           const left=side?106+padX:10, rightInset=side?230+padX:10
           const top=side?69:innerHeight<=665?163:178
-          const bottom=side?100:innerHeight<=665?296:338
+          // Leave two lines for a muted or accelerated sound caption.
+          const bottom=side?110:innerHeight<=665?296:338
           const height=Math.max(.16,1-(top+bottom)/innerHeight)*tangent
           const across=Math.max(.21,1-(left+rightInset)/innerWidth)*tangent*c.aspect
           const fit=(axis:T.Vector3,k:number)=>{

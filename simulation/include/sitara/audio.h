@@ -32,6 +32,9 @@ enum {
 // Outside the fitting room these fields are the onboard receiver's last
 // event, start time and carrier acquisition lead (seconds, zero if absent).
 enum { SI_S_LINK=SI_S_STATIONS, SI_S_LINK_TIME, SI_S_LINK_LEAD };
+// Exterior only, never a room or radio source. SI_S_FLOW is the local
+// pressure envelope and SI_S_FLOW_HIGH the broadband colour (both 0..1).
+enum { SI_S_FLOW=SI_S_STATIONS+3, SI_S_FLOW_HIGH };
 // Independent near-field receiver in the fictional fitting room. The three
 // inputs contain head xyz (m), gauge Pa, air mode (0 idle/1 fill/2 relief),
 // portable fan fraction, loose ring and faceplate transmission. Output
@@ -51,6 +54,9 @@ SI_EXPORT int si_listen_from(const double* input,int knots,double* output,double
 // The history buffer contains SI_VENT_WORDS unsigned words in doubles.
 SI_EXPORT int si_listen_history(const double* input,int knots,double* output,double vent_age,
                                 const double* history);
+// After si_listen_history, opt into a virtual microphone travelling
+// beside the capsule. Speed relative to the air in m/s, separation in m.
+SI_EXPORT int si_listen_motion(const double* input,double* output,double speed,double distance);
 // Scratch space in the standalone web listener. Native callers supply arrays.
 SI_EXPORT double* si_ear_buffer(void);
 SI_EXPORT double* si_ear_pose(void);

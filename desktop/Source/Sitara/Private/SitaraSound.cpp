@@ -181,6 +181,19 @@ void ASitaraMode::UpdateAudio(const FVector& Eye,const FVector& Pad) {
         UE_LOG(LogTemp,Error,TEXT("SITARA invalid receiver"));
         return;
     }
+    // Only the close follow camera shares the capsule's airspeed.
+    if (View==0 && !AtRadio && !AtDesk() && !bInCabin && !bShowRig && !bOnFoot &&
+        !Title && !Globe && !Study && !bSurvey && !bFollowingRescue &&
+        (State->GetObjectField(TEXT("entry"))->GetBoolField(TEXT("active")) ||
+         State->GetObjectField(TEXT("rig"))->GetBoolField(TEXT("active")))) {
+        const auto& Relative=State->GetArrayField(TEXT("relative"));
+        if (Relative.Num()!=3) return;
+        const FVector AirVelocity(Relative[0]->AsNumber(),Relative[1]->AsNumber(),Relative[2]->AsNumber());
+        if (!si_listen_motion(P,S,AirVelocity.Size(),Eye.Size()*.01)) {
+            UE_LOG(LogTemp,Error,TEXT("SITARA invalid chase microphone"));
+            return;
+        }
+    }
     // The ground desk remains data-only. A cabin receiver monitors the
     // pilot's link and delivered requests at the original event time.
     if (P[SI_E_CABIN] && State->GetObjectField(TEXT("habitat"))->GetBoolField(TEXT("radio")) &&
@@ -229,7 +242,8 @@ void ASitaraMode::UpdateAudio(const FVector& Eye,const FVector& Pad) {
         SoundCaption=FString::Printf(TEXT("Ignition seen    /    Sound in %.1f s"),S[SI_S_DELAY]-S[SI_S_MET]);
     } else if (S[SI_S_DELAY]>=0 && S[SI_S_MET]<S[SI_S_DELAY]+1.5) {
         SoundCaption=FString::Printf(TEXT("Ignition reaches microphone   +%.2f s"),S[SI_S_DELAY]);
-    } else if (S[SI_S_JET]>0.001) SoundCaption=TEXT("Engine rumble");
+    } else if (S[SI_S_FLOW]>.012) SoundCaption=TEXT("Air rushing past the chase microphone");
+    else if (S[SI_S_JET]>0.001) SoundCaption=TEXT("Engine rumble");
     else if (S[SI_S_VENT]>.015 && S[SI_S_MET]<0) SoundCaption=TEXT("Venting   /   Wind across the pad");
 }
 

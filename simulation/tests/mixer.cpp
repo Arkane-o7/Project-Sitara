@@ -92,6 +92,26 @@ int main(){
     pose[SI_S_TIME]=160;
     pose[SI_S_MET]=100;
     TEST(onset(hear())<0); // external vacuum
+    pose[SI_S_FLOW]=.48;
+    pose[SI_S_FLOW_HIGH]=1.;
+    levels[SI_BUS_MONO]=0;
+    const auto run=hear();
+    TEST(rms(run)>.015 && rms(run,1)>.015 && run==hear());
+    double difference=0.;
+    for(size_t i=0;i<run.size();i+=2) difference+=std::abs(run[i]-run[i+1]);
+    TEST(difference>1.);
+    pose[SI_S_FLOW_HIGH]=0.;
+    TEST(hear()!=run);
+    pose[SI_S_RATE]=10.;
+    TEST(onset(hear())<0);
+    pose[SI_S_RATE]=1.;
+    levels[SI_BUS_AIR]=0.;
+    TEST(onset(hear())<0);
+    levels[SI_BUS_AIR]=1.;
+    levels[SI_BUS_MONO]=1.;
+    const auto folded=hear();
+    for(size_t i=0;i<folded.size();i+=2) TEST(folded[i]==folded[i+1]);
+    pose[SI_S_FLOW]=0.;
     pose[SI_S_LINK]=2;
     pose[SI_S_LINK_TIME]=160.;
     levels[SI_BUS_RADIO]=1;

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Hear the local rush of air build in a close chase view during entry. Airflow follows the atmosphere and the capsule's speed. The Airborne control affects the moving microphone and F3 recordings. Sound captions leave room for the bank controls on short screens.
+
 - Compare where the capsule would touch down if you hold the requested bank or start leveling now. The pilot advances a copy through the turn, checks remaining heat capacity and estimates both outcomes without changing your flight.
 
 - [Steer atmospheric entry](documentation/entry-piloting.md) from Chase. Change the bank with keys, a stick or the on-screen controls. Follow measured lift orientation, heating, load and remaining heat budget. Rewind to try a different landing.

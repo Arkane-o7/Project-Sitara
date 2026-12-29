@@ -25,11 +25,17 @@ In the nominal exercise, bank 45° left at the start and look for **Outside 150 
 
 The original deorbit plan remains in Return and recovery. Its pre-burn prediction assumes lift up. The new estimate can move even during blackout because the pilot computes it locally. Radio contact and ship reports remain independent.
 
+## Listen during blackout
+
+Press **1** to return to normal speed as you approach 80 km. In Chase, air begins to rush past the virtual microphone. Use **X** to hear the cabin, then **X** again to follow the capsule. **F7 → Airborne** adjusts the exterior rush. During fast-forward and in a vacuum the exterior has no continuous sound from this effect. **F3** records the game mix and a clean view. Set **1** before recording to keep the sound running. The [pressure response](../research/acoustics.md#entry-chase-microphone) is a reconstruction. Its level does not represent a measured decibel value.
+
 ## Verify
 
 Run `python3 tools/quiet.py --check`, forecast space for captures and start the preview. In `web` use `node --experimental-strip-types test/entry-input.mjs` for the phase link, standard controller API, letter reassignment, letters off, replay, branch and save. This check drives the same WebAssembly pilot as the game. Only the input port is emulated.
 
 Use `test/entry-pilot.mjs` for live left and right bank, the force vector, closeout, pause, photo return and six instrument readings. Use `test/entry-frame.mjs` for 36 independent envelope projections through parachute opening and splashdown. Both use the same Node command. Set `BASE` for another server and `ART` for separate proof directories. The two tests project 48 samples on each of four capsule rings at the measured attitude. The constraint covers the hull in the default live view. Hot gas can extend beyond it. An intentional zoom can fill the screen.
+
+Run `node --experimental-strip-types test/entry-audio.mjs` to change between the moving exterior, fixed cameras, cabin, window and map at one tick. For a real-clock 1280×720 take run `ONLY=gl node --experimental-strip-types test/entry-record.mjs` and repeat with `ONLY=gpu` and a fresh `ART` directory. Both take FFmpeg and FFprobe on PATH. The check decodes the real-time stereo samples, checks for silence in accelerated time and measures packet gaps. System playback stays muted.
 
 ## Prediction checks
 

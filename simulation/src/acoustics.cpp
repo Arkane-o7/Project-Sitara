@@ -237,6 +237,30 @@ int si_listen_history(const double* p,int count,double* out,double ventAge,const
     receiver.solve(count,discharge);
     return 1;
 }
+int si_listen_motion(const double* p,double* out,double speed,double distance) {
+    if(!p || !out || !std::isfinite(speed) || speed<0. || !std::isfinite(distance) || distance<0. ||
+       !std::isfinite(p[SI_E_AIR]) || p[SI_E_AIR]<0. || out[SI_S_ROOM]) return 0;
+    out[SI_S_FLOW]=out[SI_S_FLOW_HIGH]=0.;
+    if(out[SI_S_CABIN] || out[SI_S_MET]<0. || out[SI_S_RESTRAINED] ||
+       !speed || distance>=160.) return 1;
+    const double altitude=height({p[SI_E_EYE],p[SI_E_EYE+1],p[SI_E_EYE+2]});
+    if(!std::isfinite(altitude)) return 0;
+    const auto air=sitara::atmosphere(altitude,p[SI_E_AIR]);
+    if(air.sound<=0. || air.rho<=0.) return 1;
+    // This is flow over a moving virtual microphone, not a signal
+    // propagated from the capsule through the bow shock. Its mount
+    // shares the vehicle's airspeed. Do not sonify camera cuts or pans.
+    const double pressure=.5*air.rho*speed*speed;
+    if(!std::isfinite(pressure)) return 0;
+    const double mach=speed/air.sound;
+    // Artistic compression and a reduced coefficient at high Mach.
+    // Fade through the continuum cutoff and out of close chase views.
+    const double near=1.-ramp(60.,160.,distance);
+    const double edge=1.-ramp(80000.,86000.,altitude);
+    out[SI_S_FLOW]=near*edge*std::sqrt(pressure/(pressure+11000.))*(1.-.25*ramp(2.,12.,mach));
+    out[SI_S_FLOW_HIGH]=ramp(.12,2.4,mach);
+    return 1;
+}
 int si_listen_room(const double* p,double* out) {
     using sitara::Vec3;
     if (!p || !out) return 0;

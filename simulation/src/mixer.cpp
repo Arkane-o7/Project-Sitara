@@ -200,6 +200,19 @@ struct si_synth {
             }
             return s;
         }
+        if (outside && !p[SI_S_CABIN] && p[SI_S_FLOW]>0.) {
+            // Pressure over the chase pickup. Keep the broad rumble
+            // coherent across ears, with less correlated fine turbulence.
+            // Fixed noise grids avoid phase jumps on a changing Mach number.
+            const double high=p[SI_S_FLOW_HIGH];
+            const double gain=outside*p[SI_S_FLOW]*(1.+.18*noise(t,6.4,seed+201)+.11*noise(t,28.,seed+202));
+            const double low=.207*noise(t,142.,seed+203)+.141*noise(t,374.,seed+204);
+            const double rush=(.048+.077*high)*noise(t,1380.,seed+205);
+            s.centre(gain*(low+rush));
+            const double fine=.019+.049*high;
+            s.l+=gain*(.057*noise(t,603.,seed+206)+fine*noise(t,5770.,seed+207));
+            s.r+=gain*(.057*noise(t,591.,seed+208)+fine*noise(t,5720.,seed+209));
+        }
         if (outside && p[SI_S_VENT]>0) {
             const double v=t-p[SI_S_VENT_DELAY];
             const double shut=age<0 || p[SI_S_RESTRAINED]>.5?1.:1.-gate((age-p[SI_S_VENT_DELAY])*6.);

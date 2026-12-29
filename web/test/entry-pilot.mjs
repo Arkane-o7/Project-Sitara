@@ -61,11 +61,12 @@ try{
         assert.deepEqual(layout,[],tag+' '+name+' '+layout)
         const projection=await page.evaluate(()=>{
           const rect=id=>document.getElementById(id).getBoundingClientRect()
-          return {frame:JSON.parse(window.render_game_to_text()),a:rect('instruments'),b:rect('procedure')}
+          return {frame:JSON.parse(window.render_game_to_text()),a:rect('instruments'),b:rect('procedure'),caption:rect('caption')}
         })
         const [x0,x1,y0,y1]=envelope(projection.frame,width,height)
-        const {a,b}=projection
+        const {a,b,caption}=projection
         const clearance=width<height?[x0,width-x1,y0-a.bottom,b.top-y1]:[x0-a.right,b.left-x1,y0,height-y1]
+        if(caption.width)clearance.push(Math.max(caption.left-x1,x0-caption.right,caption.top-y1,y0-caption.bottom))
         assert.ok(Math.min(...clearance)>=4,tag+' '+name+' envelope '+clearance)
         const p=projection.frame.landing
         assert.ok(p&&p.hold,'Missing estimate for holding the current bank')

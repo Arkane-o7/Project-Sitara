@@ -128,6 +128,41 @@ int main(){
     TEST(!si_listen(in,SI_E_KNOTS+1,pose));
     in[SI_E_TIME]=std::numeric_limits<double>::quiet_NaN();
     TEST(!si_listen(in,5,pose));
+    // A local pressure pickup moves with an entry chase camera. A fixed
+    // camera hearing the same snapshot must have no such signal.
+    double chase[SI_EAR_INPUT]{};
+    chase[SI_E_TIME]=254000.;chase[SI_E_MET]=81000.;
+    chase[SI_E_RATE]=chase[SI_E_AIR]=1.;
+    chase[SI_E_RIGHT]=1.;
+    auto moving=[&](double up,double speed,double range=10.) {
+        chase[SI_E_EYE+2]=up;
+        TEST(si_listen(chase,0,pose));
+        TEST(!pose[SI_S_FLOW] && !pose[SI_S_FLOW_HIGH]);
+        TEST(si_listen_motion(chase,pose,speed,range));
+        return pose[SI_S_FLOW];
+    };
+    TEST(moving(400000.,7700.)==0.);
+    TEST(moving(86000.,7700.)==0.);
+    const double edge=moving(85000.,7700.),hot=moving(81800.,7700.);
+    TEST(edge>0. && edge<hot && hot<.2 && pose[SI_S_FLOW_HIGH]>.99);
+    const double deep=moving(61000.,7600.);
+    TEST(deep>hot && deep<1.);
+    TEST(moving(61000.,7600.,90.)<deep && moving(61000.,7600.,1000.)==0.);
+    TEST(moving(4000.,0.)==0.);
+    const double slow=moving(4000.,10.);
+    TEST(slow>0. && slow<hot && pose[SI_S_FLOW_HIGH]<.01);
+    TEST(moving(4000.,40.)>slow);
+    chase[SI_E_AIR]=.5;
+    TEST(moving(4000.,10.)<slow);
+    chase[SI_E_AIR]=0.;
+    TEST(moving(4000.,100.)==0.);
+    chase[SI_E_AIR]=1.;
+    chase[SI_E_CABIN]=2.;
+    TEST(moving(4000.,600.)==0.);
+    TEST(!si_listen_motion(chase,pose,-1.,0.));
+    TEST(!si_listen_motion(chase,pose,20.,std::numeric_limits<double>::infinity()));
+    TEST(!si_listen_motion(nullptr,pose,20.,0.));
+    TEST(!si_listen_motion(chase,nullptr,20.,0.));
     // Room coordinates are local to the fitting rig. One metre to the right,
     // 2 m to the left, then 3 m above the eye. Same pressure on each suit.
     double room[SI_ROOM_INPUT]{};

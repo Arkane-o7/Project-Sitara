@@ -1,6 +1,6 @@
 # Known issues and untested targets
 
-[Entry practice](documentation/entry-piloting.md) forecasts two idealized outcomes using nominal deployment. Estimates can shift at controller handoff, and the two-second refresh can lag a rapid roll. A shield failure or uncertain control can leave both points unavailable. The night interface starts almost black before heating builds up. The aim30 Low F3 recording decoded to silence in the outside view. Investigate local airflow and camera placement before accepting entry sound. Only emulated devices in headless Chrome were checked. Physical devices and Unreal parity remain open.
+[Entry practice](documentation/entry-piloting.md) forecasts two idealized outcomes using nominal deployment. Estimates can shift at controller handoff, and the two-second refresh can lag a rapid roll. A shield failure or uncertain control can leave both points unavailable. The night interface starts almost black before heating builds up. The silent exterior recording in aim30 was fixed and decoded on both graphics paths. The chase signal is an estimate. Listener comfort and the optional offline entry mix still need separate review. Only emulated devices in headless Chrome were checked. Physical devices and Unreal parity remain open.
 
 The [development service jets](documentation/service-light.md) use estimated light, socket grouping and idealized torque axes. Short pulses can pass between frames. Capsule-only jet visuals, vacuum colour calibration and the UE picture remain open.
 

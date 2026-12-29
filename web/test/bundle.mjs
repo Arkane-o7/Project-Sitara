@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs'
 import {join,resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {isDeepStrictEqual} from 'node:util'
+import {speaker} from '../src/speaker.mjs'
 import {client} from '../src/wasm-client.mjs'
 
 const [root,executable,model]=process.argv.slice(2)
@@ -67,13 +68,25 @@ await check('Pilot',async()=>{
     return model.slice(0,12)+' native and Wasm agree through the hold, events and restore'
   }finally{core.close()}
 })
+let movingEar
 await check('Effects',async()=>{
   const lib=await open('effects.mjs')
-  functions(lib,['_si_plume_input_size','_si_listen_history','_si_listen_room','_si_ear_vent','_si_plume_new','_si_plume_sun','_si_plume_free',
+  functions(lib,['_si_plume_input_size','_si_listen_history','_si_listen_motion','_si_listen_room','_si_ear_vent','_si_plume_new','_si_plume_sun','_si_plume_free',
     '_si_ocean_render','_si_hall_count','_si_hall_lights','_si_hall_cover','_si_hall_fade',
     '_si_hall_stride','_si_pad_fill',
     ...['new','free','draw','stride','vertices','indices','count','capacity',
         'index_capacity','gas','skin'].map(name=>'_si_entry_light_'+name)])
+  // A mixer from a previous package also advertises 44 fields. Run the
+  // paired receiver and synth to catch a stale, silent chase channel.
+  const receiver=lib._si_ear_buffer(),pose=lib._si_ear_pose()
+  const ear=new Float64Array(lib.HEAPF64.buffer,receiver,18)
+  ear.set([254000,1,81000,57,1,1,0,0,60000,1,0,0,0,0,0,0,0,0])
+  requireThat(lib._si_listen_history(receiver,0,pose,0,0)&&lib._si_listen_motion(receiver,pose,6700,12),
+    'Missing exterior flow receiver')
+  movingEar=new Float64Array(54)
+  movingEar.set(lib.HEAPF64.subarray(pose/8,pose/8+44))
+  movingEar[44]=movingEar[45]=1
+  requireThat(movingEar[32]>.3&&movingEar[32]<.7,'Invalid chase flow envelope')
   requireThat(lib._si_entry_light_stride()===10,'Incompatible entry vertex layout')
   requireThat(lib._si_plume_input_size()===1579,'Update the service jet and vent trail layout')
   const plume=lib._si_plume_new()
@@ -98,7 +111,7 @@ await check('Effects',async()=>{
     requireThat(index>0 && values.length===lib._si_hall_count(low)*10 &&
       values.every((x,i)=>Number.isFinite(x)&&(i%10!==6||x>0)),'Invalid beam table')
   }
-  return '1526 inputs, receiver, sea, entry, pad, sunrise, nine High and four Low beam sources'
+  return '1579 inputs, moving receiver, sea, entry, pad, sunrise, nine High and four Low beam sources'
 })
 await check('Section',async()=>{
   const section=await open('section.mjs')
@@ -110,9 +123,14 @@ await check('Mixer',()=>{
   const names=new Set(WebAssembly.Module.exports(wasm).map(i=>i.name))
   for(const name of ['si_synth_fields','si_synth_new','si_synth_free','si_synth_buffer','si_synth_output','si_synth_pose','si_synth_render'])
     requireThat(names.has(name),'Missing mixer export '+name)
-  const mixer=new WebAssembly.Instance(wasm).exports
-  mixer._initialize()
-  requireThat(mixer.si_synth_fields()===44,'Unsupported mixer pose size')
-  return 'seven mixer entry points and 44 pose fields present'
+  const voice=speaker(wasm)
+  try{
+    requireThat(movingEar&&voice.set(movingEar,true),'Invalid moving receiver packet')
+    const pcm=voice.read(1024,48000)
+    requireThat(pcm.every(Number.isFinite)&&pcm.some(n=>Math.abs(n)>.005),'Chase audio missing from mixer')
+    movingEar[45]=0
+    requireThat(voice.set(movingEar,true)&&voice.read(1024,48000).every(n=>n===0),'Air mute failed')
+  }finally{voice.close()}
+  return 'seven entry points, 44 pose fields, audible moving air and clean mute'
 })
 if(errors)process.exitCode=1

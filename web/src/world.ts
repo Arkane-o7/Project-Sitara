@@ -502,8 +502,9 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     if(!room)eye.sub(ground)
     axis.set(1,0,0).applyQuaternion(camera.quaternion)
     const cabin=crewRadio||isCabin(cameras.mode)
+    const follow=cameras.mode==='chase'||cameras.mode==='director'
     const params=model.effects.listen(f,[eye.x,-eye.z,eye.y],[axis.x,-axis.z,axis.y],
-      cabin?(f.access.sealed?2:1):0,rate,room)
+      cabin?(f.access.sealed?2:1):0,rate,room,follow?camera.position.length():undefined)
     if(!room&&!cabin&&f.sea.water&&camera.position.lengthSq()<1e8){
       const height=f.sea.water.clearance+camera.position.dot(new Frame(f).up)
       params[breeze]=Math.max(params[breeze],seaAmbience(f,height,camera.position.length()))
