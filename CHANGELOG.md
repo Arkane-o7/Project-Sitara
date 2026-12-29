@@ -2,7 +2,18 @@
 
 ## Unreleased
 
+- Preserved room and sea microphones across edits and checked three independent movies, including the transition from the suit room to the road. [Review](documentation/director.md#cut-from-the-suit-room-to-the-road).
+
 - Film the pressure check, van, lift and boarding on one recording. Follow the crew with editable lenses, reconstructed fan and airflow audio, and smoother motion on export. [Review](documentation/director.md#film-the-departure-exercise).
+- [Web-14c Horizon](documentation/mission-light.md#web-14c-horizon) carries the sea wind, delayed splash and sheltered well through play, Director and the movie mix. A new check compares the decoded impact with the recorded contact and the six WAV tracks.
+
+- Combine the full rehearsal Director and flight import with the seven Horizon bookmarks on Web-14b.
+
+- [Web-14 Horizon](documentation/mission-light.md#web-14-horizon) adds seven cinematic phase links, the pad lamp shafts, wet exhaust reflections and continuous water coverage at parachute altitude. Retains Web-13's movie export and the playable approach through the hatch.
+
+- Carry reflections and re-entry light onto the spacecraft, scatter spray at the actual impact, reflect the six inflation volumes and retain a wet deck after recovery. [Evidence](documentation/mission-light.md#return-and-retrieval).
+
+- Light the orbital stack from the sunlit portion of Earth and resolve shadows across cloud banks on both browser renderers. [Measurements](documentation/mission-light.md).
 
 - Jump from ignition to orbit, look through the starboard window, follow re-entry and recovery or open a saved flight in Director. Return to unfinished takes without losing their edit history. [Review](documentation/director.md#film-the-full-rehearsal).
 

@@ -1,5 +1,7 @@
 // Operate the boat through the ordinary recovery UI. No injected positions.
 import {openBrowser} from './browser.mjs'
+import {execFileSync} from 'node:child_process'
+import {checkQuiet,recorder} from './motion-capture.mjs'
 import check from 'node:assert/strict'
 import {mkdir,writeFile} from 'node:fs/promises'
 const base=process.env.BASE??'http://127.0.0.1:4173'
@@ -31,6 +33,9 @@ try{
       return JSON.parse(window.render_game_to_text())
     },ms)
     const panel=page.locator('#returnPanel')
+    const reel=process.argv.includes('--movie')&&tag==='gpu'?recorder(page,out+'/Sitara-Recovery'):null
+    let recorded=0
+    const spans=new Map([[249539,94],[276204,80],[282582,66],[283450,92],[283650,94]])
     const use=async i=>{
       const {state:s}=await frame()
       check.ok(s.returnDesk.options[i]?.enabled,JSON.stringify([s.tick,i,s.returnDesk.options]))
@@ -53,7 +58,27 @@ try{
       let last=245999
       const views=[]
       for(const target of ticks) {
-        await frame((target-last)*50)
+        const frames=reel?spans.get(target)??0:0
+        check.ok(target-last>=frames)
+        await frame((target-last-frames)*50)
+        if(frames&&reel){
+          // Use the same live commands. Capture the final approach to
+          // each mark before operating any controls at the mark.
+          if(await panel.isVisible())await key('n')
+          await key('u')
+          await frame()
+          check.equal(await page.locator('#hud').isVisible(),false)
+          for(let n=0;n<frames;n++){
+            if(n%20===0)checkQuiet()
+            const view=await frame(50)
+            check.equal(Number(view.state.tick),target-frames+n+1)
+            check.deepEqual(view.resolution,[1280,720])
+            await reel.frame()
+            recorded++
+          }
+          await key('u')
+          await frame()
+        }
         if(orders.has(target)) {
           if(!await panel.isVisible())await key('n')
           for(const i of orders.get(target))await use(i)
@@ -108,6 +133,18 @@ try{
         }
         check.deepEqual(errors,[])
         await shot(target)
+        if(!touch&&(target===277258||target===281922)){
+          // An exposed basin should lose the turquoise water even if a
+          // sub-millimetre film remains in the C++ well. Sample the same
+          // left-hand patch as the water drains, away from the platform.
+          const rgb=execFileSync('magick',[out+'/'+tag+'-'+target+'.png','-resize','640x360!',
+            '-crop','80x30+88+170','+repage','-depth','8','rgb:-'])
+          check.equal(rgb.length,7200)
+          let delta=0
+          for(let i=0;i<rgb.length;i+=3)delta+=rgb[i+1]-rgb[i]
+          if(target===277258)check.ok(delta/2400>26,'Flooded well lost its water')
+          else check.ok(s.recovery.well.depth<.001&&delta/2400<20,'Water stretched over an exposed floor')
+        }
         if(!touch&&(target===246479||target===246590)) {
           await key('u')
           const angles=target===246479?[['idle-bow',445]]:[['broadside',166],['bow',480]]
@@ -142,6 +179,7 @@ try{
       await writeFile(out+'/'+tag+'.json',JSON.stringify(views))
       console.log(tag,ticks.length,'shots and',views.at(-1).state.sequence,'commands through recovery')
     }catch(e){await shot('failure');console.log('Failed',tag,errors);throw e}
-    finally{await page.close()}
+    finally{await reel?.close();await page.close()}
+    await reel?.publish(recorded)
   }
 }finally{await browser.close()}

@@ -63,6 +63,7 @@ function returnMotion(p:Snapshot,a:Snapshot,b:Snapshot,u:number){
   const h=a.sea.water,j=b.sea.water
   if(h&&j)p.sea={...a.sea,water:{...h,origin:vector(h.origin,j.origin,u),phase:blend(h.phase,j.phase,u),
     clearance:blend(h.clearance,j.clearance,u),level:blend(h.level,j.level,u),
+    gradient:vector(h.gradient,j.gradient,u),elapsed:blend(h.elapsed,j.elapsed,u),
     floats:h.floats?.map((v,i)=>{
       const w=j.floats?.[i]
       return w&&v.index===w.index?{...v,centre:vector(v.centre,w.centre,u),radius:blend(v.radius,w.radius,u),

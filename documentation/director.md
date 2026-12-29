@@ -220,3 +220,32 @@ The ignored proof paths below are under artifacts/verify in the crew checkout.
 - film98-n and film98-w. 100 native tests and 96 Wasm tests passed. The changed receiver and mixer tests were rebuilt on both paths. This run used the prepared trees. It does not verify an Unreal rebuild.
 - film99 through film101. Held van positions were failing at fractional times. Interpolate compatible rig positions, shortest-path rotations, arm, covers, solar wings, chutes, waterline and recovery poses between solved snapshots. The sea reference normal is fixed. Check changing clearance and level instead of demanding a moving origin. Verified 11 intermediate samples, preserved source snapshots, five event boundaries and eight export rates. The within-tick presentation is an estimate. Original controls, telemetry and events remain unchanged.
 - film104 through film106. The test found that the follow camera still used the vehicle focus plane in the van. Now take distance from the actual room or shuttle mount. Verified the 10.4 m follow distance, passenger and gauge ranges, reloaded keys, matched saved and restored optics and the independent focus and exposure sweep on both backends. Offline moving-picture inspection across the room transition, mobility and physical hardware checks remain open.
+
+## Cut from the suit room to the road
+
+In the crew exercise select **Scenes → Ready to leave**. Use **Export** with In 2100, Out 2220, 960 × 540 and 24 fps. Pick WebM. The seat profile opens the six-second shot. The wide room replaces it on frame 12 and the van on frame 120. The gauge belongs to the earlier pressure sequence. Camera audio follows the change of location. The van currently has exterior ambience but no separate powertrain model. Neither the room layout nor these sound levels are measured flight data.
+
+### Integrated checks on 29 December
+
+Combined the 44-field room mix with the [return camera](mission-light.md) and the revised hull, deck, sky and sea lighting. The exterior listener uses the sea state near the surface. Room and cabin listeners stay isolated. The offline renderer interpolates wave gradient and elapsed time only between compatible records. Picture revision 8 and sound revision 2 isolate older export caches.
+
+Tested the following three player exports with WebGL 2 Low. For each, a separate browser decoded to completion with zero reported dropped frames. It sought to both sides of every cut and to the cut itself. The FFmpeg check compared each decoded frame against the numbered PNG export and the sound against the 48 kHz WAV mix. Maximum presentation timestamp error was 33.4 µs or less. The largest absolute measured audio offset across all one-second windows was two samples.
+
+| Run | Frames | Cut frames, zero-based | Samples per channel | Peak RGB mean absolute error on 0–255 scale |
+| --- | ---: | --- | ---: | ---: |
+| film109 departure | 144 | 12, 120 | 288,000 | 3.03 |
+| film110 splashdown | 168 | 144 | 336,000 | 3.11 |
+| film111 launch | 140 | 123 | 280,000 | 3.39 |
+
+Reviewed the decoded pictures at the switches and through contact. The room cut clears the suit station. The van reads against the road, although its surroundings remain dark. The parachutes clear before the low sea view. The launch tracking cut keeps both jets visible. The 100 ms RMS window with the strongest water sound begins 500 ms after contact. It measures the mix envelope, not the first wave arrival. Under film112, all six PCM tracks from each of four short room tests matched byte for byte between graphics backends.
+
+To repeat from the project root use a fresh output folder per run. Replace both uses of `--departure` with `--splashdown` for recovery, or omit the flag for launch. Run muted and check the storage budget before each movie.
+
+```sh
+export BASE=http://127.0.0.1:4185 ONLY=gl ART=../artifacts/verify/another-departure
+(cd web && node --experimental-strip-types test/film-movie.mjs --departure)
+python3 tools/check_film_movie.py --departure "web/$ART" "$ONLY"
+(cd web && node --experimental-strip-types test/film-watch.mjs)
+```
+
+Local proof under `.local/crew-loop/artifacts/verify` includes the numbered directories above, corresponding logs, film109-decoded.jpg, film110-111-decoded.jpg, all three watch reports and independent watch stills. These are short synchronized checks. Long encodes, hardware outside this Mac and optical realism remain separate tests.

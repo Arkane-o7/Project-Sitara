@@ -123,8 +123,8 @@ export interface Snapshot extends Rigid {
   recovery:{available:boolean;approach:SeaWatch|null;best:SearchFix|null;plot:SearchPlot|null
     egress:{active:number;received:number}|null;ship:{up:V3;assigned:boolean};well:{start:string|null;depth:number;width:number;height:number;length:number;gate:number};tow:{fill:number}
     boat:{order:string;ready:boolean;motion:{up:V3;heading:V3;speed:number;surge:number;trimDeg:number;heave:number}|null};view:RecoveryView|null}|null
-  sea:{touch:string|null;solved:boolean;swell:number;strike:{world:number;normal:number}|null
-    water:{origin:V3;phase:number;clearance:number;level:number
+  sea:{touch:string|null;solved:boolean;swell:number;strike:{world:number;normal:number;latitude:number;longitude:number;level:number}|null
+    water:{origin:V3;phase:number;clearance:number;level:number;gradient:V3;elapsed:number
       floats?:{centre:V3;radius:number;fill:number;stuck:boolean;index:number}[]}|null}
   returnDesk:ReturnDesk|null
   escape?:{

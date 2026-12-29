@@ -1,6 +1,10 @@
+import {breeze,seaAmbience} from './acoustics'
+import {deckLight} from './deck-light'
 import {contactLight} from './contact-light'
 import {armLight} from './arm-light'
 import {bounce} from './bounce'
+import {cloudSampler,discLight} from './earthshine'
+import {hullLight} from './hull-light'
 import * as T from 'three/webgpu'
 import {fog,positionView,renderGroup,uniform} from 'three/tsl'
 import {transferRig} from './transport'
@@ -35,6 +39,10 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   // A22: L2A TCI values encode reflectance up to 0.25, without sRGB decoding.
   detail.colorSpace=regional.colorSpace=T.NoColorSpace
   const sky=createSky(low,earth,detail,regional,night)
+  const coverage=cloudSampler(earth.air.image as HTMLImageElement)
+  let indirect=options.get('indirect')!=='0'
+  let reflected:ReturnType<typeof discLight>|null=null
+  const zenith=new T.Color(.029,.044,.068),nadir=new T.Color()
   const cameras=new Cameras(canvas)
   const {map,camera}=cameras
   const bloom=options.get('bloom')!=='0'
@@ -124,7 +132,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const cabin=installCabin(m,low)
     const [effects,rescue]=await Promise.all([exhaust(m,low,earth.air),recoveryAssets(low)])
     near.add(rescue.scene,effects.bay.group)
-    near.add(m.ship,landscape,effects.light,...effects.ducts,effects.bounce,effects.wake,effects.plume,effects.fabric.group,effects.water.mesh,...effects.lights)
+    near.add(m.ship,landscape,effects.light,...effects.ducts,effects.bounce,effects.wake,effects.plume,effects.fabric.group,effects.water.mesh,effects.water.impact,...effects.lights)
     const wings=wingRig(m.objects.get('SM')!)
     const grids=gridRig(m.objects.get('ES')!)
     const [bottom,top]=m.parts.get('FLP.Wires')!.bounds_enu.map(local)
@@ -132,10 +140,10 @@ export async function openWorld(canvas:HTMLCanvasElement) {
                     inverse:new T.Quaternion(),mesh:m.objects.get('FLP.Wires')!}
     const standard=workStandards(m.pad,m.objects.get('FLP.Light')!,m.parts.get('FLP.Light')!,low)
     const arm=armLight(m,rescue.parts,site.grain,low,options.get('indirect')!=='0')
-    return {effects,rescue,m,cabin,arm,apron,blueprint,site,wings,grids,wireSpan,standard,
-            towerLight:towerLight(m.objects.get('LPS')!),
+    return {effects,rescue,m,cabin,arm,hull:hullLight(m,site.grain),apron,blueprint,site,wings,grids,wireSpan,standard,
+            towerLight:towerLight(m.objects.get('LPS')!,low),
             fitting:fittingRoom(rescue.parts,low),transport:transferRig(m.pad,rescue.parts,low),
-            car:liftLighting(m.objects.get('LIFT')!),
+            deck:deckLight(rescue.parts,site.grain),car:liftLighting(m.objects.get('LIFT')!),
             motion:groundMotion(m),clear:remoteTest(m.objects)}
   })
   let model:Awaited<typeof ready>|undefined
@@ -143,6 +151,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   function set(mode:CameraName){cameras.mode=mode;cameras.reset()}
   function draw(f:Snapshot,home:boolean,elapsed:number,inspect=false,directed=false) {
     const frame=new Frame(f)
+    reflected=null
     const global=home || cameras.mode==='map'
     // Three's V grows northward. Compensate eastward surface
     // displacement in longitude using the site latitude.
@@ -202,6 +211,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
       object.visible=part.landed===null&&camera.position.distanceToSquared(object.position)<=1e9
     }
     model.rescue.update(frame,cameras.mode==='seat'?f.crew:0)
+    model.deck(f,indirect)
     model.wings.apply(f.habitat)
     model.grids.apply(f.escape)
     model.cabin.update(f,cameras.mode)
@@ -302,7 +312,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     sun.shadow.normalBias=yardShadow?(low?.29:.095):(low?.11:.04)
     sun.shadow.bias=yardShadow?(low?-.00125:-.00042):(low?-.00042:-.00016)
     model.standard(localSun.y,mobileRange)
-    model.towerLight(camera,localSun.y,padDistance)
+    model.towerLight(camera,localSun.y,padDistance,beta)
     if(sun.shadow.camera.right!==extent){
       Object.assign(sun.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,far:yardShadow?410:168})
       sun.shadow.camera.updateProjectionMatrix()
@@ -343,6 +353,20 @@ export async function openWorld(canvas:HTMLCanvasElement) {
         f.phase==='pad'?.095:.29,inside)
       ambient.intensity*=.88
     }
+    // Replace the pad's warm ground response as air thins. Use the
+    // vehicle's zenith, not the camera direction. A long lens at the
+    // pad and an orbital window remain in their own lighting regimes.
+    if(exterior&&!distantSite&&f.altitude>14000){
+      const a=T.MathUtils.smoothstep(f.altitude,14000,95000)
+      reflected=discLight(f,coverage,earth.drift.value.x,earth.drift.value.y)
+      const gain=indirect ? .82 : 0
+      nadir.setRGB(.021+gain*reflected.r,.029+gain*reflected.g,.046+gain*reflected.b)
+      ambient.position.lerp(subjectUp,a).normalize()
+      ambient.color.multiplyScalar(ambient.intensity).lerp(zenith,a)
+      ambient.groundColor.multiplyScalar(ambient.intensity).lerp(nadir,a)
+      ambient.intensity=1
+    }
+    model.hull(frame,reflected,daylight)
     horizon.value.set(0x334767).lerp(new T.Color(0x9bc3e2),daylight)
     // Match the integrated sky across the near mesh. At 2.4 km the
     // A15 green-band extinction is ~0.043, i.e. (0.000087 * 2400)^2.
@@ -352,6 +376,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     coastal.value=(.000060+.000095*daylight)*Math.exp(-Math.max(height,0)/980)
     dry.value=.000087*Math.exp(-Math.max(height,0)/2200)
     effects.update(frame,camera,exterior)
+    model.apron.illuminate(effects.ducts,frame.ground,frame.rail)
     effects.entry.update(frame,camera)
     effects.fabric.update(frame,camera,canvas.height)
     effects.water.update(frame,camera,shotAt?.subject==='boat')
@@ -399,8 +424,13 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     if(!room)eye.sub(ground)
     axis.set(1,0,0).applyQuaternion(camera.quaternion)
     const cabin=crewRadio||['seat','left','right'].includes(cameras.mode)
-    return model.effects.listen(f,[eye.x,-eye.z,eye.y],[axis.x,-axis.z,axis.y],
+    const params=model.effects.listen(f,[eye.x,-eye.z,eye.y],[axis.x,-axis.z,axis.y],
       cabin?(f.access.sealed?2:1):0,rate,room)
+    if(!room&&!cabin&&f.sea.water&&camera.position.lengthSq()<1e8){
+      const height=f.sea.water.clearance+camera.position.dot(new Frame(f).up)
+      params[breeze]=Math.max(params[breeze],seaAmbience(f,height,camera.position.length()))
+    }
+    return params
   }
   function microphone(f:Snapshot,rate:number,source:'camera'|'range'|'cabin',offline=false){
     if(!model)return
@@ -434,8 +464,8 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     wet:(n:number|null)=>model?.apron.set(n),
     fades:(a:boolean,b:boolean)=>model?.site.fades(a,b),
     setWorkLights:(v:boolean)=>model?.arm.power(v),
-    setIndirect:(v:boolean)=>model?.arm.set(v),
-    lighting:()=>({...model?.arm.report(),...model?.apron.report(),bloom:film,exposure,
+    setIndirect:(v:boolean)=>{indirect=v;model?.arm.set(v)},
+    lighting:()=>({...model?.arm.report(),...model?.apron.report(),bloom:film,exposure,reflected,
       fixtures:lamps.map(l=>[...l.position.toArray(),l.visible?l.intensity:0,l.distance,l.color.getHex()]),
       hemisphere:ambient.intensity,sky:near.environmentIntensity,flood:flood.intensity}),
     entryLight:()=>model?.effects.entry.report(),

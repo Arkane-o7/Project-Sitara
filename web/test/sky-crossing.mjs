@@ -47,7 +47,13 @@ try{
         let energy=0,white=0
         for(const value of a){energy+=value;if(value>=245)white++}
         const average=energy/a.length,highlights=white/a.length
-        metrics.push({average,highlights})
+        // Average three-pixel green contrast in the same off-vehicle crop.
+        // Smooth banks and unresolved noise fail at opposite ends.
+        let edges=0
+        for(let i=10;i<a.length;i+=3)if(i%(1180*3)>=9)edges+=Math.abs(a[i]-a[i-9])
+        const contrast=edges/((1180-3)*230)
+        metrics.push({average,highlights,contrast})
+        assert.ok(contrast>5&&contrast<12,'Sunlit cloud texture at flight distance')
         assert.ok(average>125&&average<205&&highlights<.08,'Cloud exposure or highlight loss')
       }
       if(t===2200){

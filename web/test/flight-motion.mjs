@@ -77,6 +77,7 @@ try{
     await p.evaluate(()=>window.sitaraPan(0))
     await shot('cloud',2070,60)
     await shot('separation',4560,80)
+    if(process.argv.includes('--full'))await shot('earth',29950,100)
     await shot('window',124000,60)
     for(const [start,name,t,n] of [[2,'entry',5093099,80],[5,'splash',245944,110]]){
       await open()
@@ -85,7 +86,9 @@ try{
       if(await p.locator('#returnPanel').isVisible())await key('n')
       await key('u')
       await advance()
+      if(start===5&&process.argv.includes('--full'))await shot('mains',242900,74)
       await shot(name,t,n)
+      if(start===5&&process.argv.includes('--full'))await shot('afloat',t+n,90)
     }
     await writeFile(out+'/'+tag+'.json',JSON.stringify(log))
   }finally{await clip?.close()}

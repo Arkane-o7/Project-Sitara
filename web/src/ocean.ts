@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu'
-import {Fn,abs,attribute,dot,exp,length,max,min,mix,normalize,pow,reflect,screenCoordinate,sin,
+import {impactFan} from './impact'
+import {Fn,If,abs,attribute,dot,exp,float,length,max,min,mix,normalize,pow,reflect,sin,
   smoothstep,step,texture,uniform,vec2,vec3} from 'three/tsl'
 import type {Frame} from './coordinates'
 
@@ -17,31 +18,46 @@ export interface OceanLibrary {
   _si_ocean_parameters:(s:number)=>number
 }
 
-// Local ENU. Match Ocean.ush in the desktop game, including the signed
-// gradient, slope variance and Fresnel reflection of the horizon.
+// Local ENU. Share the signed gradient and Fresnel base with Ocean.ush.
+// Near-field reflections, foam breakup and spray below are browser additions.
 function lighting(field:T.Texture) {
   field.colorSpace=T.NoColorSpace
   field.wrapS=field.wrapT=T.RepeatWrapping
   field.flipY=false
   const [eye,sun,first,last,breaker,hullAt,craft,boatAxis,sill,bay]=Array.from({length:10},()=>uniform(new T.Vector3()))
-  const material=new T.MeshBasicNodeMaterial({side:T.DoubleSide,fog:false})
+  const floats=Array.from({length:6},()=>uniform(new T.Vector4()))
+  const impact=uniform(new T.Vector3())
+  const seaOffset=uniform(new T.Vector2())
+  const material=new T.MeshBasicNodeMaterial({side:T.DoubleSide,fog:false,
+    transparent:true,forceSinglePass:true,depthWrite:true})
   const p=attribute<'vec3'>('seaCoord','vec3')
   const altitude=eye.z.sub(p.z).sub(dot(p.xy,p.xy).div(12756273))
   const vanish=smoothstep(1100,2610,altitude)
   const fade=smoothstep(1400,8300,length(eye.sub(p)))
   const blend=mix(1,vanish.oneMinus().mul(fade.oneMinus()),smoothstep(150,800,altitude))
-  const grain=dot(screenCoordinate.xy.floor(),vec2(.06711056,.00583715)).fract().mul(52.982).fract()
+
   const dock=sill.xy.sub(p.xy)
   const inside=step(0,sill.z).mul(step(abs(dock.x),bay.x.add(.14)))
     .mul(step(-.06,dock.y)).mul(step(dock.y,bay.y.add(.23)))
-  const dry=inside.mul(step(sill.z,0))
-  material.maskNode=blend.greaterThan(grain.add(.00001).add(dry))
+  const dry=inside.mul(smoothstep(.002,.032,sill.z).oneMinus())
+  // At parachute altitude the old screen-door mask left a fixed
+  // stipple on the ocean. Composite the continuous coverage against
+  // the curved planet instead. Keep full depth at the capsule.
+  const coverage=blend.mul(dry.oneMinus())
+  material.maskNode=coverage.greaterThan(.00001)
+  material.opacityNode=coverage
   material.colorNode=Fn(()=>{
     const slope=attribute<'vec3'>('slope','vec3')
     const v=normalize(eye.sub(p)).toVar(),range=length(eye.sub(p)).toVar()
     const waves=texture(field,p.xy.div(48).add(first.xy)).rgb.sub(.5).toVar()
     const chop=texture(field,p.xy.div(11).add(vec2(first.z,last.x))).rgb.sub(.5).toVar()
     const fine=texture(field,p.xy.div(2.3).add(last.yz)).rgb.sub(.5).toVar()
+    // Broader bands of short-wave roughness remain visible when the
+    // capillary map filters down to its mean from the parachute camera.
+    const st=p.xy.add(seaOffset)
+    const drift=texture(field,st.div(vec2(3280,1760))).rgb.sub(.5)
+    const slick=texture(field,st.div(vec2(626,369)).add(drift.xy.mul(.14))).rgb.sub(.5)
+    const gust=drift.z.mul(.59).add(slick.z.mul(.41))
     const shelter=inside.mul(smoothstep(0,6.2,dock.y))
     const strength=breaker.x.mul(max(slope.z.clamp(0,1),shelter.mul(.23)))
     const gradients=slope.xy.add(waves.xy.mul(.52).add(chop.xy.mul(.39)).add(fine.xy.mul(.31)).mul(strength)).toVar()
@@ -49,9 +65,10 @@ function lighting(field:T.Texture) {
     const splash=breaker.z.div(8.5).clamp(0,1).mul(step(0,breaker.y)).mul(exp(age.mul(-.63)))
     const cm=p.sub(hullAt).toVar()
     const d=length(cm.xy)
-    const front=d.sub(1.54).sub(age.mul(3.35))
+    const radial=cm.xy.sub(impact.xy)
+    const front=length(radial).sub(1.54).sub(age.mul(3.35))
     const pulse=exp(abs(front).mul(-.52)).mul(splash)
-    gradients.addAssign(cm.xy.div(max(d,.1)).mul(pulse.mul(.33)).mul(sin(front.mul(5.7))))
+    gradients.addAssign(radial.div(max(length(radial),.1)).mul(pulse.mul(.33)).mul(sin(front.mul(5.7))))
     const offset=p.xy.sub(craft.xy),heading=normalize(boatAxis.xy)
     const aft=dot(offset,heading).negate().toVar(),astern=max(0,aft)
     const across=abs(dot(offset,vec2(heading.y.negate(),heading.x))).toVar()
@@ -64,6 +81,13 @@ function lighting(field:T.Texture) {
     const trail=run.mul(edge.add(prop)).toVar()
     gradients.addAssign(fine.xy.mul(1.3).add(chop.xy.mul(.72))
       .add(heading.mul(.11).mul(sin(limb.mul(5.1)))).mul(trail))
+    // Short capillary ripples disturb silhouettes at grazing angles. Sample
+    // with continuous coordinates before the reflected-ray branch.
+    const lace=texture(field,p.xy.mul(.97).add(last.zy).add(chop.xy.mul(.046))).rgb.sub(.5)
+    const near=smoothstep(14,115,range).oneMinus()
+    gradients.addAssign(lace.xy.mul(.24).mul(near).mul(strength))
+    const open=smoothstep(100,630,range).mul(shelter.oneMinus()).mul(strength)
+    gradients.addAssign(drift.xy.mul(.078).add(slick.xy.mul(.044)).mul(open))
     const normal=normalize(vec3(gradients,1)).toVar()
     const ray=reflect(v.negate(),normal).toVar()
     const facing=dot(normal,v).clamp(0,1)
@@ -84,6 +108,8 @@ function lighting(field:T.Texture) {
     const spec=pow(dot(half,v).clamp(0,1).oneMinus(),5).mul(.9791).add(.0209)
     const glint=min(20,spec.mul(distribution).div(max(.2,facing.mul(4)))).mul(direct)
     const surface=mix(water,sky,fresnel).add(beam.mul(glint.mul(3.25))).toVar()
+    const broken=gust.mul(.71).add(smoothstep(.15,.42,slick.z.add(drift.z.mul(.47))).mul(.25))
+    surface.mulAssign(broken.mul(open).mul(day).add(1))
     // Intersect the reflected ray with an approximate ceiling. Only
     // lamp strips inside the well contribute. Stern rays still see sky.
     const roof=dock.sub(ray.xy.mul(bay.z.sub(sill.z).div(max(.055,ray.z))))
@@ -101,32 +127,62 @@ function lighting(field:T.Texture) {
     const mirrored=from.add(ray.mul(hit))
     const extent=mirrored.z.negate().clamp(-.7,.7).mul(.19).add(1.48)
     const hull=smoothstep(extent.sub(.23),extent.add(.1),length(mirrored)).oneMinus().mul(step(.005,hit))
-    surface.assign(mix(surface,mix(vec3(.017,.021,.027),vec3(.32,.315,.28),
-      day.mul(smoothstep(-.65,.42,mirrored.z))),hull.mul(fresnel).mul(.84)))
-    const contact=smoothstep(.05,.5,abs(d.sub(1.66))).oneMinus().mul(smoothstep(1,1.67,abs(cm.z)).oneMinus())
+    // Change the reflected environment, retaining transmission through
+    // the water. Occlude the reflected sky under the hull and each bag.
+    const shell=mix(vec3(.013,.022,.034),vec3(.51,.53,.51),day.mul(smoothstep(-.74,.36,mirrored.z)))
+    surface.addAssign(shell.sub(sky).mul(hull).mul(fresnel).mul(.91))
+    If(d.lessThan(45).and(ray.z.greaterThan(.02)).and(abs(cm.z).lessThan(4)),()=>{
+      const orange=float(0).toVar()
+      for(const ball of floats){
+        const delta=ball.xyz.sub(cm)
+        const along=dot(delta,ray)
+        const miss=length(delta.sub(ray.mul(along))).sub(ball.w)
+        const cover=smoothstep(-.055,.09,miss).oneMinus().mul(step(.02,ball.w)).mul(step(.02,along))
+        orange.assign(max(orange,cover))
+      }
+      const nylon=mix(vec3(.032,.009,.004),vec3(.94,.125,.014),day)
+      surface.addAssign(nylon.sub(sky).mul(fresnel).mul(orange).mul(hull.oneMinus()))
+    })
+    const wet=smoothstep(1,1.67,abs(cm.z)).oneMinus().mul(step(0,breaker.y))
+    const ring=abs(d.sub(1.64).add(suds.mul(.24)))
+    const contact=exp(ring.mul(-3.2)).mul(wet)
+    surface.mulAssign(contact.mul(.51).oneMinus())
     const boatShade=step(0,craft.z).mul(smoothstep(.58,1.27,length(vec2(across.div(1.44),aft.div(3.75)))).oneMinus())
     surface.mulAssign(boatShade.mul(direct.mul(.36).add(.3)).oneMinus())
     surface.assign(mix(surface,mix(vec3(.005,.012,.018),vec3(.05,.26,.3),day),trail.mul(.84).clamp(0,1)))
-    const foam=contact.mul(.44).add(pulse.mul(1.48)).add(splash.mul(.4).mul(step(front,0))).add(trail.mul(1.57))
-      .mul(smoothstep(-.32,.32,suds.add(.02))).clamp(0,1)
-    surface.assign(mix(surface,mix(vec3(.026,.036,.052),vec3(.68,.79,.78),day),foam))
+    const bubbles=lace.z.mul(.62).add(fine.z.mul(.82)).add(chop.z.mul(.5))
+    const streak=abs(suds.add(lace.z.mul(.24))).mul(5.5)
+    const holes=smoothstep(.04,.77,streak).oneMinus()
+    const disturbance=contact.mul(.92).add(pulse.mul(1.48)).add(splash.mul(.69).mul(step(front,0)))
+      .add(trail.mul(1.32)).add(exp(age.mul(-.33)).mul(wet).mul(smoothstep(1.5,5.8,d).oneMinus()).mul(.69))
+    const froth=smoothstep(.19,.91,disturbance.add(bubbles).add(holes.mul(.22)))
+      .mul(disturbance.mul(2.9).clamp(0,1))
+    const illumination=day.mul(shadow.mul(.59).oneMinus()).mul(shelter.mul(.62).oneMinus())
+    const white=mix(vec3(.026,.036,.052),vec3(.74,.84,.86),illumination)
+      .mul(bubbles.mul(.59).add(holes.mul(.13)).add(.91))
+    surface.assign(mix(surface,white,froth))
     const mist=mix(horizon,water.mul(1.8),smoothstep(.008,.215,v.z))
     return max(vec3(0),mix(surface,mist,exp(range.mul(-.000136)).oneMinus()))
   })()
-  return {material,inputs:[eye,sun,first,last,breaker,hullAt,craft,boatAxis,sill,bay]}
+  return {material,floats,impact,seaOffset,inputs:[eye,sun,first,last,breaker,hullAt,craft,boatAxis,sill,bay]}
 }
 
 export function ocean(lib:OceanLibrary,field:T.Texture,low:boolean) {
-  const {material,inputs}=lighting(field)
+  const {material,inputs,floats,impact,seaOffset}=lighting(field)
+  const fan=impactFan(low)
+  const point=new T.Vector3()
   const geo=new T.BufferGeometry()
   const mesh=new T.Mesh(geo,material)
   mesh.visible=false
+  mesh.renderOrder=-1
   mesh.frustumCulled=false
   let handle=0,vertices=0,origin=0,revision=0
   const dynamic=(size:number)=>new T.BufferAttribute(new Float32Array(size*3),3).setUsage(T.DynamicDrawUsage)
   const axes=new T.Matrix4(),east=new T.Vector3(),north=new T.Vector3(),up=new T.Vector3()
-  const report=()=>({visible:mesh.visible,origin,vertices,revision,shift:mesh.position.toArray(),craft:inputs[6].value.toArray()})
-  function update({s}:Frame,c:T.Camera,follow=false) {
+  const report=()=>({visible:mesh.visible,origin,vertices,revision,spray:fan.mesh.count,shift:mesh.position.toArray(),craft:inputs[6].value.toArray()})
+  function update(frame:Frame,c:T.Camera,follow=false) {
+    const {s}=frame
+    fan.update(frame,c)
     const {water,strike,swell,solved}=s.sea
     mesh.visible=!!water&&s.terrain?.surface==='ocean'
     if(!mesh.visible||!water)return
@@ -162,6 +218,21 @@ export function ocean(lib:OceanLibrary,field:T.Texture,low:boolean) {
     mesh.quaternion.setFromRotationMatrix(axes.makeBasis(east,up,north.negate()))
     mesh.position.set(params[p+24],params[p+26],-params[p+25])
     for(let i=0;i<inputs.length;i++)inputs[i].value.fromArray(params,p+9+3*i+(i>=5?3:0))
+    // Measure from the rotating sea datum. A moving lens or a switch
+    // between boat and capsule must not move the roughness field.
+    const [x,y,z]=water.origin,cos=Math.cos(s.rotation),sin=Math.sin(s.rotation)
+    const reference=frame.point([(x*cos-y*sin)*s.radius,(x*sin+y*cos)*s.radius,z*s.radius])
+    point.copy(mesh.position).sub(reference)
+    seaOffset.value.set(point.dot(east),-point.dot(north))
+    // Transform the current C++ bag centres and the fixed first-contact
+    // point to the same ENU basis as the patch, including a following boat.
+    for(const ball of floats)ball.value.set(0,0,0,0)
+    for(const {index,centre,radius} of water.floats??[]){
+      point.set(centre[0],centre[2],-centre[1]).applyQuaternion(frame.ship)
+      floats[index].value.set(point.dot(east),-point.dot(north),point.dot(up),radius)
+    }
+    impact.value.set(0,0,0)
+    if(fan.located)impact.value.set(fan.mesh.position.dot(east),-fan.mesh.position.dot(north),0)
     const next=lib._si_ocean_revision(handle)
     if(revision===next)return
     revision=next
@@ -182,5 +253,5 @@ export function ocean(lib:OceanLibrary,field:T.Texture,low:boolean) {
     }
     pos.needsUpdate=patch.needsUpdate=slope.needsUpdate=true
   }
-  return {mesh,update,report}
+  return {mesh,impact:fan.mesh,update,report}
 }

@@ -1,5 +1,5 @@
 import receiver from './receiver.mjs?worker&url'
-import {fields,defaults,stations} from './acoustics'
+import {breeze,fields,defaults,stations} from './acoustics'
 
 export function caption(p:Float64Array) {
   if(p[1]>1)return 'Time accelerated · Sound suspended'
@@ -15,6 +15,8 @@ export function caption(p:Float64Array) {
   }
   if (p[14]>=0 && p[2]<p[14])return 'Ignition seen · Sound in '+(p[14]-p[2]).toFixed(1)+' s'
   if (p[14]>=0 && p[2]<p[14]+1.5)return 'Ignition reaches microphone  +'+p[14].toFixed(2)+' s'
+  // Wind and maximum configured swell (3) together top out at 2.88.
+  if(p[breeze]>2.9)return 'Splashdown · Water rushes past the capsule'
   if(p[17]>.001)return 'Engine rumble'
   if(p[10]>.015 && p[2]<0)return 'Venting · Wind across the pad'
   return ''

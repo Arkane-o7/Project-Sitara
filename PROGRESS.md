@@ -2,9 +2,39 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Listen across the room, launch and sea cuts
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Integrated the Horizon lighting and water changes at 1b2c761 with the 44-field room mixer. Changed the export cache keys. In the crew checkout ran TypeScript, sea, orbit and motion checks (film108), then web/test/film-movie.mjs with --departure, --splashdown and no option, tools/check_film_movie.py and web/test/film-watch.mjs (film109–111). Inspected decoded cuts. Across 452 frames, zero reported player drops, maximum RGB frame error below 3.39 and audio offset within two samples. Crew mixes, crew checks and scene reloads passed on both backends in film112–114. The seven cinematic starts on each backend returned live control at unchanged ticks (film115). The kit, all 41 transferred assets and a new native/Wasm abort tape passed in film117. All evidence is under artifacts/verify. Storage stayed under 100 GB after consolidating 11 exact archive duplicates. The integrated build still needs the latest pad lamps and a new packaged check. [Verification](documentation/director.md#cut-from-the-suit-room-to-the-road).
+
 ## 2026-12-29 · M4 and M6 · Film the crew before launch
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. The development build on 4185 now records a separate departure exercise, real pressure-test and vehicle controls through ignition, keyed cameras, suit airflow, fans and motion between ticks. Tested 100 native and 96 Wasm cases, 33 exercise positions per backend, room WAVs, launch arrivals, optics, timeline and cut boundaries. The kit, web pack and TypeScript passed. See film85–106. Recovered 1,289,067,272 logical bytes from redundant closed pictures. No Unreal or Windows run in this checkpoint. [Verification](documentation/director.md#film-the-departure-exercise).
+
+## 2026-12-29 · M4 and M6 · Web-14c Horizon
+
+Fixed the silent exterior splash on the live and Director cameras and isolated the cached audio revision. Reproduced on Web-14b before the change. WebAssembly output from a concurrent room sound build no longer matched three prepared sound files. Built fresh Release targets mixer, effects, section, pilot, mixer_test and acoustics in this worktree. CTest mixer and acoustics, sea-sound.mjs, TypeScript, film-mix, tools/check_film_mix.py, tools/check_kit.py and tools/web_inputs.py passed. Packaged with `python3 tools/package_web.py Sitara-Web-14c-Horizon`. Compared the extraction before serving it from the main checkout on 4353. Both settings passed package, site-light, film-scenes, mission-shots with PACE=1, film-movie, film-movie --splashdown and the matching independent tools/check_film_movie.py checks. Playback and audio remained muted during tests. See .local/mission-light/artifacts/release-* and [review and performance](documentation/mission-light.md#web-14c-horizon).
+
+Built the independent native pilot in build/mission-native. Compared it with the extraction's site/pilot.mjs using `python3 tests/abort.py --pilot build/mission-native/pilot --compare "$W" --output artifacts/14c-abort` and `python3 tests/mission.py --native build/mission-native/pilot --wasm "$W" --output artifacts/14c-flight` in the feature checkout. All events, controls and end states matched. The 84 s reel and two separate Director movies are in artifacts/review in the main checkout. Native rendering, calibrated audio and modest hardware remain open.
+
+## 2026-12-29 · M4 and M6 · Full Director with Horizon
+
+Integrated ed8ec6a. Ran tools/package_web.py Sitara-Web-14b-Horizon, compared the extraction byte-for-byte and served it on port 4352. Both tiers passed package, mission-shots, film-scenes, film-controls, film-movie and tools/check_film_movie.py. See .local/mission-light/artifacts/final-*.log. The 13 rehearsal scenes include entry and handover. The 140-frame ignition movies decode with ≤2 samples of lag. The 84.25 s silent Web-14 game capture in artifacts/review/Sitara-Horizon.mp4 uses arm-motion, flight-motion --full and rescue --movie, with cuts between separate rehearsal starts. A new seven-second night export reproduced silence in all six stems in .local/mission-light/artifacts/night-movie. Fix and test that camera next.
+
+## 2026-12-29 · M4 and M6 · Web-14 Horizon
+
+Ran tools/check_kit.py, tools/web_inputs.py, TypeScript, launch-look, optical, ground-wake (g-final pose comparison), arm-light, surfaces, ingress, arm-motion and descent. Added seven clean camera bookmarks and corrected a dotted ocean at tick 242938. Passed ocean, fabric, entry, entry_light, mixer and return native unit binaries and tests/{water_return,boat,well}.py against both pilots. Rejected the older packaged Mac fingerprint in tools/desktop.py even though tests/launch.py passed. Ran tools/package_web.py Sitara-Web-14-Horizon, compared the extraction byte-for-byte and served the copy in the main checkout on 4351. Passed package with INDEX, mission-shots with PACE=1, arm-light with TIMING=1, launch-look, earthlight, sky-crossing, entry-light and water on the extraction. See .local/mission-light/artifacts/{beam,blend,swell,zip}-* and [measurements](documentation/mission-light.md#web-14-horizon). Follow up on the motion and movie checks, full rehearsal director from ed8ec6a and native gap.
+
+## 2026-12-29 · M4 and M6 · Mission lighting with Director
+
+Integrated 6604ae7 and kept independent format and visual revision keys. Matched research/sources.json in build/web-data. Passed tools/web_inputs.py (41 files), TypeScript, film-store and film-movie on both backends. In .local/mission-light/artifacts/sync-film-movie, tools/check_film_movie.py decoded both 140 frame VP8 movies, each with a cut at 123 and maximum timestamp error 0.034 ms. Minimum audio correlation 0.9938. Also see sync-film-store.log for interruption and quota checks. Retest movie output after the next launch lighting change.
+
+## 2026-12-29 · M4 · Entry through recovery
+
+TypeScript, entry-light, earthlight, water, crew-finish and rescue passed in the mission-light checkout. Reworked spray shading and sub-millimetre coverage after image inspection. Repeated water, crew-finish and rescue and passed recovery-live at 1920 × 1080 WebGPU and 1280 × 720 WebGL 2. Each had a median 16.7 ms and p95 16.8 ms over 240 recovery room intervals. See artifacts/{hull,sea,well}-* and [comparison notes](documentation/mission-light.md#return-and-retrieval). Verify the added floor pixel assertion in the next run. Physical phones, Windows and native parity remain open.
+
+## 2026-12-29 · M4 · Clouds and reflected Earth light
+
+In .local/mission-light from 7338c44, captured before-{optical,launch-look,sky-crossing,water,crew-finish}. The new earthshine check first failed on missing code. Passed node --experimental-strip-types web/test/earthshine.mjs, TypeScript, earthlight, sky-crossing, survey, track, tests/limb.py and tests/web_limb.py. Inspect artifacts/bank2-* and reg-sky-crossing. The [measurements and limits](documentation/mission-light.md) include the exposure correction. Native rendering, entry and retrieval comparisons remain open. Preserve parallel director work.
 
 ## 2026-12-29 · M4 and M6 · Direct a flight through recovery
 
