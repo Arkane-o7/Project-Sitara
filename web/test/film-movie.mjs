@@ -55,6 +55,7 @@ try{
   await field('Out',departure?'2220':splash?'5106402':process.env.FULL?'1530':'1314')
   await choose('Resolution','960x540')
   await choose('Fps',process.env.FPS??'24/1')
+  await choose('Shutter',process.env.SHUTTER??'0')
   const start=performance.now()
   await click('Render')
   await page.waitForFunction(()=>['done','error','stopped'].includes(document.querySelector('#filmExportPanel').dataset.state),undefined,{timeout:200000})

@@ -102,7 +102,7 @@ export class Cameras {
   override?:()=>void
   composition?:{
     frame:(frame:Frame,camera:T.PerspectiveCamera,subject?:number)=>void
-    finish?:(draw:()=>void,contact:boolean)=>boolean
+    finish?:(draw:()=>void,contact:boolean|'assembly')=>boolean
     move:(dx:number,dy:number)=>void
     magnify:(ratio:number)=>void
   }

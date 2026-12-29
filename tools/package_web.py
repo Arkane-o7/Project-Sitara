@@ -77,15 +77,18 @@ at this address. Use Projects, Download film file for a portable copy.
 Choose Shots, Use three-shot launch. Select the range microphone in Sound
 settings and play from ignition. The first cut arrives just before the roar.
 In Export, select the WebM movie. Try ticks 1198 to 1530, 960 x 540 and
-23.976 fps. Render movie produces the clip, a ZIP of pictures and another
-ZIP with stereo WAV tracks. The out tick is exclusive. Use numbered PNGs
+23.976 fps and 180 degrees of shutter. Each frame averages eight views
+of the recorded motion. A cut or flight event ends the exposure early.
+Choose Off for instant exposures and a faster render. Render movie
+produces the clip, a ZIP of pictures and a ZIP with seven stereo WAVs. The out tick is exclusive. Use numbered PNGs
 and WAVs if video encoding is unavailable. Browser worker file access is
 required for offline renders. Use recent Chrome on the launcher address.
 Allow for the estimated peak storage and download before clearing a cache.
 To resume, keep the same film, profile, lighting and output settings and
 select Reuse verified frames. The sound and movie are rebuilt from scratch.
-The recording stays separate from the edit. Unavailable speech and score
-are not part of the WAVs.
+The recording stays separate from the edit. The Radio slider controls
+receiver sounds at the crew seat. Try Orbit confirmed and export ticks
+195518 to 195548 at 20 fps. The WAVs omit speech and music.
 
 Choose Begin mission and follow the on-screen instructions. Explore vehicle
 opens the engineering lab. Return with the browser's Back button.

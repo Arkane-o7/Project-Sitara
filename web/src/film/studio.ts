@@ -115,6 +115,15 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     $('#filmActive').dataset.preview=String(!!edit.preview)
     $('#filmStats').textContent=canvas.width+' × '+canvas.height+'   /   '+world.backend
   }
+  function expose(lens:Lens,draw:()=>void){
+    const renderer=world.renderer,before=renderer.toneMappingExposure
+    renderer.toneMappingExposure=2**(lens.exposure??0)
+    try{draw()}finally{renderer.toneMappingExposure=before}
+  }
+  function resolve(lens:Lens,draw:()=>void){
+    optics.grade(lens)
+    expose(lens,draw)
+  }
   function paint(state:Snapshot,lens:Lens){
     if(rendering)requireDevice()
     if(!available(lens.mount,state)){
@@ -124,11 +133,9 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
       lens=preset(fallback,state)
     }
     const camera=selectCamera(world,lens.mount)
-    const before=world.renderer.toneMappingExposure
     shot=lens
-    world.renderer.toneMappingExposure=2**(lens.exposure??0)
-    try{world.draw(state,false,state.world)}
-    finally{world.renderer.toneMappingExposure=before;shot=undefined}
+    try{expose(lens,()=>world.draw(state,false,state.world))}
+    finally{shot=undefined}
     if(world.cameras.mode!==camera){
       if(rendering)throw Error('Requested mount is unavailable at tick '+state.tick+'. Check the cut.')
       status('This mount is unavailable. Showing the chase camera.',true)
@@ -493,7 +500,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
         try{return world.microphone(state,1,source,true)}
         finally{shot=undefined}
       }
-      return {canvas,events:replay.events,seek:replay.seek,paint,requireDevice,listen}
+      return {canvas,renderer:world.renderer,events:replay.events,seek:replay.seek,paint,resolve,requireDevice,listen}
     },
     finish:()=>{rendering=false;world.outputSize();resize()}
   })

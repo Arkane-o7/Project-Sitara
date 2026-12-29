@@ -84,13 +84,21 @@ function returnMotion(p:Snapshot,a:Snapshot,b:Snapshot,u:number){
 
 // Only the visual state is interpolated. Keep the snapshots used for
 // telemetry and the event log intact, including at release and impact.
-export function visual(a:Snapshot,b:Snapshot,u:number){
-  if(!u||+b.tick!==+a.tick+1||a.phase!==b.phase||a.events!==b.events||
+function discontinuity(a:Snapshot,b:Snapshot){
+  return +b.tick!==+a.tick+1||a.phase!==b.phase||a.events!==b.events||
+    a.prep?.trip?.stage!==b.prep?.trip?.stage||a.rig.cover?.landed!==b.rig.cover?.landed||
+    a.rig.canopies.length!==b.rig.canopies.length||a.rig.canopies.some((c,i)=>{
+      const d=b.rig.canopies[i]
+      return c.index!==d.index||c.stage!==d.stage||c.landed!==d.landed||c.released!==d.released
+    })||
     a.attached!==b.attached||a.firing!==b.firing||a.releaseTick!==b.releaseTick||
     a.parts.length!==b.parts.length||a.parts.some((part,i)=>{
       const next=b.parts[i]
       return part.id!==next.id||part.released!==next.released||part.landed!==next.landed||part.pending!==next.pending
-    }))return a
+    })
+}
+export function visual(a:Snapshot,b:Snapshot,u:number){
+  if(!u||discontinuity(a,b))return a
   const p={...a,...rigid(a,b,u),site:rotation(a.site,b.site,u),
     parts:a.parts.map((part,i)=>piece(part,b.parts[i],u))}
   for(const k of ['origin','sun','relative','com','wind','padWind','cloudDeck'] as const)p[k]=vector(a[k],b[k],u)
@@ -107,21 +115,32 @@ export function visual(a:Snapshot,b:Snapshot,u:number){
   return p
 }
 
-export function sampler(seek:(tick:number)=>Promise<{state:Snapshot}>){
+export function sampler(seek:(tick:number)=>Promise<{state:Snapshot}>,capacity=3){
   const cache=new Map<number,Snapshot>()
   async function state(t:number){
     const hit=cache.get(t)
     if(hit)return hit
     const {state}=await seek(t)
     if(+state.tick!==t)throw Error('Recording returned a stale frame at tick '+t+'.')
-    if(cache.size>=3)cache.delete(cache.keys().next().value!)
+    if(cache.size>=capacity)cache.delete(cache.keys().next().value!)
     cache.set(t,state)
     return state
   }
-  return async(tick:number)=>{
+  // A fast shutter may traverse several source ticks. Check intermediate
+  // states too. A detached part touching down can change without a cut.
+  async function holdAt(open:number,last:number){
+    let t=Math.floor(open),a=await state(t)
+    while(t<last){
+      const b=await state(++t)
+      if(discontinuity(a,b))return t
+      a=b
+    }
+  }
+  async function sample(tick:number){
     const lo=Math.floor(tick),hi=Math.ceil(tick),u=tick-lo
     const a=await state(lo),shown=u?visual(a,await state(hi),u):a
     const source:[number,number]=[lo,shown===a?lo:hi]
     return {shown,source,blend:shown===a?0:u}
   }
+  return Object.assign(sample,{holdAt})
 }

@@ -56,10 +56,25 @@ try{
         return box.left<panel.left||box.right>panel.right||!box.width||!box.height
       }).map(n=>n.id)
       if(dialog.scrollWidth>dialog.clientWidth)bad.push('panel width')
+      for(const id of ['filmExportClose','filmRender','filmProgressNote']){
+        const rect=dialog.querySelector('#'+id).getBoundingClientRect()
+        if(rect.top<panel.top||rect.bottom>panel.bottom)bad.push(id+' offscreen')
+      }
       return bad
     })
     if(fit.length)issues.push({width,fit})
     if(width<800)await page.screenshot({path:out+'/'+width+'-export.png'})
+    await page.locator('#filmShutter').focus()
+    await page.locator('#filmShutter').selectOption('180')
+    const accessible=await page.evaluate(()=>{
+      const dialog=document.querySelector('#filmExportPanel').getBoundingClientRect()
+      const action=document.querySelector('#filmRender').getBoundingClientRect()
+      const lens=document.querySelector('#filmShutter').getBoundingClientRect()
+      const close=document.querySelector('#filmExportClose').getBoundingClientRect()
+      return lens.top>=close.bottom&&lens.bottom<=action.top&&action.bottom<=dialog.bottom&&close.top>=dialog.top
+    })
+    if(!accessible)issues.push({width,accessible})
+    if(width<800)await page.screenshot({path:out+'/'+width+'-shutter.png'})
     await page.keyboard.press('Escape')
     assert.equal(await page.locator('#filmExportPanel').isVisible(),false)
     assert.deepEqual((await view()).state,before.state)

@@ -170,7 +170,8 @@ export function screen(canvas:HTMLCanvasElement){
   </div>
   <dialog id="filmExportPanel" aria-labelledby="filmOutputTitle">
     <div class="film-row"><h2 id="filmOutputTitle">Export film</h2><button id="filmExportClose" aria-label="Close export">${icon('close')}</button></div>
-    <p id="filmOutputIntro">Numbered PNG frames from the cut list. Preview speed and overlays stay out of the render.</p>
+    <div id="filmOutputBody" role="region" aria-label="Export settings">
+    <p id="filmOutputIntro">Numbered PNGs follow the edit, without guides or overlays.</p>
     <fieldset id="filmOutputSettings">
       <label class="film-full">Output<select id="filmFormat">
         <option value="frames">Numbered PNGs</option>
@@ -181,9 +182,11 @@ export function screen(canvas:HTMLCanvasElement){
       <label>Out tick · exclusive<input id="filmOut" type="number" min="1" step="1" required></label>
       <label>Frame size<select id="filmResolution"></select></label>
       <label>Frames per second<select id="filmFps"></select></label>
+      <label class="film-full">Shutter angle<select id="filmShutter" aria-describedby="filmForecast"></select></label>
       <label class="film-resume"><input id="filmResume" type="checkbox" checked>Reuse verified frames</label>
     </fieldset>
     <div id="filmForecast"></div>
+    </div>
     <progress id="filmProgress" aria-label="Render progress" value="0" max="1"></progress>
     <p role="status" id="filmProgressNote"></p>
     <div class="film-row film-actions">

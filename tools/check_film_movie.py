@@ -11,6 +11,8 @@ import numpy as np
 from PIL import Image
 from scipy import signal
 
+from check_film_frames import exposure
+
 
 def probe(file, *args):
     return json.loads(subprocess.check_output(["ffprobe", "-v", "error", "-of", "json", *args, str(file)]))
@@ -40,7 +42,7 @@ def decode_audio(file, mix, samples):
     return peaks, similarity
 
 
-def check(folder, tier, splashdown=False, departure=False):
+def check(folder, tier, splashdown=False, departure=False, shutter=0):
     file = folder / (tier+".webm")
     info = probe(file, "-show_streams", "-show_format")
     streams = {s["codec_type"]: s for s in info["streams"]}
@@ -53,6 +55,14 @@ def check(folder, tier, splashdown=False, departure=False):
     with ZipFile(folder / (tier+"-mix.zip")) as z:
         assert z.testzip() is None
         sound = json.loads(z.read("manifest.json"))
+        assert sound["frame"].get("shutter", 0) == shutter
+        if shutter:
+            assert sorted(t["name"] for t in sound["tracks"]) == [
+                "ambience", "breathing", "engines", "mix", "radio", "structure", "vent"]
+            for track in sound["tracks"]:
+                name = track["name"]+".wav"
+                assert z.getinfo(name).CRC == track["crc"]
+                assert z.getinfo(name).file_size == 44+4*sound["samples"]
         mix = z.read("mix.wav")
         peaks, similarity = decode_audio(file, mix, sound["samples"])
         if departure:
@@ -100,6 +110,16 @@ def check(folder, tier, splashdown=False, departure=False):
         assert (w, h) == (m["frame"]["width"], m["frame"]["height"])
         indices = [i for i, f in enumerate(m["frames"]) if i and f["camera"] != m["frames"][i-1]["camera"]]
         assert indices and all(frames[i]["key_frame"] for i in indices)
+        if shutter:
+            # These export fixtures use normal source speed throughout.
+            assert all(s["rate"] == 1 for s in m["speeds"])
+            limits = {m["end"]} | {c["tick"] for c in m["cuts"]} | {int(e["tick"]) for e in m["events"]}
+            for meta in m["frames"]:
+                start = meta["tick"]
+                assert abs(start-(m["start"]+20*meta["index"]*d/n)) < 1e-7
+                boundary = min(t for t in limits if t > start)
+                held = meta["exposure"].get("holdAt", boundary)
+                exposure(meta, shutter, n/d, 1, min(held, boundary))
         if departure:
             assert indices == [12, 120]
             assert m["frames"][119]["source"] == [2199, 2199]
@@ -145,6 +165,7 @@ if __name__ == "__main__":
     parser.add_argument("tiers", nargs="*", default=["gl", "gpu"])
     parser.add_argument("--splashdown", action="store_true", help="check the night recovery camera cut")
     parser.add_argument("--departure", action="store_true", help="check cuts from the suit station to the van")
+    parser.add_argument("--shutter", type=int, default=0, choices=(0, 90, 180, 270, 360))
     args = parser.parse_args()
     for backend in args.tiers:
-        check(args.directory, backend, args.splashdown, args.departure)
+        check(args.directory, backend, args.splashdown, args.departure, args.shutter)

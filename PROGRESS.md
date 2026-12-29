@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Integrate motion inside each exposure
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Offline frames and movies average real replay subframes in linear light. Release, cut, focus and speed boundaries are protected. film154–165 covered both backends, editor layouts, two 399-picture movies, a one-degree pan and 4K cancellation and repair. The last budget check counted 99.108 GB with 39.65 GB free. See STORAGE.md for 705,020,719 counted bytes recovered from verified duplicates. [Verification](documentation/director.md#shutter-timing).
+
 ## Web-16 Cobalt · Extracted release
 
 Ran tools/check_kit.py, tools/web_inputs.py and tools/package_web.py Sitara-Web-16-Cobalt. Verified all 60 site files, both offline launches, tests, replay, manual control and comparative flight capture from 4355. [Motion method, SHA-256 and evidence](documentation/cobalt.md#web-16-cobalt). See artifacts/zip16-* under mission-light and artifacts/review/Sitara-Cobalt*.mp4 in main. Storage including UE and local movies stood at 98.716 GB. Another 0.85 GB fits the budget. The horizontal haze break at recovery needs additional work.

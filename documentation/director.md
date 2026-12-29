@@ -346,3 +346,33 @@ python3 tools/check_film_mix.py --crew artifacts/verify/room
 - film150-main rebuilt the previous pilot, effects and mixer after Cobalt. film151-missing lacked the control. film152-lead-before failed the overlap test before the mixer change. film152 passed C++ and Wasm mixer, plumes and acoustics, the 41 input checks and type checking.
 - film152-radio and film152-controls.jpg cover WebGL 2 Low and WebGPU High. Acquisition at sample 9600 and request at 21600 matched the pilot. Checked the three modulated bursts, exact onset window, peak 2010 on the 16-bit track, falloff to silence and isolation. All 21 stereo files matched across backends. The fader changed only the master and radio. The exterior take was silent on all buses.
 - film153-air and film153-room passed the independent launch and fitting checks including fixed-listener propagation, acceleration, slowdown and room handoff. Normal speed range arrival differed by 0.626 sample from the wind calculation. film153-live passed eight radio views on each of four layouts with preview muted. The current verifier expects seven files. Historical six-track packages retain their original verifier at e5883bc. Physical playback and the corresponding UE receiver change remain untested.
+
+## Shutter timing
+
+Try **Shots → Use three-shot launch**. Set **Sound → Range microphone** and **Export → WebM movie**. Use ticks 1198–1530, 960 × 540, 23.976 fps and 180°. The distant roar follows the first cut. Choose **Off** for instant exposures. Preview and clean stills stay instantaneous even when the export shutter is open. Changing the shutter does not change mission commands, events or microphone timing.
+
+The [camera references T25 and T26](../RESEARCH.md) inform the exposure period and temporal integration. Each timestamp marks opening. Duration equals angle divided by 360 times the frame period. The angle options 90°, 180°, 270° and 360° use 4, 8, 12 and 16 equal-weight midpoint samples. For each point restore actual replay state, evaluate camera motion and depth, and integrate in a linear half-float target. Apply compensation and the colour grade once at the opening setting. A shorter window retains mean brightness. A new frame starts with an opaque write. No screen history enters the next shot.
+
+Close at the first cut, pilot event, speed boundary, abrupt lens change, discontinuous snapshot or out tick. Motion toward an incompatible snapshot holds the previous visual state. The ZIP ledger includes exposure seconds, sample ticks and the hold boundary when present. The resume check compares the ledger and PNG CRCs. Storage reserves more space for these records. No rolling shutter, measured flight-camera response or adaptive sample count is claimed. Very fast pans can show individual samples. More samples increase render time and require two additional render targets. An actual low-end PC still needs a run.
+
+### Shutter verification on 29 December
+
+Use a fresh ART for each command from web. Set BASE to the launcher, for example `http://127.0.0.1:4185`. Run `node --experimental-strip-types test/NAME.mjs`, then the independent Python checks from the repository root. Keep these jobs muted and offscreen, and forecast each group first.
+
+| Runs under artifacts/verify | Checks and observations |
+| --- | --- |
+| film151-before, film154-data, film155-before, film155-motion, film156b | film-shutter-data first accepted an invalid angle. The fixed version passed eight frame rates and four angles, speed changes and discontinuous keys. film-motion first failed because the replay had no guard for a missed intermediate impact. Its new guard passed the preparation, separation, recovery and landing checks. film-cadence passed. |
+| film157-full, film157-frozen and film163-shots | film-export with SHUTTER=360 and without it. Verify with tools/check_film_frames.py FOLDER and add --shutter 360 on the integrated takes. At 24 fps and half speed all 12 images differed, including the two sides of the tick 1300 cut. Decoded pixels matched at preview 0.25× and 10× per backend. See film157-matched.jpg. |
+| film158-4k, film158-hall | SHUTTER=180 film-store, then tools/check_film_frames.py FOLDER --uhd --shutter 180. Assembly-light checked nine poses per backend against the pilot. See film158-pair.jpg. The close-up of the closed gate is the Door rail view. High bay looks back into the hall. |
+| film160-ascent and film162-ascent | Set ONLY=gpu or gl, FULL=1, FPS=24000/1001 and SHUTTER=180. Run film-movie, tools/check_film_movie.py FOLDER TIER --shutter 180, then film-watch with the same tier and folder. See film160-cuts.jpg and film163-pair.log. |
+| film161-pan and film165b-pan | film-shutter, then tools/check_film_shutter.py FOLDER. A 35 mm lens on a 36 mm sensor moved through one degree at tick 1198. Both tiers measured 2, 4, 6 and 8 px of horizontal travel against 2.036, 4.072, 6.109 and 8.145 px. Horizontal detail fell progressively. Verified focus, minus one stop, monochrome, undo, redo and exact reuse. See film161-pan-views.jpg. |
+| film164-before and film164a | film-controls exposed offscreen actions on small displays. The revised panel keeps the actions and status visible, with a scrolling settings area. Seven viewports passed, including 320 × 568 and 667 × 375. See film164a-mobile.jpg. film-stop passed encoder fallback, cancellation and resumption. |
+
+Measured on an Apple M4 Max with Chromium 159.0.8154.113. The 4K check starts in a 908 × 511 preview. It simulated insufficient storage, cancelled after two images, reopened the saved edit, resumed, detected a damaged second picture and regenerated from the first good picture. All three output sequences had identical decoded pixels, six frames and one ignition per renderer. The time readings below are elapsed export times for a fresh six-frame 20 fps take. RSS sums the browser process tree and can include shared pages.
+
+| Profile | 3840 × 2160 ZIP | Fresh render | Peak RSS | 960 × 540 movie render |
+| --- | ---: | ---: | ---: | ---: |
+| WebGL 2 Low | 34,305,603 bytes | 1.2 s | 1,822,928 KiB | 23.3 s |
+| WebGPU High | 34,346,169 bytes | 1.3 s | 2,276,576 KiB | 31.3 s |
+
+The 399-frame movies each ran 16.641625 s. All 3,192 sample times, shot IDs, mission events and seven WAVs matched across the profiles. Cuts at pictures 123 and 387 were keyframes. FFmpeg decoded all images within 51 µs of nominal presentation time. Each second of Opus was within two samples of the mix. In new Chromium processes, both movies played to the end with zero dropped pictures and six seeks around the edits. These playback numbers do not measure simulator frame rate. The Mac editor and Windows path have no equivalent offline shutter verification yet.

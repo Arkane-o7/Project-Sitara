@@ -1,11 +1,15 @@
 import type {FlightEvent,Snapshot} from '../../pilot'
-import {onAir,keyed,type Lens,type Project} from '../project'
+import {onAir,keyed,tickHz,type Lens,type Project} from '../project'
 import {cadence,type Job,type Picture} from './cadence'
 import {sampler} from './sample'
+import {shutterPlan} from './shutter'
+import {integrator} from './integrator'
 import {outputFiles} from './storage'
 
 export type Stage={
   canvas:HTMLCanvasElement
+  renderer:Parameters<typeof integrator>[0]
+  resolve:(lens:Lens,draw:()=>void)=>void
   requireDevice:()=>void
   seek:(tick:number)=>Promise<{state:Snapshot}>
   events:FlightEvent[]
@@ -21,7 +25,13 @@ export async function renderFrames(job:Job,stage:Stage,folder:FileSystemDirector
   stopped:()=>boolean,report:Progress){
   const {project,start,end,backend,quality}=job
   const {frame}=project
-  const clock=cadence(job),sample=sampler(stage.seek)
+  const clock=cadence(job)
+  // Keep at most one frame of replay states for the continuity check.
+  // The maximum rate is 100x and the lowest output cadence is 20 Hz.
+  const fastest=frame.shutter?Math.max(...project.speeds.map(k=>k.rate)):0
+  const sample=sampler(stage.seek,3+Math.ceil(fastest*tickHz*clock.d/clock.n))
+  const expose=shutterPlan(job,clock,stage.events)
+  let light:ReturnType<typeof integrator>|undefined
   const zip=outputFiles()
   let verified=0
   try{
@@ -32,13 +42,32 @@ export async function renderFrames(job:Job,stage:Stage,folder:FileSystemDirector
       const track=onAir(project,tick)
       const {shown,source,blend}=await sample(tick)
       const picture:Picture={index,pts,tick,camera:track.id,source,blend}
+      let exposure=expose(index)
+      if(exposure){
+        const stop=await sample.holdAt(tick,exposure.ticks.at(-1)!)
+        if(stop!==undefined)exposure=expose(index,stop)
+        picture.exposure=exposure
+      }
       if(index<reusable&&await zip.verify(picture)){
         report(index+1,++verified,'Checking')
         continue
       }
       reusable=0
       if(stopped())return
-      stage.paint(shown,keyed(track,tick))
+      const lens=keyed(track,tick)
+      if(exposure){
+        const {ticks}=exposure
+        light??=integrator(stage.renderer,frame.width,frame.height,ticks.length)
+        for(const [i,t] of ticks.entries()){
+          if(stopped())return
+          if(track!==onAir(project,t))throw Error('Exposure crossed a camera cut.')
+          const frame=await sample(t)
+          light.accumulate(i,()=>stage.paint(frame.shown,keyed(track,t)))
+        }
+        // Lens movement and focus vary during the exposure. Apply the
+        // grade and compensation once, at its opening timestamp.
+        stage.resolve(lens,light.resolve)
+      }else stage.paint(shown,lens)
       if(stage.canvas.width!==frame.width||stage.canvas.height!==frame.height)throw Error('Frame size changed during export.')
       const png=await (await capture(stage.canvas)).arrayBuffer()
       stage.requireDevice()
@@ -54,5 +83,7 @@ export async function renderFrames(job:Job,stage:Stage,folder:FileSystemDirector
     const result=await (await folder.getFileHandle('frames.zip')).getFile()
     if(result.size!==bytes)throw Error('Incomplete archive. Reopen and resume.')
     return {result,verified,bytes,pictures}
-  }finally{await zip.close()}
+  }finally{
+    try{light?.dispose()}finally{await zip.close()}
+  }
 }

@@ -1,6 +1,7 @@
 import {selector as $,low} from '../../platform'
 import type {Edit} from '../edit'
-import type {Project} from '../project'
+import {shutterAngles,type Project} from '../project'
+import {strata} from './shutter'
 import {button,input,select} from '../sequence'
 import {cadences,forecast,sizes,size,type Job} from './cadence'
 import {mix} from './mix'
@@ -20,11 +21,13 @@ type Hooks={
   commit:(project:Project)=>void
   warn:(s:string)=>void
 }
+const frameCount=(n:number)=>n+(n===1?' frame':' frames')
 const errorText=(e:unknown)=>e instanceof Error?e.message:String(e)
 
 export function exportPanel(hooks:Hooks){
   const panel=$<HTMLDialogElement>('#filmExportPanel')
   const format=select('Format'),resolution=select('Resolution'),fps=select('Fps')
+  const shutter=select('Shutter')
   const start=input('In'),end=input('Out'),resume=input('Resume')
   const forecastLine=$('#filmForecast'),note=$('#filmProgressNote')
   const settings=$<HTMLFieldSetElement>('#filmOutputSettings')
@@ -54,6 +57,8 @@ export function exportPanel(hooks:Hooks){
   let running=false,stop=false,clearing=false
   let result:File|undefined,location:Awaited<ReturnType<typeof locationFor>>|undefined
   for(const s of sizes)resolution.add(new Option(s.replace('x',' × '),s))
+  for(const angle of shutterAngles)
+    shutter.add(new Option(angle?angle+'° · '+strata(angle)+' samples':'Off · Instant exposure',String(angle)))
   for(const s of cadences){
     const [n,d]=s.split('/').map(Number)
     fps.add(new Option(d===1?String(n):(n/d).toFixed(3),s))
@@ -63,6 +68,8 @@ export function exportPanel(hooks:Hooks){
     const [width,height]=resolution.value.split('x').map(Number)
     const [n,d]=fps.value.split('/').map(Number)
     project.frame={...project.frame,width,height,fps:[n,d]}
+    if(Number(shutter.value))project.frame.shutter=Number(shutter.value)
+    else delete project.frame.shutter
     project.output={start:start.valueAsNumber,end:end.valueAsNumber}
     project.preview=null
     return {project,format:format.value as Job['format'],...project.output,backend:hooks.backend,quality:low?'Low':'High'}
@@ -83,19 +90,24 @@ export function exportPanel(hooks:Hooks){
     save.classList.toggle('film-gold',!film)
     go.textContent=audio?'Render sound':film?'Render movie':'Render frames'
     cancel.textContent=audio?'Stop mix':film?'Stop render':'Stop after frame'
-    resolution.disabled=audio
+    resolution.disabled=shutter.disabled=audio
     resume.closest('label')!.hidden=audio
     $('#filmOutputIntro').textContent=film?
       'A clean movie with synchronized sound. Save the numbered frames and separate WAV tracks for editing.':audio?
       '48 kHz stereo mix, engines, vent, structure, breathing, radio and ambience. Uses the selected microphone and film speed, even with preview muted.':
-      'Numbered PNG frames from the cut list. Preview speed and overlays stay out of the render.'
+      'Numbered PNGs follow the edit, without guides or overlays.'
     progress.value=0
     try{
       const job=read(),info=forecast(job)
       progress.max=audio?job.end-job.start:info.count
-      forecastLine.textContent=info.count+' frames · '+info.seconds.toFixed(3)+' s · '+(audio?
+      forecastLine.textContent=frameCount(info.count)+' · '+info.seconds.toFixed(3)+' s · '+(audio?
         ({camera:'Active camera',range:'Range microphone',cabin:'Crew seat'})[job.project.listener]:job.quality+' · '+job.backend)
-      message('idle','Allow up to '+size(info.bytes)+' including a downloaded copy. The browser keeps a local cache until cleared or evicted.')
+      const angle=job.project.frame.shutter
+      if(angle&&!audio){
+        const [n,d]=job.project.frame.fps
+        forecastLine.textContent+=' · '+(1000*angle*d/(360*n)).toFixed(2)+' ms max · '+strata(angle)+' samples/frame'
+      }
+      message('idle','Allow up to '+size(info.bytes)+' including your download. Cached frames may be evicted.')
       go.disabled=false
     }catch(e){
       forecastLine.textContent=''
@@ -116,10 +128,12 @@ export function exportPanel(hooks:Hooks){
     start.max=String(p.source.end-1)
     resolution.value=p.frame.width+'x'+p.frame.height
     fps.value=p.frame.fps.join('/')
+    shutter.value=String(p.frame.shutter??0)
     if(!resolution.value)resolution.value='1920x1080'
     if(!fps.value)fps.value='24/1'
     prepare()
     panel.showModal()
+    $('#filmOutputBody').scrollTop=0
   }
   function busy(value:boolean){
     running=settings.disabled=close.disabled=go.hidden=value
@@ -222,12 +236,12 @@ export function exportPanel(hooks:Hooks){
         watch.hidden=video.hidden=false
         progress.value=progress.max
         const elapsed=(performance.now()-begin)/1000
-        message('done',info.count+' frames · '+(encoding.video.codec==='vp8'?'VP8':'VP9')+' + Opus · '+size(movie.size)+' · '+elapsed.toFixed(1)+' s elapsed')
+        message('done',frameCount(info.count)+' · '+(encoding.video.codec==='vp8'?'VP8':'VP9')+' + Opus · '+size(movie.size)+' · '+elapsed.toFixed(1)+' s elapsed')
         go.textContent='Render again'
         return
       }
       const elapsed=(performance.now()-begin)/1000
-      message('done',info.count+' frames · '+done.verified+' reused · '+size(done.bytes)+' ZIP · '+elapsed.toFixed(1)+' s elapsed')
+      message('done',frameCount(info.count)+' · '+done.verified+' reused · '+size(done.bytes)+' ZIP · '+elapsed.toFixed(1)+' s elapsed')
       go.textContent='Render again'
     }catch(e){message('error',errorText(e))}
     finally{

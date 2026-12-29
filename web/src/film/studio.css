@@ -240,7 +240,11 @@
 #filmSoundPanel #filmMute{background:#24384a}
 @media(max-width:480px){#filmEditor .film-bar{gap:2px}#filmEditor .film-bar button{padding-inline:8px}}
 
-#filmEditor #filmExportPanel{width:min(490px,96vw)}
+#filmEditor #filmExportPanel{width:min(490px,96vw);max-height:calc(100dvh - 16px)}
+#filmEditor #filmExportPanel[open]{display:flex;flex-direction:column}
+#filmEditor #filmExportPanel>.film-row,#filmProgressNote,#filmProgress{flex-shrink:0}
+#filmOutputBody{overflow:auto;overscroll-behavior:contain;min-height:85px;scroll-padding-block:9px;padding:0 3px 4px;margin:0 -3px}
+#filmExportPanel[data-state=idle] #filmProgress{display:none}
 #filmExportPanel h2{margin:0 auto 0 0;font-size:21px;letter-spacing:-.35px}
 #filmExportPanel p{font-size:14px;line-height:1.45;color:var(--soft);margin:12px 0}
 #filmOutputSettings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;border:0;padding:4px 0 10px;margin:0;min-width:0}
@@ -260,6 +264,14 @@
  #filmEditor #filmOutputSettings :is(select,input[type=number]){padding-inline:4px;font-size:13px}
 }
 
+@media(max-height:680px){
+ #filmEditor #filmExportPanel{padding:12px 15px}
+ #filmExportPanel p{margin:6px 0;font-size:13px;line-height:1.35}
+ #filmOutputSettings{gap:7px 10px;padding-bottom:4px}
+ #filmOutputSettings label{gap:3px}
+ #filmEditor #filmProgressNote{min-height:0;margin:6px 0 9px}
+ #filmForecast{font-size:13px;line-height:1.35}
+}
 #filmOutputSettings .film-full{grid-column:1/-1}
 #filmEditor #filmOutputSettings .film-resume[hidden]{display:none}
 

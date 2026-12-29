@@ -80,6 +80,8 @@ try{
   await field('Out',1204)
   await node('Resolution').selectOption('3840x2160')
   await node('Fps').selectOption('20/1')
+  const angle=process.env.SHUTTER??'0'
+  await node('Shutter').selectOption(angle)
   await page.evaluate(()=>window.lowSpace=true)
   await click('Render')
   await done('error')
@@ -107,6 +109,7 @@ try{
   await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).film.frame.width===3840)
   await click('Export')
   assert.equal(await node('Out').inputValue(),'1204')
+  assert.equal(await node('Shutter').inputValue(),angle)
   await page.evaluate(()=>window.delay=180)
   const start=performance.now()
   await click('Render')

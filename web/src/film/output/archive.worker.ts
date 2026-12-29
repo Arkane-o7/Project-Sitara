@@ -43,7 +43,7 @@ async function run(m:Message){
     archive=new Archive(await handle(m.folder,'frames.zip'))
     log=await handle(m.folder,'journal')
     const bytes=log.getSize()
-    if(m.resume&&bytes>0&&bytes<=m.count*512){
+    if(m.resume&&bytes>0&&bytes<=m.count*1024){
       const raw=new Uint8Array(bytes)
       if(log.read(raw,{at:0})===bytes){
         const lines=new TextDecoder().decode(raw).split('\n')

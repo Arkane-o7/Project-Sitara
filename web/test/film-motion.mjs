@@ -17,7 +17,7 @@ function frames(inputs,starts){
 const vite=await createServer({configFile:false,cacheDir:'node_modules/.vite-film-tests',
   optimizeDeps:{noDiscovery:true},server:{middlewareMode:true,watch:null,hmr:false},appType:'custom'})
 try{
-  const {visual}=await vite.ssrLoadModule('/src/film/output/sample.ts')
+  const {visual,sampler}=await vite.ssrLoadModule('/src/film/output/sample.ts')
   function test(rows,t,get,label){
     const [a,b]=rows.get(t),raw=JSON.stringify([a,b])
     assert.equal(a.events,b.events,'event at '+t)
@@ -52,6 +52,16 @@ try{
     const [a,b]=(crew.get(t)??nominal.get(t))
     assert.notEqual(a.events,b.events)
     assert.equal(visual(a,b,.999),a)
+    const sample=sampler(async tick=>({state:tick===t?a:b}))
+    assert.equal(await sample.holdAt(t+.8,t+1.6),t+1)
+    assert.deepEqual((await sample(t+.9)).source,[t,t])
   }
+  const [left,right]=nominal.get(17840)
+  const smooth=sampler(async t=>({state:t===17840?left:right}))
+  assert.equal(await smooth.holdAt(17840,17840.5),undefined)
+  const encounter=structuredClone(right)
+  encounter.parts[0].landed='17841'
+  const impact=sampler(async t=>({state:t===17840?left:encounter}))
+  assert.equal(await impact.holdAt(17840.25,17841),17841)
   console.log('Event boundaries held. Native snapshots unchanged.')
 }finally{await vite.close()}

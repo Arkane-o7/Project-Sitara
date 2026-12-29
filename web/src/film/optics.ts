@@ -19,13 +19,13 @@ function defocus(renderer:T.WebGPURenderer,camera:T.PerspectiveCamera,low:boolea
   const size=new T.Vector2(),pixel=uniform(new T.Vector2(1,1))
   const near=uniform(1),far=uniform(1),radius=uniform(1)
   const limit=low?16:32,samples=low?18:40
-  const passes=new Map<boolean,T.QuadMesh>()
-  function make(contact:boolean){
+  const passes=new Map<string,T.QuadMesh>()
+  function make(contact:boolean|'assembly',blur:boolean){
     const ambient=contact?ao(depth,null as unknown as T.Node,camera):null
     if(ambient){
       ambient.resolutionScale=.5
-      ambient.radius.value=.145
-      ambient.thickness.value=.095
+      ambient.radius.value=contact==='assembly'?.71:.145
+      ambient.thickness.value=contact==='assembly'?.28:.095
       ambient.samples.value=16
       ambient.updateBeforeType=T.NodeUpdateType.RENDER
     }
@@ -38,6 +38,7 @@ function defocus(renderer:T.WebGPURenderer,camera:T.PerspectiveCamera,low:boolea
         const rgb=tex.sample(st).rgb
         return aoTexture?rgb.mul(aoTexture.sample(st).r.mul(.72).add(.28)):rgb
       }
+      if(!blur)return vec4(colour(centre),1)
       // Inverse view-space depth is linear in the hardware depth sample.
       // Positive radii lie in front of the plane, negative behind it.
       const disk=(st:T.Node<'vec2'>)=>mix(near,far,depth.sample(st).r)
@@ -65,7 +66,7 @@ function defocus(renderer:T.WebGPURenderer,camera:T.PerspectiveCamera,low:boolea
     })()
     return new T.QuadMesh(material)
   }
-  return (draw:()=>void,lens:Lens,sensor:number,focus:number,contact:boolean)=>{
+  return (draw:()=>void,lens:Lens,sensor:number,focus:number,contact:boolean|'assembly')=>{
     renderer.getDrawingBufferSize(size)
     target.setSize(size.x,size.y)
     pixel.value.set(1/size.x,1/size.y)
@@ -75,8 +76,9 @@ function defocus(renderer:T.WebGPURenderer,camera:T.PerspectiveCamera,low:boolea
     const previous=renderer.getRenderTarget()
     renderer.setRenderTarget(target)
     try{renderer.clear();draw()}finally{renderer.setRenderTarget(previous)}
-    if(!passes.has(contact))passes.set(contact,make(contact))
-    passes.get(contact)!.render(renderer)
+    const blur=lens.iris>0,key=(blur?'soft':'sharp')+contact
+    if(!passes.has(key))passes.set(key,make(contact,blur))
+    passes.get(key)!.render(renderer)
   }
 }
 
@@ -101,12 +103,18 @@ export function opticalPass(renderer:T.WebGPURenderer,camera:T.PerspectiveCamera
   },T.CustomToneMapping)
   renderer.toneMapping=T.CustomToneMapping
   let filter:ReturnType<typeof defocus>|undefined
-  return (draw:()=>void,lens:Lens,sensor:number,focus:number,contact:boolean)=>{
+  function grade(lens:Lens){
     gain.value.set(...whiteGain(lens.warmth))
     tone.value.set((lens.contrast??100)/100,(lens.saturation??100)/100,graded(lens)?(lens.gradeMix??100)/100:0)
-    if(!lens.iris)return false
+  }
+  function finish(draw:()=>void,lens:Lens,sensor:number,focus:number,contact:boolean|'assembly'){
+    grade(lens)
+    // The regular contact pass leaves offscreen targets alone. When
+    // exposing into the integrator, resolve the same depth-based AO here.
+    if(!lens.iris&&!(contact&&renderer.getRenderTarget()))return false
     filter??=defocus(renderer,camera,low)
     filter(draw,lens,sensor,focus,contact)
     return true
   }
+  return Object.assign(finish,{grade})
 }

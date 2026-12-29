@@ -4,6 +4,7 @@ import {mkdir,writeFile,stat} from 'node:fs/promises'
 import {openBrowser} from './browser.mjs'
 const base=process.env.BASE??'http://127.0.0.1:4185'
 const out=process.env.ART??'../artifacts/film-export'
+const shutter=Number(process.env.SHUTTER??0)
 const browser=await openBrowser()
 await mkdir(out,{recursive:true})
 try{
@@ -12,7 +13,7 @@ try{
   const page=await browser.newPage({viewport:{width:1366,height:768},acceptDownloads:true})
   const errors=[]
   page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
-  page.on('console',e=>{if(e.type()==='error'||/shader error|validation error/i.test(e.text()))errors.push(e.text())})
+  page.on('console',e=>{if(e.type()==='error'||/shader error|validation error/i.test(e.text())){errors.push(e.text());console.error(e.text().slice(0,300))}})
   const read=()=>page.evaluate(()=>JSON.parse(window.render_game_to_text()))
   const wait=t=>page.waitForFunction(t=>window.render_game_to_text&&JSON.parse(window.render_game_to_text()).presented===String(t),t,{timeout:25000})
   const node=id=>page.locator('#film'+id)
@@ -48,6 +49,12 @@ try{
     await field('Out',1303)
     await choose('Resolution','960x540')
     await choose('Fps','24/1')
+    assert.equal(await node('Shutter').inputValue(),rate==='10'?String(shutter):'0')
+    await choose('Shutter',shutter)
+    if(shutter){
+      assert.match(await node('Forecast').textContent(),/ms max/)
+      assert.match(await node('Forecast').textContent(),new RegExp(' '+shutter/90*4+' samples/frame'))
+    }
     await node('Resume').uncheck()
     await node('Forecast').filter({hasText:/12 frames/}).waitFor({timeout:5000})
     await shot('prepare')
@@ -62,6 +69,7 @@ try{
     console.log(tier,rate,'wall ms',Math.round(performance.now()-start),'size',(await stat(file)).size)
     await click('ExportClose')
     const after=await read()
+    assert.equal(after.film.frame.shutter??0,shutter)
     for(const k of ['state','events','eye','optics','presented'])assert.deepEqual(after[k],before[k])
     for(const k of ['source','speeds','cameras','cuts','tick'])assert.deepEqual(after.film[k],before.film[k])
     await seek(1520)

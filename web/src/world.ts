@@ -413,7 +413,8 @@ export async function openWorld(canvas:HTMLCanvasElement) {
       if(film)renderer.getDrawingBufferSize(contact.optics.size.value)
       contact.optics.place(frame,m,camera,film&&shutter&&!reduced.matches&&exterior&&!cabinView&&!onArm)
     }
-    if(cameras.composition?.finish?.(drawScene,!!contact&&(cabinView||onArm||shotAt?.subject==='egress')))return
+    if(cameras.composition?.finish?.(drawScene,contact&&enclosed?'assembly':
+        !!contact&&(cabinView||onArm||shotAt?.subject==='egress')))return
     if(directed){
       // Confine the film response to this draw. The flight camera and the
       // mission-control tracker can render different views in one frame.
