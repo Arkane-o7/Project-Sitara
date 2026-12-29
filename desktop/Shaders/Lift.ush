@@ -1,0 +1,26 @@
+// Moving-car frame in metres. The rear glass is 0.99 m from the pivot.
+// UV1.y distinguishes the floor from the vertical brushed panels.
+float3 p=float3(Plan.x,Plan.y,Face.x);
+if (Face.y>.5) {
+    float gap=min(min(1.03-abs(p.x),.94-p.y),p.y+1.);
+    float contact=.51+.49*smoothstep(-.06,.17,gap);
+    float2 d=p.xy*float2(.67,.69);
+    float cone=rcp(1.+dot(d,d));
+    float apron=smoothstep(-1.,.91,p.y)*Landing*(1.-smoothstep(.34,1.04,abs(p.x)));
+    return (float3(.344,.333,.29)*cone+float3(.12,.16,.18)*apron)*contact;
+}
+float3 v=normalize(p-LocalEye.xyz);
+float3 wall=float3(-v.x,v.y,v.z);
+float3 hit=p+wall*((.99-p.y)/max(wall.y,.04));
+float x=abs(hit.x),z=hit.z;
+float opening=smoothstep(.04,.16,wall.y)*(1.-smoothstep(.90,1.13,x))
+             *smoothstep(.02,.20,z)*(1.-smoothstep(1.61,1.84,z));
+float sash=smoothstep(.025,.16,abs(z-.88));
+float pillar=smoothstep(.026,.165,abs(x-.61));
+float brightness=.40+.42*smoothstep(.68,1.35,z);
+float reflection=opening*sash*pillar*brightness*(.34+.66*Landing);
+float endGap=min(.85-p.y,p.y+.986);
+float vertical=min(p.z,2.28-p.z);
+float blocked=(.28+.72*smoothstep(-.02,.48,endGap))*(.34+.66*smoothstep(.025,.50,vertical));
+float grain=1.+.016*sin(426.*p.z+p.y*3.5);
+return float3(.102,.132,.149)*blocked*grain+float3(.38,.44,.46)*reflection;

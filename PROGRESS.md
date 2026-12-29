@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M3 · Rebuild the Second Pad lift
+
+Q02, Q03, Q04, Q06, Q09, Q10, Q18, Q19, Q28, Q30, Q33–37 and Q40. Main and the peeled playable-m3-web-10b tag verified at 5ca359f. G120 changed the car to six glazed openings and metal sides. Tests caught a stationary wall overlap and a 5.50 px miss. Final WebGPU and WebGL 2 renders each pass 48 edge checks. Both Mac editor tiers pass the same path. See artifacts/verify/lift-doorway-proof.jpg, lift-ue-pairs.jpg, g120g-paired.log and g120h–j. Corrected a stale guide elevation test and a missing zero-time draw on manual reload. Launch the development checkout on port 4185. The 4198 archive, standalone Mac app and Windows coverage are unchanged. No independent interior scale or second camera. [Verification](documentation/m3-lift.md).
+
 ## 2026-12-29 · M3 · Verified Web-10b extraction
 
 Q03, Q06, Q08, Q09, Q15, Q16, Q23, Q24, Q27, Q30, Q33, Q36 and Q40. The local ZIP on 4198 passed the 96 real-time readings, eight starts, lift to seat, both pads, recovery at 5,146,158, escape recovery at 93,714, alternate ascent branches, control room and seven duties. Three paired desks agreed with Unreal in 24,841 values on each tier. The phase-start test interrupted on Vite passed on the extraction. See clock1–3, web10bh and web10bl under artifacts/check-10b and corresponding logs under artifacts/verify. Inspected w10b-pilot.jpg and the earlier opaque car in old-lift-gpu.jpg. The lift and upper landing still need revision. Real Windows and low-end devices remain untested. [Verification](documentation/browser-week.md#extracted-route-checks--29-december).

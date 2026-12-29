@@ -110,12 +110,12 @@ export class Inspector {
       if(info.layers.includes('shell'))this.layer.value='shell'
     }
     const pad=mode==='pad'&&!info
-    const refs=info?.provenance ?? (pad?['G01','G04','G05','G26','G34','G36']:['G01','G04','G05'])
+    const refs=info?.provenance ?? (pad?['G01','G04','G05','G26','G34','G36','G120','G123']:['G01','G04','G05'])
     const refHtml=refs.map(id=>'<a target="_blank" rel="noopener" href="'+this.sources[id].url+'" title="'+
       this.sources[id].title+'">'+id+'</a>').join(' &nbsp; ')
     selector('#note').innerHTML='<h2>'+(info?.label ?? 'Human-rated LVM3')+'</h2><p>'+purpose[this.selected]+
       '</p><p>G1-based rehearsal. Paint, internal layouts and fittings are estimates.</p>'+
-      (pad?'<p>Pad layout reconstructed from photographs. Tower bases and tips are estimated.</p>':'')+refHtml
+      (pad?'<p>Pad layout reconstructed from photographs. Tower bases and tips are estimated. The lift follows an installation photo. Car size, lighting and barrier are estimates.</p>':'')+refHtml
     this.apply()
     if(aim)this.frame()
   }

@@ -128,8 +128,38 @@ bool ASitaraMode::LoadPack(const FString& Pack)
         else if (!Pivots[Id].Equals(Pivot,.01)) return false;
         const int32 MeshSection=Slot->GetNumSections();
         Layers.FindOrAdd((Wing||Grid)?Surface:(Cover ? Id+TEXT(".cover") : Id)).Add(Surface);
-        Slot->CreateMeshSection(MeshSection,Points,Indices,Normals,{},Colors,{},false);
-        if (Surface==TEXT("optics") && Id.StartsWith(TEXT("REC.Suit"))) {
+        const bool Liner=Id==TEXT("LIFT") && (Surface==TEXT("panels") || Finish==TEXT("finish.lift_floor"));
+        if (Liner) {
+            if (!LiftSteel) {
+                auto* Steel=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SitaraGenerated/M_LiftSteel.M_LiftSteel"));
+                if (!Steel) return false;
+                Steel->EnsureIsComplete();
+                LiftSteel=UMaterialInstanceDynamic::Create(Steel,Slot.Get());
+            }
+            TArray<FVector2D> Plan,Face;
+            Plan.Reserve(V);
+            Face.Reserve(V);
+            for (const auto& Point:Points) {
+                Plan.Emplace(Point.Y*.01,Point.X*.01);
+                Face.Emplace(Point.Z*.01,Surface==TEXT("deck")?1.:0.);
+            }
+            Slot->CreateMeshSection(MeshSection,Points,Indices,Normals,Plan,Face,{},{},Colors,{},false);
+        } else {
+            Slot->CreateMeshSection(MeshSection,Points,Indices,Normals,{},Colors,{},false);
+        }
+        if (Liner) {
+            Slot->SetMaterial(MeshSection,LiftSteel);
+        } else if (Id==TEXT("LIFT") && Surface==TEXT("glazing")) {
+            if (Finish!=TEXT("finish.lift_glass") || !(Tint.A>0.f && Tint.A<1.f)) return false;
+            auto* Glass=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SitaraGenerated/M_LiftGlass.M_LiftGlass"));
+            if (!Glass) return false;
+            Glass->EnsureIsComplete();
+            auto* Pane=UMaterialInstanceDynamic::Create(Glass,Slot.Get());
+            Pane->SetVectorParameterValue(TEXT("Tint"),Tint*.39f);
+            Pane->SetScalarParameterValue(TEXT("TransmissionLoss"),Tint.A);
+            Slot->SetMaterial(MeshSection,Pane);
+            UE_LOG(LogTemp,Display,TEXT("SITARA car panes %u faces, opacity %.4f"),I/3,Tint.A);
+        } else if (Surface==TEXT("optics") && Id.StartsWith(TEXT("REC.Suit"))) {
             if (!Visor) {
                 Visor=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SitaraGenerated/M_Visor.M_Visor"));
                 if (!Visor) return false;

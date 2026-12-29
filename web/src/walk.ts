@@ -4,8 +4,8 @@ import type {Pilot,Snapshot,Command} from './pilot'
 export function route(f:Snapshot):[string,string,string?,Command?] {
   const {zone,feet:[,,height],direction}=f.access
   const level=height.toFixed(1)+' m above deck'
-  if(direction!==0) return [level,direction===1?'Going up. Turn around to face the crew arm.':'Going down to the launch deck.']
-  if(zone==='lift')return [level,height>0?'Exit toward the capsule or ride down.':'Turn to face the route back to the capsule.',
+  if(direction!==0) return [level,direction===1?'Reconstructed lift. Turn around to face the crew arm.':'Going down to the launch deck.']
+  if(zone==='lift')return [level,height>0?'Exit toward the capsule or ride down.':'Reconstructed lift. Turn to face the crew arm.',
     height>0?'Ride down · F':'Ride up · F','use']
   if(zone==='hatch'){
     if(f.access.door)return ['Access covers',`${f.access.door>0?'Opening':'Closing'} · ${Math.round(f.access.travel*100)}% open`]

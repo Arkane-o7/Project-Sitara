@@ -7,6 +7,7 @@ import {createRenderer,low} from './platform'
 import {Frame} from './coordinates'
 import {groundMotion} from './ground'
 import {Cameras,flightView,carrier,recoveryShot,type CameraName} from './cameras'
+import {liftLighting} from './lift'
 import {workStandards} from './first-light'
 import {parkedFirst} from './first'
 import {buildSite} from './site'
@@ -41,9 +42,9 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   const tau=dry.mul(dry,depth,depth).add(rain.mul(depth))
   near.fogNode=fog(horizon,tau.negate().exp().oneMinus())
   near.add(ambient,sun,sun.target,flood,flood.target)
-  const lamps=[[0,12.46,2.03,3,3.4],[0,9.78,2.49,8,5.8],[0,9.70,40.02,7,5.8],
-    [.15,6.57,39.50,4,5.8],[-.24,3.73,39.44,2.4,5.8]].map(([e,n,u,p,d])=>{
-      const lamp=new T.PointLight(0xffe7d5,p,d)
+  const lamps=[[0,12.46,2.03,2.1,3.4],[0,9.78,2.49,8,5.8],[0,9.70,40.02,7,5.8],
+    [.15,6.57,39.50,4,5.8],[-.24,3.73,39.44,2.4,5.8]].map(([e,n,u,p,d],index)=>{
+      const lamp=new T.PointLight(index===0?0xe8f5ff:0xffe7d5,p,d)
       lamp.position.copy(local([e,n,u]))
       return lamp
     })
@@ -107,6 +108,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
                     inverse:new T.Quaternion(),mesh:m.objects.get('FLP.Wires')!}
     const standard=workStandards(m.pad,m.objects.get('FLP.Light')!,m.parts.get('FLP.Light')!,low)
     return {effects,rescue,m,cabin,blueprint,site,wings,grids,wireSpan,standard,
+            car:liftLighting(m.objects.get('LIFT')!),
             motion:groundMotion(m),clear:remoteTest(m.objects)}
   })
   let model:Awaited<typeof ready>|undefined
@@ -154,6 +156,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     landscape.visible=padDistance<27000
     m.objects.get('LIFT')!.position.y=f.access.feet[2]
     m.objects.get('GATE')!.position.y=m.parts.get('GATE')!.pivot_enu[2]+f.access.feet[2]+1.15*f.access.gate
+    model.car(f.access.feet[2])
     lamps[0].position.y=2.03+f.access.feet[2]
     for(const lamp of lamps)lamp.visible=cameras.mode==='walk'
     // Keep the near end of the bridge from overexposing the shroud.

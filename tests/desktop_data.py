@@ -81,6 +81,9 @@ for stem in ['vehicle','vehicle-low','pad','pad-low','rig','recovery','recovery-
         check_anchor('SERVICE.ductE',(0,986,-513))
     bounds={}
     luminous=set()
+    optical=set()
+    radiance={'finish.lamp':4, 'finish.flood':9, 'finish.beacon':4,
+              'finish.diffuser':1.36, 'finish.lift_sill':.49}
     for section in range(n):
         part,surface,mat=[label() for i in range(3)]
         x,y,z,*rest,size,ni=read('3f6fII')
@@ -88,8 +91,14 @@ for stem in ['vehicle','vehicle-low','pad','pad-low','rig','recovery','recovery-
             emitted=read('3f')
             if max(emitted)>0:
                 luminous.add((part,surface,mat))
-            if mat in ('finish.lamp','finish.flood','finish.beacon'):
-                strength=9 if mat=='finish.flood' else 4
+            if part=='LIFT' and surface=='glazing':
+                assert mat=='finish.lift_glass' and size>0 and ni==216
+                assert abs(rest[3]-.125)<.00001
+                optical.add((surface,mat))
+            elif part=='LIFT' and (surface=='panels' or mat=='finish.lift_floor'):
+                optical.add((surface,mat))
+            if mat in radiance:
+                strength=radiance[mat]
                 assert max(abs(a-b*strength) for a,b in zip(emitted,rest[:3]))<1.e-5,(mat,emitted)
             else:
                 assert emitted==(0.,0.,0.),(mat,emitted)
@@ -116,6 +125,9 @@ for stem in ['vehicle','vehicle-low','pad','pad-low','rig','recovery','recovery-
     if version==4:
         assert ('FLP.PIF','lamps','finish.lamp') in luminous
         assert ('FLP.Light','arrays','finish.flood') in luminous
+        assert {('SLP','well','finish.diffuser'),('SLP','well','finish.lift_sill')}<=luminous
+        assert optical=={('panels','finish.lift_brush'),('panels','finish.lift_panel'),
+                         ('glazing','finish.lift_glass'),('deck','finish.lift_floor')},optical
         print(stem,len(luminous),'luminous sections with glTF colour and strength')
     if stem.startswith('vehicle'):
         assert set(bounds)=={'HS.1','HS.2','CY','LC','ES','SM','CM'}

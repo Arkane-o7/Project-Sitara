@@ -32,9 +32,14 @@ try {
   check.ok(Math.abs(leads[4]-bases[1]-133.5)<1e-5)
   check.ok(Math.abs(lawn[3]-lawn[0]-46)<1e-5 && Math.abs(lawn[5]-lawn[2]-59)<1e-5)
   const span=(key,i)=>ground[key][i+3]-ground[key][i]
-  for(const [key,z] of [['SVAB.cladding',96],['VAB.cladding',82],['SVAB.column',74]]){
+  for(const [key,z] of [['SVAB.cladding',96],['VAB.cladding',82],['SVAB.column',65]]){
     check.ok(Math.abs(span(key,1)-z)<.0001,key)
   }
+  // R07 §§8.1 and 9.3 specify the working guides by elevations above
+  // the hall floor. Test both endpoints as well as the intervening span.
+  const floor=ground['SVAB.cladding'][1]
+  check.ok(Math.abs(ground['SVAB.column'][1]-floor-9)<.0001,'guide foot')
+  check.ok(Math.abs(ground['SVAB.column'][4]-floor-74)<.0001,'guide top')
   check.ok(Math.abs(ground['RAIL.head'][4]+7)<.0001)
   check.ok(Math.abs(ground['SVAB.runway'][4]-ground['SVAB.cladding'][1]-82.17)<.0001)
   check.ok(Math.abs(ground['SVAB.cladding'][1]+8.425)<.0001)

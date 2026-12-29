@@ -6,6 +6,10 @@ from mathutils import Vector, Matrix
 
 # sRGB albedo, metalness and perceptual roughness, illustrative finish samples.
 FINISH = {
+    "lift_floor": ("b6b2a5",.09,.58), "lift_glass": ("88a9b7",.07,.18),
+    "lift_panel": ("96a6ac",.43,.37), "lift_brush": ("a5b0b4",.48,.40),
+    "diffuser": ("eef8ff",.0,.41), "lift_sill": ("e0dcc9",.04,.65),
+    "lift_enamel": ("18405e",.12,.58),
     "gilt": ("efb728",.63,.235), "graphite": ("232534",.12,.58),
     "silicon": ("202765",.26,.23), "grid": ("65749e",.52,.38),
     "asphalt": ("363539",.01,.92), "sandstone": ("b5a28e",0.,.92),
@@ -52,6 +56,13 @@ def material(name):
     bsdf.inputs["Base Color"].default_value = linear(rgb)
     bsdf.inputs["Metallic"].default_value = metal
     bsdf.inputs["Roughness"].default_value = rough
+    if name=="lift_glass":
+        mat.surface_render_method='BLENDED'
+        mat.use_backface_culling=True
+        bsdf.inputs["Alpha"].default_value=.125
+    if name in ("diffuser","lift_sill"):
+        bsdf.inputs["Emission Color"].default_value=linear(rgb)
+        bsdf.inputs["Emission Strength"].default_value=1.36 if name=="diffuser" else .49
     if name in ("lamp","flood","beacon"):
         bsdf.inputs["Emission Color"].default_value = linear(rgb)
         bsdf.inputs["Emission Strength"].default_value = 9 if name=="flood" else 4

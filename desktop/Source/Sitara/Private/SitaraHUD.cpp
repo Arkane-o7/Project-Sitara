@@ -317,7 +317,8 @@ void ASitaraHUD::DrawHUD()
         const FString Zone=Access->GetStringField(TEXT("zone"));
         const double Direction=Access->GetNumberField(TEXT("direction"));
         const bool Lift=Zone==TEXT("lift");
-        Text(64,TEXT("SECOND LAUNCH PAD     /     ")+Zone.ToUpper(),White);
+        Text(64,Lift?FString(TEXT("SECOND PAD    /    LIFT ESTIMATE")):
+             TEXT("SECOND LAUNCH PAD     /     ")+Zone.ToUpper(),White);
         Text(101,FString::Printf(TEXT("%5.2f m    above deck"),Height),White,1.24);
         Text(136,Data->GetBoolField(TEXT("paused"))?TEXT("Paused"):
              FString::Printf(TEXT("Mission clock    %.2fx"),Data->GetNumberField(TEXT("rate"))),White);

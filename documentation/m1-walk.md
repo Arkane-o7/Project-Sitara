@@ -4,6 +4,8 @@ Start with `python3 tools/desktop.py --walk`. Hold W to follow the arrows to the
 
 ## What moved
 
+See the [later bubble lift comparison](m3-lift.md) for the revised car, glazing, controls and G120 installation evidence. The following describes the earlier model and the continuing travel assumptions.
+
 SLP revision 3 builds on the [pad evidence](../research/pad.md). G26 and G03 establish the lift and infrastructure, G27 the crew arm project. Further searches of SHAR and ISRO procurement, integration reports, film and reusable model libraries did not establish a passenger car specification or an as-installed access height. The striped raising bar, shaft, guide details, lighting, safety paint, 1.4 m/s walking pace, 1.64 m eye, 37.53 m stop and 24 s cycle are explicitly illustrative. Keep these separate from the [provisional cabin dimensions](../research/geometry.md). The car closes the barrier for 1 s, follows a cubic rise for 22 s (peak 2.56 m/s) and opens for 1 s. The process is reversible from either landing.
 
 Walking and use are player commands 14 and 15. The 20 Hz core stores local feet, heading, barrier opening and floor. It stops relative motion during lift travel, caps walking at 1× and rejects shortcuts in motion. It includes these operations in save, restore and branch reconstruction. Static clearance comes from eroded floor regions, with directional sliding in substeps up to 17.5 mm. The players on the deck still share a single route, and assisted boarding simultaneously seats three people. Individual boarding, moving hatches and interior movement remain open.

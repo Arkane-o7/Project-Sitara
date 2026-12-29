@@ -2725,5 +2725,41 @@
     "supports": "Forward window at 612, 650 and 675 seconds gives a second check on localised white emission and warmer streaks.",
     "limit": "Another lunar return. The window, exposure and sensor affect the image. Some bright tracks could include debris.",
     "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G120",
+    "publisher": "Department of Space",
+    "title": "Annual Report 2022–23, PDF pp. 82 and 86",
+    "url": "https://www.isro.gov.in/media_isro/pdf/AnnualReport/Annual_Report_2022_23_Eng.pdf#page=82",
+    "supports": "Car interior during bubble lift erection on the umbilical tower, temporary supply trials, crew arm fit and white room configuration. Separate human factors studies.",
+    "limit": "A single oblique installation photo. No car dimensions or speed. The suit change study concerned operations in space.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G121",
+    "publisher": "Department of Space",
+    "title": "Annual Report 2021–22, PDF p. 111",
+    "url": "https://www.isro.gov.in/media_isro/pdf/AnnualReport/annual_report_english.pdf#page=111",
+    "supports": "Construction view of the crew arm installation on the umbilical tower.",
+    "limit": "Partial structure. No reliable camera calibration or interior view.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G122",
+    "publisher": "Department of Space",
+    "title": "Annual Report 2025–26, PDF p. 117",
+    "url": "https://www.isro.gov.in/media_isro/pdf/AnnualReport/Annual_Report_2025_26_Eng_29042026_Rev.pdf#page=117",
+    "supports": "SLP white room purpose for preflight suit servicing and zipline testing.",
+    "limit": "No crew preparation sequence, detailed room plan or evidence of a flight configuration.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G123",
+    "publisher": "Department of Space",
+    "title": "Annual Report 2023–24, PDF pp. 88 and 128",
+    "url": "https://www.isro.gov.in/media_isro/pdf/AnnualReport/Annual_Report_2023_24_English.pdf#page=88",
+    "supports": "Reports commissioning of the bubble lift and white room panel tests. Records modifications to the SLP for human spaceflight.",
+    "limit": "Does not establish that the G120 interior or the trial configuration persisted.",
+    "reviewed": "2026-12-29"
   }
 ]

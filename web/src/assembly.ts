@@ -33,9 +33,15 @@ export async function loadAssembly(low:boolean) {
     if(!atRest(p.id))item.visible=false
     item.traverse(child=>{
       if(child instanceof T.Mesh) {
-        child.castShadow=child.receiveShadow=true
         child.userData.part=p.id
         child.userData.surface=partOf(child,'surface')
+        const pane=p.id==='LIFT'&&child.userData.surface==='glazing'
+        child.castShadow=child.receiveShadow=!pane
+        if(pane){
+          if(!child.material.transparent)throw Error('Missing lift glazing')
+          child.material.depthWrite=false
+          child.material.side=T.FrontSide
+        }
       }
     })
   }

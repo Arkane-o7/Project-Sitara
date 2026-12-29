@@ -167,14 +167,14 @@ void ASitaraMode::StartPlay()
     BuildBayLights();
     BuildStandards();
     // Illustrative work lights at the lift, landings, bridge and service equipment.
-    const float LightLevels[]={6.f,17.f,11.f,6.f,4.f,46.f,34.f};
+    const float LightLevels[]={4.2f,17.f,11.f,6.f,4.f,46.f,34.f};
     for (float Level:LightLevels) {
         auto* Lamp=NewObject<UPointLightComponent>(Display);
         Lamp->SetMobility(EComponentMobility::Movable);
         Lamp->SetIntensityUnits(ELightUnits::Candelas);
         Lamp->SetIntensity(Level);
         Lamp->SetAttenuationRadius(Level<10?340.f:580.f);
-        Lamp->SetLightColor(FLinearColor(1.f,.855f,.695f));
+        Lamp->SetLightColor(WorkLights.IsEmpty()?FLinearColor(.807f,.913f,1.f):FLinearColor(1.f,.855f,.695f));
         Lamp->SetCastShadows(false);
         Lamp->RegisterComponent();
         WorkLights.Add(Lamp);
@@ -805,6 +805,13 @@ void ASitaraMode::Present()
         GetWorld()->GetFirstPlayerController()->GetViewportSize(W,H);
         if (H>0 && W*9>H*16) Fov=2.*FMath::RadiansToDegrees(
             FMath::Atan(FMath::Tan(FMath::DegreesToRadians(Fov*.5))*(W*9./(H*16.))));
+    }
+    if (LiftSteel && Meshes.Contains(TEXT("LIFT"))) {
+        const auto& Car=Meshes.FindChecked(TEXT("LIFT"));
+        const FVector LocalEye=Car->GetComponentTransform().InverseTransformPosition(Eye)*.01;
+        const double CarHeight=Feet.Z*.01;
+        LiftSteel->SetVectorParameterValue(TEXT("LocalEye"),FLinearColor(LocalEye.Y,LocalEye.X,LocalEye.Z));
+        LiftSteel->SetScalarParameterValue(TEXT("Landing"),1.-FMath::SmoothStep(.42,2.68,FMath::Min(CarHeight,37.53-CarHeight)));
     }
     Environment(Eye,Pad,Center,Sun);
     UpdatePlume(Eye,Pad,Attitude);

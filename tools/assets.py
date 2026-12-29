@@ -39,6 +39,7 @@ subprocess.run([sys.executable,str(root/"tests/first_mesh.py"),str(args.out)],ch
 subprocess.run([sys.executable,str(root/"tests/bay_fit.py"),str(args.out)],check=True)
 subprocess.run([sys.executable,str(root/"tests/carrier_fit.py"),str(args.out)],check=True)
 subprocess.run([sys.executable,str(root/"tests/path_geometry.py"),str(args.out)],check=True)
+subprocess.run([sys.executable,str(root/"tests/lift_fit.py"),str(args.out)],check=True)
 
 subprocess.run([args.blender,"--background","--factory-startup","--python-exit-code","1",
                 "--python",str(root/"blender/sweep_cabin.py"),"--",str(args.out)],check=True)

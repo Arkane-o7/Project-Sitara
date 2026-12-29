@@ -101,7 +101,7 @@ def crane(p):
     p.layer="skin"
 
 def tower(detail):
-    p=Part("SLP","Second Launch Pad · umbilical tower",(0,11,0),["G02","G03","G15","G26"],detail)
+    p=Part("SLP","Second Launch Pad · umbilical tower",(0,11,0),["G02","G03","G15","G17","G26","G120","synthetic"],detail)
     # Ten by ten shaft. Keep two actual openings in the front face.
     p.layer="shaft"
     for s in (-1,1):
@@ -154,7 +154,39 @@ def tower(detail):
     p.box("portal",(0,10.21,59.8),(9.74,.62,2.6))
     for i in range(10):
         p.box("beam",(0,9.88,58.84+i*.21),(8.21,.13,.064))
-    p.box("shade",(0,14.51,24.31),(5.92,.28,49.2))
+    # The interior visible past the glazing is inferred. Keep the external
+    # shaft closed, as on the inspected sides of G15/G17. Fixed service
+    # lights and rail brackets give the car a real moving reference.
+    p.layer="well"
+    p.box("shade",(0,16.92,24.31),(5.92,.28,49.2))
+    for s in (-1,1):
+        p.box("truss",(s*1.64,15.31,21.1),(.20,2.95,44.7))
+        p.box("steel",(s*1.175,14.25,21.1),(.118,.151,44.7))
+        p.box("alloy",(s*1.175,14.14,21.1),(.039,.094,44.7))
+        for x in (1.37,1.43):
+            p.rod("gunmetal",(s*x,14.44,-1),(s*x,14.44,42),.019,n=8)
+    for z in (0,WALK):
+        p.box("lift_sill",(0,16.70,z-.50),(3.12,.10,1.44))
+        p.box("diffuser",(0,16.71,z+1.46),(3.12,.10,2.44))
+        p.box("alloy",(0,16.646,z+.231),(3.12,.092,.035))
+        for s in (-1,1):
+            p.box("lift_sill",(s*1.518,15.40,z-.50),(.036,2.49,1.44))
+            p.box("diffuser",(s*1.518,15.40,z+1.46),(.036,2.49,2.44))
+            p.box("alloy",(s*1.484,15.40,z+.231),(.045,2.49,.035))
+        p.box("lamp",(0,16.53,z+2.69),(2.55,.14,.065))
+    p.layer="well-trim"
+    for i in range(17):
+        z=3.04+1.96*i
+        p.box("truss",(0,16.61,z),(3.05,.16,.14))
+        p.box("beam",(0,16.68,z+.96),(2.95,.065,1.726))
+        if i%2==0:
+            p.box("steel",(0,16.54,z+1.51),(1.18,.102,.158))
+            p.box("diffuser",(0,16.48,z+1.51),(1.09,.041,.094))
+        for s in (-1,1):
+            p.box("steel",(1.368*s,14.30,z),(.46,.18,.113))
+            if detail:
+                p.box("alloy",(1.27*s,14.19,z),(.073,.044,.193))
+                p.box("shade",(.92*s,16.58,z+.80),(.148,.115,1.49))
     p.layer="guide"
     for s in (-1,1):
         for x in (1.28,1.43):
@@ -234,30 +266,105 @@ def bridge(detail):
 
 
 def lift(detail):
-    p=Part("LIFT","Crew lift",(0,12.55,0),["G03","G26"],detail)
-    floor(p,0,12.55,0,2.23,2.072)
+    """G120 car during erection. All dimensions in metres are fitted estimates."""
+    from math import atan2, hypot
+    p=Part("LIFT","Bubble lift · installation study",(0,12.55,0),
+           ["G03","G26","G120","G123","synthetic"],detail)
+    # Existing moving platform and floor socket. The floor is level across
+    # the doorway. No temporary protective wrapping or construction treads.
+    p.box("deck",(0,12.55,-.085),(2.23,2.072,.122),layer="deck")
+    p.box("lift_floor",(0,12.55,-.012),(2.19,2.07,.024),layer="deck")
+    for side in (-1,1):
+        p.box("truss",(side*1.055,12.55,-.24),(.12,2.072,.26))
+    p.box("steel",(0,11.561,.002),(1.65,.087,.004))
+    for i in range(4):
+        p.box("alloy",(0,11.528+i*.019,.005),(1.60,.009,.003))
+    if detail:
+        for x in (-.55,0,.55):
+            p.box("seam",(x,12.59,.0006),(.005,1.96,.0012))
+        for y in (12.04,12.53,13.02):
+            p.box("seam",(0,y,.0008),(2.10,.005,.0016))
+    p.box("steel",(0,12.55,2.38),(2.23,2.072,.16))
+    p.box("liner",(0,12.55,2.288),(2.07,2.04,.024))
+    for x in (-.56,.56):
+        p.box("carbon",(x,12.49,2.274),(.13,1.52,.019))
+        p.box("flood",(x,12.49,2.264),(.091,1.48,.009))
+
+    # Reflective side panels and folded edges. Keep the existing sliding
+    # barrier inside the jambs with its full travel behind the header.
     for s in (-1,1):
-        for y in (11.57,13.54):
-            p.box("steel",(s*1.06,y,1.18),(.104,.10,2.36))
-        rails(p,(s*1.05,11.59),(s*1.05,13.54),0,2,"rail")
-        p.box("portal",(s*1.069,12.55,.31),(.085,1.88,.62))
-        p.box("beam",(s*1.069,12.55,2.01),(.085,1.88,.44))
-    p.box("truss",(0,12.55,2.38),(2.23,2.072,.16))
-    p.box("lamp",(0,12.55,2.288),(1.41,.19,.04))
+        p.box("gunmetal",(s*1.079,12.55,1.15),(.061,2.047,2.30))
+        for i in range(4):
+            y=11.827+i*.49
+            p.box("lift_panel" if i%2 else "lift_brush",(s*1.050,y,1.17),
+                  (.022,.486,2.205),layer="panels")
+            if detail:
+                p.box("alloy",(s*1.038,y-.240,1.17),(.005,.004,2.201))
+        p.box("steel",(s*1.038,12.55,.035),(.04,2.03,.070))
+        p.box("chrome",(s*1.025,12.55,.074),(.02,2.027,.009))
+        p.box("carbon",(s*.960,11.526,1.15),(.309,.022,2.30))
+        p.box("steel",(s*.823,11.54,1.149),(.042,.042,2.298))
+        p.box("alloy",(s*.808,11.540,1.15),(.016,.044,2.30))
+        p.box("gunmetal",(s*1.047,11.66,1.15),(.013,.18,2.30))
+    p.box("gunmetal",(0,11.541,2.188),(1.61,.049,.198))
+    p.box("alloy",(0,11.533,2.078),(1.607,.035,.022))
+    # The probable flush station is visible on the left in G120. The
+    # controls and speaker are illustrative. No live floor values on it.
+    p.box("steel",(-1.016,11.91,1.21),(.035,.272,1.52))
+    p.box("alloy",(-.996,11.91,1.21),(.008,.255,1.496))
+    p.box("seal",(-.989,11.91,1.53),(.009,.17,.073))
+    if detail:
+        for j in range(7):
+            p.box("deck",(-.991,11.91,1.664+j*.009),(.009,.108,.004))
+    for i,finish in enumerate(("guard","green")):
+        z=1.13+.111*i
+        p.rod("gunmetal",(-.993,11.91,z),(-.98,11.91,z),.035)
+        p.rod(finish,(-.98,11.91,z),(-.974,11.91,z),.025)
+
+    # Projected on G120. Return panes are planar facets, with unequal
+    # lights above and below a common sash. Only the glazing transmits.
+    def facet(a,b,left,right):
+        x0,y0=a
+        dx,dy=b[0]-x0,b[1]-y0
+        width=hypot(dx,dy)
+        angle=atan2(dy,dx)
+        def cut(mat,l,r,bottom,top,thick,front=0,layer="frame"):
+            f=(l+r)/2/width
+            p.box(mat,(x0+dx*f+dy*front/width,y0+dy*f-dx*front/width,(top+bottom)/2),
+                  (r-l,thick,top-bottom),angle,layer)
+        L,R=left,width-right
+        # The two short panes terminate above the central sill in the
+        # photographic fit. The return step is estimated, not surveyed.
+        sill=.128 if dy else .107
+        cut("lift_enamel",0,width,0,sill,.08)
+        cut("lift_enamel",0,width,1.722,2.29,.08)
+        cut("alloy",0,width,1.771,1.788,.012,.043)
+        cut("seal",0,width,2.078,2.221,.016,.043)
+        for i in range(4):
+            cut("steel",0,width,2.087+.033*i,2.101+.033*i,.024,.052)
+        cut("steel",0,width,.015,.081,.011,.043)
+        cut("lift_enamel",0,width,.815,.945,.08)
+        cut("seal",0,width,.831,.842,.012,.042)
+        if detail:
+            cut("truss",0,width,.914,.92,.01,.043)
+            cut("alloy",0,width,sill-.011,sill,.012,.044)
+        for l,r in [(0,L),(R,width)]:
+            cut("lift_enamel",l,r,sill,.815,.08)
+            cut("lift_enamel",l,r,.945,1.722,.08)
+        for lo,hi in [(sill,.815),(.945,1.722)]:
+            cut("lift_glass",L,R,lo,hi,.010,layer="glazing")
+            if detail:
+                for bottom,top in [(lo,lo+.012),(hi-.012,hi)]:
+                    cut("rubber",L,R,bottom,top,.024,.006)
+                for l,r in [(L,L+.011),(R-.011,R)]:
+                    cut("rubber",l,r,lo+.012,hi-.012,.024,.006)
+    facet((-.61,13.54),(.61,13.54),.065,.065)
+    facet((-1.054,13.386),(-.61,13.54),.165,.073)
+    facet((.61,13.54),(1.054,13.386),.073,.165)
     for s in (-1,1):
-        p.box("gunmetal",(.97*s,11.601,1.34),(.081,.079,1.88))
-        p.box("steel",(.97*s,11.611,2.21),(.137,.095,.10))
-        p.box("alloy",(.97*s,11.55,1.41),(.015,.026,1.59))
-        for i in range(8):
-            p.box("rail",(.93*s,11.88+i*.206,.012),(.052,.153,.008))
-    p.box("shade",(0,13.488,1.57),(1.87,.032,1.04))
-    for i in range(9):
-        p.box("portal",(0,13.463,1.25+i*.072),(1.53,.035,.029))
-    p.box("portal",(0,13.56,1.14),(2.07,.11,2.29))
-    rails(p,(-1.05,13.39),(1.05,13.39),0,3,"rail")
-    p.box("black",(.93,11.89,1.27),(.16,.31,.54))
-    for i in range(2):
-        p.rod("green" if i else "guard",(.838,11.89,1.18+i*.16),(.91,11.89,1.18+i*.16),.049)
+        p.box("lift_panel",(s*.61,13.481,1.143),(.119,.093,2.286))
+        p.box("steel",(s*.568,13.432,1.143),(.019,.013,2.286))
+        p.box("chrome",(s*.656,13.431,1.143),(.015,.013,2.286))
     p.socket("floor",(0,12.55,0))
     return p
 

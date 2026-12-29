@@ -139,6 +139,7 @@ private:
     double LightBay(const FVector& Eye,const FVector& Pad);
     UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> WellLights;
     UPROPERTY() TObjectPtr<USpotLightComponent> TransferLight;
+    UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> LiftSteel;
     UPROPERTY() TMap<FString,TObjectPtr<UMaterialInstanceDynamic>> Visors;
     UPROPERTY() TObjectPtr<UProceduralMeshComponent> Vapour;
     UPROPERTY() TObjectPtr<UPointLightComponent> ExhaustLight;

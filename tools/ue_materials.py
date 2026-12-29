@@ -227,6 +227,36 @@ def fog_cards(atlas):
     finish(m)
 
 
+def lift():
+    # Match the same moving optical frame as web/src/lift.ts. Per-mesh
+    # coordinates stay stable at any origin offset or height.
+    m=graph('M_LiftSteel',True)
+    settings(m,two_sided=False)
+    entries=[
+        ('Plan',node(m,u.MaterialExpressionTextureCoordinate,-1100,-440,coordinate_index=0)),
+        ('Face',node(m,u.MaterialExpressionTextureCoordinate,-1100,-250,coordinate_index=1)),
+        ('LocalEye',node(m,u.MaterialExpressionVectorParameter,-1100,-50,parameter_name='LocalEye',
+                         default_value=u.LinearColor(0.,-2.,1.64,1.))),
+        ('Landing',node(m,u.MaterialExpressionScalarParameter,-1100,280,parameter_name='Landing',
+                        default_value=1.))]
+    shade=node(m,u.MaterialExpressionCustom,-490,-190,description='Car walls and floor',
+               code=(ROOT/'desktop/Shaders/Lift.ush').read_text(),
+               output_type=u.CustomMaterialOutputType.CMOT_FLOAT3,
+               inputs=[settings(u.CustomInput(),input_name=k) for k,_ in entries])
+    for k,n in entries:
+        if not edit.connect_material_expressions(n,'',shade,k):
+            raise ValueError('Missing lift material input '+k)
+    output(shade,prop.MP_EMISSIVE_COLOR)
+    finish(m)
+    m=graph('M_LiftGlass',True)
+    settings(m,blend_mode=u.BlendMode.BLEND_TRANSLUCENT,two_sided=False)
+    output(node(m,u.MaterialExpressionVectorParameter,-610,-180,parameter_name='Tint',
+                default_value=u.LinearColor(.21,.31,.38,1.)),prop.MP_EMISSIVE_COLOR)
+    output(node(m,u.MaterialExpressionScalarParameter,-610,120,parameter_name='TransmissionLoss',
+                default_value=.125),prop.MP_OPACITY)
+    finish(m)
+
+
 def visor():
     m=graph('M_Visor',True)
     settings(m,blend_mode=u.BlendMode.BLEND_TRANSLUCENT,two_sided=False)
@@ -436,6 +466,7 @@ if planet_only:
 if entry_only or (not room_only and not planet_only):
     entry_light(image('T_Ripples',True))
 if not entry_only and not room_only and not planet_only:
+    lift()
     visor()
     descent()
     ocean(image('T_Ripples',True))

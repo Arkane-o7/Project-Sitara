@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Rebuilt the lift from the installation photograph. Added view-dependent panel reflections, the shaft lights and checks for aperture geometry and moving clearance in both clients. [Review](documentation/m3-lift.md).
+
 - Verified the Web-10b archive with both graphics paths, through crew recovery, replays, held polls, paired desks and live entry. The test Mac sustained 60 fps in the timed room, chart and entry samples. [Review](documentation/browser-week.md#extracted-route-checks--29-december).
 
 - Repaired the live flight clock and recovery chart comparison when the worker completes a step between frames. The text view identifies the latest worker tick separately and preserves the event list that belongs to the drawn frame [Review](documentation/browser-week.md#web-10b-and-the-live-clock).

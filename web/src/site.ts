@@ -88,9 +88,12 @@ export async function buildSite(low:boolean,photo:T.Texture) {
   site.add(crowns)
   const deck=new T.Group()
   for (const h of [5,24,43]) {
-    const lamp=new T.PointLight(0xffcb90,380,21,1.8)
+    // The work floods face out from the tower across the launcher.
+    // A bare point source was projecting through the lift and arm walls.
+    const lamp=new T.SpotLight(0xffcb90,h===43?130:380,21,1.12,.72,1.8)
     lamp.position.set(2,h,-7.2)
-    deck.add(lamp)
+    lamp.target.position.set(0,h-1.1,0)
+    deck.add(lamp,lamp.target)
   }
   site.add(deck)
   function light(local:number,range:number,yaw:number) {
