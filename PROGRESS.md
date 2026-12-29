@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## Web-16b · Final radio and sync check
+
+Verified the tag playable-m6-web-16b-cobalt at 9b15098190e6ac98f5f562ad72255c56f4dcf952 and main through e811750. Repeated the entire RADIO=1 test/film-mix.mjs pair on the 4356 extraction without parallel renders and ran tools/check_film_mix.py --radio. No timeout. Both backends produced byte-identical tracks and peaks of 2010, 0 and 0 for cabin, muted and orbital monitoring. See artifacts/cold16b-film-mix in mission-light. Final outer storage check including the engine and movies reported 99.129 GB and 39.65 GB free.
+
 ## Web-16b Cobalt · Playable mission lighting release
 
 Ran tools/check_kit.py, tools/web_inputs.py and tools/package_web.py Sitara-Web-16b-Cobalt for 9b15098. Verified all 60 files and the extracted server on 4356. [Release, repeatable checks, measured intervals and unverified targets](documentation/cobalt.md#web-16b-cobalt). Both tiers passed the seven mission starts and 31-pose camera run, including ordinary control handoff. A replay of the last three seconds resolves the attempted capture past terminal handover. Radio export initially timed out when clicking Export. The isolated High run and both backend WAV checks passed unchanged. Review artifacts/review/Sitara-16b-comparison.mp4, Sitara-16b-mission.mp4, Sitara-16b-{gpu,gl}.jpg and Sitara-Cobalt-sound.mp4. The 99.302 GB count includes UE and the local movies. The full native build remains above budget.
