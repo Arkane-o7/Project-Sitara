@@ -174,3 +174,38 @@ python3 ../tests/weather_contrast.py $D/storm
 The Begin button appeared after 350 ms on 1280 × 720 Low WebGL 2 and 267 ms on automatic WebGPU in the offline opening test. Both entered vehicle inspection and boarded. Gallery and aisle each gave 60.0 mean fps and 16.70–16.80 ms p95 across 240 intervals at 1920 × 1080 WebGPU and 1280 × 720 Low WebGL 2. Both duties passed the six layouts. The remote camera's storm to clear contrast ratio measured 0.495 and 0.477 respectively. See `artifacts/verify/web08-desks.jpg`.
 
 Native and Wasm reached tick 5146158 with 381 events, including checks from four saves. The short case reached 283650 with 154 events, and the escape reached 93714 with 119. All eight flight starts and three ground starts agreed. Browser preparation, phase cards, manual recording preservation, escape, full recovery on both backends and emulated touch, short layout reloads, portable files, checksum rejection, model boundary, private storage, walking, survey, field, camera tracking, controller, ingress, keyboard, hold, outage, replay and scrub passed. The capsule is still too dark in the night entry view. Inspect `artifacts/verify/web08-flight.jpg`, `{b08,web08}*.log` and `artifacts/check-08`. These results apply to muted headless Chrome on this Mac. Windows, physical touch, representative low-end machines and a current packaged UE build remain untested.
+
+## Web-09 from an extraction
+
+29 December 2026 UTC. Use the [local flight](http://127.0.0.1:4196/flight.html) or [Low](http://127.0.0.1:4196/flight.html?quality=low&backend=gl). The source was `c5bd607`, model `62b83e9089d0`. The local `artifacts/package/Sitara-Web-09.zip` weighs 36,307,126 bytes. Its SHA-256 is `993118e3f6f521a7dec6d099275d4ff62544b3eeb5cfdd01b32c6ecb4aeffeb2`. The two ZIPs, extractions and 54 site file hashes matched. Web-08 remains on port 4195. Keep using the same address when resuming a recording.
+
+Try **Choose phase → Night splashdown → Start here → N → Recovery team → B**. Use **A** to look at the search chart, **Q** to select an order, **Enter** to send it and **B** to take the helm. Follow the actual fixes and bring all three crew aboard. The [desk exercises](m3-room.md) also cover the launch poll, crew readiness, rain hold, vehicle, trajectory and delayed communications.
+
+From the main directory after extracting the ZIP, verify the files and start a private listener. In the test checkout, repeat the previous browser exercises with the new address, new evidence folders and `check-09` references. For the three new stations, use the saved Unreal inputs and run both comparisons. Choose fresh evidence names on reruns.
+
+```sh
+python3 tools/quiet.py --check
+python3 artifacts/package/Sitara-Web-09/serve_web.py --verify-only
+python3 artifacts/package/Sitara-Web-09/serve_web.py --no-open --port 4196
+```
+
+```sh
+cd web
+export BASE=http://127.0.0.1:4196 D=../artifacts/check-09
+for tier in 0 1; do
+  ref=room-1312x738/rc29
+  if [ "$tier" = 1 ]; then ref=room-low-1120x630/rc30; fi
+  for test in dynamics-parity comms-parity recovery-parity; do
+    REF=../artifacts/ue/offscreen/$ref LOW=$tier ART=$D/paired-$tier/$test \
+      node --experimental-strip-types test/$test.mjs || exit 1
+  done
+done
+```
+
+The High and Low comparisons each passed 28 tracking states, 37 communications states and 53 recovery states. Maximum numerical difference was zero across 8,843, 1,314 and 14,684 values respectively. The browser replayed timed commands using its own pilot. Native and Wasm reached 5,146,158 ticks and 381 events with four restores, 283,650 and 154 on the short flight, and 93,714 and 119 on escape. All eight phase starts, three preparation starts and scene transforms matched.
+
+In muted headless Chrome on this Mac the offline Begin button appeared after 384 ms in Low WebGL 2 and 286 ms in WebGPU at 1280 × 720. Gallery, aisle and the three new duties each averaged 60.0 fps for 240 intervals per view at 1920 × 1080 WebGPU and 1280 × 720 Low WebGL 2. Median was 16.70 ms and p95 16.70–16.80 ms. The boat closed on its reported fix from 1,561 m to about 1,462 m during the recovery timing run. These observations do not establish performance on a low-end PC.
+
+Phase starts and the recovery layout check were interrupted and passed on a fresh run. Preparation, field survey, crew walk, 37.53 m lift, boarding, control inputs, weather, tracking, communication, recording transfer, corrupt file rejection, checkpoint retention, orbital insertion, abort, entry, splashdown, recovery, pause, resume and replay passed. See the local `artifacts/check-09`, `artifacts/verify/{b09,web09}*.log` and `artifacts/verify/web09r-{journey,sea}.jpg`. The capsule is still very dark during night entry. Physical touch, other browsers, Windows, low-end machines and a current standalone Unreal build remain open.
+
+The first full paired launch poll (web09r-control) stopped with ENOENT at the missing Low trace. I left the older pilot's recordings separate, captured 19 frames with `python3 tools/desktop.py --mute --offscreen --control --low` and reran `UE=../artifacts/ue/offscreen ART=$D/web09s/control node --experimental-strip-types test/control.mjs` from web with BASE as above. Tick 641 began a 600-tick hold, tick 773 paused and tick 1981 released the vehicle once. WebGPU, Low WebGL 2 and emulated touch matched their paired inputs including lost contact, restore and scrub. See the two `web09s-*.log` files and `artifacts/ue/offscreen/control-low` in the test checkout.

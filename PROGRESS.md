@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M3 · Web-09 archive
+
+Q02, Q03, Q05, Q16, Q22–24, Q30, Q33, Q36 and Q40. Both extractions verified 54 site files. Seven desks are playable. The three latest duties matched 24,841 numbers on each graphics tier against the Mac editor. I regenerated the missing Low comparison for the launch poll and verified the hold, release, link loss and replay. Native and Wasm matched full flight, short flight, abort and phase starts. The night entry rim is still dark. The [inactive browser archives](STORAGE.md#inactive-browser-extractions) now share 1.73 GB of verified identical static assets. Windows, other browsers, representative low-end devices and a new Mac standalone remain open. [Verification](documentation/browser-week.md#web-09-from-an-extraction).
+
 ## 2026-12-28 · M3 · Seven desks in both development clients
 
 Q02, Q03, Q05, Q16, Q22–24, Q30, Q33, Q36 and Q40. The Mac editor passed 202 captures on each tier. Browser comparisons of 53 recovery states matched 14,684 numeric readings per tier, plus earlier radio and dynamics pairs. Reviewed the final held fix against the fresh direct fix in both renderers. Restored the last chart shortcut and disabled inapplicable terminal controls. The Mac build, six recovery layouts, room, keyboard, grid, weather and persistence checks passed. [Storage review](STORAGE.md#room-and-earlier-visual-checks) consolidated 2.189 GB of duplicate inactive test images with every path and hash preserved. Windows, hardware controllers, cooked builds and low-end devices remain untested here [Verification](documentation/m3-room.md#night-recovery-comparison).

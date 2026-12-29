@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Web-09 brings Dynamics, Communications and Recovery into the same playable room as the four existing duties. The browser and Mac editor passed paired tests at both detail levels. [Review](documentation/browser-week.md#web-09-from-an-extraction).
+
 - The Mac editor adds the Recovery chair, a live search plot, orders at sea and separate crew transfers. Both clients retain the final chart and log after completing the recovery [Review](documentation/m3-room.md#night-recovery-comparison).
 
 - The development browser has seven ground duties. Use the Recovery chair to compare a search prediction with delayed observations, launch a boat, haul the capsule aboard and assist the three crew in turn [Review](documentation/m3-room.md#search-checks).
