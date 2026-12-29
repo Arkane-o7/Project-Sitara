@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Web-25 Orbit](documentation/web-25-orbit.md) brings Nav, steering in space and orbit changes into the local offline game with a new flight guide.
+
 - **V** opens [Orbit burn](documentation/piloting.md#change-your-orbit) after qualification. Compare altitude curves, aim, fire, watch the engines from outside and check the actual result. Map photo mode can now switch cameras and restore the selected path.
 
 - Added [finite orbit changes](documentation/piloting.md#orbit-change-model) to the shared flight simulation. The pilot can compare a proposed burn with coasting, ignite after attitude lock and cut thrust. The preview includes an immediate return reserve.

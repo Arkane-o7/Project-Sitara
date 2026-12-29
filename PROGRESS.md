@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 UTC · M1–M6 · Web-25 Orbit
+
+[Play the checked extraction](http://127.0.0.1:4360/flight.html). [Rebuild, launch and capture review](documentation/web-25-orbit.md) covers arc29 and launch25-01 through launch25-04. Main 638217e matched the crew pilot. A new offline package passed startup, steering, manual insertion and orbit change on both renderers. Both recordings sought and played to the end. Two drops on the first High playback and a 112 ms capture gap remain documented. Next compare the engine visuals against independent evidence. No native integration or low-end hardware claim.
+
 ## 2026-12-29 UTC · M1–M4 · Fly an orbit change from the browser
 
 [Open First orbit](http://127.0.0.1:4185/flight.html?practice=orbit) and press Enter then V for the [burn controls](documentation/piloting.md#change-your-orbit). [Checks through arc26](documentation/piloting.md#orbit-change-browser-checks) in the crew checkout compared the two altitude curves, adjusted duration, turned, fired, compared automatic and early cutoff and reopened a proposal. Verified across seven layouts. Flight camera changes during a proposed burn now return to that proposal. arc26 also checked live saves, photos and video, rewind, corrected launch and the orbital map against the native pilot. Physical controllers, actual phones, Unreal runtime and Windows are open. [arc24 and arc28](STORAGE.md#orbit-exercise-checks) saved 263,804,546 bytes while retaining all comparison images and lossless archive copies of the stale model exports.

@@ -1,5 +1,7 @@
 # Known issues and untested targets
 
+[Web-25 Orbit](documentation/web-25-orbit.md) shows oversized blue engine light against the night sky. Attitude jet pulses have no matching visual yet. A 7.835 s recording on High had a 112 ms gap and two reported playback drops on first review, zero on isolated replay. The gap remains in the file. Low recorded 234 frames with a 50 ms maximum gap here. Hardware coverage remains open.
+
 [Web-24 Crew](documentation/web-24-crew.md) is the local camera build from 9b5f9cf. The cold High van screenshot exceeded 6 seconds once. Isolated preparation reruns passed on each tier. Nav landed later. Unreal cabin changes are isolated at 0aff6c3 pending the editor build, near-plane inspection and 25-frame playback proof.
 
 The first Fly action may still take tens of seconds on a cold shader cache. The launch clock waits. The virtual filming positions and facial details are illustrative. The 393 × 852 camera checks use desktop browser emulation. Physical phones and the first cut after walking aboard still need separate review.

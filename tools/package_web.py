@@ -53,7 +53,8 @@ With the crew aboard, Shift+X cycles the cabin wide shot, the three
 seat portraits and the two profiles. X returns to the instruments.
 Changing the lens does not move your pilot or take over the flight.
 
-Use 5 for flight readings, 6 for propellant and 7 for your orbit.
+Use 5 for flight readings, 6 for propellant, 7 for your orbit and 8
+for Nav. Compare the nose and velocity markers while you turn.
 Try Direct with a vertical climb. If you miss orbit, try Rewind ascent,
 then Branch and Fly from here to steer downrange.
 
@@ -65,6 +66,18 @@ it again when speed error reaches zero. Both ends of your orbit must
 stay between 380 and 420 km for one full turn. If you miss, try Rewind
 burn and branch from there. During Transfer in any launch, press V to
 take over the burn or hand it to guidance.
+
+Want to start in space? Choose First orbit with P, 1, Enter. Press
+R to steer with the jets. Turn with W/S, A/D and Q/E. Let go and
+watch the module brake, then hold the new attitude. R releases hold.
+Press V to change orbit. Compare the amber coast and dashed violet
+prediction. A/D chooses Prograde or Retrograde. W/S adjusts the
+duration. Try 60 seconds. Press Enter to align if needed. Speed up
+the turn with 2, return to normal with 1. When the button reads Ignite,
+press Enter. Press 4 to watch from outside. Let the burn finish or
+press Enter to cut early. Compare Plan and Flown on the map. Press N
+to plan a return. Fuel limits and vehicle performance are estimates
+for this fictional rehearsal.
 
 In flight choose the camera button or press F2 to pause and frame a
 picture. Drag to look around. Pinch or press + and - to zoom. Save photo

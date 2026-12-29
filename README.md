@@ -1,17 +1,20 @@
 # SITARA
 ### Fly an Indian spacecraft from launch through recovery
 
-For the live crew cameras run `npm --prefix web run dev -- --port 4350` in the source checkout and [open Flight](http://127.0.0.1:4350/flight.html). Choose **Fly**, press **Shift+X** for the cabin, **X** for instruments, **F2** to frame a photo or **F3** to record. Camera choices are also on the flight display.
-
 Pilot a fictional Gaganyaan rehearsal from Sriharikota. Choose assistance, steer the rocket, shed spent stages and see whether your trajectory clears Earth. Explore the vehicle, take a crew seat or run a control desk. Review a recording and fly a different branch. [SITARA](PROJECT_VISION.md) is a working title. Both the local browser and desktop clients use the C++ flight model. New controls arrive in the browser first.
 
-## Play Web-24 Crew
+## Play Web-25 Orbit
 
-[Play the extracted game](http://127.0.0.1:4357/flight.html) · [Low graphics](http://127.0.0.1:4357/flight.html?quality=low&backend=gl) · [Package checks](documentation/web-24-crew.md)
+[Play Web-25 Orbit](http://127.0.0.1:4360/flight.html) · [Low graphics](http://127.0.0.1:4360/flight.html?backend=gl&quality=low) · [First orbit](http://127.0.0.1:4360/flight.html?practice=orbit) · [Package checks](documentation/web-25-orbit.md)
 
-On the development Mac the local ZIP is `artifacts/package/Sitara-Web-24-Crew.zip`. For offline use, extract it fully. Open **Start Sitara.command** or **Start Sitara Low.command** on Mac. From the extracted directory run `python3 serve_web.py` or add `--low`. This uses port 4179 by default. To restart the checked copy at 4357 from main use `python3 artifacts/package/Sitara-Web-24-Crew/serve_web.py --no-open --port 4357`. Chrome on this Mac is the tested platform.
+- Press **F** to fly HLVM3. Use **W/S**, **A/D** and **Q/E** to pitch, turn and roll. **R** changes the assistance. **V** takes over staging. Use **8** for Nav and **4** for the map.
+- [Practice insertion](http://127.0.0.1:4360/flight.html?practice=burn) starts in Transfer under manual control. Press **3** for fast time and **Enter** when each cue reaches zero.
+- [Start in orbit](http://127.0.0.1:4360/flight.html?practice=orbit) with **Enter**. Press **R** to fly with jets or **V** to [change your orbit](documentation/piloting.md#change-your-orbit). Compare a prograde burn with a retrograde burn. Watch the fuel and check the plan against your result.
+- **Shift+X** visits the cabin. **X** returns to instruments. **F2** frames a picture and **F3** records while you fly.
 
-Select **Fly HLVM3** or press **F** to steer from launch. [Practice insertion](http://127.0.0.1:4357/flight.html?practice=burn) starts in transfer with manual service engine control. Press **3** for fast time and **Enter** at both zero crossings. [Web-23 Insertion](documentation/web-23.md) remains available. The [earlier Web-22](http://127.0.0.1:4339/flight.html) stays available.
+Extract the full ZIP from `.local/crew-loop/artifacts/package/Sitara-Web-25-Orbit.zip`. In its folder run `python3 serve_web.py` or add `--low`. The default port is 4179. On this Mac the tested extraction restarts from main with `python3 .local/crew-loop/artifacts/verify/launch25-01/Sitara-Web-25-Orbit/serve_web.py --no-open --port 4360`. Each port has separate saves. [Web-24 Crew](documentation/web-24-crew.md), [Web-23 Insertion](documentation/web-23.md) and [Web-22 Flight](documentation/browser-week.md#web-22-flight) remain available. Chrome on this Mac is the tested platform.
+
+For the live crew cameras run `npm --prefix web run dev -- --port 4350` in the source checkout and [open Flight](http://127.0.0.1:4350/flight.html). Choose **Fly**, press **Shift+X** for the cabin, **X** for instruments, **F2** to frame a photo or **F3** to record. Camera choices are also on the flight display.
 
 ## Play the browser build
 
