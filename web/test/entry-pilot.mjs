@@ -43,7 +43,11 @@ try{
               if(x>.5&&y>.5)issues.push(a.id+' and '+b.id+' overlap '+Math.round(x)+'×'+Math.round(y))
             }
           }
-          for(const el of document.querySelectorAll('#procedure button,#channels dt,#channels dd')){
+          const zone=document.querySelector('#bankCompactZone').getBoundingClientRect()
+          const task=new Range()
+          task.selectNodeContents(document.querySelector('#task'))
+          if(zone.width&&task.getBoundingClientRect().right>zone.left-2)issues.push('entry heading overlaps zone')
+          for(const el of document.querySelectorAll('#procedure button,#channels dt,#channels dd,#bankOutcomes')){
             const r=el.getBoundingClientRect()
             if(!r.width||!r.height)continue
             if(el.scrollWidth>el.clientWidth+1)issues.push((el.id||el.innerText)+' overflow')
@@ -63,6 +67,41 @@ try{
         const {a,b}=projection
         const clearance=width<height?[x0,width-x1,y0-a.bottom,b.top-y1]:[x0-a.right,b.left-x1,y0,height-y1]
         assert.ok(Math.min(...clearance)>=4,tag+' '+name+' envelope '+clearance)
+        const p=projection.frame.landing
+        assert.ok(p&&p.hold,'Missing estimate for holding the current bank')
+        assert.equal(p.tick,s.tick)
+        assert.equal(p.goalDeg,s.entry.bankDemandDeg)
+        assert.equal(p.bankDeg,s.entry.bankDeg)
+        const w=s.home.window
+        const centre=pt=>{
+          const a=pt.latitude*Math.PI/180,b=pt.longitude*Math.PI/180
+          return [Math.cos(b)*Math.cos(a),Math.sin(b)*Math.cos(a),Math.sin(a)]
+        }
+        const goal=centre({latitude:w.targetLat,longitude:w.targetLon})
+        const miss=pt=>{
+          const dot=centre(pt).reduce((sum,n,i)=>sum+n*goal[i],0)
+          return 6378136.6*Math.acos(Math.min(1,dot))
+        }
+        const summary=await node('bankForecast').innerText()
+        for(const [k,v] of [['hold',p.hold],['level',p.level]]){
+          if(k==='level'&&!s.entry.canBank){assert.equal(v,null);continue}
+          assert.ok(v&&Math.abs(v.miss-miss(v))<.001)
+          assert.ok(summary.includes(String(Math.round(v.miss/1000))),k+' '+summary)
+        }
+        const label=p.hold.miss>w.radius?'outside':'inside'
+        assert.equal(await node('bankForecast').getAttribute('data-zone'),label)
+        if(name==='order'){
+          assert.ok(p.hold.miss>w.radius&&p.level.miss<w.radius)
+          assert.equal(label,'outside')
+        }
+        if(name==='level')assert.deepEqual(p.hold,p.level)
+        if(['gl','gpu'].includes(tag)){
+          const cursor=await node('bankImpact').evaluate(e=>[+e.getAttribute('cx'),+e.getAttribute('cy')])
+          const ring=Number(await node('bankZone').getAttribute('r'))
+          assert.ok(ring>0&&Math.abs(Math.hypot(...cursor)/ring-p.hold.miss/w.radius)<1e-6)
+          assert.ok(await node('bankPlot').isVisible())
+          if(name==='order')assert.ok(cursor[0]<0&&cursor[1]<0)
+        }
         const values=await node('channels').locator('dd').allTextContents()
         const numbers=values.map(v=>parseFloat(v.replaceAll(',','')))
         for(const [i,x,eps] of [[0,s.altitude/1000,.0051],[1,Math.hypot(...s.relative),.51],

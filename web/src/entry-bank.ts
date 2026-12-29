@@ -1,4 +1,5 @@
 import type {Pilot,Snapshot} from './pilot'
+import {entryEstimate} from './entry-estimate'
 import {hint} from './keyboard'
 import {selector as $} from './platform'
 import './entry-bank.css'
@@ -13,6 +14,7 @@ const describe=(angle:number|null,precision:number)=>{
 }
 
 export function entryBank(pilot:Pilot,queue:(fn:()=>Promise<unknown>)=>Promise<unknown>,canvas:HTMLCanvasElement){
+  const estimate=entryEstimate()
   const panel=$('#entryBank'),note=$('#bankNote'),actions=$('#bankActions')
   const requested=$('#bankGoalText'),measured=$('#bankAngle')
   const goal=document.querySelector<SVGPathElement>('#bankGoal')!
@@ -61,6 +63,7 @@ export function entryBank(pilot:Pilot,queue:(fn:()=>Promise<unknown>)=>Promise<u
     const e=f.entry
     panel.hidden=!visible||!e.active||f.role!==1
     if(panel.hidden){direction=0;return}
+    estimate(f,pilot.landing)
     const angle=e.bankDeg,target=e.bankDemandDeg
     set(requested,describe(target,0))
     set(measured,describe(angle,1))

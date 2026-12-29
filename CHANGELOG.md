@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Compare where the capsule would touch down if you hold the requested bank or start leveling now. The pilot advances a copy through the turn, checks remaining heat capacity and estimates both outcomes without changing your flight.
+
 - [Steer atmospheric entry](documentation/entry-piloting.md) from Chase. Change the bank with keys, a stick or the on-screen controls. Follow measured lift orientation, heating, load and remaining heat budget. Rewind to try a different landing.
 
 - [Service exhaust](documentation/service-light.md) follows the five inner rims. Attitude pulses appear at paired outlets and use a separate share of service flow. The live and replay geometry uses the same tick and camera inputs.

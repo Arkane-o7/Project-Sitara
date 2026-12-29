@@ -1,6 +1,6 @@
 // The worker owns the sole simulator instance and serializes messages.
 // The HTTP adapter is opt-in for local, native comparison runs.
-import type {Reply} from './pilot'
+import type {ExpectedContact,LandingEstimate,Reply,Snapshot} from './pilot'
 import { client } from './wasm-client.mjs'
 type Transport=(line:string)=>Promise<unknown>
 
@@ -24,6 +24,43 @@ function localTransport():Transport {
     if(line==='close') return null
     return result.json()
   }
+}
+
+// Read at most once per two simulated seconds while the command is
+// unchanged. Invalidate on mission changes, power loss and control handoff.
+// A missing or incompatible estimate leaves the flight controls active.
+let lastEntry:{source:Snapshot;estimate?:LandingEstimate}|undefined
+function contactOK(p:ExpectedContact|null,s:Snapshot){
+  if(p===null)return true
+  const planned=s.home.window?.fired!=null
+  return !!p&&[p.latitude,p.longitude,p.seconds,p.down].every(Number.isFinite)&&
+    Math.abs(p.latitude)<=90&&Math.abs(p.longitude)<=180&&p.seconds>0&&
+    (p.surface==='land'||p.surface==='ocean')&&typeof p.nearShore==='boolean'&&
+    (planned?p.miss!==null&&Number.isFinite(p.miss)&&p.miss>=0:p.miss===null)
+}
+async function readLanding(line:string,r:Reply){
+  const s=r.state
+  if(!s.entry.active||s.role!==1||s.rig.fault||!s.habitat.powered||s.steering.mode!=='shield'||
+     s.entry.bankDeg===null||r.replayEnd||r.preparation){
+    lastEntry=undefined
+    return
+  }
+  const source=lastEntry?.source
+  const age=source?Number(s.tick)-Number(source.tick):-1
+  if(!source||age<0||age>=40||source.branch!==s.branch||source.run!==s.run||source.model!==s.model||
+     source.events!==s.events||source.entry.bankDemandDeg!==s.entry.bankDemandDeg||
+     source.entry.canBank!==s.entry.canBank||/^(reset|restore|adopt|branch|live|seek)\b/.test(line)){
+    lastEntry={source:s}
+    try{
+      const read=await transport('landing') as Reply
+      const p=read.landing
+      if(!read.result&&p&&p.tick===s.tick&&p.events===s.events&&p.model===s.model&&
+         p.run===s.run&&p.branch===s.branch&&p.goalDeg===s.entry.bankDemandDeg&&
+         p.bankDeg===s.entry.bankDeg&&contactOK(p.hold,s)&&contactOK(p.level,s))
+        lastEntry.estimate=p
+    }catch{ /* Keep the controls active and display the unavailable state. */ }
+  }
+  r.landing=lastEntry?.estimate
 }
 
 let transport:Transport
@@ -55,6 +92,7 @@ self.onmessage=({data:{id,line,native,mapBody,burnSeconds}})=>{
           }
         } catch(error) { result.forecastError=String(error) }
       }
+      if(result)await readLanding(line,result)
       self.postMessage({id,result})
       if(line==='close') self.close()
     } catch (error) {

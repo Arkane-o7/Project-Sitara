@@ -2,6 +2,14 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 UTC · M1, M2 and M6 · Compare landings during a turn
+
+From the crew checkout, `python3 tests/entry_aim.py --peer` in aim28-full agreed across native and WebAssembly. The new read-only landing request includes both bank choices and their separation from the committed target. See [the controls, red cases and limitations](documentation/entry-piloting.md) and [the physical assumptions](research/return.md). The controller copy reduced the two large reversal errors to 0.48 and 0.28 km. A late half turn and a nearly spent shield exposed separate false answers. aim28-weather checked wind and density from 0.75 to 1.25 times nominal and a predicted breach. All ten targeted CTest cases passed. For 11 local Node queries per case median cost was 1.19–13.35 ms, maximum 13.46 ms in aim28-cost.
+
+In `artifacts/verify` aim21 includes type checking, all seven entry-pilot profiles, entry-input and 36 entry-frame cases. Minimum margins were 7 px at entry and 5 px during deployment. Inputs included emulated controller, letter restrictions, rebinding, clamps, branches, restore, replay and cache age. aim29 restaged the WebAssembly pilot, checked the kit and web inputs and repeated entry-pilot on gl, gpu, short and small. In web run `BASE=http://127.0.0.1:4185 node --experimental-strip-types test/entry-pilot.mjs`. aim31-entry-live measured 240 frame intervals per backend at 60 Hz here. No low-end hardware claim.
+
+`test/entry-record.mjs` produced `aim30-entry-live/Entry.webm` on Low WebGL. R registered after 22.5 ms in that run and the video carried 422 frames in about 14 s. The first part played at 1× and later at 10×. The 233 audio packets decoded to a silent peak of −91 dB using FFmpeg volumedetect. Check the moving exterior listener before accepting sound. The local contact sheet is `aim30-view.jpg`. The [storage audit](STORAGE.md) kept room for this work. Native UE play, physical controllers, audio listening and release testing remain open.
+
 ## 2026-12-29 UTC · M1, M2 and M6 · Bank through blackout
 
 [Fly atmospheric entry](documentation/entry-piloting.md) on 4185 with **P → 2 → Enter**. Headless muted Chrome ran the real pilot. The revised practice link, step buttons, queued bank changes, power and altitude limits from the existing core, measured roll, heat and load, live capsule framing and camera return are in development. [G170 and G171](research/return.md#steering-the-entry) provide context. Flight rules are rehearsal choices. Main's effects pair and pilot contract passed service12, including the 1,579-double probe, native plumes, inputs and kit.

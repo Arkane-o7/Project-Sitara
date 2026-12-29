@@ -76,3 +76,58 @@
  #hud.entryFlight #channels{grid-template-columns:1fr 1fr .95fr;column-gap:3px}
  #hud.entryFlight #channels :is(dt,dd span){font-size:9px;letter-spacing:0}
 }
+
+#bankForecast{--mark:#ffc07b;display:flex;align-items:center;gap:9px;margin-bottom:10px;
+ border-top:1px solid #afcce532;border-bottom:1px solid #afcce532;padding:8px 0 6px}
+#bankForecast[data-zone="inside"]{--mark:#7decce}
+#bankForecast[data-zone="caution"]{--mark:#ff967d}
+#bankPlot{color:var(--mark);width:41%;max-width:115px;flex-shrink:0}
+#bankOutcomes{flex:auto;min-width:0}
+#bankForecastTitle{margin:0;font:550 10px/1.45 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ice);margin-bottom:4px}
+#bankZoneState{font-size:12px;line-height:1.4;color:var(--mark);margin:3px 0 0}
+.bankComparison{display:flex;align-items:baseline;justify-content:space-between;
+ gap:4px;white-space:nowrap;font-size:13px;line-height:1.65}
+.bankComparison strong{font:550 13px/1.45 var(--mono)}
+.bankComparison span:before{content:"";display:inline-block;width:7px;height:7px;
+ margin-right:5px;border-radius:50%;background:var(--mark)}
+#bankMiss{color:var(--mark)}
+#bankAlternative span:before{box-shadow:inset 0 0 0 1.5px white;background:transparent}
+@media(orientation:portrait),(max-height:650px),(max-width:960px){
+ #bankPlot,#bankForecastTitle,#bankNote{display:none}
+ #bankForecast{padding:0;border:0;margin:0 0 5px;line-height:1.2}
+ #bankOutcomes{display:flex;align-items:baseline;justify-content:space-between;gap:5px}
+ .bankComparison,.bankComparison strong,#bankZoneState{font-size:12px;line-height:1.3}
+ #bankForecast:has(#bankAlternative:not([hidden])) #bankZoneState{display:none}
+ #bankZoneState{margin-top:0}
+ .bankComparison span:before{display:none}
+}
+@media(orientation:landscape) and (max-height:610px){
+ #bankForecast{margin-bottom:4px}
+ .bankComparison,.bankComparison strong,#bankZoneState{font-size:11px}
+}
+@media(orientation:landscape) and (max-height:420px){
+ #hud #procedure:has(#entryBank:not([hidden])){max-height:calc(100dvh - 129px)}
+ #bankForecast{margin:0 0 3px}
+ #bankDial{margin-bottom:1px}
+}
+@media(orientation:portrait) and (max-height:665px){
+ #bankForecast{margin:0 0 3px}
+ .bankComparison,.bankComparison strong,#bankZoneState{font-size:11px}
+}
+
+#bankCompactZone{display:none;position:absolute;right:10px;top:9px;
+ color:#ffc07b;font:550 11px/1.5 var(--mono)}
+#bankCompactZone[data-zone="inside"]{color:#7decce}
+@media(orientation:portrait),(max-height:650px),(max-width:960px){
+ #entryBank:has(#bankAlternative:not([hidden])) #bankCompactZone{display:block}
+}
+@media(orientation:landscape) and (max-height:610px){
+ #bankCompactZone{font-size:10px;top:8px}
+ #hud #procedure:has(#entryBank:not([hidden])) #task{letter-spacing:.045em}
+}
+@media(orientation:portrait) and (max-height:665px){
+ #bankCompactZone{top:6px}
+}
+@media(orientation:portrait) and (max-height:665px){
+ #entryBank:has(#bankActions[hidden]) #bankForecast{margin:0}
+}

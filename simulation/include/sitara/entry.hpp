@@ -11,6 +11,7 @@ struct EntryLoad {
 
 double entryCd(double mach);
 double entryTrim(Air air,double speed);
+double entryHeat(Air air,double speed);
 EntryLoad entryLoad(Air air,Vec3 relative,Quaternion attitude,double scale);
 Vec3 entryTorque(const EntryLoad& load,Attitude a,Vec3 inertia,Vec3 flowRate);
 struct ThermalShield {

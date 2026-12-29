@@ -11,6 +11,7 @@
 #include "sitara/wings.hpp"
 #include "sitara/transfer.hpp"
 #include <charconv>
+#include <optional>
 #include <stdexcept>
 
 using namespace sitara;
@@ -170,6 +171,31 @@ void pathSample(Json& j,double offset,Vec3 p,Vec3 foot) {
     if (j.out.back()!='[') j.out+=',';
     j.value(offset);
     for (double n:{p.x,p.y,p.z,foot.x,foot.y,foot.z}) { j.out+=',';j.value(n); }
+}
+
+std::optional<double> measuredBank(const Flight& f,Vec3 relative) {
+    if(f.phase!=Phase::Entry) return {};
+    const auto axis=-relative.unit();
+    const auto horizontal=f.primary.s.r.unit().cross(relative.unit());
+    const auto right=f.primary.att.q.apply(X);
+    if(horizontal.length()<=1.e-5 || std::abs(right.dot(axis))>=.99999) return {};
+    return scalar::atan2(right.dot(axis.cross(horizontal)),right.dot(horizontal));
+}
+
+void writeLanding(Json& j,const ReturnWindow& w,const Arrival& a) {
+    if(!a.valid()) {j.out+="null";return;}
+    j.out+='{';
+    j.put("latitude",a.site.lat/rad);j.put("longitude",a.site.lon/rad);
+    j.put("seconds",a.duration);j.put("down",a.down);
+    j.put("surface",a.site.chart.kind==SurfaceKind::Ocean?"ocean":"land");
+    j.put("nearShore",a.site.chart.nearShore);
+    j.key("miss");
+    if(w.valid() && w.fired>=0) {
+        const auto goal=geographic(w.targetLat,w.targetLon).up;
+        const auto site=geographic(a.site.lat,a.site.lon).up;
+        j.value(data::radius*scalar::atan2(site.cross(goal).length(),site.dot(goal)));
+    } else j.out+="null";
+    j.out+='}';
 }
 
 void writeManoeuvre(Json& j,const Flight& f,int duration) {
@@ -808,6 +834,22 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         s+=']';
         return s;
     }
+    if (section==SI_LANDING) {
+        if(first || f.phase!=Phase::Entry) return {};
+        const auto bank=measuredBank(f,f.read().relative);
+        if(!bank) return {};
+        const auto hold=predictTouchdown(f,f.entry.bank);
+        s+='{';
+        j.tick("tick",f.tick);j.put("events",f.events.size());j.put("model",data::checksum);
+        j.put("run",run);j.put("branch",branch);
+        j.put("bankDeg",*bank/rad);j.put("goalDeg",f.entry.bank/rad);
+        j.key("hold");writeLanding(j,f.schedule,hold);
+        j.key("level");
+        if(!f.canBank()) s+="null";
+        else writeLanding(j,f.schedule,f.entry.bank==0.?hold:predictTouchdown(f,0.));
+        s+='}';
+        return s;
+    }
     if (section==SI_PREVIEW_PROGRADE || section==SI_PREVIEW_RETROGRADE) {
         if (f.phase!=Phase::Orbit || f.attached!=module || !first || first>ManoeuvrePlan::limit) return {};
         writeManoeuvre(j,f,(section==SI_PREVIEW_PROGRADE?1:-1)*static_cast<int>(first));
@@ -1422,11 +1464,8 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     const auto& load=entry.loads;
     j.key("entry");s+='{';
     j.put("active",f.phase==Phase::Entry);j.put("canBank",f.canBank());
-    const auto axis=-r.relative.unit();
-    const auto horizontal=b.s.r.unit().cross(r.relative.unit());
-    const auto right=b.att.q.apply(X);
-    j.optional("bankDeg",f.phase==Phase::Entry && horizontal.length()>1.e-5 && std::abs(right.dot(axis))<.99999,
-               scalar::atan2(right.dot(axis.cross(horizontal)),right.dot(horizontal))/rad);
+    const auto bank=measuredBank(f,r.relative);
+    j.optional("bankDeg",bank.has_value(),bank.value_or(0.)/rad);
     j.put("bankDemandDeg",entry.bank/rad);j.put("incidenceDeg",load.alpha/rad);
     j.put("trimDeg",load.trim/rad);j.put("force",load.force);
     j.put("drag",load.drag);j.put("lift",load.lift);j.put("cd",load.cd);

@@ -30,7 +30,9 @@ enum si_section { SI_SNAPSHOT=1, SI_EVENTS, SI_SAVE, SI_COMMANDS, SI_FORECAST, S
     SI_COUCHES,
     // Read-only orbit change from the current tick. First is the whole
     // duration in seconds. Path samples start at the predicted cutoff.
-    SI_PREVIEW_PROGRADE, SI_PREVIEW_RETROGRADE };
+    SI_PREVIEW_PROGRADE, SI_PREVIEW_RETROGRADE,
+    // Predicted contact during controlled entry. First must be zero.
+    SI_LANDING };
 enum si_actor { SI_PILOT=1, SI_DIRECTOR, SI_ENGINEER, SI_OBSERVER, SI_INSTRUCTOR, SI_COMMS, SI_RECOVERY, SI_CREW_SYSTEMS, SI_WEATHER, SI_DYNAMICS };
 enum si_target { SI_CAPSULE=1, SI_UPPER, SI_RANGE, SI_CLOCK, SI_SERVICE, SI_VESSEL };
 enum si_action {

@@ -120,7 +120,7 @@ export interface Snapshot extends Rigid {
   entry:{active:boolean;heatWm2:number;skinK:number;incidenceDeg:number;trimDeg:number
     maxWm2:number;maxK:number;energyJm2:number;peakHeat:string|null;blackout:boolean
     canBank:boolean;bankDeg:number|null;bankDemandDeg:number;remaining:number;maxG:number}
-  rig:{start:string|null;pilots:string|null;cover:RigNode|null;canopies:Chute[]}
+  rig:{fault:number;start:string|null;pilots:string|null;cover:RigNode|null;canopies:Chute[]}
   terrain:{surface:'land'|'ocean';nearShore:boolean;level:number;height:number}|null
   recovery:{available:boolean;approach:SeaWatch|null;best:SearchFix|null;plot:SearchPlot|null
     egress:{active:number;received:number}|null;ship:{up:V3;assigned:boolean};well:{start:string|null;depth:number;width:number;height:number;length:number;gate:number};tow:{fill:number}
@@ -138,7 +138,7 @@ export interface Snapshot extends Rigid {
     opening:number|null;shieldAngle:number|null;lowN:number;highEachN:number;pitchN:number
   }
   steering:Steering
-  home:{armed:boolean}
+  home:{armed:boolean;window:{fired:string|null;targetLat:number;targetLon:number;radius:number}|null}
   network:Network
   habitat:Habitat
   range:RangeData
@@ -185,6 +185,12 @@ export type OrbitPreview={
   r:V3;v:V3;perigee:number;apogee:number;coastPerigee:number;coastApogee:number
   path:number[]
 }
+export type ExpectedContact={
+  latitude:number;longitude:number;surface:'land'|'ocean';nearShore:boolean;seconds:number;down:number;miss:number|null
+}
+export type LandingEstimate=Pick<Snapshot,'tick'|'run'|'branch'|'events'|'model'>&{
+  goalDeg:number;bankDeg:number;hold:ExpectedContact|null;level:ExpectedContact|null
+}
 export type Forecast={
   tick:string;events:number;model:string;target:string;status:'surface'|'period'|'restrained'|'limit'|'landed'
   epoch:number;j2:number;rotation:number;speed:number;altitude:number
@@ -199,7 +205,7 @@ export type Survey={
 }
 export type PhaseCard={id:number;name:string;prior:string;condition:string;next:string;ticks:number;role:number;practice:boolean;ground:boolean}
 export type Restart={run:number;branch:number;tick:string;phase:string;work?:string;before:string|null;record:string}
-export type Reply={couches?:BodyPose[];checkpoints?:Restart[];starts?:PhaseCard[];preparation?:{source:number;tick:number;target:number;ready:boolean};result:number;message:string;state:Snapshot;events:FlightEvent[];save?:string;forecast?:Forecast;preview?:OrbitPreview;forecastError?:string;replayEnd?:string}
+export type Reply={couches?:BodyPose[];checkpoints?:Restart[];starts?:PhaseCard[];preparation?:{source:number;tick:number;target:number;ready:boolean};result:number;message:string;state:Snapshot;events:FlightEvent[];save?:string;forecast?:Forecast;preview?:OrbitPreview;landing?:LandingEstimate;forecastError?:string;replayEnd?:string}
 export const actions={
   board:1,ready:2,count:3,hold:4,release:5,scrub:6,pause:7,resume:8,rate:9,cutoff:10,role:11,authority:12,crew:13,walk:14,use:15,hatch:16,belt:17,poll:18,report:19,pitch:20,circuit:21,acknowledge:22,
   call:23,readback:24,cancelCall:25,pointing:26,trim:27,
@@ -218,6 +224,7 @@ export class Pilot {
   events:FlightEvent[]=[]
   mapBody:number|null=null
   forecast?:Forecast
+  landing?:LandingEstimate
   burnSeconds:number|null=null
   preview?:OrbitPreview
   onchange:(reply:Reply,seek:boolean,advance:boolean)=>void=()=>{}
@@ -266,6 +273,7 @@ export class Pilot {
         this.couches=installed
       }
       this.state=reply.state
+      this.landing=reply.landing
       const p=reply.forecast
       this.forecast=p&&p.tick===reply.state.tick&&p.events===reply.state.events&&p.model===reply.state.model?p:undefined
       const a=reply.preview

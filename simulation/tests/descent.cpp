@@ -41,6 +41,39 @@ static void descend(Flight& f,bool detail=false) {
         f.entry.maxFlux*.001,f.entry.shield.load*1.e-6,f.entry.maxSkin,f.entry.maxG,f.entry.maxQ*.001,
         seconds(f.entry.lostTicks),f.home.crewKg);
 }
+static void landing(const Flight& initial) {
+    auto damaged=initial;
+    damaged.entry.shield.fraction=.05;
+    CHECK(!predictTouchdown(damaged,0.).valid());
+    damaged.entry.shield.fraction=.90;
+    CHECK(predictTouchdown(damaged,0.).valid());
+    auto lost=initial;
+    lost.habitat.powered=false;
+    CHECK(!predictTouchdown(lost,0.).valid());
+    lost=initial;
+    lost.rig.fault=8;
+    CHECK(!predictTouchdown(lost,.2).valid());
+    CHECK(!predictTouchdown(initial,91.*rad).valid());
+    for(double scale:{.75,1.,1.25}) {
+        auto flight=initial;
+        flight.options.atmosphere*=scale;
+        flight.options.wind*=scale;
+        const double request=scale==1.?0.:(scale>1.?30.:-30.)*rad;
+        const auto predicted=predictTouchdown(flight,request);
+        CHECK(predicted.valid() && flight.tick==initial.tick && flight.events.size()==initial.events.size());
+        CHECK(flight.entry.bank==0. && flight.stores[CM]==initial.stores[CM]);
+        flight.entry.bank=request;
+        while(!flight.terminal() && flight.sea.touch<0 && flight.tick-initial.tick<ticks(1300)) flight.step();
+        CHECK(flight.sea.touch>=0 && flight.sea.site.chart.kind==predicted.site.chart.kind);
+        const auto observed=geographic(flight.sea.site.lat,flight.sea.site.lon).up;
+        const auto estimate=geographic(predicted.site.lat,predicted.site.lon).up;
+        const auto miss=data::radius*(observed-estimate).length();
+        const auto difference=flight.sea.when-initial.world()-predicted.duration;
+        std::printf("Entry air and wind x%.2f, predicted contact error %.2f m %+.2f s\n",scale,miss,difference);
+        CHECK(miss<3000. && std::abs(difference)<8.);
+    }
+}
+
 static void variants(const Flight& initial) {
     const auto side=initial.primary.s.r.cross(initial.primary.s.v).unit();
     auto cross=[&](const Flight& f){return side.dot(f.primary.s.r)*.001;};
@@ -72,7 +105,7 @@ static void variants(const Flight& initial) {
 }
 int main(int argc,char**) {
     const auto initial=reference();
-    if (argc>1) {variants(initial);return 0;}
+    if (argc>1) {variants(initial);landing(initial);return 0;}
     auto f=initial;
     descend(f,true);
     CHECK(!f.terminal() && f.read().height<=7000.);

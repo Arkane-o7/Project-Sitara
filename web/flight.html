@@ -282,6 +282,7 @@
    </section>
    <span class="kicker" id="task" aria-live="polite" aria-atomic="true"></span>
    <section id="entryBank" aria-label="Steer the crew module" hidden>
+    <span id="bankCompactZone"></span>
     <div id="bankDial">
      <svg viewBox="-54 -54 108 62" focusable="false" aria-hidden="true">
       <path fill="#102941" stroke="#5280a3" d="M-47 0a47 47 0 0 1 94 0Z"/>
@@ -296,6 +297,24 @@
       <div><dt>Bank</dt><dd id="bankAngle"></dd></div>
      </dl>
     </div>
+    <section id="bankForecast" aria-label="Estimated landing">
+     <svg id="bankPlot" viewBox="-56 -62 112 118" aria-hidden="true" focusable="false">
+      <text x="0" y="-51" text-anchor="middle" fill="#b5cfe5" font-size="11">N</text>
+      <circle r="48" fill="#04111f" stroke="#344d61"/>
+      <circle id="bankZone" r="0" fill="#60dfcf21" stroke="#77d5c2" stroke-width="1.4"/>
+      <path stroke="#8eb3d480" stroke-dasharray="2.5 3" d="M-48 0H48M0-48V48"/>
+      <path stroke="#7fdec9" d="M-6 0H6M0-6V6"/>
+      <path id="bankConnector" stroke="#fff" stroke-dasharray="2 3" opacity=".75"/>
+      <circle id="bankIfLevel" r="4.8" fill="#0b1b27" stroke="white" stroke-width="2"/>
+      <circle id="bankImpact" r="4.5" fill="currentColor" stroke="#071323" stroke-width="1.5"/>
+     </svg>
+     <div id="bankOutcomes">
+      <p id="bankForecastTitle">Estimated miss</p>
+      <div class="bankComparison"><span id="bankCurrent">Hold</span><strong id="bankMiss"></strong></div>
+      <div class="bankComparison" id="bankAlternative"><span>Level</span><strong id="bankLevelMiss"></strong></div>
+      <p id="bankZoneState"></p>
+     </div>
+    </section>
     <div id="bankActions" role="group" aria-label="Change bank in 15 degree steps">
      <button id="bankLeft" aria-keyshortcuts="Q A" title="Shift bank 15° left · Q">Left</button>
      <button id="bankLevel" aria-keyshortcuts="R" title="Request zero bank · R">Level</button>

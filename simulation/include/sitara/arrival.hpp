@@ -17,7 +17,10 @@ struct Arrival {
     double duration{},cover{},down{}; // elapsed seconds since entry, downward speed in m/s
     bool valid() const { return site.chart.kind!=SurfaceKind::Unknown; }
 };
-// Pre-burn estimate with ideal trim, lift up and nominal openings. No mutation.
+struct Flight;
+// During controlled entry, propagate the turn before assuming steady bank.
+Arrival predictTouchdown(const Flight& live,double requested);
+// Ideal trim and nominal openings. Pre-burn estimates default to lift up.
 Arrival predictArrival(State interfaceState,double world,double kg,const DescentAir& air,
                        unsigned refinement=1);
 }

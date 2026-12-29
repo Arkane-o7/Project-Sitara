@@ -17,8 +17,24 @@ This is a fictional control scheme for a simulated rehearsal. [Evidence and esti
 | Keep 45° left | 15.961° N, 69.876° E | 280 km | 3.59 g |
 | Request level | 14.672° N, 71.949° E | 20 km | 3.21 g |
 
+## Hold or level
+
+The solid dot predicts contact with your current bank request. The white ring shows the alternative if you request level **now**. North is up. The sea target is the centre of the green circle. A distant miss scales down the circle and both markers together. Compare the two miss distances and watch how late in the descent the second option stops making much difference.
+
+In the nominal exercise, bank 45° left at the start and look for **Outside 150 km zone**. At T+70:41:35 the simulation predicts about 281 km for holding and 21 km for leveling. The observed contacts above differ slightly. The compact display keeps the distances and an In or Out label. A dash means no usable prediction. An unscheduled pass can predict a surface without a recovery target. A land or coastal return needs separate review.
+
+The original deorbit plan remains in Return and recovery. Its pre-burn prediction assumes lift up. The new estimate can move even during blackout because the pilot computes it locally. Radio contact and ship reports remain independent.
+
 ## Verify
 
 Run `python3 tools/quiet.py --check`, forecast space for captures and start the preview. In `web` use `node --experimental-strip-types test/entry-input.mjs` for the phase link, standard controller API, letter reassignment, letters off, replay, branch and save. This check drives the same WebAssembly pilot as the game. Only the input port is emulated.
 
 Use `test/entry-pilot.mjs` for live left and right bank, the force vector, closeout, pause, photo return and six instrument readings. Use `test/entry-frame.mjs` for 36 independent envelope projections through parachute opening and splashdown. Both use the same Node command. Set `BASE` for another server and `ART` for separate proof directories. The two tests project 48 samples on each of four capsule rings at the measured attitude. The constraint covers the hull in the default live view. Hot gas can extend beyond it. An intentional zoom can fill the screen.
+
+## Prediction checks
+
+`python3 tests/entry_aim.py --peer` from the crew checkout exercises the native and Node WebAssembly pilots. Use `--brief` for the preflight check. The longer test flies the two directions, level, reversals and a late 180° request against actual contact, compares with an independent haversine distance, checks closeout and reads the save before and after each query. `build/native/descent variants` also varies wind and density together. This is an internal consistency check for the fictional model.
+
+- aim01-red exposed a missing pilot query. aim03 used a constant slew rate. A late 150° reversal missed first contact by 9.89 km. A one-axis pulse approximation improved one reversal and worsened another to 11.13 km in aim05. aim07 failed against the tighter 3 km budget. aim08 coupled the real turn to the forecast, reducing the two reversal errors to 0.48 and 0.28 km.
+- aim09 and aim12 revealed that a second late reversal could run out of projection time before the roll had settled. aim13-red captured the failure. aim14 passed after allowing the equivalent of two nominal half turns. aim27-red showed that a 5% shield could give a false arrival. aim28-weather checks both a forecastable 90% case and the 5% breach, power loss, cover fault and out-of-bounds bank. The three wind and density cases reported 790, 503 and 753 m error.
+- aim11-red exposed the absent display. aim16–21 covered spacing, ring geometry, maximum cache age, branch changes, disabled letters, no stale preview on replay or after splashdown, and a new estimate on restore. The last seven-viewport check and 36 projection samples are in `artifacts/verify/aim21-*`. Minimum tested clearance was 7 px at entry and 5 px over the rig sequence. All browser checks used unattended, muted Chrome with the graphics backends identified in each test.

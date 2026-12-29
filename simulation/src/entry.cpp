@@ -28,6 +28,13 @@ double entryTrim(Air air,double speed) {
     return data::trim_angle*ramp(freeMach(air,speed),.6,3.);
 }
 
+double entryHeat(Air air,double speed) {
+    // P27/P28 SI cold-wall correlation. Fade below Mach 5 to avoid
+    // applying the hypersonic approximation to the parachute descent.
+    return data::heat_coefficient*std::sqrt(air.rho/data::heat_radius)
+        *speed*speed*speed*ramp(freeMach(air,speed),3.,5.);
+}
+
 EntryLoad entryLoad(Air air,Vec3 relative,Quaternion attitude,double scale) {
     EntryLoad l;
     const double speed=relative.length();
@@ -54,10 +61,7 @@ EntryLoad entryLoad(Air air,Vec3 relative,Quaternion attitude,double scale) {
     // This is a sensitivity to lower damping, not a prediction of stability.
     const double transonic=(mach-1.1)/.38;
     l.damping=data::trim_damping*(1.-.72*scalar::exp(-transonic*transonic));
-    // P27/P28 SI cold-wall correlation. Fade below Mach 5 to avoid
-    // applying the hypersonic approximation to the parachute descent.
-    l.heat=data::heat_coefficient*std::sqrt(air.rho/data::heat_radius)
-        *speed*speed*speed*ramp(mach,3.,5.);
+    l.heat=entryHeat(air,speed);
     return l;
 }
 

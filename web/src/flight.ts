@@ -1476,6 +1476,7 @@ async function start(){
       state,capture:{photo:composing,video:capture.recording()},workerTick:pilot.state.tick,backend:world.backend,driver,directed,mode:onTitle?'title':world.cameras.mode,
       opening:onTitle?{moving:motion,elapsed}:null,
       replay:replay.report(),
+      landing:options.has('probe')?pilot.landing:undefined,
       map:options.has('probe')&&world.cameras.mode==='map'?globe.report():null,
       study:inspecting?study?.report():null,plume:options.has("probe")?world.plume():undefined,
       reading:flightView(world.cameras.mode)?separation(state,carrier(world.cameras.mode,state)):null,
