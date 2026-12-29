@@ -1039,3 +1039,7 @@ Q06, Q08, Q09, Q39, Q40. Starter checks passed, then a missing-solver failure an
 ## Recording the next checkpoint
 
 Prepend the latest result with its date, milestone, decision IDs, revision or checkpoint subject, tested commands, actual values, defects, screenshot or clip observations and a link to the [review](documentation/REVIEW_TEMPLATE.md). Keep older entries as history. Keep the handoff short and current.
+
+## Recovery gear research branch · 29 December 2026
+
+Paused for the owner's new flight-first direction. [Kit survey](research/recovery.md#swimmer-kit-survey-in-progress) records G160–165. sea35 inspected six views on both renderers. sea36-red is expected to fail at diveFrame on the current mesh. Keep this branch separate until the replacement is complete.

@@ -57,6 +57,39 @@ def floodlight(data):
             assert math.hypot(x,f)<.096 and pivot[2]+h>1.76
     print("Floodlight housing, aperture, bracket and 37 trim samples passed")
 
+def diver_kit(data):
+    # G160/161 mask envelope and rake. G162 is a diameter reference alone.
+    def mesh(layer):
+        key=("REC.Swimmer",layer)
+        assert key in data,layer
+        return data[key]
+    def size(layer):
+        return [b-a for a,b in bounds(mesh(layer))]
+    for dim,want in [(size("diveFrame")[0],.170),(size("diveFrame")[2],.084),
+                     (size("diveSeal")[0],.132),(size("diveSeal")[2],.117),
+                     (size("bottle")[0],.171),(size("bottle")[1],.171)]:
+        assert abs(dim-want)<.005*want,(dim,want)
+    glass=mesh("diveGlass")
+    assert not any(abs(x)<.006 for x,_,_ in glass)
+    for side in (-1,1):
+        pane=[v for v in glass if v[0]*side>0]
+        assert len(pane)>=24
+        # Web and Unreal map a common ENU mesh. Infer tilt from exported
+        # front/back rings independently of the Blender object transforms.
+        heights=[z for _,_,z in pane]
+        low,high=min(heights),max(heights)
+        front=lambda h:max(y for _,y,z in pane if abs(z-h)<1e-6)
+        rake=math.degrees(math.atan2(front(high)-front(low),high-low))
+        assert abs(rake-10)<.05,rake
+    for land in ("valve","secondStage"):
+        nearest=min(math.dist(v,w) for v in mesh("lowPressure") for w in mesh(land))
+        assert nearest<.009,(land,nearest)
+    for key in ("REC.Swimmer","REC.Diver"):
+        assert all((key,surface) in data for surface in
+                   ("diveGlass","diveSeal","diveFrame","valve","secondStage","bottle","lowPressure"))
+    print("Twin lenses, mask rake, hood seal, 171 mm bottle and regulator hose checked")
+
+
 counts=[]
 for tier in ("","-low"):
     name="recovery"+tier+".glb"
@@ -64,6 +97,7 @@ for tier in ("","-low"):
     assert hashlib.sha256(path.read_bytes()).hexdigest()==manifest["files"][name]
     data=read(path)
     floodlight(data)
+    diver_kit(data)
     tube=data["REC.Boat","sponson"]
     complete=[v for (key,_),vs in data.items() if key in ("REC.Boat","REC.Diver") for v in vs]
     x,y,_=bounds(complete)

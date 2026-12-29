@@ -3231,6 +3231,60 @@
     "reviewed": "2026-12-29"
   },
   {
+    "id": "G160",
+    "publisher": "GULL · Kinugawa",
+    "title": "Mask comparison, Mantis LV first column, PDF p. 2",
+    "url": "https://gull.kinugawa-net.co.jp/wp-content/uploads/2021/05/GULL_mask_A4.pdf#page=2",
+    "supports": "Front, top and side drawings. 170 × 84 mm frame, 132 × 117 mm skirt reference and 10° lens inclination.",
+    "limit": "Size reference for the original rehearsal mask. No evidence this model flew or was issued to recovery swimmers.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G161",
+    "publisher": "GULL · Kinugawa",
+    "title": "Mantis LV mask, front and three-quarter product photographs",
+    "url": "https://gull.kinugawa-net.co.jp/products/mask/mantislv/",
+    "supports": "Twin drop lenses, nose pocket, turned skirt lip, side adjustment and split strap. Amber and dark finish variants.",
+    "limit": "Product imagery used for visual comparison only. No artwork, branding or mesh incorporated.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G162",
+    "publisher": "Faber Industrie",
+    "title": "Scuba cylinder data, 9.5–11.96 L range",
+    "url": "https://drawings.faber-italy.com/eng-product-scuba1.asp?a=11.96&da=9.5",
+    "supports": "Multiple 10 L examples with 171 mm external diameter.",
+    "limit": "Width reference only. Length, finish, boot, shoulder radii, gas and valve fit in the rehearsal are illustrative.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G163",
+    "publisher": "US Navy · DVIDS",
+    "title": "Indian Navy training dive, Kochi, 30 June 2023, SALVEX 7907029",
+    "url": "https://www.dvidshub.net/image/7907029/mdsu-indian-navy-participate-salvex",
+    "supports": "Hood, attached lines, dark suit, breathing rig, twin harness straps, metal couplings and gloved hand on the ladder.",
+    "limit": "Closed-circuit apparatus during a separate exercise. The rehearsal uses a fictional single cylinder and open-circuit mask and mouthpiece.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G164",
+    "publisher": "US Navy · Lt. Cmdr. Chloe Morgan",
+    "title": "Underway Recovery Test 11, 23 February 2024, 240223-N-ML799-1001",
+    "url": "https://www.dvidshub.net/video/913947/underway-recovery-test-11",
+    "supports": "Look across the boat and water around 00:03–00:15. Personnel lean toward a module around 00:21. Raft and handoff around 00:33–00:45.",
+    "limit": "US rehearsal with a different crew module and recovery method. Useful for staging. Does not establish Indian equipment or motion.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G165",
+    "publisher": "Algourdin et al. · Biomechanics",
+    "title": "Muscle Activity and Kinematics of Fin Swimming of Professional Male Divers, 15 December 2026, table 2 and fig. 2",
+    "url": "https://www.mdpi.com/2673-7078/6/4/117",
+    "supports": "Underwater fin swimming in a pool. Kicking frequency and joint excursions at 0.42 m/s, including phase offsets.",
+    "limit": "Eight professional divers in controlled flow. Different loading and surface conditions. No measured Sitara rescue stroke or timing.",
+    "reviewed": "2026-12-29"
+  },
+  {
     "id": "T23",
     "publisher": "W3C",
     "title": "CSS Color Module Level 4, sample colour conversion code",
