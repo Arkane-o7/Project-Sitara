@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Web-21 India now opens the editable seven-shot film from the local launchers. Verified both rendering tiers and a synchronized 37-second 720p export. [Review](documentation/director.md#web-21-india).
+
 - Film a sharper peninsula, night coast and independent eclipse. Reduce light maps for Low with a bounded decoder and preserve dim sources. Direct a Film now opens the seven-shot edit. [Review](research/earth.md#flight-rendering-checks).
 
 - Track geographic targets from orbit and cut a 37-second flight over India. Keep the crew sightline intact, preserve the screening preference and avoid a stray lighting pass when restarting. [Review](documentation/director.md#india-from-orbit).

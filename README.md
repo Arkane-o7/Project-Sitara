@@ -5,6 +5,12 @@ Direct a fictional Gaganyaan rehearsal from the launch pad at Sriharikota to orb
 
 ## Play the browser build
 
+[**Direct Web-21 India**](http://127.0.0.1:4338/flight.html?film=india&reel=flight) · [Low](http://127.0.0.1:4338/flight.html?film=india&reel=flight&quality=low&backend=gl) · [Build and checks](documentation/director.md#web-21-india)
+
+Choose **Play reel**. Watch for the delayed roar, booster release, a daylight view over the strait, the observer at the window and Indian cities after dark. Press **Esc** to pause. Use **Edit → Build a reel → Cue** to adjust a shot and **Export reel → WebM only → Render movie** for a clean copy. Choose **WAV mix + separate tracks** for the audio ZIP.
+
+From the main checkout on the development Mac, restart with `python3 .local/crew-loop/artifacts/verify/launch21-01/Sitara-Web-21-India/serve_web.py --film --no-open --port 4338`. For a separate extraction, run `python3 serve_web.py --film` in its directory. Add `--low` for WebGL 2. Keep the same port to reopen browser saves, or export a project file first.
+
 [**Direct Web-20 Window**](http://127.0.0.1:4337/flight.html?film=window&reel=flight) · [Low](http://127.0.0.1:4337/flight.html?film=window&reel=flight&quality=low&backend=gl) · [Launch and checks](documentation/director.md#web-20-window)
 
 Choose **Play reel** for 23 seconds from ignition to the observation window. Tap or press **Esc** to pause. Use **Edit → Build a reel → Cue** to change a shot, or **Export reel → WebM only → Render movie** to save a take. From main restart with `python3 .local/crew-loop/artifacts/verify/launch20-04/Sitara-Web-20-Window/serve_web.py --film --no-open --port 4337`. From a new extraction run `python3 serve_web.py --film` in the launcher folder. Add `--low` for WebGL 2. Each port has separate browser saves.

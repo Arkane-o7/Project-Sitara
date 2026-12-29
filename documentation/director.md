@@ -639,3 +639,34 @@ Use `cd web` then `node --experimental-strip-types test/NAME.mjs` with `BASE=htt
 ### India over the regional maps
 
 [Data sources, atlas boundaries, regional and global tests](../research/earth.md#flight-rendering-checks). Run `FRESH=1 PRIMED=1 RSS=1 REPEAT=1 SCENE=india node --experimental-strip-types test/film-short.mjs` from web. shore51 on 4185 presented all 740 timeline ticks on each of four real-time screenings, including a second pass per backend. Between first and last presented ticks, Low measured 37.081 s twice and High 36.995 then 37.082 s. All 24 cut intervals were 47–52 ms, with no lighting overflow and no interval exceeding 68 ms. Initial preparation was 2476 ms Low and 2123 ms High. The repeats started within 57 ms. Peak sampled process RSS sums were 1,538,000 KiB Low and 2,146,944 KiB High. These sums can double count shared pages. No device support claim. shore52-red failed before the launcher selected the India cut. shore52 passed the package checks, all 45 inputs and the kit.
+
+## Web-21 India
+
+[Play the 37-second cut](http://127.0.0.1:4338/flight.html?film=india&reel=flight) · [WebGL 2 Low](http://127.0.0.1:4338/flight.html?film=india&reel=flight&quality=low&backend=gl) · [Where the window points](#india-from-orbit)
+
+Keep **Hide editor** checked and choose **Play reel**. The first daylight pass begins at 15.333 seconds. This camera pulls back from the strait to the limb. The crew view is a separate observation over the Arabian Sea, at the recorded attitude. The last seven seconds show the peninsula after dark on a later pass. Press **Esc** to return to the editor. Choose **Edit → Build a reel → Cue** on either pass to change its two lens keys. Observation, attitude, lighting and station contacts belong to the flight. The city lights, clouds and coastline are [reconstructions](../research/earth.md).
+
+**Local build, 29 December 2026**. Source tag `playable-m6-web-21-india` peeled remotely to `4ab2072f0a28372b014aefceb1473ca5b1efcd6b`. With [prepared inputs](../README.md) run the steps below from the director checkout. Check free space first. Skip the packaging and extraction steps for an existing extraction. No binaries were pushed.
+
+```sh
+P=Sitara-Web-21-India
+D=artifacts/verify/launch21-01
+python3 tools/package_web.py "$P"
+unzip -nq "artifacts/package/$P.zip" -d "$D"
+python3 "$D/$P/serve_web.py" --verify-only
+python3 "$D/$P/serve_web.py" --film --no-open --port 4338
+```
+
+The 42,454,123-byte ZIP has SHA-256 `f73aa4c2b33a4a93e985c85eb1400bbd744e20bb6f2143f38c8ce4751ca1a62c`. launch21-01 verified 64 site files on extraction. Both Mac film launchers passed `--verify-only`. The large JS chunk warning remains. launch21-02-main-inputs checked 45 prepared inputs on main.
+
+Evidence is under `artifacts/verify`. In web use `BASE=http://127.0.0.1:4338 ART=../artifacts/verify/<run> node --experimental-strip-types test/<name>.mjs` with the indicated parameters. Separate muted Chrome profiles on M4 Max, no sound device measurement. Each local reproduction should use a fresh evidence folder.
+
+- launch21-03-browser ran package with the extracted build-info.json as INDEX. The title, vehicle inspection, return and boarding worked offline. Begin appeared in 412 ms Low and 451 ms High. world-map checked both maps against original bytes. film-india with `COMPARE=1 WORLD=1 MEMORY=1` saved launch21-03-frames. Run `python3 -Werror tests/film_india.py artifacts/verify/launch21-03-frames` and repeat with film_peninsula.py and film_world.py. The held-out cities, strait and night detail checks passed.
+- launch21-03-short used film-short with `PRIMED=1 SCENE=india FRESH=1 RSS=1`. All 740 presented samples on both tiers. From first through last sample 37.082 s Low and 36.993 s High. Lead 2,503 and 2,124 ms. Gaps across the six cuts 47–52 ms. Slowest display intervals 67.4 and 68.7 ms. Sampled Chrome peak 1,487,184 and 2,099,040 KiB with [measurement limits](#prepare-the-camera-views). No lighting cache overflow. The preview still follows the 20 Hz pilot.
+- launch21-04 used film-direct with `FULL=1 SOUND=1 ONLY=gpu SCENE=india RES=1280x720 FPS=24/1 SHUTTER=180 PIXELS=1`. VP8 and Opus took 30.59 seconds to render offline. Output 24,415,219 bytes. Separate audio render under **WAV mix + separate tracks**. `python3 tools/check_direct_movie.py artifacts/verify/launch21-04 gpu` decoded 888 pictures. Maximum timestamp error 33.34 µs. Cut frames 216, 281, 368, 536, 624 and 720. Seven 48 kHz stereo WAVs of 1,776,000 samples per channel. Zero measured lag, minimum correlation 0.99940 on compared intervals. Engine onset 327390 against the native wind solution 327389.3737. Radio and vent silent for this edit. Both orbital exteriors silent. A separate film-watch run with `ONLY=gpu` and the same ART directory played through 37 s without a dropped picture and sought to both sides of every cut in reverse order. Reviewed launch21-04-cuts.jpg.
+- pair21 compared the native pilot and the extracted pilot.mjs. mission.py with all four restores matched 5,146,158 ticks and 381 events through recovery. With `--exercise` it matched 283,650 ticks and 154 events. abort.py matched 93,714 ticks and 119 events. phase_starts.py, yard_starts.py, yard_scene.py, preparation.py and van_motion.py passed, including 125 preparation samples and 115 transport poses.
+- launch21-05 used the corresponding pair21 outputs in the Web-20 test commands for starts, return, escape and ground. Eight phase choices, the replay-live pause at 53 and return to the live hold at 290, all recovery receipts, early escape, integration and boarding passed. Compared launch21-06-yard.jpg and launch21-06-return.jpg. The night swimmer loses contrast against the sea on both tiers. Keep the extraction as a baseline.
+
+Windows launchers, physical low-end PCs, a live listening assessment, sustained 4K exports and an independent player review remain open. These checks apply to the local browser build. Desktop Unreal has separate evidence and gaps.
+
+**Sea baseline**. With the same BASE and ART conventions use film-sea against Web-21 (sea02). It opens the Boat alongside scene, seeks through 11 instants, checks rendered actor positions against independent projection from inertial state, saves each still and returns from the stern to tick 5,110,348. The state, poses, events and camera matched on both tiers. Low PNG repeated exactly. On High three pixels of 1084 × 610 changed by a single code value, all near the orange bags. Do not claim byte-identical High playback. See sea02-views.jpg for the loss of swimmer contrast. Require the new light to stay off before contact, preserve positions, lose intensity with range and illuminate the water. Compare an unchanged lens as well as any new framing.

@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Web-21 India verified
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Tag playable-m6-web-21-india verified on 4ab2072. Built and extracted Sitara-Web-21-India, verified 64 files and tested both tiers offline. launch21-03 presented all 740 ticks, launch21-04 decoded 888 frames and seven WAV files. Zero drops in the fresh player and engine onset within one sample. pair21 matched through recovery, exercise and abort. launch21-05 passed starts, ground, return, replay-live and escape. film251 and film252 retained matched archives and reduced staging. 34.62 GB free before sea reference checks. sea02 verified poses across 11 dark views. Three High pixels varied by one level on a reverse seek. Desktop, listening, low-end and long 4K checks remain open. [Verification](documentation/director.md#web-21-india).
+
 ## 2026-12-29 · M3 and M6 · The peninsula at daylight and after dark
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. 5037ba2 verified on main. Replaced blurred India, the 10° N lighting step and distant square highlights with A05 and A06 maps. shore50 checked two independent geographies, both backends, A47 shoals, A24 city locations, a dark sea control, cloud crossing and hardware bounce. Measured texture allocations and reviewed shore32-side.jpg and shore50-world.jpg. The 37-second edit retains the 23-second version and the regular start. 45 inputs, 357 sources and 41 decisions passed. Geographic fidelity and individual lights are limited by resolution and historical composites. The editor launch switch now selects India. Extraction and local launch tests follow. [Verification](research/earth.md#flight-rendering-checks).
