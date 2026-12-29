@@ -1236,6 +1236,15 @@ async function start(){
       if(world.cameras.mode!=='west'||world.cameras.review)throw Error('Use the west flight lens')
       world.cameras.review=crownReference
       try{draw()}finally{world.cameras.review=undefined}
+    },sitaraWet:(n:number|null)=>{
+      if(n!==null&&(!Number.isFinite(n)||n<0||n>1))throw Error('Wetness out of range')
+      world.wet(n);draw()
+    },sitaraFades:(terrain:boolean,trees:boolean)=>{
+      if(typeof terrain!=='boolean'||typeof trees!=='boolean')throw Error('Expected two switches')
+      world.fades(terrain,trees);draw()
+    },sitaraPan:(yaw:number)=>{
+      if(!Number.isFinite(yaw)||Math.abs(yaw)>Math.PI)throw Error('Invalid pan')
+      world.cameras.yaw=yaw;draw()
     },sitaraSurvey:(i:number,dx=0)=>{
       if(!Number.isInteger(i)||i< -1||i>39||!Number.isFinite(dx)||Math.abs(dx)>8)throw Error('Unknown survey view')
       world.cameras.firstParkedReview=i>=29&&i<=34

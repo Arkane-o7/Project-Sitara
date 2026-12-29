@@ -110,7 +110,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     }
   }
   const ready=Promise.all([loadAssembly(low),buildSite(low,detail)]).then(async([m,site])=>{
-    weatherPad(m.pad,site.grain,site.hallSun)
+    const apron=weatherPad(m.pad,m.objects.get('MOUNT')!,site.grain,site.hallSun)
     landscape.add(m.pad,site.root)
     m.pad.add(...lamps)
     cameras.tower.copy(local(m.parts.get('SLP')!.sockets.towerCam))
@@ -121,7 +121,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const cabin=installCabin(m,low)
     const [effects,rescue]=await Promise.all([exhaust(m,low,earth.air),recoveryAssets(low)])
     near.add(rescue.scene,effects.bay.group)
-    near.add(m.ship,landscape,effects.light,effects.bounce,effects.wake,effects.plume,effects.fabric.group,effects.water.mesh,...effects.lights)
+    near.add(m.ship,landscape,effects.light,...effects.ducts,effects.bounce,effects.wake,effects.plume,effects.fabric.group,effects.water.mesh,...effects.lights)
     const wings=wingRig(m.objects.get('SM')!)
     const grids=gridRig(m.objects.get('ES')!)
     const [bottom,top]=m.parts.get('FLP.Wires')!.bounds_enu.map(local)
@@ -129,7 +129,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
                     inverse:new T.Quaternion(),mesh:m.objects.get('FLP.Wires')!}
     const standard=workStandards(m.pad,m.objects.get('FLP.Light')!,m.parts.get('FLP.Light')!,low)
     const arm=armLight(m,rescue.parts,site.grain,low,options.get('indirect')!=='0')
-    return {effects,rescue,m,cabin,arm,blueprint,site,wings,grids,wireSpan,standard,
+    return {effects,rescue,m,cabin,arm,apron,blueprint,site,wings,grids,wireSpan,standard,
             towerLight:towerLight(m.objects.get('LPS')!),
             fitting:fittingRoom(rescue.parts,low),transport:transferRig(m.pad,rescue.parts,low),
             car:liftLighting(m.objects.get('LIFT')!),
@@ -171,6 +171,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const retracted=cameras.review?cameras.firstParkedReview:!!f.field||parkedFirst(cameras.mode)
     m.objects.get('FLP.MST')!.position.copy(local(retracted?enclosure.sockets.Park:enclosure.pivot_enu))
     model.motion.pad(f)
+    model.apron.update(f.storm?.extinction??0)
     model.transport.update(f)
     if(directed){
       const active=shot(frame,()=>model!.clear(frame))
@@ -400,9 +401,11 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   return {renderer,backend,resize,enter,draw,set,sound,cameras,position,connector,dayImage:earth.day.image as HTMLImageElement,
     transport:()=>model?.transport.report(),headlights:()=>model?.transport.lamps(),
     fitting:()=>model?.fitting.report(camera),rescue:()=>model?.rescue.report(),hall:()=>model?.effects.bay.report(),
+    wet:(n:number|null)=>model?.apron.set(n),
+    fades:(a:boolean,b:boolean)=>model?.site.fades(a,b),
     setWorkLights:(v:boolean)=>model?.arm.power(v),
     setIndirect:(v:boolean)=>model?.arm.set(v),
-    lighting:()=>({...model?.arm.report(),bloom:film,exposure,
+    lighting:()=>({...model?.arm.report(),...model?.apron.report(),bloom:film,exposure,
       fixtures:lamps.map(l=>[...l.position.toArray(),l.visible?l.intensity:0,l.distance,l.color.getHex()]),
       hemisphere:ambient.intensity,sky:near.environmentIntensity,flood:flood.intensity}),
     entryLight:()=>model?.effects.entry.report(),

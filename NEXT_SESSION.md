@@ -2,6 +2,8 @@
 
 Check [storage](STORAGE.md) with `python3 tools/storage.py` before large jobs. Unreal is installed.
 
+Integrate the concurrent Director checkpoint f632563 and use its paired pilot and data before packaging. Preserve the comparison views in artifacts/site5.
+
 Use [the lit arm](http://127.0.0.1:4327/flight.html?arm=1) in .local/arm-bounce. Keep the 4326 preview and 4325 ZIP. The still and seal checks pass in artifacts/sill. Compare survey 35–37 at tick 1189 dry and wet, then isolate the two fades at 1360. Preserve the independent film-director worktree.
 
 Current browser build [Web-11b-Ground](http://127.0.0.1:4325/flight.html) includes the [Sriharikota and smoke pass](documentation/ground-wake.md#web-11b-ground). Restart from main with `python3 artifacts/package/Sitara-Web-11b-Ground/serve_web.py --no-open --port 4325`. Preserve Web-11b-Dawn on 4323 and the .local/launch-light/artifacts/dawn-before and g-final comparisons. Port 4324 was the development server. The older 4322 candidate had stale glow and is filed under artifacts/negative in the review checkout.

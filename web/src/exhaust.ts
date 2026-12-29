@@ -114,6 +114,11 @@ export async function exhaust(model:Assembly,low:boolean,air:T.Texture) {
   const light=new T.PointLight(0xffffff,0,96,2)
   light.color.setRGB(1,.322,.077)
 
+  // Redistribute part of the existing deck power into the two mouths.
+  // Keep the launch total identical to the C++ and Unreal channel.
+  const ducts=[light.clone(),light.clone()]
+  for(const duct of ducts)duct.distance=29
+  let total=0
   const bounce=new T.PointLight(0xff9f57,0,24,2)
   const mount=model.parts.get('MOUNT')!.sockets
   const service=model.parts.get('SERVICE')!.sockets
@@ -168,7 +173,10 @@ export async function exhaust(model:Assembly,low:boolean,air:T.Texture) {
     mouth.value.copy(frame.shipPoint([0,0,0]))
     // A short-range source just below the active bells. Keep the shared
     // C++ deck light and telemetry unchanged as the pad falls away.
-    bounce.intensity=125*(left+right)*T.MathUtils.smoothstep(f.altitude,18,88)
+    // The pilot reports centre-of-mass altitude above sea level.
+    // Use actual mouth height over the table for both handoffs.
+    const clearance=mouth.value.y-frame.ground.y
+    bounce.intensity=125*(left+right)*T.MathUtils.smoothstep(clearance,18,88)
     bounce.visible=bounce.intensity>0
     if(bounce.visible)bounce.position.copy(mouth.value).addScaledVector(down.value,3)
     mouth.value.sub(eye)
@@ -234,9 +242,27 @@ export async function exhaust(model:Assembly,low:boolean,air:T.Texture) {
       lamp.visible=true
       lit++
     }
-    light.intensity=lib._si_plume_lamp(handle)
-    light.visible=light.intensity>0
-    if(light.visible)light.position.copy(frame.shipPoint([0,0,0])).add(tmp.set(-1.3,-1.03,0))
+    total=lib._si_plume_lamp(handle)
+    const turn=T.MathUtils.smoothstep(f.met,.015,.36)
+    const share=.245*turn*(1-T.MathUtils.smoothstep(clearance,2,22))
+    light.intensity=total*(1-share)
+    light.visible=total>0
+    if(light.visible)light.position.copy(frame.shipPoint([0,0,0])).addScaledVector(down.value,1.03)
+    for(let j=0;j<2;j++){
+      const lamp=ducts[j]
+      lamp.intensity=total*share*.5
+      lamp.visible=lamp.intensity>0
+      if(!lamp.visible)continue
+      // Follow the rehearsal duct centreline from below the nozzle to
+      // the stationary outlet. The wind and steam come from the solver.
+      const exit=fixed[5+j]
+      tmp.copy(exit)
+      tmp.x+=(j?1:-1)*.72
+      lamp.position.copy(fixed[5+j])
+      lamp.position.x=jets[j][0]
+      lamp.position.y=-2.34
+      lamp.position.lerp(tmp,turn).applyQuaternion(frame.rail).add(frame.ground)
+    }
     plume.visible=n>0
     if(!n)return
     plume.position.copy(eye)
@@ -255,7 +281,7 @@ export async function exhaust(model:Assembly,low:boolean,air:T.Texture) {
     }
   }
   function report(){
-    return {wake:wake.report(),counts:Array.from({length:7},(_,i)=>lib._si_plume_count(handle,i)),lamp:light.intensity,active,lit}
+    return {wake:wake.report(),counts:Array.from({length:7},(_,i)=>lib._si_plume_count(handle,i)),lamp:total,deck:light.intensity,ducts:ducts.map(l=>l.intensity),active,lit}
   }
-  return {plume,wake:wake.mesh,light,bounce,lights,entry:entryLight(lib,model.objects.get('CM')!,low,ripples),bay:buildBay(lib,low),update,report,twilight:lib._si_twilight,listen:listener(lib),fabric:suspension(lib,low),water:ocean(lib,ripples,low)}
+  return {plume,wake:wake.mesh,light,ducts,bounce,lights,entry:entryLight(lib,model.objects.get('CM')!,low,ripples),bay:buildBay(lib,low),update,report,twilight:lib._si_twilight,listen:listener(lib),fabric:suspension(lib,low),water:ocean(lib,ripples,low)}
 }

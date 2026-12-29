@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M3 · Pad, deflection and the coastal pass
+
+At 4327, TypeScript and `ART=../artifacts/site5 node test/site-light.mjs` passed 29 matched views per backend including manual takeover at the starboard window. See [paired survey](documentation/arm-light.md#from-the-pad-to-the-first-pass), artifacts/fades, wet1 and site5. The first test exposed a clearance error from using centre-of-mass altitude. Fixed against the actual deck. Focus the flight canvas before keyboard pan.
+
+In .local/arm-bounce, packaged the current meshes with desktop_data, verified the six local terrain files and reused generated Unreal planet materials. `python3 tools/desktop.py --build` then `python3 tools/desktop.py --offscreen --mute --cabin` passed 18 views to orbit. Substituting --launch passed 20 views each High and --low. Evidence in artifacts/ue/offscreen and ue-*.log. This verifies the pre-Director branch's UE client, not the new browser lighting. Integrate f632563 next and repeat package checks.
+
 ## 2026-12-29 · M3 · Arm bounce and hatch seal
 
 The [local light review](documentation/arm-light.md) on 4327 passed `cd web && ./node_modules/.bin/tsc --noEmit && ART=../artifacts/sill node test/arm-light.mjs`. First run without the switch failed. The original two overlapping bridge lamps have been removed. Compared 20 poses per tier and inspected the glove, reverse angle, crossing, rail and underfloor. The High warm sill fell from 46,196 pixels to 12,530 then zero. Low went from 46,928 to 12,798 then zero. Sealed frames identical with local power cut. Evidence under .local/arm-bounce/artifacts/{bench,hand,sill}. Storage dipped below 50 GB free. No new package, low-end hardware or Unreal result yet. Keep Ground.

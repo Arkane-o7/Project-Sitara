@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import {type CameraName,signal,filmAim,filmOrigin} from './cameras'
+import {type CameraName,signal,coastalRay,filmAim,filmOrigin} from './cameras'
 import type {Frame} from './coordinates'
 
 // Camera cuts are a function of the latest observed mechanism states and
@@ -14,6 +14,7 @@ export function shot(frame:Frame,clear:()=>boolean):CameraName {
     return 'director'
   }
   if(f.met<8&&f.altitude<500&&clear())return 'remote'
+  if(coastalRay(frame))return 'right'
   const west=f.parts.find(p=>p.id==='HS.1')!
   if((f.attached&8)&&signal('west',f)&&west.landed===null){
     if(west.attached&&(f.firing&4))return 'west'

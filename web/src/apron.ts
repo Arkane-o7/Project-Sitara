@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu'
-import {abs,exp,float,fwidth,length,materialColor,materialRoughness,max,min,mix,normalLocal,
-  positionLocal,smoothstep,texture,vec2,vec3} from 'three/tsl'
+import {abs,cameraPosition,exp,float,fwidth,length,materialColor,materialRoughness,max,min,mix,modelWorldMatrixInverse,normalLocal,normalize,
+  positionLocal,reflect,smoothstep,texture,uniform,vec2,vec3,vec4} from 'three/tsl'
 import {apronLight,hallLight} from './ground-detail'
 
 type Finish='slab'|'tar'|'lawn'|'wall'|'paint'|'deck'|'rail'|'hall'
@@ -8,7 +8,46 @@ type V2=T.Node<'vec2'>
 
 // Only the pad meshes listed below share these local metres. A separate
 // material instance protects shared paint, signage, the crew and the rig.
-export function weatherPad(pad:T.Group,grain:T.Texture,hallSun:T.Node<'vec3'>){
+export function weatherPad(pad:T.Group,mount:T.Object3D,grain:T.Texture,hallSun:T.Node<'vec3'>){
+  const wetness=uniform(0)
+  const inverse=uniform(new T.Matrix4())
+  let override:number|null=null
+  // Project the four feet into the current MOUNT frame after groundMotion.
+  // No fixed trail under the mobile structure during step-off or rollout.
+  const table=inverse.mul(vec4(positionLocal,1)).xyz
+  const corner=abs(abs(table.xz).sub(9))
+  const edge=length(max(corner.sub(.748),vec2(0)))
+  const seated=smoothstep(.015,.61,abs(table.y.add(7))).oneMinus()
+  const feet=exp(edge.mul(-5.6)).mul(.76).add(exp(edge.mul(-1.45)).mul(.18))
+  const shade=exp(length(max(abs(table.xz).sub(7),vec2(0))).mul(-.59)).mul(.32)
+  const tableLight=feet.mul(seated).add(shade.mul(smoothstep(0,8,abs(table.y.add(7))).oneMinus()))
+    .min(.93).oneMinus()
+  const eye=modelWorldMatrixInverse.mul(vec4(cameraPosition,1)).xyz
+  // Ray against a bounded local reflection proxy, evaluated in pad metres.
+  // Keep the real sky in the PBR lobe. Only include the service face,
+  // tower and the low opposing banks of fixed luminaires in this term.
+  function reflection(grain:T.Node<'vec4'>,water:T.Node<'float'>){
+    const pos=positionLocal
+    const incident=normalize(pos.sub(eye))
+    const ray=reflect(incident,vec3(0,1,0)).add(grain.xyz.sub(.5).mul(vec3(.041,.023,.041)))
+    const t=ray.z.negate().max(.02)
+    const front=smoothstep(.015,.10,ray.z.negate())
+    const face=pos.add(ray.mul(pos.z.sub(16.41).div(t)))
+    const sign=smoothstep(5.6,7.2,abs(face.x)).oneMinus().mul(smoothstep(-.8,.17,face.y).oneMinus())
+      .mul(smoothstep(16.4,16.7,pos.z)).mul(front)
+    const tower=pos.add(ray.mul(pos.z.add(10.43).div(t)))
+    const shaft=smoothstep(3.8,5.6,abs(tower.x)).oneMinus().mul(smoothstep(59,63,tower.y).oneMinus())
+      .mul(smoothstep(-10.4,-10,pos.z)).mul(front).mul(sign.oneMinus())
+    const bank=pos.add(ray.mul(float(6.71).sub(pos.y).div(ray.y.max(.012))))
+    const dx=abs(abs(bank.x).sub(42.32))
+    const dz=abs(abs(bank.z.add(10)).sub(52.34))
+    const lamps=smoothstep(1.14,3.35,dx).oneMinus().mul(smoothstep(.45,3.4,dz).oneMinus())
+      .mul(smoothstep(.01,.06,ray.y))
+    const fresnel=incident.y.abs().oneMinus().pow(5).mul(.84).add(.027)
+    const shapes=vec3(.085,.11,.14).mul(sign.add(shaft.mul(.65)))
+      .add(vec3(1.63,1.82,2.10).mul(lamps).mul(sign.oneMinus()))
+    return shapes.mul(fresnel).mul(water).mul(tableLight)
+  }
   const materials=new Map<string,T.MeshStandardNodeMaterial>()
   function weather(m:T.MeshStandardMaterial,style:Finish){
     const key=m.uuid+style
@@ -82,10 +121,24 @@ export function weatherPad(pad:T.Group,grain:T.Texture,hallSun:T.Node<'vec3'>){
       const aggregate=fine.g.mul(.37).add(mid.g.mul(.25)).add(batch.mul(.29)).add(.53)
       const soot=exp(length(p.div(vec2(13,17))).mul(-1.42)).mul(.68)
       const tone=mix(vec3(.98,1,1.03),vec3(.73,.60,.46),worn)
-      const contact=fixed?apronLight(p):float(1)
+      const contact=fixed?apronLight(p).mul(tableLight):float(1)
       const value=aggregate.mul(edge.oneMinus()).mul(soot.oneMinus()).mul(contact)
-      surface.colorNode=source.mul(mix(vec3(.78),tone.mul(value),flat))
-      surface.roughnessNode=materialRoughness.mul(.93).add(fine.g.sub(.5).mul(.21)).sub(worn.mul(.19))
+      const albedo=source.mul(mix(vec3(.78),tone.mul(value),flat))
+      const dry=materialRoughness.mul(.93).add(fine.g.sub(.5).mul(.21)).sub(worn.mul(.19))
+      if(fixed){
+        // Shallow pools along joints and the two edges of the drainage slot.
+        const slot=abs(abs(p.y).sub(3.14))
+        const drain=exp(slot.mul(-.82)).mul(smoothstep(9,12,abs(p.x)).oneMinus())
+        const depression=stain.add(mid.b.mul(.094)).add(line.mul(.14)).add(drain.mul(.16))
+        const pool=smoothstep(.48,.606,depression).mul(wetness).mul(smoothstep(.8,.98,normalLocal.y))
+        const damp=wetness.mul(.28).add(pool.mul(.72))
+        surface.colorNode=albedo.mul(damp.mul(.48).oneMinus())
+        surface.roughnessNode=mix(dry.max(.58),fine.g.mul(.089).add(.096),damp)
+        surface.emissiveNode=reflection(fine,pool)
+      }else{
+        surface.colorNode=albedo
+        surface.roughnessNode=dry
+      }
     }else{
       // Gravity-aligned runoff from the parapet and a splash zone above
       // grade. Use the solid wall only. Letter strokes keep their own ink.
@@ -122,4 +175,13 @@ export function weatherPad(pad:T.Group,grain:T.Texture,hallSun:T.Node<'vec3'>){
     else if(part==='SLP'&&surface==='shaft'&&name==='wall')style='wall'
     if(style)o.material=weather(m,style)
   })
+  return {
+    set:(wet:number|null)=>{override=wet},
+    update:(extinction:number)=>{
+      wetness.value=override??T.MathUtils.smoothstep(extinction,0,.00093)
+      mount.updateMatrix()
+      inverse.value.copy(mount.matrix).invert()
+    },
+    report:()=>({wet:wetness.value,table:mount.position.toArray()})
+  }
 }

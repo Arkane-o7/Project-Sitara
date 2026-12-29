@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import {attribute,cameraPosition,cameraWorldMatrix,dot,length,max,mix,normalViewGeometry,normalize,positionGeometry,positionView,positionWorld,screenCoordinate,smoothstep,texture,uv,vec2,vec3,vec4} from 'three/tsl'
+import {attribute,cameraPosition,cameraWorldMatrix,length,max,mix,normalViewGeometry,normalize,positionGeometry,positionView,positionWorld,smoothstep,texture,uniform,uv,vec2,vec3,vec4} from 'three/tsl'
 import {file} from './platform'
 
 // SFOR v1 uses the same ENU placement and terrain height as the Unreal client.
@@ -63,6 +63,10 @@ export async function buildGrove(low:boolean,solar:T.Node<'vec3'>) {
         tones.push(bytes[b]*hue*1.31,bytes[b+1]*hue,bytes[b+2]*hue*.91,3)
       }
     }
+    // Vary the crown crest and lean within the existing stand bounds.
+    // Keep the surveyed roots, outer extent and clearings in place.
+    const lean=Math.sin(e*4.61+n*.53)*.14
+    const crest=.80+.16*(.5+.5*Math.cos(n*1.74+e*2.57))
     function card(sx:number,sy:number,cap=false) {
       if(cap){
         // A raised centre removes the flat shelf visible in oblique
@@ -76,10 +80,10 @@ export async function buildGrove(low:boolean,solar:T.Node<'vec3'>) {
       }
       for(let j=0;j<(cap?5:4);j++,k++) {
         const centre=j===4,right=j===1||j===2,top=j<2
-        const dx=centre?0:(right?sx:-sx)+(cap?(top?y:-y):0)
-        const dy=centre?0:(right?sy:-sy)+(cap?(top?-x:x):0)
+        const dx=centre?lean*w:(right?sx:-sx)+(cap?(top?y:-y):0)
+        const dy=centre?lean*w*.63:(right?sy:-sy)+(cap?(top?-x:x):0)
         pos[3*k]=e+dx
-        pos[3*k+1]=z+(cap?(centre?.89:.36)*h:top?h:-.068*h)
+        pos[3*k+1]=z+(cap?(centre?crest:.36)*h:top?h*(.93+(right?1:-1)*lean*.47):-.068*h)
         pos[3*k+2]=-n-dy
         const nx=dx*1.2/w,nz=-dy*1.2/w,inv=1/Math.sqrt(1+nx*nx+nz*nz)
         normal[3*k]=nx*inv
@@ -107,11 +111,15 @@ export async function buildGrove(low:boolean,solar:T.Node<'vec3'>) {
   atlas.colorSpace=T.NoColorSpace
   const leaves=new T.MeshPhysicalNodeMaterial({roughness:.98,specularIntensity:.078,side:T.DoubleSide})
   const mask=texture(atlas,uv()),pigment=attribute<'vec4'>('pigment','vec4')
-  const noise=dot(screenCoordinate.xy.floor(),vec2(.06711056,.00583715)).fract().mul(52.982).fract()
+  const fadeScale=uniform(1)
   const rise=cameraPosition.sub(positionWorld).normalize().y.abs()
   const canopy=uv().y.lessThan(.5).select(1,smoothstep(.14,.47,rise))
-  const fade=smoothstep(960,2160,length(positionView)).oneMinus().mul(canopy)
-  leaves.maskNode=mask.r.greaterThanEqual(.34).and(fade.greaterThan(noise.add(.00001)))
+  const fade=smoothstep(960,2160,length(positionView)).mul(fadeScale).oneMinus().mul(mix(1,canopy,fadeScale))
+  // Thin the edges of each lobe in atlas space. A screen-space
+  // threshold stayed fixed over the landscape as the camera panned.
+  const radius=length(uv().mul(vec2(4,2)).fract().mul(2).sub(1))
+  const core=mask.r.mul(.56).add(radius.oneMinus().mul(.44))
+  leaves.maskNode=mask.r.greaterThanEqual(.34).and(core.greaterThan(fade.oneMinus().mul(1.09).sub(.09)))
   // Normals describe the volume of the crown, independent of the
   // orientation of its projections. Do not turn them over on back faces.
   leaves.normalNode=normalViewGeometry
@@ -139,8 +147,8 @@ export async function buildGrove(low:boolean,solar:T.Node<'vec3'>) {
   const leaf=texture(atlas,vec2(uv().x.add(kind.w).mul(.25),uv().y.mul(.5).add(.5)))
   const local=uv().mul(2).sub(1)
   const d=length(positionView)
-  const rate=smoothstep(low?220:400,low?440:810,d).oneMinus()
-  branch.maskNode=leaf.r.greaterThan(.52).and(rate.greaterThan(noise.add(.00001)))
+  const rate=smoothstep(low?220:400,low?440:810,d).mul(fadeScale).oneMinus()
+  branch.maskNode=leaf.r.greaterThan(.52).and(length(local).lessThan(rate.sqrt().mul(1.21)))
   const lit=normalize(vec3(local.x,local.y,max(.12,local.dot(local).oneMinus().max(0).sqrt())))
   branch.normalNode=lit
   branch.colorNode=kind.rgb.mul(leaf.g.mul(leaf.g).mul(1.78).add(.43))
@@ -157,5 +165,5 @@ export async function buildGrove(low:boolean,solar:T.Node<'vec3'>) {
   field.minFilter=T.LinearMipmapLinearFilter
   field.generateMipmaps=true
   field.needsUpdate=true
-  return {clumps,field,detail}
+  return {clumps,field,detail,fadeScale}
 }

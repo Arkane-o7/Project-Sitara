@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add storm reflections, moving table contact and deflector lighting. Thin the distant canopy without a screen pattern and take the cinematic camera to the starboard window.
 - Walk the lit arm with a suited hand and follow the strip of light across the closing hatch. [Compare both backends](documentation/arm-light.md).
 
 - Added a direct start on the crew access arm, a move through the open covers and a rearward cabin view for closing the hatch.
