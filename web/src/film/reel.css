@@ -2,8 +2,10 @@
 .film-reel-link{padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--edge)}
 #filmReelCount,#filmReelLength{font:12px var(--mono);color:var(--soft)}
 #filmEditor #filmReelPanel{width:min(730px,96vw);color:inherit;overscroll-behavior:contain}
+#filmEditor #filmReelPanel[open]{display:flex;flex-direction:column}
+#filmReelPanel>.film-row,#filmReelNote{flex:none}
 #filmReelPanel h2{letter-spacing:-.02em}
-.reel-body{display:grid;grid-template-columns:1.05fr 1fr;gap:22px;margin:14px 0 0;padding:16px 0 10px;border-block:1px solid var(--edge)}
+.reel-body{display:grid;overflow:auto;min-height:80px;scroll-padding:8px;padding-inline:3px;margin-inline:-3px;grid-template-columns:1.05fr 1fr;gap:22px;margin-block:14px 0;padding-block:16px 10px;border-block:1px solid var(--edge)}
 .reel-body section{min-width:0}
 #filmReelList{display:grid;align-content:start;gap:4px;padding:6px;min-height:125px;max-height:clamp(130px,30vh,224px);
  overflow:auto;scroll-padding:6px;margin-block:10px;background:#0a1118;color:var(--soft);font-size:13px;border-radius:5px}
@@ -26,11 +28,16 @@
 #filmEditor #filmUseReel{width:18px;min-height:18px;accent-color:var(--amber)}
 @media(max-width:680px){
  #filmEditor #filmReelPanel{padding:12px}
- .reel-body{grid-template-columns:minmax(0,1fr);gap:14px;margin:6px 0 0;padding-top:10px}
+ .reel-body{grid-template-columns:minmax(0,1fr);gap:14px;margin-block:6px 0;padding-top:10px}
  #filmReelList{min-height:50px;max-height:145px}
  #filmEditor #filmReelPanel button{font-size:13px;padding-inline:8px}
  .reel-end{flex-wrap:wrap}
  #filmEditor #filmReelPlay{gap:4px}
+}
+@media(max-height:600px){
+ #filmEditor #filmReelPanel{padding:12px;max-height:94%}
+ #filmEditor #filmReelNote{margin:7px 0;font-size:12px}
+ .reel-body{margin-top:8px}
 }
 @media(max-width:360px){
  #filmEditor #filmReelPlay svg{display:none}
@@ -40,3 +47,8 @@
 #filmExportRange .film-resume{margin:0}
 #filmReelList button small{display:block;font:11px/1.45 var(--mono);color:var(--tint);overflow:hidden;text-overflow:ellipsis}
 #filmEditor #filmReelList button:has(small){padding-block:5px}
+.reel-presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+#filmEditor .reel-presets #filmHighlights{margin-top:0}
+#filmEditor #filmShort{border:1px solid #96754a;background:#30261c;color:#ffd192}
+#filmEditor .reel-presets button{flex:1 1 auto;white-space:normal;padding:7px 8px}
+#filmEditor #filmShortDetail{font-size:12px;line-height:1.4;color:var(--soft);margin:8px 0 0}

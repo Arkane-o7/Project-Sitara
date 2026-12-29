@@ -405,7 +405,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     playbackFrame=requestAnimationFrame(animate)
   }
   button('Play').onclick=()=>play()
-  reelPanel({edit:()=>edit,events:()=>replay.events,ready:()=>!opening&&!seeking&&!rendering,
+  const openReel=reelPanel({edit:()=>edit,frame:()=>frame.state,events:()=>replay.events,ready:()=>!opening&&!seeking&&!rendering,
     pause,change,warn:text=>status(text,true),stamp:timeline.stamp,review,play})
   rate.onchange=restartClock
   button('Next').onclick=()=>jump(desired+1)
@@ -596,5 +596,9 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
   addEventListener('pagehide',e=>{pause();if(!e.persisted){replay.close();audio.close()}})
   document.title='Sitara · Director'
   loading.hidden=true
+  const initial=replay
   if(scene&&!short)await open({scene,lead})
+  // Only prepare a template on the new rehearsal that was requested.
+  // Never append to a local save, a cancelled load or the fallback take.
+  if(scene&&(short||initial!==replay)&&options.get('reel')==='flight')openReel(true)
 }

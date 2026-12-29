@@ -505,3 +505,28 @@ A sealed-cabin lens now excludes exterior plume lamps and the unrestricted scene
 - A first independent check used literal backslash-n delimiters and failed to address the native pilot. Cabin21b-edges used line breaks and confirmed the partially uncovered frame at tick 4635 against an independent projection within 0.001 of aperture height on both tiers. The side ports remained dark at the shroud release itself. Clear at 4640. Exterior components seen through the ports still need directional lighting separate from the cabin.
 - Cabin22-link ran the five-second orbital lead-in and reported the same positive starboard and zero port fill on both tiers. See cabin22-look.jpg. Cabin22-reel passed 39 boundaries on each at 10× preview, in 6.354 s Low and 5.447 s High. The largest observed page gaps were 950 and 633 ms. The worst run remains in cabin14. These results vary with shader compilation.
 - Cabin23 passed TypeScript and the camera save, cut and reverse path again. The separate regular game check in `test/cabin-cut-cost.mjs` switched between tracking and pilot seat six times on each backend at tick 1306, keeping state unchanged. The first Low selection plus draw took 1,726 ms. The first High selection plus draw took 91 ms but screenshot readback took another 3,448 ms. This is neither steady-state FPS nor a GPU timer. Keep first-use latency open.
+
+## Flight to orbit
+
+[**Play the 23-second flight**](http://127.0.0.1:4185/flight.html?film=window&reel=flight) · [Low](http://127.0.0.1:4185/flight.html?film=window&reel=flight&backend=gl&quality=low) · [Shorter launch](http://127.0.0.1:4185/flight.html?film=launch&reel=flight). Choose **Play reel**. The range lens holds long enough for the roar to arrive. Cut inside, watch the boosters separate and look out with the starboard crew member. Choose **Edit → Build a reel**, select a clip and **Cue** to change its keys. Restart from main with `npm --prefix .local/crew-loop/web run dev -- --port 4185`.
+
+Use **Edit → Build a reel → Add flight to orbit** on a new full rehearsal. On a shorter recording choose **Add launch film**. Save as a film project to keep it. Undo removes the whole addition. Each clip uses its own two-key camera. You can trim, rename, reassign, reorder, repeat or remove shots. This preserves the original cameras, cuts, speed track, microphone choice and flight. Later shots appear only when their events and both trim points exist. Pre-existing film speed changes affect the duration. A fixed listener stays fixed.
+
+For the default seat-to-orbit rehearsal at 20 ticks/s and normal speed, the proposed running order is
+
+| Cut | In / out exclusive | Lens at 36 mm gate | Suggested move |
+| --- | --- | --- | --- |
+| 0.00 s | 1168 / 1348 | 444 → 388 mm | Track from the optical pier, hold past sound arrival |
+| 9.00 s | 1348 / 1402 | 16 → 18 mm | Push in on all three couches |
+| 11.70 s | 3902 / 3974 | 16 → 14 mm | Look aft as boosters depart |
+| 15.30 s | 234353 / 234427 | 23 → 19 mm | Widen from the crew member to the window |
+| 19.00 s | 234427 / 234507 | 20 → 30 mm | Follow the starboard sightline over Earth |
+
+The framing, grade offsets and edit are directorial choices. Arrival is solved using the simulated pier, pad wind and sound speed. The first frame precedes ignition and has no emitted path. At ignition, the separate vector calculation in `test/film-short.mjs` matched 5.220612 s. The nominal delay fits before the cabin cut. This test checked the pose and path. Decoded sound and actual movie cadence require a separate export.
+
+Verification under `artifacts/verify` in the director checkout, with quiet hours inactive and isolated muted Chrome
+
+- `short01-red` lacked the proposal. `cd web && node --experimental-strip-types test/film-reel-data.mjs` passed in short02-reel, including a native rollout with a shifted ignition epoch. The first test checked sound before ignition, then selected an unavailable 4× preview option. Corrected the test to check both pre-emission and ignition and use 5×.
+- `BASE=http://127.0.0.1:4185 ART=../artifacts/verify/<fresh> node --experimental-strip-types test/film-short.mjs` passed both renderers in short06. Reviewed the ten ends of each edit in short06-high.jpg and the Low shots. Tested undo, manual addition, cue, source recording, save, reload and playback across each clip and marker. The probe sampled 254 and 261 distinct presentations at 5×. The preview can step over non-event ticks.
+- short07-red proved that the focused Play control could be below the fold at 960 × 540. The centre now scrolls independently. short08 passed TypeScript and `SCENE=launch ONLY=gl RATE=1` with Play visible at 960 × 540, 390 × 780 and 320 × 568. Reviewed short08-wide.jpg and short08-tiny.jpg. Low took 15.966 s from first to last observed pose for the 15.3 s edit. The cabin transition spanned 482 ms.
+- short09 with `FRESH=1` selected Play without first cueing any clip. WebGL 2 Low presented 453 distinct ticks over 24.150 s. WebGPU High presented 458 over 23.824 s. All ten endpoints, ignition, booster release and the window observation were presented in order. The longest observed jumps were 517 ms on the Low cabin cut and 385 ms on the High orbital jump. These are wall times between sampled poses on this Mac, including browser work and polling, not display refresh measurements. Preview fluidity, independent low-end hardware and decoded full-film delivery remain open.

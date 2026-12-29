@@ -1,15 +1,16 @@
 import './reel.css'
 import {selector as $} from '../platform'
 import {label} from '../telemetry'
-import type {FlightEvent} from '../pilot'
+import type {FlightEvent,Snapshot} from '../pilot'
 import type {Edit} from './edit'
 import {onAir,reelLimit,segment,type CameraTrack,type Clip} from './project'
-import {highlightEdit,program,type Program} from './reel'
+import {flightEdit,highlightEdit,program,type Program} from './reel'
 import {button,input,select} from './sequence'
 
 type Hooks={
   edit:()=>Edit
   events:()=>FlightEvent[]
+  frame:()=>Snapshot
   ready:()=>boolean
   pause:()=>void
   change:(work:(edit:Edit)=>void)=>void
@@ -20,7 +21,7 @@ type Hooks={
 }
 const count=(n:number)=>n+(n===1?' clip':' clips')
 const duration=(s:number)=>s.toFixed(2)+' s'
-export function reelPanel({edit,events,ready,pause,change,warn,stamp,review,play}:Hooks){
+export function reelPanel({edit,events,frame,ready,pause,change,warn,stamp,review,play}:Hooks){
   const panel=$<HTMLDialogElement>('#filmReelPanel')
   const list=$('#filmReelList'),note=$('#filmReelNote'),readout=$('#filmClipReadout')
   const name=input('ClipName'),start=input('ClipIn'),end=input('ClipOut'),source=select('ClipSource')
@@ -28,6 +29,7 @@ export function reelPanel({edit,events,ready,pause,change,warn,stamp,review,play
   const add=button('ClipAdd'),update=button('ClipUpdate'),cue=button('ClipCue'),append=button('Highlights')
   const earlier=button('Earlier'),later=button('Later'),remove=button('ReelRemove'),undo=button('ReelUndo')
   const run=button('ReelPlay'),output=button('ReelExport')
+  const short=button('Short'),detail=$('#filmShortDetail')
   const clips=()=>edit().project.reel??[]
   const selections:number[]=[]
   let selected=-1,choices:Clip[]=[],moments:Clip[]=[]
@@ -92,16 +94,27 @@ export function reelPanel({edit,events,ready,pause,change,warn,stamp,review,play
     append.hidden=!moments.length
     append.disabled=n+moments.length>reelLimit
     append.textContent='Add '+moments.length+(moments.length===1?' highlight':' highlights')
+    const film=flightEdit(p,events(),frame())
+    short.hidden=detail.hidden=!film
+    if(film){
+      short.textContent=film.earth?'Add flight to orbit':'Add launch film'
+      short.disabled=!!film.limit
+      detail.textContent=film.limit||[
+        count(film.clips.length)+' with editable camera moves.',
+        film.earth?'Follow the launch from the range to the crew window.':'Hold on the distant tracker, then cut inside.',
+        p.listener==='camera'?'':'Keeps your fixed microphone.'
+      ].join(' ')
+    }
     undo.disabled=!selections.length
     selectClip(Math.min(i,n-1))
     list.querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'})
     note.textContent=n===reelLimit?'The reel is full. Remove a clip to add another.':feedback
   }
-  function write(items:Clip[],index:number,message:string,added?:CameraTrack){
+  function write(items:Clip[],index:number,message:string,added:CameraTrack[]=[]){
     change(e=>{
       e.remember()
       const p=e.project
-      if(added)p.cameras.push(added)
+      p.cameras.push(...added)
       if(items.length){
         p.reel=items
         if(p.output)p.output.reel=true
@@ -131,9 +144,16 @@ export function reelPanel({edit,events,ready,pause,change,warn,stamp,review,play
   }
   for(const field of [name,start,end])field.oninput=()=>{source.value='';validate()}
   source.onchange=()=>fill(choices[Number(source.value)])
+  function addShort(){
+    const film=flightEdit(edit().project,events(),frame())
+    if(!film||film.limit)return
+    const at=clips().length
+    write([...clips(),...film.clips],at,'Added '+count(film.clips.length)+' and '+film.tracks.length+' cameras. Cue a clip to edit its shot.',film.tracks)
+  }
+  short.onclick=addShort
   append.onclick=()=>{
     const {clips:batch,added}=highlightEdit(edit().project,events())
-    write([...clips(),...batch],clips().length,'Added '+count(batch.length)+(added?' and a crew seat camera':' from recorded events'),added)
+    write([...clips(),...batch],clips().length,'Added '+count(batch.length)+(added?' and a wide crew camera':' from recorded events'),added?[added]:[])
   }
   add.onclick=()=>{if(validate())write([...clips(),clip()],clips().length,'Added clip '+(clips().length+1))}
   update.onclick=()=>{if(validate())write(clips().map((c,i)=>i===selected?clip():c),selected,'Updated clip '+(selected+1))}
@@ -145,7 +165,7 @@ export function reelPanel({edit,events,ready,pause,change,warn,stamp,review,play
     if($('#filmExportPanel').hasAttribute('open')&&!input('UseReel').checked)input('UseReel').click()
   }
   button('ReelClose').onclick=()=>panel.close()
-  button('Reel').onclick=()=>{
+  function open(withFilm=false){
     pause()
     if(!ready()){warn('Wait for the frame to settle.');return}
     if(edit().draft){warn('Add a key before building a reel.');return}
@@ -169,7 +189,11 @@ export function reelPanel({edit,events,ready,pause,change,warn,stamp,review,play
       source.add(new Option(text,String(i)))
     }
     refresh(-1,'Add clips in any order. Use Save in the editor to keep your reel.')
+    if(withFilm)addShort()
     panel.showModal()
-    panel.scrollTop=list.scrollTop=0
+    panel.scrollTop=panel.querySelector('.reel-body')!.scrollTop=list.scrollTop=0
+    if(withFilm&&!run.disabled)run.focus()
   }
+  button('Reel').onclick=()=>open()
+  return open
 }

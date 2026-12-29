@@ -5,6 +5,8 @@ Direct a fictional Gaganyaan rehearsal from the launch pad at Sriharikota to orb
 
 ## Play the browser build
 
+[**Play the 23-second flight**](http://127.0.0.1:4185/flight.html?film=window&reel=flight) · [Low](http://127.0.0.1:4185/flight.html?film=window&reel=flight&backend=gl&quality=low) · [Shorter launch](http://127.0.0.1:4185/flight.html?film=launch&reel=flight). Choose **Play reel**. The range lens holds long enough for the roar to arrive. Cut inside, watch the boosters separate and look out with the starboard crew member. Choose **Edit → Build a reel**, select a clip and **Cue** to change its keys. Restart from main with `npm --prefix .local/crew-loop/web run dev -- --port 4185`.
+
 [**Frame the crew in orbit**](http://127.0.0.1:4185/flight.html?film=window&preroll=5) · [Low](http://127.0.0.1:4185/flight.html?film=window&preroll=5&backend=gl&quality=low). In a running development checkout, press **Play** to go from the starboard portrait to the window sightline. **Camera → Mount** offers a wide view, three portraits and both side windows. Restart the prepared crew checkout from main with `npm --prefix .local/crew-loop/web run dev -- --port 4185`. Rebuild the pilot, meshes and web data first in a fresh checkout. The cockpit stays shielded until the escape cover clears the individual windows. These crew angles use reconstructed interiors. The Web-19 package below predates them.
 
 [**Direct Web-19 Reel**](http://127.0.0.1:4336/flight.html?film=junction&preroll=3) · [Low](http://127.0.0.1:4336/flight.html?film=junction&preroll=3&quality=low&backend=gl) · [Window scene](http://127.0.0.1:4336/flight.html?film=window) · [Reel controls](documentation/director.md#build-a-reel)

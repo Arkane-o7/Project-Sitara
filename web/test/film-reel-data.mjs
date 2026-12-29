@@ -118,5 +118,35 @@ try{
  assert.equal(suggested.clips[0].camera,suggested.added.id)
  assert.equal(p.cameras.length,1,'preparing a suggestion cannot change cameras')
  assert.equal(p.source.record,save)
+ // A film suggestion is pure. Only existing mission markers may supply
+ // editorial coverage. Never synthesize flight after a short recording.
+ assert.equal(typeof assembled.flightEdit,'function')
+ const short=assembled.flightEdit(p,events,state)
+ assert.deepEqual(short.tracks.map(c=>c.pose.mount),['range','cabin','onboard'])
+ assert.equal(short.clips[0].start,626760)
+ assert.equal(short.clips[0].end,626940)
+ assert.equal(short.clips[1].start,short.clips[0].end)
+ for(const clip of short.clips){
+   const t=short.tracks.find(c=>c.id===clip.camera)
+   assert.ok(t)
+   assert.ok(!p.cameras.some(c=>c.id===clip.camera))
+   assert.deepEqual(t.keys.map(k=>k.tick),[clip.start,clip.end-1])
+   assert.ok(t.keys.every(k=>k.curve==='ease'))
+ }
+ const more=[...events,{kind:'earth-observed',tick:'633000'}]
+ const full=assembled.flightEdit(p,more,state)
+ assert.deepEqual(full.tracks.map(c=>c.pose.mount),['range','cabin','onboard','starboardProfile','right'])
+ assert.equal(full.clips[3].end,632988)
+ assert.equal(full.clips[4].start,632988)
+ assert.deepEqual(full.clips.slice(0,3),short.clips)
+ assert.equal(assembled.flightEdit(p,[],state),undefined)
+ assert.equal(assembled.flightEdit({...p,source:{...p.source,end:626911}},events,state),undefined)
+ const included=structuredClone(p)
+ included.cameras.push(...full.tracks)
+ included.reel.push(...full.clips)
+ assert.deepEqual(decodeProject(JSON.stringify(included)).reel,included.reel)
+ assert.equal(p.cameras.length,1)
+ assert.equal(p.source.record,save)
+ assert.equal(p.reel.length,4)
  console.log('Reordered and repeated intervals, NTSC timing, varispeed, exclusivity, exposure, events, branch trim and undo passed.')
 }finally{await vite.close()}

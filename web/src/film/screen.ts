@@ -179,7 +179,11 @@ export function screen(canvas:HTMLCanvasElement){
           <button id="filmEarlier">Earlier</button><button id="filmLater">Later</button>
           <button id="filmReelRemove">Remove</button>
         </div>
-        <button id="filmHighlights">Add highlights</button>
+        <div class="reel-presets">
+          <button id="filmShort" aria-describedby="filmShortDetail">Add launch film</button>
+          <button id="filmHighlights">Add highlights</button>
+        </div>
+        <p id="filmShortDetail"></p>
       </section>
       <section aria-label="Clip details">
         <label>Start with<select id="filmClipSource"></select></label>
