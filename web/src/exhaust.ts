@@ -169,7 +169,12 @@ export async function exhaust(model:Assembly,low:boolean,air:T.Texture) {
     // Keep a stable shader layout across ignition. Switching point light
     // counts at the flash used to stall the picture while the worklet ran.
     // The reserved sources are dark until the pilot supplies power.
-    const armed=exterior&&f.met<12&&!f.escape?.fired
+    // The pad escape drill uses four tower flash lamps in place of the
+    // four launch lamps. Keep their bindings through the zero-force tick
+    // between confirmation and motor light, including on a replay seek.
+    const drill=exterior&&f.escape?.exercise===true&&
+      (f.escape.fired===null||f.phase==='escape'||f.phase==='reorient')
+    const armed=exterior&&f.met<12&&!f.escape?.fired&&!drill
     const left=power(0),right=power(1)
     release.value=(left+right)>0?1:0
     base.value.copy(frame.ground).sub(eye)
@@ -200,9 +205,9 @@ export async function exhaust(model:Assembly,low:boolean,air:T.Texture) {
       if(k%3===1){
         const lamp=lights[Math.floor(j/3)]
         lamp.intensity=buf[input+at+6]*.51
-        lamp.visible=lamp.intensity>0
-        if(lamp.visible)lamp.distance=6.2
-        if(lamp.visible)lamp.position.copy(exit).addScaledVector(direction,.52)
+        lamp.visible=drill||lamp.intensity>0
+        if(lamp.intensity>0)lamp.distance=6.2
+        if(lamp.intensity>0)lamp.position.copy(exit).addScaledVector(direction,.52)
           .applyQuaternion(body.quaternion).add(body.position)
       }
       if(part.jetFlow<=0)continue

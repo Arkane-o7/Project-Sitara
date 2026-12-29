@@ -100,3 +100,24 @@ The title became usable in 298 ms on automatic High and 441 ms on Low. The same 
 | Entry | 5396 | 5363 | 179.2 | 144.0 |
 | Splashdown | 1257 | 932 | 200.0 | 146.1 |
 | Recovery | 6911 | 6957 | 209.9 | 148.4 |
+
+## Web-14d Horizon
+
+[Board on the arm](http://127.0.0.1:4354/flight.html?arm=1) or open the [phase picker](http://127.0.0.1:4354/flight.html) with P and select 8 for the pad escape drill. Start under hold, open the return desk with N, select the escape action and confirm. The previous Web-14c release remains on 4353.
+
+With the escape exercise selected, reserve four dark flash lamps instead of the four normal launch lamps. Keep them allocated through the initial zero-force tick, escape and reorientation. Only the flight core supplies their power. Normal ascent uses the existing deck, duct and bounce distribution. This removes a change of shader programs at the first powered picture. A warm-up delay can still occur on first opening a particular view.
+
+From web run `REF=../artifacts/14c-abort/native/flight.json ART=../artifacts/reserve-escape BASE=http://127.0.0.1:4354 node --experimental-strip-types test/escape.mjs` in a prepared checkout using a fresh ART folder. On Web-14c the new assertion first failed at tick 1065, 92 programs versus 88. With Web-14d no program count changed from confirmation through tick 1065 on any layout. State and event history agreed with the native exercise through tick 93714. Check the settled frame after four zero-time draws. Pixel comparisons to the same pose on Web-14c were exact in High and Low. The first capture can differ during camera settling.
+
+| Rendering and layout | Programs before and after, Web-14c | Programs throughout, Web-14d | Web-14c elapsed (ms) | Web-14d elapsed (ms) |
+| --- | --- | ---: | ---: | ---: |
+| WebGPU High, 1280 × 720 | 88 → 92 | 88 | 885 | 197 |
+| WebGL 2 Low, 1024 × 576 | 68 → 72 | 68 | 1141 | 125 |
+| Touch emulation, 393 × 852 | — | 67 | — | 148 |
+| Touch emulation, 320 × 568 | — | 68 | — | 131 |
+
+Elapsed wall time includes the confirm input, control changes, five simulated ticks, UI and state checks and first screenshot. One earlier WebGPU run took 13962 ms. Repeated launch costs varied. These intervals do not measure pure GPU time. See check-4353.log, escape-timing.log, before-reserve-escape.log and reserve-escape.log in .local/mission-light/artifacts. For the ordinary launch, orbital and recovery lighting see [Web-14c](#web-14c-horizon) and the [original review](#web-14-horizon).
+
+The ZIP has 39525825 bytes with SHA-256 `5d516b29299668dc4ced65b48895069736b37aca5b4cdd22d993e6aa0837da9a`. The extracted pilot, effects and mixer match Web-14c byte for byte. The browser performs all drawing and sound synthesis locally.
+
+The extracted build passed all 13 scene comparisons against the separate Release pilot on both backends, including window and splashdown revisits, saving, undo, reloading and a bad flight checksum. The ordinary booster gap, return camera takeover and boarding checks passed. Both High movie exports passed independent decode. See reserve-film-scenes, reserve-launch-look, reserve-mission-shots, reserve-package, reserve-ignite and reserve-night-check in the same evidence folder. Web-14c has the broader eight-layout return, interruption and Low movie checks.

@@ -97,16 +97,26 @@ try {
       check.equal(first.state.sequence,5)
       check.match(await page.locator('#returnChoices button').first().innerText(),/Confirm/)
       await desk('confirm')
+      const programs=(await read()).memory.programs
+      const start=performance.now()
       const fired=await select(0)
+      const elapsed=performance.now()-start
       check.equal(fired.state.phase,'escape')
       check.equal(fired.state.escape.fired,'1060')
       if(touch){
         await page.selectOption('#returnSpeed','1000')
         await advance()
       }else await act('3')
-      await to(1065)
+      const powered=await to(1065)
       await same('fins')
       await desk('power')
+      console.log(tag,'escape confirm and through first capture, ms',Math.round(elapsed),
+        Math.round(performance.now()-start),'programs',programs,fired.memory.programs,powered.memory.programs)
+      check.equal(fired.memory.programs,programs,'Recompiled lighting on confirmation')
+      check.equal(powered.memory.programs,programs,'Recompiled lighting at escape ignition')
+      for(let i=0;i<4;i++)await advance()
+      await same('fins')
+      await shot('settled')
       await act('n','#returnBack')
       for(const [tick,name] of [[1066,'hinge'],[1071,'open'],[1081,'pitch'],[1104,'leave'],
         [1143,'climb'],[1300,'coast'],[1460,'split'],[1469,'clear'],[1502,'shroud'],[1570,'turn']]){

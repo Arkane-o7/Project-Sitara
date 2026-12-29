@@ -1,6 +1,6 @@
 # Handoff · Browser filmmaking and mission rehearsal
 
-[Web-14c Horizon](http://127.0.0.1:4353/flight.html?arm=1) is the verified browser package. Restart from the main checkout with `python3 artifacts/package/Sitara-Web-14c-Horizon/serve_web.py --no-open --port 4353`. The seven playable starts and 13 Director scenes include the sea camera fix. See [checks and limits](documentation/mission-light.md#web-14c-horizon). Preserve 4351 through 4353 and the copies in artifacts/review.
+[Web-14d Horizon](http://127.0.0.1:4354/flight.html?arm=1) is the verified browser package. Restart from the main checkout with `python3 artifacts/package/Sitara-Web-14d-Horizon/serve_web.py --no-open --port 4354`. The seven playable starts and 13 Director scenes include the sea camera fix and reserved abort lights. See [checks and limits](documentation/mission-light.md#web-14d-horizon). Preserve 4351 through 4354 and the copies in artifacts/review.
 
 Check quiet hours and the whole storage count first. Coordinate with the active film-director worktree. Its new room mixer changes the packet size. After integrating that work, rebuild its matching WebAssembly, retain seaAmbience on the exterior microphone, distinguish audio revisions in the export cache and rerun both launch and --splashdown through test/film-movie.mjs and tools/check_film_movie.py. Use the Web-14c captures as the visual baseline. For the next lighting pass compare the capsule coating, wet edge and boat contact under different Sun angles against the return ledger. Native visual parity remains open.
 

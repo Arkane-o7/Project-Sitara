@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Web-14d Horizon
+
+On Web-14c ran test/escape.mjs on four layouts, test/return.mjs on eight including cancellation and replay, and test/film-store.mjs on both backends with the injected quota failure and damaged frame. The Web-14c capture showed a stall at escape ignition. Reproduced the change from 88 to 92 rendering programs before reserving the four flash lamps. The new test failed on 4353. Built Web-14d after TypeScript, tools/check_kit.py and tools/web_inputs.py with `python3 tools/package_web.py Sitara-Web-14d-Horizon`. Matched extracted files, started the offline copy on 4354 and passed package, launch-look, escape on all four layouts and SCENE=splashdown mission-shots on both backends. Compared both settled escape views at tick 1065 with Web-14c. Pixel differences were zero. See .local/mission-light/artifacts/reserve-* and [measurements](documentation/mission-light.md#web-14d-horizon).
+
+Repeated both High movie exports with independent decode. WAV mixes matched Web-14c exactly. Across 308 PNGs the largest mean absolute difference was below 0.000046 channel values. See artifacts/review/Sitara-Ignition.webm and Sitara-Splashdown-14d.webm in the main checkout. The Low export with the same flight and sound binaries was tested on Web-14c. Storage and hardware limits remain as documented. Keep the older releases.
+
 ## 2026-12-29 · M4 and M6 · Web-14c Horizon
 
 Fixed the silent exterior splash on the live and Director cameras and isolated the cached audio revision. Reproduced on Web-14b before the change. WebAssembly output from a concurrent room sound build no longer matched three prepared sound files. Built fresh Release targets mixer, effects, section, pilot, mixer_test and acoustics in this worktree. CTest mixer and acoustics, sea-sound.mjs, TypeScript, film-mix, tools/check_film_mix.py, tools/check_kit.py and tools/web_inputs.py passed. Packaged with `python3 tools/package_web.py Sitara-Web-14c-Horizon`. Compared the extraction before serving it from the main checkout on 4353. Both settings passed package, site-light, film-scenes, mission-shots with PACE=1, film-movie, film-movie --splashdown and the matching independent tools/check_film_movie.py checks. Playback and audio remained muted during tests. See .local/mission-light/artifacts/release-* and [review and performance](documentation/mission-light.md#web-14c-horizon).

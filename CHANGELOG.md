@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Web-14d Horizon](documentation/mission-light.md#web-14d-horizon) keeps the four escape light sources ready during the hold. The first powered picture no longer requires four extra rendering programs on the tested Mac.
+
 - [Web-14c Horizon](documentation/mission-light.md#web-14c-horizon) carries the sea wind, delayed splash and sheltered well through play, Director and the movie mix. A new check compares the decoded impact with the recorded contact and the six WAV tracks.
 
 - Combine the full rehearsal Director and flight import with the seven Horizon bookmarks on Web-14b.
