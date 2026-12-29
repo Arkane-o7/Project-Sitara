@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M3 · Web-11b from two extractions
+
+Q02–07, Q09, Q15–20, Q22–24, Q28 and Q33–41. Packaged f0064e3 with tools/package_web.py. The ZIP and both extracted copies match. Port 4202 passed offline startup, crew and control-room actions, full return, escape, resume, both pads and live boat and crew timing. Compared both pilots, eight starts each, 125 preparation samples and 115 shuttle poses. Logs in artifacts/verify/launch11b*, pair11b*, extract11ba* and extract11bb* in the crew worktree. See STORAGE.md for 954,053,122 bytes recovered without losing paths. Hardware, remaining world fidelity and native preparation are open. [Verification](documentation/browser-week.md#web-11b-integrated-rehearsal).
+
 ## 2026-12-29 · M3 · One sky for approach, launch and orbit
 
 Q02–06, Q09, Q15–20, Q22–24, Q28 and Q33–41. Combined the rehearsed crew route with coastal lighting and moving clouds. Checked Web-11 as a negative control for the regional light pattern on both backends. The updated sky, 31 flight shots, crew interactions and a repeat of all seven opening layouts passed on the development server. See artifacts/verify/sky11* in the crew worktree. Extracted integration and native preparation remain open. [Verification](documentation/visual-overhaul.md#coastal-light-and-the-crew-route).
