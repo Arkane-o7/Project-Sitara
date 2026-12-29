@@ -153,7 +153,11 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
       const labels=wet?['Side','Ahead','Above']:['Rail E','Rail N','Height']
       position.querySelectorAll('.film-field-name').forEach((label,i)=>label.textContent=labels[i])
     }
-    const guide=wet?'Offsets in metres. Ahead points toward the capsule. Use negative Side for the reverse angle.':
+    button('SwitchSide').hidden=!wet
+    const crossing=wet&&!draft&&edit.crossesSwimmer
+    $('#filmGuide').dataset.crossing=String(crossing)
+    const guide=crossing?'The camera crosses the swimmer’s line. Match Side signs or choose Hold on the preceding key to avoid passing through the capsule.':
+      wet?'Offsets in metres. Ahead points toward the capsule. Keep Side signs alike for a continuous shot.':
       lens.mount==='free'?'Drag to aim. W A S D to fly, R F to rise or descend.':'Drag to aim. Scroll or pinch to change the lens.'
     $('#filmGuide').textContent=draft?'Add a key to keep this framing when you scrub.':guide
     $('#keyPose span').textContent=key?'Update key':'Add key'
@@ -282,6 +286,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
   }
   const addKey=()=>change(e=>e.addKey())
   $('#keyPose').onclick=addKey
+  button('SwitchSide').onclick=()=>change(e=>e.switchSide())
   button('Drop').onclick=()=>change(e=>e.dropKey())
   button('Undo').onclick=()=>change(e=>e.undo())
   button('Redo').onclick=()=>change(e=>e.undo(true))

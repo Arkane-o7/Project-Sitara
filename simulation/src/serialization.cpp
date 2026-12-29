@@ -325,14 +325,31 @@ void writeSurfaceView(Json& j,const Flight& f) {
             const auto surface=rotation.apply(t.swimmer*data::radius);
             const auto wave=f.sea.patch.sample(surface,now);
             const auto normal=wave.gradient.unit();
-            const auto target=t.secured>=0?boat:body.s.r;
-            const auto forward=direction(normal,target-surface);
-            // Swim out and back, then tread at the attachment. The limb
-            // action, head clearance and stroke are display estimates.
+            // Estimated gestures use event ages, never mutable renderer history.
+            // Rise after contact. Pivot in place before resuming the return stroke.
+            const auto ease=[&](Tick event,double delay,double span) {
+                if(event<0) return 0.;
+                const double u=std::clamp((seconds(f.tick-event)-delay)/span,0.,1.);
+                return u*u*(3.-2.*u);
+            };
+            const double tread=ease(t.met,0.,1.35)*(1.-ease(t.secured,.75,1.35));
+            auto forward=direction(normal,body.s.r-surface);
+            if(t.secured>=0) {
+                const auto home=direction(normal,boat-surface);
+                const double turn=ease(t.secured,0.,2.1);
+                if(turn==1.)forward=home;
+                else {
+                    // The boat is behind the swimmer. Measure the residual
+                    // from aft so wave motion through 180° cannot swap sides.
+                    const auto bow=forward.back(home.apply(Y));
+                    const double yaw=pi+scalar::atan2(bow.x,-bow.y);
+                    forward=forward*Quaternion::about(Z,yaw*turn);
+                }
+            }
             const double stroke=scalar::sin(t.travel*5.1);
-            const bool working=t.met>=0 && t.secured<0;
-            const auto q=forward*Quaternion::about(X,working?-.16:-.86+.062*stroke)*
-                         Quaternion::about(Y,working?0.:stroke*.145);
+            const double pitch=(-.86+.062*stroke)*(1.-tread)-.16*tread;
+            const auto q=forward*Quaternion::about(X,pitch)*
+                         Quaternion::about(Y,stroke*.145*(1.-tread));
             const auto mask=q.apply({0.,.197,.208});
             const auto height=surface.unit()*wave.level+normal*(.16+.017*stroke-mask.dot(normal));
             pose("REC.Swimmer",surface+height,q);

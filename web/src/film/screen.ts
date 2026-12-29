@@ -2,6 +2,7 @@ import {rates} from './edit'
 import {mounts,targets,curves} from './project'
 import mark from '../mark.svg'
 const paths={
+  swap:'M3 8h17l-4-4m5 12H4l4 4',
   back:'M20 12H4m7-7-7 7 7 7',
   clean:'M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5',
   scenes:'M3 4h18v16H3z M8 4v16m8-16v16 M3 9h5m8 0h5M3 15h5m8 0h5',
@@ -126,6 +127,7 @@ export function screen(canvas:HTMLCanvasElement){
         ${field('North','Rail N',-1000000,1000000,.1,'m')}
         ${field('Height','Height',.2,1000000,.1,'m')}
       </div>
+      <button id="filmSwitchSide" hidden>${icon('swap')}<span>Switch sides for all swimmer keys</span></button>
       <p id="filmGuide"></p>
       <div id="filmKeyTools">
         <button id="keyPose">${icon('key')}<span>Add key</span></button>

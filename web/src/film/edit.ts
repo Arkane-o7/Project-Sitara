@@ -99,6 +99,25 @@ export class Edit {
     this.draft=!!this.track.keys.length
     if(!this.draft)this.track.pose=structuredClone(lens)
   }
+  get crossesSwimmer(){
+    const keys=this.track.keys
+    return keys.some((k,i)=>{
+      const b=keys[i+1]
+      return b&&k.mount==='swimmer'&&b.mount===k.mount&&k.target===b.target&&
+        k.curve!=='hold'&&k.pos[0]*b.pos[0]<0
+    })
+  }
+  switchSide(){
+    if(this.lens.mount!=='swimmer')throw Error('Choose Follow swimmer first.')
+    this.remember()
+    // The starting pose and first key can share the initial position.
+    // Replace each vector so one action reverses each angle exactly once.
+    for(const lens of [this.track.pose,...this.track.keys,this.lens]){
+      if(lens.mount!=='swimmer')continue
+      const [side,ahead,height]=lens.pos
+      lens.pos=[-side,ahead,height]
+    }
+  }
   private writeKey(){
     upsert(this.track.keys,{...structuredClone(this.lens),tick:this.tick,curve:this.key?.curve??'linear'})
     this.draft=false

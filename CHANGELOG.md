@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Smoothed the first contact and turn back to the boat in the shared display poses. Reverse the whole swimmer camera with one undoable action. [Review](documentation/director.md#switch-sides-and-turn-back).
+
 - Added a swimmer camera, reversible tracking position and nominal recovery insert. The phone transport now fits a seven-digit flight tick. [Review](documentation/director.md#alongside-the-swimmer).
 
 - The browser's night recovery now has an articulated work lamp that lights the swimmer, the capsule and wave crests after a boat sighting. [Review](documentation/m2-boat-view.md#night-recovery).

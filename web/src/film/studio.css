@@ -60,6 +60,10 @@
 #filmEditor #filmGroundInfo{margin:3px 0 0;font:12px/1.45 var(--mono);color:var(--tint)}
 #filmEditor #filmGroundInfo[data-hidden=true]{color:var(--amber)}
 .film-angles i{right:5px;font-size:12px}
+#filmEditor #filmSwitchSide{margin-top:10px;white-space:normal;width:100%;border:1px solid #3f5661;
+ color:var(--tint);line-height:1.35;padding:7px 10px}
+#filmSwitchSide svg{flex:none}
+#filmEditor #filmGuide[data-crossing=true]{color:var(--amber)}
 #filmKeyTools{border-top:1px solid var(--edge);padding-top:16px;margin-top:14px}
 #filmEditor #keyPose{background:#3c2c20;color:#ffbe83;border:1px solid #895728;flex:1}
 #filmEditor #keyPose:hover{background:#563820}

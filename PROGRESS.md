@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · A continuous recovery turn and reversible camera
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. The camera landed at 40d65fc. sea27 rebuilt both pilots. The greatest single swimmer turn fell from 164.74° to 5.85° and the greatest vertical step from 192 to 25 mm across 652 transitions. Both pilot reports agreed and the prior save, events, flight state and other transforms matched. sea29 passed 10 checks per pilot. sea30-data checked 529 subframes. sea31–33 covered both renderers, touch emulation, undo, reload, the warning for crossing keys and all 16 scene jumps. [Verification](documentation/director.md#switch-sides-and-turn-back).
+
 ## 2026-12-29 · M4 and M6 · Follow the swimmer
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Both branches verified 0e60a16. A new recovery insert follows the live swimmer with two editable keys and a radial horizon. sea23 saved and reopened a reverse shot in WebGPU, WebGL 2 and a 390 × 844 touch emulation. sea21 matched 16 scenes against native on each tier. sea24 retained the night wide and sea26 observed both cuts without a missed tick. The close shot exposes a 192 mm pose jump and an abrupt turn in sea25-red. film254 recovered 389 MB of logical storage across exact duplicates. [Verification](documentation/director.md#alongside-the-swimmer).

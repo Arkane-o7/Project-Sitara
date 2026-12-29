@@ -8,7 +8,7 @@ From the main checkout on the development Mac, restart with `python3 .local/crew
 
 [**Follow the swimmer**](http://127.0.0.1:4185/flight.html?film=swim&preroll=5) · [Low](http://127.0.0.1:4185/flight.html?film=swim&preroll=5&backend=gl&quality=low) · [Shot and checks](documentation/director.md#alongside-the-swimmer)
 
-Press **Play** for the cut from boat to swimmer. Pause with **Space**. Under **Camera**, scroll to **Side** and enter `-4.3` for the reverse angle. Choose **Add key** and save the project. Restart this preview from the main checkout with `npm --prefix .local/crew-loop/web run dev -- --port 4185`. The packaged Web-21 above predates this camera.
+Press **Play** for the cut from boat to swimmer. Pause with **Space**. Under **Camera**, choose **Switch sides for all swimmer keys** for a reverse angle. Save the project or undo the change. Restart this preview from the main checkout with `npm --prefix .local/crew-loop/web run dev -- --port 4185`. The packaged Web-21 above predates this camera.
 
 [**Night recovery preview**](http://127.0.0.1:4185/flight.html?film=boat&preroll=3) · [Low](http://127.0.0.1:4185/flight.html?film=boat&preroll=3&backend=gl&quality=low) · [Light and measurements](documentation/m2-boat-view.md#night-recovery)
 
@@ -69,7 +69,7 @@ The crew worktree includes visual revisions through ca78956. The Web-10b baselin
 
 ## Now
 
-**Owner priority, 29 December 2026.** Continue [the launch film](ROADMAP.md#direct-a-launch-film) on feature/film-director in .local/crew-loop. Keep Dawn, Ground, the pose evidence and concurrent branches. The Web-12-Director extraction stays on 4331. Keep 4185 for development. In the director checkout use sea23 and sea25-red as baselines. Smooth first contact and the turn in the shared display poses. Compare the script tests/swimmer_pose.py against the original recording before and after. Revisit arm motion, mask and surface contact, then test presentation between ticks. Counted 99.100 GB with Unreal, free 33.66 GB. Keep Web-21 on 4338 intact. Preserve concurrent arm work and integrate reviewed changes.
+**Owner priority, 29 December 2026.** Continue [the launch film](ROADMAP.md#direct-a-launch-film) on feature/film-director in .local/crew-loop. Keep Dawn, Ground, the pose evidence and concurrent branches. The Web-12-Director extraction stays on 4331. Keep 4185 for development. Refresh main’s native and Wasm pilots, then use the sea11-export recovery models and sea28 / sea31 images for a second comparison. Correct mask, harness, limbs, collar and surface interaction. Verify both tiers and the shared runtime, offline export, then preview interpolation. 99.141 GB including Unreal and local movies. 33.09 GB free. Inspect prior closed automated soundtrack proofs for exact duplicates. Preserve concurrent arm work and integrate reviewed changes.
 
 Check `python3 tools/quiet.py` and `python3 ../../tools/quiet.py` in the .local/crew-loop checkout before automated work. Use `python3 tools/storage.py --include ~/Movies/Sitara` from the main checkout. Keep all testing muted and offscreen. Keep the playable main checkout and the pad branch independent until tests pass.
 
@@ -87,4 +87,4 @@ The [escape exterior](research/geometry.md) is rebuilt in both clients. Keep the
 
 Keep the [folded camera and joint sweeps](documentation/m2-arrays.md) in the geometry review. The paired wings are live. The shoulder wrap and CM crown need another calibrated view.
 
-The registered launcher and revised crew were verified on main at 7fdaf6e, with newer suit work through 4c7c3b5 and port 4173. Its older standalone Mac archive artifacts/package/local and reference-d925 predate that work. Keep artifacts/package/isolated and reference-9c for M1 and the other saved reference pilot directories. Radio pilots are in the main checkout build/r-native and build/r-wasm. See [verification](documentation/director.md#alongside-the-swimmer). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+The registered launcher and revised crew were verified on main at 7fdaf6e, with newer suit work through 4c7c3b5 and port 4173. Its older standalone Mac archive artifacts/package/local and reference-d925 predate that work. Keep artifacts/package/isolated and reference-9c for M1 and the other saved reference pilot directories. Radio pilots are in the main checkout build/r-native and build/r-wasm. See [verification](documentation/director.md#switch-sides-and-turn-back). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.

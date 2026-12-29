@@ -13,7 +13,7 @@ From the main checkout on the development Mac, restart with `python3 .local/crew
 
 [**Follow the swimmer**](http://127.0.0.1:4185/flight.html?film=swim&preroll=5) · [Low](http://127.0.0.1:4185/flight.html?film=swim&preroll=5&backend=gl&quality=low) · [Shot and checks](documentation/director.md#alongside-the-swimmer)
 
-Press **Play** for the cut from boat to swimmer. Pause with **Space**. Under **Camera**, scroll to **Side** and enter `-4.3` for the reverse angle. Choose **Add key** and save the project. Restart this preview from the main checkout with `npm --prefix .local/crew-loop/web run dev -- --port 4185`. The packaged Web-21 above predates this camera.
+Press **Play** for the cut from boat to swimmer. Pause with **Space**. Under **Camera**, choose **Switch sides for all swimmer keys** for a reverse angle. Save the project or undo the change. Restart this preview from the main checkout with `npm --prefix .local/crew-loop/web run dev -- --port 4185`. The packaged Web-21 above predates this camera.
 
 [**Night recovery preview**](http://127.0.0.1:4185/flight.html?film=boat&preroll=3) · [Low](http://127.0.0.1:4185/flight.html?film=boat&preroll=3&backend=gl&quality=low) · [Light and measurements](documentation/m2-boat-view.md#night-recovery)
 
