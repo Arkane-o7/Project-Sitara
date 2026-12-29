@@ -1,3 +1,4 @@
+import {boosterWake} from './wake'
 import * as T from 'three/webgpu'
 import {buildBay,type HallLibrary} from './hall'
 import {abs,attribute,dot,float,length,mix,positionLocal,smoothstep,texture,uniform,uv,vec2,vec3} from 'three/tsl'
@@ -59,6 +60,7 @@ export async function exhaust(model:Assembly,low:boolean,air:T.Texture) {
   geometry.setIndex(indices)
   atlas.colorSpace=T.NoColorSpace
   atlas.flipY=false
+  const wake=boosterWake(atlas,low)
   const material=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,
     forceSinglePass:true,fog:false})
   const mask=texture(atlas,uv())
@@ -96,8 +98,16 @@ export async function exhaust(model:Assembly,low:boolean,air:T.Texture) {
   const hotSide=smoothstep(4,27,range).oneMinus()
   const reflected=vec3(1,.36,.092).mul(hotSide.mul(hotSide))
     .mul(smoothstep(.28,.85,mask.g).mul(1.64).add(.14))
-  material.colorNode=mix(colour,source.mul(vec3(.76,.88,1)).mul(skylight).add(reflected),steam)
-  material.opacityNode=weight.a.mul(mask.r).mul(feather).clamp(0,1)
+  // Bring the hot exhaust down to the cooler trail's density and light.
+  // Exclude live jets and the water cloud at the mouth of the ducts.
+  const cooling=smoothstep(.749,.751,uv().y).oneMinus().mul(release)
+    .mul(smoothstep(31,82,along)).mul(smoothstep(75,140,range))
+  const haze=colour.mul(vec3(.45,.515,.63)).mul(smoothstep(.2,.9,mask.g).mul(.78).add(.48))
+    .add(vec3(.96,.31,.046).mul(along.max(0).mul(-.036).exp()))
+  const cooled=mix(colour,haze,cooling)
+  const blend=cooling.mul(smoothstep(86,214,along)).mul(.9).oneMinus()
+  material.colorNode=mix(cooled,source.mul(vec3(.76,.88,1)).mul(skylight).add(reflected),steam)
+  material.opacityNode=weight.a.mul(mask.r).mul(feather).mul(blend).clamp(0,1)
   const plume=new T.Mesh(geometry,material)
   plume.frustumCulled=false
   plume.renderOrder=4
@@ -145,7 +155,8 @@ export async function exhaust(model:Assembly,low:boolean,air:T.Texture) {
   function enu(i:number,p:T.Vector3) {
     buf[input+i]=p.x;buf[input+i+1]=-p.z;buf[input+i+2]=p.y
   }
-  function update(frame:Frame,camera:T.Camera) {
+  function update(frame:Frame,camera:T.PerspectiveCamera) {
+    wake.update(frame,camera)
     const f=frame.s
     const eye=camera.position
     const power=(i:number)=>f.parts[i].attached&&(f.firing&(1<<i))?
@@ -244,7 +255,7 @@ export async function exhaust(model:Assembly,low:boolean,air:T.Texture) {
     }
   }
   function report(){
-    return {counts:Array.from({length:7},(_,i)=>lib._si_plume_count(handle,i)),lamp:light.intensity,active,lit}
+    return {wake:wake.report(),counts:Array.from({length:7},(_,i)=>lib._si_plume_count(handle,i)),lamp:light.intensity,active,lit}
   }
-  return {plume,light,bounce,lights,entry:entryLight(lib,model.objects.get('CM')!,low,ripples),bay:buildBay(lib,low),update,report,twilight:lib._si_twilight,listen:listener(lib),fabric:suspension(lib,low),water:ocean(lib,ripples,low)}
+  return {plume,wake:wake.mesh,light,bounce,lights,entry:entryLight(lib,model.objects.get('CM')!,low,ripples),bay:buildBay(lib,low),update,report,twilight:lib._si_twilight,listen:listener(lib),fabric:suspension(lib,low),water:ocean(lib,ripples,low)}
 }

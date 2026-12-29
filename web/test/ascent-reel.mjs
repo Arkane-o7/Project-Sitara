@@ -12,8 +12,10 @@ import {pipeline} from 'node:stream/promises'
 const base=process.env.BASE??'http://127.0.0.1:4320'
 assert.match(base,/^http:\/\/127\.0\.0\.1:\d+$/)
 const movie=process.argv.includes('--movie')
+const trail=process.argv.includes('--trail')
 const folder=resolve(process.env.ART??'../artifacts/ascent-'+(movie?'video':'stills'))
-const clips=[[1189,1289,'remote'],[2155,2215,'chase'],[3909,3965,'west'],
+const clips=trail?[[1350,1410,'chase'],[1580,1720,'chase']]:
+            [[1189,1289,'remote'],[2155,2215,'chase'],[3909,3965,'west'],
              [10972,11024,'chase'],[29965,30017,'chase']]
 const frames=clips.reduce((n,[first,end])=>n+end-first,0)
 const quiet=fileURLToPath(new URL('../../tools/quiet.py',import.meta.url))
@@ -47,18 +49,28 @@ try{
     await page.click('#'+id)
     await frame(0)
   }
-  await page.keyboard.press('p')
+  if(trail)await page.selectOption('#camera','chase')
+  else await page.keyboard.press('p')
   await page.keyboard.press('u')
   await page.evaluate(()=>document.activeElement.blur())
   const start=await frame(0)
   assert.equal(typeof start.model,'string')
   async function* render(){
     for(const [first,end,mode] of clips){
+      if(trail){
+        // Real chase controls. Cut from the side to a high rear view.
+        await frame(first)
+        await page.locator('canvas').evaluate(el=>el.focus())
+        if(first===1580){
+          for(let j=0;j<7;j++)await page.keyboard.press('-')
+          for(let j=0;j<15;j++)await page.keyboard.press('ArrowUp')
+        }
+      }
       console.log(mode,first,end-1)
       for(let t=first;t<end;t++){
         if(!movie&&![first,Math.floor((first+end)/2),end-1].includes(t))continue
         if((t-first)%20===0)checkQuiet()
-        assert.deepEqual(await frame(t),{tick:t,model:start.model,mode,active:true,
+        assert.deepEqual(await frame(t),{tick:t,model:start.model,mode,active:!trail,
           resolution:[900,1600],backend:'WebGPU'})
         assert.deepEqual(errors,[])
         const png=await page.screenshot({type:'png'})
@@ -80,9 +92,9 @@ try{
     assert.equal(streams.length,1)
     const {codec_name,width,height,nb_frames,r_frame_rate}=streams[0]
     assert.deepEqual([codec_name,width,height,+nb_frames,r_frame_rate],['h264',900,1600,frames,'20/1'])
-    await rename(temp,join(folder,'Sitara-Ascent.mp4'))
+    await rename(temp,join(folder,trail?'Sitara-Trail.mp4':'Sitara-Ascent.mp4'))
   }else{
     for await(const _ of render())throw Error('Unexpected video data')
   }
-  await writeFile(join(folder,'capture.json'),JSON.stringify({base,movie,start,clips,frames},null,2)+'\n')
+  await writeFile(join(folder,'capture.json'),JSON.stringify({base,movie,trail,start,clips,frames},null,2)+'\n')
 }finally{await browser.close()}

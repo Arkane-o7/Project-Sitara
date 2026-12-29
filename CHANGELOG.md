@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Brought the reviewed Ground site and smoke into the seated crew build. [Review](documentation/director.md#ground-in-the-crew-checkout).
+
+- Verified the offline [Web-11b-Ground package](documentation/ground-wake.md#web-11b-ground) with assembly hall shadows, weathered transport rails and a repeatable chase-camera recording.
+
+- Added [ground textures, layered foliage, apron wear, pad shadows and a wind-driven smoke trail](documentation/ground-wake.md) to the browser flight.
+
 - Revised the [production order](ROADMAP.md#direct-a-launch-film) to prioritize cinematic direction, editing and offline export. This planning change adds no runtime features.
 
 - Verified the offline [Web-11b-Dawn package](documentation/visual-overhaul.md#web-11b-dawn-verification) and corrected stale exhaust glow after rapid camera changes.
