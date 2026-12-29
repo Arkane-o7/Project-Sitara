@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Mission lighting with Director
+
+Integrated 6604ae7 and kept independent format and visual revision keys. Matched research/sources.json in build/web-data. Passed tools/web_inputs.py (41 files), TypeScript, film-store and film-movie on both backends. In .local/mission-light/artifacts/sync-film-movie, tools/check_film_movie.py decoded both 140 frame VP8 movies, each with a cut at 123 and maximum timestamp error 0.034 ms. Minimum audio correlation 0.9938. Also see sync-film-store.log for interruption and quota checks. Retest movie output after the next launch lighting change.
+
 ## 2026-12-29 · M4 · Entry through recovery
 
 TypeScript, entry-light, earthlight, water, crew-finish and rescue passed in the mission-light checkout. Reworked spray shading and sub-millimetre coverage after image inspection. Repeated water, crew-finish and rescue and passed recovery-live at 1920 × 1080 WebGPU and 1280 × 720 WebGL 2. Each had a median 16.7 ms and p95 16.8 ms over 240 recovery room intervals. See artifacts/{hull,sea,well}-* and [comparison notes](documentation/mission-light.md#return-and-retrieval). Verify the added floor pixel assertion in the next run. Physical phones, Windows and native parity remain open.
@@ -9,6 +13,10 @@ TypeScript, entry-light, earthlight, water, crew-finish and rescue passed in the
 ## 2026-12-29 · M4 · Clouds and reflected Earth light
 
 In .local/mission-light from 7338c44, captured before-{optical,launch-look,sky-crossing,water,crew-finish}. The new earthshine check first failed on missing code. Passed node --experimental-strip-types web/test/earthshine.mjs, TypeScript, earthlight, sky-crossing, survey, track, tests/limb.py and tests/web_limb.py. Inspect artifacts/bank2-* and reg-sky-crossing. The [measurements and limits](documentation/mission-light.md) include the exposure correction. Native rendering, entry and retrieval comparisons remain open. Preserve parallel director work.
+
+## 2026-12-29 · M4 and M6 · A launch film with separate sound tracks
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. The local Web-13-Movie ZIP and extraction are ready on 4332. Tested the VP8 and Opus movie, six PCM tracks, range arrival, moving listener, both cuts, frame checks, duration, capture cancellation and browser fallback. See film47–68 in artifacts/verify. Original VP9 decoded in FFmpeg but failed Apple VideoToolbox playback. Corrected colour encoding and verified fresh playback in Chrome. film62 recorded 399 frames, 798,798 stereo samples, six seeks and zero reported drops. film67 checked both packaged paths. film68 checked graceful fallback and resume. Use the documented npm or extracted Python command, and fresh ART names. Housekeeping linked 246 verified closed duplicates, reclaiming 397,167,009 bytes. Later footprint 97.047 GB with extra movie folder, 44.81 GB free. No Windows, hardware-low, actual listening or complete flight film claim. [Verification](documentation/director.md#web-13-movie).
 
 ## 2026-12-29 · M4 and M6 · Frame export with DawnCut
 

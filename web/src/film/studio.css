@@ -259,3 +259,11 @@
  #filmEditor .film-bar button,#filmEditor .film-bar a{padding-inline:6px}
  #filmEditor #filmOutputSettings :is(select,input[type=number]){padding-inline:4px;font-size:13px}
 }
+
+#filmOutputSettings .film-full{grid-column:1/-1}
+#filmEditor #filmOutputSettings .film-resume[hidden]{display:none}
+
+#filmEditor #filmReviewPanel{width:min(1100px,96vw);padding:16px}
+#filmReviewPanel h2{font-size:18px;margin:0 auto 0 0}
+#filmReview{width:100%;max-height:calc(83dvh - 116px);display:block;background:black;margin:12px 0 4px;aspect-ratio:16/9}
+#filmReviewNote{font-size:13px;color:var(--soft);margin:9px 0 0}

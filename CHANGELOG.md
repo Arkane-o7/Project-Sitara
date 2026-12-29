@@ -6,6 +6,8 @@
 
 - Light the orbital stack from the sunlit portion of Earth and resolve shadows across cloud banks on both browser renderers. [Measurements](documentation/mission-light.md).
 
+- Render a synchronized WebM movie locally with separate WAVs and clean PNGs. Review it in Director or play it in another browser. Web-13 combines this workflow with DawnCut. [Review](documentation/director.md#web-13-movie).
+
 - Keep keyframed exposure during deep-focus renders after the DawnCut update and separate cached output by lighting revision. [Review](documentation/director.md#dawncut-integration).
 
 - Export clean numbered frames in a resumable ZIP with a portable edit, timing and event record. A 4K render can run independently of preview resolution and speed. [Review](documentation/director.md#offline-frame-sequences).

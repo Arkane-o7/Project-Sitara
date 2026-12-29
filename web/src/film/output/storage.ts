@@ -7,7 +7,7 @@ export async function locationFor(job:Job){
   const {source,cameras,cuts,speeds,frame,listener,mix}=job.project
   // Exclude playhead, preview speed and browser record ID. Reopening a
   // portable edit must resolve to the same partial render on this device.
-  const key={format:1,visualRevision:3,lighting:['bloom','exposure','indirect'].map(name=>new URLSearchParams(location.search).get(name)),source,cameras,cuts,speeds,frame,listener,mix,
+  const key={format:1,kind:job.format,visualRevision:4,lighting:['bloom','exposure','indirect'].map(name=>new URLSearchParams(location.search).get(name)),source,cameras,cuts,speeds,frame,listener,mix,
     backend:job.backend,quality:job.quality,start:job.start,end:job.end}
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(key)))
   const id=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('')
@@ -24,9 +24,7 @@ export async function capacity(need:number){
   return free
 }
 
-export function outputFiles(){
-  const worker=new Worker(new URL('./archive.worker.ts',import.meta.url),{type:'module'})
-  let closed=false
+export function request(worker:Worker){
   // Deliberate backpressure. There is never a second frame being queued
   // behind the outstanding write, even when rendering is faster than disk.
   function call<T>(data:object,transfer:Transferable[]=[]):Promise<T>{
@@ -37,14 +35,21 @@ export function outputFiles(){
       worker.postMessage(data,transfer)
     })
   }
+  return call
+}
+
+export function outputFiles(){
+  const worker=new Worker(new URL('./archive.worker.ts',import.meta.url),{type:'module'})
+  let closed=false
+  const call=request(worker)
   return {
     open:(folder:FileSystemDirectoryHandle,count:number,resume:boolean)=>call<number>({action:'open',folder,count,resume}),
     verify:(picture:Picture)=>call<boolean>({action:'verify',picture}),
     append:(picture:Picture,png:ArrayBuffer)=>call<number>({action:'append',picture,png},[png]),
     async finish(project:object,manifest:object){
-      const bytes=await call<number>({action:'finish',project,manifest})
+      const output=await call<{bytes:number;pictures:Float64Array}>({action:'finish',project,manifest})
       closed=true
-      return bytes
+      return output
     },
     async close(){
       try{if(!closed)await call({action:'close'})}finally{worker.terminate()}

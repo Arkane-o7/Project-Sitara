@@ -3,12 +3,15 @@ import type {Edit} from '../edit'
 import type {Project} from '../project'
 import {button,input,select} from '../sequence'
 import {cadences,forecast,sizes,size,type Job} from './cadence'
+import {mix} from './mix'
+import {codec,encodeMovie} from './movie'
 import {renderFrames,type Stage} from './render'
 import {capacity,locationFor} from './storage'
 
 type Hooks={
   edit:()=>Edit
   pause:()=>void
+  muted:()=>boolean
   ready:()=>boolean
   backend:string
   begin:(job:Job)=>Stage
@@ -21,13 +24,33 @@ const errorText=(e:unknown)=>e instanceof Error?e.message:String(e)
 
 export function exportPanel(hooks:Hooks){
   const panel=$<HTMLDialogElement>('#filmExportPanel')
-  const resolution=select('Resolution'),fps=select('Fps')
+  const format=select('Format'),resolution=select('Resolution'),fps=select('Fps')
   const start=input('In'),end=input('Out'),resume=input('Resume')
   const forecastLine=$('#filmForecast'),note=$('#filmProgressNote')
   const settings=$<HTMLFieldSetElement>('#filmOutputSettings')
   const progress=$<HTMLProgressElement>('#filmProgress')
   const go=button('Render'),save=button('DownloadFrames'),clear=button('ClearRender')
+  const watch=button('Watch'),review=$<HTMLDialogElement>('#filmReviewPanel')
+  const player=$<HTMLVideoElement>('#filmReview'),reason=$('#filmReviewNote')
+  watch.onclick=()=>{
+    if(!movie)return
+    reason.textContent='The encoded file uses the film mix. Use the player controls to change volume.'
+    player.muted=hooks.muted()
+    player.src=URL.createObjectURL(movie)
+    review.showModal()
+  }
+  player.onerror=()=>{reason.textContent='This player cannot decode the movie. Save the PNGs and WAVs to keep your edit.'}
+  button('ReviewClose').onclick=()=>review.close()
+  review.onclose=()=>{
+    player.pause()
+    const url=player.src
+    player.removeAttribute('src')
+    player.load()
+    URL.revokeObjectURL(url)
+  }
+  const video=button('DownloadMovie'),tracks=button('DownloadSound')
   const cancel=button('CancelRender'),close=button('ExportClose')
+  let controller=new AbortController(),movie:File|undefined,sound:File|undefined
   let running=false,stop=false,clearing=false
   let result:File|undefined,location:Awaited<ReturnType<typeof locationFor>>|undefined
   for(const s of sizes)resolution.add(new Option(s.replace('x',' × '),s))
@@ -42,7 +65,7 @@ export function exportPanel(hooks:Hooks){
     project.frame={...project.frame,width,height,fps:[n,d]}
     project.output={start:start.valueAsNumber,end:end.valueAsNumber}
     project.preview=null
-    return {project,...project.output,backend:hooks.backend,quality:low?'Low':'High'}
+    return {project,format:format.value as Job['format'],...project.output,backend:hooks.backend,quality:low?'Low':'High'}
   }
   function message(state:string,s:string){
     panel.dataset.state=state
@@ -52,14 +75,26 @@ export function exportPanel(hooks:Hooks){
     clearing=false
     clear.textContent='Clear cache'
     result=location=undefined
-    save.hidden=clear.hidden=true
+    movie=sound=undefined
+    save.hidden=clear.hidden=watch.hidden=video.hidden=tracks.hidden=true
     go.hidden=false
-    go.textContent='Render frames'
+    const audio=format.value==='audio',film=format.value==='movie'
+    save.textContent=film?'PNGs':'Save ZIP'
+    save.classList.toggle('film-gold',!film)
+    go.textContent=audio?'Render sound':film?'Render movie':'Render frames'
+    cancel.textContent=audio?'Stop mix':film?'Stop render':'Stop after frame'
+    resolution.disabled=audio
+    resume.closest('label')!.hidden=audio
+    $('#filmOutputIntro').textContent=film?
+      'A clean movie with synchronized sound. Keep the numbered pictures and six WAVs for your own edit.':audio?
+      '48 kHz stereo mix, engines, vent, structure, breathing and ambience. Follows the selected microphone and film speed, even with preview muted.':
+      'Numbered PNG frames from the cut list. Preview speed and overlays stay out of the render.'
     progress.value=0
     try{
       const job=read(),info=forecast(job)
-      progress.max=info.count
-      forecastLine.textContent=info.count+' frames · '+info.seconds.toFixed(3)+' s · '+job.quality+' · '+job.backend
+      progress.max=audio?job.end-job.start:info.count
+      forecastLine.textContent=info.count+' frames · '+info.seconds.toFixed(3)+' s · '+(audio?
+        ({camera:'Active camera',range:'Range microphone',cabin:'Crew seat'})[job.project.listener]:job.quality+' · '+job.backend)
       message('idle','Allow up to '+size(info.bytes)+' including a downloaded copy. The browser keeps a local cache until cleared or evicted.')
       go.disabled=false
     }catch(e){
@@ -95,16 +130,20 @@ export function exportPanel(hooks:Hooks){
   close.onclick=()=>{if(!running)panel.close()}
   cancel.onclick=()=>{
     stop=true
+    controller.abort()
     cancel.disabled=true
-    message('stopping','Closing the current frame safely…')
+    message('stopping','Closing render files safely…')
   }
   panel.oncancel=e=>{if(running){e.preventDefault();cancel.click()}}
-  save.onclick=()=>{if(result)hooks.download(result,'Sitara-'+start.value+'-'+end.value+'.zip')}
+  const filename=()=>start.value+'-'+end.value
+  save.onclick=()=>{if(result)hooks.download(result,'Sitara-'+(format.value==='audio'?'audio':'frames')+'-'+filename()+'.zip')}
+  video.onclick=()=>{if(movie)hooks.download(movie,'Sitara-'+filename()+'.webm')}
+  tracks.onclick=()=>{if(sound)hooks.download(sound,'Sitara-audio-'+filename()+'.zip')}
   clear.onclick=async()=>{
     if(!location||running)return
     if(!clearing){
       clear.textContent='Confirm removal'
-      message('confirm','Remove this render from the browser? Save the ZIP first. The film project stays in the editor.')
+      message('confirm','Remove this render from the browser? Save the files first. The film project stays in the editor.')
       clearing=true
       return
     }
@@ -117,32 +156,76 @@ export function exportPanel(hooks:Hooks){
   go.onclick=async()=>{
     if(running)return
     stop=false
+    controller=new AbortController()
     const job=read(),info=forecast(job),begin=performance.now()
     result=location=undefined
-    save.hidden=true
+    movie=sound=undefined
+    save.hidden=watch.hidden=video.hidden=tracks.hidden=true
     progress.value=0
     busy(true)
     message('working','Checking local storage…')
     let entered=false
     try{
+      const encoding=job.format==='movie'?await codec(job):undefined
       await capacity(info.bytes)
       location=await locationFor(job)
       if(stop){message('stopped','Stopped before rendering.');return}
       hooks.commit(job.project)
       entered=true
       const stage=hooks.begin(job)
+      if(job.format==='audio'){
+        const audio=await mix(job,stage,location.folder,()=>stop,(completed,_verified,phase)=>{
+          progress.value=completed
+          if(!stop)message('working',phase+' · '+completed+' / '+progress.max+' ticks')
+        })
+        if(!audio){message('stopped','Stopped. Run again to rebuild the sound tracks.');return}
+        result=audio.result
+        save.hidden=false
+        const quiet=audio.tracks.filter(t=>!t.peak).map(t=>t.name)
+        message('done','Six WAVs · '+size(audio.bytes)+(quiet.length?' · Silent here · '+quiet.join(', '):''))
+        go.textContent='Render again'
+        return
+      }
       const done=await renderFrames(job,stage,location.folder,resume.checked,()=>stop,(completed,verified,phase)=>{
-        progress.value=completed
+        progress.value=completed*(encoding?.6:1)
         if(!stop)message('working',phase+' · '+completed+' / '+info.count+' · '+verified+' reused')
       })
       if(!done){
         go.textContent='Resume render'
-        message('stopped','Stopped at '+progress.value+' / '+info.count+'. Resume with the same film, range and output settings.')
+        message('stopped','Stopped at '+Math.round(progress.value/(encoding?.6:1))+' / '+info.count+'. Resume with the same film, range and output settings.')
         resume.checked=true
         return
       }
       result=done.result
       save.hidden=false
+      if(encoding){
+        const audio=await mix(job,stage,location.folder,()=>stop,(completed,_verified,phase)=>{
+          progress.value=progress.max*(.60+.12*completed/(job.end-job.start))
+          if(!stop)message('working',phase+' · '+completed+' / '+(job.end-job.start)+' ticks')
+        })
+        if(audio){
+          sound=audio.result
+          tracks.hidden=false
+          const source={folder:location.folder,frames:done.result,pictures:done.pictures,
+            mix:sound,master:audio.tracks[0]}
+          movie=await encodeMovie(job,source,encoding,controller.signal,(text,portion)=>{
+            progress.value=progress.max*(.72+.28*portion)
+            if(!stop)message('working',text)
+          })
+        }
+        if(!movie){
+          message('stopped','Picture archive ready. Resume to mix the sound and encode the movie again.')
+          resume.checked=true
+          go.textContent='Resume render'
+          return
+        }
+        watch.hidden=video.hidden=false
+        progress.value=progress.max
+        const elapsed=(performance.now()-begin)/1000
+        message('done',info.count+' frames · '+(encoding.video.codec==='vp8'?'VP8':'VP9')+' + Opus · '+size(movie.size)+' · '+elapsed.toFixed(1)+' s elapsed')
+        go.textContent='Render again'
+        return
+      }
       const elapsed=(performance.now()-begin)/1000
       message('done',info.count+' frames · '+done.verified+' reused · '+size(done.bytes)+' ZIP · '+elapsed.toFixed(1)+' s elapsed')
       go.textContent='Render again'

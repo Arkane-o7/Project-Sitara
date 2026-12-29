@@ -1,5 +1,5 @@
 import type {FlightEvent,Snapshot} from '../../pilot'
-import {onAir,keyed,type Lens} from '../project'
+import {onAir,keyed,type Lens,type Project} from '../project'
 import {cadence,type Job,type Picture} from './cadence'
 import {sampler} from './sample'
 import {outputFiles} from './storage'
@@ -10,6 +10,7 @@ export type Stage={
   seek:(tick:number)=>Promise<{state:Snapshot}>
   events:FlightEvent[]
   paint:(state:Snapshot,lens:Lens)=>void
+  listen:(state:Snapshot,lens:Lens,source:Project['listener'])=>Float64Array|undefined
 }
 export type Progress=(completed:number,verified:number,phase:string)=>void
 function capture(canvas:HTMLCanvasElement){
@@ -49,9 +50,9 @@ export async function renderFrames(job:Job,stage:Stage,folder:FileSystemDirector
     const {record,...source}=project.source
     const manifest={format:1,source,start,end,frame,quality,backend,count:clock.count,
       seconds:clock.seconds,duration:clock.duration,events:clock.ledger(stage.events),cuts:project.cuts,speeds:project.speeds}
-    const bytes=await zip.finish(project,manifest)
+    const {bytes,pictures}=await zip.finish(project,manifest)
     const result=await (await folder.getFileHandle('frames.zip')).getFile()
     if(result.size!==bytes)throw Error('Incomplete archive. Reopen and resume.')
-    return {result,verified,bytes}
+    return {result,verified,bytes,pictures}
   }finally{await zip.close()}
 }

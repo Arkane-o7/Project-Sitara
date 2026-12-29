@@ -413,17 +413,22 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     }
   }
   const eye=new T.Vector3(),axis=new T.Vector3()
-  function sound(f:Snapshot,rate=f.rate,crewRadio=false){
+  function sound(f:Snapshot,rate=f.rate,crewRadio=false,ground=landscape.position){
     if(!model || cameras.mode==='map'&&!crewRadio || f.prep&&!f.prep.trip&&f.role===1)return
-    eye.copy(camera.position).sub(landscape.position)
+    eye.copy(camera.position).sub(ground)
     axis.set(1,0,0).applyQuaternion(camera.quaternion)
     const cabin=crewRadio||['seat','left','right'].includes(cameras.mode)
     return model.effects.listen(f,[eye.x,-eye.z,eye.y],[axis.x,-axis.z,axis.y],
       cabin?(f.access.sealed?2:1):0,rate)
   }
-  function microphone(f:Snapshot,rate:number,source:'camera'|'range'|'cabin'){
+  function microphone(f:Snapshot,rate:number,source:'camera'|'range'|'cabin',offline=false){
     if(!model)return
-    if(source==='camera')return sound(f,rate)
+    if(source==='camera'){
+      if(!offline)return sound(f,rate)
+      const pose=new Frame(f)
+      if(!cameras.place(pose,false))throw Error('Missing microphone mount at tick '+f.tick+'.')
+      return sound(f,rate,false,pose.ground)
+    }
     const frame=new Frame(f),seat=source==='cabin'
     const pupil=seat?frame.shipPoint(cameras.sockets['eye'+f.crew]):frame.padPoint(local(f.range.optical.pier))
     const aim=frame.shipPoint(seat?cameras.sockets['panel'+f.crew]:[0,0,26.5])

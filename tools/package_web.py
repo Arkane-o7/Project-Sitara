@@ -51,9 +51,22 @@ Choose Direct a film for an independent recording of a fictional launch.
 It opens paused at ignition. Switch to Range tracker and add a key. Set
 Tick to 1360, press Enter, change Focal length to 350 mm and add a key.
 Click the first key, then Play. Choose Events to jump to staging. Use
-Zoom in for a closer look at the timeline. Save still downloads a clean
+Zoom in for a closer look at the timeline. Still downloads a clean
 PNG at the preview size. Save and Projects keep edits in this browser
-at this address. Keep browser storage to retain them.
+at this address. Use Projects, Download film file for a portable copy.
+
+Choose Shots, Use three-shot launch. Select the range microphone in Sound
+settings and play from ignition. The first cut arrives just before the roar.
+In Export, select the WebM movie. Try ticks 1198 to 1530, 960 x 540 and
+23.976 fps. Render movie produces the clip, a ZIP of pictures and another
+ZIP with stereo WAV tracks. The out tick is exclusive. Use numbered PNGs
+and WAVs if video encoding is unavailable. Browser worker file access is
+required for offline renders. Use recent Chrome on the launcher address.
+Allow for the estimated peak storage and download before clearing a cache.
+To resume, keep the same film, profile, lighting and output settings and
+select Reuse verified frames. The sound and movie are rebuilt from scratch.
+The recording stays separate from the edit. Unavailable speech and score
+are not part of the WAVs.
 
 Choose Begin mission and follow the on-screen instructions. Explore vehicle
 opens the engineering lab. Return with the browser's Back button.

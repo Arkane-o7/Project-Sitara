@@ -375,6 +375,14 @@ For the analytic test, take P01's Earth gravitational parameter of 398600.435507
 | T12 | [WHATWG · Storage Standard](https://storage.spec.whatwg.org/) | Estimate available browser quota before rendering | Estimates can change and do not measure physical free space. |
 | T13 | [PKWARE · APPNOTE, sections 4.3 and 4.5](https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT) | ZIP records, checksums and large archive fields for frame sequences | Store entries without applying further compression. No external implementation bundled. |
 | T14 | [WHATWG · HTML Living Standard, canvas](https://html.spec.whatwg.org/multipage/canvas.html) | Request a PNG snapshot of the clean drawing surface | Independent checks still needed for device loss, stale frames and output size. |
+| T15 | [Microsoft · WAVEFORMATEX](https://learn.microsoft.com/en-us/windows/win32/api/mmreg/ns-mmreg-waveformatex) | Channel count, PCM block alignment and sample attributes in the audio stems | Format fields only. No audio imported. |
+| T16 | [Microsoft · Resource Interchange File Format](https://learn.microsoft.com/en-us/windows/win32/xaudio2/resource-interchange-file-format--riff-) | RIFF WAVE header, chunk sizes and layout | WAV members stay below the RIFF size limit. |
+| T17 | [W3C · WebCodecs](https://www.w3.org/TR/webcodecs/) | Audio and video encoding, chunk timestamps and support queries | A supported encoder does not ensure player compatibility. |
+| T18 | [W3C · Opus WebCodecs registration](https://www.w3.org/TR/webcodecs-opus-codec-registration/) | Opus configuration and packet duration | Actual decoder description and sample delay must be checked. |
+| T19 | [IETF · RFC 7845](https://www.rfc-editor.org/rfc/rfc7845) | Opus identification header and pre-skip fields | Only packet metadata, the film uses a WebM container. |
+| T20 | [Matroska · Element specification](https://www.matroska.org/technical/elements.html) | Cluster timestamps, cue locations, CodecDelay and DiscardPadding | Use the WebM subset. |
+| T21 | [WebM Project · Container guidelines](https://www.webmproject.org/docs/container/) | Track and container choices for WebM output | Require independent playback and decode tests on target configurations. |
+| T22 | [ITU-R · BT.601-7, March 2011](https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.601-7-201103-I!!PDF-E.pdf) | Luma weights, colour difference normalization and video range for 8-bit coding | Conversion for the VP8 compatibility path. Display primaries and transfer remain those of the canvas. |
 
 ## Evidence protocol
 

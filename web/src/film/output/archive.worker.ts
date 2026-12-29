@@ -1,4 +1,5 @@
-import {Archive,crc32,write,type Sink} from './zip'
+import {handle} from './handle'
+import {Archive,crc32,entry,write,type Sink} from './zip'
 import {fileName,type Print,type Picture} from './cadence'
 
 type Message=
@@ -11,12 +12,6 @@ type Message=
 const utf8=new TextEncoder()
 let archive:Archive|undefined,log:Sink|undefined,records:Print[]=[],position=0
 let saved:Array<{line:string;length:number}>=[]
-async function handle(folder:FileSystemDirectoryHandle,name:string):Promise<Sink>{
-  const file=await folder.getFileHandle(name,{create:true})
-  const exclusive=file as FileSystemFileHandle & {createSyncAccessHandle?:()=>Promise<Sink>}
-  if(!exclusive.createSyncAccessHandle)throw Error('Offline renders need file access in a browser worker. Try a current browser on localhost.')
-  return exclusive.createSyncAccessHandle()
-}
 function close(){
   try{archive?.file.close()}finally{log?.close();archive=undefined;log=undefined}
 }
@@ -62,9 +57,14 @@ async function run(m:Message){
   if(m.action==='finish'){
     archive.put('project.sitara-film',m.project)
     archive.put('manifest.json',{...m.manifest,frames:records})
-    const size=archive.finish()
+    const bytes=archive.finish()
+    const pictures=new Float64Array(records.length*3)
+    records.forEach(({camera},i)=>{
+      const item=archive!.entries[i]
+      pictures.set([item.offset+entry(item).length,item.bytes,camera],3*i)
+    })
     close()
-    return size
+    return {bytes,pictures}
   }
   if(m.picture.index!==records.length)throw Error('Frames arrived out of order.')
   if(m.action==='verify')return verify(m.picture)

@@ -151,6 +151,11 @@ export function screen(canvas:HTMLCanvasElement){
     <div class="film-row"><h2 id="filmOutputTitle">Export film</h2><button id="filmExportClose" aria-label="Close export">${icon('close')}</button></div>
     <p id="filmOutputIntro">Numbered PNG frames from the cut list. Preview speed and overlays stay out of the render.</p>
     <fieldset id="filmOutputSettings">
+      <label class="film-full">Output<select id="filmFormat">
+        <option value="frames">Numbered PNGs</option>
+        <option value="movie">WebM movie + PNGs + WAVs</option>
+        <option value="audio">WAV mix + separate tracks</option>
+      </select></label>
       <label>In tick<input id="filmIn" type="number" min="0" step="1" required></label>
       <label>Out tick · exclusive<input id="filmOut" type="number" min="1" step="1" required></label>
       <label>Frame size<select id="filmResolution"></select></label>
@@ -163,9 +168,17 @@ export function screen(canvas:HTMLCanvasElement){
     <div class="film-row film-actions">
       <button id="filmRender" class="film-gold">Render frames</button>
       <button id="filmCancelRender" hidden>Stop after frame</button>
+      <button id="filmWatch" hidden>Watch</button>
+      <button id="filmDownloadMovie" class="film-gold" hidden>Save movie</button>
+      <button id="filmDownloadSound" hidden>WAVs</button>
       <button id="filmDownloadFrames" class="film-gold" hidden>Save ZIP</button>
       <button id="filmClearRender" hidden>Clear cache</button>
     </div>
+  </dialog>
+  <dialog id="filmReviewPanel" aria-labelledby="filmReviewTitle">
+    <div class="film-row"><h2 id="filmReviewTitle">Review movie</h2><button id="filmReviewClose" aria-label="Close review">${icon('close')}</button></div>
+    <video id="filmReview" controls playsinline preload="auto" aria-label="Rendered movie"></video>
+    <p id="filmReviewNote" role="status"></p>
   </dialog>
   <dialog id="filmSoundPanel" aria-labelledby="filmSoundTitle">
     <div class="film-row"><h2 id="filmSoundTitle">Sound</h2><button id="filmSoundClose" aria-label="Close sound">${icon('close')}</button></div>
