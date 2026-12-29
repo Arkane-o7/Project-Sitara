@@ -2,7 +2,7 @@
 
 [Play First orbit](http://127.0.0.1:4185/flight.html?practice=orbit) · [Low graphics](http://127.0.0.1:4185/flight.html?practice=orbit&quality=low&backend=gl) · [Entry steering](entry-piloting.md)
 
-From the main checkout on the development Mac run `npm --prefix .local/crew-loop/web run dev -- --port 4185`. In another checkout refresh the [prepared inputs](../README.md) first. Use the local development build for this feature. The Web-26b archive predates it.
+From the main checkout on the development Mac run `npm --prefix .local/crew-loop/web run dev -- --port 4185`. In another checkout refresh the [prepared inputs](../README.md) first. The [Web-27 package](web-27-pilot.md) also includes this feature.
 
 1. Press **Enter** to fly the first verified orbit. **1** returns to real time. Use **N** for Return to Earth.
 2. Choose **Plan day three**. Read the estimated light, landing point, burn duration and fuel demand. Use **Preview on map** or **4** to inspect the result before approval.
@@ -32,4 +32,4 @@ In the development checkout run the following checks. Keep local evidence under 
 | `node --experimental-strip-types test/return-live.mjs` | chart23 caught the old segment count before a second projection. chart25 passed on WebGL 2 Low and WebGPU High with real clock, pause, pan, reset, resume and cancellation. One coast request each. The 39 animation intervals per backend are a smoke check on the development Mac. |
 | Adjacent play | chart13 passed orbit.mjs with NATIVE_PILOT=../build/native/pilot, manoeuvre.mjs on gl, small, short and gpu, return.mjs with FLIGHT=../artifacts/verify/cryo18-day/native and entry-pilot.mjs on gl, short and gpu. Includes landing, ship transfer and recovery. No UE claim. |
 
-Compare chart12-return-chart/gl-splash.png with chart25-return-chart/gl-splash.png. The coastline makes the night approach legible. Large soft city lights, static regional source imagery, idealised entry, overcast coverage and the coarse coastal scale remain visible limitations. Hardware controller operation, Intel or discrete low-end GPU timing, Windows, real mobile devices, UE chart controls and a packaged run require separate evidence.
+Compare chart12-return-chart/gl-splash.png with chart25-return-chart/gl-splash.png. The coastline makes the night approach legible. Large soft city lights, static regional source imagery, idealised entry, overcast coverage and the coarse coastal scale remain visible limitations. Hardware controller operation, Intel or discrete low-end GPU timing, Windows, real mobile devices and UE chart controls require separate evidence.

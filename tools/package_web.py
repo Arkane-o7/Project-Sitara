@@ -56,6 +56,18 @@ Press 4 for the map, 6 for fuel and 8 for navigation. Space pauses the clock.
 Try a steeper climb. Watch the path change and see if it clears the Earth.
 Use C for the camera, Shift+X for crew views and X for the instruments.
 
+Time your own cutoff
+
+From the title press P, 0, Enter. Keep the stick centred at first.
+Press 4 for the map. When Speed error reaches zero, press Enter to cut.
+Press 3 to coast. After a miss, try Rewind cutoff, Branch, Fly from here.
+
+Pick a return
+
+From the title press P, 1, Enter. Press 1 for real time, then N.
+Select Plan day three and press 4. Compare Route with Landing.
+N returns to the orders. Cancel to compare the earlier pass.
+
 Try a landing
 
 From the title press P, 2, Enter. Tap Q three times to bank 45 degrees left.
@@ -104,6 +116,16 @@ then Branch and Fly from here to steer downrange.
 
 Burn practice and orbit
 
+Choose Practice cutoff with P, 0, Enter. You control the final seconds
+of the C32-G burn. Steering away from the intended direction changes
+the amount of useful thrust. Keep the stick centred for the first try.
+Open the map with 4. Watch Speed error and the highest point of the
+forecast. At zero speed error press Enter to cut the engine. Guidance
+can handle the next burn. Use 3 to see if your orbit holds. A second
+try with an early cut shows why a few seconds count. After a miss,
+return to Chase and use Rewind cutoff, Branch, then Fly from here.
+In a full launch use V after upper ignition to take or hand back cutoff.
+
 For a shorter flight select Choose phase, Practice insertion, Start here.
 The title shortcuts are P, 9, Enter. The service engines are under
 manual control. Open the map with 4 and press 3 for fast time. The
@@ -124,6 +146,21 @@ press Enter. Press 4 to watch from outside. Let the burn finish or
 press Enter to cut early. Compare Plan and Flown on the map. Press N
 to plan a return. Fuel limits and vehicle performance are estimates
 for this fictional rehearsal.
+
+Pick a landing area
+
+In orbit press 1 for real time, then N. Choose Plan day three and use
+Preview on map or 4 to see the prediction. Pick a mark or move the
+slider. The time shown is from the proposed ignition. Cloud and
+sunlight still follow the current flight clock. Route fits the track.
+Landing shows the estimated coast and the dashed recovery zone.
+Press N again to review orders. The preview never approves a burn.
+
+Cancel the window to try Find earlier pass or Aim for manual burn.
+Check for predicted land impact and available fuel. When you are
+ready, confirm a timed return twice. At ignition the map records
+the estimate for a level entry. After landing check the actual
+first contact against the prediction with N, 4 and Landing.
 
 Atmospheric entry and recovery
 

@@ -2,7 +2,7 @@
 
 [Try the last 20 seconds](http://127.0.0.1:4185/flight.html?practice=upper) · [Low graphics](http://127.0.0.1:4185/flight.html?practice=upper&backend=gl&quality=low)
 
-Start the development build from the main checkout with `npm --prefix .local/crew-loop/web run dev -- --port 4185`. In a single checkout with [prepared inputs](../README.md), use `npm --prefix web run dev -- --port 4185`. The Web-26b package predates these controls.
+Start the development build from the main checkout with `npm --prefix .local/crew-loop/web run dev -- --port 4185`. In a single checkout with [prepared inputs](../README.md), use `npm --prefix web run dev -- --port 4185`. The [Web-27 package](web-27-pilot.md) also includes these controls.
 
 1. On the title screen choose **P → 0 → Enter**. From the link above just press **Enter**. You start with assisted steering, a running C32-G engine and manual cutoff. The boosters and core have already flown and separated. For a full flight press **F** and take cutoff with **V** once the upper stage ignites.
 2. Look at **Speed error**. A positive value means the vehicle needs more speed for the target transfer. The timer is an estimate. The engine points where you steer. Try **W/S** or **A/D** and see how the estimate changes. Leave the stick centered for your first orbit.

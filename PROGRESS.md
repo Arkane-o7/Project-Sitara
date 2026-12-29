@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 UTC · M1 and M2 · Fly Web-27 Pilot from an extracted copy
+
+The [playable archive and evidence](documentation/web-27-pilot.md) bring manual upper cutoff and the return map together. From main use `python3 .local/crew-loop/artifacts/verify/launch27-01/Sitara-Web-27-Pilot/serve_web.py --no-open --port 4363`. The guide check first caught missing practice instructions. Fixed both guides. Built with `python3 tools/package_web.py Sitara-Web-27-Pilot`. Verified the ZIP, extracted 78 files, checked both Mac launchers and ran the actual game from the extraction. Runtime source cadea6c. The local ZIP and logs stay ignored.
+
+On port 4363 a remapped key and a simulated controller cut at 17508 and both flights reached orbit at tick 176467. The day-three recovery test matched native vectors after the last crew transfer at 5146158. Branching at entry changed a 280.12 km miss to 19.95 km, then restored the original. Downloaded map stills matched the HUD-free frame at both desktop resolutions. WebM lagged flash by 338 ms against a 312 ms acoustic estimate. The worst gap was 97 ms. Four launch cadence runs centered on 60 Hz on this Mac. See launch27-01 through 10, launch27-recovery.jpg and launch27-upper.jpg in the development verification folder. The 46 inputs, kit, guide links, package guard and `python3 tests/portable.py` passed. [Storage](STORAGE.md) was 99.334 GB before the final input checks. Physical controller, phone and low-end testing, repeatable capture timing, native parity and the [upper-stage hardware review](research/geometry.md) remain open.
+
 ## 2026-12-29 UTC · M1 and M2 · Compare return opportunities from the pilot seat
 
 [First orbit](http://127.0.0.1:4185/flight.html?practice=orbit) · [Controls, commands, failed checks and evidence](documentation/return-map.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185`. Enter, 1, N, Plan day three and 4. Check Landing, close the preview or cancel the order. Reopen and compare the early pass. Fresh traces derive from the native or Wasm forecast. The view cannot approve a burn. The same geographic input drives flight classification and on-demand landing outlines.

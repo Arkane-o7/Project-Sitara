@@ -3,6 +3,16 @@
 
 Pilot a fictional Gaganyaan rehearsal from Sriharikota. Choose assistance, steer the rocket, shed spent stages and see whether your trajectory clears Earth. Explore the vehicle, take a crew seat or run a control desk. Review a recording and fly a different branch. [SITARA](PROJECT_VISION.md) is a working title. Both the local browser and desktop clients use the C++ flight model. New controls arrive in the browser first.
 
+## Play Web-27 Pilot
+
+[Fly](http://127.0.0.1:4363/flight.html) · [Low graphics](http://127.0.0.1:4363/flight.html?quality=low&backend=gl) · [Practice cutoff](http://127.0.0.1:4363/flight.html?practice=upper) · [First orbit](http://127.0.0.1:4363/flight.html?practice=orbit) · [Entry](http://127.0.0.1:4363/flight.html?practice=entry) · [Manual and verification](documentation/web-27-pilot.md)
+
+Press **F** to fly. Steer with **W/S**, **A/D** and **Q/E**. Use **R** for assistance, **V** for manual staging and **Enter** to separate a ready stage. After upper ignition, **V** selects manual engine cutoff. **F2** takes you into Photo. **F3** records while you fly.
+
+Try **P → 0 → Enter** to practice the final seconds of thrust. Open the map with **4**, cut with **Enter** near zero speed error and see whether your orbit holds. For a return from orbit use **P → 1 → Enter**, then **1**, **N**, **Plan day three** and **4**. Compare Route with Landing before committing. **P → 2 → Enter** practices entry.
+
+From main run `python3 .local/crew-loop/artifacts/verify/launch27-01/Sitara-Web-27-Pilot/serve_web.py --no-open --port 4363`. The local ZIP in .local/crew-loop/artifacts/package includes both guides. Browser saves are separate on each port.
+
 ## Play Web-26b Return
 
 [Fly](http://127.0.0.1:4362/flight.html) · [Low graphics](http://127.0.0.1:4362/flight.html?quality=low&backend=gl) · [Practice entry](http://127.0.0.1:4362/flight.html?practice=entry) · [Controls and test results](documentation/web-26-return.md)
