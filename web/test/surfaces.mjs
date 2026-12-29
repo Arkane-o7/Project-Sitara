@@ -46,6 +46,12 @@ try{
       return {count,median:d[Math.floor(.5*count)],p95:d[Math.ceil(.95*count)-1],max:d.at(-1)}
     },Number(process.env.SAMPLES??45)):null
     const after=await frame()
+    assert.equal(after.lighting.bloom,false)
+    if(name==='arm'){
+      assert.equal(after.lighting.exposure,1)
+      assert.ok(after.lighting.indirect)
+      assert.equal(after.lighting.bytes,tag==='gpu'?15400:2880)
+    }
     assert.equal(after.state.tick,f.state.tick)
     const size=await page.evaluate(()=>Array.from(document.querySelectorAll('canvas'),c=>[c.width,c.height]))
     await page.screenshot({path:out+'/'+tag+'-'+name+'.png'})

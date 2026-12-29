@@ -30,6 +30,10 @@ try{
       const r=await frame(t)
       assert.equal(r.backend,tag==='gpu'?'WebGPU':'WebGL 2')
       assert.equal(r.mode,'chase')
+      assert.equal(r.lighting.exposure,1)
+      assert.equal(r.lighting.passage,0)
+      assert.ok(r.lighting.lamps.every(lamp=>lamp[3]===0))
+      assert.deepEqual(r.plume.ducts,[0,0])
       assert.equal(r.state.tick,String(t))
       assert.deepEqual(errors,[])
       const {altitude,cloudDeck,r:position,sunlit}=r.state

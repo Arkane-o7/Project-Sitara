@@ -71,8 +71,9 @@ export async function buildSite(low:boolean,photo:T.Texture) {
   // is also sampled by the atmospheric shader below the local relief.
   const groundMaterial=new T.MeshPhysicalNodeMaterial({specularIntensity:.20,roughness:.94,side:T.DoubleSide,transparent:true,forceSinglePass:true})
   const st=uv(), border=min(st,st.oneMinus())
+  const fadeScale=uniform(1)
   const weight=smoothstep(0,.055,min(border.x,border.y))
-    .mul(smoothstep(1100,5600,length(positionView)).oneMinus())
+    .mul(smoothstep(1100,5600,length(positionView)).mul(fadeScale).oneMinus())
   // Blend at the range boundary instead of a visible screen-door pattern
   // across the coast. Render before the other transparent local effects.
   groundMaterial.opacityNode=weight
@@ -132,10 +133,10 @@ export async function buildSite(low:boolean,photo:T.Texture) {
     deck.add(lamp,lamp.target)
   }
   site.add(deck)
-  function light(local:number,range:number,yaw:number,inside:boolean,sun:T.Vector3) {
+  function light(local:number,range:number,yaw:number,inside:number,sun:T.Vector3) {
     // The top lamp was flooding the sealed cabin through the hull.
     // Other deck lamps fall off before reaching the crew station.
-    upper.intensity=inside?0:128
+    upper.intensity=128*(1-inside)
     solar.value.copy(sun)
     hallSun.value.copy(sun).applyAxisAngle(deck.up,-yaw)
     yawAxis.value.set(Math.cos(yaw),Math.sin(yaw))
@@ -146,5 +147,9 @@ export async function buildSite(low:boolean,photo:T.Texture) {
     crowns.clumps.visible=range<5100
     crowns.detail.visible=range<(low?840:1610)
   }
-  return {root:site,light,grain,hallSun}
+  function fades(land:boolean,trees:boolean){
+    fadeScale.value=+land
+    crowns.fadeScale.value=+trees
+  }
+  return {root:site,light,grain,hallSun,fades}
 }

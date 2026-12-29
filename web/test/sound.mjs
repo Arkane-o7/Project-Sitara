@@ -10,13 +10,18 @@ try{
       ['gpu','remote','',1280,720],
       ['gl','tower','&backend=gl&quality=low',1280,720],
       ['phone','remote','',393,852]]){
+    if(process.env.ONLY&&process.env.ONLY!==tag)continue
     const phone=tag==='phone'
     const p=await browser.newPage({viewport:{width,height},hasTouch:phone})
     const errors=[]
     p.on('pageerror',e=>{console.error(e);errors.push(e.message)})
     p.on('console',m=>{if(m.type()==='error'){console.error(m.text().slice(0,200));errors.push(m.text())}})
     const read=()=>p.evaluate(()=>JSON.parse(window.render_game_to_text()))
-    const snap=id=>p.screenshot({path:out+'/'+tag+'-'+id+'.png'})
+    const snap=async id=>{
+      const t=performance.now()
+      await p.screenshot({path:out+'/'+tag+'-'+id+'.png'})
+      console.log(tag,id,'readback ms',Math.round(performance.now()-t))
+    }
     const until=async(fn,timeout=4500)=>{
       const end=performance.now()+timeout
       let last
@@ -47,12 +52,16 @@ try{
     await p.keyboard.press('h')
     await until(a=>a.state.hold)
     await p.selectOption('#rate','10')
-    await until(a=>a.state.world>2)
-    check.equal((await read()).audio.stats.first,-1)
+    const holdStart=await read()
+    // Exceed the old 68-second ambience threshold before the flash even
+    // when the automated preflight needs almost no wall time.
+    const held=await until(a=>a.state.world>holdStart.state.world+10)
+    check.equal(held.audio.stats.first,-1)
     await p.keyboard.press('h')
     const seen=await until(a=>a.state.releaseTick!==null && a.audio.pose[14]>0,24000)
     await snap('light')
     const lag=seen.audio.pose[14]
+    console.log(tag,'held for',held.state.world-holdStart.state.world,'ignition clock',seen.audio.pose[0])
     const [x,y,z]=lens==='remote'?[-1630,-715,-4]:[3.53,7.63,41.7]
     const d=[(x-y)*Math.SQRT1_2,(x+y)*Math.SQRT1_2,z]
     const f=seen.state
@@ -63,6 +72,7 @@ try{
     check.ok(Math.abs(expected-lag)<.001,[lag,expected])
     if(lens==='remote'){
       const waiting=await until(a=>a.state.met>2)
+      console.log(tag,'intermediate MET',waiting.state.met,'delay',lag)
       check.equal(waiting.audio.stats.first,-1)
       check.match(await p.locator('#caption').innerText(),/Sound in/)
     }

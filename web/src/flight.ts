@@ -22,7 +22,7 @@ import {sound} from './sound'
 import {openWorld} from './world'
 import {type CameraName,serviceView,flightView,carrier,signal,nextFlight,recoveryShot} from './cameras'
 import {instruments,separation,label,task,time} from './telemetry'
-import {route,walking} from './walk'
+import {armStart,route,walking} from './walk'
 import {preparation} from './preparation'
 import {travelViews} from './transport'
 import {surveyPlan,surveyCard,centreSurvey,nextPoint} from './field'
@@ -301,6 +301,8 @@ async function start(){
     hidden($('#cabin'),!cabin)
     if(cabin){
       const secured=!!(a.restraints&(1<<(f.crew-1)))
+      hidden($('#lookHatch'),world.cameras.mode!=='seat'||f.phase!=='pad'||!a.manual)
+      text('#lookHatch',keyHint(world.cameras.lookBack?'Instruments · T':'Face hatch · T'))
       text('#station','Seat 0'+f.crew+' · Reconstruction')
       const shroud=world.cameras.mode!=='seat'&&!!(f.attached&64)
       text('#viewNote',keyProfile().letters?
@@ -386,12 +388,13 @@ async function start(){
   let presented=pilot.state,frameEvents=pilot.events
   pilot.onchange=(reply,seek,advance)=>{
     checkpoints.write(reply.checkpoints)
-    if(seek){fraction=manualTicks=0;waveClock=undefined;audio.reset();foot.restored()}
+    if(seek){world.cameras.ingress=undefined;fraction=manualTicks=0;waveClock=undefined;audio.reset();foot.restored()}
     if(reply.forecastError)notice(reply.forecastError)
     dirty=advance&&!manual
     if(!dirty)refresh()
   }
   world.cameras.override=()=>{
+    world.cameras.ingress=undefined
     if(directed&&!onTitle&&!inspecting&&!desk.visible())setCamera('chase')
   }
   function setCamera(choice:Choice,restore?:{yaw:number,tilt:number,zoom:number,workView?:number}) {
@@ -421,7 +424,11 @@ async function start(){
     if(dirty){dirty=false;refresh()}
     if(visiting()>=0&&!canVisit())setCamera('director')
     if(!directed && pilot.state.met>60 && serviceView(world.cameras.mode))setCamera('director')
-    if(pilot.state.boarded && world.cameras.mode==='walk') setCamera(pilot.state.access.manual?'seat':'director')
+    if(pilot.state.boarded && world.cameras.mode==='walk'){
+      const cross=motion&&options.has('arm')&&pilot.state.access.manual&&!replay.active
+      setCamera(pilot.state.access.manual?'seat':'director')
+      if(cross)world.cameras.ingress=Number(pilot.state.tick)
+    }
     const auto=directed&&!onTitle&&!inspecting&&!desk.visible()
     const prior=world.cameras.mode
     if(observing&&pilot.state.field)plan(pilot.state.field,world.cameras.yaw)
@@ -470,6 +477,8 @@ async function start(){
           await pilot.act('cutoff',680)
         }
       }
+      const arm=!card&&!record&&!exercise&&options.get('arm')==='1'
+      if(arm)await armStart(pilot)
       $('#notice').hidden=true
       step=0;world.cameras.workView=0;lens.selectedIndex=0
       display=true;onTitle=false;fraction=manualTicks=0;previous=performance.now()
@@ -477,7 +486,7 @@ async function start(){
       desk.leave()
       hud.hidden=false
       beginning=false
-      setCamera(pilot.state.field?'walk':card||pilot.state.yard?.live?'chase':pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && pilot.state.phase==='pad' && (options.has('walk')||!!record&&pilot.state.role===1&&foot.away())?'walk':'director')
+      setCamera(pilot.state.field?'walk':card||pilot.state.yard?.live?'chase':pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && pilot.state.phase==='pad' && (arm||options.has('walk')||!!record&&pilot.state.role===1&&foot.away())?'walk':'director')
       refresh()
       draw()
       if(desk.visible())desk.focus()
@@ -866,6 +875,14 @@ async function start(){
   cover.onclick=()=>{foot.stop();act('hatch');canvas.focus()}
   $('#toggleHatch').onclick=cover.onclick
   $('#restraint').onclick=()=>{act('belt');canvas.focus()}
+  function faceDoor(){
+    const back=!world.cameras.lookBack
+    world.cameras.reset()
+    world.cameras.lookBack=back
+    refresh()
+    canvas.focus()
+  }
+  $('#lookHatch').onclick=faceDoor
   $('#changeSeat').onclick=pickSeat
   firstBack.onclick=()=>{if(observing)returnCrew();else{setCamera('director');canvas.focus()}}
   primary.onclick=()=>{
@@ -1126,6 +1143,9 @@ async function start(){
        (key==='enter'&&visiting()>=0)){
       e.preventDefault();nextStation();return
     }
+    if(key==='t'&&world.cameras.mode==='seat'&&pilot.state.phase==='pad'&&pilot.state.access.manual){
+      e.preventDefault();faceDoor();return
+    }
     if(key==='p'){e.preventDefault();setCamera(directed?'chase':'cinematic');canvas.focus()}
     else if(key==='v'&&!pilot.state.boarded&&pilot.state.phase==='pad'){setCamera(world.cameras.mode==='walk'?'director':'walk');canvas.focus()}
     else if(key===' '){e.preventDefault();pause()}
@@ -1214,14 +1234,29 @@ async function start(){
   if(!manual)requestAnimationFrame(animate)
   if(manual && options.has('probe')){
     const {survey,crownReference}=await import('./survey')
-    Object.assign(window,{sitaraCrownReference:()=>{
+    Object.assign(window,{sitaraIndirect:(v:boolean)=>{
+      if(typeof v!=='boolean')throw Error('Expected a lighting switch')
+      world.setIndirect(v);draw()
+    },sitaraWorkLights:(v:boolean)=>{
+      if(typeof v!=='boolean')throw Error('Expected work light power')
+      world.setWorkLights(v);draw()
+    },sitaraCrownReference:()=>{
       if(world.cameras.mode!=='west'||world.cameras.review)throw Error('Use the west flight lens')
       world.cameras.review=crownReference
       try{draw()}finally{world.cameras.review=undefined}
-    },sitaraSurvey:(i:number)=>{
-      if(!Number.isInteger(i)||i< -1||i>34)throw Error('Unknown survey view')
-      world.cameras.firstParkedReview=i>=29
-      world.cameras.review=i===-1?undefined:(frame,c)=>survey(i,frame,c,world.cameras.parts)
+    },sitaraWet:(n:number|null)=>{
+      if(n!==null&&(!Number.isFinite(n)||n<0||n>1))throw Error('Wetness out of range')
+      world.wet(n);draw()
+    },sitaraFades:(terrain:boolean,trees:boolean)=>{
+      if(typeof terrain!=='boolean'||typeof trees!=='boolean')throw Error('Expected two switches')
+      world.fades(terrain,trees);draw()
+    },sitaraPan:(yaw:number)=>{
+      if(!Number.isFinite(yaw)||Math.abs(yaw)>Math.PI)throw Error('Invalid pan')
+      world.cameras.yaw=yaw;draw()
+    },sitaraSurvey:(i:number,dx=0)=>{
+      if(!Number.isInteger(i)||i< -1||i>39||!Number.isFinite(dx)||Math.abs(dx)>8)throw Error('Unknown survey view')
+      world.cameras.firstParkedReview=i>=29&&i<=34
+      world.cameras.review=i===-1?undefined:(frame,c)=>survey(i,frame,c,world.cameras.parts,dx)
       draw()
     }})
   }
@@ -1258,6 +1293,7 @@ async function start(){
       map:options.has('probe')&&world.cameras.mode==='map'?globe.report():null,
       study:inspecting?study?.report():null,plume:options.has("probe")?world.plume():undefined,
       reading:flightView(world.cameras.mode)?separation(state,carrier(world.cameras.mode,state)):null,
+      lighting:options.has('probe')?world.lighting():undefined,
       optics:options.has('probe')?world.cameras.optics():undefined,
       mst:options.has('probe')?world.position('FLP.MST'):undefined,
       rescue:options.has('probe')?world.rescue():undefined,

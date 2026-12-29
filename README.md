@@ -5,6 +5,16 @@ Direct a fictional Gaganyaan rehearsal from the launch pad at Sriharikota to orb
 
 ## Play the browser build
 
+[Play Web-12-DawnCut](http://127.0.0.1:4330/flight.html?arm=1) or [start in Low](http://127.0.0.1:4330/flight.html?arm=1&backend=gl&quality=low). This build also includes the [three-shot editor with sound](http://127.0.0.1:4330/flight.html?film=launch). Restart the extracted package from the main checkout with `python3 artifacts/package/Sitara-Web-12-DawnCut/serve_web.py --no-open --port 4330`. Use the boarding controls below. The earlier builds stay on their original ports. [Measurements](documentation/arm-light.md#web-12-dawncut).
+
+[Board at dawn](http://127.0.0.1:4329/flight.html?arm=1) or [use WebGL 2 Low](http://127.0.0.1:4329/flight.html?arm=1&quality=low&backend=gl). Restart Web-12-ArmSound from the main checkout with `python3 artifacts/package/Sitara-Web-12-ArmSound/serve_web.py --no-open --port 4329`. Choose **Begin mission**. A and D sidestep. T turns. Walk toward the hatch with W, open with O, wait four seconds and enter with F. When seated, look back with T, fasten with B, seal with O and turn back with T. See the [lighting measurements](documentation/arm-light.md#web-12-armsound). Saves are local to each port.
+
+[Play Web-12-Arm](http://127.0.0.1:4328/flight.html?arm=1) or [start on Low](http://127.0.0.1:4328/flight.html?arm=1&quality=low&backend=gl). Restart the extracted package with `python3 artifacts/package/Sitara-Web-12-Arm/serve_web.py --no-open --port 4328`. Use Flight files to move saves between ports.
+
+[Work light preview](http://127.0.0.1:4327/flight.html?arm=1) uses `npm --prefix web run dev -- --port 4327`. [Lighting review and controls](documentation/arm-light.md).
+
+[Crew arm preview](http://127.0.0.1:4326/flight.html?arm=1) uses `npm --prefix web run dev -- --port 4326` with verified input files. Press Begin mission. The crew member stands at 5.30 m on the centreline of the 37.53 m deck. A/D sidestep, T turns and W approaches the hatch. O opens both covers. After four seconds press F to enter, then T to face the opening, B for the belt and O to close. T returns to the instruments. This uses the real pilot's walk and lift commands. The short camera move on entry respects reduced motion.
+
 [Try three shots with sound](http://127.0.0.1:4185/flight.html?film=launch). From the main checkout start `npm --prefix .local/crew-loop/web run dev -- --port 4185` with prepared assets. Select **Shots → Use three-shot launch** and **Sound settings → Range microphone**. Press Play to hear the delayed arrival across the first cut, then ride onboard. Choose **Focus & exposure** to pull focus between keys. **Projects → Download film file** keeps the edit with its recording. [Measurements and limits](documentation/director.md#focus-saved-shots-and-sound).
 
 [Render a numbered sequence](http://127.0.0.1:4185/flight.html?film=launch) with **Export**. Try ticks 1198 to 1204 at 3840 × 2160 and 20 fps. Choose **Render frames → Save ZIP**. [How to stop, resume and verify](documentation/director.md#offline-frame-sequences).

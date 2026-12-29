@@ -1,4 +1,5 @@
 import {contactLight} from './contact-light'
+import {armLight} from './arm-light'
 import {bounce} from './bounce'
 import * as T from 'three/webgpu'
 import {fog,positionView,renderGroup,uniform} from 'three/tsl'
@@ -7,7 +8,7 @@ import {fittingRoom} from './fitting'
 import {coastalLights,earthLayers} from './earth'
 import {remoteTest,shot} from './direction'
 import {loadAssembly,local,wingRig,gridRig} from './assembly'
-import {createRenderer,low} from './platform'
+import {createRenderer,low,options} from './platform'
 import {Frame} from './coordinates'
 import {groundMotion} from './ground'
 import {Cameras,flightView,carrier,recoveryShot,type CameraName} from './cameras'
@@ -36,6 +37,9 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   const sky=createSky(low,earth,detail,regional,night)
   const cameras=new Cameras(canvas)
   const {map,camera}=cameras
+  const bloom=options.get('bloom')!=='0'
+  const fixed=options.get('exposure')==='1'
+  let film=false,exposure=1
   const contact=contactLight(renderer,camera,low)
   if(!low)near.environment=bounce(false)
   far.add(sky.dome)
@@ -59,8 +63,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     .add(coastal.mul(depth.sub(60).max(0).min(2200)))
   near.fogNode=fog(horizon,tau.negate().exp().oneMinus())
   near.add(ambient,sun,sun.target,flood,flood.target)
-  const lamps=[[0,12.46,2.03,2.1,3.4],[0,9.78,2.49,8,5.8],[0,9.70,40.02,7,5.8],
-    [.15,6.57,39.50,2.1,5.8],[-.24,3.73,39.44,2.4,5.8]].map(([e,n,u,p,d],index)=>{
+  const lamps=[[0,12.46,2.03,2.1,3.4],[0,9.78,2.49,8,5.8],[0,9.70,40.02,7,5.8]].map(([e,n,u,p,d],index)=>{
       const lamp=new T.PointLight(index===0?0xe8f5ff:0xffe7d5,p,d)
       lamp.position.copy(local([e,n,u]))
       return lamp
@@ -110,7 +113,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     }
   }
   const ready=Promise.all([loadAssembly(low),buildSite(low,detail)]).then(async([m,site])=>{
-    weatherPad(m.pad,site.grain,site.hallSun)
+    const apron=weatherPad(m.pad,m.objects.get('MOUNT')!,site.grain,site.hallSun)
     landscape.add(m.pad,site.root)
     m.pad.add(...lamps)
     cameras.tower.copy(local(m.parts.get('SLP')!.sockets.towerCam))
@@ -121,14 +124,15 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const cabin=installCabin(m,low)
     const [effects,rescue]=await Promise.all([exhaust(m,low,earth.air),recoveryAssets(low)])
     near.add(rescue.scene,effects.bay.group)
-    near.add(m.ship,landscape,effects.light,effects.bounce,effects.wake,effects.plume,effects.fabric.group,effects.water.mesh,...effects.lights)
+    near.add(m.ship,landscape,effects.light,...effects.ducts,effects.bounce,effects.wake,effects.plume,effects.fabric.group,effects.water.mesh,...effects.lights)
     const wings=wingRig(m.objects.get('SM')!)
     const grids=gridRig(m.objects.get('ES')!)
     const [bottom,top]=m.parts.get('FLP.Wires')!.bounds_enu.map(local)
     const wireSpan={bounds:new T.Box3().setFromPoints([bottom,top]),
                     inverse:new T.Quaternion(),mesh:m.objects.get('FLP.Wires')!}
     const standard=workStandards(m.pad,m.objects.get('FLP.Light')!,m.parts.get('FLP.Light')!,low)
-    return {effects,rescue,m,cabin,blueprint,site,wings,grids,wireSpan,standard,
+    const arm=armLight(m,rescue.parts,site.grain,low,options.get('indirect')!=='0')
+    return {effects,rescue,m,cabin,arm,apron,blueprint,site,wings,grids,wireSpan,standard,
             towerLight:towerLight(m.objects.get('LPS')!),
             fitting:fittingRoom(rescue.parts,low),transport:transferRig(m.pad,rescue.parts,low),
             car:liftLighting(m.objects.get('LIFT')!),
@@ -170,6 +174,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const retracted=cameras.review?cameras.firstParkedReview:!!f.field||parkedFirst(cameras.mode)
     m.objects.get('FLP.MST')!.position.copy(local(retracted?enclosure.sockets.Park:enclosure.pivot_enu))
     model.motion.pad(f)
+    model.apron.update(f.storm?.extinction??0)
     model.transport.update(f)
     if(directed){
       const active=shot(frame,()=>model!.clear(frame))
@@ -182,9 +187,6 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     m.objects.get('GATE')!.position.y=m.parts.get('GATE')!.pivot_enu[2]+f.access.feet[2]+1.15*f.access.gate
     model.car(f.access.feet[2])
     lamps[0].position.y=2.03+f.access.feet[2]
-    for(const lamp of lamps)lamp.visible=cameras.mode==='walk'
-    // Keep the near end of the bridge from overexposing the shroud.
-    lamps[4].intensity=.92-.48*f.access.travel
     for(const part of f.parts){
       if(part.attached||part.pending){
         model.motion.stack(f,part,frame.ship)
@@ -224,7 +226,17 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const groundLight=1-T.MathUtils.smoothstep(f.altitude,100,480)
     const air=1-T.MathUtils.smoothstep(height,2500,60000)
     const cabinView=['seat','left','right'].includes(cameras.mode)
-    model.site.light(groundLight,padDistance,f.railYaw,cabinView,localSun)
+    const onArm=cameras.mode==='walk'&&f.access.feet[2]>34&&!f.field
+    // Change the lighting region with the physical camera crossing.
+    // The pilot boards at the beginning of the move, outside the shroud.
+    const crossing=cabinView&&cameras.ingress!==undefined&&Number(f.tick)-cameras.ingress<36&&f.phase==='pad'&&!f.access.door&&!f.access.sealed
+    const inside=crossing?T.MathUtils.smoothstep(Number(f.tick)-cameras.ingress!,9,23):+cabinView
+    const entry=onArm||crossing
+    const open=cabinView&&f.phase==='pad'&&f.access.manual&&!f.access.sealed
+    for(const lamp of lamps)lamp.visible=cameras.mode==='walk'||(crossing&&inside<1)
+    lamps[2].intensity=7*(1-inside)
+    model.arm.update(f,entry||open,inside,onArm)
+    model.site.light(groundLight,padDistance,f.railYaw,inside,localSun)
     const cosine=subjectUp.dot(localSun)
     const exterior=!f.yard?.live&&!f.field&&!cabinView&&cameras.mode!=='walk'
     const dawn=effects.twilight(cosine)*Math.exp(-Math.max(0,distantSite?height:f.altitude)/12000)
@@ -308,13 +320,10 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     flood.target.position.copy(pad).y+=24
     const table=f.yard?.live?effects.bay.padFill(pad.length()):T.MathUtils.smoothstep(mobileRange,205,350)
     flood.intensity=(2.6-daylight*1.55)*groundLight*table
-    const onArm=cameras.mode==='walk'&&f.access.feet[2]>34
-    if(onArm){
-      flood.intensity*=.23
-    }
-    if(cabinView){
-      flood.intensity*=.045
-      ambient.intensity=.5
+    if(entry||cabinView){
+      flood.intensity*=.23*(1-inside)
+      ambient.intensity=T.MathUtils.lerp(ambient.intensity*.73,.38,inside)
+      if(cabinView&&f.phase==='pad'&&inside===1)sun.visible=false
     }
     if(!cabinView)ambient.intensity*=1-.72*model.rescue.shelter(camera.position)
     // A finite bank illuminates the stack, leaving more distant masts
@@ -328,7 +337,8 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     }
     flood.visible=!padKey.visible&&flood.intensity>0
     if(near.environment){
-      near.environmentIntensity=cabinView?.29:air*(.19+daylight*.40)*(1-cloud*.48)
+      near.environmentIntensity=T.MathUtils.lerp(air*(.19+daylight*.40)*(1-cloud*.48),
+        f.phase==='pad'?.095:.29,inside)
       ambient.intensity*=.88
     }
     horizon.value.set(0x334767).lerp(new T.Color(0x9bc3e2),daylight)
@@ -339,7 +349,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     // Close hardware, the upper atmosphere and orbital cameras stay clear.
     coastal.value=(.000060+.000095*daylight)*Math.exp(-Math.max(height,0)/980)
     dry.value=.000087*Math.exp(-Math.max(height,0)/2200)
-    effects.update(frame,camera)
+    effects.update(frame,camera,exterior)
     effects.entry.update(frame,camera)
     effects.fabric.update(frame,camera,canvas.height)
     effects.water.update(frame,camera,shotAt?.subject==='boat')
@@ -350,21 +360,34 @@ export async function openWorld(canvas:HTMLCanvasElement) {
       renderer.clear(false,true,false)
       renderLocal()
     }
+    // Exposure follows the crossing, then the loss of the opening.
+    // Use the pilot's progress so a paused tick or restored pose is stable.
+    const adapted=f.phase==='pad'&&f.access.manual&&cabinView
+      ?1+inside*(.054+.074*(1-f.access.travel)):1
+    // Keyed lenses own exposure, including the deep-focus path where the
+    // optional optical pass is bypassed. The boarding view keeps adaptation.
+    exposure=cameras.composition?renderer.toneMappingExposure:fixed?1:directed?1.055:adapted
+    film=directed&&!!contact&&bloom
     if(cameras.composition?.finish?.(drawScene,!!contact&&(cabinView||onArm||shotAt?.subject==='egress')))return
     if(directed){
       // Confine the film response to this draw. The flight camera and the
       // mission-control tracker can render different views in one frame.
       renderer.toneMapping=T.ACESFilmicToneMapping
-      renderer.toneMappingExposure=1.055
+      renderer.toneMappingExposure=exposure
       try{
-        if(contact)contact(drawScene,true)
+        if(contact&&bloom)contact(drawScene,true)
         else drawScene()
       }finally{
         renderer.toneMapping=T.NeutralToneMapping
         renderer.toneMappingExposure=1
       }
-    }else if(contact&&(cabinView||onArm||shotAt?.subject==='egress'))contact(drawScene)
-    else drawScene()
+    }else{
+      renderer.toneMappingExposure=exposure
+      try{
+        if(contact&&(cabinView||onArm||shotAt?.subject==='egress'))contact(drawScene)
+        else drawScene()
+      }finally{renderer.toneMappingExposure=1}
+    }
   }
   const eye=new T.Vector3(),axis=new T.Vector3()
   function sound(f:Snapshot,rate=f.rate,crewRadio=false){
@@ -398,6 +421,13 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   return {renderer,backend,resize,outputSize,enter,draw,set,sound,microphone,cameras,position,connector,dayImage:earth.day.image as HTMLImageElement,
     transport:()=>model?.transport.report(),headlights:()=>model?.transport.lamps(),
     fitting:()=>model?.fitting.report(camera),rescue:()=>model?.rescue.report(),hall:()=>model?.effects.bay.report(),
+    wet:(n:number|null)=>model?.apron.set(n),
+    fades:(a:boolean,b:boolean)=>model?.site.fades(a,b),
+    setWorkLights:(v:boolean)=>model?.arm.power(v),
+    setIndirect:(v:boolean)=>model?.arm.set(v),
+    lighting:()=>({...model?.arm.report(),...model?.apron.report(),bloom:film,exposure,
+      fixtures:lamps.map(l=>[...l.position.toArray(),l.visible?l.intensity:0,l.distance,l.color.getHex()]),
+      hemisphere:ambient.intensity,sky:near.environmentIntensity,flood:flood.intensity}),
     entryLight:()=>model?.effects.entry.report(),
     sea:()=>model?.effects.water.report(),fabric:()=>model?.effects.fabric.report(),wings:()=>model?.wings.report(cameras.camera),grids:()=>model?.grids.report(cameras.camera),plume:()=>model?.effects.report(),blueprint:()=>model!.blueprint,cabin:()=>model?.cabin.report()}
 }

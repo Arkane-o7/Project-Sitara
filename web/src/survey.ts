@@ -12,7 +12,26 @@ export function crownReference(frame:Frame){
   frame.light.applyAxisAngle(axis,frame.s.railYaw)
 }
 
-export function survey(n:number, frame:Frame, camera:T.PerspectiveCamera,parts:Map<string,Part>) {
+export function survey(n:number, frame:Frame, camera:T.PerspectiveCamera,parts:Map<string,Part>,dx=0) {
+  if(n>=35){
+    // Installed pad metres, east / up / south. Every shot sees the live
+    // mobile table from the same stationary ground frame.
+    const [from,to,fov]=[
+      [[0,-2.6,41],[0,-3.4,7],34],
+      [[37,-3.7,4],[0,-4.3,1],38],
+      [[13,-5.39,27],[4,-4,9],49],
+      [[0,36.43,-6.6],[0,37.27,-4.45],58],
+      [[74,19,9],[0,15,0],55]
+    ][n-35] as [number[],number[],number]
+    const pad=(p:number[])=>frame.padPoint(new T.Vector3().fromArray(p))
+    from[0]+=dx
+    camera.position.copy(pad(from))
+    camera.up.set(0,1,0)
+    camera.fov=fov
+    camera.near=.04
+    camera.lookAt(pad(to))
+    return
+  }
   if(n>=23)return firstLens(frame,camera,parts.get('FLP.Rail')!,n-23)
   const offset=frame.ground
   const centre=frame.vector(frame.s.r).negate(), sun=frame.light

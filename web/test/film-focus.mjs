@@ -46,6 +46,12 @@ try{
     const start=await read()
     await input('Focal',50)
     await page.click('#filmFocusFields summary')
+    const deep=await still('deep')
+    await input('Exposure',-1)
+    const deepDark=await still('deep-dark')
+    console.log(tier,'deep exposure',deep.luma,deepDark.luma)
+    assert(deepDark.luma<deep.luma*.85,'Exposure must also work at deep focus')
+    await page.click('#filmUndo')
     await page.selectOption('#filmIris','2',{timeout:4500})
     await input('Focus',80)
     const sharp=await still('far')
@@ -84,7 +90,7 @@ try{
     assert.deepEqual((await read()).optics,mid.optics)
     await page.screenshot({path:out+'/'+tier+'-panel.png'})
     assert.deepEqual(errors,[])
-    const proof={sharp:sharp.edge,soft:soft.edge,luma:opened.luma,dark:dark.luma,mid:mid.film.focus}
+    const proof={deep:deep.luma,deepDark:deepDark.luma,sharp:sharp.edge,soft:soft.edge,luma:opened.luma,dark:dark.luma,mid:mid.film.focus}
     await writeFile(out+'/'+tier+'.json',JSON.stringify(proof))
     console.log(tier,JSON.stringify(proof))
     await page.close()

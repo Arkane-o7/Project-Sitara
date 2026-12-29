@@ -2,7 +2,18 @@
 
 ## Unreleased
 
+- Keep keyframed exposure during deep-focus renders after the DawnCut update and separate cached output by lighting revision. [Review](documentation/director.md#dawncut-integration).
+
 - Export clean numbered frames in a resumable ZIP with a portable edit, timing and event record. A 4K render can run independently of preview resolution and speed. [Review](documentation/director.md#offline-frame-sequences).
+
+- Combine the arm rehearsal with the three-shot Director, focus and range microphone in Web-12-DawnCut. Reset the boarding camera and the audio clock together on replay seeks.
+
+- Keep the exterior ignition lights in the shader during countdown. Verify delayed sound after an accelerated hold. Add reversible hatch and rollout checks and repeatable silent 720p captures of boarding and flight. See [Web-12-ArmSound](documentation/arm-light.md#web-12-armsound).
+- Combine the editable Director take with the access arm rehearsal in Web-12-Arm.
+- Add storm reflections, moving table contact and deflector lighting. Thin the distant canopy without a screen pattern and take the cinematic camera to the starboard window.
+- Walk the lit arm with a suited hand and follow the strip of light across the closing hatch. [Compare both backends](documentation/arm-light.md).
+
+- Added a direct start on the crew access arm, a move through the open covers and a rearward cabin view for closing the hatch.
 
 - Director adds focus pulls, exposure, a reusable launch edit, portable film files and a microphone that stays at the range across cuts. The live clock now waits for the first ignition frame. [Review](documentation/director.md#focus-saved-shots-and-sound).
 
