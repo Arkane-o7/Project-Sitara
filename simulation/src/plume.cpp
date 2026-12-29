@@ -164,15 +164,81 @@ struct si_plume {
         }
     }
 
+    // Estimated visible envelope in vacuum. Track the bell axis, use a
+    // virtual source for dilution and sample more densely at the throat.
+    // An axial view integrates a short column instead of stacking a bright
+    // camera-facing disc at every station. No air, wake or deck interaction.
+    void vacuum(Vec3 origin,Vec3 axis,double power,bool pulse) {
+        if(power<=0)return;
+        const double exit=pulse?.0555:.158; // inner rims in service.py
+        const double reach=pulse?.44:jetReach[4];
+        const int n=pulse?5:low?10:15;
+        const int channel=pulse?SI_RCS:SI_BURN;
+        const double axial=std::clamp(axis.cross(front).length(),0.,1.);
+        const Vec3 side=axial<1e-6?right:axis.cross(front)/axial;
+        const Vec3 face=side.cross(front).unit();
+        const auto station=[=](int i){
+            const double u=double(i)/n;
+            return reach*u*(.42+.58*u);
+        };
+        for(int j=0;j<n;++j){
+            const double a=station(j),b=station(j+1);
+            const double d=.5*(a+b),t=d/reach;
+            const double width=exit+.43*d;
+            const double column=exit+.255*d;
+            const double density=exit*exit/(column*column);
+            const double weight=power*density*(1.-.70*t);
+            const Vec3 at=origin+axis*d;
+            const double spread=std::min(d,(b-a)*2.25);
+            const Vec3 rgb=Vec3{1.08,.91,.77}*(1.-t)+Vec3{.42,.44,.49}*t;
+            card(channel,at,side*width,axis*spread,rgb,(pulse?.42:.25)*weight,14);
+            const double depth=(1.-axial)*width+axial*spread;
+            const double alpha=.10*axial+.43*(1.-axial)*(b-a)/exit;
+            card(channel,at,side*width,face*depth,rgb,weight*alpha,14);
+        }
+    }
+
+    void service() {
+        const double rate=state[SI_FX_RCS_FLOW];
+        // The flight model charges both systems to one tank.
+        const double main=state[SI_FX_FLOW+4]-rate;
+        if((fire&16u) && main>0) {
+            const double power=std::sqrt(std::clamp(main/.71,0.,1.));
+            for(int i=0;i<5;++i)vacuum(point(SI_FX_NOZZLE+15+3*i),down,power,false);
+        }
+        if(rate<=0)return;
+        const auto torque=point(SI_FX_RCS_TORQUE);
+        const double count=state[SI_FX_RCS_COUNT];
+        if(count<=0 || count!=2*((torque.x!=0)+(torque.y!=0)+(torque.z!=0)))return;
+        // Nominal 100 N and illustrative 285 s, for visual intensity only.
+        const double power=std::sqrt(std::clamp(rate*285.*9.80665/(count*100.),0.,1.));
+        // Illustrate each signed ideal couple with two opposite sockets.
+        // Valve assignments are illustrative. See the service plume study.
+        auto nozzle=[&](int bank,int j){
+            const int start=SI_FX_RCS_EXIT+12*bank;
+            const auto tangential=point(start)-point(start+3);
+            const auto vertical=point(start+6)-point(start+9);
+            const auto normal=tangential.cross(vertical).unit();
+            if(normal.length()<.9)return;
+            // Half the tip separation gives the axial throw of a bell.
+            // The remaining radial throw comes from blender/service.py.
+            const auto axis=(normal*.083+(j<2?tangential:vertical)*(j%2?-.5:.5)).unit();
+            vacuum(point(start+3*j),axis,power,true);
+        };
+        if(torque.x!=0){nozzle(0,torque.x>0?3:2);nozzle(2,torque.x>0?2:3);}
+        if(torque.y!=0){nozzle(1,torque.y>0?3:2);nozzle(3,torque.y>0?2:3);}
+        if(torque.z!=0){nozzle(0,torque.z>0?1:0);nozzle(2,torque.z>0?1:0);}
+    }
+
     void jets(){
         if(age<0 || !fire) return;
         // Normalisation flows set the visual envelope only. A closed engine
         // never emits. Pressure widens the envelope as the vehicle rises.
-        constexpr double scale[]={1850.,1850.,567.,49.,.71};
-        constexpr double radius[]={1.19,1.19,.604,1.15,.196};
-        constexpr int owner[]={0,1,2,2,3,4,4,4,4,4};
+        constexpr double scale[]={1850.,1850.,567.,49.};
+        constexpr double radius[]={1.19,1.19,.604,1.15};
+        constexpr int owner[]={0,1,2,2,3};
         const double expansion=1.-std::clamp(std::pow(pressure/101325.,.33),0.,1.);
-        for(int b=0;b<10;++b){
+        for(int b=0;b<5;++b){
             const int stage=owner[b];
             if(!(fire&(1u<<stage)))continue;
             const double power=std::sqrt(std::clamp(state[SI_FX_FLOW+stage]/scale[stage],0.,1.7));
@@ -183,14 +249,14 @@ struct si_plume {
             const double l=jetReach[stage]*(.56+.44*power)*(.95+.036*std::sin(roll));
             const Vec3 tint=solid?Vec3{1.,.24,.035}:stage==2?Vec3{1.,.39,.135}:Vec3{.21,.38,1.};
             const Vec3 hot=solid?emission:stage==2?Vec3{.95,.65,.39}:Vec3{.57,.84,1.};
-            const double flux=(solid?8.9:stage==2?3.2:stage==3?1.51:1.3)*power;
+            const double flux=(solid?8.9:stage==2?3.2:1.51)*power;
             // The deck is local to the launcher. A vehicle in orbit can
             // be millions of metres below its original tangent plane.
             const auto offset=outlet-pad;
             const bool nearDeck=offset.dot(offset)<80.*80.;
             const double h=offset.z;
             if(solid && nearDeck) lamp+=2870.*power*(1.-smooth(3.,79.,h))*(.93+.059*std::sin(roll));
-            const int n=stage==4?9:low?21:39;
+            const int n=low?21:39;
             for(int j=0;j<n;j++){
                 const double u=(j+.36)/n;
                 const double d=l*u;
@@ -413,7 +479,7 @@ struct si_plume {
         pad=point(SI_FX_PAD);wind=point(SI_FX_WIND);down=point(SI_FX_AXIS);
         const bool restrained=state[SI_FX_RESTRAINED]>.5;
         vent(restrained);
-        if(age>=0 && !restrained){water();deflection();jets();ejectors();}
+        if(age>=0 && !restrained){water();deflection();jets();service();ejectors();}
         if(age>=0) {
             escapeJets();
             if(restrained)wake();

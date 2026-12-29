@@ -49,6 +49,12 @@ for stem in ['vehicle','vehicle-low','pad','pad-low','rig','recovery','recovery-
         check_anchor('LC.nozzle2',(89,0,125))
         check_anchor('CY.vent',(211.91189,-94.4317,800))
         check_anchor('SM.nozzle1',(0,80,0))
+        service=next(p for p in assembly if p['id']=='SM')
+        for prefix,number in (('nozzle',5),('jet',16)):
+            for i in range(1,number+1):
+                name=f'{prefix}{i}'
+                x,y,z=(a-b for a,b in zip(service['sockets'][name],service['pivot_enu']))
+                check_anchor('SM.'+name,(y*100,x*100,z*100))
         for j in range(3):
             check_anchor('CM.eye'+str(j+1),(57.8,(j-1)*68,122.2))
             check_anchor('CM.panel'+str(j+1),(7.2,(j-1)*68,173.6))

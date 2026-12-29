@@ -75,7 +75,7 @@ await check('Effects',async()=>{
     ...['new','free','draw','stride','vertices','indices','count','capacity',
         'index_capacity','gas','skin'].map(name=>'_si_entry_light_'+name)])
   requireThat(lib._si_entry_light_stride()===10,'Incompatible entry vertex layout')
-  requireThat(lib._si_plume_input_size()===1526,'Update the vent trail layout')
+  requireThat(lib._si_plume_input_size()===1579,'Update the service jet and vent trail layout')
   const plume=lib._si_plume_new()
   requireThat(plume,'Missing exhaust scene')
   try{

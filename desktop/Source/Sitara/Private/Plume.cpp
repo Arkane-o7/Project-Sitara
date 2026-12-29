@@ -14,6 +14,7 @@ struct FSitaraPlume
 {
     si_plume* Particles=si_plume_new();
     FVector Outlets[12]{}, Jets[12]{};
+    FVector ServiceJets[16]{};
     FVector EscapeBells[13]{}, EscapeAxes[13]{};
     ~FSitaraPlume(){si_plume_free(Particles);}
     TArray<FVector> V;
@@ -86,6 +87,11 @@ bool ASitaraMode::LoadPlume()
         TEXT("HS.1.nozzle"),TEXT("HS.2.nozzle"),TEXT("LC.nozzle1"),TEXT("LC.nozzle2"),
         TEXT("CY.nozzle"),TEXT("SM.nozzle1"),TEXT("SM.nozzle2"),TEXT("SM.nozzle3"),
         TEXT("SM.nozzle4"),TEXT("SM.nozzle5")})if(!Sockets.Contains(Socket))return false;
+    for(int I=0;I<16;++I) {
+        const FVector* Tip=Sockets.Find(FString::Printf(TEXT("SM.jet%d"),I+1));
+        if(!Tip)return false;
+        Plume->ServiceJets[I]=*Tip;
+    }
     for(int I=0;I<12;++I) {
         const FVector* Outlet=Sockets.Find(FString::Printf(TEXT("HS.%d.eject%d"),I/6+1,I%6));
         const FVector* End=Sockets.Find(FString::Printf(TEXT("HS.%d.stream%d"),I/6+1,I%6));
@@ -141,6 +147,21 @@ void ASitaraMode::UpdatePlume(const FVector& Eye,const FVector& Pad,const FQuat&
     }
     const auto& Parts=State->GetArrayField(TEXT("parts"));
     for(int I=0;I<5;++I) P[SI_FX_FLOW+I]=Parts[I]->AsObject()->GetNumberField(TEXT("flow"));
+    // Crew capsule jets draw from a different tank after separation.
+    FMemory::Memzero(P+SI_FX_RCS_TORQUE,sizeof(double)*(SI_FX_INPUT-SI_FX_RCS_TORQUE));
+    if(Parts[4]->AsObject()->GetBoolField(TEXT("attached"))) {
+        const auto Steering=State->GetObjectField(TEXT("steering"));
+        const double Active=Steering->GetNumberField(TEXT("jets"));
+        if(Active>0.) {
+            const auto& Torque=Steering->GetArrayField(TEXT("torque"));
+            for(int I=0;I<3;++I)P[SI_FX_RCS_TORQUE+I]=Torque[I]->AsNumber();
+            P[SI_FX_RCS_COUNT]=Active;
+            P[SI_FX_RCS_FLOW]=Steering->GetNumberField(TEXT("flow"));
+            const FTransform& Service=Meshes[TEXT("SM")]->GetComponentTransform();
+            for(int I=0;I<16;++I)
+                Put(SI_FX_RCS_EXIT+3*I,(Service.TransformPosition(Plume->ServiceJets[I])-Eye)*.01);
+        }
+    }
     for (int I=0;I<2;++I) {
         const auto& Part=Parts[I]->AsObject();
         const FTransform& Body=Meshes[Owners[I]]->GetComponentTransform();
@@ -223,9 +244,9 @@ void ASitaraMode::UpdatePlume(const FVector& Eye,const FVector& Pad,const FQuat&
         ExhaustLight->SetWorldLocation(Source+FVector(0,-130,-103));
         ExhaustLight->SetIntensity(float(Intensity));
     }
-    if(bLaunchProof || bTrackProof || bEscapeProof) UE_LOG(LogTemp,Display,TEXT("SITARA effects=%lld cards=%d bins=%d,%d,%d,%d,%d,%d,%d light=%.4f"),
+    if(bLaunchProof || bTrackProof || bEscapeProof) UE_LOG(LogTemp,Display,TEXT("SITARA effects=%lld cards=%d bins=%d,%d,%d,%d,%d,%d,%d light=%.4f attitude=%d"),
         static_cast<long long>(si_tick(Session)),N,si_plume_count(FX,0),si_plume_count(FX,1),si_plume_count(FX,2),
-        si_plume_count(FX,3),si_plume_count(FX,4),si_plume_count(FX,5),si_plume_count(FX,6),Intensity);
+        si_plume_count(FX,3),si_plume_count(FX,4),si_plume_count(FX,5),si_plume_count(FX,6),Intensity,si_plume_count(FX,SI_RCS));
 }
 
 void ASitaraMode::LaunchProof()

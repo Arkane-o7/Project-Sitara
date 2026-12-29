@@ -24,9 +24,14 @@ enum { SI_FX_RIGHT=0, SI_FX_UP=3, SI_FX_PAD=6, SI_FX_AXIS=9, SI_FX_WIND=12,
        SI_FX_SAMPLES=247, SI_FX_PATH=248, SI_FX_STEP=15,
        // As in si_listen_from. Negative when dry, zero on preloaded starts.
        SI_FX_VENT_AGE=SI_FX_PATH+83*SI_FX_STEP, SI_FX_VENT_TRAIL,
-       SI_FX_INPUT=SI_FX_VENT_TRAIL+SI_VENT_WORDS,
+       // Service attitude jets only. Body torque in N m, nozzle count,
+       // combined pulse flow (included in SM flow) and sixteen ENU exits.
+       // Zero the count, flow and torque after service module separation.
+       SI_FX_RCS_TORQUE=SI_FX_VENT_TRAIL+SI_VENT_WORDS,
+       SI_FX_RCS_COUNT=SI_FX_RCS_TORQUE+3, SI_FX_RCS_FLOW, SI_FX_RCS_EXIT,
+       SI_FX_INPUT=SI_FX_RCS_EXIT+16*3,
        SI_FX_STRIDE=9, SI_FX_LIMIT=1280 };
-enum { SI_MIST, SI_WATER, SI_STEAM, SI_EXHAUST, SI_BURN, SI_HALO, SI_EJECTION, SI_CHANNELS };
+enum { SI_MIST, SI_WATER, SI_STEAM, SI_EXHAUST, SI_BURN, SI_HALO, SI_EJECTION, SI_RCS, SI_CHANNELS };
 typedef struct si_plume si_plume;
 // Relative indirect exposure for near-ground nautical twilight.
 SI_EXPORT double si_twilight(double solar_sine);

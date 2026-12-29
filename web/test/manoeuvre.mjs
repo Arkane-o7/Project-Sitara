@@ -54,6 +54,10 @@ try{
       const s=await frame()
       const data=await page.evaluate(()=>JSON.parse(window.render_game_to_text()))
       const p=data.map?.manoeuvre
+      if(data.mode==='chase'){
+        assert.equal(data.plume.counts[4],s.firing&16?(data.backend==='WebGPU'?150:100):0,name)
+        assert.equal(data.plume.attitude,10*s.steering.jets,name)
+      }
       console.log(tag,name,s.tick,s.rate,s.steering.mode,p?.gate,p?.seconds,s.manoeuvre?.reason)
       rows.push({name,s,preview:p})
       await writeFile(out+'/'+tag+'.json',JSON.stringify(rows))
@@ -115,7 +119,7 @@ try{
       assert.ok(await node('arcRetro').isVisible())
       assert.equal(await node('arcRetro').getAttribute('aria-pressed'),'true')
       assert.ok(opposite.p.perigee<p.perigee)
-      const back=['small','gpu','side'].includes(tag)
+      const back=process.env.RETRO==='1'||['small','gpu','side'].includes(tag)
       if(!back)await tap('arcPro')
       await (touch?tap('arcExecute'):key('Enter'))
       const turning=await shot('aim')

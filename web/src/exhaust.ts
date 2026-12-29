@@ -39,8 +39,8 @@ export async function exhaust(model:Assembly,low:boolean,air:T.Texture) {
     new T.TextureLoader().loadAsync('/T_Mist.png'),
     new T.TextureLoader().loadAsync('/T_Ripples.png')
   ])
-  const ventAge=248+83*15
-  if(typeof lib._si_plume_sun!=='function'||lib._si_entry_light_stride?.()!==10||lib._si_plume_input_size?.()!==ventAge+1+ventWords||
+  const ventAge=248+83*15,rcs=ventAge+1+ventWords
+  if(typeof lib._si_plume_sun!=='function'||lib._si_entry_light_stride?.()!==10||lib._si_plume_input_size?.()!==rcs+5+16*3||
      typeof lib._si_listen_history!=='function'||typeof lib._si_listen_room!=='function'||typeof lib._si_ear_vent!=='function')
     throw Error('Rebuild the effects module and refresh the web data before launch.')
   const handle=lib._si_plume_new()
@@ -135,7 +135,8 @@ export async function exhaust(model:Assembly,low:boolean,air:T.Texture) {
     const part=model.parts.get(name)!
     for(let i=0;i<n;i++)jets.push(part.sockets[n===1?'nozzle':'nozzle'+(i+1)])
   }
-  if(jets.some(p=>!p))throw Error('Missing jet outlets in vehicle assembly')
+  const serviceJets=Array.from({length:16},(_,i)=>model.parts.get('SM')!.sockets['jet'+(i+1)])
+  if(serviceJets.some(p=>!p)||jets.some(p=>!p))throw Error('Missing jet outlets in vehicle assembly')
   const lights=Array.from({length:4},()=>{
     const flash=new T.PointLight(0xffffff,0,6.2,2)
     flash.color.setRGB(1,.391,.097)
@@ -228,6 +229,15 @@ export async function exhaust(model:Assembly,low:boolean,air:T.Texture) {
     for(let i=0;i<fixed.length;i++)enu(15+3*i,tmp.copy(fixed[i]).applyQuaternion(frame.rail).add(frame.ground).sub(eye))
     for(let i=0;i<jets.length;i++)enu(36+3*i,frame.shipPoint(jets[i]).sub(eye))
     for(let i=0;i<5;i++)buf[input+66+i]=f.parts[i].flow
+    // The service tank flow includes steering. Pass only the attached
+    // system's actual pulse, clearing the outlets on coast or separation.
+    buf.fill(0,input+rcs,input+rcs+5+16*3)
+    if(f.parts[4].attached&&f.steering.jets){
+      buf.set(f.steering.torque,input+rcs)
+      buf[input+rcs+3]=f.steering.jets
+      buf[input+rcs+4]=f.steering.flow
+      for(let j=0;j<serviceJets.length;j++)enu(rcs+5+3*j,frame.shipPoint(serviceJets[j]).sub(eye))
+    }
     for(let j=0;j<ejectors.length;j++){
       const {exit,direction,body,i,k}=ejectors[j],part=f.parts[i]
       const at=71+j*7
@@ -328,7 +338,7 @@ export async function exhaust(model:Assembly,low:boolean,air:T.Texture) {
     }
   }
   function report(){
-    return {bank:bank.filter(l=>l.visible).map(l=>l.intensity),wake:wake.report(),counts:Array.from({length:7},(_,i)=>lib._si_plume_count(handle,i)),lamp:total,deck:light.intensity,ducts:ducts.map(l=>l.intensity),active,lit}
+    return {bank:bank.filter(l=>l.visible).map(l=>l.intensity),wake:wake.report(),counts:Array.from({length:7},(_,i)=>lib._si_plume_count(handle,i)),attitude:lib._si_plume_count(handle,7),lamp:total,deck:light.intensity,ducts:ducts.map(l=>l.intensity),active,lit}
   }
   function sunBeam(radius:number,altitude:number,sine:number,distanceAU:number,beam:T.Color){
     const at=lib._si_plume_sun(handle,radius,altitude,sine,distanceAU)>>3

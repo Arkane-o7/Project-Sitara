@@ -12,7 +12,7 @@
 
 [Play Web-22 Flight](http://127.0.0.1:4339/flight.html) · [Package details](documentation/browser-week.md#web-22-flight). The verified local ZIP is in .local/crew-loop/artifacts/package. Restart from main with `python3 .local/crew-loop/artifacts/verify/launch22-01/Sitara-Web-22-Flight/serve_web.py --no-open --port 4339`. Preserve this extraction.
 
-**Next action.** Inspect the five service plumes in launch25-02-manoeuvre/gpu-exterior.png. Review actual SMPS and independent vacuum imagery before revising the shared effect and link steering flashes to the recorded control pulses. Preserve the same tick and camera for comparison. Then put the pilot's return and entry control in reach during flight. Keep the crew changes, Dawn fallback and [pilot59's UE comparison](documentation/piloting.md#service-burn-checks). Check quiet hours in both checkouts and forecast from main. Web-25 left about 99.78 GB counted including Unreal and Movies and 75 GB free on disk. The UE editor build exceeds the budget.
+**Next action.** After the [new service effect](documentation/service-light.md), sync both effects files in main from a clean main build and check the 1579-double contract. Next make the existing return desk's real bank command available while flying, with commanded and actual roll, heat, load and landing consequences. Check both quiet holds. Forecast from main including Unreal and Movies. At 99.83 GB plus about 34 MB of service10 captures the budget blocks the UE editor build. Protect the 4c7c3b5 Mac fallback, every served site, current captures and other worktrees. Inspect obsolete crew native builds and reproducible automated test archives before further large work.
 
 ## Earlier optional camera checkpoints
 

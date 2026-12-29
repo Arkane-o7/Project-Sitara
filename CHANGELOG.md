@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Service exhaust](documentation/service-light.md) follows the five inner rims. Attitude pulses appear at paired outlets and use a separate share of service flow. The live and replay geometry uses the same tick and camera inputs.
+
 - [Web-25 Orbit](documentation/web-25-orbit.md) brings Nav, steering in space and orbit changes into the local offline game with a new flight guide.
 
 - **V** opens [Orbit burn](documentation/piloting.md#change-your-orbit) after qualification. Compare altitude curves, aim, fire, watch the engines from outside and check the actual result. Map photo mode can now switch cameras and restore the selected path.

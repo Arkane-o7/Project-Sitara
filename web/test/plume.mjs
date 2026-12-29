@@ -35,6 +35,7 @@ try {
       assert.equal(f.mode,modes[i])
       assert.equal(f.state.tick,String(tick))
       rows[tick]=f.plume
+      assert.equal(f.plume.attitude,0,'Unexpected steering jets before orbital control')
       if(tick<1200)assert(rows[tick].counts[0]>0&&!rows[tick].lamp)
       if(tick>=1200&&tick<1300)assert(rows[tick].lamp>0&&rows[tick].counts[4]>0)
       if(tick>=1223&&tick<1360)assert(rows[tick].counts[1]>0)

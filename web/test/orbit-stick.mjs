@@ -85,7 +85,25 @@ try{
       const release=k=>cdp?cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]}):page.keyboard.up(k)
       await press('w')
       assert.deepEqual((await frame()).steering.stick,[1,0,0])
-      await frame(4000)
+      // Resolve pulses on the simulation clock, even when the renderer
+      // would normally skip intermediate ticks during fast play.
+      let elapsed=0,lit=false,dark=false
+      while(elapsed<4000&&!(lit&&dark)){
+        const f=await frame(50)
+        elapsed+=50
+        const fx=await page.evaluate(()=>JSON.parse(window.render_game_to_text()).plume)
+        assert.equal(fx.attitude,10*f.steering.jets,'Two layers at each of five pulse stations')
+        assert.equal(fx.counts[4],0,'Steering uses no main engine flame')
+        assert.equal(f.steering.jets>0,f.steering.flow>0)
+        assert.equal(f.parts[4].flow,f.steering.flow)
+        if(!lit&&f.steering.jets){
+          lit=true
+          const pulse=await shot('pulse')
+          assert.deepEqual(pulse,f)
+        }else if(lit&&!f.steering.jets)dark=true
+      }
+      assert.ok(lit&&dark,'Expected both steering impulse and unlit coast')
+      await frame(4000-elapsed)
       const moving=await shot('moving')
       assert.ok(Math.abs(angle(moving.steering.target,start.q)-6)<.0001)
       assert.ok(angle(moving.q,start.q)>2&&angle(moving.q,start.q)<5)

@@ -18,7 +18,8 @@ int main() {
     CHECK(beam[0]<1. && beam[0]>beam[1] && beam[1]>beam[2] && beam[2]>0.);
     beam=si_plume_sun(f,6378136.6,400000.,.6,1.);
     CHECK(beam[0]==1. && beam[1]==1. && beam[2]==1.);
-    CHECK(si_plume_input_size()==SI_FX_VENT_AGE+1+SI_VENT_WORDS);
+    CHECK(SI_FX_RCS_TORQUE==SI_FX_VENT_AGE+1+SI_VENT_WORDS);
+    CHECK(si_plume_input_size()==SI_FX_RCS_TORQUE+53);
     auto* s=si_plume_input(f);
     s[0]=1;s[5]=1;s[11]=-1;
     s[7]=90; s[8]=-5;
@@ -180,9 +181,19 @@ int main() {
     for(int low:{0,1}){
         s[SI_FX_PAD+2]=-400000;
         const auto overhead=sample(62000*.05,3040,16,low,0);
-        // The last pair at u=.929 is below the .001 opacity threshold.
-        // At u=.818 the soft side card has .00079 High and .00125 Low.
-        const int cards=5*(low?16:15);
+        // Broadside view. Near the exit plane the luminous core must fit
+        // inside the .171 m bell plus 24 mm for immediate expansion.
+        int lips=0;
+        for(size_t k=0;k<overhead.size();k+=4*SI_FX_STRIDE){
+            const auto* v=overhead.data()+k;
+            const double d=-.5*(v[2]+v[2+2*SI_FX_STRIDE]);
+            if(d>.05)continue;
+            ++lips;
+            CHECK(std::abs(v[0]-v[SI_FX_STRIDE])<=.390);
+        }
+        CHECK(lips>=5);
+        // Two soft layers per sample, with extra sampling on High.
+        const int cards=5*2*(low?10:15);
         CHECK(count(SI_BURN)==cards && !count(SI_EXHAUST));
         s[SI_FX_PAD+2]=12800000;
         CHECK(sample(62000*.05,3040,16,low,0)==overhead);
@@ -191,6 +202,59 @@ int main() {
         s[SI_FX_FLOW+4]=0;
         CHECK(sample(62000*.05,3040,16,low,0).empty());
         s[SI_FX_FLOW+4]=.68;
+    }
+    // Spread the four test banks out along X, locally facing +X. Each has
+    // tangential +/-Y and axial +/-Z tips. Isolate the two systems in the
+    // output by position even when their cards interleave in depth order.
+    for(int i=0;i<16;++i) {
+        auto* tip=s+SI_FX_RCS_EXIT+i*3;
+        tip[0]=10.+5.*(i/4);
+        tip[1]=i%4==0?.238:i%4==1?-.238:0.;
+        tip[2]=i%4==2?.238:i%4==3?-.238:0.;
+    }
+    for(int low:{0,1}){
+        const auto mains=sample(3100,3040,16,low,0.);
+        for(int x:{-1,0,1})for(int y:{-1,0,1})for(int z:{-1,0,1}){
+            const int jets=2*(x*x+y*y+z*z);
+            const double flow=100.*jets/(285.*9.80665);
+            s[SI_FX_RCS_TORQUE]=200*x;
+            s[SI_FX_RCS_TORQUE+1]=200*y;
+            s[SI_FX_RCS_TORQUE+2]=310*z;
+            s[SI_FX_RCS_COUNT]=jets;
+            s[SI_FX_RCS_FLOW]=flow;
+            s[SI_FX_FLOW+4]=flow;
+            const auto pulse=sample(3100,3040,0,low,0.);
+            CHECK(count(SI_RCS)==10*jets && !count(SI_BURN));
+            CHECK(pulse==sample(3100,3040,0,low,0.) && !si_plume_changed(f));
+            // Each layer must leave the selected tip, never its opposite.
+            int layers[4][4]{};
+            for(size_t k=0;k<pulse.size();k+=4*SI_FX_STRIDE){
+                const auto* v=pulse.data()+k;
+                const auto centre=[&](int i){return .5*(v[i]+v[i+2*SI_FX_STRIDE]);};
+                const int bank=int((centre(0)-10.)/5.+.5);
+                CHECK(bank>=0 && bank<4 && centre(0)>10.+bank*5.);
+                const int bell=std::abs(centre(1))>.2?(centre(1)>0?0:1):(centre(2)>0?2:3);
+                ++layers[bank][bell];
+            }
+            for(int bank=0;bank<4;++bank){
+                const int vertical=(bank%2?y:x)*(bank>=2?-1:1);
+                CHECK(layers[bank][2]==10*(vertical<0));
+                CHECK(layers[bank][3]==10*(vertical>0));
+                CHECK(layers[bank][0]==10*(bank%2==0 && z<0));
+                CHECK(layers[bank][1]==10*(bank%2==0 && z>0));
+            }
+            s[SI_FX_FLOW+4]+=.68;
+            const auto both=sample(3100,3040,16,low,0.);
+            std::vector<float> mainOnly,jetsOnly;
+            for(size_t k=0;k<both.size();k+=4*SI_FX_STRIDE){
+                auto& out=both[k]<7?mainOnly:jetsOnly;
+                out.insert(out.end(),both.data()+k,both.data()+k+4*SI_FX_STRIDE);
+            }
+            CHECK(mainOnly==mains && jetsOnly==pulse);
+        }
+        std::fill(s+SI_FX_RCS_TORQUE,s+SI_FX_RCS_EXIT,0.);
+        s[SI_FX_FLOW+4]=.68;
+        CHECK(sample(3100,3040,0,low,0.).empty());
     }
     CHECK(si_plume_render(f,0,0,std::numeric_limits<double>::quiet_NaN(),0,0,0)<0);
     si_plume_free(f);

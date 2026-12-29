@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 UTC · M1, M2 and M6 · Visible service pulses
+
+Web-25's [remote tag and commit](documentation/web-25-orbit.md) verified. In development [service01 through service10](documentation/service-light.md) corrected the wide main plume and visualized the signed steering pulses. Native, packet, browser, Low and High outlet, timing, plume, insertion and booster checks passed. UE adapter syntax passed. The running UE picture remains open. See [sources and estimates](research/service-light.md). Next sync the effect and extend piloting into entry.
+
 ## 2026-12-29 UTC · M1–M6 · Web-25 Orbit
 
 [Play the checked extraction](http://127.0.0.1:4360/flight.html). [Rebuild, launch and capture review](documentation/web-25-orbit.md) covers arc29 and launch25-01 through launch25-04. Main 638217e matched the crew pilot. A new offline package passed startup, steering, manual insertion and orbit change on both renderers. Both recordings sought and played to the end. Two drops on the first High playback and a 112 ms capture gap remain documented. Next compare the engine visuals against independent evidence. No native integration or low-end hardware claim.

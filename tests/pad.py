@@ -12,6 +12,29 @@ def close(label, measured, nominal, tolerance=1e-4):
 
 def joints(path,groups,model):
     ship=read(path.with_name(path.name.replace("pad","vehicle")))
+    # Verify optical attachments against the actual open rims, including
+    # the two centreline directions inferred from every RCS bank.
+    ports=model["SM"]["sockets"]
+    def rim(part,tip,axis,radius,count):
+        pts={p for p in ship["SM",part] if abs(math.dist(p,tip)-radius)<1e-5
+             and abs(sum((a-b)*c for a,b,c in zip(p,tip,axis)))<1e-5}
+        assert len(pts)==count,(tip,radius,len(pts))
+        centre=tuple(sum(v)/count for v in zip(*pts))
+        close("bell centre",math.dist(centre,tip),0,1e-5)
+    low="-low" in path.name
+    for i in range(1,6):
+        rim("engine",ports[f"nozzle{i}"],(0,0,-1),.171*.925,12 if low else 28)
+    for group,face in enumerate((1,2,4,5)):
+        angle=face*math.pi/3
+        x,y=math.cos(angle),math.sin(angle)
+        ends=[ports[f"jet{4*group+i+1}"] for i in range(4)]
+        for j,(dx,dy,dz) in enumerate(((-y,x,0),(y,-x,0),(0,0,1),(0,0,-1))):
+            direction=(.083*x+.118*dx,.083*y+.118*dy,.118*dz)
+            axis=tuple(v/math.hypot(*direction) for v in direction)
+            rim("jets",ends[j],axis,.060*.925,8 if low else 14)
+            offset=[(a-b)/2 for a,b in zip(ends[j],ends[j^1])]
+            close("pulse axis",math.dist(offset,(.238*dx,.238*dy,.238*dz)),0,1e-5)
+    print(path.name,"5 service and 16 attitude bell rims and centre lines")
     sockets=[("UMB","LC","lower"),("UMB","LC","upper"),("UMB","CY","cryo"),
              ("T0","HS.1","west"),("T0","HS.2","east")]
     maximum=0.

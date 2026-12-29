@@ -4,6 +4,8 @@
 
 **Local browser game** · The game source is 638217e9ca31891865930ec7b06084393c5dc937. The package guide adds the Nav, steering and orbit controls. No build is published. The 42,554,184 byte archive on this Mac is `.local/crew-loop/artifacts/package/Sitara-Web-25-Orbit.zip` with SHA-256 `de615f7c8565caee0f7843c3b0c6e21247a5892b338146bebdac8587f39e3601`. Extract it fully and run `python3 serve_web.py` inside. Add `--low` for WebGL 2 Low. Restart the verified extraction from main with `python3 .local/crew-loop/artifacts/verify/launch25-01/Sitara-Web-25-Orbit/serve_web.py --no-open --port 4360`. Saves are separate per port.
 
+Verified [playable-m1-web-25-orbit](https://github.com/Arkane-o7/Project-Sitara/tree/playable-m1-web-25-orbit), annotated object 2283a08d2eb2d3bb1e9c32f35518f84bddf5fb60, peeled to f81250bcb2e53cc8416ce003a1bebf4f2f6af296 on main including the new guide. The later [service effect](service-light.md) is in development.
+
 ## Try a change of orbit
 
 1. Choose **Fly HLVM3** or press **F** to steer through the ascent. **8** opens Nav. **V** takes over staging, **Enter** releases a spent stage when ready. During Transfer, use **V** for a [manual insertion](piloting.md#time-the-service-burn).
