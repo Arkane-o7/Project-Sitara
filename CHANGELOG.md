@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- See the heat shield, parachutes and flotation bags by moonlight. The Moon follows the rehearsal clock. Chase adjusts to the entry glow and the sea reflects the moving sky.
+
 - The live video recorder flags missing tracks and timing gaps in supported WebM captures. A saved flight waits for the first scene before resuming the clock.
 
 - Read your actual landing error, contact speed and peak entry load at splashdown. Rewind to the start of entry, fly a different approach and restore your original flight. The log keeps the first contact as the capsule drifts. Entering replay saves a running clip.

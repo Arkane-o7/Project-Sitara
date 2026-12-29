@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu'
 import {waterLight} from './water-light'
+import type {MoonLight} from './moon'
 import type {WorkBeam} from './boat-light'
 import {impactFan} from './impact'
 import {Fn,If,abs,attribute,dot,exp,float,length,max,min,mix,normalize,pow,reflect,sin,
@@ -28,6 +29,7 @@ function lighting(field:T.Texture) {
   field.flipY=false
   const [eye,sun,first,last,breaker,hullAt,craft,boatAxis,sill,bay]=Array.from({length:10},()=>uniform(new T.Vector3()))
   const lamp=waterLight()
+  const moon=uniform(new T.Vector3(0,0,1)),moonKey=uniform(0)
   const floats=Array.from({length:6},()=>uniform(new T.Vector4()))
   const impact=uniform(new T.Vector3())
   const seaOffset=uniform(new T.Vector2())
@@ -102,20 +104,27 @@ function lighting(field:T.Texture) {
     const fresnel=pow(facing.oneMinus(),5).mul(.9791).add(.0209)
     const day=smoothstep(-.155,.18,sun.z)
     const direct=smoothstep(-.025,.085,sun.z)
-    const horizon=mix(vec3(.008,.016,.039),vec3(.46,.653,.77),day)
-    const dome=mix(vec3(.002,.0055,.016),vec3(.048,.205,.448),day)
+    // A single slope distribution serves sunlight and moon glint. Use
+    // the same local ENU vector as the hull, including lunar parallax.
+    const source=mix(sun,moon,step(.00005,moonKey))
+    const lunar=moonKey.mul(shelter.oneMinus())
+    const moonBeam=vec3(.66,.806,1).mul(lunar)
+    const horizon=mix(vec3(.008,.016,.039),vec3(.46,.653,.77),day).add(moonBeam.mul(.087))
+    const dome=mix(vec3(.002,.0055,.016),vec3(.048,.205,.448),day).add(moonBeam.mul(.032))
     const beam=mix(vec3(1,.41,.14),vec3(1,.96,.85),smoothstep(-.02,.28,sun.z))
     const sky=mix(horizon,dome,pow(ray.z.clamp(0,1),.56)).toVar()
     sky.addAssign(beam.mul(direct.mul(.32)).mul(pow(dot(ray,sun).clamp(0,1),12)))
     const water=mix(vec3(.0019,.0056,.012),vec3(.0035,.048,.077),day)
       .mul(dot(normal,sun).clamp(0,1).mul(.6).add(.74).add(waves.z.mul(.24)))
-    const half=normalize(sun.add(v).add(vec3(0,0,.00001)))
+      .add(moonBeam.mul(vec3(.006,.022,.033)).mul(dot(normal,moon).clamp(0,1)))
+    const half=normalize(source.add(v).add(vec3(0,0,.00001)))
     const cos2=max(.0001,pow(dot(normal,half).clamp(0,1),2))
     const variance=smoothstep(30,450,range).mul(.008).add(.0016).add(strength.mul(strength).mul(.0026))
     const distribution=exp(cos2.sub(1).div(variance.mul(cos2))).div(variance.mul(Math.PI).mul(cos2).mul(cos2))
     const spec=pow(dot(half,v).clamp(0,1).oneMinus(),5).mul(.9791).add(.0209)
-    const glint=min(20,spec.mul(distribution).div(max(.2,facing.mul(4)))).mul(direct)
-    const surface=mix(water,sky,fresnel).add(beam.mul(glint.mul(3.25))).toVar()
+    const glint=min(20,spec.mul(distribution).div(max(.2,facing.mul(4))))
+    const directBeam=beam.mul(direct.mul(3.25)).add(moonBeam)
+    const surface=mix(water,sky,fresnel).add(directBeam.mul(glint)).toVar()
     const broken=gust.mul(.71).add(smoothstep(.15,.42,slick.z.add(drift.z.mul(.47))).mul(.25))
     surface.mulAssign(broken.mul(open).mul(day).add(1))
     // Intersect the reflected ray with an approximate ceiling. Only
@@ -128,16 +137,17 @@ function lighting(field:T.Texture) {
     const caustic=vec3(.009,.061,.059).mul(suds.mul(.44).add(1))
     surface.assign(mix(surface,mix(caustic,gallery,fresnel),shelter.mul(.93)))
     const from=cm.sub(vec3(0,0,.14))
-    const shadowRay=from.add(sun.mul(max(0,dot(from,sun).negate())))
+    const shadowRay=from.add(source.mul(max(0,dot(from,source).negate())))
     const shadow=smoothstep(1.28,abs(cm.z).mul(.012).add(1.95),length(shadowRay)).oneMinus()
-    surface.mulAssign(shadow.mul(direct).mul(.67).oneMinus())
+    surface.mulAssign(shadow.mul(max(direct,lunar).min(1)).mul(.67).oneMinus())
     const hit=max(0,dot(from,ray).negate())
     const mirrored=from.add(ray.mul(hit))
     const extent=mirrored.z.negate().clamp(-.7,.7).mul(.19).add(1.48)
     const hull=smoothstep(extent.sub(.23),extent.add(.1),length(mirrored)).oneMinus().mul(step(.005,hit))
     // Change the reflected environment, retaining transmission through
     // the water. Occlude the reflected sky under the hull and each bag.
-    const shell=mix(vec3(.013,.022,.034),vec3(.51,.53,.51),day.mul(smoothstep(-.74,.36,mirrored.z)))
+    const rim=smoothstep(-.74,.36,mirrored.z)
+    const shell=mix(vec3(.013,.022,.034),vec3(.51,.53,.51),day.mul(rim)).add(moonBeam.mul(.12).mul(rim))
     surface.addAssign(shell.sub(sky).mul(hull).mul(fresnel).mul(.91))
     If(d.lessThan(45).and(ray.z.greaterThan(.02)).and(abs(cm.z).lessThan(4)),()=>{
       const orange=float(0).toVar()
@@ -148,7 +158,7 @@ function lighting(field:T.Texture) {
         const cover=smoothstep(-.055,.09,miss).oneMinus().mul(step(.02,ball.w)).mul(step(.02,along))
         orange.assign(max(orange,cover))
       }
-      const nylon=mix(vec3(.032,.009,.004),vec3(.94,.125,.014),day)
+      const nylon=mix(vec3(.032,.009,.004),vec3(.94,.125,.014),day).add(vec3(.22,.034,.006).mul(lunar))
       surface.addAssign(nylon.sub(sky).mul(fresnel).mul(orange).mul(hull.oneMinus()))
     })
     const wet=smoothstep(1,1.67,abs(cm.z)).oneMinus().mul(step(0,breaker.y))
@@ -167,6 +177,7 @@ function lighting(field:T.Texture) {
       .mul(disturbance.mul(2.9).clamp(0,1))
     const illumination=day.mul(shadow.mul(.59).oneMinus()).mul(shelter.mul(.62).oneMinus())
     const white=mix(vec3(.026,.036,.052),vec3(.74,.84,.86),illumination)
+      .add(moonBeam.mul(.34).mul(shadow.mul(.56).oneMinus()))
       .mul(bubbles.mul(.59).add(holes.mul(.13)).add(.91))
     // Wavelets break on the steep parts of the solved ocean. The
     // sheltered well, calm-water setting and distant mip remain quiet.
@@ -180,11 +191,11 @@ function lighting(field:T.Texture) {
     const mist=mix(horizon.add(horizonGlow),water.mul(1.8),smoothstep(.008,.215,v.z))
     return max(vec3(0),mix(surface,mist,exp(range.mul(-.000136)).oneMinus()))
   })()
-  return {material,lamp,floats,impact,seaOffset,inputs:[eye,sun,first,last,breaker,hullAt,craft,boatAxis,sill,bay]}
+  return {material,lamp,floats,impact,seaOffset,moon,moonKey,inputs:[eye,sun,first,last,breaker,hullAt,craft,boatAxis,sill,bay]}
 }
 
 export function ocean(lib:OceanLibrary,field:T.Texture,low:boolean) {
-  const {material,lamp,inputs,floats,impact,seaOffset}=lighting(field)
+  const {material,lamp,inputs,floats,impact,seaOffset,moon,moonKey}=lighting(field)
   const fan=impactFan(low)
   const point=new T.Vector3()
   const geo=new T.BufferGeometry()
@@ -196,7 +207,7 @@ export function ocean(lib:OceanLibrary,field:T.Texture,low:boolean) {
   const dynamic=(size:number)=>new T.BufferAttribute(new Float32Array(size*3),3).setUsage(T.DynamicDrawUsage)
   const axes=new T.Matrix4(),east=new T.Vector3(),north=new T.Vector3(),up=new T.Vector3()
   const report=()=>({visible:mesh.visible,origin,vertices,revision,spray:fan.mesh.count,shift:mesh.position.toArray(),craft:inputs[6].value.toArray()})
-  function update(frame:Frame,c:T.Camera,follow=false,light?:WorkBeam) {
+  function update(frame:Frame,c:T.Camera,follow=false,light?:WorkBeam,lunar?:MoonLight) {
     const {s}=frame
     fan.update(frame,c)
     const {water,strike,swell,solved}=s.sea
@@ -233,6 +244,11 @@ export function ocean(lib:OceanLibrary,field:T.Texture,low:boolean) {
     up.set(params[p+6],params[p+8],-params[p+7])
     mesh.quaternion.setFromRotationMatrix(axes.makeBasis(east,up,north.negate()))
     lamp.update(light,east,north,up)
+    moonKey.value=lunar?.key??0
+    if(lunar){
+      const dir=lunar.direction
+      moon.value.set(dir.dot(east),-dir.dot(north),dir.dot(up))
+    }
     mesh.position.set(params[p+24],params[p+26],-params[p+25])
     for(let i=0;i<inputs.length;i++)inputs[i].value.fromArray(params,p+9+3*i+(i>=5?3:0))
     // Measure from the rotating sea datum. A moving lens or a switch

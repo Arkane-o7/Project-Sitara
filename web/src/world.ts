@@ -8,6 +8,7 @@ import {armLight} from './arm-light'
 import {bounce} from './bounce'
 import {cloudSampler,discLight} from './earthshine'
 import {hullLight} from './hull-light'
+import {moonLight} from './moon'
 import * as T from 'three/webgpu'
 import {fog,positionView,renderGroup,uniform} from 'three/tsl'
 import {transferRig} from './transport'
@@ -59,6 +60,8 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
   far.add(sky.dome)
   const horizonLight=new T.Vector3(),crossSky=new T.Vector3()
   const ambient=new T.HemisphereLight(0xbcd9ff,0x7a675c,1.5)
+  const moon=moonLight()
+  const lunarFill=new T.Color(),lunarBounce=new T.Color()
   const skyKey=new T.DirectionalLight(0xc0dfff,0)
   near.add(skyKey,skyKey.target)
   const sun=new T.DirectionalLight(0xffebd8,2)
@@ -292,6 +295,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     ambient.groundColor.set(0x7a675c)
     ambient.intensity=.28+air*(.69+daylight*.83)+groundLight*.4+.64*dusk
     const cloud=f.storm?.overcast??0
+    moon.update(frame,map.position,sunElevation,height,cloud)
     const beta=f.storm?(cameras.mode==='remote'?f.storm.lensExtinction:f.storm.extinction):0
     rain.value=beta
     ambient.intensity*=1-.57*cloud
@@ -363,8 +367,11 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     // when the new light has barely reached the vehicle. Skip the shadow
     // passes for dark lamps while retaining their shader bindings.
     const sunlight=beam.r>1e-5
-    sun.visible=climb||sunlight
-    sun.shadow.autoUpdate=sunlight
+    // The same directional shadow map can serve the lunar source when
+    // direct sunlight has faded. Keep the flight's solar vector untouched.
+    const moonKey=exterior&&!sunlight?moon.key:0
+    sun.visible=climb||sunlight||moonKey>0
+    sun.shadow.autoUpdate=sunlight||moonKey>0
     // Low-angle diffuse sky on the curved airframe before direct sunrise.
     // The source tracks the solar azimuth, independently of camera orbit.
     skyKey.target.position.copy(sun.target.position)
@@ -375,10 +382,18 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     skyKey.visible=climb||skyKey.intensity>0&&!cabinView
     sun.intensity=sunlight?3.45*Math.exp(-3.2*cloud):0
     sun.color.set(0xfff4e4).lerp(new T.Color(0xffb470),air*(1-daylight)).multiply(beam)
+    if(moonKey>0){
+      sun.position.copy(sun.target.position).addScaledVector(moon.direction,90)
+      sun.color.set(0xd6e5ff)
+      sun.intensity=moonKey
+    }
     flood.position.set(-52,47,47).applyQuaternion(frame.rail).add(pad)
     flood.target.position.copy(pad).y+=24
     const table=f.yard?.live?effects.bay.padFill(pad.length()):T.MathUtils.smoothstep(mobileRange,205,350)
-    flood.intensity=(2.6-daylight*1.55)*groundLight*table
+    // A remote splashdown used to inherit the launch floodlight's
+    // ambient reduction even though its 125 m spot could not reach it.
+    const padInfluence=1-T.MathUtils.smoothstep(padDistance,2200,3600)
+    flood.intensity=(2.6-daylight*1.55)*groundLight*table*padInfluence
     if(entry||cabinView){
       flood.intensity*=.23*(1-inside)
       ambient.intensity=T.MathUtils.lerp(ambient.intensity*.73,.38,inside)
@@ -395,7 +410,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
       padKey.position.set(-40,35,40).applyQuaternion(frame.rail).add(pad)
       padKey.target.position.copy(flood.target.position)
       padKey.intensity=4200*flood.intensity
-      ambient.intensity*=1-.59*groundLight*(1-daylight)
+      ambient.intensity*=1-.59*groundLight*(1-daylight)*padInfluence
     }
     flood.visible=!padKey.visible&&flood.intensity>0
     if(near.environment){
@@ -416,6 +431,17 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
       ambient.groundColor.multiplyScalar(ambient.intensity).lerp(nadir,a)
       ambient.intensity=1
     }
+    if(moonKey>0){
+      // Above the atmosphere preserve the dark side and give the
+      // Earth-facing panels a very weak cool bounce. At sea the sky
+      // hemisphere follows local vertical, even far from the launch pad.
+      const thin=T.MathUtils.smoothstep(f.altitude,26000,85000)
+      ambient.position.lerp(subjectUp,Math.min(1,moonKey*3)).normalize()
+      ambient.color.add(lunarFill.setRGB(.14,.19,.27).multiplyScalar(thin*moonKey))
+      ambient.groundColor.add(lunarBounce.setRGB(.11,.16,.24).multiplyScalar(thin*moonKey))
+      const seaAir=1-T.MathUtils.smoothstep(f.altitude,400,2600)
+      ambient.intensity*=1-.29*seaAir*Math.min(1,2.4*moonKey)
+    }
     if(closed&&!covered&&indirect&&f.altitude>14000)
       reflected=discLight(f,coverage,earth.drift.value.x,earth.drift.value.y)
     model.cabin.windows.update(frame,closed,reflected,daylight,air,cloud)
@@ -432,9 +458,9 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     model.apron.illuminate(effects.ducts,frame.ground,frame.rail)
     effects.entry.update(frame,camera)
     effects.fabric.update(frame,camera,canvas.height)
-    effects.water.update(frame,camera,shotAt?.subject==='boat',model.rescue.search.beam)
+    effects.water.update(frame,camera,shotAt?.subject==='boat',model.rescue.search.beam,moon)
     earth.sun.value.copy(localSun)
-    sky.move(map,height,frame)
+    sky.move(map,height,frame,moon)
     const drawScene=()=>{
       renderer.render(far,map)
       renderer.clear(false,true,false)
@@ -450,7 +476,10 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     // Derive the response from this snapshot so a seek repeats the exposure.
     const duskRide=cameras.mode==='chase'&&f.phase==='ascent'&&exterior&&!distantSite
       ?T.MathUtils.smoothstep(f.altitude,30000,50000)*(1-T.MathUtils.smoothstep(beam.g,0,.89)):0
-    exposure=cameras.composition?renderer.toneMappingExposure:fixed?1:directed?1.055:adapted*(1+1.85*duskRide)
+    const darkRide=cameras.mode==='chase'&&!distantSite&&f.home.entry!==null
+      ?moonKey*(1-T.MathUtils.smoothstep(f.entry.heatWm2,2000,55000))*
+        (.35+1.62*T.MathUtils.smoothstep(f.altitude,7000,85000)):0
+    exposure=cameras.composition?renderer.toneMappingExposure:fixed?1:directed?1.055:adapted*(1+1.85*duskRide+.9*darkRide)
     film=directed&&!!contact&&bloom
     if(contact){
       if(film)renderer.getDrawingBufferSize(contact.optics.size.value)
@@ -547,7 +576,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     lighting:()=>({...model?.arm.report(),...model?.apron.report(),bloom:film,exposure,reflected,beam:beam.toArray(),
       jetLens:film?contact?.optics.report()??0:0,bay:bay?.report(),
       fixtures:lamps.map(l=>[...l.position.toArray(),l.visible?l.intensity:0,l.distance,l.color.getHex()]),
-      hemisphere:ambient.intensity,sky:near.environmentIntensity,flood:flood.intensity}),
+      moon:moon.report(),hemisphere:ambient.intensity,sky:near.environmentIntensity,flood:flood.intensity}),
     lightingCache:()=>filmLights?.report(),
     entryLight:()=>model?.effects.entry.report(),
     sea:()=>model?.effects.water.report(),fabric:()=>model?.effects.fabric.report(),wings:()=>model?.wings.report(cameras.camera),grids:()=>model?.grids.report(cameras.camera),plume:()=>model?.effects.report(),blueprint:()=>model!.blueprint,cabin:()=>model?.cabin.report()}

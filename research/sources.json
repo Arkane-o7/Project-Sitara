@@ -2754,6 +2754,51 @@
     "reviewed": "2026-12-29"
   },
   {
+    "id": "P60",
+    "publisher": "NASA JPL Solar System Dynamics",
+    "title": "Horizons manual and Moon observer tables, DE441",
+    "url": "https://ssd.jpl.nasa.gov/horizons/manual.html",
+    "supports": "Lunar radius, apparent geocentric RA, declination, range, illuminated fraction and airless azimuth and elevation. Queries and checks in research/moon.md.",
+    "limit": "The 2026 dates are the fictional rehearsal clock. Only the initial position and a short finite difference initialize the lunar lighting model. No vehicle ephemeris.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "P61",
+    "publisher": "NASA Technical Reports Server",
+    "title": "PLANECHG, lunar coordinates after The Astronomical Almanac (1984) p. D46, PDF p. 90",
+    "url": "https://ntrs.nasa.gov/api/citations/19890004071/downloads/19890004071.pdf#page=90",
+    "supports": "Low-order geocentric ecliptic longitude, latitude and horizontal parallax series.",
+    "limit": "Approximation for dates beyond the integrated window. Its errors can exceed the Moon's apparent radius.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "P62",
+    "publisher": "K. Krisciunas and B. E. Schaefer, Publications of the Astronomical Society of the Pacific",
+    "title": "A Model of the Brightness of Moonlight, 1991",
+    "url": "https://articles.adsabs.harvard.edu/pdf/1991PASP..103.1033K#page=3",
+    "supports": "Visual magnitude change as a function of lunar phase angle in degrees.",
+    "limit": "Applied to relative brightness only. The sky, photographic adaptation and exposure response are artistic estimates.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "P63",
+    "publisher": "NASA Earth Observatory",
+    "title": "City Lights Glow Along Moonlit Waters",
+    "url": "https://science.nasa.gov/earth/earth-observatory/city-lights-glow-along-moonlit-waters/",
+    "supports": "Broken directional moonlight on open water can appear in a night view from space.",
+    "limit": "Qualitative comparison. Different sky, observation angle, water and camera response.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "P64",
+    "publisher": "U.S. Navy, Matthew Bookwalter via DVIDS",
+    "title": "USS Cole, 212050",
+    "url": "https://www.dvidshub.net/image/212050/uss-cole",
+    "supports": "Low viewpoint for a broken reflection and the relative brightness of water, cloud and sky at night.",
+    "limit": "Different location and artificial lighting. No pixels, silhouettes or textures reused.",
+    "reviewed": "2026-12-29"
+  },
+  {
     "id": "G120",
     "publisher": "Department of Space",
     "title": "Annual Report 2022–23, PDF pp. 82 and 86",

@@ -8,6 +8,7 @@
 #include "yard_views.hpp"
 #include "sitara/audio.h"
 #include "sitara/forecast.hpp"
+#include "sitara/lunar.hpp"
 #include "sitara/wings.hpp"
 #include "sitara/transfer.hpp"
 #include <charconv>
@@ -1393,6 +1394,8 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     j.put("origin",site.up*(data::radius+data::deck));
     const auto sun=solar(f.world());
     j.put("sun",sun.direction); j.put("sunAU",sun.distanceAU);
+    const auto moon=lunar(f.world());
+    j.put("moon",moon.centre); j.put("moonLit",moon.illuminated);
     const double cosine=b.s.r.unit().dot(sun.direction);
     j.put("sunlit",cosine>=0 || b.s.r.cross(sun.direction).length()>data::radius);
     j.put("cloudDeck",cloudDeck(f.world(),f.options.wind));

@@ -31,6 +31,8 @@ await check('Pilot',async()=>{
     const replies=commands.map(command=>JSON.parse(core.send(command)))
     const [cards,start,release,lift,hold,record]=replies
     requireThat(cards.state.model===model,'Scenario inputs differ from the prepared model')
+    requireThat(cards.state.moon?.length===3&&Math.abs(Math.hypot(...cards.state.moon)-363277157.39)<100&&
+      Math.abs(cards.state.moonLit-.8743577)<.001,'Rebuild pilot for lunar lighting geometry')
     requireThat(cards.starts.length===12 && cards.starts.filter(c=>c.ground).map(c=>c.id).join(',')==='9,10,11' &&
       cards.starts[11].id===12 && cards.starts[11].practice && !cards.starts[11].ground,
       'Expected nine flights including insertion practice and three ground starts')

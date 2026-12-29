@@ -124,3 +124,7 @@ Revisited the [July 2023 harbour approach](https://www.isro.gov.in/media_isro/im
 - The renderer uses relative brightness and an approximate warm-white tint for a nominal 5,000 K lamp. The transfer factor 0.016 is artistic. Actual boat motion, line of sight, Sun, swimmer and approach distance control the pose and output. Fade in over twelve pilot ticks following acquisition, reduce output between 45 and 70 m and extinguish after lost contact or in daylight. This does not contribute to sensing, time, flight mass or battery load. No steering rate, scattering volume or lens dirt is modelled.
 
 See [comparison and limitations](../documentation/m2-boat-view.md#night-recovery).
+
+## Night descent and flotation
+
+For the [lunar comparison](moon.md) the live bank command moved first contact to 15.961° N, 69.876° E. Checks use the actual vehicle and camera there. Compared the lit fabric and waterline to the [G1 flotation trial](https://www.isro.gov.in/Successful_Development_of_CMUS_Gaganyaan_G1_mission.html) and [well deck views](https://www.isro.gov.in/Indian_Navy_ISRO_WelldeckRecovery_Gaganyaan.html). The crown and orange bags now separate from the shell in night exposure. The published hardware, lighting and ballast conditions differ. Bag spacing, local skirt immersion, staining and the missing crew transfer fittings still need matched measurements. The low horizon uses an estimated marine layer. The stronger orange reflection from the bags breaks up with the numerical waves. No change to deployment, contact or buoyancy.

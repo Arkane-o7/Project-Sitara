@@ -3,6 +3,7 @@ import {Fn,If,Loop,abs,asin,atan,cameraPosition,cos,dFdx,dFdy,dot,exp,float,leng
   normalize,positionWorld,pow,select,smoothstep,sqrt,texture,uniform,vec2,vec3} from 'three/tsl'
 import {localStorm} from './storm'
 import type {Frame} from './coordinates'
+import type {MoonLight} from './moon'
 import type {earthLayers,peninsulaLayers} from './earth'
 
 type Scalar=T.Node<'float'>
@@ -31,6 +32,7 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
   const origin=uniform(new T.Vector3())
   const height=uniform(0),radius=uniform(6378.1366),level=uniform(0)
   const {sun,day,air,drift}=earth
+  const lunar=uniform(0),moon=uniform(new T.Vector3(0,1,0))
   const storm=localStorm(low,air)
   const steps=low?7:16
   const layer=uniform(6),samples=low?2:6
@@ -273,6 +275,17 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
     // Sky fill at dawn. Measure elevation from the curved horizon, so
     // climbing above the coast never leaves a horizontal band on the sea.
     const solar=dot(up,sun)
+    // Scattered moonlight near the curved horizon. Apply before the
+    // cloud layers so a dense bank still obscures the sky behind it.
+    If(lunar.greaterThan(0).and(height.lessThan(32)),()=>{
+      const edge=dot(ray,up).add(sqrt(c).div(height.add(radius))).abs()
+      const distance=select(ground,smoothstep(1,44,surface),float(1))
+      const haze=exp(edge.mul(-7))
+      const forward=pow(dot(ray,moon).max(0),12)
+      const veil=vec3(.016,.028,.062).add(vec3(.079,.107,.151).mul(haze))
+        .add(vec3(.13,.166,.21).mul(forward))
+      result.addAssign(veil.mul(lunar).mul(distance).mul(smoothstep(4,32,height).oneMinus()))
+    })
     const dawn=smoothstep(-.255,-.135,solar).mul(smoothstep(-.09,.015,solar).oneMinus())
       .mul(smoothstep(4,26,height).oneMinus())
     If(dawn.greaterThan(0),()=>{
@@ -377,19 +390,22 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
       const horizon=smoothstep(0,3.6,outer.div(radius.mul(2)))
       result.assign(mix(result,result.mul(transmission).add(cloud),horizon))
     })
-    // Sunlit marine boundary layer. March along the curved horizon in
+    // Marine boundary layer. March along the curved horizon in
     // kilometres. The observer's air mass and the low droplets travel
     // with the same simulated displacement as the higher cloud field.
     const slope=dot(ray,up)
-    If(height.lessThan(5).and(solar.greaterThan(-.035)).and(abs(slope).lessThan(.39)),()=>{
+    const atNight=lunar.greaterThan(0)
+    If(height.lessThan(5).and(solar.greaterThan(-.035).or(atNight)).and(abs(slope).lessThan(.39)),()=>{
       const atSea=texture(day,geographic(up)).level(float(0)).rgb.toVar()
       const ocean=smoothstep(.0005,.007,atSea.b.sub(atSea.r))
-      const amount=ocean.mul(smoothstep(-.035,.095,solar)).mul(smoothstep(2,5,height).oneMinus())
+      const amount=ocean.mul(max(smoothstep(-.035,.095,solar),lunar.mul(2).min(1)))
+        .mul(smoothstep(2,5,height).oneMinus())
       If(amount.greaterThan(.001),()=>{
         const elevation=slope.add(sqrt(c).div(height.add(radius)))
         const mist=exp(abs(elevation).mul(-39)).mul(smoothstep(1.2,12,stop))
-        const forward=mu.max(0).pow(5)
-        const veil=mix(vec3(.427,.56,.72),vec3(1.08,.86,.65),forward)
+        const forward=select(atNight,dot(ray,moon),mu).max(0).pow(5)
+        const veil=select(atNight,vec3(.071,.103,.177).mul(lunar),
+          mix(vec3(.427,.56,.72),vec3(1.08,.86,.65),forward))
         const incoming=mix(result,veil,mist.mul(.54)).toVar()
         const colour=vec3(0).toVar(),tau=float(1).toVar()
         const count=12
@@ -414,8 +430,10 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
               const puff=lowEdge.mul(smoothstep(-.09,.23,top.sub(z)))
                 .mul(smoothstep(.55,.86,broad)).mul(smoothstep(7,15,d).mul(smoothstep(29,42,d).oneMinus()))
               const rim=smoothstep(-.79,.06,z.sub(top)).mul(.65).add(fleck.mul(.35))
-              const lit=mix(vec3(.145,.215,.344),vec3(1.72,1.62,1.38),rim)
-                .add(vec3(.51,.46,.35).mul(forward))
+              const lit=select(atNight,
+                mix(vec3(.012,.033,.069),vec3(.22,.28,.39),rim).mul(lunar),
+                mix(vec3(.145,.215,.344),vec3(1.72,1.62,1.38),rim)
+                  .add(vec3(.51,.46,.35).mul(forward)))
               const airlight=mix(veil,lit,exp(d.mul(-.024)))
               const absorb=exp(step.mul(puff).mul(-.31)).oneMinus().toVar()
               colour.addAssign(airlight.mul(absorb).mul(tau))
@@ -433,7 +451,9 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
   material.colorNode=shade()
   const dome=new T.Mesh(new T.SphereGeometry(.6,24,12),material)
   dome.frustumCulled=false
-  const move=(camera:T.Camera,h:number,frame:Frame)=>{
+  const move=(camera:T.Camera,h:number,frame:Frame,source?:MoonLight)=>{
+    lunar.value=source?.key??0
+    if(source)moon.value.copy(source.direction)
     storm.move(frame)
     layer.value=frame.s.cloudDeck[2]*.001
     dome.position.copy(camera.position)

@@ -167,7 +167,7 @@ export interface Snapshot extends Rigid {
   access:{suited?:boolean;feet:V3;heading:number;direction:number;gate:number;zone:string
     door:number;sealed:boolean;inner:V3;outer:V3;travel:number;restraints:number;assist:number;manual:boolean}
   frame:'ECI-epoch';radius:number;rotation:number;site:Quat;railYaw:number;origin:V3
-  sun:V3;sunAU:number;sunlit:boolean
+  sun:V3;sunAU:number;sunlit:boolean;moon:V3;moonLit:number
   storm:{onset:string;east:number;north:number;distance:number;overcast:number;extinction:number;lensExtinction:number}|null
   cloudDeck:V3;padWind:V3;padSound:number;wind:V3;rho:number;pressure:number;temperature:number|null;sound:number|null
   windSetting:number;airSetting:number;soundCue:number;soundTime:number;soundPath:number[]

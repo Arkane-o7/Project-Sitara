@@ -1,4 +1,5 @@
 #include "sitara/mechanics.hpp"
+#include "sitara/lunar.hpp"
 #include <iostream>
 #include <cstdio>
 #include <cstdlib>
@@ -76,6 +77,47 @@ int main() {
             CHECK(el<0 && el> -12*rad);
             std::printf("Initial solar elevation %.3f deg\n",el/rad);
         }
+    }
+    // P60. Apparent equatorial of date at the geocentre, sampled
+    // independently of the three short-arc measurements at the epoch.
+    struct LunarRow { double time,ra,dec,lit,km; };
+    constexpr LunarRow checks[]{
+        {20100,142.697487256,14.830814827,.8555493,364384.50372},
+        {84900,152.788826523,10.287035271,.7889248,368330.63381},
+        {171300,165.451216967,3.966445218,.6898323,374184.20946},
+        {257700,177.508558732,-2.330865389,.5848724,380258.09163},
+        {344100,189.282339986,-8.332982083,.4795242,386124.63651}
+    };
+    const double meridian=(18.697375+24.065709824279*((1798331100.-946728000.)/86400.))*tau/24.;
+    for(const auto& expected:checks) {
+        const auto m=lunar(expected.time);
+        const auto direction=geographic(expected.dec*rad,expected.ra*rad-meridian).up;
+        const double angle=std::acos(direction.dot(m.centre.unit()))/rad;
+        std::printf("Lunar residual %.5f deg, %.2f km, %.4f percentage points\n",angle,
+            m.centre.length()/1000.-expected.km,100*(m.illuminated-expected.lit));
+        CHECK(angle<.03);
+        CHECK(std::abs(m.centre.length()/1000.-expected.km)<100.);
+        CHECK(std::abs(m.illuminated-expected.lit)<.001);
+    }
+    // Topocentric airless observer at the recovery target, 23:20 UTC.
+    const auto sea=geographic(14.5*rad,72.*rad+spin.z*255300.);
+    const auto sight=lunar(255300.).centre-sea.up*data::radius;
+    const double azimuth=std::atan2(sight.dot(sea.east),sight.dot(sea.north))/rad;
+    const double elevation=std::asin(sight.unit().dot(sea.up))/rad;
+    std::printf("Moon at sea %.5f azimuth %.5f elevation\n",azimuth,elevation);
+    CHECK(std::abs(azimuth-133.779041013)<.06);
+    CHECK(std::abs(elevation-66.097830185)<.03);
+    CHECK(std::abs(sight.length()/1000.-374249.40214)<70.);
+    // Cross the fixed integration boundaries and both ends of the
+    // fallback blend in either direction. Repeat out of order.
+    for (double t:{-86400.,0.,21600.,86400.*31.,86400.*32.,86400.*65.}) {
+        const auto now=lunar(t);
+        const auto after=lunar(t+.05);
+        const auto before=lunar(t-.05);
+        CHECK(now.centre.length()>340e6 && now.centre.length()<414e6);
+        CHECK(now.illuminated>=0. && now.illuminated<=1.);
+        CHECK((after.centre-before.centre).length()<140.);
+        CHECK((now.centre-lunar(t).centre).length()==0.);
     }
     const auto air = atmosphere(0);
     CHECK(std::abs(air.rho-1.225) < 0.001 && std::abs(air.sound-340.29) < 0.1);
