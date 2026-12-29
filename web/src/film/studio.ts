@@ -1,5 +1,5 @@
 import './studio.css'
-import {low,selector as $} from '../platform'
+import {low,options,selector as $} from '../platform'
 import {openWorld} from '../world'
 import type {Pilot,Snapshot} from '../pilot'
 import {exportPanel} from './output/panel'
@@ -9,6 +9,7 @@ import {available,compose,contextMount,crewShot,fly,preset,selectCamera,wrap} fr
 import {rail} from './rail'
 import {rehearsal,reopen,type Take} from './replay'
 import {label} from '../telemetry'
+import {scenes as catalog} from './scenes'
 import {picker,type Draft} from './picker'
 import {variants} from './branch-panel'
 import {shots} from './shots'
@@ -31,7 +32,16 @@ const download=(blob:Blob,name:string)=>{
 export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
   const loading=$('#loading')
   loading.textContent='Preparing the launch recording…'
-  const [world,first]=await Promise.all([openWorld(canvas),rehearsal(pilot)])
+  // Resolve trusted scene IDs only. A link never selects a local save or
+  // plays automatically. Long exercises keep a cancellable launch fallback.
+  const scene=catalog.find(([id])=>id===options.get('film'))
+  const seconds=Number(options.get('preroll'))
+  const steps=Math.round(seconds*tickHz)
+  const lead=scene&&Number.isSafeInteger(steps)&&steps>0?steps:0
+  const short=scene?.[0]==='launch'||scene?.[0]==='stage'
+  const [world,first]=await Promise.all([
+    openWorld(canvas),rehearsal(pilot,scene?.[0]==='stage'?scene:undefined,short?lead:0)
+  ])
   await world.enter()
   const root=screen(canvas)
   const optics=opticalPass(world.renderer,world.cameras.camera,low)
@@ -537,4 +547,5 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
   addEventListener('pagehide',e=>{pause();if(!e.persisted){replay.close();audio.close()}})
   document.title='Sitara · Director'
   loading.hidden=true
+  if(scene&&!short)await open({scene,lead})
 }

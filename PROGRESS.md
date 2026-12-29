@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Link to a movie scene before its cue
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. After the verified main sync at 209ba51, compared the two web-data directories and confirmed identical inputs. The new scene and preroll parameters passed six links on each renderer in film196-link including the native command comparison. The package instructions include the turnback. The long mission links are not all timed. [Verification](documentation/director.md#open-an-event-with-preroll).
+
 ## 2026-12-29 · M4 and M6 · Direct the launch campaign from the first lift
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Added 17 event-led operations and 51 editable survey views in Director. Both renderers checked 110 poses at 51 distinct ticks against the independent full native command series, including camera reload, cancellation and crew handoff. Fixed a missing southern canopy, dark terrain, clipped pedestal and a new telescope occlusion. Check film172–film194 in artifacts/verify. The six-second sound and video comparisons passed. Tested TypeScript, the kit, terrain and storage thresholds. Shared inactive identical archive files after full verification, see STORAGE.md. Mac and weak-PC image checks remain open. [Verification](documentation/director.md#ground-to-flight).

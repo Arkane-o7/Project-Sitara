@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Open a fresh paused take at a recorded event with a selectable preroll. Long exercises can still be cancelled. [Review](documentation/director.md#open-an-event-with-preroll).
+
 - Film assembly, rollout, propellant servicing, boarding and ignition in one editable rehearsal. The southern rail now has measured vegetation coverage and the range camera retains its sightline. [Review](documentation/director.md#ground-to-flight).
 
 - Web-17 Shutter adds a local launch film build with integrated exposure sampling and independent radio levels. [Review](documentation/director.md#web-17-shutter).

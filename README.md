@@ -5,9 +5,9 @@ Direct a fictional Gaganyaan rehearsal from the launch pad at Sriharikota to orb
 
 ## Play the browser build
 
-[**Direct assembly and rollout**](http://127.0.0.1:4185/flight.html?film=launch) · [Low preview](http://127.0.0.1:4185/flight.html?film=launch&quality=low&backend=gl) · [Recording and lenses](documentation/director.md#ground-to-flight)
+[**Direct the turnback**](http://127.0.0.1:4185/flight.html?film=junction&preroll=3) · [Low preview](http://127.0.0.1:4185/flight.html?film=junction&preroll=3&quality=low&backend=gl) · [Recording and lenses](documentation/director.md#ground-to-flight)
 
-In the development build choose **Scenes → At the junction**, enter tick **114899** and press **Space**. Preview **Ground · Reverse** at **Approach to the pad** for the view over the deck. Choose **Scenes → Suit room** or **Ignition** to jump ahead on that recording. Ground timings and the pier are estimates. Restart from the main checkout with `cd .local/crew-loop/web && npm run dev -- --port 4185`. Save before page reloads. Web-17 below remains the previous extracted build.
+Press **Space** to play the last three seconds before the turnback and cut to the elevated camera. Preview **Ground · Reverse** at **Approach to the pad** for the view over the deck. Choose **Scenes → Suit room** or **Ignition** to jump ahead on that recording. Ground timings and the pier are estimates. Restart from the main checkout with `cd .local/crew-loop/web && npm run dev -- --port 4185`. Save before page reloads. Web-17 below remains the previous extracted build.
 
 [**Direct Web-17 Shutter**](http://127.0.0.1:4334/flight.html?film=launch) · [Use WebGL 2 Low](http://127.0.0.1:4334/flight.html?film=launch&quality=low&backend=gl) · [Export checks](documentation/director.md#web-17-shutter)
 

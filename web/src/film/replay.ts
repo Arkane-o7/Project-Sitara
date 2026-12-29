@@ -6,7 +6,7 @@ import {campaign,survey} from './ground'
 import {missionProject,fromGround,fromDeparture,type Scene} from './scenes'
 import {createProject,sourceOf,type Project} from './project'
 
-export async function rehearsal(pilot:Pilot){
+export async function rehearsal(pilot:Pilot,stage?:Scene,lead=0){
   await pilot.run('read')
   await pilot.act('board')
   await pilot.act('ready')
@@ -15,7 +15,10 @@ export async function rehearsal(pilot:Pilot){
   const {state,save}=await pilot.run('save')
   const ignition=pilot.events.find(e=>e.kind==='ignition')
   if(!ignition||!save)throw Error('The rehearsal did not reach ignition.')
-  const project=createProject(sourceOf(state,save),Number(ignition.tick))
+  const source=sourceOf(state,save)
+  const project=stage?missionProject(source,pilot.events,stage):createProject(source,Number(ignition.tick))
+  if(stage)project.name='Gaganyaan · Ascent'
+  project.tick=Math.max(0,project.tick-lead)
   return replay(pilot,project)
 }
 
@@ -32,7 +35,7 @@ async function replay(pilot:Pilot,project:Project,events=pilot.events.slice()){
 
 // A scratch worker owns the entire load. An invalid file, a cancellation or
 // a model mismatch can never alter the active replay or a stored command log.
-export type Take={project:Project}|{record:string}|{scene:Scene}|{fork:Fork}
+export type Take={project:Project}|{record:string}|{scene:Scene;lead?:number}|{fork:Fork}
 export async function reopen(take:Take,progress:Progress){
   const pilot=new Pilot()
   let installed=false
@@ -57,6 +60,7 @@ export async function reopen(take:Take,progress:Progress){
     if(!ground)return
     if(ground.length&&!progress({source:0,tick:actual.end,target:actual.end,ready:true}))return
     let selected=project??missionProject(actual,events,'scene' in take?take.scene:undefined,ground)
+    if('scene' in take&&take.lead)selected.tick=Math.max(0,selected.tick-take.lead)
     if(fork){
       if(!await simulateVariant(pilot,fork,progress))return
       const result=await pilot.run('save')

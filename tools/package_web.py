@@ -61,6 +61,16 @@ Radio blackout, Splashdown or Crew recovered to film later phases.
 The simulator prepares the selected flight before switching. Cancel
 keeps the current take.
 
+For the ground campaign, open
+http://127.0.0.1:4179/flight.html?film=junction&preroll=3
+Press Space to play across the turnback. Choose Ground · Detail to see
+the wheel assemblies or Ground · Reverse to look back down the line.
+Use Scenes to jump from the first lift to the crew and ignition on this
+recording. Ground operations use estimated times and a virtual camera.
+To check a cut, export 114899 to 115019 at 24 fps with a 180 degree
+shutter and the active camera microphone. The junction has outdoor
+ambience. Machinery sounds are not yet simulated.
+
 For a six-second cut, open Scenes and choose Ready to leave in the separate
 Crew departure exercise. Select Export and choose WebM, ticks 2100 to 2220,
 960 x 540 and 24 fps. Watch the seat profile cut to the full room and the van.
