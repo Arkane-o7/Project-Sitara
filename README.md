@@ -5,6 +5,8 @@ An independent, single-player spaceflight simulator of India's Gaganyaan program
 
 ## Play the browser build
 
+Open [Web-10b-Sky](http://127.0.0.1:4320/flight.html), [Crew walk](http://127.0.0.1:4320/flight.html?walk=1) or [Low graphics](http://127.0.0.1:4320/flight.html?quality=low&backend=gl). From the project root with the local ZIP extracted under artifacts/package, run `python3 artifacts/package/Sitara-Web-10b-Sky/serve_web.py --no-open --port 4320`. The sky build includes the lighting changes below and adds [coastal night lights and cloud depth](documentation/visual-overhaul.md#coastal-ascent). Choose **Begin mission**, board and confirm, then press **P** in pilot view for the automatic cameras. **U** hides the display. Watch the coast at T+50 s and the booster at T+136 s. Saves are separate on each port.
+
 Try [Web-10b-Light](http://127.0.0.1:4319/flight.html), [Crew walk](http://127.0.0.1:4319/flight.html?walk=1) or [Low graphics](http://127.0.0.1:4319/flight.html?quality=low&backend=gl). From the project root with the local package installed, use `python3 artifacts/package/Sitara-Web-10b-Light/serve_web.py --no-open --port 4319`. Choose **Begin mission** and press **P** in pilot view for the cinematic camera. **U** hides the instruments. The lighting package uses Web-10b flight data. It has a separate save location from 4198.
 
 For the [visual overhaul](documentation/visual-overhaul.md), run `npm --prefix web run build` after web data preparation, then `npm --prefix web run preview -- --port 4318`. Open [Crew walk](http://127.0.0.1:4318/flight.html?walk=1), choose **Begin mission**, and follow the walkway to the lift. Compare **O** at the cover with the seated view. This preview uses its own browser saves.

@@ -2,6 +2,14 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · Q06 · Playable Web-10b-Sky
+
+At runtime commit 21110ba, `python3 tools/package_web.py Sitara-Web-10b-Sky` produced a 37,647,965 byte ZIP. Moved it to the main artifacts/package directory and ran `unzip -qn artifacts/package/Sitara-Web-10b-Sky.zip -d artifacts/package/`, `python3 artifacts/package/Sitara-Web-10b-Sky/serve_web.py --verify-only` and the [4320 command](README.md#play-the-browser-build). Verified 55 files. In .local/surface-light/web, set BASE=http://127.0.0.1:4320 and INDEX=../../../artifacts/package/Sitara-Web-10b-Sky/build-info.json. Ran `for test in package sky-crossing optical crew-finish flight; do ART=../artifacts/sky-zip-$test node test/$test.mjs || exit 1; done`. Both backends passed offline startup, lab return, boarding, sky and camera checks, and recovered crew views. Desktop High, Low and emulated touch each reached tick 178142. Evidence local under artifacts/sky-zip-*. The original Web-10b and Light builds remain intact.
+
+Local 900 × 1600 gameplay capture via `node artifacts/ascent-local.mjs` on the surface branch using the extracted WebGPU build. FFmpeg encoded 320 native simulation frames at 20 Hz. ffprobe confirmed 16 s. Checked full decode and artifacts/clip-check.jpg. See Movies/Sitara/2026-12-29-Surface-and-Light for the silent clip, three stills, capture notes and credits. No media uploaded. Retired the 96,192,560-byte duplicate Sky staging folder after full directory comparison with the tested extraction. Counted 92.51 GB including UE and social library, 51.04 GB free. No active engine build here.
+
+The package uses the Web-10b mission core. The newer preparation route in feature/pad-readiness is independent. This branch has no new desktop materials or hardware benchmark. Continue the [visual review](documentation/visual-overhaul.md), in particular the engine and pressure suit comparisons, after branch integration.
+
 ## 2026-12-29 · Q05 · Through the cloud layer
 
 Ran `npm --prefix web run build`, then with BASE=http://127.0.0.1:4318 in web ran `node test/sky-crossing.mjs`, `node test/survey.mjs`, `node test/track.mjs`, `node test/storm.mjs` and `PASSES=1 SAMPLES=180 node test/atmosphere-cost.mjs`. ART folders in .local/surface-light/artifacts are sky-final, trim/reg-survey, trim/reg-track, trim/storm and trim/atmosphere-cost. Twelve fixed flight samples agreed on both backends. First sky-volume pass overexposed the sunlit clouds at tick 30000, with 13.8% and 17.5% of channels ≥245. After the correction, 1.25% High and 1.70% Low. The operating storm and held clocks passed. At 1280 × 720, warm mean 60 fps and worst p95 17.2 ms GPU and 17.4 ms GL across the three short tracks on this Mac. No stalls over 100 ms. Full-duration, hardware GPU timing and slower-machine checks remain open.

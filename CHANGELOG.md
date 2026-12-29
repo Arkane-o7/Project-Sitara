@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 29 December 2026 · Web-10b-Sky combines the lighting work with coastal lights and cloud depth. [Play locally](README.md#play-the-browser-build).
+
 - Browser clouds now have depth on ascent. The same wind field moves the cloud layer and its ground shadow. [Checks and limits](documentation/visual-overhaul.md#crossing-the-cloud-deck)
 
 - Added [regional city lighting](documentation/visual-overhaul.md#coastal-ascent) during browser ascent on both graphics presets.
