@@ -15,7 +15,7 @@ import recovery_scene as run
 root=Path(__file__).resolve().parents[1]
 pilot=Path(sys.argv[1]) if len(sys.argv)>1 else root/'build/native/pilot'
 out=Path(sys.argv[2]) if len(sys.argv)>2 else root/'build/assets'
-rig={i:[f'REC.{part}{i}' for part in ('Suit','Thigh','Boot','Knee','Head','ForeL','ForeR','UpperL','UpperR')] for i in (1,2,3)}
+rig={i:[f'REC.{part}{i}' for part in ('Suit','ThighL','ThighR','BootL','BootR','KneeL','KneeR','Head','ForeL','ForeR','UpperL','UpperR')] for i in (1,2,3)}
 parts={part for seat in rig.values() for part in seat}
 # The GLB reader includes the root translation. Live actor transforms
 # replace that translation with an ECI joint centre on both clients.

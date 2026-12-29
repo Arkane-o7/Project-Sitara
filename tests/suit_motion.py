@@ -47,14 +47,14 @@ def exercise(pilot):
                 assert math.dist(run.relative(upper['r'],torso),(a*.201,.409,.034))<1.e-5
                 assert angle(local(upper,torso))<.001
                 assert math.dist(run.relative(part('Fore'+side)['r'],upper),(a*.020,-.259,.017))<1.e-5
-            cap=part('Knee')
-            assert cap['r']==part('Boot')['r']
-            # The cloth follows the bisector of the shin and thigh.
-            upper=local(cap,part('Thigh'))
-            lower=local(part('Boot'),cap)
-            assert angle(upper,lower)<.001
+                cap=part('Knee'+side)
+                assert cap['r']==part('Boot'+side)['r']
+                # The cloth follows the bisector of the shin and thigh.
+                upper=local(cap,part('Thigh'+side))
+                lower=local(part('Boot'+side),cap)
+                assert angle(upper,lower)<.001
             if int(state['tick'])%25==0:
-                positions.append([state['tick'],i,torso,part('Head'),part('ForeL'),part('ForeR'),cap])
+                positions.append([state['tick'],i,torso,part('Head'),part('ForeL'),part('ForeR'),part('KneeL'),part('KneeR')])
     assert state['phase']=='recovered'
     for key,value in peak.items():
         assert 6.<value<45.,(key,value)

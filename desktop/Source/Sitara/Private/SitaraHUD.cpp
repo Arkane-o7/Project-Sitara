@@ -65,6 +65,7 @@ void ASitaraHUD::DrawHUD()
     if (Data && Mode->Globe && !Mode->Study) {DrawMap(*Mode);return;}
     if (!Mode->Study && Mode->AtYard()) {DrawYard(*Mode);return;}
     if (Data && Mode->AtDesk()) {DrawDesk(*Mode);return;}
+    if (Mode->Preparing()) {DrawPreparation(*Mode);return;}
     if (Data && !Mode->Study && Mode->InField()) {DrawField(*Mode);return;}
     if (!Mode->Study && !Mode->bShowRig && Data) {
         const bool Muted=Mode->bMuted || Mode->Levels[0]==0.;
@@ -390,6 +391,7 @@ void ASitaraHUD::DrawHUD()
         Next=Hold?TEXT("N  Pad escape     H  Resume countdown"):TEXT("N  Pad escape     H  Hold count");
     else if (Phase==TEXT("ESCAPE") || Phase==TEXT("REORIENT")) Next=TEXT("N  Escape instruments     F6  Report");
     else if (Phase!=TEXT("ORBIT") && Data->HasTypedField<EJson::Object>(TEXT("returnDesk"))) Next=TEXT("N  Return and recovery     F6  Report");
+    else if (Mode->CanPrepare()) Next=TEXT("A  Suit up     Enter  Board     V  Walk     F  First Pad     E  Engineer     K  Control");
     else if (!Data->GetBoolField(TEXT("boarded"))) Next=TEXT("V  Crew walk     Enter  Board     F  First Pad     E  Engineer     K  Mission control");
     else if (!Data->GetBoolField(TEXT("checked"))) Next=TEXT("X  Cockpit     Enter  Acknowledge readiness     K  Mission control");
     else if (Phase==TEXT("COUNTDOWN")) Next=Hold?TEXT("H  Release hold"):TEXT("H  Hold countdown");

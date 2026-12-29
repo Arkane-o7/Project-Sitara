@@ -12,7 +12,7 @@ for quality in ('','-low'):
     for i in range(1,4):
         x=(i-2)*2.40
         key='Rig'+str(i)
-        assert parts['REC.'+key]['sockets']['hip']==[x,-.118,.486]
+        assert parts['REC.'+key]['sockets']['hip']==[x,-.118,.524]
         for side in ['L','R']:
             assert 'REC.Upper'+side+str(i) in parts
         stand=limits(key,'stand')
@@ -20,6 +20,10 @@ for quality in ('','-low'):
         assert .70<stand[0][1]-stand[0][0]<.90,stand
         assert 1.14<stand[1][1]-stand[1][0]<1.44,stand
         assert limits(key,'shell')[2][0]>.138
+        assert ('REC.'+key,'restraint') in data,'Missing physical knee straps'
+        web=limits(key,'restraint')
+        assert .97<web[2][1]<1.03 and web[2][0]<.4,web
+        assert .66<web[0][1]-web[0][0]<.73,web
         pointer=limits('Dial'+str(i),'needle')
         assert pointer[2][1]-pointer[2][0]>.062
         assert 'REC.Liner'+str(i) in parts

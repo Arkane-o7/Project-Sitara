@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M3 and M6 · Combined Director and Arm candidate
+
+Merged f632563 with ffa17f6 in the arm checkout. Preserved both projects' notes and the original extracts. Checked the Director pilot, wasm, assets and web-data with `python3 tools/web_inputs.py`. All 41 prepared inputs passed. `python3 tools/package_web.py Sitara-Web-12-Arm` produced 39,488,614 bytes. Verified the ZIP against the build and the launcher's checks on all 57 files from a fresh extraction in main. The large chunk warning remains. The two matched arm regressions passed at 4328 in artifacts/f-arm-light. Cold start to the walking controls was 9,595 ms High and 4,080 ms Low including the launch commands. The first observer is on Apple silicon. No physical phone or entry PC result.
+
+`python3 tests/abort.py --pilot build/native/pilot --compare ../../artifacts/package/Sitara-Web-12-Arm/site/pilot.mjs --output artifacts/ref` matched the 119 events and four saved recoveries. `python3 tests/yard_scene.py build/native/pilot --output artifacts/yard.json --assets build/assets` and the ground-motion test passed 44 states and 2,904 poses per tier. See artifacts/abort.log and yard.log. Continue the browser suites and retest Unreal with the merged pilot.
+
 ## 2026-12-29 · M3 · Pad, deflection and the coastal pass
 
 At 4327, TypeScript and `ART=../artifacts/site5 node test/site-light.mjs` passed 29 matched views per backend including manual takeover at the starboard window. See [paired survey](documentation/arm-light.md#from-the-pad-to-the-first-pass), artifacts/fades, wet1 and site5. The first test exposed a clearance error from using centre-of-mass altitude. Fixed against the actual deck. Focus the flight canvas before keyboard pan.
@@ -15,6 +21,18 @@ The [local light review](documentation/arm-light.md) on 4327 passed `cd web && .
 ## 2026-12-29 · Access arm preview
 
 Ground e05bca8 on 4325 passed the original surfaces review and remains the packaged fallback. From .local/launch-light, python3 tools/web_inputs.py passed. The new test/arm-light.mjs initially timed out because the route did not exist. On 4326 it reached tick 709 on the 37.53 m arm and verified the return to sealed instruments at 966 in both tiers. Artifacts in arm-ground, arm1 and arm-skill. Inspected all crossing angles. Crossing switches abruptly from exterior to cabin fill. A local lighting comparison is next. No UE verification for this checkpoint.
+
+## 2026-12-29 · M4 and M6 · Web-12-Director
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Built the player path at ignition and the separate keyed take. Fixed stale haze on static trusses, checked identical PNGs, two staging seeks, module and save identity, bad recording rejection and seven widths. Validated the local archive in film15, repeated the player tests and verified the normal flight and replay after a competing load timed out. See film02 through film16 under artifacts/verify. Multiple cameras and export remain open. [Verification](documentation/director.md#web-12-director).
+
+## 2026-12-29 · M3 and M6 · Ground continuity
+
+Q02, Q06, Q11, Q15, Q33 and Q38. Integrated e05bca8 into the crew and director worktree. TypeScript and 38 matched views passed. Inspected the launch and wake after the merge. The public entry test still stops at the missing Direct a film link. [Verification](documentation/director.md#ground-in-the-crew-checkout).
+
+## 2026-12-29 · M3 and M6 · Launch comparison before editing
+
+Q02, Q06, Q10–15, Q17, Q24, Q33, Q35 and Q38. Integrated Dawn and the owner revision 93bc4ac with the fitted crew. Verified the merged brief and TypeScript. Checked six launch times on each backend and the revised crew across all 45 recovery views at each UE quality. The editor, cut tests and export still need implementation. [Evidence and limitations](documentation/director.md#launch-continuity).
 
 ## 2026-12-29 · M3 · Web-11b-Ground from the extracted ZIP
 
@@ -45,6 +63,14 @@ Recorded the 4323 extraction with node test/ascent-reel.mjs, then --movie. Inspe
 ## 2026-12-29 · M3 · Camera, plume and light review
 
 In .local/launch-light on d0a105c, cloned the 41 checked Web-11b inputs, built the matching Release pilot with CMake and passed python3 tools/web_inputs.py. Used npm --prefix web run dev -- --port 4321 with muted Chrome. [Launch review](documentation/visual-overhaul.md#launch-light-and-framing) gives the comparison, commands and scope. Web-11b on 4202 failed the new portrait check. The replacement passed on WebGPU High and WebGL 2 Low. The optical, sky-crossing and plume checks passed both tiers, with 12 coastal and cloud views and 20 plume samples per tier. The separate game client used installed Chrome because the cached headless shell was absent. Under artifacts see before, after, compare.jpg, sweep3.jpg, final-optical, crossing, jet-test, skill and check-after. The muted 320-frame render passed ffprobe and a contact sheet inspection. The overlay is hidden. No native rendering or physical budget PC tested here. Check the package next.
+
+## 2026-12-29 · M3 · Separate leg joints and fitted webbing
+
+Q02–06, Q15–20, Q22–24, Q28, Q33–41. Compared G135 and G144–146 to the original pose. Split the same suit into separate leg chains for fitting, van and ship. Rebuilt the foot supports, fitted the webbing to the knee surfaces and corrected sleeve and hose collisions. The fixed-crop boot top moved from 147 to 116 px on High against a 103 px photographic pick. Both exports passed 192 mesh samples. Both editor tiers passed 1,644 transforms each. Verified 100 native tests, native and WASM action histories, all six ship extraction orders, 88 browser preparation states, live timings and recovery on four layouts. The new editor ship poses and physical Windows are still pending. Local proof groups pose10–31 and storage groups house18–21 [Verification](documentation/m3-prep.md#individual-legs-and-fitted-webbing).
+
+## 2026-12-29 · M3 · Suit room to the lift in Unreal
+
+Q02–06, Q09, Q15–20, Q22–24, Q28 and Q33–41. Implemented the crew and preparation orders, live control handoff, clear moving visors, cabin and vehicle lighting, four indoor and six road views, gauge, stair, skip and guided deck arrival. The first paired exposure test failed. Isolating the fitting room cut the worst indoor brightness difference from 135.43 to 5.58 of 255. High and Low repeated 45 checks each, with 1,320 rendered transforms per run. The 132-shot ground routes passed independently before the visibility optimization. All 100 native tests passed. Check artifacts/verify/prepue01* through prepue14* in the test worktree. The editor is playable, separate from the older packaged executable. Standalone platforms, new ship rerun, posture and actual exit motion remain open. [Verification](documentation/m3-prep.md#unreal-preparation-route).
 
 ## 2026-12-29 · M3 · Web-11b from two extractions
 

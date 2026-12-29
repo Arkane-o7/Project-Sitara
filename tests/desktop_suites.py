@@ -3,14 +3,17 @@ from argparse import Namespace
 from itertools import combinations
 from pathlib import Path
 import sys
+import hashlib
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
-from desktop import capture_bytes, recording_suite, room_cache_ready, proof_path
+from desktop import capture_bytes, recording_suite, room_cache_ready, proof_path, preparation_cache_ready
 from tempfile import TemporaryDirectory
 from desktop_ground import steps
+from desktop_preparation import labels
 
-counts=dict(room=202,files=48,inland=22,escape=44,rescue=45,reentry=8,descent=23,replay=50,title=91,ground=len(steps()))
+counts=dict(room=202,preparation=len(labels()),files=48,inland=22,escape=44,rescue=45,reentry=8,descent=23,replay=50,title=91,ground=len(steps()))
+assert len(labels())==len(set(labels()))==45
 assert recording_suite(Namespace())==('',0)
 for label,count in counts.items():
     assert recording_suite(Namespace(**{label+'_test':True}))==(label,count)
@@ -53,4 +56,33 @@ with TemporaryDirectory() as temp:
     assert not room_cache_ready(base,1312,738,False)
     (base/"room-24.png").write_bytes(b"partial")
     assert not room_cache_ready(base,1280,720,False)
+    library=base/'native.lib'
+    library.write_bytes(b'pilot')
+    proof=base/'first'
+    proof.mkdir()
+    def warm(low=False,n=45):
+        return preparation_cache_ready(base,1280,720,low,n,library)
+    log=("LogInit: Engine Version: 5.9.0\nLogInit: Command Line: -SitaraPreparationTest "
+         "-RenderOffScreen -NoSound -SitaraMute -ResX=1280 -ResY=720\nSITARA archive="+
+         hashlib.sha256(library.read_bytes()).hexdigest()+"\n"+"SITARA preparation=\n"*45+
+         "SITARA preparation complete\nLogExit: Exiting.\n")
+    for name in ('probe.log','game.log'):(proof/name).write_text(log)
+    assert not warm()
+    for i in range(45):
+        (proof/f"preparation-{i:02}.png").write_bytes(bytes.fromhex("89504e470d0a1a0a0000000d4948445200000500000002d0"))
+        (proof/f"preparation-{i:02}.json").write_text("{}")
+    assert warm() and not warm(True) and not warm(n=46)
+    assert not preparation_cache_ready(base,1024,576,False,45,library)
+    (proof/'game.log').write_text(log+': Error: stale assets')
+    assert not warm()
+    (proof/'game.log').write_text(log)
+    (proof/'probe.log').write_text(log.replace('complete','failed'))
+    assert not warm()
+    (proof/'probe.log').write_text(log)
+    library.write_bytes(b'new pilot')
+    assert not warm()
+    library.write_bytes(b'pilot')
+    assert warm()
+    (proof/'preparation-07.png').write_bytes(b'partial')
+    assert not warm()
 print(len(counts),'isolated recording suites and',len(counts)*(len(counts)-1)//2,'conflicting selections passed.')

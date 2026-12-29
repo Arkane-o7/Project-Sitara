@@ -20,7 +20,7 @@ def read_suits(asset):
     hands={}
     for name,layer,face in vertices(asset,triangles=True):
         if name.startswith('REC.Thigh') and layer=='lap':
-            laps.setdefault(int(name[-1]),[]).append(face)
+            laps.setdefault(name,[]).append(face)
         if name.startswith('REC.Fore') and layer=='glove':
             hands.setdefault(name,set()).update(face)
     return {k:np.asarray(v) for k,v in laps.items()},{k:np.asarray(list(v)) for k,v in hands.items()}
@@ -31,7 +31,9 @@ def gap(points,lap):
     # gathers or straps project to the same location.
     bounds=(lap[:,:,:2].min(axis=1)<=points[:,:2].max(axis=0)) & (
         lap[:,:,:2].max(axis=1)>=points[:,:2].min(axis=0))
-    a,b,c=lap[bounds.all(axis=1)].transpose(1,0,2)
+    overlap=bounds.all(axis=1)
+    if not overlap.any():return np.inf
+    a,b,c=lap[overlap].transpose(1,0,2)
     b,c=b-a,c-a
     denom=b[:,0]*c[:,1]-c[:,0]*b[:,1]
     good=abs(denom)>1.e-12
@@ -51,15 +53,18 @@ def verify(pilot,folder):
     worst=0.
     for suffix in ('','-low'):
         laps,hands=read_suits(folder/('recovery'+suffix+'.glb'))
-        assert len(hands)==6 and len(laps)==3
+        assert len(hands)==6 and len(laps)==6
         for name,hand in sorted(hands.items()):
             i=int(name[-1])
             elbow=parts[name]
-            thigh=parts['REC.Thigh'+str(i)]
             pivot=run.relative(elbow['r'],parts['REC.Suit'+str(i)])
-            rot=rotation(thigh['q']).inv()*rotation(elbow['q'])
-            positions=rot.apply(hand-pivot)+run.relative(elbow['r'],thigh)
-            clearance=gap(positions,laps[i])
+            clearance=np.inf
+            for side in 'LR':
+                key='REC.Thigh'+side+str(i)
+                thigh=parts[key]
+                rot=rotation(thigh['q']).inv()*rotation(elbow['q'])
+                positions=rot.apply(hand-pivot)+run.relative(elbow['r'],thigh)
+                clearance=min(clearance,gap(positions,laps[key]))
             print(suffix or 'high',name,round(clearance,2),'mm')
             worst=max(worst,abs(clearance))
     assert worst<5.,worst

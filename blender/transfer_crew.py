@@ -310,18 +310,25 @@ def torso(i,detail,standing=False,joints=None):
 
 
 def legs(i,detail,joints=None):
-    name=str(i+1)
-    p=GarmentPart("REC.Thigh"+name,"Upper legs "+name,(0,0,0),REFERENCES,detail)
-    p.socket("knee",(0,-.412,0))
-    b=GarmentPart("REC.Boot"+name,"Lower legs "+name,(0,0,0),REFERENCES,detail)
-    b.socket("ankle",(0,-.383,0))
-    gusset=b
-    if joints is not None:
-        gusset=GarmentPart("REC.Knee"+name,"Knee gussets",(0,0,0),REFERENCES,detail)
-        gusset.layer="leg"
-        joints.append(gusset)
+    # The studio still uses a single paired object. In the playable rig the
+    # origin of each leg is its own socket, so both clients can use the
+    # same meshes for separate flexion without a second set of garments.
+    parts=[]
     for s in (-1,1):
-        x=s*.093
+        x=s*.093 if joints is None else 0.
+        if joints is not None or s<0:
+            label=('L' if s>0 else 'R') if joints is not None else ''
+            name=label+str(i+1)
+            p=GarmentPart("REC.Thigh"+name,"Upper leg "+name,(0,0,0),REFERENCES,detail)
+            p.socket("knee",(0,-.412,0))
+            b=GarmentPart("REC.Boot"+name,"Lower leg "+name,(0,0,0),REFERENCES,detail)
+            b.socket("ankle",(0,-.383,0))
+            parts.extend((p,b))
+            gusset=b
+            if joints is not None:
+                gusset=GarmentPart("REC.Knee"+name,"Knee gusset "+name,(0,0,0),REFERENCES,detail)
+                gusset.layer="leg"
+                joints.append(gusset)
         p.layer="lap"
         garment(p,[(x,-.43,.001),(x,-.32,.005),(x,-.21,0),(x,-.099,.001),(x,.013,0)],
                 [.059,.085,.087,.092,.079],i+s,6,1.05)
@@ -375,7 +382,7 @@ def legs(i,detail,joints=None):
             cable(b,"ash",[(x-.06,-.406,z),(x-.036,-.38-.004*k,z),
                           (x+.036,-.38-.004*k,z),(x+.06,-.406,z)],.005,n=5)
         sole(b,x,s)
-    return [p,b]
+    return parts
 
 
 def pressure_suits(detail):

@@ -1,0 +1,101 @@
+import {mounts,targets} from './project'
+import mark from '../mark.svg'
+const paths={
+  back:'M20 12H4m7-7-7 7 7 7',
+  folder:'M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+  save:'M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 3v6h9V3M7 21v-7h10v7',
+  still:'M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+  key:'M12 2 22 12 12 22 2 12Z M9 12h6M12 9v6',
+  play:'M6 4l14 8-14 8Z',pause:'M8 4v16m8-16v16',
+  prev:'M5 5v14M18 5 8 12l10 7Z',next:'M19 5v14M6 5l10 7-10 7Z',
+  focus:'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5 M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+  reset:'M4 11a8 8 0 1 1 2 7M4 5v6h6',
+  close:'M5 5l14 14M5 19 19 5',
+  drop:'M6 9l6 6 6-6'
+}
+export const icon=(name:keyof typeof paths)=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="${name==='play'?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`
+const choices=(items:Record<string,string>)=>Object.entries(items).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')
+const field=(id:string,label:string,min:number,max:number,step:number,suffix:string)=>
+  `<label class="film-value">${label}<span><input id="film${id}" type="number" min="${min}" max="${max}" step="${step}" inputmode="decimal"><i>${suffix}</i></span></label>`
+export function screen(canvas:HTMLCanvasElement){
+  const root=document.createElement('section')
+  root.id='filmEditor'
+  root.setAttribute('aria-label','Film editor')
+  root.innerHTML=`<div class="film-bar">
+    <a id="filmHome" aria-label="Back to missions" title="Back to missions">${icon('back')}</a>
+    <img src="${mark}" alt=""><span class="film-brand">SITARA</span><span class="film-ident">Director</span>
+    <input id="filmTitle" maxlength="64" aria-label="Film title" spellcheck="false">
+    <span id="filmStatus" role="status"></span>
+    <button id="filmLibrary" aria-haspopup="dialog" aria-label="Projects" title="Open projects">${icon('folder')}<span>Projects</span></button>
+    <button id="filmSave" title="Save project" aria-label="Save project">${icon('save')}<span>Save</span></button>
+    <button id="filmStill" class="film-gold" title="Download the clean frame as PNG" aria-label="Save still">${icon('still')}<span>Save still</span></button>
+  </div>
+  <div class="film-main">
+    <div class="film-monitor">
+      <div id="filmStage"></div>
+      <div class="film-strip">
+        <span id="filmActive"></span><span id="filmGlass"></span>
+        <span id="filmStats"></span>
+      </div>
+    </div>
+    <aside id="filmInspector" aria-label="Camera settings">
+      <div class="film-row"><h2>Camera</h2><button id="filmReset" aria-label="Reset lens and mount" title="Reset lens and mount">${icon('reset')}</button></div>
+      <div id="filmCameras"></div>
+      <label>Mount<select id="filmMount">${choices(mounts)}</select></label>
+      <label>Track<select id="filmTarget">${choices(targets)}</select></label>
+      <div class="film-row film-sub"><h3>Lens</h3><span>36 mm sensor</span></div>
+      ${field('Focal','Focal length',8,5000,1,'mm')}
+      <div class="film-angles">
+        ${field('Pan','Pan',-180,180,.1,'°')}
+        ${field('Tilt','Tilt',-180,180,.1,'°')}
+        ${field('Roll','Roll',-180,180,.1,'°')}
+      </div>
+      <div id="filmFocusFields"></div>
+      <div id="filmPosition" class="film-angles">
+        ${field('East','Rail E',-1000000,1000000,.1,'m')}
+        ${field('North','Rail N',-1000000,1000000,.1,'m')}
+        ${field('Height','Height',.2,1000000,.1,'m')}
+      </div>
+      <p id="filmGuide"></p>
+      <div id="filmKeyTools">
+        <button id="keyPose">${icon('key')}<span>Add key</span></button>
+        <button id="filmDrop" aria-label="Remove key here" title="Remove key here" disabled>${icon('close')}</button>
+      </div>
+      <div id="filmKeyList"></div>
+    </aside>
+  </div>
+  <div class="film-deck">
+    <div class="film-transport">
+      <output id="filmTime" aria-label="Mission time" aria-live="off"></output>
+      <label class="film-exact">Tick <input id="filmTick" aria-label="Flight tick" type="number" min="0" step="1" inputmode="numeric"></label>
+      <select id="filmEvents" aria-label="Jump to event"></select>
+      <div class="film-shuttle">
+        <button id="filmPrev" title="Previous tick (,)" aria-label="Previous tick">${icon('prev')}</button>
+        <button id="filmPlay" title="Play or pause (Space)" aria-label="Play">${icon('play')}</button>
+        <button id="filmNext" title="Next tick (.)" aria-label="Next tick">${icon('next')}</button>
+        <select id="filmRate" aria-label="Preview speed">${[.25,.5,1,2,5,10,25,50].map(r=>`<option value="${r}" ${r===1?'selected':''}>${r}×</option>`).join('')}</select>
+      </div>
+      <div class="film-end"><span id="filmEventName"></span><button id="filmScale" aria-pressed="false">Zoom in</button></div>
+    </div>
+    <div id="filmRail">
+      <div id="filmRuler" aria-hidden="true"></div>
+      <div id="filmTrack" aria-hidden="true"></div>
+      <div id="filmFlags" aria-hidden="true"></div>
+      <div id="filmNeedle"></div>
+      <input id="filmScrub" type="range" min="0" step="1" aria-label="Scrub flight">
+    </div>
+  </div>
+  <dialog id="filmLibraryPanel" aria-labelledby="filmLibraryTitle">
+    <div class="film-row"><h2 id="filmLibraryTitle">Projects</h2><button id="filmClose" aria-label="Close projects">${icon('close')}</button></div>
+    <p>Saved in this browser. Mission recordings stay separate.</p>
+    <div id="filmProjects"></div>
+    <button id="filmCopy">Save a copy</button>
+  </dialog>`
+  const back=new URL(location.href)
+  back.searchParams.delete('film')
+  root.querySelector<HTMLAnchorElement>('#filmHome')!.href=back.href
+  root.querySelector('#filmStage')!.append(canvas)
+  canvas.setAttribute('aria-label','Film preview. Drag or use arrows to aim. Plus and minus change focal length.')
+  document.body.append(root)
+  return root
+}

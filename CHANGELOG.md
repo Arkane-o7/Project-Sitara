@@ -2,10 +2,15 @@
 
 ## Unreleased
 
+- Combine the editable Director take with the access arm rehearsal in Web-12-Arm.
 - Add storm reflections, moving table contact and deflector lighting. Thin the distant canopy without a screen pattern and take the cinematic camera to the starboard window.
 - Walk the lit arm with a suited hand and follow the strip of light across the closing hatch. [Compare both backends](documentation/arm-light.md).
 
 - Added a direct start on the crew access arm, a move through the open covers and a rearward cabin view for closing the hatch.
+
+- Web-12-Director opens at ignition from the title and supports a tracked or free take, two or more keys, local reopen, frame stepping and clean stills. [Review](documentation/director.md#web-12-director).
+
+- Brought the reviewed Ground site and smoke into the seated crew build. [Review](documentation/director.md#ground-in-the-crew-checkout).
 
 - Verified the offline [Web-11b-Ground package](documentation/ground-wake.md#web-11b-ground) with assembly hall shadows, weathered transport rails and a repeatable chase-camera recording.
 
@@ -16,6 +21,10 @@
 - Verified the offline [Web-11b-Dawn package](documentation/visual-overhaul.md#web-11b-dawn-verification) and corrected stale exhaust glow after rapid camera changes.
 
 - Reframed the browser launch sequence and separated the booster jets. Added depth to the steam, pad floodlighting and dawn sky. Press P in flight to see the [new view](documentation/visual-overhaul.md#launch-light-and-framing).
+
+- Fit the rehearsal suits with independent leg joints, raised heel plates, webbing and a pressure line clear of the moving arms. Correct disappearing gloves in the room [Review](documentation/m3-prep.md#individual-legs-and-fitted-webbing).
+
+- Connected Unreal to the same suit checks and shuttle trip as Web-11b. Added keyboard controls, instrument and pose tests, two-tier lighting comparisons and a warm preparation rerun forecast. [Review](documentation/m3-prep.md#unreal-preparation-route).
 
 - Verified Web-11b with the full preparation route, control and recovery, cloud crossings and coastal lighting together on both graphics backends. [Review](documentation/browser-week.md#web-11b-integrated-rehearsal).
 

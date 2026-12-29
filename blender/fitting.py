@@ -1,4 +1,4 @@
-"""Original portable suit fit station. Analogue G115 and G135–139, metres."""
+"""Original portable suit fit station. Analogue G115 and G135–139, G144–145, metres."""
 from math import pi, tau, sin, cos
 from mathutils import Matrix, Vector
 from geometry import FINISH, Part
@@ -16,9 +16,10 @@ FINISH.update({
     'prep_wool':('8b8590',.01,.95),'prep_strip':('ffa84d',.12,.58),
     'prep_cotton':('304974',.02,.84),'prep_liner':('445f8c',.02,.71),
 })
-SRC=['G29','G115','G135','G136','G137','G138','G139','synthetic']
+SRC=['G29','G115','G135','G136','G137','G138','G139','G144','G145','synthetic']
 RAISE=.052
-HIP=(0.,-.118,.486)
+BOOST=.038
+HIP=(0.,-.118,.486+BOOST)
 METER=(-.565,.665,1.01)
 
 # Engraved strokes for bay numbers and physical instrument ticks.
@@ -43,7 +44,77 @@ def profile(p,mat,x,width,yz):
     p.geo(mat,v,faces)
 
 
-def seat(detail,i):
+def restraints(p,x,knees):
+    """Fan of three woven strips, metal buckles and the loose outer tail.
+    G135 and G144 constrain the visible path. The hidden ends are inferred.
+    """
+    from marine import shell
+    p.layer='restraint'
+
+    def strap(side,path,width):
+        bands=[]
+        turns=[]
+        for j,v in enumerate(path):
+            start,end=path[max(j-1,0)],path[min(j+1,len(path)-1)]
+            axis=(end-start).normalized()
+            normal=axis.cross(Vector((0,1,0))).normalized()
+            across=normal.cross(axis)
+            bands.append([v+u*.5*width*across+t*.002*normal
+                          for u,t in [(-1,-1),(-1,1),(1,1),(1,-1)]])
+            turns.append(v+width*.38*across+side*.002*normal)
+        shell(p,'welting',bands)
+        if p.detail:cable(p,'tape',turns,.00095,n=4)
+
+    for s in (-1,1):
+        def at(u,y,z):return Vector((x+s*u,y,z))
+        # The three leaves meet over the sewn patches on the two sides.
+        steps=20 if p.detail else 10
+        # Match the live knee pivot in prep_scene.hpp. Support each strip
+        # on the actual cloth envelope including the raised seam. The
+        # allowance covers web thickness and the chord between samples.
+        def joint(angle,offset):
+            return (Matrix.Rotation(angle*pi/180,3,'X')@
+                    Matrix.Rotation(s*offset*pi/180,3,'Z')).to_quaternion()
+        upper,lower=joint(-75,10.5),joint(34,-11.2)
+        centre=at(.093,*HIP[1:])+upper@Vector((0,-.412,0))
+        axis=upper.slerp(lower,.5)
+        cloth=[axis@Vector(v) for v in knees[s].data['leg'][0]]
+        for leaf in (-1,0,1):
+            b=leaf*.63
+            across=Vector((0,cos(b),-sin(b)))
+            bands,seam=[],[]
+            for j in range(steps+1):
+                a=pi*j/steps
+                n=Vector((s*cos(a),sin(a)*sin(b),sin(a)*cos(b)))
+                h=max(n.dot(v) for v in cloth)+.0035+.09*(1-cos(pi/(2*steps)))
+                v=centre+n*h
+                w=.014 if leaf==0 else .0105
+                bands.append([v+u*w*across+t*.002*n for u,t in [(-1,-1),(-1,1),(1,1),(1,-1)]])
+                seam.append(v+w*.75*across+.002*n)
+            shell(p,'welting',bands,s<0)
+            if p.detail:cable(p,'tape',seam,.00095,n=4)
+        strap(s,[at(.258,-.223,.918),at(.27,-.226,.856),at(.288,-.219,.706),
+                 at(.298,-.212,.573),at(.317,-.201,.498)],.036)
+        strap(s,[at(.078,-.223,.918),at(.055,-.244,.836),at(.039,-.271,.65),
+                 at(.027,-.294,.401)],.032)
+        strap(s,[at(.304,-.205,.492),at(.332,-.181,.532),at(.342,-.165,.528),
+                 at(.345,-.159,.47),at(.349,-.166,.404),at(.341,-.188,.35)],.026)
+        for u,y,z in [(.266,-.223,.883),(.319,-.198,.498)]:
+            p.box('tape',at(u,y,z),(.012,.05,.054))
+            for end in [-1,1]:
+                p.rod('nickel',at(u+.008,y+end*.022,z-.019),at(u+.008,y+end*.022,z+.019),.0038,n=7)
+                p.rod('nickel',at(u+.008,y-.023,z+end*.019),at(u+.008,y+.023,z+end*.019),.0038,n=7)
+            p.box('rust_band',at(u+.012,y,z),(.007,.026,.009))
+        # A rear handle with a red housing behind each side of the headrest.
+        p.layer='stand'
+        p.rod('prep_bolt',at(.253,.716,.553),at(.25,.664,.892),.018)
+        p.rod('oxide',at(.253,.713,.577),at(.253,.706,.646),.036,.032,n=14)
+        p.rod('prep_steel',at(.253,.715,.569),at(.253,.713,.589),.038,n=14)
+        p.beam('rust_band',at(.25,.668,.894),at(.25,.579,.868),.041,.031)
+        p.layer='restraint'
+
+
+def seat(detail,i,knees):
     x=(i-1)*2.4
     p=Part('REC.Rig'+str(i+1),'Fitting cradle '+str(i+1),(x,0,0),SRC,detail)
     p.socket('hip',(x,*HIP[1:]))
@@ -114,8 +185,9 @@ def seat(detail,i):
     seam=[]
     bands=[]
     for y,z,w in pad:
+        z+=BOOST
         shoulder=min(1.,max(0.,(y-.035)/.127))*min(1.,max(0.,(.42-y)/.106))
-        h=.064 if y<=.305 else min(.125,.064+(y-.305)*.56)
+        h=BOOST+(.064 if y<=.305 else min(.125,.064+(y-.305)*.56))
         row=[]
         for u,depth in [(-1.,-.024),(-.955,-.002),(-.795,.006),(-.65,.005),
                         (-.37,.002),(0.,0.),(.37,.002),(.65,.005),(.795,.006),
@@ -132,13 +204,27 @@ def seat(detail,i):
         cable(p,'prep_black',[(x+side*w,y,z) for y,z,w in seam],.006)
         if detail:
             cable(p,'prep_grey',[(x+side*(w-.009),y,z+.003) for y,z,w in seam],.0017)
-        # Raise the heel tray with the more flexed knee.
-        p.beam('prep_steel',(x+side*.098,-.53,.497),(x+side*.098,-.331,.486),.181,.033)
-        p.beam('prep_black',(x+side*.098,-.53,.518),(x+side*.098,-.331,.507),.167,.014)
-        p.beam('prep_steel',(x+side*.098,-.529,.416),(x+side*.098,-.481,.493),.052,.048)
+        # Estimate from G135 and G144. The inclined toe plate follows
+        # the two soles, with a separate cushioned shelf under each heel.
+        hx=x+side*.079
+        p.box('prep_steel',(hx,-.498,.513),(.157,.177,.028))
+        p.box('prep_black',(hx,-.493,.535),(.151,.161,.017))
+        p.beam('prep_steel',(hx,-.566,.421),(hx,-.543,.513),.061,.053)
+        p.beam('prep_bolt',(hx,-.415,.252),(hx,-.447,.502),.033,.036)
+        for dy in (-.045,.045):
+            p.rod('nickel',(hx+dy,-.586,.502),(hx+dy,-.586,.524),.011,n=8)
+        # The plate is slightly canted to each side to clear the treads.
+        orientation=Matrix.Rotation(34*pi/180,3,'X')@Matrix.Rotation(-side*11.2*pi/180,3,'Z')
+        def plate(u,y,z,w,d,h,material):
+            pivot=Vector((x+side*.16808,-.2228,.9153-RAISE))
+            p.box(material,pivot+orientation@Vector((u,y,z)),(w,d,h),rotation=orientation)
+        plate(0,-.484,.014,.143,.019,.178,'prep_steel')
+        for z in (-.041,.008,.057,.089):
+            plate(0,-.495,z,.134,.006,.007,'prep_bolt')
     for layer in ('shell','padding'):
         v=p.data[layer][0]
         v[:]=[(u,y,z+RAISE) for u,y,z in v]
+    restraints(p,x,{s:knees['REC.Knee'+name+str(i+1)] for s,name in [(1,'L'),(-1,'R')]})
     return p
 
 
@@ -212,14 +298,17 @@ def hose(detail,i):
     r=Matrix.Rotation(29*pi/180,3,'X')
     a=hip+r@Vector((-.134,.139,.098))
     d=r@Vector((-.61,0,.79))
-    path=[a+d*.018,a+d*.059,a+Vector((-.068,-.05,.08)),Vector((x-.31,-.12,.617)),
+    # Route the feed between the outside of the lap and the sleeve sweep.
+    path=[a+d*.024,a+d*.034,Vector((x-.171,-.052,.698)),Vector((x-.185,-.063,.69)),
+          Vector((x-.201,-.079,.678)),Vector((x-.223,-.096,.675)),Vector((x-.251,-.107,.671)),
+          Vector((x-.31,-.14,.617)),
           Vector((x-.388,-.17,.543)),Vector((x-.425,-.212,.341)),Vector((x-.47,-.21,.132)),
           Vector((x-.492,-.157,.043)),Vector((x-.53,-.042,.021)),Vector((x-.601,.17,.021)),
           Vector((x-.625,.309,.055)),Vector((x-.67,.479,.325)),Vector((x-.67,.563,.74)),Vector((x-.671,.633,.84))]
     p.layer='hose'
     cable(p,'prep_ink',path,.012,9)
-    for k in (0,1,-2):
-        p.rod('nickel',path[k],path[k].lerp(path[k+1],.4),.016,n=12)
+    for k in (0,-2):
+        p.rod('nickel',path[k],path[k].lerp(path[k+1],.65 if k==0 else .4),.014 if k==0 else .016,n=12)
     if detail:
         for j,(a,b) in enumerate(zip(path,path[1:])):
             if j in (0,1):continue
@@ -285,7 +374,7 @@ def blind(detail,i):
     return p
 
 
-def fitting(detail):
+def fitting(detail,knees):
     room=Part('REC.Fitting','Rehearsal fitting room',(0,0,0),SRC,detail)
     p=room
     p.layer='floor'
@@ -375,6 +464,6 @@ def fitting(detail):
         cable(p,'prep_ink',[(x+.55,.443,.39),(x+.55,.443,.494),(x+.69,.443,.494),(x+.69,.443,.39)],.013)
         for j in range(6):
             p.box('prep_blue',(x+.616,.313,.156+.022*j),(.158,.02,.009))
-        rig=seat(detail,i)
+        rig=seat(detail,i,knees)
         parts.extend((rig,apparatus(rig,detail,i),hose(detail,i),underlayer(detail,i),blind(detail,i)))
     return parts

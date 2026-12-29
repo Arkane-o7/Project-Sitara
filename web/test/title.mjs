@@ -43,7 +43,7 @@ try {
     if(h>=568)execFileSync('python3',['../tests/dawn.py',frame],{stdio:'inherit'})
     const layout=async()=>{
       const items=await page.evaluate(()=>{
-        const list=['.stamp','#home section','#home footer','#begin','#explore','#resume','#about','#motion','#chooseStart','#prepareLaunch']
+        const list=['.stamp','#home section','#home footer','#begin','#directFilm','#explore','#resume','#about','#motion','#chooseStart','#prepareLaunch']
         return Object.fromEntries(list.map(q=>[q,document.querySelector(q).getBoundingClientRect().toJSON()]))
       })
       for(const [key,r] of Object.entries(items)){

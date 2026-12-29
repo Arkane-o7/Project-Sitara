@@ -2,7 +2,7 @@ import {contactLight} from './contact-light'
 import {armLight} from './arm-light'
 import {bounce} from './bounce'
 import * as T from 'three/webgpu'
-import {fog,positionView,uniform} from 'three/tsl'
+import {fog,positionView,renderGroup,uniform} from 'three/tsl'
 import {transferRig} from './transport'
 import {fittingRoom} from './fitting'
 import {coastalLights,earthLayers} from './earth'
@@ -51,11 +51,14 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   const flood=new T.DirectionalLight(0xffdcac,1.37)
   const padKey=new T.SpotLight(0xf2f7ff,0,125,.595,.51,2)
   near.add(padKey,padKey.target)
-  const horizon=uniform(new T.Color(0x374860)),dry=uniform(.000087),rain=uniform(0)
+  // Haze follows the lens, even for a static truss whose material was
+  // first visible from a different angle. Refresh these per render.
+  const horizon=uniform(new T.Color(0x374860)).setGroup(renderGroup)
+  const dry=uniform(.000087).setGroup(renderGroup),rain=uniform(0).setGroup(renderGroup)
   // Preserve the original quadratic clear haze. Rain adds optical depth
   // linearly in path length instead of washing out nearby hardware.
   const depth=positionView.z.negate().max(0)
-  const coastal=uniform(0)
+  const coastal=uniform(0).setGroup(renderGroup)
   const tau=dry.mul(dry,depth,depth).add(rain.mul(depth))
     .add(coastal.mul(depth.sub(60).max(0).min(2200)))
   near.fogNode=fog(horizon,tau.negate().exp().oneMinus())

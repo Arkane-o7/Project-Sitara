@@ -2941,5 +2941,32 @@
     "supports": "Open risers, second short flight, rail divisions, outer wall, undercroft, landing supports and paired banks.",
     "limit": "Photographic comparison only. The lower route and the connection under the water bank are hidden.",
     "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G144",
+    "publisher": "NASA",
+    "title": "Sokol pressure check, jsc2019e052889, 11 September 2019",
+    "url": "https://www.nasa.gov/image-article/hazzaa-ali-almansoor-undergoes-pressure-leak-check-of-his-russian-sokol-launch-entry-suit/",
+    "supports": "Oblique view of the suit, high wrists, boot rest and side straps at the MS-15 fit check.",
+    "limit": "Soyuz analogue only. No surveyed seat dimensions or Indian operating sequence.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G145",
+    "publisher": "ESA",
+    "title": "A final test of Roberto Vittori’s spacesuit, 15 April 2005",
+    "url": "https://www.esa.int/ESA_Multimedia/Images/2005/04/A_final_test_of_Roberto_Vittori_s_spacesuit",
+    "supports": "Foot-end view of knees apart, feet together at a metal rest and hands at the helmet during the TMA-6 check.",
+    "limit": "Foreshortened. Earlier suit and crew. No Indian seat or launch timeline.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G146",
+    "publisher": "ESA",
+    "title": "Sokol suit check for Exp 52/53, 20 July 2017",
+    "url": "https://www.esa.int/ESA_Multimedia/Images/2017/07/Sokol_suit_check_for_Exp_52_53",
+    "supports": "Three suited occupants, attached lines and a distinct upright waiting pose.",
+    "limit": "Upright group photograph. No evidence for reclined joint angles or calibration.",
+    "reviewed": "2026-12-29"
   }
 ]

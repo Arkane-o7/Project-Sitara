@@ -96,13 +96,14 @@ def dock(s,poses):
                     assert math.dist(relative(poses['REC.Suit'+str(i)]['r'],chair),[0,0,0])<.008
     if well['dry'] is not None:
         assert view['shot']['subject']=='egress'
-        assert all('REC.'+part+str(i) in poses for i in range(1,4) for part in ('Suit','Thigh','Boot','Knee','Head','ForeL','ForeR','UpperL','UpperR'))
+        assert all('REC.'+part+str(i) in poses for i in range(1,4) for part in ('Suit','ThighL','ThighR','BootL','BootR','KneeL','KneeR','Head','ForeL','ForeR','UpperL','UpperR'))
         for i in range(1,4):
-            hip=poses['REC.Suit'+str(i)]['r']
-            leg=poses['REC.Thigh'+str(i)]
-            knee=poses['REC.Boot'+str(i)]['r']
-            assert hip==leg['r']
-            assert math.dist(relative(knee,leg),[0,-.412,0])<1.e-5
+            hip=poses['REC.Suit'+str(i)]
+            for side,sign in [('L',1),('R',-1)]:
+                leg=poses['REC.Thigh'+side+str(i)]
+                knee=poses['REC.Boot'+side+str(i)]['r']
+                assert math.dist(relative(leg['r'],hip),[sign*.093,0,0])<1.e-5
+                assert math.dist(relative(knee,leg),[0,-.412,0])<1.e-5
     else:
         assert view['shot']['subject'] in ('well','gate')
     # The monitored position in ENU is measured at solver time.

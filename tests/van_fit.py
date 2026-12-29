@@ -35,8 +35,8 @@ def check(pilot,folder):
             if k==0:
                 for i in '123':
                     body=np.concatenate([place(p) for p in points if p.startswith(crew[:7]) and p.endswith(i)])
-                    leg=place('REC.Boot'+i)
-                    thigh=place('REC.Thigh'+i)
+                    leg=np.concatenate([place('REC.Boot'+s+i) for s in 'LR'])
+                    thigh=np.concatenate([place('REC.Thigh'+s+i) for s in 'LR'])
                     assert -.007<leg[:,2].min()-.505<.009
                     assert -.014<thigh[:,2].min()-.851<.009
                     assert 2.39-body[:,2].max()>.55

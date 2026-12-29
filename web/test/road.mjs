@@ -35,6 +35,7 @@ try{
       }
       assert(f.transport?.parts.length,'Missing road view')
       assert.equal(f.transport.parts.length,f.state.prep.rig.length)
+      if(t.stage==='ride')assert.equal(f.transport.parts.length,42)
       assert.equal(f.transport.lamps.braking,t.brake)
       assert.equal(f.transport.lamps.night,!f.state.sunlit)
       assert.equal(f.transport.lamps.beams,f.state.sunlit?0:tag==='gpu'?2:1)
@@ -109,7 +110,7 @@ try{
     assert.equal(walking.transport.parts.length,6)
     assert.deepEqual(errors,[])
     await writeFile(dir+'/'+tag+'.json',JSON.stringify(shots))
-    console.log(tag,shots.length,'approach views and 33 mounted actors until disembarkation')
+    console.log(tag,shots.length,'approach views and 42 mounted actors until disembarkation')
     await page.close()
   }
 }finally{await browser.close()}

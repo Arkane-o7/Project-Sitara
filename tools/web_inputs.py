@@ -93,7 +93,8 @@ def check_models(folder, stamps):
     require(not missing, 'Missing assembly pivots '+', '.join(sorted(missing)))
     suit_parts = {'REC.Fitting', 'REC.Van','REC.Slide','REC.WheelLR','REC.WheelRR',
                   'REC.WheelLF','REC.WheelRF'} | {f'REC.{key}{i}' for i in (1,2,3)
-        for key in ('Liner', 'Rig', 'Blind', 'Dial', 'Feed', 'Head', 'Suit', 'Boot', 'Thigh', 'ForeL', 'ForeR', 'UpperL', 'UpperR')}
+        for key in ('Liner', 'Rig', 'Blind', 'Dial', 'Feed', 'Head', 'Suit', 'BootL', 'BootR',
+                    'ThighL', 'ThighR', 'KneeL', 'KneeR', 'ForeL', 'ForeR', 'UpperL', 'UpperR')}
     for suffix in ('', '-low'):
         require(suit_parts <= part_names(folder/('recovery'+suffix+'.glb')),
                 'Refresh the van, fitting room and suit rigs '+suffix)

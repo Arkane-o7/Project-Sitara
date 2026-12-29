@@ -45,6 +45,23 @@ The 105 mm lower rail and initial frame gave an 8.44 px coordinate RMS error. Th
 
 The glove now lifts instead of remaining over the lap. The real Sokol wearer still has a higher wrist and more upright boot. The simulated helmet appears smaller, the sleeve bands are fewer and the stand lacks the photographed red hardware and padded restraint straps. G137 supports bent knees and elevated heels but does not constrain their exact pose at a given pressure. Do not infer an Indian fitting-room procedure, calibrated body dimensions or a real seat from this comparison.
 
+### Independent checks of the seated pose
+
+The dated [NASA MS-15 fitting photo](https://www.nasa.gov/image-article/hazzaa-ali-almansoor-undergoes-pressure-leak-check-of-his-russian-sokol-launch-entry-suit/) (G144, 11 September 2019) gives an oblique view of the raised forearms, the heel bed, inclined foot plate, the branching blue textile across the knee and the loose strap outside the shell. The [ESA foot-end photograph](https://www.esa.int/ESA_Multimedia/Images/2005/04/A_final_test_of_Roberto_Vittori_s_spacesuit) (G145, 15 April 2005) shows the shoes much closer to each other than the knees. Both support a reclined pressure check. The [Expedition 52/53 waiting photograph](https://www.esa.int/ESA_Multimedia/Images/2017/07/Sokol_suit_check_for_Exp_52_53) (G146, 20 July 2017) has upright seats. Do not infer a single medical sequence, control setting or seat design from these different poses. Local review only in pose09-hazza.jpg, pose09-esa0.webp, pose09-esa1.webp and pose18-refleg.jpg. No photo or agency emblem in the asset.
+
+The previous mirrored pair kept the knees and ankles 186 mm apart. Preserve the model's 412 and 383 mm leg segments and the G135 frame registration above. A 38 mm thicker seat cushion gives a 524 mm hip datum. Pitch the thighs up 75° and lower legs down 34°, with 10.5° of outward and 11.2° of inward rotation in the two joint frames. The resulting knee spacing is 336 mm and the narrowest lateral gap between shoe bounds is 29.94 mm. These are measured on the original rehearsal meshes. The source does not supply angles, hidden attachments, the grade of hardware or anatomical measurements. The webbing is a fixed display pose. It has no effect on pressure, timing or cabin restraint state.
+
+Project the exported vertices with the previously fitted frame, using the loaded pilot at tick 1045. The values here are the top of each named mesh in the 418 px crop. An edge pick on a rendered image can differ, especially at the helmet or under a strap.
+
+| Region | G135 approximate | Web-11b mesh | Separate legs High | Separate legs Low |
+| --- | ---: | ---: | ---: | ---: |
+| Helmet shell | 44 | 64.63 | 52.31 | 52.30 |
+| Knee gusset | 38 | 75.90 | 55.13 | 55.13 |
+| Dark boot | 103 | 146.92 | 115.67 | 117.33 |
+| Highest glove | 0, cropped | 63.77 | 8.73 | 8.76 |
+
+The glove extends toward the image edge, and the plate and hold-down arrangement are now visible. The elbow is higher than G135, the outside of the shell is smoother, and the shoulder patch, sleeve construction and helmet proportions remain different. The different individuals and camera heights limit comparison between views. The cabin suit and the ground apparatus remain estimates. No independently reusable geometry or Indian couch drawing with matching dimensions was located. [Joint and visual tests](../documentation/m3-prep.md#individual-legs-and-fitted-webbing).
+
 ### Shuttle measurements
 
 This is an original crew shuttle in the G129–130 size class. Use the plane through the tyre patches at the rear axle as datum, +X toward the driver's right, +Y ahead and +Z up. The authoring source is `blender/shuttle.py`. The driver sits on the right. Wheelbase, tyre designation, cabin floor, width, length and overall height follow the [manufacturer's staff van](https://busesandvans.tatamotors.com/product/winger-staff-12%2Bd-13%2Bd). G141 supports an AC variant roughly 180 mm taller than a standard one, with a different body length. We interpret that as a raised cooling unit over the crown. Its precise installation is an estimate. G140 supports white dipped lights, red rear position and stop lights and amber markers. Lamp intensity, beam width, aim and crew vehicle assignment are illustrative.

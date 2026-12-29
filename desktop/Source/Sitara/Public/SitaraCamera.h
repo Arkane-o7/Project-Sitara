@@ -11,6 +11,7 @@ class SITARA_API USitaraOptics final : public UCameraComponent
     GENERATED_BODY()
 public:
     FVector2D Shift=FVector2D::ZeroVector;
+    float CloseLensCm=-1.f;
     virtual void GetCameraView(float DeltaSeconds,FMinimalViewInfo& Result) override;
 };
 

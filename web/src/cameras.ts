@@ -93,6 +93,11 @@ export class Cameras {
   sockets!:Record<string,V3>
   parts!:Map<string,Part>
   override?:()=>void
+  composition?:{
+    frame:(frame:Frame,camera:T.PerspectiveCamera)=>void
+    move:(dx:number,dy:number)=>void
+    magnify:(ratio:number)=>void
+  }
   firstParkedReview=false
   review?:(frame:Frame,camera:T.PerspectiveCamera)=>void
   orbital?:{
@@ -157,12 +162,17 @@ export class Cameras {
   }
   reset(){this.ingress=undefined;this.lookBack=false;if(this.mode==='map')this.orbital?.reset();this.yaw=0;this.tilt=this.mode==='walk'?-.087:0;this.zoom=1}
   move(dx:number,dy:number) {
+    if(this.composition)return this.composition.move(dx,dy)
     if(this.mode==='map'&&this.orbital)return this.orbital.move(dx,dy)
     if(flightView(this.mode))return
     this.yaw+=dx*.005
     this.tilt=T.MathUtils.clamp(this.tilt+dy*.005,-1.36,this.mode==='walk'?1.51:1.1)
   }
-  magnify(r:number){if(this.mode==='map'&&this.orbital)return this.orbital.magnify(r);this.zoom=T.MathUtils.clamp(this.zoom*r,.52,flightView(this.mode)?1.5:2.85)}
+  magnify(r:number){
+    if(this.composition)return this.composition.magnify(r)
+    if(this.mode==='map'&&this.orbital)return this.orbital.magnify(r)
+    this.zoom=T.MathUtils.clamp(this.zoom*r,.52,flightView(this.mode)?1.5:2.85)
+  }
   home(elapsed:number,frame:Frame) {
     const c=this.map, portrait=innerWidth<innerHeight
     c.near=.1
@@ -468,6 +478,7 @@ export class Cameras {
   }
   private project(frame:Frame) {
     const c=this.camera
+    this.composition?.frame(frame,c)
     this.review?.(frame,c)
     c.updateProjectionMatrix()
     this.map.clearViewOffset()

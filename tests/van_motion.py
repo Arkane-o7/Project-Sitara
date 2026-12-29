@@ -21,7 +21,7 @@ def check(pilot):
         speeds.append(trip['speed'])
         parts={p['id']:p for p in prep['rig']}
         assert 'REC.Van' in parts,'No vehicle rig during final approach'
-        assert len(parts)==len(prep['rig'])==33
+        assert len(parts)==len(prep['rig'])==42
         van=parts['REC.Van']
         assert van['r']==trip['rear']
         a,b=trip['heading'],trip['curvature']
@@ -48,6 +48,9 @@ def check(pilot):
             pose=parts['REC.Suit'+str(i)]
             assert dist(relative(pose['r'],van),hip)<1.e-7
             for side in 'LR':
+                leg,boot=[parts['REC.'+group+side+str(i)] for group in ('Thigh','Boot')]
+                assert dist(relative(leg['r'],pose),(.093 if side=='L' else -.093,0.,0.))<1e-7
+                assert dist(relative(boot['r'],leg),(0.,-.412,0.))<1e-7
                 hand,arm=[parts['REC.'+group+side+str(i)] for group in ('Fore','Upper')]
                 assert isclose(dist(hand['r'],arm['r']),hypot(.020,.259,.017),abs_tol=1.e-7)
     assert n>=7 and states[-1]['trip']['door']==1.

@@ -50,7 +50,7 @@ try {
         }
       }
       if(['side','person','wide','dial'].includes(name)){
-        const ids=name==='wide'?[1,2,3].map(i=>'REC.Head'+i):name==='dial'?['REC.Dial1']:['REC.Head1','REC.Boot1']
+        const ids=name==='wide'?[1,2,3].map(i=>'REC.Head'+i):name==='dial'?['REC.Dial1']:['REC.Head1','REC.BootL1','REC.BootR1']
         for(const id of ids){
           const pixel=f.fitting.parts.find(p=>p.id===id).pixel
           const visible=await page.evaluate(([x,y])=>{
