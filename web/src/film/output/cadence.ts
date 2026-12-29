@@ -7,7 +7,7 @@ export const cadences=['20/1','24000/1001','24/1','25/1','30000/1001','30/1','50
 export type Range={start:number;end:number}
 export type Picture={index:number;pts:[number,number];tick:number;camera:number;source:[number,number];blend:number}
 export type Print=Picture & {crc:number;bytes:number}
-export type Job=Range & {project:Project;backend:string;quality:string}
+export type Job=Range & {project:Project;backend:string;quality:string;format:'frames'|'audio'|'movie'}
 export const fileName=(i:number)=>'frames/'+String(i).padStart(6,'0')+'.png'
 export const sampleRate=48000
 
@@ -35,11 +35,17 @@ export function cadence({project,start,end}:Job){
 // Raw RGBA, PNG row filters and generous DEFLATE overhead. Include the
 // temporary archive, a downloaded copy, index, project and a working margin.
 export function forecast(job:Job){
-  const {count,seconds}=cadence(job)
+  const {count,seconds,samples}=cadence(job)
   const {width,height}=job.project.frame
   const images=count*(Math.ceil((width*4+1)*height*1.02)+65536)
   const documents=JSON.stringify(job.project).length*3+count*1024+2**20
   const reserve=64*2**20
-  return {count,seconds,bytes:2*(images+documents)+reserve,reserve}
+  const stems=6*(4*samples+44)
+  if(job.format!=='frames'&&samples*4+44>=0xffffffff)throw Error('Render a shorter WAV range.')
+  // Also reserve compressed sound scratch and a high motion budget for
+  // WebM. This is a forecast. Keep handling capacity changes at write time.
+  const clip=Math.ceil(seconds*(2*80000000/8+3*192000/8))+2**20
+  const content=job.format==='frames'?images:job.format==='audio'?stems:images+stems+clip+documents
+  return {count,seconds,bytes:2*(content+documents)+reserve,reserve}
 }
 export const size=(bytes:number)=>bytes<1e9?Math.ceil(bytes/1e6)+' MB':(bytes/1e9).toFixed(2)+' GB'

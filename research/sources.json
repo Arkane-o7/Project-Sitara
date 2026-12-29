@@ -3022,5 +3022,77 @@
     "supports": "Request a PNG snapshot of the clean drawing surface",
     "limit": "Independent checks still needed for device loss, stale frames and output size.",
     "reviewed": "2026-12-29"
+  },
+  {
+    "id": "T15",
+    "publisher": "Microsoft",
+    "title": "WAVEFORMATEX",
+    "url": "https://learn.microsoft.com/en-us/windows/win32/api/mmreg/ns-mmreg-waveformatex",
+    "supports": "Channel count, PCM block alignment and sample attributes in the audio stems",
+    "limit": "Format fields only. No audio imported.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "T16",
+    "publisher": "Microsoft",
+    "title": "Resource Interchange File Format",
+    "url": "https://learn.microsoft.com/en-us/windows/win32/xaudio2/resource-interchange-file-format--riff-",
+    "supports": "RIFF WAVE header, chunk sizes and layout",
+    "limit": "WAV members stay below the RIFF size limit.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "T17",
+    "publisher": "W3C",
+    "title": "WebCodecs",
+    "url": "https://www.w3.org/TR/webcodecs/",
+    "supports": "Audio and video encoding, chunk timestamps and support queries",
+    "limit": "A supported encoder does not ensure player compatibility.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "T18",
+    "publisher": "W3C",
+    "title": "Opus WebCodecs registration",
+    "url": "https://www.w3.org/TR/webcodecs-opus-codec-registration/",
+    "supports": "Opus configuration and packet duration",
+    "limit": "Actual decoder description and sample delay must be checked.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "T19",
+    "publisher": "IETF",
+    "title": "RFC 7845",
+    "url": "https://www.rfc-editor.org/rfc/rfc7845",
+    "supports": "Opus identification header and pre-skip fields",
+    "limit": "Only packet metadata, the film uses a WebM container.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "T20",
+    "publisher": "Matroska",
+    "title": "Element specification",
+    "url": "https://www.matroska.org/technical/elements.html",
+    "supports": "Cluster timestamps, cue locations, CodecDelay and DiscardPadding",
+    "limit": "Use the WebM subset.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "T21",
+    "publisher": "WebM Project",
+    "title": "Container guidelines",
+    "url": "https://www.webmproject.org/docs/container/",
+    "supports": "Track and container choices for WebM output",
+    "limit": "Require independent playback and decode tests on target configurations.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "T22",
+    "publisher": "ITU-R",
+    "title": "BT.601-7, March 2011",
+    "url": "https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.601-7-201103-I!!PDF-E.pdf",
+    "supports": "Luma weights, colour difference normalization and video range for 8-bit coding",
+    "limit": "Conversion for the VP8 compatibility path. Display primaries and transfer remain those of the canvas.",
+    "reviewed": "2026-12-29"
   }
 ]

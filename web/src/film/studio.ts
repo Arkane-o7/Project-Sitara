@@ -405,7 +405,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     }catch(e){report(e)}
   }
   exportPanel({
-    edit:()=>edit,pause,ready:()=>!opening&&!seeking&&!rendering,backend:world.backend,download,
+    edit:()=>edit,pause,muted:()=>audio.report().muted,ready:()=>!opening&&!seeking&&!rendering,backend:world.backend,download,
     warn:message=>status(message,true),
     commit:p=>{
       if(JSON.stringify(project.output)===JSON.stringify(p.output)&&JSON.stringify(project.frame)===JSON.stringify(p.frame))return
@@ -414,11 +414,18 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
       project.output=p.output
       dirty()
     },
-    begin:({project:p})=>{
+    begin:({project:p,format})=>{
       rendering=true
       world.cameras.receiverAspect=p.frame.width/p.frame.height
-      world.outputSize(p.frame.width,p.frame.height)
-      return {canvas,events:replay.events,seek:replay.seek,paint,requireDevice}
+      if(format!=='audio')world.outputSize(p.frame.width,p.frame.height)
+      const listen=(state:Snapshot,lens:Lens,source:Project['listener'])=>{
+        const camera=mode(lens.mount)
+        if(source==='camera'&&world.cameras.mode!==camera)world.set(camera)
+        shot=lens
+        try{return world.microphone(state,1,source,true)}
+        finally{shot=undefined}
+      }
+      return {canvas,events:replay.events,seek:replay.seek,paint,requireDevice,listen}
     },
     finish:()=>{rendering=false;world.outputSize();resize()}
   })
