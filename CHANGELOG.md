@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Track geographic targets from orbit and cut a 37-second flight over India. Keep the crew sightline intact, preserve the screening preference and avoid a stray lighting pass when restarting. [Review](documentation/director.md#india-from-orbit).
+
 - Web-20 Window adds Direct a Film and Direct a Film Low to the local offline package. The existing rehearsal launchers keep their original routes. [Review](documentation/director.md#web-20-window).
 
 - Clean screenings prepare the real camera views, keep the editor available on cancellation and reuse up to twelve replay snapshots without changing the recording. [Review](documentation/director.md#prepare-the-camera-views).

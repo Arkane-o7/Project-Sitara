@@ -169,7 +169,7 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
       // NASA C1, 240 samples/degree. The binary texture starts in the
       // north-west. Blend back to the global pack before the crop edge.
       const emission=vec3(2.6,1.29,.48).mul(city).mul(city).toVar()
-      const localUV=vec2(uv.x.mul(360).sub(255),float(108).sub(uv.y.mul(180))).div(8)
+      const localUV=vec2(uv.x.fract().mul(360).sub(255),float(108).sub(uv.y.mul(180))).div(8)
       const margin=min(localUV,localUV.oneMinus())
       const inside=min(margin.x,margin.y)
       If(inside.greaterThan(0).and(l.lessThan(.012)),()=>{
@@ -405,7 +405,10 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
     height.value=Math.max(.0005,h*.001)
     const [x,y,z]=frame.s.origin
     const norm=Math.hypot(x,y,z)
-    origin.value.set(Math.hypot(x,y)/norm,z/norm,Math.atan2(y,x)-frame.s.rotation)
+    // Wrapped inertial longitude minus accumulated spin can be many
+    // revolutions away from the regional atlas on a multi-day replay.
+    const lon=Math.atan2(y,x)-frame.s.rotation
+    origin.value.set(Math.hypot(x,y)/norm,z/norm,Math.atan2(Math.sin(lon),Math.cos(lon)))
     level.value=Math.max(0,Math.log2(Math.max(1,h)/8e6))
   }
   return {dome,move}

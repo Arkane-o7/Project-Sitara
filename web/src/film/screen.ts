@@ -79,6 +79,14 @@ export function screen(canvas:HTMLCanvasElement){
       </div>
       <label>Mount<select id="filmMount">${choices(mounts)}</select></label>
       <label>Track<select id="filmTarget">${choices(targets)}</select></label>
+      <section id="filmSurface" hidden aria-label="Surface target">
+        <div class="film-angles">
+          ${field('Latitude','Latitude',-90,90,.01,'°')}
+          ${field('Longitude','Longitude',-180,180,.01,'°')}
+        </div>
+        <label>Level horizon<input id="filmLevel" type="checkbox"></label>
+        <p id="filmGroundInfo"></p>
+      </section>
       <div class="film-row film-sub"><h3>Lens</h3><select id="filmSensor" aria-label="Sensor width"><option value="24">24 mm sensor</option><option value="36">36 mm sensor</option><option value="50">50 mm sensor</option></select></div>
       ${field('Focal','Focal length',8,5000,1,'mm')}
       <div class="film-angles">
@@ -187,6 +195,7 @@ export function screen(canvas:HTMLCanvasElement){
           <button id="filmEarlier">Earlier</button><button id="filmLater">Later</button>
           <button id="filmReelRemove">Remove</button>
         </div>
+        <label id="filmIndiaOption" hidden><input type="checkbox" id="filmIndia">Include two India passes</label>
         <div class="reel-presets">
           <button id="filmShort" aria-describedby="filmShortDetail">Add launch film</button>
           <button id="filmHighlights">Add highlights</button>

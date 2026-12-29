@@ -1,7 +1,7 @@
 import {keyed,onAir,segment,upsert,type CameraTrack,type Lens,type Project,type CameraKey,type Cut,type curves} from './project'
 
 type UndoFrame={
-  edit:Omit<Project,'id'|'source'|'saved'>
+  edit:Omit<Project,'id'|'source'|'saved'|'screenClean'>
   lens:Lens; draft:boolean; preview:number|null
 }
 const at=<T extends {tick:number}>(keys:T[],time:number)=>keys.find(k=>k.tick===time)
@@ -28,7 +28,7 @@ export class Edit {
   get canUndo(){return this.past.length>0}
   get canRedo(){return this.future.length>0}
   private snapshot():UndoFrame{
-    const {source,id,saved,...edit}=this.project
+    const {source,id,saved,screenClean,...edit}=this.project
     return structuredClone({edit,lens:this.lens,draft:this.draft,preview:this.preview})
   }
   separate(){this.group=''}

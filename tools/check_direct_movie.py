@@ -42,11 +42,13 @@ def master(path, tier, film, samples, intervals):
         for clip, (a, b) in enumerate(intervals):
             end = offset+(b-a)*2400
             cut = next(c for c in m["changes"] if c["clip"] == clip)
-            cabin = clip in (1, 3, 4)
+            cabin = clip in ((1, 4, 5) if len(intervals) == 7 else (1, 3, 4))
             assert cut["sample"] == offset and cut["tick"] == a
             assert cut["cabin"] == (2 if cabin else 0)
             assert bool(breath[offset:end].any()) == cabin
             assert not engines[[offset, end-1]].any()
+            if len(intervals) == 7 and clip in (3, 6):
+                assert not stem("mix")[offset:end].any(), "vacuum audio in orbital shot"
             offset = end
         if intervals[0][0] == 1168:
             # Replay the exported source independently. A take opened in
@@ -119,7 +121,10 @@ def check(folder, tier):
     full = intervals[0][0] == 1168
     expected = ([(1168, 1348), (1348, 1402), (3902, 3974), (234353, 234427), (234427, 234507)] if full
                 else [(1338, 1348), (1348, 1356), (3916, 3925), (234418, 234427), (234427, 234435)])
-    assert len(intervals) in (3, 5) and intervals == expected[:len(intervals)]
+    if len(intervals) == 7:
+        expected.insert(3, (124847, 124987) if full else (124914, 124922))
+        expected.append((1192867, 1193007) if full else (1192931, 1192942))
+    assert len(intervals) in (3, 5, 7) and intervals == expected[:len(intervals)]
     info = probe(movie, "-show_streams", "-show_format")
     streams = {s["codec_type"]: s for s in info["streams"]}
     assert len(info["streams"]) == 2

@@ -55,6 +55,10 @@
 .film-angles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #filmInspector .film-angles label{grid-template-columns:1fr}
 #filmEditor .film-angles input{padding:0 14px 0 7px;font-size:13px}
+#filmEditor #filmLevel{width:18px;min-height:18px;margin:0;accent-color:var(--tint)}
+#filmSurface .film-angles{grid-template-columns:repeat(2,minmax(0,1fr))}
+#filmEditor #filmGroundInfo{margin:3px 0 0;font:12px/1.45 var(--mono);color:var(--tint)}
+#filmEditor #filmGroundInfo[data-hidden=true]{color:var(--amber)}
 .film-angles i{right:5px;font-size:12px}
 #filmKeyTools{border-top:1px solid var(--edge);padding-top:16px;margin-top:14px}
 #filmEditor #keyPose{background:#3c2c20;color:#ffbe83;border:1px solid #895728;flex:1}

@@ -3,7 +3,7 @@ import {readRecording} from '../recording-data'
 import type {Progress} from '../load-flight'
 import type {Edit} from './edit'
 import {button,input} from './sequence'
-import {eventTick,scenes,fromDeparture,fromGround,type Scene} from './scenes'
+import {eventTick,sceneTick,scenes,fromDeparture,fromGround,type Scene} from './scenes'
 import type {Replay,Take} from './replay'
 
 export type Draft={edit:Edit;saved:boolean}
@@ -48,9 +48,9 @@ export function picker({current,stamp,pause,ready,jump,open,report}:Options){
     const here=document.createElement('div')
     here.className='film-scenes'
     for(const scene of scenes){
-      const [id,name,kind]=scene
+      const [id,name]=scene
       if(fromDeparture(scene)&&!isExercise){crew.push(scene);continue}
-      const tick=eventTick(events,kind)
+      const tick=sceneTick(events,scene)
       if(tick===undefined){(fromGround(scene)?ground:fromDeparture(scene)?crew:absent).push(scene);continue}
       const item=row(here,name,stamp(tick),()=>jump(tick))
       item.dataset.scene=id

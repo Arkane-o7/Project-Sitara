@@ -4,6 +4,9 @@ import {openWorld} from '../world'
 import type {Pilot,Snapshot} from '../pilot'
 import {exportPanel} from './output/panel'
 import {screen,icon} from './screen'
+import {Frame} from '../coordinates'
+import {peninsula} from './overflight'
+import {surface} from './surface'
 import {screeningPlan} from './prepare'
 import {screening} from './screening'
 import {workView} from './ground'
@@ -113,6 +116,17 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     mount.value=lens.mount
     select('Target').disabled=!!crewShot(frame.state)
     select('Target').value=lens.target
+    $('#filmSurface').hidden=lens.target!=='surface'||!!crewShot(frame.state)
+    if(lens.target==='surface'){
+      input('Level').checked=!!lens.level
+      set('Latitude',lens.latitude??peninsula.latitude)
+      set('Longitude',lens.longitude??peninsula.longitude)
+      const fix=surface(new Frame(frame.state),lens,world.cameras.camera.position)
+      const info=$('#filmGroundInfo')
+      info.dataset.hidden=String(fix.hidden)
+      info.textContent=(fix.hidden?'Below horizon':(fix.range/1000).toFixed(1)+' km')+
+        ' · Sun '+fix.day.toFixed(1)+'°'
+    }
     for(const k of ['focal','pan','tilt','roll'] as const)set(k[0].toUpperCase()+k.slice(1),lens[k])
     ;['East','North','Height'].forEach((s,i)=>set(s,lens.pos[i]))
     select('Sensor').value=String(project.frame.sensor)
@@ -204,7 +218,10 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     world.resize()
     guides()
     timeline.rebuild()
-    refresh()
+    // Entering the screening changes layout while the worker can still
+    // be seeking. cueClip will draw the selected camera with its own tick.
+    // Drawing now could combine a launch lens with the previous orbit.
+    if(!rolling?.cuing)refresh()
   }
   function rebuild(){
     clock=timeMap(project)
@@ -276,6 +293,9 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
   }
   for(const k of ['focal','pan','tilt','roll'] as const)bind(k[0].toUpperCase()+k.slice(1),(l,v)=>l[k]=v)
   ;['East','North','Height'].forEach((s,i)=>bind(s,(l,v)=>l.pos[i]=v))
+  input('Level').onchange=()=>aim(l=>l.level=input('Level').checked)
+  bind('Latitude',(l,v)=>l.latitude=v)
+  bind('Longitude',(l,v)=>l.longitude=v)
   select('Sensor').onchange=()=>change(e=>{e.remember();project.frame.sensor=Number(select('Sensor').value)})
   select('Iris').onchange=()=>aim(l=>l.iris=Number(select('Iris').value))
   bind('Focus',(l,v)=>l.focus=v)
@@ -637,5 +657,5 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
   if(scene&&!short)await open({scene,lead})
   // Only prepare a template on the new rehearsal that was requested.
   // Never append to a local save, a cancelled load or the fallback take.
-  if(scene&&(short||initial!==replay)&&options.get('reel')==='flight')openReel(true)
+  if(scene&&(short||initial!==replay)&&options.get('reel')==='flight')openReel(true,scene[0]==='india'||scene[0]==='longpass')
 }

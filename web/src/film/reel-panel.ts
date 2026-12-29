@@ -4,6 +4,7 @@ import {label} from '../telemetry'
 import type {FlightEvent,Snapshot} from '../pilot'
 import type {Edit} from './edit'
 import {onAir,reelLimit,segment,type CameraTrack,type Clip} from './project'
+import {indiaViews,homePasses} from './overflight'
 import {flightEdit,highlightEdit,program,type Program} from './reel'
 import {button,input,select} from './sequence'
 
@@ -30,6 +31,7 @@ export function reelPanel({edit,events,frame,ready,pause,change,warn,stamp,revie
   const earlier=button('Earlier'),later=button('Later'),remove=button('ReelRemove'),undo=button('ReelUndo')
   const clean=input('HideReel')
   const run=button('ReelPlay'),output=button('ReelExport')
+  const india=input('India')
   const short=button('Short'),detail=$('#filmShortDetail')
   const clips=()=>edit().project.reel??[]
   const selections:number[]=[]
@@ -95,22 +97,32 @@ export function reelPanel({edit,events,frame,ready,pause,change,warn,stamp,revie
     append.hidden=!moments.length
     append.disabled=n+moments.length>reelLimit
     append.textContent='Add '+moments.length+(moments.length===1?' highlight':' highlights')
-    const film=flightEdit(p,events(),frame())
-    short.hidden=detail.hidden=!film
-    if(film){
-      short.textContent=film.earth?'Add flight to orbit':'Add launch film'
-      short.disabled=!!film.limit
-      detail.textContent=film.limit||[
-        count(film.clips.length)+' with editable camera moves.',
-        film.earth?'Follow the launch from the range to the crew window.':'Hold on the distant tracker, then cut inside.',
-        p.listener==='camera'?'':'Keeps your fixed microphone.'
-      ].join(' ')
-    }
+    suggestion()
     undo.disabled=!selections.length
     selectClip(Math.min(i,n-1))
     list.querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'})
     note.textContent=n===reelLimit?'The reel is full. Remove a clip to add another.':feedback
   }
+  function suggestion(){
+    const p=edit().project
+    const film=flightEdit(p,events(),frame(),india.checked)
+    $('#filmIndiaOption').hidden=!film?.earth||!indiaViews(events()).length
+    short.hidden=detail.hidden=!film
+    if(film){
+      const coast=film.tracks.at(-1)?.pose.mount==='earth'
+      short.textContent=coast?'Add flight to India':film.earth?'Add flight to orbit':'Add launch film'
+      short.disabled=!!film.limit
+      detail.textContent=film.limit||[
+        count(film.clips.length)+' with editable camera moves.',
+        coast?'Frame the crew’s window between two passes over southern India.':
+          film.earth?'Follow the launch from the range to the crew window.':'Hold on the distant tracker, then cut inside.',
+        p.listener==='camera'?'':'Keeps your fixed microphone.'
+      ].join(' ')
+    }
+  }
+  india.onchange=suggestion
+  // Save the screening preference with the take, outside shot history.
+  clean.onchange=()=>change(e=>{e.project.screenClean=clean.checked})
   function write(items:Clip[],index:number,message:string,added:CameraTrack[]=[]){
     change(e=>{
       e.remember()
@@ -118,6 +130,7 @@ export function reelPanel({edit,events,frame,ready,pause,change,warn,stamp,revie
       p.cameras.push(...added)
       if(items.length){
         p.reel=items
+        p.screenClean=clean.checked
         if(p.output)p.output.reel=true
       }else{
         delete p.reel
@@ -146,7 +159,7 @@ export function reelPanel({edit,events,frame,ready,pause,change,warn,stamp,revie
   for(const field of [name,start,end])field.oninput=()=>{source.value='';validate()}
   source.onchange=()=>fill(choices[Number(source.value)])
   function addShort(){
-    const film=flightEdit(edit().project,events(),frame())
+    const film=flightEdit(edit().project,events(),frame(),india.checked)
     if(!film||film.limit)return
     const at=clips().length
     write([...clips(),...film.clips],at,'Added '+count(film.clips.length)+' and '+film.tracks.length+' cameras. Cue a clip to edit its shot.',film.tracks)
@@ -166,12 +179,14 @@ export function reelPanel({edit,events,frame,ready,pause,change,warn,stamp,revie
     if($('#filmExportPanel').hasAttribute('open')&&!input('UseReel').checked)input('UseReel').click()
   }
   button('ReelClose').onclick=()=>panel.close()
-  function open(withFilm=false){
+  function open(withFilm=false,overIndia=false){
     pause()
     if(!ready()){warn('Wait for the frame to settle.');return}
     if(edit().draft){warn('Add a key before building a reel.');return}
     const p=edit().project,last=p.source.end,at=Math.min(p.tick,last-1)
     const shot=segment(p.cuts,at),camera=onAir(p,at).name
+    clean.checked=withFilm||!!p.screenClean
+    india.checked=overIndia
     selections.length=0
     moments=highlightEdit(p,events()).clips
     start.max=String(last-1)
@@ -182,6 +197,10 @@ export function reelPanel({edit,events,frame,ready,pause,change,warn,stamp,revie
       ...events().filter(e=>+e.tick<last).map(e=>({name:label(e).slice(0,64),
         start:Math.max(0,+e.tick-20),end:Math.min(last,+e.tick+40)}))
     ]
+    for(const [index,pass] of homePasses(events()).entries()){
+      choices.push({name:'Sriharikota contact '+(index+1),
+        start:Math.max(pass.start,pass.tick-90),end:Math.min(pass.end,pass.tick+90)})
+    }
     const custom=new Option('Custom trim','')
     custom.disabled=true
     source.replaceChildren(custom)
@@ -190,7 +209,7 @@ export function reelPanel({edit,events,frame,ready,pause,change,warn,stamp,revie
       source.add(new Option(text,String(i)))
     }
     refresh(-1,'Add clips in any order. Use Save in the editor to keep your reel.')
-    if(withFilm){addShort();clean.checked=true}
+    if(withFilm)addShort()
     panel.showModal()
     panel.scrollTop=panel.querySelector('.reel-body')!.scrollTop=list.scrollTop=0
     if(withFilm&&!run.disabled)run.focus()

@@ -1,3 +1,4 @@
+import {indiaViews} from './overflight'
 import type {FlightEvent,Snapshot} from '../pilot'
 import {defaultLens,keyed,reelLimit,type CameraTrack,type Lens,type Clip,type Mount,type Project} from './project'
 import {timeMap} from './time-map'
@@ -90,7 +91,7 @@ export function highlightEdit(p:Project,events:FlightEvent[]){
 // A suggested short film uses separate tracks pinned to their clips. It
 // must be safe to preview or reject without touching the player's timeline.
 // Cut offsets are editorial choices around recorded events, in 20 Hz ticks.
-export function flightEdit(p:Project,events:FlightEvent[],state:Snapshot){
+export function flightEdit(p:Project,events:FlightEvent[],state:Snapshot,india=false){
   const stamp=(kind:string)=>Number(events.find(e=>e.kind===kind)?.tick)
   const fire=stamp('ignition'),seat=stamp('crew-seated')
   const release=stamp('booster-release'),sight=stamp('earth-observed')
@@ -120,6 +121,9 @@ export function flightEdit(p:Project,events:FlightEvent[],state:Snapshot){
   if(release-18>=fire+202&&release+54<=p.source.end)
     shot('Booster release','Looking aft',release-18,release+54,'onboard',
       {focal:16,exposure:.18},{focal:14})
+  const [first,later]=india?indiaViews(events):[]
+  const include=first&&later&&first.start>=clips.at(-1)!.end&&later.end<=p.source.end
+  if(include)shot(first.name,'Peninsula',first.start,first.end,'earth',first.a,first.b)
   if(sight-86>=clips.at(-1)!.end&&sight+68<=p.source.end){
     shot('Watching Earth','Starboard profile',sight-86,sight-12,'starboardProfile',
       {focal:23,pan:8,tilt:-5,exposure:.38},{focal:19,pan:-1,tilt:1,exposure:.12})
@@ -127,6 +131,7 @@ export function flightEdit(p:Project,events:FlightEvent[],state:Snapshot){
       {focal:20,exposure:.12},{focal:30,exposure:.02})
   }
   const earth=tracks.at(-1)!.pose.mount==='right'
+  if(earth&&include)shot(later.name,'Inland',later.start,later.end,'earth',later.a,later.b)
   const limit=p.cameras.length+tracks.length>32?'Free up '+tracks.length+' camera slots.':
     (p.reel?.length??0)+clips.length>reelLimit?'The reel needs room for '+clips.length+' clips.':''
   return {clips,tracks,limit,earth}

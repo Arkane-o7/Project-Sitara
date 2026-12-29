@@ -11,8 +11,12 @@ import {openBrowser} from './browser.mjs'
 const out=process.env.ART??'../artifacts/short-flight'
 const base=process.env.BASE??'http://127.0.0.1:4185'
 const scene=process.env.SCENE??'window'
-const orbit=scene==='window'
-const want=['range','cabin','onboard',...(orbit?['starboardProfile','right']:[])]
+const india=scene==='india'||scene==='longpass'
+const orbit=scene==='window'||india
+const want=['range','cabin','onboard']
+if(india)want.push('earth')
+if(orbit)want.push('starboardProfile','right')
+if(india)want.push('earth')
 await mkdir(out,{recursive:true})
 const browser=await openBrowser()
 // The process sum includes browser overhead and may include shared pages
@@ -81,6 +85,10 @@ try{
   assert.equal(original.backend,tier==='gl'?'WebGL 2':'WebGPU')
   assert.equal(original.film.playing,false)
   assert.equal(list.length,want.length)
+  if(orbit){
+    assert.ok(await el('India').isVisible())
+    assert.equal(await el('India').isChecked(),india)
+  }
   assert.equal(await page.evaluate(()=>document.activeElement.id),'filmReelPlay')
   const tracks=list.map(c=>original.film.cameras.find(t=>t.id===c.camera))
   assert.deepEqual(tracks.map(t=>t.pose.mount),want)
@@ -101,6 +109,14 @@ try{
     assert.equal(empty.film.reel,undefined)
     assert.equal(empty.film.cameras.length,original.film.cameras.length-want.length)
     assert.deepEqual(empty.film.cuts,original.film.cuts)
+    if(india){
+      await el('India').uncheck()
+      await click('Short')
+      const short=await read()
+      assert.deepEqual(short.film.reel.map(c=>c.start),[1168,1348,3902,234353,234427])
+      await click('ReelUndo')
+      await el('India').check()
+    }
     await click('Short')
     const restored=await read()
     for(const k of ['cuts','cameras','speeds','source','reel'])assert.deepEqual(restored.film[k],original.film[k])
@@ -116,7 +132,13 @@ try{
         assert.equal(r.film.camera,clip.camera)
         assert.equal(r.film.mount,want[i])
         assert.ok(r.film.keys.some(k=>k.tick===clip.start))
-        if(i===1||i>2)assert.equal(r.audio.pose[4],2)
+        if(['cabin','starboardProfile','right'].includes(want[i]))assert.equal(r.audio.pose[4],2)
+        if(want[i]==='earth'){
+          assert.equal(r.audio.pose[4],0)
+          assert.equal(r.audio.pose[17],0)
+          assert.equal(r.film.target,'surface')
+          assert.ok(r.state.network.stations[0].visible)
+        }
         await shot('in-'+i)
         await still()
         if(i===1&&process.env.RECUT){
@@ -156,6 +178,10 @@ try{
         }
         if(process.env.STILLS){
           const transitions=[[1201,1250,1305],[1355],[3920,3921,3952],[234396],[234439]]
+          if(india){
+            transitions.splice(3,0,[124917])
+            transitions.push([1192937])
+          }
           for(const t of transitions[i]){
             await input('Tick',t)
             await ready(t)
@@ -182,6 +208,11 @@ try{
       }
       if(process.env.FRAMES_ONLY){await page.close();continue}
     }
+    if(process.env.WITH_EDITOR){
+      await show()
+      await el('HideReel').uncheck()
+      await click('ReelClose')
+    }
     await click('Save')
     await page.waitForSelector('#filmEditor[data-saved=true]')
     await page.goto(base+'/flight.html?film=launch'+route)
@@ -193,6 +224,7 @@ try{
     for(const k of ['cuts','cameras','speeds','source','reel'])assert.deepEqual(opened.film[k],original.film[k])
     await el('Rate').selectOption(process.env.RATE??'5')
     await show()
+    assert.equal(await el('HideReel').isChecked(),!process.env.WITH_EDITOR,'Restore the screening setting')
   }
   if(process.env.FRESH&&process.env.RATE){
     await click('ReelClose')
@@ -218,6 +250,9 @@ try{
       }
       requestAnimationFrame(watch)
     })
+    if(process.env.PRIMED){
+      assert.ok(await el('HideReel').isChecked(),'Clean preview must prepare every cut')
+    }
     const begin=await page.evaluate(()=>performance.now())
     await click('ReelPlay')
     await page.waitForFunction(()=>window.air?.length>0&&!JSON.parse(window.render_game_to_text()).film.playing&&document.querySelector('#filmStatus').textContent==='Reel ended'||document.querySelector('#filmStatus').dataset.error==='true',null,{timeout:100000})
@@ -244,6 +279,8 @@ try{
       assert.equal(rows.at(-1)?.tick,c.end-1)
       assert.ok(rows.every(a=>a.presented===a.tick&&a.shot===c.camera&&a.mount===want[i]))
     }
+    if(india&&process.env.PRIMED&&!process.env.RATE&&process.env.FRESH)
+      for(const t of [124917,1192937])assert.ok(air.some(a=>a.tick===t))
     for(const t of orbit?[1200,3920,234439]:[1200,3920])assert.ok(air.some(a=>a.tick===t))
     await shot('end'+suffix)
     console.log(tier,process.env.FRESH?'direct play':'restored, played',air.length,'frames through',list.length,'clips')

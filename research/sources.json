@@ -2142,6 +2142,15 @@
     "reviewed": "2026-12-27"
   },
   {
+    "id": "A46",
+    "publisher": "NASA Earth Observatory",
+    "title": "India by Night and Day",
+    "url": "https://science.nasa.gov/earth/earth-observatory/india-by-night-and-day-85153//",
+    "supports": "Gemini 11 S66-54677 and ISS042-E-135100 show the coast, cloud bands and contrasting settlement lights.",
+    "limit": "Visual reference only. Different dates, lenses, orbits and processing preclude a calibration of this fictional flight.",
+    "reviewed": "2026-12-29"
+  },
+  {
     "id": "R03",
     "publisher": "Tata Consulting Engineers for SDSC SHAR",
     "title": "SVAB rail drawings 04–07, incl. TCE.7517A-CV-404-T-6401 P0, 21 Nov 2014, archived sheets",

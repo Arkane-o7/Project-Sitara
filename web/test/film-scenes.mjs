@@ -18,7 +18,7 @@ const native=(commands)=>{
   return rows
 }
 const scenes={
-  orbit:176595,window:234439,separation:17569,deorbit:5084415,entry:5088110,plasma:5090047,
+  orbit:176595,india:124917,window:234439,longpass:1192937,separation:17569,deorbit:5084415,entry:5088110,plasma:5090047,
   chutes:5101978,splash:5106282,boat:5110348,stern:5136220,recovery:5146158,
   launch:1200,stage:3920
 }
@@ -49,6 +49,11 @@ try{
     assert.deepEqual(f.events,target.events)
     assert.equal(f.film.source.record,reference[3].save)
     assert.equal(f.film.source.end,5146158)
+    if(id==='india'||id==='longpass'){
+      assert.equal(f.film.mount,'earth')
+      assert.equal(f.film.target,'surface')
+      assert.ok(f.state.network.stations[0].visible)
+    }
     if(id==='window'){
       // Reconstruct local forward in ECI with the site quaternion. The
       // pilot observes along +X of the capsule, through the starboard glass.

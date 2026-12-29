@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Surface tracking and two recorded India passes
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. With Web-20 3a9fd30 and its peeled tag verified, added the 37-second India edit and kept the 23-second window cut. Compared NASA photographs, native states and A24 settlement projections with both backends. Both showed 740 distinct pilot ticks. Inspected all six movie cuts, decoded 1,776,000 stereo samples with zero lag and found the first engine sample within one sample of the wind solution. Reopening now preserves clean screening. Removed an unnecessary resize redraw during a seek after a 5,292 ms delay on repeat. shore25 repeat preview passed the lighting and gap checks. See shore15, shore17, shore21-2, shore22-cuts.jpg and shore25. The regional boundary, mixed source dates and independent hardware review remain open. [Verification](documentation/director.md#india-from-orbit).
+
 ## 2026-12-29 · M4 and M6 · Web-20 Window offline launchers
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. 313034a verified on main and film-director. The --film launcher and both Mac command variants passed local checks. The 39,680,746-byte ZIP is local. launch20-04 through 09 verified extraction, both renderers, 460-tick screenings, cancellation, a 23-second synchronized Low movie, phase starts, return and escape. pair20 matched the mission, early and abort flights between native and the extracted pilot. See launch20-08-watched.jpg, launch20-10-sea.jpg and launch20-13-abort.jpg. Old duplicate package data consolidated under STORAGE. Now 98.458 GB counted. Windows and physical low-end hardware pending. [Verification](documentation/director.md#web-20-window).

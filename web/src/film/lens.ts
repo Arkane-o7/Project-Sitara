@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {surface,orbitalEye} from './surface'
 import {local} from '../assembly'
 import {workFocal,workSlot,workView} from './ground'
 import {isCabin,portrait,portraits} from '../cabin-lens'
@@ -30,11 +31,13 @@ export function available(mount:Mount,s:Snapshot){
   if(crew==='van')return Object.hasOwn(rideViews,mount)
   if(crew==='walk')return mount==='walk'
   if(Object.hasOwn(fitViews,mount)||Object.hasOwn(rideViews,mount))return false
+  if(mount==='earth')return s.altitude>=50000
   if(mount==='walk')return !s.boarded
   return !isCabin(mount)||s.boarded
 }
 export function mode(mount:Mount):CameraName{
   switch(mount){
+    case 'earth':return 'chase'
     case 'free':case 'range':return 'remote'
     case 'yardWide':case 'yardDetail':case 'yardAlternate':
     case 'chair':case 'dial':case 'side':case 'fitting':
@@ -78,7 +81,24 @@ export function compose(frame:Frame,c:T.PerspectiveCamera,lens:Lens,sensor:numbe
   let plane=frame.shipPoint(portrait(lens.mount)?portraits[lens.mount].aim:survey?.aim??[0,0,26.5])
   if(lens.mount==='portProfile'||lens.mount==='starboardProfile')
     plane=frame.shipPoint(portraits[lens.mount==='portProfile'?'portCrew':'starboardCrew'].aim)
-  if(lens.target!=='native'&&!crewShot(frame.s)){
+  if(lens.mount==='earth'){
+    c.position.copy(orbitalEye(frame))
+    c.up.copy(frame.vector([0,0,1]))
+    c.near=.5
+    c.far=2e7
+    plane=c.position.clone().addScaledVector(frame.up,75-frame.s.altitude)
+    c.lookAt(plane)
+  }
+  if(lens.target==='surface'&&!crewShot(frame.s)){
+    const target=surface(frame,lens,c.position)
+    plane=target.point
+    // At nadir the limb gives no unique roll. Fall back to grid north.
+    const radial=frame.up.clone().cross(plane.clone().sub(c.position))
+    c.up.copy(lens.level&&radial.length()>target.range*1e-6?frame.up:target.north)
+    c.lookAt(plane)
+    c.far=Math.max(c.far,target.range*1.25)
+    subject=undefined
+  }else if(lens.target!=='native'&&!crewShot(frame.s)){
     const up=new T.Vector3(0,1,0)
     const ground=['free','tower','range'].includes(lens.mount)
     c.up.copy(ground?up:frame.up)

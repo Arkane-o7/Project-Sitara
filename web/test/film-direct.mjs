@@ -82,8 +82,14 @@ try{
   await el('ReelPanel').waitFor({timeout:90000})
   const initial=await read()
   assert.equal(initial.backend,tier==='gl'?'WebGL 2':'WebGPU')
+  const india=scene==='india'||scene==='longpass'
+  if(india)assert.equal(initial.film.reel.length,7)
   if(!full){
     const trims=[[1338,1348],[1348,1356],[3916,3925],[234418,234427],[234427,234435]]
+    if(india){
+      trims.splice(3,0,[124914,124922])
+      trims.push([1192931,1192942])
+    }
     for(const i of initial.film.reel.keys()){
       await el('ReelList').locator('button').nth(i).click()
       await field('ClipIn',trims[i][0])

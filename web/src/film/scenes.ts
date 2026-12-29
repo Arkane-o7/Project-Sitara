@@ -1,3 +1,4 @@
+import {indiaViews} from './overflight'
 import {groundEdit,groundScenes} from './ground'
 import type {FlightEvent,Snapshot} from '../pilot'
 import {departureEdit,departureScenes} from './departure'
@@ -12,7 +13,9 @@ export const scenes=[
   ['stage','Booster release','booster-release'],
   ['separation','Module release','module-release'],
   ['orbit','Orbit confirmed','orbit-certified'],
+  ['india','India · first pass','sriharikota-pass'],
   ['window','Earth observation','earth-observed'],
+  ['longpass','India · long pass','sriharikota-longpass'],
   ['deorbit','Service release','service-release'],
   ['entry','Entry interface','entry-interface'],
   ['plasma','Radio blackout','plasma-loss'],
@@ -30,9 +33,15 @@ export function eventTick(events:FlightEvent[],kind:string){
   return match?Number(match.tick):undefined
 }
 
+export function sceneTick(events:FlightEvent[],scene:Scene){
+  if(scene[0]==='india'||scene[0]==='longpass')
+    return indiaViews(events)[scene[0]==='india'?0:1]?.tick
+  return eventTick(events,scene[2])
+}
+
 export function missionProject(source:Flight,events:FlightEvent[],scene?:Scene,survey:Snapshot[]=[]){
   const ignition=eventTick(events,'ignition')
-  const tick=scene?eventTick(events,scene[2]):ignition??0
+  const tick=scene?sceneTick(events,scene):ignition??0
   if(tick===undefined)throw Error('The pilot did not reach this scene.')
   const p=createProject(source,tick)
   p.name=scene?(fromGround(scene)?'Ground to flight · Exercise':fromDeparture(scene)?'Crew departure · Exercise':'Gaganyaan · Full rehearsal'):'Imported flight · Take 1'
@@ -93,6 +102,16 @@ export function missionProject(source:Flight,events:FlightEvent[],scene?:Scene,s
     cut(wet+100,sea)
     const inside=eventTick(events,'stern-crossing')
     if(inside!==undefined)ramp(sea,inside-150,inside+90,35,0)
+  }
+  for(const {start,end,a,b,name} of indiaViews(events)){
+    if(end>source.end||p.cuts.some(c=>c.tick>=start&&c.tick<=end))continue
+    const hold=onAir(p,end).id
+    const id=add(name,'earth',a.focal,a.exposure)
+    const track=p.cameras[id-1]
+    Object.assign(track.pose,a)
+    track.keys=[{...track.pose,...a,tick:start,curve:'ease'},{...track.pose,...b,tick:end-1,curve:'ease'}]
+    cut(start,id)
+    cut(end,hold)
   }
   departureEdit(p,events)
   groundEdit(p,events,survey)

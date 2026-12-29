@@ -1,3 +1,4 @@
+import {peninsula} from './overflight'
 import type {Snapshot,V3} from '../pilot'
 import {recordingInfo} from '../recording-data'
 
@@ -7,17 +8,18 @@ export const mounts={
   free:'Free camera',range:'Range tracker',tower:'Service tower',chase:'Chase',onboard:'Onboard',
   seat:'Crew seat',cabin:'Crew wide',portCrew:'Port portrait',centreCrew:'Centre portrait',
   starboardCrew:'Starboard portrait',portProfile:'Port at window',starboardProfile:'Starboard at window',
-  left:'Port window',right:'Starboard window',
+  left:'Port window',right:'Starboard window',earth:'Virtual orbital camera',
   yardWide:'Ground wide',yardDetail:'Ground detail',yardAlternate:'Ground reverse',
   fitting:'Suit room',chair:'Suit close-up',dial:'Pressure gauge',side:'Suit profile',
   van:'Van follow',road:'Approach',passenger:'Front passenger',riders:'Van interior',walk:'On foot'
 }
 export type Mount=keyof typeof mounts
-export const targets={stack:'Launch vehicle',crew:'Crew module',base:'Engine bells',pad:'Launch table',fixed:'Fixed heading',native:'Mount axis'}
+export const targets={stack:'Launch vehicle',crew:'Crew module',base:'Engine bells',pad:'Launch table',fixed:'Fixed heading',native:'Mount axis',surface:'Surface coordinates'}
 export type Target=keyof typeof targets
 export const curves={linear:'Linear',ease:'Ease in and out',hold:'Hold'}
 export type Lens={
   mount:Mount; target:Target; pos:V3; pan:number; tilt:number; roll:number
+  latitude?:number; longitude?:number; level?:boolean
   focal:number; focus:number; iris:number; exposure?:number
   warmth?:number; contrast?:number; saturation?:number; gradeMix?:number
 }
@@ -33,7 +35,7 @@ export type Project={
   preview?:number|null; cameras:CameraTrack[]; cuts:Cut[]; speeds:{tick:number;rate:number}[]
   frame:{width:number;height:number;fps:[number,number];sensor:number;shutter?:number}
   output?:{start:number;end:number;reel?:boolean}
-  reel?:Clip[]
+  reel?:Clip[]; screenClean?:boolean
   listener:'camera'|'range'|'cabin'; mix:{exterior:number;crew:number;radio:number;ambience?:number;structure?:number}
 }
 export const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v))
@@ -42,10 +44,10 @@ export const sourceOf=({scenario,revision,model,seed,run,branch,tick}:Snapshot,r
 export function defaultLens(mount:Mount,range=3000):Lens{
   const near=!['free','tower','range'].includes(mount)
   const focal={free:21,range:Math.round(range*20.25/78),tower:16,chase:28,onboard:16,seat:21,cabin:16,portCrew:32,centreCrew:31,starboardCrew:32,
-    portProfile:19,starboardProfile:19,left:19,right:19,
+    portProfile:19,starboardProfile:19,left:19,right:19,earth:40,
     yardWide:14,yardDetail:20,yardAlternate:18,
     fitting:18,chair:29,dial:32,side:29,van:31,road:27,passenger:17,riders:16,walk:15}
-  return {mount,target:near?'native':'stack',pos:[0,-78,1.6],pan:0,tilt:0,roll:0,
+  return {mount,...(mount==='earth'?peninsula:{}),target:mount==='earth'?'surface':near?'native':'stack',pos:[0,-78,1.6],pan:0,tilt:0,roll:0,
     focal:clamp(focal[mount],8,5000),focus:0,iris:0,exposure:0}
 }
 export const createProject=(source:Flight,tick:number):Project=>({
@@ -80,6 +82,11 @@ export function keyed(track:CameraTrack,tick:number):Lens{
   const angle=(x:number,y:number)=>lerp(x,x+((y-x+540)%360)-180)
   lens.pos=a.pos.map((x,j)=>lerp(x,b.pos[j])) as V3
   for(const k of ['pan','tilt','roll'] as const)lens[k]=angle(a[k],b[k])
+  if(a.target==='surface'){
+    lens.latitude=lerp(a.latitude??peninsula.latitude,b.latitude??peninsula.latitude)
+    const degrees=angle(a.longitude??peninsula.longitude,b.longitude??peninsula.longitude)
+    lens.longitude=((degrees+180)%360+360)%360-180
+  }
   lens.focal=lerp(a.focal,b.focal)
   lens.exposure=lerp(a.exposure??0,b.exposure??0)
   for(const k of ['warmth','contrast','saturation','gradeMix'] as const){
@@ -103,6 +110,9 @@ const numeric=(n:number,min:number,max:number)=>Number.isFinite(n)&&n>=min&&n<=m
 const named=(s:string)=>typeof s==='string'&&s.trim().length>0&&s.length<=64
 export function validLens(l:Lens){
   return l&&Object.hasOwn(mounts,l.mount)&&Object.hasOwn(targets,l.target)&&
+    (l.level===undefined||typeof l.level==='boolean')&&
+    (l.latitude===undefined||numeric(l.latitude,-90,90))&&
+    (l.longitude===undefined||numeric(l.longitude,-180,180))&&
     Array.isArray(l.pos)&&l.pos.length===3&&l.pos.every(x=>numeric(x,-1000000,1000000))&&
     [l.pan,l.tilt,l.roll].every(x=>numeric(x,-180,180))&&numeric(l.focal,8,5000)&&
     numeric(l.iris,0,64)&&numeric(l.focus,0,10000000)&&numeric(l.exposure??0,-4,4)&&
@@ -132,6 +142,7 @@ export function decodeProject(text:string):Project{
     !ordered(p.cuts)||p.cuts[0]?.tick!==0||!p.cuts.every(k=>p.cameras.some(c=>c.id===k.camera))||
     !ordered(p.speeds)||p.speeds[0]?.tick!==0||!p.speeds.every(k=>numeric(k.rate,.05,100))||
     !f||![f.width,f.height].every(x=>Number.isInteger(x)&&numeric(x,64,8192))||
+    p.screenClean!==undefined&&typeof p.screenClean!=='boolean'||
     p.reel!==undefined&&(!Array.isArray(p.reel)||!p.reel.length||p.reel.length>reelLimit||
       !p.reel.every(c=>c&&named(c.name)&&tick(c.start)&&tick(c.end)&&c.start<c.end&&
         (c.camera===undefined||p.cameras.some(track=>track.id===c.camera))))||
