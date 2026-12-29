@@ -1,6 +1,7 @@
 import * as T from 'three/webgpu'
-import {dot,length,max,min,mix,positionView,screenCoordinate,smoothstep,texture,uniform,uv,vec2,vec3} from 'three/tsl'
+import {dot,float,length,max,min,mix,positionLocal,positionView,smoothstep,texture,uniform,uv,vec2,vec3} from 'three/tsl'
 
+import {apronLight,groundDetail} from './ground-detail'
 import {buildGrove} from './grove'
 import {file} from './platform'
 
@@ -67,25 +68,58 @@ export async function buildSite(low:boolean,photo:T.Texture) {
   grid.computeVertexNormals()
   // Match the Mac transition on actual terrain range. The same close raster
   // is also sampled by the atmospheric shader below the local relief.
-  const groundMaterial=new T.MeshStandardNodeMaterial({roughness:.94,side:T.DoubleSide})
+  const groundMaterial=new T.MeshPhysicalNodeMaterial({specularIntensity:.20,roughness:.94,side:T.DoubleSide,transparent:true,forceSinglePass:true})
   const st=uv(), border=min(st,st.oneMinus())
   const weight=smoothstep(0,.055,min(border.x,border.y))
     .mul(smoothstep(1100,5600,length(positionView)).oneMinus())
-  const noise=dot(screenCoordinate.xy.floor(),vec2(.06711056,.00583715)).fract().mul(52.982).fract()
-  groundMaterial.maskNode=weight.greaterThan(noise.add(.00001))
+  // Blend at the range boundary instead of a visible screen-door pattern
+  // across the coast. Render before the other transparent local effects.
+  groundMaterial.opacityNode=weight
+  groundMaterial.maskNode=weight.greaterThan(.00001)
   const spill=uniform(0)
-  const pos=st.mul(20480).sub(vec2(16828.3875,20480-11458.4562))
-  const seams=pos.div(4.8).fract().sub(.5).abs()
-  const joint=smoothstep(.486,.499,max(seams.x,seams.y))
-  const concreteTint=vec3(.147,.141,.137).mul(joint.mul(.34).oneMinus())
-  const base=mix(concreteTint,texture(photo).rgb.mul(.25),smoothstep(45,61,max(pos.x.abs(),pos.y.abs())))
-  groundMaterial.colorNode=base.mul(spill.mul(smoothstep(55,215,length(pos)).mul(.66).add(.31)).oneMinus())
+  const yawAxis=uniform(new T.Vector2(1,0))
+  const solar=uniform(new T.Vector3())
+  const grain=groundDetail(low)
+  // Use local metres, independent of the rebased flight origin. The DEM
+  // and registered satellite raster retain their original coordinates.
+  const p=positionLocal.xz
+  const pad=vec2(p.x.mul(yawAxis.x).sub(p.y.mul(yawAxis.y)),dot(p,yawAxis.yx))
+  const coarse=texture(grain,p.div(252))
+  const mid=texture(grain,p.div(46).add(coarse.rg.mul(.035)))
+  const fine=texture(grain,p.div(6.7))
+  const pixel=texture(photo).rgb.mul(.25)
+  const water=smoothstep(.002,.018,pixel.b.sub(pixel.r))
+  const variation=coarse.r.mul(.41).add(mid.r.mul(.37)).add(fine.g.mul(.22)).sub(.5)
+  const cover=smoothstep(-.034,.008,pixel.g.sub(pixel.r).add(variation.mul(.09)))
+  const earth=mix(vec3(.157,.134,.064),vec3(.052,.12,.029),cover)
+  const textureLight=variation.mul(1.44).add(1).sub(mid.b.mul(.15)).add(mid.g.sub(.5).mul(.47))
+  const scrub=mix(pixel,earth,float(.5)).mul(textureLight)
+  const landColour=mix(scrub,pixel,water)
+  // Far-side penetration and a short contact component from the registered
+  // canopy. Offset along the actual local solar vector, including at dusk.
+  const footprint=p.add(vec2(2048,2570)).div(4096)
+  const edge=min(footprint,footprint.oneMinus())
+  const inside=smoothstep(0,.012,min(edge.x,edge.y))
+  const canopy=texture(crowns.field,footprint).r
+  const direction=solar.xz.div(solar.y.max(.27).mul(4096))
+  const a=smoothstep(.10,.31,texture(crowns.field,footprint.add(direction.mul(3))).r)
+  const b=smoothstep(.33,.56,texture(crowns.field,footprint.add(direction.mul(8))).r)
+  const shadow=max(a,b).mul(smoothstep(-.01,.19,solar.y))
+  const root=smoothstep(0,.42,canopy)
+  const shade=root.mul(.62).add(shadow.mul(.47)).clamp(0,.78).mul(inside)
+  const wooded=mix(landColour,vec3(.046,.061,.024).mul(textureLight),root.mul(inside).mul(.50))
+  const soil=wooded.mul(shade.oneMinus())
+  const yard=smoothstep(45,61,max(pad.x.abs(),pad.y.abs()))
+  const stone=vec3(.147,.141,.137).mul(mid.r.mul(.46).add(fine.g.mul(.24)).add(.65))
+  const base=mix(stone,soil,yard).mul(apronLight(pad))
+  groundMaterial.colorNode=base.mul(spill.mul(smoothstep(55,215,length(p)).mul(.66).add(.31)).oneMinus())
   const land=new T.Mesh(grid,groundMaterial)
+  land.renderOrder=-5
   land.receiveShadow=true
   site.add(land)
 
   // Rails, approach paving and apron fixtures come from the shared pad export.
-  site.add(crowns)
+  site.add(crowns.clumps)
   const deck=new T.Group()
   const upper=new T.SpotLight(0xffebcf,128,18,1.12,.72,2)
   for (const h of [5,24,43]) {
@@ -97,15 +131,18 @@ export async function buildSite(low:boolean,photo:T.Texture) {
     deck.add(lamp,lamp.target)
   }
   site.add(deck)
-  function light(local:number,range:number,yaw:number,inside:boolean) {
+  function light(local:number,range:number,yaw:number,inside:boolean,sun:T.Vector3) {
     // The top lamp was flooding the sealed cabin through the hull.
     // Other deck lamps fall off before reaching the crew station.
     upper.intensity=inside?0:128
+    solar.value.copy(sun)
+    yawAxis.value.set(Math.cos(yaw),Math.sin(yaw))
     deck.rotation.y=yaw
     spill.value=local
     land.visible=range<18500
     deck.visible=range<5600
-    crowns.visible=range<5100
+    crowns.clumps.visible=range<5100
+    crowns.detail.visible=range<(low?840:1610)
   }
-  return {root:site,light}
+  return {root:site,light,grain}
 }

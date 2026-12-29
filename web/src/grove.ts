@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import {attribute,cameraPosition,dot,length,mix,normalViewGeometry,positionView,positionWorld,screenCoordinate,smoothstep,texture,uv,vec2,vec3} from 'three/tsl'
+import {attribute,cameraPosition,cameraWorldMatrix,dot,length,max,mix,normalViewGeometry,normalize,positionGeometry,positionView,positionWorld,screenCoordinate,smoothstep,texture,uv,vec2,vec3,vec4} from 'three/tsl'
 import {file} from './platform'
 
 // SFOR v1 uses the same ENU placement and terrain height as the Unreal client.
@@ -12,13 +12,18 @@ export async function buildGrove(low:boolean) {
   const [magic,version,count,stride]=new Uint32Array(raw,0,4)
   if(magic!==0x524f4653||version!==1||stride!==28||count<1||count>24000||16+stride*count!==raw.byteLength)
     throw Error('Invalid canopy survey')
-  const pos=new Float32Array(count*36),normal=new Float32Array(count*36)
-  const shades=new Uint8Array(count*48),coords=new Float32Array(count*24)
-  const indices=new Uint32Array(count*18)
+  // Local canopy heights in a 4096 m window, centred on the stand
+  // survey rather than the pad. Deposit a rounded footprint per stand.
+  const size=low?1024:2048, scale=size/4096
+  const heights=new Uint8Array(size*size)
+  const centres:number[]=[],tones:number[]=[]
+  const pos=new Float32Array(count*39),normal=new Float32Array(count*39)
+  const shades=new Uint8Array(count*52),coords=new Float32Array(count*26)
+  const indices=new Uint32Array(count*24)
   const scalars=new Float32Array(raw,16),bytes=new Uint8Array(raw,16)
   // Two vertical projections and a common overhead crown. Keep bark and
   // branches visible through the transparent intervals without alpha sorting.
-  let k=0
+  let k=0,at=0
   for(let i=0;i<count;i++) {
     const f=7*i,b=stride*i+24
     const e=scalars[f],n=scalars[f+1],z=scalars[f+2],w=scalars[f+3],h=scalars[f+4]
@@ -26,29 +31,66 @@ export async function buildGrove(low:boolean) {
     if(!(e*e+n*n+z*z<16e6&&w>1&&w<30&&h>1&&h<32&&yaw>=0&&yaw<6.284&&shape<4))
       throw Error('Invalid foliage dimensions')
     const x=Math.cos(yaw)*w*.5,y=Math.sin(yaw)*w*.5
+    const cx=(e+2048)*scale-.5,cy=(2570-n)*scale-.5,r=w*.68*scale
+    for(let iy=Math.ceil(cy-r);iy<=cy+r;iy++)for(let ix=Math.ceil(cx-r);ix<=cx+r;ix++){
+      if(ix<0||iy<0||ix>=size||iy>=size)continue
+      const t=1-((ix-cx)**2+(iy-cy)**2)/(r*r)
+      if(t>0)heights[iy*size+ix]=Math.max(heights[iy*size+ix],Math.min(255,Math.round(h*12*Math.sqrt(t))))
+    }
+    const tint=.81+Math.sin(yaw*7.43+e*.075)*.15+Math.cos(n*.077)*.09
+    const warm=.96+.18*Math.cos(e*.112+n*.081)
+    // Give near stands distinct offsets in depth. Only add foliage
+    // inside a surveyed cluster, keeping its original trunk and species.
+    const range=low?330:675
+    if(e*e+n*n<range*range){
+      const clusters=low?7:13
+      let seed=(Math.floor(yaw*4294967296)^i)>>>0
+      const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+      for(let j=0;j<clusters;j++){
+        const az=yaw+j*2.39996
+        const radius=j===0?0:Math.sqrt(random())*.34
+        const height=j===0?.81:.51+.31*random()-.18*radius
+        const span=Math.min(.51,.30+random()*.19,2*(1-height)*h/w)
+        centres.push(e+w*radius*Math.cos(az),z+height*h,-n+w*radius*Math.sin(az),w*span)
+        const hue=(.74+random()*.55)*tint*height*1.86/255
+        tones.push(bytes[b]*hue*warm*1.09,bytes[b+1]*hue,bytes[b+2]*hue*.95,Math.floor(random()*4))
+      }
+      // Low sprays in the same footprint break up the exposed trunk line.
+      for(let j=0;j<(low?2:5);j++){
+        const angle=yaw+6.28318*random(),size=w*(.13+random()*.20)
+        centres.push(e+w*.35*Math.cos(angle),z+.17*size,-n+w*.35*Math.sin(angle),size)
+        const hue=(1.06+random()*.64)*tint/255
+        tones.push(bytes[b]*hue*1.31,bytes[b+1]*hue,bytes[b+2]*hue*.91,3)
+      }
+    }
     function card(sx:number,sy:number,cap=false) {
-      const at=k*1.5
-      indices[at]=indices[at+3]=k
-      indices[at+1]=k+1
-      indices[at+2]=indices[at+4]=k+2
-      indices[at+5]=k+3
-      for(let j=0;j<4;j++,k++) {
-        const right=j===1||j===2,top=j<2
-        const dx=(right?sx:-sx)+(cap?(top?y:-y):0)
-        const dy=(right?sy:-sy)+(cap?(top?-x:x):0)
+      if(cap){
+        // A raised centre removes the flat shelf visible in oblique
+        // views and blends the two vertical projections into the crown.
+        for(let j=0;j<4;j++){
+          indices[at++]=k+j;indices[at++]=k+(j+1)%4;indices[at++]=k+4
+        }
+      }else{
+        indices[at++]=k;indices[at++]=k+1;indices[at++]=k+2
+        indices[at++]=k;indices[at++]=k+2;indices[at++]=k+3
+      }
+      for(let j=0;j<(cap?5:4);j++,k++) {
+        const centre=j===4,right=j===1||j===2,top=j<2
+        const dx=centre?0:(right?sx:-sx)+(cap?(top?y:-y):0)
+        const dy=centre?0:(right?sy:-sy)+(cap?(top?-x:x):0)
         pos[3*k]=e+dx
-        pos[3*k+1]=z+(cap?.63*h:top?h:0)
+        pos[3*k+1]=z+(cap?(centre?.89:.36)*h:top?h:-.068*h)
         pos[3*k+2]=-n-dy
         const nx=dx*1.2/w,nz=-dy*1.2/w,inv=1/Math.sqrt(1+nx*nx+nz*nz)
         normal[3*k]=nx*inv
         normal[3*k+1]=inv
         normal[3*k+2]=nz*inv
-        coords[2*k]=(shape+(right?1:0))*.25
-        coords[2*k+1]=(cap?.5:0)+(top?0:.5)
-        shades[k*4]=bytes[b]
-        shades[k*4+1]=bytes[b+1]
-        shades[k*4+2]=bytes[b+2]
-        shades[k*4+3]=255
+        coords[2*k]=(shape+(centre?.5:right?1:0))*.25
+        coords[2*k+1]=(cap?.5:0)+(centre?.25:top?0:.5)
+        shades[k*4]=Math.round(bytes[b]*tint*warm)
+        shades[k*4+1]=Math.round(bytes[b+1]*tint)
+        shades[k*4+2]=Math.round(bytes[b+2]*tint*.92)
+        shades[k*4+3]=cap?(centre?240:125):top?255:0
       }
     }
     card(x,y)
@@ -63,8 +105,8 @@ export async function buildGrove(low:boolean) {
   geometry.setIndex(new T.BufferAttribute(indices,1))
   atlas.flipY=false
   atlas.colorSpace=T.NoColorSpace
-  const leaves=new T.MeshStandardNodeMaterial({roughness:.94,side:T.DoubleSide})
-  const mask=texture(atlas,uv()),ink=attribute<'vec4'>('pigment','vec4').rgb
+  const leaves=new T.MeshPhysicalNodeMaterial({roughness:.98,specularIntensity:.078,side:T.DoubleSide})
+  const mask=texture(atlas,uv()),pigment=attribute<'vec4'>('pigment','vec4')
   const noise=dot(screenCoordinate.xy.floor(),vec2(.06711056,.00583715)).fract().mul(52.982).fract()
   const rise=cameraPosition.sub(positionWorld).normalize().y.abs()
   const canopy=uv().y.lessThan(.5).select(1,smoothstep(.14,.47,rise))
@@ -73,10 +115,44 @@ export async function buildGrove(low:boolean) {
   // Normals describe the volume of the crown, independent of the
   // orientation of its projections. Do not turn them over on back faces.
   leaves.normalNode=normalViewGeometry
-  leaves.colorNode=mix(ink,vec3(.096,.068,.041),mask.b).mul(mask.g.mul(1.04).add(.37))
+  const high=smoothstep(.04,.98,pigment.a)
+  const foliage=pigment.rgb.mul(mix(vec3(.26,.35,.41),vec3(1.53,1.31,1.09),high))
+  const shade=mask.g.mul(mask.g).mul(1.29).add(.36)
+  leaves.colorNode=mix(foliage,vec3(.081,.051,.027),mask.b).mul(shade)
   const clumps=new T.Mesh(geometry,leaves)
   clumps.name='Sriharikota · reconstructed woodland'
   clumps.receiveShadow=true
   clumps.castShadow=!low
-  return clumps
+  // The outer leaf clusters use the top projection. Interpolate a
+  // hemisphere normal across each cluster, even for a grazing observer.
+  const cards=new T.InstancedBufferGeometry()
+  const quad=new T.PlaneGeometry(1,1)
+  cards.index=quad.index
+  cards.attributes=quad.attributes
+  cards.setAttribute('centreSize',new T.InstancedBufferAttribute(new Float32Array(centres),4))
+  cards.setAttribute('toneShape',new T.InstancedBufferAttribute(new Float32Array(tones),4))
+  cards.instanceCount=centres.length/4
+  const branch=new T.MeshPhysicalNodeMaterial({roughness:.96,specularIntensity:.086})
+  const centreSize=attribute<'vec4'>('centreSize','vec4'),kind=attribute<'vec4'>('toneShape','vec4')
+  const facing=cameraWorldMatrix.mul(vec4(positionGeometry.xy,0,0)).xyz
+  branch.positionNode=centreSize.xyz.add(facing.mul(centreSize.w))
+  const leaf=texture(atlas,vec2(uv().x.add(kind.w).mul(.25),uv().y.mul(.5).add(.5)))
+  const local=uv().mul(2).sub(1)
+  const d=length(positionView)
+  const rate=smoothstep(low?220:400,low?440:810,d).oneMinus()
+  branch.maskNode=leaf.r.greaterThan(.52).and(rate.greaterThan(noise.add(.00001)))
+  const lit=normalize(vec3(local.x,local.y,max(.12,local.dot(local).oneMinus().max(0).sqrt())))
+  branch.normalNode=lit
+  branch.colorNode=kind.rgb.mul(leaf.g.mul(leaf.g).mul(1.45).add(.39))
+    .mul(local.y.mul(.37).add(.86))
+  const detail=new T.Mesh(cards,branch)
+  detail.frustumCulled=false
+  detail.name='Sriharikota · crown clusters'
+  clumps.add(detail)
+  const field=new T.DataTexture(heights,size,size,T.RedFormat)
+  field.magFilter=T.LinearFilter
+  field.minFilter=T.LinearMipmapLinearFilter
+  field.generateMipmaps=true
+  field.needsUpdate=true
+  return {clumps,field,detail}
 }

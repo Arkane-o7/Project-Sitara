@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added [ground textures, layered foliage, apron wear, pad shadows and a wind-driven smoke trail](documentation/ground-wake.md) to the browser flight.
+
 - Verified the offline [Web-11b-Dawn package](documentation/visual-overhaul.md#web-11b-dawn-verification) and corrected stale exhaust glow after rapid camera changes.
 
 - Reframed the browser launch sequence and separated the booster jets. Added depth to the steam, pad floodlighting and dawn sky. Press P in flight to see the [new view](documentation/visual-overhaul.md#launch-light-and-framing).

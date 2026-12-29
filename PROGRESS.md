@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M3 · Ground and wake preview
+
+Compared the [site and booster wake](documentation/ground-wake.md) to Dawn 6f346be on 4323. In .local/launch-light, python3 tools/web_inputs.py and TypeScript passed. On 4324, node test/ground-wake.mjs matched all 19 state hashes and camera records per tier in artifacts/dawn-before and wake3. Visual iteration caught elevated trunks, ground stripes under the wide shadow camera and a swollen Low trail. The first survey failed the original verge test. After the vegetation and shadow adjustments, node test/survey.mjs passed 31 views on each backend with verge fractions 0.63 and 0.53 at lens 9. See artifacts/gs/reg-survey, g-survey.log and ground-skill. The headless smoke test reached the pad. Packaging, flight and pacing checks remain.
+
 ## 2026-12-29 · M3 · Web-11b-Dawn from the extracted ZIP
 
 First package at e7fdf50 passed offline start, orbit and 31 fixed views per backend. The optical tracking checks matched native across 31 frames in each of three profiles. python3 tests/web_limb.py artifacts/reg-track passed with 0.52 plane step, 0 empty sky, and lit, shaded and restored crown means of 185.81, 29.67 and 185.81. A rapid-cut review exposed old glow that those checks missed. Switched the WebGPU film bloom to update per render. Reproduced the fault on the previous package and verified the fix with the [extended portrait test](documentation/visual-overhaul.md#web-11b-dawn-verification).

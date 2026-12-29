@@ -15,6 +15,7 @@ import {liftLighting} from './lift'
 import {towerLight} from './pad-light'
 import {workStandards} from './first-light'
 import {parkedFirst} from './first'
+import {weatherPad} from './apron'
 import {buildSite} from './site'
 import {createSky} from './sky'
 import {installCabin} from './cabin'
@@ -50,7 +51,9 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   // Preserve the original quadratic clear haze. Rain adds optical depth
   // linearly in path length instead of washing out nearby hardware.
   const depth=positionView.z.negate().max(0)
+  const coastal=uniform(0)
   const tau=dry.mul(dry,depth,depth).add(rain.mul(depth))
+    .add(coastal.mul(depth.sub(60).max(0).min(2200)))
   near.fogNode=fog(horizon,tau.negate().exp().oneMinus())
   near.add(ambient,sun,sun.target,flood,flood.target)
   const lamps=[[0,12.46,2.03,2.1,3.4],[0,9.78,2.49,8,5.8],[0,9.70,40.02,7,5.8],
@@ -65,8 +68,6 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   sun.shadow.mapSize.setScalar(low?512:1536)
   Object.assign(sun.shadow.camera,{left:-31,right:31,top:31,bottom:-31,near:4,far:168})
   sun.shadow.camera.updateProjectionMatrix()
-  sun.shadow.normalBias=low?.11:.04
-  sun.shadow.bias=low?-.00042:-.00016
   if(!low){
     padKey.castShadow=true
     padKey.shadow.mapSize.setScalar(1536)
@@ -106,6 +107,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     }
   }
   const ready=Promise.all([loadAssembly(low),buildSite(low,detail)]).then(async([m,site])=>{
+    weatherPad(m.pad,site.grain)
     landscape.add(m.pad,site.root)
     m.pad.add(...lamps)
     cameras.tower.copy(local(m.parts.get('SLP')!.sockets.towerCam))
@@ -116,7 +118,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const cabin=installCabin(m,low)
     const [effects,rescue]=await Promise.all([exhaust(m,low,earth.air),recoveryAssets(low)])
     near.add(rescue.scene,effects.bay.group)
-    near.add(m.ship,landscape,effects.light,effects.bounce,effects.plume,effects.fabric.group,effects.water.mesh,...effects.lights)
+    near.add(m.ship,landscape,effects.light,effects.bounce,effects.wake,effects.plume,effects.fabric.group,effects.water.mesh,...effects.lights)
     const wings=wingRig(m.objects.get('SM')!)
     const grids=gridRig(m.objects.get('ES')!)
     const [bottom,top]=m.parts.get('FLP.Wires')!.bounds_enu.map(local)
@@ -219,7 +221,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const groundLight=1-T.MathUtils.smoothstep(f.altitude,100,480)
     const air=1-T.MathUtils.smoothstep(height,2500,60000)
     const cabinView=['seat','left','right'].includes(cameras.mode)
-    model.site.light(groundLight,padDistance,f.railYaw,cabinView)
+    model.site.light(groundLight,padDistance,f.railYaw,cabinView,localSun)
     const cosine=subjectUp.dot(localSun)
     const exterior=!f.yard?.live&&!f.field&&!cabinView&&cameras.mode!=='walk'
     const dawn=effects.twilight(cosine)*Math.exp(-Math.max(0,distantSite?height:f.altitude)/12000)
@@ -270,13 +272,25 @@ export async function openWorld(canvas:HTMLCanvasElement) {
       sun.target.position.copy(frame.padPoint(local(ride?trip.rear:trip.feet))).y+=1.27
       extent=ride?11:18
     }
+    // A ground observer can still be at the pad when the primary is
+    // thousands of kilometres away. Centre this shadow map on the yard
+    // instead of spending the entire map on the unseen orbiting stack.
+    const yardShadow=distantSite&&padDistance<540
+    if(yardShadow){
+      sun.target.position.copy(pad).addScaledVector(subjectUp,24)
+      extent=127
+    }
+    // Match depth bias to the footprint of a texel. The wide view
+    // spans four times as much ground as the tracking view.
+    sun.shadow.normalBias=yardShadow?(low?.29:.095):(low?.11:.04)
+    sun.shadow.bias=yardShadow?(low?-.00125:-.00042):(low?-.00042:-.00016)
     model.standard(localSun.y,mobileRange)
     model.towerLight(camera,localSun.y,padDistance)
     if(sun.shadow.camera.right!==extent){
-      Object.assign(sun.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent})
+      Object.assign(sun.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,far:yardShadow?410:168})
       sun.shadow.camera.updateProjectionMatrix()
     }
-    sun.position.copy(sun.target.position).addScaledVector(localSun,90)
+    sun.position.copy(sun.target.position).addScaledVector(localSun,yardShadow?205:90)
     sun.visible=distantSite?cosine>=-Math.sqrt(Math.max(0,1-1/map.position.lengthSq())):f.sunlit
     // Low-angle diffuse sky on the curved airframe before direct sunrise.
     // The source tracks the solar azimuth, independently of camera orbit.
@@ -318,6 +332,9 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     // Match the integrated sky across the near mesh. At 2.4 km the
     // A15 green-band extinction is ~0.043, i.e. (0.000087 * 2400)^2.
     if(cloud)horizon.value.multiplyScalar(1-.61*cloud)
+    // Additional low coastal haze for aerial perspective at the site.
+    // Close hardware, the upper atmosphere and orbital cameras stay clear.
+    coastal.value=(.000060+.000095*daylight)*Math.exp(-Math.max(height,0)/980)
     dry.value=.000087*Math.exp(-Math.max(height,0)/2200)
     effects.update(frame,camera)
     effects.entry.update(frame,camera)
