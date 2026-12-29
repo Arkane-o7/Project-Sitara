@@ -5,9 +5,13 @@ Direct a fictional Gaganyaan rehearsal from the launch pad at Sriharikota to orb
 
 ## Play the browser build
 
+[**Direct Web-19 Reel**](http://127.0.0.1:4336/flight.html?film=junction&preroll=3) · [Low](http://127.0.0.1:4336/flight.html?film=junction&preroll=3&quality=low&backend=gl) · [Window scene](http://127.0.0.1:4336/flight.html?film=window) · [Reel controls](documentation/director.md#build-a-reel)
+
+Restart Web-19 from main with `python3 .local/crew-loop/artifacts/verify/film217/Sitara-Web-19-Reel/serve_web.py --no-open --port 4336`. Start at the junction. Choose **Edit → Build a reel → Add 7 highlights → Play reel**. Select a clip and choose **Earlier** or **Later**, then **Export reel**. Try a short section at 960 × 540 before committing to a larger output. Use Flight files to transfer work between ports.
+
 [**Direct Web-18 Campaign**](http://127.0.0.1:4335/flight.html?film=junction&preroll=3) · [Low](http://127.0.0.1:4335/flight.html?film=junction&preroll=3&quality=low&backend=gl) · [Start at ignition](http://127.0.0.1:4335/flight.html?film=launch) · [Package checks](documentation/director.md#web-18-campaign)
 
-Restart the latest verified extraction from main with `python3 .local/crew-loop/artifacts/verify/film197/Sitara-Web-18-Campaign/serve_web.py --no-open --port 4335`. Press **Space** to cross the turnback. Choose **Scenes → Suit room** or **Ignition** on the same recording. The ground timing, telescope site and loading choreography are estimates. For a short cut try **Export → WebM movie**, ticks 114899–115019, active camera sound, 960 × 540 at 24 fps and a 180° shutter. Use Flight files to move saves between ports.
+Restart the Web-18 extraction from main with `python3 .local/crew-loop/artifacts/verify/film197/Sitara-Web-18-Campaign/serve_web.py --no-open --port 4335`. Press **Space** to cross the turnback. Choose **Scenes → Suit room** or **Ignition** on the same recording. The ground timing, telescope site and loading choreography are estimates. For a short cut try **Export → WebM movie**, ticks 114899–115019, active camera sound, 960 × 540 at 24 fps and a 180° shutter. Use Flight files to move saves between ports.
 
 [**Open the development preview**](http://127.0.0.1:4185/flight.html?film=junction&preroll=3) · [Low preview](http://127.0.0.1:4185/flight.html?film=junction&preroll=3&quality=low&backend=gl) · [Edit a reel](documentation/director.md#build-a-reel)
 

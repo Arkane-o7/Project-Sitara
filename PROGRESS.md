@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Verify the isolated reel editor
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Web-19 Reel runs on 4336. Verified 60 site files, both offline clients, four-clip round trips and native comparisons at 26 ground and 35 orbital boundaries per renderer. One initial Edit click timed out. Two measured reruns passed with the same input deadline. Timings and archive restoration in film217–223. Annotated source tag playable-m6-web-19-reel resolves to 2f09599 on origin. Shared 97.25 MB of identical stage files and compacted redundant decoder trials by 358.43 MB with lossless, byte-tested patches. Last full estimate 99.228 GB with 35.83 GB free. [Verification](documentation/director.md#web-19-reel).
+
 ## 2026-12-29 · M4 and M6 · Cut and replay separated intervals
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. The browser now combines repeated and reordered moments of one recorded flight. Native event timing, arbitrary rates, shutter, branch trim, undo, save and reload passed. A 6.25 s reel rendered in 10.07 s on WebGL 2 Low and 12.08 s on WebGPU High. Both fresh players showed 150 frames without drops. All 36 repeated pictures were identical per renderer and seven WAVs matched across renderers. The original seven-viewport controls check passed after fixing the hidden selector. Local evidence film200–216. Storage 99.425 GB at film216 with 35.68 GB free before checks. Shared 96.59 MB of verified inactive staging. No package archives changed. [Verification](documentation/director.md#build-a-reel).

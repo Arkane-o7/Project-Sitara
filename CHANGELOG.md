@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Provide a local Web-19 Reel player and compare ground and orbital highlight previews with independent native poses. [Review](documentation/director.md#web-19-reel).
+
 - Join short moments from across a flight, repeat and trim clips, then render the reel with event-aware shutter and synchronized sound. [Review](documentation/director.md#build-a-reel).
 
 - Web-18 Campaign comes with direct links to the turnback and ignition. Both offline players passed the launch and scene checks. [Review](documentation/director.md#web-18-campaign).
