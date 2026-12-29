@@ -24,7 +24,7 @@ export async function mix(job:Job,stage:Stage,folder:FileSystemDirectoryHandle,s
   const call=request(worker)
   let closed=false
   try{
-    await call({action:'open',folder,module,gains,samples:clock.samples})
+    await call({action:'open',folder,module,gains,samples:clock.samples,masterOnly:job.format==='video'})
     const packetBatch:Packet[]=[]
     const changes:{clip?:number;tick:number;sample:number;camera:number;delay:number;cabin:number}[]=[]
     const edits=new Set(project.cuts.map(c=>c.tick))

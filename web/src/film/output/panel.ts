@@ -5,7 +5,8 @@ import {strata} from './shutter'
 import {button,input,select} from '../sequence'
 import {cadences,forecast,sizes,size,type Job} from './cadence'
 import {mix} from './mix'
-import {codec,encodeMovie} from './movie'
+import {directMovie} from './direct'
+import {codec,encodeMovie,type Codec} from './movie'
 import {renderFrames,type Stage} from './render'
 import {capacity,locationFor} from './storage'
 
@@ -44,7 +45,7 @@ export function exportPanel(hooks:Hooks){
     player.src=URL.createObjectURL(movie)
     review.showModal()
   }
-  player.onerror=()=>{reason.textContent='This player cannot decode the movie. Save the PNGs and WAVs to keep your edit.'}
+  player.onerror=()=>{reason.textContent='This player cannot decode the movie. Try the WebM in another player or export PNGs and WAVs.'}
   button('ReviewClose').onclick=()=>review.close()
   review.onclose=()=>{
     player.pause()
@@ -93,15 +94,16 @@ export function exportPanel(hooks:Hooks){
     movie=sound=undefined
     save.hidden=clear.hidden=watch.hidden=video.hidden=tracks.hidden=true
     go.hidden=false
-    const audio=format.value==='audio',film=format.value==='movie'
+    const audio=format.value==='audio',direct=format.value==='video',film=direct||format.value==='movie'
     save.textContent=film?'PNGs':'Save ZIP'
     save.classList.toggle('film-gold',!film)
     go.textContent=audio?'Render sound':film?'Render movie':'Render frames'
     cancel.textContent=audio?'Stop mix':film?'Stop render':'Stop after frame'
     resolution.disabled=shutter.disabled=audio
     for(const field of [start,end])field.closest('label')!.hidden=field.disabled=useReel.checked
-    resume.closest('label')!.hidden=audio
-    $('#filmOutputIntro').textContent=film?
+    resume.closest('label')!.hidden=audio||direct
+    $('#filmOutputIntro').textContent=direct?
+      'One movie with the stereo mix. Each frame goes straight to the encoder. Stopping means starting again.':film?
       'A clean movie with synchronized sound. Save the numbered frames and separate WAV tracks for editing.':audio?
       '48 kHz stereo mix, engines, vent, structure, breathing, radio and ambience. Uses the selected microphone and film speed, even with preview muted.':
       'Numbered PNGs follow the edit, without guides or overlays.'
@@ -116,7 +118,7 @@ export function exportPanel(hooks:Hooks){
         const [n,d]=job.project.frame.fps
         forecastLine.textContent+=' · '+(1000*angle*d/(360*n)).toFixed(2)+' ms max · '+strata(angle)+' samples/frame'
       }
-      message('idle','Allow up to '+size(info.bytes)+' including your download. Cached frames may be evicted.')
+      message('idle','Allow up to '+size(info.bytes)+' including your download.'+(direct?'':' Cached frames may be evicted.'))
       go.disabled=false
     }catch(e){
       forecastLine.textContent=''
@@ -190,9 +192,17 @@ export function exportPanel(hooks:Hooks){
     progress.value=0
     busy(true)
     message('working','Checking local storage…')
+    const complete=(file:File,encoding:Codec)=>{
+      movie=file
+      watch.hidden=video.hidden=false
+      progress.value=progress.max
+      const elapsed=(performance.now()-begin)/1000
+      message('done',frameCount(info.count)+' · '+(encoding.video.codec==='vp8'?'VP8':'VP9')+' + Opus · '+size(file.size)+' · '+elapsed.toFixed(1)+' s elapsed')
+      go.textContent='Render again'
+    }
     let entered=false
     try{
-      const encoding=job.format==='movie'?await codec(job):undefined
+      const encoding=job.format==='movie'||job.format==='video'?await codec(job):undefined
       await capacity(info.bytes)
       location=await locationFor(job)
       if(stop){message('stopped','Stopped before rendering.');return}
@@ -210,6 +220,15 @@ export function exportPanel(hooks:Hooks){
         const quiet=audio.tracks.filter(t=>!t.peak).map(t=>t.name)
         message('done',audio.tracks.length+' WAVs · '+size(audio.bytes)+(quiet.length?' · Silent here · '+quiet.join(', '):''))
         go.textContent='Render again'
+        return
+      }
+      if(job.format==='video'&&encoding){
+        const file=await directMovie(job,stage,location.folder,encoding,controller.signal,(text,portion)=>{
+          progress.value=progress.max*portion
+          if(!stop)message('working',text)
+        })
+        if(file)complete(file,encoding)
+        else message('stopped','Stopped. Render again to start the movie from the beginning.')
         return
       }
       const done=await renderFrames(job,stage,location.folder,resume.checked,()=>stop,(completed,verified,phase)=>{
@@ -245,11 +264,7 @@ export function exportPanel(hooks:Hooks){
           go.textContent='Resume render'
           return
         }
-        watch.hidden=video.hidden=false
-        progress.value=progress.max
-        const elapsed=(performance.now()-begin)/1000
-        message('done',frameCount(info.count)+' · '+(encoding.video.codec==='vp8'?'VP8':'VP9')+' + Opus · '+size(movie.size)+' · '+elapsed.toFixed(1)+' s elapsed')
-        go.textContent='Render again'
+        complete(movie,encoding)
         return
       }
       const elapsed=(performance.now()-begin)/1000

@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Full cut and compact movie export
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Verified 3afbf58 on both branches. Added a direct WebM output. Compact08 High and compact12 Low exported all 23 s. Fresh players decoded 552 and 460 pictures without a reported drop. Native replay matched the first engine sample within one sample. All seven WAVs matched across the two tiers. Compact14 passed cancellation, failed readback, retry and bundle comparison on both backends. The project counted 98.964 GB with 36.25 GB free. [Verification](documentation/director.md#direct-webm).
+
 ## 2026-12-29 · M4 and M6 · An editable launch short
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Verified 89bad9b on both branches. The new flight link proposes independent two-key cameras from actual events. Short02, 06, 08 and 09 passed shifted native markers, undo, save and reopen, screen sizing and direct play. Checked the 5.220612 s range delay against pier distance and wind. At 1× the 23 s edit spanned 24.150 s on Low and 23.824 s on High. The project counted 98.773 GB with 36.54 GB free. [Verification](documentation/director.md#flight-to-orbit).

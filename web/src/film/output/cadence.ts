@@ -8,7 +8,7 @@ export const cadences=['20/1','24000/1001','24/1','25/1','30000/1001','30/1','50
 export type Range={start:number;end:number}
 export type Picture={index:number;pts:[number,number];tick:number;camera:number;shot:number;clip?:number;source:[number,number];blend:number;exposure?:Exposure}
 export type Print=Picture & {crc:number;bytes:number}
-export type Job=Range & {project:Project;reel?:boolean;backend:string;quality:string;format:'frames'|'audio'|'movie'}
+export type Job=Range & {project:Project;reel?:boolean;backend:string;quality:string;format:'frames'|'audio'|'movie'|'video'}
 export const fileName=(i:number)=>'frames/'+String(i).padStart(6,'0')+'.png'
 export const sampleRate=48000
 export const stemNames=['mix','engines','vent','structure','breathing','radio','ambience'] as const
@@ -39,10 +39,13 @@ export function cadence({project,start,end,reel}:Job){
   return {...clock,count,seconds:count*d/n,n,d,sample,samples,pts,ledger}
 }
 
+export const videoRate=(width:number,height:number,fps:number)=>
+  Math.max(2000000,Math.min(80000000,Math.round(width*height*fps*.23)))
+
 // Raw RGBA, PNG row filters and generous DEFLATE overhead. Include the
 // temporary archive, a downloaded copy, index, project and a working margin.
 export function forecast(job:Job){
-  const {count,seconds,samples,ticks}=cadence(job)
+  const {count,seconds,samples,ticks,n,d}=cadence(job)
   const {width,height}=job.project.frame
   const images=count*(Math.ceil((width*4+1)*height*1.02)+65536)
   const documents=JSON.stringify(job.project).length*3+count*(job.project.frame.shutter?2048:1024)+2**20
@@ -52,6 +55,15 @@ export function forecast(job:Job){
   // Also reserve compressed sound scratch and a high motion budget for
   // WebM. This is a forecast. Keep handling capacity changes at write time.
   const clip=Math.ceil(seconds*(2*80000000/8+3*192000/8))+2**20
+  if(job.format==='video'){
+    // Only the mix, Opus spool and final file are written. Budget four
+    // times the selected target (at least 16 Mb/s) for busy shots, plus
+    // two copies of the container. No transient or persistent PNGs.
+    const peakRate=Math.min(160000000,Math.max(16000000,4*videoRate(width,height,n/d)))
+    const encoded=Math.ceil(seconds*(peakRate+3*192000)/8)+2**20
+    const bytes=reserve+4*samples+44+documents+2*encoded
+    return {count,seconds,ticks,bytes,reserve}
+  }
   const content=job.format==='frames'?images:job.format==='audio'?stems:images+stems+clip+documents
   return {count,seconds,ticks,bytes:2*(content+documents)+reserve,reserve}
 }

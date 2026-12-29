@@ -2,7 +2,7 @@ import {i420} from './color'
 import {handle} from './handle'
 import {write,type Sink} from './zip'
 import {units,webm,type Block} from './webm'
-import type {MovieRequest} from './movie'
+import type {Delivery,MovieRequest} from './movie'
 import {sampleRate} from './cadence'
 import {movieFilter} from './opus'
 
@@ -60,7 +60,7 @@ async function sound({master,mix,audio}:MovieRequest,spool:Sink){
     if(error)throw error
   }finally{if(encoder.state!=='closed')encoder.close()}
   if(!header||header.length<19||new TextDecoder().decode(header.subarray(0,8))!=='OpusHead'||header[9]!==2)
-    throw Error('Missing stereo Opus timing header. The WAV files are still available.')
+    throw Error('Missing stereo Opus timing header.')
   const preSkip=header[10]+header[11]*256
   const packets=locations.length-1
   const discard=packets*framesPerPacket-preSkip-samples
@@ -77,11 +77,28 @@ async function sound({master,mix,audio}:MovieRequest,spool:Sink){
   return {header,delay:ns(preSkip),through}
 }
 
+// Pull one picture at a time. An archived render supplies a PNG slice.
+// For a direct render the editor owns the canvas and transfers a single
+// bitmap only after the preceding encode has accepted its input.
+let waiting:((frame?:Delivery)=>void)|undefined
+async function read(request:MovieRequest,index:number){
+  if('frames' in request){
+    const {pictures,frames}=request
+    const at=pictures[index*3],end=at+pictures[index*3+1]
+    const image=await createImageBitmap(frames.slice(at,end,'image/png'),{colorSpaceConversion:'none'})
+    return {image,index,shot:pictures[index*3+2]}
+  }
+  return new Promise<Delivery|undefined>(resolve=>{
+    waiting=resolve
+    self.postMessage({need:index})
+  })
+}
+
 async function movie(request:MovieRequest,spool:Sink,destination:Sink){
-  const {video,frames,pictures,n,d}=request
+  const {video,n,d}=request
   const audio=await sound(request,spool)
   if(!audio||cancelled)return
-  const count=pictures.length/3
+  const count='count' in request?request.count:request.pictures.length/3
   let writer:ReturnType<typeof webm>|undefined
   const time=(i:number,base=units)=>Math.round(i*d*base/n)
   let error:Error|undefined,encoded=0
@@ -104,12 +121,27 @@ async function movie(request:MovieRequest,spool:Sink,destination:Sink){
   })
   try{
     encoder.configure(video)
-    let start=0
+    let start=0,lastShot:number|undefined
+    const cluster=async(end:number)=>{
+      await encoder.flush()
+      if(error)throw error
+      if(!writer||encoded!==end)throw Error('Incomplete video cluster.')
+      audio.through(end===count?Infinity:time(end),group)
+      writer.cluster(group)
+      group.length=0
+      start=end
+    }
     for(let i=0;i<count;i++){
       if(cancelled)return
-      const at=pictures[i*3],end=at+pictures[i*3+1]
-      const image=await createImageBitmap(frames.slice(at,end,'image/png'),{colorSpaceConversion:'none'})
+      const delivery=await read(request,i)
+      if(!delivery)return
+      const {image,shot}=delivery
       try{
+        if(cancelled)return
+        if(delivery.index!==i)throw Error('Received an out-of-order picture.')
+        if(i>start&&(i-start>=Math.ceil(n/d)||shot!==lastShot))await cluster(i)
+        if(cancelled)return
+        lastShot=shot
         if(image.width!==video.width||image.height!==video.height)throw Error('Incorrect picture dimensions.')
         const timestamp=time(i,1e6)
         const duration=time(i+1,1e6)-timestamp
@@ -119,16 +151,9 @@ async function movie(request:MovieRequest,spool:Sink,destination:Sink){
       while(encoder.encodeQueueSize>2&&!error&&!cancelled)await defer()
       if(error)throw error
       const next=i+1
-      if(next===count||next-start>=Math.ceil(n/d)||pictures[i*3+2]!==pictures[next*3+2]){
-        await encoder.flush()
-        if(error)throw error
-        if(!writer||encoded!==next)throw Error('Incomplete video cluster.')
-        audio.through(next===count?Infinity:time(next),group)
-        writer.cluster(group)
-        group.length=0
-        start=next
-      }
-      progress('Encoding picture '+next+' / '+count,.1+.9*next/count)
+      if(next===count)await cluster(next)
+      const phase='frames' in request?'Encoding picture ':'Rendering movie '
+      progress(phase+next+' / '+count,.1+.9*next/count)
     }
     if(!writer)throw Error('No encoded pictures.')
     return writer.finish()
@@ -140,16 +165,30 @@ async function run(request:MovieRequest){
   const spool=await handle(folder,'packets.tmp')
   try{
     const target=await handle(folder,'movie.webm')
-    try{return await movie(request,spool,target)}
-    finally{target.close()}
+    let bytes:number|undefined
+    try{
+      bytes=await movie(request,spool,target)
+      return bytes
+    }finally{
+      target.close()
+      // There is no resumable prefix for a streamed movie. Only touch
+      // the private target after this worker acquired exclusive access.
+      if(!bytes&&'count' in request)await folder.removeEntry('movie.webm')
+    }
   }finally{
     spool.close()
     await folder.removeEntry('packets.tmp')
   }
 }
 
-self.onmessage=async({data}:MessageEvent<MovieRequest|{stop:true}>)=>{
-  if('stop' in data){cancelled=true;return}
+self.onmessage=async({data}:MessageEvent<MovieRequest|Delivery|{stop:true}>)=>{
+  if('stop' in data){cancelled=true;waiting?.();waiting=undefined;return}
+  if('image' in data){
+    if(waiting&&!cancelled)waiting(data)
+    else data.image.close()
+    waiting=undefined
+    return
+  }
   try{self.postMessage({bytes:await run(data)})}
   catch(e){self.postMessage({error:e instanceof Error?e.message:String(e)})}
 }

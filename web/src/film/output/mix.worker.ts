@@ -3,7 +3,7 @@ import {handle} from './handle'
 import {stems,streamStem,type Packet} from './pcm'
 
 type Message=
-  |{action:'open';folder:FileSystemDirectoryHandle;module:WebAssembly.Module;gains:number[];samples:number}
+  |{action:'open';folder:FileSystemDirectoryHandle;module:WebAssembly.Module;gains:number[];samples:number;masterOnly:boolean}
   |{action:'synth';packets:Packet[]}
   |{action:'finish';manifest:object;project:object}
   |{action:'close'}
@@ -20,7 +20,7 @@ async function run(m:Message){
   if(m.action==='close'){close();return}
   if(m.action==='open'){
     archive=new Archive(await handle(m.folder,'audio.zip'))
-    for(const stem of stems)tracks.push(streamStem(archive,stem,m.samples,m.module,m.gains))
+    for(const stem of m.masterOnly?stems.slice(0,1):stems)tracks.push(streamStem(archive,stem,m.samples,m.module,m.gains))
     return
   }
   if(!archive)throw Error('Audio render file is closed.')

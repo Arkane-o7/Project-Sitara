@@ -27,6 +27,17 @@ try{
     assert.equal(c.tick(7/20),1200)
     assert.ok(forecast(job).bytes>c.count*8*1920*1080)
   }
+  // A video-only export has no per-frame raster files. It must still
+  // cover PCM scratch, two encoded copies, metadata and a working margin.
+  const brief={...job,start:1168,end:1628,format:'video',project:{
+    ...project,frame:{...project.frame,width:960,height:540,fps:[20,1]}}}
+  const direct=forecast(brief),bundle=forecast({...brief,format:'movie'})
+  assert.equal(direct.count,460)
+  assert.equal(direct.seconds,23)
+  assert.ok(direct.bytes<300e6,'23 s direct movie must fit in 300 MB at 540p20, including the safety margin')
+  assert.ok(direct.bytes>direct.reserve+23*(192000+2*2000000/8))
+  assert.ok(bundle.bytes>direct.bytes+2*460*960*540*4)
+  assert.ok(forecast({...brief,project:{...brief.project,frame:{...brief.project.frame,width:3840,height:2160}}}).bytes>direct.bytes)
   assert.throws(()=>cadence({...job,end:1193}))
   assert.throws(()=>cadence({...job,start:-1}))
   project.speeds=[{tick:0,rate:1},{tick:1200,rate:.25},{tick:1300,rate:20}]

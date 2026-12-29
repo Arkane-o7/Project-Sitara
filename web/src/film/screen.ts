@@ -215,6 +215,7 @@ export function screen(canvas:HTMLCanvasElement){
     <fieldset id="filmOutputSettings">
       <label class="film-full">Output<select id="filmFormat">
         <option value="frames">Numbered PNGs</option>
+        <option value="video">WebM only · less storage</option>
         <option value="movie">WebM movie + PNGs + WAVs</option>
         <option value="audio">WAV mix + separate tracks</option>
       </select></label>

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Export a synchronized WebM without writing a PNG archive. Continue to use the full bundle for resumable frames and separate audio. [Review](documentation/director.md#direct-webm).
+
 - Start with a 23-second film from the optical pier to the crew window. Edit each shot or remove the whole proposal with Undo. Keep Play visible on shorter screens. [Review](documentation/director.md#flight-to-orbit).
 
 - Keep the engine glow outside a sealed capsule and admit sunlight and Earth reflection through the moving clearance at each side port. Invalidate old partial frame caches. [Review](documentation/director.md#window-light).

@@ -21,9 +21,11 @@ function capture(canvas:HTMLCanvasElement){
   return new Promise<Blob>((resolve,reject)=>canvas.toBlob(
     b=>b?.type==='image/png'?resolve(b):reject(Error('Could not read the clean frame.')),'image/png'))
 }
-export async function renderFrames(job:Job,stage:Stage,folder:FileSystemDirectoryHandle,resume:boolean,
-  stopped:()=>boolean,report:Progress){
-  const {project,start,end,backend,quality}=job
+// Plan each frame once. A resumable archive can validate the plan before
+// drawing. Direct video asks for one drawn picture at a time and never
+// writes an intermediate image to local storage.
+export function picturePlan(job:Job,stage:Stage,stopped:()=>boolean){
+  const {project}=job
   const {frame}=project
   const clock=cadence(job)
   // Keep at most one frame of replay states for the continuity check.
@@ -32,31 +34,22 @@ export async function renderFrames(job:Job,stage:Stage,folder:FileSystemDirector
   const sample=sampler(stage.seek,3+Math.ceil(fastest*tickHz*clock.d/clock.n))
   const expose=shutterPlan(job,clock,stage.events)
   let light:ReturnType<typeof integrator>|undefined
-  const zip=outputFiles()
-  let verified=0
-  try{
-    let reusable=await zip.open(folder,clock.count,resume)
-    for(let index=0;index<clock.count;index++){
-      if(stopped())return
-      const pts=clock.pts(index),tick=clock.tick(pts[0]/pts[1])
-      const {index:clip,camera}=clock.span(pts[0]/pts[1])
-      const track=onAir(project,tick,camera)
-      const {shown,source,blend}=await sample(tick)
-      // A survey slot can have a different physical eye after a cut.
-      // The camera ID alone cannot identify the shot in the movie.
-      const shot=clip*project.cuts.length+(camera===undefined?segment(project.cuts,tick):0)
-      const picture:Picture={index,pts,tick,camera:track.id,shot,source,blend,...(job.reel?{clip}:{})}
-      let exposure=expose(index)
-      if(exposure){
-        const stop=await sample.holdAt(tick,exposure.ticks.at(-1)!)
-        if(stop!==undefined)exposure=expose(index,stop)
-        picture.exposure=exposure
-      }
-      if(index<reusable&&await zip.verify(picture)){
-        report(index+1,++verified,'Checking')
-        continue
-      }
-      reusable=0
+  async function prepare(index:number){
+    const pts=clock.pts(index),tick=clock.tick(pts[0]/pts[1])
+    const {index:clip,camera}=clock.span(pts[0]/pts[1])
+    const track=onAir(project,tick,camera)
+    const {shown,source,blend}=await sample(tick)
+    // A survey slot can have a different physical eye after a cut.
+    // The camera ID alone cannot identify the shot in the movie.
+    const shot=clip*project.cuts.length+(camera===undefined?segment(project.cuts,tick):0)
+    const picture:Picture={index,pts,tick,camera:track.id,shot,source,blend,...(job.reel?{clip}:{})}
+    let exposure=expose(index)
+    if(exposure){
+      const stop=await sample.holdAt(tick,exposure.ticks.at(-1)!)
+      if(stop!==undefined)exposure=expose(index,stop)
+      picture.exposure=exposure
+    }
+    async function draw(){
       if(stopped())return
       const lens=keyed(track,tick)
       if(exposure){
@@ -73,6 +66,31 @@ export async function renderFrames(job:Job,stage:Stage,folder:FileSystemDirector
         stage.resolve(lens,light.resolve)
       }else stage.paint(shown,lens)
       if(stage.canvas.width!==frame.width||stage.canvas.height!==frame.height)throw Error('Frame size changed during export.')
+    }
+    return {picture,draw}
+  }
+  return {clock,prepare,dispose:()=>light?.dispose()}
+}
+
+export async function renderFrames(job:Job,stage:Stage,folder:FileSystemDirectoryHandle,resume:boolean,
+  stopped:()=>boolean,report:Progress){
+  const {project,start,end,backend,quality}=job
+  const {frame}=project
+  const {clock,prepare,dispose}=picturePlan(job,stage,stopped)
+  const zip=outputFiles()
+  let verified=0
+  try{
+    let reusable=await zip.open(folder,clock.count,resume)
+    for(let index=0;index<clock.count;index++){
+      if(stopped())return
+      const {picture,draw}=await prepare(index)
+      if(index<reusable&&await zip.verify(picture)){
+        report(index+1,++verified,'Checking')
+        continue
+      }
+      reusable=0
+      await draw()
+      if(stopped())return
       const png=await (await capture(stage.canvas)).arrayBuffer()
       stage.requireDevice()
       await zip.append(picture,png)
@@ -88,6 +106,6 @@ export async function renderFrames(job:Job,stage:Stage,folder:FileSystemDirector
     if(result.size!==bytes)throw Error('Incomplete archive. Reopen and resume.')
     return {result,verified,bytes,pictures}
   }finally{
-    try{light?.dispose()}finally{await zip.close()}
+    try{dispose()}finally{await zip.close()}
   }
 }
