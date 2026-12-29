@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · Q03 · Playable Web-10b-Light
+
+Built with `python3 tools/package_web.py Sitara-Web-10b-Light` at 9fef173. Moved just the new folder and tested ZIP (36,322,199 bytes) to the main checkout under artifacts/package. Ran `python3 artifacts/package/Sitara-Web-10b-Light/serve_web.py --no-open --port 4319` there, verified 54 files. In .local/surface-light/web ran `for check in optical recovery-live crew-finish; do BASE=http://127.0.0.1:4319 ART=../artifacts/pkg-$check node test/$check.mjs || exit 1; done`. Both backends passed six cameras and override, tick 19100, live recovery timing and transfer, front and side review and restore. Recovery delivered 60.0 mean fps over 240 intervals, p95 16.8 ms (1920 × 1080 WebGPU High and 1280 × 720 WebGL 2 Low, this Mac only). The local comparison artifacts/before-after.jpg places Web-10b on the left and the revised arm, deck and ascent on the right. Selected three unedited captures for Movies/Sitara/2026-12-29-Surface-and-Light. No external upload.
+
+`python3 tools/check_kit.py` passed. Storage including the capture library measured 91.55 GB, 50.95 GB free. The package predates the concurrent lift and shuttle work. No physical phone, entry-level PC, Windows or Unreal validation of this revision. Follow [the review order](documentation/visual-overhaul.md) for the remaining checks.
+
 ## 2026-12-29 · Q02 · Cinematic and crew checks
 
 Surface branch, Web-10b assets. Ran [optical, crew-finish, flight, ingress and study](documentation/visual-overhaul.md#surface-and-light-checkpoint) on port 4318 after the production build. Compare artifacts/crew-old, crew-light and crew-final. Front, side and normal view agreed on three seats at tick 5146158 for both backends. The six camera cuts in artifacts/old-lens versus timed retained identical state through each override. Reduced the glare from artifacts/lens1. Fixed-step 1280 × 720 advancing frames after tick 19000 measured p95 ≤16.8 ms, sampled allocations 253.4 MB GPU and 162.0 MB GL. Three layouts passed held countdown, boarding, doors, orbit at tick 178142 and cutaways in artifacts/final-{flight,ingress,study}. The sensitivity of optical timing to device and display refresh is untested elsewhere.
