@@ -10,7 +10,7 @@ Run `python3 tools/desktop.py --packaged --archive artifacts/package/mission-4c7
 
 ## Visual branch · feature/surface-light
 
-Surface work is isolated from active crew development. The Web-10b baseline on 4198 used the new matched-view test. Mapped materials passed in artifacts/mapped. Next compare indirect light and contact at the hatch, recovery and flight desk against artifacts/before. Keep live screens clear. Preserve the crew checkout and its current edits.
+Surface work is isolated from active crew development. The Web-10b baseline on 4198 used the new matched-view test. Mapped materials passed in artifacts/mapped. Hatch and live room passed in artifacts/contact-final and artifacts/contact. Next compare the six P-camera views with artifacts/old-lens. Keep the parallel branch lift and prep hooks during integration. Keep live screens clear. Preserve the crew checkout and its current edits.
 
 ## Now
 

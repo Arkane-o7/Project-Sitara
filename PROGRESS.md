@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · Q02 · Close lighting
+
+Built on the surface worktree with Web-10b data. Ran `npm --prefix web run build`, preview port 4318, then `BASE=http://127.0.0.1:4318 ART=../artifacts/contact node test/recovery-live.mjs` in web. Recovery clock and moving plot passed 240 intervals on each path, 60.0 mean FPS on this Mac at 1920 × 1080 WebGPU and 1280 × 720 WebGL 2. WebGPU p95 16.8 ms, GL 16.7. Inspected the matched route at artifacts/contact-final against artifacts/before, including ticks 709, 758 and 838. Earlier artifacts/light still showed amber flooding. Reduced upper lamp spill, restrained the retainer halo from artifacts/cover, repeated both tiers. Close-up contact is screen-space and can miss hidden geometry. High reached about 232 MB sampled renderer allocation in the cabin. No native, real low-end, sustained memory or handheld certification.
+
 ## 2026-12-29 · Q02 · Mapped browser hardware
 
 In the surface worktree used the Web-10b site data and ran `npm --prefix web run build` and `npm --prefix web run preview -- --port 4318`. In web ran `node --experimental-strip-types test/surface-uv.mjs`, then `BASE=http://127.0.0.1:4318 ART=../artifacts/study node test/study.mjs` and [the same route for surfaces](documentation/visual-overhaul.md#verification) into artifacts/mapped. Passed indexed hard corners, low slices, indexed colour transfer, detached layers and 1,592 High / 752 Low cut caps including phone Low. Inspected both tiers. Reduced the mottled cockpit deck after artifacts/finish. At 1280 × 720 both tiers retained ≤16.8 ms p95 warm intervals across the five measured views. Peak renderer-reported totals in these snapshots rose 192.1→209.7 MB High and 154.4→158.4 MB Low. These are sampled renderer counters, not hardware memory peaks. Full flight, native materials and real low-end hardware remain open.

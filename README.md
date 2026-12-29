@@ -5,6 +5,8 @@ An independent, single-player spaceflight simulator of India's Gaganyaan program
 
 ## Play the browser build
 
+For the [visual overhaul](documentation/visual-overhaul.md), run `npm --prefix web run build` after web data preparation, then `npm --prefix web run preview -- --port 4318`. Open [Crew walk](http://127.0.0.1:4318/flight.html?walk=1), choose **Begin mission**, and follow the walkway to the lift. Compare **O** at the cover with the seated view. This preview uses its own browser saves.
+
 Play [Web-10b](http://127.0.0.1:4198/flight.html) or [low graphics](http://127.0.0.1:4198/flight.html?quality=low&backend=gl). If the local server is off, run `python3 artifacts/package/Sitara-Web-10b/serve_web.py --port 4198` from the project root. Choose **Begin mission**, then press **F** before boarding to explore the First Pad. **C** brings you back to the crew. For a short exercise, select **Choose phase → Pad escape → Start here**, then **N**, **Enter** twice and **N** again. Press **Space** to pause.
 
 For [night entry](documentation/m2-entry-light.md) in Web-10b, choose **Choose phase → Atmospheric entry → Start here**. Use **3** to speed up when allowed, **N** for bank and heat flux, **U** for a clean view and **Space** to pause. Watch the luminous wake subside while the shield stays hot. The brightness and colours are estimates. Try **Parachute descent** for daylight cover separation, or **Night splashdown → Recovery team** and the [Search plot](documentation/browser-week.md#web-10b-and-the-live-clock) for the timing update. [Web-10](http://127.0.0.1:4197/flight.html) and [Web-09](http://127.0.0.1:4196/flight.html) retain their own browser storage.
