@@ -72,7 +72,7 @@ function tile(key:Finish,low:boolean){
       case 'rubber':
         h=grain*.096+fine*.12;tint=.938+grain*.071+large*.04;rough=mid*.17+grain*.09;break
       case 'deck':
-        h=fine*.062+grain*.06;tint=.953+fine*.052+grain*.051+mid*.022;rough=fine*.13+mid*.08;break
+        h=fine*.037+grain*.046;tint=.953+fine*.052+grain*.051+mid*.022;rough=fine*.13+mid*.08;break
       case 'wood':{
         const stripe=wave(28*y+large*.62+mid*.14)
         h=stripe*.09+grain*.04;tint=.86+stripe*.044+large*.14+fine*.058;rough=stripe*.1+grain*.1;break

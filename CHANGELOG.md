@@ -1,5 +1,9 @@
 # Sitara changelog
 
+## Unreleased
+
+- The browser access covers now catch cooler walkway light. The cockpit sheds excess amber spill. High adds reflection lighting and WebGPU close-up ambient occlusion.
+
 - 29 December 2026 · Surface branch adds generated brushed metal, woven cloth, foil, concrete, paint, rubber, deck and wood finishes to the browser, including cutaway views.
 
 ## Unreleased

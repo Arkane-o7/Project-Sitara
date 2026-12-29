@@ -1,3 +1,4 @@
+import {bounce} from './bounce'
 import * as T from 'three/webgpu'
 import {studyLook} from './study-look'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
@@ -31,6 +32,7 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
   const evidence=new Map<string,{url:string,title:string}>(refs.map((r:{id:string})=>[r.id,r]))
   const {ship,parts}=world.blueprint()
   const scene=new T.Scene()
+  if(!low){scene.environment=bounce(true);scene.environmentIntensity=.38}
   const field=$('#studyField')
   const camera=new T.PerspectiveCamera(35,innerWidth/innerHeight,.01,650)
   const controls=new OrbitControls(camera,field)

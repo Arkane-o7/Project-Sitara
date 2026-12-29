@@ -1,3 +1,5 @@
+import {contactLight} from './contact-light'
+import {bounce} from './bounce'
 import {finish} from './finishes'
 import * as T from 'three/webgpu'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
@@ -112,6 +114,8 @@ export async function loadRoom(renderer:T.WebGPURenderer){
     file('/hall.json').then(r=>r.json() as Promise<{revision:number;parts:Part[]}>)])
   const scene=new T.Scene()
   const camera=new T.PerspectiveCamera(59,1,.024,70)
+  const shadeRoom=contactLight(renderer,camera,low)
+  if(!low){scene.environment=bounce(true);scene.environmentIntensity=.41}
   const parts=new Map(doc.parts.map(p=>[p.id,p]))
   const asset=new Map(gltf.scene.children.map(p=>[p.userData.part as string,p]))
   const sockets=(id:string)=>parts.get('MCC.'+id)!.sockets
@@ -167,8 +171,8 @@ export async function loadRoom(renderer:T.WebGPURenderer){
   const target=new T.RenderTarget(low?320:640,low?240:480,{type:T.HalfFloatType,samples:low?0:4})
   const direct=tv.mesh(target.texture,true),lost=blank.mesh(lcd.map)
   scene.add(panel.mesh(lcd.map),direct,lost)
-  scene.add(new T.HemisphereLight(0xfffcf6,0xdedbdb,1.61))
-  const key=new T.DirectionalLight(0xfff4e9,1.28)
+  scene.add(new T.HemisphereLight(0xeef6ff,0x786d63,low?1.46:1.04))
+  const key=new T.DirectionalLight(0xfff4e9,1.45)
   key.position.set(-2,10,-4)
   const rear=new T.DirectionalLight(0xdce6ff,.64)
   rear.position.set(-.18,3,4)
@@ -249,7 +253,8 @@ export async function loadRoom(renderer:T.WebGPURenderer){
       try{drawTracker();tracked=signature}finally{renderer.setRenderTarget(prior)}
     }
     renderer.clear()
-    renderer.render(scene,camera)
+    if(shadeRoom)shadeRoom(()=>renderer.render(scene,camera))
+    else renderer.render(scene,camera)
     renderedTick=f.tick
   }
   function report(){

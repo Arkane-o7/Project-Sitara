@@ -87,13 +87,17 @@ export async function buildSite(low:boolean,photo:T.Texture) {
   // Rails, approach paving and apron fixtures come from the shared pad export.
   site.add(crowns)
   const deck=new T.Group()
+  const upper=new T.PointLight(0xffebcf,128,18,2)
   for (const h of [5,24,43]) {
-    const lamp=new T.PointLight(0xffcb90,380,21,1.8)
+    const lamp=h===43?upper:new T.PointLight(0xffcb90,380,21,1.8)
     lamp.position.set(2,h,-7.2)
     deck.add(lamp)
   }
   site.add(deck)
-  function light(local:number,range:number,yaw:number) {
+  function light(local:number,range:number,yaw:number,inside:boolean) {
+    // The top lamp was flooding the sealed cabin through the hull.
+    // Other deck lamps fall off before reaching the crew station.
+    upper.intensity=inside?0:128
     deck.rotation.y=yaw
     spill.value=local
     land.visible=range<18500

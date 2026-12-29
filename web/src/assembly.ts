@@ -1,3 +1,4 @@
+import {cover} from './cover'
 import {finishAssembly} from './finishes'
 import * as T from 'three/webgpu'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -42,6 +43,15 @@ export async function loadAssembly(low:boolean) {
   }
   finishAssembly(ship,low)
   finishAssembly(pad,low)
+  for(const id of ['ES','CM']){
+    const outer=id==='ES'
+    objects.get(id)!.traverse(o=>{
+      if(o instanceof T.Mesh&&o.userData.surface==='hatch'&&
+         o.material.name===(outer?'finish.ceramic':'finish.chalk')){
+        o.material=cover(o.material,o.geometry,outer,low)
+      }
+    })
+  }
   return {ship,pad,parts,objects}
 }
 export type Assembly = Awaited<ReturnType<typeof loadAssembly>>
