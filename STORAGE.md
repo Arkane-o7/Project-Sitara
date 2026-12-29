@@ -194,3 +194,7 @@ On 29 December 2026 UTC, fly40 identified 76 redundant images from closed browse
 ### Web-22 staging
 
 29 December 2026 UTC. The crew checkout's launch22-03 inactive staging audit first detected the ZIP checksum and then its own pending verifier in the shell command line. Checked the live 4339 server's working directory under artifacts/verify and matched the source folder separately from the ZIP. Ran the verifier separately. Preserved all playable extractions and ZIPs. Shared 23 identical static files in the redundant staging site with earlier staged packages, saving 81,139,364 logical bytes. Checked archive inventory, CRCs, file contents, metadata, ownership, ignore rules, previous link groups, inactivity and the matching site indices before and after. See the ignored artifacts/verify/launch22-stages.py, launch22-staging.tsv and launch22-03-idle-link.log in that checkout. The main count including Unreal and Movies was 99.197 GB after the additional movie test, with 32.60 GB free.
+
+### Repeated desktop checks
+
+Use distinct output folders for separate runs. The desktop launcher's copy step now writes to a temporary neighbour and replaces a single destination. This protects identical older captures on the same inode and keeps the previous copy if the source is missing. Only the copy paths have this property. Do not share live logs or mutable outputs. The pilot44 audit in the crew checkout was read-only. No files were consolidated in that survey.

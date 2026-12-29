@@ -115,6 +115,16 @@ def proof_path(out,label):
     return out/label
 
 
+def copy_proof(source, destination):
+    """Replace a single capture, even if an earlier run shares its inode."""
+    # Write on the same volume first. A missing source or interrupted copy
+    # must not truncate an existing proof, including any historical aliases.
+    with tempfile.TemporaryDirectory(dir=destination.parent, prefix='.capture-') as staging:
+        item=Path(staging)/destination.name
+        shutil.copyfile(source,item)
+        item.replace(destination)
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--packaged",action="store_true",help="run the archived development game without the editor")
@@ -371,7 +381,7 @@ def main():
         run(*command,*flags,"-unattended","-AudioMixer" if args.sound or args.demo else "-NoSound",mode,"-stdout","-FullStdOutLogOutput",
             "-abslog="+str((sandbox if args.packaged else out)/"game.log"),stdout=f,stderr=subprocess.STDOUT)
     if args.packaged and (sandbox/"game.log").is_file():
-        shutil.copyfile(sandbox/"game.log",out/"game.log")
+        copy_proof(sandbox/"game.log",out/"game.log")
     native=ROOT/"build/native"/("libsitara.a" if mac else "Release/sitara.lib")
     fingerprint=hashlib.sha256(native.read_bytes()).hexdigest()
     if 'SITARA archive='+fingerprint not in logfile.read_text(errors="replace"):
@@ -379,21 +389,21 @@ def main():
     if args.demo:
         # Check the freshly created capture set. A previous proof in the
         # destination must never satisfy a missing screenshot or recording.
-        shutil.copyfile(logfile,recordings/"probe.log")
+        copy_proof(logfile,recordings/"probe.log")
         try:
             run(sys.executable,"tests/demonstration.py","check",recordings,args.demo,str(cadence),
                 args.size,"measure" if args.measure else "proof")
         finally:
             for file in recordings.iterdir():
                 if file.is_file() and file.name!="probe.log":
-                    shutil.copyfile(file,out/file.name)
+                    copy_proof(file,out/file.name)
         print("Inspect the controller flight in",out)
         return
     if args.sound:
         raw=captures/"listener.f32"
         if raw.stat().st_mtime<start:
             raise ValueError("Missing audio recording")
-        shutil.copyfile(raw,out/raw.name)
+        copy_proof(raw,out/raw.name)
         run(sys.executable,"tests/desktop_audio.py",logfile)
     elif args.camera_test:
         run(sys.executable,"tests/director.py","check",out,plan)
@@ -402,13 +412,13 @@ def main():
             raw=captures/f"{suite}-{i:02}.json"
             if raw.stat().st_mtime<start:
                 raise ValueError("Stale file test snapshot")
-            shutil.copyfile(raw,out/raw.name)
+            copy_proof(raw,out/raw.name)
     elif args.map_test:
         for i in range(24):
             raw=captures/f"orbit-{i:02}.json"
             if raw.stat().st_mtime<start:
                 raise ValueError("Stale map snapshot")
-            shutil.copyfile(raw,out/raw.name)
+            copy_proof(raw,out/raw.name)
     elif args.track:
         run(sys.executable,"tests/tracking.py",logfile)
     elif args.control:
@@ -416,7 +426,7 @@ def main():
             raw=captures/f"desk-{i:02}.json"
             if raw.stat().st_mtime<start:
                 raise ValueError("Stale desk snapshot")
-            shutil.copyfile(raw,out/raw.name)
+            copy_proof(raw,out/raw.name)
         run(sys.executable,"tests/desktop_control.py",logfile)
     elif args.launch:
         run(sys.executable,"tests/launch.py",logfile)
@@ -442,7 +452,7 @@ def main():
         source=captures/name
         if source.stat().st_mtime<start or source.stat().st_size<1000:
             raise ValueError("Stale or invalid capture "+name)
-        shutil.copyfile(source,out/name)
+        copy_proof(source,out/name)
     if suite:
         # Preserve the new screenshots for diagnosis even on a failed comparison.
         run(sys.executable,f"tests/desktop_{suite}.py",recordings,out)

@@ -3,11 +3,12 @@ from argparse import Namespace
 from itertools import combinations
 from pathlib import Path
 import sys
+import os
 import hashlib
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
-from desktop import capture_bytes, recording_suite, room_cache_ready, proof_path, preparation_cache_ready
+from desktop import copy_proof, capture_bytes, recording_suite, room_cache_ready, proof_path, preparation_cache_ready
 from tempfile import TemporaryDirectory
 from desktop_ground import steps
 from desktop_preparation import labels
@@ -36,6 +37,26 @@ assert capture_bytes(7680,4320,n,False)>8_000_000_000
 assert capture_bytes(1280,720,0,True)==8_000_000_000
 with TemporaryDirectory() as temp:
     base=Path(temp)
+    # A repeat may replace its own proof after an older, identical test
+    # joined it on disk. An incomplete copy must not damage either path.
+    old=base/'old.png'
+    current=base/'current.png'
+    new=base/'capture.png'
+    old.write_bytes(b'previous check')
+    os.link(old,current)
+    new.write_bytes(b'new check')
+    assert current.samefile(old)
+    try:
+        copy_proof(base/'missing.png',current)
+    except FileNotFoundError:
+        pass
+    else:
+        raise AssertionError('Missing proof accepted')
+    assert current.samefile(old)
+    copy_proof(new,current)
+    assert old.read_bytes()==b'previous check' and current.read_bytes()==new.read_bytes()
+    assert not current.samefile(old)
+    assert sorted(p.name for p in base.iterdir())==['capture.png','current.png','old.png']
     assert proof_path(base,"wx16")==base/"wx16"
     for unsafe in ("../a","..","/bad","a/b","\\item","", "a b"):
         try: proof_path(base,unsafe)

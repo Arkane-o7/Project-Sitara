@@ -6,7 +6,7 @@
 
 [Play Web-22 Flight](http://127.0.0.1:4339/flight.html) · [Package details](documentation/browser-week.md#web-22-flight). The verified local ZIP is in .local/crew-loop/artifacts/package. Restart from main with `python3 .local/crew-loop/artifacts/verify/launch22-01/Sitara-Web-22-Flight/serve_web.py --no-open --port 4339`. Preserve this extraction.
 
-**Next action.** Keep [pilot37 and pilot38](documentation/ascent-dawn.md#countdown-and-separation-retest), including the partial frame hitch at the seat switch. Prove fresh writes to existing desktop test paths leave identical shared proof intact. Consolidate only closed, byte-identical ignored generated proof identified by pilot24, keeping launch and evidence paths. The count is about 99.5 GB including Unreal and Movies with 32.1 GB free. The standard 4 GB Unreal editor allowance still hits the floor. Extend hands-on insertion through the service burn with native, Wasm and browser checks, then cover the pilot in Unreal. Forecast heavy writes from the main checkout and keep the quiet checks below.
+**Next action.** Finish the service burn checks on feature/flight-controls and inspect pilot57. Keep [pilot37 and pilot38](documentation/ascent-dawn.md#countdown-and-separation-retest) and the seat-switch hitch visible. Desktop copy regression pilot43 passed. Avoid sharing mutable outputs. At 99.54 GB including Unreal and Movies with 40.16 GB free the 4 GB editor forecast exceeds the project budget. Protect every playable and proof path. Forecast heavy writes from main and check quiet hours in both checkouts.
 
 ## Earlier optional camera checkpoints
 

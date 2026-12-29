@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Repeating a desktop capture now preserves earlier linked proof. A missing source leaves the previous copy intact.
+
 - [Keep the countdown and booster separation visible](documentation/ascent-dawn.md#countdown-and-separation-retest). In the development build the five-second countdown starts after launch preparation. The chase lights stay ready through separation. Tested in-game recording on both browser graphics paths.
 
 - [Sunrise on HLVM3](documentation/ascent-dawn.md) now warms the vehicle gradually as the atmosphere filters direct sunlight. The chase camera adapts to deep shadow.
