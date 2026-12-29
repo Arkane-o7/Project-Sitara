@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M2 · Unreal entry lighting and parachute visibility
+
+Q03, Q06, Q09, Q12, Q13, Q15, Q24, Q30, Q33, Q36, Q37 and Q40. Verified the preceding browser source at 457263c on feature/pad-readiness. Generated M_EntryLight, rebuilt the Mac editor game and compared both detail levels at eight native states each and six shared browser observations. Corrected clipped cover chutes and the small portrait view. The final Mac High and Low runs passed 23 daylight and eight night states each. The browser passed 80 daylight observations, both entry replay routes and all 36 portrait clearance checks. See rim25, rim28–rim30, rim32frame and rim33 in the linked commands and logs. Refreshed web data, tested staging and checked all 54 extracted Web-10 site files. Full extracted mission tests in progress. Windows, low-end hardware and new standalone desktop builds remain open [Verification](documentation/m2-entry-light.md#mac-editor-checks).
+
 ## 2026-12-29 · M2 · V11 in the browser
 
 Q03, Q06, Q09, Q12, Q13, Q15, Q24, Q30, Q33, Q36, Q37 and Q40. Verified Web-09 main and the peeled tag at 67aacc8. I found the camera still tracking the width of departed arrays and zero visible heating. The revised camera, curved gas layer, independent surface and clean capture controls passed on WebGPU and Low WebGL 2. Seven native and seven Wasm checks passed. Five fresh replay checks per tier produced identical images after a single unresolved difference in 28 pixels. Rim15live averaged 60.0 fps on this Mac for 240 intervals per tier. Full browser return, escape, controls, replay and phase starts passed. The Mac editor and new extraction still need verification. [Verification](documentation/m2-entry-light.md#browser-checks).

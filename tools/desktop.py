@@ -26,7 +26,7 @@ def run(*args, **kwargs):
 
 def recording_suite(args):
     # Use one selection to name the UE flag, fresh snapshots and verifier.
-    counts={"room":202,"ground":0,"inland":22,"escape":44,"rescue":45,"descent":23,
+    counts={"room":202,"ground":0,"inland":22,"escape":44,"rescue":45,"reentry":8,"descent":23,
             "title":91,"files":48,"replay":50}
     enabled=[name for name in counts if getattr(args,name+"_test",False)]
     if len(enabled)>1:
@@ -109,6 +109,7 @@ def main():
     parser.add_argument("--ground-test",action="store_true",help="exercise assembly, rollout, refilling, replay and boarding")
     parser.add_argument("--escape-test",action="store_true",help="exercise a held pad escape and all three recoveries")
     parser.add_argument("--rescue-test",action="store_true",help="exercise the live boat, tow and well handoff")
+    parser.add_argument("--reentry-test",action="store_true",help="trace shield heating and cooling on the third night")
     parser.add_argument("--descent-test",action="store_true",help="check fabric geometry on a live daylight return")
     parser.add_argument("--title-test",action="store_true",help="exercise title navigation, inspecting and resuming")
     parser.add_argument("--replay-test",action="store_true",help="review the ascent, inspect at separation and fly a different outcome")

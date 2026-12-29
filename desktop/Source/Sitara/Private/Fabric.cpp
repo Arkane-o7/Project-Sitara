@@ -181,14 +181,15 @@ void ASitaraMode::UpdateFabric(const FVector& Eye,double Fov) {
 // Test isolation uses the same start plan and time integrator as the title.
 // No saved data or control settings are read from the player's profile.
 void ASitaraMode::ExerciseDescent() {
+    constexpr int64 EntryTicks[]={5088110,5090047,5092100,5093139,5094850,5096700,5099270,5100336};
     constexpr int64 DropTicks[]={239938,240038,240046,240052,240058,240078,240133,241401,241407,241421,241449,241497,241622,241702,242000,245960,245999,246017,246100,246600,246604,246660,246730};
     constexpr int64 RescueTicks[]={246000,246479,246590,248500,249539,249894,249896,249935,250025,250286,
         250412,250429,250524,250819,256000,271906,273524,273525,273740,
         274941,275704,276204,276852,276898,277078,277257,277258,279162,281922,282003,282110,282130,282150,
         282287,282362,282390,282450,282510,282582,282650,282850,282950,283150,283450,283650};
-    const auto* Ticks=bRescueProof?RescueTicks:DropTicks;
-    const int Count=bRescueProof?UE_ARRAY_COUNT(RescueTicks):UE_ARRAY_COUNT(DropTicks);
-    const TCHAR* Suite=bRescueProof?TEXT("rescue"):TEXT("descent");
+    const auto* Ticks=bReentryProof?EntryTicks:bRescueProof?RescueTicks:DropTicks;
+    const int Count=bReentryProof?UE_ARRAY_COUNT(EntryTicks):bRescueProof?UE_ARRAY_COUNT(RescueTicks):UE_ARRAY_COUNT(DropTicks);
+    const TCHAR* Suite=bReentryProof?TEXT("reentry"):bRescueProof?TEXT("rescue"):TEXT("descent");
     constexpr int Frames=22;
     const int I=ProbeFrame/Frames,K=ProbeFrame%Frames;
     if (I>=Count) {
@@ -199,7 +200,8 @@ void ASitaraMode::ExerciseDescent() {
     if (!ProbeFrame) {
         si_loader* Job=nullptr;
         si_session* Next=nullptr;
-        if (si_prepare_start(bRescueProof?SI_START_PRACTICE:SI_START_DROP,&Job)==SI_OK && si_load_work(Job,Ticks[0])==SI_OK)
+        const int Start=bReentryProof?SI_START_ENTRY:bRescueProof?SI_START_PRACTICE:SI_START_DROP;
+        if (si_prepare_start(Start,&Job)==SI_OK && si_load_work(Job,Ticks[0])==SI_OK)
             Next=si_load_take(Job);
         si_load_close(Job);
         if (!Next) { FPlatformMisc::RequestExit(false);return; }
@@ -225,7 +227,7 @@ void ASitaraMode::ExerciseDescent() {
                 }
             }
         }
-        else if (I==20 && !Issue(SI_INFLATE,2.)) {
+        else if (!bReentryProof && I==20 && !Issue(SI_INFLATE,2.)) {
             UE_LOG(LogTemp,Error,TEXT("SITARA backup inflation rejected"));
             FPlatformMisc::RequestExit(false);
             return;
@@ -237,6 +239,7 @@ void ASitaraMode::ExerciseDescent() {
     if (K==Frames-3) {
         const auto Out=MakeShared<FJsonObject>();
         Out->SetObjectField(TEXT("state"),State);
+        if(bReentryProof) DescribeEntryLight(Out);
         Out->SetNumberField(TEXT("objects"),Fabric->Visible);
         Out->SetNumberField(TEXT("waterAtOrigin"),WaterAtOrigin);
         Out->SetBoolField(TEXT("seaVisible"),Ocean->IsVisible());

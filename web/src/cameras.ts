@@ -283,14 +283,20 @@ export class Cameras {
           ease((7750-f.altitude)/700)*(1-ease(sincePilot/7)):0
         offset.applyAxisAngle(dirUp,across*82*Math.PI/180)
         let distance=span/(1.46*Math.tan(Math.PI*lens/360))
-        if(f.rig.start!==null){
+        // The cover chutes are already 8 m away after 0.4 s. Widen
+        // during the approach so the departing cover clears the clock.
+        // A pad escape keeps its own post-fire camera movement.
+        const ready=returning*ease((8050-f.altitude)/650)
+        const compact=portrait&&innerHeight<=650
+        let lift=returning
+        if(ready>0||f.rig.start!==null){
           const age=(tick:string|null)=>tick===null?0:(Number(f.tick)-Number(tick))*.05
           const afloat=ease(age(f.sea.touch)/4.2)
-          const pull=ease(age(f.rig.start)/1.35)*(1-afloat)
+          const pull=(ready+(1-ready)*ease(age(f.rig.start)/1.35))*(1-afloat)
           const expand=ease(age(f.rig.pilots)/2.1)
-          const compact=portrait&&innerHeight<=650
+          lift=Math.max(returning,afloat)*(1-pull)
           const capture=(21+43*expand)*(portrait?Math.max(compact?2.10:1.56,.98/c.aspect):1)
-          const vertical=6+13*expand-capture*(compact?.082:portrait?.044:0)
+          const vertical=6+13*expand-capture*(compact?.098-.016*expand:portrait?.044:0)
           centre.lerp(dirUp.clone().multiplyScalar(vertical),pull)
           // Follow the local horizon at the recovery site, including when it
           // has rotated far from Sriharikota. Keep orbit and zoom available.
@@ -299,7 +305,14 @@ export class Cameras {
           aim.copy(centre).lerp(dirUp.clone().multiplyScalar(.34),afloat)
           centre.copy(aim)
           distance+=(capture/(2*Math.tan(Math.PI*lens/360))-distance)*pull
-          distance+=((portrait?Math.max(21,11.5/c.aspect):15.2)-distance)*afloat
+          const seaRange=portrait?Math.max(compact?40:21,11.5/c.aspect):15.2
+          distance+=(seaRange-distance)*afloat
+        }
+        // Compact phones have a shallow strip between the instrument
+        // and procedure rows. Shift the lens as the rig passes the aim
+        // back to the capsule. Preserve the orbit axis and user zoom.
+        if(compact&&lift>0&&!this.receiverAspect){
+          c.setViewOffset(innerWidth,innerHeight,0,.076*innerHeight*lift,innerWidth,innerHeight)
         }
         c.position.copy(observer).lerp(centre.clone().addScaledVector(offset,distance),chase)
         if(c.aspect<.8)c.position.z+=43*(1-chase)

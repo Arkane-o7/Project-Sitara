@@ -267,10 +267,11 @@ async function start(){
     text('#openCover',keyHint(a.sealed?'Open covers · O':'Close covers · O'))
     hud.classList.toggle('following',!!recoveryShot(f)&&!turning&&
       ['chase','director'].includes(world.cameras.mode)&&!replay.active)
-    hud.classList.toggle('landing',f.rig.start!==null&&!turning&&!cabin&&!replay.active)
+    const landing=f.phase==='entry'||f.rig.start!==null
+    hud.classList.toggle('landing',landing&&!turning&&!cabin&&!replay.active)
     const captions=$('#caption')
     const narrow=!replay.active&&matchMedia('(max-width:600px) and (orientation:portrait)').matches
-    const parent=station>=0||field?$('#procedure'):yard&&!replay.active?$('#groundMeta'):narrow&&cabin?$('#cabin'):narrow&&!turning&&f.rig.start!==null?$('#procedure'):hud
+    const parent=station>=0||field?$('#procedure'):yard&&!replay.active?$('#groundMeta'):narrow&&cabin?$('#cabin'):narrow&&!turning&&landing?$('#procedure'):hud
     if(captions.parentElement!==parent)parent.append(captions)
     hidden($('#cabin'),!cabin)
     if(cabin){

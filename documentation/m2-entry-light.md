@@ -35,4 +35,54 @@ The local test checkout keeps the captures and logs under `artifacts/verify`. In
 
 A seek in rim06seek left the instruments up because the native range control owned the shortcut. Tab to the next mark works. One WebGPU seek in rim09 differed from the paused PNG in 28 of 921,600 pixels by at most 2 of 255. I retained the exact comparison and added checks of the observation time, relative wind, attitude, camera, geometry weights and flight state. Rim10, rim11, rim12, rim13single and rim14single matched all five times on each backend, including two single-draw comparisons. The isolated difference has no confirmed cause. Ending replay restored the later cooling state.
 
-Rim13 passed seven native and seven Wasm checks. Rim09review passed return through recovery, escape, keyboard access, replay and phase starts. Rim15live advanced from 5093011 to 5093091 in 240 real animation intervals at 1× on each tier. On this Mac, muted headless Chrome at 1920 × 1080 WebGPU and 1280 × 720 Low WebGL 2 averaged 60.0 fps with median 16.70 ms, p95 16.70 ms, p99 16.80 ms and no intervals over 100 ms. The test advances the existing simulation to near peak once before measuring. It does not measure cold start, long-duration thermals or a physical low-end computer. Remaining work includes independent material and window lighting calibration, clearer night terrain, native integration, a new extraction and other hardware.
+Rim13 passed seven native and seven Wasm checks. Rim09review passed return through recovery, escape, keyboard access, replay and phase starts. Rim15live advanced from 5093011 to 5093091 in 240 real animation intervals at 1× on each tier. On this Mac, muted headless Chrome at 1920 × 1080 WebGPU and 1280 × 720 Low WebGL 2 averaged 60.0 fps with median 16.70 ms, p95 16.70 ms, p99 16.80 ms and no intervals over 100 ms. The test advances the existing simulation to near peak once before measuring. It does not measure cold start, long-duration thermals or a physical low-end computer. Remaining work includes independent material and window lighting calibration, clearer night terrain and other hardware.
+
+## Mac editor checks
+
+The Unreal game shares the entry geometry with the browser. Each section updates the existing buffer while its topology stays the same. The Unreal material carries normalized hue in the vertex colour, radiance scale and incidence in a second UV and local contrast in a third. The colour path and tone mapping differ between renderers. No emissive field drives the thermal model.
+
+With current [desktop assets](../README.md), run the following from the development checkout. A full materials build includes this new material. The short command here updates only entry on a prepared installation. Run the checks sequentially. Forecast storage before each job, allowing 4 GB for the editor build and 8 GB for a cold run. Supply new proof labels.
+
+```sh
+python3 tools/quiet.py --check
+python3 tests/desktop_suites.py
+SITARA_ENTRY_ONLY=1 python3 tools/desktop.py --mute --materials
+python3 tools/desktop.py --mute --build
+python3 tools/desktop.py --mute --offscreen --reentry-test --proof-label high
+python3 tools/desktop.py --mute --offscreen --reentry-test --low --size 1024x576 --proof-label low
+python3 tests/entry_views.py artifacts/verify/reentry-check artifacts/ue/offscreen/reentry/high
+python3 tests/entry_views.py artifacts/verify/reentry-check artifacts/ue/offscreen/reentry-low-1024x576/low --low
+```
+
+For an interactive run use `python3 tools/desktop.py --mute` then **P, 2, Enter**. Use **Tab** to clear the display. **N** opens return instruments. These checks use the Mac editor game. The earlier standalone Mac archive predates V11.
+
+On 29 December rim14red rejected the unknown launcher option. The daylight proof did not cover the expected entry ticks (rim15-ue-red). The new suite passed ten selections and rejected all 45 conflicting pairs. Rim16-material generated the asset. Rim17-build and rim24-build succeeded with UE 5.9. Rim18 and rim19 passed eight native observations per tier. The final runs rim29 (1280 × 720) and rim30 (1024 × 576 Low) again matched all eight states, including a sample during the rise and the first cover shot. On six common observations the position and velocity differences with rim14single were zero. The compared fields also include the Sun, attitude, wind, entry data, gas and shield weights and drawn vertex count.
+
+| Tier | Peak warm pixels, browser and Mac | At 17 km, browser and Mac |
+| --- | --- | --- |
+| High | 4431 and 4638 | 0 and 0 |
+| Low | 4473 and 4825 | 0 and 0 |
+
+The comparison uses a box resize. Browser-only counts above use the browser canvas resize. At 17 km the faint red surface is below the pixel threshold. Inspect `artifacts/verify/rim-final.jpg` and the original PNGs under `artifacts/ue/offscreen/reentry*/rim*/`. The earlier `rim-before-mac.jpg` is a historical comparison with a different vehicle revision and observation times. Only the browser comparison in `v11-web.jpg` uses matched before and after ticks.
+
+## Camera clearance
+
+The daylight test uncovered a regression. At tick 240046, 0.40 seconds after firing, the two cover extraction canopies were already 7.9 and 8.0 m from the capsule centre of mass. The previous 1.35 s move lost both above the frame. In rim20 the Mac showed lines and a cover without the fabric. In rim22red the browser hid the canopies behind the flight clock or above the frame on all four layouts. The visibility test detected zero orange pixels in the clear area. The new chase widens between 8,050 and 7,400 m during return. These are camera settings. The vehicle still uses its actual descent and release gates. The detached cover and pullers leave the view as they move away. The two larger drogues stay visible. The abort path retains its separate pull after firing.
+
+```sh
+python3 tools/desktop.py --mute --offscreen --descent-test --proof-label high
+python3 tools/desktop.py --mute --offscreen --descent-test --low --size 1024x576 --proof-label low
+python3 tests/cover_frame.py --desktop artifacts/ue/offscreen/descent/high
+python3 tests/cover_frame.py --desktop artifacts/ue/offscreen/descent-low-1024x576/low
+cd web
+export BASE=http://127.0.0.1:4185
+ART=../artifacts/verify/drop node --experimental-strip-types test/descent.mjs
+ART=../artifacts/verify/clearance node --experimental-strip-types test/entry-frame.mjs
+python3 ../tests/cover_frame.py ../artifacts/verify/drop
+```
+
+Rim25 and rim28 each matched all 23 daylight states and passed the visibility check. The cover shot had 77 High and 45 Low qualifying pixels. Compare `artifacts/verify/rim25change.jpg`. The visibility check is specific to daylight, the default view and this livery. It checks the two sides separately after drogue inflation.
+
+Rim26caption caught the mute label over the vehicle. The caption now occupies its own row in the portrait procedure panel from entry onward. Rim31frame found the lower edge of the crew module up to 63 pixels under that panel on a 320 × 568 viewport. The small portrait lens now lifts the view during entry and moves back far enough to show the flotation bags after splashdown. Rim32frame used the actual camera, vehicle attitude and measured profile at four stations to project the capsule against the live panel boundaries. All 18 observations at each size passed. Minimum clearances were 9 pixels at 320 × 568 and 35 at 393 × 852. See `rim31.jpg` and `rim32.jpg`. These are headless touch layouts. Physical phone controls, every text setting, the full glow envelope, arbitrary player zoom and intermediate ticks remain unverified.
+
+Rim33 passed TypeScript, all four daylight browser layouts at 20 observations each, both image checks, both browser entry and replay routes, the launcher suite, starter kit and quiet hours checks. The previous bundle test accepted Web-09 as a source of effects (rim34-before). The revised test detects its missing entry exports (rim34-old) and checks the vertex stride and both buffer capacities on new bundles.

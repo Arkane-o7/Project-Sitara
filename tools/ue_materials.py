@@ -249,6 +249,33 @@ def visor():
     finish(m)
 
 
+def entry_light(field):
+    m=graph('M_EntryLight',True)
+    settings(m,blend_mode=u.BlendMode.BLEND_ADDITIVE)
+    # Same angular falloff and fine structure as web/src/entry-light.ts.
+    # UV0 moves with the gas. Two further UV pairs carry radiance,
+    # incidence and contrast without clipping the hot centre to 8 bits.
+    entries=[
+        ('Ink',node(m,u.MaterialExpressionVertexColor,-1120,-440)),
+        ('Field',node(m,u.MaterialExpressionTextureSample,-1120,-160,texture=field,
+                      sampler_type=u.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)),
+        ('Weight',node(m,u.MaterialExpressionTextureCoordinate,-1120,220,coordinate_index=1)),
+        ('Contrast',node(m,u.MaterialExpressionTextureCoordinate,-1120,410,coordinate_index=2)),
+    ]
+    shader=node(m,u.MaterialExpressionCustom,-490,-120,code="""
+        float edge = smoothstep(.018,.27,abs(Weight.y));
+        float grain = dot(Field.rgb-.5,float3(1.21,.82,.84));
+        return Ink * Weight.x * edge * max(0., 1.+Contrast.x*grain);
+        """,output_type=u.CustomMaterialOutputType.CMOT_FLOAT3,
+        inputs=[settings(u.CustomInput(),input_name=k) for k,_ in entries])
+    for key,value in entries:
+        if not edit.connect_material_expressions(value,'',shader,key):
+            raise ValueError('Missing entry light channel '+key)
+    output(shader,prop.MP_EMISSIVE_COLOR)
+    output(node(m,u.MaterialExpressionConstant,-300,170,r=1.),prop.MP_OPACITY)
+    finish(m)
+
+
 def descent():
     m=graph('M_Fabric')
     settings(m,two_sided=True)
@@ -401,17 +428,20 @@ def planet(day,weather,site,region):
     finish(m)
 
 
+entry_only=os.environ.get('SITARA_ENTRY_ONLY')=='1'
 room_only=os.environ.get('SITARA_ROOM_ONLY')=='1'
 planet_only=os.environ.get('SITARA_PLANET_ONLY')=='1'
 if planet_only:
     planet(image('T_Day'),image('T_Weather',True),image('T_SHAR',True),image('T_Region',True))
-if not room_only and not planet_only:
+if entry_only or (not room_only and not planet_only):
+    entry_light(image('T_Ripples',True))
+if not entry_only and not room_only and not planet_only:
     visor()
     descent()
     ocean(image('T_Ripples',True))
-if not planet_only and (room_only or os.environ.get('SITARA_RECOVERY_ONLY')!='1'):
+if not entry_only and not planet_only and (room_only or os.environ.get('SITARA_RECOVERY_ONLY')!='1'):
     mission_room()
-if not room_only and not planet_only and os.environ.get('SITARA_RECOVERY_ONLY')!='1':
+if not entry_only and not room_only and not planet_only and os.environ.get('SITARA_RECOVERY_ONLY')!='1':
     day=image('T_Day')
     site=image('T_SHAR',True)
     weather=image('T_Weather',True)

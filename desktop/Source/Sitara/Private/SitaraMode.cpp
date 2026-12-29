@@ -214,8 +214,8 @@ void ASitaraMode::StartPlay()
         TransferLight->SetVisibility(false);
         TransferLight->RegisterComponent();
     }
-    if (!LoadPlume() || !LoadFabric() || !LoadWater()) {
-        Feedback=TEXT("Missing plume, sea or parachute assets. Run desktop_data.py and desktop.py --materials.");
+    if (!LoadPlume() || !LoadFabric() || !LoadWater() || !LoadEntryLight()) {
+        Feedback=TEXT("Missing plume, entry, sea or parachute assets. Run desktop_data.py and desktop.py --materials.");
         UE_LOG(LogTemp,Error,TEXT("SITARA %s"),*Feedback);
         si_close(Session); Session=nullptr;
         return;
@@ -227,7 +227,8 @@ void ASitaraMode::StartPlay()
     bCameraProof=FParse::Param(Args,TEXT("SitaraCameraTest"));
     bDirected=FParse::Param(Args,TEXT("SitaraDirected")) && !bOnFoot && !bShowRig;
     bRescueProof=!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraRescueTest"));
-    bDescentProof=bRescueProof || (!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraDescentTest")));
+    bReentryProof=!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraReentryTest"));
+    bDescentProof=bRescueProof || bReentryProof || (!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraDescentTest")));
     bInlandProof=!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraInlandTest"));
     bEscapeProof=bInlandProof || (!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraEscapeTest")));
     bRoomProof=!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraRoomTest"));
@@ -531,7 +532,7 @@ void ASitaraMode::Present()
             Set(TEXT("WorkLight"),(TransferLight->GetComponentLocation()-At).GetSafeNormal());
         }
     }
-    double Escape=0.,Core=0.,Upper=0.;
+    double Escape=0.,Core=0.,Upper=0.,ServiceClear=0.;
     for (const auto& Entry:State->GetArrayField(TEXT("parts"))) {
         const Json Part=Entry->AsObject();
         const FString Id=Part->GetStringField(TEXT("id"));
@@ -553,6 +554,7 @@ void ASitaraMode::Present()
             if (Id==TEXT("ES")) Escape=Ease;
             else if (Id==TEXT("LC")) Core=Ease;
             else if (Id==TEXT("CY")) Upper=Ease;
+            else if (Id==TEXT("SM")) ServiceClear=Ease;
         }
         auto* Mesh=Meshes.FindRef(Id).Get();
         if (!Mesh) continue;
@@ -573,10 +575,14 @@ void ASitaraMode::Present()
     const bool HasCore=(Attached&4)!=0, HasUpper=(Attached&8)!=0;
     // Follow a body datum, independent of the centre-of-mass change. Give
     // each stage one second to part before the ten-second camera movement.
-    const double Height=2650.-600.*Escape+1000.*Core+635.*Upper;
+    const auto Abort=State->HasTypedField<EJson::Object>(TEXT("escape"))?
+        State->GetObjectField(TEXT("escape")):nullptr;
+    const bool Escaping=Abort && Abort->HasTypedField<EJson::String>(TEXT("fired"));
+    if (Escaping) ServiceClear=0.;
+    const double Height=2650.-600.*Escape+1000.*Core+635.*Upper+114.*ServiceClear;
     const double Travel=State->GetObjectField(TEXT("habitat"))->GetNumberField(TEXT("deployed"));
-    const double Reach=FMath::Sin(UE_HALF_PI*FMath::SmoothStep(0.,1.,Travel));
-    const double Distance=12100.-2700.*Escape-4500.*Core-3270.*Upper+3200.*Reach;
+    const double Reach=(1.-ServiceClear)*FMath::Sin(UE_HALF_PI*FMath::SmoothStep(0.,1.,Travel));
+    const double Distance=12100.-2700.*Escape-4500.*Core-3270.*Upper+3200.*Reach-220.*ServiceClear;
     const FVector Center=Cm(SiteInv.RotateVector(-Position));
     const bool Direct=bDirected && !WorkStep && !bShowRig && !bOnFoot && !bInCabin && !Title && !Globe && !Study && !AtDesk();
     GradeShot(Direct);
@@ -597,9 +603,6 @@ void ASitaraMode::Present()
     const auto Rig=State->GetObjectField(TEXT("rig"));
     const bool Returning=Rig->HasTypedField<EJson::String>(TEXT("start")) ||
         State->GetStringField(TEXT("phase"))==TEXT("entry");
-    const auto Abort=State->HasTypedField<EJson::Object>(TEXT("escape"))?
-        State->GetObjectField(TEXT("escape")):nullptr;
-    const bool Escaping=Abort && Abort->HasTypedField<EJson::String>(TEXT("fired"));
     const double Follow=Returning?0.:Escaping?
         1.-FMath::SmoothStep(19.,28.,State->GetNumberField(TEXT("met"))):1.;
     const FVector YardNorth=FQuat(FVector::UpVector,-Follow*RailYaw).RotateVector(FVector::ForwardVector);
@@ -607,20 +610,24 @@ void ASitaraMode::Present()
     const FQuat OrbitFrame=FRotationMatrix::MakeFromZX(Radial,North).ToQuat();
     FVector Eye=Aim+OrbitFrame.RotateVector(FRotator(FMath::Clamp(Elevation+Rise*31.,-84.,84.),
         Azimuth,0).Vector())*Distance*Zoom;
-    if (Returning && View==0) {
+    if ((Returning || ServiceClear>0.) && View==0) {
+        const double Rim=ServiceClear*FMath::SmoothStep(9200.,30200.,State->GetNumberField(TEXT("altitude")));
         const auto Age=[&](const Json& Obj,const TCHAR* Key) {
             return Obj->HasTypedField<EJson::String>(Key)?
                 double(si_tick(Session)-FCString::Atoi64(*Obj->GetStringField(Key)))*.05:0.;
         };
         const double Afloat=FMath::SmoothStep(0.,4.2,Age(State->GetObjectField(TEXT("sea")),TEXT("touch")));
-        const double Pull=FMath::SmoothStep(0.,1.35,Age(Rig,TEXT("start")))*(1.-Afloat);
+        // The spent cover is already leaving the frame by 0.7 s.
+        // Prepare during approach. Escapes still pull away after fire.
+        const double Ready=ServiceClear*(1.-FMath::SmoothStep(7400.,8050.,State->GetNumberField(TEXT("altitude"))));
+        const double Pull=FMath::Lerp(Ready,1.,FMath::SmoothStep(0.,1.35,Age(Rig,TEXT("start"))))*(1.-Afloat);
         const double Expand=FMath::SmoothStep(0.,2.1,Age(Rig,TEXT("pilots")));
         Aim=FMath::Lerp(Aim,Radial*(570.+1260.*Expand),Pull);
         Aim=FMath::Lerp(Aim,Radial*32.,Afloat);
-        const double PitchAngle=Elevation+FMath::Lerp(Rise*31.+23.*Afloat,19.,Pull);
+        const double PitchAngle=Elevation-12.75*Rim+FMath::Lerp(Rise*31.+23.*Afloat,19.,Pull);
         const double Across=(1.-FMath::SmoothStep(7050.,7750.,State->GetNumberField(TEXT("altitude"))))*
             (1.-FMath::SmoothStep(0.,7.,Age(Rig,TEXT("pilots"))));
-        const auto Axis=OrbitFrame.RotateVector(FRotator(FMath::Clamp(PitchAngle,-84.,84.),Azimuth-82.*Across,0).Vector());
+        const auto Axis=OrbitFrame.RotateVector(FRotator(FMath::Clamp(PitchAngle,-84.,84.),Azimuth-82.*Across-37.63*Rim,0).Vector());
         Eye=Aim+Axis*FMath::Lerp(FMath::Lerp(Distance,1170.,Afloat),3990.+7700.*Expand,Pull)*Zoom;
         // Keep the tracking camera out of the waves while orbiting.
         const double Level=100.*State->GetNumberField(TEXT("altitude"))+Eye.Dot(Radial);
@@ -801,6 +808,7 @@ void ASitaraMode::Present()
     }
     Environment(Eye,Pad,Center,Sun);
     UpdatePlume(Eye,Pad,Attitude);
+    UpdateEntryLight(Eye,Quat(State,TEXT("q")).UnrotateVector(-Vec(State,TEXT("relative"))));
     UpdateFabric(Eye-OffsetCM,Fov);
     UpdateWater(Eye-OffsetCM);
     if (Canopies && Canopies->IsVisible()) Canopies->SetWorldLocation(OffsetCM);

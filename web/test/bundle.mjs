@@ -70,17 +70,27 @@ await check('Effects',async()=>{
   const lib=await open('effects.mjs')
   functions(lib,['_si_plume_input_size','_si_listen_history','_si_ear_vent','_si_plume_new',
     '_si_ocean_render','_si_hall_count','_si_hall_lights','_si_hall_cover','_si_hall_fade',
-    '_si_hall_stride','_si_pad_fill'])
+    '_si_hall_stride','_si_pad_fill',
+    ...['new','free','draw','stride','vertices','indices','count','capacity',
+        'index_capacity','gas','skin'].map(name=>'_si_entry_light_'+name)])
+  requireThat(lib._si_entry_light_stride()===10,'Incompatible entry vertex layout')
   requireThat(lib._si_plume_input_size()===1526,'Update the vent trail layout')
   requireThat(lib._si_hall_stride()===10 && lib._si_hall_count(0)===9 && lib._si_hall_count(1)===4,
     'Wrong assembly lighting table')
   for(const low of [0,1]){
+    const shell=lib._si_entry_light_new(low)
+    requireThat(shell,'Missing entry surface')
+    try{
+      requireThat(lib._si_entry_light_capacity(shell)===(low?3112:12357) &&
+        lib._si_entry_light_index_capacity(shell)===(low?5504:22320)*3,
+        'Unexpected entry surface capacity')
+    }finally{lib._si_entry_light_free(shell)}
     const index=lib._si_hall_lights(low)/8
     const values=lib.HEAPF64.subarray(index,index+lib._si_hall_count(low)*10)
     requireThat(index>0 && values.length===lib._si_hall_count(low)*10 &&
       values.every((x,i)=>Number.isFinite(x)&&(i%10!==6||x>0)),'Invalid beam table')
   }
-  return '1526 inputs, receiver, sea, pad, nine High and four Low beam sources'
+  return '1526 inputs, receiver, sea, entry, pad, nine High and four Low beam sources'
 })
 await check('Section',async()=>{
   const section=await open('section.mjs')

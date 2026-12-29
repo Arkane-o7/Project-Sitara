@@ -48,6 +48,10 @@ try{
         check.equal(fabric.bags,state.sea.water?.floats?.filter(v=>v.radius>0).length??0)
         if(target>=246100)check.equal(fabric.bags,3)
         if(sea.visible)check.ok(Math.abs(sea.origin+state.sea.water.clearance)<.0003)
+        if(touch&&(state.phase==='entry'||state.rig.start!==null)){
+          check.equal(await page.locator('#procedure #caption').count(),1,
+                      'Keep the active flight caption out of the descent frame')
+        }
         if(state.rig.start!==null){
           if(target===241401){
             // Check actual angular clearance of the two full drogues along
@@ -67,7 +71,6 @@ try{
           const speed2=(vx+spin*y)**2+(vy-spin*x)**2+vz**2
           check.ok(Math.abs(parseFloat(channels[1])-vertical)<.0051)
           check.ok(Math.abs(parseFloat(channels[2])-Math.sqrt(Math.max(0,speed2-vertical**2)))<.0051)
-          if(touch)check.equal(await page.locator('#procedure #caption').count(),1)
         }
         check.deepEqual(errors,[])
         await shot(target)
