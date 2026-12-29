@@ -385,6 +385,10 @@ For the analytic test, take P01's Earth gravitational parameter of 398600.435507
 | T20 | [Matroska · Element specification](https://www.matroska.org/technical/elements.html) | Cluster timestamps, cue locations, CodecDelay and DiscardPadding | Use the WebM subset. |
 | T21 | [WebM Project · Container guidelines](https://www.webmproject.org/docs/container/) | Track and container choices for WebM output | Require independent playback and decode tests on target configurations. |
 | T22 | [ITU-R · BT.601-7, March 2011](https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.601-7-201103-I!!PDF-E.pdf) | Luma weights, colour difference normalization and video range for 8-bit coding | Conversion for the VP8 compatibility path. Display primaries and transfer remain those of the canvas. |
+| T23 | [W3C · CSS Color Module Level 4, sample colour conversion code](https://www.w3.org/TR/css-color-4/#color-conversion-code) | Linear sRGB to XYZ matrix, using its Y row in the camera colour controls | Supports the luminance calculation. The presets and white gains are creative choices. |
+| T24 | [OpenColorIO · ExposureContrastTransform and setPivot](https://opencolorio.readthedocs.io/en/latest/api/transforms.html) | Linear 0.18 contrast pivot | SITARA applies a luminance-based curve. This is not an OCIO transform or a calibrated camera. |
+| T25 | [ARRI · ALEXA Studio, Electronic and Mirror Shutter, 14 March 2015, p. 4](https://www.arri.com/resource/blob/178016/ad23969317dafff402f0902d47bb4ab7/alexa-studio-electronic-and-mirror-shutter-white-paper-data.pdf#page=4) | Exposure duration from frame frequency and shutter angle | Camera timing only. No rolling sensor model or identification of ISRO camera hardware. |
+| T26 | [Pharr, Jakob and Humphreys · Physically Based Rendering, fourth edition, Camera Interface §5.1](https://pbr-book.org/4ed/Cameras_and_Film/Camera_Interface) | Temporal sampling within the exposure interval | Concept for offline integration. The renderer rasterizes a finite set of temporal samples. |
 
 ## Evidence protocol
 

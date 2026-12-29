@@ -6,6 +6,8 @@
 
 - [Cobalt](documentation/cobalt.md#flight-and-return) adds a long-lens ignition, stage inserts, wind-aware jet motion, near-field heat refraction on High, orbital airglow, wave caps and a radio monitor for received crew requests.
 
+- Key colour changes, bypass the grade, and frame shots with thirds, safe area and widescreen guides that stay out of export. [Review](documentation/director.md#colour-and-framing).
+
 - The variant editor now includes the Cobalt crew and shell work. Older picture caches stay isolated. [Review](documentation/director.md#cobalt-integration).
 
 - Direct four independent flight variants, return to the parent and optionally add a chase cut after ground framing. [Review](documentation/director.md#flight-variants).

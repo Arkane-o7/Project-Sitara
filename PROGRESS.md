@@ -10,6 +10,10 @@ Added cached diffuse bounce from the assembly light fixtures, wider High hall co
 
 [Results and commands](documentation/cobalt.md#validation). Rebuilt the matching WASM pilot, effects and mixer plus build/mission-native. Passed ctest -R '^(preparation|pilot|dynamics|plumes|acoustics|mixer)$', web tsc --noEmit, plume 20 per backend, dispatch16-radio 8 views each and dispatch16-film-scenes through tick 5146158. The first telephoto test left too little headroom. Adjusted the aim and added projected mesh checks. old16-cinema and bounds16-cinema passed 31 native comparisons each on both renderers. shear16-direction stops on stale Unreal state keys. The UE header check used artifacts/native16.py and the arm-bounce generated includes after comparing all public headers. See artifacts/*-compile16.log. A full UE rebuild and GPU checks are outstanding. Current count 97.638 GB, 41.63 GB free. Next compare the SVAB wall response and apron details with before16-assembly-light.
 
+## 2026-12-29 · M4 and M6 · Key and compare the camera grade
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Added per-camera looks, bypass and three framing guides. The initial extra pass differed on 78 High pixels after undo. Moved the operation into the existing output transform. At 4185, film144–147 passed the pixel, reload, guide, focus, layout and 4K interruption checks. Five fresh High sessions matched on all 110 repeated captures. Rechecked the kit and the 41 inputs. Recorded colour references T23–24 and shutter research T25–26. [Verification](documentation/director.md#colour-and-framing).
+
 ## 2026-12-29 · M4 and M6 · Keep the same flight under crew and capsule detail
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Merged af3fe84. Incremented the picture revision for export resume. On 4185 ran TypeScript, film-crew, preparation and water on both backends and repeated Low variants. Inspected film133-combined.jpg. The next grade test first failed at the missing controls in film134-before. Grading is outside this checkpoint. [Verification](documentation/director.md#cobalt-integration).

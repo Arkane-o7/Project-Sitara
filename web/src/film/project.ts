@@ -15,6 +15,7 @@ export const curves={linear:'Linear',ease:'Ease in and out',hold:'Hold'}
 export type Lens={
   mount:Mount; target:Target; pos:V3; pan:number; tilt:number; roll:number
   focal:number; focus:number; iris:number; exposure?:number
+  warmth?:number; contrast?:number; saturation?:number; gradeMix?:number
 }
 export type CameraKey=Lens & {tick:number; curve:keyof typeof curves}
 export type CameraTrack={id:number; name:string; pose:Lens; keys:CameraKey[]}
@@ -72,6 +73,11 @@ export function keyed(track:CameraTrack,tick:number):Lens{
   for(const k of ['pan','tilt','roll'] as const)lens[k]=angle(a[k],b[k])
   lens.focal=lerp(a.focal,b.focal)
   lens.exposure=lerp(a.exposure??0,b.exposure??0)
+  for(const k of ['warmth','contrast','saturation','gradeMix'] as const){
+    if(a[k]===undefined&&b[k]===undefined)continue
+    const standard=k==='warmth'?0:100
+    lens[k]=lerp(a[k]??standard,b[k]??standard)
+  }
   if(a.iris&&b.iris)lens.iris=lerp(a.iris,b.iris)
   if(a.focus&&b.focus)lens.focus=1/lerp(1/a.focus,1/b.focus)
   return lens
@@ -90,7 +96,9 @@ export function validLens(l:Lens){
   return l&&Object.hasOwn(mounts,l.mount)&&Object.hasOwn(targets,l.target)&&
     Array.isArray(l.pos)&&l.pos.length===3&&l.pos.every(x=>numeric(x,-1000000,1000000))&&
     [l.pan,l.tilt,l.roll].every(x=>numeric(x,-180,180))&&numeric(l.focal,8,5000)&&
-    numeric(l.iris,0,64)&&numeric(l.focus,0,10000000)&&numeric(l.exposure??0,-4,4)
+    numeric(l.iris,0,64)&&numeric(l.focus,0,10000000)&&numeric(l.exposure??0,-4,4)&&
+    numeric(l.warmth??0,-100,100)&&numeric(l.contrast??100,50,150)&&
+    numeric(l.saturation??100,0,180)&&numeric(l.gradeMix??100,0,100)
 }
 export function decodeProject(text:string):Project{
   if(text.length>20*1024*1024)throw Error('Choose a project under 20 MiB.')

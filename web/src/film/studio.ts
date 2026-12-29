@@ -16,6 +16,7 @@ import {Edit} from './edit'
 import {sequence,button,input,select} from './sequence'
 import {timeMap} from './time-map'
 import {listen} from './listen'
+import {lookOf,looks} from './grade'
 import {opticalPass} from './optics'
 
 const download=(blob:Blob,name:string)=>{
@@ -90,6 +91,15 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     ;['East','North','Height'].forEach((s,i)=>set(s,lens.pos[i]))
     select('Sensor').value=String(project.frame.sensor)
     set('Exposure',lens.exposure??0)
+    set('Warmth',lens.warmth??0)
+    set('Saturation',lens.saturation??100)
+    set('Contrast',lens.contrast??100)
+    const choice=select('GradePreset'),bypass=lens.gradeMix===0
+    choice.value=lookOf(lens)
+    $('#filmLookNote').textContent=bypass?'Bypassed':choice.selectedOptions[0]?.textContent??''
+    button('GradeToggle').textContent=bypass?'Restore grade':'Bypass grade'
+    button('GradeToggle').disabled=choice.value==='neutral'&&!bypass
+    button('GradeToggle').setAttribute('aria-pressed',String(bypass))
     set('Focus',lens.focus)
     input('Focus').disabled=!lens.iris
     select('Iris').value=String(lens.iris)
@@ -135,6 +145,18 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     timeline.update()
     controls()
   }
+  function guides(){
+    const node=$('#filmMarks')
+    const format=select('Guides').value
+    const w=canvas.clientWidth,h=canvas.clientHeight
+    node.hidden=format==='off'
+    node.style.width=w+'px'
+    node.style.height=h+'px'
+    node.dataset.guide=format
+    node.style.setProperty('--scope-x',Math.max(0,(w-h*2.39)/2)+'px')
+    node.style.setProperty('--scope-y',Math.max(0,(h-w/2.39)/2)+'px')
+  }
+  select('Guides').onchange=guides
   function resize(){
     if(rendering)return
     const aspect=project.frame.width/project.frame.height
@@ -144,6 +166,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     canvas.style.height=width/aspect+'px'
     world.cameras.receiverAspect=aspect
     world.resize()
+    guides()
     timeline.rebuild()
     refresh()
   }
@@ -219,6 +242,13 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
   select('Iris').onchange=()=>aim(l=>l.iris=Number(select('Iris').value))
   bind('Focus',(l,v)=>l.focus=v)
   bind('Exposure',(l,v)=>l.exposure=v)
+  for(const key of ['warmth','saturation','contrast'] as const)
+    bind(key[0].toUpperCase()+key.slice(1),(l,v)=>{l[key]=v;l.gradeMix=100})
+  button('GradeToggle').onclick=()=>aim(l=>l.gradeMix=l.gradeMix===0?100:0)
+  select('GradePreset').onchange=()=>{
+    const value=select('GradePreset').value
+    if(Object.hasOwn(looks,value))aim(l=>Object.assign(l,looks[value as keyof typeof looks],{gradeMix:100}))
+  }
   canvas.addEventListener('keydown',event=>{
     if(event.ctrlKey||event.altKey||event.metaKey)return
     const next=structuredClone(edit.lens)

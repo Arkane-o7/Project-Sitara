@@ -5,6 +5,8 @@ Direct a fictional Gaganyaan rehearsal from the launch pad at Sriharikota to orb
 
 ## Play the browser build
 
+[Grade a shot](http://127.0.0.1:4185/flight.html?film=launch) in **Camera → Colour & framing**. Save Monochrome at 1200 and Neutral at 1240 with **Add key**, then scrub. Use the launch command below. [Controls and evidence](documentation/director.md#colour-and-framing).
+
 [Try flight variants](http://127.0.0.1:4185/flight.html?film=launch) from the main folder with `npm --prefix .local/crew-loop/web run dev -- --port 4185`. In **Scenes → Flight variants** compare **Nominal burn** with **Early cutoff** from the same parent. **Projects** keeps the films separate. [Controls and test results](documentation/director.md#flight-variants).
 
 [Direct Web-15 Departure](http://127.0.0.1:4333/flight.html?film=launch) or [use WebGL 2 Low](http://127.0.0.1:4333/flight.html?film=launch&quality=low&backend=gl). Restart the extraction from the main checkout with `python3 .local/crew-loop/artifacts/verify/film120/Sitara-Web-15-Departure/serve_web.py --no-open --port 4333`. Select **Scenes → Ready to leave**, press **Space**, then try **Export → WebM** at 960 × 540, 24 fps, In 2100, Out 2220. [Checks, controls and limitations](documentation/director.md#web-15-departure).
