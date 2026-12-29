@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Web-17 Shutter adds a local launch film build with integrated exposure sampling and independent radio levels. [Review](documentation/director.md#web-17-shutter).
+
 - Combined the Cobalt daylight return with shutter-aware offline output. [Review](documentation/director.md#marine-light-integration).
 
 - Choose shutter angle in Export. Reopen the take, resume a verified frame sequence and keep the movie, sound and pilot ledger in sync. [Review](documentation/director.md#shutter-timing).

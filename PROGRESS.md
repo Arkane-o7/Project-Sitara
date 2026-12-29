@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Check the extracted shutter build
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Built and extracted the Web-17 archive from d8d7190, verified the peeled source tag on origin and started port 4334. Both player backends passed the offline launch, measured shutter and half-speed edit checks. A new muted player dropped zero of 140 frames on the extracted Low movie. See film168–film170 in artifacts/verify. Native ground probe film167 reached ascent at tick 634742. Check storage before the next run. The last total was 99.531 GB and 39.23 GB free. [Verification](documentation/director.md#web-17-shutter).
+
 ## 2026-12-29 · M4 and M6 · Match shutter exposures with the marine horizon
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Integrated Web-16b with the offline optics and verified both cache revisions. Repeated shader, visual and motion checks in film166. The independent ground-to-ascent trial in film167 reached ignition. UE and Metal need a full build. [Verification](documentation/director.md#marine-light-integration).
