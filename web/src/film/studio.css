@@ -213,3 +213,29 @@
  #filmSegments{height:18px;bottom:1px}
  #filmSegments span{padding-block:2px}
 }
+
+#filmEditor #filmSensor{background:transparent;border-color:transparent;font:12px var(--mono);color:var(--soft);min-height:30px}
+#filmEditor #filmSensor:hover{border-color:#45596c}
+#filmFocusFields{padding:10px 0 4px;margin-top:6px;font-size:13px}
+#filmFocusFields summary{cursor:pointer;min-height:33px;line-height:32px;font-weight:550}
+#filmIrisNote{float:right;color:var(--soft);font-size:12px;font-weight:400}
+#filmEditor #filmPlane{margin:5px 0 8px;font-size:12px}
+#filmEditor #filmFocusFields input:disabled{opacity:.6}
+
+#filmEditor #filmTabs button{padding-inline:7px}
+#filmEditor #filmTabs #filmShots{padding-inline:6px}
+#filmEditor #filmShotName{flex:1}
+#filmEditor #filmStoreShot{background:#233946}
+#filmEditor dialog input{pointer-events:auto}
+#filmEditor #filmShotList{margin-top:15px}
+#filmEditor #filmShotList button{text-align:left;overflow-wrap:anywhere;white-space:normal}
+#filmLibraryPanel .film-row{flex-wrap:wrap}
+@media(max-width:1060px){#filmEditor #filmTabs button{font-size:13px;padding-inline:5px}}
+
+#filmEditor #filmSound{padding-inline:7px}
+#filmAcoustic{color:var(--tint);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#filmSoundPanel label{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--ice);margin-top:14px}
+#filmSoundPanel input[type=range]{flex:1;width:45%;accent-color:var(--amber);padding:0}
+#filmSoundPanel output{width:48px;text-align:right}
+#filmSoundPanel #filmMute{background:#24384a}
+@media(max-width:480px){#filmEditor .film-bar{gap:2px}#filmEditor .film-bar button{padding-inline:8px}}

@@ -19,7 +19,7 @@ export class Edit {
   private future:UndoFrame[]=[]
   private group=''
   private changed=0
-  constructor(public project:Project){this.lens=keyed(this.track,this.tick)}
+  constructor(public project:Project){this.preview=project.preview??null;this.lens=keyed(this.track,this.tick)}
   get tick(){return this.project.tick}
   get track(){return this.project.cameras.find(c=>c.id===this.preview)??onAir(this.project)}
   get key(){return at(this.track.keys,this.tick)}
@@ -75,6 +75,11 @@ export class Edit {
     const base=this.track
     const track:CameraTrack={...this.allocate(duplicate?base.name.slice(0,55)+' · Copy':''),
       pose:structuredClone(duplicate?base.pose:lens),keys:duplicate?structuredClone(base.keys):[]}
+    this.project.cameras.push(track)
+    this.watch(track.id)
+  }
+  useTrack(base:Omit<CameraTrack,'id'>){
+    const track={...structuredClone(base),...this.allocate(base.name)}
     this.project.cameras.push(track)
     this.watch(track.id)
   }

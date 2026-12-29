@@ -1,15 +1,18 @@
 import './studio.css'
-import {selector as $} from '../platform'
+import {low,selector as $} from '../platform'
 import {openWorld} from '../world'
 import type {Pilot} from '../pilot'
 import {screen,icon} from './screen'
 import {compose,fly,mode,preset,wrap} from './lens'
 import {rail} from './rail'
 import {rehearsal,reopen} from './replay'
-import {clamp,library,mounts,saveProject,tickHz,type Lens,type Mount,type Project,type Target} from './project'
+import {shots} from './shots'
+import {clamp,decodeProject,library,mounts,saveProject,tickHz,type Lens,type Mount,type Project,type Target} from './project'
 import {Edit} from './edit'
 import {sequence,button,input,select} from './sequence'
 import {timeMap} from './time-map'
+import {listen} from './listen'
+import {opticalPass} from './optics'
 
 const download=(blob:Blob,name:string)=>{
   const url=URL.createObjectURL(blob),link=document.createElement('a')
@@ -25,11 +28,14 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
   const [world,first]=await Promise.all([openWorld(canvas),rehearsal(pilot)])
   await world.enter()
   const root=screen(canvas)
+  const optics=opticalPass(world.renderer,world.cameras.camera,low)
+  let distance=0
   const shell=$('#filmStage'),message=$('#filmStatus')
   let replay=first,project=replay.project,frame=replay.frame
   let edit=new Edit(project),clock=timeMap(project)
   let playing=false,opening=false,seeking=false,desired=project.tick
   let presented='',origin=0,start=0
+  let deviceOrigin:number|undefined
   const timeline=rail(jump,()=>edit)
   const editor=sequence({edit:()=>edit,stamp:timeline.stamp,change,review,
     newCamera:duplicate=>change(e=>{
@@ -39,6 +45,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
       $('#filmInspector').scrollTop=0
     })
   })
+  shots({edit:()=>edit,change,pause,events:()=>replay.events,state:()=>frame.state})
   const panel=$<HTMLDialogElement>('#filmLibraryPanel')
   const rate=select('Rate')
   const title=input('Title')
@@ -46,6 +53,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     message.textContent=text
     message.dataset.error=String(error)
   }
+  const audio=listen({world,edit:()=>edit,pause,change,notice:status})
   const report=(e:unknown)=>{
     pause()
     status(e instanceof Error?e.message:String(e),true)
@@ -65,6 +73,13 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     select('Target').value=lens.target
     for(const k of ['focal','pan','tilt','roll'] as const)set(k[0].toUpperCase()+k.slice(1),lens[k])
     ;['East','North','Height'].forEach((s,i)=>set(s,lens.pos[i]))
+    select('Sensor').value=String(project.frame.sensor)
+    set('Exposure',lens.exposure??0)
+    set('Focus',lens.focus)
+    input('Focus').disabled=!lens.iris
+    select('Iris').value=String(lens.iris)
+    $('#filmIrisNote').textContent=lens.iris?'ƒ/'+(+lens.iris.toFixed(1)):'Deep'
+    $('#filmPlane').textContent=lens.iris?'Focused at '+distance.toLocaleString('en',{maximumFractionDigits:2})+' m · 0 follows the subject.':'Choose an aperture to pull focus.'
     $('#filmPosition').hidden=lens.mount!=='free'
     const guide=lens.mount==='free'?'Drag to aim. W A S D to fly, R F to rise or descend.':'Drag to aim. Scroll or pinch to change the lens.'
     $('#filmGuide').textContent=draft?'Add a key to keep this framing when you scrub.':guide
@@ -78,9 +93,13 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
   function draw(){
     const camera=mode(edit.lens.mount)
     if(world.cameras.mode!==camera)world.set(camera)
-    world.draw(frame.state,false,frame.state.world)
+    const before=world.renderer.toneMappingExposure
+    world.renderer.toneMappingExposure=2**(edit.lens.exposure??0)
+    try{world.draw(frame.state,false,frame.state.world)}
+    finally{world.renderer.toneMappingExposure=before}
     if(world.cameras.mode!==camera)status('This mount is unavailable. Showing the chase camera.',true)
     presented=frame.state.tick
+    audio.send(frame.state,playing?edit.speed.rate*Number(rate.value):0)
   }
   function refresh(){
     draw()
@@ -136,7 +155,8 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     controls()
   }
   world.cameras.composition={
-    frame:(f,c)=>compose(f,c,edit.lens,project.frame.sensor),
+    frame:(f,c)=>{distance=compose(f,c,edit.lens,project.frame.sensor)},
+    finish:(draw,contact)=>optics(draw,edit.lens,project.frame.sensor,distance,contact),
     move:(x,y)=>aim(l=>{
       const perPixel=world.cameras.camera.fov/canvas.clientHeight
       l.pan=wrap(l.pan+x*perPixel)
@@ -165,6 +185,10 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
   }
   for(const k of ['focal','pan','tilt','roll'] as const)bind(k[0].toUpperCase()+k.slice(1),(l,v)=>l[k]=v)
   ;['East','North','Height'].forEach((s,i)=>bind(s,(l,v)=>l.pos[i]=v))
+  select('Sensor').onchange=()=>change(e=>{e.remember();project.frame.sensor=Number(select('Sensor').value)})
+  select('Iris').onchange=()=>aim(l=>l.iris=Number(select('Iris').value))
+  bind('Focus',(l,v)=>l.focus=v)
+  bind('Exposure',(l,v)=>l.exposure=v)
   canvas.addEventListener('keydown',event=>{
     if(event.ctrlKey||event.altKey||event.metaKey)return
     const next=structuredClone(edit.lens)
@@ -176,6 +200,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
   function pause(){
     if(!playing)return
     playing=false
+    audio.send(frame.state,0)
     button('Play').innerHTML=icon('play')
     button('Play').setAttribute('aria-label','Play')
   }
@@ -195,6 +220,10 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
         preserve=false
         dirty()
         refresh()
+        // The ignition shader can finish several frames after its requested
+        // time. The first acoustic pulse starts at presentation, so anchor
+        // the following shots to that same instant instead of catching up.
+        if(playing&&frame.state.releaseTick===frame.state.tick)restartClock()
       }
     }catch(e){edit.seek(Number(presented));desired=edit.tick;rebuild();report(e)}
     finally{seeking=false;root.dataset.seeking='false'}
@@ -205,10 +234,29 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     desired=clamp(Math.round(tick),0,project.source.end)
     void seek()
   }
+  function restartClock(){
+    start=project.tick===project.source.end?0:clock.seconds(project.tick)
+    origin=performance.now()
+    deviceOrigin=audio.seconds()
+  }
   function animate(now:number){
     if(!playing)return
     if(!seeking){
-      desired=Math.floor(clock.source(start+Math.max(0,now-origin)*Number(rate.value)/1000))
+      // A device can consume samples at a different pace from rAF.
+      // Follow rendered audio time after the worklet starts. Rebase on
+      // the last displayed tick if the browser suspends or resumes it.
+      const device=audio.seconds()
+      if((deviceOrigin===undefined)!==(device===undefined))restartClock()
+      const elapsed=device!==undefined&&deviceOrigin!==undefined?device-deviceOrigin:(now-origin)/1000
+      desired=Math.floor(clock.source(start+Math.max(0,elapsed)*Number(rate.value)))
+      // Never step over a switch on a late preview frame. The first
+      // ignition packet starts the audio clock at the solved event.
+      if(desired>project.tick+1){
+        for(const marks of [replay.events,project.cuts,project.speeds]){
+          const marker=marks.find(k=>Number(k.tick)>project.tick&&Number(k.tick)<desired)
+          if(marker)desired=Number(marker.tick)
+        }
+      }
       if(desired!==project.tick)void seek()
       if(desired===project.source.end)pause()
     }
@@ -217,19 +265,20 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
   function play(){
     if(playing){pause();return}
     if(opening||seeking)return
-    start=project.tick===project.source.end?0:clock.seconds(project.tick)
-    origin=performance.now()
+    restartClock()
     playing=true
+    audio.enable()
+    audio.send(frame.state,edit.speed.rate*Number(rate.value))
     button('Play').innerHTML=icon('pause')
     button('Play').setAttribute('aria-label','Pause')
     requestAnimationFrame(animate)
   }
   button('Play').onclick=play
-  rate.onchange=()=>{start=clock.seconds(project.tick);origin=performance.now()}
+  rate.onchange=restartClock
   button('Next').onclick=()=>jump(desired+1)
   button('Prev').onclick=()=>jump(desired-1)
   addEventListener('keydown',e=>{
-    if(panel.open||e.defaultPrevented||e.altKey)return
+    if(document.querySelector('#filmEditor dialog[open]')||e.defaultPrevented||e.altKey)return
     if(e.metaKey||e.ctrlKey){
       if((e.target as Element)?.closest('input,textarea'))return
       const key=e.key.toLowerCase()
@@ -253,6 +302,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     if(opening||seeking){status('Wait for the frame to settle.');return}
     try{
       if(edit.draft)addKey()
+      project.preview=edit.preview
       const next=copy?{...project,saved:0,id:crypto.randomUUID(),name:project.name.slice(0,57)+' · Copy'}:project
       saveProject(next)
       if(copy){
@@ -269,6 +319,30 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
   button('Save').onclick=()=>save()
   button('Copy').onclick=()=>{panel.close();save(true)}
   button('Close').onclick=()=>panel.close()
+  const file=input('File')
+  button('Import').onclick=()=>file.click()
+  button('Download').onclick=()=>{
+    panel.close()
+    try{
+      if(edit.draft)addKey()
+      const contents=JSON.stringify({...project,preview:edit.preview})
+      decodeProject(contents)
+      const safe=project.name.replace(/[^A-Za-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'')
+      download(new Blob([contents],{type:'application/json'}),(safe||'Sitara')+'.sitara-film')
+      status('Film file ready')
+    }catch(e){report(e)}
+  }
+  file.onchange=async()=>{
+    const next=file.files?.[0]
+    file.value=''
+    if(!next)return
+    panel.close()
+    try{
+      if(next.size>20*1024*1024)throw Error('Choose a film file under 20 MiB.')
+      const data=decodeProject(await next.text())
+      await open({...data,id:crypto.randomUUID(),saved:0})
+    }catch(e){report(e)}
+  }
   async function open(next:Project){
     if(opening||seeking)return
     opening=true
@@ -288,8 +362,8 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
       rebuild()
       resize()
       prior.close()
-      root.dataset.saved='true'
-      status('Saved locally')
+      root.dataset.saved=String(!!next.saved)
+      status(next.saved?'Saved locally':'Opened copy · Unsaved')
     }catch(e){report(e)}
     finally{opening=false}
   }
@@ -328,13 +402,13 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
   resize()
   new ResizeObserver(resize).observe(shell)
   window.render_game_to_text=()=>JSON.stringify({
-    mode:'film',backend:world.backend,state:frame.state,events:frame.events,presented,
+    mode:'film',audio:audio.report(),backend:world.backend,state:frame.state,events:frame.events,presented,
     eye:world.cameras.camera.position.toArray(),optics:world.cameras.optics(),plume:world.plume(),
     film:{...edit.lens,keys:edit.track.keys,tick:project.tick,playing,seeking,draft:edit.draft,camera:edit.track.id,
-      preview:edit.preview,cameras:project.cameras,cuts:project.cuts,speeds:project.speeds,seconds:clock.seconds(edit.tick),source:project.source}
+      focusPlane:distance,frame:project.frame,preview:edit.preview,cameras:project.cameras,cuts:project.cuts,speeds:project.speeds,seconds:clock.seconds(edit.tick),source:project.source}
   })
   window.advanceTime=async ms=>{pause();desired=clamp(project.tick+Math.round(ms*tickHz/1000),0,project.source.end);await seek()}
-  addEventListener('pagehide',e=>{pause();if(!e.persisted)replay.close()})
+  addEventListener('pagehide',e=>{pause();if(!e.persisted){replay.close();audio.close()}})
   document.title='Sitara · Director'
   loading.hidden=true
 }

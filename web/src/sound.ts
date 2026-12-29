@@ -83,7 +83,7 @@ export function sound(options:URLSearchParams,notice:(message:string)=>void){
     save()
     notice(muted?'Muted · M to unmute':'Sound on · F7 to adjust')
   }
-  function send(p?:Float64Array){
+  function send(p?:Float64Array,gains?:readonly number[]){
     const quiet=muted || settings[0]===0
     let title=captions&&p?caption(p):''
     if(quiet)title=title?'Muted · '+title:'Muted'
@@ -95,8 +95,11 @@ export function sound(options:URLSearchParams,notice:(message:string)=>void){
     if(p)next.set(p)
     else next.fill(0)
     next.set(settings,fields)
+    if(gains)for(let i=0;i<settings.length;i++)next[fields+i]=Math.min(1,next[fields+i]*(gains[i]??1))
     if(muted || !p || document.hidden)next[fields]=0
-    if(isolate && p && p[0]<68){next[10]=0;next[fields+6]=0}
+    // The meter isolates the launch transient. Holds and boarding advance
+    // world time, so key the quiet window to SI_S_MET (negative prelaunch).
+    if(isolate && p && p[2]<8){next[10]=0;next[fields+6]=0}
     let changed=seek
     for(let i=0;i<next.length && !changed;i++)changed=next[i]!==previous[i]
     if(changed) {
@@ -150,6 +153,7 @@ export function sound(options:URLSearchParams,notice:(message:string)=>void){
     }
   }
   return {enable,toggle,panel,send,reset:()=>{seek=true},
+    seconds:()=>ready&&context?.state==='running'?context.currentTime:undefined,
     report:()=>({ready,problem,rate,muted,captions,mix:settings,stats,pose:Array.from(previous.slice(0,fields))}),
     close:()=>{node?.disconnect();void context?.close()}}
 }

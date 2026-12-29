@@ -369,6 +369,8 @@ For the analytic test, take P01's Earth gravitational parameter of 398600.435507
 | T06 | [Blender · Blender 5.1 glTF export](https://docs.blender.org/manual/en/5.1/addons/import_export/scene_gltf2.html) | Review mesh, material and animation export settings. | Test the local exporter with a sample. |
 | T07 | [Emscripten · SDK setup](https://emscripten.org/docs/getting_started/downloads.html) | Local setup for the WASM build. | Pin a tested SDK version. |
 | T08 | [Epic · Interchange framework](https://dev.epicgames.com/documentation/en-us/unreal-engine/interchange-framework-in-unreal-engine) | Test the UE import pipeline. | Validate hierarchy and materials in the installed engine. |
+| T09 | [Pharr, Jakob and Humphreys · Physically Based Rendering, 4th ed., 2023, §5.2.3, Fig. 5.9 and Eq. 5.2](https://pbr-book.org/4ed/Cameras_and_Film/Projective_Camera_Models) | Axial plane of focus and the ideal thin lens. | No measurements of the flight optics. Reference only. |
+| T10 | [Earl Hammon Jr. · GPU Gems 3, 2007, chapter 28, §§28.3–28.4](https://developer.nvidia.com/gpugems/gpugems3/part-iv-image-effects/chapter-28-practical-post-process-depth-field) | Depth-driven defocus, aperture and foreground coverage. | Postprocessing has one visible depth per pixel. Reference only. |
 
 ## Evidence protocol
 

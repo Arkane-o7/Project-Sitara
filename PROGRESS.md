@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Focus pulls, shot library and microphone timing
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Verified the three-shot launch, reusable moves, project transfer, depth focus, exposure, cut-aware sound and the live ignition clock fix on 4185. Run python3 tools/check_kit.py and python3 tools/web_inputs.py, then node_modules/.bin/tsc --noEmit from web and node --experimental-strip-types test/NAME.mjs with BASE=http://127.0.0.1:4185 for sound, film-listener, film, film-focus, film-shots, film-cuts, film-controls, film-time, flight and replay-live. All passed, see artifacts/verify/film34-*.log, film34-timing.jpg and earlier red/green captures. The first plume had sent 800 ms of simulation in 27 ms of sound. Retesting the tower gave 0.124958 s and both Director backends measured 5.220625 s for the range microphone. No audible device evaluation. No final cinematic render yet. [Verification](documentation/director.md#focus-saved-shots-and-sound).
+
 ## 2026-12-29 · M4 and M6 · Three angles and two cuts
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. On 4185 verified the wide, range and onboard sequence, easing, earlier single-camera checks and a 14,501-tick speed round trip. film17 to film20-clock include the failed entry check, both tiers and angle comparison. The next lens test stops at the missing iris. [Verification](documentation/director.md#camera-cuts-and-speed).

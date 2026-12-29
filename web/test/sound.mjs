@@ -70,7 +70,8 @@ try{
     const stats=r.audio.stats
     const heard=(stats.first-stats.start)/r.audio.rate
     await snap('arrival')
-    console.log(tag,r.backend,lens,'path',lag,'worklet',heard,'error',heard-lag)
+    console.log(tag,r.backend,lens,'path',lag,'worklet',heard,'error',heard-lag,'seen MET',f.met,'meter',stats)
+    check.equal(stats.firstPose,0)
     check.ok(Math.abs(heard-lag)<=.055)
     check.equal(stats.width,0)
     check.ok(stats.peak<.76)

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Director adds focus pulls, exposure, a reusable launch edit, portable film files and a microphone that stays at the range across cuts. The live clock now waits for the first ignition frame. [Review](documentation/director.md#focus-saved-shots-and-sound).
+
 - Preview, name and duplicate cameras. Cut between them, move keys, adjust film speed, undo edits or return to the sequence. [Review](documentation/director.md#camera-cuts-and-speed).
 
 - Web-12-Director opens at ignition from the title and supports a tracked or free take, two or more keys, local reopen, frame stepping and clean stills. [Review](documentation/director.md#web-12-director).

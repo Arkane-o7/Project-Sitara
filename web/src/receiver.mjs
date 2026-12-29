@@ -14,7 +14,17 @@ class Receiver extends AudioWorkletProcessor {
     this.port.onmessage=({data:{params,seek}})=>{
       if(!this.voice.set(params,seek))throw Error('Invalid sound controls')
       if(seek||params[2]<0){this.start=this.first=-1}
-      if(params[2]>=0 && this.start<0)this.start=currentFrame
+      if(params[2]>=0 && this.start<0){
+        this.start=currentFrame
+        this.firstPose=params[2]
+        this.largestGap=this.startDrift=0
+        this.lastPose=currentFrame
+      }
+      if(this.meter&&this.start>=0&&this.first<0){
+        this.largestGap=Math.max(this.largestGap,(currentFrame-this.lastPose)/sampleRate)
+        this.startDrift=params[2]-this.firstPose-(currentFrame-this.start)/sampleRate
+        this.lastPose=currentFrame
+      }
     }
     this.port.postMessage({ready:true,rate:sampleRate})
   }
@@ -38,7 +48,8 @@ class Receiver extends AudioWorkletProcessor {
     }
     if(this.meter && (this.frames+=total)>=sampleRate/16) {
       this.port.postMessage({meter:{peak:this.peak,width:this.width,
-        rms:Math.sqrt(this.energy*.5/this.frames),frame:currentFrame,start:this.start,first:this.first}})
+        rms:Math.sqrt(this.energy*.5/this.frames),frame:currentFrame,start:this.start,first:this.first,
+        firstPose:this.firstPose,largestGap:this.largestGap,drift:this.startDrift}})
       this.frames=0
       this.peak=this.energy=this.width=0
     }

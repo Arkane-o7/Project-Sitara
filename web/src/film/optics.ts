@@ -1,0 +1,90 @@
+import * as T from 'three/webgpu'
+import {Fn,Loop,abs,cos,float,max,mix,select,sin,smoothstep,sqrt,texture,uniform,uv,vec2,vec4} from 'three/tsl'
+import {ao} from 'three/addons/tsl/display/GTAONode.js'
+import type {Lens} from './project'
+
+// The disk radius on the sensor for a point at infinity. For axial depth z,
+// multiply by abs(1 - focus / z). Focal length and film width are millimetres.
+export function infinityRadius(focal:number,stop:number,focus:number,sensor:number,width:number){
+  if(stop<=0)return 0
+  return focal*focal*width/(2*stop*sensor*Math.max(.01,focus*1000-focal))
+}
+
+function defocus(renderer:T.WebGPURenderer,camera:T.PerspectiveCamera,low:boolean){
+  const high=!low&&renderer.backend instanceof T.WebGPUBackend
+  const target=new T.RenderTarget(1,1,{depthTexture:new T.DepthTexture(1,1),samples:high?4:0,
+    type:T.HalfFloatType})
+  const tex=texture(target.texture),depth=texture(target.depthTexture!)
+  const size=new T.Vector2(),pixel=uniform(new T.Vector2(1,1))
+  const near=uniform(1),far=uniform(1),radius=uniform(1)
+  const limit=low?16:32,samples=low?18:40
+  const passes=new Map<boolean,T.QuadMesh>()
+  function make(contact:boolean){
+    const ambient=contact?ao(depth,null as unknown as T.Node,camera):null
+    if(ambient){
+      ambient.resolutionScale=.5
+      ambient.radius.value=.145
+      ambient.thickness.value=.095
+      ambient.samples.value=16
+      ambient.updateBeforeType=T.NodeUpdateType.RENDER
+    }
+    const aoTexture=ambient?.getTextureNode()
+    const material=new T.NodeMaterial()
+    material.depthTest=material.depthWrite=false
+    material.fragmentNode=Fn(()=>{
+      const centre=uv()
+      const colour=(st:T.Node<'vec2'>)=>{
+        const rgb=tex.sample(st).rgb
+        return aoTexture?rgb.mul(aoTexture.sample(st).r.mul(.72).add(.28)):rgb
+      }
+      // Inverse view-space depth is linear in the hardware depth sample.
+      // Positive radii lie in front of the plane, negative behind it.
+      const disk=(st:T.Node<'vec2'>)=>mix(near,far,depth.sample(st).r)
+        .sub(1).mul(radius).clamp(-limit,limit)
+      const here=disk(centre).toVar()
+      const support=abs(here).toVar()
+      // A defocused foreground edge spreads onto the sharper background.
+      // Search the surrounding depth field before choosing the gather disk.
+      const corner=pixel.mul(limit*.25)
+      for(const [x,y] of [[1,0],[-1,0],[0,1],[0,-1]])
+        support.assign(max(support,disk(centre.add(corner.mul(vec2(x,y))))))
+      const sum=vec4(colour(centre),1).toVar()
+      Loop(samples,({i})=>{
+        const index=float(i),angle=index.mul(2.39996323)
+        const distance=sqrt(index.add(.5).div(samples)).mul(support)
+        const st=centre.add(vec2(cos(angle),sin(angle)).mul(pixel).mul(distance))
+        const tap=disk(st)
+        // Reject sharp foreground pixels when gathering a blurred background.
+        // A close, out-of-focus surface can instead cover a distant detail.
+        const coverage=select(tap.greaterThan(here),abs(tap),abs(here))
+        const weight=smoothstep(-.75,.75,coverage.sub(distance))
+        sum.addAssign(vec4(colour(st),1).mul(weight))
+      })
+      return vec4(mix(colour(centre),sum.rgb.div(sum.a),smoothstep(.32,1.15,support)),1)
+    })()
+    return new T.QuadMesh(material)
+  }
+  return (draw:()=>void,lens:Lens,sensor:number,focus:number,contact:boolean)=>{
+    renderer.getDrawingBufferSize(size)
+    target.setSize(size.x,size.y)
+    pixel.value.set(1/size.x,1/size.y)
+    near.value=focus/camera.near
+    far.value=focus/camera.far
+    radius.value=infinityRadius(lens.focal,lens.iris,focus,sensor,size.x)
+    const previous=renderer.getRenderTarget()
+    renderer.setRenderTarget(target)
+    try{renderer.clear();draw()}finally{renderer.setRenderTarget(previous)}
+    if(!passes.has(contact))passes.set(contact,make(contact))
+    passes.get(contact)!.render(renderer)
+  }
+}
+
+export function opticalPass(renderer:T.WebGPURenderer,camera:T.PerspectiveCamera,low:boolean){
+  let filter:ReturnType<typeof defocus>|undefined
+  return (draw:()=>void,lens:Lens,sensor:number,focus:number,contact:boolean)=>{
+    if(!lens.iris)return false
+    filter??=defocus(renderer,camera,low)
+    filter(draw,lens,sensor,focus,contact)
+    return true
+  }
+}
