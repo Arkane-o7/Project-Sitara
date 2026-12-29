@@ -12,6 +12,7 @@ import {Frame} from './coordinates'
 import {groundMotion} from './ground'
 import {Cameras,flightView,carrier,recoveryShot,type CameraName} from './cameras'
 import {liftLighting} from './lift'
+import {towerLight} from './pad-light'
 import {workStandards} from './first-light'
 import {parkedFirst} from './first'
 import {buildSite} from './site'
@@ -39,8 +40,12 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   far.add(sky.dome)
   const horizonLight=new T.Vector3(),crossSky=new T.Vector3()
   const ambient=new T.HemisphereLight(0xbcd9ff,0x7a675c,1.5)
+  const skyKey=new T.DirectionalLight(0xc0dfff,0)
+  near.add(skyKey,skyKey.target)
   const sun=new T.DirectionalLight(0xffebd8,2)
   const flood=new T.DirectionalLight(0xffdcac,1.37)
+  const padKey=new T.SpotLight(0xf2f7ff,0,125,.595,.51,2)
+  near.add(padKey,padKey.target)
   const horizon=uniform(new T.Color(0x374860)),dry=uniform(.000087),rain=uniform(0)
   // Preserve the original quadratic clear haze. Rain adds optical depth
   // linearly in path length instead of washing out nearby hardware.
@@ -63,6 +68,11 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   sun.shadow.normalBias=low?.11:.04
   sun.shadow.bias=low?-.00042:-.00016
   if(!low){
+    padKey.castShadow=true
+    padKey.shadow.mapSize.setScalar(1536)
+    padKey.shadow.camera.near=5
+    padKey.shadow.normalBias=.026
+    padKey.shadow.bias=-.00008
     flood.castShadow=true
     flood.shadow.mapSize.set(2048,2048)
     Object.assign(flood.shadow.camera,{left:-46,right:46,top:46,bottom:-46,near:2,far:200})
@@ -104,9 +114,9 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     // Preserve an untouched, shallow-buffer copy before adding dynamic instruments.
     const blueprint={ship:m.ship.clone(true),parts:m.parts}
     const cabin=installCabin(m,low)
-    const [effects,rescue]=await Promise.all([exhaust(m,low),recoveryAssets(low)])
+    const [effects,rescue]=await Promise.all([exhaust(m,low,earth.air),recoveryAssets(low)])
     near.add(rescue.scene,effects.bay.group)
-    near.add(m.ship,landscape,effects.light,effects.plume,effects.fabric.group,effects.water.mesh,...effects.lights)
+    near.add(m.ship,landscape,effects.light,effects.bounce,effects.plume,effects.fabric.group,effects.water.mesh,...effects.lights)
     const wings=wingRig(m.objects.get('SM')!)
     const grids=gridRig(m.objects.get('ES')!)
     const [bottom,top]=m.parts.get('FLP.Wires')!.bounds_enu.map(local)
@@ -114,6 +124,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
                     inverse:new T.Quaternion(),mesh:m.objects.get('FLP.Wires')!}
     const standard=workStandards(m.pad,m.objects.get('FLP.Light')!,m.parts.get('FLP.Light')!,low)
     return {effects,rescue,m,cabin,blueprint,site,wings,grids,wireSpan,standard,
+            towerLight:towerLight(m.objects.get('LPS')!),
             fitting:fittingRoom(rescue.parts,low),transport:transferRig(m.pad,rescue.parts,low),
             car:liftLighting(m.objects.get('LIFT')!),
             motion:groundMotion(m),clear:remoteTest(m.objects)}
@@ -159,7 +170,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
       const active=shot(frame,()=>model!.clear(frame))
       if(active!==cameras.mode)set(active)
     }
-    if(!global && !cameras.place(frame)){set('chase');cameras.place(frame)}
+    if(!global && !cameras.place(frame,directed)){set('chase');cameras.place(frame)}
     const padDistance=camera.position.distanceTo(pad)
     landscape.visible=padDistance<27000
     m.objects.get('LIFT')!.position.y=f.access.feet[2]
@@ -210,7 +221,9 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const cabinView=['seat','left','right'].includes(cameras.mode)
     model.site.light(groundLight,padDistance,f.railYaw,cabinView)
     const cosine=subjectUp.dot(localSun)
-    const dusk=effects.twilight(cosine)*Math.exp(-Math.max(0,distantSite?height:f.altitude)/12000)*(1-groundLight)
+    const exterior=!f.yard?.live&&!f.field&&!cabinView&&cameras.mode!=='walk'
+    const dawn=effects.twilight(cosine)*Math.exp(-Math.max(0,distantSite?height:f.altitude)/12000)
+    const dusk=dawn*(exterior?T.MathUtils.smoothstep(f.altitude,12,85):1-groundLight)
     horizonLight.copy(localSun).addScaledVector(subjectUp,-cosine).normalize()
     crossSky.crossVectors(subjectUp,horizonLight)
     ambient.position.set(0,1,0)
@@ -258,12 +271,20 @@ export async function openWorld(canvas:HTMLCanvasElement) {
       extent=ride?11:18
     }
     model.standard(localSun.y,mobileRange)
+    model.towerLight(camera,localSun.y,padDistance)
     if(sun.shadow.camera.right!==extent){
       Object.assign(sun.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent})
       sun.shadow.camera.updateProjectionMatrix()
     }
     sun.position.copy(sun.target.position).addScaledVector(localSun,90)
     sun.visible=distantSite?cosine>=-Math.sqrt(Math.max(0,1-1/map.position.lengthSq())):f.sunlit
+    // Low-angle diffuse sky on the curved airframe before direct sunrise.
+    // The source tracks the solar azimuth, independently of camera orbit.
+    skyKey.target.position.copy(sun.target.position)
+    skyKey.position.copy(skyKey.target.position).addScaledVector(horizonLight,80)
+      .addScaledVector(subjectUp,23)
+    skyKey.intensity=2.3*dusk*(1-cloud)
+    skyKey.visible=skyKey.intensity>.001&&!cabinView
     sun.intensity=3.45*Math.exp(-3.2*cloud)
     sun.color.set(0xfff4e4).lerp(new T.Color(0xffb470),air*(1-daylight))
     flood.position.set(-52,47,47).applyQuaternion(frame.rail).add(pad)
@@ -279,7 +300,16 @@ export async function openWorld(canvas:HTMLCanvasElement) {
       ambient.intensity=.5
     }
     if(!cabinView)ambient.intensity*=1-.72*model.rescue.shelter(camera.position)
-    flood.visible=flood.intensity>0
+    // A finite bank illuminates the stack, leaving more distant masts
+    // and trees in ambient light. Keep the hall and crew lights separate.
+    padKey.visible=exterior&&flood.intensity>0
+    if(padKey.visible){
+      padKey.position.set(-40,35,40).applyQuaternion(frame.rail).add(pad)
+      padKey.target.position.copy(flood.target.position)
+      padKey.intensity=4200*flood.intensity
+      ambient.intensity*=1-.59*groundLight*(1-daylight)
+    }
+    flood.visible=!padKey.visible&&flood.intensity>0
     if(near.environment){
       near.environmentIntensity=cabinView?.29:air*(.19+daylight*.40)*(1-cloud*.48)
       ambient.intensity*=.88

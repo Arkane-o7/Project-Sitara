@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu'
 import {buildBay,type HallLibrary} from './hall'
-import {attribute, texture, uv} from 'three/tsl'
+import {abs,attribute,dot,float,length,mix,positionLocal,smoothstep,texture,uniform,uv,vec2,vec3} from 'three/tsl'
 import {local,type Assembly} from './assembly'
 import type {Frame} from './coordinates'
 import type {V3} from './pilot'
@@ -30,7 +30,7 @@ interface Library extends EarLibrary,FabricLibrary,OceanLibrary,HallLibrary,Entr
 
 // The flight worker owns numerical state. This second, stateless C++ module
 // evaluates the same camera-relative geometry as the Unreal game.
-export async function exhaust(model:Assembly,low:boolean) {
+export async function exhaust(model:Assembly,low:boolean,air:T.Texture) {
   const path=new URL('/effects.mjs',location.origin).href
   const [lib,atlas,ripples]=await Promise.all([
     import(/* @vite-ignore */ path).then(m=>m.default() as Promise<Library>),
@@ -63,14 +63,48 @@ export async function exhaust(model:Assembly,low:boolean) {
     forceSinglePass:true,fog:false})
   const mask=texture(atlas,uv())
   const weight=attribute<'vec4'>('tintWeight','vec4')
-  material.colorNode=weight.rgb.mul(mask.g.mul(.98).add(.30))
-  material.opacityNode=weight.a.mul(mask.r).clamp(0,1)
+  // The camera-relative cards overlap. Shade them in the common plume
+  // frame, so the centreline and moving shear layer survive sorting.
+  const down=uniform(new T.Vector3()),mouth=uniform(new T.Vector3())
+  const base=uniform(new T.Vector3()),phase=uniform(0),release=uniform(0)
+  const along=dot(positionLocal.sub(mouth),down)
+  const edge=abs(uv().x.mul(4).fract().mul(2).sub(1))
+  const st=vec2(along.mul(.0026).sub(phase),uv().x.mul(.068).add(.26))
+  const knots=texture(air,st).b
+  const turbulent=low?knots:knots.mul(.68).add(texture(air,st.mul(2.37)).b.mul(.32))
+  const radial=edge.add(turbulent.sub(.35).mul(.34))
+  const core=smoothstep(.03,.70,radial).oneMinus()
+  const heat=core.mul(smoothstep(1,32,along).mul(.84).oneMinus())
+  const burn=smoothstep(.749,.751,uv().y).mul(smoothstep(.499,.501,uv().x).oneMinus())
+  // Only the high radiance solid streaks use the amber rolloff. Leave
+  // the blue upper stage, escape pulses and water on their own colours.
+  const solid=burn.mul(smoothstep(4,7,weight.r)).mul(release)
+  const ember=mix(vec3(.38,.068,.009),vec3(1,.76,.46),heat)
+    .mul(weight.r).mul(turbulent.mul(.55).add(.32))
+  const source=weight.rgb.mul(mask.g.mul(.98).add(.30))
+  const colour=mix(source,ember,solid)
+  const feather=mix(float(1),smoothstep(.28,.87,radial).oneMinus(),solid)
+
+  // Steam rolls out of the ducts in shadow, catching the flash on the
+  // inward faces. Fade locally to avoid colouring the vents or the wake.
+  const offset=positionLocal.sub(base)
+  const range=length(offset)
+  const steam=smoothstep(.749,.751,uv().y).oneMinus().mul(release)
+    .mul(smoothstep(45,90,range).oneMinus())
+  const skylight=smoothstep(.24,.9,mask.g).mul(.38).add(.065)
+    .mul(smoothstep(-4,18,offset.y).mul(.65).add(.44))
+  const hotSide=smoothstep(4,27,range).oneMinus()
+  const reflected=vec3(1,.36,.092).mul(hotSide.mul(hotSide))
+    .mul(smoothstep(.28,.85,mask.g).mul(1.64).add(.14))
+  material.colorNode=mix(colour,source.mul(vec3(.76,.88,1)).mul(skylight).add(reflected),steam)
+  material.opacityNode=weight.a.mul(mask.r).mul(feather).clamp(0,1)
   const plume=new T.Mesh(geometry,material)
   plume.frustumCulled=false
   plume.renderOrder=4
   const light=new T.PointLight(0xffffff,0,96,2)
   light.color.setRGB(1,.322,.077)
 
+  const bounce=new T.PointLight(0xff9f57,0,24,2)
   const mount=model.parts.get('MOUNT')!.sockets
   const service=model.parts.get('SERVICE')!.sockets
   const fixed=[model.parts.get('CY')!.sockets.vent,service.spray0,service.spray1,
@@ -114,6 +148,20 @@ export async function exhaust(model:Assembly,low:boolean) {
   function update(frame:Frame,camera:T.Camera) {
     const f=frame.s
     const eye=camera.position
+    const power=(i:number)=>f.parts[i].attached&&(f.firing&(1<<i))?
+      Math.sqrt(Math.max(0,f.parts[i].flow/1850)):0
+    const left=power(0),right=power(1)
+    release.value=(left+right)>0?1:0
+    base.value.copy(frame.ground).sub(eye)
+    down.value.set(0,-1,0).applyQuaternion(frame.ship)
+    mouth.value.copy(frame.shipPoint([0,0,0]))
+    // A short-range source just below the active bells. Keep the shared
+    // C++ deck light and telemetry unchanged as the pad falls away.
+    bounce.intensity=125*(left+right)*T.MathUtils.smoothstep(f.altitude,18,88)
+    bounce.visible=bounce.intensity>0
+    if(bounce.visible)bounce.position.copy(mouth.value).addScaledVector(down.value,3)
+    mouth.value.sub(eye)
+    phase.value=f.world*.098
     enu(0,tmp.set(1,0,0).applyQuaternion(camera.quaternion))
     enu(3,tmp.set(0,1,0).applyQuaternion(camera.quaternion))
     enu(6,tmp.copy(frame.ground).sub(eye))
@@ -198,5 +246,5 @@ export async function exhaust(model:Assembly,low:boolean) {
   function report(){
     return {counts:Array.from({length:7},(_,i)=>lib._si_plume_count(handle,i)),lamp:light.intensity,active,lit}
   }
-  return {plume,light,lights,entry:entryLight(lib,model.objects.get('CM')!,low,ripples),bay:buildBay(lib,low),update,report,twilight:lib._si_twilight,listen:listener(lib),fabric:suspension(lib,low),water:ocean(lib,ripples,low)}
+  return {plume,light,bounce,lights,entry:entryLight(lib,model.objects.get('CM')!,low,ripples),bay:buildBay(lib,low),update,report,twilight:lib._si_twilight,listen:listener(lib),fabric:suspension(lib,low),water:ocean(lib,ripples,low)}
 }

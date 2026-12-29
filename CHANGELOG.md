@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Revised the [production order](ROADMAP.md#direct-a-launch-film) to prioritize cinematic direction, editing and offline export. This planning change adds no runtime features.
+
+- Verified the offline [Web-11b-Dawn package](documentation/visual-overhaul.md#web-11b-dawn-verification) and corrected stale exhaust glow after rapid camera changes.
+
+- Reframed the browser launch sequence and separated the booster jets. Added depth to the steam, pad floodlighting and dawn sky. Press P in flight to see the [new view](documentation/visual-overhaul.md#launch-light-and-framing).
+
 - Fit the rehearsal suits with independent leg joints, raised heel plates, webbing and a pressure line clear of the moving arms. Correct disappearing gloves in the room [Review](documentation/m3-prep.md#individual-legs-and-fitted-webbing).
 
 - Connected Unreal to the same suit checks and shuttle trip as Web-11b. Added keyboard controls, instrument and pose tests, two-tier lighting comparisons and a warm preparation rerun forecast. [Review](documentation/m3-prep.md#unreal-preparation-route).

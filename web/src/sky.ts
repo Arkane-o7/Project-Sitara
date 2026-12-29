@@ -191,6 +191,40 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
       solid.assign(vec3(1,.96,.87).mul(discLight))
     })
     const result=light.add(through.mul(solid)).toVar()
+    // Sky fill at dawn. Measure elevation from the curved horizon, so
+    // climbing above the coast never leaves a horizontal band on the sea.
+    const solar=dot(up,sun)
+    const dawn=smoothstep(-.255,-.135,solar).mul(smoothstep(-.09,.015,solar).oneMinus())
+      .mul(smoothstep(4,26,height).oneMinus())
+    If(dawn.greaterThan(0),()=>{
+      const altitude=dot(ray,up).add(sqrt(c).div(height.add(radius))).abs()
+      const east=mu.mul(.5).add(.5)
+      const belt=exp(altitude.mul(-61))
+      const haze=exp(altitude.mul(-18))
+      const copper=mix(vec3(.046,.018,.014),vec3(.33,.087,.035),east.mul(east))
+      const wash=vec3(.018,.052,.10).mul(haze).add(copper.mul(belt))
+      const distance=select(ground,smoothstep(24,180,surface),float(1))
+      result.addAssign(wash.mul(dawn).mul(distance))
+      // A thin, wind-stretched veil above the existing integrated cloud.
+      // Intersect an 11 km shell in world space. Fade before crossing it.
+      If(ground.not().and(height.lessThan(10.8)),()=>{
+        const t=sqrt(max(0,disc.add(radius.mul(2).add(11).mul(11)))).sub(b)
+        const uv=geographic(normalize(eye.add(ray.mul(t)))).add(drift)
+        const plane=uv.sub(vec2(.72,.58)).mul(vec2(39000,20000))
+        const p=vec2(plane.x.add(plane.y.mul(.38)),plane.y.sub(plane.x.mul(.38)))
+        const size=t.mul(pixelAngle).div(max(.05,altitude))
+        function streak(scale:number){
+          const st=p.div(vec2(3300,1400).mul(scale)).fract()
+          const lod=log2(max(1,size.mul(.31/scale)))
+          return texture(air,vec2(st.x,st.y.mul(2).sub(1).abs().oneMinus())).level(lod).b
+        }
+        const structure=streak(1).mul(.51).add(streak(.23).mul(.49))
+        const scattering=mix(vec3(.049,.076,.135),copper.add(.075),haze)
+        const opacity=smoothstep(.14,.77,structure).mul(.34).mul(dawn)
+          .mul(smoothstep(4,10.8,height).oneMinus()).mul(smoothstep(.002,.015,altitude))
+        result.addAssign(scattering.mul(opacity))
+      })
+    })
     If(outer.greaterThan(0).and(leave.greaterThan(enter)),()=>{
       const step=leave.sub(enter).div(samples)
       const n=normalize(eye.add(ray.mul(cloudAt)))

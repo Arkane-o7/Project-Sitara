@@ -11,7 +11,7 @@ Follow [the 100 GB budget](STORAGE.md), including Unreal. Run `python3 tools/sto
 ## Resume
 
 1. Check `git status --short --branch` and recent history. Preserve concurrent edits and staged work. Read [handoff](NEXT_SESSION.md), [progress](PROGRESS.md) and [issues](KNOWN_ISSUES.md). Verify the last working command and inspect any partial changes before resuming.
-2. Pick the earliest unfulfilled, actionable outcome in the [roadmap](ROADMAP.md). For M0–M1 use the [first milestone](FIRST_MILESTONE.md). If a dependency blocks one path, log the exact failure and take the best independent task. Revisit it when conditions change.
+2. Follow the [cinematic production order](ROADMAP.md#direct-a-launch-film) across milestones. Pick the earliest unfulfilled, actionable outcome in that order. For M0–M1 use the [first milestone](FIRST_MILESTONE.md). If a dependency blocks one path, log the exact failure and take the best independent task. Revisit it when conditions change.
 3. Read [quality standards](QUALITY_STANDARDS.md) before defining success. On first use or a scope question read [vision](PROJECT_VISION.md) and [decisions](DECISIONS.md). Keep the agreed scope intact unless the user changes it.
 
 | When working on | Consult first |
@@ -23,6 +23,8 @@ Follow [the 100 GB budget](STORAGE.md), including Unreal. Run `python3 tools/sto
 | A real-world claim, data source or inference | [Research](RESEARCH.md) |
 
 ## Work cycle
+
+- Build for filmmakers first. Start with the shot someone wants to make. Prioritize the visible scene, camera control, replay, export and sound. Preserve the real flight core, accessible controls and tested gameplay. Record low-impact engineering work as deferred when it competes with filming. Never mark a deferred item tested.
 
 - Follow the approved [visual overhaul](documentation/visual-overhaul.md). Compare matched before and after views on WebGPU High and WebGL 2 Low, including close-up clipping checks and frame timings. Keep live instrument and simulation tests active.
 - Before building or revising real-world content, use the [reference guide](research/reference-guide.md). Actively seek the strongest accessible evidence across official data, real photographs and film, engineering documents, reusable 3D or CAD models, maps, terrain and satellite imagery. Compare independent sources, use them to correct the result and record the remaining uncertainty. Apply this to motion, sound and geography as well as geometry.

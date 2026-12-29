@@ -61,6 +61,13 @@ Design against an initial **four-core, 8 GB Windows PC with an engine-compatible
 - Listen to near, far, cabin, vacuum, radio and score-free captures. Test both languages, subtitles, interruption, seek, device mute, loud events and speech clarity. Verify the expected acoustic delay against the simulated path. Play back exported video to check sync.
 - Exercise each visible action. Hide unfinished interactions in a playable build and list them as unfinished. No decorative active controls, fake telemetry, baked flight movies, uncredited assets or visible placeholders passed off as complete.
 
+## Film acceptance
+
+- From a fresh profile reach ignition without a checklist, career unlock, developer command or mandatory scene. Use the accessible player controls to save two keyed cameras, make a cut, change focus, undo an edit, reopen the project and scrub through staging twice. Verify unchanged flight hashes, event order and original saves.
+- Compare matched WebGPU High and WebGL 2 Low views. Inspect foreground clipping, human contact, horizons, plume continuity, exposure, ghosting and focus at the cut and adjacent frames. Check a stable camera and reduced motion. Report frame times, hardware and peak memory.
+- Export a clean still, a numbered image sequence and a playable clip with synchronized audio. Compare the same range rendered at different preview speeds. Verify frame count, dimensions, timestamps, slow motion, no skipped or duplicated source events, no editor elements, and no stale frames after a seek. Check the physical arrival of ignition sound and the selected listener across cuts. Inspect the separate audio tracks.
+- Rehearse at low preview settings and render a short 4K sequence offline within the storage budget. Record wall time, cadence, storage and hardware. Test cancellation, insufficient space and recovery. Keep unsupported targets open. Do not infer real-time performance from an offline render.
+
 ## Final gate
 
 Run the [M8 checklist](ROADMAP.md) on clean local packages. Require successful macOS and Windows desktop runs, real low-end evidence, the optimized browser mission, verified asset rights, local run instructions, reviewed fixtures and a scope-to-evidence table for Q01–Q41. Separate measured device support from the requested specialist-device interfaces. Keep unresolved evidence, high-impact issues and missed targets visible. A completion claim needs observed evidence or a dated owner change to the requirement.

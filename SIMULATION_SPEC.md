@@ -4,6 +4,10 @@
 
 ## 1 · Mission state
 
+For filming, automate routine procedures and let the user enter a completed phase through the same simulated state or a validated checkpoint. Preserve commands, timing and physical outcomes when changing cameras. A visual override can change the grade or a cosmetic cloud layer. A change to wind, trajectory, physical illumination or launch configuration belongs to a separate, labelled scenario with its own inputs and replay. Keep provenance available in the project and export notes even with the HUD hidden.
+
+Model thrust, staging, atmospheric motion, orbital mechanics, re-entry, parachutes, impacts and mechanical movement to the fidelity required by visible shots, sound and meaningful controls. Document and defer extra internal detail with no such effect. Keep existing tests and never invent an instrument reading to fill a gap.
+
 Load the [scenario brief](missions/gaganyaan/reference.json) and resolve referenced datasets before simulation. It contains public goals and test settings only. Create separate versioned vehicle, propulsion, environment and mission files with units, ranges, uncertainty, [sources](RESEARCH.md) and validation. Reject missing physics inputs with field-specific messages. Use transparent game approximations while improving coverage. Keep independent state machines for phase, holds, vehicle membership, controller authority, crew location and tasks.
 
 | Phase | What the player can do | Evidence for advancing |
