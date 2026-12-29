@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Browser clouds now have depth on ascent. The same wind field moves the cloud layer and its ground shadow. [Checks and limits](documentation/visual-overhaul.md#crossing-the-cloud-deck)
+
 - Added [regional city lighting](documentation/visual-overhaul.md#coastal-ascent) during browser ascent on both graphics presets.
 
 - 29 December 2026 · Web-10b-Light is a local browser package with seven duties and the revised [lighting and finishes](documentation/visual-overhaul.md). The original Web-10b remains available.

@@ -4,6 +4,14 @@ import type {Frame} from './coordinates'
 import {firstLens} from './first'
 import type {Part} from './assembly'
 
+// Optical control only. Rotate the incident light about the vehicle axis
+// by the pedestal yaw for the pre-registration shadow comparison. Frame
+// belongs to a single draw. Never write to the pilot's Sun or attitude.
+export function crownReference(frame:Frame){
+  const axis=new T.Vector3(0,1,0).applyQuaternion(frame.ship)
+  frame.light.applyAxisAngle(axis,frame.s.railYaw)
+}
+
 export function survey(n:number, frame:Frame, camera:T.PerspectiveCamera,parts:Map<string,Part>) {
   if(n>=23)return firstLens(frame,camera,parts.get('FLP.Rail')!,n-23)
   const offset=frame.ground

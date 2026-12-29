@@ -2,7 +2,13 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
-## 2026-12-29 · Q04 · Coastal light comparison
+## 2026-12-29 · Q05 · Through the cloud layer
+
+Ran `npm --prefix web run build`, then with BASE=http://127.0.0.1:4318 in web ran `node test/sky-crossing.mjs`, `node test/survey.mjs`, `node test/track.mjs`, `node test/storm.mjs` and `PASSES=1 SAMPLES=180 node test/atmosphere-cost.mjs`. ART folders in .local/surface-light/artifacts are sky-final, trim/reg-survey, trim/reg-track, trim/storm and trim/atmosphere-cost. Twelve fixed flight samples agreed on both backends. First sky-volume pass overexposed the sunlit clouds at tick 30000, with 13.8% and 17.5% of channels ≥245. After the correction, 1.25% High and 1.70% Low. The operating storm and held clocks passed. At 1280 × 720, warm mean 60 fps and worst p95 17.2 ms GPU and 17.4 ms GL across the three short tracks on this Mac. No stalls over 100 ms. Full-duration, hardware GPU timing and slower-machine checks remain open.
+
+31 views per backend passed registration, including the 293 px apparent limb and 41.6 m coastal residual. `python3 tests/limb.py artifacts/trim/reg-survey/{gpu,gl}` passed. `python3 tests/web_limb.py artifacts/trim/reg-track` initially failed the pre-registration crown shadow and counted 105 edges on the Systems button. The 4198 and 4319 controls already had bright crowns at tick 3919 (188.71 and 185.56). See artifacts/shade-ref.jpg. After adding the [controlled shadow and full HUD-free check](documentation/visual-overhaul.md#crossing-the-cloud-deck), repeated track and web_limb passed, with lit, shadow and restored means of 185.56, 29.67 and 185.56, zero abrupt shoulder changes and a plane step of 0.52. See artifacts/shade-pair.jpg. No pilot state changed. The three layouts matched independent native camera transforms over 31 frames each.
+
+ · Coastal light comparison
 
 From .local/surface-light, tested `python3 tests/browser_package.py` (caught the missing new file, then passed), generated the A06 crop with regional_lights in tools/earth_data.py, updated the staged source and credit records, and ran `python3 tests/coastal_lights.py`, `python3 tools/web_inputs.py`, `npm --prefix web run build` and the [browser pair](documentation/visual-overhaul.md#coastal-ascent). Native and Wasm agreed. 41 inputs. A24 urban sample means 253.8, 255, 255 against zero offshore. The seven title layouts passed. The checked projected views located 8–10 of the 10 labels.
 

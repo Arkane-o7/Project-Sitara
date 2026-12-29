@@ -36,6 +36,16 @@ try{
       states.push({t,altitude,cloudDeck,position,sunlit})
       const path=out+'/'+tag+'-'+t+'.png'
       await p.screenshot({path})
+      if(t===30000){
+        // Keep structure in the sunlit cloud tops without clipping the coast.
+        const a=execFileSync('magick',[path,'-crop','1180x230+50+460','+repage','-depth','8','rgb:-'])
+        assert.equal(a.length,1180*230*3)
+        let energy=0,white=0
+        for(const value of a){energy+=value;if(value>=245)white++}
+        const average=energy/a.length,highlights=white/a.length
+        metrics.push({average,highlights})
+        assert.ok(average>125&&average<205&&highlights<.08,'Cloud exposure or highlight loss')
+      }
       if(t===2200){
         // West of the booster, excluding exhaust and terrain edge. A single
         // smooth red wash with no resolved light clusters used to fill this patch.

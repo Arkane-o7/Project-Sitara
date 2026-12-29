@@ -88,6 +88,23 @@ try {
     if(!touch && [1,15,16,24,26,30].includes(index))await page.keyboard.press('u')
     if(!touch||[0,4,7,15,24,25,27,30].includes(index)){
       await page.screenshot({path:out+'/'+tag+'-'+String(index).padStart(2,'0')+'.png'})
+      if(index===7&&tag==='gpu'){
+        // Matched lighting control in addition to the actual registered view.
+        await page.evaluate(()=>window.sitaraCrownReference())
+        await page.screenshot({path:out+'/gpu-07-reference.png'})
+        const current=await step()
+        assert.deepEqual(current.state,state)
+        assert.deepEqual(current.optics,optics)
+        await page.screenshot({path:out+'/gpu-07-restored.png'})
+      }
+      if(index===15&&tag==='gl'){
+        await page.keyboard.press('u')
+        assert.deepEqual((await step()).state,state)
+        assert(!await page.locator('#instruments').isVisible())
+        await page.screenshot({path:out+'/gl-15-clear.png'})
+        await page.keyboard.press('u')
+        assert.deepEqual((await step()).state,state)
+      }
       assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
     }
   }
