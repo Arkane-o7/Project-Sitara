@@ -45,7 +45,7 @@ struct FSitaraReplay {
     FString Message;
     TSharedPtr<FSitaraMap> OldGlobe;
     bool Rig=false,OnFoot=false,Seat=false,Hud=true,Directed=false;
-    int Camera=0,Port=0;
+    int Camera=0,Port=0,CrewLens=0;
     int32 WorkStep=0,WorkView=0;
     double WorkPan=0,WorkPitch=0,WorkZoom=1;
     double Pan=0,Nod=0,Heading=0,Pitch=0,Azimuth=0,Elevation=0,Zoom=1;
@@ -101,7 +101,7 @@ void ASitaraMode::OpenReplay() {
     R.End=si_tick(Session);
     R.Markers();
     R.Directed=bDirected;
-    R.Rig=bShowRig;R.OnFoot=bOnFoot;R.Seat=bInCabin;R.Hud=bShowHud;R.Camera=View;R.Port=Port;
+    R.Rig=bShowRig;R.OnFoot=bOnFoot;R.Seat=bInCabin;R.Hud=bShowHud;R.Camera=View;R.Port=Port;R.CrewLens=CrewLens;
     R.Pan=Pan;R.Nod=Nod;R.Heading=Heading;R.Pitch=Pitch;
     R.Azimuth=Azimuth;R.Elevation=Elevation;R.Zoom=Zoom;
     R.FlightZoom=FlightZoom;R.ServiceAzimuth=ServiceAzimuth;R.ServiceTilt=ServiceTilt;R.ServiceZoom=ServiceZoom;
@@ -123,7 +123,7 @@ void ASitaraMode::CloseReplay() {
     Session=R.Original;
     R.Original=nullptr;
     bDirected=R.Directed;
-    bShowRig=R.Rig;bOnFoot=R.OnFoot;bInCabin=R.Seat;bShowHud=R.Hud;View=R.Camera;Port=R.Port;
+    bShowRig=R.Rig;bOnFoot=R.OnFoot;bInCabin=R.Seat;bShowHud=R.Hud;View=R.Camera;Port=R.Port;CrewLens=R.CrewLens;
     Pan=R.Pan;Nod=R.Nod;Heading=R.Heading;Pitch=R.Pitch;
     Azimuth=R.Azimuth;Elevation=R.Elevation;Zoom=R.Zoom;
     FlightZoom=R.FlightZoom;ServiceAzimuth=R.ServiceAzimuth;ServiceTilt=R.ServiceTilt;ServiceZoom=R.ServiceZoom;
@@ -158,7 +158,7 @@ void ASitaraMode::SeekReplay(int64 Target,bool bJump) {
         return;
     }
     Sync();
-    if (!State->GetBoolField(TEXT("boarded"))) {bInCabin=false;Port=0;}
+    if (!State->GetBoolField(TEXT("boarded"))) {bInCabin=false;CrewLens=Port=0;}
     else bOnFoot=false;
     if (si_tick(Session)==R.End) R.Playing=false;
 }
@@ -392,6 +392,7 @@ void ASitaraMode::ExerciseReplay() {
         Out->SetNumberField(TEXT("camera"),View);
         Out->SetBoolField(TEXT("seat"),bInCabin);
         Out->SetNumberField(TEXT("window"),Port);
+        Out->SetNumberField(TEXT("crewLens"),bInCabin?CrewLens:0);
         Out->SetNumberField(TEXT("inspect"),Study?Study->Pose.Mode:0);
         Out->SetBoolField(TEXT("map"),Globe.IsValid());
         Out->SetBoolField(TEXT("menu"),Files.IsValid());

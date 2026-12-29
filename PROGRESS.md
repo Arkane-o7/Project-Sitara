@@ -2,6 +2,13 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 · M4 · Native occupied cabin source
+
+Native branch `feature/native-crew-cameras` starts at playable Web-24, 9b5f9cf. ASitaraMode reads SI_COUCHES once, keeps the 36 joint transforms in vehicle coordinates and lets the transfer supply the whole rig when its first joint appears. Only the current instrument view hides the pilot's upper body. The closed visor uses the clear shell material until handoff. Six Shift+X lenses use the CM pivot in centimetres and 16:9 horizontal FOV. The replay remembers the parked lens. The instrument and profile cameras use a 1.8 cm near plane.
+
+- Ran `python3 tests/cabin_actors.py build/mission-native/pilot`. Both detail levels agreed within one micrometre. The prior root UBT recipe had a stale generated class header, with PROLOG on line 32 instead of 37. Verified a byte-identical starting header in the crew checkout and used its UBT flags with this branch's sources, the corresponding generated header and textual shared include. `python3 artifacts/cut/ue-syntax.py SitaraMode Cabin SitaraHUD Timeline Recordings` under the mission-light checkout ran five successful Clang syntax checks with no object or dependency writes. See `artifacts/cut/{native-base,native-final,actors}.log`. `python3 -m py_compile tests/desktop_cabin.py tools/desktop.py` passed.
+- Actual editor build and 25-frame cabin playback on both quality levels remain untested. The 4 GB build projection reached 103.562 GB including the installed editor and Movies. The offscreen cold run needs a separate 8 GB forecast. Keep the native changes on this branch pending verification.
+
 ## 2026-12-30 · M1–M4 · Crew finish and framing
 
 Merged insertion practice from 54a1eff, rebuilt the source-matched Release pilot and WASM pilot, mixer, effects and section targets and rechecked 45 web inputs. The armature and core were unchanged. Compared T+138.4 across both preparations after the manual stage command. The original narrow port shot was an empty wall and the wide shot clipped the outer helmets. The face had triangular patches at the cap, beard and nostrils. Registered a continuous surface across those materials, revised normal-incidence visor returns and linked small facial and glove motions to simulation time and load. Moved the film cache to visual revision 14. View the [references and assumptions](research/cabin.md#live-flight-close-ups--30-december-2026).

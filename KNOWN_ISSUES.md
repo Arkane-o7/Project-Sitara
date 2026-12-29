@@ -1,5 +1,7 @@
 # Known issues and untested targets
 
+Native crew angles await a linked editor build, a regenerated header, both 25-frame cabin checks and an inspection of the new clear visor and joint masking. The Python checker needs a fresh build of this branch. Older cabin captures lack the seven new frames.
+
 The first Fly action may still take tens of seconds on a cold shader cache. The launch clock waits. The virtual filming positions and facial details are illustrative. The 393 × 852 camera checks use desktop browser emulation. Physical phones and the first cut after walking aboard still need separate review.
 
 [Web-23 Insertion](documentation/web-23.md) includes the [instruments and ascent retry](documentation/piloting.md#read-the-climb) plus manual insertion. Keep the oversized shared assembly chunk (933 kB) under review. The [updated sunrise](documentation/ascent-dawn.md) resolves the instantaneous flash during the booster burn. The [separation retest](documentation/ascent-dawn.md#countdown-and-separation-retest) recovered the missing frames. Some Vite chunks exceed 500 kB. Cold startup and continuous performance need independent low-end hardware.

@@ -1,5 +1,7 @@
 # Handoff · Fly HLVM3
 
+**Native branch · 30 December.** Start with `python3 tools/quiet.py` and a full-project storage forecast. At 99.562 GB the 4 GB build and 8 GB cold proof exceed budget. When each fits, regenerate desktop data from the source-matched library, run `python3 tools/desktop.py --build`, then `python3 tools/desktop.py --cabin --offscreen --mute --proof-label crew24` and repeat with `--low` under a fresh label. Inspect every image including frames 18–24, clearance and sound at each cut. The web package is verified separately. Keep the native branch separate until the engine passes.
+
 **30 December · live crew angles.** In `.local/mission-light` use port 4350 and run `cd web && BASE=http://127.0.0.1:4350 node --experimental-strip-types test/flight-crew-cuts.mjs`. Crew views, profile crops, editor, reverse seek and F3 tests passed. Next package and rerun the flight and return checks against the offline server. Preserve the parallel service-burn work below.
 
 **Latest direction, 29 December 2026.** Build a game with integrated photo and video modes. Prioritize [piloting](ROADMAP.md#fly-a-mission) over separate editor work. Work in .local/crew-loop on feature/flight-controls. The earlier recovery equipment study including its expected failing test is preserved on feature/recovery-gear at e5a5a5f. Do not merge that test until the equipment fits. Keep Dawn and the other playable extractions available.

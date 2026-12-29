@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Native camera branch · Draw the occupied couches in flight and add Shift+X for a wide lens, three portraits and two profiles. Mark the video cut, reset the sound receiver and recover the selected lens on replay exit. Engine playback pending.
+
 - Reframe crew close-ups for narrow screens, soften lamp glare and replace triangular colour boundaries at the cap and lips. Eye movements, breathing and glove tension now use mission time and proper acceleration.
 
 - Cycle through the occupied cabin, all three seats and both window profiles with Shift+X during flight or choose a crew shot in Photo mode. Prepare the cabin before the countdown so the first cockpit cut can stay in the recording.

@@ -58,7 +58,7 @@ public:
     FString PreparationLens() const;
     bool bCatchingUp = false;
     bool bInCabin = false;
-    int32 Port = 0;
+    int32 Port = 0, CrewLens = 0;
     int32 ServiceView() const { return !bShowRig && !bOnFoot && !bInCabin && View>=3 && View<=6 ? View-2 : 0; }
     static constexpr int FirstStationView=11;
     static constexpr int VisitCount=7;
@@ -230,8 +230,8 @@ private:
     void CabinInput(APlayerController* PC,float Seconds);
     int64 LastPanelTick = -1;
     uint32 LastPanelEvent = 0;
-    double Pan = 0;
-    double Nod = 0;
+    double Pan = 0, Nod = 0;
+    TMap<FString,FTransform> Couches;
     TMap<FString,FVector> Pivots;
     TMap<FString,FVector> Sockets;
     si_session* Session = nullptr;

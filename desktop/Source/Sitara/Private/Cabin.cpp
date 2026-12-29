@@ -1,4 +1,5 @@
 #include "SitaraMode.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Components/PointLightComponent.h"
 #include "Dom/JsonObject.h"
 #include "Engine/Canvas.h"
@@ -183,6 +184,28 @@ void ASitaraMode::PaintInstruments(UCanvas* Context,int32 Width,int32 Height)
 void ASitaraMode::Cockpit(FVector& Eye,FVector& Aim,FVector& Horizon,double& Fov)
 {
     const auto& Transform=Meshes[TEXT("CM")]->GetComponentTransform();
+    if (CrewLens) {
+        // Vehicle east, north, up in metres, as in web/src/cabin-lens.ts.
+        // The local transform expects north/east/up in cm about the CM pivot.
+        const double Side=(CrewLens==3 || CrewLens==5)?-1.:1.;
+        const auto Local=[&](double E,double N,double Z) {
+            return FVector(N,E,Z)*100.-Pivots.FindChecked(TEXT("CM"));
+        };
+        const bool Wide=CrewLens==1, Profile=CrewLens>=5;
+        const double Across=CrewLens==2?0.:Side;
+        const FVector From=Wide?Local(0,.31,38.93):Profile?Local(.074*Side,.238,38.155):
+            Local(.48*Across,.268,38.651);
+        const FVector To=Wide?Local(0,.447,37.986):Profile?Local(.8464*Side,.39096,38.0902):
+            Local(.68*Across,.536,38.003);
+        const FRotator Look=(To-From).Rotation();
+        const FVector Ray=FRotator(FMath::Clamp(Look.Pitch+Nod,-89.,89.),Look.Yaw+Pan,0).Vector();
+        Eye=Transform.TransformPosition(From);
+        Aim=Eye+Transform.TransformVectorNoScale(Ray)*100.;
+        Horizon=Transform.TransformVectorNoScale(Profile?FVector::UpVector:FVector(.877,0.,.48));
+        const double Vertical=Wide?59.:Profile?43.:42.;
+        Fov=2.*FMath::RadiansToDegrees(FMath::Atan(FMath::Tan(FMath::DegreesToRadians(Vertical*.5))*16./9.));
+        return;
+    }
     const FString Seat=FString::FromInt(static_cast<int>(State->GetNumberField(TEXT("crew"))));
     const FVector From=Sockets[Port==0?TEXT("CM.eye")+Seat:FString(Port<0?TEXT("CM.portL"):TEXT("CM.portR"))];
     const FVector Toward=Port==0?Sockets[TEXT("CM.panel")+Seat]-From:FVector(0,100*Port,0);
@@ -201,21 +224,31 @@ void ASitaraMode::CabinInput(APlayerController* PC,float Seconds)
     if (Pressed(EKeys::O,EKeys::Gamepad_FaceButton_Left)) Issue(SI_HATCH);
     if (!State->GetBoolField(TEXT("boarded"))) return;
     if (Pressed(EKeys::B,EKeys::Gamepad_FaceButton_Top)) Issue(SI_RESTRAIN);
+    const auto Cut=[&]() {
+        Pan=Nod=0;
+        bResetReceiver=true;
+        if (PC->PlayerCameraManager) PC->PlayerCameraManager->SetGameCameraCutThisFrame();
+    };
     if (Pressed(EKeys::Q,EKeys::Gamepad_LeftShoulder)) {
         Issue(SI_CREW,1+static_cast<int>(State->GetNumberField(TEXT("crew")))%3);
-        Pan=Nod=0;
-        Port=0;
+        Cut();
+        Port=CrewLens=0;
     }
     if (Pressed(EKeys::X,EKeys::Gamepad_FaceButton_Right)) {
-        bInCabin=!bInCabin || Port!=0;
+        const bool Shift=PC->IsInputKeyDown(EKeys::LeftShift) || PC->IsInputKeyDown(EKeys::RightShift);
+        const bool Portrait=Shift && PC->WasInputKeyJustPressed(EKeys::X);
+        const int32 Previous=bInCabin?CrewLens:0;
+        bInCabin=Portrait || !bInCabin || Port!=0 || Previous!=0;
         bShowRig=false;
-        Pan=Nod=0;
+        Cut();
         Port=0;
+        CrewLens=Portrait?1+Previous%6:0;
     }
     if (Pressed(EKeys::Z,EKeys::Gamepad_DPad_Right)) {
         bInCabin=true;
         bShowRig=false;
-        Pan=Nod=0;
+        Cut();
+        CrewLens=0;
         Port=Port==0?1:Port==1?-1:0;
     }
     if (!bInCabin || bShowRig) return;

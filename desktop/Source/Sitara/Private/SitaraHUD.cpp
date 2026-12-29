@@ -225,7 +225,10 @@ void ASitaraHUD::DrawHUD()
         };
         DrawRect(Panel,14*Scale,14*Scale,350*Scale,68*Scale);
         const bool Port=Mode->Port!=0;
-        const FString View=Port?(Mode->Port<0?TEXT("LEFT WINDOW"):TEXT("RIGHT WINDOW")):
+        static const TCHAR* Angles[]={TEXT(""),TEXT("CABIN WIDE"),TEXT("CENTRE SEAT"),TEXT("PORT SEAT"),
+            TEXT("STARBOARD SEAT"),TEXT("PORT PROFILE"),TEXT("STARBOARD PROFILE")};
+        const FString View=Mode->CrewLens?FString(Angles[Mode->CrewLens])+TEXT("   /   RECONSTRUCTION"):
+            Port?(Mode->Port<0?TEXT("LEFT WINDOW"):TEXT("RIGHT WINDOW")):
             FString::Printf(TEXT("SEAT 0%d    /    CABIN RECONSTRUCTION"),Seat);
         Line(Left,26*Scale,View,Amber);
         Line(Left,50*Scale,FString::Printf(TEXT("T%+.1f s     %s     %.1fx"),Data->GetNumberField(TEXT("met")),
@@ -257,7 +260,9 @@ void ASitaraHUD::DrawHUD()
         if (!Mode->Feedback.IsEmpty()) Next=Mode->Feedback;
         DrawRect(Panel,14*Scale,Base,765*Scale,74*Scale);
         Line(Left,Base+11*Scale,Next,White,1.14);
-        Line(Left,Base+41*Scale,TEXT("Q  Crew     X  Exterior     Z  Window     Arrows  Look     K  Mission control     Tab  HUD"),Amber);
+        Line(Left,Base+41*Scale,(Mode->CrewLens || Port)?
+            TEXT("Q  Crew   X  Instruments   Shift+X  Angle   Z  Window   Arrows  Look   K  Control   Tab  HUD"):
+            TEXT("Q  Crew   X  Exterior   Shift+X  Angle   Z  Window   Arrows  Look   K  Control   Tab  HUD"),Amber);
         return;
     }
     const bool Counting=Data && Data->GetStringField(TEXT("phase"))==TEXT("countdown");
