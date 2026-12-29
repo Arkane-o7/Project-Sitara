@@ -6,11 +6,11 @@ import {screen,icon} from './screen'
 import {compose,fly,mode,preset,wrap} from './lens'
 import {rail} from './rail'
 import {rehearsal,reopen} from './replay'
-import {clamp,keyed,library,mounts,onAir,saveProject,tickHz,upsert,type Lens,type Mount,type Project,type Target} from './project'
+import {clamp,library,mounts,saveProject,tickHz,type Lens,type Mount,type Project,type Target} from './project'
+import {Edit} from './edit'
+import {sequence,button,input,select} from './sequence'
+import {timeMap} from './time-map'
 
-const input=(name:string)=>$<HTMLInputElement>('#film'+name)
-const select=(name:string)=>$<HTMLSelectElement>('#film'+name)
-const button=(name:string)=>$<HTMLButtonElement>('#film'+name)
 const download=(blob:Blob,name:string)=>{
   const url=URL.createObjectURL(blob),link=document.createElement('a')
   link.download=name
@@ -27,10 +27,18 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
   const root=screen(canvas)
   const shell=$('#filmStage'),message=$('#filmStatus')
   let replay=first,project=replay.project,frame=replay.frame
-  let lens=keyed(onAir(project),project.tick)
-  let draft=false,playing=false,opening=false,seeking=false,desired=project.tick
+  let edit=new Edit(project),clock=timeMap(project)
+  let playing=false,opening=false,seeking=false,desired=project.tick
   let presented='',origin=0,start=0
-  const timeline=rail(jump)
+  const timeline=rail(jump,()=>edit)
+  const editor=sequence({edit:()=>edit,stamp:timeline.stamp,change,review,
+    newCamera:duplicate=>change(e=>{
+      const mounts:Mount[]=['free','range','onboard','left','chase']
+      const mount=mounts[project.cameras.length%mounts.length]
+      e.add(preset(mount,frame.state),duplicate)
+      $('#filmInspector').scrollTop=0
+    })
+  })
   const panel=$<HTMLDialogElement>('#filmLibraryPanel')
   const rate=select('Rate')
   const title=input('Title')
@@ -46,9 +54,9 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     if(root.dataset.saved!=='false'||message.dataset.error==='true')status('Unsaved')
     root.dataset.saved='false'
   }
-  const track=()=>onAir(project)
-  const atKey=()=>track().keys.find(k=>k.tick===project.tick)
   function controls(){
+    const {track,lens,draft,key}=edit
+    editor.update()
     const set=(name:string,x:number)=>{
       const el=input(name)
       if(document.activeElement!==el)el.value=String(+x.toFixed(3))
@@ -60,14 +68,15 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     $('#filmPosition').hidden=lens.mount!=='free'
     const guide=lens.mount==='free'?'Drag to aim. W A S D to fly, R F to rise or descend.':'Drag to aim. Scroll or pinch to change the lens.'
     $('#filmGuide').textContent=draft?'Add a key to keep this framing when you scrub.':guide
-    $('#keyPose span').textContent=atKey()?'Update key':'Add key'
-    button('Drop').disabled=!atKey()
+    $('#keyPose span').textContent=key?'Update key':'Add key'
+    button('Drop').disabled=!key
     $('#filmGlass').textContent=mounts[lens.mount]+'  ·  '+(+lens.focal.toFixed(1))+' mm'
-    $('#filmActive').textContent=track().name
+    $('#filmActive').textContent=(edit.preview?'Preview · ':'')+track.name
+    $('#filmActive').dataset.preview=String(!!edit.preview)
     $('#filmStats').textContent=canvas.width+' × '+canvas.height+'   /   '+world.backend
   }
   function draw(){
-    const camera=mode(lens.mount)
+    const camera=mode(edit.lens.mount)
     if(world.cameras.mode!==camera)world.set(camera)
     world.draw(frame.state,false,frame.state.world)
     if(world.cameras.mode!==camera)status('This mount is unavailable. Showing the chase camera.',true)
@@ -89,70 +98,79 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     timeline.rebuild()
     refresh()
   }
-  function edit(){
+  function rebuild(){
+    clock=timeMap(project)
+    timeline.rebuild()
+    editor.rebuild()
+    if(document.activeElement!==title)title.value=project.name
+  }
+  function review(id:number|null,tick?:number){
     pause()
-    if(!track().keys.length)track().pose=structuredClone(lens)
-    draft=!!track().keys.length
+    if(opening||seeking)return
+    edit.watch(id)
+    rebuild()
+    if(tick!==undefined&&tick!==project.tick)jump(tick)
+    else refresh()
+  }
+  function change(work:(e:Edit)=>void){
+    pause()
+    if(opening||seeking){status('Wait for the frame to settle.');return}
+    try{
+      work(edit)
+      dirty()
+      rebuild()
+      if(String(edit.tick)!==presented){
+        desired=edit.tick
+        void seek(true)
+      }else refresh()
+    }catch(e){report(e)}
+  }
+  function aim(work:(l:Lens)=>void,group=''){
+    pause()
+    if(opening||seeking)return
+    const next=structuredClone(edit.lens)
+    work(next)
+    edit.aim(next,group)
     dirty()
     draw()
     controls()
   }
   world.cameras.composition={
-    frame:(f,c)=>compose(f,c,lens,project.frame.sensor),
-    move:(x,y)=>{
+    frame:(f,c)=>compose(f,c,edit.lens,project.frame.sensor),
+    move:(x,y)=>aim(l=>{
       const perPixel=world.cameras.camera.fov/canvas.clientHeight
-      lens.pan=wrap(lens.pan+x*perPixel)
-      lens.tilt=clamp(lens.tilt+y*perPixel,-90,90)
-      edit()
-    },
-    magnify:ratio=>{
-      lens.focal=clamp(lens.focal/ratio,8,5000)
-      edit()
-    }
+      l.pan=wrap(l.pan+x*perPixel)
+      l.tilt=clamp(l.tilt+y*perPixel,-90,90)
+    },'drag'),
+    magnify:ratio=>aim(l=>l.focal=clamp(l.focal/ratio,8,5000),'zoom')
   }
-  function addKey(){
-    pause()
-    upsert(track().keys,{...structuredClone(lens),tick:project.tick,curve:atKey()?.curve??'linear'})
-    draft=false
-    dirty()
-    timeline.rebuild()
-    controls()
-  }
+  const addKey=()=>change(e=>e.addKey())
   $('#keyPose').onclick=addKey
-  button('Drop').onclick=()=>{
-    pause()
-    const t=track()
-    t.keys=t.keys.filter(k=>k.tick!==project.tick)
-    if(!t.keys.length)t.pose=structuredClone(lens)
-    lens=keyed(t,project.tick)
-    draft=false
-    dirty()
-    timeline.rebuild()
-    refresh()
-  }
-  select('Mount').onchange=()=>{
-    lens=preset(select('Mount').value as Mount,frame.state)
-    edit()
-  }
-  button('Reset').onclick=()=>{lens=preset(lens.mount,frame.state);edit()}
-  select('Target').onchange=()=>{lens.target=select('Target').value as Target;edit()}
-  function bind(name:string,action:(v:number)=>void){
+  button('Drop').onclick=()=>change(e=>e.dropKey())
+  button('Undo').onclick=()=>change(e=>e.undo())
+  button('Redo').onclick=()=>change(e=>e.undo(true))
+  select('Mount').onchange=()=>change(e=>e.aim(preset(select('Mount').value as Mount,frame.state)))
+  button('Reset').onclick=()=>change(e=>e.aim(preset(e.lens.mount,frame.state)))
+  select('Target').onchange=()=>aim(l=>l.target=select('Target').value as Target)
+  function bind(name:string,action:(l:Lens,v:number)=>void){
     const el=input(name)
     el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();el.blur()}}
     el.onchange=()=>{
       if(Number.isFinite(el.valueAsNumber)){
-        action(clamp(el.valueAsNumber,Number(el.min),Number(el.max)))
-        edit()
+        const n=clamp(el.valueAsNumber,Number(el.min),Number(el.max))
+        el.value=String(n)
+        aim(l=>action(l,n))
       }else controls()
     }
   }
-  for(const k of ['focal','pan','tilt','roll'] as const)bind(k[0].toUpperCase()+k.slice(1),v=>lens[k]=v)
-  ;['East','North','Height'].forEach((s,i)=>bind(s,v=>lens.pos[i]=v))
+  for(const k of ['focal','pan','tilt','roll'] as const)bind(k[0].toUpperCase()+k.slice(1),(l,v)=>l[k]=v)
+  ;['East','North','Height'].forEach((s,i)=>bind(s,(l,v)=>l.pos[i]=v))
   canvas.addEventListener('keydown',event=>{
     if(event.ctrlKey||event.altKey||event.metaKey)return
-    if(fly(lens,event.key.toLowerCase(),world,frame.state,event.shiftKey?8:1)){
+    const next=structuredClone(edit.lens)
+    if(fly(next,event.key.toLowerCase(),world,frame.state,event.shiftKey?8:1)){
       event.preventDefault()
-      edit()
+      aim(l=>l.pos=next.pos,'fly')
     }
   })
   function pause(){
@@ -161,23 +179,24 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     button('Play').innerHTML=icon('play')
     button('Play').setAttribute('aria-label','Play')
   }
-  async function seek(){
+  async function seek(preserve=false){
     if(seeking||opening)return
     seeking=true
     root.dataset.seeking='true'
     try{
-      while(project.tick!==desired){
+      while(Number(presented)!==desired){
         const target=desired
         const next=await replay.seek(target)
         if(target!==desired)continue
         frame=next
-        project.tick=target
-        lens=keyed(track(),target)
-        draft=false
+        const id=edit.track.id
+        if(!preserve||edit.tick!==target)edit.seek(target)
+        if(id!==edit.track.id)timeline.rebuild()
+        preserve=false
         dirty()
         refresh()
       }
-    }catch(e){desired=project.tick;report(e)}
+    }catch(e){edit.seek(Number(presented));desired=edit.tick;rebuild();report(e)}
     finally{seeking=false;root.dataset.seeking='false'}
   }
   function jump(tick:number){
@@ -189,7 +208,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
   function animate(now:number){
     if(!playing)return
     if(!seeking){
-      desired=Math.min(project.source.end,start+Math.floor(Math.max(0,now-origin)*tickHz*Number(rate.value)/1000))
+      desired=Math.floor(clock.source(start+Math.max(0,now-origin)*Number(rate.value)/1000))
       if(desired!==project.tick)void seek()
       if(desired===project.source.end)pause()
     }
@@ -198,7 +217,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
   function play(){
     if(playing){pause();return}
     if(opening||seeking)return
-    start=project.tick===project.source.end?0:project.tick
+    start=project.tick===project.source.end?0:clock.seconds(project.tick)
     origin=performance.now()
     playing=true
     button('Play').innerHTML=icon('pause')
@@ -206,11 +225,21 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     requestAnimationFrame(animate)
   }
   button('Play').onclick=play
-  rate.onchange=()=>{start=project.tick;origin=performance.now()}
+  rate.onchange=()=>{start=clock.seconds(project.tick);origin=performance.now()}
   button('Next').onclick=()=>jump(desired+1)
   button('Prev').onclick=()=>jump(desired-1)
   addEventListener('keydown',e=>{
-    if(e.metaKey||e.ctrlKey||e.altKey||panel.open||e.defaultPrevented)return
+    if(panel.open||e.defaultPrevented||e.altKey)return
+    if(e.metaKey||e.ctrlKey){
+      if((e.target as Element)?.closest('input,textarea'))return
+      const key=e.key.toLowerCase()
+      if(key==='z'||key==='y'){
+        e.preventDefault()
+        button(key==='y'||e.shiftKey?'Redo':'Undo').click()
+      }
+      if(key==='s'){e.preventDefault();save()}
+      return
+    }
     if((e.target as Element)?.closest('input,select,button,a'))return
     if(e.key===' '){if(!e.repeat)play()}
     else if(e.key===','||e.key==='.')jump(desired+(e.key===','?-1:1))
@@ -223,18 +252,19 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     pause()
     if(opening||seeking){status('Wait for the frame to settle.');return}
     try{
-      if(draft)addKey()
+      if(edit.draft)addKey()
       const next=copy?{...project,saved:0,id:crypto.randomUUID(),name:project.name.slice(0,57)+' · Copy'}:project
       saveProject(next)
       if(copy){
         Object.assign(project,next)
         title.value=project.name
       }
+      edit.separate()
       root.dataset.saved='true'
       status('Saved locally')
     }catch(e){report(e)}
   }
-  title.oninput=()=>{project.name=title.value.trim();dirty()}
+  title.oninput=()=>{edit.remember('title');project.name=title.value.trim();dirty();editor.update()}
   title.onchange=()=>{project.name=project.name||'Untitled film';title.value=project.name}
   button('Save').onclick=()=>save()
   button('Copy').onclick=()=>{panel.close();save(true)}
@@ -252,9 +282,10 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
       project=next
       desired=next.tick
       title.value=project.name
-      lens=keyed(track(),project.tick)
-      draft=false
+      edit=new Edit(project)
       timeline.load(replay)
+      editor.tab(false)
+      rebuild()
       resize()
       prior.close()
       root.dataset.saved='true'
@@ -293,12 +324,14 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
   }
   title.value=project.name
   timeline.load(replay)
+  rebuild()
   resize()
   new ResizeObserver(resize).observe(shell)
   window.render_game_to_text=()=>JSON.stringify({
     mode:'film',backend:world.backend,state:frame.state,events:frame.events,presented,
     eye:world.cameras.camera.position.toArray(),optics:world.cameras.optics(),plume:world.plume(),
-    film:{...lens,keys:track().keys,tick:project.tick,playing,seeking,draft,camera:track().id,source:project.source}
+    film:{...edit.lens,keys:edit.track.keys,tick:project.tick,playing,seeking,draft:edit.draft,camera:edit.track.id,
+      preview:edit.preview,cameras:project.cameras,cuts:project.cuts,speeds:project.speeds,seconds:clock.seconds(edit.tick),source:project.source}
   })
   window.advanceTime=async ms=>{pause();desired=clamp(project.tick+Math.round(ms*tickHz/1000),0,project.source.end);await seek()}
   addEventListener('pagehide',e=>{pause();if(!e.persisted)replay.close()})

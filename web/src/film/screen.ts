@@ -1,4 +1,5 @@
-import {mounts,targets} from './project'
+import {rates} from './edit'
+import {mounts,targets,curves} from './project'
 import mark from '../mark.svg'
 const paths={
   back:'M20 12H4m7-7-7 7 7 7',
@@ -11,6 +12,8 @@ const paths={
   focus:'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5 M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
   reset:'M4 11a8 8 0 1 1 2 7M4 5v6h6',
   close:'M5 5l14 14M5 19 19 5',
+  new:'M12 5v14M5 12h14',undo:'M4 10h11a6 6 0 1 1 0 12H9M9 5l-5 5 5 5',
+  redo:'M20 10H9a6 6 0 1 0 0 12h6M15 5l5 5-5 5',
   drop:'M6 9l6 6 6-6'
 }
 export const icon=(name:keyof typeof paths)=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="${name==='play'?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`
@@ -39,8 +42,25 @@ export function screen(canvas:HTMLCanvasElement){
       </div>
     </div>
     <aside id="filmInspector" aria-label="Camera settings">
-      <div class="film-row"><h2>Camera</h2><button id="filmReset" aria-label="Reset lens and mount" title="Reset lens and mount">${icon('reset')}</button></div>
-      <div id="filmCameras"></div>
+      <div id="filmTabs" class="film-row">
+        <button id="filmCameraTab" aria-pressed="true" aria-controls="filmCameraPanel">Camera</button>
+        <button id="filmEditTab" aria-pressed="false" aria-controls="filmEditPanel">Edit</button>
+        <button id="filmUndo" aria-label="Undo" title="Undo" disabled>${icon('undo')}</button>
+        <button id="filmRedo" aria-label="Redo" title="Redo" disabled>${icon('redo')}</button>
+      </div>
+      <section id="filmCameraPanel" aria-label="Camera">
+      <div id="filmCameras" class="film-row">
+        <select id="filmCamera" aria-label="Preview camera"></select>
+        <button id="filmNew" title="Add camera" aria-label="Add camera">${icon('new')}</button>
+        <button id="filmReset" aria-label="Reset lens and mount" title="Reset lens and mount">${icon('reset')}</button>
+      </div>
+      <div id="filmPreview" hidden>
+        <span id="filmAudition"></span>
+        <div class="film-row">
+          <button id="filmCut" class="film-gold">Cut here</button>
+          <button id="filmSequence">Return to edit</button>
+        </div>
+      </div>
       <label>Mount<select id="filmMount">${choices(mounts)}</select></label>
       <label>Track<select id="filmTarget">${choices(targets)}</select></label>
       <div class="film-row film-sub"><h3>Lens</h3><span>36 mm sensor</span></div>
@@ -61,7 +81,34 @@ export function screen(canvas:HTMLCanvasElement){
         <button id="keyPose">${icon('key')}<span>Add key</span></button>
         <button id="filmDrop" aria-label="Remove key here" title="Remove key here" disabled>${icon('close')}</button>
       </div>
+      <label id="filmCurveRow" hidden>Easing<select id="filmCurve">${choices(curves)}</select></label>
       <div id="filmKeyList"></div>
+      <div id="filmKeyMovement" class="film-row film-shift" hidden>
+        <label>Tick<input type="number" min="0" step="1" id="filmKeyTime" aria-label="Key destination tick"></label>
+        <button id="filmMoveKey">Move key</button>
+      </div>
+      <div class="film-sub">
+        <label>Name<input id="filmName" maxlength="64" aria-label="Camera name"></label>
+        <div class="film-row"><button id="filmDuplicate">Duplicate</button><button id="filmRemove">Remove</button></div>
+      </div>
+      </section>
+      <section id="filmEditPanel" hidden aria-label="Edit cuts and speed">
+        <div class="film-row"><h3>Camera cuts</h3><span id="filmCutCount"></span></div>
+        <div id="filmCutList" class="film-list"></div>
+        <div class="film-row film-shift">
+          <label>Tick<input id="filmCutTime" step="1" min="1" type="number" aria-label="Cut destination tick"></label>
+          <button id="filmMoveCut">Move cut</button>
+        </div>
+        <button id="filmDropCut">Remove cut</button>
+        <div class="film-sub"><h3>Film speed</h3></div>
+        <p>Applies from this tick in playback and export.</p>
+        <div class="film-row">
+          <select id="filmSpeed" aria-label="Film speed">${rates.map(n=>`<option value="${n}">${n}×</option>`).join('')}</select>
+          <button id="filmSetSpeed">Set speed</button>
+        </div>
+        <div id="filmSpeedList" class="film-list"></div>
+        <button id="filmDropSpeed">Remove speed change</button>
+      </section>
     </aside>
   </div>
   <div class="film-deck">
@@ -80,6 +127,7 @@ export function screen(canvas:HTMLCanvasElement){
     <div id="filmRail">
       <div id="filmRuler" aria-hidden="true"></div>
       <div id="filmTrack" aria-hidden="true"></div>
+      <div id="filmSegments" aria-hidden="true"></div>
       <div id="filmFlags" aria-hidden="true"></div>
       <div id="filmNeedle"></div>
       <input id="filmScrub" type="range" min="0" step="1" aria-label="Scrub flight">

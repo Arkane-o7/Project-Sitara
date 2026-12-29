@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Three angles and two cuts
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. On 4185 verified the wide, range and onboard sequence, easing, earlier single-camera checks and a 14,501-tick speed round trip. film17 to film20-clock include the failed entry check, both tiers and angle comparison. The next lens test stops at the missing iris. [Verification](documentation/director.md#camera-cuts-and-speed).
+
 ## 2026-12-29 · M4 and M6 · Web-12-Director
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Built the player path at ignition and the separate keyed take. Fixed stale haze on static trusses, checked identical PNGs, two staging seeks, module and save identity, bad recording rejection and seven widths. Validated the local archive in film15, repeated the player tests and verified the normal flight and replay after a competing load timed out. See film02 through film16 under artifacts/verify. Multiple cameras and export remain open. [Verification](documentation/director.md#web-12-director).

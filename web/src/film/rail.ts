@@ -1,13 +1,15 @@
 import {label,time} from '../telemetry'
 import {selector as $} from '../platform'
 import type {Replay} from './replay'
-import {clamp,onAir,tickHz,type Project} from './project'
+import {cameraColour,type Edit} from './edit'
+import {clamp,tickHz,type Project} from './project'
 
 export function clock(ticks:number){
   const t=Math.abs(ticks)
   return (ticks<0?'T−':'T+')+time(Math.floor(t/tickHz)).slice(2)+'.'+String(t%tickHz*5).padStart(2,'0')
 }
-export function rail(jump:(tick:number)=>void){
+export function rail(jump:(tick:number)=>void,edit:()=>Edit){
+  const active=()=>edit().track
   const input=$<HTMLInputElement>('#filmTick'),scrub=$<HTMLInputElement>('#filmScrub')
   const events=$<HTMLSelectElement>('#filmEvents')
   const ruler=$('#filmRuler'),track=$('#filmTrack'),scale=$('#filmScale'),flags=$('#filmFlags')
@@ -53,7 +55,7 @@ export function rail(jump:(tick:number)=>void){
       flag.style.left=percent(m.tick)
       const x=flags.clientWidth*(m.tick-from)/(to-from)
       const edge=x+12+6.9*m.name.length
-      if(x>placed+12&&edge<flags.clientWidth&&!onAir(project).keys.some(k=>{
+      if(x>placed+12&&edge<flags.clientWidth&&!active().keys.some(k=>{
         const d=flags.clientWidth*(k.tick-from)/(to-from)
         return d>x-3&&d<edge+6
       })){
@@ -67,7 +69,22 @@ export function rail(jump:(tick:number)=>void){
     track.replaceChildren()
     const list=$('#filmKeyList')
     list.replaceChildren()
-    for(const k of onAir(project).keys){
+    const segments=$('#filmSegments')
+    segments.replaceChildren()
+    for(const [i,cut] of project.cuts.entries()){
+      const left=Math.max(from,cut.tick),right=Math.min(project.cuts[i+1]?.tick??to,to)
+      if(right<=left)continue
+      const clip=document.createElement('span')
+      const width=(right-left)/(to-from)
+      clip.style.left=percent(left)
+      clip.style.width=width*100+'%'
+      clip.style.background=cameraColour(cut.camera)
+      if(segments.clientWidth*width>48)
+        clip.textContent=project.cameras.find(c=>c.id===cut.camera)!.name
+      else clip.style.padding='0'
+      segments.append(clip)
+    }
+    for(const k of active().keys){
       if(k.tick>=from&&k.tick<=to){
         const dot=document.createElement('b')
         dot.style.left=percent(k.tick)
@@ -112,5 +129,5 @@ export function rail(jump:(tick:number)=>void){
     scale.textContent=zoom?'Full flight':'Zoom in'
     rebuild()
   }
-  return {load,update,rebuild}
+  return {load,update,rebuild,stamp}
 }
