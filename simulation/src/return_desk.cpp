@@ -8,6 +8,12 @@ void planning(ReturnDesk& d,const Flight& f) {
     const auto& h=f.home;
     const auto& a=f.habitat;
     const bool pending=w.pending();
+    if (f.manoeuvre.running()) {
+        d.describe("Orbit change in progress","Plan the return after engine cutoff.");
+        d.show("Time to cutoff",seconds(f.manoeuvre.cutoff()-f.tick),"clock");
+        d.show("Service fuel",f.stores[SM],"kg",1);
+        return;
+    }
     if(!pending && h.armed<0) {
         d.describe(w.missed>=0?"Window missed":"Return to Earth",
             !a.powered?"Restore cabin power to calculate a return.":

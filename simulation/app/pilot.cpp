@@ -116,6 +116,13 @@ struct Pilot {
             cursor=0;
             return SI_OK;
         }
+        if (verb=="manoeuvre") {
+            int duration;
+            if (!args.parse(duration) || !duration || duration==INT32_MIN) return SI_INVALID;
+            prediction=read(duration>0?SI_PREVIEW_PROGRADE:SI_PREVIEW_RETROGRADE,
+                            static_cast<uint32_t>(std::abs(duration)));
+            return prediction.empty()?SI_INTERLOCK:SI_OK;
+        }
         if (verb=="forecast" && args.parse(body)) {
             prediction=read(SI_FORECAST,body);
             return prediction.empty()?SI_INTERLOCK:SI_OK;
@@ -142,9 +149,10 @@ struct Pilot {
         return SI_INVALID;
     }
     std::string read(std::uint32_t section,std::uint32_t first=0) {
-        std::string data(section==SI_FORECAST?100000:8192,'\0');
+        const bool query=section==SI_FORECAST || section==SI_PREVIEW_PROGRADE || section==SI_PREVIEW_RETROGRADE;
+        std::string data(query?100000:8192,'\0');
         auto n=si_read(active.get(),section,first,data.data(),data.size());
-        if (!n && section==SI_FORECAST) return {};
+        if (!n && query) return {};
         if (!n) throw std::runtime_error("read");
         if (n>data.size()) {
             data.resize(n);
@@ -172,6 +180,7 @@ struct Pilot {
         if (line=="read") output+=",\"couches\":"+read(SI_COUCHES);
         if (line=="save") output+=",\"save\":\""+read(SI_SAVE)+"\"";
         if (result==SI_OK && line.starts_with("forecast ")) output+=",\"forecast\":"+prediction;
+        if (result==SI_OK && line.starts_with("manoeuvre ")) output+=",\"preview\":"+prediction;
         if (original) output+=",\"replayEnd\":\""+std::to_string(si_tick(original.get()))+"\"";
         if (line=="starts" && result==SI_OK) {
             output+=",\"starts\":[";

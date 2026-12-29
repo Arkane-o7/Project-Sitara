@@ -7,14 +7,15 @@ constexpr double exhaust=g0*data::service_isp;
 constexpr double flow=data::service_thrust/exhaust;
 constexpr double mainLimit=900.; // Fault guard, not a published engine limit.
 
-// Approximate powered path for a reviewable entry preview. The actual
+// Approximate path for the orbit and entry previews. Direction is the
+// signed local horizontal, with zero for coast. The actual
 // vehicle uses body-axis thrust and measured fuel, including jet pulses.
-State arc(State s,double kg,double step,double j2,bool firing) {
+State arc(State s,double kg,double step,double j2,int direction) {
     return rk4(s,0,step,[&](State state,double elapsed) {
         auto acc=attraction(state.r,j2);
-        if (firing) {
+        if (direction) {
             const auto retro=state.r.cross(state.r.cross(state.v)).unit();
-            acc=acc+retro*(data::service_thrust/(kg-flow*elapsed));
+            acc=acc+(direction<0?retro:-retro)*(data::service_thrust/(kg-flow*elapsed));
         }
         return State{state.v,acc};
     });
@@ -22,6 +23,107 @@ State arc(State s,double kg,double step,double j2,bool firing) {
 double floorOf(State state) {
     return elements(state,data::mu,data::radius).periapsis;
 }
+
+// Same finite deboost solve for the two previews. Carry the mass that
+// would remain after the selected manoeuvre into the reserve estimate.
+double deboost(State& s,ReturnPlan& p,double start,double j2) {
+    double mass=start;
+    while (p.burn<mainLimit && floorOf(s)>data::return_floor) {
+        double step=2.;
+        auto next=arc(s,mass,step,j2,-1);
+        if (floorOf(next)<=data::return_floor) {
+            double lo=0,hi=step;
+            for (int i=0;i<16;++i) {
+                const double mid=(lo+hi)*.5;
+                if (floorOf(arc(s,mass,mid,j2,-1))<=data::return_floor) hi=mid;
+                else lo=mid;
+            }
+            step=hi;
+            next=arc(s,mass,step,j2,-1);
+        }
+        p.burn+=step;
+        s=next;
+        mass=start-p.burn*flow;
+    }
+    if (p.burn<=0 || p.burn>=mainLimit || mass<=0) return 0;
+    p.mainKg=start-mass;
+    p.dv=exhaust*scalar::log(start/mass);
+    return mass;
+}
+}
+
+const char* name(BurnGate gate) {
+    switch (gate) {
+    case BurnGate::Invalid: return "invalid";
+    case BurnGate::Burning: return "burning";
+    case BurnGate::Return: return "return";
+    case BurnGate::Power: return "power";
+    case BurnGate::Envelope: return "envelope";
+    case BurnGate::Reserve: return "reserve";
+    case BurnGate::Point: return "point";
+    case BurnGate::Settle: return "settle";
+    case BurnGate::Ready: return "ready";
+    }
+    return "invalid";
+}
+
+ManoeuvrePlan Flight::previewManoeuvre(int duration) const {
+    ManoeuvrePlan p;
+    if (!duration || duration< -p.limit || duration>p.limit || phase!=Phase::Orbit ||
+        attached!=module || flow<=0) return p;
+    const auto initial=aggregate(stores,attached).kg;
+    const auto span=std::abs(duration);
+    auto s=primary.s;
+    auto coast=s;
+    for (int t=0;t<span;t+=2) {
+        const auto step=std::min(2,span-t);
+        s=arc(s,initial-flow*t,step,options.j2,duration);
+        coast=arc(coast,initial,step,options.j2,0);
+    }
+    p.mainKg=flow*span;
+    const auto mass=initial-p.mainKg;
+    p.dv=exhaust*scalar::log(initial/mass);
+    p.cutoff=s;
+    p.orbit=elements(s,data::mu,data::radius);
+    p.coast=elements(coast,data::mu,data::radius);
+    ReturnPlan ret;
+    const bool solution=deboost(s,ret,mass,options.j2)>0.;
+    p.returnKg=ret.mainKg;
+    // Budget all three jet pairs throughout this burn. Actual consumption
+    // depends on the quantised control pulses and is reported separately.
+    const double jetBudget=span*6.*data::rcs_force/(data::rcs_isp*g0);
+    p.reserveKg=p.returnKg+data::return_margin+jetBudget;
+    if (manoeuvre.running()) p.gate=BurnGate::Burning;
+    else if (home.armed>=0 || schedule.pending()) p.gate=BurnGate::Return;
+    else if (!habitat.powered || habitat.cabinJ<=0) p.gate=BurnGate::Power;
+    else if (!p.orbit.bound || p.orbit.periapsis<p.lowest || p.orbit.apoapsis>p.highest)
+        p.gate=BurnGate::Envelope;
+    else if (!solution || stores[SM]<p.mainKg+p.reserveKg || stores[CM]<=0) p.gate=BurnGate::Reserve;
+    else if (steering.mode!=(duration>0?Pointing::Track:Pointing::Retro)) p.gate=BurnGate::Point;
+    else if (steering.locked<0 || !aimError().settled()) p.gate=BurnGate::Settle;
+    else p.gate=BurnGate::Ready;
+    return p;
+}
+
+bool Flight::fireManoeuvre(int duration) {
+    if (!duration) return cutManoeuvre("pilot");
+    const auto p=previewManoeuvre(duration);
+    if (!p.ready()) return false;
+    manoeuvre={};
+    manoeuvre.start=tick;
+    manoeuvre.duration=duration;
+    manoeuvre.expected=p.orbit;
+    mark("orbit-ignition",bit(SM),duration);
+    return true;
+}
+
+bool Flight::cutManoeuvre(const char* reason) {
+    if (!manoeuvre.running()) return false;
+    manoeuvre.stop=tick;
+    manoeuvre.achieved=elements(primary.s,data::mu,data::radius);
+    manoeuvre.reason=reason;
+    mark("orbit-cutoff",bit(SM),manoeuvre.dv);
+    return true;
 }
 
 ReturnPlan Flight::previewReturn() const {
@@ -33,43 +135,23 @@ ReturnPlan Flight::predictReturn(State s,Tick ignition) const {
     if (phase!=Phase::Orbit || attached!=module || flow<=0) return p;
     if (ignition<tick || s.r.length()<data::radius+data::entry_level) return p;
     const double epoch=seconds(ignition);
-    const double start=aggregate(stores,attached).kg;
-    double mass=start;
-    while (p.burn<mainLimit && floorOf(s)>data::return_floor) {
-        double step=2.;
-        auto next=arc(s,mass,step,options.j2,true);
-        if (floorOf(next)<=data::return_floor) {
-            double lo=0,hi=step;
-            for (int i=0;i<16;++i) {
-                const double mid=(lo+hi)*.5;
-                if (floorOf(arc(s,mass,mid,options.j2,true))<=data::return_floor) hi=mid;
-                else lo=mid;
-            }
-            step=hi;
-            next=arc(s,mass,step,options.j2,true);
-        }
-        p.burn+=step;
-        s=next;
-        mass=start-p.burn*flow;
-    }
-    if (p.burn<=0 || p.burn>=mainLimit || mass<=0) return p;
-    p.mainKg=start-mass;
-    p.dv=exhaust*scalar::log(start/mass);
+    double mass=deboost(s,p,aggregate(stores,attached).kg,options.j2);
+    if (mass<=0) return p;
     p.flight=p.burn;
     bool released=false;
     const double crew=data::dry[CM]+stores[CM];
     while (p.flight<4000) {
         const double radius=data::radius+(released?data::entry_level:data::service_drop);
-        auto next=arc(s,mass,5.,options.j2,false);
+        auto next=arc(s,mass,5.,options.j2,0);
         if (next.r.length()>radius) {s=next;p.flight+=5.;continue;}
         double lo=0,hi=5.;
         for (int i=0;i<18;++i) {
             const double mid=(lo+hi)*.5;
-            if (arc(s,mass,mid,options.j2,false).r.length()>radius) lo=mid;
+            if (arc(s,mass,mid,options.j2,0).r.length()>radius) lo=mid;
             else hi=mid;
         }
         p.flight+=hi;
-        s=arc(s,mass,hi,options.j2,false);
+        s=arc(s,mass,hi,options.j2,0);
         if (!released) {
             const auto axis=s.r.cross(s.r.cross(s.v)).unit();
             const double share=(mass-crew)/mass;
@@ -96,7 +178,7 @@ bool Flight::mayStart(const ReturnPlan& p) const {
         stores[SM]>=p.mainKg+data::return_margin && stores[CM]>0 && habitat.cabinJ>0;
 }
 bool Flight::armReturn() {
-    if (home.armed>=0 || phase!=Phase::Orbit) return false;
+    if (home.armed>=0 || manoeuvre.running() || phase!=Phase::Orbit) return false;
     if (schedule.pending() && (schedule.consent<0 || tick!=schedule.prepare())) return false;
     const auto p=nextIgnition();
     if (!mayStart(p)) return false;

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added [finite orbit changes](documentation/piloting.md#orbit-change-model) to the shared flight simulation. The pilot can compare a proposed burn with coasting, ignite after attitude lock and cut thrust. The preview includes an immediate return reserve.
+
 - [Fly in orbit](documentation/piloting.md#turn-in-orbit) with the service module jets, watch the propellant used and release the hold to drift. The chase camera keeps the wings in frame across seven checked layouts.
 
 - [Web-24 Crew](documentation/web-24-crew.md) is verified locally on WebGPU High and WebGL 2 Low. The package predates the new Nav page. The recorded cockpit cut after staging now stays within 50 ms in both measured takes.

@@ -109,6 +109,7 @@ void Flight::transition(Phase p,const char* key,unsigned mask,double value) {
     if (!inserting()) manualBurn=false;
 }
 void Flight::fail(const char* reason) {
+    cutManoeuvre("failure");
     cause=reason;
     transition(Phase::Failed,reason,attached);
 }
@@ -207,7 +208,7 @@ Engine Flight::engine(double t,double pressure) const {
         eng.thrust *= options.thrustScale;
     }
     if (phase==Phase::Orbit || returning()) eng.outflow[attached==bit(CM)?CM:SM]=steering.pulse.kg/dt;
-    if (phase==Phase::Circularize || phase==Phase::Deboost) {
+    if (phase==Phase::Circularize || phase==Phase::Deboost || manoeuvre.running()) {
         eng.thrust=data::service_thrust;
         eng.outflow[SM]+=eng.thrust/(g0*data::service_isp);
         eng.firing=bit(SM);
@@ -424,7 +425,7 @@ void Flight::advanceFree(double t,double stepSize) {
         };
         auto applied=steering.pulse.torque;
         axisMid=primary.att.q.apply(Z);
-        if (options.tidal || phase==Phase::Deboost || phase==Phase::Entry) {
+        if (options.tidal || phase==Phase::Deboost || manoeuvre.running() || phase==Phase::Entry) {
             const auto half=rotate(primary.att,angularMass,couple(primary.att,primary.s,0.),stepSize/2);
             applied=couple(half,middle,stepSize/2);
             halfAttitude=half.q;
@@ -439,6 +440,10 @@ void Flight::advanceFree(double t,double stepSize) {
         axisMid=half.q.apply(Z);
     }
     const auto force=axisMid*eng.thrust;
+    if (manoeuvre.running()) {
+        manoeuvre.mainKg+=stepSize*eng.thrust/(g0*data::service_isp);
+        manoeuvre.dv+=stepSize*eng.thrust/(m.kg-.5*flow*stepSize);
+    }
     if (phase==Phase::Deboost) {
         home.mainKg+=stepSize*eng.thrust/(g0*data::service_isp);
         const double dv=stepSize*eng.thrust/(m.kg-.5*flow*stepSize);
@@ -688,6 +693,7 @@ void Flight::switchDevice(Device device,bool on) {
     if (phase==Phase::Deboost && !habitat.powered) return fail("deboost-power-loss");
     if (phase==Phase::Orbit || returning()) {
         if (!habitat.powered) {
+            cutManoeuvre("power");
             coast("attitude-unpowered");
             if (phase==Phase::Orbit && home.armed>=0) cancelReturn();
         }

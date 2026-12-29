@@ -147,7 +147,7 @@ void Flight::reviewIgnition() {
 }
 
 bool Flight::chooseWindow(bool early) {
-    if(phase!=Phase::Orbit || home.armed>=0 || schedule.pending() || !habitat.powered) return false;
+    if(phase!=Phase::Orbit || home.armed>=0 || manoeuvre.running() || schedule.pending() || !habitat.powered) return false;
     const auto pick=recommend(*this,early);
     if(!pick.valid() || pick.prepare()<=tick) return false;
     schedule=pick;

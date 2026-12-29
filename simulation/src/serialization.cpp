@@ -166,6 +166,34 @@ void writeDesk(Json& j,const Desk& desk,const char* key="returnDesk") {
     out+="]}";
 }
 
+void pathSample(Json& j,double offset,Vec3 p,Vec3 foot) {
+    if (j.out.back()!='[') j.out+=',';
+    j.value(offset);
+    for (double n:{p.x,p.y,p.z,foot.x,foot.y,foot.z}) { j.out+=',';j.value(n); }
+}
+
+void writeManoeuvre(Json& j,const Flight& f,int duration) {
+    const auto p=f.previewManoeuvre(duration);
+    auto& s=j.out;
+    s.reserve(38000);
+    s+='{';
+    j.tick("tick",f.tick); j.put("events",f.events.size()); j.put("model",data::checksum);
+    j.put("gate",name(p.gate)); j.put("seconds",duration); j.put("limit",p.limit);
+    j.put("floor",p.lowest); j.put("ceiling",p.highest);
+    j.put("mainKg",p.mainKg); j.put("dv",p.dv);
+    j.put("returnKg",p.returnKg); j.put("reserveKg",p.reserveKg);
+    j.put("r",p.cutoff.r); j.put("v",p.cutoff.v);
+    j.put("perigee",p.orbit.periapsis); j.put("apogee",p.orbit.apoapsis);
+    j.put("coastPerigee",p.coast.periapsis); j.put("coastApogee",p.coast.apoapsis);
+    auto body=Ballistic::from(f);
+    body.kg-=p.mainKg;
+    const double offset=std::abs(duration);
+    const auto plan=forecast(p.cutoff,f.world()+offset,f.options.j2,body);
+    j.key("path");s+='[';
+    for (const auto& v:plan.path) pathSample(j,offset+v.offset,v.s.r,v.ground);
+    s+="]}";
+}
+
 void writePlan(Json& j,const ReturnPlan& plan) {
     auto& s=j.out;
     j.key("plan");
@@ -780,6 +808,11 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         s+=']';
         return s;
     }
+    if (section==SI_PREVIEW_PROGRADE || section==SI_PREVIEW_RETROGRADE) {
+        if (f.phase!=Phase::Orbit || f.attached!=module || !first || first>ManoeuvrePlan::limit) return {};
+        writeManoeuvre(j,f,(section==SI_PREVIEW_PROGRADE?1:-1)*static_cast<int>(first));
+        return s;
+    }
     if (section==SI_FORECAST) {
         if (first>Count) return {};
         const auto* track=first?&f.detached[first-1]:nullptr;
@@ -824,17 +857,12 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
             s+='['; j.value(pass.station); s+=','; j.value(pass.begin); s+=','; j.value(pass.end); s+=']';
         }
         s+=']';
-        auto point=[&](double offset,Vec3 p,Vec3 foot) {
-            if (s.back()!='[') s+=',';
-            j.value(offset);
-            for (double n:{p.x,p.y,p.z,foot.x,foot.y,foot.z}) { s+=','; j.value(n); }
-        };
         j.key("history");s+='[';
         for (const auto& v:state.traces[first]) if (v.tick<f.tick && f.tick-v.tick<=ticks(6000))
-            point(seconds(v.tick-f.tick),v.position,fixedAt(v.position,seconds(v.tick)).unit()*data::radius);
+            pathSample(j,seconds(v.tick-f.tick),v.position,fixedAt(v.position,seconds(v.tick)).unit()*data::radius);
         s+=']';
         j.key("path");s+='[';
-        if (!ended) for (const auto& v:plan.path) point(v.offset,v.s.r,v.ground);
+        if (!ended) for (const auto& v:plan.path) pathSample(j,v.offset,v.s.r,v.ground);
         s+="]}";
         return s;
     }
@@ -1348,6 +1376,17 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     view("sight",orbital,orbital?window(b.s,b.att,sun.direction,f.world()):Sight{});
     view("fix",c.observed>=0,c.fix);
     s+='}';
+    const auto& burn=f.manoeuvre;
+    if (burn.start>=0) {
+        j.key("manoeuvre");s+='{';
+        j.tick("start",burn.start); j.tick("stop",burn.stop);
+        j.put("seconds",burn.duration); j.put("running",burn.running());
+        j.put("reason",burn.reason); j.put("mainKg",burn.mainKg); j.put("jetKg",burn.jetKg);
+        j.put("dv",burn.dv); j.put("perigee",burn.expected.periapsis); j.put("apogee",burn.expected.apoapsis);
+        j.optional("actualPerigee",!burn.running(),burn.achieved.periapsis);
+        j.optional("actualApogee",!burn.running(),burn.achieved.apoapsis);
+        s+='}';
+    }
     const auto& ret=f.home;
     j.key("home");s+='{';
     j.put("active",f.returning());j.put("armed",orbital && ret.armed>=0);
@@ -1362,7 +1401,7 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     j.tick("reviewed",ret.reviewed);
     writePlan(j,ret.plan);
     const auto& w=f.schedule;
-    j.put("canPlan",orbital && ret.armed<0 && !w.pending() && f.habitat.powered);
+    j.put("canPlan",orbital && !burn.running() && ret.armed<0 && !w.pending() && f.habitat.powered);
     j.put("canApprove",f.canApprove());
     j.key("window");
     if(!w.valid()) s+="null";

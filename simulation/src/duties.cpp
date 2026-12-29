@@ -75,7 +75,7 @@ void Flight::coast(const char* reason) {
 }
 
 bool Flight::point(Pointing mode) {
-    if (home.armed>=0 || phase!=Phase::Orbit || attached!=module || mode==steering.mode ||
+    if (home.armed>=0 || manoeuvre.running() || phase!=Phase::Orbit || attached!=module || mode==steering.mode ||
         mode<Pointing::Drift || mode>Pointing::Retro) return false;
     if (mode!=Pointing::Drift && (!habitat.powered || stores[SM]<=0)) return false;
     auto& c=steering;
@@ -114,7 +114,8 @@ void Flight::beginControl() {
     const auto error=aimError();
     const auto pilotRate=c.stick.length()>0.?error.rate+primary.att.rate:Vec3{};
     c.pulse=jetCommand(error,aggregate(stores,attached).inertia,stores[tank],dt,
-                       crew,phase==Phase::Deboost,pilotRate);
+                       crew,phase==Phase::Deboost || manoeuvre.running(),pilotRate);
+    if (manoeuvre.running()) manoeuvre.jetKg+=c.pulse.kg;
     if (crew) home.crewKg+=c.pulse.kg;
     else c.spent+=c.pulse.kg;
 }
@@ -150,6 +151,11 @@ void Flight::endControl() {
         }
     }
     if (phase!=Phase::Orbit) return;
+    if (manoeuvre.running()) {
+        if (!habitat.powered) cutManoeuvre("power");
+        else if (tick>=manoeuvre.cutoff()) cutManoeuvre("complete");
+        else if (c.locked<0 || c.mode==Pointing::Drift) cutManoeuvre("alignment");
+    }
     if (home.armed>=0) {
         if (c.mode==Pointing::Drift) cancelReturn();
         else if (c.locked>=0 && tick-home.reviewed>=ticks(20.)) reviewIgnition();

@@ -27,7 +27,10 @@ enum { SI_ABI=1, SI_CAP_TRAJECTORY=1, SI_CAP_REPLAY=2, SI_STOP_EVENT=1, SI_STOP_
 enum si_section { SI_SNAPSHOT=1, SI_EVENTS, SI_SAVE, SI_COMMANDS, SI_FORECAST, SI_CHECKPOINTS,
     // Attachment transforms for the installed crew in vehicle metres. Static,
     // independent of occupancy, vehicle motion and playback position.
-    SI_COUCHES };
+    SI_COUCHES,
+    // Read-only orbit change from the current tick. First is the whole
+    // duration in seconds. Path samples start at the predicted cutoff.
+    SI_PREVIEW_PROGRADE, SI_PREVIEW_RETROGRADE };
 enum si_actor { SI_PILOT=1, SI_DIRECTOR, SI_ENGINEER, SI_OBSERVER, SI_INSTRUCTOR, SI_COMMS, SI_RECOVERY, SI_CREW_SYSTEMS, SI_WEATHER, SI_DYNAMICS };
 enum si_target { SI_CAPSULE=1, SI_UPPER, SI_RANGE, SI_CLOCK, SI_SERVICE, SI_VESSEL };
 enum si_action {
@@ -87,7 +90,10 @@ enum si_action {
     SI_INSERTION, // Pilot to service module. 0 guided, 1 manual, 2 ignite, 3 cut.
     // Pilot to service module, orbit in Hold. Same packing as SI_STICK.
     // Requests a body rate. Centring retains the commanded direction.
-    SI_SLEW
+    SI_SLEW,
+    // Pilot at SI_SERVICE, after orbit qualification only. Whole seconds
+    // along (+) or against (-) the local horizontal. Zero cuts thrust.
+    SI_MANOEUVRE
 };
 enum si_result {
     SI_OK=0, SI_INVALID, SI_PAST, SI_SEQUENCE, SI_FULL, SI_INTERLOCK, SI_FORBIDDEN,

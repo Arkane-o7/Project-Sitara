@@ -129,6 +129,8 @@ double Live::limit() const {
         return 10;
     }
     if (f.phase==Phase::Orbit) {
+        if (f.manoeuvre.running() ||
+            (f.manoeuvre.stop>=0 && f.tick-f.manoeuvre.stop<ticks(3))) return 1;
         if (f.steering.stick.length()>0. || f.steering.attending(f.tick)) return 1;
         if(f.schedule.pending()) {
             const auto prepare=f.schedule.prepare();
@@ -234,6 +236,7 @@ int Live::apply(const Command& c) {
         if (paused || c.value==role) return SI_INTERLOCK;
         access.heading=-1;
         field.leave();
+        f.cutManoeuvre("handover");
         f.steering.stick={};
         if (f.pilot.mode || f.pilot.manualStages || f.manualBurn) {
             f.pilot={};
@@ -384,6 +387,11 @@ int Live::apply(const Command& c) {
         return SI_OK;
     }
     if (c.actor==SI_OBSERVER || c.actor==SI_INSTRUCTOR || c.actor!=role) return SI_FORBIDDEN;
+    if (c.action==SI_MANOEUVRE) {
+        if (role!=SI_PILOT || c.target!=SI_SERVICE) return SI_FORBIDDEN;
+        if (std::trunc(c.value)!=c.value || std::abs(c.value)>ManoeuvrePlan::limit) return SI_INVALID;
+        return f.fireManoeuvre(static_cast<int>(c.value))?SI_OK:SI_INTERLOCK;
+    }
     if (c.action==SI_SLEW) {
         if (role!=SI_PILOT || c.target!=SI_SERVICE) return SI_FORBIDDEN;
         if (std::trunc(c.value)!=c.value || std::abs(c.value)>AscentControl::full) return SI_INVALID;
@@ -679,7 +687,7 @@ int si_session::send(Command c) {
     const auto old=state.flight.phase;
     if (!c.sequence || (!log.empty() && c.sequence<=log.back().sequence)) return SI_SEQUENCE;
     if (c.issued!=state.flight.tick || c.at>maxTick || !std::isfinite(c.value) ||
-        c.action<SI_BOARD || c.action>SI_SLEW ||
+        c.action<SI_BOARD || c.action>SI_MANOEUVRE ||
         c.target<SI_CAPSULE || c.target>SI_VESSEL || c.actor<SI_PILOT || c.actor>SI_DYNAMICS)
         return SI_INVALID;
     if (c.at<c.issued) return SI_PAST;

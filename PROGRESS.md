@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 UTC · M1–M4 · Finite orbit changes in the shared simulation
+
+The main checkout rebuilt fc87db9 in orbit22. Native and WebAssembly control, stick, portable and 45 prepared inputs passed. In the crew checkout the [orbit change checks](documentation/piloting.md#orbit-change-checks) describe the commands, rehearsal limits and artifacts/verify/arc01 through arc11. Native and WebAssembly matched in both directions, through invalid orders and after cross-loading a firing engine. DOP853 checked the preview independently. Two burns followed by a deboost left 715.8783 kg service propellant. The full native suite passed 106/106. arc11 failed at the missing browser control. The game interface, native client interaction and hardware tests remain open.
+
 ## 2026-12-29 UTC · M1–M4 · Hand steering in orbit
 
 [Fly the orbital module](http://127.0.0.1:4185/flight.html?practice=orbit) with R then W/S, A/D and Q/E. The [flight notes](documentation/piloting.md#orbital-control-checks) record commands and failures through orbit21 in the crew checkout. A four-second pitch request and 20 s hold used 0.5939 kg of simulated propellant. Save exchange, seek, replay, role and power interlocks passed. Native and WebAssembly positions and velocities matched. The native suite passed 104 tests. After inspecting 54 camera variations and correcting the portrait overlap, seven browser layouts passed through unpowered retrograde tracking. Compare artifacts/verify/orbit21-pair.jpg. Live time, emulated touch, controller disconnect and neutral resume passed on both renderers. Physical devices and native client controls remain open. [Archived obsolete pad exports](STORAGE.md) after a byte check. The 0.29 GB sync forecast reached 99.88 GB including Unreal and Movies.

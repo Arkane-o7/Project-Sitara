@@ -69,6 +69,27 @@ struct AttitudeControl {
 };
 // Evaluate a finite retrograde manoeuvre without moving the live vehicle.
 // This is an estimated profile referenced to its calculation tick.
+// Limits for the rehearsal exercise, not qualified vehicle capabilities.
+enum class BurnGate { Invalid, Burning, Return, Power, Envelope, Reserve, Point, Settle, Ready };
+const char* name(BurnGate);
+struct ManoeuvrePlan {
+    static constexpr int limit=120;
+    static constexpr double lowest=250000., highest=600000.;
+    State cutoff{};
+    Elements orbit{},coast{};
+    double mainKg{},dv{},returnKg{},reserveKg{};
+    BurnGate gate{BurnGate::Invalid};
+    bool ready() const { return gate==BurnGate::Ready; }
+};
+struct Manoeuvre {
+    Tick start{-1},stop{-1};
+    int duration{}; // signed whole seconds
+    double mainKg{},jetKg{},dv{};
+    Elements expected{},achieved{};
+    const char* reason{"burning"};
+    bool running() const {return start>=0 && stop<0;}
+    Tick cutoff() const {return start+ticks(std::abs(duration));}
+};
 struct ReturnPlan {
     Arrival arrival;
     Tick at{-1};
@@ -140,6 +161,7 @@ struct Flight {
     Habitat habitat;
     AttitudeControl steering;
     AscentControl pilot;
+    Manoeuvre manoeuvre;
     ReturnState home;
     ReturnWindow schedule;
     EntryState entry;
@@ -240,6 +262,9 @@ struct Flight {
     bool clearWindow();
     bool canCommit() const;
     bool canSeparate() const;
+    ManoeuvrePlan previewManoeuvre(int duration) const;
+    bool fireManoeuvre(int duration);
+    bool cutManoeuvre(const char* reason);
     bool armReturn();
     bool cancelReturn();
     bool commitReturn();
