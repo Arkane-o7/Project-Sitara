@@ -1,6 +1,6 @@
 # Handoff · Browser filmmaking and mission rehearsal
 
-[Web-14 Horizon](http://127.0.0.1:4351/flight.html?shot=splashdown) runs from a verified extraction. Restart with the README command. In .local/mission-light integrate ed8ec6a for full mission film scenes, run film-scenes, exercise the public shot links again and preserve 4351. See [mission lighting evidence](documentation/mission-light.md#web-14-horizon). Check the current storage total and quiet hours first.
+[Web-14b Horizon](http://127.0.0.1:4352/flight.html?film=launch) combines all 13 rehearsal scenes with the playable phase links. Restart with the README command. In .local/mission-light fix silent splashdown sound on the external camera. Recheck the night cut through the exported WebM and the separate stems. See [mission lighting evidence](documentation/mission-light.md#web-14-horizon). Check the current storage total and quiet hours first.
 
 Check [storage](STORAGE.md) with `python3 tools/storage.py` before large jobs. Unreal is installed.
 
@@ -22,7 +22,7 @@ The crew worktree includes visual revisions through ca78956. The Web-10b baselin
 
 ## Now
 
-**Owner priority, 29 December 2026.** Continue [the launch film](ROADMAP.md#direct-a-launch-film) on feature/film-director in .local/crew-loop. Keep Dawn, Ground, the pose evidence and concurrent branches. The Web-12-Director extraction stays on 4331. Keep 4185 for development. Use the tested pilot phase starts and saved recordings for direct preparation, orbit, re-entry, splashdown and recovery edits. Verify reference hashes, camera targets, reversible overrides and branch copies. Keep the Web-13 extraction running on 4332. Preserve concurrent arm work and integrate reviewed changes.
+**Owner priority, 29 December 2026.** Continue [the launch film](ROADMAP.md#direct-a-launch-film) on feature/film-director in .local/crew-loop. Keep Dawn, Ground, the pose evidence and concurrent branches. The Web-12-Director extraction stays on 4331. Keep 4185 for development. Keep Web-13 Movie on 4332. Use film74-crew.log to test a separate real suit-to-ingress flight in Director. Check editable mounts, cancels, late cuts and offline sound. Add independent variants. Preserve concurrent arm work and integrate reviewed changes.
 
 Check `python3 tools/quiet.py` and `python3 ../../tools/quiet.py` in the .local/crew-loop checkout before automated work. Use `python3 tools/storage.py --include ~/Movies/Sitara` from the main checkout. Keep all testing muted and offscreen. Keep the playable main checkout and the pad branch independent until tests pass.
 
@@ -40,4 +40,4 @@ The [escape exterior](research/geometry.md) is rebuilt in both clients. Keep the
 
 Keep the [folded camera and joint sweeps](documentation/m2-arrays.md) in the geometry review. The paired wings are live. The shoulder wrap and CM crown need another calibrated view.
 
-The registered launcher and revised crew were verified on main at 7fdaf6e, with newer suit work through 4c7c3b5 and port 4173. Its standalone Mac archive artifacts/package/focus and reference-d925 predate that work. Keep artifacts/package/isolated and reference-9c for M1 and the other saved reference pilot directories. Radio pilots are in the main checkout build/r-native and build/r-wasm. See [verification](documentation/director.md#web-13-movie). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+The registered launcher and revised crew were verified on main at 7fdaf6e, with newer suit work through 4c7c3b5 and port 4173. Its standalone Mac archive artifacts/package/focus and reference-d925 predate that work. Keep artifacts/package/isolated and reference-9c for M1 and the other saved reference pilot directories. Radio pilots are in the main checkout build/r-native and build/r-wasm. See [verification](documentation/director.md#film-the-full-rehearsal). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.

@@ -3,6 +3,7 @@ import {mounts,targets,curves} from './project'
 import mark from '../mark.svg'
 const paths={
   back:'M20 12H4m7-7-7 7 7 7',
+  scenes:'M3 4h18v16H3z M8 4v16m8-16v16 M3 9h5m8 0h5M3 15h5m8 0h5',
   sound:'M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6m3-9q6 6 0 12',
   folder:'M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
   save:'M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 3v6h9V3M7 21v-7h10v7',
@@ -31,6 +32,7 @@ export function screen(canvas:HTMLCanvasElement){
     <img src="${mark}" alt=""><span class="film-brand">SITARA</span><span class="film-ident">Director</span>
     <input id="filmTitle" maxlength="64" aria-label="Film title" spellcheck="false">
     <span id="filmStatus" role="status"></span>
+    <button id="filmScenes" aria-haspopup="dialog" aria-label="Scenes" title="Choose a scene">${icon('scenes')}<span>Scenes</span></button>
     <button id="filmSound" aria-haspopup="dialog" aria-label="Sound settings" title="Sound settings">${icon('sound')}</button>
     <button id="filmLibrary" aria-haspopup="dialog" aria-label="Projects" title="Open projects">${icon('folder')}<span>Projects</span></button>
     <button id="filmSave" title="Save project" aria-label="Save project">${icon('save')}<span>Save</span></button>
@@ -194,12 +196,26 @@ export function screen(canvas:HTMLCanvasElement){
   <dialog id="filmShotPanel" aria-labelledby="filmShotTitle">
     <div class="film-row"><h2 id="filmShotTitle">Shots</h2><button id="filmShotClose" aria-label="Close shots">${icon('close')}</button></div>
     <div class="film-row film-sub"><h3>Launch sequence</h3></div>
-    <p>Wide at ignition, range at +5 s, onboard at +16 s. Replaces cuts and keeps existing cameras. Undo to restore the edit.</p>
+    <p>Wide at ignition, range at +5 s, onboard at +16 s. Keeps later cuts and existing cameras. Undo to restore the edit.</p>
     <button id="filmLaunchEdit" class="film-gold">Use three-shot launch</button>
     <div class="film-row film-sub"><h3>Saved camera moves</h3></div>
     <p id="filmShotNote" role="status"></p>
     <div class="film-row"><input id="filmShotName" maxlength="64" aria-label="Shot name"><button id="filmStoreShot">Save shot</button></div>
     <div id="filmShotList" class="film-list"></div>
+  </dialog>
+  <dialog id="filmScenePanel" aria-labelledby="filmSceneHeading">
+    <div class="film-row"><h2 id="filmSceneHeading">Choose a scene</h2><button id="filmSceneClose" aria-label="Close scenes">${icon('close')}</button></div>
+    <p>Jump to a recorded event. Other scenes open a new take of the full Gaganyaan rehearsal.</p>
+    <div id="filmSceneList"></div>
+    <div id="filmDrafts"></div>
+    <div class="film-row"><button id="filmFlightImport">${icon('folder')} Open .sitara flight</button>
+      <input type="file" hidden accept=".sitara" id="filmFlightFile" aria-label="Open a flight recording"></div>
+    <p id="filmSceneNote" role="status">Switched takes stay here until you leave. Save to keep them.</p>
+  </dialog>
+  <dialog id="filmBuild" aria-labelledby="filmBuildTitle">
+    <h2 id="filmBuildTitle">Preparing the flight</h2>
+    <progress id="filmBuildMeter" aria-label="Flight progress"></progress>
+    <div class="film-row"><span id="filmBuildTime" role="status"></span><button id="filmBuildCancel">Cancel</button></div>
   </dialog>
   <dialog id="filmLibraryPanel" aria-labelledby="filmLibraryTitle">
     <div class="film-row"><h2 id="filmLibraryTitle">Projects</h2><button id="filmClose" aria-label="Close projects">${icon('close')}</button></div>

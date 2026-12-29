@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Full Director with Horizon
+
+Integrated ed8ec6a. Ran tools/package_web.py Sitara-Web-14b-Horizon, compared the extraction byte-for-byte and served it on port 4352. Both tiers passed package, mission-shots, film-scenes, film-controls, film-movie and tools/check_film_movie.py. See .local/mission-light/artifacts/final-*.log. The 13 rehearsal scenes include entry and handover. The 140-frame ignition movies decode with ≤2 samples of lag. The 84.25 s silent Web-14 game capture in artifacts/review/Sitara-Horizon.mp4 uses arm-motion, flight-motion --full and rescue --movie, with cuts between separate rehearsal starts. A new seven-second night export reproduced silence in all six stems in .local/mission-light/artifacts/night-movie. Fix and test that camera next.
+
 ## 2026-12-29 · M4 and M6 · Web-14 Horizon
 
 Ran tools/check_kit.py, tools/web_inputs.py, TypeScript, launch-look, optical, ground-wake (g-final pose comparison), arm-light, surfaces, ingress, arm-motion and descent. Added seven clean camera bookmarks and corrected a dotted ocean at tick 242938. Passed ocean, fabric, entry, entry_light, mixer and return native unit binaries and tests/{water_return,boat,well}.py against both pilots. Rejected the older packaged Mac fingerprint in tools/desktop.py even though tests/launch.py passed. Ran tools/package_web.py Sitara-Web-14-Horizon, compared the extraction byte-for-byte and served the copy in the main checkout on 4351. Passed package with INDEX, mission-shots with PACE=1, arm-light with TIMING=1, launch-look, earthlight, sky-crossing, entry-light and water on the extraction. See .local/mission-light/artifacts/{beam,blend,swell,zip}-* and [measurements](documentation/mission-light.md#web-14-horizon). Follow up on the motion and movie checks, full rehearsal director from ed8ec6a and native gap.
@@ -17,6 +21,10 @@ TypeScript, entry-light, earthlight, water, crew-finish and rescue passed in the
 ## 2026-12-29 · M4 · Clouds and reflected Earth light
 
 In .local/mission-light from 7338c44, captured before-{optical,launch-look,sky-crossing,water,crew-finish}. The new earthshine check first failed on missing code. Passed node --experimental-strip-types web/test/earthshine.mjs, TypeScript, earthlight, sky-crossing, survey, track, tests/limb.py and tests/web_limb.py. Inspect artifacts/bank2-* and reg-sky-crossing. The [measurements and limits](documentation/mission-light.md) include the exposure correction. Native rendering, entry and retrieval comparisons remain open. Preserve parallel director work.
+
+## 2026-12-29 · M4 and M6 · Direct a flight through recovery
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Director on 4185 opens live pilot recordings and the full nominal rehearsal. Corrected the Earth-facing camera and night exposure after visual inspection. Ran TypeScript, kit, web input, film-scenes, film-controls, film-shots, film-cuts and the WebGL phase chooser. Both backends matched native state and events at 13 scenes, including recovery at tick 5146158. See film69–80 under artifacts/verify. Storage returned to 96.990 GB after retiring one verified duplicate Mac test archive. Crew preparation and later offline motion and sound checks remain open. [Verification](documentation/director.md#film-the-full-rehearsal).
 
 ## 2026-12-29 · M4 and M6 · A launch film with separate sound tracks
 

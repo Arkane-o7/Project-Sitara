@@ -1,4 +1,6 @@
 import {Pilot} from '../pilot'
+import {loadFlight,type Progress} from '../load-flight'
+import {missionProject,type Scene} from './scenes'
 import {createProject,sourceOf,type Project} from './project'
 
 export async function rehearsal(pilot:Pilot){
@@ -26,17 +28,26 @@ async function replay(pilot:Pilot,project:Project){
   return {project,events,seek,frame,close:()=>pilot.close()}
 }
 
-// Restore in a separate worker. A bad recording must leave the open take usable.
-export async function reopen(project:Project){
+// A scratch worker owns the entire load. An invalid file, a cancellation or
+// a model mismatch can never alter the active replay or a stored command log.
+export type Take={project:Project}|{record:string}|{scene:Scene}
+export async function reopen(take:Take,progress:Progress){
   const pilot=new Pilot()
+  let installed=false
   try{
-    const {source}=project
-    const {state}=await pilot.run('restore '+source.record)
-    const {save}=await pilot.run('save')
-    const actual=sourceOf(state,save!)
-    if((Object.keys(actual) as (keyof typeof actual)[]).some(k=>actual[k]!==source[k]))
+    const project='project' in take?take.project:undefined
+    const record=project?.source.record??('record' in take?take.record:undefined)
+    if(!await loadFlight(pilot,record??7,progress))return
+    const {state,save}=await pilot.run('save')
+    if(!save||record!==undefined&&save!==record)
+      throw Error('The pilot could not reproduce the original recording.')
+    const actual=sourceOf(state,save)
+    if(project&&(Object.keys(actual) as (keyof typeof actual)[]).some(k=>actual[k]!==project.source[k]))
       throw Error('This model or mission revision does not match the film.')
-    return await replay(pilot,project)
-  }catch(error){pilot.close();throw error}
+    const selected=project??missionProject(actual,pilot.events,'scene' in take?take.scene:undefined)
+    const loaded=await replay(pilot,selected)
+    installed=true
+    return loaded
+  }finally{if(!installed)pilot.close()}
 }
 export type Replay=Awaited<ReturnType<typeof replay>>

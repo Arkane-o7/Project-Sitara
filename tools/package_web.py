@@ -55,8 +55,13 @@ orbit, entry, descent, night, tow or recovery. These are separate rehearsal
 starts. U restores the controls and P releases the camera. A tap on the
 picture also takes over the camera and restores controls for a new shot.
 
-Choose Direct a film for an independent recording of a fictional launch.
-It opens paused at ignition. Switch to Range tracker and add a key. Set
+Choose Direct a film for a recording of the fictional rehearsal.
+It opens paused at ignition. In Scenes choose Earth observation,
+Radio blackout, Splashdown or Crew recovered to film later phases.
+The simulator prepares the selected flight before switching. Cancel
+keeps the current take.
+
+For a launch shot, switch to Range tracker and add a key. Set
 Tick to 1360, press Enter, change Focal length to 350 mm and add a key.
 Click the first key, then Play. Choose Events to jump to staging. Use
 Zoom in for a closer look at the timeline. Still downloads a clean

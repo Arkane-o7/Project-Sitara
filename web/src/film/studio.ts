@@ -6,7 +6,8 @@ import {exportPanel} from './output/panel'
 import {screen,icon} from './screen'
 import {compose,fly,mode,preset,wrap} from './lens'
 import {rail} from './rail'
-import {rehearsal,reopen} from './replay'
+import {rehearsal,reopen,type Take} from './replay'
+import {picker,type Draft} from './picker'
 import {shots} from './shots'
 import {clamp,decodeProject,library,mounts,saveProject,tickHz,type Lens,type Mount,type Project,type Target} from './project'
 import {Edit} from './edit'
@@ -359,32 +360,39 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     try{
       if(next.size>20*1024*1024)throw Error('Choose a film file under 20 MiB.')
       const data=decodeProject(await next.text())
-      await open({...data,id:crypto.randomUUID(),saved:0})
+      await open({project:{...data,id:crypto.randomUUID(),saved:0}})
     }catch(e){report(e)}
   }
-  async function open(next:Project){
+  const scenes=picker({
+    current:()=>replay,stamp:timeline.stamp,pause,ready:()=>!opening&&!seeking&&!rendering,
+    jump:tick=>review(null,tick),open,report
+  })
+  async function open(take:Take,draft?:Draft){
     if(opening||seeking)return
     opening=true
     panel.close()
     status('Opening…')
     try{
-      const loaded=await reopen(next)
-      const prior=replay
+      const loaded=await reopen(take,scenes.begin(take))
+      if(!loaded){status('Cancelled · Take unchanged');return}
+      const prior=replay,next=loaded.project
+      scenes.store({edit,saved:root.dataset.saved==='true'},next.id)
       replay=loaded
       frame=loaded.frame
       project=next
       desired=next.tick
       title.value=project.name
-      edit=new Edit(project)
+      edit=draft?.edit??new Edit(project)
       timeline.load(replay)
       editor.tab(false)
       rebuild()
       resize()
       prior.close()
-      root.dataset.saved=String(!!next.saved)
-      status(next.saved?'Saved locally':'Opened copy · Unsaved')
+      const saved=draft?.saved??!!next.saved
+      root.dataset.saved=String(saved)
+      status(saved?'Saved locally':'Unsaved')
     }catch(e){report(e)}
-    finally{opening=false}
+    finally{opening=false;scenes.finish()}
   }
   button('Library').onclick=()=>{
     pause()
@@ -397,7 +405,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
         const row=document.createElement('button')
         row.textContent=p.name+' · Tick '+p.tick
         row.dataset.open=p.id
-        row.onclick=()=>void open(p)
+        row.onclick=()=>void open({project:p})
         list.append(row)
       }
       if(unreadable)list.append('Unreadable films kept in storage · '+unreadable)

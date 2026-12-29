@@ -25,7 +25,7 @@ try{
     const result=await page.evaluate(()=>{
       const el=s=>document.querySelector(s)
       const box=s=>el(s).getBoundingClientRect()
-      const visible=['#filmHome','#filmTitle','#filmLibrary','#filmSave','#filmStill','#filmExport','#filmSound','#filmStage','canvas',
+      const visible=['#filmHome','#filmTitle','#filmScenes','#filmLibrary','#filmSave','#filmStill','#filmExport','#filmSound','#filmStage','canvas',
         '#filmPlay','#filmNext','#filmTick','#filmEvents','#filmNeedle','#filmRail']
       const bad=[]
       for(const s of visible){
@@ -39,6 +39,15 @@ try{
     })
     if(result.length)issues.push({width,result})
     await page.screenshot({path:out+'/'+width+'.png'})
+    await page.tap('#filmScenes')
+    const sceneFit=await page.locator('#filmScenePanel').evaluate(d=>{
+      return d.open&&d.contains(document.activeElement)&&d.scrollWidth<=d.clientWidth+1&&
+        [...d.querySelectorAll('button')].every(b=>b.getBoundingClientRect().height>=44&&b.scrollWidth<=b.clientWidth+1)
+    })
+    if(!sceneFit)issues.push({width,sceneFit})
+    if(width===320)await page.screenshot({path:out+'/scene-mobile.png'})
+    await page.keyboard.press('Escape')
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'filmScenes')
     await page.tap('#filmExport')
     const fit=await page.locator('#filmExportPanel').evaluate(dialog=>{
       const panel=dialog.getBoundingClientRect()
