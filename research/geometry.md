@@ -162,3 +162,7 @@ Rechecked the public [H10 grid design](https://www.currentscience.ac.in/Volumes/
 ### G05 core in the high bay · 28 December 2026
 
 Revisited [the 2026 programme image](https://www.isro.gov.in/Achievements_of_Department_of_Space_2026.html) and the [first stacking campaign](https://www.isro.gov.in/LVM3_first_uncrewed_flight_Gaganyaan.html). The second booster, lower shell, stage, lifting frame and hoist remain under review. [Photo measurements and withheld checks](../documentation/m2-ground-optics.md#g05--provisional-pose-from-the-flight-hardware) use both raw GLB tiers. The circular cover and two-point suspension are visible in the core view. The apparent pin spacing of 3.75 m and the 3.16 m mean vertical drop depend on the fitted core pose. The far shoulder remains 21–22 px wide of the withheld point. Check the skirt, crown and other elevations with registered renders before accepting the geometry. Neither a reusable G1 lifting model nor a measured stage-by-stage rigging schedule was established.
+
+## Crew framing and liner clearance · 29 December 2026
+
+[Cabin comparison](cabin.md) links the reference angles, before and after renders, lamp and display geometry, independent checks at both detail levels and the remaining uncertainty. The revised internal cable routing and stowage do not alter the exterior. Use the G29 seat drawing for the interior relationship. G149 and G150 concern another spacecraft.

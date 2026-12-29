@@ -5,7 +5,9 @@ export const tickHz=20
 export const shutterAngles=[0,90,180,270,360]
 export const mounts={
   free:'Free camera',range:'Range tracker',tower:'Service tower',chase:'Chase',onboard:'Onboard',
-  seat:'Crew seat',left:'Port window',right:'Starboard window',
+  seat:'Crew seat',cabin:'Crew wide',portCrew:'Port portrait',centreCrew:'Centre portrait',
+  starboardCrew:'Starboard portrait',portProfile:'Port at window',starboardProfile:'Starboard at window',
+  left:'Port window',right:'Starboard window',
   yardWide:'Ground wide',yardDetail:'Ground detail',yardAlternate:'Ground reverse',
   fitting:'Suit room',chair:'Suit close-up',dial:'Pressure gauge',side:'Suit profile',
   van:'Van follow',road:'Approach',passenger:'Front passenger',riders:'Van interior',walk:'On foot'
@@ -39,7 +41,8 @@ export const sourceOf=({scenario,revision,model,seed,run,branch,tick}:Snapshot,r
   ({scenario,revision,model,seed,run,branch,record,end:Number(tick)})
 export function defaultLens(mount:Mount,range=3000):Lens{
   const near=!['free','tower','range'].includes(mount)
-  const focal={free:21,range:Math.round(range*20.25/78),tower:16,chase:28,onboard:16,seat:21,left:19,right:19,
+  const focal={free:21,range:Math.round(range*20.25/78),tower:16,chase:28,onboard:16,seat:21,cabin:16,portCrew:32,centreCrew:31,starboardCrew:32,
+    portProfile:19,starboardProfile:19,left:19,right:19,
     yardWide:14,yardDetail:20,yardAlternate:18,
     fitting:18,chair:29,dial:32,side:29,van:31,road:27,passenger:17,riders:16,walk:15}
   return {mount,target:near?'native':'stack',pos:[0,-78,1.6],pan:0,tilt:0,roll:0,

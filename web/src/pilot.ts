@@ -90,8 +90,9 @@ export type SearchFix={
 export type SeaOffset={east:number;north:number}
 export type SearchPlot={step:number;boatToFix:number|null;held:boolean;fix:SeaOffset|null;target:SeaOffset|null;boat:SeaOffset|null}
 export type SeaWatch={tick:string;latitude:number;longitude:number;level:number;vertical:number}
+export type BodyPose={id:string;r:V3;q:Quat}
 export type RecoveryView={
-  poses:{id:string;r:V3;q:Quat}[]
+  poses:BodyPose[]
   collarZ:number
   lines:{eye:V3;bridle:V3;rest:number}[]
   shot:{subject:'boat'|'well'|'gate'|'egress';centre:V3;direction:V3;width:number}|null
@@ -178,7 +179,7 @@ export type Survey={
 }
 export type PhaseCard={id:number;name:string;prior:string;condition:string;next:string;ticks:number;role:number;practice:boolean;ground:boolean}
 export type Restart={run:number;branch:number;tick:string;phase:string;work?:string;before:string|null;record:string}
-export type Reply={checkpoints?:Restart[];starts?:PhaseCard[];preparation?:{source:number;tick:number;target:number;ready:boolean};result:number;message:string;state:Snapshot;events:FlightEvent[];save?:string;forecast?:Forecast;forecastError?:string;replayEnd?:string}
+export type Reply={couches?:BodyPose[];checkpoints?:Restart[];starts?:PhaseCard[];preparation?:{source:number;tick:number;target:number;ready:boolean};result:number;message:string;state:Snapshot;events:FlightEvent[];save?:string;forecast?:Forecast;forecastError?:string;replayEnd?:string}
 export const actions={
   board:1,ready:2,count:3,hold:4,release:5,scrub:6,pause:7,resume:8,rate:9,cutoff:10,role:11,crew:13,walk:14,use:15,hatch:16,belt:17,poll:18,report:19,pitch:20,circuit:21,acknowledge:22,
   call:23,readback:24,cancelCall:25,pointing:26,trim:27,
@@ -193,6 +194,7 @@ export class Pilot {
   private next=0
   private chain:Promise<unknown>=Promise.resolve()
   state!:Snapshot
+  couches:readonly BodyPose[]=[]
   events:FlightEvent[]=[]
   mapBody:number|null=null
   forecast?:Forecast
@@ -222,6 +224,14 @@ export class Pilot {
       if(seek)this.events=[]
       if(reply.state.schema!==1 || reply.state.returnDesk===undefined || typeof reply.state.steering?.active!=='boolean' || !Array.isArray(reply.state.network?.stations) || !Number.isInteger(reply.state.habitat?.switches) || !Number.isFinite(reply.state.habitat.co2Pa) || !Array.isArray(reply.state.range?.tracking?.plot) || typeof reply.state.range?.weatherVeto!=='boolean' || typeof reply.state.range?.crewVeto!=='boolean' || !Array.isArray(reply.state.range?.plot) || !Array.isArray(reply.state.soundPath) || reply.state.padWind?.length!==3 || !Number.isFinite(reply.state.padSound) || !Number.isFinite(reply.state.umbilical) || !Number.isFinite(reply.state.plug) || reply.state.frame!=='ECI-epoch' ||
          this.events.length+reply.events.length!==reply.state.events) throw Error('Incompatible flight data or missing event')
+      if(text==='read'&&!reply.result){
+        const installed=reply.couches
+        if(!installed||installed.length!==36||new Set(installed.map(a=>a.id)).size!==36||
+          installed.some(a=>!a.id.startsWith('REC.')||a.r.length!==3||a.q.length!==4||
+            !a.r.every(Number.isFinite)||Math.abs(Math.hypot(...a.q)-1)>1e-6||!a.q.every(Number.isFinite)))
+          throw Error('Missing seated crew. Rebuild the pilot and reload the flight.')
+        this.couches=installed
+      }
       this.state=reply.state
       const p=reply.forecast
       this.forecast=p&&p.tick===reply.state.tick&&p.events===reply.state.events&&p.model===reply.state.model?p:undefined

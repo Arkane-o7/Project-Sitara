@@ -3,7 +3,8 @@ import * as T from 'three/webgpu'
 import {animateSuit} from './crew-life'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {visor} from './visor'
-import type {Frame} from './coordinates'
+import {rotation,type Frame} from './coordinates'
+import type {BodyPose} from './pilot'
 
 const upperBody=['REC.Suit','REC.Head','REC.ForeL','REC.ForeR','REC.UpperL','REC.UpperR']
 
@@ -62,16 +63,20 @@ export async function recoveryAssets(low:boolean) {
       }
     })
   }
-  const update=(frame:Frame,seat:number)=>{
+  const update=(frame:Frame,seat:number,installed?:readonly BodyPose[])=>{
     const view=frame.s.recovery?.view
     for(const p of parts.values())p.visible=false
-    if(!view)return
-    for(const actor of view.poses){
+    if(!view&&!installed)return
+    // At handover the core supplies every joint in ECI. The static crew
+    // attachment must give up ownership together, including on reverse seek.
+    const seated=installed&&!view?.poses.some(a=>a.id==='REC.Suit1')?installed:undefined
+    function place(actor:BodyPose,attached:boolean){
       const p=parts.get(actor.id)
       if(!p)throw Error('Missing recovery part '+actor.id)
       animateSuit(actor.id,p,frame.s)
-      p.position.copy(frame.point(actor.r))
-      p.quaternion.copy(frame.orientation(actor.q))
+      p.position.copy(attached?frame.shipPoint(actor.r):frame.point(actor.r))
+      if(attached)p.quaternion.copy(frame.ship).multiply(rotation(actor.q))
+      else p.quaternion.copy(frame.orientation(actor.q))
       // The selected cabin camera sits inside its own helmet.
       p.visible=!seat||!upperBody.some(prefix=>actor.id===prefix+seat)
       if(actor.id==='REC.Ship'){
@@ -79,8 +84,13 @@ export async function recoveryAssets(low:boolean) {
         for(const child of p.children)if(child instanceof T.PointLight)child.visible=close
       }
     }
+    if(view)for(const actor of view.poses)place(actor,false)
+    if(seated)for(const actor of seated)place(actor,true)
     const ship=parts.get('REC.Ship')!
-    for(const [suit,lens] of lenses)if(suit.visible)lens.update(suit,ship,work)
+    for(const [suit,lens] of lenses)if(suit.visible){
+      if(seated)lens.cabin(suit,frame)
+      else lens.update(suit,ship,work)
+    }
   }
   const report=()=>[...parts].filter(([,part])=>part.visible).map(([id,part])=>({
     id,position:part.position.toArray(),rotation:part.quaternion.toArray()

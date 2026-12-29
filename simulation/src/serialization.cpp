@@ -262,6 +262,34 @@ void writeExit(Json& j,const Flight& f) {
     out+="]}";
 }
 
+// Until the assisted extraction starts, the couch transforms are fixed
+// in vehicle coordinates. Share the exact joint chain across both views.
+template<class Emit>
+void seatedCrew(const Egress& exit,Tick tick,Emit emit) {
+    for(unsigned i=0;i<exit.crew.size();++i) {
+        const auto person=handover(exit,i);
+        const auto part=[&](const char* key,Vec3 p,Quaternion q) {
+            crewPart(emit,i,key,p,q);
+        };
+        part("Suit",person.hip,person.back);
+        pairedLegs(part,person.hip,person.thigh,person.boot);
+        const auto settle=receiveCrew(exit.crew[i],i,tick);
+        const auto joint=[&](const char* key,Vec3 pivot,Quaternion local) {
+            part(key,person.hip+person.back.apply(pivot),person.back*local);
+        };
+        joint("Head",{0.,.659,.029},settle.head);
+        joint("ForeL",{.221,.15,.051},settle.left);
+        joint("ForeR",{-.221,.15,.051},settle.right);
+        joint("UpperL",{.201,.409,.034},{});
+        joint("UpperR",{-.201,.409,.034},{});
+    }
+}
+
+void writePose(Json& j,const char* id,Vec3 p,Quaternion q) {
+    if(j.out.back()!='[')j.out+=',';
+    j.out+='{';j.put("id",id);j.put("r",p);j.put("q",q);j.out+='}';
+}
+
 // Positions for the renderers, in the same ECI metres and Hamilton
 // rotations as the capsule. A force sample spans an integration interval.
 // Re-evaluate its visible endpoints at the frame time without touching it.
@@ -284,10 +312,7 @@ void writeSurfaceView(Json& j,const Flight& f) {
     };
     out+='{';
     j.key("poses");out+='[';
-    const auto pose=[&](const char* id,Vec3 p,Quaternion q) {
-        if(out.back()!='[')out+=',';
-        out+='{';j.put("id",id);j.put("r",p);j.put("q",q);out+='}';
-    };
+    const auto pose=[&](const char* id,Vec3 p,Quaternion q) { writePose(j,id,p,q); };
     Vec3 boat{},eye{};
     if(b.out()) {
         const auto attitude=rotation*direction(b.normal,b.heading)*Quaternion::about(X,b.trim);
@@ -350,23 +375,9 @@ void writeSurfaceView(Json& j,const Flight& f) {
             }
         }
         if(w.dry>=0) {
-            for(unsigned i=0;i<exit.crew.size();++i) {
-                const auto person=handover(exit,i);
-                const auto part=[&](const char* key,Vec3 p,Quaternion q) {
-                    crewPart(pose,i,key,port(p),body.att.q*q);
-                };
-                part("Suit",person.hip,person.back);
-                pairedLegs(part,person.hip,person.thigh,person.boot);
-                const auto settle=receiveCrew(exit.crew[i],i,f.tick);
-                const auto joint=[&](const char* key,Vec3 pivot,Quaternion local) {
-                    part(key,person.hip+person.back.apply(pivot),person.back*local);
-                };
-                joint("Head",{0.,.659,.029},settle.head);
-                joint("ForeL",{.221,.15,.051},settle.left);
-                joint("ForeR",{-.221,.15,.051},settle.right);
-                joint("UpperL",{.201,.409,.034},{});
-                joint("UpperR",{-.201,.409,.034},{});
-            }
+            seatedCrew(exit,f.tick,[&](const char* key,Vec3 p,Quaternion q) {
+                pose(key,port(p),body.att.q*q);
+            });
         }
     }
     out+=']';
@@ -680,6 +691,12 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     if (section==SI_SAVE) return save();
     Json j;
     auto& s=j.out;
+    if (section==SI_COUCHES) {
+        s+='[';
+        seatedCrew(Egress{},0,[&](const char* id,Vec3 p,Quaternion q) { writePose(j,id,p,q); });
+        s+=']';
+        return s;
+    }
     if (section==SI_CHECKPOINTS) {
         if(playback || (!edgeCount && !continueHere)) return "[]";
         s+='[';

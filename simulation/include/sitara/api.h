@@ -23,7 +23,10 @@ enum si_start {
     SI_START_ASSEMBLY, SI_START_ROLLOUT, SI_START_LOADING, SI_START_LAST=SI_START_LOADING
 };
 enum { SI_ABI=1, SI_CAP_TRAJECTORY=1, SI_CAP_REPLAY=2, SI_STOP_EVENT=1, SI_STOP_RATE=2 };
-enum si_section { SI_SNAPSHOT=1, SI_EVENTS, SI_SAVE, SI_COMMANDS, SI_FORECAST, SI_CHECKPOINTS };
+enum si_section { SI_SNAPSHOT=1, SI_EVENTS, SI_SAVE, SI_COMMANDS, SI_FORECAST, SI_CHECKPOINTS,
+    // Attachment transforms for the installed crew in vehicle metres. Static,
+    // independent of occupancy, vehicle motion and playback position.
+    SI_COUCHES };
 enum si_actor { SI_PILOT=1, SI_DIRECTOR, SI_ENGINEER, SI_OBSERVER, SI_INSTRUCTOR, SI_COMMS, SI_RECOVERY, SI_CREW_SYSTEMS, SI_WEATHER, SI_DYNAMICS };
 enum si_target { SI_CAPSULE=1, SI_UPPER, SI_RANGE, SI_CLOCK, SI_SERVICE, SI_VESSEL };
 enum si_action {

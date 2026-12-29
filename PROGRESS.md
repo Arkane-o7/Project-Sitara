@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Frame three occupied couches and the orbital observation
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Shared the handover rig with the seated crew, added six original camera angles and corrected a 103 mm overlap at a cabin support. Native and Wasm passed the handover, both mesh tiers cleared both covers, and both web backends restored keyed shots and matched all 39 tested orbital reel boundaries. The 5 s Earth lead-in is playable on 4185. See cabin01–16 in the crew checkout. Shader linking contributed to preview stalls. Longer stalls, ignition light leaks, native installation and independent visual validation remain open. [Verification](documentation/director.md#crew-in-the-window).
+
 ## 2026-12-29 · M4 and M6 · Choose a camera for each occurrence
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Replayed ignition twice and held two different angles through a source cut. The independent sound solver predicted the first audible sample within 0.63 samples. Corrected a three-sample bass offset after measuring the encoder, preserving all WAV and PNG payloads. Both movie decodes passed, including fresh playback without drops. Verified 38 orbital boundaries including stern handoff on both renderers, the original 26 ground boundaries, controls and a single-range movie. See film224–239. Storage 99.571 GB and 35.46 GB free before the small seat review. [Verification](documentation/director.md#alternate-angles).

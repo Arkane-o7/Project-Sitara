@@ -1,6 +1,7 @@
 import * as T from 'three/webgpu'
 import {local,type Assembly} from './assembly'
 import type {Snapshot} from './pilot'
+import {isCabin} from './cabin-lens'
 import type {CameraName} from './cameras'
 
 // One canvas atlas for three instrument stations. No client-side counters.
@@ -106,7 +107,7 @@ export function installCabin(m:Assembly,low:boolean){
   function update(f:Snapshot,view:CameraName){
     inner.position.copy(local(f.access.inner))
     outer.position.copy(local(f.access.outer))
-    cabin.visible=f.habitat.powered&&(['seat','left','right'].includes(view)||!f.access.sealed)
+    cabin.visible=f.habitat.powered&&(isCabin(view)||!f.access.sealed)
     if(cabin.visible && (painted<0||Math.abs(Number(f.tick)-painted)>=2||event!==f.events)){
       layout(g,f)
       texture.needsUpdate=true

@@ -19,6 +19,7 @@ import {Pilot, type Command, type PhaseCard} from './pilot'
 import {phases} from './starter'
 import {Checkpoints,checkpointName,rangeTime} from './checkpoints'
 import {sound} from './sound'
+import {isCabin as inside} from './cabin-lens'
 import {openWorld} from './world'
 import {type CameraName,serviceView,flightView,carrier,signal,nextFlight,recoveryShot} from './cameras'
 import {instruments,separation,label,task,time} from './telemetry'
@@ -84,7 +85,7 @@ function keepRecording(record:string){
 
 async function start(){
   const keyHints=installKeyHints()
-  const [world]=await Promise.all([openWorld(canvas),pilot.run('read')])
+  const [world]=await Promise.all([openWorld(canvas,pilot),pilot.run('read')])
   const audio=sound(options,notice)
   const checkpoints=new Checkpoints(pilot.state.model,notice)
   const choosingCheckpoint=()=>drawer.open&&drawer.dataset.panel==='checkpoints'
@@ -209,7 +210,6 @@ async function start(){
     setCamera(visits[(visiting()+1)%visits.length].id)
     canvas.focus()
   }
-  const inside=(name:CameraName)=>['seat','left','right'].includes(name)
   const cover=$<HTMLButtonElement>('#openCover')
   const pickSeat=()=>{
     act('crew',pilot.state.crew%3+1)

@@ -171,6 +171,60 @@ def viewport(p):
         p.socket("portR" if sign>0 else "portL",point(0,WINDOW,-.35))
 
 
+def cabin_stowage(p):
+    # Paired sectors clear the ingress prism, display racks and viewport
+    # tunnels. Soft cargo, bound seams and straps are a reconstruction
+    # informed by G149–150. No inferred contents or operational markings.
+    for s in (-1,1):
+        for column in (0,1):
+            centre=pi/2-s*(3.5-column)*tau/18
+            span=.121
+            for row,z in enumerate((38.095,38.535)):
+                h=.201 if row==0 else .219
+                if column==1 and row==0:
+                    # Keep space behind the side headrests.
+                    continue
+                thick=.239+.018*column+.011*row
+                sections=9 if p.detail else 5
+                surface="stowage"
+                def wrap(mat,a,b,profile):
+                    p.lathe(mat,[(z+dz,radius(z+dz)-inset) for dz,inset in profile],
+                            arc=(centre+a,centre+b),n=sections,layer=surface)
+                # The centre of each pocket bows between its restraint tapes.
+                cross=[(-h,.163),(h,.163),(h,thick-.05),(h-.013,thick-.025),
+                       (h-.036,thick-.009),(h*.62,thick)]
+                if p.detail:
+                    cross.extend([(h*.37,thick+.008),(h*.19,thick+.003),(.004,thick+.011),
+                                  (-h*.32,thick+.008)])
+                cross.extend([(-h*.62,thick),(-h+.036,thick-.009),
+                              (-h+.013,thick-.025),(-h,thick-.05)])
+                wrap("liner" if row else "piping",-span,span,cross)
+                for sign in (-1,1):
+                    zt=sign*h*.61
+                    strip=[(zt-.018,thick-.006),(zt+.018,thick-.006),
+                           (zt+.018,thick+.008),(zt-.018,thick+.008)]
+                    wrap("webbing",-span-.012,span+.012,strip)
+                    # Compression tab and keeper sit on the outside of the tape.
+                    a=centre-s*.052
+                    def trim(mat,r,u,w,hh):
+                        p.box(mat,polar(a,radius(z+zt)-r,z+zt), (u,w,hh),a,layer=surface)
+                    trim("alloy",thick+.011,.009,.058,.043)
+                    trim("seal",thick+.016,.007,.038,.028)
+                    if p.detail:
+                        trim("webbing",thick+.019,.006,.026,.026)
+                        edge=sign*(h-.025)
+                        wrap("seal",-span,span,[(edge-.004,thick-.024),(edge+.004,thick-.024),
+                                             (edge+.004,thick-.011),(edge-.004,thick-.011)])
+                        for a in (centre-span+.004,centre+span-.004):
+                            p.rod("piping",polar(a,radius(z+zt)-thick-.004,z+zt),
+                                  polar(a,radius(z)-thick-.008,z),.006,n=6,layer=surface)
+                if p.detail:
+                    wrap("fabric",-.044,.044,[(-.033,thick+.003),(.033,thick+.003),
+                                               (.033,thick+.013),(-.033,thick+.013)])
+                    wrap("piping",-.036,.036,[(-.025,thick+.012),(.025,thick+.012),
+                                               (.025,thick+.014),(-.025,thick+.014)])
+
+
 def cabin(p):
     # Heads toward local north (+yaw), feet south, semi-supine per G29.
     # Skin depth, hinges, consoles, colour, footrests and eye are estimates.
@@ -245,8 +299,9 @@ def cabin(p):
             b=a+s*.097
             p.band("liner" if k%2 else "piping",38.60,1.126,.37,depth=.054,
                    arc=(min(a,b),max(a,b)),n=5,layer="stores")
-        for level in (37.42,38.76):
-            p.band("seal",level,radius(level)-.15,.042,depth=.048,layer="deck")
+    cabin_stowage(p)
+    for level in (37.42,38.76):
+        p.band("seal",level,radius(level)-.15,.042,depth=.048,layer="deck")
     for j in range(-2,3):
         p.box("liner",(j*.316,0,39.265),(.308,1.064,.081),layer="headlining")
         if abs(j)==1:
@@ -254,14 +309,21 @@ def cabin(p):
     for i in range(18):
         a=tau*i/18
         if abs(cos(a))<.44 or abs(sin(a))<.26: continue
-        p.beam("steel",polar(a,1.56,37.316),polar(a,1.086,39.248),.042,layer="deck")
+        # Parallel to the conical liner. Keep the full section inboard of
+        # its faceted inner surface, including the cable ends at the crown.
+        def rail(z,offset=0):
+            return polar(a+offset,radius(z)-.182,z)
+        p.beam("steel",rail(37.316),rail(39.248),.042,layer="deck")
         if p.detail:
             for offset in (-.038,.038):
-                p.rod("seal",polar(a+offset,1.527,37.316),polar(a+offset,1.06,39.248),.015,n=8,layer="deck")
+                p.rod("seal",rail(37.316,offset),rail(39.248,offset),.012,n=8,layer="deck")
+            for height in (37.514,37.924,38.272,38.686,39.078):
+                p.box("alloy",rail(height),(.049,.148,.026),a,layer="clips")
+                p.rod("gunmetal",rail(height),polar(a,radius(height)-.211,height),.009,n=6,layer="clips")
 
 
 def crew(detail):
-    p=Part("CM","Crew module",(0,0,36.8),["G01","G08","G29","G30","G31"],detail)
+    p=Part("CM","Crew module",(0,0,36.8),["G01","G08","G29","G30","G31","G149","G150"],detail)
     # G30 nominal envelope 3.50 diameter, 3.00 axial. Rounded heat shield
     # shoulder and upper transition constrained by the G31 abort article.
     p.rod("carbon",(0,0,36.70),(0,0,36.745),1.132,1.374,n=p.n,layer="shield")

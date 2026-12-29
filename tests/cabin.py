@@ -9,12 +9,21 @@ from profile import read,vertices,bounds
 def inspect(root,low):
     path=root/('vehicle-low.glb' if low else 'vehicle.glb')
     g=read(path)
+    # Endpoints of the angled longerons and paired cable runs. The old
+    # straight runs emerged from the wall as tapered black spikes. Demand
+    # clearance from the nominal inner cone at both ends, in both meshes.
+    ribs=[(x,y,z) for x,y,z in g['CM','deck']
+          if (abs(z-37.316)<.025 or abs(z-39.248)<.025) and math.hypot(x,y)>.915]
+    assert all(sum(abs(v[2]-z)<.025 for v in ribs)>=4*10 for z in (37.316,39.248))
+    clearance=[1.742-.278*(z-37.075)-.133-math.hypot(x,y) for x,y,z in ribs]
+    print(path,'minimum longeron to inner cone clearance (mm)',round(1000*min(clearance),2))
+    assert min(clearance)>.008, 'longeron or cable intersects the liner'
     hull=[v for (part,layer),cloud in g.items() if part=='CM' for v in cloud]
     diam=max(math.hypot(x,y) for x,y,_ in hull)*2
     h=max(z for x,y,z in hull)-min(z for x,y,z in hull)
     print(path, 'CM diameter and height',round(diam,5),round(h,5))
     assert abs(diam-3.5)<.0005 and abs(h-3)<.0001
-    for key in ('shell','liner','hatch','crown','viewport','seat1','seat2','seat3','deck','harness','controls'):
+    for key in ('shell','liner','hatch','crown','viewport','seat1','seat2','seat3','deck','stowage','harness','controls'):
         assert len(g['CM',key])>20,key
     assert len(g['ES','hatch'])>20
     # Aperture dimensions are defined across the vertical projection of

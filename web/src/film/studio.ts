@@ -42,7 +42,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
   const lead=scene&&Number.isSafeInteger(steps)&&steps>0?steps:0
   const short=scene?.[0]==='launch'||scene?.[0]==='stage'
   const [world,first]=await Promise.all([
-    openWorld(canvas),rehearsal(pilot,scene?.[0]==='stage'?scene:undefined,short?lead:0)
+    openWorld(canvas,pilot),rehearsal(pilot,scene?.[0]==='stage'?scene:undefined,short?lead:0)
   ])
   await world.enter()
   const root=screen(canvas)
@@ -587,7 +587,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
   resize()
   new ResizeObserver(resize).observe(shell)
   window.render_game_to_text=()=>JSON.stringify({
-    mode:'film',audio:audio.report(),backend:world.backend,state:frame.state,events:frame.events,presented,
+    mode:'film',actors:options.has('probe')?world.rescue():undefined,audio:audio.report(),backend:world.backend,state:frame.state,events:frame.events,presented,
     eye:world.cameras.camera.position.toArray(),optics:world.cameras.optics(),plume:world.plume(),
     film:{...edit.lens,keys:edit.track.keys,tick:project.tick,playing,seeking,draft:edit.draft,camera:edit.track.id,
       reel:project.reel,clip:rolling?.index,cuing:rolling?.cuing,focusPlane:distance,frame:project.frame,preview:edit.preview,cameras:project.cameras,cuts:project.cuts,speeds:project.speeds,seconds:clock.seconds(edit.tick),source:project.source}

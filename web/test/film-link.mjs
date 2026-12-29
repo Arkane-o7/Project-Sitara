@@ -18,6 +18,7 @@ const reference=(series,tick)=>{
 }
 const launch=['read','cmd 0 1 1 1 1 0','cmd 0 2 1 1 2 0','cmd 0 3 1 3 3 0','advance 14500 0','save']
 const cases=[
+ ['window&preroll=5',['prepare 7','work 5146158','adopt','save'],234339,'starboardProfile'],
  ['junction&preroll=3',yardCommands,114890,'yardWide'],
  ['gloves&preroll=0.15',departureCommands,399,'fitting'],
  ['stage',launch,3920,'chase'],
@@ -30,6 +31,7 @@ try{
  for(const tier of ['gl','gpu']){
   if(process.env.ONLY&&process.env.ONLY!==tier)continue
   for(const [link,cmd,tick,mount] of cases){
+    if(process.env.SCENE&&link.split('&')[0]!==process.env.SCENE)continue
     const page=await browser.newPage({viewport:{width:1152,height:720},reducedMotion:'reduce'})
     const errors=[]
     page.on('pageerror',e=>errors.push(e.message))
@@ -53,6 +55,20 @@ try{
     assert.equal(a.film.source.record,ref.record)
     assert.equal(a.film.mount,mount)
     assert.equal(a.film.playing,false)
+    if(link.startsWith('window')){
+      await page.screenshot({path:out+'/'+tier+'-insert.jpg',quality:90})
+      assert.equal(a.actors.length,36)
+      const play=page.locator('#filmPlay')
+      await play.click()
+      await page.waitForFunction(()=>Number(JSON.parse(window.render_game_to_text()).presented)>=234439)
+      await play.click()
+      const b=await read()
+      assert.equal(b.film.playing,false)
+      assert.equal(b.film.source.record,ref.record)
+      assert.equal(b.film.mount,'right')
+      assert.ok(b.events.some(e=>e.kind==='earth-observed'))
+      await page.screenshot({path:out+'/'+tier+'-glass.jpg',quality:90})
+    }
     if(link.startsWith('junction')){
       await page.screenshot({path:out+'/'+tier+'-open.jpg',quality:90})
       const next=page.locator('#filmPlay')

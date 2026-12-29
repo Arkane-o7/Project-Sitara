@@ -77,7 +77,10 @@ export function missionProject(source:Flight,events:FlightEvent[],scene?:Scene,s
   const sight=eventTick(events,'earth-observed')
   if(sight!==undefined){
     const hold=onAir(p,sight).id
-    cut(Math.max(0,sight-120),add('At the window','right',19))
+    // Establish the observer before cutting to the exact recorded axis.
+    // Leave the event and a short preroll on the unmodified +X sightline.
+    if(sight>=120)cut(sight-120,add('Watching Earth','starboardProfile',19))
+    cut(Math.max(0,sight-12),add('At the window','right',19))
     if(sight+120<=source.end)cut(sight+120,hold)
   }
   const entry=eventTick(events,'service-release')

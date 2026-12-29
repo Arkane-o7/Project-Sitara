@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Frame three seated crew, cut from the starboard profile to the actual orbital sightline and use either side window, three portraits or the wide shot. Corrected tapered cable spikes on both capsule details. [Review](documentation/director.md#crew-in-the-window).
+
 - Pin a camera to a clip, replay a moment through another lens and carry the selected microphone into the movie. Added a measured Opus phase check and a stern recovery highlight. [Review](documentation/director.md#alternate-angles).
 
 - Provide a local Web-19 Reel player and compare ground and orbital highlight previews with independent native poses. [Review](documentation/director.md#web-19-reel).

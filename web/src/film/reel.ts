@@ -1,5 +1,5 @@
 import type {FlightEvent} from '../pilot'
-import {defaultLens,keyed,reelLimit,type CameraTrack,type Clip,type Project} from './project'
+import {defaultLens,keyed,reelLimit,type CameraTrack,type Clip,type Mount,type Project} from './project'
 import {timeMap} from './time-map'
 
 // The program clock can visit a mission tick more than once. A source to
@@ -46,7 +46,7 @@ const moments:[string,string,number,number][]=[
   ['ignition','Lift off',20,157],
   ['booster-release','Booster release',14,42],
   ['module-release','Free flight',15,34],
-  ['earth-observed','At the window',25,48],
+  ['earth-observed','At the window',69,48],
   ['service-release','Coming home',14,32],
   ['plasma-loss','Blackout',12,29],
   ['main-descent','Under canopy',12,32],
@@ -74,12 +74,13 @@ export function highlightEdit(p:Project,events:FlightEvent[]){
   let added:CameraTrack|undefined
   const seat=clips.find(c=>c.start===0&&c.name==='Strapped in')
   if(seat&&events.some(e=>e.kind==='crew-seated'&&+e.tick===0)){
-    const prior=p.cameras.find(c=>keyed(c,0).mount==='seat'&&c.keys.every(k=>k.tick>=seat.end||k.mount==='seat'))
+    const interior=(m:Mount)=>m==='cabin'||m==='seat'
+    const prior=p.cameras.find(c=>interior(keyed(c,0).mount)&&c.keys.every(k=>k.tick>=seat.end||interior(k.mount)))
     if(prior)seat.camera=prior.id
     else if(p.cameras.length<32){
       let id=1
       while(p.cameras.some(c=>c.id===id))id++
-      added={id,name:'Crew seat',pose:defaultLens('seat'),keys:[]}
+      added={id,name:'Crew wide',pose:defaultLens('cabin'),keys:[]}
       seat.camera=id
     }else seat.name='Before ignition'
   }

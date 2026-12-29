@@ -77,23 +77,28 @@ try{
     assert.equal(row.save,f.film.source.record)
     const boundaries=clips.map(c=>[...new Set([c.start,c.end-1,...row.events.map(e=>+e.tick),
       ...f.film.cuts.map(c=>c.tick)].filter(t=>t>=c.start&&t<c.end))].sort((a,b)=>a-b))
-    await page.evaluate(()=>{
+    const stamps=[...new Set(boundaries.flat())].sort((a,b)=>a-b)
+    const reference=native(commands,stamps)
+    const nativeAt=new Map(stamps.map((t,i)=>[t,reference.frames[i].state]))
+    await page.evaluate(stamps=>{
       window.visited=[]
       function capture(){
         const {film:f,presented,state}=JSON.parse(window.render_game_to_text())
         if(f.playing&&!f.cuing&&!f.seeking&&f.tick!==window.visited.at(-1)?.tick){
-          const c=f.reel[f.clip]
           window.visited.push({clip:f.clip,tick:f.tick,presented:+presented,mount:f.mount,
-            state:f.tick===c.start||f.tick===c.end-1?state:undefined})
+            state:stamps.includes(f.tick)?state:undefined})
         }
         if(!window.visited.length||f.playing)requestAnimationFrame(capture)
       }
       requestAnimationFrame(capture)
-    })
+    },stamps)
+    const finish=process.env.TRACE?(await import('./film-cost.mjs')).sampleCosts:undefined
+    const costs=finish?await finish(page):undefined
     const began=performance.now()
     await click('ReelPlay')
     await page.waitForFunction(()=>document.getElementById('filmStatus').textContent==='Reel ended'||
       document.getElementById('filmStatus').dataset.error==='true',undefined,{timeout:82000})
+    await costs?.(out+'/'+tier+'-'+scene+'-cost.json')
     const seen=await page.evaluate(()=>window.visited)
     const previewMs=performance.now()-began
     const perf=await metrics()
@@ -107,10 +112,18 @@ try{
       assert.deepEqual(range[0].state,row.frames[2*i].state)
       assert.deepEqual(range.at(-1).state,row.frames[2*i+1].state)
       assert.ok(range.every(r=>r.tick===r.presented&&r.tick>=c.start&&r.tick<c.end))
-      for(const t of boundaries[i])assert.ok(range.some(r=>r.tick===t),c.name+' missed '+t)
+      for(const t of boundaries[i]){
+        const frame=range.find(r=>r.tick===t)
+        assert.ok(frame,c.name+' missed '+t)
+        assert.deepEqual(frame.state,nativeAt.get(t),c.name+' flight state at '+t)
+      }
     }
     if(scene==='window'){
-      assert.equal(seen[0].mount,'seat')
+      assert.equal(seen[0].mount,'cabin')
+      const sight=+row.events.find(e=>e.kind==='earth-observed').tick
+      assert.equal(seen.find(f=>f.tick===sight-69)?.mount,'starboardProfile')
+      assert.equal(seen.find(f=>f.tick===sight-12)?.mount,'right')
+      assert.equal(seen.find(f=>f.tick===sight)?.mount,'right')
       assert.ok(clips[0].camera)
       assert.equal(clips.at(-1).name,'Stern handoff')
     }

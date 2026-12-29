@@ -1,6 +1,7 @@
 import * as T from 'three/webgpu'
 import {local} from '../assembly'
 import {workFocal,workSlot,workView} from './ground'
+import {isCabin,portrait,portraits} from '../cabin-lens'
 import {Frame} from '../coordinates'
 import type {World} from '../world'
 import type {CameraName} from '../cameras'
@@ -30,7 +31,7 @@ export function available(mount:Mount,s:Snapshot){
   if(crew==='walk')return mount==='walk'
   if(Object.hasOwn(fitViews,mount)||Object.hasOwn(rideViews,mount))return false
   if(mount==='walk')return !s.boarded
-  return !['seat','left','right'].includes(mount)||s.boarded
+  return !isCabin(mount)||s.boarded
 }
 export function mode(mount:Mount):CameraName{
   switch(mount){
@@ -74,7 +75,9 @@ export function compose(frame:Frame,c:T.PerspectiveCamera,lens:Lens,sensor:numbe
     c.far=Math.max(45000,c.position.length()*1.6)
   }
   const survey=workView(lens.mount,frame.s)
-  let plane=frame.shipPoint(survey?.aim??[0,0,26.5])
+  let plane=frame.shipPoint(portrait(lens.mount)?portraits[lens.mount].aim:survey?.aim??[0,0,26.5])
+  if(lens.mount==='portProfile'||lens.mount==='starboardProfile')
+    plane=frame.shipPoint(portraits[lens.mount==='portProfile'?'portCrew':'starboardCrew'].aim)
   if(lens.target!=='native'&&!crewShot(frame.s)){
     const up=new T.Vector3(0,1,0)
     const ground=['free','tower','range'].includes(lens.mount)

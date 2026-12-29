@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import type {Frame} from './coordinates'
 import {cameraPosition,dot,float,max,normalWorld,normalize,positionWorld,pow,reflect,
   smoothstep,uniform,vec3} from 'three/tsl'
 
@@ -7,6 +8,7 @@ import {cameraPosition,dot,float,max,normalWorld,normalize,positionWorld,pow,ref
 export function visor() {
   const right=uniform(new T.Vector3()),forward=uniform(new T.Vector3()),up=uniform(new T.Vector3())
   const centre=uniform(new T.Vector3()),key=uniform(new T.Vector3()),deck=uniform(0)
+  const interior=uniform(0),powered=uniform(0)
   const eye=normalize(cameraPosition.sub(positionWorld)),n=normalize(normalWorld)
   const ray=reflect(eye.negate(),n)
   const r=vec3(dot(ray,right),dot(ray,forward),dot(ray,up))
@@ -32,12 +34,46 @@ export function visor() {
     .add(vec3(.035,.052,.074).mul(gallery))
     .add(vec3(.038,.052,.069).mul(roof))
     .add(vec3(1,.91,.77).mul(pow(lamp,610).mul(4.7).add(pow(lamp,26).mul(.078))))
+  // Cabin rays use local metres above station 38. The two .067 × .691 m
+  // ceiling strips sit behind the tilted bank of three displays. Intersect
+  // both, so a projected screen can occult a lamp on the curved shield.
+  const ceiling=centre.add(r.mul(float(1.2055).sub(centre.z).div(max(.02,r.z))))
+  const edge=ceiling.x.abs().sub(.316).abs()
+  const bank=vec3(0,-Math.sin(.775),Math.cos(.775))
+  const inFront=dot(r,bank)
+  const dt=dot(vec3(0,.072,.536).sub(centre),bank).sub(.0258).div(max(.02,inFront))
+  const onPanel=centre.add(r.mul(dt)).sub(vec3(0,.072,.536))
+  const height=dot(onPanel,vec3(0,Math.cos(.775),Math.sin(.775))).sub(.014).abs()
+  const u=onPanel.x.abs().sub(.68).abs().min(onPanel.x.abs())
+  const front=smoothstep(.03,.12,inFront).mul(smoothstep(.01,.06,dt))
+  const blocked=smoothstep(.28,.34,u).oneMinus().mul(smoothstep(.21,.25,height).oneMinus()).mul(front)
+  const panels=smoothstep(.17,.21,u).oneMinus().mul(smoothstep(.095,.13,height).oneMinus()).mul(front)
+  const ceilingRay=smoothstep(.1,.25,r.z).mul(smoothstep(.29,.38,ceiling.y.abs()).oneMinus())
+    .mul(blocked.oneMinus())
+  const tubes=smoothstep(.017,.058,edge).oneMinus().mul(ceilingRay)
+  const haze=smoothstep(.018,.16,edge).oneMinus().mul(ceilingRay)
+  const cabinLight=vec3(.8,.93,1).mul(tubes.mul(1.08).add(haze.mul(.08)))
+    .add(vec3(.025,.068,.114).mul(panels)).mul(powered)
   const material=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false})
-  material.colorNode=sheen.add(light.mul(deck))
+  material.colorNode=sheen.add(light.mul(deck)).add(cabinLight)
   // A clear pressure shield, with denser reflection towards the rim.
   // Retain the strip highlights while admitting light from the face.
-  material.opacityNode=rim.mul(.6).add(.305).add(strips.mul(.46)).add(halo.mul(.16)).clamp(0,.98)
+  const radiance=strips.mul(.46).add(halo.mul(.16)).mul(interior.oneMinus())
+    .add(tubes.mul(.42).add(haze.mul(.1)).add(panels.mul(.025)).mul(powered))
+  material.opacityNode=rim.mul(.6).add(.305).sub(interior.mul(.098)).add(radiance).clamp(0,.98)
+  const cabin=(suit:T.Object3D,frame:Frame)=>{
+    interior.value=1
+    powered.value=Number(frame.s.habitat.powered)
+    deck.value=0
+    right.value.set(1,0,0).applyQuaternion(frame.ship)
+    forward.value.set(0,0,-1).applyQuaternion(frame.ship)
+    up.value.set(0,1,0).applyQuaternion(frame.ship)
+    const at=new T.Vector3(0,.017,-.64).applyQuaternion(suit.quaternion).add(suit.position)
+      .sub(frame.shipPoint([0,0,38]))
+    centre.value.set(at.dot(right.value),at.dot(forward.value),at.dot(up.value))
+  }
   const update=(suit:T.Object3D,ship:T.Object3D,work:T.SpotLight)=>{
+    interior.value=powered.value=0
     const q=ship.quaternion
     right.value.set(1,0,0).applyQuaternion(q)
     forward.value.set(0,0,-1).applyQuaternion(q)
@@ -49,5 +85,5 @@ export function visor() {
     // Attenuate the well lights before the helmet clears the capsule.
     deck.value=T.MathUtils.smoothstep(centre.value.distanceTo(new T.Vector3(0,26,.3)),1.64,2.28)
   }
-  return {material,update}
+  return {material,update,cabin}
 }

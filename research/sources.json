@@ -3114,6 +3114,51 @@
     "reviewed": "2026-12-29"
   },
   {
+    "id": "G149",
+    "publisher": "ESA",
+    "title": "Soyuz MS-09 from liftoff to orbit, published 25 June 2018",
+    "url": "https://www.esa.int/pt/media/soyuz-launch-to-orbit-complete-astronaut-launch-into-space",
+    "supports": "At media time 04:58 a fixed lens holds the three helmets and gloves, restrained soft bags and bright lateral ports.",
+    "limit": "Soyuz analogue only. No measurement of Indian seats or optics. Public video inspected locally, no sound or footage in the build.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G150",
+    "publisher": "NASA",
+    "title": "Soyuz simulator, jsc2019e004060, 20 February 2019",
+    "url": "https://www.nasa.gov/image-article/alexey-ovchinin-of-roscosmos-inside-soyuz-spacecraft-simulator/",
+    "supports": "Hatch-side angle on the reclined trainee, panel, textile packs and retention webbing in Star City.",
+    "limit": "Ground qualification simulator. Neither Indian hardware nor a measured camera solution.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G151",
+    "publisher": "Gareeb Scientist",
+    "title": "Bengaluru Space Expo, flight suit exhibit 151044, 5 September 2022",
+    "url": "https://commons.wikimedia.org/wiki/File:BSX2022_20220905_151044,_Gaganyaan_IVA_flight_suit.jpg",
+    "supports": "Flank with black tapes, adjustment buckles, blue fittings and a flag patch at the upper arm.",
+    "limit": "Exhibition configuration. CC BY-SA 4.0 photograph via Wikimedia Commons, visual reference only.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G152",
+    "publisher": "Gareeb Scientist",
+    "title": "Bengaluru Space Expo, flight suit exhibit 151011, 5 September 2022",
+    "url": "https://commons.wikimedia.org/wiki/File:BSX2022_20220905_151011,_Gaganyaan_IVA_flight_suit.jpg",
+    "supports": "Second view of the folded sleeve, torso zipper, side webbing, dark seams and blue hose.",
+    "limit": "Same exhibition article as G151. CC BY-SA 4.0 photograph via Wikimedia Commons, visual reference only.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G153",
+    "publisher": "Dean Sumith",
+    "title": "Gaganyaan crew module graphic, 8 September 2018",
+    "url": "https://commons.wikimedia.org/wiki/File:Crew_module_infographic_zoomed.jpg",
+    "supports": "Earlier depiction with small circular side openings, a central circular pane and a conical shell.",
+    "limit": "Historical illustration, not a fabrication drawing. The later seat tender and TV-D1 images take precedence.",
+    "reviewed": "2026-12-29"
+  },
+  {
     "id": "T23",
     "publisher": "W3C",
     "title": "CSS Color Module Level 4, sample colour conversion code",

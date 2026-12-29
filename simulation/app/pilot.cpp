@@ -169,6 +169,7 @@ struct Pilot {
                    ",\"target\":"+std::to_string(end)+",\"ready\":"+(t==end?"true":"false")+"}";
         }
         if (protect && result==SI_OK) output+=",\"checkpoints\":"+read(SI_CHECKPOINTS);
+        if (line=="read") output+=",\"couches\":"+read(SI_COUCHES);
         if (line=="save") output+=",\"save\":\""+read(SI_SAVE)+"\"";
         if (result==SI_OK && line.starts_with("forecast ")) output+=",\"forecast\":"+prediction;
         if (original) output+=",\"replayEnd\":\""+std::to_string(si_tick(original.get()))+"\"";

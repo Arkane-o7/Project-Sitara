@@ -3,6 +3,7 @@ import {approachLens} from './transport'
 import {decodeKey} from './keyboard'
 import {visitLens,firstIndex,type FirstView} from './first'
 import { local } from './assembly'
+import {isCabin,portraits,type Portrait} from './cabin-lens'
 import { Frame } from './coordinates'
 import {surveyFrame} from './field'
 import {placeWorkLens,type WorkWindow} from './ground-optics'
@@ -17,7 +18,7 @@ const mounts:Record<string,{eye:V3;aim:V3;fov:number}>={
   leads:{eye:[-9.35,6.28,3.68],aim:[-3.92,2.96,1.87],fov:59}
 }
 export const serviceView=(name:string)=>Object.hasOwn(mounts,name)
-export type CameraName=FirstView|'table'|'bridge'|'cryo'|'leads'|'director'|'chase'|'tower'|'remote'|FlightView|'onboard'|'map'|'walk'|'seat'|'left'|'right'
+export type CameraName=Portrait|FirstView|'table'|'bridge'|'cryo'|'leads'|'director'|'chase'|'tower'|'remote'|FlightView|'onboard'|'map'|'walk'|'seat'|'left'|'right'
 const lenses={
   west:['CY','west',46],
   east:['CY','east',46],
@@ -266,6 +267,19 @@ export class Cameras {
     const dirUp=frame.up
     c.up.copy(dirUp)
     switch(this.mode) {
+      case 'portProfile':case 'starboardProfile':
+      case 'cabin':case 'portCrew':case 'centreCrew':case 'starboardCrew': {
+        if(!f.boarded)return false
+        const lens=portraits[this.mode]
+        c.position.copy(frame.shipPoint(lens.eye))
+        if(this.mode.endsWith('Profile'))c.up.copy(axis)
+        else c.up.set(0,.48,-.877)
+        c.up.applyQuaternion(frame.ship)
+        aim=frame.shipPoint(lens.aim)
+        c.fov=this.mode==='cabin'?52:39
+        c.near=.018
+        break
+      }
       case 'seat':case 'left':case 'right': {
         if(!f.boarded)return false
         const side=this.mode==='left'?-1:this.mode==='right'?1:0
@@ -447,7 +461,7 @@ export class Cameras {
         c.fov=65;c.near=.03
         break
     }
-    const mount=serviceView(this.mode)||['seat','left','right','walk'].includes(this.mode)||flightView(this.mode) || this.mode==='onboard' || this.mode==='tower' || this.mode==='remote'
+    const mount=serviceView(this.mode)||isCabin(this.mode)||this.mode==='walk'||flightView(this.mode) || this.mode==='onboard' || this.mode==='tower' || this.mode==='remote'
     const orbit=c.position.clone().sub(aim)
     if(mount) {
       c.lookAt(aim)

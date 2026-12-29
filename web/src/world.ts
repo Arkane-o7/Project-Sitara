@@ -28,9 +28,10 @@ import {createSky} from './sky'
 import {installCabin} from './cabin'
 import {exhaust} from './exhaust'
 import {recoveryAssets} from './recovery'
-import type {Snapshot} from './pilot'
+import {isCabin} from './cabin-lens'
+import type {Snapshot,Pilot} from './pilot'
 
-export async function openWorld(canvas:HTMLCanvasElement) {
+export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couches'>) {
   const [{renderer,backend,resize,outputSize},earth]=await Promise.all([createRenderer(canvas),earthLayers()])
   renderer.autoClear=false
   renderer.toneMapping=T.NeutralToneMapping
@@ -221,7 +222,9 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     }
     model.motor(f,camera)
     model.site.wind(f.world,f.padWind)
-    model.rescue.update(frame,cameras.mode==='seat'?f.crew:0)
+    const cabinView=isCabin(cameras.mode)
+    const crewVisible=f.boarded&&(cabinView||(!f.access.sealed&&camera.position.lengthSq()<85*85))
+    model.rescue.update(frame,cameras.mode==='seat'?f.crew:0,crewVisible?pilot.couches:undefined)
     model.deck(f,indirect)
     model.wings.apply(f.habitat)
     model.grids.apply(f.escape)
@@ -248,7 +251,6 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const daylight=T.MathUtils.smoothstep(sunElevation,-.16,.17)
     const groundLight=1-T.MathUtils.smoothstep(f.altitude,100,480)
     const air=1-T.MathUtils.smoothstep(height,2500,60000)
-    const cabinView=['seat','left','right'].includes(cameras.mode)
     const onArm=cameras.mode==='walk'&&f.access.feet[2]>34&&!f.field
     // Change the lighting region with the physical camera crossing.
     // The pilot boards at the beginning of the move, outside the shroud.
@@ -444,7 +446,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     eye.copy(camera.position)
     if(!room)eye.sub(ground)
     axis.set(1,0,0).applyQuaternion(camera.quaternion)
-    const cabin=crewRadio||['seat','left','right'].includes(cameras.mode)
+    const cabin=crewRadio||isCabin(cameras.mode)
     const params=model.effects.listen(f,[eye.x,-eye.z,eye.y],[axis.x,-axis.z,axis.y],
       cabin?(f.access.sealed?2:1):0,rate,room)
     if(!room&&!cabin&&f.sea.water&&camera.position.lengthSq()<1e8){
