@@ -22,7 +22,7 @@ import {sound} from './sound'
 import {openWorld} from './world'
 import {type CameraName,serviceView,flightView,carrier,signal,nextFlight,recoveryShot} from './cameras'
 import {instruments,separation,label,task,time} from './telemetry'
-import {route,walking} from './walk'
+import {armStart,route,walking} from './walk'
 import {preparation} from './preparation'
 import {travelViews} from './transport'
 import {surveyPlan,surveyCard,centreSurvey,nextPoint} from './field'
@@ -301,6 +301,8 @@ async function start(){
     hidden($('#cabin'),!cabin)
     if(cabin){
       const secured=!!(a.restraints&(1<<(f.crew-1)))
+      hidden($('#lookHatch'),world.cameras.mode!=='seat'||f.phase!=='pad'||!a.manual)
+      text('#lookHatch',keyHint(world.cameras.lookBack?'Instruments · T':'Face hatch · T'))
       text('#station','Seat 0'+f.crew+' · Reconstruction')
       const shroud=world.cameras.mode!=='seat'&&!!(f.attached&64)
       text('#viewNote',keyProfile().letters?
@@ -386,7 +388,7 @@ async function start(){
   let presented=pilot.state,frameEvents=pilot.events
   pilot.onchange=(reply,seek,advance)=>{
     checkpoints.write(reply.checkpoints)
-    if(seek){fraction=manualTicks=0;audio.reset();foot.restored()}
+    if(seek){world.cameras.ingress=undefined;fraction=manualTicks=0;audio.reset();foot.restored()}
     if(reply.forecastError)notice(reply.forecastError)
     dirty=advance&&!manual
     if(!dirty)refresh()
@@ -421,7 +423,11 @@ async function start(){
     if(dirty){dirty=false;refresh()}
     if(visiting()>=0&&!canVisit())setCamera('director')
     if(!directed && pilot.state.met>60 && serviceView(world.cameras.mode))setCamera('director')
-    if(pilot.state.boarded && world.cameras.mode==='walk') setCamera(pilot.state.access.manual?'seat':'director')
+    if(pilot.state.boarded && world.cameras.mode==='walk'){
+      const cross=motion&&options.has('arm')&&pilot.state.access.manual&&!replay.active
+      setCamera(pilot.state.access.manual?'seat':'director')
+      if(cross)world.cameras.ingress=Number(pilot.state.tick)
+    }
     const auto=directed&&!onTitle&&!inspecting&&!desk.visible()
     const prior=world.cameras.mode
     if(observing&&pilot.state.field)plan(pilot.state.field,world.cameras.yaw)
@@ -470,6 +476,8 @@ async function start(){
           await pilot.act('cutoff',680)
         }
       }
+      const arm=!card&&!record&&!exercise&&options.get('arm')==='1'
+      if(arm)await armStart(pilot)
       $('#notice').hidden=true
       step=0;world.cameras.workView=0;lens.selectedIndex=0
       display=true;onTitle=false;fraction=manualTicks=0;previous=performance.now()
@@ -477,7 +485,7 @@ async function start(){
       desk.leave()
       hud.hidden=false
       beginning=false
-      setCamera(pilot.state.field?'walk':card||pilot.state.yard?.live?'chase':pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && pilot.state.phase==='pad' && (options.has('walk')||!!record&&pilot.state.role===1&&foot.away())?'walk':'director')
+      setCamera(pilot.state.field?'walk':card||pilot.state.yard?.live?'chase':pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && pilot.state.phase==='pad' && (arm||options.has('walk')||!!record&&pilot.state.role===1&&foot.away())?'walk':'director')
       refresh()
       draw()
       if(desk.visible())desk.focus()
@@ -866,6 +874,14 @@ async function start(){
   cover.onclick=()=>{foot.stop();act('hatch');canvas.focus()}
   $('#toggleHatch').onclick=cover.onclick
   $('#restraint').onclick=()=>{act('belt');canvas.focus()}
+  function faceDoor(){
+    const back=!world.cameras.lookBack
+    world.cameras.reset()
+    world.cameras.lookBack=back
+    refresh()
+    canvas.focus()
+  }
+  $('#lookHatch').onclick=faceDoor
   $('#changeSeat').onclick=pickSeat
   firstBack.onclick=()=>{if(observing)returnCrew();else{setCamera('director');canvas.focus()}}
   primary.onclick=()=>{
@@ -1125,6 +1141,9 @@ async function start(){
     if((key==='f'&&canVisit()&&!['walk','map'].includes(world.cameras.mode))||
        (key==='enter'&&visiting()>=0)){
       e.preventDefault();nextStation();return
+    }
+    if(key==='t'&&world.cameras.mode==='seat'&&pilot.state.phase==='pad'&&pilot.state.access.manual){
+      e.preventDefault();faceDoor();return
     }
     if(key==='p'){e.preventDefault();setCamera(directed?'chase':'cinematic');canvas.focus()}
     else if(key==='v'&&!pilot.state.boarded&&pilot.state.phase==='pad'){setCamera(world.cameras.mode==='walk'?'director':'walk');canvas.focus()}

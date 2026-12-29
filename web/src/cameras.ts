@@ -70,6 +70,8 @@ const ease=(x:number)=>T.MathUtils.smoothstep(x,0,1)
 export const filmAim=(frame:Frame)=>frame.shipPoint([0,0,26.5-10.5*ease(frame.s.met/5)])
 
 export class Cameras {
+  ingress?:number
+  lookBack=false
   camera=new T.PerspectiveCamera(40,1,.05,45000)
   map=new T.PerspectiveCamera(41,1,.00000035,10)
   mode:CameraName='director'
@@ -139,7 +141,7 @@ export class Cameras {
       e.preventDefault()
     })
   }
-  reset(){if(this.mode==='map')this.orbital?.reset();this.yaw=0;this.tilt=this.mode==='walk'?-.087:0;this.zoom=1}
+  reset(){this.ingress=undefined;this.lookBack=false;if(this.mode==='map')this.orbital?.reset();this.yaw=0;this.tilt=this.mode==='walk'?-.087:0;this.zoom=1}
   move(dx:number,dy:number) {
     if(this.mode==='map'&&this.orbital)return this.orbital.move(dx,dy)
     if(flightView(this.mode))return
@@ -243,6 +245,27 @@ export class Cameras {
         aim=side?frame.shipPoint([eye[0]+side,eye[1],eye[2]]):frame.shipPoint(this.sockets['panel'+f.crew])
         c.fov=c.aspect<.8?(side?92:82):T.MathUtils.clamp(2*Math.atan((side?.933:.824)/c.aspect)*180/Math.PI,42,76)
         c.near=.018
+        if(!side&&f.phase==='pad'&&f.access.manual){
+          const a=f.access
+          const t=this.ingress===undefined?1:(Number(f.tick)-this.ingress)/36
+          if(this.lookBack){
+            // Look along the unobstructed aisle, over the inner sill.
+            c.position.copy(frame.shipPoint([0,.62,38.155]))
+            aim=frame.shipPoint([0,1.49,38.04])
+            c.fov=c.aspect<.8?87:68
+          }else if(t>=0&&t<1&&!a.door&&!a.sealed){
+            // Pass the outer and inner lip on the common centreline
+            // before sliding across to the chosen seat. View only.
+            const line=ease(t/.80),settle=ease((t-.65)/.35)
+            const start=frame.padPoint(local(a.feet))
+            start.y+=.63
+            c.position.lerpVectors(start,frame.shipPoint([0,.66,38.095]),line)
+              .lerp(frame.shipPoint(eye),settle)
+            const forward=frame.shipPoint([0,.12,38.06])
+            aim.lerpVectors(forward,aim.clone(),settle)
+            c.fov=T.MathUtils.lerp(c.aspect<.8?81:63,c.fov,settle)
+          }
+        }
         break
       }
       case 'walk':

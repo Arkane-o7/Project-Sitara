@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · Access arm preview
+
+Ground e05bca8 on 4325 passed the original surfaces review and remains the packaged fallback. From .local/launch-light, python3 tools/web_inputs.py passed. The new test/arm-light.mjs initially timed out because the route did not exist. On 4326 it reached tick 709 on the 37.53 m arm and verified the return to sealed instruments at 966 in both tiers. Artifacts in arm-ground, arm1 and arm-skill. Inspected all crossing angles. Crossing switches abruptly from exterior to cabin fill. A local lighting comparison is next. No UE verification for this checkpoint.
+
 ## 2026-12-29 · M3 · Web-11b-Ground from the extracted ZIP
 
 From .local/launch-light, `python3 tools/web_inputs.py` verified both pilots and 41 inputs. `python3 tools/package_web.py Sitara-Web-11b-Ground` built the [archive](documentation/ground-wake.md#web-11b-ground) now in artifacts/package in main. Inspected the extraction on 4325. Offline startup, vehicle inspection, boarding, flight to tick 178142 on three layouts, 31 survey views, portrait cuts, plume and sky crossing passed. See artifacts/g-final*, g-build.log and g-field.log. The previous development run passed all six on-foot layouts before the last change to foliage lighting. The track and web_limb checks passed on a1bf111 with 31 camera comparisons per layout, no empty sky and restored crown mean 185.81.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a direct start on the crew access arm, a move through the open covers and a rearward cabin view for closing the hatch.
+
 - Verified the offline [Web-11b-Ground package](documentation/ground-wake.md#web-11b-ground) with assembly hall shadows, weathered transport rails and a repeatable chase-camera recording.
 
 - Added [ground textures, layered foliage, apron wear, pad shadows and a wind-driven smoke trail](documentation/ground-wake.md) to the browser flight.

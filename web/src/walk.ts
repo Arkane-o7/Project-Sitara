@@ -158,3 +158,17 @@ export function walking(cameras:Cameras,pilot:Pilot,send:(key:Command,value?:num
   sync()
   return {drive,press,stop,steer,restored,away}
 }
+
+// Replay the ordinary approach up to the same mark as the surface review.
+// This records steering and lift events through Pilot, including the stops.
+export async function armStart(pilot:Pilot){
+  await pilot.act('walk',0)
+  await pilot.advance(122,0)
+  await pilot.act('walk',-1)
+  await pilot.act('use')
+  await pilot.advance(480,0)
+  await pilot.act('walk',180)
+  await pilot.advance(107,0)
+  await pilot.act('walk',-1)
+  if(pilot.state.access.zone!=='arm')throw Error('The access arm is unavailable.')
+}

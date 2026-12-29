@@ -2,6 +2,8 @@
 
 Check [storage](STORAGE.md) with `python3 tools/storage.py` before large jobs. Unreal is installed.
 
+On the lighting branch, preserve [the access-arm preview](http://127.0.0.1:4326/flight.html?arm=1) and use the captured arm1 views for the next comparison. Remove the lighting jump when entering. Keep the film-director checkout independent.
+
 Current browser build [Web-11b-Ground](http://127.0.0.1:4325/flight.html) includes the [Sriharikota and smoke pass](documentation/ground-wake.md#web-11b-ground). Restart from main with `python3 artifacts/package/Sitara-Web-11b-Ground/serve_web.py --no-open --port 4325`. Preserve Web-11b-Dawn on 4323 and the .local/launch-light/artifacts/dawn-before and g-final comparisons. Port 4324 was the development server. The older 4322 candidate had stale glow and is filed under artifacts/negative in the review checkout.
 
 For a later site review, check the end of the rail alignment in survey 21 against R12 and compare the smoke from a low side lens with G15 and G39 before tuning transport further. Check silhouettes at grazing angles, especially in Low. For abort comparisons regenerate native references with tests/abort.py from the current pilot. Older check-10b-sky data lacks the upper arms of the recovered crew. Before a main build, revalidate generated Web-11b inputs with python3 tools/web_inputs.py. Keep the native delivery checkout separate.
