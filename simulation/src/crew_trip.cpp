@@ -75,10 +75,22 @@ CrewTrip::Pose CrewTrip::pose(double s) {
 CrewTrip::Walker CrewTrip::walker() const {
     const auto& route=approach();
     const auto feet=route.point(walkTime);
-    // Gaze rounds corners while the feet stay in the narrow stairwell.
-    const auto ahead=route.point(walkTime+1.)-route.point(walkTime-.55);
-    const double end=std::clamp(1.-(route.t.back()-walkTime)/1.45,0.,1.);
-    return {feet,(ahead.unit()*(1-end)+Y*end).unit(),walkTime/route.t.back()};
+    // Anticipate the landing without steering the feet through its rails.
+    // Pitch is independent of the route tangent. In the well, look down
+    // towards the upcoming treads. Let the view rise as the sky opens up.
+    const auto ahead=route.point(walkTime+1.42)-route.point(walkTime-.31);
+    const auto ramp=[&](int vertex,double lead,double duration) {
+        const double u=std::clamp((walkTime-route.t[vertex]+lead)/duration,0.,1.);
+        return u*u*(3.-2.*u);
+    };
+    const double pitch=-.105*ramp(3,1.3,1.45)
+                       -.30*(ramp(4,1.8,1.85)-ramp(7,.86,1.65))
+                       +.18*(ramp(7,.15,1.5)-ramp(8,1.8,1.3))
+                       -.18*(ramp(8,1.,1.1)-ramp(11,.98,1.65))
+                       +.315*ramp(11,.3,2.4)-.21*ramp(13,1.9,2.5);
+    const Vec3 gaze=Vec3{ahead.x,ahead.y,0}.unit()+Z*pitch;
+    const double end=ramp(17,1.65,1.65);
+    return {feet,(gaze.unit()*(1-end)+Y*end).unit(),walkTime/route.t.back()};
 }
 
 int CrewTrip::next(Flight& f) {

@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M3 · Service stairs and guide
+
+Q02–06, Q09, Q19, Q22–24, Q28, Q33–37 and Q40. The two-tier export now connects the shuttle stop to the deck with an open door, turning well and guarded outer stair. G142/143 resolve the entrance and red rails. The inside route remains estimated. Cleared 486 support failures per tier and a guard through the walk. Verified 634 poses per tier, 125 paired samples, 42 browser views, holds, mouse, keys and handover. Preserved both Mac executables and reclaimed only 944,695,312 bytes of verified superseded compiler outputs. See [storage](STORAGE.md#closed-mac-game-objects). The main branch advanced to 891df51 during this work. [Verification](documentation/m3-prep.md#service-stairs).
+
 ## 2026-12-29 · M3 · Final approach shuttle
 
 Q02–06, Q09, Q19, Q22–24, Q28, Q33–37 and Q40. Added a moving vehicle and three passengers to the final 98.447 m. Port door and individual wheels follow the shared core. Corrected tyre, pavement, obstruction, light and camera problems. Verified paired states at 115 road positions, four tyre contact samples per pose across 241 poses per tier, six camera modes on two renderers and five layouts. The missing service flights still interrupt the view on the walk. [Verification](documentation/m3-prep.md#shuttle).

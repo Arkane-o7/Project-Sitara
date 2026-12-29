@@ -4,6 +4,7 @@ from works import works
 from first_pad import first_pad
 from carrier import carrier, skirt
 from apron import apron, sign
+from service_stair import service_stair
 from suppression import suppression
 from connections import services, tether, anchors
 from lightning import lightning, BASE
@@ -383,8 +384,9 @@ def mount(detail):
     p=Part("MOUNT","Mobile launch pedestal",(0,0,0),
            ["G15","G26","G28","G17","G38","G41","G34","R01","R04","R12","synthetic"],detail)
     service=Part("SERVICE","Fixed approach and exhaust passage",(0,0,0),
-                 ["G15","G17","G26","G38","G42","synthetic"],detail)
+                 ["G15","G17","G26","G38","G42","G142","G143","synthetic"],detail)
     sign(service)
+    service_stair(service,p,rails)
     # Use the documented early 19.5 m pedestal as a proxy for the current unit.
     p.layer="platform"
     for s in (-1,1):
@@ -411,7 +413,7 @@ def mount(detail):
         p.rod("wall",(-9.66,s*9.739,-.19),(9.66,s*9.739,-.19),.123,n=12,layer="plumbing")
         # The aft header takes the place of the rail alongside each bank.
         if s<0:
-            rails(p,(-9.54,-9.49),(-1.24,-9.49),0,6)
+            rails(p,(-8.15,-9.49),(-1.24,-9.49),0,5)
             rails(p,(1.24,-9.49),(9.54,-9.49),0,6)
         else:
             for side in (-1,1):

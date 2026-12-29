@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Walk up the Second Pad service stairs after leaving the van. Pause the guide with H and look around. The view now follows the steps through each turn. [Review](documentation/m3-prep.md#service-stairs).
+
 - Ride the three-seat shuttle, switch among six views, ask the driver to brake and watch the door open at the apron. [Review](documentation/m3-prep.md#shuttle).
 
 - Improved suit-check framing on small screens. Hands lift through charging and return on venting, including an interrupted test. [Review](documentation/m3-prep.md#moving-shoulders-and-contact-checks).

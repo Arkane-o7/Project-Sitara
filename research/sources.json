@@ -2923,5 +2923,23 @@
     "supports": "3,488 mm option, 1,905 mm width, 2,490 mm standard and 2,670 mm air-conditioned height.",
     "limit": "Different interior and 5,478 mm body. Use to distinguish cooling equipment from the cabin.",
     "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G142",
+    "publisher": "ISRO",
+    "title": "LVM3 M3 OneWeb India-2, service front, March 2023",
+    "url": "https://www.isro.gov.in/media_isro/image/media/Missions/lvm3m3/30.jpg.webp",
+    "supports": "Open entrance under the green flight, braced leaf against the front, guard opening, step in the sign surround and floor levels.",
+    "limit": "Single perspective. No inside view, scale bar or confirmed crew use.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G143",
+    "publisher": "ISRO",
+    "title": "LVM3 M3 OneWeb India-2, high oblique pad, March 2023",
+    "url": "https://www.isro.gov.in/media_isro/image/media/Missions/lvm3m3/34.jpg.webp",
+    "supports": "Open risers, second short flight, rail divisions, outer wall, undercroft, landing supports and paired banks.",
+    "limit": "Photographic comparison only. The lower route and the connection under the water bank are hidden.",
+    "reviewed": "2026-12-29"
   }
 ]

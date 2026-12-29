@@ -80,7 +80,12 @@ int main() {
         CHECK(delta.z>=0 && delta.z<.022);
         CHECK(delta.length()<=dt*1.22001);
         CHECK(std::abs(now.look.length()-1.)<1.e-6);
-        CHECK(now.look.dot(prev.look)>.98);
+        CHECK(now.look.dot(prev.look)>.994);
+        // Look down over the unseen landing and keep the first stringer
+        // and step edges in frame until the walker clears the well.
+        if(now.feet.z>-6.94 && now.feet.z<-4.86) CHECK(now.look.z<-.04);
+        if(now.feet.z==-4.85) CHECK(now.look.z<-.18);
+        if(now.feet.z>-4.85 && now.feet.z<-3.08) CHECK(now.look.z<.21);
         CHECK(now.fraction>prev.fraction && now.fraction<=1.);
         CHECK(++steps<1600);
         prev=now;
