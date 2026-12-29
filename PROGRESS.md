@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M2 · V11 in the browser
+
+Q03, Q06, Q09, Q12, Q13, Q15, Q24, Q30, Q33, Q36, Q37 and Q40. Verified Web-09 main and the peeled tag at 67aacc8. I found the camera still tracking the width of departed arrays and zero visible heating. The revised camera, curved gas layer, independent surface and clean capture controls passed on WebGPU and Low WebGL 2. Seven native and seven Wasm checks passed. Five fresh replay checks per tier produced identical images after a single unresolved difference in 28 pixels. Rim15live averaged 60.0 fps on this Mac for 240 intervals per tier. Full browser return, escape, controls, replay and phase starts passed. The Mac editor and new extraction still need verification. [Verification](documentation/m2-entry-light.md#browser-checks).
+
 ## 2026-12-29 · M3 · Web-09 archive
 
 Q02, Q03, Q05, Q16, Q22–24, Q30, Q33, Q36 and Q40. Both extractions verified 54 site files. Seven desks are playable. The three latest duties matched 24,841 numbers on each graphics tier against the Mac editor. I regenerated the missing Low comparison for the launch poll and verified the hold, release, link loss and replay. Native and Wasm matched full flight, short flight, abort and phase starts. The night entry rim is still dark. The [inactive browser archives](STORAGE.md#inactive-browser-extractions) now share 1.73 GB of verified identical static assets. Windows, other browsers, representative low-end devices and a new Mac standalone remain open. [Verification](documentation/browser-week.md#web-09-from-an-extraction).

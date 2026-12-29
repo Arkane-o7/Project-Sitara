@@ -265,6 +265,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     if(cloud)horizon.value.multiplyScalar(1-.61*cloud)
     dry.value=.000087*Math.exp(-Math.max(height,0)/2200)
     effects.update(frame,camera)
+    effects.entry.update(frame,camera)
     effects.fabric.update(frame,camera,canvas.height)
     effects.water.update(frame,camera,shotAt?.subject==='boat')
     earth.sun.value.copy(localSun)
@@ -290,6 +291,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   }
   return {renderer,backend,resize,enter,draw,set,sound,cameras,position,connector,dayImage:earth.day.image as HTMLImageElement,
     rescue:()=>model?.rescue.report(),hall:()=>model?.effects.bay.report(),
+    entryLight:()=>model?.effects.entry.report(),
     sea:()=>model?.effects.water.report(),fabric:()=>model?.effects.fabric.report(),wings:()=>model?.wings.report(cameras.camera),grids:()=>model?.grids.report(cameras.camera),plume:()=>model?.effects.report(),blueprint:()=>model!.blueprint,cabin:()=>model?.cabin.report()}
 }
 export type World=Awaited<ReturnType<typeof openWorld>>

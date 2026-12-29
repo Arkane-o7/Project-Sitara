@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The browser follows the returning capsule after service separation. A curved wake responds to heating and air-relative flow while the shield cools on its own thermal history. U now hides the visible focus border for clean shots. [Review](documentation/m2-entry-light.md#browser-checks).
+
 - Web-09 brings Dynamics, Communications and Recovery into the same playable room as the four existing duties. The browser and Mac editor passed paired tests at both detail levels. [Review](documentation/browser-week.md#web-09-from-an-extraction).
 
 - The Mac editor adds the Recovery chair, a live search plot, orders at sea and separate crew transfers. Both clients retain the final chart and log after completing the recovery [Review](documentation/m3-room.md#night-recovery-comparison).

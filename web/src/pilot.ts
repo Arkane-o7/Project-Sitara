@@ -100,6 +100,8 @@ export type ReturnDesk={title:string;note:string;caution:boolean;options:ReturnO
 type RigNode={r:V3;landed:boolean}
 type Chute=Partial<RigNode>&{index:number;anchor?:V3;fill:number;released:string|null;stage:string}
 export interface Snapshot extends Rigid {
+  entry:{active:boolean;heatWm2:number;skinK:number;incidenceDeg:number;trimDeg:number
+    maxWm2:number;maxK:number;energyJm2:number;peakHeat:string|null;blackout:boolean}
   rig:{start:string|null;pilots:string|null;cover:RigNode|null;canopies:Chute[]}
   terrain:{surface:'land'|'ocean';nearShore:boolean;level:number;height:number}|null
   recovery:{available:boolean;approach:SeaWatch|null;best:SearchFix|null;plot:SearchPlot|null

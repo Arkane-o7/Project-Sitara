@@ -10,8 +10,9 @@ import {listener,ventHistory,ventWords,type EarLibrary} from './acoustics'
 import {suspension,type FabricLibrary} from './fabric'
 
 import {ocean,type OceanLibrary} from './ocean'
+import {entryLight,type EntryLibrary} from './entry-light'
 
-interface Library extends EarLibrary,FabricLibrary,OceanLibrary,HallLibrary {
+interface Library extends EarLibrary,FabricLibrary,OceanLibrary,HallLibrary,EntryLibrary {
   HEAPF64:Float64Array
   HEAPF32:Float32Array
   _si_plume_input_size:()=>number
@@ -37,7 +38,7 @@ export async function exhaust(model:Assembly,low:boolean) {
     new T.TextureLoader().loadAsync('/T_Ripples.png')
   ])
   const ventAge=248+83*15
-  if(lib._si_plume_input_size?.()!==ventAge+1+ventWords||
+  if(lib._si_entry_light_stride?.()!==10||lib._si_plume_input_size?.()!==ventAge+1+ventWords||
      typeof lib._si_listen_history!=='function'||typeof lib._si_ear_vent!=='function')
     throw Error('Rebuild the effects module and refresh the web data before launch.')
   const handle=lib._si_plume_new()
@@ -197,5 +198,5 @@ export async function exhaust(model:Assembly,low:boolean) {
   function report(){
     return {counts:Array.from({length:7},(_,i)=>lib._si_plume_count(handle,i)),lamp:light.intensity,active,lit}
   }
-  return {plume,light,lights,bay:buildBay(lib,low),update,report,twilight:lib._si_twilight,listen:listener(lib),fabric:suspension(lib,low),water:ocean(lib,ripples,low)}
+  return {plume,light,lights,entry:entryLight(lib,model.objects.get('CM')!,low,ripples),bay:buildBay(lib,low),update,report,twilight:lib._si_twilight,listen:listener(lib),fabric:suspension(lib,low),water:ocean(lib,ripples,low)}
 }

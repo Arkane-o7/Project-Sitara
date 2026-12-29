@@ -2662,5 +2662,68 @@
     "supports": "Distances from the projection centre scale with great-circle distance and directions from it follow true azimuth on the sphere.",
     "limit": "The game uses a ship-centred sphere. Other point pairs and areas can be distorted. The screen and symbol conventions are illustrative.",
     "reviewed": "2026-12-28"
+  },
+  {
+    "id": "P53",
+    "publisher": "NASA Langley",
+    "title": "Horvath et al., Infrared Observations of the Orion Capsule During EFT-1 Hypersonic Re-entry",
+    "url": "https://ntrs.nasa.gov/api/citations/20160010019/downloads/20160010019.pdf#page=16",
+    "supports": "Figure 7-1 and table 7-1 separate viewing angle, a retreating thermal maximum and surface asymmetry. See also the shock-layer discussion, PDF pp. 9–11.",
+    "limit": "Near-infrared on a different capsule. The later temperature maps are false colour.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "P54",
+    "publisher": "NASA Ames and Langley",
+    "title": "Brandis, Johnston and Cruden, Investigation of Non-equilibrium Radiation for Earth Entry",
+    "url": "https://ntrs.nasa.gov/api/citations/20160009760/downloads/20160009760.pdf",
+    "supports": "EAST spectrometers distinguish spatial and spectral bands in the hot gas.",
+    "limit": "The selected 8–11.5 km/s experiments exceed our air-relative entry speeds. No transfer of intensities.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "P55",
+    "publisher": "JAXA",
+    "title": "Super-telephoto image of the Hayabusa2 sample return capsule fireball, 17 September 2021",
+    "url": "https://www.hayabusa2.jaxa.jp/en/topics/20210917_fireball/",
+    "supports": "Figure 2 shows a bright compact source, a structured trail and a fainter downstream region.",
+    "limit": "Overexposed asteroid sample return. Diffraction spikes are optical effects. No absolute colour or standoff calibration.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "P56",
+    "publisher": "NASA NTRS",
+    "title": "An Experimental Comparison of Three Typical Mars Entry Body Shapes on the Basis of Total Equilibrium Shock-Layer Radiation",
+    "url": "https://ntrs.nasa.gov/api/citations/19670008619/downloads/19670008619.pdf#page=57",
+    "supports": "Figures 18d and 18e show a curved detached front and the effect of incidence on a modified Apollo model.",
+    "limit": "Shock tunnel for another gas and geometry. Only a scale and shape check.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "P57",
+    "publisher": "NASA",
+    "title": "Video Gives Astronaut’s-Eye View Inside NASA’s Orion Spacecraft",
+    "url": "https://www.nasa.gov/news-release/video-gives-astronauts-eye-view-inside-nasas-orion-spacecraft/",
+    "supports": "EFT-1 window video account distinguishes pale, yellow and violet tones during descent and describes the blackout.",
+    "limit": "The camera viewed the wake through windows. Colour and blackout are separate cues.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "P58",
+    "publisher": "NASA",
+    "title": "Reentry video as Orion returns from Artemis I, 11 December 2022",
+    "url": "https://images.nasa.gov/details/art001m1203451716",
+    "supports": "At 280, 317 and 360 seconds the preview shows a luminous central region and changing narrow streaks.",
+    "limit": "High-speed lunar return seen through a window. No Gaganyaan brightness, timings or shape inferred.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "P59",
+    "publisher": "NASA",
+    "title": "Orion Camera View of Artemis II During Re-Entry, 10 April 2026",
+    "url": "https://images.nasa.gov/details/GOPR1149",
+    "supports": "Forward window at 612, 650 and 675 seconds gives a second check on localised white emission and warmer streaks.",
+    "limit": "Another lunar return. The window, exposure and sensor affect the image. Some bright tracks could include debris.",
+    "reviewed": "2026-12-29"
   }
 ]

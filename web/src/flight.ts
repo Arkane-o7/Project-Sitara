@@ -1168,6 +1168,7 @@ async function start(){
     mst:options.has('probe')?world.position('FLP.MST'):undefined,
     rescue:options.has('probe')?world.rescue():undefined,
     hall:options.has('probe')?world.hall():undefined,
+    entryLight:options.has('probe')?world.entryLight():undefined,
     sea:options.has('probe')?world.sea():undefined,
     fabric:options.has('probe')?world.fabric():undefined,
     wings:options.has('probe')?world.wings():undefined,

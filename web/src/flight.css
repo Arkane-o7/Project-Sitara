@@ -14,6 +14,9 @@ button:active{transform:translateY(1px)}
 button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid var(--amber);outline-offset:4px}
 canvas:focus-visible{outline-offset:-4px}
+/* U hides every overlay for capture. Restore the visible keyboard ring
+   with the instruments, and keep it on all menus and controls. */
+body>canvas:focus-visible:has(~ #hud[hidden]):has(~ #home[hidden]){outline:none}
 [hidden]{display:none!important}
 canvas,main,#loading{display:block;position:absolute;inset:0;width:100%;height:100%}
 canvas{touch-action:none}

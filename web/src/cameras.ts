@@ -204,15 +204,18 @@ export class Cameras {
     const escape=carry('ES'), core=carry('LC'), upper=carry('CY')
     const frameSize=(full:number,bare:number,stage:number,module:number)=>
       full+(bare-full)*escape+(stage-bare)*core+(module-stage)*upper
-    const length=frameSize(53,41,20,7)
-    const reach=Math.sin(Math.PI*.5*ease(f.habitat.deployed))
+    // The wing telemetry belongs to the service module even after release.
+    // Keep it in shot for separation, then frame the returning capsule.
+    const returning=f.escape?.fired?0:carry('SM')
+    const length=frameSize(53,41,20,7)-returning*1.24
+    const reach=(1-returning)*Math.sin(Math.PI*.5*ease(f.habitat.deployed))
     // Keep the swept wings clear of the mission clock and footer. On a
     // phone the two telemetry rows and current task further reduce the view.
     const portrait=c.aspect<.8
     const openSpan=portrait?(innerHeight<=650?43:32):20.5
     const span=length*(portrait?1.45:1)+(openSpan-7*(portrait?1.45:1))*reach
     const offset=new T.Vector3(-.5,.22,1).normalize()
-    const centre=frame.shipPoint([0,0,frameSize(26.5,20.5,30.5,36.85)])
+    const centre=frame.shipPoint([0,0,frameSize(26.5,20.5,30.5,36.85)+returning*1.14])
     const pad=frame.ground
     let aim=centre.clone(),glance=0
     const lens=frameSize(42,39,30,23)
@@ -265,8 +268,12 @@ export class Cameras {
         }
         const trajectory=frame.vector(f.v).normalize()
         if(f.altitude>2000) {
+          // Move just ahead of broadside for a grazing view of the shield.
+          // Ease back above the drogues and preserve player orbit and zoom.
+          const rim=returning*ease((f.altitude-9200)/21000)
           const side=trajectory.clone().cross(dirUp).normalize()
-          const distant=side.multiplyScalar(.96).addScaledVector(trajectory,-.36).addScaledVector(dirUp,.32).normalize()
+          const distant=side.multiplyScalar(.96).addScaledVector(trajectory,-.36+.78*rim)
+            .addScaledVector(dirUp,.32-.244*rim).normalize()
           offset.lerp(distant,ease((f.altitude-2000)/17000)).normalize()
         }
         // Look across the two drogues while the view widens. Ease out
