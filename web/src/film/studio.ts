@@ -4,6 +4,7 @@ import {openWorld} from '../world'
 import type {Pilot,Snapshot} from '../pilot'
 import {exportPanel} from './output/panel'
 import {screen,icon} from './screen'
+import {screeningPlan} from './prepare'
 import {screening} from './screening'
 import {workView} from './ground'
 import {available,compose,contextMount,crewShot,fly,preset,selectCamera,wrap} from './lens'
@@ -149,10 +150,10 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     optics.grade(lens)
     expose(lens,draw)
   }
-  function paint(state:Snapshot,lens:Lens){
+  function paint(state:Snapshot,lens:Lens,preparing=false){
     if(rendering)requireDevice()
     if(!available(lens.mount,state)){
-      if(rendering)throw Error('Missing '+mounts[lens.mount]+' at tick '+state.tick+'. Check the cut.')
+      if(rendering||preparing)throw Error('Missing '+mounts[lens.mount]+' at tick '+state.tick+'. Check the cut.')
       if(rolling)pause()
       const fallback=contextMount(state)??'chase'
       status('Mount unavailable · Showing '+mounts[fallback],true)
@@ -163,7 +164,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     try{expose(lens,()=>world.draw(state,false,state.world))}
     finally{shot=undefined}
     if(world.cameras.mode!==camera){
-      if(rendering)throw Error('Requested mount is unavailable at tick '+state.tick+'. Check the cut.')
+      if(rendering||preparing)throw Error('Requested mount is unavailable at tick '+state.tick+'. Check the cut.')
       if(rolling)pause()
       status('This mount is unavailable. Showing the chase camera.',true)
     }
@@ -295,6 +296,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     }
   })
   function pause(){
+    const cuing=root.dataset.clean==='cue'
     viewing.leave()
     if(!playing)return
     playing=false
@@ -304,6 +306,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
       $('#filmActive').textContent=(edit.preview?'Preview · ':'')+edit.track.name
       status(root.dataset.saved==='true'?'Saved locally':'Unsaved')
     }
+    if(cuing)refresh()
     audio.send(frame.state,0)
     button('Play').innerHTML=icon('play')
     button('Play').setAttribute('aria-label','Play')
@@ -394,6 +397,33 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     }
     if(playing)playbackFrame=requestAnimationFrame(animate)
   }
+  // One bounded plan per take. The worker can move during preparation,
+  // but the visible frame, edit, project time and listener stay untouched.
+  const prepared=new WeakMap<typeof replay,string>()
+  async function startScreening(run:NonNullable<typeof rolling>,clean:boolean){
+    try{
+      if(clean){
+        const plan=screeningPlan(project,run.reel,replay.events)
+        const key=JSON.stringify(plan)
+        if(prepared.get(replay)!==key){
+          audio.send(frame.state,0)
+          viewing.progress(0,plan.length)
+          for(const [i,{tick,lens}] of plan.entries()){
+            await new Promise(requestAnimationFrame)
+            if(rolling!==run)return
+            const {state}=await replay.seek(tick)
+            if(rolling!==run)return
+            paint(state,lens,true)
+            viewing.progress(i+1,plan.length)
+          }
+          prepared.set(replay,key)
+        }
+      }
+      edit.watch(null)
+      rebuild()
+      await cueClip(0)
+    }catch(e){if(rolling===run)report(e)}
+  }
   function play(reel?:Program,clean=false){
     if(playing){pause();return}
     if(opening||seeking)return
@@ -401,12 +431,10 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     playing=true
     audio.enable()
     if(reel){
-      edit.watch(null)
-      rebuild()
       rolling={reel,index:0,cuing:true}
       if(clean)viewing.enter(true)
       else button('Play').focus({preventScroll:true})
-      void cueClip(0)
+      void startScreening(rolling,clean)
     }else audio.send(frame.state,edit.speed.rate*Number(rate.value))
     button('Play').innerHTML=icon('pause')
     button('Play').setAttribute('aria-label','Pause')
@@ -596,7 +624,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
   resize()
   new ResizeObserver(resize).observe(shell)
   window.render_game_to_text=()=>JSON.stringify({
-    mode:'film',...(options.has('probe')?{actors:world.rescue(),cabin:world.cabin()}:{}),audio:audio.report(),backend:world.backend,state:frame.state,events:frame.events,presented,
+    mode:'film',...(options.has('probe')?{actors:world.rescue(),cabin:world.cabin(),lightingCache:world.lightingCache()}:{}),audio:audio.report(),backend:world.backend,state:frame.state,events:frame.events,presented,
     eye:world.cameras.camera.position.toArray(),optics:world.cameras.optics(),plume:world.plume(),
     film:{...edit.lens,keys:edit.track.keys,tick:project.tick,playing,seeking,draft:edit.draft,camera:edit.track.id,
       reel:project.reel,clip:rolling?.index,cuing:rolling?.cuing,focusPlane:distance,frame:project.frame,preview:edit.preview,cameras:project.cameras,cuts:project.cuts,speeds:project.speeds,seconds:clock.seconds(edit.tick),source:project.source}

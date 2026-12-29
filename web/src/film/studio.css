@@ -347,6 +347,12 @@
 #filmEditor[data-clean] :is(.film-bar,.film-deck,.film-strip,#filmInspector,#filmMarks){visibility:hidden}
 #filmEditor[data-clean] #filmStage{position:fixed;inset:0;background:#000;z-index:20}
 #filmEditor[data-clean=cue] #filmStage canvas{visibility:hidden}
+#filmWarm{position:absolute;z-index:1;width:min(252px,85vw);font-size:16px;text-align:center}
+#filmWarm progress{display:block;width:100%;height:3px;margin:16px 0;border:none;background:#303943;color:var(--tint)}
+#filmWarm progress::-webkit-progress-bar{background:#303943}
+#filmWarm progress::-webkit-progress-value{background:var(--tint)}
+#filmWarm progress::-moz-progress-bar{background:var(--tint)}
+#filmWarm small{color:var(--soft)}
 #filmEditor #filmReturn,#filmEditor #filmReturn:hover:not(:disabled){
  position:absolute;inset:0;z-index:2;display:block;width:100%;height:100%;border:0;background:transparent;
  border-radius:0;padding:0;cursor:none;outline:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}

@@ -148,5 +148,23 @@ try{
  assert.equal(p.cameras.length,1)
  assert.equal(p.source.record,save)
  assert.equal(p.reel.length,4)
+ const {screeningPlan}=await vite.ssrLoadModule('/src/film/prepare.ts')
+ const run=assembled.program(included,full.clips)
+ const before=JSON.stringify(included)
+ const plan=screeningPlan(included,run,more)
+ assert.deepEqual(plan.slice(0,5).map(s=>[s.tick,s.lens.mount]),
+   full.clips.map((c,i)=>[c.start,full.tracks[i].pose.mount]))
+ assert.ok(plan.length<=12)
+ for(const kind of ['ignition','booster-release']){
+   const next=Number(events.find(e=>e.kind===kind).tick)+1
+   assert.ok(plan.some(s=>s.tick===next))
+ }
+ assert.deepEqual(screeningPlan(included,run,more),plan)
+ assert.equal(JSON.stringify(included),before)
+ const repeated=assembled.program(included,[full.clips[0],full.clips[0]])
+ assert.deepEqual(screeningPlan(included,repeated,more).map(x=>x.tick),[626760,626793,626939])
+ const cutaway={...included,cuts:[{tick:0,camera:full.tracks[0].id},{tick:626800,camera:full.tracks[1].id}]}
+ const unpinned=assembled.program(cutaway,[{...full.clips[0],camera:undefined}])
+ assert.deepEqual(screeningPlan(cutaway,unpinned,more).slice(0,2).map(x=>x.lens.mount),['range','cabin'])
  console.log('Reordered and repeated intervals, NTSC timing, varispeed, exclusivity, exposure, events, branch trim and undo passed.')
 }finally{await vite.close()}

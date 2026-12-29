@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Prepare real cut points before rolling
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Verified 758407a on both branches. The replay cursor saves bounded jump points. Clean playback prepares actual cut views. clean13 passed seven native tests, clean14 staged 41 files, clean16 and 17 checked the plan and types. clean21 and 22 passed cancellation and all 460 distinct ticks on two screenings per tier. The biggest cut gap was 51 ms. One High image in clean19 and another in clean24 differed. The 3973 comparison changed 57 pixels. clean25 and 26 matched all 20 originals again. See clean23-look.jpg. Count 99.05 GB with about 36 GB free. [Verification](documentation/director.md#prepare-the-camera-views).
+
 ## 2026-12-29 · M4 and M6 · Watch the live edit without controls
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Verified dbf4f36 on main and film-director. clean03 passed keyboard, touch, guide, focus and framing checks on both backends, plus seven control viewports. clean04 and 05 reached all five shots. First-play cut gaps peaked at 506 ms Low and 383 ms High. Repeat play still compiled some lighting changes. 98.976 GB counted, 36.22 GB free. [Verification](documentation/director.md#screen-the-edit).

@@ -1,3 +1,4 @@
+import {stageLighting} from './stage-lighting'
 import {breeze,seaAmbience} from './acoustics'
 import {deckLight} from './deck-light'
 import {motorFinish} from './motor-finish'
@@ -102,12 +103,16 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
   }
   const landscape=new T.Group()
   const pupil=new T.Vector3()
+  let filmLights:ReturnType<typeof stageLighting>|undefined
   function renderLocal(){
+    if(!filmLights&&cameras.composition&&options.get('lightsets')!=='0')
+      filmLights=stageLighting(near)
+    const scene=filmLights?.select()??near
     // Distant observers can be a planet diameter away from the vehicle.
     // Rebase in doubles before the GPU rounds model and view matrices
     // independently. Preserve the flight frame for input, audio and probes.
     if(camera.position.lengthSq()<1e6){
-      renderer.render(near,camera)
+      renderer.render(scene,camera)
       return
     }
     pupil.copy(camera.position)
@@ -116,7 +121,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     ambient.position.add(pupil)
     camera.position.set(0,0,0)
     try {
-      renderer.render(near,camera)
+      renderer.render(scene,camera)
     }finally{
       camera.position.copy(pupil)
       ambient.position.sub(pupil)
@@ -500,6 +505,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
       jetLens:film?contact?.optics.report()??0:0,bay:bay?.report(),
       fixtures:lamps.map(l=>[...l.position.toArray(),l.visible?l.intensity:0,l.distance,l.color.getHex()]),
       hemisphere:ambient.intensity,sky:near.environmentIntensity,flood:flood.intensity}),
+    lightingCache:()=>filmLights?.report(),
     entryLight:()=>model?.effects.entry.report(),
     sea:()=>model?.effects.water.report(),fabric:()=>model?.effects.fabric.report(),wings:()=>model?.wings.report(cameras.camera),grids:()=>model?.grids.report(cameras.camera),plume:()=>model?.effects.report(),blueprint:()=>model!.blueprint,cabin:()=>model?.cabin.report()}
 }

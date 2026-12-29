@@ -9,6 +9,13 @@ export function screening(root:HTMLElement,canvas:HTMLCanvasElement,hooks:{
   pause:()=>void
 }){
   const show=button('Clean'),exit=button('Return')
+  const warm=root.querySelector<HTMLElement>('#filmWarm')!
+  const bar=warm.querySelector('progress')!
+  function progress(done:number,total:number){
+    bar.max=total
+    bar.value=done
+    warm.hidden=false
+  }
   const active=()=>!exit.hidden
   let focus:HTMLElement=show
   function enter(reel=false){
@@ -24,6 +31,7 @@ export function screening(root:HTMLElement,canvas:HTMLCanvasElement,hooks:{
     if(!active())return
     delete root.dataset.clean
     canvas.inert=false
+    warm.hidden=true
     exit.hidden=true
     if(focus.matches(':disabled')||!focus.getClientRects().length)focus=show
     focus.focus({preventScroll:true})
@@ -50,6 +58,9 @@ export function screening(root:HTMLElement,canvas:HTMLCanvasElement,hooks:{
     e.preventDefault()
     return true
   }
-  function ready(){if(active())root.dataset.clean='on'}
-  return {enter,leave,active,ready,keyboard}
+  function ready(){
+    warm.hidden=true
+    if(active())root.dataset.clean='on'
+  }
+  return {enter,leave,active,ready,progress,keyboard}
 }

@@ -735,17 +735,36 @@ bool si_session::seekFrom(const std::vector<Command>& input,
         state=std::move(fresh);
         log.clear();
     }
+    const Checkpoint* best=nullptr;
     for (auto i=snapshots.rbegin();i!=snapshots.rend();++i) {
         if (i->state.flight.tick>target) continue;
-        if (i->state.flight.tick<=state.flight.tick) break;
-        state=i->state;
-        log.assign(input.begin(),input.begin()+i->count);
+        if (i->state.flight.tick>state.flight.tick) best=&*i;
         break;
     }
+    // A long recording may have evicted the early mission from its last
+    // 48 live snapshots. Reuse exact positions visited on this immutable
+    // cursor only. Its local queue is ordered by visit, not mission time.
+    if (playback) for (const auto& shot:checkpoints) {
+        const auto t=shot.state.flight.tick;
+        if (t<=target && t>(best?best->state.flight.tick:state.flight.tick)) best=&shot;
+    }
+    if (best) {
+        state=best->state;
+        log.assign(input.begin(),input.begin()+best->count);
+    }
+    const auto from=state.flight.tick;
     for (auto i=log.size();i<input.size();++i) {
         const auto& c=input[i];
         if (c.issued>target) break;
         if (advance(c.issued,0)!=c.issued || send(c)!=SI_OK) return false;
     }
-    return advance(target,0)==target;
+    if (advance(target,0)!=target) return false;
+    // Remember substantial jumps only. Ordinary playback and subframes
+    // leave these slots alone. No new checkpoint goes into the source
+    // recording, its command stream, a sibling branch or a saved film.
+    if (playback && target-from>=ticks(12)) {
+        if (checkpoints.size()>=12) checkpoints.pop_front();
+        checkpoints.push_back({state,log.size()});
+    }
+    return true;
 }

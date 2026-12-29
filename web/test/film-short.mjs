@@ -1,7 +1,10 @@
 // Follow the same editable short as a first-time director. No injected
 // simulation or camera values. Exercise the entire link and the manual path.
 import assert from 'node:assert/strict'
-import {mkdir,writeFile} from 'node:fs/promises'
+import {execFile} from 'node:child_process'
+import {promisify} from 'node:util'
+import {createHash} from 'node:crypto'
+import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import {sampleCosts} from './film-cost.mjs'
 import {openBrowser} from './browser.mjs'
 
@@ -12,9 +15,27 @@ const orbit=scene==='window'
 const want=['range','cabin','onboard',...(orbit?['starboardProfile','right']:[])]
 await mkdir(out,{recursive:true})
 const browser=await openBrowser()
+// The process sum includes browser overhead and may include shared pages
+// more than once. A sampling interval does not bound the true peak.
+const meter=process.env.RSS&&process.platform!=='win32'?await browser.newBrowserCDPSession():null
+let measuring=false
+const rss=[]
+async function measure(){
+  if(!meter||measuring)return
+  measuring=true
+  try{
+    const {processInfo}=await meter.send('SystemInfo.getProcessInfo')
+    const ids=processInfo.map(p=>p.id).filter(i=>i>1&&Number.isSafeInteger(i))
+    if(!ids.length)return
+    const {stdout}=await promisify(execFile)('ps',['-o','rss=','-p',ids.join(',')])
+    rss.push(stdout.trim().split(/\s+/).map(Number).reduce((a,b)=>a+b,0))
+  }finally{measuring=false}
+}
+const timer=meter?setInterval(()=>measure().catch(()=>{}),180):undefined
 try{
  for(const tier of ['gl','gpu']){
   if(process.env.ONLY&&process.env.ONLY!==tier)continue
+  rss.length=0
   const page=await browser.newPage({viewport:{width:1320,height:790},reducedMotion:'reduce'})
   const errors=[]
   page.on('pageerror',e=>{console.error(e.message);errors.push(e.message)})
@@ -28,7 +49,25 @@ try{
     await page.screenshot({path:out+'/'+tier+'-'+name+'.jpg',quality:92})
     assert.deepEqual(errors,[])
   }
-  const route='&mute&probe&'+(tier==='gl'?'backend=gl&quality=low':'quality=high')
+  const frames=[]
+  async function still(expected){
+    if(!process.env.STILLS)return
+    const {state,film,eye,presented,audio}=await read()
+    assert.equal(+presented,film.tick)
+    const pending=page.waitForEvent('download')
+    await click('Still')
+    const image=await pending
+    const hash=data=>createHash('sha256').update(data).digest('hex')
+    const data=await readFile(await image.path())
+    const meta={tick:film.tick,camera:film.camera,eye,audio:audio.pose,
+      state:hash(JSON.stringify(state)),image:hash(data)}
+    if(expected&&meta.image!==expected.image)await image.saveAs(out+'/'+tier+'-'+film.tick+'-changed.png')
+    else if(process.env.KEEP&&!expected)await image.saveAs(out+'/'+tier+'-'+film.tick+'.png')
+    await image.delete()
+    if(expected)assert.deepEqual(meta,expected)
+    else frames.push(meta)
+  }
+  const route=(process.env.QUERY??'')+'&mute&probe&'+(tier==='gl'?'backend=gl&quality=low':'quality=high')
   const dialog=()=>el('ReelPanel').evaluate(d=>{
     const {top,bottom,left,right}=document.getElementById('filmReelPlay').getBoundingClientRect()
     const box=d.getBoundingClientRect()
@@ -79,6 +118,25 @@ try{
         assert.ok(r.film.keys.some(k=>k.tick===clip.start))
         if(i===1||i>2)assert.equal(r.audio.pose[4],2)
         await shot('in-'+i)
+        await still()
+        if(i===1&&process.env.RECUT){
+          assert.ok(process.env.STILLS)
+          const ref=frames.at(-1)
+          for(let n=0;n<Number(process.env.RECUT);n++){
+            for(const j of [0,1]){
+              await show()
+              await el('ReelList').locator('button').nth(j).click()
+              await click('ClipCue')
+              await ready(list[j].start)
+              if(j===0){
+                await input('Tick',list[0].end-1)
+                await ready(list[0].end-1)
+              }
+            }
+            await still(ref)
+          }
+          console.log(tier,process.env.RECUT,'range to cabin repeats matched')
+        }
         if(i===0){
           assert.equal(r.audio.pose[14],-1,'no emitted ignition path before lighting')
           await input('Tick',1200)
@@ -94,6 +152,15 @@ try{
           assert.ok(lag>5&&lag<6&&Math.abs(lag-expected)<.001)
           assert.ok(1200+20*lag<clip.end)
           await shot('ignition')
+          await still()
+        }
+        if(process.env.STILLS){
+          const transitions=[[1201,1250,1305],[1355],[3920,3921,3952],[234396],[234439]]
+          for(const t of transitions[i]){
+            await input('Tick',t)
+            await ready(t)
+            await still()
+          }
         }
         await input('Tick',clip.end-1)
         await ready(clip.end-1)
@@ -101,8 +168,19 @@ try{
         assert.equal(last.film.camera,clip.camera)
         assert.equal(last.film.source.record,original.film.source.record)
         await shot('out-'+i)
+        await still()
         console.log(tier,'checked shot',i,r.film.focal,last.film.focal,r.audio.pose[14])
       }
+    }
+    if(frames.length){
+      await writeFile(out+'/'+tier+'-stills.json',JSON.stringify(frames))
+      if(process.env.MATCH){
+        const expected=JSON.parse(await readFile(process.env.MATCH+'/'+tier+'-stills.json','utf8'))
+        assert.equal(frames.length,expected.length)
+        for(const [i,f] of frames.entries())assert.deepEqual(f,expected[i],'Changed frame or state at tick '+f.tick)
+        console.log(tier,frames.length,'clean frames, eyes, state and audio matched')
+      }
+      if(process.env.FRAMES_ONLY){await page.close();continue}
     }
     await click('Save')
     await page.waitForSelector('#filmEditor[data-saved=true]')
@@ -115,6 +193,12 @@ try{
     for(const k of ['cuts','cameras','speeds','source','reel'])assert.deepEqual(opened.film[k],original.film[k])
     await el('Rate').selectOption(process.env.RATE??'5')
     await show()
+  }
+  if(process.env.FRESH&&process.env.RATE){
+    await click('ReelClose')
+    await el('Rate').selectOption(process.env.RATE)
+    await click('EditTab')
+    await click('Reel')
   }
   for(let pass=0;pass<(process.env.REPEAT?2:1);pass++){
     const suffix=pass?'-repeat':''
@@ -143,7 +227,14 @@ try{
     const cuts=times.filter(r=>r.cut).map(r=>Math.round(r.ms))
     const worst=times.slice().sort((a,b)=>b.ms-a.ms)[0]
     const cpu=await page.evaluate(()=>performance.memory?.usedJSHeapSize)
-    const perf={lead:Math.round(air[0].time-begin),cuts,worst,heap:cpu}
+    const peakKiB=rss.length?Math.max(...rss):null
+    if(meter)assert.ok(peakKiB>0)
+    if(process.env.PRIMED){
+      assert.equal(cuts.length,list.length-1)
+      assert.ok(Math.max(...cuts)<100,'Late cut at '+cuts.join(', ')+' ms')
+      assert.ok(await el('Warm').isHidden())
+    }
+    const perf={peakKiB,lights:(await read()).lightingCache,lead:Math.round(air[0].time-begin),cuts,worst,heap:cpu}
     console.log(tier+suffix,JSON.stringify(perf))
     await writeFile(out+'/'+tier+suffix+'.json',JSON.stringify({backend:original.backend,list,air,tracks,perf}))
     assert.equal(await el('Status').innerText(),'Reel ended')
@@ -159,4 +250,4 @@ try{
   }
   await page.close()
  }
-}finally{await browser.close()}
+}finally{clearInterval(timer);await browser.close()}

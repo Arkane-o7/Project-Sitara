@@ -1,4 +1,4 @@
-#include "sitara/api.h"
+#include "../src/session.hpp"
 
 #include <algorithm>
 #include <array>
@@ -82,6 +82,28 @@ int main() {
     CHECK(read(fork,SI_EVENTS).find("early-cutoff")!=std::string::npos);
     CHECK(si_seek(a,178600)==SI_OK);
     frames.back().check(a);
+    frames.front().check(b);
+    // The live flight keeps recent snapshots. Long jumps on a read-only
+    // cursor also need their own bounded set of exact editorial in points.
+    CHECK(std::any_of(a->checkpoints.begin(),a->checkpoints.end(),
+                      [](const auto& p){return p.state.flight.tick==178600;}));
+    const auto tape=a->playback->snapshots.size();
+    const auto other=b->checkpoints.size();
+    for (int i=0;i<24;++i) {
+        const auto tick=6000*(i+1)+875;
+        CHECK(si_seek(a,tick)==SI_OK);
+        const Frame first(a);
+        CHECK(si_seek(a,1)==SI_OK);
+        CHECK(si_seek(a,tick)==SI_OK);
+        first.check(a);
+        CHECK(a->checkpoints.size()<=12);
+    }
+    CHECK(a->checkpoints.size()==12);
+    CHECK(a->playback->snapshots.size()==tape && b->checkpoints.size()==other);
+    for(auto it=frames.rbegin();it!=frames.rend();++it) {
+        CHECK(si_seek(a,it->tick)==SI_OK);
+        it->check(a);
+    }
     frames.front().check(b);
     si_close(fork);
     si_close(a);

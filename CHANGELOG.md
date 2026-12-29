@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Clean screenings prepare the real camera views, keep the editor available on cancellation and reuse up to twelve replay snapshots without changing the recording. [Review](documentation/director.md#prepare-the-camera-views).
+
 - Watch the live rehearsal without editor controls. Tap to return to the same frame. Use H to check a composition. [Review](documentation/director.md#screen-the-edit).
 
 - Export a synchronized WebM without writing a PNG archive. Continue to use the full bundle for resumable frames and separate audio. [Review](documentation/director.md#direct-webm).

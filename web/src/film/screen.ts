@@ -43,6 +43,11 @@ export function screen(canvas:HTMLCanvasElement){
   <div class="film-main">
     <div class="film-monitor">
       <div id="filmStage">
+        <div id="filmWarm" hidden>
+          <span role="status">Preparing the screening</span>
+          <progress aria-label="Preparing camera views"></progress>
+          <small>Tap or press Esc to cancel</small>
+        </div>
         <button id="filmReturn" hidden aria-label="Pause and return to the editor. Press Escape or tap the picture." aria-keyshortcuts="Escape H"></button>
         <div id="filmMarks" aria-hidden="true" hidden><i></i><b></b></div>
       </div>
