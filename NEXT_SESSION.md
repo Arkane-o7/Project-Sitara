@@ -1,5 +1,7 @@
 # Handoff · Browser filmmaking and mission rehearsal
 
+On feature/mission-light, use the prepared .local/mission-light checkout and `npm --prefix web run dev -- --port 4350`. Preserve 4330. Compare entry-light, water and crew-finish against the before captures. Check the current film cache key before merging. See [mission lighting](documentation/mission-light.md).
+
 Check [storage](STORAGE.md) with `python3 tools/storage.py` before large jobs. Unreal is installed.
 
 [Web-12-DawnCut](http://127.0.0.1:4330/flight.html?arm=1) combines [ArmSound](http://127.0.0.1:4329/flight.html?arm=1) with the three-shot editor from 7d3915c. Use the 4330 restart command in README. Next, profile render pipeline preparation on first sight of the deck and cabin, then repeat the real entrance and abort checks. See [lighting results](documentation/arm-light.md#web-12-dawncut) and .local/arm-bounce/artifacts/merged.log. Check the separate film-director worktree before modifying the renderer. Export work continues there. Preserve the 4328, 4329, 4330 and 4331 extracts. Before any new package match sources.json to the branch and verify all 41 inputs with python3 tools/web_inputs.py. Check quiet hours and storage first.

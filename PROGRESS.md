@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 · Clouds and reflected Earth light
+
+In .local/mission-light from 7338c44, captured before-{optical,launch-look,sky-crossing,water,crew-finish}. The new earthshine check first failed on missing code. Passed node --experimental-strip-types web/test/earthshine.mjs, TypeScript, earthlight, sky-crossing, survey, track, tests/limb.py and tests/web_limb.py. Inspect artifacts/bank2-* and reg-sky-crossing. The [measurements and limits](documentation/mission-light.md) include the exposure correction. Native rendering, entry and retrieval comparisons remain open. Preserve parallel director work.
+
 ## 2026-12-29 · M4 and M6 · Frame export with DawnCut
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Merged main 754f6e4 in the crew checkout. A new deep-focus test failed before the exposure fix. Reran TypeScript, film-focus, film-export, film-listener, launch-look, PATH_ONLY=1 arm-light and film-store. Both independent ZIP checks passed. See film44–46 in artifacts/verify including film45-stops.jpg, film45-join.jpg, film45-boarding.jpg, film45-film-export-verify.log and film46-verify.log. Keep 4330, 4331 and the earlier Dawn and Ground fallbacks. Profile switching and video still need checks. [Verification](documentation/director.md#dawncut-integration).

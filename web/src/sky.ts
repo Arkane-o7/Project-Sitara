@@ -69,8 +69,8 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
     const beta=vec3(.005802,.013558,.033100)
     const pR=mu.mul(mu).add(1).mul(.0596831)
     const pM=float(.0286479).div(pow(max(.04,float(1.64).sub(mu.mul(1.6))),1.5))
-    // First visible interval of a curved layer. Keep the observer inside
-    // the volume during a crossing and stop at intervening terrain.
+    // A limb ray can enter the layer twice. Clip both intervals to the
+    // observer and terrain. Keep the air contributions at each midpoint.
     const base=layer.sub(1),cap=layer.add(1)
     const outer=disc.add(radius.mul(2).add(cap).mul(cap))
     const inner=disc.add(radius.mul(2).add(base).mul(base))
@@ -80,6 +80,11 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
     const enter=select(below,baseRoot.sub(b),max(0,b.negate().sub(capRoot)))
     const leave=min(stop,select(crossesBase,b.negate().sub(baseRoot),capRoot.sub(b)))
     const cloudAt=enter.add(leave).mul(.5)
+    const farStart=baseRoot.sub(b)
+    const farStop=min(stop,capRoot.sub(b))
+    const second=crossesBase.and(ground.not()).and(farStop.greaterThan(farStart))
+    const farAt=farStart.add(farStop).mul(.5)
+    const farLight=vec3(0).toVar(),farThrough=vec3(1).toVar()
     const through=vec3(1).toVar(), light=vec3(0).toVar()
     const toCloud=vec3(1).toVar(), cloudLight=vec3(0).toVar()
     If(top.greaterThan(0).and(span.greaterThan(0)),()=>{
@@ -114,6 +119,9 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
         light.addAssign(contribution)
         cloudLight.addAssign(contribution.mul(fraction))
         toCloud.subAssign(scattered.mul(fraction))
+        const distantFraction=farAt.sub(mid).div(max(ds,.00001)).add(.5).clamp(0,1)
+        farLight.addAssign(contribution.mul(distantFraction))
+        farThrough.subAssign(scattered.mul(distantFraction))
         through.mulAssign(segment)
       })
     })
@@ -134,12 +142,11 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
       const shadowUV=geographic(shadePoint).add(drift)
       const cover=texture(air,shadowUV).level(level).g
       const shadow=cover.mul(smoothstep(-.03,.08,l)).toVar()
-      if(!low){
-        const st=shadowUV.mul(vec2(13,7)).fract()
-        const soft=log2(max(1,surface.mul(pixelAngle).mul(.66))).max(1)
-        const structure=texture(air,vec2(st.x,st.y.mul(2).sub(1).abs().oneMinus())).level(soft).b
-        shadow.assign(shadow.mul(structure.mul(.86).add(.68)).clamp(0,1))
-      }
+      const st=shadowUV.mul(vec2(13,7)).fract()
+      const soft=log2(max(1,surface.mul(pixelAngle).mul(.66))).max(1)
+      const structure=texture(air,vec2(st.x,st.y.mul(2).sub(1).abs().oneMinus())).level(soft).b
+      const opticalDepth=shadow.mul(structure.mul(1.55).add(.38)).mul(2.15)
+      shadow.assign(exp(opticalDepth.negate()).oneMinus())
       If(normal.y.greaterThan(.9996),()=>{
         // Local transverse Mercator grid. Blend the 120 km overview and
         // 20.48 km close-up independently before evaluating surface light.
@@ -225,12 +232,26 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
         result.addAssign(scattering.mul(opacity))
       })
     })
+    // On grazing rays the remote bank is viewed through the full
+    // low layer. Its coarse density is sufficient at this footprint.
+    If(second,()=>{
+      const n=normalize(eye.add(ray.mul(farAt)))
+      const uv=geographic(n).add(drift)
+      const l=dot(n,sun),day=smoothstep(-.065,.21,l)
+      const sheet=texture(air,uv).level(max(level,1)).g
+      const optical=sheet.mul(sqrt(sheet)).mul(min(farStop.sub(farStart),3.1))
+      const radiance=mix(vec3(.013,.029,.066),vec3(.38,.52,.75),day)
+        .add(vec3(1,.93,.82).mul(l.max(0))).mul(fill(l,.008))
+      const remote=farLight.add(farThrough.max(0).mul(radiance))
+      const weight=exp(optical.negate()).oneMinus().mul(smoothstep(0,2,inner.div(radius.mul(2))))
+      result.assign(mix(result,remote,weight))
+    })
     If(outer.greaterThan(0).and(leave.greaterThan(enter)),()=>{
       const step=leave.sub(enter).div(samples)
       const n=normalize(eye.add(ray.mul(cloudAt)))
       const l=dot(n,sun),daylight=smoothstep(-.096,.23,l)
       const incidence=abs(dot(n,ray)).max(.06)
-      const ambient=mix(vec3(.016,.032,.069),vec3(.25,.38,.63),daylight)
+      const ambient=mix(vec3(.016,.032,.069),vec3(.16,.26,.47),daylight)
       const beam=mix(vec3(1,.32,.12),vec3(1,.98,.94),daylight)
         .mul(smoothstep(-.065,.06,l)).mul(l.max(0).mul(1.3).add(.22))
       const fillLight=fill(l.add(sqrt(layer.mul(2).div(radius))),.008)
@@ -251,18 +272,31 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
           return texture(air,vec2(st.x,st.y.mul(2).sub(1).abs().oneMinus())).level(lod.add(bias).max(0)).b
         }
         const coarse=grain(13,7,0,.00024)
-        const fine=low?float(.345):grain(107,54,3.041,.0021)
-        const textureDensity=coarse.mul(.82).add(fine.mul(.55)).sub(.47)
-        const profile=smoothstep(.47,1,abs(altitude)).oneMinus()
-        const density=sheet.mul(sqrt(sheet)).mul(textureDensity.mul(1.31).add(.89).max(0)).mul(profile)
+        const fine=grain(107,54,3.041,.0021)
+        const crest=low?float(.36):grain(349,175,4.75,.0038)
+        const textureDensity=coarse.mul(.84).add(fine.mul(.67)).add(crest.mul(.32)).sub(.65).toVar()
+        const thickness=textureDensity.mul(.52).add(sheet.mul(.21)).add(.81).clamp(.34,1)
+        const profile=smoothstep(.4,1,abs(altitude).div(thickness)).oneMinus()
+        const density=sheet.mul(sqrt(sheet)).mul(textureDensity.mul(1.82).add(.98).max(0)).mul(profile).toVar()
         // Bound grazing path opacity, where a handful of samples cannot
         // resolve the full chord. Integrate front to back, including the
         // partial interval when the camera itself is in the cloud.
         const opacity=exp(density.mul(min(step,3.1/samples)).mul(-1.04)).oneMinus()
-        const sunward=altitude.oneMinus().mul(density).mul(.8)
-        const visibility=exp(sunward.negate())
-        const colour=ambient.mul(altitude.mul(.19).add(.79))
-          .add(beam.mul(visibility)).mul(textureDensity.mul(.68).add(.92))
+        // Look toward the Sun through this bank. Against a low Sun the
+        // bright and shaded edges move apart. Keep frequency and drift
+        // locked to the sampled coverage, even on a backwards seek.
+        const depth=thickness.sub(altitude).max(0).div(l.max(.12)).min(6)
+        const ahead=point.add(sun.mul(depth.mul(.58)))
+        const probe=geographic(normalize(ahead)).add(drift)
+        const offset=probe.mul(vec2(107,54)).add(vec2(.35,-.81)
+          .mul(altitude.add(l.mul(depth).mul(.58))).mul(.0021)).fract()
+        const bank=texture(air,vec2(offset.x,offset.y.mul(2).sub(1).abs().oneMinus()))
+          .level(lod.add(3.041).max(0)).b
+        const relief=fine.sub(bank).mul(.87).clamp(-.46,.49)
+        const occlusion=depth.mul(sheet).mul(bank.mul(.72).add(.36))
+        const visibility=exp(occlusion.mul(-.78)).mul(relief.add(1))
+        const colour=ambient.mul(altitude.mul(.22).add(.86))
+          .add(beam.mul(visibility.mul(1.06))).mul(textureDensity.mul(.46).add(.99))
         scatter.addAssign(colour.mul(opacity).mul(transmission))
         transmission.mulAssign(opacity.oneMinus())
       })

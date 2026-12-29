@@ -1,6 +1,7 @@
 import {contactLight} from './contact-light'
 import {armLight} from './arm-light'
 import {bounce} from './bounce'
+import {cloudSampler,discLight} from './earthshine'
 import * as T from 'three/webgpu'
 import {fog,positionView,renderGroup,uniform} from 'three/tsl'
 import {transferRig} from './transport'
@@ -35,6 +36,10 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   // A22: L2A TCI values encode reflectance up to 0.25, without sRGB decoding.
   detail.colorSpace=regional.colorSpace=T.NoColorSpace
   const sky=createSky(low,earth,detail,regional,night)
+  const coverage=cloudSampler(earth.air.image as HTMLImageElement)
+  let indirect=options.get('indirect')!=='0'
+  let reflected:ReturnType<typeof discLight>|null=null
+  const zenith=new T.Color(.029,.044,.068),nadir=new T.Color()
   const cameras=new Cameras(canvas)
   const {map,camera}=cameras
   const bloom=options.get('bloom')!=='0'
@@ -143,6 +148,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   function set(mode:CameraName){cameras.mode=mode;cameras.reset()}
   function draw(f:Snapshot,home:boolean,elapsed:number,inspect=false,directed=false) {
     const frame=new Frame(f)
+    reflected=null
     const global=home || cameras.mode==='map'
     // Three's V grows northward. Compensate eastward surface
     // displacement in longitude using the site latitude.
@@ -341,6 +347,19 @@ export async function openWorld(canvas:HTMLCanvasElement) {
         f.phase==='pad'?.095:.29,inside)
       ambient.intensity*=.88
     }
+    // Replace the pad's warm ground response as air thins. Use the
+    // vehicle's zenith, not the camera direction. A long lens at the
+    // pad and an orbital window remain in their own lighting regimes.
+    if(exterior&&!distantSite&&f.altitude>14000){
+      const a=T.MathUtils.smoothstep(f.altitude,14000,95000)
+      reflected=discLight(f,coverage,earth.drift.value.x,earth.drift.value.y)
+      const gain=indirect ? .82 : 0
+      nadir.setRGB(.021+gain*reflected.r,.029+gain*reflected.g,.046+gain*reflected.b)
+      ambient.position.lerp(subjectUp,a).normalize()
+      ambient.color.multiplyScalar(ambient.intensity).lerp(zenith,a)
+      ambient.groundColor.multiplyScalar(ambient.intensity).lerp(nadir,a)
+      ambient.intensity=1
+    }
     horizon.value.set(0x334767).lerp(new T.Color(0x9bc3e2),daylight)
     // Match the integrated sky across the near mesh. At 2.4 km the
     // A15 green-band extinction is ~0.043, i.e. (0.000087 * 2400)^2.
@@ -424,8 +443,8 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     wet:(n:number|null)=>model?.apron.set(n),
     fades:(a:boolean,b:boolean)=>model?.site.fades(a,b),
     setWorkLights:(v:boolean)=>model?.arm.power(v),
-    setIndirect:(v:boolean)=>model?.arm.set(v),
-    lighting:()=>({...model?.arm.report(),...model?.apron.report(),bloom:film,exposure,
+    setIndirect:(v:boolean)=>{indirect=v;model?.arm.set(v)},
+    lighting:()=>({...model?.arm.report(),...model?.apron.report(),bloom:film,exposure,reflected,
       fixtures:lamps.map(l=>[...l.position.toArray(),l.visible?l.intensity:0,l.distance,l.color.getHex()]),
       hemisphere:ambient.intensity,sky:near.environmentIntensity,flood:flood.intensity}),
     entryLight:()=>model?.effects.entry.report(),
