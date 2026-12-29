@@ -58,3 +58,18 @@ The live flight publishes the wind offset and centre height through cloudDeck. T
 The local training storm retains its separate bounded path. The new pass approximates self-shading and compresses very long grazing paths. It omits the second crossing near a tangent and does not shadow the near vehicle. Recheck shallow angles and transitions over denser historical coverage. The lab and desktop clients retain their prior layers.
 
 Use the [limb procedure](m1-limb.md#repeat) to produce reg-track and reg-survey with the new test clients. The unmodified west lens at tick 3919 now sees a lit booster. In the vehicle frame, the solar direction is approximately (0.227, −0.600, 0.767). From the west crown at x = −3.92 m the closest transverse approach of that ray to the central axis is about 3.7 m. The [pedestal rotation](m2-registration.md) changed the light relative to the vehicle. The original shadow limit is retained on an additional controlled draw with incident light rotated about the vehicle axis through the pedestal yaw. This is a lighting fixture available only in manual probe mode. The test checks the live shot, fixture and restored live shot at the same tick, camera and exposure. Screenshot 15 also includes a separate HUD-free capture, so the entire shoulder patch is checked even under the Systems button. Keep all three lighting captures out of release assets.
+
+## Repeat the vertical capture
+
+The following commands use the local Web-10b-Sky extraction, Chrome WebGPU High and a separate muted profile. Use fresh folder names. The stills run produces 15 frames. Inspect the edges, cut timing and nozzle views before encoding. The movie run requires ffmpeg with libx264, and ffprobe. The recording is for local review. Keep the attribution and independent simulation notice with any selections.
+
+```sh
+python3 tools/quiet.py --check
+python3 tools/storage.py --extra-gb 0.075 --destination artifacts
+cd web
+export BASE=http://127.0.0.1:4320
+ART=../artifacts/ascent-review node test/ascent-reel.mjs
+ART=../artifacts/ascent-film node test/ascent-reel.mjs --movie
+```
+
+The script checks each camera, resolution, tick, model and backend, then streams ungraded in-game frames directly to the encoder. It rechecks quiet hours during capture and leaves incomplete output marked partial. It writes no individual movie frames to disk. The five shots use the same launch, with cuts between ignition, coastal ascent, separation, transfer and orbital cruise. The 16 s video has 320 simulation ticks at 20 Hz, 900 × 1600 H.264 and no audio. Keep this offline stepping measurement separate from the live frame-rate checks.

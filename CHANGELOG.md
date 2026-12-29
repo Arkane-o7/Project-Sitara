@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a [repeatable vertical gameplay capture](documentation/visual-overhaul.md#repeat-the-vertical-capture) for local review.
+
 - 29 December 2026 · Web-10b-Sky combines the lighting work with coastal lights and cloud depth. [Play locally](README.md#play-the-browser-build).
 
 - Browser clouds now have depth on ascent. The same wind field moves the cloud layer and its ground shadow. [Checks and limits](documentation/visual-overhaul.md#crossing-the-cloud-deck)
