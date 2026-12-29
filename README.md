@@ -11,6 +11,10 @@ Choose **Play reel**. Watch for the delayed roar, booster release, a daylight vi
 
 From the main checkout on the development Mac, restart with `python3 .local/crew-loop/artifacts/verify/launch21-01/Sitara-Web-21-India/serve_web.py --film --no-open --port 4338`. For a separate extraction, run `python3 serve_web.py --film` in its directory. Add `--low` for WebGL 2. Keep the same port to reopen browser saves, or export a project file first.
 
+[**Night recovery preview**](http://127.0.0.1:4185/flight.html?film=boat&preroll=3) · [Low](http://127.0.0.1:4185/flight.html?film=boat&preroll=3&backend=gl&quality=low) · [Light and measurements](documentation/m2-boat-view.md#night-recovery)
+
+Start from the development checkout with `npm --prefix web run dev -- --port 4185`. From main use `npm --prefix .local/crew-loop/web run dev -- --port 4185` for that checkout. Press **Play**. The rehearsal work light follows the boat as the swimmer approaches the capsule. Press **H** for a clean view or **Space** to pause.
+
 [**Direct Web-20 Window**](http://127.0.0.1:4337/flight.html?film=window&reel=flight) · [Low](http://127.0.0.1:4337/flight.html?film=window&reel=flight&quality=low&backend=gl) · [Launch and checks](documentation/director.md#web-20-window)
 
 Choose **Play reel** for 23 seconds from ignition to the observation window. Tap or press **Esc** to pause. Use **Edit → Build a reel → Cue** to change a shot, or **Export reel → WebM only → Render movie** to save a take. From main restart with `python3 .local/crew-loop/artifacts/verify/launch20-04/Sitara-Web-20-Window/serve_web.py --film --no-open --port 4337`. From a new extraction run `python3 serve_web.py --film` in the launcher folder. Add `--low` for WebGL 2. Each port has separate browser saves.

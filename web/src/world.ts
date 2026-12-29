@@ -410,7 +410,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     model.apron.illuminate(effects.ducts,frame.ground,frame.rail)
     effects.entry.update(frame,camera)
     effects.fabric.update(frame,camera,canvas.height)
-    effects.water.update(frame,camera,shotAt?.subject==='boat')
+    effects.water.update(frame,camera,shotAt?.subject==='boat',model.rescue.search.beam)
     earth.sun.value.copy(localSun)
     sky.move(map,height,frame)
     const drawScene=()=>{
@@ -496,7 +496,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
   }
   return {renderer,backend,resize,outputSize,enter,draw,set,sound,microphone,cameras,position,connector,dayImage:earth.day.image as HTMLImageElement,
     transport:()=>model?.transport.report(),headlights:()=>model?.transport.lamps(),
-    fitting:()=>model?.fitting.report(camera),rescue:()=>model?.rescue.report(),hall:()=>model?.effects.bay.report(),
+    fitting:()=>model?.fitting.report(camera),rescue:()=>model?.rescue.report(),lightAtSea:()=>model?.rescue.search.report(),hall:()=>model?.effects.bay.report(),
     wet:(n:number|null)=>model?.apron.set(n),
     fades:(a:boolean,b:boolean)=>model?.site.fades(a,b),
     setWorkLights:(v:boolean)=>model?.arm.power(v),

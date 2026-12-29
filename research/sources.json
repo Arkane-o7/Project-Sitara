@@ -3177,6 +3177,60 @@
     "reviewed": "2026-12-29"
   },
   {
+    "id": "G154",
+    "publisher": "Hella marine",
+    "title": "Sea Hawk-XLR dimensional drawing, 980 740 series",
+    "url": "https://www.hellamarine.com/wp-content/uploads/2024/01/980_740-001_980_740-011_980_740-201_980_740-211_Sea_Hawk-XLR_Diagram_Web.pdf",
+    "supports": "170 × 58 × 55 mm enclosure, total height 68 mm with bracket. Foot 154 × 30 mm with 120 mm mounting centres.",
+    "limit": "External envelope only. Does not identify trial equipment or an articulated mount.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G155",
+    "publisher": "Hella marine",
+    "title": "Sea Hawk-XLR spread beam, intensity diagram",
+    "url": "https://www.hellamarine.com/wp-content/uploads/2024/01/980_740-001_980_740-011_Sea_Hawk-XLR_Spread_Beam_LUX_Cone_Web.pdf",
+    "supports": "80° full spread. On axis 190 lux at 3 m and 47 lux at 6 m. Half values at widths 5.03 and 10.10 m.",
+    "limit": "Only the horizontal width is identified. Treating the edge as an angular half-intensity is an estimate.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G156",
+    "publisher": "Hella marine",
+    "title": "Sea Hawk-XLR spread beam, light map",
+    "url": "https://www.hellamarine.com/wp-content/uploads/2024/01/980_740-001_980_740-011_Sea_Hawk-XLR_Spread_Beam_Light_Map_Web.pdf",
+    "supports": "A one-lux contour reaches about 40 m in the stated 2.5 m high, 10° example.",
+    "limit": "A reference for beam reach. The detector plane and detailed angular distribution are unknown.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G157",
+    "publisher": "Hella marine",
+    "title": "980 740 work lamp instructions, February 2022",
+    "url": "https://www.hellamarine.com/wp-content/uploads/2024/01/IS_980_740-xxx_Raven-Sea_Hawk_XLR_958_315-19_02-22.pdf",
+    "supports": "About 1,500 lumens, 5,000 K and 18 W at full output.",
+    "limit": "Comparison product only. No electrical load applied to the boat.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G158",
+    "publisher": "NASA",
+    "title": "Crew-5 splashdown, 11 March 2023, NHQ202303110015",
+    "url": "https://images.nasa.gov/details/NHQ202303110015",
+    "supports": "Spotlit hull, support craft, high visibility equipment, uneven specular streaks against dark water.",
+    "limit": "Separate mission, vehicle, equipment and agency. Qualitative exposure reference only.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G159",
+    "publisher": "Hella marine",
+    "title": "Sea Hawk-XLR floodlight views and installation photograph",
+    "url": "https://www.hellamarine.com/shop/floodlights/sea-hawk-floodlights/sea-hawk-xlr-led-floodlights/",
+    "supports": "Broad fluted front, two apparent rows, finned back, pivot screw and folded slotted bracket. Inverted and upright mounting examples.",
+    "limit": "Uncalibrated product images. Internal layout, lens profile and mounting on the rehearsal boat remain estimates.",
+    "reviewed": "2026-12-29"
+  },
+  {
     "id": "T23",
     "publisher": "W3C",
     "title": "CSS Color Module Level 4, sample colour conversion code",

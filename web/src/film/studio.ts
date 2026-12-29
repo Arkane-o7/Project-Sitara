@@ -644,7 +644,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
   resize()
   new ResizeObserver(resize).observe(shell)
   window.render_game_to_text=()=>JSON.stringify({
-    mode:'film',...(options.has('probe')?{actors:world.rescue(),cabin:world.cabin(),lightingCache:world.lightingCache()}:{}),audio:audio.report(),backend:world.backend,state:frame.state,events:frame.events,presented,
+    mode:'film',...(options.has('probe')?{actors:world.rescue(),lightAtSea:world.lightAtSea(),cabin:world.cabin(),lightingCache:world.lightingCache()}:{}),audio:audio.report(),backend:world.backend,state:frame.state,events:frame.events,presented,
     eye:world.cameras.camera.position.toArray(),optics:world.cameras.optics(),plume:world.plume(),
     film:{...edit.lens,keys:edit.track.keys,tick:project.tick,playing,seeking,draft:edit.draft,camera:edit.track.id,
       reel:project.reel,clip:rolling?.index,cuing:rolling?.cuing,focusPlane:distance,frame:project.frame,preview:edit.preview,cameras:project.cameras,cuts:project.cuts,speeds:project.speeds,seconds:clock.seconds(edit.tick),source:project.source}

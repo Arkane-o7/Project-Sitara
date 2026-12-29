@@ -6,6 +6,10 @@ Choose **Play reel**. Watch for the delayed roar, booster release, a daylight vi
 
 From the main checkout on the development Mac, restart with `python3 .local/crew-loop/artifacts/verify/launch21-01/Sitara-Web-21-India/serve_web.py --film --no-open --port 4338`. For a separate extraction, run `python3 serve_web.py --film` in its directory. Add `--low` for WebGL 2. Keep the same port to reopen browser saves, or export a project file first.
 
+[**Night recovery preview**](http://127.0.0.1:4185/flight.html?film=boat&preroll=3) · [Low](http://127.0.0.1:4185/flight.html?film=boat&preroll=3&backend=gl&quality=low) · [Light and measurements](documentation/m2-boat-view.md#night-recovery)
+
+Start from the development checkout with `npm --prefix web run dev -- --port 4185`. From main use `npm --prefix .local/crew-loop/web run dev -- --port 4185` for that checkout. Press **Play**. The rehearsal work light follows the boat as the swimmer approaches the capsule. Press **H** for a clean view or **Space** to pause.
+
 [**Play India**](http://127.0.0.1:4185/flight.html?film=india&reel=flight) · [Low](http://127.0.0.1:4185/flight.html?film=india&reel=flight&quality=low&backend=gl). From main use `npm --prefix .local/crew-loop/web run dev -- --port 4185`. Keep **Hide editor** checked and press **Play reel**. The 37-second cut places the crew’s observation between separate day and night views. Use **Scenes** to change either one.
 
 [**Direct Web-20 Window**](http://127.0.0.1:4337/flight.html?film=window&reel=flight) · [Low](http://127.0.0.1:4337/flight.html?film=window&reel=flight&quality=low&backend=gl) · [Launch and checks](documentation/director.md#web-20-window)
@@ -61,7 +65,7 @@ The crew worktree includes visual revisions through ca78956. The Web-10b baselin
 
 ## Now
 
-**Owner priority, 29 December 2026.** Continue [the launch film](ROADMAP.md#direct-a-launch-film) on feature/film-director in .local/crew-loop. Keep Dawn, Ground, the pose evidence and concurrent branches. The Web-12-Director extraction stays on 4331. Keep 4185 for development. The Web-21 extraction on 4338 produced the before views in artifacts/verify/sea02. The High still differed by one code value on three pixels after reverse seek. Compare the night swimmer at boat-alongside and recovery-buoy. Add a credible work light and a tracking camera. Recheck both renders, the water, close framing, reverse scrub and event identity. Then test higher cadence preview. Preserve concurrent arm work and integrate reviewed changes.
+**Owner priority, 29 December 2026.** Continue [the launch film](ROADMAP.md#direct-a-launch-film) on feature/film-director in .local/crew-loop. Keep Dawn, Ground, the pose evidence and concurrent branches. Use the retained Web-21 before views in sea02 and the developer preview on 4185. Add an editable shot that follows the swimmer from the real swimmer-away event to buoy attachment. Check close framing, recovery gear, gestures, listener and water contact on both tiers, then test presentation between pilot ticks. Counted 99.415 GB at sea15 including 47.840 GB Unreal. Free space 33.89 GB. Recheck before writing.
 
 Check `python3 tools/quiet.py` and `python3 ../../tools/quiet.py` in the .local/crew-loop checkout before automated work. Use `python3 tools/storage.py --include ~/Movies/Sitara` from the main checkout. Keep all testing muted and offscreen. Keep the playable main checkout and the pad branch independent until tests pass.
 
@@ -79,4 +83,4 @@ The [escape exterior](research/geometry.md) is rebuilt in both clients. Keep the
 
 Keep the [folded camera and joint sweeps](documentation/m2-arrays.md) in the geometry review. The paired wings are live. The shoulder wrap and CM crown need another calibrated view.
 
-The registered launcher and revised crew were verified on main at 7fdaf6e, with newer suit work through 4c7c3b5 and port 4173. Its older standalone Mac archive artifacts/package/local and reference-d925 predate that work. Keep artifacts/package/isolated and reference-9c for M1 and the other saved reference pilot directories. Radio pilots are in the main checkout build/r-native and build/r-wasm. See [verification](documentation/director.md#web-21-india). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+The registered launcher and revised crew were verified on main at 7fdaf6e, with newer suit work through 4c7c3b5 and port 4173. Its older standalone Mac archive artifacts/package/local and reference-d925 predate that work. Keep artifacts/package/isolated and reference-9c for M1 and the other saved reference pilot directories. Radio pilots are in the main checkout build/r-native and build/r-wasm. See [verification](documentation/m2-boat-view.md#night-recovery). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.

@@ -144,6 +144,8 @@ for stem in ['vehicle','vehicle-low','pad','pad-low','rig','recovery','recovery-
                                ('UpperL','sleeve'),('UpperR','sleeve'),('ForeL','glove'),('ForeR','glove')]:
                 assert ('REC.'+part+str(i),layer) in baked,(i,part,layer)
         check_anchor('REC.Boat.eye',(0.,0.,48.))
+        check_anchor('REC.Boat.lampPivot',(-213.,32.,188.5))
+        check_anchor('REC.Boat.beamOrigin',(-209.7,32.,188.5))
         assert set(bounds)>={'REC.Boat','REC.Diver','REC.Swimmer','REC.Ship','REC.Gate','REC.Bed'}
         check_anchor('REC.Ship.sill',(0.,0.,-165.))
         check_anchor('REC.Ship.winch0',(4770.64,0.,50.))

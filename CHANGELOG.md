@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The browser's night recovery now has an articulated work lamp that lights the swimmer, the capsule and wave crests after a boat sighting. [Review](documentation/m2-boat-view.md#night-recovery).
+
 - Web-21 India now opens the editable seven-shot film from the local launchers. Verified both rendering tiers and a synchronized 37-second 720p export. [Review](documentation/director.md#web-21-india).
 
 - Film a sharper peninsula, night coast and independent eclipse. Reduce light maps for Low with a bounded decoder and preserve dim sources. Direct a Film now opens the seven-shot edit. [Review](research/earth.md#flight-rendering-checks).

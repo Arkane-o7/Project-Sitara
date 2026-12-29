@@ -14,6 +14,7 @@ sys.path.insert(0,str(Path(__file__).parent))
 from assembly import export
 from geometry import Part
 from marine import shell,ellipse,cable,roundbox
+from boat_light import work_lamp
 from sea_crew import aboard,rescue_team
 from recovery_ship import ship_parts
 from transfer_crew import pressure_suits
@@ -79,7 +80,7 @@ def inflatable(p):
 
 
 def craft(detail):
-    p=Part("REC.Boat","Response craft",(0,0,0),["G11","G88","G96","G98","G100","G105","G106"],detail)
+    p=Part("REC.Boat","Response craft",(0,0,0),["G11","G88","G96","G98","G100","G105","G106","G154","G155","G156","G157","G159"],detail)
     p.socket("eye",(0,0,.48))
     p.socket("lookout",(.31,-.26,1.65))
     p.socket("drive",(0,-2.82,-.27))
@@ -144,6 +145,7 @@ def craft(detail):
         p.rod("green" if s==1 else "guard",(s*.61,-2.13,1.702),(s*.61,-2.13,1.758),.046,n=8)
     p.rod("steel",(-.237,-2.13,1.58),(.237,-2.13,1.58),.029,n=10)
     p.rod("black",(-.381,-2.13,1.58),(-.381,-2.13,2.183),.009,.003,n=6)
+    work_lamp(p)
     # Outboard, lower unit and rudder blade. No inferred power rating.
     p.layer="drive"
     roundbox(p,"gunmetal",(0,-2.703,.238),(.376,.422,.721))

@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M2 and M6 · Night recovery light
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Web-21 evidence synced at 4fe3742. REC.Boat 2 adds an estimated rotating lamp at the aft beam with the actual pilot sighting, coupled lighting on the ocean and matching native data sockets. sea02–15 passed both GLB and packet sizes, a 37-angle clearance sweep, 11 frame pairs, 188 distinct playback ticks per tier and five hardware angles per revision per tier. The daylight rescue test passed before the diffuser correction. Three High pixels varied by one level on reverse seek. Native lighting, rigid arms, close action, full day rerun and low-end checks remain open. film253 matched and shared 269 duplicate shots. [Verification](documentation/m2-boat-view.md#night-recovery).
+
 ## 2026-12-29 · M4 and M6 · Web-21 India verified
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Tag playable-m6-web-21-india verified on 4ab2072. Built and extracted Sitara-Web-21-India, verified 64 files and tested both tiers offline. launch21-03 presented all 740 ticks, launch21-04 decoded 888 frames and seven WAV files. Zero drops in the fresh player and engine onset within one sample. pair21 matched through recovery, exercise and abort. launch21-05 passed starts, ground, return, replay-live and escape. film251 and film252 retained matched archives and reduced staging. 34.62 GB free before sea reference checks. sea02 verified poses across 11 dark views. Three High pixels varied by one level on a reverse seek. Desktop, listening, low-end and long 4K checks remain open. [Verification](documentation/director.md#web-21-india).

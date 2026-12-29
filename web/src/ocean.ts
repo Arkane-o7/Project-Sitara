@@ -1,4 +1,6 @@
 import * as T from 'three/webgpu'
+import {waterLight} from './water-light'
+import type {WorkBeam} from './boat-light'
 import {impactFan} from './impact'
 import {Fn,If,abs,attribute,dot,exp,float,length,max,min,mix,normalize,pow,reflect,sin,
   smoothstep,step,texture,uniform,vec2,vec3} from 'three/tsl'
@@ -25,6 +27,7 @@ function lighting(field:T.Texture) {
   field.wrapS=field.wrapT=T.RepeatWrapping
   field.flipY=false
   const [eye,sun,first,last,breaker,hullAt,craft,boatAxis,sill,bay]=Array.from({length:10},()=>uniform(new T.Vector3()))
+  const lamp=waterLight()
   const floats=Array.from({length:6},()=>uniform(new T.Vector4()))
   const impact=uniform(new T.Vector3())
   const seaOffset=uniform(new T.Vector2())
@@ -170,16 +173,18 @@ function lighting(field:T.Texture) {
     const steep=length(slope.xy).add(waves.z.mul(.23)).add(chop.z.mul(.22))
     const caps=smoothstep(.158,.354,steep).mul(smoothstep(.1,.46,bubbles.add(holes.mul(.18))))
       .mul(smoothstep(.08,.47,strength)).mul(shelter.oneMinus()).mul(smoothstep(90,520,range).oneMinus())
-    surface.assign(mix(surface,white,max(froth,caps.mul(.56))))
+    const foam=max(froth,caps.mul(.56)).toVar()
+    surface.assign(mix(surface,white,foam))
+    lamp.shade(surface,cm,normal,v,facing,foam,boatShade,shelter)
     const horizonGlow=beam.mul(direct).mul(pow(dot(v.negate(),sun).max(0),9)).mul(.18)
     const mist=mix(horizon.add(horizonGlow),water.mul(1.8),smoothstep(.008,.215,v.z))
     return max(vec3(0),mix(surface,mist,exp(range.mul(-.000136)).oneMinus()))
   })()
-  return {material,floats,impact,seaOffset,inputs:[eye,sun,first,last,breaker,hullAt,craft,boatAxis,sill,bay]}
+  return {material,lamp,floats,impact,seaOffset,inputs:[eye,sun,first,last,breaker,hullAt,craft,boatAxis,sill,bay]}
 }
 
 export function ocean(lib:OceanLibrary,field:T.Texture,low:boolean) {
-  const {material,inputs,floats,impact,seaOffset}=lighting(field)
+  const {material,lamp,inputs,floats,impact,seaOffset}=lighting(field)
   const fan=impactFan(low)
   const point=new T.Vector3()
   const geo=new T.BufferGeometry()
@@ -191,7 +196,7 @@ export function ocean(lib:OceanLibrary,field:T.Texture,low:boolean) {
   const dynamic=(size:number)=>new T.BufferAttribute(new Float32Array(size*3),3).setUsage(T.DynamicDrawUsage)
   const axes=new T.Matrix4(),east=new T.Vector3(),north=new T.Vector3(),up=new T.Vector3()
   const report=()=>({visible:mesh.visible,origin,vertices,revision,spray:fan.mesh.count,shift:mesh.position.toArray(),craft:inputs[6].value.toArray()})
-  function update(frame:Frame,c:T.Camera,follow=false) {
+  function update(frame:Frame,c:T.Camera,follow=false,light?:WorkBeam) {
     const {s}=frame
     fan.update(frame,c)
     const {water,strike,swell,solved}=s.sea
@@ -227,6 +232,7 @@ export function ocean(lib:OceanLibrary,field:T.Texture,low:boolean) {
     north.set(params[p+3],params[p+5],-params[p+4])
     up.set(params[p+6],params[p+8],-params[p+7])
     mesh.quaternion.setFromRotationMatrix(axes.makeBasis(east,up,north.negate()))
+    lamp.update(light,east,north,up)
     mesh.position.set(params[p+24],params[p+26],-params[p+25])
     for(let i=0;i<inputs.length;i++)inputs[i].value.fromArray(params,p+9+3*i+(i>=5?3:0))
     // Measure from the rotating sea datum. A moving lens or a switch

@@ -42,6 +42,35 @@ try{
   await page.goto(url)
   await ready(shots.along)
   const original=await read()
+  if(process.env.TIMED){
+    await jump(shots.along-60)
+    // Exercise ordinary transport. Observe presented mission ticks, not
+    // display refreshes, and retain misses instead of filling any gaps.
+    await page.evaluate(end=>{
+      window.timing=[]
+      const watch=()=>{
+        const {film,presented}=JSON.parse(window.render_game_to_text())
+        if(film.playing&&presented!==window.timing.at(-1)?.tick){
+          window.timing.push({tick:presented,time:performance.now(),mount:film.mount})
+        }
+        if(+presented<end&&(!window.timing.length||film.playing))requestAnimationFrame(watch)
+      }
+      requestAnimationFrame(watch)
+    },shots.ring+42)
+    await el('Play').click()
+    await page.waitForFunction(end=>+window.timing?.at(-1)?.tick>=end,shots.ring+42,{timeout:42000})
+    await el('Play').click()
+    const rows=await page.evaluate(()=>window.timing)
+    const times=rows.slice(1).map((v,i)=>v.time-rows[i].time).sort((a,b)=>a-b)
+    const missing=+rows.at(-1).tick-rows[0].tick+1-rows.length
+    console.log(tier,rows.length,'presented',missing,'missed. Median, p95, peak ms',
+      ...[.5,.95,1].map(q=>times[Math.floor(q*(times.length-1))].toFixed(2)))
+    assert.ok(rows.every((r,i)=>!i||+r.tick>+rows[i-1].tick))
+    await writeFile(out+'/'+tier+'-timing.json',JSON.stringify(rows))
+    assert.deepEqual(errors,[])
+    await page.close()
+    continue
+  }
   await page.screenshot({path:out+'/'+tier+'-desk.jpg',quality:91})
   for(const [name,t] of Object.entries(shots)){
     if(name!=='along')await jump(t)

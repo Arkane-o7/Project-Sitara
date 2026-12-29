@@ -1,3 +1,4 @@
+import {boatLight} from './boat-light'
 import {finishAssembly} from './finishes'
 import * as T from 'three/webgpu'
 import {animateSuit} from './crew-life'
@@ -63,10 +64,11 @@ export async function recoveryAssets(low:boolean) {
       }
     })
   }
+  const search=boatLight(parts.get('REC.Boat')!,parts.get('REC.Swimmer')!,low)
   const update=(frame:Frame,seat:number,installed?:readonly BodyPose[])=>{
     const view=frame.s.recovery?.view
     for(const p of parts.values())p.visible=false
-    if(!view&&!installed)return
+    if(!view&&!installed){search.update(frame);return}
     // At handover the core supplies every joint in ECI. The static crew
     // attachment must give up ownership together, including on reverse seek.
     const seated=installed&&!view?.poses.some(a=>a.id==='REC.Suit1')?installed:undefined
@@ -86,6 +88,7 @@ export async function recoveryAssets(low:boolean) {
     }
     if(view)for(const actor of view.poses)place(actor,false)
     if(seated)for(const actor of seated)place(actor,true)
+    search.update(frame)
     const ship=parts.get('REC.Ship')!
     for(const [suit,lens] of lenses)if(suit.visible){
       if(seated)lens.cabin(suit,frame)
@@ -103,5 +106,5 @@ export async function recoveryAssets(low:boolean) {
     const centre=new T.Vector3(0,2,-4).applyQuaternion(deck.quaternion).add(deck.position)
     return 1-T.MathUtils.smoothstep(eye.distanceTo(centre),6,12)
   }
-  return {scene,update,report,shelter,parts}
+  return {scene,update,report,shelter,parts,search}
 }
