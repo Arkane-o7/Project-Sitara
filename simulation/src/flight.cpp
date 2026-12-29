@@ -104,6 +104,7 @@ void Flight::mark(const char* key,unsigned mask,double value) {
 void Flight::transition(Phase p,const char* key,unsigned mask,double value) {
     events.push_back({tick,key,mask,phase,p,value});
     phase=p;
+    if (!steerable()) pilot={};
 }
 void Flight::fail(const char* reason) {
     cause=reason;
@@ -281,22 +282,78 @@ double Flight::pitch(double t) const {
     return angle;
 }
 
+void AscentControl::setStick(int code) {
+    // Balanced base 201. Bias first so integer division is nonnegative.
+    const int n=code+full;
+    stick=Vec3{double(n%span-100),double(n/span%span-100),double(n/span/span-100)}/100.;
+}
+void AscentControl::integrate() {
+    constexpr double travel=3.*rad*dt;
+    if (mode==1) {
+        const auto approach=[travel](double now,double desired) {
+            const double delta=desired*6.*rad-now;
+            return now+std::clamp(delta,-travel,travel);
+        };
+        pitch=approach(pitch,-stick.x);
+        yaw=approach(yaw,stick.y);
+    } else if (mode==2) {
+        pitch=std::clamp(pitch-stick.x*travel,-90.*rad,180.*rad);
+        yaw=std::clamp(yaw+stick.y*travel,-85.*rad,85.*rad);
+    }
+}
+void Flight::takeover(unsigned mode) {
+    const auto aim=pilot.elevation(pitch(std::max(0.,met())));
+    pilot.pitch=mode==2?aim:0.;
+    if (mode!=2) pilot.yaw=0.;
+    pilot.mode=mode;
+    pilot.stick={};
+    mark("flight-control",0,mode);
+}
+StageAction Flight::readyStage() const {
+    if (phase!=Phase::Ascent || upperOn) return StageAction::None;
+    if (attached&boosters)
+        return solidOff && tick-launched>=ticks(data::booster_span+data::booster_delay)
+            ?StageAction::Boosters:StageAction::None;
+    if (attached&bit(LC)) return coreOff?StageAction::Core:StageAction::None;
+    return tick-detached[LC].released>=ticks(data::upper_delay)?StageAction::Upper:StageAction::None;
+}
+bool Flight::stage() {
+    switch (readyStage()) {
+    case StageAction::Boosters: release(boosters,"booster-release"); break;
+    case StageAction::Core: release(bit(LC),"core-release"); break;
+    case StageAction::Upper:
+        upperOn=true;
+        pilot.manualStages=false;
+        mark("upper-start",bit(CY));
+        break;
+    default: return false;
+    }
+    return true;
+}
+
 Vec3 Flight::guidance(double t) const {
     return guidance(t, primary.s);
 }
-Vec3 Flight::guidance(double t,State s) const {
-    const auto up=s.r.unit();
-    if (phase!=Phase::Ascent || cutoff>=0) return horizontal(s);
-    const auto site=launchFrame(seconds(launched));
+Vec3 Flight::launchTangent(double t,Vec3 up) const {
+    const auto site=launchFrame(launched<0?world():seconds(launched));
     // Small trim in the upper-stage steering programme. The command
     // rotates the target plane, leaving attitude response to the servo.
     const auto& knots=data::upper_knots;
     const double u=std::clamp((t-knots[0])/(knots[1]-knots[0]),0.,1.);
     const auto heading=data::heading+u*data::upper_yaw;
     const auto bearing=site.east*scalar::sin(heading)+site.north*scalar::cos(heading);
-    const auto along=site.up.cross(bearing).cross(up).unit();
-    const double a=pitch(t);
-    return up*scalar::sin(a)+along*scalar::cos(a);
+    return site.up.cross(bearing).cross(up).unit();
+}
+Vec3 Flight::guidance(double t,State s) const {
+    const auto up=s.r.unit();
+    if (phase!=Phase::Ascent || cutoff>=0) return horizontal(s);
+    const auto along=launchTangent(t,up);
+    const double a=pilot.elevation(pitch(t));
+    const auto aim=up*scalar::sin(a)+along*scalar::cos(a);
+    // Local cross-track steering remains effective at vertical pitch,
+    // where changing a conventional compass heading has no effect.
+    if (pilot.yaw==0.) return aim;
+    return aim*scalar::cos(pilot.yaw)+along.cross(up)*scalar::sin(pilot.yaw);
 }
 
 void Flight::advanceFree(double t,double stepSize) {
@@ -330,7 +387,9 @@ void Flight::advanceFree(double t,double stepSize) {
         const Vec3 desired=att.q.back(commanded);
         const Vec3 axis=Z.cross(desired);
         const Vec3 error=axis.unit()*scalar::atan2(axis.length(),desired.z);
-        const auto angular=capped(error*1.44-att.rate*2.16,limit);
+        auto demand=error*1.44-att.rate*2.16;
+        if (pilot.stick.z!=0.) demand.z+=2.16*pilot.stick.z*6.*rad;
+        const auto angular=capped(demand,limit);
         return product(m.inertia,angular);
     };
     Attitude next;
@@ -503,8 +562,7 @@ void Flight::evaluate(const Vec3& prior) {
             solidOff=true;
             mark("solid-cutoff",boosters,stores[HS1]);
         }
-        if ((attached&boosters) && solidOff && t>=ticks(data::booster_span+data::booster_delay))
-            release(boosters,"booster-release");
+        if (!pilot.manualStages && (attached&boosters) && solidOff) stage();
         if ((attached&bit(ES)) && r.height>=data::escape_ceiling)
             release(bit(ES),"escape-release");
         if (detached[HS1].released>=0 && tick-detached[HS1].released==ticks(data::ejection_span))
@@ -512,12 +570,8 @@ void Flight::evaluate(const Vec3& prior) {
         if (!coreOff && coreOn && t>=ticks(data::core_start+data::core_span)) {
             coreOff=true;
             mark("core-cutoff",bit(LC),stores[LC]);
-            release(bit(LC),"core-release");
         }
-        if (coreOff && !upperOn && t>=ticks(data::core_start+data::core_span+data::upper_delay)) {
-            upperOn=true;
-            mark("upper-start",bit(CY));
-        }
+        if (!pilot.manualStages && coreOff && !upperOn) stage();
         if (upperOn && cutoff<0) {
             if (options.earlyCutoff>=0 && met()>=options.earlyCutoff) {
                 cutoff=tick;
@@ -526,6 +580,7 @@ void Flight::evaluate(const Vec3& prior) {
             }
             if (e.energy>=transferEnergy) {
                 cutoff=tick;
+                pilot={};
                 mark("upper-cutoff",bit(CY),stores[CY]);
             } else if (stores[CY]<1e-8) return fail("upper-depleted");
         }
@@ -692,6 +747,7 @@ void Flight::step() {
     const auto time=met();
     const bool canopy=suspended();
     const bool orbital=!canopy && (phase==Phase::Orbit || returning());
+    if (pilot.mode) pilot.integrate();
     if (orbital) beginControl();
     if (canopy) rig.advance(primary,bodyMass(),tick,descentAir(),options.refinement);
     else for (unsigned i=0;i<options.refinement;i++) advanceFree(time+i*interval,interval);

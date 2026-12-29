@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M1, M3 and M4 · Fly HLVM3
+
+Latest owner direction puts hands-on rocket flight first and keeps photo and video modes in the game. Updated the brief and order while preserving Q01–Q41. Earlier sea34-main rebuilt the b6ff7f5 native and Wasm pilots and checked 45 prepared files. The unfinished equipment survey stays on feature/recovery-gear at e5a5a5f with an expected failing geometry check. film255 storage recovery is documented in [Storage](STORAGE.md#repeated-mission-checks).
+
+Q03, Q06, Q19, Q21, Q24, Q30, Q35 and Q40. **feat(flight): put the player at the controls of HLVM3**. [Reproduce and inspect](documentation/piloting.md). Run `npm --prefix .local/crew-loop/web run dev -- --port 4185` from main. Open /flight.html and select Fly HLVM3. fly02-red reproduced unsupported command 12. fly04 and fly06 rebuilt native and Wasm. `python3 tests/piloting.py --peer` (fly13-core) measured 250.61 m separation, 75° hold, manual stage release, a failed vertical flight and a successful branch. fly06-portable and fly20-before-after preserved the automatic path across both targets and 68 baseline samples. fly09–fly18 used browser fly, fly-live, title and flight tests. Corrected the small-screen controls and [dawn](research/earth.md#wide-dawn-view--29-december-2026). fly19 and fly21-earth checked 28 orbital frames. fly20 verified controls, inputs and kit. Remaining [issues](KNOWN_ISSUES.md) include integrated capture, physical devices, performance and native controls.
+
 ## 2026-12-29 · M4 and M6 · A continuous recovery turn and reversible camera
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. The camera landed at 40d65fc. sea27 rebuilt both pilots. The greatest single swimmer turn fell from 164.74° to 5.85° and the greatest vertical step from 192 to 25 mm across 652 transitions. Both pilot reports agreed and the prior save, events, flight state and other transforms matched. sea29 passed 10 checks per pilot. sea30-data checked 529 subframes. sea31–33 covered both renderers, touch emulation, undo, reload, the warning for crossing keys and all 16 scene jumps. [Verification](documentation/director.md#switch-sides-and-turn-back).

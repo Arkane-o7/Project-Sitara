@@ -147,6 +147,10 @@ export interface Snapshot extends Rigid {
   cause:string;epoch:number;world:number;met:number;countdown:number;paused:boolean;hold:boolean
   rate:number;requested:number;limit:number;boarded:boolean;checked:boolean;polled:boolean;arm:number;umbilical:number;plug:number
   role:number;crew:number;authority:number;cutoff:number|null;pitchFaultDeg:number
+  pilot?:{
+    guide:number;pitch:number;yaw:number;actualPitch:number;actualYaw:number;stick:V3
+    manualStages:boolean;staged:boolean;ready:'none'|'boosters'|'core'|'upper'
+  }
   prep?:Preparation
   field?:Survey
   access:{suited?:boolean;feet:V3;heading:number;direction:number;gate:number;zone:string
@@ -181,9 +185,9 @@ export type PhaseCard={id:number;name:string;prior:string;condition:string;next:
 export type Restart={run:number;branch:number;tick:string;phase:string;work?:string;before:string|null;record:string}
 export type Reply={couches?:BodyPose[];checkpoints?:Restart[];starts?:PhaseCard[];preparation?:{source:number;tick:number;target:number;ready:boolean};result:number;message:string;state:Snapshot;events:FlightEvent[];save?:string;forecast?:Forecast;forecastError?:string;replayEnd?:string}
 export const actions={
-  board:1,ready:2,count:3,hold:4,release:5,scrub:6,pause:7,resume:8,rate:9,cutoff:10,role:11,crew:13,walk:14,use:15,hatch:16,belt:17,poll:18,report:19,pitch:20,circuit:21,acknowledge:22,
+  board:1,ready:2,count:3,hold:4,release:5,scrub:6,pause:7,resume:8,rate:9,cutoff:10,role:11,authority:12,crew:13,walk:14,use:15,hatch:16,belt:17,poll:18,report:19,pitch:20,circuit:21,acknowledge:22,
   call:23,readback:24,cancelCall:25,pointing:26,trim:27,
-  return:29,bank:31,backup:33,inflate:36,window:37,aids:38,recover:41,helm:43,speed:44,well:46,exit:47,escape:48,works:49,field:50,crewReport:51,checkCabin:52,weatherReport:53,squall:54,track:55,flagPath:56,prepare:57,suitFault:58
+  return:29,bank:31,backup:33,inflate:36,window:37,aids:38,recover:41,helm:43,speed:44,well:46,exit:47,escape:48,works:49,field:50,crewReport:51,checkCabin:52,weatherReport:53,squall:54,track:55,flagPath:56,prepare:57,suitFault:58,stick:59,stage:60
 } as const
 export type Command=keyof typeof actions
 

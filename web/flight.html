@@ -18,9 +18,10 @@
    <h1>__PUBLIC_TITLE__</h1>
    <p class="intro">From Sriharikota to low Earth orbit.</p>
    <div class="actions">
-    <button id="resume" class="bright" hidden>Resume</button>
-    <button id="begin" class="bright">Begin mission <b aria-hidden="true">→</b></button>
-    <a class="plain" id="directFilm" href="?film=launch">Direct a film</a>
+    <button id="fly" class="bright" aria-keyshortcuts="F" title="Fly from five seconds to ignition · F">Fly HLVM3 <b aria-hidden="true">→</b></button>
+    <button id="resume" class="plain" hidden>Resume</button>
+    <button id="begin" class="plain" title="Start from the pad · Enter">Begin mission</button>
+    <a class="plain" id="directFilm" href="?film=launch">Photo &amp; video</a>
     <a class="plain" id="explore" href="/">Explore vehicle</a>
    </div>
   </section>
@@ -167,6 +168,41 @@
    <div id="fieldNote">Horizontal range · Model estimate</div>
   </aside>
   <section id="procedure">
+   <section id="piloting" aria-label="Pilot controls" hidden>
+    <div class="pilotModes">
+     <button id="authority" aria-keyshortcuts="R" title="Cycle assisted, direct and automatic flight · R"></button>
+     <button id="stageMode" aria-keyshortcuts="V" title="Toggle manual staging · V"></button>
+    </div>
+    <div id="aimPanel" hidden>
+     <div id="guidance">
+      <svg viewBox="-54 -54 108 108" focusable="false" aria-hidden="true">
+       <circle r="50" fill="#0a2034" stroke="#92bfd784"/>
+       <circle r="40" fill="none" stroke="#a9d9ea" stroke-dasharray="1 6.85"/>
+       <path stroke="#82aec754" d="M-46 0H46 M0-46V46 M-27-18H27 M-27 18H27"/>
+       <path d="M-32 -36l4 4m60-4 -4 4m4 68 -4-4m-60 4 4-4" stroke="#d2e9ff"/>
+       <circle r="7" fill="none" stroke="#64e2e1" stroke-width="1.7"/>
+       <path id="stickTarget" d="M0 -5 5 0 0 5 -5 0Z" stroke="#fff" stroke-width="1.8" fill="none"/>
+       <path id="flightNeedle" d="M-16 0H-5L0 5 5 0H16M0-3V-10" stroke="#ffb269" stroke-width="3" stroke-linejoin="round" fill="none"/>
+      </svg>
+      <div class="pilotNumbers">
+       <div><span>Pitch</span><b id="pilotPitch"></b></div>
+       <div><span>Guide</span><b id="pilotGuide"></b></div>
+       <div><span>Yaw</span><b id="pilotYaw"></b></div>
+       <div><span>Roll</span><b id="pilotRoll"></b></div>
+      </div>
+     </div>
+     <div id="stickKeys" role="group" aria-label="Hold to steer">
+      <button data-axis="q" aria-keyshortcuts="Q" aria-label="Roll left" title="Roll left · Q">↶ <kbd>Q</kbd></button>
+      <button data-axis="w" aria-keyshortcuts="W" aria-label="Pitch forward" title="Lower the nose · W">↑ <kbd>W</kbd></button>
+      <button data-axis="e" aria-keyshortcuts="E" aria-label="Roll right" title="Roll right · E">↷ <kbd>E</kbd></button>
+      <button data-axis="a" aria-keyshortcuts="A" aria-label="Yaw left" title="Yaw left · A">← <kbd>A</kbd></button>
+      <button data-axis="s" aria-keyshortcuts="S" aria-label="Pitch back" title="Raise the nose · S">↓ <kbd>S</kbd></button>
+      <button data-axis="d" aria-keyshortcuts="D" aria-label="Yaw right" title="Yaw right · D">→ <kbd>D</kbd></button>
+     </div>
+    </div>
+    <div id="pilotHint" role="status"></div>
+    <button id="stageNow" class="bright" aria-keyshortcuts="Enter" hidden></button>
+   </section>
    <span class="kicker" id="task" aria-live="polite" aria-atomic="true"></span>
    <div id="hint"></div>
    <button class="bright" id="primary"></button>

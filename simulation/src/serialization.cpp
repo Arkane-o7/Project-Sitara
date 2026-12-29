@@ -865,7 +865,25 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     j.put("polled",f.poll); j.put("arm",f.arm);
     j.put("umbilical",f.umbilical); j.put("plug",f.plug);
     j.put("role",state.role); j.put("crew",state.crew);
-    j.put("authority",state.authority);
+    j.put("authority",f.pilot.mode);
+    if (f.steerable()) {
+        const auto& p=f.pilot;
+        const double guide=f.pitch(std::max(0.,f.met()));
+        const auto stage=f.readyStage();
+        j.key("pilot");s+='{';
+        j.put("guide",guide/rad);j.put("pitch",p.elevation(guide)/rad);
+        j.put("yaw",p.yaw/rad);j.put("stick",p.stick);
+        const auto up=f.primary.s.r.unit();
+        const auto along=f.launchTangent(std::max(0.,f.met()),up);
+        const auto nose=f.primary.att.q.apply(Z);
+        const auto angle=scalar::atan2(nose.dot(up),nose.dot(along))/rad;
+        j.put("actualPitch",angle);
+        j.put("actualYaw",scalar::asin(std::clamp(nose.dot(along.cross(up)),-1.,1.))/rad);
+        j.put("manualStages",p.manualStages);j.put("staged",f.upperOn);
+        j.put("ready",stage==StageAction::Boosters?"boosters":stage==StageAction::Core?"core":
+              stage==StageAction::Upper?"upper":"none");
+        s+='}';
+    }
     if(f.escape.drill || f.escape.active() || f.canEscape()) {
         const auto& e=f.escape;
         j.key("escape");s+='{';

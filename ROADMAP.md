@@ -1,16 +1,25 @@
-# Roadmap · From a live flight to a finished film
+# Roadmap · Fly a mission and capture the journey
 
 This file defines the work. [Progress](PROGRESS.md) records what actually runs. The milestone numbers identify deliverables. The production order below governs scheduling. Keep a playable trunk. Carry a narrow working example through physics, controls, art and tests before scaling up a system.
 
 ## Browser visual work across milestones
 
-Follow the cinematic priorities below during the browser week. Protect the current playable build and finish validating in-flight changes before integrating them.
+Follow the gameplay priorities below during the browser week. Protect the current playable build and validate changes before integrating them.
 
 Follow the approved [visual overhaul and test sequence](documentation/visual-overhaul.md) alongside the browser delivery week. Keep unfinished targets on this roadmap across releases.
 
+## Fly a mission
+
+**Latest owner direction, 29 December 2026.** Start with a playable rocket. Keep every milestone and the full release matrix. This order takes precedence over the earlier production order.
+
+1. Make flying the natural first choice. Skip preparation or play it. Show the controls before liftoff, give the player the stick, and let them choose automatic or manual staging. Preserve authentic supervision and the existing crew and ground roles.
+2. Make cause and effect readable. Compare commanded and actual pointing. Show the path flown, forecast, remaining resources and orbital objective. Test corrections, a failed attempt, retry and successful orbit using normal commands. Preserve saves, rewind, alternative branches and deterministic replay.
+3. Give the player photo and video modes inside that flight. Frame, capture, pause or resume, and return to play with the same vehicle, time and authority. Keep the advanced shot tools below accessible as optional features.
+4. Extend hands-on play through the remaining phases alongside environment, sound, animation, native integration and performance work. Make the browser build easy to start on modest hardware. Test portable controls, physically credible outcomes and the release matrix.
+
 ## Direct a launch film
 
-**Work in this order from the current build.** Preserve existing M0–M8 work, milestone IDs and regression tests. M4 replay and M6 filmmaking start now alongside visible M3 work. Keep performance and accessibility checks running throughout.
+Keep this sequence for the optional photo, video and replay tools. Preserve existing M0–M8 work, milestone IDs and regression tests.
 
 1. **Finish the launch image.** Review the current crew poses, apron, tree line, ignition, plume and cooling wake. Match the Dawn reference cameras on both browser backends. Correct clipping, lighting and discontinuities on cuts.
 2. **Give the player one editable take.** Jump to countdown or ignition from the interface. Pause, choose a mount or fly freely, track a subject, set a lens, save two camera keys, scrub and reopen the take. Export a clean still. Preserve the original recording.

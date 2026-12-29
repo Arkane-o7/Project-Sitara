@@ -6,6 +6,8 @@ type Port={
   action:(key:PadAction,context:Context)=>void
   look:(dx:number,dy:number,zoom:number)=>void
   steer:(x:number,y:number)=>void
+  canFly:()=>boolean
+  fly:(x:number,y:number)=>void
   cancelWalk:()=>void
   notice:(message:string)=>void
 }
@@ -88,7 +90,10 @@ export function controller(port:Port){
     delete document.documentElement.dataset.padFocus
     focused=false
   }
+  let flying=false
   const stop=()=>{
+    if(flying)port.fly(0,0)
+    flying=false
     if(usingStick)port.steer(0,0)
     usingStick=false
   }
@@ -102,7 +107,7 @@ export function controller(port:Port){
     connecting=false
     // A directional pad can also activate a latched walk button. An
     // unplugged player must not keep moving with both sticks at rest.
-    usingStick=false
+    usingStick=flying=false
     port.cancelWalk()
     unfocus()
     if(!document.hidden)port.notice('Controller disconnected. Keyboard and touch are still available.')
@@ -166,7 +171,8 @@ export function controller(port:Port){
     const root=modal??document.getElementById(pages[context])!
     if(root!==activeRoot){activeRoot=root;focused=false}
     const owned=reader.owned
-    const sample=reader.read(pads,modal?.id??context,now,profile)
+    const fly=!modal&&context==='flight'&&port.canFly()
+    const sample=reader.read(pads,modal?.id??(fly?'piloting':context),now,profile)
     if(!owned&&reader.owned)connecting=true
     if(sample.state==='lost'){disconnect();last='lost';return}
     if(last!==sample.state){
@@ -185,6 +191,9 @@ export function controller(port:Port){
     if(!modal&&context==='walk'&&(x||y)){
       usingStick=true
       port.steer(x,y)
+    }else if(fly&&!focused&&(x||y)){
+      flying=true
+      port.fly(x,y)
     }else stop()
     if(!modal&&context!=='desk'&&(u||v||sample.zoom)){
       const dt=Math.max(0,Math.min(seconds,.05))

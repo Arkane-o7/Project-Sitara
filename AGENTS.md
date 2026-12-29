@@ -24,7 +24,7 @@ Follow [the 100 GB budget](STORAGE.md), including Unreal. Run `python3 tools/sto
 
 ## Work cycle
 
-- Build for filmmakers first. Start with the shot someone wants to make. Prioritize the visible scene, camera control, replay, export and sound. Preserve the real flight core, accessible controls and tested gameplay. Record low-impact engineering work as deferred when it competes with filming. Never mark a deferred item tested.
+- Build a spaceflight game first, following the owner's latest [flight priorities](ROADMAP.md#fly-a-mission). Give the player direct control, readable consequences, immersive visuals and sound. Keep photo and video modes accessible inside the flight. Preserve the real flight core, existing cameras, replay, export, accessible controls and tested gameplay. Record deferred work and never mark it tested.
 
 - Follow the approved [visual overhaul](documentation/visual-overhaul.md). Compare matched before and after views on WebGPU High and WebGL 2 Low, including close-up clipping checks and frame timings. Keep live instrument and simulation tests active.
 - Before building or revising real-world content, use the [reference guide](research/reference-guide.md). Actively seek the strongest accessible evidence across official data, real photographs and film, engineering documents, reusable 3D or CAD models, maps, terrain and satellite imagery. Compare independent sources, use them to correct the result and record the remaining uncertainty. Apply this to motion, sound and geography as well as geometry.

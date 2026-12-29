@@ -1,0 +1,86 @@
+/* A steering display anchored away from the centre of the flight camera. */
+#home .actions{flex-wrap:wrap;max-width:calc(100vw - 2 * var(--x) - 5vw);gap:8px}
+#home .actions .plain{padding-inline:12px}
+#home #resume{color:#87e1d4}
+#hud #procedure.flying{padding:12px 14px;width:254px;border:1px solid #b5e4ff45;
+ border-top:2px solid #ffaf66;background:linear-gradient(125deg,#071422ee,#03101ced);
+ border-radius:5px;right:var(--x);bottom:calc(var(--y) + 64px)}
+#hud .flying :is(#task,#hint){display:none}
+#hud .pilotModes{display:flex;gap:6px}
+#hud #piloting button:not(.bright){flex:1;padding-inline:4px;font-size:13px;white-space:nowrap}
+#hud #piloting #authority{color:#ffbd77;background:#5e32145c;border-color:#ed97435e}
+#hud #piloting #authority:hover{background:#5e3214}
+#hud #piloting #stageMode[aria-pressed=true]{color:#8eeee6;border-color:#83e2ca99}
+#guidance{display:grid;grid-template-columns:44% 1fr;gap:9px;align-items:center;margin:9px 0}
+#guidance svg{display:block;width:100%;overflow:visible}
+.pilotNumbers{display:grid;gap:4px}
+.pilotNumbers div{display:flex;justify-content:space-between;align-items:baseline;font:11px var(--mono);color:var(--ice)}
+.pilotNumbers b{font:550 13px var(--mono);color:white}
+#pilotPitch{color:var(--amber)}
+#pilotGuide{color:#73e5e9}
+#stickKeys{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;user-select:none;-webkit-user-select:none}
+#hud #piloting #stickKeys button{touch-action:none;-webkit-touch-callout:none;gap:7px;font-size:19px;line-height:1}
+#stickKeys kbd{color:var(--ice);font:13px var(--mono)}
+#hud #piloting #stickKeys button[aria-pressed=true]{background:var(--amber);color:#091624}
+#hud #stickKeys button[aria-pressed=true] kbd{color:inherit;font-weight:700}
+#pilotHint{font-size:13px;color:var(--ice);text-align:center}
+#pilotHint:not(:empty){padding-top:8px}
+#hud .flying :is(#primary,#returnOpen),#stageNow{width:100%;margin-top:8px;min-height:44px;font-size:14px}
+#hud #procedure:has(#piloting:not([hidden])):not(.flying) #task:not(:empty){margin-top:10px}
+#hud #procedure:has(#piloting:not([hidden])):not(.flying):has(#task:empty){background:none;padding:0;border:none}
+@media(max-width:900px){
+ #home .actions{max-width:calc(100vw - 2 * var(--x));font-size:14px;gap:5px}
+ #home .actions .plain{padding-inline:7px}
+ #hud #procedure.flying{width:213px;padding:9px}
+ .pilotNumbers b{font-size:12px}
+}
+@media(max-width:600px) and (orientation:portrait){
+ #home .actions{display:grid;grid-template-columns:1fr 1fr;gap:3px 5px;max-width:355px}
+ #home .actions:has(#resume:not([hidden])){grid-template-columns:repeat(6,1fr)}
+ #home .actions:has(#resume:not([hidden]))>*{grid-column:span 2;font-size:13px}
+ #home .actions:has(#resume:not([hidden])) :is(#fly,#resume){grid-column:span 3;font-size:14px}
+ #home .actions #fly{padding:0 10px;gap:10px;min-height:46px}
+ #home .actions .plain{padding-inline:4px}
+ #hud:has(.flying) #instruments{top:calc(var(--y) + 56px);padding:6px 10px}
+ #hud:has(.flying) #instruments #channels{display:flex;gap:4px 9px;flex-wrap:nowrap;justify-content:space-between}
+ #hud:has(.flying) #instruments #channels dt{font-size:9px;white-space:normal}
+ #hud:has(.flying) #instruments #channels dd{font-size:12px;white-space:nowrap}
+ #hud:has(.flying) #instruments #channels dd span{font-size:9px}
+ #hud:has(.flying) #cue{bottom:51px;max-width:40%;white-space:normal;text-align:left;line-height:1.1}
+ #hud:has(.flying) > #caption{bottom:calc(var(--y) + 48px);max-width:54vw;right:10px;left:auto;
+  transform:none;text-align:right;line-height:1.12;font-size:11px;padding:3px 6px}
+ #hud #procedure.flying{bottom:calc(var(--y) + 84px);left:8px;right:8px;width:auto;padding:6px 8px;max-height:42dvh}
+ #piloting.active{display:grid;grid-template-columns:.82fr 1.18fr;gap:4px 7px;align-items:center}
+ #hud #piloting.active .pilotModes{flex-direction:column;gap:4px;grid-row:2}
+ #aimPanel{display:contents}
+ #guidance{grid-row:1;grid-column:1/-1;display:block;margin:0}
+ #guidance svg{display:none}
+ .pilotNumbers{display:flex;justify-content:space-between;gap:4px}
+ .pilotNumbers div{display:grid;justify-items:center;gap:1px}
+ .pilotNumbers :is(span,b){font-size:11px}
+ #stickKeys{grid-column:2;grid-row:2}
+ #hud #piloting #stickKeys button{gap:4px}
+ #pilotHint,#stageNow{grid-column:1/-1}
+ #hud .flying :is(#primary,#returnOpen){width:49%;font-size:12px;margin-top:4px;padding-inline:2px}
+ #pilotHint:not(:empty){padding:0;font-size:12px}
+ #pilotHint:empty,#piloting:has(#stageNow:not([hidden])) #pilotHint{display:none}
+ #hud #procedure.flying #stageNow{margin-top:0}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #home .actions #fly{min-height:44px}
+ #hud #procedure.flying{padding:5px;width:218px;max-height:calc(100dvh - 140px);bottom:67px}
+ #hud #procedure.flying:has(#stageNow:not([hidden])) #pilotHint,#hud #procedure.flying:has(#primary:not([hidden])) #pilotHint{display:none}
+ #hud .flying :is(#primary,#returnOpen){margin-top:3px;padding-inline:1px;width:49%;font-size:11px}
+ #hud .flying #stageNow{margin-top:3px}
+ #hud:has(.flying) #cue{top:-33px;font-size:11px}
+ #hud:has(.flying) #instruments{top:44%}
+ #guidance{display:block;margin:3px 0}
+ #guidance svg{display:none}
+ .pilotNumbers{display:grid;grid-template-columns:1fr 1fr;gap:3px 9px}
+ .pilotNumbers b{font-size:11px}
+ #pilotHint{font-size:11px}
+}
+
+@media(max-width:600px) and (max-height:650px) and (orientation:portrait){
+ #hud #procedure.flying:has(#primary:not([hidden])) #pilotHint{display:none}
+}

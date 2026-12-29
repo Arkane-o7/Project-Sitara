@@ -61,6 +61,10 @@ Design against an initial **four-core, 8 GB Windows PC with an engine-compatible
 - Listen to near, far, cabin, vacuum, radio and score-free captures. Test both languages, subtitles, interruption, seek, device mute, loud events and speech clarity. Verify the expected acoustic delay against the simulated path. Play back exported video to check sync.
 - Exercise each visible action. Hide unfinished interactions in a playable build and list them as unfinished. No decorative active controls, fake telemetry, baked flight movies, uncredited assets or visible placeholders passed off as complete.
 
+## Flight control acceptance
+
+From a new profile enter the cockpit or external chase view and fly without opening an editor. Check active authority, stick response, neutral release, analog input, pause, focus loss, disconnection, disabled actions and accessible alternatives. Inspect the full framing across both graphics paths and compact controls. Compare actual states after opposite inputs, straight automatic flight, a staging decision and an unsuccessful attempt. Replay and branch to a successful outcome. Open photo and video modes on that flight and resume play with the same mission state, including any player deviation. Recheck input on target hardware.
+
 ## Film acceptance
 
 - From a fresh profile reach ignition without a checklist, career unlock, developer command or mandatory scene. Use the accessible player controls to save two keyed cameras, make a cut, change focus, undo an edit, reopen the project and scrub through staging twice. Verify unchanged flight hashes, event order and original saves.

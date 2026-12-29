@@ -1,4 +1,5 @@
 import './flight.css'
+import {piloting,quickFlight} from './piloting'
 import {decodeKey,guardHold,hint as keyHint,instruction,keyProfile} from './keyboard'
 import {installKeyHints,keyboardPanel} from './keyboard-panel'
 import {controller,type Context} from './controller'
@@ -164,6 +165,11 @@ async function start(){
   addEventListener('resize',measureGround)
   const starts=phases(pilot,(card,cinema)=>void queue(()=>begin(null,false,card,cinema)))
   const act=(name:Command,value=0)=>queue(()=>replay.active?Promise.resolve():pilot.act(name,value))
+  const helm=piloting(pilot,act,()=>!onTitle&&!beginning&&!inspecting&&!drawer.open&&!desk.visible()&&
+    !replay.active&&!replay.pending&&world.cameras.mode!=='map'&&!document.querySelector('dialog[open]'))
+  async function centreStick(){
+    if(!replay.active&&pilot.state.pilot?.stick.some(x=>x!==0))await pilot.act('stick',0)
+  }
   const departure=preparation(()=>pilot.state,act,()=>canvas.focus(),()=>setCamera('walk'))
   const homeward=returnConsole(pilot,queue,log,review,audio.toggle,async():Promise<void>=>desk.fromRecovery())
   const systems=cabinSystems(pilot,act)
@@ -349,6 +355,8 @@ async function start(){
     if(!rate.value)rate.value=String(f.requested)
     text('#rateNote',fraction>.35&&!f.paused?'Clock catching up':
       f.requested>f.rate&&!f.paused && f.limit>0?'Limited to '+f.rate+'× · '+(yard?'ground':f.phase):'')
+    const controls=helm.sync(f,!replay.active&&!turning&&!desk.visible()&&!inspecting)
+    $('#procedure').classList.toggle('flying',controls&&!!f.authority)
     if(yard||f.prep){
       command=undefined
       hidden($('#procedure'),true)
@@ -365,7 +373,7 @@ async function start(){
       const dl=instruments(f,turning,detached)
       if(current!==dl){$('#channels').innerHTML=dl;current=dl}
       const [title,hint,button,key]=field?surveyCard(field):station>=0?firstCard(station):walkingNow?route(f):task(f)
-      hidden($('#procedure'),!title||turning)
+      hidden($('#procedure'),!title&&!controls||turning)
       text('#task',title)
       text('#hint',station>=0||field?hint:instruction(f.phase,hint))
       text('#primary',button?keyHint(button):'')
@@ -456,7 +464,7 @@ async function start(){
     presented=pilot.state
     frameEvents=pilot.events
   }
-  async function begin(record?:string|null,exercise=false,card?:PhaseCard,cinema=false){
+  async function begin(record?:string|null,exercise=false,card?:PhaseCard,cinema=false,fly=false){
     if(beginning)return
     beginning=true
     void audio.enable()
@@ -477,7 +485,9 @@ async function start(){
           await pilot.act('cutoff',680)
         }
       }
-      const arm=!card&&!record&&!exercise&&options.get('arm')==='1'
+      if(record)await centreStick()
+      if(fly)await quickFlight(pilot)
+      const arm=!fly&&!card&&!record&&!exercise&&options.get('arm')==='1'
       if(arm)await armStart(pilot)
       $('#notice').hidden=true
       step=0;world.cameras.workView=0;lens.selectedIndex=0
@@ -487,7 +497,7 @@ async function start(){
       desk.leave()
       hud.hidden=!display
       beginning=false
-      setCamera(cinema?'cinematic':pilot.state.field?'walk':card||pilot.state.yard?.live?'chase':pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && pilot.state.phase==='pad' && (arm||options.has('walk')||!!record&&pilot.state.role===1&&foot.away())?'walk':'director')
+      setCamera(fly||record&&pilot.state.authority?'chase':cinema?'cinematic':pilot.state.field?'walk':card||pilot.state.yard?.live?'chase':pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && pilot.state.phase==='pad' && (arm||options.has('walk')||!!record&&pilot.state.role===1&&foot.away())?'walk':'director')
       refresh()
       draw()
       if(desk.visible())desk.focus()
@@ -638,6 +648,7 @@ async function start(){
     option('Restart…',()=>{
       open('Start again?')
       paragraph('Unsaved changes will be lost. The saved flight stays on this device.')
+      option('Fly from T−5',()=>{close();queue(()=>begin(null,false,undefined,false,true))},true)
       option('Restart rehearsal',()=>{close();queue(()=>begin())},true)
       option('Cancel',close)
     })
@@ -692,6 +703,7 @@ async function start(){
   let previousShot:{name:Choice,yaw:number,tilt:number,zoom:number,hud:boolean,workView?:number}|undefined
   function review(){
     if(replay.pending)return
+    helm.stop()
     if(drawer.open)close()
     if(inspecting)leaveStudy()
     foot.stop()
@@ -721,6 +733,7 @@ async function start(){
     paragraph('The original flight stays on this device. A new branch starts from '+time(pilot.state.met)+' and keeps all earlier decisions.')
     const branch=(cut:boolean)=>queue(async()=>{
       await replay.branch(secureParent,cut)
+      await centreStick()
       close()
       previousShot=undefined
       setCamera('director')
@@ -814,6 +827,8 @@ async function start(){
     }))
   }
 
+  const flyRocket=()=>queue(()=>begin(null,false,undefined,false,true))
+  $('#fly').onclick=flyRocket
   $('#begin').onclick=()=>queue(()=>begin())
   // Touch users can return from a clean shot without a hardware keyboard.
   canvas.addEventListener('click',()=>{
@@ -852,7 +867,7 @@ async function start(){
   })
   const pause=()=>{
     if(replay.active){if(!inspecting)replay.toggle();return}
-    foot.stop();act(pilot.state.paused?'resume':'pause')
+    helm.stop();foot.stop();act(pilot.state.paused?'resume':'pause')
   }
   $('#pause').onclick=pause
   function leaveStudy(){
@@ -1000,6 +1015,8 @@ async function start(){
       else if(key==='back')menu()
       return
     }
+    if(mode!=='map'&&f.pilot&&key==='secondary'){helm.cycle();return}
+    if(mode!=='map'&&f.pilot?.manualStages&&key==='primary'&&f.pilot.ready!=='none'){helm.trigger();return}
     if(key==='alternate'&&!$('#suitUp').hidden)departure.key('a')
     else if(f.field&&key==='back')returnCrew()
     else if(f.field&&key==='secondary')fieldVisit(nextPoint(f.field))
@@ -1027,7 +1044,9 @@ async function start(){
       desk.visible()?'desk':pilot.state.yard?.live?'ground':world.cameras.mode==='walk'?'walk':'flight',
     action:padAction,
     steer:foot.steer,
-    cancelWalk:foot.stop,
+    cancelWalk:()=>{foot.stop();helm.stop()},
+    fly:(x,y)=>helm.pad(x,y),
+    canFly:helm.steering,
     notice:message=>{
       if(drawer.open&&drawer.dataset.panel==='controller')text('#padStatus',message)
       else if(!drawer.open)notice(message,'event')
@@ -1064,6 +1083,7 @@ async function start(){
     }
     if(drawer.open)return
     if(onTitle){
+      if(!e.repeat&&key==='f'){e.preventDefault();void flyRocket();return}
       if(!e.repeat&&key==='j'){e.preventDefault();queue(library);return}
       if(!e.repeat&&['a','p'].includes(key)){
         e.preventDefault();queue(()=>starts.show(false,key==='a'));return
@@ -1122,6 +1142,7 @@ async function start(){
     if(key==='i'){e.preventDefault();inspect();return}
     if(key==='escape'){e.preventDefault();confirmFault=false;menu();return}
     if(e.target instanceof HTMLButtonElement&&(key==='enter'||key===' '))return
+    if(!replay.active&&helm.key(e,key)){e.preventDefault();return}
     if(!replay.active&&departure.key(key)){e.preventDefault();return}
     if(pilot.state.prep&&![' ','l','u','1','2','3','c'].includes(key))return
     if(pilot.state.yard?.live){
@@ -1205,6 +1226,7 @@ async function start(){
   const shots=new Map([['orbit',1],['entry',2],['night',3],['tow',4],['descent',5],['splashdown',6],['recovery',7]])
   const requested=shots.get(options.get('shot')??'')
   if(requested)await starts.show(false,false,requested)
+  else if(options.get('fly')==='1')await flyRocket()
   function animate(now:number) {
     const seconds=Math.max(0,(now-previous)*.001)
     previous=now

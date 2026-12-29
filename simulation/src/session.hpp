@@ -41,7 +41,7 @@ struct Live {
     Preparation preparation;
     Field field;
     Control control;
-    std::uint32_t random{}, role{SI_PILOT}, crew{1}, authority{};
+    std::uint32_t random{}, role{SI_PILOT}, crew{1};
     double requested{1};
     bool paused{};
     std::vector<Command> pending;

@@ -20,7 +20,7 @@ export function installKeyHints(){
     }
   }
   for(const node of document.querySelectorAll<HTMLElement>(
-    '#desk kbd,#job option,#camera option,#walk,#changeSeat,#guideOpen,#systemsAck,#studyHelp,#returnKeys,#guideKeys')){
+    '#desk kbd,#stickKeys kbd,#job option,#camera option,#walk,#changeSeat,#guideOpen,#systemsAck,#studyHelp,#returnKeys,#guideKeys')){
     const original=node.textContent??''
     if(!/\b[A-Z]\b/.test(original))continue
     updates.push(()=>{

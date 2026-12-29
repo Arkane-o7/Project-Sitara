@@ -64,11 +64,15 @@ Append a dated decision here when new evidence or explicit direction changes a m
 
 The owner set a maximum of seven days and prioritized the browser while retaining the other platforms. This changes the delivery order from desktop first. Verify the extracted browser build first, including WebGPU, WebGL 2, recovery, abort and restore. Keep native checks and the full release criteria active. See [delivery week](documentation/browser-week.md).
 
-### 29 December 2026 · Filmmaking is the primary purpose
+### 29 December 2026 · Earlier filmmaking emphasis
 
-The owner wants to create cinematic footage of Indian spaceflight. This revision governs the original table and milestone order.
+This earlier order applied until the subsequent gameplay instruction below.
 
 - **Promoted** Q02, Q10–15, Q17, Q24, Q33, Q35 and Q38. Pull the M6 filmmaker tools and M4 replay work forward. Test a complete edit and export before expanding engineering coverage.
 - **Revised** Q06. Physical credibility remains essential where it affects visible motion, event timing, sound, instruments or decisions. Exhaustive simulation of invisible subsystems is no longer a goal. Document approximations, compare visible effects against evidence and preserve numerical and replay tests.
 - **Retained** Q01, Q04–05, Q16, Q19–23, Q25–26, Q28–30 and Q36 as optional player experiences. Filming is immediately accessible. Defer added procedural depth, rare failure variants and engineering analysis that do not affect the footage or meaningful gameplay. Keep existing features and tests. Optional for a player does not mean verified or removed from the roadmap.
 - **Unchanged** browser delivery week, native platforms, rights, storage, evidence, accessibility, Git and release safeguards. Other decisions stand. Apply the new [film acceptance tests](QUALITY_STANDARDS.md#film-acceptance) alongside the existing checks.
+
+### 29 December 2026 · Latest owner direction
+
+Make SITARA a spaceflight game with direct rocket control and an integrated photo and video mode. Give Q19, Q21 and Q30 immediate priority alongside visual quality, physical motion and performance. Offer automatic and assisted handling as choices. Preserve the camera, replay and export capabilities as optional in-game tools. The [flight-first order](ROADMAP.md#fly-a-mission) supersedes the earlier filmmaking emphasis. Preserve all 41 decisions, platform targets and evidence requirements.

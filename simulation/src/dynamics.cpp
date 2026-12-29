@@ -54,6 +54,7 @@ void Dynamics::step(const Flight& f) {
         // bias and premature cutoff must never be copied into the plan.
         reference=std::make_shared<Flight>(f);
         reference->events.clear();
+        reference->pilot={}; // A player may have armed direct flight on the pad.
         reference->options.pitchBias=data::pitch_trim;
         reference->options.earlyCutoff=-1;
     } else if (reference) {

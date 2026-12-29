@@ -2673,6 +2673,15 @@
     "reviewed": "2026-12-28"
   },
   {
+    "id": "F48",
+    "publisher": "ISRO",
+    "title": "Space India, September 2013 to December 2014, S200 control, p. 34",
+    "url": "https://www.isro.gov.in/media_isro/pdf/ResourcesPdf/SpaceIndia/Space%20India%20Sep%202013-Dec%202014.pdf#page=34",
+    "supports": "The S200 uses a flexible nozzle and electrohydraulic actuators for thrust vectoring in pitch and yaw.",
+    "limit": "Development baseline. No human control interface or HLVM3 vehicle slew rate inferred. Nozzle travel and vehicle attitude are different angles.",
+    "reviewed": "2026-12-29"
+  },
+  {
     "id": "P52",
     "publisher": "USGS",
     "title": "Map Projections Used by the USGS, Bulletin 1532, p. 184",

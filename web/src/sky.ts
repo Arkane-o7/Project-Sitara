@@ -217,7 +217,13 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
         const strength=density.mul(grain.mul(.91).add(fine.mul(.86)).add(.054))
         const scattered=vec3(1,.68,.44).mul(diffuse.mul(diffuse)).mul(.039)
         const local=tint.mul(strength).add(scattered)
-        emission.assign(mix(emission,local,smoothstep(3,12,surface)))
+        // On a full disc the fine A06 pyramid averages many dark samples
+        // into isolated towns. Keep detail from that pyramid and the
+        // brighter footprint of the coarser A06 exposure at great range.
+        // They are two views of the same data, so never add them.
+        const disc=smoothstep(2600,7800,height)
+        const wide=mix(local,max(local,emission),disc)
+        emission.assign(mix(emission,wide,smoothstep(3,12,surface)))
       })
       const hue=mix(vec3(1,.38,.105),vec3(1,.99,.94),daylight)
       const incident=hue.mul(max(0,l).mul(2.6).add(daylight.mul(.23))).mul(shadow.mul(.67).oneMinus())

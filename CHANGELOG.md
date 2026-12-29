@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fly HLVM3 from T−5 with assisted or direct steering, manual staging, a live guidance display, map and resumable pilot commands. Improved the compact chase view and [dawn city lights](documentation/piloting.md#adjacent-checks). The original pad and rehearsal remain available.
+
 - Smoothed the first contact and turn back to the boat in the shared display poses. Reverse the whole swimmer camera with one undoable action. [Review](documentation/director.md#switch-sides-and-turn-back).
 
 - Added a swimmer camera, reversible tracking position and nominal recovery insert. The phone transport now fits a seven-digit flight tick. [Review](documentation/director.md#alongside-the-swimmer).

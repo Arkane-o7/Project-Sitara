@@ -476,7 +476,10 @@ export class Cameras {
       if(f.releaseTick===null) c.position.y=Math.max(c.position.y,pad.y+1.55)
       if(this.mode==='chase'||this.mode==='director')clearWell(frame,c.position)
       c.lookAt(aim)
-      if(c.aspect<1.2&&!recoveryShot(f)){
+      const fly=this.mode==='chase'&&f.pilot&&f.authority&&!this.receiverAspect&&!this.composition&&!this.review
+      const narrow=fly&&innerWidth<=600&&innerHeight>innerWidth
+      const side=fly&&innerHeight<=500&&innerWidth>=innerHeight
+      if((c.aspect<1.2||side)&&!recoveryShot(f)){
         // The stack turns broadside in ascent. Fit its projected lateral
         // extent at the actual attitude, including the near end of the box.
         // Dolly instead of changing the lens. Retain intentional user zoom.
@@ -485,10 +488,21 @@ export class Cameras {
         const back=new T.Vector3(0,0,1).applyQuaternion(c.quaternion)
         const right=new T.Vector3(1,0,0).applyQuaternion(c.quaternion)
         const intoBody=frame.ship.clone().invert()
-        const slope=.86*c.aspect*Math.tan(c.fov*Math.PI/360)
+        // The touch controls reserve a fixed part of the view across stage
+        // prompts. Fit the actual rotated stack in the remaining rectangle.
+        const tangent=Math.tan(c.fov*Math.PI/360)
+        const slope=(side?Math.max(.28,1-410/innerWidth):.86)*c.aspect*tangent
         const edge=(sign:number)=>back.clone().addScaledVector(right,sign/slope).applyQuaternion(intoBody)
         const support=(a:T.Vector3)=>Math.abs(a.x)*extent.x+Math.abs(a.y)*extent.y+Math.abs(a.z)*extent.z
-        const distance=this.zoom*Math.max(support(edge(1)),support(edge(-1)))
+        let distance=this.zoom*Math.max(support(edge(1)),support(edge(-1)))
+        if(narrow||side){
+          const top=narrow?158:72,bottom=narrow?322:98
+          const height=Math.max(.185,1-(top+bottom)/innerHeight)*tangent
+          const vertical=new T.Vector3(0,1,0).applyQuaternion(c.quaternion)
+          const limit=(sign:number)=>support(back.clone().addScaledVector(vertical,sign/height).applyQuaternion(intoBody))
+          distance=Math.max(distance,this.zoom*Math.max(limit(1),limit(-1)))
+          c.setViewOffset(innerWidth,innerHeight,side?45:0,(bottom-top)/2,innerWidth,innerHeight)
+        }
         if(distance>c.position.distanceTo(aim))c.position.copy(aim).addScaledVector(back,distance)
       }
     }

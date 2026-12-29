@@ -14,7 +14,7 @@ Extract the whole ZIP. On Mac open **Start Sitara.command**. On Windows the corr
 
 ## Work in priority order
 
-The owner revised the priority on 29 December. Keep the dates, daily playable fallback and clean extraction checks. Use the [launch film sequence](../ROADMAP.md#direct-a-launch-film) to choose feature work. Finish the current visual comparisons, then prioritize the player-operated two-key take, save and reopen, precise scrub and clean still. Follow with multi-camera editing and offline export. Document any unfinished tools at freeze. Existing developer captures remain comparison evidence.
+The latest 29 December direction puts [piloting the rocket](../ROADMAP.md#fly-a-mission) first. Test hands-on steering, staging and integrated photo and video modes in the same flight. Preserve existing editing and export tools. Keep the dates, daily playable fallback, graphics comparisons and clean extraction checks. Document any unfinished features at freeze.
 
 | Target | Acceptance |
 | --- | --- |

@@ -2,9 +2,9 @@
 
 ## The first minute
 
-Give filmmakers immediate access to a mission moment or a saved take. Keep the existing title sequence skippable. Offer a direct route to the camera, timeline and clean output. Keep the hands-on journey available beside it.
+Put flying first. Make the launch vehicle readable at a glance against the horizon. Keep the first steering inputs and the effect of changing course clear. Leave the centre of the view open for flight. Keep the title sequence skippable, the longer mission available and photo and video controls close at hand.
 
-Open on a slowly turning Earth with the Indian subcontinent emerging into morning. The terminator runs across the land at an angle. Clouds cast shadows long enough to give the atmosphere depth. Let the player's eye find the coast before showing the title. Put **SITARA** in the dark part of the frame. Keep **Begin mission** and **Explore** within immediate reach. A returning player gets **Resume**. A slow device can start with the lowest globe level. Do not block play behind a logo reel.
+Open on a slowly turning Earth with the Indian subcontinent emerging into morning. The terminator runs across the land at an angle. Clouds cast shadows long enough to give the atmosphere depth. Let the player's eye find the coast before showing the title. Put **SITARA** in the dark part of the frame. Lead with **Fly HLVM3** and keep **Begin mission** and **Explore** within immediate reach. A returning player gets **Resume**. A slow device can start with the lowest globe level. Do not block play behind a logo reel.
 
 On the ground, compose from a human eye line. Let a lit stairwell, a pair of workers and a railing establish scale before revealing the vehicle. The ocean horizon is far behind wet concrete. At the tower, the player's hand, a short gap and the capsule hatch should be the most important objects in view. In orbit, make a nearly silent look through that same window the reward for ascent.
 

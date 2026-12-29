@@ -1,12 +1,12 @@
 # SITARA · Project vision
 
-**Make a film of an Indian space mission, from a floodlit launch tower to a quiet cabin window above Earth.**
+**Fly an Indian space mission, from a floodlit launch tower to a quiet cabin window above Earth.**
 
-Sitara is a working title for an independent cinematic spaceflight simulator and virtual filmmaking platform. Its first mission is a **fictional crewed rehearsal** of Gaganyaan using the programme objectives in [ISRO's overview](https://www.isro.gov.in/ISRO_EN/Gaganyaan.html). The player flies with three crew members in total, aims for roughly 400 km, spends about three days on mission and returns to Indian waters. Dates, crew identities, precise configuration and flight events belong to a versioned scenario. Never present this as a recording of a flown mission or as flight training.
+Sitara is a working title for an independent single-player spaceflight game with integrated photo and video modes. Its first mission is a **fictional crewed rehearsal** of Gaganyaan using the programme objectives in [ISRO’s overview](https://www.isro.gov.in/ISRO_EN/Gaganyaan.html). The player flies with three crew members in total, aims for roughly 400 km, spends about three days on mission and returns to Indian waters. Dates, crew identities, precise configuration and flight events belong to a versioned scenario. Never present this as a recording of a flown mission or as flight training.
 
 ## The experience
 
-The filmmaker chooses a moment, a viewpoint and a lens. They can watch the flight unfold, pause on a gesture, move the camera, save a take, cut between angles and export clean footage. A laptop can preview a modest scene and take longer to render the same composition at full quality. The first creative success is a shot worth keeping.
+Take the controls at Sriharikota. Feel the rocket respond as the boosters lift the stack. Tip toward the horizon, hold a heading, shed spent stages and check whether the new trajectory clears Earth. Choose assistance or fly directly. Pause for a photo or film a sequence from the flight, then return to the controls. Keep a modest preview and full-quality offline rendering available.
 
 Offer direct access to completed mission moments alongside the interactive journey. Let people change lighting, cloud cover, weather, launch conditions and camera placement. Keep cosmetic treatments reversible and use a separate simulation branch for changes that affect flight. Hands-on checklists, progression and role training never gate filming.
 

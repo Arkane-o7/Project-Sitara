@@ -31,7 +31,9 @@ enum si_actor { SI_PILOT=1, SI_DIRECTOR, SI_ENGINEER, SI_OBSERVER, SI_INSTRUCTOR
 enum si_target { SI_CAPSULE=1, SI_UPPER, SI_RANGE, SI_CLOCK, SI_SERVICE, SI_VESSEL };
 enum si_action {
     SI_BOARD=1, SI_READY, SI_COUNT, SI_HOLD, SI_RELEASE, SI_SCRUB,
-    SI_PAUSE, SI_RESUME, SI_RATE, SI_CUTOFF, SI_ROLE, SI_AUTHORITY, SI_CREW,
+    SI_PAUSE, SI_RESUME, SI_RATE, SI_CUTOFF, SI_ROLE,
+    SI_AUTHORITY, // Pilot ascent control. 0 guidance, 1 assisted trim, 2 direct pitch and yaw.
+    SI_CREW,
     SI_WALK, SI_USE, SI_HATCH, SI_RESTRAIN, SI_POLL, SI_VEHICLE_REPORT,
     SI_PITCH_FAULT, // Instructor only, preflight test bias added to trim in degrees
     SI_CIRCUIT, // Signed single Device bit. Positive closes, negative opens.
@@ -76,7 +78,11 @@ enum si_action {
     // 3 leak check, 4 fan, 5 travel / exit / enter deck, 6 delegate,
     // 7 take back, 8 vent, 9 skip, 10 ask to stop, 11 continue.
     SI_PREPARE,
-    SI_SUIT_FAULT // Instructor, 1..3 loose ring before a check.
+    SI_SUIT_FAULT, // Instructor, 1..3 loose ring before a check.
+    // Signed percent on each axis [-100,100]. Forward pitch + 201 * right yaw
+    // + 40401 * positive roll. One command updates all three. Zero releases.
+    SI_STICK,
+    SI_STAGE // 0 automatic, 1 manual, 2 execute the currently ready transition.
 };
 enum si_result {
     SI_OK=0, SI_INVALID, SI_PAST, SI_SEQUENCE, SI_FULL, SI_INTERLOCK, SI_FORBIDDEN,

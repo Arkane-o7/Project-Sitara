@@ -1,9 +1,19 @@
 # SITARA
-### A cinematic spaceflight simulator for filming Indian space exploration
+### Fly an Indian spacecraft from launch through recovery
 
-Direct a fictional Gaganyaan rehearsal from the launch pad at Sriharikota to orbit and back. Switch cameras, hide the instruments and revisit the flight in replay. The [filmmaking roadmap](ROADMAP.md#direct-a-launch-film) covers the shot editor and offline export. **Sitara** is a working title. The desktop and browser labels use `ProjectName` from [DefaultGame.ini](desktop/Config/DefaultGame.ini). The early flight rehearsal runs in Unreal on Mac and locally in a browser using the same C++ flight model.
+Pilot a fictional Gaganyaan rehearsal from Sriharikota. Choose assistance, steer the rocket, shed spent stages and see whether your trajectory clears Earth. Explore the vehicle, take a crew seat or run a control desk. Review a recording and fly a different branch. [SITARA](PROJECT_VISION.md) is a working title. Both the local browser and desktop clients use the C++ flight model. New controls arrive in the browser first.
 
 ## Play the browser build
+
+[**Fly HLVM3**](http://127.0.0.1:4185/flight.html) · [Low graphics](http://127.0.0.1:4185/flight.html?backend=gl&quality=low) · [Skip to T−5](http://127.0.0.1:4185/flight.html?fly=1) · [Controls and verification](documentation/piloting.md)
+
+On the development Mac, run `npm --prefix .local/crew-loop/web run dev -- --port 4185` from the main checkout. Open the link above and select **Fly HLVM3** or press **F**. Choose **Begin mission** to play from the pad. Browser addresses have separate local saves.
+
+- **W / S** pitch forward or back. **A / D** steer left or right. **Q / E** roll. In assisted flight, release to return toward guidance. **R** cycles direct, automatic and assisted control. These are game controls for a fictional sandbox.
+- **V** toggles manual stages. **Enter** executes a ready stage. Try releasing the two boosters after burnout, then return to automatic staging. **4** opens the orbit map. **Space** pauses. **F5** saves. **F8** opens review.
+- **C** changes cameras. **X** switches to the crew. **U** hides or restores the display. The optional **Photo & video** title link opens the separate editor. Capturing a shot directly from the current live flight is in progress.
+
+## Optional camera and replay builds
 
 [**Direct Web-21 India**](http://127.0.0.1:4338/flight.html?film=india&reel=flight) · [Low](http://127.0.0.1:4338/flight.html?film=india&reel=flight&quality=low&backend=gl) · [Build and checks](documentation/director.md#web-21-india)
 

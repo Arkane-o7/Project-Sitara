@@ -113,10 +113,24 @@ struct Splash {
     bool active() const {return touch>=0 && site.chart.kind==SurfaceKind::Ocean;}
     bool finished(unsigned i) const {return full[i]>=0;}
 };
+// Sandbox ascent controls in the local launch plane. Attitude targets are
+// radians, never nozzle angles. Roll is a requested body rate.
+struct AscentControl {
+    unsigned mode{};
+    bool manualStages{};
+    Vec3 stick{};
+    double pitch{},yaw{}; // Trim in assisted, absolute local target in direct.
+    static constexpr int span=201, full=(span*span*span-1)/2;
+    void setStick(int code);
+    void integrate();
+    double elevation(double guide) const { return mode==2?pitch:guide+pitch; }
+};
+enum class StageAction { None, Boosters, Core, Upper };
 struct Flight {
     Settings options;
     Habitat habitat;
     AttitudeControl steering;
+    AscentControl pilot;
     ReturnState home;
     ReturnWindow schedule;
     EntryState entry;
@@ -228,8 +242,13 @@ struct Flight {
     Readings read() const;
     double jetFlow(unsigned part) const;
     MotorSample jettison() const;
+    Vec3 launchTangent(double t,Vec3 up) const;
     Vec3 guidance(double t) const;
     double pitch(double t) const;
+    bool steerable() const { return phase==Phase::Count || (phase==Phase::Ascent && cutoff<0); }
+    void takeover(unsigned mode);
+    StageAction readyStage() const;
+    bool stage();
 private:
     Vec3 guidance(double t,State s) const;
     Engine engine(double met,double pressure) const;

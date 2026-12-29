@@ -15,7 +15,7 @@ Load the [scenario brief](missions/gaganyaan/reference.json) and resolve referen
 | Assembly and rollout | Inspect modules, observe integration, complete readiness tasks, follow transporter and connections | Required parts present, readiness records and launch site reached |
 | Preparation and boarding | Supervise simulated fueling and services, suit up, travel, ride lift, access cabin, check in | Assigned crew aboard and restrained, cabin and ground conditions acknowledged |
 | Countdown | Review polls, correct an issue, hold or release, watch the access arm clear | Valid readiness and countdown state. One release event when physically permitted |
-| Ascent | Monitor loads and remaining resources, select cameras, intervene within authority | Calculated motion, propellant use and vehicle events trigger transitions |
+| Ascent | Steer, manage stage separation, monitor loads and propellant, check the orbit and choose assistance | Calculated motion, propellant use and vehicle events trigger transitions |
 | Staging and insertion | Track detached bodies and monitor orbital module deployment | Correct attachment tree and osculating elements computed from state |
 | Circularization | Monitor service module work and residual resources | Actual coast qualifies against the scenario orbit test |
 | Orbit | Unstrap, move between stations, inspect systems, monitor consumables, observe Earth, plan manoeuvres and follow communications passes | Objectives and recorded decisions allow a return or contingency |
@@ -69,6 +69,8 @@ Maintain a monotonic world clock, countdown clock and mission elapsed time. Esta
 ## 4 · Players, procedures and control
 
 **Authority.** Authentic delegates the nominal launch to a scenario controller with crew supervision. Assisted maps requests to bounded controls and checklist prompts. Direct sandbox allows player action within the modelled capability of the selected system. Reject unavailable actions with a visible reason. A role switch or recording camera must not accidentally seize flight control.
+
+**Hands-on ascent.** Allow flight control from the title or after a normal count. Route pitch, yaw and roll through the physical core. Keep staging separate from steering. Show enabled inputs and safe stage opportunities. Preserve the instrumented automatic trajectory as a reference for an unmodified launch. Make a deviation, a missed orbit, recovery and retry legible. A camera change cannot restore nominal motion. See [pilot handling](documentation/piloting.md).
 
 **Crew.** Give the player three selectable, original crew members. Track seat, local pose, activity, suit, restraint and task. Unselected crew use simple deterministic procedures. Queue requests until they can transfer safely. In microgravity use inertia, handholds, push-off, damping at contact and collision limits. Restrained players retain camera movement. Provide a reduced-motion route with snap views and assisted movement.
 

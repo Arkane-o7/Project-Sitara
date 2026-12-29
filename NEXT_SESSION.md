@@ -1,4 +1,12 @@
-# Handoff · Browser filmmaking and mission rehearsal
+# Handoff · Fly HLVM3
+
+**Latest direction, 29 December 2026.** Build a game with integrated photo and video modes. Prioritize [piloting](ROADMAP.md#fly-a-mission) over separate editor work. Work in .local/crew-loop on feature/flight-controls. The earlier recovery equipment study including its expected failing test is preserved on feature/recovery-gear at e5a5a5f. Do not merge that test until the equipment fits. Keep Dawn and the other playable extractions available.
+
+[Play](http://127.0.0.1:4185/flight.html) · [Low](http://127.0.0.1:4185/flight.html?backend=gl&quality=low) · [Flight review](documentation/piloting.md). Restart from main with `npm --prefix .local/crew-loop/web run dev -- --port 4185`. Select Fly HLVM3, use W/S, A/D and Q/E at ignition, R for direct and V for manual stages. Inspect the live trajectory with 4.
+
+**Next action.** Add an in-flight photo and video control. Test a clean PNG at a chosen instant and recorded video with game audio on the current flight, including a pause, a turn, save, review and return to the controls. Keep the advanced editor reachable. Recheck both backends and the small layouts. Build and verify a separate local browser package. Keep extending the gameplay, low settings and native controls. The latest count was 98.76 GB including Unreal and Movies with 33.13 GB free. Forecast every heavy write from the main checkout and keep the quiet checks below.
+
+## Earlier optional camera checkpoints
 
 [**Direct Web-21 India**](http://127.0.0.1:4338/flight.html?film=india&reel=flight) · [Low](http://127.0.0.1:4338/flight.html?film=india&reel=flight&quality=low&backend=gl) · [Build and checks](documentation/director.md#web-21-india)
 
@@ -67,9 +75,7 @@ Run `python3 tools/desktop.py --packaged --archive artifacts/package/mission-4c7
 
 The crew worktree includes visual revisions through ca78956. The Web-10b baseline on 4198 used the new matched-view test. Mapped materials passed in artifacts/mapped. Hatch and live room passed in artifacts/contact-final and artifacts/contact. P camera and visor comparisons passed in artifacts/timed and artifacts/crew-final. Web-10b-Light passed optical, recovery-live and crew-finish from the launcher on 4319. Use the [README](README.md) command in the main checkout. Use 4319 as the reference for work on the 6 km cloud layer, including a view through it. Compare the live flight with the optical and atmosphere checks. The preview now includes A06 regional lighting and a new required night.bin. Follow the fresh browser preparation route after merging. Cloud crossing, storm, limb, survey, native track and short pacing passed on 4318. Web-10b-Sky passed from the fresh ZIP extraction on 4320. Package inputs in .local/surface-light/build/web-data are verified. The earlier Sky checkpoint in main had all 41 verified inputs, rebuilt pilots and a matching web/dist. These generated folders need refreshing after the crew integration. Its previous local generated files are under build/backup-before-sky-d16a5a8. Check storage before changing either set. See Q07 for return, escape and capture evidence. Web-11b passed the combined fitting, road, stairs, coastal light and cloud tests from the extraction on 4202. Keep the original 4201 Web-11 fallback and local ZIPs. Use the sky-crossing, survey and track routes for future changes. Retain the lift, fitting, shuttle and coastalLights hooks. Keep live screens clear. Preserve the crew checkout and its current edits.
 
-## Now
-
-**Owner priority, 29 December 2026.** Continue [the launch film](ROADMAP.md#direct-a-launch-film) on feature/film-director in .local/crew-loop. Keep Dawn, Ground, the pose evidence and concurrent branches. The Web-12-Director extraction stays on 4331. Keep 4185 for development. Refresh main’s native and Wasm pilots, then use the sea11-export recovery models and sea28 / sea31 images for a second comparison. Correct mask, harness, limbs, collar and surface interaction. Verify both tiers and the shared runtime, offline export, then preview interpolation. 99.141 GB including Unreal and local movies. 33.09 GB free. Inspect prior closed automated soundtrack proofs for exact duplicates. Preserve concurrent arm work and integrate reviewed changes.
+## Runtime and evidence notes
 
 Check `python3 tools/quiet.py` and `python3 ../../tools/quiet.py` in the .local/crew-loop checkout before automated work. Use `python3 tools/storage.py --include ~/Movies/Sitara` from the main checkout. Keep all testing muted and offscreen. Keep the playable main checkout and the pad branch independent until tests pass.
 

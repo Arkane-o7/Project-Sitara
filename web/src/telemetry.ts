@@ -58,6 +58,8 @@ export function label(e:Pick<FlightEvent,'kind'|'value'>){
     return stations[Math.log2(e.value)]+' · '+(e.kind==='station-go'?'GO':'NO GO')
   if(e.kind==='crew-received')return 'Aboard ship · '+['','Left seat','Centre seat','Right seat'][e.value]
   if(e.kind==='crew-recovered')return 'Crew recovered'
+  if(e.kind==='flight-control')return ['Autopilot','Assisted steering','Direct steering'][e.value]
+  if(e.kind==='manual-stages')return e.value?'Manual stages':'Automatic stages'
   if(e.kind==='role-changed')return ['','Crew','Flight director','Vehicle engineer','Observer','Instructor','Communications','Recovery team','Crew systems','Weather','Dynamics'][e.value]
   const s=labels[e.kind]??e.kind.replaceAll('-',' ')
   return e.kind.startsWith('belt-')||e.kind.startsWith('suit-')||e.kind==='crew-changed'?s+' · '+e.value:s

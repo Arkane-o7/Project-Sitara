@@ -147,6 +147,7 @@ double Live::limit() const {
     if (f.phase==Phase::Pad || f.held) return 10;
     if (f.phase==Phase::Count) return t< -10 ? 10 : 1;
     if (f.phase==Phase::Ascent) {
+        if (f.pilot.stick.length()>0. || (f.pilot.manualStages && f.readyStage()!=StageAction::None)) return 1;
         if (t<=15 || std::abs(t-data::core_start)<3 || std::abs(t-data::booster_span)<5 ||
             std::abs(t-(data::core_start+data::core_span))<7 ||
             (f.cutoff>=0 && seconds(f.tick-f.cutoff)<8)) return 1;
@@ -204,6 +205,7 @@ int Live::apply(const Command& c) {
     if (c.action==SI_PAUSE || c.action==SI_RESUME) {
         if (paused==(c.action==SI_PAUSE)) return SI_INTERLOCK;
         paused=!paused;
+        if (paused) f.pilot.stick={};
         f.mark(paused ? "paused":"resumed");
         return SI_OK;
     }
@@ -224,6 +226,10 @@ int Live::apply(const Command& c) {
         if (paused || c.value==role) return SI_INTERLOCK;
         access.heading=-1;
         field.leave();
+        if (f.pilot.mode || f.pilot.manualStages) {
+            f.pilot={};
+            f.mark("flight-delegated");
+        }
         role=static_cast<unsigned>(c.value);
         f.mark("role-changed",0,role);
         return SI_OK;
@@ -368,6 +374,30 @@ int Live::apply(const Command& c) {
         return SI_OK;
     }
     if (c.actor==SI_OBSERVER || c.actor==SI_INSTRUCTOR || c.actor!=role) return SI_FORBIDDEN;
+    if (c.action==SI_AUTHORITY || c.action==SI_STICK || c.action==SI_STAGE) {
+        if (role!=SI_PILOT || c.target!=SI_CAPSULE) return SI_FORBIDDEN;
+        if (std::trunc(c.value)!=c.value) return SI_INVALID;
+        auto& p=f.pilot;
+        if (c.action==SI_STICK) {
+            if (std::abs(c.value)>AscentControl::full) return SI_INVALID;
+            if (!p.mode || !f.steerable() || f.grounded()) return SI_INTERLOCK;
+            p.setStick(static_cast<int>(c.value));
+            return SI_OK;
+        }
+        if (c.value<0. || c.value>2.) return SI_INVALID;
+        if (!f.steerable()) return SI_INTERLOCK;
+        if (c.action==SI_AUTHORITY) {
+            if (p.mode==c.value) return SI_INTERLOCK;
+            f.takeover(static_cast<unsigned>(c.value));
+        } else {
+            if (f.upperOn) return SI_INTERLOCK;
+            if (c.value==2) return p.manualStages && f.stage()?SI_OK:SI_INTERLOCK;
+            if (p.manualStages==(c.value==1)) return SI_INTERLOCK;
+            p.manualStages=c.value==1;
+            f.mark("manual-stages",0,c.value);
+        }
+        return SI_OK;
+    }
     if (c.action==SI_CREW_REPORT) {
         if (role!=SI_CREW_SYSTEMS || c.target!=SI_RANGE) return SI_FORBIDDEN;
         if (c.value!=0 && c.value!=1) return SI_INVALID;
@@ -621,7 +651,7 @@ int si_session::send(Command c) {
     const auto old=state.flight.phase;
     if (!c.sequence || (!log.empty() && c.sequence<=log.back().sequence)) return SI_SEQUENCE;
     if (c.issued!=state.flight.tick || c.at>maxTick || !std::isfinite(c.value) ||
-        c.action<SI_BOARD || c.action>SI_SUIT_FAULT || c.action==SI_AUTHORITY ||
+        c.action<SI_BOARD || c.action>SI_STAGE ||
         c.target<SI_CAPSULE || c.target>SI_VESSEL || c.actor<SI_PILOT || c.actor>SI_DYNAMICS)
         return SI_INVALID;
     if (c.at<c.issued) return SI_PAST;
@@ -655,7 +685,7 @@ int si_session::send(Command c) {
     log.push_back(c);
     // High-frequency locomotion and analogue input use the periodic
     // clock, with an immediate checkpoint on coming to rest.
-    if((c.action!=SI_WALK && c.action!=SI_HELM && c.action!=SI_BOAT_SPEED) || c.value==0)
+    if((c.action!=SI_WALK && c.action!=SI_HELM && c.action!=SI_BOAT_SPEED && c.action!=SI_STICK) || c.value==0)
         continueHere=true;
     return SI_OK;
 }
