@@ -1,12 +1,12 @@
 import {defaults,fields,stations} from '../../acoustics'
 import {speaker} from '../../speaker.mjs'
 import {tickHz} from '../project'
-import {sampleRate} from './cadence'
+import {sampleRate,stemNames} from './cadence'
 import {crc32,entry,write,type Archive,type Entry} from './zip'
 
-export const stems=['mix','engines','vent','structure','breathing','ambience'] as const
+export const stems=stemNames
 type Stem=typeof stems[number]
-const bus={engines:1,vent:1,structure:2,breathing:3,ambience:6}
+const bus={engines:1,vent:1,structure:2,breathing:3,radio:4,ambience:6}
 const sourceSamples=sampleRate/tickHz
 export type Packet={params:Float64Array;reset:boolean;fade:boolean;start:number;end:number}
 export const waveBytes=(n:number)=>44+4*n
@@ -24,7 +24,7 @@ export function wave(n:number){
 
 // These are independent passes through the same mixer as live flight.
 // The master includes its own output limiter. It is not a sum of clipped
-// or quantized stems. Never route a missing radio, UI or music asset.
+// or quantized stems. Receiver bursts are a separate cabin bus.
 function controls(name:Stem,gains:number[],packet:Float64Array){
   const p=packet.slice()
   p[1]=1

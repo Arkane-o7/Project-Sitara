@@ -86,8 +86,8 @@ export function exportPanel(hooks:Hooks){
     resolution.disabled=audio
     resume.closest('label')!.hidden=audio
     $('#filmOutputIntro').textContent=film?
-      'A clean movie with synchronized sound. Keep the numbered pictures and six WAVs for your own edit.':audio?
-      '48 kHz stereo mix, engines, vent, structure, breathing and ambience. Follows the selected microphone and film speed, even with preview muted.':
+      'A clean movie with synchronized sound. Save the numbered frames and separate WAV tracks for editing.':audio?
+      '48 kHz stereo mix, engines, vent, structure, breathing, radio and ambience. Uses the selected microphone and film speed, even with preview muted.':
       'Numbered PNG frames from the cut list. Preview speed and overlays stay out of the render.'
     progress.value=0
     try{
@@ -182,7 +182,7 @@ export function exportPanel(hooks:Hooks){
         result=audio.result
         save.hidden=false
         const quiet=audio.tracks.filter(t=>!t.peak).map(t=>t.name)
-        message('done','Six WAVs · '+size(audio.bytes)+(quiet.length?' · Silent here · '+quiet.join(', '):''))
+        message('done',audio.tracks.length+' WAVs · '+size(audio.bytes)+(quiet.length?' · Silent here · '+quiet.join(', '):''))
         go.textContent='Render again'
         return
       }

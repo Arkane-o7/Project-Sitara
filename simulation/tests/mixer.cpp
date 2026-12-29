@@ -99,6 +99,14 @@ int main(){
     pose[SI_S_CABIN]=2;
     const auto burst=hear();
     TEST(burst==hear());
+    // The call can arrive before the carrier sound has decayed. The
+    // overlapping tail must be reconstructible after a direct seek.
+    pose[SI_S_LINK_LEAD]=.25;
+    const auto overlap=hear();
+    TEST(overlap!=burst && overlap==hear());
+    pose[SI_S_LINK_LEAD]=.9;
+    TEST(hear()==burst);
+    pose[SI_S_LINK_LEAD]=0.;
     levels[SI_BUS_RADIO]=0;
     const auto mutedLink=hear();
     TEST(rms(burst)>rms(mutedLink) && burst!=mutedLink);

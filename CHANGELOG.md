@@ -6,6 +6,8 @@
 
 - Added fixture-based diffuse bounce in assembly, close motor fittings, frost, wind-driven foliage and an earlier cut on narrow screens to preserve booster separation.
 
+- Added a separate crew radio track and fader. An instant automatic reply now retains the delivered cue. [Review](documentation/director.md#crew-receiver).
+
 - Added a tower-clearance tracking shot and an aft insert to fresh full rehearsals. The live director gains Cobalt plume and surface lighting. [Review](documentation/director.md#cobalt-with-the-editor).
 
 - Key colour changes, bypass the grade, and frame shots with thirds, safe area and widescreen guides that stay out of export. [Review](documentation/director.md#colour-and-framing).
