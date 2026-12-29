@@ -5,13 +5,17 @@ Direct a fictional Gaganyaan rehearsal from the launch pad at Sriharikota to orb
 
 ## Play the browser build
 
-[**Direct the turnback**](http://127.0.0.1:4185/flight.html?film=junction&preroll=3) · [Low preview](http://127.0.0.1:4185/flight.html?film=junction&preroll=3&quality=low&backend=gl) · [Recording and lenses](documentation/director.md#ground-to-flight)
+[**Direct Web-18 Campaign**](http://127.0.0.1:4335/flight.html?film=junction&preroll=3) · [Low](http://127.0.0.1:4335/flight.html?film=junction&preroll=3&quality=low&backend=gl) · [Start at ignition](http://127.0.0.1:4335/flight.html?film=launch) · [Package checks](documentation/director.md#web-18-campaign)
 
-Press **Space** to play the last three seconds before the turnback and cut to the elevated camera. Preview **Ground · Reverse** at **Approach to the pad** for the view over the deck. Choose **Scenes → Suit room** or **Ignition** to jump ahead on that recording. Ground timings and the pier are estimates. Restart from the main checkout with `cd .local/crew-loop/web && npm run dev -- --port 4185`. Save before page reloads. Web-17 below remains the previous extracted build.
+Restart the latest verified extraction from main with `python3 .local/crew-loop/artifacts/verify/film197/Sitara-Web-18-Campaign/serve_web.py --no-open --port 4335`. Press **Space** to cross the turnback. Choose **Scenes → Suit room** or **Ignition** on the same recording. The ground timing, telescope site and loading choreography are estimates. For a short cut try **Export → WebM movie**, ticks 114899–115019, active camera sound, 960 × 540 at 24 fps and a 180° shutter. Use Flight files to move saves between ports.
+
+[**Open the development preview**](http://127.0.0.1:4185/flight.html?film=junction&preroll=3) · [Low preview](http://127.0.0.1:4185/flight.html?film=junction&preroll=3&quality=low&backend=gl) · [Recording and lenses](documentation/director.md#ground-to-flight)
+
+Press **Space** to play the last three seconds before the turnback and cut to the elevated camera. Preview **Ground · Reverse** at **Approach to the pad** for the view over the deck. Choose **Scenes → Suit room** or **Ignition** to jump ahead on that recording. Ground timings and the pier are estimates. Restart from the main checkout with `cd .local/crew-loop/web && npm run dev -- --port 4185`. Save before page reloads.
 
 [**Direct Web-17 Shutter**](http://127.0.0.1:4334/flight.html?film=launch) · [Use WebGL 2 Low](http://127.0.0.1:4334/flight.html?film=launch&quality=low&backend=gl) · [Export checks](documentation/director.md#web-17-shutter)
 
-Restart the verified extraction from the main checkout with `python3 .local/crew-loop/artifacts/verify/film168/Sitara-Web-17-Shutter/serve_web.py --no-open --port 4334`. Choose **Shots → Use three-shot launch**, then **Sound → Range microphone**. Render ticks 1198–1530 as WebM at 960 × 540, 23.976 fps with a 180° shutter. Try 1198–1314 at 24 fps for a short test. Keep the tab open during export.
+Restart the Web-17 extraction from the main checkout with `python3 .local/crew-loop/artifacts/verify/film168/Sitara-Web-17-Shutter/serve_web.py --no-open --port 4334`. Choose **Shots → Use three-shot launch**, then **Sound → Range microphone**. Render ticks 1198–1530 as WebM at 960 × 540, 23.976 fps with a 180° shutter. Try 1198–1314 at 24 fps for a short test. Keep the tab open during export.
 
 [**Play Web-16b Cobalt**](http://127.0.0.1:4356/flight.html) · [Film the launch](http://127.0.0.1:4356/flight.html?film=launch) · [Rehearse the return](http://127.0.0.1:4356/flight.html?shot=descent) · [View the footage and checks](documentation/cobalt.md#web-16b-cobalt)
 

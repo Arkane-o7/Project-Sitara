@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Web-18 Campaign comes with direct links to the turnback and ignition. Both offline players passed the launch and scene checks. [Review](documentation/director.md#web-18-campaign).
+
 - Open a fresh paused take at a recorded event with a selectable preroll. Long exercises can still be cancelled. [Review](documentation/director.md#open-an-event-with-preroll).
 
 - Film assembly, rollout, propellant servicing, boarding and ignition in one editable rehearsal. The southern rail now has measured vegetation coverage and the range camera retains its sightline. [Review](documentation/director.md#ground-to-flight).

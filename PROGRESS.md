@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Check the extracted campaign
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Verified all 60 Web-18 files, both offline players, six direct entry cases per renderer, the restored launch view and shuttered half-speed export. The Low six-second turnback cut played with zero dropped frames in a fresh process. Verified playable-m6-web-18-campaign and the origin main commit ad2ec9b. Inspect film197–199. Counted 99.285 GB including Unreal and movie files. Free space was 35.84 GB. [Verification](documentation/director.md#web-18-campaign).
+
 ## 2026-12-29 · M4 and M6 · Link to a movie scene before its cue
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. After the verified main sync at 209ba51, compared the two web-data directories and confirmed identical inputs. The new scene and preroll parameters passed six links on each renderer in film196-link including the native command comparison. The package instructions include the turnback. The long mission links are not all timed. [Verification](documentation/director.md#open-an-event-with-preroll).
