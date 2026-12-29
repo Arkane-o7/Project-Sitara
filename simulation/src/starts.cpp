@@ -26,7 +26,8 @@ constexpr Destination stops[]{
     {0,Phase::Pad,SI_ENGINEER,0,"yard-open"},
     {17700,Phase::Pad,SI_ENGINEER,17700,"escape-tower-seated"},
     {340542,Phase::Pad,SI_ENGINEER,340542,"carrier-parked"},
-    {60357,Phase::Transfer,SI_PILOT,20000,"manual-insertion"}
+    {60357,Phase::Transfer,SI_PILOT,20000,"manual-insertion"},
+    {17109,Phase::Ascent,SI_PILOT,16000,"manual-upper"}
 };
 static_assert(std::size(stops)==SI_START_LAST);
 struct Briefing {
@@ -56,7 +57,9 @@ constexpr Briefing cards[]{
     {"Propellant loading","The pedestal is anchored on the Second Launch Pad.",
      "The transporter has backed away.","Connect the services and monitor both stages."},
     {"Practice insertion","Guidance flew the ascent. The wings are open.",
-     "Manual service engines. The burn is close.","Start at zero. Cut when speed error reaches zero."}
+     "Manual service engines. The burn is close.","Start at zero. Cut when speed error reaches zero."},
+    {"Practice cutoff","The boosters and core have separated.",
+     "C32-G is firing. You have the cutoff control.","Cut at zero speed error. Watch the orbit change."}
 };
 static_assert(std::size(cards)==std::size(stops));
 
@@ -70,7 +73,8 @@ int si_describe_start(uint32_t id,si_start_info* out) {
     const auto& b=cards[id-1];
     const auto& d=stops[id-1];
     const auto clock=(ground(id)?0:d.tick)-ticks(data::countdown);
-    *out={b.name,b.prior,b.condition,b.next,clock,d.role,practice(id)||id==SI_START_ESCAPE||id==SI_START_INSERTION};
+    *out={b.name,b.prior,b.condition,b.next,clock,d.role,practice(id)||id==SI_START_ESCAPE||
+         id==SI_START_INSERTION||id==SI_START_CUTOFF};
     return SI_OK;
 }
 
@@ -109,6 +113,11 @@ int si_loader::plan(unsigned id) {
     crew(0,SI_BOARD);
     crew(0,SI_READY);
     order(0,SI_PILOT,SI_RANGE,SI_COUNT);
+    if (id==SI_START_CUTOFF) {
+        crew(0,SI_AUTHORITY,1);
+        order(stops[id-1].eventTick,SI_PILOT,SI_UPPER,SI_UPPER_BURN,1);
+        return SI_OK;
+    }
     // Select the service engines in coast so a branch before ignition
     // preserves manual control. The loader replays every 50 ms step.
     if (id==SI_START_INSERTION) {
@@ -163,6 +172,11 @@ bool si_loader::arrived() const {
                             source==SI_START_ROLLOUT?Job::Doors:Job::Connect;
         if(f.yard.job!=expected || f.yard.running || f.yard.automatic ||
            f.yard.approved() || f.boarded || f.yard.speed!=0.) return false;
+    }
+    if(source==SI_START_CUTOFF) {
+        if(!f.upperFiring() || !f.pilot.manualCut || f.pilot.mode!=1 || s.effective()!=1.) return false;
+        const auto cue=f.upperGuide(f.read());
+        if(!(cue.cutIn>19. && cue.cutIn<21.)) return false;
     }
     if(source==SI_START_INSERTION) {
         if(!f.manualBurn || f.phase!=Phase::Transfer || s.effective()!=1.) return false;

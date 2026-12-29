@@ -2,6 +2,14 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 UTC · M1 and M6 · Time upper-stage cutoff
+
+[Play the last 20 s](http://127.0.0.1:4185/flight.html?practice=upper) · [Controls, measurements and limits](documentation/upper-cutoff.md). Run `npm --prefix .local/crew-loop/web run dev -- --port 4185` from main. Enter starts, Enter cuts, V delegates, 4 shows the trajectory and 3 accelerates coast. Automatic cutoff remains the default in Fly. Rewind the failed engine, branch and fly again. Verified the Web-26b source tag and its peeled commit dbca9df. Evidence paths below start at .local/crew-loop/artifacts/verify.
+
+- cryo01–09 used `cmake --build build/native --target pilot -j2` and the same for build/wasm. Missing cue, phase and crossing checks first failed. cryo10 caught stale inputs. cryo11 passed `python3 tools/web_inputs.py` and kit after pilot staging. cryo12 passed all 108 CTest cases. cryo24 passed upper_cut.py, insertion.py and piloting.py with --peer. A manual stop at tick 17509 matched the guided orbit. One second early or late moved the high point to 368.8 or 441.8 km. A turn past vertical correctly withdrew the ETA.
+- cryo11-red opened First orbit with key 0. cryo13–17 drove the practice, including a save, reload, clean photo pause, opposite misses, rewind and orbit. Found and repaired compact layout collisions and clipped buttons. cryo18 reproduced normal, early-return and escape flights across both pilots, then the eight existing flight starts through recovery in native. cryo19 retested fly, practice insertion and service burns. cryo20 timed out on the controller activation press. cryo21 passed the release interlock, simulated gamepad, remapped keyboard, Chase and map on normal clocks. Both reached orbit at tick 176467. See cryo21-sequence.jpg. cryo23 passed type checks and 16 browser starts against the new continuous references with manual saves preserved.
+- cryo25–28 verified and consolidated 50 duplicate static files in inactive package staging. See [storage](STORAGE.md). No packaged release yet for this new command. Real controller, handset, low-end PC, UE control parity and long recording tests remain open.
+
 ## 2026-12-29 UTC · M1, M2, M4, M6 and M7 · Web-26b Return
 
 [Play](http://127.0.0.1:4362/flight.html) · [Controls, ZIP, hashes and verification](documentation/web-26-return.md). From main use `python3 .local/crew-loop/artifacts/verify/launch26b-01/Sitara-Web-26b-Return/serve_web.py --no-open --port 4362`. F to fly, P → 2 → Enter for entry. M4 Max Chrome, muted headless. Evidence in the crew checkout under artifacts/verify.

@@ -33,9 +33,10 @@ await check('Pilot',async()=>{
     requireThat(cards.state.model===model,'Scenario inputs differ from the prepared model')
     requireThat(cards.state.moon?.length===3&&Math.abs(Math.hypot(...cards.state.moon)-363277157.39)<100&&
       Math.abs(cards.state.moonLit-.8743577)<.001,'Rebuild pilot for lunar lighting geometry')
-    requireThat(cards.starts.length===12 && cards.starts.filter(c=>c.ground).map(c=>c.id).join(',')==='9,10,11' &&
-      cards.starts[11].id===12 && cards.starts[11].practice && !cards.starts[11].ground,
-      'Expected nine flights including insertion practice and three ground starts')
+    requireThat(cards.starts.length===13 && cards.starts.filter(c=>c.ground).map(c=>c.id).join(',')==='9,10,11' &&
+      cards.starts[11].id===12 && cards.starts[11].practice && !cards.starts[11].ground &&
+      cards.starts[12].id===13 && cards.starts[12].practice && !cards.starts[12].ground,
+      'Expected ten flights including cutoff and insertion practice and three ground starts')
     requireThat(start.checkpoints?.[0]?.work==='Second booster' &&
       release.checkpoints?.[0]?.before==='assembly','Pre-start work order is missing')
     const y=lift.state.yard
@@ -67,7 +68,13 @@ await check('Pilot',async()=>{
     const restart=JSON.parse(core.send('restore '+record.save))
     requireThat(restart.result===0 && isDeepStrictEqual(restart.state,hold.state) &&
       isDeepStrictEqual(restart.events,replies.flatMap(row=>row.events)),'Restart mismatch')
-    return model.slice(0,12)+' native and Wasm agree through the hold, events and restore'
+    const exercise=['prepare 13','work 17109','adopt','advance 17509 0','cmd 17509 6 1 2 64 2']
+    const steps=exercise.map(line=>JSON.parse(core.send(line)))
+    const burn=steps[2].state.upper
+    requireThat(steps.every(r=>!r.result)&&burn?.manual&&burn.canCut&&burn.cutIn>19&&burn.cutIn<21&&
+      steps[3].state.upper?.deltaV<0&&steps[3].state.rate===.25&&steps[4].state.thrust===0&&
+      steps[4].events.some(e=>e.kind==='pilot-cutoff'),'Rebuild pilot for C32-G manual cutoff')
+    return model.slice(0,12)+' native and Wasm agree through the hold, events and restore. Wasm upper cutoff passed.'
   }finally{core.close()}
 })
 let movingEar

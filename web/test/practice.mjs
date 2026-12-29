@@ -49,7 +49,7 @@ try{
       const panel=page.locator('#phasePicker')
       await panel.waitFor()
       const items=panel.locator('#phaseList button')
-      assert.equal(await items.count(),9)
+      assert.equal(await items.count(),10)
       if(!linked)await (touch?items.nth(8).tap():key('9'))
       assert.match(await panel.locator('#phaseName').innerText(),/Practice insertion/i)
       assert.match(await panel.locator('#phaseTrack').innerText(),/Pilot exercise/i)

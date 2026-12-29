@@ -49,7 +49,8 @@ static void slicedLoading() {
     si_start_info info{};
     for(unsigned i=1;i<=SI_START_LAST;++i) {
         CHECK(si_describe_start(i,&info)==SI_OK);
-        if(i==SI_START_INSERTION) CHECK(info.mission_ticks==59157 && info.practice && info.role==SI_PILOT);
+        if(i==SI_START_CUTOFF) CHECK(info.mission_ticks==15909 && info.practice && info.role==SI_PILOT);
+        else if(i==SI_START_INSERTION) CHECK(info.mission_ticks==59157 && info.practice && info.role==SI_PILOT);
         else if(i>=SI_START_ASSEMBLY && i<=SI_START_LOADING) CHECK(info.mission_ticks==-1200 && !info.practice && info.role==SI_ENGINEER);
         else CHECK(i==SI_START_ESCAPE ? info.mission_ticks==-140 && info.practice : info.mission_ticks>0);
         CHECK(si_prepare_start(i,&j)==SI_OK && si_load_tick(j)==0 && si_load_target(j)>info.mission_ticks);

@@ -140,7 +140,7 @@ struct Splash {
 // radians, never nozzle angles. Roll is a requested body rate.
 struct AscentControl {
     unsigned mode{};
-    bool manualStages{};
+    bool manualStages{}, manualCut{};
     Vec3 stick{};
     double pitch{},yaw{}; // Trim in assisted, absolute local target in direct.
     static constexpr int span=201, full=(span*span*span-1)/2;
@@ -149,6 +149,9 @@ struct AscentControl {
     double elevation(double guide) const { return mode==2?pitch:guide+pitch; }
 };
 enum class StageAction { None, Boosters, Core, Upper };
+// Signed speed error for the transfer energy. A negative time denotes
+// a passed target or one unreachable with current thrust and fuel.
+struct UpperGuide { double deltaV{}, cutIn{-1}, fuelIn{}; };
 // Seconds to the next apogee and its burn cue during transfer. Delta-v
 // denotes an impulsive estimate there, then local tangential speed error
 // while firing. These guides never move the vehicle or replace a tick.
@@ -176,12 +179,12 @@ struct Flight {
     std::uint32_t seed{data::seed};
     Tick tick{}, remaining{ticks(data::countdown)}, launched{-1}, cutoff{-1}, quiet{-1};
     Phase phase{Phase::Pad};
-    bool held{}, boarded{}, checked{}, poll{}, solidOff{}, coreOn{}, coreOff{}, upperOn{};
+    bool held{}, boarded{}, checked{}, poll{}, solidOff{}, coreOn{}, coreOff{};
     double arm{}, umbilical{}, plug{}; // Normalised travel, 0 coupled to 1 parked.
     double maxQ{}, maxG{}, sweep{}, minApsis{}, maxApsis{};
-    Tick peakTick{}, serviceStart{-1};
+    Tick peakTick{}, upperStart{-1}, serviceStart{-1};
     double transferEnergy{};
-    bool manualBurn{};
+    bool upperTargetPassed{}, manualBurn{};
     const char* cause{"none"};
     Rigid primary{};
     unsigned attached{allParts};
@@ -284,10 +287,14 @@ struct Flight {
     void takeover(unsigned mode);
     StageAction readyStage() const;
     bool stage();
+    bool upperFiring() const { return phase==Phase::Ascent && upperStart>=0 && cutoff<0; }
+    UpperGuide upperGuide(const Readings& r) const;
+    bool orderUpper(unsigned order);
     bool inserting() const { return phase==Phase::Transfer || phase==Phase::Circularize; }
     InsertionGuide insertion(const Elements& e, double kg) const;
     bool orderBurn(unsigned order);
 private:
+    void finishUpper();
     void igniteService(double dv);
     void finishInsertion(const Elements& e);
     Vec3 guidance(double t,State s) const;

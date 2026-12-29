@@ -200,7 +200,7 @@ Engine Flight::engine(double t,double pressure) const {
             eng.thrust+=data::core_thrust;
             eng.firing |= bit(LC);
         }
-        if (upperOn && cutoff<0) {
+        if (upperFiring()) {
             eng.outflow[CY]=data::upper_thrust/(g0*data::upper_isp);
             eng.thrust+=data::upper_thrust;
             eng.firing |= bit(CY);
@@ -313,7 +313,7 @@ void Flight::takeover(unsigned mode) {
     mark("flight-control",0,mode);
 }
 StageAction Flight::readyStage() const {
-    if (phase!=Phase::Ascent || upperOn) return StageAction::None;
+    if (phase!=Phase::Ascent || upperStart>=0) return StageAction::None;
     if (attached&boosters)
         return solidOff && tick-launched>=ticks(data::booster_span+data::booster_delay)
             ?StageAction::Boosters:StageAction::None;
@@ -325,7 +325,7 @@ bool Flight::stage() {
     case StageAction::Boosters: release(boosters,"booster-release"); break;
     case StageAction::Core: release(bit(LC),"core-release"); break;
     case StageAction::Upper:
-        upperOn=true;
+        upperStart=tick;
         pilot.manualStages=false;
         mark("upper-start",bit(CY));
         break;
@@ -551,6 +551,44 @@ void Flight::advanceTracks() {
     }
 }
 
+UpperGuide Flight::upperGuide(const Readings& r) const {
+    // Estimate time by freezing the thrust projection onto velocity
+    // and inverting the rocket equation. Neither the stopwatch nor the
+    // speed cue advances the flight. Re-evaluate after every steering input.
+    const auto& s=primary.s;
+    const auto flow=r.engine.outflow[CY];
+    if (flow<=0.) return {};
+    const double goal=std::sqrt(std::max(0.,2*(transferEnergy+data::mu/s.r.length())));
+    UpperGuide g{goal-s.v.length(),-1.,stores[CY]/flow};
+    const double along=r.engine.thrust*primary.att.q.apply(Z).dot(s.v.unit());
+    if (g.deltaV>=0 && along>0) {
+        const double kg=r.mass.kg*(1.-scalar::exp(-g.deltaV*flow/along));
+        if (kg<=stores[CY]) g.cutIn=kg/flow;
+    }
+    return g;
+}
+
+void Flight::finishUpper() {
+    cutoff=tick;
+    if (pilot.manualCut) mark("pilot-cutoff",bit(CY),stores[CY]);
+    mark("upper-cutoff",bit(CY),stores[CY]);
+}
+
+bool Flight::orderUpper(unsigned order) {
+    if (!upperFiring()) return false;
+    if (order==2) {
+        if (!pilot.manualCut || tick==upperStart) return false;
+        finishUpper();
+    } else {
+        if (order>1 || pilot.manualCut==(order==1)) return false;
+        pilot.manualCut=order==1;
+        mark("manual-upper",bit(CY),order);
+        if (!pilot.manualCut && elements(primary.s,data::mu,data::radius).energy>=transferEnergy)
+            finishUpper();
+    }
+    return true;
+}
+
 InsertionGuide Flight::insertion(const Elements& e,double kg) const {
     const auto& s=primary.s;
     const double h=s.r.cross(s.v).length();
@@ -640,18 +678,21 @@ void Flight::evaluate(const Vec3& prior) {
             coreOff=true;
             mark("core-cutoff",bit(LC),stores[LC]);
         }
-        if (!pilot.manualStages && coreOff && !upperOn) stage();
-        if (upperOn && cutoff<0) {
+        if (!pilot.manualStages && coreOff && upperStart<0) stage();
+        if (upperFiring()) {
             if (options.earlyCutoff>=0 && met()>=options.earlyCutoff) {
                 cutoff=tick;
                 mark("early-cutoff",bit(CY));
                 return fail(e.intersects ? "surface-intersection":"missed-transfer");
             }
-            if (e.energy>=transferEnergy) {
-                cutoff=tick;
-                pilot={};
-                mark("upper-cutoff",bit(CY),stores[CY]);
-            } else if (stores[CY]<1e-8) return fail("upper-depleted");
+            if (pilot.manualCut && !upperTargetPassed && e.energy>=transferEnergy) {
+                // A player who flies past the target can rewind to the
+                // crossing even if the tank runs dry much later.
+                upperTargetPassed=true;
+                mark("upper-target",bit(CY),stores[CY]);
+            }
+            if (!pilot.manualCut && e.energy>=transferEnergy) finishUpper();
+            else if (stores[CY]<1e-8) return fail("upper-depleted");
         }
         if (cutoff>=0 && tick-cutoff>=ticks(3)) {
             if (!e.bound || e.intersects || e.periapsis<100000) return fail("unsafe-transfer");

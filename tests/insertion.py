@@ -53,9 +53,9 @@ def practice(exe):
             order(65793,6,3),advance(178142)]
     reference = run(exe, route+tail)
     cards = run(exe,['starts'])[0]['starts']
-    assert [c['id'] for c in cards] == list(range(1,13)), 'Burn practice missing'
+    assert [c['id'] for c in cards] == list(range(1,14)), 'Burn practice missing'
     assert [c['id'] for c in cards if c['ground']] == [9,10,11]
-    burn = cards[-1]
+    burn = cards[11]
     assert burn['role']==1 and burn['practice'] and not burn['ground']
     assert burn['ticks'] == tick-1200 and all(0<len(burn[k])<=52 for k in ('name','prior','condition','next'))
     steps = ['read','prepare 12','work 60356','discard','prepare 12','work 20000','work 40357','adopt']

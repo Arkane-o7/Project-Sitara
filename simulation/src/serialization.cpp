@@ -956,9 +956,19 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         const auto angle=scalar::atan2(nose.dot(up),nose.dot(along))/rad;
         j.put("actualPitch",angle);
         j.put("actualYaw",scalar::asin(std::clamp(nose.dot(along.cross(up)),-1.,1.))/rad);
-        j.put("manualStages",p.manualStages);j.put("staged",f.upperOn);
+        j.put("manualStages",p.manualStages);j.put("staged",f.upperStart>=0);
         j.put("ready",stage==StageAction::Boosters?"boosters":stage==StageAction::Core?"core":
               stage==StageAction::Upper?"upper":"none");
+        s+='}';
+    }
+    if (f.upperFiring()) {
+        const auto guide=f.upperGuide(r);
+        j.key("upper");s+='{';
+        j.put("manual",f.pilot.manualCut);
+        j.put("deltaV",guide.deltaV);
+        j.optional("cutIn",guide.cutIn>=0.,guide.cutIn);
+        j.put("fuelIn",guide.fuelIn);
+        j.put("canCut",f.tick>f.upperStart);
         s+='}';
     }
     if (f.inserting()) {

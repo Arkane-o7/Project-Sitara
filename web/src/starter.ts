@@ -20,7 +20,7 @@ export function phases(pilot:Pilot,fly:(phase:PhaseCard,cinematic:boolean)=>void
     index=n
     const card=cards[n]
     for(const [i,b] of Array.from(list.children).entries())b.setAttribute('aria-pressed',String(i===n))
-    const tag=card.id===12?'Pilot exercise':card.id===8?'Pad exercise':card.practice?'Early exercise':'Nominal'
+    const tag=card.id===12||card.id===13?'Pilot exercise':card.id===8?'Pad exercise':card.practice?'Early exercise':'Nominal'
     const ground=card.ground
     $('#phaseTrack').textContent=ground?'Ground operations   /   Vehicle engineer':
       tag+'   /   '+(card.role===7?'Recovery team':'Flight crew')
@@ -37,9 +37,10 @@ export function phases(pilot:Pilot,fly:(phase:PhaseCard,cinematic:boolean)=>void
       card.id===1?'Press R or tap Fly in orbit for hand control.':
       card.id===2?keyProfile().letters?keyHint('Bank left or right with Q or E. R requests level.'):
         'Bank left or right. Use Level to put lift back up.':
+      card.id===13?'Start here, then cut at zero speed error.':
       card.id===12?'Use Enter or tap the burn controls.':'Your recording stays on this device.'
   }
-  async function show(replacing:boolean,ground=false,requested?:number,exercise?:'burn'|'entry'){
+  async function show(replacing:boolean,ground=false,requested?:number,exercise?:'burn'|'entry'|'upper'){
     if(picker.open||loading.open)return
     if(!all.length){
       const response=await pilot.run('starts')
@@ -56,9 +57,10 @@ export function phases(pilot:Pilot,fly:(phase:PhaseCard,cinematic:boolean)=>void
         const b=document.createElement('button')
         b.type='button'
         const number=document.createElement('span')
-        number.textContent=String(i+1).padStart(2,'0')
+        const shortcut=String((i+1)%10)
+        number.textContent=shortcut
         number.setAttribute('aria-hidden','true')
-        b.setAttribute('aria-keyshortcuts',String(i+1))
+        b.setAttribute('aria-keyshortcuts',shortcut)
         b.append(number,card.name)
         b.onclick=()=>select(i)
         list.append(b)
@@ -70,7 +72,7 @@ export function phases(pilot:Pilot,fly:(phase:PhaseCard,cinematic:boolean)=>void
     // cannot replace an active rehearsal, bypass confirmation or preload
     // a fabricated vehicle state.
     bookmark=replacing||ground||exercise?undefined:requested
-    const selected=exercise==='burn'?12:exercise==='entry'?2:bookmark
+    const selected=exercise==='upper'?13:exercise==='burn'?12:exercise==='entry'?2:bookmark
     const indexOfCard=cards.findIndex(c=>c.id===selected)
     if(exercise&&indexOfCard<0)throw Error('Rebuild the pilot to enable this practice flight.')
     select(Math.max(0,indexOfCard))
@@ -96,8 +98,8 @@ export function phases(pilot:Pilot,fly:(phase:PhaseCard,cinematic:boolean)=>void
     const key=decodeKey(e)
     if(!key)return
     const delta=key==='arrowdown'||key==='arrowright'?1:key==='arrowleft'||key==='arrowup'?-1:0
-    if(delta||/^[1-9]$/.test(key)){
-      const next=delta?(index+delta+cards.length)%cards.length:Number(key)-1
+    if(delta||/^[0-9]$/.test(key)){
+      const next=delta?(index+delta+cards.length)%cards.length:(Number(key)+9)%10
       if(next<cards.length){select(next);focus(next)}
     }else if(key==='enter'&&list.contains(e.target as Node)){
       const n=Array.from(list.children).indexOf(e.target as Element)

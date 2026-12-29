@@ -151,6 +151,7 @@ export interface Snapshot extends Rigid {
   cause:string;epoch:number;world:number;met:number;countdown:number;paused:boolean;hold:boolean
   rate:number;requested:number;limit:number;boarded:boolean;checked:boolean;polled:boolean;arm:number;umbilical:number;plug:number
   role:number;crew:number;authority:number;cutoff:number|null;pitchFaultDeg:number
+  upper?:{manual:boolean;deltaV:number;cutIn:number|null;fuelIn:number;canCut:boolean}
   insertion?:{manual:boolean;ascending:boolean;apoIn:number|null;igniteIn:number|null;deltaV:number;elapsed:number}
   pilot?:{
     guide:number;pitch:number;yaw:number;actualPitch:number;actualYaw:number;stick:V3
@@ -211,7 +212,7 @@ export type Reply={couches?:BodyPose[];checkpoints?:Restart[];starts?:PhaseCard[
 export const actions={
   board:1,ready:2,count:3,hold:4,release:5,scrub:6,pause:7,resume:8,rate:9,cutoff:10,role:11,authority:12,crew:13,walk:14,use:15,hatch:16,belt:17,poll:18,report:19,pitch:20,circuit:21,acknowledge:22,
   call:23,readback:24,cancelCall:25,pointing:26,trim:27,
-  return:29,bank:31,backup:33,inflate:36,window:37,aids:38,recover:41,helm:43,speed:44,well:46,exit:47,escape:48,works:49,field:50,crewReport:51,checkCabin:52,weatherReport:53,squall:54,track:55,flagPath:56,prepare:57,suitFault:58,stick:59,stage:60,insertion:61,slew:62,manoeuvre:63
+  return:29,bank:31,backup:33,inflate:36,window:37,aids:38,recover:41,helm:43,speed:44,well:46,exit:47,escape:48,works:49,field:50,crewReport:51,checkCabin:52,weatherReport:53,squall:54,track:55,flagPath:56,prepare:57,suitFault:58,stick:59,stage:60,insertion:61,slew:62,manoeuvre:63,upper:64
 } as const
 export type Command=keyof typeof actions
 
@@ -253,6 +254,13 @@ export class Pilot {
       })
       const seek=/^(reset|restore|adopt|branch|revisit|seek|live)\b/.test(text) && !reply.result
       if(seek)this.events=[]
+      if(reply.state.pilot?.staged){
+        const b=reply.state.upper
+        if(!b||typeof b.manual!=='boolean'||typeof b.canCut!=='boolean'||
+          !Number.isFinite(b.deltaV)||!Number.isFinite(b.fuelIn)||b.fuelIn<0||
+          b.cutIn!==null&&(!Number.isFinite(b.cutIn)||b.cutIn<0||b.cutIn>b.fuelIn))
+          throw Error('Missing upper stage guidance. Rebuild the pilot and reload the flight.')
+      }
       if(['transfer','circularizing'].includes(reply.state.phase)){
         const b=reply.state.insertion
         if(!b||typeof b.manual!=='boolean'||typeof b.ascending!=='boolean'||
@@ -294,7 +302,7 @@ export class Pilot {
     return this.run(()=>{
       const f=this.state
       if(allowed&&!allowed(f))throw Error('Conditions changed. Check the current controls.')
-      const actor=key==='cutoff'||key==='pitch'||key==='squall'||key==='suitFault'?5:f.role, target=key==='cutoff'?2:key==='pitch'||key==='escape'&&actor===2?3:
+      const actor=key==='cutoff'||key==='pitch'||key==='squall'||key==='suitFault'?5:f.role, target=key==='cutoff'||key==='upper'?2:key==='pitch'||key==='escape'&&actor===2?3:
         (['recover','helm','speed','well'].includes(key)||key==='exit'&&actor===7)?6:
         ['pause','resume','rate'].includes(key)?4:key==='walk'||key==='use'||key==='field'||key==='prepare'||key==='suitFault'||key==='insertion'||key==='slew'||key==='manoeuvre'?5:
         ['role','poll','report','crewReport','weatherReport','squall','track','flagPath','count','release','hold','scrub','call','cancelCall','works'].includes(key)?3:1

@@ -28,6 +28,8 @@ For the live crew cameras run `npm --prefix web run dev -- --port 4350` in the s
 
 ## Play the browser build
 
+[**Practice C32-G cutoff**](http://127.0.0.1:4185/flight.html?practice=upper) runs in the development build. From main use `npm --prefix .local/crew-loop/web run dev -- --port 4185`. Press **Enter** to start or use **P → 0 → Enter** from the title. Cut with **Enter** as speed error reaches zero. Try **4** to watch the trajectory, **3** to speed through the coast and **Rewind cutoff** after a miss. [Piloting, assumptions and tests](documentation/upper-cutoff.md).
+
 [**Fly the entry**](http://127.0.0.1:4185/flight.html?practice=entry) in the development game. Press **Enter**, tap **Q** three times for 45° left, then use **R** to level at blackout. **E** banks right. Watch the amber arrow follow your request. Compare **Hold** with **Level** on the landing plot as the capsule turns. Press **1** for real-time airflow in Chase or **X** for the seat. **F3** starts and stops a recording. Use **U** for a clear view of the [moonlit descent](research/moon.md) and tap it again to check **Miss** at splashdown. Choose **Rewind entry → Branch → Fly from here** to try again. The [entry guide](documentation/entry-piloting.md) shows both outcomes.
 
 The [development service jets](documentation/service-light.md) use 16 small outlets for steering and five main engines for orbital burns. Choose First orbit, **Enter**, **R**, then hold **W**. The local Web-25 ZIP predates this effect.

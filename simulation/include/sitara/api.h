@@ -21,7 +21,7 @@ enum si_start {
     SI_START_ORBIT=1, SI_START_ENTRY, SI_START_WATER, SI_START_STERN,
     SI_START_DROP, SI_START_PRACTICE, SI_START_REPORT, SI_START_ESCAPE,
     SI_START_ASSEMBLY, SI_START_ROLLOUT, SI_START_LOADING,
-    SI_START_INSERTION, SI_START_LAST=SI_START_INSERTION
+    SI_START_INSERTION, SI_START_CUTOFF, SI_START_LAST=SI_START_CUTOFF
 };
 enum { SI_ABI=1, SI_CAP_TRAJECTORY=1, SI_CAP_REPLAY=2, SI_STOP_EVENT=1, SI_STOP_RATE=2 };
 enum si_section { SI_SNAPSHOT=1, SI_EVENTS, SI_SAVE, SI_COMMANDS, SI_FORECAST, SI_CHECKPOINTS,
@@ -95,7 +95,9 @@ enum si_action {
     SI_SLEW,
     // Pilot at SI_SERVICE, after orbit qualification only. Whole seconds
     // along (+) or against (-) the local horizontal. Zero cuts thrust.
-    SI_MANOEUVRE
+    SI_MANOEUVRE,
+    // Pilot at SI_UPPER while firing. 0 guidance, 1 take cutoff, 2 stop now.
+    SI_UPPER_BURN
 };
 enum si_result {
     SI_OK=0, SI_INVALID, SI_PAST, SI_SEQUENCE, SI_FULL, SI_INTERLOCK, SI_FORBIDDEN,

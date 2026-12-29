@@ -44,6 +44,7 @@ const labels:Record<string,string>={
   'high-tail':'High motors spent','low-tail':'Low motor spent',
   'shield-free':'Capsule separated','shroud-clear':'Fairing clear of capsule',
   'core-cutoff':'Core shutdown','core-release':'Core separated','upper-start':'C32-G ignition',
+  'upper-target':'Transfer speed reached','pilot-cutoff':'Pilot cut the upper engine',
   'upper-cutoff':'Upper stage shutdown','module-release':'Orbital module released',coasting:'Transfer coast',
   'service-start':'Circularization burn','service-cutoff':'Service engines off','coast-test':'Coast test started',
   'array-deploy':'Solar array deploying','array-online':'Solar array deployed',
@@ -74,6 +75,7 @@ export function label(e:Pick<FlightEvent,'kind'|'value'>){
     return (e.kind==='primary-inflation'?'Primary':'Backup')+' floats · '+e.value+'/3 filled'
   if(e.kind==='entry-bank')return !e.value?'Level requested':'Bank '+Math.abs(e.value)+'° '+(e.value>0?'left':'right')
   if(e.kind==='flight-control')return ['Autopilot','Assisted steering','Direct steering'][e.value]
+  if(e.kind==='manual-upper')return e.value?'Pilot controls cutoff':'Upper cutoff delegated'
   if(e.kind==='manual-insertion')return e.value?'Manual service engines':'Service engines delegated'
   if(e.kind==='manual-stages')return e.value?'Manual stages':'Automatic stages'
   if(e.kind==='role-changed')return ['','Crew','Flight director','Vehicle engineer','Observer','Instructor','Communications','Recovery team','Crew systems','Weather','Dynamics'][e.value]
@@ -129,7 +131,7 @@ export function task(f:Snapshot):[string,string,string?,Command?]{
     case 'failed':
       if(f.cause==='upper-depleted')return ['Orbit missed',f.intersects?
         'The upper stage ran dry. Build more horizontal speed by following the pitch guide.':
-        'The upper stage ran dry before reaching transfer energy. Check your pitch and staging.']
+        'The upper stage ran dry. Check your pitch, staging and cutoff timing.']
       if(f.cause==='unsafe-transfer')return ['Orbit missed','The transfer path failed the safety check. Follow the pitch guide and check perigee.']
       if(f.cause==='burn-window-missed')return ['Burn missed','The module coasted past its opportunity. Start the engines near the ignition cue.']
       if(f.cause==='insertion-outside-band'){

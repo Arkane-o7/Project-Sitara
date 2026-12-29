@@ -4,6 +4,8 @@ The owner has one week at most and will mainly play in the browser. Keep a teste
 
 ## Play the current rehearsal
 
+In the [development game](http://127.0.0.1:4185/flight.html?practice=upper), take [upper-stage cutoff](upper-cutoff.md). Press **Enter** to start. Cut at zero speed error with **Enter** or watch the moving high point on the map with **4**. From the title use **P → 0 → Enter**. This capability arrived after Web-26b.
+
 [Web-26b Return](web-26-return.md) adds hands-on atmospheric entry and moonlit recovery. [Fly](http://127.0.0.1:4362/flight.html) or [start at 120 km](http://127.0.0.1:4362/flight.html?practice=entry). Press **Enter**, tap **Q** three times, then **R** near blackout. Compare your estimate and first water contact. **F2** frames a photo and **F3** saves a live clip. See the [entry guide](entry-piloting.md) for retry and controls. Web-26 at 4361 predates the loading overlay fix.
 
 [Web-25 Orbit](web-25-orbit.md) adds Nav, player steering in orbit and finite burns. [Play](http://127.0.0.1:4360/flight.html) or [start in orbit](http://127.0.0.1:4360/flight.html?practice=orbit). Press **Enter**, **V**, compare the two 60 s previews, aim and ignite. **4** shows the exterior and **F3** records your flight. Use Low if High skips frames. The ZIP stays local.

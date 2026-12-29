@@ -58,3 +58,58 @@
  #orbit #serviceBurn #burnHint{font-size:11px}
  #orbit #serviceBurn dd{font-size:13px}
 }
+
+/* During upper-stage flight the pilot still needs the stick. Keep the
+   engine and attitude controls separated without scrolling the panel. */
+#procedure.upperFlight #piloting{margin-top:7px}
+#hud #procedure.flying.upperFlight{max-height:calc(100dvh - var(--y)*2 - 152px)}
+@media(max-height:714px),(max-width:980px){
+ #hud #procedure.flying.upperFlight{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:258px;padding:8px;align-items:center}
+ #hud #procedure.upperFlight :is(#piloting,.pilotModes,#aimPanel,#serviceBurn,.burnHead){display:contents}
+ #hud .upperFlight #burnTitle{grid-area:1/1;font-size:10px}
+ #hud .upperFlight .burnValues{grid-area:1/2/2/4;gap:3px;margin:0}
+ #hud .upperFlight #serviceBurn dd{font-size:14px}
+ #hud .upperFlight #serviceBurn dt{font-size:10px;letter-spacing:0}
+ #hud .upperFlight #burnScale{grid-area:2/1/3/-1;margin:3px 6px}
+ #hud .upperFlight #burnHint{grid-area:3/1/4/-1;font-size:12px;margin:0;text-align:center}
+ #hud .upperFlight #serviceBurn #burnMode{grid-area:4/1}
+ #hud .upperFlight #serviceBurn #burnFire{grid-area:4/2}
+ #hud .upperFlight #piloting #authority{grid-area:4/3}
+ #hud .upperFlight #serviceBurn :is(#burnMode,#burnFire),#hud .upperFlight #piloting #authority{
+  padding:1px 3px;line-height:1.15;font-size:12px;white-space:normal;margin:0}
+ #hud .upperFlight #serviceBurn:has(#burnFire[hidden]) #burnMode{grid-column:1/3}
+ #hud .upperFlight #guidance{grid-area:5/1/6/-1;margin:0}
+ #hud .upperFlight #stickKeys{grid-area:6/1/7/-1}
+ #hud .upperFlight #pilotHint{display:none}
+}
+@media(max-width:600px) and (orientation:portrait),(max-height:571px){
+ #hud #procedure.flying.upperFlight{gap:3px;padding:5px}
+ #hud .upperFlight #guidance{display:block}
+ #hud .upperFlight #guidance svg{display:none}
+ #hud .upperFlight .pilotNumbers{display:flex;justify-content:space-between;gap:3px}
+ #hud .upperFlight .pilotNumbers div{display:grid;gap:0;justify-items:center}
+ #hud .upperFlight .pilotNumbers :is(span,b){font-size:11px}
+ #hud .upperFlight #burnScale{margin-block:1px}
+}
+@media(max-width:600px) and (orientation:portrait){
+ #hud #procedure.flying.upperFlight{width:auto;max-height:46dvh}
+}
+@media(max-height:415px) and (orientation:landscape){
+ #hud #procedure.flying.upperFlight{width:238px;gap:2px;padding:4px;max-height:calc(100dvh - 132px)}
+ #hud .upperFlight #serviceBurn #burnTitle{font-size:9px}
+ #hud .upperFlight #serviceBurn dt{font-size:9px}
+ #hud .upperFlight #serviceBurn dd{font-size:13px;line-height:1.15}
+ #hud .upperFlight #serviceBurn :is(#burnMode,#burnFire),#hud .upperFlight #piloting #authority{font-size:11px}
+ #hud .upperFlight #burnHint{font-size:11px}
+}
+@media(max-height:355px) and (orientation:landscape){
+ #hud .upperFlight #burnHint,#hud .upperFlight #burnScale{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #hud #procedure.flying.upperFlight{padding-block:2px;row-gap:1px}
+ #hud .upperFlight #stickKeys{gap:2px 4px}
+ #hud .upperFlight .pilotNumbers div{display:flex;gap:2px}
+ #hud .upperFlight .pilotNumbers span{max-width:1ch;white-space:nowrap;overflow:hidden}
+ #hud .upperFlight .pilotNumbers :is(span,b){font-size:10px;line-height:1.2}
+ #hud .upperFlight #serviceBurn dd{font-size:12px}
+ #hud .upperFlight #serviceBurn dt{line-height:1.1}
+}

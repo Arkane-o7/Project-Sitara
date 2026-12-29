@@ -149,15 +149,19 @@ double Live::limit() const {
     if (f.phase==Phase::Pad || f.held) return 10;
     if (f.phase==Phase::Count) return t< -10 ? 10 : 1;
     if (f.phase==Phase::Ascent) {
+        if (f.upperFiring()) {
+            const auto el=elements(f.primary.s,data::mu,data::radius);
+            const double shortfall=f.transferEnergy-el.energy;
+            // Protect the last ~16 m/s on either side of the target.
+            // A missed crossing can still run the engine dry.
+            if (f.pilot.manualCut && std::abs(shortfall)<130000) return .25;
+            if (std::abs(shortfall)<600000) return 1;
+        }
         if (f.pilot.stick.length()>0. || (f.pilot.manualStages && f.readyStage()!=StageAction::None)) return 1;
         if (t<=15 || std::abs(t-data::core_start)<3 || std::abs(t-data::booster_span)<5 ||
             std::abs(t-(data::core_start+data::core_span))<7 ||
             (f.cutoff>=0 && seconds(f.tick-f.cutoff)<8)) return 1;
         if ((f.attached&bit(ES)) && f.primary.s.r.length()>data::radius+data::escape_ceiling-4000) return 1;
-        if (f.upperOn && f.cutoff<0) {
-            const auto el=elements(f.primary.s,data::mu,data::radius);
-            if (f.transferEnergy-el.energy < 600000) return 1;
-        }
         return t>320 ? 50 : 15;
     }
     if (f.manualBurn) {
@@ -238,7 +242,7 @@ int Live::apply(const Command& c) {
         field.leave();
         f.cutManoeuvre("handover");
         f.steering.stick={};
-        if (f.pilot.mode || f.pilot.manualStages || f.manualBurn) {
+        if (f.pilot.mode || f.pilot.manualStages || f.pilot.manualCut || f.manualBurn) {
             f.pilot={};
             f.manualBurn=false;
             f.mark("flight-delegated");
@@ -405,6 +409,11 @@ int Live::apply(const Command& c) {
         }
         return SI_OK;
     }
+    if (c.action==SI_UPPER_BURN) {
+        if (role!=SI_PILOT || c.target!=SI_UPPER) return SI_FORBIDDEN;
+        if (c.value!=std::trunc(c.value) || c.value<0 || c.value>2) return SI_INVALID;
+        return f.orderUpper(static_cast<unsigned>(c.value)) ? SI_OK : SI_INTERLOCK;
+    }
     if (c.action==SI_INSERTION) {
         if (role!=SI_PILOT || c.target!=SI_SERVICE) return SI_FORBIDDEN;
         if (c.value!=std::trunc(c.value) || c.value<0 || c.value>3) return SI_INVALID;
@@ -426,7 +435,7 @@ int Live::apply(const Command& c) {
             if (p.mode==c.value) return SI_INTERLOCK;
             f.takeover(static_cast<unsigned>(c.value));
         } else {
-            if (f.upperOn) return SI_INTERLOCK;
+            if (f.upperStart>=0) return SI_INTERLOCK;
             if (c.value==2) return p.manualStages && f.stage()?SI_OK:SI_INTERLOCK;
             if (p.manualStages==(c.value==1)) return SI_INTERLOCK;
             p.manualStages=c.value==1;
@@ -687,7 +696,7 @@ int si_session::send(Command c) {
     const auto old=state.flight.phase;
     if (!c.sequence || (!log.empty() && c.sequence<=log.back().sequence)) return SI_SEQUENCE;
     if (c.issued!=state.flight.tick || c.at>maxTick || !std::isfinite(c.value) ||
-        c.action<SI_BOARD || c.action>SI_MANOEUVRE ||
+        c.action<SI_BOARD || c.action>SI_UPPER_BURN ||
         c.target<SI_CAPSULE || c.target>SI_VESSEL || c.actor<SI_PILOT || c.actor>SI_DYNAMICS)
         return SI_INVALID;
     if (c.at<c.issued) return SI_PAST;
