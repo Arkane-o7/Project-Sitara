@@ -60,3 +60,33 @@ artifacts/check-planet desktop/Shaders/Planet.ush
 ```
 
 Original DXIL size 14,652 bytes. Revised size 17,972 bytes. The check covers DirectX shader compilation only. UE's generated material, Metal performance and scene capture still need a full run.
+
+## Web-16b Cobalt
+
+**[Play](http://127.0.0.1:4356/flight.html)** · [Board](http://127.0.0.1:4356/flight.html?arm=1) · [Direct a film](http://127.0.0.1:4356/flight.html?film=launch) · [Start at descent](http://127.0.0.1:4356/flight.html?shot=descent) · [Recovery](http://127.0.0.1:4356/flight.html?shot=recovery)
+
+Restart from the main checkout with `python3 artifacts/package/Sitara-Web-16b-Cobalt/serve_web.py --no-open --port 4356`. Web-16 on 4355 is the prior release. Use Flight files to move a save between ports. Source 9b15098190e6ac98f5f562ad72255c56f4dcf952. The local ZIP contains 39,544,394 bytes. SHA-256 `d3291539c887ee288851c6017ed870e0195766a4bf67a9f69bd139dda6a1c8b0`.
+
+### How to review
+
+Open these files in the main checkout under artifacts/review. Older footage is on the left in each comparison. The image pairs are matched by pilot tick, backend and viewport. The change in lens at liftoff is intentional.
+
+| File | What to look for |
+| --- | --- |
+| Sitara-16b-comparison.mp4 | Web-14d and Web-16b side by side, 1,209 frames, 20 fps, 60.45 seconds |
+| Sitara-16b-mission.mp4 | The same silent sequence at 1280 × 720 without the older build |
+| Sitara-16b-gpu.jpg and Sitara-16b-gl.jpg | Eight still pairs per backend, assembly to crew handover |
+| Sitara-Cobalt-sound.mp4 | 452 frames at 24 fps with the game's own mix, 18.83 seconds. Web-16 departure, Web-16b ignition and night water contact |
+| Sitara-Cobalt-departure.webm, Sitara-Cobalt-ignition.webm and Sitara-Cobalt-splashdown.webm | Original Director exports with Opus sound |
+
+The comparison samples separate live rehearsals, the wet/dry probe and the end of a replay. It is an edited review of the game. For ordinary play the shared simulation determines the actions, timing and telemetry. The new bookends check captures 60 consecutive ticks each of second booster assembly, delegated suit preparation and final crew transfer. The last phase is terminal. The test uses F8, seeks through the player timeline to 5146099 and checks the receipt mask reaches 7 at 5146158. The first attempt to advance the terminal state correctly failed. With manual presentation the seek also has to draw before reading the new pose. The result matched the prior build's 180 samples exactly. All 1,029 additional tick, phase, camera-mode and position comparisons passed on each backend. The automatic pier camera moves for 43 frames of the rise.
+
+### Checks on the extraction
+
+From web, set BASE to the server above, PILOT to the corresponding native pilot, INDEX to the extracted build-info.json for package verification and ART to a separate output folder per test. Run `node --experimental-strip-types test/<name>.mjs`. The captured results are in the mission-light worktree's artifacts folder.
+
+- package, assembly-light, launch-look, cinema, crew-finish, mission-shots (PACE=1), moving-light, replay-live and film-motion passed. See zip16b-* and skill-cobalt16b. Nine assembly and rollout lenses and 31 native poses matched per backend. Replay restored the seat and original running hold.
+- flight-motion --movie --full used stock15-flight and new16b-flight. mission-bookends used before16d-mission-bookends and zip16b-mission-bookends. Set MATCH to the first samples.json in the second run. See full16b-grid.jpg and watchboards16b.jpg.
+- At 1280 × 720, moving launch and orbit median was 16.7 ms on both backends. P95 for launch and orbit was 16.8 and 16.7 ms on High, 16.7 and 16.8 ms on Low. Held intervals at splashdown, orbit, entry and recovery were at most 16.8 ms across 100 samples per view per backend. Refresh-limited headless results on one Mac do not certify physical mobile hardware, a GPU budget or native desktop speed.
+- film-movie, film-movie --splashdown and tools/check_film_movie.py validated 140 ignition and 168 splashdown frames, 280,000 and 336,000 audio samples and at most two samples of measured lag. See ignition16b, sea-cut16b and sound-grid16.jpg. The first combined radio run timed out on the Export button in High. Retested that tier in isolation with RADIO=1 ONLY=gpu using the same thresholds. Both outputs passed tools/check_film_mix.py --radio. Received, muted and exterior communication tracks matched across backends. The receiver uses synthetic signaling. Human dialogue and unrestricted voice rights remain open.
+- Native CTest passed preparation, pilot, dynamics, mixer, acoustics and plumes. The standalone shader and translation-unit checks do not validate UE playback. The old recorded UE camera state still has different keys. No new native package, Windows run or physical mobile tests. The assembly finishes, pressure suit fit, faces, atmospheric detail and thermal marks remain approximations. Compare the assigned references before approving assets for final production.

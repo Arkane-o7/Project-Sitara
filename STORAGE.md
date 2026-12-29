@@ -146,3 +146,5 @@ On 29 December 2026 the outer count reached 98.901 GB. Consolidated 2,218 identi
 ### Web-16 browser handoff
 
 On 29 December 2026, Web-16 Cobalt's main-checkout ZIP passed a SHA-256 comparison and archive CRC. Every extracted delivery file in main and the lighting checkout matched its archived bytes. Kept the main ZIP and server folder, removed only this job's ignored duplicate staging copies in the lighting checkout (143,658,661 bytes). The subsequent whole-project tally including UE and review movies reached 98.947 GB. The 0.75 GB follow-up allowance fits. The 4 GB Unreal build allowance does not.
+
+The same ZIP, CRC, file-by-file and ignore checks applied to this run's Web-16b delivery. Kept the main archive and serving folder, removing only 143,661,880 redundant staging bytes. After the two motion comparisons and audio exports, the count including the engine and local review movies was 99.302 GB with 39.46 GB free. Recheck the outer checkout before further jobs.

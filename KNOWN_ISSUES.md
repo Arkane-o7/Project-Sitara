@@ -1,5 +1,7 @@
 # Known issues and untested targets
 
+Web-16b is a verified browser checkpoint. Its first mixed-backend film-mix radio test timed out on the High export button. The isolated run passed without threshold changes and produced byte-identical WAVs. Recheck cold export while profiling. The 99.302 GB footprint leaves limited room for new captures. [Detailed results](documentation/cobalt.md#web-16b-cobalt).
+
 Planet.ush passed an isolated DirectX shader compile. The linked Unreal material and Metal appearance need a fresh capture. Marine coverage uses an approximate ocean mask, with a possible soft transition near shore.
 
 Cobalt's assembly irradiance field approximates an empty hall. Its first setup cost 48.9 ms on High in one run. Mobile performance, measured lamp output and full moving occlusion are unverified.

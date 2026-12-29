@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## Web-16b Cobalt · Playable mission lighting release
+
+Ran tools/check_kit.py, tools/web_inputs.py and tools/package_web.py Sitara-Web-16b-Cobalt for 9b15098. Verified all 60 files and the extracted server on 4356. [Release, repeatable checks, measured intervals and unverified targets](documentation/cobalt.md#web-16b-cobalt). Both tiers passed the seven mission starts and 31-pose camera run, including ordinary control handoff. A replay of the last three seconds resolves the attempted capture past terminal handover. Radio export initially timed out when clicking Export. The isolated High run and both backend WAV checks passed unchanged. Review artifacts/review/Sitara-16b-comparison.mp4, Sitara-16b-mission.mp4, Sitara-16b-{gpu,gl}.jpg and Sitara-Cobalt-sound.mp4. The 99.302 GB count includes UE and the local movies. The full native build remains above budget.
+
 ## Cobalt · The horizon at recovery
 
 The extracted Web-16 build also passed the radio, movie and live replay checks. The 144-frame departure export had 288,000 audio samples, zero per-second lag against its mix and cuts at 12 and 120. See artifacts/new16-movie in the worktree and artifacts/review/Sitara-Cobalt-departure.webm in main. Verified the Web-16 tag at 3fbab09 and integrated radio stems from main. Rebuilt the native and browser mixers. Pilot, acoustics and mixer passed. The new sea layer passed tsc and the 4350 mission-shots checks for descent and splashdown. Rechecked all three UE translation units with syntax-only Clang. [Visual trials and the separate DXC shader test](documentation/cobalt.md#a-marine-horizon). Budget precludes a new full editor run.
