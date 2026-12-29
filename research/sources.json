@@ -3112,5 +3112,41 @@
     "supports": "Abstract identifies turbulent duct flow, gas inlets and acoustic paths in pressure testing.",
     "limit": "NASA EVA suit. No Indian pressure trace, microphone calibration or audio sample.",
     "reviewed": "2026-12-29"
+  },
+  {
+    "id": "T23",
+    "publisher": "W3C",
+    "title": "CSS Color Module Level 4, sample colour conversion code",
+    "url": "https://www.w3.org/TR/css-color-4/#color-conversion-code",
+    "supports": "Linear sRGB to XYZ matrix, using its Y row in the camera colour controls",
+    "limit": "Supports the luminance calculation. The presets and white gains are creative choices.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "T24",
+    "publisher": "OpenColorIO",
+    "title": "ExposureContrastTransform and setPivot",
+    "url": "https://opencolorio.readthedocs.io/en/latest/api/transforms.html",
+    "supports": "Linear 0.18 contrast pivot",
+    "limit": "SITARA applies a luminance-based curve. This is not an OCIO transform or a calibrated camera.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "T25",
+    "publisher": "ARRI",
+    "title": "ALEXA Studio, Electronic and Mirror Shutter, 14 March 2015, p. 4",
+    "url": "https://www.arri.com/resource/blob/178016/ad23969317dafff402f0902d47bb4ab7/alexa-studio-electronic-and-mirror-shutter-white-paper-data.pdf#page=4",
+    "supports": "Exposure duration from frame frequency and shutter angle",
+    "limit": "Camera timing only. No rolling sensor model or identification of ISRO camera hardware.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "T26",
+    "publisher": "Pharr, Jakob and Humphreys",
+    "title": "Physically Based Rendering, fourth edition, Camera Interface §5.1",
+    "url": "https://pbr-book.org/4ed/Cameras_and_Film/Camera_Interface",
+    "supports": "Temporal sampling within the exposure interval",
+    "limit": "Concept for offline integration. The renderer rasterizes a finite set of temporal samples.",
+    "reviewed": "2026-12-29"
   }
 ]

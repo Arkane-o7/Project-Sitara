@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Key colour changes, bypass the grade, and frame shots with thirds, safe area and widescreen guides that stay out of export. [Review](documentation/director.md#colour-and-framing).
+
 - The variant editor now includes the Cobalt crew and shell work. Older picture caches stay isolated. [Review](documentation/director.md#cobalt-integration).
 
 - Direct four independent flight variants, return to the parent and optionally add a chase cut after ground framing. [Review](documentation/director.md#flight-variants).

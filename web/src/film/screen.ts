@@ -41,7 +41,9 @@ export function screen(canvas:HTMLCanvasElement){
   </div>
   <div class="film-main">
     <div class="film-monitor">
-      <div id="filmStage"></div>
+      <div id="filmStage">
+        <div id="filmMarks" aria-hidden="true" hidden><i></i><b></b></div>
+      </div>
       <div class="film-strip">
         <span id="filmActive"></span><span id="filmGlass"></span>
         <span id="filmAcoustic"></span><span id="filmStats"></span>
@@ -86,6 +88,23 @@ export function screen(canvas:HTMLCanvasElement){
         ${field('Focus','Focus',0,10000000,.01,'m')}
         <p id="filmPlane"></p>
         ${field('Exposure','Exposure',-4,4,.1,'EV')}
+      </details>
+      <details id="filmGradeFields">
+        <summary>Colour & framing <span id="filmLookNote"></span></summary>
+        <label>Look<select id="filmGradePreset">
+          <option value="neutral">Neutral</option><option value="warm">Warm print</option>
+          <option value="cool">Cool light</option><option value="mono">Monochrome</option>
+          <option value="custom" disabled>Custom</option>
+        </select></label>
+        ${field('Warmth','Warmth',-100,100,1,'')}
+        ${field('Contrast','Contrast',50,150,1,'%')}
+        ${field('Saturation','Saturation',0,180,1,'%')}
+        <button id="filmGradeToggle" aria-pressed="false">Bypass grade</button>
+        <label>Guides<select id="filmGuides">
+          <option value="off">Off</option><option value="thirds">Thirds</option>
+          <option value="safe">90% safe area</option><option value="scope">2.39 frame</option>
+        </select></label>
+        <p>Guides stay in the editor.</p>
       </details>
       <div id="filmPosition" class="film-angles">
         ${field('East','Rail E',-1000000,1000000,.1,'m')}

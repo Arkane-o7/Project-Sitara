@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Key and compare the camera grade
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Added per-camera looks, bypass and three framing guides. The initial extra pass differed on 78 High pixels after undo. Moved the operation into the existing output transform. At 4185, film144–147 passed the pixel, reload, guide, focus, layout and 4K interruption checks. Five fresh High sessions matched on all 110 repeated captures. Rechecked the kit and the 41 inputs. Recorded colour references T23–24 and shutter research T25–26. [Verification](documentation/director.md#colour-and-framing).
+
 ## 2026-12-29 · M4 and M6 · Keep the same flight under crew and capsule detail
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Merged af3fe84. Incremented the picture revision for export resume. On 4185 ran TypeScript, film-crew, preparation and water on both backends and repeated Low variants. Inspected film133-combined.jpg. The next grade test first failed at the missing controls in film134-before. Grading is outside this checkpoint. [Verification](documentation/director.md#cobalt-integration).

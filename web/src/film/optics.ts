@@ -1,6 +1,7 @@
 import * as T from 'three/webgpu'
-import {Fn,Loop,abs,cos,float,max,mix,select,sin,smoothstep,sqrt,texture,uniform,uv,vec2,vec4} from 'three/tsl'
+import {Fn,Loop,abs,cos,float,max,mix,select,sin,smoothstep,sqrt,texture,uniform,uv,vec2,vec3,vec4,renderGroup} from 'three/tsl'
 import {ao} from 'three/addons/tsl/display/GTAONode.js'
+import {graded,luma,whiteGain} from './grade'
 import type {Lens} from './project'
 
 // The disk radius on the sensor for a point at infinity. For axial depth z,
@@ -80,8 +81,29 @@ function defocus(renderer:T.WebGPURenderer,camera:T.PerspectiveCamera,low:boolea
 }
 
 export function opticalPass(renderer:T.WebGPURenderer,camera:T.PerspectiveCamera,low:boolean){
+  // Fold the grade into the output transform already used by Three.
+  // Keep the same depth, shadow and MSAA targets throughout a keyed grade.
+  // This renderer belongs to the film editor. Live flight has its own.
+  const neutral=renderer.library.getToneMappingFunction(T.NeutralToneMapping)
+  if(!neutral)throw Error('The renderer does not support neutral tone mapping.')
+  const gain=uniform(new T.Vector3(1,1,1)).setGroup(renderGroup)
+  const tone=uniform(new T.Vector3(1,1,0)).setGroup(renderGroup)
+  renderer.library.addToneMapping((input,exposure)=>{
+    const rgb=input as T.Node<'vec3'>
+    const corrected=Fn(()=>{
+      const white=max(rgb.mul(gain),vec3(0)).toVar()
+      const y=white.dot(vec3(...luma)).toVar()
+      const factor=max(y.div(.18),.0001).pow(tone.x.sub(1))
+      const colour=max(mix(vec3(y),white,tone.y).mul(factor),vec3(0))
+      return mix(rgb,colour,tone.z)
+    })()
+    return neutral(corrected,exposure)
+  },T.CustomToneMapping)
+  renderer.toneMapping=T.CustomToneMapping
   let filter:ReturnType<typeof defocus>|undefined
   return (draw:()=>void,lens:Lens,sensor:number,focus:number,contact:boolean)=>{
+    gain.value.set(...whiteGain(lens.warmth))
+    tone.value.set((lens.contrast??100)/100,(lens.saturation??100)/100,graded(lens)?(lens.gradeMix??100)/100:0)
     if(!lens.iris)return false
     filter??=defocus(renderer,camera,low)
     filter(draw,lens,sensor,focus,contact)
