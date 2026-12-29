@@ -62,6 +62,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
   const skyKey=new T.DirectionalLight(0xc0dfff,0)
   near.add(skyKey,skyKey.target)
   const sun=new T.DirectionalLight(0xffebd8,2)
+  const beam=new T.Color(),geometric=new T.Color()
   const flood=new T.DirectionalLight(0xffdcac,1.37)
   const padKey=new T.SpotLight(0xf2f7ff,0,125,.595,.51,2)
   near.add(padKey,padKey.target)
@@ -344,7 +345,14 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
       sun.shadow.camera.updateProjectionMatrix()
     }
     sun.position.copy(sun.target.position).addScaledVector(localSun,yardShadow?205:90)
-    sun.visible=distantSite?cosine>=-Math.sqrt(Math.max(0,1-1/map.position.lengthSq())):f.sunlit
+    // Fade from the local lighting rig to the curved optical path. The
+    // mission reports geometric centre visibility even during partial sunrise.
+    const visible=distantSite?cosine>=-Math.sqrt(Math.max(0,1-1/map.position.lengthSq())):f.sunlit
+    geometric.setScalar(Number(visible))
+    const limb=distantSite?0:T.MathUtils.smoothstep(f.altitude,14000,25000)
+    if(limb)effects.sunBeam(f.radius,f.altitude,cosine,f.sunAU,beam).lerp(geometric,1-limb)
+    else beam.copy(geometric)
+    sun.visible=beam.r>1e-5
     // Low-angle diffuse sky on the curved airframe before direct sunrise.
     // The source tracks the solar azimuth, independently of camera orbit.
     skyKey.target.position.copy(sun.target.position)
@@ -353,7 +361,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     skyKey.intensity=2.3*dusk*(1-cloud)
     skyKey.visible=skyKey.intensity>.001&&!cabinView
     sun.intensity=3.45*Math.exp(-3.2*cloud)
-    sun.color.set(0xfff4e4).lerp(new T.Color(0xffb470),air*(1-daylight))
+    sun.color.set(0xfff4e4).lerp(new T.Color(0xffb470),air*(1-daylight)).multiply(beam)
     flood.position.set(-52,47,47).applyQuaternion(frame.rail).add(pad)
     flood.target.position.copy(pad).y+=24
     const table=f.yard?.live?effects.bay.padFill(pad.length()):T.MathUtils.smoothstep(mobileRange,205,350)
@@ -424,7 +432,11 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
       ?1+inside*(.054+.074*(1-f.access.travel)):1
     // Keyed lenses own exposure, including the deep-focus path where the
     // optional optical pass is bypassed. The boarding view keeps adaptation.
-    exposure=cameras.composition?renderer.toneMappingExposure:fixed?1:directed?1.055:adapted
+    // An unkeyed chase camera opens up in the thin air before sunrise.
+    // Derive the response from this snapshot so a seek repeats the exposure.
+    const duskRide=cameras.mode==='chase'&&f.phase==='ascent'&&exterior&&!distantSite
+      ?T.MathUtils.smoothstep(f.altitude,30000,50000)*(1-T.MathUtils.smoothstep(beam.g,0,.89)):0
+    exposure=cameras.composition?renderer.toneMappingExposure:fixed?1:directed?1.055:adapted*(1+1.85*duskRide)
     film=directed&&!!contact&&bloom
     if(contact){
       if(film)renderer.getDrawingBufferSize(contact.optics.size.value)
@@ -501,7 +513,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     fades:(a:boolean,b:boolean)=>model?.site.fades(a,b),
     setWorkLights:(v:boolean)=>model?.arm.power(v),
     setIndirect:(v:boolean)=>{indirect=v;model?.arm.set(v)},
-    lighting:()=>({...model?.arm.report(),...model?.apron.report(),bloom:film,exposure,reflected,
+    lighting:()=>({...model?.arm.report(),...model?.apron.report(),bloom:film,exposure,reflected,beam:beam.toArray(),
       jetLens:film?contact?.optics.report()??0:0,bay:bay?.report(),
       fixtures:lamps.map(l=>[...l.position.toArray(),l.visible?l.intensity:0,l.distance,l.color.getHex()]),
       hemisphere:ambient.intensity,sky:near.environmentIntensity,flood:flood.intensity}),

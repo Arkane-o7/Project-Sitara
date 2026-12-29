@@ -1,4 +1,5 @@
 #include "sitara/plume.h"
+#include "sitara/solar_beam.hpp"
 #include "pad_frame.hpp"
 #include "plume_scale.hpp"
 #include "vent.hpp"
@@ -36,6 +37,7 @@ constexpr Vec3 emission{1.,.79,.51};
 struct si_plume {
     std::array<double,SI_FX_INPUT> state{},last{};
     std::array<double,16> spill{};
+    std::array<double,3> solar{};
     bool ready=false,changed=true;
     std::array<Card,SI_FX_LIMIT> sprites{};
     std::array<float,SI_FX_LIMIT*4*SI_FX_STRIDE> vertices{};
@@ -441,6 +443,11 @@ double si_twilight(double solarSine) {
     const double x=std::clamp(d-5.,0.,10.);
     const double mag=11.84+x*(1.518-.057*x);
     return std::pow(10.,-.061*(mag-16.4))*smooth(1.,5.,d)*(1.-smooth(11.,15.,d));
+}
+const double* si_plume_sun(si_plume* scene,double radius,double altitude,double solarSine,double distanceAU) {
+    if (!scene) return nullptr;
+    scene->solar=sitara::solarBeam(radius,altitude,solarSine,distanceAU);
+    return scene->solar.data();
 }
 si_plume* si_plume_new(){return new(std::nothrow) si_plume;}
 void si_plume_free(si_plume* scene){delete scene;}

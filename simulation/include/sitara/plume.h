@@ -30,6 +30,9 @@ enum { SI_MIST, SI_WATER, SI_STEAM, SI_EXHAUST, SI_BURN, SI_HALO, SI_EJECTION, S
 typedef struct si_plume si_plume;
 // Relative indirect exposure for near-ground nautical twilight.
 SI_EXPORT double si_twilight(double solar_sine);
+// RGB transmittance on the spacecraft. Buffer belongs to the scene until
+// the next call. Radius and geocentric altitude in metres.
+SI_EXPORT const double* si_plume_sun(si_plume* scene,double radius,double altitude,double solar_sine,double distance_au);
 SI_EXPORT si_plume* si_plume_new(void);
 SI_EXPORT void si_plume_free(si_plume* scene);
 SI_EXPORT double* si_plume_input(si_plume* scene);

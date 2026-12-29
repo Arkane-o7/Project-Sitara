@@ -68,13 +68,20 @@ await check('Pilot',async()=>{
 })
 await check('Effects',async()=>{
   const lib=await open('effects.mjs')
-  functions(lib,['_si_plume_input_size','_si_listen_history','_si_listen_room','_si_ear_vent','_si_plume_new',
+  functions(lib,['_si_plume_input_size','_si_listen_history','_si_listen_room','_si_ear_vent','_si_plume_new','_si_plume_sun','_si_plume_free',
     '_si_ocean_render','_si_hall_count','_si_hall_lights','_si_hall_cover','_si_hall_fade',
     '_si_hall_stride','_si_pad_fill',
     ...['new','free','draw','stride','vertices','indices','count','capacity',
         'index_capacity','gas','skin'].map(name=>'_si_entry_light_'+name)])
   requireThat(lib._si_entry_light_stride()===10,'Incompatible entry vertex layout')
   requireThat(lib._si_plume_input_size()===1526,'Update the vent trail layout')
+  const plume=lib._si_plume_new()
+  requireThat(plume,'Missing exhaust scene')
+  try{
+    const at=lib._si_plume_sun(plume,6378136.6,70000,-.128,1)/8
+    const [r,g,b]=lib.HEAPF64.subarray(at,at+3)
+    requireThat(at>0&&r<1&&r>g&&g>b&&b>0,'Invalid transmission at sunrise')
+  }finally{lib._si_plume_free(plume)}
   requireThat(lib._si_hall_stride()===10 && lib._si_hall_count(0)===9 && lib._si_hall_count(1)===4,
     'Wrong assembly lighting table')
   for(const low of [0,1]){
@@ -90,7 +97,7 @@ await check('Effects',async()=>{
     requireThat(index>0 && values.length===lib._si_hall_count(low)*10 &&
       values.every((x,i)=>Number.isFinite(x)&&(i%10!==6||x>0)),'Invalid beam table')
   }
-  return '1526 inputs, receiver, sea, entry, pad, nine High and four Low beam sources'
+  return '1526 inputs, receiver, sea, entry, pad, sunrise, nine High and four Low beam sources'
 })
 await check('Section',async()=>{
   const section=await open('section.mjs')

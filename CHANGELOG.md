@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Sunrise on HLVM3](documentation/ascent-dawn.md) now warms the vehicle gradually as the atmosphere filters direct sunlight. The chase camera adapts to deep shadow. Live booster separation recording still needs work.
+
 - Read [flight, fuel and orbit](documentation/piloting.md#read-the-climb) as you fly. See why a vertical climb misses orbit. Rewind the ascent and try a different turn with the original flight preserved.
 
 - [Web-22 Flight](documentation/browser-week.md#web-22-flight) packages the playable rocket and in-flight cameras together. Tested the local ZIP on both graphics paths and preserved the Web-21 fallback.

@@ -18,6 +18,7 @@ On the development Mac, run `npm --prefix .local/crew-loop/web run dev -- --port
 - **W / S** pitch forward or back. **A / D** steer left or right. **Q / E** roll. In assisted flight, release to return toward guidance. **R** cycles direct, automatic and assisted control. These are game controls for a fictional sandbox.
 - In the [development build](documentation/piloting.md#read-the-climb), use **5 / 6 / 7** for flight, fuel and orbit. Tap the blue tab on small screens. After missing orbit, choose **Rewind ascent** and then **Branch → Fly from here** to try a different turn.
 - **V** toggles manual stages. **Enter** executes a ready stage. Try releasing the two boosters after burnout, then return to automatic staging. **4** opens the orbit map. **Space** pauses. **F5** saves. **F8** opens review.
+- Watch the [sunrise](documentation/ascent-dawn.md) on the stack between T+110 and +135 in the development build. The first continuous video through booster release hit a long stall. The game kept the flight state.
 - **C** changes cameras. **X** switches to the crew. **U** hides or restores the display.
 - **F2** freezes the view. Drag to reframe, use **+ / −** to zoom, then **Save photo**. **Esc** returns to play. **F3** starts or saves a live video of your flight. You can keep flying while it records. The [capture notes](documentation/piloting.md#photos-and-video) explain sound, formats and limits. The optional **Film editor** on the title screen opens a separate rehearsal.
 

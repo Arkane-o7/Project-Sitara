@@ -1,5 +1,6 @@
 #include "SitaraMode.h"
 #include "sitara/plume.h"
+#include "sitara/solar_beam.hpp"
 #include "sitara/hall.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
@@ -365,7 +366,18 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
     const double Redden=Air*(1.-Day);
     // Relative photographic exposure. Separate launch tower floods,
     // downward skylight and reflected earthshine from the direct beam.
-    Light(0,(-Sun).Rotation(),FLinearColor(1,.955-.4*Redden,.89-.62*Redden),Visible?5.2f*FMath::Exp(-3.2*Column):0.f);
+    const double SubjectHeight=State->GetNumberField(TEXT("altitude"));
+    const double Curved=DistantSite?0.:FMath::SmoothStep(14000.,25000.,SubjectHeight);
+    FLinearColor Transmission=Visible?FLinearColor::White:FLinearColor::Black;
+    if (Curved>0.) {
+        const auto Beam=sitara::solarBeam(sitara::data::radius,SubjectHeight,SolarAngle,
+                                          State->GetNumberField(TEXT("sunAU")));
+        Transmission=FMath::Lerp(Transmission,FLinearColor(Beam[0],Beam[1],Beam[2]),float(Curved));
+    }
+    const float Strength=Transmission.R;
+    const FLinearColor DirectTint=FLinearColor(1,.955-.4*Redden,.89-.62*Redden)*Transmission;
+    Light(0,(-Sun).Rotation(),Strength>0.f?DirectTint/Strength:FLinearColor::Black,
+          5.2f*Strength*FMath::Exp(-3.2*Column));
     Light(1,FRotator(-19,38,0),FLinearColor(1,.734,.494),Local*Tower*(3.42-1.7*Day));
     // Two broad sectors of sky and ground reflection. At dawn the
     // direct solar lamp is still off. Weight the indirect pair toward

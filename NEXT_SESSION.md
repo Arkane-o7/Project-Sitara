@@ -6,7 +6,7 @@
 
 [Play Web-22 Flight](http://127.0.0.1:4339/flight.html) · [Package details](documentation/browser-week.md#web-22-flight). The verified local ZIP is in .local/crew-loop/artifacts/package. Restart from main with `python3 .local/crew-loop/artifacts/verify/launch22-01/Sitara-Web-22-Flight/serve_web.py --no-open --port 4339`. Preserve this extraction.
 
-**Next action.** Compare chase-view visibility during the simultaneous core and booster burn with public references. Start from pilot10-launch-instruments/gl-overlap.png and gpu-overlap.png. Preserve the actual Sun occultation. Extend hands-on insertion through the service burn with native and Wasm checks, then cover the pilot in Unreal. The count is about 99.3 GB including Unreal and Movies with about 32.5 GB free. Forecast every heavy write from the main checkout and keep the quiet checks below.
+**Next action.** Diagnose the 6.473 s video gap in [pilot27](documentation/ascent-dawn.md#live-recording-failure). Trace release lights, retarded sound and packet timestamps on a fresh live take. Reclaim only closed, byte-identical generated proof identified by the read-only pilot24 census, keeping launch and evidence paths. The standard 4 GB Unreal editor forecast hit the 30 GB floor in pilot23. Extend hands-on insertion through the service burn with native and Wasm checks, then cover the pilot in Unreal. The count is about 99.4 GB including Unreal and Movies with about 32.4 GB free. Forecast every heavy write from the main checkout and keep the quiet checks below.
 
 ## Earlier optional camera checkpoints
 

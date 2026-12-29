@@ -11,6 +11,13 @@
 int main() {
     auto* f=si_plume_new();
     CHECK(f!=nullptr);
+    CHECK(!si_plume_sun(nullptr,6378136.6,44000.,-.145,1.));
+    auto* beam=si_plume_sun(f,6378136.6,44000.,-.145,1.);
+    CHECK(beam && beam[0]==0. && beam[1]==0. && beam[2]==0.);
+    beam=si_plume_sun(f,6378136.6,70000.,-.128,1.);
+    CHECK(beam[0]<1. && beam[0]>beam[1] && beam[1]>beam[2] && beam[2]>0.);
+    beam=si_plume_sun(f,6378136.6,400000.,.6,1.);
+    CHECK(beam[0]==1. && beam[1]==1. && beam[2]==1.);
     CHECK(si_plume_input_size()==SI_FX_VENT_AGE+1+SI_VENT_WORDS);
     auto* s=si_plume_input(f);
     s[0]=1;s[5]=1;s[11]=-1;
