@@ -33,6 +33,9 @@ export function contactLight(renderer:T.WebGPURenderer,camera:T.PerspectiveCamer
     // Operate on linear radiance above diffuse white. Ordinary instruments
     // and the HTML overlay never feed the glow. Keep half resolution.
     const glow=bloom(colour,.074,.23,1.65)
+    // A seek or camera change can submit two different scenes inside
+    // one animation frame. Recompute from this draw, never the last cut.
+    glow.updateBeforeType=T.NodeUpdateType.RENDER
     glow.setResolutionScale(.5)
     const finish=new T.NodeMaterial()
     finish.depthTest=false;finish.depthWrite=false

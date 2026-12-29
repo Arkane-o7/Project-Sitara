@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Verified the offline [Web-11b-Dawn package](documentation/visual-overhaul.md#web-11b-dawn-verification) and corrected stale exhaust glow after rapid camera changes.
+
 - Reframed the browser launch sequence and separated the booster jets. Added depth to the steam, pad floodlighting and dawn sky. Press P in flight to see the [new view](documentation/visual-overhaul.md#launch-light-and-framing).
 
 - Verified Web-11b with the full preparation route, control and recovery, cloud crossings and coastal lighting together on both graphics backends. [Review](documentation/browser-week.md#web-11b-integrated-rehearsal).

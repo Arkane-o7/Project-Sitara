@@ -29,7 +29,14 @@ try{
     await page.keyboard.press('u')
     await page.evaluate(()=>document.activeElement.blur())
     for(const t of [1189,1239,1288,1358,1360,2185]){
-      const r=await step(t-Number((await step()).state.tick))
+      // Submit a paused draw and the seek back-to-back, as in replay.
+      const r=await page.evaluate(async tick=>{
+        const read=()=>JSON.parse(window.render_game_to_text())
+        await new Promise(requestAnimationFrame)
+        await window.advanceTime(0)
+        await window.advanceTime((tick-Number(read().state.tick))*50)
+        return read()
+      },t)
       assert.equal(r.backend,tag==='gpu'?'WebGPU':'WebGL 2')
       assert.equal(r.mode,t<1360?'remote':'chase')
       assert.equal(r.state.tick,String(t))
@@ -38,6 +45,17 @@ try{
       else flight.set(t,r.state)
       const path=out+'/'+tag+'-'+t+'.png'
       await page.screenshot({path})
+      if(t===2185){
+        // The chase cut moves both jets left. Reusing the last glow
+        // rendered at tick 1360 used to leave a luminous third streak.
+        const a=execFileSync('magick',[path,'-crop','12x100+294+731','+repage','-depth','8','rgb:-'])
+        assert.equal(a.length,12*100*3)
+        let red=0
+        for(let i=0;i<a.length;i+=3)red+=a[i]
+        red/=1200
+        console.log(tag,'old plume position',red)
+        assert.ok(red<46,'Previous shot still glows after a cut')
+      }
       if(t===1288){
         // Compare a green-channel strip under each nozzle with the
         // region between them. These exclude the mouths and tower arms.

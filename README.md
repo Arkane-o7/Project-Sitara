@@ -5,7 +5,7 @@ An independent, single-player spaceflight simulator of India's Gaganyaan program
 
 ## Play the browser build
 
-For the new [cinematic launch](documentation/visual-overhaul.md#launch-light-and-framing), press **P** after starting the flight. **U** hides or restores the overlay. Press **P** again for manual control. With prepared Web-11b data, run `npm --prefix web run dev -- --port 4321` and open [the local flight](http://127.0.0.1:4321/flight.html).
+[Play Web-11b-Dawn](http://127.0.0.1:4323/flight.html) or [use Low graphics](http://127.0.0.1:4323/flight.html?quality=low&backend=gl). Start the mission and follow the boarding prompts. In the flight view, press **P** for the [cinematic launch](documentation/visual-overhaul.md#launch-light-and-framing) and **U** for a clean view. Press either again to return. To restart the server from the main checkout, run `python3 artifacts/package/Sitara-Web-11b-Dawn/serve_web.py --no-open --port 4323`. Each port has its own saves. Transfer an existing flight through Flight files.
 
 [Play Web-11b](http://127.0.0.1:4202/flight.html) or [try Low graphics](http://127.0.0.1:4202/flight.html?quality=low&backend=gl). Choose **Begin mission → Suit up** to work through a pressure check, board the van and follow the stairs to the lift. Press **C** for the gauge or **D** to delegate. You can also board directly. Watch the moving cloud layer and coastal lights on ascent. From the main checkout run `python3 artifacts/package/Sitara-Web-11b/serve_web.py --no-open --port 4202` if the local server is off. See the [tested extraction and controls](documentation/browser-week.md#web-11b-integrated-rehearsal). The ZIP and launcher are local outputs.
 
