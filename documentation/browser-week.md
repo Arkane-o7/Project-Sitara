@@ -287,3 +287,55 @@ ART=$D/web10bl/recovery-parity LOW=1 REF=../artifacts/ue/offscreen/room-low-1120
 ```
 
 Run the [browser checks](#reproduce-the-browser-checks) with the new BASE, separate capture paths and the existing native traces for the full exercise. Remain on a loopback interface. No ZIP or restricted imagery is part of the public source.
+
+## Web-11 crew rehearsal
+
+29 December 2026 UTC. [Play on 4201](http://127.0.0.1:4201/flight.html) or [use WebGL 2 Low](http://127.0.0.1:4201/flight.html?quality=low&backend=gl). **Begin mission → Suit up** adds the optional three-person rehearsal. Try O before the pressure check, correct the leak, switch seats with Q or delegate with D. **Join the van**, cycle C, ask the driver to stop with H and resume. Wait for the sliding door, **Leave van**, pause the guide with H and look at the steps. Enter at the deck hands over to the normal lift route. Jumping straight to boarding remains available.
+
+Extract `artifacts/package/Sitara-Web-11.zip` outside an existing build. Start with either launcher or use `python3 serve_web.py --no-open --port 4201` from the extracted Sitara-Web-11 directory. This port has independent saves. Transfer a compatible recording through Flight files. It is a local development package, built from the integrated lighting and crew sources through b1683fc with the added controls in the launcher guide. It predates the separate regional night-lights and cloud update on main.
+
+ZIP 37,922,416 bytes. SHA-256 `5d3914eac42c78edfa0c06e5e5e44462ea856aa7994846831435627cb5aca6e3`. Site model `62b83e9089d09737a942acab156f27f683a1e61ceac02e5165a37ccf5d1fa51e`. The 54 site files passed integrity checks and the fresh extraction matched the local folder recursively. On the test Mac, offline Begin was visible at 403 ms on Low and 394 ms on automatic High. Both entered, explored and boarded. Results are machine-specific.
+
+### Repeat against the ZIP
+
+Use new paths for each pass. The review checkout used the following after the ordinary build steps, packing and extraction. Check quiet hours and space first. Keep the separate server running. Use the extracted pilot when comparing the package.
+
+```sh
+D=artifacts/check-11
+P=build/native/pilot
+W=$D/Sitara-Web-11/site/pilot.mjs
+python3 "$D/Sitara-Web-11/serve_web.py" --verify-only
+python3 tests/mission.py --native "$P" --wasm "$W" --restore orbit entry afloat recovered --output "$D/flight"
+python3 tests/mission.py --native "$P" --wasm "$W" --exercise --restore orbit entry afloat recovered --output "$D/early"
+python3 tests/abort.py --pilot "$P" --compare "$W" --output "$D/abort"
+for engine in native wasm
+do
+  exe=$P
+  if [ "$engine" = wasm ]; then exe=$W; fi
+  python3 tests/phase_starts.py --pilot "$exe" --day "$D/flight" --short "$D/early" --escape "$D/abort" --output "$D/starts/$engine" || exit 1
+  python3 tests/yard_starts.py "$exe" --output "$D/ground/$engine" || exit 1
+  python3 tests/yard_scene.py "$exe" --assets build/assets --output "$D/$engine-scene.json" || exit 1
+done
+cmp "$D/native-scene.json" "$D/wasm-scene.json"
+python3 tests/preparation.py "$P" "$W"
+python3 tests/van_motion.py "$W"
+cd web
+export BASE=http://127.0.0.1:4201 D=../artifacts/check-11
+INDEX=$D/Sitara-Web-11/build-info.json ART=$D/review/package node test/package.mjs
+REF=$D/starts/native SAVED=$D/early/native/orbit.sitara ART=$D/review/starts node test/starts.mjs
+FLIGHT=$D/flight/native ART=$D/review/return node test/return.mjs
+REF=$D/abort/native/flight.json ART=$D/review/escape node test/escape.mjs
+REF=$D/ground/native SCENE=$D/native-scene.json ART=$D/review/ground node --experimental-strip-types test/ground.mjs
+for suite in preparation fit-reference road stairs crew-live recovery-live control-live replay-live keyboard-route walk ingress walking-resume checkpoints controller room room-review crew-desk replay flight
+do
+  ART=$D/review/$suite node --experimental-strip-types test/$suite.mjs || exit 1
+done
+```
+
+### Observations from the extraction
+
+- `pass11-tests.log` shows 100/100 native CTests. In `artifacts/verify/pair11-*.log` the nominal 5,146,158 ticks, 381 events and four fresh bookmark restorations agree. The early exercise ends on tick 283,650 with 154 events. Pad escape reaches recovery at tick 93,714, checks 16 transitions at actual speed and reports zero path disagreement. Launch site scene files match. Both engines pass 125 preparation samples and the extracted pilot passes 115 moving poses with eight door positions.
+- `extract11a` in artifacts/check-11 holds the offline package, 88 responsive preparation states, 22 fitting, 32 road and 42 stair views. The first phase test accidentally used old default 900e8c69 references instead of 62b83e90. The observed orbit ticks were 176,437 and 176,595. A guard now checks the native reference and recording identities first. `extract11-stale.log` reproduces the diagnostic. After generating both reference sets again with the same model and the ZIP pilot, `extract11d-starts.log` passed all 16 phase selections with recordings preserved.
+- `extract11b/crew-live` measures 78 gauge, 140 road and 120 stair intervals for each of 1920 × 1080 WebGPU and 1280 × 720 WebGL 2. The worker, presented clock, gauge, displayed speed, completion and actual actor poses were checked during motion. The 2,333 ms bend covered 2,350 ms of simulation at 1×. Both tiers gave 16.7 ms median and 16.7–16.8 ms p95. See `artifacts/verify/verify11-live.jpg`. The brake, stop, restart, door interlock and arrival passed. Both live recovery charts rendered 240 intervals at 60.0 fps. The live poll reloaded and a hold stopped the count. Replay preserved the parent flight.
+- `extract11c` and `extract11d` cover the keyboard, controller emulation, cabin, walk, resume, flight file transfer, checkpoint isolation, control hall, vetoes, flight, six completed return layouts, four escape layouts, fields, First Pad, 31 paired survey comparisons per backend and 31 flight mounts on three layouts. For portable file revision checks use `EARLIER` with a verified recording from the earlier model. On 320 × 568 the return test verifies cancellation rather than completion. Test evidence is local. The address, ZIP and source tag are independent of the older launchers.
+- Still unverified on physical Windows, touch, controller and minimum-spec machines. The native game does not yet expose the new preparation. The live path uses a simulated pressure, an inferred vehicle and an estimated service-stair interior. See [crew controls](m3-prep.md), [open issues](../KNOWN_ISSUES.md) and [storage](../STORAGE.md).

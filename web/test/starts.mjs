@@ -57,6 +57,11 @@ try {
           await fit('#home')
         }
         const live=await read()
+        const want=JSON.parse(await readFile(ref+'/'+id+'.json','utf8'))
+        check.equal(want.state.model,live.state.model,
+          'Wrong phase reference revision. Set REF to starts/native for this build.')
+        check.equal(saved.split(' ',2)[1],live.state.model,
+          'Wrong saved rehearsal revision. Set SAVED to early/native/orbit.sitara for this build.')
         check.equal(live.backend,query.includes('backend=gl')?'WebGL 2':'WebGPU')
         check.ok(await page.locator('#chooseStart').isVisible(),'title phase shortcut')
         if(touch)await click('#chooseStart')
@@ -88,7 +93,6 @@ try {
         else await key(String(id))
         await fit('#phasePicker')
         await shot('card'+id)
-        const want=JSON.parse(await readFile(ref+'/'+id+'.json','utf8'))
         check.match(await page.locator('#phaseTrack').innerText(),id===5||id===6||id===8?/exercise/i:/nominal/i)
         if(touch)await click('#phaseFly')
         else await key('Enter')

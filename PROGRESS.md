@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M3 · Web-11 from an extraction
+
+Q02–06, Q09, Q15–20, Q22–24, Q28 and Q33–41. Verified the local 37,922,416-byte ZIP and an identical extraction on 4201. 100 native tests passed. Recreated phase baselines after an obsolete model was caught. Two pilots agreed through nominal, early and escape recovery. Verified all 16 phase-picker cases, live crew controls, physical rooms, transfer, boarding, fields and replay. See the command matrix and scope below. The separate main sky revision still needs integration. [Verification](documentation/browser-week.md#web-11-crew-rehearsal).
+
 ## 2026-12-29 · M3 · Integrated crew and surface checks
 
 Q02–06, Q09, Q22, Q33–37 and Q40. Combined main 891df51 with the 016581c stair route. Preserved the directed tower floods, lift and cabin suppression. All 58 paired surface and stair views retained matching ticks. The approach, three crew, fitting, boarding, optics and study tests passed. See the memory deltas before further maps. [Verification](documentation/visual-overhaul.md#m3-merge-at-891df51-and-016581c).

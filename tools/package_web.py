@@ -50,6 +50,15 @@ Opening an HTML file directly will prevent the simulator from loading.
 Choose Begin mission and follow the on-screen instructions. Explore vehicle
 opens the engineering lab. Return with the browser's Back button.
 
+Before boarding, choose Suit up or press A for an optional rehearsal.
+Press Enter to follow the instructions, Q to change seats or D to delegate.
+Try O before testing a seal. A leak needs another fitting and pressure check.
+C changes views. Once all three seats are ready, join the van. H asks the
+driver to stop or continue. Leave when the side door opens. Follow the
+guide up the stairs. H stops or resumes the guide. Drag or use the arrows
+to look, and press Home to look ahead again. The flight, suit checks,
+shuttle and approach are simulations with estimated details.
+
 Before boarding, press E for the pad survey. Walk with WASD, look with
 the arrows and press F to log a distance. C returns to the crew.
 Press K for launch control and B to enter the room. Choose a viewpoint,

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Packaged Web-11 with the crew exercise and instructions. The new real-time check compares displayed gauge, speed and progress to the rendered simulation and verifies the actors during motion. [Review](documentation/browser-week.md#web-11-crew-rehearsal).
+
 - Applied the measured surface treatment and cabin exposure to the new crew route and retained the moving lift lighting. [Review](documentation/visual-overhaul.md#m3-merge-at-891df51-and-016581c).
 
 - Walk up the Second Pad service stairs after leaving the van. Pause the guide with H and look around. The view now follows the steps through each turn. [Review](documentation/m3-prep.md#service-stairs).
