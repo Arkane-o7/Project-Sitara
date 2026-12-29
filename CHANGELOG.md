@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Carry reflections and re-entry light onto the spacecraft, scatter spray at the actual impact, reflect the six inflation volumes and retain a wet deck after recovery. [Evidence](documentation/mission-light.md#return-and-retrieval).
+
 - Light the orbital stack from the sunlit portion of Earth and resolve shadows across cloud banks on both browser renderers. [Measurements](documentation/mission-light.md).
 
 - Keep keyframed exposure during deep-focus renders after the DawnCut update and separate cached output by lighting revision. [Review](documentation/director.md#dawncut-integration).

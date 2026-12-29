@@ -1,5 +1,7 @@
 # Handoff · Browser filmmaking and mission rehearsal
 
+On feature/mission-light, integrate the concurrent movie export and refresh the web input manifest before the pad and distribution checks. The well lighting passed both renderers. Inspect artifacts/well-rescue at 281922 and 283650.
+
 On feature/mission-light, use the prepared .local/mission-light checkout and `npm --prefix web run dev -- --port 4350`. Preserve 4330. Compare entry-light, water and crew-finish against the before captures. Check the current film cache key before merging. See [mission lighting](documentation/mission-light.md).
 
 Check [storage](STORAGE.md) with `python3 tools/storage.py` before large jobs. Unreal is installed.

@@ -1,5 +1,6 @@
 // Operate the boat through the ordinary recovery UI. No injected positions.
 import {openBrowser} from './browser.mjs'
+import {execFileSync} from 'node:child_process'
 import check from 'node:assert/strict'
 import {mkdir,writeFile} from 'node:fs/promises'
 const base=process.env.BASE??'http://127.0.0.1:4173'
@@ -108,6 +109,18 @@ try{
         }
         check.deepEqual(errors,[])
         await shot(target)
+        if(!touch&&(target===277258||target===281922)){
+          // An exposed basin should lose the turquoise water even if a
+          // sub-millimetre film remains in the C++ well. Sample the same
+          // left-hand patch as the water drains, away from the platform.
+          const rgb=execFileSync('magick',[out+'/'+tag+'-'+target+'.png','-resize','640x360!',
+            '-crop','80x30+88+170','+repage','-depth','8','rgb:-'])
+          check.equal(rgb.length,7200)
+          let delta=0
+          for(let i=0;i<rgb.length;i+=3)delta+=rgb[i+1]-rgb[i]
+          if(target===277258)check.ok(delta/2400>26,'Flooded well lost its water')
+          else check.ok(s.recovery.well.depth<.001&&delta/2400<20,'Water stretched over an exposed floor')
+        }
         if(!touch&&(target===246479||target===246590)) {
           await key('u')
           const angles=target===246479?[['idle-bow',445]]:[['broadside',166],['bow',480]]

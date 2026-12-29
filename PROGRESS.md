@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 · Entry through recovery
+
+TypeScript, entry-light, earthlight, water, crew-finish and rescue passed in the mission-light checkout. Reworked spray shading and sub-millimetre coverage after image inspection. Repeated water, crew-finish and rescue and passed recovery-live at 1920 × 1080 WebGPU and 1280 × 720 WebGL 2. Each had a median 16.7 ms and p95 16.8 ms over 240 recovery room intervals. See artifacts/{hull,sea,well}-* and [comparison notes](documentation/mission-light.md#return-and-retrieval). Verify the added floor pixel assertion in the next run. Physical phones, Windows and native parity remain open.
+
 ## 2026-12-29 · M4 · Clouds and reflected Earth light
 
 In .local/mission-light from 7338c44, captured before-{optical,launch-look,sky-crossing,water,crew-finish}. The new earthshine check first failed on missing code. Passed node --experimental-strip-types web/test/earthshine.mjs, TypeScript, earthlight, sky-crossing, survey, track, tests/limb.py and tests/web_limb.py. Inspect artifacts/bank2-* and reg-sky-crossing. The [measurements and limits](documentation/mission-light.md) include the exposure correction. Native rendering, entry and retrieval comparisons remain open. Preserve parallel director work.

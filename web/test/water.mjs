@@ -48,6 +48,9 @@ try{
         const live=wet.floats.filter(v=>v.radius>0)
         check.equal(fabric.bags,live.length)
         check.ok(sea.visible&&Math.abs(sea.origin+wet.clearance)<.0003)
+        if(t===6&&!night)check.ok(sea.spray>50,'Expected a visible impact fan')
+        if(t>=70)check.equal(sea.spray,0,'Spray must fall out, even on a large step')
+        if(t===6||t===70)check.deepEqual((await capture(0)).sea,sea,'Paused water changed')
         for(const b of live){
           const litres=4000*Math.PI*b.radius**3/3
           check.ok(Math.abs(litres-b.fill*(b.index<3?720:400))<.00001)

@@ -1,7 +1,9 @@
+import {deckLight} from './deck-light'
 import {contactLight} from './contact-light'
 import {armLight} from './arm-light'
 import {bounce} from './bounce'
 import {cloudSampler,discLight} from './earthshine'
+import {hullLight} from './hull-light'
 import * as T from 'three/webgpu'
 import {fog,positionView,renderGroup,uniform} from 'three/tsl'
 import {transferRig} from './transport'
@@ -129,7 +131,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const cabin=installCabin(m,low)
     const [effects,rescue]=await Promise.all([exhaust(m,low,earth.air),recoveryAssets(low)])
     near.add(rescue.scene,effects.bay.group)
-    near.add(m.ship,landscape,effects.light,...effects.ducts,effects.bounce,effects.wake,effects.plume,effects.fabric.group,effects.water.mesh,...effects.lights)
+    near.add(m.ship,landscape,effects.light,...effects.ducts,effects.bounce,effects.wake,effects.plume,effects.fabric.group,effects.water.mesh,effects.water.impact,...effects.lights)
     const wings=wingRig(m.objects.get('SM')!)
     const grids=gridRig(m.objects.get('ES')!)
     const [bottom,top]=m.parts.get('FLP.Wires')!.bounds_enu.map(local)
@@ -137,10 +139,10 @@ export async function openWorld(canvas:HTMLCanvasElement) {
                     inverse:new T.Quaternion(),mesh:m.objects.get('FLP.Wires')!}
     const standard=workStandards(m.pad,m.objects.get('FLP.Light')!,m.parts.get('FLP.Light')!,low)
     const arm=armLight(m,rescue.parts,site.grain,low,options.get('indirect')!=='0')
-    return {effects,rescue,m,cabin,arm,apron,blueprint,site,wings,grids,wireSpan,standard,
+    return {effects,rescue,m,cabin,arm,hull:hullLight(m,site.grain),apron,blueprint,site,wings,grids,wireSpan,standard,
             towerLight:towerLight(m.objects.get('LPS')!),
             fitting:fittingRoom(rescue.parts,low),transport:transferRig(m.pad,rescue.parts,low),
-            car:liftLighting(m.objects.get('LIFT')!),
+            deck:deckLight(rescue.parts,site.grain),car:liftLighting(m.objects.get('LIFT')!),
             motion:groundMotion(m),clear:remoteTest(m.objects)}
   })
   let model:Awaited<typeof ready>|undefined
@@ -206,6 +208,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
       object.visible=part.landed===null&&camera.position.distanceToSquared(object.position)<=1e9
     }
     model.rescue.update(frame,cameras.mode==='seat'?f.crew:0)
+    model.deck(f,indirect)
     model.wings.apply(f.habitat)
     model.grids.apply(f.escape)
     model.cabin.update(f,cameras.mode)
@@ -360,6 +363,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
       ambient.groundColor.multiplyScalar(ambient.intensity).lerp(nadir,a)
       ambient.intensity=1
     }
+    model.hull(frame,reflected,daylight)
     horizon.value.set(0x334767).lerp(new T.Color(0x9bc3e2),daylight)
     // Match the integrated sky across the near mesh. At 2.4 km the
     // A15 green-band extinction is ~0.043, i.e. (0.000087 * 2400)^2.
