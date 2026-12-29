@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Applied the measured surface treatment and cabin exposure to the new crew route and retained the moving lift lighting. [Review](documentation/visual-overhaul.md#m3-merge-at-891df51-and-016581c).
+
 - Walk up the Second Pad service stairs after leaving the van. Pause the guide with H and look around. The view now follows the steps through each turn. [Review](documentation/m3-prep.md#service-stairs).
 
 - Ride the three-seat shuttle, switch among six views, ask the driver to brake and watch the door open at the apron. [Review](documentation/m3-prep.md#shuttle).
@@ -15,6 +17,13 @@
 - Added an optional recorded three-seat suit check, recoverable loose ring and 98.447 m final approach to the shared simulation. The default countdown remains available. [Review](documentation/m3-prep.md).
 
 - Rebuilt the lift from the installation photograph. Added view-dependent panel reflections, the shaft lights and checks for aperture geometry and moving clearance in both clients. [Review](documentation/m3-lift.md).
+- 29 December 2026 · Web-10b-Light is a local browser package with seven duties and the revised [lighting and finishes](documentation/visual-overhaul.md). The original Web-10b remains available.
+
+- The browser P camera now uses ACES and adds highlight glow on WebGPU High. Recovery visors reflect the overhead structure and the woven pressure suit has a finer finish. [Review](documentation/visual-overhaul.md#surface-and-light-checkpoint)
+
+- The browser access covers now catch cooler walkway light. The cockpit sheds excess amber spill. High adds reflection lighting and WebGPU close-up ambient occlusion.
+
+- 29 December 2026 · Surface branch adds generated brushed metal, woven cloth, foil, concrete, paint, rubber, deck and wood finishes to the browser, including cutaway views.
 
 - Verified the Web-10b archive with both graphics paths, through crew recovery, replays, held polls, paired desks and live entry. The test Mac sustained 60 fps in the timed room, chart and entry samples. [Review](documentation/browser-week.md#extracted-route-checks--29-december).
 

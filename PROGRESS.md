@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M3 · Integrated crew and surface checks
+
+Q02–06, Q09, Q22, Q33–37 and Q40. Combined main 891df51 with the 016581c stair route. Preserved the directed tower floods, lift and cabin suppression. All 58 paired surface and stair views retained matching ticks. The approach, three crew, fitting, boarding, optics and study tests passed. See the memory deltas before further maps. [Verification](documentation/visual-overhaul.md#m3-merge-at-891df51-and-016581c).
+
 ## 2026-12-29 · M3 · Service stairs and guide
 
 Q02–06, Q09, Q19, Q22–24, Q28, Q33–37 and Q40. The two-tier export now connects the shuttle stop to the deck with an open door, turning well and guarded outer stair. G142/143 resolve the entrance and red rails. The inside route remains estimated. Cleared 486 support failures per tier and a guard through the walk. Verified 634 poses per tier, 125 paired samples, 42 browser views, holds, mouse, keys and handover. Preserved both Mac executables and reclaimed only 944,695,312 bytes of verified superseded compiler outputs. See [storage](STORAGE.md#closed-mac-game-objects). The main branch advanced to 891df51 during this work. [Verification](documentation/m3-prep.md#service-stairs).
@@ -29,6 +33,29 @@ Q03–09, Q19, Q22–24, Q28, Q37, Q39 and Q40. The optional pilot exercise foll
 ## 2026-12-29 · M3 · Rebuild the Second Pad lift
 
 Q02, Q03, Q04, Q06, Q09, Q10, Q18, Q19, Q28, Q30, Q33–37 and Q40. Main and the peeled playable-m3-web-10b tag verified at 5ca359f. G120 changed the car to six glazed openings and metal sides. Tests caught a stationary wall overlap and a 5.50 px miss. Final WebGPU and WebGL 2 renders each pass 48 edge checks. Both Mac editor tiers pass the same path. See artifacts/verify/lift-doorway-proof.jpg, lift-ue-pairs.jpg, g120g-paired.log and g120h–j. Corrected a stale guide elevation test and a missing zero-time draw on manual reload. Launch the development checkout on port 4185. The 4198 archive, standalone Mac app and Windows coverage are unchanged. No independent interior scale or second camera. [Verification](documentation/m3-lift.md).
+## 2026-12-29 · Q03 · Playable Web-10b-Light
+
+Built with `python3 tools/package_web.py Sitara-Web-10b-Light` at 9fef173. Moved just the new folder and tested ZIP (36,322,199 bytes) to the main checkout under artifacts/package. Ran `python3 artifacts/package/Sitara-Web-10b-Light/serve_web.py --no-open --port 4319` there, verified 54 files. In .local/surface-light/web ran `for check in optical recovery-live crew-finish; do BASE=http://127.0.0.1:4319 ART=../artifacts/pkg-$check node test/$check.mjs || exit 1; done`. Both backends passed six cameras and override, tick 19100, live recovery timing and transfer, front and side review and restore. Recovery delivered 60.0 mean fps over 240 intervals, p95 16.8 ms (1920 × 1080 WebGPU High and 1280 × 720 WebGL 2 Low, this Mac only). The local comparison artifacts/before-after.jpg places Web-10b on the left and the revised arm, deck and ascent on the right. Selected three unedited captures for Movies/Sitara/2026-12-29-Surface-and-Light. No external upload.
+
+`python3 tools/check_kit.py` passed. Storage including the capture library measured 91.55 GB, 50.95 GB free. The package predates the concurrent lift and shuttle work. No physical phone, entry-level PC, Windows or Unreal validation of this revision. Follow [the review order](documentation/visual-overhaul.md) for the remaining checks.
+
+## 2026-12-29 · Q02 · Cinematic and crew checks
+
+Surface branch, Web-10b assets. Ran [optical, crew-finish, flight, ingress and study](documentation/visual-overhaul.md#surface-and-light-checkpoint) on port 4318 after the production build. Compare artifacts/crew-old, crew-light and crew-final. Front, side and normal view agreed on three seats at tick 5146158 for both backends. The six camera cuts in artifacts/old-lens versus timed retained identical state through each override. Reduced the glare from artifacts/lens1. Fixed-step 1280 × 720 advancing frames after tick 19000 measured p95 ≤16.8 ms, sampled allocations 253.4 MB GPU and 162.0 MB GL. Three layouts passed held countdown, boarding, doors, orbit at tick 178142 and cutaways in artifacts/final-{flight,ingress,study}. The sensitivity of optical timing to device and display refresh is untested elsewhere.
+
+Reused the Web-10b package inputs after checking their build-info hashes and the independent recovery manifest. Built the Release pilot with `cmake -S simulation -B build/native -DCMAKE_BUILD_TYPE=Release` and `cmake --build build/native -j2 --target pilot`. `python3 tools/web_inputs.py` passed all 40 prepared files, 93 parts and pilot agreement. No UE client rebuild.
+
+## 2026-12-29 · Q02 · Close lighting
+
+Built on the surface worktree with Web-10b data. Ran `npm --prefix web run build`, preview port 4318, then `BASE=http://127.0.0.1:4318 ART=../artifacts/contact node test/recovery-live.mjs` in web. Recovery clock and moving plot passed 240 intervals on each path, 60.0 mean FPS on this Mac at 1920 × 1080 WebGPU and 1280 × 720 WebGL 2. WebGPU p95 16.8 ms, GL 16.7. Inspected the matched route at artifacts/contact-final against artifacts/before, including ticks 709, 758 and 838. Earlier artifacts/light still showed amber flooding. Reduced upper lamp spill, restrained the retainer halo from artifacts/cover, repeated both tiers. Close-up contact is screen-space and can miss hidden geometry. High reached about 232 MB sampled renderer allocation in the cabin. No native, real low-end, sustained memory or handheld certification.
+
+## 2026-12-29 · Q02 · Mapped browser hardware
+
+In the surface worktree used the Web-10b site data and ran `npm --prefix web run build` and `npm --prefix web run preview -- --port 4318`. In web ran `node --experimental-strip-types test/surface-uv.mjs`, then `BASE=http://127.0.0.1:4318 ART=../artifacts/study node test/study.mjs` and [the same route for surfaces](documentation/visual-overhaul.md#verification) into artifacts/mapped. Passed indexed hard corners, low slices, indexed colour transfer, detached layers and 1,592 High / 752 Low cut caps including phone Low. Inspected both tiers. Reduced the mottled cockpit deck after artifacts/finish. At 1280 × 720 both tiers retained ≤16.8 ms p95 warm intervals across the five measured views. Peak renderer-reported totals in these snapshots rose 192.1→209.7 MB High and 154.4→158.4 MB Low. These are sampled renderer counters, not hardware memory peaks. Full flight, native materials and real low-end hardware remain open.
+
+## 2026-12-29 · Q02 · Browser surface baseline
+
+On feature/surface-light, ran [the fixed-view route](documentation/visual-overhaul.md#verification) against Web-10b. Both backends passed eight shots each at 1280 × 720. Inspected artifacts/before including hatch at tick 758, the crew at 5146158 and the console at 176595. Hardware lacks texture coordinates and all four main GLBs lack embedded texture maps. Hatch lighting is flat and warm. Baseline 45-interval p95 values were 16.7–16.8 ms on this host. Live and low-end timing remain separate.
 
 ## 2026-12-29 · M3 · Verified Web-10b extraction
 

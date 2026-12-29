@@ -1,3 +1,5 @@
+import {contactLight} from './contact-light'
+import {bounce} from './bounce'
 import * as T from 'three/webgpu'
 import {fog,positionView,uniform} from 'three/tsl'
 import {transferRig} from './transport'
@@ -32,6 +34,8 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   const sky=createSky(low,earth,detail,regional)
   const cameras=new Cameras(canvas)
   const {map,camera}=cameras
+  const contact=contactLight(renderer,camera,low)
+  if(!low)near.environment=bounce(false)
   far.add(sky.dome)
   const horizonLight=new T.Vector3(),crossSky=new T.Vector3()
   const ambient=new T.HemisphereLight(0xbcd9ff,0x7a675c,1.5)
@@ -45,7 +49,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   near.fogNode=fog(horizon,tau.negate().exp().oneMinus())
   near.add(ambient,sun,sun.target,flood,flood.target)
   const lamps=[[0,12.46,2.03,2.1,3.4],[0,9.78,2.49,8,5.8],[0,9.70,40.02,7,5.8],
-    [.15,6.57,39.50,4,5.8],[-.24,3.73,39.44,2.4,5.8]].map(([e,n,u,p,d],index)=>{
+    [.15,6.57,39.50,2.1,5.8],[-.24,3.73,39.44,2.4,5.8]].map(([e,n,u,p,d],index)=>{
       const lamp=new T.PointLight(index===0?0xe8f5ff:0xffe7d5,p,d)
       lamp.position.copy(local([e,n,u]))
       return lamp
@@ -118,10 +122,6 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   const enter=async()=>{model=await ready}
   function set(mode:CameraName){cameras.mode=mode;cameras.reset()}
   function draw(f:Snapshot,home:boolean,elapsed:number,inspect=false,directed=false) {
-    if(canvas.classList.contains('cinematic')!==directed){
-      canvas.classList.toggle('cinematic',directed)
-      renderer.toneMappingExposure=directed?1.07:1
-    }
     const frame=new Frame(f)
     const global=home || cameras.mode==='map'
     // Three's V grows northward. Compensate eastward surface
@@ -168,7 +168,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     lamps[0].position.y=2.03+f.access.feet[2]
     for(const lamp of lamps)lamp.visible=cameras.mode==='walk'
     // Keep the near end of the bridge from overexposing the shroud.
-    lamps[4].intensity=1.2-.75*f.access.travel
+    lamps[4].intensity=.92-.48*f.access.travel
     for(const part of f.parts){
       if(part.attached||part.pending){
         model.motion.stack(f,part,frame.ship)
@@ -207,7 +207,8 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const daylight=T.MathUtils.smoothstep(sunElevation,-.16,.17)
     const groundLight=1-T.MathUtils.smoothstep(f.altitude,100,480)
     const air=1-T.MathUtils.smoothstep(height,2500,60000)
-    model.site.light(groundLight,padDistance,f.railYaw)
+    const cabinView=['seat','left','right'].includes(cameras.mode)
+    model.site.light(groundLight,padDistance,f.railYaw,cabinView)
     const cosine=subjectUp.dot(localSun)
     const dusk=effects.twilight(cosine)*Math.exp(-Math.max(0,distantSite?height:f.altitude)/12000)*(1-groundLight)
     horizonLight.copy(localSun).addScaledVector(subjectUp,-cosine).normalize()
@@ -269,13 +270,20 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     flood.target.position.copy(pad).y+=24
     const table=f.yard?.live?effects.bay.padFill(pad.length()):T.MathUtils.smoothstep(mobileRange,205,350)
     flood.intensity=(2.6-daylight*1.55)*groundLight*table
-    const cabinView=['seat','left','right'].includes(cameras.mode)
+    const onArm=cameras.mode==='walk'&&f.access.feet[2]>34
+    if(onArm){
+      flood.intensity*=.23
+    }
     if(cabinView){
       flood.intensity*=.045
       ambient.intensity=.5
     }
     if(!cabinView)ambient.intensity*=1-.72*model.rescue.shelter(camera.position)
     flood.visible=flood.intensity>0
+    if(near.environment){
+      near.environmentIntensity=cabinView?.29:air*(.19+daylight*.40)*(1-cloud*.48)
+      ambient.intensity*=.88
+    }
     horizon.value.set(0x334767).lerp(new T.Color(0x9bc3e2),daylight)
     // Match the integrated sky across the near mesh. At 2.4 km the
     // A15 green-band extinction is ~0.043, i.e. (0.000087 * 2400)^2.
@@ -287,9 +295,25 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     effects.water.update(frame,camera,shotAt?.subject==='boat')
     earth.sun.value.copy(localSun)
     sky.move(map,height,frame)
-    renderer.render(far,map)
-    renderer.clear(false,true,false)
-    renderLocal()
+    const drawScene=()=>{
+      renderer.render(far,map)
+      renderer.clear(false,true,false)
+      renderLocal()
+    }
+    if(directed){
+      // Confine the film response to this draw. The flight camera and the
+      // mission-control tracker can render different views in one frame.
+      renderer.toneMapping=T.ACESFilmicToneMapping
+      renderer.toneMappingExposure=1.055
+      try{
+        if(contact)contact(drawScene,true)
+        else drawScene()
+      }finally{
+        renderer.toneMapping=T.NeutralToneMapping
+        renderer.toneMappingExposure=1
+      }
+    }else if(contact&&(cabinView||onArm||shotAt?.subject==='egress'))contact(drawScene)
+    else drawScene()
   }
   const eye=new T.Vector3(),axis=new T.Vector3()
   function sound(f:Snapshot,rate=f.rate,crewRadio=false){

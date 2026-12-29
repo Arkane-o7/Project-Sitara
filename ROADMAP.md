@@ -2,6 +2,10 @@
 
 This file defines the work. [Progress](PROGRESS.md) records what actually runs. The numbers express priority, not a calendar. Keep a playable trunk. Carry a narrow working example through physics, controls, art and tests before scaling up a system.
 
+## Browser visual work across milestones
+
+Follow the approved [visual overhaul and test sequence](documentation/visual-overhaul.md) alongside the browser delivery week. Keep unfinished targets on this roadmap across releases.
+
 ## M0 · Prove the foundation
 
 Run the local inventory, numerical checks, vehicle asset test and render integration in [the first milestone](FIRST_MILESTONE.md). Establish a versioned scenario, a deterministic clock, input recording, an automated core run, a reusable Blender export and desktop and browser consumers. Check transport between them early. Keep the first scene small enough to profile on modest hardware.

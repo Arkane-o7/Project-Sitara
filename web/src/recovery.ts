@@ -1,3 +1,4 @@
+import {finishAssembly} from './finishes'
 import * as T from 'three/webgpu'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {visor} from './visor'
@@ -9,6 +10,7 @@ const upperBody=['REC.Suit','REC.Head','REC.ForeL','REC.ForeR','REC.UpperL','REC
 // position from a sighting, a search target, or the capsule ground track.
 export async function recoveryAssets(low:boolean) {
   const {scene}=await new GLTFLoader().loadAsync(low?'/recovery-low.glb':'/recovery.glb')
+  finishAssembly(scene,low)
   const parts=new Map<string,T.Object3D>()
   const lenses=new Map<T.Object3D,ReturnType<typeof visor>>()
   let work:T.SpotLight
@@ -28,11 +30,15 @@ export async function recoveryAssets(low:boolean) {
     // One downward work light for the handover. The deck is outside the
     // sun's shadow under the ship roof. Keep the source in the bay.
     if(id==='REC.Landing'){
-      const key=new T.SpotLight(0xfff0dc,low?12:23,5.5,1.05,.65)
+      const key=new T.SpotLight(0xfff7ec,low?10:16,5.5,1.05,.65)
       work=key
       key.position.set(-1.24,4.04,-2.86)
       key.target.position.set(0,1.86,-4.1)
       if(!low){
+        // Cool spill from the far bank defines the chair and suit edges.
+        const fill=new T.PointLight(0xc2dfff,5.6,3.8,2)
+        fill.position.set(1.33,3.55,-5.05)
+        p.add(fill)
         key.castShadow=true
         key.shadow.mapSize.set(1024,1024)
         key.shadow.camera.near=.15

@@ -24,6 +24,7 @@ Follow [the 100 GB budget](STORAGE.md), including Unreal. Run `python3 tools/sto
 
 ## Work cycle
 
+- Follow the approved [visual overhaul](documentation/visual-overhaul.md). Compare matched before and after views on WebGPU High and WebGL 2 Low, including close-up clipping checks and frame timings. Keep live instrument and simulation tests active.
 - Before building or revising real-world content, use the [reference guide](research/reference-guide.md). Actively seek the strongest accessible evidence across official data, real photographs and film, engineering documents, reusable 3D or CAD models, maps, terrain and satellite imagery. Compare independent sources, use them to correct the result and record the remaining uncertainty. Apply this to motion, sound and geography as well as geometry.
 - Treat real-world model fidelity as a release requirement. Audit existing meshes too. Begin with the [HLVM3 discrepancies](research/geometry.md). Compare measured geometry and matched reference views under the [model accuracy rules](MODEL_ACCURACY.md), fix visible mismatches and show before-and-after evidence before marking an asset complete. Keep unknown details visibly labelled.
 - Make the next observable change. Write a failing check or define an unambiguous visual comparison first. Implement, run the relevant program, inspect results, fix and rerun. Use the real core for every simulation client.
