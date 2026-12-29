@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Keep the exterior ignition lights in the shader during countdown. Verify delayed sound after an accelerated hold. Add reversible hatch and rollout checks and repeatable silent 720p captures of boarding and flight. See [Web-12-ArmSound](documentation/arm-light.md#web-12-armsound).
 - Combine the editable Director take with the access arm rehearsal in Web-12-Arm.
 - Add storm reflections, moving table contact and deflector lighting. Thin the distant canopy without a screen pattern and take the cinematic camera to the starboard window.
 - Walk the lit arm with a suited hand and follow the strip of light across the closing hatch. [Compare both backends](documentation/arm-light.md).

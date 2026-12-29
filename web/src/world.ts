@@ -349,7 +349,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     // Close hardware, the upper atmosphere and orbital cameras stay clear.
     coastal.value=(.000060+.000095*daylight)*Math.exp(-Math.max(height,0)/980)
     dry.value=.000087*Math.exp(-Math.max(height,0)/2200)
-    effects.update(frame,camera)
+    effects.update(frame,camera,exterior)
     effects.entry.update(frame,camera)
     effects.fabric.update(frame,camera,canvas.height)
     effects.water.update(frame,camera,shotAt?.subject==='boat')

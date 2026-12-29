@@ -45,6 +45,11 @@ try{
       else flight.set(t,r.state)
       const path=out+'/'+tag+'-'+t+'.png'
       await page.screenshot({path})
+      assert.equal(r.lighting.exposure,1.055)
+      assert.equal(r.lighting.bloom,tag==='gpu')
+      assert.ok(Math.abs(r.plume.deck+r.plume.ducts[0]+r.plume.ducts[1]-r.plume.lamp)<1e-6)
+      if(t===1239)assert.ok(r.plume.ducts.every(n=>n>0))
+      if(t===1288||t===2185)assert.deepEqual(r.plume.ducts,[0,0])
       if(t===2185){
         // The chase cut moves both jets left. Reusing the last glow
         // rendered at tick 1360 used to leave a luminous third streak.

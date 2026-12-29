@@ -96,7 +96,9 @@ export function sound(options:URLSearchParams,notice:(message:string)=>void){
     else next.fill(0)
     next.set(settings,fields)
     if(muted || !p || document.hidden)next[fields]=0
-    if(isolate && p && p[0]<68){next[10]=0;next[fields+6]=0}
+    // The meter isolates the launch transient. Holds and boarding advance
+    // world time, so key the quiet window to SI_S_MET (negative prelaunch).
+    if(isolate && p && p[2]<8){next[10]=0;next[fields+6]=0}
     let changed=seek
     for(let i=0;i<next.length && !changed;i++)changed=next[i]!==previous[i]
     if(changed) {

@@ -5,6 +5,8 @@ Direct a fictional Gaganyaan rehearsal from the launch pad at Sriharikota to orb
 
 ## Play the browser build
 
+[Board at dawn](http://127.0.0.1:4329/flight.html?arm=1) or [use WebGL 2 Low](http://127.0.0.1:4329/flight.html?arm=1&quality=low&backend=gl). Restart Web-12-ArmSound from the main checkout with `python3 artifacts/package/Sitara-Web-12-ArmSound/serve_web.py --no-open --port 4329`. Choose **Begin mission**. A and D sidestep. T turns. Walk toward the hatch with W, open with O, wait four seconds and enter with F. When seated, look back with T, fasten with B, seal with O and turn back with T. See the [lighting measurements](documentation/arm-light.md#web-12-armsound). Saves are local to each port.
+
 [Play Web-12-Arm](http://127.0.0.1:4328/flight.html?arm=1) or [start on Low](http://127.0.0.1:4328/flight.html?arm=1&quality=low&backend=gl). Restart the extracted package with `python3 artifacts/package/Sitara-Web-12-Arm/serve_web.py --no-open --port 4328`. Use Flight files to move saves between ports.
 
 [Work light preview](http://127.0.0.1:4327/flight.html?arm=1) uses `npm --prefix web run dev -- --port 4327`. [Lighting review and controls](documentation/arm-light.md).

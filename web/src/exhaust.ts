@@ -160,12 +160,16 @@ export async function exhaust(model:Assembly,low:boolean,air:T.Texture) {
   function enu(i:number,p:T.Vector3) {
     buf[input+i]=p.x;buf[input+i+1]=-p.z;buf[input+i+2]=p.y
   }
-  function update(frame:Frame,camera:T.PerspectiveCamera) {
+  function update(frame:Frame,camera:T.PerspectiveCamera,exterior:boolean) {
     wake.update(frame,camera)
     const f=frame.s
     const eye=camera.position
     const power=(i:number)=>f.parts[i].attached&&(f.firing&(1<<i))?
       Math.sqrt(Math.max(0,f.parts[i].flow/1850)):0
+    // Keep a stable shader layout across ignition. Switching point light
+    // counts at the flash used to stall the picture while the worklet ran.
+    // The reserved sources are dark until the pilot supplies power.
+    const armed=exterior&&f.met<12&&!f.escape?.fired
     const left=power(0),right=power(1)
     release.value=(left+right)>0?1:0
     base.value.copy(frame.ground).sub(eye)
@@ -177,7 +181,7 @@ export async function exhaust(model:Assembly,low:boolean,air:T.Texture) {
     // Use actual mouth height over the table for both handoffs.
     const clearance=mouth.value.y-frame.ground.y
     bounce.intensity=125*(left+right)*T.MathUtils.smoothstep(clearance,18,88)
-    bounce.visible=bounce.intensity>0
+    bounce.visible=armed||bounce.intensity>0
     if(bounce.visible)bounce.position.copy(mouth.value).addScaledVector(down.value,3)
     mouth.value.sub(eye)
     phase.value=f.world*.098
@@ -246,12 +250,12 @@ export async function exhaust(model:Assembly,low:boolean,air:T.Texture) {
     const turn=T.MathUtils.smoothstep(f.met,.015,.36)
     const share=.245*turn*(1-T.MathUtils.smoothstep(clearance,2,22))
     light.intensity=total*(1-share)
-    light.visible=total>0
+    light.visible=armed||total>0
     if(light.visible)light.position.copy(frame.shipPoint([0,0,0])).addScaledVector(down.value,1.03)
     for(let j=0;j<2;j++){
       const lamp=ducts[j]
       lamp.intensity=total*share*.5
-      lamp.visible=lamp.intensity>0
+      lamp.visible=armed||lamp.intensity>0
       if(!lamp.visible)continue
       // Follow the rehearsal duct centreline from below the nozzle to
       // the stationary outlet. The wind and steam come from the solver.

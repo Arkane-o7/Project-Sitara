@@ -58,6 +58,12 @@ at this address. Keep browser storage to retain them.
 Choose Begin mission and follow the on-screen instructions. Explore vehicle
 opens the engineering lab. Return with the browser's Back button.
 
+To start on the crew arm, open the running launcher's flight.html?arm=1
+and choose Begin mission. Use A and D to sidestep, T to turn around and
+W to approach the hatch. O opens it. Wait four seconds, then F enters.
+When seated, T looks back. Use B to buckle in, O to close and T to
+return to the instruments. U toggles the overlay.
+
 Before boarding, choose Suit up or press A for an optional rehearsal.
 Press Enter to follow the instructions, Q to change seats or D to delegate.
 Try O before testing a seal. A leak needs another fitting and pressure check.

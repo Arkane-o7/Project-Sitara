@@ -1,6 +1,6 @@
 # M3 · Light through the hatch
 
-Start [on the arm](http://127.0.0.1:4327/flight.html?arm=1) and choose **Begin mission**. This shortcut for the ordinary rehearsal walks the pilot to the lift and across the deck. The first eye is 1.64 m above the 37.53 m deck, on the centreline 5.30 m from the vehicle axis. Look south at tick 709. U hides the controls. Sidestep with A and D. T turns toward the lift. T again faces the hatch. Approach with W, use O and wait four seconds. F enters. After the camera settles, T faces the sill, B secures the belt, O closes both covers and T turns to the panel. Drag or use the arrows to take over. Reduced motion skips the camera travel.
+Start [on the arm](http://127.0.0.1:4329/flight.html?arm=1) and choose **Begin mission**. This shortcut for the ordinary rehearsal walks the pilot to the lift and across the deck. The first eye is 1.64 m above the 37.53 m deck, on the centreline 5.30 m from the vehicle axis. Look south at tick 709. U hides the controls. Sidestep with A and D. T turns toward the lift. T again faces the hatch. Approach with W, use O and wait four seconds. F enters. After the camera settles, T faces the sill, B secures the belt, O closes both covers and T turns to the panel. Drag or use the arrows to take over. Reduced motion skips the camera travel.
 
 ## Lighting experiment
 
@@ -12,7 +12,7 @@ The moving covers bound a direct strip and a softer diffuse return on the inside
 
 ## Repeat the comparison
 
-Use the browser with `?arm=1&manual&mute&probe&exposure=1&bloom=0`. In the console `sitaraIndirect(false)` disables only the work-light diffuse return. `sitaraWorkLights(false)` turns off the local light contribution for the seal check. Use true to restore either one. For normal live play append `&indirect=0` to the arm link for the diffuse comparison. From web, run `BASE=http://127.0.0.1:4327 TIMING=1 node test/arm-light.mjs`. Each backend saves the tick, state hash, eye, axes, exposure, sources, cover travel, resolution and renderer counters. The test compares the lit skin and source, shadowed handrail, glove, underside, narrowing direct strip and the entire sealed frame. Compare the full seals again with work lights off.
+Use the browser with `?arm=1&manual&mute&probe&exposure=1&bloom=0`. In the console `sitaraIndirect(false)` disables only the work-light diffuse return. `sitaraWorkLights(false)` turns off the local light contribution for the seal check. Use true to restore either one. For normal live play append `&indirect=0` to the arm link for the diffuse comparison. From web, run `BASE=http://127.0.0.1:4329 TIMING=1 node test/arm-light.mjs`. Each backend saves the tick, state hash, eye, axes, exposure, sources, cover travel, resolution and renderer counters. The test compares the lit skin and source, shadowed handrail, glove, underside, narrowing direct strip and the entire sealed frame. Compare the full seals again with work lights off.
 
 On the first warm stationary run, 36 frames of warmup and 120 measured RAF intervals per switch, WebGPU High median / p95 / p99 went from 16.6 / 17.8 / 18.2 ms to 16.7 / 17.1 / 18.0. WebGL 2 Low went from 16.4 / 17.9 / 18.1 to 16.5 / 17.5 / 18.0. Both at 1280 × 720 on the development Mac. The 11 × 14 × 25 and 6 × 8 × 15 grids cost 15,400 and 2,880 bytes. Initial setup measured 20 and 5.3 ms respectively before adding the glove. The switch varies contribution in an already compiled shader. This measurement does not isolate the cost of a texture read.
 
@@ -25,3 +25,28 @@ At tick 1360 `sitaraFades(false,true)` disables terrain range blending and `sita
 The shared simulation already supplies paired deflector outlets, wind and steam. A moving share of the deck light follows those outlets and falls as the bells clear the table. The sum is tested against the original power. Optical timing and the split are inferred. The distant listener continues to use the audio path from the shared pilot.
 
 In cinematic P, the real orbit is south of the peninsula. When the southwest coast is above the horizon and within the starboard field, the director uses that port. The trial aim point is approximately 9.5° N, 76.5° E. The window shows actual simulated cloud cover and can obscure land. The mount returns to chase outside the viewing cone. The camera never changes the orbit or attitude. Test the window around tick 124000, focus the flight canvas and use the arrows to take over.
+
+## Web-12-ArmSound
+
+The ZIP is 39,489,440 bytes, SHA-256 `8de571d36e19889cc6f71e20828c0bab614edb7d3634aca098e46031ac12cd8a`. All 57 installed files matched. The prior Arm ZIP remains on port 4328. The externally visible changes since that package are the steady light layout through ignition and the offline guide. The change to the audio isolation window affects diagnostic mode only.
+
+On Apple M4 Max with 36 GiB and muted headless Chrome 159, both renderers reported 1280 × 720. Each row is 120 warm frame intervals after 36 warmups at the arm or 45 in flight. These are requestAnimationFrame intervals with a 60 Hz cap. Memory is the renderer resource counter at the end, excluding browser and OS memory. Use `TIMING=1 node test/arm-light.mjs` and `GROUND=1 PASSES=1 SAMPLES=120 node test/atmosphere-cost.mjs` in web with BASE pointing at the local server.
+
+| Renderer and shot | Median ms | p95 ms | p99 ms | Bytes |
+| --- | ---: | ---: | ---: | ---: |
+| WebGPU High, arm | 16.7 | 17.4 | 17.9 | 238247627 |
+| WebGL 2 Low, arm | 16.8 | 18.2 | 18.3 | 160506791 |
+| High, pad | 16.6 | 17.5 | 17.6 | 229978109 |
+| High, rise | 16.5 | 17.6 | 17.7 | 232000847 |
+| High, trail | 16.7 | 17.6 | 17.7 | 232033313 |
+| Low, pad | 16.8 | 18.5 | 18.6 | 167003824 |
+| Low, rise | 16.8 | 18.5 | 18.5 | 167870413 |
+| Low, trail | 16.8 | 18.2 | 18.5 | 167890782 |
+
+High and Low with indirect disabled measured 16.7 / 16.8 / 17.4 and 16.8 / 18.2 / 18.4 ms. Setup including material binding took 14.8 and 6.4 ms. Begin was visible at 411 and 401 ms. Navigation through the initial pilot commands to walking controls took 1,067 and 801 ms on this repeat run. The earlier Arm build took 9,595 and 4,080 ms on first use. A first cabin screenshot took 3.2 s in development and 3.3 s on the new extraction under concurrent test load. A repeat took 168 ms. Startup, readback and shader compilation can dominate a cold run. These timings do not qualify physical low-end hardware.
+
+The isolated High / Low rail regions gained 4,259 / 4,067 pixels over one red level. The glove gained 892 / 1,069. The lamp, directly lit skin and sheltered sample remained unchanged by that measure. The warm sill count dropped from 46,196 / 46,928 to 12,530 / 12,798 and then zero. Full closed frames matched exactly with local lighting disabled. Reopening and reclosing from the seat matched slide, aperture and exposure at all 160 samples. Walk back across the lift threshold before boarding. Once aboard, the crew stay inside.
+
+The moving mount was 12 cm above the apron at 306710, seated by 307310 and remained there with the carrier gone at 339900. At 1288 the paired green levels and central gap measured 249 / 170 / 248 on High and 248 / 161 / 247 on Low. The old glow position after the rapid cut measured 9.19 and 0.34 red. A muted AudioWorklet rendered the distant launch at 5.22058 s and the tower at 0.12496 s. These are model delays. No speaker or room measurement was made.
+
+For the silent review footage, set a new ART directory and use `node test/arm-motion.mjs --movie` or `node test/flight-motion.mjs --movie` with FFmpeg available. Each shot samples every pilot tick at 20 Hz. The flight review joins separate views and the entry and splashdown phase presets. The stills in Movies/Sitara/2026-12-29-Arm compare the earlier preview with Web-12-Arm. Return.jpg includes the abort recovery drill. Native UE captures are separate in UE.jpg. Preserve original frames outside Git.

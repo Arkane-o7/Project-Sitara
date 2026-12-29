@@ -4,7 +4,7 @@ import {mkdir,writeFile} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import {openBrowser} from './browser.mjs'
-const base=process.env.BASE??'http://127.0.0.1:4327'
+const base=process.env.BASE??'http://127.0.0.1:4329'
 const out=process.env.ART??'../artifacts/arm-review'
 const compare=process.env.PATH_ONLY!=='1'
 await mkdir(out,{recursive:true})

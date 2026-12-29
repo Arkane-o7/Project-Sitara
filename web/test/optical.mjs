@@ -34,9 +34,13 @@ try{
       await page.screenshot({path:out+'/'+tag+'-'+name+'.png'})
       const manual=await key('p')
       assert.ok(!manual.directed)
+      assert.equal(manual.lighting.bloom,false)
+      assert.equal(manual.lighting.exposure,1)
+      assert.equal(state.lighting.exposure,1.055)
       assert.deepEqual(manual.state,state.state)
       const restored=await key('p')
       assert.equal(restored.mode,state.mode)
+      assert.deepEqual(restored.lighting,state.lighting)
       assert.deepEqual(restored.state,state.state)
       assert.deepEqual(errors,[])
       console.log(tag,name,tick,state.mode,state.state.phase)
@@ -57,6 +61,24 @@ try{
     assert.equal(sample.tick,'19100')
     assert.deepEqual(errors,[])
     console.log(tag,JSON.stringify(sample))
+    // Cross the cinematic cut points on the independent Continuous lens.
+    // It must never switch to the tower, range tracker or cabin window.
+    await page.reload()
+    for(const id of ['begin','primary','primary','primary']){
+      await page.click('#'+id)
+      await step()
+    }
+    await page.selectOption('#camera','director')
+    let frame=await step()
+    for(const tick of [1189,1200,1288,1359,1360,1361,2185,4600,19000,124000,128000]){
+      frame=await step(tick-Number(frame.state.tick))
+      assert.equal(+frame.state.tick,tick)
+      assert.equal(frame.mode,'director')
+      assert.ok(!frame.directed&&!frame.lighting.bloom)
+      assert.equal(frame.lighting.exposure,1)
+      assert.deepEqual(errors,[])
+    }
+    console.log(tag,'Continuous retained through the coastal pass')
     await page.close()
   }
 }finally{await browser.close()}

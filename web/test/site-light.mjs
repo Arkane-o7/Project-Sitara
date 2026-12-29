@@ -4,7 +4,7 @@ import {openBrowser} from './browser.mjs'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
-const base=process.env.BASE??'http://127.0.0.1:4327'
+const base=process.env.BASE??'http://127.0.0.1:4329'
 const out=process.env.ART??'../artifacts/site-review'
 const before=!!process.env.BEFORE
 await mkdir(out,{recursive:true})
