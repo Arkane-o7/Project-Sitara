@@ -40,7 +40,7 @@ void suitRoom(const Preparation& room, Tick tick, Emit emit) {
         const auto life=seconds(tick-room.began)+i*1.92;
         const auto dressing=suit.step==Step::Donning;
         const auto liner=suit.step==Step::Change || (dressing && localTime<10.);
-        const Vec3 bay{x,0.,0.},hip{x,-.118,.434};
+        const Vec3 bay{x,0.,0.},hip{x,-.118,.486};
         part("Rig",bay);
         part("Dial",{x-.565,.644,1.01},yaw(-130.+260.*suit.pressure/40000.));
         if(dressing) {
@@ -49,7 +49,7 @@ void suitRoom(const Preparation& room, Tick tick, Emit emit) {
         }
         // G135 lateral and G137 foot-end posture estimates. A single
         // hip origin closes two rigid joint chains on the real sockets.
-        const auto back=pitch(29.),thigh=pitch(-61.),lower=pitch(41.);
+        const auto back=pitch(29.),thigh=pitch(-68.5),lower=pitch(40.);
         const auto knee=hip+thigh.apply({0,-.412,0});
         part("Thigh",hip,thigh);
         part("Knee",knee,(thigh+lower).unit());
@@ -73,11 +73,21 @@ void suitRoom(const Preparation& room, Tick tick, Emit emit) {
         for (int side:{-1,1}) {
             const auto delay=side==1?.35:1.95;
             const auto fit=fastening?easeSuit((localTime-delay)/.7)-easeSuit((localTime-delay-.78)/.82):0.;
-            const auto lift=(testing?easeSuit(localTime/1.75):0.)*easeSuit((4.-localTime)/1.15);
+            const auto lift=easeSuit(double(suit.arms)/SuitCheck::reach);
+            const auto shoulder=Vec3{side*.201,.409,.034};
+            const auto upper=pitch(-18.*lift);
+            const auto elbow=shoulder+upper.apply({side*.020,-.259,.017});
+            joint(side==1?"UpperL":"UpperR",shoulder,upper);
             const auto breathe=scalar::sin(1.31*life+.2*side)*.54;
             const auto turn=Quaternion::about(Z,-side*rad*(2.+fit*14.));
-            joint(side==1?"ForeL":"ForeR",{side*.221,.15,.051},
-                  pitch(breathe-17.*fit-8.*lift)*yaw(-side*(1.+15.*fit))*turn);
+            // The gloves overlap in a different order for each couch.
+            // Clear the bent thighs before reaching forward, retracing
+            // this arc even if the operator stops the test mid-reach.
+            const bool high=side==(i==0?-1:1);
+            const auto rest=high?-1.:(i==2?-15.5:-10.5);
+            const auto wrist=rest*(1.-lift)+(high?9.:3.)*lift-48.*lift*(1.-lift);
+            joint(side==1?"ForeL":"ForeR",elbow,
+                  pitch(breathe-17.*fit+wrist)*yaw(side*(45.*lift-1.-15.*fit))*turn);
         }
     }
 }

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Improved suit-check framing on small screens. Hands lift through charging and return on venting, including an interrupted test. [Review](documentation/m3-prep.md#moving-shoulders-and-contact-checks).
+
 - Added three seated 3D suit stations, animated privacy screens, a mechanical pressure gauge per seat, movable visors and four room cameras. [Review](documentation/m3-prep.md#fitting-room).
 
 - Added a keyboard, pointer, touch and controller route through preflight checks, delegation and a recorded van stop. Corrected caption overlap on compact screens. [Review](documentation/m3-prep.md#browser-controls).

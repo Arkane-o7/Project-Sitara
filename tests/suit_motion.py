@@ -42,6 +42,11 @@ def exercise(pilot):
                 if key!='Head' and crew['outside'] is None:
                     assert angle(q)<.001
                 peak[key,i]=max(peak.get((key,i),0),angle(q))
+            for side,a in [('L',1),('R',-1)]:
+                upper=part('Upper'+side)
+                assert math.dist(run.relative(upper['r'],torso),(a*.201,.409,.034))<1.e-5
+                assert angle(local(upper,torso))<.001
+                assert math.dist(run.relative(part('Fore'+side)['r'],upper),(a*.020,-.259,.017))<1.e-5
             cap=part('Knee')
             assert cap['r']==part('Boot')['r']
             # The cloth follows the bisector of the shin and thigh.

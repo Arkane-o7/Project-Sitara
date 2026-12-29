@@ -3,7 +3,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {visor} from './visor'
 import type {Frame} from './coordinates'
 
-const upperBody=['REC.Suit','REC.Head','REC.ForeL','REC.ForeR']
+const upperBody=['REC.Suit','REC.Head','REC.ForeL','REC.ForeR','REC.UpperL','REC.UpperR']
 
 // The shared simulation exports live inertial poses. Never infer boat
 // position from a sighting, a search target, or the capsule ground track.

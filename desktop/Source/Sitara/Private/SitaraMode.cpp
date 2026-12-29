@@ -506,6 +506,7 @@ void ASitaraMode::Present()
                 const FString Id=Pose->GetStringField(TEXT("id"));
                 const bool OwnHelmet=bInCabin && Id.EndsWith(FString::FromInt(int(State->GetNumberField(TEXT("crew")))))
                     && (Id.StartsWith(TEXT("REC.Suit")) || Id.StartsWith(TEXT("REC.Head"))
+                        || Id.StartsWith(TEXT("REC.UpperL")) || Id.StartsWith(TEXT("REC.UpperR"))
                         || Id.StartsWith(TEXT("REC.ForeL")) || Id.StartsWith(TEXT("REC.ForeR")));
                 Mesh->SetVisibility(!OwnHelmet);
             }

@@ -13,7 +13,8 @@ struct SuitCheck {
     static constexpr Tick window=ticks(90);
     Step step=Step::Change;
     Result outcome=Result::None;
-    Tick elapsed{}, duration{}, timing=-1, measured=-1;
+    static constexpr Tick reach=ticks(2.);
+    Tick elapsed{}, duration{}, arms{}, timing=-1, measured=-1;
     double pressure{};
     bool leak{};
     unsigned trials{};

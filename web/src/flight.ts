@@ -131,9 +131,13 @@ async function start(){
   }
   crewView.onchange=()=>{focusCrew(crewView.selectedIndex);canvas.focus()}
   function frameCrew(){
-    world.cameras.crewWindow=crewControls.hidden||hud.hidden||innerWidth>680||innerWidth>innerHeight?
-      undefined:{top:crewSeats.getBoundingClientRect().bottom/innerHeight,
-        bottom:crewControls.getBoundingClientRect().top/innerHeight}
+    const camera=world.cameras
+    if(crewControls.hidden||hud.hidden){camera.crewWindow=undefined;return}
+    const a=crewSeats.getBoundingClientRect(),b=crewControls.getBoundingClientRect()
+    const portrait=matchMedia('(max-width:680px) and (orientation:portrait)').matches
+    camera.crewWindow=portrait?
+      {top:a.bottom/innerHeight,bottom:b.top/innerHeight,left:0,right:1}:
+      {top:0,bottom:1,left:a.right/innerWidth,right:b.left/innerWidth}
   }
   const fitPanels=new ResizeObserver(frameCrew)
   for(const p of [crewControls,crewSeats,hud])fitPanels.observe(p)

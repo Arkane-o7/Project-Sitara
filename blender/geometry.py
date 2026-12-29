@@ -120,7 +120,7 @@ class Part:
             # Keep folds continuous across the loft rings and retain hard
             # silhouette breaks on fittings and machined surfaces.
             soft=self.id.startswith(("MCC.OP","MCC.Head","REC.Suit","REC.Boot","REC.Thigh","REC.Landing",
-                                     "REC.Head","REC.Fore","REC.Knee")) and layer in (
+                                     "REC.Head","REC.Fore","REC.Upper","REC.Knee")) and layer in (
                 "sleeve","lap","leg","crew","glove","hood","visor","limbs","suit")
             # A creased front panel needs uninterrupted shading between
             # tightly spaced compression folds. Fittings live on other layers.

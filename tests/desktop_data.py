@@ -139,7 +139,8 @@ for stem in ['vehicle','vehicle-low','pad','pad-low','rig','recovery','recovery-
     if stem.startswith('recovery'):
         assert visors=={'REC.Suit1','REC.Suit2','REC.Suit3'},visors
         for i in range(1,4):
-            for part,layer in [('Suit','torso'),('Suit','sleeve'),('Boot','leg'),('Thigh','lap')]:
+            for part,layer in [('Suit','torso'),('Boot','leg'),('Thigh','lap'),
+                               ('UpperL','sleeve'),('UpperR','sleeve'),('ForeL','glove'),('ForeR','glove')]:
                 assert ('REC.'+part+str(i),layer) in baked,(i,part,layer)
         check_anchor('REC.Boat.eye',(0.,0.,48.))
         assert set(bounds)>={'REC.Boat','REC.Diver','REC.Swimmer','REC.Ship','REC.Gate','REC.Bed'}

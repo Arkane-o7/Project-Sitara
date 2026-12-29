@@ -29,3 +29,18 @@ All rates and volumes below are illustrative. Assumed free volume is 60 L. A reg
 G115, G135 to G139 are posture and fixture analogues, with multiple views, dates and roles. `artifacts/verify/suit17-photos.jpg` shows frames from ESA's 2015, 2017 and 2018 galleries. `suit20-chair.jpg` shows a 2011 training seat without an occupant. G118 includes a seated sequence. Searches for reusable matching seat and test stand CAD, manufacturer drawings, Indian flight suit checks and actual Indian test room photographs did not identify surveyed geometry. The [2018 seated image](https://www.esa.int/ESA_Multimedia/Images/2018/06/Sokol_suit_checks2) and [foot view](https://www.esa.int/ESA_Multimedia/Images/2015/09/Sokol_suit_pressure_testing) constrain relative positions. G29 applies to the Indian flight seat. A check stand and cabin seat need not share a posture.
 
 For repeatable measurements, the G135 web rendition was 718 × 1080. Inspect a 676 × 496 region from 31,584, displayed at 570 × 418. The near feet span just under 495 px, the horizontal rail is 48–50 px above the floor and the helmet centre is approximately 135,88. Compare the actual crew 1 side camera at 1280 × 900, concealed HUD, centred to 570 × 418 after resizing by height. The first 1.354 m post spacing, 724 mm stand width, 105 mm rail elevation and 434 mm seated hip are estimates. A single camera and no scale bar cannot recover absolute size. Three bays spaced 2.4 m apart, lighting, gauge shape and sweep, sleeves, console, privacy screen and all paint are original. There is no implied equipment vendor, test sequence or actual facility layout.
+
+### Fit from the near side
+
+For G135, use seven selected frame locations in the cropped image. The two feet are at (21,400) and (515,415), the lower rail ends at (21,350) and (515,367), the diagonal runs from (30,212) to (151,355), and the forward support ends at (515,250). These are hand picks. Allow several pixels for the diameter of each tube. Use the negative-X side of station 1. Fix range to 2.41 m and solve for yaw within ±0.07 rad, elevation from 0.03 to 0.2 rad, roll within ±0.1 rad, focal length and image offsets. The fit reaches two angle bounds. Range and focal length are not independently determined by the photograph.
+
+The 105 mm lower rail and initial frame gave an 8.44 px coordinate RMS error. The revised 130 mm rail, 52 mm lift of the shell and higher diagonal brought this to 4.16 px on the same points. Those are fit residuals only. Use the local numerical work in `artifacts/verify/suit29-{b,c}.py` and the actual camera comparison in `suit45-post-match.jpg` and `suit45-low-match.jpg`. The 570 × 418 High crop has the following approximate independent picks, in pixels from the top.
+
+| Feature | G135 | Earlier | Revised |
+| --- | ---: | ---: | ---: |
+| Helmet top | 44 | 77 | 61 |
+| Upper knee outline | 38 | 102 | 77 |
+| Top of dark boot | 103 | 174 | 149 |
+| Highest glove | 0, partly obscured | 135 | 64 |
+
+The glove now lifts instead of remaining over the lap. The real Sokol wearer still has a higher wrist and more upright boot. The simulated helmet appears smaller, the sleeve bands are fewer and the stand lacks the photographed red hardware and padded restraint straps. G137 supports bent knees and elevated heels but does not constrain their exact pose at a given pressure. Do not infer an Indian fitting-room procedure, calibrated body dimensions or a real seat from this comparison.

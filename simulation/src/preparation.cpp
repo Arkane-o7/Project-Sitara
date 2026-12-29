@@ -66,6 +66,8 @@ int SuitCheck::start(Flight& f,unsigned seat,int action) {
 }
 
 void SuitCheck::advance(Flight& f,unsigned seat,bool automatic) {
+    if (step==Step::Charging && arms<reach) ++arms;
+    if (step!=Step::Charging && arms>0) --arms;
     if (step==Step::Portable) return;
     if (next()) {
         if (automatic) start(f,seat,next());

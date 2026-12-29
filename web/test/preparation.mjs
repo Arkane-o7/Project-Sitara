@@ -49,6 +49,20 @@ try {
           if(item.id.startsWith('REC.Suit'))assert.equal(item.visor,f.state.prep.crew[Number(item.id.slice(-1))-1].visor)
         }
       }
+      if(['side','person','wide','dial'].includes(name)){
+        const ids=name==='wide'?[1,2,3].map(i=>'REC.Head'+i):name==='dial'?['REC.Dial1']:['REC.Head1','REC.Boot1']
+        for(const id of ids){
+          const pixel=f.fitting.parts.find(p=>p.id===id).pixel
+          const visible=await page.evaluate(([x,y])=>{
+            const clear=['#hud header','#suitRoster','#crewPanel','#hud footer'].every(sel=>{
+              const b=document.querySelector(sel).getBoundingClientRect()
+              return x<b.left-2||x>b.right+2||y<b.top-2||y>b.bottom+2
+            })
+            return clear&&x>5&&x<innerWidth-5&&y>5&&y<innerHeight-5
+          },pixel)
+          assert(visible,JSON.stringify({tag,name,id,pixel}))
+        }
+      }
       seen.push({name,prep:f.state.prep,seat:f.state.crew,eye:f.eye})
       return f
     }

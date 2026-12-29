@@ -91,7 +91,7 @@ def check_models(folder, stamps):
     missing = required - parts
     require(not missing, 'Missing assembly pivots '+', '.join(sorted(missing)))
     suit_parts = {'REC.Fitting'} | {f'REC.{key}{i}' for i in (1,2,3)
-        for key in ('Liner', 'Rig', 'Blind', 'Dial', 'Feed', 'Head', 'Suit', 'Boot', 'Thigh', 'ForeL', 'ForeR')}
+        for key in ('Liner', 'Rig', 'Blind', 'Dial', 'Feed', 'Head', 'Suit', 'Boot', 'Thigh', 'ForeL', 'ForeR', 'UpperL', 'UpperR')}
     for suffix in ('', '-low'):
         require(suit_parts <= part_names(folder/('recovery'+suffix+'.glb')),
                 'Refresh the fitting room and suit rigs '+suffix)

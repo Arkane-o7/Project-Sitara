@@ -114,17 +114,18 @@ export function fittingRoom(objects:Map<string,T.Object3D>,low:boolean){
     edge.position.set(centre+.48,2.,-1.56)
     fill.position.set(centre+1.72,1.38,.775)
     const side=view===2,wide=view===3,dial=view===1
-    const reference=side&&f.crew===1
+    const gap=cameras.crewWindow
+    const reference=side&&f.crew===1&&!gap
     const target=reference?local([x,.054,.46]):wide?local([0,0,.82]):dial?local([x-.565,.655,.979]):
       local([x,side?.07:0,side?.546:.637])
     const point=reference?target.clone().add(local([-2.40302,.16849,.07229])):wide?local([-.42,-3.96,1.93]):dial?local([x-.76,-.149,1.143]):
       side?local([x-1.694,-.079,.89]):local([x-1.42,-1.476,1.46])
-    // Preserve a clear view of the activity above the portrait controls.
-    const gap=cameras.crewWindow
-    const windowH=gap?Math.max(.18,gap.bottom-gap.top):1
+    // Fit the unoccluded rectangle between the live roster and actions.
+    const windowH=gap?Math.max(.12,gap.bottom-gap.top):1
+    const windowW=aspect*(gap?Math.max(.17,gap.right-gap.left):1)
     const middle=gap?(gap.top+gap.bottom)/2:.5
-    const span=reference?2.41*418/751.7:wide?Math.max(3.97/windowH,8.4/aspect):
-      dial?Math.max(.52/windowH,.548/aspect):Math.max(1.38/windowH,1.83/aspect)
+    const span=reference?2.41*418/751.7:wide?Math.max(3.97/windowH,7.14/windowW):
+      dial?Math.max(.52/windowH,.548/windowW):Math.max(1.38/windowH,1.69/windowW)
     const offset=point.sub(target)
     const yaw=cameras.yaw,tilt=cameras.tilt
     const polar=new T.Spherical().setFromVector3(offset)
@@ -132,20 +133,25 @@ export function fittingRoom(objects:Map<string,T.Object3D>,low:boolean){
     polar.phi=Math.max(.25,Math.min(1.61,polar.phi+tilt))
     if(wide||dial)polar.theta=Math.max(-.45,Math.min(.45,polar.theta))
     c.position.setFromSpherical(polar).add(target)
-    c.fov=T.MathUtils.clamp(T.MathUtils.radToDeg(2*Math.atan(span*.5/offset.length()*cameras.zoom)),10,106)
+    c.fov=T.MathUtils.clamp(T.MathUtils.radToDeg(2*Math.atan(span*.5/offset.length()*cameras.zoom)),10,162)
     c.near=.016;c.far=19
     c.aspect=aspect
     c.up.set(0,1,0)
     c.lookAt(target)
     if(reference)c.rotateZ(.04032)
-    const horizontal=w<900&&!gap ? .04*w : 0
+    const horizontal=gap?(.5-(gap.left+gap.right)/2)*w:0
     c.setViewOffset(w,h,reference?.0341*h:horizontal,(.5-middle-(reference?.0551:0))*h,w,h)
     c.updateProjectionMatrix()
     return scene
   }
-  function report(){
+  function report(camera:T.PerspectiveCamera){
+    // The probe uses the actual view and projection matrices after drawing.
+    const screen=(p:T.Object3D,x:number,y:number,z:number)=>{
+      const v=p.localToWorld(local([x,y,z])).project(camera)
+      return [(v.x+1)*innerWidth/2,(1-v.y)*innerHeight/2]
+    }
     return [...parts].filter(([,p])=>p.visible).map(([id,p])=>({
-      id,position:p.position.toArray(),rotation:p.quaternion.toArray(),visor:visors.get(id)?.rotation.x
+      id,pixel:id.startsWith('REC.Boot')?screen(p,0,-.40,.085):screen(p,0,0,0),position:p.position.toArray(),rotation:p.quaternion.toArray(),visor:visors.get(id)?.rotation.x
     }))
   }
   return {draw,report}

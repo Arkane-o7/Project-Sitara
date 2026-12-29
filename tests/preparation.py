@@ -83,6 +83,11 @@ def check(exe):
         prep(3)
         advance(500)
         assert 'REC.Blind1' not in poses() and 'REC.Suit1' in poses() and 'REC.Feed1' in poses()
+        for side in 'LR':
+            fore=poses()['REC.Fore'+side+'1']
+            upper=poses()['REC.Upper'+side+'1']
+            assert fore['r'][2]>.68 and fore['r'][2]<upper['r'][2]
+            assert abs(math.dist(fore['r'],upper['r'])-math.sqrt(.02**2+.259**2+.017**2))<1e-8
         w,x,y,z=poses()['REC.Dial1']['q']
         assert abs(2*math.degrees(math.atan2(y,w))-(-130+260*seat()['pressurePa']/40000))<.001
         assert 0<seat()['pressurePa']<20000 and seat()['step']=='charging'
@@ -110,6 +115,25 @@ def check(exe):
         advance(100)
         assert seat()['step']=='test'
         prep(3)
+        straight=poses()['REC.ForeR1']['r']
+        start_fill=send('save')['save']
+        advance(10)
+        quarter=poses()['REC.ForeR1']['r']
+        advance(10)
+        half=poses()['REC.ForeR1']['r']
+        assert straight[2]<quarter[2]<half[2]
+        prep(8)
+        assert poses()['REC.ForeR1']['r']==half
+        reversing=send('save')['save']
+        advance(10)
+        assert poses()['REC.ForeR1']['r']==quarter
+        advance(10)
+        returned=poses()
+        assert returned['REC.ForeR1']['r']==straight
+        send('restore '+reversing)
+        advance(20)
+        assert returned==poses()
+        send('restore '+start_fill)
         advance(100)
         p=seat()['pressurePa']
         assert 2900<p<3050,p

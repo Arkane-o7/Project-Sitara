@@ -12,7 +12,9 @@ for quality in ('','-low'):
     for i in range(1,4):
         x=(i-2)*2.40
         key='Rig'+str(i)
-        assert parts['REC.'+key]['sockets']['hip']==[x,-.118,.434]
+        assert parts['REC.'+key]['sockets']['hip']==[x,-.118,.486]
+        for side in ['L','R']:
+            assert 'REC.Upper'+side+str(i) in parts
         stand=limits(key,'stand')
         assert abs(stand[2][0])<.001 and .69<stand[2][1]<.99,stand
         assert .70<stand[0][1]-stand[0][0]<.90,stand

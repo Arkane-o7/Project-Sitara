@@ -108,6 +108,13 @@ def arm(p,s,i,standing,joints):
         elbow=Vector((s*.267,.128,.023))
         wrist=Vector((s*.274,-.088,.139+s*.021))
     a,b,c=shoulder,elbow,wrist
+    if joints is not None:
+        # The egress pose retains the original shoulder angle. In the
+        # suit room the upper and lower limbs rotate about separate pins.
+        label='UpperL' if s>0 else 'UpperR'
+        p=GarmentPart("REC."+label+str(i+1),"Upper sleeve",a,REFERENCES,p.detail)
+        p.socket('elbow',b)
+        joints.append(p)
     p.layer="sleeve"
     ellipse(p,"pressure",a,(.081,.091,.083))
     ellipse(p,"gusset",b,(.067,.069,.066))

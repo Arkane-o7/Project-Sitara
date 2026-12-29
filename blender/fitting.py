@@ -17,7 +17,8 @@ FINISH.update({
     'prep_cotton':('304974',.02,.84),'prep_liner':('445f8c',.02,.71),
 })
 SRC=['G29','G115','G135','G136','G137','G138','G139','synthetic']
-HIP=(0.,-.118,.434)
+RAISE=.052
+HIP=(0.,-.118,.486)
 METER=(-.565,.665,1.01)
 
 # Engraved strokes for bay numbers and physical instrument ticks.
@@ -52,17 +53,17 @@ def seat(detail,i):
     # machined Kazbek-type shell with its raised heel bed.
     for side in (-1,1):
         dx=x+.362*side
-        for y,h in ((-.623,.396),(.731,.831)):
+        for y,h in ((-.623,.396+RAISE),(.731,.831+RAISE)):
             p.rod('prep_blue',(dx,y,.015),(dx,y,h),.016)
             p.rod('prep_ivory',(dx,y,0),(dx,y,.043),.022,.019,n=10)
             p.rod('prep_steel',(dx,y,h-.042),(dx,y,h),.021,n=10)
-            p.rod('prep_blue',(dx,y,.105),(x,y,.105),.016)
-        p.rod('prep_blue',(dx,-.623,.105),(dx,.731,.105),.016)
-        p.rod('prep_blue',(dx,.731,.436),(dx,.402,.106),.0135)
-        p.rod('prep_blue',(dx,.731,.391),(dx,.566,.569),.012)
-        p.rod('prep_blue',(dx,-.623,.368),(dx,-.529,.416),.0145)
-        p.rod('prep_blue',(dx,-.529,.416),(x,-.529,.416),.016)
-        p.rod('prep_blue',(dx,.731,.497),(x,.731,.497),.0155)
+            p.rod('prep_blue',(dx,y,.130),(x,y,.130),.016)
+        p.rod('prep_blue',(dx,-.623,.130),(dx,.731,.130),.016)
+        p.rod('prep_blue',(dx,.731,.436+RAISE),(dx,.402,.131),.0135)
+        p.rod('prep_blue',(dx,.731,.391+RAISE),(dx,.566,.569+RAISE),.012)
+        p.rod('prep_blue',(dx,-.623,.368+RAISE),(dx,-.529,.416+RAISE),.0145)
+        p.rod('prep_blue',(dx,-.529,.416+RAISE),(x,-.529,.416+RAISE),.016)
+        p.rod('prep_blue',(dx,.731,.497+RAISE),(x,.731,.497+RAISE),.0155)
         p.layer='shell'
         # Shallow cast lip and rows of holes around the two pressed sides.
         edge=[(-.584,.443),(-.307,.275),(-.106,.233),(.417,.369),(.449,.461)]
@@ -131,8 +132,13 @@ def seat(detail,i):
         cable(p,'prep_black',[(x+side*w,y,z) for y,z,w in seam],.006)
         if detail:
             cable(p,'prep_grey',[(x+side*(w-.009),y,z+.003) for y,z,w in seam],.0017)
-        p.beam('prep_steel',(x+side*.098,-.57,.469),(x+side*.098,-.371,.458),.181,.033)
-        p.beam('prep_black',(x+side*.098,-.57,.49),(x+side*.098,-.371,.479),.167,.014)
+        # Raise the heel tray with the more flexed knee.
+        p.beam('prep_steel',(x+side*.098,-.53,.497),(x+side*.098,-.331,.486),.181,.033)
+        p.beam('prep_black',(x+side*.098,-.53,.518),(x+side*.098,-.331,.507),.167,.014)
+        p.beam('prep_steel',(x+side*.098,-.529,.416),(x+side*.098,-.481,.493),.052,.048)
+    for layer in ('shell','padding'):
+        v=p.data[layer][0]
+        v[:]=[(u,y,z+RAISE) for u,y,z in v]
     return p
 
 
@@ -189,9 +195,9 @@ def apparatus(p,detail,i):
     cable(p,'prep_black',[(cx+.082,cy+.156,.529),(cx+.1,.477,.51),(cx+.21,.43,.42),
           (cx+.27,.41,.162),(x-.222,.45,.111),(x,.491,.146)],.011)
     # Fixed connector behind the head support.
-    p.rod('prep_steel',(x,.684,.597),(x,.684,.829),.029)
-    p.rod('orange',(x,.684,.807),(x,.684,.875),.042)
-    p.rod('prep_steel',(x,.625,.851),(x,.746,.851),.018)
+    p.rod('prep_steel',(x,.684,.597+RAISE),(x,.684,.829+RAISE),.029)
+    p.rod('orange',(x,.684,.807+RAISE),(x,.684,.875+RAISE),.042)
+    p.rod('prep_steel',(x,.625,.851+RAISE),(x,.746,.851+RAISE),.018)
     dial=Part('REC.Dial'+str(i+1),'Suit gauge pointer '+str(i+1),(cx,cy-.021,cz),SRC,detail)
     dial.layer='needle'
     dial.rod('prep_bolt',(cx,cy-.024,cz),(cx,cy-.017,cz),.009)

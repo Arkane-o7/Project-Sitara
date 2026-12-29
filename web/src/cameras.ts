@@ -81,7 +81,7 @@ export class Cameras {
     reset:()=>void
   }
   crewView=0
-  crewWindow?:{top:number,bottom:number}
+  crewWindow?:{top:number,bottom:number,left:number,right:number}
   workView=0
   workWindow?:WorkWindow
   siteWindow?:WorkWindow
