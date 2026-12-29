@@ -1,6 +1,7 @@
 import './flight.css'
 import {launchInstruments} from './launch-instruments'
 import {flightCapture} from './flight-capture'
+import {retryBurn,serviceBurn} from './insertion'
 import {piloting,quickFlight} from './piloting'
 import {decodeKey,guardHold,hint as keyHint,instruction,keyProfile} from './keyboard'
 import {installKeyHints,keyboardPanel} from './keyboard-panel'
@@ -170,6 +171,7 @@ async function start(){
   addEventListener('resize',measureGround)
   const starts=phases(pilot,(card,cinema)=>void queue(()=>begin(null,false,card,cinema)))
   const act=(name:Command,value=0)=>queue(()=>replay.active?Promise.resolve():pilot.act(name,value))
+  const burn=serviceBurn(pilot,act,canvas)
   const helm=piloting(pilot,act,()=>!composing&&!onTitle&&!beginning&&!inspecting&&!drawer.open&&!desk.visible()&&
     !replay.active&&!replay.pending&&world.cameras.mode!=='map'&&!document.querySelector('dialog[open]'))
   async function centreStick(){
@@ -288,6 +290,7 @@ async function start(){
     text('#firstBack',keyHint(field?'Crew · C':'Second Pad · C'))
     firstBack.disabled=!!field&&f.paused
     const turning=world.cameras.mode==='map'
+    const inserting=burn.sync(f,!replay.active&&!desk.visible()&&!inspecting,turning)
     if(turning)globe.update()
     const walkingNow=world.cameras.mode==='walk'&&!f.boarded
     const cabin=inside(world.cameras.mode)
@@ -364,10 +367,11 @@ async function start(){
       !replay.active&&!desk.visible()&&station<0&&!flightView(world.cameras.mode))
     const rewind=readingsVisible&&f.phase==='failed'&&f.releaseTick!==null
     hidden($('#reviewTurn'),!rewind)
+    if(rewind)text('#reviewTurn',retryBurn(f)?'Rewind burn':'Rewind ascent')
     hidden($('#location'),readingsVisible)
     hidden($('#channels'),readingsVisible)
     const controls=helm.sync(f,!replay.active&&!turning&&!desk.visible()&&!inspecting)
-    $('#procedure').classList.toggle('flying',controls&&!!f.authority)
+    $('#procedure').classList.toggle('flying',inserting&&!turning||controls&&!!f.authority)
     if(yard||f.prep){
       command=undefined
       hidden($('#procedure'),true)
@@ -552,7 +556,7 @@ async function start(){
       }
       // Initialise the first command before the controls become visible.
       beginning=false
-      setCamera(fly||record&&pilot.state.authority?'chase':cinema?'cinematic':pilot.state.field?'walk':card||pilot.state.yard?.live?'chase':pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && pilot.state.phase==='pad' && (arm||options.has('walk')||!!record&&pilot.state.role===1&&foot.away())?'walk':'director')
+      setCamera(fly||record&&(pilot.state.authority||pilot.state.insertion?.manual)?'chase':cinema?'cinematic':pilot.state.field?'walk':card||pilot.state.yard?.live?'chase':pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && pilot.state.phase==='pad' && (arm||options.has('walk')||!!record&&pilot.state.role===1&&foot.away())?'walk':'director')
       refresh()
       draw()
       if(fly&&!manual){
@@ -723,10 +727,11 @@ async function start(){
     paragraph('A fictional three-person rehearsal based on ISRO’s Gaganyaan programme and the uncrewed G1 hardware example. Launch timing, steering, masses, winds, service fittings and interiors are reconstructed.')
     paragraph('Choose Fly HLVM3 to take control at T−5. Assisted steering returns to guidance. Direct steering holds your aim. Choose Manual stages to release boosters after burnout and the core after cutoff, then ignite the upper stage.')
     paragraph('In the outside view, use 5 for speed and thrust, 6 for propellant and 7 for orbit. Ground is horizontal speed relative to rotating Earth at your height. Inertial includes rotation. The orbit page uses the current position and velocity, before future burns.')
+    paragraph('During Transfer, switch the orbit insertion panel to Manual. Start the engines at zero. Apogee Δv estimates an instantaneous push at the high point. While burning, cut when the speed error reaches zero. Watch both ends of the orbit on the map. For a retry choose Rewind burn, then Branch and Fly from here.')
     paragraph('Use the camera button or F2 to stop time and frame a clean photo. Back returns to the previous shot. Record video keeps your framing. F3 starts or stops a live clip with game audio. Finish recording before leaving the flight.')
     if(keyProfile().letters){
       const explain=(words:string)=>paragraph(keyHint(words))
-      explain('Press F on the title screen to fly. W and S pitch forward and back. A and D steer across the track. Q and E roll. R cycles steering modes. V toggles manual stages and Enter triggers the next available stage.')
+      explain('Press F on the title screen to fly. W and S pitch forward and back. A and D steer across the track. Q and E roll. R cycles steering modes. V toggles manual stages and Enter triggers the next available stage. During Transfer, use V to take control of the service engines and Enter to start or cut the burn.')
       explain('A on the opening screen starts ground preparation. Enter checks the next task, then starts it. H holds or resumes work. D delegates the current phase or takes it back. Keys 1–3 set time to 1×, 10× or up to 1000×. Keys 4–6 set equipment to quarter, half or full speed. C cycles three virtual cameras for each job. Drag or use arrows to look around, + and − to zoom and Home to reset. The moving carrier takes time to stop. Holding a pump leaves the world clock running. Use Space to pause everything. F5 saves your flight.')
       explain('Before boarding, choose First Pad from Camera or use F from an exterior view. F advances the visit and C returns to Second Pad. Drag or use the arrows to look around, + and − to zoom and Home to reset.')
       explain('On the crew arm use O to open the covers, F to enter and B to secure your belt. O closes the covers. X shows the seat or exterior, Q selects a crew member and Z cycles the two windows. The cabin layout and mechanisms are illustrative.')
@@ -772,7 +777,12 @@ async function start(){
     const f=pilot.state
     if(f.releaseTick!==null&&!replay.active){
       const launch=Number(f.releaseTick)
-      openReplay(Math.min(launch+20*20,Math.max(launch,Number(f.tick)-100)))
+      const start=pilot.events.find(e=>e.kind==='service-start')
+      const transfer=pilot.events.find(e=>e.kind==='coasting')
+      if(retryBurn(f)&&transfer){
+        const coast=Number(transfer.tick)
+        openReplay(start?Math.max(coast,Number(start.tick)-45*20):coast)
+      }else openReplay(Math.min(launch+20*20,Math.max(launch,Number(f.tick)-100)))
     }
   }
   function review(){openReplay()}
@@ -811,7 +821,7 @@ async function start(){
       await centreStick()
       close()
       previousShot=undefined
-      setCamera(pilot.state.authority?'chase':'director')
+      setCamera(pilot.state.authority||pilot.state.insertion?.manual?'chase':'director')
       previous=performance.now()
       draw()
     })
@@ -1098,6 +1108,7 @@ async function start(){
       else if(key==='back')menu()
       return
     }
+    if(f.insertion&&(key==='primary'||key==='secondary')&&burn.key(key==='primary'?'enter':'v'))return
     if(mode!=='map'&&f.pilot&&key==='secondary'){helm.cycle();return}
     if(mode!=='map'&&f.pilot?.manualStages&&key==='primary'&&f.pilot.ready!=='none'){helm.trigger();return}
     if(key==='alternate'&&!$('#suitUp').hidden)departure.key('a')
@@ -1236,7 +1247,7 @@ async function start(){
     if(key==='i'){e.preventDefault();inspect();return}
     if(key==='escape'){e.preventDefault();confirmFault=false;menu();return}
     if(e.target instanceof HTMLButtonElement&&(key==='enter'||key===' '))return
-    if(!replay.active&&helm.key(e,key)){e.preventDefault();return}
+    if(!replay.active&&(burn.key(key)||helm.key(e,key))){e.preventDefault();return}
     if(!replay.active&&departure.key(key)){e.preventDefault();return}
     if(pilot.state.prep&&![' ','l','u','1','2','3','c'].includes(key))return
     if(pilot.state.yard?.live){

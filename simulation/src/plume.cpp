@@ -184,14 +184,18 @@ struct si_plume {
             const Vec3 tint=solid?Vec3{1.,.24,.035}:stage==2?Vec3{1.,.39,.135}:Vec3{.21,.38,1.};
             const Vec3 hot=solid?emission:stage==2?Vec3{.95,.65,.39}:Vec3{.57,.84,1.};
             const double flux=(solid?8.9:stage==2?3.2:stage==3?1.51:1.3)*power;
-            const double h=outlet.z-pad.z;
-            if(solid) lamp+=2870.*power*(1.-smooth(3.,79.,h))*(.93+.059*std::sin(roll));
+            // The deck is local to the launcher. A vehicle in orbit can
+            // be millions of metres below its original tangent plane.
+            const auto offset=outlet-pad;
+            const bool nearDeck=offset.dot(offset)<80.*80.;
+            const double h=offset.z;
+            if(solid && nearDeck) lamp+=2870.*power*(1.-smooth(3.,79.,h))*(.93+.059*std::sin(roll));
             const int n=stage==4?9:low?21:39;
             for(int j=0;j<n;j++){
                 const double u=(j+.36)/n;
                 const double d=l*u;
                 // Deflection takes over below the exhaust opening.
-                if(h<80 && d>h+5.8)break;
+                if(nearDeck && d>h+5.8)break;
                 const double pulse=std::sin(roll*.97-26.*u)*std::cos(roll*.3-41.*u);
                 const double shear=solid?smooth(0.,.74,u)*(1.-.66*expansion):0.;
                 const double ripple=std::sin(17.*world-39.*u+b*3.9);

@@ -151,7 +151,7 @@ export function launchInstruments(pilot:Pilot,canvas:HTMLCanvasElement){
   function sync(f:Snapshot,visible:boolean){
     const eligible=visible&&f.role===1&&!f.escape?.fired&&!f.yard?.live&&!f.prep&&
       ['countdown','ascent','transfer','circularizing','qualifying','orbit','failed'].includes(f.phase)
-    const show=eligible&&(!!f.authority||pilot.events.some(e=>e.kind==='flight-control'&&e.value!==0))
+    const show=eligible&&(!!f.authority||pilot.events.some(e=>(e.kind==='flight-control'||e.kind==='manual-insertion')&&e.value!==0))
     if(show===root.hidden)root.hidden=!show
     if(show)update(f)
     return show

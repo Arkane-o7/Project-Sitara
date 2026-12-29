@@ -884,6 +884,18 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
               stage==StageAction::Upper?"upper":"none");
         s+='}';
     }
+    if (f.inserting()) {
+        const bool coast=f.phase==Phase::Transfer;
+        const auto guide=f.insertion(orbit,r.mass.kg);
+        j.key("insertion");s+='{';
+        j.put("manual",f.manualBurn);
+        j.optional("apoIn",coast,guide.apoIn);
+        j.optional("igniteIn",coast,guide.igniteIn);
+        j.put("ascending",guide.ascending);
+        j.put("deltaV",guide.deltaV);
+        j.put("elapsed",coast?0.:seconds(f.tick-f.serviceStart));
+        s+='}';
+    }
     if(f.escape.drill || f.escape.active() || f.canEscape()) {
         const auto& e=f.escape;
         j.key("escape");s+='{';

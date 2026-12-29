@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Fly the service burn](documentation/piloting.md#time-the-service-burn) from the exterior or orbit map. Take over during transfer, ignite and cut the engines, see the flight path change and retry a missed insertion. Fixed service exhaust disappearing beyond the launch site's tangent plane.
+
 - Repeating a desktop capture now preserves earlier linked proof. A missing source leaves the previous copy intact.
 
 - [Keep the countdown and booster separation visible](documentation/ascent-dawn.md#countdown-and-separation-retest). In the development build the five-second countdown starts after launch preparation. The chase lights stay ready through separation. Tested in-game recording on both browser graphics paths.

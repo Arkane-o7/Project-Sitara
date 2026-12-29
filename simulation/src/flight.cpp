@@ -105,6 +105,7 @@ void Flight::transition(Phase p,const char* key,unsigned mask,double value) {
     events.push_back({tick,key,mask,phase,p,value});
     phase=p;
     if (!steerable()) pilot={};
+    if (!inserting()) manualBurn=false;
 }
 void Flight::fail(const char* reason) {
     cause=reason;
@@ -544,6 +545,68 @@ void Flight::advanceTracks() {
     }
 }
 
+InsertionGuide Flight::insertion(const Elements& e,double kg) const {
+    const auto& s=primary.s;
+    const double h=s.r.cross(s.v).length();
+    if (phase==Phase::Transfer) {
+        // Osculating Kepler arc. Recompute from this flight's state each
+        // time because the perturbations move both apsides during coast.
+        const double a=-data::mu/(2*e.energy);
+        const double E=scalar::atan2(s.r.dot(s.v)/std::sqrt(data::mu*a),1-s.r.length()/a);
+        const double M=E-e.eccentricity*scalar::sin(E);
+        const double toApo=(pi-M)*e.period/tau;
+        const double ap=e.apoapsis+data::radius;
+        const double dv=std::sqrt(data::mu/ap)-h/ap;
+        const double duration=kg*dv/data::service_thrust;
+        return {toApo,toApo-duration/2,dv,E>0};
+    }
+    // The averaged radial J2 acceleration changes the circular-speed
+    // target. Osculating apsides are still measured against central GM.
+    const double k=data::radius/s.r.length();
+    const double si=scalar::sin(e.inclination);
+    const double correction=1.5*options.j2*k*k*(1-1.5*si*si);
+    const double velocity=std::sqrt(data::mu/s.r.length()*(1+correction));
+    return {0,0,velocity-h/s.r.length(),false};
+}
+
+void Flight::igniteService(double dv) {
+    serviceStart=tick;
+    transition(Phase::Circularize,"service-start",bit(SM),dv);
+}
+
+void Flight::finishInsertion(const Elements& e) {
+    mark("service-cutoff",bit(SM),stores[SM]);
+    if (!inBand(e)) return fail("insertion-outside-band");
+    quiet=tick;
+    minApsis=e.periapsis;
+    maxApsis=e.apoapsis;
+    sweep=0;
+    transition(Phase::Qualify,"coast-test",module);
+}
+
+bool Flight::orderBurn(unsigned order) {
+    if (!inserting()) return false;
+    if (order<2) {
+        if (manualBurn==bool(order)) return false;
+        manualBurn=order!=0;
+        mark("manual-insertion",bit(SM),order);
+        return true;
+    }
+    if (!manualBurn) return false;
+    if (order==2 && phase==Phase::Transfer && stores[SM]>0) {
+        const auto r=read();
+        if (!r.orbit.bound || r.orbit.intersects) return false;
+        igniteService(insertion(r.orbit,r.mass.kg).deltaV);
+        return true;
+    }
+    // An ignition and cutoff at the same tick would expend no propellant.
+    if (order==3 && phase==Phase::Circularize && tick>serviceStart) {
+        finishInsertion(elements(primary.s,data::mu,data::radius));
+        return true;
+    }
+    return false;
+}
+
 void Flight::evaluate(const Vec3& prior) {
     const auto r=read();
     const auto t=tick-launched;
@@ -591,33 +654,12 @@ void Flight::evaluate(const Vec3& prior) {
         }
     } else if (phase==Phase::Transfer) {
         if (!e.bound || e.intersects) return fail("surface-intersection");
-        const double a=-data::mu/(2*e.energy);
-        const double E=scalar::atan2(s.r.dot(s.v)/std::sqrt(data::mu*a),1-s.r.length()/a);
-        const double M=E-e.eccentricity*scalar::sin(E);
-        const double toApo=(pi-M)*e.period/tau;
-        const double ap=e.apoapsis+data::radius;
-        const double dv=std::sqrt(data::mu/ap)-s.r.cross(s.v).length()/ap;
-        const double duration=r.mass.kg*dv/data::service_thrust;
-        if (toApo<=duration/2 && E>0) {
-            burnAt=met();
-            transition(Phase::Circularize,"service-start",bit(SM),dv);
-        } else if (seconds(tick-cutoff)>e.period+10) return fail("burn-window-missed");
+        const auto guide=insertion(e,r.mass.kg);
+        if (!manualBurn && guide.ascending && guide.igniteIn<=0.) igniteService(guide.deltaV);
+        else if (seconds(tick-cutoff)>e.period+10) return fail("burn-window-missed");
     } else if (phase==Phase::Circularize) {
-        // The averaged radial J2 acceleration changes the circular-speed
-        // target. Osculating apsides are still measured against central GM.
-        const double k=data::radius/s.r.length();
-        const double si=scalar::sin(e.inclination);
-        const double correction=1.5*options.j2*k*k*(1-1.5*si*si);
-        const double velocity=std::sqrt(data::mu/s.r.length()*(1+correction));
-        if (s.r.cross(s.v).length()/s.r.length()>=velocity) {
-            mark("service-cutoff",bit(SM),stores[SM]);
-            if (!inBand(e)) return fail("insertion-outside-band");
-            quiet=tick;
-            minApsis=e.periapsis;
-            maxApsis=e.apoapsis;
-            sweep=0;
-            transition(Phase::Qualify,"coast-test",module);
-        } else if (stores[SM]<=0) return fail("service-depleted");
+        if (!manualBurn && insertion(e,r.mass.kg).deltaV<=0.) finishInsertion(e);
+        else if (stores[SM]<=0) return fail("service-depleted");
     } else if (phase==Phase::Qualify) {
         if (r.engine.firing) return fail("powered-coast");
         minApsis=std::min(minApsis,e.periapsis);

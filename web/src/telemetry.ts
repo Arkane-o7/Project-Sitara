@@ -1,3 +1,4 @@
+import {game_acceptance as band} from '../../missions/gaganyaan/reference.json'
 import {circuits,warnings} from './circuits'
 import type {Snapshot,FlightEvent,Command,FlightPart} from './pilot'
 const fixed=(n:number,d=1)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})
@@ -59,6 +60,7 @@ export function label(e:Pick<FlightEvent,'kind'|'value'>){
   if(e.kind==='crew-received')return 'Aboard ship · '+['','Left seat','Centre seat','Right seat'][e.value]
   if(e.kind==='crew-recovered')return 'Crew recovered'
   if(e.kind==='flight-control')return ['Autopilot','Assisted steering','Direct steering'][e.value]
+  if(e.kind==='manual-insertion')return e.value?'Manual service engines':'Service engines delegated'
   if(e.kind==='manual-stages')return e.value?'Manual stages':'Automatic stages'
   if(e.kind==='role-changed')return ['','Crew','Flight director','Vehicle engineer','Observer','Instructor','Communications','Recovery team','Crew systems','Weather','Dynamics'][e.value]
   const s=labels[e.kind]??e.kind.replaceAll('-',' ')
@@ -108,8 +110,16 @@ export function task(f:Snapshot):[string,string,string?,Command?]{
         'The upper stage ran dry. Build more horizontal speed by following the pitch guide.':
         'The upper stage ran dry before reaching transfer energy. Check your pitch and staging.']
       if(f.cause==='unsafe-transfer')return ['Orbit missed','The transfer path failed the safety check. Follow the pitch guide and check perigee.']
+      if(f.cause==='burn-window-missed')return ['Burn missed','The module coasted past its opportunity. Start the engines near the ignition cue.']
+      if(f.cause==='insertion-outside-band'){
+        const above=(f.apogee??0)>band.maximum_apsis_altitude_m
+        const below=f.perigee<band.minimum_apsis_altitude_m
+        return ['Orbit missed',above&&below?'Check ignition timing. The high and low points are both outside the target.':
+          above?'Apogee is too high. Try cutting off sooner, near zero speed error.':
+          'Perigee is too low. Try a longer burn near apogee.']
+      }
       if(f.cause==='service-depleted')return ['Orbit missed','The service module ran out of propellant before completing the burn.']
-      if(f.cause==='insertion-outside-band'||f.cause==='coast-outside-band')
+      if(f.cause==='coast-outside-band')
         return ['Orbit missed','The high and low points must stay inside the target band for one full turn.']
       if(f.escape?.fired&&f.cause==='land-impact')return ['Inland impact','The capsule fell short of the sea. Open the log to review the flight.']
       return [f.cause==='surface-intersection'||f.cause==='missed-transfer'||f.cause.includes('orbit')?'Orbit missed':'Flight ended',f.cause==='surface-intersection'?'The predicted path intersects Earth. Altitude alone cannot establish orbit.':f.cause.replaceAll('-',' ')]

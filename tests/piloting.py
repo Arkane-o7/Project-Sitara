@@ -1,5 +1,6 @@
 """Fly from ordinary pilot input and test both control laws and staging."""
 import argparse
+from pathlib import Path
 import math
 from portable import PILOT, WASM, equivalent, run, commands
 
@@ -102,9 +103,10 @@ def flight(exe):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
+    parser.add_argument('--native', type=Path, default=PILOT)
     parser.add_argument('--peer', action='store_true')
     args = parser.parse_args()
-    native = flight(PILOT)
+    native = flight(args.native)
     if args.peer:
         stats = {}
         equivalent(native, flight(WASM), stats)

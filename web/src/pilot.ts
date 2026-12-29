@@ -147,6 +147,7 @@ export interface Snapshot extends Rigid {
   cause:string;epoch:number;world:number;met:number;countdown:number;paused:boolean;hold:boolean
   rate:number;requested:number;limit:number;boarded:boolean;checked:boolean;polled:boolean;arm:number;umbilical:number;plug:number
   role:number;crew:number;authority:number;cutoff:number|null;pitchFaultDeg:number
+  insertion?:{manual:boolean;ascending:boolean;apoIn:number|null;igniteIn:number|null;deltaV:number;elapsed:number}
   pilot?:{
     guide:number;pitch:number;yaw:number;actualPitch:number;actualYaw:number;stick:V3
     manualStages:boolean;staged:boolean;ready:'none'|'boosters'|'core'|'upper'
@@ -187,7 +188,7 @@ export type Reply={couches?:BodyPose[];checkpoints?:Restart[];starts?:PhaseCard[
 export const actions={
   board:1,ready:2,count:3,hold:4,release:5,scrub:6,pause:7,resume:8,rate:9,cutoff:10,role:11,authority:12,crew:13,walk:14,use:15,hatch:16,belt:17,poll:18,report:19,pitch:20,circuit:21,acknowledge:22,
   call:23,readback:24,cancelCall:25,pointing:26,trim:27,
-  return:29,bank:31,backup:33,inflate:36,window:37,aids:38,recover:41,helm:43,speed:44,well:46,exit:47,escape:48,works:49,field:50,crewReport:51,checkCabin:52,weatherReport:53,squall:54,track:55,flagPath:56,prepare:57,suitFault:58,stick:59,stage:60
+  return:29,bank:31,backup:33,inflate:36,window:37,aids:38,recover:41,helm:43,speed:44,well:46,exit:47,escape:48,works:49,field:50,crewReport:51,checkCabin:52,weatherReport:53,squall:54,track:55,flagPath:56,prepare:57,suitFault:58,stick:59,stage:60,insertion:61
 } as const
 export type Command=keyof typeof actions
 
@@ -226,6 +227,13 @@ export class Pilot {
       })
       const seek=/^(reset|restore|adopt|branch|revisit|seek|live)\b/.test(text) && !reply.result
       if(seek)this.events=[]
+      if(['transfer','circularizing'].includes(reply.state.phase)){
+        const b=reply.state.insertion
+        if(!b||typeof b.manual!=='boolean'||typeof b.ascending!=='boolean'||
+           !Number.isFinite(b.deltaV)||!Number.isFinite(b.elapsed)||
+           reply.state.phase==='transfer'&&(!Number.isFinite(b.igniteIn)||!Number.isFinite(b.apoIn)))
+          throw Error('Missing service engine guidance. Rebuild the pilot and reload the flight.')
+      }
       if(reply.state.schema!==1 || reply.state.returnDesk===undefined || typeof reply.state.steering?.active!=='boolean' || !Array.isArray(reply.state.network?.stations) || !Number.isInteger(reply.state.habitat?.switches) || !Number.isFinite(reply.state.habitat.co2Pa) || !Array.isArray(reply.state.range?.tracking?.plot) || typeof reply.state.range?.weatherVeto!=='boolean' || typeof reply.state.range?.crewVeto!=='boolean' || !Array.isArray(reply.state.range?.plot) || !Array.isArray(reply.state.soundPath) || reply.state.padWind?.length!==3 || !Number.isFinite(reply.state.padSound) || !Number.isFinite(reply.state.umbilical) || !Number.isFinite(reply.state.plug) || reply.state.frame!=='ECI-epoch' ||
          this.events.length+reply.events.length!==reply.state.events) throw Error('Incompatible flight data or missing event')
       if(text==='read'&&!reply.result){
@@ -254,7 +262,7 @@ export class Pilot {
       if(allowed&&!allowed(f))throw Error('Conditions changed. Check the current controls.')
       const actor=key==='cutoff'||key==='pitch'||key==='squall'||key==='suitFault'?5:f.role, target=key==='cutoff'?2:key==='pitch'||key==='escape'&&actor===2?3:
         (['recover','helm','speed','well'].includes(key)||key==='exit'&&actor===7)?6:
-        ['pause','resume','rate'].includes(key)?4:key==='walk'||key==='use'||key==='field'||key==='prepare'||key==='suitFault'?5:
+        ['pause','resume','rate'].includes(key)?4:key==='walk'||key==='use'||key==='field'||key==='prepare'||key==='suitFault'||key==='insertion'?5:
         ['role','poll','report','crewReport','weatherReport','squall','track','flagPath','count','release','hold','scrub','call','cancelCall','works'].includes(key)?3:1
       return ['cmd',f.tick,f.sequence+1,actor,target,actions[key],value].join(' ')
     })

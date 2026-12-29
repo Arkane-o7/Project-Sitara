@@ -7,7 +7,7 @@ const definitions={
   right:['d','Step right · yaw right · delegate · next part'],
   reverse:['t','Turn around · orbital radio'],
   use:['f','Fly · First Pad · lift or board · freeze graph · flip cut'],
-  walk:['v','Walk · staging mode · exterior view · orbit data'],
+  walk:['v','Walk · staging or burn mode · exterior view · orbit data'],
   cover:['o','Access covers · practise a loose ring'],
   belt:['b','Restraint · control room'],
   seat:['q','Seat · roll left · trim down · layer · track, uplink or recovery order'],

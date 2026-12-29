@@ -158,6 +158,14 @@ double Live::limit() const {
         }
         return t>320 ? 50 : 15;
     }
+    if (f.manualBurn) {
+        // Give the pilot time to react to the actual guidance crossings,
+        // even when a fast warp was requested earlier in the coast.
+        const auto el=elements(f.primary.s,data::mu,data::radius);
+        const auto guide=f.insertion(el,f.bodyMass().kg);
+        if (f.phase==Phase::Transfer && guide.ascending && guide.igniteIn<=12.) return 1;
+        if (f.phase==Phase::Circularize && guide.deltaV<=3.) return 1;
+    }
     if (f.phase==Phase::Transfer) return f.primary.s.v.dot(f.primary.s.r.unit())<25 ? 5 : 500;
     if (f.phase==Phase::Circularize) return 10;
     if (f.phase==Phase::Qualify) return 1000;
@@ -226,8 +234,9 @@ int Live::apply(const Command& c) {
         if (paused || c.value==role) return SI_INTERLOCK;
         access.heading=-1;
         field.leave();
-        if (f.pilot.mode || f.pilot.manualStages) {
+        if (f.pilot.mode || f.pilot.manualStages || f.manualBurn) {
             f.pilot={};
+            f.manualBurn=false;
             f.mark("flight-delegated");
         }
         role=static_cast<unsigned>(c.value);
@@ -374,6 +383,11 @@ int Live::apply(const Command& c) {
         return SI_OK;
     }
     if (c.actor==SI_OBSERVER || c.actor==SI_INSTRUCTOR || c.actor!=role) return SI_FORBIDDEN;
+    if (c.action==SI_INSERTION) {
+        if (role!=SI_PILOT || c.target!=SI_SERVICE) return SI_FORBIDDEN;
+        if (c.value!=std::trunc(c.value) || c.value<0 || c.value>3) return SI_INVALID;
+        return f.orderBurn(static_cast<unsigned>(c.value)) ? SI_OK : SI_INTERLOCK;
+    }
     if (c.action==SI_AUTHORITY || c.action==SI_STICK || c.action==SI_STAGE) {
         if (role!=SI_PILOT || c.target!=SI_CAPSULE) return SI_FORBIDDEN;
         if (std::trunc(c.value)!=c.value) return SI_INVALID;
@@ -651,7 +665,7 @@ int si_session::send(Command c) {
     const auto old=state.flight.phase;
     if (!c.sequence || (!log.empty() && c.sequence<=log.back().sequence)) return SI_SEQUENCE;
     if (c.issued!=state.flight.tick || c.at>maxTick || !std::isfinite(c.value) ||
-        c.action<SI_BOARD || c.action>SI_STAGE ||
+        c.action<SI_BOARD || c.action>SI_INSERTION ||
         c.target<SI_CAPSULE || c.target>SI_VESSEL || c.actor<SI_PILOT || c.actor>SI_DYNAMICS)
         return SI_INVALID;
     if (c.at<c.issued) return SI_PAST;

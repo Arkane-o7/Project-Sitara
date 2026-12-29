@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M1, M2 and M4 · Manual service burn
+
+Q06, Q13–15, Q19, Q21, Q24, Q30 and Q40. **feat(flight): let the pilot time orbital insertion**. [Play](http://127.0.0.1:4185/flight.html) from the crew Vite preview. In Transfer press V, open the map with 4 and use Enter for ignition and cutoff. Try missing the band and rewinding the burn. [Instructions](documentation/piloting.md#time-the-service-burn) and [commands, evidence and limits](documentation/piloting.md#service-burn-checks).
+
+pilot46–64 added the shared operation, independent inertial checks, manual and automatic comparison, failure and retry. Matched command times consumed 161.523 kg and reached the identical verified orbit in native and Wasm. The browser passed both backends and four touch sizes. pilot57-jet-proof.jpg shows the service exhaust restored beyond the pad. All 103 native cases passed in pilot63. The older Unreal orbit capture failed its model check in pilot59. pilot61 checked the browser against the current CLI independently. New Mac and Windows engine paths, physical devices, game timing at live rates and optical validation remain open. Web-22 is still the previous package.
+
 ## 2026-12-29 · M7 · Keep earlier desktop captures intact
 
 **fix(desktop): isolate replacement evidence on repeat checks**. A reproduced write into a linked copy damaged the historical proof too. Replaced copies through a fresh file on the destination volume. In the crew checkout, `python3 tests/desktop_suites.py` failed on the sibling bytes in artifacts/verify/pilot43-copy-red.log before the fix. The same test passed in pilot43-copy.log, including a missing source, successful replacement, cleanup, 11 suites and 55 conflicting selections. No UE launch in this test. The separate pilot44-audit.json identified repeated metadata but did not change it. [Storage](STORAGE.md#repeated-desktop-checks).

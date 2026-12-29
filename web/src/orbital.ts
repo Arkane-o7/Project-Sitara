@@ -28,7 +28,8 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
   canvas.setAttribute('aria-hidden','true')
   const pane=$('#orbit'),display=$('#hud'),slider=$<HTMLInputElement>('#previewPoint')
   const meter=$<HTMLProgressElement>('#revolution')
-  const details=['elements','passes','clear']
+  const details=['elements','passes','clear','burn']
+  let burn=false
   const fields=['Height · sphere','Speed · inertial','Perigee','Apogee','Inclination','Period'].map(label=>{
     const line=document.createElement('div'),caption=document.createElement('dt'),number=document.createElement('dd')
     caption.textContent=label
@@ -64,7 +65,7 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
     const f=pilot.state
     const body=flightView(from)?carrier(from,f):null
     pilot.mapBody=body&&!body.attached&&!body.pending&&body.landed===null?1+f.parts.indexOf(body):0
-    layer=0;detail=0
+    layer=0;detail=0;burn=false
     reset()
     request()
   }
@@ -109,7 +110,12 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
   $('#pathLayer').onclick=layers
   $('#bodyNext').onclick=cycle
   $('#followVehicle').onclick=reset
-  $('#whichData').onclick=()=>{detail=(detail+1)%3;last='';update()}
+  $('#whichData').onclick=e=>{
+    detail=burn&&!compact.matches?(detail===3?1:3):(detail+1)%(burn?4:3)
+    last=''
+    update()
+    if(burn&&e.detail)document.querySelector<HTMLCanvasElement>('canvas[tabindex]')?.focus({preventScroll:true})
+  }
   slider.oninput=()=>seek(slider.valueAsNumber)
   function update(){
     if(pilot.mapBody===null)return
@@ -125,9 +131,16 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
     const primary=pilot.mapBody===0
     const name=primary?(f.attached===48?'Orbital module':'HLVM3'):part!.id
     set('mapName',name)
+    const available=pane.classList.contains('burnAvailable')
+    if(available!==burn){
+      burn=available
+      detail=burn?3:0
+      last=''
+    }
     pane.dataset.detail=details[detail]
     pane.classList.toggle('risk',f.phase==='failed'||p?.status==='surface')
-    set('whichData',['Passes','Hide','Data'][detail])
+    set('whichData',burn&&!compact.matches?(detail===3?'Passes':'Burn'):
+      ['Passes','Hide',burn?'Burn':'Data','Data'][detail])
     set('testStage',f.phase==='failed'?'Insertion failed':f.phase==='orbit'?'Orbit verified':
       f.phase==='qualifying'?'Orbit check':'Orbit pending')
     meter.value=clamp(f.turns,0,1)
@@ -190,12 +203,13 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
     east=[-s,c,0]
     north=[-b*c,-b*s,a]
     const w=innerWidth,h=innerHeight
-    const small=compact.matches,wide=small&&w>600&&h<=570
-    const room=wide?Math.min(w-480,h-144):small?Math.min(w*.93,h-(detail===2?296:detail===1?405:384)):
+    const small=compact.matches,wide=small&&w>h&&h<=570
+    const burnView=small&&!wide&&detail===3
+    const room=burnView?Math.min(w*.93,h-496):wide?Math.min(w-480,h-144):small?Math.min(w*.93,h-(detail===2?296:detail===1?405:384)):
       Math.min(w-(w>980?540:425),h-260)
     radius=Math.max(56,room*.49)*zoom
     cx=w*.5+(wide?18:0)
-    cy=h*.5+(wide?0:small?detail===2?-30:detail===1?34:16:-8)
+    cy=h*.5+(burnView?55:wide?0:small?detail===2?-30:detail===1?34:16:-8)
     if(display.classList.contains('reviewing')&&!display.hidden){
       const bottom=$('#timeline').getBoundingClientRect().top-10
       const top=Math.max($('#acceptance').getBoundingClientRect().bottom,
@@ -293,7 +307,7 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
     }
     ctx.font='550 12px "SFMono-Regular", Menlo, Consolas, monospace'
     ctx.textBaseline='middle'
-    const forbidden=['#mapNumbers','#passes','#mapNav','#timeline','#acceptance','#hud header','#hud footer']
+    const forbidden=['#serviceBurn','#mapNumbers','#passes','#mapNav','#timeline','#acceptance','#hud header','#hud footer']
       .map(id=>$(id).getBoundingClientRect()).filter(r=>r.width)
     for(const item of pins.reverse()){
       const {xy:[x,y],colour,name,dy}=item

@@ -1,4 +1,5 @@
 // Compare active browser projection, target loss and saved paths to Unreal.
+import {execFileSync} from 'node:child_process'
 import {openBrowser} from './browser.mjs'
 import check from 'node:assert/strict'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
@@ -6,6 +7,23 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises'
 const base=process.env.BASE??'http://127.0.0.1:4173'
 const out=process.env.ART??'../artifacts/map/web'
 const ue=process.env.UE??'../artifacts/ue'
+// A current native CLI comparison is useful during browser iteration.
+// The normal Unreal gate still requires the original capture directories.
+const pilot=process.env.NATIVE_PILOT
+const native=new Map()
+if(pilot){
+  check.ok(!process.env.UE,'Use one named comparison per run')
+  const requests=['forecast 0','cmd 0 1 1 1 1 0','cmd 0 2 1 1 2 0','cmd 0 3 1 1 3 0']
+  const points=[[5,3950,1],[6,11000,0],[7,18000,0],[8,100000,0],[20,178000,0]]
+  for(const [,tick,body] of points)requests.push('advance '+tick+' 0','forecast '+body)
+  const rows=execFileSync(pilot,[],{input:requests.join('\n')+'\n',encoding:'utf8',maxBuffer:8*1024*1024})
+    .trim().split('\n').map(line=>JSON.parse(line))
+  check.equal(rows.length,requests.length)
+  for(const r of rows)check.equal(r.result,0)
+  native.set(0,rows[0].forecast)
+  points.forEach(([index],i)=>native.set(index,rows[5+i*2].forecast))
+  console.log('Comparing to native pilot CLI only. Unreal parity remains a separate test.')
+}else console.log('Comparing to Unreal captures.')
 await mkdir(out,{recursive:true})
 const browser=await openBrowser()
 try {
@@ -32,7 +50,7 @@ try {
     check.equal(p.model,s.state.model)
     if(index>=0){
       const path=ue+(tag==='gpu'?'/orbit/':'/orbit-low/')+'orbit-'+String(index).padStart(2,'0')+'.json'
-      const a=JSON.parse(await readFile(path,'utf8')).forecast
+      const a=pilot?native.get(index):JSON.parse(await readFile(path,'utf8')).forecast
       for(const k of ['tick','status','target','events','model'])check.equal(p[k],a[k])
       for(const k of ['path','history','windows']){
         const x=p[k].flat(),y=a[k].flat()
@@ -43,7 +61,7 @@ try {
     await page.screenshot({path:out+'/'+tag+'-'+name+'.png'})
     check.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
     const boxes=await page.evaluate(()=>{
-      const selectors=['#hud header','#hud footer','#mapNumbers','#passes','#acceptance','#mapNav','#notice']
+      const selectors=['#hud header','#hud footer','#mapNumbers','#passes','#orbit #serviceBurn','#acceptance','#mapNav','#notice']
       const rect=q=>document.querySelector(q).getBoundingClientRect()
       const shown=selectors.filter(q=>rect(q).width)
       const bad=[]
@@ -91,7 +109,8 @@ try {
   if(touch){
     for(const [w,h] of [[width,height],[320,568],[667,375]]){
       await page.setViewportSize({width:w,height:h})
-      for(const name of ['passes','clear','elements']){
+      check.equal(await page.locator('#orbit').getAttribute('data-detail'),'burn')
+      for(const name of ['elements','passes','clear','burn']){
         await click('#whichData')
         check.equal(await page.locator('#orbit').getAttribute('data-detail'),name)
         await shot(name+w)

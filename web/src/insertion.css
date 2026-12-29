@@ -1,0 +1,60 @@
+/* The same service-bank instrument can occupy the right hand map panel. */
+#serviceBurn{--signal:var(--amber);font-variant-numeric:tabular-nums}
+#serviceBurn.missed{--signal:#ff9982}
+#serviceBurn.onCue{--signal:#86ffda}
+.burnHead,.burnValues{display:flex;gap:6px;justify-content:space-between;align-items:center}
+#serviceBurn .kicker{margin:0;font-size:11px;line-height:1.35;color:var(--signal)}
+#hud #serviceBurn button{min-height:44px;padding:0 9px;font-size:13px;white-space:nowrap}
+#hud #burnMode{border-color:#88dcff5e;color:#c9e7ff}
+#hud #burnMode[aria-pressed=true]{border-color:#ffb6739e;color:#ffbe83}
+#serviceBurn .burnValues{margin:11px 0 0}
+.burnValues>div:last-child{text-align:right}
+#serviceBurn dt{font-size:10px;letter-spacing:.06em}
+#serviceBurn dd{font-size:17px;line-height:1.4;white-space:nowrap}
+#serviceBurn dd b{font-weight:inherit}
+#serviceBurn dd span{font-size:11px}
+#burnScale{position:relative;height:8px;margin:11px 5px 0;
+ background:linear-gradient(90deg,#b1dafb50,#b1dafb50)center/100% 1px no-repeat,
+ repeating-linear-gradient(90deg,#a0d5ef70 0 1px,transparent 1px 5%)left center/100% 5px no-repeat}
+#burnScale:before,#burnScale i{position:absolute;left:50%;bottom:-2px;width:2px;height:12px;content:"";background:#beecff}
+#burnScale i{left:var(--target);width:8px;height:8px;bottom:0;transform:translateX(-50%) rotate(45deg);background:var(--signal)}
+#burnHint{color:var(--ice);font-size:13px;line-height:1.35;text-align:center;margin-top:10px}
+#serviceBurn :is(#burnClock,#burnSpeed){color:var(--signal)}
+#burnFire{margin-top:9px;width:100%}
+#serviceBurn.onCue #burnFire{background:var(--signal);color:#081723}
+#orbit.burnAvailable #whichData{display:inline-flex}
+#orbit[data-detail=burn] #passes,#orbit:not([data-detail=burn]) #serviceBurn{display:none}
+#orbit #serviceBurn{position:absolute;top:47%;right:var(--x);width:236px;
+ transform:translateY(-50%);background:#06121eea;padding:12px;border-top:2px solid var(--signal)}
+@media(max-width:980px){
+ #hud #serviceBurn button{padding-inline:6px}
+ #orbit #serviceBurn{width:203px;padding:8px}
+ #serviceBurn dd{font-size:15px}
+ #serviceBurn .kicker{font-size:10px}
+ #serviceBurn dt{letter-spacing:0}
+}
+@media(max-width:760px),(max-height:570px){
+ #orbit #serviceBurn{top:calc(var(--y) + 101px);left:var(--x);right:var(--x);width:auto;transform:none}
+ #serviceBurn{display:grid;grid-template-columns:1fr 1fr;gap:5px 8px;align-items:center}
+ #serviceBurn :is(.burnHead,.burnValues){grid-column:1/-1;margin:0}
+ #serviceBurn #burnScale{grid-column:1/-1;margin:4px 6px}
+ #burnFire,#burnHint{margin:0}
+ #burnHint{font-size:12px;text-align:left}
+ #serviceBurn:has(#burnFire[hidden]) #burnHint{grid-column:1/-1;text-align:center}
+}
+@media(max-height:570px) and (orientation:landscape){
+ #orbit #serviceBurn{top:76px;width:222px;left:12px}
+ #serviceBurn{display:block}
+ #serviceBurn #burnHint{margin:4px 0;text-align:center}
+ #serviceBurn #burnScale{margin:6px}
+ #serviceBurn dd{font-size:14px}
+ #serviceBurn dt{font-size:9px}
+}
+
+@media(max-height:570px) and (orientation:landscape){
+ #orbit #serviceBurn{width:min(32vw,212px);top:76px}
+ #hud.orbiting #orbit #serviceBurn button{padding-inline:4px;font-size:12px}
+ #orbit #serviceBurn .kicker{font-size:9px}
+ #orbit #serviceBurn #burnHint{font-size:11px}
+ #orbit #serviceBurn dd{font-size:13px}
+}

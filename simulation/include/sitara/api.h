@@ -82,7 +82,8 @@ enum si_action {
     // Signed percent on each axis [-100,100]. Forward pitch + 201 * right yaw
     // + 40401 * positive roll. One command updates all three. Zero releases.
     SI_STICK,
-    SI_STAGE // 0 automatic, 1 manual, 2 execute the currently ready transition.
+    SI_STAGE, // 0 automatic, 1 manual, 2 execute the currently ready transition.
+    SI_INSERTION // Pilot to service module. 0 guided, 1 manual, 2 ignite, 3 cut.
 };
 enum si_result {
     SI_OK=0, SI_INVALID, SI_PAST, SI_SEQUENCE, SI_FULL, SI_INTERLOCK, SI_FORBIDDEN,

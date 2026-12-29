@@ -126,6 +126,13 @@ struct AscentControl {
     double elevation(double guide) const { return mode==2?pitch:guide+pitch; }
 };
 enum class StageAction { None, Boosters, Core, Upper };
+// Seconds to the next apogee and its burn cue during transfer. Delta-v
+// denotes an impulsive estimate there, then local tangential speed error
+// while firing. These guides never move the vehicle or replace a tick.
+struct InsertionGuide {
+    double apoIn{}, igniteIn{}, deltaV{};
+    bool ascending{};
+};
 struct Flight {
     Settings options;
     Habitat habitat;
@@ -147,9 +154,10 @@ struct Flight {
     Phase phase{Phase::Pad};
     bool held{}, boarded{}, checked{}, poll{}, solidOff{}, coreOn{}, coreOff{}, upperOn{};
     double arm{}, umbilical{}, plug{}; // Normalised travel, 0 coupled to 1 parked.
-    double maxQ{}, maxG{}, sweep{}, minApsis{}, maxApsis{}, burnAt{};
-    Tick peakTick{};
+    double maxQ{}, maxG{}, sweep{}, minApsis{}, maxApsis{};
+    Tick peakTick{}, serviceStart{-1};
     double transferEnergy{};
+    bool manualBurn{};
     const char* cause{"none"};
     Rigid primary{};
     unsigned attached{allParts};
@@ -249,7 +257,12 @@ struct Flight {
     void takeover(unsigned mode);
     StageAction readyStage() const;
     bool stage();
+    bool inserting() const { return phase==Phase::Transfer || phase==Phase::Circularize; }
+    InsertionGuide insertion(const Elements& e, double kg) const;
+    bool orderBurn(unsigned order);
 private:
+    void igniteService(double dv);
+    void finishInsertion(const Elements& e);
     Vec3 guidance(double t,State s) const;
     Engine engine(double met,double pressure) const;
     void restrain();

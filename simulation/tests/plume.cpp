@@ -174,6 +174,24 @@ int main() {
     s[70]=.68;
     sample(1300,1240,16,0,0);
     CHECK(count(SI_BURN)>4 && !count(SI_EXHAUST));
+    // Keep the camera and engine sockets fixed in view space. The old
+    // local deck must not clip a vehicle on the far side of the planet.
+    for (int i=0;i<5;++i) s[SI_FX_NOZZLE+15+3*i]=i-.5;
+    for(int low:{0,1}){
+        s[SI_FX_PAD+2]=-400000;
+        const auto overhead=sample(62000*.05,3040,16,low,0);
+        // The last pair at u=.929 is below the .001 opacity threshold.
+        // At u=.818 the soft side card has .00079 High and .00125 Low.
+        const int cards=5*(low?16:15);
+        CHECK(count(SI_BURN)==cards && !count(SI_EXHAUST));
+        s[SI_FX_PAD+2]=12800000;
+        CHECK(sample(62000*.05,3040,16,low,0)==overhead);
+        CHECK(count(SI_BURN)==cards && si_plume_lamp(f)==0.);
+        CHECK(sample(62000*.05,3040,0,low,0).empty());
+        s[SI_FX_FLOW+4]=0;
+        CHECK(sample(62000*.05,3040,16,low,0).empty());
+        s[SI_FX_FLOW+4]=.68;
+    }
     CHECK(si_plume_render(f,0,0,std::numeric_limits<double>::quiet_NaN(),0,0,0)<0);
     si_plume_free(f);
     std::printf("Launch cues, held vent, repeat, pressure, flow, inactive coast. Peak quads high %d low %d.\n",peak,small);
