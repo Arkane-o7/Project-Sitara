@@ -17,6 +17,10 @@ Worked in `.local/mission-light` at bd0af5c. Checked quiet hours, forecast stora
 - Reused the director mounts and isolated lighting configurations, drawing both sides of the cabin before the first live frame. Camera selector, Shift+X, F2 and X are linked to the same flight. Typecheck and `test/flight-crew-cuts.mjs` passed on both engines. T+138.4 chase, seat and reverse were JPEG byte matches with the baseline. First seat command to draw submission went from 191/94 ms to 14/14 ms on Low/High in the first controlled pass. See `{before,initial,warm,first}-flight-crew-cuts` and logs.
 - Cold first chase took 16.1/28.2 s on this Mac. A warmed repeat took 1.68/1.13 s versus 1.24/0.74 s before. `test/flight-start.mjs` included a synthetic 1.25 s stall and gave 5.014 playable seconds. The 39.031 s Low F3 repeat in `first-low-record-ascent` delivered 1,171 frames, maximum gap 52 ms overall and 35 ms in the cockpit cut, with monotonic audio and full decode. Native UE, mobile crops, revised surface work and the High recording still need separate evidence.
 
+## 2026-12-29 · M1, M2, M4–M6 · Web-23 Insertion
+
+[Play](http://127.0.0.1:4340/flight.html) · [Review, evidence and commands](documentation/web-23.md). Verified source 54a1eff and the annotated tag playable-m1-web-23-insertion. The 42,538,821 byte ZIP remains local. launch23-01 to -04 checked the fresh extraction and offline startup, manual and live steering, missed ascent, manual burn and recovery, photos, both in-game recordings, sound delay, decoding and playback. pilot79 also rebuilt and checked the main pilots and prepared inputs. See [storage](STORAGE.md#web-23-review-storage). No low-end hardware or standalone game result from these tests.
+
 ## 2026-12-29 · M1, M2, M4 and M5 · A one-minute insertion exercise
 
 Q06, Q13–15, Q19, Q21, Q24, Q30 and Q40. **feat(flight): start a hands-on insertion exercise from the phase picker**. [Choose the exercise](http://127.0.0.1:4185/flight.html?practice=burn), or use P, 9 and Enter. Press 3 and fly both cues with Enter. [Commands, machine and checks](documentation/piloting.md#insertion-practice-checks).
