@@ -2968,5 +2968,23 @@
     "supports": "Three suited occupants, attached lines and a distinct upright waiting pose.",
     "limit": "Upright group photograph. No evidence for reclined joint angles or calibration.",
     "reviewed": "2026-12-29"
+  },
+  {
+    "id": "T09",
+    "publisher": "Pharr, Jakob and Humphreys",
+    "title": "Physically Based Rendering, 4th ed., 2023, §5.2.3, Fig. 5.9 and Eq. 5.2",
+    "url": "https://pbr-book.org/4ed/Cameras_and_Film/Projective_Camera_Models",
+    "supports": "Axial plane of focus and the ideal thin lens.",
+    "limit": "No measurements of the flight optics. Reference only.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "T10",
+    "publisher": "Earl Hammon Jr.",
+    "title": "GPU Gems 3, 2007, chapter 28, §§28.3–28.4",
+    "url": "https://developer.nvidia.com/gpugems/gpugems3/part-iv-image-effects/chapter-28-practical-post-process-depth-field",
+    "supports": "Depth-driven defocus, aperture and foreground coverage.",
+    "limit": "Postprocessing has one visible depth per pixel. Reference only.",
+    "reviewed": "2026-12-29"
   }
 ]

@@ -19,6 +19,7 @@ export function compose(frame:Frame,c:T.PerspectiveCamera,lens:Lens,sensor:numbe
     c.near=.12
     c.far=Math.max(45000,c.position.length()*1.6)
   }
+  let plane=frame.shipPoint([0,0,26.5])
   if(lens.target!=='native'){
     const up=new T.Vector3(0,1,0)
     const ground=['free','tower','range'].includes(lens.mount)
@@ -26,6 +27,7 @@ export function compose(frame:Frame,c:T.PerspectiveCamera,lens:Lens,sensor:numbe
     const target=lens.target==='pad'?frame.ground:
       lens.target==='fixed'?frame.padPoint(local([0,1,0])).sub(frame.ground).add(c.position):
       frame.shipPoint([0,0,lens.target==='crew'?36.85:lens.target==='base'?1.5:26.5])
+    if(lens.target!=='fixed')plane=target
     c.lookAt(target)
     c.far=Math.max(c.far,c.position.distanceTo(target)*1.25)
   }
@@ -33,6 +35,10 @@ export function compose(frame:Frame,c:T.PerspectiveCamera,lens:Lens,sensor:numbe
   c.rotateX(lens.tilt*rad)
   c.rotateZ(lens.roll*rad)
   c.fov=2*Math.atan(sensor/(2*lens.focal*c.aspect))/rad
+  const axial=plane.clone().sub(c.position).dot(new T.Vector3(0,0,-1).applyQuaternion(c.quaternion))
+  const distance=lens.focus||(lens.mount==='seat'?.8:['left','right'].includes(lens.mount)?1000000:
+    lens.mount==='onboard'?18:axial>0?axial:1000000)
+  return Math.max(lens.focal/1000+.01,distance)
 }
 // Store pad positions in the same rail-local ENU metres as the optical pier.
 // Camera-relative moves must undo the pad rotation before updating the key.

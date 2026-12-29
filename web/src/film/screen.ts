@@ -1,7 +1,9 @@
-import {mounts,targets} from './project'
+import {rates} from './edit'
+import {mounts,targets,curves} from './project'
 import mark from '../mark.svg'
 const paths={
   back:'M20 12H4m7-7-7 7 7 7',
+  sound:'M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6m3-9q6 6 0 12',
   folder:'M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
   save:'M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 3v6h9V3M7 21v-7h10v7',
   still:'M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
@@ -11,6 +13,8 @@ const paths={
   focus:'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5 M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
   reset:'M4 11a8 8 0 1 1 2 7M4 5v6h6',
   close:'M5 5l14 14M5 19 19 5',
+  new:'M12 5v14M5 12h14',undo:'M4 10h11a6 6 0 1 1 0 12H9M9 5l-5 5 5 5',
+  redo:'M20 10H9a6 6 0 1 0 0 12h6M15 5l5 5-5 5',
   drop:'M6 9l6 6 6-6'
 }
 export const icon=(name:keyof typeof paths)=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="${name==='play'?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`
@@ -26,6 +30,7 @@ export function screen(canvas:HTMLCanvasElement){
     <img src="${mark}" alt=""><span class="film-brand">SITARA</span><span class="film-ident">Director</span>
     <input id="filmTitle" maxlength="64" aria-label="Film title" spellcheck="false">
     <span id="filmStatus" role="status"></span>
+    <button id="filmSound" aria-haspopup="dialog" aria-label="Sound settings" title="Sound settings">${icon('sound')}</button>
     <button id="filmLibrary" aria-haspopup="dialog" aria-label="Projects" title="Open projects">${icon('folder')}<span>Projects</span></button>
     <button id="filmSave" title="Save project" aria-label="Save project">${icon('save')}<span>Save</span></button>
     <button id="filmStill" class="film-gold" title="Download the clean frame as PNG" aria-label="Save still">${icon('still')}<span>Save still</span></button>
@@ -35,22 +40,49 @@ export function screen(canvas:HTMLCanvasElement){
       <div id="filmStage"></div>
       <div class="film-strip">
         <span id="filmActive"></span><span id="filmGlass"></span>
-        <span id="filmStats"></span>
+        <span id="filmAcoustic"></span><span id="filmStats"></span>
       </div>
     </div>
     <aside id="filmInspector" aria-label="Camera settings">
-      <div class="film-row"><h2>Camera</h2><button id="filmReset" aria-label="Reset lens and mount" title="Reset lens and mount">${icon('reset')}</button></div>
-      <div id="filmCameras"></div>
+      <div id="filmTabs" class="film-row">
+        <button id="filmCameraTab" aria-pressed="true" aria-controls="filmCameraPanel">Camera</button>
+        <button id="filmEditTab" aria-pressed="false" aria-controls="filmEditPanel">Edit</button>
+        <button id="filmShots" aria-haspopup="dialog">Shots</button>
+        <button id="filmUndo" aria-label="Undo" title="Undo" disabled>${icon('undo')}</button>
+        <button id="filmRedo" aria-label="Redo" title="Redo" disabled>${icon('redo')}</button>
+      </div>
+      <section id="filmCameraPanel" aria-label="Camera">
+      <div id="filmCameras" class="film-row">
+        <select id="filmCamera" aria-label="Preview camera"></select>
+        <button id="filmNew" title="Add camera" aria-label="Add camera">${icon('new')}</button>
+        <button id="filmReset" aria-label="Reset lens and mount" title="Reset lens and mount">${icon('reset')}</button>
+      </div>
+      <div id="filmPreview" hidden>
+        <span id="filmAudition"></span>
+        <div class="film-row">
+          <button id="filmCut" class="film-gold">Cut here</button>
+          <button id="filmSequence">Return to edit</button>
+        </div>
+      </div>
       <label>Mount<select id="filmMount">${choices(mounts)}</select></label>
       <label>Track<select id="filmTarget">${choices(targets)}</select></label>
-      <div class="film-row film-sub"><h3>Lens</h3><span>36 mm sensor</span></div>
+      <div class="film-row film-sub"><h3>Lens</h3><select id="filmSensor" aria-label="Sensor width"><option value="24">24 mm sensor</option><option value="36">36 mm sensor</option><option value="50">50 mm sensor</option></select></div>
       ${field('Focal','Focal length',8,5000,1,'mm')}
       <div class="film-angles">
         ${field('Pan','Pan',-180,180,.1,'°')}
         ${field('Tilt','Tilt',-180,180,.1,'°')}
         ${field('Roll','Roll',-180,180,.1,'°')}
       </div>
-      <div id="filmFocusFields"></div>
+      <details id="filmFocusFields">
+        <summary>Focus & exposure <span id="filmIrisNote"></span></summary>
+        <label>Aperture<select id="filmIris" aria-label="Aperture">
+          <option value="0">Deep focus</option>
+          ${[1.4,2,2.8,4,5.6,8,11,16,22].map(n=>`<option value="${n}">ƒ/${n}</option>`).join('')}
+        </select></label>
+        ${field('Focus','Focus',0,10000000,.01,'m')}
+        <p id="filmPlane"></p>
+        ${field('Exposure','Exposure',-4,4,.1,'EV')}
+      </details>
       <div id="filmPosition" class="film-angles">
         ${field('East','Rail E',-1000000,1000000,.1,'m')}
         ${field('North','Rail N',-1000000,1000000,.1,'m')}
@@ -61,7 +93,34 @@ export function screen(canvas:HTMLCanvasElement){
         <button id="keyPose">${icon('key')}<span>Add key</span></button>
         <button id="filmDrop" aria-label="Remove key here" title="Remove key here" disabled>${icon('close')}</button>
       </div>
+      <label id="filmCurveRow" hidden>Easing<select id="filmCurve">${choices(curves)}</select></label>
       <div id="filmKeyList"></div>
+      <div id="filmKeyMovement" class="film-row film-shift" hidden>
+        <label>Tick<input type="number" min="0" step="1" id="filmKeyTime" aria-label="Key destination tick"></label>
+        <button id="filmMoveKey">Move key</button>
+      </div>
+      <div class="film-sub">
+        <label>Name<input id="filmName" maxlength="64" aria-label="Camera name"></label>
+        <div class="film-row"><button id="filmDuplicate">Duplicate</button><button id="filmRemove">Remove</button></div>
+      </div>
+      </section>
+      <section id="filmEditPanel" hidden aria-label="Edit cuts and speed">
+        <div class="film-row"><h3>Camera cuts</h3><span id="filmCutCount"></span></div>
+        <div id="filmCutList" class="film-list"></div>
+        <div class="film-row film-shift">
+          <label>Tick<input id="filmCutTime" step="1" min="1" type="number" aria-label="Cut destination tick"></label>
+          <button id="filmMoveCut">Move cut</button>
+        </div>
+        <button id="filmDropCut">Remove cut</button>
+        <div class="film-sub"><h3>Film speed</h3></div>
+        <p>Applies from this tick in playback and export.</p>
+        <div class="film-row">
+          <select id="filmSpeed" aria-label="Film speed">${rates.map(n=>`<option value="${n}">${n}×</option>`).join('')}</select>
+          <button id="filmSetSpeed">Set speed</button>
+        </div>
+        <div id="filmSpeedList" class="film-list"></div>
+        <button id="filmDropSpeed">Remove speed change</button>
+      </section>
     </aside>
   </div>
   <div class="film-deck">
@@ -80,16 +139,43 @@ export function screen(canvas:HTMLCanvasElement){
     <div id="filmRail">
       <div id="filmRuler" aria-hidden="true"></div>
       <div id="filmTrack" aria-hidden="true"></div>
+      <div id="filmSegments" aria-hidden="true"></div>
       <div id="filmFlags" aria-hidden="true"></div>
       <div id="filmNeedle"></div>
       <input id="filmScrub" type="range" min="0" step="1" aria-label="Scrub flight">
     </div>
   </div>
+  <dialog id="filmSoundPanel" aria-labelledby="filmSoundTitle">
+    <div class="film-row"><h2 id="filmSoundTitle">Sound</h2><button id="filmSoundClose" aria-label="Close sound">${icon('close')}</button></div>
+    <label>Listen from<select id="filmListener">
+      <option value="camera">Active camera</option><option value="range">Range microphone</option>
+      <option value="cabin">Crew seat</option>
+    </select></label>
+    <p id="filmDelay"></p>
+    <div id="filmLevels"></div>
+    <p>Preview audio pauses above 1×. The microphone and levels travel with the film.</p>
+    <button id="filmMute"></button>
+  </dialog>
+  <dialog id="filmShotPanel" aria-labelledby="filmShotTitle">
+    <div class="film-row"><h2 id="filmShotTitle">Shots</h2><button id="filmShotClose" aria-label="Close shots">${icon('close')}</button></div>
+    <div class="film-row film-sub"><h3>Launch sequence</h3></div>
+    <p>Wide at ignition, range at +5 s, onboard at +16 s. Replaces cuts and keeps existing cameras. Undo to restore the edit.</p>
+    <button id="filmLaunchEdit" class="film-gold">Use three-shot launch</button>
+    <div class="film-row film-sub"><h3>Saved camera moves</h3></div>
+    <p id="filmShotNote" role="status"></p>
+    <div class="film-row"><input id="filmShotName" maxlength="64" aria-label="Shot name"><button id="filmStoreShot">Save shot</button></div>
+    <div id="filmShotList" class="film-list"></div>
+  </dialog>
   <dialog id="filmLibraryPanel" aria-labelledby="filmLibraryTitle">
     <div class="film-row"><h2 id="filmLibraryTitle">Projects</h2><button id="filmClose" aria-label="Close projects">${icon('close')}</button></div>
     <p>Saved in this browser. Mission recordings stay separate.</p>
     <div id="filmProjects"></div>
-    <button id="filmCopy">Save a copy</button>
+    <div class="film-row">
+      <button id="filmCopy">Save a copy</button>
+      <button id="filmDownload">Download film file</button>
+    </div>
+    <input id="filmFile" type="file" hidden accept=".sitara-film,.json,application/json">
+    <button id="filmImport">Open film file…</button>
   </dialog>`
   const back=new URL(location.href)
   back.searchParams.delete('film')

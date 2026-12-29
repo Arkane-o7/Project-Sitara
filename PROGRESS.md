@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M3 and M6 · DawnCut
+
+Merged the concurrent Director 7d3915c into the verified ArmSound 74c6453. Restored both seek resets and kept the film composition pass ahead of the flight draw. Refreshed only the isolated copy of research/sources.json. From .local/arm-bounce ran TypeScript, film-time and python3 tools/package_web.py Sitara-Web-12-DawnCut. Compared the extraction and verified all 57 files. Development previews and the earlier extracts remain separate. See [DawnCut](documentation/arm-light.md#web-12-dawncut) and artifacts/merged.log. The light checks, motion and mix comparisons are separate from the measured Unreal baseline. No new native lighting is claimed.
+
+Ran the browser suites with BASE=http://127.0.0.1:4330, node --experimental-strip-types and separate ART folders under artifacts/merged-*. The 20 arm poses, arm-motion, live replay, package, sound, launch-look, optical, sky-crossing, surfaces, film-listener, film-focus, film-cuts, film-shots, film-controls and film passed. All four boarding motion logs matched the 4329 run byte for byte. The lift screenshot in ingress timed out at 6.5 seconds while another browser was running. Alone it passed unchanged, 48 views across both renderers and touch. See artifacts/serial-ingress.log. The first cut benchmark hid its own selector. Left the controls visible and repeated test/cabin-cut-cost.mjs in isolation, see artifacts/cut-test.log. First Low cut still slow. Total storage with UE and clips 95.15 GB with 46.89 GB free. The 4329 and fresh 4330 extracts are independent and browser saves are port-specific.
+
 ## 2026-12-29 · M3 · ArmSound, launch and return
 
 Web-12-ArmSound on 4329 is the [current browser checkpoint](documentation/arm-light.md#web-12-armsound). From .local/arm-bounce, ran TypeScript, python3 tools/check_kit.py and python3 tools/package_web.py Sitara-Web-12-ArmSound. First build correctly rejected sources.json from a changing film checkout. Isolated web-data with the 41 matching inputs from the verified Web-12-Arm site. Revalidated and compared extraction against build, 57 files checked. Preserved both packages and the film worktree. Chunk-size warning remains.
@@ -31,6 +37,14 @@ The [local light review](documentation/arm-light.md) on 4327 passed `cd web && .
 ## 2026-12-29 · Access arm preview
 
 Ground e05bca8 on 4325 passed the original surfaces review and remains the packaged fallback. From .local/launch-light, python3 tools/web_inputs.py passed. The new test/arm-light.mjs initially timed out because the route did not exist. On 4326 it reached tick 709 on the 37.53 m arm and verified the return to sealed instruments at 966 in both tiers. Artifacts in arm-ground, arm1 and arm-skill. Inspected all crossing angles. Crossing switches abruptly from exterior to cabin fill. A local lighting comparison is next. No UE verification for this checkpoint.
+
+## 2026-12-29 · M4 and M6 · Focus pulls, shot library and microphone timing
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Verified the three-shot launch, reusable moves, project transfer, depth focus, exposure, cut-aware sound and the live ignition clock fix on 4185. Run python3 tools/check_kit.py and python3 tools/web_inputs.py, then node_modules/.bin/tsc --noEmit from web and node --experimental-strip-types test/NAME.mjs with BASE=http://127.0.0.1:4185 for sound, film-listener, film, film-focus, film-shots, film-cuts, film-controls, film-time, flight and replay-live. All passed, see artifacts/verify/film34-*.log, film34-timing.jpg and earlier red/green captures. The first plume had sent 800 ms of simulation in 27 ms of sound. Retesting the tower gave 0.124958 s and both Director backends measured 5.220625 s for the range microphone. No audible device evaluation. No final cinematic render yet. [Verification](documentation/director.md#focus-saved-shots-and-sound).
+
+## 2026-12-29 · M4 and M6 · Three angles and two cuts
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. On 4185 verified the wide, range and onboard sequence, easing, earlier single-camera checks and a 14,501-tick speed round trip. film17 to film20-clock include the failed entry check, both tiers and angle comparison. The next lens test stops at the missing iris. [Verification](documentation/director.md#camera-cuts-and-speed).
 
 ## 2026-12-29 · M4 and M6 · Web-12-Director
 

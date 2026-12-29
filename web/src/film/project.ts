@@ -4,7 +4,7 @@ import {recordingInfo} from '../recording-data'
 export const tickHz=20
 export const mounts={
   free:'Free camera',range:'Range tracker',tower:'Service tower',chase:'Chase',onboard:'Onboard',
-  seat:'Centre seat',left:'Port window',right:'Starboard window'
+  seat:'Crew seat',left:'Port window',right:'Starboard window'
 }
 export type Mount=keyof typeof mounts
 export const targets={stack:'Launch vehicle',crew:'Crew module',base:'Engine bells',pad:'Launch table',fixed:'Fixed heading',native:'Mount axis'}
@@ -12,7 +12,7 @@ export type Target=keyof typeof targets
 export const curves={linear:'Linear',ease:'Ease in and out',hold:'Hold'}
 export type Lens={
   mount:Mount; target:Target; pos:V3; pan:number; tilt:number; roll:number
-  focal:number; focus:number; iris:number
+  focal:number; focus:number; iris:number; exposure?:number
 }
 export type CameraKey=Lens & {tick:number; curve:keyof typeof curves}
 export type CameraTrack={id:number; name:string; pose:Lens; keys:CameraKey[]}
@@ -20,9 +20,9 @@ export type Cut={tick:number; camera:number}
 export type Flight=Pick<Snapshot,'scenario'|'revision'|'model'|'seed'|'run'|'branch'>&{record:string; end:number}
 export type Project={
   schema:1; id:string; name:string; saved:number; source:Flight; tick:number
-  cameras:CameraTrack[]; cuts:Cut[]; speeds:{tick:number;rate:number}[]
+  preview?:number|null; cameras:CameraTrack[]; cuts:Cut[]; speeds:{tick:number;rate:number}[]
   frame:{width:number;height:number;fps:[number,number];sensor:number}
-  listener:'camera'|'range'|'cabin'; mix:{exterior:number;crew:number;radio:number}
+  listener:'camera'|'range'|'cabin'; mix:{exterior:number;crew:number;radio:number;ambience?:number;structure?:number}
 }
 export const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v))
 export const sourceOf=({scenario,revision,model,seed,run,branch,tick}:Snapshot,record:string):Flight=>
@@ -31,13 +31,13 @@ export function defaultLens(mount:Mount,range=3000):Lens{
   const near=['seat','left','right','onboard'].includes(mount)
   const focal={free:21,range:Math.round(range*20.25/78),tower:16,chase:28,onboard:16,seat:21,left:19,right:19}
   return {mount,target:near||mount==='chase'?'native':'stack',pos:[0,-78,1.6],pan:0,tilt:0,roll:0,
-    focal:clamp(focal[mount],8,5000),focus:0,iris:0}
+    focal:clamp(focal[mount],8,5000),focus:0,iris:0,exposure:0}
 }
 export const createProject=(source:Flight,tick:number):Project=>({
   schema:1,id:crypto.randomUUID(),name:'Gaganyaan · Liftoff',saved:0,source,tick,
   cameras:[{id:1,name:'Camera A',pose:defaultLens('free'),keys:[]}],cuts:[{tick:0,camera:1}],
   speeds:[{tick:0,rate:1}],frame:{width:1920,height:1080,fps:[20,1],sensor:36},
-  listener:'camera',mix:{exterior:1,crew:1,radio:1}
+  listener:'camera',mix:{exterior:1,crew:1,radio:1,ambience:1,structure:1}
 })
 export function upsert<T extends {tick:number}>(keys:T[],key:T){
   const i=keys.findIndex(k=>k.tick>=key.tick)
@@ -66,6 +66,7 @@ export function keyed(track:CameraTrack,tick:number):Lens{
   lens.pos=a.pos.map((x,j)=>lerp(x,b.pos[j])) as V3
   for(const k of ['pan','tilt','roll'] as const)lens[k]=angle(a[k],b[k])
   lens.focal=lerp(a.focal,b.focal)
+  lens.exposure=lerp(a.exposure??0,b.exposure??0)
   if(a.iris&&b.iris)lens.iris=lerp(a.iris,b.iris)
   if(a.focus&&b.focus)lens.focus=1/lerp(1/a.focus,1/b.focus)
   return lens
@@ -80,11 +81,11 @@ export function onAir(project:Project,tick=project.tick){
 const prefix='sitara.film.1.'
 const numeric=(n:number,min:number,max:number)=>Number.isFinite(n)&&n>=min&&n<=max
 const named=(s:string)=>typeof s==='string'&&s.trim().length>0&&s.length<=64
-function validLens(l:Lens){
+export function validLens(l:Lens){
   return l&&Object.hasOwn(mounts,l.mount)&&Object.hasOwn(targets,l.target)&&
     Array.isArray(l.pos)&&l.pos.length===3&&l.pos.every(x=>numeric(x,-1000000,1000000))&&
     [l.pan,l.tilt,l.roll].every(x=>numeric(x,-180,180))&&numeric(l.focal,8,5000)&&
-    numeric(l.iris,0,64)&&numeric(l.focus,0,10000000)
+    numeric(l.iris,0,64)&&numeric(l.focus,0,10000000)&&numeric(l.exposure??0,-4,4)
 }
 export function decodeProject(text:string):Project{
   if(text.length>20*1024*1024)throw Error('Choose a project under 20 MiB.')
@@ -102,13 +103,14 @@ export function decodeProject(text:string):Project{
   if(!named(p.id)||!/^[\w-]+$/.test(p.id)||!named(p.name)||!Number.isSafeInteger(p.saved)||!tick(p.tick)||
     !Array.isArray(p.cameras)||!p.cameras.length||p.cameras.length>32||
     !p.cameras.every(c=>id(c.id)&&named(c.name)&&validLens(c.pose)&&ordered(c.keys)&&c.keys.every(k=>validLens(k)&&Object.hasOwn(curves,k.curve)))||
+    p.preview!=null&&!p.cameras.some(c=>c.id===p.preview)||
     new Set(p.cameras.map(c=>c.id)).size!==p.cameras.length||
     !ordered(p.cuts)||p.cuts[0]?.tick!==0||!p.cuts.every(k=>p.cameras.some(c=>c.id===k.camera))||
     !ordered(p.speeds)||p.speeds[0]?.tick!==0||!p.speeds.every(k=>numeric(k.rate,.05,100))||
     !f||![f.width,f.height].every(x=>Number.isInteger(x)&&numeric(x,64,8192))||
     !Array.isArray(f.fps)||f.fps.length!==2||!f.fps.every(x=>Number.isInteger(x)&&numeric(x,1,120000))||
     !numeric(f.fps[0]/f.fps[1],1,120)||!numeric(f.sensor,8,80)||
-    !['camera','range','cabin'].includes(p.listener)||![p.mix?.exterior,p.mix?.crew,p.mix?.radio].every(v=>numeric(v,0,2)))
+    !['camera','range','cabin'].includes(p.listener)||![p.mix?.exterior,p.mix?.crew,p.mix?.radio,p.mix?.ambience??1,p.mix?.structure??1].every(v=>numeric(v,0,2)))
       throw Error('Invalid film data. Your project is unchanged.')
   return p
 }

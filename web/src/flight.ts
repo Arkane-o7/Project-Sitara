@@ -93,7 +93,7 @@ async function start(){
   let directed=false
   const driver=pilot.native?'Native core · Development':'WebAssembly'
   let onTitle=true,display=true,elapsed=0,fraction=0,manualTicks=0,busy=false,beginning=false
-  let previous=performance.now()
+  let previous=performance.now(),waveClock:number|undefined
   let study:Study|undefined,inspecting=false
   let command:Command|undefined
   let confirmFault=false
@@ -388,7 +388,7 @@ async function start(){
   let presented=pilot.state,frameEvents=pilot.events
   pilot.onchange=(reply,seek,advance)=>{
     checkpoints.write(reply.checkpoints)
-    if(seek){world.cameras.ingress=undefined;fraction=manualTicks=0;audio.reset();foot.restored()}
+    if(seek){world.cameras.ingress=undefined;fraction=manualTicks=0;waveClock=undefined;audio.reset();foot.restored()}
     if(reply.forecastError)notice(reply.forecastError)
     dirty=advance&&!manual
     if(!dirty)refresh()
@@ -1205,13 +1205,19 @@ async function start(){
         replay.step(seconds*1000).catch(notice).finally(()=>{busy=false})
       }
     }
-    if(!onTitle && !beginning && !choosingCheckpoint() && !manual && !replay.active && !replay.pending && f.rate>0 && !document.hidden){
+    const live=!onTitle && !beginning && !choosingCheckpoint() && !manual && !replay.active && !replay.pending && f.rate>0 && !document.hidden
+    // The first plume can compile shaders on a cold device. Start both
+    // clocks with its first presentation, before requesting another tick.
+    const ignition=live&&presented.releaseTick===null&&f.releaseTick===f.tick
+    const device=live&&f.releaseTick!==null&&f.met<8?audio.seconds():undefined
+    if(live&&!ignition){
       // Store unused wall seconds. If a critical event interrupts a large
       // request, its remainder will be paid at the new effective rate.
-      fraction+=seconds
+      fraction+=device!==undefined&&waveClock!==undefined?Math.max(0,device-waveClock):seconds
       const ticksPerSecond=20*f.rate
       if(!busy && fraction*ticksPerSecond>=1){
-        const amount=Math.min(1200,Math.floor(fraction*ticksPerSecond))
+        const remaining=f.phase==='countdown'&&!f.hold?Math.max(1,Math.round(f.countdown*20)):1200
+        const amount=Math.min(1200,remaining,Math.floor(fraction*ticksPerSecond))
         const before=Number(f.tick)
         busy=true
         pilot.advance(amount).then(reply=>{
@@ -1221,6 +1227,8 @@ async function start(){
       }
     }
     draw()
+    waveClock=device
+    if(ignition){fraction=0;previous=performance.now();waveClock=audio.seconds()}
     requestAnimationFrame(animate)
   }
   if(!manual)requestAnimationFrame(animate)

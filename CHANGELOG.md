@@ -2,12 +2,18 @@
 
 ## Unreleased
 
+- Combine the arm rehearsal with the three-shot Director, focus and range microphone in Web-12-DawnCut. Reset the boarding camera and the audio clock together on replay seeks.
+
 - Keep the exterior ignition lights in the shader during countdown. Verify delayed sound after an accelerated hold. Add reversible hatch and rollout checks and repeatable silent 720p captures of boarding and flight. See [Web-12-ArmSound](documentation/arm-light.md#web-12-armsound).
 - Combine the editable Director take with the access arm rehearsal in Web-12-Arm.
 - Add storm reflections, moving table contact and deflector lighting. Thin the distant canopy without a screen pattern and take the cinematic camera to the starboard window.
 - Walk the lit arm with a suited hand and follow the strip of light across the closing hatch. [Compare both backends](documentation/arm-light.md).
 
 - Added a direct start on the crew access arm, a move through the open covers and a rearward cabin view for closing the hatch.
+
+- Director adds focus pulls, exposure, a reusable launch edit, portable film files and a microphone that stays at the range across cuts. The live clock now waits for the first ignition frame. [Review](documentation/director.md#focus-saved-shots-and-sound).
+
+- Preview, name and duplicate cameras. Cut between them, move keys, adjust film speed, undo edits or return to the sequence. [Review](documentation/director.md#camera-cuts-and-speed).
 
 - Web-12-Director opens at ignition from the title and supports a tracked or free take, two or more keys, local reopen, frame stepping and clean stills. [Review](documentation/director.md#web-12-director).
 

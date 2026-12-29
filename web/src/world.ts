@@ -366,6 +366,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
       ?1+inside*(.054+.074*(1-f.access.travel)):1
     exposure=fixed?1:directed?1.055:adapted
     film=directed&&!!contact&&bloom
+    if(cameras.composition?.finish?.(drawScene,!!contact&&(cabinView||onArm||shotAt?.subject==='egress')))return
     if(directed){
       // Confine the film response to this draw. The flight camera and the
       // mission-control tracker can render different views in one frame.
@@ -395,13 +396,27 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     return model.effects.listen(f,[eye.x,-eye.z,eye.y],[axis.x,-axis.z,axis.y],
       cabin?(f.access.sealed?2:1):0,rate)
   }
+  function microphone(f:Snapshot,rate:number,source:'camera'|'range'|'cabin'){
+    if(!model)return
+    if(source==='camera')return sound(f,rate)
+    const frame=new Frame(f),seat=source==='cabin'
+    const pupil=seat?frame.shipPoint(cameras.sockets['eye'+f.crew]):frame.padPoint(local(f.range.optical.pier))
+    const aim=frame.shipPoint(seat?cameras.sockets['panel'+f.crew]:[0,0,26.5])
+    const up=new T.Vector3(0,1,0)
+    if(seat)up.applyQuaternion(frame.ship)
+    axis.crossVectors(aim.sub(pupil),up).normalize()
+    if(axis.lengthSq()<.5)axis.set(1,0,0)
+    eye.copy(pupil).sub(frame.ground)
+    return model.effects.listen(f,[eye.x,-eye.z,eye.y],[axis.x,-axis.z,axis.y],
+      seat?(f.access.sealed?2:1):0,rate)
+  }
   function position(id:string){return model?.m.objects.get(id)?.getWorldPosition(new T.Vector3()).toArray()}
   function connector(id:string,key:string){
     if(!model)return
     const part=model.m.parts.get(id)!
     return model.m.objects.get(id)!.localToWorld(local(part.sockets[key]).sub(local(part.pivot_enu))).toArray()
   }
-  return {renderer,backend,resize,enter,draw,set,sound,cameras,position,connector,dayImage:earth.day.image as HTMLImageElement,
+  return {renderer,backend,resize,enter,draw,set,sound,microphone,cameras,position,connector,dayImage:earth.day.image as HTMLImageElement,
     transport:()=>model?.transport.report(),headlights:()=>model?.transport.lamps(),
     fitting:()=>model?.fitting.report(camera),rescue:()=>model?.rescue.report(),hall:()=>model?.effects.bay.report(),
     wet:(n:number|null)=>model?.apron.set(n),
