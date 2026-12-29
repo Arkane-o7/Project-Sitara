@@ -8,6 +8,10 @@ The launchers above and below are in the main checkout. A separate Web-10b extra
 
 Run `python3 tools/desktop.py --packaged --archive artifacts/package/mission-4c7c3b5` for the Mac Development build. Keep the reference pilots in artifacts/pass/reference-d925. Run `npm --prefix web run preview` and open http://127.0.0.1:4173/flight.html for the WebAssembly rehearsal or / for the lab. See the [README](README.md) for preparation. Rebuild both CMake targets after core changes. Refresh the desktop module, client assets and browser distribution before comparing.
 
+## Visual branch · feature/surface-light
+
+Surface work is isolated from active crew development. The Web-10b baseline on 4198 used the new matched-view test. Next add physically scaled surface detail in web, then compare against artifacts/before in the surface worktree. Preserve the crew checkout and its current edits.
+
 ## Now
 
 Check `python3 tools/quiet.py` and `python3 ../../tools/quiet.py` in the .local/crew-loop checkout before automated work. Use `python3 tools/storage.py --include ~/Movies/Sitara` from the main checkout. Keep all testing muted and offscreen. Keep the playable main checkout and the pad branch independent until tests pass.

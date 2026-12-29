@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · Q02 · Browser surface baseline
+
+On feature/surface-light, ran [the fixed-view route](documentation/visual-overhaul.md#verification) against Web-10b. Both backends passed eight shots each at 1280 × 720. Inspected artifacts/before including hatch at tick 758, the crew at 5146158 and the console at 176595. Hardware lacks texture coordinates and all four main GLBs lack embedded texture maps. Hatch lighting is flat and warm. Baseline 45-interval p95 values were 16.7–16.8 ms on this host. Live and low-end timing remain separate.
+
 ## 2026-12-29 · M3 · Verified Web-10b extraction
 
 Q03, Q06, Q08, Q09, Q15, Q16, Q23, Q24, Q27, Q30, Q33, Q36 and Q40. The local ZIP on 4198 passed the 96 real-time readings, eight starts, lift to seat, both pads, recovery at 5,146,158, escape recovery at 93,714, alternate ascent branches, control room and seven duties. Three paired desks agreed with Unreal in 24,841 values on each tier. The phase-start test interrupted on Vite passed on the extraction. See clock1–3, web10bh and web10bl under artifacts/check-10b and corresponding logs under artifacts/verify. Inspected w10b-pilot.jpg and the earlier opaque car in old-lift-gpu.jpg. The lift and upper landing still need revision. Real Windows and low-end devices remain untested. [Verification](documentation/browser-week.md#extracted-route-checks--29-december).
