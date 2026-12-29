@@ -100,7 +100,7 @@ export function launchInstruments(pilot:Pilot,canvas:HTMLCanvasElement){
   const high=$('#readHigh'),low=$('#readLow'),inclination=$('#readInclination'),turn=$('#readTurn'),state=$('#orbitVerdict')
   const tanks=banks.map((b,i)=>({...b,meter:$<HTMLProgressElement>('#bankLevel'+i),
     amount:$('#bankKg'+i),status:$('#bankState'+i)}))
-  let page=0
+  let page=0,holding=false,inOrbit=false
   function choose(i:number,focus=true){
     page=i
     root.dataset.view=names[i].toLowerCase()
@@ -155,7 +155,13 @@ export function launchInstruments(pilot:Pilot,canvas:HTMLCanvasElement){
   function sync(f:Snapshot,visible:boolean){
     const eligible=visible&&f.role===1&&!f.escape?.fired&&!f.yard?.live&&!f.prep&&
       ['countdown','ascent','transfer','circularizing','qualifying','orbit','failed'].includes(f.phase)
-    const show=eligible&&(!!f.authority||pilot.events.some(e=>(e.kind==='flight-control'||e.kind==='manual-insertion')&&e.value!==0))
+    const hand=f.steering.active&&f.steering.mode==='hold'
+    if(hand&&!holding)choose(3,false)
+    else if(f.steering.active&&!inOrbit&&page===0)choose(2,false)
+    inOrbit=f.steering.active
+    holding=hand
+    const show=eligible&&(!!f.authority||inOrbit||pilot.events.some(e=>
+      (e.kind==='flight-control'||e.kind==='manual-insertion')&&e.value!==0))
     if(show===root.hidden)root.hidden=!show
     if(show)update(f)
     return show
@@ -166,5 +172,5 @@ export function launchInstruments(pilot:Pilot,canvas:HTMLCanvasElement){
     else choose(Number(k)-5)
     return true
   }
-  return {sync,key,reset:()=>{nav.reset();choose(0,false)}}
+  return {sync,key,reset:()=>{inOrbit=holding=false;nav.reset();choose(0,false)}}
 }

@@ -21,6 +21,7 @@ struct Sight {
 Attitude aim(Pointing mode,State orbit,Vec3 sun,Quaternion hold);
 Vec3 gradient(Vec3 radialBody,Vec3 inertia);
 Misalignment difference(Attitude actual,Attitude wanted);
-JetPulse jetCommand(Misalignment error,Vec3 inertia,double available,double interval,bool crew=false,bool burning=false);
+JetPulse jetCommand(Misalignment error,Vec3 inertia,double available,double interval,
+                    bool crew=false,bool burning=false,Vec3 pilotRate={});
 Sight window(State s,Attitude a,Vec3 sun,double world);
 } // namespace sitara

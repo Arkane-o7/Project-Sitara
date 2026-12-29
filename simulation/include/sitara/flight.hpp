@@ -59,6 +59,8 @@ struct Track {
 struct AttitudeControl {
     Pointing mode{Pointing::Drift};
     Quaternion hold;
+    Vec3 stick{};
+    Vec3 requestedRate() const;
     JetPulse pulse;
     double spent{};
     Tick selected{-1}, locked{-1}, stable{}, exposure{}, observed{-1};
@@ -121,7 +123,7 @@ struct AscentControl {
     Vec3 stick{};
     double pitch{},yaw{}; // Trim in assisted, absolute local target in direct.
     static constexpr int span=201, full=(span*span*span-1)/2;
-    void setStick(int code);
+    static Vec3 axes(int code);
     void integrate();
     double elevation(double guide) const { return mode==2?pitch:guide+pitch; }
 };

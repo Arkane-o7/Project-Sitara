@@ -181,7 +181,9 @@ async function start(){
   const helm=piloting(pilot,act,()=>!composing&&!onTitle&&!beginning&&!inspecting&&!drawer.open&&!desk.visible()&&
     !replay.active&&!replay.pending&&world.cameras.mode!=='map'&&!document.querySelector('dialog[open]'))
   async function centreStick(){
-    if(!replay.active&&pilot.state.pilot?.stick.some(x=>x!==0))await pilot.act('stick',0)
+    if(replay.active)return
+    if(pilot.state.pilot?.stick.some(x=>x!==0))await pilot.act('stick',0)
+    if(pilot.state.steering.stick?.some(x=>x!==0))await pilot.act('slew',0)
   }
   const departure=preparation(()=>pilot.state,act,()=>canvas.focus(),()=>setCamera('walk'))
   const homeward=returnConsole(pilot,queue,log,review,audio.toggle,async():Promise<void>=>desk.fromRecovery())
@@ -378,7 +380,10 @@ async function start(){
     hidden($('#location'),readingsVisible)
     hidden($('#channels'),readingsVisible)
     const controls=helm.sync(f,!replay.active&&!turning&&!desk.visible()&&!inspecting)
-    $('#procedure').classList.toggle('flying',inserting&&!turning||controls&&!!f.authority)
+    const orbitControl=controls&&f.steering.active
+    $('#procedure').classList.toggle('inOrbit',orbitControl)
+    $('#procedure').classList.toggle('flying',inserting&&!turning||controls&&!!f.authority||
+      orbitControl&&f.steering.mode==='hold')
     if(yard||f.prep){
       command=undefined
       hidden($('#procedure'),true)
@@ -564,7 +569,7 @@ async function start(){
       if(fly||card||record)world.prepareCabin(pilot.state)
       // Initialise the first command before the controls become visible.
       beginning=false
-      setCamera(fly||record&&(pilot.state.authority||pilot.state.insertion?.manual)?'chase':cinema?'cinematic':pilot.state.field?'walk':card||pilot.state.yard?.live?'chase':pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && pilot.state.phase==='pad' && (arm||options.has('walk')||!!record&&pilot.state.role===1&&foot.away())?'walk':'director')
+      setCamera(fly||record&&(pilot.state.authority||pilot.state.insertion?.manual||pilot.state.steering.active&&pilot.state.steering.mode==='hold')?'chase':cinema?'cinematic':pilot.state.field?'walk':card||pilot.state.yard?.live?'chase':pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && pilot.state.phase==='pad' && (arm||options.has('walk')||!!record&&pilot.state.role===1&&foot.away())?'walk':'director')
       refresh()
       draw()
       if(fly&&!manual){
@@ -737,6 +742,7 @@ async function start(){
     paragraph('In the outside view, use 5 for speed and thrust, 6 for propellant, 7 for orbit and 8 for Nav. Ground is horizontal speed relative to rotating Earth at your height. Inertial includes rotation. The orbit page uses the current position and velocity, before future burns.')
     paragraph('On Nav the amber wings mark the nose. Blue is sky, brown is ground. The green ring shows your direction of travel. Offset is the angle from your nose. A dashed ring points toward motion behind you. Tap the dial or press 8 again for inertial speed. Surface speed includes your climb.')
     paragraph('Choose phase → Practice insertion to start near the burn. During Transfer, switch the orbit insertion panel to Manual. Start the engines at zero. Apogee Δv estimates an instantaneous push at the high point. While burning, cut when the speed error reaches zero. Watch both ends of the orbit on the map. For a retry choose Rewind burn, then Branch and Fly from here.')
+    paragraph('In First orbit, press R or select Fly in orbit. Fast time drops to 1×. Hold W/S, A/D or Q/E to rotate the target. The spacecraft turns on jets, brakes and holds that direction. Watch the angle error, rotation rate and fuel spent on jets. Press R again to drift. G opens the Earth sight, N plans the return.')
     paragraph('Use the camera button or F2 to stop time and frame a clean photo. Back returns to the previous shot. Record video keeps your framing. F3 starts or stops a live clip with game audio. Finish recording before leaving the flight.')
     if(keyProfile().letters){
       const explain=(words:string)=>paragraph(keyHint(words))
@@ -1341,7 +1347,8 @@ async function start(){
   draw()
   const shots=new Map([['orbit',1],['entry',2],['night',3],['tow',4],['descent',5],['splashdown',6],['recovery',7]])
   const requested=shots.get(options.get('shot')??'')
-  if(options.get('practice')==='burn')await starts.show(false,false,undefined,true)
+  if(options.get('practice')==='orbit')await starts.show(false)
+  else if(options.get('practice')==='burn')await starts.show(false,false,undefined,true)
   else if(requested)await starts.show(false,false,requested)
   else if(options.get('fly')==='1')await flyRocket()
   function animate(now:number) {

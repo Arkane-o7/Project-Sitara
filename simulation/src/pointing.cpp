@@ -49,7 +49,8 @@ Misalignment difference(Attitude actual,Attitude wanted) {
     return {e.u.unit()*angle,e.apply(wanted.rate)-actual.rate};
 }
 
-JetPulse jetCommand(Misalignment e,Vec3 j,double available,double interval,bool crew,bool burning) {
+JetPulse jetCommand(Misalignment e,Vec3 j,double available,double interval,
+                    bool crew,bool burning,Vec3 pilotRate) {
     if (available<=0 || interval<=0) return {};
     // Illustrative pulse allocation. Two opposed jets form each body
     // couple. The equal linear forces cancel. There is no main-engine thrust.
@@ -71,8 +72,12 @@ JetPulse jetCommand(Misalignment e,Vec3 j,double available,double interval,bool 
     const Vec3 v{approach(e.angle.x,acceleration.x),
                  approach(e.angle.y,acceleration.y),
                  approach(e.angle.z,acceleration.z)};
-    const auto reference=v.length()>data::slew_rate?v.unit()*data::slew_rate:v;
-    const auto needed=reference+e.rate;
+    // A slewing target already contributes its rate to e.rate. Saturate
+    // feedforward and error correction together, without clamping the
+    // physical body rate or changing automatic tracking of moving targets.
+    const auto command=v+pilotRate;
+    const auto reference=command.length()>data::slew_rate?command.unit()*data::slew_rate:command;
+    const auto needed=(reference-pilotRate)+e.rate;
     const auto fire=[interval,deadband](double rate,double accel,double angle,double closing) {
         const double bit=accel*interval;
         // Let a single-bit correction carry the axis back across the

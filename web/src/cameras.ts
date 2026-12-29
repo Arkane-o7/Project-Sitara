@@ -257,7 +257,10 @@ export class Cameras {
     // Keep the swept wings clear of the mission clock and footer. On a
     // phone the two telemetry rows and current task further reduce the view.
     const portrait=c.aspect<.8
-    const openSpan=portrait?(innerHeight<=650?43:32):20.5
+    // Ease ahead of the vehicle before certification. The direction
+    // follows the orbital frame, so the player can watch the body turn.
+    const coast=this.mode==='chase'?ease((f.turns-.94)/.06)*(1-returning):0
+    const openSpan=portrait?(innerHeight<=650?43:32):20.5-4.5*coast
     const span=length*(portrait?1.45:1)+(openSpan-7*(portrait?1.45:1))*reach
     const offset=new T.Vector3(-.5,.22,1).normalize()
     const centre=frame.shipPoint([0,0,frameSize(26.5,20.5,30.5,36.85)+returning*1.14])
@@ -365,8 +368,9 @@ export class Cameras {
           // Ease back above the drogues and preserve player orbit and zoom.
           const rim=returning*ease((f.altitude-9200)/21000)
           const side=trajectory.clone().cross(dirUp).normalize()
-          const distant=side.multiplyScalar(.96).addScaledVector(trajectory,-.36+.78*rim)
-            .addScaledVector(dirUp,.32-.244*rim).normalize()
+          const distant=side.multiplyScalar(.96-.26*coast)
+            .addScaledVector(trajectory,-.36+.78*rim+1.14*coast)
+            .addScaledVector(dirUp,.32-.244*rim+.135*coast).normalize()
           offset.lerp(distant,ease((f.altitude-2000)/17000)).normalize()
         }
         // Look across the two drogues while the view widens. Ease out
@@ -488,10 +492,12 @@ export class Cameras {
       if(f.releaseTick===null) c.position.y=Math.max(c.position.y,pad.y+1.55)
       if(this.mode==='chase'||this.mode==='director')clearWell(frame,c.position)
       c.lookAt(aim)
-      const fly=this.mode==='chase'&&f.pilot&&f.authority&&!this.receiverAspect&&!this.composition&&!this.review
-      const narrow=fly&&innerWidth<=600&&innerHeight>innerWidth
-      const side=fly&&innerHeight<=500&&innerWidth>=innerHeight
-      if((c.aspect<1.2||side)&&!recoveryShot(f)){
+      const live=this.mode==='chase'&&!this.receiverAspect&&!this.composition&&!this.review
+      const room=live?coast:0
+      const launch=live&&!!f.pilot&&!!f.authority
+      const narrow=innerWidth<=600&&innerHeight>innerWidth
+      const side=innerHeight<=500&&innerWidth>=innerHeight
+      if((c.aspect<1.2||launch&&side||room>0)&&!recoveryShot(f)){
         // The stack turns broadside in ascent. Fit its projected lateral
         // extent at the actual attitude, including the near end of the box.
         // Dolly instead of changing the lens. Retain intentional user zoom.
@@ -503,17 +509,30 @@ export class Cameras {
         // The touch controls reserve a fixed part of the view across stage
         // prompts. Fit the actual rotated stack in the remaining rectangle.
         const tangent=Math.tan(c.fov*Math.PI/360)
-        const slope=(side?Math.max(.28,1-410/innerWidth):.86)*c.aspect*tangent
+        const panel=innerWidth<=800?220:Math.max(254,Math.min(295,innerWidth*.19))
+        const usable=side?1-486/innerWidth:narrow?.86:1-2*(panel+Math.min(86,.04*innerWidth)+10)/innerWidth
+        const width=side&&launch?Math.max(.28,1-410/innerWidth):.86
+        const slope=T.MathUtils.lerp(width,Math.max(.13,usable),room)*c.aspect*tangent
         const edge=(sign:number)=>back.clone().addScaledVector(right,sign/slope).applyQuaternion(intoBody)
         const support=(a:T.Vector3)=>Math.abs(a.x)*extent.x+Math.abs(a.y)*extent.y+Math.abs(a.z)*extent.z
         let distance=this.zoom*Math.max(support(edge(1)),support(edge(-1)))
-        if(narrow||side){
-          const top=narrow?158:72,bottom=narrow?322:98
-          const height=Math.max(.185,1-(top+bottom)/innerHeight)*tangent
+        const base=c.position.distanceTo(aim)
+        if(!launch&&c.aspect>=1.2)distance=T.MathUtils.lerp(base,distance,room)
+        if(launch&&(narrow||side)||room>0){
+          // The radio wraps above the instrument below 431 px. Fit all
+          // twelve deployed solar panels between it and the stick.
+          const top=narrow?launch?158:innerWidth<=430?205:166:72
+          const bottom=narrow?launch?322:292:98
+          const height=Math.max(launch?.185:.105,1-(top+bottom)/innerHeight)*tangent
           const vertical=new T.Vector3(0,1,0).applyQuaternion(c.quaternion)
           const limit=(sign:number)=>support(back.clone().addScaledVector(vertical,sign/height).applyQuaternion(intoBody))
-          distance=Math.max(distance,this.zoom*Math.max(limit(1),limit(-1)))
-          c.setViewOffset(innerWidth,innerHeight,side?45:0,(bottom-top)/2,innerWidth,innerHeight)
+          const verticalFit=this.zoom*Math.max(limit(1),limit(-1))
+          const blend=launch?1:room
+          distance=Math.max(distance,T.MathUtils.lerp(base,verticalFit,blend))
+          if(narrow||side){
+            const left=side?launch?45:13:0
+            c.setViewOffset(innerWidth,innerHeight,left*blend,(bottom-top)*.5*blend,innerWidth,innerHeight)
+          }
         }
         if(distance>c.position.distanceTo(aim))c.position.copy(aim).addScaledVector(back,distance)
       }

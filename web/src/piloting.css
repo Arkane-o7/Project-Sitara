@@ -97,3 +97,37 @@
  }
  #hud #piloting.active:has(#stageNow:not([hidden])) :is(#aimPanel,#stickKeys){grid-column:1/-1}
 }
+
+/* After certification the hand controller moves the inertial hold frame.
+   Keep sight and return available even while the stick is engaged. */
+#hud #procedure.inOrbit{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#hud #procedure.inOrbit>:is(#task,#hint,#piloting){grid-column:1/-1;margin:0}
+#hud #procedure.inOrbit :is(#returnOpen,#guideOpen){
+ width:100%;font-size:12px;line-height:1.2;min-height:44px;white-space:normal;margin:0;padding:2px}
+#hud #procedure.inOrbit #task{order:-2}
+#hud #procedure.inOrbit #hint{order:-1}
+#slewReadings{display:grid;grid-template-columns:1fr 1fr;gap:7px 9px;margin:11px 0}
+#slewReadings dd{font:550 13px/1.2 var(--mono);color:white;white-space:nowrap}
+#slewReadings dt{font:550 10px/1.2 var(--mono);text-transform:uppercase;color:var(--ice)}
+#slewReadings #slewError{color:#ffc079}
+#slewReadings #slewUsed{color:#86ebd7}
+@media (max-width:600px) and (orientation:portrait),(max-height:525px) and (orientation:landscape){
+ #hud #procedure.inOrbit{padding:6px;gap:4px}
+ #hud #procedure.inOrbit.flying{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #hud #procedure.inOrbit.flying :is(#piloting,.pilotModes,#aimPanel){display:contents}
+ #hud #procedure.inOrbit.flying :is(#authority,#returnOpen,#guideOpen){
+  grid-row:1;line-height:1.12;white-space:normal;font-size:11px;min-width:44px;margin:0;padding:1px}
+ #hud #procedure.inOrbit.flying #stickKeys{grid-row:3;grid-column:1/-1}
+ #hud #procedure.inOrbit.flying #pilotHint{display:none}
+ #slewReadings{grid-row:2;grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:4px;margin:0}
+ #slewReadings dd{font-size:11px}
+ #slewReadings dt{font-size:9px}
+}
+@media(max-height:400px) and (orientation:landscape){
+ #hud #procedure.inOrbit{max-height:calc(100dvh - 132px);bottom:67px}
+ #hud #procedure.inOrbit #hint{display:none}
+ #hud #procedure.inOrbit #task{font-size:10px;line-height:1.1}
+ #hud #procedure.inOrbit.flying{width:237px;gap:3px;padding:4px}
+ #hud #procedure.inOrbit.flying #stickKeys{gap:3px}
+ #slewReadings dd{font-size:10px}
+}

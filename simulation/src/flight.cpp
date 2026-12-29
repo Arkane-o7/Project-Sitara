@@ -105,6 +105,7 @@ void Flight::transition(Phase p,const char* key,unsigned mask,double value) {
     events.push_back({tick,key,mask,phase,p,value});
     phase=p;
     if (!steerable()) pilot={};
+    if (phase!=Phase::Orbit) steering.stick={};
     if (!inserting()) manualBurn=false;
 }
 void Flight::fail(const char* reason) {
@@ -283,10 +284,10 @@ double Flight::pitch(double t) const {
     return angle;
 }
 
-void AscentControl::setStick(int code) {
+Vec3 AscentControl::axes(int code) {
     // Balanced base 201. Bias first so integer division is nonnegative.
     const int n=code+full;
-    stick=Vec3{double(n%span-100),double(n/span%span-100),double(n/span/span-100)}/100.;
+    return Vec3{double(n%span-100),double(n/span%span-100),double(n/span/span-100)}/100.;
 }
 void AscentControl::integrate() {
     constexpr double travel=3.*rad*dt;

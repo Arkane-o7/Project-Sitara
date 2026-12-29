@@ -34,6 +34,7 @@ export function phases(pilot:Pilot,fly:(phase:PhaseCard,cinematic:boolean)=>void
     start.textContent='Start here'
     hint.textContent=card.id===bookmark?'Tap or press U for controls. P releases the camera.':
       live?'A new start replaces unsaved progress.':
+      card.id===1?'Press R or tap Fly in orbit for hand control.':
       card.id===12?'Use Enter or tap the burn controls.':'Your recording stays on this device.'
   }
   async function show(replacing:boolean,ground=false,requested?:number,exercise=false){

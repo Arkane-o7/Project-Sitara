@@ -126,7 +126,7 @@
     text-align:right;line-height:1.12;font-size:11px;padding:3px 6px
   }
   #hud:has(#launchReadings:not([hidden])) #procedure{bottom:calc(var(--y) + 85px)}
-  #hud:has(#launchReadings:not([hidden])) #procedure:not(.flying) :is(#returnOpen,#guideOpen){
+  #hud:has(#launchReadings:not([hidden])) #procedure:not(.flying,.inOrbit) :is(#returnOpen,#guideOpen){
     width:49%;padding-inline:1px;font-size:12px;margin-top:7px
   }
   #hud:has(#launchReadings:not([hidden])) #rateNote{top:calc(var(--y) + 146px)}
@@ -141,7 +141,7 @@
 @media(max-height:352px) and (orientation:landscape){
   #launchReadings[data-view=orbit] .readTop{display:none}
   #hud:has(#launchReadings:not([hidden])) #procedure:has(#guideOpen:not([hidden])){width:218px;padding:6px}
-  #hud:has(#launchReadings:not([hidden])) #procedure :is(#returnOpen,#guideOpen){
+  #hud:has(#launchReadings:not([hidden])) #procedure:not(.inOrbit) :is(#returnOpen,#guideOpen){
     width:48%;padding-inline:1px;font-size:11px;margin-top:5px
   }
 }

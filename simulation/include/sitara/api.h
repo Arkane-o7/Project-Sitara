@@ -84,7 +84,10 @@ enum si_action {
     // + 40401 * positive roll. One command updates all three. Zero releases.
     SI_STICK,
     SI_STAGE, // 0 automatic, 1 manual, 2 execute the currently ready transition.
-    SI_INSERTION // Pilot to service module. 0 guided, 1 manual, 2 ignite, 3 cut.
+    SI_INSERTION, // Pilot to service module. 0 guided, 1 manual, 2 ignite, 3 cut.
+    // Pilot to service module, orbit in Hold. Same packing as SI_STICK.
+    // Requests a body rate. Centring retains the commanded direction.
+    SI_SLEW
 };
 enum si_result {
     SI_OK=0, SI_INVALID, SI_PAST, SI_SEQUENCE, SI_FULL, SI_INTERLOCK, SI_FORBIDDEN,

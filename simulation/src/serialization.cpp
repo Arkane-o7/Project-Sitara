@@ -1329,6 +1329,7 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     j.tick("selected",c.selected);j.tick("lockTick",c.locked);j.put("locked",tracking && c.locked>=0);
     j.optional("errorDeg",tracking,error.angle.length()/rad);
     j.optional("errorRate",tracking,error.rate.length()/rad);
+    if (orbital) j.put("stick",c.stick);
     j.put("correction",error.angle/rad);
     j.put("target",tracking?f.commandFrame().q:b.att.q);
     j.put("torque",c.pulse.torque);j.put("jets",c.pulse.count);

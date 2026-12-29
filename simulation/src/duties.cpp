@@ -8,8 +8,19 @@ bool AttitudeControl::attending(Tick now) const {
         (locked>=0 && now-locked<ticks(2));
 }
 
+Vec3 AttitudeControl::requestedRate() const {
+    // The same fixed instrument axes as the pilot's horizon. A positive
+    // pitch turns +Z toward the top of the dial. Diagonals share the cap.
+    const double az=data::heading+data::rail_yaw;
+    const double s=scalar::sin(az),c=scalar::cos(az);
+    const auto axes=Vec3{c*stick.x+s*stick.y,c*stick.y-s*stick.x,stick.z};
+    return axes*(data::slew_rate/std::max(1.,stick.length()));
+}
+
 Attitude Flight::commandFrame() const {
     if (steering.mode==Pointing::Drift) return primary.att;
+    if (steering.mode==Pointing::Hold && steering.stick.length()>0.)
+        return {steering.hold,steering.requestedRate()};
     if (steering.mode==Pointing::Shield) {
         const auto& s=primary.s;
         const auto flow=s.v-spin.cross(s.r)-windAt(s.r,world(),options.wind);
@@ -55,6 +66,7 @@ Sight Flight::windowView() const {
 void Flight::coast(const char* reason) {
     auto& c=steering;
     if (c.mode==Pointing::Drift) return;
+    c.stick={};
     c.mode=Pointing::Drift;
     c.locked=-1;
     c.stable=0;
@@ -67,6 +79,7 @@ bool Flight::point(Pointing mode) {
         mode<Pointing::Drift || mode>Pointing::Retro) return false;
     if (mode!=Pointing::Drift && (!habitat.powered || stores[SM]<=0)) return false;
     auto& c=steering;
+    c.stick={};
     c.mode=mode;
     c.hold=primary.att.q;
     c.locked=-1;
@@ -78,7 +91,7 @@ bool Flight::point(Pointing mode) {
 
 bool Flight::trim(int axis) {
     if (phase!=Phase::Orbit || steering.mode!=Pointing::Hold || !habitat.powered ||
-        stores[SM]<=0 || axis< -3 || axis>3 || !axis) return false;
+        steering.stick.length()>0. || stores[SM]<=0 || axis< -3 || axis>3 || !axis) return false;
     const Vec3 basis=std::abs(axis)==1?X:std::abs(axis)==2?Y:Z;
     auto& c=steering;
     // Increment the requested frame only. The real module still has to turn.
@@ -98,7 +111,10 @@ void Flight::beginControl() {
     const bool crew=attached==bit(CM);
     const auto tank=crew?CM:SM;
     if (stores[tank]<=0) return coast("attitude-empty");
-    c.pulse=jetCommand(aimError(),aggregate(stores,attached).inertia,stores[tank],dt,crew,phase==Phase::Deboost);
+    const auto error=aimError();
+    const auto pilotRate=c.stick.length()>0.?error.rate+primary.att.rate:Vec3{};
+    c.pulse=jetCommand(error,aggregate(stores,attached).inertia,stores[tank],dt,
+                       crew,phase==Phase::Deboost,pilotRate);
     if (crew) home.crewKg+=c.pulse.kg;
     else c.spent+=c.pulse.kg;
 }
@@ -109,8 +125,15 @@ void Flight::endControl() {
         if (stores[attached==bit(CM)?CM:SM]<=0) coast("attitude-empty");
         else if (!habitat.powered) coast("attitude-unpowered");
         else {
+            // Move the requested frame by one fixed tick. Only the jet
+            // couples and other body torques change the actual attitude.
+            const bool slewing=c.stick.length()>0.;
+            if (slewing) {
+                const auto rate=c.requestedRate();
+                c.hold=(c.hold*Quaternion::about(rate.unit(),rate.length()*dt)).unit();
+            }
             const auto error=aimError();
-            if (error.settled()) {
+            if (!slewing && error.settled()) {
                 ++c.stable;
                 if (c.locked<0 && c.stable>=ticks(2)) {
                     c.locked=tick;

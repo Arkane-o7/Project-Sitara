@@ -75,7 +75,7 @@ export type Sight={angleDeg:number;rate:number;steady:boolean;daylight:boolean}&
 export type Steering={
   active:boolean;tidal:boolean;mode:'drift'|'hold'|'track'|'sun'|'window'|'retro'|'shield'
   selected:string|null;lockTick:string|null;locked:boolean;errorDeg:number|null;errorRate:number|null
-  correction:V3;target:Quat;torque:V3;jets:number;flow:number;spentKg:number
+  stick?:V3;correction:V3;target:Quat;torque:V3;jets:number;flow:number;spentKg:number
   observationHold:number;angleLimit:number;rateLimit:number;sunLimit:number
   exposure:number;observed:string|null;sight:Sight|null;fix:(SurfaceFix&Sight)|null
 }
@@ -137,6 +137,7 @@ export interface Snapshot extends Rigid {
     opening:number|null;shieldAngle:number|null;lowN:number;highEachN:number;pitchN:number
   }
   steering:Steering
+  home:{armed:boolean}
   network:Network
   habitat:Habitat
   range:RangeData
@@ -188,7 +189,7 @@ export type Reply={couches?:BodyPose[];checkpoints?:Restart[];starts?:PhaseCard[
 export const actions={
   board:1,ready:2,count:3,hold:4,release:5,scrub:6,pause:7,resume:8,rate:9,cutoff:10,role:11,authority:12,crew:13,walk:14,use:15,hatch:16,belt:17,poll:18,report:19,pitch:20,circuit:21,acknowledge:22,
   call:23,readback:24,cancelCall:25,pointing:26,trim:27,
-  return:29,bank:31,backup:33,inflate:36,window:37,aids:38,recover:41,helm:43,speed:44,well:46,exit:47,escape:48,works:49,field:50,crewReport:51,checkCabin:52,weatherReport:53,squall:54,track:55,flagPath:56,prepare:57,suitFault:58,stick:59,stage:60,insertion:61
+  return:29,bank:31,backup:33,inflate:36,window:37,aids:38,recover:41,helm:43,speed:44,well:46,exit:47,escape:48,works:49,field:50,crewReport:51,checkCabin:52,weatherReport:53,squall:54,track:55,flagPath:56,prepare:57,suitFault:58,stick:59,stage:60,insertion:61,slew:62
 } as const
 export type Command=keyof typeof actions
 
@@ -234,6 +235,10 @@ export class Pilot {
            reply.state.phase==='transfer'&&(!Number.isFinite(b.igniteIn)||!Number.isFinite(b.apoIn)))
           throw Error('Missing service engine guidance. Rebuild the pilot and reload the flight.')
       }
+      if(reply.state.steering?.active&&(
+          typeof reply.state.home?.armed!=='boolean'||reply.state.steering.stick?.length!==3||
+          !reply.state.steering.stick.every(n=>Number.isFinite(n)&&Math.abs(n)<=1)))
+        throw Error('Missing orbital control data. Rebuild the pilot and reload the flight.')
       if(reply.state.schema!==1 || reply.state.returnDesk===undefined || typeof reply.state.steering?.active!=='boolean' || !Array.isArray(reply.state.network?.stations) || !Number.isInteger(reply.state.habitat?.switches) || !Number.isFinite(reply.state.habitat.co2Pa) || !Array.isArray(reply.state.range?.tracking?.plot) || typeof reply.state.range?.weatherVeto!=='boolean' || typeof reply.state.range?.crewVeto!=='boolean' || !Array.isArray(reply.state.range?.plot) || !Array.isArray(reply.state.soundPath) || reply.state.padWind?.length!==3 || !Number.isFinite(reply.state.padSound) || !Number.isFinite(reply.state.umbilical) || !Number.isFinite(reply.state.plug) || reply.state.frame!=='ECI-epoch' ||
          this.events.length+reply.events.length!==reply.state.events) throw Error('Incompatible flight data or missing event')
       if(text==='read'&&!reply.result){
@@ -262,7 +267,7 @@ export class Pilot {
       if(allowed&&!allowed(f))throw Error('Conditions changed. Check the current controls.')
       const actor=key==='cutoff'||key==='pitch'||key==='squall'||key==='suitFault'?5:f.role, target=key==='cutoff'?2:key==='pitch'||key==='escape'&&actor===2?3:
         (['recover','helm','speed','well'].includes(key)||key==='exit'&&actor===7)?6:
-        ['pause','resume','rate'].includes(key)?4:key==='walk'||key==='use'||key==='field'||key==='prepare'||key==='suitFault'||key==='insertion'?5:
+        ['pause','resume','rate'].includes(key)?4:key==='walk'||key==='use'||key==='field'||key==='prepare'||key==='suitFault'||key==='insertion'||key==='slew'?5:
         ['role','poll','report','crewReport','weatherReport','squall','track','flagPath','count','release','hold','scrub','call','cancelCall','works'].includes(key)?3:1
       return ['cmd',f.tick,f.sequence+1,actor,target,actions[key],value].join(' ')
     })

@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 UTC · M1–M4 · Hand steering in orbit
+
+[Fly the orbital module](http://127.0.0.1:4185/flight.html?practice=orbit) with R then W/S, A/D and Q/E. The [flight notes](documentation/piloting.md#orbital-control-checks) record commands and failures through orbit21 in the crew checkout. A four-second pitch request and 20 s hold used 0.5939 kg of simulated propellant. Save exchange, seek, replay, role and power interlocks passed. Native and WebAssembly positions and velocities matched. The native suite passed 104 tests. After inspecting 54 camera variations and correcting the portrait overlap, seven browser layouts passed through unpowered retrograde tracking. Compare artifacts/verify/orbit21-pair.jpg. Live time, emulated touch, controller disconnect and neutral resume passed on both renderers. Physical devices and native client controls remain open. [Archived obsolete pad exports](STORAGE.md) after a byte check. The 0.29 GB sync forecast reached 99.88 GB including Unreal and Movies.
+
 ## 2026-12-30 · M1–M6 · Web-24 Crew local package
 
 [Checks, original captures and commands](documentation/web-24-crew.md). Forecast the whole project, Movies and engine at 99.403 GB plus 0.52 GB. Ran `python3 tools/check_kit.py`, `python3 tools/web_inputs.py` and `python3 tools/package_web.py Sitara-Web-24-Crew` from .local/mission-light. Moved the folder and ZIP to main's ignored artifacts/package directory. Rechecked all 75 files and the ZIP hash. Served it with `python3 artifacts/package/Sitara-Web-24-Crew/serve_web.py --no-open --port 4357`. Main and the peeled playable-m6-web-24-crew tag verified at 9b5f9cf. Later main integrated navigation at 1e9bc14.
