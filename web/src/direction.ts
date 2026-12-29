@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import {type CameraName,signal,remoteOrigin} from './cameras'
+import {type CameraName,signal,filmAim,filmOrigin} from './cameras'
 import type {Frame} from './coordinates'
 
 // Camera cuts are a function of the latest observed mechanism states and
@@ -32,8 +32,8 @@ export function remoteTest(objects:Map<string,T.Object3D>){
   const end=new T.Vector3()
   let visible=false
   return (frame:Frame)=>{
-    const eye=line.start.copy(frame.padPoint(remoteOrigin(frame.s)))
-    const aim=line.end.copy(frame.shipPoint([0,0,26.5]))
+    const eye=line.start.copy(frame.padPoint(filmOrigin()))
+    const aim=line.end.copy(filmAim(frame))
     const earth=frame.vector(frame.s.r).negate()
     if(line.closestPointToPoint(earth,true,point).distanceToSquared(earth)<frame.s.radius**2)return false
     // The arms are stowed and the camera is fixed. Reuse an identical ray

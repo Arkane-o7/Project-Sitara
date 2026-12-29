@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M3 · Camera, plume and light review
+
+In .local/launch-light on d0a105c, cloned the 41 checked Web-11b inputs, built the matching Release pilot with CMake and passed python3 tools/web_inputs.py. Used npm --prefix web run dev -- --port 4321 with muted Chrome. [Launch review](documentation/visual-overhaul.md#launch-light-and-framing) gives the comparison, commands and scope. Web-11b on 4202 failed the new portrait check. The replacement passed on WebGPU High and WebGL 2 Low. The optical, sky-crossing and plume checks passed both tiers, with 12 coastal and cloud views and 20 plume samples per tier. The separate game client used installed Chrome because the cached headless shell was absent. Under artifacts see before, after, compare.jpg, sweep3.jpg, final-optical, crossing, jet-test, skill and check-after. The muted 320-frame render passed ffprobe and a contact sheet inspection. The overlay is hidden. No native rendering or physical budget PC tested here. Check the package next.
+
 ## 2026-12-29 · M3 · Web-11b from two extractions
 
 Q02–07, Q09, Q15–20, Q22–24, Q28 and Q33–41. Packaged f0064e3 with tools/package_web.py. The ZIP and both extracted copies match. Port 4202 passed offline startup, crew and control-room actions, full return, escape, resume, both pads and live boat and crew timing. Compared both pilots, eight starts each, 125 preparation samples and 115 shuttle poses. Logs in artifacts/verify/launch11b*, pair11b*, extract11ba* and extract11bb* in the crew worktree. See STORAGE.md for 954,053,122 bytes recovered without losing paths. Hardware, remaining world fidelity and native preparation are open. [Verification](documentation/browser-week.md#web-11b-integrated-rehearsal).

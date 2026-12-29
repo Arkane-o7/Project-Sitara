@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Reframed the browser launch sequence and separated the booster jets. Added depth to the steam, pad floodlighting and dawn sky. Press P in flight to see the [new view](documentation/visual-overhaul.md#launch-light-and-framing).
+
 - Verified Web-11b with the full preparation route, control and recovery, cloud crossings and coastal lighting together on both graphics backends. [Review](documentation/browser-week.md#web-11b-integrated-rehearsal).
 
 - Combined regional night lights and moving clouds with the crew route. Fixed the title test racing the renderer after a reload. [Review](documentation/visual-overhaul.md#coastal-light-and-the-crew-route).

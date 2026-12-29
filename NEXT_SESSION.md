@@ -2,6 +2,8 @@
 
 Check [storage](STORAGE.md) with `python3 tools/storage.py` before large jobs. Unreal is installed.
 
+Launch light is in the isolated .local/launch-light worktree on top of d0a105c. The 4321 preview passed the [launch review](documentation/visual-overhaul.md#launch-light-and-framing). Next verify the offline Web-11b-Light archive against its manifest and both Chrome graphics backends on port 4322. Keep 4202 and the other native worktree intact.
+
 The owner set a one-week deadline on 28 December 2026, browser first. Current integrated build [Web-11b](http://127.0.0.1:4202/flight.html) runs from a clean extraction. If needed, start `python3 artifacts/package/Sitara-Web-11b/serve_web.py --no-open --port 4202` from main. Follow [the week plan](documentation/browser-week.md). Use `python3 artifacts/package/Sitara-Web-10b-Sky/serve_web.py --no-open --port 4320` for the seven duties with regional lights and cloud depth. Check for the [running extraction](http://127.0.0.1:4320/flight.html) first. The 4198 version is the pre-lighting reference. Check for a running extraction at http://127.0.0.1:4198/flight.html first. Web-10 uses 4197, Web-09 uses 4196, Web-08 uses 4195, Web-07 uses 4194, Web-06 uses 4193, Web-05 uses 4192, Web-04d uses 4191 and Web-04 uses 4188. Web-03b is on 4187. Preserve prior downloads and the Mac fallback.
 
 The launchers above and below are in the main checkout. A separate Web-10b extraction and all current branch evidence are in .local/crew-loop. Refresh site data and both pilots together after geometry or flight changes. Check controls, crew and camera clearance from the pad through boarding. Keep actual Windows, hardware and remaining roadmap checks open.

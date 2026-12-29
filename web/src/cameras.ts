@@ -62,8 +62,12 @@ function clearWell(frame:Frame,eye:T.Vector3){
 }
 
 export const remoteOrigin=(s:Snapshot)=>local(s.range.optical.pier)
+// Virtual, fixed pad camera for the P sequence only. The range receiver
+// and player-operated tracker still use the pilot's optical pier.
+export const filmOrigin=()=>new T.Vector3(0,1.6,78)
 const axis=new T.Vector3(0,1,0)
 const ease=(x:number)=>T.MathUtils.smoothstep(x,0,1)
+export const filmAim=(frame:Frame)=>frame.shipPoint([0,0,26.5-10.5*ease(frame.s.met/5)])
 
 export class Cameras {
   camera=new T.PerspectiveCamera(40,1,.05,45000)
@@ -172,7 +176,7 @@ export class Cameras {
       upward:axis.clone().applyQuaternion(c.quaternion).toArray(),vertical:c.fov,
       shift:c.view?.enabled?[c.view.offsetX/c.view.fullWidth,c.view.offsetY/c.view.fullHeight]:[0,0]}
   }
-  place(frame:Frame) {
+  place(frame:Frame,directed=false) {
     const f=frame.s
     const c=this.camera
     c.aspect=this.receiverAspect||innerWidth/innerHeight
@@ -342,14 +346,26 @@ export class Cameras {
         c.near=.04
         break
       case 'remote':
-        c.position.copy(frame.padPoint(remoteOrigin(f)))
+        c.position.copy(frame.padPoint(directed&&!this.receiverAspect?filmOrigin():remoteOrigin(f)))
         if(this.receiverAspect) {
           c.up.copy(axis)
           const height=capsule?7.8+12*reach:short?21:53
           aim.copy(frame.shipPoint([0,0,capsule?36.8:short?30.5:26.5]))
           const framing=height*.79/Math.min(1,c.aspect*1.52)/c.position.distanceTo(aim)
           c.fov=2*Math.atan(Math.max(framing,f.range.optical.width/(2*c.aspect)))*180/Math.PI
-        }else c.fov=Math.max(.25,2*Math.atan(span*.73/c.position.distanceTo(aim))*180/Math.PI)
+        }else{
+          let film=1
+          if(directed){
+            // A close fixed lens sees an increasingly foreshortened stack.
+            // Follow its projected height and leave room under the bells.
+            const view=c.position.clone().sub(aim).normalize()
+            const projected=view.cross(dirUp).length()
+            const opening=portrait?1-.175*ease((c.aspect-.3)/.2):1
+            film=opening*(.41+.59*projected)
+            aim.copy(filmAim(frame))
+          }
+          c.fov=Math.max(.25,2*Math.atan(span*.73*film/c.position.distanceTo(aim))*180/Math.PI)
+        }
         c.near=10
         break
       case 'west':case 'east':case 'booster':case 'eastBooster':{
