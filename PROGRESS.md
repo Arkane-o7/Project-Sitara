@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M3 · Arm bounce and hatch seal
+
+The [local light review](documentation/arm-light.md) on 4327 passed `cd web && ./node_modules/.bin/tsc --noEmit && ART=../artifacts/sill node test/arm-light.mjs`. First run without the switch failed. The original two overlapping bridge lamps have been removed. Compared 20 poses per tier and inspected the glove, reverse angle, crossing, rail and underfloor. The High warm sill fell from 46,196 pixels to 12,530 then zero. Low went from 46,928 to 12,798 then zero. Sealed frames identical with local power cut. Evidence under .local/arm-bounce/artifacts/{bench,hand,sill}. Storage dipped below 50 GB free. No new package, low-end hardware or Unreal result yet. Keep Ground.
+
 ## 2026-12-29 · Access arm preview
 
 Ground e05bca8 on 4325 passed the original surfaces review and remains the packaged fallback. From .local/launch-light, python3 tools/web_inputs.py passed. The new test/arm-light.mjs initially timed out because the route did not exist. On 4326 it reached tick 709 on the 37.53 m arm and verified the return to sealed instruments at 966 in both tiers. Artifacts in arm-ground, arm1 and arm-skill. Inspected all crossing angles. Crossing switches abruptly from exterior to cabin fill. A local lighting comparison is next. No UE verification for this checkpoint.

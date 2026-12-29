@@ -5,6 +5,8 @@ Direct a fictional Gaganyaan rehearsal from the launch pad at Sriharikota to orb
 
 ## Play the browser build
 
+[Work light preview](http://127.0.0.1:4327/flight.html?arm=1) uses `npm --prefix web run dev -- --port 4327`. [Lighting review and controls](documentation/arm-light.md).
+
 [Crew arm preview](http://127.0.0.1:4326/flight.html?arm=1) uses `npm --prefix web run dev -- --port 4326` with verified input files. Press Begin mission. The crew member stands at 5.30 m on the centreline of the 37.53 m deck. A/D sidestep, T turns and W approaches the hatch. O opens both covers. After four seconds press F to enter, then T to face the opening, B for the belt and O to close. T returns to the instruments. This uses the real pilot's walk and lift commands. The short camera move on entry respects reduced motion.
 
 [Play Web-11b-Ground](http://127.0.0.1:4325/flight.html) or [use Low graphics](http://127.0.0.1:4325/flight.html?quality=low&backend=gl). The [launch site and exhaust trail](documentation/ground-wake.md) use the live simulation. Try the on-foot survey before boarding. After liftoff, select **Chase**, zoom out with **−** and use **↑** to look back at the pad. Press **U** for a clean frame. After extracting the ZIP in artifacts/package, run `python3 artifacts/package/Sitara-Web-11b-Ground/serve_web.py --no-open --port 4325` from the main checkout. Each port has its own saves. Use Flight files to transfer a flight.

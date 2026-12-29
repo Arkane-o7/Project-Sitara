@@ -132,10 +132,10 @@ export async function buildSite(low:boolean,photo:T.Texture) {
     deck.add(lamp,lamp.target)
   }
   site.add(deck)
-  function light(local:number,range:number,yaw:number,inside:boolean,sun:T.Vector3) {
+  function light(local:number,range:number,yaw:number,inside:number,sun:T.Vector3) {
     // The top lamp was flooding the sealed cabin through the hull.
     // Other deck lamps fall off before reaching the crew station.
-    upper.intensity=inside?0:128
+    upper.intensity=128*(1-inside)
     solar.value.copy(sun)
     hallSun.value.copy(sun).applyAxisAngle(deck.up,-yaw)
     yawAxis.value.set(Math.cos(yaw),Math.sin(yaw))

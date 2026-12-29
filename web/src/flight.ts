@@ -394,6 +394,7 @@ async function start(){
     if(!dirty)refresh()
   }
   world.cameras.override=()=>{
+    world.cameras.ingress=undefined
     if(directed&&!onTitle&&!inspecting&&!desk.visible())setCamera('chase')
   }
   function setCamera(choice:Choice,restore?:{yaw:number,tilt:number,zoom:number,workView?:number}) {
@@ -1225,14 +1226,20 @@ async function start(){
   if(!manual)requestAnimationFrame(animate)
   if(manual && options.has('probe')){
     const {survey,crownReference}=await import('./survey')
-    Object.assign(window,{sitaraCrownReference:()=>{
+    Object.assign(window,{sitaraIndirect:(v:boolean)=>{
+      if(typeof v!=='boolean')throw Error('Expected a lighting switch')
+      world.setIndirect(v);draw()
+    },sitaraWorkLights:(v:boolean)=>{
+      if(typeof v!=='boolean')throw Error('Expected work light power')
+      world.setWorkLights(v);draw()
+    },sitaraCrownReference:()=>{
       if(world.cameras.mode!=='west'||world.cameras.review)throw Error('Use the west flight lens')
       world.cameras.review=crownReference
       try{draw()}finally{world.cameras.review=undefined}
-    },sitaraSurvey:(i:number)=>{
-      if(!Number.isInteger(i)||i< -1||i>34)throw Error('Unknown survey view')
-      world.cameras.firstParkedReview=i>=29
-      world.cameras.review=i===-1?undefined:(frame,c)=>survey(i,frame,c,world.cameras.parts)
+    },sitaraSurvey:(i:number,dx=0)=>{
+      if(!Number.isInteger(i)||i< -1||i>39||!Number.isFinite(dx)||Math.abs(dx)>8)throw Error('Unknown survey view')
+      world.cameras.firstParkedReview=i>=29&&i<=34
+      world.cameras.review=i===-1?undefined:(frame,c)=>survey(i,frame,c,world.cameras.parts,dx)
       draw()
     }})
   }
@@ -1269,6 +1276,7 @@ async function start(){
       map:options.has('probe')&&world.cameras.mode==='map'?globe.report():null,
       study:inspecting?study?.report():null,plume:options.has("probe")?world.plume():undefined,
       reading:flightView(world.cameras.mode)?separation(state,carrier(world.cameras.mode,state)):null,
+      lighting:options.has('probe')?world.lighting():undefined,
       optics:options.has('probe')?world.cameras.optics():undefined,
       mst:options.has('probe')?world.position('FLP.MST'):undefined,
       rescue:options.has('probe')?world.rescue():undefined,

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Walk the lit arm with a suited hand and follow the strip of light across the closing hatch. [Compare both backends](documentation/arm-light.md).
+
 - Added a direct start on the crew access arm, a move through the open covers and a rearward cabin view for closing the hatch.
 
 - Verified the offline [Web-11b-Ground package](documentation/ground-wake.md#web-11b-ground) with assembly hall shadows, weathered transport rails and a repeatable chase-camera recording.
