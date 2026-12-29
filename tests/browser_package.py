@@ -38,7 +38,7 @@ def verify():
     for invalid in (-1, 0, 65536):
         reject(lambda:address(invalid, False), 'port')
     hall={'hall.json','hall.glb','hall-low.glb'}
-    assert len(FILES)==40 and hall|{'cut.bin','cut-low.bin'}<=FILES and len(MOVING)==13
+    assert len(FILES)==41 and hall|{'night.bin','cut.bin','cut-low.bin'}<=FILES and len(MOVING)==13
     with TemporaryDirectory() as folder:
         root=Path(folder)
         site=root/'site'
@@ -79,10 +79,10 @@ def verify():
         path.write_bytes(low)
         build()
         verify=lambda:verify_site(root)
-        assert verify()==(folder_model,43)
+        assert verify()==(folder_model,44)
         index=root/'build-info.json'
         original=index.read_bytes()
-        for name in sorted(hall):
+        for name in sorted(hall|{'night.bin'}):
             unit=site/name
             contents=unit.read_bytes()
             unit.unlink()
@@ -97,7 +97,7 @@ def verify():
             reject(verify,'incomplete')
             index.write_bytes(original)
         (site/'.DS_Store').write_bytes(b'unrelated')
-        assert verify()==(folder_model,43)
+        assert verify()==(folder_model,44)
         script.write_text('other')
         reject(verify,'assets/client.js')
         script.unlink()
@@ -112,7 +112,7 @@ def verify():
         reject(verify,'incomplete')
         manifest.unlink()
         reject(verify,'build-info.json')
-    print('40 input names, mission room, terrain and canopy, mid-build change, missing, modified and incomplete extraction checks passed.')
+    print('41 input names, regional lights, mission room, terrain and canopy, mid-build change, missing, modified and incomplete extraction checks passed.')
 
 
 if __name__=='__main__':

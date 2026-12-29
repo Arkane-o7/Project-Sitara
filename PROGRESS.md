@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · Q04 · Coastal light comparison
+
+From .local/surface-light, tested `python3 tests/browser_package.py` (caught the missing new file, then passed), generated the A06 crop with regional_lights in tools/earth_data.py, updated the staged source and credit records, and ran `python3 tests/coastal_lights.py`, `python3 tools/web_inputs.py`, `npm --prefix web run build` and the [browser pair](documentation/visual-overhaul.md#coastal-ascent). Native and Wasm agreed. 41 inputs. A24 urban sample means 253.8, 255, 255 against zero offshore. The seven title layouts passed. The checked projected views located 8–10 of the 10 labels.
+
+Before and after at tick 2200, WebGPU High went from 12,240 warm pixels and no local edges to 1,806 and 389. WebGL 2 Low went from 12,249 and zero to 1,808 and 390. The unmodulated raster was too bright and failed at 11,264 warm pixels. All 12 flight samples matched across backends after filtering. See artifacts/isolate.jpg, sky-old, sky-regional, coast, coast-comparison.jpg and coast-title. Only the browser preview at 4318 has this layer. Web-10b-Light stays available for comparisons on 4319. Still to check below-cloud and orbital shading and pacing.
+
 ## 2026-12-29 · Q03 · Playable Web-10b-Light
 
 Built with `python3 tools/package_web.py Sitara-Web-10b-Light` at 9fef173. Moved just the new folder and tested ZIP (36,322,199 bytes) to the main checkout under artifacts/package. Ran `python3 artifacts/package/Sitara-Web-10b-Light/serve_web.py --no-open --port 4319` there, verified 54 files. In .local/surface-light/web ran `for check in optical recovery-live crew-finish; do BASE=http://127.0.0.1:4319 ART=../artifacts/pkg-$check node test/$check.mjs || exit 1; done`. Both backends passed six cameras and override, tick 19100, live recovery timing and transfer, front and side review and restore. Recovery delivered 60.0 mean fps over 240 intervals, p95 16.8 ms (1920 × 1080 WebGPU High and 1280 × 720 WebGL 2 Low, this Mac only). The local comparison artifacts/before-after.jpg places Web-10b on the left and the revised arm, deck and ascent on the right. Selected three unedited captures for Movies/Sitara/2026-12-29-Surface-and-Light. No external upload.

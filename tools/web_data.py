@@ -1,6 +1,6 @@
 """Assemble checked client inputs, fetching missing Earth layers if necessary."""
 from pathlib import Path
-from earth_data import layers,weather
+from earth_data import layers,weather,regional_lights
 from site_data import prepare
 from quiet import defer_heavy_job
 from storage import check_space
@@ -46,6 +46,7 @@ mist(public,"ripples","T_Ripples")
 prepare(public)
 day,night,cover=layers()
 weather(public,night,cover)
+regional_lights(public)
 # The non-colour pack replaces both intermediate files in the served build.
 (public/"clouds.bin").unlink()
 (public/night.name).unlink(missing_ok=True)

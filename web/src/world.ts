@@ -2,7 +2,7 @@ import {contactLight} from './contact-light'
 import {bounce} from './bounce'
 import * as T from 'three/webgpu'
 import {fog,positionView,uniform} from 'three/tsl'
-import {earthLayers} from './earth'
+import {coastalLights,earthLayers} from './earth'
 import {remoteTest,shot} from './direction'
 import {loadAssembly,local,wingRig,gridRig} from './assembly'
 import {createRenderer,low} from './platform'
@@ -25,10 +25,10 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   renderer.setClearColor(0x000103,1)
   const near=new T.Scene(),far=new T.Scene()
   const loader=new T.TextureLoader()
-  const [detail,regional]=await Promise.all([loader.loadAsync('/shar.jpg'),loader.loadAsync('/region.jpg')])
+  const [detail,regional,night]=await Promise.all([loader.loadAsync('/shar.jpg'),loader.loadAsync('/region.jpg'),coastalLights()])
   // A22: L2A TCI values encode reflectance up to 0.25, without sRGB decoding.
   detail.colorSpace=regional.colorSpace=T.NoColorSpace
-  const sky=createSky(low,earth,detail,regional)
+  const sky=createSky(low,earth,detail,regional,night)
   const cameras=new Cameras(canvas)
   const {map,camera}=cameras
   const contact=contactLight(renderer,camera,low)

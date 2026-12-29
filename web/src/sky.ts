@@ -12,7 +12,21 @@ type Triple=T.Node<'vec3'>
 // globe plus atmosphere. The local relief mesh only supplies close detail.
 // Ray distances in km, east / up / south. Geographic V grows north in Three.
 export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayers>>,
-                          detail:T.Texture,region:T.Texture) {
+                          detail:T.Texture,region:T.Texture,night:T.Texture) {
+  // Below the source footprint, vary the light distribution without
+  // drawing invented streets or adding emission beyond the recorded areas.
+  const sparkle=new Uint8Array(256*256)
+  let seed=4081
+  for(let i=0;i<sparkle.length;i++){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0
+    sparkle[i]=Math.round(255*(seed/4294967296)**7)
+  }
+  const flecks=new T.DataTexture(sparkle,256,256,T.RedFormat)
+  flecks.wrapS=flecks.wrapT=T.RepeatWrapping
+  flecks.magFilter=T.LinearFilter
+  flecks.minFilter=T.LinearMipmapLinearFilter
+  flecks.generateMipmaps=true
+  flecks.needsUpdate=true
   const up=uniform(new T.Vector3(0,1,0))
   const origin=uniform(new T.Vector3())
   const height=uniform(0),radius=uniform(6378.1366),level=uniform(0)
@@ -121,13 +135,33 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
         layer(region,.016,true)
         layer(detail,.082,false)
       })
+      // NASA C1, 240 samples/degree. The binary texture starts in the
+      // north-west. Blend back to the global pack before the crop edge.
+      const emission=vec3(2.6,1.29,.48).mul(city).mul(city).toVar()
+      const localUV=vec2(uv.x.mul(360).sub(255),float(108).sub(uv.y.mul(180))).div(8)
+      const margin=min(localUV,localUV.oneMinus())
+      const inside=min(margin.x,margin.y)
+      If(inside.greaterThan(0).and(l.lessThan(.012)),()=>{
+        const incidence=abs(dot(normal,ray)).max(.06)
+        const footprint=surface.mul(pixelAngle).div(sqrt(incidence)).mul(2.16)
+        const mip=log2(max(1,footprint))
+        const lights=texture(night,localUV).level(mip).r
+        const blend=smoothstep(0,.075,inside).mul(smoothstep(3,12,surface))
+          .mul(smoothstep(4.5,6.8,mip).oneMinus())
+        const speck=texture(flecks,localUV.mul(103)).level(log2(max(1,footprint.mul(13.73)))).r
+        const cool=vec3(1,.84,.62),warm=vec3(1,.55,.24)
+        const tint=mix(warm,cool,speck.mul(1.3).clamp(0,1))
+        const density=lights.mul(lights).mul(lights)
+        const strength=density.mul(speck.mul(1.85).add(.047))
+        emission.assign(mix(emission,tint.mul(strength),blend))
+      })
       const hue=mix(vec3(1,.38,.105),vec3(1,.99,.94),daylight)
       const incident=hue.mul(max(0,l).mul(2.6).add(daylight.mul(.23))).mul(shadow.mul(.67).oneMinus())
         .add(vec3(.035,.058,.135).mul(smoothstep(-.32,-.035,l)).add(.008).mul(fill(l,.014)))
       const spec=pow(dot(normal,normalize(sun.sub(ray))).clamp(0,1),185)
-      const glow=city.mul(city).mul(smoothstep(-.14,.012,l).oneMinus())
+      const glow=emission.mul(smoothstep(-.14,.012,l).oneMinus())
       solid.assign(albedo.mul(incident).add(vec3(1.1,.92,.73).mul(spec).mul(sea).mul(daylight))
-        .add(vec3(2.6,1.29,.48).mul(glow)))
+        .add(glow))
     }).Else(()=>{
       const discLight=smoothstep(.999987,.999991,mu).mul(30).add(pow(mu.max(0),1600).mul(.07))
       solid.assign(vec3(1,.96,.87).mul(discLight))

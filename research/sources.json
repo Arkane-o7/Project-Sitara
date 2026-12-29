@@ -373,9 +373,9 @@
     "title": "Earth at Night flat maps",
     "url": "https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/",
     "publisher": "NASA Earth Observatory",
-    "supports": "2016 grayscale emission proxy.",
-    "limit": "Older lights, visual intensity estimated.",
-    "reviewed": "2026-12-27"
+    "supports": "2016 grayscale global emission proxy and nominal 500 m C1 regional coverage.",
+    "limit": "Historical composite. Colour, intensity and twilight response are illustrative.",
+    "reviewed": "2026-12-29"
   },
   {
     "id": "G14",

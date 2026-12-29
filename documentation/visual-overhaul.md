@@ -44,3 +44,9 @@ done
 ```
 
 Review the previous and new images side by side. Check panel exposure, treatment of the four retainers, grid and nozzle readability, plume highlight width, visor, flag, patches, arm stripes, lap, gloves, rails and keyboard contact. The live recovery test checks readable chart data and clock agreement. Repeat on physical low-end hardware and with the updated crew route before final sign-off.
+
+## Coastal ascent
+
+The Web-10b-Light package is the reference before this step. In the preview, chase the ascending vehicle with C. Look towards the coast at tick 2200, T+50 s. At the same time and pose, test captures with specular reflection, the twilight term or cloud coverage individually removed kept the orange patch. Suppressing the city contribution alone removed it. Use the [regional data](../research/earth.md#a06-regional-night-lights--29-december-2026) to resolve the light groups. Leave the local launch fixtures in place.
+
+After preparing web data run `python3 tests/coastal_lights.py`, then in web run `BASE=http://127.0.0.1:4318 ART=../artifacts/coast node test/sky-crossing.mjs` and repeat with `test/title.mjs` in a separate folder. The first check uses a fixed 470 × 104 patch beside the vehicle. It requires warm lights, limits coverage and checks two-pixel contrast to reject the old wash. The numerical comparison checks altitude, position, advection and solar visibility at twelve ticks. Match the apparent light groups in the image as well as the counters. The second check projects A24 positions, tests navigation and returns to flight across seven layouts.
