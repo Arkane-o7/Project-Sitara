@@ -4,6 +4,10 @@
 
 - Choose shutter angle in Export. Reopen the take, resume a verified frame sequence and keep the movie, sound and pilot ledger in sync. [Review](documentation/director.md#shutter-timing).
 
+- [Web-16b Cobalt](documentation/cobalt.md#web-16b-cobalt) includes the marine horizon and separate radio export. Added a repeatable assembly, suit and handover capture against a previous browser build.
+
+- Added sunlit marine haze, a moving cloud bank and wind lanes under the main parachutes. Included a [standalone planet shader check](documentation/cobalt.md#a-marine-horizon).
+
 - [Web-16 Cobalt](documentation/cobalt.md#web-16-cobalt) brings mission lighting, vehicle finish, crew animation, replayable camera grades and the onboard receiver together in the local browser build.
 
 - Added fixture-based diffuse bounce in assembly, close motor fittings, frost, wind-driven foliage and an earlier cut on narrow screens to preserve booster separation.

@@ -5,6 +5,10 @@ Direct a fictional Gaganyaan rehearsal from the launch pad at Sriharikota to orb
 
 ## Play the browser build
 
+[**Play Web-16b Cobalt**](http://127.0.0.1:4356/flight.html) · [Film the launch](http://127.0.0.1:4356/flight.html?film=launch) · [Rehearse the return](http://127.0.0.1:4356/flight.html?shot=descent) · [View the footage and checks](documentation/cobalt.md#web-16b-cobalt)
+
+Restart the latest verified extraction with `python3 artifacts/package/Sitara-Web-16b-Cobalt/serve_web.py --no-open --port 4356`. Ports use separate browser saves. Transfer saves with Flight files.
+
 [Fly Web-16 Cobalt](http://127.0.0.1:4355/flight.html) or [direct a rehearsal](http://127.0.0.1:4355/flight.html?film=launch). Press **P** for automatic cameras in flight and **U** to hide or restore the instruments. Restart the verified extraction with `python3 artifacts/package/Sitara-Web-16-Cobalt/serve_web.py --no-open --port 4355`. [Capture notes](documentation/cobalt.md#web-16-cobalt).
 
 [Render a launch](http://127.0.0.1:4185/flight.html?film=launch) with **Shots → Use three-shot launch**. Select the range microphone. For the movie use ticks 1198–1530, 960 × 540, 23.976 fps and 180° shutter. [Camera timing and tested limits](documentation/director.md#shutter-timing).

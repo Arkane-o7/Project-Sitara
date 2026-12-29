@@ -54,6 +54,17 @@ try{
         assert.deepEqual(errors,[])
         const path=out+'/'+tag+'-'+name+'-'+stop+'.png'
         await page.screenshot({path})
+        if(name==='splashdown'&&stop===16){
+          // Clear strip left of the rigging. At the default exposure the
+          // original gradient spans 5–7 green codes. The over-dense trial
+          // spans 43 on Low and leaves bright streaks under the chutes.
+          const strip=execFileSync('magick',[path,'-crop','365x25+30+100','+repage','-depth','8','rgb:-'])
+          assert.equal(strip.length,365*25*3)
+          const green=strip.filter((_,i)=>i%3===1)
+          const span=Math.max(...green)-Math.min(...green)
+          console.log(tag,'marine haze range',span)
+          assert.ok(span>=9&&span<35,'Check marine bank density and exposure')
+        }
         if(name==='descent'){
           const rgb=execFileSync('magick',[path,'-crop','340x90+52+606','+repage','-depth','8','rgb:-'])
           assert.equal(rgb.length,340*90*3)

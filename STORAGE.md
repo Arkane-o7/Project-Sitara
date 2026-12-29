@@ -143,6 +143,12 @@ On 29 December 2026, verified four independent offline builds from Web-14 throug
 
 On 29 December 2026 the outer count reached 98.901 GB. Consolidated 2,218 identical closed browser test outputs in the old arm, launch, surface and mission lighting test folders. Each pair passed ignored-path, owner, mode, extended-attribute, regular-file, idle, SHA-256 and byte checks. Hard links preserve all names, including identical test ZIP payloads. The ignored mission-light artifacts/identical15.tsv records both names, digest, size, prior timestamp and inode pair. Never overwrite those historical outputs. Run tests into a fresh ART directory. No packages, originals, application files or flight recordings were removed. Saved 1,454,311,444 logical bytes. The next count was 97.482 GB with 42.08 GB free.
 
+### Web-16 browser handoff
+
+On 29 December 2026, Web-16 Cobalt's main-checkout ZIP passed a SHA-256 comparison and archive CRC. Every extracted delivery file in main and the lighting checkout matched its archived bytes. Kept the main ZIP and server folder, removed only this job's ignored duplicate staging copies in the lighting checkout (143,658,661 bytes). The subsequent whole-project tally including UE and review movies reached 98.947 GB. The 0.75 GB follow-up allowance fits. The 4 GB Unreal build allowance does not.
+
+The same ZIP, CRC, file-by-file and ignore checks applied to this run's Web-16b delivery. Kept the main archive and serving folder, removing only 143,661,880 redundant staging bytes. After the two motion comparisons and audio exports, the count including the engine and local review movies was 99.302 GB with 39.46 GB free. Recheck the outer checkout before further jobs.
+
 ### Film evidence and old staging assets
 
 29 December 2026 UTC. The crew worktree reached an outer count of 98.946 GB including Unreal, before the next movie renders. In the inactive film62 through film158 test folders, checked exact files, owners, modes, attributes, SHA-256, image signatures or archive CRCs, ignore rules and open handles. Replaced 378 duplicate test outputs with hard links, keeping every path and verifying each digest again. That recovered 510,566,383 counted bytes. The audit is under .local/crew-loop/artifacts/verify/film159-matches.tsv. Always use a fresh ART folder.

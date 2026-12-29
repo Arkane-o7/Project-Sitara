@@ -133,6 +133,17 @@ if (ground) {
     float spec=.84*pow(facingSea,sharpness)*sharpness/185.+.047*pow(facingSea,46.);
     solid=albedo*incident+spec*sea*smoothstep(-.006,.045,l)*(1.-.85*shadow)*float3(1.1,.92,.73);
     solid+=float3(2.6,1.29,.48)*city*city*night;
+    float openSea=smoothstep(.001,.009,albedo.b-albedo.r);
+    [branch] if(h<9. && l>.005 && openSea>.1) {
+        float2 st=frac((uv+Flow.xy)*float2(845.,423.));
+        st.y=abs(2.*st.y-1.);
+        float lane=Texture2DSampleLevel(AirMass,AirMassSampler,st,log2(max(1.,pixelAngle*surface*43.))).b;
+        float fresnel=.021+.962*pow(1.-saturate(-dot(ray,normal)),5.);
+        float weight=(1.-smoothstep(4.,9.,h))*smoothstep(.005,.18,l)*openSea;
+        float3 reflected=float3(.256,.474,.684)*fresnel*.34;
+        float3 coast=solid*(lane*.32+.895)+reflected*(lane*.35+.71);
+        solid=lerp(solid,coast,weight*smoothstep(.09,1.9,surface));
+    }
 } else {
     float disc=smoothstep(.999987,.999991,mu);
     solid=float3(1.,.96,.87)*(disc*30.+.07*pow(saturate(mu),1600.));
@@ -173,6 +184,50 @@ if (hasCloud) {
     float grazing=abs(dot(normal,ray));
     weight*=smoothstep(.03,.12,grazing);
     result=lerp(result,skyAtCloud+airBelowCloud*colour*(.59+.48*detail+.24*fine),weight*.95);
+}
+// Gusts over the sea carry a shallow haze bank. Integrate the original
+// noise texture, leaving the historical high coverage and night side alone.
+float3 zenith=normalize(eye);
+float slope=dot(ray,zenith), solar=dot(zenith,sun);
+[branch] if(h<5. && solar>-.035 && abs(slope)<.39) {
+    float3 atSea=Texture2DSampleLevel(Albedo,AlbedoSampler,at.Map(zenith,Geo.xy),0.).rgb;
+    float amount=smoothstep(.0005,.007,atSea.b-atSea.r)*smoothstep(-.035,.095,solar)*(1.-smoothstep(2.,5.,h));
+    [branch] if(amount>.001) {
+        float elevation=slope+sqrt(c)/(h+R);
+        float mist=exp(-39.*abs(elevation))*smoothstep(1.2,12.,last);
+        float forward=pow(max(0.,mu),5.);
+        float3 veil=lerp(float3(.427,.56,.72),float3(1.08,.86,.65),forward);
+        float3 incoming=lerp(result,veil,.54*mist);
+        float3 colour=0.;
+        float trans=1.;
+        float ds=max(0.,min(42.,last)-6.)/12.;
+        if(ds>0. && elevation>.002) {
+            [loop] for(int i=0;i<12;i++) {
+                float d=(float(i)+.5)*ds+6.;
+                float z=h+slope*d+d*d/(2.*R);
+                if(z<=.43 || z>=2.41) continue;
+                float2 st=at.Map(normalize(eye+ray*d),Geo.xy)+Flow.xy;
+                st.y=1.-st.y;
+                float2 tile=frac(st*float2(282.,141.));
+                tile.y=abs(2.*tile.y-1.);
+                float broad=Texture2DSampleLevel(AirMass,AirMassSampler,tile,2.2).b;
+                float2 q=st*float2(791.,396.);
+                tile=frac(float2(q.x-q.y,z*.078+.31*(q.x+q.y)));
+                tile.y=abs(2.*tile.y-1.);
+                float fleck=Texture2DSampleLevel(AirMass,AirMassSampler,tile,1.35).b;
+                float crest=broad*1.05+fleck*.49+.28;
+                float puff=smoothstep(.48,.8,z+fleck*.15)*smoothstep(-.09,.23,crest-z)
+                    *smoothstep(.55,.86,broad)*smoothstep(7.,15.,d)*(1.-smoothstep(29.,42.,d));
+                float rim=.65*smoothstep(-.79,.06,z-crest)+fleck*.35;
+                float3 lit=lerp(float3(.145,.215,.344),float3(1.72,1.62,1.38),rim)+float3(.51,.46,.35)*forward;
+                float absorb=1.-exp(-.31*ds*puff);
+                colour+=lerp(veil,lit,exp(-.024*d))*absorb*trans;
+                trans*=1.-absorb;
+            }
+        }
+        float3 bank=lerp(incoming,incoming*trans+colour,.82*smoothstep(.002,.023,elevation));
+        result=lerp(result,bank,amount*(1.-smoothstep(.22,.39,abs(slope))));
+    }
 }
 // Optional local passage. Match web/src/storm.ts in east, up, south km.
 // Only original blue-channel density detail enters the training weather.
