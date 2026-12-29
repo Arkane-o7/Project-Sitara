@@ -30,8 +30,9 @@ await check('Pilot',async()=>{
     const replies=commands.map(command=>JSON.parse(core.send(command)))
     const [cards,start,release,lift,hold,record]=replies
     requireThat(cards.state.model===model,'Scenario inputs differ from the prepared model')
-    requireThat(cards.starts.length===11 && cards.starts.slice(-3).every(c=>c.ground),
-      'Expected eight flights and three ground starts')
+    requireThat(cards.starts.length===12 && cards.starts.filter(c=>c.ground).map(c=>c.id).join(',')==='9,10,11' &&
+      cards.starts[11].id===12 && cards.starts[11].practice && !cards.starts[11].ground,
+      'Expected nine flights including insertion practice and three ground starts')
     requireThat(start.checkpoints?.[0]?.work==='Second booster' &&
       release.checkpoints?.[0]?.before==='assembly','Pre-start work order is missing')
     const y=lift.state.yard

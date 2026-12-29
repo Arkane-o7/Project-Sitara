@@ -68,7 +68,7 @@ try {
         else await key('p')
         await visible('#phasePicker')
         await visible('#phaseList button:first-child')
-        check.equal(await page.locator('#phaseList button').count(),8)
+        check.equal(await page.locator('#phaseList button').count(),9)
         if(id===ids[0]){
           await shot('choose')
           await fit('#phasePicker')

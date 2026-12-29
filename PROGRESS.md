@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M1, M2, M4 and M5 · A one-minute insertion exercise
+
+Q06, Q13–15, Q19, Q21, Q24, Q30 and Q40. **feat(flight): start a hands-on insertion exercise from the phase picker**. [Choose the exercise](http://127.0.0.1:4185/flight.html?practice=burn), or use P, 9 and Enter. Press 3 and fly both cues with Enter. [Commands, machine and checks](documentation/piloting.md#insertion-practice-checks).
+
+pilot65 rebuilt and tested the previous paired pilots and exhaust on main. pilot66–77 in the crew checkout proved the start at tick 60357, the mid-burn save and the same final orbit as uninterrupted flight. pilot72-views.jpg shows the revised picker. A live emulated gamepad and keyboard run reached orbit in under 56 s each. The independent complete rehearsal and early and abort routes agreed across native and Wasm. All eight prior named starts continued to their correct outcomes. Title.cpp passed Mac syntax only. The new start has no Unreal UI yet.
+
 ## 2026-12-29 · M1, M2 and M4 · Manual service burn
 
 Q06, Q13–15, Q19, Q21, Q24, Q30 and Q40. **feat(flight): let the pilot time orbital insertion**. [Play](http://127.0.0.1:4185/flight.html) from the crew Vite preview. In Transfer press V, open the map with 4 and use Enter for ignition and cutoff. Try missing the band and rewinding the burn. [Instructions](documentation/piloting.md#time-the-service-burn) and [commands, evidence and limits](documentation/piloting.md#service-burn-checks).

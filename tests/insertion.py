@@ -45,6 +45,34 @@ def guidance(snapshot):
     assert abs(reference-burn['deltaV']) < 1e-6
 
 
+def practice(exe):
+    """Recreate a full uninterrupted transfer before testing the shortcut."""
+    tick = 60357
+    route = LAUNCH[:2]+['cmd 0 3 1 3 3 0', advance(20000), order(20000,4,1), advance(tick)]
+    tail = ['save','log',advance(61257),order(61257,5,2),advance(65793),
+            order(65793,6,3),advance(178142)]
+    reference = run(exe, route+tail)
+    cards = run(exe,['starts'])[0]['starts']
+    assert [c['id'] for c in cards] == list(range(1,13)), 'Burn practice missing'
+    assert [c['id'] for c in cards if c['ground']] == [9,10,11]
+    burn = cards[-1]
+    assert burn['role']==1 and burn['practice'] and not burn['ground']
+    assert burn['ticks'] == tick-1200 and all(0<len(burn[k])<=52 for k in ('name','prior','condition','next'))
+    steps = ['read','prepare 12','work 60356','discard','prepare 12','work 20000','work 40357','adopt']
+    results = run(exe,steps+tail)
+    assert all(r['state']==results[0]['state'] and not r['events'] for r in results[:7])
+    assert not results[2]['preparation']['ready'] and results[6]['preparation']['ready']
+    opened = results[7]
+    assert opened['state'] == reference[len(route)-1]['state']
+    assert opened['events'] == [e for r in reference[:len(route)] for e in r['events']]
+    assert results[8:] == reference[len(route):]
+    assert results[-1]['state']['phase']=='orbit'
+    assert run(exe,['restore '+results[8]['save']])[0]['state'] == opened['state']
+    assert opened['state']['insertion']['manual'] and opened['state']['rate']==1
+    print('Practice start, interrupted load, events, tape, controls and final orbit match full flight.')
+    return results
+
+
 def exercise(exe):
     # Reference branch, identical trajectory and propellant when the player
     # deliberately hits both of the guidance computer's original ticks.
@@ -136,7 +164,7 @@ def exercise(exe):
     delegated = run(exe, prefix + ['cmd 20000 5 1 4 11 2', advance(178142)])
     assert not delegated[-2]['state']['insertion']['manual']
     assert delegated[-1]['state']['phase'] == 'orbit'
-    return [auto, guards, manual, late, early, warp, missed, delegated, *trials]
+    return [auto, guards, manual, late, early, warp, missed, delegated, *trials, practice(exe)]
 
 
 if __name__ == '__main__':

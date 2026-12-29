@@ -26,7 +26,7 @@ def compare(exe,output):
     points,ready=operate(exe)
     with connection(exe) as send:
         cards=send('starts')['starts']
-        assert [c['id'] for c in cards]==list(range(1,12)),cards[-1]
+        assert [c['id'] for c in cards]==list(range(1,13)),cards[-1]
         assert [c['id'] for c in cards if c['ground']]==[9,10,11]
         for source,(step,tick) in STOPS.items():
             expected,events,commands,save=points[source]

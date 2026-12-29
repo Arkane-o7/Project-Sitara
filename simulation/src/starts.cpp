@@ -25,7 +25,8 @@ constexpr Destination stops[]{
     {1060,Phase::Count,SI_PILOT,1060,"hold"},
     {0,Phase::Pad,SI_ENGINEER,0,"yard-open"},
     {17700,Phase::Pad,SI_ENGINEER,17700,"escape-tower-seated"},
-    {340542,Phase::Pad,SI_ENGINEER,340542,"carrier-parked"}
+    {340542,Phase::Pad,SI_ENGINEER,340542,"carrier-parked"},
+    {60357,Phase::Transfer,SI_PILOT,20000,"manual-insertion"}
 };
 static_assert(std::size(stops)==SI_START_LAST);
 struct Briefing {
@@ -53,10 +54,13 @@ constexpr Briefing cards[]{
     {"Rollout","All five lifts are complete. The tanks are dry.",
      "The doors are closed. The transporter is ready.","Inspect the opening and back out to the junction."},
     {"Propellant loading","The pedestal is anchored on the Second Launch Pad.",
-     "The transporter has backed away.","Connect the services and monitor both stages."}
+     "The transporter has backed away.","Connect the services and monitor both stages."},
+    {"Practice insertion","Guidance flew the ascent. The wings are open.",
+     "Manual service engines. The burn is close.","Start at zero. Cut when speed error reaches zero."}
 };
 static_assert(std::size(cards)==std::size(stops));
 
+bool ground(unsigned id) { return id>=SI_START_ASSEMBLY && id<=SI_START_LOADING; }
 bool practice(unsigned id) { return id==SI_START_DROP || id==SI_START_PRACTICE; }
 }
 
@@ -65,8 +69,8 @@ int si_describe_start(uint32_t id,si_start_info* out) {
     if (tested!=data::checksum) return SI_INCOMPATIBLE;
     const auto& b=cards[id-1];
     const auto& d=stops[id-1];
-    const auto clock=(id>=SI_START_ASSEMBLY?0:d.tick)-ticks(data::countdown);
-    *out={b.name,b.prior,b.condition,b.next,clock,d.role,practice(id)||id==SI_START_ESCAPE};
+    const auto clock=(ground(id)?0:d.tick)-ticks(data::countdown);
+    *out={b.name,b.prior,b.condition,b.next,clock,d.role,practice(id)||id==SI_START_ESCAPE||id==SI_START_INSERTION};
     return SI_OK;
 }
 
@@ -83,7 +87,7 @@ int si_loader::plan(unsigned id) {
     const auto crew=[&](Tick tick,unsigned action,double value=0.) {
         order(tick,SI_PILOT,SI_CAPSULE,action,value);
     };
-    if(id>=SI_START_ASSEMBLY) {
+    if(ground(id)) {
         // Reissue accepted orders only. Each segment stops for inspection
         // even when its predecessor was delegated to the ground team.
         order(0,SI_PILOT,SI_RANGE,SI_WORKS);
@@ -105,6 +109,12 @@ int si_loader::plan(unsigned id) {
     crew(0,SI_BOARD);
     crew(0,SI_READY);
     order(0,SI_PILOT,SI_RANGE,SI_COUNT);
+    // Select the service engines in coast so a branch before ignition
+    // preserves manual control. The loader replays every 50 ms step.
+    if (id==SI_START_INSERTION) {
+        order(stops[id-1].eventTick,SI_PILOT,SI_SERVICE,SI_INSERTION,1);
+        return SI_OK;
+    }
     order(0,SI_PILOT,SI_CLOCK,SI_RATE,1000);
     if (source==SI_START_ORBIT) return SI_OK;
     if (shortCourse) {
@@ -148,11 +158,17 @@ bool si_loader::arrived() const {
     const auto& s=candidate->state;
     const auto& f=s.flight;
     const auto& d=stops[source-1];
-    if(source>=SI_START_ASSEMBLY) {
+    if(ground(source)) {
         const auto expected=source==SI_START_ASSEMBLY?Job::Second:
                             source==SI_START_ROLLOUT?Job::Doors:Job::Connect;
         if(f.yard.job!=expected || f.yard.running || f.yard.automatic ||
            f.yard.approved() || f.boarded || f.yard.speed!=0.) return false;
+    }
+    if(source==SI_START_INSERTION) {
+        if(!f.manualBurn || f.phase!=Phase::Transfer || s.effective()!=1.) return false;
+        const auto r=f.read();
+        const auto cue=f.insertion(r.orbit,r.mass.kg);
+        if(!cue.ascending || !(cue.igniteIn>40. && cue.igniteIn<55.)) return false;
     }
     if(source==SI_START_ESCAPE && !(f.held && f.canEscape() && f.escape.drill)) return false;
     return f.tick==target && f.phase==d.phase && s.role==d.role &&

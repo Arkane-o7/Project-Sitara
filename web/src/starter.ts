@@ -20,7 +20,7 @@ export function phases(pilot:Pilot,fly:(phase:PhaseCard,cinematic:boolean)=>void
     index=n
     const card=cards[n]
     for(const [i,b] of Array.from(list.children).entries())b.setAttribute('aria-pressed',String(i===n))
-    const tag=card.id===8?'Pad exercise':card.practice?'Early exercise':'Nominal'
+    const tag=card.id===12?'Pilot exercise':card.id===8?'Pad exercise':card.practice?'Early exercise':'Nominal'
     const ground=card.ground
     $('#phaseTrack').textContent=ground?'Ground operations   /   Vehicle engineer':
       tag+'   /   '+(card.role===7?'Recovery team':'Flight crew')
@@ -33,9 +33,10 @@ export function phases(pilot:Pilot,fly:(phase:PhaseCard,cinematic:boolean)=>void
     confirmed=false
     start.textContent='Start here'
     hint.textContent=card.id===bookmark?'Tap or press U for controls. P releases the camera.':
-      live?'A new start replaces unsaved progress.':'Your recording stays on this device.'
+      live?'A new start replaces unsaved progress.':
+      card.id===12?'Use Enter or tap the burn controls.':'Your recording stays on this device.'
   }
-  async function show(replacing:boolean,ground=false,requested?:number){
+  async function show(replacing:boolean,ground=false,requested?:number,exercise=false){
     if(picker.open||loading.open)return
     if(!all.length){
       const response=await pilot.run('starts')
@@ -65,8 +66,11 @@ export function phases(pilot:Pilot,fly:(phase:PhaseCard,cinematic:boolean)=>void
     // A shared shot still goes through the visible phase chooser. It
     // cannot replace an active rehearsal, bypass confirmation or preload
     // a fabricated vehicle state.
-    bookmark=replacing||ground?undefined:requested
-    select(Math.max(0,cards.findIndex(c=>c.id===bookmark)))
+    bookmark=replacing||ground||exercise?undefined:requested
+    const selected=exercise?12:bookmark
+    const indexOfCard=cards.findIndex(c=>c.id===selected)
+    if(exercise&&indexOfCard<0)throw Error('Rebuild the pilot to enable insertion practice.')
+    select(Math.max(0,indexOfCard))
     picker.showModal()
     list.scrollTop=picker.scrollTop=0
     focus(index)

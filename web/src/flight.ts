@@ -727,7 +727,7 @@ async function start(){
     paragraph('A fictional three-person rehearsal based on ISRO’s Gaganyaan programme and the uncrewed G1 hardware example. Launch timing, steering, masses, winds, service fittings and interiors are reconstructed.')
     paragraph('Choose Fly HLVM3 to take control at T−5. Assisted steering returns to guidance. Direct steering holds your aim. Choose Manual stages to release boosters after burnout and the core after cutoff, then ignite the upper stage.')
     paragraph('In the outside view, use 5 for speed and thrust, 6 for propellant and 7 for orbit. Ground is horizontal speed relative to rotating Earth at your height. Inertial includes rotation. The orbit page uses the current position and velocity, before future burns.')
-    paragraph('During Transfer, switch the orbit insertion panel to Manual. Start the engines at zero. Apogee Δv estimates an instantaneous push at the high point. While burning, cut when the speed error reaches zero. Watch both ends of the orbit on the map. For a retry choose Rewind burn, then Branch and Fly from here.')
+    paragraph('Choose phase → Practice insertion to start near the burn. During Transfer, switch the orbit insertion panel to Manual. Start the engines at zero. Apogee Δv estimates an instantaneous push at the high point. While burning, cut when the speed error reaches zero. Watch both ends of the orbit on the map. For a retry choose Rewind burn, then Branch and Fly from here.')
     paragraph('Use the camera button or F2 to stop time and frame a clean photo. Back returns to the previous shot. Record video keeps your framing. F3 starts or stops a live clip with game audio. Finish recording before leaving the flight.')
     if(keyProfile().letters){
       const explain=(words:string)=>paragraph(keyHint(words))
@@ -1331,7 +1331,8 @@ async function start(){
   draw()
   const shots=new Map([['orbit',1],['entry',2],['night',3],['tow',4],['descent',5],['splashdown',6],['recovery',7]])
   const requested=shots.get(options.get('shot')??'')
-  if(requested)await starts.show(false,false,requested)
+  if(options.get('practice')==='burn')await starts.show(false,false,undefined,true)
+  else if(requested)await starts.show(false,false,requested)
   else if(options.get('fly')==='1')await flyRocket()
   function animate(now:number) {
     if(beginning&&!onTitle){

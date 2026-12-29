@@ -81,4 +81,26 @@
  #phaseTime{margin-bottom:9px}
  #phaseFly{min-height:44px;font-size:15px;padding-inline:12px}
 }
+/* Keep the selected phase, its briefing and the launch button together
+   on short displays. Only the list should have to scroll in normal use. */
+@media(min-width:681px) and (max-height:710px){
+ #phasePicker{--inset:16px}
+ #phaseBody{margin-block:10px}
+ #phaseList{max-height:calc(94dvh - 150px);overflow:auto;scroll-padding-block:4px;
+  padding:4px;align-content:start;touch-action:pan-y}
+}
+@media(min-width:525px) and (max-height:485px) and (orientation:landscape){
+ #phasePicker{--inset:10px;font-size:14px}
+ #phaseBody{display:grid;grid-template-columns:36% minmax(0,1fr);margin-block:6px}
+ #phaseList{gap:3px;max-height:calc(94dvh - 126px);align-content:start}
+ #phaseList button{font-size:14px;min-height:44px;gap:8px;padding:0 6px}
+ #phaseBack,#phaseFly{font-size:14px;min-height:44px;padding:0 12px}
+ #phaseBody section{border-left:1px solid var(--rule);padding:2px 0 0 10px;font-size:13px;line-height:1.3}
+ #phaseTrack{font-size:10px}
+ #phaseName{margin:2px 0;font-size:19px}
+ #phaseTime{margin-bottom:7px;font-size:13px}
+ #phaseBody p{margin-bottom:3px}
+ #phaseBody #phaseNext{margin-top:6px}
+ #phaseHint{font-size:13px}
+}
 @media(forced-colors:active){#phaseList button[aria-pressed=true]{border:3px solid Highlight}}

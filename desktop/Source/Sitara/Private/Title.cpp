@@ -55,7 +55,7 @@ struct FPage {
             }
             else if (!Loading) {
                 const int First=Preparing?SI_START_ASSEMBLY:SI_START_ORBIT;
-                const int Last=Preparing?SI_START_LAST:SI_START_ESCAPE;
+                const int Last=Preparing?SI_START_LOADING:SI_START_ESCAPE;
                 for(int Id=First;Id<=Last;++Id) {
                     si_start_info Card{};
                     if (si_describe_start(Id,&Card)!=SI_OK) break;
