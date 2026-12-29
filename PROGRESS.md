@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## Cobalt · Assembly through clearance
+
+Added cached diffuse bounce from the assembly light fixtures, wider High hall contact shadows, motor joint finish, load-dependent frost and wind moving across the grove. The dev build on 4350 passed tsc --noEmit and test/{assembly-light,launch-look,film-motion}.mjs with the mission-native pilot. Inspect artifacts/{before16,bay16,tall16}-assembly-light, bay16-{surfaces,cinema} and vertical16.jpg under the mission-light worktree. The narrow telephoto trial obscured a motor at 1288. Both engines passed after shortening the portrait hold. [Costs and inferred details](documentation/cobalt.md#assembly-and-scale). Latest 1.2 GB forecast totals 99.307 GB, 40.87 GB free before writes. Native packaging still blocked.
+
 ## Cobalt · Launch to recovery
 
 [Results and commands](documentation/cobalt.md#validation). Rebuilt the matching WASM pilot, effects and mixer plus build/mission-native. Passed ctest -R '^(preparation|pilot|dynamics|plumes|acoustics|mixer)$', web tsc --noEmit, plume 20 per backend, dispatch16-radio 8 views each and dispatch16-film-scenes through tick 5146158. The first telephoto test left too little headroom. Adjusted the aim and added projected mesh checks. old16-cinema and bounds16-cinema passed 31 native comparisons each on both renderers. shear16-direction stops on stale Unreal state keys. The UE header check used artifacts/native16.py and the arm-bounce generated includes after comparing all public headers. See artifacts/*-compile16.log. A full UE rebuild and GPU checks are outstanding. Current count 97.638 GB, 41.63 GB free. Next compare the SVAB wall response and apron details with before16-assembly-light.

@@ -33,10 +33,14 @@ try{
         assert.deepEqual(f.state,references[id-1].state)
         assert.equal(f.backend,tag==='gpu'?'WebGPU':'WebGL 2')
         assert.equal(f.hall.length,id===3?0:tag==='gpu'?9:4)
+        if(id<3&&!process.env.BEFORE){
+          const bay=f.lighting.bay
+          assert.ok(bay?.power>0&&bay.cells>0&&bay.patches>0&&bay.bytes>0,'unlit assembly volume')
+        }
         assert.deepEqual((await tick()).optics,f.optics)
         await p.screenshot({path:out+'/'+tag+'-'+id+'-'+lens+'.jpg',quality:95})
         assert.deepEqual(errors,[])
-        log.push({id,lens,eye:f.eye,optics:f.optics,hall:f.hall})
+        log.push({id,lens,eye:f.eye,optics:f.optics,hall:f.hall,bay:f.lighting.bay})
       }
     }
     await writeFile(out+'/'+tag+'.json',JSON.stringify(log))

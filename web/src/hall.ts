@@ -44,6 +44,7 @@ export function makeBanks(rows:Float64Array,low:boolean){
   group.visible=false
   function apply(fade:number){
     group.visible=fade>0
+    group.userData.power=fade
     for(const b of banks)b.lamp.intensity=b.power*fade
   }
   return {group,banks,apply}

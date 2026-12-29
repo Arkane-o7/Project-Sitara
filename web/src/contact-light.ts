@@ -52,7 +52,9 @@ export function contactLight(renderer:T.WebGPURenderer,camera:T.PerspectiveCamer
     film=new T.QuadMesh(finish)
     return film
   }
-  const render=(draw:()=>void,cinematic=false)=>{
+  const render=(draw:()=>void,cinematic=false,assembly=false)=>{
+    ambient.radius.value=assembly?.71:.145
+    ambient.thickness.value=assembly?.28:.095
     if(renderer.getRenderTarget()){draw();return}
     renderer.getDrawingBufferSize(size)
     target.setSize(size.x,size.y)

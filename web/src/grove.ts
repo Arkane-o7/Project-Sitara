@@ -111,6 +111,17 @@ export async function buildGrove(low:boolean,solar:T.Node<'vec3'>) {
   atlas.colorSpace=T.NoColorSpace
   const leaves=new T.MeshPhysicalNodeMaterial({roughness:.98,specularIntensity:.078,side:T.DoubleSide})
   const mask=texture(atlas,uv()),pigment=attribute<'vec4'>('pigment','vec4')
+  // Advect a broad gust along the pad wind. The atlas base and trunk
+  // stay planted. Moving the clump and its close leaves in the same
+  // local metres avoids a pop at the LOD boundary.
+  const wind=uniform(new T.Vector3()),clock=uniform(0)
+  const gust=(p:T.Node<'vec3'>)=>{
+    const along=p.sub(wind.mul(clock))
+    const a=along.x.mul(.083).add(along.z.mul(.107)).sin()
+    const b=along.z.mul(.154).sub(along.x.mul(.13)).add(clock.mul(1.46)).sin()
+    return wind.mul(a.mul(.014).add(b.mul(.006)).add(.016))
+  }
+  leaves.positionNode=positionGeometry.add(gust(positionGeometry).mul(pigment.a.pow(2)))
   const fadeScale=uniform(1)
   const rise=cameraPosition.sub(positionWorld).normalize().y.abs()
   const canopy=uv().y.lessThan(.5).select(1,smoothstep(.14,.47,rise))
@@ -143,7 +154,7 @@ export async function buildGrove(low:boolean,solar:T.Node<'vec3'>) {
   const branch=new T.MeshPhysicalNodeMaterial({roughness:.96,specularIntensity:.086})
   const centreSize=attribute<'vec4'>('centreSize','vec4'),kind=attribute<'vec4'>('toneShape','vec4')
   const facing=cameraWorldMatrix.mul(vec4(positionGeometry.xy,0,0)).xyz
-  branch.positionNode=centreSize.xyz.add(facing.mul(centreSize.w))
+  branch.positionNode=centreSize.xyz.add(facing.mul(centreSize.w)).add(gust(centreSize.xyz))
   const leaf=texture(atlas,vec2(uv().x.add(kind.w).mul(.25),uv().y.mul(.5).add(.5)))
   const local=uv().mul(2).sub(1)
   const d=length(positionView)
@@ -165,5 +176,9 @@ export async function buildGrove(low:boolean,solar:T.Node<'vec3'>) {
   field.minFilter=T.LinearMipmapLinearFilter
   field.generateMipmaps=true
   field.needsUpdate=true
-  return {clumps,field,detail,fadeScale}
+  const move=(t:number,speed:number[])=>{
+    clock.value=t
+    wind.value.set(speed[0],0,-speed[1]).clampLength(0,14)
+  }
+  return {clumps,field,detail,fadeScale,move}
 }

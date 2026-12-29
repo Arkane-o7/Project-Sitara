@@ -79,14 +79,16 @@ export const remoteOrigin=(s:Snapshot)=>local(s.range.optical.pier)
 // Virtual, fixed pad camera for the P sequence only. The range receiver
 // and player-operated tracker still use the pilot's optical pier.
 // Hold the long view until the lower datum clears the service steel.
-export function filmOrigin(frame:Frame){
+export function filmOrigin(frame:Frame,portrait=false){
   const lift=frame.shipPoint([0,0,0]).y-frame.ground.y
-  return frame.s.releaseTick!==null&&lift<52||frame.s.releaseTick===null&&frame.s.met>=-6
-    ?remoteOrigin(frame.s):new T.Vector3(0,1.6,78)
+  // The pier foreshortens the pair of boosters on tall screens. When
+  // the motor mouths clear the mount, cut to the frontal tripod sooner.
+  const hold=frame.s.releaseTick===null?frame.s.met>=-6:lift<(portrait?9:52)
+  return hold?remoteOrigin(frame.s):new T.Vector3(0,1.6,78)
 }
 const axis=new T.Vector3(0,1,0)
 const ease=(x:number)=>T.MathUtils.smoothstep(x,0,1)
-export const filmAim=(frame:Frame)=>frame.shipPoint([0,0,26.5-6.4*ease(frame.s.met/5)])
+export const filmAim=(frame:Frame,portrait=false)=>frame.shipPoint([0,0,26.5-(portrait?10.5:6.4)*ease(frame.s.met/5)])
 
 export class Cameras {
   ingress?:number
@@ -400,7 +402,7 @@ export class Cameras {
         c.near=.04
         break
       case 'remote':
-        c.position.copy(frame.padPoint(directed&&!this.receiverAspect?filmOrigin(frame):remoteOrigin(f)))
+        c.position.copy(frame.padPoint(directed&&!this.receiverAspect?filmOrigin(frame,portrait):remoteOrigin(f)))
         if(this.receiverAspect) {
           c.up.copy(axis)
           const height=capsule?7.8+12*reach:short?21:53
@@ -416,7 +418,7 @@ export class Cameras {
             const projected=view.cross(dirUp).length()
             const opening=portrait?1-.175*ease((c.aspect-.3)/.2):1
             film=opening*(.41+.59*projected)
-            aim.copy(filmAim(frame))
+            aim.copy(filmAim(frame,portrait))
           }
           c.fov=Math.max(.25,2*Math.atan(span*.73*film/c.position.distanceTo(aim))*180/Math.PI)
         }

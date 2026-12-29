@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added fixture-based diffuse bounce in assembly, close motor fittings, frost, wind-driven foliage and an earlier cut on narrow screens to preserve booster separation.
+
 - [Cobalt](documentation/cobalt.md#flight-and-return) adds a long-lens ignition, stage inserts, wind-aware jet motion, near-field heat refraction on High, orbital airglow, wave caps and a radio monitor for received crew requests.
 
 - The variant editor now includes the Cobalt crew and shell work. Older picture caches stay isolated. [Review](documentation/director.md#cobalt-integration).

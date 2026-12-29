@@ -1,5 +1,7 @@
 # Known issues and untested targets
 
+Cobalt's assembly irradiance field approximates an empty hall. Its first setup cost 48.9 ms on High in one run. Mobile performance, measured lamp output and full moving occlusion are unverified.
+
 Cobalt's older UE camera reference differs in state keys from the new pilot. Retain the failing comparison and obtain a new matching offscreen run when space permits. The latest editor build forecast is 101.638 GB including the engine, above budget. No new UE frame or material proof. See [the test notes](documentation/cobalt.md#validation).
 
 The [Cobalt study](documentation/cobalt.md) uses artistic heating stains and local suit blend shapes. The pressure gauge remains authoritative. Eye and hand motion need close film review, including the new departure camera. Native matching remains open.

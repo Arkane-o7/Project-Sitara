@@ -32,9 +32,9 @@ export function remoteTest(objects:Map<string,T.Object3D>){
   const previous=new T.Vector3(Infinity,0,0)
   const end=new T.Vector3()
   let visible=false
-  return (frame:Frame)=>{
-    const eye=line.start.copy(frame.padPoint(filmOrigin(frame)))
-    const aim=line.end.copy(filmAim(frame))
+  return (frame:Frame,portrait=false)=>{
+    const eye=line.start.copy(frame.padPoint(filmOrigin(frame,portrait)))
+    const aim=line.end.copy(filmAim(frame,portrait))
     const earth=frame.vector(frame.s.r).negate()
     if(line.closestPointToPoint(earth,true,point).distanceToSquared(earth)<frame.s.radius**2)return false
     // The arms are stowed and the camera is fixed. Reuse an identical ray

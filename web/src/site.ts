@@ -151,5 +151,5 @@ export async function buildSite(low:boolean,photo:T.Texture) {
     fadeScale.value=+land
     crowns.fadeScale.value=+trees
   }
-  return {root:site,light,grain,hallSun,fades}
+  return {root:site,light,grain,hallSun,fades,wind:crowns.move}
 }

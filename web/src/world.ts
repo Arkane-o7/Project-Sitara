@@ -1,6 +1,8 @@
 import {breeze,seaAmbience} from './acoustics'
 import {deckLight} from './deck-light'
+import {motorFinish} from './motor-finish'
 import {contactLight} from './contact-light'
+import {bayRadiosity} from './bay-radiosity'
 import {armLight} from './arm-light'
 import {bounce} from './bounce'
 import {cloudSampler,discLight} from './earthshine'
@@ -143,12 +145,14 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     const standard=workStandards(m.pad,m.objects.get('FLP.Light')!,m.parts.get('FLP.Light')!,low)
     const arm=armLight(m,rescue.parts,site.grain,low,options.get('indirect')!=='0')
     return {effects,rescue,m,cabin,arm,hull:hullLight(m,site.grain),apron,blueprint,site,wings,grids,wireSpan,standard,
+            motor:motorFinish(m,site.grain,low),
             towerLight:towerLight(m.objects.get('LPS')!,low),
             fitting:fittingRoom(rescue.parts,low),transport:transferRig(m.pad,rescue.parts,low),
             deck:deckLight(rescue.parts,site.grain),car:liftLighting(m.objects.get('LIFT')!),
             motion:groundMotion(m),clear:remoteTest(m.objects)}
   })
   let model:Awaited<typeof ready>|undefined
+  let bay:ReturnType<typeof bayRadiosity>|undefined
   const enter=async()=>{model=await ready}
   function set(mode:CameraName){cameras.mode=mode;cameras.reset()}
   function draw(f:Snapshot,home:boolean,elapsed:number,inspect=false,directed=false) {
@@ -193,7 +197,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     model.apron.update(f.storm?.extinction??0)
     model.transport.update(f)
     if(directed){
-      const active=shot(frame,()=>model!.clear(frame))
+      const active=shot(frame,()=>model!.clear(frame,camera.aspect<.8))
       if(active!==cameras.mode)set(active)
     }
     if(!global && !cameras.place(frame,directed)){set('chase');cameras.place(frame)}
@@ -215,6 +219,8 @@ export async function openWorld(canvas:HTMLCanvasElement) {
       object.position.copy(pivot).sub(local(part.station)).applyQuaternion(object.quaternion).add(position)
       object.visible=part.landed===null&&camera.position.distanceToSquared(object.position)<=1e9
     }
+    model.motor(f,camera)
+    model.site.wind(f.world,f.padWind)
     model.rescue.update(frame,cameras.mode==='seat'?f.crew:0)
     model.deck(f,indirect)
     model.wings.apply(f.habitat)
@@ -271,6 +277,9 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     rain.value=beta
     ambient.intensity*=1-.57*cloud
     effects.bay.cover(pad,camera.position,f.yard?.gate??0,ambient)
+    const enclosed=!!f.yard?.live&&effects.bay.group.visible
+    if(enclosed&&indirect)bay??=bayRadiosity(m.objects.get('SVAB')!,model.site.grain,low)
+    bay?.apply(enclosed&&indirect?effects.bay.group.userData.power:0)
     // Sun map follows the physical camera carrier after it leaves the stack.
     // Centre the frustum on the hardware. Updating the pupil must not rotate the Sun.
     sun.target.position.set(0,0,0)
@@ -420,7 +429,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     }else{
       renderer.toneMappingExposure=exposure
       try{
-        if(contact&&(cabinView||onArm||shotAt?.subject==='egress'))contact(drawScene)
+        if(contact&&(cabinView||onArm||enclosed||shotAt?.subject==='egress'))contact(drawScene,false,enclosed)
         else drawScene()
       }finally{renderer.toneMappingExposure=1}
     }
@@ -475,7 +484,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     setWorkLights:(v:boolean)=>model?.arm.power(v),
     setIndirect:(v:boolean)=>{indirect=v;model?.arm.set(v)},
     lighting:()=>({...model?.arm.report(),...model?.apron.report(),bloom:film,exposure,reflected,
-      jetLens:film?contact?.optics.report()??0:0,
+      jetLens:film?contact?.optics.report()??0:0,bay:bay?.report(),
       fixtures:lamps.map(l=>[...l.position.toArray(),l.visible?l.intensity:0,l.distance,l.color.getHex()]),
       hemisphere:ambient.intensity,sky:near.environmentIntensity,flood:flood.intensity}),
     entryLight:()=>model?.effects.entry.report(),
