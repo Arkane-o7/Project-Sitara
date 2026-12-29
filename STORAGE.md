@@ -1,5 +1,7 @@
 # Sitara storage budget
 
+30 December · Local film review storage in `.local/mission-light/artifacts`. Verified three obsolete automated frame archives against `release-film-movie/{gl,gpu}-frames.zip` and retained their exact differences as Zstandard patches, saving 190,030,756 bytes. Keep both bases. See `cut/repacked.tsv` for paths, sizes and SHA-256 values. Restore one with `zstd -d --patch-from=BASE PATCH -o NEW.zip` and compare its hash to the original. No player recordings or packages were removed. The project, engine and Sitara movies then counted 99.469 GB.
+
 Develop on the existing internal drive. **Target 100 GB total**, including Unreal Engine. No hardware purchase, paid cloud storage or additional machine is assumed. Use decimal GB. The allocations are estimates to rebalance after measuring actual builds.
 
 | Category | Target | How to keep the working set small |

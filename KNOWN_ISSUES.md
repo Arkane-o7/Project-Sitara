@@ -1,5 +1,7 @@
 # Known issues and untested targets
 
+The first Fly action may still take tens of seconds on a cold shader cache. The launch clock waits. The virtual filming positions and facial details are illustrative. Check narrow viewports and the handoff from an ordinary walk to the cockpit separately from the sealed launch preset.
+
 [Web-22 Flight](documentation/browser-week.md#web-22-flight) is the current verified browser package. The [instruments and ascent retry](documentation/piloting.md#read-the-climb) are available on the development server. Web-22 predates them. The [updated sunrise](documentation/ascent-dawn.md) resolves the instantaneous flash during the booster burn. The [separation retest](documentation/ascent-dawn.md#countdown-and-separation-retest) recovered the missing frames. Some Vite chunks exceed 500 kB. Cold startup and continuous performance need independent low-end hardware.
 
 Web-16b is an earlier verified browser checkpoint. Its first mixed-backend film-mix radio test timed out on the High export button. The isolated run passed without threshold changes and produced byte-identical WAVs. A complete two-backend rerun also passed with no other renders. The 99.129 GB footprint leaves limited room for new captures. [Detailed results](documentation/cobalt.md#web-16b-cobalt).

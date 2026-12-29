@@ -85,6 +85,6 @@ try{
   assert.ok(Number(info.format.duration)>=32)
   assert.deepEqual(errors,[])
   await writeFile(out+'/take.json',JSON.stringify({shots,info,name},null,2))
-  checkTake(result)
+  checkTake(result,onboard)
   console.log(name,info.format.duration,'seconds of manual flight and staging')
 }finally{await browser.close()}

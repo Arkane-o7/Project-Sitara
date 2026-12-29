@@ -23,7 +23,7 @@ import {Pilot, type Command, type PhaseCard} from './pilot'
 import {phases} from './starter'
 import {Checkpoints,checkpointName,rangeTime} from './checkpoints'
 import {sound} from './sound'
-import {isCabin as inside} from './cabin-lens'
+import {isCabin as inside,portrait} from './cabin-lens'
 import {openWorld} from './world'
 import {type CameraName,serviceView,flightView,carrier,signal,nextFlight,recoveryShot} from './cameras'
 import {instruments,separation,label,task,time} from './telemetry'
@@ -96,7 +96,13 @@ async function start(){
   const checkpoints=new Checkpoints(pilot.state.model,notice)
   const choosingCheckpoint=()=>drawer.open&&drawer.dataset.panel==='checkpoints'
   type Choice=CameraName|'cinematic'
-  const cameraNames=Array.from(camera.options,x=>x.value).filter(n=>n!=='cinematic'&&n!=='engineer') as CameraName[]
+  const crewAngles=Array.from(camera.querySelectorAll<HTMLOptionElement>('#crewAngles option'))
+  const cameraNames=Array.from(camera.options,x=>x.value).filter(n=>n!=='cinematic'&&n!=='engineer'&&!portrait(n)) as CameraName[]
+  function nextCrewAngle(){
+    const index=crewAngles.findIndex(o=>o.value===world.cameras.mode)
+    const next=crewAngles[(index+1)%crewAngles.length]
+    if(!next.disabled)setCamera(next.value as CameraName)
+  }
   let directed=false,cleanStart=false
   const driver=pilot.native?'Native core · Development':'WebAssembly'
   let composing=false
@@ -317,12 +323,13 @@ async function start(){
       const secured=!!(a.restraints&(1<<(f.crew-1)))
       hidden($('#lookHatch'),world.cameras.mode!=='seat'||f.phase!=='pad'||!a.manual)
       text('#lookHatch',keyHint(world.cameras.lookBack?'Instruments · T':'Face hatch · T'))
-      text('#station','Seat 0'+f.crew+' · Reconstruction')
-      const shroud=world.cameras.mode!=='seat'&&!!(f.attached&64)
+      const angle=portrait(world.cameras.mode)
+      text('#station',(angle?camera.selectedOptions[0]?.text:'Seat 0'+f.crew)+' · Reconstruction')
+      const shroud=!angle&&world.cameras.mode!=='seat'&&!!(f.attached&64)
       text('#viewNote',keyProfile().letters?
-        keyHint(shroud?'Shroud in place until separation. X returns to instruments.':
+        keyHint(angle?'Shift+X to change angle · X for instruments':shroud?'Shroud in place until separation. X returns to instruments.':
           'Z for windows · X for seat or exterior'):
-        shroud?'Shroud in place until separation.':'Choose a window or exterior with Camera.')
+        shroud?'Shroud in place until separation.':'Choose a view with Camera.')
       text('#restraint',keyHint(secured?'Release · B':'Secure · B'))
       text('#toggleHatch',keyHint(a.sealed?'Open · O':'Close · O'))
       $<HTMLButtonElement>('#changeSeat').disabled=f.paused
@@ -554,6 +561,7 @@ async function start(){
         text('#loading','Preparing launch lights…')
         await new Promise(requestAnimationFrame)
       }
+      if(fly||card||record)world.prepareCabin(pilot.state)
       // Initialise the first command before the controls become visible.
       beginning=false
       setCamera(fly||record&&(pilot.state.authority||pilot.state.insertion?.manual)?'chase':cinema?'cinematic':pilot.state.field?'walk':card||pilot.state.yard?.live?'chase':pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && pilot.state.phase==='pad' && (arm||options.has('walk')||!!record&&pilot.state.role===1&&foot.away())?'walk':'director')
@@ -746,7 +754,7 @@ async function start(){
       explain('Use I for live inspection. Select a stage or press A/D, then 1–5 to change view. W/S moves the plane, X/Y/Z snaps, F flips it and Shift + arrows tilts it. Press Q to choose a layer, G to filter it and I to return. The mission clock keeps its current setting.')
       explain('J looks across the launch table. G cycles three virtual views of the crew bridge, cryogenic arm and ground leads until T+60. The arm sequence, release times and lower cable returns are illustrative. Crew and service arms must both clear before ignition.')
       explain('Choose Cinematic or press P while flying to follow arm movement, the distant ignition and the booster release automatically. C, dragging the scene, or choosing another camera takes manual control. Continuous keeps one shot through the flight.')
-      explain('M mutes the sound. F7 opens the mix and captions. Space pauses the world. H holds or releases the count. C changes cameras. Y cycles the virtual flight mounts. Look down from the cryogenic stage, or ride either booster. These lenses stay fixed to the hardware. Use C to follow the crew again. Drag or use the arrow keys to orbit. Use + or − to zoom, Home to reset, 4 for the map, L for the log, F8 to review the flight and U to hide or show the display. Escape opens the menu.')
+      explain('M mutes the sound. F7 opens the mix and captions. Space pauses the world. H holds or releases the count. C changes cameras. Y cycles the virtual flight mounts. Look down from the cryogenic stage, or ride either booster. Once aboard, Shift+X cycles through the crew cameras. X returns to the instruments. Drag or use the arrow keys to orbit. Use + or − to zoom, Home to reset, 4 for the map, L for the log, F8 to review the flight and U to hide or show the display. Escape opens the menu.')
       explain('On the map use D for an airborne part and G to cycle the ground track and inertial path. Pinch to zoom. Drag the time slider or use W/S to preview a coast without future thrust or staging. Home follows the vehicle again. Station times use the geometric horizon alone.')
     }else{
       paragraph('Letter shortcuts are off. Tab through the controls and press Enter to choose. Switch them on in Keyboard settings for a guide to each shortcut.')
@@ -1289,6 +1297,7 @@ async function start(){
     else if(key==='o'){foot.stop();act('hatch')}
     else if(key==='b'&&pilot.state.boarded)act('belt')
     else if(key==='q'&&pilot.state.boarded&&!pilot.state.paused)pickSeat()
+    else if(key==='x'&&pilot.state.boarded&&e.shiftKey)nextCrewAngle()
     else if(key==='x'&&pilot.state.boarded)setCamera(world.cameras.mode==='seat'?'director':'seat')
     else if(key==='z'&&pilot.state.boarded)setCamera(world.cameras.mode==='right'?'left':world.cameras.mode==='left'?'seat':'right')
     else if(key==='h'&&pilot.state.hold&&pilot.state.range.manual)notice('Only the flight director can release this hold.')

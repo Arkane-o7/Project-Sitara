@@ -105,6 +105,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
   const landscape=new T.Group()
   const pupil=new T.Vector3()
   let filmLights:ReturnType<typeof stageLighting>|undefined
+  let seatsReady=false
   function renderLocal(){
     if(!filmLights&&cameras.composition&&options.get('lightsets')!=='0')
       filmLights=stageLighting(near)
@@ -477,6 +478,22 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
       }finally{renderer.toneMappingExposure=1}
     }
   }
+  // Use the real launch snapshot, after boarding and before the first
+  // countdown presentation. The cockpit and the reverse angle see different
+  // geometry. Draw both in this task, then let the normal chase draw replace
+  // them before yielding. No audio, game clock or capture runs in this pass.
+  function prepareCabin(f:Snapshot){
+    if(seatsReady||!model||!f.boarded||!f.access.sealed||cameras.composition||cameras.review)return
+    if(options.get('lightsets')!=='0')filmLights??=stageLighting(near)
+    const previous=cameras.mode
+    try{
+      for(const mode of ['seat','cabin'] as const){
+        set(mode)
+        draw(f,false,0)
+      }
+      seatsReady=true
+    }finally{set(previous)}
+  }
   const eye=new T.Vector3(),axis=new T.Vector3()
   function sound(f:Snapshot,rate=f.rate,crewRadio=false,ground=landscape.position){
     if(!model || cameras.mode==='map'&&!crewRadio)return
@@ -519,7 +536,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     const part=model.m.parts.get(id)!
     return model.m.objects.get(id)!.localToWorld(local(part.sockets[key]).sub(local(part.pivot_enu))).toArray()
   }
-  return {renderer,backend,resize,outputSize,enter,draw,set,sound,microphone,cameras,position,connector,dayImage:earth.day.image as HTMLImageElement,
+  return {renderer,backend,resize,outputSize,enter,prepareCabin,draw,set,sound,microphone,cameras,position,connector,dayImage:earth.day.image as HTMLImageElement,
     transport:()=>model?.transport.report(),headlights:()=>model?.transport.lamps(),
     fitting:()=>model?.fitting.report(camera),rescue:()=>model?.rescue.report(),lightAtSea:()=>model?.rescue.search.report(),hall:()=>model?.effects.bay.report(),
     wet:(n:number|null)=>model?.apron.set(n),

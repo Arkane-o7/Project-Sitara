@@ -2,6 +2,14 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 · M1–M4 · Live crew cameras and the first cockpit cut
+
+Worked in `.local/mission-light` at bd0af5c. Checked quiet hours, forecast storage from the parent with Movies/Sitara, refreshed the native pilot and WASM builds from this tree and ran `python3 tools/web_inputs.py`. The earlier pilot disagreed at starts. Use `npm --prefix web run dev -- --port 4350` with the matching builds. The evidence below is local under `artifacts/cut`.
+
+- Before changing the renderer, `cd web && BASE=http://127.0.0.1:4350 SEAT=1 ONLY=gl node --experimental-strip-types test/record-ascent.mjs` exposed a 2.216 s video hole on X after manual booster separation. High reached 133 ms. See `before-{low,high}-record-ascent`. The new camera test failed on missing cabin access.
+- Reused the director mounts and isolated lighting configurations, drawing both sides of the cabin before the first live frame. Camera selector, Shift+X, F2 and X are linked to the same flight. Typecheck and `test/flight-crew-cuts.mjs` passed on both engines. T+138.4 chase, seat and reverse were JPEG byte matches with the baseline. First seat command to draw submission went from 191/94 ms to 14/14 ms on Low/High in the first controlled pass. See `{before,initial,warm,first}-flight-crew-cuts` and logs.
+- Cold first chase took 16.1/28.2 s on this Mac. A warmed repeat took 1.68/1.13 s versus 1.24/0.74 s before. `test/flight-start.mjs` included a synthetic 1.25 s stall and gave 5.014 playable seconds. The 39.031 s Low F3 repeat in `first-low-record-ascent` delivered 1,171 frames, maximum gap 52 ms overall and 35 ms in the cockpit cut, with monotonic audio and full decode. Native UE, mobile crops, revised surface work and the High recording still need separate evidence.
+
 ## 2026-12-29 · M1, M2 and M4 · Manual service burn
 
 Q06, Q13–15, Q19, Q21, Q24, Q30 and Q40. **feat(flight): let the pilot time orbital insertion**. [Play](http://127.0.0.1:4185/flight.html) from the crew Vite preview. In Transfer press V, open the map with 4 and use Enter for ignition and cutoff. Try missing the band and rewinding the burn. [Instructions](documentation/piloting.md#time-the-service-burn) and [commands, evidence and limits](documentation/piloting.md#service-burn-checks).

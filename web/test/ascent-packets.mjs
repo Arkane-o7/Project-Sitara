@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import {checkQuiet} from './motion-capture.mjs'
 import {pathToFileURL} from 'node:url'
 
-export function checkTake(path){
+export function checkTake(path,cabin=false){
   checkQuiet()
   const run=(bin,flags)=>execFileSync(bin,['-v','error',...flags],{maxBuffer:4*1024*1024})
   const packets=JSON.parse(run('ffprobe',['-show_packets','-show_entries','packet=codec_type,pts_time','-of','json',path])).packets
@@ -21,6 +21,13 @@ export function checkTake(path){
     assert.ok(gaps.every(delta=>delta>0),'Nonmonotonic '+type+' timestamps')
     assert.ok(largest<=(type==='video'?.30:.15),'Interrupted '+type+' stream at '+summary.at)
     if(type==='video'){
+      if(cabin){
+        // F3 begins at +107, X at +138.4. Cover the cut and the first
+        // seated seconds, including gaps which straddle either edge.
+        const cut=gaps.filter((_,i)=>t[i+1]>=31&&t[i]<35)
+        console.log('cabin gap',Math.max(...cut))
+        assert.ok(cut.length&&Math.max(...cut)<.1,'Cockpit cut lost 100 ms or more of video')
+      }
       for(let k=28;k<31;k+=.5){
         assert.ok(t.filter(v=>v>=k&&v<k+.5).length>=5,'Fewer than 5 frames in half a second during staging at '+k)
       }
