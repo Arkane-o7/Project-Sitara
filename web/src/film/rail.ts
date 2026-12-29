@@ -104,7 +104,7 @@ export function rail(jump:(tick:number)=>void,edit:()=>Edit){
   }
   function load(recording:Replay){
     project=recording.project
-    reference=Number(recording.events.find(e=>e.kind==='ignition')?.tick??0)
+    reference=Number(recording.events.find(e=>e.kind==='ignition'||e.kind==='escape-ignition')?.tick??0)
     zoom=project.source.end>72000
     scale.setAttribute('aria-pressed',String(zoom))
     scale.textContent=zoom?'Full flight':'Zoom in'
@@ -114,7 +114,7 @@ export function rail(jump:(tick:number)=>void,edit:()=>Edit){
       if(!Number(event.tick))continue
       events.add(new Option(label(event)+' · '+stamp(+event.tick),event.tick))
       if(scenes.some(scene=>scene[2]===event.kind)||
-        ['core-start','escape-release','core-release','upper-start','cutoff','separation'].includes(event.kind))
+        ['core-start','escape-release','core-release','upper-start','cutoff','separation','hold','escape-ignition','early-cutoff','land-impact'].includes(event.kind))
         markers.push({name:label(event),tick:+event.tick})
     }
     events.add(new Option('End of recording',String(project.source.end)))

@@ -40,6 +40,7 @@ export function picker({current,stamp,pause,ready,jump,open,report}:Options){
     if(!ready()){report(Error('Wait for the frame to settle.'));return}
     const {project,events}=current()
     const list=$('#filmSceneList'),shelf=$('#filmDrafts')
+    $('#filmBranchInfo').textContent='Branch '+project.source.branch+' · '+stamp(project.tick)
     list.replaceChildren()
     shelf.replaceChildren()
     const absent:Scene[]=[],crew:Scene[]=[]
@@ -53,6 +54,16 @@ export function picker({current,stamp,pause,ready,jump,open,report}:Options){
       if(tick===undefined){(fromDeparture(scene)?crew:absent).push(scene);continue}
       const item=row(here,name,stamp(tick),()=>jump(tick))
       item.dataset.scene=id
+      if(tick===project.tick)item.setAttribute('aria-current','true')
+    }
+    for(const [kind,name] of [
+      ['hold','Count on hold'],['escape-ignition','Escape ignition'],['early-cutoff','Early cutoff'],
+      ['land-impact','Ground contact']
+    ]){
+      const tick=eventTick(events,kind)
+      if(tick===undefined)continue
+      const item=row(here,name,stamp(tick),()=>jump(tick))
+      item.dataset.scene=kind
       if(tick===project.tick)item.setAttribute('aria-current','true')
     }
     if(here.childElementCount){
@@ -97,7 +108,7 @@ export function picker({current,stamp,pause,ready,jump,open,report}:Options){
     cancel.disabled=false
     cancel.onclick=()=>{cancelled=true;cancel.disabled=true;cancel.textContent='Cancelling…'}
     build.oncancel=e=>{e.preventDefault();cancel.click()}
-    $('#filmBuildTitle').textContent='scene' in take?
+    $('#filmBuildTitle').textContent='fork' in take?'Simulating branch '+take.fork.branch:'scene' in take?
       (fromDeparture(take.scene)?'Crew departure · ':'Full rehearsal · ')+take.scene[1]:'Restoring the flight'
     meter.max=1
     meter.value=0

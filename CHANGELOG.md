@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Direct four independent flight variants, return to the parent and optionally add a chase cut after ground framing. [Review](documentation/director.md#flight-variants).
+
 - Web-15 Departure combines suit-room sound, the crew journey, Horizon illumination and movie export. Added a six-second shot recipe. [Review](documentation/director.md#web-15-departure).
 
 - Included the escape lamp fix in the crew build and put the six-second departure recipe in the offline guide. [Review](documentation/director.md#escape-branch-integration).

@@ -22,6 +22,7 @@ export type Cut={tick:number; camera:number}
 export type Flight=Pick<Snapshot,'scenario'|'revision'|'model'|'seed'|'run'|'branch'>&{record:string; end:number}
 export type Project={
   schema:1; id:string; name:string; saved:number; source:Flight; tick:number
+  origin?:{id:string;tick:number;branch:number}
   preview?:number|null; cameras:CameraTrack[]; cuts:Cut[]; speeds:{tick:number;rate:number}[]
   frame:{width:number;height:number;fps:[number,number];sensor:number}
   output?:{start:number;end:number}
@@ -105,6 +106,8 @@ export function decodeProject(text:string):Project{
     keys.every((k,i)=>k&&tick(k.tick)&&(!i||k.tick>keys[i-1].tick))
   const id=(x:number)=>Number.isInteger(x)&&numeric(x,1,100000)
   if(!named(p.id)||!/^[\w-]+$/.test(p.id)||!named(p.name)||!Number.isSafeInteger(p.saved)||!tick(p.tick)||
+    p.origin!==undefined&&(!p.origin||!named(p.origin.id)||!/^[\w-]+$/.test(p.origin.id)||p.origin.id===p.id||
+      !tick(p.origin.tick)||!Number.isInteger(p.origin.branch)||!numeric(p.origin.branch,1,4294967295)||p.origin.branch===s.branch)||
     !Array.isArray(p.cameras)||!p.cameras.length||p.cameras.length>32||
     !p.cameras.every(c=>id(c.id)&&named(c.name)&&validLens(c.pose)&&ordered(c.keys)&&c.keys.every(k=>validLens(k)&&Object.hasOwn(curves,k.curve)))||
     p.preview!=null&&!p.cameras.some(c=>c.id===p.preview)||
@@ -141,4 +144,34 @@ export function library(storage:Storage=localStorage){
     }
   }
   return {projects:projects.sort((a,b)=>b.saved-a.saved),unreadable}
+}
+
+// A fork may need a baseline as well as a new film. Never overwrite an
+// existing ID, including an edit saved in another tab. If the second write
+// hits the quota, roll back only the exact new value written in this call.
+export function saveNewFilms(films:Project[],storage:Storage=localStorage){
+  const ids=new Set<string>()
+  const stamp=Date.now()
+  const copies=films.map(p=>{
+    const key=prefix+p.id
+    if(ids.has(key)||p.saved||storage.getItem(key)!==null)
+      throw Error('This film already exists. Keep the original and try a new branch.')
+    ids.add(key)
+    const value=JSON.stringify({...p,saved:stamp})
+    decodeProject(value)
+    return {key,value}
+  })
+  const created:typeof copies=[]
+  try{
+    for(const item of copies){
+      if(storage.getItem(item.key)!==null)throw Error('Another edit was saved here.')
+      storage.setItem(item.key,item.value)
+      created.push(item)
+    }
+  }catch(e){
+    for(const {key,value} of created.reverse())
+      if(storage.getItem(key)===value)storage.removeItem(key)
+    throw e
+  }
+  for(const p of films)p.saved=stamp
 }

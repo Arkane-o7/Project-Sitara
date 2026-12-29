@@ -266,3 +266,30 @@ The annotated source tag `playable-m6-web-15-departure` peels to `ab672964a274b4
 - Unpacked to a new film120 folder. Running serve_web.py --verify-only checked 60 site files. On port 4333 ran film-movie.mjs, check_film_movie.py and film-watch.mjs as above with ONLY=gpu in film121–123. All 452 frames at 24 fps played with no reported drops. Worst decoded frame error was below 3.21 RGB levels. PCM comparisons across the three pairs of High and Low exports matched on all 18 WAVs. Measured Opus lag was within two samples. Reviewed the 12 cut-adjacent player pictures in film123-cuts.jpg.
 - Ran film-crew.mjs and film-scenes.mjs on 4333 under both backends with native comparisons in film124–125. Preparation, the van and walking route, reload, scene switching, failed imports and the full rehearsal through crew recovery passed. These are local Mac checks in headless Chromium 159.0.8154.113. No physical touch device, low-end PC or Windows result is inferred.
 - The project count reached 98.900 GB including Unreal and the movie folder. Physical free space was 40.69 GB. Check projected peak before another movie. Prior proof directories are immutable.
+
+## Flight variants
+
+On the [development build](http://127.0.0.1:4185/flight.html?film=launch), use **Scenes → Flight variants**. Start at ignition or seek to tick 1350, then choose **Nominal burn**. Use **Scenes → Flight variants → Open parent film** before choosing **Early cutoff**. Keep T+550 s for the comparison. Open **Projects** to switch after closing the browser. Use **Download film file** for each take you want to transfer. Each file includes its own recording. A parent shortcut needs that parent saved under its original local ID.
+
+| Choice | New physical commands | Default rehearsal result |
+| --- | --- | --- |
+| Nominal burn | Branch from the displayed ascent state and continue the simulation | Upper cutoff at 17509, module release at 17569, stop review at 19400 |
+| Early cutoff | Arm the instructor cutoff for a future whole second from T+310 to T+800 | T+550 ends at tick 12200. The resulting orbit intersects Earth. The simulator stops at the prediction, before any collision. |
+| Delay ignition | Branch at recorded umbilical clearance, hold for 1 to 120 s and release | 20 s moves ignition from tick 1200 to 1600 and booster release from 3920 to 4320 |
+| Pad escape | Return to clearance and issue the real crew escape command | Firing at tick 1060 under this rehearsal's wind leads to the land-impact failure at 4801. The separate wind exercise available in live flight can reach sea recovery. |
+
+These are fictional training choices. The command log and simulator determine each outcome. Ascent variants run at most through T+910 s. The escape review covers up to five minutes. Imported recordings can reach other interlocks. The original, including a saved version predating any draft, remains intact. A fork snapshots unkeyed framing in its own baseline when needed. The editor uses a fresh worker, checks the model, seed and run and verifies the requested event before saving. Both new local records roll back together on a handled quota error. Closing the browser mid-write, concurrent device failures and links across independent profiles remain limitations.
+
+The hold moves subsequent camera, speed, output and cut times. Shots are clipped to the new recording, with a sampled end lens when a future key is lost. A shortened ease can therefore differ in timing. Escape cuts to a separate chase track. For a ground tracking shot the optional chase cut waits until at least T+12 s and two seconds after the last authored key or cut on that camera. Disable it to keep the exact camera plan. The editor never creates a flight event to justify a cut.
+
+### Branch evidence on 29 December
+
+The first data test failed without the new module (film126-before). The first working run (film128) followed the launch from the ground past the horizon. film129-before caught that mount and film130-end-compare.jpg shows the correction. The escape clock now uses the recorded escape ignition. In film132-review.jpg Low is above High. The flight records matched across backends, including their full SHA-256 checksums. Every selected state and its event history matched a separate native pilot. Tests revisited both sides of staging, reopened all films after reload, imported a portable escape film and verified the original save. A second test injected a quota error on the second write, retained the live draft, retried T+620 s on touch and restored its parent. Widths of 320, 390, 720 and 1024 CSS pixels passed overflow and clipping checks. These were browser emulations.
+
+Run from web with the matching native pilot, fresh ART names and a running development server. TypeScript, both playback backends, data and flow logs are in the crew worktree's artifacts/verify/film132*.
+
+```sh
+node --experimental-strip-types test/film-variant-data.mjs
+BASE=http://127.0.0.1:4185 ART=../artifacts/variant-review node --experimental-strip-types test/film-variants.mjs
+BASE=http://127.0.0.1:4185 ART=../artifacts/variant-flow node --experimental-strip-types test/film-variant-flow.mjs
+```

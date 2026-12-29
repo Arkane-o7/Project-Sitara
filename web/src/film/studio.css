@@ -289,3 +289,30 @@
  #filmEditor .film-scenes{grid-template-columns:repeat(2,minmax(0,1fr))}
  #filmEditor .film-scenes button{padding:8px}
 }
+
+/* Keep a choice and its physical input on one row at desk width. */
+#filmEditor #filmVariantPanel{width:min(604px,96vw);overscroll-behavior:contain}
+#filmEditor .film-variants{flex-wrap:wrap;color:var(--soft);font-size:13px}
+#filmEditor #filmVariants{color:var(--tint);background:#223c43}
+#filmEditor #filmVariantPanel :is(button,input){min-height:44px;font-size:14px}
+#filmVariantPanel .film-row{justify-content:space-between}
+#filmVariantPanel p{font-size:14px;line-height:1.5;color:var(--soft);margin:8px 0 14px}
+#filmVariantPanel section{border-top:1px solid #324552;padding:16px 0}
+#filmEditor #filmVariantPanel h3{color:var(--tint);font-size:15px}
+#filmEditor .film-variant-grid{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:14px}
+#filmEditor .film-variant-grid div{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+#filmEditor .film-variant-grid input{width:74px;padding:0 6px;font-variant-numeric:tabular-nums}
+#filmEditor .film-variant-grid button{justify-content:center;white-space:normal;background:#23414a;min-width:125px}
+#filmEditor .film-variant-grid button:hover:not(:disabled){background:#305660}
+#filmEditor .film-variant-grid label{font-size:13px;line-height:1.3}
+#filmVariantPanel #filmVariantError{color:#ffc27b}
+#filmVariantPanel #filmVariantError:empty{display:none}
+@media(max-width:600px){
+ #filmEditor .film-variant-grid{grid-template-columns:1fr;gap:8px}
+ #filmEditor .film-variant-grid div{display:grid;grid-template-columns:1fr 74px minmax(90px,1fr)}
+ #filmEditor .film-variant-grid div button{min-width:0}
+ #filmEditor #filmVariantPanel .film-variant-grid input{font-size:16px}
+}
+#filmEditor #filmVariantParent[hidden]{display:none}
+#filmEditor #filmContinue:not([hidden]){display:flex;align-items:center;gap:10px;line-height:1.3;color:#d5e5ed;font-size:14px}
+#filmEditor #filmVariantPanel #filmFollow{width:19px;min-height:19px;height:19px;accent-color:var(--tint);flex-shrink:0}

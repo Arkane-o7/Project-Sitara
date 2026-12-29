@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Save and revisit separate scenario outcomes
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Added physical branches in Scenes and independent local saves. At 4185 ran TypeScript, film-variant-data.mjs, film-variants.mjs and film-variant-flow.mjs (film132). Verified four recordings, repeated native checks at separation, parent recovery, file import, a failed storage write and retry on emulated touch. Fixed the ground view losing its subject and the escape time origin. Reviewed film130-end-compare.jpg and film132-review.jpg. Inspection at a past tick and more fault families remain open. [Verification](documentation/director.md#flight-variants).
+
 ## 2026-12-29 · M4 and M6 · Verify Web-15 Departure
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Rebuilt main and checked 41 files. Ran tools/package_web.py Sitara-Web-15-Departure from ab67296 and verified the 60-file extraction on 4333. Compared all 18 WAV files across backends. The three packaged movies played without reported drops. Both backends passed scene, crew and native comparisons (film119–125). Tagged the source and verified the peeled remote commit. Separate working files for physical variants remain outside this package. [Verification](documentation/director.md#web-15-departure).
