@@ -43,8 +43,9 @@ export async function renderFrames(job:Job,stage:Stage,folder:FileSystemDirector
       const {shown,source,blend}=await sample(tick)
       // A survey slot can have a different physical eye after a cut.
       // The camera ID alone cannot identify the shot in the movie.
-      const shot=segment(project.cuts,tick)
-      const picture:Picture={index,pts,tick,camera:track.id,shot,source,blend}
+      const clip=clock.span(pts[0]/pts[1]).index
+      const shot=clip*project.cuts.length+segment(project.cuts,tick)
+      const picture:Picture={index,pts,tick,camera:track.id,shot,source,blend,...(job.reel?{clip}:{})}
       let exposure=expose(index)
       if(exposure){
         const stop=await sample.holdAt(tick,exposure.ticks.at(-1)!)
@@ -80,7 +81,7 @@ export async function renderFrames(job:Job,stage:Stage,folder:FileSystemDirector
     if(stopped())return
     report(clock.count,verified,'Finishing ZIP')
     const {record,...source}=project.source
-    const manifest={format:1,source,start,end,frame,quality,backend,count:clock.count,
+    const manifest={format:1,source,start,end,clips:job.reel?clock.spans:undefined,frame,quality,backend,count:clock.count,
       seconds:clock.seconds,duration:clock.duration,events:clock.ledger(stage.events),cuts:project.cuts,speeds:project.speeds}
     const {bytes,pictures}=await zip.finish(project,manifest)
     const result=await (await folder.getFileHandle('frames.zip')).getFile()

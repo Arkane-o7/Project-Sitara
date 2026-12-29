@@ -128,6 +128,7 @@ export function screen(canvas:HTMLCanvasElement){
       </div>
       </section>
       <section id="filmEditPanel" hidden aria-label="Edit cuts and speed">
+        <div class="film-row film-reel-link"><button id="filmReel" aria-haspopup="dialog">Build a reel</button><span id="filmReelCount"></span></div>
         <div class="film-row"><h3>Camera cuts</h3><span id="filmCutCount"></span></div>
         <div id="filmCutList" class="film-list"></div>
         <div class="film-row film-shift">
@@ -168,6 +169,40 @@ export function screen(canvas:HTMLCanvasElement){
       <input id="filmScrub" type="range" min="0" step="1" aria-label="Scrub flight">
     </div>
   </div>
+  <dialog id="filmReelPanel" aria-labelledby="filmReelTitle">
+    <div class="film-row"><h2 id="filmReelTitle">Build a reel</h2><button id="filmReelClose" aria-label="Close reel">${icon('close')}</button></div>
+    <div class="reel-body">
+      <section aria-label="Reel order">
+        <div class="film-row"><h3>Running order</h3><span id="filmReelLength"></span></div>
+        <div id="filmReelList"></div>
+        <div class="reel-tools">
+          <button id="filmEarlier">Earlier</button><button id="filmLater">Later</button>
+          <button id="filmReelRemove">Remove</button>
+        </div>
+        <button id="filmHighlights">Add highlights</button>
+      </section>
+      <section aria-label="Clip details">
+        <label>Start with<select id="filmClipSource"></select></label>
+        <label>Clip name<input id="filmClipName" maxlength="64"></label>
+        <div class="reel-range">
+          <label>In tick<input id="filmClipIn" type="number" step="1" min="0" required></label>
+          <label>Out · exclusive<input id="filmClipOut" type="number" step="1" min="1" required></label>
+        </div>
+        <p id="filmClipReadout"></p>
+        <div class="reel-tools">
+          <button id="filmClipAdd">Add clip</button><button id="filmClipUpdate">Update</button>
+          <button id="filmClipCue">Cue</button>
+        </div>
+        <p>Clips follow your camera cuts and film speed. Return here to trim or repeat a moment.</p>
+      </section>
+    </div>
+    <p id="filmReelNote" role="status"></p>
+    <div class="film-row reel-end">
+      <button id="filmReelUndo">Undo</button>
+      <button id="filmReelExport" aria-haspopup="dialog">Export reel</button>
+      <button id="filmReelPlay" class="film-gold">${icon('play')}Play reel</button>
+    </div>
+  </dialog>
   <dialog id="filmExportPanel" aria-labelledby="filmOutputTitle">
     <div class="film-row"><h2 id="filmOutputTitle">Export film</h2><button id="filmExportClose" aria-label="Close export">${icon('close')}</button></div>
     <div id="filmOutputBody" role="region" aria-label="Export settings">
@@ -178,6 +213,10 @@ export function screen(canvas:HTMLCanvasElement){
         <option value="movie">WebM movie + PNGs + WAVs</option>
         <option value="audio">WAV mix + separate tracks</option>
       </select></label>
+      <div class="film-full" id="filmExportRange">
+        <label class="film-resume"><input id="filmUseReel" type="checkbox"><span id="filmReelSize"></span></label>
+        <button id="filmExportReel" aria-haspopup="dialog">Build a reel from multiple clips</button>
+      </div>
       <label>In tick<input id="filmIn" type="number" min="0" step="1" required></label>
       <label>Out tick · exclusive<input id="filmOut" type="number" min="1" step="1" required></label>
       <label>Frame size<select id="filmResolution"></select></label>

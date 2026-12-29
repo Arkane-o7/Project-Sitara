@@ -48,6 +48,7 @@ export class Edit {
     if(!prior)return false
     dest.push(this.snapshot())
     delete this.project.output
+    delete this.project.reel
     Object.assign(this.project,prior.edit)
     this.lens=prior.lens
     this.preview=prior.preview

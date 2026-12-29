@@ -42,7 +42,74 @@ def decode_audio(file, mix, samples):
     return peaks, similarity
 
 
-def check(folder, tier, splashdown=False, departure=False, shutter=0, yard=False):
+# Editor fixture, in source ticks. Do not derive expected cuts or audio
+# offsets from the exporter's composited timestamps.
+REEL = [(114935, 114965), (620630, 620653), (626786, 626828), (114935, 114965)]
+
+
+def check_reel_sound(sound, archive):
+    assert sound["listener"] == "camera" and sound["samples"] == 300000
+    offset = 0
+    for i, (start, end) in enumerate(REEL):
+        changes = [e for e in sound["changes"] if e["clip"] == i]
+        assert changes[0]["tick"] == start
+        for change in changes:
+            assert start <= change["tick"] < end
+            assert change["sample"] == (offset + change["tick"] - start)*2400
+        offset += end-start
+    assert offset == 125
+    for track in sound["tracks"]:
+        name = track["name"]
+        raw = archive.read(name+".wav")[44:]
+        pcm = np.frombuffer(raw, dtype="<i2").reshape(-1, 2)
+        a, b, c, repeat = np.split(pcm, np.array([30, 53, 95])*2400)
+        assert np.array_equal(a, repeat), name
+        for piece in (a, b, c, repeat):
+            assert not piece[[0, -1]].any(), name
+        if name == "engines":
+            assert not a.any() and not b.any() and c.any()
+        if name == "breathing":
+            assert not a.any() and b.any() and not c.any()
+        if name == "mix":
+            assert all(x.any() for x in (a, b, c))
+
+
+def check_reel_pictures(m, z, sound):
+    assert m["clips"] == sound["clips"] and len(m["clips"]) == len(REEL)
+    project = json.loads(z.read("project.sitara-film"))
+    assert project["output"]["reel"] is True
+    assert [(c["start"], c["end"]) for c in project["reel"]] == REEL
+    assert m["frame"]["fps"] == [24, 1] and m["count"] == 150
+    assert all(s["rate"] == 1 for s in m["speeds"])
+    assert len(m["events"]) == len(set((e["index"], e["clip"]) for e in m["events"]))
+    offset = 0
+    for i, (start, end) in enumerate(REEL):
+        clip = m["clips"][i]
+        assert (clip["index"], clip["start"], clip["end"]) == (i, start, end)
+        assert abs(clip["offset"] - offset/20) < 1e-8
+        assert abs(clip["stop"] - (offset+end-start)/20) < 1e-8
+        first, last = math.ceil(offset*24/20), math.ceil((offset+end-start)*24/20)
+        for j in range(first, last):
+            frame = m["frames"][j]
+            target = start + j*20/24 - offset
+            assert frame["clip"] == i and abs(frame["tick"] - target) < 1e-7
+            cut = max(k for k, c in enumerate(m["cuts"]) if c["tick"] <= target)
+            assert frame["shot"] == i*len(m["cuts"])+cut
+            assert frame["camera"] == m["cuts"][cut]["camera"]
+        for event in (e for e in m["events"] if e["clip"] == i):
+            tick = int(event["tick"])
+            assert start <= tick < end and event["sample"] == (offset + tick - start)*2400
+        offset += end-start
+    stops = [e for e in m["events"] if e["kind"] == "turnback-stop"]
+    assert [e["clip"] for e in stops] == [0, 3]
+    assert stops[0]["index"] == stops[1]["index"]
+    assert [e["sample"] for e in stops] == [36000, 264000]
+    assert [e["sample"] for e in m["events"] if e["kind"] == "ignition"] == [141600]
+    for i in range(36):
+        assert z.read(f"frames/{i:06}.png") == z.read(f"frames/{114+i:06}.png"), i
+
+
+def check(folder, tier, splashdown=False, departure=False, shutter=0, yard=False, reel=False):
     file = folder / (tier+".webm")
     info = probe(file, "-show_streams", "-show_format")
     streams = {s["codec_type"]: s for s in info["streams"]}
@@ -56,7 +123,7 @@ def check(folder, tier, splashdown=False, departure=False, shutter=0, yard=False
         assert z.testzip() is None
         sound = json.loads(z.read("manifest.json"))
         assert sound["frame"].get("shutter", 0) == shutter
-        if shutter:
+        if shutter or reel:
             assert sorted(t["name"] for t in sound["tracks"]) == [
                 "ambience", "breathing", "engines", "mix", "radio", "structure", "vent"]
             for track in sound["tracks"]:
@@ -65,6 +132,8 @@ def check(folder, tier, splashdown=False, departure=False, shutter=0, yard=False
                 assert z.getinfo(name).file_size == 44+4*sound["samples"]
         mix = z.read("mix.wav")
         peaks, similarity = decode_audio(file, mix, sound["samples"])
+        if reel:
+            check_reel_sound(sound, z)
         if yard:
             assert not departure and not splashdown and sound["listener"] == "camera"
             assert sound["samples"] == 288000
@@ -104,9 +173,14 @@ def check(folder, tier, splashdown=False, departure=False, shutter=0, yard=False
         m = json.loads(z.read("manifest.json"))
         for k in ("source", "events", "speeds", "frame", "start", "end", "cuts"):
             assert m[k] == sound[k], k
-        assert len(m["events"]) == len(set(e["index"] for e in m["events"]))
+        if reel:
+            check_reel_pictures(m, z, sound)
+        else:
+            assert len(m["events"]) == len(set(e["index"] for e in m["events"]))
         event, tick = (("turnback-stop", 114950) if yard else ("crew-van", 2200) if departure else
                        ("splashdown", 5106282) if splashdown else ("ignition", 1200))
+        if reel:
+            event, tick = "ignition", 626792
         assert sum(e["kind"] == event for e in m["events"]) == 1
         assert m["start"] <= tick <= m["end"]
         n, d = m["frame"]["fps"]
@@ -116,6 +190,9 @@ def check(folder, tier, splashdown=False, departure=False, shutter=0, yard=False
         w, h = video["width"], video["height"]
         assert (w, h) == (m["frame"]["width"], m["frame"]["height"])
         indices = [i for i, f in enumerate(m["frames"]) if i and f["camera"] != m["frames"][i-1]["camera"]]
+        if reel:
+            indices = [i for i, f in enumerate(m["frames"]) if i and f["shot"] != m["frames"][i-1]["shot"]]
+            assert all(i in indices for i in [18, 36, 64, 114, 132])
         if yard:
             assert indices == [], "the junction cut deliberately reuses the same camera"
             indices = [i for i, f in enumerate(m["frames"]) if i and f["shot"] != m["frames"][i-1]["shot"]]
@@ -128,8 +205,11 @@ def check(folder, tier, splashdown=False, departure=False, shutter=0, yard=False
             limits = {m["end"]} | {c["tick"] for c in m["cuts"]} | {int(e["tick"]) for e in m["events"]}
             for meta in m["frames"]:
                 start = meta["tick"]
-                assert abs(start-(m["start"]+20*meta["index"]*d/n)) < 1e-7
+                if not reel:
+                    assert abs(start-(m["start"]+20*meta["index"]*d/n)) < 1e-7
                 boundary = min(t for t in limits if t > start)
+                if reel:
+                    boundary = min(boundary, REEL[meta["clip"]][1])
                 held = meta["exposure"].get("holdAt", boundary)
                 exposure(meta, shutter, n/d, 1, min(held, boundary))
         if departure:
@@ -177,8 +257,9 @@ if __name__ == "__main__":
     parser.add_argument("tiers", nargs="*", default=["gl", "gpu"])
     parser.add_argument("--splashdown", action="store_true", help="check the night recovery camera cut")
     parser.add_argument("--departure", action="store_true", help="check cuts from the suit station to the van")
+    parser.add_argument("--reel", action="store_true", help="check discontinuous and repeated ground-to-flight clips")
     parser.add_argument("--yard", action="store_true", help="inspect a ground cut using the same camera twice")
     parser.add_argument("--shutter", type=int, default=0, choices=(0, 90, 180, 270, 360))
     args = parser.parse_args()
     for backend in args.tiers:
-        check(args.directory, backend, args.splashdown, args.departure, args.shutter, args.yard)
+        check(args.directory, backend, args.splashdown, args.departure, args.shutter, args.yard, args.reel)

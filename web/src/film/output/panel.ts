@@ -28,7 +28,9 @@ export function exportPanel(hooks:Hooks){
   const panel=$<HTMLDialogElement>('#filmExportPanel')
   const format=select('Format'),resolution=select('Resolution'),fps=select('Fps')
   const shutter=select('Shutter')
-  const start=input('In'),end=input('Out'),resume=input('Resume')
+  const start=input('In'),end=input('Out'),resume=input('Resume'),useReel=input('UseReel')
+  const reelLabel=useReel.closest('label')!,reelSize=$('#filmReelSize'),build=button('ExportReel')
+  build.onclick=()=>{panel.close();button('Reel').click()}
   const forecastLine=$('#filmForecast'),note=$('#filmProgressNote')
   const settings=$<HTMLFieldSetElement>('#filmOutputSettings')
   const progress=$<HTMLProgressElement>('#filmProgress')
@@ -70,9 +72,15 @@ export function exportPanel(hooks:Hooks){
     project.frame={...project.frame,width,height,fps:[n,d]}
     if(Number(shutter.value))project.frame.shutter=Number(shutter.value)
     else delete project.frame.shutter
-    project.output={start:start.valueAsNumber,end:end.valueAsNumber}
+    const reel=useReel.checked?project.reel:undefined
+    // Preserve the last single range when switching between the two exports.
+    const at=Math.min(project.tick,project.source.end-1)
+    const range=reel?project.output??{start:at,end:Math.min(at+40,project.source.end)}:
+      {start:start.valueAsNumber,end:end.valueAsNumber}
+    project.output={start:range.start,end:range.end,...(reel?{reel:true}:{})}
     project.preview=null
-    return {project,format:format.value as Job['format'],...project.output,backend:hooks.backend,quality:low?'Low':'High'}
+    const bounds=reel?{start:Math.min(...reel.map(c=>c.start)),end:Math.max(...reel.map(c=>c.end)),reel:true}:project.output
+    return {project,format:format.value as Job['format'],...bounds,backend:hooks.backend,quality:low?'Low':'High'}
   }
   function message(state:string,s:string){
     panel.dataset.state=state
@@ -91,6 +99,7 @@ export function exportPanel(hooks:Hooks){
     go.textContent=audio?'Render sound':film?'Render movie':'Render frames'
     cancel.textContent=audio?'Stop mix':film?'Stop render':'Stop after frame'
     resolution.disabled=shutter.disabled=audio
+    for(const field of [start,end])field.closest('label')!.hidden=field.disabled=useReel.checked
     resume.closest('label')!.hidden=audio
     $('#filmOutputIntro').textContent=film?
       'A clean movie with synchronized sound. Save the numbered frames and separate WAV tracks for editing.':audio?
@@ -99,7 +108,7 @@ export function exportPanel(hooks:Hooks){
     progress.value=0
     try{
       const job=read(),info=forecast(job)
-      progress.max=audio?job.end-job.start:info.count
+      progress.max=audio?info.ticks:info.count
       forecastLine.textContent=frameCount(info.count)+' · '+info.seconds.toFixed(3)+' s · '+(audio?
         ({camera:'Active camera',range:'Range microphone',cabin:'Crew seat'})[job.project.listener]:job.quality+' · '+job.backend)
       const angle=job.project.frame.shutter
@@ -122,6 +131,9 @@ export function exportPanel(hooks:Hooks){
     const edit=hooks.edit(),p=edit.project
     if(edit.draft){hooks.warn('Add a key before exporting this adjustment.');return}
     const at=Math.min(p.tick,p.source.end-1)
+    $('#filmExportRange').replaceChildren(p.reel?reelLabel:build)
+    useReel.checked=!!p.reel&&(!p.output||!!p.output.reel)
+    reelSize.textContent=p.reel?'Use reel · '+p.reel.length+(p.reel.length===1?' clip':' clips'):''
     start.value=String(p.output?.start??at)
     end.value=String(p.output?.end??Math.min(at+40,p.source.end))
     end.max=String(p.source.end)
@@ -149,7 +161,7 @@ export function exportPanel(hooks:Hooks){
     message('stopping','Closing render files safely…')
   }
   panel.oncancel=e=>{if(running){e.preventDefault();cancel.click()}}
-  const filename=()=>start.value+'-'+end.value
+  const filename=()=>useReel.checked?'reel-'+hooks.edit().project.id.slice(0,8):start.value+'-'+end.value
   save.onclick=()=>{if(result)hooks.download(result,'Sitara-'+(format.value==='audio'?'audio':'frames')+'-'+filename()+'.zip')}
   video.onclick=()=>{if(movie)hooks.download(movie,'Sitara-'+filename()+'.webm')}
   tracks.onclick=()=>{if(sound)hooks.download(sound,'Sitara-audio-'+filename()+'.zip')}
@@ -214,8 +226,8 @@ export function exportPanel(hooks:Hooks){
       save.hidden=false
       if(encoding){
         const audio=await mix(job,stage,location.folder,()=>stop,(completed,_verified,phase)=>{
-          progress.value=progress.max*(.60+.12*completed/(job.end-job.start))
-          if(!stop)message('working',phase+' · '+completed+' / '+(job.end-job.start)+' ticks')
+          progress.value=progress.max*(.60+.12*completed/info.ticks)
+          if(!stop)message('working',phase+' · '+completed+' / '+info.ticks+' ticks')
         })
         if(audio){
           sound=audio.result

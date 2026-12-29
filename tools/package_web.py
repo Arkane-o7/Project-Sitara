@@ -71,6 +71,14 @@ To check a cut, export 114899 to 115019 at 24 fps with a 180 degree
 shutter and the active camera microphone. The junction has outdoor
 ambience. Machinery sounds are not yet simulated.
 
+To join separate moments, choose Scenes, then At the junction in
+Assembly and rollout. Open Edit, Build a reel. Add the seven highlights,
+then Play reel to see the booster, junction, crew, launch and staging.
+Select a clip to trim it. Update replaces the selected clip. Add clip
+appends another occurrence. Use Earlier and Later to move clips. Save in
+the main editor. In Export, keep Use reel checked to skip the gaps or
+clear it to render a single tick range.
+
 For a six-second cut, open Scenes and choose Ready to leave in the separate
 Crew departure exercise. Select Export and choose WebM, ticks 2100 to 2220,
 960 x 540 and 24 fps. Watch the seat profile cut to the full room and the van.

@@ -102,6 +102,13 @@ export function variantProject(base:Project,source:Flight,d:Decision,chase?:numb
   for(const k of [...p.cuts,...p.speeds])k.tick=shift(k.tick)
   p.cuts=trim(p.cuts)
   p.speeds=trim(p.speeds)
+  if(p.reel){
+    p.reel=p.reel.map(r=>({...r,start:shift(r.start),end:Math.min(finish,shift(r.end))})).filter(r=>r.start<r.end)
+    if(!p.reel.length){
+      delete p.reel
+      if(p.output)delete p.output.reel
+    }
+  }
   if(p.output){
     p.output.start=shift(p.output.start)
     p.output.end=Math.min(finish,shift(p.output.end))

@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Cut and replay separated intervals
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. The browser now combines repeated and reordered moments of one recorded flight. Native event timing, arbitrary rates, shutter, branch trim, undo, save and reload passed. A 6.25 s reel rendered in 10.07 s on WebGL 2 Low and 12.08 s on WebGPU High. Both fresh players showed 150 frames without drops. All 36 repeated pictures were identical per renderer and seven WAVs matched across renderers. The original seven-viewport controls check passed after fixing the hidden selector. Local evidence film200–216. Storage 99.425 GB at film216 with 35.68 GB free before checks. Shared 96.59 MB of verified inactive staging. No package archives changed. [Verification](documentation/director.md#build-a-reel).
+
 ## 2026-12-29 · M4 and M6 · Check the extracted campaign
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Verified all 60 Web-18 files, both offline players, six direct entry cases per renderer, the restored launch view and shuttered half-speed export. The Low six-second turnback cut played with zero dropped frames in a fresh process. Verified playable-m6-web-18-campaign and the origin main commit ad2ec9b. Inspect film197–199. Counted 99.285 GB including Unreal and movie files. Free space was 35.84 GB. [Verification](documentation/director.md#web-18-campaign).

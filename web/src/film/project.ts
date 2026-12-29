@@ -22,13 +22,16 @@ export type Lens={
 export type CameraKey=Lens & {tick:number; curve:keyof typeof curves}
 export type CameraTrack={id:number; name:string; pose:Lens; keys:CameraKey[]}
 export type Cut={tick:number; camera:number}
+export type Clip={start:number;end:number;name:string}
+export const reelLimit=256
 export type Flight=Pick<Snapshot,'scenario'|'revision'|'model'|'seed'|'run'|'branch'>&{record:string; end:number}
 export type Project={
   schema:1; id:string; name:string; saved:number; source:Flight; tick:number
   origin?:{id:string;tick:number;branch:number}
   preview?:number|null; cameras:CameraTrack[]; cuts:Cut[]; speeds:{tick:number;rate:number}[]
   frame:{width:number;height:number;fps:[number,number];sensor:number;shutter?:number}
-  output?:{start:number;end:number}
+  output?:{start:number;end:number;reel?:boolean}
+  reel?:Clip[]
   listener:'camera'|'range'|'cabin'; mix:{exterior:number;crew:number;radio:number;ambience?:number;structure?:number}
 }
 export const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v))
@@ -126,7 +129,10 @@ export function decodeProject(text:string):Project{
     !ordered(p.cuts)||p.cuts[0]?.tick!==0||!p.cuts.every(k=>p.cameras.some(c=>c.id===k.camera))||
     !ordered(p.speeds)||p.speeds[0]?.tick!==0||!p.speeds.every(k=>numeric(k.rate,.05,100))||
     !f||![f.width,f.height].every(x=>Number.isInteger(x)&&numeric(x,64,8192))||
-    p.output!==undefined&&(!p.output||!tick(p.output.start)||!tick(p.output.end)||p.output.end<=p.output.start)||
+    p.reel!==undefined&&(!Array.isArray(p.reel)||!p.reel.length||p.reel.length>reelLimit||
+      !p.reel.every(c=>c&&named(c.name)&&tick(c.start)&&tick(c.end)&&c.start<c.end))||
+    p.output!==undefined&&(!p.output||!tick(p.output.start)||!tick(p.output.end)||p.output.end<=p.output.start||
+      p.output.reel!==undefined&&(typeof p.output.reel!=='boolean'||p.output.reel&&!p.reel))||
     !Array.isArray(f.fps)||f.fps.length!==2||!f.fps.every(x=>Number.isInteger(x)&&numeric(x,1,120000))||
     f.shutter!==undefined&&!shutterAngles.includes(f.shutter)||
     !numeric(f.fps[0]/f.fps[1],1,120)||!numeric(f.sensor,8,80)||

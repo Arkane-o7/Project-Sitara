@@ -8,7 +8,7 @@ export const stems=stemNames
 type Stem=typeof stems[number]
 const bus={engines:1,vent:1,structure:2,breathing:3,radio:4,ambience:6}
 const sourceSamples=sampleRate/tickHz
-export type Packet={params:Float64Array;reset:boolean;fade:boolean;start:number;end:number}
+export type Packet={params:Float64Array;reset:boolean;fade:boolean;fadeIn?:boolean;start:number;end:number}
 export const waveBytes=(n:number)=>44+4*n
 
 export function wave(n:number){
@@ -43,12 +43,12 @@ function controls(name:Stem,gains:number[],packet:Float64Array){
 // Affine varispeed per recorded tick. Use absolute output sample positions
 // so NTSC fractions and speed changes cannot accumulate rounding errors.
 // Interpolate on expansion and integrate the sample footprint on reduction.
-export function retime(source:Float32Array,pcm:Int16Array,count:number,fade:boolean){
+export function retime(source:Float32Array,pcm:Int16Array,count:number,fade:boolean,fadeIn=false){
   const step=sourceSamples/count
   let peak=0
   for(let i=0;i<count;i++){
     const at=i*step,j=Math.floor(at)
-    const ramp=fade?Math.min(1,(count-1-i)/128):1
+    const ramp=Math.min(1,fade?(count-1-i)/128:1,fadeIn?i/128:1)
     for(let channel=0;channel<2;channel++){
       let x=0
       if(step===1)x=source[2*i+channel]
@@ -103,7 +103,7 @@ export function streamStem(archive:Archive,name:Stem,n:number,module:WebAssembly
       const count=end-start
       if(start!==written||count<1||end>n)throw Error('Audio sample clock lost sync.')
       if(pcm.length<2*count)pcm=new Int16Array(2*count)
-      peak=Math.max(peak,retime(signal,pcm,count,fade))
+      peak=Math.max(peak,retime(signal,pcm,count,fade,packet.fadeIn))
       push(count)
     },
     finish(){

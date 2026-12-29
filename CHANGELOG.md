@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Join short moments from across a flight, repeat and trim clips, then render the reel with event-aware shutter and synchronized sound. [Review](documentation/director.md#build-a-reel).
+
 - Web-18 Campaign comes with direct links to the turnback and ignition. Both offline players passed the launch and scene checks. [Review](documentation/director.md#web-18-campaign).
 
 - Open a fresh paused take at a recorded event with a selectable preroll. Long exercises can still be cancelled. [Review](documentation/director.md#open-an-event-with-preroll).

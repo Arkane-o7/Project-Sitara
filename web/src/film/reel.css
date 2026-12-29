@@ -1,0 +1,40 @@
+#filmEditor #filmReel{border:1px solid #465767;color:var(--tint)}
+.film-reel-link{padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--edge)}
+#filmReelCount,#filmReelLength{font:12px var(--mono);color:var(--soft)}
+#filmEditor #filmReelPanel{width:min(730px,96vw);color:inherit;overscroll-behavior:contain}
+#filmReelPanel h2{letter-spacing:-.02em}
+.reel-body{display:grid;grid-template-columns:1.05fr 1fr;gap:22px;margin:14px 0 0;padding:16px 0 10px;border-block:1px solid var(--edge)}
+.reel-body section{min-width:0}
+#filmReelList{display:grid;align-content:start;gap:4px;padding:6px;min-height:125px;max-height:clamp(130px,30vh,224px);
+ overflow:auto;scroll-padding:6px;margin-block:10px;background:#0a1118;color:var(--soft);font-size:13px;border-radius:5px}
+#filmEditor #filmReelList button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;text-align:left;min-width:0;padding-inline:8px}
+#filmReelList button span:nth-child(2){overflow:hidden;text-overflow:ellipsis}
+#filmReelList button span:is(:first-child,:last-child){font:12px var(--mono);color:var(--soft)}
+#filmEditor #filmReelList [aria-current=true]{background:#183736;color:#c5f5f1;box-shadow:inset 2px 0 var(--tint)}
+.reel-range{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#filmReelPanel label{display:grid;gap:5px;margin-bottom:10px;color:#cad6e1;font-size:13px;min-width:0}
+#filmEditor #filmReelPanel :is(input,select){width:100%;background:#0a1118}
+#filmReelPanel #filmClipReadout{margin:0 0 12px;font:12px var(--mono);color:var(--tint)}
+#filmReelPanel #filmClipReadout[data-error=true]{color:#ffbd9c}
+#filmEditor .reel-tools{display:flex;gap:6px;flex-wrap:wrap}
+#filmEditor .reel-tools button,#filmEditor #filmHighlights,#filmEditor #filmReelExport{border:1px solid #435360}
+#filmEditor .reel-tools button{flex:1;padding:0 8px}
+#filmEditor #filmHighlights{margin-top:10px;color:var(--tint)}
+#filmReelNote{min-height:1.5em}
+#filmReelExport{margin-left:auto}
+#filmEditor #filmOutputSettings label[hidden]{display:none}
+#filmEditor #filmUseReel{width:18px;min-height:18px;accent-color:var(--amber)}
+@media(max-width:680px){
+ #filmEditor #filmReelPanel{padding:12px}
+ .reel-body{grid-template-columns:minmax(0,1fr);gap:14px;margin:6px 0 0;padding-top:10px}
+ #filmReelList{min-height:50px;max-height:145px}
+ #filmEditor #filmReelPanel button{font-size:13px;padding-inline:8px}
+ .reel-end{flex-wrap:wrap}
+ #filmEditor #filmReelPlay{gap:4px}
+}
+@media(max-width:360px){
+ #filmEditor #filmReelPlay svg{display:none}
+ #filmEditor #filmReelPanel button{padding-inline:6px}
+}
+#filmEditor #filmExportReel{border:1px solid #435360;color:var(--tint);white-space:normal;width:100%}
+#filmExportRange .film-resume{margin:0}

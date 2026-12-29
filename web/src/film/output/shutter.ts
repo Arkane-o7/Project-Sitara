@@ -35,8 +35,9 @@ export function shutterPlan(job:Job,clock:ReturnType<typeof cadence>,events:Flig
   return (index:number,holdAt?:number):Exposure=>{
     const opening=index*clock.d/clock.n,tick=clock.tick(opening)
     const track=onAir(project,tick)
-    const stop=Math.min(next(global,tick),next(optical.get(track.id)!,tick),holdAt??Infinity)
-    const seconds=Math.min(period,clock.time(stop)-opening)
+    const clip=clock.span(opening)
+    const stop=Math.min(clip.end,next(global,tick),next(optical.get(track.id)!,tick),holdAt??Infinity)
+    const seconds=Math.min(period,clock.time(stop,clip)-opening)
     if(!(seconds>0))throw Error('No exposure remains inside this shot.')
     const ticks=Array.from({length:count},(_,i)=>clock.tick(opening+(i+.5)*seconds/count))
     return {seconds,ticks,holdAt}

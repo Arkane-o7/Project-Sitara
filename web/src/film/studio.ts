@@ -17,6 +17,8 @@ import {clamp,decodeProject,library,mounts,saveNewFilms,saveProject,tickHz,type 
 import {Edit} from './edit'
 import {sequence,button,input,select} from './sequence'
 import {timeMap} from './time-map'
+import type {Program} from './reel'
+import {reelPanel} from './reel-panel'
 import {listen} from './listen'
 import {lookOf,looks} from './grade'
 import {opticalPass} from './optics'
@@ -60,6 +62,8 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
   let playing=false,opening=false,seeking=false,desired=project.tick
   let presented='',origin=0,start=0
   let deviceOrigin:number|undefined
+  let rolling:{reel:Program;index:number;cuing:boolean}|undefined
+  let playbackFrame=0
   const timeline=rail(jump,()=>edit)
   const editor=sequence({edit:()=>edit,stamp:timeline.stamp,change,review,
     newCamera:duplicate=>change(e=>{
@@ -162,7 +166,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     if(rendering)return
     paint(frame.state,edit.lens)
     presented=frame.state.tick
-    audio.send(frame.state,playing?edit.speed.rate*Number(rate.value):0)
+    audio.send(frame.state,playing&&!rolling?.cuing?edit.speed.rate*Number(rate.value):0)
   }
   function refresh(){
     draw()
@@ -198,6 +202,8 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     clock=timeMap(project)
     timeline.rebuild()
     editor.rebuild()
+    const n=project.reel?.length??0
+    $('#filmReelCount').textContent=n?n+(n===1?' clip':' clips'):''
     if(document.activeElement!==title)title.value=project.name
   }
   function review(id:number|null,tick?:number){
@@ -284,6 +290,11 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
   function pause(){
     if(!playing)return
     playing=false
+    cancelAnimationFrame(playbackFrame)
+    if(rolling){
+      rolling=undefined
+      status(root.dataset.saved==='true'?'Saved locally':'Unsaved')
+    }
     audio.send(frame.state,0)
     button('Play').innerHTML=icon('play')
     button('Play').setAttribute('aria-label','Play')
@@ -323,9 +334,25 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     origin=performance.now()
     deviceOrigin=audio.seconds()
   }
+  // A discontinuity in a reel can span hours of simulation. Stay silent
+  // until the first pose has settled and start this shot's clock there.
+  async function cueClip(index:number){
+    const run=rolling!
+    run.cuing=true
+    audio.send(frame.state,0)
+    run.index=index
+    desired=run.reel.spans[index].start
+    if(project.tick===desired)refresh()
+    else await seek()
+    if(rolling!==run||!playing)return
+    status('Clip '+(index+1)+' / '+run.reel.spans.length)
+    restartClock()
+    run.cuing=false
+    audio.send(frame.state,edit.speed.rate*Number(rate.value))
+  }
   function animate(now:number){
     if(!playing)return
-    if(!seeking){
+    if(!seeking&&!rolling?.cuing){
       // A device can consume samples at a different pace from rAF.
       // Follow rendered audio time after the worklet starts. Rebase on
       // the last displayed tick if the browser suspends or resumes it.
@@ -333,6 +360,8 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
       if((deviceOrigin===undefined)!==(device===undefined))restartClock()
       const elapsed=device!==undefined&&deviceOrigin!==undefined?device-deviceOrigin:(now-origin)/1000
       desired=Math.floor(clock.source(start+Math.max(0,elapsed)*Number(rate.value)))
+      const span=rolling?.reel.spans[rolling.index]
+      if(span)desired=Math.min(desired,span.end)
       // Never step over a switch on a late preview frame. The first
       // ignition packet starts the audio clock at the solved event.
       if(desired>project.tick+1){
@@ -341,23 +370,37 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
           if(marker)desired=Number(marker.tick)
         }
       }
-      if(desired!==project.tick)void seek()
-      if(desired===project.source.end)pause()
+      if(rolling&&span&&desired===span.end){
+        if(project.tick!==span.end-1){desired=span.end-1;void seek()}
+        else if(rolling.index+1<rolling.reel.spans.length)void cueClip(rolling.index+1)
+        else{desired=project.tick;pause();status('Reel ended')}
+      }else{
+        if(desired!==project.tick)void seek()
+        if(desired===project.source.end)pause()
+      }
     }
-    if(playing)requestAnimationFrame(animate)
+    if(playing)playbackFrame=requestAnimationFrame(animate)
   }
-  function play(){
+  function play(reel?:Program){
     if(playing){pause();return}
     if(opening||seeking)return
     restartClock()
     playing=true
     audio.enable()
-    audio.send(frame.state,edit.speed.rate*Number(rate.value))
+    if(reel){
+      edit.watch(null)
+      rebuild()
+      rolling={reel,index:0,cuing:true}
+      void cueClip(0)
+      button('Play').focus({preventScroll:true})
+    }else audio.send(frame.state,edit.speed.rate*Number(rate.value))
     button('Play').innerHTML=icon('pause')
     button('Play').setAttribute('aria-label','Pause')
-    requestAnimationFrame(animate)
+    playbackFrame=requestAnimationFrame(animate)
   }
-  button('Play').onclick=play
+  button('Play').onclick=()=>play()
+  reelPanel({edit:()=>edit,events:()=>replay.events,ready:()=>!opening&&!seeking&&!rendering,
+    pause,change,warn:text=>status(text,true),stamp:timeline.stamp,review,play})
   rate.onchange=restartClock
   button('Next').onclick=()=>jump(desired+1)
   button('Prev').onclick=()=>jump(desired-1)
@@ -541,7 +584,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     mode:'film',audio:audio.report(),backend:world.backend,state:frame.state,events:frame.events,presented,
     eye:world.cameras.camera.position.toArray(),optics:world.cameras.optics(),plume:world.plume(),
     film:{...edit.lens,keys:edit.track.keys,tick:project.tick,playing,seeking,draft:edit.draft,camera:edit.track.id,
-      focusPlane:distance,frame:project.frame,preview:edit.preview,cameras:project.cameras,cuts:project.cuts,speeds:project.speeds,seconds:clock.seconds(edit.tick),source:project.source}
+      reel:project.reel,clip:rolling?.index,cuing:rolling?.cuing,focusPlane:distance,frame:project.frame,preview:edit.preview,cameras:project.cameras,cuts:project.cuts,speeds:project.speeds,seconds:clock.seconds(edit.tick),source:project.source}
   })
   window.advanceTime=async ms=>{pause();desired=clamp(project.tick+Math.round(ms*tickHz/1000),0,project.source.end);await seek()}
   addEventListener('pagehide',e=>{pause();if(!e.persisted){replay.close();audio.close()}})
