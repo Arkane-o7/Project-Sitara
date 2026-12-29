@@ -73,6 +73,7 @@ try{
       const hold=await shot('hold')
       assert.equal(hold.steering.mode,'hold')
       assert.equal(hold.rate,1)
+      assert.ok(await node('planOrbit').isVisible(),'Keep the burn planner reachable during Hold')
       assert.deepEqual(hold.q,start.q)
       assert.ok(await node('navFrame').isVisible())
       const cdp=touch?await page.context().newCDPSession(page):null
@@ -101,6 +102,7 @@ try{
       assert.ok(await node('piloting').isHidden())
       await key('Escape')
       assert.deepEqual(await frame(),locked)
+      assert.ok(await node('authority').isVisible(),'Restore controls before the next tick')
       await (touch?tap('authority'):key('r'))
       const drift=await shot('coast')
       assert.equal(drift.steering.mode,'drift')

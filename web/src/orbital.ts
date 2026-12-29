@@ -141,7 +141,7 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
     pane.classList.toggle('risk',f.phase==='failed'||p?.status==='surface')
     set('whichData',burn&&!compact.matches?(detail===3?'Passes':'Burn'):
       ['Passes','Hide',burn?'Burn':'Data','Data'][detail])
-    set('testStage',f.phase==='failed'?'Insertion failed':f.phase==='orbit'?'Orbit verified':
+    set('testStage',f.phase==='failed'?'Insertion failed':f.phase==='orbit'?(f.manoeuvre?'Initial lap verified':'Orbit verified'):
       f.phase==='qualifying'?'Orbit check':'Orbit pending')
     meter.value=clamp(f.turns,0,1)
     set('turnCount',(meter.value*100).toFixed(1)+'%')
@@ -210,6 +210,17 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
     radius=Math.max(56,room*.49)*zoom
     cx=w*.5+(wide?18:0)
     cy=h*.5+(burnView?55:wide?0:small?detail===2?-30:detail===1?34:16:-8)
+    if(pane.classList.contains('plotting')&&!display.hidden){
+      const controls=$('#orbitPanel').getBoundingClientRect()
+      const graph=$('#arcPlot').getBoundingClientRect()
+      const stacked=controls.width>w*.75
+      const right=stacked?w:controls.left
+      const top=stacked?controls.bottom+4:$('#hud header').getBoundingClientRect().bottom+12
+      const bottom=(graph.height?graph.top:$('#hud footer').getBoundingClientRect().top)-6
+      cx=right/2
+      cy=(top+bottom)/2
+      radius=Math.max(28,Math.min(right-18,bottom-top)*.46)*zoom
+    }
     if(display.classList.contains('reviewing')&&!display.hidden){
       const bottom=$('#timeline').getBoundingClientRect().top-10
       const top=Math.max($('#acceptance').getBoundingClientRect().bottom,
@@ -250,11 +261,12 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
     const samples:XY[]=[],route:XY[]=[],pins:Pin[]=[]
     const risk=p.status==='surface'
     const stroke=(colour:string,size:number)=>{ctx.lineWidth=size;ctx.strokeStyle=colour;ctx.stroke()}
-    const draw=(list:number[],ground:boolean,old:boolean)=>{
-      const colour=old?sky:ground?ice:risk?red:gold
+    const drawn=pilot.preview
+    const draw=(list:number[],ground:boolean,old:boolean,proposed=false)=>{
+      const colour=proposed?'#c2a6ff':old?sky:ground?ice:risk?red:gold
       let previous=false
       ctx.beginPath()
-      ctx.setLineDash(ground&&!old?[9,5]:[])
+      ctx.setLineDash(proposed?[5,7]:ground&&!old?[9,5]:[])
       for(let i=0;i<list.length+(old&&list.length?7:0);i+=7){
         const r=point(i===list.length?p.path:list,(i===list.length?0:i)+(ground?4:1))
         const q=project(ground?rotate(r,f.rotation):r)
@@ -270,8 +282,14 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
       stroke(colour,ground||old?1.7:2.35)
       ctx.setLineDash([])
     }
-    if(layer!==1){draw(p.history,true,true);draw(p.path,true,false)}
-    if(layer!==2){if(layer===1)draw(p.history,false,true);draw(p.path,false,false)}
+    if(drawn){
+      draw(p.history,false,true)
+      draw(p.path,false,false)
+      draw(drawn.path,false,false,true)
+    }else{
+      if(layer!==1){draw(p.history,true,true);draw(p.path,true,false)}
+      if(layer!==2){if(layer===1)draw(p.history,false,true);draw(p.path,false,false)}
+    }
     let a=-1000,b=-1000
     for(const [x,y] of samples)if(Math.hypot(x-a,y-b)>=4){
       ctx.fillStyle=ink;ctx.fillRect(x-1.5,y-1.5,3,3)
@@ -292,6 +310,7 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
       if(p.perigee!==null&&p.perigee>0)pin(scaled(p.periDirection,f.radius+p.perigee),gold,'Pe',4,-16)
       if(p.apogee!==null)pin(scaled(p.periDirection,-(f.radius+p.apogee)),gold,'Ap',4,-16)
     }
+    if(drawn)pin(drawn.r,'#c2a6ff','Cutoff',4,29)
     if(risk)pin(point(p.path,p.path.length-6),red,'Surface',5,26)
     if(pilot.mapBody)pin(f.r,sky,gap(f.r)>.09?'Stack':'',4,16)
     f.parts.forEach(part=>{
@@ -307,7 +326,7 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
     }
     ctx.font='550 12px "SFMono-Regular", Menlo, Consolas, monospace'
     ctx.textBaseline='middle'
-    const forbidden=['#serviceBurn','#mapNumbers','#passes','#mapNav','#timeline','#acceptance','#hud header','#hud footer']
+    const forbidden=['#orbitPanel','#arcPlot','#caption','#serviceBurn','#mapNumbers','#passes','#mapNav','#timeline','#acceptance','#hud header','#hud footer']
       .map(id=>$(id).getBoundingClientRect()).filter(r=>r.width)
     for(const item of pins.reverse()){
       const {xy:[x,y],colour,name,dy}=item
@@ -341,7 +360,7 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
   function render(){
     if(display.hidden||pane.hidden)return
     const p=plan(),f=pilot.state
-    const signature=[f.tick,f.events,p?.target,f.model,yaw,tilt,zoom,layer,preview,detail,
+    const signature=[f.tick,f.events,pilot.preview?.seconds,p?.target,f.model,yaw,tilt,zoom,layer,preview,detail,
       innerWidth,innerHeight,devicePixelRatio,radius,cy].join('/')
     if(signature===last)return
     last=signature
@@ -355,14 +374,17 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
     if(p)renderPaths(f,p)
   }
   function report(){
-    return {plan:plan(),follow,preview,layer,zoom,labels,axis,east,north,cx,cy,focal,radius}
+    return {plan:plan(),manoeuvre:pilot.preview,follow,preview,layer,zoom,labels,axis,east,north,cx,cy,focal,radius}
   }
   function bookmark(){
-    const view={follow,zoom,yaw,tilt,preview}
+    const view={follow,zoom,yaw,tilt,preview,layer,detail,burn,lastCamera,body:pilot.mapBody}
     return ()=>{
-      ;({follow,zoom,yaw,tilt,preview}=view)
+      const changed=pilot.mapBody!==view.body
+      ;({follow,zoom,yaw,tilt,preview,layer,detail,burn,lastCamera}=view)
+      pilot.mapBody=view.body
       last=''
       update()
+      if(changed)request()
     }
   }
   return {enter,leave,back,key,update,render,report,bookmark}

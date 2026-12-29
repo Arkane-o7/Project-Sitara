@@ -16,6 +16,7 @@ import {orbitalRadio} from './radio'
 import {cabinSystems} from './systems'
 import {Timeline} from './timeline'
 import './study.css'
+import {orbitBurn} from './manoeuvre'
 import {orbitalMap} from './orbital'
 import {missionControl} from './control'
 import type {Study} from './study'
@@ -199,7 +200,10 @@ async function start(){
   },review,async():Promise<void>=>desk.fromRadio())
   const foot=walking(world.cameras,pilot,act,()=>!replay.active&&!replay.pending,()=>keyProfile().tap)
   const desk=missionControl(world,pilot,act,foot.stop,menu,notice,radio,homeward,refresh)
-  const globe=orbitalMap(world.cameras,pilot,()=>{void queue(()=>pilot.run('read'))},message=>notice(message,'event'))
+  const readMap=()=>{void queue(()=>pilot.run('read'))}
+  const globe=orbitalMap(world.cameras,pilot,readMap,message=>notice(message,'event'))
+  const change=orbitBurn(pilot,canvas,{act,read:readMap,refresh,
+    enter:()=>setCamera('map'),leave:()=>setCamera(globe.back())})
   const walkOption=$<HTMLOptionElement>('#camera option[value="walk"]')
   const firstBack=$<HTMLButtonElement>('#firstBack')
   const firstGroup=$<HTMLOptGroupElement>('#firstGroup')
@@ -298,7 +302,9 @@ async function start(){
     text('#firstBack',keyHint(field?'Crew · C':'Second Pad · C'))
     firstBack.disabled=!!field&&f.paused
     const turning=world.cameras.mode==='map'
-    const inserting=burn.sync(f,!replay.active&&!desk.visible()&&!inspecting,turning)
+    const flying=!replay.active&&!desk.visible()&&!inspecting
+    const inserting=burn.sync(f,flying,turning)
+    const cutting=change.sync(f,flying,turning,composing)
     if(turning)globe.update()
     const walkingNow=world.cameras.mode==='walk'&&!f.boarded
     const cabin=inside(world.cameras.mode)
@@ -379,7 +385,7 @@ async function start(){
     if(rewind)text('#reviewTurn',retryBurn(f)?'Rewind burn':'Rewind ascent')
     hidden($('#location'),readingsVisible)
     hidden($('#channels'),readingsVisible)
-    const controls=helm.sync(f,!replay.active&&!turning&&!desk.visible()&&!inspecting)
+    const controls=helm.sync(f,flying&&!turning)||cutting
     const orbitControl=controls&&f.steering.active
     $('#procedure').classList.toggle('inOrbit',orbitControl)
     $('#procedure').classList.toggle('flying',inserting&&!turning||controls&&!!f.authority||
@@ -515,6 +521,9 @@ async function start(){
       composing=value
       hud.inert=value
       hud.hidden=value||!display
+      // Photography can change cameras without advancing the mission.
+      // Restore the flight controls even when the clock is stopped.
+      if(!value)refresh()
       fraction=0
       waveClock=undefined
       previous=performance.now()
@@ -742,6 +751,7 @@ async function start(){
     paragraph('In the outside view, use 5 for speed and thrust, 6 for propellant, 7 for orbit and 8 for Nav. Ground is horizontal speed relative to rotating Earth at your height. Inertial includes rotation. The orbit page uses the current position and velocity, before future burns.')
     paragraph('On Nav the amber wings mark the nose. Blue is sky, brown is ground. The green ring shows your direction of travel. Offset is the angle from your nose. A dashed ring points toward motion behind you. Tap the dial or press 8 again for inertial speed. Surface speed includes your climb.')
     paragraph('Choose phase → Practice insertion to start near the burn. During Transfer, switch the orbit insertion panel to Manual. Start the engines at zero. Apogee Δv estimates an instantaneous push at the high point. While burning, cut when the speed error reaches zero. Watch both ends of the orbit on the map. For a retry choose Rewind burn, then Branch and Fly from here.')
+    paragraph('In First orbit, V opens Orbit burn. Prograde adds speed. Retrograde takes speed away. Select a duration, align with Enter and press Enter again after lock to ignite. Cut early with Enter or let the timer run out. V returns to the previous view. The service bank stays on across camera changes.')
     paragraph('In First orbit, press R or select Fly in orbit. Fast time drops to 1×. Hold W/S, A/D or Q/E to rotate the target. The spacecraft turns on jets, brakes and holds that direction. Watch the angle error, rotation rate and fuel spent on jets. Press R again to drift. G opens the Earth sight, N plans the return.')
     paragraph('Use the camera button or F2 to stop time and frame a clean photo. Back returns to the previous shot. Record video keeps your framing. F3 starts or stops a live clip with game audio. Finish recording before leaving the flight.')
     if(keyProfile().letters){
@@ -1260,6 +1270,10 @@ async function start(){
       e.preventDefault();guide.show();return
     }
     if(key==='i'){e.preventDefault();inspect();return}
+    if(!replay.active&&!(e.target instanceof HTMLButtonElement&&key==='enter')&&change.key(key)){
+      e.preventDefault()
+      return
+    }
     if(key==='escape'){e.preventDefault();confirmFault=false;menu();return}
     if(e.target instanceof HTMLButtonElement&&(key==='enter'||key===' '))return
     if(!replay.active&&(burn.key(key)||helm.key(e,key))){e.preventDefault();return}

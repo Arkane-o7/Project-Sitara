@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **V** opens [Orbit burn](documentation/piloting.md#change-your-orbit) after qualification. Compare altitude curves, aim, fire, watch the engines from outside and check the actual result. Map photo mode can now switch cameras and restore the selected path.
+
 - Added [finite orbit changes](documentation/piloting.md#orbit-change-model) to the shared flight simulation. The pilot can compare a proposed burn with coasting, ignite after attitude lock and cut thrust. The preview includes an immediate return reserve.
 
 - [Fly in orbit](documentation/piloting.md#turn-in-orbit) with the service module jets, watch the propellant used and release the hold to drift. The chase camera keeps the wings in frame across seven checked layouts.

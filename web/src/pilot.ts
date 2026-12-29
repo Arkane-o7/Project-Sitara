@@ -153,6 +153,12 @@ export interface Snapshot extends Rigid {
     guide:number;pitch:number;yaw:number;actualPitch:number;actualYaw:number;stick:V3
     manualStages:boolean;staged:boolean;ready:'none'|'boosters'|'core'|'upper'
   }
+  manoeuvre?:{
+    start:string;stop:string|null;seconds:number;running:boolean
+    reason:'burning'|'complete'|'pilot'|'alignment'|'power'|'handover'|'failure'
+    dv:number;mainKg:number;jetKg:number;perigee:number;apogee:number
+    actualPerigee:number|null;actualApogee:number|null
+  }
   prep?:Preparation
   field?:Survey
   access:{suited?:boolean;feet:V3;heading:number;direction:number;gate:number;zone:string
@@ -171,6 +177,13 @@ export interface Snapshot extends Rigid {
   parts:FlightPart[]
 }
 export type FlightEvent={index:number;tick:string;kind:string;parts:number;before:string;after:string;value:number}
+export type OrbitPreview={
+  tick:string;events:number;model:string;seconds:number;limit:number
+  gate:'invalid'|'burning'|'return'|'power'|'envelope'|'reserve'|'point'|'settle'|'ready'
+  mainKg:number;dv:number;returnKg:number;reserveKg:number;floor:number;ceiling:number
+  r:V3;v:V3;perigee:number;apogee:number;coastPerigee:number;coastApogee:number
+  path:number[]
+}
 export type Forecast={
   tick:string;events:number;model:string;target:string;status:'surface'|'period'|'restrained'|'limit'|'landed'
   epoch:number;j2:number;rotation:number;speed:number;altitude:number
@@ -185,11 +198,11 @@ export type Survey={
 }
 export type PhaseCard={id:number;name:string;prior:string;condition:string;next:string;ticks:number;role:number;practice:boolean;ground:boolean}
 export type Restart={run:number;branch:number;tick:string;phase:string;work?:string;before:string|null;record:string}
-export type Reply={couches?:BodyPose[];checkpoints?:Restart[];starts?:PhaseCard[];preparation?:{source:number;tick:number;target:number;ready:boolean};result:number;message:string;state:Snapshot;events:FlightEvent[];save?:string;forecast?:Forecast;forecastError?:string;replayEnd?:string}
+export type Reply={couches?:BodyPose[];checkpoints?:Restart[];starts?:PhaseCard[];preparation?:{source:number;tick:number;target:number;ready:boolean};result:number;message:string;state:Snapshot;events:FlightEvent[];save?:string;forecast?:Forecast;preview?:OrbitPreview;forecastError?:string;replayEnd?:string}
 export const actions={
   board:1,ready:2,count:3,hold:4,release:5,scrub:6,pause:7,resume:8,rate:9,cutoff:10,role:11,authority:12,crew:13,walk:14,use:15,hatch:16,belt:17,poll:18,report:19,pitch:20,circuit:21,acknowledge:22,
   call:23,readback:24,cancelCall:25,pointing:26,trim:27,
-  return:29,bank:31,backup:33,inflate:36,window:37,aids:38,recover:41,helm:43,speed:44,well:46,exit:47,escape:48,works:49,field:50,crewReport:51,checkCabin:52,weatherReport:53,squall:54,track:55,flagPath:56,prepare:57,suitFault:58,stick:59,stage:60,insertion:61,slew:62
+  return:29,bank:31,backup:33,inflate:36,window:37,aids:38,recover:41,helm:43,speed:44,well:46,exit:47,escape:48,works:49,field:50,crewReport:51,checkCabin:52,weatherReport:53,squall:54,track:55,flagPath:56,prepare:57,suitFault:58,stick:59,stage:60,insertion:61,slew:62,manoeuvre:63
 } as const
 export type Command=keyof typeof actions
 
@@ -204,6 +217,8 @@ export class Pilot {
   events:FlightEvent[]=[]
   mapBody:number|null=null
   forecast?:Forecast
+  burnSeconds:number|null=null
+  preview?:OrbitPreview
   onchange:(reply:Reply,seek:boolean,advance:boolean)=>void=()=>{}
   constructor() {
     this.worker.onmessage=({data:{id,result,error}})=>{
@@ -224,7 +239,7 @@ export class Pilot {
       const reply=await new Promise<Reply>((resolve,reject)=>{
         this.waiting.set(id,{resolve,reject})
         const instruction=/^(cmd|advance) /.test(text)?'protect '+text:text
-        this.worker.postMessage({id,line:instruction,native:this.native,mapBody:this.mapBody})
+        this.worker.postMessage({id,line:instruction,native:this.native,mapBody:this.mapBody,burnSeconds:this.burnSeconds})
       })
       const seek=/^(reset|restore|adopt|branch|revisit|seek|live)\b/.test(text) && !reply.result
       if(seek)this.events=[]
@@ -252,6 +267,9 @@ export class Pilot {
       this.state=reply.state
       const p=reply.forecast
       this.forecast=p&&p.tick===reply.state.tick&&p.events===reply.state.events&&p.model===reply.state.model?p:undefined
+      const a=reply.preview
+      this.preview=a&&a.seconds===this.burnSeconds&&a.tick===this.state.tick&&
+        a.events===this.state.events&&a.model===this.state.model?a:undefined
       this.events.push(...reply.events)
       this.onchange(reply,seek&&!continuous,text.startsWith('advance '))
       if(reply.result)throw Error(reply.message)
@@ -267,7 +285,7 @@ export class Pilot {
       if(allowed&&!allowed(f))throw Error('Conditions changed. Check the current controls.')
       const actor=key==='cutoff'||key==='pitch'||key==='squall'||key==='suitFault'?5:f.role, target=key==='cutoff'?2:key==='pitch'||key==='escape'&&actor===2?3:
         (['recover','helm','speed','well'].includes(key)||key==='exit'&&actor===7)?6:
-        ['pause','resume','rate'].includes(key)?4:key==='walk'||key==='use'||key==='field'||key==='prepare'||key==='suitFault'||key==='insertion'||key==='slew'?5:
+        ['pause','resume','rate'].includes(key)?4:key==='walk'||key==='use'||key==='field'||key==='prepare'||key==='suitFault'||key==='insertion'||key==='slew'||key==='manoeuvre'?5:
         ['role','poll','report','crewReport','weatherReport','squall','track','flagPath','count','release','hold','scrub','call','cancelCall','works'].includes(key)?3:1
       return ['cmd',f.tick,f.sequence+1,actor,target,actions[key],value].join(' ')
     })

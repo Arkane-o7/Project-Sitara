@@ -34,7 +34,7 @@ export function sight(f:Snapshot){
   const deviation=power?v.angleDeg.toFixed(2)+'° off nadir   '+v.rate.toFixed(3)+'°/s':''
   const fix=power&&a.fix?'T+'+((Number(a.observed)-Number(f.releaseTick))/20).toFixed(2)+' s · '+position(a.fix)+
     ' · Sun '+a.fix.sunDeg.toFixed(2)+'°':''
-  const allowed=targets.map((_,i)=>i!==current&&!f.paused&&(i===0||(power&&fuel>0)))
+  const allowed=targets.map((_,i)=>i!==current&&!f.paused&&!f.home.armed&&!f.manoeuvre?.running&&(i===0||(power&&fuel>0)))
   return {current,allowed,power,tracking,error,tank,pulses,step,armed,science:f.paused?0:armed?-32:32,
     trim:!f.paused&&power&&fuel>0&&current===1,
     position:!power?'':v.hit?position(v):'No Earth intercept',deviation,sun,fix,

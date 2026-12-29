@@ -54,13 +54,18 @@ export function piloting(pilot:Pilot,act:Act,flight:()=>boolean){
   const target=document.querySelector<SVGPathElement>('#stickTarget')!
   const note=$('#pilotHint'),guidance=$('#guidance'),slew=$('#slewReadings')
   const error=$('#slewError'),rate=$('#slewRate'),jets=$('#slewJets'),used=$('#slewUsed')
-  const stageLabel=mode.title
+  const ascentTitle=mode.title
   const pitchButtons=[$<HTMLButtonElement>('[data-axis=w]'),$<HTMLButtonElement>('[data-axis=s]')]
   const pitchTitles=pitchButtons.map(b=>b.title)
+  const pitchOrbit=['Pitch toward the top of Nav · W','Pitch toward the bottom of Nav · S']
+  const describe=(button:HTMLButtonElement,title:string,label:string)=>{
+    if(button.title!==title)button.title=title
+    if(button.getAttribute('aria-label')!==label)button.setAttribute('aria-label',label)
+  }
   const buttons=[...document.querySelectorAll<HTMLButtonElement>('#stickKeys button')]
   const down=new Map<string,string>()
   let padX=0,padY=0,last=0
-  const orbit=(f:Snapshot)=>f.steering.active&&!f.home.armed
+  const orbit=(f:Snapshot)=>f.steering.active&&!f.home.armed&&!f.manoeuvre?.running
   const holding=(f:Snapshot)=>orbit(f)&&f.steering.mode==='hold'
   const ready=(f:Snapshot)=>!!f.pilot||orbit(f)
   const available=()=>flight()&&pilot.state.role===1&&ready(pilot.state)&&!pilot.state.paused
@@ -177,8 +182,8 @@ export function piloting(pilot:Pilot,act:Act,flight:()=>boolean){
     const empty=!f.parts.some(p=>p.id==='SM'&&p.attached&&p.propellant>0)
     const button=hand?'Release':'Fly in orbit'
     write(mode,hint(button+' · R'))
-    mode.title=hand?'Release attitude hold. The spacecraft keeps rotating.':'Capture this attitude and steer. Slows fast time to 1×.'
-    mode.setAttribute('aria-label',button+'. '+mode.title)
+    const title=hand?'Release attitude hold. The spacecraft keeps rotating.':'Capture this attitude and steer. Slows fast time to 1×.'
+    describe(mode,title,button+'. '+title)
     mode.disabled=f.paused||!f.habitat.powered||empty
     write(note,!f.habitat.powered?'Restore main power':empty?'Service tank empty':f.paused?'Paused':
       !hand?'':a.locked?'Holding attitude':a.stick!.some(n=>n!==0)?'Steering':'Acquiring hold')
@@ -200,16 +205,14 @@ export function piloting(pilot:Pilot,act:Act,flight:()=>boolean){
     aim.hidden=!active
     guidance.hidden=!p
     slew.hidden=!!p
+    const titles=p?pitchTitles:pitchOrbit
+    pitchButtons.forEach((b,i)=>{if(b.title!==titles[i])b.title=titles[i]})
     if(!p){
-      pitchButtons[0].title='Pitch toward the top of Nav · W'
-      pitchButtons[1].title='Pitch toward the bottom of Nav · S'
       orbital(f)
       return true
     }
-    mode.title=stageLabel
-    pitchButtons.forEach((b,i)=>b.title=pitchTitles[i])
     write(mode,hint((f.authority?modes[f.authority]:'Take control')+' · R'))
-    mode.setAttribute('aria-label',modes[f.authority]+'. Switch to '+modes[(f.authority+1)%3])
+    describe(mode,ascentTitle,modes[f.authority]+'. Switch to '+modes[(f.authority+1)%3])
     write(stages,p.manualStages?'Manual stages':'Auto stages')
     stages.setAttribute('aria-pressed',String(p.manualStages))
     stages.hidden=p.staged||!f.authority&&!p.manualStages

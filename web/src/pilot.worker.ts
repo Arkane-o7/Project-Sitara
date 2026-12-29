@@ -28,12 +28,12 @@ function localTransport():Transport {
 
 let transport:Transport
 let queue=Promise.resolve()
-self.onmessage=({data:{id,line,native,mapBody}})=>{
+self.onmessage=({data:{id,line,native,mapBody,burnSeconds}})=>{
   queue=queue.then(async()=>{
     try {
       transport??=native ? localTransport() : await wasmTransport()
       const result=await transport(line) as Reply|null
-      // Serialize both reads before accepting the next clock command. Keep
+      // Serialize flight and proposal reads before accepting the next clock command. Keep
       // the flight reply even if a presentation-only request fails.
       if(result && Number.isInteger(mapBody)){
         const part=result.state.parts[mapBody-1]
@@ -44,6 +44,15 @@ self.onmessage=({data:{id,line,native,mapBody}})=>{
              extra.forecast.events!==result.state.events || extra.forecast.model!==result.state.model)
             throw Error('Forecast is out of date')
           result.forecast=extra.forecast
+          if(!id&&Number.isInteger(burnSeconds)&&result.state.steering.active&&!result.state.manoeuvre?.running){
+            const proposed=await transport('manoeuvre '+burnSeconds) as Reply
+            const p=proposed.preview
+            if(proposed.result||!p||p.seconds!==burnSeconds||p.tick!==result.state.tick||
+               p.events!==result.state.events||p.model!==result.state.model||!Array.isArray(p.path)||
+               !p.path.length||p.path.length%7||!p.path.every(Number.isFinite))
+              throw Error('Orbit change preview unavailable. Check the current pilot build.')
+            result.preview=p
+          }
         } catch(error) { result.forecastError=String(error) }
       }
       self.postMessage({id,result})

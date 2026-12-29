@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 UTC · M1–M4 · Fly an orbit change from the browser
+
+[Open First orbit](http://127.0.0.1:4185/flight.html?practice=orbit) and press Enter then V for the [burn controls](documentation/piloting.md#change-your-orbit). [Checks through arc26](documentation/piloting.md#orbit-change-browser-checks) in the crew checkout compared the two altitude curves, adjusted duration, turned, fired, compared automatic and early cutoff and reopened a proposal. Verified across seven layouts. Flight camera changes during a proposed burn now return to that proposal. arc26 also checked live saves, photos and video, rewind, corrected launch and the orbital map against the native pilot. Physical controllers, actual phones, Unreal runtime and Windows are open. [arc24 and arc28](STORAGE.md#orbit-exercise-checks) saved 263,804,546 bytes while retaining all comparison images and lossless archive copies of the stale model exports.
+
 ## 2026-12-29 UTC · M1–M4 · Finite orbit changes in the shared simulation
 
 The main checkout rebuilt fc87db9 in orbit22. Native and WebAssembly control, stick, portable and 45 prepared inputs passed. In the crew checkout the [orbit change checks](documentation/piloting.md#orbit-change-checks) describe the commands, rehearsal limits and artifacts/verify/arc01 through arc11. Native and WebAssembly matched in both directions, through invalid orders and after cross-loading a firing engine. DOP853 checked the preview independently. Two burns followed by a deboost left 715.8783 kg service propellant. The full native suite passed 106/106. arc11 failed at the missing browser control. The game interface, native client interaction and hardware tests remain open.

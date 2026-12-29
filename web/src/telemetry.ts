@@ -43,6 +43,7 @@ const labels:Record<string,string>={
   'call-queued':'Cabin report requested','call-cancelled':'Call cancelled','call-received':'Crew call received',
   'uplink-sent':'Request transmitted','call-missed':'Pass missed','readback-recorded':'Crew reply recorded',
   'readback-sent':'Crew reply sent','readback-received':'Ground received crew reply',
+  'orbit-ignition':'Orbit change started','orbit-cutoff':'Orbit change stopped',
   'attitude-mode':'New attitude target','attitude-trim':'Hold adjusted','attitude-locked':'Tracking target',
   'attitude-lost':'Tracking lost','attitude-unpowered':'Jets idle · No power','attitude-empty':'Service tank empty',
   'observation-lost':'Reading interrupted','earth-observed':'Earth position recorded',
@@ -101,7 +102,14 @@ export function task(f:Snapshot):[string,string,string?,Command?]{
     case 'transfer':return ['Transfer orbit','The module is coasting toward apogee. The service engines will raise perigee.']
     case 'circularizing':return ['Service module','A finite burn is raising the low point of the orbit.']
     case 'qualifying':return ['Orbit check',fixed(f.turns*100,1)+'% of one unpowered revolution. Both apsides must remain within 380–420 km.']
-    case 'orbit':return ['Orbit verified','One full unpowered turn. Apsides stayed between '+fixed(f.coastMin!/1000)+' and '+fixed(f.coastMax!/1000)+' km.']
+    case 'orbit':{
+      const a=f.manoeuvre
+      if(a?.running)return ['Orbit change',Math.max(0,Math.abs(a.seconds)-(Number(f.tick)-Number(a.start))/20).toFixed(1)+
+        ' s to cutoff · '+a.dv.toFixed(2)+' m/s delivered']
+      if(a?.stop&&Number(f.tick)-Number(a.stop)<400)return [a.reason==='complete'?'Burn complete':'Burn stopped',
+        a.dv.toFixed(2)+' m/s · '+(a.mainKg+a.jetKg).toFixed(2)+' kg used. Review the cutoff on the map.']
+      return ['Orbit verified','One full unpowered turn. Apsides stayed between '+fixed(f.coastMin!/1000)+' and '+fixed(f.coastMax!/1000)+' km.']
+    }
     case 'recovered':return ['Crew recovered','Open the flight report to review the three handovers.']
     case 'escape':return ['Pad escape','The crew stack is leaving the launcher. Open N for thrust, air load and fin travel.']
     case 'reorient':return ['Capsule free','Watch the tower depart and the heat shield turn into the airflow.']

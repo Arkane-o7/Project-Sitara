@@ -110,7 +110,54 @@
     <div id="links"></div>
     <p class="orbitNote">Geometric horizon.<br> Sriharikota site estimated.</p>
    </section>
+   <section id="orbitPanel" aria-label="Change orbit" hidden>
+    <div class="arcTitle">
+     <h2 id="arcTitle">Orbit burn</h2>
+     <button id="arcBack" aria-keyshortcuts="V" title="Leave orbit controls">Back · V</button>
+    </div>
+    <div id="arcInputs">
+     <div id="arcSense" role="group" aria-label="Thrust direction">
+      <button id="arcPro" aria-pressed="true">Prograde</button>
+      <button id="arcRetro" aria-pressed="false">Retrograde</button>
+     </div>
+     <div id="arcLength">
+      <button id="arcLess" aria-label="Shorten by five seconds">−</button>
+      <input id="arcTime" type="range" min="1" max="120" step="1" value="60" aria-label="Burn duration in seconds">
+      <output for="arcTime" id="arcSeconds">60 s</output>
+      <button id="arcMore" aria-label="Extend by five seconds">+</button>
+     </div>
+    </div>
+    <dl id="arcTable">
+     <div><dt id="arcFirst">At cutoff · km</dt><dd id="arcBefore">Coast</dd><dd id="arcAfter">Burn</dd></div>
+     <div><dt>Apogee</dt><dd id="arcHighBase">—</dd><dd id="arcHigh">—</dd></div>
+     <div><dt>Perigee</dt><dd id="arcLowBase">—</dd><dd id="arcLow">—</dd></div>
+    </dl>
+    <dl id="arcValues">
+     <div><dt>Δv</dt><dd id="arcImpulse">—</dd></div>
+     <div><dt>Main</dt><dd id="arcMass">—</dd></div>
+     <div><dt id="arcReserveTitle">Reserve</dt><dd id="arcReserve">—</dd></div>
+    </dl>
+    <div id="arcAdvice">
+     <div id="arcStatus" role="status"></div>
+     <p id="arcHint"></p>
+    </div>
+    <button id="arcExecute" class="bright" aria-describedby="arcStatus arcHint" aria-keyshortcuts="Enter" disabled>Checking…</button>
+    <button id="arcAgain" hidden>Plan another burn</button>
+   </section>
+   <figure id="arcPlot" aria-labelledby="arcLegend" hidden>
+    <figcaption id="arcLegend">Altitude <span>Coast</span><strong>Proposed</strong></figcaption>
+    <div>
+     <b id="arcUpper"></b><b id="arcLower"></b>
+     <svg viewBox="0 0 420 80" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 0H420M0 40H420M0 80H420M105 0V80M210 0V80M315 0V80" stroke="#e4f6ff35" fill="none"/>
+      <path id="arcPassive" stroke="#ffb15d" stroke-width="2" stroke-dasharray="6 4" fill="none"/>
+      <path id="arcProfile" stroke="#c2a6ff" stroke-width="2.5" fill="none"/>
+     </svg>
+    </div>
+    <small>From cutoff<span id="arcSpan"></span></small>
+   </figure>
    <div id="acceptance">
+    <button id="mapPlan" aria-controls="orbitPanel" aria-keyshortcuts="V" hidden>Orbit burn · V</button>
     <span id="testStage"></span><output id="turnCount"></output>
     <progress id="revolution" max="1" value="0" aria-label="Unpowered orbit check"></progress>
    </div>
@@ -194,6 +241,7 @@
    <section id="piloting" aria-label="Pilot controls" hidden>
     <div class="pilotModes">
      <button id="authority" aria-keyshortcuts="R" title="Cycle assisted, direct and automatic flight · R"></button>
+     <button id="planOrbit" aria-controls="orbitPanel" aria-keyshortcuts="V" hidden>Burn · V</button>
      <button id="stageMode" aria-keyshortcuts="V" title="Toggle manual staging · V"></button>
     </div>
     <div id="aimPanel" hidden>
@@ -237,6 +285,7 @@
    <button class="bright" id="primary"></button>
    <button id="reviewTurn" class="bright" hidden>Rewind ascent</button>
    <button id="firstBack" hidden aria-keyshortcuts="C">Second Pad · C</button>
+   <button id="cutOrbit" class="bright" aria-keyshortcuts="Enter" hidden>Cut engines · Enter</button>
    <button id="returnOpen" aria-keyshortcuts="N" aria-haspopup="dialog" hidden>Return to Earth · N</button>
    <button id="guideOpen" aria-keyshortcuts="G" aria-haspopup="dialog" hidden>Attitude · G</button>
    <button id="openCover" aria-keyshortcuts="O" hidden>Open covers · O</button>

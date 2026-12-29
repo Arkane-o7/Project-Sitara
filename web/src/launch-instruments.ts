@@ -35,6 +35,7 @@ function stage(f:Snapshot){
 
 function verdict(f:Snapshot){
   if(f.phase==='failed')return 'Orbit missed'
+  if(f.phase==='orbit'&&f.manoeuvre)return f.manoeuvre.running?'Firing':'Coasting'
   if(f.phase==='orbit')return 'Orbit verified'
   if(f.releaseTick===null)return 'On the pad'
   if(!f.bound)return 'Open path'
@@ -97,6 +98,7 @@ export function launchInstruments(pilot:Pilot,canvas:HTMLCanvasElement){
   const altitude=$('#readHeight'),unit=$('#readUnit'),engine=$('#readStage')
   const climb=$('#readClimb'),ground=$('#readGround'),speed=$('#readInertial'),force=$('#readThrust')
   const load=$('#readLoad'),pressure=$('#readPressure')
+  const goalLabel=$('#orbitGoal')
   const high=$('#readHigh'),low=$('#readLow'),inclination=$('#readInclination'),turn=$('#readTurn'),state=$('#orbitVerdict')
   const tanks=banks.map((b,i)=>({...b,meter:$<HTMLProgressElement>('#bankLevel'+i),
     amount:$('#bankKg'+i),status:$('#bankState'+i)}))
@@ -142,6 +144,7 @@ export function launchInstruments(pilot:Pilot,canvas:HTMLCanvasElement){
       }
     }else if(page===3)nav.update(f)
     else{
+      set(goalLabel,f.manoeuvre?'Initial lap verified':'Goal '+levels.join('–')+' km')
       set(state,verdict(f))
       set(high,f.releaseTick===null||f.apogee===null?'—':value(f.apogee/1000))
       set(low,f.releaseTick===null?'—':value(f.perigee/1000))

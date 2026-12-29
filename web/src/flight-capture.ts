@@ -184,12 +184,12 @@ export function flightCapture(port:Session){
       if(ticket!==generation)return
       saved=port.bookmark()
       const flight=port.current()
-      const fixed=!!flight.prep||!!flight.yard?.live||!!flight.field||lens.mode==='map'
+      const fixed=!!flight.prep||!!flight.yard?.live||!!flight.field
       select.hidden=fixed
       select.replaceChildren()
       if(!fixed)for(const item of camera.options){
         if(item.matches(':disabled')||item.hidden||item.parentElement?.hidden||item.value==='engineer'||
-          item.value==='walk'&&item.value!==lens.mode||item.value==='map'||item.value==='cinematic')continue
+          item.value==='walk'&&item.value!==lens.mode||item.value==='map'&&lens.mode!=='map'||item.value==='cinematic')continue
         select.add(new Option(item.text.replace(/ · [A-Z0-9]$/,''),item.value))
       }
       if(![...select.options].some(x=>x.value===lens.mode))select.add(new Option('Current view',lens.mode))
