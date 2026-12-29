@@ -2,6 +2,14 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 · M1–M6 · Web-24 Crew local package
+
+[Checks, original captures and commands](documentation/web-24-crew.md). Forecast the whole project, Movies and engine at 99.403 GB plus 0.52 GB. Ran `python3 tools/check_kit.py`, `python3 tools/web_inputs.py` and `python3 tools/package_web.py Sitara-Web-24-Crew` from .local/mission-light. Moved the folder and ZIP to main's ignored artifacts/package directory. Rechecked all 75 files and the ZIP hash. Served it with `python3 artifacts/package/Sitara-Web-24-Crew/serve_web.py --no-open --port 4357`. Main and the peeled playable-m6-web-24-crew tag verified at 9b5f9cf. Later main integrated navigation at 1e9bc14.
+
+Package checks under .local/mission-light/artifacts/cut include zip-package, zip-flight-crew-cuts, zip-flight-capture, zip-practice, zip-replay-live, zip-mission-shots, zip-flight-motion, zip-film-crew, warm-{gl,gpu}-preparation, zip-crew-finish, zip-{low,high}-sound and portable.log. Cold preparation timed out on one screenshot. Both unchanged isolated reruns passed. Visor and cabin geometry passed in visor-clearance.log and clearance.log. Confirmed 110 matching ground samples, 1,029 motion ticks per tier, 16.7–16.8 ms p95 in warmed held shots and sound arrival within one sample. Reviewed and retained the original High F3 take, silent motion clip, comparison and contact sheets in artifacts/review/Sitara-24-*. Main plus engine and Movies counted 99.518 GB at the last audit.
+
+Clang syntax checks passed five translation units on the separate native camera branch. Its remote tip was verified at 0aff6c3. No editor build, device test or UE capture. The 4 GB build forecast exceeded budget. Keep runtime acceptance pending for that branch.
+
 ## 2026-12-29 · M1 and M4 · Attitude and velocity in the pilot view
 
 [Open the countdown](http://127.0.0.1:4185/flight.html?fly=1), press **8**, roll and tap the dial. [Commands and evidence](documentation/piloting.md#nav-checks) cover known orientations, seven player layouts, a keyboard and camera pass, a service burn approach, map and cabin return, failure and correction. Printed numbers and the marker match independent inertial calculations. Low and High passed after one High startup timeout. Hardware and native checks are open. Last storage forecast counted 99.638 GB and 75.77 GB free. Integrated 9b5f9cf locally. nav09 passed TypeScript, the vector suite, all seven Nav layouts and both live crew cuts with an independent SVG check and photo restoration. [Details](documentation/piloting.md#nav-checks) include first chase, crew cuts and the remaining cold start question. Next fly the orbital module with jet feedback.

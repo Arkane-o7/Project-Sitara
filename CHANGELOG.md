@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Web-24 Crew](documentation/web-24-crew.md) is verified locally on WebGPU High and WebGL 2 Low. The package predates the new Nav page. The recorded cockpit cut after staging now stays within 50 ms in both measured takes.
+
 - Press **8** in pilot view to fly by the [local horizon](documentation/piloting.md#attitude-and-velocity) and see the angle between the nose and your motion. Tap the dial to change velocity frames.
 
 - Reframe crew close-ups for narrow screens, soften lamp glare and replace triangular colour boundaries at the cap and lips. Eye movements, breathing and glove tension now use mission time and proper acceleration.

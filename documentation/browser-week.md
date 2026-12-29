@@ -4,7 +4,7 @@ The owner has one week at most and will mainly play in the browser. Keep a teste
 
 ## Play the current rehearsal
 
-[Web-23 Insertion](web-23.md) is the latest verified local package. [Play on this Mac](http://127.0.0.1:4340/flight.html) or [open Practice insertion](http://127.0.0.1:4340/flight.html?practice=burn). Select fast time with 3. Use Enter for both the start and cutoff, following the two zero cues. For a full flight take control with V in Transfer.
+[Web-24 Crew](web-24-crew.md) adds six crew cameras and protects the first recorded cockpit cut. Use **Shift+X** to cycle them and **X** to return to instruments. [Play on this Mac](http://127.0.0.1:4357/flight.html) or [open Practice insertion](http://127.0.0.1:4357/flight.html?practice=burn). Select fast time with 3. Use Enter for both the start and cutoff, following the two zero cues. For a full flight take control with V in Transfer.
 
 Extract the whole ZIP. On Mac open **Start Sitara.command**. On Windows the corresponding launcher is **Start Sitara.cmd**. On Linux use `python3 serve_web.py`. The local launcher needs Python 3.9 or newer. Leave its terminal running, then stop it with Ctrl+C when done. Use **Start Sitara Low** or add `--low` to reduce rendering load. If Chrome is your preferred browser, open the printed link there.
 

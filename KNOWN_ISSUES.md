@@ -1,5 +1,7 @@
 # Known issues and untested targets
 
+[Web-24 Crew](documentation/web-24-crew.md) is the local camera build from 9b5f9cf. The cold High van screenshot exceeded 6 seconds once. Isolated preparation reruns passed on each tier. Nav landed later. Unreal cabin changes are isolated at 0aff6c3 pending the editor build, near-plane inspection and 25-frame playback proof.
+
 The first Fly action may still take tens of seconds on a cold shader cache. The launch clock waits. The virtual filming positions and facial details are illustrative. The 393 × 852 camera checks use desktop browser emulation. Physical phones and the first cut after walking aboard still need separate review.
 
 [Web-23 Insertion](documentation/web-23.md) includes the [instruments and ascent retry](documentation/piloting.md#read-the-climb) plus manual insertion. Keep the oversized shared assembly chunk (933 kB) under review. The [updated sunrise](documentation/ascent-dawn.md) resolves the instantaneous flash during the booster burn. The [separation retest](documentation/ascent-dawn.md#countdown-and-separation-retest) recovered the missing frames. Some Vite chunks exceed 500 kB. Cold startup and continuous performance need independent low-end hardware.

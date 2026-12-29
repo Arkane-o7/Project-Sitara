@@ -5,13 +5,13 @@ For the live crew cameras run `npm --prefix web run dev -- --port 4350` in the s
 
 Pilot a fictional Gaganyaan rehearsal from Sriharikota. Choose assistance, steer the rocket, shed spent stages and see whether your trajectory clears Earth. Explore the vehicle, take a crew seat or run a control desk. Review a recording and fly a different branch. [SITARA](PROJECT_VISION.md) is a working title. Both the local browser and desktop clients use the C++ flight model. New controls arrive in the browser first.
 
-## Play Web-23 Insertion
+## Play Web-24 Crew
 
-[Play the extracted game](http://127.0.0.1:4340/flight.html) · [Low graphics](http://127.0.0.1:4340/flight.html?quality=low&backend=gl) · [Package checks](documentation/web-23.md)
+[Play the extracted game](http://127.0.0.1:4357/flight.html) · [Low graphics](http://127.0.0.1:4357/flight.html?quality=low&backend=gl) · [Package checks](documentation/web-24-crew.md)
 
-On the development Mac the local ZIP is `.local/crew-loop/artifacts/package/Sitara-Web-23-Insertion.zip`. For offline use, extract it fully. Open **Start Sitara.command** or **Start Sitara Low.command** on Mac. From the extracted directory run `python3 serve_web.py` or add `--low`. This uses port 4179 by default. To restart the checked copy at 4340 from main use `python3 .local/crew-loop/artifacts/verify/launch23-01/Sitara-Web-23-Insertion/serve_web.py --no-open --port 4340`. Chrome on this Mac is the tested platform.
+On the development Mac the local ZIP is `artifacts/package/Sitara-Web-24-Crew.zip`. For offline use, extract it fully. Open **Start Sitara.command** or **Start Sitara Low.command** on Mac. From the extracted directory run `python3 serve_web.py` or add `--low`. This uses port 4179 by default. To restart the checked copy at 4357 from main use `python3 artifacts/package/Sitara-Web-24-Crew/serve_web.py --no-open --port 4357`. Chrome on this Mac is the tested platform.
 
-Select **Fly HLVM3** or press **F** to steer from launch. [Practice insertion](http://127.0.0.1:4340/flight.html?practice=burn) starts in transfer with manual service engine control. Press **3** for fast time and **Enter** at both zero crossings. The [earlier Web-22](http://127.0.0.1:4339/flight.html) stays available.
+Select **Fly HLVM3** or press **F** to steer from launch. [Practice insertion](http://127.0.0.1:4357/flight.html?practice=burn) starts in transfer with manual service engine control. Press **3** for fast time and **Enter** at both zero crossings. [Web-23 Insertion](documentation/web-23.md) remains available. The [earlier Web-22](http://127.0.0.1:4339/flight.html) stays available.
 
 ## Play the browser build
 

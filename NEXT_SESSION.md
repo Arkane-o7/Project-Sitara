@@ -1,6 +1,6 @@
 # Handoff · Fly HLVM3
 
-**30 December · live crew angles.** In `.local/mission-light` use port 4350 and run `cd web && BASE=http://127.0.0.1:4350 node --experimental-strip-types test/flight-crew-cuts.mjs`. Crew views, profile crops, editor, reverse seek and F3 tests passed. Next package and rerun the flight and return checks against the offline server. Preserve the parallel service-burn work below.
+[Play Web-24 Crew](http://127.0.0.1:4357/flight.html) · [Checks and review clips](documentation/web-24-crew.md). Restart from main with `python3 artifacts/package/Sitara-Web-24-Crew/serve_web.py --no-open --port 4357`. This ZIP predates Nav. Keep the separate native camera work at 0aff6c3 on feature/native-crew-cameras pending its editor build and the extended 25-frame cabin check. The 4 GB build projection exceeded the 100 GB budget. The next browser camera check is the cold first cut after walking aboard. Measure it separately from Fly and the phase bookmarks.
 
 **Latest direction, 29 December 2026.** Build a game with integrated photo and video modes. Prioritize [piloting](ROADMAP.md#fly-a-mission) over separate editor work. Work in .local/crew-loop on feature/flight-controls. The earlier recovery equipment study including its expected failing test is preserved on feature/recovery-gear at e5a5a5f. Do not merge that test until the equipment fits. Keep Dawn and the other playable extractions available.
 
