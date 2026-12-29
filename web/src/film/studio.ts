@@ -7,9 +7,11 @@ import {screen,icon} from './screen'
 import {available,compose,crewShot,fly,preset,selectCamera,wrap} from './lens'
 import {rail} from './rail'
 import {rehearsal,reopen,type Take} from './replay'
+import {label} from '../telemetry'
 import {picker,type Draft} from './picker'
+import {variants} from './branch-panel'
 import {shots} from './shots'
-import {clamp,decodeProject,library,mounts,saveProject,tickHz,type Lens,type Mount,type Project,type Target} from './project'
+import {clamp,decodeProject,library,mounts,saveNewFilms,saveProject,tickHz,type Lens,type Mount,type Project,type Target} from './project'
 import {Edit} from './edit'
 import {sequence,button,input,select} from './sequence'
 import {timeMap} from './time-map'
@@ -375,6 +377,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     current:()=>replay,stamp:timeline.stamp,pause,ready:()=>!opening&&!seeking&&!rendering,
     jump:tick=>review(null,tick),open,report
   })
+  variants({edit:()=>edit,current:()=>replay,saved:()=>root.dataset.saved==='true',stamp:timeline.stamp,open,report})
   async function open(take:Take,draft?:Draft){
     if(opening||seeking)return
     opening=true
@@ -384,6 +387,21 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
       const loaded=await reopen(take,scenes.begin(take))
       if(!loaded){status('Cancelled · Take unchanged');return}
       const prior=replay,next=loaded.project
+      if('fork' in take){
+        const {saveBase,base}=take.fork
+        try{
+          saveNewFilms(saveBase?[base,next]:[next])
+        }catch(e){
+          loaded.close()
+          if(e instanceof DOMException&&e.name==='QuotaExceededError')
+            throw Error('Not enough browser storage for another film. The original is unchanged.')
+          throw e
+        }
+        if(saveBase&&base.id===project.id){
+          project.saved=base.saved
+          root.dataset.saved='true'
+        }
+      }
       scenes.store({edit,saved:root.dataset.saved==='true'},next.id)
       replay=loaded
       frame=loaded.frame
@@ -398,7 +416,9 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
       prior.close()
       const saved=draft?.saved??!!next.saved
       root.dataset.saved=String(saved)
-      status(saved?'Saved locally':'Unsaved')
+      const last=loaded.events.at(-1)
+      const end=last?label(last):'Flight ready'
+      status('fork' in take?'Branch '+next.source.branch+' saved · '+end:saved?'Saved locally':'Unsaved')
     }catch(e){report(e)}
     finally{opening=false;scenes.finish()}
   }
@@ -411,7 +431,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
       if(!projects.length)list.textContent='No saved films here yet.'
       for(const p of projects){
         const row=document.createElement('button')
-        row.textContent=p.name+' · Tick '+p.tick
+        row.textContent=p.name+' · Tick '+p.tick+(p.origin?' · From B'+p.origin.branch:'')
         row.dataset.open=p.id
         row.onclick=()=>void open({project:p})
         list.append(row)

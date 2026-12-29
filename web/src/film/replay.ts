@@ -1,5 +1,6 @@
 import {Pilot} from '../pilot'
 import {loadFlight,type Progress} from '../load-flight'
+import {simulateVariant,variantProject,type Fork} from './variant'
 import {departure} from './departure'
 import {missionProject,fromDeparture,type Scene} from './scenes'
 import {createProject,sourceOf,type Project} from './project'
@@ -31,24 +32,31 @@ async function replay(pilot:Pilot,project:Project){
 
 // A scratch worker owns the entire load. An invalid file, a cancellation or
 // a model mismatch can never alter the active replay or a stored command log.
-export type Take={project:Project}|{record:string}|{scene:Scene}
+export type Take={project:Project}|{record:string}|{scene:Scene}|{fork:Fork}
 export async function reopen(take:Take,progress:Progress){
   const pilot=new Pilot()
   let installed=false
   try{
-    const project='project' in take?take.project:undefined
+    const fork='fork' in take?take.fork:undefined
+    const project='project' in take?take.project:fork?.base
     const record=project?.source.record??('record' in take?take.record:undefined)
     if('scene' in take&&fromDeparture(take.scene)){
       await departure(pilot)
       if(!progress({source:0,tick:+pilot.state.tick,target:+pilot.state.tick,ready:true}))return
-    }else if(!await loadFlight(pilot,record??7,progress))return
+    }else if(!await loadFlight(pilot,record??7,fork?step=>progress({...step,ready:false}):progress))return
     const {state,save}=await pilot.run('save')
     if(!save||record!==undefined&&save!==record)
       throw Error('The pilot could not reproduce the original recording.')
     const actual=sourceOf(state,save)
     if(project&&(Object.keys(actual) as (keyof typeof actual)[]).some(k=>actual[k]!==project.source[k]))
       throw Error('This model or mission revision does not match the film.')
-    const selected=project??missionProject(actual,pilot.events,'scene' in take?take.scene:undefined)
+    let selected=project??missionProject(actual,pilot.events,'scene' in take?take.scene:undefined)
+    if(fork){
+      if(!await simulateVariant(pilot,fork,progress))return
+      const result=await pilot.run('save')
+      if(!result.save)throw Error('The pilot could not save the new recording.')
+      selected=variantProject(fork.base,sourceOf(result.state,result.save),fork.decision,fork.chase)
+    }
     const loaded=await replay(pilot,selected)
     installed=true
     return loaded

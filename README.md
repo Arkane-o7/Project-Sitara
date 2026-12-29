@@ -5,6 +5,8 @@ Direct a fictional Gaganyaan rehearsal from the launch pad at Sriharikota to orb
 
 ## Play the browser build
 
+[Try flight variants](http://127.0.0.1:4185/flight.html?film=launch) from the main folder with `npm --prefix .local/crew-loop/web run dev -- --port 4185`. In **Scenes → Flight variants** compare **Nominal burn** with **Early cutoff** from the same parent. **Projects** keeps the films separate. [Controls and test results](documentation/director.md#flight-variants).
+
 [Direct Web-15 Departure](http://127.0.0.1:4333/flight.html?film=launch) or [use WebGL 2 Low](http://127.0.0.1:4333/flight.html?film=launch&quality=low&backend=gl). Restart the extraction from the main checkout with `python3 .local/crew-loop/artifacts/verify/film120/Sitara-Web-15-Departure/serve_web.py --no-open --port 4333`. Select **Scenes → Ready to leave**, press **Space**, then try **Export → WebM** at 960 × 540, 24 fps, In 2100, Out 2220. [Checks, controls and limitations](documentation/director.md#web-15-departure).
 
 [Board Web-14d Horizon at dawn](http://127.0.0.1:4354/flight.html?arm=1) or use [WebGL 2 Low](http://127.0.0.1:4354/flight.html?arm=1&quality=low&backend=gl). From the main checkout run `python3 artifacts/package/Sitara-Web-14d-Horizon/serve_web.py --no-open --port 4354`. Choose **Begin mission** and use the boarding controls below.

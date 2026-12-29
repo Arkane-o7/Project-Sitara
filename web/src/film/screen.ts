@@ -206,11 +206,42 @@ export function screen(canvas:HTMLCanvasElement){
   <dialog id="filmScenePanel" aria-labelledby="filmSceneHeading">
     <div class="film-row"><h2 id="filmSceneHeading">Choose a scene</h2><button id="filmSceneClose" aria-label="Close scenes">${icon('close')}</button></div>
     <p>Jump to a recorded event or start a separate take. The crew exercise runs from suit checks through ascent.</p>
+    <div class="film-row film-variants"><button id="filmVariants" aria-haspopup="dialog">Flight variants</button>
+      <span id="filmBranchInfo"></span></div>
     <div id="filmSceneList"></div>
     <div id="filmDrafts"></div>
     <div class="film-row"><button id="filmFlightImport">${icon('folder')} Open .sitara flight</button>
       <input type="file" hidden accept=".sitara" id="filmFlightFile" aria-label="Open a flight recording"></div>
     <p id="filmSceneNote" role="status">Switched takes stay here until you leave. Save to keep them.</p>
+  </dialog>
+  <dialog id="filmVariantPanel" aria-labelledby="filmVariantTitle">
+    <div class="film-row"><h2 id="filmVariantTitle">Flight variants</h2>
+      <button id="filmVariantClose" aria-label="Close flight variants">${icon('close')}</button></div>
+    <p id="filmVariantInfo"></p>
+    <section>
+      <h3>Ascent</h3>
+      <p id="filmBurnNote"></p>
+      <div class="film-variant-grid">
+        <button id="filmVariantNominal">Nominal burn</button>
+        <div><label for="filmBurnEnd">Cutoff at T+ (s)</label>
+          <input id="filmBurnEnd" required type="number" min="310" max="800" step="1" value="550">
+          <button id="filmVariantShort">Early cutoff</button></div>
+      </div>
+    </section>
+    <section>
+      <h3>Before ignition</h3>
+      <p id="filmPadNote"></p>
+      <div class="film-variant-grid">
+        <button id="filmVariantEscape">Pad escape</button>
+        <div><label for="filmHoldTime">Hold for (s)</label>
+          <input id="filmHoldTime" required type="number" min="1" max="120" step="1" value="20">
+          <button id="filmVariantHold">Delay ignition</button></div>
+      </div>
+    </section>
+    <label id="filmContinue"><input type="checkbox" id="filmFollow" checked><span id="filmFollowAt"></span></label>
+    <p id="filmVariantHelp">Each choice runs the simulator and saves a separate film. The original stays in Projects. Shots past the new end are trimmed.</p>
+    <p id="filmVariantError" role="alert"></p>
+    <button id="filmVariantParent">Open parent film</button>
   </dialog>
   <dialog id="filmBuild" aria-labelledby="filmBuildTitle">
     <h2 id="filmBuildTitle">Preparing the flight</h2>

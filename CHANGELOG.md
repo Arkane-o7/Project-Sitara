@@ -4,6 +4,10 @@
 
 - [Cobalt](documentation/cobalt.md#flight-and-return) adds a long-lens ignition, stage inserts, wind-aware jet motion, near-field heat refraction on High, orbital airglow, wave caps and a radio monitor for received crew requests.
 
+- The variant editor now includes the Cobalt crew and shell work. Older picture caches stay isolated. [Review](documentation/director.md#cobalt-integration).
+
+- Direct four independent flight variants, return to the parent and optionally add a chase cut after ground framing. [Review](documentation/director.md#flight-variants).
+
 - The browser crew now blink, breathe and flex their gloves during pressure checks. The capsule carries its [heating history](documentation/cobalt.md) through descent and recovery.
 
 - Web-15 Departure combines suit-room sound, the crew journey, Horizon illumination and movie export. Added a six-second shot recipe. [Review](documentation/director.md#web-15-departure).
