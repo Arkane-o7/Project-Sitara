@@ -335,6 +335,16 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
             Energy*FMath::Lerp(Lower,FLinearColor(.84f,.79f,.72f),float(Interior)));
         bRailLit=Track>0.;
     }
+    if (Preparing() && !State->GetObjectField(TEXT("prep"))->HasField(TEXT("trip"))) {
+        // The fitting room has no outdoor apertures. Low has no second
+        // directional shadow map, so a pad flood also lit the opaque set.
+        // Keep the ceiling lamps and a weak diffuse wall return on both tiers.
+        Light(0,FRotator::ZeroRotator,FLinearColor::Black,0.f);
+        Light(1,FRotator::ZeroRotator,FLinearColor::Black,0.f);
+        Light(2,FRotator(-38,-56,0),FLinearColor(.8f,.9f,1.f),.55f);
+        Light(3,FRotator(22,127,0),FLinearColor(.78f,.76f,.72f),.34f);
+        return;
+    }
     if (InStudy()) {
         Light(0,FRotator(-36,35,0),FLinearColor(1,.92f,.81f),2.65f);
         Light(1,FRotator(-18,216,0),FLinearColor(.64f,.81f,1),1.72f);

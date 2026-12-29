@@ -231,6 +231,7 @@ void ASitaraMode::StartPlay()
     bDescentProof=bRescueProof || bReentryProof || (!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraDescentTest")));
     bInlandProof=!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraInlandTest"));
     bEscapeProof=bInlandProof || (!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraEscapeTest")));
+    bPreparationProof=!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraPreparationTest"));
     bRoomProof=!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraRoomTest"));
     bGroundProof=!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraGroundTest"));
     bTitleProof=bGroundProof || bEscapeProof || (!TestLibrary.IsEmpty() && FParse::Param(Args,TEXT("SitaraTitleTest")));
@@ -282,16 +283,16 @@ void ASitaraMode::Sync()
 bool ASitaraMode::Issue(uint32 Action,double Value)
 {
     if (!Session || !State || Replay) return false;
-    const bool Fault=Action==SI_SQUALL || Action==SI_CUTOFF || Action==SI_PITCH_FAULT;
+    const bool Fault=Action==SI_SUIT_FAULT || Action==SI_SQUALL || Action==SI_CUTOFF || Action==SI_PITCH_FAULT;
     const bool Clock=Action==SI_RATE || Action==SI_PAUSE || Action==SI_RESUME;
-    const bool Local=Action==SI_WALK || Action==SI_USE || Action==SI_FIELD;
+    const bool Local=Action==SI_PREPARE || Action==SI_WALK || Action==SI_USE || Action==SI_FIELD;
     const bool Range=Action==SI_WORKS || Action==SI_ROLE || Action==SI_HOLD || Action==SI_RELEASE || Action==SI_COUNT ||
         Action==SI_POLL || Action==SI_WEATHER_REPORT || Action==SI_CREW_REPORT || Action==SI_VEHICLE_REPORT || Action==SI_SCRUB ||
         Action==SI_CALL || Action==SI_CANCEL_CALL || Action==SI_TRACK || Action==SI_FLAG_PATH;
     const uint32 Sender=static_cast<uint32>(State->GetNumberField(TEXT("role")));
     const bool Vessel=Action==SI_RECOVER || Action==SI_HELM || Action==SI_BOAT_SPEED || Action==SI_WELL ||
         (Action==SI_EXIT && Sender==SI_RECOVERY);
-    const auto Destination=Fault?(Action==SI_CUTOFF?SI_UPPER:SI_RANGE):
+    const auto Destination=Action==SI_SUIT_FAULT?SI_SERVICE:Fault?(Action==SI_CUTOFF?SI_UPPER:SI_RANGE):
         Vessel?SI_VESSEL:Clock?SI_CLOCK:Local?SI_SERVICE:
         (Range || (Action==SI_ESCAPE && Sender==SI_DIRECTOR))?SI_RANGE:SI_CAPSULE;
     const auto Code=si_send(Session,si_tick(Session),
@@ -457,6 +458,9 @@ void ASitaraMode::Present()
             Mesh->SetWorldTransform(FTransform(Rail*Turn,Installed(At),FVector(1.,1.,Length)));
         }
     }
+    // Keep components present on successive ticks registered. Cycling all
+    // visible crew sections through Hidden marked their render state dirty.
+    PlacePreparation(Pad,Rail);
     for (auto& Pair:Meshes) {
         const FString& Id=Pair.Key;
         if (OnPlatform && Id.StartsWith(TEXT("AP2."))) continue;
@@ -472,7 +476,7 @@ void ASitaraMode::Present()
             Id.StartsWith(TEXT("AXLE")) || Id==TEXT("CARRIER");
         if (Moving && (Freight || Id.StartsWith(TEXT("HSD")) || Id==TEXT("MOUNT") || Id==TEXT("T0"))) continue;
         if (Id.StartsWith(TEXT("REC.")) || Freight) {
-            Pair.Value->SetVisibility(false);
+            if (!PreparationParts.Contains(Id)) Pair.Value->SetVisibility(false);
             continue;
         }
         Pair.Value->SetVisibility(!Study && ((Id==TEXT("CAL"))==bShowRig));
@@ -736,6 +740,7 @@ void ASitaraMode::Present()
     FVector Horizon=(!bShowRig && !bOnFoot && View==0)?Radial:FieldUp;
     auto* Optics=CastChecked<USitaraOptics>(Camera->GetCameraComponent());
     Optics->Shift=FVector2D::ZeroVector;
+    Optics->CloseLensCm=-1.f;
     if (WorkStep && !Study && !Globe && !Title) {
         const auto& Views=Yard->GetArrayField(TEXT("views"));
         if (!Views.IsValidIndex(WorkView)) {
@@ -795,13 +800,14 @@ void ASitaraMode::Present()
         if (!FlightView()) Horizon=Radial;
     }
     const FVector Sun=Cm(SiteInv.RotateVector(Vec(State,TEXT("sun")))).GetSafeNormal();
+    if (Preparing()) PreparationCamera(Pad,Rail,Eye,Aim,Horizon,Fov);
     if (bSurvey) SurveyCamera(SurveyIndex(ProbeFrame/40),Center,Sun,Pad,Eye,Aim,Horizon,Fov);
     if (Globe && !Study) MapCamera(SiteInv,Center,Eye,Aim,Horizon,Fov);
     if (Study) Study->View(*this,Eye,Aim,Horizon,Fov);
     if (Title) TitleCamera(SiteInv,Center,Eye,Aim,Horizon,Fov);
     // Authored horizontal lenses keep at least their 16:9 framing on
     // wide displays. Fitted lenses already account for the real viewport.
-    if (!Title && !Globe && !Study && !WorkStep && !AtDesk() && !FlightView()) {
+    if (!Title && !Globe && !Study && !WorkStep && !AtDesk() && !FlightView() && !Preparing()) {
         int W=0,H=0;
         GetWorld()->GetFirstPlayerController()->GetViewportSize(W,H);
         if (H>0 && W*9>H*16) Fov=2.*FMath::RadiansToDegrees(
@@ -855,6 +861,7 @@ void ASitaraMode::Input(float Seconds)
     }
     if (Study) {Study->Input(*this,PC,Seconds); return;}
     if (AtYard()) { YardInput(PC,Seconds); return; }
+    if (!Globe && !InField() && PreparationInput(PC,Seconds)) return;
     if (!Globe && FieldInput(PC,Seconds)) return;
     if (MapInput(PC,Seconds)) return;
     if (CameraInput(PC)) return;
@@ -962,6 +969,7 @@ void ASitaraMode::Tick(float DeltaSeconds)
         if (auto* Viewport=GetWorld()->GetGameViewport()) Viewport->SetIgnoreInput(true);
         return;
     }
+    if (bPreparationProof) { ExercisePreparation(); return; }
     if (bRoomProof) { ExerciseRoom(); return; }
     if (bCameraProof) { ExerciseCamera(); return; }
     if (bDescentProof) { ExerciseDescent(); return; }

@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M3 · Suit room to the lift in Unreal
+
+Q02–06, Q09, Q15–20, Q22–24, Q28 and Q33–41. Implemented the crew and preparation orders, live control handoff, clear moving visors, cabin and vehicle lighting, four indoor and six road views, gauge, stair, skip and guided deck arrival. The first paired exposure test failed. Isolating the fitting room cut the worst indoor brightness difference from 135.43 to 5.58 of 255. High and Low repeated 45 checks each, with 1,320 rendered transforms per run. The 132-shot ground routes passed independently before the visibility optimization. All 100 native tests passed. Check artifacts/verify/prepue01* through prepue14* in the test worktree. The editor is playable, separate from the older packaged executable. Standalone platforms, new ship rerun, posture and actual exit motion remain open. [Verification](documentation/m3-prep.md#unreal-preparation-route).
+
 ## 2026-12-29 · M3 · Web-11b from two extractions
 
 Q02–07, Q09, Q15–20, Q22–24, Q28 and Q33–41. Packaged f0064e3 with tools/package_web.py. The ZIP and both extracted copies match. Port 4202 passed offline startup, crew and control-room actions, full return, escape, resume, both pads and live boat and crew timing. Compared both pilots, eight starts each, 125 preparation samples and 115 shuttle poses. Logs in artifacts/verify/launch11b*, pair11b*, extract11ba* and extract11bb* in the crew worktree. See STORAGE.md for 954,053,122 bytes recovered without losing paths. Hardware, remaining world fidelity and native preparation are open. [Verification](documentation/browser-week.md#web-11b-integrated-rehearsal).

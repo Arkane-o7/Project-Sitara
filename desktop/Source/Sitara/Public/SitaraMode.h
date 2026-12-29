@@ -52,6 +52,10 @@ public:
     bool bSteady = false;
     bool bDirected = false;
     bool bOnFoot = false;
+    bool Preparing() const;
+    bool CanPrepare() const;
+    int32 PreparationView=0;
+    FString PreparationLens() const;
     bool bCatchingUp = false;
     bool bInCabin = false;
     int32 Port = 0;
@@ -170,6 +174,19 @@ private:
     UPROPERTY() TObjectPtr<USitaraSound> Speaker;
     TSharedPtr<FSitaraRoom> Room;
     bool bRoom=false,bRoomProof=false;
+    bool bPreparationProof=false;
+    void ExercisePreparation();
+    bool PreparationInput(APlayerController* PC,float Seconds);
+    void PlacePreparation(const FVector& Pad,const FQuat& Rail);
+    void PreparationCamera(const FVector& Pad,const FQuat& Rail,FVector& Eye,FVector& Aim,FVector& Horizon,double& Fov);
+    UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> FittingLights;
+    UPROPERTY() TMap<FString,TObjectPtr<UProceduralMeshComponent>> ClearShields;
+    TMap<FString,int32> RescueLensSection;
+    TSet<FString> PreparationParts;
+    UPROPERTY() TMap<FString,TObjectPtr<UMaterialInstanceDynamic>> ShuttleLamps;
+    UPROPERTY() TArray<TObjectPtr<USpotLightComponent>> ShuttleBeams;
+    UPROPERTY() TObjectPtr<UPointLightComponent> ShuttleCeiling;
+    double PreparationYaw=0.,PreparationTilt=0.,PreparationZoom=1.;
     UPROPERTY() TObjectPtr<UCanvasRenderTarget2D> RoomAtlas;
     bool OpenRoom();
     void RoomInput(APlayerController* PC,float Seconds);
@@ -328,6 +345,7 @@ public:
     void DrawTracking(ASitaraMode& Mode);
     UPROPERTY() TObjectPtr<UTexture2D> TrackDay;
     void DrawField(ASitaraMode& Mode);
+    void DrawPreparation(ASitaraMode& Mode);
     void DrawMap(ASitaraMode& Mode);
     void DrawFiles(ASitaraMode& Mode);
     void DrawReplay(ASitaraMode& Mode);

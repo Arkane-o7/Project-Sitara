@@ -30,6 +30,7 @@ ASitaraCamera::ASitaraCamera(const FObjectInitializer& Init)
 void USitaraOptics::GetCameraView(float DeltaSeconds,FMinimalViewInfo& Result) {
     Super::GetCameraView(DeltaSeconds,Result);
     Result.OffCenterProjectionOffset=Shift;
+    if (CloseLensCm>0.f) Result.PerspectiveNearClipPlane=CloseLensCm;
 }
 
 namespace {

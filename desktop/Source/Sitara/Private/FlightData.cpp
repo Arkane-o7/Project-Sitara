@@ -51,6 +51,18 @@ bool ASitaraMode::LoadPack(const FString& Pack)
     if (!Base) return false;
     Base->EnsureIsComplete();
     UMaterialInterface* Visor=nullptr;
+    UMaterialInterface* Glazing=nullptr;
+    const auto ClearSurface=[&](UObject* Owner,FLinearColor Color,float Loss) {
+        if (!Glazing) {
+            Glazing=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SitaraGenerated/M_LiftGlass.M_LiftGlass"));
+            if (!Glazing) return static_cast<UMaterialInstanceDynamic*>(nullptr);
+            Glazing->EnsureIsComplete();
+        }
+        auto* Pane=UMaterialInstanceDynamic::Create(Glazing,Owner);
+        Pane->SetVectorParameterValue(TEXT("Tint"),Color);
+        Pane->SetScalarParameterValue(TEXT("TransmissionLoss"),Loss);
+        return Pane;
+    };
     UMaterialInterface* Cloth=nullptr;
     if (Version==3) {
         Cloth=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SitaraGenerated/M_Fabric.M_Fabric"));
@@ -151,15 +163,31 @@ bool ASitaraMode::LoadPack(const FString& Pack)
             Slot->SetMaterial(MeshSection,LiftSteel);
         } else if (Id==TEXT("LIFT") && Surface==TEXT("glazing")) {
             if (Finish!=TEXT("finish.lift_glass") || !(Tint.A>0.f && Tint.A<1.f)) return false;
-            auto* Glass=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SitaraGenerated/M_LiftGlass.M_LiftGlass"));
-            if (!Glass) return false;
-            Glass->EnsureIsComplete();
-            auto* Pane=UMaterialInstanceDynamic::Create(Glass,Slot.Get());
-            Pane->SetVectorParameterValue(TEXT("Tint"),Tint*.39f);
-            Pane->SetScalarParameterValue(TEXT("TransmissionLoss"),Tint.A);
+            auto* Pane=ClearSurface(Slot.Get(),Tint*.39f,Tint.A);
+            if (!Pane) return false;
             Slot->SetMaterial(MeshSection,Pane);
             UE_LOG(LogTemp,Display,TEXT("SITARA car panes %u faces, opacity %.4f"),I/3,Tint.A);
+        } else if ((Id==TEXT("REC.Van") || Id==TEXT("REC.Slide")) && Surface==TEXT("glazing")) {
+            auto* Pane=ClearSurface(Slot.Get(),Tint*.49f,.115f);
+            if (!Pane) return false;
+            Slot->SetMaterial(MeshSection,Pane);
         } else if (Surface==TEXT("optics") && Id.StartsWith(TEXT("REC.Suit"))) {
+            // Recovery uses a closed visor with ship reflections. Give the
+            // fitting and transport views an independent, hinged clear shell.
+            auto& Shield=ClearShields.FindOrAdd(Id);
+            if (Shield) return false;
+            Shield=NewObject<UProceduralMeshComponent>(Display);
+            Shield->SetMobility(EComponentMobility::Movable);
+            Shield->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Shield->SetCanEverAffectNavigation(false);
+            Shield->SetCastShadow(false);
+            Shield->SetVisibility(false);
+            Shield->RegisterComponent();
+            auto* Pane=ClearSurface(Shield.Get(),FLinearColor(.085f,.15f,.21f),.164f);
+            if (!Pane) return false;
+            Shield->CreateMeshSection(0,Points,Indices,Normals,{},Colors,{},false);
+            Shield->SetMaterial(0,Pane);
+            RescueLensSection.Add(Id,MeshSection);
             if (!Visor) {
                 Visor=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/SitaraGenerated/M_Visor.M_Visor"));
                 if (!Visor) return false;
@@ -173,6 +201,8 @@ bool ASitaraMode::LoadPack(const FString& Pack)
         } else {
             auto* Material=UMaterialInstanceDynamic::Create(Base,Slot.Get());
             Material->SetVectorParameterValue(TEXT("Color"),Tint);
+            if (Id==TEXT("REC.Van") && (Surface==TEXT("beam") || Surface==TEXT("tail") || Surface==TEXT("stop")))
+                ShuttleLamps.Add(Surface,Material);
             Material->SetScalarParameterValue(TEXT("Roughness"),Roughness);
             Material->SetScalarParameterValue(TEXT("Metallic"),Metallic);
             // Linear face radiance from glTF. This is separate from the

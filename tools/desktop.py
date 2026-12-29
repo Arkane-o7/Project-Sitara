@@ -26,17 +26,17 @@ def run(*args, **kwargs):
 
 def recording_suite(args):
     # Use one selection to name the UE flag, fresh snapshots and verifier.
-    counts={"room":202,"ground":0,"inland":22,"escape":44,"rescue":45,"reentry":8,"descent":23,
+    counts={"room":202,"preparation":0,"ground":0,"inland":22,"escape":44,"rescue":45,"reentry":8,"descent":23,
             "title":91,"files":48,"replay":50}
     enabled=[name for name in counts if getattr(args,name+"_test",False)]
     if len(enabled)>1:
         raise ValueError("Select one capture sequence at a time.")
     if not enabled:return "",0
     name=enabled[0]
-    if name=="ground":
-        script=ROOT/"desktop/Source/Sitara/Private/GroundSteps.inl"
+    if name in ("ground","preparation"):
+        script=ROOT/f"desktop/Source/Sitara/Private/{name.capitalize()}Steps.inl"
         counts[name]=sum(line.lstrip().startswith('{TEXT(') for line in script.read_text().splitlines())
-        if not counts[name]:raise ValueError("Ground test contains no observations")
+        if not counts[name]:raise ValueError(f"{name.capitalize()} test contains no observations")
     return name,counts[name]
 
 
@@ -78,6 +78,37 @@ def room_cache_ready(out,width,height,low):
         return False
 
 
+def preparation_cache_ready(out,width,height,low,count,archive):
+    """Repeat an already completed, bounded preparation tour at the same quality.
+
+    No launch, material cook or repair is inferred from the directory name.
+    Require an offscreen game exit, matching pilot and a full set of pairs.
+    """
+    if count<45 or not out.is_dir() or not archive.is_file():
+        return False
+    digest=b'SITARA archive='+hashlib.sha256(archive.read_bytes()).hexdigest().encode()
+    required=(b'-SitaraPreparationTest',b'-RenderOffScreen',b'-NoSound',b'-SitaraMute',
+              f'-ResX={width}'.encode(),f'-ResY={height}'.encode())
+    magic=bytes.fromhex('89504e470d0a1a0a0000000d49484452')+width.to_bytes(4,'big')+height.to_bytes(4,'big')
+    for folder in [out,*sorted(p for p in out.iterdir() if p.is_dir() and not p.is_symlink())]:
+        try:
+            game=(folder/'game.log').read_bytes()
+            if b'LogInit: Engine Version: 5.9.' not in game or b'LogExit: Exiting.' not in game:continue
+            command=next(s for s in game.splitlines() if s.startswith(b'LogInit: Command Line:')).split()
+            if (b'-SitaraLow' in command)!=low or not all(k in command for k in required):continue
+            if any(b'SITARA preparation complete' not in log or digest not in log or b': Error:' in log or
+                   log.count(b'SITARA preparation=')!=count for log in (game,(folder/'probe.log').read_bytes())):continue
+            for i in range(count):
+                frame=folder/f'preparation-{i:02}'
+                if not frame.with_suffix('.json').stat().st_size:break
+                with frame.with_suffix('.png').open('rb') as image:
+                    if image.read(24)!=magic:break
+            else:return True
+        except (OSError,StopIteration):
+            continue
+    return False
+
+
 def proof_path(out,label):
     if not re.fullmatch('[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}',label):
         raise ValueError('Choose a short alphanumeric proof label, with optional underscores or hyphens.')
@@ -105,6 +136,7 @@ def main():
     parser.add_argument("--cadence",type=int,choices=(30,60,144),help="fixed input clock in Hz, independent of measured frame time")
     parser.add_argument("--measure",type=int,choices=(1,2,3),help="time a demonstration without requesting screenshots")
     parser.add_argument("--inland-test",action="store_true",help="escape inland, retry at hold and open the saved impact")
+    parser.add_argument("--preparation-test",action="store_true",help="test suit-up, pressure loss, transfer and deck handover")
     parser.add_argument("--room-test",action="store_true",help="check the physical launch room and SHAR receiver")
     parser.add_argument("--ground-test",action="store_true",help="exercise assembly, rollout, refilling, replay and boarding")
     parser.add_argument("--escape-test",action="store_true",help="exercise a held pad escape and all three recoveries")
@@ -226,6 +258,9 @@ def main():
             warm=b'SITARA ground complete' in (previous/'game.log').read_bytes()
         if suite=='room':
             warm=room_cache_ready(previous,width,height,args.low)
+        if suite=='preparation' and args.mute:
+            archive=ROOT/'build/native'/('libsitara.a' if mac else 'Release/sitara.lib')
+            warm=preparation_cache_ready(previous,width,height,args.low,count,archive)
     check_space(out,extra=capture_bytes(width,height,count,warm))
     out.mkdir(exist_ok=args.proof_label is None,parents=True)
     if args.materials:
