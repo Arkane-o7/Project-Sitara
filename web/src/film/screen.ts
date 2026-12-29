@@ -184,6 +184,7 @@ export function screen(canvas:HTMLCanvasElement){
       <section aria-label="Clip details">
         <label>Start with<select id="filmClipSource"></select></label>
         <label>Clip name<input id="filmClipName" maxlength="64"></label>
+        <label>Camera<select id="filmClipCamera"></select></label>
         <div class="reel-range">
           <label>In tick<input id="filmClipIn" type="number" step="1" min="0" required></label>
           <label>Out · exclusive<input id="filmClipOut" type="number" step="1" min="1" required></label>
@@ -193,7 +194,7 @@ export function screen(canvas:HTMLCanvasElement){
           <button id="filmClipAdd">Add clip</button><button id="filmClipUpdate">Update</button>
           <button id="filmClipCue">Cue</button>
         </div>
-        <p>Clips follow your camera cuts and film speed. Return here to trim or repeat a moment.</p>
+        <p>Keep the original cuts or choose one camera for this clip. Check the mount with Cue.</p>
       </section>
     </div>
     <p id="filmReelNote" role="status"></p>

@@ -38,3 +38,5 @@
 }
 #filmEditor #filmExportReel{border:1px solid #435360;color:var(--tint);white-space:normal;width:100%}
 #filmExportRange .film-resume{margin:0}
+#filmReelList button small{display:block;font:11px/1.45 var(--mono);color:var(--tint);overflow:hidden;text-overflow:ellipsis}
+#filmEditor #filmReelList button:has(small){padding-block:5px}

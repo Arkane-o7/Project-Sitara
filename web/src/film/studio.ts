@@ -132,7 +132,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     $('#keyPose span').textContent=key?'Update key':'Add key'
     button('Drop').disabled=!key
     $('#filmGlass').textContent=label(lens.mount)+'  ·  '+(+lens.focal.toFixed(1))+' mm'
-    $('#filmActive').textContent=(edit.preview?'Preview · ':'')+track.name
+    $('#filmActive').textContent=(rolling?'Reel · ':edit.preview?'Preview · ':'')+track.name
     $('#filmActive').dataset.preview=String(!!edit.preview)
     $('#filmStats').textContent=canvas.width+' × '+canvas.height+'   /   '+world.backend
   }
@@ -149,6 +149,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     if(rendering)requireDevice()
     if(!available(lens.mount,state)){
       if(rendering)throw Error('Missing '+mounts[lens.mount]+' at tick '+state.tick+'. Check the cut.')
+      if(rolling)pause()
       const fallback=contextMount(state)??'chase'
       status('Mount unavailable · Showing '+mounts[fallback],true)
       lens=preset(fallback,state)
@@ -159,6 +160,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     finally{shot=undefined}
     if(world.cameras.mode!==camera){
       if(rendering)throw Error('Requested mount is unavailable at tick '+state.tick+'. Check the cut.')
+      if(rolling)pause()
       status('This mount is unavailable. Showing the chase camera.',true)
     }
   }
@@ -206,10 +208,10 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     $('#filmReelCount').textContent=n?n+(n===1?' clip':' clips'):''
     if(document.activeElement!==title)title.value=project.name
   }
-  function review(id:number|null,tick?:number){
+  function review(id:number|null,tick?:number,locked=false){
     pause()
     if(opening||seeking)return
-    edit.watch(id)
+    edit.watch(id,locked)
     rebuild()
     if(tick!==undefined&&tick!==project.tick)jump(tick)
     else refresh()
@@ -293,6 +295,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     cancelAnimationFrame(playbackFrame)
     if(rolling){
       rolling=undefined
+      $('#filmActive').textContent=(edit.preview?'Preview · ':'')+edit.track.name
       status(root.dataset.saved==='true'?'Saved locally':'Unsaved')
     }
     audio.send(frame.state,0)
@@ -341,7 +344,10 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     run.cuing=true
     audio.send(frame.state,0)
     run.index=index
-    desired=run.reel.spans[index].start
+    const span=run.reel.spans[index]
+    edit.watch(span.camera??null,true)
+    timeline.rebuild()
+    desired=span.start
     if(project.tick===desired)refresh()
     else await seek()
     if(rolling!==run||!playing)return
@@ -365,7 +371,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
       // Never step over a switch on a late preview frame. The first
       // ignition packet starts the audio clock at the solved event.
       if(desired>project.tick+1){
-        for(const marks of [replay.events,project.cuts,project.speeds]){
+        for(const marks of [replay.events,span?.camera?[]:project.cuts,project.speeds]){
           const marker=marks.find(k=>Number(k.tick)>project.tick&&Number(k.tick)<desired)
           if(marker)desired=Number(marker.tick)
         }
@@ -553,7 +559,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
       if(format!=='audio')world.outputSize(p.frame.width,p.frame.height)
       const listen=(state:Snapshot,lens:Lens,source:Project['listener'])=>{
         if(source==='camera'){
-          if(!available(lens.mount,state))throw Error('Missing microphone mount at tick '+state.tick+'.')
+          if(!available(lens.mount,state))return undefined
           selectCamera(world,lens.mount)
         }
         shot=lens

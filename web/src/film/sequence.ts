@@ -83,7 +83,9 @@ export function sequence({edit,change,review,stamp,newCamera}:Actions){
     button('Cut').disabled=track.id===cut.camera
     angle.value=String(track.id)
     if(document.activeElement!==name)name.value=track.name
-    button('Remove').disabled=project.cuts.some(c=>c.camera===track.id)
+    const used=project.reel?.some(c=>c.camera===track.id)
+    button('Remove').disabled=!!used||project.cuts.some(c=>c.camera===track.id)
+    button('Remove').title=used?'Used by a clip in the reel':'Remove camera'
     button('Undo').disabled=!e.canUndo
     button('Redo').disabled=!e.canRedo
     $('#filmCurveRow').hidden=!track.keys.length

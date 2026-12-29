@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Pin a camera to a clip, replay a moment through another lens and carry the selected microphone into the movie. Added a measured Opus phase check and a stern recovery highlight. [Review](documentation/director.md#alternate-angles).
+
 - Provide a local Web-19 Reel player and compare ground and orbital highlight previews with independent native poses. [Review](documentation/director.md#web-19-reel).
 
 - Join short moments from across a flight, repeat and trim clips, then render the reel with event-aware shutter and synchronized sound. [Review](documentation/director.md#build-a-reel).

@@ -6,12 +6,19 @@ import {openBrowser} from './browser.mjs'
 
 const base=process.env.BASE??'http://127.0.0.1:4185'
 const out=process.env.ART??'../artifacts/film-reel'
-const clips=[
+const angles=process.env.ANGLES==='1'
+const clips=angles?[
+  {name:'Ignition at the table',start:1195,end:1220,camera:2},
+  {name:'Inside the module',start:1195,end:1220,camera:1},
+  {name:'Across the range',start:1293,end:1323,camera:3},
+  {name:'Looking back',start:1293,end:1323,camera:4}
+]:[
   {name:'Junction',start:114935,end:114965},
   {name:'Glove test',start:620630,end:620653},
   {name:'Ignition',start:626786,end:626828},
   {name:'Junction',start:114935,end:114965}
 ]
+const first=angles?1200:114890,last=clips.at(-1),scene=angles?'launch':'junction&preroll=3'
 await mkdir(out,{recursive:true})
 const browser=await openBrowser()
 try{
@@ -36,44 +43,55 @@ try{
     await file.saveAs(path)
     return (await stat(path)).size
   }
-  await page.goto(base+'/flight.html?film=junction&preroll=3&mute&'+(tier==='gl'?'backend=gl&quality=low':'quality=high'))
-  await ready(114890)
+  await page.goto(base+'/flight.html?film='+scene+'&mute&'+(tier==='gl'?'backend=gl&quality=low':'quality=high'))
+  await ready(first)
+  if(angles){
+    await choose('Mount','seat')
+    await click('Shots')
+    await click('LaunchEdit')
+  }
   const initial=await read()
   await click('Export')
   await click('ExportReel')
   assert.equal(await el('ReelPlay').isEnabled(),false)
-  assert.equal(await el('ClipIn').inputValue(),'114890')
+  assert.equal(await el('ClipIn').inputValue(),String(first))
   await click('Highlights')
   const moments=(await read()).film.reel
   console.log(tier,'highlights',moments.map(c=>c.name))
-  assert.ok(moments.some(c=>c.start<626792&&c.end>626792))
+  const ignition=angles?1200:626792
+  assert.ok(moments.some(c=>c.start<ignition&&c.end>ignition))
   assert.ok(!moments.some(c=>c.name==='Splashdown'))
   await shot('moments')
   await click('ReelUndo')
   assert.equal((await read()).film.reel,undefined)
   await choose('ClipSource','1')
-  assert.ok(Number(await el('ClipIn').inputValue())<=114890)
-  await field('ClipOut',1)
+  assert.ok(Number(await el('ClipIn').inputValue())<=first)
+  await field('ClipOut',await el('ClipIn').inputValue())
   assert.equal(await el('ClipAdd').isEnabled(),false)
-  for(const clip of [clips[0],clips[2],clips[1]]){
+  async function details(clip){
     await field('ClipName',clip.name)
     await field('ClipIn',clip.start)
     await field('ClipOut',clip.end)
+    if(clip.camera)await choose('ClipCamera',String(clip.camera))
+  }
+  for(const clip of [clips[0],clips[2],clips[1]]){
+    await details(clip)
     await click('ClipAdd')
   }
   await click('Earlier')
   await click('Later')
   await click('Earlier')
   await el('ReelList').locator('button').first().click()
+  if(angles)await details(last)
   await click('ClipAdd')
-  await field('ClipIn',114936)
+  await field('ClipIn',last.start+1)
   await click('ClipUpdate')
-  assert.equal((await read()).film.reel.at(-1).start,114936)
+  assert.equal((await read()).film.reel.at(-1).start,last.start+1)
   await click('ReelRemove')
   await click('ReelUndo')
   await click('ReelUndo')
   assert.deepEqual((await read()).film.reel,clips)
-  assert.equal(await el('ClipIn').inputValue(),'114935')
+  assert.equal(await el('ClipIn').inputValue(),String(last.start))
   await shot('trim')
   for(const [width,height] of [[320,568],[667,375],[1366,768]]){
     await page.setViewportSize({width,height})
@@ -83,24 +101,30 @@ try{
   }
   console.log(tier,'cue',await el('ClipIn').inputValue())
   await click('ClipCue')
-  await ready(114935)
+  await ready(last.start)
+  if(angles)assert.equal((await read()).film.camera,last.camera)
   await click('Undo')
-  await ready(114890)
+  await ready(first)
   assert.equal((await read()).film.reel.length,3)
   await click('Redo')
-  await ready(114935)
+  await ready(last.start)
   await click('Save')
   await page.waitForSelector('#filmEditor[data-saved=true]')
   const saved=await read()
   await page.reload()
-  await ready(114890)
+  await ready(first)
   await click('Library')
   await page.locator('[data-open]').first().click()
-  await ready(114935)
+  await ready(last.start)
   const restored=await read()
   assert.deepEqual(restored.film.reel,clips)
   assert.equal(restored.film.source.record,initial.film.source.record)
   assert.deepEqual(restored.state,saved.state)
+  assert.deepEqual(restored.film.cuts,initial.film.cuts)
+  if(angles){
+    await choose('Camera','1')
+    assert.equal(await el('Remove').isEnabled(),false)
+  }
   await choose('Rate','5')
   await click('EditTab')
   await click('Reel')
@@ -108,7 +132,7 @@ try{
     window.timelineProof=[]
     function record(){
       const {film:f,presented}=JSON.parse(window.render_game_to_text())
-      if(f.playing&&!f.cuing&&!f.seeking)window.timelineProof.push([f.clip,f.tick,Number(presented)])
+      if(f.playing&&!f.cuing&&!f.seeking)window.timelineProof.push([f.clip,f.tick,Number(presented),f.camera])
       if(!window.timelineProof.length||f.playing)requestAnimationFrame(record)
     }
     requestAnimationFrame(record)
@@ -120,9 +144,9 @@ try{
     const rows=preview.filter(([id])=>id===i)
     assert.equal(rows[0]?.[1],c.start,JSON.stringify(preview))
     assert.equal(rows.at(-1)?.[1],c.end-1)
-    assert.ok(rows.every(([,t,shown])=>t===shown&&t>=c.start&&t<c.end))
+    assert.ok(rows.every(([,t,shown,cam])=>t===shown&&t>=c.start&&t<c.end&&(!c.camera||cam===c.camera)))
   }
-  assert.equal((await read()).presented,'114964')
+  assert.equal((await read()).presented,String(last.end-1))
   await click('Reel')
   await click('ReelExport')
   assert.equal(await el('UseReel').isChecked(),true)
@@ -143,7 +167,7 @@ try{
   await choose('Fps','24/1')
   await choose('Shutter',process.env.SHUTTER??'180')
   await shot('forecast')
-  assert.match(await el('Forecast').textContent(),/150 frames · 6.250 s/)
+  assert.match(await el('Forecast').textContent(),angles?/132 frames · 5.500 s/:/150 frames · 6.250 s/)
   let output
   if(process.env.RENDER==='1'){
     const begin=performance.now()
@@ -160,10 +184,10 @@ try{
   }
   await click('ExportClose')
   const final=await read()
-  assert.equal(final.presented,'114964')
+  assert.equal(final.presented,String(last.end-1))
   assert.equal(final.film.source.record,initial.film.source.record)
   assert.deepEqual(final.film.reel,clips)
-  await writeFile(out+'/'+tier+'.json',JSON.stringify({backend:final.backend,preview,output,moments,clips,version:browser.version()}))
+  await writeFile(out+'/'+tier+'.json',JSON.stringify({backend:final.backend,preview,output,moments,clips,version:browser.version(),state:angles?initial.state:undefined}))
   assert.deepEqual(errors,[])
   console.log(tier,preview.length,'preview poses',output??'UI only')
   await page.close()

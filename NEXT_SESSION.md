@@ -8,7 +8,7 @@ Restart Web-19 from main with `python3 .local/crew-loop/artifacts/verify/film217
 
 Restart the Web-18 extraction from main with `python3 .local/crew-loop/artifacts/verify/film197/Sitara-Web-18-Campaign/serve_web.py --no-open --port 4335`. Press **Space** to cross the turnback. Choose **Scenes → Suit room** or **Ignition** on the same recording. The ground timing, telescope site and loading choreography are estimates. For a short cut try **Export → WebM movie**, ticks 114899–115019, active camera sound, 960 × 540 at 24 fps and a 180° shutter. Use Flight files to move saves between ports.
 
-[**Open the development preview**](http://127.0.0.1:4185/flight.html?film=junction&preroll=3) · [Low preview](http://127.0.0.1:4185/flight.html?film=junction&preroll=3&quality=low&backend=gl) · [Edit a reel](documentation/director.md#build-a-reel)
+[**Open the development preview**](http://127.0.0.1:4185/flight.html?film=junction&preroll=3) · [Low preview](http://127.0.0.1:4185/flight.html?film=junction&preroll=3&quality=low&backend=gl) · [Edit a reel](documentation/director.md#build-a-reel) · [Alternate camera takes](documentation/director.md#alternate-angles)
 
 Choose **Edit → Build a reel → Add 7 highlights → Play reel** to jump from the booster lift to the junction, crew and ascent. Use **Export reel** for a movie with separate tracks. Press **Space** on the main timeline to play the last three seconds before the turnback and cut to the elevated camera. Preview **Ground · Reverse** at **Approach to the pad** for the view over the deck. Choose **Scenes → Suit room** or **Ignition** to jump ahead on that recording. Ground timings and the pier are estimates. Restart from the main checkout with `cd .local/crew-loop/web && npm run dev -- --port 4185`. Save before page reloads.
 
@@ -45,7 +45,7 @@ The crew worktree includes visual revisions through ca78956. The Web-10b baselin
 
 ## Now
 
-**Owner priority, 29 December 2026.** Continue [the launch film](ROADMAP.md#direct-a-launch-film) on feature/film-director in .local/crew-loop. Keep Dawn, Ground, the pose evidence and concurrent branches. The Web-12-Director extraction stays on 4331. Keep 4185 for development. Give a repeated moment its own camera choice. Show the crew in the first orbital highlight, include the recovery handoff, and check on both renderers with synchronized sound. Preserve concurrent arm work and integrate reviewed changes.
+**Owner priority, 29 December 2026.** Continue [the launch film](ROADMAP.md#direct-a-launch-film) on feature/film-director in .local/crew-loop. Keep Dawn, Ground, the pose evidence and concurrent branches. The Web-12-Director extraction stays on 4331. Keep 4185 for development. Fit three suited occupants to the flight couches from G29 and the shared handover rig. Check both detail levels, face, window and audience views. Investigate the WebGL first-visit stall. Preserve concurrent arm work and integrate reviewed changes.
 
 Check `python3 tools/quiet.py` and `python3 ../../tools/quiet.py` in the .local/crew-loop checkout before automated work. Use `python3 tools/storage.py --include ~/Movies/Sitara` from the main checkout. Keep all testing muted and offscreen. Keep the playable main checkout and the pad branch independent until tests pass.
 
@@ -63,4 +63,4 @@ The [escape exterior](research/geometry.md) is rebuilt in both clients. Keep the
 
 Keep the [folded camera and joint sweeps](documentation/m2-arrays.md) in the geometry review. The paired wings are live. The shoulder wrap and CM crown need another calibrated view.
 
-The registered launcher and revised crew were verified on main at 7fdaf6e, with newer suit work through 4c7c3b5 and port 4173. Its older standalone Mac archive artifacts/package/local and reference-d925 predate that work. Keep artifacts/package/isolated and reference-9c for M1 and the other saved reference pilot directories. Radio pilots are in the main checkout build/r-native and build/r-wasm. See [verification](documentation/director.md#web-19-reel). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+The registered launcher and revised crew were verified on main at 7fdaf6e, with newer suit work through 4c7c3b5 and port 4173. Its older standalone Mac archive artifacts/package/local and reference-d925 predate that work. Keep artifacts/package/isolated and reference-9c for M1 and the other saved reference pilot directories. Radio pilots are in the main checkout build/r-native and build/r-wasm. See [verification](documentation/director.md#alternate-angles). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.

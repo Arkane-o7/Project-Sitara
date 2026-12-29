@@ -63,9 +63,10 @@ export function listen({world,edit,pause,change,notice}:Options){
       delay.textContent='No microphone at this position.'
       return
     }
-    const moved=lastCamera!==e.track.id||lastCut!==e.cut.tick||lastMount!==e.lens.mount
+    const activeCut=e.preview===null?e.cut.tick:-1
+    const moved=lastCamera!==e.track.id||lastCut!==activeCut||lastMount!==e.lens.mount
     if(!rate||lastSource!==p.listener||p.listener==='camera'&&moved)player.reset()
-    lastCut=e.cut.tick
+    lastCut=activeCut
     lastMount=e.lens.mount
     lastSource=p.listener
     lastCamera=e.track.id

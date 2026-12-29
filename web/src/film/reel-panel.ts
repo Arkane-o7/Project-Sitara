@@ -3,8 +3,8 @@ import {selector as $} from '../platform'
 import {label} from '../telemetry'
 import type {FlightEvent} from '../pilot'
 import type {Edit} from './edit'
-import {onAir,reelLimit,segment,type Clip} from './project'
-import {highlights,program,type Program} from './reel'
+import {onAir,reelLimit,segment,type CameraTrack,type Clip} from './project'
+import {highlightEdit,program,type Program} from './reel'
 import {button,input,select} from './sequence'
 
 type Hooks={
@@ -15,7 +15,7 @@ type Hooks={
   change:(work:(edit:Edit)=>void)=>void
   warn:(text:string)=>void
   stamp:(tick:number)=>string
-  review:(id:null,tick:number)=>void
+  review:(id:number|null,tick:number,locked:boolean)=>void
   play:(reel:Program)=>void
 }
 const count=(n:number)=>n+(n===1?' clip':' clips')
@@ -24,13 +24,15 @@ export function reelPanel({edit,events,ready,pause,change,warn,stamp,review,play
   const panel=$<HTMLDialogElement>('#filmReelPanel')
   const list=$('#filmReelList'),note=$('#filmReelNote'),readout=$('#filmClipReadout')
   const name=input('ClipName'),start=input('ClipIn'),end=input('ClipOut'),source=select('ClipSource')
+  const angle=select('ClipCamera')
   const add=button('ClipAdd'),update=button('ClipUpdate'),cue=button('ClipCue'),append=button('Highlights')
   const earlier=button('Earlier'),later=button('Later'),remove=button('ReelRemove'),undo=button('ReelUndo')
   const run=button('ReelPlay'),output=button('ReelExport')
   const clips=()=>edit().project.reel??[]
   const selections:number[]=[]
   let selected=-1,choices:Clip[]=[],moments:Clip[]=[]
-  const clip=()=>({start:start.valueAsNumber,end:end.valueAsNumber,name:name.value.trim()})
+  const clip=():Clip=>({start:start.valueAsNumber,end:end.valueAsNumber,name:name.value.trim(),
+    ...(angle.value?{camera:Number(angle.value)}:{})})
   function validate(){
     const c=clip(),p=edit().project
     const valid=c.name.length>0&&c.name.length<=64&&Number.isInteger(c.start)&&Number.isInteger(c.end)&&
@@ -45,6 +47,7 @@ export function reelPanel({edit,events,ready,pause,change,warn,stamp,review,play
   }
   function fill(c:Clip){
     name.value=c.name
+    angle.value=c.camera===undefined?'':String(c.camera)
     start.value=String(c.start)
     end.value=String(c.end)
     validate()
@@ -63,6 +66,8 @@ export function reelPanel({edit,events,ready,pause,change,warn,stamp,review,play
   function refresh(i:number,feedback:string){
     const p=edit().project,items=clips(),n=items.length
     list.replaceChildren()
+    angle.replaceChildren(new Option('Follow camera cuts',''))
+    for(const c of p.cameras)angle.add(new Option(c.name,String(c.id)))
     const clock=n?program(p,items):undefined
     $('#filmReelLength').textContent=n?count(n)+' · '+duration(clock!.duration):'Empty'
     if(!n)list.textContent='Add a clip or start with highlights from this recording.'
@@ -71,6 +76,12 @@ export function reelPanel({edit,events,ready,pause,change,warn,stamp,review,play
       const order=document.createElement('span'),title=document.createElement('span'),time=document.createElement('span')
       order.textContent=String(span.index+1).padStart(2,'0')
       title.textContent=span.name
+      const camera=p.cameras.find(c=>c.id===span.camera)
+      if(camera){
+        const credit=document.createElement('small')
+        credit.textContent=camera.name
+        title.append(credit)
+      }
       time.textContent=duration(span.stop-span.offset)
       b.append(order,title,time)
       b.title=span.name+' · '+stamp(span.start)+' · Tick '+span.start+' to '+span.end
@@ -86,10 +97,11 @@ export function reelPanel({edit,events,ready,pause,change,warn,stamp,review,play
     list.querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'})
     note.textContent=n===reelLimit?'The reel is full. Remove a clip to add another.':feedback
   }
-  function write(items:Clip[],index:number,message:string){
+  function write(items:Clip[],index:number,message:string,added?:CameraTrack){
     change(e=>{
       e.remember()
       const p=e.project
+      if(added)p.cameras.push(added)
       if(items.length){
         p.reel=items
         if(p.output)p.output.reel=true
@@ -119,10 +131,13 @@ export function reelPanel({edit,events,ready,pause,change,warn,stamp,review,play
   }
   for(const field of [name,start,end])field.oninput=()=>{source.value='';validate()}
   source.onchange=()=>fill(choices[Number(source.value)])
-  append.onclick=()=>write([...clips(),...moments],clips().length,'Added '+count(moments.length)+' from recorded events')
+  append.onclick=()=>{
+    const {clips:batch,added}=highlightEdit(edit().project,events())
+    write([...clips(),...batch],clips().length,'Added '+count(batch.length)+(added?' and a crew seat camera':' from recorded events'),added)
+  }
   add.onclick=()=>{if(validate())write([...clips(),clip()],clips().length,'Added clip '+(clips().length+1))}
   update.onclick=()=>{if(validate())write(clips().map((c,i)=>i===selected?clip():c),selected,'Updated clip '+(selected+1))}
-  cue.onclick=()=>{if(validate()){panel.close();review(null,start.valueAsNumber)}}
+  cue.onclick=()=>{if(validate()){panel.close();review(clip().camera??null,start.valueAsNumber,true)}}
   run.onclick=()=>{panel.close();play(program(edit().project,clips()))}
   output.onclick=()=>{
     panel.close()
@@ -137,7 +152,7 @@ export function reelPanel({edit,events,ready,pause,change,warn,stamp,review,play
     const p=edit().project,last=p.source.end,at=Math.min(p.tick,last-1)
     const shot=segment(p.cuts,at),camera=onAir(p,at).name
     selections.length=0
-    moments=highlights(events(),last)
+    moments=highlightEdit(p,events()).clips
     start.max=String(last-1)
     end.max=String(last)
     choices=[

@@ -28,15 +28,16 @@ function steps({keys}:CameraTrack){
 export function shutterPlan(job:Job,clock:ReturnType<typeof cadence>,events:FlightEvent[]){
   const {project,end}=job,angle=project.frame.shutter
   if(!angle)return ()=>undefined
-  const global=[end,...events.map(e=>+e.tick),...project.speeds.map(k=>k.tick),
-    ...project.cuts.map(k=>k.tick)].sort((a,b)=>a-b)
+  const global=[end,...events.map(e=>+e.tick),...project.speeds.map(k=>k.tick)].sort((a,b)=>a-b)
+  const cuts=project.cuts.map(k=>k.tick)
   const optical=new Map(project.cameras.map(c=>[c.id,steps(c)]))
   const period=clock.d/clock.n*angle/360,count=strata(angle)
   return (index:number,holdAt?:number):Exposure=>{
     const opening=index*clock.d/clock.n,tick=clock.tick(opening)
-    const track=onAir(project,tick)
     const clip=clock.span(opening)
-    const stop=Math.min(clip.end,next(global,tick),next(optical.get(track.id)!,tick),holdAt??Infinity)
+    const track=onAir(project,tick,clip.camera)
+    const cut=clip.camera===undefined?next(cuts,tick):Infinity
+    const stop=Math.min(clip.end,cut,next(global,tick),next(optical.get(track.id)!,tick),holdAt??Infinity)
     const seconds=Math.min(period,clock.time(stop,clip)-opening)
     if(!(seconds>0))throw Error('No exposure remains inside this shot.')
     const ticks=Array.from({length:count},(_,i)=>clock.tick(opening+(i+.5)*seconds/count))

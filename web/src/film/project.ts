@@ -22,7 +22,7 @@ export type Lens={
 export type CameraKey=Lens & {tick:number; curve:keyof typeof curves}
 export type CameraTrack={id:number; name:string; pose:Lens; keys:CameraKey[]}
 export type Cut={tick:number; camera:number}
-export type Clip={start:number;end:number;name:string}
+export type Clip={start:number;end:number;name:string;camera?:number}
 export const reelLimit=256
 export type Flight=Pick<Snapshot,'scenario'|'revision'|'model'|'seed'|'run'|'branch'>&{record:string; end:number}
 export type Project={
@@ -88,8 +88,8 @@ export function keyed(track:CameraTrack,tick:number):Lens{
   if(a.focus&&b.focus)lens.focus=1/lerp(1/a.focus,1/b.focus)
   return lens
 }
-export function onAir(project:Project,tick=project.tick){
-  const id=project.cuts[segment(project.cuts,tick)].camera
+export function onAir(project:Project,tick=project.tick,camera?:number){
+  const id=camera??project.cuts[segment(project.cuts,tick)].camera
   const track=project.cameras.find(c=>c.id===id)
   if(!track)throw Error('The cut references a missing camera.')
   return track
@@ -130,7 +130,8 @@ export function decodeProject(text:string):Project{
     !ordered(p.speeds)||p.speeds[0]?.tick!==0||!p.speeds.every(k=>numeric(k.rate,.05,100))||
     !f||![f.width,f.height].every(x=>Number.isInteger(x)&&numeric(x,64,8192))||
     p.reel!==undefined&&(!Array.isArray(p.reel)||!p.reel.length||p.reel.length>reelLimit||
-      !p.reel.every(c=>c&&named(c.name)&&tick(c.start)&&tick(c.end)&&c.start<c.end))||
+      !p.reel.every(c=>c&&named(c.name)&&tick(c.start)&&tick(c.end)&&c.start<c.end&&
+        (c.camera===undefined||p.cameras.some(track=>track.id===c.camera))))||
     p.output!==undefined&&(!p.output||!tick(p.output.start)||!tick(p.output.end)||p.output.end<=p.output.start||
       p.output.reel!==undefined&&(typeof p.output.reel!=='boolean'||p.output.reel&&!p.reel))||
     !Array.isArray(f.fps)||f.fps.length!==2||!f.fps.every(x=>Number.isInteger(x)&&numeric(x,1,120000))||

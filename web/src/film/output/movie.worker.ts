@@ -4,6 +4,7 @@ import {write,type Sink} from './zip'
 import {units,webm,type Block} from './webm'
 import type {MovieRequest} from './movie'
 import {sampleRate} from './cadence'
+import {movieFilter} from './opus'
 
 let cancelled=false
 const progress=(progress:string,portion:number)=>self.postMessage({progress,portion})
@@ -16,6 +17,7 @@ const defer=()=>new Promise<void>(resolve=>setTimeout(resolve,0))
 async function sound({master,mix,audio}:MovieRequest,spool:Sink){
   let error:Error|undefined,header:Uint8Array|undefined,offset=0
   const locations:number[]=[0]
+  const filter=await movieFilter(audio)
   const encoder=new AudioEncoder({
     error:e=>{error=e},
     output:(packet,metadata)=>{
@@ -47,8 +49,8 @@ async function sound({master,mix,audio}:MovieRequest,spool:Sink){
       const from=dataOffset+4*i
       const bytes=await mix.slice(from,from+4*numberOfFrames).arrayBuffer()
       if(bytes.byteLength!==4*numberOfFrames)throw Error('Short mix file.')
-      const data=new AudioData({format:'s16',sampleRate,numberOfChannels:2,numberOfFrames,
-        timestamp:Math.round(i*1e6/sampleRate),data:bytes})
+      const data=new AudioData({format:filter?'f32':'s16',sampleRate,numberOfChannels:2,numberOfFrames,
+        timestamp:Math.round(i*1e6/sampleRate),data:filter?filter(new Int16Array(bytes)):bytes})
       try{encoder.encode(data)}finally{data.close()}
       while(encoder.encodeQueueSize>2&&!error&&!cancelled)await defer()
       if(error)throw error

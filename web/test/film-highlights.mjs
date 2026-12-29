@@ -70,7 +70,7 @@ try{
     console.log(tier,scene,clips.map(c=>c.name))
     assert.equal(f.backend,tier==='gl'?'WebGL 2':'WebGPU')
     if(scene==='junction')assert.equal(clips.length,7)
-    if(scene==='window')for(const name of ['At the window','Coming home','Blackout','Under canopy','Splashdown'])
+    if(scene==='window')for(const name of ['At the window','Coming home','Blackout','Under canopy','Splashdown','Stern handoff'])
       assert.ok(clips.some(c=>c.name===name),name)
     const times=clips.flatMap(c=>[c.start,c.end-1])
     const row=native(commands,times)
@@ -108,6 +108,11 @@ try{
       assert.deepEqual(range.at(-1).state,row.frames[2*i+1].state)
       assert.ok(range.every(r=>r.tick===r.presented&&r.tick>=c.start&&r.tick<c.end))
       for(const t of boundaries[i])assert.ok(range.some(r=>r.tick===t),c.name+' missed '+t)
+    }
+    if(scene==='window'){
+      assert.equal(seen[0].mount,'seat')
+      assert.ok(clips[0].camera)
+      assert.equal(clips.at(-1).name,'Stern handoff')
     }
     await shot('last')
     await click('Reel')

@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Choose a camera for each occurrence
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Replayed ignition twice and held two different angles through a source cut. The independent sound solver predicted the first audible sample within 0.63 samples. Corrected a three-sample bass offset after measuring the encoder, preserving all WAV and PNG payloads. Both movie decodes passed, including fresh playback without drops. Verified 38 orbital boundaries including stern handoff on both renderers, the original 26 ground boundaries, controls and a single-range movie. See film224–239. Storage 99.571 GB and 35.46 GB free before the small seat review. [Verification](documentation/director.md#alternate-angles).
+
 ## 2026-12-29 · M4 and M6 · Verify the isolated reel editor
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Web-19 Reel runs on 4336. Verified 60 site files, both offline clients, four-clip round trips and native comparisons at 26 ground and 35 orbital boundaries per renderer. One initial Edit click timed out. Two measured reruns passed with the same input deadline. Timings and archive restoration in film217–223. Annotated source tag playable-m6-web-19-reel resolves to 2f09599 on origin. Shared 97.25 MB of identical stage files and compacted redundant decoder trials by 358.43 MB with lossless, byte-tested patches. Last full estimate 99.228 GB with 35.83 GB free. [Verification](documentation/director.md#web-19-reel).

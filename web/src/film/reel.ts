@@ -1,5 +1,5 @@
 import type {FlightEvent} from '../pilot'
-import {reelLimit,type Clip,type Project} from './project'
+import {defaultLens,keyed,reelLimit,type CameraTrack,type Clip,type Project} from './project'
 import {timeMap} from './time-map'
 
 // The program clock can visit a mission tick more than once. A source to
@@ -8,13 +8,14 @@ export function program(p:Project,clips:Clip[]){
   if(!clips.length||clips.length>reelLimit)throw Error('Choose between one and '+reelLimit+' clips.')
   const clock=timeMap(p)
   let duration=0,ticks=0
-  const spans=clips.map(({name,start,end},index)=>{
+  const spans=clips.map(({name,start,end,camera},index)=>{
     if(!Number.isInteger(start)||!Number.isInteger(end)||start<0||end>p.source.end||end<=start)
       throw Error('Check the in and out points of clip '+(index+1)+'.')
+    if(camera!==undefined&&!p.cameras.some(c=>c.id===camera))throw Error('Check the camera of clip '+(index+1)+'.')
     const offset=duration,origin=clock.seconds(start)
     duration+=clock.seconds(end)-origin
     ticks+=end-start
-    return {name,start,end,index,offset,origin,stop:duration}
+    return {name,start,end,camera,index,offset,origin,stop:duration}
   })
   const span=(seconds:number)=>{
     let a=0,b=spans.length
@@ -50,6 +51,7 @@ const moments:[string,string,number,number][]=[
   ['plasma-loss','Blackout',12,29],
   ['main-descent','Under canopy',12,32],
   ['splashdown','Splashdown',23,52],
+  ['stern-handoff','Stern handoff',18,45],
   ['crew-recovered','Recovery',38,8]
 ]
 export function highlights(events:FlightEvent[],end:number){
@@ -62,4 +64,24 @@ export function highlights(events:FlightEvent[],end:number){
     if(t>=0&&t<end&&start<stop)out.push({name,start,end:stop})
   }
   return out.sort((a,b)=>a.start-b.start)
+}
+
+// In a rehearsal that starts already strapped in, the edit begins on the
+// pad. Offer a separate interior track for this occurrence only. An actual
+// boarding sequence keeps its own walk-to-seat cut.
+export function highlightEdit(p:Project,events:FlightEvent[]){
+  const clips=highlights(events,p.source.end)
+  let added:CameraTrack|undefined
+  const seat=clips.find(c=>c.start===0&&c.name==='Strapped in')
+  if(seat&&events.some(e=>e.kind==='crew-seated'&&+e.tick===0)){
+    const prior=p.cameras.find(c=>keyed(c,0).mount==='seat'&&c.keys.every(k=>k.tick>=seat.end||k.mount==='seat'))
+    if(prior)seat.camera=prior.id
+    else if(p.cameras.length<32){
+      let id=1
+      while(p.cameras.some(c=>c.id===id))id++
+      added={id,name:'Crew seat',pose:defaultLens('seat'),keys:[]}
+      seat.camera=id
+    }else seat.name='Before ignition'
+  }
+  return {clips,added}
 }

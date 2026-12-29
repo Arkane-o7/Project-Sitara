@@ -62,9 +62,9 @@ export class Edit {
     this.draft=false
     this.separate()
   }
-  watch(id:number|null){
+  watch(id:number|null,locked=false){
     if(id!==null&&!this.project.cameras.some(c=>c.id===id))throw Error('Unknown camera.')
-    this.preview=id===this.cut.camera?null:id
+    this.preview=!locked&&id===this.cut.camera?null:id
     this.seek(this.tick)
   }
   private allocate(name:string){
@@ -87,6 +87,7 @@ export class Edit {
   }
   remove(){
     const id=this.track.id
+    if(this.project.reel?.some(c=>c.camera===id))throw Error('Change this camera in the reel before removing it.')
     if(this.project.cuts.some(c=>c.camera===id))throw Error('Replace this camera’s cuts before removing it.')
     this.remember()
     this.project.cameras=this.project.cameras.filter(c=>c.id!==id)

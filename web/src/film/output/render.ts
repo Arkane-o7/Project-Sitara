@@ -39,12 +39,12 @@ export async function renderFrames(job:Job,stage:Stage,folder:FileSystemDirector
     for(let index=0;index<clock.count;index++){
       if(stopped())return
       const pts=clock.pts(index),tick=clock.tick(pts[0]/pts[1])
-      const track=onAir(project,tick)
+      const {index:clip,camera}=clock.span(pts[0]/pts[1])
+      const track=onAir(project,tick,camera)
       const {shown,source,blend}=await sample(tick)
       // A survey slot can have a different physical eye after a cut.
       // The camera ID alone cannot identify the shot in the movie.
-      const clip=clock.span(pts[0]/pts[1]).index
-      const shot=clip*project.cuts.length+segment(project.cuts,tick)
+      const shot=clip*project.cuts.length+(camera===undefined?segment(project.cuts,tick):0)
       const picture:Picture={index,pts,tick,camera:track.id,shot,source,blend,...(job.reel?{clip}:{})}
       let exposure=expose(index)
       if(exposure){
@@ -64,7 +64,7 @@ export async function renderFrames(job:Job,stage:Stage,folder:FileSystemDirector
         light??=integrator(stage.renderer,frame.width,frame.height,ticks.length)
         for(const [i,t] of ticks.entries()){
           if(stopped())return
-          if(track!==onAir(project,t))throw Error('Exposure crossed a camera cut.')
+          if(track!==onAir(project,t,camera))throw Error('Exposure crossed a camera cut.')
           const frame=await sample(t)
           light.accumulate(i,()=>stage.paint(frame.shown,keyed(track,t)))
         }

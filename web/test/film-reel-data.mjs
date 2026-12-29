@@ -81,6 +81,41 @@ try{
  assert.ok(example.some(r=>r.start<=626792&&r.end>626792))
  assert.ok(!example.some(r=>r.name==='Splashdown'))
  assert.deepEqual(assembled.highlights([],p.source.end),[])
+ // Reuse one interval at a new angle, ignoring a cut on the source edit.
+ const {onAir,defaultLens}=await vite.ssrLoadModule('/src/film/project.ts')
+ const pinned=structuredClone(p)
+ pinned.speeds=[{tick:0,rate:1}]
+ pinned.frame.fps=[20,1]
+ pinned.frame.shutter=360
+ pinned.cameras.push({id:2,name:'Range',pose:defaultLens('range'),keys:[]},
+   {id:3,name:'Seat',pose:defaultLens('seat'),keys:[]})
+ pinned.cuts.push({tick:626782,camera:2})
+ pinned.reel=[{name:'Normal',start:626780,end:626784},{name:'Cabin',start:626780,end:626784,camera:3}]
+ const active=cadence({...job,project:pinned})
+ assert.equal(active.spans[1].camera,3)
+ assert.equal(onAir(pinned,626783).id,2)
+ assert.equal(onAir(pinned,626783,active.spans[1].camera).id,3)
+ assert.throws(()=>decodeProject(JSON.stringify({...pinned,reel:[{...pinned.reel[1],camera:4}]})))
+ assert.deepEqual(decodeProject(JSON.stringify(pinned)),pinned)
+ const preview=new Edit(pinned)
+ preview.watch(3,true)
+ assert.throws(()=>preview.remove(),/reel/i)
+ preview.watch(2,true)
+ preview.seek(626781)
+ assert.equal(preview.track.id,2,'a locked camera ignores an earlier cut')
+ pinned.frame.fps=[24,1]
+ const exposed=shutterPlan({...job,project:pinned},cadence({...job,project:pinned}),[])
+ assert.ok(exposed(2).ticks.at(-1)<626782)
+ assert.ok(exposed(7).ticks.at(-1)>626782,'unused source cut must not shorten the clipped exposure')
+ const synthetic=[{kind:'crew-seated',tick:'0'},{kind:'stern-handoff',tick:'1000'},{kind:'crew-recovered',tick:'1010'}]
+ const early=assembled.highlightEdit(pinned,synthetic)
+ assert.equal(early.clips[0].camera,3)
+ assert.equal(early.added,undefined)
+ assert.ok(early.clips.some(c=>c.name==='Stern handoff'))
+ const suggested=assembled.highlightEdit(p,synthetic)
+ assert.equal(suggested.added.pose.mount,'seat')
+ assert.equal(suggested.clips[0].camera,suggested.added.id)
+ assert.equal(p.cameras.length,1,'preparing a suggestion cannot change cameras')
  assert.equal(p.source.record,save)
  console.log('Reordered and repeated intervals, NTSC timing, varispeed, exclusivity, exposure, events, branch trim and undo passed.')
 }finally{await vite.close()}
