@@ -31,8 +31,11 @@ try {
       await page.screenshot({path,animations:'disabled'})
       return path
     }
+    // The local save can be discovered before renderer and simulation setup finish.
+    const ready=()=>page.waitForFunction(()=>window.advanceTime && window.render_game_to_text &&
+      document.querySelector('#loading').hidden,undefined,{timeout:20000})
     await page.goto(base+'/flight.html?manual=1&probe=1'+quality)
-    await page.waitForFunction(()=>window.render_game_to_text&&document.querySelector('#loading').hidden,undefined,{timeout:20000})
+    await ready()
     const start=await drive()
     const frame=await shot('title')
     assert.equal(start.mode,'title')
@@ -75,6 +78,7 @@ try {
     await page.getByRole('button',{name:'Save on this device'}).click()
     await drive()
     await page.reload()
+    await ready()
     await page.locator('#resume').waitFor({timeout:15000})
     await drive()
     await shot('return')
@@ -83,6 +87,7 @@ try {
     assert.ok(loaded.state.boarded)
     if(tag==='gpu'){
       await page.reload()
+      await ready()
       await page.locator('#resume').waitFor({timeout:15000})
       await page.locator('body > canvas').focus()
       await page.keyboard.press('Space')

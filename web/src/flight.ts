@@ -1205,8 +1205,12 @@ async function start(){
   }
   if(!manual)requestAnimationFrame(animate)
   if(manual && options.has('probe')){
-    const {survey}=await import('./survey')
-    Object.assign(window,{sitaraSurvey:(i:number)=>{
+    const {survey,crownReference}=await import('./survey')
+    Object.assign(window,{sitaraCrownReference:()=>{
+      if(world.cameras.mode!=='west'||world.cameras.review)throw Error('Use the west flight lens')
+      world.cameras.review=crownReference
+      try{draw()}finally{world.cameras.review=undefined}
+    },sitaraSurvey:(i:number)=>{
       if(!Number.isInteger(i)||i< -1||i>34)throw Error('Unknown survey view')
       world.cameras.firstParkedReview=i>=29
       world.cameras.review=i===-1?undefined:(frame,c)=>survey(i,frame,c,world.cameras.parts)

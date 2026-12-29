@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Combined regional night lights and moving clouds with the crew route. Fixed the title test racing the renderer after a reload. [Review](documentation/visual-overhaul.md#coastal-light-and-the-crew-route).
+
 - Packaged Web-11 with the crew exercise and instructions. The new real-time check compares displayed gauge, speed and progress to the rendered simulation and verifies the actors during motion. [Review](documentation/browser-week.md#web-11-crew-rehearsal).
 
 - Applied the measured surface treatment and cabin exposure to the new crew route and retained the moving lift lighting. [Review](documentation/visual-overhaul.md#m3-merge-at-891df51-and-016581c).
@@ -19,6 +21,15 @@
 - Added an optional recorded three-seat suit check, recoverable loose ring and 98.447 m final approach to the shared simulation. The default countdown remains available. [Review](documentation/m3-prep.md).
 
 - Rebuilt the lift from the installation photograph. Added view-dependent panel reflections, the shaft lights and checks for aperture geometry and moving clearance in both clients. [Review](documentation/m3-lift.md).
+
+- Added a [repeatable vertical gameplay capture](documentation/visual-overhaul.md#repeat-the-vertical-capture) for local review.
+
+- 29 December 2026 · Web-10b-Sky combines the lighting work with coastal lights and cloud depth. [Play locally](README.md#play-the-browser-build).
+
+- Browser clouds now have depth on ascent. The same wind field moves the cloud layer and its ground shadow. [Checks and limits](documentation/visual-overhaul.md#crossing-the-cloud-deck)
+
+- Added [regional city lighting](documentation/visual-overhaul.md#coastal-ascent) during browser ascent on both graphics presets.
+
 - 29 December 2026 · Web-10b-Light is a local browser package with seven duties and the revised [lighting and finishes](documentation/visual-overhaul.md). The original Web-10b remains available.
 
 - The browser P camera now uses ACES and adds highlight glow on WebGPU High. Recovery visors reflect the overhead structure and the woven pressure suit has a finer finish. [Review](documentation/visual-overhaul.md#surface-and-light-checkpoint)

@@ -1,6 +1,19 @@
 import * as T from 'three/webgpu'
 import { cameraPosition, dot, float, max, mix, normalWorld, normalize, positionWorld, pow,
   smoothstep, texture, uniform, uv, vec2, vec3 } from 'three/tsl'
+import {file} from './platform'
+
+// The C1 night tile stays in one 8-bit channel on both backends.
+export async function coastalLights(){
+  const pixels=new Uint8Array(await (await file('/night.bin')).arrayBuffer())
+  if(pixels.length!==1920*1920)throw Error('Incomplete regional night layer')
+  const map=new T.DataTexture(pixels,1920,1920,T.RedFormat)
+  map.generateMipmaps=true
+  map.magFilter=T.LinearFilter
+  map.minFilter=T.LinearMipmapLinearFilter
+  map.needsUpdate=true
+  return map
+}
 
 export const geographic = (lat: number, lon: number) => new T.Vector3(
   Math.cos(lat)*Math.cos(lon), Math.sin(lat), -Math.cos(lat)*Math.sin(lon)

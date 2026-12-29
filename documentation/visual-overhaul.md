@@ -54,3 +54,42 @@ Run the tests above on the crew checkout and also run `test/fit-reference.mjs`, 
 - `light01-before` vs `light02-surfaces`. Eight matched 1280 × 720 states per backend. `light04-gpu.jpg` and `light04-gl.jpg` show the hatch seal, grip, four retainers, live restraint and poll states. Centre-patch mean luma at the hatch changed from 153.9 to 139.2 on High and 155.1 to 138.3 on Low. On the seated display it changed from 23.6 to 23.5 on both. These values describe display captures, not luminance measurements.
 - `stair14-look` vs `light02-stairs`. The 21 poses per backend matched by tick, feet, gaze, eye and projection. See `light03-steps.jpg`. Maximum warm p95 across the timed stair and surface views was 16.8 ms before and after. Renderer texture and attribute bytes at the hatch grew by 30.08 and 9.61 MB on High and 1.92 and 2.43 MB on Low. See `light06-compare.log`. Those counters omit other memory. A fast Mac at display cadence does not establish performance on a low-end PC.
 - `light02` passed TypeScript, both surface charts, 32 road views and 88 preparation states. `light05` passed 22 fitting views, two recovery close-ups per backend and restoration, three 13-frame ingress sequences, optical override and live cutaways. `light07-fit.jpg`, `light07-ride.jpg` and `light08-proof.jpg` retain the gauge needle, gloved hands, seat count, open slider and visor comparison. Keep the geometry and platform questions in KNOWN_ISSUES open.
+
+## Coastal ascent
+
+The Web-10b-Light package is the reference before this step. In the preview, chase the ascending vehicle with C. Look towards the coast at tick 2200, T+50 s. At the same time and pose, test captures with specular reflection, the twilight term or cloud coverage individually removed kept the orange patch. Suppressing the city contribution alone removed it. Use the [regional data](../research/earth.md#a06-regional-night-lights--29-december-2026) to resolve the light groups. Leave the local launch fixtures in place.
+
+After preparing web data run `python3 tests/coastal_lights.py`, then in web run `BASE=http://127.0.0.1:4318 ART=../artifacts/coast node test/sky-crossing.mjs` and repeat with `test/title.mjs` in a separate folder. The first check uses a fixed 470 × 104 patch beside the vehicle. It requires warm lights, limits coverage and checks two-pixel contrast to reject the old wash. The numerical comparison checks altitude, position, advection and solar visibility at twelve ticks. Match the apparent light groups in the image as well as the counters. The second check projects A24 positions, tests navigation and returns to flight across seven layouts.
+
+## Crossing the cloud deck
+
+The live flight publishes the wind offset and centre height through cloudDeck. The browser now evaluates density in the first visible interval of a spherical layer extending 1 km above and below that height. This depth and the interior texture are visual estimates. Samples use the existing A18 historical coverage and the original blue density channel. High has six samples and two detail scales. Low has two samples and one detail scale. The view ray stops at the globe. The nearest crossing gets a fractional share of the atmospheric light. Ground shadow intersects the solar ray with the same moving centre layer, with additional patterning on High. Ocean glint fades under cloud and below the horizon.
+
+The local training storm retains its separate bounded path. The new pass approximates self-shading and compresses very long grazing paths. It omits the second crossing near a tangent and does not shadow the near vehicle. Recheck shallow angles and transitions over denser historical coverage. The lab and desktop clients retain their prior layers.
+
+Use the [limb procedure](m1-limb.md#repeat) to produce reg-track and reg-survey with the new test clients. The unmodified west lens at tick 3919 now sees a lit booster. In the vehicle frame, the solar direction is approximately (0.227, −0.600, 0.767). From the west crown at x = −3.92 m the closest transverse approach of that ray to the central axis is about 3.7 m. The [pedestal rotation](m2-registration.md) changed the light relative to the vehicle. The original shadow limit is retained on an additional controlled draw with incident light rotated about the vehicle axis through the pedestal yaw. This is a lighting fixture available only in manual probe mode. The test checks the live shot, fixture and restored live shot at the same tick, camera and exposure. Screenshot 15 also includes a separate HUD-free capture, so the entire shoulder patch is checked even under the Systems button. Keep all three lighting captures out of release assets.
+
+## Repeat the vertical capture
+
+The following commands use the local Web-10b-Sky extraction, Chrome WebGPU High and a separate muted profile. Use fresh folder names. The stills run produces 15 frames. Inspect the edges, cut timing and nozzle views before encoding. The movie run requires ffmpeg with libx264, and ffprobe. The recording is for local review. Keep the attribution and independent simulation notice with any selections.
+
+```sh
+python3 tools/quiet.py --check
+python3 tools/storage.py --extra-gb 0.075 --destination artifacts
+cd web
+export BASE=http://127.0.0.1:4320
+ART=../artifacts/ascent-review node test/ascent-reel.mjs
+ART=../artifacts/ascent-film node test/ascent-reel.mjs --movie
+```
+
+The script checks each camera, resolution, tick, model and backend, then streams ungraded in-game frames directly to the encoder. It rechecks quiet hours during capture and leaves incomplete output marked partial. It writes no individual movie frames to disk. The five shots use the same launch, with cuts between ignition, coastal ascent, separation, transfer and orbital cruise. The 16 s video has 320 simulation ticks at 20 Hz, 900 × 1600 H.264 and no audio. Keep this offline stepping measurement separate from the live frame-rate checks.
+
+## Coastal light and the crew route
+
+29 December 2026 UTC. Combined 47bec30 and ca78956 in the test worktree. Rebuilt with `python3 tools/web_data.py`, checked all 41 inputs with `tools/web_inputs.py` and ran `tests/coastal_lights.py`, `tests/browser_package.py` and `tools/check_kit.py`. Use `BASE=http://127.0.0.1:4185` and a separate `ART=../artifacts/verify/sky11-NAME` with `node --experimental-strip-types test/NAME.mjs` in web. The runs were sky-crossing, fit-reference, road, stairs, ingress, survey and track. Use sky11b for title, surfaces and crew-live. Both title reloads now wait for the simulation and renderer after the saved game appears. The original reload failed at the missing advanceTime call. All seven opening layouts passed the rerun.
+
+The unchanged coastal patch at ascent tick 2200 failed in both modes on 4201. Web-11 had 12,240 hot pixels and zero edges on High, 12,249 and zero on Low. The combined model had 1,889 and 405 on High, 1,871 and 402 on Low. Inspect `sky11-check.jpg` and `sky11-full.jpg` beside the raw sky11-previous, sky11-previous-low and sky11-sky-crossing folders. Twelve fixed frames per backend passed. Brightness remains illustrative. Night lights use the [2016 data and its limitations](../research/earth.md). The clouds do not reproduce weather on a specific launch day.
+
+`python3 tests/limb.py artifacts/verify/sky11-survey/{gpu,gl}` measured a lower-to-peak light ratio of 0.004 on both backends. With same-run survey and track linked locally as reg-survey and reg-track, `python3 tests/web_limb.py artifacts/verify/sky11-optics/reg-track` measured 0.52 across the plane boundary, empty sky 0 and the lit, shaded and restored crown 185.56, 29.67 and 185.56. All 31 camera tracks passed. Reference illumination is a test-only override.
+
+At matched inputs the 21 stairs and eight surface views in each mode matched light02 ticks and shot names. Across timed positions the highest median and p95 were 16.7 and 16.8 ms in each mode. Central arm, hatch, seat and desk luminance was unchanged to 0.1 code value. Hatch texture estimates increased from 185,416,492 to 190,419,057 bytes on High, 140,486,028 to 145,488,593 on Low. Attribute totals were unchanged. See sky11-audit.py and sky11b-audit.py in the evidence folder. Pressure, corner and stair movement, hold and handoff passed live on both backends. These are local headless Chrome samples with muted audio. Retest on physical low-end and Windows hardware.

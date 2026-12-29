@@ -8,17 +8,32 @@ import type {earthLayers} from './earth'
 type Scalar=T.Node<'float'>
 type Triple=T.Node<'vec3'>
 
-// Same optical model as desktop/Shaders/Planet.ush. In flight a ray sees one
+// Air model from desktop/Shaders/Planet.ush. In flight a ray sees one
 // globe plus atmosphere. The local relief mesh only supplies close detail.
 // Ray distances in km, east / up / south. Geographic V grows north in Three.
 export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayers>>,
-                          detail:T.Texture,region:T.Texture) {
+                          detail:T.Texture,region:T.Texture,night:T.Texture) {
+  // Below the source footprint, vary the light distribution without
+  // drawing invented streets or adding emission beyond the recorded areas.
+  const sparkle=new Uint8Array(256*256)
+  let seed=4081
+  for(let i=0;i<sparkle.length;i++){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0
+    sparkle[i]=Math.round(255*(seed/4294967296)**7)
+  }
+  const flecks=new T.DataTexture(sparkle,256,256,T.RedFormat)
+  flecks.wrapS=flecks.wrapT=T.RepeatWrapping
+  flecks.magFilter=T.LinearFilter
+  flecks.minFilter=T.LinearMipmapLinearFilter
+  flecks.generateMipmaps=true
+  flecks.needsUpdate=true
   const up=uniform(new T.Vector3(0,1,0))
   const origin=uniform(new T.Vector3())
   const height=uniform(0),radius=uniform(6378.1366),level=uniform(0)
   const {sun,day,air,drift}=earth
   const storm=localStorm(low,air)
   const steps=low?7:16
+  const layer=uniform(6),samples=low?2:6
   const geographic=(d:Triple)=>{
     const lateral=d.y.mul(origin.x).add(d.z.mul(origin.y))
     const north=d.y.mul(origin.y).sub(d.z.mul(origin.x))
@@ -54,8 +69,17 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
     const beta=vec3(.005802,.013558,.033100)
     const pR=mu.mul(mu).add(1).mul(.0596831)
     const pM=float(.0286479).div(pow(max(.04,float(1.64).sub(mu.mul(1.6))),1.5))
-    const cloudDisc=disc.add(radius.mul(2).add(6).mul(6))
-    const cloudAt=sqrt(max(0,cloudDisc)).mul(select(height.lessThan(6),float(1),float(-1))).sub(b)
+    // First visible interval of a curved layer. Keep the observer inside
+    // the volume during a crossing and stop at intervening terrain.
+    const base=layer.sub(1),cap=layer.add(1)
+    const outer=disc.add(radius.mul(2).add(cap).mul(cap))
+    const inner=disc.add(radius.mul(2).add(base).mul(base))
+    const capRoot=sqrt(max(0,outer)),baseRoot=sqrt(max(0,inner))
+    const below=height.lessThan(base)
+    const crossesBase=b.lessThan(0).and(inner.greaterThan(0)).and(below.not())
+    const enter=select(below,baseRoot.sub(b),max(0,b.negate().sub(capRoot)))
+    const leave=min(stop,select(crossesBase,b.negate().sub(baseRoot),capRoot.sub(b)))
+    const cloudAt=enter.add(leave).mul(.5)
     const through=vec3(1).toVar(), light=vec3(0).toVar()
     const toCloud=vec3(1).toVar(), cloudLight=vec3(0).toVar()
     If(top.greaterThan(0).and(span.greaterThan(0)),()=>{
@@ -82,12 +106,15 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
           .add(vec3(.48,.14,.035).mul(twilight).mul(pow(mu.max(0),5)).mul(exp(z.div(-18))))
           .mul(fill(clearance,.004))
         const source=direct.mul(mol.mul(pR).add(haze.mul(.9).mul(pM))).mul(12.5).add(indirect.mul(extinction))
-        light.addAssign(through.mul(source).mul(segment.oneMinus()).div(max(extinction,vec3(1e-8))))
+        // Fractional segment at the layer avoids bands as the view moves
+        // through an atmospheric integration step.
+        const fraction=cloudAt.sub(mid).div(max(ds,.00001)).add(.5).clamp(0,1)
+        const scattered=through.mul(segment.oneMinus()).toVar()
+        const contribution=scattered.mul(source).div(max(extinction,vec3(1e-8))).toVar()
+        light.addAssign(contribution)
+        cloudLight.addAssign(contribution.mul(fraction))
+        toCloud.subAssign(scattered.mul(fraction))
         through.mulAssign(segment)
-        If(mid.lessThan(cloudAt),()=>{
-          cloudLight.assign(light)
-          toCloud.assign(through)
-        })
       })
     })
 
@@ -100,8 +127,19 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
       const albedo=texture(day,uv).level(level).rgb.toVar()
       const city=texture(air,uv).level(level).r.toVar()
       const sea=smoothstep(.006,.047,albedo.b.sub(albedo.r)).toVar()
-      const shadePoint=normalize(normal.mul(radius).add(sun.mul(float(6).div(max(.065,l)))))
-      const shadow=texture(air,geographic(shadePoint).add(drift)).level(level).g
+      const sunward=radius.mul(l.max(0))
+      const rise=layer.mul(radius.mul(2).add(layer))
+      const distance=rise.div(sqrt(sunward.mul(sunward).add(rise)).add(sunward))
+      const shadePoint=normalize(normal.mul(radius).add(sun.mul(distance)))
+      const shadowUV=geographic(shadePoint).add(drift)
+      const cover=texture(air,shadowUV).level(level).g
+      const shadow=cover.mul(smoothstep(-.03,.08,l)).toVar()
+      if(!low){
+        const st=shadowUV.mul(vec2(13,7)).fract()
+        const soft=log2(max(1,surface.mul(pixelAngle).mul(.66))).max(1)
+        const structure=texture(air,vec2(st.x,st.y.mul(2).sub(1).abs().oneMinus())).level(soft).b
+        shadow.assign(shadow.mul(structure.mul(.86).add(.68)).clamp(0,1))
+      }
       If(normal.y.greaterThan(.9996),()=>{
         // Local transverse Mercator grid. Blend the 120 km overview and
         // 20.48 km close-up independently before evaluating surface light.
@@ -121,41 +159,83 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
         layer(region,.016,true)
         layer(detail,.082,false)
       })
+      // NASA C1, 240 samples/degree. The binary texture starts in the
+      // north-west. Blend back to the global pack before the crop edge.
+      const emission=vec3(2.6,1.29,.48).mul(city).mul(city).toVar()
+      const localUV=vec2(uv.x.mul(360).sub(255),float(108).sub(uv.y.mul(180))).div(8)
+      const margin=min(localUV,localUV.oneMinus())
+      const inside=min(margin.x,margin.y)
+      If(inside.greaterThan(0).and(l.lessThan(.012)),()=>{
+        const incidence=abs(dot(normal,ray)).max(.06)
+        const footprint=surface.mul(pixelAngle).div(sqrt(incidence)).mul(2.16)
+        const mip=log2(max(1,footprint))
+        const lights=texture(night,localUV).level(mip).r
+        const blend=smoothstep(0,.075,inside).mul(smoothstep(3,12,surface))
+          .mul(smoothstep(4.5,6.8,mip).oneMinus())
+        const speck=texture(flecks,localUV.mul(103)).level(log2(max(1,footprint.mul(13.73)))).r
+        const cool=vec3(1,.84,.62),warm=vec3(1,.55,.24)
+        const tint=mix(warm,cool,speck.mul(1.3).clamp(0,1))
+        const density=lights.mul(lights).mul(lights)
+        const strength=density.mul(speck.mul(1.85).add(.047))
+        emission.assign(mix(emission,tint.mul(strength),blend))
+      })
       const hue=mix(vec3(1,.38,.105),vec3(1,.99,.94),daylight)
       const incident=hue.mul(max(0,l).mul(2.6).add(daylight.mul(.23))).mul(shadow.mul(.67).oneMinus())
         .add(vec3(.035,.058,.135).mul(smoothstep(-.32,-.035,l)).add(.008).mul(fill(l,.014)))
       const spec=pow(dot(normal,normalize(sun.sub(ray))).clamp(0,1),185)
-      const glow=city.mul(city).mul(smoothstep(-.14,.012,l).oneMinus())
-      solid.assign(albedo.mul(incident).add(vec3(1.1,.92,.73).mul(spec).mul(sea).mul(daylight))
-        .add(vec3(2.6,1.29,.48).mul(glow)))
+      const glow=emission.mul(smoothstep(-.14,.012,l).oneMinus())
+      solid.assign(albedo.mul(incident).add(vec3(1.1,.92,.73).mul(spec).mul(sea).mul(smoothstep(-.006,.045,l)).mul(shadow.mul(.85).oneMinus()))
+        .add(glow))
     }).Else(()=>{
       const discLight=smoothstep(.999987,.999991,mu).mul(30).add(pow(mu.max(0),1600).mul(.07))
       solid.assign(vec3(1,.96,.87).mul(discLight))
     })
     const result=light.add(through.mul(solid)).toVar()
-    If(cloudDisc.greaterThan(0).and(cloudAt.greaterThan(0)).and(cloudAt.lessThan(stop)),()=>{
+    If(outer.greaterThan(0).and(leave.greaterThan(enter)),()=>{
+      const step=leave.sub(enter).div(samples)
       const n=normalize(eye.add(ray.mul(cloudAt)))
-      const uv=geographic(n).add(drift)
-      const sheet=texture(air,uv).level(level).g
-      // Match the flight shader's footprint, including grazing rays and
-      // the changing circumference of parallels on the Earth.
-      const incidence=max(.06,abs(dot(n,ray)))
-      const parallel=max(.12,cos(uv.y.sub(.5).mul(Math.PI)))
-      const lod=log2(max(.01,cloudAt.mul(pixelAngle).mul(4237.34).div(radius.mul(sqrt(incidence.mul(parallel))))))
-      function grain(a:number,b:number,bias:number){
-        const st=uv.mul(vec2(a,b)).fract()
-        return texture(air,vec2(st.x,st.y.mul(2).sub(1).abs().oneMinus())).level(lod.add(bias).max(0)).b
-      }
-      const coarse=grain(13,7,0),fine=grain(107,54,3.041)
-      const l=dot(n,sun), daylight=smoothstep(-.096,.23,l)
-      const colour=mix(vec3(.016,.032,.069),vec3(.25,.38,.63),daylight)
-        .add(mix(vec3(1,.32,.12),vec3(1,.98,.94),daylight).mul(smoothstep(-.065,.06,l))
-          .mul(l.max(0).mul(1.3).add(.22)))
-        .mul(fill(l.add(sqrt(float(12).div(radius))),.008))
-      const weight=sheet.mul(coarse.sub(.345).mul(.72).add(fine.sub(.345).mul(.45)).add(1.18)).clamp(0,1)
-        .mul(smoothstep(0,1.8,cloudDisc.div(radius.mul(2)))).mul(smoothstep(.03,.12,abs(dot(n,ray))))
-      const cloud=cloudLight.add(toCloud.mul(colour).mul(coarse.mul(.48).add(fine.mul(.24)).add(.59)))
-      result.assign(mix(result,cloud,weight.mul(.95)))
+      const l=dot(n,sun),daylight=smoothstep(-.096,.23,l)
+      const incidence=abs(dot(n,ray)).max(.06)
+      const ambient=mix(vec3(.016,.032,.069),vec3(.25,.38,.63),daylight)
+      const beam=mix(vec3(1,.32,.12),vec3(1,.98,.94),daylight)
+        .mul(smoothstep(-.065,.06,l)).mul(l.max(0).mul(1.3).add(.22))
+      const fillLight=fill(l.add(sqrt(layer.mul(2).div(radius))),.008)
+      const scatter=vec3(0).toVar(),transmission=float(1).toVar()
+      Loop(samples,({i})=>{
+        const t=enter.add(step.mul(float(i).add(.5))).toVar()
+        const point=eye.add(ray.mul(t))
+        const altitude=length(point).sub(radius).sub(layer).clamp(-1,1).toVar()
+        const uv=geographic(normalize(point)).add(drift)
+        // Use the historical field for the footprint. Both scales of
+        // generated detail move with that field, including at high tilt.
+        const parallel=max(.12,cos(uv.y.sub(.5).mul(Math.PI)))
+        const size=max(step.mul(.14),t.mul(pixelAngle).div(sqrt(incidence.mul(parallel))))
+        const lod=log2(max(.01,size.mul(4237.34).div(radius)))
+        const sheet=texture(air,uv).level(max(level,lod.sub(3.7))).g
+        function grain(a:number,b:number,bias:number,shift:number){
+          const st=uv.mul(vec2(a,b)).add(vec2(.35,-.81).mul(altitude).mul(shift)).fract()
+          return texture(air,vec2(st.x,st.y.mul(2).sub(1).abs().oneMinus())).level(lod.add(bias).max(0)).b
+        }
+        const coarse=grain(13,7,0,.00024)
+        const fine=low?float(.345):grain(107,54,3.041,.0021)
+        const textureDensity=coarse.mul(.82).add(fine.mul(.55)).sub(.47)
+        const profile=smoothstep(.47,1,abs(altitude)).oneMinus()
+        const density=sheet.mul(sqrt(sheet)).mul(textureDensity.mul(1.31).add(.89).max(0)).mul(profile)
+        // Bound grazing path opacity, where a handful of samples cannot
+        // resolve the full chord. Integrate front to back, including the
+        // partial interval when the camera itself is in the cloud.
+        const opacity=exp(density.mul(min(step,3.1/samples)).mul(-1.04)).oneMinus()
+        const sunward=altitude.oneMinus().mul(density).mul(.8)
+        const visibility=exp(sunward.negate())
+        const colour=ambient.mul(altitude.mul(.19).add(.79))
+          .add(beam.mul(visibility)).mul(textureDensity.mul(.68).add(.92))
+        scatter.addAssign(colour.mul(opacity).mul(transmission))
+        transmission.mulAssign(opacity.oneMinus())
+      })
+      const weight=transmission.oneMinus()
+      const cloud=cloudLight.mul(weight).add(toCloud.max(0).mul(scatter).mul(fillLight))
+      const horizon=smoothstep(0,3.6,outer.div(radius.mul(2)))
+      result.assign(mix(result,result.mul(transmission).add(cloud),horizon))
     })
     return max(storm.shade(result,eye,ray,sun,stop),vec3(0))
   })
@@ -165,6 +245,7 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
   dome.frustumCulled=false
   const move=(camera:T.Camera,h:number,frame:Frame)=>{
     storm.move(frame)
+    layer.value=frame.s.cloudDeck[2]*.001
     dome.position.copy(camera.position)
     up.value.copy(camera.position).normalize()
     radius.value=frame.s.radius*.001
