@@ -50,16 +50,19 @@ export function visor() {
   const panels=smoothstep(.17,.21,u).oneMinus().mul(smoothstep(.095,.13,height).oneMinus()).mul(front)
   const ceilingRay=smoothstep(.1,.25,r.z).mul(smoothstep(.29,.38,ceiling.y.abs()).oneMinus())
     .mul(blocked.oneMinus())
-  const tubes=smoothstep(.017,.058,edge).oneMinus().mul(ceilingRay)
+  const tubes=smoothstep(.009,.069,edge).oneMinus().mul(ceilingRay)
   const haze=smoothstep(.018,.16,edge).oneMinus().mul(ceilingRay)
-  const cabinLight=vec3(.8,.93,1).mul(tubes.mul(1.08).add(haze.mul(.08)))
+  // The ceiling strips reflect almost head-on around the eyes. Use a
+  // weak return at normal incidence and allow it to rise near the rim.
+  const coating=rim.mul(2.3).add(.32).min(1)
+  const cabinLight=vec3(.8,.93,1).mul(tubes.mul(.68).mul(coating).add(haze.mul(.041)))
     .add(vec3(.025,.068,.114).mul(panels)).mul(powered)
   const material=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false})
   material.colorNode=sheen.add(light.mul(deck)).add(cabinLight)
   // A clear pressure shield, with denser reflection towards the rim.
   // Retain the strip highlights while admitting light from the face.
   const radiance=strips.mul(.46).add(halo.mul(.16)).mul(interior.oneMinus())
-    .add(tubes.mul(.42).add(haze.mul(.1)).add(panels.mul(.025)).mul(powered))
+    .add(tubes.mul(.3).mul(coating).add(haze.mul(.06)).add(panels.mul(.025)).mul(powered))
   material.opacityNode=rim.mul(.6).add(.305).sub(interior.mul(.098)).add(radiance).clamp(0,.98)
   const cabin=(suit:T.Object3D,frame:Frame)=>{
     interior.value=1

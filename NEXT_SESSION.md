@@ -1,6 +1,6 @@
 # Handoff · Fly HLVM3
 
-**30 December · live crew angles.** In `.local/mission-light` use port 4350 and run `cd web && BASE=http://127.0.0.1:4350 node --experimental-strip-types test/flight-crew-cuts.mjs`. Inspect the temples, eye reflections and profile crops, then measure the F3 cut on both tiers with `SEAT=1`. Preserve the parallel service-burn work below.
+**30 December · live crew angles.** In `.local/mission-light` use port 4350 and run `cd web && BASE=http://127.0.0.1:4350 node --experimental-strip-types test/flight-crew-cuts.mjs`. Crew views, profile crops, editor, reverse seek and F3 tests passed. Next package and rerun the flight and return checks against the offline server. Preserve the parallel service-burn work below.
 
 **Latest direction, 29 December 2026.** Build a game with integrated photo and video modes. Prioritize [piloting](ROADMAP.md#fly-a-mission) over separate editor work. Work in .local/crew-loop on feature/flight-controls. The earlier recovery equipment study including its expected failing test is preserved on feature/recovery-gear at e5a5a5f. Do not merge that test until the equipment fits. Keep Dawn and the other playable extractions available.
 

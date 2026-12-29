@@ -2,6 +2,13 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 · M1–M4 · Crew finish and framing
+
+Merged insertion practice from 54a1eff, rebuilt the source-matched Release pilot and WASM pilot, mixer, effects and section targets and rechecked 45 web inputs. The armature and core were unchanged. Compared T+138.4 across both preparations after the manual stage command. The original narrow port shot was an empty wall and the wide shot clipped the outer helmets. The face had triangular patches at the cap, beard and nostrils. Registered a continuous surface across those materials, revised normal-incidence visor returns and linked small facial and glove motions to simulation time and load. Moved the film cache to visual revision 14. View the [references and assumptions](research/cabin.md#live-flight-close-ups--30-december-2026).
+
+- Under `.local/mission-light/artifacts/cut`, compare `{initial,phone-before,finish,detail}-flight-crew-cuts`, including the profile crops. TypeScript, `test/flight-crew-cuts.mjs`, `test/film-cabin-light.mjs` and `test/film-cabin.mjs` passed on WebGL 2 Low and WebGPU High. The last run submitted the first seat in 13 ms and the return in 8 ms on both. The narrow test holds the same camera origin, turns toward the head and preserves the tick. The muted Playwright skill client reached cockpit from Fly in `skill01`.
+- From web use `BASE=http://127.0.0.1:4350 ONLY=gl SEAT=1 node --experimental-strip-types test/record-ascent.mjs`, and `ONLY=gpu CREW=1` on High. `final-{low,high}-record-ascent/Dawn.webm` ran 39.029/39.033 seconds and decoded 1,171/1,170 frames. Maximum video interval across the cut 50/50 ms, full take 52/50 ms. Maximum audio packet interval 63 ms on each. High cut to instruments, then wide, centre and instruments. Reviewed `motion-check.jpg`. The native editor flags in the older root checkout refer to a stale generated UCLASS header. Use the header-matched crew checkout for a separate compiler check. No UE playback result from this work.
+
 ## 2026-12-30 · M1–M4 · Live crew cameras and the first cockpit cut
 
 Worked in `.local/mission-light` at bd0af5c. Checked quiet hours, forecast storage from the parent with Movies/Sitara, refreshed the native pilot and WASM builds from this tree and ran `python3 tools/web_inputs.py`. The earlier pilot disagreed at starts. Use `npm --prefix web run dev -- --port 4350` with the matching builds. The evidence below is local under `artifacts/cut`.

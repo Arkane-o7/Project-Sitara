@@ -93,6 +93,23 @@ try{
     assert.deepEqual(restored.eye,close.eye)
     assert.deepEqual(restored.optics,close.optics)
     assert.equal(restored.mode,close.mode)
+    await key('u')
+    await p.setViewportSize({width:393,height:852})
+    for(const name of ['centreCrew','portProfile','cabin']){
+      await p.selectOption('#camera',name,{force:true})
+      const r=await step()
+      assert.equal(r.mode,name)
+      assert.deepEqual(r.state,close.state)
+      const full=report.find(row=>row.id===name).pose
+      assert.deepEqual(r.eye,full[1])
+      assert.ok(r.optics.vertical>full[2].vertical)
+      if(name==='portProfile'){
+        const cosine=r.optics.forward.reduce((v,c,k)=>v+c*full[2].forward[k],0)
+        assert.ok(cosine<.99,'Narrow profile failed to turn toward the crew')
+      }
+      assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),393)
+      await p.screenshot({path:out+'/'+tag+'-phone-'+name+'.jpg',quality:94})
+    }
     assert.deepEqual(errors,[])
     console.log(tag,'camera menu, clean photo and return passed')
     await p.close()

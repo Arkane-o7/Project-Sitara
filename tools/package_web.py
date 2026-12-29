@@ -49,6 +49,10 @@ Space pauses. F5 saves. F8 opens a replay. C changes camera, X goes
 to a seat and U hides or shows the instruments. To start from the pad
 choose Begin mission. For the shortest route back use the flight menu.
 
+With the crew aboard, Shift+X cycles the cabin wide shot, the three
+seat portraits and the two profiles. X returns to the instruments.
+Changing the lens does not move your pilot or take over the flight.
+
 Use 5 for flight readings, 6 for propellant and 7 for your orbit.
 Try Direct with a vertical climb. If you miss orbit, try Rewind ascent,
 then Branch and Fly from here to steer downrange.

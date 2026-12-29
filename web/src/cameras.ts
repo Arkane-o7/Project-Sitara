@@ -277,6 +277,18 @@ export class Cameras {
         c.up.applyQuaternion(frame.ship)
         aim=frame.shipPoint(lens.aim)
         c.fov=this.mode==='cabin'?52:39
+        // Preserve keyed Director lenses. In live view the side windows
+        // share the landscape frame with a face. Pivot toward the face
+        // as the screen narrows, keeping the actual mount where it is.
+        if(!this.composition&&!this.review){
+          const tight=1-T.MathUtils.smoothstep(c.aspect,.55,1.64)
+          if(this.mode==='cabin')c.fov=59+8*tight
+          else if(this.mode.endsWith('Profile')){
+            const side=this.mode==='portProfile'?-1:1
+            aim.lerp(frame.shipPoint([side*.68,.542,38.023]),.36+.64*tight)
+            c.fov=43+25*tight
+          }else c.fov=42+21*tight
+        }
         c.near=.018
         break
       }

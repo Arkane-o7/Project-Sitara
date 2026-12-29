@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Reframe crew close-ups for narrow screens, soften lamp glare and replace triangular colour boundaries at the cap and lips. Eye movements, breathing and glove tension now use mission time and proper acceleration.
+
 - Cycle through the occupied cabin, all three seats and both window profiles with Shift+X during flight or choose a crew shot in Photo mode. Prepare the cabin before the countdown so the first cockpit cut can stay in the recording.
 
 - Start [insertion practice](documentation/piloting.md#insertion-practice-checks) from the ninth flight choice. Reopen a mid-burn save and finish the orbit. Short screens keep **Start here** in view.
