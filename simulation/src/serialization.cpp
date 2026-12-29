@@ -1063,7 +1063,58 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     j.put("travel",dry?f.egress.travel:static_cast<double>(access.hatch)/(2*Access::stroke));
     j.put("restraints",access.restraints); j.put("assist",access.assist);
     j.put("manual",access.manual);
+    if(state.preparation.complete) j.put("suited",true);
     s+='}';
+    if (state.preparation.active) {
+        const auto& prep=state.preparation;
+        j.key("prep"); s+='{';
+        j.put("ready",prep.ready()); j.put("delegate",prep.delegate);
+        j.put("startPa",SuitCheck::startPa); j.put("goalPa",SuitCheck::goalPa);
+        j.put("windowSeconds",seconds(SuitCheck::window));
+        const auto& trip=prep.trip;
+        if (trip.stage!=CrewTrip::Stage::Room) {
+            const auto pose=CrewTrip::pose(trip.distance);
+            const auto walk=trip.walker();
+            j.key("trip"); s+='{';
+            j.put("stage",trip.name()); j.put("hold",trip.hold);
+            j.put("rear",pose.rear); j.put("heading",pose.heading);
+            j.put("steer",scalar::atan(pose.curvature*CrewTrip::wheelbase));
+            j.put("curvature",pose.curvature);
+            j.put("speed",trip.speed); j.put("distance",trip.distance);
+            j.put("length",CrewTrip::length());
+            j.put("door",double(trip.door)/CrewTrip::doorTime);
+            j.key("wheels"); s+='[';
+            for (const auto wheel:trip.wheels) {
+                if (s.back()!='[') s+=',';
+                j.value(wheel);
+            }
+            s+=']';
+            j.put("feet",walk.feet); j.put("look",walk.look); j.put("progress",walk.fraction);
+            s+='}';
+        }
+        j.key("crew"); s+='[';
+        for (unsigned i=0;i<prep.suits.size();++i) {
+            const auto& suit=prep.suits[i];
+            if (i) s+=',';
+            s+='{';
+            j.put("step",suit.name()); j.put("outcome",suit.result());
+            j.put("next",suit.next()); j.put("trials",suit.trials);
+            j.put("assisted",state.manualSuit()!=i+1);
+            j.put("pressurePa",suit.pressure);
+            j.put("elapsedSeconds",seconds(suit.elapsed));
+            const bool charging=suit.step==SuitCheck::Step::Charging;
+            const bool measuring=charging && suit.timing>=0;
+            const Tick age=measuring?f.tick-suit.timing:suit.measured;
+            j.optional("fillSeconds",age>=0,seconds(age));
+            double progress=suit.duration ? double(suit.elapsed)/suit.duration : 0.;
+            if (charging) progress=suit.pressure/SuitCheck::goalPa;
+            if (suit.step==SuitCheck::Step::Relief) progress=1.-suit.pressure/SuitCheck::goalPa;
+            if (suit.step==SuitCheck::Step::Portable) progress=1.;
+            j.put("fraction",progress);
+            s+='}';
+        }
+        s+=']'; s+='}';
+    }
     if (state.field.at) {
         const auto& walk=state.field;
         const unsigned n=walk.nearest();

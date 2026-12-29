@@ -68,7 +68,12 @@ enum si_action {
     SI_WEATHER_REPORT, // Weather. 0 inhibit, 1 review latest received profile.
     SI_SQUALL, // Instructor at range. 0 start one convective crossing before disconnect.
     SI_TRACK, // Dynamics at range. 0 primary, 1..7 received detached tracks.
-    SI_FLAG_PATH // Dynamics 0 report deviation, Director 1 acknowledge.
+    SI_FLAG_PATH, // Dynamics 0 report deviation, Director 1 acknowledge.
+    // Crew ground exercise at SI_SERVICE. 0 start, 1 don, 2 seat rings,
+    // 3 leak check, 4 fan, 5 travel / exit / enter deck, 6 delegate,
+    // 7 take back, 8 vent, 9 skip, 10 ask to stop, 11 continue.
+    SI_PREPARE,
+    SI_SUIT_FAULT // Instructor, 1..3 loose ring before a check.
 };
 enum si_result {
     SI_OK=0, SI_INVALID, SI_PAST, SI_SEQUENCE, SI_FULL, SI_INTERLOCK, SI_FORBIDDEN,

@@ -2761,5 +2761,104 @@
     "supports": "Reports commissioning of the bubble lift and white room panel tests. Records modifications to the SLP for human spaceflight.",
     "limit": "Does not establish that the G120 interior or the trial configuration persisted.",
     "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G124",
+    "publisher": "ESA",
+    "title": "Samantha Cristoforetti, L-34 · Our Sokol suits",
+    "url": "https://outpost42.esa.int/blog/diario-di-bordo/single/l-34-our-sokol-to-go-to-space/",
+    "supports": "Crewmember describes a seated pre-transfer leak test, gloves staying on and reopening the helmet afterwards.",
+    "limit": "Soyuz sequence. No evidence of Indian equipment or procedures.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G125",
+    "publisher": "ESA",
+    "title": "Samantha Cristoforetti, L-342 · Pressure",
+    "url": "https://outpost42.esa.int/blog/diario-di-bordo/single/l-342-pressure/index.html",
+    "supports": "Training account describes a timed 0.10 to 0.35 atmosphere gauge rise within 90 seconds, then relief.",
+    "limit": "Analogous Soyuz undocking training. The explicit threshold paragraph governs this exercise, not an inconsistent later 3.5 transcription.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G126",
+    "publisher": "ESA",
+    "title": "Launch day for Luca, 20 July 2019",
+    "url": "https://blogs.esa.int/luca-parmitano/2019/07/20/launch-day-for-luca-a-step-by-step-guide/",
+    "supports": "Suit change, battery ventilation with hose, check, bus and lift are distinct tasks.",
+    "limit": "Baikonur sequence. The actual SHAR vehicle, transit duration and departure point are unconfirmed.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G127",
+    "publisher": "NASA Glenn",
+    "title": "Equation of state",
+    "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/equation-of-state/",
+    "supports": "Pressure at fixed volume and temperature follows contained gas mass.",
+    "limit": "Ideal gas. Effective free volume, regulator flow and heat exchange in the rehearsal are estimates.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G128",
+    "publisher": "NASA Glenn",
+    "title": "Mass flow rate equations",
+    "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/mass-flow-rate-equations/",
+    "supports": "Equations 6 to 10 relate total and static conditions, Mach and mass flux.",
+    "limit": "One-dimensional isentropic approximation through an effective opening. No measured suit discharge coefficients.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G129",
+    "publisher": "Tata Motors",
+    "title": "Winger 15S announcement, 19 July 2018",
+    "url": "https://static-assets.tatamotors.com/Production/www-tatamotors-com-NEW/wp-content/uploads/2025/06/press-19jul18.pdf#page=1",
+    "supports": "5,458 mm overall, 1,900 mm internal height, 15 inch rims and 180 mm road clearance.",
+    "limit": "Passenger vehicle used for scale only. No evidence for a SHAR model.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G130",
+    "publisher": "Tata Motors",
+    "title": "Winger Staff 12+D and 13+D",
+    "url": "https://busesandvans.tatamotors.com/product/winger-staff-12%2Bd-13%2Bd",
+    "supports": "3,488 mm wheelbase, 5,458 × 1,905 × 2,670 mm body, 495 mm floor, 195 R15 tyres.",
+    "limit": "Indexed product data. No dated change history or axle overhangs. Staff variant differs from a purpose-fitted cabin.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G131",
+    "publisher": "Tata Motors",
+    "title": "Fleet Verse Winger FL 3488 HR 15S",
+    "url": "https://fleetverse.tatamotors.com/product-details/buses-vans/scpass/winger/winger-fl-3488-hr-15s-ac/1380",
+    "supports": "Mirror envelope 2,255 mm. Specification table agrees on wheelbase and height.",
+    "limit": "Longer 5,478 mm variant. Summary conflicts with table on wheelbase. Used only for a width check.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G132",
+    "publisher": "MikeSense80 via Commons",
+    "title": "Winger front and left, November 2009",
+    "url": "https://commons.wikimedia.org/wiki/File%3ATata_Winger.png",
+    "supports": "Sloping bonnet, windscreen angle, split side lights, door, sill and windows.",
+    "limit": "Earlier low roof and added rack, reference only.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G133",
+    "publisher": "Shadman Samee via Commons",
+    "title": "Airport Road, 21 August 2016",
+    "url": "https://commons.wikimedia.org/wiki/File%3ATata_Winger_ambulance%2C_Bangladesh_%2829135613425%29.jpg",
+    "supports": "High-angle right front of a high-roof conversion.",
+    "limit": "Shorter ambulance body. Reference only.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G134",
+    "publisher": "Shadman Samee via Commons",
+    "title": "Airport Road, 23 November 2016",
+    "url": "https://commons.wikimedia.org/wiki/File%3ATata_Winger_ambulance%2C_Bangladesh._%2831082495791%29.jpg",
+    "supports": "Opposite front quarter reveals the roof transition, left aperture and windscreen cowl.",
+    "limit": "Another conversion. Reference only.",
+    "reviewed": "2026-12-29"
   }
 ]

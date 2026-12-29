@@ -4,6 +4,7 @@
 #include "sitara/flight.hpp"
 #include "control.hpp"
 #include "field.hpp"
+#include "preparation.hpp"
 #include "vent.hpp"
 #include <string>
 #include <string_view>
@@ -37,12 +38,14 @@ struct Live {
     void sampleSound();
     VentTrace vapour;
     Access access;
+    Preparation preparation;
     Field field;
     Control control;
     std::uint32_t random{}, role{SI_PILOT}, crew{1}, authority{};
     double requested{1};
     bool paused{};
     std::vector<Command> pending;
+    unsigned manualSuit() const {return role==SI_PILOT && !preparation.delegate?crew:0;}
     double limit() const;
     double effective() const;
     int apply(const Command& c);

@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M3 · Three independent suit checks and a final approach
+
+Q03–09, Q19, Q22–24, Q28, Q37, Q39 and Q40. The optional pilot exercise follows the crew from donning to the existing lift route. Native and Wasm agreed at 115 states. All 100 native tests passed. The driver can stop and resume at every tick. The room and road clients, real model checks and hardware qualification remain open. [Verification](documentation/m3-prep.md).
+
 ## 2026-12-29 · M3 · Rebuild the Second Pad lift
 
 Q02, Q03, Q04, Q06, Q09, Q10, Q18, Q19, Q28, Q30, Q33–37 and Q40. Main and the peeled playable-m3-web-10b tag verified at 5ca359f. G120 changed the car to six glazed openings and metal sides. Tests caught a stationary wall overlap and a 5.50 px miss. Final WebGPU and WebGL 2 renders each pass 48 edge checks. Both Mac editor tiers pass the same path. See artifacts/verify/lift-doorway-proof.jpg, lift-ue-pairs.jpg, g120g-paired.log and g120h–j. Corrected a stale guide elevation test and a missing zero-time draw on manual reload. Launch the development checkout on port 4185. The 4198 archive, standalone Mac app and Windows coverage are unchanged. No independent interior scale or second camera. [Verification](documentation/m3-lift.md).

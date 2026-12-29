@@ -229,6 +229,20 @@ int Live::apply(const Command& c) {
         return SI_OK;
     }
     if (paused || f.terminal()) return SI_INTERLOCK;
+    if (c.action==SI_PREPARE || c.action==SI_SUIT_FAULT) {
+        const bool injection=c.action==SI_SUIT_FAULT;
+        if (c.target!=SI_SERVICE || (injection ? c.actor!=SI_INSTRUCTOR :
+             (role!=SI_PILOT || c.actor!=role))) return SI_FORBIDDEN;
+        if (std::trunc(c.value)!=c.value || c.value<(injection?1.:0.) ||
+            c.value>(injection?3.:11.)) return SI_INVALID;
+        if (f.phase!=Phase::Pad || f.boarded || f.yard.live() || field.at ||
+            access.direction || access.heading>=0 || access.upstairs || !access.sealed()) return SI_INTERLOCK;
+        if (injection) return preparation.fault(f,static_cast<unsigned>(c.value));
+        if (c.value==0 && (access.feet.x!=0 || access.feet.y!=4.25)) return SI_INTERLOCK;
+        return preparation.order(f,crew,static_cast<int>(c.value));
+    }
+    if (preparation.active && (c.action==SI_WORKS || c.action==SI_FIELD || c.action==SI_BOARD ||
+        c.action==SI_USE || c.action==SI_WALK || c.action==SI_HATCH)) return SI_INTERLOCK;
     if(c.action==SI_FIELD) {
         if(c.target!=SI_SERVICE || c.actor!=role || (role!=SI_PILOT && role!=SI_ENGINEER)) return SI_FORBIDDEN;
         if(c.value<0 || c.value>Field::count || c.value!=std::trunc(c.value)) return SI_INVALID;
@@ -607,7 +621,7 @@ int si_session::send(Command c) {
     const auto old=state.flight.phase;
     if (!c.sequence || (!log.empty() && c.sequence<=log.back().sequence)) return SI_SEQUENCE;
     if (c.issued!=state.flight.tick || c.at>maxTick || !std::isfinite(c.value) ||
-        c.action<SI_BOARD || c.action>SI_FLAG_PATH || c.action==SI_AUTHORITY ||
+        c.action<SI_BOARD || c.action>SI_SUIT_FAULT || c.action==SI_AUTHORITY ||
         c.target<SI_CAPSULE || c.target>SI_VESSEL || c.actor<SI_PILOT || c.actor>SI_DYNAMICS)
         return SI_INVALID;
     if (c.at<c.issued) return SI_PAST;
@@ -669,7 +683,11 @@ Tick si_session::advance(Tick limit,std::uint32_t stop) {
         }
         state.sampleSound();
         state.sampleTracks();
-        if (f.phase==Phase::Pad) {state.access.step(f);state.field.step();}
+        if (f.phase==Phase::Pad) {
+            state.preparation.step(f,state.manualSuit());
+            state.access.step(f);
+            state.field.step();
+        }
         if (f.phase==Phase::Deck || f.phase==Phase::Recovered) {
             state.access.followEgress(f.egress);
             const auto remaining=f.habitat.occupants;
