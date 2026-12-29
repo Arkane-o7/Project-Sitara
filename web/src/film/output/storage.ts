@@ -7,7 +7,7 @@ export async function locationFor(job:Job){
   const {source,cameras,cuts,speeds,frame,listener,mix}=job.project
   // Exclude playhead, preview speed and browser record ID. Reopening a
   // portable edit must resolve to the same partial render on this device.
-  const key={format:1,kind:job.format,visualRevision:8,lighting:['bloom','exposure','indirect'].map(name=>new URLSearchParams(location.search).get(name)),source,cameras,cuts,speeds,frame,listener,mix,
+  const key={format:1,kind:job.format,visualRevision:9,lighting:['bloom','exposure','indirect'].map(name=>new URLSearchParams(location.search).get(name)),source,cameras,cuts,speeds,frame,listener,mix,
     audioRevision:2,backend:job.backend,quality:job.quality,start:job.start,end:job.end}
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(key)))
   const id=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('')

@@ -34,7 +34,9 @@ export function visor() {
     .add(vec3(1,.91,.77).mul(pow(lamp,610).mul(4.7).add(pow(lamp,26).mul(.078))))
   const material=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false})
   material.colorNode=sheen.add(light.mul(deck))
-  material.opacityNode=rim.mul(.13).add(.87)
+  // A clear pressure shield, with denser reflection towards the rim.
+  // Retain the strip highlights while admitting light from the face.
+  material.opacityNode=rim.mul(.6).add(.305).add(strips.mul(.46)).add(halo.mul(.16)).clamp(0,.98)
   const update=(suit:T.Object3D,ship:T.Object3D,work:T.SpotLight)=>{
     const q=ship.quaternion
     right.value.set(1,0,0).applyQuaternion(q)

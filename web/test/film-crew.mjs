@@ -35,7 +35,7 @@ try{
   const page=await browser.newPage({viewport:{width:1366,height:768},reducedMotion:'reduce',acceptDownloads:true})
   const errors=[],proof=[]
   page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
-  page.on('console',e=>{if(e.type()==='error'||/shader error|validation error/i.test(e.text()))errors.push(e.text())})
+  page.on('console',e=>{if(e.type()==='error'||/shader error|validation error/i.test(e.text())){errors.push(e.text());console.error(e.text())}})
   const click=id=>page.locator(id).click({timeout:4500})
   const read=()=>page.evaluate(()=>JSON.parse(window.render_game_to_text()))
   const shot=name=>page.screenshot({path:out+'/'+tier+'-'+name+'.jpg',quality:90})
@@ -46,7 +46,11 @@ try{
     await el.press('Enter')
   }
   const check=async tick=>{
-    await ready(tick)
+    try{await ready(tick)}catch(e){
+      console.error('Expected tick',tick,'presented',(await read())?.presented,errors.slice(0,2))
+      await shot('incomplete-'+tick)
+      throw e
+    }
     const f=await read(),row=rows[commands.length+times.indexOf(tick)]
     assert.deepEqual(f.state,row.state)
     assert.deepEqual(f.events,row.events)

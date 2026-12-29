@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {animateSuit} from './crew-life'
 import {local} from './assembly'
 import {rotation,type Frame} from './coordinates'
 import type {Cameras} from './cameras'
@@ -176,6 +177,7 @@ export function transferRig(pad:T.Object3D,objects:Map<string,T.Object3D>,low:bo
     for(const p of parts.values())p.visible=false
     for(const {id,r,q} of f.prep!.rig){
       const p=parts.get(id)??acquire(id)
+      animateSuit(id,p,f)
       p.visible=true
       p.position.copy(local(r))
       p.quaternion.copy(rotation(q))

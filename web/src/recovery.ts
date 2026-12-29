@@ -1,5 +1,6 @@
 import {finishAssembly} from './finishes'
 import * as T from 'three/webgpu'
+import {animateSuit} from './crew-life'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {visor} from './visor'
 import type {Frame} from './coordinates'
@@ -68,6 +69,7 @@ export async function recoveryAssets(low:boolean) {
     for(const actor of view.poses){
       const p=parts.get(actor.id)
       if(!p)throw Error('Missing recovery part '+actor.id)
+      animateSuit(actor.id,p,frame.s)
       p.position.copy(frame.point(actor.r))
       p.quaternion.copy(frame.orientation(actor.q))
       // The selected cabin camera sits inside its own helmet.

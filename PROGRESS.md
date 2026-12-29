@@ -2,9 +2,17 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Keep the same flight under crew and capsule detail
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Merged af3fe84. Incremented the picture revision for export resume. On 4185 ran TypeScript, film-crew, preparation and water on both backends and repeated Low variants. Inspected film133-combined.jpg. The next grade test first failed at the missing controls in film134-before. Grading is outside this checkpoint. [Verification](documentation/director.md#cobalt-integration).
+
 ## 2026-12-29 · M4 and M6 · Save and revisit separate scenario outcomes
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Added physical branches in Scenes and independent local saves. At 4185 ran TypeScript, film-variant-data.mjs, film-variants.mjs and film-variant-flow.mjs (film132). Verified four recordings, repeated native checks at separation, parent recovery, file import, a failed storage write and retry on emulated touch. Fixed the ground view losing its subject and the escape time origin. Reviewed film130-end-compare.jpg and film132-review.jpg. Inspection at a past tick and more fault families remain open. [Verification](documentation/director.md#flight-variants).
+
+## Cobalt · Crew and capsule
+
+In mission-light with BASE=http://127.0.0.1:4350, ./node_modules/.bin/tsc --noEmit from web using its local bin, then node --experimental-strip-types test/{preparation,crew-finish,water}.mjs separately. Both browser profiles passed 20 preparation states, 116 expression samples, transfers and the water drill including night. See [comparison and visual limits](documentation/cobalt.md). Matched Horizon motion baseline in artifacts/stock15-flight on 4354. Rebuilt the 44-field mixer and effects with emcmake and cmake --build build/wasm. The first integrated test failed at the hatch on tick 5181. Isolated animated geometry, bound the walking glove, then node --experimental-strip-types test/film-crew.mjs passed both profiles against build/mission-native/pilot, including the restored edit. See artifacts/clone15-film-crew and retake15-film-crew/gl-incomplete-5181.jpg. No new native result here.
 
 ## 2026-12-29 · M4 and M6 · Verify Web-15 Departure
 

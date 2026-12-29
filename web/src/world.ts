@@ -163,7 +163,10 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     if(model&&!home&&!inspect&&f.role===1&&f.prep&&!f.prep.trip){
       const space=model.fitting.draw(f,cameras,frame)
       const render=()=>renderer.render(space,camera)
-      if(!cameras.composition?.finish?.(render,false))render()
+      if(!cameras.composition?.finish?.(render,!!contact)){
+        if(contact)contact(render)
+        else render()
+      }
       return
     }
     if(global) {

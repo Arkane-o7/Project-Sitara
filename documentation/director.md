@@ -293,3 +293,7 @@ node --experimental-strip-types test/film-variant-data.mjs
 BASE=http://127.0.0.1:4185 ART=../artifacts/variant-review node --experimental-strip-types test/film-variants.mjs
 BASE=http://127.0.0.1:4185 ART=../artifacts/variant-flow node --experimental-strip-types test/film-variant-flow.mjs
 ```
+
+### Cobalt integration
+
+Combined [crew expression and surface wear](cobalt.md) through af3fe84 with the branch workflow. Advanced the picture cache revision from 8 to 9. On 4185 ran TypeScript, film-crew.mjs, preparation.mjs and water.mjs with WebGPU High and WebGL 2 Low. Repeated film-variants.mjs on Low through reload. All passed. The native poses still match at the 33 reviewed crew times and preparation traversed 20 states per backend. Reviewed film133-combined.jpg with the old suit shots on top, updated shots below and the updated return at the bottom. Both graphics paths show the glove against the cuff and persistent streaks above the waterline. The small deformations, thermal colouring and behavior around contact remain estimates. The visible tests do not establish a measured material or flight crew likeness.
