@@ -149,3 +149,32 @@ film51 first stopped at the absent movie option. film53–54 found 1 µs API tru
 Run `python3 tools/package_web.py Sitara-Web-13-Movie` in a prepared clean checkout using a fresh package name if necessary. The film66 ZIP was 39,516,973 bytes, SHA-256 `b63b29c5f7e7ef931622b6b07441191583b062d6fcb9c042416cbd324296ca7e`. Extracted and ran `python3 artifacts/verify/film66/Sitara-Web-13-Movie/serve_web.py --verify-only` for 60 site files. Served with the command above. film67 ran film-movie without ONLY on 4332, both independent decodes, film-watch per tier, film, film-controls, film-shots, flight and replay-live. Both decoded to 140 pictures and 280,000 samples and played all 140 frames in clean browser processes. See film67/gl-watch.json and gpu-watch.json. The smoke test covers Watch with preview muted.
 
 Run `BASE=http://127.0.0.1:4332 ART=../artifacts/verify/film68 node --experimental-strip-types test/film-stop.mjs` in web. With VideoEncoder unavailable inside the test, selecting a movie reported that limitation before capturing a frame. PNG output succeeded. With encoding restored, Escape stopped the render after two of 15 pictures. Resumption read precisely 15 pictures in total. Review opened and closed by keyboard. See film68-actions.jpg. Packaging is local only. The Windows command script and Safari are untested.
+
+## Film the full rehearsal
+
+Use [Director on 4185](http://127.0.0.1:4185/flight.html?film=launch) in the prepared crew checkout. **Scenes** lists the events in your take first. Selecting a missing phase builds a separate full rehearsal from the shared pilot. Cancel with Escape or the button. **Scenes → Other takes in this tab** restores previous edits, including draft lenses and undo. Save before leaving. To use your own recording choose **Open .sitara flight**. To reopen the cameras and cuts as well, use **Projects** with a saved film or its portable .sitara-film file.
+
+Try **Module release**, **Orbit confirmed**, **Earth observation**, **Radio blackout**, **Main canopies**, **Splashdown** and **Stern handoff**. The editor starts with a 24-second ruler on long recordings. **Full flight** widens it. Use comma and period for single ticks. The three-shot launch keeps cuts after its onboard cut. Cut timing, lens choice and exposure ramps are editable art direction. They do not change the mission. The nominal 71-hour timeline and early-return training route remain separate. The rehearsal is fictional.
+
+### Checks on 29 December
+
+From the prepared .local/crew-loop checkout with the native pilot, Wasm flight pack and local Vite server, run the commands below. Use a new ART directory for each run. For the starter regression, set REF to current native phase snapshots and SAVED to the corresponding orbit record. The test never replaces a missing check with an old model.
+
+```sh
+python3 tools/check_kit.py
+python3 tools/web_inputs.py
+cd web
+node_modules/.bin/tsc --noEmit
+export BASE=http://127.0.0.1:4185
+for test in film-scenes film-controls film-shots film-cuts
+do
+  ART=../artifacts/verify/scene-repeat-$test node --experimental-strip-types test/$test.mjs
+done
+ONLY=gl REF=../artifacts/verify/film75-ref SAVED=../artifacts/verify/film75-ref/orbit.sitara ART=../artifacts/verify/starter-repeat node --experimental-strip-types test/starts.mjs
+```
+
+- film69 through film71 in artifacts/verify. Took a fresh native reference at model 62b83e9089d0. Source 7, prepare, work to 5146158, adopt and save. The first red test found no Scenes control. After implementation the state assertions passed but the port window saw black sky and the recovery boat was hard to see in the dark. See film71-shots.jpg.
+- film72-close.jpg and film72-hi.jpg. The pilot measures the observation down the body +X axis in simulation/src/pointing.cpp. Used the starboard window and checked its actual optical axis transformed to ECI against the pilot quaternion to within 1e-8. Verified the shot coincides with a daylight sight at tick 234439. Adjusted the orbital lens after module release. Set night exposure on the way home and eased it back inside the ship. These settings have no effect on lighting in the simulation.
+- film80. WebGPU High and WebGL 2 Low at 1366 × 768 matched each native snapshot, command recording and ordered event prefix at 13 featured events. Both reached 381 events at recovery. Tested a cancelled long load, the original unsaved key, Save, reload, open, orbit to splashdown reseek, launch edit with later cuts retained, undo, corrupted checksum rejection and import of a short raw recording. See the two JSON files, stills and film80.log.
+- film76 through film79. Seven touch layouts from 320 × 568 to 1366 × 768, modal keyboard focus return, error handling, playback speed, both camera suites on each backend and the ordinary WebGL 2 Low phase chooser including cancellation passed. Regenerated native cards 5, 7 and 8 using prepare, work, adopt, and orbit.sitara from card 1. film80-kit and film80-input passed.
+- The later scenes need their own motion, sound and offline checks. A correct camera pose cannot establish real-world model accuracy. First compartment, limb and ship views still depend on the existing [geometry review](../research/geometry.md). This run does not verify a low-end physical PC, a desktop Director or release acceptance.

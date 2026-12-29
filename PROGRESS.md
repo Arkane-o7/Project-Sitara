@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Direct a flight through recovery
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Director on 4185 opens live pilot recordings and the full nominal rehearsal. Corrected the Earth-facing camera and night exposure after visual inspection. Ran TypeScript, kit, web input, film-scenes, film-controls, film-shots, film-cuts and the WebGL phase chooser. Both backends matched native state and events at 13 scenes, including recovery at tick 5146158. See film69–80 under artifacts/verify. Storage returned to 96.990 GB after retiring one verified duplicate Mac test archive. Crew preparation and later offline motion and sound checks remain open. [Verification](documentation/director.md#film-the-full-rehearsal).
+
 ## 2026-12-29 · M4 and M6 · A launch film with separate sound tracks
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. The local Web-13-Movie ZIP and extraction are ready on 4332. Tested the VP8 and Opus movie, six PCM tracks, range arrival, moving listener, both cuts, frame checks, duration, capture cancellation and browser fallback. See film47–68 in artifacts/verify. Original VP9 decoded in FFmpeg but failed Apple VideoToolbox playback. Corrected colour encoding and verified fresh playback in Chrome. film62 recorded 399 frames, 798,798 stereo samples, six seeks and zero reported drops. film67 checked both packaged paths. film68 checked graceful fallback and resume. Use the documented npm or extracted Python command, and fresh ART names. Housekeeping linked 246 verified closed duplicates, reclaiming 397,167,009 bytes. Later footprint 97.047 GB with extra movie folder, 44.81 GB free. No Windows, hardware-low, actual listening or complete flight film claim. [Verification](documentation/director.md#web-13-movie).

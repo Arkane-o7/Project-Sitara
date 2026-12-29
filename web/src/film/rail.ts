@@ -1,5 +1,6 @@
 import {label,time} from '../telemetry'
 import {selector as $} from '../platform'
+import {scenes} from './scenes'
 import type {Replay} from './replay'
 import {cameraColour,type Edit} from './edit'
 import {clamp,tickHz,type Project} from './project'
@@ -104,12 +105,16 @@ export function rail(jump:(tick:number)=>void,edit:()=>Edit){
   function load(recording:Replay){
     project=recording.project
     reference=Number(recording.events.find(e=>e.kind==='ignition')?.tick??0)
+    zoom=project.source.end>72000
+    scale.setAttribute('aria-pressed',String(zoom))
+    scale.textContent=zoom?'Full flight':'Zoom in'
     markers=[]
     events.replaceChildren(new Option('Events',''),new Option('Start of recording','0'))
     for(const event of recording.events){
       if(!Number(event.tick))continue
       events.add(new Option(label(event)+' · '+stamp(+event.tick),event.tick))
-      if(['ignition','core-start','booster-release','escape-release','core-release','upper-start','cutoff','separation'].includes(event.kind))
+      if(scenes.some(scene=>scene[2]===event.kind)||
+        ['core-start','escape-release','core-release','upper-start','cutoff','separation'].includes(event.kind))
         markers.push({name:label(event),tick:+event.tick})
     }
     events.add(new Option('End of recording',String(project.source.end)))

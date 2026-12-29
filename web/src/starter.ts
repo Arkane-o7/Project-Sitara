@@ -1,4 +1,5 @@
 import './starter.css'
+import {loadFlight} from './load-flight'
 import {decodeKey} from './keyboard'
 import {selector as $} from './platform'
 import {time} from './telemetry'
@@ -105,34 +106,20 @@ export function phases(pilot:Pilot,fly:(phase:PhaseCard)=>void) {
     $('#loadPercent').textContent='0%'
     loading.showModal()
     cancel.focus({preventScroll:true})
-    let pending=false
     try{
-      const reply=await pilot.run(record?'rebuild '+input:'prepare '+input.id)
-      let status=reply.preparation
-      pending=true
-      for(;;){
-        if(!status)throw Error('No flight preparation in progress.')
-        if(cancelled)return false
+      const ok=await loadFlight(pilot,record?input:input.id,status=>{
         meter.max=Math.max(1,status.target)
         meter.value=status.ready?meter.max:status.tick
         $('#loadPercent').textContent=Math.floor(100*meter.value/meter.max)+'%'
-        if(status.ready)break
-        // Short physical slices near entry bound latency of the cancel button.
-        const portion=status.target-status.tick<70000?4096:49152
-        status=(await pilot.run('work '+portion)).preparation
-      }
-      cancel.disabled=true
-      await pilot.run('adopt')
-      pending=false
-      if(picker.open)picker.close()
-      return true
+        if(status.ready)cancel.disabled=true
+        return !cancelled
+      })
+      if(ok&&picker.open)picker.close()
+      return ok
     }finally{
-      try{if(pending)await pilot.run('discard')}
-      finally{
-        loading.close()
-        start.disabled=false
-        if(picker.open){select(index);start.focus()}
-      }
+      loading.close()
+      start.disabled=false
+      if(picker.open){select(index);start.focus()}
     }
   }
   return {show,build,open:()=>picker.open||loading.open}

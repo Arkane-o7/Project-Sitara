@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Jump from ignition to orbit, look through the starboard window, follow re-entry and recovery or open a saved flight in Director. Return to unfinished takes without losing their edit history. [Review](documentation/director.md#film-the-full-rehearsal).
+
 - Render a synchronized WebM movie locally with separate WAVs and clean PNGs. Review it in Director or play it in another browser. Web-13 combines this workflow with DawnCut. [Review](documentation/director.md#web-13-movie).
 
 - Keep keyframed exposure during deep-focus renders after the DawnCut update and separate cached output by lighting revision. [Review](documentation/director.md#dawncut-integration).
