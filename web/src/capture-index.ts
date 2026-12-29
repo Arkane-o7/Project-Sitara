@@ -2,6 +2,7 @@
 // Index its native VP8/Opus packets in place. Never decode or re-time them.
 // Accept only the stream layout we can check. Keep any other output intact.
 import {group,index,join,length,real,segmentID,uint} from './ebml'
+import {ClipTiming} from './clip-timing'
 
 const cluster=0x1f43b675
 type Element={id:number;start:number;body:number;end:number}
@@ -17,7 +18,7 @@ function opusDuration(toc:number,second:number){
   return frame*count
 }
 
-export async function indexCapture(file:Blob):Promise<Blob>{
+export async function indexCapture(file:Blob,report?:(timing:ClipTiming)=>void):Promise<Blob>{
   if(!file.type.startsWith('video/webm'))return file
   // Keep one small window, including for the longest permitted clip.
   let start=0,view=new Uint8Array(0)
@@ -91,6 +92,7 @@ export async function indexCapture(file:Blob):Promise<Blob>{
     else check(false)
   }
   check(picture)
+  const timing=new ClipTiming()
   const chunks:Element[]=[]
   const cues:{time:number;offset:number;relative:number}[]=[]
   let base=-1,origin=-1,body=-1,end=0
@@ -127,14 +129,18 @@ export async function indexCapture(file:Blob):Promise<Blob>{
           i=part.end
         }
         if(key)cues.push({time,offset:origin-tracks.end,relative:at-body})
+        timing.note(true,time,1000/30)
         end=Math.max(end,time+1000/30)
       }else{
         check(sound&&track===sound&&block.body+6<=block.end)
-        end=Math.max(end,time+opusDuration(byte(block.body+4),byte(block.body+5)))
+        const duration=opusDuration(byte(block.body+4),byte(block.body+5))
+        timing.note(false,time,duration)
+        end=Math.max(end,time+duration)
       }
     }
     at=x.end
   }
+  report?.(timing)
   check(cues.length&&end>0)
   const updated=group(0x1549a966,original,real(0x4489,end))
   const head=index(0,0,0).length

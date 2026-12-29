@@ -588,8 +588,15 @@ async function start(){
       setCamera(fly||record&&(pilot.state.authority||pilot.state.insertion?.manual||pilot.state.role===1&&pilot.state.home.entry!==null||pilot.state.steering.active&&pilot.state.steering.mode==='hold')?'chase':cinema?'cinematic':pilot.state.field?'walk':card||pilot.state.yard?.live?'chase':pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && pilot.state.phase==='pad' && (arm||options.has('walk')||!!record&&pilot.state.role===1&&foot.away())?'walk':'director')
       refresh()
       draw()
-      if(fly&&!manual){
+      if((fly||record)&&!manual){
         beginning=true
+        // A save can open directly over the sea with a cold graphics
+        // pipeline. Wait once, before enabling inputs and the flight clock.
+        // Three exposes the WebGPU device at runtime only on this backend.
+        if(record&&world.backend==='WebGPU'){
+          const backend=world.renderer.backend as {device?:{queue:GPUQueue}}
+          await backend.device?.queue.onSubmittedWorkDone()
+        }
         await new Promise(requestAnimationFrame)
         await new Promise(requestAnimationFrame)
       }

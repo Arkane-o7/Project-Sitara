@@ -50,11 +50,12 @@ function supported(audio:boolean){
 function recorder({canvas,sound,current,message}:Session){
   const stop=$<HTMLButtonElement>('#recordStop'),clock=$('#recordTime')
   let active:MediaRecorder|undefined,began=0,width=0,height=0
-  let reason='',closing=false
+  let reason='',closing=false,elapsed=0
   function finish(note=''){
     if(!active||closing)return
     closing=true
     reason=note
+    elapsed=performance.now()-began
     stop.disabled=true
     if(active.state!=='inactive')active.stop()
   }
@@ -95,9 +96,9 @@ function recorder({canvas,sound,current,message}:Session){
         dispose()
         const blob=new Blob(pieces,{type:writer.mimeType||mimeType})
         pieces.length=0
-        let output=blob
+        let output=blob,warning=''
         if(bytes&&!fault){
-          try{output=await indexCapture(blob)}
+          try{output=await indexCapture(blob,t=>{warning=t.warning(!!tap,elapsed)})}
           catch{reason+=' Saved original stream. Seeking may be limited.'}
         }
         active=undefined
@@ -105,12 +106,14 @@ function recorder({canvas,sound,current,message}:Session){
         stop.hidden=true
         if(!bytes){message('No video frames were recorded. Try a longer take.');return}
         download(output,name)
-        message([reason,fault?'Check the partial video.':'Video download ready.'].filter(Boolean).join(' '))
+        message(warning?'Clip saved. '+warning+' Try another take in replay.':
+          [reason,fault?'Check the partial video.':'Video download ready.'].filter(Boolean).join(' '))
       }
       writer.start(1000)
       active=writer
       began=performance.now()
       reason=''
+      elapsed=0
       closing=false
       content(clock,'00:00')
       stop.hidden=false

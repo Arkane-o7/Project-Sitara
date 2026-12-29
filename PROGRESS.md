@@ -2,6 +2,14 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 UTC · M1 and M6 · Resume and live clip timing
+
+touch18 rebuilt both main pilots from 9e73494. `python3 tests/entry_aim.py --brief --peer`, the staged hashes, all 45 web inputs and kit passed. [Video checks](documentation/entry-piloting.md#verify-the-recorded-frames) use the crew checkout's artifacts/verify directory. On resume the clock waits for the initial draw. During live WebM indexing the player gets an explicit timing warning if a track starts late, goes missing, stalls or ends early.
+
+- take01-red failed on the missing monitor. take02 and take06 ran `node --experimental-strip-types web/test/clip-timing.mjs` with the four paths in touch14 through touch17. It reported a 4.27 s late picture for touch15 and accepted the other three. take03 passed TypeScript. The fresh High capture with `TRACE=1` returned to the interface, decoded, kept all 242 pictures and 134 audio packets and matched every packet's original data and timestamp.
+- take04-gl used `DROP_PICTURES=1 TRACE=1 ONLY=gl node test/entry-contact-record.mjs` from web. The recorder saved the original data, reported a 1.00 s picture gap and decoded through the end. The fault only affected picture requests. take05-gl and take05-gpu repeated without a fault. First pictures at zero, 245 and 242 pictures. The original intermittent cause remains uncertain.
+- take05-flight-capture and take05-capture-controls covered photo framing and returns on five sizes, seven headers, touch stop, silent and unavailable recording, and size changes. `python3 tests/flight_capture.py artifacts/verify/take05-flight-capture` decoded the two launch clips. Roar lag measured 340 and 338 ms against a 312 ms propagation estimate. Largest video intervals 51 and 79 ms. take06-watch independently opened, sought and played both. No reported drops in this run. All tests used headless muted Chrome on one Mac. Other machines and containers remain untested.
+
 ## 2026-12-29 UTC · M1, M2 and M6 · First contact, another approach and return to flight
 
 [Entry practice](documentation/entry-piloting.md#read-the-result-and-try-again) now shows the measured miss, normal contact speed and peak entry load on the live pilot view. Rewind entry → Branch → Fly from here creates a new approach. The original flight can be restored. See the crew checkout under `artifacts/verify`. flow18 previously rebuilt main's native mixer and acoustics, passed both CTests and checked the staged WebAssembly mixer from 233620b.

@@ -19,6 +19,23 @@ try{
   const read=()=>page.evaluate(()=>JSON.parse(window.render_game_to_text()))
   const at=tick=>page.waitForFunction(t=>Number(JSON.parse(window.render_game_to_text()).state.tick)>=t,tick,{timeout:20000})
   await page.addInitScript(s=>localStorage.setItem('sitara.rehearsal.1',s),save)
+  const drop=process.env.DROP_PICTURES==='1'
+  if(drop)await page.addInitScript(()=>{
+    // Fault at the recording sink only. The same flight and sound keep
+    // running. Withhold picture requests for one second after the first.
+    const source=HTMLCanvasElement.prototype.captureStream
+    HTMLCanvasElement.prototype.captureStream=function(){
+      const video=source.call(this,0)
+      const track=video.getVideoTracks()[0]
+      setTimeout(()=>{
+        const submit=setInterval(()=>{
+          if(track.readyState==='ended'){clearInterval(submit);return}
+          track.requestFrame()
+        },33)
+      },1000)
+      return video
+    }
+  })
   if(process.env.TRACE)await page.addInitScript(()=>{
     // Keep the encoder output for comparison with the indexed download.
     const start=MediaRecorder.prototype.start
@@ -41,6 +58,7 @@ try{
   await page.goto(base+'/flight.html?probe'+(process.env.ONLY==='gpu'?'':'&backend=gl&quality=low'))
   await page.locator('#resume').click()
   await page.locator('#home').waitFor({state:'hidden'})
+  await page.locator('#loading').waitFor({state:'hidden'})
   await page.keyboard.press('F3')
   const start=await read()
   assert.equal(start.state.phase,'descent')
@@ -63,6 +81,10 @@ try{
   await page.locator('#fork').waitFor()
   const replay=await read()
   assert.equal(replay.capture.video,false)
+  const note=await page.locator('#notice').textContent()
+  console.log('Record notice',note)
+  if(drop)assert.match(note,/Clip saved\. Picture (gap|starts)/)
+  else assert.match(note,/Video download ready/)
   assert.equal(replay.state.tick,start.state.home.entry)
   assert.equal(replay.state.phase,'entry')
   await page.screenshot({path:out+'/after.png'})
@@ -92,7 +114,9 @@ try{
     const seconds=times.at(-1)-times[0]
     console.log(start.backend,kind,times.length,seconds.toFixed(3),'s',times[0],times.at(-1),start.state.tick,hit.state.sea.touch,replay.state.tick)
     assert.ok(seconds>5&&times.slice(1).every((t,i)=>t>times[i]))
-    assert.ok(times[0]<.25,kind+' did not cover the start of the take')
+    const gap=Math.max(times[0],...times.slice(1).map((t,i)=>t-times[i]))
+    if(drop&&kind==='video')assert.ok(gap>.6,'Dropped-frame test needs a real interruption')
+    else assert.ok(gap<.25,kind+' gap or late start '+gap)
   }
   checkQuiet()
   execFileSync('ffmpeg',['-v','error','-xerror','-threads','2','-i',file,
