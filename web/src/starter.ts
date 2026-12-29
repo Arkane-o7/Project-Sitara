@@ -1,6 +1,6 @@
 import './starter.css'
 import {loadFlight} from './load-flight'
-import {decodeKey} from './keyboard'
+import {decodeKey,hint as keyHint,keyProfile} from './keyboard'
 import {selector as $} from './platform'
 import {time} from './telemetry'
 import type {Pilot, PhaseCard} from './pilot'
@@ -35,9 +35,11 @@ export function phases(pilot:Pilot,fly:(phase:PhaseCard,cinematic:boolean)=>void
     hint.textContent=card.id===bookmark?'Tap or press U for controls. P releases the camera.':
       live?'A new start replaces unsaved progress.':
       card.id===1?'Press R or tap Fly in orbit for hand control.':
+      card.id===2?keyProfile().letters?keyHint('Bank left or right with Q or E. R requests level.'):
+        'Bank left or right. Use Level to put lift back up.':
       card.id===12?'Use Enter or tap the burn controls.':'Your recording stays on this device.'
   }
-  async function show(replacing:boolean,ground=false,requested?:number,exercise=false){
+  async function show(replacing:boolean,ground=false,requested?:number,exercise?:'burn'|'entry'){
     if(picker.open||loading.open)return
     if(!all.length){
       const response=await pilot.run('starts')
@@ -68,9 +70,9 @@ export function phases(pilot:Pilot,fly:(phase:PhaseCard,cinematic:boolean)=>void
     // cannot replace an active rehearsal, bypass confirmation or preload
     // a fabricated vehicle state.
     bookmark=replacing||ground||exercise?undefined:requested
-    const selected=exercise?12:bookmark
+    const selected=exercise==='burn'?12:exercise==='entry'?2:bookmark
     const indexOfCard=cards.findIndex(c=>c.id===selected)
-    if(exercise&&indexOfCard<0)throw Error('Rebuild the pilot to enable insertion practice.')
+    if(exercise&&indexOfCard<0)throw Error('Rebuild the pilot to enable this practice flight.')
     select(Math.max(0,indexOfCard))
     picker.showModal()
     list.scrollTop=picker.scrollTop=0

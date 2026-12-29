@@ -18,6 +18,8 @@ For the live crew cameras run `npm --prefix web run dev -- --port 4350` in the s
 
 ## Play the browser build
 
+[**Fly the entry**](http://127.0.0.1:4185/flight.html?practice=entry) in the development game. Press **Enter**, tap **Q** three times for 45° left, then use **R** to level at blackout. **E** banks right. Watch the amber arrow follow your request. [Compare the landings](documentation/entry-piloting.md) and use **F8** to change your mind on replay.
+
 The [development service jets](documentation/service-light.md) use 16 small outlets for steering and five main engines for orbital burns. Choose First orbit, **Enter**, **R**, then hold **W**. The local Web-25 ZIP predates this effect.
 
 [**Fly HLVM3**](http://127.0.0.1:4185/flight.html) · [Low graphics](http://127.0.0.1:4185/flight.html?backend=gl&quality=low) · [Skip to T−5](http://127.0.0.1:4185/flight.html?fly=1) · [Practice insertion](http://127.0.0.1:4185/flight.html?practice=burn) · [Controls and verification](documentation/piloting.md)

@@ -60,6 +60,7 @@ export function label(e:Pick<FlightEvent,'kind'|'value'>){
     return stations[Math.log2(e.value)]+' · '+(e.kind==='station-go'?'GO':'NO GO')
   if(e.kind==='crew-received')return 'Aboard ship · '+['','Left seat','Centre seat','Right seat'][e.value]
   if(e.kind==='crew-recovered')return 'Crew recovered'
+  if(e.kind==='entry-bank')return !e.value?'Level requested':'Bank '+Math.abs(e.value)+'° '+(e.value>0?'left':'right')
   if(e.kind==='flight-control')return ['Autopilot','Assisted steering','Direct steering'][e.value]
   if(e.kind==='manual-insertion')return e.value?'Manual service engines':'Service engines delegated'
   if(e.kind==='manual-stages')return e.value?'Manual stages':'Automatic stages'
@@ -154,6 +155,11 @@ export function instruments(f:Snapshot,globe:boolean,detached:number[]|null) {
       ['Speed · inertial',fixed(speed),'m/s'],
       ['Stack range',range<1000?fixed(range):fixed(range/1000,3),range<1000?'m':'km'],
       ['Range rate',(rate>0?'+':'')+fixed(rate),'m/s'])
+  }else if(f.entry.active&&!globe){
+    channels[0][0]='Alt · sphere'
+    channels.splice(1,1,['Air speed',fixed(Math.hypot(...f.relative),0),'m/s'],
+      ['Vertical',fixed(f.vertical,0),'m/s'],['Proper load',fixed(f.proper/9.80665,2),'g'],
+      ['Heat flux',fixed(f.entry.heatWm2/1000,1),'kW/m²'],['Shield left',fixed(f.entry.remaining*100,1),'%'])
   }else if(f.escape?.fired&&!globe&&f.rig.start===null){
     channels.splice(1,1,['Vertical',fixed(f.vertical,1),'m/s'],['Dynamic pressure',fixed(f.dynamic/1000,2),'kPa'],
       ['Proper load',fixed(f.proper/9.80665,2),'g'])

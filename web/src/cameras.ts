@@ -497,7 +497,9 @@ export class Cameras {
       const launch=live&&!!f.pilot&&!!f.authority
       const narrow=innerWidth<=600&&innerHeight>innerWidth
       const side=innerHeight<=500&&innerWidth>=innerHeight
-      if((c.aspect<1.2||launch&&side||room>0)&&!recoveryShot(f)){
+      const entryFit=live&&(narrow||side)?returning*ease((130000-f.altitude)/9600)*
+        (1-ease((17500-f.altitude)/9300)):0
+      if((c.aspect<1.2||launch&&side||room>0||entryFit>0)&&!recoveryShot(f)){
         // The stack turns broadside in ascent. Fit its projected lateral
         // extent at the actual attitude, including the near end of the box.
         // Dolly instead of changing the lens. Retain intentional user zoom.
@@ -533,6 +535,30 @@ export class Cameras {
             const left=side?launch?45:13:0
             c.setViewOffset(innerWidth,innerHeight,left*blend,(bottom-top)*.5*blend,innerWidth,innerHeight)
           }
+        }
+        if(entryFit>0){
+          // Fit the shield, cabin and collar between the two entry panels.
+          // Each station contributes its support in the four frustum planes.
+          // Keep an unchanging window through bank closeout and blend back
+          // to the original chase before parachute tracking takes over.
+          const padX=side?Math.min(38,innerWidth*.033):0
+          const left=side?106+padX:10, rightInset=side?230+padX:10
+          const top=side?69:innerHeight<=665?163:178
+          const bottom=side?100:innerHeight<=665?296:338
+          const height=Math.max(.16,1-(top+bottom)/innerHeight)*tangent
+          const across=Math.max(.21,1-(left+rightInset)/innerWidth)*tangent*c.aspect
+          const fit=(axis:T.Vector3,k:number)=>{
+            const a=back.clone().addScaledVector(axis,1/k).applyQuaternion(intoBody)
+            const radial=Math.hypot(a.x,a.z)
+            return Math.max(1.15*radial-1.30*a.y,1.77*radial-.92*a.y,
+              1.22*radial+1.06*a.y,.92*radial+1.72*a.y)
+          }
+          const vertical=new T.Vector3(0,1,0).applyQuaternion(c.quaternion)
+          const keep=Math.max(fit(right,across),fit(right,-across),fit(vertical,height),fit(vertical,-height))
+          distance=Math.max(distance,T.MathUtils.lerp(base,this.zoom*keep,entryFit))
+          const from=c.view?.enabled?c.view.offsetY:0
+          c.setViewOffset(innerWidth,innerHeight,(rightInset-left)*.5*entryFit,
+            T.MathUtils.lerp(from,(bottom-top)*.5,entryFit),innerWidth,innerHeight)
         }
         if(distance>c.position.distanceTo(aim))c.position.copy(aim).addScaledVector(back,distance)
       }

@@ -1,5 +1,7 @@
 # Known issues and untested targets
 
+[Entry practice](documentation/entry-piloting.md) presently shows the response but lacks a live landing prediction for the current bank. The pre-burn target does not update to include pilot interventions. The night interface starts almost black before heating builds up. Tested in headless Chrome with touch and controller emulation. Physical devices and Unreal parity remain open.
+
 The [development service jets](documentation/service-light.md) use estimated light, socket grouping and idealized torque axes. Short pulses can pass between frames. Capsule-only jet visuals, vacuum colour calibration and the UE picture remain open.
 
 [Web-25 Orbit](documentation/web-25-orbit.md) shows oversized blue engine light against the night sky. Attitude jet pulses have no matching visual yet. A 7.835 s recording on High had a 112 ms gap and two reported playback drops on first review, zero on isolated replay. The gap remains in the file. Low recorded 234 frames with a 50 ms maximum gap here. Hardware coverage remains open.

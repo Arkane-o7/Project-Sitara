@@ -1,4 +1,5 @@
 import './flight.css'
+import {entryBank} from './entry-bank'
 import {launchInstruments} from './launch-instruments'
 import {flightCapture} from './flight-capture'
 import {retryBurn,serviceBurn} from './insertion'
@@ -179,6 +180,7 @@ async function start(){
   const starts=phases(pilot,(card,cinema)=>void queue(()=>begin(null,false,card,cinema)))
   const act=(name:Command,value=0)=>queue(()=>replay.active?Promise.resolve():pilot.act(name,value))
   const burn=serviceBurn(pilot,act,canvas)
+  const bank=entryBank(pilot,queue,canvas)
   const helm=piloting(pilot,act,()=>!composing&&!onTitle&&!beginning&&!inspecting&&!drawer.open&&!desk.visible()&&
     !replay.active&&!replay.pending&&world.cameras.mode!=='map'&&!document.querySelector('dialog[open]'))
   async function centreStick(){
@@ -305,6 +307,8 @@ async function start(){
     const flying=!replay.active&&!desk.visible()&&!inspecting
     const inserting=burn.sync(f,flying,turning)
     const cutting=change.sync(f,flying,turning,composing)
+    bank.sync(f,flying&&!turning&&!composing)
+    hud.classList.toggle('entryFlight',f.entry.active&&!turning)
     if(turning)globe.update()
     const walkingNow=world.cameras.mode==='walk'&&!f.boarded
     const cabin=inside(world.cameras.mode)
@@ -761,6 +765,7 @@ async function start(){
       explain('Before boarding, choose First Pad from Camera or use F from an exterior view. F advances the visit and C returns to Second Pad. Drag or use the arrows to look around, + and − to zoom and Home to reset.')
       explain('On the crew arm use O to open the covers, F to enter and B to secure your belt. O closes the covers. X shows the seat or exterior, Q selects a crew member and Z cycles the two windows. The cabin layout and mechanisms are illustrative.')
       explain('After orbit verification press G. Choose Window with the arrows and Enter. Power the experiment with E and hold the right window steady above sunlit ground. Z shows the spacecraft from outside. In Hold, R changes the trim axis and Q or W moves the target by five degrees. Drift leaves the module free to turn.')
+      explain('During atmospheric entry use Q or E to move the bank 15° left or right. R requests level. The white diamond is your request and the amber arrow shows actual bank. A larger bank turns more of the lift sideways. Bank changes slow the clock to 1×. Use 2 to speed up. The jets need time to turn the capsule.')
       explain('After orbit verification, open Return and recovery with N. Select a landing window, check the prediction and confirm to send the ship. Switch to the recovery team after splashdown. B enters the Recovery chair. A brings the search plot closer. Cycle orders with Q and apply with Enter. B restores the panel for heading and speed. Use ↑ ↓ to select, ← → to adjust and Enter to apply. F6 opens the flight log.')
       explain('At the pad, A opens the optional suit exercise. Q picks the next seat. Enter starts the next step. D delegates or returns control. O adds a loose ring before testing. H vents a running test or asks the van or guide to stop or continue. C cycles the fitting cameras, then the van exterior, front passenger seat, crew seats, follow view and port and starboard cameras. Use Skip to pad at any point.')
       explain('After upper stage separation, T opens the radio. Select the next uplink with the arrow keys and request a report with Enter. B opens the Communications chair. In the room use Q to cycle uplinks and B to return to the full panel. K switches between ground and crew. Record a reply with Enter. If contact drops, the original sample waits for the next pass. Estimates use a clear horizon and omit future thrust. These are training procedures.')
@@ -1133,6 +1138,7 @@ async function start(){
       else if(key==='back')menu()
       return
     }
+    if(key==='primary'&&bank.key('r'))return
     if(f.insertion&&(key==='primary'||key==='secondary')&&burn.key(key==='primary'?'enter':'v'))return
     if(mode!=='map'&&f.pilot&&key==='secondary'){helm.cycle();return}
     if(mode!=='map'&&f.pilot?.manualStages&&key==='primary'&&f.pilot.ready!=='none'){helm.trigger();return}
@@ -1164,8 +1170,8 @@ async function start(){
     action:padAction,
     steer:foot.steer,
     cancelWalk:()=>{foot.stop();helm.stop()},
-    fly:(x,y)=>helm.pad(x,y),
-    canFly:helm.steering,
+    fly:(x,y)=>{if(bank.active())bank.pad(x);else helm.pad(x,y)},
+    canFly:()=>helm.steering()||bank.active(),
     notice:message=>{
       if(drawer.open&&drawer.dataset.panel==='controller')text('#padStatus',message)
       else if(!drawer.open)notice(message,'event')
@@ -1276,7 +1282,7 @@ async function start(){
     }
     if(key==='escape'){e.preventDefault();confirmFault=false;menu();return}
     if(e.target instanceof HTMLButtonElement&&(key==='enter'||key===' '))return
-    if(!replay.active&&(burn.key(key)||helm.key(e,key))){e.preventDefault();return}
+    if(!replay.active&&(bank.key(key)||burn.key(key)||helm.key(e,key))){e.preventDefault();return}
     if(!replay.active&&departure.key(key)){e.preventDefault();return}
     if(pilot.state.prep&&![' ','l','u','1','2','3','c'].includes(key))return
     if(pilot.state.yard?.live){
@@ -1362,7 +1368,8 @@ async function start(){
   const shots=new Map([['orbit',1],['entry',2],['night',3],['tow',4],['descent',5],['splashdown',6],['recovery',7]])
   const requested=shots.get(options.get('shot')??'')
   if(options.get('practice')==='orbit')await starts.show(false)
-  else if(options.get('practice')==='burn')await starts.show(false,false,undefined,true)
+  else if(options.get('practice')==='burn')await starts.show(false,false,undefined,'burn')
+  else if(options.get('practice')==='entry')await starts.show(false,false,undefined,'entry')
   else if(requested)await starts.show(false,false,requested)
   else if(options.get('fly')==='1')await flyRocket()
   function animate(now:number) {

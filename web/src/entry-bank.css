@@ -1,0 +1,78 @@
+/* The dial shows the signed bank about the incoming wind. */
+#hud #procedure:has(#entryBank:not([hidden])){width:clamp(270px,22vw,330px);
+ padding:14px 16px;background:linear-gradient(120deg,#071828fa,#071423e8);
+ border:1px solid #a9d5fa38;border-left:2px solid var(--amber);border-radius:4px}
+#entryBank:not([hidden])+#hint{display:none}
+#bankDial{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px;margin:4px 0 10px}
+#bankDial svg{width:100%;display:block;overflow:visible}
+#bankDial dl{display:grid;gap:6px}
+#bankDial dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:3px}
+#bankDial dt{letter-spacing:.05em}
+#bankDial dd{font-size:14px;white-space:nowrap}
+#bankAngle{color:var(--amber)}
+#bankActions{display:flex;gap:5px;justify-content:space-between}
+#hud #bankActions button{padding:2px;flex:1;min-width:44px;min-height:44px;font-size:13px;white-space:nowrap;touch-action:manipulation}
+#bankNote{margin-top:8px;color:var(--ice);font-size:13px;line-height:1.4}
+#hud #procedure:has(#entryBank:not([hidden])) #returnOpen{width:100%;min-height:44px;margin-top:9px}
+#hud.entryFlight #instruments{background:linear-gradient(110deg,#03111de8,#03101bb3);padding:14px 17px;
+ border-left:2px solid #8bbbd8b5;border-radius:4px}
+#hud.entryFlight #location{margin-bottom:11px}
+#hud.entryFlight #channels{gap:10px}
+#hud.entryFlight #channels dd{white-space:nowrap}
+@media(orientation:portrait),(max-width:600px) and (min-height:571px){
+ #hud.entryFlight #instruments{left:var(--x);right:var(--x);width:auto;top:calc(var(--y) + 73px);
+  transform:none;padding:9px 10px}
+ #hud.entryFlight #channels{display:grid;grid-template-columns:1.15fr 1fr .9fr;gap:4px}
+ #hud.entryFlight #location{display:none}
+ #hud.entryFlight #channels dd{font-size:13px}
+ #hud.entryFlight #channels dd span{font-size:10px}
+ #hud.entryFlight #channels dt{font-size:9px;letter-spacing:.03em;white-space:nowrap}
+ #hud #procedure:has(#entryBank:not([hidden])){left:var(--x);right:var(--x);width:auto;
+  padding:9px 12px;bottom:calc(var(--y) + 58px)}
+ #bankDial{grid-template-columns:90px 1fr;gap:14px;margin-block:0 6px}
+ #bankDial dl{gap:1px}
+}
+@media(orientation:landscape) and (max-height:610px){
+ #hud.entryFlight #instruments{padding:8px;top:49%;transform:translateY(-50%)}
+ #hud.entryFlight #location{display:none}
+ #hud.entryFlight #channels{gap:4px}
+ #hud.entryFlight #channels :is(dt,dd span){font-size:10px}
+ #hud.entryFlight #channels dd{font-size:13px;line-height:1.2}
+ #hud #procedure:has(#entryBank:not([hidden])){width:222px;padding:8px;bottom:76px}
+ #bankDial{margin:0 0 5px;grid-template-columns:68px 1fr}
+ #bankDial dl{gap:0}
+ #bankDial dd{font-size:13px}
+ #hud #bankActions button{font-size:12px}
+ #bankNote{font-size:11px;margin-top:4px}
+}
+@media(orientation:landscape) and (max-height:420px){
+ #hud.entryFlight #instruments{padding:4px 6px}
+ #hud.entryFlight #channels{gap:1px}
+ #hud.entryFlight #channels :is(dt,dd){margin:0;line-height:1.10}
+ #hud.entryFlight #channels dt{font-size:9px}
+ #hud #procedure:has(#entryBank:not([hidden])){padding:6px;bottom:62px}
+ #hud #procedure:has(#entryBank:not([hidden])) #task{margin:0;height:auto;font-size:10px}
+ #hud #procedure:has(#entryBank:not([hidden])) #returnOpen{margin-top:4px}
+ #hud #entryBank #bankNote{display:none}
+}
+@media(orientation:portrait) and (max-height:665px){
+ #hud.entryFlight #instruments{top:calc(var(--y) + 60px);padding:6px 8px}
+ #hud.entryFlight #channels dd{font-size:12px}
+ #hud #procedure:has(#entryBank:not([hidden])){padding:6px 9px}
+ #bankDial{grid-template-columns:69px 1fr;gap:12px;margin:0 0 4px}
+ #hud #procedure:has(#entryBank:not([hidden])) #task{margin-bottom:0;font-size:10px}
+ #hud #procedure:has(#entryBank:not([hidden])) #returnOpen{margin-top:4px}
+ #bankNote{margin-top:3px;font-size:11px}
+}
+@media(max-width:960px) and (orientation:landscape){
+ #hud.entryFlight #cue{top:auto;bottom:46px;font-size:11px;line-height:1.1;left:0;max-width:31vw}
+}
+@media(max-width:600px) and (orientation:portrait){
+ #hud.entryFlight #procedure:has(#entryBank:not([hidden])){bottom:calc(var(--y) + 66px)}
+ #hud.entryFlight #cue{bottom:46px;font-size:11px;line-height:1.1}
+}
+@media(max-width:430px) and (orientation:portrait){
+ #hud.entryFlight:has(#showRadio:not([hidden])) #instruments{left:56px;right:6px;top:calc(var(--y) + 63px);padding:5px}
+ #hud.entryFlight #channels{grid-template-columns:1fr 1fr .95fr;column-gap:3px}
+ #hud.entryFlight #channels :is(dt,dd span){font-size:9px;letter-spacing:0}
+}

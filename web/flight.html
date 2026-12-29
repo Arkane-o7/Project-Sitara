@@ -281,6 +281,28 @@
     <button id="stageNow" class="bright" aria-keyshortcuts="Enter" hidden></button>
    </section>
    <span class="kicker" id="task" aria-live="polite" aria-atomic="true"></span>
+   <section id="entryBank" aria-label="Steer the crew module" hidden>
+    <div id="bankDial">
+     <svg viewBox="-54 -54 108 62" focusable="false" aria-hidden="true">
+      <path fill="#102941" stroke="#5280a3" d="M-47 0a47 47 0 0 1 94 0Z"/>
+      <path stroke="#98b4c9" d="M-47 0h7M47 0h-7M0-47v9M-23.5-40.7l3 5.2M23.5-40.7l-3 5.2M-40.7-23.5l5.2 3M40.7-23.5l-5.2 3"/>
+      <path stroke="#7fa4bf" stroke-dasharray="2 3" d="M0-35V0"/>
+      <path id="bankGoal" d="M0-52l5 5-5 5-5-5Z" fill="#051627" stroke="#fff" stroke-width="2"/>
+      <path id="bankPointer" d="M-2 1v-27h-4l6-11 6 11H2V1Z" fill="#ffb576"/>
+      <circle r="3.8" fill="#ffb576" stroke="#071724"/>
+     </svg>
+     <dl>
+      <div><dt>Request</dt><dd id="bankGoalText" aria-live="polite" aria-atomic="true"></dd></div>
+      <div><dt>Bank</dt><dd id="bankAngle"></dd></div>
+     </dl>
+    </div>
+    <div id="bankActions" role="group" aria-label="Change bank in 15 degree steps">
+     <button id="bankLeft" aria-keyshortcuts="Q A" title="Shift bank 15° left · Q">Left</button>
+     <button id="bankLevel" aria-keyshortcuts="R" title="Request zero bank · R">Level</button>
+     <button id="bankRight" aria-keyshortcuts="E D" title="Shift bank 15° right · E">Right</button>
+    </div>
+    <div id="bankNote" role="status"></div>
+   </section>
    <div id="hint"></div>
    <button class="bright" id="primary"></button>
    <button id="reviewTurn" class="bright" hidden>Rewind ascent</button>
