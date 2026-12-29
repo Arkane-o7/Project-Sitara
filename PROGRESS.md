@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M1, M2, M4–M6 · Web-23 Insertion
+
+[Play](http://127.0.0.1:4340/flight.html) · [Review, evidence and commands](documentation/web-23.md). Verified source 54a1eff and the annotated tag playable-m1-web-23-insertion. The 42,538,821 byte ZIP remains local. launch23-01 to -04 checked the fresh extraction and offline startup, manual and live steering, missed ascent, manual burn and recovery, photos, both in-game recordings, sound delay, decoding and playback. pilot79 also rebuilt and checked the main pilots and prepared inputs. See [storage](STORAGE.md#web-23-review-storage). No low-end hardware or standalone game result from these tests.
+
 ## 2026-12-29 · M1, M2, M4 and M5 · A one-minute insertion exercise
 
 Q06, Q13–15, Q19, Q21, Q24, Q30 and Q40. **feat(flight): start a hands-on insertion exercise from the phase picker**. [Choose the exercise](http://127.0.0.1:4185/flight.html?practice=burn), or use P, 9 and Enter. Press 3 and fly both cues with Enter. [Commands, machine and checks](documentation/piloting.md#insertion-practice-checks).
