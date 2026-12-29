@@ -151,7 +151,25 @@ try {
       assert.deepEqual(lens.state,f.state)
     }
     assert(f.state.prep.crew[0].pressurePa>21000&&f.state.prep.crew[0].pressurePa<23000)
-    await tick(47000)
+    if(!touch){
+      const sample=r=>['Head','ForeL','ForeR','Suit'].map(id=>r.fitting.parts.find(p=>p.id==='REC.'+id+'1').motion)
+      const before=sample(f)
+      assert(before[0].focus>0&&before[1].fingers>0&&before[2].fingers>0&&before[3].chest>0,JSON.stringify(before))
+      assert.deepEqual(sample(await tick()),before)
+      const samples=[]
+      for(let n=1;n<=116;n++){
+        const r=await tick(50)
+        const [head,left,right,suit]=sample(r)
+        assert.equal(left.fingers,right.fingers)
+        samples.push({time:r.state.world,...head,...left,...suit})
+      }
+      for(const key of ['blink','focus','fingers','chest']){
+        const values=samples.map(s=>s[key])
+        assert(Math.max(...values)-Math.min(...values)>(key==='blink'?.78:.035),key)
+      }
+      await writeFile(dir+'/'+tag+'-movement.json',JSON.stringify(samples))
+      await tick(41200)
+    }else await tick(47000)
     await next()
     await tick(3200)
     f=await snap('ready')

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The browser crew now blink, breathe and flex their gloves during pressure checks. The capsule carries its [heating history](documentation/cobalt.md) through descent and recovery.
+
 - [Web-14d Horizon](documentation/mission-light.md#web-14d-horizon) keeps the four escape light sources ready during the hold. The first powered picture no longer requires four extra rendering programs on the tested Mac.
 
 - [Web-14c Horizon](documentation/mission-light.md#web-14c-horizon) carries the sea wind, delayed splash and sheltered well through play, Director and the movie mix. A new check compares the decoded impact with the recorded contact and the six WAV tracks.

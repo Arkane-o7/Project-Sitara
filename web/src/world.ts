@@ -161,7 +161,9 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     earth.drift.value.set(-east/(circumference*cosLat),-2*north/circumference)
     renderer.clear()
     if(model&&!home&&!inspect&&f.role===1&&f.prep&&!f.prep.trip){
-      renderer.render(model.fitting.draw(f,cameras),camera)
+      const room=model.fitting.draw(f,cameras)
+      if(contact)contact(()=>renderer.render(room,camera))
+      else renderer.render(room,camera)
       return
     }
     if(global) {

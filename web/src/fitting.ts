@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {animateSuit,motionSample} from './crew-life'
 import {cameraPosition,dot,float,max,normalWorld,normalize,positionWorld,pow,reflect,smoothstep,vec3} from 'three/tsl'
 import {local} from './assembly'
 import {rotation} from './coordinates'
@@ -96,6 +97,7 @@ export function fittingRoom(objects:Map<string,T.Object3D>,low:boolean){
     for(const part of parts.values())part.visible=false
     for(const {id,r,q} of prep.rig){
       const part=acquire(id)
+      animateSuit(id,part,f)
       part.visible=true
       part.position.copy(local(r))
       part.quaternion.copy(rotation(q))
@@ -151,7 +153,7 @@ export function fittingRoom(objects:Map<string,T.Object3D>,low:boolean){
       return [(v.x+1)*innerWidth/2,(1-v.y)*innerHeight/2]
     }
     return [...parts].filter(([,p])=>p.visible).map(([id,p])=>({
-      id,pixel:id.startsWith('REC.Boot')?screen(p,0,-.40,.085):screen(p,0,0,0),position:p.position.toArray(),rotation:p.quaternion.toArray(),visor:visors.get(id)?.rotation.x
+      id,motion:motionSample(p),pixel:id.startsWith('REC.Boot')?screen(p,0,-.40,.085):screen(p,0,0,0),position:p.position.toArray(),rotation:p.quaternion.toArray(),visor:visors.get(id)?.rotation.x
     }))
   }
   return {draw,report}

@@ -1,5 +1,7 @@
 # Known issues and untested targets
 
+The [Cobalt study](documentation/cobalt.md) uses artistic heating stains and local suit blend shapes. The pressure gauge remains authoritative. Eye and hand motion need close film review, including the new departure camera. Native matching remains open.
+
 These are active gaps. They do not stop the initial C++ and Blender work. Record the command and actual symptom for new blockers. Close an entry only with evidence.
 
 | ID | Gap | What can proceed now | Evidence needed to close |

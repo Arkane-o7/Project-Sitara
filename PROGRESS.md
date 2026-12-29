@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## Web-15 · Crew and capsule
+
+In mission-light with BASE=http://127.0.0.1:4350, ./node_modules/.bin/tsc --noEmit from web using its local bin, then node --experimental-strip-types test/{preparation,crew-finish,water}.mjs separately. Both browser profiles passed 20 preparation states, 116 expression samples, transfers and the water drill including night. See [comparison and visual limits](documentation/cobalt.md). Matched Horizon motion baseline in artifacts/stock15-flight on 4354. Integrate the new main audio and departure changes before continuing. No new native result here.
+
 ## 2026-12-29 · M4 and M6 · Web-14d Horizon
 
 On Web-14c ran test/escape.mjs on four layouts, test/return.mjs on eight including cancellation and replay, and test/film-store.mjs on both backends with the injected quota failure and damaged frame. The Web-14c capture showed a stall at escape ignition. Reproduced the change from 88 to 92 rendering programs before reserving the four flash lamps. The new test failed on 4353. Built Web-14d after TypeScript, tools/check_kit.py and tools/web_inputs.py with `python3 tools/package_web.py Sitara-Web-14d-Horizon`. Matched extracted files, started the offline copy on 4354 and passed package, launch-look, escape on all four layouts and SCENE=splashdown mission-shots on both backends. Compared both settled escape views at tick 1065 with Web-14c. Pixel differences were zero. See .local/mission-light/artifacts/reserve-* and [measurements](documentation/mission-light.md#web-14d-horizon).

@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import {cameraPosition,dot,materialColor,materialRoughness,mix,normalWorld,normalize,positionLocal,
+import {atan,cameraPosition,dot,materialColor,materialRoughness,mix,normalWorld,normalize,positionLocal,
   positionWorld,reflect,renderGroup,smoothstep,texture,uniform,vec2,vec3} from 'three/tsl'
 import type {Assembly} from './assembly'
 import type {Frame} from './coordinates'
@@ -16,6 +16,7 @@ export function hullLight(m:Assembly,grain:T.Texture){
   const axis=uniform(new T.Vector3()).setGroup(renderGroup)
   const base=uniform(new T.Vector3()).setGroup(renderGroup)
   const hot=uniform(0).setGroup(renderGroup)
+  const char=uniform(0).setGroup(renderGroup)
   const gradient=uniform(new T.Vector3()).setGroup(renderGroup)
   const clearance=uniform(0).setGroup(renderGroup)
   const daylight=uniform(0).setGroup(renderGroup)
@@ -33,6 +34,17 @@ export function hullLight(m:Assembly,grain:T.Texture){
   // The instantaneous sea tangent is expressed relative to the centre
   // of mass, the origin of the flight frame, as in hullContact().
   const runs=texture(grain,positionLocal.xz.mul(vec2(.88,.71)).add(positionLocal.y.mul(.035)))
+  // The local CM datum is 0.275 m below the bottom of the conical wall.
+  // Wrap integer periods around the shell. Break up the flow along the
+  // meridian while keeping its scorched shoulder anchored through rolls.
+  const turn=atan(positionLocal.x,positionLocal.z).mul(.5/Math.PI)
+  const streak=texture(grain,vec2(turn.mul(8),positionLocal.y.mul(.096)).add(runs.r.mul(.038)))
+  const uneven=runs.r.sub(.5).mul(.26).add(streak.r.sub(.5).mul(.46)).add(streak.b.mul(.15))
+  const distance=positionLocal.y.sub(.275).sub(uneven.mul(.85))
+  const soot=smoothstep(-.22,.69,distance).oneMinus()
+  const film=smoothstep(-.61,2.24,distance).oneMinus().mul(.95).add(uneven).clamp(0,1)
+  const deposit=mix(vec3(1),vec3(.43,.289,.184),film)
+    .mul(mix(vec3(1),vec3(.168,.135,.122),soot))
   const level=dot(positionWorld,gradient).add(clearance)
   const wetLine=level.sub(runs.r.sub(.5).mul(.41)).sub(runs.b.mul(.08))
   const wash=smoothstep(.03,.58,wetLine).oneMinus()
@@ -43,22 +55,31 @@ export function hullLight(m:Assembly,grain:T.Texture){
   function finish(part:T.Object3D,returning:boolean){
     const cache=new Map<T.Material,T.MeshStandardNodeMaterial>()
     part.traverse(obj=>{
-      if(!(obj instanceof T.Mesh)||!(obj.material instanceof T.MeshStandardMaterial))return
+      if(!(obj instanceof T.Mesh))return
+      const coated=obj.material instanceof T.MeshStandardNodeMaterial
+      if(!coated&&!(obj.material instanceof T.MeshStandardMaterial))return
       if(returning&&!surfaces.has(obj.userData.surface))return
       const src=obj.material
       if(src.transparent||src.emissive.getHex())return
       let n=cache.get(src)
       if(!n){
-        n=new T.MeshStandardNodeMaterial()
-        T.MeshStandardMaterial.prototype.copy.call(n,src)
+        // The hatch spill already lives on a node material. Compose its
+        // light rather than losing either the sill or the return finish.
+        n=coated?src as T.MeshStandardNodeMaterial:new T.MeshStandardNodeMaterial()
+        if(!coated)T.MeshStandardMaterial.prototype.copy.call(n,src)
         n.name=src.name
         const f0=mix(vec3(src.name==='finish.silicon' ? .094 : .04),materialColor.rgb,src.metalness)
         const fresnel=mix(f0,vec3(1),rim)
         const reflection=planet.mul(fresnel).mul(amount).mul(rough.mul(.71).oneMinus())
         if(returning){
-          n.colorNode=materialColor.rgb.mul(wet.mul(.38).oneMinus())
-          n.roughnessNode=mix(rough,rough.mul(.19).add(.085),wet)
-          n.emissiveNode=reflection.add(materialColor.rgb.mul(vec3(1,.225,.049)).mul(heat)).add(glaze)
+          const paint=src.name==='finish.ceramic'||src.name==='finish.seam'
+          const dust=paint?char:char.mul(.22)
+          const coat=materialColor.rgb.mul(mix(vec3(1),deposit,dust))
+          n.colorNode=coat.mul(wet.mul(.38).oneMinus())
+          const aged=mix(rough,rough.add(.22).min(.96),film.mul(dust))
+          n.roughnessNode=mix(aged,rough.mul(.19).add(.085),wet)
+          const sky=reflection.add(materialColor.rgb.mul(vec3(1,.225,.049)).mul(heat)).add(glaze)
+          n.emissiveNode=n.emissiveNode?sky.add(n.emissiveNode as T.Node<'vec3'>):sky
         }else n.emissiveNode=reflection
         cache.set(src,n)
       }
@@ -76,7 +97,11 @@ export function hullLight(m:Assembly,grain:T.Texture){
     else planet.value.set(0,0,0)
     base.value.copy(cm.position)
     axis.value.set(0,1,0).applyQuaternion(cm.quaternion)
-    const {heatWm2,skinK}=s.entry
+    const {heatWm2,skinK,maxK,energyJm2}=s.entry
+    // Art response, not a thermal protection prediction. Both inputs
+    // are cumulative pilot fields, including at a restored water start.
+    char.value=T.MathUtils.smoothstep(maxK,800,1500)*
+      T.MathUtils.smoothstep(energyJm2,1e7,8e7)
     hot.value=T.MathUtils.smoothstep(heatWm2,30000,450000)*.54+
               T.MathUtils.smoothstep(skinK,930,1690)*.19
     const {water,touch}=s.sea
