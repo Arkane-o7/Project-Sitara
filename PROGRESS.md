@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M3 · Verified Web-10b extraction
+
+Q03, Q06, Q08, Q09, Q15, Q16, Q23, Q24, Q27, Q30, Q33, Q36 and Q40. The local ZIP on 4198 passed the 96 real-time readings, eight starts, lift to seat, both pads, recovery at 5,146,158, escape recovery at 93,714, alternate ascent branches, control room and seven duties. Three paired desks agreed with Unreal in 24,841 values on each tier. The phase-start test interrupted on Vite passed on the extraction. See clock1–3, web10bh and web10bl under artifacts/check-10b and corresponding logs under artifacts/verify. Inspected w10b-pilot.jpg and the earlier opaque car in old-lift-gpu.jpg. The lift and upper landing still need revision. Real Windows and low-end devices remain untested. [Verification](documentation/browser-week.md#extracted-route-checks--29-december).
+
 ## 2026-12-29 · M3 · Live chart and flight state timing
 
 Q03, Q06, Q08, Q09, Q15, Q16, Q23, Q24, Q27, Q30, Q33, Q36 and Q40. Verified the Mac entry checkpoint 93d956c on the pad branch. Web-10 passed full flight, escape, restore, eight starts, low and touch operations, station comparisons, daylight and entry studies. A live search desk read failed by three ticks and repeated on the extraction. Matched the redraw and the flight reply, preserved the original assertion and added 96 observations. The revised browser passed those on both backends. Rebuilt Web-10b, checked its 54 files twice, compared the actual pilot bytes and opened both renderers from the local archive. Retest phase selection on the extraction after a Vite reload interrupted the development check. See STORAGE for 512,850,707 bytes shared across identical images and 1,122,513,128 bytes reclaimed from superseded editor compilation. The combined storage count before 10b was 90.821 GB. Tests on actual Windows, low-end and touch hardware remain open [Verification](documentation/browser-week.md#web-10b-and-the-live-clock).

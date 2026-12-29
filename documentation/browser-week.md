@@ -266,3 +266,24 @@ INDEX=$D/Sitara-Web-10b/build-info.json ART=$D/clock1/package node test/package.
 ART=$D/clock1/recovery-live node --experimental-strip-types test/recovery-live.mjs
 REF=$REFROOT/starts/native SAVED=$REFROOT/early/native/orbit.sitara ART=$D/clock1/starts node --experimental-strip-types test/starts.mjs
 ```
+
+### Extracted route checks · 29 December
+
+All the following runs used the local ZIP contents at 4198. Evidence folders below are relative to `artifacts/check-10b` in the pad worktree. Retain the Web-10 native comparison files named in the commands above. The clock change affects only rendering, input observation and tests.
+
+- `clock1` exercised all eight phase choices against the native starts, including one reload with an existing recording. The poll resumed with the count held. Live replay paused, restored the original seat and continued the held mission. Descent, cover, entry light and small-screen framing checks passed. Inspect `entry-light/gpu-peak.png` and `gl-peak.png`.
+- `clock1/recovery-live/{gpu,gl}-age.json` contains 24 pairs per renderer. All 96 readings had a plot age of zero or three ticks against a limit of four. The worker led the rendered tick by at most four. At 10×, range from boat to fix fell from 1,560.82 m to 1,425.39 m and 1,425.87 m respectively. In 240 frame intervals each, WebGPU at 1920 × 1080 and WebGL 2 Low at 1280 × 720 averaged 60.0 fps with p95 16.70 and 16.80 ms on this Mac. No speed claim for a physical low-end PC.
+- `clock2` reached recovery at 5,146,158, reproduced the saved finish, recovered the abort crew at 93,714 and checked sea rescue through three assisted transfers. Both replay branches, the lift and arm, ingress, keyboard focus and held controls, walking save, gamepad disconnect, flight exchange, rejected files, restarts, control, room review and search desk ran in isolated profiles. Both room views gave 60.0 fps at the two desktop sizes. Controller and touch inputs are simulated.
+- `web10bh` and `web10bl` each matched Unreal across 28 dynamics states (8,843 numbers), 37 communications states (1,314) and 53 recovery states (14,684), maximum absolute difference zero. These are comparisons to recorded editor runs at the matching tier. No commercial operating procedures or flight telemetry are implied.
+- `clock3` checked ground preparation, ascent, six attitude views, both pad visits, remote tracking, crew, weather, dynamics, communications, radio and the title. All three live tests (entry, dynamics, communications) averaged 60.0 fps over 240 frame intervals per tier. Rain core to clear luminance ratios were 0.495 and 0.477. Both entry comparisons with Unreal passed across six states each, with zero difference in position and velocity. The visible entry glow remains an illustration of simulated heating. See the [paired views](m2-entry-light.md).
+
+For each named browser check use its own folder. For instance, from `web` with the environment above and the matching local editor captures available, run
+
+```sh
+ART=$D/clock2/walk node --experimental-strip-types test/walk.mjs
+ART=$D/clock3/entry-live node --experimental-strip-types test/entry-live.mjs
+ART=$D/web10bh/recovery-parity LOW=0 REF=../artifacts/ue/offscreen/room-1312x738/rc29 node --experimental-strip-types test/recovery-parity.mjs
+ART=$D/web10bl/recovery-parity LOW=1 REF=../artifacts/ue/offscreen/room-low-1120x630/rc30 node --experimental-strip-types test/recovery-parity.mjs
+```
+
+Run the [browser checks](#reproduce-the-browser-checks) with the new BASE, separate capture paths and the existing native traces for the full exercise. Remain on a loopback interface. No ZIP or restricted imagery is part of the public source.
