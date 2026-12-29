@@ -10,6 +10,12 @@ Worked in `.local/mission-light` at bd0af5c. Checked quiet hours, forecast stora
 - Reused the director mounts and isolated lighting configurations, drawing both sides of the cabin before the first live frame. Camera selector, Shift+X, F2 and X are linked to the same flight. Typecheck and `test/flight-crew-cuts.mjs` passed on both engines. T+138.4 chase, seat and reverse were JPEG byte matches with the baseline. First seat command to draw submission went from 191/94 ms to 14/14 ms on Low/High in the first controlled pass. See `{before,initial,warm,first}-flight-crew-cuts` and logs.
 - Cold first chase took 16.1/28.2 s on this Mac. A warmed repeat took 1.68/1.13 s versus 1.24/0.74 s before. `test/flight-start.mjs` included a synthetic 1.25 s stall and gave 5.014 playable seconds. The 39.031 s Low F3 repeat in `first-low-record-ascent` delivered 1,171 frames, maximum gap 52 ms overall and 35 ms in the cockpit cut, with monotonic audio and full decode. Native UE, mobile crops, revised surface work and the High recording still need separate evidence.
 
+## 2026-12-29 · M1, M2, M4 and M5 · A one-minute insertion exercise
+
+Q06, Q13–15, Q19, Q21, Q24, Q30 and Q40. **feat(flight): start a hands-on insertion exercise from the phase picker**. [Choose the exercise](http://127.0.0.1:4185/flight.html?practice=burn), or use P, 9 and Enter. Press 3 and fly both cues with Enter. [Commands, machine and checks](documentation/piloting.md#insertion-practice-checks).
+
+pilot65 rebuilt and tested the previous paired pilots and exhaust on main. pilot66–77 in the crew checkout proved the start at tick 60357, the mid-burn save and the same final orbit as uninterrupted flight. pilot72-views.jpg shows the revised picker. A live emulated gamepad and keyboard run reached orbit in under 56 s each. The independent complete rehearsal and early and abort routes agreed across native and Wasm. All eight prior named starts continued to their correct outcomes. Title.cpp passed Mac syntax only. The new start has no Unreal UI yet.
+
 ## 2026-12-29 · M1, M2 and M4 · Manual service burn
 
 Q06, Q13–15, Q19, Q21, Q24, Q30 and Q40. **feat(flight): let the pilot time orbital insertion**. [Play](http://127.0.0.1:4185/flight.html) from the crew Vite preview. In Transfer press V, open the map with 4 and use Enter for ignition and cutoff. Try missing the band and rewinding the burn. [Instructions](documentation/piloting.md#time-the-service-burn) and [commands, evidence and limits](documentation/piloting.md#service-burn-checks).

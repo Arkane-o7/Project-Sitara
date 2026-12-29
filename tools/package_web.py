@@ -49,6 +49,19 @@ Space pauses. F5 saves. F8 opens a replay. C changes camera, X goes
 to a seat and U hides or shows the instruments. To start from the pad
 choose Begin mission. For the shortest route back use the flight menu.
 
+Use 5 for flight readings, 6 for propellant and 7 for your orbit.
+Try Direct with a vertical climb. If you miss orbit, try Rewind ascent,
+then Branch and Fly from here to steer downrange.
+
+For a shorter flight select Choose phase, Practice insertion, Start here.
+The title shortcuts are P, 9, Enter. The service engines are under
+manual control. Open the map with 4 and press 3 for fast time. The
+clock slows near both cues. Press Enter at zero to ignite and press
+it again when speed error reaches zero. Both ends of your orbit must
+stay between 380 and 420 km for one full turn. If you miss, try Rewind
+burn and branch from there. During Transfer in any launch, press V to
+take over the burn or hand it to guidance.
+
 In flight choose the camera button or press F2 to pause and frame a
 picture. Drag to look around. Pinch or press + and - to zoom. Save photo
 downloads a clean PNG. Back or Esc returns to your original view.

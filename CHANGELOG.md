@@ -4,6 +4,8 @@
 
 - Cycle through the occupied cabin, all three seats and both window profiles with Shift+X during flight or choose a crew shot in Photo mode. Prepare the cabin before the countdown so the first cockpit cut can stay in the recording.
 
+- Start [insertion practice](documentation/piloting.md#insertion-practice-checks) from the ninth flight choice. Reopen a mid-burn save and finish the orbit. Short screens keep **Start here** in view.
+
 - [Fly the service burn](documentation/piloting.md#time-the-service-burn) from the exterior or orbit map. Take over during transfer, ignite and cut the engines, see the flight path change and retry a missed insertion. Fixed service exhaust disappearing beyond the launch site's tangent plane.
 
 - Repeating a desktop capture now preserves earlier linked proof. A missing source leaves the previous copy intact.

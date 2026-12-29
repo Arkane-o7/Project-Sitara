@@ -182,7 +182,7 @@ struct Pilot {
                 output+="{\"id\":"+std::to_string(id)+",\"name\":\""+b.name+"\",\"prior\":\""+b.prior+
                         "\",\"condition\":\""+b.condition+"\",\"next\":\""+b.next+
                         "\",\"ticks\":"+std::to_string(b.mission_ticks)+",\"role\":"+std::to_string(b.role)+
-                        ",\"ground\":"+(id>=SI_START_ASSEMBLY?"true":"false")+
+                        ",\"ground\":"+(id>=SI_START_ASSEMBLY && id<=SI_START_LOADING?"true":"false")+
                         ",\"practice\":"+(b.practice?"true":"false")+"}";
             }
             output+=']';

@@ -13,14 +13,14 @@ On the development Mac the local ZIP is `.local/crew-loop/artifacts/package/Sita
 
 ## Play the browser build
 
-[**Fly HLVM3**](http://127.0.0.1:4185/flight.html) · [Low graphics](http://127.0.0.1:4185/flight.html?backend=gl&quality=low) · [Skip to T−5](http://127.0.0.1:4185/flight.html?fly=1) · [Controls and verification](documentation/piloting.md)
+[**Fly HLVM3**](http://127.0.0.1:4185/flight.html) · [Low graphics](http://127.0.0.1:4185/flight.html?backend=gl&quality=low) · [Skip to T−5](http://127.0.0.1:4185/flight.html?fly=1) · [Practice insertion](http://127.0.0.1:4185/flight.html?practice=burn) · [Controls and verification](documentation/piloting.md)
 
 On the development Mac, run `npm --prefix .local/crew-loop/web run dev -- --port 4185` from the main checkout. Open the link above and select **Fly HLVM3** or press **F**. Choose **Begin mission** to play from the pad. Browser addresses have separate local saves.
 
 - **W / S** pitch forward or back. **A / D** steer left or right. **Q / E** roll. In assisted flight, release to return toward guidance. **R** cycles direct, automatic and assisted control. These are game controls for a fictional sandbox.
 - In the [development build](documentation/piloting.md#read-the-climb), use **5 / 6 / 7** for flight, fuel and orbit. Tap the blue tab on small screens. After missing orbit, choose **Rewind ascent** and then **Branch → Fly from here** to try a different turn.
 - **V** toggles manual stages. **Enter** executes a ready stage. Try releasing the two boosters after burnout, then return to automatic staging. **4** opens the orbit map. **Space** pauses. **F5** saves. **F8** opens review.
-- During Transfer in the development build, press **V** for a [manual service burn](documentation/piloting.md#time-the-service-burn). Check **4** for the map. **Enter** starts at your chosen time and cuts when pressed again. Aim for zero on each cue.
+- For a one-minute exercise in the development build press **P**, **9**, **Enter** and then **3**. Follow the burn prompts. During Transfer in a full flight, press **V** for a [manual service burn](documentation/piloting.md#time-the-service-burn). Check **4** for the map. **Enter** starts at your chosen time and cuts when pressed again. Aim for zero on each cue.
 - Watch the [sunrise](documentation/ascent-dawn.md) on the stack between T+110 and +135 in the development build. For a [staging video](documentation/ascent-dawn.md#countdown-and-separation-retest), start **F3** near +107. After the boosters separate, use **X** to switch from the quiet exterior to the audible cockpit. Stop with **F3**.
 - **C** changes cameras. **X** switches to the crew. **U** hides or restores the display.
 - **F2** freezes the view. Drag to reframe, use **+ / −** to zoom, then **Save photo**. **Esc** returns to play. **F3** starts or saves a live video of your flight. You can keep flying while it records. The [capture notes](documentation/piloting.md#photos-and-video) explain sound, formats and limits. The optional **Film editor** on the title screen opens a separate rehearsal.

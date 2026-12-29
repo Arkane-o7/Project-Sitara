@@ -10,7 +10,7 @@ from portable import PILOT, pilot_args
 
 
 def guards(exe):
-    lines = [('read', 0), ('prepare 0', 1), ('prepare 12', 1), ('work 20', 5), ('adopt', 5),
+    lines = [('read', 0), ('prepare 0', 1), ('prepare 13', 1), ('work 20', 5), ('adopt', 5),
              ('cmd 0 1 1 1 1 0', 0), ('save', 0), ('prepare 1', 0), ('work 0', 1),
              ('work 176594', 0), ('adopt', 5), ('cmd 0 2 1 1 2 0', 5), ('prepare 2', 5),
              ('discard', 0), ('save', 0), ('rebuild malformed', 7), ('save', 0)]
@@ -88,7 +88,7 @@ def compare(exe, root, source, output):
     with connection(exe) as send:
         expected = reference(send,flight,name)
         cards = send('starts')['starts']
-        assert [c['id'] for c in cards]==list(range(1,12))
+        assert [c['id'] for c in cards]==list(range(1,13))
         card = cards[source-1]
         assert card['ticks']==round(expected['met']*20) and card['role']==expected['role']
         assert not card['ground']
