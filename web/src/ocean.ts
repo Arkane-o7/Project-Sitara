@@ -50,8 +50,13 @@ function lighting(field:T.Texture) {
     const slope=attribute<'vec3'>('slope','vec3')
     const v=normalize(eye.sub(p)).toVar(),range=length(eye.sub(p)).toVar()
     const waves=texture(field,p.xy.div(48).add(first.xy)).rgb.sub(.5).toVar()
-    const chop=texture(field,p.xy.div(11).add(vec2(first.z,last.x))).rgb.sub(.5).toVar()
-    const fine=texture(field,p.xy.div(2.3).add(last.yz)).rgb.sub(.5).toVar()
+    // Advect the shorter scales in the longer waves. Rotating the
+    // sampling frames also requires rotating their gradients back.
+    const u=vec2(.8,.6),w=vec2(-.6,.8)
+    const rot=vec2(dot(p.xy,u),dot(p.xy,w))
+    const short=texture(field,rot.div(11).add(vec2(first.z,last.x)).add(waves.xy.mul(.126))).rgb.sub(.5)
+    const chop=vec3(u.mul(short.x).add(w.mul(short.y)),short.z).toVar()
+    const fine=texture(field,p.xy.div(2.3).add(last.yz).add(chop.xy.mul(.215))).rgb.sub(.5).toVar()
     // Broader bands of short-wave roughness remain visible when the
     // capillary map filters down to its mean from the parachute camera.
     const st=p.xy.add(seaOffset)
@@ -160,8 +165,14 @@ function lighting(field:T.Texture) {
     const illumination=day.mul(shadow.mul(.59).oneMinus()).mul(shelter.mul(.62).oneMinus())
     const white=mix(vec3(.026,.036,.052),vec3(.74,.84,.86),illumination)
       .mul(bubbles.mul(.59).add(holes.mul(.13)).add(.91))
-    surface.assign(mix(surface,white,froth))
-    const mist=mix(horizon,water.mul(1.8),smoothstep(.008,.215,v.z))
+    // Wavelets break on the steep parts of the solved ocean. The
+    // sheltered well, calm-water setting and distant mip remain quiet.
+    const steep=length(slope.xy).add(waves.z.mul(.23)).add(chop.z.mul(.22))
+    const caps=smoothstep(.158,.354,steep).mul(smoothstep(.1,.46,bubbles.add(holes.mul(.18))))
+      .mul(smoothstep(.08,.47,strength)).mul(shelter.oneMinus()).mul(smoothstep(90,520,range).oneMinus())
+    surface.assign(mix(surface,white,max(froth,caps.mul(.56))))
+    const horizonGlow=beam.mul(direct).mul(pow(dot(v.negate(),sun).max(0),9)).mul(.18)
+    const mist=mix(horizon.add(horizonGlow),water.mul(1.8),smoothstep(.008,.215,v.z))
     return max(vec3(0),mix(surface,mist,exp(range.mul(-.000136)).oneMinus()))
   })()
   return {material,floats,impact,seaOffset,inputs:[eye,sun,first,last,breaker,hullAt,craft,boatAxis,sill,bay]}

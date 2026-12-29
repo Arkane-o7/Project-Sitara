@@ -127,14 +127,24 @@ if (ground) {
     float3 incident=hue*(2.6*max(0.,l)+day*.23)*(1.-shadow*.67);
     incident+=(float3(.035,.058,.135)*smoothstep(-.32,-.035,l)+.008)
              *lerp(1.,.014+.986*smoothstep(-.065,.015,l),high);
-    float spec=pow(saturate(dot(normal,normalize(sun-ray))),185.);
-    solid=albedo*incident+spec*sea*day*float3(1.1,.92,.73);
+    float facingSea=saturate(dot(normal,normalize(sun-ray)));
+    float slopeField=Texture2DSampleLevel(AirMass,AirMassSampler,uv*float2(8.,4.)+Flow.xy,max(1.,Geo.z)).b;
+    float sharpness=lerp(102.,329.,slopeField);
+    float spec=.84*pow(facingSea,sharpness)*sharpness/185.+.047*pow(facingSea,46.);
+    solid=albedo*incident+spec*sea*smoothstep(-.006,.045,l)*(1.-.85*shadow)*float3(1.1,.92,.73);
     solid+=float3(2.6,1.29,.48)*city*city*night;
 } else {
     float disc=smoothstep(.999987,.999991,mu);
     solid=float3(1.,.96,.87)*(disc*30.+.07*pow(saturate(mu),1600.));
 }
 float3 result=radiance+throughput*solid;
+if(h>107. && b<0. && !ground){
+    float lower=sqrt(max(0.,discr+83.*(2.*R+83.)));
+    float upper=sqrt(max(0.,discr+99.*(2.*R+99.)));
+    float shade=1.-smoothstep(-.29,.01,dot(normalize(eye-ray*b),sun));
+    float band=(upper-lower)*smoothstep(107.,159.,h)*shade/440.;
+    result+=lerp(float3(.019,.0065,.0018),float3(.0038,.012,.006),1.-smoothstep(0.,410.,upper))*band;
+}
 if (hasCloud) {
     float3 normal=normalize(eye+ray*cloudAt);
     float2 uv=at.Map(normal,Geo.xy)+Flow.xy;

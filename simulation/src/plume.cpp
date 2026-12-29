@@ -132,12 +132,18 @@ struct si_plume {
             const double height=(.5+2.36*r.next())*(.41+force)*t;
             const Vec3 drift=wind*(t-1.4*(1-std::exp(-t/1.4)));
             const Vec3 at=point(SI_FX_DUCT+(side>0?3:0));
-            const Vec3 p=at+drift+installed({side*distance,r.signedUnit()*(2.28+distance*.24+t),
-                    1.72*r.signedUnit()+height+distance*.18});
+            // Vorticity rolls material back over each outlet. Use plume
+            // age and the installed basis, independent of camera and LOD.
+            const double curl=(2.9*x+.26*t)*force;
+            const double angle=t*1.16+emit*3.78;
+            const Vec3 p=at+drift+installed({side*(distance+curl*std::sin(angle)),
+                    r.signedUnit()*(2.28+distance*.24+t),
+                    1.72*r.signedUnit()+height+distance*.18+curl*(1.-std::cos(angle))});
             const double rise=smooth(0.,.16,t);
             const double vol=(.74+.54*r.next())*(3.22+8.4*x+2.42*std::sqrt(t)+.61*t);
             const double fade=(1-smooth(3.,7.5,emit))*(1-smooth(7.,29.,t));
-            const double shade=.38+.65*force+.19*r.next();
+            const double shade=(.38+.65*force+.19*r.next())*
+                (.63+.37*smooth(-1.,9.,p.z-at.z));
             const double hot=std::exp(-.33*t-.41*emit)*smooth(.69,2.65,age);
             const Vec3 rgb=white*shade+amber*(.67*hot);
             cloud(SI_STEAM,p,vol,r.signedUnit()+side*.177*t,rgb,
@@ -185,10 +191,18 @@ struct si_plume {
                 // Deflection takes over below the exhaust opening.
                 if(h<80 && d>h+5.8)break;
                 const double pulse=std::sin(roll*.97-26.*u)*std::cos(roll*.3-41.*u);
-                const double variation=1.+.098*pulse;
+                const double shear=solid?smooth(0.,.74,u)*(1.-.66*expansion):0.;
+                const double ripple=std::sin(17.*world-39.*u+b*3.9);
+                const double variation=1.+.098*pulse+.13*shear*ripple;
                 const double wide=variation*(r+.011*d)*(1.+(.42+(solid?3.4:2.12)*expansion)*u);
-                const Vec3 centre=outlet+down*d+(right*std::sin(roll*.4+16*u)
-                    +up*std::cos(roll*.32+20*u))*(wide*.18*u);
+                // Camera-facing cards, camera-independent centreline.
+                // Axial flow dominates close to the throat. Entrained
+                // crosswind and roll increase at the outer mixing layer.
+                const Vec3 deviation=installed({std::sin(roll*.4-16*u),std::cos(roll*.32-20*u),0.});
+                const Vec3 lateral=deviation-down*deviation.dot(down);
+                const Vec3 crosswind=wind-down*wind.dot(down);
+                const Vec3 centre=outlet+down*d+lateral*(wide*u*(.18+.12*shear))
+                    +crosswind*(.045*u*shear);
                 const double thinning=std::exp(-u*expansion*(solid?1.9:3.7));
                 const double edge=(1-smooth(.26,1.,u))*(1-.35*expansion)*thinning;
                 // A streak along the thrust axis plus soft frontal volume.

@@ -181,6 +181,24 @@ void ASitaraMode::UpdateAudio(const FVector& Eye,const FVector& Pad) {
         UE_LOG(LogTemp,Error,TEXT("SITARA invalid receiver"));
         return;
     }
+    // The ground desk remains data-only. A cabin receiver monitors the
+    // pilot's link and delivered requests at the original event time.
+    if (P[SI_E_CABIN] && State->GetObjectField(TEXT("habitat"))->GetBoolField(TEXT("radio")) &&
+        !State->GetObjectField(TEXT("entry"))->GetBoolField(TEXT("blackout"))) {
+        const auto Link=State->GetObjectField(TEXT("network"));
+        FString Acquired,Asked;
+        if (Link->GetBoolField(TEXT("active")) && Link->GetNumberField(TEXT("station"))>0 &&
+            Link->TryGetStringField(TEXT("acquired"),Acquired)) {
+            const int64 Start=FCString::Atoi64(*Acquired);
+            const bool Call=Link->GetStringField(TEXT("stage"))==TEXT("readback") &&
+                Link->TryGetStringField(TEXT("asked"),Asked) && FCString::Atoi64(*Asked)>=Start;
+            const double Age=(int64(si_tick(Session))-(Call?FCString::Atoi64(*Asked):Start))*.05;
+            if (Age>=0. && Age<.7) {
+                S[SI_S_LINK]=Call?2.:1.;
+                S[SI_S_LINK_TIME]=P[SI_E_TIME]-Age;
+            }
+        }
+    }
     FMemory::Memcpy(Frame.Levels,Levels,sizeof(Levels));
     if (bMuted || Study || Globe || bShowRig || GroundRadio || InRoom()) Frame.Levels[SI_BUS_MASTER]=0;
     if (Speaker && Speaker->Feed) {
@@ -200,7 +218,8 @@ void ASitaraMode::UpdateAudio(const FVector& Eye,const FVector& Pad) {
     else if (S[SI_S_CABIN]) {
         const TCHAR* Events[]={TEXT(""),TEXT("Restraint clicks"),TEXT("Hatch latch moves"),
             TEXT("Relay clicks"),TEXT("Engine cutoff   /   Structure settles")};
-        if (S[SI_S_CUE]>0 && S[SI_S_TIME]-S[SI_S_SWITCH]<1.) SoundCaption=Events[int(S[SI_S_CUE])];
+        if (S[SI_S_LINK]>0.) SoundCaption=S[SI_S_LINK]>1.?TEXT("Radio   /   Readback requested"):TEXT("Radio   /   Carrier acquired");
+        else if (S[SI_S_CUE]>0 && S[SI_S_TIME]-S[SI_S_SWITCH]<1.) SoundCaption=Events[int(S[SI_S_CUE])];
         else if (S[SI_S_BUFFET]>.6) SoundCaption=TEXT("Airflow rattles the cabin");
         else if (S[SI_S_STRUCTURE]>0) SoundCaption=TEXT("Vibration through the seat");
         else SoundCaption=TEXT("Ventilation and breathing");

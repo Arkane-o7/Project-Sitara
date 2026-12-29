@@ -184,12 +184,21 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
         const tint=mix(warm,cool,speck.mul(1.3).clamp(0,1))
         const density=lights.mul(lights).mul(lights)
         const strength=density.mul(speck.mul(1.85).add(.047))
-        emission.assign(mix(emission,tint.mul(strength),blend))
+        const diffuse=texture(night,localUV).level(mip.add(2.3)).r
+        const scattered=vec3(1,.48,.21).mul(diffuse.mul(diffuse)).mul(.048)
+        emission.assign(mix(emission,tint.mul(strength).add(scattered),blend))
       })
       const hue=mix(vec3(1,.38,.105),vec3(1,.99,.94),daylight)
       const incident=hue.mul(max(0,l).mul(2.6).add(daylight.mul(.23))).mul(shadow.mul(.67).oneMinus())
         .add(vec3(.035,.058,.135).mul(smoothstep(-.32,-.035,l)).add(.008).mul(fill(l,.014)))
-      const spec=pow(dot(normal,normalize(sun.sub(ray))).clamp(0,1),185)
+      // An angular distribution of water slopes gives a tight sun path
+      // over calm patches and a broader one over rougher areas. Vary
+      // width and peak together instead of painting glints on a map.
+      const alignment=dot(normal,normalize(sun.sub(ray))).clamp(0,1)
+      const slopeField=texture(air,uv.mul(vec2(8,4)).add(drift)).level(soft).b
+      const exponent=mix(float(102),float(329),slopeField)
+      const spec=pow(alignment,exponent).mul(exponent.div(185)).mul(.84)
+        .add(pow(alignment,46).mul(.047))
       const glow=emission.mul(smoothstep(-.14,.012,l).oneMinus())
       solid.assign(albedo.mul(incident).add(vec3(1.1,.92,.73).mul(spec).mul(sea).mul(smoothstep(-.006,.045,l)).mul(shadow.mul(.85).oneMinus()))
         .add(glow))
@@ -198,6 +207,18 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
       solid.assign(vec3(1,.96,.87).mul(discLight))
     })
     const result=light.add(through.mul(solid)).toVar()
+    // Difference of chords through the thin emitting night layer.
+    // Compute near and far intersections in km. Daytime and the
+    // ground-facing hemisphere have no additive film overlay.
+    If(height.greaterThan(107).and(b.lessThan(0)).and(ground.not()),()=>{
+      const chord=(h:number)=>sqrt(max(0,disc.add(radius.mul(2).add(h).mul(h))))
+      const lower=chord(83),upper=chord(99)
+      const tangent=normalize(eye.sub(ray.mul(b)))
+      const shade=smoothstep(-.29,.01,dot(tangent,sun)).oneMinus()
+      const band=upper.sub(lower).div(440).mul(smoothstep(107,159,height)).mul(shade)
+      const fringe=mix(vec3(.019,.0065,.0018),vec3(.0038,.012,.006),smoothstep(0,410,upper).oneMinus())
+      result.addAssign(fringe.mul(band))
+    })
     // Sky fill at dawn. Measure elevation from the curved horizon, so
     // climbing above the coast never leaves a horizontal band on the sea.
     const solar=dot(up,sun)

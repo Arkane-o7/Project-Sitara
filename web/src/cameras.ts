@@ -78,10 +78,15 @@ function clearWell(frame:Frame,eye:T.Vector3){
 export const remoteOrigin=(s:Snapshot)=>local(s.range.optical.pier)
 // Virtual, fixed pad camera for the P sequence only. The range receiver
 // and player-operated tracker still use the pilot's optical pier.
-export const filmOrigin=()=>new T.Vector3(0,1.6,78)
+// Hold the long view until the lower datum clears the service steel.
+export function filmOrigin(frame:Frame){
+  const lift=frame.shipPoint([0,0,0]).y-frame.ground.y
+  return frame.s.releaseTick!==null&&lift<52||frame.s.releaseTick===null&&frame.s.met>=-6
+    ?remoteOrigin(frame.s):new T.Vector3(0,1.6,78)
+}
 const axis=new T.Vector3(0,1,0)
 const ease=(x:number)=>T.MathUtils.smoothstep(x,0,1)
-export const filmAim=(frame:Frame)=>frame.shipPoint([0,0,26.5-10.5*ease(frame.s.met/5)])
+export const filmAim=(frame:Frame)=>frame.shipPoint([0,0,26.5-6.4*ease(frame.s.met/5)])
 
 export class Cameras {
   ingress?:number
@@ -395,7 +400,7 @@ export class Cameras {
         c.near=.04
         break
       case 'remote':
-        c.position.copy(frame.padPoint(directed&&!this.receiverAspect?filmOrigin():remoteOrigin(f)))
+        c.position.copy(frame.padPoint(directed&&!this.receiverAspect?filmOrigin(frame):remoteOrigin(f)))
         if(this.receiverAspect) {
           c.up.copy(axis)
           const height=capsule?7.8+12*reach:short?21:53
@@ -472,6 +477,20 @@ export class Cameras {
       }
     }
     c.fov=T.MathUtils.clamp(c.fov,.1,99)
+    if(directed&&!this.receiverAspect&&!this.composition&&!this.review&&
+       !matchMedia('(prefers-reduced-motion: reduce)').matches&&f.releaseTick!==null){
+      // Long lenses respond only once the acoustic front reaches the
+      // tripod. Attached optics see motor vibration and a release kick.
+      const tripod=this.mode==='remote',fixed=flightView(this.mode)
+      const age=f.met-(tripod?c.position.distanceTo(pad)/Math.max(1,f.padSound):0)
+      const release=f.parts[0].released
+      const shock=release===null?0:Math.exp(-Math.abs(+f.tick-Number(release))*.13)
+      const excitation=tripod?ease(age*4)*Math.exp(-.29*Math.max(0,age)):
+        fixed?Math.min(1,f.thrust/9e6)*.34+shock:0
+      const a=c.fov*Math.PI/180*.00152*excitation,t=f.world
+      c.rotateX(a*(Math.sin(t*26.4)+.41*Math.sin(t*46.7)))
+      c.rotateY(a*.55*Math.sin(t*32.7+.68))
+    }
     c.far=Math.max(c.far,c.position.distanceTo(aim)*1.2)
     if(c.far>120000)c.near=Math.max(c.near,15)
     return this.project(frame)

@@ -2,9 +2,17 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Check Cobalt across camera cuts
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Integrated dd52325 into the editor. Three shared tests passed natively and in Wasm. The browser matched 31 pilot states on each backend, four radio layouts, the full scene tour, grading and four flight variants. See film148 and film149 under artifacts/verify. Automatic readback can skip the sound trigger at tick 195527. New desktop camera and sound changes remain unbuilt here. [Verification](documentation/director.md#cobalt-with-the-editor).
+
 ## 2026-12-29 · M4 and M6 · Key and compare the camera grade
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Added per-camera looks, bypass and three framing guides. The initial extra pass differed on 78 High pixels after undo. Moved the operation into the existing output transform. At 4185, film144–147 passed the pixel, reload, guide, focus, layout and 4K interruption checks. Five fresh High sessions matched on all 110 repeated captures. Rechecked the kit and the 41 inputs. Recorded colour references T23–24 and shutter research T25–26. [Verification](documentation/director.md#colour-and-framing).
+
+## Cobalt · Launch to recovery
+
+[Results and commands](documentation/cobalt.md#validation). Rebuilt the matching WASM pilot, effects and mixer plus build/mission-native. Passed ctest -R '^(preparation|pilot|dynamics|plumes|acoustics|mixer)$', web tsc --noEmit, plume 20 per backend, dispatch16-radio 8 views each and dispatch16-film-scenes through tick 5146158. The first telephoto test left too little headroom. Adjusted the aim and added projected mesh checks. old16-cinema and bounds16-cinema passed 31 native comparisons each on both renderers. shear16-direction stops on stale Unreal state keys. The UE header check used artifacts/native16.py and the arm-bounce generated includes after comparing all public headers. See artifacts/*-compile16.log. A full UE rebuild and GPU checks are outstanding. Current count 97.638 GB, 41.63 GB free. Next compare the SVAB wall response and apron details with before16-assembly-light.
 
 ## 2026-12-29 · M4 and M6 · Keep the same flight under crew and capsule detail
 

@@ -2,7 +2,11 @@
 
 ## Unreleased
 
+- Added a tower-clearance tracking shot and an aft insert to fresh full rehearsals. The live director gains Cobalt plume and surface lighting. [Review](documentation/director.md#cobalt-with-the-editor).
+
 - Key colour changes, bypass the grade, and frame shots with thirds, safe area and widescreen guides that stay out of export. [Review](documentation/director.md#colour-and-framing).
+
+- [Cobalt](documentation/cobalt.md#flight-and-return) adds a long-lens ignition, stage inserts, wind-aware jet motion, near-field heat refraction on High, orbital airglow, wave caps and a radio monitor for received crew requests.
 
 - The variant editor now includes the Cobalt crew and shell work. Older picture caches stay isolated. [Review](documentation/director.md#cobalt-integration).
 

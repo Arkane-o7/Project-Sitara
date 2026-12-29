@@ -52,6 +52,19 @@ export function missionProject(source:Flight,events:FlightEvent[],scene?:Scene){
     const track=p.cameras[id-1]
     track.keys.push({...track.pose,tick,curve:'ease'},{...track.pose,tick:end,focal,exposure,curve:'ease'})
   }
+  // Keep a clean view of release itself. The two brief inserts are
+  // derived only when the pilot actually emits the corresponding event.
+  if(ignition!==undefined&&ignition+120<=source.end){
+    const tower=add('Tower clearance','range',418,-.22)
+    cut(ignition+42,tower)
+    ramp(tower,ignition+42,ignition+119,335,-.09)
+  }
+  const boosters=eventTick(events,'booster-release')
+  if(boosters!==undefined&&boosters+90<=source.end){
+    const aft=add('Separation aft','onboard',15,.25)
+    cut(boosters+6,aft)
+    cut(boosters+90,chase)
+  }
   const release=eventTick(events,'module-release')
   if(release!==undefined){
     const orbit=add('Orbital module','chase',37)

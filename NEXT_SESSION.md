@@ -1,6 +1,6 @@
 # Handoff · Browser filmmaking and mission rehearsal
 
-Cobalt work is in feature/mission-light. Continue the plume, ocean, Earth and camera comparisons from artifacts/stock15-flight after reviewing [the crew changes](documentation/cobalt.md). Keep both playback ports below available.
+Cobalt in feature/mission-light passed crew, radio, Director and flight checks against the pilot. Compare the SVAB, apron and pad against before16-assembly-light and stock15-flight. The last packaged launch follows below. See [test evidence](documentation/cobalt.md).
 [Direct Web-15 Departure](http://127.0.0.1:4333/flight.html?film=launch) or [use WebGL 2 Low](http://127.0.0.1:4333/flight.html?film=launch&quality=low&backend=gl). Restart the extraction from the main checkout with `python3 .local/crew-loop/artifacts/verify/film120/Sitara-Web-15-Departure/serve_web.py --no-open --port 4333`. See [the verified package](documentation/director.md#web-15-departure). Keep its files and port separate from the film editor in development on 4185.
 
 [Web-14d Horizon](http://127.0.0.1:4354/flight.html?arm=1) is the previous browser package. Restart from the main checkout with `python3 artifacts/package/Sitara-Web-14d-Horizon/serve_web.py --no-open --port 4354`. The seven playable starts and 13 Director scenes include the sea camera fix and reserved abort lights. See [checks and limits](documentation/mission-light.md#web-14d-horizon). Preserve 4351 through 4354 and the copies in artifacts/review.
@@ -27,7 +27,7 @@ The crew worktree includes visual revisions through ca78956. The Web-10b baselin
 
 ## Now
 
-**Owner priority, 29 December 2026.** Continue [the launch film](ROADMAP.md#direct-a-launch-film) on feature/film-director in .local/crew-loop. Keep Dawn, Ground, the pose evidence and concurrent branches. The Web-12-Director extraction stays on 4331. Keep 4185 for development. Verify the newest plume and crew uplink changes with the shared mixer, then implement shutter sampling bounded by cuts and events. Preserve concurrent arm work and integrate reviewed changes.
+**Owner priority, 29 December 2026.** Continue [the launch film](ROADMAP.md#direct-a-launch-film) on feature/film-director in .local/crew-loop. Keep Dawn, Ground, the pose evidence and concurrent branches. The Web-12-Director extraction stays on 4331. Keep 4185 for development. Use the delivery timestamp to retain the automatic call and export an isolated radio stem. Then implement shutter sampling bounded by shots and pilot events. Preserve concurrent arm work and integrate reviewed changes.
 
 Check `python3 tools/quiet.py` and `python3 ../../tools/quiet.py` in the .local/crew-loop checkout before automated work. Use `python3 tools/storage.py --include ~/Movies/Sitara` from the main checkout. Keep all testing muted and offscreen. Keep the playable main checkout and the pad branch independent until tests pass.
 
@@ -45,4 +45,4 @@ The [escape exterior](research/geometry.md) is rebuilt in both clients. Keep the
 
 Keep the [folded camera and joint sweeps](documentation/m2-arrays.md) in the geometry review. The paired wings are live. The shoulder wrap and CM crown need another calibrated view.
 
-The registered launcher and revised crew were verified on main at 7fdaf6e, with newer suit work through 4c7c3b5 and port 4173. Its standalone Mac archive artifacts/package/focus and reference-d925 predate that work. Keep artifacts/package/isolated and reference-9c for M1 and the other saved reference pilot directories. Radio pilots are in the main checkout build/r-native and build/r-wasm. See [verification](documentation/director.md#colour-and-framing). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+The registered launcher and revised crew were verified on main at 7fdaf6e, with newer suit work through 4c7c3b5 and port 4173. Its standalone Mac archive artifacts/package/focus and reference-d925 predate that work. Keep artifacts/package/isolated and reference-9c for M1 and the other saved reference pilot directories. Radio pilots are in the main checkout build/r-native and build/r-wasm. See [verification](documentation/director.md#cobalt-with-the-editor). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
