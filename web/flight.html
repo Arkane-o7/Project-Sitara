@@ -21,7 +21,7 @@
     <button id="fly" class="bright" aria-keyshortcuts="F" title="Fly from five seconds to ignition · F">Fly HLVM3 <b aria-hidden="true">→</b></button>
     <button id="resume" class="plain" hidden>Resume</button>
     <button id="begin" class="plain" title="Start from the pad · Enter">Begin mission</button>
-    <a class="plain" id="directFilm" href="?film=launch">Photo &amp; video</a>
+    <a class="plain" id="directFilm" href="?film=launch" title="Edit a rehearsal with keyframes and cuts">Film editor</a>
     <a class="plain" id="explore" href="/">Explore vehicle</a>
    </div>
   </section>
@@ -68,6 +68,15 @@
    <div class="clock"><time id="met"></time>
     <div class="phaseRow"><span id="testFlight" hidden>Test <span id="trim"></span><span id="cut"></span> · </span><span id="phase"></span></div></div>
    <div class="controls">
+    <button id="captureOpen" aria-label="Photo and video" aria-keyshortcuts="F2" title="Photo and video · F2">
+     <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
+      <path d="M3 6.5h4L9 4h6l2 2.5h4a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 21 19.5H3A1.5 1.5 0 0 1 1.5 18V8A1.5 1.5 0 0 1 3 6.5Z"/>
+      <circle cx="12" cy="13" r="4"/><path d="M18.5 9.5h1"/>
+     </svg><span>Capture</span>
+    </button>
+    <button id="recordStop" aria-label="Finish and save video" aria-keyshortcuts="F3" title="Stop and save video · F3" hidden>
+     <i aria-hidden="true"></i><span id="recordTime">00:00</span><span>Stop</span>
+    </button>
     <button id="pause" title="Pause or resume · Space" aria-label="Pause">Ⅱ</button>
     <select id="replayRate" aria-label="Playback speed" hidden>
      <option value=".01">.01×</option><option value=".25">.25×</option><option selected value="1">1×</option>
@@ -293,6 +302,33 @@
    <button id="fork" hidden>Branch</button>
    <button id="endReview" aria-keyshortcuts="F8" hidden>Return</button>
   </footer>
+ </main>
+ <main id="photoMode" hidden aria-labelledby="shotTitle">
+  <header>
+   <div class="shotHeading"><span id="shotTitle">Photo mode</span><span id="shotTime"></span></div>
+   <button id="photoBack" aria-keyshortcuts="Escape F2">Back to flight</button>
+  </header>
+  <div id="thirds" aria-hidden="true" hidden></div>
+  <div id="shutterTray">
+   <div class="photoTools">
+    <select id="shotCamera" aria-label="Photo camera"></select>
+    <div class="magnification">
+     <button id="shotZoomOut" aria-label="Zoom out" aria-keyshortcuts="-">−</button>
+     <button id="shotReset" title="Reset framing · Home" aria-label="Reset framing" aria-keyshortcuts="Home"><span id="shotAngle"></span></button>
+     <button id="shotZoomIn" aria-label="Zoom in" aria-keyshortcuts="+">+</button>
+    </div>
+    <button id="shotGrid" aria-pressed="false" aria-label="Rule of thirds" title="Rule of thirds">
+     <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.35" fill="none" aria-hidden="true">
+      <rect x="2" y="2" width="20" height="20" rx="2"/><path d="M8.6 2v20m6.8-20v20M2 8.6h20M2 15.4h20"/>
+     </svg>
+    </button>
+   </div>
+   <div class="shutterButtons">
+    <button id="takePhoto" class="bright" aria-keyshortcuts="Enter"><i aria-hidden="true"></i>Save photo</button>
+    <button id="recordFlight" aria-keyshortcuts="F3" title="Film the live flight · F3"><i aria-hidden="true"></i>Record video</button>
+   </div>
+   <div id="shotMessage" role="status"></div>
+  </div>
  </main>
  <main id="desk" hidden tabindex="-1" aria-label="Sriharikota mission control">
   <div class="deskHead">

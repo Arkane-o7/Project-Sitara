@@ -39,6 +39,27 @@ Mac       Double-click Start Sitara.command
 Windows   Run Start Sitara.cmd
 Linux     Run python3 serve_web.py in this folder
 
+Choose Fly HLVM3 or press F for the last five seconds before liftoff.
+Once clear, use W/S for pitch, A/D to turn and Q/E to roll. Release the
+controls to return to guidance. R switches to Direct, then Autopilot,
+then Assisted. Direct holds your aim. Tap the arrows to fly on touch.
+Press V for manual staging. Press Enter when a release or upper ignition
+is ready. Press V again for automatic staging. Open the map with 4.
+Space pauses. F5 saves. F8 opens a replay. C changes camera, X goes
+to a seat and U hides or shows the instruments. To start from the pad
+choose Begin mission. For the shortest route back use the flight menu.
+
+In flight choose the camera button or press F2 to pause and frame a
+picture. Drag to look around. Pinch or press + and - to zoom. Save photo
+downloads a clean PNG. Back or Esc returns to your original view.
+Record video keeps the new view. F3 starts or finishes a video while
+you fly. The video follows the game sound settings and omits controls.
+There is no microphone recording. Finish before leaving the page.
+The browser starts saving the clip around 96 MiB, on resize or when
+you switch away. Slower computers may skip frames. Use Low if needed.
+Recording needs browser support. Use Film editor for advanced shots
+and offline rendering of a separate rehearsal.
+
 To direct the 37-second India film, use Direct a Film or Direct a Film Low
 instead of Start Sitara. From a terminal use python3 serve_web.py --film
 or add --low for WebGL 2. Let the pilot prepare the mission and choose

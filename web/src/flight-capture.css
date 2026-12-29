@@ -1,0 +1,77 @@
+#hud #captureOpen{gap:9px;font-family:inherit;color:#ffca93}
+#photoMode{background:linear-gradient(#04101ebd,transparent 18%,transparent 72%,#030a12c7);z-index:2}
+#photoMode header{justify-content:space-between;z-index:1}
+.shotHeading{display:grid;gap:4px;text-shadow:0 1px 6px #020515}
+#shotTitle{font-size:18px;font-weight:600}
+#shotTime,#shotMessage,#recordTime{font:12px/1.4 var(--mono);color:#dae8f3}
+#thirds{position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(to right,transparent calc(100% - 1px),#fffc 100%) 0 0/33.333333% 100%,
+ linear-gradient(transparent calc(100% - 1px),#fffc 100%) 0 0/100% 33.333333%;
+ opacity:.53}
+#shutterTray{position:absolute;bottom:max(var(--y),env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+ display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;gap:8px 12px;width:min(96vw,814px)}
+#shotMessage{text-align:center;grid-column:1/-1;font-size:12px;text-shadow:0 1px 5px #010608}
+#photoMode :is(button:not(.bright),select),#recordStop{background:#061422eb;border:1px solid #d0eaff55;font-size:14px}
+#photoMode :is(button:not(.bright),select):hover{background:#18354e}
+#photoMode #shotGrid[aria-pressed=true]{color:#ffc37d;border-color:#ffb05f}
+#photoMode .photoTools,.shutterButtons,.magnification{display:flex;align-items:center;gap:6px;justify-content:center}
+#photoMode .magnification{gap:0}
+#photoMode .magnification button,#photoMode #shotGrid{padding:0;min-width:44px;font-size:19px}
+#photoMode #shotReset{min-width:61px;font:13px var(--mono);border-radius:0;border-inline:0}
+#photoMode #shotZoomIn{border-radius:0 5px 5px 0}
+#photoMode #shotZoomOut{border-radius:5px 0 0 5px}
+#photoMode .shutterButtons button{gap:10px;min-height:46px;white-space:nowrap;padding:0 16px;font-size:14px}
+#photoMode .shutterButtons i,#recordStop i{display:block;width:13px;height:13px;background:#ff675d;border-radius:50%}
+#photoMode #takePhoto i{background:transparent;border:2px solid currentColor;outline:1px solid currentColor;outline-offset:2px}
+#shotCamera{max-width:175px}
+#hud .controls:has(#recordStop:not([hidden])) #captureOpen{display:none}
+#hud .controls #recordStop{font-family:inherit;gap:7px;padding:0 10px;border-color:#fb776788}
+#hud .controls #recordStop:not([hidden]){background:#341b22}
+#recordStop:hover{background:#491d26}
+#recordStop i{width:10px;height:10px;border-radius:2px}
+@media(max-width:1050px){
+ #hud #captureOpen{padding:0;width:44px}
+ #hud #captureOpen span,#hud #recordStop span:last-child{display:none}
+ #hud .controls #recordStop{width:44px;flex-direction:column;gap:4px;padding:0}
+ #recordTime{font-size:11px;line-height:1}
+}
+@media(max-width:770px){
+ #shutterTray{grid-template-columns:1fr;gap:7px;bottom:14px}
+ #photoMode .photoTools,#photoMode .shutterButtons{gap:5px}
+ #shotCamera{min-width:68px;width:calc(96vw - 206px);max-width:165px;padding-inline:3px}
+ #photoMode .shutterButtons button{padding:0 12px;min-width:136px}
+ #shotMessage{font-size:10px}
+}
+@media(max-width:430px) and (orientation:portrait){
+ #hud .controls{gap:3px}
+ #hud .controls :is(select,button){padding-inline:4px}
+ #hud .controls #rate{max-width:54px}
+ #hud header{left:8px;right:8px}
+ #hud .flightLeft{gap:3px}
+ #hud header .clock{position:static;transform:none;flex:1}
+ #hud #menu{padding:0;min-width:44px;margin-left:0}
+ #hud header:has(#showRadio:not([hidden])) #showRadio{position:absolute;top:49px;left:0}
+}
+@media(max-width:365px) and (orientation:portrait){
+ #hud .clock time{font-size:13px}
+ #hud header{left:3px;right:3px}
+ #hud header:has(#showSystems:not([hidden])):has(#captureOpen){left:3px;right:3px;gap:1px}
+ #hud .controls #rate{max-width:46px}
+ #hud .controls #pause{width:44px}
+ #hud:has(#showSystems:not([hidden])) .controls select:is(#rate,#replayRate){max-width:46px}
+ #hud header .flightLeft{gap:1px}
+}
+@media(max-height:470px) and (orientation:landscape){
+ #shutterTray{display:flex;bottom:10px;gap:6px}
+ #shotMessage{position:absolute;bottom:calc(100% + 6px)}
+ #shotCamera{width:91px;padding:0 2px}
+ #photoMode .shutterButtons button{padding:0 7px;min-width:108px;font-size:12px;gap:7px}
+}
+
+#notice[data-media=true]{top:calc(var(--y) + 54px);right:var(--x);left:auto;
+ transform:none;pointer-events:none;width:max-content;max-width:30vw;padding:6px 10px;
+ border-radius:4px;font-size:13px;line-height:1.3}
+@media(max-width:600px) and (orientation:portrait){
+ #notice[data-media=true]{left:10px;right:auto;max-width:calc(100vw - 20px);font-size:12px}
+ #hud:has(.flying)~#notice[data-media=true]{top:calc(var(--y) + 135px);padding:3px 6px}
+}

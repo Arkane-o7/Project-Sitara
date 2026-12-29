@@ -1,6 +1,6 @@
 import {Controller,readProfile,writeProfile,type PadAction,type Profile} from './gamepad'
 
-export type Context='title'|'desk'|'walk'|'ground'|'study'|'replay'|'flight'
+export type Context='title'|'desk'|'walk'|'ground'|'study'|'replay'|'flight'|'photo'
 type Port={
   context:()=>Context
   action:(key:PadAction,context:Context)=>void
@@ -12,7 +12,7 @@ type Port={
   notice:(message:string)=>void
 }
 const pages:Record<Context,string>={
-  title:'home',desk:'desk',walk:'hud',ground:'hud',study:'study',replay:'hud',flight:'hud'
+  title:'home',desk:'desk',walk:'hud',ground:'hud',study:'study',replay:'hud',flight:'hud',photo:'photoMode'
 }
 const cancel:Record<string,string>={
   drawer:'close',phasePicker:'phaseBack',loadFlight:'startCancel',returnPanel:'returnBack',

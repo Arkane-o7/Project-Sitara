@@ -160,7 +160,22 @@ export function sound(options:URLSearchParams,notice:(message:string)=>void){
       parent.append(retry)
     }
   }
-  return {enable,toggle,panel,send,reset:()=>{seek=true},
+  // Tap only this game's stereo bus after gain and mute. Leave the
+  // existing output graph intact, even if recording fails midway.
+  function capture(){
+    const source=node
+    if(!source||!context||context.state!=='running'||!ready)return
+    const bus=context.createMediaStreamDestination()
+    source.connect(bus)
+    return {
+      stream:bus.stream,
+      close:()=>{
+        if(node===source)source.disconnect(bus)
+        bus.stream.getTracks().forEach(track=>track.stop())
+      }
+    }
+  }
+  return {enable,toggle,panel,send,capture,quiet:()=>muted||!settings[0],reset:()=>{seek=true},
     seconds:()=>ready&&context?.state==='running'?context.currentTime:undefined,
     report:()=>({ready,problem,rate,muted,captions,mix:settings,stats,pose:Array.from(previous.slice(0,fields))}),
     close:()=>{node?.disconnect();void context?.close()}}

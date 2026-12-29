@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M1, M4 and M6 · Keep flying while recording
+
+Q06, Q13–15, Q21, Q24, Q30 and Q40. **feat(capture): take photos and record video while flying**. From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185`, open /flight.html, press F, F2 for a photo or F3 for a video. [Controls and evidence](documentation/piloting.md#capture-checks). fly23-main rebuilt and cross-checked 5beb223 with 45 prepared files. The SHA on main, feature/flight-controls and the peeled playable-m1-pilot-01 tag matched. fly24–fly35 reproduced and corrected a missed Escape, an unseekable recording, incomplete WebM lengths, replay focus and a 320 px collision. fly36 compared 720 original and indexed packets. fly37 passed on both graphics tiers with clean stills, direct steering, game audio and browser playback. fly38 covered controller, replay, save and launch. fly39 passed the final compact layout, Low clip, playback, TypeScript, kit, inputs and package checks. [fly40](STORAGE.md#repeated-flight-views) conserved 38.39 MB of duplicate test views. See FLY-02 for recording limits. 98.9 GB including Unreal, about 33 GB free. Preserve the last packaged build during extraction tests.
+
 ## 2026-12-29 · M1, M3 and M4 · Fly HLVM3
 
 Latest owner direction puts hands-on rocket flight first and keeps photo and video modes in the game. Updated the brief and order while preserving Q01–Q41. Earlier sea34-main rebuilt the b6ff7f5 native and Wasm pilots and checked 45 prepared files. The unfinished equipment survey stays on feature/recovery-gear at e5a5a5f with an expected failing geometry check. film255 storage recovery is documented in [Storage](STORAGE.md#repeated-mission-checks).

@@ -343,5 +343,13 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
   function report(){
     return {plan:plan(),follow,preview,layer,zoom,labels,axis,east,north,cx,cy,focal,radius}
   }
-  return {enter,leave,back,key,update,render,report}
+  function bookmark(){
+    const view={follow,zoom,yaw,tilt,preview}
+    return ()=>{
+      ;({follow,zoom,yaw,tilt,preview}=view)
+      last=''
+      update()
+    }
+  }
+  return {enter,leave,back,key,update,render,report,bookmark}
 }

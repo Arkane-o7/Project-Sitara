@@ -46,8 +46,9 @@
  #hud:has(.flying) #instruments #channels dt{font-size:9px;white-space:normal}
  #hud:has(.flying) #instruments #channels dd{font-size:12px;white-space:nowrap}
  #hud:has(.flying) #instruments #channels dd span{font-size:9px}
- #hud:has(.flying) #cue{bottom:51px;max-width:40%;white-space:normal;text-align:left;line-height:1.1}
- #hud:has(.flying) > #caption{bottom:calc(var(--y) + 48px);max-width:54vw;right:10px;left:auto;
+ #hud:has(.flying) #cue:not(:empty){bottom:51px;right:auto;margin:0;max-width:37vw;
+  white-space:normal;text-align:left;line-height:1.1}
+ #hud:has(.flying) > #caption{bottom:calc(var(--y) + 48px);max-width:52vw;right:9px;left:auto;
   transform:none;text-align:right;line-height:1.12;font-size:11px;padding:3px 6px}
  #hud #procedure.flying{bottom:calc(var(--y) + 84px);left:8px;right:8px;width:auto;padding:6px 8px;max-height:42dvh}
  #piloting.active{display:grid;grid-template-columns:.82fr 1.18fr;gap:4px 7px;align-items:center}

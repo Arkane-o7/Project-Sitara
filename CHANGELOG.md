@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Take [clean photos and video](documentation/piloting.md#photos-and-video) from the flight and replay cameras. Keep steering as you record. Added seeking to the tested Chromium VP8 and Opus clips.
+
 - Fly HLVM3 from T−5 with assisted or direct steering, manual staging, a live guidance display, map and resumable pilot commands. Improved the compact chase view and [dawn city lights](documentation/piloting.md#adjacent-checks). The original pad and rehearsal remain available.
 
 - Smoothed the first contact and turn back to the boat in the shared display poses. Reverse the whole swimmer camera with one undoable action. [Review](documentation/director.md#switch-sides-and-turn-back).

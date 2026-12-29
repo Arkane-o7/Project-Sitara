@@ -1,4 +1,5 @@
 import './flight.css'
+import {flightCapture} from './flight-capture'
 import {piloting,quickFlight} from './piloting'
 import {decodeKey,guardHold,hint as keyHint,instruction,keyProfile} from './keyboard'
 import {installKeyHints,keyboardPanel} from './keyboard-panel'
@@ -54,7 +55,7 @@ const hideConfirmation=()=>{
 addEventListener('keydown',hideConfirmation,true)
 addEventListener('keydown',guardHold,true)
 addEventListener('pointerdown',hideConfirmation,true)
-function notice(message:unknown,lifetime?:'event'|'saved') {
+function notice(message:unknown,lifetime?:'event'|'saved'|'media') {
   const content=message instanceof Error?message.message:String(message)
   if(drawer.open){
     const warning=body.querySelector('[role="alert"]')??document.createElement('p')
@@ -65,7 +66,8 @@ function notice(message:unknown,lifetime?:'event'|'saved') {
     return
   }
   $('#notice').dataset.saved=String(lifetime==='saved')
-  noticeTick=lifetime?Number(pilot.state.tick):undefined
+  $('#notice').dataset.media=String(lifetime==='media')
+  noticeTick=lifetime&&lifetime!=='media'?Number(pilot.state.tick):undefined
   text('#notice',content)
   $('#notice').hidden=false
   clearTimeout(noticeTimer)
@@ -94,6 +96,7 @@ async function start(){
   const cameraNames=Array.from(camera.options,x=>x.value).filter(n=>n!=='cinematic'&&n!=='engineer') as CameraName[]
   let directed=false,cleanStart=false
   const driver=pilot.native?'Native core · Development':'WebAssembly'
+  let composing=false
   let onTitle=true,display=true,elapsed=0,fraction=0,manualTicks=0,busy=false,beginning=false
   let previous=performance.now(),waveClock:number|undefined
   let study:Study|undefined,inspecting=false
@@ -165,7 +168,7 @@ async function start(){
   addEventListener('resize',measureGround)
   const starts=phases(pilot,(card,cinema)=>void queue(()=>begin(null,false,card,cinema)))
   const act=(name:Command,value=0)=>queue(()=>replay.active?Promise.resolve():pilot.act(name,value))
-  const helm=piloting(pilot,act,()=>!onTitle&&!beginning&&!inspecting&&!drawer.open&&!desk.visible()&&
+  const helm=piloting(pilot,act,()=>!composing&&!onTitle&&!beginning&&!inspecting&&!drawer.open&&!desk.visible()&&
     !replay.active&&!replay.pending&&world.cameras.mode!=='map'&&!document.querySelector('dialog[open]'))
   async function centreStick(){
     if(!replay.active&&pilot.state.pilot?.stick.some(x=>x!==0))await pilot.act('stick',0)
@@ -273,7 +276,7 @@ async function start(){
     radio.refresh(!replay.active)
     hud.classList.toggle('reviewing',replay.active)
     for(const id of ['#timeline','#replayRate','#fork','#endReview'])hidden($(id),!replay.active)
-    if(!inspecting)hud.hidden=!display
+    if(!inspecting)hud.hidden=composing||!display
     const station=visiting()
     const blockVisit=!canVisit()
     if(firstGroup.disabled!==blockVisit)firstGroup.disabled=blockVisit
@@ -403,7 +406,7 @@ async function start(){
   }
   world.cameras.override=()=>{
     world.cameras.ingress=undefined
-    if(directed&&!onTitle&&!inspecting&&!desk.visible())setCamera('chase')
+    if(directed&&!onTitle&&!inspecting&&!desk.visible())setCamera(composing?world.cameras.mode:'chase')
   }
   function setCamera(choice:Choice,restore?:{yaw:number,tilt:number,zoom:number,workView?:number}) {
     directed=choice==='cinematic'
@@ -437,7 +440,7 @@ async function start(){
       setCamera(pilot.state.access.manual?'seat':'director')
       if(cross)world.cameras.ingress=Number(pilot.state.tick)
     }
-    const auto=directed&&!onTitle&&!inspecting&&!desk.visible()
+    const auto=directed&&!composing&&!onTitle&&!inspecting&&!desk.visible()
     const prior=world.cameras.mode
     if(observing&&pilot.state.field)plan(pilot.state.field,world.cameras.yaw)
     desk.room.draw(pilot.state,()=>world.draw(pilot.state,onTitle,elapsed,inspecting,auto))
@@ -449,7 +452,7 @@ async function start(){
     if(!onTitle){
       const receiver=radio.open()?pilot.state.role:0
       if(receiver!==listener){listener=receiver;audio.reset()}
-      audio.send(inspecting||receiver===6||desk.room.visible()?undefined:
+      audio.send(composing||inspecting||receiver===6||desk.room.visible()?undefined:
         world.sound(pilot.state,replay.active?replay.rate:pilot.state.rate,receiver===1))
       if(homeward.open())text('#returnCaption',$('#caption').textContent??'')
       if(guide.open())text('#guideSound',$('#caption').textContent??'')
@@ -463,9 +466,42 @@ async function start(){
     }
     presented=pilot.state
     frameEvents=pilot.events
+    capture.update()
   }
+  const capture=flightCapture({
+    canvas,lens:world.cameras,camera,sound:audio,draw,message:line=>notice(line,'media'),
+    current:()=>pilot.state,choose:choice=>setCamera(choice),reset:resetAim,
+    canOpen:()=>!onTitle&&!inspecting&&!beginning&&!desk.visible()&&!replay.pending&&
+      !document.querySelector('dialog[open]'),
+    mapZoom:()=>globe.report().zoom,
+    bookmark:()=>{
+      const name=camera.value as Choice
+      const {yaw,tilt,zoom,lookBack,ingress}=world.cameras
+      const map=world.cameras.mode==='map'?globe.bookmark():undefined
+      return ()=>{
+        if(camera.value!==name)setCamera(name)
+        Object.assign(world.cameras,{yaw,tilt,zoom,lookBack,ingress})
+        map?.()
+      }
+    },
+    freeze:value=>{
+      if(value){helm.stop();foot.stop()}
+      composing=value
+      hud.inert=value
+      hud.hidden=value||!display
+      fraction=0
+      waveClock=undefined
+      previous=performance.now()
+      audio.reset()
+    },
+    settle:async()=>{
+      await actions
+      await pilot.run('read')
+    }
+  })
   async function begin(record?:string|null,exercise=false,card?:PhaseCard,cinema=false,fly=false){
     if(beginning)return
+    capture.finish('Flight changed.')
     beginning=true
     void audio.enable()
     try{
@@ -658,8 +694,11 @@ async function start(){
     option('Keyboard settings…',keyboardOptions)
     option('Controller settings…',controllerOptions)
     paragraph('A fictional three-person rehearsal based on ISRO’s Gaganyaan programme and the uncrewed G1 hardware example. Launch timing, steering, masses, winds, service fittings and interiors are reconstructed.')
+    paragraph('Choose Fly HLVM3 to take control at T−5. Assisted steering returns to guidance. Direct steering holds your aim. Choose Manual stages to release boosters after burnout and the core after cutoff, then ignite the upper stage.')
+    paragraph('Use the camera button or F2 to stop time and frame a clean photo. Back returns to the previous shot. Record video keeps your framing. F3 starts or stops a live clip with game audio. Finish recording before leaving the flight.')
     if(keyProfile().letters){
       const explain=(words:string)=>paragraph(keyHint(words))
+      explain('Press F on the title screen to fly. W and S pitch forward and back. A and D steer across the track. Q and E roll. R cycles steering modes. V toggles manual stages and Enter triggers the next available stage.')
       explain('A on the opening screen starts ground preparation. Enter checks the next task, then starts it. H holds or resumes work. D delegates the current phase or takes it back. Keys 1–3 set time to 1×, 10× or up to 1000×. Keys 4–6 set equipment to quarter, half or full speed. C cycles three virtual cameras for each job. Drag or use arrows to look around, + and − to zoom and Home to reset. The moving carrier takes time to stop. Holding a pump leaves the world clock running. Use Space to pause everything. F5 saves your flight.')
       explain('Before boarding, choose First Pad from Camera or use F from an exterior view. F advances the visit and C returns to Second Pad. Drag or use the arrows to look around, + and − to zoom and Home to reset.')
       explain('On the crew arm use O to open the covers, F to enter and B to secure your belt. O closes the covers. X shows the seat or exterior, Q selects a crew member and Z cycles the two windows. The cabin layout and mechanisms are illustrative.')
@@ -832,7 +871,7 @@ async function start(){
   $('#begin').onclick=()=>queue(()=>begin())
   // Touch users can return from a clean shot without a hardware keyboard.
   canvas.addEventListener('click',()=>{
-    if(cleanStart&&!onTitle&&!display&&!inspecting&&!replay.active){
+    if(!composing&&cleanStart&&!onTitle&&!display&&!inspecting&&!replay.active){
       cleanStart=false
       display=true
       hud.hidden=false
@@ -967,6 +1006,14 @@ async function start(){
       else if(key==='menu')controllerOptions()
       return
     }
+    if(context==='photo'){
+      if(key==='primary')capture.still()
+      else if(key==='back')capture.back()
+      else if(key==='secondary')capture.video()
+      else if(key==='camera')capture.cycle()
+      else if(key==='centre')resetAim()
+      return
+    }
     if(context==='study'){
       if(key==='back')leaveStudy()
       else if(key==='centre')$('#resetStudy').click()
@@ -1040,7 +1087,7 @@ async function start(){
     }
   }
   const pad=controller({
-    context:()=>onTitle?'title':inspecting?'study':replay.active?'replay':
+    context:()=>composing?'photo':onTitle?'title':inspecting?'study':replay.active?'replay':
       desk.visible()?'desk':pilot.state.yard?.live?'ground':world.cameras.mode==='walk'?'walk':'flight',
     action:padAction,
     steer:foot.steer,
@@ -1067,8 +1114,19 @@ async function start(){
         homeward.open()||replay.active)))e.preventDefault()
   },true)
   addEventListener('keydown',e=>{
+    if((e.target instanceof HTMLSelectElement||e.target instanceof HTMLInputElement&&e.target.id==='playhead')&&!e.defaultPrevented&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&
+      (e.key==='F3'||e.key==='F2'||composing&&e.key==='Escape')&&
+      (hud.contains(e.target)||$('#photoMode').contains(e.target))){
+      if(capture.key(e,e.key.toLowerCase()))e.preventDefault()
+      return
+    }
     const key=decodeKey(e)
     if(!key)return
+    if(!onTitle&&!inspecting&&!drawer.open&&!desk.visible()&&
+       (composing||key==='f2'||key==='f3')){
+      if(capture.key(e,key))e.preventDefault()
+      return
+    }
     if(starts.open()||beginning||systems.open()||radio.open()||guide.open()||homeward.open())return
     if(!onTitle&&!inspecting&&!drawer.open&&!desk.visible()&&!replay.active&&e.key==='F4'&&!e.repeat){
       e.preventDefault()
@@ -1233,15 +1291,15 @@ async function start(){
     pad.tick(seconds,now)
     if(onTitle && motion)elapsed+=seconds
     const f=pilot.state
-    if(!onTitle&&!replay.active)foot.drive()
-    if(replay.active && !document.hidden && replay.playing && !inspecting){
+    if(!onTitle&&!composing&&!replay.active)foot.drive()
+    if(!composing&&replay.active && !document.hidden && replay.playing && !inspecting){
       if(busy)replay.accrue(seconds*1000)
       else{
         busy=true
         replay.step(seconds*1000).catch(notice).finally(()=>{busy=false})
       }
     }
-    const live=!onTitle && !beginning && !choosingCheckpoint() && !manual && !replay.active && !replay.pending && f.rate>0 && !document.hidden
+    const live=!onTitle && !composing && !beginning && !choosingCheckpoint() && !manual && !replay.active && !replay.pending && f.rate>0 && !document.hidden
     // The first plume can compile shaders on a cold device. Start both
     // clocks with its first presentation, before requesting another tick.
     const ignition=live&&presented.releaseTick===null&&f.releaseTick===f.tick
@@ -1305,8 +1363,9 @@ async function start(){
       world.resize()
     }
     if(manual)pad.tick(ms/1000,performance.now())
-    if(!replay.active)foot.drive()
+    if(!composing&&!replay.active)foot.drive()
     await actions
+    if(composing){draw();return}
     if(replay.active&&!inspecting&&ms>0)await replay.step(ms)
     if(!onTitle && ms>0 && !choosingCheckpoint() && !replay.active && !pilot.state.paused){
       manualTicks+=ms/50
@@ -1323,7 +1382,7 @@ async function start(){
     const state=presented
     const events=frameEvents.length===state.events?frameEvents:frameEvents.slice(0,state.events)
     return JSON.stringify({
-      state,workerTick:pilot.state.tick,backend:world.backend,driver,directed,mode:onTitle?'title':world.cameras.mode,
+      state,capture:{photo:composing,video:capture.recording()},workerTick:pilot.state.tick,backend:world.backend,driver,directed,mode:onTitle?'title':world.cameras.mode,
       opening:onTitle?{moving:motion,elapsed}:null,
       replay:replay.report(),
       map:options.has('probe')&&world.cameras.mode==='map'?globe.report():null,
