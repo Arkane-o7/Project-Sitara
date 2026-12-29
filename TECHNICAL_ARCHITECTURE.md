@@ -91,3 +91,11 @@ Ship keyboard, mouse and gamepad operation first. Expose adapters for sticks, th
 Persist immutable scenario revision, data/model checksums, integrator configuration, random streams, tick and ordered input log. Save periodic checkpoints and before major phase changes. Rewind by restoring and simulating forward. Fork by assigning a new branch without changing the old log. Store camera edits separately. Use bounded memory, incremental on-disk storage, atomic replacement, integrity checks and explicit migrations. If a replay needs old data, name the missing version and preserve the original.
 
 Prove one known trace at multiple render rates, both native and WASM, before adding more systems. Use exact same-build event and state comparisons and tolerance-based cross-platform checks in [quality standards](QUALITY_STANDARDS.md). Use [simulation rules](SIMULATION_SPEC.md) for player-visible behavior. Track deployment-specific limits as issues, never as hidden changes to physics.
+
+## Cinematic project and offline rendering
+
+Store the edit separately from mission saves. Reference the scenario revision, model checksums, recording and branch. Version the camera tracks, named targets, lens units, focus keys, cuts, interpolation, time mapping, listener, mix, frame size and output rate. Report incompatible recordings or missing targets and preserve the original edit.
+
+Map output frame numbers to source times using a rational frame rate and explicit speed segments. Restore the preceding checkpoint and advance the shared core to the requested tick. Interpolate presentation only within continuous motion. Never blend across separation, impact or a cut. Reconstruct or reset history-dependent effects and audio on seek. Apply shutter sampling within each shot.
+
+Separate interactive preview quality from final rendering. Stream frames to bounded local storage with progress, cancellation, integrity checks and an explicit resume point. Forecast peak storage including temporary frames, audio and encoding. Offer numbered image sequences when direct encoding is unavailable and report format limitations. Verify the finished movie independently. Keep web and native project data portable and record actual support per client.

@@ -1,4 +1,4 @@
-# Handoff · M3 browser delivery week
+# Handoff · Browser filmmaking and mission rehearsal
 
 Check [storage](STORAGE.md) with `python3 tools/storage.py` before large jobs. Unreal is installed.
 
@@ -18,9 +18,11 @@ The crew worktree includes visual revisions through ca78956. The Web-10b baselin
 
 ## Now
 
+**Owner priority, 29 December 2026.** Finish the current crew contact and launch-site comparisons in their respective worktrees. Preserve the Dawn fallback. Then build the [first editable take](ROADMAP.md#direct-a-launch-film) in the browser using the existing replay and camera controls. Start by testing a countdown jump, two saved camera keys, a seek back to the same flight tick and a HUD-free still. Keep all in-progress branches and local evidence intact.
+
 Check `python3 tools/quiet.py` and `python3 ../../tools/quiet.py` in the .local/crew-loop checkout before automated work. Use `python3 tools/storage.py --include ~/Movies/Sitara` from the main checkout. Keep all testing muted and offscreen. Keep the playable main checkout and the pad branch independent until tests pass.
 
-Web-11b is in artifacts/package in main. The server on 4202 uses the separate extraction in artifacts/check-11b under .local/crew-loop. Web-11 is on 4201. In the crew worktree continue the native preparation integration with the new 45-view --preparation-test. The launcher initially rejected the option. Keep the UE build and runtime logs in artifacts/verify/prepue*. Check the outer storage forecast before offscreen work. Native, web and Blender derived inputs in main predate the combined source. Preserve previous working outputs when refreshing.
+Web-11b is in artifacts/package in main. The server on 4202 uses the separate extraction in artifacts/check-11b under .local/crew-loop. Web-11 is on 4201. The crew worktree implemented native preparation at 623c785. Its Low pose31 log reports 45 views and 1,644 visible poses. Check the current edits and High comparison before integrating. Keep the UE build and runtime logs in artifacts/verify/prepue*. Check the outer storage forecast before offscreen work. Native, web and Blender derived inputs in main predate the combined source. Preserve previous working outputs when refreshing.
 
 [Web-06](documentation/browser-week.md#web-06-from-an-extraction) includes [walking survey](documentation/m3-field.md) in the browser and Unreal source. Web-05 integrates the wheel camera and the seven First Pad views. B7 adds three registered survey lenses and STRM 4. W4 adds corrected [wheels and reflected light](documentation/m2-carrier.md#running-gear-and-reflected-light). Run `python3 tools/desktop_data.py` then `python3 tools/desktop.py --mute --materials` on an older tree. Preserve the current authoring inputs, previous downloads and flight references. Keep checking the carrier clearance and brightness in future packages. Keep the [G05 misfits](documentation/m2-platforms.md#registered-comparison) and the uncertain First Pad mast and spur positions open.
 

@@ -2,6 +2,8 @@
 
 ## The first minute
 
+Give filmmakers immediate access to a mission moment or a saved take. Keep the existing title sequence skippable. Offer a direct route to the camera, timeline and clean output. Keep the hands-on journey available beside it.
+
 Open on a slowly turning Earth with the Indian subcontinent emerging into morning. The terminator runs across the land at an angle. Clouds cast shadows long enough to give the atmosphere depth. Let the player's eye find the coast before showing the title. Put **SITARA** in the dark part of the frame. Keep **Begin mission** and **Explore** within immediate reach. A returning player gets **Resume**. A slow device can start with the lowest globe level. Do not block play behind a logo reel.
 
 On the ground, compose from a human eye line. Let a lit stairwell, a pair of workers and a railing establish scale before revealing the vehicle. The ocean horizon is far behind wet concrete. At the tower, the player's hand, a short gap and the capsule hatch should be the most important objects in view. In orbit, make a nearly silent look through that same window the reward for ascent.
@@ -66,3 +68,13 @@ Build separate buses for air, structure, crew, radio, interface, ambience and sc
 Author original event-driven English with Indian voices and Hindi callouts, with subtitles and speaker names. Preserve digits and units in both languages. Use fictional voices with appropriate rights. Avoid impersonating real astronauts or repurposing broadcast audio. Acknowledgements depend on delivered events. Make radio compression, interference and link loss distinguishable from a broken audio device.
 
 Create an original orchestral score with restrained Indian acoustic instrumentation, reflective silences and adaptive transitions at ignition, orbit and recovery. Keep speech intelligible with ducking. Provide a score-free simulation mix, volume per bus, quiet dynamic range and visual equivalents for audio cues. Use original or free, reusable sound assets only. No licensed movie or game music. Check headphone, speaker, mono and caption-only playback. Record the available mixes in the review.
+
+## Directing a sequence
+
+Compose the launch from three positions. Hold a wide view long enough to establish the scale of the tower. Let the booster flame appear before the distant roar. Cut to a tracking lens as the vehicle clears the tower, then to an onboard view as the coastline emerges. Keep a continuous ascent available for comparison.
+
+Let the filmmaker move freely, orbit a selected subject or use a physical mount. Include ground tracking, aerial, onboard and orbital viewpoints. Edit focal length, sensor size, aperture, focus distance, exposure and grading. Animate focus between two subjects. Offer restrained vibration, atmospheric distortion and motion blur with a stable, reduced-motion option. Show framing guides only in the editor.
+
+Give each camera its own editable track. Support adding, moving and deleting keys and cuts, easing, undo, naming, duplicating, saving and reusing shots. Preview slow motion and time compression. Keep a visible route back to live flight. A clean export excludes guides, notifications, debug art and the cursor.
+
+Choose the listener independently or attach it to the active camera. Make the transition audible and controllable across cuts. Supply a synchronized mix and separate effects, ambience, communications and score outputs for post-production. Keep a score-free option.

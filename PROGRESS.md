@@ -12,6 +12,10 @@ The first escape comparison used the old check-10b-sky tape. That tape lacks the
 
 Captured test/ascent-reel.mjs --trail --movie from each ZIP. Inspected g-trail-movie.jpg and clip-review.jpg at the cut. ffprobe verified 200 frames, 20 fps, H.264 on both. Movies/Sitara/2026-12-29-Ground-and-Wake includes the 900 × 1600 silent clip, 1440 × 1440 comparison, stills and caption with credits. These are local test captures. In-game film editing and export remain open. Storage after cleanup measured 91.766 GB including UE and Movies, with 50.85 GB free.
 
+## 2026-12-29 · Owner direction · Filmmaking first
+
+Documentation review only. Checked main 6f346be, crew 623c785 and launch-site a1bf111 with their active edits. The Dawn extraction remains the browser fallback. The crew worktree's artifacts/verify/pose31.log reports 45 Low views and 1,644 poses. The ground and wake preview remains under review. Existing mounted cameras and web/test/ascent-reel.mjs provide a starting point. The [editable take and offline export](ROADMAP.md#direct-a-launch-film) require player-facing implementation and verification. No runtime checks were repeated for this direction change.
+
 ## 2026-12-29 · M3 · Ground and wake preview
 
 Compared the [site and booster wake](documentation/ground-wake.md) to Dawn 6f346be on 4323. In .local/launch-light, python3 tools/web_inputs.py and TypeScript passed. On 4324, node test/ground-wake.mjs matched all 19 state hashes and camera records per tier in artifacts/dawn-before and wake3. Visual iteration caught elevated trunks, ground stripes under the wide shadow camera and a swollen Low trail. The first survey failed the original verge test. After the vegetation and shadow adjustments, node test/survey.mjs passed 31 views on each backend with verge fractions 0.63 and 0.53 at lens 9. See artifacts/gs/reg-survey, g-survey.log and ground-skill. The headless smoke test reached the pad. Packaging, flight and pacing checks remain.

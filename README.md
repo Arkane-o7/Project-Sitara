@@ -1,7 +1,7 @@
 # SITARA
-### Sriharikota to orbit and home
+### A cinematic spaceflight simulator for filming Indian space exploration
 
-An independent, single-player spaceflight simulator of India's Gaganyaan programme. **Sitara** is a working title. The desktop and browser labels use `ProjectName` from [DefaultGame.ini](desktop/Config/DefaultGame.ini). The early flight rehearsal runs in Unreal on Mac and locally in a browser using the same C++ flight model.
+Direct a fictional Gaganyaan rehearsal from the launch pad at Sriharikota to orbit and back. Switch cameras, hide the instruments and revisit the flight in replay. The [filmmaking roadmap](ROADMAP.md#direct-a-launch-film) covers the planned shot editor and offline export. **Sitara** is a working title. The desktop and browser labels use `ProjectName` from [DefaultGame.ini](desktop/Config/DefaultGame.ini). The early flight rehearsal runs in Unreal on Mac and locally in a browser using the same C++ flight model.
 
 ## Play the browser build
 
