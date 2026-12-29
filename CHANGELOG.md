@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Web-26b Return](documentation/web-26-return.md) opens with the flight and landing guide. Keep the full crew manual and advanced camera instructions beside it. During restore, the game exposes the HUD when keyboard controls become available.
+
 - See the heat shield, parachutes and flotation bags by moonlight. The Moon follows the rehearsal clock. Chase adjusts to the entry glow and the sea reflects the moving sky.
 
 - The live video recorder flags missing tracks and timing gaps in supported WebM captures. A saved flight waits for the first scene before resuming the clock.

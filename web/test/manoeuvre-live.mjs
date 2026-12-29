@@ -66,11 +66,37 @@ try{
       await key('F5')
       await page.locator('#notice[data-saved="true"]').waitFor()
       const saved=await read()
+      // On resume the clock waits for a rendered frame. Sample control
+      // visibility for every intervening frame, including the instant
+      // the underlying command becomes available on the restored craft.
+      await page.addInitScript(()=>{
+        window.openingFrames=[]
+        let finished=false
+        const observe=()=>{
+          const loading=document.querySelector('#loading'),cut=document.querySelector('#cutOrbit')
+          if(loading&&!loading.hidden&&cut&&!cut.hidden&&cut.getClientRects().length){
+            const r=cut.getBoundingClientRect()
+            window.openingFrames.push({visible:getComputedStyle(cut).visibility,
+              hit:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.id})
+          }
+          if(!finished)requestAnimationFrame(observe)
+        }
+        window.endOpeningCheck=()=>{finished=true}
+        requestAnimationFrame(observe)
+      })
       await page.reload()
       await ready()
       await node('resume').click()
       await firing()
       await node('cutOrbit').waitFor()
+      const opening=await page.evaluate(()=>({
+        loading:!document.querySelector('#loading').hidden,
+        focus:document.activeElement?.id,frames:window.openingFrames
+      }))
+      await page.evaluate(()=>window.endOpeningCheck())
+      console.log(tag,'resume',opening)
+      assert.ok(!opening.loading&&opening.frames.every(f=>f.visible!=='visible'&&f.hit!=='cutOrbit'),
+        'An active flight button is exposed before the clock and keyboard open')
       const loaded=await read()
       assert.equal(loaded.state.manoeuvre.start,saved.state.manoeuvre.start)
       assert.equal(loaded.state.manoeuvre.apogee,saved.state.manoeuvre.apogee)

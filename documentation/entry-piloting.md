@@ -1,6 +1,6 @@
 # Fly the capsule home
 
-Start the [entry practice](http://127.0.0.1:4185/flight.html?practice=entry) and press **Enter**, or use **P → 2 → Enter** from the home screen. For this development version, run `npm --prefix .local/crew-loop/web run dev -- --port 4185` from the main checkout. The Web-25 archive predates these controls.
+Start the [entry practice](http://127.0.0.1:4362/flight.html?practice=entry) and press **Enter**, or use **P → 2 → Enter** from the home screen. For [Web-26b](web-26-return.md) restart from main with `python3 .local/crew-loop/artifacts/verify/launch26b-01/Sitara-Web-26b-Return/serve_web.py --no-open --port 4362`. For the [development version](http://127.0.0.1:4185/flight.html?practice=entry), run `npm --prefix .local/crew-loop/web run dev -- --port 4185` from the main checkout. The Web-25 archive predates these controls.
 
 At 120 km look for the [moonlit](../research/moon.md) edge of the heat shield against the lights below. Exposure adjusts as the glow intensifies. Press **U** for a clear view and again to restore the instruments. Watch the requested angle and amber needle as the capsule starts to glow. The six readings on the left come directly from the pilot. Altitude is above the reference sphere. Air speed is relative to the wind. Vertical speed is radial. The load excludes gravity. The last two readings show heat flux and the remaining heat budget as a percentage of nominal capacity.
 

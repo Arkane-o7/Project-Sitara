@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from serve_web import verify_site, digest, address
+from package_web import GUIDES
 from web_inputs import check_data, FILES, MOVING, check_site, write_index
 
 
@@ -34,7 +35,12 @@ def fixture(folder):
 
 def verify():
     assert address(4179, False)=='http://127.0.0.1:4179/flight.html'
-    assert address(4179, False)=='http://127.0.0.1:4179/flight.html'
+    start=GUIDES['Start here.txt']
+    assert len(start.splitlines())<=64
+    for cue in ['Fly HLVM3','P, 2, Enter','Rewind entry','F2','F3','Flight manual.txt','Advanced shots.txt']:
+        assert cue in start,cue
+    assert 'Burn' in GUIDES['Flight manual.txt'] and 'Suit up' in GUIDES['Flight manual.txt']
+    assert 'PNG' in GUIDES['Advanced shots.txt'] and 'WAVs' in GUIDES['Advanced shots.txt']
     film='http://127.0.0.1:4338/flight.html?film=india&reel=flight'
     assert address(4338, False, True)==film
     assert address(4338, True, True)==film+'&quality=low&backend=gl'

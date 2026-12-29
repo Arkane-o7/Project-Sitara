@@ -4,6 +4,8 @@ The owner has one week at most and will mainly play in the browser. Keep a teste
 
 ## Play the current rehearsal
 
+[Web-26b Return](web-26-return.md) adds hands-on atmospheric entry and moonlit recovery. [Fly](http://127.0.0.1:4362/flight.html) or [start at 120 km](http://127.0.0.1:4362/flight.html?practice=entry). Press **Enter**, tap **Q** three times, then **R** near blackout. Compare your estimate and first water contact. **F2** frames a photo and **F3** saves a live clip. See the [entry guide](entry-piloting.md) for retry and controls. Web-26 at 4361 predates the loading overlay fix.
+
 [Web-25 Orbit](web-25-orbit.md) adds Nav, player steering in orbit and finite burns. [Play](http://127.0.0.1:4360/flight.html) or [start in orbit](http://127.0.0.1:4360/flight.html?practice=orbit). Press **Enter**, **V**, compare the two 60 s previews, aim and ignite. **4** shows the exterior and **F3** records your flight. Use Low if High skips frames. The ZIP stays local.
 
 [Web-24 Crew](web-24-crew.md) adds six crew cameras and protects the first recorded cockpit cut. Use **Shift+X** to cycle them and **X** to return to instruments. [Play on this Mac](http://127.0.0.1:4357/flight.html) or [open Practice insertion](http://127.0.0.1:4357/flight.html?practice=burn). Select fast time with 3. Use Enter for both the start and cutoff, following the two zero cues. For a full flight take control with V in Transfer.

@@ -25,6 +25,9 @@ button,select,a,dialog{pointer-events:auto;touch-action:manipulation}
 #loading{display:flex;align-items:center;justify-content:center;gap:20px;background:var(--night);
  color:var(--ice);font:14px/1.8 var(--mono);padding:8vw;z-index:5}
 #loading img{height:44px}
+/* Keep the control layout measurable for framing during the first draw.
+   Expose it to keyboard and accessibility tools when input is ready. */
+#loading:not([hidden])~#hud{visibility:hidden}
 #home{background:linear-gradient(90deg,#03070bf0,#03091279 35%,transparent 69%),linear-gradient(0deg,#04090fc9,transparent 22%)}
 .stamp,header,footer{display:flex;align-items:center;position:absolute;left:var(--x);right:var(--x);gap:16px}
 .stamp,header{top:var(--y)}

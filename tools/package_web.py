@@ -29,15 +29,59 @@ if errorlevel 1 (
 )
 if errorlevel 1 pause
 """
-GUIDE = """SITARA  /  Gaganyaan crewed rehearsal
+GUIDES = {
+    "Start here.txt": """SITARA  /  Fly HLVM3
+A fictional Gaganyaan crewed rehearsal
 
-Extract this entire folder. Keep the site folder beside the launcher.
-Use Python 3.9 or newer and a browser with WebGL 2. Chrome is the tested browser.
-No internet connection, Unreal installation or Node.js is needed to play.
+Extract the whole ZIP. Keep the site folder and build-info.json beside
+the launcher. You need Python 3.9 or newer and a browser with WebGL 2.
+Tested in Chrome. The game runs locally without internet, Unreal or Node.
 
 Mac       Double-click Start Sitara.command
 Windows   Run Start Sitara.cmd
-Linux     Run python3 serve_web.py in this folder
+Linux     Run python3 serve_web.py from this folder
+
+Keep the terminal open. If the browser stays closed, visit
+http://127.0.0.1:4179/flight.html in that browser.
+Try Start Sitara Low for a slower computer, or add --low to the command.
+Use Ctrl+C in the terminal when you finish.
+
+Fly a launch
+
+Choose Fly HLVM3 or press F. You have five seconds to ignition.
+After liftoff fly with W/S for pitch, A/D for direction and Q/E for roll.
+Let go for assistance. R cycles Direct, Autopilot and Assisted.
+Use V for manual staging and Enter when a stage is ready. V hands it back.
+Press 4 for the map, 6 for fuel and 8 for navigation. Space pauses the clock.
+Try a steeper climb. Watch the path change and see if it clears the Earth.
+Use C for the camera, Shift+X for crew views and X for the instruments.
+
+Try a landing
+
+From the title press P, 2, Enter. Tap Q three times to bank 45 degrees left.
+Watch the amber indicator catch up. Compare Hold and Level on the plot.
+Press 2 to speed up. Press 1 near the water for real time.
+Read Miss at splashdown. Try Rewind entry, Branch, then Fly from here.
+Bank again and press R at Entry blackout. Compare the two landing errors.
+Choose N for recovery tasks. The positions and targets are simulated.
+
+Keep a moment
+
+F2 pauses the flight for a photo. Drag to reframe and use + or - to zoom.
+Save photo downloads a clean PNG. Esc returns to the same flight.
+F3 records while you fly. Press it again to finish before leaving the page.
+Check the saved clip. Slow systems can skip video frames. Try Low if needed.
+U hides or restores the instruments. F5 saves your flight. F8 opens replay.
+Use the same browser profile and address to get back to your saves.
+Opening flight.html directly from disk prevents the game from loading.
+
+Flight manual.txt covers piloting, crew, ground roles and portable saves.
+Advanced shots.txt covers optional camera editing and offline rendering.
+See site for credits and estimates. Keep this development build local.
+""",
+    "Flight manual.txt": """SITARA  /  Flight manual
+
+Launch and steering
 
 Choose Fly HLVM3 or press F for the last five seconds before liftoff.
 Once clear, use W/S for pitch, A/D to turn and Q/E to roll. Release the
@@ -57,6 +101,8 @@ Use 5 for flight readings, 6 for propellant, 7 for your orbit and 8
 for Nav. Compare the nose and velocity markers while you turn.
 Try Direct with a vertical climb. If you miss orbit, try Rewind ascent,
 then Branch and Fly from here to steer downrange.
+
+Burn practice and orbit
 
 For a shorter flight select Choose phase, Practice insertion, Start here.
 The title shortcuts are P, 9, Enter. The service engines are under
@@ -79,6 +125,24 @@ press Enter to cut early. Compare Plan and Flown on the map. Press N
 to plan a return. Fuel limits and vehicle performance are estimates
 for this fictional rehearsal.
 
+Atmospheric entry and recovery
+
+From the title use P, 2, Enter to start at 120 km. Bank left with
+Q or A and right with E or D. Each tap changes your request by 15 degrees.
+R levels the capsule. Compare the white command marker and the amber
+indicator of actual bank. A large bank changes both range and heading.
+Changing the angle returns the clock to normal speed. Use 2 to speed up.
+Turn on the sound for the rush of air through blackout. Watch the heat
+budget and the predicted distance from the target. The final result uses
+the first contact with the water. The capsule can continue to drift.
+
+Try Rewind entry and choose Branch. Continue with Fly from here.
+Change course earlier on this pass. F8 opens replay, where you can select the original branch.
+Bank commands stop by 35 km. Use N for the return and recovery controls.
+The rehearsal uses estimated control limits and parachute performance.
+
+Photos and video
+
 In flight choose the camera button or press F2 to pause and frame a
 picture. Drag to look around. Pinch or press + and - to zoom. Save photo
 downloads a clean PNG. Back or Esc returns to your original view.
@@ -89,6 +153,68 @@ The browser starts saving the clip around 96 MiB, on resize or when
 you switch away. Slower computers may skip frames. Use Low if needed.
 Recording needs browser support. Use Film editor for advanced shots
 and offline rendering of a separate rehearsal.
+
+Check for timing warnings when a clip finishes. A browser stall can delay
+the first picture or leave a gap. Use a short test recording first.
+
+Crew and ground operations
+
+Choose Begin mission and follow the on-screen instructions. Explore vehicle
+opens the engineering lab. Return with the browser's Back button.
+
+To start on the crew arm, open the running launcher's flight.html?arm=1
+and choose Begin mission. Use A and D to sidestep, T to turn around and
+W to approach the hatch. O opens it. Wait four seconds, then F enters.
+When seated, T looks back. Use B to buckle in, O to close and T to
+return to the instruments. U toggles the overlay.
+
+Before boarding, choose Suit up or press A for an optional rehearsal.
+Press Enter to follow the instructions, Q to change seats or D to delegate.
+Try O before testing a seal. A leak needs another fitting and pressure check.
+C changes views. Once all three seats are ready, join the van. H asks the
+driver to stop or continue. Leave when the side door opens. Follow the
+guide up the stairs. H stops or resumes the guide. Drag or use the arrows
+to look, and press Home to look ahead again. The flight, suit checks,
+shuttle and approach are simulations with estimated details.
+
+Before boarding, press E for the pad survey. Walk with WASD, look with
+the arrows and press F to log a distance. C returns to the crew.
+Press K for launch control and B to enter the room. Choose a viewpoint,
+drag to look or use arrows. Home recentres the shot. U clears the overlay.
+P calls a readiness poll. K returns to the pilot. A radio pass can deliver
+fresh readings even when the camera cannot resolve the vehicle.
+
+At the desk press D for director, E for Vehicle, C for Crew systems
+and W for Weather. N reports NO GO. To answer a crew check, press K
+to return to the capsule and Enter when ready, then K and C to review.
+Before service disconnect, W then I starts a training storm. Try 3 for
+fast time and watch the changing hold estimate. Press R once a fresh
+report meets the exercise limits. Use D then P for a new poll and H
+to release a held count when all five stations are GO.
+
+For the assembly hall, choose Prepare launch. Check a load, then start
+the lift. C changes the view, H holds or resumes and D delegates the work.
+Choose the rollout or loading entry to start later in the rehearsal.
+
+For a shorter flight, use Choose phase on the opening screen. Try descent
+to see the parachutes or the pad exercise to rehearse an escape.
+During flight, Space pauses the clock. N opens the return or recovery
+controls when available. Use F8 for replay and F6 for the flight log.
+
+Save a flight
+
+Use the same browser profile and address to keep local checkpoints. Clearing
+site data deletes them. Saves from the development preview use a different port.
+To keep a copy, press Escape and choose Flight files, then Download current
+flight. Open Recordings on Earth to choose a .sitara file. Use the same model
+version to resume a flight. Other versions stay available for download.
+
+This rehearsal includes approximations and unfinished features. See the
+credits, sources and license notices in site. Keep this build local.
+""",
+    "Advanced shots.txt": """SITARA  /  Advanced shots
+
+Use Start Sitara for ordinary play, F2 for photos and F3 for live video.
 
 To direct the 37-second India film, use Direct a Film or Direct a Film Low
 instead of Start Sitara. From a terminal use python3 serve_web.py --film
@@ -105,16 +231,6 @@ virtual. The crew's observation uses the recorded spacecraft orientation.
 For the 23-second version without the two additional shots visit
 http://127.0.0.1:4179/flight.html?film=window&reel=flight
 
-The launcher checks for missing or damaged files before opening the game.
-Keep build-info.json beside the launcher.
-Keep the terminal open while playing. Press Ctrl+C there when finished.
-If the browser does not open, visit http://127.0.0.1:4179/flight.html
-For slower computers choose Start Sitara Low or open
-http://127.0.0.1:4179/flight.html?quality=low&backend=gl
-Opening an HTML file directly will prevent the simulator from loading.
-
-For dawn boarding, open http://127.0.0.1:4179/flight.html?arm=1 and
-choose Begin mission. Use A and D to sidestep and T to look back.
 For a clean live shot, open http://127.0.0.1:4179/flight.html?shot=splashdown
 and choose Start here. You can replace splashdown in that address with
 orbit, entry, descent, night, tow or recovery. These are separate rehearsal
@@ -173,58 +289,8 @@ select Reuse verified frames. The sound and movie are rebuilt from scratch.
 The recording stays separate from the edit. The Radio slider controls
 receiver sounds at the crew seat. Try Orbit confirmed and export ticks
 195518 to 195548 at 20 fps. The WAVs omit speech and music.
-
-Choose Begin mission and follow the on-screen instructions. Explore vehicle
-opens the engineering lab. Return with the browser's Back button.
-
-To start on the crew arm, open the running launcher's flight.html?arm=1
-and choose Begin mission. Use A and D to sidestep, T to turn around and
-W to approach the hatch. O opens it. Wait four seconds, then F enters.
-When seated, T looks back. Use B to buckle in, O to close and T to
-return to the instruments. U toggles the overlay.
-
-Before boarding, choose Suit up or press A for an optional rehearsal.
-Press Enter to follow the instructions, Q to change seats or D to delegate.
-Try O before testing a seal. A leak needs another fitting and pressure check.
-C changes views. Once all three seats are ready, join the van. H asks the
-driver to stop or continue. Leave when the side door opens. Follow the
-guide up the stairs. H stops or resumes the guide. Drag or use the arrows
-to look, and press Home to look ahead again. The flight, suit checks,
-shuttle and approach are simulations with estimated details.
-
-Before boarding, press E for the pad survey. Walk with WASD, look with
-the arrows and press F to log a distance. C returns to the crew.
-Press K for launch control and B to enter the room. Choose a viewpoint,
-drag to look or use arrows. Home recentres the shot. U clears the overlay.
-P calls a readiness poll. K returns to the pilot. A radio pass can deliver
-fresh readings even when the camera cannot resolve the vehicle.
-
-At the desk press D for director, E for Vehicle, C for Crew systems
-and W for Weather. N reports NO GO. To answer a crew check, press K
-to return to the capsule and Enter when ready, then K and C to review.
-Before service disconnect, W then I starts a training storm. Try 3 for
-fast time and watch the changing hold estimate. Press R once a fresh
-report meets the exercise limits. Use D then P for a new poll and H
-to release a held count when all five stations are GO.
-
-For the assembly hall, choose Prepare launch. Check a load, then start
-the lift. C changes the view, H holds or resumes and D delegates the work.
-Choose the rollout or loading entry to start later in the rehearsal.
-
-For a shorter flight, use Choose phase on the opening screen. Try descent
-to see the parachutes or the pad exercise to rehearse an escape.
-During flight, Space pauses the clock. N opens the return or recovery
-controls when available. Use F8 for replay and F6 for the flight log.
-
-Use the same browser profile and address to keep local checkpoints. Clearing
-site data deletes them. Saves from the development preview use a different port.
-To keep a copy, press Escape and choose Flight files, then Download current
-flight. Open Recordings on Earth to choose a .sitara file. Use the same model
-version to resume a flight. Other versions stay available for download.
-
-This rehearsal includes approximations and unfinished features. See the
-credits, sources and license notices in site. Keep this build local.
-"""
+""",
+}
 
 
 def main():
@@ -268,7 +334,8 @@ def main():
             script.chmod(0o755)
             windows = WINDOWS.replace("serve_web.py", "serve_web.py" + flag)
             (bundle / (label + ".cmd")).write_bytes(windows.replace("\n", "\r\n").encode())
-        (bundle / "Start here.txt").write_text(GUIDE, encoding="utf8")
+        for label, guide in GUIDES.items():
+            (bundle / label).write_text(guide, encoding="utf8")
         packed = Path(temp) / archive.name
         with ZipFile(packed, "x", ZIP_DEFLATED) as z:
             for path in sorted(bundle.rglob("*")):

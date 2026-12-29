@@ -5,12 +5,15 @@ import {mkdir} from 'node:fs/promises'
 const base=process.env.BASE??'http://127.0.0.1:4185'
 const out=process.env.ART??'../artifacts/verify/pilot-live'
 await mkdir(out,{recursive:true})
+const only=process.env.ONLY?.split(',')
+if(only)assert.ok(only.every(x=>['gl','gpu'].includes(x)),'ONLY supports gl,gpu')
+if(process.env.SEGMENT)assert.ok(['launch','orbit'].includes(process.env.SEGMENT),'SEGMENT supports launch or orbit')
 const browser=await openBrowser()
 try{
   for(const orbit of [false,true])for(const tag of ['gl','gpu']){
     const phase=orbit?'orbit':'launch'
     if(process.env.SEGMENT&&process.env.SEGMENT!==phase)continue
-    if(process.env.ONLY&&process.env.ONLY!==tag)continue
+    if(only&&!only.includes(tag))continue
     const page=await browser.newPage({viewport:{width:1280,height:800},hasTouch:true})
     const errors=[]
     page.on('pageerror',e=>errors.push(e.message))

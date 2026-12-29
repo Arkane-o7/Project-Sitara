@@ -3,6 +3,16 @@
 
 Pilot a fictional Gaganyaan rehearsal from Sriharikota. Choose assistance, steer the rocket, shed spent stages and see whether your trajectory clears Earth. Explore the vehicle, take a crew seat or run a control desk. Review a recording and fly a different branch. [SITARA](PROJECT_VISION.md) is a working title. Both the local browser and desktop clients use the C++ flight model. New controls arrive in the browser first.
 
+## Play Web-26b Return
+
+[Fly](http://127.0.0.1:4362/flight.html) · [Low graphics](http://127.0.0.1:4362/flight.html?quality=low&backend=gl) · [Practice entry](http://127.0.0.1:4362/flight.html?practice=entry) · [Controls and test results](documentation/web-26-return.md)
+
+Press **F** to pilot HLVM3. Fly with **W/S**, **A/D** and **Q/E**. **R** changes assistance and **V** selects manual staging. Press **Enter** for a ready stage. Use **4** for the map and **8** for Nav. **F2** frames a photo. **F3** records while you fly.
+
+To land, use **P → 2 → Enter** on the title. Tap **Q** three times, then try **R** at blackout. Read your miss at splashdown. Try **Rewind entry → Branch → Fly from here** to compare the other approach.
+
+Run `python3 .local/crew-loop/artifacts/verify/launch26b-01/Sitara-Web-26b-Return/serve_web.py --no-open --port 4362` from the main checkout. The local ZIP in .local/crew-loop/artifacts/package contains a launcher, short guide and full flight manual. Each port has separate saves.
+
 ## Play Web-25 Orbit
 
 [Play Web-25 Orbit](http://127.0.0.1:4360/flight.html) · [Low graphics](http://127.0.0.1:4360/flight.html?backend=gl&quality=low) · [First orbit](http://127.0.0.1:4360/flight.html?practice=orbit) · [Package checks](documentation/web-25-orbit.md)
