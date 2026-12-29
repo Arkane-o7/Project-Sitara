@@ -6,6 +6,7 @@ import re
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlencode
 import webbrowser
 
 
@@ -58,15 +59,21 @@ class GameFiles(SimpleHTTPRequestHandler):
             super().log_request(code, size)
 
 
-def address(port, low):
+def address(port, low, film=False):
     if not 1 <= port <= 65535:
         raise ValueError("Choose a local port from 1 to 65535.")
-    return f"http://127.0.0.1:{port}/flight.html" + ("?quality=low&backend=gl" if low else "")
+    query = {}
+    if film:
+        query.update(film="window", reel="flight")
+    if low:
+        query.update(quality="low", backend="gl")
+    return f"http://127.0.0.1:{port}/flight.html" + ("?" + urlencode(query) if query else "")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--no-open", action="store_true", help="print the link without opening a browser")
+    parser.add_argument("--film", action="store_true", help="open the editable launch and orbit reel")
     parser.add_argument("--low", action="store_true", help="start with low graphics and WebGL 2")
     parser.add_argument("--verify-only", action="store_true", help="check the extracted files and exit")
     parser.add_argument("--port", type=int, default=4179,
@@ -74,7 +81,7 @@ def main():
     args = parser.parse_args()
     folder = Path(__file__).resolve().parent
     try:
-        url = address(args.port, args.low)
+        url = address(args.port, args.low, args.film)
     except ValueError as error:
         parser.error(str(error))
     try:

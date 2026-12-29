@@ -1,5 +1,9 @@
 # Handoff · Browser filmmaking and mission rehearsal
 
+[**Direct Web-20 Window**](http://127.0.0.1:4337/flight.html?film=window&reel=flight) · [Low](http://127.0.0.1:4337/flight.html?film=window&reel=flight&quality=low&backend=gl) · [Launch and checks](documentation/director.md#web-20-window)
+
+Choose **Play reel** for 23 seconds from ignition to the observation window. Tap or press **Esc** to pause. Use **Edit → Build a reel → Cue** to change a shot, or **Export reel → WebM only → Render movie** to save a take. From main restart with `python3 .local/crew-loop/artifacts/verify/launch20-04/Sitara-Web-20-Window/serve_web.py --film --no-open --port 4337`. From a new extraction run `python3 serve_web.py --film` in the launcher folder. Add `--low` for WebGL 2. Each port has separate browser saves.
+
 [**Play the 23-second flight**](http://127.0.0.1:4185/flight.html?film=window&reel=flight) · [Low](http://127.0.0.1:4185/flight.html?film=window&reel=flight&backend=gl&quality=low) · [Shorter launch](http://127.0.0.1:4185/flight.html?film=launch&reel=flight). Choose **Play reel**. The range lens holds long enough for the roar to arrive. Cut inside, watch the boosters separate and look out with the starboard crew member. Choose **Edit → Build a reel**, select a clip and **Cue** to change its keys. Restart from main with `npm --prefix .local/crew-loop/web run dev -- --port 4185`.
 
 [**Preview the orbital portrait**](http://127.0.0.1:4185/flight.html?film=window&preroll=5). Press **Play** or try **Camera → Mount → Crew wide**. Restart from main with `npm --prefix .local/crew-loop/web run dev -- --port 4185`. The local preview uses the new cabin pilot pair. Web-19 remains the prior independent package.
@@ -49,7 +53,7 @@ The crew worktree includes visual revisions through ca78956. The Web-10b baselin
 
 ## Now
 
-**Owner priority, 29 December 2026.** Continue [the launch film](ROADMAP.md#direct-a-launch-film) on feature/film-director in .local/crew-loop. Keep Dawn, Ground, the pose evidence and concurrent branches. The Web-12-Director extraction stays on 4331. Keep 4185 for development. Rebuild the main pilot, add a direct film launcher, then package and verify Web-20 from scratch. Preserve concurrent arm work and integrate reviewed changes.
+**Owner priority, 29 December 2026.** Continue [the launch film](ROADMAP.md#direct-a-launch-film) on feature/film-director in .local/crew-loop. Keep Dawn, Ground, the pose evidence and concurrent branches. The Web-12-Director extraction stays on 4331. Keep 4185 for development. Finish launch20-09-ground and replay-live on port 4337 and verify the source tag. Then add an editable India view using the first complete Sriharikota radio pass after the daylight observation. Preserve concurrent arm work and integrate reviewed changes.
 
 Check `python3 tools/quiet.py` and `python3 ../../tools/quiet.py` in the .local/crew-loop checkout before automated work. Use `python3 tools/storage.py --include ~/Movies/Sitara` from the main checkout. Keep all testing muted and offscreen. Keep the playable main checkout and the pad branch independent until tests pass.
 
@@ -67,4 +71,4 @@ The [escape exterior](research/geometry.md) is rebuilt in both clients. Keep the
 
 Keep the [folded camera and joint sweeps](documentation/m2-arrays.md) in the geometry review. The paired wings are live. The shoulder wrap and CM crown need another calibrated view.
 
-The registered launcher and revised crew were verified on main at 7fdaf6e, with newer suit work through 4c7c3b5 and port 4173. Its older standalone Mac archive artifacts/package/local and reference-d925 predate that work. Keep artifacts/package/isolated and reference-9c for M1 and the other saved reference pilot directories. Radio pilots are in the main checkout build/r-native and build/r-wasm. See [verification](documentation/director.md#prepare-the-camera-views). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+The registered launcher and revised crew were verified on main at 7fdaf6e, with newer suit work through 4c7c3b5 and port 4173. Its older standalone Mac archive artifacts/package/local and reference-d925 predate that work. Keep artifacts/package/isolated and reference-9c for M1 and the other saved reference pilot directories. Radio pilots are in the main checkout build/r-native and build/r-wasm. See [verification](documentation/director.md#web-20-window). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.

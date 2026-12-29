@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Web-20 Window adds Direct a Film and Direct a Film Low to the local offline package. The existing rehearsal launchers keep their original routes. [Review](documentation/director.md#web-20-window).
+
 - Clean screenings prepare the real camera views, keep the editor available on cancellation and reuse up to twelve replay snapshots without changing the recording. [Review](documentation/director.md#prepare-the-camera-views).
 
 - Watch the live rehearsal without editor controls. Tap to return to the same frame. Use H to check a composition. [Review](documentation/director.md#screen-the-edit).

@@ -39,6 +39,14 @@ Mac       Double-click Start Sitara.command
 Windows   Run Start Sitara.cmd
 Linux     Run python3 serve_web.py in this folder
 
+To direct the 23-second flight, use Direct a Film or Direct a Film Low
+instead of Start Sitara. From a terminal use python3 serve_web.py --film
+or add --low for WebGL 2. Let the pilot prepare the mission and choose
+Play reel. You can tap the picture or press Esc to pause and return.
+H hides the controls while editing. To change an angle, open Edit,
+Build a reel, select the clip and choose Cue. To save a movie without
+a frame archive choose Export reel, WebM only, then Render movie.
+
 The launcher checks for missing or damaged files before opening the game.
 Keep build-info.json beside the launcher.
 Keep the terminal open while playing. Press Ctrl+C there when finished.
@@ -195,7 +203,8 @@ def main():
         except (OSError, ValueError) as error:
             parser.error(str(error))
         shutil.copyfile(ROOT / "tools/serve_web.py", bundle / "serve_web.py")
-        for label, flag in [("Start Sitara", ""), ("Start Sitara Low", " --low")]:
+        for label, flag in [("Start Sitara", ""), ("Start Sitara Low", " --low"),
+                            ("Direct a Film", " --film"), ("Direct a Film Low", " --film --low")]:
             script = bundle / (label + ".command")
             script.write_bytes(MAC.replace("serve_web.py", "serve_web.py" + flag).encode())
             script.chmod(0o755)

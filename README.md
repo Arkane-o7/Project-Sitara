@@ -5,6 +5,10 @@ Direct a fictional Gaganyaan rehearsal from the launch pad at Sriharikota to orb
 
 ## Play the browser build
 
+[**Direct Web-20 Window**](http://127.0.0.1:4337/flight.html?film=window&reel=flight) · [Low](http://127.0.0.1:4337/flight.html?film=window&reel=flight&quality=low&backend=gl) · [Launch and checks](documentation/director.md#web-20-window)
+
+Choose **Play reel** for 23 seconds from ignition to the observation window. Tap or press **Esc** to pause. Use **Edit → Build a reel → Cue** to change a shot, or **Export reel → WebM only → Render movie** to save a take. From main restart with `python3 .local/crew-loop/artifacts/verify/launch20-04/Sitara-Web-20-Window/serve_web.py --film --no-open --port 4337`. From a new extraction run `python3 serve_web.py --film` in the launcher folder. Add `--low` for WebGL 2. Each port has separate browser saves.
+
 [**Play the 23-second flight**](http://127.0.0.1:4185/flight.html?film=window&reel=flight) · [Low](http://127.0.0.1:4185/flight.html?film=window&reel=flight&backend=gl&quality=low) · [Shorter launch](http://127.0.0.1:4185/flight.html?film=launch&reel=flight). Choose **Play reel**. The first screening briefly prepares the camera views. Tap the picture or press **Esc** to pause and return. Use **H** for a clean view from the editor. The range lens holds long enough for the roar to arrive. Cut inside, watch the boosters separate and look out with the starboard crew member. Choose **Edit → Build a reel**, select a clip and **Cue** to change its keys. Restart from main with `npm --prefix .local/crew-loop/web run dev -- --port 4185`.
 
 From the flight link choose **Export reel → WebM only → Render movie**. Select 1280 × 720, 24 fps and 180° to match the High take. Try 960 × 540, 20 fps and Instant exposure on Low. The video-only option starts over after Stop. Choose **WebM movie + PNGs + WAVs** to keep editable sources and allow verified frame reuse. [Export checks](documentation/director.md#direct-webm).

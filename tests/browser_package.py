@@ -34,6 +34,10 @@ def fixture(folder):
 
 def verify():
     assert address(4179, False)=='http://127.0.0.1:4179/flight.html'
+    assert address(4179, False)=='http://127.0.0.1:4179/flight.html'
+    film='http://127.0.0.1:4337/flight.html?film=window&reel=flight'
+    assert address(4337, False, True)==film
+    assert address(4337, True, True)==film+'&quality=low&backend=gl'
     assert address(4187, True)=='http://127.0.0.1:4187/flight.html?quality=low&backend=gl'
     for invalid in (-1, 0, 65536):
         reject(lambda:address(invalid, False), 'port')
