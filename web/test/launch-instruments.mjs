@@ -67,7 +67,7 @@ try{
       else if(n===1)await page.locator('#readSection1').click()
       else await button(String(5+n))
       const report=await frame()
-      assert.equal(await card.getAttribute('data-view'),['flight','fuel','orbit'][n])
+      assert.equal(await card.getAttribute('data-view'),['flight','fuel','orbit','nav'][n])
       return report.state
     }
     const route=base+'/flight.html?probe&manual&fly=1&mute'+(tag==='gpu'?'':'&quality=low&backend=gl')
@@ -130,6 +130,8 @@ try{
     await button('x')
     assert.ok(await card.isHidden())
     await button('x')
+    await select(3)
+    await shot('nav')
     await select(0)
     await checkMotion((await frame()).state)
     assert.deepEqual(errors,[])

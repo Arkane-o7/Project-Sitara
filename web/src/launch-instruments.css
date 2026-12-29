@@ -1,4 +1,4 @@
-/* Leave the centre of the flight camera clear. The three readouts share
+/* Leave the centre of the flight camera clear. The readouts share
    the same footprint and use measured SI quantities on each layout. */
 #hud #instruments:has(#launchReadings:not([hidden])){
   top:49%;bottom:auto;left:var(--x);padding:0;width:auto;transform:translateY(-50%);

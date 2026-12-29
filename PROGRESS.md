@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M1 and M4 · Attitude and velocity in the pilot view
+
+[Open the countdown](http://127.0.0.1:4185/flight.html?fly=1), press **8**, roll and tap the dial. [Commands and evidence](documentation/piloting.md#nav-checks) cover known orientations, seven player layouts, a keyboard and camera pass, a service burn approach, map and cabin return, failure and correction. Printed numbers and the marker match independent inertial calculations. Low and High passed after one High startup timeout. Hardware and native checks are open. Last storage forecast counted 99.638 GB and 75.77 GB free. Next integrate the crew views from main and prove both workflows together.
+
 ## 2026-12-29 · M1, M2, M4–M6 · Web-23 Insertion
 
 [Play](http://127.0.0.1:4340/flight.html) · [Review, evidence and commands](documentation/web-23.md). Verified source 54a1eff and the annotated tag playable-m1-web-23-insertion. The 42,538,821 byte ZIP remains local. launch23-01 to -04 checked the fresh extraction and offline startup, manual and live steering, missed ascent, manual burn and recovery, photos, both in-game recordings, sound delay, decoding and playback. pilot79 also rebuilt and checked the main pilots and prepared inputs. See [storage](STORAGE.md#web-23-review-storage). No low-end hardware or standalone game result from these tests.

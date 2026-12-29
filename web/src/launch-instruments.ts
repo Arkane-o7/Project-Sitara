@@ -1,10 +1,11 @@
 import {selector as $} from './platform'
 import type {Pilot,Snapshot} from './pilot'
+import {navMarkup,navigation} from './navigation'
 import {fields} from '../../missions/gaganyaan/vehicle.json'
 import {game_acceptance as goal} from '../../missions/gaganyaan/reference.json'
 import './launch-instruments.css'
 
-const names=['Flight','Fuel','Orbit']
+const names=['Flight','Fuel','Orbit','Nav']
 const banks=[
   {name:'HS200',label:'Two boosters',ids:['HS.1','HS.2'],mask:3,reserve:fields.ejection_load.value},
   {name:'Core',label:'Liquid core',ids:['LC'],mask:4,reserve:0},
@@ -46,7 +47,7 @@ function verdict(f:Snapshot){
   return 'Raise perigee'
 }
 
-// The three pages share altitude and the active engine bank. All changes
+// The pages share altitude and the active engine bank. All changes
 // are local presentation choices and never enter the command tape.
 export function launchInstruments(pilot:Pilot,canvas:HTMLCanvasElement){
   const root=$('#launchReadings')
@@ -87,7 +88,9 @@ export function launchInstruments(pilot:Pilot,canvas:HTMLCanvasElement){
         </dl>
         <div class="readFoot">Current orbit · no future thrust</div>
       </div>
+      ${navMarkup}
     </div>`
+  const nav=navigation(pilot,canvas)
   const tabs=names.map((_,i)=>$('#readSection'+i))
   const pages=names.map((_,i)=>$('#readPage'+i))
   const next=$('#readNext')
@@ -137,7 +140,8 @@ export function launchInstruments(pilot:Pilot,canvas:HTMLCanvasElement){
         const row=bank.status.parentElement!
         if(row.dataset.state!==status)row.dataset.state=status
       }
-    }else{
+    }else if(page===3)nav.update(f)
+    else{
       set(state,verdict(f))
       set(high,f.releaseTick===null||f.apogee===null?'—':value(f.apogee/1000))
       set(low,f.releaseTick===null?'—':value(f.perigee/1000))
@@ -157,9 +161,10 @@ export function launchInstruments(pilot:Pilot,canvas:HTMLCanvasElement){
     return show
   }
   function key(k:string){
-    if(root.hidden||!['5','6','7'].includes(k))return false
-    choose(Number(k)-5)
+    if(root.hidden||!['5','6','7','8'].includes(k))return false
+    if(k==='8'&&page===3)nav.toggle()
+    else choose(Number(k)-5)
     return true
   }
-  return {sync,key,reset:()=>choose(0,false)}
+  return {sync,key,reset:()=>{nav.reset();choose(0,false)}}
 }

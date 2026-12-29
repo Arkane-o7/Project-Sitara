@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Press **8** in pilot view to fly by the [local horizon](documentation/piloting.md#attitude-and-velocity) and see the angle between the nose and your motion. Tap the dial to change velocity frames.
+
 - [Web-23 Insertion](documentation/web-23.md) packages the new instruments, retry paths, service controls and sunrise for offline browser play.
 
 - Start [insertion practice](documentation/piloting.md#insertion-practice-checks) from the ninth flight choice. Reopen a mid-burn save and finish the orbit. Short screens keep **Start here** in view.

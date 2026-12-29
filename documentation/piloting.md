@@ -12,11 +12,21 @@ The first action in [SITARA](http://127.0.0.1:4185/flight.html) is **Fly HLVM3**
 
 ## Read the climb
 
-In the development build, switch between three pages while you fly. Tap the blue tab to cycle them on small displays. The readings use the current shared simulation snapshot. They stay with the pilot through orbit. Mounted cameras, crew views, the map and replay keep their own instruments.
+In the development build, switch between four pages while you fly. Tap the blue tab to cycle them on small displays. The readings use the current shared simulation snapshot. They stay with the pilot through orbit. Mounted cameras, crew views, the map and replay keep their own instruments.
 
 - **5 · Flight** shows climb relative to the reference sphere and horizontal speed relative to the rotating Earth at the vehicle's altitude. This removes planetary rotation from inertial velocity and projects the result onto the local horizontal plane. A stationary rocket at Sriharikota already has about 452 m/s of inertial speed. Thrust comes from the live engine sum. Wider displays also show proper acceleration in standard gravities and dynamic pressure.
 - **6 · Fuel** tracks usable propellant in kilograms and as a fraction of the initial load. The two boosters share a row. The [vehicle model](../missions/gaganyaan/vehicle.json) reserves 240 kg per booster for separation. This estimate stays off the main propellant gauge. **Away** means a released stage. Service propellant also supplies attitude control.
 - **7 · Orbit** projects the high point (apogee) and low point (perigee) from the instantaneous state under central gravity. Negative heights are below the reference sphere. An Earth crossing during early powered ascent is expected because the projection excludes future thrust. The map on **4** shows the path. [ISRO describes a 400 km mission](https://www.isro.gov.in/ISRO_EN/Gaganyaan.html). SITARA's [380–420 km band and one unpowered revolution](../missions/gaganyaan/reference.json) are game objectives. Both points must stay in range during the check. Inclination is in degrees relative to the equator.
+
+- **8 · Nav** shows the attitude and direction of travel. Press **8** again or tap the dial to change the velocity reference. You can also focus the dial and press **Enter** or **Space**.
+
+### Attitude and velocity
+
+Try Nav at T−5. Surface speed is zero. Switch to inertial and watch Earth's rotation carry the pad east at about 452 m/s. Once clear of the pad, roll with **Q / E**. The amber wings stay fixed to the vehicle. The horizon tilts with roll, even if you change cameras. The blue half is sky. The brown half is ground. The white triangle follows local up and **N** follows the projected direction of north.
+
+The green ring marks motion. Offset is the angle between your nose and that motion. A dashed ring on the rim and **Aft** indicate motion behind you. At exactly 180° the azimuth disappears. Surface includes climb. The Flight page's Ground reading is its horizontal component. Change to Inertial for the velocity used by the orbit projection. The local horizon still refers to the surface.
+
+This is an original player instrument. See [G161–G163](../RESEARCH.md) for related flight displays. The model rotates the body axes by the vehicle quaternion. The fixed mount uses the launch azimuth and the rail yaw to put the initial pitch plane upright. The sphere shows the orthographic projection along body +Z. Parallels are 15° apart. Elevation is measured above the plane normal to the geocentric radius. Heading is clockwise from north, hidden within 0.25° of vertical or at a pole. Velocity comes from the inertial state or air-relative velocity plus wind. Below 0.5 m/s the motion ring and angle disappear. These cutoffs and the mounting choice are game conventions.
 
 ### Try two trajectories
 
@@ -145,3 +155,11 @@ Q06, Q19, Q21, Q24, Q30 and Q40. Checkpoint **feat(flight): show climb, propella
 - pilot74 ran `node --experimental-strip-types test/practice-live.mjs` with a live 1280×720 browser and no manual clock. The links opened the chooser, the player selected 1000× and the rate limits allowed a little over 11 wall seconds to react before ignition and 10.5 before cutoff. WebGL 2 Low used an emulated standard controller, including a held-button guard and two handovers with secondary. Primary fired on tick 61255 and cut on 65789. WebGPU High keyboard inputs fired on 61254 and cut on 65787. Both completed the practice in 55.7–55.9 seconds after handoff. This measures play time on one Mac. No physical pad result is implied.
 - pilot75 used `xcrun clang++` with the Mac editor flags and `-fsyntax-only` on Title.cpp, where the vehicle preparation list now stops at its third item. The browser offers the new flight. Unreal still needs corresponding input and a running test.
 - pilot77-starts repeated the earlier picker with `REF=../artifacts/verify/pilot73/starts SAVED=../artifacts/verify/pilot73/early/native/orbit.sitara node --experimental-strip-types test/starts.mjs` from web. Passed all eight on WebGPU and the selected desktop Low, portrait, small and landscape subsets, including cancelled loads, retained recordings and event history.
+
+### Nav checks
+
+From web, run `node --experimental-strip-types test/flight-direction.mjs`, then `BASE=http://127.0.0.1:4185 node --experimental-strip-types test/nav.mjs`. The first check exercises known rotations, poles, vertical flight, velocity behind the stack and a 45° climb. The second flies the real worker from the pad to transfer. It reconstructs the axes from quaternion coefficients and the surface velocity by subtracting Earth rotation from inertial motion. It checks displayed numbers to rounding, the projected motion and north markers, and points on each side of the rendered SVG horizon using an independent inverse projection. The script checks for obstructed controls and preserves the complete snapshot across frame changes and a photo pause.
+
+- In .local/crew-loop/artifacts/verify, nav01 lacked the new computation. nav02 passed the known rotations. nav03 lacked the new page. nav04 passed the seven desktop and emulated mobile layouts. nav05 exposed a missing accessible name and the keyboard interaction now preserves focus.
+- nav06 passed the keyboard, camera and geometry cases in Low before one High start exceeded 12 seconds. nav07 kept the same timeout and logged 2,989 ms on High. It passed the other six cases from 1440×900 to 568×320. See nav07-b.jpg for the instrument sequence. nav08 checked 4,238 points on the actual SVG paths in 1280×720 and 320×568 with zero hemisphere errors.
+- nav07-launch-instruments passed the four pages and return from map and seat on all six layouts. nav07-pilot-orbit repeated failure, rewind, corrected orbit and both branches in Low at desktop and 320×568. Physical controllers, a screen reader, real phones and Unreal remain separate checks.
