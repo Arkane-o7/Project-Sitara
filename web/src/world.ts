@@ -224,6 +224,9 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     model.site.wind(f.world,f.padWind)
     const cabinView=isCabin(cameras.mode)
     const crewVisible=f.boarded&&(cabinView||(!f.access.sealed&&camera.position.lengthSq()<85*85))
+    const closed=cabinView&&f.access.sealed
+    const covered=closed&&f.parts.some(p=>p.id==='ES'&&(p.attached||p.pending))
+    if(covered)landscape.visible=false
     model.rescue.update(frame,cameras.mode==='seat'?f.crew:0,crewVisible?pilot.couches:undefined)
     model.deck(f,indirect)
     model.wings.apply(f.habitat)
@@ -353,7 +356,9 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     if(entry||cabinView){
       flood.intensity*=.23*(1-inside)
       ambient.intensity=T.MathUtils.lerp(ambient.intensity*.73,.38,inside)
-      if(cabinView&&f.phase==='pad'&&inside===1)sun.visible=false
+      // The directional lamp has no aperture mask. Block it at the sealed
+      // shell and let the two ports admit their own light instead.
+      if(closed||(cabinView&&f.phase==='pad'&&inside===1))sun.visible=false
     }
     if(!cabinView)ambient.intensity*=1-.72*model.rescue.shelter(camera.position)
     // A finite bank illuminates the stack, leaving more distant masts
@@ -368,7 +373,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     flood.visible=!padKey.visible&&flood.intensity>0
     if(near.environment){
       near.environmentIntensity=T.MathUtils.lerp(air*(.19+daylight*.40)*(1-cloud*.48),
-        f.phase==='pad'?.095:.29,inside)
+        (closed||f.phase==='pad')?.095:.29,inside)
       ambient.intensity*=.88
     }
     // Replace the pad's warm ground response as air thins. Use the
@@ -384,6 +389,9 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
       ambient.groundColor.multiplyScalar(ambient.intensity).lerp(nadir,a)
       ambient.intensity=1
     }
+    if(closed&&!covered&&indirect&&f.altitude>14000)
+      reflected=discLight(f,coverage,earth.drift.value.x,earth.drift.value.y)
+    model.cabin.windows.update(frame,closed,reflected,daylight,air,cloud)
     model.hull(frame,reflected,daylight)
     horizon.value.set(0x334767).lerp(new T.Color(0x9bc3e2),daylight)
     // Match the integrated sky across the near mesh. At 2.4 km the
@@ -393,7 +401,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     // Close hardware, the upper atmosphere and orbital cameras stay clear.
     coastal.value=(.000060+.000095*daylight)*Math.exp(-Math.max(height,0)/980)
     dry.value=.000087*Math.exp(-Math.max(height,0)/2200)
-    effects.update(frame,camera,exterior)
+    effects.update(frame,camera,exterior,closed)
     model.apron.illuminate(effects.ducts,frame.ground,frame.rail)
     effects.entry.update(frame,camera)
     effects.fabric.update(frame,camera,canvas.height)

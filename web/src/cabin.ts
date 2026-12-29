@@ -1,6 +1,7 @@
 import * as T from 'three/webgpu'
 import {local,type Assembly} from './assembly'
 import type {Snapshot} from './pilot'
+import {windowLight} from './port-light'
 import {isCabin} from './cabin-lens'
 import type {CameraName} from './cameras'
 
@@ -66,6 +67,7 @@ export function installCabin(m:Assembly,low:boolean){
   const cm=m.objects.get('CM')!,es=m.objects.get('ES')!
   const part=m.parts.get('CM')!
   const pivot=local(part.pivot_enu)
+  const windows=windowLight(cm,pivot,part.sockets)
   const plate=(body:T.Object3D)=>{
     const list=body.children.filter(child=>child.userData.surface==='hatch')
     if(list.length!==1)throw Error('Missing access cover for '+body.userData.part)
@@ -115,6 +117,6 @@ export function installCabin(m:Assembly,low:boolean){
       event=f.events
     }
   }
-  const report=()=>({painted,inner:inner.position.toArray(),outer:outer.position.toArray(),active:cabin.visible})
-  return {update,report}
+  const report=()=>({...windows.report(),painted,inner:inner.position.toArray(),outer:outer.position.toArray(),active:cabin.visible})
+  return {update,report,windows}
 }

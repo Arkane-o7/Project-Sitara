@@ -165,7 +165,7 @@ export async function exhaust(model:Assembly,low:boolean,air:T.Texture) {
   function enu(i:number,p:T.Vector3) {
     buf[input+i]=p.x;buf[input+i+1]=-p.z;buf[input+i+2]=p.y
   }
-  function update(frame:Frame,camera:T.PerspectiveCamera,exterior:boolean) {
+  function update(frame:Frame,camera:T.PerspectiveCamera,exterior:boolean,closed=false) {
     wake.update(frame,camera)
     const f=frame.s
     const eye=camera.position
@@ -276,6 +276,13 @@ export async function exhaust(model:Assembly,low:boolean,air:T.Texture) {
       lamp.position.x=jets[j][0]
       lamp.position.y=-2.34
       lamp.position.lerp(tmp,turn).applyQuaternion(frame.rail).add(frame.ground)
+    }
+    // These unshadowed fill lamps belong outside the pressure vessel.
+    // Keep particle motion, release, emitted power and audio unchanged.
+    if(closed){
+      light.visible=bounce.visible=false
+      for(const lamp of ducts)lamp.visible=false
+      for(const lamp of lights)lamp.visible=false
     }
     plume.visible=n>0
     if(!n)return

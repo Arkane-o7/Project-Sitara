@@ -58,6 +58,9 @@ try{
     if(link.startsWith('window')){
       await page.screenshot({path:out+'/'+tier+'-insert.jpg',quality:90})
       assert.equal(a.actors.length,36)
+      assert.deepEqual(a.cabin.transmission,[1,1])
+      assert.ok(a.cabin.light[1][2]>0,'no starboard light on a daylight Earth sighting')
+      console.log(tier,'window RGB',a.cabin.light.map(c=>c.map(v=>+v.toFixed(4))))
       const play=page.locator('#filmPlay')
       await play.click()
       await page.waitForFunction(()=>Number(JSON.parse(window.render_game_to_text()).presented)>=234439)

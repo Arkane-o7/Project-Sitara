@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Shield crew lighting through escape release
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Verified 85d2e30 on both branches. Refreshed both main pilots and the asset set. The fixed cabin wall now changes by zero at ignition on High and Low. The live shroud and an independent native projection agree on the partly open window. All 39 reel boundaries and both regular game camera sequences passed. First use still stalls. Cabin17–23 and the storage audit are local to the crew checkout. Reclaimed 924,797,032 bytes of superseded editor objects after verification. [Verification](documentation/director.md#window-light).
+
 ## 2026-12-29 · M4 and M6 · Frame three occupied couches and the orbital observation
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Shared the handover rig with the seated crew, added six original camera angles and corrected a 103 mm overlap at a cabin support. Native and Wasm passed the handover, both mesh tiers cleared both covers, and both web backends restored keyed shots and matched all 39 tested orbital reel boundaries. The 5 s Earth lead-in is playable on 4185. See cabin01–16 in the crew checkout. Shader linking contributed to preview stalls. Longer stalls, ignition light leaks, native installation and independent visual validation remain open. [Verification](documentation/director.md#crew-in-the-window).

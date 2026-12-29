@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep the engine glow outside a sealed capsule and admit sunlight and Earth reflection through the moving clearance at each side port. Invalidate old partial frame caches. [Review](documentation/director.md#window-light).
+
 - Frame three seated crew, cut from the starboard profile to the actual orbital sightline and use either side window, three portraits or the wide shot. Corrected tapered cable spikes on both capsule details. [Review](documentation/director.md#crew-in-the-window).
 
 - Pin a camera to a clip, replay a moment through another lens and carry the selected microphone into the movie. Added a measured Opus phase check and a stern recovery highlight. [Review](documentation/director.md#alternate-angles).
