@@ -31,7 +31,8 @@ Footpoint footpoint(Vec3 position,double world) {
 
 namespace {
 Arrival descend(State s,double world,double kg,const DescentAir& a,unsigned refinement,double bank,
-                double heatBudget=-1.,double lastHeat=0.) {
+                double heatBudget=-1.,double lastHeat=0.,ReturnTrack* track=nullptr) {
+    const double since=track && !track->samples.empty()?track->samples.back().offset:0.;
     if(kg<1000 || s.r.dot(s.v)>=0 || refinement<1 || refinement>8) return {};
     // Equivalent point mass while suspended. Drop the discarded cover and
     // drogues, retain the load carried on the lines. The live rig separately
@@ -109,17 +110,19 @@ Arrival descend(State s,double world,double kg,const DescentAir& a,unsigned refi
             const auto r=s.r+(next.r-s.r)*t, v=s.v+(next.v-s.v)*t;
             elapsed+=t*step;
             if(pilots<0.) return {};
+            if(track) track->record(since+elapsed,r,true);
             return {footpoint(r,world+elapsed),elapsed,cover,-r.unit().dot(v)};
         }
         s=next;
         elapsed+=step;
+        if(track) track->record(since+elapsed,s.r);
     }
     return {};
 }
 } // namespace
 
-Arrival predictArrival(State s,double world,double kg,const DescentAir& a,unsigned refinement) {
-    return descend(s,world,kg,a,refinement,0.);
+Arrival predictArrival(State s,double world,double kg,const DescentAir& a,unsigned refinement,ReturnTrack* track) {
+    return descend(s,world,kg,a,refinement,0.,-1.,0.,track);
 }
 
 Arrival predictTouchdown(const Flight& live,double requested) {

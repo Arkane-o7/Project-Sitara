@@ -44,6 +44,7 @@ double deboost(State& s,ReturnPlan& p,double start,double j2) {
         p.burn+=step;
         s=next;
         mass=start-p.burn*flow;
+        if (!p.track.samples.empty()) p.track.record(p.burn,s.r);
     }
     if (p.burn<=0 || p.burn>=mainLimit || mass<=0) return 0;
     p.mainKg=start-mass;
@@ -135,15 +136,25 @@ ReturnPlan Flight::predictReturn(State s,Tick ignition) const {
     if (phase!=Phase::Orbit || attached!=module || flow<=0) return p;
     if (ignition<tick || s.r.length()<data::radius+data::entry_level) return p;
     const double epoch=seconds(ignition);
+    // The manoeuvre reserve calculation shares deboost() but never
+    // starts a track. Only return previews carry geographic samples.
+    p.track.samples.reserve(160);
+    p.track.record(0.,s.r);
     double mass=deboost(s,p,aggregate(stores,attached).kg,options.j2);
     if (mass<=0) return p;
+    p.track.record(p.burn,s.r,true);
     p.flight=p.burn;
     bool released=false;
     const double crew=data::dry[CM]+stores[CM];
     while (p.flight<4000) {
         const double radius=data::radius+(released?data::entry_level:data::service_drop);
         auto next=arc(s,mass,5.,options.j2,0);
-        if (next.r.length()>radius) {s=next;p.flight+=5.;continue;}
+        if (next.r.length()>radius) {
+            s=next;
+            p.flight+=5.;
+            p.track.record(p.flight,s.r);
+            continue;
+        }
         double lo=0,hi=5.;
         for (int i=0;i<18;++i) {
             const double mid=(lo+hi)*.5;
@@ -152,7 +163,9 @@ ReturnPlan Flight::predictReturn(State s,Tick ignition) const {
         }
         p.flight+=hi;
         s=arc(s,mass,hi,options.j2,0);
+        p.track.record(p.flight,s.r,true);
         if (!released) {
+            p.split=p.flight;
             const auto axis=s.r.cross(s.r.cross(s.v)).unit();
             const double share=(mass-crew)/mass;
             s.r=s.r+axis*((data::stations[CM]-data::stations[SM])*share);
@@ -167,7 +180,7 @@ ReturnPlan Flight::predictReturn(State s,Tick ignition) const {
         p.lat=scalar::asin(std::clamp(up.z,-1.,1.));
         p.lon=std::remainder(scalar::atan2(up.y,up.x)-spin.z*(epoch+p.flight),tau);
         p.valid=p.gamma<0;
-        if(p.valid) p.arrival=predictArrival(s,epoch+p.flight,crew,descentAir());
+        if(p.valid) p.arrival=predictArrival(s,epoch+p.flight,crew,descentAir(),1,&p.track);
         break;
     }
     return p;

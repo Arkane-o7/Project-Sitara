@@ -29,7 +29,7 @@ def verify_site(folder):
                 "hall.glb", "hall-low.glb", "hall.json",
                 "pilot.mjs", "effects.mjs", "T_Grove.png", "night.bin", "peninsula.jpg",
                 "peninsula-night.bin", "night-world.bin", "night-world-low.bin",
-                "cut.bin", "cut-low.bin", "stands.bin", "stands-low.bin"}
+                "shore.bin", "cut.bin", "cut-low.bin", "stands.bin", "stands-low.bin"}
     if (not isinstance(files,dict) or info.get("schema")!=1 or not required.issubset(files)
             or info.get("count")!=len(files) or not re.fullmatch("[a-f0-9]{64}",str(info.get("model","")))):
         raise ValueError("The site index is incomplete.")

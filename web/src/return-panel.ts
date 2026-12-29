@@ -2,6 +2,7 @@ import './return-panel.css'
 import {decodeKey,hint} from './keyboard'
 import {selector as $} from './platform'
 import {time} from './telemetry'
+import {returnPlan} from './return-geometry'
 import {dial,dispatchKey,meter,nextRow} from './return-controls'
 import type {Pilot,Command,ReturnOption,Snapshot} from './pilot'
 
@@ -11,9 +12,9 @@ const field=(key:string,value:string)=>write($('#return'+key),value)
 const same=(a:ReturnOption,b:ReturnOption)=>a.action===b.action&&a.label===b.label&&
   a.min===b.min&&a.max===b.max&&a.step===b.step&&(a.step>0||a.value===b.value)
 
-export function returnConsole(pilot:Pilot,queue:Queue,log:()=>void,review:()=>void,mute:()=>void,toRoom:()=>Promise<void>){
+export function returnConsole(pilot:Pilot,queue:Queue,log:()=>void,review:()=>void,mute:()=>void,toRoom:()=>Promise<void>,showMap:()=>void){
   const panel=$<HTMLDialogElement>('#returnPanel'),open=$('#returnOpen')
-  const room=$('#returnRoom')
+  const room=$('#returnRoom'),map=$<HTMLButtonElement>('#returnMap')
   const choices=$('#returnChoices'),adjust=$('#returnAdjust'),message=$('#returnFeedback')
   const speed=$<HTMLSelectElement>('#returnSpeed'),pause=$('#returnPause'),report=$('#returnLog')
   const minus=$('button:first-child',adjust),plus=$('button:last-child',adjust)
@@ -67,6 +68,8 @@ export function returnConsole(pilot:Pilot,queue:Queue,log:()=>void,review:()=>vo
     if(!panel.open)return
     if(!d||!live){close();return}
     const final=d.options.length===0
+    map.hidden=!returnPlan(f)
+    map.disabled=pending
     room.hidden=f.role!==7||final
     write(room,hint('Control room · B'))
     const key=[f.role,...d.options.map(o=>o.action+' '+o.label)].join('|')
@@ -152,6 +155,8 @@ export function returnConsole(pilot:Pilot,queue:Queue,log:()=>void,review:()=>vo
   }
   const freeze=()=>issue(pilot.state.paused?'resume':'pause')
   const sit=()=>{if(!room.hidden&&!pending)void toRoom()}
+  const preview=()=>{if(!map.hidden&&!pending){close();showMap()}}
+  map.onclick=preview
   room.onclick=sit
   open.onclick=show
   $('#returnBack').onclick=close
@@ -168,6 +173,7 @@ export function returnConsole(pilot:Pilot,queue:Queue,log:()=>void,review:()=>vo
     const count=pilot.state.returnDesk?.options.length??0
     if(e.repeat&&!k.startsWith('arrow')){e.preventDefault();return}
     if(k==='escape'||k==='n')close()
+    else if(k==='4'&&!map.hidden)preview()
     else if(k==='b'&&!room.hidden)sit()
     else if(k==='m')mute()
     else if(k==='f6'){close();log()}

@@ -224,6 +224,24 @@ void writeManoeuvre(Json& j,const Flight& f,int duration) {
     s+="]}";
 }
 
+// In the map reply only, attach the selected return to the active
+// vehicle. Never reuse a cancelled or missed window as today's plan.
+void writeReturnPath(Json& j,const Flight& f) {
+    const bool fired=f.home.start>=0;
+    const bool armed=f.phase==Phase::Orbit && f.home.armed>=0;
+    if (!fired && !armed && !f.schedule.pending()) return;
+    const auto& p=fired || armed ? f.home.plan : f.schedule.plan;
+    if (!p.valid || !p.arrival.valid() || p.track.samples.empty()) return;
+    j.key("returnPath"); j.out+='{';
+    j.put("source",fired?"burn":armed?"aim":"window");
+    j.tick("at",p.at);
+    j.put("split",p.split);
+    j.key("path"); j.out+='[';
+    for (const auto& v:p.track.samples)
+        pathSample(j,v.offset,v.position,fixedAt(v.position,seconds(p.at)+v.offset).unit()*data::radius);
+    j.out+="]}";
+}
+
 void writePlan(Json& j,const ReturnPlan& plan) {
     auto& s=j.out;
     j.key("plan");
@@ -906,6 +924,7 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
             s+='['; j.value(pass.station); s+=','; j.value(pass.begin); s+=','; j.value(pass.end); s+=']';
         }
         s+=']';
+        if (!first) writeReturnPath(j,f);
         j.key("history");s+='[';
         for (const auto& v:state.traces[first]) if (v.tick<f.tick && f.tick-v.tick<=ticks(6000))
             pathSample(j,seconds(v.tick-f.tick),v.position,fixedAt(v.position,seconds(v.tick)).unit()*data::radius);

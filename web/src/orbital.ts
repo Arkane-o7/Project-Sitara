@@ -1,4 +1,5 @@
 import './orbital.css'
+import {returnChart} from './return-chart'
 import {selector as $,low} from './platform'
 import {carrier,flightView,type CameraName,type Cameras} from './cameras'
 import type {Forecast,Pilot,Snapshot,V3} from './pilot'
@@ -22,7 +23,7 @@ type Label={name:string,x:number,y:number,width:number}
 type Pin={xy:XY,colour:string,name:string,r:number,dy:number}
 const ink='#020a13ef',ice='#6fedf2',sky='#b3cfff',station='#b6f3d2',gold='#ffb15d',red='#ff907c'
 
-export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(message:string)=>void){
+export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(message:string)=>void,returnDesk:()=>void){
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')!
   canvas.id='paths'
   canvas.setAttribute('aria-hidden','true')
@@ -54,7 +55,17 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
     const selected=pilot.mapBody?pilot.state.parts[pilot.mapBody-1].id:'stack'
     return p?.target===selected&&p.tick===pilot.state.tick?p:undefined
   }
+  const chart=returnChart(resetView,resetView,returnDesk)
+  function returnView(){
+    if(pilot.mapBody===null)return
+    if(pilot.mapBody!==0){pilot.mapBody=0;request()}
+    chart.show()
+  }
   function reset(){
+    if(chart.active())chart.show()
+    else resetView()
+  }
+  function resetView(){
     follow=true;zoom=1;preview=0
     last=''
     update()
@@ -70,6 +81,7 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
     request()
   }
   function leave(){
+    chart.close()
     pilot.mapBody=null
     pilot.forecast=undefined
     canvas.remove()
@@ -99,6 +111,7 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
     update()
   }
   function key(k:string){
+    if(chart.active())return chart.key(k)
     if(k==='g')layers()
     else if(k==='d')cycle()
     else if(k==='w')seek(preview+4)
@@ -128,6 +141,11 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
       if(part.landed!==null)notice(part.id+' reached the surface. Following the crew.')
     }
     const p=plan()
+    if(chart.active()){
+      chart.sync(f,p,follow)
+      if(chart.active())return
+      follow=true;zoom=1;last=''
+    }
     const primary=pilot.mapBody===0
     const name=primary?(f.attached===48?'Orbital module':'HLVM3'):part!.id
     set('mapName',name)
@@ -188,7 +206,11 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
 
   function place(frame:Frame){
     const f=frame.s, p=plan()
-    if(follow){
+    const ground=chart.active()&&chart.position()
+    if(follow&&ground){
+      yaw=Math.atan2(ground[1],ground[0])
+      tilt=Math.atan2(ground[2],Math.hypot(ground[0],ground[1]))
+    }else if(follow){
       let focus=f.r
       const part=pilot.mapBody?f.parts[pilot.mapBody-1]:null
       if(part&&!part.attached&&!part.pending)focus=part.r
@@ -229,6 +251,10 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
       cy=(top+bottom)*.5
       radius=Math.max(40,Math.min(room,bottom-top)*.483)*zoom
     }
+    if(chart.active()){
+      const box=chart.room(!!display.hidden)
+      cx=box.cx;cy=box.cy;radius=box.radius*zoom
+    }
     focal=radius*Math.sqrt(D*D-1)
     const cam=cameras.map
     cam.near=.1
@@ -243,8 +269,9 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
   }
   function move(dx:number,dy:number){
     follow=false
-    yaw+=dx*.005/zoom
-    tilt=clamp(tilt+dy*.005/zoom,-88*angle,88*angle)
+    const sensitivity=.005/(zoom*chart.scale())
+    yaw+=dx*sensitivity
+    tilt=clamp(tilt+dy*sensitivity,-88*angle,88*angle)
     update()
   }
   function magnify(r:number){zoom=clamp(zoom/r,.62,3)}
@@ -261,6 +288,25 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
     const samples:XY[]=[],route:XY[]=[],pins:Pin[]=[]
     const risk=p.status==='surface'
     const stroke=(colour:string,size:number)=>{ctx.lineWidth=size;ctx.strokeStyle=colour;ctx.stroke()}
+    const pin=(v:V3,colour:string,name:string,r:number,dy:number)=>{
+      const xy=project(v)
+      if(xy&&xy[0]>0&&xy[1]>0&&xy[0]<innerWidth&&xy[1]<innerHeight)
+        pins.push({xy,colour,name,r,dy})
+    }
+    if(chart.active()){
+      const corner=Math.hypot(Math.max(cx,innerWidth-cx),Math.max(cy,innerHeight-cy))
+      const theta=Math.atan(Math.min(corner,radius)/focal)
+      const extent=Math.asin(Math.min(1,D*Math.sin(theta)))-theta
+      chart.draw(ctx,f.radius,v=>project(rotate(v,f.rotation)),
+        (v,...options)=>pin(rotate(v,f.rotation),...options),route,tilt,yaw,extent)
+      drawPins(route,pins,stroke)
+      // Keep chart ink out of the translucent flight controls.
+      for(const id of ['#hud header','#showRadio','#rateNote','#chartReadout','#chartBar','#hud footer','#caption']){
+        const b=$(id).getBoundingClientRect()
+        if(b.width)ctx.clearRect(b.x-1,b.y-1,b.width+2,b.height+2)
+      }
+      return
+    }
     const drawn=pilot.preview
     const draw=(list:number[],ground:boolean,old:boolean,proposed=false)=>{
       const colour=proposed?'#c2a6ff':old?sky:ground?ice:risk?red:gold
@@ -296,11 +342,6 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
       ctx.fillStyle=ice;ctx.fillRect(x-1,y-1,2,2)
       a=x;b=y
     }
-    const pin=(v:V3,colour:string,name:string,r:number,dy:number)=>{
-      const xy=project(v)
-      if(xy&&xy[0]>0&&xy[1]>0&&xy[0]<innerWidth&&xy[1]<innerHeight)
-        pins.push({xy,colour,name,r,dy})
-    }
     const gap=(v:V3)=>Math.hypot(v[0]-p.path[1],v[1]-p.path[2],v[2]-p.path[3])/f.radius
     for(const site of p.sites){
       const v=rotate(scaled(site.normal,f.radius),f.rotation)
@@ -320,13 +361,16 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
     pin(point(p.path,1),'#fff',$('#mapName').textContent!,8,-26)
     if(preview)pin(layer===2?rotate(point(p.path,7*preview+4),f.rotation):point(p.path,7*preview+1),
       gold,soon(p.path[7*preview]),6,34)
+    drawPins(route,pins,stroke)
+  }
+  function drawPins(route:XY[],pins:Pin[],stroke:(colour:string,size:number)=>void){
     for(const {xy,colour,r} of pins){
       ctx.beginPath();ctx.arc(...xy,r-1,0,Math.PI*2);stroke(ink,3.5);stroke(colour,1.65)
       ctx.beginPath();ctx.arc(...xy,1.5,0,Math.PI*2);ctx.fillStyle=colour;ctx.fill()
     }
     ctx.font='550 12px "SFMono-Regular", Menlo, Consolas, monospace'
     ctx.textBaseline='middle'
-    const forbidden=['#orbitPanel','#arcPlot','#caption','#serviceBurn','#mapNumbers','#passes','#mapNav','#timeline','#acceptance','#hud header','#hud footer']
+    const forbidden=['#chartReadout','#chartBar','#orbitPanel','#arcPlot','#caption','#serviceBurn','#mapNumbers','#passes','#mapNav','#timeline','#acceptance','#hud header','#hud footer']
       .map(id=>$(id).getBoundingClientRect()).filter(r=>r.width)
     for(const item of pins.reverse()){
       const {xy:[x,y],colour,name,dy}=item
@@ -361,7 +405,7 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
     if(display.hidden||pane.hidden)return
     const p=plan(),f=pilot.state
     const signature=[f.tick,f.events,pilot.preview?.seconds,p?.target,f.model,yaw,tilt,zoom,layer,preview,detail,
-      innerWidth,innerHeight,devicePixelRatio,radius,cy].join('/')
+      chart.signature(),p?.returnPath?.at,innerWidth,innerHeight,devicePixelRatio,radius,cx,cy].join('/')
     if(signature===last)return
     last=signature
     ratio=Math.min(devicePixelRatio,low?1:2)
@@ -374,18 +418,20 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
     if(p)renderPaths(f,p)
   }
   function report(){
-    return {plan:plan(),manoeuvre:pilot.preview,follow,preview,layer,zoom,labels,axis,east,north,cx,cy,focal,radius}
+    return {plan:plan(),chart:chart.report(),manoeuvre:pilot.preview,follow,preview,layer,zoom,labels,axis,east,north,cx,cy,focal,radius}
   }
   function bookmark(){
+    const resumeChart=chart.bookmark()
     const view={follow,zoom,yaw,tilt,preview,layer,detail,burn,lastCamera,body:pilot.mapBody}
     return ()=>{
       const changed=pilot.mapBody!==view.body
-      ;({follow,zoom,yaw,tilt,preview,layer,detail,burn,lastCamera}=view)
       pilot.mapBody=view.body
+      resumeChart()
+      ;({follow,zoom,yaw,tilt,preview,layer,detail,burn,lastCamera}=view)
       last=''
       update()
       if(changed)request()
     }
   }
-  return {enter,leave,back,key,update,render,report,bookmark}
+  return {enter,leave,back,key,update,render,report,bookmark,returnView}
 }

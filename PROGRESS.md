@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 UTC · M1 and M2 · Compare return opportunities from the pilot seat
+
+[First orbit](http://127.0.0.1:4185/flight.html?practice=orbit) · [Controls, commands, failed checks and evidence](documentation/return-map.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185`. Enter, 1, N, Plan day three and 4. Check Landing, close the preview or cancel the order. Reopen and compare the early pass. Fresh traces derive from the native or Wasm forecast. The view cannot approve a burn. The same geographic input drives flight classification and on-demand landing outlines.
+
+chart04 and chart24 passed 109 native tests. The repeat took 138.33 s. chart26 passed TypeScript, the kit and 46 web inputs. chart07 added two complete scheduled returns to return_path.py and compared native and Wasm through splashdown. chart13 verified adjacent orbital play and recovery. chart21 passed eight sizes. chart22 checked the input list and the western coast against MODIS. chart25 verified the running clock on Low and High and repeated both plus short landscape through contact. chart27-red found a camera jump when hiding the interface. chart29 passed the projection comparison for U and F2 and returned to the same flight. [Geography](research/earth.md#return-chart-registration--29-december-2026) and [trajectory](research/return.md#plot-a-return-before-flying-it) retain uncertainty. No fresh packaged build or UE controls yet. Next include the upper cutoff and return chart in a verified extraction.
+
 ## 2026-12-29 UTC · M1 and M6 · Time upper-stage cutoff
 
 [Play the last 20 s](http://127.0.0.1:4185/flight.html?practice=upper) · [Controls, measurements and limits](documentation/upper-cutoff.md). Run `npm --prefix .local/crew-loop/web run dev -- --port 4185` from main. Enter starts, Enter cuts, V delegates, 4 shows the trajectory and 3 accelerates coast. Automatic cutoff remains the default in Fly. Rewind the failed engine, branch and fly again. Verified the Web-26b source tag and its peeled commit dbca9df. Evidence paths below start at .local/crew-loop/artifacts/verify.

@@ -1,5 +1,7 @@
 # Known issues and untested targets
 
+The [return map](documentation/return-map.md) shows an ideal lift-up estimate, fixed at ignition. It can diverge from a banked descent. In the two initial flights it missed the actual contact by about 1–1.3 km. This gives no guarantee for a different flight. Night lighting and clouds show current flight time while scrubbing. The coast is approximate, and the close-up can reveal soft patches of city light. This browser feature still needs packaged play, UE integration and physical low-end measurements.
+
 The [development cutoff exercise](documentation/upper-cutoff.md) is a sandbox. The upper engine stops on a tick boundary. The timer assumes the current forward thrust fraction. Hitting zero energy error cannot repair a bad flight direction. Manual cutoff is available in C++ and the browser. UE lacks the controls. A physical controller, actual phone and integrated-graphics tests are still open. Web-26b predates the new command. Use matching or newer code to reopen a cutoff save.
 
 Use [Web-26b](documentation/web-26-return.md) for current play. In Web-26 a loading screen covered flight controls that automation and keyboard focus could already reach. The corrected package waits to expose them. The real browser still ignores control orders during loading. At water contact a released canopy can descend with a stiff cone shape near the capsule. Check cloth collapse, immersion and final line clearance. The two short clips on the Mac cannot establish capture reliability across machines.

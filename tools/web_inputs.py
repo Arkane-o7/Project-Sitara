@@ -8,6 +8,7 @@ import subprocess
 import sys
 
 from earth_data import NIGHT_CROP, PENINSULA, GLOBAL_NIGHT
+from shore import HASH as SHORE_HASH
 import terrain
 from first_cut import encode as cut_patch
 from scenario import resolve
@@ -21,6 +22,7 @@ GLBS = {"rig.glb", "pad.glb", "pad-low.glb", "vehicle.glb", "vehicle-low.glb",
         "recovery.glb", "recovery-low.glb", "hall.glb", "hall-low.glb"}
 COPIES = {**{k: ROOT/"build/wasm"/k for k in WASM},
           **{k: ROOT/"build/assets"/k for k in GLBS | {"assembly.json", "hall.json"}},
+          "shore.bin": ROOT/"assets/earth/shore.sit",
           "credits.csv": ROOT/"assets/credits.csv",
           "fixture.json": ROOT/"tests/fixtures/circular_orbit.json",
           "reference.json": ROOT/"missions/gaganyaan/reference.json",
@@ -196,6 +198,8 @@ def validate(folder=DATA):
     stamps = {key:digest(folder/key) for key in sorted(FILES)}
     model = resolve(ROOT/'missions/gaganyaan')[-1]
     errors = []
+    if stamps['shore.bin']!=SHORE_HASH:
+        errors.append('The return map needs the same shoreline as the pilot')
     if stamps['night.bin']!=NIGHT_CROP:
         errors.append('Rebuild the regional night lights with tools/web_data.py')
     for name,expected in (PENINSULA|GLOBAL_NIGHT).items():

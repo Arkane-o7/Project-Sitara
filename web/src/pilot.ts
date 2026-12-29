@@ -79,6 +79,13 @@ export type Steering={
   observationHold:number;angleLimit:number;rateLimit:number;sunLimit:number
   exposure:number;observed:string|null;sight:Sight|null;fix:(SurfaceFix&Sight)|null
 }
+export type ReturnPlan={
+  at:string;burn:number;mainKg:number;dv:number;flight:number;gammaDeg:number
+  latitude:number;longitude:number;speed:number
+  nominalLanding:{latitude:number;longitude:number;surface:'land'|'ocean';nearShore:boolean
+    level:number;afterBurn:number;toCover:number;down:number}|null
+}
+export type ReturnTrack={source:'aim'|'window'|'burn';at:string;split:number;path:number[]}
 export type ReturnOption={
   label:string;action:number;value:number;enabled:boolean;confirm:boolean;step:number;min:number;max:number
 }
@@ -140,7 +147,9 @@ export interface Snapshot extends Rigid {
     opening:number|null;shieldAngle:number|null;lowN:number;highEachN:number;pitchN:number
   }
   steering:Steering
-  home:{armed:boolean;entry:string|null;window:{fired:string|null;targetLat:number;targetLon:number;radius:number}|null}
+  home:{armed:boolean;entry:string|null;start:string|null;plan:ReturnPlan|null;reviewed:string|null;canCommit:boolean
+    window:{pending:boolean;early:boolean;plan:ReturnPlan;consent:string|null;missed:string|null
+      cancelled:string|null;fired:string|null;targetLat:number;targetLon:number;radius:number;range:number}|null}
   network:Network
   habitat:Habitat
   range:RangeData
@@ -199,7 +208,7 @@ export type Forecast={
   epoch:number;j2:number;rotation:number;speed:number;altitude:number
   period:number|null;inclination:number|null;perigee:number|null;apogee:number|null
   periDirection:V3|null;sites:{name:string;normal:V3;height:number;visible:boolean}[]
-  windows:[number,number,number][];path:number[];history:number[]
+  windows:[number,number,number][];path:number[];history:number[];returnPath?:ReturnTrack
 }
 export type Survey={
   at:number;station:number;name:string;feet:V3;heading:number;target:V3;stand:V3

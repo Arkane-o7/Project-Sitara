@@ -98,6 +98,37 @@
    <section id="launchReadings" aria-label="Launch instruments" hidden></section>
   </section>
   <section id="orbit" aria-label="Orbital map" hidden>
+   <section id="returnChart" aria-label="Predicted return ground track" hidden>
+    <div id="chartReadout">
+     <div id="chartSource"></div>
+     <strong id="chartResult"></strong>
+     <div id="chartCoords"></div>
+     <div id="chartZone"></div>
+     <div id="chartActual" hidden></div>
+    </div>
+    <div id="chartBar">
+     <div id="chartFrame" role="group" aria-label="Frame the prediction">
+      <button id="chartRoute" aria-pressed="true" aria-keyshortcuts="Home">Route</button>
+      <button id="chartSite" aria-pressed="false">Landing</button>
+     </div>
+     <div id="chartScrub">
+      <select id="chartEvent" aria-label="Jump to predicted event">
+       <option value="sample" disabled>Sample</option>
+       <option value="0">Ignition</option>
+       <option value="1">Cutoff</option>
+       <option value="2">Separation</option>
+       <option value="3">Entry</option>
+       <option value="4">Contact</option>
+      </select>
+      <input type="range" min="0" step="1" value="0" id="chartPoint" aria-label="Preview return from ignition" aria-keyshortcuts="W S">
+      <output id="chartReading" for="chartPoint"></output>
+     </div>
+     <div id="chartTools">
+      <button id="chartOrbit">Orbit</button>
+      <button id="chartDesk" aria-keyshortcuts="N" aria-controls="returnPanel">Return · N</button>
+     </div>
+    </div>
+   </section>
    <section id="mapNumbers" aria-label="Tracked body">
     <p class="kicker"><span id="mapName"></span></p>
     <dl id="elements"></dl>
@@ -678,6 +709,7 @@
      <button aria-label="Increase setting" aria-keyshortcuts="ArrowRight">+</button>
     </div>
     <button id="returnRoom" aria-keyshortcuts="B" aria-controls="controlHall" hidden></button>
+    <button id="returnMap" aria-keyshortcuts="4" aria-controls="returnChart" hidden>Preview on map · 4</button>
     <p id="returnFeedback" role="status"></p>
     <p id="returnKeys">↑ ↓ select &nbsp; · &nbsp; Enter applies &nbsp; · &nbsp; N closes</p>
    </section>

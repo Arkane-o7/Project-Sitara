@@ -74,7 +74,12 @@ await check('Pilot',async()=>{
     requireThat(steps.every(r=>!r.result)&&burn?.manual&&burn.canCut&&burn.cutIn>19&&burn.cutIn<21&&
       steps[3].state.upper?.deltaV<0&&steps[3].state.rate===.25&&steps[4].state.thrust===0&&
       steps[4].events.some(e=>e.kind==='pilot-cutoff'),'Rebuild pilot for C32-G manual cutoff')
-    return model.slice(0,12)+' native and Wasm agree through the hold, events and restore. Wasm upper cutoff passed.'
+    const approach=['prepare 1','work 176595','adopt','cmd 176595 5 1 1 37 1','forecast 0']
+      .map(line=>JSON.parse(core.send(line)))
+    const track=approach.at(-1).forecast?.returnPath
+    requireThat(approach.every(r=>!r.result)&&track?.source==='window'&&track.path.length>500&&
+      track.at===approach[3].state.home.window.plan.at,'Rebuild pilot for return ground tracks')
+    return model.slice(0,12)+' native and Wasm agree through the hold, events and restore. Wasm upper cutoff and return track passed.'
   }finally{core.close()}
 })
 let movingEar

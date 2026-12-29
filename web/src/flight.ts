@@ -191,7 +191,7 @@ async function start(){
     if(pilot.state.steering.stick?.some(x=>x!==0))await pilot.act('slew',0)
   }
   const departure=preparation(()=>pilot.state,act,()=>canvas.focus(),()=>setCamera('walk'))
-  const homeward=returnConsole(pilot,queue,log,review,audio.toggle,async():Promise<void>=>desk.fromRecovery())
+  const homeward=returnConsole(pilot,queue,log,review,audio.toggle,async():Promise<void>=>desk.fromRecovery(),previewReturn)
   const systems=cabinSystems(pilot,act)
   const guide=orbitalGuide(pilot,act,mode=>setCamera(mode,{yaw:0,tilt:0,zoom:1}),systems.show,audio.toggle)
   const radio=orbitalRadio(pilot,act,notice,async()=>{
@@ -205,7 +205,14 @@ async function start(){
   const foot=walking(world.cameras,pilot,act,()=>!replay.active&&!replay.pending,()=>keyProfile().tap)
   const desk=missionControl(world,pilot,act,foot.stop,menu,notice,radio,homeward,refresh)
   const readMap=()=>{void queue(()=>pilot.run('read'))}
-  const globe=orbitalMap(world.cameras,pilot,readMap,message=>notice(message,'event'))
+  const globe=orbitalMap(world.cameras,pilot,readMap,message=>notice(message,'event'),()=>homeward.show())
+  function previewReturn(){
+    change.clear()
+    if(world.cameras.mode!=='map')setCamera('map')
+    else refresh()
+    globe.returnView()
+    canvas.focus({preventScroll:true})
+  }
   const change=orbitBurn(pilot,canvas,{act,read:readMap,refresh,
     enter:()=>setCamera('map'),leave:()=>setCamera(globe.back())})
   const walkOption=$<HTMLOptionElement>('#camera option[value="walk"]')
@@ -781,7 +788,7 @@ async function start(){
       explain('On the crew arm use O to open the covers, F to enter and B to secure your belt. O closes the covers. X shows the seat or exterior, Q selects a crew member and Z cycles the two windows. The cabin layout and mechanisms are illustrative.')
       explain('After orbit verification press G. Choose Window with the arrows and Enter. Power the experiment with E and hold the right window steady above sunlit ground. Z shows the spacecraft from outside. In Hold, R changes the trim axis and Q or W moves the target by five degrees. Drift leaves the module free to turn.')
       explain('During atmospheric entry use Q or E to move the bank 15° left or right. R requests level. The white diamond is your request and the amber arrow shows actual bank. A larger bank turns more of the lift sideways. Bank changes slow the clock to 1×. Use 2 to speed up. The jets need time to turn the capsule.')
-      explain('After orbit verification, open Return and recovery with N. Select a landing window, check the prediction and confirm to send the ship. Switch to the recovery team after splashdown. B enters the Recovery chair. A brings the search plot closer. Cycle orders with Q and apply with Enter. B restores the panel for heading and speed. Use ↑ ↓ to select, ← → to adjust and Enter to apply. F6 opens the flight log.')
+      explain('After orbit verification, open Return and recovery with N. Select a window and press 4 to preview its ground track. Landing frames the target. W and S step through the prediction. N returns to the controls. Confirm twice to send the ship. Switch to the recovery team after splashdown. B enters the Recovery chair. A brings the search plot closer. Cycle orders with Q and apply with Enter. B restores the panel for heading and speed. Use ↑ ↓ to select, ← → to adjust and Enter to apply. F6 opens the flight log.')
       explain('At the pad, A opens the optional suit exercise. Q picks the next seat. Enter starts the next step. D delegates or returns control. O adds a loose ring before testing. H vents a running test or asks the van or guide to stop or continue. C cycles the fitting cameras, then the van exterior, front passenger seat, crew seats, follow view and port and starboard cameras. Use Skip to pad at any point.')
       explain('After upper stage separation, T opens the radio. Select the next uplink with the arrow keys and request a report with Enter. B opens the Communications chair. In the room use Q to cycle uplinks and B to return to the full panel. K switches between ground and crew. Record a reply with Enter. If contact drops, the original sample waits for the next pass. Estimates use a clear horizon and omit future thrust. These are training procedures.')
       explain('Before boarding, use Camera → Engineer or E for the ground survey. Walk with W A S D, turn by dragging or with the arrows. Home faces the nearest target. F logs a range or advances to the next point. Choose any point for fast travel. C returns to the crew. These measurements are estimates from the 3D models.')

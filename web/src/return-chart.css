@@ -1,0 +1,67 @@
+#hud #orbit.charting :is(#mapNav,#acceptance,#mapNumbers,#passes){display:none}
+#returnChart{--slate:linear-gradient(110deg,#051220f5,#061324cf);--ok:#9af5d9}
+#chartReadout,#chartBar{position:absolute;background:var(--slate);border:1px solid var(--rule);border-radius:6px}
+#chartReadout{top:45%;right:var(--x);transform:translateY(-50%);width:258px;padding:19px 17px;
+ border-left:2px solid var(--ok);font:13px/1.5 var(--mono)}
+#chartSource{color:var(--ice);text-transform:uppercase;font-size:11px;letter-spacing:.045em}
+#chartResult{display:block;color:var(--ok);font:600 22px/1.25 system-ui,sans-serif;
+ letter-spacing:-.03em;margin:10px 0 6px}
+#chartReadout.caution{border-left-color:#ff997e}
+#chartReadout.caution #chartResult{color:#ffac94}
+#chartCoords{white-space:pre}
+#chartZone{margin-top:9px;color:var(--ice)}
+#chartActual{color:#ffe483;border-top:1px solid var(--rule);padding-top:8px;margin-top:8px}
+#chartBar{left:var(--x);right:var(--x);bottom:calc(var(--y) + 59px);padding:6px;
+ display:flex;gap:clamp(12px,3vw,54px);align-items:center;justify-content:space-between}
+#chartFrame,#chartTools,#chartScrub{display:flex;gap:5px;align-items:center}
+#hud #chartBar button,#hud #chartBar select{padding:0 11px;white-space:nowrap}
+#hud #chartBar button[aria-pressed=true]{background:#174448;border-color:#92f0dd;color:#afffea}
+#hud #chartBar #chartDesk{color:var(--ok)}
+#chartScrub{flex:1;min-width:0;gap:12px}
+#chartPoint{flex:1;min-width:44px;height:44px;pointer-events:auto;cursor:pointer;
+ touch-action:pan-y;accent-color:var(--ok);margin:0}
+#chartReading{font:13px/1.45 var(--mono);white-space:pre-line;min-width:72px;text-align:right}
+#hud.orbiting:has(#orbit.charting) ~ #notice{bottom:calc(var(--y) + 123px)}
+@media(max-width:960px){
+ #hud #chartBar button,#hud #chartBar select{padding:0 8px}
+ #chartReadout{width:227px;padding:13px 12px;font-size:12px}
+ #chartSource{font-size:10px}
+ #chartResult{font-size:20px}
+}
+@media(max-width:760px),(max-height:570px){
+ #chartBar{display:grid;grid-template-columns:auto auto;gap:2px 4px;padding:4px;bottom:calc(var(--y) + 49px)}
+ #chartTools{justify-self:end}
+ #chartScrub{grid-column:1/-1;grid-row:1;gap:6px}
+ #hud #chartBar button,#hud #chartBar select{font-size:12px;padding:0 5px;min-width:44px}
+ #chartReading{font-size:12px;min-width:61px}
+ #hud.orbiting:has(#orbit.charting) ~ #notice{bottom:calc(var(--y) + 153px)}
+}
+@media(max-width:760px) and (min-height:501px){
+ #chartReadout{left:var(--x);transform:none;top:calc(var(--y) + 68px);width:auto;
+  padding:8px 9px;display:grid;grid-template-columns:auto auto;align-items:center;
+  gap:2px 6px;justify-content:space-between}
+ #chartSource,#chartActual{grid-column:1/-1}
+ #chartResult{font-size:16px;margin:0}
+ #chartZone{margin:0;grid-column:1/-1}
+ #chartActual{margin:0;padding-top:2px}
+ #chartCoords{font-size:11px}
+}
+@media(max-width:430px) and (orientation:portrait){
+ #hud:has(#showRadio:not([hidden])) #chartReadout{top:calc(var(--y) + 99px)}
+}
+@media(max-height:500px){
+ #chartReadout,#chartBar{width:268px;right:var(--x);left:auto}
+ #chartReadout{top:calc(var(--y) + 62px);transform:none;padding:5px 7px;line-height:1.25;
+  display:grid;grid-template-columns:auto auto;align-items:center;gap:1px 4px}
+ #chartSource,#chartZone,#chartActual{grid-column:1/-1;margin:0;padding:0}
+ #chartResult{font-size:15px;margin:2px 0}
+ #chartCoords{font-size:11px;text-align:right}
+ #chartBar{gap:2px 3px;padding:3px;bottom:calc(var(--y) + 48px)}
+ #chartScrub{gap:4px}
+ #hud #chartBar button,#hud #chartBar select{padding:0 4px}
+ #chartFrame,#chartTools{gap:3px}
+ #hud.orbiting:has(#orbit.charting) ~ #notice{bottom:calc(var(--y) + 54px);left:var(--x);transform:none;
+  width:fit-content;max-width:calc(100% - 302px)}
+ #hud.orbiting:has(#orbit.charting):not(.reviewing):has(#procedure[hidden]) > #caption{
+  left:var(--x);transform:none;max-width:26vw}
+}

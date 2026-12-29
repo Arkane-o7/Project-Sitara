@@ -48,8 +48,8 @@ def verify():
     for invalid in (-1, 0, 65536):
         reject(lambda:address(invalid, False), 'port')
     hall={'hall.json','hall.glb','hall-low.glb'}
-    earth={'night.bin','peninsula.jpg','peninsula-night.bin','night-world.bin','night-world-low.bin'}
-    assert len(FILES)==45 and hall|earth|{'cut.bin','cut-low.bin'}<=FILES and len(MOVING)==13
+    earth={'shore.bin','night.bin','peninsula.jpg','peninsula-night.bin','night-world.bin','night-world-low.bin'}
+    assert len(FILES)==46 and hall|earth|{'cut.bin','cut-low.bin'}<=FILES and len(MOVING)==13
     with TemporaryDirectory() as folder:
         root=Path(folder)
         site=root/'site'
@@ -72,6 +72,9 @@ def verify():
         (site/'shar-low.bin').write_bytes(b'SDEM')
         reject(lambda:check_site(site),'terrain')
         fixture(site)
+        (site/'shore.bin').unlink()
+        reject(lambda:check_data(site),'shore.bin')
+        (site/'shore.bin').write_bytes(b'shore.bin')
         (site/'pilot.wasm').unlink()
         reject(lambda:check_data(site),'pilot.wasm')
         (site/'pilot.wasm').write_bytes(b'pilot.wasm')
@@ -123,7 +126,7 @@ def verify():
         reject(verify,'incomplete')
         manifest.unlink()
         reject(verify,'build-info.json')
-    print('45 input names, peninsula day and night, mission room, terrain and canopy, mid-build change, missing, modified and incomplete extraction checks passed.')
+    print(f'{len(FILES)} input names, return coast, peninsula day and night, mission room, terrain and canopy, mid-build change, missing, modified and incomplete extraction checks passed.')
 
 
 if __name__=='__main__':

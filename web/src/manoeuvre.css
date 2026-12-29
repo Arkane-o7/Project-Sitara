@@ -65,7 +65,7 @@
 }
 @media(max-width:760px),(max-height:570px){
  #hud #orbit.canPlan #testStage,#hud #orbit.canPlan #revolution{display:none}
- #hud #orbit.canPlan:not(.plotting) #acceptance{display:flex;top:calc(var(--y) + 45px)}
+ #hud #orbit.canPlan:not(.plotting,.charting) #acceptance{display:flex;top:calc(var(--y) + 45px)}
  #hud #orbit.canPlan #mapPlan{font-size:12px;padding:0 4px}
  #hud #orbit.canPlan:not(.plotting) :is(#mapNumbers,#passes){top:calc(var(--y) + 99px)}
 }

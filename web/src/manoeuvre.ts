@@ -233,5 +233,5 @@ export function orbitBurn(pilot:Pilot,canvas:HTMLCanvasElement,actions:Actions){
     }
     return !cut.hidden
   }
-  return {sync,key}
+  return {sync,key,clear}
 }

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Inspect a return before committing fuel](documentation/return-map.md). Follow the burn to the landing area, compare passes and see where the capsule touched down relative to the forecast. The map and the pilot use the same shoreline.
+
 - [Fly the final seconds of upper-stage thrust](documentation/upper-cutoff.md). Chase and map now share a cutoff control. Manual cutoff slows near zero speed error. Rewind a miss and try again. The new exercise preserves the earlier phase keys, automatic burn and instructor faults.
 
 - [Web-26b Return](documentation/web-26-return.md) opens with the flight and landing guide. Keep the full crew manual and advanced camera instructions beside it. During restore, the game exposes the HUD when keyboard controls become available.

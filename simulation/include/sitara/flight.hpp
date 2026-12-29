@@ -93,7 +93,8 @@ struct Manoeuvre {
 struct ReturnPlan {
     Arrival arrival;
     Tick at{-1};
-    double burn{},mainKg{},dv{},flight{},gamma{},lat{},lon{},speed{};
+    double burn{},mainKg{},dv{},flight{},gamma{},lat{},lon{},speed{},split{};
+    ReturnTrack track;
     bool valid{};
 };
 struct ReturnWindow {
