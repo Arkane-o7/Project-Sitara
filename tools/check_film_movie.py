@@ -33,13 +33,14 @@ def decode_audio(file, mix, samples):
         c = signal.correlate(b, a, method="fft", mode="full")
         peaks.append(int(np.argmax(c)) - (len(a)-1))
         similarity.append(float(np.max(c)/math.sqrt(np.square(a).sum()*np.square(b).sum())))
+    assert similarity, "Expected a non-silent reference mix for this rehearsal"
     print("lag per second, samples", peaks, "correlation min", min(similarity), flush=True)
     assert max(abs(i) for i in peaks) <= 2
     assert all(math.isfinite(s) and .8 < s <= 1.000001 for s in similarity)
     return peaks, similarity
 
 
-def check(folder, tier):
+def check(folder, tier, splashdown=False):
     file = folder / (tier+".webm")
     info = probe(file, "-show_streams", "-show_format")
     streams = {s["codec_type"]: s for s in info["streams"]}
@@ -52,14 +53,34 @@ def check(folder, tier):
     with ZipFile(folder / (tier+"-mix.zip")) as z:
         assert z.testzip() is None
         sound = json.loads(z.read("manifest.json"))
-        peaks, similarity = decode_audio(file, z.read("mix.wav"), sound["samples"])
+        mix = z.read("mix.wav")
+        peaks, similarity = decode_audio(file, mix, sound["samples"])
+        if splashdown:
+            assert sound["listener"] == "camera"
+            assert sound["samples"] == 336000
+            assert z.read("ambience.wav") == mix
+            for track in ("engines", "vent", "structure", "breathing"):
+                assert not any(z.read(track+".wav")[44:]), track
+            hit, = [e for e in sound["events"] if e["kind"] == "splashdown"]
+            assert hit["sample"] == 48000
+            pcm = np.frombuffer(mix[44:], dtype="<i2").astype(np.float64)
+            # 100 ms stereo blocks. The wide chase camera hears the spray
+            # after contact. A continuous wind bed alone must fail.
+            rms = np.sqrt(np.square(pcm.reshape(-1, 9600)).mean(axis=1))
+            loudest = int(np.argmax(rms))
+            bed = float(np.median(rms[:10]))
+            assert 12 <= loudest <= 18 and 0 < bed < rms[loudest]/2
+            assert np.median(rms[-8:]) < rms[loudest]/2
+            print("splash peak block", loudest, "relative to contact (ms)", (loudest-10)*100)
     with ZipFile(folder / (tier+"-frames.zip")) as z:
         assert z.testzip() is None
         m = json.loads(z.read("manifest.json"))
         for k in ("source", "events", "speeds", "frame", "start", "end", "cuts"):
             assert m[k] == sound[k], k
         assert len(m["events"]) == len(set(e["index"] for e in m["events"]))
-        assert sum(e["kind"] == "ignition" for e in m["events"]) == 1
+        event, tick = ("splashdown", 5106282) if splashdown else ("ignition", 1200)
+        assert sum(e["kind"] == event for e in m["events"]) == 1
+        assert m["start"] <= tick <= m["end"]
         n, d = m["frame"]["fps"]
         count = len(frames)
         assert count == m["count"] == len(m["frames"])
@@ -70,7 +91,7 @@ def check(folder, tier):
         assert indices and all(frames[i]["key_frame"] for i in indices)
         print("cuts at output frames", indices, "of", count, flush=True)
         pictures = {i+j for i in indices for j in (-1, 0, 1)} | {0, count-1}
-        pictures |= {i for i, f in enumerate(m["frames"]) if abs(f["tick"]-1200)<.6}
+        pictures |= {i for i, f in enumerate(m["frames"]) if abs(f["tick"]-tick)<.6}
         process = subprocess.Popen(["ffmpeg", "-nostdin", "-v", "error", "-threads", "1", "-i", str(file),
                                     "-map", "0:v:0", "-fps_mode", "passthrough", "-pix_fmt", "rgb24",
                                     "-f", "rawvideo", "pipe:1"], stdout=subprocess.PIPE)
@@ -107,6 +128,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("directory", type=Path)
     parser.add_argument("tiers", nargs="*", default=["gl", "gpu"])
+    parser.add_argument("--splashdown", action="store_true", help="check the night recovery camera cut")
     args = parser.parse_args()
     for backend in args.tiers:
-        check(args.directory, backend)
+        check(args.directory, backend, args.splashdown)

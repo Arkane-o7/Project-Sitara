@@ -5,6 +5,7 @@ import {openBrowser} from './browser.mjs'
 const base=process.env.BASE??'http://127.0.0.1:4185'
 const out=process.env.ART??'../artifacts/film-movie'
 await mkdir(out,{recursive:true})
+const splash=process.argv.includes('--splashdown')
 const browser=await openBrowser()
 try{
  for(const tier of ['gl','gpu']){
@@ -29,17 +30,24 @@ try{
   await page.goto(base+'/flight.html?film=launch&mute&'+(tier==='gl'?'backend=gl&quality=low':'quality=high'))
   await el('Play').waitFor({timeout:22000})
   await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).presented==='1200')
-  await click('Shots')
-  await click('LaunchEdit')
+  if(splash){
+    await click('Scenes')
+    await page.locator('[data-scene="splash"]').click()
+    await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).presented==='5106282',
+      undefined,{timeout:65000})
+  }else{
+    await click('Shots')
+    await click('LaunchEdit')
+  }
   await click('Sound')
-  await choose('Listener','range')
+  await choose('Listener',splash?'camera':'range')
   await click('SoundClose')
   await choose('Rate','10')
   const before=await read()
   await click('Export')
   await choose('Format','movie')
-  await field('In',1198)
-  await field('Out',process.env.FULL?'1530':'1314')
+  await field('In',splash?5106262:1198)
+  await field('Out',splash?'5106402':process.env.FULL?'1530':'1314')
   await choose('Resolution','960x540')
   await choose('Fps',process.env.FPS??'24/1')
   const start=performance.now()

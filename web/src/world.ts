@@ -1,3 +1,4 @@
+import {breeze,seaAmbience} from './acoustics'
 import {deckLight} from './deck-light'
 import {contactLight} from './contact-light'
 import {armLight} from './arm-light'
@@ -419,8 +420,13 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     eye.copy(camera.position).sub(ground)
     axis.set(1,0,0).applyQuaternion(camera.quaternion)
     const cabin=crewRadio||['seat','left','right'].includes(cameras.mode)
-    return model.effects.listen(f,[eye.x,-eye.z,eye.y],[axis.x,-axis.z,axis.y],
+    const params=model.effects.listen(f,[eye.x,-eye.z,eye.y],[axis.x,-axis.z,axis.y],
       cabin?(f.access.sealed?2:1):0,rate)
+    if(!cabin&&f.sea.water&&camera.position.lengthSq()<1e8){
+      const height=f.sea.water.clearance+camera.position.dot(new Frame(f).up)
+      params[breeze]=Math.max(params[breeze],seaAmbience(f,height,camera.position.length()))
+    }
+    return params
   }
   function microphone(f:Snapshot,rate:number,source:'camera'|'range'|'cabin',offline=false){
     if(!model)return

@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Web-14c Horizon
+
+Fixed the silent exterior splash on the live and Director cameras and isolated the cached audio revision. Reproduced on Web-14b before the change. WebAssembly output from a concurrent room sound build no longer matched three prepared sound files. Built fresh Release targets mixer, effects, section, pilot, mixer_test and acoustics in this worktree. CTest mixer and acoustics, sea-sound.mjs, TypeScript, film-mix, tools/check_film_mix.py, tools/check_kit.py and tools/web_inputs.py passed. Packaged with `python3 tools/package_web.py Sitara-Web-14c-Horizon`. Compared the extraction before serving it from the main checkout on 4353. Both settings passed package, site-light, film-scenes, mission-shots with PACE=1, film-movie, film-movie --splashdown and the matching independent tools/check_film_movie.py checks. Playback and audio remained muted during tests. See .local/mission-light/artifacts/release-* and [review and performance](documentation/mission-light.md#web-14c-horizon).
+
+Built the independent native pilot in build/mission-native. Compared it with the extraction's site/pilot.mjs using `python3 tests/abort.py --pilot build/mission-native/pilot --compare "$W" --output artifacts/14c-abort` and `python3 tests/mission.py --native build/mission-native/pilot --wasm "$W" --output artifacts/14c-flight` in the feature checkout. All events, controls and end states matched. The 84 s reel and two separate Director movies are in artifacts/review in the main checkout. Native rendering, calibrated audio and modest hardware remain open.
+
 ## 2026-12-29 · M4 and M6 · Full Director with Horizon
 
 Integrated ed8ec6a. Ran tools/package_web.py Sitara-Web-14b-Horizon, compared the extraction byte-for-byte and served it on port 4352. Both tiers passed package, mission-shots, film-scenes, film-controls, film-movie and tools/check_film_movie.py. See .local/mission-light/artifacts/final-*.log. The 13 rehearsal scenes include entry and handover. The 140-frame ignition movies decode with ≤2 samples of lag. The 84.25 s silent Web-14 game capture in artifacts/review/Sitara-Horizon.mp4 uses arm-motion, flight-motion --full and rescue --movie, with cuts between separate rehearsal starts. A new seven-second night export reproduced silence in all six stems in .local/mission-light/artifacts/night-movie. Fix and test that camera next.

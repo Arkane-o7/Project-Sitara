@@ -22,6 +22,28 @@ export function ventHistory(buf:Float64Array,i:number,y:Snapshot['yard']){
 // render share a single parameter packet, independent of the browser clock.
 export const fields=28, buses=10
 export const defaults=[.74,1,1,.84,1,.82,.88,0,0,0]
+
+// Feed the existing stereo ambience generator (SI_S_BREEZE) at an
+// exterior return microphone. The envelopes are illustrative. Every
+// parameter is evaluated at the requested tick, including after a seek.
+export const breeze=9
+export function seaAmbience(f:Pick<Snapshot,'sea'|'terrain'|'wind'|'recovery'|'sound'>,
+    height:number,distance:number){
+  const {water,strike,swell}=f.sea
+  if(!water||f.terrain?.surface!=='ocean'||height>=300||!f.sound||f.sound<=0)return 0
+  const z=Math.max(0,(height-50)/250)
+  const near=1-z*z*(3-2*z)
+  const wind=.8*Math.min(1.35,Math.hypot(...f.wind)/5)
+  const waves=.5*swell*(1+.2*Math.max(-1,Math.min(1,water.level)))
+  const well=f.recovery?.well
+  const shelter=well?.start ? .22+.4*Math.min(1,well.depth/1.65) : 1
+  const wash=(wind+waves)*shelter
+  const t=water.elapsed-distance/f.sound
+  if(!strike||!Number.isFinite(t)||t<=0||t>=12)return near*wash
+  const speed=Math.min(1.45,Math.max(0,strike.normal)/8.5)
+  const spray=11*Math.exp(-5*t)+4*Math.exp(-1.12*t)
+  return near*(wash+Math.min(1,t/.04)*speed*spray/(1+distance/50))
+}
 export function listener(lib:EarLibrary){
   const p=lib._si_ear_buffer(),i=p>>3
   const q=lib._si_ear_pose(),j=q>>3

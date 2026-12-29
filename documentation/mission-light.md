@@ -67,3 +67,36 @@ Use the main checkout's `artifacts/package/Sitara-Web-14-Horizon/serve_web.py --
 In .local/mission-light/artifacts compare before-optical with beam-optical, beam-ground-wake against the earlier g-final poses, live-mission-shots against swell-mission-shots and the extracted zip-mission-shots. The new chooser test first timed out on an unmodified build. A tap already releases the camera, so the touch test checks that handoff directly. Run from web with BASE set to the server origin, individual ART folders and `node --experimental-strip-types test/<name>.mjs`. Use PACE=1 for mission-shots, TIMING=1 for arm-light and INDEX pointing to build-info.json for package. Repeat the current source with the immutable package before reporting a regression.
 
 The separate Mac Development package mission-4c7c3b5 ran the offscreen muted launch. tests/launch.py found 20 valid effect submissions. tools/desktop.py correctly rejected the archive mismatch (0ca29f9b versus 50c081ec). The native build has no parity claim here. Its normal 8 GB capture reserve would have put the measured project at 105.48 GB. Keep native parity open and the older build intact. Native C++ tests and native/WASM parity cover the flight model only. Windows, a physical low-end GPU, real phones, measured surface reflectances, sustained frame times and feature-film fidelity remain unverified.
+
+## Web-14c Horizon
+
+[Board at dawn](http://127.0.0.1:4353/flight.html?arm=1), [open the night return](http://127.0.0.1:4353/flight.html?shot=night) or [direct the full rehearsal](http://127.0.0.1:4353/flight.html?film=launch). In the editor use **Scenes** to reach the 13 recorded events. The same recording includes the orbital window, radio blackout and handover. In play the seven bookmarks open separate starts. The day exercise has a different schedule from the long rehearsal.
+
+The exterior camera near the sea previously sampled the wind near the distant launch site. Night export contained 336000 silent stereo samples. The virtual microphone now follows local wind, waves, height and drainage. A short attack and two decay envelopes use the pilot's contact speed and elapsed time. Sound delay uses camera distance to the capsule and the local speed of sound. Only this exterior camera feeds the new contribution to the existing stereo ambience generator. It fades to zero above 300 m. The range and crew positions retain their own propagation and isolation. A sound revision separates resumable exports. These are synthesized cues. The sound pressure, spectral balance, implied shelter and the distance approximation have no calibration against a recovery recording.
+
+### Verification on the extraction
+
+Use the [README](../README.md#play-the-browser-build) command. The ZIP has 39525783 bytes with SHA-256 `c23d55df3a4890a523f16ff855e5564e029c9b011594e915e8ffe652df16a901`. All evidence paths below are local to .local/mission-light/artifacts except the review files in the main checkout.
+
+- The WebAssembly emitter detected changes to three linked audio outputs during concurrent development. Rebuilt mixer, effects, pilot and section from this worktree using the Release configuration and verified all 41 prepared inputs, including the original matching audio. Both mixer and acoustics passed CTest. An independent native pilot in build/mission-native and the copy of pilot.mjs in the extracted ZIP agreed exactly across the 381-event rehearsal and 119-event abort, including four abort restorations. See 14c-flight.log and 14c-abort.log. The long rehearsal's final forecast missed contact by 942.3 m and 1.449 s. Agreement tests reproducibility, not mission accuracy.
+- On High and Low the packaged boarding route, all 13 Director scenes and 29 site views passed. At tick 1360 disabling tree fades removed 2172 and 788 strong edges respectively, and restoring both layers reproduced the original pixels. At tick 1189 turning wetness on changed 108354 and 160557 pavement pixels. See release-site-light and release-film-scenes.
+- With BASE set to the extracted site and an independent ART directory, run `node --experimental-strip-types web/test/film-movie.mjs --splashdown`, then `python3 tools/check_film_movie.py "$ART" --splashdown`. Omit both flags to check ignition. The test plays the movie muted and compares its decoded tracks to the original PCM, recorded frame timing and exported PNGs. The ambience WAV matched the mix for the sea camera. Engines, vent, breathing and structure stayed silent. The loudest 100 ms block began 500 ms after recorded contact with this wide lens. Range, moving cuts, cabin, slow and fast playback also passed tools/check_film_mix.py in soundfix-film-mix.
+- The local review in artifacts/review/Sitara-Horizon.mp4 is an 84.25 s silent edit of real 1280 × 720 Web-14 captures at 20 fps, combining separate starts. Sitara-Horizon.jpg shows six game views. Sitara-Ignition.webm and Sitara-Splashdown.webm are the actual High exports from Web-14c with audio, 960 × 540 at 24 fps. No review media is required to play.
+
+| Export, both renderers | Frames | Cut frame | Stereo samples | Maximum absolute lag | Lowest correlation | Worst frame mean RGB error, codes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Ignition | 140 | 123 | 280000 | 2 samples | 0.9938 | 3.39 |
+| Night splashdown | 168 | 144 | 336000 | 1 sample | 0.9954 | 2.39 |
+
+Both timestamps and keyframes were checked against the manifest. Maximum absolute frame timestamp error was below 0.034 ms. See release-ignite.log and release-night-check.log.
+
+### Web-14c playback
+
+The title became usable in 298 ms on automatic High and 441 ms on Low. The same 1280 × 720 fixed-state procedure as above measured 16.7 ms median, 16.7–16.8 ms p95 and 16.8 ms p99 across the eight sampled camera and renderer pairs. See release-mission-shots/{gpu,gl}.json. The 218–349 ms to the phase picker is separate from preparing each start below. Shader compilation and loading can interrupt motion, particularly the first use of an escape effect. These timings describe settled views only.
+
+| Shot | High preparation (ms) | Low preparation (ms) | High renderer MB | Low renderer MB |
+| --- | ---: | ---: | ---: | ---: |
+| Orbit | 592 | 526 | 191.2 | 144.7 |
+| Entry | 5396 | 5363 | 179.2 | 144.0 |
+| Splashdown | 1257 | 932 | 200.0 | 146.1 |
+| Recovery | 6911 | 6957 | 209.9 | 148.4 |

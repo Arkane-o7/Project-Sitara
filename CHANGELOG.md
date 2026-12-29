@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Web-14c Horizon](documentation/mission-light.md#web-14c-horizon) carries the sea wind, delayed splash and sheltered well through play, Director and the movie mix. A new check compares the decoded impact with the recorded contact and the six WAV tracks.
+
 - Combine the full rehearsal Director and flight import with the seven Horizon bookmarks on Web-14b.
 
 - [Web-14 Horizon](documentation/mission-light.md#web-14-horizon) adds seven cinematic phase links, the pad lamp shafts, wet exhaust reflections and continuous water coverage at parachute altitude. Retains Web-13's movie export and the playable approach through the hatch.
