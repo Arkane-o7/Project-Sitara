@@ -168,8 +168,10 @@ def build(out):
     for detail in (False,True):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         bpy.context.scene.unit_settings.system="METRIC"
-        parts=[craft(detail),*rescue_team(detail),*ship_parts(detail),*pressure_suits(detail),
-               landing(detail),*receivers(detail),*fitting(detail),*shuttle(detail)]
+        suits=pressure_suits(detail)
+        knees={part.id:part for part in suits if part.id.startswith('REC.Knee')}
+        parts=[craft(detail),*rescue_team(detail),*ship_parts(detail),*suits,
+               landing(detail),*receivers(detail),*fitting(detail,knees),*shuttle(detail)]
         export(out,"recovery.glb" if detail else "recovery-low.glb",parts,info,detail)
     (out/"recovery.json").write_text(json.dumps(info,indent=2)+"\n")
 

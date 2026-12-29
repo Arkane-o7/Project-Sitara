@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fit the rehearsal suits with independent leg joints, raised heel plates, webbing and a pressure line clear of the moving arms. Correct disappearing gloves in the room [Review](documentation/m3-prep.md#individual-legs-and-fitted-webbing).
+
 - Connected Unreal to the same suit checks and shuttle trip as Web-11b. Added keyboard controls, instrument and pose tests, two-tier lighting comparisons and a warm preparation rerun forecast. [Review](documentation/m3-prep.md#unreal-preparation-route).
 
 - Verified Web-11b with the full preparation route, control and recovery, cloud crossings and coastal lighting together on both graphics backends. [Review](documentation/browser-week.md#web-11b-integrated-rehearsal).

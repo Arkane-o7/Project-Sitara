@@ -50,17 +50,19 @@ class Deck:
             return (back*rotate(a['q'])).apply(self.passenger[part])+rel
 
         who=s['recovery']['egress']['crew'][n-1]
-        torso,leg,boot,*joints=map(frame,rig[n])
+        suit={p:frame(p) for p in rig[n]}
+        torso=suit['REC.Suit'+str(n)]
         pan,spine=map(frame,self.cart(n))
         assert abs(pan[:,2].min()-1.596)<.003,(t,n,pan[:,2].min())
-        body=np.concatenate([torso,leg,boot,*joints])
+        body=np.concatenate(list(suit.values()))
         users=np.concatenate([body,pan,spine])
         guide=users[(np.abs(users[:,0])>.272)&(users[:,1]>2.23)&(users[:,1]<2.948)]
         if len(guide):
             self.gaps.append((self.team.query(guide,distance_upper_bound=.18)[0].min(),t))
         if who['activity']=='aboard':
             self.contacts.append((torso[:,2].min()-1.920,t))
-            self.heels.append((boot[:,2].min()-1.596,t))
+            for side in 'LR':
+                self.heels.append((suit['REC.Boot'+side+str(n)][:,2].min()-1.596,t))
         # The empty and loaded seats traverse the same track. Check the
         # outboard transfer against the earlier centre occupant and the
         # inverse order against the passenger still inside the module.

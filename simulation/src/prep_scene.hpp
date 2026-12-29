@@ -29,6 +29,22 @@ void crewPart(Emit emit,unsigned i,const char* prefix,Vec3 position,Quaternion q
     emit(name.c_str(),position,q);
 }
 
+// The leg roots sit on opposite sides of the pelvis. Opposite rotations
+// about local Z allow open knees and close boots without scaling the suit.
+template<class Part>
+void pairedLegs(Part part,Vec3 hip,Quaternion thigh,Quaternion shin,
+                double outward=0.,double inward=0.) {
+    for (int side:{-1,1}) {
+        const auto socket=hip+thigh.apply({side*.093,0,0});
+        const auto upper=thigh*Quaternion::about(Z,side*outward*rad);
+        const auto lower=shin*Quaternion::about(Z,-side*inward*rad);
+        const auto knee=socket+upper.apply({0,-.412,0});
+        part(side==1?"ThighL":"ThighR",socket,upper);
+        part(side==1?"KneeL":"KneeR",knee,(upper+lower).unit());
+        part(side==1?"BootL":"BootR",knee,lower);
+    }
+}
+
 template<class Emit>
 void suitRoom(const Preparation& room, Tick tick, Emit emit) {
     using Step=SuitCheck::Step;
@@ -45,20 +61,16 @@ void suitRoom(const Preparation& room, Tick tick, Emit emit) {
         const auto life=seconds(tick-room.began)+i*1.92;
         const auto dressing=suit.step==Step::Donning;
         const auto liner=suit.step==Step::Change || (dressing && localTime<10.);
-        const Vec3 bay{x,0.,0.},hip{x,-.118,.486};
+        const Vec3 bay{x,0.,0.},hip{x,-.118,.524};
         part("Rig",bay);
         part("Dial",{x-.565,.644,1.01},yaw(-130.+260.*suit.pressure/40000.));
         if(dressing) {
             const auto drop=easeSuit((localTime-3.)/2.8)-easeSuit((localTime-14.)/2.8);
             if(drop>.001) part("Blind",bay+Z*(.265+2.316*(1.-drop)));
         }
-        // G135 lateral and G137 foot-end posture estimates. A single
-        // hip origin closes two rigid joint chains on the real sockets.
-        const auto back=pitch(29.),thigh=pitch(-68.5),lower=pitch(40.);
-        const auto knee=hip+thigh.apply({0,-.412,0});
-        part("Thigh",hip,thigh);
-        part("Knee",knee,(thigh+lower).unit());
-        part("Boot",knee,lower);
+        // G135 lateral and G144–145 oblique and foot-end analogues.
+        const auto back=pitch(29.);
+        pairedLegs(part,hip,pitch(-75.),pitch(34.),10.5,11.2);
         const auto joint=[&](const char* key,Vec3 at,Quaternion q){
             part(key,hip+back.apply(at),back*q);
         };
@@ -80,19 +92,18 @@ void suitRoom(const Preparation& room, Tick tick, Emit emit) {
             const auto fit=fastening?easeSuit((localTime-delay)/.7)-easeSuit((localTime-delay-.78)/.82):0.;
             const auto lift=easeSuit(double(suit.arms)/SuitCheck::reach);
             const auto shoulder=Vec3{side*.201,.409,.034};
-            const auto upper=pitch(-18.*lift);
+            // The sleeve swings outside the raised knee, then comes back
+            // in beside the visor. Retrace the same path on early relief.
+            const auto flare=12.-6.*lift+39.*lift*(1.-lift);
+            const auto upper=pitch(-12.-30.*lift)*Quaternion::about(Z,side*flare*rad);
             const auto elbow=shoulder+upper.apply({side*.020,-.259,.017});
             joint(side==1?"UpperL":"UpperR",shoulder,upper);
             const auto breathe=scalar::sin(1.31*life+.2*side)*.54;
-            const auto turn=Quaternion::about(Z,-side*rad*(2.+fit*14.));
-            // The gloves overlap in a different order for each couch.
-            // Clear the bent thighs before reaching forward, retracing
-            // this arc even if the operator stops the test mid-reach.
+            const auto turn=Quaternion::about(Z,-side*rad*(2.+fit*9.));
             const bool high=side==(i==0?-1:1);
-            const auto rest=high?-1.:(i==2?-15.5:-10.5);
-            const auto wrist=rest*(1.-lift)+(high?9.:3.)*lift-48.*lift*(1.-lift);
+            const auto wrist=(high?-13.:-19.)+8.*lift;
             joint(side==1?"ForeL":"ForeR",elbow,
-                  pitch(breathe-17.*fit+wrist)*yaw(side*(45.*lift-1.-15.*fit))*turn);
+                  pitch(breathe-5.*fit+wrist)*yaw(side*(18.+25.*lift-6.*fit))*turn);
         }
     }
 }
@@ -126,13 +137,10 @@ void crewTransport(const Preparation& prep,Tick tick,Emit emit) {
     const auto shin=forward*Quaternion::about(X,83.*rad);
     for(unsigned i=0;i<prep.suits.size();++i) {
         const auto hip=seats[i];
-        const auto knee=hip+thigh.apply({0,-.412,0});
         const auto part=[&](const char* key,Vec3 p,Quaternion q) {
             crewPart(emit,i,key,point(p),chassis*q);
         };
-        part("Thigh",hip,thigh);
-        part("Knee",knee,(thigh+shin).unit());
-        part("Boot",knee,shin);
+        pairedLegs(part,hip,thigh,shin);
         part("Suit",hip,back);
         const auto watch=seconds(tick-prep.began)*.43+i*1.6;
         const auto glance=rad*(5.*scalar::sin(watch)-8.*easeSuit(opening));

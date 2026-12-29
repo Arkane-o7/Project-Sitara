@@ -80,13 +80,19 @@ def check(exe):
         assert seat()['step']=='closing'
         advance(100)
         assert seat()['step']=='test'
+        for side in 'LR':
+            fore=poses()['REC.Fore'+side+'1']
+            upper=poses()['REC.Upper'+side+'1']
+            assert -.058<fore['r'][2]-upper['r'][2]<-.055
         prep(3)
         advance(500)
         assert 'REC.Blind1' not in poses() and 'REC.Suit1' in poses() and 'REC.Feed1' in poses()
         for side in 'LR':
             fore=poses()['REC.Fore'+side+'1']
             upper=poses()['REC.Upper'+side+'1']
-            assert fore['r'][2]>.68 and fore['r'][2]<upper['r'][2]
+            # G144 analogue. At full reach both elbow pins rise above
+            # the shoulder line. The upper arm length stays unchanged.
+            assert .073<fore['r'][2]-upper['r'][2]<.075
             assert abs(math.dist(fore['r'],upper['r'])-math.sqrt(.02**2+.259**2+.017**2))<1e-8
         w,x,y,z=poses()['REC.Dial1']['q']
         assert abs(2*math.degrees(math.atan2(y,w))-(-130+260*seat()['pressurePa']/40000))<.001

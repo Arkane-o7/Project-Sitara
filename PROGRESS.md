@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M3 · Separate leg joints and fitted webbing
+
+Q02–06, Q15–20, Q22–24, Q28, Q33–41. Compared G135 and G144–146 to the original pose. Split the same suit into separate leg chains for fitting, van and ship. Rebuilt the foot supports, fitted the webbing to the knee surfaces and corrected sleeve and hose collisions. The fixed-crop boot top moved from 147 to 116 px on High against a 103 px photographic pick. Both exports passed 192 mesh samples. Both editor tiers passed 1,644 transforms each. Verified 100 native tests, native and WASM action histories, all six ship extraction orders, 88 browser preparation states, live timings and recovery on four layouts. The new editor ship poses and physical Windows are still pending. Local proof groups pose10–31 and storage groups house18–21 [Verification](documentation/m3-prep.md#individual-legs-and-fitted-webbing).
+
 ## 2026-12-29 · M3 · Suit room to the lift in Unreal
 
 Q02–06, Q09, Q15–20, Q22–24, Q28 and Q33–41. Implemented the crew and preparation orders, live control handoff, clear moving visors, cabin and vehicle lighting, four indoor and six road views, gauge, stair, skip and guided deck arrival. The first paired exposure test failed. Isolating the fitting room cut the worst indoor brightness difference from 135.43 to 5.58 of 255. High and Low repeated 45 checks each, with 1,320 rendered transforms per run. The 132-shot ground routes passed independently before the visibility optimization. All 100 native tests passed. Check artifacts/verify/prepue01* through prepue14* in the test worktree. The editor is playable, separate from the older packaged executable. Standalone platforms, new ship rerun, posture and actual exit motion remain open. [Verification](documentation/m3-prep.md#unreal-preparation-route).

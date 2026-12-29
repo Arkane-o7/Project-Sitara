@@ -43,7 +43,7 @@ def check(file,poses,n):
         if m.part=='REC.Rig'+n and m.surface in ('shell','padding'):
             def write(j,k,z,key):
                 if z>base.get((j,k),(-1,))[0]:base[j,k]=(z,key)
-        elif m.part[:-1] in ('REC.Suit','REC.Boot','REC.Thigh','REC.Knee','REC.Head','REC.ForeR','REC.ForeL','REC.UpperL','REC.UpperR'):
+        elif m.part[:-1] in ('REC.Suit','REC.BootL','REC.BootR','REC.ThighL','REC.ThighR','REC.KneeL','REC.KneeR','REC.Head','REC.ForeR','REC.ForeL','REC.UpperL','REC.UpperR'):
             def write(j,k,z,key):
                 if z<body.get((j,k),(10,))[0]:body[j,k]=(z,key)
         else:continue
