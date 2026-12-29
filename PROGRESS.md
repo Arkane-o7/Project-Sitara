@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · Owner direction · Filmmaking first
+
+Documentation review only. Checked main 6f346be, crew 623c785 and launch-site a1bf111 with their active edits. The Dawn extraction remains the browser fallback. The crew worktree's artifacts/verify/pose31.log reports 45 Low views and 1,644 poses. The ground and wake preview remains under review. Existing mounted cameras and web/test/ascent-reel.mjs provide a starting point. The [editable take and offline export](ROADMAP.md#direct-a-launch-film) require player-facing implementation and verification. No runtime checks were repeated for this direction change.
+
 ## 2026-12-29 · M3 · Web-11b-Dawn from the extracted ZIP
 
 First package at e7fdf50 passed offline start, orbit and 31 fixed views per backend. The optical tracking checks matched native across 31 frames in each of three profiles. python3 tests/web_limb.py artifacts/reg-track passed with 0.52 plane step, 0 empty sky, and lit, shaded and restored crown means of 185.81, 29.67 and 185.81. A rapid-cut review exposed old glow that those checks missed. Switched the WebGPU film bloom to update per render. Reproduced the fault on the previous package and verified the fix with the [extended portrait test](documentation/visual-overhaul.md#web-11b-dawn-verification).

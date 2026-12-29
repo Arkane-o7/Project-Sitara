@@ -63,3 +63,12 @@ Append a dated decision here when new evidence or explicit direction changes a m
 ### 28 December 2026 · Q03
 
 The owner set a maximum of seven days and prioritized the browser while retaining the other platforms. This changes the delivery order from desktop first. Verify the extracted browser build first, including WebGPU, WebGL 2, recovery, abort and restore. Keep native checks and the full release criteria active. See [delivery week](documentation/browser-week.md).
+
+### 29 December 2026 · Filmmaking is the primary purpose
+
+The owner wants to create cinematic footage of Indian spaceflight. This revision governs the original table and milestone order.
+
+- **Promoted** Q02, Q10–15, Q17, Q24, Q33, Q35 and Q38. Pull the M6 filmmaker tools and M4 replay work forward. Test a complete edit and export before expanding engineering coverage.
+- **Revised** Q06. Physical credibility remains essential where it affects visible motion, event timing, sound, instruments or decisions. Exhaustive simulation of invisible subsystems is no longer a goal. Document approximations, compare visible effects against evidence and preserve numerical and replay tests.
+- **Retained** Q01, Q04–05, Q16, Q19–23, Q25–26, Q28–30 and Q36 as optional player experiences. Filming is immediately accessible. Defer added procedural depth, rare failure variants and engineering analysis that do not affect the footage or meaningful gameplay. Keep existing features and tests. Optional for a player does not mean verified or removed from the roadmap.
+- **Unchanged** browser delivery week, native platforms, rights, storage, evidence, accessibility, Git and release safeguards. Other decisions stand. Apply the new [film acceptance tests](QUALITY_STANDARDS.md#film-acceptance) alongside the existing checks.

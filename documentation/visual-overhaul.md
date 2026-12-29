@@ -4,6 +4,8 @@ Approved 29 December 2026. Track this work across the delivery week and subseque
 
 ## Review order
 
+Use the [film workflow](../ROADMAP.md#direct-a-launch-film) throughout these reviews. Test camera movement, lens changes and cuts as soon as each scene is playable. Review the complete frame, including silhouettes, contact, haze and sound timing. Camera editing and export proceed alongside the art passes.
+
 1. **Surface and light.** Add metre-scaled UVs and tangent frames, normal, roughness, metal and occlusion detail, seamless procedural variation and selective clear coat. Cover painted hardware, foil, suits, rails, concrete, cabin, desks and wet areas. Refine edge shape, soft shadows, contact, ambient bounce, environment reflections, floodlights, cockpit exposure and exhaust light. Retain legible live instruments.
 2. **Hardware and crew.** Recheck the [registered comparisons](../research/geometry.md) for the HLVM3 silhouette, stowed and moving grid fins, nozzles, interfaces, lettering, hatches, solar cells and insulation. Compare independent side and rear views. Inspect seated, walking and recovered people at full size. Check anatomy, joint range, glove articulation, fabric compression, visor response, patch clearance and both detail levels. Keep inferred geometry and finishes labelled.
 3. **Flight.** Compare ascent through cloud, twilight, limb, coast, eclipse and re-entry with consistent exposure. Improve atmospheric scattering, cloud depth and shadows, ocean glint, day/night transition, progressive Earth detail and dark adaptation. Improve pressure-dependent plumes, heat distortion, particle spray, venting, frost, wind transport, steam, exhaust shadows and plasma. Drive effects from actual state.

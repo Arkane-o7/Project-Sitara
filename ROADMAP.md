@@ -1,10 +1,24 @@
-# Roadmap · From a reproducible orbit to a complete mission
+# Roadmap · From a live flight to a finished film
 
-This file defines the work. [Progress](PROGRESS.md) records what actually runs. The numbers express priority, not a calendar. Keep a playable trunk. Carry a narrow working example through physics, controls, art and tests before scaling up a system.
+This file defines the work. [Progress](PROGRESS.md) records what actually runs. The milestone numbers identify deliverables. The production order below governs scheduling. Keep a playable trunk. Carry a narrow working example through physics, controls, art and tests before scaling up a system.
 
 ## Browser visual work across milestones
 
+Follow the cinematic priorities below during the browser week. Protect the current playable build and finish validating in-flight changes before integrating them.
+
 Follow the approved [visual overhaul and test sequence](documentation/visual-overhaul.md) alongside the browser delivery week. Keep unfinished targets on this roadmap across releases.
+
+## Direct a launch film
+
+**Work in this order from the current build.** Preserve existing M0–M8 work, milestone IDs and regression tests. M4 replay and M6 filmmaking start now alongside visible M3 work. Keep performance and accessibility checks running throughout.
+
+1. **Finish the launch image.** Review the current crew poses, apron, tree line, ignition, plume and cooling wake. Match the Dawn reference cameras on both browser backends. Correct clipping, lighting and discontinuities on cuts.
+2. **Give the player one editable take.** Jump to countdown or ignition from the interface. Pause, choose a mount or fly freely, track a subject, set a lens, save two camera keys, scrub and reopen the take. Export a clean still. Preserve the original recording.
+3. **Cut a sequence.** Add a second camera, editable cuts, easing, rack focus, speed changes, reusable shot templates and undo. Compare a continuous ascent with a cut from the pad to a tracking lens and an onboard view of the same events.
+4. **Finish an offline export.** Render numbered frames at a chosen cadence independent of preview speed. Add synchronized video and separate audio outputs. Play the result on another run, inspect every cut and prove that slow rendering preserves timing. Apply [film acceptance](QUALITY_STANDARDS.md#film-acceptance).
+5. **Extend the workflow across the mission.** Apply it to preparation, orbit, separation, re-entry, splashdown and recovery. Add reversible creative controls and independently saved scenario variants. Continue optional gameplay and remaining platform work without blocking access to scenes.
+
+Use an evidence gap or a visible failure to prioritize additional engineering. Record deferred low-impact detail with its reason and affected checks. Preserve the M8 evidence matrix. A scripted capture alone cannot pass the player workflow.
 
 ## M0 · Prove the foundation
 
@@ -46,7 +60,7 @@ Finish the nine inspection views, arbitrary section planes, component data and l
 
 ## M6 · Finish the world and the filmmaking tools
 
-Bring every asset family to its final review distance. Complete terrain, clouds, severe weather presets, astronomy, eclipses, day and night lighting, exposure, scalable reflections, inspection lighting and audio. Deliver English and Hindi mission communications, original adaptive music and a score-free mix. Finish all cameras, keyframes, shot editing, clean stills, slow motion and video export. Replay must drive exports independent of device frame rate.
+Bring every asset family to its final review distance. Complete terrain, clouds, severe weather presets, astronomy, eclipses, day and night lighting, exposure, scalable reflections, inspection lighting and audio. Deliver English and Hindi mission communications, original adaptive music and a score-free mix. Complete the director workflow started in the browser week, including free and mounted cameras, focus, editable camera tracks, slow motion, clean stills, image sequences and synchronized video export. Replay must drive exports independent of device frame rate.
 
 **Exit.** Inspect the reference shots and hear the mixes in [visual direction](VISUAL_DIRECTION.md) at day, night and dawn. Export and play a continuous launch clip with audio, then export a HUD-free still. Reproduce the same mission events in the low preset.
 
@@ -58,7 +72,7 @@ Ship local release builds for macOS and Windows, test low-end PC play and the ta
 
 ## M8 · Release candidate on disk
 
-Run the full [release matrix](QUALITY_STANDARDS.md) from clean build directories. Resolve crashes, false telemetry, progression blockers, visual defects, broken saves, rights gaps and target misses. Inspect a complete run from each role across the suite. Include local startup instructions, controls, preset advice, offline behavior, acknowledgments, known limitations, tested hardware, artifact locations and a reproducible build record.
+Pass [film acceptance](QUALITY_STANDARDS.md#film-acceptance) from a fresh profile. Run the full [release matrix](QUALITY_STANDARDS.md) from clean build directories. Resolve crashes, false telemetry, progression blockers, visual defects, broken saves, rights gaps and target misses. Inspect a complete run from each role across the suite. Include local startup instructions, controls, preset advice, offline behavior, acknowledgments, known limitations, tested hardware, artifact locations and a reproducible build record.
 
 **Exit.** A fresh player can install or run the local deliverables without developer caches. The release report covers Q01–Q41 with links to the evidence or a dated owner revision, all required checks pass, and the Git checkpoint reproduces the build. Stop here. Verify the final source push under the [GitHub workflow](AGENTS.md). Do not upload releases, submit to stores or create a public project.
 

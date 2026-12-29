@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Revised the [production order](ROADMAP.md#direct-a-launch-film) to prioritize cinematic direction, editing and offline export. This planning change adds no runtime features.
+
 - Verified the offline [Web-11b-Dawn package](documentation/visual-overhaul.md#web-11b-dawn-verification) and corrected stale exhaust glow after rapid camera changes.
 
 - Reframed the browser launch sequence and separated the booster jets. Added depth to the steam, pad floodlighting and dawn sky. Press P in flight to see the [new view](documentation/visual-overhaul.md#launch-light-and-framing).

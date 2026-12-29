@@ -1,10 +1,14 @@
 # SITARA · Project vision
 
-**Look out of a small window, see India fall away, then open the map and prove why the spacecraft will stay up.**
+**Make a film of an Indian space mission, from a floodlit launch tower to a quiet cabin window above Earth.**
 
-Sitara is a working title for an independent simulator of Indian spaceflight. Its first mission is a **fictional crewed rehearsal** of Gaganyaan using the programme objectives in [ISRO's overview](https://www.isro.gov.in/ISRO_EN/Gaganyaan.html). The player flies with three crew members in total, aims for roughly 400 km, spends about three days on mission and returns to Indian waters. Dates, crew identities, precise configuration and flight events belong to a versioned scenario. Never present this as a recording of a flown mission or as flight training.
+Sitara is a working title for an independent cinematic spaceflight simulator and virtual filmmaking platform. Its first mission is a **fictional crewed rehearsal** of Gaganyaan using the programme objectives in [ISRO's overview](https://www.isro.gov.in/ISRO_EN/Gaganyaan.html). The player flies with three crew members in total, aims for roughly 400 km, spends about three days on mission and returns to Indian waters. Dates, crew identities, precise configuration and flight events belong to a versioned scenario. Never present this as a recording of a flown mission or as flight training.
 
 ## The experience
+
+The filmmaker chooses a moment, a viewpoint and a lens. They can watch the flight unfold, pause on a gesture, move the camera, save a take, cut between angles and export clean footage. A laptop can preview a modest scene and take longer to render the same composition at full quality. The first creative success is a shot worth keeping.
+
+Offer direct access to completed mission moments alongside the interactive journey. Let people change lighting, cloud cover, weather, launch conditions and camera placement. Keep cosmetic treatments reversible and use a separate simulation branch for changes that affect flight. Hands-on checklists, progression and role training never gate filming.
 
 Start in quiet orbit. The coast of India emerges from night. Select Gaganyaan and descend through a map into a predawn launch complex. On the ground, the strongest cue to size is a person crossing a pool of work light beneath the vehicle. A close inspection reveals clamps, changing surface finishes and condensation. Slide a section plane from the escape system down to the nozzles. Leave inspection and find the vehicle exactly where it was.
 
@@ -37,7 +41,7 @@ This is single-player. Crew execute bounded routines when unselected. No multipl
 
 A cockpit control earns detail if it changes a player decision, mission condition, warning or outcome. A clamp can earn visual detail simply because it establishes scale. A graph must explain what the spacecraft is doing. A beginner should be able to ask what a component does, see it work and come back to the same instant in the flight.
 
-The launch complex, explorable interior, uninterrupted ascent, legible Earth and verified orbit are the first quality priorities. Keep low-end play viable from the first scene. No unlock gates on exploration, recovery practice or emergency scenarios. Sound, camera movement, high-end effects and tutorial overlays are optional.
+Judge each feature by what it adds to a finished shot, a believable flight or a meaningful choice. Start with the launch complex, the crew, uninterrupted ascent, a legible Earth and verified orbit. Keep low-end preview viable. Let players turn off motion, overlays, effects and sound independently.
 
 ## Scope after the first mission
 
