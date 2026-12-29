@@ -1,4 +1,5 @@
 import './flight.css'
+import {launchInstruments} from './launch-instruments'
 import {flightCapture} from './flight-capture'
 import {piloting,quickFlight} from './piloting'
 import {decodeKey,guardHold,hint as keyHint,instruction,keyProfile} from './keyboard'
@@ -90,6 +91,7 @@ async function start(){
   const keyHints=installKeyHints()
   const [world]=await Promise.all([openWorld(canvas,pilot),pilot.run('read')])
   const audio=sound(options,notice)
+  const readingsPanel=launchInstruments(pilot,canvas)
   const checkpoints=new Checkpoints(pilot.state.model,notice)
   const choosingCheckpoint=()=>drawer.open&&drawer.dataset.panel==='checkpoints'
   type Choice=CameraName|'cinematic'
@@ -358,6 +360,12 @@ async function start(){
     if(!rate.value)rate.value=String(f.requested)
     text('#rateNote',fraction>.35&&!f.paused?'Clock catching up':
       f.requested>f.rate&&!f.paused && f.limit>0?'Limited to '+f.rate+'× · '+(yard?'ground':f.phase):'')
+    const readingsVisible=readingsPanel.sync(f,!cabin&&!turning&&!walkingNow&&!inspecting&&
+      !replay.active&&!desk.visible()&&station<0&&!flightView(world.cameras.mode))
+    const rewind=readingsVisible&&f.phase==='failed'&&f.releaseTick!==null
+    hidden($('#reviewTurn'),!rewind)
+    hidden($('#location'),readingsVisible)
+    hidden($('#channels'),readingsVisible)
     const controls=helm.sync(f,!replay.active&&!turning&&!desk.visible()&&!inspecting)
     $('#procedure').classList.toggle('flying',controls&&!!f.authority)
     if(yard||f.prep){
@@ -373,8 +381,10 @@ async function start(){
       text('#location',station>=0?'HLVM3 · Second Pad':turning?'Orbital elements':directed?'Cinematic · '+(world.cameras.mode==='west'?'Crown':
         serviceView(world.cameras.mode)||world.cameras.mode==='remote'?world.cameras.mode:stage):mount?(detached?mount.id+' · Detached':'Virtual · '+stage):
         serviceView(world.cameras.mode)?'Virtual camera':stage)
-      const dl=instruments(f,turning,detached)
-      if(current!==dl){$('#channels').innerHTML=dl;current=dl}
+      if(!readingsVisible){
+        const dl=instruments(f,turning,detached)
+        if(current!==dl){$('#channels').innerHTML=dl;current=dl}
+      }
       const [title,hint,button,key]=field?surveyCard(field):station>=0?firstCard(station):walkingNow?route(f):task(f)
       hidden($('#procedure'),!title&&!controls||turning)
       text('#task',title)
@@ -527,6 +537,7 @@ async function start(){
       if(arm)await armStart(pilot)
       $('#notice').hidden=true
       step=0;world.cameras.workView=0;lens.selectedIndex=0
+      readingsPanel.reset()
       cleanStart=cinema
       display=!cinema;onTitle=false;fraction=manualTicks=0;previous=performance.now()
       home.hidden=true
@@ -695,6 +706,7 @@ async function start(){
     option('Controller settings…',controllerOptions)
     paragraph('A fictional three-person rehearsal based on ISRO’s Gaganyaan programme and the uncrewed G1 hardware example. Launch timing, steering, masses, winds, service fittings and interiors are reconstructed.')
     paragraph('Choose Fly HLVM3 to take control at T−5. Assisted steering returns to guidance. Direct steering holds your aim. Choose Manual stages to release boosters after burnout and the core after cutoff, then ignite the upper stage.')
+    paragraph('In the outside view, use 5 for speed and thrust, 6 for propellant and 7 for orbit. Ground is horizontal speed relative to rotating Earth at your height. Inertial includes rotation. The orbit page uses the current position and velocity, before future burns.')
     paragraph('Use the camera button or F2 to stop time and frame a clean photo. Back returns to the previous shot. Record video keeps your framing. F3 starts or stops a live clip with game audio. Finish recording before leaving the flight.')
     if(keyProfile().letters){
       const explain=(words:string)=>paragraph(keyHint(words))
@@ -740,7 +752,15 @@ async function start(){
     return id
   }
   let previousShot:{name:Choice,yaw:number,tilt:number,zoom:number,hud:boolean,workView?:number}|undefined
-  function review(){
+  $('#reviewTurn').onclick=()=>{
+    const f=pilot.state
+    if(f.releaseTick!==null&&!replay.active){
+      const launch=Number(f.releaseTick)
+      openReplay(Math.min(launch+20*20,Math.max(launch,Number(f.tick)-100)))
+    }
+  }
+  function review(){openReplay()}
+  function openReplay(atTick?:number){
     if(replay.pending)return
     helm.stop()
     if(drawer.open)close()
@@ -756,7 +776,7 @@ async function start(){
         const {mode,yaw,tilt,zoom}=desk.parked()??world.cameras
         previousShot={name:directed?'cinematic':mode,yaw,tilt,zoom,hud:display,
           workView:pilot.state.yard?.live?world.cameras.workView:undefined}
-        await replay.start()
+        await replay.start(atTick)
         display=true
         refresh()
       }
@@ -775,7 +795,7 @@ async function start(){
       await centreStick()
       close()
       previousShot=undefined
-      setCamera('director')
+      setCamera(pilot.state.authority?'chase':'director')
       previous=performance.now()
       draw()
     })
@@ -1224,6 +1244,7 @@ async function start(){
       return
     }
     if(world.cameras.mode==='map'&&globe.key(key)){e.preventDefault();return}
+    if(readingsPanel.key(key)){e.preventDefault();return}
     if(!replay.active&&foot.press(key,e.key.toLowerCase())){e.preventDefault();return}
     if(!replay.active&&['1','2','3'].includes(key)){
       e.preventDefault();act('rate',[1,10,1000][Number(key)-1]);return

@@ -45,7 +45,7 @@ const labels:Record<string,string>={
   'attitude-mode':'New attitude target','attitude-trim':'Hold adjusted','attitude-locked':'Tracking target',
   'attitude-lost':'Tracking lost','attitude-unpowered':'Jets idle · No power','attitude-empty':'Service tank empty',
   'observation-lost':'Reading interrupted','earth-observed':'Earth position recorded',
-  'orbit-certified':'Orbit verified','early-cutoff':'Early upper-stage cutoff','surface-intersection':'Orbit intersects Earth',
+  'upper-depleted':'Upper stage empty','unsafe-transfer':'Transfer too low','orbit-certified':'Orbit verified','early-cutoff':'Early upper-stage cutoff','surface-intersection':'Orbit intersects Earth',
   'pitch-fault':'Instructor pitch bias armed','cutoff-armed':'Upper-stage cutoff scheduled','rate-requested':'Time rate set',paused:'World paused',resumed:'World running'
 }
 export const stations=['Crew','Vehicle','Interfaces','Weather','Telemetry']
@@ -104,6 +104,13 @@ export function task(f:Snapshot):[string,string,string?,Command?]{
     case 'escape':return ['Pad escape','The crew stack is leaving the launcher. Open N for thrust, air load and fin travel.']
     case 'reorient':return ['Capsule free','Watch the tower depart and the heat shield turn into the airflow.']
     case 'failed':
+      if(f.cause==='upper-depleted')return ['Orbit missed',f.intersects?
+        'The upper stage ran dry. Build more horizontal speed by following the pitch guide.':
+        'The upper stage ran dry before reaching transfer energy. Check your pitch and staging.']
+      if(f.cause==='unsafe-transfer')return ['Orbit missed','The transfer path failed the safety check. Follow the pitch guide and check perigee.']
+      if(f.cause==='service-depleted')return ['Orbit missed','The service module ran out of propellant before completing the burn.']
+      if(f.cause==='insertion-outside-band'||f.cause==='coast-outside-band')
+        return ['Orbit missed','The high and low points must stay inside the target band for one full turn.']
       if(f.escape?.fired&&f.cause==='land-impact')return ['Inland impact','The capsule fell short of the sea. Open the log to review the flight.']
       return [f.cause==='surface-intersection'||f.cause==='missed-transfer'||f.cause.includes('orbit')?'Orbit missed':'Flight ended',f.cause==='surface-intersection'?'The predicted path intersects Earth. Altitude alone cannot establish orbit.':f.cause.replaceAll('-',' ')]
     case 'scrub':return ['Count scrubbed','The launch was cancelled.']

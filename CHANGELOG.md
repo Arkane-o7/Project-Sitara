@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Read [flight, fuel and orbit](documentation/piloting.md#read-the-climb) as you fly. See why a vertical climb misses orbit. Rewind the ascent and try a different turn with the original flight preserved.
+
 - [Web-22 Flight](documentation/browser-week.md#web-22-flight) packages the playable rocket and in-flight cameras together. Tested the local ZIP on both graphics paths and preserved the Web-21 fallback.
 
 - Take [clean photos and video](documentation/piloting.md#photos-and-video) from the flight and replay cameras. Keep steering as you record. Added seeking to the tested Chromium VP8 and Opus clips.

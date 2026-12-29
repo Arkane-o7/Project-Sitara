@@ -85,3 +85,15 @@
 @media(max-width:600px) and (max-height:650px) and (orientation:portrait){
  #hud #procedure.flying:has(#primary:not([hidden])) #pilotHint{display:none}
 }
+@media(max-height:400px) and (orientation:landscape){
+ #hud #procedure.flying:has(#primary:not([hidden])) #stickKeys:has(button:disabled){display:none}
+ #hud #procedure.flying:has(#stageNow:not([hidden])){width:244px}
+ #hud #piloting.active:has(#stageNow:not([hidden])){
+  display:grid;grid-template-columns:repeat(3,1fr);column-gap:4px
+ }
+ #hud #piloting.active:has(#stageNow:not([hidden])) .pilotModes{display:contents}
+ #hud #piloting.active:has(#stageNow:not([hidden])) :is(#authority,#stageMode,#stageNow){
+  font-size:11px;white-space:normal;line-height:1.15;padding:1px 2px;margin:0;grid-row:1
+ }
+ #hud #piloting.active:has(#stageNow:not([hidden])) :is(#aimPanel,#stickKeys){grid-column:1/-1}
+}

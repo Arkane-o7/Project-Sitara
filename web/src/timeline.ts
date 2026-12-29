@@ -34,7 +34,7 @@ export class Timeline {
   get rate(){return this.playing?Number(speed.value):0}
   report(){return this.active?{playing:this.playing,end:this.end,speed:this.rate}:null}
 
-  async start() {
+  async start(atTick?:number) {
     if(this.active||this.pending)return
     this.pending=true
     try{
@@ -48,7 +48,8 @@ export class Timeline {
       this.fraction=0
       speed.value='1'
       try{
-        const result=await this.pilot.run('seek '+this.end)
+        const target=Math.max(0,Math.min(this.end,atTick??this.end))
+        const result=await this.pilot.run('seek '+target)
         if(Number(result.replayEnd)!==this.end)throw Error('Recording length changed')
       }catch(error){
         this.active=false
