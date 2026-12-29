@@ -448,6 +448,8 @@ Use fresh ART folders with the standard quiet and storage checks. From web run `
 | film210-gpu, film211-decode, film212-watch, film213-cuts.jpg | WebGPU High, 12.08 s, 95,621,792 bytes of PNG archive. Maximum decoded mean absolute RGB error 3.59 out of 255, rounded up. |
 | film204-staging.tsv, film204-link | Verified and shared 19 identical static assets in inactive package staging, saving 96,589,072 bytes. Both archive checks and all site indices passed. Do not edit staged files in place. |
 
+Both original proof archives are [stored losslessly](../STORAGE.md#reversible-test-sequences--29-december-2026-utc) next to their other evidence as `gl-frames.zip.zst` and `gpu-frames.zip.zst`.
+
 The 960 × 540 fixture runs 6.25 s at 24 fps, 180° shutter, with a 5× preview. It visits ticks 114935–114965, 620630–620653, 626786–626828, then the junction again. Each renderer produced keyframes at 18, 36, 53, 64, 114 and 132. Decoded pictures and adjacent samples showed the junction camera change, suit close-up, pad, ignition and a clean return. All 36 repeated PNGs matched exactly within each renderer. The seven WAV files and sound manifests matched across renderers. Each had 300,000 stereo sample frames, repeated PCM matched, and the Opus mix was within one sample in the per-second comparison. Both fresh muted players decoded 150 pictures without drops and sought to 18 cut neighbours. These are local results. The wide yard lacks close ground detail and mechanical sound. The suit room remains an inferred setting. Cross-recording edits, clip-specific alternative lenses, speech, score, modest hardware and a native director remain open.
 
 ## Web-19 Reel

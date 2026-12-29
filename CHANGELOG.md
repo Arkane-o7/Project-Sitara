@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Read your actual landing error, contact speed and peak entry load at splashdown. Rewind to the start of entry, fly a different approach and restore your original flight. The log keeps the first contact as the capsule drifts. Entering replay saves a running clip.
+
 - Hear the local rush of air build in a close chase view during entry. Airflow follows the atmosphere and the capsule's speed. The Airborne control affects the moving microphone and F3 recordings. Sound captions leave room for the bank controls on short screens.
 
 - Compare where the capsule would touch down if you hold the requested bank or start leveling now. The pilot advances a copy through the turn, checks remaining heat capacity and estimates both outcomes without changing your flight.

@@ -52,6 +52,7 @@ def trial(exe, start, change=None, offset=SAMPLE):
     for i,(p,s) in enumerate(snapshots):
         w=s['home']['window']
         target={'latitude':w['targetLat'],'longitude':w['targetLon']}
+        assert abs(strike['miss']-distance(strike,target))<1e-5
         for option in (p['hold'],p['level']):
             assert option and option['surface']=='ocean'
             assert abs(option['miss']-distance(option,target))<1e-5
@@ -97,14 +98,35 @@ def early(exe):
     result=run(exe, launch+[f'advance {ENTRY} 0','landing','advance 236000 0'])
     p=result[-2]['landing']['hold']
     strike=result[-1]['state']['sea']['strike']
-    assert p['miss'] is None and p['surface']==strike['surface']=='land'
+    assert p['miss'] is None and strike['miss'] is None and p['surface']==strike['surface']=='land'
     assert distance(p,strike)<15000
     return p
 
 
+def contact(exe):
+    # The first contact is fixed throughout drift. A search crew's display
+    # may only use the recovery instruments until the crew is aboard.
+    steps=PRACTICE+['cmd 5088110 16 1 1 31 45','advance 5105021 0',
+                    'advance 5105022 0','advance 5108110 0','save',
+                    'cmd 5108110 17 1 4 11 7','seek 5105021','seek 5105022','live']
+    rows=run(exe,steps)
+    before,at,later=[r['state'] for r in rows[-8:-5]]
+    hit=at['sea']['strike']
+    assert before['sea']['strike'] is None and at['sea']['touch']==at['tick']
+    assert hit['surface']=='ocean' and hit['miss']>at['home']['window']['radius']
+    assert later['sea']['strike']==hit and later['r']!=at['r']
+    ship,prior,replay,live=[r['state'] for r in rows[-4:]]
+    assert ship['role']==7 and ship['sea']['strike']['miss'] is None and live==ship
+    assert prior==before and replay==at
+    restored=run(exe,['restore '+rows[-5]['save']])[0]['state']
+    assert restored==later
+    print('Verified first contact across drift, recovery role, replay and restore.')
+    return hit
+
+
 def suite(exe, brief):
     commands(exe,[('landing',5),('landing 1',1)])
-    results=[early(exe),fault(exe)]
+    results=[early(exe),fault(exe),contact(exe)]
     if not brief:
         results.append(late_reversal(exe))
     for case in ([(45,0)] if brief else [(0,),(45,),(-45,),(90,),(-90,),(45,0),(-45,45,4400),(90,-60,4600)]):

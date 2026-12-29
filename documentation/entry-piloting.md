@@ -8,7 +8,7 @@ At 120 km the outside view is almost dark. Watch the requested angle and amber n
 - The white diamond marks the request. The arrow follows the measured angle. The jets need time and propellant to move it. The first change returns the clock to 1×. Use **2** to request 10× and **1** to slow down. Critical events can cap the effective rate.
 - Try three taps left. Wait about 150 simulated seconds until you see **Entry blackout**. **F2** opens photo mode. **F3** records video. **F5** saves your flight. **R** returns lift toward vertical. Do it early enough to make a difference.
 - New bank requests close at 35 km or sooner if the capsule loses power, propellant or shield pointing. The descent sequence continues. **N** opens Return and recovery for a finer 5° step, backup options and recovery tasks as they become available.
-- Try holding the bank until splashdown. Use **F8**, return to blackout, then choose **Fly from here** to try leveling. From the log you can return to the original branch.
+- Hold the bank until splashdown. Choose **Rewind entry → Branch → Fly from here** to try leveling. For a different starting point, **F8** opens the full replay.
 
 This is a fictional control scheme for a simulated rehearsal. [Evidence and estimates](../research/return.md#steering-the-entry) explain how the signed angle changes lift. The two flights below have the same saved history through T+70:41:35.5. Distances use first water contact and the model's reference sphere, measured from the planned 14.5° N, 72° E target.
 
@@ -24,6 +24,14 @@ The solid dot predicts contact with your current bank request. The white ring sh
 In the nominal exercise, bank 45° left at the start and look for **Outside 150 km zone**. At T+70:41:35 the simulation predicts about 281 km for holding and 21 km for leveling. The observed contacts above differ slightly. The compact display keeps the distances and an In or Out label. A dash means no usable prediction. An unscheduled pass can predict a surface without a recovery target. A land or coastal return needs separate review.
 
 The original deorbit plan remains in Return and recovery. Its pre-burn prediction assumes lift up. The new estimate can move even during blackout because the pilot computes it locally. Radio contact and ship reports remain independent.
+
+## Read the result and try again
+
+At first contact the marker stops moving. **Miss** measures the distance from that point to the centre of the planned zone. **Contact** gives the closing speed perpendicular to the moving surface. **Entry peak** is the highest load during entry. The capsule can drift while these three numbers stay put. **N** opens the recovery controls.
+
+**Rewind entry** opens replay at the interface and finishes a running video. To keep your flight unchanged, leave replay with **F8**. To fly a new approach choose **Branch → Fly from here**. Bank requests already accepted on that tick carry over. In this exercise the three taps left still count. Wait for blackout and press **R**. Compare the second landing with the first in **F6 → Return to original branch**.
+
+The plot only appears for an assigned target. An inland arrival can end the flight without a recovery. A hard splashdown reports the impact limit. A heat shield breach can end the flight before contact, so there is no impact speed to show. To change a return burn, use the log to rewind to a time before the burn.
 
 ## Listen during blackout
 
@@ -44,3 +52,5 @@ Run `node --experimental-strip-types test/entry-audio.mjs` to change between the
 - aim01-red exposed a missing pilot query. aim03 used a constant slew rate. A late 150° reversal missed first contact by 9.89 km. A one-axis pulse approximation improved one reversal and worsened another to 11.13 km in aim05. aim07 failed against the tighter 3 km budget. aim08 coupled the real turn to the forecast, reducing the two reversal errors to 0.48 and 0.28 km.
 - aim09 and aim12 revealed that a second late reversal could run out of projection time before the roll had settled. aim13-red captured the failure. aim14 passed after allowing the equivalent of two nominal half turns. aim27-red showed that a 5% shield could give a false arrival. aim28-weather checks both a forecastable 90% case and the 5% breach, power loss, cover fault and out-of-bounds bank. The three wind and density cases reported 790, 503 and 753 m error.
 - aim11-red exposed the absent display. aim16–21 covered spacing, ring geometry, maximum cache age, branch changes, disabled letters, no stale preview on replay or after splashdown, and a new estimate on restore. The last seven-viewport check and 36 projection samples are in `artifacts/verify/aim21-*`. Minimum tested clearance was 7 px at entry and 5 px over the rig sequence. All browser checks used unattended, muted Chrome with the graphics backends identified in each test.
+
+Run `node --experimental-strip-types test/entry-contact.mjs` to compare the prediction with two actual contacts, check the screen space around the capsule and return to the original branch. With the native pilot built, run `node test/entry-outcomes.mjs` for inland, high-speed and shield failures. `ONLY=gl node test/entry-contact-record.mjs` and `ONLY=gpu node test/entry-contact-record.mjs` film the last three seconds of descent through flotation and save the clip on rewind. They require Python, FFmpeg and FFprobe.

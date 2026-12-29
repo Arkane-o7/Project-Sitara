@@ -182,6 +182,14 @@ std::optional<double> measuredBank(const Flight& f,Vec3 relative) {
     return scalar::atan2(right.dot(axis.cross(horizontal)),right.dot(horizontal));
 }
 
+void writeMiss(Json& j,const ReturnWindow& w,const Footpoint& p,bool visible=true) {
+    j.key("miss");
+    if(visible && w.valid() && w.fired>=0) {
+        const auto goal=geographic(w.targetLat,w.targetLon).up;
+        j.value(seaRange(geographic(p.lat,p.lon).up,goal));
+    } else j.out+="null";
+}
+
 void writeLanding(Json& j,const ReturnWindow& w,const Arrival& a) {
     if(!a.valid()) {j.out+="null";return;}
     j.out+='{';
@@ -189,12 +197,7 @@ void writeLanding(Json& j,const ReturnWindow& w,const Arrival& a) {
     j.put("seconds",a.duration);j.put("down",a.down);
     j.put("surface",a.site.chart.kind==SurfaceKind::Ocean?"ocean":"land");
     j.put("nearShore",a.site.chart.nearShore);
-    j.key("miss");
-    if(w.valid() && w.fired>=0) {
-        const auto goal=geographic(w.targetLat,w.targetLon).up;
-        const auto site=geographic(a.site.lat,a.site.lon).up;
-        j.value(data::radius*scalar::atan2(site.cross(goal).length(),site.dot(goal)));
-    } else j.out+="null";
+    writeMiss(j,w,a.site);
     j.out+='}';
 }
 
@@ -685,7 +688,7 @@ void writeRecovery(Json& j,const Flight& f) {
     out+='}';
 }
 
-void writeSea(Json& j,const Flight& f) {
+void writeSea(Json& j,const Flight& f,bool pilot) {
     auto& out=j.out;
     const auto& s=f.sea;
     j.key("terrain");
@@ -714,6 +717,9 @@ void writeSea(Json& j,const Flight& f) {
         out+='{';
         j.put("world",s.when);j.body(s.at);
         j.put("latitude",s.site.lat/rad);j.put("longitude",s.site.lon/rad);
+        // Frozen at contact. Drifting with the waves changes the current
+        // position and never rewrites the pilot's score or guides the search.
+        writeMiss(j,f.schedule,s.site,pilot || f.phase==Phase::Recovered);
         const auto kind=s.site.chart.kind;
         j.put("surface",kind==SurfaceKind::Ocean?"ocean":kind==SurfaceKind::Land?"land":"unknown");
         j.put("nearShore",s.site.chart.nearShore);j.put("level",s.level);
@@ -1514,7 +1520,7 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         s+='}';
     }
     s+="]}";
-    writeSea(j,f);
+    writeSea(j,f,state.role==SI_PILOT);
     writeRecovery(j,f);
     writeDesk(j,ReturnDesk(state,r));
     // Keep local weather at the launch site after the vehicle moves away.

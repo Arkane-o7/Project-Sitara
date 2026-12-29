@@ -156,7 +156,7 @@ export function launchInstruments(pilot:Pilot,canvas:HTMLCanvasElement){
   next.onclick=()=>choose((page+1)%pages.length)
   choose(0,false)
   function sync(f:Snapshot,visible:boolean){
-    const eligible=visible&&f.role===1&&!f.escape?.fired&&!f.yard?.live&&!f.prep&&
+    const eligible=visible&&f.role===1&&!f.escape?.fired&&!f.yard?.live&&!f.prep&&f.home.entry==null&&
       ['countdown','ascent','transfer','circularizing','qualifying','orbit','failed'].includes(f.phase)
     const hand=f.steering.active&&f.steering.mode==='hold'
     if(hand&&!holding)choose(3,false)

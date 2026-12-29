@@ -385,6 +385,18 @@ export class Cameras {
         // A pad escape keeps its own post-fire camera movement.
         const ready=returning*ease((8050-f.altitude)/650)
         const compact=portrait&&innerHeight<=650
+        // Reserve the area between the flight instruments and the arrival
+        // report before first contact. A saved composition keeps its lens.
+        const pilot=this.mode==='chase'&&!this.receiverAspect&&!this.composition&&!this.review&&
+          f.role===1&&f.home.entry!==null&&f.rig.start!==null&&f.recovery?.well.start==null
+        const settle=pilot?ease((120-(f.terrain?.height??f.altitude))/90):0
+        const stacked=innerWidth<=600&&innerHeight>innerWidth
+        const gutter=innerWidth<800?18:Math.min(86,.04*innerWidth)
+        const left=gutter+(innerHeight<=570?110:141)
+        const right=gutter+(innerHeight<=610?258:Math.max(288,Math.min(340,innerWidth*.23)))
+        const roomX=stacked?innerWidth-24:innerWidth-left-right-20
+        const roomY=innerHeight-(stacked?453:150)
+        const slope=Math.max(.12,Math.min(roomX,roomY)/innerHeight)*Math.tan(Math.PI*lens/360)
         let lift=returning
         if(ready>0||f.rig.start!==null){
           const age=(tick:string|null)=>tick===null?0:(Number(f.tick)-Number(tick))*.05
@@ -392,8 +404,12 @@ export class Cameras {
           const pull=(ready+(1-ready)*ease(age(f.rig.start)/1.35))*(1-afloat)
           const expand=ease(age(f.rig.pilots)/2.1)
           lift=Math.max(returning,afloat)*(1-pull)
-          const capture=(21+43*expand)*(portrait?Math.max(compact?2.10:1.56,.98/c.aspect):1)
-          const vertical=6+13*expand-capture*(compact?.098-.016*expand:portrait?.044:0)
+          const open=(21+43*expand)*(portrait?Math.max(compact?2.10:1.56,.98/c.aspect):1)
+          // Include the 39 m from the shield to the crown of the mains
+          // through cutaway, even in the short gap on compact phones.
+          const fitRig=Math.max(49*innerHeight/Math.max(75,roomY),37*innerHeight/Math.max(120,roomX))
+          const capture=open+Math.max(0,fitRig-open)*settle
+          const vertical=6+13*expand-open*(compact?.098-.016*expand:portrait?.044:0)*(1-settle)
           centre.lerp(dirUp.clone().multiplyScalar(vertical),pull)
           // Follow the local horizon at the recovery site, including when it
           // has rotated far from Sriharikota. Keep orbit and zoom available.
@@ -402,14 +418,20 @@ export class Cameras {
           aim.copy(centre).lerp(dirUp.clone().multiplyScalar(.34),afloat)
           centre.copy(aim)
           distance+=(capture/(2*Math.tan(Math.PI*lens/360))-distance)*pull
-          const seaRange=portrait?Math.max(compact?40:21,11.5/c.aspect):15.2
+          const range=portrait?Math.max(compact?40:21,11.5/c.aspect):15.2
+          // Bound a 2.55 m sphere about the waterline aim, including its
+          // near edge. Leave deliberate orbit and zoom adjustments intact.
+          const fit=2.55*Math.hypot(1,1/slope)
+          const seaRange=range+Math.max(0,fit-range)*settle
           distance+=(seaRange-distance)*afloat
         }
         // Compact phones have a shallow strip between the instrument
         // and procedure rows. Shift the lens as the rig passes the aim
         // back to the capsule. Preserve the orbit axis and user zoom.
-        if(compact&&lift>0&&!this.receiverAspect){
-          c.setViewOffset(innerWidth,innerHeight,0,.076*innerHeight*lift,innerWidth,innerHeight)
+        if((compact&&lift>0||settle>0)&&!this.receiverAspect){
+          const x=stacked?0:.5*(right-left)*(1-ease((innerWidth-900)/320))
+          const y=T.MathUtils.lerp(compact?.076*innerHeight*lift:0,stacked?83:0,settle)
+          c.setViewOffset(innerWidth,innerHeight,x*settle,y,innerWidth,innerHeight)
         }
         c.position.copy(observer).lerp(centre.clone().addScaledVector(offset,distance),chase)
         if(c.aspect<.8)c.position.z+=43*(1-chase)

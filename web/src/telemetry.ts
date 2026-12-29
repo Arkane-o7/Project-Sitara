@@ -3,6 +3,15 @@ import {circuits,warnings} from './circuits'
 import type {Snapshot,FlightEvent,Command,FlightPart} from './pilot'
 const fixed=(n:number,d=1)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})
 const labels:Record<string,string>={
+  'entry-interface':'Atmospheric entry','plasma-loss':'Radio blackout','plasma-clear':'Blackout ended',
+  'cover-mortars':'Cover chutes fired','drogues-away':'Drogues released',
+  'drogue-mortars':'Drogues fired','pilot-mortars':'Pilot chutes fired',
+  'splashdown':'Splashdown','water-cutaway':'Parachutes released','ground-contact':'Ground contact',
+  'primary-command':'Inflating primary floats','secondary-command':'Inflating backup floats',
+  'impact-envelope':'Impact limit exceeded','hard-water-impact':'Hard splashdown','shield-breach':'Shield breached',
+  'land-impact':'Inland impact','shore-unresolved':'Surface unresolved',
+  'flotation-shortfall':'Incomplete inflation','manual-inflation':'Manual inflation',
+  'upright':'Capsule upright','upright-lost':'Capsule tilted','coastal-uncertainty':'Uncertain shoreline',
   'crew-preparation':'Suit room','suit-don':'Dressing','suit-rings':'Fitting gloves',
   'suit-test':'Filling suit','suit-test-stop':'Test stopped','suit-relieved':'Room pressure',
   'suit-leak-introduced':'Loose ring set','suit-pass':'Pressure test passed','suit-leak':'Leak detected',
@@ -60,6 +69,9 @@ export function label(e:Pick<FlightEvent,'kind'|'value'>){
     return stations[Math.log2(e.value)]+' · '+(e.kind==='station-go'?'GO':'NO GO')
   if(e.kind==='crew-received')return 'Aboard ship · '+['','Left seat','Centre seat','Right seat'][e.value]
   if(e.kind==='crew-recovered')return 'Crew recovered'
+  if(e.kind==='main-descent'||e.kind==='main-shortfall')return 'Main chutes · '+e.value+'/3 open'
+  if(e.kind==='primary-inflation'||e.kind==='secondary-inflation')
+    return (e.kind==='primary-inflation'?'Primary':'Backup')+' floats · '+e.value+'/3 filled'
   if(e.kind==='entry-bank')return !e.value?'Level requested':'Bank '+Math.abs(e.value)+'° '+(e.value>0?'left':'right')
   if(e.kind==='flight-control')return ['Autopilot','Assisted steering','Direct steering'][e.value]
   if(e.kind==='manual-insertion')return e.value?'Manual service engines':'Service engines delegated'
@@ -131,6 +143,10 @@ export function task(f:Snapshot):[string,string,string?,Command?]{
       if(f.cause==='coast-outside-band')
         return ['Orbit missed','The high and low points must stay inside the target band for one full turn.']
       if(f.escape?.fired&&f.cause==='land-impact')return ['Inland impact','The capsule fell short of the sea. Open the log to review the flight.']
+      if(f.cause==='land-impact')return ['Inland impact','The capsule reached land. Revisit the return burn to change the ground track.']
+      if(f.cause==='hard-water-impact')return ['Hard splashdown','Contact exceeded the '+fixed(f.sea.impactLimit)+' m/s limit. Review parachute deployment.']
+      if(f.cause==='shield-breach')return ['Shield breached','The remaining heat capacity ran out. Review the entry angle and shield condition.']
+      if(f.cause==='shore-unresolved')return ['Shoreline uncertain','The terrain model could not determine a safe water contact.']
       return [f.cause==='surface-intersection'||f.cause==='missed-transfer'||f.cause.includes('orbit')?'Orbit missed':'Flight ended',f.cause==='surface-intersection'?'The predicted path intersects Earth. Altitude alone cannot establish orbit.':f.cause.replaceAll('-',' ')]
     case 'scrub':return ['Count scrubbed','The launch was cancelled.']
     default:return f.returnDesk?[f.returnDesk.title,f.returnDesk.note]:['','']

@@ -1,0 +1,64 @@
+#hud #procedure.afterEntry{
+ display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:9px 7px;
+ width:clamp(288px,23vw,340px);padding:14px 16px;bottom:calc(var(--y) + 72px);
+ border:1px solid #9fcaeb36;border-radius:4px;background:linear-gradient(120deg,#081a2bfa,#071423eb)
+}
+#procedure.afterEntry>*{grid-column:1/-1}
+#procedure.afterEntry #task{margin:0}
+#procedure.afterEntry #hint{font-size:14px;line-height:1.35}
+#hud #procedure.afterEntry :is(#rewindEntry,#returnOpen){min-height:44px;margin:0;font-size:13px;padding:3px 6px}
+#procedure.afterEntry:has(#returnOpen:not([hidden])) #rewindEntry{grid-column:1}
+#procedure.afterEntry #returnOpen{grid-column:2}
+#touchdown{--pin:#ffbb73;display:flex;align-items:center;gap:10px;border-block:1px solid #90b6d63d;padding:8px 0}
+#touchdown[data-zone="inside"]{--pin:#7be8ca}
+#touchdown[data-zone="caution"]{--pin:#ff9680}
+#touchPlot{flex:none;width:34%;max-width:100px;color:var(--pin)}
+#touchdown>div{flex:1}
+#touchStatus{font-size:14px;line-height:1.25;color:var(--pin);display:block}
+#touchdown dl{display:grid;margin-top:4px;gap:3px}
+#touchdown dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:3px}
+#touchdown dt{font:500 12px/1.2 system-ui;letter-spacing:normal;text-transform:none}
+#touchdown dd{font:600 13px/1.25 var(--mono);margin:0;white-space:nowrap}
+@media(orientation:portrait) and (max-width:600px){
+ #hud #procedure.afterEntry{width:auto;padding:9px 12px;gap:6px;bottom:calc(var(--y) + 66px);
+  max-height:calc(100dvh - 292px)}
+ #procedure.afterEntry #hint{font-size:13px}
+ #hud:has(.afterEntry) #cue{bottom:47px;line-height:1.1}
+ #hud:has(.afterEntry):has(#showRadio:not([hidden])) #instruments{left:58px;top:calc(var(--y) + 56px);width:auto;right:4px;padding:5px 7px}
+ #hud:has(.afterEntry) #channels{display:grid;grid-template-columns:1.22fr .97fr .96fr;gap:4px}
+ #hud:has(.afterEntry) #channels dd{font-size:13px;white-space:nowrap}
+ #hud:has(.afterEntry) #channels dd span{font-size:10px}
+ #procedure.afterEntry #caption{padding-top:0;font-size:12px}
+}
+@media(max-height:610px) and (orientation:landscape),(max-width:600px) and (orientation:portrait){
+ #hud #procedure.afterEntry{padding:7px 9px;gap:5px;bottom:calc(var(--y) + 62px)}
+ #procedure.afterEntry #hint{font-size:12px;line-height:1.23}
+ #procedure.afterEntry #task{font-size:10px}
+ #hud #procedure.afterEntry :is(#rewindEntry,#returnOpen){font-size:12px;padding:2px}
+ #touchdown{padding:4px 0;gap:7px}
+ #touchPlot{width:55px}
+ #touchStatus{font-size:13px}
+ #touchdown dl{display:flex;gap:8px;margin-top:3px;justify-content:space-between;flex-wrap:nowrap}
+ #touchdown dl>div{display:block;white-space:nowrap}
+ #touchdown dt{font-size:10px}
+ #touchdown dd{font-size:11px;margin-top:2px}
+}
+@media(orientation:landscape) and (max-height:610px){
+ #hud #procedure.afterEntry{width:258px;bottom:calc(var(--y) + 51px);max-height:calc(100dvh - var(--y) * 2 - 104px)}
+ #hud.landing:has(.afterEntry)>#caption{left:var(--x);bottom:calc(var(--y) + 50px);
+  transform:none;max-width:35vw;text-align:left;font-size:11px;line-height:1.25}
+}
+@media(orientation:landscape) and (max-height:420px){
+ #hud #procedure.afterEntry{padding:4px 7px;gap:2px 6px}
+ #touchdown{padding:2px 0;gap:6px}
+ #touchPlot{width:42px}
+ #touchdown dl{margin-top:1px}
+ #procedure.afterEntry #hint{line-height:1.14}
+ #hud:has(.afterEntry) #instruments{top:calc(var(--y) + 52px);transform:none}
+ #hud:has(.afterEntry) #cue{top:auto;bottom:78px;max-width:40vw}
+}
+/* Keep the readings legible against white cloud and sky at sea level. */
+#hud:has(.afterEntry){background:linear-gradient(#020913f0,#020913b8 56px,transparent 118px),
+ linear-gradient(0deg,#020a14d9,transparent 108px)}
+#hud:has(.afterEntry) #instruments,#hud:has(.afterEntry) #cue:not(:empty){
+ background:#051522d9;box-shadow:0 0 0 5px #051522d9;border-radius:2px}

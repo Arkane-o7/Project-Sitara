@@ -12,7 +12,7 @@
 
 [Play Web-22 Flight](http://127.0.0.1:4339/flight.html) · [Package details](documentation/browser-week.md#web-22-flight). The verified local ZIP is in .local/crew-loop/artifacts/package. Restart from main with `python3 .local/crew-loop/artifacts/verify/launch22-01/Sitara-Web-22-Flight/serve_web.py --no-open --port 4339`. Preserve this extraction.
 
-**Next action.** [Pilot the entry](http://127.0.0.1:4185/flight.html?practice=entry) in the 4185 preview. Compare Q ×3 held through contact with R at blackout. Show first-contact miss, peak load and approach speed for the pilot and make the original entry easy to revisit. Verify the original branch, rescue role, phone controls, F3 and a failed attempt. Package Web-26 from a fresh stage. Verify main with the flow17 mixer check. The entry forecast on main was rebuilt and checked in aim32. Check both quiet holds and the outer count including Unreal and Movies. flow13 left little room for another 0.53 GB packaging forecast. Preserve the 4c7c3b5 fallback, working sites and parallel worktrees.
+**Next action.** [Fly the entry](http://127.0.0.1:4185/flight.html?practice=entry) in the 4185 preview. Hold Q ×3 through contact and choose Rewind entry → Branch → Fly from here. Try R at blackout. Rebuild main pilot and stage exactly the tested pair from touch03. Check touch15-gpu's late start against touch16 and add a user-visible warning for incomplete clips. Review night exposure and camera contrast at 120 km and at sea on Low and High. Forecast a new Web-26 extraction with both quiet checks and the outer count including Unreal and Movies. Budget is tight after the touch16 archives. Keep the 4c7c3b5 fallback, working sites and parallel worktrees.
 
 ## Earlier optional camera checkpoints
 

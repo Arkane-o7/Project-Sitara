@@ -12,7 +12,7 @@ const label=(p:ExpectedContact|null|undefined)=>{
 
 // Azimuthal equidistant about the scheduled recovery point, north up.
 // Preserve the physical distance ratio even when a large miss zooms out.
-function point(target:Target,p:ExpectedContact,scale:number){
+export function landingPoint(target:Target,p:Pick<ExpectedContact,'latitude'|'longitude'|'miss'>,scale:number){
   const rad=Math.PI/180
   const lat=p.latitude*rad,dl=(p.longitude-target.targetLon)*rad,phi=target.targetLat*rad
   const east=Math.sin(dl)*Math.cos(lat)
@@ -63,12 +63,12 @@ export function entryEstimate(){
     if(!located)return
     const show=comparison&&b.miss!==null
     const scale=42/Math.max(1.25*w.radius,a.miss!,show?b.miss!:0)
-    const xy=point(w,a,scale)
+    const xy=landingPoint(w,a,scale)
     zone.setAttribute('r',String(w.radius*scale))
     locate(impact,xy)
     alternative.style.display=link.style.display=show?'':'none'
     if(show){
-      const uv=point(w,b,scale)
+      const uv=landingPoint(w,b,scale)
       locate(alternative,uv)
       link.setAttribute('d','M'+xy.join(' ')+' L'+uv.join(' '))
     }

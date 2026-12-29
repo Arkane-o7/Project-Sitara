@@ -63,7 +63,7 @@ export function returnConsole(pilot:Pilot,queue:Queue,log:()=>void,review:()=>vo
     if(d)write(open,hint(f.phase==='recovered'?'Recovery log · N':f.role===7?'Recovery team · N':
       f.phase==='countdown'?'Pad escape · N':
       f.phase==='escape'||f.phase==='reorient'?'Escape instruments · N':
-      f.phase==='orbit'?'Return to Earth · N':'Return and recovery · N'))
+      f.phase==='orbit'?'Return to Earth · N':f.phase==='afloat'?'Recovery · N':'Return and recovery · N'))
     if(!panel.open)return
     if(!d||!live){close();return}
     const final=d.options.length===0

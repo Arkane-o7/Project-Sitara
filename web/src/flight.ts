@@ -1,5 +1,6 @@
 import './flight.css'
 import {entryBank} from './entry-bank'
+import {contactReport,touchdown} from './touchdown'
 import {launchInstruments} from './launch-instruments'
 import {flightCapture} from './flight-capture'
 import {retryBurn,serviceBurn} from './insertion'
@@ -181,6 +182,7 @@ async function start(){
   const act=(name:Command,value=0)=>queue(()=>replay.active?Promise.resolve():pilot.act(name,value))
   const burn=serviceBurn(pilot,act,canvas)
   const bank=entryBank(pilot,queue,canvas)
+  const landed=touchdown(pilot,openReplay)
   const helm=piloting(pilot,act,()=>!composing&&!onTitle&&!beginning&&!inspecting&&!drawer.open&&!desk.visible()&&
     !replay.active&&!replay.pending&&world.cameras.mode!=='map'&&!document.querySelector('dialog[open]'))
   async function centreStick(){
@@ -308,6 +310,7 @@ async function start(){
     const inserting=burn.sync(f,flying,turning)
     const cutting=change.sync(f,flying,turning,composing)
     bank.sync(f,flying&&!turning&&!composing)
+    landed(f,flying&&!turning&&!composing)
     hud.classList.toggle('entryFlight',f.entry.active&&!turning)
     if(turning)globe.update()
     const walkingNow=world.cameras.mode==='walk'&&!f.boarded
@@ -324,7 +327,7 @@ async function start(){
     text('#openCover',keyHint(a.sealed?'Open covers · O':'Close covers · O'))
     hud.classList.toggle('following',!!recoveryShot(f)&&!turning&&
       ['chase','director'].includes(world.cameras.mode)&&!replay.active)
-    const landing=f.phase==='entry'||f.rig.start!==null
+    const landing=f.phase==='entry'||f.rig.start!==null||f.phase==='failed'&&f.home.entry!==null
     hud.classList.toggle('landing',landing&&!turning&&!cabin&&!replay.active)
     const captions=$('#caption')
     const narrow=!replay.active&&matchMedia('(max-width:600px) and (orientation:portrait)').matches
@@ -582,7 +585,7 @@ async function start(){
       if(fly||card||record)world.prepareCabin(pilot.state)
       // Initialise the first command before the controls become visible.
       beginning=false
-      setCamera(fly||record&&(pilot.state.authority||pilot.state.insertion?.manual||pilot.state.steering.active&&pilot.state.steering.mode==='hold')?'chase':cinema?'cinematic':pilot.state.field?'walk':card||pilot.state.yard?.live?'chase':pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && pilot.state.phase==='pad' && (arm||options.has('walk')||!!record&&pilot.state.role===1&&foot.away())?'walk':'director')
+      setCamera(fly||record&&(pilot.state.authority||pilot.state.insertion?.manual||pilot.state.role===1&&pilot.state.home.entry!==null||pilot.state.steering.active&&pilot.state.steering.mode==='hold')?'chase':cinema?'cinematic':pilot.state.field?'walk':card||pilot.state.yard?.live?'chase':pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && pilot.state.phase==='pad' && (arm||options.has('walk')||!!record&&pilot.state.role===1&&foot.away())?'walk':'director')
       refresh()
       draw()
       if(fly&&!manual){
@@ -818,6 +821,7 @@ async function start(){
   function review(){openReplay()}
   function openReplay(atTick?:number){
     if(replay.pending)return
+    capture.finish(replay.active?'Back in flight.':'Replay opened.')
     helm.stop()
     if(drawer.open)close()
     if(inspecting)leaveStudy()
@@ -851,7 +855,7 @@ async function start(){
       await centreStick()
       close()
       previousShot=undefined
-      setCamera(pilot.state.authority||pilot.state.insertion?.manual?'chase':'director')
+      setCamera(pilot.state.authority||pilot.state.insertion?.manual||pilot.state.entry.active?'chase':'director')
       previous=performance.now()
       draw()
     })
@@ -886,6 +890,9 @@ async function start(){
     const f=pilot.state
     option('Replay this flight',review)
     if(f.escape?.canRevisit&&!replay.active)option('Return to the escape decision',revisit)
+    const contact=contactReport(f)
+    if(!replay.active&&f.role===1&&f.home.entry!=null&&(contact||f.phase==='failed'))
+      option('Rewind entry',()=>openReplay(Number(f.home.entry)))
     if(f.releaseTick!==null) {
       const certified=pilot.events.some(e=>e.kind==='orbit-certified')
       const recovery=f.phase==='recovered'
@@ -908,6 +915,12 @@ async function start(){
           ['Grid stroke',Math.round(f.escape.grids*100)+'%'],['Branch',String(f.branch)]]:
         [['Height · sphere',km(f.altitude)],['Speed · inertial',f.speed.toFixed(1)+' m/s'],
          ['Perigee',km(f.perigee)],['Apogee',km(f.apogee)],['Quiet turns',f.turns.toFixed(6)],['Branch',String(f.branch)]]
+      if(contact){
+        paragraph('First contact · '+contact.status)
+        const rows=[['Contact speed',contact.speed],['Peak on entry',contact.load]]
+        if(contact.miss)rows.unshift(['Miss distance',contact.miss])
+        figures.unshift(...rows.filter(([name])=>name!=='Peak on entry'||!recovery))
+      }
       for(const [name,value] of figures){
         const pair=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd')
         dt.textContent=name;dd.textContent=value;pair.append(dt,dd);dl.append(pair)
