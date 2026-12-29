@@ -167,6 +167,7 @@ export async function loadRoom(renderer:T.WebGPURenderer){
   scene.add(key,rear)
   let view='gallery',yaw=0,pitch=0,zoom=1
   let tracked='',lastDynamic=-1
+  let renderedTick:string|null=null
 
   function set(name:string){
     view=name;yaw=0;pitch=0;zoom=1
@@ -241,9 +242,10 @@ export async function loadRoom(renderer:T.WebGPURenderer){
     }
     renderer.clear()
     renderer.render(scene,camera)
+    renderedTick=f.tick
   }
   function report(){
-    return {view,desks:all.length,chairs:seated.length,agents:people.length,triangles,
+    return {view,renderedTick,desks:all.length,chairs:seated.length,agents:people.length,triangles,
       eye:vector(camera.position),aim:vector(camera.getWorldDirection(new T.Vector3())),optical:direct.visible,tracked,
       fov:camera.getEffectiveFOV(),...lcd.report()}
   }

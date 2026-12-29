@@ -50,8 +50,34 @@ try{
     // The approach gauge and chart repaint at least every five simulation
     // ticks. Compare exact values at a shared tick, bounding the interim age.
     const probe=await read()
+    // A reply can arrive after the RAF and before an external observer.
+    // Inspect both sides of that boundary without disturbing frame timing.
+    const pairs=await page.evaluate(async()=>{
+      const rows=[]
+      const now=()=>{
+        const v=JSON.parse(window.render_game_to_text())
+        return {tick:Number(v.state.tick),plot:Number(v.room.approachTick),
+          current:Number(v.state.recovery.approach.tick),worker:Number(v.workerTick),
+          rendered:Number(v.room.renderedTick),events:v.events.length,expected:v.state.events}
+      }
+      for(let i=0;i<24;i++){
+        const frame=await new Promise(resolve=>requestAnimationFrame(()=>resolve(now())))
+        await new Promise(resolve=>setTimeout(resolve,8))
+        rows.push([frame,now()])
+      }
+      return rows
+    })
+    await writeFile(out+'/'+tag+'-age.json',JSON.stringify(pairs)+'\n')
     const age=BigInt(probe.state.tick)-BigInt(probe.room.approachTick)
     assert.ok(age>=0n&&age<=4n,'plot sample age '+age)
+    for(const row of pairs.flat()){
+      assert.ok(Number.isSafeInteger(row.worker))
+      assert.equal(row.current,row.tick)
+      assert.equal(row.rendered,row.tick)
+      assert.ok(row.worker>=row.tick)
+      assert.equal(row.events,row.expected)
+      assert.ok(row.tick>=row.plot&&row.tick-row.plot<=4,'live plot '+JSON.stringify(row))
+    }
     const same=await page.waitForFunction(()=>{
       const v=JSON.parse(window.render_game_to_text())
       return v.state.tick===v.room.approachTick?v:false

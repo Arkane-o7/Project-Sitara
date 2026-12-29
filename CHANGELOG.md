@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Repaired the live flight clock and recovery chart comparison when the worker completes a step between frames. The text view identifies the latest worker tick separately and preserves the event list that belongs to the drawn frame [Review](documentation/browser-week.md#web-10b-and-the-live-clock).
+
 - The Mac editor now shows the wind-aligned entry wake and the cooling shield. The approach camera keeps the cover chutes in view and small phones reserve room for the flight panels [Review](documentation/m2-entry-light.md#mac-editor-checks).
 
 - The browser follows the returning capsule after service separation. A curved wake responds to heating and air-relative flow while the shield cools on its own thermal history. U now hides the visible focus border for clean shots. [Review](documentation/m2-entry-light.md#browser-checks).

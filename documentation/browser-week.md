@@ -209,3 +209,60 @@ In muted headless Chrome on this Mac the offline Begin button appeared after 384
 Phase starts and the recovery layout check were interrupted and passed on a fresh run. Preparation, field survey, crew walk, 37.53 m lift, boarding, control inputs, weather, tracking, communication, recording transfer, corrupt file rejection, checkpoint retention, orbital insertion, abort, entry, splashdown, recovery, pause, resume and replay passed. See the local `artifacts/check-09`, `artifacts/verify/{b09,web09}*.log` and `artifacts/verify/web09r-{journey,sea}.jpg`. The capsule is still very dark during night entry. Physical touch, other browsers, Windows, low-end machines and a current standalone Unreal build remain open.
 
 The first full paired launch poll (web09r-control) stopped with ENOENT at the missing Low trace. I left the older pilot's recordings separate, captured 19 frames with `python3 tools/desktop.py --mute --offscreen --control --low` and reran `UE=../artifacts/ue/offscreen ART=$D/web09s/control node --experimental-strip-types test/control.mjs` from web with BASE as above. Tick 641 began a 600-tick hold, tick 773 paused and tick 1981 released the vehicle once. WebGPU, Low WebGL 2 and emulated touch matched their paired inputs including lost contact, restore and scrub. See the two `web09s-*.log` files and `artifacts/ue/offscreen/control-low` in the test checkout.
+
+## Web-10 from an extraction
+
+29 December 2026 UTC. [Play Web-10](http://127.0.0.1:4197/flight.html) or [start on Low WebGL 2](http://127.0.0.1:4197/flight.html?quality=low&backend=gl). Choose **Choose phase → Atmospheric entry → Start here** to see the [entry lighting and return camera](m2-entry-light.md). **N** shows the return desk. Close the desk and use **U** for a clean view. **Parachute descent** starts just before the daylight cover separation. The brightness of the gas and shield is estimated. The effect reads the live flight state.
+
+The local `artifacts/package/Sitara-Web-10.zip` from source `93d956c` contains 36,312,214 bytes. SHA-256 is `2fea83d376ff87386e6044cce928f4627b4b068ce06ab204c54dcf07b1412700`. All 54 site files passed verification in separate extractions. The game model remains `62b83e9089d0`. The copies in the main and test checkouts compared equal. Use the launcher in the main checkout. Keep Web-09 on 4196 for its browser storage. A different localhost port has separate local saves.
+
+```sh
+python3 tools/quiet.py --check
+python3 artifacts/package/Sitara-Web-10/serve_web.py --verify-only
+python3 artifacts/package/Sitara-Web-10/serve_web.py --no-open --port 4197
+```
+
+Repeat the Web-09 commands with port 4197 and fresh folders under `artifacts/check-10`. For this run the second pilot was `artifacts/check-10/Sitara-Web-10/site/pilot.mjs` straight from the archive. Use the same file for both flight and yard comparisons. Generate each scene with `python3 tests/yard_scene.py PILOT --assets build/assets --output OUTPUT`. Run `tests/phase_starts.py` with `--day`, `--short` and `--escape` pointing at the new flight, early and abort directories. For the camera comparisons use the High and Low Mac captures from [the editor tests](m2-entry-light.md#mac-editor-checks).
+
+```sh
+cd web
+export BASE=http://127.0.0.1:4197 D=../artifacts/check-10
+INDEX=$D/Sitara-Web-10/build-info.json ART=$D/w10a/package node test/package.mjs
+for route in entry-light entry-frame descent; do
+  ART=$D/w10a/$route node --experimental-strip-types test/$route.mjs || exit 1
+done
+python3 ../tests/cover_frame.py $D/w10a/descent
+python3 ../tests/entry_views.py $D/w10a/entry-light ../artifacts/ue/offscreen/reentry/rim29
+python3 ../tests/entry_views.py $D/w10a/entry-light ../artifacts/ue/offscreen/reentry-low-1024x576/rim30 --low
+REF=$D/ground/native SCENE=$D/native-scene.json ART=$D/w10c/ground node --experimental-strip-types test/ground.mjs
+```
+
+The test checkout preserves logs in `artifacts/verify` and captures in `artifacts/check-10`. The cold opening reached Begin in 352 ms on Low WebGL 2 and 249 ms on automatic WebGPU, both at 1280 × 720, with off-site requests blocked. Both opened vehicle inspection, returned and boarded. Web10 native and archive pilots matched the full recovery at 5,146,158 ticks and 381 events, short exercise at 283,650 and 154, and escape at 93,714 and 119. All four restores and all eight starts matched. Both yard runs and preparation starts passed. The independent scene dumps were byte-identical across 44 states, 33 movable pad transforms and 16 axle positions.
+
+- W10a passed the entry and exact replay tests on both tiers. At peak the browser and Mac warm pixel counts were 4,431 and 4,638 on High, 4,473 and 4,825 on Low. All six common snapshots on both tiers reported zero position and velocity differences. The projected capsule cleared both portrait panels by at least nine pixels. Inspect the four daylight series and the night study.
+- W10b covered return and recovery, escape, replay and branching, portable flights and rejected files, restart checkpoints, walking and ingress, keyboard and controller operations, orbit and attitude, launch control, both pad visits, survey and tracking cameras. The paired lift rose 37.53 m. See `artifacts/verify/web10walk.jpg` and `web10approach.jpg`.
+- W10c checked the three preparation choices, starts, room and seven control duties, the weather front and its image contrast, radio, title and resume. View `artifacts/verify/web10control.jpg`. Each tier had zero maximum numerical difference against the corresponding earlier Mac room captures at 28 tracking, 37 communications and 53 recovery observations. See `web10h` and `web10l` logs. Those station checks reuse the same flight model and unchanged room. They are separate from the freshly built Mac return tests.
+
+W10d passed control reload during a hold, tracking, communication and the 1× entry profile. On this Mac each room camera and entry averaged 60.0 fps across 240 intervals. At 1920 × 1080 WebGPU, entry median, p95 and p99 were 16.70, 16.70 and 16.80 ms. On 1280 × 720 WebGL 2 Low they were 16.70, 16.80 and 16.80 ms. Neither had an interval above 100 ms. Headless, muted Chrome on the same computer cannot establish low-end or physical phone performance.
+
+The live recovery check in W10d **failed** with a seven-tick chart age against a four-tick maximum. Web-10 remains available for comparison. Use the corrected build below.
+
+## Web-10b and the live clock
+
+Open [Web-10b](http://127.0.0.1:4198/flight.html) or [Low](http://127.0.0.1:4198/flight.html?quality=low&backend=gl). For a stopped server use `python3 artifacts/package/Sitara-Web-10b/serve_web.py --port 4198` in the main checkout. Try **Choose phase → Night splashdown → Start here**. Press **N**, select **Recovery team**, open the [room](m3-room.md#recovery-chair) and choose **Search plot**. Launch and follow after the interlock clears.
+
+W10-age-red sampled the previous extraction in a browser animation callback and again 8 ms later. In all 24 pairs the first observation used a plot no more than four steps old. The second could compare an updated flight reply with the preceding frame. At 10×, a flight step of 50 ms occupies only 5 ms of wall time. A worker advance of three ticks after a chart age of four produced the observed seven.
+
+The flight display now updates the HTML instruments for live advances at the start of the same draw as the room. The text view retains the actual presented state and its matching event prefix. The most recent worker tick is separately observable in `workerTick`. The actual room renderer records `room.renderedTick` after submission. Measured packet times, chart sampling period, ship positions and the dynamic flight law are unchanged. The [test](../web/test/recovery-live.mjs) retains its original age and exact chart and sea level tests. It checks 24 further pairs outside the timing sample against the room render, approach step, worker and event count.
+
+W10-frame1 on port 4185 gave ages of zero or three in the 96 readings across the two tiers. Worker replies led the draw by up to four ticks. The original age assertion passed too. W10e passed live replay, live control, both replay branches, the keyboard and controller exercises, entry and recovery desks. The phase test lost its Vite page while the source was being formatted. Repeat it on an immutable extraction. The Mac fallback signature passed before and after reclaiming [old intermediates](../STORAGE.md#superseded-editor-compilation).
+
+The 36,312,420-byte `Sitara-Web-10b.zip` has SHA-256 `a809c594069b052db16cbfe80f79b16b783384adc816689950bc3597887d1eb3`. Both independent extractions passed the 54-file verification and matched by recursive comparison. The opening test boarded on WebGL 2 Low and WebGPU after 343 and 260 ms to Begin respectively. All flight, effects and mixer binaries match Web-10 byte for byte. Use its native reference files with the new package manifest and listener.
+
+```sh
+cd web
+export BASE=http://127.0.0.1:4198 D=../artifacts/check-10b REFROOT=../artifacts/check-10
+INDEX=$D/Sitara-Web-10b/build-info.json ART=$D/clock1/package node test/package.mjs
+ART=$D/clock1/recovery-live node --experimental-strip-types test/recovery-live.mjs
+REF=$REFROOT/starts/native SAVED=$REFROOT/early/native/orbit.sitara ART=$D/clock1/starts node --experimental-strip-types test/starts.mjs
+```

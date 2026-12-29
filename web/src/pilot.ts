@@ -179,7 +179,7 @@ export class Pilot {
   events:FlightEvent[]=[]
   mapBody:number|null=null
   forecast?:Forecast
-  onchange:(reply:Reply,seek:boolean)=>void=()=>{}
+  onchange:(reply:Reply,seek:boolean,advance:boolean)=>void=()=>{}
   constructor() {
     this.worker.onmessage=({data:{id,result,error}})=>{
       const task=this.waiting.get(id)
@@ -209,7 +209,7 @@ export class Pilot {
       const p=reply.forecast
       this.forecast=p&&p.tick===reply.state.tick&&p.events===reply.state.events&&p.model===reply.state.model?p:undefined
       this.events.push(...reply.events)
-      this.onchange(reply,seek&&!continuous)
+      this.onchange(reply,seek&&!continuous,text.startsWith('advance '))
       if(reply.result)throw Error(reply.message)
       return reply
     }

@@ -335,11 +335,16 @@ async function start(){
     replay.refresh()
   }
   addEventListener('resize',refresh)
-  pilot.onchange=(reply,seek)=>{
+  // The worker may finish the next step partway through a display frame.
+  // Keep the DOM clock, instrument panels and 3-D scene on the same reply.
+  let dirty=false
+  let presented=pilot.state,frameEvents=pilot.events
+  pilot.onchange=(reply,seek,advance)=>{
     checkpoints.write(reply.checkpoints)
     if(seek){fraction=manualTicks=0;audio.reset();foot.restored()}
     if(reply.forecastError)notice(reply.forecastError)
-    refresh()
+    dirty=advance&&!manual
+    if(!dirty)refresh()
   }
   world.cameras.override=()=>{
     if(directed&&!onTitle&&!inspecting&&!desk.visible())setCamera('chase')
@@ -368,6 +373,7 @@ async function start(){
   }
   let drawnWidth=innerWidth,drawnHeight=innerHeight,listener=0
   function draw(){
+    if(dirty){dirty=false;refresh()}
     if(visiting()>=0&&!canVisit())setCamera('director')
     if(!directed && pilot.state.met>60 && serviceView(world.cameras.mode))setCamera('director')
     if(pilot.state.boarded && world.cameras.mode==='walk') setCamera(pilot.state.access.manual?'seat':'director')
@@ -395,6 +401,8 @@ async function start(){
       refresh()
       notice('Tracking ended at the surface. Following the crew.','event')
     }
+    presented=pilot.state
+    frameEvents=pilot.events
   }
   async function begin(record?:string|null,exercise=false,card?:PhaseCard){
     if(beginning)return
@@ -1158,34 +1166,40 @@ async function start(){
     else if(onTitle && motion)elapsed+=ms/1000
     draw()
   }
-  window.render_game_to_text=()=>JSON.stringify({
-    state:pilot.state,backend:world.backend,driver,directed,mode:onTitle?'title':world.cameras.mode,
-    opening:onTitle?{moving:motion,elapsed}:null,
-    replay:replay.report(),
-    map:options.has('probe')&&world.cameras.mode==='map'?globe.report():null,
-    study:inspecting?study?.report():null,plume:options.has("probe")?world.plume():undefined,
-    reading:flightView(world.cameras.mode)?separation(pilot.state,carrier(world.cameras.mode,pilot.state)):null,
-    optics:options.has('probe')?world.cameras.optics():undefined,
-    mst:options.has('probe')?world.position('FLP.MST'):undefined,
-    rescue:options.has('probe')?world.rescue():undefined,
-    hall:options.has('probe')?world.hall():undefined,
-    entryLight:options.has('probe')?world.entryLight():undefined,
-    sea:options.has('probe')?world.sea():undefined,
-    fabric:options.has('probe')?world.fabric():undefined,
-    wings:options.has('probe')?world.wings():undefined,
-    grids:options.has('probe')?world.grids():undefined,
-    audio:options.has('probe')?audio.report():undefined,
-    room:options.has('probe')?desk.room.report():undefined,
-    memory:options.has('probe')?world.renderer.info.memory:undefined,
-    basis:'ECI metres with north +Z. Render positions are east, up, south relative to the active mass centre.',
-    resolution:[canvas.width,canvas.height],cm:world.position('CM'),west:world.position('HS.1'),
-    bridgeEnd:world.connector('ARM','crossing'),cryoEnd:world.connector('UMB','cryo'),plugEnd:world.connector('T0','west'),
-    arm:world.position('ARM'),events:options.has('probe')?pilot.events:pilot.events.slice(-6),
-    cabin:world.cabin(),lift:world.position('LIFT'),eye:world.cameras.camera.position.toArray(),
-    workLens:pilot.state.yard?.live?world.cameras.workView:null,
-    workAim:pilot.state.yard?.live?[world.cameras.yaw,world.cameras.tilt,world.cameras.zoom]:null,
-    task:pilot.state.yard?.live?[pilot.state.yard.title,pilot.state.yard.panel?.note,pilot.state.yard.panel?.options[0].label]:
-      (visiting()>=0?firstCard(visiting()):(world.cameras.mode==='walk'?route:task)(pilot.state)).slice(0,3)
-  })
+  window.render_game_to_text=()=>{
+    // Keep the rendered state and its event prefix together even if another
+    // step finished or a seek replaced the log before the next animation.
+    const state=presented
+    const events=frameEvents.length===state.events?frameEvents:frameEvents.slice(0,state.events)
+    return JSON.stringify({
+      state,workerTick:pilot.state.tick,backend:world.backend,driver,directed,mode:onTitle?'title':world.cameras.mode,
+      opening:onTitle?{moving:motion,elapsed}:null,
+      replay:replay.report(),
+      map:options.has('probe')&&world.cameras.mode==='map'?globe.report():null,
+      study:inspecting?study?.report():null,plume:options.has("probe")?world.plume():undefined,
+      reading:flightView(world.cameras.mode)?separation(state,carrier(world.cameras.mode,state)):null,
+      optics:options.has('probe')?world.cameras.optics():undefined,
+      mst:options.has('probe')?world.position('FLP.MST'):undefined,
+      rescue:options.has('probe')?world.rescue():undefined,
+      hall:options.has('probe')?world.hall():undefined,
+      entryLight:options.has('probe')?world.entryLight():undefined,
+      sea:options.has('probe')?world.sea():undefined,
+      fabric:options.has('probe')?world.fabric():undefined,
+      wings:options.has('probe')?world.wings():undefined,
+      grids:options.has('probe')?world.grids():undefined,
+      audio:options.has('probe')?audio.report():undefined,
+      room:options.has('probe')?desk.room.report():undefined,
+      memory:options.has('probe')?world.renderer.info.memory:undefined,
+      basis:'ECI metres with north +Z. Render positions are east, up, south relative to the active mass centre.',
+      resolution:[canvas.width,canvas.height],cm:world.position('CM'),west:world.position('HS.1'),
+      bridgeEnd:world.connector('ARM','crossing'),cryoEnd:world.connector('UMB','cryo'),plugEnd:world.connector('T0','west'),
+      arm:world.position('ARM'),events:options.has('probe')?events:events.slice(-6),
+      cabin:world.cabin(),lift:world.position('LIFT'),eye:world.cameras.camera.position.toArray(),
+      workLens:state.yard?.live?world.cameras.workView:null,
+      workAim:state.yard?.live?[world.cameras.yaw,world.cameras.tilt,world.cameras.zoom]:null,
+      task:state.yard?.live?[state.yard.title,state.yard.panel?.note,state.yard.panel?.options[0].label]:
+        (visiting()>=0?firstCard(visiting()):(world.cameras.mode==='walk'?route:task)(state)).slice(0,3)
+    })
+  }
 }
 start().catch(problem)
