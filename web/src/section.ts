@@ -1,3 +1,4 @@
+import {surfaceCoordinates} from './surface-uv'
 import * as T from 'three/webgpu'
 
 type Library={
@@ -113,6 +114,8 @@ export class Sections {
       const g=new T.BufferGeometry()
       g.setAttribute('position',new T.InterleavedBufferAttribute(data,3,0))
       g.setAttribute('normal',new T.InterleavedBufferAttribute(data,3,3))
+      const period=b.original.userData.tilePeriod
+      if(period)surfaceCoordinates(g,period,b.original.hasAttribute('tangent'))
       g.boundingSphere=b.original.boundingSphere
       b.sliced=g
       mesh.geometry=g

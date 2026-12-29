@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · Q02 · Mapped browser hardware
+
+In the surface worktree used the Web-10b site data and ran `npm --prefix web run build` and `npm --prefix web run preview -- --port 4318`. In web ran `node --experimental-strip-types test/surface-uv.mjs`, then `BASE=http://127.0.0.1:4318 ART=../artifacts/study node test/study.mjs` and [the same route for surfaces](documentation/visual-overhaul.md#verification) into artifacts/mapped. Passed indexed hard corners, low slices, indexed colour transfer, detached layers and 1,592 High / 752 Low cut caps including phone Low. Inspected both tiers. Reduced the mottled cockpit deck after artifacts/finish. At 1280 × 720 both tiers retained ≤16.8 ms p95 warm intervals across the five measured views. Peak renderer-reported totals in these snapshots rose 192.1→209.7 MB High and 154.4→158.4 MB Low. These are sampled renderer counters, not hardware memory peaks. Full flight, native materials and real low-end hardware remain open.
+
 ## 2026-12-29 · Q02 · Browser surface baseline
 
 On feature/surface-light, ran [the fixed-view route](documentation/visual-overhaul.md#verification) against Web-10b. Both backends passed eight shots each at 1280 × 720. Inspected artifacts/before including hatch at tick 758, the crew at 5146158 and the console at 176595. Hardware lacks texture coordinates and all four main GLBs lack embedded texture maps. Hatch lighting is flat and warm. Baseline 45-interval p95 values were 16.7–16.8 ms on this host. Live and low-end timing remain separate.

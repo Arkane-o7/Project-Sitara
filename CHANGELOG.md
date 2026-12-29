@@ -1,5 +1,7 @@
 # Sitara changelog
 
+- 29 December 2026 · Surface branch adds generated brushed metal, woven cloth, foil, concrete, paint, rubber, deck and wood finishes to the browser, including cutaway views.
+
 ## Unreleased
 
 - Verified the Web-10b archive with both graphics paths, through crew recovery, replays, held polls, paired desks and live entry. The test Mac sustained 60 fps in the timed room, chart and entry samples. [Review](documentation/browser-week.md#extracted-route-checks--29-december).

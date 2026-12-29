@@ -1,3 +1,4 @@
+import {finish} from './finishes'
 import * as T from 'three/webgpu'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {file,low,options} from './platform'
@@ -22,7 +23,11 @@ function surfaces(src:T.Object3D,filter:(surface:string)=>boolean){
     const layer=node.userData.surface??node.parent?.userData.surface
     if(!filter(layer))return
     const m=node.material as T.MeshStandardMaterial, g=node.geometry as T.BufferGeometry
-    const shade=m.emissiveIntensity>0&&m.emissive.getHex()!==0?'light':m.metalness>.48?'metal':'matte'
+    const layerType=m.name.slice(7)
+    const shade=m.emissiveIntensity>0&&m.emissive.getHex()!==0?'light':m.metalness>.48?'metal':
+      ['veneer','oak','birch','doorwood'].includes(layerType)?'wood':
+      ['housing','keypad','plinth','worktop','trough'].includes(layerType)?'deck':
+      ['seatCloth','cotton0','cotton1','cotton2'].includes(layerType)?'fabric':'matte'
     const out=bins.get(shade)??{pos:[],nor:[],tint:[],index:[]}
     bins.set(shade,out)
     const base=out.pos.length/3
@@ -44,6 +49,9 @@ function surfaces(src:T.Object3D,filter:(surface:string)=>boolean){
     g.setIndex(b.index)
     const m=key==='light'?new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}):
       new T.MeshStandardMaterial({vertexColors:true,roughness:key==='metal'?.39:.765,metalness:key==='metal'?.53:.015})
+    if(m instanceof T.MeshStandardMaterial&&key!=='matte'){
+      finish(g,m,low,key==='metal'?'brushed':key==='wood'?'wood':key==='fabric'?'fabric':'deck')
+    }
     return {g,m}
   })
 }

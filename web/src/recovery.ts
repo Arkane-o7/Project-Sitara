@@ -1,3 +1,4 @@
+import {finishAssembly} from './finishes'
 import * as T from 'three/webgpu'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {visor} from './visor'
@@ -9,6 +10,7 @@ const upperBody=['REC.Suit','REC.Head','REC.ForeL','REC.ForeR']
 // position from a sighting, a search target, or the capsule ground track.
 export async function recoveryAssets(low:boolean) {
   const {scene}=await new GLTFLoader().loadAsync(low?'/recovery-low.glb':'/recovery.glb')
+  finishAssembly(scene,low)
   const parts=new Map<string,T.Object3D>()
   const lenses=new Map<T.Object3D,ReturnType<typeof visor>>()
   let work:T.SpotLight

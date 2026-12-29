@@ -1,3 +1,4 @@
+import {finishAssembly} from './finishes'
 import * as T from 'three/webgpu'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { file } from './platform'
@@ -39,6 +40,8 @@ export async function loadAssembly(low:boolean) {
       }
     })
   }
+  finishAssembly(ship,low)
+  finishAssembly(pad,low)
   return {ship,pad,parts,objects}
 }
 export type Assembly = Awaited<ReturnType<typeof loadAssembly>>
