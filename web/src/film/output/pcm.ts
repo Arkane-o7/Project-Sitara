@@ -1,4 +1,4 @@
-import {defaults,fields} from '../../acoustics'
+import {defaults,fields,stations} from '../../acoustics'
 import {speaker} from '../../speaker.mjs'
 import {tickHz} from '../project'
 import {sampleRate} from './cadence'
@@ -32,7 +32,10 @@ function controls(name:Stem,gains:number[],packet:Float64Array){
     const pass=i===0||name==='mix'||bus[name]===i
     p[fields+i]=pass?Math.min(1,defaults[i]*(gains[i]??1)):0
   }
-  if(name==='engines')p[10]=0
+  if(name==='engines'){
+    p[10]=0
+    for(const i of stations)p[i]=0
+  }
   if(name==='vent')p[13]=p[17]=p[22]=0
   return p
 }

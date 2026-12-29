@@ -26,8 +26,18 @@ enum {
     SI_S_BLAST, SI_S_DELAY, SI_S_PAN, SI_S_BRIGHT,
     SI_S_JET, SI_S_EMIT, SI_S_RANGE, SI_S_JET_PAN, SI_S_JET_HIGH,
     SI_S_SECOND, SI_S_SECOND_EMIT, SI_S_SECOND_RANGE, SI_S_SECOND_PAN, SI_S_SECOND_HIGH,
-    SI_S_RESTRAINED, SI_MIX_SIZE
+    SI_S_RESTRAINED, SI_S_ROOM, SI_S_STATIONS, SI_S_STRIDE=5,
+    SI_MIX_SIZE=SI_S_STATIONS+3*SI_S_STRIDE
 };
+// Independent near-field receiver in the fictional fitting room. The three
+// inputs contain head xyz (m), gauge Pa, air mode (0 idle/1 fill/2 relief),
+// portable fan fraction, loose ring and faceplate transmission. Output
+// per station is airflow, fan, breathing gain, stereo bearing and lag (s).
+enum {
+    SI_R_TIME, SI_R_RATE, SI_R_SEED, SI_R_EYE, SI_R_RIGHT=6, SI_R_STATIONS=9,
+    SI_R_STRIDE=8, SI_ROOM_INPUT=SI_R_STATIONS+3*SI_R_STRIDE
+};
+SI_EXPORT int si_listen_room(const double* room,double* output);
 SI_EXPORT double si_wave_time(double dx,double dy,double dz,double speed,
                               double east,double north,double up);
 SI_EXPORT int si_listen(const double* input,int knots,double* output);
@@ -49,6 +59,7 @@ typedef struct si_synth si_synth;
 enum { SI_BUS_MASTER, SI_BUS_AIR, SI_BUS_STRUCTURE, SI_BUS_CREW, SI_BUS_RADIO, SI_BUS_INTERFACE,
        SI_BUS_AMBIENCE, SI_BUS_SCORE, SI_BUS_QUIET, SI_BUS_MONO, SI_LEVELS };
 enum { SI_AUDIO_BLOCK=1024 };
+SI_EXPORT int si_synth_fields(void);
 SI_EXPORT si_synth* si_synth_new(void);
 SI_EXPORT void si_synth_free(si_synth* s);
 // seek clears all clocks and previous tails. Pose and levels are copied.

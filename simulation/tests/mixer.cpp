@@ -115,6 +115,33 @@ int main(){
     // No tail from the previous run when replacing the receiver.
     pose[SI_S_CABIN]=pose[SI_S_BUFFET]=pose[SI_S_STRUCTURE]=0;
     TEST(onset(hear())<0);
+    // A suit room is isolated from the range. Only the actual active
+    // sources reach their assigned stems, including after a listener reset.
+    TEST(si_synth_fields()==SI_MIX_SIZE);
+    levels={};
+    levels[SI_BUS_MASTER]=1;
+    pose={};
+    pose[SI_S_RATE]=1;
+    pose[SI_S_MET]=-1;
+    pose[SI_S_TIME]=84.25;
+    pose[SI_S_ROOM]=1;
+    pose[SI_S_STATIONS]=.64;
+    pose[SI_S_STATIONS+3]=.8;
+    TEST(onset(hear())<0);
+    levels[SI_BUS_AIR]=1;
+    const auto hiss=hear();
+    TEST(hiss==hear() && rms(hiss,1)>rms(hiss)*2 && rms(hiss)>.001);
+    pose[SI_S_STATIONS]=0;
+    pose[SI_S_STATIONS+1]=.6;
+    TEST(onset(hear())<0);
+    levels[SI_BUS_AMBIENCE]=1;
+    const auto fan=hear();
+    TEST(fan!=hiss && rms(fan)>.0003);
+    levels[SI_BUS_AMBIENCE]=0;
+    pose[SI_S_STATIONS+2]=1;
+    TEST(onset(hear())<0);
+    levels[SI_BUS_CREW]=1;
+    TEST(rms(hear(),1)>0);
     TEST(!si_synth_render(s,SI_AUDIO_BLOCK+1,sr));
     TEST(!si_synth_render(s,256,0));
     si_synth_free(s);

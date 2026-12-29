@@ -81,6 +81,7 @@ export function approachLens(frame:Frame,cameras:Cameras){
   const distance=fixed?1:c.position.distanceTo(aim)
   c.fov=T.MathUtils.clamp(T.MathUtils.radToDeg(2*Math.atan(span*cameras.zoom/(2*distance))),2,152)
   c.setViewOffset(w,h,dx*w,dy*h,w,h)
+  return c.position.distanceTo(aim)
 }
 
 function underbody(){

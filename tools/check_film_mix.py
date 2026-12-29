@@ -23,7 +23,7 @@ def arrival(state):
     return t
 
 
-def inspect(path):
+def inspect(path, *, ambience=True):
     stems = {}
     with ZipFile(path) as z:
         assert z.testzip() is None
@@ -51,7 +51,8 @@ def inspect(path):
                 assert not np.any(x[active:]) and record["padding"] == samples-active
                 stems[name] = x
         assert sorted(stems) == ["ambience", "breathing", "engines", "mix", "structure", "vent"]
-        assert np.any(stems["mix"]) and np.any(stems["ambience"])
+        assert np.any(stems["mix"])
+        assert bool(np.any(stems["ambience"])) == ambience
     return m, stems
 
 
@@ -92,18 +93,59 @@ def check(folder, tier):
     return fixed
 
 
+def crew(folder, tier):
+    # The native pilot independently establishes these event ticks in film-crew.
+    result = {}
+    for name, event, tick in [("charge", "suit-test", 503), ("relief", "suit-pass", 1715),
+                              ("fan", "suit-ventilation", 2050), ("handover", "crew-van", 2200)]:
+        path = folder / f"{tier}-{name}.zip"
+        m, tracks = inspect(path, ambience=name in ("fan", "handover"))
+        assert m["listener"] == "camera"
+        origin = (tick - m["start"])*2400
+        assert {e["sample"] for e in m["events"] if e["kind"] == event} == {origin}
+        assert not np.any(tracks["structure"]) and not np.any(tracks["engines"])
+        assert np.any(tracks["breathing"])
+        vent, fan = tracks["vent"], tracks["ambience"]
+        if name == "charge":
+            assert not np.any(vent[:origin])
+            assert np.any(vent[origin:origin+2400])
+        if name == "relief":
+            assert np.any(vent[:origin]) and np.any(vent[origin:])
+        if name == "fan":
+            # The relief tap closes at tick 2049. All three ventilators spin
+            # up after 2050 and are running when the travel equipment is ready.
+            assert np.any(vent[:origin-2400]) and not np.any(vent[origin:])
+            assert not np.any(fan[:origin]) and np.any(fan[origin+2400:])
+            sample = fan[(2112-m["start"])*2400:(2138-m["start"])*2400].astype(float).mean(axis=1)
+            spectrum = np.abs(np.fft.rfft(sample*np.hanning(len(sample))))
+            freq = np.fft.rfftfreq(len(sample), 1/48000)
+            floor = np.median(spectrum[(freq > 270) & (freq < 330)])
+            for expected in (344, 350, 356):
+                assert max(spectrum[np.abs(freq-expected)<1]) > floor*5
+        if name == "handover":
+            assert not np.any(vent[:origin]) and np.any(vent[origin:])
+            assert [c["sample"] for c in m["changes"]] == [0, origin]
+            assert not np.any(tracks["breathing"][origin:])
+        print(tier, name, "event", origin, "samples", m["samples"], "max", int(abs(tracks["mix"]).max()))
+        for key, waveforms in tracks.items():
+            result[name + "/" + key] = waveforms
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--crew", action="store_true")
     parser.add_argument("tiers", nargs="*", default=["gl", "gpu"])
     args = parser.parse_args()
     first = None
     for tier in args.tiers:
-        tracks = check(args.directory, tier)
+        tracks = (crew if args.crew else check)(args.directory, tier)
         if first:
             for k, v in first.items():
                 assert np.array_equal(v, tracks[k]), k
-            print("Fixed location WAVs identical across rendering backends")
+            print("Room WAVs identical across rendering backends" if args.crew else
+                  "Fixed location WAVs identical across rendering backends")
         first = tracks
 
 

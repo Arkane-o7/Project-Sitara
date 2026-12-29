@@ -120,7 +120,7 @@ struct si_synth {
         const double world=next[SI_S_TIME],speed=next[SI_S_RATE];
         const bool jump=seek || !ready || world<target[SI_S_TIME]-1e-7 ||
             std::abs(world-clock)>.31 || next[SI_S_SEED]!=target[SI_S_SEED] ||
-            speed!=target[SI_S_RATE] || (next[SI_S_MET]>=0 && target[SI_S_MET]<0);
+            next[SI_S_ROOM]!=target[SI_S_ROOM] || speed!=target[SI_S_RATE] || (next[SI_S_MET]>=0 && target[SI_S_MET]<0);
         const double elapsed=world-target[SI_S_TIME];
         for (int i=0;i<2;i++) {
             const int k=i?SI_S_SECOND:SI_S_JET;
@@ -160,6 +160,27 @@ struct si_synth {
         const auto seed=static_cast<uint32_t>(p[SI_S_SEED]);
         Stereo s;
         const double outside=level[SI_BUS_AIR];
+        if (p[SI_S_ROOM]>.5) {
+            for (int i=0;i<3;i++) {
+                const auto* a=p.data()+SI_S_STATIONS+i*SI_S_STRIDE;
+                const auto key=seed+511u+static_cast<unsigned>(i)*37u;
+                const double time=t-a[4];
+                if (a[0]>0 && outside) {
+                    const double hiss=noise(time,9200,key)-.34*noise(time,1430,key+1);
+                    s.pan(.061*outside*a[0]*hiss,a[3]);
+                }
+                if (a[1]>0 && level[SI_BUS_AMBIENCE]) {
+                    // G147 supports harmonics and broadband motor noise.
+                    // Frequencies are fictional and differ between units.
+                    const double bpf=344.+i*6;
+                    const double fan=.006*sine(bpf,time)+.002*sine(2.*bpf,time)+
+                        .012*noise(time,1830,key+2)+.004*noise(time,6510,key+3);
+                    s.pan(level[SI_BUS_AMBIENCE]*a[1]*fan,a[3]);
+                }
+                if (level[SI_BUS_CREW])s.pan(level[SI_BUS_CREW]*a[2]*breath(time+i*1.16,key+4),a[3]);
+            }
+            return s;
+        }
         if (outside && p[SI_S_VENT]>0) {
             const double v=t-p[SI_S_VENT_DELAY];
             const double shut=age<0 || p[SI_S_RESTRAINED]>.5?1.:1.-gate((age-p[SI_S_VENT_DELAY])*6.);
@@ -259,6 +280,7 @@ struct si_synth {
     }
 };
 
+int si_synth_fields(){return SI_MIX_SIZE;}
 si_synth* si_synth_new(){return new(std::nothrow) si_synth;}
 void si_synth_free(si_synth* s){delete s;}
 double* si_synth_buffer(si_synth* s){return s?s->scratch:nullptr;}

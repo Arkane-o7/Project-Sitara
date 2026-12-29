@@ -3,6 +3,7 @@ import {cameraPosition,dot,float,max,normalWorld,normalize,positionWorld,pow,ref
 import {local} from './assembly'
 import {rotation} from './coordinates'
 import type {Snapshot} from './pilot'
+import type {Frame} from './coordinates'
 import type {Cameras} from './cameras'
 
 // Reflect the actual three rows of overhead panels in this local room.
@@ -90,9 +91,8 @@ export function fittingRoom(objects:Map<string,T.Object3D>,low:boolean){
     parts.set(id,part)
     return part
   }
-  function draw(f:Snapshot,cameras:Cameras){
+  function draw(f:Snapshot,cameras:Cameras,frame:Frame){
     const prep=f.prep!
-    const c=cameras.camera,view=cameras.crewView
     for(const part of parts.values())part.visible=false
     for(const {id,r,q} of prep.rig){
       const part=acquire(id)
@@ -106,6 +106,11 @@ export function fittingRoom(objects:Map<string,T.Object3D>,low:boolean){
         lens.position.copy(hinge).sub(hinge.clone().applyQuaternion(lens.quaternion))
       }
     }
+    place(f,cameras,frame)
+    return scene
+  }
+  function place(f:Snapshot,cameras:Cameras,frame:Frame){
+    const c=cameras.camera,view=cameras.crewView
     const w=innerWidth,h=innerHeight,aspect=w/h
     const x=(f.crew-2)*2.4
     const centre=view===3?0:x
@@ -141,8 +146,9 @@ export function fittingRoom(objects:Map<string,T.Object3D>,low:boolean){
     if(reference)c.rotateZ(.04032)
     const horizontal=gap?(.5-(gap.left+gap.right)/2)*w:0
     c.setViewOffset(w,h,reference?.0341*h:horizontal,(.5-middle-(reference?.0551:0))*h,w,h)
+    if(cameras.receiverAspect)c.aspect=cameras.receiverAspect
+    cameras.composition?.frame(frame,c,c.position.distanceTo(target))
     c.updateProjectionMatrix()
-    return scene
   }
   function report(camera:T.PerspectiveCamera){
     // The probe uses the actual view and projection matrices after drawing.
@@ -154,5 +160,5 @@ export function fittingRoom(objects:Map<string,T.Object3D>,low:boolean){
       id,pixel:id.startsWith('REC.Boot')?screen(p,0,-.40,.085):screen(p,0,0,0),position:p.position.toArray(),rotation:p.quaternion.toArray(),visor:visors.get(id)?.rotation.x
     }))
   }
-  return {draw,report}
+  return {draw,place,report}
 }

@@ -56,13 +56,19 @@ export function listen({world,edit,pause,change,notice}:Options){
   function send(f:Snapshot,rate:number){
     const e=edit(),p=e.project
     const out=world.microphone(f,rate,p.listener)
-    if(!out)return
+    if(!out){
+      player.reset()
+      player.send()
+      audio.textContent=''
+      delay.textContent='No microphone at this position.'
+      return
+    }
     if(!rate||lastSource!==p.listener||p.listener==='camera'&&lastCamera!==e.track.id)player.reset()
     lastSource=p.listener
     lastCamera=e.track.id
     player.send(out,levels(p))
     audio.textContent=player.report().captions?caption(out):''
-    delay.textContent=out[14]>=0?'Ignition reaches this microphone at T+'+out[14].toFixed(3)+' s.':
+    delay.textContent=out[28]?'Suit-room camera · Airflow, fans and breathing are reconstructed.':out[14]>=0?'Ignition reaches this microphone at T+'+out[14].toFixed(3)+' s.':
       out[4]?'Structure and cabin air at the crew position.':'Live propagation follows the source and the wind.'
     if(panel.open)refresh()
   }

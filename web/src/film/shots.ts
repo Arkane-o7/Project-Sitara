@@ -57,8 +57,10 @@ export function launchEdit(e:Edit,events:FlightEvent[],state:Snapshot){
     {id:next,name:'Pad wide',pose:wide,keys:[key(wide,tick),key({...wide,focal:24},tick+100)]},
     {id:next+1,name:'Range follow',pose:distant,keys:[key(distant,tick+100),key({...distant,focal:410},tick+150)]},
     {id:next+2,name:'Looking back',pose:on,keys:[key(on,tick+320)]})
+  const start=events.some(e=>e.kind==='crew-preparation')?Math.max(0,tick-240):0
+  const earlier=project.cuts.filter(c=>c.tick<start)
   const later=project.cuts.filter(c=>c.tick>tick+320)
-  project.cuts=[{tick:0,camera:next},{tick:tick+100,camera:next+1},{tick:tick+320,camera:next+2},...later]
+  project.cuts=[...earlier,{tick:start,camera:next},{tick:tick+100,camera:next+1},{tick:tick+320,camera:next+2},...later]
   e.preview=null
   e.seek(tick)
 }

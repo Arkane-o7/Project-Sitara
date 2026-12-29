@@ -68,7 +68,7 @@ await check('Pilot',async()=>{
 })
 await check('Effects',async()=>{
   const lib=await open('effects.mjs')
-  functions(lib,['_si_plume_input_size','_si_listen_history','_si_ear_vent','_si_plume_new',
+  functions(lib,['_si_plume_input_size','_si_listen_history','_si_listen_room','_si_ear_vent','_si_plume_new',
     '_si_ocean_render','_si_hall_count','_si_hall_lights','_si_hall_cover','_si_hall_fade',
     '_si_hall_stride','_si_pad_fill',
     ...['new','free','draw','stride','vertices','indices','count','capacity',
@@ -100,8 +100,11 @@ await check('Section',async()=>{
 await check('Mixer',()=>{
   const wasm=new WebAssembly.Module(readFileSync(join(root,'mixer.wasm')))
   const names=new Set(WebAssembly.Module.exports(wasm).map(i=>i.name))
-  for(const name of ['si_synth_new','si_synth_free','si_synth_buffer','si_synth_output','si_synth_pose','si_synth_render'])
+  for(const name of ['si_synth_fields','si_synth_new','si_synth_free','si_synth_buffer','si_synth_output','si_synth_pose','si_synth_render'])
     requireThat(names.has(name),'Missing mixer export '+name)
-  return 'six mixer entry points present'
+  const mixer=new WebAssembly.Instance(wasm).exports
+  mixer._initialize()
+  requireThat(mixer.si_synth_fields()===44,'Unsupported mixer pose size')
+  return 'seven mixer entry points and 44 pose fields present'
 })
 if(errors)process.exitCode=1

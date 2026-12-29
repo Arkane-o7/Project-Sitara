@@ -1,5 +1,6 @@
 #include "sitara/audio.h"
 #include "sitara/flight.hpp"
+#include "sitara/scalar.hpp"
 #include "pad_frame.hpp"
 #include "vent.hpp"
 #include <array>
@@ -234,6 +235,45 @@ int si_listen_history(const double* p,int count,double* out,double ventAge,const
                       p[SI_E_MET],p[SI_E_TIME]-p[SI_E_MET],
                       p[SI_E_AIR],p[SI_E_WIND],p[SI_E_CABIN]};
     receiver.solve(count,discharge);
+    return 1;
+}
+int si_listen_room(const double* p,double* out) {
+    using sitara::Vec3;
+    if (!p || !out) return 0;
+    for (int i=0;i<SI_ROOM_INPUT;i++) if (!std::isfinite(p[i])) return 0;
+    if (p[SI_R_RATE]<0 || p[SI_R_TIME]<0 || p[SI_R_SEED]<0 || p[SI_R_SEED]>4294967295.) return 0;
+    const Vec3 eye{p[3],p[4],p[5]},right{p[6],p[7],p[8]};
+    if (std::abs(right.dot(right)-1.)>1e-5) return 0;
+    std::fill_n(out,SI_MIX_SIZE,0.);
+    out[SI_S_TIME]=p[SI_R_TIME];
+    out[SI_S_RATE]=p[SI_R_RATE];
+    out[SI_S_SEED]=p[SI_R_SEED];
+    out[SI_S_ROOM]=1.;
+    out[SI_S_DELAY]=out[SI_S_MET]=-1.;
+    for (int i=0;i<3;i++) {
+        const auto* person=p+SI_R_STATIONS+SI_R_STRIDE*i;
+        const Vec3 ray=Vec3{person[0],person[1],person[2]}-eye;
+        const double d=ray.length();
+        const double pa=person[3],mode=person[4],fan=person[5],seal=person[6],glass=person[7];
+        if (!(d<100.) || pa<0 || pa>101325. || (mode!=0 && mode!=1 && mode!=2) ||
+            fan<0 || fan>1 || seal<0 || seal>1 || glass<0 || glass>1) return 0;
+        // Match preparation.cpp's normalized pressure law. Gains are an
+        // illustrative mapping of mass flow to noise, not measured levels.
+        auto flux=[](double ratio){
+            const double x=sitara::scalar::pow(ratio,.4/1.4);
+            return std::sqrt(x*(x-1.));
+        };
+        const double discharge=flux(1.+pa/101325.)/flux(1.35);
+        const double fill=mode==1?.144:0.;
+        const double leak=mode==1?(.008+.216*seal):mode==2?1.:0.;
+        const double gain=1./std::sqrt(1.+d*d);
+        auto* a=out+SI_S_STATIONS+SI_S_STRIDE*i;
+        a[0]=gain*std::sqrt(fill+leak*discharge);
+        a[1]=gain*fan;
+        a[2]=gain*glass;
+        a[3]=d>1.e-8?std::clamp(ray.dot(right)/d,-1.,1.):0.;
+        a[4]=d/343.;
+    }
     return 1;
 }
 double* si_ear_vent(){static double words[SI_VENT_WORDS];return words;}

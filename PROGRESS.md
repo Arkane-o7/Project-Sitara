@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Film the crew before launch
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. The development build on 4185 now records a separate departure exercise, real pressure-test and vehicle controls through ignition, keyed cameras, suit airflow, fans and motion between ticks. Tested 100 native and 96 Wasm cases, 33 exercise positions per backend, room WAVs, launch arrivals, optics, timeline and cut boundaries. The kit, web pack and TypeScript passed. See film85–106. Recovered 1,289,067,272 logical bytes from redundant closed pictures. No Unreal or Windows run in this checkpoint. [Verification](documentation/director.md#film-the-departure-exercise).
+
 ## 2026-12-29 · M4 and M6 · Direct a flight through recovery
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Director on 4185 opens live pilot recordings and the full nominal rehearsal. Corrected the Earth-facing camera and night exposure after visual inspection. Ran TypeScript, kit, web input, film-scenes, film-controls, film-shots, film-cuts and the WebGL phase chooser. Both backends matched native state and events at 13 scenes, including recovery at tick 5146158. See film69–80 under artifacts/verify. Storage returned to 96.990 GB after retiring one verified duplicate Mac test archive. Crew preparation and later offline motion and sound checks remain open. [Verification](documentation/director.md#film-the-full-rehearsal).

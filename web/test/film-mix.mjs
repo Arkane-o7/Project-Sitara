@@ -22,6 +22,11 @@ try{
   await page.goto(base+'/flight.html?film=launch&mute&'+(tier==='gl'?'backend=gl&quality=low':'quality=high'))
   await el('Play').waitFor({timeout:22000})
   await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).presented==='1200')
+  if(process.env.CREW){
+    await click('Scenes')
+    await page.locator('[data-scene="pressure"]').click()
+    await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).presented==='503')
+  }
   const original=await read()
   const mic=async s=>{
     await click('Sound')
@@ -49,6 +54,16 @@ try{
     const after=await read()
     for(const k of ['state','events','eye','optics','presented'])assert.deepEqual(after[k],before[k])
     assert.deepEqual(after.film.source,original.film.source)
+  }
+  if(process.env.CREW){
+    await mic('camera')
+    await render('charge',493,533)
+    await render('relief',1705,1745)
+    await render('fan',2040,2140)
+    await render('handover',2190,2210)
+    assert.deepEqual(errors,[])
+    await page.close()
+    continue
   }
   await mic('range')
   await render('single')

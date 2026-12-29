@@ -40,7 +40,7 @@ export async function exhaust(model:Assembly,low:boolean,air:T.Texture) {
   ])
   const ventAge=248+83*15
   if(lib._si_entry_light_stride?.()!==10||lib._si_plume_input_size?.()!==ventAge+1+ventWords||
-     typeof lib._si_listen_history!=='function'||typeof lib._si_ear_vent!=='function')
+     typeof lib._si_listen_history!=='function'||typeof lib._si_listen_room!=='function'||typeof lib._si_ear_vent!=='function')
     throw Error('Rebuild the effects module and refresh the web data before launch.')
   const handle=lib._si_plume_new()
   if(!handle)throw Error('Could not start the plume renderer')

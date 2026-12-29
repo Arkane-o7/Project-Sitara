@@ -178,3 +178,45 @@ ONLY=gl REF=../artifacts/verify/film75-ref SAVED=../artifacts/verify/film75-ref/
 - film80. WebGPU High and WebGL 2 Low at 1366 × 768 matched each native snapshot, command recording and ordered event prefix at 13 featured events. Both reached 381 events at recovery. Tested a cancelled long load, the original unsaved key, Save, reload, open, orbit to splashdown reseek, launch edit with later cuts retained, undo, corrupted checksum rejection and import of a short raw recording. See the two JSON files, stills and film80.log.
 - film76 through film79. Seven touch layouts from 320 × 568 to 1366 × 768, modal keyboard focus return, error handling, playback speed, both camera suites on each backend and the ordinary WebGL 2 Low phase chooser including cancellation passed. Regenerated native cards 5, 7 and 8 using prepare, work, adopt, and orbit.sitara from card 1. film80-kit and film80-input passed.
 - The later scenes need their own motion, sound and offline checks. A correct camera pose cannot establish real-world model accuracy. First compartment, limb and ship views still depend on the existing [geometry review](../research/geometry.md). This run does not verify a low-end physical PC, a desktop Director or release acceptance.
+
+## Film the departure exercise
+
+Start [Director](http://127.0.0.1:4185/flight.html?film=launch) as above. **Scenes → Crew departure** lists a separate exercise. Choose **Fitting gloves** to start on the astronaut and **Pressure check** for the gauge. Try a narrow aperture or enter a focus distance, drag to reframe, then save the key. The viewer returns to the crew after the test and follows the same recording through the van, stairs, lift, two covers, boarding, countdown and staging. **Scenes → Other takes in this tab** restores the previous edit. Save each project you want to keep. Only the full rehearsal continues to crew recovery.
+
+The pilot receives ordinary commands. The first suit check is delegated, then the crew travels, takes the lift, opens the hatch, boards and secures the cabin. The departure tick, walking inputs and dwell intervals are editorial choices in an optional exercise. If an interlock prevents a step the take fails to open. No ignition is inserted. Internal timing and controls are available in web/src/film/departure.ts and the independent native test stream is in web/test/crew-route.mjs.
+
+The fitting room has wide, close, gauge and profile mounts. The van offers an approach, a passenger view, an interior view and a follow shot. On-foot views follow the recorded position. Pan, tilt, roll, exposure, rack focus and lens keys work inside these shots. The pad target selector is unavailable in the room and van. Switching to an unsuitable mount is reported. Rendering refuses a missing mount. The [room receiver](../research/acoustics.md#suit-room) mixes three independent sources from the pilot. Its hose noise goes to vent.wav, the fan to ambience.wav and breathing to breathing.wav. To hear them keep **Sound settings → Active camera**. The cabin and range microphones still listen to their own locations.
+
+### Repeatable checks
+
+Build the native and Wasm pilots, effects and mixer and refresh the matching web inputs as described in README. Run the server on 4185. Use fresh directories instead of replacing prior evidence.
+
+```sh
+ctest --test-dir build/native -j 1 --output-on-failure
+ctest --test-dir build/wasm -j 1 --output-on-failure
+python3 tools/check_kit.py
+python3 tools/web_inputs.py
+cd web
+node_modules/.bin/tsc --noEmit
+export BASE=http://127.0.0.1:4185
+for test in film-crew film-motion film-cadence film-controls film-listener film-focus film-mix
+do
+  ART=../artifacts/verify/departure-$test node --experimental-strip-types test/$test.mjs
+done
+CREW=1 ART=../artifacts/verify/departure-room node --experimental-strip-types test/film-mix.mjs
+cd ..
+python3 tools/check_film_mix.py --crew artifacts/verify/departure-room
+python3 tools/check_film_mix.py artifacts/verify/departure-film-mix
+```
+
+### Observations on 29 December
+
+The ignored proof paths below are under artifacts/verify in the crew checkout.
+
+- film73-crew and film74-crew. The initial upstairs route walked into the lift wall. Turned 180 degrees, walked toward the access arm and verified both covers and the automatic crew restraints. Ignition reached tick 6550. The old short launch still fires at 1200. film85 initially stopped at the missing exercise button.
+- film86-survey.jpg and film86-walk.jpg exposed a view into the closed shaft, a cropped hatch and dark seats. film87-survey.jpg and film105-prep.jpg show the new lift direction, lower aim at the sill, passenger exposure and pressure dial movement. Compared the camera to the previous [G135 and G144–146 seated study](../research/preparation.md#independent-checks-of-the-seated-pose). The chair, Sokol-derived posture and room remain reconstructions. The arm is a different view from the original registration. No new station or body measurements are inferred.
+- film88 through film91. Added native receiver and mixer tests first. The first pressure test omitted its visor transmission input. Corrected the fixture, then both native and Wasm acoustic suites passed. The pack check now requires a matching 44-field pose, including three independently panned sources. No model or command revision change.
+- film92 through film97. Both browser paths matched native at 33 distinct exercise ticks with stored cameras, return to the same framing and a move back from the capsule. Seven viewport checks and fixed-microphone arrival passed. Output reached the range at 5.220625 s, 13 μs from the modeled time. Compared four separate six-track exports per backend at 48 kHz, aligned to the air, relief, fan and van events. Measured all three authored fan fundamentals after startup. Every WAV agreed across backends. The existing launch mix, speed changes and the Low through-recovery test passed again.
+- film98-n and film98-w. 100 native tests and 96 Wasm tests passed. The changed receiver and mixer tests were rebuilt on both paths. This run used the prepared trees. It does not verify an Unreal rebuild.
+- film99 through film101. Held van positions were failing at fractional times. Interpolate compatible rig positions, shortest-path rotations, arm, covers, solar wings, chutes, waterline and recovery poses between solved snapshots. The sea reference normal is fixed. Check changing clearance and level instead of demanding a moving origin. Verified 11 intermediate samples, preserved source snapshots, five event boundaries and eight export rates. The within-tick presentation is an estimate. Original controls, telemetry and events remain unchanged.
+- film104 through film106. The test found that the follow camera still used the vehicle focus plane in the van. Now take distance from the actual room or shuttle mount. Verified the 10.4 m follow distance, passenger and gauge ranges, reloaded keys, matched saved and restored optics and the independent focus and exposure sweep on both backends. Offline moving-picture inspection across the room transition, mobility and physical hardware checks remain open.

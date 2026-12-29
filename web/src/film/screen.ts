@@ -205,7 +205,7 @@ export function screen(canvas:HTMLCanvasElement){
   </dialog>
   <dialog id="filmScenePanel" aria-labelledby="filmSceneHeading">
     <div class="film-row"><h2 id="filmSceneHeading">Choose a scene</h2><button id="filmSceneClose" aria-label="Close scenes">${icon('close')}</button></div>
-    <p>Jump to a recorded event. Other scenes open a new take of the full Gaganyaan rehearsal.</p>
+    <p>Jump to a recorded event or start a separate take. The crew exercise runs from suit checks through ascent.</p>
     <div id="filmSceneList"></div>
     <div id="filmDrafts"></div>
     <div class="film-row"><button id="filmFlightImport">${icon('folder')} Open .sitara flight</button>

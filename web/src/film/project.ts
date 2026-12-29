@@ -4,7 +4,9 @@ import {recordingInfo} from '../recording-data'
 export const tickHz=20
 export const mounts={
   free:'Free camera',range:'Range tracker',tower:'Service tower',chase:'Chase',onboard:'Onboard',
-  seat:'Crew seat',left:'Port window',right:'Starboard window'
+  seat:'Crew seat',left:'Port window',right:'Starboard window',
+  fitting:'Suit room',chair:'Suit close-up',dial:'Pressure gauge',side:'Suit profile',
+  van:'Van follow',road:'Approach',passenger:'Front passenger',riders:'Van interior',walk:'On foot'
 }
 export type Mount=keyof typeof mounts
 export const targets={stack:'Launch vehicle',crew:'Crew module',base:'Engine bells',pad:'Launch table',fixed:'Fixed heading',native:'Mount axis'}
@@ -29,9 +31,10 @@ export const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v
 export const sourceOf=({scenario,revision,model,seed,run,branch,tick}:Snapshot,record:string):Flight=>
   ({scenario,revision,model,seed,run,branch,record,end:Number(tick)})
 export function defaultLens(mount:Mount,range=3000):Lens{
-  const near=['seat','left','right','onboard'].includes(mount)
-  const focal={free:21,range:Math.round(range*20.25/78),tower:16,chase:28,onboard:16,seat:21,left:19,right:19}
-  return {mount,target:near||mount==='chase'?'native':'stack',pos:[0,-78,1.6],pan:0,tilt:0,roll:0,
+  const near=!['free','tower','range'].includes(mount)
+  const focal={free:21,range:Math.round(range*20.25/78),tower:16,chase:28,onboard:16,seat:21,left:19,right:19,
+    fitting:18,chair:29,dial:32,side:29,van:31,road:27,passenger:17,riders:16,walk:15}
+  return {mount,target:near?'native':'stack',pos:[0,-78,1.6],pan:0,tilt:0,roll:0,
     focal:clamp(focal[mount],8,5000),focus:0,iris:0,exposure:0}
 }
 export const createProject=(source:Flight,tick:number):Project=>({
