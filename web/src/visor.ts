@@ -21,14 +21,20 @@ export function visor() {
   const gallery=smoothstep(.28,.84,r.x.abs()).mul(smoothstep(.065,.15,r.z))
     .mul(smoothstep(.2,.46,r.z).oneMinus())
   const lamp=max(dot(ray,key),0)
-  const sheen=vec3(.003,.007,.014).add(vec3(.018,.042,.085).mul(smoothstep(-.05,.94,r.z)))
-    .add(vec3(.11,.18,.26).mul(rim))
+  // Break the ceiling reflection at the cross beams and longitudinal
+  // channels of well_deck.py. Soften thin structure on a curved lens.
+  const rib=hit.y.sub(.22).div((51.2064-.44)/18).add(.5).fract().sub(.5).abs()
+  const channel=hit.x.abs().sub(2.45).abs().min(hit.x.abs()).min(hit.x.abs().sub(5.5).abs())
+  const roof=smoothstep(.018,.085,rib).mul(smoothstep(.03,.22,channel)).mul(inBay)
+  const sheen=vec3(.002,.004,.008).add(vec3(.009,.022,.049).mul(smoothstep(-.16,.83,r.z)))
+    .add(vec3(.085,.157,.24).mul(rim))
   const light=vec3(.79,.91,1).mul(strips.mul(3.4).add(halo.mul(.32)))
-    .add(vec3(.022,.039,.056).mul(gallery))
-    .add(vec3(1,.91,.77).mul(pow(lamp,420).mul(6).add(pow(lamp,19).mul(.13))))
+    .add(vec3(.035,.052,.074).mul(gallery))
+    .add(vec3(.038,.052,.069).mul(roof))
+    .add(vec3(1,.91,.77).mul(pow(lamp,610).mul(4.7).add(pow(lamp,26).mul(.078))))
   const material=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false})
   material.colorNode=sheen.add(light.mul(deck))
-  material.opacityNode=rim.mul(.23).add(.77)
+  material.opacityNode=rim.mul(.13).add(.87)
   const update=(suit:T.Object3D,ship:T.Object3D,work:T.SpotLight)=>{
     const q=ship.quaternion
     right.value.set(1,0,0).applyQuaternion(q)

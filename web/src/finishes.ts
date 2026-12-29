@@ -3,7 +3,7 @@ import {surfaceCoordinates} from './surface-uv'
 
 // Original, illustrative finishes. No changes to sockets, motion, authored
 // colours, insignia, skin, emissive lamps or transparent optics.
-const periods={paint:.71,brushed:.28,foil:.46,fabric:.098,rubber:.19,deck:.43,stone:2.3,wood:.86}
+const periods={paint:.71,brushed:.28,foil:.46,fabric:.074,rubber:.19,deck:.43,stone:2.3,wood:.86}
 type Finish=keyof typeof periods
 const families:Record<Finish,string>={
   paint:'ceramic chalk guard rail beam truss oxide wall cladding railhead crane enamel piping plate ferry transom strake coaming',
@@ -64,7 +64,7 @@ function tile(key:Finish,low:boolean){
       case 'fabric':{
         const warp=wave(x*32),weft=wave(y*32)
         const thread=(warp+weft)*.52+wave((x+y)*16)*.36
-        h=thread*.21+mid*.18+grain*.05
+        h=thread*.14+mid*.18+grain*.05
         tint=.925+thread*.085+mid*.08+grain*.054
         rough=thread*.14+grain*.09
         break

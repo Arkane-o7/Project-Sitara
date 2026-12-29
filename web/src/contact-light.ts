@@ -1,14 +1,19 @@
 import * as T from 'three/webgpu'
 import {texture,vec4} from 'three/tsl'
+import {bloom} from 'three/addons/tsl/display/BloomNode.js'
 import {ao} from 'three/addons/tsl/display/GTAONode.js'
 
-// Only close physical views need the extra pass. Never intercept the tracking
-// camera's render target, map, manual inspection labels or the HTML HUD.
+// The foreground and the room are rendered serially by the same renderer.
+// Reuse their largest allocation. AO uniforms belong to each camera.
+const targets=new WeakMap<T.WebGPURenderer,T.RenderTarget>()
+
+// Never intercept the tracking camera's target, map, labels or HTML HUD.
 export function contactLight(renderer:T.WebGPURenderer,camera:T.PerspectiveCamera,low:boolean){
   if(low||!(renderer.backend instanceof T.WebGPUBackend))return
   const size=new T.Vector2()
-  const target=new T.RenderTarget(1,1,{depthTexture:new T.DepthTexture(1,1),
+  const target=targets.get(renderer)??new T.RenderTarget(1,1,{depthTexture:new T.DepthTexture(1,1),
     samples:4,type:T.HalfFloatType})
+  targets.set(renderer,target)
   const depth=texture(target.depthTexture!)
   // r188 supports normal reconstruction from depth when the optional normal
   // texture is null. The matching DefinitelyTyped signature omits null.
@@ -22,12 +27,26 @@ export function contactLight(renderer:T.WebGPURenderer,camera:T.PerspectiveCamer
   const colour=texture(target.texture)
   material.fragmentNode=vec4(colour.rgb.mul(ambient.getTextureNode().r.mul(.72).add(.28)),1)
   const quad=new T.QuadMesh(material)
-  return (draw:()=>void)=>{
+  let film:T.QuadMesh|undefined
+  function highlights(){
+    if(film)return film
+    // Operate on linear radiance above diffuse white. Ordinary instruments
+    // and the HTML overlay never feed the glow. Keep half resolution.
+    const glow=bloom(colour,.074,.23,1.65)
+    glow.setResolutionScale(.5)
+    const finish=new T.NodeMaterial()
+    finish.depthTest=false;finish.depthWrite=false
+    finish.fragmentNode=vec4(colour.rgb.add(glow.rgb),1)
+    film=new T.QuadMesh(finish)
+    return film
+  }
+  return (draw:()=>void,cinematic=false)=>{
     if(renderer.getRenderTarget()){draw();return}
     renderer.getDrawingBufferSize(size)
     target.setSize(size.x,size.y)
     renderer.setRenderTarget(target)
     try{renderer.clear();draw()}finally{renderer.setRenderTarget(null)}
-    quad.render(renderer)
+    const pass=cinematic?highlights():quad
+    pass.render(renderer)
   }
 }

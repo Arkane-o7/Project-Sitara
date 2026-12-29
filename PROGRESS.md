@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · Q02 · Cinematic and crew checks
+
+Surface branch, Web-10b assets. Ran [optical, crew-finish, flight, ingress and study](documentation/visual-overhaul.md#surface-and-light-checkpoint) on port 4318 after the production build. Compare artifacts/crew-old, crew-light and crew-final. Front, side and normal view agreed on three seats at tick 5146158 for both backends. The six camera cuts in artifacts/old-lens versus timed retained identical state through each override. Reduced the glare from artifacts/lens1. Fixed-step 1280 × 720 advancing frames after tick 19000 measured p95 ≤16.8 ms, sampled allocations 253.4 MB GPU and 162.0 MB GL. Three layouts passed held countdown, boarding, doors, orbit at tick 178142 and cutaways in artifacts/final-{flight,ingress,study}. The sensitivity of optical timing to device and display refresh is untested elsewhere.
+
+Reused the Web-10b package inputs after checking their build-info hashes and the independent recovery manifest. Built the Release pilot with `cmake -S simulation -B build/native -DCMAKE_BUILD_TYPE=Release` and `cmake --build build/native -j2 --target pilot`. `python3 tools/web_inputs.py` passed all 40 prepared files, 93 parts and pilot agreement. No UE client rebuild.
+
 ## 2026-12-29 · Q02 · Close lighting
 
 Built on the surface worktree with Web-10b data. Ran `npm --prefix web run build`, preview port 4318, then `BASE=http://127.0.0.1:4318 ART=../artifacts/contact node test/recovery-live.mjs` in web. Recovery clock and moving plot passed 240 intervals on each path, 60.0 mean FPS on this Mac at 1920 × 1080 WebGPU and 1280 × 720 WebGL 2. WebGPU p95 16.8 ms, GL 16.7. Inspected the matched route at artifacts/contact-final against artifacts/before, including ticks 709, 758 and 838. Earlier artifacts/light still showed amber flooding. Reduced upper lamp spill, restrained the retainer halo from artifacts/cover, repeated both tiers. Close-up contact is screen-space and can miss hidden geometry. High reached about 232 MB sampled renderer allocation in the cabin. No native, real low-end, sustained memory or handheld certification.

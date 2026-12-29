@@ -41,6 +41,22 @@ try{
       assert.deepEqual(errors,[])
       console.log(tag,name,tick,state.mode,state.state.phase)
     }
+    // Warm advancing flight frames with UI hidden, including the real
+    // worker. This is display cadence under a fixed step, not GPU time.
+    const sample=await page.evaluate(async()=>{
+      const frames=[]
+      for(let i=0;i<100;i++){
+        const t=await new Promise(resolve=>requestAnimationFrame(resolve))
+        await window.advanceTime(50)
+        if(i>=9)frames.push(t)
+      }
+      const dt=frames.slice(1).map((v,i)=>v-frames[i]).sort((a,b)=>a-b)
+      const last=JSON.parse(window.render_game_to_text())
+      return {tick:last.state.tick,median:dt[45],p95:dt[85],max:dt[89],bytes:last.memory.total}
+    })
+    assert.equal(sample.tick,'19100')
+    assert.deepEqual(errors,[])
+    console.log(tag,JSON.stringify(sample))
     await page.close()
   }
 }finally{await browser.close()}

@@ -117,10 +117,6 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   const enter=async()=>{model=await ready}
   function set(mode:CameraName){cameras.mode=mode;cameras.reset()}
   function draw(f:Snapshot,home:boolean,elapsed:number,inspect=false,directed=false) {
-    if(canvas.classList.contains('cinematic')!==directed){
-      canvas.classList.toggle('cinematic',directed)
-      renderer.toneMappingExposure=directed?1.07:1
-    }
     const frame=new Frame(f)
     const global=home || cameras.mode==='map'
     // Three's V grows northward. Compensate eastward surface
@@ -287,7 +283,19 @@ export async function openWorld(canvas:HTMLCanvasElement) {
       renderer.clear(false,true,false)
       renderLocal()
     }
-    if(contact&&(cabinView||onArm||shotAt?.subject==='egress'))contact(drawScene)
+    if(directed){
+      // Confine the film response to this draw. The flight camera and the
+      // mission-control tracker can render different views in one frame.
+      renderer.toneMapping=T.ACESFilmicToneMapping
+      renderer.toneMappingExposure=1.055
+      try{
+        if(contact)contact(drawScene,true)
+        else drawScene()
+      }finally{
+        renderer.toneMapping=T.NeutralToneMapping
+        renderer.toneMappingExposure=1
+      }
+    }else if(contact&&(cabinView||onArm||shotAt?.subject==='egress'))contact(drawScene)
     else drawScene()
   }
   const eye=new T.Vector3(),axis=new T.Vector3()

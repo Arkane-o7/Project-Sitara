@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The browser P camera now uses ACES and adds highlight glow on WebGPU High. Recovery visors reflect the overhead structure and the woven pressure suit has a finer finish. [Review](documentation/visual-overhaul.md#surface-and-light-checkpoint)
+
 - The browser access covers now catch cooler walkway light. The cockpit sheds excess amber spill. High adds reflection lighting and WebGPU close-up ambient occlusion.
 
 - 29 December 2026 · Surface branch adds generated brushed metal, woven cloth, foil, concrete, paint, rubber, deck and wood finishes to the browser, including cutaway views.
