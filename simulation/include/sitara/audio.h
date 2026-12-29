@@ -29,6 +29,9 @@ enum {
     SI_S_RESTRAINED, SI_S_ROOM, SI_S_STATIONS, SI_S_STRIDE=5,
     SI_MIX_SIZE=SI_S_STATIONS+3*SI_S_STRIDE
 };
+// Tagged union. Outside the fitting room the first two fitting fields
+// carry the onboard receiver's most recent pilot-delivered data burst.
+enum { SI_S_LINK=SI_S_STATIONS, SI_S_LINK_TIME=SI_S_STATIONS+1 };
 // Independent near-field receiver in the fictional fitting room. The three
 // inputs contain head xyz (m), gauge Pa, air mode (0 idle/1 fill/2 relief),
 // portable fan fraction, loose ring and faceplate transmission. Output

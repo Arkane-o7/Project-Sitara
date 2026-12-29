@@ -1,5 +1,7 @@
 # Known issues and untested targets
 
+Cobalt's older UE camera reference differs in state keys from the new pilot. Retain the failing comparison and obtain a new matching offscreen run when space permits. The latest editor build forecast is 101.638 GB including the engine, above budget. No new UE frame or material proof. See [the test notes](documentation/cobalt.md#validation).
+
 The [Cobalt study](documentation/cobalt.md) uses artistic heating stains and local suit blend shapes. The pressure gauge remains authoritative. Eye and hand motion need close film review, including the new departure camera. Native matching remains open.
 
 These are active gaps. They do not stop the initial C++ and Blender work. Record the command and actual symptom for new blockers. Close an entry only with evidence.

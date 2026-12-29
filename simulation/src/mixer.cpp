@@ -69,13 +69,32 @@ double rocket(double t,double bright,uint32_t key) {
     const double fluct=1.+.24*noise(t,4.8,key+7)+.14*noise(t,18.3,key+4);
     return fluct*(body+(.15+.85*bright)*fizz);
 }
+// Short, nonverbal data receiver monitor. No broadcast recordings.
+// The first dispatch opens the squelch. A readback request carries
+// an extra burst. Derive the carrier from event age for exact seeks.
+double receiver(double t,int code,uint32_t key){
+    if (t<0 || t>.68 || !code) return 0.;
+    const double gateIn=gate(t*320.),gateOut=1.-gate((t-.54)*9.);
+    const double open=gateIn*gateOut;
+    const double hush=(noise(t,3700,key)-.72*noise(t,660,key+1))*.017;
+    const double click=.046*(strike(t,536,91)-strike(t-.57,816,73));
+    const auto block=[&](double dt){
+        if(dt<0. || dt>.218)return 0.;
+        const double chirp=sine(1120.,dt+.0009*sine(39.,dt));
+        return gate(dt*90.)*gate((.218-dt)*100.)*.038*chirp;
+    };
+    return open*(hush+block(t-.064)+(code==2?block(t-.297):0.))+click;
+}
 double impact(double t,double bright,uint32_t key) {
     if (t<0 || t>8) return 0;
     const double shock=.82*strike(t,23,13)+.46*strike(t,52,29)+.35*strike(t-.047,32,16);
     const double crack=bright*strike(t,.5*183.,47)*.32;
     const double spill=gate(t*12.)*(1.-gate((t-2.5)/4.4));
     const double spray=gate((t-.7)*4.)*(1-gate((t-5.35)*1.5));
-    return .42*(shock+crack)+spill*rocket(t,bright,key+17)*.136+
+    // Scatter the delayed front off the launch works. Keep early
+    // reflections causally after the direct impulse at every microphone.
+    const double slap=.12*strike(t-.071,79,17)+.085*strike(t-.163,47,10);
+    return .42*(shock+crack+slap)+spill*rocket(t,bright,key+17)*.136+
            spray*bright*(noise(t,1900,key+1)+noise(t,5300,key+65))*.029;
 }
 double breath(double t,uint32_t key) {
@@ -221,9 +240,13 @@ struct si_synth {
                     .25*sine(109,t)*noise(t,14,seed+97)+.12*noise(t,350,seed+61);
                 const double vibrate=p[SI_S_STRUCTURE]*(.31*strike(age,42,11)+.244*frame*gate(age*30.));
                 const double air=p[SI_S_BUFFET]*(.11*noise(t,274,seed+64)+.056*noise(t,973,seed+53));
+                const double panel=p[SI_S_BUFFET]*noise(t,19,seed+91)*sine(177.,t)*.021;
+                s.pan(structure*panel,-.52);
                 s.centre(structure*(air+vibrate));
             }
             s.pan(structure*contact(t-p[SI_S_SWITCH],int(p[SI_S_CUE]),seed+31),.19);
+            if(p[SI_S_LINK]>0.)
+                s.centre(level[SI_BUS_RADIO]*receiver(t-p[SI_S_LINK_TIME],int(p[SI_S_LINK]),seed+213));
         }
         return s;
     }
@@ -240,7 +263,8 @@ struct si_synth {
                 const double f=1./blend--;
                 for (int k=0;k<SI_MIX_SIZE;k++) {
                     if (k==SI_S_CUE || k==SI_S_SWITCH || k==SI_S_CABIN || k==SI_S_RESTRAINED || k==SI_S_DELAY ||
-                        k==SI_S_SEED) p[k]=target[k];
+                        k==SI_S_SEED || (target[SI_S_ROOM]==0. && (k==SI_S_LINK || k==SI_S_LINK_TIME)))
+                        p[k]=target[k];
                     else p[k]+=(target[k]-p[k])*f;
                 }
                 for (int k=0;k<SI_LEVELS;k++) level[k]+=(goal[k]-level[k])*f;

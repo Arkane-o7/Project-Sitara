@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu'
-import {texture,vec4} from 'three/tsl'
+import {dot,mix,texture,uv,vec3,vec4} from 'three/tsl'
+import {jetLens} from './jet-lens'
 import {bloom} from 'three/addons/tsl/display/BloomNode.js'
 import {ao} from 'three/addons/tsl/display/GTAONode.js'
 
@@ -11,6 +12,7 @@ const targets=new WeakMap<T.WebGPURenderer,T.RenderTarget>()
 export function contactLight(renderer:T.WebGPURenderer,camera:T.PerspectiveCamera,low:boolean){
   if(low||!(renderer.backend instanceof T.WebGPUBackend))return
   const size=new T.Vector2()
+  const optics=jetLens()
   const target=targets.get(renderer)??new T.RenderTarget(1,1,{depthTexture:new T.DepthTexture(1,1),
     samples:4,type:T.HalfFloatType})
   targets.set(renderer,target)
@@ -39,11 +41,18 @@ export function contactLight(renderer:T.WebGPURenderer,camera:T.PerspectiveCamer
     glow.setResolutionScale(.5)
     const finish=new T.NodeMaterial()
     finish.depthTest=false;finish.depthWrite=false
-    finish.fragmentNode=vec4(colour.rgb.add(glow.rgb),1)
+    // Preserve neutral midtones. Let only very bright speculars and
+    // fire approach white. Falloff at the corner is under 1/6 stop.
+    const hdr=optics.resolve(target.texture).add(glow.rgb)
+    const luma=dot(hdr,vec3(.2126,.7152,.0722))
+    const shoulder=luma.sub(1.35).max(0)
+    const roll=mix(hdr,vec3(luma),shoulder.div(shoulder.add(4)).mul(.205))
+    const field=uv().sub(.5)
+    finish.fragmentNode=vec4(roll.mul(dot(field,field).mul(.192).oneMinus()),1)
     film=new T.QuadMesh(finish)
     return film
   }
-  return (draw:()=>void,cinematic=false)=>{
+  const render=(draw:()=>void,cinematic=false)=>{
     if(renderer.getRenderTarget()){draw();return}
     renderer.getDrawingBufferSize(size)
     target.setSize(size.x,size.y)
@@ -52,4 +61,5 @@ export function contactLight(renderer:T.WebGPURenderer,camera:T.PerspectiveCamer
     const pass=cinematic?highlights():quad
     pass.render(renderer)
   }
+  return Object.assign(render,{optics})
 }

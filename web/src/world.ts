@@ -46,6 +46,8 @@ export async function openWorld(canvas:HTMLCanvasElement) {
   const cameras=new Cameras(canvas)
   const {map,camera}=cameras
   const bloom=options.get('bloom')!=='0'
+  const shutter=options.get('shutter')!=='0'
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const fixed=options.get('exposure')==='1'
   let film=false,exposure=1
   const contact=contactLight(renderer,camera,low)
@@ -398,6 +400,10 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     // optional optical pass is bypassed. The boarding view keeps adaptation.
     exposure=cameras.composition?renderer.toneMappingExposure:fixed?1:directed?1.055:adapted
     film=directed&&!!contact&&bloom
+    if(contact){
+      if(film)renderer.getDrawingBufferSize(contact.optics.size.value)
+      contact.optics.place(frame,m,camera,film&&shutter&&!reduced.matches&&exterior&&!cabinView&&!onArm)
+    }
     if(cameras.composition?.finish?.(drawScene,!!contact&&(cabinView||onArm||shotAt?.subject==='egress')))return
     if(directed){
       // Confine the film response to this draw. The flight camera and the
@@ -469,6 +475,7 @@ export async function openWorld(canvas:HTMLCanvasElement) {
     setWorkLights:(v:boolean)=>model?.arm.power(v),
     setIndirect:(v:boolean)=>{indirect=v;model?.arm.set(v)},
     lighting:()=>({...model?.arm.report(),...model?.apron.report(),bloom:film,exposure,reflected,
+      jetLens:film?contact?.optics.report()??0:0,
       fixtures:lamps.map(l=>[...l.position.toArray(),l.visible?l.intensity:0,l.distance,l.color.getHex()]),
       hemisphere:ambient.intensity,sky:near.environmentIntensity,flood:flood.intensity}),
     entryLight:()=>model?.effects.entry.report(),

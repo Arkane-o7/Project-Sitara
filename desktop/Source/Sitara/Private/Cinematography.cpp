@@ -111,8 +111,13 @@ void ASitaraMode::GradeShot(bool Enabled) {
     Grade.bOverride_VignetteIntensity=Grade.bOverride_BloomIntensity=Enabled;
     Grade.ColorSaturation=FVector4(1.,1.,1.,.955);
     Grade.ColorContrast=FVector4(1.,1.,1.,1.055);
-    Grade.VignetteIntensity=.26f;
-    Grade.BloomIntensity=.42f;
+    Grade.bOverride_BloomThreshold=Enabled;
+    Grade.bOverride_MotionBlurAmount=Grade.bOverride_MotionBlurMax=Enabled;
+    Grade.VignetteIntensity=.17f;
+    Grade.BloomThreshold=1.65f;
+    Grade.BloomIntensity=.33f;
+    Grade.MotionBlurAmount=.24f;
+    Grade.MotionBlurMax=1.4f;
     bAppliedGrade=Enabled;
 }
 

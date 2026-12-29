@@ -1,5 +1,5 @@
 import receiver from './receiver.mjs?worker&url'
-import {breeze,fields,defaults,stations} from './acoustics'
+import {breeze,fields,defaults,stations,link} from './acoustics'
 
 export function caption(p:Float64Array) {
   if(p[1]>1)return 'Time accelerated · Sound suspended'
@@ -9,6 +9,7 @@ export function caption(p:Float64Array) {
     return 'Breathing in the suit room'
   }
   if(p[4]){
+    if(p[link])return p[link]===2?'Radio · Readback requested':'Radio · Carrier acquired'
     if(p[8] && p[0]-p[7]<1)return ['', 'Restraint clicks', 'Hatch latch moves', 'Relay clicks', 'Engine cutoff · Structure settles'][p[8]]
     if(p[6]>.6)return 'Airflow rattles the cabin'
     return p[5]?'Vibration through the seat':'Ventilation and breathing'
@@ -129,7 +130,7 @@ export function sound(options:URLSearchParams,notice:(message:string)=>void){
       parent.append(line)
     }
     control('Mute',muted,v=>{muted=v;if(!v)void enable()})
-    const groups=['Master','Airborne','Structure','Breathing','','','Ambience']
+    const groups=['Master','Airborne','Structure','Breathing','Radio','','Ambience']
     groups.forEach((name,i)=>{
       if(!name)return
       const line=document.createElement('label')

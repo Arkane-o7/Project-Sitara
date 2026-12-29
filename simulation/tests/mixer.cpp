@@ -92,7 +92,18 @@ int main(){
     pose[SI_S_TIME]=160;
     pose[SI_S_MET]=100;
     TEST(onset(hear())<0); // external vacuum
+    pose[SI_S_LINK]=2;
+    pose[SI_S_LINK_TIME]=160.;
+    levels[SI_BUS_RADIO]=1;
+    TEST(onset(hear())<0); // external listener never hears data
     pose[SI_S_CABIN]=2;
+    const auto burst=hear();
+    TEST(burst==hear());
+    levels[SI_BUS_RADIO]=0;
+    const auto mutedLink=hear();
+    TEST(rms(burst)>rms(mutedLink) && burst!=mutedLink);
+    pose[SI_S_LINK]=pose[SI_S_LINK_TIME]=0.;
+    TEST(hear()==mutedLink);
     TEST(rms(hear())>.001);
     pose[SI_S_STRUCTURE]=1;
     pose[SI_S_BUFFET]=1;

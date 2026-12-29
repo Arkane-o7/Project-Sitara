@@ -1,6 +1,6 @@
 # Handoff · Browser filmmaking and mission rehearsal
 
-Cobalt work is in feature/mission-light. Continue the plume, ocean, Earth and camera comparisons from artifacts/stock15-flight after reviewing [the crew changes](documentation/cobalt.md). Keep both playback ports below available.
+Cobalt in feature/mission-light passed crew, radio, Director and flight checks against the pilot. Compare the SVAB, apron and pad against before16-assembly-light and stock15-flight. The last packaged launch follows below. See [test evidence](documentation/cobalt.md).
 [Direct Web-15 Departure](http://127.0.0.1:4333/flight.html?film=launch) or [use WebGL 2 Low](http://127.0.0.1:4333/flight.html?film=launch&quality=low&backend=gl). Restart the extraction from the main checkout with `python3 .local/crew-loop/artifacts/verify/film120/Sitara-Web-15-Departure/serve_web.py --no-open --port 4333`. See [the verified package](documentation/director.md#web-15-departure). Keep its files and port separate from the film editor in development on 4185.
 
 [Web-14d Horizon](http://127.0.0.1:4354/flight.html?arm=1) is the previous browser package. Restart from the main checkout with `python3 artifacts/package/Sitara-Web-14d-Horizon/serve_web.py --no-open --port 4354`. The seven playable starts and 13 Director scenes include the sea camera fix and reserved abort lights. See [checks and limits](documentation/mission-light.md#web-14d-horizon). Preserve 4351 through 4354 and the copies in artifacts/review.

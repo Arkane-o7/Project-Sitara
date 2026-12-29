@@ -591,10 +591,16 @@ void ASitaraMode::Present()
     const FVector Center=Cm(SiteInv.RotateVector(-Position));
     const bool Direct=bDirected && !WorkStep && !bShowRig && !bOnFoot && !bInCabin && !Title && !Globe && !Study && !AtDesk();
     GradeShot(Direct);
+    const double DirectorMet=State->GetNumberField(TEXT("met"));
+    const double Clearance=Attitude.RotateVector(-Centre).Z-Pad.Z;
+    const bool LongLens=!Direct || (State->HasTypedField<EJson::Null>(TEXT("releaseTick")) ?
+        DirectorMet>=-6.:Clearance<5200.);
+    const FVector Tripod=Installed(LongLens?FVector(-71500,-163000,-400):FVector(-7800,0,160));
+    const FVector Framing=Attitude.RotateVector(FVector(0,0,Height-
+        (Direct?640.*FMath::SmoothStep(0.,5.,DirectorMet):0.))-Centre);
     if (Direct) {
         int Shot=PreferredShot();
-        if (Shot==2 && !ClearPath(Installed(FVector(-71500,-163000,-400)),
-                Attitude.RotateVector(FVector(0,0,Height)-Centre),Center)) Shot=0;
+        if (Shot==2 && !ClearPath(Tripod,Framing,Center)) Shot=0;
         CutTo(Shot);
     }
     FVector Aim=Attitude.RotateVector(FVector(0,0,Height)-Centre);
@@ -679,7 +685,8 @@ void ASitaraMode::Present()
         Fov=72;
     }
     else if (View==2) {
-        Eye=Installed(FVector(-71500,-163000,-400));
+        Eye=Tripod;
+        Aim=Framing;
         const double Span=5300.-1200.*Escape-2100.*Core-1300.*Upper;
         Fov=FMath::Clamp(FMath::RadiansToDegrees(2.*FMath::Atan(Span*1.15/FVector::Distance(Aim,Eye)))*Zoom,.05,55.);
     }
@@ -830,7 +837,16 @@ void ASitaraMode::Present()
     const FVector Receiver=Eye;
     RoomCamera(Eye,Aim,Horizon,Fov);
     Camera->GetCameraComponent()->SetFieldOfView(static_cast<float>(Fov));
-    Camera->SetActorLocationAndRotation(Eye,FRotationMatrix::MakeFromXZ(Aim-Eye,Horizon).Rotator());
+    FRotator LensRotation=FRotationMatrix::MakeFromXZ(Aim-Eye,Horizon).Rotator();
+    if (Direct && View==2 && DirectorMet>0.) {
+        const double Age=DirectorMet-FVector::Distance(Receiver,Pad)*.01/
+            FMath::Max(1.,State->GetNumberField(TEXT("padSound")));
+        const double A=Fov*.00086*FMath::SmoothStep(0.,.25,Age)*FMath::Exp(-.29*FMath::Max(0.,Age));
+        const double WorldSeconds=State->GetNumberField(TEXT("world"));
+        LensRotation.Pitch+=A*(FMath::Sin(26.4*WorldSeconds)+.41*FMath::Sin(46.7*WorldSeconds));
+        LensRotation.Yaw+=A*.55*FMath::Sin(32.7*WorldSeconds+.68);
+    }
+    Camera->SetActorLocationAndRotation(Eye,LensRotation);
     UpdateAudio(Receiver,Pad);
 }
 

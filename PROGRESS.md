@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## Cobalt · Launch to recovery
+
+[Results and commands](documentation/cobalt.md#validation). Rebuilt the matching WASM pilot, effects and mixer plus build/mission-native. Passed ctest -R '^(preparation|pilot|dynamics|plumes|acoustics|mixer)$', web tsc --noEmit, plume 20 per backend, dispatch16-radio 8 views each and dispatch16-film-scenes through tick 5146158. The first telephoto test left too little headroom. Adjusted the aim and added projected mesh checks. old16-cinema and bounds16-cinema passed 31 native comparisons each on both renderers. shear16-direction stops on stale Unreal state keys. The UE header check used artifacts/native16.py and the arm-bounce generated includes after comparing all public headers. See artifacts/*-compile16.log. A full UE rebuild and GPU checks are outstanding. Current count 97.638 GB, 41.63 GB free. Next compare the SVAB wall response and apron details with before16-assembly-light.
+
 ## Cobalt · Crew and capsule
 
 In mission-light with BASE=http://127.0.0.1:4350, ./node_modules/.bin/tsc --noEmit from web using its local bin, then node --experimental-strip-types test/{preparation,crew-finish,water}.mjs separately. Both browser profiles passed 20 preparation states, 116 expression samples, transfers and the water drill including night. See [comparison and visual limits](documentation/cobalt.md). Matched Horizon motion baseline in artifacts/stock15-flight on 4354. Rebuilt the 44-field mixer and effects with emcmake and cmake --build build/wasm. The first integrated test failed at the hatch on tick 5181. Isolated animated geometry, bound the walking glove, then node --experimental-strip-types test/film-crew.mjs passed both profiles against build/mission-native/pilot, including the restored edit. See artifacts/clone15-film-crew and retake15-film-crew/gl-incomplete-5181.jpg. No new native result here.

@@ -116,7 +116,11 @@ try{
   check.match(await source(),/Kourou/)
   await seat()
   check.equal((await read()).audio.pose[4],2)
+  const receiverPose=(await read()).audio.pose
+  check.equal(receiverPose[29],2,'Delivered request at the crew receiver')
+  check.ok(Math.abs(receiverPose[30]-connected.world+.4)<1e-6)
   await to(205880)
+  check.equal((await read()).audio.pose[29],0)
   const sent=(await primary()).state
   check.equal(sent.network.stage,'downlink')
   await to(205882)
