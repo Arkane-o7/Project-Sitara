@@ -342,3 +342,16 @@
 #filmMarks[data-guide="safe"] i{inset:5%;border-width:1px}
 #filmMarks[data-guide="safe"] b{top:50%;left:50%;width:12px;height:12px;border-radius:50%;transform:translate(-50%,-50%);border-width:1px}
 #filmMarks[data-guide="scope"] i{inset:var(--scope-y) var(--scope-x);border-width:1px;box-shadow:0 0 0 9999px #010307be}
+
+/* Preserve editor dimensions and scroll positions behind the screening. */
+#filmEditor[data-clean] :is(.film-bar,.film-deck,.film-strip,#filmInspector,#filmMarks){visibility:hidden}
+#filmEditor[data-clean] #filmStage{position:fixed;inset:0;background:#000;z-index:20}
+#filmEditor[data-clean=cue] #filmStage canvas{visibility:hidden}
+#filmEditor #filmReturn,#filmEditor #filmReturn:hover:not(:disabled){
+ position:absolute;inset:0;z-index:2;display:block;width:100%;height:100%;border:0;background:transparent;
+ border-radius:0;padding:0;cursor:none;outline:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#filmEditor #filmClean{padding-inline:8px}
+@media(max-width:370px) and (orientation:portrait){
+ #filmEditor #filmEvents{width:72px;font-size:13px;padding-inline:4px}
+ .film-end{gap:0}
+}

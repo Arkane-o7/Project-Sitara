@@ -17,7 +17,7 @@ type Hooks={
   warn:(text:string)=>void
   stamp:(tick:number)=>string
   review:(id:number|null,tick:number,locked:boolean)=>void
-  play:(reel:Program)=>void
+  play:(reel:Program,clean:boolean)=>void
 }
 const count=(n:number)=>n+(n===1?' clip':' clips')
 const duration=(s:number)=>s.toFixed(2)+' s'
@@ -28,6 +28,7 @@ export function reelPanel({edit,events,frame,ready,pause,change,warn,stamp,revie
   const angle=select('ClipCamera')
   const add=button('ClipAdd'),update=button('ClipUpdate'),cue=button('ClipCue'),append=button('Highlights')
   const earlier=button('Earlier'),later=button('Later'),remove=button('ReelRemove'),undo=button('ReelUndo')
+  const clean=input('HideReel')
   const run=button('ReelPlay'),output=button('ReelExport')
   const short=button('Short'),detail=$('#filmShortDetail')
   const clips=()=>edit().project.reel??[]
@@ -158,7 +159,7 @@ export function reelPanel({edit,events,frame,ready,pause,change,warn,stamp,revie
   add.onclick=()=>{if(validate())write([...clips(),clip()],clips().length,'Added clip '+(clips().length+1))}
   update.onclick=()=>{if(validate())write(clips().map((c,i)=>i===selected?clip():c),selected,'Updated clip '+(selected+1))}
   cue.onclick=()=>{if(validate()){panel.close();review(clip().camera??null,start.valueAsNumber,true)}}
-  run.onclick=()=>{panel.close();play(program(edit().project,clips()))}
+  run.onclick=()=>{panel.close();play(program(edit().project,clips()),clean.checked)}
   output.onclick=()=>{
     panel.close()
     button('Export').click()
@@ -189,7 +190,7 @@ export function reelPanel({edit,events,frame,ready,pause,change,warn,stamp,revie
       source.add(new Option(text,String(i)))
     }
     refresh(-1,'Add clips in any order. Use Save in the editor to keep your reel.')
-    if(withFilm)addShort()
+    if(withFilm){addShort();clean.checked=true}
     panel.showModal()
     panel.scrollTop=panel.querySelector('.reel-body')!.scrollTop=list.scrollTop=0
     if(withFilm&&!run.disabled)run.focus()

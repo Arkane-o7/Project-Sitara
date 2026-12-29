@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Watch the live rehearsal without editor controls. Tap to return to the same frame. Use H to check a composition. [Review](documentation/director.md#screen-the-edit).
+
 - Export a synchronized WebM without writing a PNG archive. Continue to use the full bundle for resumable frames and separate audio. [Review](documentation/director.md#direct-webm).
 
 - Start with a 23-second film from the optical pier to the crew window. Edit each shot or remove the whole proposal with Undo. Keep Play visible on shorter screens. [Review](documentation/director.md#flight-to-orbit).

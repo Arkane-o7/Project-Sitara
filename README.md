@@ -5,7 +5,7 @@ Direct a fictional Gaganyaan rehearsal from the launch pad at Sriharikota to orb
 
 ## Play the browser build
 
-[**Play the 23-second flight**](http://127.0.0.1:4185/flight.html?film=window&reel=flight) · [Low](http://127.0.0.1:4185/flight.html?film=window&reel=flight&backend=gl&quality=low) · [Shorter launch](http://127.0.0.1:4185/flight.html?film=launch&reel=flight). Choose **Play reel**. The range lens holds long enough for the roar to arrive. Cut inside, watch the boosters separate and look out with the starboard crew member. Choose **Edit → Build a reel**, select a clip and **Cue** to change its keys. Restart from main with `npm --prefix .local/crew-loop/web run dev -- --port 4185`.
+[**Play the 23-second flight**](http://127.0.0.1:4185/flight.html?film=window&reel=flight) · [Low](http://127.0.0.1:4185/flight.html?film=window&reel=flight&backend=gl&quality=low) · [Shorter launch](http://127.0.0.1:4185/flight.html?film=launch&reel=flight). Choose **Play reel**. Tap the picture or press **Esc** to pause and return. Use **H** for a clean view from the editor. The range lens holds long enough for the roar to arrive. Cut inside, watch the boosters separate and look out with the starboard crew member. Choose **Edit → Build a reel**, select a clip and **Cue** to change its keys. Restart from main with `npm --prefix .local/crew-loop/web run dev -- --port 4185`.
 
 From the flight link choose **Export reel → WebM only → Render movie**. Select 1280 × 720, 24 fps and 180° to match the High take. Try 960 × 540, 20 fps and Instant exposure on Low. The video-only option starts over after Stop. Choose **WebM movie + PNGs + WAVs** to keep editable sources and allow verified frame reuse. [Export checks](documentation/director.md#direct-webm).
 

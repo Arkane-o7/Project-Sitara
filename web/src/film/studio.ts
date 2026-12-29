@@ -4,6 +4,7 @@ import {openWorld} from '../world'
 import type {Pilot,Snapshot} from '../pilot'
 import {exportPanel} from './output/panel'
 import {screen,icon} from './screen'
+import {screening} from './screening'
 import {workView} from './ground'
 import {available,compose,contextMount,crewShot,fly,preset,selectCamera,wrap} from './lens'
 import {rail} from './rail'
@@ -81,6 +82,9 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     message.textContent=text
     message.dataset.error=String(error)
   }
+  const viewing=screening(root,canvas,{
+    allowed:()=>!rendering&&!opening,playing:()=>playing,play,pause
+  })
   const audio=listen({world,edit:()=>edit,pause,change,notice:status})
   const report=(e:unknown)=>{
     pause()
@@ -172,6 +176,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
   }
   function refresh(){
     draw()
+    if(viewing.active())return
     timeline.update()
     controls()
   }
@@ -290,6 +295,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     }
   })
   function pause(){
+    viewing.leave()
     if(!playing)return
     playing=false
     cancelAnimationFrame(playbackFrame)
@@ -354,6 +360,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     status('Clip '+(index+1)+' / '+run.reel.spans.length)
     restartClock()
     run.cuing=false
+    viewing.ready()
     audio.send(frame.state,edit.speed.rate*Number(rate.value))
   }
   function animate(now:number){
@@ -387,7 +394,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     }
     if(playing)playbackFrame=requestAnimationFrame(animate)
   }
-  function play(reel?:Program){
+  function play(reel?:Program,clean=false){
     if(playing){pause();return}
     if(opening||seeking)return
     restartClock()
@@ -397,8 +404,9 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
       edit.watch(null)
       rebuild()
       rolling={reel,index:0,cuing:true}
+      if(clean)viewing.enter(true)
+      else button('Play').focus({preventScroll:true})
       void cueClip(0)
-      button('Play').focus({preventScroll:true})
     }else audio.send(frame.state,edit.speed.rate*Number(rate.value))
     button('Play').innerHTML=icon('pause')
     button('Play').setAttribute('aria-label','Pause')
@@ -412,6 +420,7 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
   button('Prev').onclick=()=>jump(desired-1)
   addEventListener('keydown',e=>{
     if(document.querySelector('#filmEditor dialog[open]')||e.defaultPrevented||e.altKey)return
+    if(viewing.keyboard(e)||viewing.active())return
     if(e.metaKey||e.ctrlKey){
       if((e.target as Element)?.closest('input,textarea'))return
       const key=e.key.toLowerCase()

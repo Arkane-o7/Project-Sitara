@@ -2,6 +2,7 @@
 // simulation or camera values. Exercise the entire link and the manual path.
 import assert from 'node:assert/strict'
 import {mkdir,writeFile} from 'node:fs/promises'
+import {sampleCosts} from './film-cost.mjs'
 import {openBrowser} from './browser.mjs'
 
 const out=process.env.ART??'../artifacts/short-flight'
@@ -115,31 +116,47 @@ try{
     await el('Rate').selectOption(process.env.RATE??'5')
     await show()
   }
-  await page.evaluate(()=>{
-    window.air=[]
-    function watch(){
-      const {state,presented,film:f,audio}=JSON.parse(window.render_game_to_text())
-      if(f.playing&&!f.seeking&&!f.cuing&&f.tick!==window.air.at(-1)?.tick)
-        window.air.push({clip:f.clip,tick:f.tick,presented:+presented,shot:f.camera,mount:f.mount,
-          receiver:audio.pose?.[4],lag:audio.pose?.[14],time:performance.now(),altitude:state.altitude})
-      if(!window.air.length||f.playing)requestAnimationFrame(watch)
+  for(let pass=0;pass<(process.env.REPEAT?2:1);pass++){
+    const suffix=pass?'-repeat':''
+    if(pass){
+      await click('EditTab')
+      await click('Reel')
     }
-    requestAnimationFrame(watch)
-  })
-  await click('ReelPlay')
-  await page.waitForFunction(()=>document.querySelector('#filmStatus').textContent==='Reel ended'||document.querySelector('#filmStatus').dataset.error==='true',null,{timeout:100000})
-  const air=await page.evaluate(()=>window.air)
-  await writeFile(out+'/'+tier+'.json',JSON.stringify({backend:original.backend,list,air,tracks}))
-  assert.equal(await el('Status').innerText(),'Reel ended')
-  for(const [i,c] of list.entries()){
-    const rows=air.filter(a=>a.clip===i)
-    assert.equal(rows[0]?.tick,c.start)
-    assert.equal(rows.at(-1)?.tick,c.end-1)
-    assert.ok(rows.every(a=>a.presented===a.tick&&a.shot===c.camera&&a.mount===want[i]))
+    const finish=process.env.TRACE?await sampleCosts(page):null
+    await page.evaluate(()=>{
+      window.air=[]
+      function watch(){
+        const {state,presented,film:f,audio}=JSON.parse(window.render_game_to_text())
+        if(f.playing&&!f.seeking&&!f.cuing&&f.tick!==window.air.at(-1)?.tick)
+          window.air.push({clip:f.clip,tick:f.tick,presented:+presented,shot:f.camera,mount:f.mount,
+            receiver:audio.pose?.[4],lag:audio.pose?.[14],time:performance.now(),altitude:state.altitude})
+        if(!window.air.length||f.playing)requestAnimationFrame(watch)
+      }
+      requestAnimationFrame(watch)
+    })
+    const begin=await page.evaluate(()=>performance.now())
+    await click('ReelPlay')
+    await page.waitForFunction(()=>window.air?.length>0&&!JSON.parse(window.render_game_to_text()).film.playing&&document.querySelector('#filmStatus').textContent==='Reel ended'||document.querySelector('#filmStatus').dataset.error==='true',null,{timeout:100000})
+    const air=await page.evaluate(()=>window.air)
+    if(finish)await finish(out+'/'+tier+suffix+'-cost.json')
+    const times=air.slice(1).map((r,i)=>({ms:r.time-air[i].time,tick:r.tick,cut:r.clip!==air[i].clip}))
+    const cuts=times.filter(r=>r.cut).map(r=>Math.round(r.ms))
+    const worst=times.slice().sort((a,b)=>b.ms-a.ms)[0]
+    const cpu=await page.evaluate(()=>performance.memory?.usedJSHeapSize)
+    const perf={lead:Math.round(air[0].time-begin),cuts,worst,heap:cpu}
+    console.log(tier+suffix,JSON.stringify(perf))
+    await writeFile(out+'/'+tier+suffix+'.json',JSON.stringify({backend:original.backend,list,air,tracks,perf}))
+    assert.equal(await el('Status').innerText(),'Reel ended')
+    for(const [i,c] of list.entries()){
+      const rows=air.filter(a=>a.clip===i)
+      assert.equal(rows[0]?.tick,c.start)
+      assert.equal(rows.at(-1)?.tick,c.end-1)
+      assert.ok(rows.every(a=>a.presented===a.tick&&a.shot===c.camera&&a.mount===want[i]))
+    }
+    for(const t of orbit?[1200,3920,234439]:[1200,3920])assert.ok(air.some(a=>a.tick===t))
+    await shot('end'+suffix)
+    console.log(tier,process.env.FRESH?'direct play':'restored, played',air.length,'frames through',list.length,'clips')
   }
-  for(const t of orbit?[1200,3920,234439]:[1200,3920])assert.ok(air.some(a=>a.tick===t))
-  await shot('end')
-  console.log(tier,process.env.FRESH?'direct play':'restored, played',air.length,'frames through',list.length,'clips')
   await page.close()
  }
 }finally{await browser.close()}

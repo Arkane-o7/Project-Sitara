@@ -3,6 +3,7 @@ import {mounts,targets,curves} from './project'
 import mark from '../mark.svg'
 const paths={
   back:'M20 12H4m7-7-7 7 7 7',
+  clean:'M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5',
   scenes:'M3 4h18v16H3z M8 4v16m8-16v16 M3 9h5m8 0h5M3 15h5m8 0h5',
   sound:'M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6m3-9q6 6 0 12',
   folder:'M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
@@ -42,6 +43,7 @@ export function screen(canvas:HTMLCanvasElement){
   <div class="film-main">
     <div class="film-monitor">
       <div id="filmStage">
+        <button id="filmReturn" hidden aria-label="Pause and return to the editor. Press Escape or tap the picture." aria-keyshortcuts="Escape H"></button>
         <div id="filmMarks" aria-hidden="true" hidden><i></i><b></b></div>
       </div>
       <div class="film-strip">
@@ -158,7 +160,8 @@ export function screen(canvas:HTMLCanvasElement){
         <button id="filmNext" title="Next tick (.)" aria-label="Next tick">${icon('next')}</button>
         <select id="filmRate" aria-label="Preview speed">${[.25,.5,1,2,5,10,25,50].map(r=>`<option value="${r}" ${r===1?'selected':''}>${r}×</option>`).join('')}</select>
       </div>
-      <div class="film-end"><span id="filmEventName"></span><button id="filmScale" aria-pressed="false">Zoom in</button></div>
+      <div class="film-end"><span id="filmEventName"></span><button id="filmScale" aria-pressed="false">Zoom in</button>
+        <button id="filmClean" aria-label="Hide editor" aria-keyshortcuts="H" title="Hide editor (H). Press Space to play. Tap or press Escape to return.">${icon('clean')}</button></div>
     </div>
     <div id="filmRail">
       <div id="filmRuler" aria-hidden="true"></div>
@@ -201,7 +204,10 @@ export function screen(canvas:HTMLCanvasElement){
         <p>Keep the original cuts or choose one camera for this clip. Check the mount with Cue.</p>
       </section>
     </div>
-    <p id="filmReelNote" role="status"></p>
+    <div class="reel-feedback">
+      <p id="filmReelNote" role="status"></p>
+      <label for="filmHideReel"><input id="filmHideReel" type="checkbox">Hide editor<span>Tap or Esc to return</span></label>
+    </div>
     <div class="film-row reel-end">
       <button id="filmReelUndo">Undo</button>
       <button id="filmReelExport" aria-haspopup="dialog">Export reel</button>
@@ -328,6 +334,7 @@ export function screen(canvas:HTMLCanvasElement){
   </dialog>`
   const back=new URL(location.href)
   back.searchParams.delete('film')
+  back.searchParams.delete('reel')
   root.querySelector<HTMLAnchorElement>('#filmHome')!.href=back.href
   root.querySelector('#filmStage')!.append(canvas)
   canvas.setAttribute('aria-label','Film preview. Drag or use arrows to aim. Plus and minus change focal length.')

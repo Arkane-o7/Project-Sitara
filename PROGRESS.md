@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Watch the live edit without controls
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Verified dbf4f36 on main and film-director. clean03 passed keyboard, touch, guide, focus and framing checks on both backends, plus seven control viewports. clean04 and 05 reached all five shots. First-play cut gaps peaked at 506 ms Low and 383 ms High. Repeat play still compiled some lighting changes. 98.976 GB counted, 36.22 GB free. [Verification](documentation/director.md#screen-the-edit).
+
 ## 2026-12-29 · M4 and M6 · Full cut and compact movie export
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Verified 3afbf58 on both branches. Added a direct WebM output. Compact08 High and compact12 Low exported all 23 s. Fresh players decoded 552 and 460 pictures without a reported drop. Native replay matched the first engine sample within one sample. All seven WAVs matched across the two tiers. Compact14 passed cancellation, failed readback, retry and bundle comparison on both backends. The project counted 98.964 GB with 36.25 GB free. [Verification](documentation/director.md#direct-webm).

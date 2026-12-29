@@ -26,7 +26,7 @@ try{
       const el=s=>document.querySelector(s)
       const box=s=>el(s).getBoundingClientRect()
       const visible=['#filmHome','#filmTitle','#filmScenes','#filmLibrary','#filmSave','#filmStill','#filmExport','#filmSound','#filmStage','canvas',
-        '#filmPlay','#filmNext','#filmTick','#filmEvents','#filmNeedle','#filmRail']
+        '#filmPlay','#filmNext','#filmClean','#filmTick','#filmEvents','#filmNeedle','#filmRail']
       const bad=[]
       for(const s of visible){
         const r=box(s)
