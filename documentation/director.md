@@ -249,3 +249,9 @@ python3 tools/check_film_movie.py --departure "web/$ART" "$ONLY"
 ```
 
 Local proof under `.local/crew-loop/artifacts/verify` includes the numbered directories above, corresponding logs, film109-decoded.jpg, film110-111-decoded.jpg, all three watch reports and independent watch stills. These are short synchronized checks. Long encodes, hardware outside this Mac and optical realism remain separate tests.
+
+### Escape branch integration
+
+After merging the [Web-14d lamp change](mission-light.md#web-14d-horizon), ran `python3 tests/abort.py --pilot build/native/pilot --compare build/wasm/pilot.mjs --output artifacts/verify/film117`. Ran `test/escape.mjs` from web on 4185 using REF=../artifacts/verify/film117/native/flight.json and ART=../artifacts/verify/film118-abort. All four layouts ended at recovery tick 93714. Counts before confirmation, at ignition and with powered fins stayed at 88 on WebGPU, 68 on WebGL 2 and 67 and 68 on the emulated touch layouts. Reviewed film118-compare.jpg. The settled frame shows the escape plume and the booster stack on the ground in both cuts. Touch emulation leaves actual devices open.
+
+Before updating main, running tools/web_inputs.py there failed on sources.json and the missing current crew rig. The crew checkout passed all 41 checks. Saved the older generated inputs with hashes before rebuilding. Keep the previous playable packages.

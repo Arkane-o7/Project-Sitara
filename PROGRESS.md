@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Keep escape lights ready on a camera cut
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Integrated f5e05d8 and tested the 44-field build. After TypeScript, all four escape layouts reached the native recovery tick with unchanged shader counts through ignition (film117 and film118). The main preparation check failed on the older crew model and source index, logged under film118-main-inputs. Backed up 29 generated files in film119 before synchronizing. [Verification](documentation/director.md#escape-branch-integration).
+
 ## 2026-12-29 · M4 and M6 · Listen across the room, launch and sea cuts
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Integrated the Horizon lighting and water changes at 1b2c761 with the 44-field room mixer. Changed the export cache keys. In the crew checkout ran TypeScript, sea, orbit and motion checks (film108), then web/test/film-movie.mjs with --departure, --splashdown and no option, tools/check_film_movie.py and web/test/film-watch.mjs (film109–111). Inspected decoded cuts. Across 452 frames, zero reported player drops, maximum RGB frame error below 3.39 and audio offset within two samples. Crew mixes, crew checks and scene reloads passed on both backends in film112–114. The seven cinematic starts on each backend returned live control at unchanged ticks (film115). The kit, all 41 transferred assets and a new native/Wasm abort tape passed in film117. All evidence is under artifacts/verify. Storage stayed under 100 GB after consolidating 11 exact archive duplicates. The integrated build still needs the latest pad lamps and a new packaged check. [Verification](documentation/director.md#cut-from-the-suit-room-to-the-road).
@@ -9,6 +13,12 @@ Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Integrated the Horizon
 ## 2026-12-29 · M4 and M6 · Film the crew before launch
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. The development build on 4185 now records a separate departure exercise, real pressure-test and vehicle controls through ignition, keyed cameras, suit airflow, fans and motion between ticks. Tested 100 native and 96 Wasm cases, 33 exercise positions per backend, room WAVs, launch arrivals, optics, timeline and cut boundaries. The kit, web pack and TypeScript passed. See film85–106. Recovered 1,289,067,272 logical bytes from redundant closed pictures. No Unreal or Windows run in this checkpoint. [Verification](documentation/director.md#film-the-departure-exercise).
+
+## 2026-12-29 · M4 and M6 · Web-14d Horizon
+
+On Web-14c ran test/escape.mjs on four layouts, test/return.mjs on eight including cancellation and replay, and test/film-store.mjs on both backends with the injected quota failure and damaged frame. The Web-14c capture showed a stall at escape ignition. Reproduced the change from 88 to 92 rendering programs before reserving the four flash lamps. The new test failed on 4353. Built Web-14d after TypeScript, tools/check_kit.py and tools/web_inputs.py with `python3 tools/package_web.py Sitara-Web-14d-Horizon`. Matched extracted files, started the offline copy on 4354 and passed package, launch-look, escape on all four layouts and SCENE=splashdown mission-shots on both backends. Compared both settled escape views at tick 1065 with Web-14c. Pixel differences were zero. See .local/mission-light/artifacts/reserve-* and [measurements](documentation/mission-light.md#web-14d-horizon).
+
+Repeated both High movie exports with independent decode. WAV mixes matched Web-14c exactly. Across 308 PNGs the largest mean absolute difference was below 0.000046 channel values. See artifacts/review/Sitara-Ignition.webm and Sitara-Splashdown-14d.webm in the main checkout. The Low export with the same flight and sound binaries was tested on Web-14c. Storage and hardware limits remain as documented. Keep the older releases.
 
 ## 2026-12-29 · M4 and M6 · Web-14c Horizon
 

@@ -1,6 +1,6 @@
 # Handoff · Browser filmmaking and mission rehearsal
 
-[Web-14c Horizon](http://127.0.0.1:4353/flight.html?arm=1) is the verified browser package. Restart from the main checkout with `python3 artifacts/package/Sitara-Web-14c-Horizon/serve_web.py --no-open --port 4353`. The seven playable starts and 13 Director scenes include the sea camera fix. See [checks and limits](documentation/mission-light.md#web-14c-horizon). Preserve 4351 through 4353 and the copies in artifacts/review.
+[Web-14d Horizon](http://127.0.0.1:4354/flight.html?arm=1) is the verified browser package. Restart from the main checkout with `python3 artifacts/package/Sitara-Web-14d-Horizon/serve_web.py --no-open --port 4354`. The seven playable starts and 13 Director scenes include the sea camera fix and reserved abort lights. See [checks and limits](documentation/mission-light.md#web-14d-horizon). Preserve 4351 through 4354 and the copies in artifacts/review.
 
 Check quiet hours and the whole storage count first. The 44-field room mixer and exterior seaAmbience now share the same build in the crew checkout. See [decoded return and departure checks](documentation/director.md#cut-from-the-suit-room-to-the-road). Rebuild the corresponding main WebAssembly after merging. For the next lighting pass compare the capsule coating, wet edge and boat contact under different Sun angles against the return ledger. Native visual parity remains open.
 
@@ -24,7 +24,7 @@ The crew worktree includes visual revisions through ca78956. The Web-10b baselin
 
 ## Now
 
-**Owner priority, 29 December 2026.** Continue [the launch film](ROADMAP.md#direct-a-launch-film) on feature/film-director in .local/crew-loop. Keep Dawn, Ground, the pose evidence and concurrent branches. The Web-12-Director extraction stays on 4331. Keep 4185 for development. Combine the reserved escape lamps from f5e05d8, test abort and verify the extracted package. Rebuild main effects and mixer before using the new web client there. Preserve concurrent arm work and integrate reviewed changes.
+**Owner priority, 29 December 2026.** Continue [the launch film](ROADMAP.md#direct-a-launch-film) on feature/film-director in .local/crew-loop. Keep Dawn, Ground, the pose evidence and concurrent branches. The Web-12-Director extraction stays on 4331. Keep 4185 for development. Rebuild main native and WebAssembly modules, update the prepared assets and index, verify the package and repeat the movie comparisons. Preserve concurrent arm work and integrate reviewed changes.
 
 Check `python3 tools/quiet.py` and `python3 ../../tools/quiet.py` in the .local/crew-loop checkout before automated work. Use `python3 tools/storage.py --include ~/Movies/Sitara` from the main checkout. Keep all testing muted and offscreen. Keep the playable main checkout and the pad branch independent until tests pass.
 
@@ -42,4 +42,4 @@ The [escape exterior](research/geometry.md) is rebuilt in both clients. Keep the
 
 Keep the [folded camera and joint sweeps](documentation/m2-arrays.md) in the geometry review. The paired wings are live. The shoulder wrap and CM crown need another calibrated view.
 
-The registered launcher and revised crew were verified on main at 7fdaf6e, with newer suit work through 4c7c3b5 and port 4173. Its standalone Mac archive artifacts/package/focus and reference-d925 predate that work. Keep artifacts/package/isolated and reference-9c for M1 and the other saved reference pilot directories. Radio pilots are in the main checkout build/r-native and build/r-wasm. See [verification](documentation/director.md#cut-from-the-suit-room-to-the-road). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
+The registered launcher and revised crew were verified on main at 7fdaf6e, with newer suit work through 4c7c3b5 and port 4173. Its standalone Mac archive artifacts/package/focus and reference-d925 predate that work. Keep artifacts/package/isolated and reference-9c for M1 and the other saved reference pilot directories. Radio pilots are in the main checkout build/r-native and build/r-wasm. See [verification](documentation/director.md#escape-branch-integration). Check [issues](KNOWN_ISSUES.md) and storage. Push reviewed source only to the approved origin and compare remote SHA. Preserve concurrent work.
