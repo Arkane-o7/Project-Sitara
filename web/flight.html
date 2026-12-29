@@ -173,11 +173,35 @@
    <button id="returnOpen" aria-keyshortcuts="N" aria-haspopup="dialog" hidden>Return to Earth · N</button>
    <button id="guideOpen" aria-keyshortcuts="G" aria-haspopup="dialog" hidden>Attitude · G</button>
    <button id="openCover" aria-keyshortcuts="O" hidden>Open covers · O</button>
-   <button id="walk" aria-keyshortcuts="V" hidden>Walk the pad · V</button>
+   <div id="boardOptions">
+    <button id="suitUp" aria-keyshortcuts="A" hidden>Suit up · A</button>
+    <button id="walk" aria-keyshortcuts="V" hidden>Walk the pad · V</button>
+   </div>
    <div id="steps" hidden>
     <button id="back" aria-keyshortcuts="S" aria-label="Walk backward" title="Hold to walk backward">↓</button>
     <button id="turnaround" aria-keyshortcuts="T">Turn</button>
     <button id="forward" aria-keyshortcuts="W" aria-label="Walk forward" title="Hold to walk forward">↑</button>
+   </div>
+  </section>
+  <section id="suitRoster" aria-label="Select a crew member" hidden>
+   <div class="kicker">Crew <span id="suitKey"></span></div>
+   <button id="suitSeat1"><strong>01</strong><span></span><small></small></button>
+   <button id="suitSeat2"><strong>02</strong><span></span><small></small></button>
+   <button id="suitSeat3"><strong>03</strong><span></span><small></small></button>
+  </section>
+  <section id="crewPanel" aria-labelledby="crewHeading" hidden>
+   <div id="crewHeading" class="kicker" role="status" aria-live="polite"></div>
+   <div id="crewScale">
+    <div><strong id="crewReading"></strong> <span id="crewUnit"></span><span id="crewTimer"></span></div>
+    <progress id="crewProgress" max="1" aria-label="Current operation"></progress>
+   </div>
+   <div id="crewTip"></div>
+   <div id="crewCommands">
+    <button id="crewAction" class="bright"></button>
+    <button id="crewHold" hidden></button>
+    <button id="crewAuto"></button>
+    <button id="suitFault" title="Instructor exercise. Loosen a glove ring and practise a failed test." hidden></button>
+    <button id="crewSkip">Skip to pad</button>
    </div>
   </section>
   <section id="cabin" hidden aria-label="Rehearsal cabin">

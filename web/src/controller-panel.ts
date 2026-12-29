@@ -8,7 +8,7 @@ const physical:Record<number,string>={
 }
 const actions:Record<Binding,string>={
   primary:'Apply or board',back:'Back or walk',secondary:'Operations or covers',
-  alternate:'Cinematic or turn',station:'Control desk',camera:'Next camera',
+  alternate:'Suit up, cinematic or turn',station:'Control desk',camera:'Next camera',
   menu:'Flight menu',pause:'Pause or resume',review:'Replay',centre:'Centre camera'
 }
 
@@ -112,6 +112,7 @@ export function controllerPanel(parent:HTMLElement,initial:Profile,connection:st
       ['Opening screen',key('back')+' walks the pad. '+key('secondary')+' chooses a phase. '+key('alternate')+' opens ground operations.'],
       ['Ground',key('primary')+' checks then starts work. '+key('alternate')+' holds or resumes it. '+key('secondary')+' delegates.'],
       ['First Pad',key('secondary')+' visits the hall from the exterior before boarding. '+key('primary')+' advances the view. '+key('camera')+' returns to Second Pad.'],
+      ['Suit room',key('alternate')+' enters before boarding, then delegates or takes over. '+key('primary')+' follows the checklist. '+key('secondary')+' selects a seat. '+key('back')+' vents a test or stops and resumes the trip.'],
       ['Boarding',key('alternate')+' turns around. '+key('secondary')+' opens covers. '+key('primary')+' rides the lift, boards or follows the checklist.'],
       ['Flight',key('station')+' opens Mission control. '+key('camera')+' changes view. '+key('secondary')+' opens return or escape controls when available.'],
       ['Mission control',key('camera')+' changes desk. '+key('secondary')+' polls stations. '+key('alternate')+' requests or releases a hold.'],

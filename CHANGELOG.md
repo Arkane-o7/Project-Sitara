@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a keyboard, pointer, touch and controller route through preflight checks, delegation and a recorded van stop. Corrected caption overlap on compact screens. [Review](documentation/m3-prep.md#browser-controls).
+
 - Added an optional recorded three-seat suit check, recoverable loose ring and 98.447 m final approach to the shared simulation. The default countdown remains available. [Review](documentation/m3-prep.md).
 
 - Rebuilt the lift from the installation photograph. Added view-dependent panel reflections, the shaft lights and checks for aperture geometry and moving clearance in both clients. [Review](documentation/m3-lift.md).

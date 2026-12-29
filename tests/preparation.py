@@ -63,6 +63,7 @@ def check(exe):
         cmd(58,1,status=6)
         cmd(58,0,actor=5,status=1)
         cmd(58,1,actor=5)
+        assert seat()['ringFault'] and state['prep']['began']==state['tick']
         prep(1)
         advance(200)
         assert seat()['step']=='donning' and abs(seat()['fraction']-.5)<1e-10
@@ -97,6 +98,7 @@ def check(exe):
         assert failed==state
         print(exe.name,'leak, zero pressure, two colleagues ready, exact restore')
         prep(2)
+        assert not seat()['ringFault']
         advance(100)
         assert seat()['step']=='test'
         prep(3)

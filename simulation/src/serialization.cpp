@@ -1068,6 +1068,7 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     if (state.preparation.active) {
         const auto& prep=state.preparation;
         j.key("prep"); s+='{';
+        j.tick("began",prep.began);
         j.put("ready",prep.ready()); j.put("delegate",prep.delegate);
         j.put("startPa",SuitCheck::startPa); j.put("goalPa",SuitCheck::goalPa);
         j.put("windowSeconds",seconds(SuitCheck::window));
@@ -1098,6 +1099,7 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
             if (i) s+=',';
             s+='{';
             j.put("step",suit.name()); j.put("outcome",suit.result());
+            j.put("ringFault",suit.leak);
             j.put("next",suit.next()); j.put("trials",suit.trials);
             j.put("assisted",state.manualSuit()!=i+1);
             j.put("pressurePa",suit.pressure);

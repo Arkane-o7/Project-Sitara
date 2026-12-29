@@ -28,6 +28,7 @@ struct SuitCheck {
 
 struct Preparation {
     std::array<SuitCheck,3> suits{};
+    Tick began{};
     CrewTrip trip;
     bool active{}, delegate{}, complete{};
     bool ready() const;

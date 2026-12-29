@@ -2,6 +2,14 @@ import {circuits,warnings} from './circuits'
 import type {Snapshot,FlightEvent,Command,FlightPart} from './pilot'
 const fixed=(n:number,d=1)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})
 const labels:Record<string,string>={
+  'crew-preparation':'Suit room','suit-don':'Dressing','suit-rings':'Fitting gloves',
+  'suit-test':'Filling suit','suit-test-stop':'Test stopped','suit-relieved':'Room pressure',
+  'suit-leak-introduced':'Loose ring set','suit-pass':'Pressure test passed','suit-leak':'Leak detected',
+  'suit-ventilation':'Connecting fan','suit-portable':'Portable fan ready','suits-manual':'Crew control',
+  'suits-delegated':'Suit checks delegated','crew-transfer-ready':'Crew ready','crew-van':'Van departing',
+  'crew-transfer-hold':'Stop requested','crew-transfer-go':'Continuing','crew-parked':'Parked at apron',
+  'crew-door-open':'Van door open','crew-approach':'Following guide','crew-on-deck':'On the deck',
+  'suits-complete':'Ready for the lift','preparation-skipped':'Skipped to pad',
   'weather-reviewed':'Weather reviewed','weather-no-go':'Weather · NO GO','squall-start':'Training storm',
   'path-flagged':'Path deviation reported','path-readback':'Path report read back','track-selected':'Tracking target changed',
   'weather-window':'Storm window clear','weather-flash':'Cell discharge',
@@ -52,7 +60,7 @@ export function label(e:Pick<FlightEvent,'kind'|'value'>){
   if(e.kind==='crew-recovered')return 'Crew recovered'
   if(e.kind==='role-changed')return ['','Crew','Flight director','Vehicle engineer','Observer','Instructor','Communications','Recovery team','Crew systems','Weather','Dynamics'][e.value]
   const s=labels[e.kind]??e.kind.replaceAll('-',' ')
-  return e.kind.startsWith('belt-')||e.kind==='crew-changed'?s+' · '+e.value:s
+  return e.kind.startsWith('belt-')||e.kind.startsWith('suit-')||e.kind==='crew-changed'?s+' · '+e.value:s
 }
 export function time(t:number) {
   const a=t<0?Math.ceil(-t):Math.floor(t), two=(n:number)=>String(n).padStart(2,'0')

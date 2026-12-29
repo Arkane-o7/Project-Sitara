@@ -99,6 +99,21 @@ export type RecoveryView={
 export type ReturnDesk={title:string;note:string;caution:boolean;options:ReturnOption[];meters:ReturnMeter[]}
 type RigNode={r:V3;landed:boolean}
 type Chute=Partial<RigNode>&{index:number;anchor?:V3;fill:number;released:string|null;stage:string}
+export type SuitTest={
+  step:'change'|'donning'|'gloves'|'closing'|'test'|'charging'|'relief'|'refit'|'fan'|'starting'|'portable'
+  outcome:'none'|'pass'|'leak'|'stopped'
+  pressurePa:number;elapsedSeconds:number;fillSeconds:number|null;trials:number;next:number
+  ringFault:boolean;fraction:number;assisted:boolean
+}
+export type CrewTrip={
+  stage:'ride'|'parked'|'walk'|'deck';rear:V3;heading:number;curvature:number;steer:number
+  hold:boolean;speed:number;distance:number;length:number;door:number;wheels:[number,number,number,number]
+  feet:V3;look:V3;progress:number
+}
+export type Preparation={
+  began:string;startPa:number;goalPa:number;windowSeconds:number;ready:boolean;delegate:boolean
+  crew:[SuitTest,SuitTest,SuitTest];trip?:CrewTrip
+}
 export interface Snapshot extends Rigid {
   entry:{active:boolean;heatWm2:number;skinK:number;incidenceDeg:number;trimDeg:number
     maxWm2:number;maxK:number;energyJm2:number;peakHeat:string|null;blackout:boolean}
@@ -130,8 +145,9 @@ export interface Snapshot extends Rigid {
   cause:string;epoch:number;world:number;met:number;countdown:number;paused:boolean;hold:boolean
   rate:number;requested:number;limit:number;boarded:boolean;checked:boolean;polled:boolean;arm:number;umbilical:number;plug:number
   role:number;crew:number;authority:number;cutoff:number|null;pitchFaultDeg:number
+  prep?:Preparation
   field?:Survey
-  access:{feet:V3;heading:number;direction:number;gate:number;zone:string
+  access:{suited?:boolean;feet:V3;heading:number;direction:number;gate:number;zone:string
     door:number;sealed:boolean;inner:V3;outer:V3;travel:number;restraints:number;assist:number;manual:boolean}
   frame:'ECI-epoch';radius:number;rotation:number;site:Quat;railYaw:number;origin:V3
   sun:V3;sunAU:number;sunlit:boolean
@@ -165,7 +181,7 @@ export type Reply={checkpoints?:Restart[];starts?:PhaseCard[];preparation?:{sour
 export const actions={
   board:1,ready:2,count:3,hold:4,release:5,scrub:6,pause:7,resume:8,rate:9,cutoff:10,role:11,crew:13,walk:14,use:15,hatch:16,belt:17,poll:18,report:19,pitch:20,circuit:21,acknowledge:22,
   call:23,readback:24,cancelCall:25,pointing:26,trim:27,
-  return:29,bank:31,backup:33,inflate:36,window:37,aids:38,recover:41,helm:43,speed:44,well:46,exit:47,escape:48,works:49,field:50,crewReport:51,checkCabin:52,weatherReport:53,squall:54,track:55,flagPath:56
+  return:29,bank:31,backup:33,inflate:36,window:37,aids:38,recover:41,helm:43,speed:44,well:46,exit:47,escape:48,works:49,field:50,crewReport:51,checkCabin:52,weatherReport:53,squall:54,track:55,flagPath:56,prepare:57,suitFault:58
 } as const
 export type Command=keyof typeof actions
 
@@ -221,9 +237,9 @@ export class Pilot {
     return this.run(()=>{
       const f=this.state
       if(allowed&&!allowed(f))throw Error('Conditions changed. Check the current controls.')
-      const actor=key==='cutoff'||key==='pitch'||key==='squall'?5:f.role, target=key==='cutoff'?2:key==='pitch'||key==='escape'&&actor===2?3:
+      const actor=key==='cutoff'||key==='pitch'||key==='squall'||key==='suitFault'?5:f.role, target=key==='cutoff'?2:key==='pitch'||key==='escape'&&actor===2?3:
         (['recover','helm','speed','well'].includes(key)||key==='exit'&&actor===7)?6:
-        ['pause','resume','rate'].includes(key)?4:key==='walk'||key==='use'||key==='field'?5:
+        ['pause','resume','rate'].includes(key)?4:key==='walk'||key==='use'||key==='field'||key==='prepare'||key==='suitFault'?5:
         ['role','poll','report','crewReport','weatherReport','squall','track','flagPath','count','release','hold','scrub','call','cancelCall','works'].includes(key)?3:1
       return ['cmd',f.tick,f.sequence+1,actor,target,actions[key],value].join(' ')
     })

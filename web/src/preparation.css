@@ -1,0 +1,82 @@
+#boardOptions{display:flex;gap:6px}
+#boardOptions #suitUp,#boardOptions #walk{flex:1 1 auto;margin-top:8px;white-space:nowrap;padding-inline:7px}
+#boardOptions #suitUp{flex-grow:1}
+#hud #boardOptions:has(#suitUp:not([hidden])) button{font-size:clamp(12px,1vw,14px)}
+#boardOptions #walk{width:auto}
+#hud.preparing > #caption{max-width:26vw}
+#hud.preparing #crewPanel #caption{position:static;transform:none;max-width:none;margin:5px 0 0;padding:6px;text-align:left}
+#crewPanel,#suitRoster{
+  pointer-events:auto;position:absolute;bottom:calc(var(--y) + 73px);
+  background:linear-gradient(115deg,#061522f5,#04111eeb);
+  padding:18px 20px;border-left:2px solid #ffab6099;overflow:auto;
+  max-height:calc(100dvh - 2 * var(--y) - 151px)
+}
+#crewPanel{right:var(--x);width:clamp(268px,24vw,340px)}
+#suitRoster{left:var(--x);width:235px;display:grid;gap:6px;padding:14px}
+#suitKey{float:right;color:var(--ice)}
+#hud #suitRoster button{
+  display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;
+  text-align:left;background:#061322a8;padding:6px 10px
+}
+#hud #suitRoster button[aria-pressed=true]{border-color:var(--amber);background:#452e20}
+#suitRoster strong{color:var(--amber);font:600 15px var(--mono)}
+#suitRoster small{color:var(--ice)}
+#crewPanel .kicker,#suitRoster .kicker{color:var(--amber);margin:0 0 6px}
+#crewScale{font:13px/1.5 var(--mono);color:var(--ice)}
+#crewReading{font:600 22px/1.4 var(--mono);color:white}
+#crewTimer{float:right;line-height:30px}
+#crewProgress{display:block;accent-color:#6fd6cd;width:100%;height:7px;margin:6px 0 11px}
+#crewPanel.leak #crewProgress{accent-color:var(--amber)}
+#crewTip{font-size:15px;line-height:1.42;color:var(--text)}
+#crewCommands{margin-top:14px;display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#hud #crewCommands button{padding:4px 6px;font-size:14px;line-height:1.16}
+#crewCommands :is(#crewAction,#crewHold),#crewCommands:has(#crewAuto[hidden]) #crewSkip{grid-column:1/-1}
+#crewCommands:has(#suitFault:not([hidden])) #crewSkip{grid-column:1/-1}
+#hud #crewCommands #crewSkip{color:var(--ice);background:transparent;border-color:transparent}
+#hud #crewCommands #crewSkip:hover{background:#173550}
+@media(max-width:1000px),(max-height:620px){
+ #hud #boardOptions :is(#suitUp,#walk){font-size:12px;padding-inline:4px}
+ #crewPanel,#suitRoster{padding:11px 13px}
+ #suitRoster{width:200px}
+ #hud #suitRoster button{padding-inline:6px;font-size:13px;gap:4px}
+ #crewTip{font-size:14px}
+ #crewTimer{font-size:12px}
+ #hud #crewCommands button{font-size:13px}
+ #crewCommands{margin-top:7px}
+}
+@media(max-width:920px),(max-height:600px){
+ #hud.preparing #cue{bottom:48px;top:auto}
+ #hud.preparing #crewCommands:has(#suitFault:not([hidden])) #crewSkip{grid-column:auto}
+}
+@media(max-width:680px) and (orientation:portrait){
+ #suitRoster{top:calc(var(--y) + 54px);bottom:auto;right:var(--x);width:auto;
+   grid-template-columns:repeat(3,minmax(0,1fr));padding:6px;gap:4px;border:0}
+ #suitRoster .kicker{display:none}
+ #hud #suitRoster button{display:flex;flex-direction:column;padding:5px 0;gap:1px;text-align:center;line-height:1.1;font-size:12px}
+ #suitRoster small{display:none}
+ #crewPanel{left:var(--x);width:auto;bottom:calc(var(--y) + 72px);max-height:calc(100dvh - 2 * var(--y) - 226px)}
+ #crewPanel .kicker{margin-bottom:3px}
+ #crewProgress{margin:1px 0 6px}
+ #crewCommands{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #crewCommands #crewSkip{grid-column:auto}
+ #crewCommands:has(#suitFault[hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+ #hud #crewCommands button{padding:4px 1px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #hud.preparing #cue{position:static;display:inline-block;max-width:19vw;line-height:1.1}
+ #crewPanel,#suitRoster{padding:8px;bottom:calc(var(--y) + 52px);max-height:calc(100dvh - var(--y) * 2 - 110px)}
+ #suitRoster{width:179px}
+ #crewPanel{width:min(310px,46vw)}
+ #crewTip{font-size:13px;line-height:1.28}
+ #crewPanel .kicker{margin:0}
+ #crewProgress{margin:0 0 5px}
+ #crewCommands{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #crewCommands #crewSkip{grid-column:auto}
+ #crewCommands:has(#suitFault[hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:601px) and (max-width:920px){
+ #hud.preparing > #caption{left:calc(50% - 45px);max-width:calc(100vw - 2 * var(--x) - 482px);font-size:11px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #hud.preparing > #caption{left:calc(50% - 65px);max-width:calc(100vw - 2 * var(--x) - 503px);padding-inline:3px;font-size:11px}
+}

@@ -2,13 +2,13 @@
 // operation. Flight messages and tapes never contain keyboard positions.
 const definitions={
   forward:['w','Forward · preview · raise cut · weather'],
-  left:['a','Step left · prepare · previous part · primary track · search plot'],
+  left:['a','Step left · prepare or suit up · previous part · primary track · search plot'],
   back:['s','Backward · preview back · scrub request'],
   right:['d','Step right · delegate · next part'],
   reverse:['t','Turn around · orbital radio'],
   use:['f','First Pad · lift or board · freeze graph · flip cut'],
   walk:['v','Walk · exterior view · orbit data'],
-  cover:['o','Access covers'],
+  cover:['o','Access covers · practise a loose ring'],
   belt:['b','Restraint · control room'],
   seat:['q','Seat · trim down · layer · track, uplink or recovery order'],
   cabin:['x','Cockpit or exterior · section axis'],

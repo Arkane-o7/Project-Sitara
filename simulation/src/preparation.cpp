@@ -129,6 +129,7 @@ bool Preparation::ready() const {
 int Preparation::order(Flight& f,unsigned crew,int action) {
     if (action==0) {
         if (active || complete) return SI_INTERLOCK;
+        began=f.tick;
         active=true;
         f.mark("crew-preparation");
         return SI_OK;

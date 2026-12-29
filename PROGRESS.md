@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M3 · Operate the suit exercise in the browser
+
+Q03–05, Q09, Q16, Q19, Q22, Q24, Q28, Q30, Q36 and Q40. The optional checklist uses the same shared-core pressure, leak, handoff and transfer commands in five layouts. Controller-only and keyboard tests reached the existing walking route. The 3D room, van, stairs and indoor acoustics are still pending. [Verification](documentation/m3-prep.md#browser-controls).
+
 ## 2026-12-29 · M3 · Three independent suit checks and a final approach
 
 Q03–09, Q19, Q22–24, Q28, Q37, Q39 and Q40. The optional pilot exercise follows the crew from donning to the existing lift route. Native and Wasm agreed at 115 states. All 100 native tests passed. The driver can stop and resume at every tick. The room and road clients, real model checks and hardware qualification remain open. [Verification](documentation/m3-prep.md).

@@ -38,3 +38,25 @@ python3 tools/check_kit.py
 - `artifacts/verify/suit06-{native,trial,wasm,both}.log` records both builds and 115 paired states. Includes invalid commands without mutation, pause, leak, intervention, vent and retry, handoff, desk change, restore during the leak and drive, braking, guard against boarding, lift arrival and the original direct countdown.
 - `artifacts/verify/suit05.log` records all 478 departure-to-kerb ticks with independent stop-and-resume branches. The calculated approach is 98.447 m with a peak lateral acceleration of 1.3985 m/s². Minimum sampled clearance for six outer points of the vehicle against road edges, apron edges and the near equipment stand was 1.1205 m. This does not check every triangle or the mirrors against every fitting. Motion along the walking path takes 63.25 s. The Python test samples once per second and first observes arrival at 64 s.
 - `suit06-tests.log` passed 100/100 native tests. `suit06-kit.log` passed the starter guard. This checkpoint does not verify a graphical client, sound, moving bodies, crew animations, low-end hardware or the full release matrix.
+
+## Browser controls
+
+At the pad choose **Suit up** or press **A**. **Enter** performs the lit action. **Q** selects the next member, **D** gives the current seat to the team or takes it back. Use **O** to add a leak before starting the test. **H** vents the suit before a retry or asks the van and guide to stop or continue. All actions have pointer control. Skip returns to the normal pad flow and never awards a completed check. The original Board crew and Walk the pad options remain.
+
+On a standard controller press the top button before boarding. In the exercise use the bottom button for the checklist, the left button to change seats, the top button to delegate or take over, and the right button for an interruption. Remapping changes these positions.
+
+Prepared pilots and web data were rebuilt and verified with `python3 tools/web_data.py` and `python3 tools/web_inputs.py` in `artifacts/verify/suit10-*.log`. Repeat from `web` against a fresh dev server or extraction. First check both quiet markers in the test worktree. Browser tests run headless with muted output.
+
+```sh
+node_modules/.bin/tsc --noEmit
+export BASE=http://127.0.0.1:4185
+for suite in preparation keyboard-route controller walk ingress
+do
+  ART=../artifacts/verify/crew-$suite node --experimental-strip-types test/$suite.mjs || exit 1
+done
+```
+
+- `suit08` initially failed at the missing pad choice. `suit13` caught the event label across the phone tray at 320 × 568. `suit14` found a pre-existing wind caption over the walk controls after the handoff. `suit15` found a displaced caption in landscape. The portrait captions now sit inside the task and the wide view leaves a lane between panels. Review `suit14-debug.jpg`, `suit14/small-lift.png` and `suit16-compact.jpg`.
+- `suit16` passed 15 WebGPU 1440 × 900 views and 12 Low WebGL 2 views each on 320 × 568 and 740 × 360. `suit18` passed 15 Low WebGL 2 views at 1280 × 720 and 12 at 393 × 852 with touch. The last two include crew delegation, a visit to crew systems, a seek in review, skip and restarting the exercise. Both desktop paths ran a leak and manual vent and retry. All five drove from the starter to walk control on the deck.
+- `s18-{keyboard-route,walk,ingress,controller}.log` cover the original walk, key changes and seat actions through orbit. Expanded `suit19.log` ran a controller-only nominal exercise including stopping on the road, in WebGPU and Low WebGL 2. It uses an emulated standard pad. The physical controller and real phones remain untested.
+- This pass verifies input and displayed state. The viewpoint during the exercise still shows the pad. The suit-room scene, road visuals, correct indoor sound, desktop client and an extracted build are separate open checks.
