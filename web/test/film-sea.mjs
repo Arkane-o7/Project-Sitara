@@ -38,12 +38,14 @@ try{
     await download.saveAs(out+'/'+tier+'-'+name+'.png')
     await download.delete()
   }
-  const url=base+'/flight.html?film=boat&mute&probe&'+(tier==='gl'?'backend=gl&quality=low':'quality=high')
+  const close=process.env.TIMED==='swim'
+  const cue=close?'swim&preroll=5':'boat'
+  const url=base+'/flight.html?film='+cue+'&mute&probe&'+(tier==='gl'?'backend=gl&quality=low':'quality=high')
   await page.goto(url)
-  await ready(shots.along)
+  await ready(close?shots.ring-100:shots.along)
   const original=await read()
   if(process.env.TIMED){
-    await jump(shots.along-60)
+    if(!close)await jump(shots.along-60)
     // Exercise ordinary transport. Observe presented mission ticks, not
     // display refreshes, and retain misses instead of filling any gaps.
     await page.evaluate(end=>{
@@ -56,9 +58,9 @@ try{
         if(+presented<end&&(!window.timing.length||film.playing))requestAnimationFrame(watch)
       }
       requestAnimationFrame(watch)
-    },shots.ring+42)
+    },shots.ring+(close?90:42))
     await el('Play').click()
-    await page.waitForFunction(end=>+window.timing?.at(-1)?.tick>=end,shots.ring+42,{timeout:42000})
+    await page.waitForFunction(end=>+window.timing?.at(-1)?.tick>=end,shots.ring+(close?90:42),{timeout:42000})
     await el('Play').click()
     const rows=await page.evaluate(()=>window.timing)
     const times=rows.slice(1).map((v,i)=>v.time-rows[i].time).sort((a,b)=>a-b)
@@ -66,6 +68,14 @@ try{
     console.log(tier,rows.length,'presented',missing,'missed. Median, p95, peak ms',
       ...[.5,.95,1].map(q=>times[Math.floor(q*(times.length-1))].toFixed(2)))
     assert.ok(rows.every((r,i)=>!i||+r.tick>+rows[i-1].tick))
+    if(close){
+      const run=rows.filter((r,i)=>!i||r.mount!==rows[i-1].mount)
+      console.log(tier,'camera cuts',run.map(r=>[r.mount,r.tick]))
+      assert.deepEqual(run.map(r=>r.mount),['chase','swimmer','chase'])
+      const camera=original.film.cameras.find(c=>c.pose.mount==='swimmer')
+      const [a,b]=camera.keys.map(k=>k.tick)
+      for(const row of rows)assert.equal(row.mount,+row.tick>=a&&+row.tick<=b?'swimmer':'chase')
+    }
     await writeFile(out+'/'+tier+'-timing.json',JSON.stringify(rows))
     assert.deepEqual(errors,[])
     await page.close()
@@ -74,7 +84,16 @@ try{
   await page.screenshot({path:out+'/'+tier+'-desk.jpg',quality:91})
   for(const [name,t] of Object.entries(shots)){
     if(name!=='along')await jump(t)
+    // The later swimmer insert is a different framing. Keep the original
+    // wide camera on air for a registered comparison against Web-21.
+    const edit=(await read()).film
+    if(edit.mount==='swimmer'){
+      const wide=edit.cameras.find(c=>c.name==='Recovery')
+      assert.ok(wide)
+      await el('Camera').selectOption(String(wide.id))
+    }
     const {film,state,backend,actors,eye,optics,lightAtSea,events}=await read()
+    assert.equal(film.mount,'chase')
     assert.equal(backend,tier==='gl'?'WebGL 2':'WebGPU')
     assert.equal(!!state.sunlit,false)
     assert.equal(state.tick,String(t))

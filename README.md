@@ -11,6 +11,10 @@ Choose **Play reel**. Watch for the delayed roar, booster release, a daylight vi
 
 From the main checkout on the development Mac, restart with `python3 .local/crew-loop/artifacts/verify/launch21-01/Sitara-Web-21-India/serve_web.py --film --no-open --port 4338`. For a separate extraction, run `python3 serve_web.py --film` in its directory. Add `--low` for WebGL 2. Keep the same port to reopen browser saves, or export a project file first.
 
+[**Follow the swimmer**](http://127.0.0.1:4185/flight.html?film=swim&preroll=5) · [Low](http://127.0.0.1:4185/flight.html?film=swim&preroll=5&backend=gl&quality=low) · [Shot and checks](documentation/director.md#alongside-the-swimmer)
+
+Press **Play** for the cut from boat to swimmer. Pause with **Space**. Under **Camera**, scroll to **Side** and enter `-4.3` for the reverse angle. Choose **Add key** and save the project. Restart this preview from the main checkout with `npm --prefix .local/crew-loop/web run dev -- --port 4185`. The packaged Web-21 above predates this camera.
+
 [**Night recovery preview**](http://127.0.0.1:4185/flight.html?film=boat&preroll=3) · [Low](http://127.0.0.1:4185/flight.html?film=boat&preroll=3&backend=gl&quality=low) · [Light and measurements](documentation/m2-boat-view.md#night-recovery)
 
 Start from the development checkout with `npm --prefix web run dev -- --port 4185`. From main use `npm --prefix .local/crew-loop/web run dev -- --port 4185` for that checkout. Press **Play**. The rehearsal work light follows the boat as the swimmer approaches the capsule. Press **H** for a clean view or **Space** to pause.

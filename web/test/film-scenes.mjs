@@ -19,7 +19,7 @@ const native=(commands)=>{
 }
 const scenes={
   orbit:176595,india:124917,window:234439,longpass:1192937,separation:17569,deorbit:5084415,entry:5088110,plasma:5090047,
-  chutes:5101978,splash:5106282,boat:5110348,stern:5136220,recovery:5146158,
+  chutes:5101978,splash:5106282,boat:5110348,swim:5110433,stern:5136220,recovery:5146158,
   launch:1200,stage:3920
 }
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex')
@@ -53,6 +53,10 @@ try{
       assert.equal(f.film.mount,'earth')
       assert.equal(f.film.target,'surface')
       assert.ok(f.state.network.stations[0].visible)
+    }
+    if(id==='swim'){
+      assert.equal(f.film.mount,'swimmer')
+      assert.ok(f.state.recovery.view.poses.some(v=>v.id==='REC.Swimmer'))
     }
     if(id==='window'){
       // Reconstruct local forward in ECI with the site quaternion. The

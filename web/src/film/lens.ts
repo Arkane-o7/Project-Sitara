@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {inWater,swimShot} from './swim'
 import {surface,orbitalEye} from './surface'
 import {local} from '../assembly'
 import {workFocal,workSlot,workView} from './ground'
@@ -31,13 +32,14 @@ export function available(mount:Mount,s:Snapshot){
   if(crew==='van')return Object.hasOwn(rideViews,mount)
   if(crew==='walk')return mount==='walk'
   if(Object.hasOwn(fitViews,mount)||Object.hasOwn(rideViews,mount))return false
+  if(mount==='swimmer')return inWater(s)
   if(mount==='earth')return s.altitude>=50000
   if(mount==='walk')return !s.boarded
   return !isCabin(mount)||s.boarded
 }
 export function mode(mount:Mount):CameraName{
   switch(mount){
-    case 'earth':return 'chase'
+    case 'swimmer':case 'earth':return 'chase'
     case 'free':case 'range':return 'remote'
     case 'yardWide':case 'yardDetail':case 'yardAlternate':
     case 'chair':case 'dial':case 'side':case 'fitting':
@@ -81,6 +83,10 @@ export function compose(frame:Frame,c:T.PerspectiveCamera,lens:Lens,sensor:numbe
   let plane=frame.shipPoint(portrait(lens.mount)?portraits[lens.mount].aim:survey?.aim??[0,0,26.5])
   if(lens.mount==='portProfile'||lens.mount==='starboardProfile')
     plane=frame.shipPoint(portraits[lens.mount==='portProfile'?'portCrew':'starboardCrew'].aim)
+  if(lens.mount==='swimmer'){
+    plane=swimShot(frame,c,lens)
+    subject=undefined
+  }
   if(lens.mount==='earth'){
     c.position.copy(orbitalEye(frame))
     c.up.copy(frame.vector([0,0,1]))

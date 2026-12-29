@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-29 · M4 and M6 · Follow the swimmer
+
+Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Both branches verified 0e60a16. A new recovery insert follows the live swimmer with two editable keys and a radial horizon. sea23 saved and reopened a reverse shot in WebGPU, WebGL 2 and a 390 × 844 touch emulation. sea21 matched 16 scenes against native on each tier. sea24 retained the night wide and sea26 observed both cuts without a missed tick. The close shot exposes a 192 mm pose jump and an abrupt turn in sea25-red. film254 recovered 389 MB of logical storage across exact duplicates. [Verification](documentation/director.md#alongside-the-swimmer).
+
 ## 2026-12-29 · M2 and M6 · Night recovery light
 
 Q01, Q02, Q03, Q06, Q11, Q12, Q15, Q24, Q33, Q38 and Q40. Web-21 evidence synced at 4fe3742. REC.Boat 2 adds an estimated rotating lamp at the aft beam with the actual pilot sighting, coupled lighting on the ocean and matching native data sockets. sea02–15 passed both GLB and packet sizes, a 37-angle clearance sweep, 11 frame pairs, 188 distinct playback ticks per tier and five hardware angles per revision per tier. The daylight rescue test passed before the diffuser correction. Three High pixels varied by one level on reverse seek. Native lighting, rigid arms, close action, full day rerun and low-end checks remain open. film253 matched and shared 269 duplicate shots. [Verification](documentation/m2-boat-view.md#night-recovery).

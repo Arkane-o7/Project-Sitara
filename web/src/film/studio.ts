@@ -145,8 +145,16 @@ export async function openStudio(canvas:HTMLCanvasElement,pilot:Pilot){
     select('Iris').value=String(lens.iris)
     $('#filmIrisNote').textContent=lens.iris?'ƒ/'+(+lens.iris.toFixed(1)):'Deep'
     $('#filmPlane').textContent=lens.iris?'Focused at '+distance.toLocaleString('en',{maximumFractionDigits:2})+' m · 0 follows the subject.':'Choose an aperture to pull focus.'
-    $('#filmPosition').hidden=lens.mount!=='free'
-    const guide=lens.mount==='free'?'Drag to aim. W A S D to fly, R F to rise or descend.':'Drag to aim. Scroll or pinch to change the lens.'
+    const wet=lens.mount==='swimmer'
+    const position=$('#filmPosition')
+    position.hidden=lens.mount!=='free'&&!wet
+    if(!position.hidden&&position.dataset.mount!==lens.mount){
+      position.dataset.mount=lens.mount
+      const labels=wet?['Side','Ahead','Above']:['Rail E','Rail N','Height']
+      position.querySelectorAll('.film-field-name').forEach((label,i)=>label.textContent=labels[i])
+    }
+    const guide=wet?'Offsets in metres. Ahead points toward the capsule. Use negative Side for the reverse angle.':
+      lens.mount==='free'?'Drag to aim. W A S D to fly, R F to rise or descend.':'Drag to aim. Scroll or pinch to change the lens.'
     $('#filmGuide').textContent=draft?'Add a key to keep this framing when you scrub.':guide
     $('#keyPose span').textContent=key?'Update key':'Add key'
     button('Drop').disabled=!key

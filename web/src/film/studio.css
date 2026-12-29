@@ -69,7 +69,8 @@
 .film-deck{background:var(--plate);border-top:1px solid var(--edge)}
 .film-transport{gap:17px;padding:10px 20px;border-bottom:1px solid var(--edge);position:relative}
 #filmEditor #filmTime{font-size:17px;color:#ffd5ab;white-space:nowrap}
-#filmEditor #filmTick{width:98px}
+#filmEditor #filmTick{width:98px;appearance:textfield}
+#filmTick::-webkit-inner-spin-button{display:none}
 .film-exact{font-size:13px;color:var(--soft)}
 .film-shuttle{display:flex;gap:3px;align-items:center}
 #filmEditor #filmPlay{background:#f2f5f7;color:#11171c}
@@ -126,7 +127,7 @@
  #filmEditor .film-transport :is(button,select){padding-inline:7px}
  .film-bar{padding-inline:8px}
  #filmEditor #filmTime{font-size:14px}
- #filmEditor #filmTick{width:84px}
+ #filmEditor #filmTick{width:96px;padding-inline:6px}
  #filmStats{display:none}
 }
 @media(max-width:720px) and (orientation:portrait){
@@ -139,7 +140,6 @@
  .film-end{justify-content:end}
  #filmEditor #filmEvents{width:90px}
  #filmEditor #filmScale{font-size:13px;padding-inline:4px}
- #filmEditor #filmTick{width:72px}
  #filmEditor .film-shuttle button{min-width:35px}
  #filmEditor #filmRate{margin:0;padding-inline:3px}
  #filmRail{height:60px;margin:0 16px 5px}

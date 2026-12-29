@@ -23,7 +23,7 @@ const paths={
 export const icon=(name:keyof typeof paths)=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="${name==='play'?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`
 const choices=(items:Record<string,string>)=>Object.entries(items).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')
 const field=(id:string,label:string,min:number,max:number,step:number,suffix:string)=>
-  `<label class="film-value">${label}<span><input id="film${id}" type="number" min="${min}" max="${max}" step="${step}" inputmode="decimal"><i>${suffix}</i></span></label>`
+  `<label class="film-value"><span class="film-field-name">${label}</span><span><input id="film${id}" type="number" min="${min}" max="${max}" step="${step}" inputmode="decimal"><i>${suffix}</i></span></label>`
 export function screen(canvas:HTMLCanvasElement){
   const root=document.createElement('section')
   root.id='filmEditor'

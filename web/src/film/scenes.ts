@@ -22,6 +22,7 @@ export const scenes=[
   ['chutes','Main canopies','main-descent'],
   ['splash','Splashdown','splashdown'],
   ['boat','Boat alongside','boat-alongside'],
+  ['swim','Alongside the swimmer','recovery-buoy'],
   ['stern','Stern handoff','stern-handoff'],
   ['recovery','Crew recovered','crew-recovered']
 ] as const
@@ -112,6 +113,26 @@ export function missionProject(source:Flight,events:FlightEvent[],scene?:Scene,s
     track.keys=[{...track.pose,...a,tick:start,curve:'ease'},{...track.pose,...b,tick:end-1,curve:'ease'}]
     cut(start,id)
     cut(end,hold)
+  }
+  // Work around the actual first contact, and never keep the close-up
+  // active across the transition back to the boat.
+  const away=eventTick(events,'swimmer-away'),reach=eventTick(events,'recovery-buoy')
+  if(away!==undefined&&reach!==undefined){
+    const start=Math.max(away+1,reach-61)
+    const end=Math.min(reach+72,eventTick(events,'buoy-secured')??source.end,
+      eventTick(events,'swimmer-aboard')??source.end,source.end)
+    if(start<reach&&reach<end&&!p.cuts.some(c=>c.tick>=start&&c.tick<end)){
+      const hold=onAir(p,end).id
+      const swim=add('Swimmer at work','swimmer',43,1.9)
+      const track=p.cameras[swim-1]
+      track.pose.pos=[4.8,1.68,.91]
+      track.keys=[
+        {...track.pose,tick:start,curve:'ease'},
+        {...track.pose,pos:[3.2,.65,.59],focal:55,exposure:1.65,tick:end-1,curve:'ease'}
+      ]
+      cut(start,swim)
+      cut(end,hold)
+    }
   }
   departureEdit(p,events)
   groundEdit(p,events,survey)

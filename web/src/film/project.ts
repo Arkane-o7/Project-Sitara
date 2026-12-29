@@ -8,7 +8,7 @@ export const mounts={
   free:'Free camera',range:'Range tracker',tower:'Service tower',chase:'Chase',onboard:'Onboard',
   seat:'Crew seat',cabin:'Crew wide',portCrew:'Port portrait',centreCrew:'Centre portrait',
   starboardCrew:'Starboard portrait',portProfile:'Port at window',starboardProfile:'Starboard at window',
-  left:'Port window',right:'Starboard window',earth:'Virtual orbital camera',
+  left:'Port window',right:'Starboard window',earth:'Virtual orbital camera',swimmer:'Follow swimmer',
   yardWide:'Ground wide',yardDetail:'Ground detail',yardAlternate:'Ground reverse',
   fitting:'Suit room',chair:'Suit close-up',dial:'Pressure gauge',side:'Suit profile',
   van:'Van follow',road:'Approach',passenger:'Front passenger',riders:'Van interior',walk:'On foot'
@@ -44,11 +44,11 @@ export const sourceOf=({scenario,revision,model,seed,run,branch,tick}:Snapshot,r
 export function defaultLens(mount:Mount,range=3000):Lens{
   const near=!['free','tower','range'].includes(mount)
   const focal={free:21,range:Math.round(range*20.25/78),tower:16,chase:28,onboard:16,seat:21,cabin:16,portCrew:32,centreCrew:31,starboardCrew:32,
-    portProfile:19,starboardProfile:19,left:19,right:19,earth:40,
+    portProfile:19,starboardProfile:19,left:19,right:19,earth:40,swimmer:48,
     yardWide:14,yardDetail:20,yardAlternate:18,
     fitting:18,chair:29,dial:32,side:29,van:31,road:27,passenger:17,riders:16,walk:15}
-  return {mount,...(mount==='earth'?peninsula:{}),target:mount==='earth'?'surface':near?'native':'stack',pos:[0,-78,1.6],pan:0,tilt:0,roll:0,
-    focal:clamp(focal[mount],8,5000),focus:0,iris:0,exposure:0}
+  return {mount,...(mount==='earth'?peninsula:{}),target:mount==='earth'?'surface':near?'native':'stack',pos:mount==='swimmer'?[4.2,1.1,.85]:[0,-78,1.6],pan:0,tilt:0,roll:0,
+    focal:clamp(focal[mount],8,5000),focus:0,iris:0,exposure:mount==='swimmer'?1.8:0}
 }
 export const createProject=(source:Flight,tick:number):Project=>({
   schema:1,id:crypto.randomUUID(),name:'Gaganyaan · Liftoff',saved:0,source,tick,
