@@ -1,6 +1,7 @@
 #pragma once
 
 #include "twins.hpp"
+#include "voyage.hpp"
 #include <deque>
 #include <iosfwd>
 #include <string>
@@ -26,14 +27,6 @@ struct Design {
     double base(unsigned index) const;
     double height() const;
 };
-struct Loose {
-    State s{};
-    Quaternion q{};
-    Vec3 rate{};
-    double kg{}, areaCd{}, centre{};
-    int part{};  // Nonnegative is a lower stage. -1 .. -4 are strap-ons.
-    double released{};
-};
 // Requested change along horizontal prograde, local vertical and orbit
 // normal. Components are continually referred to the current orbital frame.
 struct Burn {
@@ -41,6 +34,7 @@ struct Burn {
     Vec3 request{};
     int target{}, ignition{-1}, finish{-1};
     double delivered{};
+    bool injection{},braking{};
     bool running() const {return mode==turning || mode==firing;}
     const char* status() const {
         constexpr const char* names[]={"idle","turning","firing","complete","cancelled","stopped"};
@@ -52,6 +46,7 @@ struct Workshop {
     Design design;
     Burn burn{};
     Twins twins{};
+    Voyage voyage{};
     Rigid body{};
     std::vector<double> fuel;
     std::vector<Loose> debris;
@@ -74,6 +69,7 @@ struct Workshop {
     void finishBurn(Burn::Mode);
     void throughBurn();
     void advance();
+    void pass(int ticks);
     void snapshot(std::ostream&) const;
 };
 }

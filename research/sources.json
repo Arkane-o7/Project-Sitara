@@ -3958,5 +3958,50 @@
     "supports": "Autonomous approach from 15 m and bidirectional electrical transfer",
     "limit": "Demonstration sequence only. No calibration of thrusters or power profile.",
     "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X05",
+    "publisher": "NASA JPL SSD",
+    "title": "Horizons API, Moon relative to Earth, DE441",
+    "url": "https://ssd-api.jpl.nasa.gov/doc/horizons.html",
+    "supports": "Three-hour geometric states, dated pole angles and independent minute samples",
+    "limit": "27 December 2026 through 28 January 2027. Queries and conversions in tools/moon_vectors.py.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X06",
+    "publisher": "NASA JPL SSD",
+    "title": "Data use and source attribution",
+    "url": "https://ssd.jpl.nasa.gov/faq.html",
+    "supports": "Reuse of SSD data and requested attribution",
+    "limit": "No endorsement. Covers numerical data, not independent third-party imagery.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X07",
+    "publisher": "ERFA",
+    "title": "IAU 1976 precession angles",
+    "url": "https://github.com/liberfa/erfa/blob/master/src/prec76.c",
+    "supports": "J2000 polynomial and rotation convention for the mean equator of date",
+    "limit": "Fixed mean orientation. No nutation, polar motion or frame bias.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X08",
+    "publisher": "ISRO",
+    "title": "Chandrayaan-3 mission timeline",
+    "url": "https://www.isro.gov.in/Chandrayaan3.html",
+    "supports": "Earth orbit raising, trans-lunar injection and progressive lunar orbit changes",
+    "limit": "The workshop uses a fictional direct departure from a low parking orbit.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X09",
+    "publisher": "ISRO",
+    "title": "Chandrayaan-3 lunar orbit insertion update",
+    "url": "https://www.isro.gov.in/Ch3_Lunar_Orbit_Insertion_Press_Release.html",
+    "supports": "Retrograde powered capture near perilune",
+    "limit": "The workshop has its own launch, engine class, timing and target orbit.",
+    "reviewed": "2026-12-30"
   }
 ]

@@ -470,6 +470,11 @@ For the analytic test, take P01's Earth gravitational parameter of 398600.435507
 | X02 | [ISRO · PSLV-C60 mission brochure, pp. 4–5](https://www.isro.gov.in/media_isro/pdf/Missions/PSLVC60/PSLVC60-mission-brochure-english.pdf) | Twin satellite design, bus layout and rated 528 W solar power | The historical mission used PSLV. Workshop launches use original stacks. |
 | X03 | [ISRO · SpaDeX undocking, 13 March 2025](https://www.isro.gov.in/ISRO_EN/spadex_undocking_successful.html) | Onboard views from both spacecraft of the interface and recession | Perspective and optics limit metric reconstruction. |
 | X04 | [ISRO · Second docking and power transfer, 20–21 April 2025](https://www.isro.gov.in/ISRO_EN/Spadex_Successful_demonstration_of_Second_Docking_and_Power_Transfer.html) | Autonomous approach from 15 m and bidirectional electrical transfer | Demonstration sequence only. No calibration of thrusters or power profile. |
+| X05 | [NASA JPL SSD · Horizons API, Moon relative to Earth, DE441](https://ssd-api.jpl.nasa.gov/doc/horizons.html) | Three-hour geometric states, dated pole angles and independent minute samples | 27 December 2026 through 28 January 2027. Queries and conversions in tools/moon_vectors.py. |
+| X06 | [NASA JPL SSD · Data use and source attribution](https://ssd.jpl.nasa.gov/faq.html) | Reuse of SSD data and requested attribution | No endorsement. Covers numerical data, not independent third-party imagery. |
+| X07 | [ERFA · IAU 1976 precession angles](https://github.com/liberfa/erfa/blob/master/src/prec76.c) | J2000 polynomial and rotation convention for the mean equator of date | Fixed mean orientation. No nutation, polar motion or frame bias. |
+| X08 | [ISRO · Chandrayaan-3 mission timeline](https://www.isro.gov.in/Chandrayaan3.html) | Earth orbit raising, trans-lunar injection and progressive lunar orbit changes | The workshop uses a fictional direct departure from a low parking orbit. |
+| X09 | [ISRO · Chandrayaan-3 lunar orbit insertion update](https://www.isro.gov.in/Ch3_Lunar_Orbit_Insertion_Press_Release.html) | Retrograde powered capture near perilune | The workshop has its own launch, engine class, timing and target orbit. |
 
 ## Evidence protocol
 

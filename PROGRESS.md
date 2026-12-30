@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · Lunar transfer and capture in the shared core
+
+- Crew checkout, feature/flight-controls. [Lunar flight notes](research/lunar-flight.md) give the source requests, equations, estimated hardware and checks. The finite departure burn from a player-built evening rocket reaches 201.244 km for a 200 km aim. A −0.5 m/s correction causes contact. Braking at the pass achieves 196 × 552 km, leaving 605 m/s. The same flight survives another revolution.
+- In artifacts/verify, lune17-debris.log exposed a frozen dropped tank. Gave every discarded stage its own time step under gravity and drag. Rebuilt both pilots. `python3 tests/lunar_sortie.py --wasm build/wasm/pilot.mjs` matched all 71 commands including cancellation, breakup of the coast into unequal pieces and independent discarded-stage motion. lune18-{native,flight,wasm,match,adj,reference}.log show those builds, six passing CTests and `python3 tests/cislunar_benchmark.py artifacts/verify/lune03-src/geometric.txt` with a separate 8.0 m numerical residual over four days. lune17-table.log matches regenerated lookup bytes. Forecast 112.710 GB, 61.19 GB free before the build.
+- Copied pilots to crew build/web-data. The flight is still reached via the pilot command interface. Browser mission selection, lunar visuals, live controls, camera and journal restore are next. Web 35 stays available.
+
 ## 2026-12-30 UTC · M5 · Web 35 offline
 
 - Built `python3 tools/package_web.py Sitara-Web-35-Saathi --zip-only` with the extra monitored locations. Extraction, audit, verify-only, both offline renderers, First flight, construction, save recovery, fleet and docking passed at 4385. See [package, evidence, exact source and hash](documentation/saathi.md#web-35). Verified the annotated tag and its peeled commit against origin after correcting a shell refspec.

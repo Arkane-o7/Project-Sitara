@@ -185,6 +185,7 @@ double Workshop::reserve() const {
 void Workshop::finishBurn(Burn::Mode mode) {
     burn.mode=mode;
     burn.finish=tick;
+    if((mode==Burn::complete&&burn.injection)||burn.braking)voyage.begin(*this);
     lever=0;
     throttle=0;
     thrust=0;
@@ -192,6 +193,17 @@ void Workshop::finishBurn(Burn::Mode mode) {
 
 void Workshop::throughBurn() {
     while(!done() && burn.running())advance();
+}
+
+void Workshop::pass(int n){
+    while(n>0&&!done()){
+        if(voyage.active&&!burn.running()){
+            voyage.advance(*this,n);
+            return;
+        }
+        advance();
+        --n;
+    }
 }
 
 void Workshop::advance() {
@@ -214,11 +226,13 @@ void Workshop::advance() {
         if(el.bound && el.periapsis>190000 && solidFuel<=0)inserted=true;
     }
     Vec3 direction{};
-    if(burn.running()) {
+    const bool pointing=burn.running()&&(!burn.injection||tick>=burn.target-600);
+    if(pointing) {
         const auto normal=body.s.r.cross(body.s.v).unit();
         const auto along=normal.cross(basis.up);
         const auto command=burn.request.unit();
         direction=along*command.x+basis.up*command.y+normal*command.z;
+        if(burn.braking)direction=(moonAt(t).v-body.s.v).unit();
         const auto local=basis.local(direction);
         pitch=scalar::asin(limit(local.z,-1,1))/rad;
         heading=compass(scalar::atan2(local.x,local.y)/rad);
@@ -259,12 +273,12 @@ void Workshop::advance() {
         }
     }
     const Vec3 flat=basis.east*scalar::sin(heading*rad)+basis.north*scalar::cos(heading*rad);
-    const auto aim=burn.running()?direction:flat*scalar::cos(pitch*rad)+basis.up*scalar::sin(pitch*rad);
+    const auto aim=pointing?direction:flat*scalar::cos(pitch*rad)+basis.up*scalar::sin(pitch*rad);
     const auto q=body.att.q;
     const auto goal=q.back(aim);
     auto error=Z.cross(goal);
     // Avoid the zero cross product when asked to flip for a retrograde burn.
-    if(burn.running() && goal.z<0)error=error.length()>1e-6?error.unit():Y;
+    if(pointing && goal.z<0)error=error.length()>1e-6?error.unit():Y;
     const auto rate=body.att.rate;
     const double leverArm=std::max(1.,m.centre.z-design.base(active)-1.);
     const double authority=(thrust+boosterThrust)*leverArm*.085+25000;
@@ -303,7 +317,9 @@ void Workshop::advance() {
                 const auto v=at.v-spin.cross(at.r)-windAt(at.r,t+offset,data::wind);
                 f=f+drag(atmosphere(alt),v,section);
             }
-            return State{at.v,attraction(at.r,data::j2)+f/(kg-flow*offset)};
+            auto a=attraction(at.r,data::j2)+f/(kg-flow*offset);
+            if(voyage.active)a=a+tides(at.r,t+offset);
+            return State{at.v,a};
         });
     };
     if(twins.flying())twins.advance(t);
@@ -326,6 +342,10 @@ void Workshop::advance() {
     if(solidFuel<1.e-6)solidFuel=0;
     peak=std::max(peak,altitude());
     if(altitude()<=0){impact=true;return;}
+    if(voyage.active&&(body.s.r-moonAt(world()).r).length()<=moonRadius){
+        impact=voyage.lunarImpact=true;
+        return;
+    }
     if(automatic) {
         if(solids && solidFuel==0)drop();
         if(!solids && fuel[active]==0 && active+1<fuel.size())drop();
@@ -377,6 +397,7 @@ void Workshop::snapshot(std::ostream& out) const {
        <<",\"finish\":"<<burn.finish<<",\"delivered\":"<<burn.delivered<<",\"request\":";
     xyz(out,burn.request);out<<'}';
     out<<",\"twins\":";twins.snapshot(out);
+    out<<",\"journey\":";voyage.snapshot(*this,out);
     out<<",\"cloudDeck\":";xyz(out,cloudDeck(world(),data::wind));
     out<<",\"cirrusDeck\":";xyz(out,cloudDeck(world(),data::wind,cirrusHeight));
     out<<",\"padWind\":";xyz(out,site.local(windAt(site.up*data::radius,world(),data::wind)));
@@ -402,6 +423,7 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
     in>>command;
     auto end=[&](){return in && in.peek()==std::char_traits<char>::eof();};
     std::optional<Workshop> future;
+    std::optional<Route> course;
     auto apply=[&]() -> const char* {
         if(line.size()>512)return "Command too long";
         if(command=="build") {
@@ -435,6 +457,34 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
             return nullptr;
         }
         if(!launched)return "Launch first";
+        if(command=="course"||command=="inject"){
+            int a{},b{},c{};
+            if(!(in>>a>>b>>c)||!end())return "Check transfer values";
+            if(command=="inject")return departMoon(*this,a,b,c);
+            const auto error=plotMoon(*this,a,b,c,course.emplace(),future.emplace());
+            if(error){course.reset();future.reset();}
+            return error;
+        }
+        if(command=="sail"){
+            int n{};
+            if(!(in>>n)||!end()||!voyage.active||burn.running()||n<1||n>12096000||
+               tick>2000000000-n)return "Choose a coast of up to seven days";
+            pass(n);
+            return nullptr;
+        }
+        if(command=="checkbrake"||command=="brake"){
+            int cut{};
+            if(!(in>>cut)||!end())return "Choose a braking speed";
+            if(command=="brake")return lunarBrake(*this,cut);
+            auto test=*this;
+            if(auto error=lunarBrake(test,cut))return error;
+            test.throughBurn();
+            if(test.done()||test.burn.mode!=Burn::complete)return "The burn cannot complete before contact";
+            future=std::move(test);
+            return nullptr;
+        }
+        if(voyage.active&&command!="step"&&command!="burn"&&command!="cancel")
+            return "Use the lunar flight controls";
         if(command=="deploy" && end()){
             if(design.payload!=4 || twins.flying())return "Fit a fresh satellite pair";
             const auto orbit=elements(body.s,data::mu,data::radius);
@@ -543,7 +593,7 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
             int n=0;
             if(!(in>>n)||!end()||n<1||n>24000)return "Invalid flight duration";
             if(tick>2000000000-n)return "Flight limit";
-            while(n-->0&&!done())advance();
+            pass(n);
             return nullptr;
         }
         return "Invalid command";
@@ -557,6 +607,7 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
        <<",\"message\":\""<<(error?error:"")<<"\",\"state\":";
     snapshot(out);
     if(future){out<<",\"preview\":";future->snapshot(out);}
+    if(course){out<<",\"course\":";course->snapshot(out);}
     out<<'}';
     return out.str();
 }

@@ -23,6 +23,10 @@ void Programme::roster(std::ostream& out) const {
            <<",\"active\":"<<w.active<<",\"solids\":"<<w.solids
            <<",\"r\":";
         vec(w.body.s.r);out<<",\"v\":";vec(w.body.s.v);
+        if(w.voyage.active){
+            out<<",\"journey\":";
+            w.voyage.snapshot(w,out);
+        }
         if(w.twins.flying()){
             out<<",\"twins\":";
             w.twins.snapshot(out);
@@ -86,7 +90,7 @@ std::string Programme::request(std::string_view line) {
         return response;
     }
     if(!active)return bench.request(line);
-    if(clock>2000000000LL && (line.starts_with("step") || line.starts_with("burn")))
+    if(clock>2000000000LL && (line.starts_with("step") || line.starts_with("burn") || line.starts_with("sail")))
         return reply("Programme time limit reached");
     auto& primary=current();
     const auto before=primary.tick;
@@ -94,7 +98,7 @@ std::string Programme::request(std::string_view line) {
     const auto elapsed=primary.tick-before;
     if(elapsed>0){
         for(auto& [id,w]:ships)if(id!=active){
-            for(int t=0;t<elapsed && !w.done();++t)w.advance();
+            w.pass(elapsed);
         }
         clock+=elapsed;
     }
