@@ -12,7 +12,9 @@ export function library(archive:Archive,d:Design,open:(d:Design)=>void,resume:(r
     library(archive,d,open,resume)
     tell(archive.problem||'Rocket saved.')
   },'bright')
-  contents.append(row(store))
+  const history=tag('a','Fly historical tests ↗')
+  history.href='/history.html'+location.search
+  contents.append(row(store,history))
   if(p.craft.length){
     contents.append(tag('h3','Saved designs'))
     for(const design of p.craft){

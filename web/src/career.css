@@ -91,3 +91,11 @@
 /* The press state stays on the control when a tap opens a modal. */
 #home :is(button,a),#careerPanel button,#hud #primary{-webkit-tap-highlight-color:transparent}
 #home :is(button,a):active,#careerPanel button:active,#hud #primary:active{filter:brightness(1.18)}
+
+#flightLibrary #historyOpen{color:#ffcf88}
+@media(max-width:700px){
+ #home .stamp span{display:none}
+}
+@media(max-width:400px){
+ #home #flightLibrary :is(a,#checkpoints){font-size:12px;min-height:44px;padding:0 7px}
+}

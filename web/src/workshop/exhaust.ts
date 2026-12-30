@@ -6,7 +6,7 @@ import type {VehicleModel} from './vehicle-model'
 // Camera-facing samples of real, currently firing exits. Mix the game's
 // original mist tiles with additive hot gas. World age drives the eddies,
 // so freezing a photo does not animate the exhaust.
-function cards(atlas:T.Texture,limit:number,hot:boolean){
+export function cards(atlas:T.Texture,limit:number,hot:boolean){
   const geo=new T.BufferGeometry()
   const field=(count:number)=>new T.BufferAttribute(new Float32Array(limit*4*count),count).setUsage(T.DynamicDrawUsage)
   const position=field(3),map=field(2),tint=field(4)

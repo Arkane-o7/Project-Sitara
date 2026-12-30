@@ -231,6 +231,16 @@ function lighting(field:T.Texture,weather:T.Texture,low:boolean) {
   return {material,lamp,floats,impact,seaOffset,moon,moonKey,cloudUV,cloudScale,inputs:[eye,sun,first,last,breaker,hullAt,craft,boatAxis,sill,bay]}
 }
 
+type Snapshot=Frame['s']
+type WaterView=Pick<Frame,'point'|'ship'>&{
+  s:Pick<Snapshot,'r'|'origin'|'site'|'world'|'sun'|'wind'|'rotation'|'cloudDeck'|'radius'|'recovery'>&{
+    terrain:Pick<NonNullable<Snapshot['terrain']>,'surface'>|null
+    sea:Pick<Snapshot['sea'],'strike'|'solved'|'swell'>&{
+      water:Pick<NonNullable<Snapshot['sea']['water']>,'origin'|'phase'|'floats'>|null
+    }
+  }
+}
+
 export function ocean(lib:OceanLibrary,field:T.Texture,low:boolean,weather:T.Texture) {
   const {material,lamp,inputs,floats,impact,seaOffset,moon,moonKey,cloudUV,cloudScale}=lighting(field,weather,low)
   const fan=impactFan(low)
@@ -245,8 +255,11 @@ export function ocean(lib:OceanLibrary,field:T.Texture,low:boolean,weather:T.Tex
   const axes=new T.Matrix4(),east=new T.Vector3(),north=new T.Vector3(),up=new T.Vector3()
   const report=()=>({visible:mesh.visible,origin,vertices,revision,spray:fan.mesh.count,shift:mesh.position.toArray(),craft:inputs[6].value.toArray()})
   function update(frame:Frame,c:T.Camera,follow=false,light?:WorkBeam,lunar?:MoonLight) {
-    const {s}=frame
     fan.update(frame,c)
+    updateSurface(frame,c,follow,light,lunar)
+  }
+  function updateSurface(frame:WaterView,c:T.Camera,follow=false,light?:WorkBeam,lunar?:MoonLight) {
+    const {s}=frame
     const {water,strike,swell,solved}=s.sea
     mesh.visible=!!water&&s.terrain?.surface==='ocean'
     if(!mesh.visible||!water)return
@@ -329,5 +342,5 @@ export function ocean(lib:OceanLibrary,field:T.Texture,low:boolean,weather:T.Tex
     }
     pos.needsUpdate=patch.needsUpdate=slope.needsUpdate=true
   }
-  return {mesh,impact:fan.mesh,update,report}
+  return {mesh,impact:fan.mesh,update,updateSurface,report}
 }

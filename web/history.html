@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071426">
+  <link rel="icon" href="/src/mark.svg">
+  <title>__PUBLIC_TITLE__ · Historical flights</title>
+</head>
+<body>
+  <canvas id="view" tabindex="0" aria-label="Flight view. Drag or use arrow keys to look. Scroll or use plus and minus to zoom."></canvas>
+  <div id="loading" role="status">Opening Sriharikota…</div>
+  <main hidden>
+    <header>
+      <a id="home" href="/flight.html" aria-label="Return to game"><img src="/src/mark.svg" alt=""><b>__PUBLIC_TITLE__</b></a>
+      <span class="slash" aria-hidden="true">/</span><button id="library" title="Return to historical flights">History</button>
+      <span id="date"></span>
+      <button id="flightPause" hidden aria-keyshortcuts="Space">Pause</button>
+      <select id="speed" aria-label="Flight speed" hidden>
+        <option value="1">1×</option><option value="5">5×</option><option value="20">20×</option><option value="50">50×</option>
+      </select>
+      <button id="help" aria-keyshortcuts="?" aria-label="How to fly" title="Controls and references">?</button>
+    </header>
+    <section id="collection" aria-labelledby="heading">
+      <div id="catalogue">
+        <div class="overline">Sriharikota &nbsp; / &nbsp; <span id="progress">0 of 2</span></div>
+        <h1 id="heading">Escape tests</h1>
+        <p id="premise">Take charge of crew escape and bring an uncrewed capsule back to the bay.</p>
+        <div id="choices" role="group" aria-label="Select a historical flight">
+          <button id="select18" aria-pressed="true"><span>2018</span><strong>Pad abort</strong><small id="result18"></small></button>
+          <button id="select23" aria-pressed="false"><span>2023</span><strong>TV-D1</strong><small id="result23"></small></button>
+        </div>
+        <p id="assignment" aria-live="polite"></p>
+        <fieldset>
+          <legend>Conditions</legend>
+          <label class="wind">Wind<select id="wind">
+            <option value="8">East 8 m/s</option><option value="0">Calm</option>
+            <option value="-12">West 12 m/s</option><option value="16">East 16 m/s</option>
+          </select></label>
+          <label class="assist"><input type="checkbox" id="guide" checked>Pause at cues</label>
+        </fieldset>
+        <div class="launch">
+          <button class="bright" id="startTrial" aria-keyshortcuts="Enter">Launch <span>→</span></button>
+          <button id="resumeTrial" hidden>Resume</button>
+          <button id="notes" hidden>Flight note</button>
+        </div>
+        <p class="fine" id="disclaimer">Playable reconstruction · Estimated conditions</p>
+        <p class="caution" role="alert" id="archiveProblem" hidden></p>
+      </div>
+    </section>
+    <section id="instruments" aria-label="Flight instruments" hidden>
+      <div class="meter">
+        <div id="phase"><span id="phaseName"></span> <time id="time"></time></div>
+        <dl>
+          <div><dt>Altitude</dt><dd id="height"></dd></div>
+          <div><dt>Climb</dt><dd id="vertical"></dd></div>
+          <div><dt>Mach</dt><dd id="mach"></dd></div>
+          <div><dt>Speed</dt><dd id="velocity"></dd></div>
+          <div><dt>Range</dt><dd id="range"></dd></div>
+          <div><dt>Air load</dt><dd id="pressure"></dd></div>
+        </dl>
+        <div id="attitude" hidden><span>Pitch</span> <b id="pitch"></b> <span>Aim</span> <b id="target"></b></div>
+      </div>
+      <div id="commandBar">
+        <div id="hint" role="status"></div>
+        <div id="trim" role="group" aria-label="Steer the liquid stage" hidden>
+          <button id="pitchUp" aria-keyshortcuts="S">Nose ↑</button>
+          <button id="centre" aria-keyshortcuts="G" title="Reset trim">Level</button>
+          <button id="pitchDown" aria-keyshortcuts="W">Nose ↓</button>
+        </div>
+        <div class="buttons">
+          <button class="bright" id="command" aria-keyshortcuts="Enter">Launch</button>
+          <button id="nextCue" aria-keyshortcuts="N">Next cue</button>
+          <button id="log">Log</button>
+        </div>
+      </div>
+    </section>
+    <aside id="media" aria-label="Camera controls">
+      <select id="camera" aria-label="Camera view" aria-keyshortcuts="V">
+        <option value="follow">Follow</option>
+        <option value="track">Ground</option>
+        <option value="mounted">Onboard</option>
+      </select>
+      <button id="photo" aria-keyshortcuts="F2">Photo</button>
+      <button id="record" aria-keyshortcuts="F3">Record</button>
+    </aside>
+    <div id="compose" hidden>
+      <label>Lens <input id="lens" type="range" min="8" max="102" value="34"><output id="field">34°</output></label>
+      <button class="bright" id="saveImage">Save PNG</button>
+      <button id="resumeView">Back</button>
+    </div>
+    <div id="caption" hidden></div>
+    <span id="announce" class="sr" aria-live="polite"></span>
+    <div id="notice" role="status" hidden></div>
+  </main>
+  <dialog id="panel" aria-labelledby="panelTitle">
+    <div id="panelHead"><h2 id="panelTitle">Report</h2><button id="back" aria-keyshortcuts="Escape">Back</button></div>
+    <div id="contents"></div>
+  </dialog>
+  <script type="module" src="/src/history/main.ts"></script>
+</body>
+</html>

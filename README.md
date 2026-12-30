@@ -24,6 +24,10 @@ For the separate local Unreal Development build on this Mac, run `open "artifact
 
 [Play Web 33](http://127.0.0.1:4373/flight.html) · [Build rocket](http://127.0.0.1:4373/hangar.html) · [Low graphics](http://127.0.0.1:4373/flight.html?backend=gl&quality=low) · [Offline notes](documentation/web-33-hangar.md). From main run `python3 .local/crew-loop/artifacts/package/Sitara-Web-33-Hangar/serve_web.py --port 4373`. Start **First flight** and press **Space**, or **Build rocket**, launch Aaroh 01 and look back along the stack with **V** twice. Use **4** for the map, **F2** for a photo and **F3** to record.
 
+## Fly two historical tests
+
+[Fly the historical tests](http://127.0.0.1:4185/history.html) · [Low graphics](http://127.0.0.1:4185/history.html?backend=gl&quality=low) · [Controls and evidence](documentation/history.md). Run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force` from main. Choose **History → 2018 → Launch**. **N** advances to a cue. **Enter** separates, then opens the mains at the next cue. Fly **TV-D1** with **W/S** for trim. Use **V** twice to look down the stack.
+
 ## Build and fly your own rocket
 
 [Dock two satellites](http://127.0.0.1:4185/hangar.html) · [Low graphics](http://127.0.0.1:4185/hangar.html?backend=gl&quality=low) · [Control guide](documentation/hangar.md#dock-a-pair) · [Comparison](documentation/saathi.md). Run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force` from main. Choose **My rockets → Saathi 01 → Launch**, then **100×**. At orbit deploy the twins, use **20×** to reach the hold, **V** to see B, **W/S** to close or back away and **H** to brake. **Enter** guides the approach. Try **F2** for a still just before contact or **F3** for a recording. Transfer power and undock.

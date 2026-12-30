@@ -494,6 +494,7 @@ For the analytic test, take P01's Earth gravitational parameter of 398600.435507
 | X26 | [ISRO · TV-D1 gallery, October 2023](https://www.isro.gov.in/ISRO_EN/tvd1_gallery.html) | Angle and colour comparisons for stage, grid fins, First Pad hardware and orange and white unpressurised capsule. MRM_TD5, MRM_TD2, BPT_7856, ANN_0129, BPT_0355, RH566785. | Photographs from integration through recovery. Perspective and access closures vary. Comparison only. |
 | X27 | [Jonathan McDowell · General Catalog of Artificial Space Objects, Launch Pads, SHAR RH and FLP](https://planet4589.org/space/gcat/data/tables/lp.html) | Sounding rocket complex location and independent check on First Pad. Compare H03 and G19. | Location of the complex, no survey of the particular test stand. |
 | X28 | [Vikram Sarabhai Space Centre · TV-D1 test vehicle](https://www.vssc.gov.in/VSSC/gaganyaannew.html) | Mach, altitude, flight path angle, dynamic pressure objectives and recovery sequence. | Design values, distinct from results. Similar wording to H02. |
+| X29 | [Dean Sumith · Crew module exhibited after PAT, 8 September 2018](https://commons.wikimedia.org/wiki/File:Actual_crew_module_used_during_the_Pad_Abort_Test_%28PAT%29_of_Crew_Escape_System_%28CES%29.jpg) | Side panel segmentation, colour, fasteners, exposed flange, dark base and lack of windows on the visible side. | Postflight exhibit. The flight finish may differ. Comparison only, no image data in the mesh. |
 
 ## Evidence protocol
 

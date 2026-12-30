@@ -39,7 +39,8 @@ Everything below is planned. Nothing is imported by this brief. Each family need
 | SITE | M3 | Suits and checks area, transport, roads, floodlights, ground crews and supporting facilities | Connected, navigable and skippable route to the vehicle |
 | MCC | M3 | [SHAR training hall](documentation/m3-room.md), screens, consoles, paired seats, intercom and lighting | Verify the live tracker, receiver, status and clocks in both clients. Check all working views against G49, F28–31. [Mac room evidence and gaps](documentation/m3-room.md#unreal-room) |
 | CUT | M1–4 | Cut surfaces, internal layers, section caps, selection proxies, overlay channels and exploded offsets | Arbitrary plane tests and restoration after staging |
-| HIS | M5 | Separate historical demonstrators, supporting sites, original context material and training objectives | Source, date and configuration checked for each scenario |
+| HIS.PAT, HIS.TV | M5 | [2018 demonstrator and TV-D1](research/historical-tests.md), stand, engine, escape tower, four folding grids, module and apex cover | Low and High sizes and sampled axial clearance. Fittings, finish, launch infrastructure and internal details are estimates |
+| HIS.rig | M5 | [Two recoveries](documentation/history.md), paired brake chutes, two or three mains, moving lines and separate exhaust groups | Pilot area and airflow drive the rig. Effective cloth, line length and exhaust radiance remain illustrative |
 | UI | M1–7 | Original identity, mission insignia, type, map glyphs, HUD and physical instruments, localized captions | Keyboard focus, controller, muted play and low resolution |
 | SND | M1–6 | Original speech, score, field ambience, cabin, mechanism, launch, radio and ocean stems | Rights, clean loops, phase transitions, silence and timing |
 

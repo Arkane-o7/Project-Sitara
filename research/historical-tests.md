@@ -57,3 +57,23 @@ The timed comparisons use a generic 8 m/s eastward setting on PAT and still air 
 The largest TV-D1 speed discrepancy in this comparison is under drogues. Separation pressure is also low at about 1.56 kPa compared with 2–3 kPa planned. Opening at the earliest guided opportunity changes descent time. A westward wind can produce a soft landfall in the PAT exercise. A late or missed action can change both the range and the contact speed.
 
 In the crew checkout `artifacts/reference/abort` holds earlier H-series research. `artifacts/verify/hist03-refs` contains the report, local photos and silent four-second film samples. hist05-TV and hist05-films provide comparison sheets. The first native run hist06 peaked at 2,676 m on the guided pad test. Its TV-D1 abort was at 382.6 m/s. The local hist07 sensitivity study varied the pitch, effective motor parameters and drag, keeping measured weather unknown. hist08–11 added ground level, opening loads and fractional contact. hist12 records the cross-client comparison. All raw material and run outputs remain outside Git.
+
+## Browser comparisons · 30 December
+
+Use `BASE=http://127.0.0.1:4185 node --experimental-strip-types test/trial-fit.mjs` from web against Vite. The test instantiates the actual model at both levels, drives the hinges from the pilot and measures vertices and extraction rays. It renders orthographic views of both stacks and the exposed capsules. Its scale is constant within each pair. The capsule close-ups are enlarged. Compare the team’s local hist25-trial-fit and hist27-trial-fit outputs against H03 Fig. 1, H05 Fig. 22, X26, G104 and [X29](../RESEARCH.md). The latter is an independent photograph of a postflight exhibit. It informs the 2018 rivet rows and brown finish, with uncertainty about the condition at launch.
+
+| Test | Reference or reconstruction | Low | High |
+| --- | ---: | ---: | ---: |
+| PAT axial length | about 14 m | 14.000 m | 14.000 m |
+| PAT shroud near base | 3.70 m | 3.700 m | 3.701 m |
+| TV-D1 axial length | 34.954 m | 34.955 m | 34.955 m |
+| Liquid stage body | 2.10 m | 2.100 m | 2.100 m |
+| TV-D1 shroud near base | 4.05 m | 4.050 m | 4.051 m |
+| TV module heat shield and covered height | 3.10 × 2.97 m | 3.100 × 2.970 m | 3.100 × 2.970 m |
+| 2018 module heat shield and covered height | estimated 2.92 × 2.74 m | 2.920 × 2.740 m | 2.920 × 2.740 m |
+
+Reported precision describes mesh registration only. The shroud sample excludes fins and external fittings. A port, seam or tip can add a millimetre. The original orthographic comparison crowded the front and side views. hist25 spaced them apart. H03 showed broader low grids, a pale join and dark barrel. X26 showed a black top, shoulder strips, equipment at the crown, a dark slot in the TV fairing and radial stage supports. The revised model changes those details. X26 and G104 support the count of four high motors. The explicit 31° angle comes from H03 for PAT and is an analogy on TV-D1. Compare the distinct launch and cover states to the X26 photos and the two edited films sampled in hist05-films. No photo, footage, text logo or agency artwork was applied to the models.
+
+Each shroud initially obstructed all 160 rays across its lower bore. Solid trim discs caused this. Hollow bands brought the result to 4 of 160 for PAT and zero for TV-D1 in hist26. Moving the four partly buried motor exits outwards with the same axis angle gave zero on both in hist27. The sampled heights of the open lattices fall to about 0.204 m, from about 1.60 and 1.87 m stowed. This checks axial clearance and joint motion. It cannot prove aerodynamic separation, arbitrary swept volume, bolt locations or fit inside a real vehicle.
+
+The first scene comparison (hist22) showed one PAT canopy nearly hiding the other and an onboard camera looking away from the stage. hist23 corrects the shared direction vector and follow bearing. Compare the lower engine view with G104. The mobile service building and shared ground model approximate the First Pad in X26. The stand, local vegetation and enclosure position lack a dated close survey. PAT has stand geometry and the shared landscape with incomplete buildings and vegetation at the Sounding Rocket Complex. Wind, haze, ocean phase and lighting are reconstructed. The sound uses the existing propagation solver and synthetic engine response with the simulated thrust history. No calibrated sound level is claimed.

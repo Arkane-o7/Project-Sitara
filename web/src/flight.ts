@@ -1737,6 +1737,7 @@ async function start(){
   lab.search=labOptions.toString()
   if(options.has('mute'))labOptions.set('mute','1')
   $<HTMLAnchorElement>('#hangarOpen').search=labOptions.toString()
+  $<HTMLAnchorElement>('#historyOpen').search=labOptions.toString()
   $('#loading').hidden=true;home.hidden=false
   draw()
   const shots=new Map([['orbit',1],['entry',2],['night',3],['tow',4],['descent',5],['splashdown',6],['recovery',7]])

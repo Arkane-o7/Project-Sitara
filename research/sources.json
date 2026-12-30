@@ -4174,5 +4174,14 @@
     "supports": "Mach, altitude, flight path angle, dynamic pressure objectives and recovery sequence.",
     "limit": "Design values, distinct from results. Similar wording to H02.",
     "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X29",
+    "publisher": "Dean Sumith",
+    "title": "Crew module exhibited after PAT, 8 September 2018",
+    "url": "https://commons.wikimedia.org/wiki/File:Actual_crew_module_used_during_the_Pad_Abort_Test_%28PAT%29_of_Crew_Escape_System_%28CES%29.jpg",
+    "supports": "Side panel segmentation, colour, fasteners, exposed flange, dark base and lack of windows on the visible side.",
+    "limit": "Postflight exhibit. The flight finish may differ. Comparison only, no image data in the mesh.",
+    "reviewed": "2026-12-30"
   }
 ]

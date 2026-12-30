@@ -1,5 +1,5 @@
 # Known issues and untested targets
-- The [two historical profiles](research/historical-tests.md) run via the pilot. Browser campaign and art are pending. Pressure, attitude, wind, hardware and deployment uncertainties remain. TV-D1 runs about 15 m/s slower than planned at the main command. No operator timings in the game are real safety rules.
+- Both [historical tests](documentation/history.md) are playable in the browser. They stop at first contact and share the procedural sound engine. Stand details, vegetation, escape pressure, pitch, rig, wind and deployment loads are estimates. TV-D1 is about 15 m/s slower than planned at the main command. Real touch, controller support, native client integration, active testing on low-end hardware and line-by-line cloth interaction remain open.
 
 - [Vihari](documentation/spacewalk.md) supports a live browser spacewalk. Lab hardware is fictional. The suit has assisted orientation, an idealized contact envelope and a powered reel. Individual finger and array contact, oxygen, pressure cycles, native visuals and physical low-end PC tests remain open. Extracted Web 37 passed a live repair, photo and muted recording on both renderers. The pilot and archives remain local.
 

@@ -34,26 +34,17 @@ if errorlevel 1 pause
 GUIDES = {
     "Start here.txt": """SITARA  /  A fictional Gaganyaan rehearsal and rocket workshop
 
-Extract the whole ZIP. Keep the site folder and build-info.json beside
-the launcher. You need Python 3.9 or newer and a browser with WebGL 2.
-Tested in Chrome. The game runs locally without internet, Unreal or Node.
+Extract the whole ZIP. Keep site and build-info.json beside the launcher.
+Use Python 3.9+ and WebGL 2. Tested offline in Chrome.
 
 Mac       Double-click Start Sitara.command
 Windows   Run Start Sitara.cmd
 Linux     Run python3 serve_web.py from this folder
 
-Keep the terminal open. Play at http://127.0.0.1:4179/flight.html.
-Pick First flight for a lesson or Build rocket for the workshop. ? opens help.
-Try Start Sitara Low for a slower computer, or add --low to the command.
-Use Ctrl+C in the terminal when you finish.
-
-Fly to the Moon
-
-Choose Build rocket, My rockets, Chandra 01 and Launch. Select 100x
-until your rocket reaches Earth orbit. Choose Fly to Moon, then Depart.
-Approach takes you to ten minutes before the pass. Press V for a look.
-Use Closest pass, Brake and Brake now to enter orbit. Advance by a
-quarter orbit twice to fly into daylight. F2 opens the photo controls.
+Play at http://127.0.0.1:4179/flight.html. Ctrl+C stops the server.
+Try Start Sitara Low or add --low. First flight teaches the controls.
+Build rocket > My rockets has Chandra 01 for the Moon and Vihari 01 for EVA.
+Choose History for the pad test and TV-D1. Enter acts. N flies to a cue.
 
 Fly a launch
 
@@ -98,8 +89,7 @@ Save photo downloads a clean PNG. Esc returns to the same flight.
 F3 records while you fly. Press it again to finish before leaving the page.
 Check the saved clip. Slow systems can skip video frames. Try Low if needed.
 U hides or restores the instruments. F5 saves your flight. F8 opens replay.
-Use the same browser profile and address to get back to your saves.
-Opening flight.html directly from disk prevents the game from loading.
+Keep the same browser profile and local server address for your saves.
 
 Flight manual.txt covers piloting, crew, ground roles and portable saves.
 Advanced shots.txt covers optional camera editing and offline rendering.
@@ -112,6 +102,16 @@ First flight
 Choose First flight to learn the controls. Space starts the paused countdown.
 Look for the highlighted controls as you climb. Use ? to pause and learn.
 Quick launch starts at the same point without the tutorial.
+
+Historical flights
+
+Open History on the title screen for two uncrewed escape tests.
+You can fly either right away. Complete 2018 then 2023 for both flight notes.
+Enter launches or performs the next action. N flies to the next cue.
+In the TV-D1 climb W and S trim pitch. G resets trim. V changes view.
+Space pauses. F2 freezes the view for a photo. F3 starts or stops recording.
+Compare your results with the original test in the report. Window timing,
+wind and failure thresholds are simulated training choices.
 
 Build rocket
 
@@ -139,6 +139,14 @@ tap W/S to close or back off, A/D for sideways and Q/E for up and down.
 H holds. A precision tap adds about 9 mm/s. A fast collision damages the
 port. After capture, send power either way. Undock to fly again.
 Saathi is a fictional exercise inspired by ISRO's SpaDeX.
+
+Spacewalk
+
+Try My rockets, Vihari 01, Launch, then 100x until you reach orbit.
+Choose Spacewalk. Once the hatch opens, W pushes off and H brakes.
+Enter guides you. Press it again to connect, then to return and board.
+V twice gives a helmet view of the panel. Reel in can bring you back
+even when the gas tank is empty. Boarding early misses the objective.
 
 Orbit the Moon
 
@@ -565,7 +573,7 @@ def main():
         env = dict(os.environ, SITARA_ZIP_ONLY="1" if args.zip_only else "0")
         subprocess.run([npm, "run", "build", "--", "--outDir", site], cwd=ROOT / "web", check=True, env=env)
         external = {k:DATA/k for k in FILES} if args.zip_only else {}
-        if {p.name for p in site.iterdir()} != (FILES-external.keys()) | {"index.html", "flight.html", "hangar.html", "assets"}:
+        if {p.name for p in site.iterdir()} != (FILES-external.keys()) | {"index.html", "flight.html", "hangar.html", "history.html", "assets"}:
             parser.error("Unexpected site contents. Review prepared web data and bundler output.")
         try:
             write_index(site, model, stamps, external)

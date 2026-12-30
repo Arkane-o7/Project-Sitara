@@ -318,6 +318,7 @@ std::string Trial::response(std::string_view error) const {
     if(!year)return o.str()+"null}";
     const auto a=read();
     const auto padFrame=site(time());
+    const auto below=a.height<1600.?footpoint(body.r,time()):Footpoint{};
     const auto sun=Quaternion::about(Z,-spin.z*epoch).apply(solar(world()).direction);
     const bool clear=site(time()).east.dot(body.r)>400.;
     const bool won=phase==Landed&&abortOK&&releaseOK&&mainOK&&clear&&inWater;
@@ -329,6 +330,7 @@ std::string Trial::response(std::string_view error) const {
      <<",\"escapeTick\":"<<escapeTick<<",\"freeTick\":"<<freeTick<<",\"dragTick\":"<<dragTick
      <<",\"mainTick\":"<<mainTick<<",\"time\":"<<time()<<",\"windSetting\":"<<-eastWind
      <<",\"cue\":"<<cue()<<",\"abortOK\":"<<abortOK<<",\"releaseOK\":"<<releaseOK
+     <<",\"overOcean\":"<<(below.chart.kind==SurfaceKind::Ocean)<<",\"railYaw\":"<<data::rail_yaw
      <<",\"inWater\":"<<inWater<<",\"nearShore\":"<<nearShore<<",\"level\":"<<level
      <<",\"mainOK\":"<<mainOK<<",\"won\":"<<won<<",\"clear\":"<<clear<<",\"mass\":"<<mass
      <<",\"thrust\":"<<thrust<<",\"fuel\":"<<fuel<<",\"load\":"<<load<<",\"trim\":"<<trim

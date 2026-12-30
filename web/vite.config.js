@@ -20,6 +20,6 @@ export default defineConfig({
   build: {
     // package_web streams the original, verified inputs when building a ZIP alone.
     copyPublicDir: process.env.SITARA_ZIP_ONLY !== "1",
-    target: "es2022", rolldownOptions:{input:{index:"index.html",flight:"flight.html",hangar:"hangar.html"}}
+    target: "es2022", rolldownOptions:{input:{index:"index.html",flight:"flight.html",hangar:"hangar.html",history:"history.html"}}
   },
 });

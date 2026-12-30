@@ -1,6 +1,8 @@
 # Sitara changelog
 
 ## Unreleased
+- [Historical flights](documentation/history.md) adds two playable escape tests, pitch trim, wind choices, opening loads, individual saved attempts and earned flight notes. The test variants have their own hardware, canopies and viewpoints.
+
 - The shared pilot now simulates the [2018 pad and 2023 in-flight escape demonstrators](research/historical-tests.md). Steering, wind and release timing affect the outcome.
 
 - [Web 37 Vihari](documentation/spacewalk.md#web-37) adds the lab exercise and shared lunar coast improvements to the extracted local game.
