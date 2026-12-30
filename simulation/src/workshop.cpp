@@ -51,6 +51,7 @@ double Design::base(unsigned index) const {
 double Design::height() const {return base(stages.size())+payloadLength();}
 
 Mass Workshop::mass() const {
+    if(capsule.active())return capsule.properties();
     if(landing.active())return {payload(),Z*Descent::foot,{1180.,1180.,1090.}};
     if(expedition.active)return {probeDry+expedition.propellant,Z*1.55,{1230.,1140.,940.}};
     // Axially stacked cylinders and mirrored solids around the wet centre.
@@ -180,6 +181,7 @@ void Workshop::deploy() {
 // A plan is a closed-loop flight command, never a velocity edit. Forecast
 // and execution both use advance(), including torque, gravity and depletion.
 double Workshop::reserve() const {
+    if(capsule.active())return 0;
     if(landing.active())return landing.reserve();
     if(expedition.active)return expedition.reserve();
     if(fuel.empty())return 0;
@@ -202,12 +204,20 @@ void Workshop::finishBurn(Burn::Mode mode) {
     thrust=0;
 }
 
+void Workshop::armBurn(int delay,Vec3 change) {
+    burn={Burn::turning,change,tick+20*delay};
+    bank=lever=0;
+    throttle=thrust=0;
+    inserted=assisted=true;
+}
+
 void Workshop::throughBurn() {
     while(!done() && burn.running())advance();
 }
 
 void Workshop::pass(int n){
     while(n>0&&!done()){
+        if(capsule.active()){capsule.advance(*this,n);return;}
         if(landing.active()){landing.advance(*this,n);return;}
         if(expedition.active){expedition.advance(*this,n);return;}
         if(voyage.active&&!burn.running()){
@@ -220,6 +230,7 @@ void Workshop::pass(int n){
 }
 
 void Workshop::advance() {
+    if(capsule.active()){capsule.advance(*this,1);return;}
     if(landing.active()){landing.advance(*this,1);return;}
     if(expedition.active){expedition.advance(*this,1);return;}
     const auto m=mass();
@@ -367,7 +378,7 @@ void Workshop::snapshot(std::ostream& out) const {
     const auto el=elements(body.s,data::mu,data::radius);
     const auto basis=geographicAt(body.s.r);
     const auto direction=basis.local(body.att.q.apply(Z));
-    const auto phase=torn?"breakup":impact?"impact":landing.settled()?"landed":launched?"flying":"ready";
+    const auto phase=torn?"breakup":impact?"impact":capsule.recovered()?"recovered":landing.settled()?"landed":launched?"flying":"ready";
     const auto site=launchFrame(world());
     out<<"{\"phase\":\""<<phase<<"\",\"tick\":"<<tick<<",\"time\":"<<time()
        <<",\"mass\":"<<m.kg<<",\"centre\":"<<m.centre.z<<",\"length\":"<<design.height()
@@ -409,6 +420,7 @@ void Workshop::snapshot(std::ostream& out) const {
     out<<",\"twins\":";twins.snapshot(out);
     out<<",\"lab\":";lab.snapshot(*this,out);
     out<<",\"journey\":";voyage.snapshot(*this,out);
+    if(capsule.active()){out<<",\"capsule\":";capsule.snapshot(*this,out);}
     if(landing.active()){out<<",\"landing\":";landing.snapshot(*this,out);}
     if(expedition.active){out<<",\"planet\":";expedition.snapshot(*this,out);}
     out<<",\"cloudDeck\":";xyz(out,cloudDeck(world(),data::wind));
@@ -436,6 +448,7 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
     in>>command;
     auto end=[&](){return in && in.peek()==std::char_traits<char>::eof();};
     std::optional<Workshop> future;
+    std::vector<std::array<double,3>> track;
     std::optional<Route> course;
     std::optional<PlanetRoute> red;
     auto apply=[&]() -> const char* {
@@ -471,6 +484,68 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
             return nullptr;
         }
         if(!launched)return "Launch first";
+        if(capsule.active()&&command!="step"){
+            if(capsule.touch>=0&&command!="nextentry")return "Capsule afloat";
+            if(command=="nextentry"&&end()){
+                const int available=std::min(2000000000-tick,144000);
+                if(available<1)return "Flight limit";
+                capsule.advance(*this,available,true);
+                return nullptr;
+            }
+            if(command=="steerbank"){
+                int angle{};
+                if(!(in>>angle)||!end()||angle< -90||angle>90||capsule.drogues>=0)
+                    return "Choose a bank from -90 to 90 degrees before deployment";
+                capsule.target=angle;
+                return nullptr;
+            }
+            if(command=="chutes"){
+                int choice{};
+                if(!(in>>choice)||!end()||choice<0||choice>1||capsule.mains>=0||capsule.failure)
+                    return "Choose automatic or manual opening before main deployment";
+                capsule.automatic=choice;
+                return nullptr;
+            }
+            if((command=="drogues"||command=="mains")&&end())
+                return capsule.open(*this,command=="mains");
+            return "Use the capsule controls";
+        }
+        if(command=="separate"&&end())return capsule.detach(*this);
+        if(command=="checkhome"||command=="home"){
+            int delay{},brake{},angle{};
+            if(!(in>>delay>>brake>>angle)||!end()||delay<30||delay>7200||brake<1||brake>800||
+               angle< -90||angle>90)return "Choose ignition 30 to 7200 s ahead, 1 to 800 m/s and up to 90 degrees bank";
+            if(design.payload!=1||active+1!=fuel.size()||solids||burn.running()||voyage.active||
+               (!inserted&&lever>0)||tick>1999600000)return "Coast on the final stage with a return capsule";
+            if(altitude()<100000||elements(body.s,data::mu,data::radius).periapsis<100000)
+                return "Start in Earth orbit above 100 km";
+            if(brake>reserve())return "Not enough propellant to brake";
+            const auto arm=[&](Workshop& w){
+                w.capsule.target=angle;
+                w.armBurn(delay,{-double(brake),0.,0.});
+            };
+            auto test=*this;
+            arm(test);
+            test.throughBurn();
+            if(test.burn.mode!=Burn::complete)return "The stack cannot finish this manoeuvre safely";
+            if(auto error=test.capsule.detach(test))return error;
+            if(command=="home"){arm(*this);return nullptr;}
+            // Sample the executed preview itself in Earth-fixed degrees.
+            const auto point=[&](){
+                const auto at=footpoint(test.body.s.r,test.world());
+                if(test.capsule.touch>=0)
+                    track.push_back({test.capsule.site.lon/rad,test.capsule.site.lat/rad,test.capsule.site.level});
+                else track.push_back({at.lon/rad,at.lat/rad,test.altitude()});
+            };
+            for(int i=0;i<600&&!test.done();++i){
+                point();
+                test.capsule.advance(test,400);
+            }
+            point();
+            if(!test.done())return "No touchdown in this forecast. Try a stronger burn.";
+            future=std::move(test);
+            return nullptr;
+        }
         if(command=="checkdown"||command=="descend"){
             int target{};
             if(!(in>>target)||!end())return "Choose a low point for the descent";
@@ -656,12 +731,7 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
                 return "Coast in orbit above 100 km with boosters released";
             if(delta.length()<1)return "Set at least one speed change";
             if(delta.length()>reserve())return "Not enough propellant in this stage";
-            auto arm=[&](Workshop& w){
-                w.burn={Burn::turning,delta,tick+20*delay};
-                w.bank=w.lever=0;
-                w.throttle=w.thrust=0;
-                w.inserted=w.assisted=true;
-            };
+            const auto arm=[&](Workshop& w){w.armBurn(delay,delta);};
             if(command=="preview") {
                 future=*this;
                 arm(*future);
@@ -721,6 +791,14 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
        <<",\"message\":\""<<(error?error:"")<<"\",\"state\":";
     snapshot(out);
     if(future){out<<",\"preview\":";future->snapshot(out);}
+    if(future&&!track.empty()){
+        out<<",\"groundTrack\":[";
+        for(unsigned i=0;i<track.size();++i){
+            const auto& at=track[i];
+            out<<(i?",":"")<<'['<<at[0]<<','<<at[1]<<','<<at[2]<<']';
+        }
+        out<<']';
+    }
     if(course){out<<",\"course\":";course->snapshot(out);}
     if(red){out<<",\"planetRoute\":";red->snapshot(out);}
     out<<'}';

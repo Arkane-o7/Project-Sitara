@@ -5,6 +5,7 @@
 #include "voyage.hpp"
 #include "planet.hpp"
 #include "descent.hpp"
+#include "capsule.hpp"
 #include <deque>
 #include <iosfwd>
 #include <string>
@@ -53,6 +54,7 @@ struct Workshop {
     Voyage voyage{};
     Expedition expedition{};
     Descent landing{};
+    Capsule capsule{};
     Rigid body{};
     std::vector<double> fuel;
     std::vector<Loose> debris;
@@ -63,11 +65,18 @@ struct Workshop {
     double pitch{90}, heading{90}, solidFuel{}, peak{}, peakQ{}, load{}, peakLoad{};
     double thrust{}, boosterThrust{}, pressure{}, startMass{}, estimate{}, lift{}, throttle{};
     bool launched{}, assisted{true}, automatic{true}, inserted{}, impact{}, torn{};
-    double payload() const {return landing.active()?Descent::dry+landing.fuel:expedition.active?probeDry+expedition.propellant:twins.flying()?360.:lab.load(design.payloadMass());}
+    double payload() const {return capsule.active()?capsule.mass():landing.active()?Descent::dry+landing.fuel:expedition.active?probeDry+expedition.propellant:twins.flying()?360.:lab.load(design.payloadMass());}
     Mass mass() const;
-    bool done() const { return impact || torn || landing.settled(); }
-    double time() const { return tick*.05; }
-    double world() const { return departure<0?start+time():(departure+tick)*.05; }
+    bool done() const { return impact || torn || landing.settled() || capsule.recovered(); }
+    double time() const { return tick*.05-capsule.early; }
+    double world() const {
+        // Sagar uses the same integer epoch in solo and fleet. Avoid
+        // amplifying a rounded time difference at wave contact. Preserve
+        // the previous epoch ordering for existing non-return journals.
+        if(departure<0&&design.payload!=1)return start+time();
+        const auto epoch=departure<0?20LL*start:departure;
+        return (epoch+tick)*.05-capsule.early;
+    }
     double altitude() const { return body.s.r.length()-data::radius; }
     void prepare(Design,int epoch=7200,long long firstTick=-1);
     void drop();
@@ -75,6 +84,7 @@ struct Workshop {
     double reserve() const;
     void finishBurn(Burn::Mode);
     void throughBurn();
+    void armBurn(int delay,Vec3 change);
     void advance();
     void pass(int ticks);
     void snapshot(std::ostream&) const;

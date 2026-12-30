@@ -1,6 +1,8 @@
 # Sitara changelog
 
 ## Unreleased
+- [Return capsule physics](research/sagar.md) now includes braking by the player's final stage, separation, lift and heating, manual or automatic parachutes, wave contact and uprighting.
+
 - [Web 40 Indu](documentation/indu.md#web-40) passed local offline and flight checks on WebGPU and WebGL 2. The source tag is verified. The archive stays local.
 - Inspect the predicted lunar site before release. A north-up map marks steep terrain. The revised landing view keeps controls clear of the gauges and shows shallow dust streaks near the surface.
 

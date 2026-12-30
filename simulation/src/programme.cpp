@@ -14,7 +14,7 @@ void Programme::roster(std::ostream& out) const {
         comma=true;
         const auto el=elements(w.body.s,data::mu,data::radius);
         const auto vec=[&](Vec3 v){out<<'['<<v.x<<','<<v.y<<','<<v.z<<']';};
-        out<<"{\"id\":"<<id<<",\"phase\":\""<<(w.torn?"breakup":w.impact?"impact":w.landing.settled()?"landed":"flying")
+        out<<"{\"id\":"<<id<<",\"phase\":\""<<(w.torn?"breakup":w.impact?"impact":w.capsule.recovered()?"recovered":w.landing.settled()?"landed":"flying")
            <<"\",\"tick\":"<<w.tick<<",\"departure\":"<<w.departure
            <<",\"maxHeight\":"<<w.peak<<",\"height\":"<<w.altitude()
            <<",\"mass\":"<<w.mass().kg<<",\"reserve\":"<<w.reserve()
@@ -26,6 +26,10 @@ void Programme::roster(std::ostream& out) const {
         if(w.voyage.active){
             out<<",\"journey\":";
             w.voyage.snapshot(w,out);
+        }
+        if(w.capsule.active()){
+            out<<",\"capsule\":";
+            w.capsule.snapshot(w,out);
         }
         if(w.landing.active()){
             out<<",\"landing\":";
@@ -98,7 +102,7 @@ std::string Programme::request(std::string_view line) {
         return response;
     }
     if(!active)return bench.request(line);
-    if(clock>2000000000LL && (line.starts_with("step") || line.starts_with("burn") || line.starts_with("sail") || line.starts_with("nextland")))
+    if(clock>2000000000LL && (line.starts_with("step") || line.starts_with("burn") || line.starts_with("sail") || line.starts_with("nextland") || line.starts_with("nextentry")))
         return reply("Programme time limit reached");
     auto& primary=current();
     const auto before=primary.tick;

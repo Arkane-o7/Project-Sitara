@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · [Workshop capsule physics](research/sagar.md)
+
+- The first check in tests/capsule.py stopped at an invalid checkhome command. Implemented finite braking, payload separation, trim, bank, heat and shield budget, pilot and main reefing, overloads and first contact. The first manual comparison exposed an attitude difference on the deployment tick. Moved both commands before trim. Added wave contact, pressure, bag inflation and a stability check after the first afloat case inverted. Reproduced the early interactive departure failure in sagar23. Corrected the changing mass centre and inertia and reran the launch window.
+- Crew sagar25 built both pilot targets, passed 15 adjacent CTests including capsule and ran tests/capsule_reference.py. DOP853 comparison at 64 points gave maximum errors of 132.46 m and 0.725 m/s. Terminal balance differed by 0.0095 m/s. In sagar26 `python3 tests/capsule.py --wasm build/wasm/pilot.mjs` matched 131 complete responses, including exact fleet and solo equality, opening failures, landfall and four new launch timings. See artifacts/verify/sagar25-*.log and sagar26-capsule.log.
+- This checkpoint covers the core. Next verify the in-game controls, saves, cloth comparison, full browser clocks and extracted package. Keep the prior local Web 40 launcher available.
+
 ## 2026-12-30 UTC · M5 · [Web 40 Indu](documentation/indu.md#web-40)
 
 - Crew descent35 packaged d44aba8, checked all 102 files and started the extracted launcher on 4390. Web 40 passed the descent36 offline entry, launch, landing and regression matrix. Two fixed input streams matched between graphics backends for direct control and diversion. Reviewed descent36-plays.jpg, decoded both 173-frame muted landing films, and checked the history and EVA clips. See the guide for commands, targets and limits.
