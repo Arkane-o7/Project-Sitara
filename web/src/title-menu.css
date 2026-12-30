@@ -51,7 +51,7 @@
 #home.menuDesk #nextCard span:first-child{font-size:.84em;color:#ffb273;font-variant-numeric:tabular-nums}
 #home.menuDesk #nextCard svg{width:1em}
 #home.menuDesk footer #chooseStart{margin-left:auto}
-#home.menuDesk footer #about{margin-left:4px}
+#home.menuDesk footer #about{margin-left:4px;gap:0}
 @media(hover:hover){
  #home.menuDesk.orbital section .actions :is(#firstFlight,#fly,#begin,#resume):hover,#home.menuDesk.orbital #flightLibrary :is(a,button):hover,#home.menuDesk #challengeOpen:hover,#home.menuDesk footer button:hover{background:#bcd6fa19;color:white}
  #home.menuDesk.orbital section .actions #hangarOpen:hover{background:#ffc184}
@@ -59,3 +59,56 @@
 }
 @media(prefers-reduced-motion:reduce){#home.menuDesk.orbital section .actions :is(a,button){transition:none}}
 @media(forced-colors:active){#home.menuDesk.orbital section h1{background:none;color:CanvasText;font-size:48px;aspect-ratio:auto}}
+
+/* Keep the moving scene visible while waiting for the requested mission.
+   The menu remains laid out for camera framing, without accepting input. */
+#home[inert]{visibility:hidden}
+#cancelStart{
+  padding:11px 15px;display:flex;gap:16px;align-items:center;border-radius:10px;
+  color:#f2f6fc;font:560 15px system-ui;border:1px solid #cfddf52b;background:#1c3045
+}
+#cancelStart:hover{background:#2b425d}
+#cancelStart kbd{color:#d6e6ff;font:500 12px system-ui;border-radius:5px;border:1px solid #cddffc66;padding:2px 6px}
+#loading:has(#cancelStart:not([hidden])){flex-direction:column}
+@media(min-width:950px) and (min-height:570px) and (orientation:landscape){
+ #loading:has(#cancelStart:not([hidden])):has(~ #home.orbital){
+   align-items:flex-start;gap:22px;padding:5vh 4.5vw 5vh 60%;
+   background:linear-gradient(90deg,#030a1430,#030a1428 35%,#030914ea 60%,#030813 88%)
+ }
+ #loading:has(#cancelStart:not([hidden])) :is(#launchGuide,#loadingMessage){
+   font-family:system-ui;width:min(100%,490px);color:#e0ebfd
+ }
+ #loading:has(#cancelStart:not([hidden])) #launchGuide h2{font:630 clamp(30px,3.3vw,58px)/1.1 system-ui;letter-spacing:-.04em}
+ #loading:has(#cancelStart:not([hidden])) #loadingMessage{font:500 16px/1.4 system-ui;gap:12px}
+ #loading:has(#cancelStart:not([hidden])) #loadingMessage:before{
+   content:"";width:15px;height:15px;box-sizing:border-box;border-radius:50%;background:none;
+   border:2px solid #ffae574a;border-top-color:#ffaf62;animation:loaderTurn 1.1s linear infinite
+ }
+}
+@keyframes loaderTurn{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){
+ #loading:has(#cancelStart:not([hidden])) #loadingMessage:before{animation:none}
+}
+@media(max-height:430px){
+ #loading:has(#cancelStart:not([hidden])){padding:6px;gap:5px}
+ #cancelStart{padding:5px 11px;min-height:30px;font-size:13px}
+}
+
+#startProblem{width:min(480px,94vw);padding:26px;border:1px solid #c2dbff38;border-radius:18px;background:#0c1827;font:16px/1.5 system-ui}
+#startProblem h2{font-size:23px;line-height:1.2;letter-spacing:-.02em;margin:0 0 12px}
+#startProblem p{color:#c3d6e8;margin:0 0 24px}
+#startProblem div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#startProblem :is(button,a){border:1px solid #b3c9e22b;padding:11px 13px;font:560 15px system-ui;color:#f0f7ff;text-decoration:none;background:#21334a;border-radius:9px}
+#startProblem button:first-child{color:#1d1006;background:#ffae64}
+#startProblem :is(button,a):hover{filter:brightness(1.15)}
+
+#siteProgress{
+ display:block;width:min(100%,490px);appearance:none;
+ height:5px;background:#baecff2e;border:0;overflow:hidden;border-radius:8px;accent-color:#ffad64
+}
+#siteProgress::-webkit-progress-bar{background:#baecff2e}
+#siteProgress::-webkit-progress-value{background:#ffad64}
+#siteProgress::-moz-progress-bar{background:#ffad64}
+@media(min-height:570px){
+ #siteProgress{margin-top:-8px}
+}

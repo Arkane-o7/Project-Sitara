@@ -1,5 +1,7 @@
 import './flight.css'
 import {titleMenu} from './title-menu'
+import {menuEntry} from './menu-entry'
+import {classic} from './orbital-cover'
 import {describeAim} from './flight-cues'
 import {describeEntry} from './entry-cue'
 import {describeBurn} from './burn-cue'
@@ -117,7 +119,40 @@ function keepRecording(record:string){
 
 async function start(){
   const keyHints=installKeyHints()
-  const [world]=await Promise.all([openWorld(canvas,pilot),pilot.run('read')])
+  const entry=menuEntry()
+  const motionButton=$('#motion')
+  function setMotion(value:boolean){
+    motion=value
+    motionButton.dataset.still=String(!motion)
+    motionButton.textContent=motion?'Pause animation':'Play animation'
+  }
+  setMotion(motion)
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>setMotion(!e.matches))
+  const lab=$<HTMLAnchorElement>('#explore')
+  const labOptions=new URLSearchParams()
+  if(low)labOptions.set('quality','low')
+  if(options.get('backend')==='gl')labOptions.set('backend','gl')
+  lab.search=labOptions.toString()
+  if(options.has('mute'))labOptions.set('mute','1')
+  $<HTMLAnchorElement>('#hangarOpen').search='parts&'+labOptions.toString()
+  $<HTMLAnchorElement>('#historyOpen').search=labOptions.toString()
+  $('#resume').hidden=!stored()
+  const interactive=!classic&&!options.has('practice')&&!options.has('shot')&&options.get('fly')!=='1'
+  const read=pilot.run('read')
+  // Keep this promise observed even if loading the renderer itself fails.
+  void read.catch(()=>{})
+  const scene=await openWorld(canvas,pilot,interactive?read:undefined).catch(e=>{
+    entry.failure('the 3D scene',e)
+  })
+  if(!scene)return
+  const world=scene
+  const closeOpening=interactive&&!pilot.state?entry.browse(world.opening,()=>motion,setMotion,launchGuide):undefined
+  try{await read}catch(e){
+    closeOpening?.()
+    entry.failure('the simulator',e)
+    return
+  }
+  const front=closeOpening?.()
   const audio=sound(options,notice)
   const readingsPanel=launchInstruments(pilot,canvas)
   const checkpoints=new Checkpoints(pilot.state.model,notice)
@@ -133,7 +168,7 @@ async function start(){
   let directed=false,cleanStart=false
   const driver=pilot.native?'Native core · Development':'WebAssembly'
   let composing=false
-  let onTitle=true,display=true,elapsed=0,fraction=0,manualTicks=0,busy=false,beginning=false
+  let onTitle=true,display=true,elapsed=front?.age??0,fraction=0,manualTicks=0,busy=false,beginning=false
   let previous=performance.now(),waveClock:number|undefined
   let study:Study|undefined,inspecting=false
   let command:Command|undefined
@@ -756,7 +791,14 @@ async function start(){
       launchGuide(fly)
       text('#loadingMessage','Preparing Sriharikota…')
       $('#loading').hidden=false
-      await world.enter()
+      if(onTitle){
+        try{
+          if(!await entry.scenery(world.enter(),world.progress))return
+        }catch(e){
+          entry.failure('the launch site',e,true)
+          return
+        }
+      }else await world.enter()
       openingMark('ready')
       if(record){
         const pack=version(record)
@@ -1304,15 +1346,7 @@ async function start(){
   $('#checkpoints').onclick=()=>queue(library)
   $('#menu').onclick=()=>{confirmFault=false;menu()}
   $('#about').onclick=about
-  const motionButton=$('#motion')
-  function setMotion(value:boolean){
-    motion=value
-    motionButton.dataset.still=String(!motion)
-    motionButton.textContent=motion?'Pause animation':'Play animation'
-  }
-  setMotion(motion)
   motionButton.onclick=()=>setMotion(!motion)
-  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>setMotion(!e.matches))
   $('#log').onclick=log
   $('#close').onclick=close
   drawer.addEventListener('close',()=>{
@@ -1733,19 +1767,12 @@ async function start(){
     if(!event.persisted){audio.close();pilot.close()}
   })
   text('#build',driver+' · '+world.backend)
-  const lab=$<HTMLAnchorElement>('#explore')
-  const labOptions=new URLSearchParams()
-  if(low)labOptions.set('quality','low')
-  if(options.get('backend')==='gl')labOptions.set('backend','gl')
-  lab.search=labOptions.toString()
-  if(options.has('mute'))labOptions.set('mute','1')
-  $<HTMLAnchorElement>('#hangarOpen').search='parts&'+labOptions.toString()
-  $<HTMLAnchorElement>('#historyOpen').search=labOptions.toString()
   $('#loading').hidden=true;home.hidden=false
   draw()
   const shots=new Map([['orbit',1],['entry',2],['night',3],['tow',4],['descent',5],['splashdown',6],['recovery',7]])
   const requested=shots.get(options.get('shot')??'')
-  if(options.get('practice')==='orbit')await starts.show(false)
+  if(front?.pending)front.pending.click()
+  else if(options.get('practice')==='orbit')await starts.show(false)
   else if(options.get('practice')==='upper')await starts.show(false,false,undefined,'upper')
   else if(options.get('practice')==='burn')await starts.show(false,false,undefined,'burn')
   else if(options.get('practice')==='entry')await starts.show(false,false,undefined,'entry')

@@ -10,7 +10,13 @@ try{
   await mkdir(dir)
   const page=await browser.newPage({viewport:{width:1366,height:768}})
   page.on('pageerror',e=>errors.push(e.message))
-  page.on('requestfailed',r=>{if(r.failure().errorText!=='net::ERR_ABORTED')errors.push(new URL(r.url()).pathname)})
+  page.on('requestfailed',r=>{
+    const code=r.failure().errorText
+    if(code==='net::ERR_ABORTED')return
+    const failure=new URL(r.url()).pathname+' '+code
+    errors.push(failure)
+    console.error('Request failed',failure)
+  })
   const shot=label=>page.screenshot({path:dir+'/'+label+'.jpg',quality:90})
   const started=performance.now()
   const response=await page.goto(base+route)
@@ -47,7 +53,11 @@ try{
   await photo.saveAs(dir+'/frame.jpg')
   await page.locator('#retry').click()
   await page.locator('#lift').waitFor()
-  await page.getByRole('link',{name:'Version log'}).click()
+  const log=page.getByRole('link',{name:'Version log'})
+  assert.equal(await log.getAttribute('href'),'/versions.html')
+  const [opened]=await Promise.all([page.waitForEvent('framenavigated',f=>f===page.mainFrame()),log.click()])
+  if(opened.url()!==base+'/versions.html')await shot('navigation-error')
+  assert.equal(opened.url(),base+'/versions.html')
   await page.locator('h1').waitFor()
   assert.equal(await page.locator('h1').textContent(),'Version log')
   for(const [w,h] of [[1366,768],[320,568]]){

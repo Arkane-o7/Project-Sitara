@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The main menu accepts input before the simulator downloads. Escape backs out of a pending launch. A progress bar counts real flight resources, and interrupted transfers offer a retry.
+
 - The desktop flight map now follows short arcs, separates the recorded trail from an estimated coast and fits a full orbit with live high and low markers. The control hints reflect the current input mode.
 
 - The opening scenes and hangar respond while flight scenery downloads. See the Earth and satellite reflected in the crew visors, the new gloves and the illuminated subcontinent in Night shift. A pending First Signal launch can be cancelled without advancing time.

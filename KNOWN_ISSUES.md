@@ -1,7 +1,7 @@
 # Known issues and untested targets
 - The desktop [coast map](documentation/path-map.md) uses the instantaneous vacuum trajectory. Its surface marker cannot predict terrain contact or a landing site. Keep the actual crash calculation separate. Close labels may be suppressed to keep the vehicle visible.
 
-- The [desktop title and controls](documentation/desktop-play.md) passed on WebGL 2 and WebGPU. Public f5d3057 checks passed signed out. The main menu took 25.265 s on a cold visit. The challenge was interactive at 5.569 s and in flight at 27.719 s. Avoid competing with the simulation download and repeat the [public checks](documentation/challenge-package.md#early-interaction-preview). The estimated helmet reflections omit mutual crew reflections. Integrated graphics remain untested.
+- The [desktop title and controls](documentation/desktop-play.md) passed on WebGL 2 and WebGPU. Signed-out welcome09 reached the menu in 2.269 s here, down from 25.265 s. A cold player still waited 5.886 s for the parts tray, then 14.817 s from Fly to the pad. [Measure each interval](documentation/challenge-package.md#menu-before-the-simulator) before further download changes. The estimated helmet reflections omit mutual crew reflections. Integrated graphics remain untested.
 
 - [First Signal](documentation/first-signal.md) uses existing vehicles in a new round. Saved twin spacecraft variants need additional success and failure tests. No physical mobile device check yet. The first public round can be played without sign-in. Keep the fictional rehearsal and satellite flight separate. The [edited film](documentation/first-signal.md#recorded-game-film) uses time compression. Streaming quality after provider transcoding has not been measured.
 

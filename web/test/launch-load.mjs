@@ -35,9 +35,11 @@ try{
     },saved)
     let resume
     const wait=new Promise(resolve=>{resume=resolve})
-    let requested=false
+    let requested=false,arrived
+    const recovery=new Promise(resolve=>{arrived=resolve})
     await page.route(/\/recovery(-low)?\.glb(\?.*)?$/,async route=>{
       requested=true
+      arrived()
       await wait
       await route.continue()
     })
@@ -62,6 +64,13 @@ try{
       assert(Math.min(...result.separation)>16)
       assert.equal(result.control,'hidden')
       assert.deepEqual(result.keys,touch?['↑','↓','←','→','↶','↷']:tag==='gl'?['A','S','W','D','Q','E']:['W','S','A','D','Q','E'])
+      // The pilot now has priority over scenery. A screenshot can complete
+      // before the recovery request starts. Keep the response on hold and
+      // require the guide to stay exposed right up to release.
+      await Promise.race([recovery,page.waitForTimeout(4000)])
+      assert(requested)
+      assert.ok(await guide.isVisible())
+      assert.equal(await page.locator('#cancelStart').isVisible(),true)
       await page.screenshot({path:out+'/'+tag+'-guide.png'})
       assert(requested)
       resume()

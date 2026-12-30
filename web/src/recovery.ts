@@ -10,10 +10,16 @@ import type {BodyPose} from './pilot'
 const helmetView=['REC.Suit','REC.Head']
 const upperBody=[...helmetView,'REC.ForeL','REC.ForeR','REC.UpperL','REC.UpperR']
 
+// Start the transfer with the other site resources. Wait for the cabin
+// reflection before binding crew materials to the downloaded model.
+export function recoveryModel(low:boolean){
+  return new GLTFLoader().loadAsync(low?'/recovery-low.glb':'/recovery.glb')
+}
+
 // The shared simulation exports live inertial poses. Never infer boat
 // position from a sighting, a search target, or the capsule ground track.
-export async function recoveryAssets(low:boolean,reflection:T.Texture) {
-  const {scene}=await new GLTFLoader().loadAsync(low?'/recovery-low.glb':'/recovery.glb')
+export async function recoveryAssets(low:boolean,reflection:T.Texture,model=recoveryModel(low)) {
+  const {scene}=await model
   finishAssembly(scene,low)
   const parts=new Map<string,T.Object3D>()
   const lenses=new Map<T.Object3D,ReturnType<typeof visor>>()

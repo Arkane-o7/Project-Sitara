@@ -15,7 +15,7 @@ import {transferRig} from './transport'
 import {fittingRoom} from './fitting'
 import {peninsulaLayers,earthLayers} from './earth'
 import {remoteTest,shot} from './direction'
-import {loadAssembly,local,wingRig,gridRig} from './assembly'
+import {loadAssembly,loadVehicle,local,wingRig,gridRig} from './assembly'
 import {createRenderer,low,options,openingMark} from './platform'
 import {Frame} from './coordinates'
 import {groundMotion} from './ground'
@@ -33,11 +33,11 @@ import {classic,orbitalCover} from './orbital-cover'
 import {SeatPages} from './seat-pages'
 import {installCabin} from './cabin'
 import {exhaust} from './exhaust'
-import {recoveryAssets} from './recovery'
+import {recoveryAssets,recoveryModel} from './recovery'
 import {isCabin} from './cabin-lens'
 import type {Snapshot,Pilot} from './pilot'
 
-export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couches'|'state'|'landing'>) {
+export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couches'|'state'|'landing'>,priority?:Promise<unknown>) {
   const shadeAt=23
   const [{renderer,backend,resize,outputSize},planet]=await Promise.all([
     createRenderer(canvas),classic?undefined:openingEarth()
@@ -49,9 +49,14 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
   const near=new T.Scene(),far=new T.Scene()
   const loader=new T.TextureLoader()
   const aerosol=coastalAir()
+  const groups=['rocket','pad','weather','island','region','terrain','crew','effects'] as const
+  type Resource=typeof groups[number]
+  const complete=new Set<Resource>()
+  const track=<V>(id:Resource,p:Promise<V>)=>p.then(v=>{complete.add(id);return v})
+  const progress=()=>({done:complete.size,total:groups.length})
   async function loadGlobe(){
     const [earth,detail,regional,peninsula]=await Promise.all([
-      earthLayers(),loader.loadAsync('/shar.jpg'),loader.loadAsync('/region.jpg'),peninsulaLayers(low)
+      track('weather',earthLayers()),island,track('region',loader.loadAsync('/region.jpg')),peninsulaLayers(low)
     ])
     // A22: L2A TCI values encode reflectance up to 0.25, without sRGB decoding.
     detail.colorSpace=regional.colorSpace=T.NoColorSpace
@@ -61,9 +66,12 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     return {earth,detail,sky,coverage}
   }
   // The independent Dawn comparison still opens directly on the flight sky.
-  const loaded=classic||document.readyState==='complete'?Promise.resolve():
+  const pageLoaded=classic||document.readyState==='complete'?Promise.resolve():
     new Promise<void>(resolve=>window.addEventListener('load',()=>resolve(),{once:true}))
+  // Avoid running all the large coastal downloads against the simulator.
+  const loaded=classic?pageLoaded:Promise.all([pageLoaded,priority])
   let globe:Awaited<ReturnType<typeof loadGlobe>>|undefined
+  const island=track('island',loaded.then(()=>loader.loadAsync('/shar.jpg')))
   const climate=loaded.then(loadGlobe).then(value=>globe=value)
   if(classic)await climate
   let indirect=options.get('indirect')!=='0'
@@ -147,7 +155,10 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     }
   }
   openingMark('assets')
-  const ready=Promise.all([loaded.then(()=>loadAssembly(low)),climate.then(({detail})=>buildSite(low,detail))]).then(async([m,site])=>{
+  const recovery=track('crew',loaded.then(()=>recoveryModel(low)))
+  const hardware=track('pad',loaded.then(()=>loadAssembly(low,track('rocket',loadVehicle(low)))))
+  const terrain=track('terrain',island.then(detail=>buildSite(low,detail)))
+  const ready=Promise.all([hardware,terrain,climate,recovery]).then(async([m,site])=>{
     const {earth}=globe!
     openingMark('vehicle')
     const apron=weatherPad(m.pad,m.objects.get('MOUNT')!,site.grain,site.hallSun)
@@ -159,7 +170,9 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     // Preserve an untouched, shallow-buffer copy before adding dynamic instruments.
     const blueprint={ship:m.ship.clone(true),parts:m.parts}
     const cabin=installCabin(m,low,pages)
-    const [effects,rescue]=await Promise.all([exhaust(m,low,earth.air),recoveryAssets(low,cabin.reflection)])
+    const [effects,rescue]=await Promise.all([
+      track('effects',exhaust(m,low,earth.air)),recoveryAssets(low,cabin.reflection,recovery)
+    ])
     openingMark('crew')
     near.add(rescue.scene,effects.bay.group)
     near.add(m.ship,landscape,site.deck,...effects.bank,effects.wake,effects.plume,effects.fabric.group,effects.water.mesh,effects.water.impact)
@@ -214,6 +227,15 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
   function set(mode:CameraName){cameras.mode=mode;cameras.reset()}
   const manualFrames=options.has('manual')
   let art:ReturnType<typeof orbitalCover>|undefined
+  // Pure menu animation. It has no mission state or mission clock.
+  function opening(elapsed:number){
+    if(!planet)return
+    const title=document.querySelector<HTMLElement>('#home section')
+    if(!title)return
+    renderer.clear()
+    art??=orbitalCover(planet)
+    art.draw(renderer,elapsed,menuCard,title)
+  }
   function draw(f:Snapshot,home:boolean,elapsed:number,inspect=false,directed=false,compile?:'prepare'|'landing') {
     // Three caches shadows per camera per renderer frame. Inspection,
     // seeks and film shutter samples can share one display interval.
@@ -223,12 +245,8 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     reflected=null
     if(home&&planet){
       cameras.home(elapsed,frame)
-      if(!compile)renderer.clear()
-      const title=document.querySelector<HTMLElement>('#home section')
-      if(title&&!inspect){
-        art??=orbitalCover(planet)
-        art.draw(renderer,elapsed,menuCard,title)
-      }
+      if(!inspect)opening(elapsed)
+      else if(!compile)renderer.clear()
       return
     }
     if(!globe)return
@@ -697,7 +715,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     const part=model.m.parts.get(id)!
     return model.m.objects.get(id)!.localToWorld(local(part.sockets[key]).sub(local(part.pivot_enu))).toArray()
   }
-  return {renderer,backend,art:()=>art?.report(),parallelShaders,resize,outputSize,enter,prepareTitle,prepareGround,prepareCabin,prepareIngress,draw,set,sound,microphone,cameras,position,connector,get dayImage(){return globe!.earth.day.image as HTMLImageElement},
+  return {renderer,backend,opening,progress,art:()=>art?.report(),parallelShaders,resize,outputSize,enter,prepareTitle,prepareGround,prepareCabin,prepareIngress,draw,set,sound,microphone,cameras,position,connector,get dayImage(){return globe!.earth.day.image as HTMLImageElement},
     transport:()=>model?.transport.report(),headlights:()=>model?.transport.lamps(),
     fitting:()=>model?.fitting.report(camera),rescue:()=>model?.rescue.report(),lightAtSea:()=>model?.rescue.search.report(),hall:()=>model?.effects.bay.report(),
     wet:(n:number|null)=>model?.apron.set(n),
