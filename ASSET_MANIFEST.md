@@ -1,5 +1,7 @@
 # Asset manifest · Production register
 
+**SHOP.02** · The [open parts collection](research/airframe.md#additional-rocket-families) uses procedural profiles, plate layouts, sleeves, transition shells, end rings and original catalogue icons in web/src/workshop/hardware.ts and shelf.ts. The C++ registry sets dimensions. The fictional designs carry no marks from existing providers. Four diameter classes share materials at both detail levels. Verify actual tank side radii, assembled bases, transitions, nozzle counts, side offsets and height with web/test/hangar-families.mjs. Not qualified as replicas of reference vehicles. Internal plumbing and manufacturing detail remain estimates.
+
 **SHOP.01** · The [open construction hall](documentation/construction.md) is original geometry and procedural paint in web/src/workshop/studio.ts, steelwork.ts, hall-equipment.ts and hall-surfaces.ts. The indoor bays and outdoor apron are fictional. The visual study uses R03–R13 and X65–X67 for scale and equipment cues only. The guided assembly remains separate.
 
 

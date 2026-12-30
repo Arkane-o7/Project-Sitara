@@ -1,6 +1,8 @@
 # SITARA
 ### Design, build and pilot your own rocket
 
+[Build a rocket](http://127.0.0.1:4530/hangar.html?parts) · [Low graphics](http://127.0.0.1:4530/hangar.html?parts&backend=gl&quality=low) · [Title](http://127.0.0.1:4530/flight.html) · [Workshop guide](documentation/construction.md). From main run `python3 -m http.server 4530 --bind 127.0.0.1 --directory .local/airframe/artifacts/verify/size13-site`. Try **1.2 → Sounding nose → K0.8 → Quill**. Choose **Fly by hand** then press **Space**. Or open **My rockets → Swift** and try a nine-engine cluster. **W/S** pitch, **A/D** yaw, **Q/E** roll, **P** pause, **M** map.
+
 [Build a rocket](http://127.0.0.1:4529/hangar.html?parts) · [Low graphics](http://127.0.0.1:4529/hangar.html?parts&backend=gl&quality=low) · [Title](http://127.0.0.1:4529/flight.html) · [Workshop guide](documentation/construction.md). From main run `python3 -m http.server 4529 --bind 127.0.0.1 --directory .local/airframe/artifacts/verify/grab10-site`. Drag a **Survey probe** into the hall, fit an **L22 tank** and a **Pravah 85**, then choose **Fly by hand** and press **Space**. Try **F** to frame a part, Alt-drag to copy or Shift-drag to move a stage.
 
 

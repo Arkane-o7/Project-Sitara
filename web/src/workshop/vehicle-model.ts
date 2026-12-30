@@ -122,7 +122,7 @@ export function vehicleModel(assets:Assembly,blueprint:Design,s:State,low:boolea
   const end=hardware?(hardware.catalogue.payloads[cargo]?.length??0):s.length-top.position.y
   if(hardware&&cargo>=0){
     top.userData.slot='payload'
-    ports.push({id:'payload',base:top.position.y,top:top.position.y+end,r:2})
+    ports.push({id:'payload',base:top.position.y,top:top.position.y+end,r:hardware.catalogue.payloads[cargo].diameter*.5})
   }
   if(cargo<0)top.visible=false
   else if(cargo===1||cargo===2){
@@ -137,6 +137,38 @@ export function vehicleModel(assets:Assembly,blueprint:Design,s:State,low:boolea
     seam(collar,.12,2.034)
     if(cargo===2)body(top,'SM',.6)
     body(top,'CM',end-2.9)
+  }else if(cargo>=7&&hardware){
+    const r=hardware.catalogue.payloads[cargo].diameter*.5
+    const nose=cargo===7
+    const start=end*(nose?.22:cargo===10?.52:.44)
+    const topProfile=[[r*.945,0],[r*.99,.031*r],[r,.065*r],[r,start]]
+    const n=low?21:38
+    for(let j=1;j<=n;j++){
+      const f=j/n
+      const x=nose?r*(1-f*f):r*Math.sqrt(1-f*f*(.62+.38*f))
+      topProfile.push([Math.max(.0001,x),start+f*(end-start)])
+    }
+    shell(top,frost,topProfile)
+    cuff(top,steel,0,.074*r,r*1.009)
+    cuff(top,graphite,.081*r,.148*r,r*1.012)
+    cuff(top,orange,.162*r,.21*r,r*1.014)
+    cuff(top,nose?orange:graphite,start-.21*r,start-.065*r,r*1.003)
+    bolts(top,steel,.12*r,r*1.023,.022*r,.025*r,40)
+    bolts(top,graphite,start-.32*r,r*1.004,.18*r,.095*r,5)
+    bolts(top,copper,start-.31*r,r*1.014,.119*r,.045*r,5)
+    if(nose){
+      const coaming=end-(end-start)*.082
+      shell(top,orange,[[r*.16,coaming],[r*.081,end-.038*end],[.0001,end]])
+    }else{
+      // An accessible equipment band and two longitudinal release rails.
+      for(const sign of [-1,1]){
+        const line=new T.CatmullRomCurve3(topProfile.slice(2).map(([x,y])=>new T.Vector3(0,y,x*sign)))
+        mesh(top,new T.TubeGeometry(line,42,.008*r,6,false),graphite)
+      }
+      const h=.57*start
+      cuff(top,steel,h,h+.049*r,r*1.009)
+      bolts(top,graphite,h-.09*r,r*1.008,.18*r,.128*r,6)
+    }
   }else{
     const r=cargo===3?2.265:2.06
     const cone=end-(cargo===3?5.25:4.52)
@@ -202,7 +234,22 @@ export function vehicleModel(assets:Assembly,blueprint:Design,s:State,low:boolea
       }
     }
   }
-  return {collection,units,nozzles,ports,top:top.position.y+end,dispose(){
+  function dimensions(){
+    if(!hardware)return
+    const pair=units.get(-1)
+    return {height:air!.base+air!.length+end,payload:cargo,
+      boosterOffset:pair?Math.hypot(pair.position.x,pair.position.z):0,
+      stages:hardware.draft.stages.map((_,i)=>{
+        const group=units.get(i)!
+        const tanks=group.children.filter(g=>g.userData.slot?.startsWith('tank-')).map(g=>{
+          const side=g.children.find((m):m is T.Mesh<T.CylinderGeometry>=>m instanceof T.Mesh&&m.geometry instanceof T.CylinderGeometry)
+          return {sideDiameter:side&&2*side.geometry.parameters.radiusTop*g.scale.x}
+        })
+        return {base:group.userData.initial?.y??group.position.y,span:group.userData.assemblySpan,
+          transition:group.userData.adapter,diameter:group.userData.diameter,tanks,nozzles:nozzles.filter(t=>t.part===i).length}
+      })}
+  }
+  return {collection,units,nozzles,ports,top:top.position.y+end,dimensions,dispose(){
     for(const tex of textures)tex.dispose()
     for(const mat of materials)mat.dispose()
     for(const g of owned)g.dispose()

@@ -2,6 +2,15 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · [Four sizes and transferable designs](documentation/construction.md#choose-a-size)
+
+- Size13 is the local distribution on 4530. From main run `python3 -m http.server 4530 --bind 127.0.0.1 --directory .local/airframe/artifacts/verify/size13-site`. Try **1.2 → Sounding nose → K0.8 → Quill**. Choose **Fly by hand** then press **Space**. Or open **My rockets → Swift** and try a nine-engine cluster. **W/S** pitch, **A/D** yaw, **Q/E** roll, **P** pause, **M** map.
+- In .local/airframe run `python3 tests/families.py --wasm build/wasm/pilot.mjs`. Size01 first failed on the missing parts. Size02 compared all 38 requests across native and WebAssembly. Swift at 11,656.6 kg gained 72.406 m in four seconds. The mixed 2.4 m → 1.2 m stack at 18,754.81 kg gained 87.049 m. Cargo at 836,445.45 kg gained 61.162 m. Airframe 99, stick 129 and workshop 65 requests passed. X68–X73 are scale references only.
+- From web use `BASE=http://127.0.0.1:4530 ART=../artifacts/verify/another-run ONLY=gl,gpu node --experimental-strip-types test/hangar-families.mjs` with separate folders per test. Size03 reproduced missing size buttons. Size06 covered nine viewports, hangar-grab, touch, stages, parts-drag, airframe, airframe-stack and pilot-deck. Size07 reproduced missing scaled fitting labels. Size08 confirmed the 34.56 kg increase with four fins on Swift, undo and the mixed adapter count. See artifacts/verify/size06-survey.jpg.
+- For blueprint.mjs, Size09 reproduced missing starter choices, Size10 reproduced the file round trip and a broken Save label on the smallest screen. Size11 caught the measured layout failure. Size12 corrected the layout and passed tsc. Compare artifacts/verify/size10-blueprint/small-starters.png and size12-blueprint/small-starters.png. Size14 in the actual distribution passed five designs, export, bad-file rejection, re-import, reload and hand launch on nine browser layouts including WebGPU High and WebGL 2 Low. No physical touchscreen or real launcher accuracy claim.
+- Size14 also passed hangar-families in all nine configurations, hangar-grab and hangar-stages on four, parts-drag, stick and a full workshop flight and reload on both renderers. Size15 kit passed with 509 sources, 41 decisions and M0–M8. Storage counted 122.299 GB with 50.86 GB free. The release candidate and structural animation remain open.
+- Grab11 finished on the previous 4529 build. Stick passed on four layouts and pilot-deck on nine. Workshop restored orbital saves at T+696.4 s and height 232,013.76 m on four.
+
 ## 2026-12-30 UTC · [Pick up parts and move stages](documentation/construction.md#edit-in-3d)
 
 - Grab10 on 4529 is an isolated local preview. From main run `python3 -m http.server 4529 --bind 127.0.0.1 --directory .local/airframe/artifacts/verify/grab10-site`. Choose Build rocket on /flight.html or go to /hangar.html?parts. Vite reported its existing large chunk advisory. Development remains on 4526. Each origin has separate saves.

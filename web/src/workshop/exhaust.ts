@@ -56,7 +56,8 @@ export function cards(atlas:T.Texture,limit:number,hot:boolean){
 }
 
 export function engineLight(atlas:T.Texture,low:boolean){
-  const plumes=cards(atlas,low?210:420,true)
+  // Nine liquid motors can fire alongside four solids.
+  const plumes=cards(atlas,13*(low?24:46),true)
   const vapour=cards(atlas,low?146:310,false)
   const glow=new T.PointLight(0xff7830,0,65,1.8)
   const p=new T.Vector3(),axis=new T.Vector3(),lateral=new T.Vector3(),exit=new T.Vector3()

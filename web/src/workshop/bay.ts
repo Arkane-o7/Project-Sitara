@@ -1,7 +1,7 @@
 import './bay.css'
 import {action,button,tag,tell,pressed,text,select,input,panel,$} from './elements'
-import {manifest,icon,families,type Item,type Family} from './shelf'
-import {blank,draft,designFor,check,height,modular,safeDraft,
+import {manifest,icon,families,fittedMass,type Item,type Family} from './shelf'
+import {blank,draft,designFor,check,height,modular,safeDraft,verifyCatalogue,interfaceAt,bore,
   type Catalogue,type Draft} from './airframe'
 import {starter,valid as validShip,type Design} from './vehicle'
 import type {editor} from './editor'
@@ -15,6 +15,7 @@ const storage='sitara.parts.1'
 
 export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,redraw:()=>void){
   const root=$('#bay'),work=$('#editor'),tray=$('#trayItems'),tree=$('#treeItems'),tuning=$('#tuning')
+  verifyCatalogue(c)
   const entries=manifest(c)
   const current=()=>!root.hidden&&!work.hidden
   const menu=select('bayGoal')
@@ -25,6 +26,8 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
   let pending=false,valid=false,revision=0,boot=true,haveDraft=false
   let quickShip=modular(quick.design())?starter():structuredClone(quick.design())
   const tabs=new Map<Family,HTMLButtonElement>()
+  let diameter=0
+  const filters=new Map<number,HTMLButtonElement>()
   const get=(type:Family,id:number)=>entries.find(t=>t.type===type&&t.id===id)!
   const picking=()=>Math.min(slot(chosen).index,d.stages.length-1)
   function commitDraft(){
@@ -67,7 +70,7 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
     button('bayUndo').disabled=!history.length
     button('bayRedo').disabled=!future.length
     button('baySave').disabled=!valid||pending
-    const count=d.stages.reduce((n,t)=>n+t.tanks.length+(t.motor?t.engines:0)+(t.joint?1:0)+t.fins,
+    const count=d.stages.reduce((n,t,i)=>n+t.tanks.length+(t.motor?t.engines:0)+(t.joint?1:0)+t.fins+Number(!!interfaceAt(d,i,c).transition),
       d.boosters+(d.payload<0?0:1))
     text('partCount',count+(count===1?' PART':' PARTS'))
   }
@@ -215,10 +218,32 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
     tabs.set(kind,b)
     $('#categories').append(b)
   }
+  for(const n of [0,1.2,2.4,4,5.4]){
+    const b=action(n?String(n):'All',()=>{
+      diameter=n
+      search.value=''
+      renderTray()
+      tray.scrollTop=0
+    })
+    b.id='size-'+Math.round(n*10)
+    b.title=n?n+' metre hardware and shared fittings':'All diameters'
+    b.setAttribute('aria-label',b.title)
+    filters.set(n,b)
+    $('#baySizes').append(b)
+  }
   function renderTray(){
+    for(const [n,b] of filters)pressed(b,n===diameter)
     const query=search.value.trim().toLowerCase()
     for(const [id,b] of tabs)pressed(b,!query&&id===category)
-    const parts=entries.filter(item=>query?(item.name+' '+item.meta+' '+families[item.type]).toLowerCase().includes(query):item.type===category)
+    const index=picking()
+    const stage=bore(d.stages[index],c)
+    const mating=chosen.startsWith('joint-')?bore(d.stages[index+1],c):stage
+    const parts=entries.map(item=>{
+      if(item.type!=='fin'&&item.type!=='joint')return item
+      const fit=item.type==='joint'?mating:stage
+      const label=fit?fittedMass(c,item,fit)+' at '+fit+' m':'Auto size'
+      return {...item,meta:label+' · '+item.meta}
+    }).filter(item=>!diameter||!item.diameter||diameter===item.diameter).filter(item=>query?(item.name+' '+item.meta+' '+families[item.type]).toLowerCase().includes(query):item.type===category)
     const before=tray.scrollTop
     tray.replaceChildren()
     const info=(item:Item)=>text('partSummary',item.info)
@@ -236,7 +261,7 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
       b.append(icon(item.type,item.id),desc,plus)
       tray.append(b)
     }
-    if(!parts.length)tray.append(tag('p','No matching parts. Try a name or fuel type.'))
+    if(!parts.length)tray.append(tag('p',diameter?'No match at this size. Try All.':'No matching parts. Try a name or fuel type.'))
     text('partSummary',parts[0]?.info??'')
     tray.scrollTop=before
   }
@@ -265,7 +290,7 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
     for(let i=d.stages.length-1;i>=0;i--){
       const t=d.stages[i]
       const key='mount-'+i
-      const group=action('Stage '+(i+1),()=>{chosen=key;renderTree();writeCaption();frame()},'bayStage')
+      const group=action('Stage '+(i+1),()=>{chosen=key;renderTray();renderTree();writeCaption();frame()},'bayStage')
       group.id='unit-'+key
       group.dataset.slot=key
       group.title='Drag to move this stage · Alt to copy'
@@ -273,12 +298,20 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
       group.append(tag('small',i===0?'Liftoff':'After stage '+i))
       pressed(group,picking()===i)
       tree.append(group)
-      if(t.joint)unit('joint-'+i,get('joint',t.joint))
+      const adapter=interfaceAt(d,i,c)
+      if(t.joint){
+        const ring=get('joint',t.joint)
+        unit('joint-'+i,ring,bore(d.stages[i+1],c)?fittedMass(c,ring,adapter.top):'Auto')
+      }
+      if(adapter.transition)tree.append(tag('div',adapter.diameter+' → '+adapter.top+' m adapter','boreChange'))
       for(let k=t.tanks.length-1;k>=0;k--)unit('tank-'+i+'-'+k,get('tank',t.tanks[k].id),t.tanks[k].fill+'%')
       if(!t.tanks.length)gap('tank-'+i+'-0','tank','Fit a tank')
       if(t.motor)unit('engine-'+i,get('engine',t.motor),'×'+t.engines)
       else gap('engine-'+i,'engine','Fit an engine')
-      if(t.fins)unit('fin-'+i,get('fin',t.fins))
+      if(t.fins){
+        const fins=get('fin',t.fins)
+        unit('fin-'+i,fins,bore(t,c)?fittedMass(c,fins,adapter.diameter):'Auto')
+      }
       if(i===0&&d.strap)unit('booster',get('booster',d.strap),'×'+d.boosters)
     }
     tree.scrollTop=scroll
@@ -342,8 +375,8 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
       controls.append(up,down,action('Duplicate',()=>add(item,true)))
       tuning.append(controls)
     }else if(item&&kind==='engine'){
-      rowOf('Engines',[1,2,3,4],row.engines,n=>{row.engines=n})
       const rate=c.engines[id-1]
+      rowOf('Engines',Array.from({length:rate.limit},(_,i)=>i+1),row.engines,n=>{row.engines=n})
       tuning.append(tag('p',Math.round(rate.sea*row.engines/1000)+' kN at sea level · '+Math.round(rate.flow*row.engines)+' kg/s'))
     }else if(item&&kind==='booster'){
       rowOf('Boosters',[2,4],d.boosters,n=>{d.boosters=n})
@@ -384,8 +417,9 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
   async function use(ship:Design){
     ++revision
     pending=false
-    history=[]
+    history=current()&&modular(ship)?[structuredClone(d)]:[]
     future=[]
+    diameter=0
     search.value=''
     if(!modular(ship)){
       const leaveBay=!root.hidden
@@ -396,6 +430,7 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
       return
     }
     d=draft(ship)
+    category='tank'
     chosen='engine-0'
     setBay(true)
     await refresh()
@@ -432,6 +467,7 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
   button('simpleSetup').onclick=()=>{void use(quickShip)}
   button('bayExample').onclick=()=>{
     change(()=>{
+      diameter=0
       d=draft(starter())
       chosen='engine-0'
       category='tank'
@@ -441,6 +477,7 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
   }
   button('bayNew').onclick=()=>{
     change(()=>{
+      diameter=0
       d=blank(unique(i=>'Rocket '+String(i).padStart(2,'0')),d.start)
       chosen='payload'
       category='payload'

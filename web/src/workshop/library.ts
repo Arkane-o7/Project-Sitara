@@ -2,21 +2,37 @@ import {action,clock,contents,distance,row,tag,tell} from './elements'
 import type {Archive,Mission} from './programme'
 import {missions} from './programme'
 import {designs,type Design} from './vehicle'
+import {examples,blueprintFiles} from './blueprint'
+import type {Catalogue} from './airframe'
 
-export function library(archive:Archive,d:Design|null,open:(d:Design)=>void,resume:(r:Mission)=>void){
+export function library(archive:Archive,d:Design|null,open:(d:Design)=>void,resume:(r:Mission)=>void,catalogue:Catalogue){
   const p=archive.data
   contents.replaceChildren()
-  contents.append(tag('p','Designs and flight records stay in this browser on this device.'))
+  contents.append(tag('p','Save here or export a rocket to fly in another build. Flight history stays in this browser.'))
   const store=action(d?'Save “'+d.name+'”':'Finish assembly to save',()=>{
     if(!d)return
     archive.store(d)
-    library(archive,d,open,resume)
+    library(archive,d,open,resume,catalogue)
     tell(archive.problem||'Rocket saved.')
   },'bright')
   store.disabled=!d
   const history=tag('a','Fly historical tests ↗')
   history.href='/history.html'+location.search
-  contents.append(row(store,history))
+  const saveRow=row(store,history)
+  saveRow.id='rocketActions'
+  contents.append(saveRow)
+  function takeCopy(design:Design){
+    const used=new Set(p.craft.map(t=>t.name))
+    if(d)used.add(d.name)
+    let name=design.name,n=2
+    while(used.has(name)){
+      const suffix=' '+n++
+      name=design.name.slice(0,32-suffix.length)+suffix
+    }
+    p.goal=3
+    open({...design,name})
+  }
+  blueprintFiles(d,catalogue,takeCopy)
   const records=tag('h3','Flight history')
   records.id='flightRecords'
   records.tabIndex=-1
@@ -37,7 +53,14 @@ export function library(archive:Archive,d:Design|null,open:(d:Design)=>void,resu
       contents.append(row(restore))
     }
   }
-  contents.append(tag('h3','Starting points'))
+  contents.append(tag('h3','Editable rockets'))
+  for(const {key,caption,ship} of examples(catalogue)){
+    const use=action(ship.name,()=>takeCopy(ship))
+    use.id='example-'+key
+    use.append(tag('small',caption))
+    contents.append(row(use))
+  }
+  contents.append(tag('h3','Mission starters'))
   const descriptions=['Survey · orbit','One stage · suborbital','Capsule · orbit','Heavy lift · lab','Twin satellites · dock','Evening · Moon','Spacewalk · repair a lab','Survey probe · Mars','Moon lander · touchdown','Capsule · return to Earth','Docking · two launches','Core start · T+111 s']
   for(const [index,design] of designs.entries()){
     const use=action(design.name,()=>{

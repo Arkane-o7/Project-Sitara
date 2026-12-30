@@ -19,8 +19,9 @@ def programme(send):
     def close(x,y):
         assert math.isclose(x,y,abs_tol=1.e-7,rel_tol=1.e-10),(x,y)
     catalog=ask('parts')['catalogue']
-    assert [k['capacity'] for k in catalog['tanks']]==[110000,55000,22000,32000,16000,8000]
-    assert len(catalog['engines'])==5 and len(catalog['boosters'])==3
+    assert [k['capacity'] for k in catalog['tanks']]==[110000,55000,22000,32000,16000,8000,
+        800,2000,8000,4000,14000,36000,32000,80000,158000,102000,300000]
+    assert len(catalog['engines'])==12 and len(catalog['boosters'])==3
     ref=s(SCOUT)
     one=s(HOP)
     assert one['twr']>1 and one['solids']==0

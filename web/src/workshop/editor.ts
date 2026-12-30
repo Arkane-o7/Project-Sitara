@@ -199,7 +199,7 @@ export function editor(archive:Archive,hooks:Hooks){
         'Deploy two 220 kg satellites and dock them in orbit. Includes a carrier and split fairing.',
         'A 1,320 kg robotic lander with four throttleable engines. Release from low lunar orbit.',
         'One 220 kg satellite. Launch another, meet at 225 or 500 m, then release both.'][d.payload]))
-      options('payload','Payload',payloads,d.payload,n=>d.payload=n)
+      options('payload','Payload',payloads.slice(0,7),d.payload,n=>d.payload=n)
     }else if(selected<0){
       text('sectionNo','Lift support')
       text('partTitle','Solid boosters')

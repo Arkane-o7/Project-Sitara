@@ -39,12 +39,16 @@ void quat(std::ostream& o,Quaternion q){o<<'['<<q.w<<','<<q.u.x<<','<<q.u.y<<','
 
 double Design::payloadMass() const {
     // Each launch mass includes the adapter and any payload fairing.
-    constexpr double loads[]={1600,5000,8100,14700,1600,1600,1600};
+    constexpr double loads[]={1600,5000,8100,14700,1600,1600,1600,90,350,1100,12000};
     return loads[payload];
 }
 double Design::payloadLength() const {
-    constexpr double lengths[]={6.8,3.7,6.3,10.8,6.8,6.8,6.8};
+    constexpr double lengths[]={6.8,3.7,6.3,10.8,6.8,6.8,6.8,1.9,2.5,4.7,12.4};
     return lengths[payload];
+}
+double Design::payloadDiameter() const {
+    constexpr double sizes[]={4,4,4,4,4,4,4,1.2,1.2,2.4,5.4};
+    return sizes[payload];
 }
 double Design::base(unsigned index) const {
     double z=0;
@@ -82,9 +86,9 @@ Mass Workshop::mass() const {
             add(220.,Z*(z+3.4),.78,1.3);
             add(800.,Z*(z+2.75),2.08,6.8);
         }
-    }else add(payload(),Z*(z+.5*design.payloadLength()),1.8,design.payloadLength());
+    }else add(payload(),Z*(z+.5*design.payloadLength()),.45*design.payloadDiameter(),design.payloadLength());
     const auto& side=design.booster();
-    for(int i=0;i<solids;++i)add(side.dry+solidFuel,side.station(i),side.radius,side.span);
+    for(int i=0;i<solids;++i)add(side.dry+solidFuel,design.station(i),side.radius,side.span);
     m.centre=m.centre/m.kg;
     m.inertia=m.inertia-(Vec3{1,1,1}*m.centre.dot(m.centre)-product(m.centre,m.centre))*m.kg;
     return m;
@@ -153,7 +157,7 @@ void Workshop::drop() {
     Vec3 reaction{};
     if(solids) {
         for(int n=0;n<solids;++n) {
-            const auto pos=design.booster().station(n);
+            const auto pos=design.station(n);
             const auto ejection=(pos-Z*design.booster().centre).unit()*3.5-Z*1.2;
             const auto kg=design.booster().dry+solidFuel;
             reaction=reaction-ejection*kg;
@@ -167,7 +171,7 @@ void Workshop::drop() {
         const auto impulse=s.joint?s.ring().release:2.2;
         reaction=Z*(impulse*kg);
         debris.push_back({separate(Z*(design.base(active)+centre),-Z*impulse),q,
-                          old.att.rate,kg,12.,centre,int(active),time()});
+                          old.att.rate,kg,12.*s.scale()*s.scale(),centre,int(active),time()});
         fuel[active++]=0;
         thrust=throttle=0;
     }
@@ -342,9 +346,9 @@ void Workshop::advance() {
     auto torque=bound(product((desired-rate)*2.4,m.inertia),authority);
     Vec3 propulsive{};
     if(direct){
-        const auto pair=boosterThrust>0?design.booster().station(0):Vec3{};
+        const auto pair=boosterThrust>0?design.station(0):Vec3{};
         const auto arm=boosterThrust>0?(thrust*leverArm+boosterThrust*std::max(1.,m.centre.z-1.))/(thrust+boosterThrust):leverArm;
-        const auto liquidSpan=stage.engines>1?1.05:0.;
+        const auto liquidSpan=stage.engines>1?1.05*stage.scale():0.;
         const auto span=boosterThrust>0?(thrust*liquidSpan+boosterThrust*std::hypot(pair.x,pair.y))/
             (thrust+boosterThrust):liquidSpan;
         torque=stick.steer(body,m,thrust+boosterThrust,arm,span,fuel[active]-spent,h,propulsive);
@@ -362,10 +366,11 @@ void Workshop::advance() {
         for(unsigned i=active;i<design.stages.size();++i){
             const auto count=design.stages[i].fins;
             if(!count)continue;
-            const auto lever=Z*(design.base(i)+1.34-m.centre.z);
+            const auto scale=design.stages[i].scale();
+            const auto lever=Z*(design.base(i)+1.34*scale-m.centre.z);
             const auto local=flow+rate.cross(lever);
             const auto transverse=Vec3{local.x,local.y,0};
-            const auto area=.5*count*1.7;
+            const auto area=.5*count*1.7*scale*scale;
             const auto lift=bound(transverse*(-1.05*air.rho*local.length()*area),1.1*pressure*area);
             torque=torque+lever.cross(lift);
             finForce=finForce+q.apply(lift);
@@ -379,7 +384,8 @@ void Workshop::advance() {
     const auto yaw=axis.cross(rel.unit()).length();
     const double length=design.height()-design.base(active)-(busLink?4.3:twins.flying()?3.4:0.);
     const double strapArea=design.strap?design.booster().radius*design.booster().radius:2.56;
-    const double areaCd=(.39*pi*(4+solids*strapArea)+.9*length*4*yaw*yaw)+finDrag;
+    const double width=design.diameter(active);
+    const double areaCd=(.39*pi*(.25*width*width+solids*strapArea)+.9*length*width*yaw*yaw)+finDrag;
     const auto impulse=(direct?body.att.q.apply(propulsive):axis*(thrust+boosterThrust))+finForce;
     load=(impulse+drag(air,rel,areaCd)).length()/m.kg/g0;
     peakLoad=std::max(load,peakLoad);
@@ -496,8 +502,12 @@ void Workshop::snapshot(std::ostream& out) const {
         out<<'}';
     }
     out<<']';
-    if(design.stages.front().motor)
-        out<<",\"parts\":true,\"strap\":"<<design.strap<<",\"solidDuration\":"<<design.booster().duration;
+    if(design.stages.front().motor){
+        out<<",\"parts\":true,\"strap\":"<<design.strap<<",\"solidDuration\":"<<design.booster().duration
+           <<",\"diameter\":"<<design.diameter(active)<<",\"boosterOffset\":"<<design.boosterOffset()
+           <<",\"inertia\":";
+        xyz(out,m.inertia);
+    }
     out<<",\"thrust\":"<<thrust<<",\"boosterThrust\":"<<boosterThrust
        <<",\"throttle\":"<<throttle<<",\"lever\":"<<lever<<",\"load\":"<<load
        <<",\"pressure\":"<<pressure<<",\"maxQ\":"<<peakQ<<",\"maxLoad\":"<<peakLoad

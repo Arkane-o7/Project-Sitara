@@ -1,6 +1,8 @@
 # Sitara changelog
 
 ## Unreleased
+- [Four rocket sizes](documentation/construction.md#choose-a-size) bring small probes, satellite launchers, heavy cargo and mixed-diameter vehicles to the sandbox. Assemble 17 tanks, 12 engine models, 11 payloads, fins, rings and boosters. Edit five starter rockets and [move your designs](documentation/construction.md#move-a-design-between-builds) between builds.
+
 - [Build rocket](documentation/construction.md) is first on the title screen. Pick up real 3D components, preview the attachment, drag stages, copy tanks with their fuel, undo a drop and frame selected hardware. Touchscreen users can drag the part icon.
 
 - [Open construction](documentation/construction.md) begins in an empty, three-dimensional high bay. Explore the vehicle from either side and load a starter only when wanted. The return path preserves unfinished parts and flight saves.

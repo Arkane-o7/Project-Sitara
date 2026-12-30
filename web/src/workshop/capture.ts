@@ -7,7 +7,7 @@ function notify(message:string){
   else tell(message)
 }
 
-function save(blob:Blob,filename:string){
+export function save(blob:Blob,filename:string){
   const url=URL.createObjectURL(blob)
   const link=document.createElement('a')
   link.download=filename

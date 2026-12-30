@@ -4,7 +4,7 @@ import type {Quat,V3} from '../pilot'
 
 export type Stage={kit?:Mount,tank:number,engines:number,fill:number}
 export type Design={strap?:number,name:string,payload:number,boosters:number,coreDelay?:number,stages:Stage[],start:number}
-export type Part={motor?:number,joint?:number,fins?:number,centre?:number,tanks?:{id:number,base:number,fuel:number,loaded:number}[],base:number,length:number,capacity:number,flow:number,dry:number,vacuum:number}
+export type Part={motor?:number,joint?:number,fins?:number,centre?:number,diameter?:number,above?:number,adapterLength?:number,adapterMass?:number,jointLength?:number,jointMass?:number,tanks?:{id:number,base:number,fuel:number,loaded:number}[],base:number,length:number,capacity:number,flow:number,dry:number,vacuum:number}
 export type Debris={part:number,mass:number,released:number,centre:number,r:V3,v:V3,q:Quat}
 export type Burn={status:'idle'|'turning'|'firing'|'complete'|'cancelled'|'stopped',
   target:number,ignition:number,finish:number,delivered:number,request:V3}
@@ -77,7 +77,7 @@ export type Stick={
 }
 export type State={
   stick?:Stick,rates?:V3
-  parts?:boolean,strap?:number,solidDuration?:number
+  parts?:boolean,strap?:number,solidDuration?:number,diameter?:number,boosterOffset?:number,inertia?:V3
   ignition?:{delay:number,trigger:number,first:number,prompt?:number}
   meeting?:Meeting
   capsule?:Capsule
@@ -124,7 +124,7 @@ export const canRetarget=(s:State,c?:PlanetRoute)=>!!s.planet&&!!c&&!isBurning(s
   c.intercept-s.tick>=3456000&&s.reserve>=.001
 export const canCapture=(s:State)=>!!s.planet&&s.phase==='flying'&&s.planet.height<=7000000&&s.reserve>=.05&&
   !isBurning(s)&&s.world<=419*86400
-export const payloads=['Survey probe','Return capsule','Orbital vehicle','Science lab','Twin satellites','Moon lander','Docking satellite']
+export const payloads=['Survey probe','Return capsule','Orbital vehicle','Science lab','Twin satellites','Moon lander','Docking satellite','Sounding nose','Micro probe','Relay satellite','Cargo fairing']
 export const tanks=['','L110 liquid','C32 cryogenic']
 export const stage=(tank:number,engines=tank===1?2:1,fill=100)=>({tank,engines,fill})
 export const starter=():Design=>({name:'Aaroh 01',payload:0,boosters:2,stages:[stage(1),stage(2)],start:7200})
@@ -144,7 +144,7 @@ export const designs:Design[]=[
 ]
 const int=(v:number,lo:number,hi:number)=>Number.isInteger(v)&&v>=lo&&v<=hi
 export function valid(d:Design):boolean{
-  return !!d&&typeof d.name==='string'&&d.name.length<=32&&int(d.payload,0,6)&&[0,2,4].includes(d.boosters)&&
+  return !!d&&typeof d.name==='string'&&d.name.length<=32&&int(d.payload,0,modular(d)?10:6)&&[0,2,4].includes(d.boosters)&&
     (d.coreDelay===undefined||d.coreDelay===0||d.boosters>0&&int(d.coreDelay,-1,135))&&
     int(d.start,0,86399)&&Array.isArray(d.stages)&&int(d.stages.length,1,6)&&
     (modular(d)?flyable(d):d.stages.every(s=>s&&s.kit===undefined&&int(s.tank,1,2)&&int(s.engines,1,4)&&int(s.fill,5,100)))

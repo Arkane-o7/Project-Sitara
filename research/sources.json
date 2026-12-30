@@ -4525,5 +4525,59 @@
     "supports": "Relative human scale, blue uprights, large light wall panels and yellow handling cradles.",
     "limit": "Reference only. The game workshop is an original place and the support equipment is illustrative.",
     "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X68",
+    "publisher": "Rocket Lab",
+    "title": "CAPSTONE launch press kit, p. 10",
+    "url": "https://rocketlabcorp.com/assets/Uploads/CAPSTONE-Launch-Press-Kit2.pdf#page=10",
+    "supports": "Electron reference scale of 1.2 m diameter and 18 m length. Nine sea-level engines below a single vacuum engine. Roughly 13 t loaded.",
+    "limit": "Scale comparison only. No reproduction of its flight model, stages or hardware.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X69",
+    "publisher": "Rocket Lab",
+    "title": "Electron launch vehicle",
+    "url": "https://rocketlabcorp.com/launch/electron/",
+    "supports": "Photos of propulsion and upper hardware, small launcher surface finishes and interstage proportions.",
+    "limit": "Reference images only. No textures extracted.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X70",
+    "publisher": "Firefly Aerospace",
+    "title": "Alpha launch vehicle",
+    "url": "https://fireflyspace.com/alpha/",
+    "supports": "Approximately 31.7 m tall, 2.2 m fairing, four lower engines, single upper engine. Flight and sectional views.",
+    "limit": "The 2.4 m game series uses a different body. Published fairing width does not establish tank diameter.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X71",
+    "publisher": "Arianespace",
+    "title": "VA264 launch kit, p. 4",
+    "url": "https://www.arianespace.com/app/uploads/sites/4/2025/08/LAUNCH-KIT-VA264-EN-FINAL_updated-07-08-2025.pdf#page=4",
+    "supports": "Illustrated large launcher propellant sections and transition to 5.4 m short fairing. Two lateral motors in this configuration.",
+    "limit": "No hardware or trajectory match claimed. The fictional H and K modules have independent dimensions and performance.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X72",
+    "publisher": "ESA",
+    "title": "Connecting Ariane 6 central stages",
+    "url": "https://www.esa.int/ESA_Multimedia/Images/2024/12/Connecting_Ariane_6_central_stages",
+    "supports": "Horizontal integration photograph. End flanges, barrel section and space around the dark nozzle.",
+    "limit": "Visual reference only. No inferred joint ratings or unclipped internal details.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X73",
+    "publisher": "ESA",
+    "title": "Unloading core stage for Ariane 6 flight VA263",
+    "url": "https://www.esa.int/ESA_Multimedia/Images/2024/12/Unloading_core_stage_for_Ariane_6_flight_VA263",
+    "supports": "Low oblique comparison of large stage silhouette, end handling and barrel skin.",
+    "limit": "Different flight from X71. Qualitative cross-check, no reuse of the photo.",
+    "reviewed": "2026-12-30"
   }
 ]

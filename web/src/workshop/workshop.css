@@ -280,6 +280,12 @@ dialog .stackTitle{margin-bottom:8px}
 #contents .level{display:flex;align-items:center;gap:10px;justify-content:space-between;min-height:42px;font-size:14px}
 #contents .level input[type=range]{max-width:45%}
 #contents .row button{overflow-wrap:anywhere}
+#contents #blueprintError{color:#ffc495;margin-top:10px}
+@media(max-width:460px){
+  #contents #rocketActions{flex-direction:column;align-items:stretch;gap:2px}
+  #contents #rocketActions>*{justify-content:center;text-align:center}
+  #contents .row:has(#saveBlueprint) button{flex:1;font-size:13px;padding-inline:6px;justify-content:center}
+}
 
 #planOrbit,#stopBurn{font-size:14px}
 body:has(.charting[open]) #interface{visibility:hidden}

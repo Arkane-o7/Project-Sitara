@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu'
 import {batch,texture} from './parts'
-import {stageSpan,tankNames,boosterNames,type Draft,type Catalogue} from './airframe'
+import {interfaceAt,offset,tankNames,boosterNames,type Draft,type Catalogue} from './airframe'
 import type {Nozzle} from './vehicle-model'
 import type {V3} from '../pilot'
 
@@ -8,6 +8,7 @@ const tau=Math.PI*2
 const paint=new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.22})
 const alloy=new T.MeshStandardMaterial({vertexColors:true,roughness:.38,metalness:.61})
 const coat=new T.MeshStandardMaterial({vertexColors:true,roughness:.91,metalness:.03,side:T.DoubleSide})
+const blueGrey=0x589cc1
 const white=0xe8e7e0,heat=0x35353a,steel=0xa8adb0,ink=0x253243,orange=0xf08236,bronze=0xbd8559,teal=0x157e78
 const polar=(angle:number,r:number,h:number):V3=>[Math.sin(angle)*r,h,Math.cos(angle)*r]
 const Y=new T.Vector3(0,1,0)
@@ -20,11 +21,14 @@ export function fitParts(hw:Hardware,low:boolean,mount:(i:number)=>T.Group,body:
   const sides=low?36:72
   function skin(title:string,length:number,r:number,cryo:boolean){
     if(skins.has(title))return skins.get(title)!
+    const dark=/^K(0|2$|8$|4$|14$|36$)/.test(title)
+    const ochre=/^K(102|300)/.test(title)
+    const workshop=dark||ochre||title.startsWith('H')
     const width=low?512:1024
     const height=Math.min(2048,Math.max(256,Math.round(width*length/(tau*r))))
     const map=texture(width,height,g=>{
       g.scale(width/1024,height/1024)
-      g.fillStyle=cryo?'#e4e5e1':'#f1efe9'
+      g.fillStyle=dark?'#303842':ochre?'#b66c36':cryo?'#e4e5e1':'#f1efe9'
       g.fillRect(0,0,1024,1024)
       for(let i=0;i<16;i++){
         g.fillStyle='rgba(87,66,53,'+((i*17%13)*.0025+.01)+')'
@@ -36,12 +40,33 @@ export function fitParts(hw:Hardware,low:boolean,mount:(i:number)=>T.Group,body:
           g.fillRect(64*i+1,12+28*k,1.15,1.1)
         }
       }
+      if(dark||ochre){
+        for(let i=0;i<1024;i+=5){
+          g.fillStyle=(i%3)?'#ffffff09':'#11131829'
+          g.fillRect(0,i,1024,2)
+        }
+        for(const x of [45,561]){
+          g.fillStyle=dark?'#aab6bb':'#efcf9c'
+          g.fillRect(x,0,4,1024)
+        }
+      }
       const ratio=tau*r/length
       for(let i=0;i<2;i++){
         g.save()
         g.translate(426+512*i,465)
         g.scale(1,ratio)
         g.textAlign='center'
+        if(workshop){
+          g.fillStyle=dark||ochre?'#f7f1df':'#25323f'
+          g.font='bold 27px sans-serif'
+          g.fillText('S I T A R A',0,0,160)
+          g.font='bold 17px monospace'
+          g.fillText(title,0,27)
+          g.fillStyle=dark?'#69bebb':ochre?'#273545':'#e3803a'
+          g.fillRect(-52,-48,104,7)
+          g.restore()
+          continue
+        }
         g.fillStyle='#203449'
         g.font='bold 30px sans-serif'
         g.fillText(i?'SITARA':'भारत',0,0,160)
@@ -75,12 +100,13 @@ export function fitParts(hw:Hardware,low:boolean,mount:(i:number)=>T.Group,body:
     skins.set(title,mat)
     return mat
   }
-  function fixture(parent:T.Group,id:string,y:number,length:number,r:number,base:number){
+  function fixture(parent:T.Group,id:string,y:number,length:number,r:number,base:number,k=1){
     const g=new T.Group()
     g.userData.slot=id
     g.position.y=y
     parent.add(g)
-    ports.push({id,base:base+y,top:base+y+length,r})
+    g.scale.setScalar(k)
+    ports.push({id,base:base+y,top:base+y+length*k,r:r*k})
     const b=batch(g,low)
     function lathe(mat:T.Material,color:number,path:number[][],x=0,z=0){
       b.put(new T.LatheGeometry(path.map(([r,h])=>new T.Vector2(r,h)),sides),mat,color,[x,0,z])
@@ -115,10 +141,11 @@ export function fitParts(hw:Hardware,low:boolean,mount:(i:number)=>T.Group,body:
     base=z
     unit.position.y=z
     const e=c.engines[t.motor-1]
+    const join=interfaceAt(d,i,c),scale=join.diameter*.25
     let y=0
     if(e){
-      const l=e.length,cryo=e.mix===2
-      const {b,band,studs,lathe,finish}=fixture(unit,'engine-'+i,0,l,2,base)
+      const l=e.length/scale,cryo=e.mix===2
+      const {b,band,studs,lathe,finish}=fixture(unit,'engine-'+i,0,l,2,base,scale)
       // A conical thrust frame wraps around the pumps. The exhaust
       // centroid at y=0 is also the plume attachment in the flight model.
       lathe(alloy,heat,[[.02,l-.25],[1.82,l-.25],[2,l-.21],[2,l],[.02,l]])
@@ -132,12 +159,15 @@ export function fitParts(hw:Hardware,low:boolean,mount:(i:number)=>T.Group,body:
         if(!low)b.tube(alloy,ink,polar(a,1.91,l-.23),polar(a-.19,1.53,l-.66),.026)
       }
       lathe(alloy,heat,[[1.48,l-.7],[1.57,l-.7],[1.57,l-.62],[1.48,l-.62],[1.48,l-.7]])
-      const orbit=t.engines===1?0:t.engines===2?.89:1.035
-      const radius=Math.min(t.engines>=4?.69:t.engines===3?.83:t.engines===2?.86:1.18,
-        [0,.83,.57,1.13,.77,.53][t.motor])
+      const cluster=t.engines>=7
+      const outer=t.engines-(cluster?1:0)
+      const orbit=t.engines===1?0:t.engines===2?.89:t.engines<=4?1.035:1.29
+      const limit=outer>=5?Math.min(.57,orbit*Math.sin(Math.PI/outer)*.945):
+        t.engines===4?.69:t.engines===3?.83:t.engines===2?.86:1.18
+      const radius=Math.min(limit,[0,.83,.57,1.13,.77,.53,.411,1.08,.68,1.12,.96,1.18,.548][t.motor])
       for(let n=0;n<t.engines;n++){
-        const a=n*tau/t.engines
-        const [x,,w]=polar(a,orbit,0)
+        const a=n*tau/outer
+        const [x,,w]=polar(a,n===outer?0:orbit,0)
         const h=l*(cryo?.7:.61),neck=radius*.32
         lathe(alloy,cryo?0x86847f:0x7c6b60,[[radius,0],[radius*.929,h*.18],[radius*.76,h*.46],
           [radius*.5,h*.76],[neck,h*.93],[neck,h],[neck*1.32,h+.14],[neck*1.38,l-.28]],x,w)
@@ -155,7 +185,7 @@ export function fitParts(hw:Hardware,low:boolean,mount:(i:number)=>T.Group,body:
         }
         const pump=p(a,radius*.74,l-.51)
         b.put(new T.SphereGeometry(radius*.245,low?8:16,8),alloy,steel,pump)
-        nozzles.push({point:new T.Vector3(x,0,w),part:i,diameter:2*radius})
+        nozzles.push({point:new T.Vector3(x,0,w).multiplyScalar(scale),part:i,diameter:2*radius*scale})
       }
       if(i>0){
         // The vented skirt belongs to the upper engine in this simplified rig.
@@ -164,11 +194,11 @@ export function fitParts(hw:Hardware,low:boolean,mount:(i:number)=>T.Group,body:
         for(let k=0;k<24;k++)b.tile(alloy,steel,polar(k*tau/24,2,l*.46),[.034,l-.43,.04],new T.Quaternion().setFromAxisAngle(Y,k*tau/24))
       }
       finish()
-      y=l
+      y=e.length
     }
     for(const [k,cell] of t.tanks.entries()){
-      const tank=c.tanks[cell.id-1],l=tank.length,cryo=tank.mix===2
-      const {b,lathe,barrel,band,studs,finish}=fixture(unit,'tank-'+i+'-'+k,y,l,2,base)
+      const tank=c.tanks[cell.id-1],r=tank.diameter*.25,l=tank.length/r,cryo=tank.mix===2
+      const {b,lathe,barrel,band,studs,finish}=fixture(unit,'tank-'+i+'-'+k,y,l,2,base,r)
       barrel(tankNames[cell.id],.085,l-.085,cryo)
       // Domed, inset end caps meet the shoulder inside the joint ring.
       for(const top of [false,true]){
@@ -183,9 +213,9 @@ export function fitParts(hw:Hardware,low:boolean,mount:(i:number)=>T.Group,body:
         band(ink,v+.052,.045,2.046)
         studs(v+.064,2.045)
       }
-      band(cryo?teal:orange,.255,.125)
+      band(cryo?teal:tank.mix===3?blueGrey:orange,.255,.125)
       band(ink,l-.29,.089)
-      for(let n=1;n<Math.floor(l/2.52);n++)band(white,l*n/Math.floor(l/2.52),.043)
+      for(let n=1;n<Math.floor(l/2.52);n++)band(tank.mix===3?heat:white,l*n/Math.floor(l/2.52),.043)
       for(const a of [0,Math.PI]){
         b.tube(paint,0xb6b9b5,polar(a,2.027,.13),polar(a,2.027,l-.13),.063)
         const count=Math.ceil(l/1.2)
@@ -197,21 +227,39 @@ export function fitParts(hw:Hardware,low:boolean,mount:(i:number)=>T.Group,body:
         b.tile(paint,white,polar(a,2.04,.75),[.36,.45,.024],rot)
       }
       finish()
-      y+=l
+      y+=tank.length
+    }
+    if(join.transition){
+      const skin=new T.Group()
+      skin.position.y=y
+      skin.userData.slot='mount-'+i
+      unit.add(skin)
+      const step=batch(skin,low)
+      const height=join.transition,a=join.diameter*.5,b=join.top*.5
+      step.put(new T.CylinderGeometry(b,a,height,sides,1,true),paint,white,[0,height*.5,0])
+      for(let n=0;n<24;n++){
+        const angle=n*tau/24
+        step.tube(alloy,n%3?steel:ink,polar(angle,a+.012,0),polar(angle,b+.012,height),.019)
+      }
+      step.tube(paint,ink,[0,0,0],[0,.067,0],a+.015,a+.015,sides)
+      step.tube(paint,orange,[0,height-.058,0],[0,height,0],b+.02,b+.02,sides)
+      step.build()
+      for(const obj of skin.children)if(obj instanceof T.Mesh)owned.add(obj.geometry)
+      y+=height
     }
     if(t.joint){
       const span=c.joints[t.joint-1].length
-      const {b,band,lathe,studs,finish}=fixture(unit,'joint-'+i,y,span,2.07,base)
+      const {b,band,lathe,studs,finish}=fixture(unit,'joint-'+i,y,span,2.07,base,join.top*.25)
       lathe(alloy,heat,[[2.04,0],[2.04,span],[1.91,span],[1.91,0],[2.04,0]])
       band(t.joint===1?orange:teal,.06,span-.12)
       studs(span*.5,2.089,48)
       for(let k=0;k<8;k++)
         b.tile(alloy,steel,polar(k*tau/8,2.09,span*.5),[.15,span,.10],new T.Quaternion().setFromAxisAngle(Y,k*tau/8))
       finish()
-      y+=span
+      y+=span*join.top*.25
     }
     if(t.fins){
-      const {b,finish}=fixture(unit,'fin-'+i,.12,2.4,3.81,base)
+      const {b,finish}=fixture(unit,'fin-'+i,.12*scale,2.4,3.81,base,scale)
       for(let k=0;k<t.fins;k++){
         const a=k*tau/t.fins+Math.PI*.25
         const spin=new T.Quaternion().setFromAxisAngle(Y,a)
@@ -230,16 +278,19 @@ export function fitParts(hw:Hardware,low:boolean,mount:(i:number)=>T.Group,body:
       }
       finish()
     }
-    z=base+stageSpan(t,c)
+    unit.userData.assemblySpan=y
+    unit.userData.adapter=join.transition
+    unit.userData.diameter=join.diameter
+    z=base+y
   }
-  const side=c.boosters[d.strap-1]
+  const side=c.boosters[d.strap-1],spacing=offset(d,c)
   for(let i=0;i<d.boosters;i++){
     const u=mount(-1-i)
     const a=[Math.PI,0,Math.PI/2,-Math.PI/2][i]
-    u.position.set(Math.cos(a)*side.offset,0,-Math.sin(a)*side.offset)
+    u.position.set(Math.cos(a)*spacing,0,-Math.sin(a)*spacing)
     u.rotation.y=i<2?0:a
     u.userData.slot='booster'
-    if(i===0)ports.push({id:'booster',base:0,top:side.length,r:side.radius+side.offset})
+    if(i===0)ports.push({id:'booster',base:0,top:side.length,r:side.radius+spacing})
     if(d.strap===1)body(u,i===0?'HS.1':'HS.2',0)
     else{
       if(i===0)u.rotation.y=Math.PI

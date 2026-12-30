@@ -14,7 +14,7 @@ import {earthLayers,peninsulaLayers} from '../earth'
 import {createSky} from '../sky'
 import {buildSite} from '../site'
 import {boosterWake} from '../wake'
-import {draft,modular,type Draft,type Catalogue} from './airframe'
+import {draft,modular,envelope,offset,type Draft,type Catalogue} from './airframe'
 import {vehicleModel,type VehicleModel} from './vehicle-model'
 import {saathi} from './saathi'
 import {formation} from './formation'
@@ -302,10 +302,10 @@ export async function openScene(canvas:HTMLCanvasElement){
     const sketch=fit?.draft??modelDraft,display=fit?.model??model
     const sheet=studio&&sketch?document.getElementById('bayViewport')?.getBoundingClientRect():undefined
     const span=catalogue?.boosters[(sketch?.strap??0)-1]?.length??25.75
-    const length=studio&&sketch?Math.max(display.ports.length?9:26,display.top,sketch.boosters?span:0):
-      Math.max(8,s.length-s.base,s.solids?span:0)
+    const length=studio&&sketch?Math.max(display.ports.length?envelope(sketch,catalogue!)*2.25:26,display.top,sketch.boosters?span:0):
+      Math.max(s.diameter?Math.min(8,s.diameter*2.25):8,s.length-s.base,s.solids?span:0)
     if(studio)frameHeight=length
-    fuselage=s.parts?{bottom:s.base,top:s.length,radius:2.15}:undefined
+    fuselage=s.parts?{bottom:s.base,top:s.length,radius:(s.diameter??4)*.5375}:undefined
     const x=studio?Math.min(.65,Math.max(.45,aspect*.46)):.58
     const narrow=width<=730&&height>500
     let vertical=narrow?(studio?.342:.364):studio?.70:.55
@@ -313,7 +313,8 @@ export async function openScene(canvas:HTMLCanvasElement){
     // Leave room for the open part drawer and for the zoom bar on short screens.
     let designHorizontal=0
     if(sheet&&sheet.width&&sheet.height){
-      const diameter=sketch?.boosters?2*((catalogue!.boosters[sketch.strap-1]?.offset??3.92)+1.6):sketch?.stages.some(t=>t.fins)?7.8:4.5
+      const diameter=sketch?.boosters?2*(offset(sketch,catalogue!)+catalogue!.boosters[sketch.strap-1].radius):
+        envelope(sketch!,catalogue!)*(sketch?.stages.some(t=>t.fins)?1.95:1.125)
       vertical=Math.min(.87*sheet.height,.68*sheet.width*length/diameter)/height
       designOffset=(height-sheet.top-sheet.bottom)*.5
       designHorizontal=(width-sheet.left-sheet.right)*.5
@@ -831,13 +832,13 @@ export async function openScene(canvas:HTMLCanvasElement){
     elevationFraction=(port.base+port.top)*.5/frameHeight
     const rect=document.getElementById('bayViewport')!.getBoundingClientRect()
     const width=port.r*(rect.height/Math.max(1,rect.width))*3.35
-    const depth=Math.max(8,port.r*3.65,modelDraft?.boosters?12:0)
+    const depth=Math.max(2.5,port.r*3.65,modelDraft?.boosters?offset(modelDraft,catalogue!)*3.06:0)
     zoom=Math.min(1,Math.max(depth,width,(port.top-port.base)*1.42)/frameHeight)
   }
   function dolly(delta:number){
     if(mode==='mounted')fov=T.MathUtils.clamp(fov*Math.exp(delta),22,100)
     else{
-      const min=mode==='design'&&modelDraft?Math.min(.87,(modelDraft.boosters?6.4:3.2)/Math.max(8,frameHeight)):mode==='map'?.35:.14
+      const min=mode==='design'&&modelDraft?Math.min(.87,(modelDraft.boosters?offset(modelDraft,catalogue!)+2.5:envelope(modelDraft,catalogue!)*.8)/Math.max(2.5,frameHeight)):mode==='map'?.35:.14
       zoom=T.MathUtils.clamp(zoom*Math.exp(delta),min,mode==='map'?60:4)
     }
   }
@@ -851,7 +852,7 @@ export async function openScene(canvas:HTMLCanvasElement){
     saveCamera,replayArea,atlas:earth.day.image as HTMLImageElement,draw,prepareMoon,prepareMars,prepareLanding,forecast,contact:companion.set,rendezvous:chart.rendezvous,trail:chart.trail,fleet:chart.display,rebuild,pick:(x:number,y:number)=>pick(x,y) as number|undefined,switchTo,turn,dolly,backend,mode:()=>mode,reset:()=>switchTo(mode),
     mix:(s:State,rate:number)=>mode==='map'||mode==='design'||s.journey||s.planet?undefined:listen(s,camera,ground,rate,s.capsule?Math.hypot(...relative(s)):undefined),
     optics:()=>fov,setLens:(degrees:number)=>{fov=degrees},
-    stats:()=>({backend,mode,low,placement:carried.inspect(),hall:mode==='design'?room.inspect():undefined,fuselage:flightBounds(),assembly:mode==='design'?assemblyY():undefined,formation:companion.stats(camera),capsule:returning?.root.visible?returning.stats():undefined,ground:soil?.stats(),lander:lander?.root.visible?lander.stats():undefined,lab:lab?.map.visible?{
+    stats:()=>({backend,mode,low,hardware:model.dimensions(),placement:carried.inspect(),hall:mode==='design'?room.inspect():undefined,fuselage:flightBounds(),assembly:mode==='design'?assemblyY():undefined,formation:companion.stats(camera),capsule:returning?.root.visible?returning.stats():undefined,ground:soil?.stats(),lander:lander?.root.visible?lander.stats():undefined,lab:lab?.map.visible?{
         screen:lab.suit.getWorldPosition(new T.Vector3()).project(camera).toArray(),
         position:lab.suit.position.toArray(),visible:lab.suit.visible}:undefined,moon:onTransfer&&!probe?.root.visible?moon?.stats():undefined,
       mars:probe?.root.visible?mars?.stats():undefined,probe:probe?.root.visible?probe.stats():undefined,

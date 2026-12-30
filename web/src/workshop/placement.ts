@@ -94,12 +94,12 @@ export function plan(base:Draft,pick:Pickup,point:MountPoint,c:Catalogue):Propos
     if(!row.motor)tab='engine'
     caption+=' · Stage '+(index+1)
   }else if(type==='engine'){
-    const count=src?.engines??row.engines
+    const count=Math.min(c.engines[id-1].limit,src?.engines??row.engines)
     if(moving&&src!==row){
       if(row.motor)caption='Swap engine clusters'
       src!.motor=row.motor
       src!.engines=row.motor?row.engines:1
-    }else if(row.motor&&row.motor!==id)caption='Replace engine · Stage '+(index+1)
+    }else if(row.motor&&row.motor!==id)caption='Replace with '+count+' × '+name
     row.motor=id
     row.engines=count
     if(!row.tanks.length)tab='tank'

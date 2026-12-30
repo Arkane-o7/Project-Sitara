@@ -1152,7 +1152,7 @@ async function start(){
   button('blueprints').onclick=()=>{
     if(playing){report();return}
     open('My rockets')
-    library(archive,shop.inspection()?.valid===false?null:shop.design(),d=>{panel.close();shop.load(d)},r=>void restore(r).catch(fail))
+    library(archive,shop.inspection()?.valid===false?null:shop.design(),d=>{panel.close();shop.load(d)},r=>void restore(r).catch(fail),catalog)
   }
   panel.addEventListener('close',()=>{if(!panel.open)button('closePanel').hidden=false})
   panel.oncancel=e=>{
