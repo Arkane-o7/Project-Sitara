@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Web-31 Cockpit](documentation/web-31-cockpit.md) brings the steering reference, manual staging and both timed burns to the local offline game. A live exercise now saves a photo and records the upper cutoff before the player takes command of insertion.
+
 - [Reach orbit from the cockpit](documentation/cockpit.md#reach-orbit). Take over upper cutoff and service ignition and shutdown, or let guidance handle either burn. A missed attempt now offers rewind from your seat. The timing page and map share the same instrument logic.
 
 - [Cockpit guidance](documentation/cockpit.md#fly-the-reference) puts the command, actual nose and next stage on the physical screen. Use 8 to change pages and Shift+Q to change seats while steering. The upper-stage controls leave space for the keys on a narrow display.

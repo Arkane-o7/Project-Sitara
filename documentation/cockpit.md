@@ -2,7 +2,9 @@
 
 [Quick launch](http://127.0.0.1:4185/flight.html) · [Board from the access arm](http://127.0.0.1:4185/flight.html?arm=1) · [Low WebGL](http://127.0.0.1:4185/flight.html?arm=1&backend=gl&quality=low)
 
-From the main checkout run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Web-30 Drift predates these keys.
+[Play Web-31 Cockpit](http://127.0.0.1:4367/flight.html) · [Low graphics](http://127.0.0.1:4367/flight.html?backend=gl&quality=low) · [Practise cutoff](http://127.0.0.1:4367/flight.html?practice=upper) · [Offline guide](web-31-cockpit.md). From main run `python3 .local/crew-loop/artifacts/verify/launch31-03/Sitara-Web-31-Cockpit/serve_web.py --no-open --port 4367`.
+
+The development server on port 4185 starts with `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Each port has separate browser saves.
 
 ## First flight
 

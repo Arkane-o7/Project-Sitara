@@ -32,6 +32,10 @@ try{
   await p.locator('#drawer').waitFor({state:'hidden'})
   await p.reload()
   await click('resume');await wait('paused',true)
+  // The restored simulation can be paused before the desk textures
+  // finish loading. Issue the key only once a player can see the desk.
+  await p.locator('#loading').waitFor({state:'hidden'})
+  await p.locator('#deskPause').waitFor()
   assert.deepEqual(await state(),first)
   await snap('restored')
   await p.keyboard.press('k')

@@ -1,5 +1,7 @@
 # Known issues and untested targets
 
+[Web-31 Cockpit](documentation/web-31-cockpit.md) can take several seconds to load the seat or restore a console. During one reload the simulation was already paused while the loading screen still covered the console. Wait for the instrument panel before giving an order. Profile asset preparation, shader warm-up and restoration separately on both backends. Windows launch scripts, physical phones and modest PCs still need direct testing.
+
 [Burn timing from the seat](documentation/cockpit.md#cutoff-and-insertion-checks) uses a fictional authority switch and estimated windows. The available cue changes its physical meaning at ignition. A green indication cannot guarantee orbit. The nine viewport checks used desktop browser emulation and the default framing. Enlarged text, arbitrary zoom, display cutouts, real phones, older graphics and Unreal cockpit parity remain open.
 
 [Seated ascent guidance](documentation/cockpit.md#guidance-and-staging-checks) is a two-axis rehearsal cue. It does not measure roll error. Read roll rate by the stick. Per-seat display choices reset on a new start or reload. Test off-axis views, additional compact aspect ratios, real phones, slow graphics and native parity. The engine timing panel still uses the normal flight controls.

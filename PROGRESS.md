@@ -2,6 +2,14 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M1, M3 and M7 · Web-31 Cockpit
+
+[Play Web-31 Cockpit](http://127.0.0.1:4367/flight.html) · [Low graphics](http://127.0.0.1:4367/flight.html?backend=gl&quality=low) · [Practise cutoff](http://127.0.0.1:4367/flight.html?practice=upper) · [Offline guide](documentation/web-31-cockpit.md). From main run `python3 .local/crew-loop/artifacts/verify/launch31-03/Sitara-Web-31-Cockpit/serve_web.py --no-open --port 4367`. Press **F → X** to pilot from the seat or **P → 0 → Enter → X** for cutoff. Press **F2** for a still and **F3** for video.
+
+The [build recipe and browser evidence](documentation/web-31-cockpit.md#flight-checks) cover `artifacts/verify/launch31-01` through 12 in the crew checkout. The first package stopped on the old research index. Verified the updated source copy, built the local ZIP from 8b85648, compared all 78 files after extraction and served it on loopback. Rechecked manual flight from launch and late practice. An early service cutoff left a 225.216 km perigee. Rewind and branch kept the original save and verified a 389.016–410.572 km lap on nine layouts. On both live clocks the displayed cues led to the same three switch events, a PNG, a nine-second recording with sound and a qualifying orbit. The restored control desk test now waits for the console before pressing K. Its original warning and hold checks passed.
+
+The fresh site passed isolated load and live input checks on both graphics paths. Kept all packages and compacted 18 obsolete automated traces losslessly under [the storage policy](STORAGE.md). Windows launch, low-end physical devices, uninterrupted normal-speed mission, startup variance and native parity remain open. Next inspect the grip at rail catches and revisit first-control timing and launch visuals.
+
 ## 2026-12-30 UTC · M1, M3 and M7 · Take control of both burns
 
 [Fly the last 20 seconds of the upper burn](http://127.0.0.1:4185/flight.html?practice=upper) · [Low graphics](http://127.0.0.1:4185/flight.html?practice=upper&quality=low&backend=gl) · [Orbit from the seat](documentation/cockpit.md#reach-orbit). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Use **Enter → X**. Cut at zero speed error. In Transfer, press **V** for manual control and **3** to speed up. Press **Enter** at zero seconds and again at zero speed error. To replay a missed attempt choose **Rewind burn → Branch → Fly from here**.
