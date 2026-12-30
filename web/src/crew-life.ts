@@ -1,9 +1,10 @@
 import * as T from 'three/webgpu'
+import {railHand} from './rail-hand'
 import {portraitFinish} from './portrait-finish'
 import type {Snapshot} from './pilot'
 
-// The C++ pose owns every joint. These small local displacements are
-// expressive animation only. Use the garment coordinates of transfer_crew.py
+// The C++ pose owns limb motion. Skin, suit and finger movement is
+// presentational. Use the garment coordinates of transfer_crew.py
 // (headward Y, forward Z), transformed to glTF's Y-up at the boundary.
 const ramp=T.MathUtils.smoothstep
 const square=(v:number)=>v*v
@@ -122,8 +123,9 @@ export function animateSuit(id:string,part:T.Object3D,s:Snapshot,reach=0){
   const fixation=(clock+.13*Math.sin(clock*1.55))%(5.28+i*.431)
   const scan=(ramp(fixation,.46,.59)-ramp(fixation,1.81,1.94)
     -.67*(ramp(fixation,3.25,3.37)-ramp(fixation,4.13,4.27)))*(1-blink)*(1-.72*load)
+  const rail=id.startsWith('REC.Fore')?railHand(id,part,links,s.mobility):0
   const values={blink,scan,focus:Math.min(1,.11+.56*effort+.3*fraction+.06*breath+.59*load),
-    fingers:.12+Math.max(.67*effort,.52*reach,.4*load)+.12*breath,chest:.46*breath*(1-.44*load)+.52*fraction}
+    fingers:(1-rail)*(.12+Math.max(.67*effort,.52*reach,.4*load)+.12*breath),chest:.46*breath*(1-.44*load)+.52*fraction}
   for(const {mesh,names} of links)for(let j=0;j<names.length;j++)mesh.morphTargetInfluences![j]=values[names[j]]
 }
 

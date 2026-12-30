@@ -2,6 +2,17 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M3 · Plant both hands on the rail
+
+[Catch the rail](http://127.0.0.1:4185/flight.html?practice=orbit) · [Low graphics](http://127.0.0.1:4185/flight.html?practice=orbit&backend=gl&quality=low) · [Cabin controls](documentation/m3-mobility.md#catch-the-rail). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter → B → W**. At the rail use **A** to push off, **F** to catch halfway and **H** to finish crossing. **Z** looks out. **B** returns to your seat. **F2** takes a still and **F3** records. Web-31 predates the finger movement.
+
+Evidence under `artifacts/verify` in the crew checkout. [Grip comparison and references](research/cabin.md#closing-the-glove). Tests used the following commands from this checkout after the storage and quiet checks.
+
+- Grasp19 and 21 ran `cmake --build build/native --target pilot -j2`, `python3 tests/rail_grip.py build/native/pilot build/assets`, the same build in build/wasm and `python3 tests/mobility.py --both`. Same 0.114164 m/s impulse speed and 0.017125 m braking distance. `python3 tests/mission.py --crossing --restore drift --wasm build/wasm/pilot.mjs` matched bookmarks, frames, actions, critical stops and all events through tick 5155740. No change to the force model.
+- Grasp20 used Blender in background factory mode with `--python-exit-code 1 --python tests/rail_fit.py` and separately `--python tests/mobility_fit.py -- build/native/pilot build/assets`. Both sweeps passed. Grasp24 reran TypeScript and `node --experimental-strip-types test/rail-hand.mjs` from web including hashes of positions, normals and morph weights on reverse seek. Grasp25 checked the 432-entry source index, build inputs and kit.
+- Grasp22 ran `test/mobility.mjs` with `ONLY=gl,gpu,small,short` and `test/mobility-photo.mjs` with `ONLY=gl,gpu` from web on port 4185. Verified release, crossing, catch, look, return, recall, save during movement, stills and replay. Grasp23 ran Blender on `tests/rail_view.py -- build/assets artifacts/verify/grasp22-mobility`. The three views retained 43.5–65.4% clear rays across the two graphics paths.
+- Grasp03–05 recovered 43,392,968 bytes by sharing identical older test files. See [storage](STORAGE.md). Grasp26 exposed a cuff defect in the close-up. Address this next. The native finger animation, contact below the rail, untested grasps, physical controls and slower PCs remain open.
+
 ## 2026-12-30 UTC · M1, M3 and M7 · Web-31 Cockpit
 
 [Play Web-31 Cockpit](http://127.0.0.1:4367/flight.html) · [Low graphics](http://127.0.0.1:4367/flight.html?backend=gl&quality=low) · [Practise cutoff](http://127.0.0.1:4367/flight.html?practice=upper) · [Offline guide](documentation/web-31-cockpit.md). From main run `python3 .local/crew-loop/artifacts/verify/launch31-03/Sitara-Web-31-Cockpit/serve_web.py --no-open --port 4367`. Press **F → X** to pilot from the seat or **P → 0 → Enter → X** for cutoff. Press **F2** for a still and **F3** for video.

@@ -101,9 +101,13 @@ inline RailArm railArm(const CabinMotion& m,double side) {
     const auto back=Quaternion::about(X,15.*rad);
     const auto slip=transferEase(m.speed,.015,.107);
     const auto lift=high?.0365:.038;
-    // Fit an open brace under the orange rail. The sleeves clear the
-    // instrument fascia and the hands lift off during a free crossing.
-    const auto end=back.back({side*.163-.016*m.direction.x*slip,
+    // Each outer grip sits 60 mm outboard of its hip stop.
+    // Allow for the palm-to-wrist offset when planting each hand. Ease
+    // out before the gap so a moving arm never snaps to the next bar.
+    const auto wrist=std::remainder(m.hip.x+side*.208,.68);
+    const auto reach=(std::clamp(wrist,-.190,.190)-wrist)*
+                     (1.-transferEase(std::abs(wrist),.272,.329))*(1.-slip);
+    const auto end=back.back({side*.163+reach-.016*m.direction.x*slip,
                              .345-.030,38.687-m.grip().z-lift-.025*slip});
     const auto r=end-a;
     const auto axis=r.unit();

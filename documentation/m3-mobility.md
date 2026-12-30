@@ -4,6 +4,12 @@
 
 [Move in First orbit](http://127.0.0.1:4185/flight.html?practice=orbit). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter**, then **B** to unbuckle. **W** pushes off. At the rail, **A** sends you across to 03. Try **F** to catch, then **H** for assistance. **X** changes the view, **Z** looks out above the seats and **B** brings you back. When secured, use **R** to steer the module. **F2** takes you to photo mode and **F3** starts or stops recording.
 
+## Catch the rail
+
+[Catch the rail](http://127.0.0.1:4185/flight.html?practice=orbit) · [Low graphics](http://127.0.0.1:4185/flight.html?practice=orbit&backend=gl&quality=low). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter → B → W**. At the rail use **A** to push off, **F** to catch halfway and **H** to finish crossing. **Z** looks out. **B** returns to your seat. **F2** takes a still and **F3** records. Web-31 predates the finger movement.
+
+Watch the thumbs move around the near side while the fingers hook over the top. When you stop over a gap, a hand can stay open. The individual fingers are a browser animation. The pilot still calculates the push, coasting speed, braking and transfer of mass. An early stop on the way up can leave the crew below the bar. See the [comparison and remaining estimates](../research/cabin.md#closing-the-glove).
+
 ## A manual crossing
 
 1. On the title screen press **P** and start **First orbit**. The crew can release a restraint in a quiet drift. Let the spacecraft settle and clear warnings and any pending burn or coast. **B** releases your seat and returns the clock to real time. Only one person moves at once.
@@ -39,7 +45,7 @@ python3 tests/boarding_path.py build/native/pilot build/assets "web/$RUN-boardin
 - Drift32 records a virtual controller, a daylight crossing, save and restore mid-flight, two clean stills with different cameras, seat-change recall and rewind. The exact crew poses, eye and mission state matched across load. Allow the clock to run about 55 simulated minutes beyond First orbit before release to try the day view from 03. At the start the ground is dark.
 - Drift33 recorded the assisted crossing live in the wide view on WebGL 2 Low and WebGPU High. Each WebM had 489 video packets. Maximum adjacent video intervals measured 37 and 52 ms respectively. Last audio and video timestamps differed by 39 and 36 ms. These checks compare container timestamps and view poses. They do not measure acoustic latency or establish a hardware baseline.
 - Drift34 found an overlap with a solar wing at 320 × 568. Drift36 moved the lower actions onto one row and passed the adjacent steering checks including 568 × 320. Drift35 sampled 43 boarding poses per motion setting and backend. The lens stayed at least 104 mm from the lining or controls and 223 mm from the suits. The first WebGPU walk took 15.45 seconds to open.
-- The earlier wide frames in `artifacts/verify/drift33-mobility-live` show the gloves together at the lap. Initial tests cover body position and clearance. Visible hand contact remains open.
+- The earlier wide frames in `artifacts/verify/drift33-mobility-live` show the gloves together at the lap. Those initial tests covered body position and clearance. Grasp22 revisits the same positions with the articulated grips.
 
 ## Check the journey home
 

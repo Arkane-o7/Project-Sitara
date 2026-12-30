@@ -3289,18 +3289,18 @@
     "publisher": "Gareeb Scientist",
     "title": "Bengaluru Space Expo, flight suit exhibit 151044, 5 September 2022",
     "url": "https://commons.wikimedia.org/wiki/File:BSX2022_20220905_151044,_Gaganyaan_IVA_flight_suit.jpg",
-    "supports": "Flank with black tapes, adjustment buckles, blue fittings and a flag patch at the upper arm.",
-    "limit": "Exhibition configuration. CC BY-SA 4.0 photograph via Wikimedia Commons, visual reference only.",
-    "reviewed": "2026-12-29"
+    "supports": "Black webbing, buckles, blue fittings and a wrist ring above the white glove with dark reinforcing strips.",
+    "limit": "Exhibition configuration. CC0 1.0 photograph via Wikimedia Commons, visual reference only.",
+    "reviewed": "2026-12-30"
   },
   {
     "id": "G152",
     "publisher": "Gareeb Scientist",
     "title": "Bengaluru Space Expo, flight suit exhibit 151011, 5 September 2022",
     "url": "https://commons.wikimedia.org/wiki/File:BSX2022_20220905_151011,_Gaganyaan_IVA_flight_suit.jpg",
-    "supports": "Second view of the folded sleeve, torso zipper, side webbing, dark seams and blue hose.",
-    "limit": "Same exhibition article as G151. CC BY-SA 4.0 photograph via Wikimedia Commons, visual reference only.",
-    "reviewed": "2026-12-29"
+    "supports": "Opposite shoulder with flag patch, folded sleeve, dark seams, zipper and hose.",
+    "limit": "Same exhibition article as G151. CC0 1.0 photograph via Wikimedia Commons, visual reference only.",
+    "reviewed": "2026-12-30"
   },
   {
     "id": "G153",
@@ -3822,6 +3822,33 @@
     "url": "https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11.launch.html",
     "supports": "Historical example of crew monitoring time to ignition and a remaining velocity component on separate displays.",
     "limit": "Lunar ascent in a different vehicle. Does not establish Indian display design, crew authority or shutdown procedure.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "G211",
+    "publisher": "Journal of Hand Surgery",
+    "title": "Motion coordination patterns during cylinder grip analyzed with a sensor glove",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/20189730/",
+    "supports": "Extension before closing and differing flexion at the three joints during cylindrical grasp.",
+    "limit": "Study of healthy volunteers. No suited timing, pressure or Indian crew data.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "G212",
+    "publisher": "PubMed Central",
+    "title": "Measurement of Flexion Angle of the Finger Joint during Cylinder Gripping Using a Three-Dimensional Bone Model Built by X-Ray Computed Tomography",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6339738/",
+    "supports": "Independent qualitative check that grip diameter and the joint considered affect flexion. Tested 10, 60 and 120 mm diameters.",
+    "limit": "No 32 mm case, no pressure glove. Only the indexed abstract and excerpts were accessible here.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "G213",
+    "publisher": "NASA NTRS",
+    "title": "The Effects of Extravehicular Activity (EVA) Glove Pressure on Hand Strength, 2009",
+    "url": "https://ntrs.nasa.gov/citations/20090040247",
+    "supports": "The test conditions and presence of a protective layer matter to grip performance.",
+    "limit": "An EVA analogue. The study supplies no valid force limit for the presumed IVA garment.",
     "reviewed": "2026-12-30"
   },
   {
