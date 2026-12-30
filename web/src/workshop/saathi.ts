@@ -266,12 +266,15 @@ export function saathi(low:boolean){
     }
     position(a,t.a)
     position(b,t.b)
+    spread(t.wing)
+  }
+  function spread(fraction:number){
     for(const {inner,outer,side} of hinges){
-      const angle=side*(1-t.wing)*Math.PI/2
+      const angle=side*(1-fraction)*Math.PI/2
       inner.rotation.z=angle
-      outer.position.set(side*leaf,-.034*(1-t.wing),0)
+      outer.position.set(side*leaf,-.034*(1-fraction),0)
       outer.rotation.z=-2*angle
     }
   }
-  return {root,a:a.node,b:b.node,place}
+  return {root,a:a.node,b:b.node,place,spread}
 }

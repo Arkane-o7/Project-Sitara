@@ -1,6 +1,8 @@
 # Sitara changelog
 
 ## Unreleased
+- [Opening studies](documentation/first-signal.md#opening-studies) let players choose between ten animated compositions. The [standalone preview](documentation/challenge-package.md) preserves all seven elevation grids through lossless packing.
+
 - [First Signal](documentation/first-signal.md) adds a three-shot flight challenge, real photo downloads, best score and a playable version log. The original missions and open sandbox remain available.
 
 - [Four rocket sizes](documentation/construction.md#choose-a-size) bring small probes, satellite launchers, heavy cargo and mixed-diameter vehicles to the sandbox. Assemble 17 tanks, 12 engine models, 11 payloads, fins, rings and boosters. Edit five starter rockets and [move your designs](documentation/construction.md#move-a-design-between-builds) between builds.

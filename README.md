@@ -1,6 +1,8 @@
 # SITARA
 ### Design, build and pilot your own rocket
 
+[First Signal](http://127.0.0.1:4532/) · [Build](http://127.0.0.1:4532/hangar.html?parts) · [Missions](http://127.0.0.1:4532/flight.html) · [Log](http://127.0.0.1:4532/versions.html). Run `python3 -m http.server 4532 --bind 127.0.0.1 --directory .local/airframe/artifacts/verify/sky07-local` from main. Cycle the ten scenes with the arrow in the bottom left. Press **Space** to launch and photograph liftoff, the edge of space and the solar wings.
+
 [Play First Signal](http://127.0.0.1:4531/signal.html) · [Low graphics](http://127.0.0.1:4531/signal.html?backend=gl&quality=low) · [Version log](http://127.0.0.1:4531/versions.html). From main run `python3 -m http.server 4531 --bind 127.0.0.1 --directory .local/airframe/artifacts/verify/signal05-site`. **Space** launches and takes photos. Catch **400 m**, **100 km** and **70%** wing extension. Press **Space** once in orbit to deploy, **P** to pause, **C** to switch cameras and **R** to restart.
 
 [Build a rocket](http://127.0.0.1:4530/hangar.html?parts) · [Low graphics](http://127.0.0.1:4530/hangar.html?parts&backend=gl&quality=low) · [Title](http://127.0.0.1:4530/flight.html) · [Workshop guide](documentation/construction.md). From main run `python3 -m http.server 4530 --bind 127.0.0.1 --directory .local/airframe/artifacts/verify/size13-site`. Try **1.2 → Sounding nose → K0.8 → Quill**. Choose **Fly by hand** then press **Space**. Or open **My rockets → Swift** and try a nine-engine cluster. **W/S** pitch, **A/D** yaw, **Q/E** roll, **P** pause, **M** map.

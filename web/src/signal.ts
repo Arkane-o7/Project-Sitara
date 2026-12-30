@@ -3,6 +3,7 @@ import {sound} from './sound'
 import {selector as $,options,problem} from './platform'
 import {Simulator,designs,canDeploy,type State} from './workshop/vehicle'
 import {openScene} from './workshop/scene'
+import {cardName,classic,firstCard} from './orbital-cover'
 import {Archive} from './workshop/programme'
 const clock=(t:number)=>[Math.floor(t/60),Math.floor(t%60)].map(v=>String(v).padStart(2,'0')).join(':')
 
@@ -32,6 +33,7 @@ async function start(){
   const [scene,catalog]=await Promise.all([openScene(canvas),sim.request('parts')])
   scene.catalogue(catalog.catalogue!)
   let mode:Mode='ready',paused=false,busy=false,dirty=true
+  let age=0,variant=firstCard,moving=!reduced,coverTime=0
   let s:State,ship=list[0],frames:Photo[]=[],best=0,roll=0
   try{best=Math.max(0,Math.min(300,parseInt(localStorage.getItem(store)??'0')||0))}catch{}
   const points=()=>frames.reduce((v,p)=>v+p.points,0)
@@ -47,6 +49,7 @@ async function start(){
     mode=next
     document.body.dataset.mode=mode
     $('#intro').hidden=!ready()
+    $('#covers').hidden=!ready()||classic
     $('#hud').hidden=ready()||mode==='result'
     $('#results').hidden=mode!=='result'
     $('#freeze').hidden=!flight()
@@ -87,7 +90,8 @@ async function start(){
   }
   function draw(){
     controls()
-    scene.draw(s)
+    if(ready()&&!classic)scene.cover(s,age,variant,$('#intro'))
+    else scene.draw(s)
     if(running())audio.send(scene.mix(s,rate()))
     else audio.send()
     dirty=false
@@ -226,6 +230,28 @@ async function start(){
     paused=!paused;previous=performance.now()
     draw()
   }
+  function coverButtons(){
+    label('edition',String(variant).padStart(2,'0')+' / 10')
+    label('picture',cardName(variant))
+    label('artMotion',moving?'Ⅱ':'▷')
+    button('artMotion').setAttribute('aria-label',moving?'Pause animation':'Play animation')
+    button('nextScene').setAttribute('aria-label',cardName(variant)+'. Next opening scene')
+    dirty=true
+  }
+  button('nextScene').onclick=()=>{
+    variant=variant%10+1
+    const url=new URL(location.href)
+    url.searchParams.set('opening',String(variant))
+    history.replaceState(history.state,'',url)
+    const missions=$<HTMLAnchorElement>('#missions')
+    const other=new URL(missions.href)
+    other.searchParams.set('opening',String(variant))
+    missions.href=other.href
+    coverButtons()
+  }
+  button('artMotion').onclick=()=>{moving=!moving;coverButtons()}
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{moving=!e.matches;coverButtons()})
+  coverButtons()
   button('retry').onclick=button('exit').onclick=replay
   button('freeze').onclick=pause
   button('speaker').onclick=()=>{audio.toggle();controls()}
@@ -276,6 +302,10 @@ async function start(){
   function loop(now:number){
     const elapsed=Math.min(.15,Math.max(0,(now-previous)/1000))
     previous=now
+    if(live&&ready()&&moving&&!classic&&!document.hidden){
+      age+=elapsed
+      if(now-coverTime>1000/30-1){dirty=true;coverTime=now}
+    }
     if(dirty)draw()
     if(live&&!busy&&running())dispatch(()=>step(elapsed*rate()))
     requestAnimationFrame(loop)
@@ -283,11 +313,14 @@ async function start(){
   await reset()
   window.advanceTime=async(ms:number)=>{
     while(busy)await new Promise(r=>setTimeout(r,1))
-    if(!live&&ms>0)await step(ms/1000)
+    if(!live&&ms>0){
+      if(ready()&&moving)age+=ms/1000
+      await step(ms/1000)
+    }
     draw()
   }
   window.render_game_to_text=()=>JSON.stringify({mode,paused,tick:s.tick,height:s.height,low:s.periapsis,backend:scene.backend,
-    wing:s.twins?.wing,frames:frames.map(({image,...f})=>({...f,size:image.length})),best,score:points(),win:won(),rate:timeStep()})
+    art:ready()&&!classic?scene.art():undefined,wing:s.twins?.wing,frames:frames.map(({image,...f})=>({...f,size:image.length})),best,score:points(),win:won(),rate:timeStep()})
   requestAnimationFrame(loop)
 }
 start().catch(problem)

@@ -34,15 +34,27 @@ try {
     // The local save can be discovered before renderer and simulation setup finish.
     const ready=()=>page.waitForFunction(()=>window.advanceTime && window.render_game_to_text &&
       document.querySelector('#loading').hidden,undefined,{timeout:20000})
-    await page.goto(base+'/flight.html?manual=1&probe=1'+quality)
+    const route=base+'/flight.html?manual=1&probe=1'+quality
+    if(h>=568){
+      // Preserve the independent landmark fixture at its specified lens.
+      // Also exercise the new default framing below, including the save layout.
+      await page.goto(route+'&opening=dawn')
+      await ready()
+      const still=await drive()
+      assert.equal(still.opening.art,undefined)
+      const dawn=await shot('dawn')
+      execFileSync('python3',['../tests/dawn.py',dawn],{stdio:'inherit'})
+    }
+    await page.goto(route)
     await ready()
     const start=await drive()
-    const frame=await shot('title')
+    await shot('title')
     assert.equal(start.mode,'title')
     assert.equal(await page.locator('#home .actions > *').first().getAttribute('id'),'hangarOpen')
     assert.equal(await page.locator('#home .actions .bright').getAttribute('id'),'hangarOpen')
     assert.equal(start.state.tick,'0')
-    if(h>=568)execFileSync('python3',['../tests/dawn.py',frame],{stdio:'inherit'})
+    assert.equal(start.opening.art.crew.length,3)
+    assert.equal(start.opening.art.variant,1)
     const layout=async()=>{
       const items=await page.evaluate(()=>{
         const list=['.stamp','#home section','#home footer','#firstFlight','#fly','#hangarOpen','#careerOpen','#begin','#historyOpen','#directFilm','#checkpoints','#explore','#resume','#about','#motion','#chooseStart','#prepareLaunch']

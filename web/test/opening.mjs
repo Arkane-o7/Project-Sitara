@@ -1,0 +1,77 @@
+import {openBrowser} from './browser.mjs'
+import {mkdir} from 'node:fs/promises'
+import assert from 'node:assert/strict'
+const dir=process.env.ART,base=process.env.BASE??'http://127.0.0.1:4526'
+const sizes={gl:[1280,720],gpu:[1440,900],wide:[1920,1080],phone:[393,852],small:[320,568],side:[667,375],tablet:[820,930],mid:[1024,768]}
+const browser=await openBrowser()
+try{
+  await mkdir(dir)
+  for(const key of (process.env.ONLY??'gl,gpu').split(',')){
+    const [width,height]=sizes[key],large=key==='gpu'||key==='wide'
+    const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,hasTouch:width<950,reducedMotion:width<720?'reduce':'no-preference'})
+    const errors=[]
+    page.on('pageerror',e=>{errors.push(e.message);console.error(e.message.slice(0,120))})
+    page.on('console',m=>{if(m.type()==='error'||/validation error|shader error/i.test(m.text()))errors.push(m.text().slice(0,180))})
+    const shot=label=>page.screenshot({path:dir+'/'+key+'-'+label+'.jpg',quality:93})
+    const read=ms=>page.evaluate(async ms=>{await window.advanceTime(ms);return JSON.parse(window.render_game_to_text())},ms)
+    const visit=async file=>{
+      await page.goto(base+'/'+file+'.html?manual&probe&mute&'+(large?'backend=gpu&quality=high':'backend=gl&quality=low'))
+      await page.waitForFunction(()=>window.render_game_to_text&&document.querySelector('#loading')?.hidden,null,{timeout:80000})
+    }
+    try{
+      await visit('signal')
+      const first=await read(0)
+      await shot('01')
+      assert.equal(first.mode,'ready')
+      assert.equal(first.art?.crew?.length,3)
+      assert.equal(first.art.variant,1)
+      const second=await read(540)
+      assert.equal(first.tick,second.tick)
+      assert.equal(second.art.age>first.art.age,width>=720)
+      if(width>=720)assert.notDeepEqual(second.art.crew[0],first.art.crew[0])
+      await page.locator('#artMotion').click()
+      const frozen=(await read(340)).art
+      assert.equal(frozen.age===second.art.age,width>=720)
+      if(width<720)await page.locator('#artMotion').click()
+      const all=process.env.CONTACT==='1'
+      if(all){
+        for(let i=2;i<=10;i++){
+          await page.locator('#nextScene').click()
+          const card=await read(0)
+          assert.equal(card.art.variant,i)
+          assert.equal(card.tick,first.tick)
+          await shot(String(i).padStart(2,'0'))
+        }
+        await page.locator('#nextScene').click()
+        assert.equal((await read(0)).art.variant,1)
+      }
+      await page.locator('#artMotion').click()
+      const t=performance.now()
+      for(let i=0;i<16;i++){
+        const action=await read(570)
+        assert.equal(action.tick,0)
+        assert.equal(action.art.crew.length,3)
+        if([1,5,9,14].includes(i))await shot('swim-'+i)
+      }
+      const frameTime=Math.round((performance.now()-t)/16)
+      await page.locator('#lift').click()
+      const flying=await read(2000)
+      assert.equal(flying.mode,'flight')
+      assert.equal(flying.art,undefined)
+      await shot('pad')
+      if(process.env.GAME!=='no'){
+        await visit('flight')
+        const title=await read(0)
+        await shot('game')
+        assert.equal(title.mode,'title')
+        assert.equal(title.opening.art.crew.length,3)
+        assert.equal(title.state.tick,'0')
+        await read(3900)
+        await shot('game-moved')
+      }
+      assert.deepEqual(errors,[])
+      console.log(key,first.backend,first.art.name,frameTime,'ms / driven frame including four screenshots')
+    }catch(e){await shot('failed');console.error(errors.slice(0,2));throw e}
+    finally{await page.close()}
+  }
+}finally{await browser.close()}

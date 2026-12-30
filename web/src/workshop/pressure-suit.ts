@@ -44,6 +44,8 @@ function shell(levels:Ring[],low:boolean,fold:number){
   return g
 }
 
+type Pose=(side:number)=>{hand:T.Vector3,foot:T.Vector3}
+
 export function pressureSuit(low:boolean){
   const suit=new T.Group()
   suit.name='Vihari · work suit'
@@ -230,7 +232,12 @@ export function pressureSuit(low:boolean){
       at.quaternion.setFromUnitVectors(down,elbow.clone().normalize())
       end.quaternion.setFromUnitVectors(down,line.multiplyScalar(len).sub(elbow).normalize())
     }
-    return (v:Spacewalk,lever:T.Vector3)=>{
+    function pose(target:Pose){
+      const {hand,foot}=target(s)
+      bend(shoulder,elbow,hand,new T.Vector3(s*.74,-.62,.23),.3,.445)
+      bend(hip,knee,foot,new T.Vector3(.12*s,0,-1),.383,.49)
+    }
+    function operate(v:Spacewalk,lever:T.Vector3){
       const open=T.MathUtils.smoothstep(v.egress,.68,1)
       const glide=Math.min(.85,v.speed*2)
       const grip=v.mode==='servicing'?T.MathUtils.smoothstep(v.work,0,.16)*(1-T.MathUtils.smoothstep(v.work,.8,1)):v.mode==='panel'?.18:0
@@ -244,7 +251,11 @@ export function pressureSuit(low:boolean){
       const foot=new T.Vector3(s*(.158+.095*open),-.965+.116*open+.086*glide,lean)
       bend(hip,knee,foot,new T.Vector3(.12*s,0,-1),.383,.49)
     }
+    return {pose,operate}
   }
   const left=limb(-1),right=limb(1)
-  return {suit,update(v:Spacewalk,tip:T.Vector3){left(v,tip);right(v,tip)}}
+  return {suit,visor,
+    pose(target:Pose){left.pose(target);right.pose(target)},
+    update(v:Spacewalk,tip:T.Vector3){left.operate(v,tip);right.operate(v,tip)}}
+
 }

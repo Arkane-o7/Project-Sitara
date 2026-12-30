@@ -104,6 +104,7 @@ h2:focus{outline:none}
  #lenses{top:auto;bottom:calc(2vh + 166px)}
  #preset{margin-top:3px}
  #how{font-size:.83rem}
+ .lead{font-size:.925rem}
  #intro .sub{font-size:.79rem}
  header a.brand{font-size:0;gap:0}
 }
@@ -125,4 +126,25 @@ h2:focus{outline:none}
  #album img,#album .miss{height:16vh}
  #album{margin-top:7px;font-size:.82rem}
  #last{top:23%;font-size:.82rem}
+}
+
+#covers{display:flex;gap:7px;position:absolute;left:5vw;bottom:10vh}
+#covers button{font-size:.88rem;background:#051324b8;border-color:#abc1e14a;backdrop-filter:blur(6px);min-width:44px}
+#covers button:hover{background:#22415d}
+#nextScene{gap:14px}
+#edition{font:600 .79rem ui-monospace,monospace;color:var(--glow)}
+[data-mode=ready] #shade{background:linear-gradient(90deg,transparent 31%,#04102730 46%,#051325e6 71%,#061020f5),linear-gradient(0deg,#020a17c6,transparent 19%)}
+@media (max-width:930px){#covers{bottom:5vh;left:3vw}}
+@media (orientation:portrait) and (max-width:930px){
+ #covers{left:4vw;bottom:auto;right:4vw;top:64px;gap:5px;justify-content:space-between;pointer-events:none}
+ #covers button{padding:0 10px;pointer-events:auto}
+ #picture{display:none}
+ #nextScene{gap:7px}
+ #intro{left:6%;width:88%;top:auto;bottom:max(3.2vh,env(safe-area-inset-bottom));transform:none}
+ [data-mode=ready] #shade{background:linear-gradient(#030c1bb5,transparent 18%,transparent 40%,#051225e0 58%,#071529 96%)}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #covers{bottom:2.8vh}
+ #covers button{padding:0 8px;font-size:.79rem}
+ #nextScene{gap:8px}
 }

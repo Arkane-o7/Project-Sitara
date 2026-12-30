@@ -57,6 +57,7 @@ const canvas=$<HTMLCanvasElement>('canvas')
 const camera=$<HTMLSelectElement>('#camera'),rate=$<HTMLSelectElement>('#rate')
 const drawer=$<HTMLDialogElement>('#drawer'),body=$('#body')
 const hud=$('#hud'),home=$('#home'),primary=$<HTMLButtonElement>('#primary')
+home.classList.toggle('orbital',options.get('opening')!=='dawn')
 const hidden=(node:HTMLElement,value:boolean)=>{if(node.hidden!==value)node.hidden=value}
 function text(css:string,s:string) {
   const node=$(css)
@@ -1864,7 +1865,7 @@ async function start(){
     const events=frameEvents.length===state.events?frameEvents:frameEvents.slice(0,state.events)
     return JSON.stringify({
       state,capture:{photo:composing,video:capture.recording()},workerTick:pilot.state.tick,backend:world.backend,driver,directed,mode:onTitle?'title':world.cameras.mode,
-      opening:onTitle?{moving:motion,elapsed}:null,
+      opening:onTitle?{moving:motion,elapsed,art:world.art()}:null,
       career:training.report(),
       replay:replay.report(),
       landing:options.has('probe')?presentedLanding:undefined,

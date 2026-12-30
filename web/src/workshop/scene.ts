@@ -9,6 +9,7 @@ import type {EarLibrary} from '../acoustics'
 import {createRenderer,low} from '../platform'
 import {loadAssembly,local} from '../assembly'
 import {bounce} from '../bounce'
+import {frameEarth,orbitalCover} from '../orbital-cover'
 import {coastalAir} from '../coastal-air'
 import {earthLayers,peninsulaLayers} from '../earth'
 import {createSky} from '../sky'
@@ -659,6 +660,30 @@ export async function openScene(canvas:HTMLCanvasElement){
     outer.updateMatrixWorld()
     chart.caption(outer,mode==='map',s,width,height)
   }
+  let art:ReturnType<typeof orbitalCover>|undefined
+  function cover(s:State,age:number,n:number,title:HTMLElement){
+    resize()
+    renderer.clear()
+    basis.copy(three).multiply(q(s.site).invert())
+    const spin=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),s.rotation)
+    const globe=basis.clone().multiply(spin).multiply(inverse)
+    const longitude=1.44+.085*Math.sin(age*.033),latitude=.25
+    outer.position.set(Math.cos(latitude)*Math.cos(longitude),Math.sin(latitude),-Math.cos(latitude)*Math.sin(longitude))
+      .multiplyScalar(1.27).applyQuaternion(globe)
+    outer.up.copy(up).applyQuaternion(globe)
+    outer.lookAt(0,0,0)
+    outer.rotateZ(.2)
+    outer.near=.005
+    outer.far=20
+    const limb=frameEarth(outer,n)
+    atmosphere.clear()
+    earth.sun.value.copy(vector(s.sun).normalize())
+    earth.drift.value.set(0,0)
+    sky.move(outer,(outer.position.length()-1)*s.radius,{s:{...s,storm:null}})
+    renderer.render(far,outer)
+    art??=orbitalCover()
+    art.draw(renderer,age,n,limb,title)
+  }
   function draw(s:State,route?:Route,path?:PlanetRoute){
     resize()
     renderer.clear()
@@ -849,7 +874,7 @@ export async function openScene(canvas:HTMLCanvasElement){
   }
   return {catalogue:(c:Catalogue)=>{catalogue=c},partZone,place,raise,isolate,
     pickSlot:(x:number,y:number)=>pick(x,y,true) as string|undefined,
-    saveCamera,replayArea,atlas:earth.day.image as HTMLImageElement,draw,prepareMoon,prepareMars,prepareLanding,forecast,contact:companion.set,rendezvous:chart.rendezvous,trail:chart.trail,fleet:chart.display,rebuild,pick:(x:number,y:number)=>pick(x,y) as number|undefined,switchTo,turn,dolly,backend,mode:()=>mode,reset:()=>switchTo(mode),
+    saveCamera,replayArea,cover,art:()=>art?.report(),atlas:earth.day.image as HTMLImageElement,draw,prepareMoon,prepareMars,prepareLanding,forecast,contact:companion.set,rendezvous:chart.rendezvous,trail:chart.trail,fleet:chart.display,rebuild,pick:(x:number,y:number)=>pick(x,y) as number|undefined,switchTo,turn,dolly,backend,mode:()=>mode,reset:()=>switchTo(mode),
     mix:(s:State,rate:number)=>mode==='map'||mode==='design'||s.journey||s.planet?undefined:listen(s,camera,ground,rate,s.capsule?Math.hypot(...relative(s)):undefined),
     optics:()=>fov,setLens:(degrees:number)=>{fov=degrees},
     stats:()=>({backend,mode,low,hardware:model.dimensions(),placement:carried.inspect(),hall:mode==='design'?room.inspect():undefined,fuselage:flightBounds(),assembly:mode==='design'?assemblyY():undefined,formation:companion.stats(camera),capsule:returning?.root.visible?returning.stats():undefined,ground:soil?.stats(),lander:lander?.root.visible?lander.stats():undefined,lab:lab?.map.visible?{

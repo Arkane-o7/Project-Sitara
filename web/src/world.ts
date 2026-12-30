@@ -27,6 +27,7 @@ import {parkedFirst} from './first'
 import {weatherPad} from './apron'
 import {buildSite} from './site'
 import {createSky} from './sky'
+import {classic,firstCard,frameEarth,orbitalCover} from './orbital-cover'
 import {SeatPages} from './seat-pages'
 import {installCabin} from './cabin'
 import {exhaust} from './exhaust'
@@ -193,6 +194,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
   const enter=async()=>{await standby;model=await ready}
   function set(mode:CameraName){cameras.mode=mode;cameras.reset()}
   const manualFrames=options.has('manual')
+  let art:ReturnType<typeof orbitalCover>|undefined
   function draw(f:Snapshot,home:boolean,elapsed:number,inspect=false,directed=false,compile?:'prepare'|'landing') {
     // Three caches shadows per camera per renderer frame. Inspection,
     // seeks and film shutter samples can share one display interval.
@@ -221,9 +223,17 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
       aerosol.clear()
       if(home)cameras.home(elapsed,frame)
       else cameras.globe(frame)
+      const limb=home&&!classic&&!inspect?frameEarth(map,firstCard):undefined
       earth.sun.value.copy(frame.light)
       sky.move(map,(map.position.length()-1)*f.radius,frame)
       if(!inspect)renderer.render(far,map)
+      if(limb){
+        const title=document.querySelector<HTMLElement>('#home section')
+        if(title){
+          art??=orbitalCover()
+          art.draw(renderer,elapsed,firstCard,limb,title)
+        }
+      }
       if(home)return
     }
     if(!model)return
@@ -664,7 +674,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     const part=model.m.parts.get(id)!
     return model.m.objects.get(id)!.localToWorld(local(part.sockets[key]).sub(local(part.pivot_enu))).toArray()
   }
-  return {renderer,backend,parallelShaders,resize,outputSize,enter,prepareTitle,prepareGround,prepareCabin,prepareIngress,draw,set,sound,microphone,cameras,position,connector,dayImage:earth.day.image as HTMLImageElement,
+  return {renderer,backend,art:()=>art?.report(),parallelShaders,resize,outputSize,enter,prepareTitle,prepareGround,prepareCabin,prepareIngress,draw,set,sound,microphone,cameras,position,connector,dayImage:earth.day.image as HTMLImageElement,
     transport:()=>model?.transport.report(),headlights:()=>model?.transport.lamps(),
     fitting:()=>model?.fitting.report(camera),rescue:()=>model?.rescue.report(),lightAtSea:()=>model?.rescue.search.report(),hall:()=>model?.effects.bay.report(),
     wet:(n:number|null)=>model?.apron.set(n),

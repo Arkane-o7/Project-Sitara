@@ -1,4 +1,6 @@
 # Known issues and untested targets
+- [The opening studies](documentation/first-signal.md#opening-studies) are a first art pass. The owner identified visible low detail and excessive controls. Rebuild the desktop title, hangar and instruments. The first standalone package passed local checks only. The public link and film are pending.
+
 - [First Signal](documentation/first-signal.md) uses existing vehicles in a new round. Saved twin spacecraft variants need additional success and failure tests. No physical mobile device check yet. Distribution and film sharing are pending. Preserve the separation between the fictional rehearsal and the satellite flight.
 
 - [Open construction on 4530](documentation/construction.md) spans four diameters and five new editable examples. No arbitrary branches, individual plumbing, adjustable radial angle, independent engine event grouping or continuous fairing shaping yet. Design files exclude history and unfinished drafts. Blueprint tests cover browser file input on emulated viewports. A physical phone remains untested. Flight losses still need visible debris and surface contact at the hardware.

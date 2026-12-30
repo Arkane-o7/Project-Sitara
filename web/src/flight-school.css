@@ -124,3 +124,23 @@
     grid-column:span 3;font-size:13px;padding-inline:1px;line-height:1.16
  }
 }
+
+/* The rehearsal and sandbox share the same orbital opening as First Signal. */
+@media(orientation:landscape){
+ #home.orbital{background:linear-gradient(90deg,transparent 23%,#040c1752 46%,#030c19dd 68%,#020a16f7),linear-gradient(0deg,#04090fc9,transparent 22%)}
+ #home.orbital section{left:55%;right:4.5%;top:49%;bottom:auto;transform:translateY(-50%)}
+ #home.orbital h1{font-size:clamp(48px,7.2vw,135px);letter-spacing:.115em}
+ #home.orbital .intro{font-size:clamp(16px,1.46vw,25px)}
+ #home.orbital .actions{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;margin-top:26px;max-width:620px}
+ #home.orbital .actions>*{grid-column:span 3;min-height:46px;line-height:1.16;padding:0 4px;font-size:clamp(13px,1.08vw,17px);text-align:center}
+ #home.orbital .actions :is(#firstFlight,#hangarOpen){grid-column:span 6;font-size:clamp(15px,1.23vw,19px);min-height:54px}
+ #home.orbital .actions:has(#resume:not([hidden])) :is(#firstFlight,#hangarOpen,#resume){grid-column:span 4}
+}
+@media(orientation:landscape) and (max-width:980px){
+ #home.orbital section{left:51%;right:3%;top:51%}
+ #home.orbital .actions{gap:5px;margin-top:14px}
+ #home.orbital .actions :is(#firstFlight,#hangarOpen){min-height:44px;font-size:14px}
+ #home.orbital .actions>*{font-size:13px;line-height:1.1;padding:0 2px;min-height:44px}
+ #home.orbital .actions #hangarOpen b{display:none}
+ #home.orbital .kicker{margin-bottom:9px}
+}
