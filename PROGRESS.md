@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M3 · Reach the rail and come home
+
+- [Play and repeat](documentation/m3-mobility.md#check-the-journey-home). See [geometry, sources G203–205 and commands](research/cabin.md#reaching-the-rail). In the crew checkout built both pilot targets with CMake. Grip01 measured a 206 mm miss. Grip04 found the nearer glove within 3.76 mm for nine stops in both suit tiers. Grip07 passed `python3 tests/mobility.py --both` and the complete three-day mission with a transfer, rewind and drift restore on both pilots.
+- Grip08 confirmed the arms were hidden. Restoring them obscured the side view. The grip11–20 trials informed the camera and stowage changes. Grip21 failed the hatch check due to my angular reference error. The corrected exports at grip23 passed profile, manifest, cabin, 65-step cover sweeps and 1,082 poses on each tier. Grip25 refreshed and validated the pilot, data and assets. TypeScript, control, photo and ray tests passed. Inspect `artifacts/verify/grip27-before-after.jpg`.
+- Grip30 exposed a one-frame race in the live test. Grip31 now waits for the displayed pose, passed the recording checks and measured joint transforms on both backends. See `grip31-mobility-live/gpu-pass.jpg`. Repeated the four compact cases, 172 boarding samples and the early return with restore. Kit checks pass with 415 sources. No solved finger wrap or native input yet. [Storage](STORAGE.md) records the superseded history archive and readback, 263,025,133 bytes saved.
+
 ## 2026-12-30 UTC · M3 · From the stick to the window and back
 
 - [Controls, results and commands](documentation/m3-mobility.md). Browser flight reads all twelve moving parts from the shared pilot, replaces only that seat and follows the helmet. Crew wide, the side windows, panel, remapped keys, touch and standard controller actions use the live flight. Seat changes queue a return. The development command is `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force` from main.

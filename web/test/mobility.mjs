@@ -30,7 +30,7 @@ try{
   const fire=(k,id)=>touch?tap(id):key(k)
   const shot=async (name,s)=>{
     console.log(tag,name,s.tick,s.mode,s.m?.activity,s.m?.hip.map(n=>n.toFixed(3)).join(' '))
-    rows.push({name,...s})
+    rows.push({name,dimensions:[w,h],...s})
     await page.screenshot({path:out+'/'+tag+'-'+name+'.jpg',quality:91})
     await checkLayout(page,tag+' '+name)
     const problems=await page.evaluate(()=>{
@@ -61,6 +61,7 @@ try{
       const ids=s.rescue.map(a=>a.id)
       assert(ids.includes('REC.Head2')&&ids.includes('REC.Head3'))
       assert.equal(ids.includes('REC.Head1'),s.mode!=='seat')
+      for(const part of ['UpperL','UpperR','ForeL','ForeR'])assert.ok(ids.includes('REC.'+part+'1'),part+' missing in '+s.mode)
       if(compare.has(name))assert.deepEqual(s.m,compare.get(name))
       else compare.set(name,s.m)
       assert.match(await node('floatSpeed').innerText(),new RegExp((100*s.m.speed).toFixed(1)+' cm/s'))
@@ -94,6 +95,8 @@ try{
     const top=await shot('upper',await frame(65))
     assert(top.m.overhead&&top.m.aligned)
     if(reduced)assert.deepEqual(near.mode,top.mode)
+    await shot('left-window',await fire('z','floatLook'))
+    assert.deepEqual((await fire('z','floatLook')).eye,top.eye)
     assert.equal((await fire('a','floatLeft')).m.activity,'push')
     const cross=await shot('cross',await frame(92))
     assert(cross.m.hip[0]>-.16&&cross.m.hip[0]<0)
@@ -101,6 +104,8 @@ try{
     const caught=await shot('grip',await frame(15))
     assert.equal(caught.m.speed,0)
     assert(!caught.m.aligned)
+    await shot('middle-window',await fire('z','floatLook'))
+    assert.deepEqual((await fire('z','floatLook')).eye,caught.eye)
     if(!touch){
       assert.deepEqual((await key('s')).m,caught.m)
       assert.deepEqual((await key('r')).m,caught.m)

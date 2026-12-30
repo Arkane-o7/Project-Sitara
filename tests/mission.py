@@ -2,7 +2,8 @@
 
 --exercise reserves a nearby training ship and an early manual burn. Without
 it the crew works a radio pass and a sunlit observation before returning in
-the day-three window. No injection of saved positions or resource values.
+the day-three window. Add --crossing for a manual cabin transfer first.
+No injection of saved positions or resource values.
 """
 import argparse
 import json
@@ -129,7 +130,30 @@ class Flight:
             self.at(self.tick+1)
 
 
-def launch(f, exercise):
+def cross_cabin(f):
+    assert f.state['canUnbuckle']
+    start=f.tick
+    assert f.command(67,0)['access']['restraints']==6
+    f.command(67,1)
+    assert f.at(start+120)['mobility']['aligned']
+    f.command(67,4)
+    assert f.at(start+210)['mobility']['activity']=='drift'
+    f.capture('drift')
+    assert f.command(67,5)['mobility']['activity']=='catch'
+    held=f.at(start+226)['mobility']
+    assert held['activity']=='grip' and -.2<held['hip'][0]<0
+    f.command(67,4)
+    assert f.at(start+420)['mobility']['hip'][0]==.62
+    f.command(67,1)
+    assert f.at(start+700)['mobility']['aligned']
+    f.command(67,2)
+    f.at(start+820)
+    fastened=f.command(67,7)
+    assert fastened['access']['restraints']==7 and 'mobility' not in fastened
+    f.command(9,1000,4)
+
+
+def launch(f, exercise, crossing=False):
     if exercise:
         f.command(40, 1, 3, 5)
     f.command(1)
@@ -145,6 +169,8 @@ def launch(f, exercise):
         assert f.at(BURN)['home']['canCommit']
         f.command(29, 2)
     else:
+        if crossing:
+            cross_cabin(f)
         duties(f)
     assert f.state['phase'] == 'deboost'
     f.phase('entry', 3000)
@@ -246,7 +272,8 @@ def verify(f, exercise):
         print(f"Prediction at orbit missed by {delta:.2f} m and {dt:+.3f} s.", flush=True)
     tape = f.exchange('log')
     assert len(tape['commands']) == len(f.inputs) and not tape['events']
-    for label in ('afloat', 'entry', 'orbit'):
+    assert {'orbit','entry','afloat','recovered'} <= f.frames.keys()
+    for label in reversed([k for k in f.frames if k!='recovered']):
         expected = f.frames[label]
         replay = f.exchange('seek '+expected['tick'])
         assert replay['state'] == expected, label
@@ -283,7 +310,7 @@ def fly(exe, options):
     directory = options.output/label if options.output else None
     with connection(exe) as send:
         f = Flight(send, directory, options.verbose)
-        launch(f, options.exercise)
+        launch(f, options.exercise, options.crossing)
         recover(f)
         verify(f, options.exercise)
     for name in options.restore:
@@ -295,11 +322,15 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--native', type=Path, default=PILOT)
     parser.add_argument('--wasm', type=Path)
-    parser.add_argument('--exercise', action='store_true')
-    parser.add_argument('--restore', nargs='+', choices=['orbit', 'entry', 'afloat', 'recovered'], default=[])
+    variant = parser.add_mutually_exclusive_group()
+    variant.add_argument('--exercise', action='store_true')
+    variant.add_argument('--crossing', action='store_true')
+    parser.add_argument('--restore', nargs='+', choices=['orbit', 'drift', 'entry', 'afloat', 'recovered'], default=[])
     parser.add_argument('--output', type=Path)
     parser.add_argument('--verbose', action='store_true')
     args = parser.parse_args()
+    if 'drift' in args.restore and not args.crossing:
+        parser.error('Restoring the drift bookmark requires --crossing')
     native = fly(args.native, args)
     if args.wasm:
         browser = fly(args.wasm, args)

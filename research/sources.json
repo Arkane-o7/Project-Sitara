@@ -3672,6 +3672,33 @@
     "reviewed": "2026-12-30"
   },
   {
+    "id": "G203",
+    "publisher": "ESA",
+    "title": "Alexander Gerst, As if I had never left, 18 July 2018",
+    "url": "https://blogs.esa.int/alexander-gerst/2018/07/18/iss-update-like-i-never-left/",
+    "supports": "Habitual reaching for handles and sensitivity to changes in their placement.",
+    "limit": "ISS experience only. No data for the dimensions of an Indian cabin.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "G204",
+    "publisher": "ESA",
+    "title": "Tim Peake, Frequently Asked Questions, 27 March 2016",
+    "url": "https://blogs.esa.int/tim-peake/2016/03/27/frequently-asked-questions/",
+    "supports": "Small pushes for translation, rails as anchors and the role of practice.",
+    "limit": "Qualitative account. No measured force or suited reach.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "G205",
+    "publisher": "NASA NTRS",
+    "title": "Pilot investigation, Nominal crew induced forces in zero-g, 1992",
+    "url": "https://ntrs.nasa.gov/citations/19930057341",
+    "supports": "Five participants on the KC-135. Vertical hand pushes averaged 151 N. Individual efforts can exceed gentle orbital impulses.",
+    "limit": "Aircraft study. Different movement and surroundings from the orbital cabin. No maximum imposed on a real astronaut.",
+    "reviewed": "2026-12-30"
+  },
+  {
     "id": "T23",
     "publisher": "W3C",
     "title": "CSS Color Module Level 4, sample colour conversion code",

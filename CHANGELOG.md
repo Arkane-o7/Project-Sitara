@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The moving crew member now reaches toward the overhead rail. You can see your own sleeves from the helmet. Repositioned the stowage to open the view of Earth on both sides of the capsule.
+
 - In the browser, [unbuckle in orbit](documentation/m3-mobility.md), push to the rail, catch, look out the window and return to the stick. Your save keeps the moving crew member and the mission clock together. Photo and video modes work during a crossing.
 
 - **Fly HLVM3** shows pitch, yaw and roll controls while the game prepares the launch. The guide respects key swaps and touch. Both browser backends can prepare views in smaller batches before starting the flight clock.

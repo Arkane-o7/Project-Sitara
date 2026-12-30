@@ -177,7 +177,10 @@ def cabin_stowage(p):
     # informed by G149–150. No inferred contents or operational markings.
     for s in (-1,1):
         for column in (0,1):
-            centre=pi/2-s*(3.5-column)*tau/18
+            # Both outboard bags clear the window sightline from the
+            # rail. Keep the neighbouring sector at its original rib.
+            angle=(40 if column else 22.6)*pi/180
+            centre=angle if s>0 else pi-angle
             span=.121
             for row,z in enumerate((38.095,38.535)):
                 h=.201 if row==0 else .219

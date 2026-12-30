@@ -326,12 +326,18 @@ export class Cameras {
         c.fov=c.aspect<.8?(side?92:82):T.MathUtils.clamp(2*Math.atan((side?.933:.824)/c.aspect)*180/Math.PI,42,76)
         c.near=.018
         if(moving){
-          // Move the eye with the simulated helmet. The panel bank runs
-          // along X. Looking at a window never moves the person to it.
-          const sign=Math.sign(eye[0])||1
-          const glance=this.cabinPeek&&moving.overhead
-          aim=frame.shipPoint(glance?[sign*1.39,-.078,38.341]:[eye[0],.072,38.536])
-          c.fov=glance?Math.min(43,Math.max(18,29/c.aspect)):Math.min(93,c.fov+moving.lift*38)
+          // Turn the eye around the head socket within the helmet.
+          // The line through the upper bore clears the raised sleeve.
+          const head=this.cabinPeek&&moving.overhead?moving.poses.find(p=>p.id==='REC.Head'+moving.seat):undefined
+          if(head){
+            const [x,y,z]=head.r,sign=Math.sign(x)||1
+            c.position.copy(frame.shipPoint([x+sign*.050,y-.026,z+.065]))
+            aim=frame.shipPoint([sign*1.39,-.086,38.428])
+            c.fov=Math.min(21,Math.max(7.9,14.1/c.aspect))
+          }else{
+            aim=frame.shipPoint([eye[0],.072,38.536])
+            c.fov=Math.min(93,c.fov+moving.lift*38)
+          }
         }
         if(!side&&f.phase==='pad'&&f.access.manual){
           const a=f.access

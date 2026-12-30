@@ -22,7 +22,7 @@
 
 [Play Web-28 Tilt](http://127.0.0.1:4364/flight.html) · [Low](http://127.0.0.1:4364/flight.html?backend=gl&quality=low) · [Checks](documentation/web-28-tilt.md). From main run `python3 .local/crew-loop/artifacts/verify/launch28-01/Sitara-Web-28-Tilt/serve_web.py --no-open --port 4364`. Press **F** to fly. **P → 1 → Enter → V → Q** brings up a plane change. **A/D** sets direction, **Enter** aligns, then **Enter** ignites when locked. Try **4** for the outside view and **F2** for a photo.
 
-Counted 99.756 GB including the engine and local Sitara movies before drift35. Forecast from main with `python3 tools/storage.py --include ~/Movies/Sitara --extra-gb N --destination .local/crew-loop/build`. A 4 GB editor build still exceeds the project budget. Preserve the sealed archive directories and the earlier exports described in [storage](STORAGE.md).
+Counted 99.570 GB including the engine and local Sitara movies before grip31. Forecast from main with `python3 tools/storage.py --include ~/Movies/Sitara --extra-gb N --destination .local/crew-loop/build`. A 4 GB editor build still exceeds the project budget. Preserve the sealed archive directories and the earlier exports described in [storage](STORAGE.md).
 
 [Tilt your orbit](http://127.0.0.1:4185/flight.html?practice=orbit) · [Controls and tests](documentation/plane-change.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter**, then **V → Q**. Choose **Normal** or **Anti-normal** with **A/D**. Press **Enter** to align, **2** to turn faster, **1** for real time and **Enter** again to ignite. Press **Enter** to cut early. Compare your measured tilt with the planned one.
 
@@ -48,7 +48,7 @@ Counted 99.756 GB including the engine and local Sitara movies before drift35. F
 
 [Play Web-22 Flight](http://127.0.0.1:4339/flight.html) · [Package details](documentation/browser-week.md#web-22-flight). The verified local ZIP is in .local/crew-loop/artifacts/package. Restart from main with `python3 .local/crew-loop/artifacts/verify/launch22-01/Sitara-Web-22-Flight/serve_web.py --no-open --port 4339`. Preserve this extraction.
 
-**Next action.** In the crew checkout after quiet and storage checks, test the visible glove gap against the GLBs and fix both arms in the shared pose. Compare with drift33-mobility-live, rerun the seated sweeps and fly home after a crossing. The unbuckling controls now work via the browser on feature/flight-controls. Protect running servers, the Web-29 route and the archived evidence. Forecast including Movies.
+**Next action.** After quiet and storage checks in the crew checkout, improve the direction of the fingers at the rail and recheck the [window and hand clearances](research/cabin.md#reaching-the-rail). Keep grip27 and grip31 as references. Prepare Web-30 with the newer launch, boarding, cabin and photo controls, after gaining enough storage under the 100 GB target. Keep all earlier proof directories immutable and leave active servers, movies and the Dawn build in place.
 
 ## Earlier optional camera checkpoints
 

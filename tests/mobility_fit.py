@@ -56,6 +56,7 @@ def check(folder,suffix,runs):
         return tree([q@v+r for v in vs],ts)
     seated={p['id']:part(p) for p in runs[1][0]}
     nearest=(1.,)
+    glove=(1.,)
     failures=defaultdict(list)
     for base,rows in runs.values():
         n=rows[0][1]['seat']
@@ -66,16 +67,28 @@ def check(folder,suffix,runs):
             for key,other in fixed.items():
                 point,_,_,dist=other.find_nearest(eye)
                 nearest=min(nearest,(dist,n,t,key))
+            pose={p['id'][4:-1]:part(p) for p in m['poses']}
             for p in m['poses']:
-                moving=part(p)
+                name=p['id'][4:-1]
+                moving=pose[name]
+                if name.startswith(('Fore','Upper')):
+                    glove=min(glove,(moving.find_nearest(eye)[3],n,t,name))
+                    pairs=['Head']
+                    if name.startswith('Fore'):
+                        pairs+=['ThighL','ThighR','KneeL','KneeR']
+                        if name=='ForeL': pairs.append('ForeR')
+                    for other in pairs:
+                        hits=moving.overlap(pose[other])
+                        if hits:
+                            failures[name,'own '+other].append((len(hits),n,t,m['lift']))
                 for key,other in fixed.items():
                     hits=moving.overlap(other)
                     if hits:
                         failures[p['id'][4:-1],key].append((len(hits),n,t,m['lift']))
-    print('tier',suffix or 'high','poses',sum(len(run[1]) for run in runs.values()),'eye clearance',nearest,flush=True)
+    print('tier',suffix or 'high','poses',sum(len(run[1]) for run in runs.values()),'eye clearance',nearest,'eye to arms',glove,flush=True)
     for where,hits in failures.items():
         print(where,'count',len(hits),'peak',max(hits),'last',max(hits,key=lambda v:v[3]),flush=True)
-    return not failures and nearest[0]>.025
+    return not failures and min(nearest[0],glove[0])>.025
 
 
 if __name__=='__main__':

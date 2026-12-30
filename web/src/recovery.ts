@@ -7,7 +7,8 @@ import {visor} from './visor'
 import {rotation,type Frame} from './coordinates'
 import type {BodyPose} from './pilot'
 
-const upperBody=['REC.Suit','REC.Head','REC.ForeL','REC.ForeR','REC.UpperL','REC.UpperR']
+const helmetView=['REC.Suit','REC.Head']
+const upperBody=[...helmetView,'REC.ForeL','REC.ForeR','REC.UpperL','REC.UpperR']
 
 // The shared simulation exports live inertial poses. Never infer boat
 // position from a sighting, a search target, or the capsule ground track.
@@ -78,6 +79,7 @@ export async function recoveryAssets(low:boolean) {
     // At handover the core supplies every joint in ECI. The static crew
     // attachment must give up ownership together, including on reverse seek.
     const seated=installed&&!view?.poses.some(a=>a.id==='REC.Suit1')?installed:undefined
+    const hiddenInSeat=frame.s.mobility?.seat===seat?helmetView:upperBody
     function place(actor:BodyPose,attached:boolean){
       const p=parts.get(actor.id)
       if(!p)throw Error('Missing recovery part '+actor.id)
@@ -86,7 +88,7 @@ export async function recoveryAssets(low:boolean) {
       if(attached)p.quaternion.copy(frame.ship).multiply(rotation(actor.q))
       else p.quaternion.copy(frame.orientation(actor.q))
       // The selected cabin camera sits inside its own helmet.
-      p.visible=!seat||!upperBody.some(prefix=>actor.id===prefix+seat)
+      p.visible=!seat||!hiddenInSeat.some(prefix=>actor.id===prefix+seat)
       if(actor.id==='REC.Ship'){
         const close=p.position.lengthSq()<130*130
         for(const child of p.children)if(child instanceof T.PointLight)child.visible=close

@@ -1,6 +1,6 @@
 # Known issues and untested targets
 
-[Moving in orbit](documentation/m3-mobility.md) follows two clear paths with estimated forces. The crew member's gloves stay together at the lap, even when a grip stops movement. The wide mobile camera cuts between mounts. Physical controller, UE and return to Earth after a crossing remain unverified. Drift35 saw a 15.45 s wait for the first WebGPU walk after a GL pass.
+[Moving in orbit](documentation/m3-mobility.md) follows two clear paths with estimated forces. The open gloves reach the rail, with individual fingers still straight in a hold. An early catch below the rail lacks solved hand contact. Narrow screens cut between fixed mounts. The complete mission after a crossing passed on both pilots. Browser controls passed in First orbit. Physical controller, low-end hardware, a continuous browser journey with the crossing and UE input remain unverified. The first WebGPU walk took 15.45 s in drift35 and 1.19 s in grip31.
 
 [Launch preparation](documentation/piloting.md#timing-comparisons) shortened the longest observed opening pauses in the development build. Cached WebGPU runs can take longer to open overall. Driver caches and low-end hardware still need verification. Rise10 found a 150 ms picture gap in the real-time WebGPU video even with a normal live countdown. Keep frame pacing on the capture matrix.
 

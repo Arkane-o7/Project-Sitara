@@ -3,12 +3,27 @@
 import assert from 'node:assert/strict'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {execFileSync} from 'node:child_process'
+import {Quaternion,Vector3} from 'three'
 import {checkQuiet} from './motion-capture.mjs'
 import {openBrowser} from './browser.mjs'
 
 const base=process.env.BASE??'http://127.0.0.1:4185'
 const out=process.env.ART??'../artifacts/verify/mobility-live'
 await mkdir(out,{recursive:true})
+const rotation=([w,x,y,z])=>new Quaternion(x,z,-y,w)
+const vector=([x,y,z])=>new Vector3(x,z,-y)
+// Check absolute joint directions as well as distances. A reflected or
+// incorrectly rotated arm can have the right radius about the module.
+function checkRig({state:s,rescue}){
+  const ship=rotation(s.site).invert().multiply(rotation(s.q))
+  for(const p of s.mobility.poses){
+    const obj=rescue.find(o=>o.id===p.id)
+    const q=ship.clone().multiply(rotation(p.q))
+    const r=vector(p.r).sub(vector(s.com)).applyQuaternion(ship)
+    assert.ok(r.distanceTo(new Vector3(...obj.position))<1e-7,p.id+' centre')
+    assert.ok(q.angleTo(new Quaternion(...obj.rotation))<1e-6,p.id+' orientation')
+  }
+}
 const browser=await openBrowser()
 try{
  for(const tag of ['gl','gpu']){
@@ -30,8 +45,11 @@ try{
     await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).audio?.ready)
     await press('b')
     await page.locator('#floatPush').waitFor()
+    // Inputs can update the panel before the first rendered cabin frame.
+    await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).state.mobility?.activity==='grip')
     const entry=await view()
     assert.equal(entry.mode,'cabin')
+    checkRig(entry)
     assert.equal(entry.driver,'WebAssembly')
     assert.equal(entry.backend,tag==='gl'?'WebGL 2':'WebGPU')
     await press('F3')
@@ -59,6 +77,9 @@ try{
       }
       return rows
     })
+    const reached=await view()
+    checkRig(reached)
+    assert.equal(reached.state.mobility.activity,'grip')
     const stop=page.waitForEvent('download',{timeout:15000})
     await press('F3')
     const item=await stop

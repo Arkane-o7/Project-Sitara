@@ -81,6 +81,46 @@ inline TransferPose floatingCrew(const CabinMotion& m) {
     return {m.hip,m.hip+thigh.apply({0.,-.412,0.}),pitch(27.8,15.),thigh,pitch(22.,15.)};
 }
 
+// The hand folds at a different height in each suit. Preserve the sleeve
+// lengths from transfer_crew.py. Solve the triangle at rail height, then
+// open the arms as the hips clear the armrests. The command and the
+// physics tick own the motion, including stopping early and replay.
+struct RailArm {
+    Vec3 shoulder,elbow;
+    Quaternion upper,lower;
+};
+
+inline RailArm railArm(const CabinMotion& m,double side) {
+    const auto index=m.seat-1;
+    const bool high=side==(index==0?-1.:1.);
+    const Vec3 a{side*.201,.409,.034}, b{side*.221,.150,.051};
+    const double open=transferEase(m.lift(),high?.150:.185,m.height);
+    if(open==0.) return {a,b,{},{}};
+    constexpr double wristY[]={.196,.208,.201};
+    const Vec3 palm{side*.032,wristY[index]+(high?.038:-.046),high?.197:.192};
+    const auto back=Quaternion::about(X,15.*rad);
+    const auto slip=transferEase(m.speed,.015,.107);
+    const auto lift=high?.0365:.038;
+    // Fit an open brace under the orange rail. The sleeves clear the
+    // instrument fascia and the hands lift off during a free crossing.
+    const auto end=back.back({side*.163-.016*m.direction.x*slip,
+                             .345-.030,38.687-m.grip().z-lift-.025*slip});
+    const auto r=end-a;
+    const auto axis=r.unit();
+    const auto pole=back.back({side*.44,-1.,0.});
+    const auto out=(pole-axis*axis.dot(pole)).unit();
+    const double upper2=(b-a).dot(b-a), lower2=(palm-b).dot(palm-b);
+    const double span=(r.dot(r)+upper2-lower2)/(2.*r.length());
+    const auto bend=a+axis*span+out*std::sqrt(std::max(0.,upper2-span*span));
+    const auto turn=[&](Vec3 from,Vec3 to) {
+        const auto v=from.unit(), w=to.unit();
+        const auto q=Quaternion{1.+v.dot(w),v.cross(w)}.unit();
+        return (Quaternion{}*(1.-open)+q*open).unit();
+    };
+    const auto upper=turn(b-a,bend-a);
+    return {a,a+upper.apply(b-a),upper,turn(palm-b,end-bend)};
+}
+
 // Local to the torso. The collar and upper arms remain on the suit.
 // The egress clock drives the gesture, including pause and replay. All
 // angles are illustrative and have no effect on forces or seat status.

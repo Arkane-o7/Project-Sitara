@@ -369,6 +369,15 @@ void seatedCrew(const Egress& exit,Tick tick,Emit emit,const CabinMotion* mover=
             part(key,person.hip+person.back.apply(pivot),person.back*local);
         };
         joint("Head",{0.,.659,.029},settle.head);
+        if(mover) {
+            const auto left=railArm(*mover,1.);
+            const auto right=railArm(*mover,-1.);
+            joint("ForeL",left.elbow,left.lower);
+            joint("ForeR",right.elbow,right.lower);
+            joint("UpperL",left.shoulder,left.upper);
+            joint("UpperR",right.shoulder,right.upper);
+            continue;
+        }
         joint("ForeL",{.221,.15,.051},settle.left);
         joint("ForeR",{-.221,.15,.051},settle.right);
         joint("UpperL",{.201,.409,.034},{});
