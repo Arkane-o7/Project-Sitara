@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · [Web 44 on disk](documentation/sangam.md#web-44)
+
+- Verified 356655d on both GitHub branches. Sang21 built the ZIP-only local package from the clean crew checkout and compared all 101 extracted files. From main run `python3 .local/crew-loop/artifacts/package/Sitara-Web-44-Sangam/serve_web.py --port 4394`. The server checked 88 inputs and hangar.html returned HTTP 200. The 121,206,614-byte local archive and SHA-256 are recorded in the guide. Sang22 on 4394 is the offline test pass. Before it, storage counted 120.737 GB including the engine and movies. The initial forecast left 50.08 GB free after a 2.42 GB allowance. The earlier Setu suite occupied about 0.50 GB.
+
 ## 2026-12-30 UTC · M5 · [Sangam in the Hangar](documentation/sangam.md)
 
 - From main use `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Open hangar.html and choose **Dock two flights**. At each orbit follow the Fleet button. **N** advances, **Enter** aligns and releases, **N** takes you to the hold and **Enter** starts docking. Try **F2** at 3 m. A single bus leaves each of two actual stages. You can still fly the first empty carrier or use **Fly satellites** to rejoin the pair.

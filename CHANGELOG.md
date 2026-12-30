@@ -1,6 +1,8 @@
 # Sitara changelog
 
 ## Unreleased
+- [Web 44 Sangam](documentation/sangam.md#web-44) packages the two-flight docking mission and revised sensor camera for local play.
+
 - In the [development Hangar](documentation/sangam.md), build two launchers with docking satellites, meet, release, pilot an approach, share power and undock. The camera follows each launch and the flight journal restores both.
 
 - The [Sangam flight core](research/sangam.md) can release one satellite from each of two rockets, settle at 15 m, rendezvous and dock or damage the ports. Both launchers stay on the fleet clock.

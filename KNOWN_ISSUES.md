@@ -1,5 +1,5 @@
 # Known issues and untested targets
-- [Sangam](documentation/sangam.md) is playable on 4185. Web 43 predates it. Dispenser dimensions and 37 J spring work are estimated. Only the chaser flight commands the deployed pair. Collision checks cover the ports, with no general hull collision or propellant plume model.
+- [Sangam](documentation/sangam.md#web-44) is playable in Web 44 on 4394 and in development on 4185. Dispenser dimensions and 37 J spring work are estimated. Only the chaser flight commands the deployed pair. Collision checks cover the ports, with no general hull collision or propellant plume model.
 
 - [Setu](documentation/setu.md) in [Web 43](documentation/setu.md#offline-results) passed the local browser suite. It uses ideal measurements, a single long-way transfer and two-vehicle clearance checks. Orbit spacing or reserve can prevent an intercept. The two map markers can overlap when very close. The close view covers intact final stages within 25 km. A distant partner can occupy only a few pixels. There is no secondary engine plume in the formation view. Separate-launch docking needs the Sangam payload in a newer build.
 
