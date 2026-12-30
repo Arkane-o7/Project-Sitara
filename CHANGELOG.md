@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The [programme simulation](research/workshop.md#a-common-mission-clock) keeps several launches moving together, including coasting, assisted steering and failures.
+
 - [Change orbit](documentation/hangar.md#change-orbit) from the map. Adjust the timing, compare paths, watch a burn or interrupt it, and reopen the resulting flight. Added a two-burn objective.
 
 - The [custom flight core](research/workshop.md#finite-burns) can forecast, arm, execute and interrupt finite burns. It uses the player's remaining fuel and actual attitude.

@@ -72,9 +72,10 @@ Mass Workshop::mass() const {
     return m;
 }
 
-void Workshop::prepare(Design candidate,int epoch) {
+void Workshop::prepare(Design candidate,int epoch,long long firstTick) {
     *this=Workshop{};
     start=epoch;
+    departure=firstTick;
     design=std::move(candidate);
     for(auto s:design.stages)fuel.push_back(s.capacity()*(s.fill*.01));
     solids=design.pairs*2;
@@ -340,7 +341,7 @@ void Workshop::snapshot(std::ostream& out) const {
        <<",\"inclination\":"<<el.inclination/rad<<",\"radius\":"<<data::radius
        <<",\"mu\":"<<data::mu<<",\"deck\":"<<data::deck<<",\"r\":";
     xyz(out,body.s.r);out<<",\"v\":";xyz(out,body.s.v);out<<",\"q\":";quat(out,body.att.q);
-    out<<",\"roll\":"<<body.att.rate.z/rad<<",\"bank\":"<<bank<<",\"start\":"<<start
+    out<<",\"roll\":"<<body.att.rate.z/rad<<",\"bank\":"<<bank<<",\"start\":"<<(departure<0?start:departure*.05)
        <<",\"world\":"<<world()<<",\"rotation\":"<<world()*spin.z<<",\"railYaw\":"<<data::rail_yaw;
     out<<",\"site\":";quat(out,site.rotation());out<<",\"sun\":";xyz(out,solar(world()).direction);
     out<<",\"origin\":";xyz(out,site.up*(data::radius+data::deck));
@@ -366,7 +367,7 @@ void Workshop::snapshot(std::ostream& out) const {
     out<<"]}";
 }
 
-std::string Workshop::request(std::string_view line) {
+std::string Workshop::request(std::string_view line,bool* accepted) {
     std::istringstream in{std::string(line.substr(0,512))};
     in.imbue(std::locale::classic());
     std::string command;
@@ -474,6 +475,7 @@ std::string Workshop::request(std::string_view line) {
         return "Invalid command";
     };
     const char* error=apply();
+    if(accepted)*accepted=error==nullptr;
     std::ostringstream out;
     out.imbue(std::locale::classic());
     out<<std::boolalpha<<std::setprecision(16)

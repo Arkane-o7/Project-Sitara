@@ -8,7 +8,7 @@
 
 [Fly reentry from your seat](http://127.0.0.1:4185/flight.html?practice=entry) · [Low graphics](http://127.0.0.1:4185/flight.html?practice=entry&backend=gl&quality=low) · [Flight guide](documentation/entry-piloting.md#from-the-cockpit). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter → X**. Tap **LEFT** three times. Choose **2** for 10×. At blackout compare the two estimated misses and choose **LEVEL**. **8** changes instruments. Use **F2** for a photo, **F3** to record and **F5** to save. Web-32 predates this display.
 
-Next on feature/flight-controls, finish the programme clock changes and tests/programme.py, then refresh the WASM pair and connect the roster, switching and replay in the browser. Keep the original solo journals. Recheck long WebGPU holds separately. Web 33 lives on 4373, development on 4185.
+Next on feature/flight-controls, merge the 920b149 depth buffers and horizon before connecting the tested programme core to the browser. The new web/test/programme.mjs still needs its Fleet button. Preserve the handoff below for 4383. Recheck strict lighting and the guided launch alongside the workshop. Keep solo history independent.
 
 **Mission lighting.** In .local/mission-light, check both quiet files and forecast including main, Unreal and Movies. UE crew playback, the window regression, launch and survey passed on High and Low. Refresh the standalone planet material after rebuilding. Continue with live visor reflections, ground steam and comparisons against artifacts/light/base-flight-motion. Preserve the parallel crew checkout.
 

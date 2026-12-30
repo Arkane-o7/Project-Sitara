@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M2, M5 · Three launches in one world
+
+The initial `python3 tests/programme.py` failed on depart 1. Added a roster to the pilot. Both pilot builds, the [new native and WASM comparison](research/workshop.md#a-common-mission-clock) on 36 commands and both launch and burn regressions passed. The first pair were 4,746,792 m apart when control switched. The third vehicle broke up in the background. In the crew checkout see artifacts/verify/yard28-* and yard33-*. CTest programme, workshop_burn, workshop, mechanics and fabric passed. Copied the new pilot pair to build/web-data and verified the 46 inputs. The programme browser test still fails at the missing Fleet button. Integrate the updated 920b149 depth buffers and horizon before the browser changes.
+
 ## 2026-12-30 UTC · M5, M7 · Seek while the previous pose is queued
 
 Integrated 92adcc4 with 5a4eca4. On 4185 the two orbital flights, kit, tsc and 46 input checks passed. The strict earthlight check failed at GPU 11000 twice. In artifacts/verify/yard24-earthlight and yard30-earthlight, two codes maximum and 13 pixels changed. See yard25-hold through yard29-matrix. The colour difference persisted when removing shadows, AO or texture finishes separately. The matrix samples did not change across a 76-frame hold. A manual WebGPU advance now waits for preceding work before changing tick. No wait on the live loop. Ran `node --experimental-strip-types test/earthlight.mjs` from web with BASE on 4185. All three complete gl and gpu passes in yard31-earthlight, yard32-a and yard32-b met the exact assertions. TypeScript passed. Keep long repeated holds open. The three suites alone cannot exclude intermittent variation. Local programme code is separate.

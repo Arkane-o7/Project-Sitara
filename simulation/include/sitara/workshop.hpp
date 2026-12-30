@@ -48,7 +48,7 @@ struct Burn {
     }
 };
 struct Workshop {
-    std::string request(std::string_view input);
+    std::string request(std::string_view input,bool* accepted=nullptr);
     Design design;
     Burn burn{};
     Rigid body{};
@@ -56,6 +56,7 @@ struct Workshop {
     std::vector<Loose> debris;
     std::deque<std::array<long long,6>> soundPath;
     unsigned active{};
+    long long departure{-1};  // Common 20 Hz epoch. Negative in isolated flights.
     int tick{}, solids{}, lever{100}, bank{}, start{7200};
     double pitch{90}, heading{90}, solidFuel{}, peak{}, peakQ{}, load{}, peakLoad{};
     double thrust{}, boosterThrust{}, pressure{}, startMass{}, estimate{}, lift{}, throttle{};
@@ -63,9 +64,9 @@ struct Workshop {
     Mass mass() const;
     bool done() const { return impact || torn; }
     double time() const { return tick*.05; }
-    double world() const { return start+time(); }
+    double world() const { return departure<0?start+time():(departure+tick)*.05; }
     double altitude() const { return body.s.r.length()-data::radius; }
-    void prepare(Design,int epoch=7200);
+    void prepare(Design,int epoch=7200,long long firstTick=-1);
     void drop();
     double reserve() const;
     void finishBurn(Burn::Mode);

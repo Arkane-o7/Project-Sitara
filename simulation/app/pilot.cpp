@@ -1,6 +1,6 @@
 // Local development client and WASM worker share the same line protocol.
 #include "sitara/api.h"
-#include "sitara/workshop.hpp"
+#include "sitara/programme.hpp"
 #include "sitara/data.hpp"
 #include <charconv>
 #include <cmath>
@@ -43,7 +43,7 @@ struct Tokens {
 };
 
 struct Pilot {
-    sitara::works::Workshop workshop;
+    sitara::works::Programme workshop;
     Handle active, original;
     Load job{nullptr,si_load_close};
     std::uint32_t source{};
