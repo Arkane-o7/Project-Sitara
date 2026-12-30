@@ -12,6 +12,9 @@ export function deckLight(parts:Map<string,T.Object3D>,grain:T.Texture){
   const arrived=uniform(0).setGroup(renderGroup)
   const bounced=uniform(0).setGroup(renderGroup)
   const landing=parts.get('REC.Landing')!
+  const chairs=[1,2,3].map(id=>({
+    part:parts.get('REC.Chair'+id)!,socket:uniform(new T.Vector3()).setGroup(renderGroup)
+  }))
   const view=normalize(cameraPosition.sub(positionWorld))
   const face=normalWorld
   const p=positionLocal
@@ -29,6 +32,18 @@ export function deckLight(parts:Map<string,T.Object3D>,grain:T.Texture){
   const key=normalize(vec3(-1.24,4.04,-2.86).sub(station))
   const reflected=inverse.mul(vec4(reflect(view.negate(),face),0)).xyz
   const highlight=dot(reflected,key).clamp(0,1).pow(19)
+  // The caster locations are measured in the chair frame in
+  // recovery_platform.py. The three origins move independently along
+  // and across the rails. Keep the occlusion on the upper tread only.
+  const openFloor=chairs.map(({socket})=>{
+    const delta=station.xz.sub(socket.xz)
+    const wheel=vec2(abs(delta.x).sub(.179),abs(delta.y.sub(.032)).sub(.135))
+    const contact=exp(dot(wheel,wheel).mul(-338)).mul(.81)
+    const under=delta.mul(vec2(3.56,3.18))
+    const frame=exp(dot(under,under).negate()).mul(.56)
+    const lift=smoothstep(.005,.14,abs(above).add(abs(socket.y.sub(2.027)))).oneMinus()
+    return frame.oneMinus().mul(contact.oneMinus()).oneMinus().mul(lift).oneMinus()
+  }).reduce((a,b)=>a.mul(b))
   const cache=new Map<string,T.MeshStandardNodeMaterial>()
   function decorate(o:T.Object3D,kind:string){
     if(!(o instanceof T.Mesh)||!(o.material instanceof T.MeshStandardMaterial))return
@@ -47,6 +62,8 @@ export function deckLight(parts:Map<string,T.Object3D>,grain:T.Texture){
       const sheen=vec3(.16,.22,.29).mul(grazing).mul(side.mul(.66).add(.34))
         .add(vec3(.165,.124,.075).mul(highlight))
       n.emissiveNode=materialColor.rgb.mul(sheen).mul(bay)
+    }else if(kind==='track'){
+      n.aoNode=openFloor
     }else if(kind==='wall'){
       const y=p.z.negate()
       const st=vec2(y.add(p.x),p.y)
@@ -86,6 +103,7 @@ export function deckLight(parts:Map<string,T.Object3D>,grain:T.Texture){
         const lip=exp(abs(abs(p.x).sub(1.65)).mul(-5)).mul(.28)
         n.colorNode=materialColor.rgb.mul(grit).mul(lip.oneMinus())
         n.roughnessNode=rough
+        n.aoNode=openFloor
         n.lightMapNode=amber.add(floor).mul(bay).mul(bounced)
       }
     }
@@ -100,7 +118,9 @@ export function deckLight(parts:Map<string,T.Object3D>,grain:T.Texture){
     if(['walls','fenders','bulkhead'].includes(surface))decorate(o,'wall')
   })
   landing.traverse(o=>{
-    if(o instanceof T.Mesh&&['finish.tread','finish.antiskid','finish.coaming'].includes(o.material.name))decorate(o,'platform')
+    if(!(o instanceof T.Mesh))return
+    if(['finish.tread','finish.antiskid','finish.coaming'].includes(o.material.name))decorate(o,'platform')
+    if(o.userData.surface==='platform'&&['finish.steel','finish.rib'].includes(o.material.name))decorate(o,'track')
   })
   for(const [name,obj] of parts)if(/^REC\.(Suit|Upper|Fore|Thigh|Boot)/.test(name)){
     obj.traverse(o=>{
@@ -114,6 +134,10 @@ export function deckLight(parts:Map<string,T.Object3D>,grain:T.Texture){
     if(landing.visible){
       landing.updateMatrix()
       inverse.value.copy(landing.matrix).invert()
+      for(const {part,socket} of chairs){
+        if(part.visible)socket.value.copy(part.position).applyMatrix4(inverse.value)
+        else socket.value.set(0,0,0)
+      }
     }
     if(ship.visible){
       ship.updateMatrix()

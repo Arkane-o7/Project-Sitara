@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M2, M5 · Recovery and custom flight together
+
+Verified the remote annotated playable-m5-web-33-hangar tag and peeled source 662fe6f. Merged d011233 into the development checkout and rebuilt native pilot and fabric_test plus WASM pilot and effects. Replaced both pairs under build/web-data. On 4185, RECOVERY=1 ONLY=gl,gpu node --experimental-strip-types test/flight-school-orbit.mjs in web completed both flights at tick 3021775. The sampled reports matched byte for byte. Reviewed the water contact, tow, seats and orbital frames. workshop-control passed breakup, retry, booster and core release, cutoff and restart on both paths. See artifacts/verify/yard17-* in the crew checkout. CTest workshop, mechanics and fabric, 65 native versus WASM commands, tsc, 46 web inputs and kit passed. Existing Web 33 on 4373 stays at the tagged source. Rebuild generated web inputs in other checkouts before testing there.
+
 ## 2026-12-30 UTC · M2, M5, M7 · Web 33, Hangar
 
 [Play Web 33](http://127.0.0.1:4373/flight.html) · [Build rocket](http://127.0.0.1:4373/hangar.html) · [Low graphics](http://127.0.0.1:4373/flight.html?backend=gl&quality=low) · [Offline notes](documentation/web-33-hangar.md). From main run `python3 .local/crew-loop/artifacts/package/Sitara-Web-33-Hangar/serve_web.py --port 4373`. Start **First flight** and press **Space**, or **Build rocket**, launch Aaroh 01 and look back along the stack with **V** twice. Use **4** for the map, **F2** for a photo and **F3** to record.
@@ -21,6 +25,12 @@ The workshop uses pilot commands, the same atmosphere, terrain, vehicles, wake a
 ## 2026-12-30 UTC · M1–M3 · Fly the player's own design
 
 The owner's expanded game brief puts free vehicle construction, mission choice and learning from failed launches ahead of further camera work. Built the [shared flight model](research/workshop.md). The previous pilot failed the new command test. After building both pilot targets, `python3 tests/workshop.py --wasm build/wasm/pilot.mjs` passed 65 native and WASM requests. Scout reached a 190.573 × 240.853 km osculating orbit in the sampled run, while a single stage rose above 100 km and broke up on return. The 5 g limit extended the Scout core beyond T+200, so the test checks actual residual fuel and later separation. The 55-command precursor, build logs, ten native regression cases and 46 prepared inputs are in artifacts/verify/yard03-*. The crew tree has the refreshed pilot. Other worktrees must rebuild their inputs. No custom-stack browser claim yet. Keep using the cockpit link below for the playable rehearsal.
+
+## 2026-12-30 · Contact wash, moving wheel shade and lit flotation hardware
+
+- [Daybreak review and exact tests](documentation/daybreak.md). On f9211f3, `ctest --test-dir build/mission-native -R '^fabric$'` failed the new lightable strap check. The first conformal strips passed but `node web/test/bag-survey.mjs artifacts/light/tape1` and `python3 tools/compare_floats.py artifacts/light/tape1` failed the outer radius. Moved the fabric inward and strengthened the radial check. Rebuilt fabric_test and pilot in build/mission-native, effects in build/wasm, copied effects.mjs and effects.wasm to build/web-data. CTest passed in build/tape and build/mission-native. Both comparisons passed on tape2. The six-bag check has 22,548 opaque and 300 ribbon triangles High, 8,372 and 220 Low. No forces, clocks or gas logic changed.
+- On 4380 the water test covered both tiers, night and a phone viewport. Compare artifacts/light/lifeboat-water and tape2-water. Compared the splash and wake at steps 45 and 130 in wash-water. Boat-beam, tsc, both deck-crew-finish runs and the 46 file web input test passed. See research/recovery.md for residual projection errors.
+- The first Mac package completed the alternate arc on Low in 6.07 ms median, 7.97 ms p95 and 15.67 ms maximum. The earlier Low stall did not repeat. The High return route matched the shared seed, events, commands, recording and flight state over 33,186 measured frames and 4,829 state samples. See artifacts/light/mac-return.log and artifacts/package/checks/Sitara-Mac-Daybreak/offscreen. The new shared mesh requires a separate recook. The packaged rerun, new web playback and alternate seat order are in progress.
 
 ## 2026-12-30 · Matched shots and orbital sunset
 
