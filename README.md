@@ -38,6 +38,8 @@ For the live crew cameras run `npm --prefix web run dev -- --port 4350` in the s
 
 ## Play the browser build
 
+[Watch the CE20 cut off](documentation/upper-light.md) in the [development flight](http://127.0.0.1:4185/flight.html?practice=upper). Press **Enter**, drag to see the nozzle against space and use **Enter** at zero speed error. To ride a booster, start with **F**, choose **West booster**, press **V** and use **Enter** at T+136 s. The four readings switch to the departing stage. Web-27 retains the earlier effect.
+
 [Practice upper cutoff](http://127.0.0.1:4185/flight.html?practice=upper) with the [revised CE20](documentation/ce20.md). From main use `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter**, then **I**. Pause for a closer look. Choose **Cryogenic stage → Isolate → CE20 engine → Filter** and select **Section**. **I** returns you to the ship. Resume and cut near zero speed error. The ship keeps flying in inspection unless paused.
 
 [**Plan the return**](http://127.0.0.1:4185/flight.html?practice=orbit) in the development build. Press **Enter**, **1** for real time, then **N** for Return to Earth. Choose **Plan day three** and **4** for the [return map](documentation/return-map.md). Pick **Landing** to see the recovery area. **N** returns to the orders. Compare the earlier pass before choosing. This needs the current Wasm pilot and `shore.bin` in the [web inputs](tools/web_data.py).

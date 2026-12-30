@@ -1,11 +1,14 @@
 // Both flight camera paths live on real controllers. Check pose against native after capture.
 import {openBrowser} from './browser.mjs'
+import {checkLayout} from './pilot-layout.mjs'
 import assert from 'node:assert/strict'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {execFileSync} from 'node:child_process'
 
 const out=process.env.ART??'../artifacts/track/web'
 const base=process.env.BASE??'http://127.0.0.1:4173'
+const cases=process.env.ONLY?.split(',')??['gpu','gl','touch']
+assert.ok(cases.length&&cases.every(t=>['gpu','gl','touch'].includes(t)))
 const browser=await openBrowser()
 const ticks=[0,1200,2800,3500,3800,3900,3919,3919,3920,3921,3925,3930,3940,3960,3960,3960,3980,3980,3980,4020,4020,4020,4100,4700,8000,11000,11000,15500,18000,18000,18000]
 const keys='y--yyyyy------yy-ycyyy----y--yy'
@@ -14,6 +17,7 @@ const enu=([x,y,z])=>[x,-z,y]
 await mkdir(out,{recursive:true})
 try {
  for(const [tag,query,width,height] of [['gpu','',1280,720],['gl','&backend=gl&quality=low',1366,768],['touch','&quality=low',393,852]]){
+  if(!cases.includes(tag))continue
   const touch=tag==='touch'
   const page=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch})
   const failures=[],data=[]
@@ -21,7 +25,7 @@ try {
   page.on('console',m=>{if(m.type()==='error')failures.push(m.text())})
   const read=()=>page.evaluate(()=>JSON.parse(window.render_game_to_text()))
   const step=async(dt=0)=>{await page.evaluate(ms=>window.advanceTime(ms),dt*50);return read()}
-  await page.goto(base+'/flight.html?manual&probe'+query)
+  await page.goto(base+'/flight.html?manual&probe&mute'+query)
   for(const sel of ['#begin','#primary','#primary','#primary']){
     await page.locator(sel)[touch?'tap':'click']()
     await step()
@@ -31,7 +35,7 @@ try {
     await step(t-Number((await read()).state.tick))
     if(keys[index]!=='-'){
       if(touch){
-        const available=await page.locator('#camera optgroup option:enabled').evaluateAll(opts=>opts.map(o=>o.value))
+        const available=await page.locator('#camera #flightMounts option:enabled').evaluateAll(opts=>opts.map(o=>o.value))
         const mode=(await read()).mode
         const name=keys[index]==='c'?'chase':available[available.indexOf(mode)+1]??'chase'
         await page.selectOption('#camera',name)
@@ -43,9 +47,19 @@ try {
     const ended=await page.locator('#notice:visible').filter({hasText:/surface/}).count()>0 && g.mode==='chase' && index===25
     if(index===25)assert(ended)
     if(index===26)assert(await page.locator('option[value=booster]').isDisabled())
-    if(index===7 && touch){
+    if(touch&&views[mode]>=7&&state.phase==='ascent'){
       const rect=await page.locator('#instruments').boundingBox()
-      assert(rect.y>height*.56 && rect.y+rect.height<height-64)
+      // The full cutoff panel owns the lower rail from upper ignition.
+      // Preserve the pre-separation placement check and cover both rails.
+      const placed=rect&&(state.upper?
+        rect.y>=60&&rect.y+rect.height<height*.38:
+        rect.y>height*.56&&rect.y+rect.height<height-64)
+      if(!placed)await page.screenshot({path:out+'/'+tag+'-failed-'+index+'.png'})
+      assert(placed,mode+' at '+t+' instruments obscured '+JSON.stringify(rect))
+      await checkLayout(page,mode+' '+t)
+      const command=await page.locator('#procedure').boundingBox()
+      assert(!command||rect.y+rect.height<=command.y,
+        mode+' at '+t+' instruments overlap controls by '+(rect.y+rect.height-(command?.y??0))+'px')
     }
     if(index===7){
       await page.keyboard.press('ArrowLeft')

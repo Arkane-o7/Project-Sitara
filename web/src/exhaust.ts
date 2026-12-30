@@ -84,7 +84,7 @@ export async function exhaust(model:Assembly,low:boolean,air:T.Texture) {
   const heat=core.mul(smoothstep(1,32,along).mul(.84).oneMinus())
   const burn=smoothstep(.749,.751,uv().y).mul(smoothstep(.499,.501,uv().x).oneMinus())
   // Only the high radiance solid streaks use the amber rolloff. Leave
-  // the blue upper stage, escape pulses and water on their own colours.
+  // the liquid core, escape pulses and water on their own colours.
   const solid=burn.mul(smoothstep(4,7,weight.r)).mul(release)
   const ember=mix(vec3(.39,.059,.008),vec3(1,.83,.57),heat)
     .mul(weight.r).mul(turbulent.mul(.58).add(.355)).mul(flutter.mul(.43).add(1))
@@ -115,6 +115,13 @@ export async function exhaust(model:Assembly,low:boolean,air:T.Texture) {
   const blend=cooling.mul(smoothstep(86,214,along)).mul(.9).oneMinus()
   material.colorNode=mix(cooled,source.mul(vec3(.76,.88,1)).mul(skylight).add(reflected),steam)
   material.opacityNode=weight.a.mul(mask.r).mul(feather).mul(blend).clamp(0,1)
+  // The CE20's high-altitude gas adds a faint radiance along the view.
+  // Keep cloud and solid-particle alpha out of this path. Use the same
+  // centres, widths and weights as the shared C++ renderer.
+  const hydrogen=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,
+    forceSinglePass:true,fog:false,blending:T.AdditiveBlending})
+  hydrogen.colorNode=weight.rgb
+  hydrogen.opacityNode=weight.a.mul(mask.r)
   const plume=new T.Mesh(geometry,material)
   plume.frustumCulled=false
   plume.renderOrder=4
@@ -321,6 +328,7 @@ export async function exhaust(model:Assembly,low:boolean,air:T.Texture) {
       for(const lamp of lights)lamp.visible=false
     }
     bindLights(!closed&&(armed||drill||exterior&&f.phase==='ascent'))
+    plume.material=f.firing===8&&n>0&&lib._si_plume_count(handle,4)===n?hydrogen:material
     plume.visible=n>0
     if(!n)return
     plume.position.copy(eye)

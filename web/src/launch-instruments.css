@@ -113,19 +113,19 @@
 @media(max-height:510px) and (orientation:landscape){
   #hud #procedure:has(#reviewTurn:not([hidden])){left:auto;right:10px;width:210px;padding:7px}
   #hud #procedure:has(#reviewTurn:not([hidden])) #hint{line-height:1.25}
-  #hud:has(#launchReadings:not([hidden])) > #caption{
+  #hud:has(#launchReadings:not([hidden]),#instruments.mountedAscent) > #caption{
     left:190px;right:calc(var(--x) + 250px);bottom:66px;transform:none;padding:3px;font-size:11px;max-width:none;text-align:center
   }
 }
 @media(max-width:600px) and (orientation:portrait){
-  #hud:has(#launchReadings:not([hidden])) #cue:not(:empty){
+  #hud:has(#launchReadings:not([hidden]),#instruments.mountedAscent) #cue:not(:empty){
     bottom:51px;right:auto;margin:0;max-width:37vw;white-space:normal;text-align:left;line-height:1.1
   }
-  #hud:has(#launchReadings:not([hidden])) > #caption{
+  #hud:has(#launchReadings:not([hidden]),#instruments.mountedAscent) > #caption{
     bottom:calc(var(--y) + 48px);max-width:52vw;right:9px;left:auto;transform:none;
     text-align:right;line-height:1.12;font-size:11px;padding:3px 6px
   }
-  #hud:has(#launchReadings:not([hidden])) #procedure{bottom:calc(var(--y) + 85px)}
+  #hud:has(#launchReadings:not([hidden]),#instruments.mountedAscent) #procedure{bottom:calc(var(--y) + 85px)}
   #hud:has(#launchReadings:not([hidden])) #procedure:not(.flying,.inOrbit) :is(#returnOpen,#guideOpen){
     width:49%;padding-inline:1px;font-size:12px;margin-top:7px
   }

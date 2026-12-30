@@ -131,3 +131,30 @@
  #hud #procedure.inOrbit.flying #stickKeys{gap:3px}
  #slewReadings dd{font-size:10px}
 }
+
+/* Portrait shares launch captions. On short wide screens leave the
+   narrow left rail to the mount and its separation event. */
+@media(max-height:570px) and (orientation:landscape){
+ #hud #instruments.mountedAscent{
+  top:calc(var(--y) + 49px);transform:none;padding:0 7px;width:153px
+ }
+ #hud #instruments.mountedAscent #channels{gap:2px}
+ #hud #instruments.mountedAscent #location{margin:0 0 3px}
+ #hud:has(#instruments.mountedAscent) #cue:not(:empty){
+  top:auto;bottom:46px;max-width:155px;font-size:11px;line-height:1.1
+ }
+ #hud:has(#instruments.mountedAscent) > #caption{
+  left:176px;right:calc(var(--x) + 248px);bottom:66px;transform:none;font-size:11px;
+  padding:2px 3px;line-height:1.1;text-align:center;max-width:none
+ }
+}
+
+@media(max-width:600px) and (orientation:portrait){
+ #hud:not(.reviewing):has(#instruments.flightLens) #camera{
+  flex:1 1 144px;max-width:144px;padding-inline:5px
+ }
+}
+@media(max-width:380px) and (orientation:portrait){
+ #hud:not(.reviewing):has(#instruments.flightLens) #log span{display:none}
+ #hud:not(.reviewing):has(#instruments.flightLens) #log{text-transform:capitalize}
+}

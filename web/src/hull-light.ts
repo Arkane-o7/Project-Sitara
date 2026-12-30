@@ -86,6 +86,7 @@ export function hullLight(m:Assembly,grain:T.Texture){
       obj.material=n
     })
   }
+  finish(m.objects.get('CY')!,false)
   finish(m.objects.get('SM')!,false)
   finish(cm,true)
   function update(frame:Frame,disc:ReturnType<typeof discLight>|null,day:number){

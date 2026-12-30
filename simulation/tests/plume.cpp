@@ -172,6 +172,63 @@ int main() {
     CHECK(litParts!=sample(197,137,0,0,2.));
     for(int i=0;i<12;i++)s[SI_FX_EJECT+7*i+6]=0;
     CHECK(sample(197,137,0,0,2.).empty());
+    // Free expansion from one CE20. Check the aperture and dilution in
+    // broadside, then change the camera without advancing the flight.
+    for(int low:{0,1}){
+        auto* outlet=s+SI_FX_NOZZLE+12;
+        outlet[0]=.21;outlet[1]=33.;outlet[2]=9.;
+        s[SI_FX_FLOW+3]=49.107;
+        s[SI_FX_PAD+2]=12800000.;
+        const auto view=sample(915.45,855.45,8,low,0);
+        CHECK(!view.empty() && !count(SI_EXHAUST) && !count(SI_HALO));
+        CHECK(count(SI_BURN)*4*SI_FX_STRIDE==int(view.size()) && !si_plume_lamp(f));
+        CHECK(sample(915.45,855.45,8,low,0)==view && !si_plume_changed(f));
+        int lips=0;
+        double nearPeak=0,farPeak=0,extent=0;
+        for(size_t k=0;k<view.size();k+=4*SI_FX_STRIDE){
+            const auto* v=view.data()+k;
+            const auto* q=v+2*SI_FX_STRIDE;
+            const double d=outlet[2]-.5*(v[2]+q[2]);
+            const double radius=.5*std::abs(v[0]-q[0]);
+            CHECK(std::abs(.5*(v[0]+q[0])-outlet[0])<1.e-5);
+            CHECK(std::abs(.5*(v[1]+q[1])-outlet[1])<1.e-5);
+            CHECK(d>0. && d<14.);
+            if(d<.19){
+                CHECK(radius>=.689 && radius<.790);
+                nearPeak=std::max(nearPeak,double(v[8]));
+                ++lips;
+            }
+            if(d>7.)farPeak=std::max(farPeak,double(v[8]));
+            extent=std::max(extent,d);
+        }
+        CHECK(lips>=1 && nearPeak>.025 && nearPeak<.45);
+        CHECK(farPeak>0. && farPeak<nearPeak*.18 && extent>9.);
+        CHECK(count(SI_BURN)<=(low?22:36));
+        s[SI_FX_WIND]=45.;
+        s[SI_FX_PAD+2]=-400000.;
+        CHECK(sample(915.45,855.45,8,low,0)==view);
+        s[SI_FX_WIND]=-5.;
+        s[SI_FX_UP+1]=1.;s[SI_FX_UP+2]=0.;
+        const auto axial=sample(915.45,855.45,8,low,0);
+        CHECK(axial!=view && !axial.empty());
+        double transmission=1.;
+        for(size_t k=0;k<axial.size();k+=4*SI_FX_STRIDE){
+            const auto* v=axial.data()+k;
+            const auto* q=v+2*SI_FX_STRIDE;
+            CHECK(std::abs(std::abs(q[0]-v[0])-std::abs(q[1]-v[1]))<1.e-5);
+            transmission*=1.-v[8];
+        }
+        CHECK(transmission>.25 && transmission<.95);
+        s[SI_FX_UP+1]=0.;s[SI_FX_UP+2]=1.;
+        CHECK(sample(915.45,855.45,8,low,0)==view);
+        s[SI_FX_FLOW+3]=12.;
+        const auto reduced=sample(915.45,855.45,8,low,0);
+        CHECK(!reduced.empty() && reduced[8]<view[8]);
+        CHECK(sample(915.45,855.45,0,low,0).empty());
+        s[SI_FX_FLOW+3]=0.;
+        CHECK(sample(915.45,855.45,8,low,0).empty());
+        s[SI_FX_PAD+2]=-5.;
+    }
     s[70]=.68;
     sample(1300,1240,16,0,0);
     CHECK(count(SI_BURN)>4 && !count(SI_EXHAUST));

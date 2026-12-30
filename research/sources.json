@@ -3483,6 +3483,42 @@
     "reviewed": "2026-12-29"
   },
   {
+    "id": "G182",
+    "publisher": "NASA Marshall",
+    "title": "High-Speed Observer · NASA/TM-2001-210798",
+    "url": "https://ntrs.nasa.gov/api/citations/20010021695/downloads/20010021695.pdf#page=7",
+    "supports": "Low visible emission in nominal liquid hydrogen and oxygen exhaust. Bright streaks can indicate contaminants.",
+    "limit": "Space Shuttle engines and test instrumentation. No CE20 photometry or chamber prediction.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "G183",
+    "publisher": "General Dynamics Convair via NASA",
+    "title": "CASD-NAS-73-020 · RCS jet flow, p. 32 of PDF",
+    "url": "https://ntrs.nasa.gov/api/citations/19740004417/downloads/19740004417.pdf#page=32",
+    "supports": "Near-vacuum far-field approximation with radial dilution and a denser core.",
+    "limit": "RCS analogy only. Cannot determine the near field, radiation law or expansion angle of a cryogenic upper stage.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "G184",
+    "publisher": "NASA NTRS",
+    "title": "Measurement and analysis of a small nozzle plume in vacuum",
+    "url": "https://ntrs.nasa.gov/citations/19930017372",
+    "supports": "Independent measurements sample both distance from the exit in diameters and transverse offset.",
+    "limit": "Nitrogen experiment with pressure and direction probes. No visible light or scale transfer to CE20.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "G185",
+    "publisher": "NASA",
+    "title": "Thermal Design for Spaceflight · Earth albedo",
+    "url": "https://ntrs.nasa.gov/api/citations/20230003714/downloads/Thermal%20Design%20for%20Spaceflight.pptx.pdf#page=32",
+    "supports": "Reflected light varies with illumination, surface and cloud cover. Separate planetary and direct solar terms.",
+    "limit": "Broad energy balance. No measured RGB response for launch hardware or the nominal rehearsal.",
+    "reviewed": "2026-12-30"
+  },
+  {
     "id": "T23",
     "publisher": "W3C",
     "title": "CSS Color Module Level 4, sample colour conversion code",

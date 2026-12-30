@@ -205,6 +205,12 @@ h2{font-size:24px;letter-spacing:-.025em;font-weight:500;margin:0}
 
 @media(max-width:600px) and (min-height:610px) and (orientation:portrait){
  #instruments.mountedAscent{top:auto;bottom:calc(var(--y) + 68px);transform:none}
+ /* Keep the mounted camera clear of the automatic pilot's takeover
+    control. With a live stick, the readings return to the top rail. */
+ #hud:has(#procedure:not([hidden],.flying) #piloting:not([hidden])) #instruments.mountedAscent{
+  bottom:calc(var(--y) + 138px)
+ }
+ #hud:has(#procedure.flying) #instruments.mountedAscent{bottom:auto}
 }
 
 #home footer{justify-content:flex-start}

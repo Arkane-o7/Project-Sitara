@@ -49,8 +49,9 @@ struct si_plume {
     unsigned seed=0,fire=0;
 
     Vec3 point(int i) const {return {state[i],state[i+1],state[i+2]};}
-    void card(int channel,Vec3 at,Vec3 horizontal,Vec3 vertical,Vec3 rgb,double alpha,int tile){
-        if (alpha<.001) return;
+    void card(int channel,Vec3 at,Vec3 horizontal,Vec3 vertical,Vec3 rgb,double alpha,int tile,
+              double threshold=.001){
+        if (alpha<threshold) return;
         if (total>=SI_FX_LIMIT){total=SI_FX_LIMIT+1;return;}
         sprites[total]={at,horizontal,vertical,rgb,at.dot(front),std::min(1.,alpha),tile,total};
         ++counts[channel];++total;
@@ -230,12 +231,49 @@ struct si_plume {
         if(torque.z!=0){nozzle(0,torque.z>0?1:0);nozzle(2,torque.z>0?1:0);}
     }
 
+    // Estimated CE20 luminosity. Project each expanding cross section as
+    // a soft ellipsoid. Integrate density over a short length of gas, then
+    // conserve its contribution across camera angles and sampling rates.
+    // See research/upper-light.md for the limits of the visual fit.
+    void cryogenic(Vec3 outlet,double power) {
+        constexpr double lip=.690; // Inner radius in blender/cryogenic.py
+        constexpr double reach=jetReach[3];
+        const int n=low?20:34;
+        const Vec3 normal=down.cross(front);
+        const double lateral=std::clamp(normal.length(),0.,1.);
+        const Vec3 side=lateral<1.e-6?right:normal/lateral;
+        const Vec3 face=side.cross(front).unit();
+        const double axial2=1.-lateral*lateral;
+        const auto plane=[=](int i){
+            const double u=double(i)/n;
+            return reach*u*(.29+.71*u);
+        };
+        // G178. Once ambient pressure is negligible relative to the
+        // reported exit pressure, spreading approaches a fixed limit.
+        const double expansion=1.-std::sqrt(std::clamp(pressure/5000.,0.,1.));
+        for(int j=0;j<n;++j){
+            const double a=plane(j),b=plane(j+1),d=.5*(a+b);
+            const double width=lip+(.19+.29*expansion)*d;
+            const double column=lip+(.13+.105*expansion)*d;
+            const double density=lip*lip/(column*column);
+            const double length=2.28*(b-a);
+            const double span=std::sqrt(axial2*width*width+lateral*lateral*length*length);
+            const double weight=.285*power*density*(b-a)/span*(1.-smooth(.45,1.,d/reach));
+            const double hot=lip/column;
+            const Vec3 tint=Vec3{.22,.345,.59}*(1.-hot)+Vec3{.76,.81,.93}*hot;
+            // Discard only negligible samples. A fixed .001 cut loses
+            // more light in the axial view, where weights are distributed
+            // over a larger area at the tail of each projected ellipse.
+            card(SI_BURN,outlet+down*d,side*width,face*span,tint,weight,14,1.e-7);
+        }
+    }
+
     void jets(){
         if(age<0 || !fire) return;
         // Normalisation flows set the visual envelope only. A closed engine
         // never emits. Pressure widens the envelope as the vehicle rises.
         constexpr double scale[]={1850.,1850.,567.,49.};
-        constexpr double radius[]={1.19,1.19,.604,1.15};
+        constexpr double radius[]={1.19,1.19,.604};
         constexpr int owner[]={0,1,2,2,3};
         const double expansion=1.-std::clamp(std::pow(pressure/101325.,.33),0.,1.);
         for(int b=0;b<5;++b){
@@ -244,12 +282,13 @@ struct si_plume {
             const double power=std::sqrt(std::clamp(state[SI_FX_FLOW+stage]/scale[stage],0.,1.7));
             if(power<1e-5) continue;
             const Vec3 outlet=point(SI_FX_NOZZLE+3*b);
+            if(stage==3){cryogenic(outlet,power);continue;}
             const bool solid=stage<2;
             const double r=radius[stage], roll=world*24.+b*5.;
             const double l=jetReach[stage]*(.56+.44*power)*(.95+.036*std::sin(roll));
-            const Vec3 tint=solid?Vec3{1.,.24,.035}:stage==2?Vec3{1.,.39,.135}:Vec3{.21,.38,1.};
-            const Vec3 hot=solid?emission:stage==2?Vec3{.95,.65,.39}:Vec3{.57,.84,1.};
-            const double flux=(solid?8.9:stage==2?3.2:1.51)*power;
+            const Vec3 tint=solid?Vec3{1.,.24,.035}:Vec3{1.,.39,.135};
+            const Vec3 hot=solid?emission:Vec3{.95,.65,.39};
+            const double flux=(solid?8.9:3.2)*power;
             // The deck is local to the launcher. A vehicle in orbit can
             // be millions of metres below its original tangent plane.
             const auto offset=outlet-pad;

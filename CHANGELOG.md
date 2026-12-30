@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Watch upper cutoff and ride the departing booster](documentation/upper-light.md). The upper engine now emits a faint spreading glow driven by simulated flow. Sunlit Earth reflects from the upper stage. In mounted views, small screens keep the instruments clear of the staging controls and captions.
+
 - [Inspect the CE20 during a burn](documentation/ce20.md). Both vehicle meshes have a narrower hollow nozzle, offset duct, pipework and thrust mount. Filter the engine as one unit in flight and cut through its parts. Phone users can read the part assumptions in the lab.
 
 - [Web-27 Pilot](documentation/web-27-pilot.md) brings manual upper cutoff and the return map into the local game. Both launch guides include the new pilot controls. The downloadable return photo matches the clean game frame pixel for pixel in both tested rendering modes.

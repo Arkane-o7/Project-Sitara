@@ -62,6 +62,13 @@ try{
       assert.equal(+powered.tick,17109)
       assert.ok(powered.upper.canCut&&powered.upper.manual&&powered.thrust>0)
       assert.ok(files.some(f=>f.endsWith(tag==='gl'?'/vehicle-low.glb':'/vehicle.glb')),files.join(' '))
+      if(process.env.CUTOFF_LIGHT==='1'){
+        const {cutoffLight}=await import('./upper-light.mjs')
+        await step(400)
+        await cutoffLight({out,tag,key,photo,step,width,height})
+        assert.deepEqual(errors,[])
+        continue
+      }
       await photo('burn',0,0)
       await photo('along',-176,55)
       await photo('other',248,48)

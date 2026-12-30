@@ -2,6 +2,16 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M1, M4 and M6 · See the upper burn and pilot from a mounted camera
+
+[Watch cutoff](http://127.0.0.1:4185/flight.html?practice=upper) with the [revised upper light](documentation/upper-light.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter**, drag to frame the engine against space, **F2** for a photo and **Enter** in flight near zero speed error. To ride a departing booster, **F** from the title, choose **West booster**, **V** for manual stages and **Enter** at T+136 s.
+
+Verified fce26611efb1125bdde969c32938e2db452fa06b on both GitHub branches. bell36 staged the two checked GLBs and companion data on main. Asset checks, 46 web inputs, kit, TypeScript and both 50-plane section runs passed there.
+
+[Evidence and commands](documentation/upper-light.md) · [Sources and uncertainty](research/upper-light.md). In .local/crew-loop, vapour02 caught an offset jet, vapour06 reproduced the old cutoff photo excess on the offline Web-27 build and vapour15 caught angle-dependent loss. The revised shared C++ module, compiled for native and Wasm, passed. vapour23 reached 109/109 in 143.73 s, matched 378 solar elevations and measured 0.0375% maximum weighted-area difference. The paired photos on both renderers no longer darkened the backdrop beyond three codes. The three flight samples matched bell29 exactly. The controller run used an emulated port.
+
+vapour14–28 fixed the mobile mount selection test, a real 54 px takeover overlap and smaller issues with captions and clipped controls. Seven touch-capable viewports passed assisted steering mode, handoff, manual separation and detached readings. Also ran track and launch-look. vapour29 reran cutoff against native and checked the inspection view. vapour30 checked the kit, links and 46 prepared inputs. vapour13 verified lossless storage of the superseded iterations. Next measure and improve the High section response. Desktop application parity, hardware input, new archive, flight radiance and low-end hardware are open.
+
 ## 2026-12-30 UTC · M1 and M4 · Inspect a CE20 reconstruction during upper flight
 
 [Practice upper cutoff](http://127.0.0.1:4185/flight.html?practice=upper) with the [revised CE20](documentation/ce20.md). From main use `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter**, then **I**. Pause for a closer look. Choose **Cryogenic stage → Isolate → CE20 engine → Filter** and select **Section**. **I** returns you to the ship. Resume and cut near zero speed error. The ship keeps flying in inspection unless paused.
