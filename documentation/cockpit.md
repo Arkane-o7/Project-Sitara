@@ -16,6 +16,9 @@ Press **F** at the title, then **X**. If you want more time to look around, pres
 | MAN SEP, AUTO SEP | Take over staging or return staging to the automatic sequence | V |
 | STAGE, IGNITE | Release the spent boosters or core, or ignite C32-G once permitted | Enter or the named stage control |
 | STEER, FREE | Hold the current attitude in orbit or release it | R |
+| LEFT, RIGHT | [Bank in 15° steps during entry](entry-piloting.md#from-the-cockpit) | Q or A, E or D |
+| LEVEL | Request lift up and watch the capsule turn | R |
+| ENTRY, DATA | Switch between bank guidance and the current seat's readings | 8 |
 
 Begin with gentle inputs after ignition. Use **W** to pitch forward. Release the key and watch the nose respond. **A/D** turn across the track. **Q/E** roll while piloting. With **MAN SEP** selected, wait for **STAGE** at booster burnout, around T+136 s in the nominal rehearsal. Watch the change on the vehicle display or press **Y** to ride a booster. See [the flight guide](piloting.md) for the next releases, orbital manoeuvres and return.
 

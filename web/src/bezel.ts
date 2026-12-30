@@ -43,8 +43,15 @@ function choices({f,command}:State){
     }
   }
   const page=$('#flightPage')
-  if((p&&canSteer||f.insertion)&&!page.hidden&&!row[2]){
+  if(f.entry.active&&f.entry.canBank&&!$('#entryBank').hidden&&!page.hidden){
+    const goal=String(f.entry.bankDemandDeg)
+    key(0,'bankLeft','LEFT','Bank 15° left','bankLeft',goal)
+    key(1,'bankLevel','LEVEL','Request level bank','bankLevel',goal)
+    key(3,'bankRight','RIGHT','Bank 15° right','bankRight',goal)
+  }
+  if((p&&canSteer||f.insertion||f.entry.active)&&!page.hidden&&!row[2]){
     if(page.dataset.order==='data')key(2,'data','DATA','Show seat readings','flightPage')
+    else if(page.dataset.order==='entry')key(2,'entry','ENTRY','Show entry bank and landing estimate','flightPage')
     else if(page.dataset.order==='burn')key(2,'burn','BURN','Show engine timing','flightPage')
     else key(2,'guide','GUIDE','Show steering guidance','flightPage')
   }
@@ -130,6 +137,7 @@ export function cockpitKeys(cameras:Cameras,screen:(seat:number)=>Object3D|undef
     const space=Math.min(...marks.slice(1).map((p,i)=>p.x-marks[i].x))
     if(space<52)return hide()
     root.classList.toggle('tight',space<67)
+    root.classList.toggle('bankKeys',keys[0]?.order==='bankLeft'&&marks.every(p=>p.visible))
     let live=false
     buttons.forEach((b,i)=>{
       const k=keys[i],p=marks[i]
@@ -146,6 +154,17 @@ export function cockpitKeys(cameras:Cameras,screen:(seat:number)=>Object3D|undef
         b.title=k.title
         b.setAttribute('aria-label','Seat 0'+s.f.crew+' · '+k.title)
       }
+      const bank=k.order.startsWith('bank')
+      const target=bank||k.control==='flightPage'?$<HTMLButtonElement>('#'+k.control):undefined
+      const disabled=!!target?.disabled
+      if(b.disabled!==disabled)b.disabled=disabled
+      const shortcuts=target?.getAttribute('aria-keyshortcuts')??''
+      if((b.getAttribute('aria-keyshortcuts')??'')!==shortcuts){
+        if(shortcuts)b.setAttribute('aria-keyshortcuts',shortcuts)
+        else b.removeAttribute('aria-keyshortcuts')
+      }
+      const legend=bank&&shortcuts&&space>=84?k.label+' · '+shortcuts.split(' ')[0]:k.label
+      if(b.textContent!==legend)b.textContent=legend
       const offset='translate('+p.x+'px, '+p.y+'px)'
       if(b.style.transform!==offset)b.style.transform=offset
       const width=Math.min(74,Math.round(space*.314))

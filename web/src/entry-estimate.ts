@@ -1,14 +1,9 @@
 import type {ExpectedContact,LandingEstimate,Snapshot} from './pilot'
+import {contactLabel as label} from './entry-cue'
 import {selector as $} from './platform'
 
 type Target=NonNullable<Snapshot['home']['window']>
 const km=(n:number)=>Math.round(n/1000)+' km'
-const label=(p:ExpectedContact|null|undefined)=>{
-  if(!p)return '—'
-  if(p.surface==='land')return 'Land'
-  if(p.nearShore)return 'Coast'
-  return p.miss===null?'Ocean':'≈'+km(p.miss)
-}
 
 // Azimuthal equidistant about the scheduled recovery point, north up.
 // Preserve the physical distance ratio even when a large miss zooms out.

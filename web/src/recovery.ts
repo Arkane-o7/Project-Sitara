@@ -12,7 +12,7 @@ const upperBody=[...helmetView,'REC.ForeL','REC.ForeR','REC.UpperL','REC.UpperR'
 
 // The shared simulation exports live inertial poses. Never infer boat
 // position from a sighting, a search target, or the capsule ground track.
-export async function recoveryAssets(low:boolean) {
+export async function recoveryAssets(low:boolean,reflection:T.Texture) {
   const {scene}=await new GLTFLoader().loadAsync(low?'/recovery-low.glb':'/recovery.glb')
   finishAssembly(scene,low)
   const parts=new Map<string,T.Object3D>()
@@ -57,7 +57,7 @@ export async function recoveryAssets(low:boolean) {
     p.traverse(o=>{
       if(o instanceof T.Mesh) {
         if(o.userData.surface==='optics'){
-          const lens=visor()
+          const lens=visor(reflection)
           o.material=lens.material
           lenses.set(p,lens)
           return

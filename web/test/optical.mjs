@@ -35,7 +35,20 @@ try{
       const manual=await key('p')
       assert.ok(!manual.directed)
       assert.equal(manual.lighting.bloom,false)
-      assert.equal(manual.lighting.exposure,1)
+      if(name==='coast'){
+        // The transfer chase meters earthshine after deployment. Check the
+        // exact grade instead of assuming the ground lens still owns it.
+        const smooth=(v,a,b)=>{
+          const t=Math.max(0,Math.min(1,(v-a)/(b-a)))
+          return t*t*(3-2*t)
+        }
+        assert.equal(manual.mode,'chase')
+        assert.equal(manual.state.attached,48)
+        const meter=smooth(manual.state.habitat.deployed,0,1)*(1-smooth(manual.state.turns,.94,1))*
+          (1-smooth(manual.lighting.reflected.power,.05,.75))
+        assert.ok(meter>0)
+        assert.equal(manual.lighting.exposure,2**(1.12*meter))
+      }else assert.equal(manual.lighting.exposure,1)
       assert.equal(state.lighting.exposure,1.055)
       assert.deepEqual(manual.state,state.state)
       const restored=await key('p')

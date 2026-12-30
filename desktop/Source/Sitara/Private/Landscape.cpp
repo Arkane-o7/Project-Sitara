@@ -243,7 +243,9 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
     Grove->SetVisibility(!bShowRig && !InStudy() && Range<5100.);
     Ground->SetWorldLocation(Pad);
     Ground->SetVisibility(!bShowRig && !InStudy() && Range<27000.);
-    SiteSurface->SetScalarParameterValue(TEXT("Spill"),Local);
+    // The directional work bank reaches the whole field. Leave a fraction
+    // of the indirect return at night and release the mask in sunlight.
+    SiteSurface->SetScalarParameterValue(TEXT("Spill"),Local*(1.-Day)*.85);
     auto Set=[this](const TCHAR* Key,FVector Value) {
         Planet->SetVectorParameterValue(Key,FLinearColor(Value.X,Value.Y,Value.Z));
     };
@@ -269,15 +271,29 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
             Rain=Storm->GetNumberField(AtDesk()?TEXT("lensExtinction"):TEXT("extinction"));
     }
     Set(TEXT("Storm"),Cell);
-    if (Rain>0.) {
+    // Match the slanted sea-level column in web/src/coastal-air.ts.
+    // The remote planet and the last terrain triangles share one veil.
+    const double Shore=InStudy() || bShowRig ? 0. :
+        (1.-FMath::SmoothStep(6400.,19500.,Range))*(1.-FMath::SmoothStep(2500.,8800.,H));
+    const double Z=FMath::Max(0.,H)/980.;
+    const double Mean=Z>1.e-5?(1.-FMath::Exp(-Z))/Z:1.;
+    const double SunLevel=FMath::SmoothStep(-.16,.17,FVector::DotProduct(Up,Sun));
+    const double Haze=(.000060+.000095*SunLevel+.000118*(1.-SunLevel)*Shore)*Mean*Shore;
+    const auto NightColour=FLinearColor::FromSRGBColor(FColor(51,71,103));
+    const auto DayColour=FLinearColor::FromSRGBColor(FColor(155,195,226));
+    const auto Marine=FLinearColor::FromSRGBColor(FColor(167,183,191));
+    const auto Tint=FMath::Lerp(FMath::Lerp(NightColour,DayColour,float(SunLevel)),
+        Marine,float(.64*SunLevel*Shore))*float(1.-.61*Column);
+    Set(TEXT("Airlight"),FVector(Tint.R,Tint.G,Tint.B));
+    Set(TEXT("Coastal"),FVector(Haze*1000.,Shore*(.024+.29*SunLevel)*(1.-Column),0.));
+    if (Rain+Haze>0.) {
         RainHaze->SetWorldLocation(Pad);
-        const auto NightColour=FLinearColor::FromSRGBColor(FColor(51,71,103));
-        const auto DayColour=FLinearColor::FromSRGBColor(FColor(155,195,226));
-        RainHaze->SetFogInscatteringColor(FMath::Lerp(NightColour,DayColour,float(Day))*float(1.-.61*Column));
+        RainHaze->SetStartDistance(Rain>0.?3200.f:6000.f);
+        RainHaze->SetFogInscatteringColor(Tint);
     }
     // UE 5.9 converts density to 1/1000 cm. At zero slope the shader
     // integrates with ln(2) and then exp2. Match natural extinction / m.
-    RainHaze->SetFogDensity(float(10.*Rain/(UE_LN2*UE_LN2)));
+    RainHaze->SetFogDensity(float(10.*(Rain+Haze)/(UE_LN2*UE_LN2)));
     const double Attenuation=1.-.57*Column;
     // Both end structures extend beyond the single Low cascade at
     // 115 m. Move its far limit only near the relevant site.
@@ -335,6 +351,18 @@ void ASitaraMode::Environment(const FVector& Eye,const FVector& Pad,const FVecto
         Lighting->SetVectorParameterValue(TEXT("LowerDiffuse"),
             Energy*FMath::Lerp(Lower,FLinearColor(.84f,.79f,.72f),float(Interior)));
         bRailLit=Track>0.;
+    }
+    // While the intact shroud covers both ports the cabin has no view
+    // of the pad flood or the Sun. Low has no shadow map on the work bank.
+    // Use only the fitted practicals and a short diffuse wall return.
+    const bool Enclosed=bInCabin && (int32(State->GetNumberField(TEXT("attached")))&64) &&
+        State->GetObjectField(TEXT("access"))->GetBoolField(TEXT("sealed"));
+    if (Enclosed && !InStudy() && !AtDesk() && !bShowRig) {
+        Light(0,FRotator::ZeroRotator,FLinearColor::Black,0.f);
+        Light(1,FRotator::ZeroRotator,FLinearColor::Black,0.f);
+        Light(2,FRotator(-46,-53,0),FLinearColor(.83f,.91f,1.f),.40f);
+        Light(3,FRotator(18,136,0),FLinearColor(1.f,.92f,.79f),.24f);
+        return;
     }
     if (Preparing() && !State->GetObjectField(TEXT("prep"))->HasField(TEXT("trip"))) {
         // The fitting room has no outdoor apertures. Low has no second

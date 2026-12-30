@@ -125,11 +125,11 @@ export function finish(g:T.BufferGeometry,m:T.MeshStandardMaterial,low:boolean,t
     m.map=maps.colour
     m.roughnessMap=maps.packed
     m.roughness=Math.min(1,m.roughness/.85)
-    if(!low){
-      m.normalMap=maps.normal
-      m.aoMap=maps.packed
-      if(key==='brushed')m.metalnessMap=maps.packed
-    }
+    // Red recess depth and exposed metal share the roughness sampler.
+    // Low gets the same cavities without a tangent-space normal texture.
+    m.aoMap=maps.packed
+    if(key==='brushed')m.metalnessMap=maps.packed
+    if(!low)m.normalMap=maps.normal
     applied.add(m)
   }
   surfaceCoordinates(g,periods[key],!low)

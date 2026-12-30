@@ -1,6 +1,12 @@
-# Handoff · Fly the revised capsule
+# Handoff · Fly the entry by hand
 
-**Mission lighting.** In .local/mission-light, check both quiet files and forecast including main, Unreal and Movies. UE crew playback passed on High and Low. Continue with the coastal light transition against artifacts/light/base-site-light and the covered window in artifacts/ue/offscreen/cabin-low/cabin-10.png. Preserve the parallel crew checkout.
+**Mission light.** The merged bezel controls passed together with the crew cameras on 4380. The packaged Mac build in artifacts/package/Sitara-Mac-Daybreak has a verified signature. Check artifacts/light/mac-* in .local/mission-light for the six offscreen suites. Then compare the sunset view at tick 176595 to artifacts/light/shine-mission-shots before capturing both web tiers.
+
+[Fly reentry from your seat](http://127.0.0.1:4185/flight.html?practice=entry) · [Low graphics](http://127.0.0.1:4185/flight.html?practice=entry&backend=gl&quality=low) · [Flight guide](documentation/entry-piloting.md#from-the-cockpit). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter → X**. Tap **LEFT** three times. Choose **2** for 10×. At blackout compare the two estimated misses and choose **LEVEL**. **8** changes instruments. Use **F2** for a photo, **F3** to record and **F5** to save. Web-32 predates this display.
+
+In the crew checkout on feature/flight-controls, build the hangar in /hangar.html with modules under web/src/workshop and the C++ core. Give the player a choice of missions, a working vehicle assembly, launch, flight report and revision loop. The owner has expanded scope to player-built rockets and a persistent space programme. Keep the flight school work in its own modules. Preserve the reference flight, earlier offline packages and the native branch. See [cockpit evidence](documentation/entry-piloting.md#from-the-cockpit).
+
+**Mission lighting.** In .local/mission-light, check both quiet files and forecast including main, Unreal and Movies. UE crew playback, the window regression, launch and survey passed on High and Low. Refresh the standalone planet material after rebuilding. Continue with live visor reflections, ground steam and comparisons against artifacts/light/base-flight-motion. Preserve the parallel crew checkout.
 
 [Fly the new capsule](http://127.0.0.1:4185/flight.html) · [Low graphics](http://127.0.0.1:4185/flight.html?backend=gl&quality=low) · [Cover and flight checks](documentation/capsule-cover.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **P → 5 → Enter**, then **1** to watch the cover lift away at real speed. Try **P → 2 → Enter** from the title for night reentry. Use **U** for a clear view, **F2** for a photo and **F3** to record. Web-32 retains the earlier geometry.
 

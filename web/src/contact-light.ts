@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import {dot,mix,texture,uv,vec3,vec4} from 'three/tsl'
+import {dot,mix,smoothstep,texture,uv,vec3,vec4} from 'three/tsl'
 import {jetLens} from './jet-lens'
 import {bloom} from 'three/addons/tsl/display/BloomNode.js'
 import {ao} from 'three/addons/tsl/display/GTAONode.js'
@@ -23,6 +23,8 @@ export function contactLight(renderer:T.WebGPURenderer,camera:T.PerspectiveCamer
   // r188 supports normal reconstruction from depth when the optional normal
   // texture is null. The matching DefinitelyTyped signature omits null.
   const ambient=ao(depth,null as unknown as T.Node,camera)
+  // Two camera cuts can be submitted inside the same animation frame.
+  ambient.updateBeforeType=T.NodeUpdateType.RENDER
   ambient.resolutionScale=.5
   ambient.radius.value=.145
   ambient.thickness.value=.095
@@ -30,11 +32,19 @@ export function contactLight(renderer:T.WebGPURenderer,camera:T.PerspectiveCamer
   const material=new T.NodeMaterial()
   material.depthTest=false;material.depthWrite=false
   const colour=texture(target.texture)
-  material.fragmentNode=vec4(colour.rgb.mul(ambient.getTextureNode().r.mul(.72).add(.28)),1)
+  const rgb=colour.rgb
+  const response=dot(rgb,vec3(.2126,.7152,.0722))
+  // Occlusion attenuates low-frequency fill. Protect backlit instruments,
+  // engine cores and the specular image of a window on polished hardware.
+  const occlusion=ambient.getTextureNode().r.oneMinus().mul(.72)
+    .mul(smoothstep(.34,1.25,response).oneMinus())
+  const shaded=rgb.mul(occlusion.oneMinus())
+  material.fragmentNode=vec4(shaded,1)
   const quad=new T.QuadMesh(material)
-  let film:T.QuadMesh|undefined
-  function highlights(){
-    if(film)return film
+  const films=new Map<boolean,T.QuadMesh>()
+  function highlights(contact:boolean){
+    const known=films.get(contact)
+    if(known)return known
     // Operate on linear radiance above diffuse white. Ordinary instruments
     // and the HTML overlay never feed the glow. Keep half resolution.
     const glow=bloom(colour,.074,.23,1.65)
@@ -46,24 +56,26 @@ export function contactLight(renderer:T.WebGPURenderer,camera:T.PerspectiveCamer
     finish.depthTest=false;finish.depthWrite=false
     // Preserve neutral midtones. Let only very bright speculars and
     // fire approach white. Falloff at the corner is under 1/6 stop.
-    const hdr=optics.resolve(target.texture).add(glow.rgb)
+    const source=optics.resolve(target.texture)
+    const hdr=(contact?source.mul(occlusion.oneMinus()):source).add(glow.rgb)
     const luma=dot(hdr,vec3(.2126,.7152,.0722))
     const shoulder=luma.sub(1.35).max(0)
     const roll=mix(hdr,vec3(luma),shoulder.div(shoulder.add(4)).mul(.205))
     const field=uv().sub(.5)
     finish.fragmentNode=vec4(roll.mul(dot(field,field).mul(.192).oneMinus()),1)
-    film=new T.QuadMesh(finish)
+    const film=new T.QuadMesh(finish)
+    films.set(contact,film)
     return film
   }
-  const render=(draw:()=>void,cinematic=false,assembly=false)=>{
-    ambient.radius.value=assembly?.71:.145
-    ambient.thickness.value=assembly?.28:.095
+  const render=(draw:()=>void,cinematic=false,scale:'cabin'|'hall'|'hull'|'off'='cabin')=>{
+    ambient.radius.value=scale==='hall'?.71:scale==='hull'?.38:.145
+    ambient.thickness.value=scale==='hall'?.28:scale==='hull'?.16:.095
     if(renderer.getRenderTarget()){draw();return}
     renderer.getDrawingBufferSize(size)
     target.setSize(size.x,size.y)
     renderer.setRenderTarget(target)
     try{renderer.clear();draw()}finally{renderer.setRenderTarget(null)}
-    const pass=cinematic?highlights():quad
+    const pass=cinematic?highlights(scale!=='off'):quad
     pass.render(renderer)
   }
   return Object.assign(render,{optics})

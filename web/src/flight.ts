@@ -1,5 +1,6 @@
 import './flight.css'
 import {describeAim} from './flight-cues'
+import {describeEntry} from './entry-cue'
 import {describeBurn} from './burn-cue'
 import {cockpitKeys} from './bezel'
 import {entryBank} from './entry-bank'
@@ -386,7 +387,7 @@ async function start(){
     if(turning)globe.update()
     const walkingNow=world.cameras.mode==='walk'&&!f.boarded
     const cabin=inside(world.cameras.mode)
-    const pilotSeat=world.cameras.mode==='seat'&&!world.cameras.lookBack&&!!(f.pilot||f.insertion)
+    const pilotSeat=world.cameras.mode==='seat'&&!world.cameras.lookBack&&!!(f.pilot||f.insertion||f.entry.active)
     hud.classList.toggle('pilotSeat',pilotSeat)
     const {access:a}=f
     walkOption.disabled=!!f.prep||!!yard||f.boarded||f.phase!=='pad'
@@ -405,19 +406,21 @@ async function start(){
     const captions=$('#caption')
     const narrow=!replay.active&&matchMedia('(max-width:600px) and (orientation:portrait)').matches
     const compactSeat=!replay.active&&cabin&&matchMedia('(max-height:510px) and (orientation:landscape),(max-width:980px) and (orientation:portrait)').matches
-    const parent=f.prep&&!replay.active&&narrow?$('#crewPanel'):station>=0||field?$('#procedure'):yard&&!replay.active?$('#groundMeta'):compactSeat&&f.phase!=='orbit'&&!f.mobility?$('#cabin'):narrow&&!turning&&(landing||f.phase==='pad')?$('#procedure'):hud
+    const seatCaption=compactSeat||pilotSeat&&f.entry.active
+    const parent=f.prep&&!replay.active&&narrow?$('#crewPanel'):station>=0||field?$('#procedure'):yard&&!replay.active?$('#groundMeta'):seatCaption&&f.phase!=='orbit'&&!f.mobility?$('#cabin'):narrow&&!turning&&(landing||f.phase==='pad')?$('#procedure'):hud
     if(captions.parentElement!==parent)parent.append(captions)
     hidden($('#cabin'),!cabin||!!f.mobility)
     if(cabin){
       const secured=!!(a.restraints&(1<<(f.crew-1)))
       const view=world.pages.current(f)
-      hidden(page,!active||!(f.pilot||f.insertion)||!f.habitat.powered||world.cameras.mode!=='seat'||world.cameras.lookBack)
+      hidden(page,!active||!pilotSeat||!f.habitat.powered)
       if(!page.hidden){
         const order=world.pages.next(f)
         if(page.dataset.order!==order)page.dataset.order=order
-        text('#flightPage',keyHint(({data:'Data',guide:'Guidance',burn:'Burn'}[order])+' · 8'))
+        text('#flightPage',keyHint(({data:'Data',guide:'Guidance',burn:'Burn',entry:'Entry'}[order])+' · 8'))
       }
-      text('#guideReadout',page.hidden?'':view==='guide'?describeAim(f):view==='burn'?describeBurn(f):'')
+      text('#guideReadout',page.hidden?'':view==='guide'?describeAim(f):view==='burn'?describeBurn(f):
+        view==='entry'?describeEntry(f,pilot.landing):'')
       hidden($('#lookHatch'),world.cameras.mode!=='seat'||f.phase!=='pad'||!a.manual)
       text('#lookHatch',keyHint(world.cameras.lookBack?'Instruments · T':'Face hatch · T'))
       const angle=portrait(world.cameras.mode)
@@ -537,7 +540,7 @@ async function start(){
   // The worker may finish the next step partway through a display frame.
   // Keep the DOM clock, instrument panels and 3-D scene on the same reply.
   let dirty=false
-  let presented=pilot.state,frameEvents=pilot.events
+  let presented=pilot.state,frameEvents=pilot.events,presentedLanding=pilot.landing
   pilot.onchange=(reply,seek,advance)=>{
     checkpoints.write(reply.checkpoints)
     if(!beginning&&!onTitle&&!replay.active&&!replay.pending){
@@ -630,6 +633,7 @@ async function start(){
       notice('Tracking ended at the surface. Following the crew.','event')
     }
     presented=pilot.state
+    presentedLanding=pilot.landing
     frameEvents=pilot.events
     if(submitted!==world.cameras.mode){
       submitted=world.cameras.mode
@@ -1060,7 +1064,7 @@ async function start(){
       explain('Before boarding, choose First Pad from Camera or use F from an exterior view. F advances the visit and C returns to Second Pad. Drag or use the arrows to look around, + and − to zoom and Home to reset.')
       explain('On the crew arm use O to open the covers, F to enter and B to secure your belt. O closes the covers. X shows the seat or exterior, Q selects a crew member and Z cycles the two windows. The cabin layout and mechanisms are illustrative.')
       explain('After orbit verification press G. Choose Window with the arrows and Enter. Power the experiment with E and hold the right window steady above sunlit ground. Z shows the spacecraft from outside. In Hold, R changes the trim axis and Q or W moves the target by five degrees. Drift leaves the module free to turn.')
-      explain('During atmospheric entry use Q or E to move the bank 15° left or right. R requests level. The white diamond is your request and the amber arrow shows actual bank. A larger bank turns more of the lift sideways. Bank changes slow the clock to 1×. Use 2 to speed up. The jets need time to turn the capsule.')
+      explain('During atmospheric entry use Q or E to move the bank 15° left or right. R requests level. The white diamond is your request and the amber arrow shows actual bank. A larger bank turns more of the lift sideways. Bank changes slow the clock to 1×. Use 2 to speed up. The jets need time to turn the capsule. X opens the cockpit. Use the keys under the screen to bank or level, or press 8 to see the seat readings. Hold and Level compare estimated landings for keeping your request or levelling now.')
       explain('After orbit verification, open Return and recovery with N. Select a window and press 4 to preview its ground track. Landing frames the target. W and S step through the prediction. N returns to the controls. Confirm twice to send the ship. Switch to the recovery team after splashdown. B enters the Recovery chair. A brings the search plot closer. Cycle orders with Q and apply with Enter. B restores the panel for heading and speed. Use ↑ ↓ to select, ← → to adjust and Enter to apply. F6 opens the flight log.')
       explain('At the pad, A opens the optional suit exercise. Q picks the next seat. Enter starts the next step. D delegates or returns control. O adds a loose ring before testing. H vents a running test or asks the van or guide to stop or continue. C cycles the fitting cameras, then the van exterior, front passenger seat, crew seats, follow view and port and starboard cameras. Use Skip to pad at any point.')
       explain('After upper stage separation, T opens the radio. Select the next uplink with the arrow keys and request a report with Enter. B opens the Communications chair. In the room use Q to cycle uplinks and B to return to the full panel. K switches between ground and crew. Record a reply with Enter. If contact drops, the original sample waits for the next pass. Estimates use a clear horizon and omit future thrust. These are training procedures.')
@@ -1071,7 +1075,7 @@ async function start(){
       explain('Use I for live inspection. Select a stage or press A/D, then 1–5 to change view. W/S moves the plane, X/Y/Z snaps, F flips it and Shift + arrows tilts it. Press Q to choose a layer, G to filter it and I to return. The mission clock keeps its current setting.')
       explain('J looks across the launch table. G cycles three virtual views of the crew bridge, cryogenic arm and ground leads until T+60. The arm sequence, release times and lower cable returns are illustrative. Crew and service arms must both clear before ignition.')
       explain('Choose Cinematic or press P while flying to follow arm movement, the distant ignition and the booster release automatically. C, dragging the scene, or choosing another camera takes manual control. Continuous keeps one shot through the flight.')
-      explain('M mutes the sound. F7 opens the mix and captions. Space pauses the world. H holds or releases the count. C changes cameras. Y cycles the virtual flight mounts. Look down from the cryogenic stage, or ride either booster. Once aboard, Shift+X cycles through the crew cameras. X returns to the instruments. Use 8 in a seat to cycle the available Data, Guidance and Burn pages. The engine switch hands timing to you or back to guidance. The red key starts or cuts the engine when available. Shift+Q changes seats while Q controls roll or entry bank. Drag or use the arrow keys to orbit. Use + or − to zoom, Home to reset, 4 for the map, L for the log, F8 to review the flight and U to hide or show the display. Escape opens the menu.')
+      explain('M mutes the sound. F7 opens the mix and captions. Space pauses the world. H holds or releases the count. C changes cameras. Y cycles the virtual flight mounts. Look down from the cryogenic stage, or ride either booster. Once aboard, Shift+X cycles through the crew cameras. X returns to the instruments. Use 8 in a seat to cycle the available Data, Guidance, Burn and Entry pages. The engine switch hands timing to you or back to guidance. The red key starts or cuts the engine when available. Shift+Q changes seats while Q controls roll or entry bank. Drag or use the arrow keys to orbit. Use + or − to zoom, Home to reset, 4 for the map, L for the log, F8 to review the flight and U to hide or show the display. Escape opens the menu.')
       explain('On the map use D for an airborne part and G to cycle the ground track and inertial path. Pinch to zoom. Drag the time slider or use W/S to preview a coast without future thrust or staging. Home follows the vehicle again. Station times use the geometric horizon alone.')
     }else{
       paragraph('Letter shortcuts are off. Tab through the controls and press Enter to choose. Switch them on in Keyboard settings for a guide to each shortcut.')
@@ -1150,7 +1154,7 @@ async function start(){
       await training.enter(training.active())
       close()
       const f=pilot.state
-      const seated=previousShot?.name==='seat'&&f.boarded&&f.role===1&&(f.pilot||f.insertion)
+      const seated=previousShot?.name==='seat'&&f.boarded&&f.role===1&&(f.pilot||f.insertion||f.entry.active)
       previousShot=undefined
       setCamera(seated?'seat':f.authority||f.upper?.manual||f.insertion?.manual||f.entry.active?'chase':'director')
       previous=performance.now()
@@ -1851,7 +1855,8 @@ async function start(){
       opening:onTitle?{moving:motion,elapsed}:null,
       career:training.report(),
       replay:replay.report(),
-      landing:options.has('probe')?pilot.landing:undefined,
+      landing:options.has('probe')?presentedLanding:undefined,
+      panelCorners:options.has('probe')?world.panelCorners(state.crew):undefined,
       map:options.has('probe')&&world.cameras.mode==='map'?globe.report():null,
       study:inspecting?study?.report():null,plume:options.has("probe")?world.plume():undefined,
       reading:flightView(world.cameras.mode)?separation(state,carrier(world.cameras.mode,state)):null,

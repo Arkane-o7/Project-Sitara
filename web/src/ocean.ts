@@ -23,7 +23,7 @@ export interface OceanLibrary {
 
 // Local ENU. Share the signed gradient and Fresnel base with Ocean.ush.
 // Near-field reflections, foam breakup and spray below are browser additions.
-function lighting(field:T.Texture) {
+function lighting(field:T.Texture,weather:T.Texture,low:boolean) {
   field.colorSpace=T.NoColorSpace
   field.wrapS=field.wrapT=T.RepeatWrapping
   field.flipY=false
@@ -33,6 +33,7 @@ function lighting(field:T.Texture) {
   const floats=Array.from({length:6},()=>uniform(new T.Vector4()))
   const impact=uniform(new T.Vector3())
   const seaOffset=uniform(new T.Vector2())
+  const cloudUV=uniform(new T.Vector2()),cloudScale=uniform(new T.Vector3())
   const material=new T.MeshBasicNodeMaterial({side:T.DoubleSide,fog:false,
     transparent:true,forceSinglePass:true,depthWrite:true})
   const p=attribute<'vec3'>('seaCoord','vec3')
@@ -114,6 +115,20 @@ function lighting(field:T.Texture) {
     const beam=mix(vec3(1,.41,.14),vec3(1,.96,.85),smoothstep(-.02,.28,sun.z))
     const sky=mix(horizon,dome,pow(ray.z.clamp(0,1),.56)).toVar()
     sky.addAssign(beam.mul(direct.mul(.32)).mul(pow(dot(ray,sun).clamp(0,1),12)))
+    // Intersect the reflected sightline with the same advecting cloud
+    // sheet that shades the globe. Use an explicit footprint on the gusts
+    // so their very steep UV gradients cannot erase the reflected sky.
+    const travel=cloudScale.z.div(max(.045,ray.z))
+    const reflectedUV=cloudUV.add(st.add(ray.xy.mul(travel)).mul(cloudScale.xy))
+    const bank=texture(weather,reflectedUV).level(float(0)).g
+    const footprint=reflectedUV.mul(vec2(107,54)).fract()
+    const pile=low?float(.36):texture(weather,vec2(footprint.x,footprint.y.mul(2).sub(1).abs().oneMinus()))
+      .level(smoothstep(0,41000,travel).mul(3).add(1.3)).b
+    const vapour=smoothstep(.08,.78,bank.mul(.82).add(pile.mul(.49)))
+      .mul(smoothstep(.016,.18,ray.z)).mul(shelter.oneMinus())
+    const reflectedCloud=mix(horizon.mul(.66),horizon.mul(1.24),pile)
+      .add(beam.mul(direct).mul(.18)).mul(day.mul(.81).add(.19))
+    sky.assign(mix(sky,reflectedCloud,vapour.mul(.66)))
     const water=mix(vec3(.0019,.0056,.012),vec3(.0035,.048,.077),day)
       .mul(dot(normal,sun).clamp(0,1).mul(.6).add(.74).add(waves.z.mul(.24)))
       .add(moonBeam.mul(vec3(.006,.022,.033)).mul(dot(normal,moon).clamp(0,1)))
@@ -184,18 +199,22 @@ function lighting(field:T.Texture) {
     const steep=length(slope.xy).add(waves.z.mul(.23)).add(chop.z.mul(.22))
     const caps=smoothstep(.158,.354,steep).mul(smoothstep(.1,.46,bubbles.add(holes.mul(.18))))
       .mul(smoothstep(.08,.47,strength)).mul(shelter.oneMinus()).mul(smoothstep(90,520,range).oneMinus())
-    const foam=max(froth,caps.mul(.56)).toVar()
+    // White aerated water on the crest trails into broken, cooler
+    // bubbles. Leave the sheltered well and calm-water control unchanged.
+    const veil=smoothstep(.028,.17,steep).mul(smoothstep(.14,.47,suds))
+      .mul(smoothstep(.2,.54,strength)).mul(shelter.oneMinus()).mul(near)
+    const foam=max(froth,caps.mul(.63).add(veil.mul(.065))).toVar()
     surface.assign(mix(surface,white,foam))
     lamp.shade(surface,cm,normal,v,facing,foam,boatShade,shelter)
     const horizonGlow=beam.mul(direct).mul(pow(dot(v.negate(),sun).max(0),9)).mul(.18)
     const mist=mix(horizon.add(horizonGlow),water.mul(1.8),smoothstep(.008,.215,v.z))
     return max(vec3(0),mix(surface,mist,exp(range.mul(-.000136)).oneMinus()))
   })()
-  return {material,lamp,floats,impact,seaOffset,moon,moonKey,inputs:[eye,sun,first,last,breaker,hullAt,craft,boatAxis,sill,bay]}
+  return {material,lamp,floats,impact,seaOffset,moon,moonKey,cloudUV,cloudScale,inputs:[eye,sun,first,last,breaker,hullAt,craft,boatAxis,sill,bay]}
 }
 
-export function ocean(lib:OceanLibrary,field:T.Texture,low:boolean) {
-  const {material,lamp,inputs,floats,impact,seaOffset,moon,moonKey}=lighting(field)
+export function ocean(lib:OceanLibrary,field:T.Texture,low:boolean,weather:T.Texture) {
+  const {material,lamp,inputs,floats,impact,seaOffset,moon,moonKey,cloudUV,cloudScale}=lighting(field,weather,low)
   const fan=impactFan(low)
   const point=new T.Vector3()
   const geo=new T.BufferGeometry()
@@ -254,6 +273,12 @@ export function ocean(lib:OceanLibrary,field:T.Texture,low:boolean) {
     // Measure from the rotating sea datum. A moving lens or a switch
     // between boat and capsule must not move the roughness field.
     const [x,y,z]=water.origin,cos=Math.cos(s.rotation),sin=Math.sin(s.rotation)
+    const [de,dn,height]=s.cloudDeck
+    const arc=Math.PI*(s.radius+height)
+    const lat=Math.asin(T.MathUtils.clamp(z,-1,1))
+    cloudUV.value.set(.5+Math.atan2(y,x)/(2*Math.PI)-de/(2*arc*Math.max(.12,Math.hypot(s.origin[0],s.origin[1])/Math.hypot(...s.origin))),
+      .5+lat/Math.PI-dn/arc)
+    cloudScale.value.set(1/(2*arc*Math.max(.12,Math.cos(lat))),1/arc,height)
     const reference=frame.point([(x*cos-y*sin)*s.radius,(x*sin+y*cos)*s.radius,z*s.radius])
     point.copy(mesh.position).sub(reference)
     seaOffset.value.set(point.dot(east),-point.dot(north))
