@@ -2,7 +2,7 @@
 
 ## Unreleased
 - Use **Flight log → Review ascent** in the development Hangar to inspect the actual flight, including failed attempts. The map draws the sampled ascent separately from the predicted coast.
-- [Web 42](documentation/play-42.md) packages manual piloting, stage timing, orbit cutoff and the attitude dial for local play.
+- [Web 42](documentation/play-42.md) packages manual piloting, stage timing, orbit cutoff and the attitude dial for local play. The extracted game passed both renderer paths, including a pilot taking it to orbit with 62 pitch adjustments.
 
 - [Fly by hand](documentation/handflight.md) puts you in charge of pitch, heading, roll, throttle, stages and cutoff from ignition. A new attitude dial shows pointing and velocity. Advance to your next decision or fly continuously. Fixed a residual engine plume at the instant of burnout.
 

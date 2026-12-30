@@ -38,6 +38,6 @@ Open **My rockets** and choose a vehicle. **Launch** starts with both assists. F
 
 ## What this build covers
 
-This is a local development package. Both renderers completed the manual launch and restoration checks. The [Sagar archive](sagar.md#web-41) has the preceding full browser flight checks. Web 42 is still going through adjacent checks.
+The [local archive](handflight.md#local-web-42) passed 35 offline, gameplay and recording checks. Both renderers completed the manual launch with identical measured orbits. For the separate ascent graph use the [development Hangar](hangar.md#review-ascent).
 
 Current limitations include a modular stack with a fixed catalogue, docking within the deployed pair, a separate training career, and solo Mars transfers. The Moon landing does not yet lead to lunar EVA or ascent. Reference matching, sound review, performance on physical low-end machines, native parity and release qualification are open. See [known issues](../KNOWN_ISSUES.md).

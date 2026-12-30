@@ -2,6 +2,11 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · [Web 42 flight checks](documentation/handflight.md#local-web-42)
+
+- All 35 helm12 runs passed against the extracted archive on 4392. Reopen with `python3 .local/crew-loop/artifacts/package/Sitara-Web-42-Handflight/serve_web.py --port 4392`. WebGL 2 and WebGPU matched at tick 12,732 after roll, 62 pitch taps and both separations. All nine cue layouts matched at 12,735. Inspected the four views in crew artifacts/verify/helm12-flight.jpg. Both offline boarding paths, adjacent campaign and flight tests, restores and muted recording checks passed. These runs do not measure performance on target machines or sound quality. Verified remote tag object 410abcf and peeled source c4633ca.
+- After the later ascent log, main trail06 rebuilt native and WebAssembly, refreshed 58 prepared inputs and matched 32 trace, 118 handflight, 36 fleet, 145 descent and 131 capsule commands. Worktree setu04 matched 29 initial rendezvous commands from two launches. Next check burns, off-nominal flights and independent propagation. The package still has single-launch pair docking.
+
 ## 2026-12-30 UTC · M5 · [Manual package](documentation/play-42.md) and [ascent review](documentation/hangar.md#review-ascent)
 
 - Crew helm11 packaged and extracted c4633ca locally. Verified 101 files, 88 site inputs and matching launch pages. On 4392 helm12 passed offline boarding, 62 individual W/S taps with roll and two manual separations on both desktop renderers, cutoff and reload. Both real clocks reached orbit at tick 12732. Nine fixed layouts reached tick 12735 using suggested pitches. Burn interruption, circularization, breakup, retry, real-clock and fixed capsule recoveries passed. The adjacent suite is still running. Main helm13 rebuilt both pilots and matched 118 hand-flight commands plus capsule, descent and programme checks.
