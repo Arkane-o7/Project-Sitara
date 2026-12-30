@@ -91,7 +91,8 @@ export type State={
 // Wall-clock independent core observations. Values stay in SI until display.
 export type Reading=[tick:number,x:number,y:number,z:number,speed:number,pitch:number,
   target:number,load:number,pressure:number,mass:number,active:number,solids:number]
-export type Reply={trace?:Reading[],meeting?:MeetingPath,result:number,message:string,state:State,preview?:State,groundTrack?:V3[],course?:Omit<Route,'arrival'>,
+export type Contact={id:number,state:State}
+export type Reply={contact?:Contact,trace?:Reading[],meeting?:MeetingPath,result:number,message:string,state:State,preview?:State,groundTrack?:V3[],course?:Omit<Route,'arrival'>,
   planetRoute?:Omit<PlanetRoute,'arrival'|'gate'>,fleet?:Fleet}
 export const isBurning=(s:State)=>s.burn.status==='turning'||s.burn.status==='firing'
 export const approaching=(s:{meeting?:Meeting})=>!!s.meeting&&['depart','drift','brake','settle'].includes(s.meeting.mode)

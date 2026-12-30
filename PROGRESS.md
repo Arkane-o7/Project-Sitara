@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · [Formation photography](documentation/setu.md#formation-camera)
+
+- In the development Hangar on port 4185 use **5** at close range. The other rocket gets its actual remaining stages, mass centre, inertial position and attitude. Select the reverse shot without switching control. F2 saves a clean canvas. F3 records a live take. No other-vehicle plume in this first close view.
+- Setu15-before caught the missing contact, setu17 matched 31 nominal and 73 alternate native and WebAssembly commands, and setu18 caught the missing view. Setu20-view.jpg and setu22-angles.jpg compare the same arrival. Setu25-fit.jpg shows the corrected medium layout. Nine setu25-views runs in Chromium confirmed the same fleet state through lens changes, switching vehicles and restoring. All 15 setu23 selected CTests passed.
+- From web run `ONLY=gl,gpu node --experimental-strip-types test/meeting-live.mjs` with a new ART folder. The setu25 live flights on two independent browser clocks reached ticks 205,840 and 205,855 with centre distances 500.000031 and 500.000044 m. Checked both clean PNGs. `python3 tests/workshop_movie.py --muted artifacts/verify/setu25-meeting-live/*-formation.webm` decoded 21 distinct-time samples per recording with end offsets 12 and 20 ms. Muted tests leave listening open. Next verify the local archive.
+
 ## 2026-12-30 UTC · M5 · [Setu in the Hangar](documentation/setu.md)
 
 - Use `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force` from main. A new mission pauses after each assisted orbit. Build again, choose a target and compare fuel, transfer time and both predicted trajectories. The browser saves the confirmed manoeuvre with the fleet. Replaying commands rebuilds its trajectory. Press N to follow events or X to stop.

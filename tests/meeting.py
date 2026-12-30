@@ -26,7 +26,7 @@ def programme(send):
         assert controls(ask('previewmeet '+invalid,False))==controls(before)
     start=before['fleet']['ships']
     initial=math.dist(start[0]['r'],start[1]['r'])
-    assert initial>4000000
+    assert initial>4000000 and 'contact' not in before
     request='1 80 0 500'
     result=ask('previewmeet '+request)
     assert controls(result)==controls(before)
@@ -64,6 +64,12 @@ def programme(send):
     assert 200<m['closest']<=501
     print('Independent arrival',vehicle['tick'],math.dist(goal['r'],vehicle['r']),'m, relative speed',math.dist(goal['v'],vehicle['v']),'m/s')
     assert controls(ask('nextmeet',False))==controls(event)
+    seen=event['contact']
+    assert seen['id']==1 and seen['state']['r']==goal['r']
+    other=ask('select 1')
+    assert other['state']==seen['state']
+    assert other['contact']=={'id':2,'state':vehicle}
+    assert ask('select 2')['contact']==seen
 
 
 if __name__=='__main__':

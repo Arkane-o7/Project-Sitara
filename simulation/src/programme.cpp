@@ -67,6 +67,33 @@ std::string Programme::reply(std::string_view error,std::string response) {
     }
     out<<",\"fleet\":";
     roster(out);
+    // An orbit icon needs only state vectors. Within camera range send
+    // the actual assembly, stage, attitude and centre of mass as well.
+    // The extra observation lives outside the saved fleet transcript.
+    const auto intact=[](const Workshop& w){
+        return !w.done()&&!w.capsule.active()&&!w.twins.flying()&&!w.lab.active()
+            &&!w.landing.active()&&!w.expedition.active&&!w.voyage.active
+            &&!w.solids&&w.active+1==w.fuel.size();
+    };
+    if(active&&intact(current())){
+        const auto& pilot=current();
+        int partner=0;
+        double nearest=25000.;
+        for(const auto& [id,other]:ships){
+            if(id==active||(pilot.meeting.target!=id&&other.meeting.target!=active)
+               ||!intact(other))continue;
+            const auto separation=(pilot.body.s.r-other.body.s.r).length();
+            if(separation<nearest){
+                partner=id;
+                nearest=separation;
+            }
+        }
+        if(partner){
+            out<<",\"contact\":{\"id\":"<<partner<<",\"state\":";
+            ships.at(partner).snapshot(out);
+            out<<'}';
+        }
+    }
     out<<'}';
     return out.str();
 }

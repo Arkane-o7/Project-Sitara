@@ -19,7 +19,7 @@ import {Archive,missions,guidance,objective,type Mission} from './programme'
 import {library,manual} from './library'
 import {cameraFiles} from './capture'
 import {mission,recover,relative,sync} from './fleet'
-import {approaching,type MeetingPath} from './vehicle'
+import {approaching,type Contact,type MeetingPath} from './vehicle'
 import {meetingHUD,meetingPanel,meetingResult} from './meeting-panel'
 import {roster} from './roster'
 import {$,action,button,clock,contents,distance,input,panel,pressed,row,select,tag,tell,text} from './elements'
@@ -41,6 +41,22 @@ async function start(){
   let planetRoute:PlanetRoute|undefined
   let state:State
   let meeting:MeetingPath|undefined
+  let contact:Contact|undefined
+  function updateContact(next?:Contact){
+    if(!next&&!contact)return
+    const selector=select('camera')
+    if(next&&!contact){
+      selector.add(new Option('Formation','formation'))
+      selector.add(new Option('Reverse','reverse'))
+    }
+    if(!next&&contact){
+      if(view.mode()==='formation'||view.mode()==='reverse')camera('chase')
+      selector.querySelector('option[value=formation]')?.remove()
+      selector.querySelector('option[value=reverse]')?.remove()
+    }
+    contact=next
+    view.contact(next,next?mission(archive.data,next.id).ship:undefined)
+  }
   function plotMeeting(path?:MeetingPath){
     meeting=path
     view.rendezvous(path,state.radius)
@@ -95,6 +111,7 @@ async function start(){
       run=requested
       state=reply.state
       plotMeeting(approaching(state)?reply.meeting:undefined)
+      updateContact(reply.contact)
       view.rebuild(run.ship,state)
       commands=[]
       panel.close()
@@ -380,9 +397,9 @@ async function start(){
     if(bank){commands.push('roll 0');bank=0}
   }
   function camera(mode:string){
-    if(!['chase','mounted','track','map'].includes(mode))return
+    if(!['chase','mounted','track','map'].includes(mode)&&(!['formation','reverse'].includes(mode)||!contact))return
     select('camera').value=mode
-    view.switchTo(mode as 'chase'|'mounted'|'track'|'map')
+    view.switchTo(mode as 'chase'|'mounted'|'track'|'map'|'formation'|'reverse')
     flight.classList.toggle('chart',mode==='map')
     audio.reset()
     dirty=true
@@ -403,7 +420,7 @@ async function start(){
     defaults(state)
     select('rate').value='1'
     residual=0
-    camera(approaching(state)?'map':'chase')
+    camera(approaching(state)?'map':contact?'formation':'chase')
     telemetry()
     canvas.focus({preventScroll:true})
     draw()
@@ -490,9 +507,11 @@ async function start(){
     const won=active.winner
     state=response.state
     archive.journal(active,line,state,response.fleet)
+    updateContact(response.contact)
     if(response.meeting)plotMeeting(response.meeting)
     if(approaching(previous)&&!approaching(state)){
       plotMeeting()
+      if(contact&&state.meeting?.mode==='complete'&&state.meeting.matched&&view.mode()==='map'&&!files.active())camera('formation')
       rate(1)
       pause(true)
       defaults(state)
@@ -840,6 +859,7 @@ async function start(){
     const previous=run
     $('#notice').hidden=true
     run=undefined
+    updateContact()
     plotMeeting()
     playing=false
     panel.close()
@@ -1019,6 +1039,7 @@ async function start(){
     photo=on
     audio.send()
     if(on){
+      $('#notice').hidden=true
       for(const key of held)hold(key,false)
       input('lens').value=String(view.optics())
       text('lensValue',Math.round(view.optics())+'°')
@@ -1137,6 +1158,7 @@ async function start(){
     else if(k==='x')stopBurn()
     else if(k==='enter')commands.push('stage')
     else if(k==='g')changeAssist()
+    else if(k==='5'&&contact)camera(view.mode()==='formation'?'reverse':'formation')
     else if(k==='4')camera(view.mode()==='map'?'chase':'map')
     else if(k==='v'){
       const lens=select('camera')

@@ -16,6 +16,7 @@ import {buildSite} from '../site'
 import {boosterWake} from '../wake'
 import {vehicleModel,type VehicleModel} from './vehicle-model'
 import {saathi} from './saathi'
+import {formation} from './formation'
 import {laboratory} from './laboratory'
 import {onWalk} from './vehicle'
 import {draftingRoom} from './studio'
@@ -33,7 +34,7 @@ const up=new T.Vector3(0,1,0)
 const three=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2)
 const inverse=three.clone().invert()
 const q=([w,x,y,z]:Quat)=>new T.Quaternion(x,y,z,w)
-type Mode='design'|'chase'|'track'|'map'|'mounted'
+type Mode='design'|'chase'|'track'|'map'|'mounted'|'formation'|'reverse'
 export async function openScene(canvas:HTMLCanvasElement){
   const loader=new T.TextureLoader()
   const path=new URL('/effects.mjs',location.origin).href
@@ -51,6 +52,7 @@ export async function openScene(canvas:HTMLCanvasElement){
   renderer.shadowMap.type=T.PCFShadowMap
   const near=new T.Scene(),far=new T.Scene()
   const room=draftingRoom(low)
+  const companion=formation(near,assets,low)
   const camera=new T.PerspectiveCamera(34,1,.075,46000)
   const outer=new T.PerspectiveCamera(34,1,.00000035,10)
   const atmosphere=coastalAir()
@@ -142,6 +144,15 @@ export async function openScene(canvas:HTMLCanvasElement){
     fov=mode==='design'?25:mode==='mounted'?(hiking?77:pair?.root.visible?44:64):32
     azimuth=mode==='design'?-.33:mode==='map'?0:mode==='track'?1.15:.42
     elevation=mode==='design'?.088:mode==='map'?.22:mode==='track'?.025:.072
+    if(mode==='formation'||mode==='reverse'){
+      companion.reset()
+      const portrait=canvas.clientWidth<canvas.clientHeight
+      const short=canvas.clientHeight<=500&&!portrait
+      const medium=canvas.clientWidth<=1050&&!portrait
+      fov=portrait?34:short?31:medium?29:24
+      azimuth=portrait?-.098:-.29
+      elevation=portrait?.18:short?.16:medium?.166:.199
+    }
     const studio=mode==='design'
     near.background=studio?room.wall:null
     near.fogNode=studio?null:atmosphere.node
@@ -155,6 +166,7 @@ export async function openScene(canvas:HTMLCanvasElement){
   function updateRocket(s:State){
     centre.set(...s.r)
     basis.copy(three).multiply(q(s.site).invert())
+    companion.place(project,attitude)
     if(s.twins&&!pair){
       pair=saathi(low)
       near.add(pair.root)
@@ -253,7 +265,9 @@ export async function openScene(canvas:HTMLCanvasElement){
     camera.clearViewOffset()
     camera.aspect=aspect
     camera.fov=fov
-    if(s.capsule&&returning&&mode!=='map'){
+    if((mode==='formation'||mode==='reverse')&&companion.visible()){
+      companion.frame(camera,target,verticalAxis,vector(s.sun),mode==='reverse',zoom,azimuth,elevation)
+    }else if(s.capsule&&returning&&mode!=='map'){
       returning.focus(s,camera,mode,vector,zoom,azimuth,elevation)
     }else if(s.landing&&lander&&soil&&mode!=='map'){
       const d=s.landing
@@ -467,8 +481,9 @@ export async function openScene(canvas:HTMLCanvasElement){
     }
     outer.clearViewOffset()
     if(!studio&&mode!=='map'){
-      const offset=s.capsule?(narrow?-height*.012:height*.035):narrow||(j||m)&&mode==='track'?0:s.landing?height*(height<460?.056:.018):m&&height<=500?height*.093:Math.min(52,height*.065)
-      const dx=s.landing&&height<460?-width*.064:
+      const pairView=mode==='formation'||mode==='reverse'
+      const offset=pairView&&aspect>=1?height*(height<=500?.139:width<=1050?.119:.083):s.capsule?(narrow?-height*.012:height*.035):narrow||(j||m)&&mode==='track'?0:s.landing?height*(height<460?.056:.018):m&&height<=500?height*.093:Math.min(52,height*.065)
+      const dx=pairView?(narrow?0:-width*(width<=1050?.082:.018)):s.landing&&height<460?-width*.064:
         (s.capsule||s.twins||s.landing&&mode!=='mounted'||m&&mode==='chase'||hiking&&mode!=='mounted')&&!narrow?-Math.min(124,width*.10):0
       camera.setViewOffset(width,height,dx,offset,width,height)
       outer.setViewOffset(width,height,dx,offset,width,height)
@@ -678,10 +693,10 @@ export async function openScene(canvas:HTMLCanvasElement){
     if(mode==='mounted')fov=T.MathUtils.clamp(fov*Math.exp(delta),22,100)
     else zoom=T.MathUtils.clamp(zoom*Math.exp(delta),mode==='map'?.35:.14,mode==='map'?60:4)
   }
-  return {atlas:earth.day.image as HTMLImageElement,draw,prepareMoon,prepareMars,prepareLanding,forecast,rendezvous:chart.rendezvous,trail:chart.trail,fleet:chart.display,rebuild,pick,switchTo,turn,dolly,backend,mode:()=>mode,reset:()=>switchTo(mode),
+  return {atlas:earth.day.image as HTMLImageElement,draw,prepareMoon,prepareMars,prepareLanding,forecast,contact:companion.set,rendezvous:chart.rendezvous,trail:chart.trail,fleet:chart.display,rebuild,pick,switchTo,turn,dolly,backend,mode:()=>mode,reset:()=>switchTo(mode),
     mix:(s:State,rate:number)=>mode==='map'||mode==='design'||s.journey||s.planet?undefined:listen(s,camera,ground,rate,s.capsule?Math.hypot(...relative(s)):undefined),
     optics:()=>fov,setLens:(degrees:number)=>{fov=degrees},
-    stats:()=>({backend,mode,low,capsule:returning?.root.visible?returning.stats():undefined,ground:soil?.stats(),lander:lander?.root.visible?lander.stats():undefined,lab:lab?.map.visible?{
+    stats:()=>({backend,mode,low,formation:companion.stats(camera),capsule:returning?.root.visible?returning.stats():undefined,ground:soil?.stats(),lander:lander?.root.visible?lander.stats():undefined,lab:lab?.map.visible?{
         screen:lab.suit.getWorldPosition(new T.Vector3()).project(camera).toArray(),
         position:lab.suit.position.toArray(),visible:lab.suit.visible}:undefined,moon:onTransfer&&!probe?.root.visible?moon?.stats():undefined,
       mars:probe?.root.visible?mars?.stats():undefined,probe:probe?.root.visible?probe.stats():undefined,

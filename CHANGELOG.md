@@ -1,6 +1,8 @@
 # Sitara changelog
 
 ## Unreleased
+- The [formation camera](documentation/setu.md#formation-camera) shows both independently launched rockets with their actual remaining stages and attitudes. Press **5** to switch ends while recording.
+
 - In the development Hangar, fly [Meet a spacecraft](documentation/setu.md). Launch twice, compare coast times and fuel, switch vehicles, interrupt a burn or follow both rockets through arrival. The roster checks the actual match after a reload.
 
 - Added a [two-launch rendezvous solver](research/setu.md) to the flight core. It compares both vehicles at the arrival tick and preserves the actual fuel and orbit if a burn is cancelled.

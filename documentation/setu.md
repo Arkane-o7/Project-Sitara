@@ -18,3 +18,11 @@ The game checks the position and velocity against a point behind the target at o
 In web, set BASE to your local server and ART to a new evidence directory per run. Use `ONLY=gl,gpu,small,short node --experimental-strip-types test/meeting.mjs`. Repeat with `ABORT=1 ONLY=gl,gpu` or `DETOUR=1 ONLY=gl,gpu` for a partial burn or an evasive target. See [the solver measurements](../research/setu.md) for native and WebAssembly commands, accuracy limits and reference data.
 
 The separate-launch transfer ends at a chosen offset. For close approach and docking from a single launch, fly [Saathi](saathi.md). Neither mission changes the crew rehearsal.
+
+## Formation camera
+
+When two intact final stages from the meeting are within 25 km, choose **Formation**. A successful arrival from the map opens it automatically outside a recording. **5** changes which end you see. **L → Fly** changes the vehicle you control. Both shots use the current positions and rotations of the actual participating rockets. The initial angle favours the sunlit side and stays there as you fly. Drag to change the angle or zoom with the wheel. Viewing a faraway rocket can be difficult at the larger separations.
+
+Try **F2** at 225 m and save a clean PNG. Exit with **Escape**. Resume with **Space**, start a take with **F3**, turn the view around with **5** and press **F3** to finish. On the browser development server, run `ONLY=gl,gpu node --experimental-strip-types test/meeting-live.mjs` in web. From the worktree root check both files using `python3 tests/workshop_movie.py --muted ART/*-formation.webm` with ART replaced by the actual folder.
+
+The first camera comparison at artifacts/verify/setu20-view.jpg shows the same arrival with the original distant framing and the closer pilot view. setu22-angles.jpg compares the new sunward and reverse shots. setu25-fit.jpg compares the 820 × 580 overlap before and after adjusting the composition. See [the flight measurements](../research/setu.md) for the limits of the underlying exercise.
