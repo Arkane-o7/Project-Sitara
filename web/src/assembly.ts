@@ -111,7 +111,7 @@ function surfaces(parent:T.Object3D,prefix:string,id:(i:number)=>string){
         min:bounds.min.toArray(),max:bounds.max.toArray(),visible:c.visible&&parent.visible}
     })
   }
-  return {apply,envelope,report}
+  return {apply,envelope,boxes,report}
 }
 
 // Traverse the actual imported buffers, including glTF node transforms.

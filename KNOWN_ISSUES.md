@@ -1,5 +1,7 @@
 # Known issues and untested targets
 
+The new [exterior framing](documentation/transfer-view.md) is in the browser development build on 4185. An end-on wing can still sit behind the drum. The photographed G1 collar, wall treatment and fasteners need a second matched fit against [G214](research/orbit.md#transfer-view--30-december-2026-utc). The exposure curve is illustrative. Real phones, unsampled rotations, safe areas and the native chase camera remain open.
+
 [Web-32 Pointing](documentation/web-32-pointing.md) runs locally on 4368. The default transfer view shows a small, dark service module with the crew capsule largely hidden. See `launch32-04-insertion-live` for both recordings. Live video showed frame gaps up to 61 ms. Windows, real controllers, low-end hardware and a fresh Unreal build remain open. Allow for the first launch preparation even after the title is visible.
 
 [Service steering](documentation/service-steering.md) is a fictional option. The earlier ideal attitude servo still drives automatic and timing-only insertion. Taking crew pointing selects fuel-limited jets for the rest of insertion, including after returning to automatic. A separate qualification lap is then torque-free in the default model. The paired nozzle arms, calibration, angular limits and debrief thresholds are estimates. A signed component alone cannot explain every miss. The Mac browser evidence covers emulated touch and controllers. Physical devices, low-end PCs and UE interaction remain open.

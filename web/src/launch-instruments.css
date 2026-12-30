@@ -114,7 +114,7 @@
   #hud #procedure:has(#reviewTurn:not([hidden])){left:auto;right:10px;width:210px;padding:7px}
   #hud #procedure:has(#reviewTurn:not([hidden])) #hint{line-height:1.25}
   #hud:has(#launchReadings:not([hidden]),#instruments.mountedAscent) > #caption{
-    left:190px;right:calc(var(--x) + 250px);bottom:66px;transform:none;padding:3px;font-size:11px;max-width:none;text-align:center
+    left:190px;right:calc(var(--x) + 250px);bottom:max(66px,var(--y) + 49px);transform:none;padding:3px;font-size:11px;max-width:none;text-align:center
   }
 }
 @media(max-width:600px) and (orientation:portrait){

@@ -6,6 +6,8 @@ The first action in [SITARA](http://127.0.0.1:4185/flight.html) is **Fly HLVM3**
 
 From [First orbit](http://127.0.0.1:4368/flight.html?practice=orbit), **B** lets you unbuckle and [move through the cabin](m3-mobility.md). Return and secure your restraint before taking the stick.
 
+[Watch the transfer from outside](transfer-view.md). Keep the stage and panel deployment in sight while switching from Flight to Nav. Press **Home** on the focused view to reset the lens.
+
 ## First attempt
 
 Try **F → X** and use the [keys under the instrument](cockpit.md). Press **8** for the other page, **Shift+Q** to change seats while flying and **Q/E** to roll. [Read the guidance page](cockpit.md#fly-the-reference). The illuminated text names the action. The flight controls still show the current mode.

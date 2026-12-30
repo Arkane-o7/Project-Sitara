@@ -157,6 +157,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     near.add(rescue.scene,effects.bay.group)
     near.add(m.ship,landscape,site.deck,...effects.bank,effects.wake,effects.plume,effects.fabric.group,effects.water.mesh,effects.water.impact)
     const wings=wingRig(m.objects.get('SM')!)
+    cameras.wingBoxes=wings.boxes
     const grids=gridRig(m.objects.get('ES')!)
     const [bottom,top]=m.parts.get('FLP.Wires')!.bounds_enu.map(local)
     const wireSpan={bounds:new T.Box3().setFromPoints([bottom,top]),
@@ -521,7 +522,13 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     const darkRide=cameras.mode==='chase'&&!distantSite&&f.home.entry!==null
       ?moonKey*(1-T.MathUtils.smoothstep(f.entry.heatWm2,2000,55000))*
         (.35+1.62*T.MathUtils.smoothstep(f.altitude,7000,85000)):0
-    exposure=cameras.composition?renderer.toneMappingExposure:fixed?1:directed?1.055:adapted*(1+1.85*duskRide+.9*darkRide)
+    // Open the lens as the illuminated disc below the transfer orbit
+    // recedes. Limit the gain in eclipse. No fill lamp or camera-facing Sun.
+    const meter=cameras.mode==='chase'&&exterior&&!distantSite&&reflected&&f.role===1&&f.attached===48
+      ?T.MathUtils.smoothstep(f.habitat.deployed,0,1)*(1-T.MathUtils.smoothstep(f.turns,.94,1))*
+        (1-T.MathUtils.smoothstep(reflected.power,.05,.75)):0
+    exposure=cameras.composition?renderer.toneMappingExposure:fixed?1:directed?1.055:
+      adapted*(1+1.85*duskRide+.9*darkRide)*2**(1.12*meter)
     film=directed&&!!contact&&bloom
     if(contact){
       if(film)renderer.getDrawingBufferSize(contact.optics.size.value)

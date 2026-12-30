@@ -5,6 +5,7 @@ import {visitLens,firstIndex,type FirstView} from './first'
 import { local } from './assembly'
 import {isCabin,portraits,type Portrait} from './cabin-lens'
 import { Frame } from './coordinates'
+import {transferInsets,transferRange} from './transfer-view'
 import {surveyFrame} from './field'
 import {placeWorkLens,type WorkWindow} from './ground-optics'
 import type {V3, Snapshot} from './pilot'
@@ -104,6 +105,7 @@ export class Cameras {
   tower=new T.Vector3()
   sockets!:Record<string,V3>
   parts!:Map<string,Part>
+  wingBoxes!:readonly T.Box3[]
   override?:()=>void
   composition?:{
     frame:(frame:Frame,camera:T.PerspectiveCamera,subject?:number)=>void
@@ -264,10 +266,13 @@ export class Cameras {
     // Ease ahead of the vehicle before certification. The direction
     // follows the orbital frame, so the player can watch the body turn.
     const coast=this.mode==='chase'?ease((f.turns-.94)/.06)*(1-returning):0
-    const openSpan=portrait?(innerHeight<=650?43:32):20.5-4.5*coast
+    const live=this.mode==='chase'&&!this.receiverAspect&&!this.composition&&!this.review
+    const service=live&&!directed&&f.role===1&&!f.escape?.fired?upper*(1-returning)*(1-coast):0
+    const openSpan=T.MathUtils.lerp(portrait?(innerHeight<=650?43:32):20.5-4.5*coast,12.2,service)
     const span=length*(portrait?1.45:1)+(openSpan-7*(portrait?1.45:1))*reach
     const offset=new T.Vector3(-.5,.22,1).normalize()
-    const centre=frame.shipPoint([0,0,frameSize(26.5,20.5,30.5,36.85)+returning*1.14])
+    const aimZ=frameSize(26.5,20.5,30.5,36.85)+returning*1.14
+    const centre=frame.shipPoint([0,0,aimZ])
     const pad=frame.ground
     let aim=centre.clone(),glance=0
     const lens=frameSize(42,39,30,23)
@@ -418,8 +423,8 @@ export class Cameras {
           const rim=returning*ease((f.altitude-9200)/21000)
           const side=trajectory.clone().cross(dirUp).normalize()
           const distant=side.multiplyScalar(.96-.26*coast)
-            .addScaledVector(trajectory,-.36+.78*rim+1.14*coast)
-            .addScaledVector(dirUp,.32-.244*rim+.135*coast).normalize()
+            .addScaledVector(trajectory,-.36+.78*rim+1.14*coast+.048*service)
+            .addScaledVector(dirUp,.32-.244*rim+.135*coast-.031*service).normalize()
           offset.lerp(distant,ease((f.altitude-2000)/17000)).normalize()
         }
         // Look across the two drogues while the view widens. Ease out
@@ -563,17 +568,17 @@ export class Cameras {
       if(f.releaseTick===null) c.position.y=Math.max(c.position.y,pad.y+1.55)
       if(this.mode==='chase'||this.mode==='director')clearWell(frame,c.position)
       c.lookAt(aim)
-      const live=this.mode==='chase'&&!this.receiverAspect&&!this.composition&&!this.review
       const room=live?coast:0
-      // Preserve chase framing from ignition through the three-second
-      // separation coast, even if the player delegates the steering.
-      const upper=f.role===1&&(!!f.upper||f.phase==='ascent'&&!f.pilot&&!!(f.attached&8))
-      const launch=live&&(upper||!!f.pilot&&!!f.authority)
+      // Retain the C32-G framing through cutoff, separation and the
+      // start of the dolly. Timing and steering may be delegated separately.
+      const upperFlight=f.role===1&&(!!f.upper||f.phase==='ascent'&&!f.pilot&&!!(f.attached&8)||
+        !!f.insertion&&upper<1)
+      const launch=live&&(upperFlight||!!f.pilot&&!!f.authority&&!f.insertion)
       const narrow=innerWidth<=600&&innerHeight>innerWidth
       const side=innerHeight<=500&&innerWidth>=innerHeight
       const entryFit=live&&(narrow||side)?returning*ease((130000-f.altitude)/9600)*
         (1-ease((17500-f.altitude)/9300)):0
-      if((c.aspect<1.2||launch&&side||room>0||entryFit>0)&&!recoveryShot(f)){
+      if((c.aspect<1.2||launch&&side||room>0||entryFit>0)&&service<1&&!recoveryShot(f)){
         // The stack turns broadside in ascent. Fit its projected lateral
         // extent at the actual attitude, including the near end of the box.
         // Dolly instead of changing the lens. Retain intentional user zoom.
@@ -587,7 +592,7 @@ export class Cameras {
         const tangent=Math.tan(c.fov*Math.PI/360)
         const panel=innerWidth<=800?220:Math.max(254,Math.min(295,innerWidth*.19))
         const usable=side?1-486/innerWidth:narrow?.86:1-2*(panel+Math.min(86,.04*innerWidth)+10)/innerWidth
-        const width=side&&launch?upper?Math.max(.16,1-464/innerWidth):Math.max(.28,1-410/innerWidth):.86
+        const width=side&&launch?upperFlight?Math.max(.16,1-464/innerWidth):Math.max(.28,1-410/innerWidth):.86
         const slope=T.MathUtils.lerp(width,Math.max(.13,usable),room)*c.aspect*tangent
         const edge=(sign:number)=>back.clone().addScaledVector(right,sign/slope).applyQuaternion(intoBody)
         const support=(a:T.Vector3)=>Math.abs(a.x)*extent.x+Math.abs(a.y)*extent.y+Math.abs(a.z)*extent.z
@@ -597,16 +602,17 @@ export class Cameras {
         if(launch&&(narrow||side)||room>0){
           // The radio wraps above the instrument below 431 px. Fit all
           // twelve deployed solar panels between it and the stick.
-          const top=narrow?launch?158:innerWidth<=430?205:166:72
-          const bottom=narrow?launch?upper?366:322:292:98
-          const height=Math.max(launch?(upper?.067:.185):.105,1-(top+bottom)/innerHeight)*tangent
+          const pocket=upperFlight&&innerHeight<=650
+          const top=narrow?launch?pocket&&innerWidth<=430?201:158:innerWidth<=430?205:166:72
+          const bottom=narrow?launch?upperFlight?pocket?304:366:322:292:98
+          const height=Math.max(launch?(upperFlight?.067:.185):.105,1-(top+bottom)/innerHeight)*tangent
           const vertical=new T.Vector3(0,1,0).applyQuaternion(c.quaternion)
           const limit=(sign:number)=>support(back.clone().addScaledVector(vertical,sign/height).applyQuaternion(intoBody))
           const verticalFit=this.zoom*Math.max(limit(1),limit(-1))
           const blend=launch?1:room
           distance=Math.max(distance,T.MathUtils.lerp(base,verticalFit,blend))
           if(narrow||side){
-            const left=side?launch?upper?31:45:13:0
+            const left=side?launch?upperFlight?31:45:13:0
             c.setViewOffset(innerWidth,innerHeight,left*blend,(bottom-top)*.5*blend,innerWidth,innerHeight)
           }
         }
@@ -636,6 +642,17 @@ export class Cameras {
             T.MathUtils.lerp(from,(bottom-top)*.5,entryFit),innerWidth,innerHeight)
         }
         if(distance>c.position.distanceTo(aim))c.position.copy(aim).addScaledVector(back,distance)
+      }
+      if(service>0){
+        const pad=transferInsets(innerWidth,innerHeight)
+        const reach=transferRange(frame,c,this.wingBoxes,aimZ,this.parts.get('SM')!.pivot_enu[2],pad)
+        const base=orbit.length()*this.zoom
+        const range=T.MathUtils.lerp(c.position.distanceTo(aim),Math.max(base,reach*this.zoom),service)
+        c.position.copy(aim).addScaledVector(orbit.normalize(),range)
+        const view=c.view?.enabled?c.view:null
+        c.setViewOffset(innerWidth,innerHeight,
+          T.MathUtils.lerp(view?.offsetX??0,(pad.right-pad.left)*.5,service),
+          T.MathUtils.lerp(view?.offsetY??0,(pad.bottom-pad.top)*.5,service),innerWidth,innerHeight)
       }
     }
     c.fov=T.MathUtils.clamp(c.fov,.1,99)

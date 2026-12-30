@@ -165,3 +165,13 @@
  #hud.pilotSeat #procedure.flying.burnFlight{right:6px}
  #hud.pilotSeat #procedure.flying.burnFlight button:focus-visible{outline-offset:-3px}
 }
+
+/* Leave the exterior visible between telemetry and the hand controls on
+   short portrait screens. Preserve the full 44 px targets and key labels. */
+@media(max-width:600px) and (max-height:650px) and (orientation:portrait){
+ #hud:not(.pilotSeat) #procedure.flying.burnFlight{padding:3px 4px;row-gap:2px}
+ #hud:not(.pilotSeat) .burnFlight #stickKeys{grid-template-columns:repeat(6,minmax(44px,1fr));gap:2px}
+ #hud:not(.pilotSeat) #piloting #stickKeys button{gap:2px;padding:0}
+ #hud:not(.pilotSeat) .burnFlight .pilotNumbers div{display:flex;gap:2px}
+ #hud:not(.pilotSeat) .burnFlight #burnHint{font-size:11px}
+}

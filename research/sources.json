@@ -3852,6 +3852,42 @@
     "reviewed": "2026-12-30"
   },
   {
+    "id": "G214",
+    "publisher": "ISRO",
+    "title": "Orbital Module for G1 has Successfully completed its Environment Tests, 28 December 2026",
+    "url": "https://www.isro.gov.in/ISRO_EN/OrbitalModuleforG1.html",
+    "supports": "Integrated CM finish and rim, stowed solar panel, service insulation, two tests and a dated film.",
+    "limit": "Uncrewed ground hardware and fixtures. Visual study only.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "G215",
+    "publisher": "NASA",
+    "title": "The Soyuz MS-12 spacecraft approaching its docking port, ISS058-E-029952",
+    "url": "https://www.nasa.gov/image-article/soyuz-ms-12-spacecraft-approaching-docking-port/",
+    "supports": "Sunlit detail and silhouettes of solar wings against space on 15 March 2019.",
+    "limit": "A different spacecraft. Composition reference only.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "G216",
+    "publisher": "NASA",
+    "title": "The Soyuz MS-17 spacecraft approaches the space station, ISS063-E-107170",
+    "url": "https://www.nasa.gov/image-article/soyuz-ms-17-spacecraft-approaches-space-station/",
+    "supports": "An approaching spacecraft seen over bright terrain on 14 October 2020. Compare with ISS063-E-107241.",
+    "limit": "Qualitative contrast only. No geometry or photometry for the crewed rehearsal.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "G217",
+    "publisher": "ESA",
+    "title": "Illuminating Earth’s shine, 14 August 2023",
+    "url": "https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/Illuminating_Earth_s_shine",
+    "supports": "Clouds and different sunlit surfaces return different levels of reflected light.",
+    "limit": "Lunar observation programme. No near-Earth camera calibration.",
+    "reviewed": "2026-12-30"
+  },
+  {
     "id": "T23",
     "publisher": "W3C",
     "title": "CSS Color Module Level 4, sample colour conversion code",

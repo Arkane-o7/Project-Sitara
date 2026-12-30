@@ -69,7 +69,7 @@
 }
 @media(max-height:500px) and (orientation:landscape){
  #home .actions #fly{min-height:44px}
- #hud #procedure.flying{padding:5px;width:218px;max-height:calc(100dvh - 140px);bottom:67px}
+ #hud #procedure.flying{padding:5px;width:218px;max-height:calc(100dvh - 140px);bottom:max(67px,var(--y) + 49px)}
  #hud #procedure.flying:has(#stageNow:not([hidden])) #pilotHint,#hud #procedure.flying:has(#primary:not([hidden])) #pilotHint{display:none}
  #hud .flying :is(#primary,#returnOpen){margin-top:3px;padding-inline:1px;width:49%;font-size:11px}
  #hud .flying #stageNow{margin-top:3px}
@@ -124,7 +124,7 @@
  #slewReadings dt{font-size:9px}
 }
 @media(max-height:400px) and (orientation:landscape){
- #hud #procedure.inOrbit{max-height:calc(100dvh - 132px);bottom:67px}
+ #hud #procedure.inOrbit{max-height:calc(100dvh - 132px);bottom:max(67px,var(--y) + 49px)}
  #hud #procedure.inOrbit #hint{display:none}
  #hud #procedure.inOrbit #task{font-size:10px;line-height:1.1}
  #hud #procedure.inOrbit.flying{width:237px;gap:3px;padding:4px}
