@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M3 · Inertial transfers in the shared core
+
+- [Sources, assumptions and clearance tests](research/cabin.md#moving-between-the-couches-in-orbit). Added G199–202. In the crew checkout, the unmodified native pilot rejected command 67 at 176596. `cmake --build build/native --target pilot -j2` and the corresponding build/wasm target in the SDK shell now pass `python3 tests/mobility.py --both`. The two clients agree at 0.114164 m/s, 0.171245 m free travel over 1.5 s, 17.125 mm braking and no residual orbit impulse. The tests cover shifted mass properties, crew recall, same-tick cancellation, early reversals, thrust interlocks, review and mid-flight restore. See artifacts/verify/drift12-*.
+- Drift07–13 compare the two generated suit sets with the actual CM. Corrected thigh, cushion and webbing intersections and added overhead grips in the shared authoring source. Both tiers passed 1,082 moving poses each plus the separate hatch tests. Refreshed the two vehicle exports, manifest and pilot in place. Drift15 flagged the stale source list. Refreshed that too. Drift16 passed check_kit, web_inputs.validate and 11 targeted native CTests. The adjacent orbit_stick and coast_to cross-client option is `--peer` (drift06 after a bad flag at drift05).
+- The branch stays separate pending browser validation. Drift14 failed its first UI expectation on the previous pilot. No interactive transfer, grasp animation or UE integration is claimed here. Storage forecast 99.919 GB for the copy, including Movies and Unreal. The verified [launch](http://127.0.0.1:4185/flight.html) and Web-29 package remain the playable references.
+
 ## 2026-12-30 UTC · M1 and M7 · Flight controls during launch preparation
 
 [Fly HLVM3](http://127.0.0.1:4185/flight.html) · [Low graphics](http://127.0.0.1:4185/flight.html?backend=gl&quality=low) · [Flight controls](documentation/piloting.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **F**. The launch guide shows the current controls. After liftoff tap **W** to pitch forward and release to follow guidance. Use **V** to stage by hand, **Enter** to release the boosters once spent and **X** for your seat. **F2** opens photo mode. **F3** records during flight.

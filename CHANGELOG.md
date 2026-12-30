@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The shared flight model can release one restraint, move a suited occupant, catch a hold and return to the assigned seat in orbit. The two exported cabins now clear the moving crew. Client controls are in progress.
+
 - **Fly HLVM3** shows pitch, yaw and roll controls while the game prepares the launch. The guide respects key swaps and touch. Both browser backends can prepare views in smaller batches before starting the flight clock.
 
 - Slow graphics startup no longer consumes the beginning of a walk. New live views wait for their first presentation and ignore a stale frame timestamp.

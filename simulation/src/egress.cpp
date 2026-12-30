@@ -66,6 +66,135 @@ Mass Egress::redistribute(Mass full,double airChange) const {
     return m;
 }
 
+Vec3 CabinMotion::origin() const {
+    return Egress::seat(seat-1)+Vec3{0.,-.183,.125};
+}
+
+Vec3 CabinMotion::grip() const {
+    return {(double(seat)-2.)*width,.030,origin().z+height};
+}
+
+double CabinMotion::lift() const {
+    return std::clamp(hip.z-origin().z,0.,height);
+}
+
+const char* CabinMotion::activity() const {
+    return !moving()?"grip":braking?"catch":pulse?"push":"drift";
+}
+
+void CabinMotion::release(unsigned n) {
+    seat=n;
+    hip=origin();
+}
+
+bool CabinMotion::push(Vec3 to) {
+    const auto displacement=to-hip;
+    if(displacement.length()<1.e-8) return false;
+    target=to;
+    direction=displacement.unit();
+    pulse=ticks(.4);
+    return true;
+}
+
+void CabinMotion::recall(unsigned next) {
+    nextCrew=next;
+    goal=Seat;
+    if(moving() && !braking) intercept=braking=true;
+}
+
+bool CabinMotion::order(unsigned key) {
+    const bool top=hip.z==grip().z;
+    if(key==6 && goal!=Seat) {
+        recall();
+        return true;
+    }
+    if(nextCrew) return false;
+    if(key==5 && (goal!=Manual || (moving() && !braking))) {
+        goal=Manual;
+        if(moving() && !braking) intercept=braking=true;
+        return true;
+    }
+    if(moving() || goal!=Manual) return false;
+    switch(key) {
+    case 1: return push(grip());
+    case 2: return (!top || hip.x==grip().x) && push(origin());
+    case 3: return top && push({-width,hip.y,hip.z});
+    case 4: return top && push({width,hip.y,hip.z});
+    case 7: return hip.z==origin().z;
+    case 8: case 9:
+        if(top && hip.x==(key==8?-width:width)) return false;
+        goal=key==8?Port:Starboard;
+        return true;
+    default: return false;
+    }
+}
+
+void CabinMotion::guide() {
+    if(goal==Manual) return;
+    const auto centre=grip();
+    if(goal==Seat) {
+        push(hip.z==centre.z && hip.x!=centre.x?centre:origin());
+    } else if(hip.z!=centre.z) {
+        push(centre);
+    } else if(!push({goal==Port?-width:width,hip.y,hip.z})) {
+        goal=Manual;
+    }
+}
+
+// Equal and opposite internal impulses. A coasting occupant needs a real
+// stopping distance, including when the player catches the reachable rim.
+// Decelerate into the end grips. Clip the integration time on the final
+// step, never the live speed on crossing a graphical boundary.
+bool CabinMotion::step(double kg) {
+    if(!moving()) guide();
+    if(!moving()) return false;
+    const double inverse=1./unitKg+1./(kg-unitKg);
+    const double remaining=(target-hip).length();
+    const double stop=speed*speed/(2.*gripN*inverse);
+    if(intercept) {
+        if(stop<remaining) target=hip+direction*stop;
+        intercept=false;
+    }
+    if(speed>0. && remaining<=stop+speed*dt) braking=true;
+    if(braking) {
+        pulse=0;
+        const double distance=(target-hip).length();
+        if(speed==0. || 2.*distance<=dt*speed+1.e-12) {
+            hip=target;
+            speed=0.;
+            braking=false;
+            return true;
+        }
+        const double next=speed-.5*speed*speed*dt/distance;
+        hip=hip+direction*(.5*dt*(speed+next));
+        speed=next;
+    } else {
+        double next=speed;
+        if(pulse) {
+            // Short pushes (e.g. just after a catch) must leave room to
+            // brake at the same grip limit at the end of this tick.
+            const double a=gripN*inverse;
+            const double half=.5*a*dt;
+            const double cap=std::sqrt(half*half+a*(2.*remaining-speed*dt))-half;
+            next=std::min(speed+pushN*inverse*dt,cap);
+            --pulse;
+        }
+        hip=hip+direction*(.5*dt*(speed+next));
+        speed=next;
+    }
+    return false;
+}
+
+Mass CabinMotion::redistribute(Mass full) const {
+    const Vec3 before=Egress::seat(seat-1)-full.centre;
+    const Vec3 offset=hip-origin();
+    const Vec3 shift=offset*(unitKg/full.kg);
+    full.centre=full.centre+shift;
+    full.inertia=full.inertia+(pointInertia(before+offset,unitKg)-pointInertia(before,unitKg))
+                 -pointInertia(shift,full.kg);
+    return full;
+}
+
 Air Flight::deckAir() const {
     return atmosphere(primary.s.r.length()-data::radius,options.atmosphere);
 }

@@ -46,7 +46,7 @@ Counted 99.858 GB including the engine and local Sitara movies after rise10. For
 
 [Play Web-22 Flight](http://127.0.0.1:4339/flight.html) · [Package details](documentation/browser-week.md#web-22-flight). The verified local ZIP is in .local/crew-loop/artifacts/package. Restart from main with `python3 .local/crew-loop/artifacts/verify/launch22-01/Sitara-Web-22-Flight/serve_web.py --no-open --port 4339`. Preserve this extraction.
 
-**Next action.** Check quiet hours and budget with Movies, verify the launch checkpoint, then implement the first controlled M3 orbital transfer. Local drift01–03 compare suit postures from the native seated rig. Sweep both tiers against all cabin surfaces and the other crew. Keep the flight clock, mission, save and replay in the shared C++ core. Revisit lift and seat first-use and recording gaps. Preserve all serving extractions and inactive proof paths.
+**Next action.** After quiet and storage checks, finish the browser controls and eye for [moving in orbit](research/cabin.md#moving-between-the-couches-in-orbit). Work in the crew checkout on feature/flight-controls. The pilot and both vehicle exports are refreshed there. The deliberately red web/test/mobility.mjs used the previous pilot at drift14. Integrate the actual 12 body transforms, keep other occupants visible and check typical and reduced-motion launches, controller, photo and restore. Preserve unrelated projects, running servers and the Web-29 route. Recheck the 100 GB count including Movies.
 
 ## Earlier optional camera checkpoints
 

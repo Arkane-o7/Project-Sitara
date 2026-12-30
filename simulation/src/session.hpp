@@ -50,6 +50,10 @@ struct Live {
     double limit() const;
     double effective() const;
     bool canCoast() const;
+    bool canUnbuckle() const;
+    int moveCrew(double value);
+    void stepCabin();
+    void secure();
     void updateCoast(bool cancel=false);
     int apply(const Command& c);
 };

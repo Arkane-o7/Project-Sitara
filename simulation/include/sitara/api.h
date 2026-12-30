@@ -113,7 +113,11 @@ enum si_action {
     SI_PLANE_BURN,
     // Pilot at SI_CLOCK, qualified orbit only. Absolute future world tick
     // to return to 1x. Zero cancels. No impulse or state jump.
-    SI_COAST_TO
+    SI_COAST_TO,
+    // Pilot at SI_CAPSULE in qualified orbit. 0 unbuckle, 1 push to own
+    // overhead grip, 2 to couch, 3/4 across (-/+ X), 5 catch, 6 return
+    // and secure, 7 fasten, 8/9 assisted travel to -/+ X side.
+    SI_MOBILITY
 };
 enum si_result {
     SI_OK=0, SI_INVALID, SI_PAST, SI_SEQUENCE, SI_FULL, SI_INTERLOCK, SI_FORBIDDEN,

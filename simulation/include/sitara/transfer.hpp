@@ -73,6 +73,14 @@ inline TransferPose handover(const Egress& exit,unsigned index) {
     const auto boot=Quaternion::about(X,shin*rad);
     return {hip,hip+thigh.apply({0.,-.412,0.}),back,thigh,boot};
 }
+
+inline TransferPose floatingCrew(const CabinMotion& m) {
+    const double u=m.lift()/m.height;
+    const auto pitch=[&](double a,double b) {return Quaternion::about(X,std::lerp(a,b,u)*rad);};
+    const auto thigh=pitch(-27.,-5.);
+    return {m.hip,m.hip+thigh.apply({0.,-.412,0.}),pitch(27.8,15.),thigh,pitch(22.,15.)};
+}
+
 // Local to the torso. The collar and upper arms remain on the suit.
 // The egress clock drives the gesture, including pause and replay. All
 // angles are illustrative and have no effect on forces or seat status.

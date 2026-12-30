@@ -84,6 +84,7 @@ void Live::sampleSound() {
 double Live::limit() const {
     const auto& f=flight;
     if (paused || f.terminal()) return 0;
+    if (f.mobility) return 1;
     if (f.yard.live()) return f.yard.limit();
     if (control.active || control.network.attending(f.tick) || (f.habitat.warnings&~f.habitat.acknowledged)) return 1;
     const double t=f.met();
@@ -218,6 +219,50 @@ bool Live::canCoast() const {
            flight.home.armed<0 && limit()>=100.;
 }
 
+bool Live::canUnbuckle() const {
+    const auto& f=flight;
+    return !f.mobility && coastEnd<0 && canCoast() && f.steering.mode==Pointing::Drift &&
+           f.primary.att.rate.length()<.1*rad && f.boarded && f.checked && access.ready() &&
+           f.habitat.occupants==Access::seats && f.habitat.powered && !f.habitat.warnings;
+}
+
+void Live::secure() {
+    auto& m=flight.mobility;
+    access.restraints|=1u<<(m.seat-1);
+    flight.mark("crew-restrained",bit(CM),m.seat);
+    if(m.nextCrew) {
+        crew=m.nextCrew;
+        flight.mark("crew-changed",bit(CM),crew);
+    }
+    m={};
+}
+
+void Live::stepCabin() {
+    auto& m=flight.mobility;
+    if(!m) return;
+    if((!flight.habitat.powered || flight.habitat.warnings) && m.goal!=CabinMotion::Seat)
+        m.recall();
+    if(m.step(flight.bodyMass().kg)) flight.mark("crew-caught",bit(CM),m.seat);
+    if(!m.moving() && m.goal==CabinMotion::Seat && m.hip.z==m.origin().z) secure();
+}
+
+int Live::moveCrew(double value) {
+    auto& m=flight.mobility;
+    if(value!=std::trunc(value) || value<0 || value>9) return SI_INVALID;
+    if(value==0) {
+        if(!canUnbuckle()) return SI_INTERLOCK;
+        m.release(crew);
+        access.restraints&=~(1u<<(crew-1));
+        requested=std::min(requested,1.);
+        flight.mark("crew-released",bit(CM),crew);
+        return SI_OK;
+    }
+    if(!m || !m.order(static_cast<unsigned>(value))) return SI_INTERLOCK;
+    if(value==7) secure();
+    else flight.mark(value==5?"crew-grip":value>=6?"crew-assist":"crew-push",bit(CM),value);
+    return SI_OK;
+}
+
 void Live::updateCoast(bool cancel) {
     if (coastEnd<0 || (paused && !cancel)) return;
     const bool reached=flight.tick>=coastEnd;
@@ -239,6 +284,7 @@ int Live::apply(const Command& c) {
     }
     if (c.action==SI_RATE) {
         if (c.value<0.01 || c.value>10000) return SI_INVALID;
+        if (f.mobility && c.value>1.) return SI_INTERLOCK;
         updateCoast(true);
         requested=c.value;
         f.mark("rate-requested",0,c.value);
@@ -268,6 +314,7 @@ int Live::apply(const Command& c) {
         if (c.value==static_cast<double>(SI_RECOVERY) && !f.recoveryAvailable()) return SI_INTERLOCK;
         if (c.value==static_cast<double>(SI_COMMS) && !control.network.active) return SI_INTERLOCK;
         if (paused || c.value==role) return SI_INTERLOCK;
+        if (f.mobility) f.mobility.recall();
         access.heading=-1;
         field.leave();
         f.cutManoeuvre("handover");
@@ -421,6 +468,13 @@ int Live::apply(const Command& c) {
         return SI_OK;
     }
     if (c.actor==SI_OBSERVER || c.actor==SI_INSTRUCTOR || c.actor!=role) return SI_FORBIDDEN;
+    if (c.action==SI_MOBILITY) {
+        if (role!=SI_PILOT || c.target!=SI_CAPSULE) return SI_FORBIDDEN;
+        return moveCrew(c.value);
+    }
+    if (f.mobility && (c.action==SI_MANOEUVRE || c.action==SI_PLANE_BURN || c.action==SI_RETURN ||
+        c.action==SI_WINDOW || c.action==SI_POINTING || c.action==SI_TRIM || c.action==SI_SLEW ||
+        c.action==SI_CIRCUIT || c.action==SI_RESTRAIN)) return SI_INTERLOCK;
     if (c.action==SI_MANOEUVRE || c.action==SI_PLANE_BURN) {
         if (role!=SI_PILOT || c.target!=SI_SERVICE) return SI_FORBIDDEN;
         if (std::trunc(c.value)!=c.value || std::abs(c.value)>ManoeuvrePlan::limit) return SI_INVALID;
@@ -603,6 +657,12 @@ int Live::apply(const Command& c) {
         if (c.value!=std::trunc(c.value) || c.value<1 || c.value>3) return SI_INVALID;
         if(f.phase==Phase::Deck && !(f.habitat.occupants & (1u<<(static_cast<unsigned>(c.value)-1))))
             return SI_INTERLOCK;
+        if(f.mobility) {
+            if(c.value==crew || c.value==f.mobility.nextCrew) return SI_INTERLOCK;
+            f.mobility.recall(static_cast<unsigned>(c.value));
+            f.mark("crew-queued",bit(CM),c.value);
+            return SI_OK;
+        }
         crew=static_cast<unsigned>(c.value);
         f.mark("crew-changed",bit(CM),c.value);
         return SI_OK;
@@ -729,7 +789,7 @@ int si_session::send(Command c) {
     const auto old=state.flight.phase;
     if (!c.sequence || (!log.empty() && c.sequence<=log.back().sequence)) return SI_SEQUENCE;
     if (c.issued!=state.flight.tick || c.at>maxTick || !std::isfinite(c.value) ||
-        c.action<SI_BOARD || c.action>SI_COAST_TO ||
+        c.action<SI_BOARD || c.action>SI_MOBILITY ||
         c.target<SI_CAPSULE || c.target>SI_VESSEL || c.actor<SI_PILOT || c.actor>SI_DYNAMICS)
         return SI_INVALID;
     if (c.at<c.issued) return SI_PAST;
@@ -782,6 +842,7 @@ Tick si_session::advance(Tick limit,std::uint32_t stop) {
         const auto old=f.phase;
         const auto job=f.yard.job;
         f.step();
+        state.stepCabin();
         if (job==Job::Cryo || job==Job::Verify) state.vapour.sample(f.yard.loss>0.);
         if (job!=f.yard.job) {
             continueHere=true;

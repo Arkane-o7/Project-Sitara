@@ -183,6 +183,7 @@ struct Flight {
     Recovery rescue;
     Well well;
     Egress egress;
+    CabinMotion mobility;
     Escape escape;
     Yard yard;
     Squall squall;

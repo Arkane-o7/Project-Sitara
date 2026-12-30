@@ -23,4 +23,35 @@ struct Egress {
     Mass redistribute(Mass full,double airChange) const;
 };
 
+// Suited motion relative to the cabin. Each push follows a clear straight
+// corridor, either from one couch to its overhead grip or across the bank.
+// Distances in m, velocities in m/s. Control inputs only act at contact.
+struct CabinMotion {
+    static constexpr double width=.62, height=.515;
+    static constexpr double unitKg=data::exit_mass[0]+data::exit_mass[1];
+    static constexpr double pushN=24., gripN=32.;
+    enum Goal { Manual, Seat, Port, Starboard };
+    unsigned seat{},nextCrew{};
+    Goal goal{Manual};
+    Vec3 hip{},target{},direction{};
+    double speed{};
+    Tick pulse{};
+    bool braking{},intercept{};
+
+    explicit operator bool() const {return seat!=0;}
+    bool moving() const {return pulse>0 || speed>0.;}
+    Vec3 origin() const;
+    Vec3 grip() const;
+    double lift() const;
+    const char* activity() const;
+    void release(unsigned n);
+    bool order(unsigned key);
+    void recall(unsigned next=0);
+    bool step(double kg); // true on a new contact
+    Mass redistribute(Mass full) const;
+private:
+    bool push(Vec3 to);
+    void guide();
+};
+
 } // namespace sitara

@@ -3636,6 +3636,42 @@
     "reviewed": "2026-12-30"
   },
   {
+    "id": "G199",
+    "publisher": "NASA",
+    "title": "Astronaut-Induced Disturbances to the Microgravity Environment of the Mir Space Station",
+    "url": "https://ntrs.nasa.gov/citations/20020000776",
+    "supports": "Recorded 2,806 disturbances at restraint and handhold sensors. The largest magnitude was 137 N and about 96% of reported maxima were below 60 N.",
+    "limit": "Bounds from Mir operations. Neither a pulse duration nor a Gaganyaan force trace.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "G200",
+    "publisher": "NASA",
+    "title": "NASA-STD-3001, Volume 2, chapter 8, Architecture, §§8.3 and 8.5",
+    "url": "https://www.nasa.gov/reference/8-0-architecture-vol-2/",
+    "supports": "V2 8013 addresses clear travel, V2 8038 identifiable mobility aids and V2 8042 suited access.",
+    "limit": "Use for the purpose of the controls. These US requirements do not specify an Indian cabin.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "G201",
+    "publisher": "NASA",
+    "title": "Crew Dragon Endeavour in transit, 23 April 2021, ISS065-E-003653",
+    "url": "https://www.nasa.gov/image-article/astronaut-shane-kimbrough-inside-crew-dragon/",
+    "supports": "A side view of a crew member facing a capsule window alongside the seat and a mobility aid.",
+    "limit": "Spatial comparison only. No Indian dimensions, crew likeness or texture derived.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "G202",
+    "publisher": "NASA",
+    "title": "Crew Dragon Resilience, 27 November 2020, ISS064-E-006442",
+    "url": "https://www.nasa.gov/image-article/jaxa-astronaut-soichi-noguchi-inside-spacex-crew-dragon/",
+    "supports": "A wider view along a head support showing the offset between a side window, upholstery and an occupant.",
+    "limit": "Different capsule and mission. Geometry, equipment and crew remain independent.",
+    "reviewed": "2026-12-30"
+  },
+  {
     "id": "T23",
     "publisher": "W3C",
     "title": "CSS Color Module Level 4, sample colour conversion code",

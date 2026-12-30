@@ -236,8 +236,11 @@ def cabin(p):
         name="seat"+str(index+1)
         p.socket(name,(x,.19,37.553))
         p.socket("eye"+str(index+1),(x,.578,38.022))
-        profile=[(-.876,37.573),(-.66,37.562),(-.414,37.70),
-                 (-.014,37.432),(.36,37.548),(.65,37.768),(.804,37.854)]
+        # Relief of the occupied cushions from both exported pressure
+        # suits. See tests/mobility_fit.py. G29 constrains orientation
+        # and the shell envelope, not these reconstructed contact points.
+        profile=[(-.876,37.515),(-.66,37.504),(-.414,37.644),
+                 (-.014,37.402),(.36,37.518),(.65,37.738),(.804,37.824)]
         for side in (-1,1):
             a=x+side*.238
             for y in (-.512,.53):
@@ -245,10 +248,13 @@ def cabin(p):
                 p.rod("alloy",(a,y,37.324),(a,y,37.595),.027,n=10,layer=name)
             for pip,qip in zip(profile,profile[1:]):
                 p.rod("alloy",(a,*pip),(a,*qip),.026,n=8,layer=name)
-            p.beam("seal",(a,-.084,37.64),(a,.414,37.752),.094,.11,layer=name)
-            p.rod("alloy",(a,-.085,37.641),(a,-.061,37.805),.029,n=10,layer=name)
-            p.rod("rubber",(a,-.062,37.779),(a,-.044,37.898),.043,n=10,layer=name)
-            p.rod("orange",(a,-.046,37.895),(a,-.041,37.907),.026,n=10,layer=name)
+            # Offset the grips to clear the inside thigh on either
+            # outer station. A short angled shank joins the armrest.
+            grip=x+side*.27
+            p.beam("seal",(a,-.084,37.615),(a,.414,37.727),.094,.11,layer=name)
+            p.rod("alloy",(a,-.085,37.616),(grip,-.061,37.805),.029,n=10,layer=name)
+            p.rod("rubber",(grip,-.062,37.779),(grip,-.044,37.898),.043,n=10,layer=name)
+            p.rod("orange",(grip,-.046,37.895),(grip,-.041,37.907),.026,n=10,layer=name)
         for i,(a,b) in enumerate(zip(profile,profile[1:])):
             dy,dz=b[0]-a[0],b[1]-a[1]
             length=sqrt(dy*dy+dz*dz)
@@ -260,17 +266,34 @@ def cabin(p):
                 for side in (-1,1):
                     p.box("piping",centre+rot@Vector((.18*side,0,.102)),
                           (.003,length-.019,.003),rotation=rot,layer=name)
-        p.box("seal",(x,.746,37.91),(.343,.156,.156),rotation=Matrix.Rotation(.68,3,'X'),layer=name)
+        p.box("seal",(x,.746,37.88),(.343,.156,.156),rotation=Matrix.Rotation(.68,3,'X'),layer=name)
         for side in (-1,1):
-            anchor=(x+side*.166,.492,37.81)
-            clasp=(x+side*.024,.043,37.605)
+            anchor=(x+side*.166,.492,37.754)
+            clasp=(x+side*.024,.043,37.549)
             p.beam("webbing",anchor,clasp,.049,.017,layer="harness")
-            p.beam("webbing",(x+side*.236,-.054,37.638),clasp,.054,.016,layer="harness")
-            p.rod("chrome",(x+side*.184,.461,37.768),(x+side*.184,.526,37.858),.033,n=8,layer="harness")
-        p.rod("alloy",(x,.045,37.568),(x,.045,37.6),.056,n=16,layer="harness")
-        p.rod("guard",(x,.045,37.602),(x,.045,37.618),.039,n=16,layer="harness")
+            p.beam("webbing",(x+side*.236,-.054,37.582),clasp,.054,.016,layer="harness")
+            p.rod("chrome",(x+side*.184,.461,37.712),(x+side*.184,.526,37.802),.033,n=8,layer="harness")
+        p.rod("alloy",(x,.045,37.512),(x,.045,37.544),.056,n=16,layer="harness")
+        p.rod("guard",(x,.045,37.546),(x,.045,37.562),.039,n=16,layer="harness")
         panel=Vector((x,.072,38.536))
         p.socket("panel"+str(index+1),panel)
+        # A contrasting captive grip above each fascia, reachable from
+        # the overhead passage. G200 informs function only. Its position,
+        # size and finishes are estimates specific to this cabin.
+        def bar(mat,start,end,r,n=14):
+            p.rod(mat,(x+start,.301,38.687),(x+end,.301,38.687),r,n=n,layer="controls")
+        bar("alloy",-.304,.304,.014)
+        bar("orange",-.264,.264,.016,20)
+        for side in (-1,1):
+            px=x+side*.292
+            p.rod("gunmetal",(px,.207,38.704),(px,.301,38.687),.017,n=12,layer="controls")
+            p.rod("steel",(px,.205,38.705),(px,.226,38.701),.026,n=12,layer="controls")
+            bar("rubber",side*.246,side*.275,.018)
+            bar("steel",side*.231,side*.246,.0165)
+            if p.detail:
+                for j in range(4):
+                    u=.207-j*.008
+                    bar("seal",side*u,side*(u+.003),.0165,16)
         def box(mat,where,size):
             p.box(mat,panel+RACK@Vector(where),size,rotation=RACK,layer="controls")
         box("gunmetal",(0,0,.042),(.644,.458,.084))

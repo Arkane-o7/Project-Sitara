@@ -1,5 +1,7 @@
 # Known issues and untested targets
 
+[In-cabin movement](research/cabin.md#moving-between-the-couches-in-orbit) uses two clearance paths and estimated grip forces. The pilot and both GLBs passed the command and intersection checks. First-person interaction and visible grip contact, browser and UE input, capture, and the flight back from orbit after a transfer still need proof.
+
 [Launch preparation](documentation/piloting.md#timing-comparisons) shortened the longest observed opening pauses in the development build. Cached WebGPU runs can take longer to open overall. Driver caches and low-end hardware still need verification. Rise10 found a 150 ms picture gap in the real-time WebGPU video even with a normal live countdown. Keep frame pacing on the capture matrix.
 
 [Web-29](documentation/web-29-career.md) exceeded 12 seconds waiting for walk controls once on the WebGPU arm start. An isolated retry met the limit. The first WebGPU launch in the cadence run spent 17.47 seconds in one long task before the countdown opened, mostly absent on repeat. Web-29 retains the close pass by the centre suit. The [revised development cameras](research/cabin.md#boarding-camera-clearance) clear it in both meshes. A first visit to the upper landing also delayed a screenshot beyond 6.5 s on desktop and touch. The [clock fix](documentation/m1-ingress.md#opening-the-live-view) prevents a stale graphics timestamp from consuming live play. The delay itself remains open.

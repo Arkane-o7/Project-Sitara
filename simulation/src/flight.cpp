@@ -220,6 +220,7 @@ Mass Flight::bodyMass() const {
     const auto intact=aggregate(stores,attached);
     auto mass=rig.start<0?intact:rig.retained(intact);
     if(rescue.tow.attached()) mass=addBuoy(mass);
+    if(mobility) mass=mobility.redistribute(mass);
     if(egress.valve>=0) {
         const auto& gas=habitat.exchanged;
         mass=egress.redistribute(mass,gas[0]+gas[1]+gas[2]+gas[3]);

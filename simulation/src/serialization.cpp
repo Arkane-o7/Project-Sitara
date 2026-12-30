@@ -352,12 +352,13 @@ void writeExit(Json& j,const Flight& f) {
     out+="]}";
 }
 
-// Until the assisted extraction starts, the couch transforms are fixed
-// in vehicle coordinates. Share the exact joint chain across both views.
+// The resting, floating and extraction poses share the same joint chain.
+// A free occupant replaces just their own seated mesh.
 template<class Emit>
-void seatedCrew(const Egress& exit,Tick tick,Emit emit) {
+void seatedCrew(const Egress& exit,Tick tick,Emit emit,const CabinMotion* mover=nullptr) {
     for(unsigned i=0;i<exit.crew.size();++i) {
-        const auto person=handover(exit,i);
+        if(mover && mover->seat!=i+1) continue;
+        const auto person=mover?floatingCrew(*mover):handover(exit,i);
         const auto part=[&](const char* key,Vec3 p,Quaternion q) {
             crewPart(emit,i,key,p,q);
         };
@@ -1000,6 +1001,7 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     j.put("rate",state.effective()); j.put("requested",state.requested); j.put("limit",state.limit());
     if (f.phase==Phase::Orbit) {
         j.put("canCoast",state.coastEnd<0 && state.canCoast());
+        j.put("canUnbuckle",state.canUnbuckle());
         if (state.coastEnd>=0) j.tick("coastEnd",state.coastEnd);
     }
     j.put("boarded",f.boarded); j.put("checked",f.checked);
@@ -1267,11 +1269,39 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         }
     }
     s+=']';s+='}';
+    if(f.mobility) {
+        const auto& m=f.mobility;
+        const auto pose=floatingCrew(m);
+        const auto pupil=Quaternion::about(X,27.8*rad).back({0.,.571,.344});
+        j.key("mobility");s+='{';
+        j.put("activity",m.activity()); j.put("unitKg",m.unitKg);
+        j.put("seat",m.seat); j.put("nextCrew",m.nextCrew);
+        j.put("goal",m.goal==CabinMotion::Seat?"seat":m.goal==CabinMotion::Port?"left":
+                     m.goal==CabinMotion::Starboard?"right":"manual");
+        j.put("lift",m.lift()); j.put("hip",m.hip); j.put("eye",m.hip+pose.back.apply(pupil));
+        j.put("speed",m.speed); j.put("velocity",m.direction*m.speed);
+        j.put("overhead",m.hip.z==m.grip().z); j.put("aligned",m.hip.x==m.grip().x);
+        // Ask disposable copies of the contact state. Keyboard, touch
+        // and controller clients can all use the same reachable actions.
+        j.key("available");s+='[';
+        if(!state.paused && state.role==SI_PILOT && !f.terminal()) {
+            for(unsigned key=1;key<=9;++key) {
+                auto trial=m;
+                if(!trial.order(key)) continue;
+                if(s.back()!='[')s+=',';
+                j.value(key);
+            }
+        }
+        s+=']';
+        j.key("poses");s+='[';
+        seatedCrew(f.egress,f.tick,[&](const char* id,Vec3 p,Quaternion q) {writePose(j,id,p,q);},&m);
+        s+="]}";
+    }
     j.key("access"); s+='{';
     j.put("feet",access.feet); j.put("heading",access.heading);
     j.put("direction",access.direction); j.put("gate",access.gate());
     const bool dry=f.well.dry>=0;
-    j.put("zone",dry&&!f.boarded?"well":f.boarded?"seated":access.zone());
+    j.put("zone",f.mobility?"cabin":dry&&!f.boarded?"well":f.boarded?"seated":access.zone());
     j.put("door",access.door); j.put("sealed",access.sealed());
     j.put("inner",access.cover(false)); j.put("outer",dry?Vec3{}:access.cover(true));
     j.put("travel",dry?f.egress.travel:static_cast<double>(access.hatch)/(2*Access::stroke));
