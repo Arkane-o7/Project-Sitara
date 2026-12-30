@@ -1,5 +1,7 @@
 # Known issues and untested targets
 
+The [boarding test](documentation/deck-performance.md#on-the-access-arm) still shows a long pause on first entering the seat. WebGPU took 6.85 seconds in one run. First-use delays depend on the driver and caches. Check the live approach as well as the reduced-motion case.
+
 The [landing comparison](documentation/entry-piloting.md#flight-log) uses the simulated reference sphere. The original prediction assumes level flight. Large differences after steering can be intentional. The readings describe the simulated contact to the nearest metre and hundredth of a second. They cannot establish real accuracy at that scale. Existing earned career summaries retain their original wording until the exercise is flown again.
 
 [Astronaut career](documentation/career.md) is currently a browser path using the shared pilot. Training criteria and timing are fictional. The local logbook belongs to one browser profile and origin. No cross-device transfer, account or desktop logbook. An ordinary recording opens in free play. Retry retains the original qualification. Shader setup can take seconds on the first walk, cockpit view and dry deck, particularly with a cold WebGPU cache. [Hatch and platform checks](documentation/deck-performance.md) now guard the repeated builds. The first well, shadows and new suit materials still require cold-device timing. The historical campaign and release hardware checks are still open.

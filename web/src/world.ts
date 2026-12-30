@@ -242,7 +242,8 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     model.deck(f,indirect)
     model.wings.apply(f.habitat)
     model.grids.apply(f.escape)
-    model.cabin.update(f,cameras.mode,transfer)
+    const onArm=cameras.mode==='walk'&&f.access.feet[2]>34&&!f.field
+    model.cabin.update(f,cameras.mode,transfer||onArm)
     if(inspect||global)return
     // The 12 mm overhead lines break up into dark speckles at distance.
     // A sphere included the observer under the overhead wires. Instead
@@ -265,7 +266,6 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     const daylight=T.MathUtils.smoothstep(sunElevation,-.16,.17)
     const groundLight=1-T.MathUtils.smoothstep(f.altitude,100,480)
     const air=1-T.MathUtils.smoothstep(height,2500,60000)
-    const onArm=cameras.mode==='walk'&&f.access.feet[2]>34&&!f.field
     // Change the lighting region with the physical camera crossing.
     // The pilot boards at the beginning of the move, outside the shroud.
     const crossing=cabinView&&cameras.ingress!==undefined&&Number(f.tick)-cameras.ingress<36&&f.phase==='pad'&&!f.access.door&&!f.access.sealed
@@ -284,7 +284,9 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     // leaves the view. Their hard cutoff is at most 21 m from the bulbs.
     const climb=exterior&&['pad','countdown','ascent'].includes(f.phase)&&!f.escape?.exercise
     model.site.deck.position.copy(pad)
-    model.site.deck.visible=climb||landscape.visible&&padDistance<5600
+    // At the seat, the launch tower's downward spots have no direct
+    // path to the pilot. The arm still lights the moving hatch itself.
+    model.site.deck.visible=climb||landscape.visible&&padDistance<5600&&!(open&&inside===1)
     const dawn=effects.twilight(cosine)*Math.exp(-Math.max(0,distantSite?height:f.altitude)/12000)
     const dusk=dawn*(exterior?T.MathUtils.smoothstep(f.altitude,12,85):1-groundLight)
     horizonLight.copy(localSun).addScaledVector(subjectUp,-cosine).normalize()
@@ -445,7 +447,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     }
     if(closed&&!covered&&indirect&&f.altitude>14000)
       reflected=discLight(f,coverage,earth.drift.value.x,earth.drift.value.y)
-    model.cabin.windows.update(frame,closed,reflected,daylight,air,cloud)
+    model.cabin.windows.update(frame,cabinView,reflected,daylight,air,cloud)
     model.hull(frame,reflected,daylight)
     // A local daylight estimate from the registered G34 views. Larger
     // droplets scatter less selectively than the high blue sky (G194).

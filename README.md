@@ -5,6 +5,8 @@ Pilot a fictional Gaganyaan rehearsal from Sriharikota. Choose assistance, steer
 
 ## Try the development build
 
+[Board the capsule](http://127.0.0.1:4185/flight.html?arm=1) · [Boarding checks](documentation/deck-performance.md#on-the-access-arm). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Choose **Begin mission**, hold **W** to the hatch and use **O** to open both covers. When the passage clears press **F** to board, **B** to buckle and **O** to seal. **Enter** confirms readiness. The same procedure qualifies for the second exercise in **Career**.
+
 [Try a banked entry](http://127.0.0.1:4185/flight.html?practice=entry) · [Read your landing](documentation/entry-piloting.md#flight-log). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter**, tap **Q** three times, then **2** for 10×. At blackout press **R** to level. After splashdown **F6** compares your first contact with the target and the forecast made at ignition. **Rewind entry → Branch → Fly from here** lets you try another bank. Web-28 predates the new log.
 
 [Astronaut career](http://127.0.0.1:4185/flight.html) · [Five exercises](documentation/career.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **C**, start **Launch watch**, then press **Enter** three times. Press **H**, wait at least three simulated seconds, then press **H** again. Each qualification opens another exercise. **F** still puts you at T−5 immediately and **P** opens all practice flights. Use **F2** for a still and **F3** to record while flying. Web-28 predates career.

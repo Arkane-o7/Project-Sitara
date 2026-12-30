@@ -2,6 +2,14 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M1 · Open and seal the hatch
+
+[Board the capsule](http://127.0.0.1:4185/flight.html?arm=1) · [Boarding checks](documentation/deck-performance.md#on-the-access-arm). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Choose **Begin mission**, hold **W** to the hatch and use **O** to open both covers. When the passage clears press **F** to board, **B** to buckle and **O** to seal. **Enter** confirms readiness. The same procedure qualifies for the second exercise in **Career**.
+
+- Verified the flight log and career checkpoint `68711a068cfd5d4253d452d5e700f877a7d92445` on both remote branches. The subsequent lighting pass leaves controls, model, power and timing unchanged.
+- See [approach and checks](documentation/deck-performance.md#on-the-access-arm). `sill01-boarding-cost` and `sill02-boarding-cost` failed at cover release with 50 links and 60 pipelines. `sill03-cost` removed the release rebuild but still linked 15 programs at seal. Reserving dark cabin and port lamps and keeping tower floods outside the seated view left zero at both commands. `sill04-cost` passed. `sill05-pairs.log` compared the same clocks, zones, positions in the door stroke and modes. Fifteen of 18 PNGs matched byte for byte, the others differed by at most one channel value. See `sill05-gl.jpg` and `sill05-gpu.jpg`.
+- TypeScript and the kit passed. The same graphics probe in `sill05-well` passed both backends through receipt at tick 5146158. The High seat transition still took up to 6.85 s in the instrumented test. Continue with full motion and cold device checks. Main including Unreal and movies counted 99.433 GB during the last test.
+
 ## 2026-12-30 UTC · M2 and M5 · Read the landing
 
 [Try a banked entry](http://127.0.0.1:4185/flight.html?practice=entry) · [Read your landing](documentation/entry-piloting.md#flight-log). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter**, tap **Q** three times, then **2** for 10×. At blackout press **R** to level. After splashdown **F6** compares your first contact with the target and the forecast made at ignition. **Rewind entry → Branch → Fly from here** lets you try another bank. Web-28 predates the new log.

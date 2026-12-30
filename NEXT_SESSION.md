@@ -1,5 +1,7 @@
 # Handoff · Fly HLVM3
 
+[Board the capsule](http://127.0.0.1:4185/flight.html?arm=1) · [Boarding checks](documentation/deck-performance.md#on-the-access-arm). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Choose **Begin mission**, hold **W** to the hatch and use **O** to open both covers. When the passage clears press **F** to board, **B** to buckle and **O** to seal. **Enter** confirms readiness. The same procedure qualifies for the second exercise in **Career**.
+
 [Try a banked entry](http://127.0.0.1:4185/flight.html?practice=entry) · [Read your landing](documentation/entry-piloting.md#flight-log). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter**, tap **Q** three times, then **2** for 10×. At blackout press **R** to level. After splashdown **F6** compares your first contact with the target and the forecast made at ignition. **Rewind entry → Branch → Fly from here** lets you try another bank. Web-28 predates the new log.
 
 [Bring the crew aboard](http://127.0.0.1:4185/flight.html) · [Recovery checks](documentation/deck-performance.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **P → 4 → Enter**. Transfer to ship, haul in and latch the fixture. Close the gate, drain the well and equalize pressure. Open the hatch, choose the seats in any order and wait for each transfer. **F8** opens replay. **F** at the title still launches HLVM3.
@@ -14,7 +16,7 @@
 
 [Play Web-28 Tilt](http://127.0.0.1:4364/flight.html) · [Low](http://127.0.0.1:4364/flight.html?backend=gl&quality=low) · [Checks](documentation/web-28-tilt.md). From main run `python3 .local/crew-loop/artifacts/verify/launch28-01/Sitara-Web-28-Tilt/serve_web.py --no-open --port 4364`. Press **F** to fly. **P → 1 → Enter → V → Q** brings up a plane change. **A/D** sets direction, **Enter** aligns, then **Enter** ignites when locked. Try **4** for the outside view and **F2** for a photo.
 
-Counted 99.388 GB including the engine and local Sitara movies after target04. Forecast from main with `python3 tools/storage.py --include ~/Movies/Sitara --extra-gb N --destination .local/crew-loop/build`. A 4 GB editor build still exceeds the project budget. Preserve the sealed archive directories and the earlier exports described in [storage](STORAGE.md).
+Counted 99.433 GB including the engine and local Sitara movies during sill05. Forecast from main with `python3 tools/storage.py --include ~/Movies/Sitara --extra-gb N --destination .local/crew-loop/build`. A 4 GB editor build still exceeds the project budget. Preserve the sealed archive directories and the earlier exports described in [storage](STORAGE.md).
 
 [Tilt your orbit](http://127.0.0.1:4185/flight.html?practice=orbit) · [Controls and tests](documentation/plane-change.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter**, then **V → Q**. Choose **Normal** or **Anti-normal** with **A/D**. Press **Enter** to align, **2** to turn faster, **1** for real time and **Enter** again to ignite. Press **Enter** to cut early. Compare your measured tilt with the planned one.
 
@@ -40,7 +42,7 @@ Counted 99.388 GB including the engine and local Sitara movies after target04. F
 
 [Play Web-22 Flight](http://127.0.0.1:4339/flight.html) · [Package details](documentation/browser-week.md#web-22-flight). The verified local ZIP is in .local/crew-loop/artifacts/package. Restart from main with `python3 .local/crew-loop/artifacts/verify/launch22-01/Sitara-Web-22-Flight/serve_web.py --no-open --port 4339`. Preserve this extraction.
 
-**Next action.** Check both quiet flags and forecast from main including movies. Verify the contact-result checkpoint on both branches. Profile boarding with the arm shortcut and the career sequence. The open command at tick 769 in `target04-career.log` spent 17.568 s including submission and the GPU wait. Compare the two cabin lamps before and after, keep them dark until powered, check the transition into the seat. Package Web-29 after a fresh 0.535 GB forecast. Preserve all serving sites and the paired outputs in the well09 and well14 manifests.
+**Next action.** Check quiet hours in both trees, verify the landing and arm checkpoints reached main and forecast another 0.535 GB from main including Movies. Build `Sitara-Web-29-Career`, verify a fresh `launch29-01` extraction at 4365, including both backends, career and capture, and compare full motion through the hatch. Revisit first seat use and the M3 orbital cabin. Preserve all serving sites and immutable proof directories.
 
 ## Earlier optional camera checkpoints
 

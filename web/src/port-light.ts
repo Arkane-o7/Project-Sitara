@@ -43,7 +43,9 @@ export function windowLight(cm:T.Object3D,pivot:T.Vector3,sockets:Record<string,
   const normal=new T.Vector3()
   function update(frame:Frame,inside:boolean,disc:Reflection,daylight:number,air:number,cloud:number){
     const f=frame.s
-    transmission=inside?clearPorts(frame,sockets.portR[2]):[0,0]
+    // Keep the port lamps registered throughout a cabin view. They only
+    // represent transmitted light once the pressure hatch is sealed.
+    transmission=inside&&f.access.sealed?clearPorts(frame,sockets.portR[2]):[0,0]
     localSun.copy(frame.light).applyQuaternion(frame.ship.clone().invert())
     normal.set(1,0,0).applyQuaternion(frame.ship)
     const nadir=-normal.dot(frame.up)

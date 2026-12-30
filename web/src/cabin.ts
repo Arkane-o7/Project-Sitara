@@ -107,15 +107,14 @@ export function installCabin(m:Assembly,low:boolean){
     return source
   })
   let painted=-1,event=-1
-  function update(f:Snapshot,view:CameraName,transfer:boolean){
+  function update(f:Snapshot,view:CameraName,atHatch:boolean){
     inner.position.copy(local(f.access.inner))
     outer.position.copy(local(f.access.outer))
     cabin.visible=f.habitat.powered&&(isCabin(view)||!f.access.sealed)
-    // Keep both slots on the dry deck. Until the hatch actually opens
-    // they supply no light. Changing the light count on this command used
-    // to recompile the whole deck and every visible suit.
+    // Approaching either hatch keeps both lamp slots in the lighting
+    // layout. They stay dark while sealed outside and without power.
     for(const lamp of lamps){
-      lamp.visible=cabin.visible||transfer
+      lamp.visible=cabin.visible||atHatch
       lamp.intensity=cabin.visible?1.05:0
     }
     if(cabin.visible && (painted<0||Math.abs(Number(f.tick)-painted)>=2||event!==f.events)){

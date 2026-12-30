@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Board the capsule](documentation/deck-performance.md#on-the-access-arm) without recompiling all visible materials on opening or sealing the hatch.
+
 - Compare your [first contact](documentation/entry-piloting.md#flight-log) with the recovery zone and the forecast saved at ignition. **F6** shows the landing coordinates, time and speed. The last career exercise records both distances.
 
 - [Recover the crew](documentation/deck-performance.md) with fewer lighting changes when the platform arrives. Opening the hatch no longer rebuilds every suit and deck shader on the tested routes.

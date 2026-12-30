@@ -1,6 +1,7 @@
 // Start through the player-facing stern handoff. Count actual shader
 // construction separately from submitting the frame and waiting for WebGPU.
 // A new page resets Three's cache. The OS and driver may still be warm.
+import {tracePipelines} from './pipeline-cost.mjs'
 import {openBrowser} from './browser.mjs'
 import assert from 'node:assert/strict'
 import {mkdir,writeFile} from 'node:fs/promises'
@@ -16,45 +17,7 @@ try{
   const rows=[],errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   page.on('console',m=>{if(m.type()==='error'||/validation error|shader error/i.test(m.text()))errors.push(m.text())})
-  await page.addInitScript(()=>{
-    let count
-    window.takeCosts=()=>{
-      const r=count
-      count={shaders:0,characters:0,longest:0,pipelines:0,targets:{},wait:0}
-      return r
-    }
-    window.takeCosts()
-    function trace(proto,key,visit){
-      const api=proto?.[key]
-      if(!api)return
-      proto[key]=function(...args){visit(...args);return api.apply(this,args)}
-    }
-    function source(text){
-      count.shaders++
-      count.characters+=text.length
-      count.longest=Math.max(count.longest,text.length)
-    }
-    const link=d=>{
-      count.pipelines++
-      const pass=d?.fragment?.targets?.[0],samples=d?.multisample?.count??1
-      const label=(pass?.format??'depth')+'-'+samples
-      count.targets[label]=1+(count.targets[label]??0)
-    }
-    const device=window.GPUDevice?.prototype,queue=window.GPUQueue?.prototype
-    trace(device,'createShaderModule',d=>source(d.code))
-    trace(device,'createRenderPipeline',link)
-    trace(device,'createRenderPipelineAsync',link)
-    trace(WebGL2RenderingContext.prototype,'shaderSource',(_,s)=>source(s))
-    trace(WebGL2RenderingContext.prototype,'linkProgram',link)
-    if(queue){
-      const wait=queue.onSubmittedWorkDone
-      queue.onSubmittedWorkDone=async function(){
-        const start=performance.now(),frame=count
-        await wait.call(this)
-        frame.wait+=performance.now()-start
-      }
-    }
-  })
+  await tracePipelines(page)
   const step=async(label,tick,photo=false)=>{
     const {row,state,events}=await page.evaluate(async({label,tick})=>{
       const read=()=>JSON.parse(window.render_game_to_text())
