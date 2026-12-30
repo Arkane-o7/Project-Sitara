@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · [Web 40 Indu](documentation/indu.md#web-40)
+
+- Crew descent35 packaged d44aba8, checked all 102 files and started the extracted launcher on 4390. Web 40 passed the descent36 offline entry, launch, landing and regression matrix. Two fixed input streams matched between graphics backends for direct control and diversion. Reviewed descent36-plays.jpg, decoded both 173-frame muted landing films, and checked the history and EVA clips. See the guide for commands, targets and limits.
+- The main checkout was clean at the verified source SHA. In crew descent37 the main native and browser pilots rebuilt, matched 36 fleet and 145 descent commands and verified all 58 prepared inputs. Verified the annotated source tag playable-m5-web-40-indu on GitHub including the peeled commit. No build uploaded.
+- Next, give the modular return capsule a playable orbital return and check its visuals against the independent article and film reviews.
+
 ## 2026-12-30 UTC · M5 · [Indu survey and control review](research/lunar-landing.md#site-and-visual-checks)
 
 - At 8e98319 the main native and WASM pilots rebuilt. Crew descent27 verified 58 inputs and matched all 36 programme and 145 descent commands. descent28 caught the time selector overlapping the instrument grid at 320 × 568. descent29 fixed this, cropped the controls away from the landing feet and adjusted surface texture coordinates. See descent29-b.jpg and descent29-look.jpg.

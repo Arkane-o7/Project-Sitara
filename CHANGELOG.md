@@ -1,6 +1,7 @@
 # Sitara changelog
 
 ## Unreleased
+- [Web 40 Indu](documentation/indu.md#web-40) passed local offline and flight checks on WebGPU and WebGL 2. The source tag is verified. The archive stays local.
 - Inspect the predicted lunar site before release. A north-up map marks steep terrain. The revised landing view keeps controls clear of the gauges and shows shallow dust streaks near the surface.
 
 - [Land Indu on the Moon](documentation/indu.md). Compare forecasts, release the lander, steer away from steep ground, control thrust and tilt, photograph the site and retry a solo approach.
