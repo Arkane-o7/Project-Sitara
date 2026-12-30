@@ -4,6 +4,8 @@
 
 - [Pilot the capsule through blackout](documentation/entry-piloting.md#from-the-cockpit). Operate the four switches beneath the screen, compare two predicted contacts, watch the measured angle follow your bank request and retry from your seat. The instrument stays in the picture when recording.
 
+- Added a humidity layer that follows the lens between the relief mesh and satellite view, restored predawn vegetation in flight and stopped the pad lights shining through the sealed shroud on Unreal Low. Refresh the native planet with `SITARA_PLANET_ONLY=1 python3 tools/desktop.py --materials` after the editor build.
+
 - Native camera branch · Draw the occupied couches in flight and add Shift+X for a wide lens, three portraits and two profiles. Mark the video cut, reset the sound receiver and recover the selected lens on replay exit. Verified all 25 cabin views per tier in the UE 5.9 editor. The working storage budget is now 150 GB including Unreal.
 
 - [Gaganyaan capsule](documentation/capsule-cover.md) has a silver shoulder, paired fittings and a moving protective skirt. Fixed interference with the flotation bags and cover, gaps in Low wall bands and the cover's fabric-like reflection.

@@ -437,7 +437,8 @@ def planet(day,weather,site,region):
     entries=[('ToEye',node(m,u.MaterialExpressionCameraVectorWS,-1080,-1050))]
     for i,(name,values) in enumerate([
         ('Radial',(0.,0.,1.)),('Solar',(0.,1.,0.)),('Observer',(.014,6378.1366,12.)),
-        ('Geo',(.2394574,1.4002846,0.)),('Flow',(0.,0.,1.)),('Storm',(0.,0.,0.))]):
+        ('Geo',(.2394574,1.4002846,0.)),('Flow',(0.,0.,1.)),('Storm',(0.,0.,0.)),
+        ('Airlight',(0.,0.,0.)),('Coastal',(0.,0.,0.))]):
         entries.append((name,node(m,u.MaterialExpressionVectorParameter,-1080,-840+i*265,
                         parameter_name=name,default_value=u.LinearColor(*values,1.))))
     for i,(name,tex) in enumerate([('Albedo',day),('AirMass',weather),('Detail',site),('Region',region)]):

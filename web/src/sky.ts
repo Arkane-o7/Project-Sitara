@@ -1,6 +1,7 @@
 import * as T from 'three/webgpu'
 import {Fn,If,Loop,abs,asin,atan,cameraPosition,cos,dFdx,dFdy,dot,exp,float,length,log2,max,min,mix,
   normalize,positionWorld,pow,select,smoothstep,sqrt,texture,uniform,vec2,vec3} from 'three/tsl'
+import type {coastalAir} from './coastal-air'
 import {localStorm} from './storm'
 import type {Frame} from './coordinates'
 import type {MoonLight} from './moon'
@@ -13,7 +14,8 @@ type Triple=T.Node<'vec3'>
 // globe plus atmosphere. The local relief mesh only supplies close detail.
 // Ray distances in km, east / up / south. Geographic V grows north in Three.
 export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayers>>,
-                          detail:T.Texture,region:T.Texture,peninsula:Awaited<ReturnType<typeof peninsulaLayers>>) {
+                          detail:T.Texture,region:T.Texture,peninsula:Awaited<ReturnType<typeof peninsulaLayers>>,
+                          aerosol:ReturnType<typeof coastalAir>) {
   // Below the source footprint, vary the light distribution without
   // drawing invented streets or adding emission beyond the recorded areas.
   const sparkle=new Uint8Array(256*256)
@@ -260,6 +262,10 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
       solid.assign(vec3(1,.96,.87).mul(discLight))
     })
     const result=light.add(through.mul(solid)).toVar()
+    If(ground.and(surface.lessThan(42)),()=>{
+      const {light:source,coverage}=aerosol.terrain(surface,mu)
+      result.assign(mix(result,source,coverage))
+    })
     // Difference of chords through the thin emitting night layer.
     // Compute near and far intersections in km. Daytime and the
     // ground-facing hemisphere have no additive film overlay.

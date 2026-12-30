@@ -1,5 +1,11 @@
 # Earth layers · initial offline pack · 2026-12-27
 
+## Coastal extinction in the flight camera
+
+Compare [ISRO G34](https://www.isro.gov.in/chandrayaan3_gallery.html), [SDSC SHAR](https://www.isro.gov.in/SDSC.html) and the [M6 launch and onboard recording](https://www.isro.gov.in/ISRO_EN/Mission_LVM3M6_Liftoff_video.html). In M6 stills 25 and 31 the near canopy retains a dark broken outline while the distant lightning towers lose contrast. M6 image 13 shows the much warmer region around the engines. The site and pad angles differ. These views constrain relative contrast, not predawn colour or radiance. The [Afterlight development article](https://developers.openai.com/blog/building-afterlight-with-astra) informed the separation of indirect fill from local direct lamps.
+
+The browser uses ray length for local fog. The exponential vertical profile with a 980 m scale gives mean relative density (1−exp(−z))/z for camera altitude z in scale heights above sea level. Apply this low layer to both nearby meshes and the atmospheric ground ray. Release it above the island and beyond the detailed raster before orbit. The native planet uses the same colour and forward component. Its local height fog has a single angular average. The thickness, relative visibility, warm lobe and transition distances are inferred. They are independent of the storm state and do not change flight physics.
+
 Factual educational use within a local simulation. The three NASA files carry no endorsement, marks, identifiable people or third-party copyright notices. Follow [A04](https://www.nasa.gov/nasa-brand-center/images-and-media/) including credit, and re-review before any new distribution use. [Register](../assets/credits.csv)
 
 * [Blue Marble Next Generation base, December 2004](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/) · [JPEG](https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/december/world.200412.3x5400x2700.jpg) · NASA Earth Observatory, Reto Stöckli and Robert Simmon. SHA256 `3d38a8ecaceb1cdb51ced7f831e9ac18d261950049616feff6892efcae0dcc26`. See [history and availability](https://science.nasa.gov/earth/earth-observatory/history-of-the-blue-marble/).

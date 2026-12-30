@@ -10,7 +10,7 @@ import {cloudSampler,discLight} from './earthshine'
 import {hullLight} from './hull-light'
 import {moonLight} from './moon'
 import * as T from 'three/webgpu'
-import {fog,positionView,renderGroup,uniform} from 'three/tsl'
+import {coastalAir} from './coastal-air'
 import {transferRig} from './transport'
 import {fittingRoom} from './fitting'
 import {peninsulaLayers,earthLayers} from './earth'
@@ -46,7 +46,8 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
   const [detail,regional,peninsula]=await Promise.all([loader.loadAsync('/shar.jpg'),loader.loadAsync('/region.jpg'),peninsulaLayers(low)])
   // A22: L2A TCI values encode reflectance up to 0.25, without sRGB decoding.
   detail.colorSpace=regional.colorSpace=T.NoColorSpace
-  const sky=createSky(low,earth,detail,regional,peninsula)
+  const aerosol=coastalAir()
+  const sky=createSky(low,earth,detail,regional,peninsula,aerosol)
   const coverage=cloudSampler(earth.air.image as HTMLImageElement)
   let indirect=options.get('indirect')!=='0'
   let reflected:ReturnType<typeof discLight>|null=null
@@ -72,18 +73,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
   const flood=new T.DirectionalLight(0xffdcac,1.37)
   const padKey=new T.SpotLight(0xf2f7ff,0,125,.595,.51,2)
   near.add(padKey,padKey.target)
-  // Haze follows the lens, even for a static truss whose material was
-  // first visible from a different angle. Refresh these per render.
-  const horizon=uniform(new T.Color(0x374860)).setGroup(renderGroup)
-  const dry=uniform(.000087).setGroup(renderGroup),rain=uniform(0).setGroup(renderGroup)
-  // Preserve the original quadratic clear haze. Rain adds optical depth
-  // linearly in path length instead of washing out nearby hardware.
-  const depth=positionView.z.negate().max(0)
-  const coastal=uniform(0).setGroup(renderGroup)
-  const daylightAir=new T.Color(0x9bc3e2),localAir=new T.Color(0xabb6b6)
-  const tau=dry.mul(dry,depth,depth).add(rain.mul(depth))
-    .add(coastal.mul(depth.sub(60).max(0).min(2200)))
-  near.fogNode=fog(horizon,tau.negate().exp().oneMinus())
+  near.fogNode=aerosol.node
   near.add(ambient,sun,sun.target,flood,flood.target)
   const lamps=[[0,12.46,2.03,2.1,3.4],[0,9.78,2.49,8,5.8],[0,9.70,40.02,7,5.8]].map(([e,n,u,p,d],index)=>{
       const lamp=new T.PointLight(index===0?0xe8f5ff:0xffe7d5,p,d)
@@ -223,6 +213,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
       return
     }
     if(global) {
+      aerosol.clear()
       if(home)cameras.home(elapsed,frame)
       else cameras.globe(frame)
       earth.sun.value.copy(frame.light)
@@ -310,9 +301,6 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     for(const lamp of lamps)lamp.visible=cameras.mode==='walk'||(crossing&&inside<1)
     lamps[2].intensity=7*(1-inside)
     model.arm.update(f,entry||open,inside,onArm)
-    // Limit the warm pad spill at night. Applying the attenuation at
-    // midday also erased 97% of the terrain response beyond 215 metres.
-    model.site.light(groundLight*(1-daylight),padDistance,f.railYaw,inside,localSun)
     const cosine=subjectUp.dot(localSun)
     const exterior=!f.yard?.live&&!f.field&&!cabinView&&cameras.mode!=='walk'
     // Keep the three finite-range work lamps registered even as the pad
@@ -335,7 +323,6 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     const cloud=f.storm?.overcast??0
     moon.update(frame,map.position,sunElevation,height,cloud)
     const beta=f.storm?(cameras.mode==='remote'?f.storm.lensExtinction:f.storm.extinction):0
-    rain.value=beta
     ambient.intensity*=1-.57*cloud
     effects.bay.cover(pad,camera.position,f.yard?.gate??0,ambient)
     const enclosed=!!f.yard?.live&&effects.bay.group.visible
@@ -451,6 +438,10 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
       ambient.intensity*=1-.59*groundLight*(1-daylight)*padInfluence
     }
     flood.visible=!padKey.visible&&flood.intensity>0
+    // Only the infinite approximation needs an artificial spill mask.
+    // The finite pad bank already falls off with range. Keep the sky return.
+    const spill=flood.visible?groundLight*(1-daylight)*padInfluence:0
+    model.site.light(spill,padDistance,f.railYaw,inside,localSun)
     if(near.environment){
       near.environmentIntensity=T.MathUtils.lerp(air*(.19+daylight*.40)*(1-cloud*.48),
         (closed||f.phase==='pad')?.095:.29,inside)
@@ -484,18 +475,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
       reflected=discLight(f,coverage,earth.drift.value.x,earth.drift.value.y)
     model.cabin.windows.update(frame,cabinView,reflected,daylight,air,cloud)
     model.hull(frame,reflected,daylight)
-    // A local daylight estimate from the registered G34 views. Larger
-    // droplets scatter less selectively than the high blue sky (G194).
-    // Mix once per view to avoid extra work on every near-field material.
-    const coastalDay=daylight*(1-T.MathUtils.smoothstep(padDistance,5600,13400))
-    horizon.value.set(0x334767).lerp(daylightAir,daylight).lerp(localAir,.64*coastalDay)
-    // Match the integrated sky across the near mesh. At 2.4 km the
-    // A15 green-band extinction is ~0.043, i.e. (0.000087 * 2400)^2.
-    if(cloud)horizon.value.multiplyScalar(1-.61*cloud)
-    // Additional low coastal haze for aerial perspective at the site.
-    // Close hardware, the upper atmosphere and orbital cameras stay clear.
-    coastal.value=(.000060+.000095*daylight)*Math.exp(-Math.max(height,0)/980)
-    dry.value=.000087*Math.exp(-Math.max(height,0)/2200)
+    aerosol.update(camera,localSun,height,padDistance,daylight,cloud,beta)
     effects.update(frame,camera,exterior,closed)
     model.apron.illuminate(effects.ducts,frame.ground,frame.rail)
     effects.entry.update(frame,camera)

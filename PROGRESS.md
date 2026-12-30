@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · Flight and lighting integration
+
+Combined e52f035 and 672c1c9. Typecheck, build, kit, site-light, tests/airlight.py and bezel-entry passed on the combined browser tree. Compared both boost and blackout renders in artifacts/verify/bank33-16-proof.png. The coastal depth test passed for all 29 views on each renderer and the seat controls reached splashdown on both. This check did not run the native client. Next build player-designed rockets in a separate hangar that shares the game’s simulation.
+
 ## 2026-12-30 UTC · M2–M4, M7 · Bank the capsule from the seat
 
 [Fly reentry from your seat](http://127.0.0.1:4185/flight.html?practice=entry) · [Low graphics](http://127.0.0.1:4185/flight.html?practice=entry&backend=gl&quality=low) · [Flight guide](documentation/entry-piloting.md#from-the-cockpit). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter → X**. Tap **LEFT** three times. Choose **2** for 10×. At blackout compare the two estimated misses and choose **LEVEL**. **8** changes instruments. Use **F2** for a photo, **F3** to record and **F5** to save. Web-32 predates this display.
@@ -9,6 +13,13 @@ Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [
 - [Controls, limits, timings and repeatable checks](documentation/entry-piloting.md#entry-screen-checks--30-december-2026-utc). Under `artifacts/verify`, bank33-01, 04, 06–09 caught missing controls, caption overlap, footer collisions and an event masking the return button. Bank33-10 to 14 passed the cockpit comparison, 312 projected instrument views and three live video recordings. The two saved branches landed 280.116 and 19.952 km from the zone. Decoded both audio channels and inspected the frames. Also reran seated guidance, staging, manual engine timing, the mission desk and photo return.
 - `npm --prefix web run build` passed with Vite's large chunk warning. The first `python3 tools/web_inputs.py` detected that the final capsule credits had changed since the earlier 46-input check. Copied the tracked credits through a separate checked file into the development data. All 46 then passed in bank33-15. `python3 tests/browser_package.py` caught the missing cockpit guide and passed after the update. The latest offline copy still predates the changes.
 - Integrated fde9528 before the layout sweeps. [Storage checks](STORAGE.md) include the new working allowance. The desktop screen, physical controller and low-end hardware are untested.
+
+## 2026-12-30 · Coastal aerial perspective and sealed cabin
+
+At fde9528 the controlled launch at tick 1360 lost the trees. `python3 tests/airlight.py artifacts/light/{base,base}-site-light` failed at luma 7.50. The first repair exposed bright soil and failed the Low foliage limit with 1,749 disappearing edges. After limiting only the indirect response, both WebGPU High and WebGL 2 Low passed all 29 site views and nine assembly views. `python3 tests/airlight.py artifacts/light/{base,air2}-site-light` measured tree means 7.50 → 18.90 and 6.75 → 20.54, distance 33.84 and 33.42, rocket change under 0.15. Logs and comparisons in .local/mission-light/artifacts/light. Ran tsc --noEmit in web and python3 tools/check_kit.py.
+
+- UE 5.9. Ran `python3 tools/desktop.py --build`, `SITARA_PLANET_ONLY=1 python3 tools/desktop.py --materials`, then `python3 tools/desktop.py --offscreen --mute --size 1280x720` with --cabin, --launch and --survey separately with and without --low. The material commandlet logged zero errors and warnings. 25 cabin, 20 launch and 31 survey probes passed per tier. Compare artifacts/light/ue-base with artifacts/ue/offscreen. `python3 tests/airlight.py --native artifacts/ue/offscreen` gave 5.71 and 6.10 on the sealed window. See artifacts/light/cabin-fix.jpg and ueair.jpg. No packaged UE test. Next check the occupied cabin and reflected light at launch.
+- Before native writes, 101.790 GB counted including main, editor and Movies. 63.27 GB projected free with 9 GB requested.
 
 ## 2026-12-30 · Native crew playback and mission baseline
 
