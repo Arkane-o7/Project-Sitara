@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · [Web 45 on disk](documentation/aarambh.md#web-45)
+
+- Verified 373007c on both GitHub branches. Arambh23 in the crew checkout built and compared all 101 extracted files, checked 88 local inputs and returned HTTP 200 for hangar.html. From main start `python3 .local/crew-loop/artifacts/package/Sitara-Web-45-Aarambh/serve_web.py --port 4395`. The guide includes the launch steps and archive hash. Arambh24 is the fresh offline test run at 4395. Forecast writes in batches with the separate movie folder, main and engine counted. Sang22 occupied 584 thousand KiB for comparison.
+
 ## 2026-12-30 UTC · M5 · [Aarambh controls](documentation/aarambh.md)
 
 - From main start `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force` and open hangar.html. Select the boosters and **Compare starts**. The graph compares five or six launches from the actual builder, without changing the mission. Choose a row, edit the timer, fire early with **I** or fly without a core start. Arambh10-before lacked the control. Arambh15 exposed a Node import issue, 15b lacked the editable timer. Arambh18 found 72 px of stack hidden under the small drawer with the time input cut off. Fixed camera and focus scrolling. See `artifacts/verify/arambh17-compact.jpg` and `arambh19-mobile.jpg`.

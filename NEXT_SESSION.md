@@ -1,4 +1,6 @@
-# Handoff · Web 44 Sangam, Setu, Handflight, Sagar, Indu, Lohit, Escape, Vihari, Chandra, Saathi and Daybreak
+# Handoff · Web 45 Aarambh, Sangam, Setu, Handflight, Sagar, Indu, Lohit, Escape, Vihari, Chandra, Saathi and Daybreak
+
+[Play Web 45](http://127.0.0.1:4395/flight.html) · [Test core starts](http://127.0.0.1:4395/hangar.html) · [Low graphics](http://127.0.0.1:4395/hangar.html?backend=gl&quality=low) · [Flight guide](documentation/aarambh.md). From main run `python3 .local/crew-loop/artifacts/package/Sitara-Web-45-Aarambh/serve_web.py --port 4395`. Choose **2 solid boosters → Compare starts**. Select **No start → Launch → 100×**. At 111 s press **I**, then **Space** to see the engines light. Try **F2** for a photo, **F3** to record or **4** to see the orbit. On another attempt resume without firing to see what happens.
 
 [Play Web 44](http://127.0.0.1:4394/flight.html) · [Dock two flights](http://127.0.0.1:4394/hangar.html) · [Low graphics](http://127.0.0.1:4394/hangar.html?backend=gl&quality=low) · [Flight guide](documentation/sangam.md). From main run `python3 .local/crew-loop/artifacts/package/Sitara-Web-44-Sangam/serve_web.py --port 4394`. Choose **Dock two flights → Launch → 100×**. At orbit use **Build second rocket** and launch again. Choose **Choose target → Meet → Start transfer**. Press **N** to step through arrival and **Enter** twice to align and release. **N** advances to the 15 m hold. **Enter** starts docking. Stop at 3 m with **N** for a photo with **F2**. Use **Space** to watch and **F3** to record.
 
@@ -15,7 +17,7 @@
 
 **Active work.** [Test core starts](http://127.0.0.1:4185/hangar.html) · [Low graphics](http://127.0.0.1:4185/hangar.html?backend=gl&quality=low) · [Flight guide](documentation/aarambh.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Choose **2 solid boosters → Compare starts**. Select **No start → Launch → 100×**. At 111 s press **I**, then **Space** to see the engines light. Try **F2** for a photo, **F3** to record or **4** to see the orbit. On another attempt resume without firing to see what happens.
 
-Arambh09 and Arambh11 passed the [timed and pilot-start checks](research/ignition.md) on both checkouts. Arambh19–22 verified [the browser controls](documentation/aarambh.md#repeat-the-browser-checks). Next build Sitara-Web-45-Aarambh and verify it on 4395 using fresh evidence labels. Then implement a non-destructive seek and alternate solo ascent from a prior command. Check exact event boundaries, pilot commands, breakup, saved siblings and reload.
+Arambh23 verified all 101 files in the [Web 45 package](documentation/aarambh.md#web-45) from 373007c. Review arambh24-* offline checks on port 4395 and verify an annotated tag after success. Next build the non-destructive solo ascent replay. Test exact ticks before and after ignition, separation and breakup, a sibling flight and reload. Preserve fleet history and the original launch.
 
 Web 44 passed the [sang22 offline checks](documentation/sangam.md#offline-results). Tag playable-m5-web-44-sangam verified at 356655d. Before arambh21, 121.534 GB counted against 150 GB, leaving 51.67 GB free. Forecast further writes, including the main checkout, engine and movies.
 
