@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Daybreak Web 34c and Mac Daybreak-2](documentation/daybreak.md) are playable locally. Compare 29 moments from assembly to the recovery deck and follow the same simulated flight through two silent before-and-after films. Published the browser and Mac source tags. Long native returns still show frame stalls.
+
 - The [programme simulation](research/workshop.md#a-common-mission-clock) keeps several launches moving together, including coasting, assisted steering and failures.
 
 - [Change orbit](documentation/hangar.md#change-orbit) from the map. Adjust the timing, compare paths, watch a burn or interrupt it, and reopen the resulting flight. Added a two-burn objective.

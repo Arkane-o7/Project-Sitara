@@ -1,16 +1,16 @@
-# Handoff · Build a rocket and try it
+# Handoff · Daybreak and the flight workshop
+
+[Play Web 34c](http://127.0.0.1:4383/flight.html) · [Low](http://127.0.0.1:4383/flight.html?backend=gl&quality=low) · [Hangar](http://127.0.0.1:4383/hangar.html) · [Compare 29 moments](http://127.0.0.1:4382/) · [Launch locally](README.md#local-playable-package) · [Test results](documentation/daybreak.md)
+
+**Daybreak.** Keep 4383 on 920b149 and the local Mac archive on d011233. The crew transfer and entry cuts now pass the packaged checks. Check both quiet files and forecast including main, Unreal and Movies from .local/mission-light. Rebuild the pilot, effects and prepared inputs before testing current main there. Next reproduce the [long return stalls](documentation/daybreak.md#playable-builds-and-measurements) on the same Mac Daybreak-2 binary in isolation, beginning with the High return. Compare the render thread around 234394 and 5144892 with adjacent frames. Preserve both existing runs. Recheck the held shadow toggle at 11000 and 19000. For art, prioritise the crew gloves, cloth and seat contact in the portrait and handover, then the [HLVM3 registrations](research/geometry.md).
 
 [Play Web 33](http://127.0.0.1:4373/flight.html) · [Build rocket](http://127.0.0.1:4373/hangar.html) · [Low graphics](http://127.0.0.1:4373/flight.html?backend=gl&quality=low) · [Offline notes](documentation/web-33-hangar.md). From main run `python3 .local/crew-loop/artifacts/package/Sitara-Web-33-Hangar/serve_web.py --port 4373`. Start **First flight** and press **Space**, or **Build rocket**, launch Aaroh 01 and look back along the stack with **V** twice. Use **4** for the map, **F2** for a photo and **F3** to record.
 
 [Build a rocket](http://127.0.0.1:4185/hangar.html) · [Low graphics](http://127.0.0.1:4185/hangar.html?backend=gl&quality=low) · [Hangar guide](documentation/hangar.md). From the project root run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Launch Aaroh 01. Press **W** to nose forward and **G** to hand back to guidance. Use **3** for 20×, **1** for 1×, **4** for the map and **Space** to pause. Press **V** to change views, **F2** to take a photo or **F3** to record. See both boosters leave at T+135.
 
-**Daybreak.** Verify 34c on 4383, particularly the two transitions that exposed the earlier sample-count mismatch. Check paired films and flight control restoration. Use the second Mac archive and the [scene review](documentation/daybreak.md).
-
 [Fly reentry from your seat](http://127.0.0.1:4185/flight.html?practice=entry) · [Low graphics](http://127.0.0.1:4185/flight.html?practice=entry&backend=gl&quality=low) · [Flight guide](documentation/entry-piloting.md#from-the-cockpit). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter → X**. Tap **LEFT** three times. Choose **2** for 10×. At blackout compare the two estimated misses and choose **LEVEL**. **8** changes instruments. Use **F2** for a photo, **F3** to record and **F5** to save. Web-32 predates this display.
 
-Next on feature/flight-controls, connect the shared-clock pilot to Fleet, switching and save/replay. The new web/test/programme.mjs is still red at the Fleet button. Recheck the 19000 lighting toggle with a longer held-pose test. Keep the separate 4383 and native work below intact.
-
-**Mission lighting.** In .local/mission-light, check both quiet files and forecast including main, Unreal and Movies. UE crew playback, the window regression, launch and survey passed on High and Low. Refresh the standalone planet material after rebuilding. Continue with live visor reflections, ground steam and comparisons against artifacts/light/base-flight-motion. Preserve the parallel crew checkout.
+Next on feature/flight-controls, connect the shared-clock pilot to Fleet, switching and save/replay. The new web/test/programme.mjs is still red at the Fleet button. Recheck the 19000 lighting toggle with a longer held-pose test. Keep the separate 4383 and native work intact.
 
 [Fly the new capsule](http://127.0.0.1:4185/flight.html) · [Low graphics](http://127.0.0.1:4185/flight.html?backend=gl&quality=low) · [Cover and flight checks](documentation/capsule-cover.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **P → 5 → Enter**, then **1** to watch the cover lift away at real speed. Try **P → 2 → Enter** from the title for night reentry. Use **U** for a clear view, **F2** for a photo and **F3** to record. Web-32 retains the earlier geometry.
 

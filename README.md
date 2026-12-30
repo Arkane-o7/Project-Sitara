@@ -5,6 +5,14 @@ Pilot a fictional Gaganyaan rehearsal from Sriharikota. Choose assistance, steer
 
 ## Local playable package
 
+[Play Daybreak](http://127.0.0.1:4383/flight.html) · [Low graphics](http://127.0.0.1:4383/flight.html?backend=gl&quality=low) · [Build a rocket](http://127.0.0.1:4383/hangar.html) · [Review before and after](http://127.0.0.1:4382/) · [Scene notes and test results](documentation/daybreak.md)
+
+Launch Web 34c from the main checkout with `python3 artifacts/package/Sitara-Web-34c-Daybreak/serve_web.py --port 4383`. From the extracted ZIP use `python3 serve_web.py --port 4383`. Keep the same port and browser profile for local saves. **First flight** offers guidance. Press **A** on the title for assembly or use the [orbital bookmark](http://127.0.0.1:4383/flight.html?shot=orbit).
+
+For the separate local Unreal Development build on this Mac, run `open "artifacts/package/Sitara-Mac-Daybreak-2/Mac/Launch SITARA.command"`. It includes the revised flotation mesh and uses the Unreal renderer. The workshop is in the browser edition.
+
+### Previous package
+
 [Play Web 33](http://127.0.0.1:4373/flight.html) · [Build rocket](http://127.0.0.1:4373/hangar.html) · [Low graphics](http://127.0.0.1:4373/flight.html?backend=gl&quality=low) · [Offline notes](documentation/web-33-hangar.md). From main run `python3 .local/crew-loop/artifacts/package/Sitara-Web-33-Hangar/serve_web.py --port 4373`. Start **First flight** and press **Space**, or **Build rocket**, launch Aaroh 01 and look back along the stack with **V** twice. Use **4** for the map, **F2** for a photo and **F3** to record.
 
 ## Build and fly your own rocket
