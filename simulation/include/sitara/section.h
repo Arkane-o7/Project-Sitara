@@ -21,8 +21,17 @@ SI_EXPORT int si_slice_prepare(si_slice* m);
 SI_EXPORT void si_slice_sheet(si_slice* m, int enabled);
 // Retain p dot normalized(n) <= offset. Inputs are in metres.
 SI_EXPORT int si_slice_apply(si_slice* m,double nx,double ny,double nz,double offset);
+// Indexed alternative. Reuse untouched input triangles and append only
+// generated vertices. Every index below the input vertex count refers
+// to si_slice_input. Higher indices start at that count and refer to
+// si_slice_output. Expansion preserves the exact order of si_slice_apply.
+// Read arrays only for SI_PARTIAL and before another call on the handle.
+SI_EXPORT int si_slice_indexed(si_slice* m,double nx,double ny,double nz,double offset);
+SI_EXPORT const uint32_t* si_slice_elements(const si_slice* m);
+SI_EXPORT uint32_t si_slice_element_count(const si_slice* m);
 // Only for SI_PARTIAL. Consecutive triples of xyz+normal vertices.
-// The original faces end at body, then caps follow up to count.
+// Body and count refer to this output alone, excluding reused vertices
+// in indexed mode. The final count - body vertices are the generated caps.
 SI_EXPORT const float* si_slice_output(const si_slice* m);
 SI_EXPORT uint32_t si_slice_body(const si_slice* m);
 SI_EXPORT uint32_t si_slice_count(const si_slice* m);

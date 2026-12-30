@@ -30,7 +30,7 @@ Vertex intersect(Vertex a,Vertex b,double da,double db) {
 
 struct si_slice {
     std::vector<float> src, output;
-    std::vector<uint32_t> indices;
+    std::vector<uint32_t> indices, elements;
     std::vector<double> distance,levels,breaks;
     std::vector<Edge> edges;
     std::vector<const Edge*> active;
@@ -148,8 +148,13 @@ struct si_slice {
         }
         return true;
     }
-    int apply(Vec3 normal,double offset) {
-        output.clear(); body=0; area=0;
+    void appendGenerated(size_t start) {
+        const auto base=static_cast<uint32_t>(distance.size());
+        for (size_t v=start;v<output.size();v+=6)
+            elements.push_back(base+static_cast<uint32_t>(v/6));
+    }
+    int apply(Vec3 normal,double offset,bool indexed=false) {
+        output.clear(); elements.clear(); body=0; area=0;
         if (!prepared || !std::isfinite(offset) || !std::isfinite(normal.length()) ||
             normal.length()<1e-12) return SI_BAD_PLANE;
         n=normal.unit();
@@ -171,18 +176,29 @@ struct si_slice {
         if (low>=-eps) return SI_REMOVED;
         edges.clear();
         levels.clear();
-        output.reserve(indices.size()*6);
+        if (indexed) elements.reserve(indices.size());
+        else output.reserve(indices.size()*6);
         for (size_t k=0;k<indices.size();k+=3) {
             auto* f=&indices[k];
             int kept=(distance[f[0]]<0)+(distance[f[1]]<0)+(distance[f[2]]<0);
-            if (kept==3) {emit(vertex(f[0])); emit(vertex(f[1])); emit(vertex(f[2]));}
-            else if (kept) clip(f);
+            if (kept==3) {
+                if (indexed) {
+                    elements.push_back(f[0]); elements.push_back(f[1]); elements.push_back(f[2]);
+                } else {
+                    emit(vertex(f[0])); emit(vertex(f[1])); emit(vertex(f[2]));
+                }
+            } else if (kept) {
+                const size_t start=output.size();
+                clip(f);
+                if (indexed) appendGenerated(start);
+            }
         }
         body=static_cast<uint32_t>(output.size()/6);
         if (!sheet && !cap()) {
-            output.resize(6*body); area=0;
+            output.resize(6*body); elements.clear(); area=0;
             return SI_OPEN_MESH;
         }
+        if (indexed) appendGenerated(6*size_t(body));
         return SI_PARTIAL;
     }
 };
@@ -218,6 +234,11 @@ void si_slice_sheet(si_slice* m,int enabled) {if (m) m->sheet=enabled!=0;}
 int si_slice_apply(si_slice* m,double x,double y,double z,double offset) {
     return m ? m->apply({x,y,z},offset) : SI_BAD_PLANE;
 }
+int si_slice_indexed(si_slice* m,double x,double y,double z,double offset) {
+    return m ? m->apply({x,y,z},offset,true) : SI_BAD_PLANE;
+}
+const uint32_t* si_slice_elements(const si_slice* m) {return m ? m->elements.data() : nullptr;}
+uint32_t si_slice_element_count(const si_slice* m) {return m ? uint32_t(m->elements.size()) : 0;}
 const float* si_slice_output(const si_slice* m) {return m ? m->output.data() : nullptr;}
 uint32_t si_slice_body(const si_slice* m) {return m ? m->body : 0;}
 uint32_t si_slice_count(const si_slice* m) {return m ? uint32_t(m->output.size()/6) : 0;}

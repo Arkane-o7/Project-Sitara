@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Slice HLVM3 in flight](documentation/live-sections.md). The browser reuses intact triangles, releases unused buffers and keeps lighting stable across rapid paused checks. **I** or **Esc** returns to flight with the slider focused.
+
 - [Watch upper cutoff and ride the departing booster](documentation/upper-light.md). The upper engine now emits a faint spreading glow driven by simulated flow. Sunlit Earth reflects from the upper stage. In mounted views, small screens keep the instruments clear of the staging controls and captions.
 
 - [Inspect the CE20 during a burn](documentation/ce20.md). Both vehicle meshes have a narrower hollow nozzle, offset duct, pipework and thrust mount. Filter the engine as one unit in flight and cut through its parts. Phone users can read the part assumptions in the lab.

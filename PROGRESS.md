@@ -2,6 +2,14 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M1, M4 and M7 · Cut through HLVM3 and return to the stick
+
+[Slice the rocket](http://127.0.0.1:4185/flight.html) with [faster live sections](documentation/live-sections.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **F**, **Space**, **I**, **3**. Drag the cut through the propellant tanks, use the arrows on the slider, press **I** or **Esc** to return and **Space** to resume. Steer with **W/S** after ignition.
+
+Verified 11b761e5b3aec7b64c8b0912c7547bab4037a6b7 on both GitHub branches. vapour31 staged the upper light on main and passed input and type checks. [Commands, results and caveats](documentation/live-sections.md). In .local/crew-loop, blade03 and blade19 compared indexed cuts with expanded triangles, surface charts and cap areas on both tiers. blade04 passed the 46 prepared inputs and kit. blade10 reproduced a stale shadow on the previous renderer. blade12-red caught retained buffers. blade13 repeated every paused image exactly, with fourth sweep medians of 10.0 ms High and 4.3 ms Low against 45.0 and 12.4. The old and new High images have small shading differences. See blade16-cuts.png and blade13-pix.log.
+
+blade14 ran flight inspection, upper stage, controls and lab. blade17 passed 109/109 native tests in 154.16 s. blade18 caught the focused range swallowing I. blade20 passed TypeScript and key guards, then attempted to steer a restrained rocket. blade21 passed both headless live pointer and keyboard routes, including neutral before ignition, a fresh pitch input after launch and release. The two graphics paths each saved one view in blade21-section-live. blade15 shared exact closed captures. Counted 99.492 GB including UE and Movies/Sitara. Benchmark on modest physical hardware, physical touch and a new Unreal run remain open. Next, pilot a plane change from First orbit.
+
 ## 2026-12-30 UTC · M1, M4 and M6 · See the upper burn and pilot from a mounted camera
 
 [Watch cutoff](http://127.0.0.1:4185/flight.html?practice=upper) with the [revised upper light](documentation/upper-light.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter**, drag to frame the engine against space, **F2** for a photo and **Enter** in flight near zero speed error. To ride a departing booster, **F** from the title, choose **West booster**, **V** for manual stages and **Enter** at T+136 s.

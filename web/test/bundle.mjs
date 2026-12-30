@@ -129,7 +129,8 @@ await check('Effects',async()=>{
 })
 await check('Section',async()=>{
   const section=await open('section.mjs')
-  functions(section,['_si_slice_new','_si_slice_input','_si_slice_prepare','_si_slice_apply','_si_slice_output','_si_slice_free'])
+  functions(section,['_si_slice_new','_si_slice_input','_si_slice_prepare','_si_slice_apply','_si_slice_output','_si_slice_free',
+    '_si_slice_indexed','_si_slice_elements','_si_slice_element_count'])
   return 'section module ready'
 })
 await check('Mixer',()=>{

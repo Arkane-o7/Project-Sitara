@@ -70,3 +70,35 @@ export function surfaceCoordinates(g:T.BufferGeometry,period:number,high:boolean
   g.setAttribute('uv',new T.BufferAttribute(uv,2))
   if(tangent)g.setAttribute('tangent',new T.BufferAttribute(tangent,4,true))
 }
+
+// A section appends *unindexed* triangles to an already unwrapped mesh.
+// Write only this suffix of the reusable buffers. Use the same dominant
+// face, chart handedness and tangent convention as surfaceCoordinates.
+// Each generated corner is unique, so a chart seam needs no index split.
+export function cutCoordinates(data:Float32Array,start:number,count:number,period:number,
+                               uv:Float32Array,tangent?:Int16Array){
+  for(let i=start;i<start+count;i+=3){
+    const j=i*6
+    const ax=data[j+6]-data[j],ay=data[j+7]-data[j+1],az=data[j+8]-data[j+2]
+    const bx=data[j+12]-data[j],by=data[j+13]-data[j+1],bz=data[j+14]-data[j+2]
+    const x=Math.abs(ay*bz-az*by),y=Math.abs(az*bx-ax*bz),z=Math.abs(ax*by-ay*bx)
+    const face=x>y&&x>z?1:y>z?2:3
+    for(let k=i;k<i+3;k++){
+      const l=k*6
+      uv[2*k]=(face===1?-data[l+2]:data[l])/period
+      uv[2*k+1]=(face===2?-data[l+2]:data[l+1])/period
+      if(!tangent)continue
+      const sign=data[l+2+face]<0?-1:1
+      // Cross the increasing-V basis with the exact interpolated normal.
+      const tx=(face===2?data[l+4]:data[l+5])*sign
+      const ty=face===2?-data[l+3]*sign:0
+      const tz=face===2?0:-data[l+3]*sign
+      const length2=tx*tx+ty*ty+tz*tz
+      const scale=length2<1e-8?0:1/Math.sqrt(length2)
+      tangent[4*k]=scale?Math.round(tx*scale*32767):32767
+      tangent[4*k+1]=Math.round(ty*scale*32767)
+      tangent[4*k+2]=Math.round(tz*scale*32767)
+      tangent[4*k+3]=sign*32767
+    }
+  }
+}

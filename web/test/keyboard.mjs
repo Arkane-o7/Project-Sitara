@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {keyboardDefaults,assign,decodeKey,instruction,readKeys,writeKeys,hint,shortcutList,guardHold,groups} from '../src/keyboard.ts'
+import {keyboardDefaults,assign,decodeKey,studyRangeExit,instruction,readKeys,writeKeys,hint,shortcutList,guardHold,groups} from '../src/keyboard.ts'
 
 let prefs=keyboardDefaults()
 const input=(key,options={})=>decodeKey({key,...options},prefs)
@@ -30,9 +30,19 @@ for(const key of ['Enter',' ','F5','F8','Escape']){
 let reload=false
 guardHold({key:'F5',target:{tagName:'INPUT'},preventDefault:()=>{reload=true}})
 assert.ok(reload,'an ignored F5 on a range must not reload the whole flight')
+const range=(key,options={})=>studyRangeExit({key,target:{tagName:'INPUT',type:'range'},...options},prefs)
+assert.equal(range('I'),'i')
+assert.equal(range('Escape'),'escape')
+for(const key of ['ArrowRight','PageDown','Home','s','Enter',' '])assert.equal(range(key),null)
+for(const flag of ['ctrlKey','metaKey','altKey','isComposing','defaultPrevented'])
+  assert.equal(range('i',{[flag]:true}),null)
+assert.equal(range('I',{target:{tagName:'INPUT',type:'text'}}),null)
+assert.equal(range('Escape',{target:{tagName:'SELECT'}}),null)
 const original=prefs
 prefs=assign(prefs,'forward','i')
 assert.equal(input('I'),'w')
+assert.equal(range('I'),null)
+assert.equal(range('W'),'i')
 assert.equal(input('w'),'i')
 assert.equal(input('I',{target:{tagName:'SELECT'}}),null)
 assert.equal(original.keys.forward,'w')
@@ -48,6 +58,8 @@ assert.ok(writeKeys(prefs,store))
 assert.deepEqual(readKeys(store),prefs)
 prefs={...prefs,letters:false}
 assert.equal(input('i'),null)
+assert.equal(range('W'),null)
+assert.equal(range('Escape'),'escape')
 assert.equal(input('M'),null)
 assert.equal(input('ArrowUp'),'arrowup')
 assert.match(instruction('pad','Hold W or the ↑ button to walk.',{...prefs,tap:true}),/^Tap ↑ to walk/)

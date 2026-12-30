@@ -93,6 +93,14 @@ export function guardHold(e:KeyboardEvent){
      (e.key==='Enter'||e.key===' ')&&['BUTTON','SUMMARY','A'].includes((e.target as Element)?.tagName))
     e.preventDefault()
 }
+// A slider keeps native arrow, Page, Home and End behaviour. After a
+// pointer drag, the player can still use the advertised way out of Inspect.
+export function studyRangeExit(e:KeyboardEvent,p=profile){
+  const target=e.target as HTMLInputElement|null
+  if(external(e)||target?.tagName!=='INPUT'||target.type!=='range')return null
+  if(e.key==='Escape')return 'escape'
+  return p.letters&&e.key.toLowerCase()===p.keys.inspect?'i':null
+}
 export function decodeKey(e:KeyboardEvent,p=profile):string|null{
   if(external(e))return null
   if(editing(e))return null

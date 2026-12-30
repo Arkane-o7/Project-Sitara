@@ -72,8 +72,39 @@ void cut(si_slice* m,Vec3 normal,double d,double area,double hole=0) {
     CHECK(std::abs(total-area)<.0001);
     CHECK(std::abs(si_slice_area(m)-area)<.0001);
 }
+void indexed(const Shape& source) {
+    auto* m=source.make();
+    const auto nv=source.v.size()/6;
+    size_t shared=0,generated=0;
+    for (Vec3 normal:{Z,Y,X,-X,(Z+X*.2).unit()}) for (double d:{-.36,0.,.24}) {
+        CHECK(si_slice_apply(m,normal.x,normal.y,normal.z,d)==SI_PARTIAL);
+        CHECK(si_slice_element_count(m)==0);
+        const auto count=si_slice_count(m),body=si_slice_body(m);
+        const auto area=si_slice_area(m);
+        const auto* p=si_slice_output(m);
+        std::vector<float> original(p,p+6*count);
+        CHECK(si_slice_indexed(m,normal.x,normal.y,normal.z,d)==SI_PARTIAL);
+        CHECK(count==si_slice_element_count(m));
+        CHECK(si_slice_count(m)-si_slice_body(m)==count-body);
+        CHECK(si_slice_area(m)==area);
+        const auto* ids=si_slice_elements(m);
+        size_t next=nv;
+        for (uint32_t j=0;j<count;j++) {
+            const auto k=ids[j];
+            if (k<nv) {CHECK(j<body); ++shared;}
+            else {CHECK(k==next); ++next; ++generated;}
+            const auto* v=k<nv?source.v.data()+6*k:si_slice_output(m)+6*(k-nv);
+            CHECK(std::equal(v,v+6,original.data()+6*j));
+        }
+        CHECK(next-nv==si_slice_count(m));
+    }
+    CHECK(shared && generated);
+    CHECK(si_slice_indexed(m,1,0,0,5)==SI_UNCHANGED && !si_slice_element_count(m));
+    CHECK(si_slice_indexed(m,0,0,0,0)==SI_BAD_PLANE && !si_slice_element_count(m));
+    si_slice_free(m);
+}
 int main(){
-    Shape tube; tube.tube(96);
+    Shape tube; tube.tube(96); indexed(tube);
     auto* m=tube.make();
     CHECK(si_slice_apply(m,0,0,0,0)==SI_BAD_PLANE);
     CHECK(si_slice_apply(m,0,0,1,-2)==SI_REMOVED);
@@ -85,7 +116,7 @@ int main(){
     cut(m,-Y,0,4);
     cut(m,Z+X*.25,0,annulus*std::sqrt(1.0625),.9993);
     si_slice_free(m);
-    Shape box; box.box();
+    Shape box; box.box(); indexed(box);
     m=box.make();
     cut(m,X+Y+Z,0,3*std::sqrt(3.));
     cut(m,X-Y,0,4*std::sqrt(2.));

@@ -5,7 +5,7 @@ import {launchInstruments} from './launch-instruments'
 import {flightCapture} from './flight-capture'
 import {retryBurn,retryUpper,serviceBurn} from './insertion'
 import {piloting,quickFlight} from './piloting'
-import {decodeKey,guardHold,hint as keyHint,instruction,keyProfile} from './keyboard'
+import {decodeKey,studyRangeExit,guardHold,hint as keyHint,instruction,keyProfile} from './keyboard'
 import {installKeyHints,keyboardPanel} from './keyboard-panel'
 import {controller,type Context} from './controller'
 import type {PadAction} from './gamepad'
@@ -481,6 +481,7 @@ async function start(){
     if(visiting()>=0)measureSite()
   }
   let drawnWidth=innerWidth,drawnHeight=innerHeight,listener=0
+  let inspectionFrame=-1
   function draw(){
     if(dirty){dirty=false;refresh()}
     if(visiting()>=0&&!canVisit())setCamera('director')
@@ -508,7 +509,10 @@ async function start(){
       if(guide.open())text('#guideSound',$('#caption').textContent??'')
       if(receiver)text('#radioAudio',receiver===6?'Data link only · No voice channel':$('#caption').textContent??'')
     }
-    if(inspecting)study?.draw(pilot.state,replay.active)
+    if(inspecting){
+      study?.draw(pilot.state,replay.active)
+      inspectionFrame=world.renderer.info.frame
+    }
     if(!directed && !onTitle && !desk.visible() && world.cameras.mode!==camera.value) {
       camera.value=world.cameras.mode
       refresh()
@@ -1232,7 +1236,7 @@ async function start(){
       if(capture.key(e,e.key.toLowerCase()))e.preventDefault()
       return
     }
-    const key=decodeKey(e)
+    const key=decodeKey(e)??(inspecting?studyRangeExit(e):null)
     if(!key)return
     if(!onTitle&&!inspecting&&!drawer.open&&!desk.visible()&&
        (composing||key==='f2'||key==='f3')){
@@ -1488,6 +1492,10 @@ async function start(){
       await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()))
       world.resize()
     }
+    // Three refreshes a camera's shadow once per renderer frame. Offline
+    // inspection may move the cut plane twice within one browser task.
+    if(manual&&inspecting&&inspectionFrame===world.renderer.info.frame)
+      await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()))
     if(manual)pad.tick(ms/1000,performance.now())
     if(!composing&&!replay.active)foot.drive()
     await actions

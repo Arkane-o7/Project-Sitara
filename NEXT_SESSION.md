@@ -1,5 +1,7 @@
 # Handoff · Fly HLVM3
 
+[Slice the rocket](http://127.0.0.1:4185/flight.html) with [faster live sections](documentation/live-sections.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **F**, **Space**, **I**, **3**. Drag the cut through the propellant tanks, use the arrows on the slider, press **I** or **Esc** to return and **Space** to resume. Steer with **W/S** after ignition.
+
 [Watch cutoff](http://127.0.0.1:4185/flight.html?practice=upper) with the [revised upper light](documentation/upper-light.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter**, drag to frame the engine against space, **F2** for a photo and **Enter** in flight near zero speed error. To ride a departing booster, **F** from the title, choose **West booster**, **V** for manual stages and **Enter** at T+136 s.
 
 [Practice upper cutoff](http://127.0.0.1:4185/flight.html?practice=upper) with the [revised CE20](documentation/ce20.md). From main use `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter**, then **I**. Pause for a closer look. Choose **Cryogenic stage → Isolate → CE20 engine → Filter** and select **Section**. **I** returns you to the ship. Resume and cut near zero speed error. The ship keeps flying in inspection unless paused.
@@ -20,7 +22,7 @@
 
 [Play Web-22 Flight](http://127.0.0.1:4339/flight.html) · [Package details](documentation/browser-week.md#web-22-flight). The verified local ZIP is in .local/crew-loop/artifacts/package. Restart from main with `python3 .local/crew-loop/artifacts/verify/launch22-01/Sitara-Web-22-Flight/serve_web.py --no-open --port 4339`. Preserve this extraction.
 
-**Next action.** In .local/crew-loop on feature/flight-controls, check quiet in both worktrees and forecast from main including Movies/Sitara and UE. Review the bell31-section-stress baseline on High (roughly 45 ms per input). Profile full-stack section updates in web/src/section.ts, preserve cross sections, orbit telemetry and working poses. Compare measured median, p95, geometry counts and repeated renders on Low and High. Then advance hands-on flight and an offline build with the revised upper engine. Keep the 100 GB storage ceiling. Preserve Web-27 Pilot 702c9be, Web-26b dbca9df, the running development port and Dawn 4c7c3b5. UE integration, real touch, actual low-end hardware and remaining mission checks need separate proof.
+**Next action.** In .local/crew-loop on feature/flight-controls, check quiet in both worktrees and forecast from main including Movies/Sitara and UE. Extend the existing pilot burn from First orbit with player-selected thrust perpendicular to the orbital plane. Review the public mechanics and hardware evidence, then compare preview and achieved plane and inclination changes with both signs. Preserve Track and Retro, fuel reserve, return, replay and the original flight objective. Test native, Wasm and both live graphics paths. Carry the new handling, CE20 and live sections into the next offline package. Preserve Web-27 Pilot 702c9be, Web-26b dbca9df, port 4185 and Dawn 4c7c3b5. Actual controller, low-end hardware and UE require independent checks.
 
 ## Earlier optional camera checkpoints
 

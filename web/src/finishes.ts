@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import {surfaceCoordinates} from './surface-uv'
+import {surfaceCoordinates} from './surface-uv.ts'
 
 // Original, illustrative finishes. No changes to sockets, motion, authored
 // colours, insignia, skin, emissive lamps or transparent optics.
