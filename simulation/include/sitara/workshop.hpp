@@ -34,9 +34,23 @@ struct Loose {
     int part{};  // Nonnegative is a lower stage. -1 .. -4 are strap-ons.
     double released{};
 };
+// Requested change along horizontal prograde, local vertical and orbit
+// normal. Components are continually referred to the current orbital frame.
+struct Burn {
+    enum Mode { idle, turning, firing, complete, cancelled, stopped } mode{};
+    Vec3 request{};
+    int target{}, ignition{-1}, finish{-1};
+    double delivered{};
+    bool running() const {return mode==turning || mode==firing;}
+    const char* status() const {
+        constexpr const char* names[]={"idle","turning","firing","complete","cancelled","stopped"};
+        return names[mode];
+    }
+};
 struct Workshop {
     std::string request(std::string_view input);
     Design design;
+    Burn burn{};
     Rigid body{};
     std::vector<double> fuel;
     std::vector<Loose> debris;
@@ -53,6 +67,9 @@ struct Workshop {
     double altitude() const { return body.s.r.length()-data::radius; }
     void prepare(Design,int epoch=7200);
     void drop();
+    double reserve() const;
+    void finishBurn(Burn::Mode);
+    void throughBurn();
     void advance();
     void snapshot(std::ostream&) const;
 };

@@ -1,6 +1,7 @@
 #include "sitara/workshop.hpp"
 #include <iomanip>
 #include <locale>
+#include <optional>
 #include <sstream>
 
 namespace sitara::works {
@@ -146,6 +147,26 @@ void Workshop::drop() {
     body.s=separate(after.centre,reaction/after.kg);
 }
 
+// A plan is a closed-loop flight command, never a velocity edit. Forecast
+// and execution both use advance(), including torque, gravity and depletion.
+double Workshop::reserve() const {
+    if(fuel.empty())return 0;
+    const auto kg=mass().kg;
+    return design.stages[active].exhaust(0)*scalar::log(kg/(kg-fuel[active]));
+}
+
+void Workshop::finishBurn(Burn::Mode mode) {
+    burn.mode=mode;
+    burn.finish=tick;
+    lever=0;
+    throttle=0;
+    thrust=0;
+}
+
+void Workshop::throughBurn() {
+    while(!done() && burn.running())advance();
+}
+
 void Workshop::advance() {
     const auto m=mass();
     const auto& stage=design.stages[active];
@@ -165,10 +186,33 @@ void Workshop::advance() {
         const auto el=elements(body.s,data::mu,data::radius);
         if(el.bound && el.periapsis>190000 && solidFuel<=0)inserted=true;
     }
-    throttle=inserted?0.:lever*.01;
+    Vec3 direction{};
+    if(burn.running()) {
+        const auto normal=body.s.r.cross(body.s.v).unit();
+        const auto along=normal.cross(basis.up);
+        const auto command=burn.request.unit();
+        direction=along*command.x+basis.up*command.y+normal*command.z;
+        const auto local=basis.local(direction);
+        pitch=scalar::asin(limit(local.z,-1,1))/rad;
+        heading=compass(scalar::atan2(local.x,local.y)/rad);
+        if(altitudeNow<100000 || (burn.mode==Burn::turning && tick>burn.target+2400)
+           || tick>burn.target+24000)finishBurn(Burn::stopped);
+        else if(burn.mode==Burn::turning && tick>=burn.target &&
+                body.att.q.apply(Z).dot(direction)>scalar::cos(.4*rad)) {
+            burn.mode=Burn::firing;
+            burn.ignition=tick;
+        }
+    }
+    throttle=burn.mode==Burn::firing?1.:inserted?0.:lever*.01;
     if(fuel[active]<=0)throttle=0.;
     if(assisted)throttle=std::min(throttle,std::max(0.,(m.kg*g0*5.-boosterThrust)/full));
-    const auto spent=std::min(fuel[active],stage.rate()*throttle*h);
+    auto spent=std::min(fuel[active],stage.rate()*throttle*h);
+    if(burn.mode==Burn::firing) {
+        const double residual=burn.request.length()-burn.delivered;
+        const double required=-m.kg*scalar::expm1(-residual/stage.exhaust(airRatio));
+        spent=std::min(spent,required);
+        throttle=spent/(stage.rate()*h);
+    }
     thrust=spent/h*stage.exhaust(airRatio);
     const double acceleration=(thrust+boosterThrust)/m.kg;
     if(assisted && !inserted && acceleration>0) {
@@ -188,9 +232,12 @@ void Workshop::advance() {
         }
     }
     const Vec3 flat=basis.east*scalar::sin(heading*rad)+basis.north*scalar::cos(heading*rad);
-    const auto aim=flat*scalar::cos(pitch*rad)+basis.up*scalar::sin(pitch*rad);
+    const auto aim=burn.running()?direction:flat*scalar::cos(pitch*rad)+basis.up*scalar::sin(pitch*rad);
     const auto q=body.att.q;
-    const auto error=Z.cross(q.back(aim));
+    const auto goal=q.back(aim);
+    auto error=Z.cross(goal);
+    // Avoid the zero cross product when asked to flip for a retrograde burn.
+    if(burn.running() && goal.z<0)error=error.length()>1e-6?error.unit():Y;
     const auto rate=body.att.rate;
     const double leverArm=std::max(1.,m.centre.z-design.base(active)-1.);
     const double authority=(thrust+boosterThrust)*leverArm*.085+25000;
@@ -242,6 +289,11 @@ void Workshop::advance() {
     ++tick;
     fuel[active]-=spent;
     if(fuel[active]<1.e-6)fuel[active]=0;
+    if(burn.mode==Burn::firing) {
+        burn.delivered+=stage.exhaust(airRatio)*scalar::log(m.kg/(m.kg-spent));
+        if(burn.request.length()-burn.delivered<1.e-8)finishBurn(Burn::complete);
+        else if(fuel[active]<=0)finishBurn(Burn::stopped);
+    }
     solidFuel-=solidSpent;
     if(solidFuel<1.e-6)solidFuel=0;
     peak=std::max(peak,altitude());
@@ -292,6 +344,10 @@ void Workshop::snapshot(std::ostream& out) const {
        <<",\"world\":"<<world()<<",\"rotation\":"<<world()*spin.z<<",\"railYaw\":"<<data::rail_yaw;
     out<<",\"site\":";quat(out,site.rotation());out<<",\"sun\":";xyz(out,solar(world()).direction);
     out<<",\"origin\":";xyz(out,site.up*(data::radius+data::deck));
+    out<<",\"reserve\":"<<reserve()<<",\"burn\":{\"status\":\""<<burn.status()
+       <<"\",\"target\":"<<burn.target<<",\"ignition\":"<<burn.ignition
+       <<",\"finish\":"<<burn.finish<<",\"delivered\":"<<burn.delivered<<",\"request\":";
+    xyz(out,burn.request);out<<'}';
     out<<",\"cloudDeck\":";xyz(out,cloudDeck(world(),data::wind));
     out<<",\"cirrusDeck\":";xyz(out,cloudDeck(world(),data::wind,cirrusHeight));
     out<<",\"padWind\":";xyz(out,site.local(windAt(site.up*data::radius,world(),data::wind)));
@@ -316,6 +372,7 @@ std::string Workshop::request(std::string_view line) {
     std::string command;
     in>>command;
     auto end=[&](){return in && in.peek()==std::char_traits<char>::eof();};
+    std::optional<Workshop> future;
     auto apply=[&]() -> const char* {
         if(line.size()>512)return "Command too long";
         if(command=="build") {
@@ -349,6 +406,44 @@ std::string Workshop::request(std::string_view line) {
             return nullptr;
         }
         if(!launched)return "Launch first";
+        if(command=="preview" || command=="plan") {
+            int delay{},forward{},up{},normal{};
+            if(!(in>>delay>>forward>>up>>normal)||!end()||delay<0||delay>7200)
+                return "Use a delay of 0 to 7200 seconds and whole metres per second";
+            const Vec3 delta{double(forward),double(up),double(normal)};
+            if(burn.running())return "Cancel the current burn first";
+            if(tick>1999800000)return "Flight limit";
+            const auto el=elements(body.s,data::mu,data::radius);
+            if(!el.bound||el.periapsis<100000||altitude()<100000||solids||(!inserted && lever>0))
+                return "Coast in orbit above 100 km with boosters released";
+            if(delta.length()<1)return "Set at least one speed change";
+            if(delta.length()>reserve())return "Not enough propellant in this stage";
+            auto arm=[&](Workshop& w){
+                w.burn={Burn::turning,delta,tick+20*delay};
+                w.bank=w.lever=0;
+                w.throttle=w.thrust=0;
+                w.inserted=w.assisted=true;
+            };
+            if(command=="preview") {
+                future=*this;
+                arm(*future);
+                future->throughBurn();
+                if(future->burn.mode!=Burn::complete) {
+                    future.reset();
+                    return "The stack cannot finish this manoeuvre safely";
+                }
+            } else arm(*this);
+            return nullptr;
+        }
+        if(command=="burn" && end() && burn.running()) {
+            throughBurn();
+            return nullptr;
+        }
+        if(command=="cancel" && end() && burn.running()) {
+            finishBurn(Burn::cancelled);
+            return nullptr;
+        }
+        if(burn.running() && command!="step")return "Cancel the planned burn to fly manually";
         if(command=="stage"&&end()){
             if(solidFuel>0)return "Solid boosters still burning";
             if(!solids && active+1>=fuel.size())return "Last stage";
@@ -385,6 +480,7 @@ std::string Workshop::request(std::string_view line) {
        <<"{\"type\":\"workshop\",\"result\":"<<(error?1:0)
        <<",\"message\":\""<<(error?error:"")<<"\",\"state\":";
     snapshot(out);
+    if(future){out<<",\"preview\":";future->snapshot(out);}
     out<<'}';
     return out.str();
 }

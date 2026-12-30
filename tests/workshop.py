@@ -105,7 +105,7 @@ def programme(send):
     assert json.loads(send('read'))['result'] == 0, 'Rehearsal session was lost'
 
 
-if __name__ == '__main__':
+def compare(exercise):
     parser = argparse.ArgumentParser()
     parser.add_argument('--native', default='build/native/pilot')
     parser.add_argument('--wasm')
@@ -122,7 +122,7 @@ if __name__ == '__main__':
             transcript.append((line,answer))
             return answer
         try:
-            programme(request)
+            exercise(request)
         finally:
             p.stdin.close()
     assert p.returncode == 0
@@ -133,3 +133,7 @@ if __name__ == '__main__':
         for (line,expected),output in zip(transcript,result.stdout.splitlines()):
             assert json.loads(output) == json.loads(expected), line
         print('Native and worker agree on',len(transcript),'commands.')
+
+
+if __name__ == '__main__':
+    compare(programme)

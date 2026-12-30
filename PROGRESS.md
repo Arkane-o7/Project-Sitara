@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M2, M5 · Fuel-limited manoeuvres
+
+The remote main tip 82f6128 now contains the hangar, first flight and recovery changes. On that source the new test rejected the first valid preview. After the [finite burn work](research/workshop.md#finite-burns), native and WASM agree on the 48 burn commands and the 65 previous launch commands. The 85 m/s preview, one-shot execution and individual steps produced identical final states. CTest workshop, workshop_burn and mechanics passed. Rebuilt both pilot targets, copied the WASM pair to build/web-data and checked 46 inputs. See artifacts/verify/yard18-* in the crew checkout. Controls and map preview still need browser integration.
+
 ## 2026-12-30 UTC · M2, M5 · Recovery and custom flight together
 
 Verified the remote annotated playable-m5-web-33-hangar tag and peeled source 662fe6f. Merged d011233 into the development checkout and rebuilt native pilot and fabric_test plus WASM pilot and effects. Replaced both pairs under build/web-data. On 4185, RECOVERY=1 ONLY=gl,gpu node --experimental-strip-types test/flight-school-orbit.mjs in web completed both flights at tick 3021775. The sampled reports matched byte for byte. Reviewed the water contact, tow, seats and orbital frames. workshop-control passed breakup, retry, booster and core release, cutoff and restart on both paths. See artifacts/verify/yard17-* in the crew checkout. CTest workshop, mechanics and fabric, 65 native versus WASM commands, tsc, 46 web inputs and kit passed. Existing Web 33 on 4373 stays at the tagged source. Rebuild generated web inputs in other checkouts before testing there.
