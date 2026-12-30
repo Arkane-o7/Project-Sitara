@@ -7,15 +7,9 @@
 
 namespace sitara::works {
 namespace {
-constexpr double h=.05, boosterFlow=data::booster_load/data::booster_span;
-// Flight-school reminder during manual core starts. It never fires the stage.
-constexpr int pilotLightPrompt=111*20;
-constexpr double radial=3.92, boosterCentre=12.1;
-constexpr double motorMass=780, cryoMass=510;
+constexpr double h=.05;
 constexpr double limit(double x,double low,double high) {return std::clamp(x,low,high);}
 Vec3 bound(Vec3 a,double max) {const auto v=a.length();return v>max?a*(max/v):a;}
-double solidJet(double air){return g0*(data::booster_isp-air*data::booster_loss);}
-Vec3 strap(int n) {return (n==0?-X:n==1?X:n==2?Y:-Y)*radial+Z*boosterCentre;}
 Basis geographicAt(Vec3 r) {
     const auto up=r.unit(),east=Z.cross(up).unit();
     return {east,up.cross(east),up};
@@ -43,18 +37,6 @@ void xyz(std::ostream& o,Vec3 v){o<<'['<<v.x<<','<<v.y<<','<<v.z<<']';}
 void quat(std::ostream& o,Quaternion q){o<<'['<<q.w<<','<<q.u.x<<','<<q.u.y<<','<<q.u.z<<']';}
 } // namespace
 
-double Stage::capacity() const {return tank==1?data::core_load:data::upper_load;}
-double Stage::dry() const {
-    return tank==1?data::dry[LC]+motorMass*(engines-2):data::dry[CY]+cryoMass*(engines-1);
-}
-double Stage::length() const {return tank==1?23.51:12.53;}
-double Stage::rate() const {
-    return engines*(tank==1?data::core_load/data::core_span/2:data::upper_thrust/(g0*data::upper_isp));
-}
-double Stage::exhaust(double air) const {
-    return tank==1 ? data::core_thrust*data::core_span/data::core_load-24*g0*air
-                   : g0*(data::upper_isp-95*air);
-}
 double Design::payloadMass() const {
     // Each launch mass includes the adapter and any payload fairing.
     constexpr double loads[]={1600,5000,8100,14700,1600,1600,1600};
@@ -86,8 +68,10 @@ Mass Workshop::mass() const {
     };
     double z=design.base(active);
     for(unsigned i=active;i<fuel.size();++i) {
-        const auto stage=design.stages[i];
-        add(stage.dry()+fuel[i],Z*(z+.5*stage.length()),2,stage.length());
+        const auto& stage=design.stages[i];
+        stage.pieces(fuel[i],[&](double kg,double base,double r,double span) {
+            add(kg,Z*(z+base),r,span);
+        });
         z+=stage.length();
     }
     if(design.payload==6){
@@ -99,7 +83,8 @@ Mass Workshop::mass() const {
             add(800.,Z*(z+2.75),2.08,6.8);
         }
     }else add(payload(),Z*(z+.5*design.payloadLength()),1.8,design.payloadLength());
-    for(int i=0;i<solids;++i)add(data::dry[HS1]+solidFuel,strap(i),1.6,25.75);
+    const auto& side=design.booster();
+    for(int i=0;i<solids;++i)add(side.dry+solidFuel,side.station(i),side.radius,side.span);
     m.centre=m.centre/m.kg;
     m.inertia=m.inertia-(Vec3{1,1,1}*m.centre.dot(m.centre)-product(m.centre,m.centre))*m.kg;
     return m;
@@ -111,9 +96,9 @@ void Workshop::prepare(Design candidate,int epoch,long long firstTick) {
     departure=firstTick;
     design=std::move(candidate);
     coreTrigger=design.coreDelay<0?-1:design.coreDelay*20;
-    for(auto s:design.stages)fuel.push_back(s.capacity()*(s.fill*.01));
+    for(const auto& s:design.stages)fuel.push_back(s.loaded());
     solids=design.pairs*2;
-    solidFuel=solids?data::booster_load:0.;
+    solidFuel=solids?design.booster().load:0.;
     const auto m=mass();
     const auto site=launchFrame(world());
     const auto r=site.up*(data::radius+data::deck+m.centre.z);
@@ -122,34 +107,34 @@ void Workshop::prepare(Design candidate,int epoch,long long firstTick) {
     startMass=m.kg;
     peak=altitude();
     sample();
-    const auto first=design.stages.front();
+    const auto& first=design.stages.front();
     const auto air=atmosphere(peak).pressure/101325.;
     const auto liquid=liquidEnabled()?first.exhaust(air)*first.rate():0.;
-    lift=(liquid+solids*boosterFlow*solidJet(air))/(g0*startMass);
+    lift=(liquid+solids*design.booster().flow()*design.booster().jet(air))/(g0*startMass);
 
     // Ideal vacuum delta-v. Resolve parallel and serial burns in event order.
     double kg=startMass;
     auto burn=[&](double liquid,double solid,double exhaust) {
         if(liquid+solid<=0)return;
         const double next=kg-liquid-solid;
-        estimate+=(liquid*exhaust+solid*solidJet(0))/(liquid+solid)*scalar::log(kg/next);
+        estimate+=(liquid*exhaust+solid*design.booster().jet(0))/(liquid+solid)*scalar::log(kg/next);
         kg=next;
     };
     for(unsigned i=0;i<fuel.size();++i) {
-        const auto s=design.stages[i];
+        const auto& s=design.stages[i];
         double remaining=fuel[i];
         if(!i&&solids) {
             // The manual case quotes the boost-then-core ideal. During
             // flight an early light changes the overlap on the actual tick.
-            const double lead=design.coreDelay<0?data::booster_span:design.coreDelay;
-            const double overlap=data::booster_span-lead;
-            burn(0,solids*boosterFlow*lead,0);
+            const double lead=design.coreDelay<0?design.booster().duration:design.coreDelay;
+            const double overlap=design.booster().duration-lead;
+            burn(0,solids*design.booster().flow()*lead,0);
             const double parallel=std::min(overlap,remaining/s.rate());
             const double consumed=std::min(remaining,parallel*s.rate());
-            burn(consumed,solids*boosterFlow*parallel,s.exhaust(0));
+            burn(consumed,solids*design.booster().flow()*parallel,s.exhaust(0));
             remaining-=consumed;
-            burn(0,solids*boosterFlow*(overlap-parallel),0);
-            kg-=solids*data::dry[HS1];
+            burn(0,solids*design.booster().flow()*(overlap-parallel),0);
+            kg-=solids*design.booster().dry;
         }
         burn(remaining,0,s.exhaust(0));
         kg-=s.dry();
@@ -168,19 +153,20 @@ void Workshop::drop() {
     Vec3 reaction{};
     if(solids) {
         for(int n=0;n<solids;++n) {
-            const auto pos=strap(n);
-            const auto ejection=(pos-Z*boosterCentre).unit()*3.5-Z*1.2;
-            const auto kg=data::dry[HS1]+solidFuel;
+            const auto pos=design.booster().station(n);
+            const auto ejection=(pos-Z*design.booster().centre).unit()*3.5-Z*1.2;
+            const auto kg=design.booster().dry+solidFuel;
             reaction=reaction-ejection*kg;
-            debris.push_back({separate(pos,ejection),q,old.att.rate,kg,10.,boosterCentre,-1-n,time()});
+            debris.push_back({separate(pos,ejection),q,old.att.rate,kg,10.*(design.booster().radius/1.6)*(design.booster().radius/1.6),design.booster().centre,-1-n,time()});
         }
         solids=0;
     } else {
-        const auto s=design.stages[active];
+        const auto& s=design.stages[active];
         const auto kg=s.dry()+fuel[active];
-        const double centre=s.length()*.5;
-        reaction=Z*(2.2*kg);
-        debris.push_back({separate(Z*(design.base(active)+centre),-Z*2.2),q,
+        const double centre=s.centroid(fuel[active]);
+        const auto impulse=s.joint?s.ring().release:2.2;
+        reaction=Z*(impulse*kg);
+        debris.push_back({separate(Z*(design.base(active)+centre),-Z*impulse),q,
                           old.att.rate,kg,12.,centre,int(active),time()});
         fuel[active++]=0;
         thrust=throttle=0;
@@ -275,7 +261,7 @@ double Workshop::cue() const {
     const auto& stage=design.stages[active];
     const auto air=atmosphere(altitude());
     const double ratio=air.pressure/101325.;
-    const auto solid=solids*solidJet(ratio)*std::min(solidFuel,boosterFlow*h)/h;
+    const auto solid=solids*design.booster().jet(ratio)*std::min(solidFuel,design.booster().flow()*h)/h;
     const double liquid=liquidEnabled()?stage.exhaust(ratio)*std::min(fuel[active],stage.rate()*(lever*.01)*h)/h:0.;
     const auto acceleration=(liquid+solid)/mass().kg;
     if(acceleration<=0)return pitch;
@@ -297,8 +283,8 @@ void Workshop::advance() {
     pressure=.5*rel.dot(rel)*air.rho;
     peakQ=std::max(peakQ,pressure);
     const auto airRatio=air.pressure/101325.;
-    const double solidSpent=solids?std::min(solidFuel,boosterFlow*h):0.;
-    boosterThrust=solids*solidJet(airRatio)*solidSpent/h;
+    const double solidSpent=solids?std::min(solidFuel,design.booster().flow()*h):0.;
+    boosterThrust=solids*design.booster().jet(airRatio)*solidSpent/h;
     const auto full=stage.rate()*stage.exhaust(airRatio);
     if(assisted && !inserted) {
         const auto el=elements(body.s,data::mu,data::radius);
@@ -350,14 +336,34 @@ void Workshop::advance() {
     const double authority=(thrust+boosterThrust)*leverArm*.085+25000;
     const auto desired=bound(error*1.1,.14);
     auto torque=bound(product((desired-rate)*2.4,m.inertia),authority);
+    // Low angle fin lift opposes the transverse airspeed at the fin.
+    // Both the force and the moment about the moving wet centre matter.
+    Vec3 finForce{};
+    double finDrag=0;
+    if(design.stages[0].motor && air.rho>0){
+        const auto flow=q.back(rel);
+        for(unsigned i=active;i<design.stages.size();++i){
+            const auto count=design.stages[i].fins;
+            if(!count)continue;
+            const auto lever=Z*(design.base(i)+1.34-m.centre.z);
+            const auto local=flow+rate.cross(lever);
+            const auto transverse=Vec3{local.x,local.y,0};
+            const auto area=.5*count*1.7;
+            const auto lift=bound(transverse*(-1.05*air.rho*local.length()*area),1.1*pressure*area);
+            torque=torque+lever.cross(lift);
+            finForce=finForce+q.apply(lift);
+            finDrag+=.044*area;
+        }
+    }
     const double rollMoment=std::max(500.,authority*.025);
     torque.z=limit((bank*.25-rate.z)*m.inertia.z*2.,-rollMoment,rollMoment);
     body.att=rotate(body.att,m.inertia,torque,h);
     const auto axis=body.att.q.apply(Z);
     const auto yaw=axis.cross(rel.unit()).length();
     const double length=design.height()-design.base(active)-(busLink?4.3:twins.flying()?3.4:0.);
-    const double areaCd=(.39*pi*(4+solids*2.56)+.9*length*4*yaw*yaw);
-    const auto impulse=axis*(thrust+boosterThrust);
+    const double strapArea=design.strap?design.booster().radius*design.booster().radius:2.56;
+    const double areaCd=(.39*pi*(4+solids*strapArea)+.9*length*4*yaw*yaw)+finDrag;
+    const auto impulse=axis*(thrust+boosterThrust)+finForce;
     load=(impulse+drag(air,rel,areaCd)).length()/m.kg/g0;
     peakLoad=std::max(load,peakLoad);
     if(pressure>125000 || pressure*yaw>35000 || load>12.) {torn=true;return;}
@@ -461,16 +467,21 @@ void Workshop::snapshot(std::ostream& out) const {
        <<",\"base\":"<<design.base(active)<<",\"startMass\":"<<startMass
        <<",\"payloadMass\":"<<payload()<<",\"twr\":"<<lift<<",\"deltaV\":"<<estimate
        <<",\"active\":"<<active<<",\"solids\":"<<solids<<",\"solidFuel\":"<<solidFuel
-       <<",\"solidCapacity\":"<<data::booster_load<<",\"fuel\":[";
+       <<",\"solidCapacity\":"<<design.booster().load<<",\"fuel\":[";
     for(unsigned i=0;i<fuel.size();++i)out<<(i?",":"")<<fuel[i];
     out<<"],\"stages\":[";
     for(unsigned i=0;i<fuel.size();++i){
-        const auto s=design.stages[i];
+        const auto& s=design.stages[i];
         out<<(i?",":"")<<"{\"dry\":"<<s.dry()<<",\"capacity\":"<<s.capacity()
            <<",\"length\":"<<s.length()<<",\"base\":"<<design.base(i)
-           <<",\"flow\":"<<s.rate()<<",\"vacuum\":"<<s.exhaust(0)*s.rate()<<"}";
+           <<",\"flow\":"<<s.rate()<<",\"vacuum\":"<<s.exhaust(0)*s.rate();
+        s.parts(out,fuel[i]);
+        out<<'}';
     }
-    out<<"],\"thrust\":"<<thrust<<",\"boosterThrust\":"<<boosterThrust
+    out<<']';
+    if(design.stages.front().motor)
+        out<<",\"parts\":true,\"strap\":"<<design.strap<<",\"solidDuration\":"<<design.booster().duration;
+    out<<",\"thrust\":"<<thrust<<",\"boosterThrust\":"<<boosterThrust
        <<",\"throttle\":"<<throttle<<",\"lever\":"<<lever<<",\"load\":"<<load
        <<",\"pressure\":"<<pressure<<",\"maxQ\":"<<peakQ<<",\"maxLoad\":"<<peakLoad
        <<",\"height\":"<<altitude()<<",\"maxHeight\":"<<peak
@@ -498,7 +509,7 @@ void Workshop::snapshot(std::ostream& out) const {
     if(meeting.mode!=Meeting::idle){out<<",\"meeting\":";meeting.snapshot(out);}
     if(design.coreDelay){
         out<<",\"ignition\":{\"delay\":"<<design.coreDelay<<",\"trigger\":"<<coreTrigger<<",\"first\":"<<coreLit;
-        if(coreTrigger<0)out<<",\"prompt\":"<<pilotLightPrompt;
+        if(coreTrigger<0)out<<",\"prompt\":"<<design.booster().prompt*20;
         out<<'}';
     }
     if(design.payload==6)
@@ -541,6 +552,13 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
         if(line.size()>512)return "Command too long";
         if(command=="build") {
             Design next{};
+            if(line.starts_with("build parts ")){
+                std::string kind;
+                in>>kind;
+                if(const char* problem=next.fit(in))return problem;
+                prepare(std::move(next),start);
+                return nullptr;
+            }
             int count=0, motors=0;
             if(!(in>>next.payload>>motors>>count)|| next.payload<0||next.payload>6||
                motors<0||motors>4||motors%2||count<1||count>6)return "Invalid blueprint";
@@ -892,7 +910,7 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
             const bool already=std::abs(cue()-pitch)>=6.;
             for(int i=1;i<=1800 && !done();++i){
                 advance();
-                if(done()||tick==coreTrigger||(coreTrigger<0&&tick==pilotLightPrompt)||
+                if(done()||tick==coreTrigger||(coreTrigger<0&&tick==design.booster().prompt*20)||
                    solids!=count||active!=index||(solids&&!solidFuel)||
                    (wet&&!fuel[active])||(altitude()>150000&&reached()))break;
                 if(i%10==0 && (i>=80||!already) && std::abs(cue()-pitch)>=6.)break;

@@ -131,6 +131,17 @@ std::string Programme::request(std::string_view line) {
     if(line.empty() || line[0]<'a' || line[0]>'z' || line.find_first_of("\t\r\n\v\f")!=line.npos)
         return reply("Invalid command");
     if(line=="fleet")return reply();
+    if(line=="parts"){
+        std::ostringstream out;
+        out.imbue(std::locale::classic());
+        out<<std::setprecision(16);
+        auto response=reply();
+        response.pop_back();
+        out<<response<<",\"catalogue\":";
+        catalogue(out);
+        out<<'}';
+        return out.str();
+    }
     if(line.starts_with("review ")||line.starts_with("branch "))
         return review(line.substr(7),line.starts_with("branch "));
     const bool preview=line.starts_with("previewmeet ");
@@ -176,7 +187,7 @@ std::string Programme::request(std::string_view line) {
         args.imbue(std::locale::classic());
         if(!(args>>design.coreDelay)||args.peek()!=' '||!(args>>fleet)||
            args.peek()!=std::char_traits<char>::eof()||
-           design.coreDelay< -1||design.coreDelay>data::booster_span||fleet<0||fleet>1)
+           design.coreDelay< -1||design.coreDelay>design.booster().duration||fleet<0||fleet>1)
             return reply("Check trial time and programme");
         // Match depart's fractional epoch, but fly a separate workshop.
         // Never send a test launch to the live roster or advance its clock.

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "airframe.hpp"
 #include "twins.hpp"
 #include "meeting.hpp"
 #include "spacewalk.hpp"
@@ -16,24 +17,6 @@
 // Fictional modular rockets. The rehearsal's vehicle, command log and
 // interlocks remain separate. SI units, bottom stage first, ticks of 50 ms.
 namespace sitara::works {
-struct Stage {
-    int tank{}, engines{}, fill{};
-    double capacity() const;
-    double dry() const;
-    double length() const;
-    double rate() const;
-    double exhaust(double pressure) const;
-};
-struct Design {
-    int payload{}, pairs{};
-    // First liquid stage only. Zero at liftoff, -1 on pilot command.
-    int coreDelay{};
-    std::vector<Stage> stages;
-    double payloadMass() const;
-    double payloadLength() const;
-    double base(unsigned index) const;
-    double height() const;
-};
 // Requested change along horizontal prograde, local vertical and orbit
 // normal. Components are continually referred to the current orbital frame.
 struct Burn {
@@ -98,10 +81,10 @@ struct Workshop {
     bool done() const { return impact || torn || landing.settled() || capsule.recovered(); }
     double time() const { return tick*.05-capsule.early; }
     double world() const {
-        // Sagar uses the same integer epoch in solo and fleet. Avoid
+        // New modular designs and Sagar use an integer epoch. Avoid
         // amplifying a rounded time difference at wave contact. Preserve
         // the previous epoch ordering for existing non-return journals.
-        if(departure<0&&design.payload!=1)return start+time();
+        if(departure<0&&design.payload!=1&&(design.stages.empty()||!design.stages.front().motor))return start+time();
         const auto epoch=departure<0?20LL*start:departure;
         return (epoch+tick)*.05-capsule.early;
     }

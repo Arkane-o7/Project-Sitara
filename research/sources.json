@@ -4453,5 +4453,32 @@
     "supports": "Liquid core ignition at 111 s during the solid burn. The event table lists 42.696 km altitude and 130.2 s booster separation.",
     "limit": "Mission sequence for a conventional LVM3. No player design parameters or human-rated mission timing.",
     "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X60",
+    "publisher": "ISRO",
+    "title": "PSLV-C25 brochure, November 2013, PDF p. 4",
+    "url": "https://www.isro.gov.in/media_isro/pdf/Missions/PSLVC25/publication_PSLVC25.pdf#page=4",
+    "supports": "PSOM-XL length 12 m, diameter 1 m, 12.2 t propellant, 50 s duration and 719 kN peak. Scale check for a fictional lightweight strap-on.",
+    "limit": "Mounts, case mass and constant thrust estimates do not reproduce a PSLV.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X61",
+    "publisher": "ISRO",
+    "title": "Polar Satellite Launch Vehicle, strap-ons and second stage",
+    "url": "https://www.isro.gov.in/ISRO_EN/PSLV_CON.html",
+    "supports": "PSLV variants demonstrate different strap-on counts and an approximately 12 t class motor. PS2 uses the Vikas engine.",
+    "limit": "The mixed catalogue and attachment options are gameplay choices.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X62",
+    "publisher": "NASA Glenn",
+    "title": "Rocket Stability Condition, centre of pressure",
+    "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/conditions-for-rocket-stability/",
+    "supports": "A force aft of the centre of mass can oppose angular disturbance. Pivoted engines control many large rockets.",
+    "limit": "Qualitative direction check only. No coefficients for the fictional fins.",
+    "reviewed": "2026-12-30"
   }
 ]

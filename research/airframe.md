@@ -1,0 +1,14 @@
+# Airframe · Individual parts
+
+These are original game parts. A player stack has no implied ISRO counterpart or structural rating. All dimensions, masses, control limits, flight data and warnings apply only in the simulation.
+
+## Inputs and checks
+
+- The [workshop](workshop.md) gives the launch frame, two reference stage envelopes and liquid propulsion inputs. G22 distinguishes the common tank, engine, thrust frame and intervening structures. A full-size single tank, engine plate and engine set have the former mass and length before adding a separator. The original stages and existing saves keep their own mass properties.
+- [X60, ISRO PSLV-C25 p. 4](https://www.isro.gov.in/media_isro/pdf/Missions/PSLVC25/publication_PSLVC25.pdf#page=4) gives a 12 m long, 1 m diameter motor, carrying 12.2 t for 50 s. [X61, ISRO](https://www.isro.gov.in/ISRO_EN/PSLV_CON.html) rounds this to 12 t. The first estimate here was 10.5 m, diameter 1.18 m, 12 t and 55 s. Corrected to the C25 table for the smallest booster. Its simulated mean surface thrust is about 572 kN. The real table gives 719 kN peak. We lack an applicable mean, thrust history and release loads. Dry mass, mounts, nozzle envelope, pressure losses and the intermediate 40 t variant are game assumptions.
+- [X62, NASA Glenn](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/conditions-for-rocket-stability/) gives the sign of the restoring moment when the aerodynamic centre is behind the mass centre. The optional passive vanes are fictional. We apply crossflow force at a local station with angular velocity and an estimated area, slope and saturation. The body has approximate drag and the original attitude servo. Fin interference, flutter, flexible modes and a measured pressure distribution are absent.
+- The [registry](../simulation/src/airframe.cpp) is authoritative for part mass, dimensions, engine mixture, load, flow and release speed. All mounts use a 4 m interface. Mirrored straps and fins preserve axial symmetry. Tank mass uses a uniform cylinder. Lower tanks in a stage feed first. The recorded tank order changes the wet centre, inertia and separation impulse. Residual liquids and dry hardware leave with a released stage. Optional fuel or mixture transfer between stages is unsupported. The 160 m assembly ceiling is a game limit. Fitting a real launch tower is a separate question.
+
+## Reproduce
+
+Run `python3 tests/airframe.py --wasm build/wasm/pilot.mjs` after building both pilots. Frame11 in the airframe checkout compared 99 commands, including rejected joints, incompatible propellants, empty engines, drop momentum, split fuel readings, coasting without power to impact, post-flight review, an orbital insertion and switching craft. At T+850 s the two-tank example had a 189.286 km low point. Frame06 found last-bit differences between the new solo and shared clocks. Both now form the absolute tick before multiplying by 0.05 seconds.

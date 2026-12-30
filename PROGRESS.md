@@ -2,6 +2,11 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · Individual components · Simulation
+
+- In .local/airframe, frame01 built the existing native pilot. Frame02 rejected `shop parts`. Frame03–06 checked same-tick inputs, tank depletion and epoch order. Frame07 matched the modular stack in a solo and fleet launch. Frame10 revealed the corrected 50 s motor stops while two engines still have propellant at 70% fill. Frame11 checked that outcome against 60% fill. See [the evidence and repeat command](research/airframe.md). The new browser test starts from the unmodified tray and is pending implementation.
+- Both clients passed airframe, workshop, programme, core_ignition, ignition_trial, ascent_replay and workshop_burn with `python3 tests/NAME.py --wasm build/wasm/pilot.mjs`. Keep 4185 running from crew-loop. The separate server for the new editor is 4526 in .local/airframe. Port 4196 was occupied.
+
 ## 2026-12-30 UTC · M4 · [Hangar rewind](documentation/ascent-replay.md)
 
 - Return05 lacked the Rewind ascent button. Return10 measured just 1.25 to 1 contrast on Fly from here. Return11–12 showed Space reopening Flight log and immediate focus on the launcher. Return13 measured 9.88 to 1 and restored pilot control on WebGL 2 Low and WebGPU High. The PNG at T+138 was identical on repeated visits within each backend. Both muted videos decoded with at most 16 ms between audio and picture track ends. See `artifacts/verify/return13-{visual,hi}.jpg` and return13-decode.log in crew-loop.

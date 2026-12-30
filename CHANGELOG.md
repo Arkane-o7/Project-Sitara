@@ -1,6 +1,8 @@
 # Sitara changelog
 
 ## Unreleased
+- The [Hangar core](research/airframe.md) accepts mixed component stacks, separate engine plates, serial tanks, individual fill levels, two joint strengths, three strap families and fins. The player editor is in development.
+
 - [Rewind ascent](documentation/ascent-replay.md) lets a pilot seek to a past tick in a solo Hangar launch, inspect separation, keep a loss and save an alternative attempt. Closing the log immediately restores pilot keyboard focus.
 
 - The [solo simulation](documentation/ascent-replay.md) can seek within a recorded ascent and return the controls for a new attempt from that moment.
