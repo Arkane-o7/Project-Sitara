@@ -2,6 +2,15 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M1 and M6 · Dawn cirrus
+
+[Climb through dawn](http://127.0.0.1:4185/flight.html) · [High cloud checks](research/earth.md#dawn-cirrus). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **F**, tap **W** after liftoff and release to let guidance recover. Press **F2** for a still against the horizon. **Esc** returns you to the rocket. For the climb, **C** changes the view and **U** clears the HUD. Web-28 predates this sky.
+
+- Confirmed the previous foliage checkpoint on GitHub at `a66cb149bc0fd2658df06f3ccd34cfe5252a8e47`. Main source index and typecheck passed in canopy22. All paths below are local in .local/crew-loop/artifacts/verify.
+- [Method, repeat commands, evidence and limits](research/earth.md#dawn-cirrus). G196–198 informed the height and appearance. veil01 isolated the upper layer. Missing advection failed veil02. veil06 caught both the old stripes and a held subframe. Rebuilt and staged native and Wasm in veil03–05. Wind integration agreed to 8.60e−9 m, including a restored flight. All 112 native tests passed.
+- veil07 typecheck, film-motion, canopy and mounted climb checks passed. Compared canopy19 to veil07-sky.jpg and veil07-look.jpg. Upper sky 99th percentile row step fell from 11.62 to 4.06 on Low. Inspected 16 frames per renderer through both crossings, daylight and eclipse in veil08-sky-crossing and veil08-rise.jpg. veil08-launch-look passed. Three held-count runs per path at 720p averaged 60 fps each with worst p95 17.5 ms High and 17.6 ms Low on this Mac.
+- veil09-cloud_veil checked changes across 13.7 and 14.5 km. flight-capture passed paused and flying photo return at 1024 × 640, 1280 × 720 and 320 × 568, plus live clips on both desktop paths. No Windows, integrated GPU or native sky parity claim. Budget remains tight for another package.
+
 ## 2026-12-30 UTC · M1, M2 and M6 · Light on the tree line
 
 [Fly in the new light](http://127.0.0.1:4185/flight.html) · [Launch-site comparisons](documentation/m2-groves.md#light-on-the-tree-line). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Choose **Fly HLVM3** or press **F**. Hold **W** briefly at T+2, release, then press **F2** to frame the stack, the floodlit arms and the dark grove beyond. **Esc** returns to flight. **F3** records a clip in supported browsers.

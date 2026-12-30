@@ -33,6 +33,8 @@ try{
     console.log(t,label,'half-step checked')
   }
   const crew=frames(departureCommands,[1714,2323,3123,4650,5150,5212,5260,6549])
+  test(crew,2323,s=>s.cirrusDeck,'cirrus displacement')
+  test(crew,2323,s=>s.cloudDeck,'main cloud displacement')
   test(crew,2323,s=>s.prep.trip.rear,'van')
   test(crew,2323,s=>s.prep.rig.flatMap(r=>r.r),'passengers and wheels')
   test(crew,3123,s=>s.prep.trip.feet,'stairs')

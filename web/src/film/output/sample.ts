@@ -138,7 +138,7 @@ export function visual(a:Snapshot,b:Snapshot,u:number){
   if(!u||discontinuity(a,b))return a
   const p={...a,...rigid(a,b,u),site:rotation(a.site,b.site,u),
     parts:a.parts.map((part,i)=>piece(part,b.parts[i],u))}
-  for(const k of ['origin','sun','relative','com','wind','padWind','cloudDeck'] as const)p[k]=vector(a[k],b[k],u)
+  for(const k of ['origin','sun','relative','com','wind','padWind','cloudDeck','cirrusDeck'] as const)p[k]=vector(a[k],b[k],u)
   for(const k of ['world','met','arm','umbilical','plug','altitude','speed','vertical','rho','pressure','thrust','proper','dynamic'] as const)
     p[k]=blend(a[k],b[k],u)
   p.rotation=angle(a.rotation,b.rotation,u)

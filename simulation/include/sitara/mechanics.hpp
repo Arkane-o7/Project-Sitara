@@ -64,7 +64,9 @@ struct Air {
 };
 Air atmosphere(double height, double densityScale=1);
 Vec3 windAt(Vec3 point, double time, double surface);
-Vec3 cloudDeck(double time,double surface);
+// Metres above the reference sphere. The cirrus estimate is regional (G196).
+inline constexpr double cirrusHeight=14500;
+Vec3 cloudDeck(double time,double surface,double height=6000);
 Vec3 drag(Air air, Vec3 relative, double areaCd);
 
 enum Part : unsigned { HS1, HS2, LC, CY, SM, CM, ES, Count };

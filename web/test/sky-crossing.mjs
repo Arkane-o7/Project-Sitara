@@ -26,7 +26,7 @@ try{
     await p.keyboard.press('c')
     await p.keyboard.press('u')
     const states=[],metrics=[]
-    for(const t of [1800,2000,2044,2046,2048,2100,2200,2550,3050,11000,30000,75000]){
+    for(const t of [1800,2000,2044,2046,2048,2100,2200,2464,2466,2500,2502,2550,3050,11000,30000,75000]){
       const r=await frame(t)
       assert.equal(r.backend,tag==='gpu'?'WebGPU':'WebGL 2')
       assert.equal(r.mode,'chase')
@@ -36,8 +36,9 @@ try{
       assert.deepEqual(r.plume.ducts,[0,0])
       assert.equal(r.state.tick,String(t))
       assert.deepEqual(errors,[])
-      const {altitude,cloudDeck,r:position,sunlit}=r.state
-      states.push({t,altitude,cloudDeck,position,sunlit})
+      const {altitude,cloudDeck,cirrusDeck,r:position,sunlit}=r.state
+      assert.equal(cirrusDeck[2],14500)
+      states.push({t,altitude,cloudDeck,cirrusDeck,position,sunlit})
       const path=out+'/'+tag+'-'+t+'.png'
       await p.screenshot({path})
       if(t===30000){
@@ -72,10 +73,14 @@ try{
       }
     }
     assert.ok(states[0].altitude<states[0].cloudDeck[2]&&states[6].altitude>states[6].cloudDeck[2])
+    const height=t=>states.find(s=>s.t===t).altitude
+    for(const [t,h] of [[2464,13700],[2500,14500]]){
+      assert.ok(height(t)<h&&height(t+2)>h,'Bracket the upper layer fade and centre at '+h+' m')
+    }
     if(controls.length)assert.deepEqual(states,controls)
     else controls.push(...states)
     await writeFile(out+'/'+tag+'.json',JSON.stringify({states,metrics},null,2))
-    console.log(tag,'12 frames',metrics)
+    console.log(tag,states.length+' frames',metrics)
     await p.close()
   }
 }finally{await br.close()}

@@ -45,12 +45,16 @@ int main() {
     CHECK((toUnreal(X).cross(toUnreal(Y))-axialToUnreal(Z)).length() == 0);
     for (double time : {0.,13.,88.,1080.,72000.}) {
         const double delta=.001;
-        const auto at=cloudDeck(time,data::wind);
-        const auto gradient=(cloudDeck(time+delta,data::wind)-cloudDeck(time-delta,data::wind))/(2*delta);
         const auto local=launchFrame(time);
-        const auto expected=windAt(local.up*(data::radius+at.z),time,data::wind);
-        CHECK((local.east*gradient.x+local.north*gradient.y-expected).length()<1e-6);
-        CHECK(cloudDeck(time,0).x==0 && cloudDeck(time,0).y==0);
+        CHECK(cloudDeck(time,data::wind).z==6000);
+        for (double h : {6000.,cirrusHeight}) {
+            const auto at=cloudDeck(time,data::wind,h);
+            CHECK(at.z==h);
+            const auto gradient=(cloudDeck(time+delta,data::wind,h)-cloudDeck(time-delta,data::wind,h))/(2*delta);
+            const auto expected=windAt(local.up*(data::radius+h),time,data::wind);
+            CHECK((local.east*gradient.x+local.north*gradient.y-expected).length()<1e-6);
+            CHECK(cloudDeck(time,0,h).x==0 && cloudDeck(time,0,h).y==0);
+        }
     }
     const auto site = launchFrame(0);
     const auto r = site.up * data::radius;

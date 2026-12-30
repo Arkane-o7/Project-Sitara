@@ -35,7 +35,7 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
   const lunar=uniform(0),moon=uniform(new T.Vector3(0,1,0))
   const storm=localStorm(low,air)
   const steps=low?7:16
-  const layer=uniform(6),samples=low?2:6
+  const layer=uniform(6),cirrus=uniform(new T.Vector3()),samples=low?2:6
   const geographic=(d:Triple)=>{
     const lateral=d.y.mul(origin.x).add(d.z.mul(origin.y))
     const north=d.y.mul(origin.y).sub(d.z.mul(origin.x))
@@ -297,23 +297,31 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
       const wash=vec3(.018,.052,.10).mul(haze).add(copper.mul(belt))
       const distance=select(ground,smoothstep(24,180,surface),float(1))
       result.addAssign(wash.mul(dawn).mul(distance))
-      // A thin, wind-stretched veil above the existing integrated cloud.
-      // Intersect an 11 km shell in world space. Fade before crossing it.
-      If(ground.not().and(height.lessThan(10.8)),()=>{
-        const t=sqrt(max(0,disc.add(radius.mul(2).add(11).mul(11)))).sub(b)
-        const uv=geographic(normalize(eye.add(ray.mul(t)))).add(drift)
-        const plane=uv.sub(vec2(.72,.58)).mul(vec2(39000,20000))
-        const p=vec2(plane.x.add(plane.y.mul(.38)),plane.y.sub(plane.x.mul(.38)))
-        const size=t.mul(pixelAngle).div(max(.05,altitude))
-        function streak(scale:number){
-          const st=p.div(vec2(3300,1400).mul(scale)).fract()
-          const lod=log2(max(1,size.mul(.31/scale)))
+      // G196–197. Project an optically thin upper layer, with its own
+      // integrated advection. Fade before the eye enters the layer.
+      const top=cirrus.z
+      If(ground.not().and(height.lessThan(top.sub(.8))),()=>{
+        const t=sqrt(max(0,disc.add(radius.mul(2).add(top).mul(top)))).sub(b)
+        const normal=normalize(eye.add(ray.mul(t)))
+        const uv=geographic(normal).add(cirrus.xy)
+        // At grazing incidence a single pixel crosses many kilometres.
+        // Include the horizontal spread of a 1.6 km deep layer (standard
+        // deviation of a uniform slab). Keep fine detail on steep rays.
+        const incidence=abs(dot(normal,ray)).max(.04)
+        const slab=sqrt(incidence.pow(2).oneMinus().max(0)).mul(1.6/Math.sqrt(12))
+        const size=length(vec2(t.mul(pixelAngle),slab)).div(incidence)
+        function streak(cycles:number,tilt:number,phase:number){
+          // Whole turns in longitude prevent a seam at the date line.
+          const st=vec2(uv.x.add(uv.y.mul(tilt)),uv.y.mul(.68).add(phase)).mul(cycles).fract()
+          // 2048 horizontal texels. Mirrored vertical lookup spans 2048
+          // texels in half a circumference. Match the finer angular scale.
+          const lod=log2(max(1,size.mul(cycles*2048*.68/Math.PI).div(radius)))
           return texture(air,vec2(st.x,st.y.mul(2).sub(1).abs().oneMinus())).level(lod).b
         }
-        const structure=streak(1).mul(.51).add(streak(.23).mul(.49))
+        const structure=streak(3,.18,.14).mul(.55).add(streak(17,.21,.31).mul(.45))
         const scattering=mix(vec3(.049,.076,.135),copper.add(.075),haze)
         const opacity=smoothstep(.14,.77,structure).mul(.34).mul(dawn)
-          .mul(smoothstep(4,10.8,height).oneMinus()).mul(smoothstep(.002,.015,altitude))
+          .mul(smoothstep(4,top.sub(.8),height).oneMinus()).mul(smoothstep(.002,.022,altitude))
         result.addAssign(scattering.mul(opacity))
       })
     })
@@ -462,6 +470,10 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
     height.value=Math.max(.0005,h*.001)
     const [x,y,z]=frame.s.origin
     const norm=Math.hypot(x,y,z)
+    const [east,north,altitude]=frame.s.cirrusDeck
+    const circumference=2*Math.PI*(frame.s.radius+altitude)
+    const parallel=Math.max(.12,Math.hypot(x,y)/norm)
+    cirrus.value.set(-east/(circumference*parallel),-2*north/circumference,altitude*.001)
     // Wrapped inertial longitude minus accumulated spin can be many
     // revolutions away from the regional atlas on a multi-day replay.
     const lon=Math.atan2(y,x)-frame.s.rotation

@@ -1,5 +1,7 @@
 # Known issues and untested targets
 
+The [upper cloud layer](research/earth.md#dawn-cirrus) is a regional estimate for dawn. It fades before the high crossing and lacks an interior, cloud-top view and separate shadow. The measured stripe reduction covers one launch and lens. Recheck wider lenses, sunset on return, off-axis winds and physical integrated GPUs.
+
 [Coast](documentation/coast.md) predicts one unpowered orbit. Low and high points include the J₂ and drag estimates and can differ from the instantaneous ellipse. Very close or grazing turns might go undetected. Navigation rounds down to a 50 ms tick. Reloading restores the deadline without inferring which point the player chose. The control has no native UE or physical handset evidence yet.
 
 The [plane change exercise](documentation/plane-change.md) is fictional. Tilt compares the actual path with an ideal short coast. Peak cross-track distance is a sampled forecast. The new commands require a matching pilot build. Earlier packages cannot play these manoeuvres. Controls in Unreal, physical touch and physical gamepad handling remain unverified.

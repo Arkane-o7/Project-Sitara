@@ -3609,6 +3609,33 @@
     "reviewed": "2026-12-30"
   },
   {
+    "id": "G196",
+    "publisher": "A. K. Pandit et al.",
+    "title": "Tropical cirrus over southern India from 16 years of lidar, ACP 15, 2015",
+    "url": "https://acp.copernicus.org/articles/15/13833/2015/acp-15-13833-2015.html",
+    "supports": "Gadanki observations peak in occurrence near 14.5 km and include many clouds under 2 km thick. Used to place the upper dawn layer.",
+    "limit": "Regional climatology. The chosen thickness, optical response, drift and individual clouds are estimates for this rehearsal.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "G197",
+    "publisher": "World Meteorological Organization",
+    "title": "International Cloud Atlas · Cirrus",
+    "url": "https://cloudatlas.wmo.int/en/cirrus-ci.html",
+    "supports": "Filament, patch and band forms guide the texture and its spacing against the predawn sky.",
+    "limit": "Morphological reference only. All noise and density patterns for this layer are original.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "G198",
+    "publisher": "World Meteorological Organization",
+    "title": "International Cloud Atlas · Identifying clouds",
+    "url": "https://cloudatlas.wmo.int/en/identifying-clouds.html",
+    "supports": "Sunrise and sunset colour changes can reveal clouds in different layers. Check their contrast separately.",
+    "limit": "Qualitative guidance only. No pixel colour or radiometric calibration is inferred.",
+    "reviewed": "2026-12-30"
+  },
+  {
     "id": "T23",
     "publisher": "W3C",
     "title": "CSS Color Module Level 4, sample colour conversion code",

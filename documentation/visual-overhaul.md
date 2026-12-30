@@ -105,7 +105,7 @@ Compared the [M6 gallery](https://www.isro.gov.in/ISRO_EN/Mission_LVM3M6_Gallery
 - **Camera.** In P only, a virtual camera 78 m in front of the pad and 1.6 m above deck looks along the gap between the boosters. The same aim drives framing and occlusion. Compensate for foreshortening as the vehicle passes overhead. The range receiver and manually selected remote camera retain the pilot's pier. The virtual lens changes the P listener position too.
 - **Pad.** A bounded exterior spotlight sits inside the mast line. One instanced draw groups the existing 144 glass faces into 24 banks. Their depth-tested halos fade with view angle and daylight. The crew route and hall retain their own fills.
 - **Plumes.** Shade the existing pilot-driven particles in a common frame. The warm jets vary across their width and along the moving stream. Reflected light fades away from the deflector, revealing folds in the steam. A short-range light under the stack fades in as the two active solids clear the pad. No change to mass flow, engine timing, particle counts or the shared C++ lamp reading.
-- **Ascent.** Before sunrise, reflected sky light follows the solar azimuth on the curved hull. A wind-shifted 11 km veil fades before the camera passes through it. A dawn band follows the curved horizon. Weather, exposure, bank intensities, scattering, jet colours and smoke shading are visual approximations.
+- **Ascent.** Before sunrise, reflected sky light follows the solar azimuth on the curved hull. The first 11 km veil was superseded by [the wind-driven 14.5 km layer](../research/earth.md#dawn-cirrus). A dawn band follows the curved horizon. Weather, exposure, bank intensities, scattering, jet colours and smoke shading are visual approximations.
 
 ### Review
 

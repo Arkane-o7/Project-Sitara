@@ -163,3 +163,26 @@ Sources [G15, G34, G190–195](../RESEARCH.md) and [the existing vegetation laye
 **Reconstruction.** The SHAR inventory, [Kumar's study](https://opensiuc.lib.siu.edu/ebl/vol2010/iss4/5/) and A42–43 support varied plant forms. An additional search for open site models and coastal trees found no rights-cleared survey of individual branches, species or understory at these clearings. Preserve the original atlas. Raise the light received by exposed fans relative to sheltered growth, anchor the shading direction to a reconstructed branch, taper wind displacement in low growth and remove the self-lit leaf contribution. The whole projected fan still turns toward a camera. Strand lean, axis, spread and relative sky visibility are estimates. The upper-sky and deck lighting approximations serve several camera distances.
 
 **Local airlight.** [NASA Goddard](https://acd-ext.gsfc.nasa.gov/anonftp/acd/daac_ozone/Lecture4/Text/Lecture_4/raymie.html) distinguishes scattering by molecules from scattering by larger particles. The shore haze transfers less blue into distant trees than the previous single blue colour. The RGB choice and 64% daylight blend inside 5.6 km, falling to zero by 13.4 km from the Second Pad, are estimates against G34. Retain the optical depth, night behaviour and distant ocean lighting. The colour applies to a view. Near hardware has much less optical depth. The same imagery cannot establish a real aerosol distribution for the fictional rehearsal.
+
+## Dawn cirrus
+
+The unmodified launch view at T+3.4 had thin steps above the Bay. In a local diagnostic build, removing only the upper layer lowered the 99th percentile of the adjacent-row brightness change from 11.62 to 1.21 on Low. Removing the lower banks left it at 11.69. The first experiment also erased much of the variation along the horizon. Keep two layers with distinct winds and filter the fine detail at shallow angles.
+
+[G196](https://acp.copernicus.org/articles/15/13833/2015/acp-15-13833-2015.html) reports a peak in cirrus occurrence at 14.5 km in southern Indian lidar observations at Gadanki, 1998–2013. It includes many geometrically thin clouds. Use that height as a regional estimate and choose a 1.6 km depth for the filter. The [WMO description](https://cloudatlas.wmo.int/en/cirrus-ci.html) and [light guidance](https://cloudatlas.wmo.int/en/identifying-clouds.html) inform texture shape and contrast. Compare with G191 for the launch context. None establish the sky on the fictional day.
+
+- The pilot publishes `cloudDeck` and `cirrusDeck` in metres. Each contains the east and north integrals of the same local wind field at a fixed height, then that height. Replay and saved flights derive both from world time and wind. No new forces, save fields or cloud observations enter the simulation.
+- The lower layer still uses the historical coverage and a 6 km centre. At dawn the upper layer samples two stretched scales of the original density texture at three and seventeen repeats around Earth. The finite projected pixel and the horizontal spread over a uniformly weighted depth both contribute to the filter width. The two reads stay shared by High and Low. Camera height fades the veil out from 4 to 13.7 km.
+- Assumptions include a horizontally uniform wind at each height and a bounded longitude correction near the poles. The veil is an optical approximation viewed from below. There is no upper cloud interior, independent ice scattering, top view, or change to terrain shadows. Its orientation and opacity are artistic choices. The native visuals still differ.
+
+### Repeating the comparison
+
+Rebuild the two pilots and stage the matching web files. Run `python3 tests/cloud_wind.py --peer` in the Emscripten environment. From web run each of `node test/canopy-light.mjs`, `node test/sky-crossing.mjs`, `node test/launch-look.mjs` and `node test/site-cost.mjs` with BASE set to the development origin and ART set to a fresh absolute directory per run. From the tree root run `python3 tests/cloud_veil.py CANOPY_DIRECTORY CROSSING_DIRECTORY`. Tests require Python with NumPy and Pillow, Chrome and ImageMagick. Inspect the two profiles independently.
+
+| Predawn sky, 8-bit weighted RGB | Previous Low / High | Revised Low / High |
+| --- | --- | --- |
+| 99th percentile adjacent-row change | 11.62 / 11.55 | 4.06 / 4.06 |
+| Mean absolute second difference | 3.12 / 3.12 | 0.59 / 0.58 |
+| Mean spread across rows | 2.70 / 2.70 | 2.46 / 2.46 |
+| Bottom minus top means | 29.14 / 28.96 | 24.43 / 24.28 |
+
+The same piloted input at 1280 × 720 gives the same tick and vehicle pose. Compare x 815–1196, y 33–169. At ticks 2464–2466 and 2500–2502 the chase view crosses the fade limit and the upper centre. Sky changes in x 85–444, y 45–254 average 0.116–0.123 over each 100 ms, with 99th percentiles below 0.79. These are checks for specific image defects. They cannot establish accurate meteorology or a match to calibrated radiance.

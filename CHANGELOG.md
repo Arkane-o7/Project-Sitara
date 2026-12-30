@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Dawn [cirrus](research/earth.md#dawn-cirrus) moves with the wind at its own height. The flight horizon keeps cloud detail with fewer thin stripes. Saved flights and optional camera exports use the same offsets.
+
 - [Launch-site light](documentation/m2-groves.md#light-on-the-tree-line) follows the branches as you fly, reduces bright green clumps in the darkness and softens the blue cast over the inland trees by day.
 
 - [Coast to a point in orbit](documentation/coast.md) lets you approach either equator crossing or a change in radial direction. The clock stops at a chosen tick, survives save and rewind, and yields to your controls.

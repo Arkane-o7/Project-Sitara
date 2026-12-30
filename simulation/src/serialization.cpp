@@ -1458,6 +1458,7 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     const double cosine=b.s.r.unit().dot(sun.direction);
     j.put("sunlit",cosine>=0 || b.s.r.cross(sun.direction).length()>data::radius);
     j.put("cloudDeck",cloudDeck(f.world(),f.options.wind));
+    j.put("cirrusDeck",cloudDeck(f.world(),f.options.wind,cirrusHeight));
     const auto& c=f.steering;
     const bool orbital=f.phase==Phase::Orbit;
     const bool tracking=(orbital || f.returning()) && c.mode!=Pointing::Drift;
