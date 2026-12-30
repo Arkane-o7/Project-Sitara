@@ -1,6 +1,8 @@
 # Known issues and untested targets
 
-- [Workshop](research/workshop.md) hardware and failure limits are fictional. [Browser controls](documentation/hangar.md) pass both renderers. No shared clock between player craft, full hardware clearance, orbit manoeuvre editor, workshop recovery, native or packaged verification yet. Live clips depend on the browser recording format and audio availability.
+- [Workshop](research/workshop.md) hardware and failure limits are fictional. [Browser controls](documentation/hangar.md) pass both renderers. No shared clock between player craft, full hardware clearance, orbit manoeuvre editor, workshop recovery or native workshop yet. [Web 33](documentation/web-33-hangar.md) runs locally on 4373. Live clips depend on the browser recording format and audio availability.
+
+- The atmospheric light A/B test once differed by 26 pixels after restoring the setting. An older build varied by one colour value on a separate frame. Exact recovery passed on rerun, including seven alternations per frame. The root cause is open. A first 1280 × 720 Low Mac run also had one 162.69 ms frame. The orange uprighting bags still lose reinforcing strips under grazing angles.
 
 - The [entry screen](documentation/entry-piloting.md#from-the-cockpit) on 4185 is a fictional browser instrument. Physical cap travel, hand animation, real touch devices, a physical controller and native parity for this screen remain open. The numbers on the model can be small on narrow phones. Use the larger readings alongside the screen or press **X** for the exterior dial. A live forecast is unavailable when viewing a replay.
 

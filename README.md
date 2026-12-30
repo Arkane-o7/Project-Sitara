@@ -3,11 +3,17 @@
 
 Pilot a fictional Gaganyaan rehearsal from Sriharikota. Choose assistance, steer the rocket, shed spent stages and see whether your trajectory clears Earth. Explore the vehicle, take a crew seat or run a control desk. Review a recording and fly a different branch. [SITARA](PROJECT_VISION.md) is a working title. Both the local browser and desktop clients use the C++ flight model. New controls arrive in the browser first.
 
+## Local playable package
+
+[Play Web 33](http://127.0.0.1:4373/flight.html) · [Build rocket](http://127.0.0.1:4373/hangar.html) · [Low graphics](http://127.0.0.1:4373/flight.html?backend=gl&quality=low) · [Offline notes](documentation/web-33-hangar.md). From main run `python3 .local/crew-loop/artifacts/package/Sitara-Web-33-Hangar/serve_web.py --port 4373`. Start **First flight** and press **Space**, or **Build rocket**, launch Aaroh 01 and look back along the stack with **V** twice. Use **4** for the map, **F2** for a photo and **F3** to record.
+
 ## Build and fly your own rocket
 
 [Build a rocket](http://127.0.0.1:4185/hangar.html) · [Low graphics](http://127.0.0.1:4185/hangar.html?backend=gl&quality=low) · [Hangar guide](documentation/hangar.md). From the project root run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Launch Aaroh 01. Press **W** to nose forward and **G** to hand back to guidance. Use **3** for 20×, **1** for 1×, **4** for the map and **Space** to pause. Press **V** to change views, **F2** to take a photo or **F3** to record. See both boosters leave at T+135.
 
 ## Fly reentry from the cockpit
+
+[Play with the new light](http://127.0.0.1:4380/flight.html) · [Sunset](http://127.0.0.1:4380/flight.html?shot=orbit) · [Before and after](http://127.0.0.1:4382/). From main use `npm --prefix .local/mission-light/web run dev -- --port 4380 --force` with this prepared worktree. The local review runs from `python3 -m http.server --bind 127.0.0.1 --directory artifacts/review/Sitara-Daybreak 4382`.
 
 [Fly reentry from your seat](http://127.0.0.1:4185/flight.html?practice=entry) · [Low graphics](http://127.0.0.1:4185/flight.html?practice=entry&backend=gl&quality=low) · [Flight guide](documentation/entry-piloting.md#from-the-cockpit). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter → X**. Tap **LEFT** three times. Choose **2** for 10×. At blackout compare the two estimated misses and choose **LEVEL**. **8** changes instruments. Use **F2** for a photo, **F3** to record and **F5** to save. Web-32 predates this display.
 

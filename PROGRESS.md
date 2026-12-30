@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M2, M5, M7 · Web 33, Hangar
+
+[Play Web 33](http://127.0.0.1:4373/flight.html) · [Build rocket](http://127.0.0.1:4373/hangar.html) · [Low graphics](http://127.0.0.1:4373/flight.html?backend=gl&quality=low) · [Offline notes](documentation/web-33-hangar.md). From main run `python3 .local/crew-loop/artifacts/package/Sitara-Web-33-Hangar/serve_web.py --port 4373`. Start **First flight** and press **Space**, or **Build rocket**, launch Aaroh 01 and look back along the stack with **V** twice. Use **4** for the map, **F2** for a photo and **F3** to record.
+
+Combined f9211f3 and 8aa2525. TypeScript, kit, native vs WASM pilot, all 46 prepared files and seven home layouts passed. With RECOVERY=1, flight-school-orbit on gl and gpu reached crew recovery tick 3021775 with identical sampled JSON. The workshop recovered the same orbit after reload. See artifacts/verify/yard14-* and yard14-trip.jpg. The quick-start length check initially caught a 69-line guide. Moved detail into the manual and retained the 64-line limit. browser_package.py and zip_only.py pass. [Build and checks](documentation/web-33-hangar.md) cover all 83 extracted files, their hashes, external-request blocking, a fresh custom launch and boarding on both backends, the guided opening and workshop through insertion. New recovery cloth on the parallel checkout is not in this package.
+
 ## 2026-12-30 UTC · M5 · Guided launch meets the hangar
 
 Integrated flight school 2152dc4 with f476dc2. Preserved First flight, Quick launch, Build rocket, career, mission, exploration and Resume. The two-row portrait grid now covers both save states and retains quality flags. TypeScript, title on 320 × 568 and the first steering lesson on WebGL Low and WebGPU High passed in artifacts/verify/yard13-*. Compare yard13-both.jpg. Recheck the guided path to recovery on the combined main tree.
@@ -15,6 +21,12 @@ The workshop uses pilot commands, the same atmosphere, terrain, vehicles, wake a
 ## 2026-12-30 UTC · M1–M3 · Fly the player's own design
 
 The owner's expanded game brief puts free vehicle construction, mission choice and learning from failed launches ahead of further camera work. Built the [shared flight model](research/workshop.md). The previous pilot failed the new command test. After building both pilot targets, `python3 tests/workshop.py --wasm build/wasm/pilot.mjs` passed 65 native and WASM requests. Scout reached a 190.573 × 240.853 km osculating orbit in the sampled run, while a single stage rose above 100 km and broke up on return. The 5 g limit extended the Scout core beyond T+200, so the test checks actual residual fuel and later separation. The 55-command precursor, build logs, ten native regression cases and 46 prepared inputs are in artifacts/verify/yard03-*. The crew tree has the refreshed pilot. Other worktrees must rebuild their inputs. No custom-stack browser claim yet. Keep using the cockpit link below for the playable rehearsal.
+
+## 2026-12-30 · Matched shots and orbital sunset
+
+On 4380, `tsc -p web --noEmit`, `python3 tools/web_inputs.py`, `python3 tools/check_kit.py`, mission-shots, earthlight, assembly-light, site-light, flight-motion --full --both-movies and mission-inserts passed. Use `cd web && BASE=http://127.0.0.1:4380 ART=../artifacts/light/run-<test> node --experimental-strip-types test/<test>.mjs` with the local native PILOT. For the before side, built fde9528 in isolation with its mission files and served it on 4384. In .local/mission-light run `python3 tests/mission_motion.py gpu artifacts/light/{base,last}-flight-motion artifacts/light/{prior,final}-mission-inserts`, then repeat with gl. Both matched all 1,029 flight frames and 240 new insert frames. One automatic sunset setup deliberately changes camera and optics. Tried four earlier framings, rejected the lost wing and the absent horizon. The accepted Sun direction cosine at tick 176595 went from −0.646 to +0.435. The review uses a living egress sequence instead of the finished bookmark or an empty chair view. Output at artifacts/review/Sitara-Daybreak on main. Checked all 96 originals, both 63.45 s films and navigation at 390 and 1450 px. First wet and dry comparisons showed the float tapes disappearing. Check this next.
+
+An early Earth toggling run had a 26-pixel return mismatch. The original build also showed a one-channel difference in a separate sample. No thresholds changed. Seven repeat checks per instant in artifacts/light/hold and the full two-tier rerun passed. `python3 tests/airlight.py artifacts/light/{base,last}-site-light` measured tree values 7.50 → 18.90 High, 6.75 → 20.54 Low. All six muted offscreen packaged Mac suites at 1280 × 720 passed, 152 captures. The directed test selected the expected lens in 58/58. See artifacts/light/mac-*.log. Low had one 162.69 ms frame on the first measured arc. Keep the repeat separate.
 
 ## 2026-12-30 · Integrated entry controls and the new lighting
 

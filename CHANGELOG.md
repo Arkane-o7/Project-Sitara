@@ -2,9 +2,13 @@
 
 ## Unreleased
 
+- [Web 33](documentation/web-33-hangar.md) brings the guided flight, latest orbital sunset and rocket workshop together in one local game. The offline test launches a custom vehicle before boarding the rehearsal.
+
 - [Build and fly your own rocket](documentation/hangar.md). Change engines, tanks, stage order, propellant, payload and boosters. Try a mission, fly by hand, photograph separation, save video and resume earlier flights.
 
 - Build and fly fictional modular rockets with the shared C++ pilot. [Simulation notes](research/workshop.md) cover fuel, pressure, assisted steering, stage releases and flight limits.
+
+- The automatic sunset shot now frames the lit end of the vehicle over the fading sky. Added blue atmospheric return on the hull and repeatable paired movie captures through crew transfer.
 
 - Assembly shadows now follow the fixed structure. Display reflections track the three live panels on crew visors. Added dynamic duct illumination in the steam, directional cloud scattering, cloud reflections on open water and contact shading for close camera cuts.
 

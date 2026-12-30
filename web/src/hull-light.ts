@@ -25,6 +25,7 @@ export function hullLight(m:Assembly,grain:T.Texture,skirt:T.MeshStandardNodeMat
   const eye=normalize(cameraPosition.sub(positionWorld))
   const ray=reflect(eye.negate(),normalWorld)
   const rough=materialRoughness
+  const band=uniform(0).setGroup(renderGroup)
   const spread=rough.mul(rough).mul(.84).add(.018)
   const amount=smoothstep(edge.sub(spread),edge.add(spread),dot(ray,down))
   const rim=dot(normalWorld,eye).abs().clamp(0,1).oneMinus().pow(5)
@@ -75,7 +76,16 @@ export function hullLight(m:Assembly,grain:T.Texture,skirt:T.MeshStandardNodeMat
         n.name=src.name
         const f0=mix(vec3(src.name==='finish.silicon' ? .094 : .04),materialColor.rgb,src.metalness)
         const fresnel=mix(f0,vec3(1),rim)
-        const reflection=planet.mul(fresnel).mul(amount).mul(rough.mul(.71).oneMinus())
+        // The bright atmospheric arc subtends only a small part of the
+        // visible globe. Narrow reflections on metals widen on textured
+        // white paint. A broad diffuse return also reaches the night side.
+        const angle=dot(ray,down).sub(edge).abs()
+        const ridge=smoothstep(0,spread.mul(1.4).add(.036),angle).oneMinus()
+        const plane=dot(normalWorld,down).mul(.5).add(.5)
+        const edgeLight=vec3(.085,.188,.44).mul(band).mul(
+          fresnel.mul(ridge).mul(rough.mul(.7).oneMinus())
+            .add(materialColor.rgb.mul(plane).mul(.19)))
+        const reflection=planet.mul(fresnel).mul(amount).mul(rough.mul(.71).oneMinus()).add(edgeLight)
         if(returning){
           const paint=['finish.ceramic','finish.seam','finish.chalk'].includes(src.name)
           const dust=paint?char:char.mul(.22)
@@ -99,6 +109,9 @@ export function hullLight(m:Assembly,grain:T.Texture,skirt:T.MeshStandardNodeMat
     down.value.copy(frame.up).negate()
     edge.value=Math.sqrt(Math.max(0,1-(s.radius/frame.centre.length())**2))
     const scale=T.MathUtils.smoothstep(s.altitude,14000,95000)/Math.PI
+    const elevation=frame.light.dot(frame.up)
+    band.value=disc&&s.sunlit&&disc.flux>0?T.MathUtils.smoothstep(s.altitude,40000,165000)*
+      T.MathUtils.smoothstep(elevation,-.28,-.035)*(1-T.MathUtils.smoothstep(elevation,.015,.28)):0
     if(disc)planet.value.set(disc.r,disc.g,disc.b).multiplyScalar(scale)
     else planet.value.set(0,0,0)
     base.value.copy(cm.position)

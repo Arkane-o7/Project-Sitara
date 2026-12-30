@@ -21,6 +21,22 @@ function functions(lib,names){
   requireThat(!absent.length,'Rebuild missing functions '+absent.join(', '))
 }
 
+await check('Hangar',async()=>{
+  const commands=['shop build 0 2 2 1 2 100 2 1 100','shop go','shop step 2760','shop step 11240']
+  const run=execFileSync(executable,[],{encoding:'utf8',input:commands.join('\n')+'\n'})
+  const native=run.trim().split('\n').map(line=>JSON.parse(line))
+  const pilot=client(await open('pilot.mjs'))
+  try{
+    const replies=commands.map(line=>JSON.parse(pilot.send(line)))
+    requireThat(replies.every(r=>r.type==='workshop'&&r.result===0),'Rebuild the pilot with the workshop')
+    requireThat(isDeepStrictEqual(native,replies),'The two pilots disagree about the custom launcher')
+    const [pad,,split,orbit]=replies.map(r=>r.state)
+    requireThat(pad.twr>1&&split.solids===0&&split.debris.length===2&&orbit.inserted&&orbit.periapsis>150000,
+      'The starter rocket did not reach orbit')
+    return 'Modular launch, separation, insertion and native replay agree'
+  }finally{pilot.close()}
+})
+
 await check('Pilot',async()=>{
   const commands=['starts','protect cmd 0 1 1 3 49 0','protect cmd 0 2 3 3 49 4',
     'protect advance 8625 0','protect cmd 8625 3 3 3 49 3','save']

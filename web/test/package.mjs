@@ -12,7 +12,7 @@ const index=process.env.INDEX?JSON.parse(await readFile(process.env.INDEX,'utf8'
 if(index){
   // The port stays fixed for saves. Detect testing the wrong extracted
   // version, including releases sharing a model but changing only the UI.
-  for(const name of ['flight.html','index.html','pilot.wasm','shore.bin',...Object.keys(index.site).filter(k=>k.endsWith('.js'))]){
+  for(const name of ['flight.html',...('hangar.html' in index.site?['hangar.html']:[]),'index.html','pilot.wasm','shore.bin',...Object.keys(index.site).filter(k=>k.endsWith('.js'))]){
     const response=await fetch(origin+'/'+name,{redirect:'error'})
     assert.equal(response.status,200,name)
     const bytes=new Uint8Array(await response.arrayBuffer())
@@ -47,6 +47,20 @@ try {
     }))
     if(tag==='low')assert.equal(flight.backend,'WebGL 2')
     await page.screenshot({path:out+'/'+tag+'-home.png'})
+    if(index?.site['hangar.html']){
+      await page.locator('#hangarOpen').click()
+      await page.locator('#launch').waitFor()
+      const shop=await read()
+      assert.equal(shop.state.phase,'ready')
+      assert.equal(shop.scene.backend,flight.backend,'Hangar lost the selected renderer')
+      await page.locator('#launch').click()
+      await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).state.time>2)
+      const flying=await read()
+      assert.ok(flying.state.height>shop.state.height&&flying.state.thrust>0)
+      await page.screenshot({path:out+'/'+tag+'-custom.png'})
+      await page.locator('#home').click()
+      await page.locator('#begin').waitFor()
+    }
     await page.locator('#explore').click()
     await page.locator('#lab').waitFor()
     const lab=await read()

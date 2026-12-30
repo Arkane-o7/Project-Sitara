@@ -32,8 +32,7 @@ if errorlevel 1 (
 if errorlevel 1 pause
 """
 GUIDES = {
-    "Start here.txt": """SITARA  /  Fly HLVM3
-A fictional Gaganyaan crewed rehearsal
+    "Start here.txt": """SITARA  /  A fictional Gaganyaan rehearsal and rocket workshop
 
 Extract the whole ZIP. Keep the site folder and build-info.json beside
 the launcher. You need Python 3.9 or newer and a browser with WebGL 2.
@@ -44,11 +43,7 @@ Windows   Run Start Sitara.cmd
 Linux     Run python3 serve_web.py from this folder
 
 Keep the terminal open. Play at http://127.0.0.1:4179/flight.html.
-Build a fictional launcher at http://127.0.0.1:4179/hangar.html.
-Choose a mission and select stages to adjust fuel, engines and booster pairs.
-Use Launch, then W/S to tip the nose, A/D for heading and Q/E for roll.
-G toggles guidance. Enter stages. Space pauses and 4 shows the orbit.
-My rockets saves designs and resumes recorded flights in the same browser.
+Pick First flight for a lesson or Build rocket for the workshop. ? opens help.
 Try Start Sitara Low for a slower computer, or add --low to the command.
 Use Ctrl+C in the terminal when you finish.
 
@@ -103,6 +98,26 @@ Advanced shots.txt covers optional camera editing and offline rendering.
 See site for credits and estimates. Keep this development build local.
 """,
     "Flight manual.txt": """SITARA  /  Flight manual
+
+First flight
+
+Choose First flight to learn the controls. Space starts the paused countdown.
+Look for the highlighted controls as you climb. Use ? to pause and learn.
+Quick launch starts at the same point without the tutorial.
+
+Build rocket
+
+Open the workshop at http://127.0.0.1:4179/hangar.html or use Build rocket.
+Select a mission. Tap the rocket or select a part from the list. Change fuel,
+engines or booster pairs. Drag stages to reorder them or use the arrows.
+The first stage is at the bottom. Thrust divided by weight must exceed 1.
+Use Launch, then W/S to tip the nose, A/D for heading and Q/E for roll.
+G toggles guidance. Enter stages. Space pauses and 4 shows the orbit.
+Use [ and ] to adjust the liquid throttle. Solids run until empty.
+V switches camera here. F2 opens photo mode and F3 records. Finish
+recording before leaving. My rockets saves named designs and resumes
+earlier flights in this browser. Flight log lets you retry or redesign.
+These are uncrewed fictional variants. Recovery is in the rehearsal.
 
 Astronaut career
 

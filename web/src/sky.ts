@@ -240,7 +240,14 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
       const exponent=mix(float(102),float(329),slopeField)
       const spec=pow(alignment,exponent).mul(exponent.div(185)).mul(.84)
         .add(pow(alignment,46).mul(.047))
-      const glow=emission.mul(smoothstep(-.14,.012,l).oneMinus())
+      // In orbit the upper air still sees a crescent of Sun beyond the
+      // ground terminator. Estimate the diffuse blue return from that layer
+      // on the actual solar depression of the ground intersection. It must
+      // vanish on the night side and leave the day and city maps intact.
+      const dusk=smoothstep(-.215,-.038,l).mul(smoothstep(-.028,.065,l).oneMinus())
+        .mul(smoothstep(28,105,height))
+      const residual=vec3(.009,.024,.069).mul(dusk).mul(shadow.mul(.37).oneMinus())
+      const glow=emission.mul(smoothstep(-.14,.012,l).oneMinus()).add(residual)
       solid.assign(albedo.mul(incident).add(vec3(1.1,.92,.73).mul(spec).mul(sea).mul(smoothstep(-.006,.045,l)).mul(shadow.mul(.85).oneMinus()))
         .add(glow))
       // The clipped local ocean hands over to the planet under the

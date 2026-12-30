@@ -10,7 +10,9 @@ Follow the approved [visual overhaul and test sequence](documentation/visual-ove
 
 ## Fly a mission
 
-**Latest owner direction, 29 December 2026.** Start with a playable rocket. Keep every milestone and the full release matrix. This order takes precedence over the earlier production order.
+**Owner direction, 30 December 2026.** Build a single-player Indian spaceflight game. Keep photographic and video tools inside play. Let someone learn by launching, observing a real result, changing a vehicle and trying again. Integrate free construction, mission selection and direct piloting with the guided rehearsal. Expand the programme across persistent craft, planned burns, rendezvous, docking, exploration, EVA, career and historical missions. Record shortfalls against each outcome and the release criteria below.
+
+Start with a playable rocket. Keep every milestone and the full release matrix. This order takes precedence over the earlier production order.
 
 1. Make flying the natural first choice. Skip preparation or play it. Show the controls before liftoff, give the player the stick, and let them choose automatic or manual staging. Preserve authentic supervision and the existing crew and ground roles.
 2. Make cause and effect readable. Compare commanded and actual pointing. Show the path flown, forecast, remaining resources and orbital objective. Test corrections, a failed attempt, retry and successful orbit using normal commands. Preserve saves, rewind, alternative branches and deterministic replay.

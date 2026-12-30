@@ -27,7 +27,8 @@ try{
     return {tick:+f.tick,phase:f.phase,eye,r:f.r,mode,directed,backend,resolution,exposure:lighting.exposure,
       wet:lighting.wet,deck:plume.deck,ducts:plume.ducts,flux:plume.lamp,water:sea.visible,lines:fabric.objects}
   },target)
-  const clip=process.argv.includes('--movie')&&tag==='gpu'?recorder(p,out+'/Sitara-Flight'):null
+  const capture=process.argv.includes('--both-movies')||process.argv.includes('--movie')&&tag==='gpu'
+  const clip=capture?recorder(p,out+'/Sitara-Flight'+(tag==='gl'?'-Low':'')):null
   async function shot(name,t,n,move){
     assert.equal(await p.locator('#hud').isVisible(),false)
     for(let i=0;i<n;i++){
