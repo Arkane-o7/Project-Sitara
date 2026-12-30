@@ -34,7 +34,7 @@ import {recoveryAssets} from './recovery'
 import {isCabin} from './cabin-lens'
 import type {Snapshot,Pilot} from './pilot'
 
-export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couches'>) {
+export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couches'|'state'|'landing'>) {
   const shadeAt=23
   const [{renderer,backend,resize,outputSize},earth]=await Promise.all([createRenderer(canvas),earthLayers()])
   const parallelShaders=backend==='WebGPU'||('parallel' in renderer.backend&&!!renderer.backend.parallel)
@@ -278,7 +278,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     model.wings.apply(f.habitat)
     model.grids.apply(f.escape)
     const onArm=cameras.mode==='walk'&&(f.access.feet[2]>34||compile==='landing')&&!f.field
-    model.cabin.update(f,cameras.mode,transfer||onArm)
+    model.cabin.update(f,cameras.mode,transfer||onArm,f===pilot.state?pilot.landing:undefined)
     if(inspect||global)return
     // The 12 mm overhead lines break up into dark speckles at distance.
     // A sphere included the observer under the overhead wires. Instead
@@ -661,6 +661,13 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     return model.effects.listen(f,[eye.x,-eye.z,eye.y],[axis.x,-axis.z,axis.y],
       seat?(f.access.sealed?2:1):0,rate)
   }
+  function panelCorners(seat:number){
+    const panel=model?.cabin.screen(seat)
+    if(!panel||cameras.mode!=='seat')return
+    const corners=panel.geometry.getAttribute('position')
+    return Array.from({length:corners.count},(_,i)=>new T.Vector3().fromBufferAttribute(corners,i)
+      .applyMatrix4(panel.matrixWorld).project(cameras.camera).toArray())
+  }
   function position(id:string){return model?.m.objects.get(id)?.getWorldPosition(new T.Vector3()).toArray()}
   function connector(id:string,key:string){
     if(!model)return
@@ -680,7 +687,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
       moon:moon.report(),hemisphere:ambient.intensity,sky:near.environmentIntensity,flood:flood.intensity}),
     lightingCache:()=>filmLights?.report(),
     entryLight:()=>model?.effects.entry.report(),
-    pages,screen:(seat:number)=>model?.cabin.screen(seat),
+    pages,panelCorners,screen:(seat:number)=>model?.cabin.screen(seat),
     sea:()=>model?.effects.water.report(),fabric:()=>model?.effects.fabric.report(),wings:()=>model?.wings.report(cameras.camera),grids:()=>model?.grids.report(cameras.camera),plume:()=>model?.effects.report(),blueprint:()=>model!.blueprint,cabin:()=>model?.cabin.report()}
 }
 export type World=Awaited<ReturnType<typeof openWorld>>

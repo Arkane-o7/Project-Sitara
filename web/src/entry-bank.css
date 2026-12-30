@@ -141,3 +141,57 @@
   bottom:calc(var(--y) + 50px);padding:4px 6px;line-height:1.2;text-align:center
  }
 }
+
+/* The seat switches operate the same controller. Keep the original input
+   row when the cockpit is out of frame, unpowered or too small to touch. */
+#hud.entryFlight:has(#bezel.bankKeys:not([hidden])) #bankActions{display:none}
+#hud.entryFlight #bezel button:disabled{opacity:.55;cursor:default}
+#hud.entryFlight.pilotSeat #cabin :is(#changeSeat,#flightPage){min-height:44px}
+#hud.entryFlight.pilotSeat:has(#flightPage[data-order="data"]:not([hidden])) #bankDial svg{display:none}
+#hud.entryFlight.pilotSeat:has(#flightPage[data-order="data"]:not([hidden])) #bankDial{display:block}
+#hud.entryFlight.pilotSeat:has(#flightPage[data-order="data"]:not([hidden])) #bankDial dl{display:flex;justify-content:space-between}
+#hud.entryFlight.pilotSeat #bankDial dl>div{gap:8px}
+
+@media(orientation:portrait) and (max-width:600px){
+ #hud.entryFlight.pilotSeat #cabin,
+ #hud.entryFlight.pilotSeat:has(#showRadio:not([hidden])):not(:has(#procedure.inOrbit)) #cabin{
+  top:calc(var(--y) + 63px)
+ }
+}
+#hud.entryFlight.pilotSeat #cabin #caption{
+ position:static;transform:none;max-width:none;flex:0 0 100%;margin-top:4px;
+ background:none;padding:2px 0;line-height:1.22;color:var(--ice)
+}
+@media(orientation:portrait) and (max-height:665px){
+ #hud.entryFlight.pilotSeat #cabin #station{width:100%}
+ #hud.entryFlight.pilotSeat #cabin #caption{padding:0}
+}
+@media(orientation:portrait) and (min-width:366px) and (max-width:430px){
+ #hud.entryFlight.pilotSeat:has(#showRadio:not([hidden])):not(:has(#procedure.inOrbit)) #cabin{
+  left:66px;width:calc(100% - 66px - var(--x))
+ }
+}
+@media(orientation:portrait) and (min-width:601px) and (max-width:980px){
+ #hud.entryFlight.pilotSeat #cue{
+  position:absolute;top:auto;bottom:46px;left:0;width:100%;max-width:none;
+  font-size:11px;line-height:1.1;text-align:center
+ }
+ #hud.entryFlight.pilotSeat #procedure:has(#entryBank:not([hidden])){bottom:calc(var(--y) + 64px)}
+ #hud.entryFlight.pilotSeat #cabin{
+  width:auto;right:var(--x);display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px 10px
+ }
+ #hud.entryFlight.pilotSeat #station{flex:1;margin:0}
+ #hud.entryFlight.pilotSeat #viewNote{flex:1}
+ #hud.entryFlight.pilotSeat #cabin button{width:25%;margin:0}
+}
+@media(orientation:landscape) and (max-height:510px){
+ #hud.entryFlight.pilotSeat #procedure:has(#entryBank:not([hidden])){
+  right:6px;bottom:calc(var(--y) + 50px)
+ }
+}
+@media(orientation:landscape) and (max-height:510px),(orientation:portrait) and (min-width:601px){
+ #hud.entryFlight.pilotSeat #bezel button:not(.bright){
+  top:-34px;align-items:flex-start;height:46px
+ }
+ #hud.entryFlight.pilotSeat #bezel button::before{top:34px}
+}

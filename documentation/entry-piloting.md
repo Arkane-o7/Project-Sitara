@@ -17,6 +17,17 @@ This is a fictional control scheme for a simulated rehearsal. [Evidence and esti
 | Keep 45° left | 15.961° N, 69.876° E | 280 km | 3.59 g |
 | Request level | 14.672° N, 71.949° E | 20 km | 3.21 g |
 
+## From the cockpit
+
+[Fly the approach](http://127.0.0.1:4185/flight.html?practice=entry) or [use Low graphics](http://127.0.0.1:4185/flight.html?practice=entry&backend=gl&quality=low). From the main checkout start `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Choose **Enter → X**. From the title use **P → 2 → Enter → X**.
+
+1. Seat 01 opens on Entry. Choose **LEFT** three times, or press **Q** three times. The white diamond moves to 45° left. The amber arrow follows the capsule. On the left, the requested angle is white and measured bank is amber.
+2. **2** requests 10×. At blackout read **HOLD** for the predicted miss if you keep this bank. Read **LEVEL** for the alternative if you level now. The target radius is 150 km in this exercise. **F5** saves the moment.
+3. Press **LEVEL** or **R**. The marker returns to vertical immediately. Watch the angle move back over time. Compare the heat flux and shield remaining below the dial with altitude and load above. The controls close at 35 km in a healthy flight.
+4. Choose **F6** after splashdown. To try again, open **F8**, seek to your decision and choose **Branch → Fly from here**. The cockpit remains selected if you opened replay from your seat. During replay the readout indicates when a landing forecast is unavailable.
+
+**8** alternates between Entry and Data. **Shift+Q** changes seats. Each station remembers its setting for this flight. The screen retains the actual measurements when the overlays are hidden. Use **U** to hide them, **F2** to pause for a still or **F3** to record a live manoeuvre. **X** returns to the exterior view. Steering works from either view. The button labels and controls are a game reconstruction. They do not document a flight-qualified procedure.
+
 ## Hold or level
 
 The solid dot predicts contact with your current bank request. The white ring shows the alternative if you request level **now**. North is up. The sea target is the centre of the green circle. A distant miss scales down the circle and both markers together. Compare the two miss distances and watch how late in the descent the second option stops making much difference.
@@ -79,3 +90,26 @@ The [live capture](piloting.md#photos-and-video) test can compare the raw stream
 The test uses the [W3C canvas capture model](https://www.w3.org/TR/mediacapture-fromelement/#html-canvas-element-media-capture-extensions). On resume the game waits for the first draw and, where the WebGPU device is exposed, [the submitted queue](https://www.w3.org/TR/webgpu/#dom-gpuqueue-onsubmittedworkdone) before releasing the simulation clock. This check only runs at load. It cannot ensure that the encoder will deliver every frame.
 
 `node --experimental-strip-types test/clip-timing.mjs` checks the timing thresholds independently. Pass `late=PATH` for the archived touch15-gpu case and `ok=PATH` for a complete live take. The Chromium VP8/Opus path reports a start or track-end discrepancy over 150 ms, audio gaps over 150 ms, missing picture intervals over 250 ms and an overall shortfall over 250 ms. The picture gap calculation allows one nominal 30 fps frame interval. These are recording diagnostics. They do not change playback, edit samples, repair missing content or replace the stricter release checks.
+
+## Entry screen checks · 30 December 2026 UTC
+
+In the crew checkout check both quiet files and forecast the work from main with the movie folder included. Use the matching native pilot, WebAssembly client, generated flight data and local server. From `web` use a fresh proof directory for each run.
+
+```sh
+export BASE=http://127.0.0.1:4185
+node --experimental-strip-types test/entry-cue.mjs
+ART=../artifacts/seat-test node --experimental-strip-types test/bezel-entry.mjs
+SEAT=1 ART=../artifacts/seat-branch node --experimental-strip-types test/entry-input.mjs
+ART=../artifacts/seat-live node --experimental-strip-types test/bezel-entry-live.mjs
+ART=../artifacts/seat-gl node --experimental-strip-types test/entry-seat-layout.mjs
+ENGINE=gpu ART=../artifacts/seat-gpu node --experimental-strip-types test/entry-seat-layout.mjs
+```
+
+Evidence below is under `artifacts/verify` in that checkout.
+
+- `bank33-01` saw an inert row on the old instrument. Compare `bank33-03-before` with `bank33-12-entry` at ticks 5088110 and 5091110. High and Low show the flight page changing to bank guidance. The old 320 × 568 caption obscured the upper readings. In landscape the old procedure panel covered the screen. Compare `bank33-14-comparison.jpg` and `bank33-14-low.jpg`.
+- The first blackout sweep found 24 obstructed layouts in 78. Two remained after moving the captions. A separate 768 × 1024 start found an event over the return button. `bank33-11-entry-seat-layout` and `bank33-11-gpu` checked both times, both pages, both graphics paths and 39 sizes from 320 × 568 through 2560 × 1080. The projected display cleared the sampled panels, the targets met 44 CSS pixels and all nine hit tests per switch passed. The full nine-viewport flight also exercised the keys, seat change, pause, switching outside and returning from a photo.
+- `bank33-10-seat` and `bank33-10-entry-input` made the same turns from inside and outside. The seated flight used a remapped key, saved at tick 5091110, flew on, sought back and branched. **Enter** on the focused **LEVEL** key changed the landing. The original branch and the saved flight were restored. Both routes also checked disabled letter keys and standard gamepad events. Physical hardware remains untested.
+- `bank33-12-native` recorded the same 19,951.52 m contact as the two desktop browser runs. At 450 seconds after interface, the corrected approach still allowed steering at 38,345 m. By 475 seconds, steering had closed at 33,857 m. Checking the altitude matters since the time to cross 35 km depends on the bank.
+- `bank33-11-bezel-entry-live` and `bank33-13-bezel-entry-live` recorded the freely running game after a simulated jump to blackout. Inspected the decoded frames at 0.4 and 3.9 seconds of all three VP8 clips. The instrument remained visible and the HUD was absent. The amber reading fell from 44.7° to about 40.3° while the diamond indicated zero. The 1280 × 720 WebGL, 1440 × 900 WebGPU and 320 × 568 WebGL captures ran 4.59, 5.07 and 4.59 seconds. `bank33-14-audio` decoded both stereo channels from Opus. The quietest measured channel exceeded 0.006 RMS across the two windows. Median and 95th percentile animation intervals during the sampled 3.3 seconds were 16.7 and at most 16.8 ms. Other checks ran concurrently. These measure this Mac's display cadence only.
+- The worker projects both possible trajectories in copies of the core. It can reuse a forecast for less than two simulated seconds if the command and event history are unchanged. The client also rejects a stale tick, the wrong run, branch, model, event count or demand and a same-tick attitude mismatch. Actual bank, load, heat flux and reserve use the current snapshot. Replay keeps the historical measurements without making a live prediction. For background see [entry steering](../research/return.md#steering-the-entry).

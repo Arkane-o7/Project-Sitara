@@ -2,6 +2,14 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M2–M4, M7 · Bank the capsule from the seat
+
+[Fly reentry from your seat](http://127.0.0.1:4185/flight.html?practice=entry) · [Low graphics](http://127.0.0.1:4185/flight.html?practice=entry&backend=gl&quality=low) · [Flight guide](documentation/entry-piloting.md#from-the-cockpit). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter → X**. Tap **LEFT** three times. Choose **2** for 10×. At blackout compare the two estimated misses and choose **LEVEL**. **8** changes instruments. Use **F2** for a photo, **F3** to record and **F5** to save. Web-32 predates this display.
+
+- [Controls, limits, timings and repeatable checks](documentation/entry-piloting.md#entry-screen-checks--30-december-2026-utc). Under `artifacts/verify`, bank33-01, 04, 06–09 caught missing controls, caption overlap, footer collisions and an event masking the return button. Bank33-10 to 14 passed the cockpit comparison, 312 projected instrument views and three live video recordings. The two saved branches landed 280.116 and 19.952 km from the zone. Decoded both audio channels and inspected the frames. Also reran seated guidance, staging, manual engine timing, the mission desk and photo return.
+- `npm --prefix web run build` passed with Vite's large chunk warning. The first `python3 tools/web_inputs.py` detected that the final capsule credits had changed since the earlier 46-input check. Copied the tracked credits through a separate checked file into the development data. All 46 then passed in bank33-15. `python3 tests/browser_package.py` caught the missing cockpit guide and passed after the update. The latest offline copy still predates the changes.
+- Integrated fde9528 before the layout sweeps. [Storage checks](STORAGE.md) include the new working allowance. The desktop screen, physical controller and low-end hardware are untested.
+
 ## 2026-12-30 · Native crew playback and mission baseline
 
 The owner added 50 GB. The total is 150 GB including Unreal, with the same drive safeguards. In .local/mission-light, joined the Web-24 native crew work to abec4e3. Before the cabin run, `python3 tools/storage.py --include ../.. --include ~/Movies/Sitara --extra-gb 8.5 --destination artifacts` counted 101.519 GB, 64.15 GB projected free.

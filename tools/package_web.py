@@ -76,8 +76,8 @@ N returns to the orders. Cancel to compare the earlier pass.
 
 Try a landing
 
-From the title press P, 2, Enter. Tap Q three times to bank 45 degrees left.
-Watch the amber indicator catch up. Compare Hold and Level on the plot.
+From the title press P, 2, Enter, then X for the cockpit.
+Tap LEFT three times for 45 degrees. Watch the amber arrow catch up.
 Press 2 to speed up. Press 1 near the water for real time.
 Read Miss at splashdown. Try Rewind entry, Branch, then Fly from here.
 Bank again and press R at Entry blackout. Compare the two landing errors.
@@ -253,6 +253,13 @@ Changing the angle returns the clock to normal speed. Use 2 to speed up.
 Turn on the sound for the rush of air through blackout. Watch the heat
 budget and the predicted distance from the target. The final result uses
 the first contact with the water. The capsule can continue to drift.
+
+Press X for the cockpit. Under the Entry screen, select LEFT, LEVEL, DATA and RIGHT
+to bank left, request level, change readings or bank right. Press 8 to switch
+between Entry and Data. Shift+Q changes seats. At blackout compare estimated misses.
+HOLD shows where the current request leads. LEVEL shows what happens if you
+level now. A dash means no estimate. Use F5 to save before making the choice.
+F3 records the working instrument while you steer.
 
 Press F6 for the flight log. From zone centre measures how close you
 came to the target. From burn forecast compares the landing with the

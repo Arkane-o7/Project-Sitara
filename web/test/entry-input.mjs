@@ -4,8 +4,9 @@ import {mkdir,writeFile} from 'node:fs/promises'
 import {openBrowser} from './browser.mjs'
 import {keyboardDefaults,assign} from '../src/keyboard.ts'
 
+const seated=process.env.SEAT==='1'
 const base=process.env.BASE??'http://127.0.0.1:4185'
-const out=process.env.ART??'../artifacts/verify/entry-input'
+const out=process.env.ART??'../artifacts/verify/entry-input'+(seated?'-seat':'')
 await mkdir(out,{recursive:true})
 const browser=await openBrowser()
 const rebinding=assign(keyboardDefaults(),'seat','b')
@@ -44,6 +45,15 @@ try{
     if(tag==='rebind')assert.match(await page.locator('#phaseHint').innerText(),/\bB\b/)
     await page.keyboard.press('Enter')
     await page.waitForFunction(()=>!document.querySelector('#phasePicker').open&&document.querySelector('#loading').hidden)
+    const control=id=>seated?'#bezel button[data-order="'+id+'"]:visible':'#'+id
+    const mode=()=>page.evaluate(()=>JSON.parse(window.render_game_to_text()).mode)
+    if(seated){
+      await page.locator('#camera').selectOption('seat')
+      await frame()
+      assert.equal(await mode(),'seat')
+      const shortcut=await page.locator(control('bankLeft')).getAttribute('aria-keyshortcuts')
+      assert.equal(shortcut,tag==='rebind'?'B A':tag==='off'?null:'Q A')
+    }
     const initial=await frame()
     assert.equal(initial.phase,'entry')
     await angle(initial,0)
@@ -60,20 +70,20 @@ try{
       await angle(await frame(0,0,0),0)
       await frame(0,0)
     }else if(tag==='off'){
-      assert.equal(await page.locator('#bankLeft').innerText(),'Left')
+      assert.equal(await page.locator(control('bankLeft')).innerText(),seated?'LEFT':'Left')
       for(const k of ['q','b','e','d','a'])assert.deepEqual(await key(k),initial)
-      await angle(await button('#bankLeft'),15)
+      await angle(await button(control('bankLeft')),15)
       await angle(await key('r'),15)
-      await angle(await button('#bankLevel'),0)
+      await angle(await button(control('bankLevel')),0)
     }else{
-      assert.equal(await page.locator('#bankLeft').innerText(),'Left · B')
+      assert.equal(await page.locator(control('bankLeft')).innerText(),seated?'LEFT · B':'Left · B')
       for(let i=0;i<8;i++)await page.keyboard.press('b')
       await angle(await frame(),90)
-      assert.ok(await page.locator('#bankLeft').isDisabled())
+      assert.ok(await page.locator(control('bankLeft')).isDisabled())
       await angle(await key('r'),0)
       for(let i=0;i<7;i++)await page.keyboard.press('d')
       await angle(await frame(),-90)
-      assert.ok(await page.locator('#bankRight').isDisabled())
+      assert.ok(await page.locator(control('bankRight')).isDisabled())
       await angle(await key('r'),0)
       await angle(await key('a'),15)
       await angle(await key('b'),30)
@@ -95,23 +105,36 @@ try{
       const splash=await frame(850000)
       assert.equal(splash.phase,'afloat')
       assert.equal(await forecast(),undefined)
+      if(seated&&await mode()!=='seat'){
+        await page.locator('#camera').selectOption('seat')
+        await frame()
+      }
       await key('F8')
       await page.fill('#playhead',banked.tick)
       assert.deepEqual(await frame(),banked)
       assert.equal(await forecast(),undefined)
       assert.ok(!await page.locator('#bankLeft').isVisible())
+      assert.ok(!await page.locator('#bezel').isVisible())
+      assert.ok(!await page.locator('#flightPage').isVisible())
       await button('#fork')
       const child=await option('Fly from here')
       assert.notEqual(child.branch,banked.branch)
       assert.deepEqual(child.q,banked.q)
       await angle(child,45)
       assert.equal((await forecast()).branch,child.branch)
-      await angle(await key('r'),0)
+      if(seated){
+        assert.equal(await mode(),'seat')
+        const level=page.locator(control('bankLevel'))
+        await level.focus()
+        await angle(await key('Enter'),0)
+      }else await angle(await key('r'),0)
       assert.deepEqual((await forecast()).hold,estimate.level)
       const revised=await frame(850000)
       assert.equal(revised.phase,'afloat')
       assert.notDeepEqual(revised.sea.strike,splash.sea.strike)
       assert.ok(revised.entry.maxG<splash.entry.maxG)
+      assert.ok(splash.sea.strike.miss>splash.home.window.radius&&revised.sea.strike.miss<revised.home.window.radius)
+      console.log('Miss at contact',splash.sea.strike.miss,revised.sea.strike.miss,'loads',splash.entry.maxG,revised.entry.maxG)
       await writeFile(out+'/branches.json',JSON.stringify({initial,banked,splash,child,revised}))
       await button('#log')
       assert.deepEqual(await option('Return to original branch'),splash)

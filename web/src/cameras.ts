@@ -350,15 +350,22 @@ export class Cameras {
           // At the seated lens the key row is around 64% down a portrait
           // viewport. In short landscape keep the instrument between the
           // seat selector at left and engine controls at right.
-          const controls=f.pilot||f.insertion
-          if(innerWidth<=600&&innerWidth<innerHeight){
+          const controls=f.pilot||f.insertion||f.entry.active
+          if(f.entry.active&&innerWidth<=innerHeight){
+            const rise=Math.min(48,Math.max(0,279-innerHeight*.36))
+            if(rise)c.setViewOffset(innerWidth,innerHeight,0,rise,innerWidth,innerHeight)
+          }else if(innerWidth<=600&&innerWidth<innerHeight){
             const rise=Math.min(68,Math.max(0,331-innerHeight*.36))
             if(rise)c.setViewOffset(innerWidth,innerHeight,0,rise,innerWidth,innerHeight)
           }else if(controls&&innerHeight<=510&&innerWidth>innerHeight){
             // The short landscape controls leave the strip from 103 px
             // to width - 244 px clear for the four physical switches.
             const left=innerHeight<=355?70.5:85
-            c.setViewOffset(innerWidth,innerHeight,left,5,innerWidth,innerHeight)
+            // At the widest seat framing the keys are 81.6% down the
+            // image. Leave the label above each cap and clear the footer.
+            const rise=f.entry.active?Math.max(5,Math.min(86-innerHeight*.184,
+              innerHeight*.26-(innerWidth<=800?66:75))):5
+            c.setViewOffset(innerWidth,innerHeight,left,rise,innerWidth,innerHeight)
           }
         }
         if(!side&&f.phase==='pad'&&f.access.manual){

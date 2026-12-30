@@ -214,6 +214,16 @@ export type ExpectedContact={
 export type LandingEstimate=Pick<Snapshot,'tick'|'run'|'branch'|'events'|'model'>&{
   goalDeg:number;bankDeg:number;hold:ExpectedContact|null;level:ExpectedContact|null
 }
+// The worker refreshes unchanged estimates once every two simulated seconds.
+// Keep the sampled attitude while the capsule turns. An immediate new request
+// or a different replay branch invalidates the old trajectory even at zero dt.
+export function currentLanding(f:Snapshot,p?:LandingEstimate){
+  if(!p||!f.entry.active||f.role!==1||!f.habitat.powered||f.rig.fault||
+      f.steering.mode!=='shield'||f.entry.bankDeg===null||f.entry.bankDemandDeg!==p.goalDeg||
+      f.branch!==p.branch||f.events!==p.events||f.run!==p.run||f.model!==p.model)return
+  const age=Number(f.tick)-Number(p.tick)
+  if(age>=0&&age<40&&(age>0||p.bankDeg===f.entry.bankDeg))return p
+}
 export type OrbitMark={kind:'north'|'low'|'south'|'high';offset:number;r:V3}
 export type Forecast={
   marks?:OrbitMark[]
@@ -315,7 +325,7 @@ export class Pilot {
         this.couches=installed
       }
       this.state=reply.state
-      this.landing=reply.landing
+      this.landing=currentLanding(this.state,reply.landing)
       const p=reply.forecast
       this.forecast=p&&p.tick===reply.state.tick&&p.events===reply.state.events&&p.model===reply.state.model?p:undefined
       const a=reply.preview
