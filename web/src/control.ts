@@ -17,7 +17,9 @@ const trendNames=['','Altitude · km','Inertial speed · m/s','Dynamic pressure 
   'Cabin pressure · kPa','CO₂ · Pa','Oxygen · kPa','Charge · %','Load · W','Air · K']
 const units=[1,1e-5,.001,.001,.001,.001,.001,.001,.001,.01,.001,.001,.1,.01]
 const windChannels=['East wind · m/s','North wind · m/s','Wind at 2 km · m/s','Wind at 6 km · m/s','Shear to 2 km · m/s','Cloud column · %']
-const deskRole=(role:number)=>role===2||role===3||role===6||role===8||role===9||role===10
+// Comms and recovery can also enter the room, but resume at their own panels.
+export const remoteRole=(role:number)=>role===2||role===3||role===8||role===9||role===10
+const deskRole=(role:number)=>remoteRole(role)||role===6
 const button=(id:string)=>$<HTMLButtonElement>('#'+id)
 const set=(element:Element,text:string)=>{if(element.textContent!==text)element.textContent=text}
 const write=(id:string,text:string)=>set($('#'+id),text)
@@ -85,7 +87,7 @@ function plot(){
 }
 
 export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:number)=>unknown,
-    stop:()=>void,menu:()=>void,notice:(text:string)=>void,radio:OrbitalRadio,homeward:ReturnConsole,refresh:()=>void){
+    stop:()=>void,menu:()=>void,notice:(text:string,lifetime?:'paused')=>void,radio:OrbitalRadio,homeward:ReturnConsole,refresh:()=>void){
   const root=$('#desk'),feed=$('#feed'),hud=$('#hud')
   const canvas=$<HTMLCanvasElement>('canvas'),caption=$('#caption'),announce=$('#announce')
   const span=$<HTMLSelectElement>('#deskRate')
@@ -367,7 +369,7 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
     return true
   }
   function switchRole(role:number){
-    if(pilot.state.paused){notice('Resume before changing station.');return}
+    if(pilot.state.paused){notice('Resume before changing station.','paused');return}
     if(confirm)return
     stop()
     act('role',role)

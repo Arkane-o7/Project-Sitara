@@ -16,7 +16,7 @@ import {fittingRoom} from './fitting'
 import {peninsulaLayers,earthLayers} from './earth'
 import {remoteTest,shot} from './direction'
 import {loadAssembly,local,wingRig,gridRig} from './assembly'
-import {createRenderer,low,options} from './platform'
+import {createRenderer,low,options,openingMark} from './platform'
 import {Frame} from './coordinates'
 import {groundMotion} from './ground'
 import {Cameras,flightView,carrier,recoveryShot,ingressTicks,type CameraName} from './cameras'
@@ -140,7 +140,9 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
       near.updateMatrixWorld(true)
     }
   }
+  openingMark('assets')
   const ready=Promise.all([loadAssembly(low),buildSite(low,detail)]).then(async([m,site])=>{
+    openingMark('vehicle')
     const apron=weatherPad(m.pad,m.objects.get('MOUNT')!,site.grain,site.hallSun)
     landscape.add(m.pad,site.root)
     m.pad.add(...lamps)
@@ -151,6 +153,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     const blueprint={ship:m.ship.clone(true),parts:m.parts}
     const cabin=installCabin(m,low,pages)
     const [effects,rescue]=await Promise.all([exhaust(m,low,earth.air),recoveryAssets(low)])
+    openingMark('crew')
     near.add(rescue.scene,effects.bay.group)
     near.add(m.ship,landscape,site.deck,...effects.bank,effects.wake,effects.plume,effects.fabric.group,effects.water.mesh,effects.water.impact)
     const wings=wingRig(m.objects.get('SM')!)
@@ -160,16 +163,43 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
                     inverse:new T.Quaternion(),mesh:m.objects.get('FLP.Wires')!}
     const standard=workStandards(m.pad,m.objects.get('FLP.Light')!,m.parts.get('FLP.Light')!,low)
     const arm=armLight(m,rescue.parts,site.grain,low,options.get('indirect')!=='0')
-    return {effects,rescue,m,cabin,arm,hull:hullLight(m,site.grain),apron,blueprint,site,wings,grids,wireSpan,standard,
+    const parts={effects,rescue,m,cabin,arm,hull:hullLight(m,site.grain),apron,blueprint,site,wings,grids,wireSpan,standard,
             motor:motorFinish(m,site.grain,low),
             towerLight:towerLight(m.objects.get('LPS')!,low),
             fitting:fittingRoom(rescue.parts,low),transport:transferRig(m.pad,rescue.parts,low),
             deck:deckLight(rescue.parts,site.grain),car:liftLighting(m.objects.get('LIFT')!),
             motion:groundMotion(m),clear:remoteTest(m.objects)}
+    openingMark('assembled')
+    return parts
   })
   let model:Awaited<typeof ready>|undefined
   let bay:ReturnType<typeof bayRadiosity>|undefined
-  const enter=async()=>{model=await ready}
+  // On the title screen there is a real initial pad state, but no crew
+  // aboard. Prepare just the exterior pipelines while the user reads.
+  // Only the title sky is rendered. Launch repeats the visibility check
+  // at the actual countdown state and submits every draw before T-5.
+  let standby:Promise<void>|undefined
+  function prepareTitle(f:Snapshot,allowed:()=>boolean){
+    if(!parallelShaders||f.phase!=='pad'||standby)return
+    standby=ready.then(async assets=>{
+      if(model||!allowed())return
+      const previous=cameras.mode
+      let compile
+      try{
+        openingMark('title.start')
+        model=assets
+        if(options.get('lightsets')!=='0')filmLights??=stageLighting(near)
+        cameras.mode='chase'
+        compile=draw(f,false,0,false,false,'prepare')
+      }finally{
+        cameras.mode=previous
+        model=undefined
+      }
+      await compile
+      openingMark('title.ready')
+    }).catch(e=>console.warn('Launch preparation deferred until play.',e))
+  }
+  const enter=async()=>{await standby;model=await ready}
   function set(mode:CameraName){cameras.mode=mode;cameras.reset()}
   function draw(f:Snapshot,home:boolean,elapsed:number,inspect=false,directed=false,compile?:'prepare'|'landing') {
     const frame=new Frame(f)
@@ -559,7 +589,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
   // geometry. Warm their pipelines before the two final synchronous draws.
   // Neither the clock nor the sound and capture systems run in this pass.
   async function prepareCabin(f:Snapshot,progress?:(view:'seat'|'cabin'|'chase')=>void,
-    exterior:'director'|'chase'='chase'){
+    exterior:'director'|'chase'|'handover'='chase'){
     if(seatsReady||!model||!f.boarded||!f.access.sealed||cameras.composition||cameras.review)return
     if(options.get('lightsets')!=='0')filmLights??=stageLighting(near)
     const previous=cameras.mode
@@ -567,17 +597,23 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
       // Resolve the real visible geometry, light set and camera for each
       // launch view. Let Three yield between pipeline batches while the
       // mission clock is stopped. No preparatory view reaches the canvas.
+      // Prepare both angles even for a restored desk. First switching
+      // to the reverse view in flight can block the pilot for 300+ ms.
       if(progress){
         for(const mode of ['seat','cabin','chase'] as const){
+          if(mode==='chase'&&exterior==='handover')break
+          openingMark('prepare.'+mode)
           progress(mode)
-          set(mode==='chase'?exterior:mode)
+          set(mode==='chase'&&exterior==='director'?'director':mode)
           await draw(f,false,0,false,false,'prepare')
         }
       }
       for(const mode of ['seat','cabin'] as const){
+        openingMark('draw.'+mode)
         set(mode)
         draw(f,false,0)
       }
+      openingMark('seats')
       seatsReady=true
     }finally{set(previous)}
   }
@@ -624,7 +660,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     const part=model.m.parts.get(id)!
     return model.m.objects.get(id)!.localToWorld(local(part.sockets[key]).sub(local(part.pivot_enu))).toArray()
   }
-  return {renderer,backend,parallelShaders,resize,outputSize,enter,prepareGround,prepareCabin,prepareIngress,draw,set,sound,microphone,cameras,position,connector,dayImage:earth.day.image as HTMLImageElement,
+  return {renderer,backend,parallelShaders,resize,outputSize,enter,prepareTitle,prepareGround,prepareCabin,prepareIngress,draw,set,sound,microphone,cameras,position,connector,dayImage:earth.day.image as HTMLImageElement,
     transport:()=>model?.transport.report(),headlights:()=>model?.transport.lamps(),
     fitting:()=>model?.fitting.report(camera),rescue:()=>model?.rescue.report(),lightAtSea:()=>model?.rescue.search.report(),hall:()=>model?.effects.bay.report(),
     wet:(n:number|null)=>model?.apron.set(n),

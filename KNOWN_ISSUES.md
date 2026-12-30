@@ -1,6 +1,6 @@
 # Known issues and untested targets
 
-[Web-31 Cockpit](documentation/web-31-cockpit.md) can take several seconds to load the seat or restore a console. During one reload the simulation was already paused while the loading screen still covered the console. Wait for the instrument panel before giving an order. Profile asset preparation, shader warm-up and restoration separately on both backends. Windows launch scripts, physical phones and modest PCs still need direct testing.
+[Web-31 Cockpit](documentation/web-31-cockpit.md) can take several seconds to load the seat or restore a console. During one reload the simulation was already paused while the loading screen still covered the console. Wait for the instrument panel before giving an order. The [development profile](documentation/first-input.md) separates model load, pipeline work, submission, handover and restore. Input11 Low still had a 776 ms first draw gap. Early preparation helps after time on the title. An immediate launch can still vary. Windows launch scripts, physical phones and modest PCs still need direct testing.
 
 [Burn timing from the seat](documentation/cockpit.md#cutoff-and-insertion-checks) uses a fictional authority switch and estimated windows. The available cue changes its physical meaning at ignition. A green indication cannot guarantee orbit. The nine viewport checks used desktop browser emulation and the default framing. Enlarged text, arbitrary zoom, display cutouts, real phones, older graphics and Unreal cockpit parity remain open.
 

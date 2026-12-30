@@ -26,7 +26,7 @@ import './study.css'
 import {orbitBurn} from './manoeuvre'
 import {coastPanel} from './coast'
 import {orbitalMap} from './orbital'
-import {missionControl} from './control'
+import {missionControl,remoteRole} from './control'
 import type {Study} from './study'
 import {Pilot, type Command, type PhaseCard} from './pilot'
 import {phases} from './starter'
@@ -43,7 +43,7 @@ import {preparation} from './preparation'
 import {travelViews} from './transport'
 import {surveyPlan,surveyCard,centreSurvey,nextPoint} from './field'
 import {visits,firstIndex,firstCard} from './first'
-import {low,selector as $,options,problem,fullscreen} from './platform'
+import {low,selector as $,options,problem,fullscreen,openingMark} from './platform'
 
 import {slot,version,saveLocal} from './recording-data'
 import {flightFiles} from './flight-files'
@@ -71,7 +71,7 @@ function launchGuide(show:boolean){
 const launchLights=(view:'seat'|'cabin'|'chase')=>text('#loadingMessage',{
   seat:'Preparing the cockpit…',cabin:'Preparing the crew view…',chase:'Preparing the launch pad…'
 }[view])
-let noticeTimer=0, noticeTick:number|undefined
+let noticeTimer=0, noticeTick:number|undefined, pauseNotice=false
 const hideConfirmation=()=>{
   const toast=$('#notice')
   if(!toast.hidden&&toast.dataset.saved==='true')toast.hidden=true
@@ -79,7 +79,7 @@ const hideConfirmation=()=>{
 addEventListener('keydown',hideConfirmation,true)
 addEventListener('keydown',guardHold,true)
 addEventListener('pointerdown',hideConfirmation,true)
-function notice(message:unknown,lifetime?:'event'|'saved'|'media') {
+function notice(message:unknown,lifetime?:'event'|'saved'|'media'|'paused') {
   const content=message instanceof Error?message.message:String(message)
   if(drawer.open){
     const warning=body.querySelector('[role="alert"]')??document.createElement('p')
@@ -89,6 +89,7 @@ function notice(message:unknown,lifetime?:'event'|'saved'|'media') {
     drawer.scrollTop=0
     return
   }
+  pauseNotice=lifetime==='paused'
   $('#notice').dataset.saved=String(lifetime==='saved')
   $('#notice').dataset.media=String(lifetime==='media')
   noticeTick=lifetime&&lifetime!=='media'?Number(pilot.state.tick):undefined
@@ -302,7 +303,8 @@ async function start(){
   }
   function refresh(){
     const f=pilot.state
-    if(noticeTick!=null&&Math.abs(Number(f.tick)-noticeTick)>12*20){
+    if(pauseNotice&&!f.paused||noticeTick!=null&&Math.abs(Number(f.tick)-noticeTick)>12*20){
+      pauseNotice=false
       $('#notice').hidden=true
       noticeTick=undefined
     }
@@ -571,6 +573,7 @@ async function start(){
   }),canvas)
   let drawnWidth=innerWidth,drawnHeight=innerHeight,listener=0
   let inspectionFrame=-1
+  let submitted:CameraName|undefined
   function draw(){
     if(dirty){dirty=false;refresh()}
     if(visiting()>=0&&!canVisit())setCamera('director')
@@ -616,6 +619,10 @@ async function start(){
     }
     presented=pilot.state
     frameEvents=pilot.events
+    if(submitted!==world.cameras.mode){
+      submitted=world.cameras.mode
+      openingMark('view.'+submitted)
+    }
     capture.update()
     training.present()
   }
@@ -731,10 +738,12 @@ async function start(){
     beginning=true
     void audio.enable()
     try{
+      openingMark('loading')
       launchGuide(fly)
       text('#loadingMessage','Preparing Sriharikota…')
       $('#loading').hidden=false
       await world.enter()
+      openingMark('ready')
       if(record){
         const pack=version(record)
         if(pack && pack!==pilot.state.model)throw Error('This flight needs model '+pack.slice(0,12)+'. The earlier recording is preserved.')
@@ -748,11 +757,13 @@ async function start(){
           await pilot.act('cutoff',680)
         }
       }
+      openingMark('restored')
       if(record)await centreStick()
       if(fly)await quickFlight(pilot)
       const arm=!fly&&!card&&!record&&!exercise&&(course?course===2:options.get('arm')==='1')
       if(arm)await armStart(pilot)
       await training.enter(course)
+      openingMark('pilot')
       $('#notice').hidden=true
       step=0;world.cameras.workView=0;lens.selectedIndex=0
       readingsPanel.reset()
@@ -777,19 +788,28 @@ async function start(){
       const opening:Choice=fly||resumeFlying?'chase':cinema?'cinematic':
         f.mobility?(motion?'seat':'cabin'):f.field?'walk':
         card||f.yard?.live?'chase':f.boarded&&f.access.manual?'seat':onFoot?'walk':'director'
+      const padSave=record&&['pad','countdown'].includes(f.phase)
+      const restoreFeed=!!padSave&&remoteRole(f.role)&&!f.yard?.live&&!f.field
       if(fly||card||record){
-        const padSave=record&&world.parallelShaders&&['pad','countdown'].includes(pilot.state.phase)
-        await world.prepareCabin(pilot.state,fly||padSave?launchLights:undefined,
-          opening==='director'?'director':'chase')
+        await world.prepareCabin(f,fly||padSave&&world.parallelShaders?launchLights:undefined,
+          restoreFeed?'handover':opening==='director'?'director':'chase')
       }
       // Initialise the first command before the controls become visible.
+      openingMark('camera')
       beginning=false
       setCamera(opening)
       // Match the selected ground camera (including the path along the arm)
       // before the first live draw. Keep commands, animation and the mission
       // clock gated while WebGPU or KHR_parallel_shader_compile prepares
       // the visible materials. Leave synchronous WebGL on its single draw.
-      if(!fly&&!card&&!record&&!cinema&&world.parallelShaders&&pilot.state.phase==='pad'&&
+      if(restoreFeed&&desk.visible()&&world.cameras.mode==='remote'){
+        // Let the desk set the receiver aspect before warming the live feed.
+        beginning=true
+        text('#loadingMessage','Connecting the tracking camera…')
+        openingMark('prepare.remote')
+        if(world.parallelShaders)await world.prepareGround(f)
+        beginning=false
+      }else if(!fly&&!card&&!record&&!cinema&&world.parallelShaders&&pilot.state.phase==='pad'&&
           (world.cameras.mode==='walk'||world.cameras.mode==='director')){
         beginning=true
         text('#loadingMessage',world.cameras.mode!=='walk'?'Preparing the launch pad…':
@@ -799,7 +819,9 @@ async function start(){
         beginning=false
       }
       refresh()
+      openingMark('draw')
       draw()
+      openingMark('submit')
       if(!manual||course){
         beginning=true
         // A first walk, phase jump or launch can queue seconds of GPU work.
@@ -811,6 +833,8 @@ async function start(){
       beginning=false
       if(desk.visible())desk.focus()
       else canvas.focus({preventScroll:true})
+      if(restoreFeed&&desk.visible()&&world.cameras.mode==='remote')receiverOpen=true
+      openingMark('interactive')
       if(!cinema&&card?.role===7&&pilot.state.returnDesk)homeward.show()
       return true
     } finally {
@@ -1654,6 +1678,9 @@ async function start(){
   else if(options.get('practice')==='entry')await starts.show(false,false,undefined,'entry')
   else if(requested)await starts.show(false,false,requested)
   else if(options.get('fly')==='1')await flyRocket()
+  else if(!manual&&!options.has('arm')&&!options.has('walk')&&!stored()){
+    world.prepareTitle(pilot.state,()=>onTitle&&!beginning&&!document.hidden&&!document.querySelector('dialog[open]'))
+  }
   function animate(now:number) {
     if(beginning&&!onTitle){
       requestAnimationFrame(animate)

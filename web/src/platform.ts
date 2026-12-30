@@ -6,6 +6,11 @@ export const selector = <E extends HTMLElement = HTMLElement>(css: string, scope
   return element
 }
 export const options = new URLSearchParams(location.search)
+// Optional User Timing events for profiling a real launch in the browser.
+// No flight data, clock adjustment or persistent log.
+export const openingMark = options.has('startup')
+  ? (step:string)=>{performance.mark('sitara.'+step)}
+  : (_step:string)=>{}
 export const low = options.get('quality') === 'low' ||
   (!options.has('quality') && (innerWidth <= 800 || navigator.hardwareConcurrency <= 4))
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [First launch](documentation/first-input.md) can prepare the exterior on the title screen. A paused desk reload now prepares its live receiver and both crew angles for handover. The station warning clears when play resumes.
+
 - The [orbital gloves](research/cabin.md#glove-shape-and-wrist-clearance) now have a fitted back and three sewn strips. Sleeve folds stay inside the blue wrist locks on Low and High. The grip checks cover each finger and the opposing thumb.
 
 - [Orbital movement](documentation/m3-mobility.md#catch-the-rail) now turns the gloves toward the rail, opens them in flight and closes individual fingers at a catch. The shared pilot plants the wrists within reach of both outer grips.

@@ -79,7 +79,7 @@ function packetRow(el:HTMLElement){
 }
 
 export function orbitalRadio(pilot:Pilot,act:(key:Command,value?:number)=>Promise<void>,
-    notify:(text:string)=>void,save:()=>Promise<string>,review:()=>void,toRoom:()=>Promise<void>){
+    notify:(text:string,lifetime?:'paused')=>void,save:()=>Promise<string>,review:()=>void,toRoom:()=>Promise<void>){
   const panel=$<HTMLDialogElement>('#radio')
   const button=$('#showRadio'),send=$<HTMLButtonElement>('#radioSend'),role=$('#radioRole')
   const room=$('#radioRoom')
@@ -164,7 +164,7 @@ export function orbitalRadio(pilot:Pilot,act:(key:Command,value?:number)=>Promis
   }
   function show(){
     if(!pilot.state.network.active)return
-    if(pilot.state.paused){notify('Resume before changing station.');return}
+    if(pilot.state.paused){notify('Resume before changing station.','paused');return}
     void issue('role',6)
   }
   async function exit(){
