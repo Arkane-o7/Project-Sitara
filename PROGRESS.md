@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · [Higher resolution Mars](research/mars-flight.md#viking-colour-on-high)
+
+- Crew mars48 compared X42 and X37 in five windows. After SHA-256 verification, shared the closed source between the two ignored caches. mars52 reproduced the missing handoff. `python3 tools/mars_maps.py` in mars53 generated the matched 3,933,344-byte High JPEG. The Low image is unchanged. The mean absolute channel errors at 720 × 360 after a one-pixel blur are 1.99, 1.49 and 1.16 levels.
+- Checked the same angles in mars51, mars53, mars54 and mars55. The new prepared surface took 24.7 ms on Low and 158.8 ms on High in mars55 vs 23.8 ms and 154.3 ms in mars51. Both medians were 16.7 ms across 40 animation frame intervals after 12 warm-up frames on this Mac. These dev-server checks at 780 × 780 isolate the planet. They exclude shader compilation from the preparation time. See crew mars55-finish.jpg, mars54-near.jpg and mars55-mars-disc. The adjacent flight and restore returned tick 465840115 on both renderers.
+- mars56 types, kit, all 57 prepared files and the packaging fixture passed. Forecast 115.927 GB including Unreal and Movies with 57.45 GB free after writes. Real low-end hardware, long performance runs, full extraction and live clip checks still open.
+
 ## 2026-12-30 UTC · M5 · [Change the Mars pass in flight](documentation/lohit.md#save-a-flight)
 
 - Crew artifacts/verify/mars31–35 added a finite trim at midcourse, user angle and height, the forecast after X and replay. mars36–37 and mars42 tested the redirected flight, atmospheric loss, manual cut, moon view and retries. One run during a source edit disconnected. Repeated with stable inputs. mars39 measured the missing polar flattening, mars40 rebuilt X39 and X40 with `python3 tools/mars_maps.py` and mars41 and mars46 compared both browsers with Horizons and raw MOLA cells. See [measurements](research/mars-flight.md) and mars41-radii.jpg.

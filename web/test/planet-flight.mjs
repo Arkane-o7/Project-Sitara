@@ -4,6 +4,11 @@ import {play} from './workshop-pilot.mjs'
 
 let reference
 await play(async({tag,page,frame,press,shot,tap,wait,start,resume,width,height})=>{
+  const files=new Set()
+  page.on('response',response=>{
+    const path=new URL(response.url()).pathname
+    if(/^\/mars(-[a-z]+)?\.(bin|jpg)$/.test(path))files.add(path)
+  })
   const active=async id=>{
     await page.locator(id+':enabled:visible').waitFor()
     const box=await page.locator(id).boundingBox()
@@ -78,6 +83,7 @@ await play(async({tag,page,frame,press,shot,tap,wait,start,resume,width,height})
   await camera('track')
   const horizon=await shot('horizon')
   assert.equal(horizon.scene.mars.width,tag==='gpu'||tag==='wideHD'?5760:1440)
+  assert.equal(horizon.scene.mars.colourWidth,horizon.scene.mars.width)
   await camera('chase')
   await active('#coastMoon')
   await tap('#coastMoon')
@@ -119,6 +125,8 @@ await play(async({tag,page,frame,press,shot,tap,wait,start,resume,width,height})
   const restore=await resume()
   assert.deepEqual(restore.state,lap.state)
   assert.equal(restore.won,true)
+  const high=tag==='gpu'||tag==='wideHD'
+  assert.deepEqual(files,new Set(['/mars-datum.bin',high?'/mars-high.jpg':'/mars.jpg',high?'/mars.bin':'/mars-low.bin']))
   const outcome=[parking,away,half,near,captured,lap].map(r=>[r.state.r,r.state.v,r.state.tick,r.state.mass])
   if(reference)assert.deepEqual(outcome,reference)
   reference=outcome

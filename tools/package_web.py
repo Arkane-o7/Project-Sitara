@@ -190,7 +190,8 @@ Use Flight log to retry. My rockets keeps your earlier flight records.
 
 Lohit is a fictional solo exercise. Your fleet keeps its own clock.
 Controls act on board. Signal shows the one-way light time to Earth.
-Mars data courtesy NASA/JPL-Caltech, USGS, NASA Planetary Data System,
+Mars data courtesy NASA/JPL-Caltech, USGS Astrogeology Science Center,
+NASA Viking, NASA Planetary Data System,
 the MGS MOLA team, JPL Solar System Dynamics and NASA NAIF.
 
 Astronaut career

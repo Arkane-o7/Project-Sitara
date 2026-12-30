@@ -25,6 +25,8 @@ try{
     assert.ok(Math.abs(360-report.longitude-211.876651)<.01)
     assert.ok(Math.abs(geodetic-17.483290)<.01)
     assert.ok(Math.abs(report.range/299792458-16.95121514*60)<.02)
+    assert.equal(report.colourWidth,tag==='gl'?1440:5760)
+    assert.equal(report.colourWidth,report.width)
     // Raw MOLA radius in the north and south pole cells, metres.
     assert.ok(Math.abs(report.north-3376219)<100)
     assert.ok(Math.abs(report.south-3382303)<100)

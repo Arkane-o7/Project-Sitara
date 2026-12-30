@@ -25,7 +25,9 @@ export async function inspect(){
   const {renderer,backend,outputSize}=await createRenderer(canvas)
   outputSize(780,780)
   renderer.toneMapping=T.NeutralToneMapping
+  const prepare=performance.now()
   const surface=await marsSurface(low)
+  const loadMs=performance.now()-prepare
   const camera=new T.PerspectiveCamera()
   const centre=new T.Vector3(...s.planet.mars).divideScalar(s.radius)
   const [w,x,y,z]=s.planet.attitude
@@ -37,6 +39,22 @@ export async function inspect(){
   camera.lookAt(centre)
   camera.updateProjectionMatrix()
   camera.updateMatrixWorld()
-  surface.render(renderer,camera,s,new T.Quaternion(),false)
-  return {...surface.stats(),backend,emission,range}
+  const frame=new T.Quaternion()
+  const submit:number[]=[],interval:number[]=[]
+  let previous=0
+  for(let i=0;i<52;i++){
+    const began=await new Promise<number>(done=>requestAnimationFrame(done))
+    const t=performance.now()
+    surface.render(renderer,camera,s,frame,false)
+    if(i>=12){
+      submit.push(performance.now()-t)
+      interval.push(began-previous)
+    }
+    previous=began
+  }
+  function percentiles(a:number[]){
+    a.sort((x,y)=>x-y)
+    return {median:a[19],p95:a[37]}
+  }
+  return {...surface.stats(),backend,emission,range,loadMs,submit:percentiles(submit),interval:percentiles(interval)}
 }

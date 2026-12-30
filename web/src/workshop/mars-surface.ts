@@ -10,9 +10,9 @@ const radius=3389500
 // separate origin so a 200 million kilometre baseline costs no local detail.
 export async function marsSurface(low:boolean){
   const w=low?1440:5760
-  const [photo,samples,areoid]=await Promise.all([new T.TextureLoader().loadAsync('/mars.jpg'),
+  const [photo,samples,areoid]=await Promise.all([new T.TextureLoader().loadAsync(low?'/mars.jpg':'/mars-high.jpg'),
     terrain(low?'/mars-low.bin':'/mars.bin',w,0x4d4f4c41),terrain('/mars-datum.bin',360,0x4152454f)])
-  if(photo.image.width!==1440||photo.image.height!==720)throw Error('Unexpected Mars colour grid')
+  if(photo.image.width!==w||photo.image.height!==w/2)throw Error('Unexpected Mars colour grid')
   photo.colorSpace=T.SRGBColorSpace
   photo.wrapS=T.RepeatWrapping
   photo.anisotropy=low?2:8
@@ -44,7 +44,7 @@ export async function marsSurface(low:boolean){
     const north=cross(up,east)
     const toward=normalize(viewer.sub(p))
     const albedo=texture(photo,uv()).rgb
-    const base=mix(vec3(dot(albedo,vec3(.213,.715,.072))),albedo,.78).mul(vec3(1.04,.82,.79))
+    const base=mix(vec3(dot(albedo,vec3(.213,.715,.072))),albedo,.78).mul(vec3(1.19,1.03,.94))
     const addr=vec2(uv().x,uv().y.oneMinus())
     const stride=spread.div(w)
     const sample=(xy:T.Node<'vec2'>)=>dot(texture(heights,xy).level(float(0)).rg,vec2(255,65280)).sub(10000)
@@ -66,16 +66,21 @@ export async function marsSurface(low:boolean){
       const obstacle=sample(addr.add(dir.mul(k))).sub(here).sub(d.mul(d).div(2*radius))
       lit.mulAssign(smoothstep(d.mul(-.009),d.mul(.008),horizon.mul(d).sub(obstacle)))
     }
-    const diffuse=smoothstep(-.15,.36,horizon).mul(.15)
-    const surface=base.mul(disk.mul(lit).mul(1.11).add(diffuse).add(chart.mul(.16)))
+    const diffuse=smoothstep(-.14,.36,horizon).mul(.12)
+    // Estimate sky obstruction in small hollows with the four measured
+    // neighbours. Only reduce the diffuse fill where ridges block light.
+    const rim=sample(addr.add(dx)).add(sample(addr.sub(dx))).add(sample(addr.add(dy)))
+      .add(sample(addr.sub(dy))).mul(.25).sub(here).div(metres)
+    const openSky=rim.max(0).mul(3).min(.75).oneMinus()
+    const surface=base.mul(disk.mul(lit).mul(1.24).add(diffuse.mul(openSky)).add(chart.mul(.16)))
     // Estimated optical depth. The slant column rises at the limb and
     // thins above highlands. Blue-white condensate haze at high latitudes.
     const air=max(.055,emission)
-    const optical=exp(here.div(-11000)).mul(.072).div(air)
-    const pole=smoothstep(.67,.93,abs(up.y))
-    const tint=mix(vec3(.41,.207,.093),vec3(.394,.504,.595),pole)
-    const sunlight=smoothstep(-.145,.24,horizon).mul(horizon.max(0).mul(.47).add(.46))
-    const dust=optical.negate().exp().oneMinus().mul(.85)
+    const pole=smoothstep(.59,.94,abs(up.y))
+    const optical=exp(here.div(-11000)).mul(pole.mul(.15).add(.063)).div(air)
+    const tint=mix(vec3(.50,.305,.155),vec3(.455,.649,.78),pole)
+    const sunlight=smoothstep(-.176,.24,horizon).mul(horizon.max(0).mul(.54).add(.465))
+    const dust=optical.negate().exp().oneMinus().mul(.88)
     return mix(surface,tint.mul(sunlight),dust)
   })
   material.colorNode=shade()
@@ -92,7 +97,7 @@ export async function marsSurface(low:boolean){
     const level=dot(texture(datum,address).level(float(0)).rg,vec2(255,65280)).sub(20000)
     const height=length(tangent).sub(1).mul(radius).sub(level)
     const opacity=exp(max(-1,height.div(11000)).negate()).mul(.55).min(.91)
-    const daylight=smoothstep(-.18,.23,dot(n,sun))
+    const daylight=smoothstep(-.135,.30,dot(n,sun))
     const ice=smoothstep(.62,.94,abs(n.y))
     const colour=mix(vec3(.43,.256,.173),vec3(.338,.474,.622),ice)
     return colour.mul(daylight).mul(opacity).mul(smoothstep(96000,112000,height).oneMinus())
@@ -117,11 +122,11 @@ export async function marsSurface(low:boolean){
     eye.updateMatrixWorld()
     viewer.value.copy(eye.position).applyQuaternion(local)
     sun.value.set(...s.sun).applyQuaternion(frame).applyQuaternion(local).normalize()
-    spread.value=T.MathUtils.clamp(w*(range-1)*Math.tan(eye.fov*Math.PI/360)/2200,1,6)
+    spread.value=T.MathUtils.clamp(w*(range-1)*Math.tan(eye.fov*Math.PI/360)/4600,1,6)
     chart.value=map?1:0
     renderer.render(scene,eye)
     const sub=viewer.value.clone().normalize()
-    report={width:w,north,south,range,longitude:Math.atan2(-sub.z,sub.x)*180/Math.PI,latitude:Math.asin(sub.y)*180/Math.PI,
+    report={width:w,colourWidth:photo.image.width,north,south,range,longitude:Math.atan2(-sub.z,sub.x)*180/Math.PI,latitude:Math.asin(sub.y)*180/Math.PI,
       phase:(1+sub.dot(sun.value))*.5,sunElevation:Math.asin(sub.dot(sun.value))*180/Math.PI,
       centre:new T.Vector3().project(eye).toArray(),orientation:globe.quaternion.toArray()}
   }

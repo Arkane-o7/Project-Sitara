@@ -4298,7 +4298,7 @@
     "title": "Mars Viking Global Color Mosaic 925 m",
     "url": "https://astrogeology.usgs.gov/search/map/mars_viking_global_color_mosaic_925m",
     "supports": "Simple cylindrical, planetocentric, 180 degree domain. USGS states public domain with no use constraints.",
-    "limit": "Synthetic green, incomplete bands, photometric and positional differences from MOLA. Assess before use.",
+    "limit": "Green is synthesized. Coverage varies by channel. Photometry and registration differ from MOLA. Used for High surface colour only.",
     "reviewed": "2026-12-30"
   }
 ]

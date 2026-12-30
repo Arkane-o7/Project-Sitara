@@ -57,7 +57,7 @@ def verify():
     hall={'hall.json','hall.glb','hall-low.glb'}
     earth={'shore.bin','night.bin','peninsula.jpg','peninsula-night.bin','night-world.bin','night-world-low.bin'}
     moon={'moon'+tier+ext for tier in ('','-low') for ext in ('.jpg','.bin','-approach.bin')}
-    mars={'mars.jpg','mars.bin','mars-low.bin','mars-datum.bin'}
+    mars={'mars.jpg','mars-high.jpg','mars.bin','mars-low.bin','mars-datum.bin'}
     assert moon|mars<=FILES and len(FILES-moon-mars)==46
     assert hall|earth|{'cut.bin','cut-low.bin'}<=FILES and len(MOVING)==13
     with TemporaryDirectory() as folder:
