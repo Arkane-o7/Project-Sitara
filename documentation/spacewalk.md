@@ -42,3 +42,12 @@ ART=../artifacts/verify/walk-new-live ONLY=gl,gpu node --experimental-strip-type
 ```
 
 Crew `eva16-spacewalk` shows the crossing, helmet composition at the switch, array in service, map and log. The deterministic run reached the same tick 16,990 with 0.71063669 kg of gas and 15.08515 Wh generated on both browser backends and two small screens. The early retrieval at tick 15,040 did not earn the goal. The live checks use real elapsed time, so the exact gas remaining and energy differ by flight. A small screen on this Mac does not establish low-end PC performance.
+
+## Web 37
+
+[Open Flight](http://127.0.0.1:4387/flight.html) · [Go to the hangar](http://127.0.0.1:4387/hangar.html). From main run `python3 .local/crew-loop/artifacts/package/Sitara-Web-37-Vihari/serve_web.py --port 4387`. Keep the same browser profile and port for local saves.
+
+The local ZIP in the crew checkout is `artifacts/package/Sitara-Web-37-Vihari.zip`, 86,655,177 bytes, SHA-256 `9baa714dc46f975109c00d24da6b54a6d66f4c56ed0680a24e5840a061dbd234`. Annotated tag `playable-m5-web-37-vihari` points to `5c79de7d074a4ac296ae0104f935562bdaefe775`. Only source was published.
+
+- `python3 tests/extracted_web.py "$archive" "$folder"` matched 89 files. Inside the extracted directory, `python3 serve_web.py --verify-only` checked 76 site files. Offline Begin appeared in 673 ms and 690 ms on this Mac. The workshop, First flight, docking, lunar flight, shared fleet, shared lunar coast and both spacewalk scripts passed against port 4387. Repeat the web commands above with BASE set to 4387 and omit the geometry import.
+- Crew `artifacts/verify/eva19-spacewalk-live` holds two clean PNGs, muted WebMs and the final repair frames. Both videos decoded 95 frames at 1280 × 720. The audio and video end times differed by 34 ms on Low and 24 ms on High. The operator returned at ticks 8,607 and 8,604 with 0.749 kg and 6.18 Wh on both. Run `python3 tests/workshop_movie.py --muted artifacts/verify/eva19-spacewalk-live/*-pilot.webm` in the crew checkout. These muted tests do not establish audible quality.

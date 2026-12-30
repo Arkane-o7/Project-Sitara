@@ -1,4 +1,6 @@
-# Handoff · Web 36 Chandra, Saathi and Daybreak
+# Handoff · Web 37 Vihari, Chandra, Saathi and Daybreak
+
+[Play Web 37](http://127.0.0.1:4387/flight.html) · [Take a spacewalk](http://127.0.0.1:4387/hangar.html) · [Low graphics](http://127.0.0.1:4387/hangar.html?backend=gl&quality=low) · [Offline checks](documentation/spacewalk.md#web-37). From main run `python3 .local/crew-loop/artifacts/package/Sitara-Web-37-Vihari/serve_web.py --port 4387`. Choose **First flight** for a lesson or **Build rocket → My rockets → Vihari 01 → Launch → 100× → Spacewalk**. Tap **W** to move, **H** to brake and **Enter** to guide, connect, return and board. Press **V** twice near the lever to see your gloves.
 
 [Play Web 36](http://127.0.0.1:4386/flight.html) · [Fly to the Moon](http://127.0.0.1:4386/hangar.html) · [Low graphics](http://127.0.0.1:4386/hangar.html?backend=gl&quality=low) · [Offline checks](documentation/chandra.md#web-36). From main run `python3 .local/crew-loop/artifacts/package/Sitara-Web-36-Chandra/serve_web.py --port 4386`. Choose **First flight** for a lesson or **Build rocket → My rockets → Chandra 01 → Launch**. Use **100×** to orbit. Choose **Fly to Moon → Depart → Approach**. Press **V** to look down, **F2** for a photo and **F3** to record. At **Closest pass**, choose **Brake → Brake now**.
 
@@ -16,7 +18,7 @@
 
 [Dock two satellites](http://127.0.0.1:4185/hangar.html) · [Low graphics](http://127.0.0.1:4185/hangar.html?backend=gl&quality=low) · [Control guide](documentation/hangar.md#dock-a-pair) · [Comparison](documentation/saathi.md). Run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force` from main. Choose **My rockets → Saathi 01 → Launch**, then **100×**. At orbit deploy the twins, use **20×** to reach the hold, **V** to see B, **W/S** to close or back away and **H** to brake. **Enter** guides the approach. Try **F2** for a still just before contact or **F3** for a recording. Transfer power and undock.
 
-Next on feature/flight-controls, package [Vihari](documentation/spacewalk.md) into Web 37 on 4387, verify the extraction and both renderers, repeat the live photo and clip after the camera fix and compare the adjacent fleet, Moon and docking runs. Refresh main's prepared pilots. Preserve Web 36 at 4386. Then add playable historical flight tests. The held 19000 lighting case remains open.
+Next on feature/flight-controls, implement the two historic tests in the shared pilot. Crew artifacts/verify/hist04-missing.log shows `python3 tests/history.py` needs a trial channel. Compare with the observed targets in H03 and the 2023–24 report, then wire up the browser campaign. Keep Web 37 on 4387. The held 19000 lighting case remains open.
 
 [Fly the new capsule](http://127.0.0.1:4185/flight.html) · [Low graphics](http://127.0.0.1:4185/flight.html?backend=gl&quality=low) · [Cover and flight checks](documentation/capsule-cover.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **P → 5 → Enter**, then **1** to watch the cover lift away at real speed. Try **P → 2 → Enter** from the title for night reentry. Use **U** for a clear view, **F2** for a photo and **F3** to record. Web-32 retains the earlier geometry.
 

@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · [Web 37 Vihari](documentation/spacewalk.md#web-37) extracted and tested
+
+- Verified origin/main, feature/flight-controls and the peeled playable-m5-web-37-vihari tag at 5c79de7. Crew artifacts/verify/eva17 recorded the package, extraction, archive match and server check. eva18 rebuilt main's pilots and prepared 52 inputs, then matched 36 programme and 326 spacewalk commands across native and WASM.
+- eva19-{offline,school,workshop,spacewalk,rendezvous,programme,lunar-flight,lunar-fleet,spacewalk-live,movie}.log passed on the extraction at 4387. Inspected clean photos, helmet views during the pull and the exterior after boarding. Same four-layout tick and resources as development. Counted 114.173 GB including the initial historical research with 59.47 GB free.
+- Next implement the historical missions. Physical low-end Windows, sound review and native spacewalk visuals are still open.
+
 ## 2026-12-30 UTC · M5 · Vihari 01 on the browser
 
 - [Play, repeat the checks and compare both detail levels](documentation/spacewalk.md). On crew port 4185, eva08 lacked the mission, eva09 still showed the shell after release and eva11 hid the astronaut behind a wall. Corrected render timing and camera. eva13 exposed the 109 mm static glove offset. eva14 fixed a type error. eva15 verified moving grip alignment and two live photos and 4.7 s muted clips with ending gaps of 27 and 24 ms. Moved the helmet camera forward and corrected roll after reviewing the switch frame.

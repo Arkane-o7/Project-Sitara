@@ -1,5 +1,5 @@
 # Known issues and untested targets
-- [Vihari](documentation/spacewalk.md) supports a live browser spacewalk. Lab hardware is fictional. The suit has assisted orientation, an idealized contact envelope and a powered reel. Individual finger and array contact, oxygen, pressure cycles, native visuals and physical low-end PC tests remain open.
+- [Vihari](documentation/spacewalk.md) supports a live browser spacewalk. Lab hardware is fictional. The suit has assisted orientation, an idealized contact envelope and a powered reel. Individual finger and array contact, oxygen, pressure cycles, native visuals and physical low-end PC tests remain open. Extracted Web 37 passed a live repair, photo and muted recording on both renderers. The pilot and archives remain local.
 
 - [Chandra 01](documentation/chandra.md) is a fictional uncrewed transfer and braking exercise. Both browser tiers flew and restored it. Only the nominal encounter has the fine terrain strip. Contact uses mean radius. The dated window, stage restarts and exposure are [limited](research/lunar-flight.md). Two spacecraft shared four days through capture and restore on the development build. Larger fleets, low-end hardware, landings, Earth return from the Moon and native visual integration remain open.
 

@@ -1,6 +1,8 @@
 # Sitara changelog
 
 ## Unreleased
+- [Web 37 Vihari](documentation/spacewalk.md#web-37) adds the lab exercise and shared lunar coast improvements to the extracted local game.
+
 - Fly [Vihari 01](documentation/spacewalk.md) outside the Anvesh lab, use jets or guidance to reach the breaker, restore the solar wing and get back inside. Take a clean photo or record a clip from the helmet.
 
 - The [Anvesh workshop model](research/spacewalk.md) can release a lab fairing, translate and retrieve a suited operator and power a repaired array in sunlight.
