@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu'
 import type {Fleet} from './fleet'
-import type {State} from './vehicle'
+import type {State,Route} from './vehicle'
 import type {V3} from '../pilot'
 import {conic} from './conic'
 
@@ -27,25 +27,102 @@ export function flightChart(){
   }
   const current=marker(0xffffff),apo=marker(0x95dfff),peri=marker(0x91ebc0)
   const cutoff=marker(0x79f9db)
+  const lunarMask=new T.Mesh(mask.geometry,mask.material)
+  lunarMask.renderOrder=-2
+  group.add(lunarMask)
+  const target=marker(0xbde7ff)
+  const trace=new T.BufferGeometry()
+  const trip=new T.Line(trace,new T.LineDashedMaterial({color:0x79f9db,dashSize:.56,gapSize:.26}))
+  trip.frustumCulled=false
+  group.add(trip)
+  let active:Route|undefined
+  // Labels live outside the flight panel, which is hidden during planning.
+  // The dialog repeats the numerical forecast for assistive technology.
+  const labels=document.createElement('div')
+  labels.className='courseLabels'
+  labels.setAttribute('aria-hidden','true')
+  labels.hidden=true
+  document.body.append(labels)
+  const tags=['Earth','Moon at pass','Your rocket','Moon now'].map(value=>{
+    const entry=document.createElement('span')
+    entry.textContent=value
+    labels.append(entry)
+    return entry
+  })
+  function caption(camera:T.PerspectiveCamera,visible:boolean,s:State,width:number,height:number){
+    labels.hidden=!visible||!trip.visible
+    if(labels.hidden)return
+    const points=[new T.Vector3(),target.position,current.position,lunarMask.position]
+    const placed:T.Vector3[]=[]
+    for(const [index,tag] of tags.entries()){
+      const point=points[index].clone().project(camera)
+      const x=(1+point.x)*width/2,y=(1-point.y)*height/2
+      const at=new T.Vector3(x,y,0)
+      tag.hidden=point.z<0||point.z>1||x<10||y<10||x>width-10||y>height-32||
+        index===3&&!s.journey||placed.some(other=>at.distanceTo(other)<86)
+      if(tag.hidden)continue
+      placed.push(at)
+      tag.style.left=x+'px'
+      tag.style.top=y+'px'
+    }
+  }
   const contacts:T.Mesh[]=[]
   let fleet:Fleet|undefined
   const display=(value?:Fleet)=>{fleet=value}
   const traffic=()=>contacts.filter(m=>m.visible).length
-  function position(s:State,local:T.Quaternion,camera:T.PerspectiveCamera,azimuth:number,elevation:number,dolly:number,future?:State){
-    const orbit=conic(s)
+  function position(s:State,local:T.Quaternion,camera:T.PerspectiveCamera,azimuth:number,elevation:number,dolly:number,future?:State,route?:Route){
+    const j=s.journey
+    const zoomMoon=j&&(j.captured||j.moonHeight<8e6||!route||s.tick>=route.arrival)
+    const voyage=route&&!zoomMoon
+    const offset=(a:V3,b:V3):V3=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]]
+    const orbitOf=(v:State)=>zoomMoon&&v.journey?
+      conic({...v.journey,r:offset(v.r,v.journey.moon),v:offset(v.v,v.journey.velocity)}):conic(v)
+    const orbit=orbitOf(s)
     const project=(v:V3)=>new T.Vector3(...v).multiplyScalar(1/s.radius).applyQuaternion(local)
-    const radial=project(s.r).normalize(),normal=project(orbit.normal).normalize()
+    const focus=zoomMoon?project(j.moon):new T.Vector3()
+    const radius=zoomMoon?j.radius:s.radius
+    const radial=project(orbit.points[0]).normalize(),normal=project(orbit.normal).normalize()
+    if(zoomMoon){
+      const reach=(future?.journey?.captured?future.journey.apoapsis:j.captured?j.apoapsis:j.moonHeight)
+      dolly*=Math.max(1,(reach+j.radius)/(1.13*j.radius))*j.radius/s.radius
+    }
+    lunarMask.visible=!!j
+    if(j){
+      lunarMask.position.copy(project(j.moon))
+      lunarMask.scale.setScalar(j.radius/s.radius)
+    }
+    trip.visible=target.visible=!!voyage
+    if(route&&voyage){
+      if(route!==active){
+        active=route
+        trace.dispose()
+        trace.setAttribute('position',new T.Float32BufferAttribute(route.points.flat().map(k=>k/s.radius),3))
+        trace.deleteAttribute('lineDistance')
+        trip.computeLineDistances()
+      }
+      trip.quaternion.copy(local)
+      target.position.copy(project(route.moon))
+      target.scale.setScalar(.38)
+      const axis=target.position.clone().normalize()
+      const ahead=project(route.points[Math.floor(route.points.length*.38)])
+      normal.crossVectors(axis,ahead).normalize()
+      radial.crossVectors(normal,axis)
+      focus.copy(target.position).multiplyScalar(.5)
+      dolly*=target.position.length()*.49
+    }
     const along=new T.Vector3().crossVectors(normal,radial).normalize()
     const eye=normal.clone().multiplyScalar(Math.cos(elevation)).addScaledVector(radial,Math.sin(elevation))
     eye.applyAxisAngle(along,azimuth)
-    camera.up.copy(along)
-    camera.position.copy(eye).multiplyScalar(dolly)
-    camera.lookAt(0,0,0)
+    camera.up.copy(voyage?radial:along)
+    camera.position.copy(eye).multiplyScalar(dolly).add(focus)
+    camera.lookAt(focus)
+    camera.far=Math.max(760,2*dolly)
+    camera.near=Math.min(.025,Math.max(.001,dolly*.004))
     current.position.copy(project(s.r))
     current.scale.setScalar(.018*dolly/4)
     function set(m:T.Mesh,p:V3|null){
-      m.visible=p!==null&&Math.hypot(...p)>s.radius
-      if(p)m.position.copy(project(p))
+      m.visible=!voyage&&p!==null&&Math.hypot(...p)>radius
+      if(p)m.position.copy(project(p)).add(focus)
       m.scale.setScalar(.011*dolly/4)
     }
     set(apo,orbit.apo)
@@ -54,30 +131,32 @@ export function flightChart(){
     if(fleet)for(const track of fleet.ships){
       if(track.phase!=='flying'||track.id===fleet.active)continue
       const point=contacts[visible]??(contacts[visible]=marker(0xd8a5ff))
-      set(point,track.r)
+      point.visible=true
+      point.position.copy(project(track.r))
       point.scale.setScalar(.015*dolly/4)
       visible++
     }
     for(const point of contacts.slice(visible))point.visible=false
     let k=0
+    arc.visible=!voyage
     for(const point of orbit.points){
-      const p=project(point)
+      const p=project(point).add(focus)
       buf.setXYZ(k++,p.x,p.y,p.z)
     }
     curve.setDrawRange(0,k)
     buf.needsUpdate=true
-    forecast.visible=cutoff.visible=!!future
-    if(future){
+    forecast.visible=cutoff.visible=!!future&&!voyage
+    if(future&&!voyage){
       let count=0
-      for(const point of conic(future).points){
-        const p=project(point)
+      for(const point of orbitOf(future).points){
+        const p=project(point).add(focus)
         next.setXYZ(count++,p.x,p.y,p.z)
       }
       path.setDrawRange(0,count-count%2)
       next.needsUpdate=true
-      cutoff.position.copy(project(future.r))
+      cutoff.position.copy(zoomMoon&&future.journey?project(offset(future.r,future.journey.moon)).add(focus):project(future.r))
       cutoff.scale.setScalar(.015*dolly/4)
     }
   }
-  return {group,position,display,traffic}
+  return {group,position,display,traffic,caption}
 }

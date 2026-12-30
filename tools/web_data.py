@@ -2,6 +2,7 @@
 from pathlib import Path
 from earth_data import layers,weather,regional_lights,peninsula,world_lights
 from site_data import prepare
+import lunar_maps
 from quiet import defer_heavy_job
 from storage import check_space
 from mist_pack import pack as mist
@@ -50,6 +51,7 @@ weather(public,night,cover)
 regional_lights(public)
 peninsula(public)
 world_lights(public)
+lunar_maps.prepare(public)
 # The non-colour pack replaces both intermediate files in the served build.
 (public/"clouds.bin").unlink()
 (public/night.name).unlink(missing_ok=True)

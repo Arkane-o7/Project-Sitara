@@ -4,7 +4,8 @@ import {sound} from '../sound'
 import {openScene} from './scene'
 import {pairControls} from './docking'
 import {orbitPanel} from './orbit-panel'
-import {Simulator,isBurning,canPlan,type State,type Design} from './vehicle'
+import {lunarHUD,lunarPanel,interval} from './lunar-panel'
+import {Simulator,isBurning,canPlan,canDepart,type Route,type State,type Design} from './vehicle'
 import {editor} from './editor'
 import {Archive,missions,guidance,objective,type Mission} from './programme'
 import {library,manual} from './library'
@@ -25,6 +26,8 @@ async function start(){
   const liveClock=!options.has('manual')
   const speed=()=>Number(select('rate').value)
   let run:Mission|undefined
+  let coasting=false,stopCoast=false
+  let route:Route|undefined
   let state:State
   let playing=false,photo=false,busy=false,paused=false,dirty=false
   let residual=0,lastSave=0,frameAt=performance.now()
@@ -70,6 +73,7 @@ async function start(){
       sync(p,reply.fleet,'select '+id)
       // Changing the controlled craft must not issue a new build command.
       // Its design is applied to the editor only after leaving the flight.
+      if(reply.state.journey||requested.route)await view.prepareMoon()
       run=requested
       state=reply.state
       view.rebuild(run.ship,state)
@@ -108,7 +112,7 @@ async function start(){
     draw()
   },fail})
   function draw(){
-    view.draw(state)
+    view.draw(state,route??run?.route)
     if(playing)audio.send(paused||panel.open||photo?undefined:view.mix(state,speed()))
     dirty=false
   }
@@ -157,7 +161,7 @@ async function start(){
   function help(){
     if(panel.open){panel.close();return}
     open('How to play')
-    manual(playing,playing&&!!state.twins)
+    manual(playing,playing&&!!state.twins,playing&&!!state.journey)
     if(playing){
       const soundPanel=tag('details')
       soundPanel.append(tag('summary','Sound and captions'))
@@ -193,7 +197,8 @@ async function start(){
     bar.value=run.winner?1:objective(s,run.ship,run.goal)
     text('advice',guidance(s,run.ship,run.goal))
     pair.draw(s,run.ship)
-    if(s.twins)return
+    lunarHUD(s,run.route,coasting)
+    if(s.twins||s.journey)return
     text('angles',Math.round(s.pitch)+'° ↑  '+Math.round(s.yaw)%360+'°')
     text('assist',steer?'Guidance on':'Guidance off')
     pressed(button('assist'),steer)
@@ -206,8 +211,12 @@ async function start(){
     button('planOrbit').hidden=!plan
     button('stopBurn').hidden=!burning
     const deploying=!button('deploy').hidden
+    const lunar=(run.goal===6||run.goal===3)&&canDepart(s)
+    button('moonOpen').hidden=!lunar
     stage.hidden=burning||deploying||plan&&last
-    button('automatic').hidden=deploying||plan&&!last
+    button('planOrbit').hidden=!plan||lunar&&(!last||deploying)
+    button('planOrbit').classList.toggle('bright',!lunar)
+    button('automatic').hidden=lunar||deploying||plan&&!last
     for(const item of document.querySelectorAll<HTMLButtonElement>('#steering button,#automatic'))item.disabled=burning
     input('throttle').disabled=burning
     stage.disabled=burning||(solid?s.solidFuel>0:last)||s.phase!=='flying'
@@ -331,8 +340,10 @@ async function start(){
     if(state.inserted&&!previous.inserted&&!isBurning(state)){
       power=0
       rate(1)
-      tell(active.ship.payload===4?'Orbit reached · Deploy the satellites.':'Orbit reached · Press 4 for the map or P to plan a burn.')
+      tell(active.goal===6?'Parking orbit · Choose Fly to Moon.':active.ship.payload===4?'Orbit reached · Deploy the satellites.':'Orbit reached · Press 4 for the map or P to plan a burn.')
     }
+    if(line==='cancel'&&!state.journey)delete active.route
+    if(!previous.journey&&state.journey&&view.mode()==='track')camera('chase')
     const t=state.twins,before=previous.twins
     if(t&&!before){
       held.clear()
@@ -382,21 +393,24 @@ async function start(){
     while(busy)await new Promise(resolve=>setTimeout(resolve,1))
   }
   let forecast:State|undefined
-  async function planOrbit(){
-    if(!playing||photo||panel.open||!canPlan(state))return
+  async function planOrbit(lunar=false){
+    const allowed=()=>lunar?(state.journey?!isBurning(state):canDepart(state)):canPlan(state)
+    if(!playing||photo||panel.open||!allowed()||coasting)return
     cleanPanel()
     const original=view.mode()
-    open('Change orbit')
+    open(lunar?(state.journey?'Lunar braking':'Fly to the Moon'):'Change orbit')
     await settle()
-    if(!panel.open||!run||!canPlan(state)){panel.close();return}
+    if(!panel.open||!run||!allowed()){panel.close();return}
     // Apply any pending helm edit before copying the flight for the map.
     for(const line of commands.splice(0))await execute(line)
-    if(!canPlan(state)){panel.close();tell('Cut power to plan a burn.');return}
+    if(!allowed()){panel.close();tell('Cut power to plan a burn.');return}
     camera('map')
     let committed=false
-    pendingCleanup=orbitPanel(sim,state,{
-      preview(value){
+    const planner=lunar?lunarPanel:orbitPanel
+    pendingCleanup=planner(sim,state,{
+      preview(value?:State,path?:Route){
         forecast=value
+        route=path
         view.forecast(panel,value)
         dirty=true
       },
@@ -405,8 +419,11 @@ async function start(){
         busy=true
         button('closePanel').disabled=true
         try{
+          if(lunar)await view.prepareMoon()
           await execute(command)
           if(!isBurning(state))throw Error('The flight changed. Plan again.')
+          if(route)run.route=route
+          if(command.startsWith('brake '))delete run.route
           if(!watch)await execute('burn')
           else if(forecast.burn.target-state.tick>1200){
             const resume=forecast.burn.ignition-240
@@ -420,7 +437,8 @@ async function start(){
           defaults(state)
           committed=true
           rate(1)
-          if(watch)camera(original==='map'?'chase':original)
+          if(lunar)camera('chase')
+          else if(watch)camera(original==='map'?'chase':original)
           pause(!watch)
           residual=0
           telemetry()
@@ -431,6 +449,7 @@ async function start(){
       },
       close(){
         forecast=undefined
+        route=undefined
         view.forecast()
         if(!committed)camera(original)
         dirty=true
@@ -438,12 +457,65 @@ async function start(){
     })
   }
   button('planOrbit').onclick=()=>void planOrbit().catch(fail)
+  function toMoon(){
+    if(!state.journey&&!canDepart(state)){
+      tell('Coast between 150 and 1,200 km to plan a lunar flight.')
+      return
+    }
+    void planOrbit(true).catch(fail)
+  }
+  button('moonOpen').onclick=button('lunarBrake').onclick=toMoon
+  async function coast(ticks:number){
+    if(!run||!playing||coasting||panel.open||photo||!state.journey||isBurning(state)||ticks<=0)return
+    const target=state.tick+ticks
+    coasting=true
+    stopCoast=false
+    files.stop()
+    pause(true)
+    if(busy)await settle()
+    busy=true
+    $('#notice').hidden=true
+    residual=0
+    const shared=!!run.slot&&!!fleetState()?.ships.some(t=>t.phase==='flying'&&t.id!==run?.slot)
+    const elements=['#nav','#cameras','#timeControls'].map(id=>$(id))
+    try{
+      elements.forEach(e=>e.inert=true)
+      const chunk=shared?24000:Math.max(36000,Math.ceil(ticks/20))
+      telemetry()
+      button('stopCoast').focus({preventScroll:true})
+      while(!stopCoast&&state.phase==='flying'&&state.tick<target){
+        const from=state.tick
+        await execute('sail '+Math.min(chunk,target-from))
+        if(state.tick===from)break
+        telemetry()
+        draw()
+        if(state.tick<target&&state.phase==='flying')await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()))
+      }
+    }finally{
+      elements.forEach(e=>e.inert=false)
+      busy=coasting=false
+      canvas.focus({preventScroll:true})
+      telemetry()
+      save()
+      draw()
+      if(state.phase!=='flying')report()
+      else if(stopCoast)tell('Coast stopped · Space resumes')
+      else if(run.route?.arrival===state.tick)tell('Closest pass · Brake to stay at the Moon.')
+      else if(run.route&&run.route.arrival-state.tick===12000)tell('10 min to pass · V looks at the Moon')
+      frameAt=performance.now()
+    }
+  }
+  button('coastMoon').onclick=()=>void coast((run?.route?.arrival??0)-state.tick).catch(fail)
+  button('approachMoon').onclick=()=>void coast((run?.route?.arrival??0)-state.tick-12000).catch(fail)
+  button('halfMoon').onclick=()=>void coast(interval(state,run?.route)).catch(fail)
+  button('moonLap').onclick=()=>void coast(Math.round((state.journey?.period??0)*20)).catch(fail)
+  button('stopCoast').onclick=()=>{stopCoast=true}
   function stopBurn(){
     if(!isBurning(state))return
     commands.push('cancel')
     rate(1)
   }
-  button('stopBurn').onclick=stopBurn
+  button('stopBurn').onclick=button('stopBrake').onclick=stopBurn
   async function returnToShip(retry=false){
     if(!run)return
     await settle()
@@ -476,6 +548,9 @@ async function start(){
       tag('p',run.winner?'Goal met. '+missions[run.goal].title:missions[run.goal].brief),
       tag('p','Peak '+distance(state.maxHeight)+' · '+state.maxLoad.toFixed(1)+' g · '+(state.maxQ/1000).toFixed(1)+' kPa'),
       tag('p',guidance(state,run.ship,run.goal)))
+    const j=state.journey
+    if(j)contents.append(tag('p','Moon · '+(j.impact?'Surface impact':j.captured?
+      distance(j.periapsis)+' × '+distance(j.apoapsis):'Closest so far '+distance(j.minimum))+' · '+Math.floor(state.reserve)+' m/s left'))
     const t=state.twins
     if(t)contents.append(tag('p','Saathi · '+t.docks+' captures · '+(t.contactSpeed*1000).toFixed(1)+
       ' mm/s last contact · '+t.received.toFixed(2)+' Wh delivered · '+t.a.fuel.toFixed(3)+' kg chaser fuel'))
@@ -503,6 +578,7 @@ async function start(){
       }
       if(latest.tick!==r.tick||latest.phase!==r.phase||Math.abs(latest.maxHeight-r.maxHeight)>.001)
         throw Error('This recording belongs to another simulation revision.')
+      if(latest.journey||r.route)await view.prepareMoon()
       state=latest
       run=r
       panel.close()
@@ -579,12 +655,16 @@ async function start(){
       e.preventDefault();button('undo').click();return
     }
     if(e.metaKey||e.ctrlKey||e.altKey)return
+    if(coasting){
+      if(k===' '||k==='escape'){e.preventDefault();stopCoast=true}
+      return
+    }
     if(panel.open&&panel.classList.contains('charting'))return
     if(e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement){
       if(k==='escape'&&photo){composeView(false);return}
       if(k==='escape'){canvas.focus();return}
       if(k==='enter'&&e.target===input('name')){e.target.blur();return}
-      if(e.target===input('name')||!['f2','f3','?',' ','p','x'].includes(k))return
+      if(e.target===input('name')||!['f2','f3','?',' ','p','x','n'].includes(k))return
     }
     if(k==='?'){e.preventDefault();help();return}
     if(k==='l'&&!panel.open&&!photo&&!e.repeat){e.preventDefault();void fleetMenu().catch(fail);return}
@@ -604,6 +684,12 @@ async function start(){
     if(k==='f2'||photo&&k==='escape'){e.preventDefault();if(!e.repeat)composeView(!photo);return}
     if(photo)return
     if((k===' '||k==='enter')&&e.target instanceof HTMLButtonElement&&e.target.matches(':focus-visible'))return
+    if(k==='n'&&!state.twins&&!e.repeat){e.preventDefault();toMoon();return}
+    if(state.journey&&['w','a','s','d','q','e','[',']','enter','g','p'].includes(k)){
+      e.preventDefault()
+      if(k==='p'&&!e.repeat)toMoon()
+      return
+    }
     if(pair.key(state,k,e.repeat)){e.preventDefault();return}
     if(isBurning(state)&&['w','a','s','d','q','e','[',']','enter','g'].includes(k)){
       e.preventDefault()
@@ -642,7 +728,7 @@ async function start(){
   window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(held.has(k))hold(k,false)})
   window.addEventListener('blur',()=>{for(const key of held)hold(key,false)})
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden&&playing){pause(true);files.stop()}
+    if(document.hidden&&playing){stopCoast=true;pause(true);files.stop()}
     frameAt=performance.now()
   })
   window.addEventListener('pagehide',()=>{if(run)save();files.stop();audio.close()})
@@ -716,7 +802,7 @@ async function start(){
     frameAt=performance.now()
   }
   window.render_game_to_text=()=>JSON.stringify({mode:view.mode(),state,playing,paused,photo,recording:files.active(),
-    scene:view.stats(),forecast,fleet:fleetState(),design:run?.ship??shop.design(),goal:archive.data.goal,won:run?.winner,
+    scene:view.stats(),forecast,route:route??run?.route,coasting,fleet:fleetState(),design:run?.ship??shop.design(),goal:archive.data.goal,won:run?.winner,
     report:panel.open?contents.textContent:undefined,sound:audio.report(),coordinates:'Inertial SI. Body +Z toward nose.'})
   $('#interface').hidden=false
   $('#loading').hidden=true

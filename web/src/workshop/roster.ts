@@ -34,7 +34,9 @@ export function roster(p:Programme,current:Mission|undefined,enable:(value:boole
     }
     item.append(header)
     if(t.phase==='flying'){
-      const orbit=t.period&&t.periapsis>0?distance(t.periapsis)+' × '+distance(t.apoapsis):distance(t.height)+' altitude'
+      const j=t.journey
+      const orbit=j?(j.captured?'Moon · '+distance(j.periapsis)+' × '+distance(j.apoapsis):
+        distance(j.moonHeight)+' above Moon'):t.period&&t.periapsis>0?distance(t.periapsis)+' × '+distance(t.apoapsis):distance(t.height)+' altitude'
       item.append(tag('p',orbit+' · '+Math.floor(t.reserve)+' m/s left'))
       if(pilot&&!here){
         const approach=relative(pilot,t)

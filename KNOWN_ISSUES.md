@@ -1,5 +1,5 @@
 # Known issues and untested targets
-- [Lunar flight](research/lunar-flight.md) runs in both pilots. Its planner only searches a limited set of parking orbits and dates. The fictional upper stage can restart after days in vacuum. Contact uses mean radius. Long fleet advances with other active vehicles need a responsiveness check. Browser controls, surface rendering and native visual integration remain open.
+- [Chandra 01](documentation/chandra.md) is a fictional uncrewed transfer and braking exercise. Both browser tiers flew and restored it. Only the nominal encounter has the fine terrain strip. Contact uses mean radius. The dated window, stage restarts and exposure are [limited](research/lunar-flight.md). Mixed-fleet multi-day performance, landings, Earth return from the Moon and native visual integration remain open.
 
 - [Saathi](documentation/saathi.md) is an original docking exercise for a pair released by one launch. The carrier owns both craft. There is no arbitrary fleet docking, panel collision model, measured interior or native visual integration. The 4185 preview and extracted Web 35 at 4385 passed both desktop renderers and two small layouts. A real low-end PC remains untested.
 

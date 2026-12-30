@@ -12,8 +12,9 @@ import {saathi} from './saathi'
 import {draftingRoom} from './studio'
 import {engineLight} from './exhaust'
 import {flightChart} from './chart'
+import {lunarSurface} from './lunar-surface'
 import {microphone} from './mix'
-import type {Design,State} from './vehicle'
+import type {Design,Route,State} from './vehicle'
 import type {Quat,V3} from '../pilot'
 
 const up=new T.Vector3(0,1,0)
@@ -55,6 +56,14 @@ export async function openScene(canvas:HTMLCanvasElement){
     lamp.shadow.camera.updateProjectionMatrix()
   }
   const chart=flightChart()
+  let moon:Awaited<ReturnType<typeof lunarSurface>>|undefined
+  let loading:ReturnType<typeof lunarSurface>|undefined
+  let onTransfer=false
+  async function prepareMoon(){
+    if(moon)return
+    try{moon=await (loading??=lunarSurface(low))}
+    finally{loading=undefined}
+  }
   let preview:State|undefined
   let sidebar:HTMLElement|undefined
   function forecast(panel?:HTMLElement,s?:State){
@@ -146,7 +155,7 @@ export async function openScene(canvas:HTMLCanvasElement){
   }
 
   const screen=new T.Vector2()
-  function focus(s:State){
+  function focus(s:State,route?:Route){
     const width=canvas.clientWidth,height=canvas.clientHeight,aspect=width/height
     const length=Math.max(8,s.length-s.base,s.solids?25.75:0)
     const studio=mode==='design'
@@ -157,7 +166,11 @@ export async function openScene(canvas:HTMLCanvasElement){
     const distance=length*zoom/(2*Math.tan(fov*Math.PI/360)*vertical*mult)
     const ship=model.collection
     const target=up.clone().multiplyScalar(s.base+length*.5-s.centre).applyQuaternion(ship.quaternion)
-    const verticalAxis=studio?up:vector(s.r).normalize()
+    const j=s.journey
+    onTransfer=!!j
+    const lunar=j&&j.moonDistance<Math.hypot(...s.r)*.65
+    const outward=j?project(j.moon).normalize().negate():up
+    const verticalAxis=studio?up:lunar?outward:vector(s.r).normalize()
     camera.up.copy(verticalAxis)
     camera.clearViewOffset()
     camera.aspect=aspect
@@ -196,6 +209,19 @@ export async function openScene(canvas:HTMLCanvasElement){
       camera.near=.009
       camera.far=46000
       camera.lookAt(onto)
+    }else if(j&&mode==='track'){
+      // A gimballed lunar survey view at the craft, with the sunlit
+      // limb toward the top of the frame. At distance, use a long lens.
+      const scale=Math.asin(Math.min(1,j.radius/j.moonDistance))
+      const phase=vector(s.sun).projectOnPlane(outward).normalize()
+      const tilt=scale*T.MathUtils.smoothstep(scale,.26,1.06)*.83+elevation-.025
+      phase.applyAxisAngle(outward,azimuth-1.15)
+      camera.up.copy(phase)
+      camera.position.set(0,0,0)
+      camera.fov=Math.min(98,fov/32*zoom*Math.min(55,scale*145/Math.min(1,aspect*.82)))
+      camera.near=.25
+      camera.far=46000
+      camera.lookAt(outward.clone().multiplyScalar(-Math.cos(tilt)).addScaledVector(phase,Math.sin(tilt)))
     }else if(mode==='track'){
       const reach=218*zoom
       camera.position.set(Math.sin(azimuth)*reach,Math.max(2,reach*elevation),Math.cos(azimuth)*reach).add(ground)
@@ -218,11 +244,18 @@ export async function openScene(canvas:HTMLCanvasElement){
       // horizontal. Track most of that angle in Follow, keeping a little
       // sky behind the stack. Fade the correction out during steep manual
       // tilts so the full range of the player's orbit control is retained.
-      const dip=Math.acos(s.radius/Math.max(s.radius,s.radius+s.height))
-      const rise=mode==='chase'?.84*dip*T.MathUtils.smoothstep(s.height,3200,76000):0
-      const pitch=elevation+Math.min(.72,rise)*(1-T.MathUtils.smoothstep(Math.abs(elevation),.16,1.32))
-      const orbit=new T.Vector3().setFromSphericalCoords(distance,Math.PI/2-pitch,azimuth)
-      orbit.applyQuaternion(new T.Quaternion().setFromUnitVectors(up,verticalAxis))
+      const dip=lunar?Math.acos(Math.min(1,j.radius/j.moonDistance)):Math.acos(s.radius/Math.max(s.radius,s.radius+s.height))
+      const rise=mode==='chase'?(j?.98:.84)*dip*T.MathUtils.smoothstep(s.height,3200,76000):0
+      const pitch=elevation+Math.min(j?1.34:.72,rise)*(1-T.MathUtils.smoothstep(Math.abs(elevation),.16,1.32))
+      const orbit=new T.Vector3()
+      if(j&&!studio){
+        const across=vector(s.sun).projectOnPlane(verticalAxis).normalize()
+        across.applyAxisAngle(verticalAxis,azimuth-.15)
+        orbit.copy(verticalAxis).multiplyScalar(Math.sin(pitch)).addScaledVector(across,-Math.cos(pitch)).multiplyScalar(distance)
+      }else{
+        orbit.setFromSphericalCoords(distance,Math.PI/2-pitch,azimuth)
+        orbit.applyQuaternion(new T.Quaternion().setFromUnitVectors(up,verticalAxis))
+      }
       camera.position.copy(orbit).add(target)
       if(!studio&&s.height<distance*2)camera.position.y=Math.max(ground.y+1.5,camera.position.y)
       camera.near=Math.max(.08,distance*.001)
@@ -235,7 +268,7 @@ export async function openScene(canvas:HTMLCanvasElement){
     }
     outer.clearViewOffset()
     if(!studio&&mode!=='map'){
-      const offset=narrow?0:Math.min(52,height*.065)
+      const offset=narrow||j&&mode==='track'?0:Math.min(52,height*.065)
       const dx=s.twins&&!narrow?-Math.min(124,width*.10):0
       camera.setViewOffset(width,height,dx,offset,width,height)
       outer.setViewOffset(width,height,dx,offset,width,height)
@@ -269,8 +302,22 @@ export async function openScene(canvas:HTMLCanvasElement){
           outer.setViewOffset(width,height,-Math.min(94,width*.10),height*.067,width,height)
         }
       }
-      const span=preview?.period?Math.min(105,Math.max(1,(1+preview.apoapsis/s.radius)/1.13)):1
-      chart.position(s,basis,outer,azimuth,elevation,Math.max(1.24,zoom*3.7*height*span/Math.max(60,room)),preview)
+      if(route&&!j?.captured&&(!j||j.moonHeight>8e6)&&s.tick<route.arrival){
+        // Wide transfers use the horizontal room. Leave the HUD and the
+        // circular map framing unchanged when approaching perilune.
+        const available=sidebar?sidebar.getBoundingClientRect():null
+        const dx=available&&available.width<=width*.64?width-available.left:0
+        const dy=available&&available.width>width*.64?height-available.top:0
+        const left=sidebar||narrow?0:width<=730?width*.29+12:width<=1050?238:278
+        room=Math.max(room,Math.min(width-dx-left,(height-dy)*2.1)*.99)
+        if(!sidebar&&left){
+          const short=height<=500
+          if(short)room*=.82
+          outer.setViewOffset(width,height,-left*.5,short?-height*.038:0,width,height)
+        }
+      }
+      const span=j&&(j.captured||j.moonHeight<8e6)?1.08:!route&&!s.journey&&preview?.period?Math.min(105,Math.max(1,(1+preview.apoapsis/s.radius)/1.13)):1
+      chart.position(s,basis,outer,azimuth,elevation,Math.max(1.24,zoom*3.7*height*span/Math.max(60,room)),preview,route)
     }else{
       outer.position.copy(vector(s.r)).add(camera.position).divideScalar(s.radius)
       outer.near=.00000035
@@ -279,12 +326,13 @@ export async function openScene(canvas:HTMLCanvasElement){
     }
     outer.updateProjectionMatrix()
     outer.updateMatrixWorld()
+    chart.caption(outer,mode==='map',s,width,height)
   }
-  function draw(s:State){
+  function draw(s:State,route?:Route){
     resize()
     renderer.clear()
     updateRocket(s)
-    focus(s)
+    focus(s,route)
     lamp.target.position.set(0,0,0)
     if(pair&&s.twins)lamp.target.position.copy(pair.b.position).lerp(pair.a.position,.5)
     if(!low){
@@ -312,7 +360,12 @@ export async function openScene(canvas:HTMLCanvasElement){
     const cosine=radial.dot(sunlight)
     const daylight=T.MathUtils.smoothstep(cosine,-.14,.23)
     const horizon=-Math.sqrt(Math.max(0,1-(s.radius/Math.max(s.radius,s.height+s.radius))**2))
-    const lit=T.MathUtils.smoothstep(cosine-horizon,-.014,.013)
+    let lit=T.MathUtils.smoothstep(cosine-horizon,-.014,.013)
+    if(s.journey){
+      const moonRay=project(s.journey.moon)
+      const clearance=moonRay.angleTo(sunlight)-Math.asin(Math.min(1,s.journey.radius/s.journey.moonDistance))
+      lit*=T.MathUtils.smoothstep(clearance,-.0047,.0047)
+    }
     const thin=1-T.MathUtils.smoothstep(s.height,22000,90000)
     const [e,n,z]=s.cloudDeck
     const circ=2*Math.PI*(s.radius+z)
@@ -325,6 +378,11 @@ export async function openScene(canvas:HTMLCanvasElement){
     sky.move(outer,height,{s:{...s,storm:null}})
     renderer.render(far,outer)
     renderer.clear(false,true,false)
+    if(s.journey&&moon){
+      moon.render(renderer,outer,s,basis,mode==='map')
+      if(mode==='track')return
+      renderer.clear(false,true,false)
+    }
     if(mode==='map'){
       renderer.render(chart.group,outer)
       return
@@ -357,7 +415,7 @@ export async function openScene(canvas:HTMLCanvasElement){
   }
   function turn(dx:number,dy:number){
     azimuth-=dx*.009
-    const groundCamera=mode==='track'&&!pair?.root.visible
+    const groundCamera=mode==='track'&&!pair?.root.visible&&!onTransfer
     const limit=pair?.root.visible?1.15:1.43
     elevation=T.MathUtils.clamp(elevation+dy*.007,groundCamera?0:-limit,groundCamera?.75:limit)
   }
@@ -365,10 +423,10 @@ export async function openScene(canvas:HTMLCanvasElement){
     if(mode==='mounted')fov=T.MathUtils.clamp(fov*Math.exp(delta),22,100)
     else zoom=T.MathUtils.clamp(zoom*Math.exp(delta),mode==='map'?.35:.14,mode==='map'?60:4)
   }
-  return {draw,forecast,fleet:chart.display,rebuild,pick,switchTo,turn,dolly,backend,mode:()=>mode,reset:()=>switchTo(mode),
-    mix:(s:State,rate:number)=>mode==='map'||mode==='design'?undefined:listen(s,camera,ground,rate),
+  return {draw,prepareMoon,forecast,fleet:chart.display,rebuild,pick,switchTo,turn,dolly,backend,mode:()=>mode,reset:()=>switchTo(mode),
+    mix:(s:State,rate:number)=>mode==='map'||mode==='design'||s.journey?undefined:listen(s,camera,ground,rate),
     optics:()=>fov,setLens:(degrees:number)=>{fov=degrees},
-    stats:()=>({backend,mode,low,saathi:pair?.root.visible?[pair.a,pair.b].map(node=>({
+    stats:()=>({backend,mode,low,moon:onTransfer?moon?.stats():undefined,saathi:pair?.root.visible?[pair.a,pair.b].map(node=>({
         position:node.position.toArray(),rotation:node.quaternion.toArray(),
         screen:node.position.clone().project(camera).toArray()})):undefined,traffic:mode==='map'?chart.traffic():0,calls:renderer.info.render.drawCalls,azimuth,elevation,zoom,fov,
       units:[...model.units.values()].filter(o=>o.visible).map(o=>o.userData.unit),wake:wake.report()})}

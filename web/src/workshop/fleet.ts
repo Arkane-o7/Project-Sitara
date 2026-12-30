@@ -1,15 +1,15 @@
 import type {Mission,Programme} from './programme'
-import type {State,Simulator,Design,Pair} from './vehicle'
+import type {State,Simulator,Design,Pair,Journey} from './vehicle'
 import {assemble} from './vehicle'
 import type {V3} from '../pilot'
 
 export type Track=Pick<State,'phase'|'tick'|'r'|'v'|'period'|'mass'|'active'|'solids'|'maxHeight'|
-  'height'|'reserve'|'apoapsis'|'periapsis'|'inclination'>&{id:number,departure:number,twins?:Pair}
+  'height'|'reserve'|'apoapsis'|'periapsis'|'inclination'>&{id:number,departure:number,twins?:Pair,journey?:Journey}
 export type Fleet={active:number,clock:number,ships:Track[]}
 export type Operations={enabled:boolean,history:string[],last?:Fleet}
 export const empty=():Operations=>({enabled:false,history:[]})
 export const accepts=(line:string)=>typeof line==='string'&&line.length<=512&&
-  /^(go|stage|deploy|dock|undock|hold|jet -?[01] -?[01] -?[01] \d+|link -?[01]|plan \d+ -?\d+ -?\d+ -?\d+|burn|cancel|helm -?\d+ \d+ \d+ [01] [01]|roll -?[01]|step \d+)$/.test(line)
+  /^(go|stage|inject \d+ \d+ -?\d+|brake \d+|sail \d+|deploy|dock|undock|hold|jet -?[01] -?[01] -?[01] \d+|link -?[01]|plan \d+ -?\d+ -?\d+ -?\d+|burn|cancel|helm -?\d+ \d+ \d+ [01] [01]|roll -?[01]|step \d+)$/.test(line)
 
 export function validFleet(p:Programme){
   const f=p.fleet
@@ -69,8 +69,13 @@ export function relative(active:Track,target:Track){
   return {range,closing,speed:Math.hypot(...v)}
 }
 
-export function objective(s:Pick<State,'period'|'maxHeight'|'periapsis'>&{twins?:Pair|null},d:Design,goal:number){
+export function objective(s:Pick<State,'period'|'maxHeight'|'periapsis'>&{twins?:Pair|null,journey?:Journey|null},d:Design,goal:number){
   const orbit=s.period>0
+  if(goal===6){
+    if(s.journey?.captured)return 1
+    if(s.journey)return s.journey.moonHeight<=8e6?.8:.55
+    return orbit?Math.max(0,Math.min(.3,s.periapsis/150000*.3)):0
+  }
   if(goal===5){
     if(d.payload!==4)return 0
     if(!s.twins)return orbit?Math.max(0,Math.min(.45,s.periapsis/150000*.45)):0

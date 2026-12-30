@@ -4003,5 +4003,68 @@
     "supports": "Retrograde powered capture near perilune",
     "limit": "The workshop has its own launch, engine class, timing and target orbit.",
     "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X10",
+    "publisher": "NASA Scientific Visualization Studio",
+    "title": "CGI Moon Kit",
+    "url": "https://science.nasa.gov/svs/cgi-moon-kit/",
+    "supports": "LROC WAC colour and LOLA heights, positive east, half-metre conversion and target radius",
+    "limit": "Ernie Wright. Corrected 2025 colours, gridded not instantaneous. Keep source maps outside Git.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X11",
+    "publisher": "NASA",
+    "title": "Images and media usage guidelines",
+    "url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "supports": "Personal educational graphical simulation with acknowledgements",
+    "limit": "No endorsement, insignia use or approval for a commercial release is claimed.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X12",
+    "publisher": "USGS Astrogeology",
+    "title": "ISIS photometric models",
+    "url": "https://isis.astrogeology.usgs.gov/8.1.0/Application/presentation/Tabbed/photomet/photomet.html",
+    "supports": "Lunar Lambert incidence and emission model",
+    "limit": "Disk weight, phase and exposure in the simulation are estimates.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X13",
+    "publisher": "NASA Scientific Visualization Studio",
+    "title": "Moon Phase and Libration, 2026",
+    "url": "https://science.nasa.gov/svs/moon-phase-and-libration-2026/",
+    "supports": "Dated near-side registration, terminator position and exposure reference",
+    "limit": "SVS 5587 frame 8750. Separately rendered comparison with common LRO heritage. Display only.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X14",
+    "publisher": "ISRO",
+    "title": "Chandrayaan-3 lunar orbit insertion and lander videos",
+    "url": "https://www.isro.gov.in/Ch3_Video_Lunar_Orbit_Insertion.html",
+    "supports": "Onboard field of view, crater shadow and colour comparison during capture on 5 August 2023",
+    "limit": "Reference only. Different mission, instrument, lens, date and terrain.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X15",
+    "publisher": "ISRO",
+    "title": "Chandrayaan-3 Lander Position Detection Camera",
+    "url": "https://www.isro.gov.in/Ch3_VideoBy_Lander_Position_Detection_Camera.html",
+    "supports": "15 August 2023 low Sun relief and crater rim contrast",
+    "limit": "Reference only. No corresponding pose or exposure asserted.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X16",
+    "publisher": "ISRO",
+    "title": "Chandrayaan-3 Lander Imager Camera 1",
+    "url": "https://www.isro.gov.in/Ch3_Moon_VideoBy_Lander_Imager_Camera1.html",
+    "supports": "17 August 2023 limb curvature and oblique contrast",
+    "limit": "Reference only. No corresponding pose or exposure asserted.",
+    "reviewed": "2026-12-30"
   }
 ]

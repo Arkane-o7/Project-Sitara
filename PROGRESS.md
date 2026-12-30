@@ -2,6 +2,14 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · Chandra 01 in the browser
+
+- After 7750ca2, [Chandra 01](documentation/chandra.md) flies the evening rocket on 4185. From main with prepared inputs use `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force` then hangar.html, My rockets, Chandra 01, Launch, 100×, Fly to Moon, Depart and Approach. Press V and F2 over sunlit terrain. Closest pass, Brake and Brake now attempt capture. Two quarter-orbit jumps reach daylight again.
+- Crew artifacts/verify, lune19-lunar-flight.log recorded the missing mission. The same browser tests in lune36-lunar-flight with ONLY=gl,gpu,short,small reached tick 7217590 after the saved approach, burn forecasts, orbit and restores. lune37-lunar-controls cancelled, interrupted, struck the Moon at tick 7030327 and retried at zero on all four paths. lune37-{programme,workshop-orbit,rendezvous,workshop} passed both desktop renderers. Fixed the short landscape advice overflow and adjusted the transfer view.
+- [Terrain, registration and visual evidence](research/lunar-flight.md#surface-and-lighting) include X10–X16. lune28/36-lunar-disc and lune29/36-compare measure the day/night boundary before and after the lighting correction. lune34 versus lune36 show the highland strip. lune38-grid checked the antimeridian. lune41-{types,kit,lunar,input,csv} passed including 71 native/worker commands and 52 web inputs. Forecast before the terrain source was 113.435 GB. Counted 113.166 GB including Unreal and movies with 60.58 GB free before lune37.
+- The initial 2.6 s clips in lune39 were too short for tests/workshop_movie.py. Extended the live recording in test/lunar-live.mjs. lune40-lunar-live.log captured a 202.183 km pass on Low and 201.834 km on High with differing live inputs. Both matched their own forecasts within one metre, reached capture, and returned to sunlight. lune40-movie.log, probes and full decodes verified 139 frames per 1280 × 720 WebM, 7 / 12 ms final PTS difference, zero audio and 19 sampled frames per clip. PNGs and WebMs are local. No low-end hardware or full release claim.
+- Next validate the extracted package, stress mixed-fleet long coasts and continue player-controlled exploration. The lunar presentation is browser-only.
+
 ## 2026-12-30 UTC · M5 · Lunar transfer and capture in the shared core
 
 - Crew checkout, feature/flight-controls. [Lunar flight notes](research/lunar-flight.md) give the source requests, equations, estimated hardware and checks. The finite departure burn from a player-built evening rocket reaches 201.244 km for a 200 km aim. A −0.5 m/s correction causes contact. Braking at the pass achieves 196 × 552 km, leaving 605 m/s. The same flight survives another revolution.

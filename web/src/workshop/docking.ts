@@ -41,12 +41,12 @@ export function pairControls(send:(line:string)=>void){
     const t=s.twins
     const deploy=canDeploy(s,d)
     button('deploy').hidden=!deploy
-    $('#controls').hidden=!!t
-    $('#telemetry').hidden=!!t
-    $('#orbitData').hidden=!!t
+    $('#controls').hidden=!!t||!!s.journey
+    $('#telemetry').hidden=!!t||!!s.journey
+    $('#orbitData').hidden=!!t||!!s.journey
     $('#dockData').hidden=!t
     $('#rendezvous').hidden=!t
-    const track=select('camera').options[1],label=t?'Target':'Ground'
+    const track=select('camera').options[1],label=t?'Target':s.journey?'Moon':'Ground'
     if(track.text!==label)track.text=label
     if(!t)return
     const docked=t.mode==='docked',latched=t.mode==='latched',failed=t.mode==='damaged'

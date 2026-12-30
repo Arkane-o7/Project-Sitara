@@ -1,4 +1,4 @@
-import {starter,valid,canDeploy,canPlan,type Design,type State} from './vehicle'
+import {starter,valid,canDeploy,canPlan,type Route,type Design,type State} from './vehicle'
 
 import {accepts,empty,launchLog,record,sync,updateFlight,validFleet,type Operations,type Fleet} from './fleet'
 
@@ -8,13 +8,15 @@ export const missions=[
   {title:'Deliver a lab',brief:'Carry the science lab into orbit above 150 km.'},
   {title:'Free flight',brief:'Try your own design. No target or time limit.'},
   {title:'Raise the orbit',brief:'Reach orbit, then use two burns to lift your low point above 400 km.'},
-  {title:'Dock satellites',brief:'Take the twins into orbit. Deploy above a 150 km low point, then dock.'}
+  {title:'Dock satellites',brief:'Take the twins into orbit. Deploy above a 150 km low point, then dock.'},
+  {title:'Orbit the Moon',brief:'Launch in the evening. From Earth orbit, aim for the Moon and brake on arrival.'}
 ]
 
 export {objective} from './fleet'
 export function guidance(s:State,d:Design,goal:number){
   if(s.phase==='breakup')return s.load>12?'The load exceeded 12 g. Reduce throttle or use fewer engines.':
     'Air loads broke the stack. Turn more gently and ease off in dense air.'
+  if(s.journey?.impact)return 'Lunar impact. Try a higher pass or clear the speed correction.'
   if(s.phase==='impact')return 'Surface impact. Raise your nose earlier or add an upper stage.'
   if(s.twins){
     const t=s.twins
@@ -28,11 +30,27 @@ export function guidance(s:State,d:Design,goal:number){
     if(t.mode==='manual')return 'Tap the opposite jet to brake. H holds.'
     return 'Dock guides you in. W moves closer.'
   }
-  if(canDeploy(s,d))return 'Deploy the twins to take control of chaser A.'
+  if(goal!==6&&canDeploy(s,d))return 'Deploy the twins to take control of chaser A.'
   if(goal===5&&d.payload!==4)return 'Fit Twin satellites in the hangar to dock.'
   if(s.burn.status==='turning')return s.burn.target>s.tick?'Turning to burn. Ignition in '+Math.ceil((s.burn.target-s.tick)*.05)+' s.':'Turning into position. Ignition waits for alignment.'
   if(s.burn.status==='firing')return 'Burning · '+s.burn.delivered.toFixed(1)+' of '+Math.hypot(...s.burn.request).toFixed(1)+' m/s'
   if(s.burn.status==='stopped')return 'Burn stopped. Check altitude and propellant.'
+  const j=s.journey
+  if(j){
+    if(j.captured){
+      const intoSun=s.r.reduce((v,n,i)=>v+(n-j.moon[i])*s.sun[i],0)
+      const shade=intoSun<0&&j.moonDistance**2-intoSun**2<j.radius**2
+      return shade?'In shadow. Coast ¼ orbit toward daylight.':'In lunar orbit. V looks down. Try a photo with F2.'
+    }
+    if(j.moonHeight<=8e6)return 'Brake to enter orbit. Keep coasting for a flyby.'
+    if(j.outward>0)return 'Leaving the Moon. Open Flight log to try another approach.'
+    return 'Coast to the pass, then brake to stay in orbit.'
+  }
+  if(goal===6&&s.inserted){
+    if(s.reserve<3000)return 'Too little fuel. Try Chandra 01 under My rockets.'
+    if(s.periapsis<150000||s.apoapsis>1200000)return 'Change orbit to stay between 150 and 1,200 km.'
+    return 'Choose Fly to Moon to aim your departure.'
+  }
   if(canPlan(s)){
     if(goal===4&&s.periapsis<400000)return s.apoapsis>430000?'Choose Change orbit, then Round to lift your low point.':'Choose Change orbit, then Raise to lift your high point.'
     return 'Coasting · '+Math.floor(s.reserve)+' m/s left. Press P to change orbit.'
@@ -49,7 +67,7 @@ export function guidance(s:State,d:Design,goal:number){
   return 'Tip toward the horizon to build orbital speed.'
 }
 
-export type Mission={id:string,slot?:number,ship:Design,goal:number,started:number,log:string[],tick:number,
+export type Mission={id:string,slot?:number,route?:Route,ship:Design,goal:number,started:number,log:string[],tick:number,
   phase:State['phase'],maxHeight:number,periapsis:number,apoapsis:number,met:number,winner:boolean}
 export type Programme={fleet:Operations,current:Design,goal:number,craft:Design[],runs:Mission[]}
 const storageKey='sitara.hangar.1'

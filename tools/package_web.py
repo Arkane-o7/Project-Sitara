@@ -47,6 +47,14 @@ Pick First flight for a lesson or Build rocket for the workshop. ? opens help.
 Try Start Sitara Low for a slower computer, or add --low to the command.
 Use Ctrl+C in the terminal when you finish.
 
+Fly to the Moon
+
+Choose Build rocket, My rockets, Chandra 01 and Launch. Select 100x
+until your rocket reaches Earth orbit. Choose Fly to Moon, then Depart.
+Approach takes you to ten minutes before the pass. Press V for a look.
+Use Closest pass, Brake and Brake now to enter orbit. Advance by a
+quarter orbit twice to fly into daylight. F2 opens the photo controls.
+
 Fly a launch
 
 Fly HLVM3 with F from T−5. C starts the optional Career.
@@ -131,6 +139,29 @@ tap W/S to close or back off, A/D for sideways and Q/E for up and down.
 H holds. A precision tap adds about 9 mm/s. A fast collision damages the
 port. After capture, send power either way. Undock to fly again.
 Saathi is a fictional exercise inspired by ISRO's SpaDeX.
+
+Orbit the Moon
+
+Use Chandra 01 or choose Orbit the Moon on a suitable rocket. An evening
+launch meets the lunar crossing during this exercise. In Fleet the shared
+clock still governs later launches. Switch to solo for a fresh launch window.
+
+After Earth orbit, N or Fly to Moon opens the planner. Aim for a 200 km
+pass at first. Try a small forward speed correction and watch the pass
+height change. Restore zero to try the original flight. Watch burn follows
+the actual engine. X cancels it. Depart advances to the same cutoff.
+
+Space pauses. Use Halfway, Approach and Closest pass to advance the flight.
+V cycles the cameras. Try a clean photo on Approach. Choose Brake at the
+pass and compare the suggested burn with a weaker one. Flyby means you
+will leave the Moon. Too much braking can send you into the ground.
+This uncrewed experiment uses a fictional restartable upper stage.
+Flight contact uses the mean radius. The surface shows mapped elevation.
+
+Lunar data and imagery are credited to NASA JPL SSD Horizons, NASA
+Scientific Visualization Studio / Ernie Wright, NASA GSFC / Arizona
+State University LROC and NASA GSFC LOLA. Only local educational use.
+No endorsement by NASA or ISRO.
 
 Astronaut career
 

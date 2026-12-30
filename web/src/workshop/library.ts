@@ -22,10 +22,10 @@ export function library(archive:Archive,d:Design,open:(d:Design)=>void,resume:(r
     }
   }
   contents.append(tag('h3','Starting points'))
-  const descriptions=['Survey · orbit','One stage · suborbital','Capsule · orbit','Heavy lift · lab','Twin satellites · dock']
+  const descriptions=['Survey · orbit','One stage · suborbital','Capsule · orbit','Heavy lift · lab','Twin satellites · dock','Evening · Moon']
   for(const [index,design] of designs.entries()){
     const use=action(design.name,()=>{
-      p.goal=[1,0,1,2,5][index]
+      p.goal=[1,0,1,2,5,6][index]
       open(design)
     })
     use.append(tag('small',descriptions[index]))
@@ -43,8 +43,13 @@ export function library(archive:Archive,d:Design,open:(d:Design)=>void,resume:(r
   }
 }
 
-export function manual(flying:boolean,twins=false){
-  const tips=twins?[
+export function manual(flying:boolean,twins=false,lunar=false){
+  const tips=lunar?[
+    ['Coast to the Moon','Halfway and Closest pass advance the actual flight. Both pause. A second craft in the fleet also advances. The predicted pass comes from your last departure burn.'],
+    ['Slow down','At the pass choose Brake. A short burn can leave you on a flyby. Too much braking can bring the low point below the ground. Check the map and choose a speed before firing. X stops a burn in progress.'],
+    ['Look outside','V switches between Follow, Moon, Onboard and Orbit map. Drag to aim. F2 takes photos and F3 records. Space resumes. In orbit, One orbit advances by the current period.'],
+    ['Fictional mission','The upper stage can restart after several days. Surface contact uses the mean lunar radius. Terrain, fuel boiloff and thermal effects do not alter the result.']
+  ]:twins?[
     ['Fly chaser A','V twice puts you on board. Look at target B. W closes and S backs away. A and D slide left and right. Q and E move up and down. Each tap gives a short impulse. Use the opposite key to brake.'],
     ['Meet the port','H holds position and lines up. Enter guides the approach. For manual capture, reduce closing speed to 10 mm/s and keep the side error under 40 mm. A fast strike damages the port.'],
     ['After capture','A → B supplies the target from your chaser. B → A reverses flow. Stop isolates both buses. Undock releases the springs and backs away.'],
@@ -56,6 +61,7 @@ export function manual(flying:boolean,twins=false){
     ['Read the orbit','4 opens the map. White is your craft, blue marks the high point and green the low point. The line assumes no more thrust and ends at Earth. A negative low point means the path goes inside Earth.'],
     ['Change orbit','Coast above 100 km. P forecasts a burn in the current stage. Raise lifts the far side, Round lifts the low point, and Lower can put you back into the atmosphere. Fly now advances the simulation to cutoff. Watch skips waits over a minute until 12 seconds before ignition. X stops the manoeuvre.'],
     ['Change time','Space pauses. 1, 2 and 3 select 1×, 5× and 20×. Choose 100× in the time menu. Accelerated time suspends sound.'],
+    ['Visit the Moon','Start Chandra 01 or choose Orbit the Moon. Fly to Moon opens a forecast in parking orbit. Choose a pass height and see how small speed corrections change it. N opens the plan.'],
     ['Dock a pair','Launch the Twin satellites to an orbit with a low point of 150 km or higher. Deploy separates both satellites from the carrier. Press ? again for chaser controls.'],
     ['Fly a fleet','From the hangar choose Fleet, then Launch with fleet. Press L during a programme flight to switch spacecraft. Both keep flying when you resume. Solo practice has its own clock.'],
     ['Film a flight','V changes camera. Drag to reframe and scroll to zoom. F2 freezes a photo and F3 records the view at live speed. M mutes the game.'],
@@ -65,6 +71,7 @@ export function manual(flying:boolean,twins=false){
     ['2. Make it yours','Select a stage on the rocket or the list. Change its fuel or number of engines. Drag stages to reorder them, or use the arrow buttons. The bottom stage fires first.'],
     ['3. Check lift','Thrust / weight must exceed 1 to lift off. More fuel can make a rocket too heavy. A light payload helps both lift and range. Ideal Δv estimates a speed change before gravity and drag losses.'],
     ['4. Launch','Guidance and staging start on. Use W and S to take over. Press ? for flight controls and 4 for the orbit map.'],
+    ['Orbit the Moon','Choose Chandra 01 in My rockets for an evening launch with a light survey probe. Coast to Earth orbit on guidance, then plan a lunar pass and brake.'],
     ['Meet in orbit','Choose Dock satellites to fit a pair on your rocket. Launch to orbit, deploy and guide the two ports together. My rockets includes Saathi 01, a ready-to-fly example.'],
     ['More than one craft','Open Fleet to launch several rockets on a shared clock. A second launch starts where the first left off. Solo flights wait for you to return.'],
     ['Fictional hardware','Modular variants, payloads and load limits are estimates. The Gaganyaan rehearsal has its own vehicle, crew and recovery systems.']
