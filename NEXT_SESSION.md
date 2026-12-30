@@ -74,6 +74,10 @@ Counted 99.570 GB including the engine and local Sitara movies before grip31. Fo
 
 **Next action.** In .local/crew-loop, feature/flight-controls, check quiet hours here and in main. Forecast including Unreal and movies. Use the updated 150 GB total. Compare the three now closed OM33-26 pad and rig exports against the latest validated copies and preserve the live assets on disk. Keep 4185, pinned Web-32 on 4368, earlier servers, ZIPs, Dawn and unique evidence intact. Review the live return controls for the next player decision. Test an observable correction from the seat, a missed attempt and retry. Follow the flight-first roadmap including native integration, failure paths and release checks.
 
+## First flight controls
+
+Use [the launch and test instructions](documentation/first-flight.md) in the flight-school checkout. Keep the early ascent prompts separate from flight data. After integrating the hangar, check 320×568, landscape and saved-game title layouts again with its entry visible. Verify that the workshop's active controls match its prompts. Extend the lesson to upper cutoff and recovery only where the simulation provides an action and outcome. Keep other handoffs above intact.
+
 ## Earlier optional camera checkpoints
 
 [**Direct Web-21 India**](http://127.0.0.1:4338/flight.html?film=india&reel=flight) · [Low](http://127.0.0.1:4338/flight.html?film=india&reel=flight&quality=low&backend=gl) · [Build and checks](documentation/director.md#web-21-india)

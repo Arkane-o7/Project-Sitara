@@ -9,6 +9,7 @@ import {launchInstruments} from './launch-instruments'
 import {flightCapture} from './flight-capture'
 import {retryBurn,retryUpper,serviceBurn} from './insertion'
 import {piloting,quickFlight} from './piloting'
+import {flightSchool,instructions} from './flight-school'
 import {decodeKey,studyRangeExit,guardHold,hint as keyHint,instruction,keyProfile} from './keyboard'
 import {installKeyHints,keyboardPanel} from './keyboard-panel'
 import {controller,type Context} from './controller'
@@ -231,6 +232,16 @@ async function start(){
   const landed=touchdown(pilot,openReplay)
   const helm=piloting(pilot,act,()=>!composing&&!onTitle&&!beginning&&!inspecting&&!drawer.open&&!desk.visible()&&
     !replay.active&&!replay.pending&&!pilot.state.mobility&&world.cameras.mode!=='map'&&!document.querySelector('dialog[open]'))
+  const school=flightSchool(
+    ()=>{if(pilot.state.paused)void act('resume');canvas.focus()},
+    ()=>{setCamera(world.cameras.mode==='map'?globe.back():'map');canvas.focus()},
+    value=>{void act('rate',value);canvas.focus()}
+  )
+  $('#fullPanel').onclick=()=>{
+    school.reset(false)
+    refresh()
+    canvas.focus({preventScroll:true})
+  }
   async function centreStick(){
     if(replay.active)return
     if(pilot.state.pilot?.stick.some(x=>x!==0))await pilot.act('stick',0)
@@ -519,6 +530,7 @@ async function start(){
     }
     const event=Array.from(pilot.events).reverse().find(e=>e.kind!=='role-changed'&&e.kind!=='rate-requested'&&e.kind!=='paused'&&e.kind!=='resumed')
     text('#cue',event && f.world-Number(event.tick)/20<15?label(event):'')
+    school.sync(f,turning,!onTitle&&!inspecting&&!replay.active&&!desk.visible()&&!composing)
     replay.refresh()
   }
   addEventListener('resize',refresh)
@@ -732,7 +744,7 @@ async function start(){
       refresh()
     }
   }
-  async function begin(record?:string|null,exercise=false,card?:PhaseCard,cinema=false,fly=false,course=0){
+  async function begin(record?:string|null,exercise=false,card?:PhaseCard,cinema=false,fly=false,course=0,learn=false){
     if(beginning)return
     capture.finish('Flight changed.')
     beginning=true
@@ -760,6 +772,8 @@ async function start(){
       openingMark('restored')
       if(record)await centreStick()
       if(fly)await quickFlight(pilot)
+      if(learn)await pilot.act('pause')
+      school.reset(learn)
       const arm=!fly&&!card&&!record&&!exercise&&(course?course===2:options.get('arm')==='1')
       if(arm)await armStart(pilot)
       await training.enter(course)
@@ -946,12 +960,41 @@ async function start(){
       notice('Flight saved on this device','saved')
     })
   }
+  function howTo(){
+    if(onTitle||beginning||replay.active||inspecting||desk.visible()||composing)return
+    const f=pilot.state
+    const done=['recovered','failed','scrub'].includes(f.phase)
+    const running=!f.paused&&!done
+    if(running)pause()
+    open('How to fly')
+    drawer.dataset.panel='school'
+    if(!done)paragraph('Time is paused while you read. Choose Resume to fly.')
+    option(done?'Back to flight':'Resume flight',()=>{
+      close()
+      if(!done)void act('resume')
+    })
+    instructions(f,world.cameras.mode,body)
+    if(f.pilot&&!f.pilot.staged&&f.role===1){
+      option(school.active()?'Hide first flight tips':'Show first flight tips',()=>{
+        school.reset(!school.active())
+        close()
+        refresh()
+      }).id='lessonSwitch'
+    }
+    option('Keyboard settings…',keyboardOptions)
+    option('Controller settings…',controllerOptions)
+    option('Flight menu',menu)
+    drawer.scrollTop=0
+    $('#close').focus({preventScroll:true})
+  }
+  $('#howTo').onclick=howTo
   function menu(){
     if(replay.active){replay.playing=false;replay.refresh();branchPanel();return}
     open('Flight menu')
     paragraph('Gaganyaan · '+driver+' · '+world.backend+' · '+(low?'Low':'High'))
     paragraph('The clock keeps its current setting while this menu is open. Use Space to pause before opening it.')
     option('Return to flight',close)
+    if(!desk.visible())option('How to fly · ?',howTo)
     if(training.active())option('Astronaut career',()=>queue(async()=>{
       await training.assess(true)
       close()
@@ -998,7 +1041,7 @@ async function start(){
     option('Keyboard settings…',keyboardOptions)
     option('Controller settings…',controllerOptions)
     paragraph('A fictional three-person rehearsal based on ISRO’s Gaganyaan programme and the uncrewed G1 hardware example. Launch timing, steering, masses, winds, service fittings and interiors are reconstructed.')
-    paragraph('Choose Fly HLVM3 to take control at T−5. Assisted steering returns to guidance. Direct steering holds your aim. Choose Manual stages to release boosters after burnout and the core after cutoff, then ignite the upper stage.')
+    paragraph('First flight starts paused with tips. Quick launch takes you to T−5. Open Help for the controls in your current view. Assisted steering returns to guidance. Direct steering holds your aim. Choose Manual stages to release boosters after burnout and the core after cutoff, then ignite the upper stage.')
     paragraph('In the outside view, use 5 for speed and thrust, 6 for propellant, 7 for orbit and 8 for Nav. Ground is horizontal speed relative to rotating Earth at your height. Inertial includes rotation. The orbit page uses the current position and velocity, before future burns.')
     paragraph('On Nav the amber wings mark the nose. Blue is sky, brown is ground. The green ring shows your direction of travel. Offset is the angle from your nose. A dashed ring points toward motion behind you. Tap the dial or press 8 again for inertial speed. Surface speed includes your climb.')
     paragraph('Choose phase → Practice cutoff to fly the last 20 seconds of the C32-G burn. Press V during upper stage flight to take or delegate cutoff. Time slows near the target. Press Enter to stop at zero speed error. The timer estimates remaining burn time at the current attitude. Watch the orbit with 4. After a miss choose Rewind cutoff, Branch and Fly from here.')
@@ -1223,6 +1266,7 @@ async function start(){
 
   const flyRocket=()=>queue(()=>begin(null,false,undefined,false,true))
   $('#fly').onclick=flyRocket
+  $('#firstFlight').onclick=()=>queue(()=>begin(null,false,undefined,false,true,0,true))
   $('#begin').onclick=()=>queue(()=>begin())
   // Touch users can return from a clean shot without a hardware keyboard.
   canvas.addEventListener('click',()=>{
@@ -1262,6 +1306,13 @@ async function start(){
   const pause=()=>{
     if(replay.active){if(!inspecting)replay.toggle();return}
     helm.stop();foot.stop();act(pilot.state.paused?'resume':'pause')
+  }
+  // A pointer click returns command keys to flight. Tab and switch users
+  // retain focus so Space/Enter still operate their selected button.
+  for(const node of document.querySelectorAll<HTMLElement>('#pause,#authority,#stageMode,#stageNow')){
+    node.addEventListener('click',e=>{
+      if(e.detail>0&&document.activeElement===node)canvas.focus({preventScroll:true})
+    })
   }
   $('#pause').onclick=pause
   function leaveStudy(){
@@ -1530,6 +1581,7 @@ async function start(){
     if(!e.repeat&&key==='m'){audio.toggle();return}
     if(inspecting){study?.key(e,key);return}
     if(e.repeat)return
+    if(key==='?'&&!replay.active&&!desk.visible()){e.preventDefault();howTo();return}
     if(key==='f8'){e.preventDefault();review();return}
     if(replay.active){
       if(e.target instanceof HTMLButtonElement&&(key==='enter'||key===' '))return
