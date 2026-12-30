@@ -2,6 +2,11 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · [Web 44 offline checks](documentation/sangam.md#offline-results)
+
+- Sang22 against the verified extraction on 4394 completed 44 top-level and 22 additional media commands. WebGL 2 Low and WebGPU High opened offline. All nine controlled-time docking runs matched through approach, power and release. Inspected the eight live ejection, onboard port, approach and joined poses in `artifacts/verify/sang22-real.jpg`. Muted release and contact movies decoded. Longest frame gaps at docking were 75 and 71 ms. Keep real low-end hardware and audible review open.
+- Compared the local and GitHub tag object 00e6b9136ce3b717aee164b84e7a9e60b646af07 and the peeled commit 356655d18bb186579cb0b16a62ec2704e162f3c2 with `git ls-remote origin refs/tags/playable-m5-web-44-sangam 'refs/tags/playable-m5-web-44-sangam^{}'`. No build uploaded. `python3 tools/storage.py --include ~/Movies/Sitara` in main counted 121.496 GB including Unreal and movies, with 51.71 GB free during Hangar checks. The tested core change ed5d4a8 also reached both GitHub branches. Arambh11 rebuilt, staged and rechecked native and WASM on main.
+
 ## 2026-12-30 UTC · M5 · [Core start and launch trials](research/ignition.md)
 
 - In the crew checkout, arambh01 and arambh04 rejected the new blueprint and trial commands before implementation. Arambh05 found a mismatch at breakup. Replaying attempted steps also captures the failing overload check. Arambh08-before-cue jumped to 124.5 s in hand flight. Arambh09 now stops at 111 s with no liquid thrust yet.
