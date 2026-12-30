@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed a WebGPU depth mismatch during crew transfers and entry. The custom rocket camera now keeps the curved horizon in view during ascent and orbit. The cloud layer drifts east and north on the same scale as the crew flight.
+
 - Close exterior views use 2 × 2 supersampling through 1080p on WebGPU High. Manual and film poses refresh their shadow maps even when several land in one display interval.
 
 - [Web 33](documentation/web-33-hangar.md) brings the guided flight, latest orbital sunset and rocket workshop together in one local game. The offline test launches a custom vehicle before boarding the rehearsal.
