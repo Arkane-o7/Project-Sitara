@@ -28,7 +28,8 @@ import {weatherPad} from './apron'
 import {buildSite} from './site'
 import {createSky} from './sky'
 import {menuCard} from './title-menu'
-import {classic,frameEarth,orbitalCover} from './orbital-cover'
+import {openingEarth} from './opening-earth'
+import {classic,orbitalCover} from './orbital-cover'
 import {SeatPages} from './seat-pages'
 import {installCabin} from './cabin'
 import {exhaust} from './exhaust'
@@ -38,19 +39,33 @@ import type {Snapshot,Pilot} from './pilot'
 
 export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couches'|'state'|'landing'>) {
   const shadeAt=23
-  const [{renderer,backend,resize,outputSize},earth]=await Promise.all([createRenderer(canvas),earthLayers()])
+  const [{renderer,backend,resize,outputSize},planet]=await Promise.all([
+    createRenderer(canvas),classic?undefined:openingEarth()
+  ])
   const parallelShaders=backend==='WebGPU'||('parallel' in renderer.backend&&!!renderer.backend.parallel)
   renderer.autoClear=false
   renderer.toneMapping=T.NeutralToneMapping
   renderer.setClearColor(0x000103,1)
   const near=new T.Scene(),far=new T.Scene()
   const loader=new T.TextureLoader()
-  const [detail,regional,peninsula]=await Promise.all([loader.loadAsync('/shar.jpg'),loader.loadAsync('/region.jpg'),peninsulaLayers(low)])
-  // A22: L2A TCI values encode reflectance up to 0.25, without sRGB decoding.
-  detail.colorSpace=regional.colorSpace=T.NoColorSpace
   const aerosol=coastalAir()
-  const sky=createSky(low,earth,detail,regional,peninsula,aerosol)
-  const coverage=cloudSampler(earth.air.image as HTMLImageElement)
+  async function loadGlobe(){
+    const [earth,detail,regional,peninsula]=await Promise.all([
+      earthLayers(),loader.loadAsync('/shar.jpg'),loader.loadAsync('/region.jpg'),peninsulaLayers(low)
+    ])
+    // A22: L2A TCI values encode reflectance up to 0.25, without sRGB decoding.
+    detail.colorSpace=regional.colorSpace=T.NoColorSpace
+    const sky=createSky(low,earth,detail,regional,peninsula,aerosol)
+    const coverage=cloudSampler(earth.air.image as HTMLImageElement)
+    far.add(sky.dome)
+    return {earth,detail,sky,coverage}
+  }
+  // The independent Dawn comparison still opens directly on the flight sky.
+  const loaded=classic||document.readyState==='complete'?Promise.resolve():
+    new Promise<void>(resolve=>window.addEventListener('load',()=>resolve(),{once:true}))
+  let globe:Awaited<ReturnType<typeof loadGlobe>>|undefined
+  const climate=loaded.then(loadGlobe).then(value=>globe=value)
+  if(classic)await climate
   let indirect=options.get('indirect')!=='0'
   let reflected:ReturnType<typeof discLight>|null=null
   const zenith=new T.Color(.029,.044,.068),nadir=new T.Color()
@@ -63,7 +78,6 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
   let film=false,exposure=1
   const contact=contactLight(renderer,camera,low)
   if(!low)near.environment=bounce(false)
-  far.add(sky.dome)
   const horizonLight=new T.Vector3(),crossSky=new T.Vector3()
   const ambient=new T.HemisphereLight(0xbcd9ff,0x7a675c,1.5)
   const moon=moonLight()
@@ -133,7 +147,8 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     }
   }
   openingMark('assets')
-  const ready=Promise.all([loadAssembly(low),buildSite(low,detail)]).then(async([m,site])=>{
+  const ready=Promise.all([loaded.then(()=>loadAssembly(low)),climate.then(({detail})=>buildSite(low,detail))]).then(async([m,site])=>{
+    const {earth}=globe!
     openingMark('vehicle')
     const apron=weatherPad(m.pad,m.objects.get('MOUNT')!,site.grain,site.hallSun)
     landscape.add(m.pad,site.root)
@@ -165,6 +180,9 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     openingMark('assembled')
     return parts
   })
+  // The caller awaits this same promise on entry. A failure while the player
+  // browses other game modes must not become an unhandled rejection.
+  void ready.catch(()=>{})
   let model:Awaited<typeof ready>|undefined
   let bay:ReturnType<typeof bayRadiosity>|undefined
   // On the title screen there is a real initial pad state, but no crew
@@ -203,6 +221,18 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     if((manualFrames||cameras.composition)&&!compile)renderer.updateFrame(0)
     const frame=new Frame(f)
     reflected=null
+    if(home&&planet){
+      cameras.home(elapsed,frame)
+      if(!compile)renderer.clear()
+      const title=document.querySelector<HTMLElement>('#home section')
+      if(title&&!inspect){
+        art??=orbitalCover(planet)
+        art.draw(renderer,elapsed,menuCard,title)
+      }
+      return
+    }
+    if(!globe)return
+    const {earth,sky,coverage}=globe
     const global=home || cameras.mode==='map'
     // Three's V grows northward. Compensate eastward surface
     // displacement in longitude using the site latitude.
@@ -224,17 +254,9 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
       aerosol.clear()
       if(home)cameras.home(elapsed,frame)
       else cameras.globe(frame)
-      const limb=home&&!classic&&!inspect?frameEarth(map,menuCard):undefined
       earth.sun.value.copy(frame.light)
       sky.move(map,(map.position.length()-1)*f.radius,frame)
       if(!inspect)renderer.render(far,map)
-      if(limb){
-        const title=document.querySelector<HTMLElement>('#home section')
-        if(title){
-          art??=orbitalCover()
-          art.draw(renderer,elapsed,menuCard,limb,title)
-        }
-      }
       if(home)return
     }
     if(!model)return
@@ -675,7 +697,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     const part=model.m.parts.get(id)!
     return model.m.objects.get(id)!.localToWorld(local(part.sockets[key]).sub(local(part.pivot_enu))).toArray()
   }
-  return {renderer,backend,art:()=>art?.report(),parallelShaders,resize,outputSize,enter,prepareTitle,prepareGround,prepareCabin,prepareIngress,draw,set,sound,microphone,cameras,position,connector,dayImage:earth.day.image as HTMLImageElement,
+  return {renderer,backend,art:()=>art?.report(),parallelShaders,resize,outputSize,enter,prepareTitle,prepareGround,prepareCabin,prepareIngress,draw,set,sound,microphone,cameras,position,connector,get dayImage(){return globe!.earth.day.image as HTMLImageElement},
     transport:()=>model?.transport.report(),headlights:()=>model?.transport.lamps(),
     fitting:()=>model?.fitting.report(camera),rescue:()=>model?.rescue.report(),lightAtSea:()=>model?.rescue.search.report(),hall:()=>model?.effects.bay.report(),
     wet:(n:number|null)=>model?.apron.set(n),

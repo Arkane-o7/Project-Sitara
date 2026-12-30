@@ -1,6 +1,6 @@
 """Assemble checked client inputs, fetching missing Earth layers if necessary."""
 from pathlib import Path
-from earth_data import layers,weather,regional_lights,peninsula,world_lights
+from earth_data import layers,weather,title_layers,regional_lights,peninsula,world_lights
 from site_data import prepare
 import lunar_maps
 import mars_maps
@@ -49,6 +49,7 @@ mist(public,"ripples","T_Ripples")
 prepare(public)
 day,night,cover=layers()
 weather(public,night,cover)
+title_layers(public,day,night,cover)
 regional_lights(public)
 peninsula(public)
 world_lights(public)

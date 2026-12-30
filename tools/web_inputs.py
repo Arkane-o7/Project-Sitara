@@ -36,7 +36,7 @@ FILES = set(COPIES) | lunar_maps.FILES | mars_maps.FILES | set("""
 T_Mist.png T_Ripples.png T_Weather.png T_Grove.png orbit.csv region.jpg night.bin peninsula.jpg peninsula-night.bin
 night-world.bin night-world-low.bin
 shar-low.bin shar.bin cut.bin cut-low.bin shar.jpg site.json sriharikota.jpg
-stands.bin stands-low.bin world.200412.3x5400x2700.jpg
+stands.bin stands-low.bin title-day.jpg title-clouds.jpg title-night.jpg world.200412.3x5400x2700.jpg
 """.split())
 MOVING = {"AP2.E", "AP2.A", "AP2.B",
           *("HOIST."+x for x in ("BRIDGE", "DRUM1", "DRUM2", "FALL", "HOOK")),

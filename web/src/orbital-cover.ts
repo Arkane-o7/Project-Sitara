@@ -1,6 +1,8 @@
 import * as T from 'three/webgpu'
 import {pressureSuit} from './workshop/pressure-suit'
 import {saathi} from './workshop/saathi'
+import type {OpeningEarth} from './opening-earth'
+import {portraitGlass} from './portrait-glass'
 import {bounce} from './bounce'
 import {low,options} from './platform'
 
@@ -10,8 +12,8 @@ import {low,options} from './platform'
 type Mark=[number,number,number,number]
 type Design={name:string,sat:Mark,swim:Mark,watch:Mark,wave:Mark,earth:[number,number,number],sun:number}
 const studies:Design[]=[
-  {name:'The long way back',sat:[-1.28,1.54,2.15,.19],swim:[.94,-.74,6.23,.77],
-    watch:[-2.58,-.72,-2.5,-.51],wave:[2.25,1.91,-1.84,-.41],earth:[-.02,1.41,1.02],sun:0},
+  {name:'The long way back',sat:[-1.28,1.59,2.15,.19],swim:[.94,-.74,6.23,.77],
+    watch:[-2.56,-.58,-2.5,-.51],wave:[2.25,1.91,-1.84,-.41],earth:[-.075,1.52,1.04],sun:0},
   {name:'Window seat',sat:[1.35,.92,-.2,.54],swim:[-1.61,-.55,5.1,-.5],
     watch:[1.66,-1.6,-2.7,.65],wave:[-.94,2.02,-5,.8],earth:[-.11,.55,.48],sun:1},
   {name:'Solar sail',sat:[.12,.1,3.7,1.07],swim:[-1.96,1.47,.4,-2.1],
@@ -38,9 +40,9 @@ export const classic=options.get('opening')==='dawn'
 export const firstCard=Number.isInteger(phase)&&phase>=1&&phase<=studies.length?phase:1
 export const cardName=(n:number)=>studies[n-1].name
 
-// Uniform screen coordinates of the terrestrial limb. Keep the mission sky,
-// atmosphere, day, night and regional rasters and the actual solar vector.
-export function frameEarth(c:T.PerspectiveCamera,n:number){
+// Project the title globe into the selected composition. The mission cameras
+// and the full flight atmosphere are independent of this art direction.
+function frameEarth(c:T.PerspectiveCamera,n:number){
   const w=innerWidth,h=innerHeight,portrait=w<h
   const [x,y,r]=studies[n-1].earth
   const scale=portrait?.58:1
@@ -137,31 +139,7 @@ function pinLights(){
   }
 }
 
-// A small linear lighting approximation for the gold visors only. Give the
-// curved reflection a clear blue limb, umber night side and soft solar glint.
-function visorLight(){
-  const w=256,h=128,buffer=new Uint16Array(w*h*4)
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-    const a=((x+.5)/w-.5)*pi*2,b=((y+.5)/h-.5)*pi
-    const u=Math.cos(a)*Math.cos(b),v=Math.sin(b),z=Math.sin(a)*Math.cos(b)
-    const angle=v+.32*u+.15
-    const light=T.MathUtils.smoothstep(-angle,-.01,.12)
-    const mist=.15+.17*Math.sin(7*u+6*v)*Math.cos(9*v+5*z)
-    const ring=2.45*Math.exp(-Math.abs(angle)*32)
-    const sun=80*Math.pow(Math.max(0,-.588*u+.548*v+.596*z),620)
-    const colour=[.018+ring*.52+sun+light*(.085+mist),.013+ring+sun+light*(.23+mist),
-      .025+ring*1.6+sun+light*(.86+mist)]
-    for(let c=0;c<3;c++)buffer[(y*w+x)*4+c]=T.DataUtils.toHalfFloat(colour[c])
-    buffer[(y*w+x)*4+3]=T.DataUtils.toHalfFloat(1)
-  }
-  const map=new T.DataTexture(buffer,w,h,T.RGBAFormat,T.HalfFloatType)
-  map.mapping=T.EquirectangularReflectionMapping
-  map.minFilter=map.magFilter=T.LinearFilter
-  map.needsUpdate=true
-  return map
-}
-
-export function orbitalCover(){
+export function orbitalCover(planet:OpeningEarth){
   const actors=new T.Scene(),distance=11
   const lens=new T.PerspectiveCamera(37,1,.05,60)
   lens.position.z=distance
@@ -192,10 +170,8 @@ export function orbitalCover(){
     key.target.position.set(0,0,2.2)
     crew.forEach(({suit})=>suit.traverse(p=>{if(p instanceof T.Mesh)p.castShadow=p.receiveShadow=true}))
   }
-  const mirror=visorLight()
-  for(const astronaut of crew){
-    Object.assign(astronaut.visor,{envMap:mirror,metalness:.97,roughness:.067,envMapIntensity:1.52})
-  }
+  const glass=portraitGlass(planet)
+  for(const astronaut of crew)glass.fit(astronaut.suit,astronaut.visor)
   const leash=line()
   actors.add(sat,...crew.map(p=>p.suit),key,edge,fill,leash.mesh)
   const light=[
@@ -211,8 +187,11 @@ export function orbitalCover(){
     node.rotation.set(pitch,yaw,r+roll,'ZXY')
   }
   let age=0,variant=firstCard
-  function draw(renderer:T.WebGPURenderer,t:number,n:number,limb:ReturnType<typeof frameEarth>,title:HTMLElement){
+  function draw(renderer:T.WebGPURenderer,t:number,n:number,title:HTMLElement){
     const design=studies[n-1]
+    const globe=planet.frame(t,design.sun,n)
+    const limb=frameEarth(globe,n)
+    renderer.render(planet.field,globe)
     age=t
     variant=n
     const w=innerWidth,h=innerHeight
@@ -251,15 +230,16 @@ export function orbitalCover(){
     swimmer.pose(side=>{
       const swing=paddle+(side>0?pi:0),b=Math.cos(swing),v=.5+.5*Math.sin(swing)
       const kick=Math.sin(2*paddle)*side
-      return {hand:new V(side*(.39+.42*v),.44+.63*b,-.14-.46*(1-v)),
-        foot:new V(side*(.24+.1*side*Math.sin(paddle)),-.74+.13*kick,.19+.35*kick)}
+      return {hand:new V(side*(.39+.42*v),.44+.63*b,-.14-.46*(1-v)),wrist:.3*Math.sin(swing)-.12,
+        foot:new V(side*(.25+.075*side*Math.sin(paddle)),-.78+.09*kick,.125+.265*kick)}
     })
     place(watcher.suit,design.watch,.08*Math.cos(phase),.09*Math.sin(phase),-.18,pi-.65,-.18*Math.sin(phase+.3))
     watcher.pose(side=>({hand:new V(side*(side>0?.57:.675),side>0?.31:.78,-.53),
-      foot:new V(side*.28,side>0?-.62:-.81,side>0?.43:.16)}))
+      wrist:.24,foot:new V(side*.28,side>0?-.62:-.81,side>0?.43:.16)}))
     place(waver.suit,design.wave,.12*Math.sin(phase-.3),-.13*Math.cos(phase),.13,pi+.31,.13*Math.sin(phase-.3))
     waver.pose(side=>({hand:side<0?new V(-.62,.22,-.39):new V(.55+.22*Math.sin(phase*6),1.01+.07*Math.cos(phase*6),-.18),
-      foot:new V(side*(.27+.08*Math.cos(phase)),-.79+.075*side,.22)}))
+      wrist:side>0?-.34+.38*Math.sin(phase*6):.33,foot:new V(side*(.27+.08*Math.cos(phase)),-.79+.075*side,.22)}))
+    glass.update(sat,key)
     const anchor=sat.localToWorld(new V(.24,-.28,.32))
     const loop=swimmer.suit.localToWorld(new V(.26,-.028,-.074))
     leash.connect(anchor,loop,slack*.78+.036)

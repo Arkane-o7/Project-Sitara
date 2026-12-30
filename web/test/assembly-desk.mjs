@@ -13,6 +13,7 @@ try{
     const errors=[]
     page.on('pageerror',e=>errors.push(e.message))
     page.on('console',m=>{if(m.type()==='error'||/shader error|validation error/i.test(m.text()))errors.push(m.text().slice(0,180))})
+    const navigation=performance.now()
     await page.goto(process.env.BASE+'/hangar.html?manual&probe&mute&parts&'+(high?'backend=gpu&quality=high':'backend=gl&quality=low'))
     const settle=async()=>{
       await page.waitForFunction(()=>window.render_game_to_text&&JSON.parse(window.render_game_to_text()).bay?.pending===false,null,{timeout:60000})
@@ -41,6 +42,7 @@ try{
     }
     try{
       await settle()
+      console.log(label,'Catalogue available in',Math.round(performance.now()-navigation),'ms')
       await shot('blank')
       const row=await page.locator('#trayItems .kitPart').evaluateAll(nodes=>nodes.map(p=>p.getBoundingClientRect().top))
       assert.equal(row.filter(y=>y===row[0]).length,3,'need a three-column catalogue')

@@ -9,10 +9,10 @@ export function preflight(scene:Pick<Scene,'prepare'|'prepared'|'progress'>){
   const dialog=document.createElement('dialog')
   dialog.id='preflight'
   dialog.setAttribute('aria-labelledby','checkTitle')
-  dialog.innerHTML=`<header><h2 id="checkTitle" tabindex="-1">Preparing for flight</h2></header>
+  dialog.innerHTML=`<section><h2 id="checkTitle" tabindex="-1">Preparing for flight</h2></section>
     <div><span role="status"></span><output></output></div>
     <progress aria-label="Flight resources loaded"></progress>
-    <footer><button type="button">Cancel</button><button type="button" class="bright" hidden>Try again</button></footer>`
+    <section class="preflightActions"><button type="button">Cancel</button><button type="button" class="bright" hidden>Try again</button></section>`
   const heading=dialog.querySelector('h2')!
   heading.before(symbol('rocket'))
   const line=dialog.querySelector('span')!

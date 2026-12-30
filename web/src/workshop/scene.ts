@@ -6,7 +6,8 @@ import {createRenderer,low} from '../platform'
 import {scenery} from './scenery'
 import {loadVehicle,local} from '../assembly'
 import {bounce} from '../bounce'
-import {frameEarth,orbitalCover} from '../orbital-cover'
+import type {OpeningEarth} from '../opening-earth'
+import {orbitalCover} from '../orbital-cover'
 import {draft,modular,envelope,offset,type Draft,type Catalogue} from './airframe'
 import {vehicleModel,type VehicleModel} from './vehicle-model'
 import {saathi} from './saathi'
@@ -28,9 +29,9 @@ const three=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2)
 const inverse=three.clone().invert()
 const q=([w,x,y,z]:Quat)=>new T.Quaternion(x,y,z,w)
 type Mode='design'|'chase'|'track'|'map'|'mounted'|'formation'|'reverse'
-export async function openScene(canvas:HTMLCanvasElement){
-  const ship=loadVehicle(low)
-  const [device,assets]=await Promise.all([createRenderer(canvas),ship])
+export async function openScene(canvas:HTMLCanvasElement,entry:'build'|'title'='build'){
+  const ship=entry==='build'?loadVehicle(low):undefined
+  const [device,builder]=await Promise.all([createRenderer(canvas),ship])
   const source=scenery(low,ship)
   const {atmosphere}=source
   let flight:Awaited<ReturnType<typeof source.load>>|undefined
@@ -55,6 +56,13 @@ export async function openScene(canvas:HTMLCanvasElement){
   const near=new T.Scene(),far=new T.Scene()
   const room=draftingRoom(low)
   const carried=inHand(near,canvas)
+  // A title-only entry has no use for the physical rocket until launch.
+  // The builder still requires a fully validated vehicle before allowing edits.
+  const assets={get objects(){
+    const loaded=builder??flight?.assembly
+    if(!loaded)throw Error('Vehicle unavailable before flight')
+    return loaded.objects
+  }}
   const companion=formation(near,assets,low)
   const camera=new T.PerspectiveCamera(34,1,.075,46000)
   const outer=new T.PerspectiveCamera(34,1,.00000035,10)
@@ -653,29 +661,11 @@ export async function openScene(canvas:HTMLCanvasElement){
     chart.caption(outer,mode==='map',s,width,height)
   }
   let art:ReturnType<typeof orbitalCover>|undefined
-  function cover(s:State,age:number,n:number,title:HTMLElement){
+  function cover(planet:OpeningEarth,age:number,n:number,title:HTMLElement){
     resize()
     renderer.clear()
-    basis.copy(three).multiply(q(s.site).invert())
-    const spin=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),s.rotation)
-    const globe=basis.clone().multiply(spin).multiply(inverse)
-    const longitude=1.44+.085*Math.sin(age*.033),latitude=.25
-    outer.position.set(Math.cos(latitude)*Math.cos(longitude),Math.sin(latitude),-Math.cos(latitude)*Math.sin(longitude))
-      .multiplyScalar(1.27).applyQuaternion(globe)
-    outer.up.copy(up).applyQuaternion(globe)
-    outer.lookAt(0,0,0)
-    outer.rotateZ(.2)
-    outer.near=.005
-    outer.far=20
-    const {earth,sky}=flight!
-    const limb=frameEarth(outer,n)
-    atmosphere.clear()
-    earth.sun.value.copy(vector(s.sun).normalize())
-    earth.drift.value.set(0,0)
-    sky.move(outer,(outer.position.length()-1)*s.radius,{s:{...s,storm:null}})
-    renderer.render(far,outer)
-    art??=orbitalCover()
-    art.draw(renderer,age,n,limb,title)
+    art??=orbitalCover(planet)
+    art.draw(renderer,age,n,title)
   }
   function draw(s:State,route?:Route,path?:PlanetRoute){
     resize()

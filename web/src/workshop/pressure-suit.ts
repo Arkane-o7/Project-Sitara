@@ -1,6 +1,7 @@
 import * as T from 'three/webgpu'
 import {batch,ripples,texture,type Batch} from './parts'
 import type {V3} from '../pilot'
+import {portraitGlove} from './portrait-glove'
 import {dressLimb,dressSuit,fabricNormal} from './portrait-suit'
 import type {Spacewalk} from './vehicle'
 
@@ -48,7 +49,7 @@ function garment(levels:Ring[],low:boolean,fold:number,portrait:number){
   return g
 }
 
-type Pose=(side:number)=>{hand:T.Vector3,foot:T.Vector3}
+type Pose=(side:number)=>{hand:T.Vector3,foot:T.Vector3,wrist?:number}
 
 export function pressureSuit(low:boolean,portrait=0){
   const shell=(levels:Ring[],lite:boolean,fold:number)=>garment(levels,lite,fold,portrait)
@@ -203,14 +204,17 @@ export function pressureSuit(low:boolean,portrait=0){
       fore.tile(fabric,pearl,[s*.095,-.157,0],[.012,.114,.096])
       for(let i=0;i<6;i++)fore.tile(rubber,stone,[s*.101,-.12-i*.015,0],[.003,.004,.075])
     }
-    ball(fore,fabric,pearl,[0,-.337,0],[.069,.087,.072])
-    for(let i=0;i<4;i++){
-      const z=(i-1.5)*.03,y=-.451+Math.abs(i-1)*.009
-      fore.tube(fabric,pearl,[0,-.37,z],[-s*.012,y,z],.021,.017)
-      fore.tube(rubber,stone,[-s*.012,y,z],[-s*.04,y-.013,z],.018,.014)
-      if(!low)ball(fore,rubber,stone,[-s*.04,y-.013,z],[.014,.015,.015])
+    const wrist=portrait?portraitGlove(elbow,s,low,fabric,rubber):undefined
+    if(!wrist){
+      ball(fore,fabric,pearl,[0,-.337,0],[.069,.087,.072])
+      for(let i=0;i<4;i++){
+        const z=(i-1.5)*.03,y=-.451+Math.abs(i-1)*.009
+        fore.tube(fabric,pearl,[0,-.37,z],[-s*.012,y,z],.021,.017)
+        fore.tube(rubber,stone,[-s*.012,y,z],[-s*.04,y-.013,z],.018,.014)
+        if(!low)ball(fore,rubber,stone,[-s*.04,y-.013,z],[.014,.015,.015])
+      }
+      fore.tube(fabric,light,[-s*.034,-.318,-.042],[-s*.071,-.382,-.076],.027,.022)
     }
-    fore.tube(fabric,light,[-s*.034,-.318,-.042],[-s*.071,-.382,-.076],.027,.022)
     ball(thigh,fabric,pearl,[0,0,0],[.133,.131,.148])
     thigh.put(shell([[-.393,.098,.112],[-.327,.106,.122],[-.227,.117,.13],
       [-.115,.126,.131],[0,.127,.144]],low,.0078),fabric,pearl,[0,0,0])
@@ -240,7 +244,8 @@ export function pressureSuit(low:boolean,portrait=0){
       end.quaternion.setFromUnitVectors(down,line.multiplyScalar(len).sub(elbow).normalize())
     }
     function pose(target:Pose){
-      const {hand,foot}=target(s)
+      const {hand,foot,wrist:angle}=target(s)
+      wrist?.(angle??0)
       bend(shoulder,elbow,hand,new T.Vector3(s*.74,-.62,.23),.3,.445)
       bend(hip,knee,foot,new T.Vector3(.12*s,0,-1),.383,.49)
     }

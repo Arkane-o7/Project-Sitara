@@ -1,6 +1,8 @@
 # Asset manifest · Production register
 
-**TITLE.walk 2** · [Desktop opening](documentation/desktop-play.md) uses procedural suit details and a separate visor environment in web/src/workshop/portrait-suit.ts and web/src/orbital-cover.ts. The ten compositions are fictional. The live spacewalk retains its original geometry and motion budget. See [X18 through X24](research/spacewalk.md) for the comparison material.
+**TITLE.walk 3** · [Desktop opening](documentation/desktop-play.md) includes a sealed glove with turned wrist and rounded, ribbed digits, a reflected planetary limb and an approximation of hardware crossing the glass. See web/src/workshop/portrait-glove.ts, portrait-suit.ts and web/src/portrait-glass.ts. The ten compositions are fictional. Live spacewalk geometry remains separate. See [suit and glove evidence](research/spacewalk.md#opening-gloves-and-optics).
+
+**TITLE.earth 1** · [Opening light study](research/earth.md#opening-planet) uses title-day.jpg, title-clouds.jpg and title-night.jpg from the existing verified NASA inputs through tools/earth_data.py. Web/src/opening-earth.ts computes the rotating sphere and rim light. These files never feed the mission view, navigation or the Dawn comparison.
 
 **SHOP.atlas** · Original [parts catalogue](documentation/desktop-play.md#build-and-fly). The authoring sheet at web/src/workshop/parts.webp shows all 47 catalogue entries rendered from the procedural models and unmarked public vehicle in the same order as the in-game list. Each tile frames the part independently. Its apparent size does not indicate physical scale. For reproduction and edge tests use web/test/part-studio.mjs. Rebuild if models or catalogue order change.
 

@@ -14,7 +14,7 @@ import type {EarLibrary} from '../acoustics'
 
 // Keep completed work on a failed connection. Retrying replaces only rejected
 // promises. The renderer receives one complete set before it can leave design.
-export function scenery(low:boolean,ship:ReturnType<typeof loadVehicle>){
+export function scenery(low:boolean,ship?:ReturnType<typeof loadVehicle>){
   const ready=new Set<string>(),tasks:string[]=[]
   function task<T>(name:string,load:()=>Promise<T>){
     tasks.push(name)

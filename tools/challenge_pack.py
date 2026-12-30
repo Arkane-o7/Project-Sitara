@@ -28,7 +28,7 @@ moon-low.bin moon-low.jpg moon.bin moon.jpg night-world-low.bin night-world.bin 
 pad-low.glb pad.glb peninsula-night.bin peninsula.jpg pilot.mjs pilot.wasm recovery-low.glb
 recovery.glb reference.json region.jpg rig.glb section.mjs section.wasm shar-low.bin shar.bin
 shar.jpg shore.bin site.json sources.json sriharikota.jpg stands-low.bin stands.bin three-LICENSE.txt
-vehicle-low.glb vehicle.glb wasm-notices.txt world.200412.3x5400x2700.jpg
+vehicle-low.glb vehicle.glb wasm-notices.txt title-day.jpg title-clouds.jpg title-night.jpg world.200412.3x5400x2700.jpg
 """.split())
 TERRAIN = {"mars.bin","mars-low.bin","mars-datum.bin","moon.bin","moon-low.bin",
            "moon-approach.bin","moon-low-approach.bin"}

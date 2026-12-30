@@ -32,6 +32,17 @@ def layers(cache=ROOT/"assets/cache"):
         yield output
 
 
+def title_layers(folder,day,night,cover):
+    """Small cylindrical textures for the animated title only, before scene loads."""
+    for src,name,size,quality in [(day,"title-day.jpg",2048,86),
+                                  (cover,"title-clouds.jpg",2048,88),
+                                  (night,"title-night.jpg",2048,92)]:
+        args=["magick",src,"-resize",f"{size}x{size//2}!"]
+        if src==cover:
+            args+=["-channel","R","-separate","+channel"]
+        subprocess.run([*args,"-strip","-quality",str(quality),folder/name],check=True)
+
+
 def weather(folder,night,cover):
     """One non-colour, north-up RGB pack. R city, G historical cloud, B illustrative detail."""
     detail=folder/"clouds.bin"

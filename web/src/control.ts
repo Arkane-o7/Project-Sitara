@@ -96,7 +96,7 @@ export function missionControl(world:World,pilot:Pilot,act:(name:Command,value?:
   let station=1,confirm=false
   const job=$<HTMLSelectElement>('#job')
   job.onchange=()=>{switchRole(Number(job.value));focus()}
-  const graph=plot(),map=rangeMap(world.dayImage)
+  const graph=plot(),map=rangeMap(()=>world.dayImage)
   let orbitPage=false,tracked=-1
   map.field.onchange=()=>{act('track',Number(map.field.value));focus()}
   const votes=stations.map(s=>row('#votes','<b>'+s+'</b><strong></strong><span></span>'))

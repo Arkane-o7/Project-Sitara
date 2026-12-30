@@ -57,7 +57,7 @@ const info=(t:RangeTrack)=>{
 // Plate carrée window on the same December mosaic as the 3D Earth.
 // Enclose the pad, the received track and the conditional coast endpoint.
 // No frame can append a predicted position to the observed trace.
-export function rangeMap(image:HTMLImageElement){
+export function rangeMap(image:()=>HTMLImageElement){
   const box=$('#groundScope'),status=$('#mapStatus'),foot=$('#scopeInfo')
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')!
   const release=()=>{canvas.remove();last='';current=undefined}
@@ -106,7 +106,7 @@ export function rangeMap(image:HTMLImageElement){
     ctx.globalAlpha=.73
     for(const shift of [-360,0,360]){
       if(px(shift+180)<=0||px(shift-180)>=w)continue
-      ctx.drawImage(image,px(shift-180),py(90),360*unit,180*unit)
+      ctx.drawImage(image(),px(shift-180),py(90),360*unit,180*unit)
     }
     ctx.globalAlpha=1
     const grid=unit>55?1:unit>26?2:5

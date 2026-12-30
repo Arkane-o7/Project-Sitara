@@ -4,6 +4,8 @@ import {selector as $,options,problem} from './platform'
 import {Simulator,designs,canDeploy,type State} from './workshop/vehicle'
 import {openScene} from './workshop/scene'
 import {symbol} from './symbol'
+import {openingEarth} from './opening-earth'
+import {preflight} from './workshop/preflight'
 import {cardName,classic,firstCard} from './orbital-cover'
 import {Archive} from './workshop/programme'
 const clock=(t:number)=>[Math.floor(t/60),Math.floor(t%60)].map(v=>String(v).padStart(2,'0')).join(':')
@@ -31,8 +33,9 @@ async function start(){
   const chooser=$<HTMLSelectElement>('#vehicle')
   list.forEach((c,i)=>chooser.add(new Option(c.name,String(i))))
   $('#preset').hidden=list.length<2
-  const [scene,catalog]=await Promise.all([openScene(canvas),sim.request('parts')])
-  await scene.prepare()
+  const [scene,catalog,planet]=await Promise.all([openScene(canvas,'title'),sim.request('parts'),classic?undefined:openingEarth()])
+  const gate=preflight(scene)
+  if(classic)await scene.prepare()
   scene.catalogue(catalog.catalogue!)
   let mode:Mode='ready',paused=false,busy=false,dirty=true
   let age=0,variant=firstCard,moving=!reduced,coverTime=0
@@ -63,9 +66,13 @@ async function start(){
     dirty=true
   }
   const timeStep=()=>running()?rate():0
+  let quiet:boolean|undefined
   function controls(){
-    button('speaker').replaceChildren(symbol(audio.quiet()?'mute':'speaker'),audio.quiet()?'Sound off':'Sound on')
-    button('speaker').setAttribute('aria-pressed',String(!audio.quiet()))
+    if(quiet!==audio.quiet()){
+      quiet=audio.quiet()
+      button('speaker').replaceChildren(symbol(quiet?'mute':'speaker'),quiet?'Sound off':'Sound on')
+      button('speaker').setAttribute('aria-pressed',String(!quiet))
+    }
     label('freeze',paused?'Resume':'Pause')
     $('#paused').hidden=!paused
     if($('#hud').hidden)return
@@ -92,7 +99,7 @@ async function start(){
   }
   function draw(){
     controls()
-    if(ready()&&!classic)scene.cover(s,age,variant,$('#intro'))
+    if(ready()&&planet)scene.cover(planet,age,variant,$('#intro'))
     else scene.draw(s)
     if(running())audio.send(scene.mix(s,rate()))
     else audio.send()
@@ -111,9 +118,11 @@ async function start(){
     roll=0
     clearTimeout(message);label('last','')
     s=await sim.build(ship)
-    scene.rebuild(ship,s)
-    scene.switchTo('chase')
-    scene.turn(104,5)
+    if(classic){
+      scene.rebuild(ship,s)
+      scene.switchTo('chase')
+      scene.turn(104,5)
+    }
     transition('ready')
     button('lift').disabled=s.twr<=1
     if(button('lift').disabled)label('tip','Too heavy to lift. Pick another design or add engines.')
@@ -197,6 +206,9 @@ async function start(){
     if(ready()){
       if(button('lift').disabled)return
       void audio.enable()
+      if(!await gate.request()||document.hidden&&!options.has('manual'))return
+      scene.rebuild(ship,s)
+      previous=performance.now()
       await request('go')
       transition('flight')
       scene.switchTo('chase')
@@ -313,6 +325,7 @@ async function start(){
     requestAnimationFrame(loop)
   }
   await reset()
+  gate.warm()
   window.advanceTime=async(ms:number)=>{
     while(busy)await new Promise(r=>setTimeout(r,1))
     if(!live&&ms>0){

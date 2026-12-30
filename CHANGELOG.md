@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The opening scenes and hangar respond while flight scenery downloads. See the Earth and satellite reflected in the crew visors, the new gloves and the illuminated subcontinent in Night shift. A pending First Signal launch can be cancelled without advancing time.
+
 - The [hangar](documentation/desktop-play.md#slow-connections) can assemble rockets before the launch site arrives. Cancel a pending launch, keep editing or retry a missing download with the same rocket.
 
 - The [version log](https://sitara-first-signal.vercel.app/versions.html) links to a 74-second game film showing the builder, a fictional crew launch and a separate satellite deployment.

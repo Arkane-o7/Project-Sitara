@@ -18,7 +18,10 @@ try{
   await page.waitForFunction(()=>!document.querySelector('#lift')?.disabled&&document.querySelector('#loading')?.hidden,null,{timeout:100000})
   await shot('welcome')
   console.log('Ready in',Math.round(performance.now()-started),'ms')
+  const launch=performance.now()
   await page.getByRole('button',{name:/Launch/}).click()
+  await page.locator('#hud').waitFor({state:'visible',timeout:100000})
+  console.log('Flight after click',Math.round(performance.now()-launch),'ms, after navigation',Math.round(performance.now()-started),'ms')
   const aim=async label=>{
     await page.waitForFunction(()=>document.querySelector('#target.hit')&&parseFloat(document.querySelector('#strip').style.getPropertyValue('--pos'))>=49,null,{timeout:120000})
     await page.keyboard.press('Space')
