@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {execFileSync} from 'node:child_process'
 import {openBrowser} from './browser.mjs'
+import {Quaternion,Vector3} from 'three'
 
 const base=process.env.BASE??'http://127.0.0.1:4350'
 const out=process.env.ART??'../artifacts/mission-shots'
@@ -49,6 +50,15 @@ try{
         assert.equal(Number(v.state.tick),tick)
         if(matches.has(tick))assert.deepEqual(v.state,matches.get(tick))
         else matches.set(tick,v.state)
+        if(name==='orbit'){
+          // At the first sunset the Sun is almost dead astern. The directed
+          // camera should see the lit service end as well as the Earth.
+          const [w,x,y,z]=v.state.site
+          const sun=new Vector3(...v.state.sun).applyQuaternion(new Quaternion(x,y,z,w).invert())
+          const facing=-new Vector3(sun.x,sun.z,-sun.y).dot(new Vector3(...v.optics.forward))
+          console.log(tag,'orbital key cosine',facing)
+          assert.ok(facing>.36&&facing<.93,'lost the sunlit quarter of the orbital stack')
+        }
         assert.equal(await page.locator('#hud').isVisible(),false)
         assert.equal(await page.locator('#returnPanel').isVisible(),false)
         assert.deepEqual(errors,[])

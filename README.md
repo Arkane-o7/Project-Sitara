@@ -5,6 +5,8 @@ Pilot a fictional Gaganyaan rehearsal from Sriharikota. Choose assistance, steer
 
 ## Fly reentry from the cockpit
 
+[Play with the new light](http://127.0.0.1:4380/flight.html) · [Sunset](http://127.0.0.1:4380/flight.html?shot=orbit) · [Before and after](http://127.0.0.1:4382/). From main use `npm --prefix .local/mission-light/web run dev -- --port 4380 --force` with this prepared worktree. The local review runs from `python3 -m http.server --bind 127.0.0.1 --directory artifacts/review/Sitara-Daybreak 4382`.
+
 [Fly reentry from your seat](http://127.0.0.1:4185/flight.html?practice=entry) · [Low graphics](http://127.0.0.1:4185/flight.html?practice=entry&backend=gl&quality=low) · [Flight guide](documentation/entry-piloting.md#from-the-cockpit). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter → X**. Tap **LEFT** three times. Choose **2** for 10×. At blackout compare the two estimated misses and choose **LEVEL**. **8** changes instruments. Use **F2** for a photo, **F3** to record and **F5** to save. Web-32 predates this display.
 
 ## Fly the revised capsule

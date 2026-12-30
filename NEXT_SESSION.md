@@ -1,6 +1,6 @@
 # Handoff · Fly the entry by hand
 
-**Mission light.** The merged bezel controls passed together with the crew cameras on 4380. The packaged Mac build in artifacts/package/Sitara-Mac-Daybreak has a verified signature. Check artifacts/light/mac-* in .local/mission-light for the six offscreen suites. Then compare the sunset view at tick 176595 to artifacts/light/shine-mission-shots before capturing both web tiers.
+**Mission light.** Review the paired sunset and recovery frames on 4382. The pressurised bag tapes break up when the camera faces across them. Compare artifacts/light/lifeboat-water and the handover shot before changing the common fabric mesh. All six muted offscreen suites passed on the signed local Mac build in artifacts/package/Sitara-Mac-Daybreak.
 
 [Fly reentry from your seat](http://127.0.0.1:4185/flight.html?practice=entry) · [Low graphics](http://127.0.0.1:4185/flight.html?practice=entry&backend=gl&quality=low) · [Flight guide](documentation/entry-piloting.md#from-the-cockpit). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter → X**. Tap **LEFT** three times. Choose **2** for 10×. At blackout compare the two estimated misses and choose **LEVEL**. **8** changes instruments. Use **F2** for a photo, **F3** to record and **F5** to save. Web-32 predates this display.
 

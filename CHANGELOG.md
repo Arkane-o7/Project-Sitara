@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The automatic sunset shot now frames the lit end of the vehicle over the fading sky. Added blue atmospheric return on the hull and repeatable paired movie captures through crew transfer.
+
 - Assembly shadows now follow the fixed structure. Display reflections track the three live panels on crew visors. Added dynamic duct illumination in the steam, directional cloud scattering, cloud reflections on open water and contact shading for close camera cuts.
 
 - [Pilot the capsule through blackout](documentation/entry-piloting.md#from-the-cockpit). Operate the four switches beneath the screen, compare two predicted contacts, watch the measured angle follow your bank request and retry from your seat. The instrument stays in the picture when recording.

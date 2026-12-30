@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 · Matched shots and orbital sunset
+
+On 4380, `tsc -p web --noEmit`, `python3 tools/web_inputs.py`, `python3 tools/check_kit.py`, mission-shots, earthlight, assembly-light, site-light, flight-motion --full --both-movies and mission-inserts passed. Use `cd web && BASE=http://127.0.0.1:4380 ART=../artifacts/light/run-<test> node --experimental-strip-types test/<test>.mjs` with the local native PILOT. For the before side, built fde9528 in isolation with its mission files and served it on 4384. In .local/mission-light run `python3 tests/mission_motion.py gpu artifacts/light/{base,last}-flight-motion artifacts/light/{prior,final}-mission-inserts`, then repeat with gl. Both matched all 1,029 flight frames and 240 new insert frames. One automatic sunset setup deliberately changes camera and optics. Tried four earlier framings, rejected the lost wing and the absent horizon. The accepted Sun direction cosine at tick 176595 went from −0.646 to +0.435. The review uses a living egress sequence instead of the finished bookmark or an empty chair view. Output at artifacts/review/Sitara-Daybreak on main. Checked all 96 originals, both 63.45 s films and navigation at 390 and 1450 px. First wet and dry comparisons showed the float tapes disappearing. Check this next.
+
+An early Earth toggling run had a 26-pixel return mismatch. The original build also showed a one-channel difference in a separate sample. No thresholds changed. Seven repeat checks per instant in artifacts/light/hold and the full two-tier rerun passed. `python3 tests/airlight.py artifacts/light/{base,last}-site-light` measured tree values 7.50 → 18.90 High, 6.75 → 20.54 Low. All six muted offscreen packaged Mac suites at 1280 × 720 passed, 152 captures. The directed test selected the expected lens in 58/58. See artifacts/light/mac-*.log. Low had one 162.69 ms frame on the first measured arc. Keep the repeat separate.
+
 ## 2026-12-30 · Integrated entry controls and the new lighting
 
 Joined 1b5e10c to 9946c39. Keep the seat forecast repaint on each estimate, branch, run and pause change, then downsample the same canvas for the three shield reflections. Ran tsc --noEmit, bezel-entry and flight-crew-cuts on 4380. Nine entry sizes passed, including manual control, blackout and splash. Both sets of six crew cuts and instrument return passed. See artifacts/light/merge-*.

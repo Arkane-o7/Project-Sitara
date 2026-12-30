@@ -275,7 +275,8 @@ export class Cameras {
     const centre=frame.shipPoint([0,0,aimZ])
     const pad=frame.ground
     let aim=centre.clone(),glance=0
-    const lens=frameSize(42,39,30,23)
+    const reveal=directed&&live?coast:0
+    const lens=frameSize(42,39,30,23)+34*reveal
     const dirUp=frame.up
     c.up.copy(dirUp)
     switch(this.mode) {
@@ -429,9 +430,15 @@ export class Cameras {
           // Ease back above the drogues and preserve player orbit and zoom.
           const rim=returning*ease((f.altitude-9200)/21000)
           const side=trajectory.clone().cross(dirUp).normalize()
-          const distant=side.multiplyScalar(.96-.26*coast)
-            .addScaledVector(trajectory,-.36+.78*rim+1.14*coast+.048*service)
-            .addScaledVector(dirUp,.32-.244*rim+.135*coast-.031*service).normalize()
+          // Once the stack has completed the first circuit, carry the
+          // orbital reveal around the lit quarter. Projecting onto velocity
+          // takes us smoothly from the service end at sunset to the crew
+          // end at dawn. Pass over the stack to keep its broad wing axis
+          // across the frame. Always retain a radial component in the blend.
+          const lead=directed&&live?.54*frame.light.dot(trajectory):.78
+          const distant=side.multiplyScalar(.96-.26*coast-1.4*reveal)
+            .addScaledVector(trajectory,-.36+.78*rim+(.36+lead)*coast+.048*service)
+            .addScaledVector(dirUp,.32-.244*rim+.135*coast-.031*service+.087*reveal).normalize()
           offset.lerp(distant,ease((f.altitude-2000)/17000)).normalize()
         }
         // Look across the two drogues while the view widens. Ease out
