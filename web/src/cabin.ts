@@ -90,6 +90,7 @@ export function installCabin(m:Assembly,low:boolean){
   const s=Math.sin(.775),c=Math.cos(.775)
   const up=new T.Vector3(0,s,-c),normal=new T.Vector3(0,-c,-s)
   const axes=new T.Matrix4().makeBasis(new T.Vector3(-1,0,0),up,normal)
+  const monitors:T.Mesh[]=[]
   for(let i=0;i<3;i++){
     const geo=new T.PlaneGeometry(.3925,.2323)
     const uv=geo.attributes.uv
@@ -98,6 +99,7 @@ export function installCabin(m:Assembly,low:boolean){
     monitor.position.copy(local(part.sockets['panel'+(i+1)])).sub(pivot)
       .addScaledVector(up,.014).addScaledVector(normal,.0258)
     monitor.quaternion.setFromRotationMatrix(axes)
+    monitors.push(monitor)
     cabin.add(monitor)
   }
   const lamps=[-1,1].map(side=>{
@@ -125,5 +127,6 @@ export function installCabin(m:Assembly,low:boolean){
     }
   }
   const report=()=>({...windows.report(),painted,inner:inner.position.toArray(),outer:outer.position.toArray(),active:cabin.visible})
-  return {update,report,windows}
+  const screen=(seat:number)=>cabin.visible?monitors[seat-1]:undefined
+  return {update,report,windows,screen}
 }

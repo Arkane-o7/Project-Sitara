@@ -341,6 +341,13 @@ export class Cameras {
             c.fov=Math.min(93,c.fov+moving.lift*38)
           }
         }
+        if(!side&&!moving&&this.cabinPanel&&!this.composition&&!this.review&&!this.lookBack&&
+            innerWidth<=600&&innerWidth<innerHeight){
+          // At the seated lens the key row is 64% down the viewport.
+          // Leave the lower 315 pixels for the key edge, stick and stage.
+          const rise=Math.min(68,Math.max(0,315-innerHeight*.36))
+          if(rise)c.setViewOffset(innerWidth,innerHeight,0,rise,innerWidth,innerHeight)
+        }
         if(!side&&f.phase==='pad'&&f.access.manual){
           const a=f.access
           const t=this.ingress===undefined?1:(Number(f.tick)-this.ingress)/ingressTicks

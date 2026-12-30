@@ -1,0 +1,28 @@
+/* The entire legend and cap form one touch target. Leave the actual key,
+   its travel shadow and the readout visible. This layer never enters a take. */
+#hud #bezel button:not(.bright){
+ --lamp:#b4f4eb;--cap:36px;
+ position:absolute;top:-22px;left:-32px;width:64px;height:60px;
+ display:flex;align-items:flex-end;justify-content:center;padding:0 0 1px;
+ color:var(--lamp);background:none;border:0;touch-action:manipulation;
+ font:650 12px/16px var(--mono);letter-spacing:.035em;
+ text-shadow:0 1px 3px #020912,0 0 4px #020912,0 0 5px #020912;
+ user-select:none;-webkit-user-select:none
+}
+#hud #bezel button:first-child{--lamp:#ffcc76}
+#hud #bezel button:last-child{--lamp:#ffb4a1}
+#bezel button::before{
+ content:"";position:absolute;left:50%;top:22px;
+ width:calc(var(--cap) + 5px);height:calc(var(--cap)*.63 + 5px);
+ transform:translate(-50%,-50%);box-sizing:border-box;border:1.5px solid var(--lamp);
+ border-radius:3px;box-shadow:0 0 0 1px #04101dcc,0 0 7px #a0eafb33
+}
+#bezel button:hover::before,#bezel button:focus-visible::before{
+ border-width:2px;box-shadow:0 0 8px var(--lamp),inset 0 0 11px var(--lamp)
+}
+#bezel button:active::before{background:var(--lamp)}
+
+@media(max-width:600px) and (orientation:portrait){
+ #hud #bezel button:not(.bright){top:-39px;align-items:flex-start}
+ #bezel button::before{top:39px}
+}

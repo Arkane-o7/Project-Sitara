@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Operate the [cockpit keys](documentation/cockpit.md) from the selected seat. You can secure a belt, seal the covers, hold a count, answer Crew systems, take flight control and stage. The first tracking feed now prepares before the simulation clock continues.
+
 - Manual boarding now prepares the [turn into the seat](documentation/m1-ingress.md#keeping-the-turn-in-view) before starting it. The access arm, supervised pad and saved countdowns queue graphics work on supporting browsers.
 
 - [Web-30 Drift](documentation/web-30-drift.md) adds the orbital crossing and revised boarding views to the offline game. The new ZIP option skips a second staging copy, verifies the archived files and includes updated keyboard instructions.

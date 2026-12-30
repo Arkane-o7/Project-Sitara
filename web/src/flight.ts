@@ -1,4 +1,5 @@
 import './flight.css'
+import {cockpitKeys} from './bezel'
 import {entryBank} from './entry-bank'
 import {landingResult} from './contact-result'
 import {touchdown} from './touchdown'
@@ -216,7 +217,11 @@ async function start(){
       if(!await begin(record,false,card,false,!record&&id===5,id))training.show(!onTitle)
     })}
   })
-  const act=(name:Command,value=0)=>queue(()=>replay.active?Promise.resolve():pilot.act(name,value))
+  const act=(name:Command,value=0)=>queue(async()=>{
+    if(replay.active)return
+    await pilot.act(name,value)
+    if(name==='role'&&value!==1)await receiverView()
+  })
   const float=mobility(pilot,act,canvas,world.cameras,mode=>setCamera(mode),()=>!motion,message=>notice(message,'event'))
   const burn=serviceBurn(pilot,act,canvas)
   const bank=entryBank(pilot,queue,canvas)
@@ -535,6 +540,10 @@ async function start(){
     refresh()
     if(visiting()>=0)measureSite()
   }
+  const syncKeys=cockpitKeys(world.cameras,world.screen,()=>({
+    f:pilot.state,command,enabled:display&&!hud.hidden&&!onTitle&&!beginning&&!composing&&!inspecting&&
+      !replay.active&&!replay.pending&&!desk.visible()&&!drawer.open
+  }),canvas)
   let drawnWidth=innerWidth,drawnHeight=innerHeight,listener=0
   let inspectionFrame=-1
   function draw(){
@@ -547,10 +556,16 @@ async function start(){
       if(cross)world.cameras.ingress=Number(pilot.state.tick)
     }
     const auto=directed&&!composing&&!onTitle&&!inspecting&&!desk.visible()
-    world.cameras.cabinPanel=!!pilot.state.mobility&&!composing&&display&&!replay.active&&!desk.visible()&&!capture.recording()
+    // Keep the seated crop that was on screen when recording began.
+    // Neither tapping a key nor hiding the overlays should reframe a take.
+    const seated=world.cameras.mode==='seat'&&!pilot.state.mobility
+    if(!seated||!capture.recording())
+      world.cameras.cabinPanel=(!!pilot.state.mobility||seated)&&!composing&&
+        display&&!replay.active&&!desk.visible()&&!capture.recording()
     const prior=world.cameras.mode
     if(observing&&pilot.state.field)plan(pilot.state.field,world.cameras.yaw)
     desk.room.draw(pilot.state,()=>world.draw(pilot.state,onTitle,elapsed,inspecting,auto))
+    syncKeys()
     if(auto && prior!==world.cameras.mode){
       audio.reset()
       refresh()
@@ -637,6 +652,30 @@ async function start(){
     }
     await new Promise(requestAnimationFrame)
     await new Promise(requestAnimationFrame)
+  }
+  let receiverOpen=false
+  async function receiverView(){
+    if(receiverOpen||beginning||onTitle||!desk.visible()||world.cameras.mode!=='remote'||
+        composing||capture.recording()||inspecting||desk.room.visible())return
+    // The pad tracker sees the whole vehicle and site. Its light set can
+    // be new even after an entire walk and all three cockpit views.
+    beginning=true
+    try{
+      text('#loadingMessage','Connecting the tracking camera…')
+      $('#loading').hidden=false
+      await new Promise(requestAnimationFrame)
+      if(world.parallelShaders)await world.prepareGround(pilot.state)
+      world.draw(pilot.state,false,0)
+      await presentView()
+      receiverOpen=true
+    }finally{
+      previous=performance.now()
+      waveClock=undefined
+      beginning=false
+      $('#loading').hidden=true
+      refresh()
+      if(desk.visible())desk.focus()
+    }
   }
   let cabinOpen=false
   async function boardView(){

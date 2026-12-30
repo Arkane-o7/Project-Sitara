@@ -56,7 +56,7 @@ button,select,a,dialog{pointer-events:auto;touch-action:manipulation}
 }
 /* Keep the control layout measurable for framing during the first draw.
    Expose it to keyboard and accessibility tools when input is ready. */
-#loading:not([hidden])~#hud{visibility:hidden}
+#loading:not([hidden])~:is(#hud,#desk){visibility:hidden}
 #home{background:linear-gradient(90deg,#03070bf0,#03091279 35%,transparent 69%),linear-gradient(0deg,#04090fc9,transparent 22%)}
 .stamp,header,footer{display:flex;align-items:center;position:absolute;left:var(--x);right:var(--x);gap:16px}
 .stamp,header{top:var(--y)}

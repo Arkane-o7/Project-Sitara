@@ -9,6 +9,8 @@ Pilot a fictional Gaganyaan rehearsal from Sriharikota. Choose assistance, steer
 
 ## Try the development build
 
+[Fly from the cockpit](http://127.0.0.1:4185/flight.html) · [Start at the hatch approach](http://127.0.0.1:4185/flight.html?arm=1) · [Instrument guide](documentation/cockpit.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **F**, then **X**. Use **HOLD** under the display to stop the countdown. **RESUME** continues. Tap **W** after release, select **MAN SEP** and wait for **STAGE** at booster burnout. **F2** opens photo mode. **F3** records your flight. The offline Web-30 package predates the clickable keys.
+
 [Fly HLVM3](http://127.0.0.1:4185/flight.html) · [Low graphics](http://127.0.0.1:4185/flight.html?backend=gl&quality=low) · [Flight controls](documentation/piloting.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **F**. The launch guide shows the current controls. After liftoff tap **W** to pitch forward and release to follow guidance. Use **V** to stage by hand, **Enter** to release the boosters once spent and **X** for your seat. **F2** opens photo mode. **F3** records during flight.
 
 [Move in First orbit](http://127.0.0.1:4185/flight.html?practice=orbit) · [Cabin guide](documentation/m3-mobility.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter**, then **B** to unbuckle. **W** pushes off. At the rail, **A** sends you across to 03. Try **F** to catch, then **H** for assistance. **X** changes the view, **Z** looks out above the seats and **B** brings you back. When secured, use **R** to steer the module. **F2** takes you to photo mode and **F3** starts or stops recording.
