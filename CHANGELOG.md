@@ -1,6 +1,8 @@
 # Sitara changelog
 
 ## Unreleased
+- [Web 35 Saathi](documentation/saathi.md#web-35) is a local offline checkpoint with orbital burns, Fleet, guided flight and docking. The earlier Daybreak and Hangar builds are preserved.
+
 - Choose [Dock satellites](documentation/hangar.md#dock-a-pair) or Saathi 01 in My rockets. Fly the pair on the carrier's clock, look along the port from a moving camera, hold, dock, transfer power and release. Keep the whole exercise in a flight save.
 
 - [Saathi](research/saathi.md) adds a twin satellite payload to the simulation. Guide an approach, fire translation jets, capture gently, exchange power and separate again.

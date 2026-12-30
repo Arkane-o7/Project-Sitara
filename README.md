@@ -4,6 +4,8 @@
 Pilot a fictional Gaganyaan rehearsal from Sriharikota. Choose assistance, steer the rocket, shed spent stages and see whether your trajectory clears Earth. Explore the vehicle, take a crew seat or run a control desk. Review a recording and fly a different branch. [SITARA](PROJECT_VISION.md) is a working title. Both the local browser and desktop clients use the C++ flight model. New controls arrive in the browser first.
 
 ## Local playable package
+[Play Web 35](http://127.0.0.1:4385/flight.html) · [Dock satellites](http://127.0.0.1:4385/hangar.html) · [Low graphics](http://127.0.0.1:4385/hangar.html?backend=gl&quality=low) · [Offline checks](documentation/saathi.md#web-35). From main run `python3 .local/crew-loop/artifacts/package/Sitara-Web-35-Saathi/serve_web.py --port 4385`. Choose **First flight** for a lesson or **Build rocket → My rockets → Saathi 01 → Launch**. Use **100×** to orbit. Deploy and watch the nose open, then **20×** to reach the hold. **W/S** move closer or away, **H** brakes and **Enter** docks. Try **V** for a close view, **F2** for a photo and **F3** for video.
+
 
 [Play Daybreak](http://127.0.0.1:4383/flight.html) · [Low graphics](http://127.0.0.1:4383/flight.html?backend=gl&quality=low) · [Build a rocket](http://127.0.0.1:4383/hangar.html) · [Review before and after](http://127.0.0.1:4382/) · [Scene notes and test results](documentation/daybreak.md)
 

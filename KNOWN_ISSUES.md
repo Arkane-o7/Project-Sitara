@@ -1,5 +1,5 @@
 # Known issues and untested targets
-- [Saathi](documentation/saathi.md) is an original docking exercise for a pair released by one launch. The carrier owns both craft. There is no arbitrary fleet docking, panel collision model, measured interior or native visual integration. The 4185 browser build passed the two desktop renderers and two small layouts. A real low-end PC remains untested.
+- [Saathi](documentation/saathi.md) is an original docking exercise for a pair released by one launch. The carrier owns both craft. There is no arbitrary fleet docking, panel collision model, measured interior or native visual integration. The 4185 preview and extracted Web 35 at 4385 passed both desktop renderers and two small layouts. A real low-end PC remains untested.
 
 
 - [Workshop](research/workshop.md) hardware and failure limits are fictional. [Browser controls](documentation/hangar.md) pass both renderers. The [shared programme](documentation/hangar.md#share-a-mission-clock) is browser-only. Mutual collision, pad clearance, multi-burn queues, workshop recovery and very long fleet histories remain open. [Web 33](documentation/web-33-hangar.md) runs locally on 4373. Live clips depend on the browser recording format and audio availability.

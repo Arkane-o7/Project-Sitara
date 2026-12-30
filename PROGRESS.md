@@ -2,6 +2,11 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · Web 35 offline
+
+- Built `python3 tools/package_web.py Sitara-Web-35-Saathi --zip-only` with the extra monitored locations. Extraction, audit, verify-only, both offline renderers, First flight, construction, save recovery, fleet and docking passed at 4385. See [package, evidence, exact source and hash](documentation/saathi.md#web-35). Verified the annotated tag and its peeled commit against origin after correcting a shell refspec.
+- Rebuilt both pilots, effects, mixer and section in main, refreshed the prepared inputs and rechecked all 46. Crew worktree logs `artifacts/verify/sathi20-*` include 36 matching fleet commands and 77 for Saathi. Native satellite visuals and Windows remain open.
+
 ## 2026-12-30 UTC · M5 · Saathi in the browser
 
 - [Fly Saathi 01](documentation/hangar.md#dock-a-pair) at 4185. The first check failed on the missing mission. Space also activated the last power button after a pointer click. Fixed pointer focus. Reframed the shell release, rebuilt the wings and open docking mechanism, and repeated both [registered views](documentation/saathi.md).

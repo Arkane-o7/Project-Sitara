@@ -1,4 +1,6 @@
-# Handoff · Daybreak and the flight workshop
+# Handoff · Web 35 Saathi and Daybreak
+
+[Play Web 35](http://127.0.0.1:4385/flight.html) · [Dock satellites](http://127.0.0.1:4385/hangar.html) · [Low graphics](http://127.0.0.1:4385/hangar.html?backend=gl&quality=low) · [Offline checks](documentation/saathi.md#web-35). From main run `python3 .local/crew-loop/artifacts/package/Sitara-Web-35-Saathi/serve_web.py --port 4385`. Choose **First flight** for a lesson or **Build rocket → My rockets → Saathi 01 → Launch**. Use **100×** to orbit. Deploy and watch the nose open, then **20×** to reach the hold. **W/S** move closer or away, **H** brakes and **Enter** docks. Try **V** for a close view, **F2** for a photo and **F3** for video.
 
 [Play Web 34c](http://127.0.0.1:4383/flight.html) · [Low](http://127.0.0.1:4383/flight.html?backend=gl&quality=low) · [Hangar](http://127.0.0.1:4383/hangar.html) · [Compare 29 moments](http://127.0.0.1:4382/) · [Launch locally](README.md#local-playable-package) · [Test results](documentation/daybreak.md)
 
@@ -12,7 +14,7 @@
 
 [Dock two satellites](http://127.0.0.1:4185/hangar.html) · [Low graphics](http://127.0.0.1:4185/hangar.html?backend=gl&quality=low) · [Control guide](documentation/hangar.md#dock-a-pair) · [Comparison](documentation/saathi.md). Run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force` from main. Choose **My rockets → Saathi 01 → Launch**, then **100×**. At orbit deploy the twins, use **20×** to reach the hold, **V** to see B, **W/S** to close or back away and **H** to brake. **Enter** guides the approach. Try **F2** for a still just before contact or **F3** for a recording. Transfer power and undock.
 
-Next on feature/flight-controls, package the current browser branch as Web 35, verify extraction, controls and offline saves and refresh the main generated inputs. Then compare the existing lunar ephemeris and stage reserves with a playable Moon encounter. Preserve the guided rehearsal, Web 33 and Daybreak. The 19000 lighting comparison remains open.
+Next on feature/flight-controls, implement a Moon encounter from the actual player-built parking orbit. Test launch epoch effects, transfer cost, flyby distance, missed timing, crew rehearsal isolation and recovery from the journal. Keep the archived builds running. The 19000 lighting comparison remains open.
 
 [Fly the new capsule](http://127.0.0.1:4185/flight.html) · [Low graphics](http://127.0.0.1:4185/flight.html?backend=gl&quality=low) · [Cover and flight checks](documentation/capsule-cover.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **P → 5 → Enter**, then **1** to watch the cover lift away at real speed. Try **P → 2 → Enter** from the title for night reentry. Use **U** for a clear view, **F2** for a photo and **F3** to record. Web-32 retains the earlier geometry.
 
