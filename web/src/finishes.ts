@@ -7,7 +7,7 @@ const periods={paint:.71,brushed:.28,foil:.46,fabric:.074,rubber:.19,deck:.43,st
 type Finish=keyof typeof periods
 const families:Record<Finish,string>={
   paint:'ceramic chalk guard rail beam truss oxide wall cladding railhead crane enamel piping plate ferry transom strake coaming',
-  brushed:'alloy steel gunmetal chrome copper nickel seam valve collar hinge aluminiumStatus',
+  brushed:'alloy steel gunmetal burnish chrome copper nickel seam valve collar hinge aluminiumStatus',
   foil:'foil gilt',
   fabric:'fabric pressure ivory bib welting webbing gloves tape cuff lap jacket liner cotton0 cotton1 cotton2 seatCloth',
   rubber:'rubber seal tread rubber_pad neoprene rib palm',

@@ -66,7 +66,7 @@ dialog button{margin-top:1em}
  h1{font-size:1.55rem}.measure{display:none}
  #parts{display:flex;overflow:auto;max-width:100%;border:0;scrollbar-width:thin;margin:.3em 0}
  #parts button{white-space:nowrap;font-size:.9rem;min-height:40px;padding:.4em .7em}
- #parts small,.tools>label,#note p,#note a{display:none}
+ #parts small,.tools>label{display:none}
  #note{padding:0;margin:0;border:0}#note h2{margin:.17em 0;font-size:1rem}
  #sweep,#cut-tools{display:flex;gap:.6em;align-items:center;white-space:nowrap}
  .timeline{flex-wrap:wrap;gap:.2em;padding:.5em;left:var(--margin);bottom:8vh;width:calc(100% - 2 * var(--margin));justify-content:space-between}
@@ -86,7 +86,7 @@ button{ text-shadow:inherit }
  #parts{scroll-snap-type:x proximity}
  #parts button{scroll-snap-align:start}
  #note a{display:inline-block;min-width:44px;line-height:2.1}
- #note p:last-of-type{display:block;font-size:.8rem}
+ #note p{font-size:.86rem}
  .tools{max-height:26dvh;bottom:6vh;scrollbar-width:thin}
  .tools select{margin-bottom:.2em}
 }

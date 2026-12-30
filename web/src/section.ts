@@ -1,4 +1,4 @@
-import {surfaceCoordinates} from './surface-uv'
+import {surfaceCoordinates} from './surface-uv.ts'
 import * as T from 'three/webgpu'
 
 type Library={

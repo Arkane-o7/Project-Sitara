@@ -8,6 +8,7 @@ from mathutils import Vector
 from paint import letters
 from escape import hardware
 from service import service
+from cryogenic import cryogenic
 from livery import agency, tricolour
 from cabin import crew,cover
 from connections import receivers
@@ -241,10 +242,11 @@ def liquid(detail):
     return p
 
 def upper(detail):
-    p = Part("CY","C32-G · Cryogenic stage",(0,0,23.51),["G01","G05","G13","G15","G17","G38"],detail)
+    p = Part("CY","C32-G · Cryogenic stage",(0,0,23.51),["G01","G05","G13","G15","G17","G38",
+             "G21","G22","G175","G176","G177","G178","G179"],detail)
     p.band("frost",23.51,2,10.49,depth=.058,layer="shell")
-    engine(p,0,21.47,1.28)
-    tank(p,24.1,27.17,1.86,"alloy")
+    cryogenic(p)
+    tank(p,24.33,27.23,1.91,"alloy")
     tank(p,27.31,33.7,1.86,"foil")
     p.band("carbon",23.52,2.023,2.52)
     p.band("steel",33.76,2.032,.19)
@@ -276,7 +278,6 @@ def upper(detail):
         p.rod("steel",polar(a,2.16,31.51),polar(a,2.308,31.51),.084,.073,n=12)
         p.rod("black",polar(a,2.308,31.51),polar(a,2.32,31.51),.064,n=12)
     p.socket("vent",polar(1.99,2.32,31.51))
-    p.socket("nozzle",(0,0,21.47))
     for sign, side in ((-1,"west"),(1,"east")):
         lens(p,side,(sign*2.14,.06,30.60),(sign*.2,-.166,-1),
              (sign*2.08,.06,30.75),(.22,.166,.14))

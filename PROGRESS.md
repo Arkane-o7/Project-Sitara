@@ -2,6 +2,16 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M1 and M4 · Inspect a CE20 reconstruction during upper flight
+
+[Practice upper cutoff](http://127.0.0.1:4185/flight.html?practice=upper) with the [revised CE20](documentation/ce20.md). From main use `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter**, then **I**. Pause for a closer look. Choose **Cryogenic stage → Isolate → CE20 engine → Filter** and select **Section**. **I** returns you to the ship. Resume and cut near zero speed error. The ship keeps flying in inspection unless paused.
+
+The Web-27 source checkpoint 702c9beb39c253775f70c10a3fcb1fe1cf6c3e5c reached both remote branches. Verified annotated tag playable-m1-web-27-pilot object 67899f9c3e1afddecc1aab87d5728dcf439f54c7 and its peeled commit with ls-remote. Local archive only. Main browser package and kit checks passed again. [Storage](STORAGE.md) records the verified staging deduplication.
+
+Ran `python3 tools/assets.py --out artifacts/verify/bell22-pack`, `python3 tests/cryogenic.py build/assets`, `python3 tools/ce20_survey.py build/assets artifacts/verify/bell32-results --check` with the prior package and local reference switches, and the [neutral, browser and flight checks](documentation/ce20.md). New wall residuals were 0.255–0.559% median in two camera registrations. The high and low exports have 377 and 107 connected closed solids from the engine to the case. Fixed shared pipe ends. Checked the adjacent cabin, escape, pad and service sweeps. Stage envelope and flight remained consistent with Web-27. No change to the pilot or its inputs.
+
+The Node section script initially could not resolve surface-uv. The TypeScript extension now resolves in its declared no-emit project. After Vite lost the optimized dependency cache, its local Three imports returned HTTP 504. Restarted only the affected Vite process with --force. Fixed hidden mobile descriptions and a narrow selector. Lab, upper-study, upper-look, study, section-stress, sections, types, 46 inputs and kit passed. See bell22 through bell34 under artifacts/verify. Repeated section redraws still take around 45 ms High and 13 ms Low. The stern goes dark in some views. The old jet exceeds the outlet. Desktop parity, physical device and low-end checks remain open.
+
 ## 2026-12-29 UTC · M1 and M2 · Fly Web-27 Pilot from an extracted copy
 
 The [playable archive and evidence](documentation/web-27-pilot.md) bring manual upper cutoff and the return map together. From main use `python3 .local/crew-loop/artifacts/verify/launch27-01/Sitara-Web-27-Pilot/serve_web.py --no-open --port 4363`. The guide check first caught missing practice instructions. Fixed both guides. Built with `python3 tools/package_web.py Sitara-Web-27-Pilot`. Verified the ZIP, extracted 78 files, checked both Mac launchers and ran the actual game from the extraction. Runtime source cadea6c. The local ZIP and logs stay ignored.

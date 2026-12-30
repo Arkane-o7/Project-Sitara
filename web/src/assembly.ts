@@ -119,6 +119,7 @@ function surfaces(parent:T.Object3D,prefix:string,id:(i:number)=>string){
 export function measure(model:Assembly) {
   const bounds=new T.Box3()
   let capsuleRadius=0,capsuleBase=Infinity,capsuleTop=-Infinity
+  const upperEngine={exit:Infinity,throat:Infinity,lip:0,bore:Infinity,sideExit:Infinity}
   const motors:Record<string,{center:number,size:number[],tip:number}>={}
   const v=new T.Vector3()
   model.ship.updateMatrixWorld(true)
@@ -136,6 +137,18 @@ export function measure(model:Assembly) {
           capsuleBase=Math.min(capsuleBase,v.y)
           capsuleTop=Math.max(capsuleTop,v.y)
         }
+        if(id==='CY'&&obj.userData.surface==='bell'){
+          const radius=Math.hypot(v.x,v.z)
+          upperEngine.throat=Math.min(radius,upperEngine.throat)
+          if(v.y<upperEngine.exit-1e-5){
+            upperEngine.exit=v.y
+            upperEngine.bore=upperEngine.lip=radius
+          }else if(Math.abs(v.y-upperEngine.exit)<1e-5){
+            upperEngine.bore=Math.min(upperEngine.bore,radius)
+            upperEngine.lip=Math.max(upperEngine.lip,radius)
+          }
+        }
+        if(id==='CY'&&obj.userData.surface==='turbine')upperEngine.sideExit=Math.min(v.y,upperEngine.sideExit)
         if(obj.userData.surface==='shell')shell.expandByPoint(v)
         if(obj.userData.surface==='crown'&&v.y>25.7499)crown.expandByPoint(v)
       }
@@ -164,5 +177,5 @@ export function measure(model:Assembly) {
       }
     })
   }
-  return {ground,height:bounds.getSize(v).y,motors,capsule:{diameter:2*capsuleRadius,base:capsuleBase,top:capsuleTop}}
+  return {ground,height:bounds.getSize(v).y,motors,upperEngine,capsule:{diameter:2*capsuleRadius,base:capsuleBase,top:capsuleTop}}
 }

@@ -25,6 +25,10 @@ try {
   if(tag==='gl')check.equal(s.backend,'WebGL 2')
   check.equal(s.mode,'assembly')
   check.ok(Math.abs(s.measured.height-53)<1e-5)
+  const engine=s.measured.upperEngine
+  for(const [name,d] of Object.entries({exit:21.47,bore:.69,lip:.728,throat:.069,sideExit:22.815}))
+    check.ok(Math.abs(engine[name]-d)<.00001,tag+' '+name+' '+engine[name])
+  check.ok(Math.abs((engine.bore/engine.throat)**2-100)<.002)
   const ground=s.measured.ground
   const bases=ground['LPS.foundations'],masts=ground['LPS.masts'],leads=ground['LPS.leads'],lawn=ground['YARD.lawn']
   check.ok(Math.abs(masts[4]-masts[1]-120)<1e-5)
@@ -60,6 +64,8 @@ try {
   await page.click('#home')
   await page.click('[data-part="CY"]')
   check.equal((await state()).selected,'CY')
+  check.match(await page.locator('#note').innerText(),/CE20.*estimates/)
+  check.equal(await page.locator('#note a').filter({hasText:'G176'}).count(),1)
   await page.selectOption('#view','section')
   await capture('section')
   const cut=(await state()).section
@@ -74,6 +80,19 @@ try {
   check.ok((await state()).plane.normal[1]<0)
   await page.selectOption('#axis','y')
   check.equal((await state()).plane.axis,'y')
+  await page.selectOption('#layer','bell')
+  await page.locator('#amount').fill('21.48')
+  const area=(await state()).section.areas['CY/bell']
+  const n=tag==='gpu'?72:32
+  const annulus=.5*n*Math.sin(2*Math.PI/n)*(.728**2-.6885**2)
+  check.ok(Math.abs(area-annulus)<.00002,tag+' cut '+area+' expected '+annulus)
+  check.match(await page.textContent('#cut-area'),/m²/)
+  await capture('mouth')
+  await page.locator('#amount').fill('23.31')
+  const throat=(await state()).section.areas['CY/bell']
+  check.ok(throat>0&&throat<area*.1)
+  await capture('throat')
+  console.log(tag,'CE20 imported, section m² at lip and near throat',area,throat)
   await page.click('[data-part="HS.1"]')
   await page.locator('#amount').fill('13')
   const shell=(await state()).section.areas['HS.1/shell']

@@ -3420,6 +3420,69 @@
     "reviewed": "2026-12-29"
   },
   {
+    "id": "G175",
+    "publisher": "ISRO",
+    "title": "CE20 flight engine, January 2017",
+    "url": "https://www.isro.gov.in/CryogenicUpperStage.html",
+    "supports": "C25 test report and a near-front view of the flight engine. Visible upper manifolds, curved nozzle wall, seam and edge fasteners.",
+    "limit": "An earlier configuration. The photograph does not fix absolute G1 scale.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G176",
+    "publisher": "ISRO",
+    "title": "CE20 acceptance test, 10 September 2026",
+    "url": "https://www.isro.gov.in/Successful_Hot_Test_of_CE20_Cryogenic.html",
+    "supports": "M7 engine photograph, the offset small duct and the installed nozzle outline. The test also exercised a tank pressurization module intended for Gaganyaan.",
+    "limit": "Ground setup includes support steelwork and test equipment. Not a complete crewed stage.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G177",
+    "publisher": "ISRO",
+    "title": "CE20 acceptance at full nozzle area, 7 July 2026",
+    "url": "https://www.isro.gov.in/ISRO_conducts_Flight_Acceptance_Test_of_Cryogenic_Engine.html",
+    "supports": "Full area ratio 100 and a C32-bound engine acceptance at 22 tonnes of thrust.",
+    "limit": "Family test point. Keep the July and September reports distinct. Neither establishes the G1 flight schedule.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G178",
+    "publisher": "ISRO",
+    "title": "Full CE20 nozzle test at sea level, 11 December 2024",
+    "url": "https://www.isro.gov.in/ISRO_EN/CE20_test_outside_vacuum_chamber.html",
+    "supports": "Expansion ratio 100, about 50 mbar exit pressure and the purpose of the nozzle protection system.",
+    "limit": "Test-stand plume and pressure cannot establish colour and apparent brightness at altitude.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G179",
+    "publisher": "ISRO",
+    "title": "Dispatch of the M5 cryogenic stage, 15 March 2025",
+    "url": "https://www.isro.gov.in/CryoFlagOff.html",
+    "supports": "Opposite oblique view of C25. The conical attachment, insulated feed paths, body ring and bell cover are visible.",
+    "limit": "Covered outlet in transport. C25 and C32-G are different configurations.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G180",
+    "publisher": "ISRO",
+    "title": "OneWeb India-2 launch, March 2023",
+    "url": "https://www.isro.gov.in/ISRO_EN/LVM3_M3_Onboard_video.html",
+    "supports": "M3 pad views, booster departure and later satellite release.",
+    "limit": "No clear exposed operating CE20 profile in the sampled views.",
+    "reviewed": "2026-12-29"
+  },
+  {
+    "id": "G181",
+    "publisher": "ISRO",
+    "title": "CE20 E11 test film for LVM3-M2",
+    "url": "https://www.isro.gov.in/ISRO_EN/CE20engine_hot_test_video.html",
+    "supports": "A distant view of the test facility, discharge and spreading ground cloud.",
+    "limit": "Sea-level observation only. The frame sequence does not show a calibrated in-flight plume.",
+    "reviewed": "2026-12-29"
+  },
+  {
     "id": "T23",
     "publisher": "W3C",
     "title": "CSS Color Module Level 4, sample colour conversion code",

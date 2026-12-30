@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Inspect the CE20 during a burn](documentation/ce20.md). Both vehicle meshes have a narrower hollow nozzle, offset duct, pipework and thrust mount. Filter the engine as one unit in flight and cut through its parts. Phone users can read the part assumptions in the lab.
+
 - [Web-27 Pilot](documentation/web-27-pilot.md) brings manual upper cutoff and the return map into the local game. Both launch guides include the new pilot controls. The downloadable return photo matches the clean game frame pixel for pixel in both tested rendering modes.
 
 - [Inspect a return before committing fuel](documentation/return-map.md). Follow the burn to the landing area, compare passes and see where the capsule touched down relative to the forecast. The map and the pilot use the same shoreline.

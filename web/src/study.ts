@@ -3,7 +3,7 @@ import * as T from 'three/webgpu'
 import {studyLook} from './study-look'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {local,partOf,wingRig,gridRig} from './assembly'
-import {titles,offsets,purpose} from './components'
+import {titles,offsets,purpose,cryogenicLayers} from './components'
 import {selector as $,file,low} from './platform'
 import {loadSections,Sections,visiblePick} from './section'
 import {time} from './telemetry'
@@ -18,7 +18,7 @@ type Pose={
 const initial=():Pose=>({id:'stack',view:1,solo:false,filter:false,layer:'',bank:'nose',
   axis:'south',side:1,az:18,el:18,adjust:0,spread:.72})
 const clamp=T.MathUtils.clamp
-const inside=new Set(['tank','feed','grain','motor','engine','controls','shield','stores','deck','harness'])
+const inside=new Set(['tank','feed','grain','motor','engine',...cryogenicLayers,'mount','controls','shield','stores','deck','harness'])
 const nodeText=(id:string,value:string)=>{
   const el=$(id)
   if(el.textContent!==value)el.textContent=value
@@ -85,6 +85,18 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
       }
       batches.set(o,{solid,glass:glass.get(solid)!,layer:partOf(o,'surface')})
     })
+  }
+  // Keep the intact bounds. An arbitrary cut must never reframe itself
+  // around the surviving fragments as the player moves the plane.
+  const powerHead=new Map<string,T.Box3>()
+  ship.updateMatrixWorld(true)
+  for(const [mesh,{layer}] of batches){
+    if(mesh.userData.part!=='CY'||(!cryogenicLayers.has(layer)&&layer!=='mount'))continue
+    const box=new T.Box3().setFromObject(mesh,true)
+    for(const group of layer==='mount'?[layer]:[layer,'CE20']){
+      const stored=powerHead.get(group)??new T.Box3()
+      powerHead.set(group,stored.union(box))
+    }
   }
   const wings=wingRig(objects.get('SM')!)
   const grids=gridRig(objects.get('ES')!)
@@ -161,15 +173,21 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
   function showingJets(){
     return pose.filter&&pose.layer==='ejection'&&![3,4].includes(pose.view)
   }
+  function inspectEngine(){
+    return pose.id==='CY'&&powerHead.has(pose.layer)
+  }
+  function matchLayer(surface:string){
+    return pose.id==='CY'&&pose.layer==='CE20'?cryogenicLayers.has(surface):pose.layer===surface
+  }
   function layerChanged(){
-    const was=showingJets()
+    const was=showingJets()||pose.filter&&inspectEngine()
     pose.layer=layer.value
-    configure(was||showingJets())
+    configure(was||showingJets()||pose.filter&&inspectEngine())
   }
   function filter(){
     if(pose.id==='stack')return
     remember();pose.filter=!pose.filter
-    configure(pose.layer==='ejection')
+    configure(pose.layer==='ejection'||inspectEngine())
   }
   function solo(){
     if(pose.id==='stack')return
@@ -207,7 +225,9 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
     adjust.value=String(Math.round(1000*handle()))
     if(layer.dataset.part!==pose.id){
       layer.dataset.part=pose.id
-      layer.replaceChildren(...(part?.layers??[]).map(s=>new Option(s,s)))
+      layer.replaceChildren(...(part?.layers??[]).map(s=>new Option(
+        pose.id==='CY'&&s==='engine'?'Chamber':s,s)))
+      if(pose.id==='CY'&&powerHead.has('CE20'))layer.add(new Option('CE20 engine','CE20'),1)
       nodeText('#purpose',purpose[pose.id])
       nodeText('#partHeading',part?.label??'HLVM3')
       $('#evidencePart').replaceChildren(...(part?.provenance??['G01','G04','G05']).map(id=>{
@@ -222,6 +242,7 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
     layer.value=pose.layer
     nodeText('#partEstimate',pose.layer==='ejection'?'Six motors per booster · LVM3-X precedent · HS200 fit and impulse estimated':
       pose.layer==='optics'?'Illustrative camera positions, lenses and housings':
+      pose.id==='CY'?'CE20 family · Scale, fittings and mounts estimated · Readings for the whole stage':
       pose.id==='CM'?'Reconstruction · Crown, suspension and canopy panels estimated':
       pose.id==='SM'?'G1-based rehearsal · Estimated folds, plumbing and thrust axes':
       'G1-based rehearsal · Layout and wall thickness estimated')
@@ -287,6 +308,7 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
     const info=parts.get(id)!
     const shift=objects.get(id)!.position.clone().sub(local(info.pivot_enu))
     // North changes sign in the render basis, so re-sort both endpoints.
+    if(id==='CY'&&pose.filter&&inspectEngine())return powerHead.get(pose.layer)!.clone().translate(shift)
     const b=new T.Box3().setFromPoints(info.bounds_enu.map(local)).translate(shift)
     if(id==='SM')b.union(wings.envelope.clone().translate(objects.get(id)!.position))
     if(id==='ES')b.union(grids.envelope.clone().translate(objects.get(id)!.position))
@@ -307,6 +329,7 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
     const width=Math.max(size.x,size.z)
     const height=axial?size.z:size.y
     const aim=pose.view===3?n.clone().add(new T.Vector3(0,.015,.005)):new T.Vector3(.22,.082,1)
+    if(pose.view!==3&&pose.filter&&inspectEngine())aim.set(.23,-.24,1)
     if(showingJets())aim.set(pose.id==='HS.1'?.13:-.13,.32,-1)
     const middle=(innerHeight-$('#bench').getBoundingClientRect().top)/2
     camera.clearViewOffset()
@@ -348,7 +371,7 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
     span=Math.abs(n.x)*half.x+Math.abs(n.y)*half.y+Math.abs(n.z)*half.z
     offset=n.dot(mid)+span*pose.adjust
     if(pose.view===3)sections.cut(n,offset,mesh=>shown.includes(mesh.userData.part)
-      &&(!pose.filter||mesh.userData.surface===pose.layer))
+      &&(!pose.filter||matchLayer(mesh.userData.surface)))
     else sections.clear()
     for(const [mesh,{solid,glass,layer:surface}] of batches){
       const inner=inside.has(surface)||surface.startsWith('seat')
@@ -356,11 +379,13 @@ export async function openStudy(world:World,pause:()=>void,leave:()=>void){
       mesh.material=ghost?glass:solid
       mesh.userData.ghost=ghost
       mesh.castShadow=!ghost
-      mesh.visible=!mesh.userData.removed&&(!pose.filter||surface===pose.layer)
+      mesh.visible=!mesh.userData.removed&&(!pose.filter||matchLayer(surface))
     }
-    area=sections.stats.areas[pose.id+'/'+pose.layer]??0
+    const combined=pose.id==='CY'&&pose.layer==='CE20'
+    area=combined?[...cryogenicLayers].reduce((sum,layer)=>
+      sum+(sections.stats.areas['CY/'+layer]??0),0):sections.stats.areas[pose.id+'/'+pose.layer]??0
     nodeText('#adjustLabel',pose.view===4?'Spacing '+Math.round(100*pose.spread)+'%':'Cut '+offset.toFixed(3)+' m')
-    nodeText('#modelArea',area>0?area.toFixed(4)+' m² · model':'No cut')
+    nodeText('#modelArea',area>0?area.toFixed(4)+(combined?' m² · layer sum':' m² · model'):'No cut')
     if(pendingFrame)frame(bounds,n)
     dirty=pendingFrame=false
   }

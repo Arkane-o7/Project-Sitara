@@ -149,7 +149,7 @@ export class Inspector {
     }
     else this.sections.clear()
     for(const [obj,mat] of this.mat){
-      const inner=['grain','tank','feed','motor','engine','shield'].includes(partOf(obj,'surface'))
+      const inner=['grain','tank','feed','motor','engine','bell','manifold','turbine','mount','shield'].includes(partOf(obj,'surface'))
       obj.material=mode==='xray'&&!inner?this.glass.get(mat)!:mat
     }
   }
