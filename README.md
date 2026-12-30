@@ -5,6 +5,9 @@ Pilot a fictional Gaganyaan rehearsal from Sriharikota. Choose assistance, steer
 
 ## Local playable package
 
+[Play Web 38](http://127.0.0.1:4388/flight.html) · [Escape tests](http://127.0.0.1:4388/history.html) · [Low graphics](http://127.0.0.1:4388/history.html?backend=gl&quality=low) · [Offline checks](documentation/history.md#web-38). From main run `python3 .local/crew-loop/artifacts/package/Sitara-Web-38-Escape/serve_web.py --port 4388`. Choose **History → 2018 → Launch**. **N** advances to a cue. **Enter** acts. In TV-D1 use **W/S** to trim pitch. Press **V** twice to watch the pad fall away. **F2** opens photo mode and **F3** records.
+
+
 [Play Web 37](http://127.0.0.1:4387/flight.html) · [Take a spacewalk](http://127.0.0.1:4387/hangar.html) · [Low graphics](http://127.0.0.1:4387/hangar.html?backend=gl&quality=low) · [Offline checks](documentation/spacewalk.md#web-37). From main run `python3 .local/crew-loop/artifacts/package/Sitara-Web-37-Vihari/serve_web.py --port 4387`. Choose **First flight** for a lesson or **Build rocket → My rockets → Vihari 01 → Launch → 100× → Spacewalk**. Tap **W** to move, **H** to brake and **Enter** to guide, connect, return and board. Press **V** twice near the lever to see your gloves.
 
 

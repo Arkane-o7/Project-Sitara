@@ -1,4 +1,6 @@
-# Handoff · Web 37 Vihari, Chandra, Saathi and Daybreak
+# Handoff · Web 38 Escape, Vihari, Chandra, Saathi and Daybreak
+
+[Play Web 38](http://127.0.0.1:4388/flight.html) · [Escape tests](http://127.0.0.1:4388/history.html) · [Low graphics](http://127.0.0.1:4388/history.html?backend=gl&quality=low) · [Offline checks](documentation/history.md#web-38). From main run `python3 .local/crew-loop/artifacts/package/Sitara-Web-38-Escape/serve_web.py --port 4388`. Choose **History → 2018 → Launch**. **N** advances to a cue. **Enter** acts. In TV-D1 use **W/S** to trim pitch. Press **V** twice to watch the pad fall away. **F2** opens photo mode and **F3** records.
 
 [Play Web 37](http://127.0.0.1:4387/flight.html) · [Take a spacewalk](http://127.0.0.1:4387/hangar.html) · [Low graphics](http://127.0.0.1:4387/hangar.html?backend=gl&quality=low) · [Offline checks](documentation/spacewalk.md#web-37). From main run `python3 .local/crew-loop/artifacts/package/Sitara-Web-37-Vihari/serve_web.py --port 4387`. Choose **First flight** for a lesson or **Build rocket → My rockets → Vihari 01 → Launch → 100× → Spacewalk**. Tap **W** to move, **H** to brake and **Enter** to guide, connect, return and board. Press **V** twice near the lever to see your gloves.
 
@@ -20,7 +22,7 @@
 
 [Fly the historical tests](http://127.0.0.1:4185/history.html) · [Low graphics](http://127.0.0.1:4185/history.html?backend=gl&quality=low) · [Controls and evidence](documentation/history.md). Run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force` from main. Choose **History → 2018 → Launch**. **N** advances to a cue. **Enter** separates, then opens the mains at the next cue. Fly **TV-D1** with **W/S** for trim. Use **V** twice to look down the stack.
 
-Next on feature/flight-controls, run the extracted local Web 38 checks, keep Web 37 on 4387 and the 19000 lighting case open. Refresh both pilots, prepared sources and credits on main after integration. Carry forward the measured campaign limits in [research](research/historical-tests.md), then extend player-controlled exploration beyond the Moon using real ephemerides and independent propagation comparisons.
+Next on feature/flight-controls, implement an interplanetary flight from the player's parking orbit. Keep Web 38 running on 4388. crew artifacts/verify/mars01-refs has dated JPL vectors, the ISRO MOM brochure, Mars rotation parameters, Viking texture and the MOLA label. The initial elevation.img is truncated. Wait for mola-16.img and validate it separately. First exercise a finite departure with a three-stage four-booster survey design and compare the trajectory against separate numerical integration. Preserve the lighting check at 19000.
 
 [Fly the new capsule](http://127.0.0.1:4185/flight.html) · [Low graphics](http://127.0.0.1:4185/flight.html?backend=gl&quality=low) · [Cover and flight checks](documentation/capsule-cover.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **P → 5 → Enter**, then **1** to watch the cover lift away at real speed. Try **P → 2 → Enter** from the title for night reentry. Use **U** for a clear view, **F2** for a photo and **F3** to record. Web-32 retains the earlier geometry.
 

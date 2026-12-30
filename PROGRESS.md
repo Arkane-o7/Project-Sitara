@@ -2,6 +2,11 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · [Web 38 Escape](documentation/history.md#web-38)
+
+- Crew hist35 built the local ZIP with `python3 tools/package_web.py Sitara-Web-38-Escape --zip-only --include ../.. --include ~/Movies/Sitara`. Extraction, comparison and launcher verification passed. hist36 rebuilt main and matched 36 programme and 121 history commands. Both remote branches and the peeled playable-m5-web-38-escape tag matched 2e9f547.
+- hist37 passed the extracted [offline checks](documentation/history.md#web-38), including both live recordings per backend. Images and decoded samples inspected. Flight and history pages compared with the extracted files on 4388. The browser package remains local. The device and native exceptions in known issues stand.
+
 ## 2026-12-30 UTC · M5 · [Two historical recoveries](documentation/history.md) in the browser
 
 - Crew artifacts/verify/hist14 reported the missing title link. hist15 rebuilt the pilot with water and rail reference data. hist16–18 caught the starter guide line limit and six missing Moon entries in the test inventory. The updated guide puts procedures in the manual. The regression now checks 46 core plus six lunar assets including individual removal. hist19 and [the comparison record](research/historical-tests.md) document the two capsule finishes. hist20–21 type checks passed.

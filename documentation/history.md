@@ -56,3 +56,9 @@ python3 ../tests/workshop_movie.py --muted ../artifacts/history-live/*-launch.we
 ```
 
 The geometry check imports development source. The other browser tests also run against a local extracted package. The renderer captures clean frames, excluding menus and instruments. The live checks run headlessly with muted output. Sound quality, frame pacing under load, real touch hardware and native historical missions have separate open checks.
+
+## Web 38
+
+The local ZIP `artifacts/package/Sitara-Web-38-Escape.zip` in the crew checkout is 86,695,331 bytes with SHA-256 `847f0030b1cab2eea8159f2402832aece246b64d90fb1602c6427b1850f816e9`. The source commit is `2e9f5474e67932dc38e0e53eea8e04f254e0f8f3` under `playable-m5-web-38-escape`. The local launcher checks 83 site files. Extract to a new folder and run `python3 serve_web.py --port 4388`. Open [Flight](http://127.0.0.1:4388/flight.html) or [History](http://127.0.0.1:4388/history.html).
+
+In the crew checkout, hist35 in artifacts/verify records extraction and comparison of 96 files. hist37 checks the launcher offline with external access blocked in the browser, then runs the workshop, First Flight, history, save, live history, EVA, Moon, docking, programme, lunar fleet and live spacewalk suites on the extracted site. The history runs on WebGL 2 Low and WebGPU High reached 5,509 and 10,772 ticks, with the early release control impacting at 1,293. A steered TV-D1 run encountered the first cue at 60.45 s and 11,662 m on each backend. Both live experiments returned PNG and WebM. The muted clips decoded to changing pictures, silence and track ends within 20 ms. The scripts use headless Chrome on a single Mac. The native clients, physical sound output and low-end hardware are separate checks.

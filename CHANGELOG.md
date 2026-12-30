@@ -1,6 +1,8 @@
 # Sitara changelog
 
 ## Unreleased
+- [Web 38 Escape](documentation/history.md#web-38) is a local playable checkpoint with verified extraction, two guided historical recoveries and a free practice route.
+
 - [Historical flights](documentation/history.md) adds two playable escape tests, pitch trim, wind choices, opening loads, individual saved attempts and earned flight notes. The test variants have their own hardware, canopies and viewpoints.
 
 - The shared pilot now simulates the [2018 pad and 2023 in-flight escape demonstrators](research/historical-tests.md). Steering, wind and release timing affect the outcome.
