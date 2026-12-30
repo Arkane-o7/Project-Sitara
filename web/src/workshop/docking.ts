@@ -5,6 +5,10 @@ const names:Record<Pair['mode'],string>={
   departing:'Separating',holding:'Holding',approach:'Approach',manual:'Manual',
   latched:'Capturing',docked:'Docked',backing:'Backing off',damaged:'Port damaged'
 }
+const next:Record<NonNullable<Pair['cue']>,string>={
+  '':'',clear:'Clear rails',fifty:'To 50 m',station:'To hold',three:'To 3 m',
+  one:'To 1 m',final:'To 10 cm',contact:'Contact',lock:'To lock'
+}
 const jet:Record<string,string>={a:'-1 0 0',d:'1 0 0',w:'0 1 0',s:'0 -1 0',q:'0 0 1',e:'0 0 -1'}
 const distance=(x:number)=>Math.abs(x)<1?Math.round(Math.abs(x)*1000)+' mm':Math.abs(x).toFixed(2)+' m'
 function arrow(value:number,negative:string,positive:string){
@@ -19,7 +23,7 @@ export function pairControls(send:(line:string)=>void){
   for(const btn of document.querySelectorAll<HTMLButtonElement>('[data-jet]')){
     btn.onclick=e=>trigger(e,'jet '+jet[btn.dataset.jet!]+' 5')
   }
-  const actions:Record<string,string>={deploy:'deploy',hold:'hold',dock:'dock',undock:'undock',
+  const actions:Record<string,string>={pairNext:'nextpair',deploy:'deploy',hold:'hold',dock:'dock',undock:'undock',
     sendA:'link 1',noLink:'link 0',sendB:'link -1'}
   for(const [id,line] of Object.entries(actions))button(id).onclick=e=>trigger(e,line)
   const key=(s:State,k:string,repeat:boolean)=>{
@@ -28,7 +32,9 @@ export function pairControls(send:(line:string)=>void){
       if(!repeat)button('deploy').click()
       return true
     }
-    if(Object.hasOwn(jet,k)){
+    if(k==='n'){
+      if(!repeat&&s.twins.cue)button('pairNext').click()
+    }else if(Object.hasOwn(jet,k)){
       const btn=$<HTMLButtonElement>('[data-jet="'+k+'"]')
       if(!btn.disabled)btn.click()
     }else if(k==='enter'||k==='h'){
@@ -51,12 +57,16 @@ export function pairControls(send:(line:string)=>void){
     if(!t)return
     const docked=t.mode==='docked',latched=t.mode==='latched',failed=t.mode==='damaged'
     const available=!docked&&!latched&&!failed&&t.cleared
-    text('pairMode',names[t.mode])
+    text('pairName',t.twoLaunch?'Sangam':'Saathi · A / B')
+    text('pairMode',t.mode==='holding'&&t.cue?(t.gap>t.stopAt+.2?'Closing':'Braking'):names[t.mode])
+    button('pairNext').hidden=!t.cue
+    if(t.cue)text('pairNext',next[t.cue])
     $('#jetBank').hidden=docked||failed
     $('#pairGuide').hidden=docked||failed
     $('#share').hidden=!docked
     button('hold').disabled=!available
     button('dock').disabled=!available||t.gap<=0||t.mode==='approach'
+    button('dock').classList.toggle('bright',!t.cue)
     pressed(button('hold'),t.mode==='holding')
     for(const item of document.querySelectorAll<HTMLButtonElement>('[data-jet]'))item.disabled=!available
     for(const [id,link] of [['sendA',1],['noLink',0],['sendB',-1]] as const)

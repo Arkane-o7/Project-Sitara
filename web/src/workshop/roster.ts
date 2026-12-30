@@ -15,6 +15,9 @@ export function roster(p:Programme,current:Mission|undefined,enable:(value:boole
     contents.append(tag('p',on?'New launches join this programme. All craft fly together. Solo practice leaves them paused.':
       'Share one clock between rockets. Leave one in orbit, launch another and switch between them. Each craft keeps its own fuel and controls.'),row(toggle))
   }else if(!active)contents.append(tag('p','You are in a solo flight. Return to the hangar to switch craft.'))
+  else if(current.goal===12)contents.append(tag('p',f?.ships.find(t=>t.id===active)?.busLink?
+    'Fly the satellite controller to pilot the pair, or the empty carrier to change its orbit.':
+    'Meet appears for other rockets carrying a docking satellite. Use Fly to switch control.'))
   else contents.append(tag('p',count>1?'Fly switches control. Meet plans a transfer from your active rocket. Violet marks the other flights on the map.':
     'Park in orbit, then return to the hangar and launch a second rocket to meet this one.'))
   if(!f)return
@@ -31,7 +34,8 @@ export function roster(p:Programme,current:Mission|undefined,enable:(value:boole
       const switchTo=action('Fly',()=>fly(t.id))
       switchTo.setAttribute('aria-label','Fly '+r.ship.name+', flight '+t.id)
       switchTo.id='ship'+t.id
-      if(pilot){
+      if(pilot&&!pilot.busLink&&!t.busLink&&!t.twins&&!pilot.twins&&
+          (current?.goal!==12||r.ship.payload===6)){
         const plan=action('Meet',()=>meet(t.id),'bright')
         plan.id='meet'+t.id
         plan.setAttribute('aria-label','Meet '+r.ship.name+', flight '+t.id)
@@ -44,6 +48,10 @@ export function roster(p:Programme,current:Mission|undefined,enable:(value:boole
       const orbit=t.landing?'Moon · '+distance(t.landing.clearance)+' clearance':j?(j.captured?'Moon · '+distance(j.periapsis)+' × '+distance(j.apoapsis):
         distance(j.moonHeight)+' above Moon'):t.period&&t.periapsis>0?distance(t.periapsis)+' × '+distance(t.apoapsis):distance(t.height)+' altitude'
       item.append(tag('p',orbit+' · '+Math.floor(t.reserve)+' m/s left'))
+      if(t.busLink){
+        const paired=t.twins?.twoLaunch?'Controls both satellites · '+t.twins.mode:'Empty carrier · Fly '+t.busLink+' for satellites'
+        item.append(tag('small',paired))
+      }else if(r.ship.payload===6)item.append(tag('small','Docking satellite aboard'))
       const m=t.meeting
       if(m){
         const status=m.mode==='complete'?(m.matched?'Matched':'Missed'):m.mode==='cancelled'?'Cancelled':

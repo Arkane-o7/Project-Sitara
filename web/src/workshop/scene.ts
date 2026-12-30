@@ -141,7 +141,7 @@ export async function openScene(canvas:HTMLCanvasElement){
   function switchTo(next:Mode){
     mode=next
     zoom=1
-    fov=mode==='design'?25:mode==='mounted'?(hiking?77:pair?.root.visible?44:64):32
+    fov=mode==='design'?25:mode==='mounted'?(hiking?77:pair?.root.visible?78:64):32
     azimuth=mode==='design'?-.33:mode==='map'?0:mode==='track'?1.15:.42
     elevation=mode==='design'?.088:mode==='map'?.22:mode==='track'?.025:.072
     if(mode==='formation'||mode==='reverse'){
@@ -224,7 +224,7 @@ export async function openScene(canvas:HTMLCanvasElement){
     }
     const revert=rotation.clone().invert()
     for(const [key,unit] of model.units){
-      const attached=!s.capsule&&!s.planet&&!s.landing&&(key===99?!s.twins&&!s.lab:key===102?!!s.twins:key>=100?false:key<0?s.solids>0:key>=s.active)
+      const attached=!s.capsule&&!s.planet&&!s.landing&&(key===99?!s.twins&&!s.busLink&&!s.lab:key===102?!!(s.twins||s.busLink):key>=100?false:key<0?s.solids>0:key>=s.active)
       unit.visible=attached
       if(attached){
         unit.position.copy(unit.userData.initial)
@@ -399,12 +399,46 @@ export async function openScene(canvas:HTMLCanvasElement){
         const lens=new T.Vector3(-.189,.418,.514)
         camera.position.copy(lens).applyQuaternion(a.quaternion).add(a.position)
         camera.up.set(0,1,0).applyQuaternion(a.quaternion)
-        const aim=new T.Vector3(0,0,t.port+Math.max(0,t.gap)).sub(lens)
+        // At close range frame both rims and the space between them.
+        // Keep the gimbal on A's reference axis so a lateral miss is visible.
+        const aim=new T.Vector3(0,0,t.port+Math.max(0,t.gap)-t.stroke*.5).sub(lens)
         // A gimballed view aimed down the chaser's line of approach. It
         // deliberately keeps the measured cross-track offset visible.
         const mount=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,1),aim.normalize())
         onto.setFromSphericalCoords(1,Math.PI/2-elevation+.072,azimuth-.42)
           .applyQuaternion(mount).applyQuaternion(a.quaternion).add(camera.position)
+      }else if(t.twoLaunch){
+        // Hold the horizon through release. During tip-off B's own roll
+        // is independent of the carrier and of the line between the buses.
+        const up=vector(t.b.r).normalize()
+        const forward=vector(t.b.v).projectOnPlane(up).normalize()
+        const side=new T.Vector3().crossVectors(forward,up)
+        const release=1-T.MathUtils.smoothstep(t.age,2,11)
+        const far=T.MathUtils.smoothstep(t.range,14,54)
+        const horizontal=Math.min(1,aspect*.76)
+        const spread=Math.min(t.range,16)
+        const pitch=elevation+.241-far*.171+release*.03
+        const turn=(azimuth-.42)+T.MathUtils.lerp(1,.357*horizontal,far)
+        const wide=zoom*(10.8+4.2*release)/screenScale
+        const inset=width>730&&width<=1050?1.16:1
+        const close=zoom*inset*Math.max(3.1,3.49+spread*.81,spread*.61+2.21)/(.574*screenScale)
+        const radius=Math.max(.82,targetOnly?zoom*(4.7+6*release)/screenScale:T.MathUtils.lerp(close,wide,far))
+        const bearing=targetOnly?azimuth-1.88:turn
+        const slope=targetOnly?elevation+.245:pitch
+        const eye=up.clone().multiplyScalar(Math.sin(slope))
+          .addScaledVector(side,Math.cos(slope)*Math.sin(bearing))
+          .addScaledVector(forward,-Math.cos(slope)*Math.cos(bearing))
+        onto.copy(b.position)
+        if(!targetOnly)onto.lerp(a.position,(1+far)*.5)
+        camera.position.copy(onto).addScaledVector(eye,radius)
+        if(!targetOnly&&far>0){
+          // Blend directions on the lens instead of aiming at a midpoint
+          // hundreds of metres away. Release framing as the player pans.
+          const other=b.position.clone().sub(camera.position).normalize()
+          const strength=1-T.MathUtils.smoothstep(eye.dot(forward),-.82,-.34)
+          onto.copy(eye).negate().lerp(other,.46*far*strength).normalize().add(camera.position)
+        }
+        camera.up.copy(up)
       }else{
         onto.copy(b.position)
         if(!targetOnly)onto.lerp(a.position,.5)
@@ -483,7 +517,8 @@ export async function openScene(canvas:HTMLCanvasElement){
     if(!studio&&mode!=='map'){
       const pairView=mode==='formation'||mode==='reverse'
       const offset=pairView&&aspect>=1?height*(height<=500?.139:width<=1050?.119:.083):s.capsule?(narrow?-height*.012:height*.035):narrow||(j||m)&&mode==='track'?0:s.landing?height*(height<460?.056:.018):m&&height<=500?height*.093:Math.min(52,height*.065)
-      const dx=pairView?(narrow?0:-width*(width<=1050?.082:.018)):s.landing&&height<460?-width*.064:
+      const compactFollow=s.twins?.twoLaunch&&mode==='chase'&&!narrow&&width<=1050
+      const dx=compactFollow?-width*.158:pairView?(narrow?0:-width*(width<=1050?.082:.018)):s.landing&&height<460?-width*.064:
         (s.capsule||s.twins||s.landing&&mode!=='mounted'||m&&mode==='chase'||hiking&&mode!=='mounted')&&!narrow?-Math.min(124,width*.10):0
       camera.setViewOffset(width,height,dx,offset,width,height)
       outer.setViewOffset(width,height,dx,offset,width,height)
@@ -559,9 +594,13 @@ export async function openScene(canvas:HTMLCanvasElement){
     focus(s,route)
     lamp.target.position.set(0,0,0)
     if(lab&&hiking)lab.suit.getWorldPosition(lamp.target.position)
-    if(pair&&s.twins)lamp.target.position.copy(pair.b.position).lerp(pair.a.position,.5)
+    // Distant launches can be farther apart than the light's depth range.
+    // Keep contact shadows on the subject and expand as the buses close.
+    const singleShadow=s.twins?.twoLaunch?T.MathUtils.smoothstep(s.twins.range,16,38):0
+    if(pair&&s.twins)lamp.target.position.copy(pair.b.position)
+      .lerp(pair.a.position,.5+singleShadow*(mode==='track'?-.5:.5))
     if(!low){
-      const half=s.capsule?(s.capsule.sails>0?55:4):s.landing?5.8:s.planet?6.8:hiking?5.3:s.twins?Math.max(3,s.twins.range*.6+2.8):43
+      const half=s.capsule?(s.capsule.sails>0?55:4):s.landing?5.8:s.planet?6.8:hiking?5.3:s.twins?T.MathUtils.lerp(Math.max(3,s.twins.range*.6+2.8),6.5,singleShadow):43
       const c=lamp.shadow.camera
       if(half!==c.right){
         Object.assign(c,{left:-half,right:half,top:half,bottom:-half})

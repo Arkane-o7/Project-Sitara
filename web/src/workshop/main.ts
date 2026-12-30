@@ -42,8 +42,10 @@ async function start(){
   let state:State
   let meeting:MeetingPath|undefined
   let contact:Contact|undefined
-  function updateContact(next?:Contact){
-    if(!next&&!contact)return
+  let watchingLauncher=false
+  function updateContact(next?:Contact,launcher?:Contact){
+    if(!next&&!contact&&!launcher&&!watchingLauncher)return
+    watchingLauncher=!!launcher
     const selector=select('camera')
     if(next&&!contact){
       selector.add(new Option('Formation','formation'))
@@ -55,7 +57,8 @@ async function start(){
       selector.querySelector('option[value=reverse]')?.remove()
     }
     contact=next
-    view.contact(next,next?mission(archive.data,next.id).ship:undefined)
+    const other=next??launcher
+    view.contact(other,other?mission(archive.data,other.id).ship:undefined)
   }
   function plotMeeting(path?:MeetingPath){
     meeting=path
@@ -111,7 +114,7 @@ async function start(){
       run=requested
       state=reply.state
       plotMeeting(approaching(state)?reply.meeting:undefined)
-      updateContact(reply.contact)
+      updateContact(reply.contact,reply.launcher)
       view.rebuild(run.ship,state)
       commands=[]
       panel.close()
@@ -173,7 +176,7 @@ async function start(){
         busy=false
         button('closePanel').disabled=false
       }
-    })
+    },run.goal===12)
     const clean=pendingCleanup
     pendingCleanup=()=>{
       clean()
@@ -198,8 +201,18 @@ async function start(){
   button('meetStart').onclick=()=>{
     if(button('meetStart').hidden||photo||panel.open||!run?.slot)return
     pause(true)
-    const other=fleetState()?.ships.some(t=>t.id!==run?.slot&&t.phase==='flying'&&t.periapsis>=150000&&t.period>0)
-    void (other?fleetMenu():returnToShip()).catch(fail)
+    const action=button('meetStart').dataset.action
+    if(action==='alignpair'||action==='unpack'){
+      if(!commands.includes(action)){
+        residual=0
+        rate(1)
+        commands.push(action)
+      }
+      canvas.focus({preventScroll:true})
+      return
+    }
+    if(action==='return'&&state.busLink){void switchCraft(state.busLink).catch(fail);return}
+    void (action==='choose'?fleetMenu():returnToShip()).catch(fail)
   }
   button('meetNext').onclick=()=>commandMeeting('nextmeet')
   button('meetStop').onclick=()=>commandMeeting('cancel')
@@ -293,6 +306,13 @@ async function start(){
   })
   const pair=pairControls(line=>{
     if(!playing||photo||panel.open)return
+    if(line==='nextpair'){
+      if(commands.includes(line))return
+      pause(true)
+      rate(1)
+      residual=0
+      $('#notice').hidden=true
+    }
     if(line==='deploy'){
       for(const k of held)hold(k,false)
       bank=0
@@ -346,8 +366,8 @@ async function start(){
     const wide=select('camera').options[1],lensTitle=s.capsule?'Wide':'Ground'
     if(wide.text!==lensTitle)wide.text=lensTitle
     capsule.draw(s,run.ship.payload)
-    flight.classList.toggle('setu',run.goal===11||approaching(s))
-    const transfer=meetingHUD(s,fleetState(),run.goal,run.winner)
+    flight.classList.toggle('setu',!s.twins&&(run.goal===11||run.goal===12||approaching(s)))
+    const transfer=meetingHUD(s,fleetState(),run.goal,run.winner,archive.data,contact)
     const rocket=!(transfer||s.twins||s.journey||s.planet||s.capsule||onWalk(s))
     dial(s,rocket)
     if(!rocket)return
@@ -412,7 +432,7 @@ async function start(){
     $('#notice').hidden=true
     workshop.hidden=true
     flight.hidden=false
-    text('location',run.ship.name)
+    text('location',run.slot&&run.goal===12?'Flight '+run.slot+' · '+run.ship.name:run.ship.name)
     text('blueprints','Flight log')
     fleetLabel()
     commands=[]
@@ -434,7 +454,7 @@ async function start(){
     void audio.enable()
     const ops=archive.data.fleet
     if(archive.data.goal===8)asFleet=false
-    if(archive.data.goal===11)asFleet=true
+    if(archive.data.goal===11||archive.data.goal===12)asFleet=true
     const next=(ops.last?.ships.at(-1)?.id??0)+1
     const response=await sim.request(asFleet?'depart '+next:'go')
     if(response.result){
@@ -443,7 +463,7 @@ async function start(){
       return
     }
     state=response.state
-    if(archive.data.goal===11)ops.enabled=true
+    if(archive.data.goal===11||archive.data.goal===12)ops.enabled=true
     run=archive.begin(shop.design(),archive.data.goal,state,response.fleet)
     if(byHand){
       run.handLaunch=true
@@ -507,7 +527,7 @@ async function start(){
     const won=active.winner
     state=response.state
     archive.journal(active,line,state,response.fleet)
-    updateContact(response.contact)
+    updateContact(response.contact,response.launcher)
     if(response.meeting)plotMeeting(response.meeting)
     if(approaching(previous)&&!approaching(state)){
       plotMeeting()
@@ -516,7 +536,8 @@ async function start(){
       pause(true)
       defaults(state)
     }
-    if(line==='nextmeet'||state.meeting?.mode!==previous.meeting?.mode)save()
+    if(line==='alignpair'){held.clear();defaults(state);$('#notice').hidden=true}
+    if(['nextmeet','alignpair','nextpair'].includes(line)||state.meeting?.mode!==previous.meeting?.mode)save()
     if(active.slot)fleetLabel()
     if(line==='nextcue'||hand(state)&&!line.startsWith('step '))save()
     if(hand(state)&&orbit(state)&&!orbit(previous)&&state.lever){
@@ -529,7 +550,7 @@ async function start(){
     if(state.inserted&&!previous.inserted&&!isBurning(state)){
       power=0
       rate(1)
-      if(active.goal===11){
+      if(active.goal===11||active.goal===12){
         pause(true)
         $('#notice').hidden=true
       }else tell(active.ship.payload===1?'Orbit reached · Choose Return to come home.':active.goal===8?'Parking orbit · Choose Fly to Mars.':active.goal===7?'Orbit reached · Press Enter to go outside.':[6,9].includes(active.goal)?'Parking orbit · Choose Fly to Moon.':active.ship.payload===4?'Orbit reached · Deploy the satellites.':'Orbit reached · Press 4 for the map or P to plan a burn.')
@@ -592,6 +613,7 @@ async function start(){
       camera('chase')
       tell('Satellites released · V changes view')
     }
+    if(t?.twoLaunch&&t.mode==='holding'&&before?.cue==='station'&&!t.cue)rate(1)
     if(t&&before&&((t.mode==='approach'&&before.gap>.4&&t.gap<=.4)||
         (t.mode!==before.mode&&['latched','docked','damaged','holding'].includes(t.mode)))){
       rate(1)
@@ -1110,6 +1132,11 @@ async function start(){
       if(k==='n')commandMeeting('nextmeet')
       else if(k==='x')commandMeeting('cancel')
       else tell('Press X to stop the transfer before taking control.')
+      return
+    }
+    if(k==='enter'&&!button('meetStart').hidden&&button('meetStart').hasAttribute('aria-keyshortcuts')){
+      e.preventDefault()
+      if(!e.repeat)button('meetStart').click()
       return
     }
     if(capsule.key(k,e.repeat)){e.preventDefault();return}

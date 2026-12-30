@@ -1,6 +1,8 @@
 # Sitara changelog
 
 ## Unreleased
+- In the [development Hangar](documentation/sangam.md), build two launchers with docking satellites, meet, release, pilot an approach, share power and undock. The camera follows each launch and the flight journal restores both.
+
 - The [Sangam flight core](research/sangam.md) can release one satellite from each of two rockets, settle at 15 m, rendezvous and dock or damage the ports. Both launchers stay on the fleet clock.
 
 - [Web 43 Setu](documentation/setu.md#web-43) packages the two-launch mission, formation shots and ascent graph for local play. The [archive checks](documentation/setu.md#offline-results) passed on both renderers.

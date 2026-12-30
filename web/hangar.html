@@ -27,7 +27,7 @@
           <label for="goal" class="eyebrow">Mission</label>
           <select id="goal">
             <option value="0">Reach space</option><option value="1">Make orbit</option>
-            <option value="10">Recover capsule</option><option value="2">Deliver a lab</option><option value="4">Raise the orbit</option><option value="11">Meet a spacecraft</option><option value="5">Dock satellites</option><option value="6">Orbit the Moon</option><option value="9">Land on the Moon</option><option value="7">Spacewalk</option><option value="8">Orbit Mars</option><option value="3">Free flight</option>
+            <option value="10">Recover capsule</option><option value="2">Deliver a lab</option><option value="4">Raise the orbit</option><option value="11">Meet a spacecraft</option><option value="5">Dock satellites</option><option value="12">Dock two flights</option><option value="6">Orbit the Moon</option><option value="9">Land on the Moon</option><option value="7">Spacewalk</option><option value="8">Orbit Mars</option><option value="3">Free flight</option>
           </select>
           <p id="brief"></p>
         </div>
@@ -225,7 +225,10 @@
           <button data-jet="s" aria-keyshortcuts="S" title="Back · S">Back</button>
           <button data-jet="e" aria-keyshortcuts="E" title="Down · E">Down</button>
         </div>
-        <div id="rendezvousMode"><small>Saathi · A / B</small><strong id="pairMode" role="status"></strong></div>
+        <div id="rendezvousMode">
+          <small id="pairName">Saathi · A / B</small><strong id="pairMode" role="status"></strong>
+          <button id="pairNext" class="bright" aria-keyshortcuts="N" hidden>Advance</button>
+        </div>
         <div id="pairGuide">
           <button id="hold" aria-keyshortcuts="H">Hold</button>
           <button id="dock" aria-keyshortcuts="Enter" class="bright">Dock</button>

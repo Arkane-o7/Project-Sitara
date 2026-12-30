@@ -17,7 +17,7 @@ The game checks the position and velocity against a point behind the target at o
 
 In web, set BASE to your local server and ART to a new evidence directory per run. Use `ONLY=gl,gpu,small,short node --experimental-strip-types test/meeting.mjs`. Repeat with `ABORT=1 ONLY=gl,gpu` or `DETOUR=1 ONLY=gl,gpu` for a partial burn or an evasive target. See [the solver measurements](../research/setu.md) for native and WebAssembly commands, accuracy limits and reference data.
 
-The separate-launch transfer ends at a chosen offset. For close approach and docking from a single launch, fly [Saathi](saathi.md). Neither mission changes the crew rehearsal.
+The separate-launch transfer ends at a chosen offset. For close approach and docking from a single launch, fly [Saathi](saathi.md). For separate launches with one satellite each, choose [Sangam](sangam.md). All three missions leave the crew rehearsal independent.
 
 ## Formation camera
 

@@ -143,11 +143,11 @@ export function vehicleModel(assets:Assembly,blueprint:Design,s:State,low:boolea
     bolts(top,copper,1.035,r+.03,.105,.2,6)
     const line=curve.slice(1).map(([x,v])=>new T.Vector3(x,v,0))
     for(const side of [-1,1]){
-      const strip=new T.CatmullRomCurve3(line.map(p=>[0,3,4,5].includes(cargo)?new T.Vector3(0,p.y,side*p.x):new T.Vector3(side*p.x,p.y,0)))
+      const strip=new T.CatmullRomCurve3(line.map(p=>[0,3,4,5,6].includes(cargo)?new T.Vector3(0,p.y,side*p.x):new T.Vector3(side*p.x,p.y,0)))
       mesh(top,new T.TubeGeometry(strip,36,.016,5,false),graphite)
     }
     cuff(top,gap,cone-.075,cone-.036,r+.012)
-    if([0,3,4,5].includes(cargo)){
+    if([0,3,4,5,6].includes(cargo)){
       const shift=cargo===3?1.1:1
       // Matching shell halves use each separate rigid body's own centre.
       // The left half starts on -X and the right half on +X.
@@ -169,17 +169,23 @@ export function vehicleModel(assets:Assembly,blueprint:Design,s:State,low:boolea
         }
       }
     }
-    if(cargo===4){
+    if(cargo===4||cargo===6){
       const rack=mount(102)
       rack.position.y=top.position.y
       shell(rack,graphite,[[2.02,0],[2.02,.16],[1.14,.72],[.92,.78],[.83,.78],[.83,.7],[1.88,.12]])
       cuff(rack,steel,.1,.18,2.03)
       cuff(rack,copper,.73,.83,1.14)
       bolts(rack,frost,.47,1.42,.04,.48,16)
+      const single=cargo===6
+      if(single){
+        shell(rack,steel,[[.46,.76],[.46,.94],[.4,1.18],[.4,2.28],[.44,2.34],[.44,2.46],[.36,2.46],[.36,.76]])
+        for(const y of [1.18,1.72,2.28])cuff(rack,copper,y,y+.039,.428)
+        bolts(rack,frost,2.42,.43,.019,.04,24)
+      }
       for(const x of [-1,1])for(const z of [-1,1]){
-        const rail=mesh(rack,new T.BoxGeometry(.068,3.55,.09),steel)
-        rail.position.set(x*.635,2.51,z*.68)
-        for(const y of [1.8,3.98]){
+        const rail=mesh(rack,new T.BoxGeometry(.068,single?1.76:3.55,.09),steel)
+        rail.position.set(x*.635,single?1.61:2.51,z*.68)
+        for(const y of single?[1.44,2.25]:[1.8,3.98]){
           const block=mesh(rack,new T.BoxGeometry(.19,.18,.18),graphite)
           block.position.set(x*.61,y,z*.68)
         }

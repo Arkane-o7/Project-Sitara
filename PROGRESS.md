@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · [Sangam in the Hangar](documentation/sangam.md)
+
+- From main use `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Open hangar.html and choose **Dock two flights**. At each orbit follow the Fleet button. **N** advances, **Enter** aligns and releases, **N** takes you to the hold and **Enter** starts docking. Try **F2** at 3 m. A single bus leaves each of two actual stages. You can still fly the first empty carrier or use **Fly satellites** to rejoin the pair.
+- Sang08-before caught the missing mission. Sang10 caught the TypeScript return type. Sang11 recorded the broken release camera. Sang12-before measured the subject outside the lens. See `artifacts/verify/sang11-before.jpg`, `sang13-shot.jpg`, the sensor and real film comparisons in [research](research/sangam.md#screen-checks), and `sang15-pairs.jpg`. Sang14-sangam-live recorded, docked and resumed under each browser clock. All four muted takes decoded. Both 272-frame contact recordings had nonzero adjacent frame differences.
+- Sang17 reloaded at hold and after power transfer at nine sizes. Controlled arrival tick 211,920, hold gap 15.01990 m, capture 0.01000075 m/s and 0.600 Wh delivered in 20 s. Saathi, Setu, fleet and construction regressions passed. Sang18-before found 7.5 pixels of instrument clearance at 568 × 320. Sang19 exposed the 820 × 580 overlap. Sang20 passed nine layouts with 40.4 and 71.0 pixels respectively. See `sang19-panel.jpg`, `sang20-panel.jpg` and `sang20-shade.jpg`. The final build still needs local packaging and offline tests. No native launcher UI or physical low-end PC claim.
+
 ## 2026-12-30 UTC · M5 · [Web 43 offline checks](documentation/setu.md#offline-results)
 
 - All 41 top-level commands in setu28 finished on the 4393 archive. Both offline backends opened and boarded. Nine viewport runs matched at 225 m. Interrupting a burn and accelerating the other ship had distinct measured outcomes. The two live launches, video and image comparison are in `artifacts/verify/setu28-meeting-live`, `setu28-movies.log` and `setu28-shots.jpg`. The recovery, construction, manual ascent, Moon, Mars, history, lesson, shared-clock and spacewalk probes also finished.

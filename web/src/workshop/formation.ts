@@ -32,8 +32,20 @@ export function formation(near:T.Scene,assets:Assembly,low:boolean){
     const root=craft.collection
     root.quaternion.copy(turn)
     root.position.set(0,-s.centre,0).applyQuaternion(turn).add(centre)
-    for(const [key,unit] of craft.units)
-      unit.visible=key===99||key===s.active
+    for(const [key,unit] of craft.units){
+      unit.visible=key===s.active||key===(s.busLink?102:99)
+      if(!s.busLink||key<100||key>101)continue
+      const panel=s.debris.find(e=>e.part===key)
+      if(!panel)continue
+      const point=project(panel.r)
+      if(point.length()>32000)continue
+      const rotation=attitude(panel.q)
+      const inverse=turn.clone().invert()
+      unit.visible=true
+      unit.position.set(0,-panel.centre,0).applyQuaternion(rotation).add(point)
+        .sub(root.position).applyQuaternion(inverse)
+      unit.quaternion.copy(inverse).multiply(rotation)
+    }
     aim.set(0,(s.base+s.length)*.5,0).applyQuaternion(turn).add(root.position)
   }
 

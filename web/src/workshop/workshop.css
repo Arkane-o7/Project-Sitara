@@ -389,6 +389,10 @@ button:active:not(:disabled){filter:brightness(1.17)}
 #rendezvousMode{min-width:115px;text-align:center}
 #rendezvousMode strong{font-size:17px;font-weight:550;color:var(--mint);display:block}
 #pairGuide{min-width:125px}
+@media(max-height:500px) and (orientation:landscape){
+  #interface:has(#rendezvous:not([hidden])) #notice{
+    left:52%;top:calc(var(--nav) + 3px);max-width:36%;padding:3px 6px}
+}
 #share{display:flex;gap:4px}
 @media(max-width:730px),(max-height:500px){
   #dockData{grid-template-columns:repeat(3,1fr);gap:1px 3px;margin-top:5px}

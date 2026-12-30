@@ -24,10 +24,10 @@ export function library(archive:Archive,d:Design,open:(d:Design)=>void,resume:(r
     }
   }
   contents.append(tag('h3','Starting points'))
-  const descriptions=['Survey · orbit','One stage · suborbital','Capsule · orbit','Heavy lift · lab','Twin satellites · dock','Evening · Moon','Spacewalk · repair a lab','Survey probe · Mars','Moon lander · touchdown','Capsule · return to Earth']
+  const descriptions=['Survey · orbit','One stage · suborbital','Capsule · orbit','Heavy lift · lab','Twin satellites · dock','Evening · Moon','Spacewalk · repair a lab','Survey probe · Mars','Moon lander · touchdown','Capsule · return to Earth','Docking · two launches']
   for(const [index,design] of designs.entries()){
     const use=action(design.name,()=>{
-      p.goal=[1,0,1,2,5,6,7,8,9,10][index]
+      p.goal=[1,0,1,2,5,6,7,8,9,10,12][index]
       open(design)
     })
     use.append(tag('small',descriptions[index]))
@@ -79,6 +79,7 @@ export function manual(flying:boolean,twins=false,lunar=false,walking=false,plan
     ['Look outside','V switches between Follow, Moon, Onboard and Orbit map. Drag to aim. F2 takes photos and F3 records. Space resumes. In orbit, One orbit advances by the current period.'],
     ['Fictional mission','The upper stage can restart after several days. Surface contact uses the mean lunar radius. Terrain, fuel boiloff and thermal effects do not alter the result.']
   ]:twins?[
+    ['Two launches','After a paired release, N advances to the next distance or hold. H brakes and holds at your current gap. Enter begins the final approach. Space lets you watch at normal speed.'],
     ['Fly chaser A','V twice puts you on board. Look at target B. W closes and S backs away. A and D slide left and right. Q and E move up and down. Each tap gives a short impulse. Use the opposite key to brake.'],
     ['Meet the port','H holds position and lines up. Enter guides the approach. For manual capture, reduce closing speed to 10 mm/s and keep the side error under 40 mm. A fast strike damages the port.'],
     ['After capture','A → B supplies the target from your chaser. B → A reverses flow. Stop isolates both buses. Undock releases the springs and backs away.'],
@@ -112,6 +113,7 @@ export function manual(flying:boolean,twins=false,lunar=false,walking=false,plan
     ['Orbit Mars','Choose Lohit 01. Launch solo, use 100× to park above Earth and select Fly to Mars. Depart, go to Braking point and brake to stay.'],
     ['Orbit the Moon','Choose Chandra 01 in My rockets for an evening launch with a light survey probe. Coast to Earth orbit on guidance, then plan a lunar pass and brake.'],
     ['Meet in orbit','Choose Dock satellites to fit a pair on your rocket. Launch to orbit, deploy and guide the two ports together. My rockets includes Saathi 01, a ready-to-fly example.'],
+    ['Dock two flights','Launch a docking satellite on each rocket. Choose Meet and aim 225 m behind the first flight. N advances to the next event. Enter aligns the rockets, then releases the satellites.'],
     ['Meet a spacecraft','Choose this mission and launch Aaroh 01 twice. In orbit, select Fleet and Meet. You choose the time and distance.'],
     ['More than one craft','Open Fleet to launch several rockets on a shared clock. A second launch starts where the first left off. Solo flights wait for you to return.'],
     ['Fictional hardware','Modular variants, payloads and load limits are estimates. The Gaganyaan rehearsal has its own vehicle, crew and recovery systems.']

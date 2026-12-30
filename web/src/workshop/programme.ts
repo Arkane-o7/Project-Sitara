@@ -16,7 +16,8 @@ export const missions=[
   {title:'Orbit Mars',brief:'Send a probe from Earth orbit. Brake before the closest pass to stay at Mars.'},
   {title:'Land on the Moon',brief:'Reach lunar orbit, pick a landing site and bring Indu down gently.'},
   {title:'Recover capsule',brief:'Reach orbit, slow down over Earth and land your uncrewed capsule at sea.'},
-  {title:'Meet a spacecraft',brief:'Fly two rockets on one clock. Park one in orbit, then launch the other to meet it.'}
+  {title:'Meet a spacecraft',brief:'Fly two rockets on one clock. Park one in orbit, then launch the other to meet it.'},
+  {title:'Dock two flights',brief:'Launch one satellite per rocket. Meet at 225 m, release both and fly them together.'}
 ]
 
 export {objective} from './fleet'
@@ -63,6 +64,11 @@ export function guidance(s:State,d:Design,goal:number){
   if(goal===7&&canWalk(s,d))return 'Enter starts the spacewalk. V changes view.'
   if(s.twins){
     const t=s.twins
+    if(t.twoLaunch&&t.cue==='clear')return 'N to clear the rails or Space to watch.'
+    if(t.twoLaunch&&t.cue==='fifty')return 'N to 50 m. H brakes and holds.'
+    if(t.twoLaunch&&t.cue==='station')return 'N to hold at '+t.stopAt.toFixed(1)+' m.'
+    if(t.twoLaunch&&t.mode==='approach')return 'N advances. H stops the approach.'
+    if(t.twoLaunch&&t.mode==='latched')return 'Soft capture. N locks the latches.'
     if(t.mode==='damaged')return 'Hard contact damaged the ports. Open Flight log to retry.'
     if(t.mode==='docked')return t.link?'Power flowing · '+t.received.toFixed(2)+' Wh delivered.':'Docked. Share power or undock.'
     if(t.mode==='latched')return 'Soft capture. Watch the latches draw in.'
@@ -74,6 +80,7 @@ export function guidance(s:State,d:Design,goal:number){
     return 'Dock guides you in. W moves closer.'
   }
   if(goal!==6&&canDeploy(s,d))return 'Deploy the twins to take control of chaser A.'
+  if(goal===12&&d.payload!==6)return 'Fit a docking satellite in the Hangar.'
   if(goal===5&&d.payload!==4)return 'Fit Twin satellites in the hangar to dock.'
   if(s.burn.status==='turning')return s.burn.target>s.tick?'Turning to burn. Ignition in '+Math.ceil((s.burn.target-s.tick)*.05)+' s.':'Turning into position. Ignition waits for alignment.'
   if(s.burn.status==='firing')return 'Burning · '+s.burn.delivered.toFixed(1)+' of '+Math.hypot(...s.burn.request).toFixed(1)+' m/s'

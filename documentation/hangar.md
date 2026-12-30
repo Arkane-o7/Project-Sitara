@@ -6,6 +6,10 @@ Try [Fly by hand](handflight.md) for a paused start, manual steering, stage rele
 
 From the project root run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force` for the local development build. Choose Build rocket from the flight home. Each launch is an uncrewed test. The [other flight](entry-piloting.md) is a separately simulated fictional Gaganyaan rehearsal.
 
+## Dock spacecraft from separate launches
+
+Choose [Dock two flights](sangam.md) to carry one satellite per rocket. [Meet a spacecraft](setu.md) lets you fly a wider range of orbital transfers. [Dock satellites](saathi.md) carries both satellites on one launch.
+
 ## Come home
 
 Choose [Sagar 01](sagar.md). Brake in orbit, separate your payload and fly the capsule through reentry. Aim for a stable splashdown. Retry from orbit in a solo flight.
@@ -74,7 +78,7 @@ The [Saathi review](saathi.md) covers what the hardware and contact tests establ
 
 Select a part directly on the rocket or from the stage list. Drag to reorder stages or use the arrows. The list follows the rocket from top to bottom, with stage 1 firing first. Add an upper stage, change the tank and engine family, choose one to four engines and vary the fuel load. Try removing both boosters and using just one engine on the bottom stage. The launch interlock will explain what to fix. Undo restores the previous design. **My rockets** stores named designs. Reusing a name updates that slot.
 
-Choose one of eleven goals, six payloads, zero to two symmetric pairs of solid boosters and up to six axial stages. The declared launch time changes the physical site position, light, cloud motion and wind. The simulation, estimates and exclusions are detailed in [Workshop dynamics](../research/workshop.md). Custom stacks use original launch hardware, with new interstages and payload envelopes. Multiple-engine installations, fairings and the design table are fictional. The model lacks full mating and collision checks.
+Choose one of thirteen goals, seven payloads, zero to two symmetric pairs of solid boosters and up to six axial stages. The declared launch time changes the physical site position, light, cloud motion and wind. The simulation, estimates and exclusions are detailed in [Workshop dynamics](../research/workshop.md). Custom stacks use original launch hardware, with new interstages and payload envelopes. Multiple-engine installations, fairings and the design table are fictional. The model lacks full mating and collision checks.
 
 ## What was tested
 

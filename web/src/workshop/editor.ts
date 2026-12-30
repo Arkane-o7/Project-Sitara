@@ -41,6 +41,9 @@ export function editor(archive:Archive,hooks:Hooks){
     const heavy=s.twr<=1
     const low=s.twr<1.15
     const warning=heavy?'Too heavy. Add engines or reduce fuel.':low?'Slow lift. Try an extra engine.':
+      p.goal===12&&d.payload!==6?'Fit a docking satellite.':
+      p.goal===12&&s.deltaV<10800?'Try Sangam 01 for more fuel.':
+      p.goal===12?'Fleet launch · One satellite per flight.':
       p.goal===11&&s.deltaV<10800?'Try Aaroh 01 for more fuel.':
       p.goal===11?'Fleet launch · '+(p.fleet.last?.ships.some(t=>t.phase==='flying'&&t.periapsis>=150000)?'Meet in orbit':'Park in orbit'):
       p.goal===10&&d.payload!==1?'Select Return capsule.':
@@ -190,7 +193,8 @@ export function editor(archive:Archive,hooks:Hooks){
       parts.append(tag('p',['A lightweight probe for your first orbital flight.','Separate this uncrewed capsule after a braking burn. Steer through entry and open its parachutes.',
         'A service module and capsule for heavier lifts.','An orbital payload for heavy launchers.',
         'Deploy two 220 kg satellites and dock them in orbit. Includes a carrier and split fairing.',
-        'A 1,320 kg robotic lander with four throttleable engines. Release from low lunar orbit.'][d.payload]))
+        'A 1,320 kg robotic lander with four throttleable engines. Release from low lunar orbit.',
+        'One 220 kg satellite. Launch another, meet at 225 or 500 m, then release both.'][d.payload]))
       options('payload','Payload',payloads,d.payload,n=>d.payload=n)
     }else if(selected<0){
       text('sectionNo','Lift support')
@@ -244,7 +248,7 @@ export function editor(archive:Archive,hooks:Hooks){
       actions.append(arrow(true),arrow(false),remove)
       parts.append(actions)
     }
-    if((p.fleet.enabled||p.goal===11)&&p.fleet.last&&p.goal!==8){
+    if((p.fleet.enabled||p.goal===11||p.goal===12)&&p.fleet.last&&p.goal!==8){
       const shared=tag('p','Launch time follows the fleet. All spacecraft keep flying.')
       parts.append(shared)
     }else options('epoch','Launch light',['Dawn','Morning','Late morning','Noon','Evening','Night','Midnight'],
@@ -271,6 +275,11 @@ export function editor(archive:Archive,hooks:Hooks){
     if(p.goal===8){
       update(()=>{d.start=66000;d.payload=0},'goal')
       tell('Survey probe and midnight launch selected. Lohit 01 is ready in My rockets.')
+      return
+    }
+    if(p.goal===12&&d.payload!==6){
+      update(()=>{d.payload=6},'goal')
+      tell('Docking satellite fitted. Each launch joins the fleet.')
       return
     }
     if(p.goal===10&&d.payload!==1){

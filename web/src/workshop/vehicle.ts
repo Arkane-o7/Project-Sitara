@@ -9,6 +9,7 @@ export type Burn={status:'idle'|'turning'|'firing'|'complete'|'cancelled'|'stopp
   target:number,ignition:number,finish:number,delivered:number,request:V3}
 export type Satellite={r:V3,v:V3,q:Quat,mass:number,fuel:number,energy:number,watts:number}
 export type Pair={
+  twoLaunch?:boolean,cue?:''|'clear'|'fifty'|'station'|'three'|'one'|'final'|'contact'|'lock'
   mode:'departing'|'holding'|'manual'|'approach'|'latched'|'docked'|'backing'|'damaged'
   age:number,link:-1|0|1,received:number,wing:number,range:number,gap:number,closing:number,tilt:number,
   cross:number,port:number,cleared:boolean,stopAt:number,stroke:number,docks:number,contactSpeed:number,
@@ -76,7 +77,7 @@ export type State={
   planet?:PlanetFlight
   lab:Spacewalk|null
   journey:Journey|null
-  twins:Pair|null
+  twins:Pair|null,busLink?:number,pairReady?:boolean
   burn:Burn,reserve:number
   phase:'ready'|'flying'|'impact'|'breakup'|'landed'|'recovered'
   tick:number,time:number,mass:number,centre:number,length:number,base:number,startMass:number,payloadMass:number,
@@ -92,7 +93,7 @@ export type State={
 export type Reading=[tick:number,x:number,y:number,z:number,speed:number,pitch:number,
   target:number,load:number,pressure:number,mass:number,active:number,solids:number]
 export type Contact={id:number,state:State}
-export type Reply={contact?:Contact,trace?:Reading[],meeting?:MeetingPath,result:number,message:string,state:State,preview?:State,groundTrack?:V3[],course?:Omit<Route,'arrival'>,
+export type Reply={launcher?:Contact,contact?:Contact,trace?:Reading[],meeting?:MeetingPath,result:number,message:string,state:State,preview?:State,groundTrack?:V3[],course?:Omit<Route,'arrival'>,
   planetRoute?:Omit<PlanetRoute,'arrival'|'gate'>,fleet?:Fleet}
 export const isBurning=(s:State)=>s.burn.status==='turning'||s.burn.status==='firing'
 export const approaching=(s:{meeting?:Meeting})=>!!s.meeting&&['depart','drift','brake','settle'].includes(s.meeting.mode)
@@ -111,7 +112,7 @@ export const canRetarget=(s:State,c?:PlanetRoute)=>!!s.planet&&!!c&&!isBurning(s
   c.intercept-s.tick>=3456000&&s.reserve>=.001
 export const canCapture=(s:State)=>!!s.planet&&s.phase==='flying'&&s.planet.height<=7000000&&s.reserve>=.05&&
   !isBurning(s)&&s.world<=419*86400
-export const payloads=['Survey probe','Return capsule','Orbital vehicle','Science lab','Twin satellites','Moon lander']
+export const payloads=['Survey probe','Return capsule','Orbital vehicle','Science lab','Twin satellites','Moon lander','Docking satellite']
 export const tanks=['','L110 liquid','C32 cryogenic']
 export const stage=(tank:number,engines=tank===1?2:1,fill=100)=>({tank,engines,fill})
 export const starter=():Design=>({name:'Aaroh 01',payload:0,boosters:2,stages:[stage(1),stage(2)],start:7200})
@@ -125,11 +126,12 @@ export const designs:Design[]=[
   {name:'Vihari 01',payload:3,boosters:4,stages:[stage(1,3),stage(2,3)],start:18000},
   {name:'Lohit 01',payload:0,boosters:4,stages:[stage(1),stage(2,3),stage(2)],start:66000},
   {...starter(),name:'Indu 01',payload:5,start:40800},
-  {...starter(),name:'Sagar 01',payload:1}
+  {...starter(),name:'Sagar 01',payload:1},
+  {...starter(),name:'Sangam 01',payload:6}
 ]
 const int=(v:number,lo:number,hi:number)=>Number.isInteger(v)&&v>=lo&&v<=hi
 export function valid(d:Design):boolean{
-  return !!d&&typeof d.name==='string'&&d.name.length<=32&&int(d.payload,0,5)&&[0,2,4].includes(d.boosters)&&
+  return !!d&&typeof d.name==='string'&&d.name.length<=32&&int(d.payload,0,6)&&[0,2,4].includes(d.boosters)&&
     int(d.start,0,86399)&&Array.isArray(d.stages)&&int(d.stages.length,1,6)&&
     d.stages.every(s=>s&&int(s.tank,1,2)&&int(s.engines,1,4)&&int(s.fill,5,100))
 }

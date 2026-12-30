@@ -1,7 +1,8 @@
-import type {Meeting,MeetingPath,Simulator,State} from './vehicle'
+import type {Contact,Meeting,MeetingPath,Simulator,State} from './vehicle'
 import {approaching,canPlan} from './vehicle'
 import type {Fleet,Track} from './fleet'
-import {relative} from './fleet'
+import {mission,relative} from './fleet'
+import type {Programme} from './programme'
 import {$,action,button,clock,contents,distance,panel,tag,text} from './elements'
 
 export function meetingResult(m:Meeting){
@@ -14,23 +15,44 @@ export function meetingResult(m:Meeting){
     'Position error '+measured(m.miss,.001,'m')+', speed error '+measured(m.mismatch,.001,'m/s')+'.'
 }
 
-export function meetingHUD(s:State,f:Fleet|undefined,goal:number,won:boolean){
+export function meetingHUD(s:State,f:Fleet|undefined,goal:number,won:boolean,p:Programme,contact?:Contact){
   const m=s.meeting
   const ship=f?.ships.find(t=>t.id===f.active)
-  const other=f?.ships.some(t=>t.id!==f.active&&t.phase==='flying'&&t.periapsis>=150000&&t.period>0)
+  const single=goal===12
+  const other=f?.ships.some(t=>t.id!==f.active&&t.phase==='flying'&&t.periapsis>=150000&&t.period>0&&
+    !t.busLink&&!t.twins&&(!single||mission(p,t.id).ship.payload===6))
   const intro=button('meetStart')
-  intro.hidden=!(goal===11&&ship&&!won&&canPlan(s)&&s.periapsis>=150000)
+  intro.dataset.action=other?'choose':'build'
+  intro.hidden=!((goal===11||single&&s.busLink===0)&&ship&&!won&&canPlan(s)&&s.periapsis>=150000)
+  intro.removeAttribute('aria-keyshortcuts')
   if(!intro.hidden){
     text('meetStart',other?'Choose target':'Build second rocket')
     text('advice',other?'Choose Meet in Fleet.':'Launch a second rocket.')
   }
   const bar=$('#meetControls')
   bar.hidden=true
-  if(!m||!ship)return false
+  if(s.busLink&&!s.twins&&ship){
+    intro.hidden=false
+    intro.dataset.action='return'
+    text('meetStart','Fly satellites')
+    text('advice','Empty carrier · Flight '+s.busLink+' controls the pair.')
+    return false
+  }
+  if(!m||!ship||s.twins)return false
   const target=f?.ships.find(t=>t.id===m.target)
   if(!target)return false
   const rel=relative(ship,target)
   if(!approaching(s)){
+    if(m.mode==='complete'&&m.matched&&s.busLink===0&&contact?.id===m.target&&
+        contact.state.busLink===0&&m.gap<=500&&canPlan(s)&&Math.abs(rel.range-m.gap)<20){
+      const aligned=s.pairReady&&contact.state.pairReady
+      intro.dataset.action=aligned?'unpack':'alignpair'
+      intro.setAttribute('aria-keyshortcuts','Enter')
+      intro.hidden=false
+      text('meetStart',aligned?'Release both':'Align rockets')
+      text('advice',aligned?'Enter releases both satellites.':'Enter turns both rockets outward.')
+      return false
+    }
     if(m.mode==='complete'&&s.tick<=m.arrival+3600&&!s.twins&&!s.journey&&!s.capsule)
       text('advice',(m.matched?'Matched':'Missed')+' · Flight '+m.target+' · '+distance(rel.range)+' away. See Flight log.')
     return false
@@ -55,7 +77,7 @@ export function meetingHUD(s:State,f:Fleet|undefined,goal:number,won:boolean){
 }
 
 export function meetingPanel(sim:Simulator,s:State,target:Track,name:string,range:number,
-    show:(path?:MeetingPath)=>void,commit:(line:string)=>Promise<void>){
+    show:(path?:MeetingPath)=>void,commit:(line:string)=>Promise<void>,docking=false){
   panel.classList.add('charting','meetPlan')
   const heading=tag('div','Flight '+target.id+' · '+name+' · '+distance(range)+' away','meetHeading')
   const legend=tag('div','','meetLegend')
@@ -81,8 +103,8 @@ export function meetingPanel(sim:Simulator,s:State,target:Track,name:string,rang
     return field
   }
   const wait=choice('meetDelay','Depart in',[[60,'1 min'],[80,'80 s'],[300,'5 min'],[900,'15 min'],[1800,'30 min'],[3600,'1 hour']],80)
-  const trim=choice('meetTrim','Travel time',[[-300,'−5 min'],[-120,'−2 min'],[0,'Normal'],[120,'+2 min'],[300,'+5 min']],0)
-  const gap=choice('meetGap','Aim behind',[225,500,1500,5000,20000].map(v=>[v,distance(v)]),500)
+  const trim=choice('meetTrim','Travel time',[[-300,'−5 min'],[-120,'−2 min'],[0,'Normal'],[120,'+2 min'],[300,'+5 min']],docking?300:0)
+  const gap=choice('meetGap','Aim behind',(docking?[225,500]:[225,500,1500,5000,20000]).map(v=>[v,distance(v)]),docking?225:500)
   contents.append(heading,legend,grid,values,note,foot)
   let revision=0,waiting=false,closed=false,sending=false,command='',timer=0
   function write(...items:[string,string][]){
