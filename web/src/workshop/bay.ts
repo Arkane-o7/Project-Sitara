@@ -503,9 +503,18 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
     void activate(custom)
   }
   button('simpleSetup').onclick=()=>{void use(quickShip)}
+  button('bayExample').onclick=()=>{
+    change(()=>{
+      d=draft(starter())
+      chosen='engine-0'
+      category='tank'
+      search.value=''
+    })
+    moveTo('tray')
+  }
   button('bayNew').onclick=()=>{
     change(()=>{
-      d=blank(unique(i=>'Nava '+String(i).padStart(2,'0')),d.start)
+      d=blank(unique(i=>'Rocket '+String(i).padStart(2,'0')),d.start)
       chosen='payload'
       category='payload'
       search.value=''
@@ -546,7 +555,11 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
       if(previous)return activate(previous)
       if(!modular(ship)&&new URLSearchParams(location.search).has('parts')){
         quickShip=structuredClone(ship)
-        return activate(draft(ship))
+        if(!archive.data.craft.length&&!archive.data.runs.length){
+          archive.data.goal=3
+          archive.write()
+        }
+        return activate(blank('Rocket 01',ship.start))
       }
     }
     if(!root.hidden)return refresh()

@@ -4498,5 +4498,32 @@
     "supports": "Main pitch and yaw gimbal and separate reaction controls with smaller thrusters.",
     "limit": "Different spacecraft. No numerical performance or layout was transferred to the workshop.",
     "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X65",
+    "publisher": "ISRO",
+    "title": "LVM3-M3 integration, elevated view of assembly floor",
+    "url": "https://www.isro.gov.in/media_isro/image/media/Missions/lvm3m3/resized/10_large.jpg.webp",
+    "supports": "Blue towers, panel bands, red edge markings, mobile handling equipment, pale upper walls.",
+    "limit": "Reference only. No site identification or colours sampled for the fictional workshop.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X66",
+    "publisher": "ISRO",
+    "title": "GSLV-F15 NVS-02 integration, looking up toward lifting gear",
+    "url": "https://www.isro.gov.in/media_isro/image/index/GSLV_F15_NVS_02/Pre_launch/07.jpg.webp",
+    "supports": "Striped lifting tackle, blue steel lattice, light banks, guard rails, unloaded space above the vehicle.",
+    "limit": "No rigging dimensions inferred. No pixel reuse.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X67",
+    "publisher": "ISRO",
+    "title": "LVM3 integration, floor-level look toward the work area",
+    "url": "https://www.isro.gov.in/media_isro/image/media/Missions/lvm3/4.jpg",
+    "supports": "Relative human scale, blue uprights, large light wall panels and yellow handling cradles.",
+    "limit": "Reference only. The game workshop is an original place and the support equipment is illustrative.",
+    "reviewed": "2026-12-30"
   }
 ]

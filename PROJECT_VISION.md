@@ -1,8 +1,10 @@
 # SITARA · Project vision
 
-**Fly an Indian space mission, from a floodlit launch tower to a quiet cabin window above Earth.**
+**Start with an empty assembly hall. Build a rocket, fly it, see what holds together and bring what you learned back to the workshop.**
 
-Sitara is a working title for an independent single-player spaceflight game with integrated photo and video modes. Its first mission is a **fictional crewed rehearsal** of Gaganyaan using the programme objectives in [ISRO’s overview](https://www.isro.gov.in/ISRO_EN/Gaganyaan.html). The player flies with three crew members in total, aims for roughly 400 km, spends about three days on mission and returns to Indian waters. Dates, crew identities, precise configuration and flight events belong to a versioned scenario. Never present this as a recording of a flown mission or as flight training.
+The player chooses the vehicle and its purpose. Support original rockets across sizes, architectures and missions. The hangar is a real place in the game. Pick up hardware, see its shape and attachment points, try different layouts, plan separations and test the result. Indian spaceflight remains a detailed playable collection within this wider game.
+
+Sitara is a working title for an independent single-player spaceflight game with integrated photo and video modes. Its original mission remains a **fictional crewed rehearsal** of Gaganyaan using the programme objectives in [ISRO’s overview](https://www.isro.gov.in/ISRO_EN/Gaganyaan.html). The player flies with three crew members in total, aims for roughly 400 km, spends about three days on mission and returns to Indian waters. Dates, crew identities, precise configuration and flight events belong to a versioned scenario. Never present this as a recording of a flown mission or as flight training.
 
 ## The experience
 

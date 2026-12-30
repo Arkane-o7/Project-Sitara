@@ -1,6 +1,8 @@
 # Sitara changelog
 
 ## Unreleased
+- [Open construction](documentation/construction.md) begins in an empty, three-dimensional high bay. Explore the vehicle from either side and load a starter only when wanted. The return path preserves unfinished parts and flight saves.
+
 - [Hand flight](documentation/airframe.md) in the parts bay now has body-relative pitch, yaw and roll, free spin, hold modes, propellant-consuming trim jets and a throttle ramp. Read the dial, switch speed reference, watch individual tanks and stage at burnout. Small screens have four touch panels.
 
 - The [parts bay](documentation/airframe.md) opens from Build rocket. Click or drag tanks, engine clusters, separators, boosters, fins and payloads onto the vehicle. Undo a change or resume a draft. Propellant order, mass, thrust and fin moments affect the flight.

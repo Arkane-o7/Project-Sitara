@@ -50,6 +50,12 @@ try {
     if(index?.site['hangar.html']){
       await page.locator('#hangarOpen').click()
       await page.locator('#launch').waitFor()
+      await page.waitForFunction(()=>typeof window.render_game_to_text==='function'&&JSON.parse(window.render_game_to_text()).bay?.pending===false)
+      const empty=await read()
+      assert.equal(empty.bay.draft.payload,-1)
+      assert.ok(empty.scene.hall.open)
+      await page.click('#bayExample')
+      await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).bay?.valid)
       const shop=await read()
       assert.equal(shop.state.phase,'ready')
       assert.ok(shop.bay?.valid&&shop.state.parts,'Build rocket should open a usable parts bay')

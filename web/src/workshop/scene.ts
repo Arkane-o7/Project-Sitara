@@ -149,9 +149,9 @@ export async function openScene(canvas:HTMLCanvasElement){
   function switchTo(next:Mode){
     mode=next
     zoom=1
-    fov=mode==='design'?25:mode==='mounted'?(hiking?77:pair?.root.visible?78:64):32
-    azimuth=mode==='design'?-.33:mode==='map'?0:mode==='track'?1.15:.42
-    elevation=mode==='design'?.088:mode==='map'?.22:mode==='track'?.025:.072
+    fov=mode==='design'?49:mode==='mounted'?(hiking?77:pair?.root.visible?78:64):32
+    azimuth=mode==='design'?-.228:mode==='map'?0:mode==='track'?1.15:.42
+    elevation=mode==='design'?.162:mode==='map'?.22:mode==='track'?.025:.072
     if(mode==='formation'||mode==='reverse'){
       companion.reset()
       const portrait=canvas.clientWidth<canvas.clientHeight
@@ -294,7 +294,7 @@ export async function openScene(canvas:HTMLCanvasElement){
     const clearFrom=clearTo?document.querySelector<HTMLElement>('#telemetry')!.getBoundingClientRect().bottom:0
     const sheet=studio&&modelDraft?document.getElementById('bayViewport')?.getBoundingClientRect():undefined
     const span=catalogue?.boosters[(modelDraft?.strap??0)-1]?.length??25.75
-    const length=studio&&modelDraft?Math.max(7,model.top,modelDraft.boosters?span:0):
+    const length=studio&&modelDraft?Math.max(model.ports.length?9:26,model.top,modelDraft.boosters?span:0):
       Math.max(8,s.length-s.base,s.solids?span:0)
     if(studio)frameHeight=length
     fuselage=s.parts?{bottom:s.base,top:s.length,radius:2.15}:undefined
@@ -320,9 +320,15 @@ export async function openScene(canvas:HTMLCanvasElement){
     if(clearTo)vertical=Math.min(.59,.88*Math.max(80,clearTo-clearFrom)/height)
     if(playback&&mode==='chase')vertical=Math.min(.6,.8*playback.height/height)
     const mult=studio&&(narrow||sheet?.width)?1:Math.min(1,aspect*x*2.36)
-    const distance=length*zoom/(2*Math.tan(fov*Math.PI/360)*vertical*mult)
+    // In portrait the unobstructed window can occupy only a quarter
+    // of the screen. Use a shorter lens so a fit does not pull the eye
+    // outside the whole site. Scale about the same optical axis.
+    const tangent=Math.tan(fov*Math.PI/360)
+    const lens=studio&&sheet?Math.max(tangent,1/(2*1.24*vertical*mult)):tangent
+    const distance=length*zoom/(2*lens*vertical*mult)
     const ship=model.collection
-    const target=up.clone().multiplyScalar(s.base+length*.5-s.centre).applyQuaternion(ship.quaternion)
+    const midpoint=studio&&modelDraft&&!model.ports.length?8.4:length*.5
+    const target=up.clone().multiplyScalar(s.base+midpoint-s.centre).applyQuaternion(ship.quaternion)
     const j=s.journey
     const m=s.planet
     onTransfer=!!j||!!m
@@ -332,7 +338,7 @@ export async function openScene(canvas:HTMLCanvasElement){
     camera.up.copy(verticalAxis)
     camera.clearViewOffset()
     camera.aspect=aspect
-    camera.fov=fov
+    camera.fov=lens===tangent?fov:Math.atan(lens)*360/Math.PI
     if((mode==='formation'||mode==='reverse')&&companion.visible()){
       companion.frame(camera,target,verticalAxis,vector(s.sun),mode==='reverse',zoom,azimuth,elevation)
     }else if(s.capsule&&returning&&mode!=='map'){
@@ -572,6 +578,7 @@ export async function openScene(canvas:HTMLCanvasElement){
         orbit.applyQuaternion(new T.Quaternion().setFromUnitVectors(up,verticalAxis))
       }
       camera.position.copy(orbit).add(target)
+      if(studio)camera.position.y=Math.max(room.group.position.y+1,camera.position.y)
       if(!studio&&s.height<distance*2)camera.position.y=Math.max(ground.y+1.5,camera.position.y)
       camera.near=Math.max(.08,distance*.001)
       camera.far=46000
@@ -675,10 +682,11 @@ export async function openScene(canvas:HTMLCanvasElement){
     }
     if(mode==='design'){
       landscape.visible=site.deck.visible=false
+      room.section(camera,frameHeight)
       lamp.position.set(-58,68,46)
-      lamp.intensity=2.8
+      lamp.intensity=low?3.05:2.37
       soft.position.copy(up)
-      soft.intensity=1.48
+      soft.intensity=low?1.58:1.21
       renderer.render(near,camera)
       return
     }
@@ -812,13 +820,13 @@ export async function openScene(canvas:HTMLCanvasElement){
     saveCamera,replayArea,atlas:earth.day.image as HTMLImageElement,draw,prepareMoon,prepareMars,prepareLanding,forecast,contact:companion.set,rendezvous:chart.rendezvous,trail:chart.trail,fleet:chart.display,rebuild,pick:(x:number,y:number)=>pick(x,y) as number|undefined,switchTo,turn,dolly,backend,mode:()=>mode,reset:()=>switchTo(mode),
     mix:(s:State,rate:number)=>mode==='map'||mode==='design'||s.journey||s.planet?undefined:listen(s,camera,ground,rate,s.capsule?Math.hypot(...relative(s)):undefined),
     optics:()=>fov,setLens:(degrees:number)=>{fov=degrees},
-    stats:()=>({backend,mode,low,fuselage:flightBounds(),assembly:mode==='design'?assemblyY():undefined,formation:companion.stats(camera),capsule:returning?.root.visible?returning.stats():undefined,ground:soil?.stats(),lander:lander?.root.visible?lander.stats():undefined,lab:lab?.map.visible?{
+    stats:()=>({backend,mode,low,hall:mode==='design'?room.inspect():undefined,fuselage:flightBounds(),assembly:mode==='design'?assemblyY():undefined,formation:companion.stats(camera),capsule:returning?.root.visible?returning.stats():undefined,ground:soil?.stats(),lander:lander?.root.visible?lander.stats():undefined,lab:lab?.map.visible?{
         screen:lab.suit.getWorldPosition(new T.Vector3()).project(camera).toArray(),
         position:lab.suit.position.toArray(),visible:lab.suit.visible}:undefined,moon:onTransfer&&!probe?.root.visible?moon?.stats():undefined,
       mars:probe?.root.visible?mars?.stats():undefined,probe:probe?.root.visible?probe.stats():undefined,
       planetary:planetary.stats(),saathi:pair?.root.visible?[pair.a,pair.b].map(node=>({
         position:node.position.toArray(),rotation:node.quaternion.toArray(),
-        screen:node.position.clone().project(camera).toArray()})):undefined,trail:mode==='map'?chart.samples():0,meetingPoints:mode==='map'?chart.meetingPoints():0,traffic:mode==='map'?chart.traffic():0,calls:renderer.info.render.drawCalls,azimuth,elevation,zoom,fov,
+        screen:node.position.clone().project(camera).toArray()})):undefined,trail:mode==='map'?chart.samples():0,meetingPoints:mode==='map'?chart.meetingPoints():0,traffic:mode==='map'?chart.traffic():0,calls:renderer.info.render.drawCalls,azimuth,elevation,zoom,fov:mode==='design'?camera.fov:fov,
       units:[...model.units.values()].filter(o=>o.visible).map(o=>o.userData.unit),wake:wake.report()})}
 }
 export type Scene=Awaited<ReturnType<typeof openScene>>

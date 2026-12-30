@@ -1,5 +1,8 @@
 # Asset manifest · Production register
 
+**SHOP.01** · The [open construction hall](documentation/construction.md) is original geometry and procedural paint in web/src/workshop/studio.ts, steelwork.ts, hall-equipment.ts and hall-surfaces.ts. The indoor bays and outdoor apron are fictional. The visual study uses R03–R13 and X65–X67 for scale and equipment cues only. The guided assembly remains separate.
+
+
 Everything below is planned. Nothing is imported by this brief. Each family needs individually tracked parts as it enters production. Use stable IDs to bind geometry, sockets, inspection descriptions, source claims, simulation entities and levels of detail. Keep an asset's **review status** separate from its **rights status**.
 
 ## Work order

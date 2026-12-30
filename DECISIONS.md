@@ -76,3 +76,7 @@ This earlier order applied until the subsequent gameplay instruction below.
 ### 29 December 2026 · Latest owner direction
 
 Make SITARA a spaceflight game with direct rocket control and an integrated photo and video mode. Give Q19, Q21 and Q30 immediate priority alongside visual quality, physical motion and performance. Offer automatic and assisted handling as choices. Preserve the camera, replay and export capabilities as optional in-game tools. The [flight-first order](ROADMAP.md#fly-a-mission) supersedes the earlier filmmaking emphasis. Preserve all 41 decisions, platform targets and evidence requirements.
+
+### 30 December 2026 · Open construction
+
+The owner broadened the game to any rocket-making, beginning with an empty hangar and directly manipulating individual parts. Prioritize the [construction loop](documentation/construction.md), flight controls and visible failures. Keep the Indian missions, sites, launchers, career, guided controls, capture tools and research requirements. Q01–Q41 retain their original IDs. Earlier wording that confines the sandbox to one national programme is superseded. This changes scope, without claiming the new capabilities passed a release check.

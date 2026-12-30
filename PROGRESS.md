@@ -2,6 +2,13 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · [Open construction and assembly room](documentation/construction.md)
+
+- Owner direction expanded the sandbox to original rockets. Retained the 41 decision IDs and the Indian missions. Reviewed the construction manual, footage, stills and three real integration photographs before changing the model. X65–X67 record references. No third-party images or meshes in the game.
+- In .local/airframe run `npm --prefix web run dev -- --port 4526`. Open /hangar.html?parts. Hangar01 reproduced the unwanted initial payload. Hangar02 checked WebGL 2 and WebGPU in the empty room and a manual launch with a 4.8133 m climb at tick 28. Compared artifacts/verify/frame20-first/gl-bay.png with hangar02-parts-first/gl-empty.png and gl-bay.png, then hangar03-quad.jpg and hangar04-fit.jpg. Replaced the faceted tree clumps, added equipment contact shading and shortened the lens in compact viewports to keep more of the assembly hall around the rocket.
+- From web, use `BASE=http://127.0.0.1:4526 ART=../artifacts/verify/hall-copy ONLY=gl,small,short,phone,mid,tablet,wide,wideHD,gpu node --experimental-strip-types test/hangar-room.mjs`. Hangar03 and hangar04 both passed nine layouts with an empty start, example, four sides, undo and reopening. See artifacts/verify/hangar04-hangar-room and corresponding logs. Hangar04 also passed tsc, kit, parts-first and airframe-stack through tick 17000. Hangar03 passed parts-drag and airframe before the lens fix. Physical mobile hardware, the revised package path and new placement behaviour remain unverified.
+- The existing browser drop only installs parts at release. grab01-red reproduces the missing live preview. Next implement real pickup and snapping. The crash sequence and expanded families remain open.
+
 ## 2026-12-30 UTC · [Direct control and instruments](documentation/airframe.md#fly-the-instruments)
 
 - Stick01 was rejected by the simulation. Stick02–07 separated reaction jet consumption from main flow, bounded roll stopping distance and retained the measured drag residual after jet firing. Stick08 compared both pilots on 129 control commands and nine related suites. See [control evidence](research/manual-steering.md) and `artifacts/verify/stick08-*`.

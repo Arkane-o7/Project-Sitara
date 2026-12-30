@@ -1,10 +1,10 @@
 # SITARA
-### Fly an Indian spacecraft from launch through recovery
+### Design, build and pilot your own rocket
+
+[Build a rocket](http://127.0.0.1:4526/hangar.html?parts) · [Low graphics](http://127.0.0.1:4526/hangar.html?parts&backend=gl&quality=low) · [Workshop guide](documentation/construction.md). From main run `npm --prefix .local/airframe/web run dev -- --port 4526`. Start with a Survey probe, L22 tank and Pravah 85, then choose **Fly by hand** and press **Space**. **New** gives you an empty assembly hall. **Load example rocket** brings in a complete two-stage design.
+
 
 [Fly the parts build](http://127.0.0.1:4528/hangar.html?parts) · [Low graphics](http://127.0.0.1:4528/hangar.html?parts&backend=gl&quality=low) · [Flight controls](documentation/airframe.md). From the main checkout run `python3 -m http.server 4528 --bind 127.0.0.1 --directory .local/airframe/artifacts/verify/stick18-site`. Choose **Fly by hand**. Space launches and stages. P pauses, M opens the map.
-
-
-[Fly by hand](http://127.0.0.1:4526/hangar.html?parts) · [Low graphics](http://127.0.0.1:4526/hangar.html?parts&backend=gl&quality=low) · [Controls](documentation/airframe.md). From main run `npm --prefix .local/airframe/web run dev -- --port 4526 --force`. Development reloads on source changes.
 
 
 [Assemble a rocket](http://127.0.0.1:4527/hangar.html?parts) · [Low graphics](http://127.0.0.1:4527/hangar.html?parts&backend=gl&quality=low) · [Parts guide](documentation/airframe.md). From main run `npm --prefix .local/airframe/web run preview -- --port 4527 --outDir ../artifacts/verify/frame18-site` to restart this local preview.

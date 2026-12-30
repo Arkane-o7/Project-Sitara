@@ -73,9 +73,18 @@
 #heightMark{position:absolute;top:50%;left:8%;transform:translate(-50%,-50%);font:12px var(--mono);color:#c5dcea;
   white-space:nowrap;background:#081522da;padding:6px;border-radius:4px}
 #heightMark:empty{display:none}
-#bayEmpty{position:absolute;width:100%;top:30%;text-align:center;font-size:21px;font-weight:670;letter-spacing:-.02em;text-shadow:0 2px 7px #061222}
-#bayEmpty span{font-size:14px;font-weight:500;color:#c2d4e8;letter-spacing:0}
-#bayHint{grid-column:2;grid-row:3;text-align:center;font-size:13px;align-self:center;color:#c0d2e3}
+#bayEmpty{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);text-align:center;background:#071521e8;
+  color:#fff;box-shadow:0 4px 27px #0d203055;border:1px dashed #edf5ff99;border-radius:11px;padding:16px 21px;width:max-content;max-width:85%}
+#bayEmpty strong{font-size:clamp(15px,1.52vw,24px);font-weight:640;letter-spacing:-.025em}
+#bayEmpty span{display:block;font-size:14px;color:#d7e3f1;margin:4px 0 10px}
+#bay #bayExample{color:#9ce9ca;background:#193d3f;border:1px solid #8cdfbb55;pointer-events:auto}
+#bay #bayExample:hover{background:#305959}
+@media(max-height:520px),(max-width:730px){
+  #bayEmpty{top:48%;padding:6px 10px}
+  #bayEmpty span{display:none}
+  #bay #bayExample{display:flex;margin:5px auto 0;min-height:31px}
+}
+#bayHint{grid-column:2;grid-row:3;text-align:center;font-size:13px;align-self:center;justify-self:center;color:#e2edf9;background:#081623e6;padding:6px 12px;border-radius:6px}
 #bayGoal,#bayStart{width:100%;padding-left:8px;min-height:38px;font-size:13px}
 #bay .bayStage,#bay .bayUnit,#bay .emptySlot{width:100%;justify-content:flex-start}
 #bay .bayStage{margin:5px 0 2px;font-size:13px;min-height:33px;color:#bbd1e6;border-radius:4px;
