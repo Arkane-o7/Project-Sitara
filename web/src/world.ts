@@ -192,7 +192,12 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
   }
   const enter=async()=>{await standby;model=await ready}
   function set(mode:CameraName){cameras.mode=mode;cameras.reset()}
+  const manualFrames=options.has('manual')
   function draw(f:Snapshot,home:boolean,elapsed:number,inspect=false,directed=false,compile?:'prepare'|'landing') {
+    // Three caches shadows per camera per renderer frame. Inspection,
+    // seeks and film shutter samples can share one display interval.
+    // Start each sampled pose on its own frame without advancing time.
+    if((manualFrames||cameras.composition)&&!compile)renderer.updateFrame(0)
     const frame=new Frame(f)
     reflected=null
     const global=home || cameras.mode==='map'

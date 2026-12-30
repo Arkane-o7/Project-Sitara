@@ -72,7 +72,19 @@ export function contactLight(renderer:T.WebGPURenderer,camera:T.PerspectiveCamer
     ambient.thickness.value=scale==='hall'?.28:scale==='hull'?.16:.095
     if(renderer.getRenderTarget()){draw();return}
     renderer.getDrawingBufferSize(size)
-    target.setSize(size.x,size.y)
+    // Supersample hull details that flicker along thin panel edges.
+    // One linear tap resolves a 2 x 2 colour footprint, and each depth
+    // texel represents a single surface. Keep AO at half output size.
+    // Above the UHD pixel budget keep the existing four-sample MSAA.
+    const factor=scale==='hull'&&size.x*size.y<=1920*1080&&
+      Math.max(size.x,size.y)<=4096?2:1
+    const samples=factor===2?0:4
+    if(target.samples!==samples){
+      if(target.width===size.x*factor&&target.height===size.y*factor)target.dispose()
+      target.samples=samples
+    }
+    ambient.resolutionScale=.5/factor
+    target.setSize(size.x*factor,size.y*factor)
     renderer.setRenderTarget(target)
     try{renderer.clear();draw()}finally{renderer.setRenderTarget(null)}
     const pass=cinematic?highlights(scale!=='off'):quad

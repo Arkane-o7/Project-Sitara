@@ -26,7 +26,19 @@ try{
     await p.keyboard.press('u')
     const rows=[]
     for(const t of [4600,11000,19000,30000,75000]){
-      const v=await advance(t)
+      // Submit a held frame and a changed lighting pose back to back.
+      // Three caches shadows per camera per renderer frame, so the first
+      // frame at the new tick must already agree with a later redraw.
+      await advance(t-2)
+      const v=await p.evaluate(async tick=>{
+        const read=()=>JSON.parse(window.render_game_to_text())
+        await new Promise(requestAnimationFrame)
+        await window.advanceTime(0)
+        await window.advanceTime((tick-Number(read().state.tick))*50)
+        return read()
+      },t)
+      const first=out+'/'+tag+'-'+t+'-seek.png'
+      await p.screenshot({path:first})
       assert.equal(Number(v.state.tick),t)
       assert.ok(v.state.releaseTick!==null,'Begin mission must offer boarding before the first primary click')
       assert.equal(v.backend,tag==='gpu'?'WebGPU':'WebGL 2')
@@ -45,7 +57,9 @@ try{
       }
       const bright=await sample(true,'on'),dark=await sample(false,'off')
       const restored=await sample(true,'restore')
-      assert.ok(bright.equals(restored),'A seek or toggle left stale lighting')
+      assert.ok(bright.equals(restored),tag+' '+t+': a seek or toggle left stale lighting')
+      const seek=execFileSync('magick',[first,'-depth','8','rgb:-'],{maxBuffer:4e6})
+      assert.ok(seek.equals(restored),tag+' '+t+' first frame after the seek differs')
       let pixels=0,margin=0
       for(let i=0;i<bright.length;i+=3){
         const difference=bright[i+2]-dark[i+2]

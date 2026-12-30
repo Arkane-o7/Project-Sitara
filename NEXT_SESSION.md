@@ -4,7 +4,7 @@
 
 [Build a rocket](http://127.0.0.1:4185/hangar.html) · [Low graphics](http://127.0.0.1:4185/hangar.html?backend=gl&quality=low) · [Hangar guide](documentation/hangar.md). From the project root run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Launch Aaroh 01. Press **W** to nose forward and **G** to hand back to guidance. Use **3** for 20×, **1** for 1×, **4** for the map and **Space** to pause. Press **V** to change views, **F2** to take a photo or **F3** to record. See both boosters leave at T+135.
 
-**Daybreak.** Test the new archive Sitara-Mac-Daybreak-2 with desktop.py --packaged --offscreen --mute on High and Low. Recheck 4380, compare the release-flight-motion and release-mission-inserts samples in artifacts/light against the before captures, then verify the portable browser ZIP on 4381. See [the scene review](documentation/daybreak.md).
+**Daybreak.** Verify the combined package Sitara-Web-34b-Daybreak on 4383. Repeat earthlight, PACE=1 mission-shots, hangar and recording checks. The second Mac package and both recovery routes passed. See [the scene review](documentation/daybreak.md).
 
 [Fly reentry from your seat](http://127.0.0.1:4185/flight.html?practice=entry) · [Low graphics](http://127.0.0.1:4185/flight.html?practice=entry&backend=gl&quality=low) · [Flight guide](documentation/entry-piloting.md#from-the-cockpit). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter → X**. Tap **LEFT** three times. Choose **2** for 10×. At blackout compare the two estimated misses and choose **LEVEL**. **8** changes instruments. Use **F2** for a photo, **F3** to record and **F5** to save. Web-32 predates this display.
 
