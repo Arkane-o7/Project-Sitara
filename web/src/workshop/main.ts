@@ -13,6 +13,7 @@ import {lunarHUD,lunarPanel,interval} from './lunar-panel'
 import {planetPanel,planetHUD,marsCoast} from './planet-panel'
 import {Simulator,canTransfer,canCapture,canRetarget,type PlanetRoute,onWalk,isBurning,canPlan,canDepart,type Route,type State,type Design} from './vehicle'
 import {editor} from './editor'
+import {ascentLog} from './ascent-log'
 import {instruments,turnDue,hand,orbit} from './attitude'
 import {Archive,missions,guidance,objective,type Mission} from './programme'
 import {library,manual} from './library'
@@ -120,7 +121,19 @@ async function start(){
     view.rebuild(d,s)
     draw()
   },fail})
+  let lastTrail=-1,readingTrail:Mission|undefined
   function draw(){
+    if(run&&playing&&view.mode()==='map'&&!state.journey&&!state.capsule&&!state.planet&&
+        run!==readingTrail&&(lastTrail<0||lastTrail<36000&&state.tick-lastTrail>=40)){
+      const active=readingTrail=run
+      lastTrail=state.tick
+      void sim.request('trace').then(reply=>{
+        if(run!==active||!reply.trace)return
+        view.trail(reply.trace)
+        dirty=true
+      }).catch(()=>{if(run===active)tell('Ascent trace unavailable. Forecast still active.')})
+        .finally(()=>{if(readingTrail===active)readingTrail=undefined})
+    }
     view.draw(state,route??run?.route,planetRoute??run?.planetRoute)
     if(playing)audio.send(paused||panel.open||photo?undefined:view.mix(state,speed()))
     dirty=false
@@ -300,6 +313,8 @@ async function start(){
   function ready(){
     if(!run)return
     playing=true
+    view.trail([])
+    lastTrail=-1
     $('#notice').hidden=true
     workshop.hidden=true
     flight.hidden=false
@@ -813,6 +828,7 @@ async function start(){
     contents.append(row(action('Back to hangar',()=>void returnToShip().catch(fail),ended?'bright':''),
       action('Retry',()=>void returnToShip(true).catch(fail))))
     if(!ended)contents.append(tag('p','Returning to the hangar saves this flight under My rockets.'))
+    if(state.tick>0)contents.append(ascentLog(sim))
   }
   async function restore(r:Mission,attempt=false){
     if(playing||busy)return

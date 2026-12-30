@@ -78,7 +78,10 @@ export type State={
   railYaw:number,site:Quat,sun:V3,origin:V3,cloudDeck:V3,cirrusDeck:V3,padWind:V3,debris:Debris[],
   wind:V3,windSetting:number,seed:number,soundPath:number[]
 }
-export type Reply={result:number,message:string,state:State,preview?:State,groundTrack?:V3[],course?:Omit<Route,'arrival'>,
+// Wall-clock independent core observations. Values stay in SI until display.
+export type Reading=[tick:number,x:number,y:number,z:number,speed:number,pitch:number,
+  target:number,load:number,pressure:number,mass:number,active:number,solids:number]
+export type Reply={trace?:Reading[],result:number,message:string,state:State,preview?:State,groundTrack?:V3[],course?:Omit<Route,'arrival'>,
   planetRoute?:Omit<PlanetRoute,'arrival'|'gate'>,fleet?:Fleet}
 export const isBurning=(s:State)=>s.burn.status==='turning'||s.burn.status==='firing'
 export const canDeploy=(s:State,d:Design)=>!s.twins&&!s.journey&&d.payload===4&&s.phase==='flying'&&

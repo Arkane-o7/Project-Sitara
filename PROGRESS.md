@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · [Manual package](documentation/play-42.md) and [ascent review](documentation/hangar.md#review-ascent)
+
+- Crew helm11 packaged and extracted c4633ca locally. Verified 101 files, 88 site inputs and matching launch pages. On 4392 helm12 passed offline boarding, 62 individual W/S taps with roll and two manual separations on both desktop renderers, cutoff and reload. Both real clocks reached orbit at tick 12732. Nine fixed layouts reached tick 12735 using suggested pitches. Burn interruption, circularization, breakup, retry, real-clock and fixed capsule recoveries passed. The adjacent suite is still running. Main helm13 rebuilt both pilots and matched 118 hand-flight commands plus capsule, descent and programme checks.
+- In the crew worktree the new trace request initially failed as unknown. trail02 rebuilt the core, passed 17 CTests and compared tests/ascent_trace.py with the worker over 32 commands. 169 readings agreed across one large time advance and many short steps. The failed vehicle at tick 362 remained inspectable. trail05 ran test/ascent-trace.mjs across both desktop renderers and both smallest layouts. Pitch, mass, sample time, stage jump, retry and replay passed. Checked artifacts/verify/trail05-review.jpg and the small and short dialogs. handflight, workshop-orbit and programme passed both desktops again. TypeScript, kit, prepared input and package guide tests passed.
+- The trace is newer than the archive. No tag for 42 until the remaining portable flight checks finish. No new native build of the game. Next refresh main and extend the player fleet.
+
 ## 2026-12-30 UTC · M5 · [Manual ascent and attitude dial](documentation/handflight.md)
 
 - Started with a missing cue in tests/handflight.py and no pilot choice in web/test/handflight.mjs. Added manual launch, real-time control and C to advance the ordinary solver to the next turn, depletion or orbit. The dial uses the flight quaternion, local horizontal frame and simulated velocity. Fixed the ill-defined heading near vertical. A wide landscape collision between the lesson and the clock in helm06 was corrected and retested.

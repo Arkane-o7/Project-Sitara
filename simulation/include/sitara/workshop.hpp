@@ -58,6 +58,18 @@ struct Workshop {
     Rigid body{};
     std::vector<double> fuel;
     std::vector<Loose> debris;
+    // Ascent samples are local to each rocket and rebuilt by replay.
+    struct Reading {
+        int tick;
+        Vec3 position;
+        double speed, pitch, target, load, pressure, mass;
+        unsigned stage;
+        int solids;
+    };
+    std::vector<Reading> history;
+    Reading reading() const;
+    void sample();
+    void trace(std::ostream&) const;
     std::deque<std::array<long long,6>> soundPath;
     unsigned active{};
     long long departure{-1};  // Common 20 Hz epoch. Negative in isolated flights.

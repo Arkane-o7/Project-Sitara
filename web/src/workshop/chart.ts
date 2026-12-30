@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu'
 import type {Fleet} from './fleet'
-import type {State,Route} from './vehicle'
+import type {State,Route,Reading} from './vehicle'
 import type {V3} from '../pilot'
 import {conic} from './conic'
 
@@ -11,6 +11,18 @@ export function flightChart(){
   curve.setAttribute('position',buf)
   const arc=new T.Line(curve,new T.LineBasicMaterial({color:0xffc382,transparent:true,opacity:.92}))
   arc.frustumCulled=false
+  const flown=new T.BufferGeometry()
+  const marks=new T.BufferAttribute(new Float32Array(320*3),3)
+  flown.setAttribute('position',marks)
+  const past=new T.Line(flown,new T.LineBasicMaterial({color:0x77ddff}))
+  past.frustumCulled=false
+  past.visible=false
+  group.add(past)
+  let log:Reading[]=[]
+  function trail(points:Reading[]){
+    log=points
+    past.visible=false
+  }
   const path=new T.BufferGeometry()
   const next=new T.BufferAttribute(new Float32Array(3*361),3)
   path.setAttribute('position',next)
@@ -25,6 +37,7 @@ export function flightChart(){
     group.add(m)
     return m
   }
+  const releases:T.Mesh[]=[]
   const current=marker(0xffffff),apo=marker(0x95dfff),peri=marker(0x91ebc0)
   const cutoff=marker(0x79f9db)
   const lunarMask=new T.Mesh(mask.geometry,mask.material)
@@ -137,6 +150,30 @@ export function flightChart(){
       visible++
     }
     for(const point of contacts.slice(visible))point.visible=false
+    past.visible=!j&&!s.planet&&log.length>1
+    let released=0
+    if(past.visible){
+      let seen=0
+      const position=new T.Vector3()
+      for(const m of log){
+        if(m[0]>s.tick||seen>=marks.count)break
+        position.set(m[1],m[2],m[3]).multiplyScalar(1/s.radius).applyQuaternion(local)
+        const last=log[seen-1]
+        if(last&&(m[10]!==last[10]||m[11]!==last[11])&&m[0]<s.tick){
+          const pin=releases[released]??(releases[released]=marker(0x77ddff))
+          pin.position.copy(position)
+          pin.scale.setScalar(.009*dolly/4)
+          pin.visible=position.distanceTo(current.position)>.028*dolly/4
+          released++
+        }
+        marks.setXYZ(seen++,position.x,position.y,position.z)
+      }
+      if(s.tick<=36000&&!s.capsule&&s.tick>log.at(-1)![0]&&seen<marks.count)
+        marks.setXYZ(seen++,current.position.x,current.position.y,current.position.z)
+      flown.setDrawRange(0,seen)
+      marks.needsUpdate=true
+    }
+    for(let i=released;i<releases.length;++i)releases[i].visible=false
     let k=0
     arc.visible=!voyage
     for(const point of orbit.points){
@@ -158,5 +195,5 @@ export function flightChart(){
       cutoff.scale.setScalar(.015*dolly/4)
     }
   }
-  return {group,position,display,traffic,caption}
+  return {group,position,display,traffic,caption,trail,samples:()=>past.visible?flown.drawRange.count:0}
 }

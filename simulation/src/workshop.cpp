@@ -110,6 +110,7 @@ void Workshop::prepare(Design candidate,int epoch,long long firstTick) {
     body={{r,spin.cross(r)},{q,q.back(spin)}};
     startMass=m.kg;
     peak=altitude();
+    sample();
     const auto first=design.stages.front();
     const auto air=atmosphere(peak).pressure/101325.;
     lift=(first.exhaust(air)*first.rate()+solids*boosterFlow*solidJet(air))/(g0*startMass);
@@ -169,6 +170,7 @@ void Workshop::drop() {
     }
     const auto after=mass();
     body.s=separate(after.centre,reaction/after.kg);
+    sample();
 }
 
 void Workshop::deploy() {
@@ -385,10 +387,42 @@ void Workshop::advance() {
         impact=voyage.lunarImpact=true;
         return;
     }
+    if(tick<=36000 && tick%(tick<=4800?40:200)==0)sample();
     if(automatic) {
         if(solids && solidFuel==0)drop();
         if(!solids && fuel[active]==0 && active+1<fuel.size())drop();
     }
+}
+
+Workshop::Reading Workshop::reading() const {
+    const auto vertical=geographicAt(body.s.r).local(body.att.q.apply(Z)).z;
+    return {tick,body.s.r,(body.s.v-spin.cross(body.s.r)).length(),
+        scalar::asin(limit(vertical,-1,1))/rad,pitch,load,pressure,mass().kg,active,solids};
+}
+
+void Workshop::sample() {
+    // Two seconds through four minutes, ten seconds through thirty minutes,
+    // plus the separation poses. Never expand ordinary flight snapshots.
+    if(tick>36000||voyage.active||expedition.active||capsule.active()||landing.active())return;
+    if(!history.empty()&&history.back().tick==tick)history.back()=reading();
+    else history.push_back(reading());
+}
+
+void Workshop::trace(std::ostream& out) const {
+    const bool current=tick<=36000&&!voyage.active&&!expedition.active&&!capsule.active()&&!landing.active();
+    out<<'[';
+    bool comma=false;
+    auto row=[&](const Reading& s){
+        if(comma)out<<',';
+        out<<'['<<s.tick<<','<<s.position.x<<','<<s.position.y<<','<<s.position.z<<','
+           <<s.speed<<','<<s.pitch<<','<<s.target<<','<<s.load<<','<<s.pressure<<','
+           <<s.mass<<','<<s.stage<<','<<s.solids<<']';
+        comma=true;
+    };
+    for(const auto& observation:history)
+        if(!current||observation.tick!=tick)row(observation);
+    if(current)row(reading());
+    out<<']';
 }
 
 void Workshop::snapshot(std::ostream& out) const {
@@ -491,7 +525,7 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
             return nullptr;
         }
         if(design.stages.empty())return "Build a vehicle first";
-        if(command=="read"&&end())return nullptr;
+        if((command=="read"||command=="trace")&&end())return nullptr;
         if(done())return "Flight has ended";
         if(command=="clock"&&!launched) {
             int epoch=0;
@@ -838,6 +872,7 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
        <<"{\"type\":\"workshop\",\"result\":"<<(error?1:0)
        <<",\"message\":\""<<(error?error:"")<<"\",\"state\":";
     snapshot(out);
+    if(command=="trace"&&!error){out<<",\"trace\":";trace(out);}
     if(future){out<<",\"preview\":";future->snapshot(out);}
     if(future&&!track.empty()){
         out<<",\"groundTrack\":[";

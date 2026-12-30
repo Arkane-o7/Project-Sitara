@@ -732,3 +732,18 @@ button:active:not(:disabled){filter:brightness(1.17)}
   #progress{margin-block:2px 4px}
   #angles{min-width:79px}
 }
+
+#ascentLog{margin-top:10px;padding-top:5px;border-top:1px solid var(--line)}
+#ascentLog summary{font-weight:650;font-size:15px;cursor:pointer;color:#c1ecff;padding:9px 0}
+#ascentLog canvas{width:100%;margin:8px 0 0;background:#07111c;border-radius:7px;border:1px solid var(--line);display:block}
+#ascentLog .plotTitle{display:flex;align-items:center;gap:5px;justify-content:space-between;flex-wrap:wrap}
+#ascentLog .plotTitle span{font-size:13px;color:var(--dim)}
+#traceSeries,#traceSplit{min-height:36px;padding-inline:9px;font-size:13px;background:#15273b}
+#traceTime{width:100%;margin:0}
+#traceReadout{display:block;font:13px/1.6 var(--mono);margin-block:0 9px;color:var(--mint)}
+
+#ascentLog .traceKey{margin-top:9px;font-size:12px;line-height:1.4;letter-spacing:0}
+@media(max-height:420px){
+  #ascentLog canvas{max-height:91px}
+  #traceReadout{font-size:12px}
+}

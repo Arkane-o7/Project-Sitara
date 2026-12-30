@@ -27,6 +27,14 @@ For [Chandra 01](chandra.md), start with the evening survey rocket. Use 100× to
 5. **Space** pauses. **F2** freezes your view and opens the lens. Drag, zoom and save a PNG. **F2** returns to flight. **F3** starts or stops an in-flight video with the stereo mix when available. Captions and buttons stay out of the files. Recording ends at 128 MB, on leaving the page or at loss of the vehicle. Finish a recording before leaving the page.
 6. Open **Flight log**. Retry starts a new record. Back to hangar keeps the previous one. Open **My rockets** to resume a flight, load a saved design or start from a different example. A restored flight is paused. Use the same browser, profile and port.
 
+## Review ascent
+
+In the development build after Web 42 press **4**. The blue trace follows the inertial positions you already flew. Blue dots mark separations. The orange curve forecasts the orbit if thrust stops. Use **Flight log → Review ascent**. Pick a channel, then move the slider or use arrow keys. **Next separation** jumps to each recorded release. On the pitch chart the orange dashes show your request and blue shows the actual pointing.
+
+The core records one sample every two seconds through minute four, then every ten seconds through minute thirty. It also records the state just after a stage drops and includes the latest position on request. This is an ascent record. It ends before a separate planetary or descent integrator takes over. The slider uses exact observations without interpolated telemetry. Reading it leaves the flight untouched. Peak values in the report use every integration step.
+
+Run `python3 tests/ascent_trace.py --wasm build/wasm/pilot.mjs`. In web set BASE and ART, then use `ONLY=gl,gpu,small,short node --experimental-strip-types test/ascent-trace.mjs`. Check the graph, flight after closing it, restore and retry.
+
 ## Change orbit
 
 In the 4185 build choose **Raise the orbit** and launch Aaroh 01. Select 100× and leave guidance and automatic staging on. Guidance cuts power and returns to 1× at insertion. Press **P** or choose **Change orbit**.
