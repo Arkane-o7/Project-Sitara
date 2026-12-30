@@ -1,6 +1,9 @@
 # SITARA
 ### Fly an Indian spacecraft from launch through recovery
 
+[Rewind a solo launch](http://127.0.0.1:4185/hangar.html) · [Low graphics](http://127.0.0.1:4185/hangar.html?backend=gl&quality=low). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Open **Flight log → Rewind ascent**. Choose an event or drag back, pause and select **Fly from here**. Both attempts stay under **My rockets → Flight history**. [Controls and limits](documentation/ascent-replay.md).
+
+
 Pilot a fictional Gaganyaan rehearsal from Sriharikota. Choose assistance, steer the rocket, shed spent stages and see whether your trajectory clears Earth. Explore the vehicle, take a crew seat or run a control desk. Review a recording and fly a different branch. [SITARA](PROJECT_VISION.md) is a working title. Both the local browser and desktop clients use the C++ flight model. New controls arrive in the browser first.
 
 ## Local playable package

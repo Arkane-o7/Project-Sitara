@@ -1,0 +1,90 @@
+body:has(#panel.rewinding[open]) #interface{visibility:hidden}
+#panel.rewinding::backdrop{background:transparent}
+#panel.rewinding[open]{
+  position:fixed;inset:0;margin:0;padding:0;height:100dvh;width:100vw;max-width:none;max-height:none;
+  border:none;border-radius:0;box-shadow:none;overflow:hidden;background:transparent;color:#f7f9fc;
+  display:flex;flex-direction:column
+}
+#panel.rewinding .stackTitle{
+  margin:0;padding:10px var(--gutter) 0;background:linear-gradient(180deg,#060d17ea,#060d17cf);
+  flex-shrink:0
+}
+#panel.rewinding #panelTitle{font-size:18px;letter-spacing:.01em}
+#panel.rewinding #closePanel{font-size:14px;padding:0 14px;min-height:38px;border-color:var(--line)}
+#rewindOpen{color:var(--mint)}
+#panel.rewinding #contents{min-height:0;flex:1;display:flex;flex-direction:column}
+.pastHUD{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;flex-shrink:0;
+  padding:0 var(--gutter) 14px;background:linear-gradient(180deg,#060d17cf,#060d17ad 70%,transparent);
+  text-shadow:0 1px 3px #01050a
+}
+.pastInfo{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 20px}
+#pastTime{font:21px var(--mono);color:#ffbc80}
+.pastData{font:14px/1.4 var(--mono)}
+.pastHint{color:#e6f0fd;font-size:14px;font-weight:550}
+#pastViewport{flex:1;min-height:0;cursor:grab;touch-action:none;outline-offset:-3px}
+#pastViewport:active{cursor:grabbing}
+#pastViewport:focus-visible{outline:1px solid #fff4}
+.pastControls{
+  padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+  width:min(910px,100%);margin:0 auto max(1.5vh,8px);
+  border-radius:13px;background:#071322ed;border:1px solid #bedafa40;box-shadow:0 6px 34px #06122156
+}
+.pastTools,.pastRail{display:flex;align-items:center;gap:8px}
+.pastRail{margin-bottom:8px}
+.pastControls button,.pastControls select{background:#18293b;border-color:var(--line)}
+.pastControls label{display:flex;align-items:center;gap:4px;font-size:14px}
+#pastTick{flex:1;min-width:0}
+#pastPlay{width:84px;background:#173e3b;color:var(--mint)}
+#pastBack,#pastNext{padding:0;min-width:40px;font-size:21px}
+#pastEvents{width:min(18vw,178px)}
+#pastCamera{width:111px;margin-left:auto}
+#pastRecord.active{background:#9a3924;color:#fff}
+#pastFly{min-width:134px;background:var(--tangerine);color:#18130e;border-color:transparent}
+#pastFly:hover:not(:disabled){background:#ffc28d}
+@media(max-width:910px){
+  .pastControls{margin:0;width:100%;border-radius:10px 10px 0 0;padding:8px 10px max(8px,env(safe-area-inset-bottom))}
+  .pastControls button,.pastControls select,.pastControls label,#pastFly{font-size:13px;padding-inline:8px;min-height:39px}
+  .pastTools,.pastRail{gap:5px}
+  #pastFly{min-width:105px}
+  #pastEvents{width:97px}
+  .pastHint{font-size:13px}
+  .pastHUD{padding:4px 14px 8px;gap:3px}
+  .pastInfo{gap:2px 10px}
+  #pastTime{font-size:16px}
+  .pastData{font-size:12px}
+}
+@media(max-width:680px) and (min-height:501px){
+  .pastTools{display:grid;grid-template-columns:1fr 1fr 1fr}
+  #pastCamera,#pastEvents,#pastFly{min-width:0;width:auto;margin:0}
+  #pastEvents{grid-column:1/2}
+  .pastControls label{grid-column:2/-1;justify-content:flex-end}
+  #pastFly{grid-column:1/-1}
+  .pastControls button,.pastControls select{padding-inline:6px}
+  #pastPlay{width:57px}
+  #pastRate{width:61px}
+  #pastNext,#pastBack{min-width:30px}
+  #panel.rewinding .stackTitle{padding-top:6px}
+  .pastInfo{flex-direction:column}
+  .pastData{font-size:clamp(10px,3.1vw,13px)}
+  .pastHint{font-size:12px}
+  .pastHUD{padding-bottom:6px}
+}
+@media(max-height:500px){
+  #panel.rewinding .stackTitle{padding:4px 10px 0}
+  #panel.rewinding #panelTitle{font-size:15px}
+  #panel.rewinding #closePanel{font-size:12px;min-height:31px}
+  #pastTime{font-size:14px}
+  .pastInfo{gap:4px 10px}
+  .pastHint{font-size:11px}
+  .pastHUD{padding:2px 10px 5px}
+  .pastData{font-size:11px}
+  .pastRail{margin-bottom:4px}
+  .pastControls{margin:0;padding:4px 7px}
+  .pastControls button,.pastControls select,.pastControls label,#pastFly{min-height:31px;font-size:12px;padding-inline:5px}
+  #pastCamera{width:85px}
+  #pastEvents{width:81px}
+  #pastFly{min-width:88px}
+  .pastControls label{padding:0;gap:2px}
+  .pastControls input[type=checkbox]{width:15px;margin:0}
+}

@@ -1,6 +1,12 @@
 import {button,tell,text} from './elements'
 import type {sound} from '../sound'
 
+function notify(message:string){
+  const past=document.getElementById('replayStatus')
+  if(past)past.textContent=message
+  else tell(message)
+}
+
 function save(blob:Blob,filename:string){
   const url=URL.createObjectURL(blob)
   const link=document.createElement('a')
@@ -17,8 +23,8 @@ export function cameraFiles(canvas:HTMLCanvasElement,mix:ReturnType<typeof sound
     const title=name()
     render()
     canvas.toBlob(blob=>{
-      if(blob){save(blob,title+'.png');tell('Photo saved without instruments.')}
-      else tell('Photo unavailable. Try a smaller window.')
+      if(blob){save(blob,title+'.png');notify('Photo saved without instruments.')}
+      else notify('Photo unavailable. Try a smaller window.')
     },'image/png')
   }
   function stop(){
@@ -57,23 +63,23 @@ export function cameraFiles(canvas:HTMLCanvasElement,mix:ReturnType<typeof sound
         length+=event.data.size
         if(length>=128e6)stop()
       }
-      writer.onerror=()=>{failed=true;tell('Video recording failed.');stop()}
+      writer.onerror=()=>{failed=true;notify('Video recording failed.');stop()}
       writer.onstop=()=>{
         if(chunks.length&&!failed){
           save(new Blob(chunks,{type:mimeType}),file)
-          tell('Flight recording saved.')
-        }else if(!failed)tell('No frames recorded.')
+          notify('Flight recording saved.')
+        }else if(!failed)notify('No frames recorded.')
         release()
       }
       writer.start(500)
       current=writer
       record.classList.add('active')
       text('record','Stop')
-      tell(audio.length&&!mix.quiet()?'Recording picture and game sound.':'Recording without audible game sound.')
+      notify(audio.length&&!mix.quiet()?'Recording picture and game sound.':'Recording without audible game sound.')
       render()
     }catch{
       release()
-      tell('Recording is unavailable in this browser.')
+      notify('Recording is unavailable in this browser.')
     }
   }
   return {photo,toggle,stop,active:()=>!!current}

@@ -15,6 +15,7 @@ import {Simulator,waitingForCore,canTransfer,canCapture,canRetarget,type PlanetR
 import {editor} from './editor'
 import {timingPanel} from './ignition-panel'
 import {ascentLog} from './ascent-log'
+import {rewind} from './rewind'
 import {instruments,turnDue,hand,orbit} from './attitude'
 import {Archive,missions,guidance,objective,type Mission} from './programme'
 import {library,manual} from './library'
@@ -231,7 +232,14 @@ async function start(){
     draw()
   },fail})
   let lastTrail=-1,readingTrail:Mission|undefined
+  let review:State|undefined,reviewRate=0
   function draw(){
+    if(review){
+      view.draw(review)
+      audio.send(reviewRate===1?view.mix(review,reviewRate):undefined)
+      dirty=false
+      return
+    }
     if(run&&playing&&view.mode()==='map'&&!state.journey&&!state.capsule&&!state.planet&&
         run!==readingTrail&&(lastTrail<0||lastTrail<36000&&state.tick-lastTrail>=40)){
       const active=readingTrail=run
@@ -247,7 +255,7 @@ async function start(){
     if(playing)audio.send(paused||panel.open||photo?undefined:view.mix(state,speed()))
     dirty=false
   }
-  const files=cameraFiles(canvas,audio,()=>('Sitara-'+(run?.ship??shop.design()).name.replace(/[^a-z0-9_-]+/gi,'-')+'-'+state.tick),draw)
+  const files=cameraFiles(canvas,audio,()=>('Sitara-'+(run?.ship??shop.design()).name.replace(/[^a-z0-9_-]+/gi,'-')+(review?'-review-'+review.tick:'-'+state.tick)),draw)
   function save(){
     archive.write()
     lastSave=performance.now()
@@ -288,9 +296,15 @@ async function start(){
     dirty=true
     if(playing)canvas.focus({preventScroll:true})
   }
-  button('closePanel').onclick=()=>panel.close()
+  function dismiss(){
+    panel.close()
+    // close() restores focus to the launcher before the asynchronous close
+    // event. A fast Space or Enter must reach the pilot in this interval.
+    if(playing)canvas.focus({preventScroll:true})
+  }
+  button('closePanel').onclick=dismiss
   function help(){
-    if(panel.open){panel.close();return}
+    if(panel.open){dismiss();return}
     open('How to play')
     manual(playing,playing&&!!state.twins,playing&&!!state.journey,playing&&onWalk(state),playing&&(!!state.planet||run?.goal===8),playing&&!!state.landing,playing&&!!state.capsule)
     if(playing){
@@ -923,13 +937,49 @@ async function start(){
     else await shop.start()
     if(retry)await launch(!!previous.slot,previous.handLaunch)
   }
+  async function openReplay(){
+    if(!run||run.slot||!panel.open||review)return
+    const source=run
+    const opener=button('rewindOpen')
+    if(files.active()){opener.textContent='Stop recording to rewind';return}
+    opener.disabled=true
+    await settle()
+    if(!panel.open||!opener.isConnected||run!==source)return
+    open('Rewind ascent')
+    pendingCleanup=rewind(sim,view,files,audio,{
+      show(s,rate){
+        review=s
+        reviewRate=rate??0
+        draw()
+      },
+      exit(){
+        report()
+        document.getElementById('rewindOpen')?.focus()
+      },
+      resume(s,log){
+        // The worker already has the chosen state. Leave the old command
+        // history and any later plans on the original flight only.
+        cleanPanel()
+        const branch=archive.fork(source,s,log)
+        run=branch
+        state=s
+        route=planetRoute=undefined
+        forecast=undefined
+        view.forecast(undefined)
+        panel.close()
+        pause(true)
+        ready()
+        tell(archive.problem||'New attempt · Original flight kept in My rockets')
+      }
+    })
+  }
   function report(){
     if(!run)return
     const splash=state.phase==='recovered'
     const touchdown=state.phase==='landed'||splash
     const ended=state.phase!=='flying'&&!touchdown
     open(splash?'Splashdown':state.capsule?.mode==='landfall'?'Landed on dry ground':touchdown?'Soft touchdown':ended?(state.planet?'Probe lost':state.phase==='impact'?'Surface impact':'Vehicle lost'):'Flight log')
-    if(ended)button('closePanel').hidden=true
+    button('closePanel').hidden=ended
     contents.append(tag('h3',run.ship.name+' · T+'+clock(state.time)),
       tag('p',run.winner?'Goal met. '+missions[run.goal].title:missions[run.goal].brief),
       tag('p','Peak '+distance(state.maxHeight)+' · '+state.maxLoad.toFixed(1)+' g · '+(state.maxQ/1000).toFixed(1)+' kPa'),
@@ -994,10 +1044,17 @@ async function start(){
     const t=state.twins
     if(t)contents.append(tag('p','Saathi · '+t.docks+' captures · '+(t.contactSpeed*1000).toFixed(1)+
       ' mm/s last contact · '+t.received.toFixed(2)+' Wh delivered · '+t.a.fuel.toFixed(3)+' kg chaser fuel'))
-    if(!ended)contents.append(row(action(touchdown?'Look around':'Continue flying',()=>panel.close(),'bright')))
+    if(!ended)contents.append(row(action(touchdown?'Look around':'Continue flying',dismiss,'bright')))
     contents.append(row(action('Back to hangar',()=>void returnToShip().catch(fail),ended?'bright':''),
       action('Retry',()=>void returnToShip(true).catch(fail))))
     if(!ended)contents.append(tag('p','Returning to the hangar saves this flight under My rockets.'))
+    if(run.branch)contents.append(tag('p','New attempt from T+'+clock(run.branch.tick/20)+'. The earlier launch is in My rockets.'))
+    if(state.tick>0&&!run.slot){
+      const past=action('Rewind ascent',()=>void openReplay().catch(fail))
+      past.id='rewindOpen'
+      past.title='Review the first 30 minutes and fly a new attempt from an earlier moment.'
+      contents.append(row(past))
+    }
     if(state.tick>0)contents.append(ascentLog(sim))
   }
   async function restore(r:Mission,attempt=false){
@@ -1033,11 +1090,15 @@ async function start(){
       panel.close()
       pause(true)
       ready()
+      if(!r.slot&&(latest.phase==='breakup'||latest.phase==='impact')){
+        report()
+        return
+      }
       tell(latest.phase==='recovered'?'Splashdown · F2 for a photo':latest.phase==='landed'?'Touchdown · F2 for a photo':'Flight restored · Space resumes')
     }catch(e){
       await shop.start()
       contents.replaceChildren(tag('p',String(e)))
-    }finally{button('closePanel').hidden=false;busy=false}
+    }finally{if(!playing||!panel.open)button('closePanel').hidden=false;busy=false}
   }
   button('blueprints').onclick=()=>{
     if(playing){report();return}
@@ -1045,7 +1106,15 @@ async function start(){
     library(archive,shop.design(),d=>{panel.close();shop.load(d)},r=>void restore(r).catch(fail))
   }
   panel.addEventListener('close',()=>{if(!panel.open)button('closePanel').hidden=false})
-  panel.oncancel=e=>{if(busy||playing&&state.phase!=='flying'&&state.phase!=='landed'&&state.phase!=='recovered')e.preventDefault()}
+  panel.oncancel=e=>{
+    if(panel.classList.contains('rewinding')){
+      e.preventDefault()
+      button('closePanel').click()
+      return
+    }
+    if(busy||playing&&state.phase!=='flying'&&state.phase!=='landed'&&state.phase!=='recovered')e.preventDefault()
+    else if(playing){e.preventDefault();dismiss()}
+  }
   button('assist').onclick=changeAssist
   button('automatic').onclick=()=>{auto=!auto;helm()}
   button('pause').onclick=()=>pause(!paused)
@@ -1137,7 +1206,7 @@ async function start(){
       if(k===' '||k==='escape'){e.preventDefault();stopCoast=true}
       return
     }
-    if(panel.open&&panel.classList.contains('charting'))return
+    if(panel.open&&(panel.classList.contains('charting')||panel.classList.contains('rewinding')))return
     if(e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement){
       if(k==='escape'&&photo){composeView(false);return}
       if(k==='escape'){canvas.focus();return}
@@ -1314,7 +1383,7 @@ async function start(){
     await settle()
     frameAt=performance.now()
   }
-  window.render_game_to_text=()=>JSON.stringify({mode:view.mode(),state,playing,paused,photo,recording:files.active(),
+  window.render_game_to_text=()=>JSON.stringify({mode:view.mode(),state,review,reviewRate,playing,paused,photo,recording:files.active(),
     scene:view.stats(),forecast,meeting,route:route??run?.route,planetRoute:planetRoute??run?.planetRoute,coasting,fleet:fleetState(),design:run?.ship??shop.design(),goal:archive.data.goal,won:run?.winner,
     report:panel.open?contents.textContent:undefined,sound:audio.report(),coordinates:'Inertial SI. Body +Z toward nose.'})
   $('#interface').hidden=false

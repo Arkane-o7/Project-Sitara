@@ -2,6 +2,13 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M4 · [Hangar rewind](documentation/ascent-replay.md)
+
+- Return05 lacked the Rewind ascent button. Return10 measured just 1.25 to 1 contrast on Fly from here. Return11–12 showed Space reopening Flight log and immediate focus on the launcher. Return13 measured 9.88 to 1 and restored pilot control on WebGL 2 Low and WebGPU High. The PNG at T+138 was identical on repeated visits within each backend. Both muted videos decoded with at most 16 ms between audio and picture track ends. See `artifacts/verify/return13-{visual,hi}.jpg` and return13-decode.log in crew-loop.
+- Return14 confirmed the two-satellite mission could be restored, then exposed the missing history shortcut. Return15 passed `flight-forks.mjs` on nine layouts and `rewind-payload.mjs` on four. Original loss at tick 7498 and successful attempts at 14841 and 13586 survived reload. Checked return15-ux.jpg. Return16 passed the package manual test, ignition, trace, control, orbital, programme, hand flight and two-launch tests at 4185. [Repeat commands](documentation/ascent-replay.md#browser-verification). Physical touch, real audio playback and low-end hardware remain open.
+- Arambh24 passed 70 commands in [Web 45 offline](documentation/aarambh.md#offline-results). Verified tag playable-m5-web-45-aarambh, peeled SHA 373007c3bb1d677b804aa2202aad96f6abe46bd9. Save46-03 and 04 rechecked [identical generated test images](STORAGE.md) with all paths preserved.
+- Owner correction after the missed 21:00 IST deadline. Individual components, hands-on controls, useful flight instruments and visible physical crashes take priority. Keep the ongoing game at 4185 usable. Continue in .local/airframe on feature/airframe with a separate development port. Existing stage selection does not meet this request.
+
 ## 2026-12-30 UTC · M4 · [Solo ascent replay](documentation/ascent-replay.md)
 
 - Return01-before rejected the first valid review command. Return02 recovered the exact pre-ignition, firing, separation and failed states, including controls on a shared tick. Return03 matched 136 commands in native C++ and WebAssembly with `python3 tests/ascent_replay.py --wasm build/wasm/pilot.mjs`. All 24 adjacent CTest cases passed, as did the new and prior paired pilot probes, reference, kit, web types, prepared data and archive checks. The forecast counted 121.958 GB and projected 51.00 GB free. Fresh outputs are in `artifacts/verify/return03*`.

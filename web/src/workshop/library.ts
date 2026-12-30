@@ -1,4 +1,4 @@
-import {action,contents,distance,row,tag,tell} from './elements'
+import {action,clock,contents,distance,row,tag,tell} from './elements'
 import type {Archive,Mission} from './programme'
 import {missions} from './programme'
 import {designs,type Design} from './vehicle'
@@ -15,6 +15,18 @@ export function library(archive:Archive,d:Design,open:(d:Design)=>void,resume:(r
   const history=tag('a','Fly historical tests ↗')
   history.href='/history.html'+location.search
   contents.append(row(store,history))
+  const records=tag('h3','Flight history')
+  records.id='flightRecords'
+  records.tabIndex=-1
+  if(p.runs.length){
+    const jump=action('Flight history',()=>{
+      records.focus({preventScroll:true})
+      records.scrollIntoView({block:'start'})
+    })
+    jump.id='flightHistory'
+    jump.append(tag('small',p.runs.length+' '+(p.runs.length===1?'launch':'launches')))
+    contents.append(row(jump))
+  }
   if(p.craft.length){
     contents.append(tag('h3','Saved designs'))
     for(const design of p.craft){
@@ -34,15 +46,25 @@ export function library(archive:Archive,d:Design,open:(d:Design)=>void,resume:(r
     contents.append(row(use))
   }
   if(p.runs.length){
-    contents.append(tag('h3','Flight history'))
+    contents.append(records)
+    const numbers=new Map(p.runs.map((run,i)=>[run.id,p.runs.length-i]))
     for(const run of p.runs){
       const replay=action(run.ship.name,()=>{p.goal=run.goal;open(run.ship)})
-      replay.append(tag('small',(run.winner?'Goal met · ':'')+distance(run.maxHeight)))
+      replay.append(tag('small','Flight '+numbers.get(run.id)+' · '+distance(run.maxHeight)))
       const choose=row(replay)
       if(run.phase==='flying')choose.append(action('Resume',()=>resume(run)))
       if(run.phase==='recovered'&&!run.slot)choose.append(action('View splash',()=>resume(run)))
       if(run.phase==='landed'&&!run.slot)choose.append(action('View site',()=>resume(run)))
-      contents.append(choose,tag('p',missions[run.goal].title+' · '+(run.phase==='flying'?'In flight':run.phase)+' · '+new Date(run.started).toLocaleDateString()))
+      if((run.phase==='breakup'||run.phase==='impact')&&!run.slot&&run.tick)
+        choose.append(action('Review loss',()=>resume(run)))
+      const parent=run.branch&&numbers.get(run.branch.parent)
+      const from=run.branch?'From '+(parent?'flight '+parent:'earlier flight')+' · T+'+clock(run.branch.tick*.05):''
+      const result=(run.winner?'Goal met · ':'')+missions[run.goal].title+
+        ' · '+(run.phase==='flying'?'In flight':run.phase)+' · '+new Date(run.started).toLocaleDateString()
+      const caption=tag('p')
+      if(from)caption.append(tag('strong',from),tag('br'))
+      caption.append(result)
+      contents.append(choose,caption)
     }
   }
 }
@@ -102,6 +124,7 @@ export function manual(flying:boolean,twins=false,lunar=false,walking=false,plan
     ['Rendezvous','L opens Fleet. Meet plots two burns. N goes to each manoeuvre. X stops the transfer. Both rockets keep their new orbits.'],
     ['Fly a fleet','From the hangar choose Fleet, then Launch with fleet. Press L during a programme flight to switch spacecraft. Both keep flying when you resume. Solo practice has its own clock.'],
     ['Film a flight','V changes camera. Drag to reframe and scroll to zoom. F2 freezes a photo and F3 records the view at live speed. M mutes the game.'],
+    ['Rewind ascent','In a solo Flight log, choose Rewind ascent. Slide to the time you want and select Fly from here. This creates a separate attempt. Both flights stay under My rockets.'],
     ['Try again','Open Flight log to review or change your design. The workshop keeps the command record of each launch.']
   ]:[
     ['1. Choose a goal','Try the supplied two-stage rocket for orbit, or pick Udaan under My rockets for a shorter flight. Your tests are uncrewed.'],

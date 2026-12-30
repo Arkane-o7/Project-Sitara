@@ -244,7 +244,18 @@ export async function openScene(canvas:HTMLCanvasElement){
   }
 
   const screen=new T.Vector2()
-  let frameHeight=0
+  let frameHeight=0,playback:DOMRect|undefined
+  function saveCamera(){
+    const stored={mode,fov,zoom,azimuth,elevation}
+    return ()=>{
+      switchTo(stored.mode)
+      fov=stored.fov
+      zoom=stored.zoom
+      azimuth=stored.azimuth
+      elevation=stored.elevation
+    }
+  }
+  function replayArea(area?:HTMLElement){playback=area?.getBoundingClientRect()}
   function assemblyY(){
     const point=(h:number)=>{
       const p=new T.Vector3(0,h,0).applyMatrix4(model.collection.matrixWorld).project(camera)
@@ -270,6 +281,7 @@ export async function openScene(canvas:HTMLCanvasElement){
         designOffset=(height-upper-lower.top)*.5
       }
     }
+    if(playback&&mode==='chase')vertical=Math.min(.6,.8*playback.height/height)
     const mult=studio&&narrow?1:Math.min(1,aspect*x*2.36)
     const distance=length*zoom/(2*Math.tan(fov*Math.PI/360)*vertical*mult)
     const ship=model.collection
@@ -532,7 +544,7 @@ export async function openScene(canvas:HTMLCanvasElement){
     outer.clearViewOffset()
     if(!studio&&mode!=='map'){
       const pairView=mode==='formation'||mode==='reverse'
-      const offset=pairView&&aspect>=1?height*(height<=500?.139:width<=1050?.119:.083):s.capsule?(narrow?-height*.012:height*.035):narrow||(j||m)&&mode==='track'?0:s.landing?height*(height<460?.056:.018):m&&height<=500?height*.093:Math.min(52,height*.065)
+      const offset=playback?(height-playback.top-playback.bottom)*.5:pairView&&aspect>=1?height*(height<=500?.139:width<=1050?.119:.083):s.capsule?(narrow?-height*.012:height*.035):narrow||(j||m)&&mode==='track'?0:s.landing?height*(height<460?.056:.018):m&&height<=500?height*.093:Math.min(52,height*.065)
       const compactFollow=s.twins?.twoLaunch&&mode==='chase'&&!narrow&&width<=1050
       const dx=compactFollow?-width*.158:pairView?(narrow?0:-width*(width<=1050?.082:.018)):s.landing&&height<460?-width*.064:
         (s.capsule||s.twins||s.landing&&mode!=='mounted'||m&&mode==='chase'||hiking&&mode!=='mounted')&&!narrow?-Math.min(124,width*.10):0
@@ -748,7 +760,7 @@ export async function openScene(canvas:HTMLCanvasElement){
     if(mode==='mounted')fov=T.MathUtils.clamp(fov*Math.exp(delta),22,100)
     else zoom=T.MathUtils.clamp(zoom*Math.exp(delta),mode==='map'?.35:.14,mode==='map'?60:4)
   }
-  return {atlas:earth.day.image as HTMLImageElement,draw,prepareMoon,prepareMars,prepareLanding,forecast,contact:companion.set,rendezvous:chart.rendezvous,trail:chart.trail,fleet:chart.display,rebuild,pick,switchTo,turn,dolly,backend,mode:()=>mode,reset:()=>switchTo(mode),
+  return {saveCamera,replayArea,atlas:earth.day.image as HTMLImageElement,draw,prepareMoon,prepareMars,prepareLanding,forecast,contact:companion.set,rendezvous:chart.rendezvous,trail:chart.trail,fleet:chart.display,rebuild,pick,switchTo,turn,dolly,backend,mode:()=>mode,reset:()=>switchTo(mode),
     mix:(s:State,rate:number)=>mode==='map'||mode==='design'||s.journey||s.planet?undefined:listen(s,camera,ground,rate,s.capsule?Math.hypot(...relative(s)):undefined),
     optics:()=>fov,setLens:(degrees:number)=>{fov=degrees},
     stats:()=>({backend,mode,low,assembly:mode==='design'?assemblyY():undefined,formation:companion.stats(camera),capsule:returning?.root.visible?returning.stats():undefined,ground:soil?.stats(),lander:lander?.root.visible?lander.stats():undefined,lab:lab?.map.visible?{

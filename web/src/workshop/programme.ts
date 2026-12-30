@@ -162,7 +162,7 @@ export function guidance(s:State,d:Design,goal:number,paused=false){
 }
 
 export type LandingSave={log:string[],tick:number,maxHeight:number}
-export type Mission={handLaunch?:boolean,id:string,entrySave?:LandingSave,landingSave?:LandingSave,slot?:number,route?:Route,planetRoute?:PlanetRoute,ship:Design,goal:number,started:number,log:string[],tick:number,
+export type Mission={branch?:{parent:string,tick:number},handLaunch?:boolean,id:string,entrySave?:LandingSave,landingSave?:LandingSave,slot?:number,route?:Route,planetRoute?:PlanetRoute,ship:Design,goal:number,started:number,log:string[],tick:number,
   phase:State['phase'],maxHeight:number,periapsis:number,apoapsis:number,met:number,winner:boolean}
 export type Programme={fleet:Operations,current:Design,goal:number,craft:Design[],runs:Mission[]}
 function validPath(r:Mission){
@@ -192,6 +192,8 @@ export class Archive {
           !Array.isArray(p.craft)||!p.craft.every(valid)||!Array.isArray(p.runs)||
           !p.runs.every((r:Mission)=>r&&valid(r.ship)&&Number.isInteger(r.goal)&&missions[r.goal]&&
             Array.isArray(r.log)&&r.log.every(accepts)&&validPath(r)&&
+            (r.branch===undefined||!r.slot&&r.branch&&typeof r.branch.parent==='string'&&
+              Number.isSafeInteger(r.branch.tick)&&r.branch.tick>=0&&r.branch.tick<=r.tick)&&
             (!r.entrySave||!r.slot&&r.ship.payload===1&&Number.isSafeInteger(r.entrySave.tick)&&
               Number.isFinite(r.entrySave.maxHeight)&&Array.isArray(r.entrySave.log)&&r.entrySave.log.every(accepts))&&
             (!r.landingSave||!r.slot&&r.ship.payload===5&&Number.isSafeInteger(r.landingSave.tick)&&
@@ -232,6 +234,17 @@ export class Archive {
       launchLog(this.data,ship,f.active)
       sync(this.data,f)
     }
+    this.write()
+    return run
+  }
+  fork(source:Mission,s:State,log:string[]){
+    if(source.slot||s.phase!=='flying'||log[0]!=='go'||!log.every(accepts))
+      throw Error('Cannot save this branch.')
+    const run:Mission={id:crypto.randomUUID(),branch:{parent:source.id,tick:s.tick},ship:structuredClone(source.ship),
+      handLaunch:source.handLaunch,goal:source.goal,started:Date.now(),log:log.slice(),tick:s.tick,phase:s.phase,
+      maxHeight:s.maxHeight,periapsis:s.periapsis,apoapsis:s.apoapsis,met:s.time,winner:false}
+    updateFlight(run,s)
+    this.data.runs.unshift(run)
     this.write()
     return run
   }

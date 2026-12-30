@@ -142,6 +142,17 @@ You can fire earlier with I, even with a timer. Try another flight and
 keep the core off. In Flight log, open Review ascent to compare how high
 you climbed and when the boosters separated.
 
+Try the same launch again
+
+In a solo Flight log, choose Rewind ascent. Drag the slider, use the
+arrow keys for 0.05 s steps or jump to a separation. Missed ignition?
+Jump to Pilot cue and choose Fly from here. Press I, then Space.
+Before inputs lets you change a command at that exact moment.
+Escape returns to Flight log. F2 saves a clean image. F3 records
+playback. My rockets, Flight history keeps both attempts. Review loss
+opens a failed flight. Review ends at 30 minutes or the first
+post-ascent operation if earlier. Fleet time stays separate.
+
 Fly by hand
 
 Choose Aaroh 01 and Fly by hand. Steering and staging are yours. The

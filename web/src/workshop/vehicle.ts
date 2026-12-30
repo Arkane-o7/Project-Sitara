@@ -94,7 +94,9 @@ export type State={
 export type Reading=[tick:number,x:number,y:number,z:number,speed:number,pitch:number,
   target:number,load:number,pressure:number,mass:number,active:number,solids:number]
 export type Contact={id:number,state:State}
-export type Reply={launcher?:Contact,contact?:Contact,trace?:Reading[],trialSteps?:number,meeting?:MeetingPath,result:number,message:string,state:State,preview?:State,groundTrack?:V3[],course?:Omit<Route,'arrival'>,
+export type Replay={end:number,anchor:number,before:boolean,log?:string[],
+  events:[number,'launch'|'ignition'|'boosters'|'stage'][]}
+export type Reply={replay?:Replay,launcher?:Contact,contact?:Contact,trace?:Reading[],trialSteps?:number,meeting?:MeetingPath,result:number,message:string,state:State,preview?:State,groundTrack?:V3[],course?:Omit<Route,'arrival'>,
   planetRoute?:Omit<PlanetRoute,'arrival'|'gate'>,fleet?:Fleet}
 export const waitingForCore=(s:State)=>s.phase==='flying'&&s.active===0&&s.ignition!==undefined&&
   (s.ignition.trigger<0||s.tick<s.ignition.trigger)

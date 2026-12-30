@@ -1,6 +1,8 @@
 # Sitara changelog
 
 ## Unreleased
+- [Rewind ascent](documentation/ascent-replay.md) lets a pilot seek to a past tick in a solo Hangar launch, inspect separation, keep a loss and save an alternative attempt. Closing the log immediately restores pilot keyboard focus.
+
 - The [solo simulation](documentation/ascent-replay.md) can seek within a recorded ascent and return the controls for a new attempt from that moment.
 
 - [Web 45 Aarambh](documentation/aarambh.md#web-45) lets players compare starts on their own design, edit a timer or fire with **I**. Compact Hangar views now frame the rocket above the open editor. The offline guide adds ignition and two-flight docking.
