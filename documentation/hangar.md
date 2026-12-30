@@ -1,4 +1,6 @@
 # Build your own rocket
+Try [Fly by hand](handflight.md) for a paused start, manual steering, stage release and a cutoff you command. Press **C** to go to your next decision or fly continuously with **Space**.
+
 
 [Launch the workshop](http://127.0.0.1:4185/hangar.html) · [WebGL 2 Low](http://127.0.0.1:4185/hangar.html?backend=gl&quality=low)
 

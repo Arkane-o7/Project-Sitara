@@ -64,12 +64,12 @@ export function editor(archive:Archive,hooks:Hooks){
       shared.title='Programme time. All other spacecraft keep flying.'
       $('#status').replaceChildren(shared)
     }else text('status',warning==='Ready to launch'&&p.fleet.enabled?'Fleet launch':warning)
-    launch.disabled=heavy
+    button('handLaunch').disabled=launch.disabled=heavy
     launch.title=heavy?warning:'Launch this design'
   }
   async function evaluate(){
     pending=true
-    launch.disabled=true
+    button('handLaunch').disabled=launch.disabled=true
     const revision=++serial
     const ship=structuredClone(d)
     try{

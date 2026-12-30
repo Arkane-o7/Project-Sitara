@@ -72,7 +72,7 @@ export type State={
   tick:number,time:number,mass:number,centre:number,length:number,base:number,startMass:number,payloadMass:number,
   twr:number,deltaV:number,active:number,solids:number,solidFuel:number,solidCapacity:number,fuel:number[],stages:Part[],
   thrust:number,boosterThrust:number,throttle:number,lever:number,load:number,pressure:number,maxQ:number,maxLoad:number,
-  height:number,maxHeight:number,speed:number,vertical:number,inertial:number,pitch:number,target:number,heading:number,
+  cue:number,surface:V3,height:number,maxHeight:number,speed:number,vertical:number,inertial:number,pitch:number,target:number,heading:number,
   yaw:number,assisted:boolean,automatic:boolean,inserted:boolean,apoapsis:number,periapsis:number,period:number,inclination:number,
   radius:number,mu:number,deck:number,r:V3,v:V3,q:Quat,roll:number,bank:number,start:number,world:number,rotation:number,
   railYaw:number,site:Quat,sun:V3,origin:V3,cloudDeck:V3,cirrusDeck:V3,padWind:V3,debris:Debris[],

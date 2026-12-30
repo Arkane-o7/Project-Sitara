@@ -122,6 +122,15 @@ export function guidance(s:State,d:Design,goal:number){
   if(!s.fuel[s.active]&&!s.solids&&s.active+1===d.stages.length)return s.period&&s.periapsis>0?
     'Coasting. Check your low point on the map.':'No fuel left. Coasting on a path that returns to Earth.'
   if(!s.lever)return s.solidFuel>0?'Solids keep burning until empty.':'Coasting. Raise the liquid throttle to restart.'
+  if(!s.assisted){
+    if(s.period>0&&s.periapsis>=150000)return 'Orbit reached. Cut power with X to stop climbing.'
+    if(!s.tick)return 'You fly. C jumps to your next decision. Space flies in real time.'
+    if(s.lever&&s.fuel[s.active]||s.solidFuel>0){
+      const turn=Math.round(s.cue)-s.target
+      if(Math.abs(turn)>=2)return (turn>0?'S raises':'W lowers')+' the nose. Aim for '+Math.round(s.cue)+'° or tap R. C advances.'
+      return 'Hold this pitch. C advances. Enter releases an empty stage.'
+    }
+  }
   if(goal===2&&d.payload!==3)return 'You need the science lab for this mission.'
   if(s.time<15)return 'Try W to tip forward. Guidance can take over again.'
   if(s.assisted)return 'Guidance is steering. Use 4 for the orbit map.'
@@ -130,7 +139,7 @@ export function guidance(s:State,d:Design,goal:number){
 }
 
 export type LandingSave={log:string[],tick:number,maxHeight:number}
-export type Mission={id:string,entrySave?:LandingSave,landingSave?:LandingSave,slot?:number,route?:Route,planetRoute?:PlanetRoute,ship:Design,goal:number,started:number,log:string[],tick:number,
+export type Mission={handLaunch?:boolean,id:string,entrySave?:LandingSave,landingSave?:LandingSave,slot?:number,route?:Route,planetRoute?:PlanetRoute,ship:Design,goal:number,started:number,log:string[],tick:number,
   phase:State['phase'],maxHeight:number,periapsis:number,apoapsis:number,met:number,winner:boolean}
 export type Programme={fleet:Operations,current:Design,goal:number,craft:Design[],runs:Mission[]}
 function validPath(r:Mission){

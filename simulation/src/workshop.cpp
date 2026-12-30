@@ -18,6 +18,25 @@ Basis geographicAt(Vec3 r) {
     const auto up=r.unit(),east=Z.cross(up).unit();
     return {east,up.cross(east),up};
 }
+double ascentPitch(const Rigid& body,const Basis& basis,Vec3 rel,double altitudeNow,double pressure,double acceleration){
+    const auto vertical=body.s.v.dot(basis.up);
+    const auto eastward=body.s.v-basis.up*vertical;
+    // Regulate radial speed, then trade vertical velocity for orbital
+    // speed. The pilot can take the attitude target over at any time.
+    const double r=body.s.r.length();
+    const double gravityLoss=data::mu/(r*r)-eastward.dot(eastward)/r;
+    const double climb=limit((232000-altitudeNow)/122.,-450.,1280.);
+    const double command=gravityLoss+(climb-vertical)*.018;
+    const double control=scalar::asin(limit(command/acceleration,-.92,1.))/rad;
+    const double turn=90.-std::min(90.,std::max(0.,altitudeNow-350.)*.002);
+    auto pitch=std::max(control,turn);
+    if(altitudeNow>45000)pitch=control;
+    if(pressure>10000) {
+        const double path=scalar::asin(limit(rel.unit().dot(basis.up),-1,1))/rad;
+        pitch=limit(pitch,path-12.,path+12.);
+    }
+    return pitch;
+}
 void xyz(std::ostream& o,Vec3 v){o<<'['<<v.x<<','<<v.y<<','<<v.z<<']';}
 void quat(std::ostream& o,Quaternion q){o<<'['<<q.w<<','<<q.u.x<<','<<q.u.y<<','<<q.u.z<<']';}
 } // namespace
@@ -146,7 +165,7 @@ void Workshop::drop() {
         debris.push_back({separate(Z*(design.base(active)+centre),-Z*2.2),q,
                           old.att.rate,kg,12.,centre,int(active),time()});
         fuel[active++]=0;
-        thrust=0;
+        thrust=throttle=0;
     }
     const auto after=mass();
     body.s=separate(after.centre,reaction/after.kg);
@@ -229,6 +248,22 @@ void Workshop::pass(int n){
     }
 }
 
+// Where guidance would point at this instant with the selected power.
+// Reading the cue never steers the vehicle, changes power or advances time.
+double Workshop::cue() const {
+    if(inserted||burn.running()||voyage.active||expedition.active||landing.active()||
+       capsule.active()||twins.flying()||lab.active()||done())return pitch;
+    const auto& stage=design.stages[active];
+    const auto air=atmosphere(altitude());
+    const double ratio=air.pressure/101325.;
+    const auto solid=solids*solidJet(ratio)*std::min(solidFuel,boosterFlow*h)/h;
+    const double liquid=stage.exhaust(ratio)*std::min(fuel[active],stage.rate()*(lever*.01)*h)/h;
+    const auto acceleration=(liquid+solid)/mass().kg;
+    if(acceleration<=0)return pitch;
+    const auto rel=body.s.v-spin.cross(body.s.r)-windAt(body.s.r,world(),data::wind);
+    return limit(ascentPitch(body,geographicAt(body.s.r),rel,altitude(),.5*rel.dot(rel)*air.rho,acceleration),-90.,90.);
+}
+
 void Workshop::advance() {
     if(capsule.active()){capsule.advance(*this,1);return;}
     if(landing.active()){landing.advance(*this,1);return;}
@@ -242,8 +277,6 @@ void Workshop::advance() {
     const auto air=atmosphere(altitudeNow);
     pressure=.5*rel.dot(rel)*air.rho;
     peakQ=std::max(peakQ,pressure);
-    const auto vertical=body.s.v.dot(basis.up);
-    const auto eastward=body.s.v-basis.up*vertical;
     const auto airRatio=air.pressure/101325.;
     const double solidSpent=solids?std::min(solidFuel,boosterFlow*h):0.;
     boosterThrust=solids*solidJet(airRatio)*solidSpent/h;
@@ -283,22 +316,8 @@ void Workshop::advance() {
     }
     thrust=spent/h*stage.exhaust(airRatio);
     const double acceleration=(thrust+boosterThrust)/m.kg;
-    if(assisted && !inserted && acceleration>0) {
-        // Regulate radial speed, then trade vertical velocity for orbital
-        // speed. The pilot can take the attitude target over at any time.
-        const double r=body.s.r.length();
-        const double gravityLoss=data::mu/(r*r)-eastward.dot(eastward)/r;
-        const double climb=limit((232000-altitudeNow)/122.,-450.,1280.);
-        const double command=gravityLoss+(climb-vertical)*.018;
-        const double control=scalar::asin(limit(command/acceleration,-.92,1.))/rad;
-        const double turn=90.-std::min(90.,std::max(0.,altitudeNow-350.)*.002);
-        pitch=std::max(control,turn);
-        if(altitudeNow>45000)pitch=control;
-        if(pressure>10000) {
-            const double path=scalar::asin(limit(rel.unit().dot(basis.up),-1,1))/rad;
-            pitch=limit(pitch,path-12.,path+12.);
-        }
-    }
+    if(assisted && !inserted && acceleration>0)
+        pitch=ascentPitch(body,basis,rel,altitudeNow,pressure,acceleration);
     const Vec3 flat=basis.east*scalar::sin(heading*rad)+basis.north*scalar::cos(heading*rad);
     const auto aim=pointing?direction:flat*scalar::cos(pitch*rad)+basis.up*scalar::sin(pitch*rad);
     const auto q=body.att.q;
@@ -352,14 +371,14 @@ void Workshop::advance() {
     ++tick;
     if(lab.active())lab.advance(*this,previous);
     fuel[active]-=spent;
-    if(fuel[active]<1.e-6)fuel[active]=0;
+    if(fuel[active]<1.e-6)fuel[active]=thrust=throttle=0;
     if(burn.mode==Burn::firing) {
         burn.delivered+=stage.exhaust(airRatio)*scalar::log(m.kg/(m.kg-spent));
         if(burn.request.length()-burn.delivered<1.e-8)finishBurn(Burn::complete);
         else if(fuel[active]<=0)finishBurn(Burn::stopped);
     }
     solidFuel-=solidSpent;
-    if(solidFuel<1.e-6)solidFuel=0;
+    if(solidFuel<1.e-6)solidFuel=boosterThrust=0;
     peak=std::max(peak,altitude());
     if(altitude()<=0){impact=true;return;}
     if(voyage.active&&(body.s.r-moonAt(world()).r).length()<=moonRadius){
@@ -401,7 +420,9 @@ void Workshop::snapshot(std::ostream& out) const {
        <<",\"speed\":"<<(body.s.v-spin.cross(body.s.r)).length()
        <<",\"vertical\":"<<body.s.v.dot(basis.up)<<",\"inertial\":"<<body.s.v.length()
        <<",\"pitch\":"<<scalar::asin(limit(direction.z,-1,1))/rad
-       <<",\"target\":"<<pitch<<",\"heading\":"<<heading
+       <<",\"cue\":"<<cue()<<",\"surface\":";
+    xyz(out,body.s.v-spin.cross(body.s.r));
+    out<<",\"target\":"<<pitch<<",\"heading\":"<<heading
        <<",\"yaw\":"<<compass(scalar::atan2(direction.x,direction.y)/rad)
        <<",\"assisted\":"<<assisted<<",\"automatic\":"<<automatic<<",\"inserted\":"<<inserted
        <<",\"apoapsis\":"<<el.apoapsis<<",\"periapsis\":"<<el.periapsis<<",\"period\":"<<el.period
@@ -752,6 +773,32 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
             return nullptr;
         }
         if(burn.running() && command!="step")return "Cancel the planned burn to fly manually";
+        if(command=="nextcue"&&end()){
+            if(assisted||inserted||voyage.active||expedition.active||twins.flying()||lab.active())
+                return "Use manual ascent controls";
+            if(tick>2000000000-1800)return "Flight limit";
+            const auto reached=[&](){
+                const auto el=elements(body.s,data::mu,data::radius);
+                return el.bound && el.periapsis>=150000;
+            };
+            if(reached())return "Orbit reached. Cut liquid power to coast";
+            if(!automatic && ((solids&&!solidFuel)||(!solids&&!fuel[active]&&active+1<fuel.size())))
+                return "Press Enter to release the empty stage";
+            if(!solidFuel&&(!lever||!fuel[active]))return "No thrust. Resume time or throttle up";
+            const auto index=active;
+            const int count=solids;
+            const bool wet=fuel[active]>0;
+            // The player commands every change. Only advance the same integrator,
+            // stopping at physical transitions or a turn large enough to act on.
+            const bool already=std::abs(cue()-pitch)>=6.;
+            for(int i=1;i<=1800 && !done();++i){
+                advance();
+                if(done()||solids!=count||active!=index||(solids&&!solidFuel)||
+                   (wet&&!fuel[active])||(altitude()>150000&&reached()))break;
+                if(i%10==0 && (i>=80||!already) && std::abs(cue()-pitch)>=6.)break;
+            }
+            return nullptr;
+        }
         if(command=="stage"&&end()){
             if(solidFuel>0)return "Solid boosters still burning";
             if(!solids && active+1>=fuel.size())return "Last stage";
@@ -770,6 +817,7 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
                 l<0||l>100||assist<0||assist>1||staging<0||staging>1)return "Invalid flight control";
             pitch=p;heading=a;lever=l;assisted=assist;automatic=staging;
             if(!assisted)inserted=false;
+            if(!lever)thrust=throttle=0;
             return nullptr;
         }
         if(command=="step"){

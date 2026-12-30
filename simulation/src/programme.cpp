@@ -102,7 +102,7 @@ std::string Programme::request(std::string_view line) {
         return response;
     }
     if(!active)return bench.request(line);
-    if(clock>2000000000LL && (line.starts_with("step") || line.starts_with("burn") || line.starts_with("sail") || line.starts_with("nextland") || line.starts_with("nextentry")))
+    if(clock>2000000000LL && (line.starts_with("step") || line.starts_with("burn") || line.starts_with("sail") || line.starts_with("nextland") || line.starts_with("nextentry") || line.starts_with("nextcue")))
         return reply("Programme time limit reached");
     auto& primary=current();
     const auto before=primary.tick;

@@ -13,6 +13,7 @@ import {lunarHUD,lunarPanel,interval} from './lunar-panel'
 import {planetPanel,planetHUD,marsCoast} from './planet-panel'
 import {Simulator,canTransfer,canCapture,canRetarget,type PlanetRoute,onWalk,isBurning,canPlan,canDepart,type Route,type State,type Design} from './vehicle'
 import {editor} from './editor'
+import {instruments,turnDue,hand,orbit} from './attitude'
 import {Archive,missions,guidance,objective,type Mission} from './programme'
 import {library,manual} from './library'
 import {cameraFiles} from './capture'
@@ -220,6 +221,7 @@ async function start(){
     $('#notice').hidden=true
     commands.push(line)
   },()=>void planReturn().catch(fail))
+  const dial=instruments()
   function telemetry(){
     const s=state
     if(!run)return
@@ -243,8 +245,9 @@ async function start(){
     const wide=select('camera').options[1],lensTitle=s.capsule?'Wide':'Ground'
     if(wide.text!==lensTitle)wide.text=lensTitle
     capsule.draw(s,run.ship.payload)
-    if(s.twins||s.journey||s.planet||s.capsule||onWalk(s))return
-    text('angles',Math.round(s.pitch)+'° ↑  '+Math.round(s.yaw)%360+'°')
+    const rocket=!(s.twins||s.journey||s.planet||s.capsule||onWalk(s))
+    dial(s,rocket)
+    if(!rocket)return
     text('assist',steer?'Guidance on':'Guidance off')
     pressed(button('assist'),steer)
     pressed(button('automatic'),auto)
@@ -274,7 +277,6 @@ async function start(){
     const percent=burning?Math.round(s.throttle*100):power
     text('percent',percent+'%')
     if(input('throttle').valueAsNumber!==percent)input('throttle').value=String(percent)
-    $('#angles').title='Actual pitch and heading. Target '+Math.round(s.target)+'° and '+Math.round(s.heading)%360+'°'
     $('#fuel').title='Liquid stage fuel plus total solid propellant'
     $('#percent').title='Requested liquid power. Delivered '+Math.round(s.throttle*100)+'% under guidance.'
   }
@@ -316,9 +318,9 @@ async function start(){
     frameAt=performance.now()
     save()
   }
-  async function launch(asFleet=archive.data.fleet.enabled){
+  async function launch(asFleet=archive.data.fleet.enabled,byHand=false){
     if(!shop.ready()||playing||busy)return
-    button('launch').disabled=true
+    button('handLaunch').disabled=button('launch').disabled=true
     shop.save()
     void audio.enable()
     const ops=archive.data.fleet
@@ -326,30 +328,43 @@ async function start(){
     const next=(ops.last?.ships.at(-1)?.id??0)+1
     const response=await sim.request(asFleet?'depart '+next:'go')
     if(response.result){
-      button('launch').disabled=false
+      button('handLaunch').disabled=button('launch').disabled=false
       tell(response.message)
       return
     }
     state=response.state
     run=archive.begin(shop.design(),archive.data.goal,state,response.fleet)
-    pause(false)
+    if(byHand){
+      run.handLaunch=true
+      await execute('helm 90 90 100 0 0')
+      if(state.assisted||state.automatic)throw Error('Manual controls unavailable.')
+    }
+    pause(byHand)
     ready()
   }
   button('launch').onclick=()=>void launch().catch(fail)
+  button('handLaunch').onclick=()=>void launch(undefined,true).catch(fail)
   function helm(){
     const line=['helm',pitch,heading,power,+steer,+auto].join(' ')
     if(commands.at(-1)?.startsWith('helm '))commands.pop()
     commands.push(line)
     telemetry()
   }
+  function takeStick(){
+    pitch=Math.round(state.pitch)
+    heading=Math.round(Math.abs(state.pitch)>89.5?state.heading:state.yaw)%360
+    if(!state.inserted&&state.tick>0&&state.fuel[state.active]&&power===state.lever&&state.thrust>0)
+      power=Math.min(power,Math.round(100*state.throttle))
+    steer=false
+  }
   function changeAssist(){
-    if(steer)pitch=Math.round(state.pitch)
-    steer=!steer
+    if(steer)takeStick()
+    else steer=true
     helm()
     tell(steer?'Guidance steering toward orbit.':'You have control. W tips forward, S raises the nose.')
   }
   function arrow(key:string,step=3){
-    if(steer){pitch=Math.round(state.pitch);steer=false}
+    if(steer)takeStick()
     if(key==='w'||key==='s')pitch=Math.min(90,Math.max(-90,pitch+(key==='w'?-step:step)))
     if(key==='a'||key==='d')heading=(heading+(key==='a'?-step:step)+360)%360
     helm()
@@ -382,7 +397,12 @@ async function start(){
     state=response.state
     archive.journal(active,line,state,response.fleet)
     if(active.slot)fleetLabel()
-    if(!won&&active.winner)tell('Mission complete · '+missions[active.goal].title)
+    if(line==='nextcue'||hand(state)&&!line.startsWith('step '))save()
+    if(hand(state)&&orbit(state)&&!orbit(previous)&&state.lever){
+      rate(1)
+      tell('Orbit reached · X cuts liquid power')
+    }
+    else if(!won&&active.winner)tell('Mission complete · '+missions[active.goal].title)
     else if(previous.solids&&!state.solids)tell('Boosters separated')
     else if(previous.active!==state.active)tell('Stage '+(state.active+1)+' ignited')
     if(state.inserted&&!previous.inserted&&!isBurning(state)){
@@ -722,7 +742,7 @@ async function start(){
     fleetLabel()
     if(retry&&previous.slot)await shop.load(previous.ship)
     else await shop.start()
-    if(retry)await launch(!!previous.slot)
+    if(retry)await launch(!!previous.slot,previous.handLaunch)
   }
   function report(){
     if(!run)return
@@ -846,10 +866,26 @@ async function start(){
   button('stage').onclick=()=>commands.push('stage')
   function changePower(value:number){
     if(isBurning(state))return
-    if(state.inserted&&value>0){steer=false;pitch=Math.round(state.pitch);heading=Math.round(state.yaw)%360}
+    if(state.inserted&&value>0)takeStick()
     power=value
     helm()
   }
+  function nextCue(){
+    if(!turnDue(state)||steer||commands.includes('nextcue'))return
+    pause(true)
+    residual=0
+    rate(1)
+    $('#notice').hidden=true
+    commands.push('nextcue')
+  }
+  function setCue(){
+    if(!turnDue(state)||steer)return
+    pitch=Math.round(state.cue)
+    helm()
+  }
+  button('nextCue').onclick=nextCue
+  button('setCue').onclick=setCue
+  button('cutEngine').onclick=()=>changePower(0)
   input('throttle').oninput=()=>changePower(input('throttle').valueAsNumber)
   select('rate').onchange=()=>{
     rate(speed())
@@ -913,7 +949,7 @@ async function start(){
       if(k==='escape'&&photo){composeView(false);return}
       if(k==='escape'){canvas.focus();return}
       if(k==='enter'&&e.target===input('name')){e.target.blur();return}
-      if(e.target===input('name')||!['f2','f3','?',' ','p','x','n'].includes(k))return
+      if(e.target===input('name')||!['f2','f3','?',' ','p','x','n','c','r'].includes(k))return
     }
     if(k==='?'){e.preventDefault();help();return}
     if(k==='l'&&!panel.open&&!photo&&!e.repeat){e.preventDefault();void fleetMenu().catch(fail);return}
@@ -973,6 +1009,9 @@ async function start(){
       if(canPlan(state))void planOrbit().catch(fail)
       else tell('Coast in orbit above 100 km with fuel to change orbit.')
     }
+    else if(k==='c'&&turnDue(state))nextCue()
+    else if(k==='r'&&turnDue(state))setCue()
+    else if(k==='x'&&hand(state))changePower(0)
     else if(k==='x')stopBurn()
     else if(k==='enter')commands.push('stage')
     else if(k==='g')changeAssist()

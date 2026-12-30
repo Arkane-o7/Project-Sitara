@@ -126,7 +126,20 @@ Use [ and ] to adjust the liquid throttle. Solids run until empty.
 V switches camera here. F2 opens photo mode and F3 records. Finish
 recording before leaving. My rockets saves named designs and resumes
 earlier flights in this browser. Flight log lets you retry or redesign.
-These are uncrewed fictional variants. Recovery is in the rehearsal.
+These are uncrewed fictional variants. Use Sagar for capsule recovery.
+
+Fly by hand
+
+Choose Aaroh 01 and Fly by hand. Steering and staging are yours. The
+clock starts paused. C advances to a turn, empty stage or orbit. Tap
+R to set one suggested pitch, or use W/S to aim for it yourself. Watch
+the nose catch up with your order. Enter drops the empty boosters.
+Continue aiming, then use Enter again at tank depletion. X cuts liquid
+power. Cut when the green low point clears 150 km. Use Space to run
+in real time. G toggles steering and Manual stage toggles staging.
+The white wings mark the nose and the orange diamond marks your aim.
+The green ring shows surface motion below 100 km, orbital motion above.
+A dash in the heading field means the rocket is almost vertical.
 
 Reach orbit, cut power and use P for a burn. Raise lifts the other side
 of your path and Round lifts the low point. X stops a running burn.

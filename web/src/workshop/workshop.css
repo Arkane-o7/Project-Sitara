@@ -672,3 +672,63 @@ button:active:not(:disabled){filter:brightness(1.17)}
   dialog.homePlan #planAdvice{font-size:11px;min-height:2em;line-height:1.15}
   dialog.homePlan .burnFooter{margin-top:4px}
 }
+
+/* Manual ascent. Pitch and bearing stay readable without the dial. */
+#departure{display:flex;align-items:center;gap:10px;flex:none}
+#handLaunch{min-height:50px;background:#162a3c;border-color:#9ecbed70;color:#d4eeff}
+#handLaunch:not(:disabled):hover,#setCue:not(:disabled):hover{background:#294860}
+#angles{display:grid;grid-template-columns:auto 1fr;text-align:right;align-items:center;gap:3px 6px;white-space:nowrap}
+#angles b{font-weight:520}
+#angles span{font:12px system-ui;color:var(--dim)}
+#angles span:nth-child(3),#aimDir{color:#ffc48a}
+#ball{position:absolute;right:var(--gutter);top:calc(var(--nav) + 121px);width:clamp(134px,24vh,200px);aspect-ratio:1;pointer-events:none}
+#lesson{display:flex;align-items:center;gap:6px;position:absolute;right:var(--gutter);top:calc(var(--nav) + 65px);
+ padding:4px;background:#08121eef;border-radius:10px;border:1px solid var(--line)}
+#lesson button{font-size:14px;min-height:39px;padding:0 12px}
+#setCue{min-width:88px;background:#203348}
+#flight.chart #ball{display:none}
+#flight:has(#lesson[hidden]) #ball{top:calc(var(--nav) + 72px)}
+@media(max-width:980px){
+  #departure{gap:6px}
+  #handLaunch,#launch{font-size:13px;gap:6px;padding-inline:10px}
+  #steering{gap:3px 6px}
+  #assist{padding-inline:7px}
+  #angles{font-size:12px}
+}
+@media(max-width:730px){
+  #handLaunch,#launch{min-height:41px;padding-inline:8px}
+  #launch span{display:none}
+  #handLaunch{font-size:12px}
+  #angles{font-size:11px;gap:0 3px}
+  #angles span{font-size:10px}
+  #lesson{padding:3px;gap:4px;top:auto;bottom:calc(max(6px,env(safe-area-inset-bottom)) + 190px);right:8px}
+  #lesson button{min-height:34px;font-size:12px;padding-inline:8px}
+  #setCue{min-width:68px}
+  #ball,#flight:has(#lesson[hidden]) #ball{right:8px;top:auto;bottom:calc(max(6px,env(safe-area-inset-bottom)) + 241px);
+    width:clamp(74px,min(25vw,16vh),154px)}
+  #flight:has(#lesson:not([hidden])) #caption{display:none}
+}
+@media(max-height:500px) and (orientation:landscape){
+  #handLaunch,#launch{min-height:36px;padding-inline:6px;font-size:12px}
+  #lesson{top:calc(var(--nav) + 46px);bottom:auto;right:8px}
+  #lesson button{font-size:12px;min-height:31px;padding-inline:7px}
+  #angles{font-size:10px;gap:0 3px}
+  #angles span{font-size:10px}
+  #ball,#flight:has(#lesson[hidden]) #ball{right:8px;top:calc(var(--nav) + 91px);bottom:auto;width:clamp(64px,calc(100vh - 282px),126px)}
+}
+@media(max-height:359px) and (orientation:landscape),(max-height:505px) and (orientation:portrait){
+  #ball{display:none}
+}
+
+@media(max-width:730px) and (min-height:501px){
+  #time{width:fit-content;min-height:27px}
+}
+
+@media(max-height:500px) and (orientation:landscape){
+  #timeControls button,#timeControls select{min-height:31px;font-size:12px;padding:0 8px}
+  #instruments{padding:7px 9px}
+  #telemetry,#orbitData,#progressBox{margin-top:3px;padding-top:3px;gap:3px}
+  #instruments small,#instruments #advice{font-size:11px;line-height:1.2}
+  #progress{margin-block:2px 4px}
+  #angles{min-width:79px}
+}

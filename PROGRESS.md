@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · [Manual ascent and attitude dial](documentation/handflight.md)
+
+- Started with a missing cue in tests/handflight.py and no pilot choice in web/test/handflight.mjs. Added manual launch, real-time control and C to advance the ordinary solver to the next turn, depletion or orbit. The dial uses the flight quaternion, local horizontal frame and simulated velocity. Fixed the ill-defined heading near vertical. A wide landscape collision between the lesson and the clock in helm06 was corrected and retested.
+- Crew helm08 exercised all nine layouts, plus workshop and workshop-control, with saves, replays, failure, retry, manual staging, engine restart and clean photography. Visual review of helm09-flight.jpg showed stale solid exhaust at the exact burnout stop. The new native assertion reproduced 8,097,715 N after burnout. Updated empty-stage and cutoff snapshots after the final impulse.
+- Crew helm10 passed tests/handflight.py with 118 matching native and WASM commands. The manual orbit at tick 12735 had 150.759 km and 234.954 km apsides. An ordinary step replay matched exactly. Passed 16 CTests, capsule parity, types, prepared inputs, package guide and kit. Repeated the two desktop and two smallest handflight.mjs paths and real clock handflight-live.mjs. See the guide for commands. Remaining checks include the extracted package, device qualification and long-flight map history.
+
 ## 2026-12-30 UTC · M5 · [Web 41 Sagar](documentation/sagar.md#web-41)
 
 - Prepared locally from 1ac5ded. Verified the annotated tag playable-m5-web-41-sagar on GitHub and its peeled source SHA. Crew sagar35 checked 101 extracted files including 88 site inputs and the 121,181,194-byte archive. Start with port 4391. The archive is local.

@@ -54,7 +54,10 @@
           <div title="Ideal speed change in a vacuum before gravity and air losses"><small>Ideal Δv</small><b id="budget"></b></div>
         </div>
         <div id="status" role="status"></div>
-        <button id="launch" class="bright">Launch <span aria-hidden="true">↗</span></button>
+        <div id="departure">
+          <button id="handLaunch" disabled title="Start paused with manual steering and staging">Fly by hand</button>
+          <button id="launch" class="bright" title="Launch with guidance">Launch <span aria-hidden="true">↗</span></button>
+        </div>
       </section>
     </main>
     <main id="flight" hidden>
@@ -104,6 +107,12 @@
         <button id="pause" title="Pause or resume · Space" aria-keyshortcuts="Space">Pause</button>
         <select id="rate" aria-label="Time acceleration"><option value="1">1×</option><option value="5">5×</option><option value="20">20×</option><option value="100">100×</option></select>
       </div>
+      <canvas id="ball" role="img" hidden width="396" height="396"></canvas>
+      <div id="lesson" hidden>
+        <button id="setCue" aria-keyshortcuts="R" title="Set this pitch once · R"></button>
+        <button id="nextCue" class="bright" aria-keyshortcuts="C" title="Advance to a turn, stage or orbit · C">Next cue</button>
+        <button id="cutEngine" class="bright" aria-keyshortcuts="X" title="Set liquid throttle to zero · X">Cut power</button>
+      </div>
       <div id="cameras">
         <select id="camera" aria-label="Camera"><option value="chase">Follow</option><option value="track">Ground</option><option value="mounted">Onboard</option><option value="map">Orbit map</option></select>
         <button id="photo" aria-keyshortcuts="F2">Photo</button>
@@ -114,10 +123,10 @@
       <section id="controls" aria-label="Rocket controls">
         <div id="steering">
           <button id="assist" aria-pressed="true">Guidance on</button>
-          <div id="angles"></div>
+          <div id="angles"><span>Nose</span><b id="actualDir"></b><span>Aim</span><b id="aimDir"></b></div>
           <div id="dpad">
             <button data-axis="a" aria-label="Turn left" title="Turn left · A">←</button>
-            <button data-axis="w" aria-label="Pitch forward" title="Lower the nose · W">↑</button>
+            <button id="handForward" data-axis="w" aria-label="Pitch forward" title="Lower the nose · W">↑</button>
             <button data-axis="s" aria-label="Pitch back" title="Raise the nose · S">↓</button>
             <button data-axis="d" aria-label="Turn right" title="Turn right · D">→</button>
           </div>

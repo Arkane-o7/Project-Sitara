@@ -85,6 +85,7 @@ struct Workshop {
     void finishBurn(Burn::Mode);
     void throughBurn();
     void armBurn(int delay,Vec3 change);
+    double cue() const;
     void advance();
     void pass(int ticks);
     void snapshot(std::ostream&) const;

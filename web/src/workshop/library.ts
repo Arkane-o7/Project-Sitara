@@ -86,6 +86,8 @@ export function manual(flying:boolean,twins=false,lunar=false,walking=false,plan
     ['Saathi exercise','This fictional pair draws on ISRO’s SpaDeX mission. Each satellite starts at 220 kg. Port tolerances, battery size and control authority are estimates.']
   ]:flying?[
     ['Steer your rocket','W lowers the nose and S raises it. A and D turn. Hold Q or E to roll. Steering takes over from guidance. Select Guidance to hand control back.'],
+    ['Fly by hand','C runs to a decision and pauses. R sets the suggested pitch once. W and S set it yourself. Enter releases the spent boosters or stage. Use X to cut liquid power once the low point clears 150 km. Space resumes real time.'],
+    ['Read the dial','White wings mark your nose. The orange diamond marks commanded pitch and heading. The mint ring follows surface velocity, switching to orbital velocity at 100 km. A rim arrow points behind. Heading is undefined when pointing straight up or down.'],
     ['Change power','Use the liquid throttle or [ and ]. Solid boosters burn until empty. Enter releases a stage. A discarded tank takes its remaining fuel with it.'],
     ['Read the orbit','4 opens the map. White is your craft, blue marks the high point and green the low point. The line assumes no more thrust and ends at Earth. A negative low point means the path goes inside Earth.'],
     ['Change orbit','Coast above 100 km. P forecasts a burn in the current stage. Raise lifts the far side, Round lifts the low point, and Lower can put you back into the atmosphere. Fly now advances the simulation to cutoff. Watch skips waits over a minute until 12 seconds before ignition. X stops the manoeuvre.'],
@@ -102,7 +104,7 @@ export function manual(flying:boolean,twins=false,lunar=false,walking=false,plan
     ['1. Choose a goal','Try the supplied two-stage rocket for orbit, or pick Udaan under My rockets for a shorter flight. Your tests are uncrewed.'],
     ['2. Make it yours','Select a stage on the rocket or the list. Change its fuel or number of engines. Drag stages to reorder them, or use the arrow buttons. The bottom stage fires first.'],
     ['3. Check lift','Thrust / weight must exceed 1 to lift off. More fuel can make a rocket too heavy. A light payload helps both lift and range. Ideal Δv estimates a speed change before gravity and drag losses.'],
-    ['4. Launch','Guidance and staging start on. Use W and S to take over. Press ? for flight controls and 4 for the orbit map.'],
+    ['4. Launch','Fly by hand pauses with steering and staging in your hands. C advances to your next decision. Launch starts with both assists. Use W and S to take over. Press ? for flight controls and 4 for the orbit map.'],
     ['Spacewalk','Choose Vihari 01 for a lab mission. In orbit open the airlock, restore the array and bring the operator back.'],
     ['Return to Earth','Sagar 01 carries a return capsule. In orbit choose Return, plan a burn over water and separate. N advances through reentry.'],
     ['Lunar landing','Indu 01 carries an uncrewed lander. Brake at the Moon and choose Land. Fly each phase with N. At 150 m you can steer to another site.'],

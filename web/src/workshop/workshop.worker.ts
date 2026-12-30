@@ -30,6 +30,8 @@ self.onmessage = async ({data}:{data:{id:number,line:string,history?:string[]}})
     if(response.state&&response.state.twins===undefined)throw Error('Update the prepared flight core to enable docking.')
     if(response.state&&response.state.journey===undefined)throw Error('Update the prepared flight core to enable lunar flight.')
     if(response.state&&response.state.lab===undefined)throw Error('Update the prepared flight core to enable spacewalks.')
+    if(response.state&&(!Number.isFinite(response.state.cue)||!Array.isArray(response.state.surface)))
+      throw Error('Update the prepared flight core for the manual ascent instruments.')
     self.postMessage({id,response})
   }catch(e){self.postMessage({id,error:String(e)})}
 }
