@@ -119,6 +119,19 @@ recording before leaving. My rockets saves named designs and resumes
 earlier flights in this browser. Flight log lets you retry or redesign.
 These are uncrewed fictional variants. Recovery is in the rehearsal.
 
+Reach orbit, cut power and use P for a burn. Raise lifts the other side
+of your path and Round lifts the low point. X stops a running burn.
+Fleet in the hangar lets launches share a clock. L switches spacecraft.
+
+Dock satellites fits two spacecraft to your current rocket. You can also
+open My rockets and choose Saathi 01. Launch and choose 100x. At orbit,
+use Deploy twins. Watch both wings unfold. Select 20x to approach the
+15 m hold. Dock or Enter guides you to the other port. For manual flight,
+tap W/S to close or back off, A/D for sideways and Q/E for up and down.
+H holds. A precision tap adds about 9 mm/s. A fast collision damages the
+port. After capture, send power either way. Undock to fly again.
+Saathi is a fictional exercise inspired by ISRO's SpaDeX.
+
 Astronaut career
 
 Press C at the title. Start Launch watch. Use Enter three times, H to hold

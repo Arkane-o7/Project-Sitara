@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · Saathi in the browser
+
+- [Fly Saathi 01](documentation/hangar.md#dock-a-pair) at 4185. The first check failed on the missing mission. Space also activated the last power button after a pointer click. Fixed pointer focus. Reframed the shell release, rebuilt the wings and open docking mechanism, and repeated both [registered views](documentation/saathi.md).
+- In web on port 4185, `ONLY=gl,gpu,small,short node --experimental-strip-types test/rendezvous.mjs` passed including 10.001 mm/s capture, 0.600 Wh delivered and exact state on resume. Evidence in `artifacts/verify/sathi15-rendezvous`. TypeScript and `sathi16` tests saathi-views, rendezvous-live, workshop, workshop-orbit, programme and workshop-control passed. Both desktop renderers flew the live mission. Each muted WebM and both earlier audible launch recordings passed `python3 tests/workshop_movie.py` with the corresponding mode. See `sathi17-media.log` and `sathi17-launch.log`.
+- Both models use original geometry and textures. Measured 19 landmarks per view on both tiers. Local comparisons in sathi12 and sathi14. No claim for physical port internals, unrestricted fleet docking, Windows, native satellite art or hardware performance. Prepare and test the offline build next.
+
 ## 2026-12-30 UTC · M5 · Saathi in the shared pilot
 
 - Built the native and WebAssembly pilots. `python3 tests/rendezvous.py --wasm build/wasm/pilot.mjs` agreed on 77 commands including a 15 m station, 10 mm/s capture, two-way battery transfer, release and recapture, 435 mm/s damage and a second launch. Rejected carrier commands after release and checked all five masses, positions and momenta. Fixed a 60 mm discontinuity on release and a stale payload mass readout.

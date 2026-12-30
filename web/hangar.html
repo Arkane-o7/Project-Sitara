@@ -27,7 +27,7 @@
           <label for="goal" class="eyebrow">Mission</label>
           <select id="goal">
             <option value="0">Reach space</option><option value="1">Make orbit</option>
-            <option value="2">Deliver a lab</option><option value="4">Raise the orbit</option><option value="3">Free flight</option>
+            <option value="2">Deliver a lab</option><option value="4">Raise the orbit</option><option value="5">Dock satellites</option><option value="3">Free flight</option>
           </select>
           <p id="brief"></p>
         </div>
@@ -70,6 +70,14 @@
           <div><small>Apogee</small><b id="apogee"></b></div>
           <div><small>Perigee</small><b id="perigee"></b></div>
         </div>
+        <div id="dockData" hidden>
+          <div><small id="gapName">Port gap</small><b id="gap"></b></div>
+          <div><small id="rateName">Closing</small><b id="closing"></b></div>
+          <div><small id="sideName">Target</small><b id="side"></b></div>
+          <div><small id="highName">Height</small><b id="high"></b></div>
+          <div><small id="fuelName">A fuel</small><b id="jetFuel"></b></div>
+          <div><small id="tiltName">Tilt</small><b id="tilt"></b></div>
+        </div>
         <div id="progressBox"><strong id="objective"></strong><progress id="progress" max="1" aria-label="Mission progress"></progress><p id="advice" role="status"></p></div>
       </section>
       <div id="timeControls">
@@ -103,7 +111,29 @@
           <button id="automatic" aria-pressed="true">Auto stage</button>
           <button id="planOrbit" class="bright" aria-keyshortcuts="P" hidden>Change orbit</button>
           <button id="stopBurn" class="bright" aria-keyshortcuts="X" hidden>Stop burn</button>
+          <button id="deploy" class="bright" aria-keyshortcuts="Enter" hidden>Deploy twins</button>
           <button id="stage" class="bright" aria-keyshortcuts="Enter">Stage</button>
+        </div>
+      </section>
+      <section id="rendezvous" aria-label="Docking controls" hidden>
+        <div id="jetBank" aria-label="Translate chaser A">
+          <button data-jet="a" aria-keyshortcuts="A" title="Left · A">Left</button>
+          <button data-jet="w" aria-keyshortcuts="W" title="Close · W">Closer</button>
+          <button data-jet="q" aria-keyshortcuts="Q" title="Up · Q">Up</button>
+          <button data-jet="d" aria-keyshortcuts="D" title="Right · D">Right</button>
+          <button data-jet="s" aria-keyshortcuts="S" title="Back · S">Back</button>
+          <button data-jet="e" aria-keyshortcuts="E" title="Down · E">Down</button>
+        </div>
+        <div id="rendezvousMode"><small>Saathi · A / B</small><strong id="pairMode" role="status"></strong></div>
+        <div id="pairGuide">
+          <button id="hold" aria-keyshortcuts="H">Hold</button>
+          <button id="dock" aria-keyshortcuts="Enter" class="bright">Dock</button>
+        </div>
+        <div id="share" hidden>
+          <button id="sendA" aria-label="Power from A to B">A → B</button>
+          <button id="noLink">Stop</button>
+          <button id="sendB" aria-label="Power from B to A">B → A</button>
+          <button id="undock" class="bright">Undock</button>
         </div>
       </section>
     </main>

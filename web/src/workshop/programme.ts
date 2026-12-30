@@ -1,4 +1,4 @@
-import {starter,valid,canPlan,type Design,type State} from './vehicle'
+import {starter,valid,canDeploy,canPlan,type Design,type State} from './vehicle'
 
 import {accepts,empty,launchLog,record,sync,updateFlight,validFleet,type Operations,type Fleet} from './fleet'
 
@@ -7,7 +7,8 @@ export const missions=[
   {title:'Make orbit',brief:'Raise the low point of your orbit above 150 km.'},
   {title:'Deliver a lab',brief:'Carry the science lab into orbit above 150 km.'},
   {title:'Free flight',brief:'Try your own design. No target or time limit.'},
-  {title:'Raise the orbit',brief:'Reach orbit, then use two burns to lift your low point above 400 km.'}
+  {title:'Raise the orbit',brief:'Reach orbit, then use two burns to lift your low point above 400 km.'},
+  {title:'Dock satellites',brief:'Take the twins into orbit. Deploy above a 150 km low point, then dock.'}
 ]
 
 export {objective} from './fleet'
@@ -15,6 +16,20 @@ export function guidance(s:State,d:Design,goal:number){
   if(s.phase==='breakup')return s.load>12?'The load exceeded 12 g. Reduce throttle or use fewer engines.':
     'Air loads broke the stack. Turn more gently and ease off in dense air.'
   if(s.phase==='impact')return 'Surface impact. Raise your nose earlier or add an upper stage.'
+  if(s.twins){
+    const t=s.twins
+    if(t.mode==='damaged')return 'Hard contact damaged the ports. Open Flight log to retry.'
+    if(t.mode==='docked')return t.link?'Power flowing · '+t.received.toFixed(2)+' Wh delivered.':'Docked. Share power or undock.'
+    if(t.mode==='latched')return 'Soft capture. Watch the latches draw in.'
+    if(t.mode==='backing')return 'Springs released. Braking at 3 m.'
+    if(!t.cleared)return 'Separating. Wait for clearance.'
+    if(t.mode==='departing')return 'Drifting to 15 m. Try 5× or Dock now.'
+    if(t.mode==='approach')return t.gap<1?'Final approach. H to stop and hold.':'Closing. 2 for 5× or H to hold.'
+    if(t.mode==='manual')return 'Tap the opposite jet to brake. H holds.'
+    return 'Dock guides you in. W moves closer.'
+  }
+  if(canDeploy(s,d))return 'Deploy the twins to take control of chaser A.'
+  if(goal===5&&d.payload!==4)return 'Fit Twin satellites in the hangar to dock.'
   if(s.burn.status==='turning')return s.burn.target>s.tick?'Turning to burn. Ignition in '+Math.ceil((s.burn.target-s.tick)*.05)+' s.':'Turning into position. Ignition waits for alignment.'
   if(s.burn.status==='firing')return 'Burning · '+s.burn.delivered.toFixed(1)+' of '+Math.hypot(...s.burn.request).toFixed(1)+' m/s'
   if(s.burn.status==='stopped')return 'Burn stopped. Check altitude and propellant.'

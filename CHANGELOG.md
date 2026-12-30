@@ -1,6 +1,8 @@
 # Sitara changelog
 
 ## Unreleased
+- Choose [Dock satellites](documentation/hangar.md#dock-a-pair) or Saathi 01 in My rockets. Fly the pair on the carrier's clock, look along the port from a moving camera, hold, dock, transfer power and release. Keep the whole exercise in a flight save.
+
 - [Saathi](research/saathi.md) adds a twin satellite payload to the simulation. Guide an approach, fire translation jets, capture gently, exchange power and separate again.
 
 

@@ -123,8 +123,8 @@ export function vehicleModel(assets:Assembly,blueprint:Design,s:State,low:boolea
     if(cargo===2)body(top,'SM',.6)
     body(top,'CM',end-2.9)
   }else{
-    const r=cargo===0?2.06:2.265
-    const cone=end-(cargo===0?4.52:5.25)
+    const r=cargo===3?2.265:2.06
+    const cone=end-(cargo===3?5.25:4.52)
     const curve=[[2.02,0],[r,.48],[r,cone]]
     for(let k=1;k<=28;k++)curve.push([fairing(r,k/28),cone+(end-cone)*k/28])
     shell(top,frost,curve)
@@ -138,10 +138,45 @@ export function vehicleModel(assets:Assembly,blueprint:Design,s:State,low:boolea
     bolts(top,copper,1.035,r+.03,.105,.2,6)
     const line=curve.slice(1).map(([x,v])=>new T.Vector3(x,v,0))
     for(const side of [-1,1]){
-      const strip=new T.CatmullRomCurve3(line.map(p=>p.clone().multiply(new T.Vector3(side,1,1))))
+      const strip=new T.CatmullRomCurve3(line.map(p=>cargo===4?new T.Vector3(0,p.y,side*p.x):new T.Vector3(side*p.x,p.y,0)))
       mesh(top,new T.TubeGeometry(strip,36,.016,5,false),graphite)
     }
     cuff(top,gap,cone-.075,cone-.036,r+.012)
+    if(cargo===4){
+      // Matching shell halves use each separate rigid body's own centre.
+      // The left half starts on -X and the right half on +X.
+      for(const side of [-1,1]){
+        const half=mount(side<0?100:101)
+        const strip=(material:T.Material,profile:number[][])=>{
+          const sidewall=new T.LatheGeometry(profile.map(([x,h])=>new T.Vector2(x,h)),
+            low?20:40,side<0?Math.PI:0,Math.PI)
+          sidewall.translate(-side,top.position.y,0)
+          mesh(half,sidewall,material)
+        }
+        strip(frost,curve)
+        strip(graphite,curve.map(([x,h])=>[Math.max(0,x-.058),h]).reverse())
+        for(const [mat,h,w] of [[steel,.16,.16],[graphite,.67,.08],[green,cone-.52,.13],[orange,cone-.26,.13]] as const)
+          strip(mat,[[r+.021,h-w/2],[r+.021,h+w/2]])
+        for(const z of [-1,1]){
+          const lip=new T.CatmullRomCurve3(curve.map(([x,h])=>new T.Vector3(-side,top.position.y+h,z*x)))
+          mesh(half,new T.TubeGeometry(lip,36,.035,5,false),steel)
+        }
+      }
+      const rack=mount(102)
+      rack.position.y=top.position.y
+      shell(rack,graphite,[[2.02,0],[2.02,.16],[1.14,.72],[.92,.78],[.83,.78],[.83,.7],[1.88,.12]])
+      cuff(rack,steel,.1,.18,2.03)
+      cuff(rack,copper,.73,.83,1.14)
+      bolts(rack,frost,.47,1.42,.04,.48,16)
+      for(const x of [-1,1])for(const z of [-1,1]){
+        const rail=mesh(rack,new T.BoxGeometry(.068,3.55,.09),steel)
+        rail.position.set(x*.635,2.51,z*.68)
+        for(const y of [1.8,3.98]){
+          const block=mesh(rack,new T.BoxGeometry(.19,.18,.18),graphite)
+          block.position.set(x*.61,y,z*.68)
+        }
+      }
+    }
   }
   return {collection,units,nozzles,dispose(){
     for(const g of owned)g.dispose()

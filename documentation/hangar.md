@@ -32,11 +32,21 @@ Presets use a two-body estimate. For long transfers beyond the two-hour input li
 
 `python3 tests/programme.py --wasm build/wasm/pilot.mjs` compares the two [simulation clients](../research/workshop.md#a-common-mission-clock). Run `ONLY=gl,gpu,small,short node --experimental-strip-types test/programme.mjs` in web against the development server. The browser flight switches from Pragati to Aaroh, burns, restores both after reload, flies solo and returns to the unchanged fleet.
 
+## Dock a pair
+
+In the hangar choose **Dock satellites** to fit the pair on your design, or open **My rockets → Saathi 01**. Fly to orbit and choose **Deploy twins**. Watch from outside as the two shell halves leave. Switch to **20×** to reach the 15 m hold.
+
+- **V** visits target B. Press **V** again to see it from chaser A. **4** shows the carrier's orbit.
+- **Enter** guides A to B. **H** interrupts to brake and hold. Use **W/S** to close and back away, **A/D** to slide and **Q/E** to move up and down. Each tap applies a short impulse. Tap the opposite key to brake. Keep the two target offsets near zero. Aim for 10 mm/s when the ports meet. A fast strike can damage the mechanism.
+- At capture the two rings draw together over four seconds. **A → B** and **B → A** transfer charge. **Stop** isolates both buses. **Undock** opens the link and eases apart. Open Flight log for the measured contact speed, energy delivered and fuel left.
+
+The [Saathi review](saathi.md) covers what the hardware and contact tests establish. This is an exercise for a pair released together. Other spacecraft in your fleet cannot use these ports.
+
 ## Change the design
 
 Select a part directly on the rocket or from the stage list. Drag to reorder stages or use the arrows. The list follows the rocket from top to bottom, with stage 1 firing first. Add an upper stage, change the tank and engine family, choose one to four engines and vary the fuel load. Try removing both boosters and using just one engine on the bottom stage. The launch interlock will explain what to fix. Undo restores the previous design. **My rockets** stores named designs. Reusing a name updates that slot.
 
-Choose one of five goals, four payloads, zero to two symmetric pairs of solid boosters and up to six axial stages. The declared launch time changes the physical site position, light, cloud motion and wind. The simulation, estimates and exclusions are detailed in [Workshop dynamics](../research/workshop.md). Custom stacks use original launch hardware, with new interstages and payload envelopes. Multiple-engine installations, fairings and the design table are fictional. The model lacks full mating and collision checks.
+Choose one of six goals, five payloads, zero to two symmetric pairs of solid boosters and up to six axial stages. The declared launch time changes the physical site position, light, cloud motion and wind. The simulation, estimates and exclusions are detailed in [Workshop dynamics](../research/workshop.md). Custom stacks use original launch hardware, with new interstages and payload envelopes. Multiple-engine installations, fairings and the design table are fictional. The model lacks full mating and collision checks.
 
 ## What was tested
 

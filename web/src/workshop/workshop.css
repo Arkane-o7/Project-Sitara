@@ -114,7 +114,7 @@ option{background:var(--night);color:var(--body)}
 #launch{min-height:52px;gap:27px;padding-inline:25px;flex:none}
 #launch span{font-size:21px}
 #flight{background:linear-gradient(#040a137a,#03081200 26%,#03081200 72%,#02060a92)}
-#instruments,#controls,#timeControls,#cameras,#compose{position:absolute;background:#08121ee8;
+#instruments,#controls,#rendezvous,#timeControls,#cameras,#compose{position:absolute;background:#08121ee8;
   border:1px solid var(--line);box-shadow:0 4px 26px #04080e30;border-radius:12px}
 #instruments{left:var(--gutter);top:calc(var(--nav) + 4px);width:244px;padding:16px}
 #time{font:18px var(--mono);color:#ffbd81;letter-spacing:.055em}
@@ -375,4 +375,41 @@ button:active:not(:disabled){filter:brightness(1.17)}
 @media(max-width:465px){
   #nav button{min-height:35px;font-size:12px;padding:0 7px;white-space:nowrap}
   #nav #location{min-width:0;flex-shrink:1}
+}
+
+#dockData{display:grid;grid-template-columns:1fr 1fr;gap:9px 7px;margin-top:12px}
+#dockData b{font:14px var(--mono);white-space:nowrap}
+#rendezvous{display:flex;align-items:center;gap:22px;inset:auto 9px 17px;max-width:calc(100% - 18px);
+  margin:auto;width:fit-content;pointer-events:auto;padding:10px 12px}
+#jetBank,#pairGuide{display:grid;gap:4px}
+#jetBank{grid-template-columns:repeat(3,1fr)}
+#jetBank button,#pairGuide button{min-height:40px}
+#jetBank button{background:#1b3046;user-select:none}
+#jetBank button:hover:not(:disabled){background:#355375}
+#rendezvousMode{min-width:115px;text-align:center}
+#rendezvousMode strong{font-size:17px;font-weight:550;color:var(--mint);display:block}
+#pairGuide{min-width:125px}
+#share{display:flex;gap:4px}
+@media(max-width:730px),(max-height:500px){
+  #dockData{grid-template-columns:repeat(3,1fr);gap:1px 3px;margin-top:5px}
+  #dockData small{font-size:10px;letter-spacing:0}
+  #dockData b{font-size:clamp(11px,2.95vw,13px);display:block}
+  #rendezvous{bottom:max(5px,env(safe-area-inset-bottom));padding:6px;gap:7px}
+  #rendezvous button{padding:3px 6px;min-height:36px;font-size:12px}
+  #pairGuide{min-width:70px}
+  #rendezvousMode{min-width:0}
+  #rendezvousMode small{font-size:11px}
+  #rendezvousMode strong{font-size:13px}
+}
+@media(max-width:515px){
+  #rendezvous{display:grid;grid-template-columns:1fr 28%;width:auto;gap:5px}
+  #rendezvousMode{grid-column:1/-1;grid-row:1;display:flex;gap:6px;align-items:center;justify-content:center}
+  #share{grid-column:1/-1;justify-content:center}
+  #share button{flex:auto}
+}
+@media(max-height:500px) and (orientation:landscape){
+  #dockData{grid-template-columns:1fr 1fr}
+  #dockData b{font-size:11px}
+  #rendezvous{padding:4px;bottom:4px}
+  #rendezvous button{min-height:31px}
 }

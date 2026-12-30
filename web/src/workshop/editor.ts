@@ -41,6 +41,7 @@ export function editor(archive:Archive,hooks:Hooks){
     const heavy=s.twr<=1
     const low=s.twr<1.15
     const warning=heavy?'Too heavy. Add engines or reduce fuel.':low?'Slow lift. Try an extra engine.':
+      p.goal===5&&d.payload!==4?'Fit Twin satellites to dock.':
       p.goal===2&&d.payload!==3?'Fit the science lab for this mission.':
       p.goal===1&&s.deltaV<7800?'Short on speed. Try adding a cryogenic stage.':
       'Ready to launch'
@@ -174,7 +175,8 @@ export function editor(archive:Archive,hooks:Hooks){
       text('sectionNo','Payload')
       text('partTitle',payloads[d.payload])
       parts.append(tag('p',['A lightweight probe for your first orbital flight.','An uncrewed test article. Recovery is outside this test.',
-        'A service module and capsule for heavier lifts.','An orbital payload for heavy launchers.'][d.payload]))
+        'A service module and capsule for heavier lifts.','An orbital payload for heavy launchers.',
+        'Deploy two 220 kg satellites and dock them in orbit. Includes a carrier and split fairing.'][d.payload]))
       options('payload','Payload',payloads,d.payload,n=>d.payload=n)
     }else if(selected<0){
       text('sectionNo','Lift support')
@@ -252,6 +254,10 @@ export function editor(archive:Archive,hooks:Hooks){
   }
   select('goal').onchange=()=>{
     p.goal=Number(select('goal').value)
+    if(p.goal===5&&d.payload!==4){
+      update(()=>{d.payload=4},'goal')
+      return
+    }
     text('brief',missions[p.goal].brief)
     if(!pending)preflight(state)
     save()

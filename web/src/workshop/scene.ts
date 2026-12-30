@@ -8,6 +8,7 @@ import {createSky} from '../sky'
 import {buildSite} from '../site'
 import {boosterWake} from '../wake'
 import {vehicleModel,type VehicleModel} from './vehicle-model'
+import {saathi} from './saathi'
 import {draftingRoom} from './studio'
 import {engineLight} from './exhaust'
 import {flightChart} from './chart'
@@ -71,6 +72,7 @@ export async function openScene(canvas:HTMLCanvasElement){
   const vector=(v:V3)=>new T.Vector3(...v).applyQuaternion(basis)
   const project=(v:V3)=>new T.Vector3(...v).sub(centre).applyQuaternion(basis)
   const attitude=(r:Quat)=>basis.clone().multiply(q(r)).multiply(inverse)
+  let pair:ReturnType<typeof saathi>|undefined
   let model:VehicleModel
   let mode:Mode='design',azimuth=0,elevation=0,zoom=1,fov=30
   let configuration:Design
@@ -91,7 +93,7 @@ export async function openScene(canvas:HTMLCanvasElement){
   function switchTo(next:Mode){
     mode=next
     zoom=1
-    fov=mode==='design'?25:mode==='mounted'?64:32
+    fov=mode==='design'?25:mode==='mounted'?(pair?.root.visible?44:64):32
     azimuth=mode==='design'?-.33:mode==='map'?0:mode==='track'?1.15:.42
     elevation=mode==='design'?.088:mode==='map'?.22:mode==='track'?.025:.072
     const studio=mode==='design'
@@ -107,6 +109,14 @@ export async function openScene(canvas:HTMLCanvasElement){
   function updateRocket(s:State){
     centre.set(...s.r)
     basis.copy(three).multiply(q(s.site).invert())
+    if(s.twins&&!pair){
+      pair=saathi(low)
+      near.add(pair.root)
+    }
+    if(pair){
+      pair.root.visible=!!s.twins
+      if(s.twins)pair.place(s.twins,project,basis)
+    }
     const ship=model.collection
     const studio=mode==='design'
     ground.copy(project(s.origin))
@@ -116,7 +126,7 @@ export async function openScene(canvas:HTMLCanvasElement){
     ship.position.set(0,-s.centre,0).applyQuaternion(rotation)
     const revert=rotation.clone().invert()
     for(const [key,unit] of model.units){
-      const attached=key===99||(key<0?s.solids>0:key>=s.active)
+      const attached=key===99?!s.twins:key===102?!!s.twins:key>=100?false:key<0?s.solids>0:key>=s.active
       unit.visible=attached
       if(attached){
         unit.position.copy(unit.userData.initial)
@@ -152,7 +162,41 @@ export async function openScene(canvas:HTMLCanvasElement){
     camera.clearViewOffset()
     camera.aspect=aspect
     camera.fov=fov
-    if(mode==='track'){
+    if(s.twins&&pair&&mode!=='map'&&!studio){
+      const {a,b}=pair
+      const t=s.twins
+      const onto=new T.Vector3()
+      const screenScale=Math.max(.45,Math.min(1,aspect*.74))
+      const targetOnly=mode==='track'
+      if(mode==='mounted'){
+        // Fixed to the camera on the forward sensor shelf of chaser A.
+        const lens=new T.Vector3(-.189,.418,.514)
+        camera.position.copy(lens).applyQuaternion(a.quaternion).add(a.position)
+        camera.up.set(0,1,0).applyQuaternion(a.quaternion)
+        const aim=new T.Vector3(0,0,t.port+Math.max(0,t.gap)).sub(lens)
+        // A gimballed view aimed down the chaser's line of approach. It
+        // deliberately keeps the measured cross-track offset visible.
+        const mount=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,1),aim.normalize())
+        onto.setFromSphericalCoords(1,Math.PI/2-elevation+.072,azimuth-.42)
+          .applyQuaternion(mount).applyQuaternion(a.quaternion).add(camera.position)
+      }else{
+        onto.copy(b.position)
+        if(!targetOnly)onto.lerp(a.position,.5)
+        const release=targetOnly?0:1-T.MathUtils.smoothstep(t.age,1,7.5)
+        const pitch=targetOnly?elevation+.245:elevation+.241+.81*release
+        const bearing=targetOnly?azimuth-1.88:azimuth+.58+.56*release
+        const extension=1+2.88*t.wing
+        const spread=targetOnly?0:t.range
+        const frame=targetOnly?2.62:Math.max(3.1,extension*.9+spread*.81,spread*.61+2.21)+release*7.6
+        const range=zoom*frame/(.574*screenScale)
+        camera.position.setFromSphericalCoords(Math.max(.82,range),Math.PI/2-pitch,bearing)
+          .applyQuaternion(b.quaternion).add(onto)
+        camera.up.set(0,1,0).applyQuaternion(b.quaternion)
+      }
+      camera.near=.009
+      camera.far=46000
+      camera.lookAt(onto)
+    }else if(mode==='track'){
       const reach=218*zoom
       camera.position.set(Math.sin(azimuth)*reach,Math.max(2,reach*elevation),Math.cos(azimuth)*reach).add(ground)
       camera.up.copy(up)
@@ -192,8 +236,9 @@ export async function openScene(canvas:HTMLCanvasElement){
     outer.clearViewOffset()
     if(!studio&&mode!=='map'){
       const offset=narrow?0:Math.min(52,height*.065)
-      camera.setViewOffset(width,height,0,offset,width,height)
-      outer.setViewOffset(width,height,0,offset,width,height)
+      const dx=s.twins&&!narrow?-Math.min(124,width*.10):0
+      camera.setViewOffset(width,height,dx,offset,width,height)
+      outer.setViewOffset(width,height,dx,offset,width,height)
     }
     camera.updateProjectionMatrix()
     camera.updateMatrixWorld()
@@ -240,6 +285,17 @@ export async function openScene(canvas:HTMLCanvasElement){
     renderer.clear()
     updateRocket(s)
     focus(s)
+    lamp.target.position.set(0,0,0)
+    if(pair&&s.twins)lamp.target.position.copy(pair.b.position).lerp(pair.a.position,.5)
+    if(!low){
+      const half=s.twins?Math.max(3,s.twins.range*.6+2.8):43
+      const c=lamp.shadow.camera
+      if(half!==c.right){
+        Object.assign(c,{left:-half,right:half,top:half,bottom:-half})
+        lamp.shadow.normalBias=s.twins?.002:.02
+        c.updateProjectionMatrix()
+      }
+    }
     if(mode==='design'){
       landscape.visible=site.deck.visible=false
       lamp.position.set(-58,68,46)
@@ -278,11 +334,11 @@ export async function openScene(canvas:HTMLCanvasElement){
     site.deck.position.copy(ground)
     site.wind(s.world,s.padWind)
     site.light(1-daylight,distance,s.railYaw,0,sunlight)
-    lamp.position.copy(sunlight).multiplyScalar(106)
+    lamp.position.copy(sunlight).multiplyScalar(106).add(lamp.target.position)
     lamp.color.set(0xffc99a).lerp(new T.Color(0xfff6e9),1-Math.exp(-Math.max(0,cosine)*4)*thin)
     lamp.intensity=lit*(3.86-.72*thin)
     soft.position.copy(radial)
-    soft.intensity=(.25+thin*.87+lit*.18)*(.24+.76*daylight)
+    soft.intensity=(.25+thin*.87+lit*.18+(s.twins?.34*lit:0))*(.24+.76*daylight)
     jets.update(model,s,configuration.stages[s.active].tank===2,camera,ground)
     wake.update({s:{...s,met:s.time,tick:String(s.tick),releaseTick:'0'},ground,vector,
       shipPoint:v=>local(v).applyQuaternion(model.collection.quaternion).add(model.collection.position)},camera)
@@ -294,14 +350,16 @@ export async function openScene(canvas:HTMLCanvasElement){
     const ray=new T.Raycaster()
     screen.set(2*(x-rect.left)/rect.width-1,1-2*(y-rect.top)/rect.height)
     ray.setFromCamera(screen,camera)
-    const closest=ray.intersectObject(model.collection,true).find(hit=>hit.object.visible)
+    const closest=ray.intersectObjects([...model.units.values()].filter(g=>g.visible),true).find(hit=>hit.object.visible)
     let o:T.Object3D|null=closest?.object??null
     while(o&&o.userData.unit===undefined)o=o.parent
     return o?.userData.unit as number|undefined
   }
   function turn(dx:number,dy:number){
     azimuth-=dx*.009
-    elevation=T.MathUtils.clamp(elevation+dy*.007,mode==='track'?0:-1.43,mode==='track'?.75:1.43)
+    const groundCamera=mode==='track'&&!pair?.root.visible
+    const limit=pair?.root.visible?1.15:1.43
+    elevation=T.MathUtils.clamp(elevation+dy*.007,groundCamera?0:-limit,groundCamera?.75:limit)
   }
   function dolly(delta:number){
     if(mode==='mounted')fov=T.MathUtils.clamp(fov*Math.exp(delta),22,100)
@@ -310,7 +368,9 @@ export async function openScene(canvas:HTMLCanvasElement){
   return {draw,forecast,fleet:chart.display,rebuild,pick,switchTo,turn,dolly,backend,mode:()=>mode,reset:()=>switchTo(mode),
     mix:(s:State,rate:number)=>mode==='map'||mode==='design'?undefined:listen(s,camera,ground,rate),
     optics:()=>fov,setLens:(degrees:number)=>{fov=degrees},
-    stats:()=>({backend,mode,low,traffic:mode==='map'?chart.traffic():0,calls:renderer.info.render.drawCalls,azimuth,elevation,zoom,fov,
+    stats:()=>({backend,mode,low,saathi:pair?.root.visible?[pair.a,pair.b].map(node=>({
+        position:node.position.toArray(),rotation:node.quaternion.toArray(),
+        screen:node.position.clone().project(camera).toArray()})):undefined,traffic:mode==='map'?chart.traffic():0,calls:renderer.info.render.drawCalls,azimuth,elevation,zoom,fov,
       units:[...model.units.values()].filter(o=>o.visible).map(o=>o.userData.unit),wake:wake.report()})}
 }
 export type Scene=Awaited<ReturnType<typeof openScene>>

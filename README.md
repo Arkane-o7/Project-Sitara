@@ -17,6 +17,8 @@ For the separate local Unreal Development build on this Mac, run `open "artifact
 
 ## Build and fly your own rocket
 
+[Dock two satellites](http://127.0.0.1:4185/hangar.html) · [Low graphics](http://127.0.0.1:4185/hangar.html?backend=gl&quality=low) · [Control guide](documentation/hangar.md#dock-a-pair) · [Comparison](documentation/saathi.md). Run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force` from main. Choose **My rockets → Saathi 01 → Launch**, then **100×**. At orbit deploy the twins, use **20×** to reach the hold, **V** to see B, **W/S** to close or back away and **H** to brake. **Enter** guides the approach. Try **F2** for a still just before contact or **F3** for a recording. Transfer power and undock.
+
 [Build a rocket](http://127.0.0.1:4185/hangar.html) · [Low graphics](http://127.0.0.1:4185/hangar.html?backend=gl&quality=low) · [Hangar guide](documentation/hangar.md). From the project root run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Launch Aaroh 01. Press **W** to nose forward and **G** to hand back to guidance. Use **3** for 20×, **1** for 1×, **4** for the map and **Space** to pause. Press **V** to change views, **F2** to take a photo or **F3** to record. See both boosters leave at T+135. Choose **Raise the orbit** and press **P** at engine cutoff to [plan two burns](documentation/hangar.md#change-orbit). Choose [Fleet](documentation/hangar.md#share-a-mission-clock) to launch another craft and switch with **L**.
 
 ## Fly reentry from the cockpit

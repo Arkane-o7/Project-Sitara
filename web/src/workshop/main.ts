@@ -2,6 +2,7 @@ import './workshop.css'
 import {options,problem} from '../platform'
 import {sound} from '../sound'
 import {openScene} from './scene'
+import {pairControls} from './docking'
 import {orbitPanel} from './orbit-panel'
 import {Simulator,isBurning,canPlan,type State,type Design} from './vehicle'
 import {editor} from './editor'
@@ -156,7 +157,7 @@ async function start(){
   function help(){
     if(panel.open){panel.close();return}
     open('How to play')
-    manual(playing)
+    manual(playing,playing&&!!state.twins)
     if(playing){
       const soundPanel=tag('details')
       soundPanel.append(tag('summary','Sound and captions'))
@@ -167,6 +168,15 @@ async function start(){
     }
   }
   button('help').onclick=help
+  const pair=pairControls(line=>{
+    if(!playing||photo||panel.open)return
+    if(line==='deploy'){
+      for(const k of held)hold(k,false)
+      bank=0
+    }
+    if(line.startsWith('jet ')||line==='hold'||line==='undock')rate(1)
+    commands.push(line)
+  })
   function telemetry(){
     const s=state
     if(!run)return
@@ -182,6 +192,8 @@ async function start(){
     bar.hidden=run.goal===3
     bar.value=run.winner?1:objective(s,run.ship,run.goal)
     text('advice',guidance(s,run.ship,run.goal))
+    pair.draw(s,run.ship)
+    if(s.twins)return
     text('angles',Math.round(s.pitch)+'° ↑  '+Math.round(s.yaw)%360+'°')
     text('assist',steer?'Guidance on':'Guidance off')
     pressed(button('assist'),steer)
@@ -193,8 +205,9 @@ async function start(){
     const burning=isBurning(s),plan=canPlan(s)
     button('planOrbit').hidden=!plan
     button('stopBurn').hidden=!burning
-    stage.hidden=burning||plan&&last
-    button('automatic').hidden=plan&&!last
+    const deploying=!button('deploy').hidden
+    stage.hidden=burning||deploying||plan&&last
+    button('automatic').hidden=deploying||plan&&!last
     for(const item of document.querySelectorAll<HTMLButtonElement>('#steering button,#automatic'))item.disabled=burning
     input('throttle').disabled=burning
     stage.disabled=burning||(solid?s.solidFuel>0:last)||s.phase!=='flying'
@@ -318,8 +331,21 @@ async function start(){
     if(state.inserted&&!previous.inserted&&!isBurning(state)){
       power=0
       rate(1)
-      tell('Orbit reached · Press 4 for the map or P to plan a burn.')
+      tell(active.ship.payload===4?'Orbit reached · Deploy the satellites.':'Orbit reached · Press 4 for the map or P to plan a burn.')
     }
+    const t=state.twins,before=previous.twins
+    if(t&&!before){
+      held.clear()
+      defaults(state)
+      rate(1)
+      camera('chase')
+      tell('Satellites released · V changes view')
+    }
+    if(t&&before&&((t.mode==='approach'&&before.gap>.4&&t.gap<=.4)||
+        (t.mode!==before.mode&&['latched','docked','damaged','holding'].includes(t.mode)))){
+      rate(1)
+    }
+    if(t&&(t.mode!==before?.mode||t.link!==before?.link))save()
     if(isBurning(previous)&&!isBurning(state)){
       rate(1)
       defaults(state)
@@ -450,6 +476,9 @@ async function start(){
       tag('p',run.winner?'Goal met. '+missions[run.goal].title:missions[run.goal].brief),
       tag('p','Peak '+distance(state.maxHeight)+' · '+state.maxLoad.toFixed(1)+' g · '+(state.maxQ/1000).toFixed(1)+' kPa'),
       tag('p',guidance(state,run.ship,run.goal)))
+    const t=state.twins
+    if(t)contents.append(tag('p','Saathi · '+t.docks+' captures · '+(t.contactSpeed*1000).toFixed(1)+
+      ' mm/s last contact · '+t.received.toFixed(2)+' Wh delivered · '+t.a.fuel.toFixed(3)+' kg chaser fuel'))
     if(!ended)contents.append(row(action('Continue flying',()=>panel.close(),'bright')))
     contents.append(row(action('Back to hangar',()=>void returnToShip().catch(fail),ended?'bright':''),
       action('Retry',()=>void returnToShip(true).catch(fail))))
@@ -575,6 +604,7 @@ async function start(){
     if(k==='f2'||photo&&k==='escape'){e.preventDefault();if(!e.repeat)composeView(!photo);return}
     if(photo)return
     if((k===' '||k==='enter')&&e.target instanceof HTMLButtonElement&&e.target.matches(':focus-visible'))return
+    if(pair.key(state,k,e.repeat)){e.preventDefault();return}
     if(isBurning(state)&&['w','a','s','d','q','e','[',']','enter','g'].includes(k)){
       e.preventDefault()
       if(!e.repeat)tell('Press X to stop this burn before taking control.')

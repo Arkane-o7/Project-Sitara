@@ -20,6 +20,7 @@ self.onmessage = async ({data}:{data:{id:number,line:string,history?:string[]}})
     const response=JSON.parse(rocket.send('shop '+line))
     if(response.type!=='workshop')throw Error('Rebuild the flight core to enable the hangar.')
     if(response.state&&!response.state.burn)throw Error('Update pilot.mjs and pilot.wasm in build/web-data for orbital controls.')
+    if(response.state&&response.state.twins===undefined)throw Error('Update the prepared flight core to enable docking.')
     self.postMessage({id,response})
   }catch(e){self.postMessage({id,error:String(e)})}
 }

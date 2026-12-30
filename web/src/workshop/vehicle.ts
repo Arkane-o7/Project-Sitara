@@ -7,7 +7,15 @@ export type Part={base:number,length:number,capacity:number,flow:number,dry:numb
 export type Debris={part:number,mass:number,released:number,centre:number,r:V3,v:V3,q:Quat}
 export type Burn={status:'idle'|'turning'|'firing'|'complete'|'cancelled'|'stopped',
   target:number,ignition:number,finish:number,delivered:number,request:V3}
+export type Satellite={r:V3,v:V3,q:Quat,mass:number,fuel:number,energy:number,watts:number}
+export type Pair={
+  mode:'departing'|'holding'|'manual'|'approach'|'latched'|'docked'|'backing'|'damaged'
+  age:number,link:-1|0|1,received:number,wing:number,range:number,gap:number,closing:number,tilt:number,
+  cross:number,port:number,cleared:boolean,stopAt:number,stroke:number,docks:number,contactSpeed:number,
+  offset:V3,drift:V3,force:V3,a:Satellite,b:Satellite
+}
 export type State={
+  twins:Pair|null
   burn:Burn,reserve:number
   phase:'ready'|'flying'|'impact'|'breakup'
   tick:number,time:number,mass:number,centre:number,length:number,base:number,startMass:number,payloadMass:number,
@@ -21,9 +29,11 @@ export type State={
 }
 export type Reply={result:number,message:string,state:State,preview?:State,fleet?:Fleet}
 export const isBurning=(s:State)=>s.burn.status==='turning'||s.burn.status==='firing'
-export const canPlan=(s:State)=>s.phase==='flying'&&!s.solids&&s.periapsis>=100000&&s.period>0&&
+export const canDeploy=(s:State,d:Design)=>!s.twins&&d.payload===4&&s.phase==='flying'&&
+  s.period>0&&s.periapsis>=150000&&!s.solids&&(s.inserted||!s.lever)&&!isBurning(s)
+export const canPlan=(s:State)=>!s.twins&&s.phase==='flying'&&!s.solids&&s.periapsis>=100000&&s.period>0&&
   s.reserve>=1&&(s.inserted||!s.lever)&&!isBurning(s)
-export const payloads=['Survey probe','Return capsule','Orbital vehicle','Science lab']
+export const payloads=['Survey probe','Return capsule','Orbital vehicle','Science lab','Twin satellites']
 export const tanks=['','L110 liquid','C32 cryogenic']
 export const stage=(tank:number,engines=tank===1?2:1,fill=100)=>({tank,engines,fill})
 export const starter=():Design=>({name:'Aaroh 01',payload:0,boosters:2,stages:[stage(1),stage(2)],start:7200})
@@ -31,11 +41,12 @@ export const designs:Design[]=[
   starter(),
   {name:'Udaan 01',payload:1,boosters:0,stages:[stage(1,2,72)],start:10800},
   {name:'Pragati 01',payload:2,boosters:2,stages:[stage(1),stage(2,2)],start:0},
-  {name:'Anvesh 01',payload:3,boosters:4,stages:[stage(1,3),stage(2,3)],start:18000}
+  {name:'Anvesh 01',payload:3,boosters:4,stages:[stage(1,3),stage(2,3)],start:18000},
+  {...starter(),name:'Saathi 01',payload:4}
 ]
 const int=(v:number,lo:number,hi:number)=>Number.isInteger(v)&&v>=lo&&v<=hi
 export function valid(d:Design):boolean{
-  return !!d&&typeof d.name==='string'&&d.name.length<=32&&int(d.payload,0,3)&&[0,2,4].includes(d.boosters)&&
+  return !!d&&typeof d.name==='string'&&d.name.length<=32&&int(d.payload,0,4)&&[0,2,4].includes(d.boosters)&&
     int(d.start,0,86399)&&Array.isArray(d.stages)&&int(d.stages.length,1,6)&&
     d.stages.every(s=>s&&int(s.tank,1,2)&&int(s.engines,1,4)&&int(s.fill,5,100))
 }
