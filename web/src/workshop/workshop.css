@@ -280,3 +280,84 @@ dialog .stackTitle{margin-bottom:8px}
 #contents .level{display:flex;align-items:center;gap:10px;justify-content:space-between;min-height:42px;font-size:14px}
 #contents .level input[type=range]{max-width:45%}
 #contents .row button{overflow-wrap:anywhere}
+
+#planOrbit,#stopBurn{font-size:14px}
+body:has(.charting[open]) #interface{visibility:hidden}
+dialog.charting::backdrop{background:transparent}
+dialog.charting{inset:12px 16px 12px auto;margin:auto 0;max-height:calc(100dvh - 24px);
+  width:366px;padding:14px 18px 18px;background:#0b1726f5;box-shadow:0 6px 24px #0207104f}
+.charting .stackTitle{margin:0}
+.orbitHeading{font-size:12px;color:var(--dim)}
+.presets,.burnFooter{display:flex;gap:6px;margin:14px 0}
+.presets button,.burnFooter button{flex:1;padding:0 5px;border-color:var(--line);min-height:38px}
+.presets button[aria-pressed=true]{color:var(--mint);border-color:#91e4c5aa;background:#1a373b}
+.burnGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.burnGrid label{display:grid;gap:4px;font-size:13px;color:var(--dim);min-width:0}
+.burnGrid input{border-radius:6px;background:#152739;padding:7px 10px;border:1px solid var(--line);
+  width:100%;min-width:0;color:var(--body);font:16px var(--mono);min-height:39px}
+.orbitReadout{display:grid;grid-template-columns:1fr 1.2fr 1.2fr;row-gap:5px;margin:15px 0 11px;
+  border-block:1px solid var(--line);padding:12px 0;text-align:right;font-size:14px}
+.orbitReadout b{font:14px/1.5 var(--mono)}
+.orbitReadout :nth-child(3n+1){text-align:left;color:var(--dim)}
+.orbitReadout :nth-child(3n+2){color:#ffc080}
+.orbitReadout :nth-child(3n){color:#8ef0cf}
+.burnFuel{font:14px var(--mono);min-height:24px}
+#contents #planAdvice{font-size:13px;min-height:3em;margin:0}
+.burnFooter{margin:12px 0 0}
+.burnFooter button{min-height:44px}
+@media(max-height:650px),(max-width:720px){
+  dialog.charting{padding:8px 12px 12px;width: min(338px,56vw);inset:6px 7px 6px auto;max-height:calc(100dvh - 12px)}
+  .charting button{min-height:33px;font-size:13px}
+  .charting .stackTitle{margin:0}
+  .charting h2{font-size:17px}
+  .presets{margin:5px 0}
+  .burnGrid{gap:4px 10px}
+  .burnGrid input{padding:5px 8px;min-height:32px}
+  .burnGrid label{gap:1px;font-size:12px}
+  .orbitReadout{margin:7px 0;padding:6px 0;row-gap:2px;font-size:13px}
+  .orbitReadout b{font-size:12px}
+  .burnFuel{font-size:12px;min-height:18px}
+  #contents #planAdvice{font-size:12px}
+  .burnFooter{position:sticky;bottom:-12px;background:#0b1726;padding:7px 0;margin:0}
+}
+@media(max-width:580px) and (orientation:portrait),(max-width:485px){
+  dialog.charting{width:calc(100% - 12px);max-width:420px;inset:auto 6px 6px;margin:0 auto;
+    max-height:min(66dvh,489px);padding-bottom:max(12px,env(safe-area-inset-bottom))}
+}
+
+/* Keep the cost and both predicted apses visible over short viewports. */
+@media(max-width:580px) and (orientation:portrait){
+  dialog.charting{max-height:74dvh}
+  .orbitHeading{display:none}
+  .charting .stackTitle{margin-bottom:1px}
+  .burnGrid input{min-height:31px}
+  .orbitReadout{margin:5px 0;padding:4px 0}
+  .burnFooter{padding:5px 0}
+}
+@media(max-height:500px) and (orientation:landscape){
+  .orbitHeading{display:none}
+  dialog.charting{padding:3px 9px 7px}
+  .charting button{min-height:28px}
+  .charting .presets{margin:2px 0 5px}
+  .burnGrid{grid-template-columns:repeat(4,1fr);gap:5px}
+  .burnGrid input{padding:3px;font-size:13px;min-height:28px}
+  .burnGrid label{font-size:10px;white-space:nowrap}
+  .orbitReadout{margin:4px 0;padding:4px 0;row-gap:0;font-size:12px}
+  .orbitReadout b{line-height:1.35}
+  .burnFooter{padding:3px 0;bottom:-7px}
+  #contents #planAdvice{font-size:11px;line-height:1.32;min-height:2.65em}
+  #flight.chart #cameras{display:grid;grid-template-columns:1fr 1fr;bottom:89px}
+  #flight.chart #camera{grid-column:1/-1;width:100%}
+  #flight.chart #cameras button{font-size:11px;padding:0 7px}
+  #flight.chart #telemetry{display:none}
+  #flight.chart #orbitData{display:grid;grid-template-columns:1fr}
+}
+
+button{-webkit-tap-highlight-color:transparent}
+button:active:not(:disabled){filter:brightness(1.17)}
+@media(max-width:730px) and (min-height:501px){
+  #flight.chart #caption{left:12px;transform:none;bottom:188px;max-width:36%}
+}
+@media(max-height:500px) and (orientation:landscape){
+  #notice{top:5px;max-width:44%;padding:5px 8px;font-size:11px}
+}

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Change orbit](documentation/hangar.md#change-orbit) from the map. Adjust the timing, compare paths, watch a burn or interrupt it, and reopen the resulting flight. Added a two-burn objective.
+
 - The [custom flight core](research/workshop.md#finite-burns) can forecast, arm, execute and interrupt finite burns. It uses the player's remaining fuel and actual attitude.
 
 - [Web 33](documentation/web-33-hangar.md) brings the guided flight, latest orbital sunset and rocket workshop together in one local game. The offline test launches a custom vehicle before boarding the rehearsal.

@@ -2,7 +2,8 @@ import './workshop.css'
 import {options,problem} from '../platform'
 import {sound} from '../sound'
 import {openScene} from './scene'
-import {Simulator,type State,type Design} from './vehicle'
+import {orbitPanel} from './orbit-panel'
+import {Simulator,isBurning,canPlan,type State,type Design} from './vehicle'
 import {editor} from './editor'
 import {Archive,missions,guidance,objective,type Mission} from './programme'
 import {library,manual} from './library'
@@ -59,7 +60,14 @@ async function start(){
     frameAt=performance.now()
     dirty=true
   }
+  // Native dialog close events can arrive after the next key reopens it.
+  let pendingCleanup:(()=>void)|undefined
+  function cleanPanel(){
+    pendingCleanup?.()
+    pendingCleanup=undefined
+  }
   function open(title:string){
+    cleanPanel()
     if(photo)composeView(false)
     if(!panel.open)panel.showModal()
     text('panelTitle',title)
@@ -71,6 +79,8 @@ async function start(){
     if(run)save()
   }
   panel.onclose=()=>{
+    if(panel.open)return
+    cleanPanel()
     frameAt=performance.now()
     dirty=true
     if(playing)canvas.focus({preventScroll:true})
@@ -105,7 +115,7 @@ async function start(){
     bar.hidden=run.goal===3
     bar.value=run.winner?1:objective(s,run.ship,run.goal)
     text('advice',guidance(s,run.ship,run.goal))
-    text('angles',Math.round(s.pitch)+'° ↑  '+Math.round(s.heading)+'°')
+    text('angles',Math.round(s.pitch)+'° ↑  '+Math.round(s.yaw)%360+'°')
     text('assist',steer?'Guidance on':'Guidance off')
     pressed(button('assist'),steer)
     pressed(button('automatic'),auto)
@@ -113,21 +123,29 @@ async function start(){
     const solid=s.solids>0
     const stage=button('stage')
     const last=s.active===s.stages.length-1
-    stage.disabled=(solid?s.solidFuel>0:last)||s.phase!=='flying'
+    const burning=isBurning(s),plan=canPlan(s)
+    button('planOrbit').hidden=!plan
+    button('stopBurn').hidden=!burning
+    stage.hidden=burning||plan&&last
+    button('automatic').hidden=plan&&!last
+    for(const item of document.querySelectorAll<HTMLButtonElement>('#steering button,#automatic'))item.disabled=burning
+    input('throttle').disabled=burning
+    stage.disabled=burning||(solid?s.solidFuel>0:last)||s.phase!=='flying'
     stage.textContent=solid?(s.solidFuel>0?'Boosters '+Math.ceil(135*s.solidFuel/s.solidCapacity)+' s':'Drop boosters'):
       last?'Final stage':'Stage '+(s.active+2)+' ↗'
     const fuel=s.fuel[s.active]
     text('fuel','S'+(s.active+1)+' · '+(fuel/1000).toFixed(1)+' t'+(solid?'  + '+(s.solidFuel*s.solids/1000).toFixed(0)+' t':''))
-    text('percent',power+'%')
-    if(input('throttle').valueAsNumber!==power)input('throttle').value=String(power)
-    $('#angles').title='Pitch above horizon · commanded compass heading'
+    const percent=burning?Math.round(s.throttle*100):power
+    text('percent',percent+'%')
+    if(input('throttle').valueAsNumber!==percent)input('throttle').value=String(percent)
+    $('#angles').title='Actual pitch and heading. Target '+Math.round(s.target)+'° and '+Math.round(s.heading)%360+'°'
     $('#fuel').title='Liquid stage fuel plus total solid propellant'
     $('#percent').title='Requested liquid power. Delivered '+Math.round(s.throttle*100)+'% under guidance.'
   }
   function defaults(s:State){
     pitch=Math.round(s.target)
     heading=Math.round(s.heading)%360
-    power=s.lever
+    power=s.inserted?0:s.lever
     steer=s.assisted
     auto=s.automatic
     bank=s.bank
@@ -196,6 +214,7 @@ async function start(){
     helm()
   }
   function hold(key:string,on:boolean){
+    if(on&&isBurning(state))return
     if(on===held.has(key))return
     if(on)held.add(key)
     else held.delete(key)
@@ -224,7 +243,17 @@ async function start(){
     if(!won&&active.winner)tell('Mission complete · '+missions[active.goal].title)
     else if(previous.solids&&!state.solids)tell('Boosters separated')
     else if(previous.active!==state.active)tell('Stage '+(state.active+1)+' ignited')
-    if(state.inserted&&!previous.inserted){rate(1);tell('Orbit reached · Engines off. Press 4 for the map.')}
+    if(state.inserted&&!previous.inserted&&!isBurning(state)){
+      power=0
+      rate(1)
+      tell('Orbit reached · Press 4 for the map or P to plan a burn.')
+    }
+    if(isBurning(previous)&&!isBurning(state)){
+      rate(1)
+      defaults(state)
+      save()
+      tell((state.burn.status==='complete'?'Burn complete':'Burn stopped')+' · '+state.burn.delivered.toFixed(1)+' m/s')
+    }
     if(!auto&&(previous.solidFuel>0&&!state.solidFuel||previous.fuel[previous.active]>0&&!state.fuel[state.active]))rate(1)
     if(state.phase!=='flying'||state.active!==previous.active||performance.now()-lastSave>1500)save()
   }
@@ -254,6 +283,69 @@ async function start(){
   async function settle(){
     while(busy)await new Promise(resolve=>setTimeout(resolve,1))
   }
+  let forecast:State|undefined
+  async function planOrbit(){
+    if(!playing||photo||panel.open||!canPlan(state))return
+    cleanPanel()
+    const original=view.mode()
+    open('Change orbit')
+    await settle()
+    if(!panel.open||!run||!canPlan(state)){panel.close();return}
+    // Apply any pending helm edit before copying the flight for the map.
+    for(const line of commands.splice(0))await execute(line)
+    if(!canPlan(state)){panel.close();tell('Cut power to plan a burn.');return}
+    camera('map')
+    let committed=false
+    pendingCleanup=orbitPanel(sim,state,{
+      preview(value){
+        forecast=value
+        view.forecast(panel,value)
+        dirty=true
+      },
+      async commit(command,watch){
+        if(!forecast||!run||busy)throw Error('Wait for a forecast before flying.')
+        busy=true
+        button('closePanel').disabled=true
+        try{
+          await execute(command)
+          if(!isBurning(state))throw Error('The flight changed. Plan again.')
+          if(!watch)await execute('burn')
+          else if(forecast.burn.target-state.tick>1200){
+            const resume=forecast.burn.ignition-240
+            while(isBurning(state)&&state.tick<resume){
+              const previous=state.tick
+              await execute('step '+Math.min(24000,resume-state.tick))
+              if(state.tick===previous)throw Error('The coast could not continue.')
+            }
+          }
+          commands=[]
+          defaults(state)
+          committed=true
+          rate(1)
+          if(watch)camera(original==='map'?'chase':original)
+          pause(!watch)
+          residual=0
+          telemetry()
+          save()
+          cleanPanel()
+          panel.close()
+        }finally{busy=false;button('closePanel').disabled=false}
+      },
+      close(){
+        forecast=undefined
+        view.forecast()
+        if(!committed)camera(original)
+        dirty=true
+      }
+    })
+  }
+  button('planOrbit').onclick=()=>void planOrbit().catch(fail)
+  function stopBurn(){
+    if(!isBurning(state))return
+    commands.push('cancel')
+    rate(1)
+  }
+  button('stopBurn').onclick=stopBurn
   async function returnToShip(retry=false){
     if(!run)return
     await settle()
@@ -321,13 +413,19 @@ async function start(){
     open('My rockets')
     library(archive,shop.design(),d=>{panel.close();shop.load(d)},r=>void restore(r).catch(fail))
   }
-  panel.addEventListener('close',()=>{button('closePanel').hidden=false})
+  panel.addEventListener('close',()=>{if(!panel.open)button('closePanel').hidden=false})
   panel.oncancel=e=>{if(busy||playing&&state.phase!=='flying')e.preventDefault()}
   button('assist').onclick=changeAssist
   button('automatic').onclick=()=>{auto=!auto;helm()}
   button('pause').onclick=()=>pause(!paused)
   button('stage').onclick=()=>commands.push('stage')
-  input('throttle').oninput=()=>{power=input('throttle').valueAsNumber;helm()}
+  function changePower(value:number){
+    if(isBurning(state))return
+    if(state.inserted&&value>0){steer=false;pitch=Math.round(state.pitch);heading=Math.round(state.yaw)%360}
+    power=value
+    helm()
+  }
+  input('throttle').oninput=()=>changePower(input('throttle').valueAsNumber)
   select('rate').onchange=()=>rate(speed())
   select('camera').onchange=()=>camera(select('camera').value)
   function composeView(on:boolean){
@@ -375,11 +473,12 @@ async function start(){
       e.preventDefault();button('undo').click();return
     }
     if(e.metaKey||e.ctrlKey||e.altKey)return
+    if(panel.open&&panel.classList.contains('charting'))return
     if(e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement){
       if(k==='escape'&&photo){composeView(false);return}
       if(k==='escape'){canvas.focus();return}
       if(k==='enter'&&e.target===input('name')){e.target.blur();return}
-      if(e.target===input('name')||!['f2','f3','?',' '].includes(k))return
+      if(e.target===input('name')||!['f2','f3','?',' ','p','x'].includes(k))return
     }
     if(k==='?'){e.preventDefault();help();return}
     if(panel.open)return
@@ -398,18 +497,27 @@ async function start(){
     if(k==='f2'||photo&&k==='escape'){e.preventDefault();if(!e.repeat)composeView(!photo);return}
     if(photo)return
     if((k===' '||k==='enter')&&e.target instanceof HTMLButtonElement&&e.target.matches(':focus-visible'))return
+    if(isBurning(state)&&['w','a','s','d','q','e','[',']','enter','g'].includes(k)){
+      e.preventDefault()
+      if(!e.repeat)tell('Press X to stop this burn before taking control.')
+      return
+    }
     if(['w','a','s','d','q','e'].includes(k)){
       hold(k,true)
       e.preventDefault()
       return
     }
     if(k==='['||k===']'){
-      power=Math.max(0,Math.min(100,power+(k==='['?-5:5)))
-      helm()
+      changePower(Math.max(0,Math.min(100,power+(k==='['?-5:5))))
       return
     }
     if(e.repeat)return
     if(k===' ')pause(!paused)
+    else if(k==='p'){
+      if(canPlan(state))void planOrbit().catch(fail)
+      else tell('Coast in orbit above 100 km with fuel to change orbit.')
+    }
+    else if(k==='x')stopBurn()
     else if(k==='enter')commands.push('stage')
     else if(k==='g')changeAssist()
     else if(k==='4')camera(view.mode()==='map'?'chase':'map')
@@ -495,7 +603,7 @@ async function start(){
     frameAt=performance.now()
   }
   window.render_game_to_text=()=>JSON.stringify({mode:view.mode(),state,playing,paused,photo,recording:files.active(),
-    scene:view.stats(),design:shop.design(),goal:archive.data.goal,won:run?.winner,
+    scene:view.stats(),forecast,design:shop.design(),goal:archive.data.goal,won:run?.winner,
     report:panel.open?contents.textContent:undefined,sound:audio.report(),coordinates:'Inertial SI. Body +Z toward nose.'})
   $('#interface').hidden=false
   $('#loading').hidden=true

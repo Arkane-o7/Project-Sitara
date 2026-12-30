@@ -4,7 +4,10 @@ export type Stage={tank:number,engines:number,fill:number}
 export type Design={name:string,payload:number,boosters:number,stages:Stage[],start:number}
 export type Part={base:number,length:number,capacity:number,flow:number,dry:number,vacuum:number}
 export type Debris={part:number,mass:number,released:number,centre:number,r:V3,v:V3,q:Quat}
+export type Burn={status:'idle'|'turning'|'firing'|'complete'|'cancelled'|'stopped',
+  target:number,ignition:number,finish:number,delivered:number,request:V3}
 export type State={
+  burn:Burn,reserve:number
   phase:'ready'|'flying'|'impact'|'breakup'
   tick:number,time:number,mass:number,centre:number,length:number,base:number,startMass:number,payloadMass:number,
   twr:number,deltaV:number,active:number,solids:number,solidFuel:number,solidCapacity:number,fuel:number[],stages:Part[],
@@ -15,7 +18,10 @@ export type State={
   railYaw:number,site:Quat,sun:V3,origin:V3,cloudDeck:V3,cirrusDeck:V3,padWind:V3,debris:Debris[],
   wind:V3,windSetting:number,seed:number,soundPath:number[]
 }
-export type Reply={result:number,message:string,state:State}
+export type Reply={result:number,message:string,state:State,preview?:State}
+export const isBurning=(s:State)=>s.burn.status==='turning'||s.burn.status==='firing'
+export const canPlan=(s:State)=>s.phase==='flying'&&!s.solids&&s.periapsis>=100000&&s.period>0&&
+  s.reserve>=1&&(s.inserted||!s.lever)&&!isBurning(s)
 export const payloads=['Survey probe','Return capsule','Orbital vehicle','Science lab']
 export const tanks=['','L110 liquid','C32 cryogenic']
 export const stage=(tank:number,engines=tank===1?2:1,fill=100)=>({tank,engines,fill})

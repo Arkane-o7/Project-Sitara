@@ -54,6 +54,12 @@ export async function openScene(canvas:HTMLCanvasElement){
     lamp.shadow.camera.updateProjectionMatrix()
   }
   const chart=flightChart()
+  let preview:State|undefined
+  let sidebar:HTMLElement|undefined
+  function forecast(panel?:HTMLElement,s?:State){
+    sidebar=panel
+    preview=s
+  }
   atlas.flipY=false
   atlas.colorSpace=T.NoColorSpace
   const wake=boosterWake(atlas,low)
@@ -190,7 +196,29 @@ export async function openScene(canvas:HTMLCanvasElement){
       outer.near=.025
       outer.far=760
       outer.fov=42
-      chart.position(s,basis,outer,azimuth,elevation,Math.max(1.24,zoom*3.7/Math.min(aspect,1)))
+      let room=Math.min(width,height)
+      if(sidebar){
+        const rect=sidebar.getBoundingClientRect()
+        const below=rect.width>width*.64
+        const dx=below?0:width-rect.left,dy=below?height-rect.top:0
+        room=Math.min(width-dx,height-dy)
+        outer.setViewOffset(width,height,dx*.5,dy*.5,width,height)
+      }
+      if(!sidebar){
+        if(narrow){
+          const top=Math.min(height*.31,170)+44,bottom=height-190
+          room=Math.min(width,Math.max(140,bottom-top))
+          outer.setViewOffset(width,height,0,(height-top-bottom)*.5,width,height)
+        }else if(height<=500){
+          room=height*.55
+          outer.setViewOffset(width,height,0,height*.126,width,height)
+        }else if(width<=1050){
+          room=Math.min(height*.78,width-300)
+          outer.setViewOffset(width,height,-Math.min(94,width*.10),height*.067,width,height)
+        }
+      }
+      const span=preview?.period?Math.min(105,Math.max(1,(1+preview.apoapsis/s.radius)/1.13)):1
+      chart.position(s,basis,outer,azimuth,elevation,Math.max(1.24,zoom*3.7*height*span/Math.max(60,room)),preview)
     }else{
       outer.position.copy(vector(s.r)).add(camera.position).divideScalar(s.radius)
       outer.near=.00000035
@@ -269,7 +297,7 @@ export async function openScene(canvas:HTMLCanvasElement){
     if(mode==='mounted')fov=T.MathUtils.clamp(fov*Math.exp(delta),22,100)
     else zoom=T.MathUtils.clamp(zoom*Math.exp(delta),mode==='map'?.35:.14,mode==='map'?60:4)
   }
-  return {draw,rebuild,pick,switchTo,turn,dolly,backend,mode:()=>mode,reset:()=>switchTo(mode),
+  return {draw,forecast,rebuild,pick,switchTo,turn,dolly,backend,mode:()=>mode,reset:()=>switchTo(mode),
     mix:(s:State,rate:number)=>mode==='map'||mode==='design'?undefined:listen(s,camera,ground,rate),
     optics:()=>fov,setLens:(degrees:number)=>{fov=degrees},
     stats:()=>({backend,mode,low,calls:renderer.info.render.drawCalls,azimuth,elevation,zoom,fov,

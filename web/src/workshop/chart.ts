@@ -10,6 +10,12 @@ export function flightChart(){
   curve.setAttribute('position',buf)
   const arc=new T.Line(curve,new T.LineBasicMaterial({color:0xffc382,transparent:true,opacity:.92}))
   arc.frustumCulled=false
+  const path=new T.BufferGeometry()
+  const next=new T.BufferAttribute(new Float32Array(3*361),3)
+  path.setAttribute('position',next)
+  const forecast=new T.LineSegments(path,new T.LineBasicMaterial({color:0x79f9db}))
+  forecast.frustumCulled=false
+  group.add(forecast)
   const mask=new T.Mesh(new T.SphereGeometry(.9996,144,90),new T.MeshBasicMaterial({colorWrite:false}))
   mask.renderOrder=-2
   group.add(arc,mask)
@@ -19,7 +25,8 @@ export function flightChart(){
     return m
   }
   const current=marker(0xffffff),apo=marker(0x95dfff),peri=marker(0x91ebc0)
-  function position(s:State,local:T.Quaternion,camera:T.PerspectiveCamera,azimuth:number,elevation:number,dolly:number){
+  const cutoff=marker(0x79f9db)
+  function position(s:State,local:T.Quaternion,camera:T.PerspectiveCamera,azimuth:number,elevation:number,dolly:number,future?:State){
     const orbit=conic(s)
     const project=(v:V3)=>new T.Vector3(...v).multiplyScalar(1/s.radius).applyQuaternion(local)
     const radial=project(s.r).normalize(),normal=project(orbit.normal).normalize()
@@ -45,6 +52,18 @@ export function flightChart(){
     }
     curve.setDrawRange(0,k)
     buf.needsUpdate=true
+    forecast.visible=cutoff.visible=!!future
+    if(future){
+      let count=0
+      for(const point of conic(future).points){
+        const p=project(point)
+        next.setXYZ(count++,p.x,p.y,p.z)
+      }
+      path.setDrawRange(0,count-count%2)
+      next.needsUpdate=true
+      cutoff.position.copy(project(future.r))
+      cutoff.scale.setScalar(.015*dolly/4)
+    }
   }
   return {group,position}
 }

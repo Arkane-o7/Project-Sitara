@@ -26,7 +26,7 @@
           <label for="goal" class="eyebrow">Mission</label>
           <select id="goal">
             <option value="0">Reach space</option><option value="1">Make orbit</option>
-            <option value="2">Deliver a lab</option><option value="3">Free flight</option>
+            <option value="2">Deliver a lab</option><option value="4">Raise the orbit</option><option value="3">Free flight</option>
           </select>
           <p id="brief"></p>
         </div>
@@ -100,6 +100,8 @@
         </div>
         <div id="release">
           <button id="automatic" aria-pressed="true">Auto stage</button>
+          <button id="planOrbit" class="bright" aria-keyshortcuts="P" hidden>Change orbit</button>
+          <button id="stopBurn" class="bright" aria-keyshortcuts="X" hidden>Stop burn</button>
           <button id="stage" class="bright" aria-keyshortcuts="Enter">Stage</button>
         </div>
       </section>

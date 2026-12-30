@@ -8,7 +8,7 @@
 
 [Fly reentry from your seat](http://127.0.0.1:4185/flight.html?practice=entry) · [Low graphics](http://127.0.0.1:4185/flight.html?practice=entry&backend=gl&quality=low) · [Flight guide](documentation/entry-piloting.md#from-the-cockpit). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter → X**. Tap **LEFT** three times. Choose **2** for 10×. At blackout compare the two estimated misses and choose **LEVEL**. **8** changes instruments. Use **F2** for a photo, **F3** to record and **F5** to save. Web-32 predates this display.
 
-Next on feature/flight-controls, connect the tested shop preview, plan, burn and cancel commands to the orbit map and saved flight journal on 4185. Test a live cutoff, reload and a matching forecast on both renderers. Then implement the shared programme, multiple craft and rendezvous. Keep the Web 33 server on 4373 intact.
+Next on feature/flight-controls, give multiple player launches one programme clock. Advance the other vehicles in the shared core, validate replay and switch between live craft before working on proximity and docking. Keep solo journals, 4373 and the rehearsal independent. Test on 4185 with both renderers and the small viewport. Check the two quiet files and forecast from main including Movies.
 
 **Mission lighting.** In .local/mission-light, check both quiet files and forecast including main, Unreal and Movies. UE crew playback, the window regression, launch and survey passed on High and Low. Refresh the standalone planet material after rebuilding. Continue with live visor reflections, ground steam and comparisons against artifacts/light/base-flight-motion. Preserve the parallel crew checkout.
 

@@ -48,6 +48,7 @@ export function manual(flying:boolean){
     ['Steer your rocket','W lowers the nose and S raises it. A and D turn. Hold Q or E to roll. Steering takes over from guidance. Select Guidance to hand control back.'],
     ['Change power','Use the liquid throttle or [ and ]. Solid boosters burn until empty. Enter releases a stage. A discarded tank takes its remaining fuel with it.'],
     ['Read the orbit','4 opens the map. White is your craft, blue marks the high point and green the low point. The line assumes no more thrust and ends at Earth. A negative low point means the path goes inside Earth.'],
+    ['Change orbit','Coast above 100 km. P forecasts a burn in the current stage. Raise lifts the far side, Round lifts the low point, and Lower can put you back into the atmosphere. Fly now advances the simulation to cutoff. Watch skips waits over a minute until 12 seconds before ignition. X stops the manoeuvre.'],
     ['Change time','Space pauses. 1, 2 and 3 select 1×, 5× and 20×. Choose 100× in the time menu. Accelerated time suspends sound.'],
     ['Film a flight','V changes camera. Drag to reframe and scroll to zoom. F2 freezes a photo and F3 records the view at live speed. M mutes the game.'],
     ['Try again','Open Flight log to review or change your design. The workshop keeps the command record of each launch.']

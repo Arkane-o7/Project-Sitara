@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M2, M5 · Change orbit in the game
+
+[Fly on 4185](http://127.0.0.1:4185/hangar.html) using the [two-burn guide](documentation/hangar.md#change-orbit). The initial browser check on 6d3d580 found no Change orbit button. In yard20 a delayed dialog close event cleared a newly reopened forecast. Tied cleanup to the current panel and added a rapid Escape and P test. In yard21 the sticky actions covered advice at 568 × 320. Compressed the fields, made space above the panel on phones and recomposed the map. Reviewed the eight sizes in yard22. Native and worker checks are in yard18.
+
+With the development server, `node --experimental-strip-types test/workshop-orbit.mjs` in web checked the current and predicted curves, edit, fuel refusal, arm, fly, cancel, saved commands, reload and a 400 km low-point goal. At 40 s and 85 m/s the first preview and actual state matched, then Round brought the craft to 479.776 × 514.966 km. In artifacts/verify/yard23-workshop-orbit, Watch burn ran to 12 s before ignition and resumed at 1×. Checked the complete state against the forecast on WebGL Low at 320 × 568, 568 × 320 and desktop plus WebGPU High desktop. TypeScript, workshop-control on both renderers and workshop on both plus 320 × 568 passed. Emulated sizes on this Mac. Web 33 on 4373 stays unchanged.
+
 ## 2026-12-30 UTC · M2, M5 · Fuel-limited manoeuvres
 
 The remote main tip 82f6128 now contains the hangar, first flight and recovery changes. On that source the new test rejected the first valid preview. After the [finite burn work](research/workshop.md#finite-burns), native and WASM agree on the 48 burn commands and the 65 previous launch commands. The 85 m/s preview, one-shot execution and individual steps produced identical final states. CTest workshop, workshop_burn and mechanics passed. Rebuilt both pilot targets, copied the WASM pair to build/web-data and checked 46 inputs. See artifacts/verify/yard18-* in the crew checkout. Controls and map preview still need browser integration.

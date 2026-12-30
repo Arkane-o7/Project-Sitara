@@ -13,21 +13,32 @@ From the project root run `npm --prefix .local/crew-loop/web run dev -- --port 4
 5. **Space** pauses. **F2** freezes your view and opens the lens. Drag, zoom and save a PNG. **F2** returns to flight. **F3** starts or stops an in-flight video with the stereo mix when available. Captions and buttons stay out of the files. Recording ends at 128 MB, on leaving the page or at loss of the vehicle. Finish a recording before leaving the page.
 6. Open **Flight log**. Retry starts a new record. Back to hangar keeps the previous one. Open **My rockets** to resume a flight, load a saved design or start from a different example. A restored flight is paused. Use the same browser, profile and port.
 
+## Change orbit
+
+In the 4185 build choose **Raise the orbit** and launch Aaroh 01. Select 100× and leave guidance and automatic staging on. Guidance cuts power and returns to 1× at insertion. Press **P** or choose **Change orbit**.
+
+1. **Raise** aims for a forward burn near the low point. Read the current orange line and the dashed green forecast. White marks your position and mint marks the predicted cutoff. **Fly now** runs every step to cutoff and pauses. Close the panel instead to discard the forecast.
+2. Press **P** again. **Round** estimates how much speed to add near the new high point. Compare both apses. **Watch burn** returns to flight at 1×. For a wait longer than one minute, the simulator runs ahead to 12 seconds before ignition. Use **X** to stop early. Once the low point clears 400 km, you have met this mission's goal.
+3. **Lower** slows you down. If the path enters the atmosphere you may lose the vehicle. Use the four fields to set the earliest firing time and signed changes along the horizontal direction of travel, away from Earth or perpendicular to the orbit. You can also use manual steering and throttle after cutoff.
+
+Presets use a two-body estimate. For long transfers beyond the two-hour input limit the suggested delay is zero. Check the actual [finite-burn preview](../research/workshop.md#finite-burns) before committing. The map draws the osculating conic at cutoff. The active stage supplies all thrust and fuel. Earlier trial designs and the rehearsal remain separate.
+
 ## Change the design
 
 Select a part directly on the rocket or from the stage list. Drag to reorder stages or use the arrows. The list follows the rocket from top to bottom, with stage 1 firing first. Add an upper stage, change the tank and engine family, choose one to four engines and vary the fuel load. Try removing both boosters and using just one engine on the bottom stage. The launch interlock will explain what to fix. Undo restores the previous design. **My rockets** stores named designs. Reusing a name updates that slot.
 
-Choose one of four goals, four payloads, zero to two symmetric pairs of solid boosters and up to six axial stages. The declared launch time changes the physical site position, light, cloud motion and wind. The simulation, estimates and exclusions are detailed in [Workshop dynamics](../research/workshop.md). Custom stacks use original launch hardware, with new interstages and payload envelopes. Multiple-engine installations, fairings and the design table are fictional. The model lacks full mating and collision checks.
+Choose one of five goals, four payloads, zero to two symmetric pairs of solid boosters and up to six axial stages. The declared launch time changes the physical site position, light, cloud motion and wind. The simulation, estimates and exclusions are detailed in [Workshop dynamics](../research/workshop.md). Custom stacks use original launch hardware, with new interstages and payload envelopes. Multiple-engine installations, fairings and the design table are fictional. The model lacks full mating and collision checks.
 
 ## What was tested
 
 Run `python3 tests/workshop.py --wasm build/wasm/pilot.mjs` with both pilot targets built. After preparing the web inputs, run the browser checks from web using Node 22 and the server on port 4185. Set ART to a fresh evidence directory on each run.
 
 - `node --experimental-strip-types test/workshop.mjs` flies the stack, checks launch refusal, picks the actual fairing in 3D, saves a clean PNG, opens the map and checks full state equality after reloading and replaying the command journal. Use `ONLY=small,phone,wide,tablet,gl,gpu` for all six checked sizes.
+- `node --experimental-strip-types test/workshop-orbit.mjs` covers the forecast, cost refusal, rapid reopening, round orbit, a watched turn, interruption and complete state recovery. Set `ONLY=small,short,phone,gl,gpu,mid,tablet,wide` to check layout.
 - `node --experimental-strip-types test/workshop-control.mjs` tests a 100 km objective followed by a breakup, retry, a changed stage order, manual release and engine cut-off and restart.
 - `node --experimental-strip-types test/workshop-live.mjs` runs a live take with input, camera changes and the atmosphere microphone. Decode both files using `python3 tests/workshop_movie.py PATH/gl-flight.webm PATH/gpu-flight.webm` from the project root.
 
-The local evidence lives in artifacts/verify/yard10-workshop-live, yard11-workshop and yard12-workshop-control. Before the portrait fix in yard09-workshop, the panel obscured the rocket. The repeated runs also validate a direct tap on the exposed nose. Two live 1280 × 720 WebM recordings had nonzero sound and moving frames. FFmpeg independently measured last packet timestamp differences of 8 ms and 29 ms. This checks a short live recording, without certifying frame-locked export. The earlier offline packages predate this workshop.
+The local evidence lives in artifacts/verify/yard10-workshop-live, yard11-workshop and yard12-workshop-control. Before the portrait fix in yard09-workshop, the panel obscured the rocket. The repeated runs also validate a direct tap on the exposed nose. Two live 1280 × 720 WebM recordings had nonzero sound and moving frames. FFmpeg independently measured last packet timestamp differences of 8 ms and 29 ms. This checks a short live recording, without certifying frame-locked export. Web 33 contains construction and launch. Orbital controls require the newer build.
 
 ## Current limits
 
