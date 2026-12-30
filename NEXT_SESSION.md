@@ -1,5 +1,7 @@
 # Handoff · Web 38 Escape, Vihari, Chandra, Saathi and Daybreak
 
+**Active work.** After checking quiet hours, continue [Lohit 01](research/mars-flight.md) in .local/crew-loop. Use the tested 66,000 s launch and 268 d, 400 km pass. Connect the solo Hangar mission, terrain and release hardware. Test both renderers, replay, altered fuel, loss and extraction. Web 38 remains the latest playable archive.
+
 [Play Web 38](http://127.0.0.1:4388/flight.html) · [Escape tests](http://127.0.0.1:4388/history.html) · [Low graphics](http://127.0.0.1:4388/history.html?backend=gl&quality=low) · [Offline checks](documentation/history.md#web-38). From main run `python3 .local/crew-loop/artifacts/package/Sitara-Web-38-Escape/serve_web.py --port 4388`. Choose **History → 2018 → Launch**. **N** advances to a cue. **Enter** acts. In TV-D1 use **W/S** to trim pitch. Press **V** twice to watch the pad fall away. **F2** opens photo mode and **F3** records.
 
 [Play Web 37](http://127.0.0.1:4387/flight.html) · [Take a spacewalk](http://127.0.0.1:4387/hangar.html) · [Low graphics](http://127.0.0.1:4387/hangar.html?backend=gl&quality=low) · [Offline checks](documentation/spacewalk.md#web-37). From main run `python3 .local/crew-loop/artifacts/package/Sitara-Web-37-Vihari/serve_web.py --port 4387`. Choose **First flight** for a lesson or **Build rocket → My rockets → Vihari 01 → Launch → 100× → Spacewalk**. Tap **W** to move, **H** to brake and **Enter** to guide, connect, return and board. Press **V** twice near the lever to see your gloves.

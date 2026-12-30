@@ -3,6 +3,7 @@
 #include "twins.hpp"
 #include "spacewalk.hpp"
 #include "voyage.hpp"
+#include "planet.hpp"
 #include <deque>
 #include <iosfwd>
 #include <string>
@@ -35,7 +36,7 @@ struct Burn {
     Vec3 request{};
     int target{}, ignition{-1}, finish{-1};
     double delivered{};
-    bool injection{},braking{};
+    bool injection{},braking{},planetary{};
     bool running() const {return mode==turning || mode==firing;}
     const char* status() const {
         constexpr const char* names[]={"idle","turning","firing","complete","cancelled","stopped"};
@@ -49,6 +50,7 @@ struct Workshop {
     Twins twins{};
     Spacewalk lab{};
     Voyage voyage{};
+    Expedition expedition{};
     Rigid body{};
     std::vector<double> fuel;
     std::vector<Loose> debris;
@@ -59,7 +61,7 @@ struct Workshop {
     double pitch{90}, heading{90}, solidFuel{}, peak{}, peakQ{}, load{}, peakLoad{};
     double thrust{}, boosterThrust{}, pressure{}, startMass{}, estimate{}, lift{}, throttle{};
     bool launched{}, assisted{true}, automatic{true}, inserted{}, impact{}, torn{};
-    double payload() const {return twins.flying()?360.:lab.load(design.payloadMass());}
+    double payload() const {return expedition.active?probeDry+expedition.propellant:twins.flying()?360.:lab.load(design.payloadMass());}
     Mass mass() const;
     bool done() const { return impact || torn; }
     double time() const { return tick*.05; }

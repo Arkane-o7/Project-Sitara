@@ -51,6 +51,7 @@ double Design::base(unsigned index) const {
 double Design::height() const {return base(stages.size())+payloadLength();}
 
 Mass Workshop::mass() const {
+    if(expedition.active)return {probeDry+expedition.propellant,Z*1.55,{1230.,1140.,940.}};
     // Axially stacked cylinders and mirrored solids around the wet centre.
     Mass m{};
     auto add=[&](double kg,Vec3 p,double radius,double length) {
@@ -178,6 +179,7 @@ void Workshop::deploy() {
 // A plan is a closed-loop flight command, never a velocity edit. Forecast
 // and execution both use advance(), including torque, gravity and depletion.
 double Workshop::reserve() const {
+    if(expedition.active)return expedition.reserve();
     if(fuel.empty())return 0;
     const auto kg=mass().kg;
     return design.stages[active].exhaust(0)*scalar::log(kg/(kg-fuel[active]));
@@ -186,7 +188,13 @@ double Workshop::reserve() const {
 void Workshop::finishBurn(Burn::Mode mode) {
     burn.mode=mode;
     burn.finish=tick;
-    if((mode==Burn::complete&&burn.injection)||burn.braking)voyage.begin(*this);
+    if(burn.planetary){
+        if(mode==Burn::complete&&burn.injection)expedition.separate(*this);
+        else if(expedition.active){
+            expedition.initial=body.att.q;
+            load=0;
+        }
+    }else if((mode==Burn::complete&&burn.injection)||burn.braking)voyage.begin(*this);
     lever=0;
     throttle=0;
     thrust=0;
@@ -198,6 +206,7 @@ void Workshop::throughBurn() {
 
 void Workshop::pass(int n){
     while(n>0&&!done()){
+        if(expedition.active){expedition.advance(*this,n);return;}
         if(voyage.active&&!burn.running()){
             voyage.advance(*this,n);
             return;
@@ -208,6 +217,7 @@ void Workshop::pass(int n){
 }
 
 void Workshop::advance() {
+    if(expedition.active){expedition.advance(*this,1);return;}
     const auto m=mass();
     const auto previous=body;
     const auto& stage=design.stages[active];
@@ -385,7 +395,8 @@ void Workshop::snapshot(std::ostream& out) const {
     xyz(out,body.s.r);out<<",\"v\":";xyz(out,body.s.v);out<<",\"q\":";quat(out,body.att.q);
     out<<",\"roll\":"<<body.att.rate.z/rad<<",\"bank\":"<<bank<<",\"start\":"<<(departure<0?start:departure*.05)
        <<",\"world\":"<<world()<<",\"rotation\":"<<world()*spin.z<<",\"railYaw\":"<<data::rail_yaw;
-    out<<",\"site\":";quat(out,site.rotation());out<<",\"sun\":";xyz(out,solar(world()).direction);
+    out<<",\"site\":";quat(out,site.rotation());out<<",\"sun\":";
+    xyz(out,expedition.active?(-(planetEarth(world()).r+body.s.r)).unit():solar(world()).direction);
     out<<",\"origin\":";xyz(out,site.up*(data::radius+data::deck));
     out<<",\"reserve\":"<<reserve()<<",\"burn\":{\"status\":\""<<burn.status()
        <<"\",\"target\":"<<burn.target<<",\"ignition\":"<<burn.ignition
@@ -394,6 +405,7 @@ void Workshop::snapshot(std::ostream& out) const {
     out<<",\"twins\":";twins.snapshot(out);
     out<<",\"lab\":";lab.snapshot(*this,out);
     out<<",\"journey\":";voyage.snapshot(*this,out);
+    if(expedition.active){out<<",\"planet\":";expedition.snapshot(*this,out);}
     out<<",\"cloudDeck\":";xyz(out,cloudDeck(world(),data::wind));
     out<<",\"cirrusDeck\":";xyz(out,cloudDeck(world(),data::wind,cirrusHeight));
     out<<",\"padWind\":";xyz(out,site.local(windAt(site.up*data::radius,world(),data::wind)));
@@ -420,6 +432,7 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
     auto end=[&](){return in && in.peek()==std::char_traits<char>::eof();};
     std::optional<Workshop> future;
     std::optional<Route> course;
+    std::optional<PlanetRoute> red;
     auto apply=[&]() -> const char* {
         if(line.size()>512)return "Command too long";
         if(command=="build") {
@@ -453,6 +466,38 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
             return nullptr;
         }
         if(!launched)return "Launch first";
+        if(command=="red"){
+            int days{},altitude{},along{},up{};
+            if(!(in>>days>>altitude>>along>>up)||!end())return "Check the Mars encounter";
+            const auto why=plotMars(*this,days,altitude,along,up,red.emplace(),future.emplace());
+            if(why){red.reset();future.reset();}
+            return why;
+        }
+        if(command=="outbound"){
+            int delay{};
+            long long a{},b{},c{};
+            if(!(in>>delay>>a>>b>>c)||!end())return "Check the departure vector";
+            return leaveEarth(*this,delay,a,b,c);
+        }
+        if(command=="cruise"){
+            int n{};
+            if(!(in>>n)||!end()||n<1||!expedition.active||burn.running()||
+                n>calendarEnd-tick-start*20)return "Choose a coast within the planetary tables";
+            pass(n);
+            return nullptr;
+        }
+        if(command=="capture"||command=="trycapture"){
+            int speed{};
+            if(!(in>>speed)||!end())return "Choose a probe braking speed";
+            if(command=="capture")return capture(*this,speed);
+            auto test=*this;
+            if(auto error=capture(test,speed))return error;
+            test.throughBurn();
+            future=std::move(test);
+            return nullptr;
+        }
+        if(expedition.active&&command!="step"&&command!="cancel"&&command!="burn")
+            return "Fly the released probe using the Mars controls";
         if(command=="walk"&&end())return lab.start(*this);
         if(lab.occupied()&&command!="step")return lab.command(*this,line);
         if(command=="course"||command=="inject"){
@@ -591,6 +636,7 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
             int n=0;
             if(!(in>>n)||!end()||n<1||n>24000)return "Invalid flight duration";
             if(tick>2000000000-n)return "Flight limit";
+            if(expedition.active&&n>calendarEnd-tick-start*20)return "End of the planetary tables";
             pass(n);
             return nullptr;
         }
@@ -606,6 +652,7 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
     snapshot(out);
     if(future){out<<",\"preview\":";future->snapshot(out);}
     if(course){out<<",\"course\":";course->snapshot(out);}
+    if(red){out<<",\"planetRoute\":";red->snapshot(out);}
     out<<'}';
     return out.str();
 }

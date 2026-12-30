@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · [Lohit transfer physics](research/mars-flight.md)
+
+- mars03 reproduced the missing Mars command. Added seven dated Horizons tables, finite departure, fairing release, adaptive heliocentric flight, Mars spin, atmosphere loss and guided or custom capture. Crew mars08 caught retained acceleration on cancellation. Fixed in mars09.
+- Built pilot with CMake in build/native and build/wasm. `python3 tests/planet.py --wasm build/wasm/pilot.mjs` matched 110 replies. Thirteen related CTests passed. `python3 tests/planet_benchmark.py artifacts/verify/mars01-refs` differed by 20.088 m after 268 days with the same forces. The regeneration check, kit and 52 prepared input checks passed. See crew artifacts/verify/mars09-*.log. Forecast 114.954 GB including Unreal and movies, 58.43 GB free after writes.
+- The new commands are in the shared pilot. Browser controls, terrain, model and restored journeys are next. Continue using Web 38 for play.
+
 ## 2026-12-30 UTC · M5 · [Web 38 Escape](documentation/history.md#web-38)
 
 - Crew hist35 built the local ZIP with `python3 tools/package_web.py Sitara-Web-38-Escape --zip-only --include ../.. --include ~/Movies/Sitara`. Extraction, comparison and launcher verification passed. hist36 rebuilt main and matched 36 programme and 121 history commands. Both remote branches and the peeled playable-m5-web-38-escape tag matched 2e9f547.

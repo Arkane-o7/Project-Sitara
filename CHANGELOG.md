@@ -1,6 +1,8 @@
 # Sitara changelog
 
 ## Unreleased
+- The shared pilot now solves and flies a [fictional interplanetary probe mission](research/mars-flight.md). Launch plane, fuel, departure trims and braking commands determine the Mars encounter.
+
 - [Web 38 Escape](documentation/history.md#web-38) is a local playable checkpoint with verified extraction, two guided historical recoveries and a free practice route.
 
 - [Historical flights](documentation/history.md) adds two playable escape tests, pitch trim, wind choices, opening loads, individual saved attempts and earned flight notes. The test variants have their own hardware, canopies and viewpoints.

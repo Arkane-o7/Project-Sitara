@@ -4183,5 +4183,68 @@
     "supports": "Side panel segmentation, colour, fasteners, exposed flange, dark base and lack of windows on the visible side.",
     "limit": "Postflight exhibit. The flight finish may differ. Comparison only, no image data in the mesh.",
     "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X30",
+    "publisher": "NASA JPL Solar System Dynamics",
+    "title": "Horizons API and geometric vector ephemerides",
+    "url": "https://ssd-api.jpl.nasa.gov/doc/horizons.html",
+    "supports": "ICRF Earth, Moon, Mars, Mercury, Venus and two giant-planet system barycentres. See tools/planet_vectors.py for dates and reproducible query parameters.",
+    "limit": "Dated model samples. Separate observer and vector checks at one Mars encounter, no spacecraft tracking.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X31",
+    "publisher": "NASA JPL Solar System Dynamics",
+    "title": "Astrodynamic parameters",
+    "url": "https://ssd.jpl.nasa.gov/astro_par.html",
+    "supports": "Solar and planetary gravitational parameters for cruise and insertion.",
+    "limit": "Planet systems have a common attraction centre. Workshop Earth uses the shared rehearsal constants.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X32",
+    "publisher": "NASA JPL Solar System Dynamics",
+    "title": "Planetary physical parameters",
+    "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+    "supports": "Mars mean and equatorial radii for orbit and surface registration.",
+    "limit": "Mean sphere for flight. Relief is visual.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X33",
+    "publisher": "NASA NAIF",
+    "title": "Planetary constants kernel 00011",
+    "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc",
+    "supports": "Mars pole direction, spin, periodic terms and reference radii.",
+    "limit": "Analytic orientation with an approximate time conversion. No high-precision Earth orientation.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X34",
+    "publisher": "ISRO",
+    "title": "Mars Orbiter Mission brochure",
+    "url": "https://www.isro.gov.in/media_isro/pdf/Publications/Brochures/publication%2810%29.pdf#page=7",
+    "supports": "MOM bus, antenna, solar wing and propulsion references for the fictional probe.",
+    "limit": "Different engine count, mass breakdown, launch vehicle, trajectory and mission. No image reuse.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X35",
+    "publisher": "ISRO",
+    "title": "Mars Orbiter Mission profile",
+    "url": "https://www.isro.gov.in/mission_mars_orbiter_mission_profile.html",
+    "supports": "The actual mission used a succession of burns to leave Earth orbit.",
+    "limit": "Historical context only. Lohit leaves with its upper stage in a single burn.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X36",
+    "publisher": "ISRO",
+    "title": "Mars Colour Camera atlas",
+    "url": "https://www.isro.gov.in/media_isro/pdf/Missions/PSLVC25/Mars-atlas-MOM.pdf#page=20",
+    "supports": "Clean room photograph, deployed form, solar and instrument placement and Mars views.",
+    "limit": "Comparison only. The flight design and surfaces are original or separately credited.",
+    "reviewed": "2026-12-30"
   }
 ]
