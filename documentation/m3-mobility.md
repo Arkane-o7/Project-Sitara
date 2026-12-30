@@ -1,0 +1,40 @@
+# Moving in orbit
+
+[Move in First orbit](http://127.0.0.1:4185/flight.html?practice=orbit). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter**, then **B** to unbuckle. **W** pushes off. At the rail, **A** sends you across to 03. Try **F** to catch, then **H** for assistance. **X** changes the view, **Z** looks out above the seats and **B** brings you back. When secured, use **R** to steer the module. **F2** takes you to photo mode and **F3** starts or stops recording.
+
+## A manual crossing
+
+1. On the title screen press **P** and start **First orbit**. The crew can release a restraint in a quiet drift. Let the spacecraft settle and clear warnings and any pending burn or coast. **B** releases your seat and returns the clock to real time. Only one person moves at once.
+2. Press **W** once. Watch the relative speed grow, stay steady as you drift, then fall as you arrive. **F** catches early. Allow room to stop. A second push gets you to the overhead rail.
+3. **A** pushes toward 03 and **D** toward 01, left and right as you face the panel. The numbers stay the same in the wide view. **X** switches between the helmet and the crew. Try **Z** near an end to look across the rim of the side window. **Z** again looks back.
+4. **W** lines you up with your own seat. **S** takes you down and **B** fastens the restraint. The **Return** command also works from a partial crossing. **Q** waits for you to be secure before you take over another seat. Pilot commands are available again once everyone is strapped in.
+
+Touch controls follow the available actions. With reduced motion the view starts at a fixed mount. A narrow screen uses the mount nearest the moving occupant. **H** assists a crossing. **F** interrupts assistance unless a seat change is pending. **Space** pauses, **F5** saves and **F8** opens the flight review. With a standard gamepad, first centre and press then release a button to claim the device. The bottom face button can release the restraint, push off, assist overhead or catch in motion. Top assists, left looks out and right returns.
+
+## What moves
+
+The same C++ pilot handles push-off, free drift, braking and return. The relative speed in cm/s comes from the suited occupant's velocity in the capsule. A push redistributes mass inside the spacecraft. See [sources and limits](../research/cabin.md#moving-between-the-couches-in-orbit) for the assumed forces and section through the cabin. Clearances constrain movement to a route from each seat and a path along the bank. There is no unrestricted six-axis body control. The rehearsal layout and grips are reconstructions.
+
+The Web-29 download predates this feature. The native controls, physical controller and low-end hardware checks remain open.
+
+## Browser checks on 30 December
+
+Use a quiet-hours check in both checkouts, then forecast storage in main with the path and budget from [storage](../STORAGE.md). With the current assets and development server, run the following from the crew checkout. Choose a new RUN each time. Audio is muted at the isolated browser. The recording still uses the in-game sound graph.
+
+```sh
+cd web
+export BASE=http://127.0.0.1:4185
+RUN="../artifacts/verify/mobility-$(date +%s)"
+for TEST in mobility mobility-photo mobility-live orbit-stick boarding-path
+do
+  ART="$RUN-$TEST" node --experimental-strip-types "test/$TEST.mjs" || exit 1
+done
+cd ..
+python3 tests/boarding_path.py build/native/pilot build/assets "web/$RUN-boarding-path"
+```
+
+- Drift14 on the earlier build failed at release. Through drift29 the new tests exposed a blocked radio control, clipped captions at phone sizes and a wide camera too near the headlining. Drift19 checked the bore and surrounding lining with rays in the two exported tiers. Drift36 records the manual push, early catch and assisted return in six layouts. The actual pilot regained attitude hold on every one. The entry screen uses a real-time flag from the pilot. Fast time falls to 1× at release.
+- Drift32 records a virtual controller, a daylight crossing, save and restore mid-flight, two clean stills with different cameras, seat-change recall and rewind. The exact crew poses, eye and mission state matched across load. Allow the clock to run about 55 simulated minutes beyond First orbit before release to try the day view from 03. At the start the ground is dark.
+- Drift33 recorded the assisted crossing live in the wide view on WebGL 2 Low and WebGPU High. Each WebM had 489 video packets. Maximum adjacent video intervals measured 37 and 52 ms respectively. Last audio and video timestamps differed by 39 and 36 ms. These checks compare container timestamps and view poses. They do not measure acoustic latency or establish a hardware baseline.
+- Drift34 found an overlap with a solar wing at 320 × 568. Drift36 moved the lower actions onto one row and passed the adjacent steering checks including 568 × 320. Drift35 sampled 43 boarding poses per motion setting and backend. The lens stayed at least 104 mm from the lining or controls and 223 mm from the suits. The first WebGPU walk took 15.45 seconds to open.
+- The earlier wide frames in `artifacts/verify/drift33-mobility-live` show the gloves together at the lap. Initial tests cover body position and clearance. Visible hand contact remains open.

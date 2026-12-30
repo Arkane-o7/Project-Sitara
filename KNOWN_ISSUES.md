@@ -1,6 +1,6 @@
 # Known issues and untested targets
 
-[In-cabin movement](research/cabin.md#moving-between-the-couches-in-orbit) uses two clearance paths and estimated grip forces. The pilot and both GLBs passed the command and intersection checks. First-person interaction and visible grip contact, browser and UE input, capture, and the flight back from orbit after a transfer still need proof.
+[Moving in orbit](documentation/m3-mobility.md) follows two clear paths with estimated forces. The crew member's gloves stay together at the lap, even when a grip stops movement. The wide mobile camera cuts between mounts. Physical controller, UE and return to Earth after a crossing remain unverified. Drift35 saw a 15.45 s wait for the first WebGPU walk after a GL pass.
 
 [Launch preparation](documentation/piloting.md#timing-comparisons) shortened the longest observed opening pauses in the development build. Cached WebGPU runs can take longer to open overall. Driver caches and low-end hardware still need verification. Rise10 found a 150 ms picture gap in the real-time WebGPU video even with a normal live countdown. Keep frame pacing on the capture matrix.
 

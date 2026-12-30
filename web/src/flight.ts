@@ -16,6 +16,7 @@ import {readiness} from './readiness'
 import {returnConsole} from './return-panel'
 import {orbitalGuide} from './guide'
 import {orbitalRadio} from './radio'
+import {mobility} from './mobility'
 import {cabinSystems} from './systems'
 import {Timeline} from './timeline'
 import './study.css'
@@ -216,11 +217,12 @@ async function start(){
     })}
   })
   const act=(name:Command,value=0)=>queue(()=>replay.active?Promise.resolve():pilot.act(name,value))
+  const float=mobility(pilot,act,canvas,world.cameras,mode=>setCamera(mode),()=>!motion,message=>notice(message,'event'))
   const burn=serviceBurn(pilot,act,canvas)
   const bank=entryBank(pilot,queue,canvas)
   const landed=touchdown(pilot,openReplay)
   const helm=piloting(pilot,act,()=>!composing&&!onTitle&&!beginning&&!inspecting&&!drawer.open&&!desk.visible()&&
-    !replay.active&&!replay.pending&&world.cameras.mode!=='map'&&!document.querySelector('dialog[open]'))
+    !replay.active&&!replay.pending&&!pilot.state.mobility&&world.cameras.mode!=='map'&&!document.querySelector('dialog[open]'))
   async function centreStick(){
     if(replay.active)return
     if(pilot.state.pilot?.stick.some(x=>x!==0))await pilot.act('stick',0)
@@ -350,7 +352,9 @@ async function start(){
     text('#firstBack',keyHint(field?'Crew · C':'Second Pad · C'))
     firstBack.disabled=!!field&&f.paused
     const turning=world.cameras.mode==='map'
-    const flying=!replay.active&&!desk.visible()&&!inspecting
+    const active=!replay.active&&!desk.visible()&&!inspecting
+    float.sync(f,active&&!turning&&!composing)
+    const flying=active&&!f.mobility
     const inserting=burn.sync(f,flying,turning)
     const cutting=change.sync(f,flying,turning,composing)
     coast.sync(f,flying&&turning,composing)
@@ -376,9 +380,9 @@ async function start(){
     hud.classList.toggle('landing',landing&&!turning&&!cabin&&!replay.active)
     const captions=$('#caption')
     const narrow=!replay.active&&matchMedia('(max-width:600px) and (orientation:portrait)').matches
-    const parent=f.prep&&!replay.active&&narrow?$('#crewPanel'):station>=0||field?$('#procedure'):yard&&!replay.active?$('#groundMeta'):narrow&&cabin?$('#cabin'):narrow&&!turning&&(landing||f.phase==='pad')?$('#procedure'):hud
+    const parent=f.prep&&!replay.active&&narrow?$('#crewPanel'):station>=0||field?$('#procedure'):yard&&!replay.active?$('#groundMeta'):narrow&&cabin&&f.phase!=='orbit'?$('#cabin'):narrow&&!turning&&(landing||f.phase==='pad')?$('#procedure'):hud
     if(captions.parentElement!==parent)parent.append(captions)
-    hidden($('#cabin'),!cabin)
+    hidden($('#cabin'),!cabin||!!f.mobility)
     if(cabin){
       const secured=!!(a.restraints&(1<<(f.crew-1)))
       hidden($('#lookHatch'),world.cameras.mode!=='seat'||f.phase!=='pad'||!a.manual)
@@ -428,6 +432,7 @@ async function start(){
       upperLimit?'Ascent '+(f.rate===.25?'¼':f.rate)+'×':f.phase)
     text('#pause',f.paused?'▶':'Ⅱ')
     $('#pause').setAttribute('aria-label',f.paused?'Resume':'Pause')
+    rate.disabled=!!f.mobility
     rate.value=String(f.requested).replace(/^0\./,'.')
     if(!rate.value)rate.value=String(f.requested)
     text('#rateNote',f.coastEnd&&!turning&&!f.paused?'1× in '+formatDuration((Number(f.coastEnd)-Number(f.tick))/20):
@@ -446,7 +451,7 @@ async function start(){
     $('#procedure').classList.toggle('inOrbit',orbitControl)
     $('#procedure').classList.toggle('flying',inserting&&!turning||controls&&!!f.authority||
       orbitControl&&f.steering.mode==='hold')
-    if(yard||f.prep){
+    if(yard||f.prep||f.mobility){
       command=undefined
       hidden($('#procedure'),true)
       hidden($('#instruments'),true)
@@ -541,6 +546,7 @@ async function start(){
       if(cross)world.cameras.ingress=Number(pilot.state.tick)
     }
     const auto=directed&&!composing&&!onTitle&&!inspecting&&!desk.visible()
+    world.cameras.cabinPanel=!!pilot.state.mobility&&!composing&&display&&!replay.active&&!desk.visible()&&!capture.recording()
     const prior=world.cameras.mode
     if(observing&&pilot.state.field)plan(pilot.state.field,world.cameras.yaw)
     desk.room.draw(pilot.state,()=>world.draw(pilot.state,onTitle,elapsed,inspecting,auto))
@@ -580,11 +586,11 @@ async function start(){
     mapZoom:()=>globe.report().zoom,
     bookmark:()=>{
       const name=camera.value as Choice
-      const {yaw,tilt,zoom,lookBack,ingress}=world.cameras
+      const {yaw,tilt,zoom,lookBack,cabinPeek,ingress}=world.cameras
       const map=world.cameras.mode==='map'?globe.bookmark():undefined
       return ()=>{
         if(camera.value!==name)setCamera(name)
-        Object.assign(world.cameras,{yaw,tilt,zoom,lookBack,ingress})
+        Object.assign(world.cameras,{yaw,tilt,zoom,lookBack,cabinPeek,ingress})
         map?.()
       }
     },
@@ -689,7 +695,7 @@ async function start(){
       if(fly||card||record)await world.prepareCabin(pilot.state,fly?launchLights:undefined)
       // Initialise the first command before the controls become visible.
       beginning=false
-      setCamera(fly||record&&(pilot.state.authority||pilot.state.upper?.manual||pilot.state.insertion?.manual||pilot.state.role===1&&pilot.state.home.entry!==null||pilot.state.steering.active&&pilot.state.steering.mode==='hold')?'chase':cinema?'cinematic':pilot.state.field?'walk':card||pilot.state.yard?.live?'chase':pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && pilot.state.phase==='pad' && (arm||options.has('walk')||!!record&&pilot.state.role===1&&foot.away())?'walk':'director')
+      setCamera(fly||record&&(pilot.state.authority||pilot.state.upper?.manual||pilot.state.insertion?.manual||pilot.state.role===1&&pilot.state.home.entry!==null||pilot.state.steering.active&&pilot.state.steering.mode==='hold')?'chase':cinema?'cinematic':pilot.state.mobility?(motion?'seat':'cabin'):pilot.state.field?'walk':card||pilot.state.yard?.live?'chase':pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && pilot.state.phase==='pad' && (arm||options.has('walk')||!!record&&pilot.state.role===1&&foot.away())?'walk':'director')
       refresh()
       draw()
       if(!manual||course){
@@ -874,6 +880,7 @@ async function start(){
     paragraph('In First orbit, open the map with 4, then J to coast. Choose a crossing or a high or low point with A/D. W stops four minutes early and S targets the point itself. Enter starts or cancels. Use V to open burn controls at the approach.')
     paragraph('In First orbit, V opens Orbit burn. Prograde adds speed. Retrograde takes speed away. Select a duration, align with Enter and press Enter again after lock to ignite. Cut early with Enter or let the timer run out. V returns to the previous view. The service bank stays on across camera changes.')
     paragraph('To tilt the orbit, press Q in Orbit burn. Pick Normal or Anti-normal with A/D. Compare the inclination at cutoff with the coast. The graph shows the gap across the flight path. At the northbound equator crossing, Normal increases inclination. Half a turn later it lowers it.')
+    paragraph('In First orbit, press B or Unbuckle while drifting. W pushes to your rail, A heads for seat 03 and D for 01. Catch with F. W lines up above your seat, S pushes down and B secures the restraint. H assists a crossing. B away from the seat returns and secures you. X switches between helmet and crew views. Z looks through a window above the seats.')
     paragraph('In First orbit, press R or select Fly in orbit. Fast time drops to 1×. Hold W/S, A/D or Q/E to rotate the target. The spacecraft turns on jets, brakes and holds that direction. Watch the angle error, rotation rate and fuel spent on jets. Press R again to drift. G opens the Earth sight, N plans the return.')
     paragraph('Use the camera button or F2 to stop time and frame a clean photo. Back returns to the previous shot. Record video keeps your framing. F3 starts or stops a live clip with game audio. Finish recording before leaving the flight.')
     if(keyProfile().letters){
@@ -1283,6 +1290,13 @@ async function start(){
     }
     if(key==='primary'&&bank.key('r'))return
     if((f.upper||f.insertion)&&(key==='primary'||key==='secondary')&&burn.key(key==='primary'?'enter':'v'))return
+    if(mode!=='map'&&f.role===1){
+      if(f.mobility){
+        const k=key==='primary'?f.mobility.available.includes(5)?'f':f.mobility.overhead?'h':'w':
+          key==='secondary'?'z':key==='alternate'?'h':key==='back'?'b':''
+        if(k){float.key(k);return}
+      }else if(f.canUnbuckle&&key==='primary'){float.key('b');return}
+    }
     if(mode!=='map'&&f.pilot&&key==='secondary'){helm.cycle();return}
     if(mode!=='map'&&f.pilot?.manualStages&&key==='primary'&&f.pilot.ready!=='none'){helm.trigger();return}
     if(key==='alternate'&&!$('#suitUp').hidden)departure.key('a')
@@ -1402,6 +1416,7 @@ async function start(){
       else radio.show()
       return
     }
+    if(!replay.active&&!desk.visible()&&float.key(key)){e.preventDefault();return}
     if(key==='n'&&!replay.active&&pilot.state.role!==10&&pilot.state.returnDesk){
       e.preventDefault()
       if(pilot.state.role===7&&desk.room.visible())desk.key('b')

@@ -1,0 +1,66 @@
+/* Keep the chamber visible between the instrument strip and the controls. */
+#hud #procedure.inOrbit #unbuckle{
+ grid-column:1/-1;margin:0;padding:3px;min-height:44px;width:100%;font-size:13px;
+ border-color:#88dcca66;color:#99f1dc;background:#0d3035
+}
+#hud #procedure.inOrbit #unbuckle:hover{background:#174b4a}
+#floatCard{
+ position:absolute;right:var(--x);bottom:calc(var(--y) + 83px);width:258px;
+ padding:14px 15px 15px;background:#051321f2;border-left:2px solid #88e9d5;
+ pointer-events:auto;max-height:calc(100dvh - var(--y)*2 - 164px);overflow:auto
+}
+#hud:has(#procedure.inOrbit) #changeSeat{min-height:44px}
+.floatHeader{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+#floatStatus{font-size:15px;font-weight:650;color:#98efda}
+#floatSpeed{font:600 13px/1.4 var(--mono);white-space:nowrap}
+#floatHint{font-size:13px;color:#d6e7f2;line-height:1.4;margin:6px 0 11px;min-height:2.8em}
+.floatKeys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#hud #floatCard button{font-size:13px;min-height:44px;min-width:44px;padding:2px 3px;white-space:normal;line-height:1.2}
+#hud #floatCard :is(#floatPush,#floatDown,#floatLeft,#floatRight,#floatCatch){
+ color:#affbea;border-color:#71d3b799;background:#114140
+}
+#hud #floatCard button:hover:not(.bright){background:#235562}
+#hud:has(#floatCard:not([hidden])) #caption{max-width:min(32vw,360px)}
+@media(max-width:1000px){
+ #floatCard{width:217px;padding:10px}
+ #hud #floatCard button{font-size:12px}
+}
+@media(max-width:720px) and (orientation:portrait){
+ #floatCard{bottom:calc(var(--y) + 75px);left:var(--x);right:var(--x);width:auto;padding:9px 10px}
+ .floatKeys{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ #floatHint{font-size:12px;min-height:0;margin:4px 0 7px}
+}
+/* Keep the solar arrays clear of the controls on a small screen. */
+@media(max-width:600px) and (orientation:portrait),(max-height:525px) and (orientation:landscape){
+ #hud #procedure.inOrbit:has(#unbuckle:not([hidden])){grid-template-columns:repeat(3,minmax(0,1fr))}
+ #hud #procedure.inOrbit #unbuckle{grid-column:auto;white-space:normal;line-height:1.2;font-size:12px;padding:2px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #floatCard{width:min(44vw,294px);bottom:72px;padding:6px;max-height:calc(100dvh - 132px)}
+ .floatKeys{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+ #floatHint{font-size:11px;line-height:1.15;min-height:0;margin:2px 0 4px}
+ #floatStatus,#floatSpeed{font-size:12px}
+ #hud #floatCard button{font-size:11px}
+}
+
+@media(max-width:600px) and (orientation:portrait){
+ #hud:has(#procedure.inOrbit) #cabin{
+   top:calc(var(--y) + 52px);left:auto;right:var(--x);width:calc(100% - 2*var(--x) - 58px);
+   padding:3px 6px;align-items:center;gap:3px
+ }
+ #hud:has(#procedure.inOrbit) #viewNote{display:none}
+ #hud:has(#procedure.inOrbit) #station{font-size:10px;line-height:1.4;width:48%;margin:0;overflow-wrap:anywhere}
+ #hud:has(#procedure.inOrbit) #changeSeat{min-height:44px;margin:0}
+ #hud:has(#floatCard:not([hidden])):has(#procedure[hidden]) > #caption,
+ #hud:has(#procedure.inOrbit):has(#cabin:not([hidden])) > #caption{
+   top:calc(var(--y) + 116px);bottom:auto;height:fit-content;width:max-content;max-width:85vw
+ }
+}
+
+@media(max-height:510px) and (orientation:landscape){
+ #hud:has(#floatCard:not([hidden])):has(#procedure[hidden]) > #caption{
+  left:var(--x);bottom:66px;max-width:44vw;transform:none;text-align:left;font-size:11px;padding:4px 7px
+ }
+ #hud:has(#procedure.inOrbit) #viewNote{display:none}
+ #hud:has(#procedure.inOrbit) #cabin{padding:6px 10px}
+}

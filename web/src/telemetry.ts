@@ -29,6 +29,8 @@ const labels:Record<string,string>={
   'lift-start':'Lift departing','lift-arrived':'Lift at landing','ingress-assisted':'Assisted boarding',
   'hatch-opening':'Opening access covers','hatch-open':'Passage clear','hatch-closing':'Closing covers',
   'hatch-sealed':'Both covers latched','inner-latched':'Pressure hatch latched','outer-clear':'Outer cover clear',
+  'crew-queued':'Seat change queued','crew-push':'Pushed off','crew-caught':'Grip held',
+  'crew-grip':'Taking hold','crew-assist':'Assistance engaged','crew-released':'Unbuckled','crew-restrained':'Secured in seat',
   'belt-secured':'Restraint secured','belt-released':'Restraint released','crew-changed':'Seat selected',
   'crew-seated':'Crew seated','cabin-ready':'Cabin ready','count-start':'Count started',
   hold:'Countdown on hold',resume:'Count resumed','arm-moving':'Arm retracting','arm-clear':'Arm clear',

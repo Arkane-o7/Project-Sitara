@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M3 · From the stick to the window and back
+
+- [Controls, results and commands](documentation/m3-mobility.md). Browser flight reads all twelve moving parts from the shared pilot, replaces only that seat and follows the helmet. Crew wide, the side windows, panel, remapped keys, touch and standard controller actions use the live flight. Seat changes queue a return. The development command is `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force` from main.
+- In the crew checkout `cd web && node_modules/.bin/tsc --noEmit` passed. Drift32 restored a saved moving view and passed F2 and F8 on both backends. Drift33 recorded in real time with audio on both and drift37 compares stills. Drift34 exposed an obscured solar wing. Drift35 passed 172 mounted boarding samples with both motion settings. Drift36 passed the new control loop at six sizes and the adjacent orbital turns at five compact sizes. See `artifacts/verify/drift{32,33,34,35,36,37}*`. The offline kit checks passed with 412 indexed sources.
+- [Storage](STORAGE.md) records 189,653,465 bytes saved across identical earlier comparisons. Counted 99.762 GB before drift36 including the engine and movies. The offline ZIP is still Web-29. Glove reach, return after a crossing, physical controller and UE checks remain open.
+
 ## 2026-12-30 UTC · M3 · Inertial transfers in the shared core
 
 - [Sources, assumptions and clearance tests](research/cabin.md#moving-between-the-couches-in-orbit). Added G199–202. In the crew checkout, the unmodified native pilot rejected command 67 at 176596. `cmake --build build/native --target pilot -j2` and the corresponding build/wasm target in the SDK shell now pass `python3 tests/mobility.py --both`. The two clients agree at 0.114164 m/s, 0.171245 m free travel over 1.5 s, 17.125 mm braking and no residual orbit impulse. The tests cover shifted mass properties, crew recall, same-tick cancellation, early reversals, thrust interlocks, review and mid-flight restore. See artifacts/verify/drift12-*.

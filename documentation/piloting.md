@@ -4,6 +4,8 @@
 
 The first action in [SITARA](http://127.0.0.1:4185/flight.html) is **Fly HLVM3**. From the main checkout on the development Mac use `npm --prefix .local/crew-loop/web run dev -- --port 4185`. **F** starts with five seconds left. **Begin mission** and Enter on the opening canvas keep the longer mission available. Choose **Take control** in the countdown or during the climb to join in from there.
 
+From [First orbit](http://127.0.0.1:4185/flight.html?practice=orbit), **B** lets you unbuckle and [move through the cabin](m3-mobility.md) in the development build. Return and secure your restraint before taking the stick.
+
 ## First attempt
 
 1. Watch the lights change on the stack. **H** holds or releases the countdown. After ignition try a short press on **W**. The white diamond moves first. The orange marker is where the nose has actually reached. The cyan ring follows the planned ascent. In assisted mode releasing the keys eases the command back toward that ring.

@@ -94,6 +94,8 @@ export const filmAim=(frame:Frame,portrait=false)=>frame.shipPoint([0,0,26.5-(po
 export class Cameras {
   ingress?:number
   lookBack=false
+  cabinPeek=false
+  cabinPanel=false
   camera=new T.PerspectiveCamera(40,1,.05,45000)
   map=new T.PerspectiveCamera(41,1,.00000035,10)
   mode:CameraName='director'
@@ -169,7 +171,7 @@ export class Cameras {
       e.preventDefault()
     })
   }
-  reset(){this.ingress=undefined;this.lookBack=false;if(this.mode==='map')this.orbital?.reset();this.yaw=0;this.tilt=this.mode==='walk'?-.087:0;this.zoom=1}
+  reset(){this.ingress=undefined;this.lookBack=false;this.cabinPeek=false;if(this.mode==='map')this.orbital?.reset();this.yaw=0;this.tilt=this.mode==='walk'?-.087:0;this.zoom=1}
   move(dx:number,dy:number) {
     if(this.composition)return this.composition.move(dx,dy)
     if(this.mode==='map'&&this.orbital)return this.orbital.move(dx,dy)
@@ -273,7 +275,14 @@ export class Cameras {
       case 'portProfile':case 'starboardProfile':
       case 'cabin':case 'portCrew':case 'centreCrew':case 'starboardCrew': {
         if(!f.boarded)return false
-        const lens=portraits[this.mode]
+        const aboard=!!f.mobility&&this.mode==='cabin'&&!this.composition&&!this.review
+        // Look from the clear side of the rail, below the headlining.
+        // A tall screen cuts between fixed mounts over the three seats.
+        const position=f.mobility?.hip[0]??0
+        const short=this.cabinPanel&&innerHeight<=510&&innerWidth<=800
+        const station=c.aspect<.88?.48:short?.18:0
+        const mount=Math.abs(position)>.24?Math.sign(position)*station:0
+        const lens=aboard?{eye:[mount,.472,39.148] as V3,aim:[mount,.382,38.17] as V3}:portraits[this.mode]
         c.position.copy(frame.shipPoint(lens.eye))
         if(this.mode.endsWith('Profile'))c.up.copy(axis)
         else c.up.set(0,.48,-.877)
@@ -285,7 +294,15 @@ export class Cameras {
         // as the screen narrows, keeping the actual mount where it is.
         if(!this.composition&&!this.review){
           const tight=1-T.MathUtils.smoothstep(c.aspect,.55,1.64)
-          if(this.mode==='cabin')c.fov=59+8*tight
+          if(aboard){
+            // Leave the right side clear for movement commands. Changing
+            // the projection leaves the mount fixed. No offset in capture.
+            c.fov=Math.min(97,2*Math.atan((short?1.88:1.53)/c.aspect)*180/Math.PI)
+            if(c.aspect>=.88&&this.cabinPanel&&!this.receiverAspect){
+              const rail=innerHeight<=510?Math.min(innerWidth*.44,294):innerWidth<=1000?217:258
+              c.setViewOffset(innerWidth,innerHeight,rail*.48,0,innerWidth,innerHeight)
+            }
+          }else if(this.mode==='cabin')c.fov=59+8*tight
           else if(this.mode.endsWith('Profile')){
             const side=this.mode==='portProfile'?-1:1
             aim.lerp(frame.shipPoint([side*.68,.542,38.023]),.36+.64*tight)
@@ -299,7 +316,8 @@ export class Cameras {
         if(!f.boarded)return false
         const side=this.mode==='left'?-1:this.mode==='right'?1:0
         const name=side===-1?'portL':side===1?'portR':'eye'+f.crew
-        const eye=this.sockets[name]
+        const moving=!side?f.mobility:undefined
+        const eye=moving?.eye??this.sockets[name]
         c.position.copy(frame.shipPoint(eye))
         c.up.copy(axis).applyQuaternion(frame.ship)
         aim=side?frame.shipPoint([eye[0]+side,eye[1],eye[2]]):frame.shipPoint(this.sockets['panel'+f.crew])
@@ -307,6 +325,14 @@ export class Cameras {
         if(coast)aim.lerp(c.position.clone().add(coast),.67)
         c.fov=c.aspect<.8?(side?92:82):T.MathUtils.clamp(2*Math.atan((side?.933:.824)/c.aspect)*180/Math.PI,42,76)
         c.near=.018
+        if(moving){
+          // Move the eye with the simulated helmet. The panel bank runs
+          // along X. Looking at a window never moves the person to it.
+          const sign=Math.sign(eye[0])||1
+          const glance=this.cabinPeek&&moving.overhead
+          aim=frame.shipPoint(glance?[sign*1.39,-.078,38.341]:[eye[0],.072,38.536])
+          c.fov=glance?Math.min(43,Math.max(18,29/c.aspect)):Math.min(93,c.fov+moving.lift*38)
+        }
         if(!side&&f.phase==='pad'&&f.access.manual){
           const a=f.access
           const t=this.ingress===undefined?1:(Number(f.tick)-this.ingress)/36

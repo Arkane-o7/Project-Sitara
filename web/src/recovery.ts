@@ -93,7 +93,11 @@ export async function recoveryAssets(low:boolean) {
       }
     }
     if(view)for(const actor of view.poses)place(actor,false)
-    if(seated)for(const actor of seated)place(actor,true)
+    if(seated){
+      const m=frame.s.mobility
+      for(const actor of seated)if(!m||!actor.id.endsWith(String(m.seat)))place(actor,true)
+      if(m)for(const actor of m.poses)place(actor,true)
+    }
     search.update(frame)
     const ship=parts.get('REC.Ship')!
     // Once the boat beam is off, keep one lighting layout
