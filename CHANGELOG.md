@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Assembly shadows now follow the fixed structure. Display reflections track the three live panels on crew visors. Added dynamic duct illumination in the steam, directional cloud scattering, cloud reflections on open water and contact shading for close camera cuts.
+
 - Added a humidity layer that follows the lens between the relief mesh and satellite view, restored predawn vegetation in flight and stopped the pad lights shining through the sealed shroud on Unreal Low. Refresh the native planet with `SITARA_PLANET_ONLY=1 python3 tools/desktop.py --materials` after the editor build.
 
 - Native camera branch · Draw the occupied couches in flight and add Shift+X for a wide lens, three portraits and two profiles. Mark the video cut, reset the sound receiver and recover the selected lens on replay exit. Verified all 25 cabin views per tier in the UE 5.9 editor. The working storage budget is now 150 GB including Unreal.

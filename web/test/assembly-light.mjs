@@ -36,6 +36,7 @@ try{
         if(id<3&&!process.env.BEFORE){
           const bay=f.lighting.bay
           assert.ok(bay?.power>0&&bay.cells>0&&bay.patches>0&&bay.bytes>0,'unlit assembly volume')
+          assert.ok(bay.occupied>2500&&bay.bytes<(tag==='gpu'?1100000:200000),'missing or oversized hall shadows')
         }
         assert.deepEqual((await tick()).optics,f.optics)
         await p.screenshot({path:out+'/'+tag+'-'+id+'-'+lens+'.jpg',quality:95})

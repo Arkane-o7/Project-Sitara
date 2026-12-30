@@ -354,6 +354,10 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
       const beam=mix(vec3(1,.32,.12),vec3(1,.98,.94),daylight)
         .mul(smoothstep(-.065,.06,l)).mul(l.max(0).mul(1.3).add(.22))
       const fillLight=fill(l.add(sqrt(layer.mul(2).div(radius))),.008)
+      // Directional scattering peaks on a sightline into backlit droplets.
+      // A broad secondary shoulder keeps a cloud edge legible at grazing Sun.
+      const sunward=mu.max(0)
+      const phase=sunward.pow(8).mul(.36).add(sunward.pow(58).mul(1.52))
       const scatter=vec3(0).toVar(),transmission=float(1).toVar()
       Loop(samples,({i})=>{
         const t=enter.add(step.mul(float(i).add(.5))).toVar()
@@ -394,8 +398,12 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
         const relief=fine.sub(bank).mul(.87).clamp(-.46,.49)
         const occlusion=depth.mul(sheet).mul(bank.mul(.72).add(.36))
         const visibility=exp(occlusion.mul(-.78)).mul(relief.add(1))
-        const colour=ambient.mul(altitude.mul(.22).add(.86))
-          .add(beam.mul(visibility.mul(1.06))).mul(textureDensity.mul(.46).add(.99))
+        // Only a shallow sun-facing path gets the silver lining. In the
+        // body, a cool secondary return falls off with the bank overhead.
+        const lining=exp(occlusion.mul(-1.77)).mul(phase)
+        const diffuse=altitude.mul(.23).add(.84).mul(exp(occlusion.mul(-.29)).mul(.34).add(.66))
+        const colour=ambient.mul(diffuse)
+          .add(beam.mul(visibility.mul(.98).add(lining))).mul(textureDensity.mul(.51).add(.99))
         scatter.addAssign(colour.mul(opacity).mul(transmission))
         transmission.mulAssign(opacity.oneMinus())
       })

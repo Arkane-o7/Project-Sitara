@@ -142,7 +142,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     // Preserve an untouched, shallow-buffer copy before adding dynamic instruments.
     const blueprint={ship:m.ship.clone(true),parts:m.parts}
     const cabin=installCabin(m,low,pages)
-    const [effects,rescue]=await Promise.all([exhaust(m,low,earth.air),recoveryAssets(low)])
+    const [effects,rescue]=await Promise.all([exhaust(m,low,earth.air),recoveryAssets(low,cabin.reflection)])
     openingMark('crew')
     near.add(rescue.scene,effects.bay.group)
     near.add(m.ship,landscape,site.deck,...effects.bank,effects.wake,effects.plume,effects.fabric.group,effects.water.mesh,effects.water.impact)
@@ -516,13 +516,18 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     }
     if(cameras.composition?.finish?.(drawScene,contact&&enclosed?'assembly':
         !!contact&&(cabinView||onArm||shotAt?.subject==='egress')))return
+    // Limit the extra half-resolution depth pass to subjects close enough
+    // to resolve panel gaps. A long shot across the ocean gains little from it.
+    const contactScale=enclosed?'hall':cabinView||onArm||shotAt?.subject==='egress'?'cabin':
+      cameras.mode==='walk'||flightView(cameras.mode)||shotAt&&shotAt.width<32||
+      (camera.position.lengthSq()<54*54&&!distantSite)?'hull':'off'
     if(directed){
       // Confine the film response to this draw. The flight camera and the
       // mission-control tracker can render different views in one frame.
       renderer.toneMapping=T.ACESFilmicToneMapping
       renderer.toneMappingExposure=exposure
       try{
-        if(contact&&bloom)contact(drawScene,true)
+        if(contact&&bloom)contact(drawScene,true,contactScale)
         else drawScene()
       }finally{
         renderer.toneMapping=T.NeutralToneMapping
@@ -531,7 +536,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     }else{
       renderer.toneMappingExposure=exposure
       try{
-        if(contact&&(cabinView||onArm||enclosed||shotAt?.subject==='egress'))contact(drawScene,false,enclosed)
+        if(contact&&contactScale!=='off')contact(drawScene,false,contactScale)
         else drawScene()
       }finally{renderer.toneMappingExposure=1}
     }
