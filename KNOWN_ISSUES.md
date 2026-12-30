@@ -1,5 +1,5 @@
 # Known issues and untested targets
-- [Delayed core starts](research/ignition.md) are in the development simulator. Browser controls are next. The fictional vehicle reaches 34.20 km at T+111, about 8.49 km below the published M2 value. Constant booster flow, mass and steering differ. No inference about crew performance.
+- [Aarambh controls](documentation/aarambh.md) are in the development browser after Web 44. Comparison uses guidance, automatic staging and a 20 minute limit. Samples can miss peaks. The [fictional probe](research/ignition.md) climbs about 8.49 km below the published M2 height at T+111. Constant booster flow, mass and steering differ. The pilot reminder applies to the controlled vehicle.
 
 - [Sangam](documentation/sangam.md#web-44) passed the [offline browser suite](documentation/sangam.md#offline-results) in Web 44 on 4394. The longest contact video frame gap was 75 ms. Dispenser dimensions and 37 J spring work are estimated. Only the chaser flight commands the deployed pair. Collision checks cover the ports, with no general hull collision or propellant plume model.
 

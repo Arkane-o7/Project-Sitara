@@ -244,13 +244,32 @@ export async function openScene(canvas:HTMLCanvasElement){
   }
 
   const screen=new T.Vector2()
+  let frameHeight=0
+  function assemblyY(){
+    const point=(h:number)=>{
+      const p=new T.Vector3(0,h,0).applyMatrix4(model.collection.matrixWorld).project(camera)
+      return (1-p.y)*canvas.clientHeight*.5
+    }
+    return {base:point(0),tip:point(frameHeight)}
+  }
   function focus(s:State,route?:Route){
     const width=canvas.clientWidth,height=canvas.clientHeight,aspect=width/height
     const length=Math.max(8,s.length-s.base,s.solids?25.75:0)
     const studio=mode==='design'
+    if(studio)frameHeight=length
     const x=studio?Math.min(.65,Math.max(.45,aspect*.46)):.58
     const narrow=width<=730&&height>500
-    const vertical=narrow?(studio?.342:.364):studio?.70:.55
+    let vertical=narrow?(studio?.342:.364):studio?.70:.55
+    let designOffset=narrow?height*.206:0
+    // Leave room for the open part drawer and for the zoom bar on short screens.
+    if(studio&&(narrow||height<=500)){
+      const lower=document.getElementById(narrow?'configure':'editView')!.getBoundingClientRect()
+      if(lower.width>0){
+        const upper=document.getElementById('nav')!.getBoundingClientRect().bottom
+        vertical=Math.max(.12,(lower.top-upper-18)/height)
+        designOffset=(height-upper-lower.top)*.5
+      }
+    }
     const mult=studio&&narrow?1:Math.min(1,aspect*x*2.36)
     const distance=length*zoom/(2*Math.tan(fov*Math.PI/360)*vertical*mult)
     const ship=model.collection
@@ -508,10 +527,7 @@ export async function openScene(canvas:HTMLCanvasElement){
       camera.near=Math.max(.08,distance*.001)
       camera.far=46000
       camera.lookAt(target)
-      if(studio){
-        const offset=narrow?height*.206:0
-        camera.setViewOffset(width,height,0,offset,width,height)
-      }
+      if(studio)camera.setViewOffset(width,height,0,designOffset,width,height)
     }
     outer.clearViewOffset()
     if(!studio&&mode!=='map'){
@@ -735,7 +751,7 @@ export async function openScene(canvas:HTMLCanvasElement){
   return {atlas:earth.day.image as HTMLImageElement,draw,prepareMoon,prepareMars,prepareLanding,forecast,contact:companion.set,rendezvous:chart.rendezvous,trail:chart.trail,fleet:chart.display,rebuild,pick,switchTo,turn,dolly,backend,mode:()=>mode,reset:()=>switchTo(mode),
     mix:(s:State,rate:number)=>mode==='map'||mode==='design'||s.journey||s.planet?undefined:listen(s,camera,ground,rate,s.capsule?Math.hypot(...relative(s)):undefined),
     optics:()=>fov,setLens:(degrees:number)=>{fov=degrees},
-    stats:()=>({backend,mode,low,formation:companion.stats(camera),capsule:returning?.root.visible?returning.stats():undefined,ground:soil?.stats(),lander:lander?.root.visible?lander.stats():undefined,lab:lab?.map.visible?{
+    stats:()=>({backend,mode,low,assembly:mode==='design'?assemblyY():undefined,formation:companion.stats(camera),capsule:returning?.root.visible?returning.stats():undefined,ground:soil?.stats(),lander:lander?.root.visible?lander.stats():undefined,lab:lab?.map.visible?{
         screen:lab.suit.getWorldPosition(new T.Vector3()).project(camera).toArray(),
         position:lab.suit.position.toArray(),visible:lab.suit.visible}:undefined,moon:onTransfer&&!probe?.root.visible?moon?.stats():undefined,
       mars:probe?.root.visible?mars?.stats():undefined,probe:probe?.root.visible?probe.stats():undefined,

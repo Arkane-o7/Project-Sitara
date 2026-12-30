@@ -11,8 +11,9 @@ import {landerControls,landingPanel} from './landing-panel'
 import {location as landingLocation} from './landing-advice'
 import {lunarHUD,lunarPanel,interval} from './lunar-panel'
 import {planetPanel,planetHUD,marsCoast} from './planet-panel'
-import {Simulator,canTransfer,canCapture,canRetarget,type PlanetRoute,onWalk,isBurning,canPlan,canDepart,type Route,type State,type Design} from './vehicle'
+import {Simulator,waitingForCore,canTransfer,canCapture,canRetarget,type PlanetRoute,onWalk,isBurning,canPlan,canDepart,type Route,type State,type Design} from './vehicle'
 import {editor} from './editor'
+import {timingPanel} from './ignition-panel'
 import {ascentLog} from './ascent-log'
 import {instruments,turnDue,hand,orbit} from './attitude'
 import {Archive,missions,guidance,objective,type Mission} from './programme'
@@ -217,7 +218,14 @@ async function start(){
   button('meetNext').onclick=()=>commandMeeting('nextmeet')
   button('meetStop').onclick=()=>commandMeeting('cancel')
   button('fleet').onclick=()=>void fleetMenu().catch(fail)
-  const shop=editor(archive,{build:d=>sim.build(d),render(d,s){
+  const shop=editor(archive,{build:d=>sim.build(d),compare(d,apply){
+    const {goal,fleet}=archive.data
+    open('Compare starts')
+    pendingCleanup=timingPanel(sim,d,goal!==8&&(fleet.enabled||goal===11||goal===12),delay=>{
+      panel.close()
+      apply(delay)
+    })
+  },render(d,s){
     state=s
     view.rebuild(d,s)
     draw()
@@ -343,6 +351,7 @@ async function start(){
     commands.push(line)
   },()=>void planReturn().catch(fail))
   const dial=instruments()
+  const startButton=(s:State)=>waitingForCore(s)&&(!s.solids||!!s.solidFuel)
   function telemetry(){
     const s=state
     if(!run)return
@@ -357,7 +366,7 @@ async function start(){
     const bar=$<HTMLProgressElement>('#progress')
     bar.hidden=run.goal===3
     bar.value=run.winner?1:objective(s,run.ship,run.goal)
-    text('advice',guidance(s,run.ship,run.goal))
+    text('advice',guidance(s,run.ship,run.goal,paused))
     pair.draw(s,run.ship)
     lunarHUD(s,run.route,coasting)
     planetHUD(s,run.planetRoute,coasting)
@@ -396,16 +405,22 @@ async function start(){
     button('automatic').hidden=lunar||mars||deploying||plan&&!last||!button('meetStart').hidden
     for(const item of document.querySelectorAll<HTMLButtonElement>('#steering button,#automatic'))item.disabled=burning
     input('throttle').disabled=burning
-    stage.disabled=burning||(solid?s.solidFuel>0:last)||s.phase!=='flying'
-    stage.textContent=solid?(s.solidFuel>0?'Boosters '+Math.ceil(135*s.solidFuel/s.solidCapacity)+' s':'Drop boosters'):
+    const canStart=startButton(s)
+    const delay=s.ignition?.trigger??-1
+    const primed=s.ignition&&s.ignition.first<0&&s.active===0
+    stage.disabled=!canStart&&(burning||(solid?s.solidFuel>0:last)||s.phase!=='flying')
+    stage.setAttribute('aria-keyshortcuts',canStart?'I':'Enter')
+    stage.title=canStart?'Ignite the core now · I':'Release stage · Enter'
+    stage.textContent=canStart?'Ignite · I':solid?(s.solidFuel>0?'Boost '+Math.ceil(135*s.solidFuel/s.solidCapacity)+' s':'Drop boosters'):
       last?'Final stage':'Stage '+(s.active+2)+' ↗'
     const fuel=s.fuel[s.active]
     text('fuel','S'+(s.active+1)+' · '+(fuel/1000).toFixed(1)+' t'+(solid?'  + '+(s.solidFuel*s.solids/1000).toFixed(0)+' t':''))
     const percent=burning?Math.round(s.throttle*100):power
-    text('percent',percent+'%')
+    text('percent',primed?(delay<0?'Off':s.tick<delay?'In '+Math.ceil((delay-s.tick)/20)+' s':power?'Armed':'Off'):percent+'%')
+    input('throttle').setAttribute('aria-valuetext',percent+'% requested, '+Math.round(s.throttle*100)+'% delivered')
     if(input('throttle').valueAsNumber!==percent)input('throttle').value=String(percent)
     $('#fuel').title='Liquid stage fuel plus total solid propellant'
-    $('#percent').title='Requested liquid power. Delivered '+Math.round(s.throttle*100)+'% under guidance.'
+    $('#percent').title=percent+'% requested. Delivered '+Math.round(s.throttle*100)+'%.'
   }
   function defaults(s:State){
     pitch=Math.round(s.target)
@@ -539,7 +554,15 @@ async function start(){
     if(line==='alignpair'){held.clear();defaults(state);$('#notice').hidden=true}
     if(['nextmeet','alignpair','nextpair'].includes(line)||state.meeting?.mode!==previous.meeting?.mode)save()
     if(active.slot)fleetLabel()
-    if(line==='nextcue'||hand(state)&&!line.startsWith('step '))save()
+    if(line==='nextcue'||line==='ignite'||hand(state)&&!line.startsWith('step '))save()
+    if(state.ignition?.prompt===state.tick&&state.tick>previous.tick&&waitingForCore(state)){
+      rate(1)
+      residual=0
+      pause(true)
+      tell(power?'Core off · Press I to ignite, then resume':'Throttle off · Raise power and press I')
+    }else if(line==='ignite')tell(paused?'Start armed · Resume to fire':'Core start requested')
+    else if(previous.ignition?.first===-1&&state.ignition&&state.ignition.first>=0)
+      tell('Core fired at T+'+Number((state.ignition.first*.05).toFixed(2))+' s')
     if(hand(state)&&orbit(state)&&!orbit(previous)&&state.lever){
       rate(1)
       tell('Orbit reached · X cuts liquid power')
@@ -645,7 +668,9 @@ async function start(){
       while(count>0&&run&&state.phase==='flying'){
         const untilEnd=state.planet?Math.round(725760000-state.world*20):Infinity
         const left=approaching(state)?state.meeting!.arrival-state.tick:Infinity
-        const ticks=Math.min(count,24000,untilEnd,left)
+        const cue=state.ignition?.prompt
+        const stop=cue&&cue>state.tick&&waitingForCore(state)?cue-state.tick:Infinity
+        const ticks=Math.min(count,24000,untilEnd,left,stop)
         if(ticks<=0){pause(true);tell('End of dated flight window · Open Flight log');break}
         await execute('step '+ticks)
         count-=ticks
@@ -909,6 +934,11 @@ async function start(){
       tag('p',run.winner?'Goal met. '+missions[run.goal].title:missions[run.goal].brief),
       tag('p','Peak '+distance(state.maxHeight)+' · '+state.maxLoad.toFixed(1)+' g · '+(state.maxQ/1000).toFixed(1)+' kPa'),
       tag('p',guidance(state,run.ship,run.goal)))
+    if(state.ignition){
+      const {first,trigger}=state.ignition
+      contents.append(tag('p',first>=0?'Core fired at T+'+Number((first*.05).toFixed(2))+' s':
+        trigger<0?'No core start commanded.':'Core did not fire. Start set for T+'+Number((trigger*.05).toFixed(2))+' s.'))
+    }
     if(state.meeting)contents.append(tag('p',meetingResult(state.meeting)))
     const m=state.planet
     if(m)contents.append(tag('p','Mars · '+(m.entry?'Atmospheric entry':m.captured?
@@ -1019,7 +1049,13 @@ async function start(){
   button('assist').onclick=changeAssist
   button('automatic').onclick=()=>{auto=!auto;helm()}
   button('pause').onclick=()=>pause(!paused)
-  button('stage').onclick=()=>commands.push('stage')
+  function ignite(){
+    if(!waitingForCore(state)||commands.includes('ignite'))return
+    if(!power){tell('Raise the liquid throttle before ignition.');return}
+    commands.push('ignite')
+    canvas.focus({preventScroll:true})
+  }
+  button('stage').onclick=()=>startButton(state)?ignite():commands.push('stage')
   function changePower(value:number){
     if(isBurning(state))return
     if(state.inserted&&value>0)takeStick()
@@ -1106,7 +1142,7 @@ async function start(){
       if(k==='escape'&&photo){composeView(false);return}
       if(k==='escape'){canvas.focus();return}
       if(k==='enter'&&e.target===input('name')){e.target.blur();return}
-      if(e.target===input('name')||!['f2','f3','?',' ','p','x','n','c','r'].includes(k))return
+      if(e.target===input('name')||!['f2','f3','?',' ','p','x','n','c','r','i'].includes(k))return
     }
     if(k==='?'){e.preventDefault();help();return}
     if(k==='l'&&!panel.open&&!photo&&!e.repeat){e.preventDefault();void fleetMenu().catch(fail);return}
@@ -1179,6 +1215,7 @@ async function start(){
       if(canPlan(state))void planOrbit().catch(fail)
       else tell('Coast in orbit above 100 km with fuel to change orbit.')
     }
+    else if(k==='i'&&waitingForCore(state))ignite()
     else if(k==='c'&&turnDue(state))nextCue()
     else if(k==='r'&&turnDue(state))setCue()
     else if(k==='x'&&hand(state))changePower(0)
@@ -1238,6 +1275,7 @@ async function start(){
     }
   }
   window.addEventListener('resize',()=>{dirty=true})
+  new ResizeObserver(()=>{dirty=true}).observe($('#configure'))
   function update(time:number){
     const elapsed=Math.max(0,Math.min(.25,(time-frameAt)*.001))
     if(!busy){

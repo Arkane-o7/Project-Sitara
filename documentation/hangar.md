@@ -1,4 +1,6 @@
 # Build your own rocket
+Try [Aarambh](aarambh.md) to compare core ignition times or start the liquid engines yourself while the boosters burn.
+
 Try [Fly by hand](handflight.md) for a paused start, manual steering, stage release and a cutoff you command. Press **C** to go to your next decision or fly continuously with **Space**.
 
 

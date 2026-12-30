@@ -1,6 +1,6 @@
 import {Quaternion,Vector3} from 'three/webgpu'
 import type {State} from './vehicle'
-import {isBurning} from './vehicle'
+import {isBurning,waitingForCore} from './vehicle'
 import {$,button,text} from './elements'
 
 const rad=Math.PI/180
@@ -10,7 +10,7 @@ export const orbit=(s:State)=>s.period>0&&s.periapsis>=150000
 export const stageDue=(s:State)=>!s.automatic&&(s.solids>0?!s.solidFuel:!s.fuel[s.active]&&s.active+1<s.fuel.length)
 export const hand=(s:State)=>s.phase==='flying'&&!s.assisted&&!s.capsule&&!s.twins&&!s.planet&&!s.journey&&
   (!s.lab||s.lab.mode==='inside')&&!isBurning(s)
-export const turnDue=(s:State)=>hand(s)&&!orbit(s)&&!stageDue(s)&&!!(s.solidFuel||s.fuel[s.active]&&s.lever)
+export const turnDue=(s:State)=>hand(s)&&!orbit(s)&&!stageDue(s)&&!!(s.solidFuel||s.fuel[s.active]&&s.lever&&!waitingForCore(s))
 
 // View down body +Z, +Y at the top of the dial. The spherical grid is
 // orthographic. Roll follows the entire quaternion even at vertical launch.

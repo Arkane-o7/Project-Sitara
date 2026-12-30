@@ -128,6 +128,20 @@ recording before leaving. My rockets saves named designs and resumes
 earlier flights in this browser. Flight log lets you retry or redesign.
 These are uncrewed fictional variants. Use Sagar for capsule recovery.
 
+Start the core in flight
+
+Choose My rockets and Aarambh 01 for a start at T+111 s. Tap Stage 1
+or the boosters. Compare starts flies your design on guidance without
+advancing the fleet clock. Drag the time slider to compare height, speed
+and load. Select a row to apply its start. Set a timer accepts 1 to 135 s.
+
+No start shows a launch with the core left off. Choosing this row sets
+Pilot starts. Launch and select 100x. The clock pauses at 111 s. Set
+liquid power above zero and press I to ignite. Use Space to resume.
+You can fire earlier with I, even with a timer. Try another flight and
+keep the core off. In Flight log, open Review ascent to compare how high
+you climbed and when the boosters separated.
+
 Fly by hand
 
 Choose Aaroh 01 and Fly by hand. Steering and staging are yours. The
@@ -144,6 +158,17 @@ A dash in the heading field means the rocket is almost vertical.
 Reach orbit, cut power and use P for a burn. Raise lifts the other side
 of your path and Round lifts the low point. X stops a running burn.
 Fleet in the hangar lets launches share a clock. L switches spacecraft.
+
+To meet in orbit, select Meet a spacecraft and launch to orbit twice.
+Use Build second rocket after the first flight. Choose target, then Meet.
+Inspect the time, spacing, fuel and path before choosing Start transfer.
+N runs to each manoeuvre. X cancels it. Use 5 for the other perspective.
+
+Dock two flights puts a docking satellite on each of two separate rockets.
+Follow the same launches and transfer. At arrival use Enter to align.
+Press Enter once more for release. N advances to the next hold or
+distance. Enter guides the last 15 m. H holds position and V twice
+shows the port. Try F2 at 3 m. After capture, share power and undock.
 
 Dock satellites fits two spacecraft to your current rocket. You can also
 open My rockets and choose Saathi 01. Launch and choose 100x. At orbit,

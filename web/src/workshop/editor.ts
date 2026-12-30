@@ -3,6 +3,7 @@ import {missions,type Archive} from './programme'
 import {stage,tanks,payloads,type Design,type State} from './vehicle'
 
 interface Hooks {
+  compare:(design:Design,apply:(n:number)=>void)=>void
   build:(design:Design)=>Promise<State>
   render:(design:Design,s:State)=>void
   fail:(e:unknown)=>void
@@ -40,7 +41,8 @@ export function editor(archive:Archive,hooks:Hooks){
     text('budget',(s.deltaV/1000).toFixed(2)+' km/s')
     const heavy=s.twr<=1
     const low=s.twr<1.15
-    const warning=heavy?'Too heavy. Add engines or reduce fuel.':low?'Slow lift. Try an extra engine.':
+    const warning=heavy?(d.coreDelay?'Too heavy. Start at liftoff or reduce fuel.':'Too heavy. Add engines or reduce fuel.'):
+      low?(d.coreDelay?'Slow lift. Check core timing.':'Slow lift. Try an extra engine.'):
       p.goal===12&&d.payload!==6?'Fit a docking satellite.':
       p.goal===12&&s.deltaV<10800?'Try Sangam 01 for more fuel.':
       p.goal===12?'Fleet launch · One satellite per flight.':
@@ -69,6 +71,7 @@ export function editor(archive:Archive,hooks:Hooks){
       shared.title='Programme time. All other spacecraft keep flying.'
       $('#status').replaceChildren(shared)
     }else text('status',warning==='Ready to launch'&&p.fleet.enabled?'Fleet launch':warning)
+    $('#budget').title=d.coreDelay===-1?'Ideal Δv assumes ignition at booster burnout.':'Ideal speed change at full power in vacuum.'
     button('handLaunch').disabled=launch.disabled=heavy
     launch.title=heavy?warning:'Launch this design'
   }
@@ -153,7 +156,8 @@ export function editor(archive:Archive,hooks:Hooks){
     item(99,0,payloads[d.payload],'Payload')
     for(let i=d.stages.length-1;i>=0;i--){
       const s=d.stages[i]
-      item(i,s.tank,'Stage '+(i+1)+' · '+tanks[s.tank],s.engines+' engine'+(s.engines===1?'':'s')+' · '+s.fill+'% fuel')
+      item(i,s.tank,'Stage '+(i+1)+' · '+tanks[s.tank],i===0&&d.coreDelay?(d.coreDelay<0?'Pilot start · I':'Start T+'+d.coreDelay+' s')+' · '+s.fill+'%':
+        s.engines+' engine'+(s.engines===1?'':'s')+' · '+s.fill+'% fuel')
     }
     item(-1,3,d.boosters?d.boosters+' solid boosters':'Add boosters',d.boosters?'Ignite at launch':'Optional lift')
     button('add').disabled=d.stages.length>=6
@@ -199,8 +203,8 @@ export function editor(archive:Archive,hooks:Hooks){
     }else if(selected<0){
       text('sectionNo','Lift support')
       text('partTitle','Solid boosters')
-      parts.append(tag('p','Boosters give extra lift for 135 seconds. Once lit they burn to empty. Release the pair to shed mass.'))
-      choices('boosters','Symmetric mounts',[0,2,4],d.boosters,n=>d.boosters=n)
+      parts.append(tag('p','Boosters fire for 135 s. Drop them when empty.'))
+      choices('boosters','Symmetric mounts',[0,2,4],d.boosters,n=>{d.boosters=n;if(!n)delete d.coreDelay})
     }else{
       const part=d.stages[selected]
       text('sectionNo','Stage '+(selected+1)+' of '+d.stages.length)
@@ -248,12 +252,74 @@ export function editor(archive:Archive,hooks:Hooks){
       actions.append(arrow(true),arrow(false),remove)
       parts.append(actions)
     }
+    if(d.boosters&&selected<=0){
+      const current=d.coreDelay??0
+      function setStart(n:number){
+        if(!n)delete d.coreDelay
+        else d.coreDelay=n
+      }
+      const label=tag('label','Liquid core start','partLine')
+      label.htmlFor='coreDelay'
+      const selectTime=tag('select')
+      selectTime.id='coreDelay'
+      function addTime(t:number,title:string){
+        selectTime.add(new Option(title,String(t),false,t===current))
+      }
+      addTime(0,'At liftoff')
+      addTime(current>0?current:111,'Set a timer')
+      addTime(-1,'Pilot starts · I')
+      selectTime.onchange=()=>update(()=>setStart(Number(selectTime.value)),'coreDelay')
+      const test=action('Compare starts',()=>{
+        if(pending){tell('Updating launch checks. Try again in a moment.');return}
+        hooks.compare(d,n=>{
+          if(n!==current)update(()=>setStart(n),'compareStarts')
+        })
+      })
+      test.id='compareStarts'
+      test.setAttribute('aria-haspopup','dialog')
+      const timing=tag('div','','startOptions')
+      timing.append(selectTime)
+      if(current>0){
+        const time=tag('label','s')
+        const seconds=tag('input')
+        seconds.id='coreSeconds'
+        seconds.setAttribute('aria-label','Core start in seconds after liftoff')
+        seconds.type='number'
+        seconds.inputMode='numeric'
+        seconds.min='1'
+        seconds.max='135'
+        seconds.step='1'
+        seconds.value=String(current)
+        seconds.onchange=()=>{
+          const n=seconds.valueAsNumber
+          if(!Number.isInteger(n)||n<1||n>135){
+            seconds.value=String(current)
+            tell('Choose a whole second from 1 to 135.')
+          }else if(n!==current)update(()=>setStart(n),'coreSeconds')
+        }
+        seconds.onkeydown=e=>{
+          if(e.key==='Enter'){e.preventDefault();seconds.blur()}
+        }
+        time.prepend(seconds)
+        timing.append(time)
+      }
+      parts.append(label,timing,test)
+      if(current===-1)parts.append(tag('p','Time pauses at 111 s. Start with I. Ideal Δv assumes a start at booster burnout.'))
+      // Keep timing visible on the first stage above the less frequent reorder controls.
+      const end=parts.querySelector('.sectionActions')
+      if(end)parts.append(end)
+    }
     if((p.fleet.enabled||p.goal===11||p.goal===12)&&p.fleet.last&&p.goal!==8){
       const shared=tag('p','Launch time follows the fleet. All spacecraft keep flying.')
       parts.append(shared)
     }else options('epoch','Launch light',['Dawn','Morning','Late morning','Noon','Evening','Night','Midnight'],
       [0,7200,10800,18000,40800,54000,66000].indexOf(d.start),i=>d.start=[0,7200,10800,18000,40800,54000,66000][i])
-    if(focus)document.getElementById(focus)?.focus({preventScroll:true})
+    if(focus){
+      const target=document.getElementById(focus)
+      target?.focus({preventScroll:true})
+      if(target&&['coreSeconds','coreDelay','compareStarts'].includes(focus))
+        target.scrollIntoView({block:'nearest'})
+    }
   }
   button('closePart').onclick=()=>{root.classList.remove('editing');button('part-'+selected).focus()}
   button('add').onclick=()=>{

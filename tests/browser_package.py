@@ -39,6 +39,8 @@ def verify():
     assert len(start.splitlines())<=64
     assert 'Build rocket' in start and 'First flight' in start
     assert 'hangar.html' in GUIDES['Flight manual.txt']
+    assert all(t in GUIDES['Flight manual.txt'] for t in ('Aarambh 01','Compare starts','Pilot starts','I to ignite'))
+    assert all(t in GUIDES['Flight manual.txt'] for t in ('Dock two flights','Build second rocket','Choose target','Start transfer'))
     assert all(t in GUIDES['Flight manual.txt'] for t in ('Fly by hand','C advances','orange diamond','X cuts liquid'))
     assert all(t in GUIDES['Flight manual.txt'] for t in ('Sagar 01','Recover capsule','Burn to cutoff','Retry from orbit','float'))
     assert all(t in GUIDES['Flight manual.txt'] for t in ('Indu 01','Release lander','150 m','Hover','Retry final approach'))

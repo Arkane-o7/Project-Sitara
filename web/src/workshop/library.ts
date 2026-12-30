@@ -24,10 +24,10 @@ export function library(archive:Archive,d:Design,open:(d:Design)=>void,resume:(r
     }
   }
   contents.append(tag('h3','Starting points'))
-  const descriptions=['Survey · orbit','One stage · suborbital','Capsule · orbit','Heavy lift · lab','Twin satellites · dock','Evening · Moon','Spacewalk · repair a lab','Survey probe · Mars','Moon lander · touchdown','Capsule · return to Earth','Docking · two launches']
+  const descriptions=['Survey · orbit','One stage · suborbital','Capsule · orbit','Heavy lift · lab','Twin satellites · dock','Evening · Moon','Spacewalk · repair a lab','Survey probe · Mars','Moon lander · touchdown','Capsule · return to Earth','Docking · two launches','Core start · T+111 s']
   for(const [index,design] of designs.entries()){
     const use=action(design.name,()=>{
-      p.goal=[1,0,1,2,5,6,7,8,9,10,12][index]
+      p.goal=[1,0,1,2,5,6,7,8,9,10,12,1][index]
       open(design)
     })
     use.append(tag('small',descriptions[index]))
@@ -89,6 +89,7 @@ export function manual(flying:boolean,twins=false,lunar=false,walking=false,plan
     ['Steer your rocket','W lowers the nose and S raises it. A and D turn. Hold Q or E to roll. Steering takes over from guidance. Select Guidance to hand control back.'],
     ['Fly by hand','C runs to a decision and pauses. R sets the suggested pitch once. W and S set it yourself. Enter releases the spent boosters or stage. Use X to cut liquid power once the low point clears 150 km. Space resumes real time.'],
     ['Read the dial','White wings mark your nose. The orange diamond marks commanded pitch and heading. The mint ring follows surface velocity, switching to orbital velocity at 100 km. A rim arrow points behind. Heading is undefined when pointing straight up or down.'],
+    ['Core start','I lights the liquid engines ahead of the timer, or on demand in pilot mode. The lever sets requested power. For a pilot start, time pauses at 111 s. Use I and resume, or fly on with the core off.'],
     ['Change power','Use the liquid throttle or [ and ]. Solid boosters burn until empty. Enter releases a stage. A discarded tank takes its remaining fuel with it.'],
     ['Read the orbit','4 opens the map. White is your craft. The blue trail shows your first thirty minutes in inertial space. The orange curve forecasts an unpowered coast. Blue and green mark the high and low points. A negative low point means the path goes inside Earth.'],
     ['Change orbit','Coast above 100 km. P forecasts a burn in the current stage. Raise lifts the far side, Round lifts the low point, and Lower can put you back into the atmosphere. Fly now advances the simulation to cutoff. Watch skips waits over a minute until 12 seconds before ignition. X stops the manoeuvre.'],
@@ -106,6 +107,7 @@ export function manual(flying:boolean,twins=false,lunar=false,walking=false,plan
     ['1. Choose a goal','Try the supplied two-stage rocket for orbit, or pick Udaan under My rockets for a shorter flight. Your tests are uncrewed.'],
     ['2. Make it yours','Select a stage on the rocket or the list. Change its fuel or number of engines. Drag stages to reorder them, or use the arrow buttons. The bottom stage fires first.'],
     ['3. Check lift','Thrust / weight must exceed 1 to lift off. More fuel can make a rocket too heavy. A light payload helps both lift and range. Ideal Δv estimates a speed change before gravity and drag losses.'],
+    ['Choose when to start','With solid boosters fitted, open Stage 1 or the boosters. Compare starts flies copies of your rocket without advancing the fleet. Choose a time or start the core yourself with I.'],
     ['4. Launch','Fly by hand pauses with steering and staging in your hands. C advances to your next decision. Launch starts with both assists. Use W and S to take over. Press ? for flight controls and 4 for the orbit map.'],
     ['Spacewalk','Choose Vihari 01 for a lab mission. In orbit open the airlock, restore the array and bring the operator back.'],
     ['Return to Earth','Sagar 01 carries a return capsule. In orbit choose Return, plan a burn over water and separate. N advances through reentry.'],

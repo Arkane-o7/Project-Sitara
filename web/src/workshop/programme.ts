@@ -1,6 +1,6 @@
 import {capsuleAdvice} from './capsule-advice'
 import {landingAdvice} from './landing-advice'
-import {starter,valid,canDeploy,canPlan,canWalk,isBurning,type Route,type PlanetRoute,type Design,type State} from './vehicle'
+import {starter,valid,waitingForCore,canDeploy,canPlan,canWalk,isBurning,type Route,type PlanetRoute,type Design,type State} from './vehicle'
 
 import {accepts,empty,launchLog,record,sync,updateFlight,validFleet,type Operations,type Fleet} from './fleet'
 
@@ -21,7 +21,7 @@ export const missions=[
 ]
 
 export {objective} from './fleet'
-export function guidance(s:State,d:Design,goal:number){
+export function guidance(s:State,d:Design,goal:number,paused=false){
   if(s.capsule)return capsuleAdvice(s.capsule)
   if(s.phase==='flying'&&goal===11&&canPlan(s)&&s.periapsis>=150000)
     return s.meeting?.mode==='complete'?(s.meeting.matched?'Matched at arrival. Watch the distance as you drift.':'Missed the target. Review both orbits in Fleet.'):
@@ -32,6 +32,8 @@ export function guidance(s:State,d:Design,goal:number){
     if(s.height>=80000&&s.periapsis<=45000&&!s.thrust&&!s.solids&&s.active===s.stages.length-1)
       return 'Enter releases the capsule. A steep entry can overload it.'
   }
+  if((s.phase==='breakup'||s.phase==='impact')&&s.ignition?.trigger===-1&&s.active===0)
+    return 'The core stayed off. Try ignition during the booster burn with I or set a timer.'
   if(s.phase==='breakup')return s.load>12?'The load exceeded 12 g. Reduce throttle or use fewer engines.':
     'Air loads broke the stack. Turn more gently and ease off in dense air.'
   if(s.planet&&s.phase==='impact')return s.planet.entry?
@@ -129,6 +131,16 @@ export function guidance(s:State,d:Design,goal:number){
     return 'Coasting · '+Math.floor(s.reserve)+' m/s left. Press P to change orbit.'
   }
   if(!s.automatic&&s.solids&&s.solidFuel<=0)return 'Boosters empty. Press Enter to release them.'
+  if(s.active===0&&s.ignition?.first===-1){
+    if(!s.lever)return 'Liquid power is zero. Raise the throttle to fire the core.'
+    if(!waitingForCore(s))return paused?'Core armed. Resume to fire.':'Core armed for ignition.'
+    if(s.ignition.trigger<0){
+      if(!s.solidFuel)return 'Coasting. Press I now to start the core.'
+      if(s.assisted||s.tick>=(s.ignition.prompt??0))
+        return s.tick<(s.ignition.prompt??0)?'I starts the core. Time pauses at '+(s.ignition.prompt??0)/20+' s.':
+          paused?'Press I to ignite, then resume.':'Press I to start the core.'
+    }else if(s.assisted)return 'Core start at T+'+s.ignition.delay+' s. I starts it early.'
+  }
   if(!s.automatic&&!s.solids&&!s.fuel[s.active]&&s.active+1<d.stages.length)return 'Stage empty. Press Enter to light the next.'
   if(!s.fuel[s.active]&&!s.solids&&s.active+1===d.stages.length)return s.period&&s.periapsis>0?
     'Coasting. Check your low point on the map.':'No fuel left. Coasting on a path that returns to Earth.'

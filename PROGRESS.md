@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · [Aarambh controls](documentation/aarambh.md)
+
+- From main start `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force` and open hangar.html. Select the boosters and **Compare starts**. The graph compares five or six launches from the actual builder, without changing the mission. Choose a row, edit the timer, fire early with **I** or fly without a core start. Arambh10-before lacked the control. Arambh15 exposed a Node import issue, 15b lacked the editable timer. Arambh18 found 72 px of stack hidden under the small drawer with the time input cut off. Fixed camera and focus scrolling. See `artifacts/verify/arambh17-compact.jpg` and `arambh19-mobile.jpg`.
+- Arambh19 passed both browser tests on nine sizes from 320 × 568 to 1920 × 1080 including keyboard, touch emulation, a 37 s custom start, 0% refusal, manual release, 135 s ignition, omission, undo and reload. Arambh20 passed all seven adjacent test groups. In Arambh21 both rendering paths restored two orbital craft after recording. Final track times differed by at most 6 ms in the two muted core clips. Arambh22 caught missing manual text, then verified both missions in the offline guide, browser archive checks, kit and types. Repeat instructions in the guide. Before Arambh21 storage counted 121.534 GB with 51.67 GB free.
+- Web 44 remains on 4394. Pack and verify the new source separately, then add past-tick solo flight playback with a way to fly a new attempt at the chosen moment while keeping the original.
+
 ## 2026-12-30 UTC · M5 · [Web 44 offline checks](documentation/sangam.md#offline-results)
 
 - Sang22 against the verified extraction on 4394 completed 44 top-level and 22 additional media commands. WebGL 2 Low and WebGPU High opened offline. All nine controlled-time docking runs matched through approach, power and release. Inspected the eight live ejection, onboard port, approach and joined poses in `artifacts/verify/sang22-real.jpg`. Muted release and contact movies decoded. Longest frame gaps at docking were 75 and 71 ms. Keep real low-end hardware and audible review open.
