@@ -97,6 +97,7 @@ export function manual(flying:boolean,twins=false,lunar=false,walking=false,plan
     ['Visit Mars','Try Lohit 01 in My rockets. Fly to Mars opens a departure forecast in low Earth orbit. This long trip uses a solo clock.'],
     ['Visit the Moon','Start Chandra 01 or choose Orbit the Moon. Fly to Moon opens a forecast in parking orbit. Choose a pass height and see how small speed corrections change it. N opens the plan.'],
     ['Dock a pair','Launch the Twin satellites to an orbit with a low point of 150 km or higher. Deploy separates both satellites from the carrier. Press ? again for chaser controls.'],
+    ['Rendezvous','L opens Fleet. Meet plots two burns. N goes to each manoeuvre. X stops the transfer. Both rockets keep their new orbits.'],
     ['Fly a fleet','From the hangar choose Fleet, then Launch with fleet. Press L during a programme flight to switch spacecraft. Both keep flying when you resume. Solo practice has its own clock.'],
     ['Film a flight','V changes camera. Drag to reframe and scroll to zoom. F2 freezes a photo and F3 records the view at live speed. M mutes the game.'],
     ['Try again','Open Flight log to review or change your design. The workshop keeps the command record of each launch.']
@@ -111,6 +112,7 @@ export function manual(flying:boolean,twins=false,lunar=false,walking=false,plan
     ['Orbit Mars','Choose Lohit 01. Launch solo, use 100× to park above Earth and select Fly to Mars. Depart, go to Braking point and brake to stay.'],
     ['Orbit the Moon','Choose Chandra 01 in My rockets for an evening launch with a light survey probe. Coast to Earth orbit on guidance, then plan a lunar pass and brake.'],
     ['Meet in orbit','Choose Dock satellites to fit a pair on your rocket. Launch to orbit, deploy and guide the two ports together. My rockets includes Saathi 01, a ready-to-fly example.'],
+    ['Meet a spacecraft','Choose this mission and launch Aaroh 01 twice. In orbit, select Fleet and Meet. You choose the time and distance.'],
     ['More than one craft','Open Fleet to launch several rockets on a shared clock. A second launch starts where the first left off. Solo flights wait for you to return.'],
     ['Fictional hardware','Modular variants, payloads and load limits are estimates. The Gaganyaan rehearsal has its own vehicle, crew and recovery systems.']
   ]

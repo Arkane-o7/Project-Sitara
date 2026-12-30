@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu'
 import type {Fleet} from './fleet'
-import type {State,Route,Reading} from './vehicle'
+import type {State,Route,Reading,MeetingPath} from './vehicle'
 import type {V3} from '../pilot'
 import {conic} from './conic'
 
@@ -36,6 +36,39 @@ export function flightChart(){
     const m=new T.Mesh(new T.SphereGeometry(1,16,10),new T.MeshBasicMaterial({color}))
     group.add(m)
     return m
+  }
+  const leg=(color:number,dotted:boolean)=>{
+    const path=new T.BufferGeometry()
+    const buffer=new T.BufferAttribute(new Float32Array(141*3),3)
+    path.setAttribute('position',buffer)
+    const material=new T.LineBasicMaterial({color})
+    const orbit=dotted?new T.LineSegments(path,material):new T.Line(path,material)
+    orbit.visible=false
+    orbit.frustumCulled=false
+    group.add(orbit)
+    return {orbit,buffer}
+  }
+  const pursuit=leg(0x62ffcd,false),reference=leg(0xe8a1ff,true)
+  const ring=new T.Mesh(new T.RingGeometry(.022,.029,32),new T.MeshBasicMaterial({color:0xffc075,side:T.DoubleSide}))
+  group.add(ring)
+  let meeting:MeetingPath|undefined
+  let extent=1
+  const rendezvous=(path?:MeetingPath,radius=1)=>{
+    if(path===meeting)return
+    meeting=path
+    extent=1
+    if(!path)return
+    const fill=(data:V3[],line:typeof pursuit)=>{
+      for(let i=0;i<data.length;++i){
+        const v=data[i]
+        line.buffer.setXYZ(i,v[0]/radius,v[1]/radius,v[2]/radius)
+        extent=Math.max(extent,Math.hypot(...v)/radius)
+      }
+      line.orbit.geometry.setDrawRange(0,data.length)
+      line.buffer.needsUpdate=true
+    }
+    fill(path.arc,pursuit)
+    fill(path.reference,reference)
   }
   const releases:T.Mesh[]=[]
   const current=marker(0xffffff),apo=marker(0x95dfff),peri=marker(0x91ebc0)
@@ -123,18 +156,28 @@ export function flightChart(){
       focus.copy(target.position).multiplyScalar(.5)
       dolly*=target.position.length()*.49
     }
+    const approach=!!meeting&&!j
+    pursuit.orbit.visible=reference.orbit.visible=ring.visible=approach
+    if(approach&&meeting){
+      pursuit.orbit.quaternion.copy(local)
+      reference.orbit.quaternion.copy(local)
+      ring.position.copy(project(meeting.arc.at(-1)!))
+      dolly*=extent
+      ring.scale.setScalar(dolly/4)
+    }
     const along=new T.Vector3().crossVectors(normal,radial).normalize()
     const eye=normal.clone().multiplyScalar(Math.cos(elevation)).addScaledVector(radial,Math.sin(elevation))
     eye.applyAxisAngle(along,azimuth)
     camera.up.copy(voyage?radial:along)
     camera.position.copy(eye).multiplyScalar(dolly).add(focus)
     camera.lookAt(focus)
+    if(approach)ring.quaternion.copy(camera.quaternion)
     camera.far=Math.max(760,2*dolly)
     camera.near=Math.min(.025,Math.max(.001,dolly*.004))
     current.position.copy(project(s.r))
     current.scale.setScalar(.018*dolly/4)
     function set(m:T.Mesh,p:V3|null){
-      m.visible=!voyage&&p!==null&&Math.hypot(...p)>radius
+      m.visible=!approach&&!voyage&&p!==null&&Math.hypot(...p)>radius
       if(p)m.position.copy(project(p)).add(focus)
       m.scale.setScalar(.011*dolly/4)
     }
@@ -150,7 +193,7 @@ export function flightChart(){
       visible++
     }
     for(const point of contacts.slice(visible))point.visible=false
-    past.visible=!j&&!s.planet&&log.length>1
+    past.visible=!approach&&!j&&!s.planet&&log.length>1
     let released=0
     if(past.visible){
       let seen=0
@@ -175,7 +218,7 @@ export function flightChart(){
     }
     for(let i=released;i<releases.length;++i)releases[i].visible=false
     let k=0
-    arc.visible=!voyage
+    arc.visible=!approach&&!voyage
     for(const point of orbit.points){
       const p=project(point).add(focus)
       buf.setXYZ(k++,p.x,p.y,p.z)
@@ -195,5 +238,5 @@ export function flightChart(){
       cutoff.scale.setScalar(.015*dolly/4)
     }
   }
-  return {group,position,display,traffic,caption,trail,samples:()=>past.visible?flown.drawRange.count:0}
+  return {group,position,rendezvous,meetingPoints:()=>meeting?.arc.length??0,display,traffic,caption,trail,samples:()=>past.visible?flown.drawRange.count:0}
 }

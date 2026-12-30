@@ -4,12 +4,12 @@ import {assemble} from './vehicle'
 import type {V3} from '../pilot'
 
 export type Track=Pick<State,'phase'|'tick'|'r'|'v'|'period'|'mass'|'active'|'solids'|'maxHeight'|
-  'height'|'reserve'|'apoapsis'|'periapsis'|'inclination'>&{id:number,departure:number,lab?:Spacewalk,twins?:Pair,journey?:Journey,landing?:Landing,capsule?:Capsule}
+  'meeting'|'height'|'reserve'|'apoapsis'|'periapsis'|'inclination'>&{id:number,departure:number,lab?:Spacewalk,twins?:Pair,journey?:Journey,landing?:Landing,capsule?:Capsule}
 export type Fleet={active:number,clock:number,ships:Track[]}
 export type Operations={enabled:boolean,history:string[],last?:Fleet}
 export const empty=():Operations=>({enabled:false,history:[]})
 export const accepts=(line:string)=>typeof line==='string'&&line.length<=512&&
-  /^(go|nextcue|separate|nextentry|home \d+ \d+ -?\d+|steerbank -?\d+|chutes [01]|drogues|mains|descend \d+|nextland|autoland|(divert|landing) -?\d+ -?\d+ -?\d+|redirect -?\d+ -?\d+ -?\d+|outbound \d+ \d+ -?\d+ -?\d+|cruise \d+|capture \d+|walk|guide|repair|haul|grip|board|push -?[01] -?[01] -?[01] \d+|stage|inject \d+ \d+ -?\d+|brake \d+|sail \d+|deploy|dock|undock|hold|jet -?[01] -?[01] -?[01] \d+|link -?[01]|plan \d+ -?\d+ -?\d+ -?\d+|burn|cancel|helm -?\d+ \d+ \d+ [01] [01]|roll -?[01]|step \d+)$/.test(line)
+  /^(go|nextmeet|meet \d+ \d+ -?\d+ \d+|nextcue|separate|nextentry|home \d+ \d+ -?\d+|steerbank -?\d+|chutes [01]|drogues|mains|descend \d+|nextland|autoland|(divert|landing) -?\d+ -?\d+ -?\d+|redirect -?\d+ -?\d+ -?\d+|outbound \d+ \d+ -?\d+ -?\d+|cruise \d+|capture \d+|walk|guide|repair|haul|grip|board|push -?[01] -?[01] -?[01] \d+|stage|inject \d+ \d+ -?\d+|brake \d+|sail \d+|deploy|dock|undock|hold|jet -?[01] -?[01] -?[01] \d+|link -?[01]|plan \d+ -?\d+ -?\d+ -?\d+|burn|cancel|helm -?\d+ \d+ \d+ [01] [01]|roll -?[01]|step \d+)$/.test(line)
 
 export function validFleet(p:Programme){
   const f=p.fleet
@@ -60,7 +60,13 @@ export function updateFlight(r:Mission,s:Track|State){
 export function sync(p:Programme,f:Fleet,line?:string){
   if(line)record(p.fleet.history,line)
   p.fleet.last=f
-  for(const s of f.ships)updateFlight(mission(p,s.id),s)
+  for(const s of f.ships){
+    updateFlight(mission(p,s.id),s)
+    if(s.meeting?.mode==='complete'&&s.meeting.matched){
+      const host=mission(p,s.meeting.target)
+      if(host.goal===11)host.winner=true
+    }
+  }
 }
 const difference=(a:V3,b:V3):V3=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]]
 export function relative(active:Track,target:Track){
@@ -70,8 +76,14 @@ export function relative(active:Track,target:Track){
   return {range,closing,speed:Math.hypot(...v)}
 }
 
-export function objective(s:Pick<State,'period'|'maxHeight'|'periapsis'>&{lab?:Spacewalk|null,twins?:Pair|null,journey?:Journey|null,planet?:PlanetFlight,landing?:Landing,capsule?:Capsule},d:Design,goal:number){
+export function objective(s:Pick<State,'period'|'maxHeight'|'periapsis'|'meeting'>&{lab?:Spacewalk|null,twins?:Pair|null,journey?:Journey|null,planet?:PlanetFlight,landing?:Landing,capsule?:Capsule},d:Design,goal:number){
   const orbit=s.period>0
+  if(goal===11){
+    const m=s.meeting
+    if(m?.mode==='complete'&&m.matched)return 1
+    if(m)return {depart:.38,drift:.55,brake:.74,settle:.92,complete:.55,cancelled:.25,failed:.25}[m.mode]
+    return orbit?Math.max(0,Math.min(.25,s.periapsis/150000*.25)):0
+  }
   if(goal===10){
     if(d.payload!==1)return 0
     if(s.capsule)return ({coast:.56,entry:.63,hot:.7,braking:.75,drogues:.82,mains:.9,final:.96,water:.99,splash:1,landfall:0,lost:0})[s.capsule.mode]

@@ -678,7 +678,7 @@ export async function openScene(canvas:HTMLCanvasElement){
     if(mode==='mounted')fov=T.MathUtils.clamp(fov*Math.exp(delta),22,100)
     else zoom=T.MathUtils.clamp(zoom*Math.exp(delta),mode==='map'?.35:.14,mode==='map'?60:4)
   }
-  return {atlas:earth.day.image as HTMLImageElement,draw,prepareMoon,prepareMars,prepareLanding,forecast,trail:chart.trail,fleet:chart.display,rebuild,pick,switchTo,turn,dolly,backend,mode:()=>mode,reset:()=>switchTo(mode),
+  return {atlas:earth.day.image as HTMLImageElement,draw,prepareMoon,prepareMars,prepareLanding,forecast,rendezvous:chart.rendezvous,trail:chart.trail,fleet:chart.display,rebuild,pick,switchTo,turn,dolly,backend,mode:()=>mode,reset:()=>switchTo(mode),
     mix:(s:State,rate:number)=>mode==='map'||mode==='design'||s.journey||s.planet?undefined:listen(s,camera,ground,rate,s.capsule?Math.hypot(...relative(s)):undefined),
     optics:()=>fov,setLens:(degrees:number)=>{fov=degrees},
     stats:()=>({backend,mode,low,capsule:returning?.root.visible?returning.stats():undefined,ground:soil?.stats(),lander:lander?.root.visible?lander.stats():undefined,lab:lab?.map.visible?{
@@ -687,7 +687,7 @@ export async function openScene(canvas:HTMLCanvasElement){
       mars:probe?.root.visible?mars?.stats():undefined,probe:probe?.root.visible?probe.stats():undefined,
       planetary:planetary.stats(),saathi:pair?.root.visible?[pair.a,pair.b].map(node=>({
         position:node.position.toArray(),rotation:node.quaternion.toArray(),
-        screen:node.position.clone().project(camera).toArray()})):undefined,trail:mode==='map'?chart.samples():0,traffic:mode==='map'?chart.traffic():0,calls:renderer.info.render.drawCalls,azimuth,elevation,zoom,fov,
+        screen:node.position.clone().project(camera).toArray()})):undefined,trail:mode==='map'?chart.samples():0,meetingPoints:mode==='map'?chart.meetingPoints():0,traffic:mode==='map'?chart.traffic():0,calls:renderer.info.render.drawCalls,azimuth,elevation,zoom,fov,
       units:[...model.units.values()].filter(o=>o.visible).map(o=>o.userData.unit),wake:wake.report()})}
 }
 export type Scene=Awaited<ReturnType<typeof openScene>>

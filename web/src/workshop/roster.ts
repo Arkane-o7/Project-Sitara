@@ -2,7 +2,7 @@ import {action,contents,distance,tag,row,clock} from './elements'
 import {mission,relative} from './fleet'
 import type {Mission,Programme} from './programme'
 
-export function roster(p:Programme,current:Mission|undefined,enable:(value:boolean)=>void,fly:(id:number)=>void){
+export function roster(p:Programme,current:Mission|undefined,enable:(value:boolean)=>void,fly:(id:number)=>void,meet:(id:number)=>void){
   const active=current?.slot,f=p.fleet.last
   const status=tag('div','','fleetTitle')
   const count=f?.ships.filter(t=>t.phase==='flying').length??0
@@ -15,7 +15,8 @@ export function roster(p:Programme,current:Mission|undefined,enable:(value:boole
     contents.append(tag('p',on?'New launches join this programme. All craft fly together. Solo practice leaves them paused.':
       'Share one clock between rockets. Leave one in orbit, launch another and switch between them. Each craft keeps its own fuel and controls.'),row(toggle))
   }else if(!active)contents.append(tag('p','You are in a solo flight. Return to the hangar to switch craft.'))
-  else contents.append(tag('p','Flying together. Orbit map marks other spacecraft in violet. Choosing a craft pauses on arrival.'))
+  else contents.append(tag('p',count>1?'Fly switches control. Meet plans a transfer from your active rocket. Violet marks the other flights on the map.':
+    'Park in orbit, then return to the hangar and launch a second rocket to meet this one.'))
   if(!f)return
   const pilot=f.ships.find(t=>t.id===active)
   for(const t of f.ships.slice().reverse()){
@@ -30,7 +31,12 @@ export function roster(p:Programme,current:Mission|undefined,enable:(value:boole
       const switchTo=action('Fly',()=>fly(t.id))
       switchTo.setAttribute('aria-label','Fly '+r.ship.name+', flight '+t.id)
       switchTo.id='ship'+t.id
-      header.append(switchTo)
+      if(pilot){
+        const plan=action('Meet',()=>meet(t.id),'bright')
+        plan.id='meet'+t.id
+        plan.setAttribute('aria-label','Meet '+r.ship.name+', flight '+t.id)
+        header.append(row(switchTo,plan))
+      }else header.append(switchTo)
     }
     item.append(header)
     if(t.phase==='flying'){
@@ -38,6 +44,12 @@ export function roster(p:Programme,current:Mission|undefined,enable:(value:boole
       const orbit=t.landing?'Moon · '+distance(t.landing.clearance)+' clearance':j?(j.captured?'Moon · '+distance(j.periapsis)+' × '+distance(j.apoapsis):
         distance(j.moonHeight)+' above Moon'):t.period&&t.periapsis>0?distance(t.periapsis)+' × '+distance(t.apoapsis):distance(t.height)+' altitude'
       item.append(tag('p',orbit+' · '+Math.floor(t.reserve)+' m/s left'))
+      const m=t.meeting
+      if(m){
+        const status=m.mode==='complete'?(m.matched?'Matched':'Missed'):m.mode==='cancelled'?'Cancelled':
+          m.mode==='failed'?'Lost contact':'Approaching'
+        item.append(tag('small',status+' · Flight '+m.target+' · Aim '+distance(m.gap)+' behind'))
+      }
       if(pilot&&!here){
         const approach=relative(pilot,t)
         const rate=approach.closing

@@ -46,6 +46,8 @@ In the 4185 build choose **Raise the orbit** and launch Aaroh 01. Select 100× a
 Presets use a two-body estimate. For long transfers beyond the two-hour input limit the suggested delay is zero. Check the actual [finite-burn preview](../research/workshop.md#finite-burns) before committing. The map draws the osculating conic at cutoff. The active stage supplies all thrust and fuel. Earlier trial designs and the rehearsal remain separate.
 
 ## Share a mission clock
+For a guided two-launch exercise, choose [Meet a spacecraft](setu.md). The new mission shares a clock automatically. You can also fly any eligible pair from **Fleet → Meet**.
+
 
 1. Open **Fleet** in the hangar, then **Launch with fleet**. Launch Aaroh 01 and leave it in orbit. Ordinary solo flights and the crew rehearsal stay on separate clocks.
 2. Open **Flight log → Back to hangar**. In **My rockets** choose Pragati 01. Its launch starts at the programme time, even between whole seconds. Your first craft will keep moving while you fly the second. The hangar itself holds time.

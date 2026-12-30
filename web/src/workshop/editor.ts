@@ -41,6 +41,8 @@ export function editor(archive:Archive,hooks:Hooks){
     const heavy=s.twr<=1
     const low=s.twr<1.15
     const warning=heavy?'Too heavy. Add engines or reduce fuel.':low?'Slow lift. Try an extra engine.':
+      p.goal===11&&s.deltaV<10800?'Try Aaroh 01 for more fuel.':
+      p.goal===11?'Fleet launch · '+(p.fleet.last?.ships.some(t=>t.phase==='flying'&&t.periapsis>=150000)?'Meet in orbit':'Park in orbit'):
       p.goal===10&&d.payload!==1?'Select Return capsule.':
       p.goal===10&&s.deltaV<8100?'Use Sagar 01 in My rockets for orbital return.':
       p.goal===9&&d.payload!==5?'Select the Moon lander.':
@@ -56,7 +58,7 @@ export function editor(archive:Archive,hooks:Hooks){
       p.goal===2&&d.payload!==3?'Fit the science lab for this mission.':
       p.goal===1&&s.deltaV<7800?'Short on speed. Try adding a cryogenic stage.':
       'Ready to launch'
-    $('#status').classList.toggle('warn',warning!=='Ready to launch')
+    $('#status').classList.toggle('warn',warning!=='Ready to launch'&&!warning.startsWith('Fleet launch'))
     $('#ratio').classList.toggle('warn',low)
     if(warning==='Ready to launch'&&p.fleet.enabled&&p.fleet.last){
       const shared=tag('span','Fleet · '+clock(p.fleet.last.clock*.05))
@@ -242,7 +244,7 @@ export function editor(archive:Archive,hooks:Hooks){
       actions.append(arrow(true),arrow(false),remove)
       parts.append(actions)
     }
-    if(p.fleet.enabled&&p.fleet.last&&p.goal!==8){
+    if((p.fleet.enabled||p.goal===11)&&p.fleet.last&&p.goal!==8){
       const shared=tag('p','Launch time follows the fleet. All spacecraft keep flying.')
       parts.append(shared)
     }else options('epoch','Launch light',['Dawn','Morning','Late morning','Noon','Evening','Night','Midnight'],

@@ -60,7 +60,17 @@ export type Capsule={
   maxLoad:number,bank:number,target:number,latitude:number,longitude:number,level:number,
   nearShore:boolean,ocean:boolean,sunElevation:number
 }
+export type Approach={
+  target:number,gap:number,departure:number,coast:number,brake:number,match:number,arrival:number,
+  first:V3,second:V3,cost:number
+}
+export type Meeting=Approach&({mode:'depart'|'drift'|'brake'|'settle'|'cancelled'|'failed'}|
+  {mode:'complete',miss:number,mismatch:number,matched:boolean})
+export type MeetingPath=Approach&{
+  reserve:number,miss:number,mismatch:number,minHeight:number,closest:number,arc:V3[],reference:V3[]
+}
 export type State={
+  meeting?:Meeting
   capsule?:Capsule
   landing?:Landing
   planet?:PlanetFlight
@@ -81,15 +91,16 @@ export type State={
 // Wall-clock independent core observations. Values stay in SI until display.
 export type Reading=[tick:number,x:number,y:number,z:number,speed:number,pitch:number,
   target:number,load:number,pressure:number,mass:number,active:number,solids:number]
-export type Reply={trace?:Reading[],result:number,message:string,state:State,preview?:State,groundTrack?:V3[],course?:Omit<Route,'arrival'>,
+export type Reply={trace?:Reading[],meeting?:MeetingPath,result:number,message:string,state:State,preview?:State,groundTrack?:V3[],course?:Omit<Route,'arrival'>,
   planetRoute?:Omit<PlanetRoute,'arrival'|'gate'>,fleet?:Fleet}
 export const isBurning=(s:State)=>s.burn.status==='turning'||s.burn.status==='firing'
-export const canDeploy=(s:State,d:Design)=>!s.twins&&!s.journey&&d.payload===4&&s.phase==='flying'&&
+export const approaching=(s:{meeting?:Meeting})=>!!s.meeting&&['depart','drift','brake','settle'].includes(s.meeting.mode)
+export const canDeploy=(s:State,d:Design)=>!approaching(s)&&!s.twins&&!s.journey&&d.payload===4&&s.phase==='flying'&&
   s.period>0&&s.periapsis>=150000&&!s.solids&&(s.inserted||!s.lever)&&!isBurning(s)
 export const onWalk=(s:State)=>!!s.lab&&s.lab.mode!=='inside'
-export const canWalk=(s:State,d:Design)=>d.payload===3&&!onWalk(s)&&!s.journey&&s.phase==='flying'&&
+export const canWalk=(s:State,d:Design)=>!approaching(s)&&d.payload===3&&!onWalk(s)&&!s.journey&&s.phase==='flying'&&
   !s.lab?.fixed&&(s.lab?.gas??1)>=.26&&s.period>0&&s.periapsis>=150000&&!s.solids&&(s.inserted||!s.lever)&&!isBurning(s)
-export const canPlan=(s:State)=>!s.capsule&&!onWalk(s)&&!s.twins&&!s.journey&&!s.planet&&s.phase==='flying'&&!s.solids&&s.periapsis>=100000&&s.period>0&&
+export const canPlan=(s:State)=>!approaching(s)&&!s.capsule&&!onWalk(s)&&!s.twins&&!s.journey&&!s.planet&&s.phase==='flying'&&!s.solids&&s.periapsis>=100000&&s.period>0&&
   s.reserve>=1&&(s.inserted||!s.lever)&&!isBurning(s)
 export const canDepart=(s:State)=>canPlan(s)&&s.periapsis>=150000&&s.apoapsis<=1200000
 export const canTransfer=(s:State,d:Design)=>d.payload===0&&canDepart(s)&&s.apoapsis<=950000&&

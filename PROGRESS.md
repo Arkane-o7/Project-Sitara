@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · [Setu in the Hangar](documentation/setu.md)
+
+- Use `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force` from main. A new mission pauses after each assisted orbit. Build again, choose a target and compare fuel, transfer time and both predicted trajectories. The browser saves the confirmed manoeuvre with the fleet. Replaying commands rebuilds its trajectory. Press N to follow events or X to stop.
+- Crew setu09 refreshed main, including native, WebAssembly, sources and 58 inputs. Setu10 initially lacked the new option. In web `ONLY=gl,gpu,small,short node --experimental-strip-types test/meeting.mjs` now flies both launches, changes the plan and reloads before and after arrival. Setu13 reached tick 211,920, requested offset 225 m and position error 0.00613 m across these four layouts. With ABORT=1 both desktop renderers cut at 324.247 m/s and restored. DETOUR=1 missed by 646.817 km after changing the target orbit. See artifacts/verify/setu13-{baseline,abort,miss}.
+- Setu14 caught clipped advice. The new 568 × 320 check passed in setu16 and the screenshots in setu16-fit.jpg show the parked instructions and unobstructed map. Current evidence is emulated headless Chromium. Next compare a two-vehicle shot against the flight state and test normal clocks.
+
 ## 2026-12-30 UTC · M5 · [Setu shared-clock transfer](research/setu.md)
 
 - New independent launch rendezvous commands. The preview flies the planned burns in copies. Execution spends fuel and observes both vehicles at a common tick. The target is free to manoeuvre. Stops cover departure, first cutoff, midcourse, turn, second ignition, second cutoff and arrival.

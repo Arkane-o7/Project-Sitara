@@ -27,7 +27,7 @@
           <label for="goal" class="eyebrow">Mission</label>
           <select id="goal">
             <option value="0">Reach space</option><option value="1">Make orbit</option>
-            <option value="10">Recover capsule</option><option value="2">Deliver a lab</option><option value="4">Raise the orbit</option><option value="5">Dock satellites</option><option value="6">Orbit the Moon</option><option value="9">Land on the Moon</option><option value="7">Spacewalk</option><option value="8">Orbit Mars</option><option value="3">Free flight</option>
+            <option value="10">Recover capsule</option><option value="2">Deliver a lab</option><option value="4">Raise the orbit</option><option value="11">Meet a spacecraft</option><option value="5">Dock satellites</option><option value="6">Orbit the Moon</option><option value="9">Land on the Moon</option><option value="7">Spacewalk</option><option value="8">Orbit Mars</option><option value="3">Free flight</option>
           </select>
           <p id="brief"></p>
         </div>
@@ -120,6 +120,12 @@
       </div>
       <div id="caption" hidden></div>
       <span class="sr" id="announce" aria-live="polite"></span>
+      <section id="meetControls" aria-label="Rendezvous" hidden>
+        <div><strong id="meetLeg"></strong><span id="meetRange"></span></div>
+        <div><strong id="meetVelocity"></strong><span id="meetDelta"></span></div>
+        <button id="meetStop" aria-keyshortcuts="X" title="Cancel the whole transfer · X">Stop</button>
+        <button id="meetNext" class="bright" aria-keyshortcuts="N" title="Advance to the next event and pause · N">Next</button>
+      </section>
       <section id="controls" aria-label="Rocket controls">
         <div id="steering">
           <button id="assist" aria-pressed="true">Guidance on</button>
@@ -137,6 +143,7 @@
           <input type="range" id="throttle" min="0" max="100" step="1" value="100">
         </div>
         <div id="release">
+          <button id="meetStart" class="bright" hidden>Build second rocket</button>
           <button id="automatic" aria-pressed="true">Auto stage</button>
           <button id="moonOpen" class="bright" aria-keyshortcuts="N" hidden>Fly to Moon</button>
           <button id="marsOpen" class="bright" aria-keyshortcuts="N" hidden>Fly to Mars</button>

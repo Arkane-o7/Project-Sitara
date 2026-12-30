@@ -1,5 +1,5 @@
 # Known issues and untested targets
-- The [Setu flight core](research/setu.md) has no browser controls yet. Its ideal measurements, single long-way transfer and two-vehicle clearance checks limit what the player can plan. Orbit spacing or reserve can prevent an intercept. No close approach or docking from these separate launches yet.
+- [Setu](documentation/setu.md) in the development Hangar uses ideal measurements, a single long-way transfer and two-vehicle clearance checks. Orbit spacing or reserve can prevent an intercept. The two map markers can overlap when very close. No coupled flight from separate launches yet. Web 42 predates this feature.
 
 - The [ascent log](documentation/hangar.md#review-ascent) is in development builds after Web 42. It covers up to 30 minutes of stack flight. Sampling can miss a peak. It measures forces over the last physics step. The map's past path is an inertial projection. Small changes near release can be hard to distinguish at Earth scale.
 

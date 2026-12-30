@@ -15,12 +15,16 @@ export const missions=[
   {title:'Spacewalk',brief:'Launch a science lab. Go outside, reconnect the solar array and get back inside.'},
   {title:'Orbit Mars',brief:'Send a probe from Earth orbit. Brake before the closest pass to stay at Mars.'},
   {title:'Land on the Moon',brief:'Reach lunar orbit, pick a landing site and bring Indu down gently.'},
-  {title:'Recover capsule',brief:'Reach orbit, slow down over Earth and land your uncrewed capsule at sea.'}
+  {title:'Recover capsule',brief:'Reach orbit, slow down over Earth and land your uncrewed capsule at sea.'},
+  {title:'Meet a spacecraft',brief:'Fly two rockets on one clock. Park one in orbit, then launch the other to meet it.'}
 ]
 
 export {objective} from './fleet'
 export function guidance(s:State,d:Design,goal:number){
   if(s.capsule)return capsuleAdvice(s.capsule)
+  if(s.phase==='flying'&&goal===11&&canPlan(s)&&s.periapsis>=150000)
+    return s.meeting?.mode==='complete'?(s.meeting.matched?'Matched at arrival. Watch the distance as you drift.':'Missed the target. Review both orbits in Fleet.'):
+      'Use Fleet to choose a target or build a second rocket.'
   if(s.phase==='flying'&&goal===10&&d.payload!==1)return 'Fit a return capsule or try Sagar 01 under My rockets.'
   if(s.phase==='flying'&&d.payload===1&&!isBurning(s)){
     if(s.inserted&&s.periapsis>100000&&s.active===s.stages.length-1)return 'N opens a return forecast. Aim for open water.'

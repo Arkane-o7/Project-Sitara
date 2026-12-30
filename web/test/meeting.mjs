@@ -1,0 +1,158 @@
+// Setu. Fly two independent launches and compare the actual arrival with the preview.
+import assert from 'node:assert/strict'
+import {play} from './workshop-pilot.mjs'
+
+const abort=process.env.ABORT==='1',detour=process.env.DETOUR==='1'
+let reference
+await play(async({tag,page,frame,press,shot,tap,wait,start,ready,width,height,touch})=>{
+  const visible=async id=>{
+    await page.locator(id+':enabled:visible').waitFor()
+    const box=await page.locator(id).boundingBox()
+    assert.ok(box&&box.x>=-.5&&box.y>=-.5&&box.x+box.width<=width+.5&&box.y+box.height<=height+.5,
+      id+' outside '+width+'×'+height+' '+JSON.stringify(box))
+  }
+  const idle=()=>wait(()=>!document.querySelector('#panel').open&&!document.querySelector('#launch').disabled)
+  const flying=()=>wait(()=>JSON.parse(window.render_game_to_text()).playing&&!document.querySelector('#panel').open)
+  const clear=async()=>{await page.locator('#view').focus();return frame()}
+  const solved=()=>page.waitForFunction(()=>document.querySelector('#flyMeet')?.disabled===false,null,{timeout:40000})
+  const resume=async id=>{
+    await page.reload()
+    await ready()
+    await tap('#fleet')
+    await tap('#ship'+id)
+    await flying()
+    return frame()
+  }
+  assert.equal(await page.locator('#goal option[value="11"]').count(),1,'Need a two-launch mission')
+  await page.selectOption('#goal','11')
+  await idle()
+  await start()
+  const first=await frame(700000)
+  assert.equal(first.fleet.active,1)
+  assert.ok(first.state.inserted&&first.paused&&!first.won)
+  await visible('#meetStart')
+  assert.ok(await page.locator('#instruments').evaluate(el=>el.scrollHeight<=el.clientHeight+1),'parked guidance clipped')
+  await shot('parked')
+  await tap('#meetStart')
+  await idle()
+  assert.equal(await page.locator('#goal').inputValue(),'11')
+  await page.locator('#name').fill('Setu 02')
+  await page.locator('#name').blur()
+  await idle()
+  await start()
+  const second=await frame(700000)
+  assert.ok(second.state.inserted&&second.paused&&!second.won)
+  assert.equal(second.fleet.active,2)
+  assert.equal(second.fleet.ships[0].tick,28000)
+  await tap('#meetStart')
+  await wait(()=>document.querySelector('#meet1'))
+  await shot('select')
+  await tap('#meet1')
+  await solved()
+  const preview=await shot('forecast')
+  assert.deepEqual(preview.fleet,second.fleet)
+  assert.ok(preview.meeting.cost>2900&&preview.meeting.cost<3000)
+  assert.ok(preview.meeting.arc.length>80)
+  assert.equal(preview.scene.meetingPoints,141)
+  assert.equal(preview.meeting.target,1)
+  assert.equal(preview.meeting.gap,500)
+  assert.equal(preview.meeting.departure,15600)
+  await page.selectOption('#meetTrim','300')
+  await solved()
+  const cheaper=await frame()
+  assert.ok(cheaper.meeting.cost<preview.meeting.cost-300&&cheaper.meeting.arrival>preview.meeting.arrival)
+  assert.equal(cheaper.fleet.clock,second.fleet.clock)
+  await page.selectOption('#meetGap','225')
+  await solved()
+  const plan=(await frame()).meeting
+  assert.equal(plan.gap,225)
+  await tap('#flyMeet')
+  await flying()
+  const planned=await clear()
+  assert.equal(planned.state.meeting.mode,'depart')
+  assert.equal(planned.mode,'map')
+  assert.equal(planned.state.tick,14000)
+  assert.equal(planned.scene.meetingPoints,141)
+  assert.ok(await page.locator('#notice').isHidden(),'old launch message')
+  assert.ok(planned.paused)
+  await visible('#meetNext')
+  await visible('#meetStop')
+  await shot('armed')
+  const next=async()=>{
+    if(touch){await tap('#meetNext');return frame()}
+    return press('n')
+  }
+  const depart=await next()
+  assert.equal(depart.state.tick,plan.departure)
+  if(abort){
+    await clear()
+    await press('Space')
+    const mid=await frame(25000)
+    assert.equal(mid.state.burn.status,'firing')
+    await press('x')
+    const stopped=await frame()
+    assert.equal(stopped.state.meeting.mode,'cancelled')
+    assert.deepEqual(stopped.state.fuel,mid.state.fuel)
+    assert.ok(stopped.state.throttle===0&&!stopped.won)
+    await shot('cut')
+    assert.deepEqual((await resume(2)).state,stopped.state)
+    console.log(tag,'cut under power and reloaded',stopped.state.burn.delivered)
+    return
+  }
+  const cutoff=await next()
+  assert.equal(cutoff.state.tick,plan.coast)
+  assert.equal(cutoff.state.meeting.mode,'drift')
+  assert.ok(cutoff.state.fuel.at(-1)<planned.state.fuel.at(-1))
+  await shot('coast')
+  if(detour){
+    await tap('#fleet')
+    await tap('#ship1')
+    await flying()
+    await tap('#planOrbit')
+    await page.locator('#delay').fill('40')
+    await page.locator('#prograde').fill('20')
+    await wait(()=>document.querySelector('#flyBurn')?.disabled===false)
+    await tap('#flyBurn')
+    await flying()
+    await tap('#fleet')
+    await tap('#ship2')
+    await flying()
+    await clear()
+  }else{
+    const recovered=await resume(2)
+    assert.deepEqual(recovered.fleet,cutoff.fleet)
+    assert.deepEqual(recovered.state,cutoff.state)
+    assert.equal(recovered.scene.meetingPoints,141)
+    await clear()
+  }
+  let flight=await frame()
+  for(let stop=0;stop<6;stop++){
+    const old=flight.state.tick
+    flight=await next()
+    assert.ok(flight.state.tick>old)
+    if(flight.state.meeting.mode==='brake')await shot('brake')
+    if(flight.state.meeting.mode==='complete')break
+  }
+  assert.equal(flight.state.tick,plan.arrival)
+  assert.deepEqual(flight.state.r,plan.arc.at(-1))
+  assert.equal(flight.state.reserve,plan.reserve)
+  assert.equal(flight.state.meeting.matched,!detour)
+  assert.equal(flight.won,!detour)
+  assert.equal(flight.fleet.clock,second.fleet.clock+flight.state.tick-second.state.tick)
+  if(detour)assert.ok(flight.state.meeting.miss>50000)
+  else{
+    assert.deepEqual(flight.fleet.ships[0].r,plan.reference.at(-1))
+    assert.ok(flight.state.meeting.miss<.3)
+    assert.ok(Math.abs(Math.hypot(...flight.state.r.map((v,i)=>v-flight.fleet.ships[0].r[i]))-225)<.3)
+  }
+  await shot(detour?'missed':'reached')
+  await tap('#blueprints')
+  const report=await shot('result')
+  assert.ok(report.report.includes(detour?'Missed':'Matched'))
+  const restored=await resume(2)
+  assert.deepEqual(restored.fleet,flight.fleet)
+  assert.equal(restored.won,!detour)
+  if(reference)assert.deepEqual(restored.fleet,reference)
+  reference=restored.fleet
+  console.log(tag,'two launches, offset',plan.gap,'m, arrival',flight.state.tick,'m error',flight.state.meeting.miss)
+})
