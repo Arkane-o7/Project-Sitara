@@ -9,7 +9,8 @@ constexpr double probeDry=600., probeLoad=720., probeVe=3080., probeThrust=1760.
 constexpr int calendarEnd=420*86400*20;
 
 struct PlanetRoute {
-    int delay{},ticks{},brakeAt{};
+    int delay{},ticks{},brakeAt{},intercept{},clockAngle{};
+    bool corrected{};
     long long forward{},up{},normal{};
     double height{},speed{},infinity{},brake{};
     Vec3 earth{},mars{},craft{};
@@ -32,6 +33,9 @@ struct Expedition {
 const char* leaveEarth(Workshop&,int delay,long long forward,long long up,long long normal);
 const char* plotMars(const Workshop&,int days,int altitude,int along,int vertical,PlanetRoute&,Workshop&);
 const char* capture(Workshop&,int requested);
+const char* refineMars(const Workshop&,int intercept,int altitude,int angle,int along,int up,PlanetRoute&,Workshop&);
+const char* afterCutoff(const Workshop&,int intercept,PlanetRoute&);
+const char* redirect(Workshop&,long long a,long long b,long long c);
 State planetEarth(double world);
 State planetMars(double world);
 Quaternion marsRotation(double world);

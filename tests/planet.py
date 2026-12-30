@@ -110,6 +110,22 @@ def expedition(send):
     assert partial['planet']['propellant']==lit['planet']['propellant']
     missed=cruise(72000)
     assert missed['planet']['outward']>0 and not missed['planet']['captured']
+    # Braking too long passes through a safe osculating orbit before
+    # dropping the low point into the planet. Credit needs a cutoff.
+    for cancel in (False,True):
+        earth()
+        inject()
+        cruise(route['brakeAt'])
+        shop('capture '+str(int(gate['reserve']*100)))
+        running=shop('step 18000')['state']
+        assert running['burn']['status']=='firing'
+        assert running['planet']['periapsis']>125000 and 0<running['planet']['apoapsis']<500e6
+        assert not running['planet']['captured']
+        if cancel:
+            assert shop('cancel')['state']['planet']['captured']
+        else:
+            over=shop('burn')['state']['planet']
+            assert not over['captured'] and over['periapsis']<0
     for error in (100,-60):
         earth()
         offset=shop('red 268 400 %d 0'%error)['planetRoute']
@@ -124,6 +140,53 @@ def expedition(send):
             shop('cruise 10',False)
         else:
             assert not actual['entry'] and actual['height']>2e6
+    # Recover the same atmospheric entry risk above using a real
+    # on-board trim, without re-launching or editing the initial vector.
+    earth()
+    bad=shop('red 268 400 100 0')['planetRoute']
+    shop(bad['command'])
+    release=shop('burn')['state']
+    target=home['tick']+268*1728000
+    retarget=f'retarget {target} 500 0 0 0'
+    assert shop(retarget,False)['state']==release
+    middle=cruise(bad['ticks']//2)
+    for wrong in (f'retarget {target} 300 -181 0 0', f'retarget {target} 50 0 0 0',
+                  f'retarget {middle["tick"]} 350 0 0 0', 'redirect 0 0 0','redirect 25000000 0 0'):
+        assert shop(wrong,False)['state']==middle
+    change=shop(retarget)
+    assert change['state']==middle
+    fixed=change['planetRoute']
+    assert fixed['corrected'] and fixed['intercept']==target
+    assert 485000<fixed['height']<515000 and fixed['command'].startswith('redirect ')
+    polar=shop(f'retarget {target} 500 75 0 0')['planetRoute']
+    assert 485000<polar['height']<515000 and math.dist(polar['position'],fixed['position'])>2000000
+    assert shop(f'pass {target}',False)['state']==middle
+    shop(polar['command'])
+    shop('step 1240')
+    failed=shop('cancel')['state']
+    updated=shop(f'pass {target}')
+    revised=updated['planetRoute']
+    assert updated['state']==failed and revised['height']!=polar['height']
+    assert revised['command']==polar['command']
+    actual=cruise(revised['ticks'])
+    assert abs(actual['planet']['height']-revised['height'])<.05
+    earth()
+    shop(bad['command'])
+    shop('burn')
+    assert cruise(bad['ticks']//2)==middle
+    trim=shop(fixed['command'])['state']
+    assert trim['planet']['correcting'] and trim['tick']==middle['tick']
+    shop('step 1200')
+    firing=shop('step 1')['state']
+    assert 0<firing['thrust']<=44.01
+    finish=shop('burn')['state']
+    assert finish==change['preview']
+    assert 715<finish['planet']['propellant']<720 and not finish['planet']['correcting']
+    print('Corrected pass',fixed['height'],'m, cost',finish['burn']['delivered'],'m/s')
+    coast=cruise(fixed['brakeAt'])
+    assert shop(retarget,False)['state']==coast
+    shop('capture 0')
+    assert shop('burn')['state']['planet']['captured']
     early=earth(ticks=100)
     assert shop(request,False)['state']==early
     other=earth(start=65880,ticks=14500)

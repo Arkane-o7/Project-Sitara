@@ -81,7 +81,7 @@ void Expedition::advance(Workshop& w,int ticks){
         if(maneuvre){
             // The probe has an independent storable propulsion system.
             // Slew the axis before opening the valves, then track retrograde.
-            const auto goal=pose(-rel.v,-anchor.r);
+            const auto goal=pose(burn.correction?burn.request:-rel.v,-anchor.r);
             w.body.att.q=blend(initial,goal,1.+(anchorTick-burn.target+1)/1200.);
             if(burn.mode==Burn::turning&&anchorTick>=burn.target){
                 burn.ignition=anchorTick;
@@ -89,7 +89,9 @@ void Expedition::advance(Workshop& w,int ticks){
             }
             if(burn.mode==Burn::firing){
                 const double demand=-kg*scalar::expm1(-(burn.request.length()-burn.delivered)/probeVe);
-                spent=std::min({demand,propellant,h*probeThrust/probeVe});
+                // Two small axial jets share the tank with the main engines.
+                const double available=burn.correction?44.:probeThrust;
+                spent=std::min({demand,propellant,h*available/probeVe});
                 force=w.body.att.q.apply(Z)*(spent*probeVe/h);
             }
         }
@@ -133,7 +135,7 @@ void Expedition::advance(Workshop& w,int ticks){
         if(maneuvre){
             propellant-=spent;
             w.thrust=spent*probeVe/h;
-            w.throttle=w.thrust/probeThrust;
+            w.throttle=w.thrust/(burn.correction?44.:probeThrust);
             w.load=w.thrust/(kg*g0);
             w.peakLoad=std::max(w.peakLoad,w.load);
             burn.delivered+=probeVe*scalar::log(kg/(kg-spent));
@@ -178,13 +180,14 @@ void Expedition::snapshot(const Workshop& w,std::ostream& out) const{
     const double distance=rel.r.length(),height=distance-marsRadius;
     const auto point=q.back(rel.r.unit());
     out<<"{\"release\":"<<release<<",\"stageFuel\":"<<stageFuel
+       <<",\"correcting\":"<<(w.burn.correction&&w.burn.running())
        <<",\"dry\":"<<probeDry<<",\"propellant\":"<<propellant<<",\"capacity\":"<<probeLoad
        <<",\"mu\":"<<marsMu<<",\"radius\":"<<marsRadius<<",\"distance\":"<<distance
        <<",\"earthRange\":"<<range<<",\"lightTime\":"<<range/c0<<",\"height\":"<<height
        <<",\"speed\":"<<rel.v.length()<<",\"outward\":"<<rel.v.dot(rel.r.unit())
        <<",\"solarRange\":"<<sun.r.length()<<",\"solarSpeed\":"<<sun.v.length()
        <<",\"minimum\":"<<std::min(minimum,height)<<",\"nearest\":"<<(height<minimum?w.tick:nearest)
-       <<",\"entry\":"<<entered<<",\"captured\":"<<captured<<",\"period\":"<<orbit.period
+       <<",\"entry\":"<<entered<<",\"captured\":"<<(captured&&!w.burn.running())<<",\"period\":"<<orbit.period
        <<",\"periapsis\":"<<orbit.periapsis<<",\"apoapsis\":"<<orbit.apoapsis
        <<",\"latitude\":"<<scalar::asin(std::clamp(point.y,-1.,1.))/rad
        <<",\"longitude\":"<<scalar::atan2(-point.z,point.x)/rad

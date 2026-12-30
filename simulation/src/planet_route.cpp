@@ -56,7 +56,7 @@ struct Target {
     Vec3 offset;
     Vec3 error(const Workshop& test,double before) const {
         const double gate=t-before;
-        const auto x=leg(test.expedition.anchor,test.world(),gate);
+        const auto x=leg(test.expedition.anchor,test.start+test.expedition.anchorTick*h,gate);
         const auto m=planetMars(gate);
         const auto v=x.v-m.v,r=x.r-m.r;
         const auto direction=v.unit();
@@ -130,7 +130,7 @@ void closestPass(const Workshop& cut,double arrival,PlanetRoute& result){
     const double r=local.r.length();
     const double goal=std::sqrt(marsMu*(2/r-2/(r+marsRadius+70.e6)));
     result.brake=std::max(0.,result.speed-goal+65.);
-    const double duration=-(probeDry+probeLoad)*probeVe*scalar::expm1(-result.brake/probeVe)/probeThrust;
+    const double duration=-(probeDry+cut.expedition.propellant)*probeVe*scalar::expm1(-result.brake/probeVe)/probeThrust;
     result.brakeAt=elapsed-int(std::round((60+.54*duration)*20));
 }
 void vec(std::ostream& o,Vec3 p){o<<'['<<p.x<<','<<p.y<<','<<p.z<<']';}
@@ -212,6 +212,7 @@ const char* plotMars(const Workshop& w,int days,int altitude,int along,int verti
         guess=guess-correction*std::min(1.,800./std::max(1.,correction.length()));
     }
     if(!solved)return "This plane misses the window. Try a later flight or change the crossing time.";
+    plan.intercept=w.tick+days*86400*20;
     plan.delay=delay;
     plan.forward=std::llround(guess.x/unit)+along*1000LL;
     plan.up=std::llround(guess.y/unit)+vertical*1000LL;
@@ -223,8 +224,119 @@ const char* plotMars(const Workshop& w,int days,int altitude,int along,int verti
     closestPass(preview,arrival,plan);
     return nullptr;
 }
+namespace {
+constexpr int ticksPerDay=86400*20;
+const char* trimWindow(const Workshop& w){
+    if(!w.expedition.active||w.burn.running()||w.expedition.captured)
+        return "Correct a probe coasting toward Mars";
+    if(w.tick-w.expedition.release<ticksPerDay)return "Wait a day after release";
+    if(w.world()>418*day)return "Too close to the end of the planetary tables";
+    const auto delta=w.body.s+planetEarth(w.world())+planetMars(w.world())*-1.;
+    if(delta.r.length()<5.e8||delta.r.dot(delta.v)>=0)return "Correct before the final Mars approach";
+    return nullptr;
+}
+// Hand the controller a fixed inertial vector. The correction jets rotate
+// with the probe. Flight dynamics still apply during the slew and firing.
+void trimCommand(Workshop& w,Vec3 dv){
+    auto& e=w.expedition;
+    e.initial=w.body.att.q;
+    e.anchor=w.body.s+planetEarth(w.world());
+    e.anchorTick=w.tick;
+    w.burn={Burn::turning,dv,w.tick+1200};
+    w.burn.planetary=w.burn.correction=true;
+}
+}
+const char* redirect(Workshop& w,long long a,long long b,long long c){
+    if(auto error=trimWindow(w))return error;
+    const Vec3 delta{a*unit,b*unit,c*unit};
+    const double speed=delta.length();
+    if(speed<.001)return "Below the 1 mm/s minimum correction";
+    if(speed>20||speed>w.reserve())return "Correction must fit the tank and stay below 20 m/s";
+    trimCommand(w,delta);
+    return nullptr;
+}
+const char* refineMars(const Workshop& w,int intercept,int altitude,int angle,int along,int up,
+                       PlanetRoute& plan,Workshop& preview){
+    if(auto error=trimWindow(w))return error;
+    if(intercept<w.tick+2*ticksPerDay||intercept>calendarEnd-w.start*20-8*ticksPerDay)
+        return "Choose an encounter at least two days away";
+    if(altitude<180||altitude>6000||angle< -180||angle>180||along< -250||along>250||up< -2500||up>2500)
+        return "Check pass height, angle and fine adjustments";
+    const double arrival=w.start+intercept*h;
+    const double gate=.38*day;
+    const auto origin=w.body.s+planetEarth(w.world());
+    const auto inbound=leg(origin,w.world(),arrival-gate);
+    const auto relative=inbound+planetMars(arrival-gate)*-1.;
+    const auto arrivalAxis=relative.v.unit();
+    const auto sunlight=-planetMars(arrival).r.unit();
+    const auto side=(sunlight-arrivalAxis*arrivalAxis.dot(sunlight)).unit();
+    const Target target{arrival,marsRadius+1000.*altitude,Quaternion::about(arrivalAxis,angle*rad).apply(side)};
+    const auto cost=[&](Vec3 dv){
+        auto test=w;
+        // Rebase on the current state even for zero velocity change.
+        test.expedition.anchor=origin;
+        test.expedition.anchorTick=w.tick;
+        if(dv.length()>1.e-8){
+            trimCommand(test,dv);
+            test.throughBurn();
+        }
+        return target.error(test,gate);
+    };
+    Vec3 guess{};
+    bool solved=false;
+    // Solve for the three components with the actual finite burns. There
+    // is no addition to the live spacecraft velocity when changing aim.
+    for(int k=0;k<10;k++){
+        const auto d=cost(guess);
+        if(d.length()<40.){solved=true;break;}
+        const double shift=.0002;
+        const auto a=(cost(guess+X*shift)-d)/shift;
+        const auto b=(cost(guess+Y*shift)-d)/shift;
+        const auto c=(cost(guess+Z*shift)-d)/shift;
+        const double det=a.dot(b.cross(c));
+        if(!std::isfinite(det)||std::abs(det)<1.)break;
+        const Vec3 v{d.dot(b.cross(c)),d.dot(c.cross(a)),d.dot(a.cross(b))};
+        guess=guess-v/det;
+        if(!std::isfinite(guess.length())||guess.length()>20||guess.length()+shift>w.reserve())break;
+    }
+    if(!solved)return "Too far off course. Try a closer target or a smaller angle.";
+    const auto outward=origin.r.unit();
+    const auto direction=(origin.v-outward*origin.v.dot(outward)).unit();
+    const auto trim=guess+direction*(along*.001)+outward*(up*.001);
+    plan.corrected=true;
+    plan.clockAngle=angle;
+    plan.intercept=intercept;
+    plan.delay=60;
+    plan.forward=std::llround(trim.x/unit);
+    plan.up=std::llround(trim.y/unit);
+    plan.normal=std::llround(trim.z/unit);
+    preview=w;
+    if(const auto why=redirect(preview,plan.forward,plan.up,plan.normal))return why;
+    preview.throughBurn();
+    if(preview.burn.mode!=Burn::complete)return "The probe cannot finish the correction";
+    closestPass(preview,arrival,plan);
+    return nullptr;
+}
+const char* afterCutoff(const Workshop& w,int intercept,PlanetRoute& route){
+    if(!w.expedition.active||!w.burn.correction||w.burn.mode!=Burn::cancelled||w.tick!=w.burn.finish||
+       intercept<w.tick+ticksPerDay||intercept>calendarEnd-w.start*20-8*ticksPerDay)
+        return "Forecast immediately after stopping a course correction";
+    route.corrected=true;
+    route.intercept=intercept;
+    // Keep the command for the journal. This projection begins at actual
+    // engine cutoff, including all propellant spent before cancellation.
+    route.forward=std::llround(w.burn.request.x/unit);
+    route.up=std::llround(w.burn.request.y/unit);
+    route.normal=std::llround(w.burn.request.z/unit);
+    closestPass(w,w.start+intercept*h,route);
+    return nullptr;
+}
 void PlanetRoute::snapshot(std::ostream& o) const{
-    o<<"{\"command\":\"outbound "<<delay<<' '<<forward<<' '<<up<<' '<<normal
+    o<<"{\"corrected\":"<<corrected<<",\"intercept\":"<<intercept<<",\"clockAngle\":"<<clockAngle
+     <<",\"command\":\"";
+    if(corrected)o<<"redirect ";
+    else o<<"outbound "<<delay<<' ';
+    o<<forward<<' '<<up<<' '<<normal
      <<"\",\"delay\":"<<delay<<",\"forward\":"<<forward*unit<<",\"up\":"<<up*unit
      <<",\"normal\":"<<normal*unit<<",\"ticks\":"<<ticks<<",\"seconds\":"<<ticks*h
      <<",\"brakeAt\":"<<brakeAt<<",\"height\":"<<height<<",\"speed\":"<<speed

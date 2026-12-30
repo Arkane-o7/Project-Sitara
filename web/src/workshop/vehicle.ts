@@ -31,7 +31,7 @@ export type Route={
   height:number,speed:number,moon:V3,position:V3,points:V3[],arrival:number
 }
 export type PlanetFlight={
-  release:number,stageFuel:number,dry:number,propellant:number,capacity:number,mu:number,radius:number,
+  release:number,stageFuel:number,correcting:boolean,dry:number,propellant:number,capacity:number,mu:number,radius:number,
   distance:number,earthRange:number,lightTime:number,height:number,speed:number,outward:number,solarRange:number,
   solarSpeed:number,minimum:number,nearest:number,entry:boolean,captured:boolean,period:number,periapsis:number,
   apoapsis:number,latitude:number,longitude:number,attitude:Quat,earth:V3,mars:V3,velocity:V3,
@@ -40,7 +40,7 @@ export type PlanetFlight={
 export type PlanetRoute={
   command:string,delay:number,forward:number,up:number,normal:number,ticks:number,seconds:number,brakeAt:number,
   height:number,speed:number,infinity:number,brake:number,earth:V3,mars:V3,position:V3,points:V3[],
-  earthTrack:V3[],marsTrack:V3[],arrival:number,gate:number
+  earthTrack:V3[],marsTrack:V3[],arrival:number,gate:number,corrected:boolean,intercept:number,clockAngle:number
 }
 export type State={
   planet?:PlanetFlight
@@ -71,6 +71,9 @@ export const canPlan=(s:State)=>!onWalk(s)&&!s.twins&&!s.journey&&!s.planet&&s.p
 export const canDepart=(s:State)=>canPlan(s)&&s.periapsis>=150000&&s.apoapsis<=1200000
 export const canTransfer=(s:State,d:Design)=>d.payload===0&&canDepart(s)&&s.apoapsis<=950000&&
   s.active+1===s.fuel.length&&s.world<=172800&&s.reserve>=4750
+export const canRetarget=(s:State,c?:PlanetRoute)=>!!s.planet&&!!c&&!isBurning(s)&&s.phase==='flying'&&
+  s.tick-s.planet.release>=1728000&&s.planet.outward<0&&!s.planet.captured&&s.planet.distance>=5e8&&
+  c.intercept-s.tick>=3456000&&s.reserve>=.001
 export const canCapture=(s:State)=>!!s.planet&&s.phase==='flying'&&s.planet.height<=7000000&&s.reserve>=.05&&
   !isBurning(s)&&s.world<=419*86400
 export const payloads=['Survey probe','Return capsule','Orbital vehicle','Science lab','Twin satellites']

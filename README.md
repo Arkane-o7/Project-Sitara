@@ -5,7 +5,7 @@ Pilot a fictional Gaganyaan rehearsal from Sriharikota. Choose assistance, steer
 
 ## Local playable package
 
-[Fly to Mars in the development Hangar](http://127.0.0.1:4185/hangar.html) · [Low graphics](http://127.0.0.1:4185/hangar.html?backend=gl&quality=low) · [Controls and checks](documentation/lohit.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Choose **My rockets → Lohit 01 → Launch → 100× → Fly to Mars → Depart**. Press **Space** to see the halves clear the probe. Try **Approach → V** for the globe. Choose **Braking point → Brake → Brake now** to stay at Mars.
+[Fly to Mars in the development Hangar](http://127.0.0.1:4185/hangar.html) · [Low graphics](http://127.0.0.1:4185/hangar.html?backend=gl&quality=low) · [Controls and checks](documentation/lohit.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Choose **My rockets → Lohit 01 → Launch → 100× → Fly to Mars → Depart**. Press **Space** to see the halves clear the probe. Try **Halfway → Correct** for a course change and **Approach → V** for the globe. Choose **Braking point → Brake → Brake now** to stay at Mars.
 
 
 [Play Web 38](http://127.0.0.1:4388/flight.html) · [Escape tests](http://127.0.0.1:4388/history.html) · [Low graphics](http://127.0.0.1:4388/history.html?backend=gl&quality=low) · [Offline checks](documentation/history.md#web-38). From main run `python3 .local/crew-loop/artifacts/package/Sitara-Web-38-Escape/serve_web.py --port 4388`. Choose **History → 2018 → Launch**. **N** advances to a cue. **Enter** acts. In TV-D1 use **W/S** to trim pitch. Press **V** twice to watch the pad fall away. **F2** opens photo mode and **F3** records.

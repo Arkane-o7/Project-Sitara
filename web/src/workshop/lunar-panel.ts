@@ -7,6 +7,7 @@ const canBrake=(s:State)=>!!s.journey&&s.journey.moonHeight<=8000000&&s.reserve>
 
 export function lunarHUD(s:State,route:Route|undefined,coasting:boolean){
   const j=s.journey
+  button('correctMars').hidden=true
   $('#moonControls').hidden=$('#moonData').hidden=!j
   if(!j)return
   text('remoteHeight','Moon alt.')
@@ -17,6 +18,7 @@ export function lunarHUD(s:State,route:Route|undefined,coasting:boolean){
   button('approachMoon').title='Stop 10 minutes before the pass'
   button('coastMoon').title='Coast to the predicted lunar pass'
   button('coastMoon').classList.add('bright')
+  button('halfMoon').classList.remove('bright')
   const burning=isBurning(s)
   const ahead=route&&route.arrival>s.tick&&!j.captured
   const brake=canBrake(s)

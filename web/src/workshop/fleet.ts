@@ -9,7 +9,7 @@ export type Fleet={active:number,clock:number,ships:Track[]}
 export type Operations={enabled:boolean,history:string[],last?:Fleet}
 export const empty=():Operations=>({enabled:false,history:[]})
 export const accepts=(line:string)=>typeof line==='string'&&line.length<=512&&
-  /^(go|outbound \d+ \d+ -?\d+ -?\d+|cruise \d+|capture \d+|walk|guide|repair|haul|grip|board|push -?[01] -?[01] -?[01] \d+|stage|inject \d+ \d+ -?\d+|brake \d+|sail \d+|deploy|dock|undock|hold|jet -?[01] -?[01] -?[01] \d+|link -?[01]|plan \d+ -?\d+ -?\d+ -?\d+|burn|cancel|helm -?\d+ \d+ \d+ [01] [01]|roll -?[01]|step \d+)$/.test(line)
+  /^(go|redirect -?\d+ -?\d+ -?\d+|outbound \d+ \d+ -?\d+ -?\d+|cruise \d+|capture \d+|walk|guide|repair|haul|grip|board|push -?[01] -?[01] -?[01] \d+|stage|inject \d+ \d+ -?\d+|brake \d+|sail \d+|deploy|dock|undock|hold|jet -?[01] -?[01] -?[01] \d+|link -?[01]|plan \d+ -?\d+ -?\d+ -?\d+|burn|cancel|helm -?\d+ \d+ \d+ [01] [01]|roll -?[01]|step \d+)$/.test(line)
 
 export function validFleet(p:Programme){
   const f=p.fleet

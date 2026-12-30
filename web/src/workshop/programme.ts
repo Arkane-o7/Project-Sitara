@@ -64,7 +64,11 @@ export function guidance(s:State,d:Design,goal:number){
   if(s.burn.status==='stopped')return 'Burn stopped. Check altitude and propellant.'
   if(s.planet){
     const m=s.planet
-    if(m.captured)return 'Mars orbit. V looks down. Try F2 when the Sun is low.'
+    if(m.captured){
+      const light=s.r.reduce((v,n,i)=>v+(n-m.mars[i])*s.sun[i],0)
+      return light<0&&m.distance**2-light**2<m.radius**2?
+        'In shadow. Coast ¼ orbit to look for sunlight.':'Mars orbit. V looks down. Try F2 when the Sun is low.'
+    }
     if(m.height<=7e6)return m.outward>0?'Pass behind you. Check the braking forecast.':'Brake to stay at Mars. Fly past for a close look.'
     if(m.outward>0&&m.minimum<2e9)return 'Leaving Mars. Use Flight log to try another approach.'
     return 'Coast toward Mars. Stop at Braking point to enter orbit.'
@@ -118,7 +122,8 @@ function validPath(r:Mission){
   const c=r.planetRoute
   if(!c)return true
   const point=(v:unknown)=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)
-  return !r.slot&&r.ship.payload===0&&accepts(c.command)&&c.command.startsWith('outbound ')&&r.log.includes(c.command)&&
+  return !r.slot&&r.ship.payload===0&&accepts(c.command)&&c.command.startsWith(c.corrected?'redirect ':'outbound ')&&r.log.includes(c.command)&&
+    (c.intercept===undefined||Number.isSafeInteger(c.intercept)&&c.intercept>0&&c.intercept<=725760000)&&
     [c.earth,c.mars,c.position].every(point)&&Array.isArray(c.points)&&c.points.length>=2&&c.points.length<256&&
     c.points.every(point)&&[c.earthTrack,c.marsTrack].every(v=>Array.isArray(v)&&v.length===c.points.length&&v.every(point))&&
     [c.gate,c.ticks,c.brakeAt,c.arrival].every(Number.isSafeInteger)&&

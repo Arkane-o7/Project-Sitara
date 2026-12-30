@@ -36,7 +36,7 @@ struct Burn {
     Vec3 request{};
     int target{}, ignition{-1}, finish{-1};
     double delivered{};
-    bool injection{},braking{},planetary{};
+    bool injection{},braking{},planetary{},correction{};
     bool running() const {return mode==turning || mode==firing;}
     const char* status() const {
         constexpr const char* names[]={"idle","turning","firing","complete","cancelled","stopped"};

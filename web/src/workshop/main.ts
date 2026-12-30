@@ -7,7 +7,7 @@ import {pairControls} from './docking'
 import {orbitPanel} from './orbit-panel'
 import {lunarHUD,lunarPanel,interval} from './lunar-panel'
 import {planetPanel,planetHUD,marsCoast} from './planet-panel'
-import {Simulator,canTransfer,canCapture,type PlanetRoute,onWalk,isBurning,canPlan,canDepart,type Route,type State,type Design} from './vehicle'
+import {Simulator,canTransfer,canCapture,canRetarget,type PlanetRoute,onWalk,isBurning,canPlan,canDepart,type Route,type State,type Design} from './vehicle'
 import {editor} from './editor'
 import {Archive,missions,guidance,objective,type Mission} from './programme'
 import {library,manual} from './library'
@@ -361,6 +361,12 @@ async function start(){
     }
     if(line==='cancel'&&!state.journey)delete active.route
     if(!state.planet&&!isBurning(state))delete active.planetRoute
+    if(line==='cancel'&&previous.planet?.correcting&&active.planetRoute){
+      const forecast=await sim.request('pass '+active.planetRoute.intercept)
+      const path=forecast.planetRoute
+      if(!path)throw Error(forecast.message||'Cannot forecast the interrupted correction.')
+      active.planetRoute={...path,arrival:state.tick+path.ticks,gate:state.tick+path.brakeAt}
+    }
     if(!previous.planet&&state.planet){
       camera('chase')
       held.clear()
@@ -436,11 +442,12 @@ async function start(){
   }
   let forecast:State|undefined
   async function planOrbit(lunar=false,mars=false){
-    const allowed=()=>mars?(state.planet?canCapture(state):!!run&&!run.slot&&canTransfer(state,run.ship)):lunar?(state.journey?!isBurning(state):canDepart(state)):canPlan(state)
+    const trim=()=>canRetarget(state,run?.planetRoute)
+    const allowed=()=>mars?(state.planet?canCapture(state)||trim():!!run&&!run.slot&&canTransfer(state,run.ship)):lunar?(state.journey?!isBurning(state):canDepart(state)):canPlan(state)
     if(!playing||photo||panel.open||!allowed()||coasting)return
     cleanPanel()
     const original=view.mode()
-    open(mars?(state.planet?'Mars braking':'Fly to Mars'):lunar?(state.journey?'Lunar braking':'Fly to the Moon'):'Change orbit')
+    open(mars?(trim()?'Correct course':state.planet?'Mars braking':'Fly to Mars'):lunar?(state.journey?'Lunar braking':'Fly to the Moon'):'Change orbit')
     await settle()
     if(!panel.open||!run||!allowed()){panel.close();return}
     // Apply any pending helm edit before copying the flight for the map.
@@ -501,7 +508,7 @@ async function start(){
         if(!committed)camera(original)
         dirty=true
       }
-    })
+    },run.planetRoute)
   }
   button('planOrbit').onclick=()=>void planOrbit().catch(fail)
   function toMoon(){
@@ -517,14 +524,14 @@ async function start(){
       tell('Park a survey probe between 150 and 950 km with a full upper stage.')
       return
     }
-    if(state.planet&&!canCapture(state)){
+    if(state.planet&&!canCapture(state)&&!canRetarget(state,run.planetRoute)){
       tell(state.planet.captured?'In orbit · Try V for a survey view.':'Wait for the braking point within 7,000 km of Mars.')
       return
     }
     void planOrbit(false,true).catch(fail)
   }
   button('moonOpen').onclick=toMoon
-  button('marsOpen').onclick=toMars
+  button('correctMars').onclick=button('marsOpen').onclick=toMars
   button('lunarBrake').onclick=()=>state.planet?toMars():toMoon()
   async function coast(ticks:number){
     if(!run||!playing||coasting||panel.open||photo||(!state.journey&&!state.planet)||isBurning(state)||ticks<=0)return

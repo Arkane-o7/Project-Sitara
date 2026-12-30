@@ -102,8 +102,8 @@ export function lohit(low:boolean){
     body.put(new T.PlaneGeometry(.508,.227),label,0xffffff,[0,.399,sign*.8],
       sign>0?undefined:new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.PI))
   }
-  const plumes=new T.Group()
-  root.add(plumes)
+  const plumes=new T.Group(),trimJets=new T.Group()
+  root.add(plumes,trimJets)
   const gas=new T.MeshBasicMaterial({color:0xffd0b0,transparent:true,opacity:.24,depthWrite:false,
     side:T.DoubleSide,blending:T.AdditiveBlending})
   body.tube(metal,carbon,[0,-.82,0],[0,-.99,0],.696,.65,n*2)
@@ -119,6 +119,13 @@ export function lohit(low:boolean){
     const jet=new T.Mesh(new T.ConeGeometry(.125,.96,14,1,true).rotateX(Math.PI),gas)
     jet.position.set(a,-1.871,b)
     plumes.add(jet)
+  }
+  for(const z of [-.558,.558]){
+    body.tube(metal,brass,[0,-.976,z],[0,-1.085,z],.035,.055,n)
+    body.tube(paint,dark,[0,-1.086,z],[0,-1.089,z],.046,.046,n)
+    const jet=new T.Mesh(new T.ConeGeometry(.046,.35,10,1,true).rotateX(Math.PI),gas)
+    jet.position.set(0,-1.264,z)
+    trimJets.add(jet)
   }
   body.build()
   // A wrapped, shallow high gain dish with a ribbed back.
@@ -206,7 +213,8 @@ export function lohit(low:boolean){
     leaves[2].rotation.z=Math.PI*(1-t(39,30))
     open=t(69,24)
     gimbal.rotation.x=Math.atan2(sun.z,sun.y)*open
-    plumes.visible=s.thrust>0
+    plumes.visible=s.thrust>0&&!m.correcting
+    trimJets.visible=s.thrust>0&&m.correcting
     gas.opacity=.23*s.throttle
   }
   function inspection(camera:T.PerspectiveCamera,yaw:number,tilt:number){
@@ -218,5 +226,5 @@ export function lohit(low:boolean){
     camera.lookAt(focus.applyQuaternion(mount).add(camera.position))
   }
   return {root,place,inspection,stats:()=>({open,dish:dish.rotation.z,leaves:leaves.map(g=>g.rotation.z),
-    sweep:gimbal.rotation.x,plumes:plumes.visible})}
+    sweep:gimbal.rotation.x,plumes:plumes.visible,trimJets:trimJets.visible})}
 }

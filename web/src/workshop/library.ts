@@ -55,6 +55,7 @@ export function manual(flying:boolean,twins=false,lunar=false,walking=false,plan
   ]:planet?[
     ['Aiming','On the last stage in a low parking orbit choose Fly to Mars. Travel time and pass height change the burn. Fine adjustments in mm/s can move the path by thousands of kilometres.'],
     ['Coasting','Halfway pauses on the crossing. Approach stops one hour before the forecast pass. Braking point allows for the turn and burn. Space stops a coast.'],
+    ['Correction','Choose Correct on the crossing to adjust pass height and rotate the encounter. The jets consume probe fuel. An interrupted burn gives you a new forecast.'],
     ['Arrival','Choose Brake at the braking point. Inspect the new high and low points. Brake now runs to cutoff. Watch burn lets you stop with X. Fly past skips braking.'],
     ['Orbit','The probe needs a closed orbit above 125 km. Atmospheric entry ends this flight. V changes view. Use 4 for the map, F2 for a photo and F3 to record.'],
     ['On board','Commands act on the probe. Signal time is the one-way light time to Earth. This is a fictional solo mission.']

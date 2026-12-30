@@ -19,7 +19,8 @@ export async function terrain(path:string,width:number,magic=0x4c4f4c41){
 
 // The image is north first. SphereGeometry has +Y north, +X at (0,0)
 // and -Z at 90 degrees east, matching the core's surface quaternion.
-export function relief(data:Uint8Array,width:number,segments:number,radius=1737400,step=.5,offset=10000){
+export function relief(data:Uint8Array,width:number,segments:number,radius=1737400,step=.5,offset=10000,
+  datum?:(u:number,v:number)=>number){
   const shape=new T.SphereGeometry(1,segments,segments/2)
   const p=shape.getAttribute('position')
   const sample=(i:number,j:number)=>{
@@ -31,7 +32,8 @@ export function relief(data:Uint8Array,width:number,segments:number,radius=17374
     for(let x=0;x<=segments;x++,i++){
       const a=(y===0||y===segments/2?0:x*width/segments)-.5,u=Math.floor(a)
       const h=(row:number)=>T.MathUtils.lerp(sample(u,row),sample(u+1,row),a-u)
-      const f=1+T.MathUtils.lerp(h(v),h(v+1),b-v)/radius
+      const level=datum?.(y===0||y===segments/2?0:x/segments,2*y/segments)??0
+      const f=1+(T.MathUtils.lerp(h(v),h(v+1),b-v)+level)/radius
       p.setXYZ(i,p.getX(i)*f,p.getY(i)*f,p.getZ(i)*f)
     }
   }

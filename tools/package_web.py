@@ -180,6 +180,9 @@ to see what can go wrong. Clear it with the 268 days preset.
 
 Depart stops at probe release. Press Space to see the fairing open.
 Watch burn follows the same departure and lets you cut the engine with X.
+To rescue a bad pass choose Halfway, Correct, 500 km and Correct now.
+Side pass changes your angle of arrival. Watch burn and X let you stop
+the two jets and see where the partial burn will take you.
 Approach pauses one hour before the pass. Press V to see Mars or press it
 again to look along the wing. Choose Braking point, Brake and Brake now.
 Try a smaller burn for a flyby. Going below 125 km loses the probe.

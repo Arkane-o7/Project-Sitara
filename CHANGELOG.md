@@ -1,6 +1,7 @@
 # Sitara changelog
 
 ## Unreleased
+- [Rescue an unsafe Mars approach](documentation/lohit.md#save-a-flight). Change the pass height and angle, watch the trim jets, cut the burn or restore a partial adjustment. Orbit credit waits for cutoff. Both renderers now include measured variation in Mars radius.
 - [Fly Lohit 01 to Mars](documentation/lohit.md). Build a survey launcher, set a departure, inspect the unfolding probe, time the braking burn, save and resume a Mars orbit or lose the probe to the atmosphere.
 
 - The shared pilot now solves and flies a [fictional interplanetary probe mission](research/mars-flight.md). Launch plane, fuel, departure trims and braking commands determine the Mars encounter.

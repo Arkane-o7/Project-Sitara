@@ -1,5 +1,5 @@
 import {$,action,button,clock,contents,distance,panel,pressed,tag,text} from './elements'
-import {isBurning,canCapture,type Simulator,type State,type PlanetRoute} from './vehicle'
+import {isBurning,canCapture,canRetarget,type Simulator,type State,type PlanetRoute} from './vehicle'
 
 const span=(t:number)=>t<86400?clock(t):Math.floor(t/86400)+'d '+clock(t%86400).slice(0,5)
 const range=(n:number)=>n>=1e9?(n/1e9).toFixed(1)+' Mkm':n>=1e7?Math.round(n/1e6)+'k km':distance(n)
@@ -33,7 +33,7 @@ export function planetHUD(s:State,c:PlanetRoute|undefined,coasting:boolean){
   const before=ahead&&c.gate>s.tick
   const far=m.height>1e9
   const wait=before?c.gate-s.tick:ahead?c.arrival-s.tick:0
-  const phase=coasting?'Coasting':burn?'Braking':m.captured?'Mars orbit':
+  const phase=coasting?'Coasting':burn?(m.correcting?'Correcting':'Braking'):m.captured?'Mars orbit':
     before?'Until braking':ahead&&s.tick===c.gate?'Braking point':ahead?'Until pass':m.outward<0?'Approach':'Departure'
   text('time','T+'+span(s.time))
   text('remoteHeight',far?'To Mars':'Mars alt.')
@@ -48,16 +48,22 @@ export function planetHUD(s:State,c:PlanetRoute|undefined,coasting:boolean){
   text('lunarLowLabel',m.captured?'Mars low':ahead?'Pass est.':'Closest')
   text('lunarLow',m.captured?distance(m.periapsis):ahead&&c.height<=125000?'Entry':range(ahead?c.height:m.minimum))
   text('moonPhase',phase)
-  text('toPass',burn?velocity(s.burn.delivered):wait?span(wait*.05):m.captured?span(m.period):range(m.height))
+  text('toPass',burn?(m.correcting?(s.burn.delivered*1000).toFixed(1)+' mm/s':velocity(s.burn.delivered)):wait?span(wait*.05):m.captured?span(m.period):range(m.height))
   text('halfMoon',m.captured?'¼ orbit':ahead?'Halfway':m.height<1e7?'+5 min':'+1 day')
   text('approachMoon','Approach')
   text('coastMoon',before?'Braking point':'Fly past')
   text('lunarBrake','Brake')
   button('approachMoon').title='Stop an hour before the pass'
   button('coastMoon').title=before?'Coast until it is time to turn and brake':'Coast to the closest pass without braking'
-  button('coastMoon').classList.toggle('bright',!!before)
+  const correction=canRetarget(s,c)
+  const hazard=!!ahead&&c.height<=125000
+  const early=hazard&&!correction&&before&&c.intercept-s.tick>7*1728000
+  button('halfMoon').classList.toggle('bright',!!early)
+  button('coastMoon').classList.toggle('bright',!!before&&!(hazard&&correction||early))
   button('stopCoast').hidden=!coasting
   button('stopBrake').hidden=!burn
+  button('correctMars').hidden=coasting||!correction
+  button('correctMars').classList.toggle('bright',hazard)
   button('halfMoon').hidden=coasting||!marsCoast(s,c,'short')
   button('approachMoon').hidden=coasting||!marsCoast(s,c,'approach')
   button('coastMoon').hidden=coasting||!marsCoast(s,c,'gate')
@@ -66,6 +72,8 @@ export function planetHUD(s:State,c:PlanetRoute|undefined,coasting:boolean){
   button('lunarBrake').hidden=coasting||!burnable(s)
   button('lunarBrake').classList.toggle('bright',!before)
   if(!left(s))text('advice','End of the dated flight window. Return to the hangar from Flight log.')
+  else if(!coasting&&!burn&&early)text('advice','Entry risk. Choose Halfway to plan a correction.')
+  else if(!coasting&&correction)text('advice',hazard?'Entry risk. Correct the pass before approach.':'Correct changes the pass. Approach skips to the final hour.')
   else if(!burn&&!coasting&&c&&c.gate===s.tick)text('advice','Brake now to enter orbit. Fly past skips the burn.')
 }
 
@@ -75,10 +83,11 @@ type Controls={
   close:()=>void
 }
 
-export function planetPanel(sim:Simulator,s:State,controls:Controls){
+export function planetPanel(sim:Simulator,s:State,controls:Controls,current?:PlanetRoute){
   panel.classList.add('charting','planetPlan')
-  const m=s.planet
-  const heading=tag('div',m?'Turn the probe and slow down before the pass.':'Plan the crossing from your parking orbit.','orbitHeading')
+  const correction=canRetarget(s,current)
+  const m=correction?undefined:s.planet
+  const heading=tag('div',correction?'Trim the pass with two small jets. Angle turns the approach away from the sunlit side.':m?'Turn the probe and slow down before the pass.':'Plan the crossing from your parking orbit.','orbitHeading')
   const summary=tag('div','','moonSummary')
   const bar=tag('div','','presets')
   const main=tag('div','','burnGrid')
@@ -90,7 +99,7 @@ export function planetPanel(sim:Simulator,s:State,controls:Controls){
   msg.id='planAdvice'
   msg.setAttribute('role','status')
   let serial=0,timer=0,command='',committing=false
-  const fly=action(m?'Brake now':'Depart',()=>void accept(false),'bright')
+  const fly=action(correction?'Correct now':m?'Brake now':'Depart',()=>void accept(false),'bright')
   fly.id='flyMars'
   const watch=action('Watch burn',()=>void accept(true))
   watch.id='watchMars'
@@ -105,13 +114,14 @@ export function planetPanel(sim:Simulator,s:State,controls:Controls){
     return el
   }
   const fields=m?[field('redBrake','Slow by · m/s',0,Math.floor(s.reserve*100)/100,0,.01,'Enter zero for guidance.')]:[
-    field('redDays','Travel · days',230,294,268,1,'Days from now to the encounter.'),
-    field('redPass','Pass · km',180,6000,400,1,'Target above the mean surface before braking.'),
-    field('redTrim','Forward · mm/s',-250,250,0,1,'Extra speed along the orbit at departure.',fine),
-    field('redUp','Outward · mm/s',-2500,2500,0,1,'Extra speed away from Earth at departure.',fine)
+    correction?field('redAngle','Angle · °',-180,180,0,1,'Rotate the target about the arrival velocity. Zero faces the Sun.'):
+      field('redDays','Travel · days',230,294,268,1,'Days from now to the encounter.'),
+    field('redPass','Pass · km',180,6000,correction?500:400,1,'Target above the mean surface before braking.'),
+    field('redTrim','Forward · mm/s',-250,250,0,1,correction?'Speed along the solar orbit.':'Extra speed along the orbit at departure.',fine),
+    field('redUp','Outward · mm/s',-2500,2500,0,1,correction?'Speed away from the Sun.':'Extra speed away from Earth at departure.',fine)
   ]
-  const presets=m?['Suggested','Half Δv','Full Δv']:['245 days','268 days','High pass']
-  const targets=m?[[0],[Math.floor(s.reserve*50)/100],[Math.floor(s.reserve*100)/100]]:
+  const presets=correction?['500 km','Side pass','High pass']:m?['Suggested','Half Δv','Full Δv']:['245 days','268 days','High pass']
+  const targets=correction?[[0,500,0,0],[90,500,0,0],[0,1600,0,0]]:m?[[0],[Math.floor(s.reserve*50)/100],[Math.floor(s.reserve*100)/100]]:
     [[245,400,0,0],[268,400,0,0],[268,1600,0,0]]
   const buttons=presets.map((label,index)=>{
     const b=action(label,()=>{
@@ -138,14 +148,15 @@ export function planetPanel(sim:Simulator,s:State,controls:Controls){
       const path=c&&{...c,arrival:v.tick+c.ticks,gate:v.tick+c.brakeAt}
       if(path){
         read('Ignition in',span((b.ignition-s.tick)*.05))
-        read('Departure burn',velocity(b.delivered))
+        read(correction?'Correction':'Departure burn',correction?b.delivered.toFixed(3)+' m/s':velocity(b.delivered))
         read('Closest pass',path.height<=125000?'Entry':range(path.height),path.height<=125000)
         read('At Mars',velocity(path.speed))
         read('Braking estimate',velocity(path.brake),path.brake>v.reserve)
-        read('Probe capacity',velocity(v.reserve))
+        read(correction?'Δv left':'Probe capacity',velocity(v.reserve))
         msg.textContent=path.height<=125000?'The probe will enter the atmosphere. Reset the trims or raise the pass.':
           path.height>7000000?'Flyby only. Reduce the trims to get closer to Mars.':
           path.brake>v.reserve?'The probe may run out of fuel. Try a lower pass or a slower crossing.':
+          correction?'Correct now runs to cutoff. Watch burn lets you cancel with X and see the revised pass.':
           'Depart runs to probe release. Watch burn lets you interrupt with X.'
         command=path.command
       }else{
@@ -175,12 +186,13 @@ export function planetPanel(sim:Simulator,s:State,controls:Controls){
     const values=fields.map(el=>el.valueAsNumber)
     buttons.forEach((b,i)=>pressed(b,values.every((v,k)=>v===targets[i][k])))
     if(fields.some(el=>!el.value||!el.validity.valid)){
-      msg.textContent=m?'Enter up to '+(Math.floor(s.reserve*100)/100)+' m/s with two decimal places.':
+      msg.textContent=correction?'Choose −180° to 180° and 180–6,000 km. Trims use whole mm/s.':m?'Enter up to '+(Math.floor(s.reserve*100)/100)+' m/s with two decimal places.':
         'Choose 230–294 whole days and 180–6,000 km. Trims use whole mm/s.'
       return
     }
-    const line=m?'trycapture '+Math.round(values[0]*100):'red '+values.join(' ')
-    msg.textContent=m?'Checking the braking orbit…':'Calculating a departure for your rocket…'
+    const line=correction&&current?'retarget '+[current.intercept,values[1],values[0],values[2],values[3]].join(' '):
+      m?'trycapture '+Math.round(values[0]*100):'red '+values.join(' ')
+    msg.textContent=correction?'Solving a new approach…':m?'Checking the braking orbit…':'Calculating a departure for your rocket…'
     timer=window.setTimeout(()=>void predict(id,line),delay)
   }
   async function accept(live:boolean){
@@ -199,7 +211,7 @@ export function planetPanel(sim:Simulator,s:State,controls:Controls){
   if(!m)contents.append(details)
   contents.append(summary,msg,footer)
   queue(0)
-  buttons[m?0:1].focus({preventScroll:true})
+  buttons[m||correction?0:1].focus({preventScroll:true})
   panel.scrollTop=0
   return ()=>{
     serial++

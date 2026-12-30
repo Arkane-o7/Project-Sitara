@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import {Fn,abs,cross,dot,exp,float,length,max,mix,normalize,positionLocal,smoothstep,
+import {Fn,abs,asin,atan,cross,dot,exp,float,length,max,mix,normalize,positionLocal,smoothstep,
   texture,uniform,uv,vec2,vec3} from 'three/tsl'
 import {relief,terrain} from './lunar-surface'
 import type {State} from './vehicle'
@@ -10,8 +10,8 @@ const radius=3389500
 // separate origin so a 200 million kilometre baseline costs no local detail.
 export async function marsSurface(low:boolean){
   const w=low?1440:5760
-  const [photo,samples]=await Promise.all([new T.TextureLoader().loadAsync('/mars.jpg'),
-    terrain(low?'/mars-low.bin':'/mars.bin',w,0x4d4f4c41)])
+  const [photo,samples,areoid]=await Promise.all([new T.TextureLoader().loadAsync('/mars.jpg'),
+    terrain(low?'/mars-low.bin':'/mars.bin',w,0x4d4f4c41),terrain('/mars-datum.bin',360,0x4152454f)])
   if(photo.image.width!==1440||photo.image.height!==720)throw Error('Unexpected Mars colour grid')
   photo.colorSpace=T.SRGBColorSpace
   photo.wrapS=T.RepeatWrapping
@@ -20,6 +20,19 @@ export async function marsSurface(low:boolean){
   heights.wrapS=T.RepeatWrapping
   heights.minFilter=heights.magFilter=T.LinearFilter
   heights.needsUpdate=true
+  const datum=new T.DataTexture(areoid,360,180,T.RGFormat)
+  datum.wrapS=T.RepeatWrapping
+  datum.minFilter=datum.magFilter=T.LinearFilter
+  datum.needsUpdate=true
+  function reference(u:number,v:number){
+    const a=u*360-.5,b=v*180-.5,col=Math.floor(a),row=Math.floor(b)
+    const cell=(x:number,y:number)=>{
+      const k=2*(360*Math.max(0,Math.min(y,179))+(x+360)%360)
+      return areoid[k]+areoid[k+1]*256-20000
+    }
+    const line=(y:number)=>T.MathUtils.lerp(cell(col,y),cell(col+1,y),a-col)
+    return T.MathUtils.lerp(line(row),line(row+1),b-row)
+  }
   const scene=new T.Scene(),eye=new T.PerspectiveCamera()
   const material=new T.MeshBasicNodeMaterial({toneMapped:false})
   const sun=uniform(new T.Vector3()),viewer=uniform(new T.Vector3())
@@ -66,14 +79,18 @@ export async function marsSurface(low:boolean){
     return mix(surface,tint.mul(sunlight),dust)
   })
   material.colorNode=shade()
-  const globe=new T.Mesh(relief(samples,w,low?240:640,radius,1),material)
+  const globe=new T.Mesh(relief(samples,w,low?240:640,radius,1,10000,reference),material)
+  const positions=globe.geometry.getAttribute('position')
+  const north=positions.getY(0)*radius,south=-positions.getY(positions.count-1)*radius
   const mist=new T.MeshBasicNodeMaterial({toneMapped:false,side:T.BackSide,transparent:true,
     blending:T.AdditiveBlending,depthWrite:false})
   const haze=Fn(()=>{
     const toward=normalize(viewer.sub(positionLocal))
     const tangent=positionLocal.sub(toward.mul(dot(positionLocal,toward)))
-    const height=length(tangent).sub(1).mul(radius)
     const n=normalize(tangent)
+    const address=vec2(atan(n.z.negate(),n.x).div(2*Math.PI).add(.5),asin(n.y.clamp(-1,1)).div(-Math.PI).add(.5))
+    const level=dot(texture(datum,address).level(float(0)).rg,vec2(255,65280)).sub(20000)
+    const height=length(tangent).sub(1).mul(radius).sub(level)
     const opacity=exp(max(-1,height.div(11000)).negate()).mul(.55).min(.91)
     const daylight=smoothstep(-.18,.23,dot(n,sun))
     const ice=smoothstep(.62,.94,abs(n.y))
@@ -104,7 +121,7 @@ export async function marsSurface(low:boolean){
     chart.value=map?1:0
     renderer.render(scene,eye)
     const sub=viewer.value.clone().normalize()
-    report={width:w,range,longitude:Math.atan2(-sub.z,sub.x)*180/Math.PI,latitude:Math.asin(sub.y)*180/Math.PI,
+    report={width:w,north,south,range,longitude:Math.atan2(-sub.z,sub.x)*180/Math.PI,latitude:Math.asin(sub.y)*180/Math.PI,
       phase:(1+sub.dot(sun.value))*.5,sunElevation:Math.asin(sub.dot(sun.value))*180/Math.PI,
       centre:new T.Vector3().project(eye).toArray(),orientation:globe.quaternion.toArray()}
   }

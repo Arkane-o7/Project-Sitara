@@ -473,6 +473,25 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
             if(why){red.reset();future.reset();}
             return why;
         }
+        if(command=="retarget"){
+            int intercept{},height{},angle{},x{},y{};
+            if(!(in>>intercept>>height>>angle>>x>>y)||!end())return "Check the course correction";
+            const auto why=refineMars(*this,intercept,height,angle,x,y,red.emplace(),future.emplace());
+            if(why){red.reset();future.reset();}
+            return why;
+        }
+        if(command=="pass"){
+            int intercept{};
+            if(!(in>>intercept)||!end())return "Check the encounter time";
+            const auto why=afterCutoff(*this,intercept,red.emplace());
+            if(why)red.reset();
+            return why;
+        }
+        if(command=="redirect"){
+            long long a{},b{},c{};
+            if(!(in>>a>>b>>c)||!end())return "Check the correction vector";
+            return redirect(*this,a,b,c);
+        }
         if(command=="outbound"){
             int delay{};
             long long a{},b{},c{};

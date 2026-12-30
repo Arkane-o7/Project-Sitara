@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · [Change the Mars pass in flight](documentation/lohit.md#save-a-flight)
+
+- Crew artifacts/verify/mars31–35 added a finite trim at midcourse, user angle and height, the forecast after X and replay. mars36–37 and mars42 tested the redirected flight, atmospheric loss, manual cut, moon view and retries. One run during a source edit disconnected. Repeated with stable inputs. mars39 measured the missing polar flattening, mars40 rebuilt X39 and X40 with `python3 tools/mars_maps.py` and mars41 and mars46 compared both browsers with Horizons and raw MOLA cells. See [measurements](research/mars-flight.md) and mars41-radii.jpg.
+- mars43 reproduced a false award while overbraking and invalid fields after a correction preset. mars44 rebuilt both pilot targets. `python3 tests/planet.py --wasm build/wasm/pilot.mjs` agreed on 167 commands, including cutoff while safe and continuing through an unsafe low point. The 13 nearby CTests, independent DOP853 comparison and seven table checks passed. mars45 correctly stopped on a stale pilot while it was rebuilding.
+- After confirming the refreshed WASM, ran the [browser tests](documentation/lohit.md#reproduction) on port 4185. mars46 restored tick 463127754 after manual cutoff on WebGL 2 Low and WebGPU High. The two-shot correction restored through reload and reached the same ellipse at four sizes. mars49 reproduced competing prompts. Inspected mars46-pads.jpg and mars50-highlight.jpg at 320 × 568 and 568 × 320. mars50 checked the sole recommended action from Halfway to Correct to Braking point. Types, kit, 56 prepared files and package fixture passed. Forecast 115.804 GB including Unreal and Movies with 57.56 GB remaining. X42, extraction, manual sound, dedicated low-end hardware and native display still open.
+
 ## 2026-12-30 UTC · M5 · [Fly to Mars](documentation/lohit.md)
 
 - mars10 reproduced the missing mission and package inputs. mars11 found a one-pixel witness error. Checked integer offsets against source bytes. mars12 prepared the initial X37, X39 maps. mars14 found the detached engine stage using a stack offset, corrected in mars15. mars17–18 added simultaneous Earth and Mars traces, regenerated seven tables and matched all 110 replies. The independent benchmark and 13 related CTests passed again.
