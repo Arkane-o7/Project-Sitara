@@ -22,7 +22,7 @@ const definitions={
   camera:['c','Cycle cameras · crew systems desk'],
   director:['p','Choose phase · cinematic · poll'],
   mount:['y','Next mount · confirm scrub · recovery'],
-  table:['j','Recordings · launch table'],
+  table:['j','Recordings · launch table · orbit coast'],
   display:['u','Hide or show display'],
   inspect:['i','Inspect assembly · storm · pitch exercise'],
   log:['l','Flight log · isolate component'],

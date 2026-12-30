@@ -902,7 +902,8 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         const bool ended=track && track->landed>=0;
         const bool fixed=f.grounded() || (track && f.restrained(first-1));
         const auto current=track?track->body.s:f.primary.s;
-        const auto plan=forecast(current,f.world(),f.options.j2,Ballistic::from(f,first),fixed||ended);
+        const bool landmarks=!first && f.phase==Phase::Orbit && !f.manoeuvre.running();
+        const auto plan=forecast(current,f.world(),f.options.j2,Ballistic::from(f,first),fixed||ended,landmarks);
         const auto& e=plan.orbit;
         s.reserve(81000);
         s+='{';
@@ -939,6 +940,16 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
             s+='['; j.value(pass.station); s+=','; j.value(pass.begin); s+=','; j.value(pass.end); s+=']';
         }
         s+=']';
+        if (landmarks) {
+            j.key("marks");s+='[';
+            for (const auto& m:plan.marks) {
+                if (s.back()!='[') s+=',';
+                s+='{';
+                j.put("kind",m.kind); j.put("offset",m.offset); j.put("r",m.position);
+                s+='}';
+            }
+            s+=']';
+        }
         if (!first) writeReturnPath(j,f);
         j.key("history");s+='[';
         for (const auto& v:state.traces[first]) if (v.tick<f.tick && f.tick-v.tick<=ticks(6000))
@@ -972,6 +983,10 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     j.put("met",f.met()); j.put("countdown",seconds(f.remaining));
     j.put("paused",state.paused); j.put("hold",f.held);
     j.put("rate",state.effective()); j.put("requested",state.requested); j.put("limit",state.limit());
+    if (f.phase==Phase::Orbit) {
+        j.put("canCoast",state.coastEnd<0 && state.canCoast());
+        if (state.coastEnd>=0) j.tick("coastEnd",state.coastEnd);
+    }
     j.put("boarded",f.boarded); j.put("checked",f.checked);
     j.put("polled",f.poll); j.put("arm",f.arm);
     j.put("umbilical",f.umbilical); j.put("plug",f.plug);

@@ -1,0 +1,80 @@
+#hud #orbit.canPlan #acceptance{grid-template-columns:1fr auto auto;column-gap:8px}
+#hud #orbit.canPlan #mapCoast{
+  grid-column:3;grid-row:1/3;min-width:90px;padding:0 10px;
+  border-color:#67e1e455;color:#a6f2f1;background:#0b292fee;letter-spacing:normal
+}
+#hud #orbit.canPlan #mapCoast:hover{background:#143f45}
+#hud #orbit.coasting :is(#acceptance,#mapNumbers,#passes,#mapNav){display:none}
+#coastPane{
+  position:absolute;top:50%;right:var(--x);width:324px;transform:translateY(-50%);
+  padding:15px;display:grid;gap:12px;pointer-events:auto;background:linear-gradient(155deg,#101e2bf5,#080f1dec);
+  border:1px solid #badcff36;border-top:2px solid var(--aqua);border-radius:5px
+}
+#coastPane h2{font:650 19px/1.25 var(--sans,system-ui);margin:0}
+.coastTitle,.coastFoot{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#coastLead,#coastMarks{display:grid;gap:5px;grid-template-columns:1fr 1fr}
+#hud #coastPane button{min-width:0;min-height:44px;font-size:14px;line-height:1.2;padding:0 10px}
+#hud #coastMarks button{
+  display:grid;justify-items:start;align-content:center;height:69px;
+  gap:5px;color:#d9e7f6;font-weight:600;border-color:#9bcbe027
+}
+#hud #coastMarks b{font:550 17px/1 var(--mono);color:#fff;letter-spacing:.02em}
+#hud #coastPane button[aria-pressed=true]{border-color:#6fedf298;color:#bcf9fe;background:#153f4a}
+#hud #coastPane button[aria-pressed=true] b{color:var(--aqua)}
+#hud #coastPane button:disabled{cursor:default;opacity:.62}
+#hud #coastPane button[aria-pressed=true]:disabled{opacity:1}
+#hud #coastPane #coastExecute,#hud #coastPane #coastBurn{background:var(--aqua);border:1px solid transparent;color:#02222a}
+#hud #coastPane #coastExecute.stop{background:#ffb361;color:#191016}
+#hud #coastPane #coastExecute:enabled:hover{filter:brightness(1.13)}
+.coastFoot{border-top:1px solid #ffffff27;padding-top:12px}
+.coastFoot b,.coastFoot small{display:block;font-size:14px;line-height:1.4}
+.coastFoot small{font-size:12px;color:var(--ice)}
+@media(max-width:760px),(max-height:570px){
+  #hud #orbit.canPlan #mapCoast{min-width:80px;padding:0 6px;font-size:12px}
+  #coastPane{padding:9px;gap:7px}
+  #coastPane h2{font-size:16px}
+  #hud #coastPane button{padding:0 7px;font-size:13px}
+  #hud #coastMarks button{height:52px;gap:3px}
+  #hud #coastMarks b{font-size:14px}
+  .coastFoot{padding-top:6px}
+  .coastFoot b{font-size:13px}
+  .coastFoot small{font-size:11px}
+}
+@media(max-width:760px) and (orientation:portrait){
+  #coastPane{top:calc(var(--y) + 99px);left:var(--x);right:var(--x);width:auto;transform:none}
+}
+@media(max-height:570px) and (orientation:landscape){
+  #coastPane{width:280px;gap:4px;padding:5px}
+  #hud #coastPane button{font-size:12px;padding:0 5px}
+  #hud #coastMarks button{height:44px;display:flex;gap:4px;justify-content:space-between}
+  #hud #coastMarks b{font-size:12px;letter-spacing:0}
+  .coastFoot{padding-top:0;border:0}
+}
+@media(max-height:355px) and (orientation:landscape){
+  #coastPane{grid-template-columns:1fr auto;grid-template-rows:auto auto auto;width:350px}
+  #coastPane h2{display:none}
+  #coastMarks{grid-column:1/-1;grid-row:1}
+  #coastLead{grid-row:2;grid-column:1}
+  .coastTitle{grid-row:2;grid-column:2}
+  .coastFoot{grid-row:3;grid-column:1/-1}
+}
+
+#hud.orbiting:not(.reviewing):has(#orbit.coasting):has(#procedure[hidden])>#caption{
+  top:calc(var(--y) + 58px);left:var(--x);transform:none;max-width:30vw;bottom:auto
+}
+@media(max-width:760px) and (orientation:portrait){
+  #hud.orbiting:not(.reviewing):has(#orbit.coasting):has(#procedure[hidden])>#caption{
+    top:calc(var(--y) + 52px);left:25vw;max-width:50vw
+  }
+}
+@media(max-height:570px) and (orientation:landscape){
+  #hud.orbiting:not(.reviewing):has(#orbit.coasting):has(#procedure[hidden])>#caption{
+    top:calc(var(--y) + 46px);max-width:26vw
+  }
+}
+#hud #orbit.canPlan #mapCoast.counting{
+  white-space:pre;line-height:1.3;font-size:12px;font-variant-numeric:tabular-nums;padding:0 5px
+}
+@media(max-width:760px),(max-height:570px){
+  #hud #orbit.canPlan #mapCoast.counting{font-size:11px}
+}

@@ -213,6 +213,20 @@ double Live::limit() const {
 }
 double Live::effective() const { return std::min(requested,limit()); }
 
+bool Live::canCoast() const {
+    return role==SI_PILOT && flight.phase==Phase::Orbit && !flight.schedule.pending() &&
+           flight.home.armed<0 && limit()>=100.;
+}
+
+void Live::updateCoast(bool cancel) {
+    if (coastEnd<0 || (paused && !cancel)) return;
+    const bool reached=flight.tick>=coastEnd;
+    if (!cancel && !reached && canCoast()) return;
+    coastEnd=-1;
+    requested=1.;
+    flight.mark(reached?"coast-arrived":"coast-cancelled");
+}
+
 int Live::apply(const Command& c) {
     auto& f=flight;
     if(f.phase==Phase::Recovered) return SI_INTERLOCK;
@@ -225,8 +239,24 @@ int Live::apply(const Command& c) {
     }
     if (c.action==SI_RATE) {
         if (c.value<0.01 || c.value>10000) return SI_INVALID;
+        updateCoast(true);
         requested=c.value;
         f.mark("rate-requested",0,c.value);
+        return SI_OK;
+    }
+    if (c.action==SI_COAST_TO) {
+        if (role!=SI_PILOT || c.actor!=role || c.target!=SI_CLOCK) return SI_FORBIDDEN;
+        if (!c.value) {
+            if (coastEnd<0) return SI_INTERLOCK;
+            updateCoast(true);
+            return SI_OK;
+        }
+        if (c.value!=std::trunc(c.value) || c.value<=f.tick ||
+            c.value>maxTick || c.value>f.tick+ticks(7200)) return SI_INVALID;
+        if (coastEnd>=0 || !canCoast()) return SI_INTERLOCK;
+        coastEnd=static_cast<Tick>(c.value);
+        requested=1000.;
+        f.mark("coast-started",0,seconds(coastEnd-f.tick));
         return SI_OK;
     }
     if (c.action==SI_ROLE) {
@@ -699,7 +729,7 @@ int si_session::send(Command c) {
     const auto old=state.flight.phase;
     if (!c.sequence || (!log.empty() && c.sequence<=log.back().sequence)) return SI_SEQUENCE;
     if (c.issued!=state.flight.tick || c.at>maxTick || !std::isfinite(c.value) ||
-        c.action<SI_BOARD || c.action>SI_PLANE_BURN ||
+        c.action<SI_BOARD || c.action>SI_COAST_TO ||
         c.target<SI_CAPSULE || c.target>SI_VESSEL || c.actor<SI_PILOT || c.actor>SI_DYNAMICS)
         return SI_INVALID;
     if (c.at<c.issued) return SI_PAST;
@@ -711,6 +741,7 @@ int si_session::send(Command c) {
         const bool checked=idle && yard.approved();
         const int result=state.apply(c);
         if (result!=SI_OK) return result;
+        state.updateCoast();
         // Put the player at the controls before motion, retaining any checks
         // and feed choices. A handover during an existing run is not a start.
         if (idle && yard.running) {
@@ -787,6 +818,9 @@ Tick si_session::advance(Tick limit,std::uint32_t stop) {
             if (result!=SI_OK) f.mark("command-rejected",0,c.sequence);
         }
         state.control.step(f,state.access);
+        // Rate stops are part of the replayable clock. Respect a new
+        // warning or crew task on the same tick, before checkpointing.
+        state.updateCoast();
         if(!playback && old!=f.phase) protect(f.tick-1,old);
         if (!playback && (old!=f.phase || f.tick%ticks(300)==0)) {
             if (checkpoints.size()>=48) checkpoints.pop_front();

@@ -64,8 +64,9 @@ Press 3 to coast. After a miss, try Rewind cutoff, Branch, Fly from here.
 
 Tilt your orbit or plan a return
 
-From the title press P, 1, Enter, then V, Q. A/D changes direction.
-Press Enter to align. At lock press Enter to fire. Enter cuts early.
+Press P, 1, Enter, then V, Q. A/D sets direction. Press Enter to align,
+again at lock to fire and once more to cut early. To coast use 4, J
+in orbit. A/D selects a point. Enter starts or stops the coast.
 
 To plan a return from First orbit, press 1 for real time, then N.
 Select Plan day three and press 4. Compare Route with Landing.
@@ -152,6 +153,22 @@ press Enter. Press 4 to watch from outside. Let the burn finish or
 press Enter to cut early. Compare Plan and Flown on the map. Press N
 to plan a return. Fuel limits and vehicle performance are estimates
 for this fictional rehearsal.
+
+Coast to a point
+
+In First orbit press 1 for live time. Press 4, J. Use A/D to choose the
+northbound or southbound equator crossing, a low point or a high point.
+These are forecasts under gravity and drag. High and low points along
+that path can differ from the instantaneous ellipse on the main map.
+
+Choose 4 min early with W to leave time for pointing or At point with S.
+Press Enter to coast. Enter again stops early. You can also select 1x
+from another camera. A crew alert or new flight input can interrupt you.
+Clock changes preserve the flight and never ignite an engine.
+
+For a practice run choose Equator down, stop four minutes early and
+press V, Q. Select Normal and press Enter to align. Use 2 to accelerate
+the turn. Return to 1 at lock. Check the inclination before you ignite.
 
 Tilt your orbit
 

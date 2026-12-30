@@ -25,9 +25,15 @@ struct Prediction {
         unsigned station;
         double begin,end;
     };
+    struct Mark {
+        const char* kind;
+        double offset;
+        Vec3 position; // inertial, metres
+    };
     Elements orbit;
     std::vector<Sample> path;
     std::vector<Pass> windows;
+    std::vector<Mark> marks;
     bool impact{};
 };
 
@@ -43,5 +49,6 @@ State coastStep(State initial,double world,double step,double j2,const Ballistic
 
 // Read-only coast at constant mass and configuration. Zero kg selects
 // vacuum for analytical tests. No future burns, jettisons or commands.
-Prediction forecast(State initial,double world,double j2,Ballistic body={},bool restrained=false);
+Prediction forecast(State initial,double world,double j2,Ballistic body={},bool restrained=false,
+                    bool landmarks=false);
 } // namespace sitara

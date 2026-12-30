@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Coast to a point in orbit](documentation/coast.md) lets you approach either equator crossing or a change in radial direction. The clock stops at a chosen tick, survives save and rewind, and yields to your controls.
+
 - [Web-28 Tilt](documentation/web-28-tilt.md) combines both kinds of orbit burn, live sections and the new upper engine in the local game. The included flight manual covers the new controls.
 
 - [Tilt your orbit](documentation/plane-change.md). Turn the module toward either orbital pole, compare inclination and cross-track forecasts, ignite and choose the cutoff. Watch the measured angle while thrusting and compare it with the plan. The Earth sight includes both new targets.

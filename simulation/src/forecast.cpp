@@ -59,7 +59,7 @@ Ballistic Ballistic::from(const Flight& f,unsigned body) {
     return {t.mass,t.area,0,o.atmosphere,o.wind,o.dragScale};
 }
 
-Prediction forecast(State initial,double world,double j2,Ballistic body,bool restrained) {
+Prediction forecast(State initial,double world,double j2,Ballistic body,bool restrained,bool landmarks) {
     Prediction result{};
     result.orbit=elements(initial,data::mu,data::radius);
     const auto& el=result.orbit;
@@ -87,7 +87,10 @@ Prediction forecast(State initial,double world,double j2,Ballistic body,bool res
         const double end=k==192?span:k*grid;
         const bool early=el.intersects && t<120.;
         while (t<end) {
-            double step=grid/(early?32:6);
+            // The time of a radial turning point on a nearly circular
+            // coast is sensitive to small velocity errors. Keep the same
+            // display grid and refine only the requested navigation arc.
+            double step=grid/(early?32:landmarks?10:6);
             if (body.kg>0 && s.r.length()<data::radius+105000.) {
                 // Resolve fast changes in density and limit fractional drag
                 // deceleration per stage as an unpowered body falls.
@@ -109,6 +112,21 @@ Prediction forecast(State initial,double world,double j2,Ballistic body,bool res
                 h=crossing(0,stop,height);
                 b=at(h);
                 result.impact=true;
+            }
+            // Inspect every integration substep, including a short one at
+            // surface contact. The displayed polyline is much coarser.
+            if (landmarks) {
+                const auto mark=[&](double left,double right,auto value,const char* upName,const char* downName) {
+                    // Exclude the starting epoch. Near a circular or
+                    // equatorial orbit ignore numerical chatter about zero.
+                    if (!((left<0 && right>=0) || (left>0 && right<=0))) return;
+                    if (std::abs(right-left)<h*1.e-6) return;
+                    const double offset=crossing(0,h,[&](double d){return value(at(d));});
+                    result.marks.push_back({left<0?upName:downName,t+offset,at(offset).r});
+                };
+                const auto radial=[](State p){return p.r.dot(p.v)/p.r.length();};
+                mark(s.r.z,b.r.z,[](State p){return p.r.z;},"north","south");
+                mark(radial(s),radial(b),radial,"low","high");
             }
             const auto fixed=fixedAt(b.r,world+t+h);
             const auto now=fixedAt(s.v-spin.cross(s.r),world+t);
@@ -146,6 +164,9 @@ Prediction forecast(State initial,double world,double j2,Ballistic body,bool res
         if (up[i] && since[i]<t) result.windows.push_back({i,since[i],t});
     std::sort(result.windows.begin(),result.windows.end(),[](const auto& a,const auto& b){
         return a.begin==b.begin?a.station<b.station:a.begin<b.begin;
+    });
+    std::stable_sort(result.marks.begin(),result.marks.end(),[](const auto& a,const auto& b) {
+        return a.offset<b.offset;
     });
     return result;
 }

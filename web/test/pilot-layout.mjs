@@ -5,7 +5,7 @@ export async function checkLayout(page,name){
     const find=s=>document.querySelector(s)
     const issues=[]
     const visible=['#menu','#showSystems','#showRadio','#captureOpen','#recordStop','#phase','#met','#rate','#pause',
-      '#launchReadings','#instruments.flightLens','#caption','#cue','#procedure','#orbit #serviceBurn','#mapNumbers','#orbitPanel','#arcPlot','#passes','#mapNav','#acceptance','#camera','#log','#inspect','#missionControl','#rateNote']
+      '#launchReadings','#instruments.flightLens','#caption','#cue','#procedure','#orbit #serviceBurn','#mapNumbers','#orbitPanel','#coastPane','#arcPlot','#passes','#mapNav','#acceptance','#camera','#log','#inspect','#missionControl','#rateNote']
       .map(find).filter(el=>el?.offsetHeight&&el.offsetWidth)
     for(const [i,el] of visible.entries()){
       const r=el.getBoundingClientRect()
@@ -16,7 +16,7 @@ export async function checkLayout(page,name){
         if(x>.5&&y>.5)issues.push(el.id+' overlaps '+other.id+' by '+Math.round(x)+'×'+Math.round(y))
       }
     }
-    for(const node of document.querySelectorAll('#procedure button,#orbitPanel button,#mapPlan,#orbit #serviceBurn button,#launchReadings button,#showRadio')){
+    for(const node of document.querySelectorAll('#procedure button,#orbitPanel button,#coastPane button,#mapPlan,#mapCoast,#orbit #serviceBurn button,#launchReadings button,#showRadio')){
       const b=node.getBoundingClientRect()
       if(b.width<1||b.height<1)continue
       const id=node.id||node.dataset.axis

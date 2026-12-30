@@ -3,6 +3,10 @@
 
 Pilot a fictional Gaganyaan rehearsal from Sriharikota. Choose assistance, steer the rocket, shed spent stages and see whether your trajectory clears Earth. Explore the vehicle, take a crew seat or run a control desk. Review a recording and fly a different branch. [SITARA](PROJECT_VISION.md) is a working title. Both the local browser and desktop clients use the C++ flight model. New controls arrive in the browser first.
 
+## Try Coast in development
+
+[Fly to the equator](http://127.0.0.1:4185/flight.html?practice=orbit) · [Coast controls and checks](documentation/coast.md). From the main checkout run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter → 1 → 4 → J**. Choose **Equator ↓** with **A/D**, then **W** for a four-minute approach. Press **Enter** to coast, or again to cancel. On approach choose **Orbit burn**, align **Normal**, return to the map with **V**, then use **J** and **S** to coast to the crossing. You decide when to ignite and cut. Web-28 below predates this control.
+
 ## Play Web-28 Tilt
 
 [Fly](http://127.0.0.1:4364/flight.html) · [Low graphics](http://127.0.0.1:4364/flight.html?quality=low&backend=gl) · [Upper stage](http://127.0.0.1:4364/flight.html?practice=upper) · [First orbit](http://127.0.0.1:4364/flight.html?practice=orbit) · [Entry](http://127.0.0.1:4364/flight.html?practice=entry)

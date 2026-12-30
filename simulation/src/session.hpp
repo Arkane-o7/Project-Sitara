@@ -43,11 +43,14 @@ struct Live {
     Control control;
     std::uint32_t random{}, role{SI_PILOT}, crew{1};
     double requested{1};
+    Tick coastEnd{-1};
     bool paused{};
     std::vector<Command> pending;
     unsigned manualSuit() const {return role==SI_PILOT && !preparation.delegate?crew:0;}
     double limit() const;
     double effective() const;
+    bool canCoast() const;
+    void updateCoast(bool cancel=false);
     int apply(const Command& c);
 };
 struct Checkpoint {

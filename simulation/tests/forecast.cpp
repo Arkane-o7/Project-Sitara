@@ -1,5 +1,6 @@
 #include "sitara/forecast.hpp"
 #include <cstdio>
+#include <string_view>
 #include <cstdlib>
 using namespace sitara;
 #define CHECK(x) do { if (!(x)) {std::fprintf(stderr,"line %d: %s\n",__LINE__,#x);std::exit(1);} } while (0)
@@ -31,6 +32,15 @@ int main() {
             const double a=t*v/r;
             CHECK(std::abs(horizon(w.station,(X*std::cos(a)+Y*std::sin(a))*r,start+t))<.2);
         }
+    }
+    // No isolated extrema or crossings on a circular equatorial orbit.
+    CHECK(forecast(initial,start,0.,{},false,true).marks.empty());
+    const auto tilted=forecast({Z*r,X*v},start,0.,{},false,true);
+    CHECK(tilted.marks.size()==2);
+    for (int i=0;i<2;++i) {
+        const auto& m=tilted.marks[i];
+        CHECK(m.kind==std::string_view(i?"north":"south"));
+        CHECK(std::abs(m.offset-(i?.75:.25)*T)<1.e-5 && std::abs(m.position.z)<.001);
     }
     const auto low=forecast({X*r,Y*(.9*v)},0,0.);
     CHECK(low.impact && low.path.size()<arc.path.size());

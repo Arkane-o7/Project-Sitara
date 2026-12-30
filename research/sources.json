@@ -3537,6 +3537,24 @@
     "reviewed": "2026-12-30"
   },
   {
+    "id": "G188",
+    "publisher": "NASA Science",
+    "title": "Basics of Space Flight, Chapter 5, Planetary Orbits",
+    "url": "https://science.nasa.gov/learn/basics-of-space-flight/chapter5-1/",
+    "supports": "Names the ascending and descending nodes by direction across the reference plane. For this Earth orbit use the equator.",
+    "limit": "A convention for the map. No Gaganyaan manoeuvre schedule is implied.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "G189",
+    "publisher": "NASA JPL NAIF",
+    "title": "Geometry Finder distance search, gfdist_c",
+    "url": "https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/cspice/gfdist_c.html",
+    "supports": "Distinguish local distance extrema from interval endpoints and bracket them on a shorter interval than the monotonic arcs. Refine each crossing independently.",
+    "limit": "The implementation uses the rehearsal dynamics and checks against independent propagation. No SPICE kernels or agency event times are used.",
+    "reviewed": "2026-12-30"
+  },
+  {
     "id": "T23",
     "publisher": "W3C",
     "title": "CSS Color Module Level 4, sample colour conversion code",

@@ -1,5 +1,7 @@
 # Known issues and untested targets
 
+[Coast](documentation/coast.md) predicts one unpowered orbit. Low and high points include the J₂ and drag estimates and can differ from the instantaneous ellipse. Very close or grazing turns might go undetected. Navigation rounds down to a 50 ms tick. Reloading restores the deadline without inferring which point the player chose. The control has no native UE or physical handset evidence yet.
+
 The [plane change exercise](documentation/plane-change.md) is fictional. Tilt compares the actual path with an ideal short coast. Peak cross-track distance is a sampled forecast. The new commands require a matching pilot build. Earlier packages cannot play these manoeuvres. Controls in Unreal, physical touch and physical gamepad handling remain unverified.
 
 [Live sections](documentation/live-sections.md) repeat exactly within each tested graphics path. High has small shading differences compared with the previous expanded triangle list. Desktop Chrome results exclude physical touch, independent low-end hardware, driver memory and Unreal. Rebuild both section files together when updating an older local web-data folder.

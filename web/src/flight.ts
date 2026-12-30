@@ -19,6 +19,7 @@ import {cabinSystems} from './systems'
 import {Timeline} from './timeline'
 import './study.css'
 import {orbitBurn} from './manoeuvre'
+import {coastPanel} from './coast'
 import {orbitalMap} from './orbital'
 import {missionControl} from './control'
 import type {Study} from './study'
@@ -205,7 +206,8 @@ async function start(){
   const foot=walking(world.cameras,pilot,act,()=>!replay.active&&!replay.pending,()=>keyProfile().tap)
   const desk=missionControl(world,pilot,act,foot.stop,menu,notice,radio,homeward,refresh)
   const readMap=()=>{void queue(()=>pilot.run('read'))}
-  const globe=orbitalMap(world.cameras,pilot,readMap,message=>notice(message,'event'),()=>homeward.show())
+  const coast=coastPanel(pilot,canvas,act,refresh)
+  const globe=orbitalMap(world.cameras,pilot,readMap,message=>notice(message,'event'),()=>homeward.show(),coast)
   function previewReturn(){
     change.clear()
     if(world.cameras.mode!=='map')setCamera('map')
@@ -316,6 +318,7 @@ async function start(){
     const flying=!replay.active&&!desk.visible()&&!inspecting
     const inserting=burn.sync(f,flying,turning)
     const cutting=change.sync(f,flying,turning,composing)
+    coast.sync(f,flying&&turning,composing)
     bank.sync(f,flying&&!turning&&!composing)
     landed(f,flying&&!turning&&!composing)
     hud.classList.toggle('entryFlight',f.entry.active&&!turning)
@@ -392,7 +395,8 @@ async function start(){
     $('#pause').setAttribute('aria-label',f.paused?'Resume':'Pause')
     rate.value=String(f.requested).replace(/^0\./,'.')
     if(!rate.value)rate.value=String(f.requested)
-    text('#rateNote',fraction>.35&&!f.paused?'Clock catching up':
+    text('#rateNote',f.coastEnd&&!turning&&!f.paused?'1× in '+formatDuration((Number(f.coastEnd)-Number(f.tick))/20):
+      fraction>.35&&!f.paused?'Clock catching up':
       !upperLimit&&f.requested>f.rate&&!f.paused && f.limit>0?'Limited to '+f.rate+'× · '+(yard?'ground':f.phase):'')
     const readingsVisible=readingsPanel.sync(f,!cabin&&!turning&&!walkingNow&&!inspecting&&
       !replay.active&&!desk.visible()&&station<0&&!flightView(world.cameras.mode))
@@ -781,6 +785,7 @@ async function start(){
     paragraph('On Nav the amber wings mark the nose. Blue is sky, brown is ground. The green ring shows your direction of travel. Offset is the angle from your nose. A dashed ring points toward motion behind you. Tap the dial or press 8 again for inertial speed. Surface speed includes your climb.')
     paragraph('Choose phase → Practice cutoff to fly the last 20 seconds of the C32-G burn. Press V during upper stage flight to take or delegate cutoff. Time slows near the target. Press Enter to stop at zero speed error. The timer estimates remaining burn time at the current attitude. Watch the orbit with 4. After a miss choose Rewind cutoff, Branch and Fly from here.')
     paragraph('Choose phase → Practice insertion to start near the burn. During Transfer, switch the orbit insertion panel to Manual. Start the engines at zero. Apogee Δv estimates an instantaneous push at the high point. While burning, cut when the speed error reaches zero. Watch both ends of the orbit on the map. For a retry choose Rewind burn, then Branch and Fly from here.')
+    paragraph('In First orbit, open the map with 4, then J to coast. Choose a crossing or a high or low point with A/D. W stops four minutes early and S targets the point itself. Enter starts or cancels. Use V to open burn controls at the approach.')
     paragraph('In First orbit, V opens Orbit burn. Prograde adds speed. Retrograde takes speed away. Select a duration, align with Enter and press Enter again after lock to ignite. Cut early with Enter or let the timer run out. V returns to the previous view. The service bank stays on across camera changes.')
     paragraph('To tilt the orbit, press Q in Orbit burn. Pick Normal or Anti-normal with A/D. Compare the inclination at cutoff with the coast. The graph shows the gap across the flight path. At the northbound equator crossing, Normal increases inclination. Half a turn later it lowers it.')
     paragraph('In First orbit, press R or select Fly in orbit. Fast time drops to 1×. Hold W/S, A/D or Q/E to rotate the target. The spacecraft turns on jets, brakes and holds that direction. Watch the angle error, rotation rate and fuel spent on jets. Press R again to drift. G opens the Earth sight, N plans the return.')
@@ -1315,7 +1320,7 @@ async function start(){
       e.preventDefault();guide.show();return
     }
     if(key==='i'){e.preventDefault();inspect();return}
-    if(!replay.active&&!(e.target instanceof HTMLButtonElement&&key==='enter')&&change.key(key)){
+    if(!replay.active&&!(e.target instanceof HTMLButtonElement&&key==='enter')&&(coast.key(key)||change.key(key))){
       e.preventDefault()
       return
     }

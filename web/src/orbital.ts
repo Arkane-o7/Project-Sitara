@@ -1,4 +1,5 @@
 import './orbital.css'
+import type {coastPanel} from './coast'
 import {returnChart} from './return-chart'
 import {selector as $,low} from './platform'
 import {carrier,flightView,type CameraName,type Cameras} from './cameras'
@@ -23,14 +24,14 @@ type Label={name:string,x:number,y:number,width:number}
 type Pin={xy:XY,colour:string,name:string,r:number,dy:number}
 const ink='#020a13ef',ice='#6fedf2',sky='#b3cfff',station='#b6f3d2',gold='#ffb15d',red='#ff907c'
 
-export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(message:string)=>void,returnDesk:()=>void){
+export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(message:string)=>void,returnDesk:()=>void,coast:ReturnType<typeof coastPanel>){
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')!
   canvas.id='paths'
   canvas.setAttribute('aria-hidden','true')
   const pane=$('#orbit'),display=$('#hud'),slider=$<HTMLInputElement>('#previewPoint')
   const meter=$<HTMLProgressElement>('#revolution')
   const details=['elements','passes','clear','burn']
-  let burn=false
+  let burn=false,coasting=false
   const fields=['Height · sphere','Speed · inertial','Perigee','Apogee','Inclination','Period'].map(label=>{
     const line=document.createElement('div'),caption=document.createElement('dt'),number=document.createElement('dd')
     caption.textContent=label
@@ -140,6 +141,12 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
       pilot.mapBody=0;preview=0;follow=true
       if(part.landed!==null)notice(part.id+' reached the surface. Following the crew.')
     }
+    if(coasting!==coast.active()){
+      coasting=coast.active()
+      if(coasting){layer=0;preview=0;zoom=1}
+      follow=true
+      last=''
+    }
     const p=plan()
     if(chart.active()){
       chart.sync(f,p,follow)
@@ -211,7 +218,7 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
       yaw=Math.atan2(ground[1],ground[0])
       tilt=Math.atan2(ground[2],Math.hypot(ground[0],ground[1]))
     }else if(follow){
-      let focus=f.r
+      let focus=coast.position()??f.r
       const part=pilot.mapBody?f.parts[pilot.mapBody-1]:null
       if(part&&!part.attached&&!part.pending)focus=part.r
       if(preview&&p){
@@ -232,8 +239,8 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
     radius=Math.max(56,room*.49)*zoom
     cx=w*.5+(wide?18:0)
     cy=h*.5+(burnView?55:wide?0:small?detail===2?-30:detail===1?34:16:-8)
-    if(pane.classList.contains('plotting')&&!display.hidden){
-      const controls=$('#orbitPanel').getBoundingClientRect()
+    if((coasting||pane.classList.contains('plotting'))&&!display.hidden){
+      const controls=(coasting?coast.element:$('#orbitPanel')).getBoundingClientRect()
       const graph=$('#arcPlot').getBoundingClientRect()
       const stacked=controls.width>w*.75
       const right=stacked?w:controls.left
@@ -347,7 +354,7 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
       const v=rotate(scaled(site.normal,f.radius),f.rotation)
       pin(v,station,gap(v)>.24?site.name:'',4,21)
     }
-    if(!risk&&p.status!=='restrained'&&p.periDirection&&layer!==2){
+    if(!coasting&&!risk&&p.status!=='restrained'&&p.periDirection&&layer!==2){
       if(p.perigee!==null&&p.perigee>0)pin(scaled(p.periDirection,f.radius+p.perigee),gold,'Pe',4,-16)
       if(p.apogee!==null)pin(scaled(p.periDirection,-(f.radius+p.apogee)),gold,'Ap',4,-16)
     }
@@ -359,6 +366,8 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
         pin(part.r,sky,gap(part.r)>.09?part.id:'',4,16)
     })
     pin(point(p.path,1),'#fff',$('#mapName').textContent!,8,-26)
+    const destination=coast.position()
+    if(destination)pin(destination,ice,coast.label(),7,27)
     if(preview)pin(layer===2?rotate(point(p.path,7*preview+4),f.rotation):point(p.path,7*preview+1),
       gold,soon(p.path[7*preview]),6,34)
     drawPins(route,pins,stroke)
@@ -370,7 +379,7 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
     }
     ctx.font='550 12px "SFMono-Regular", Menlo, Consolas, monospace'
     ctx.textBaseline='middle'
-    const forbidden=['#chartReadout','#chartBar','#orbitPanel','#arcPlot','#caption','#serviceBurn','#mapNumbers','#passes','#mapNav','#timeline','#acceptance','#hud header','#hud footer']
+    const forbidden=['#chartReadout','#chartBar','#orbitPanel','#coastPane','#arcPlot','#caption','#serviceBurn','#mapNumbers','#passes','#mapNav','#timeline','#acceptance','#hud header','#hud footer']
       .map(id=>$(id).getBoundingClientRect()).filter(r=>r.width)
     for(const item of pins.reverse()){
       const {xy:[x,y],colour,name,dy}=item
@@ -405,7 +414,7 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
     if(display.hidden||pane.hidden)return
     const p=plan(),f=pilot.state
     const signature=[f.tick,f.events,pilot.preview?.seconds,!!pilot.preview?.plane,p?.target,f.model,yaw,tilt,zoom,layer,preview,detail,
-      chart.signature(),p?.returnPath?.at,innerWidth,innerHeight,devicePixelRatio,radius,cx,cy].join('/')
+      coast.label(),chart.signature(),p?.returnPath?.at,innerWidth,innerHeight,devicePixelRatio,radius,cx,cy].join('/')
     if(signature===last)return
     last=signature
     ratio=Math.min(devicePixelRatio,low?1:2)

@@ -72,6 +72,8 @@ From [First orbit](http://127.0.0.1:4185/flight.html?practice=orbit), press **En
 
 ### Turn the orbital plane
 
+In the [development flight](coast.md) press **4 → J** to select the approach to an equator crossing or radial turning point. Use **A/D** to choose the point, **W** for a four-minute lead or **S** for the point itself. **Enter** starts or stops the coast. Close the panel with **J** while the clock is running to see the time remaining. **1** cancels from the map or the exterior view. At the crossing command the burn yourself.
+
 Press **Q** in Orbit burn to choose a [plane change](plane-change.md). The cross-track graph compares your path with an unpowered coast. After the burn **Plan** and **Flown** compare the inclination and the angle between the orbital planes. Press **Q** again while planning to return to the two horizontal directions.
 
 ## Orbit change model

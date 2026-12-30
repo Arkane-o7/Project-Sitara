@@ -158,6 +158,7 @@ export interface Snapshot extends Rigid {
   phase:'pad'|'countdown'|'escape'|'reorient'|'ascent'|'transfer'|'circularizing'|'qualifying'|'orbit'|'failed'|'scrub'|
     'deboost'|'return'|'approach'|'entry'|'cover'|'drogue'|'extraction'|'descent'|'afloat'|'secured'|'deck'|'recovered'
   cause:string;epoch:number;world:number;met:number;countdown:number;paused:boolean;hold:boolean
+  canCoast?:boolean;coastEnd?:string
   rate:number;requested:number;limit:number;boarded:boolean;checked:boolean;polled:boolean;arm:number;umbilical:number;plug:number
   role:number;crew:number;authority:number;cutoff:number|null;pitchFaultDeg:number
   upper?:{manual:boolean;deltaV:number;cutIn:number|null;fuelIn:number;canCut:boolean}
@@ -206,7 +207,9 @@ export type ExpectedContact={
 export type LandingEstimate=Pick<Snapshot,'tick'|'run'|'branch'|'events'|'model'>&{
   goalDeg:number;bankDeg:number;hold:ExpectedContact|null;level:ExpectedContact|null
 }
+export type OrbitMark={kind:'north'|'low'|'south'|'high';offset:number;r:V3}
 export type Forecast={
+  marks?:OrbitMark[]
   tick:string;events:number;model:string;target:string;status:'surface'|'period'|'restrained'|'limit'|'landed'
   epoch:number;j2:number;rotation:number;speed:number;altitude:number
   period:number|null;inclination:number|null;perigee:number|null;apogee:number|null
@@ -224,7 +227,7 @@ export type Reply={couches?:BodyPose[];checkpoints?:Restart[];starts?:PhaseCard[
 export const actions={
   board:1,ready:2,count:3,hold:4,release:5,scrub:6,pause:7,resume:8,rate:9,cutoff:10,role:11,authority:12,crew:13,walk:14,use:15,hatch:16,belt:17,poll:18,report:19,pitch:20,circuit:21,acknowledge:22,
   call:23,readback:24,cancelCall:25,pointing:26,trim:27,
-  return:29,bank:31,backup:33,inflate:36,window:37,aids:38,recover:41,helm:43,speed:44,well:46,exit:47,escape:48,works:49,field:50,crewReport:51,checkCabin:52,weatherReport:53,squall:54,track:55,flagPath:56,prepare:57,suitFault:58,stick:59,stage:60,insertion:61,slew:62,manoeuvre:63,upper:64,planeBurn:65
+  return:29,bank:31,backup:33,inflate:36,window:37,aids:38,recover:41,helm:43,speed:44,well:46,exit:47,escape:48,works:49,field:50,crewReport:51,checkCabin:52,weatherReport:53,squall:54,track:55,flagPath:56,prepare:57,suitFault:58,stick:59,stage:60,insertion:61,slew:62,manoeuvre:63,upper:64,planeBurn:65,coast:66
 } as const
 export type Command=keyof typeof actions
 
@@ -316,7 +319,7 @@ export class Pilot {
       if(allowed&&!allowed(f))throw Error('Conditions changed. Check the current controls.')
       const actor=key==='cutoff'||key==='pitch'||key==='squall'||key==='suitFault'?5:f.role, target=key==='cutoff'||key==='upper'?2:key==='pitch'||key==='escape'&&actor===2?3:
         (['recover','helm','speed','well'].includes(key)||key==='exit'&&actor===7)?6:
-        ['pause','resume','rate'].includes(key)?4:key==='walk'||key==='use'||key==='field'||key==='prepare'||key==='suitFault'||key==='insertion'||key==='slew'||key==='manoeuvre'||key==='planeBurn'?5:
+        ['pause','resume','rate','coast'].includes(key)?4:key==='walk'||key==='use'||key==='field'||key==='prepare'||key==='suitFault'||key==='insertion'||key==='slew'||key==='manoeuvre'||key==='planeBurn'?5:
         ['role','poll','report','crewReport','weatherReport','squall','track','flagPath','count','release','hold','scrub','call','cancelCall','works'].includes(key)?3:1
       return ['cmd',f.tick,f.sequence+1,actor,target,actions[key],value].join(' ')
     })

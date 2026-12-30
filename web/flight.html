@@ -195,7 +195,29 @@
     </div>
     <small>From cutoff<span id="arcPeak" hidden></span><span id="arcSpan"></span></small>
    </figure>
+   <section id="coastPane" aria-labelledby="coastTitle" hidden>
+    <div class="coastTitle">
+     <h2 id="coastTitle">Coast to</h2>
+     <button id="coastBack" aria-keyshortcuts="J Escape">Map · J</button>
+    </div>
+    <div id="coastMarks" aria-label="Upcoming orbital points" role="group">
+     <button id="coastNorth" aria-pressed="false"><span>Equator ↑</span><b></b></button>
+     <button id="coastLow" aria-pressed="false"><span>Low point</span><b></b></button>
+     <button id="coastSouth" aria-pressed="false"><span>Equator ↓</span><b></b></button>
+     <button id="coastHigh" aria-pressed="false"><span>High point</span><b></b></button>
+    </div>
+    <div id="coastLead" aria-label="Return to real time" role="group">
+     <button id="coastEarly" aria-pressed="true">4 min early</button>
+     <button id="coastAt" aria-pressed="false">At point</button>
+    </div>
+    <div class="coastFoot">
+     <div><b id="coastStatus"></b><small id="coastHint"></small></div>
+     <button id="coastBurn" aria-keyshortcuts="V" hidden>Orbit burn · V</button>
+     <button id="coastExecute" aria-keyshortcuts="Enter" aria-describedby="coastStatus coastHint" disabled>Coast · Enter</button>
+    </div>
+   </section>
    <div id="acceptance">
+    <button id="mapCoast" aria-controls="coastPane" aria-keyshortcuts="J" hidden>Coast · J</button>
     <button id="mapPlan" aria-controls="orbitPanel" aria-keyshortcuts="V" hidden>Orbit burn · V</button>
     <span id="testStage"></span><output id="turnCount"></output>
     <progress id="revolution" max="1" value="0" aria-label="Unpowered orbit check"></progress>
