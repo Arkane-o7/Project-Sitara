@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Compare your [first contact](documentation/entry-piloting.md#flight-log) with the recovery zone and the forecast saved at ignition. **F6** shows the landing coordinates, time and speed. The last career exercise records both distances.
+
 - [Recover the crew](documentation/deck-performance.md) with fewer lighting changes when the platform arrives. Opening the hatch no longer rebuilds every suit and deck shader on the tested routes.
 
 - [Astronaut career](documentation/career.md) connects five optional exercises, from a countdown hold and manual boarding through escape, orbital insertion and three-person recovery. The shared pilot scores the flight. Debriefs, saved attempts, retry and earned qualifications live in a separate browser logbook. Fly HLVM3 and phase selection stay open.

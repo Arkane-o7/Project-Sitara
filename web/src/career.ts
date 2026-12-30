@@ -1,3 +1,4 @@
+import {landingResult} from './contact-result'
 import {Logbook} from './career-book'
 import {hint,keyProfile} from './keyboard'
 import {selector as $} from './platform'
@@ -47,8 +48,13 @@ function summary(g:Assessment,f:Snapshot){
       ' at '+Math.abs(f.sea.strike.normal).toFixed(2)+' m/s normal to the surface':'')+'.'
     case 4:return 'Both commands were yours. The unpowered orbit stayed within the band'+
       (f.coastMin!=null&&f.coastMax!=null?' at '+(f.coastMin/1000).toFixed(2)+' to '+(f.coastMax/1000).toFixed(2)+' km':'')+'.'
-    case 5:return 'All three crew members reached the ship. Recovery followed the day-three return'+
-      (f.releaseTick&&g.at?' after '+((Number(g.at)-Number(f.releaseTick))/72000).toFixed(2)+' hours of flight':'')+'.'
+    case 5:{
+      const landing=landingResult(f)
+      const duration=f.releaseTick&&g.at?' after '+((Number(g.at)-Number(f.releaseTick))/72000).toFixed(2)+' hours of flight':''
+      const range=landing?.centre?' Splashdown was '+landing.centre+' from the zone centre'+
+        (landing.forecast?' and '+landing.forecast.distance+' from the burn forecast':'')+'.':''
+      return 'All three crew members reached the ship'+duration+'.'+range
+    }
     default:throw Error('Missing training exercise.')
   }
 }

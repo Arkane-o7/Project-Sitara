@@ -33,6 +33,21 @@ At first contact the marker stops moving. **Miss** measures the distance from th
 
 The plot only appears for an assigned target. An inland arrival can end the flight without a recovery. A hard splashdown reports the impact limit. A heat shield breach can end the flight before contact, so there is no impact speed to show. To change a return burn, use the log to rewind to a time before the burn.
 
+## Flight log
+
+After first contact press **F6** or choose **Flight log**. The short **Miss** reading on the live panel and the marker still refer to the target. The log gives more detail.
+
+| Reading | Reference |
+| --- | --- |
+| From zone centre | Surface distance to the centre of the recovery zone assigned to this burn. An unplanned burn can have no assigned zone. |
+| From burn forecast | Surface distance to the predicted impact point at return ignition. Steering later can take you far from that estimate. |
+| Arrival vs forecast | The first contact time compared with the same prediction. The starting time is the actual ignition tick. |
+| Contact latitude, longitude and MET | The first surface hit in rotating coordinates and the elapsed time since release. These stay fixed as the capsule drifts. |
+
+Both distances use the flight model's sphere. Extra digits help compare two runs. Real uncertainty is much larger. The [in-flight estimate](#hold-or-level) updates during entry. The log keeps the original prediction so the effect of steering is clear. The recovery team sees its own instruments during the search. After all three crew are aboard, the report shows first contact again.
+
+In entry practice the 45° left bank held to the end landed 280.116 km from zone centre, 275.633 km from forecast and 61.53 s early. Returning to level 150 simulated seconds after entry changed these to 19.952 km, 11.031 km and 0.07 s early. In both runs the target radius was 150 km. Your timing can change the result. See [career](career.md) for two flights without the bank.
+
 ## Listen during blackout
 
 Press **1** to return to normal speed as you approach 80 km. In Chase, air begins to rush past the virtual microphone. Use **X** to hear the cabin, then **X** again to follow the capsule. **F7 → Airborne** adjusts the exterior rush. During fast-forward and in a vacuum the exterior has no continuous sound from this effect. **F3** records the game mix and a clean view. Set **1** before recording to keep the sound running. The [pressure response](../research/acoustics.md#entry-chase-microphone) is a reconstruction. Its level does not represent a measured decibel value.
@@ -44,6 +59,8 @@ Run `python3 tools/quiet.py --check`, forecast space for captures and start the 
 Use `test/entry-pilot.mjs` for live left and right bank, the force vector, closeout, pause, photo return and six instrument readings. Use `test/entry-frame.mjs` for 36 independent envelope projections through parachute opening and splashdown. Both use the same Node command. Set `BASE` for another server and `ART` for separate proof directories. The two tests project 48 samples on each of four capsule rings at the measured attitude. The constraint covers the hull in the default live view. Hot gas can extend beyond it. An intentional zoom can fill the screen.
 
 Run `node --experimental-strip-types test/entry-audio.mjs` to change between the moving exterior, fixed cameras, cabin, window and map at one tick. For a real-clock 1280×720 take run `ONLY=gl node --experimental-strip-types test/entry-record.mjs` and repeat with `ONLY=gpu` and a fresh `ART` directory. Both take FFmpeg and FFprobe on PATH. The check decodes the real-time stereo samples, checks for silence in accelerated time and measures packet gaps. System playback stays muted.
+
+With `FLIGHT` pointing at the native directory from the [mission comparison](deck-performance.md#reproduce) use `node --experimental-strip-types test/contact-result.mjs` and `node --experimental-strip-types test/return.mjs` in the web directory. These check a missing or stale forecast, pre-contact state, search visibility, first contact and recovery. Use `node --experimental-strip-types test/entry-contact.mjs` to fly both approaches. A separate haversine calculation checks each distance. See `artifacts/verify/target04-compare.jpg`, `target04-entry`, `target04-return` and `target03-unit.log` for the browser results.
 
 ## Prediction checks
 

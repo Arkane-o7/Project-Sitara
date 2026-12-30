@@ -1,25 +1,8 @@
 import type {Pilot,Snapshot} from './pilot'
+import {contactReport} from './contact-result'
 import {landingPoint} from './entry-estimate'
 import {selector as $} from './platform'
 import './touchdown.css'
-
-// Read the first hit, never the current position of the drifting capsule.
-// Keep the pilot's result out of the recovery search instruments.
-export function contactReport(f:Snapshot){
-  const p=f.sea.strike,w=f.home.window
-  if(!p||f.home.entry==null||f.role!==1&&f.phase!=='recovered')return
-  const target=w?.fired!=null&&w.radius>0&&p.miss!=null?w:undefined
-  const inside=target&&p.miss!<=target.radius
-  const uncertain=p.surface!=='ocean'||p.nearShore
-  const zone=target?(inside?'Inside ':'Outside ')+Math.round(target.radius/1000)+' km zone':'No target set'
-  const fast=p.normal>f.sea.impactLimit
-  const status=p.surface==='land'?'Land contact':p.surface==='unknown'?'Surface unknown':
-    fast?'High contact speed':p.nearShore?'Near the coast':zone
-  const caution=uncertain||fast||f.phase==='failed'
-  return {target,hit:p,status,condition:caution?'caution':target?inside?'inside':'outside':'unplanned',
-    miss:target?(p.miss!/1000).toFixed(1)+' km':'',
-    speed:p.normal.toFixed(2)+' m/s',load:f.entry.maxG.toFixed(2)+' g'}
-}
 
 export function touchdown(pilot:Pilot,rewind:(tick:number)=>void){
   const panel=$('#touchdown'),plot=$('#touchPlot'),zone=$('#touchZone'),line=$('#touchLine'),dot=$('#touchPoint')

@@ -1,5 +1,6 @@
 // A real worker, including long flight loads and the interface above it.
 import {openBrowser} from './browser.mjs'
+import {checkContact} from './contact-log.mjs'
 import check from 'node:assert/strict'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 
@@ -181,7 +182,15 @@ try{
       await select(4)
       check.equal((await read()).state.role,7)
       await to(5106351)
-      await shot('ship')
+      const search=await shot('ship')
+      await use('Escape','#returnBack')
+      await use('F6','#log')
+      check.equal(await page.locator('#headline').innerText(),'Flight log')
+      const fields=await page.locator('#body .readout dt').allInnerTexts()
+      check.deepEqual(fields.map(x=>x.toLowerCase()),search.returnDesk.meters.map(m=>m.label.toLowerCase()))
+      check.doesNotMatch(await page.locator('#body').innerText(),/First contact ·|from burn forecast|from zone centre/i)
+      await click('#close')
+      check.deepEqual((await use('n','#returnOpen')).state,search)
       for(const [tick,i,name] of [[5106762,0,'boat'],[5110348,0,'swimmer'],[5111001,0,'tow'],
         [5136220,0,'winches'],[5136435,0,'haul'],[5139417,2,'fixture'],[5139417,0,'gate'],
         [5139777,0,'drain'],[5144522,0,'pressure'],[5144618,0,'hatch'],
@@ -191,6 +200,13 @@ try{
         const after=(await select(i)).state
         check.equal(after.sequence,before.sequence+1,name)
         await shot(name)
+        if(name==='fixture'){
+          await use('Escape','#returnBack')
+          await use('F6','#log')
+          check.match(await page.locator('#body p').first().innerText(),/^Capsule secured\./)
+          await click('#close')
+          await use('n','#returnOpen')
+        }
       }
       await to(5146158)
     }
@@ -230,6 +246,7 @@ try{
     await use('F6','#returnLog')
     check.equal(await page.locator('#headline').innerText(),'Flight log')
     check.match(await page.locator('#body').innerText(),/Crew recovered/)
+    await checkContact(page,ref.frames.recovered)
     await page.screenshot({path:out+'/'+tag+'-report.png'})
     check.deepEqual(errors,[])
   }catch(e){

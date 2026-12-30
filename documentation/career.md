@@ -16,6 +16,8 @@ This is a fictional training sequence for the game. The time limits, order of ex
 
 The on-screen commands also work without letter shortcuts. Switch between the flight menu and **Astronaut career** to review an ongoing attempt. The career panel stops the game clock. Close it to continue flying. A debrief waits for photo mode, recording, a hidden HUD, replay and other open panels. To view it, return to the normal flight display. Keep flying after a debrief with **To flight**. To try another exercise immediately, choose **Next exercise** and review its briefing.
 
+The final exercise records how far you landed from the intended zone centre and how far your entry took you from the prediction at ignition. Use [Flight log](entry-piloting.md#flight-log) to see when and where the capsule landed. Both distances describe the moment of first contact. A previously saved summary keeps its original wording. Retry to record a new attempt.
+
 ## What stays on this device
 
 Use the same browser profile and local address. Each objective saves the current exercise. Opening **Astronaut career** from the flight menu saves an active attempt at its current tick. Use **Career** on the opening screen and select that exercise to resume. If you retry an exercise, the first qualifying recording stays in the logbook. Career autosaves leave the ordinary save, automatic flight checkpoints and film files separate. **F5** deliberately writes your ordinary flight slot too. Selecting a phase or opening an ordinary save starts free play. Reviewing an older tick cannot earn a new qualification.

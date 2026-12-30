@@ -221,6 +221,12 @@ Turn on the sound for the rush of air through blackout. Watch the heat
 budget and the predicted distance from the target. The final result uses
 the first contact with the water. The capsule can continue to drift.
 
+Press F6 for the flight log. From zone centre measures how close you
+came to the target. From burn forecast compares the landing with the
+level entry predicted at ignition. Arrival vs forecast tells you how
+early or late you landed. Your bank changes the outcome. The log keeps
+the original forecast for comparison, even after recovery.
+
 Try Rewind entry and choose Branch. Continue with Fly from here.
 Change course earlier on this pass. F8 opens replay, where you can select the original branch.
 Bank commands stop by 35 km. Use N for the return and recovery controls.

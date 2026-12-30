@@ -1,6 +1,7 @@
 // Fly a miss, replay from the real interface, then correct the approach.
 import assert from 'node:assert/strict'
 import {mkdir,writeFile} from 'node:fs/promises'
+import {miss,checkContact} from './contact-log.mjs'
 import {envelope} from './capsule-envelope.mjs'
 import {openBrowser} from './browser.mjs'
 
@@ -8,12 +9,7 @@ const base=process.env.BASE??'http://127.0.0.1:4185'
 const out=process.env.ART??'../artifacts/verify/entry-contact'
 await mkdir(out,{recursive:true})
 const browser=await openBrowser()
-function miss(s){
-  const h=s.sea.strike,w=s.home.window,r=Math.PI/180
-  const dx=r*(w.targetLon-h.longitude),dy=r*(w.targetLat-h.latitude)
-  const q=Math.sin(dy*.5)**2+Math.cos(r*w.targetLat)*Math.cos(r*h.latitude)*Math.sin(dx*.5)**2
-  return s.radius*2*Math.asin(Math.sqrt(q))
-}
+
 try{
   for(const [tag,width,height] of [['gl',1280,720],['gpu',1440,900],['phone',393,852],['small',320,568],['side',667,375],['short',568,320],['mid',820,580]]){
     if(process.env.ONLY&&!process.env.ONLY.split(',').includes(tag))continue
@@ -105,6 +101,11 @@ try{
     assert.ok(miss(outside)>outside.home.window.radius)
     await shot('outside',outside)
     if(rapid){
+      if(touch)await click('log')
+      else await press('F6')
+      await checkContact(page,outside)
+      await page.screenshot({path:out+'/'+tag+'-outside-log.png'})
+      assert.deepEqual((await click('close')).state,outside)
       const frozen=await press('Space')
       assert.ok(frozen.state.paused)
       await shot('paused',frozen.state)
@@ -133,7 +134,8 @@ try{
     await shot('inside',inside)
     await click('log')
     const report=await page.locator('dialog[open]').innerText()
-    assert.ok(report.includes((miss(inside)/1000).toFixed(1)+' km'))
+    await checkContact(page,inside)
+    await page.screenshot({path:out+'/'+tag+'-log.png'})
     assert.match(report,/First contact/)
     const restored=await option('Return to original branch')
     assert.deepEqual(restored.state,parent)

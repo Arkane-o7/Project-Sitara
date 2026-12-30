@@ -9,6 +9,8 @@ import json
 from pathlib import Path
 import sys
 
+from entry_aim import distance
+from homeward import miss
 from mission import Flight, connection, recover
 from portable import PILOT
 
@@ -30,6 +32,18 @@ def run(exe):
         entry = f.tick
         f.phase('afloat',1200)
         contact = f.tick
+        s = f.state
+        home, hit = s['home'], s['sea']['strike']
+        zone, plan = home['window'], home['plan']
+        assert zone['fired'] == home['start'] == plan['at']
+        target = distance(hit,dict(latitude=zone['targetLat'],longitude=zone['targetLon']))
+        error, delay = miss(plan, hit, s['radius'])
+        initial, lag = miss(zone['plan'], hit, s['radius'])
+        assert abs(target-hit['miss']) < 1e-4 and target < zone['radius']
+        assert error < 3000 and abs(delay) < 8
+        assert initial < 10000 and abs(lag) < 12
+        landing = dict(target=target, error=error, delay=delay, initial=initial, lag=lag)
+        print('First contact', landing)
         f.at(contact+2)
         recover(f)
         orders = []
@@ -41,7 +55,8 @@ def run(exe):
         assert final['career']['status']=='passed' and final['career']['at']==str(f.tick)
         assert [e['value'] for e in f.events if e['kind']=='crew-received']==[2,1,3]
         print('Recovery commands',orders,'contact miss',f.state['sea']['strike']['miss'])
-        return dict(approval=approval,entry=entry,contact=contact,orders=orders,end=f.tick,
+        assert f.state['sea']['strike'] == hit
+        return dict(approval=approval,entry=entry,contact=contact,orders=orders,end=f.tick,landing=landing,
                     events=[[e['kind'],e['tick']] for e in f.events],r=f.state['r'],v=f.state['v'])
 
 

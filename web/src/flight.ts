@@ -1,6 +1,7 @@
 import './flight.css'
 import {entryBank} from './entry-bank'
-import {contactReport,touchdown} from './touchdown'
+import {landingResult} from './contact-result'
+import {touchdown} from './touchdown'
 import {launchInstruments} from './launch-instruments'
 import {flightCapture} from './flight-capture'
 import {retryBurn,retryUpper,serviceBurn} from './insertion'
@@ -995,7 +996,7 @@ async function start(){
     const f=pilot.state
     option('Replay this flight',review)
     if(f.escape?.canRevisit&&!replay.active)option('Return to the escape decision',revisit)
-    const contact=contactReport(f)
+    const contact=landingResult(f)
     if(!replay.active&&f.role===1&&f.home.entry!=null&&(contact||f.phase==='failed'))
       option('Rewind entry',()=>openReplay(Number(f.home.entry)))
     if(f.releaseTick!==null) {
@@ -1003,6 +1004,8 @@ async function start(){
       const recovery=f.phase==='recovered'
       const result=f.phase==='failed'?(f.cause==='surface-intersection'?'Insertion failed. The path intersects Earth. Height alone cannot establish orbit.':
         'Flight ended · '+f.cause.replaceAll('-',' ')):recovery?'Crew recovered. All three are aboard the ship.':
+        f.phase==='afloat'?'Capsule afloat.':f.phase==='secured'?'Capsule secured.':
+        f.phase==='deck'?'Recovery in progress.':
         certified?'Orbit verified.':'Orbit qualification pending.'
       if(f.escape?.fired)paragraph(recovery?'Pad escape complete. All three crew members reached the ship.':
         f.cause==='land-impact'?'The capsule reached land. Sea recovery was unavailable.':
@@ -1012,18 +1015,26 @@ async function start(){
       const dl=document.createElement('dl')
       dl.className='readout'
       const km=(n:number|null)=>n==null?'Unbound':(n*.001).toFixed(3)+' km'
-      const figures=recovery&&f.returnDesk?f.returnDesk.meters.map(m=>[m.label,meter(m)]):
+      const deskAtSea=f.returnDesk&&(recovery||f.sea.strike&&!contact&&!f.escape?.fired)?f.returnDesk:null
+      const figures=deskAtSea?deskAtSea.meters.map(m=>[m.label,meter(m)]):
         f.escape?.fired?[
           ['Peak altitude',km(f.escape.peakAltitude)],['Vertical speed',f.vertical.toFixed(1)+' m/s'],
           ['Escape peak',f.escape.peakLoad==null?'Pending':f.escape.peakLoad.toFixed(2)+' g'],
           ['Split pressure',f.escape.splitPressure==null?'Pending':(f.escape.splitPressure/1000).toFixed(2)+' kPa'],
           ['Grid stroke',Math.round(f.escape.grids*100)+'%'],['Branch',String(f.branch)]]:
+        contact?[['Branch',String(f.branch)]]:
         [['Height · sphere',km(f.altitude)],['Speed · inertial',f.speed.toFixed(1)+' m/s'],
          ['Perigee',km(f.perigee)],['Apogee',km(f.apogee)],['Quiet turns',f.turns.toFixed(6)],['Branch',String(f.branch)]]
       if(contact){
         paragraph('First contact · '+contact.status)
-        const rows=[['Contact speed',contact.speed],['Peak on entry',contact.load]]
-        if(contact.miss)rows.unshift(['Miss distance',contact.miss])
+        const {hit}=contact
+        const rows=[['Contact latitude',meter({label:'',value:hit.latitude,unit:'lat',decimals:4})],
+          ['Contact longitude',meter({label:'',value:hit.longitude,unit:'lon',decimals:4})],
+          ['Contact MET',formatDuration(hit.world-Number(f.releaseTick)/20)],
+          ['Contact speed',contact.speed],['Peak on entry',contact.load]]
+        if(contact.forecast)rows.unshift(['From burn forecast',contact.forecast.distance],
+          ['Arrival vs forecast',contact.forecast.arrival])
+        if(contact.centre)rows.unshift(['From zone centre',contact.centre])
         figures.unshift(...rows.filter(([name])=>name!=='Peak on entry'||!recovery))
       }
       for(const [name,value] of figures){

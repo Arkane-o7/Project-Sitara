@@ -11,7 +11,7 @@ Follow [the 100 GB budget](STORAGE.md), including Unreal. Run `python3 tools/sto
 ## Resume
 
 1. Check `git status --short --branch` and recent history. Preserve concurrent edits and staged work. Read [handoff](NEXT_SESSION.md), [progress](PROGRESS.md) and [issues](KNOWN_ISSUES.md). Verify the last working command and inspect any partial changes before resuming.
-2. Follow the [cinematic production order](ROADMAP.md#direct-a-launch-film) across milestones. Pick the earliest unfulfilled, actionable outcome in that order. For M0–M1 use the [first milestone](FIRST_MILESTONE.md). If a dependency blocks one path, log the exact failure and take the best independent task. Revisit it when conditions change.
+2. Follow the [flight priorities](ROADMAP.md#fly-a-mission) across milestones. Keep the [filmmaking tools](ROADMAP.md#direct-a-launch-film) available within the game. Pick the earliest unfulfilled, actionable outcome in that order. For M0–M1 use the [first milestone](FIRST_MILESTONE.md). If a dependency blocks one path, log the exact failure and take the best independent task. Revisit it when conditions change.
 3. Read [quality standards](QUALITY_STANDARDS.md) before defining success. On first use or a scope question read [vision](PROJECT_VISION.md) and [decisions](DECISIONS.md). Keep the agreed scope intact unless the user changes it.
 
 | When working on | Consult first |

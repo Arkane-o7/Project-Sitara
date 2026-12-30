@@ -2,6 +2,16 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M2 and M5 · Read the landing
+
+[Try a banked entry](http://127.0.0.1:4185/flight.html?practice=entry) · [Read your landing](documentation/entry-piloting.md#flight-log). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter**, tap **Q** three times, then **2** for 10×. At blackout press **R** to level. After splashdown **F6** compares your first contact with the target and the forecast made at ignition. **Rewind entry → Branch → Fly from here** lets you try another bank. Web-28 predates the new log.
+
+- Verified `01f5342ca7c309bcbeb296be59c850adeb4c34e6` on the feature branch and main. Corrected a remaining director-first resume link to follow the owner's gameplay priority. No change to optional capture or flight physics.
+- `aim01-return` missed the new target reading at 320 × 568. The first working log in `aim02-entry` still showed instantaneous orbital elements while afloat. The new report keeps the first contact coordinates, measured speed and elapsed time instead. See [the entry tests](documentation/entry-piloting.md#verify), `target04-compare.jpg` and `target04-entry` in the crew verification folder. High, Low and two touch layouts passed. The two bank commands produced contact 280.116 and 19.952 km from target and 61.53 and 0.07 s early.
+- `target03-unit` exercised stale and missing input, role guards and drift. `target04-return` checked both renderers and two small layouts with `FLIGHT` set to the native directory of `well08-roundtrip`. The on-duty search team had its own readings. Final F8 replay and the pilot's F6 report agreed with the restored data. A further run in `target05-return` also checked the secured capsule message after latching.
+- `python3 tests/career_rehearsal.py` recomputed both errors and checked the flight after recovery. `FULL=1 ONLY=gpu,small node --experimental-strip-types test/career.mjs` passed with all five qualifications and restored the summary. See `target04-career`. Boarding on High included a 17.568 s stall at tick 769. Measure that separately before packaging.
+- TypeScript, `python3 tools/check_kit.py`, `python3 tools/web_inputs.py` and `python3 tests/browser_package.py` passed. The 99.388 GB count leaves room for a 0.535 GB package allowance. Desktop reporting and real low-end hardware remain open.
+
 ## 2026-12-30 UTC · M2 · Faster recovery lighting
 
 [Bring the crew aboard](http://127.0.0.1:4185/flight.html) · [Recovery checks](documentation/deck-performance.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **P → 4 → Enter**. Transfer to ship, haul in and latch the fixture. Close the gate, drain the well and equalize pressure. Open the hatch, choose the seats in any order and wait for each transfer. **F8** opens replay. **F** at the title still launches HLVM3.
