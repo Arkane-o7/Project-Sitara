@@ -111,6 +111,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
   const landscape=new T.Group()
   const pupil=new T.Vector3()
   let filmLights:ReturnType<typeof stageLighting>|undefined
+  const pages={guide:1}
   let seatsReady=false
   function renderLocal(){
     if(!filmLights&&cameras.composition&&options.get('lightsets')!=='0')
@@ -147,7 +148,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     cameras.sockets=m.parts.get('CM')!.sockets
     // Preserve an untouched, shallow-buffer copy before adding dynamic instruments.
     const blueprint={ship:m.ship.clone(true),parts:m.parts}
-    const cabin=installCabin(m,low)
+    const cabin=installCabin(m,low,pages)
     const [effects,rescue]=await Promise.all([exhaust(m,low,earth.air),recoveryAssets(low)])
     near.add(rescue.scene,effects.bay.group)
     near.add(m.ship,landscape,site.deck,...effects.bank,effects.wake,effects.plume,effects.fabric.group,effects.water.mesh,effects.water.impact)
@@ -635,7 +636,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
       moon:moon.report(),hemisphere:ambient.intensity,sky:near.environmentIntensity,flood:flood.intensity}),
     lightingCache:()=>filmLights?.report(),
     entryLight:()=>model?.effects.entry.report(),
-    screen:(seat:number)=>model?.cabin.screen(seat),
+    pages,screen:(seat:number)=>model?.cabin.screen(seat),
     sea:()=>model?.effects.water.report(),fabric:()=>model?.effects.fabric.report(),wings:()=>model?.wings.report(cameras.camera),grids:()=>model?.grids.report(cameras.camera),plume:()=>model?.effects.report(),blueprint:()=>model!.blueprint,cabin:()=>model?.cabin.report()}
 }
 export type World=Awaited<ReturnType<typeof openWorld>>

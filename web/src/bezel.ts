@@ -34,6 +34,11 @@ function choices({f,command}:State){
       key(0,'authority',mode,'Switch flight control to '+['assisted','direct','automatic'][f.authority],'authority',mode)
       if(!$('#stageMode').hidden)
         key(1,'stageMode',p.manualStages?'AUTO SEP':'MAN SEP','Switch to '+(p.manualStages?'automatic':'manual')+' staging','stageMode',String(p.manualStages))
+      const page=$('#flightPage')
+      if(!page.hidden&&!row[2]){
+        if(page.dataset.order==='data')key(2,'data','DATA','Show seat readings','flightPage')
+        else key(2,'guide','GUIDE','Show steering guidance','flightPage')
+      }
       if(!$('#stageNow').hidden)
         key(3,'stageNow',p.ready==='upper'?'IGNITE':'STAGE',$('#stageNow').textContent!,'stageNow',p.ready)
     }else if(f.steering.active){

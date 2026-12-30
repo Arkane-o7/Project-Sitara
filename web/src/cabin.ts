@@ -1,12 +1,13 @@
 import * as T from 'three/webgpu'
 import {local,type Assembly} from './assembly'
 import type {Snapshot} from './pilot'
+import {guidance} from './flight-cues'
 import {windowLight} from './port-light'
 import {isCabin} from './cabin-lens'
 import type {CameraName} from './cameras'
 
 // One canvas atlas for three instrument stations. No client-side counters.
-function layout(g:CanvasRenderingContext2D,f:Snapshot){
+function layout(g:CanvasRenderingContext2D,f:Snapshot,guide:number){
   const a=f.access,h=f.habitat
   const free=f.releaseTick!==null&&f.phase!=='ascent'
   const pale='#e6f4ff',muted='#97becf',accent='#ffb557',green='#78f1c0'
@@ -24,10 +25,16 @@ function layout(g:CanvasRenderingContext2D,f:Snapshot){
       g.fillRect(x+u,v,w,h)
     }
     const focused=i+1===f.crew
-    draw(20,37,['01   FLIGHT','02   CREW','03   VEHICLE'][i],focused?accent:muted)
+    const aiming=!!f.pilot&&!!(guide&(1<<i))
+    draw(20,37,aiming?'0'+(i+1)+'   GUIDANCE':['01   FLIGHT','02   CREW','03   VEHICLE'][i],focused?accent:muted)
     draw(297,37,'T '+(f.met>=0?'+':'')+f.met.toFixed(1)+' s')
     bar(20,54,472,'#345465')
     bar(20,53,57,focused?accent:muted,5)
+    bar(20,235,472,'#345465')
+    if(aiming){
+      guidance(g,x,f)
+      continue
+    }
     if(i===1&&free){
       draw(20,98,'O2 kPa',muted)
       draw(227,98,(h.o2Pa/1000).toFixed(2),h.alarms&4?accent:pale,31)
@@ -55,7 +62,6 @@ function layout(g:CanvasRenderingContext2D,f:Snapshot){
         draw(204,98+j*54,value,pale,33)
       })
     }
-    bar(20,235,472,'#345465')
     draw(20,278,f.paused?'PAUSED':f.hold?'HOLD':f.phase.toUpperCase(),f.paused||f.hold?accent:pale,25)
     if(free)draw(310,278,h.alarms?'CAUTION':'BAT '+Math.round(h.charge*100)+'%',h.alarms?accent:green,22)
     else draw(310,278,f.umbilical===1?'BOTH CLEAR':f.umbilical>0?'UMB '+Math.floor(f.umbilical*100)+'%':
@@ -63,7 +69,7 @@ function layout(g:CanvasRenderingContext2D,f:Snapshot){
   }
 }
 
-export function installCabin(m:Assembly,low:boolean){
+export function installCabin(m:Assembly,low:boolean,pages:{guide:number}){
   const cm=m.objects.get('CM')!,es=m.objects.get('ES')!
   const part=m.parts.get('CM')!
   const pivot=local(part.pivot_enu)
@@ -108,7 +114,7 @@ export function installCabin(m:Assembly,low:boolean){
     cm.add(source)
     return source
   })
-  let painted=-1,event=-1
+  let painted=-1,event=-1,page=-1
   function update(f:Snapshot,view:CameraName,atHatch:boolean){
     inner.position.copy(local(f.access.inner))
     outer.position.copy(local(f.access.outer))
@@ -119,8 +125,10 @@ export function installCabin(m:Assembly,low:boolean){
       lamp.visible=cabin.visible||atHatch
       lamp.intensity=cabin.visible?1.05:0
     }
-    if(cabin.visible && (painted<0||Math.abs(Number(f.tick)-painted)>=2||event!==f.events)){
-      layout(g,f)
+    const period=f.pilot&&pages.guide&&view==='seat'?1:2
+    if(cabin.visible&&(painted<0||Math.abs(Number(f.tick)-painted)>=period||event!==f.events||page!==pages.guide)){
+      layout(g,f,pages.guide)
+      page=pages.guide
       texture.needsUpdate=true
       painted=Number(f.tick)
       event=f.events

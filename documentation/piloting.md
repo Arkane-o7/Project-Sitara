@@ -8,7 +8,7 @@ From [First orbit](http://127.0.0.1:4185/flight.html?practice=orbit), **B** lets
 
 ## First attempt
 
-Try **F → X** and use the [keys under the instrument](cockpit.md). The illuminated text names the action. The flight controls still show the current mode.
+Try **F → X** and use the [keys under the instrument](cockpit.md). Press **8** for the other page, **Shift+Q** to change seats while flying and **Q/E** to roll. [Read the guidance page](cockpit.md#fly-the-reference). The illuminated text names the action. The flight controls still show the current mode.
 
 1. Watch the lights change on the stack. **H** holds or releases the countdown. After ignition try a short press on **W**. The white diamond moves first. The orange marker is where the nose has actually reached. The cyan ring follows the planned ascent. In assisted mode releasing the keys eases the command back toward that ring.
 2. **W** pitches forward, **S** pitches back. **A / D** steer across the track. **Q / E** roll. The six on-screen keys work by touch. The left stick on a standard controller controls pitch and yaw, and the right changes the view. A controller must be centred before taking over. The display shows actual pitch in the launch plane, nominal elevation, measured cross-track angle and body roll rate. At the edge of the dial the markers show direction only.

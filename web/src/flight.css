@@ -227,7 +227,7 @@ h2{font-size:24px;letter-spacing:-.025em;font-weight:500;margin:0}
 @media(max-height:570px){
  #caption{font-size:11px;bottom:66px;max-width:29vw}
 }
-#announce{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#announce,#guideReadout{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:600px) and (orientation:portrait){
  #hud:has(#procedure[hidden]) #caption{bottom:calc(var(--y) + 67px)}
 }

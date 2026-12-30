@@ -344,8 +344,8 @@ export class Cameras {
         if(!side&&!moving&&this.cabinPanel&&!this.composition&&!this.review&&!this.lookBack&&
             innerWidth<=600&&innerWidth<innerHeight){
           // At the seated lens the key row is 64% down the viewport.
-          // Leave the lower 315 pixels for the key edge, stick and stage.
-          const rise=Math.min(68,Math.max(0,315-innerHeight*.36))
+          // Keep the lower key edges clear of the stick and hold controls.
+          const rise=Math.min(68,Math.max(0,331-innerHeight*.36))
           if(rise)c.setViewOffset(innerWidth,innerHeight,0,rise,innerWidth,innerHeight)
         }
         if(!side&&f.phase==='pad'&&f.access.manual){

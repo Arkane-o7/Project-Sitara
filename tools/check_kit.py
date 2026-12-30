@@ -57,14 +57,22 @@ def check_sources(mission, fixture):
     records = load("research/sources.json")
     ids = set()
     index = read("RESEARCH.md")
+    table = {}
+    for line in index.splitlines():
+        match = re.match(r"^\| ([A-Za-z]+\d+[A-Za-z]?) \|", line)
+        if match:
+            key = match.group(1)
+            require(key not in table, f"Duplicate source in RESEARCH.md: {key}")
+            table[key] = line
     for entry in records:
         key = entry["id"]
         require(key not in ids and key, f"Duplicate or empty source ID {key}")
         ids.add(key)
         url = urlsplit(entry["url"])
         require(url.scheme == "https" and url.hostname and entry["supports"], f"Incomplete source {key}")
-        require(any(line.startswith(f"| {key} |") and entry["url"] in line
-                    for line in index.splitlines()), f"Source table out of sync: {key}")
+        require(entry["url"] in table.get(key, ""), f"Source table out of sync: {key}")
+    missing = sorted(table.keys() - ids)
+    require(not missing, f"Missing from research/sources.json: {', '.join(missing)}")
 
     def walk(value):
         if isinstance(value, list):

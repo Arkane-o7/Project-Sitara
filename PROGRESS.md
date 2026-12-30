@@ -2,6 +2,18 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M1 and M3 · Steer by the instruments
+
+[Try cockpit guidance](http://127.0.0.1:4185/flight.html) · [Low graphics](http://127.0.0.1:4185/flight.html?backend=gl&quality=low) · [Read the instrument](documentation/cockpit.md#fly-the-reference). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **F → X**. Once airborne, briefly hold **W + A**. Watch the white command move ahead of the amber nose. **8** switches between guidance and data, **Shift+Q** changes seats and **Q/E** roll under pilot control. **F2** opens photo mode and **F3** records the flight. Web-30 predates these cockpit changes.
+
+The preceding controls commit 53be3f2 was verified on both remote branches. This increment links the seated display to the same pitch, yaw and stage gates as the flight panel. [Technical comparison](research/cabin.md#ascent-instrument--30-december-2026-utc) · [Flight evidence and limitations](documentation/cockpit.md#guidance-and-staging-checks).
+
+Both quiet checks were inactive. From web use `node_modules/.bin/tsc --noEmit` and `BASE=http://127.0.0.1:4185 ART=../artifacts/verify/NEW node --experimental-strip-types test/NAME.mjs`. `cmdpanel06–11` exercised bezel-guide and keyboard-route. Compared cmdpanel08-phases.jpg with the smaller ignition and hold views. The first narrow run obscured the key edges, fixed and rerun. All three manual decisions from the seat reached a verified 388.963–410.520 km orbit after automatic upper cutoff and service burn. The calculation comes from the simulated coast. Off-scale cue tests use mathematical inputs only. `cmdpanel11` ran keyboard, bezel and bezel-live, with the recorded guidance visible in two clean clips. `cmdpanel13` repeated bezel-modes and seat-binding through saved hold, replay, still, loss and recovery of bus power, roll, bank, Shift+J and disabled letters. `cmdpanel14` checked the two dial radii. Real devices, short landscapes, native work and release evidence remain open.
+
+The offline source check now compares both directions. It first failed on G206–209 and nine earlier R13–21 entries documented only in the Markdown table. Registered their primary links and original scope limits. `python3 tools/check_kit.py` passed on 428 records and 41 decisions. It does not recheck external availability.
+
+[Storage](STORAGE.md#earlier-automated-test-logs--30-december-2026-utc) keys19–23 verified 222 compressed, obsolete main-checkout UE test log rotations. The count dropped to 99.863 GB including UE and Movies. A later forecast before cmdpanel13 counted 99.888 GB. Preserve the manifest and original paths beside their compressed data.
+
 ## 2026-12-30 UTC · M1, M3 and M7 · Operate the cockpit
 
 [Fly from the cockpit](http://127.0.0.1:4185/flight.html) · [Start at the hatch approach](http://127.0.0.1:4185/flight.html?arm=1) · [Instrument guide](documentation/cockpit.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **F**, then **X**. Use **HOLD** under the display to stop the countdown. **RESUME** continues. Tap **W** after release, select **MAN SEP** and wait for **STAGE** at booster burnout. **F2** opens photo mode. **F3** records your flight. The offline Web-30 package predates the clickable keys.

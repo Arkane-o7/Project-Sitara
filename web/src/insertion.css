@@ -113,3 +113,20 @@
  #hud .upperFlight #serviceBurn dd{font-size:12px}
  #hud .upperFlight #serviceBurn dt{line-height:1.1}
 }
+
+/* The seated flight display adds a row of physical switches directly
+   above the stick. Keep all six axes and both cutoff controls in reach. */
+@media(min-width:350px) and (max-width:600px) and (orientation:portrait){
+ #hud:has(#cabin:not([hidden]) #flightPage:not([hidden])) #procedure.flying.upperFlight{
+  row-gap:2px
+ }
+ #hud:has(#cabin:not([hidden]) #flightPage:not([hidden])) .upperFlight #stickKeys{
+  grid-template-columns:repeat(6,minmax(44px,1fr))
+ }
+ #hud:has(#cabin:not([hidden]) #flightPage:not([hidden])) .upperFlight #stickKeys button{
+  gap:3px;padding:0
+ }
+ #hud:has(#cabin:not([hidden]) #flightPage:not([hidden])) .upperFlight .pilotNumbers div{
+  display:flex;gap:3px
+ }
+}

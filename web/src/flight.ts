@@ -1,4 +1,5 @@
 import './flight.css'
+import {describeAim} from './flight-cues'
 import {cockpitKeys} from './bezel'
 import {entryBank} from './entry-bank'
 import {landingResult} from './contact-result'
@@ -291,6 +292,8 @@ async function start(){
     canvas.focus()
   }
   const cover=$<HTMLButtonElement>('#openCover')
+  const page=$<HTMLButtonElement>('#flightPage')
+  const changeSeat=$<HTMLButtonElement>('#changeSeat')
   const pickSeat=()=>{
     act('crew',pilot.state.crew%3+1)
     setCamera('seat')
@@ -390,6 +393,14 @@ async function start(){
     hidden($('#cabin'),!cabin||!!f.mobility)
     if(cabin){
       const secured=!!(a.restraints&(1<<(f.crew-1)))
+      const aiming=!!(world.pages.guide&(1<<(f.crew-1)))
+      hidden(page,!active||!f.pilot||!f.habitat.powered||world.cameras.mode!=='seat'||world.cameras.lookBack)
+      if(!page.hidden){
+        const order=aiming?'data':'guide'
+        if(page.dataset.order!==order)page.dataset.order=order
+        text('#flightPage',keyHint(aiming?'Data · 8':'Guidance · 8'))
+      }
+      text('#guideReadout',!page.hidden&&aiming?describeAim(f):'')
       hidden($('#lookHatch'),world.cameras.mode!=='seat'||f.phase!=='pad'||!a.manual)
       text('#lookHatch',keyHint(world.cameras.lookBack?'Instruments · T':'Face hatch · T'))
       const angle=portrait(world.cameras.mode)
@@ -401,7 +412,16 @@ async function start(){
         shroud?'Shroud in place until separation.':'Choose a view with Camera.')
       text('#restraint',keyHint(secured?'Release · B':'Secure · B'))
       text('#toggleHatch',keyHint(a.sealed?'Open · O':'Close · O'))
-      $<HTMLButtonElement>('#changeSeat').disabled=f.paused
+      // Keep Q for roll or entry bank. Advertise the actual binding,
+      // including remapped letters, to both visual and keyboard users.
+      const roll=f.pilot&&f.authority||f.steering.mode==='hold'||f.entry.active
+      const shortcut=keyProfile().letters?keyHint(roll?'Shift+Q':'Q'):''
+      text('#changeSeat',shortcut?'Next seat · '+shortcut:'Next seat')
+      if(shortcut!==(changeSeat.getAttribute('aria-keyshortcuts')??'')){
+        if(shortcut)changeSeat.setAttribute('aria-keyshortcuts',shortcut)
+        else changeSeat.removeAttribute('aria-keyshortcuts')
+      }
+      changeSeat.disabled=f.paused
     }
     const outside=station<0&&!walkingNow&&!f.boarded&&f.phase==='pad'&&!turning&&!yard
     hidden($('#walk'),!outside||!!f.prep)
@@ -731,6 +751,7 @@ async function start(){
       $('#notice').hidden=true
       step=0;world.cameras.workView=0;lens.selectedIndex=0
       readingsPanel.reset()
+      world.pages.guide=1
       cleanStart=cinema
       display=!cinema;onTitle=false;fraction=manualTicks=0;previous=performance.now()
       home.hidden=true
@@ -977,7 +998,7 @@ async function start(){
       explain('Use I for live inspection. Select a stage or press A/D, then 1–5 to change view. W/S moves the plane, X/Y/Z snaps, F flips it and Shift + arrows tilts it. Press Q to choose a layer, G to filter it and I to return. The mission clock keeps its current setting.')
       explain('J looks across the launch table. G cycles three virtual views of the crew bridge, cryogenic arm and ground leads until T+60. The arm sequence, release times and lower cable returns are illustrative. Crew and service arms must both clear before ignition.')
       explain('Choose Cinematic or press P while flying to follow arm movement, the distant ignition and the booster release automatically. C, dragging the scene, or choosing another camera takes manual control. Continuous keeps one shot through the flight.')
-      explain('M mutes the sound. F7 opens the mix and captions. Space pauses the world. H holds or releases the count. C changes cameras. Y cycles the virtual flight mounts. Look down from the cryogenic stage, or ride either booster. Once aboard, Shift+X cycles through the crew cameras. X returns to the instruments. Drag or use the arrow keys to orbit. Use + or − to zoom, Home to reset, 4 for the map, L for the log, F8 to review the flight and U to hide or show the display. Escape opens the menu.')
+      explain('M mutes the sound. F7 opens the mix and captions. Space pauses the world. H holds or releases the count. C changes cameras. Y cycles the virtual flight mounts. Look down from the cryogenic stage, or ride either booster. Once aboard, Shift+X cycles through the crew cameras. X returns to the instruments. Use 8 to switch the cockpit page during ascent. Shift+Q changes seats while Q controls roll or entry bank. Drag or use the arrow keys to orbit. Use + or − to zoom, Home to reset, 4 for the map, L for the log, F8 to review the flight and U to hide or show the display. Escape opens the menu.')
       explain('On the map use D for an airborne part and G to cycle the ground track and inertial path. Pinch to zoom. Drag the time slider or use W/S to preview a coast without future thrust or staging. Home follows the vehicle again. Station times use the geometric horizon alone.')
     }else{
       paragraph('Letter shortcuts are off. Tab through the controls and press Enter to choose. Switch them on in Keyboard settings for a guide to each shortcut.')
@@ -1249,7 +1270,13 @@ async function start(){
     canvas.focus()
   }
   $('#lookHatch').onclick=faceDoor
-  $('#changeSeat').onclick=pickSeat
+  page.onclick=()=>{
+    if(page.hidden||!pilot.state.pilot||world.cameras.mode!=='seat'||replay.active||composing||desk.visible())return
+    world.pages.guide^=1<<(pilot.state.crew-1)
+    refresh()
+    canvas.focus({preventScroll:true})
+  }
+  changeSeat.onclick=pickSeat
   firstBack.onclick=()=>{if(observing)returnCrew();else{setCamera('director');canvas.focus()}}
   primary.onclick=()=>{
     if(visiting()>=0)nextStation()
@@ -1518,6 +1545,12 @@ async function start(){
     }
     if(key==='escape'){e.preventDefault();confirmFault=false;menu();return}
     if(e.target instanceof HTMLButtonElement&&(key==='enter'||key===' '))return
+    if(!replay.active&&e.shiftKey&&key==='q'&&inside(world.cameras.mode)&&!pilot.state.mobility&&
+       pilot.state.boarded&&!pilot.state.paused){
+      e.preventDefault()
+      pickSeat()
+      return
+    }
     if(!replay.active&&(bank.key(key)||burn.key(key)||helm.key(e,key))){e.preventDefault();return}
     if(!replay.active&&departure.key(key)){e.preventDefault();return}
     if(pilot.state.prep&&![' ','l','u','1','2','3','c'].includes(key))return
@@ -1542,6 +1575,11 @@ async function start(){
       return
     }
     if(world.cameras.mode==='map'&&globe.key(key)){e.preventDefault();return}
+    if(key==='8'&&!page.hidden&&world.cameras.mode==='seat'){
+      e.preventDefault()
+      if(!e.repeat)page.click()
+      return
+    }
     if(readingsPanel.key(key)){e.preventDefault();return}
     if(!replay.active&&foot.press(key,e.key.toLowerCase())){e.preventDefault();return}
     if(!replay.active&&['1','2','3'].includes(key)){

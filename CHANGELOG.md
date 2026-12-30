@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Cockpit guidance](documentation/cockpit.md#fly-the-reference) puts the command, actual nose and next stage on the physical screen. Use 8 to change pages and Shift+Q to change seats while steering. The upper-stage controls leave space for the keys on a narrow display.
+
 - Operate the [cockpit keys](documentation/cockpit.md) from the selected seat. You can secure a belt, seal the covers, hold a count, answer Crew systems, take flight control and stage. The first tracking feed now prepares before the simulation clock continues.
 
 - Manual boarding now prepares the [turn into the seat](documentation/m1-ingress.md#keeping-the-turn-in-view) before starting it. The access arm, supervised pad and saved countdowns queue graphics work on supporting browsers.

@@ -1,5 +1,7 @@
 # Known issues and untested targets
 
+[Seated ascent guidance](documentation/cockpit.md#guidance-and-staging-checks) is a two-axis rehearsal cue. It does not measure roll error. Read roll rate by the stick. Per-seat display choices reset on a new start or reload. Test off-axis views, additional compact aspect ratios, real phones, slow graphics and native parity. The engine timing panel still uses the normal flight controls.
+
 The new [instrument keys](documentation/cockpit.md) are projected over the model. Cap motion and hand contact are absent. The labels, assignments and procedure are fictional. Extreme zoom, off-axis angles, short screens or a panel in front can limit access. Use the normal flight controls or keyboard. Real touch hardware, slow integrated graphics and Safari still need verification. One live WebGL boarding run in keys11 skipped one intermediate rendered tick after seating. The first tracking feed while recording or loading a replay can still block.
 
 [Web-30 Drift](documentation/web-30-drift.md) has slow WebGPU first views. In launch30-08 the first exercise opened in 0.781 s. Resuming its saved hold at tick 79 took 18.584 s and the first arm view took 13.228 s. In concurrent browser tests a career start and a flight log close timed out. Both passed alone at the original limits. The shared assembly chunk exceeds Vite’s 500 kB warning. Test physical controllers, Windows launchers, Safari and modest hardware separately.

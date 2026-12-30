@@ -1,6 +1,7 @@
 import type {Command,Pilot,Snapshot} from './pilot'
 import {hint,keyProfile} from './keyboard'
 import {selector as $} from './platform'
+import {deflection} from './flight-cues'
 import './piloting.css'
 
 type Act=(key:Command,value?:number)=>Promise<void>
@@ -23,11 +24,8 @@ export async function quickFlight(pilot:Pilot){
 }
 
 function marker(path:SVGPathElement,pitch:number,yaw:number,guide:number){
-  // The graticule follows nominal ascent. A spoke is three degrees.
-  // W tips downrange, so a lower elevation moves up the display.
-  const x=yaw,y=(pitch-guide+540)%360-180
-  const scale=41/Math.max(7,Math.hypot(x,y))
-  path.setAttribute('transform','translate('+(scale*x).toFixed(2)+' '+(scale*y).toFixed(2)+')')
+  const {x,y}=deflection(pitch,yaw,guide,41)
+  path.setAttribute('transform','translate('+x.toFixed(2)+' '+y.toFixed(2)+')')
 }
 function label(f:Snapshot){
   const p=f.pilot!

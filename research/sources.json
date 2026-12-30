@@ -2250,6 +2250,87 @@
     "reviewed": "2026-12-27"
   },
   {
+    "id": "R13",
+    "publisher": "Kay Bouvet Engineering",
+    "title": "Platforms for the Second Vehicle Assembly Building",
+    "url": "https://www.kaybouvet.com/project-25",
+    "supports": "Contractor account, 74 m guide columns, two platform types on six levels. Illustrations 1, 6 and 7 show guides, beam fabrication and truss webs.",
+    "limit": "Supplier rendering and factory photographs give neither the final paint scheme nor crewed working heights. Images 2, 4 and 5 returned HTTP 404 on 28 December 2026.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "R14",
+    "publisher": "Space Radar",
+    "title": "SDSC SLP",
+    "url": "https://models.spaceradar.ai/sdsc-slp/",
+    "supports": "MIT-labelled 5,746-triangle programmatic pad. Checked for suitability on 28 December 2026.",
+    "limit": "Repeats the early 8.6 m dimension. Provides no independent deck datum or bogie detail. No model imported.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "R15",
+    "publisher": "ISRO",
+    "title": "July 2025 tender, p. 50",
+    "url": "https://www.isro.gov.in/media_isro/pdf/Tenders/2025/897Final_23072025.pdf#page=50",
+    "supports": "Comparison procurement for jacks at VALF.",
+    "limit": "Separate facility. Do not apply these dimensions to SVAB.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "R16",
+    "publisher": "LPSC",
+    "title": "C25 components and modules, Annexure 1, p. 32",
+    "url": "https://www.lpsc.gov.in/docs/37671-EOI.pdf#page=32",
+    "supports": "Indexed table row 4 distinguishes cryogenic loading and chill paths and a hydrogen vent purge valve.",
+    "limit": "Earlier C25 components. The indexed excerpt does not give the rehearsal's outlet geometry, release rate or sound. Full text search on the scanned PDF returned no lines.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "R17",
+    "publisher": "NASA",
+    "title": "SMAP, January 2015 loading report",
+    "url": "https://science.nasa.gov/blogs/smap/2015/01/31/lox-loading-in-progress/",
+    "supports": "Visible discharge as loaded cryogen warms and replenishment through countdown.",
+    "limit": "Delta II first stage. Qualitative analogy only. No transfer of location, cadence, time or mass flow.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "R18",
+    "publisher": "SDSC SHAR",
+    "title": "proposed Third Launch Pad specification, PDF p. 213 §34",
+    "url": "https://www.isro.gov.in/media_isro/pdf/Tenders/2025/1737Final_22122025.pdf#page=213",
+    "supports": "300–350 lux in process and equipment bays.",
+    "limit": "Comparison for an estimated rehearsal fit. Different facility and project. No SVAB photometry.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "R19",
+    "publisher": "CPWD",
+    "title": "General Specifications for Electrical Works Part I, 2013, PDF p. 165 §7.6.1",
+    "url": "https://dgll.gov.in/sites/default/files/2023-06/CPWD%20%E0%A4%95%E0%A5%87%20General%20Specifications%20for%20Electrical%20Works%20%28Part-1%20Internal%29%202013_compressed.pdf#page=165",
+    "supports": "200, 300 and 500 lux for heavy assembly.",
+    "limit": "Independent Indian building reference, no measured light levels at Sriharikota.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "R20",
+    "publisher": "Sandia PVPMC",
+    "title": "Isotropic sky",
+    "url": "https://pvpmc.sandia.gov/modeling-guide/1-weather-design-inputs/plane-of-array-poa-irradiance/calculating-poa-irradiance/poa-sky-diffuse/isotropic-sky-diffuse-model/",
+    "supports": "Projected upper hemisphere fraction, dry pavement reference scale for a first diffuse approximation.",
+    "limit": "Irradiance model and order of magnitude only. No local colorimetry, atmospheric or hall measurements.",
+    "reviewed": "2026-12-28"
+  },
+  {
+    "id": "R21",
+    "publisher": "Epic",
+    "title": "Exposure",
+    "url": "https://dev.epicgames.com/documentation/unreal-engine/auto-exposure-in-unreal-engine?lang=en-US",
+    "supports": "Fixed camera compensation and environment-dependent material values on the Mac editor. Confirmed against the installed 5.9 source.",
+    "limit": "Implementation, no field measurements.",
+    "reviewed": "2026-12-28"
+  },
+  {
     "id": "F01",
     "publisher": "ISRO",
     "title": "Space India, April–June 1993, print pp. 3–4",
@@ -3696,6 +3777,42 @@
     "url": "https://ntrs.nasa.gov/citations/19930057341",
     "supports": "Five participants on the KC-135. Vertical hand pushes averaged 151 N. Individual efforts can exceed gentle orbital impulses.",
     "limit": "Aircraft study. Different movement and surroundings from the orbital cabin. No maximum imposed on a real astronaut.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "G206",
+    "publisher": "Department of Space",
+    "title": "Annual report 2022–23, Gaganyaan crew training, pp. 94–95",
+    "url": "https://www.isro.gov.in/media_isro/pdf/AnnualReport/Annual_Report_2022_23_Eng.pdf#page=95",
+    "supports": "VR familiarisation included crew-module equipment and displays. The simulator images give a qualitative comparison.",
+    "limit": "A training setup does not measure the flight panel or establish the number of seats.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "G207",
+    "publisher": "Department of Space",
+    "title": "Annual report 2023–24, Gaganyaan §2.6, pp. 97–98",
+    "url": "https://www.isro.gov.in/media_isro/pdf/AnnualReport/Annual_Report_2023_24_English.pdf#page=97",
+    "supports": "The independent training simulator supports procedures using display pages, alerts and buttons. Console development and reach studies are described separately.",
+    "limit": "No switch assignment, label, dimensions, authority or wiring inferred.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "G208",
+    "publisher": "NASA NTRS",
+    "title": "North American Rockwell, spacecraft displays, PDF p. 103",
+    "url": "https://ntrs.nasa.gov/api/citations/19690023263/downloads/19690023263.pdf#page=103",
+    "supports": "Distinguishes orientation, pointing error and rates during monitoring and manual control.",
+    "limit": "Historical human factors comparison. The game uses its own two-axis chart and launch-plane convention.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "G209",
+    "publisher": "NASA",
+    "title": "Apollo spacecraft operations handbook SM2A-03-SC012, PDF p. 133",
+    "url": "https://www.nasa.gov/wp-content/uploads/static/history/apollo204/appendices/appendixc-1.pdf#page=133",
+    "supports": "A cockpit instrument can show the indications needed for both automatic and pilot operation.",
+    "limit": "Analogue display of a different vehicle. No Indian flight symbology, gains or tolerances established.",
     "reviewed": "2026-12-30"
   },
   {
