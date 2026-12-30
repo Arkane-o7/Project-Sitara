@@ -1,6 +1,6 @@
 # Visual overhaul · browser first
 
-Approved 29 December 2026. Track this work across the delivery week and subsequent milestones. Preserve the live simulation, free original or cleared assets, the 100 GB budget and the native path. Keep the last playable package until its successor is verified. Stage effects separately so their costs and visual benefit can be measured.
+Approved 29 December 2026. Track this work across the delivery week and subsequent milestones. Preserve the live simulation, free original or cleared assets, the 150 GB budget and the native path. Keep the last playable package until its successor is verified. Stage effects separately so their costs and visual benefit can be measured.
 
 ## Review order
 

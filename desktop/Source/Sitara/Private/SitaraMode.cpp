@@ -164,6 +164,29 @@ void ASitaraMode::StartPlay()
         Session=nullptr;
         return;
     }
+    // The seated rig is constant in vehicle coordinates. The pilot gives
+    // up those poses together when the recovery transfer takes ownership.
+    TArray<TSharedPtr<FJsonValue>> Rig;
+    const auto RigReader=TJsonReaderFactory<>::Create(Read(Session,SI_COUCHES));
+    if (FJsonSerializer::Deserialize(RigReader,Rig)) {
+        for (const auto& Entry:Rig) {
+            const auto Pose=Entry->AsObject();
+            if (!Pose.IsValid()) break;
+            const FString Id=Pose->GetStringField(TEXT("id"));
+            if (!Id.StartsWith(TEXT("REC.")) || !Meshes.Contains(Id) || Couches.Contains(Id) ||
+                Pose->GetArrayField(TEXT("r")).Num()!=3 || Pose->GetArrayField(TEXT("q")).Num()!=4) break;
+            const FVector At=Cm(Vec(Pose,TEXT("r")));
+            const FQuat Turn=UnrealRotation(Quat(Pose,TEXT("q")));
+            if (At.ContainsNaN() || !Turn.IsNormalized()) break;
+            Couches.Add(Id,FTransform(Turn,At));
+        }
+    }
+    if (Rig.Num()!=36 || Couches.Num()!=36) {
+        UE_LOG(LogTemp,Error,TEXT("SITARA missing installed crew. Rebuild the pilot and desktop packs."));
+        si_close(Session);
+        Session=nullptr;
+        return;
+    }
     BuildBayLights();
     BuildStandards();
     // Illustrative work lights at the lift, landings, bridge and service equipment.
@@ -312,7 +335,7 @@ bool ASitaraMode::Issue(uint32 Action,double Value)
         bInCabin=true;
         bOnFoot=false;
         Pan=Nod=0;
-        Port=0;
+        Port=CrewLens=0;
     }
     if (Code==SI_INTERLOCK && Action==SI_READY && State->GetBoolField(TEXT("boarded"))) {
         const auto Access=State->GetObjectField(TEXT("access"));
@@ -496,6 +519,14 @@ void ASitaraMode::Present()
             Pair.Value->SetWorldLocationAndRotation(Origin,Rail*Pose.Quaternion());
         }
     }
+    const FString Selected=FString::FromInt(int(State->GetNumberField(TEXT("crew"))));
+    const auto HiddenBySeat=[&](const FString& Id) {
+        return bInCabin && !CrewLens && !Port && Id.EndsWith(Selected)
+            && (Id.StartsWith(TEXT("REC.Suit")) || Id.StartsWith(TEXT("REC.Head"))
+                || Id.StartsWith(TEXT("REC.UpperL")) || Id.StartsWith(TEXT("REC.UpperR"))
+                || Id.StartsWith(TEXT("REC.ForeL")) || Id.StartsWith(TEXT("REC.ForeR")));
+    };
+    bool Transferring=false;
     Json RescueScene;
     if (!bShowRig && !Study && !Title && !Globe && State->HasTypedField<EJson::Object>(TEXT("recovery"))) {
         const auto Rescue=State->GetObjectField(TEXT("recovery"));
@@ -508,13 +539,29 @@ void ASitaraMode::Present()
                 Mesh->SetWorldLocationAndRotation(Cm(SiteInv.RotateVector(Vec(Pose,TEXT("r"))-Position)),
                     UnrealRotation(SiteInv*Quat(Pose,TEXT("q"))));
                 const FString Id=Pose->GetStringField(TEXT("id"));
-                const bool OwnHelmet=bInCabin && Id.EndsWith(FString::FromInt(int(State->GetNumberField(TEXT("crew")))))
-                    && (Id.StartsWith(TEXT("REC.Suit")) || Id.StartsWith(TEXT("REC.Head"))
-                        || Id.StartsWith(TEXT("REC.UpperL")) || Id.StartsWith(TEXT("REC.UpperR"))
-                        || Id.StartsWith(TEXT("REC.ForeL")) || Id.StartsWith(TEXT("REC.ForeR")));
-                Mesh->SetVisibility(!OwnHelmet);
+                Transferring|=Couches.Contains(Id);
+                Mesh->SetVisibility(!HiddenBySeat(Id));
             }
         }
+    }
+    const bool InSeats=!Transferring && !Preparing() && !bShowRig && !Study && !Title && !Globe &&
+        State->GetBoolField(TEXT("boarded")) && (bInCabin || !Access->GetBoolField(TEXT("sealed")));
+    if (InSeats) {
+        // Same origin as the attached CM. Avoid a one-frame lag under
+        // staging and reverse seeks by using the current attitude directly.
+        for (const auto& Pair:Couches) {
+            auto* Body=Meshes.FindChecked(Pair.Key).Get();
+            Body->SetWorldLocationAndRotation(OffsetCM+Attitude.RotateVector(Pair.Value.GetLocation()-Centre),
+                                             Attitude*Pair.Value.GetRotation());
+            Body->SetVisibility(!HiddenBySeat(Pair.Key));
+        }
+    }
+    // The ship's work lamp cannot reflect in a sealed capsule.
+    for (const auto& Pair:Visors) {
+        auto* Suit=Meshes.FindChecked(Pair.Key).Get();
+        const int32 Index=RescueLensSection.FindChecked(Pair.Key);
+        UMaterialInterface* Pane=InSeats?ClearShields.FindChecked(Pair.Key)->GetMaterial(0):Pair.Value.Get();
+        if (Suit->GetMaterial(Index)!=Pane) Suit->SetMaterial(Index,Pane);
     }
     const auto* Vessel=Meshes.FindRef(TEXT("REC.Ship")).Get();
     const bool Lit=Vessel && Vessel->IsVisible() && Vessel->GetComponentLocation().SizeSquared()<FMath::Square(13000.);
@@ -801,7 +848,10 @@ void ASitaraMode::Present()
         Fov=2.*FMath::RadiansToDegrees(FMath::Atan(
             FMath::Tan(FMath::DegreesToRadians(.5*Fov))*ServiceZoom));
     }
-    else if (bInCabin && !bShowRig) Cockpit(Eye,Aim,Horizon,Fov);
+    else if (bInCabin && !bShowRig) {
+        Optics->CloseLensCm=1.8f;
+        Cockpit(Eye,Aim,Horizon,Fov);
+    }
     else if (FlightView()) {
         FlightCamera(Eye,Aim,Horizon,Fov);
         if (!FlightView()) Horizon=Radial;
@@ -1045,7 +1095,7 @@ void ASitaraMode::ExerciseRoute()
     auto* PC=GetWorld()->GetFirstPlayerController();
     auto* Viewport=GetWorld()->GetGameViewport();
     const int Frame=ProbeFrame++;
-    if (!PC || !Viewport || Frame>(bCabinProof?820:400)) {
+    if (!PC || !Viewport || Frame>(bCabinProof?930:400)) {
         UE_LOG(LogTemp,Error,TEXT("SITARA route aborted"));
         FPlatformMisc::RequestExit(false);
         return;
@@ -1088,11 +1138,15 @@ void ASitaraMode::ExerciseRoute()
             si_advance(Session,si_tick(Session)+Ticks,0);
             Sync();
         }
-        const int Samples[]={371,402,440,458,475,483,535,571,605,626,644,659,673,704,720,736,752,794};
+        Hold(EKeys::LeftShift,800,90);
+        for (int I=0;I<6;++I) Hold(EKeys::X,803+15*I);
+        Hold(EKeys::X,896);
+        const int Samples[]={371,402,440,458,475,483,535,571,605,626,644,659,673,704,720,736,752,794,
+                             812,827,842,857,872,887,905};
         for (int i=0;i<UE_ARRAY_COUNT(Samples);++i) {
             if (Frame==Samples[i]) CabinCapture(i);
         }
-        if (Frame==809) {
+        if (Frame==920) {
             UE_LOG(LogTemp,Display,TEXT("SITARA cabin complete"));
             FPlatformMisc::RequestExit(false);
         }
@@ -1117,6 +1171,13 @@ void ASitaraMode::ExerciseRoute()
 
 void ASitaraMode::CabinCapture(int Index)
 {
+    if (Index>=18) {
+        int Seen=0;
+        for (const auto& Pair:Couches)
+            if (Meshes.FindChecked(Pair.Key)->IsVisible()) ++Seen;
+        const auto* Optics=CastChecked<USitaraOptics>(Camera->GetCameraComponent());
+        UE_LOG(LogTemp,Display,TEXT("SITARA crew lens=%d parts=%d near=%.2f"),CrewLens,Seen,Optics->CloseLensCm);
+    }
     UE_LOG(LogTemp,Display,TEXT("SITARA cabin=%d view=%d port=%d eye=%s inner=%s outer=%s painted=%lld snapshot=%s"),
         Index,bInCabin,Port,*Camera->GetActorLocation().ToString(),
         *Covers[TEXT("CM")]->GetRelativeLocation().ToString(),*Covers[TEXT("ES")]->GetRelativeLocation().ToString(),

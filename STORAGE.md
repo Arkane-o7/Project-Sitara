@@ -1,5 +1,7 @@
 # Sitara storage budget
 
+30 December 2026 · The owner increased the working budget by 50 GB to **150 GB including Unreal**. Earlier entries record the old budget at the time of each measurement. Warn at less than 50 GB free and defer heavy jobs below 30 GB projected free. From a nested checkout include the parent project and the separate Sitara movie folder.
+
 30 December · OM33-27 paired 767 superseded automated High and Low captures under mission-light with 412 later logged copies in that checkout and crew-loop. Compared original signatures, exact bytes, names, SHA-256, flags, owner, permissions, extended attributes and access lists. Required closed ignored regular files and a later successful test log. Shared only the older generated copies by hard link. Rechecked all 1,179 paths and counts twice, saving 255,937,572 bytes. Run `python3 artifacts/verify/om33-27-mission.py verify` in the crew checkout. TSV SHA-256 `ce826125764ea05578106c7015bb80184756ae57870ba11a0b4b8d4e79edbaf8`. Keep those output folders closed. Use new labels for retests. Count afterwards including Unreal and movies was 99.664 GB.
 
 30 December · OM33. The crew checkout had 369 superseded automated images with a later logged match under `artifacts/verify`. Compared the same filename, mode, extended attributes, permissions, owner, contents and SHA-256. Filtered out differently named matches, existing links, unlogged images and active files. Shared the identical 65,661,748 bytes with 247 later screenshots and rechecked all 616 paths, signatures and link counts. Keep those earlier runs closed. For another comparison choose a new output label. From the crew checkout run `python3 artifacts/verify/om33-07-recent.py verify`. Its `om33-09-pairs.tsv` manifest has SHA-256 `6e4e87b23d8b3ccb9a2496c642f9272f7e168245666952af89bb5525d5803ef0`.
@@ -28,7 +30,7 @@ From main run `python3 .local/crew-loop/artifacts/verify/cuff15-prior.py verify 
 
 For the next package, verified the obsolete night-movie, day3 and reserve-night automated GPU frame archives against release-night. Kept the original 16 differing PNGs, manifests and projects alongside reversible Zstandard patches. Frame metadata matched apart from byte counts and CRCs. Reconstructed and compared every byte before compacting. Keep `release-night/gpu-frames.zip`, the patches and `cut/night.tsv` together. Use `zstd -d -M256MB --patch-from=BASE PATCH -o NEW.zip` to restore. The three ZIPs minus their patches saved 301,821,085 bytes before the separately retained files. Project, engine and Movies then counted 99.316 GB.
 
-Develop on the existing internal drive. **Target 100 GB total**, including Unreal Engine. No hardware purchase, paid cloud storage or additional machine is assumed. Use decimal GB. The allocations are estimates to rebalance after measuring actual builds.
+Develop on the existing internal drive. **Target 150 GB total**, including Unreal Engine. No hardware purchase, paid cloud storage or additional machine is assumed. Use decimal GB. The allocations are estimates to rebalance after measuring actual builds.
 
 | Category | Target | How to keep the working set small |
 | --- | ---: | --- |
@@ -40,7 +42,8 @@ Develop on the existing internal drive. **Target 100 GB total**, including Unrea
 | Derived data, shaders and intermediates | 15 GB | Reuse the current working cache. Include external project-specific cache use and transient builds in estimates. |
 | Packaged builds and review captures | 8 GB | Produce one target at a time, preserve the working build and retain concise proof of each review. |
 | Source, Git history, tooling and metadata | 3 GB | Use pinned dependencies, scripts, references and hashes. Keep large reproducible outputs out of Git. |
-| **Total** | **100 GB** | **A planning target. Measure the peak before starting a job.** |
+| Additional allocation for art, native builds and review | 50 GB | Added by the owner on 30 December. Measure each job before allocating space. The free-space thresholds below still apply. |
+| **Total** | **150 GB** | **A planning target. Measure the peak before starting a job.** |
 
 ## Check before writing
 
@@ -58,7 +61,7 @@ Count the temporary archive, extraction, old and new outputs, cache growth and a
 | Below 30 GB free | **Stop large writes.** The check exits 2. Notify the owner, leave work recoverable and continue lightweight tasks. Resume large operations only after a fresh check clears the threshold. |
 | 30 GB to below 50 GB free | **Warn the owner.** Defer optional downloads and captures. Reduce or split the job and recheck before continuing. |
 | 50 GB or more free | Proceed within the planned budget. |
-| Over 100 GB projected footprint at any free-space level | Flag the overage and optimize first. Rebalance categories, reuse or regenerate content and report any remaining overage. The free-space stop always takes priority. |
+| Over 150 GB projected footprint at any free-space level | Flag the overage and optimize first. Rebalance categories, reuse or regenerate content and report any remaining overage. The free-space stop always takes priority. |
 | Unable to measure | Report incomplete coverage and check the actual destination before heavy work. |
 
 The report sums logical file sizes under the repository including ignored files and Git. It includes the engine under `UE_ROOT` if set, otherwise the standard shared UE_5.9 folder on this Mac when present. Add `--include PATH` for each additional relevant engine or cache directory. Only count directories that belong to this project. External caches, unrelated installations and unlisted paths are outside the total. Links and shared filesystem blocks can affect estimates. Actual free space is read separately from the destination filesystem.

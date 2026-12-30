@@ -1,6 +1,6 @@
 Build SITARA autonomously through the tested local release. Keep working between check-ins. Report each playable build with its launch command, controls and best scene, then continue. Follow my latest direction.
 
-Follow AGENTS.md and STORAGE.md. Read the handoff, progress, issues, vision, decisions, roadmap, first milestone, quality standards and relevant specs. Inspect Git, tools and tests. Preserve concurrent work. Budget 100 GB including Unreal. Forecast heavy writes, warn below 50 GB free and defer them below 30 GB.
+Follow AGENTS.md and STORAGE.md. Read the handoff, progress, issues, vision, decisions, roadmap, first milestone, quality standards and relevant specs. Inspect Git, tools and tests. Preserve concurrent work. Budget 150 GB including Unreal. Forecast heavy writes, warn below 50 GB free and defer them below 30 GB.
 
 Build SITARA as a single-player Indian spaceflight game. Let me pilot the rocket, feel the mass and thrust, steer, stage, read the orbit and bring the crew home. Make a fictional Gaganyaan rehearsal playable from the first screen. Give it a cinematic look and sound. Include photo and video modes that I can open from my own flight and leave without losing control or progress.
 

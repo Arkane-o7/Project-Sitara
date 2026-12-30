@@ -8,7 +8,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 GB = 1_000_000_000
-TARGET, WARN, STOP = 100 * GB, 50 * GB, 30 * GB
+TARGET, WARN, STOP = 150 * GB, 50 * GB, 30 * GB
 
 
 def check_space(path, extra=0, *, report=False):

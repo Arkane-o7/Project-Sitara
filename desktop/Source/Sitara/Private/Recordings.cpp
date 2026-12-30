@@ -175,7 +175,7 @@ void ASitaraMode::ReplaceFlight(si_session* Next) {
     bSystems=bBreakerGuard=false;
     Feedback.Reset();
     bResetReceiver=bShowHud=true;
-    View=Port=0;
+    View=Port=CrewLens=0;
     WorkStep=0;
     ResetWorkView(0);
     Azimuth=194; Elevation=-14; Pitch=-5;

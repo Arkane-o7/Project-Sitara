@@ -6,7 +6,7 @@ Build the game in this repository. The user wants autonomous implementation and 
 
 ## Storage
 
-Follow [the 100 GB budget](STORAGE.md), including Unreal. Run `python3 tools/storage.py` on resume and after large jobs. Before heavy writes forecast the additional peak with `--extra-gb N --destination PATH`. Warn the owner below 50 GB free and defer heavy jobs below 30 GB projected free. Keep working on lightweight tasks. Only reclaim verified, obsolete, reproducible project outputs. No paid storage or automatic removal of user files.
+Follow [the 150 GB budget](STORAGE.md), including Unreal. Run `python3 tools/storage.py` on resume and after large jobs. Before heavy writes forecast the additional peak with `--extra-gb N --destination PATH`. Warn the owner below 50 GB free and defer heavy jobs below 30 GB projected free. Keep working on lightweight tasks. Only reclaim verified, obsolete, reproducible project outputs. No paid storage or automatic removal of user files.
 
 ## Resume
 

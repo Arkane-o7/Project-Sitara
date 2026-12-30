@@ -1,5 +1,7 @@
 # Handoff · Fly the revised capsule
 
+**Mission lighting.** In .local/mission-light, check both quiet files and forecast including main, Unreal and Movies. UE crew playback passed on High and Low. Continue with the coastal light transition against artifacts/light/base-site-light and the covered window in artifacts/ue/offscreen/cabin-low/cabin-10.png. Preserve the parallel crew checkout.
+
 [Fly the new capsule](http://127.0.0.1:4185/flight.html) · [Low graphics](http://127.0.0.1:4185/flight.html?backend=gl&quality=low) · [Cover and flight checks](documentation/capsule-cover.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **P → 5 → Enter**, then **1** to watch the cover lift away at real speed. Try **P → 2 → Enter** from the title for night reentry. Use **U** for a clear view, **F2** for a photo and **F3** to record. Web-32 retains the earlier geometry.
 
 [Fly the transfer](http://127.0.0.1:4185/flight.html?practice=burn) · [Low graphics](http://127.0.0.1:4185/flight.html?practice=burn&backend=gl&quality=low) · [Flight camera checks](documentation/transfer-view.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter → R**, stay outside and press **Enter** when the ignition clock reaches zero. Hold **W + D** briefly. Release to see the nose settle. Use **8** for Nav and **5** for Flight. Select **3** to speed up and press **Enter** at zero speed error. **F2** frames a photo and **F3** records as you fly. Web-32 has the earlier exterior view.
@@ -70,7 +72,7 @@ Counted 99.570 GB including the engine and local Sitara movies before grip31. Fo
 
 [Play Web-22 Flight](http://127.0.0.1:4339/flight.html) · [Package details](documentation/browser-week.md#web-22-flight). The verified local ZIP is in .local/crew-loop/artifacts/package. Restart from main with `python3 .local/crew-loop/artifacts/verify/launch22-01/Sitara-Web-22-Flight/serve_web.py --no-open --port 4339`. Preserve this extraction.
 
-**Next action.** In .local/crew-loop, feature/flight-controls, check quiet hours here and in main. Forecast including Unreal and movies. Budget near 100 GB. Compare the three now closed OM33-26 pad and rig exports against the latest validated copies and preserve the live assets on disk. Keep 4185, pinned Web-32 on 4368, earlier servers, ZIPs, Dawn and unique evidence intact. Review the live return controls for the next player decision. Test an observable correction from the seat, a missed attempt and retry. Follow the flight-first roadmap including native integration, failure paths and release checks.
+**Next action.** In .local/crew-loop, feature/flight-controls, check quiet hours here and in main. Forecast including Unreal and movies. Use the updated 150 GB total. Compare the three now closed OM33-26 pad and rig exports against the latest validated copies and preserve the live assets on disk. Keep 4185, pinned Web-32 on 4368, earlier servers, ZIPs, Dawn and unique evidence intact. Review the live return controls for the next player decision. Test an observable correction from the seat, a missed attempt and retry. Follow the flight-first roadmap including native integration, failure paths and release checks.
 
 ## Earlier optional camera checkpoints
 
