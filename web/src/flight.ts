@@ -1736,7 +1736,7 @@ async function start(){
   if(options.get('backend')==='gl')labOptions.set('backend','gl')
   lab.search=labOptions.toString()
   if(options.has('mute'))labOptions.set('mute','1')
-  $<HTMLAnchorElement>('#hangarOpen').search=labOptions.toString()
+  $<HTMLAnchorElement>('#hangarOpen').search='parts&'+labOptions.toString()
   $<HTMLAnchorElement>('#historyOpen').search=labOptions.toString()
   $('#loading').hidden=true;home.hidden=false
   draw()

@@ -1,6 +1,8 @@
 # SITARA
 ### Fly an Indian spacecraft from launch through recovery
 
+[Assemble a rocket](http://127.0.0.1:4527/hangar.html?parts) · [Low graphics](http://127.0.0.1:4527/hangar.html?parts&backend=gl&quality=low) · [Parts guide](documentation/airframe.md). From main run `npm --prefix .local/airframe/web run preview -- --port 4527 --outDir ../artifacts/verify/frame18-site` to restart this local preview.
+
 [Rewind a solo launch](http://127.0.0.1:4185/hangar.html) · [Low graphics](http://127.0.0.1:4185/hangar.html?backend=gl&quality=low). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Open **Flight log → Rewind ascent**. Choose an event or drag back, pause and select **Fly from here**. Both attempts stay under **My rockets → Flight history**. [Controls and limits](documentation/ascent-replay.md).
 
 

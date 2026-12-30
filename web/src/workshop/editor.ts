@@ -36,7 +36,7 @@ export function editor(archive:Archive,hooks:Hooks){
   }
   function preflight(s:State){
     text('mass',(s.mass/1000).toFixed(1)+' t')
-    text('metres',Math.max(s.length,s.solids?25.75:0).toFixed(1)+' m')
+    text('metres',Math.max(s.length,s.parts?0:s.solids?25.75:0).toFixed(1)+' m')
     text('ratio',s.twr.toFixed(2))
     text('budget',(s.deltaV/1000).toFixed(2)+' km/s')
     const heavy=s.twr<=1
@@ -378,8 +378,11 @@ export function editor(archive:Archive,hooks:Hooks){
     const before=history.pop()
     if(before){d=before.ship;selected=before.key;commit('undo')}
   }
-  function load(ship:Design){
-    checkpoint()
+  function load(ship:Design,leaveBay=false){
+    if(leaveBay){
+      history.length=0
+      button('undo').disabled=true
+    }else checkpoint()
     d=structuredClone(ship)
     selected=0
     root.classList.remove('editing')
@@ -389,5 +392,16 @@ export function editor(archive:Archive,hooks:Hooks){
     layout()
     return evaluate()
   }
-  return {start,load,choose,ready:()=>!pending&&state.twr>1,design:()=>d,current:()=>state,save}
+  function custom(ship:Design){
+    d=structuredClone(ship)
+    selected=0
+    save()
+    return evaluate()
+  }
+  function invalidate(){
+    ++serial
+    pending=true
+    button('handLaunch').disabled=launch.disabled=true
+  }
+  return {start,load,custom,invalidate,choose,ready:()=>!pending&&state.twr>1,design:()=>d,current:()=>state,save}
 }

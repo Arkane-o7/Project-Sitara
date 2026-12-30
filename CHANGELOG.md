@@ -1,7 +1,7 @@
 # Sitara changelog
 
 ## Unreleased
-- The [Hangar core](research/airframe.md) accepts mixed component stacks, separate engine plates, serial tanks, individual fill levels, two joint strengths, three strap families and fins. The player editor is in development.
+- The [parts bay](documentation/airframe.md) opens from Build rocket. Click or drag tanks, engine clusters, separators, boosters, fins and payloads onto the vehicle. Undo a change or resume a draft. Propellant order, mass, thrust and fin moments affect the flight.
 
 - [Rewind ascent](documentation/ascent-replay.md) lets a pilot seek to a past tick in a solo Hangar launch, inspect separation, keep a loss and save an alternative attempt. Closing the log immediately restores pilot keyboard focus.
 

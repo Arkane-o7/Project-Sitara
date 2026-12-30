@@ -1,9 +1,10 @@
+import {flyable,modular,partsLine,type Mount,type Catalogue} from './airframe.ts'
 import type {Fleet} from './fleet'
 import type {Quat,V3} from '../pilot'
 
-export type Stage={tank:number,engines:number,fill:number}
-export type Design={name:string,payload:number,boosters:number,coreDelay?:number,stages:Stage[],start:number}
-export type Part={base:number,length:number,capacity:number,flow:number,dry:number,vacuum:number}
+export type Stage={kit?:Mount,tank:number,engines:number,fill:number}
+export type Design={strap?:number,name:string,payload:number,boosters:number,coreDelay?:number,stages:Stage[],start:number}
+export type Part={motor?:number,joint?:number,fins?:number,centre?:number,tanks?:{id:number,base:number,fuel:number,loaded:number}[],base:number,length:number,capacity:number,flow:number,dry:number,vacuum:number}
 export type Debris={part:number,mass:number,released:number,centre:number,r:V3,v:V3,q:Quat}
 export type Burn={status:'idle'|'turning'|'firing'|'complete'|'cancelled'|'stopped',
   target:number,ignition:number,finish:number,delivered:number,request:V3}
@@ -71,6 +72,7 @@ export type MeetingPath=Approach&{
   reserve:number,miss:number,mismatch:number,minHeight:number,closest:number,arc:V3[],reference:V3[]
 }
 export type State={
+  parts?:boolean,strap?:number,solidDuration?:number
   ignition?:{delay:number,trigger:number,first:number,prompt?:number}
   meeting?:Meeting
   capsule?:Capsule
@@ -96,7 +98,7 @@ export type Reading=[tick:number,x:number,y:number,z:number,speed:number,pitch:n
 export type Contact={id:number,state:State}
 export type Replay={end:number,anchor:number,before:boolean,log?:string[],
   events:[number,'launch'|'ignition'|'boosters'|'stage'][]}
-export type Reply={replay?:Replay,launcher?:Contact,contact?:Contact,trace?:Reading[],trialSteps?:number,meeting?:MeetingPath,result:number,message:string,state:State,preview?:State,groundTrack?:V3[],course?:Omit<Route,'arrival'>,
+export type Reply={catalogue?:Catalogue,replay?:Replay,launcher?:Contact,contact?:Contact,trace?:Reading[],trialSteps?:number,meeting?:MeetingPath,result:number,message:string,state:State,preview?:State,groundTrack?:V3[],course?:Omit<Route,'arrival'>,
   planetRoute?:Omit<PlanetRoute,'arrival'|'gate'>,fleet?:Fleet}
 export const waitingForCore=(s:State)=>s.phase==='flying'&&s.active===0&&s.ignition!==undefined&&
   (s.ignition.trigger<0||s.tick<s.ignition.trigger)
@@ -140,10 +142,11 @@ export function valid(d:Design):boolean{
   return !!d&&typeof d.name==='string'&&d.name.length<=32&&int(d.payload,0,6)&&[0,2,4].includes(d.boosters)&&
     (d.coreDelay===undefined||d.coreDelay===0||d.boosters>0&&int(d.coreDelay,-1,135))&&
     int(d.start,0,86399)&&Array.isArray(d.stages)&&int(d.stages.length,1,6)&&
-    d.stages.every(s=>s&&int(s.tank,1,2)&&int(s.engines,1,4)&&int(s.fill,5,100))
+    (modular(d)?flyable(d):d.stages.every(s=>s&&s.kit===undefined&&int(s.tank,1,2)&&int(s.engines,1,4)&&int(s.fill,5,100)))
 }
 export function assemble(d:Design) {
   if(!valid(d))throw Error('This blueprint needs a payload and one to six complete stages.')
+  if(modular(d))return partsLine(d)
   return ['build',d.payload,d.boosters,d.stages.length,...d.stages.flatMap(s=>[s.tank,s.engines,s.fill]),
     ...d.coreDelay?['light',d.coreDelay]:[]].join(' ')
 }

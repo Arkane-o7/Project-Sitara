@@ -2,6 +2,11 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · [Parts bay](documentation/airframe.md)
+
+- From .local/airframe, frame12 had no parts tray. Frame16 exposed an indexed geometry mismatch on the fins. Frame17 visual review led to the compact tab check. Frame18 is the local production preview on 4527. Frame19 flew the 21,674 kg single-stage example on nine layouts and a 617,520 kg stack through separation and insertion on both renderers. Frame20 flew a real-time manual launch. Frame21 passed workshop, aarambh, flight-forks, handflight, programme and two-launch-docking against the preview.
+- Frame23 reproduced a stale Save action. Frame24 passed the compiler, drag/drop, blocked save, draft recovery and reopening at 641,334 kg on WebGL 2 and WebGPU. The stack test passed four layouts including 320×568 and 568×320. Both layouts restored the orbit at tick 17000. Frame24's title filter selected no cases. Frame25 ran the full title test on seven layouts, airframe on nine, and parts-first on GL and GPU. Evidence in `artifacts/verify/frame19-*`, `frame20-verified.jpg`, `frame24-ports.jpg`, `frame25-*`. See the [test commands](documentation/airframe.md#verification). Legacy hangar is still on 4185. Port 4526 has the fixes. No offline or native release yet.
+
 ## 2026-12-30 UTC · Individual components · Simulation
 
 - In .local/airframe, frame01 built the existing native pilot. Frame02 rejected `shop parts`. Frame03–06 checked same-tick inputs, tank depletion and epoch order. Frame07 matched the modular stack in a solo and fleet launch. Frame10 revealed the corrected 50 s motor stops while two engines still have propellant at 70% fill. Frame11 checked that outcome against 60% fill. See [the evidence and repeat command](research/airframe.md). The new browser test starts from the unmodified tray and is pending implementation.

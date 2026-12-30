@@ -52,6 +52,7 @@ try {
       await page.locator('#launch').waitFor()
       const shop=await read()
       assert.equal(shop.state.phase,'ready')
+      assert.ok(shop.bay?.valid&&shop.state.parts,'Build rocket should open a usable parts bay')
       assert.equal(shop.scene.backend,flight.backend,'Hangar lost the selected renderer')
       await page.locator('#launch').click()
       await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).state.time>2)

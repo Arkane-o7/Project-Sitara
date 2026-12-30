@@ -1,0 +1,175 @@
+#restoreBay{width:100%;margin:0 0 8px}
+#bayOpen{margin:0 0 14px;width:100%;justify-content:space-between;font-size:14px;background:#97e1c2}
+#bayOpen:hover:not(:disabled){background:#b6f2d8}
+#editor.assembling :is(#build,#configure,#sight,#editHint){display:none}
+#bay{
+  position:absolute;inset:var(--nav) 0 var(--footer);display:grid;
+  --rail:clamp(255px,23vw,338px);--table:clamp(240px,21vw,320px);
+  grid-template-columns:var(--rail) minmax(0,1fr) var(--table);
+  grid-template-rows:52px minmax(0,1fr) 38px;column-gap:12px;
+  padding:0 clamp(12px,1.7vw,40px) 10px;isolation:isolate;
+}
+#benchMenu{
+  grid-column:2;grid-row:1;align-self:start;display:flex;align-items:center;justify-content:center;gap:3px;
+  margin-inline:auto;max-width:100%;padding:4px 6px 4px 12px;border:1px solid var(--line);background:#091728e8;border-radius:11px;
+  pointer-events:auto
+}
+#craftName,#partSearch{
+  min-width:40px;color:var(--body);background:#091624;outline-offset:0;border:1px solid var(--line);border-radius:6px;padding:7px 10px;
+}
+#craftName{font-size:16px;font-weight:650;letter-spacing:-.025em;border:0;background:transparent;
+  width:clamp(92px,12vw,210px);padding:4px}
+#craftName:hover{background:#1a2d3f}
+#bay button{font-size:13px;padding-inline:9px;min-height:37px;flex-shrink:0}
+#benchMenu button{padding-inline:9px;min-width:32px}
+#benchMenu :is(#bayUndo,#bayRedo){font:22px/1 var(--mono);padding-inline:4px}
+#bayNew{border-left:1px solid var(--line);border-radius:0}
+#baySave{color:var(--mint)}
+#simpleSetup{color:#bfcfdf;border-color:var(--line)}
+#tray,#partTree{
+  padding:14px 12px 10px;display:flex;flex-direction:column;min-height:0;grid-row:1/-1;gap:10px;
+  pointer-events:auto;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  background:linear-gradient(168deg,#101e2df7,#091420f7);border:1px solid #d6e9ff26;
+  border-radius:12px;box-shadow:0 10px 50px #02091140
+}
+#tray{grid-column:1}
+#partTree{grid-column:3}
+.bayHeading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-inline:4px}
+.bayHeading h2{font-size:19px;font-weight:650}
+.bayKicker{font:11px var(--mono);color:#99b2c8;letter-spacing:.08em}
+#categories{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#bay #categories button{min-width:0;padding:4px;min-height:34px;background:#1a2a3b;border-radius:6px;font-size:12px}
+#bay #categories button[aria-pressed=true]{background:#23473f;color:#b6ffdf;border-color:#75e5ba94}
+#bay #categories button:hover{border-color:#a9d6e2}
+#partSearch{width:100%;font-size:13px;min-height:37px}
+#partSearch::placeholder{color:#94aabc}
+#trayItems,#treeItems{
+  overflow:auto;min-height:72px;flex:1;scrollbar-width:thin;scrollbar-color:#68819a transparent;overscroll-behavior:contain;
+  padding:4px;margin:-4px
+}
+#bay .kitPart{
+  gap:10px;justify-content:flex-start;padding:7px 10px;width:100%;text-align:left;
+  margin-bottom:5px;min-height:65px;cursor:grab;background:linear-gradient(113deg,#1a3044aa,#18283b80);
+  border:1px solid #cee8ff17
+}
+#bay .kitPart:hover{border-color:#a3d9ff75;background:#20394e}
+#bay .kitPart:active{cursor:grabbing}
+.componentIcon{display:inline-flex;align-items:center;justify-content:center;width:45px;height:46px;flex-shrink:0;
+  background:radial-gradient(#35506777,#10203040);border-radius:6px;pointer-events:none}
+.componentIcon svg{width:100%;height:100%}
+.kitPart span,.kitPart svg{pointer-events:none}
+.kitPart strong{font-size:14px;font-weight:620}
+.kitPart small,.bayUnit small{font-size:12px;letter-spacing:0;color:#b7cbdd;margin-top:4px}
+.fitMark{margin-left:auto;font:19px var(--mono);color:var(--mint)}
+#partSummary{border-top:1px solid var(--line);padding:10px 4px 2px;font-size:13px;color:#cbdae8;min-height:57px}
+#bayViewport{position:relative;grid-column:2;grid-row:2;pointer-events:none;min-height:0;overflow:hidden}
+#bayViewport:before{content:"";position:absolute;left:50%;height:100%;border-left:1px dashed #a4c4df2b}
+#selectionBand{
+  position:absolute;border-radius:3px;border:1px solid #a4eccb9c;background:#8bffcf12;
+  box-shadow:0 0 9px #96ffc114,inset 0 0 12px #96ffc125
+}
+#mountMarks i{position:absolute;display:grid;place-items:center;font:20px var(--mono);border:1px solid #8ff5d0;
+  transform:translate(-50%,-50%);background:#124239ee;color:#b8ffde;width:30px;height:30px;border-radius:50%}
+#heightMark{position:absolute;top:50%;left:8%;transform:translate(-50%,-50%);font:12px var(--mono);color:#c5dcea;
+  white-space:nowrap;background:#081522da;padding:6px;border-radius:4px}
+#heightMark:empty{display:none}
+#bayEmpty{position:absolute;width:100%;top:30%;text-align:center;font-size:21px;font-weight:670;letter-spacing:-.02em;text-shadow:0 2px 7px #061222}
+#bayEmpty span{font-size:14px;font-weight:500;color:#c2d4e8;letter-spacing:0}
+#bayHint{grid-column:2;grid-row:3;text-align:center;font-size:13px;align-self:center;color:#c0d2e3}
+#bayGoal,#bayStart{width:100%;padding-left:8px;min-height:38px;font-size:13px}
+#bay .bayStage,#bay .bayUnit,#bay .emptySlot{width:100%;justify-content:flex-start}
+#bay .bayStage{margin:5px 0 2px;font-size:13px;min-height:33px;color:#bbd1e6;border-radius:4px;
+  background:#19283a;border-color:transparent}
+#bay .bayStage[aria-pressed=true]{color:#ffb875;background:#382b23}
+.bayStage small,.bayUnit small{margin:0 0 0 auto;font:11px var(--mono)}
+#bay .bayUnit{min-height:40px;text-align:left;gap:7px;color:#e3edf9;margin:1px 0}
+#bay .bayUnit[aria-pressed=true]{color:#b8f7dc;background:#75f0c116;border-color:#92e0bd66}
+#bay .bayUnit:hover{background:#84dcff18}
+.bayUnit .componentIcon{width:29px;height:30px;background:none}
+#bay .emptySlot{color:var(--mint);border:1px dashed #95bcba70;margin-bottom:4px}
+#bay.dragging .bayUnit{border:1px dashed #72dcac78}
+#tuning{border-top:1px solid var(--line);padding-top:6px;display:grid;gap:4px}
+#tuning:empty{display:none}
+#tuning .bayHeading{font-size:14px;padding-inline:1px}
+#tuning .detach{color:#ffa694;font-size:12px}
+#tuning p{font-size:12px}
+#tuning label{display:flex;justify-content:space-between;font-size:13px;color:#d1deea}
+#tuning output{font:14px var(--mono);color:var(--mint)}
+.movePart,.clusterChoice{display:flex;align-items:center;gap:3px}
+.clusterChoice span{font-size:12px;margin-right:auto}
+#bay .movePart button,#bay .clusterChoice button{font-size:12px;flex:1;min-width:29px;padding:3px;background:#17273a}
+#bay .clusterChoice button{max-width:45px}
+#bay .clusterChoice button[aria-pressed=true]{color:#ffbd83;background:#442d1b;border-color:#ffbb7c80}
+#editor.assembling #editView{top:auto;bottom:calc(var(--footer) + 70px);left:calc(50% + min(15vw,22vh));
+  right:auto;flex-direction:column;transform:none}
+#baySwitch{display:none}
+@media(max-height:710px),(max-width:1100px){
+  #bay{--rail:240px;--table:232px;padding-inline:10px;column-gap:7px}
+  #tray,#partTree{padding:8px;gap:6px}
+  #bay .kitPart{min-height:52px;padding:4px 6px;gap:6px}
+  .kitPart .componentIcon{width:39px;height:40px}
+  #bay .kitPart strong{font-size:13px}
+  #benchMenu{padding:2px 4px;gap:1px}
+  #bay #benchMenu button{padding:4px 6px;font-size:12px;min-height:34px}
+  #bay #benchMenu :is(#bayUndo,#bayRedo){font-size:20px}
+  #partSummary{font-size:12px;min-height:43px;padding:5px}
+  #bayHint{font-size:12px}
+}
+@media(max-width:980px),(max-height:540px){
+  #bay{grid-template-columns:246px minmax(0,1fr);grid-template-rows:43px minmax(0,1fr) 35px}
+  #baySwitch{display:flex;grid-column:1;grid-row:1;gap:5px;pointer-events:auto}
+  #baySwitch button{flex:1}
+  #tray,#partTree{grid-column:1;grid-row:2/-1}
+  #bay[data-side=tray] #partTree,#bay[data-side=tree] #tray{display:none}
+  #editor.assembling #editView{right:15px;left:auto;bottom:calc(var(--footer) + 50px)}
+  #heightMark{left:12%}
+}
+@media(max-width:730px) and (min-height:501px){
+  #bay{grid-template-columns:minmax(0,1fr);grid-template-rows:40px minmax(0,1fr) 39px minmax(156px,37%);
+    padding:0 6px 5px}
+  #benchMenu{grid-column:1;grid-row:1;width:100%;justify-content:space-between}
+  #bay #benchMenu button{padding-inline:5px;min-width:24px}
+  #craftName{width:32%;font-size:14px}
+  #baySwitch{grid-row:3}
+  #bayViewport{grid-column:1;grid-row:2}
+  #bayHint,#partSummary,#heightMark,#partSearch,.bayHeading h2,.bayHeading .bayKicker{display:none}
+  #tray,#partTree{grid-row:4;display:grid;gap:5px;grid-template-columns:125px 1fr;grid-template-rows:minmax(0,1fr)}
+  #tray>.bayHeading,#partTree>.bayHeading{display:none}
+  #categories{grid-column:1;grid-row:1;grid-template-columns:1fr 1fr;align-content:start;overflow:auto}
+  #bay #categories button{padding:2px;min-height:39px;font-size:11px}
+  #trayItems{grid-column:2;grid-row:1}
+  #bay .kitPart{min-height:45px;gap:5px}
+  .kitPart .componentIcon{width:27px;height:31px}
+  #bay .kitPart strong,.kitPart small{font-size:11px}
+  #partTree{grid-template-columns:46% 1fr;grid-template-rows:33px minmax(0,1fr)}
+  #treeItems{grid-column:1;grid-row:1/-1}
+  #bayGoal{grid-column:2;grid-row:1;min-height:30px}
+  #tuning{grid-column:2;grid-row:2;display:block;overflow:auto;padding-top:0}
+  #bay .bayUnit{font-size:12px;padding:0}
+  .bayUnit .componentIcon{width:20px}
+  #bay .bayStage small{display:none}
+  #bay .bayStage{font-size:12px}
+  #tuning .bayHeading{font-size:12px}
+  #tuning .bayHeading button{padding:3px;font-size:11px}
+  #bay .movePart button,#bay .clusterChoice button{font-size:10px;min-width:20px;padding:2px}
+  #editor.assembling #editView{bottom:auto;top:calc(var(--nav) + 45px);right:8px}
+  #editor.assembling #editView button{min-height:32px}
+}
+@media(max-height:500px){
+  #bay{grid-template-columns:218px 1fr;grid-template-rows:38px minmax(0,1fr) 0}
+  #tray>.bayHeading,#partTree>.bayHeading,#heightMark,#bayHint,#partSummary{display:none}
+  #tray,#partTree{padding:5px}
+  #tray{display:grid;grid-template-columns:75px 1fr;grid-template-rows:minmax(0,1fr);gap:4px}
+  #categories{grid-template-columns:1fr;overflow:auto;gap:1px;display:block}
+  #bay #categories button{min-height:31px;font-size:11px;width:100%;margin-bottom:1px}
+  #partSearch{display:none}
+  #bay .kitPart{padding:2px;gap:3px}
+  .kitPart .componentIcon{width:23px}
+  .kitPart small,#bay .kitPart strong{font-size:11px}
+  .kitPart .fitMark{display:none}
+  #editor.assembling #editView{bottom:calc(var(--footer) + 10px)}
+  #editor.assembling #editView button{min-height:29px}
+  #baySwitch button{min-height:30px;margin-bottom:4px}
+  #craftName{width:80px;font-size:13px}
+  #bay #benchMenu button{font-size:11px;padding:1px 5px;min-width:24px;min-height:30px}
+}

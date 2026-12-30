@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {fitParts,type Hardware,type Port} from './hardware'
 import type {Assembly} from '../assembly'
 import type {Design,State} from './vehicle'
 
@@ -16,7 +17,9 @@ export type Nozzle={part:number,point:T.Vector3,diameter:number}
 // All mounts are in metres in the vehicle datum. Use the full, shared stage
 // surfaces and rigging. Only generated adapters and new payload fairings
 // are owned by a blueprint and released when it changes.
-export function vehicleModel(assets:Assembly,blueprint:Design,s:State,low:boolean){
+export function vehicleModel(assets:Assembly,blueprint:Design,s:State,low:boolean,hardware?:Hardware){
+  const textures=new Set<T.Texture>(),materials=new Set<T.Material>()
+  const ports:Port[]=[]
   const collection=new T.Group()
   const units=new Map<number,T.Group>()
   const owned=new Set<T.BufferGeometry>()
@@ -65,7 +68,8 @@ export function vehicleModel(assets:Assembly,blueprint:Design,s:State,low:boolea
     cuff(g,graphite,y-.021,y+.021,r+.013)
     bolts(g,graphite,y,r+.014,.035,.11,low?12:36)
   }
-  for(let i=0;i<blueprint.stages.length;i++){
+  const air=hardware?fitParts(hardware,low,mount,body,nozzles,ports,owned,textures,materials):undefined
+  for(let i=0;!air&&i<blueprint.stages.length;i++){
     const g=mount(i)
     const {tank,engines}=blueprint.stages[i]
     const h=s.stages[i].length
@@ -103,7 +107,7 @@ export function vehicleModel(assets:Assembly,blueprint:Design,s:State,low:boolea
     if(core)seam(g,h-.1,2.023)
     g.position.y=s.stages[i].base
   }
-  for(let n=0;n<blueprint.boosters;n++){
+  for(let n=0;!air&&n<blueprint.boosters;n++){
     const g=mount(-1-n)
     const angle=twists[n]
     g.rotation.y=n<2?0:angle
@@ -112,16 +116,22 @@ export function vehicleModel(assets:Assembly,blueprint:Design,s:State,low:boolea
     nozzles.push({point:new T.Vector3(),part:-1-n,diameter:3})
   }
   const top=mount(99)
-  const y=s.stages.at(-1)!
+  const y=air??s.stages.at(-1)!
   top.position.y=y.base+y.length
-  const cargo=blueprint.payload
-  const end=s.length-top.position.y
-  if(cargo===1||cargo===2){
+  const cargo=hardware?.draft.payload??blueprint.payload
+  const end=hardware?(hardware.catalogue.payloads[cargo]?.length??0):s.length-top.position.y
+  if(hardware&&cargo>=0){
+    top.userData.slot='payload'
+    ports.push({id:'payload',base:top.position.y,top:top.position.y+end,r:2})
+  }
+  if(cargo<0)top.visible=false
+  else if(cargo===1||cargo===2){
     const shoulder=cargo===1?end-2.9:.58
     const collar=cargo===1?new T.Group():top
     if(cargo===1){
       collar.position.y=y.length
-      units.get(s.stages.length-1)!.add(collar)
+      collar.userData.slot='payload'
+      units.get((hardware?.draft.stages.length??s.stages.length)-1)!.add(collar)
     }
     shell(collar,frost,[[2.02,0],[2.02,.18],[cargo===1?1.75:1.43,shoulder],[.01,shoulder]])
     seam(collar,.12,2.034)
@@ -192,7 +202,9 @@ export function vehicleModel(assets:Assembly,blueprint:Design,s:State,low:boolea
       }
     }
   }
-  return {collection,units,nozzles,dispose(){
+  return {collection,units,nozzles,ports,top:top.position.y+end,dispose(){
+    for(const tex of textures)tex.dispose()
+    for(const mat of materials)mat.dispose()
     for(const g of owned)g.dispose()
     collection.traverse(node=>{if(node instanceof T.InstancedMesh)node.dispose()})
   }}

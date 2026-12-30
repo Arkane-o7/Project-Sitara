@@ -78,6 +78,7 @@ try {
     else {await page.keyboard.press('Escape');await page.locator('#close').waitFor({state:'hidden'})}
     const hangar=new URL(await page.locator('#hangarOpen').getAttribute('href'),base)
     assert.equal(hangar.pathname,'/hangar.html')
+    assert.ok(hangar.searchParams.has('parts'))
     if(quality.includes('backend=gl'))assert.equal(hangar.searchParams.get('backend'),'gl')
     assert.equal(new URL(await page.locator('#explore').getAttribute('href'),base).pathname,'/')
     assert.equal((await drive()).state.sequence,0)

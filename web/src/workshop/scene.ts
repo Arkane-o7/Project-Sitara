@@ -14,6 +14,7 @@ import {earthLayers,peninsulaLayers} from '../earth'
 import {createSky} from '../sky'
 import {buildSite} from '../site'
 import {boosterWake} from '../wake'
+import {draft,modular,type Draft,type Catalogue} from './airframe'
 import {vehicleModel,type VehicleModel} from './vehicle-model'
 import {saathi} from './saathi'
 import {formation} from './formation'
@@ -124,14 +125,21 @@ export async function openScene(canvas:HTMLCanvasElement){
   let mode:Mode='design',azimuth=0,elevation=0,zoom=1,fov=30
   let configuration:Design
   let generation=''
-  function rebuild(d:Design,s:State){
-    const signature=JSON.stringify([d.payload,d.boosters,d.stages.map(x=>[x.tank,x.engines])])
+  let catalogue:Catalogue|undefined
+  let modelDraft:Draft|undefined
+  function rebuild(d:Design,s:State,layout?:Draft){
+    modelDraft=layout??(modular(d)?draft(d):undefined)
+    const signature=JSON.stringify(modelDraft?[modelDraft.payload,modelDraft.strap,modelDraft.boosters,
+      modelDraft.stages.map(t=>[t.motor,t.engines,t.fins,t.joint,t.tanks.map(c=>c.id)])]:
+      [d.payload,d.boosters,d.stages.map(x=>[x.tank,x.engines])])
     configuration=structuredClone(d)
     if(signature===generation)return
-    generation=signature
+    if(modelDraft&&!catalogue)throw Error('Missing component specifications')
+    const replacement=vehicleModel(assets,d,s,low,modelDraft?{catalogue:catalogue!,draft:modelDraft}:undefined)
     if(lab){lab.map.removeFromParent();lab.map.visible=false}
     if(model){near.remove(model.collection);model.dispose()}
-    model=vehicleModel(assets,d,s,low)
+    generation=signature
+    model=replacement
     for(const unit of model.units.values()){
       unit.userData.initial=unit.position.clone()
       unit.userData.rotation=unit.quaternion.clone()
@@ -224,7 +232,7 @@ export async function openScene(canvas:HTMLCanvasElement){
     }
     const revert=rotation.clone().invert()
     for(const [key,unit] of model.units){
-      const attached=!s.capsule&&!s.planet&&!s.landing&&(key===99?!s.twins&&!s.busLink&&!s.lab:key===102?!!(s.twins||s.busLink):key>=100?false:key<0?s.solids>0:key>=s.active)
+      const attached=studio&&modelDraft?key<99||key===99&&modelDraft.payload>=0:!s.capsule&&!s.planet&&!s.landing&&(key===99?!s.twins&&!s.busLink&&!s.lab:key===102?!!(s.twins||s.busLink):key>=100?false:key<0?s.solids>0:key>=s.active)
       unit.visible=attached
       if(attached){
         unit.position.copy(unit.userData.initial)
@@ -265,15 +273,24 @@ export async function openScene(canvas:HTMLCanvasElement){
   }
   function focus(s:State,route?:Route){
     const width=canvas.clientWidth,height=canvas.clientHeight,aspect=width/height
-    const length=Math.max(8,s.length-s.base,s.solids?25.75:0)
     const studio=mode==='design'
+    const sheet=studio&&modelDraft?document.getElementById('bayViewport')?.getBoundingClientRect():undefined
+    const span=catalogue?.boosters[(modelDraft?.strap??0)-1]?.length??25.75
+    const length=studio&&modelDraft?Math.max(7,model.top,modelDraft.boosters?span:0):
+      Math.max(8,s.length-s.base,s.solids?span:0)
     if(studio)frameHeight=length
     const x=studio?Math.min(.65,Math.max(.45,aspect*.46)):.58
     const narrow=width<=730&&height>500
     let vertical=narrow?(studio?.342:.364):studio?.70:.55
     let designOffset=narrow?height*.206:0
     // Leave room for the open part drawer and for the zoom bar on short screens.
-    if(studio&&(narrow||height<=500)){
+    let designHorizontal=0
+    if(sheet&&sheet.width&&sheet.height){
+      const diameter=modelDraft?.boosters?2*((catalogue!.boosters[modelDraft.strap-1]?.offset??3.92)+1.6):modelDraft?.stages.some(t=>t.fins)?7.8:4.5
+      vertical=Math.min(.87*sheet.height,.68*sheet.width*length/diameter)/height
+      designOffset=(height-sheet.top-sheet.bottom)*.5
+      designHorizontal=(width-sheet.left-sheet.right)*.5
+    }else if(studio&&(narrow||height<=500)){
       const lower=document.getElementById(narrow?'configure':'editView')!.getBoundingClientRect()
       if(lower.width>0){
         const upper=document.getElementById('nav')!.getBoundingClientRect().bottom
@@ -282,7 +299,7 @@ export async function openScene(canvas:HTMLCanvasElement){
       }
     }
     if(playback&&mode==='chase')vertical=Math.min(.6,.8*playback.height/height)
-    const mult=studio&&narrow?1:Math.min(1,aspect*x*2.36)
+    const mult=studio&&(narrow||sheet?.width)?1:Math.min(1,aspect*x*2.36)
     const distance=length*zoom/(2*Math.tan(fov*Math.PI/360)*vertical*mult)
     const ship=model.collection
     const target=up.clone().multiplyScalar(s.base+length*.5-s.centre).applyQuaternion(ship.quaternion)
@@ -539,7 +556,7 @@ export async function openScene(canvas:HTMLCanvasElement){
       camera.near=Math.max(.08,distance*.001)
       camera.far=46000
       camera.lookAt(target)
-      if(studio)camera.setViewOffset(width,height,0,designOffset,width,height)
+      if(studio)camera.setViewOffset(width,height,designHorizontal,designOffset,width,height)
     }
     outer.clearViewOffset()
     if(!studio&&mode!=='map'){
@@ -738,7 +755,16 @@ export async function openScene(canvas:HTMLCanvasElement){
       shipPoint:v=>local(v).applyQuaternion(model.collection.quaternion).add(model.collection.position)},camera)
     renderer.render(near,camera)
   }
-  function pick(x:number,y:number){
+  function partZone(){
+    if(!model||!modelDraft||mode!=='design')return []
+    const point=(y:number,x=0)=>{
+      const p=new T.Vector3(x,y,0).applyMatrix4(model.collection.matrixWorld).project(camera)
+      return {x:(1+p.x)*canvas.clientWidth*.5,y:(1-p.y)*canvas.clientHeight*.5}
+    }
+    return model.ports.map(p=>({id:p.id,base:point(p.base),top:point(p.top),
+      mid:point((p.base+p.top)*.5),edge:point((p.base+p.top)*.5,p.r)}))
+  }
+  function pick(x:number,y:number,slot=false){
     if(!model||mode!=='design')return
     const rect=canvas.getBoundingClientRect()
     const ray=new T.Raycaster()
@@ -746,8 +772,9 @@ export async function openScene(canvas:HTMLCanvasElement){
     ray.setFromCamera(screen,camera)
     const closest=ray.intersectObjects([...model.units.values()].filter(g=>g.visible),true).find(hit=>hit.object.visible)
     let o:T.Object3D|null=closest?.object??null
-    while(o&&o.userData.unit===undefined)o=o.parent
-    return o?.userData.unit as number|undefined
+    const key=slot?'slot':'unit'
+    while(o&&o.userData[key]===undefined)o=o.parent
+    return o?.userData[key] as number|string|undefined
   }
   function turn(dx:number,dy:number){
     azimuth-=dx*.009
@@ -760,7 +787,9 @@ export async function openScene(canvas:HTMLCanvasElement){
     if(mode==='mounted')fov=T.MathUtils.clamp(fov*Math.exp(delta),22,100)
     else zoom=T.MathUtils.clamp(zoom*Math.exp(delta),mode==='map'?.35:.14,mode==='map'?60:4)
   }
-  return {saveCamera,replayArea,atlas:earth.day.image as HTMLImageElement,draw,prepareMoon,prepareMars,prepareLanding,forecast,contact:companion.set,rendezvous:chart.rendezvous,trail:chart.trail,fleet:chart.display,rebuild,pick,switchTo,turn,dolly,backend,mode:()=>mode,reset:()=>switchTo(mode),
+  return {catalogue:(c:Catalogue)=>{catalogue=c},partZone,
+    pickSlot:(x:number,y:number)=>pick(x,y,true) as string|undefined,
+    saveCamera,replayArea,atlas:earth.day.image as HTMLImageElement,draw,prepareMoon,prepareMars,prepareLanding,forecast,contact:companion.set,rendezvous:chart.rendezvous,trail:chart.trail,fleet:chart.display,rebuild,pick:(x:number,y:number)=>pick(x,y) as number|undefined,switchTo,turn,dolly,backend,mode:()=>mode,reset:()=>switchTo(mode),
     mix:(s:State,rate:number)=>mode==='map'||mode==='design'||s.journey||s.planet?undefined:listen(s,camera,ground,rate,s.capsule?Math.hypot(...relative(s)):undefined),
     optics:()=>fov,setLens:(degrees:number)=>{fov=degrees},
     stats:()=>({backend,mode,low,assembly:mode==='design'?assemblyY():undefined,formation:companion.stats(camera),capsule:returning?.root.visible?returning.stats():undefined,ground:soil?.stats(),lander:lander?.root.visible?lander.stats():undefined,lab:lab?.map.visible?{

@@ -13,6 +13,7 @@ import {lunarHUD,lunarPanel,interval} from './lunar-panel'
 import {planetPanel,planetHUD,marsCoast} from './planet-panel'
 import {Simulator,waitingForCore,canTransfer,canCapture,canRetarget,type PlanetRoute,onWalk,isBurning,canPlan,canDepart,type Route,type State,type Design} from './vehicle'
 import {editor} from './editor'
+import {bayEditor} from './bay'
 import {timingPanel} from './ignition-panel'
 import {ascentLog} from './ascent-log'
 import {rewind} from './rewind'
@@ -219,7 +220,10 @@ async function start(){
   button('meetNext').onclick=()=>commandMeeting('nextmeet')
   button('meetStop').onclick=()=>commandMeeting('cancel')
   button('fleet').onclick=()=>void fleetMenu().catch(fail)
-  const shop=editor(archive,{build:d=>sim.build(d),compare(d,apply){
+  const catalog=(await sim.request('parts')).catalogue
+  if(!catalog)throw Error('Update the pilot files for the parts catalogue.')
+  view.catalogue(catalog)
+  const quick=editor(archive,{build:d=>sim.build(d),compare(d,apply){
     const {goal,fleet}=archive.data
     open('Compare starts')
     pendingCleanup=timingPanel(sim,d,goal!==8&&(fleet.enabled||goal===11||goal===12),delay=>{
@@ -231,6 +235,7 @@ async function start(){
     view.rebuild(d,s)
     draw()
   },fail})
+  const shop=bayEditor(archive,quick,catalog,view,draw)
   let lastTrail=-1,readingTrail:Mission|undefined
   let review:State|undefined,reviewRate=0
   function draw(){
@@ -252,6 +257,7 @@ async function start(){
         .finally(()=>{if(readingTrail===active)readingTrail=undefined})
     }
     view.draw(state,route??run?.route,planetRoute??run?.planetRoute)
+    if(!playing)shop.frame()
     if(playing)audio.send(paused||panel.open||photo?undefined:view.mix(state,speed()))
     dirty=false
   }
@@ -425,7 +431,7 @@ async function start(){
     stage.disabled=!canStart&&(burning||(solid?s.solidFuel>0:last)||s.phase!=='flying')
     stage.setAttribute('aria-keyshortcuts',canStart?'I':'Enter')
     stage.title=canStart?'Ignite the core now · I':'Release stage · Enter'
-    stage.textContent=canStart?'Ignite · I':solid?(s.solidFuel>0?'Boost '+Math.ceil(135*s.solidFuel/s.solidCapacity)+' s':'Drop boosters'):
+    stage.textContent=canStart?'Ignite · I':solid?(s.solidFuel>0?'Boost '+Math.ceil((s.solidDuration??135)*s.solidFuel/s.solidCapacity)+' s':'Drop boosters'):
       last?'Final stage':'Stage '+(s.active+2)+' ↗'
     const fuel=s.fuel[s.active]
     text('fuel','S'+(s.active+1)+' · '+(fuel/1000).toFixed(1)+' t'+(solid?'  + '+(s.solidFuel*s.solids/1000).toFixed(0)+' t':''))
@@ -1103,7 +1109,7 @@ async function start(){
   button('blueprints').onclick=()=>{
     if(playing){report();return}
     open('My rockets')
-    library(archive,shop.design(),d=>{panel.close();shop.load(d)},r=>void restore(r).catch(fail))
+    library(archive,shop.inspection()?.valid===false?null:shop.design(),d=>{panel.close();shop.load(d)},r=>void restore(r).catch(fail))
   }
   panel.addEventListener('close',()=>{if(!panel.open)button('closePanel').hidden=false})
   panel.oncancel=e=>{
@@ -1198,10 +1204,11 @@ async function start(){
   }
   window.addEventListener('keydown',e=>{
     const k=e.key.toLowerCase()
-    if((e.metaKey||e.ctrlKey)&&k==='z'&&!playing&&!panel.open&&e.target!==input('name')){
+    if((e.metaKey||e.ctrlKey)&&k==='z'&&!playing&&!shop.currentBay()&&!panel.open&&e.target!==input('name')){
       e.preventDefault();button('undo').click();return
     }
     if(e.metaKey||e.ctrlKey||e.altKey)return
+    if(shop.currentBay()&&e.target instanceof HTMLInputElement)return
     if(coasting){
       if(k===' '||k==='escape'){e.preventDefault();stopCoast=true}
       return
@@ -1325,8 +1332,13 @@ async function start(){
   }
   canvas.onpointerup=e=>{
     if(drag?.id===e.pointerId&&drag.length<=4){
-      const key=view.pick(e.clientX,e.clientY)
-      if(key!==undefined)shop.choose(key)
+      if(shop.currentBay()){
+        const key=view.pickSlot(e.clientX,e.clientY)
+        if(key)shop.pick(key)
+      }else{
+        const key=view.pick(e.clientX,e.clientY)
+        if(key!==undefined)shop.choose(key)
+      }
     }
     drag=undefined
   }
@@ -1384,7 +1396,7 @@ async function start(){
     frameAt=performance.now()
   }
   window.render_game_to_text=()=>JSON.stringify({mode:view.mode(),state,review,reviewRate,playing,paused,photo,recording:files.active(),
-    scene:view.stats(),forecast,meeting,route:route??run?.route,planetRoute:planetRoute??run?.planetRoute,coasting,fleet:fleetState(),design:run?.ship??shop.design(),goal:archive.data.goal,won:run?.winner,
+    bay:shop.inspection(),scene:view.stats(),forecast,meeting,route:route??run?.route,planetRoute:planetRoute??run?.planetRoute,coasting,fleet:fleetState(),design:run?.ship??shop.design(),goal:archive.data.goal,won:run?.winner,
     report:panel.open?contents.textContent:undefined,sound:audio.report(),coordinates:'Inertial SI. Body +Z toward nose.'})
   $('#interface').hidden=false
   $('#loading').hidden=true

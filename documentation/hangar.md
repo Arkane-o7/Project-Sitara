@@ -1,4 +1,6 @@
 # Build your own rocket
+[Build from individual parts](airframe.md) from the title screen or use **Quick setup** for the stage editor described below.
+
 Try [Rewind ascent](ascent-replay.md) in a solo Flight log to keep a loss and retry an earlier decision.
 
 Try [Aarambh](aarambh.md) to compare core ignition times or start the liquid engines yourself while the boosters burn.

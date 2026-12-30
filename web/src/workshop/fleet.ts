@@ -14,7 +14,7 @@ export const accepts=(line:string)=>typeof line==='string'&&line.length<=512&&
 export function validFleet(p:Programme){
   const f=p.fleet
   if(!f||typeof f.enabled!=='boolean'||!Array.isArray(f.history)||!f.history.every(s=>
-    accepts(s)||typeof s==='string'&&s.length<=512&&/^(build( \d+)+( light (-1|\d+))?|(clock|depart|select) \d+)$/.test(s)))return false
+    accepts(s)||typeof s==='string'&&s.length<=512&&/^(build parts( -?\d+)+|build( \d+)+( light (-1|\d+))?|(clock|depart|select) \d+)$/.test(s)))return false
   const slots=p.runs.filter(r=>r.slot!==undefined)
   if(!f.last)return !f.history.length&&!slots.length
   const ids=new Set(slots.map(r=>r.slot))

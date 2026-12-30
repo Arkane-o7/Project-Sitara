@@ -3,15 +3,17 @@ import type {Archive,Mission} from './programme'
 import {missions} from './programme'
 import {designs,type Design} from './vehicle'
 
-export function library(archive:Archive,d:Design,open:(d:Design)=>void,resume:(r:Mission)=>void){
+export function library(archive:Archive,d:Design|null,open:(d:Design)=>void,resume:(r:Mission)=>void){
   const p=archive.data
   contents.replaceChildren()
   contents.append(tag('p','Designs and flight records stay in this browser on this device.'))
-  const store=action('Save “'+d.name+'”',()=>{
+  const store=action(d?'Save “'+d.name+'”':'Finish assembly to save',()=>{
+    if(!d)return
     archive.store(d)
     library(archive,d,open,resume)
     tell(archive.problem||'Rocket saved.')
   },'bright')
+  store.disabled=!d
   const history=tag('a','Fly historical tests ↗')
   history.href='/history.html'+location.search
   contents.append(row(store,history))
@@ -127,6 +129,8 @@ export function manual(flying:boolean,twins=false,lunar=false,walking=false,plan
     ['Rewind ascent','In a solo Flight log, choose Rewind ascent. Slide to the time you want and select Fly from here. This creates a separate attempt. Both flights stay under My rockets.'],
     ['Try again','Open Flight log to review or change your design. The workshop keeps the command record of each launch.']
   ]:[
+    ['Build from parts','Choose New, then a payload. Fit an L tank to a Pravah or Prabal engine, or a C tank to Hima. Click or drag to fit. Select a tank on the rocket to edit its fuel level.'],
+    ['Add another stage','Select the engine above the new stage. Fit a separator, tank and motor. Click a stage title to move it. Boosters and fins fit in symmetrical sets. Choose Quick setup for the stage editor.'],
     ['1. Choose a goal','Try the supplied two-stage rocket for orbit, or pick Udaan under My rockets for a shorter flight. Your tests are uncrewed.'],
     ['2. Make it yours','Select a stage on the rocket or the list. Change its fuel or number of engines. Drag stages to reorder them, or use the arrow buttons. The bottom stage fires first.'],
     ['3. Check lift','Thrust / weight must exceed 1 to lift off. More fuel can make a rocket too heavy. A light payload helps both lift and range. Ideal Δv estimates a speed change before gravity and drag losses.'],

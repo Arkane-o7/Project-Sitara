@@ -20,7 +20,43 @@
       <button id="help" aria-label="How to play" aria-keyshortcuts="?" title="How to play · ?">?</button>
     </header>
     <main id="editor">
+      <section id="bay" aria-label="Assemble a rocket" hidden>
+        <div id="benchMenu">
+          <input id="craftName" aria-label="Rocket name" maxlength="32" autocomplete="off" spellcheck="false">
+          <button id="bayNew" title="Start a blank design">New</button>
+          <button id="bayUndo" title="Undo · Ctrl or Cmd + Z" aria-label="Undo part change">↶</button>
+          <button id="bayRedo" title="Redo · Ctrl or Cmd + Shift + Z" aria-label="Redo part change">↷</button>
+          <button id="baySave">Save</button>
+          <button id="simpleSetup" title="Return to the quick stage editor">Quick setup</button>
+        </div>
+        <div id="baySwitch">
+          <button id="showParts">Parts</button>
+          <button id="showStack">Assembly</button>
+        </div>
+        <section id="tray" aria-label="Parts catalogue">
+          <div class="bayHeading"><h2>Parts</h2><span class="bayKicker">SITARA · 4 m</span></div>
+          <div id="categories" role="group" aria-label="Part family"></div>
+          <input type="search" id="partSearch" aria-label="Search parts" placeholder="Find a part…" autocomplete="off">
+          <div id="trayItems"></div>
+          <div id="partSummary" aria-live="polite"></div>
+        </section>
+        <section id="bayViewport" aria-label="Drag to turn, scroll to zoom. Select a component to edit it.">
+          <div id="selectionBand" hidden></div>
+          <div id="mountMarks" hidden></div>
+          <div id="bayEmpty" hidden>Start with a payload<br><span>Choose one or drag it here</span></div>
+          <div id="heightMark"></div>
+        </section>
+        <section id="partTree" aria-label="Assembled parts">
+          <div class="bayHeading"><h2>Assembly</h2><span id="partCount" class="bayKicker"></span></div>
+          <label class="sr" for="bayGoal">Mission</label><select id="bayGoal"></select>
+          <div id="treeItems"></div>
+          <section id="tuning" aria-label="Part settings"></section>
+        </section>
+        <div id="bayHint" role="status"></div>
+      </section>
       <section id="build" aria-label="Assembly">
+        <button id="restoreBay" hidden>Resume parts draft</button>
+        <button id="bayOpen" class="bright" title="Fit separate engines, tanks and other hardware">Build from parts <span aria-hidden="true">↗</span></button>
         <label class="eyebrow" for="name">Your rocket</label>
         <div class="rename"><input id="name" maxlength="32" autocomplete="off" spellcheck="false" value="Aaroh 01"><span aria-hidden="true">✎</span></div>
         <div class="mission">
