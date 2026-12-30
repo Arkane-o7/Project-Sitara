@@ -1,0 +1,124 @@
+/* Leave the entire control surface reachable. The lesson occupies the
+   existing pilot status slot and never overlays the launch vehicle. */
+#home .actions #firstFlight{white-space:nowrap}
+#home .actions #fly{border:1px solid #b1d5ed66;background:#081828a3}
+#home .actions #fly:hover{background:#183651}
+#hud #howTo{font-weight:650;color:#a5ebe6}
+#hud.learning #pilotHint{display:none}
+#hud.learning #piloting:has(#lesson[data-step=start]) :is(.pilotModes,#aimPanel),
+#hud.learning #piloting:has(#lesson[data-step=count]) #aimPanel{display:none}
+#lesson{grid-column:1/-1;text-align:left;font-size:14px;line-height:1.38}
+#lesson:not([data-step=start]){padding-top:10px}
+#lesson strong,#lesson span{display:block}
+#lesson strong{color:var(--amber);font-size:15px}
+#lesson span{margin:3px 0;color:#dfecf4}
+#hud #lessonGo{margin-top:8px;min-height:44px;padding:6px 9px;font-size:14px;width:100%;line-height:1.2}
+#drawer[data-panel=school]{width:min(94vw,470px);max-height:92dvh;scroll-padding-top:60px}
+#drawer[data-panel=school] h3{font-size:16px;color:#ffb770;margin:21px 0 6px}
+#drawer[data-panel=school] dl{margin:0 0 14px}
+#drawer[data-panel=school] dl div{border-bottom:1px solid var(--rule);display:grid;grid-template-columns:25% 1fr;gap:8px;padding:8px 0;align-items:baseline}
+#drawer[data-panel=school] dt{color:#a5ebe6;font:600 14px var(--mono)}
+#drawer[data-panel=school] dd{margin:0;font-size:15px;line-height:1.3}
+#drawer[data-panel=school] #body p{margin:10px 0 12px}
+@media(max-width:600px) and (orientation:portrait){
+ #home .actions #firstFlight{min-height:46px;gap:8px;padding-inline:7px;font-size:14px}
+ #home .actions{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #home .actions>*{grid-column:span 2}
+ #home .actions :is(#firstFlight,#fly){grid-column:span 3}
+ #home .actions .plain{font-size:13px;line-height:1.18}
+ #home .actions:has(#resume:not([hidden])) :is(#firstFlight,#fly,#resume){grid-column:span 2;font-size:13px;padding-inline:3px}
+ #home .actions:has(#resume:not([hidden])) #firstFlight b{display:none}
+ #hud.learning #piloting.active:has(#lesson:is([data-step=start],[data-step=count])){display:block}
+ #hud.learning #piloting #lesson{font-size:13px;padding-top:3px;grid-row:1}
+ #hud.learning #guidance{grid-row:3}
+ #lesson strong{font-size:14px}
+ #lesson span{margin:0}
+ #hud #lessonGo{margin-top:5px}
+ #hud.learning #piloting:has(#lesson[data-step=stage]) #lesson{display:none}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #home .actions #firstFlight{min-height:44px;padding-inline:10px;gap:7px}
+ #hud.learning #guidance,#hud.learning #lesson[data-step=stage]{display:none}
+ #hud.learning #piloting #lesson{font-size:12px;line-height:1.2;padding-top:5px}
+ #lesson strong{font-size:13px}
+ #lesson span{margin:2px 0 0}
+ #hud #lessonGo{margin-top:5px;font-size:13px}
+ #hud.learning #piloting:has(#lesson:is([data-step=map],[data-step=coast],[data-step=fast])) #lesson span{display:none}
+}
+@media(max-width:440px){
+ #hud footer{gap:3px}
+ #hud footer #howTo{min-width:44px;padding:0 2px;font-size:12px}
+ #hud footer :is(#log,#inspect,#missionControl){padding-inline:3px;font-size:12px}
+ #hud footer #camera{width:23vw;padding-inline:3px}
+ #drawer[data-panel=school]{padding:12px}
+}
+#hud:has(#fullPanel:not([hidden])) footer :is(#missionControl,#inspect,#log){display:none}
+#hud #lessonMap,#hud #fullPanel{color:#d0ebfa;min-width:48px}
+#hud.orbiting #lessonMap{margin-left:auto}
+#hud.learning #readPage0 :is(.readFoot,.readTable>div:nth-child(2),.readTable>div:nth-child(3)){display:none}
+#hud.learning #readPage0 .readTable{margin-bottom:0}
+#hud.learning #piloting:has(#lesson[data-step=steer]) [data-axis=w]{color:#aaf6e7;border-color:#88ebda;background:#154449}
+#hud.learning #procedure:has(#lesson[data-step=start]) #primary:disabled{display:none}
+#hud.learning #piloting:has(#lesson[data-step=count]) .pilotModes{display:none}
+#hud.learning #lesson[data-step=count]{padding-top:0}
+#drawer[data-panel=school] dl{gap:0}
+#drawer[data-panel=school] dt{letter-spacing:0;text-transform:none;overflow-wrap:anywhere}
+#drawer[data-panel=school] dd{font-family:inherit}
+@media(max-width:600px) and (orientation:portrait){
+ #home .actions .plain{padding-inline:2px}
+ #hud.learning #readPage0 .readTable{justify-content:space-evenly}
+ #hud.learning #launchReadings #readPage0 :is(dt,dd span){font-size:10px}
+ #hud.learning #launchReadings #readPage0 dd{font-size:14px}
+ #hud.learning #piloting:has(#lesson:is([data-step=map],[data-step=coast],[data-step=fast])) #lesson span{display:none}
+ #hud.learning #piloting:has(#lesson:is([data-step=map],[data-step=coast],[data-step=fast])) #guidance{display:none}
+}
+#hud #procedure #cruise{grid-column:1/-1;min-height:44px;width:100%;margin-top:8px;font-size:14px;padding-inline:5px}
+#drawer[data-panel=school] #body #schoolGoal{color:#fff;line-height:1.45}
+#drawer[data-panel=school] #body #schoolResume{background:#ffb574;color:#071423}
+@media(max-height:570px){
+ #hud #procedure #cruise{font-size:13px;margin-top:2px}
+}
+#returnChoices button[data-next]{box-shadow:inset 4px 0 #75f2df}
+#returnChoices button.chosen[data-next]{box-shadow:inset 4px 0 #006357}
+@media(max-width:600px) and (max-height:670px) and (orientation:portrait){
+ #hud:has(#fullPanel:not([hidden])) #procedure.inOrbit #hint{display:none}
+ #hud #procedure.inOrbit #cruise{margin-top:0}
+}
+/* Keep live orders above the fold after splashdown. Readings remain in
+   their original order and automatically return in the final report. */
+#returnPanel #returnReadings{display:none}
+@media(max-width:730px){
+ #returnPanel.recoveryLesson #returnReadings{display:inline-flex;float:right;min-height:44px;margin:0 0 4px 5px;padding-inline:8px}
+ #returnPanel.recoveryLesson #returnReadings[aria-expanded=false]~#returnMeters{display:none}
+ #returnPanel.recoveryLesson #returnMeters{clear:both}
+ #returnPanel.recoveryLesson #returnTitle{min-height:44px;margin:0;display:flex;align-items:center}
+ #returnPanel.recoveryLesson #returnHint{clear:both;margin-bottom:3px}
+ #returnPanel.recoveryLesson #returnChoices{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #returnPanel.recoveryLesson #returnChoices button{padding:5px 7px;font-size:13px;line-height:1.25}
+ #returnPanel.recoveryLesson #returnChoices button[aria-disabled=true]{flex-direction:column;justify-content:center}
+ #returnPanel.recoveryLesson #returnChoices button[aria-disabled=true]::after{margin:0;padding:0;font-size:11px}
+ #returnPanel.recoveryLesson #returnColumns section+section{display:flex;flex-direction:column}
+ #returnPanel.recoveryLesson #returnFeedback:not(:empty){order:-1;margin:0 0 6px;font-size:14px}
+}
+@media(max-width:730px) and (orientation:landscape){
+ #returnPanel.recoveryLesson #returnColumns{max-width:none;grid-template-columns:38% 1fr;align-items:start}
+ #returnPanel.recoveryLesson #returnColumns section+section{grid-column:2}
+ #returnPanel.recoveryLesson #returnColumns section{padding:7px}
+ #returnPanel.recoveryLesson #returnTitle{font-size:17px}
+ #returnPanel.recoveryLesson #returnMeters{grid-template-columns:1fr}
+ #returnPanel.recoveryLesson #returnMeters dd{border:0;justify-content:start;padding-top:0}
+}
+
+/* Keep guided flight and the workshop in the same two rows, including
+   the local save action. Keep every option reachable on a 320 px phone. */
+#home .actions #hangarOpen{text-align:center;background:#1b3344e8;border:1px solid #aacfed59}
+#home .actions #hangarOpen:hover{background:#2b4962}
+@media(max-width:600px) and (orientation:portrait){
+ #home .actions,#home .actions:has(#resume:not([hidden])){grid-template-columns:repeat(12,minmax(0,1fr))}
+ #home .actions :is(#firstFlight,#fly){grid-column:span 6}
+ #home .actions:has(#resume:not([hidden])) :is(#firstFlight,#fly,#resume){grid-column:span 4}
+ #home .actions :is(#hangarOpen,#careerOpen,#begin,#explore),
+ #home .actions:has(#resume:not([hidden])) :is(#hangarOpen,#careerOpen,#begin,#explore){
+    grid-column:span 3;font-size:13px;padding-inline:1px;line-height:1.16
+ }
+}

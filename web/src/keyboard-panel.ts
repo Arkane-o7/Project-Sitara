@@ -1,4 +1,4 @@
-import {actions,assign,describeKey,groups,hint,keyboardDefaults,keyProfile,setKeys,shortcutList,stationShortcuts,type KeyAction} from './keyboard'
+import {actions,assign,describeKey,groups,keyName,hint,keyboardDefaults,keyProfile,setKeys,shortcutList,stationShortcuts,type KeyAction} from './keyboard'
 import './keyboard.css'
 
 // Capture only authored hints. Never rewrite telemetry or running HTML.
@@ -42,7 +42,7 @@ export function keyboardPanel(parent:HTMLElement,changed:()=>void){
   const section=document.createElement('section')
   section.id='keyboard'
   const intro=document.createElement('p')
-  intro.textContent='Choose a letter to swap two shortcuts. The same letter can have different actions on foot, in a console or in the inspector.'
+  intro.textContent='Choose a letter to swap two keys everywhere. Expand a group’s other uses to see what else changes.'
   const enable=document.createElement('label')
   const box=document.createElement('input')
   box.id='keyLetters'
@@ -54,18 +54,20 @@ export function keyboardPanel(parent:HTMLElement,changed:()=>void){
   tap.id='tapWalk'
   movement.append('Tap to walk instead of holding',tap)
   const note=document.createElement('p')
-  note.textContent='With tap enabled, press a direction again to stop. Walking also stops on arrival at the lift or hatch. Sticks always return to rest on release.'
+  note.textContent='Tap again to stop walking. Release to stop steering.'
   const status=document.createElement('p')
   status.setAttribute('role','status')
   const help=document.createElement('p')
-  help.textContent='Tab moves focus. Enter selects. Escape closes a panel. Space pauses during flight. Numbers, arrows and function keys stay fixed.'
+  help.textContent='Tab moves focus. Enter selects. Esc closes. Space pauses.'
   section.append(intro,enable,help,movement,note,status)
   const controls=new Map<KeyAction,HTMLSelectElement>()
+  const uses=new Map<KeyAction,HTMLElement>()
   function refresh(){
     box.checked=layout.letters
     tap.checked=layout.tap
     for(const [name,control] of controls){
       control.value=layout.keys[name]
+      uses.get(name)!.textContent=layout.keys[name].toUpperCase()
       control.disabled=!layout.letters
     }
   }
@@ -87,6 +89,10 @@ export function keyboardPanel(parent:HTMLElement,changed:()=>void){
     const field=document.createElement('fieldset')
     const legend=document.createElement('legend')
     legend.textContent=group.title
+    const extra=document.createElement('details')
+    const summary=document.createElement('summary')
+    summary.textContent='Other uses of these keys'
+    extra.append(summary)
     field.append(legend)
     for(const name of group.actions){
       const row=document.createElement('label')
@@ -96,13 +102,19 @@ export function keyboardPanel(parent:HTMLElement,changed:()=>void){
       select.onchange=()=>{
         const previous=actions.find(a=>layout.keys[a]===select.value)!
         layout=assign(layout,name,select.value)
-        commit(describeKey(name)+' now uses '+select.value.toUpperCase()+'. '+describeKey(previous)+
+        commit(keyName[name]+' now uses '+select.value.toUpperCase()+'. '+keyName[previous]+
           ' now uses '+layout.keys[previous].toUpperCase()+'.')
       }
       controls.set(name,select)
-      row.append(describeKey(name),select)
+      const note=document.createElement('p')
+      const key=document.createElement('kbd')
+      uses.set(name,key)
+      note.append(key,describeKey(name))
+      extra.append(note)
+      row.append(keyName[name],select)
       field.append(row)
     }
+    field.append(extra)
     section.append(field)
   }
   const restore=document.createElement('button')

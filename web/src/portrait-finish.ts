@@ -49,11 +49,21 @@ export function portraitFinish(i:number){
   const orbit=x.sub(.306).div(.246).pow2().add(y.sub(.016).div(.142).pow2())
   const shade=smoothstep(.18,1.28,orbit).oneMinus().mul(.23)
   const textureTint=vec3(1,.99,1).add(vec3(.11,.19,.16).mul(mottling)).add(detail.mul(.16))
-  const flesh=mix(tone,vec3(.038,.018,.012),hair.mul(.86)).mul(occlusion)
+  // Keep the variation anchored in rest space as the jaw and lids move.
+  // The nose and forehead are smoother. Warm the cheek planes below the
+  // sockets and let the hood occlude the jaw, without emitting in shadow.
+  const cheek=x.sub(.41).div(.33).pow2().add(y.add(.32).div(.265).pow2())
+  const blush=smoothstep(.08,1.28,cheek).oneMinus().mul(smoothstep(1,1.2,z))
+  const bridge=smoothstep(.05,.24,x).oneMinus().mul(smoothstep(1.29,1.47,z))
+  const brow=smoothstep(.06,.32,y).mul(smoothstep(.3,.63,x).oneMinus())
+  const cavity=smoothstep(-.99,-.69,y).mul(.24).add(.76)
+  const complexion=vec3(1,.993,.98).add(vec3(.148,-.016,-.034).mul(blush))
+  const flesh=mix(tone,vec3(.038,.018,.012),hair.mul(.86)).mul(occlusion).mul(complexion).mul(cavity)
     .mul(textureTint).mul(shade.oneMinus())
   const hood=vec3(.0152,.0212,.0343).mul(float(1).sub(smoothstep(.01,.052,band).oneMinus().mul(.28)))
   const finish=new T.MeshStandardNodeMaterial({vertexColors:true})
   finish.colorNode=mix(flesh,hood,seam)
-  finish.roughnessNode=mix(float(.66).add(detail.mul(.18)).sub(vermilion.mul(.16)),float(.87),seam)
+  const smooth=bridge.max(brow).mul(.145).add(vermilion.mul(.18))
+  finish.roughnessNode=mix(float(.63).add(detail.mul(.16)).sub(smooth),float(.87),seam)
   return finish
 }

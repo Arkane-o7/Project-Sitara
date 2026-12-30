@@ -6,11 +6,17 @@
 
 - Build and fly fictional modular rockets with the shared C++ pilot. [Simulation notes](research/workshop.md) cover fuel, pressure, assisted steering, stage releases and flight limits.
 
+- Assembly shadows now follow the fixed structure. Display reflections track the three live panels on crew visors. Added dynamic duct illumination in the steam, directional cloud scattering, cloud reflections on open water and contact shading for close camera cuts.
+
 - [Pilot the capsule through blackout](documentation/entry-piloting.md#from-the-cockpit). Operate the four switches beneath the screen, compare two predicted contacts, watch the measured angle follow your bank request and retry from your seat. The instrument stays in the picture when recording.
 
 - Added a humidity layer that follows the lens between the relief mesh and satellite view, restored predawn vegetation in flight and stopped the pad lights shining through the sealed shroud on Unreal Low. Refresh the native planet with `SITARA_PLANET_ONLY=1 python3 tools/desktop.py --materials` after the editor build.
 
 - Native camera branch · Draw the occupied couches in flight and add Shift+X for a wide lens, three portraits and two profiles. Mark the video cut, reset the sound receiver and recover the selected lens on replay exit. Verified all 25 cabin views per tier in the UE 5.9 editor. The working storage budget is now 150 GB including Unreal.
+
+- First flight continues through orbit verification and recovery. Open Help for the current objective, resume with orbital readings or use Fast forward during coasts. The return panel highlights available recovery steps and keeps crew selection manual.
+
+- [First flight](documentation/first-flight.md) adds a paused start, steering tips that follow actual inputs, a compact instrument panel, map and flight buttons and contextual Help. Keyboard settings put steering first. Clicking pause, steering mode or stage controls returns command keys to flight.
 
 - [Gaganyaan capsule](documentation/capsule-cover.md) has a silver shoulder, paired fittings and a moving protective skirt. Fixed interference with the flotation bags and cover, gaps in Low wall bands and the cover's fabric-like reflection.
 

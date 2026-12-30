@@ -105,6 +105,17 @@ export function installCabin(m:Assembly,low:boolean,pages:SeatPages){
   texture.colorSpace=T.SRGBColorSpace
   texture.generateMipmaps=false
   texture.minFilter=T.LinearFilter
+  // The monitor canvas must stay crisp. Filter a small copy only for the
+  // shield, where the entire bank spans a few dozen pixels and subpixel text
+  // on a turning head otherwise sparkles. Never read back the GPU.
+  const mirror=document.createElement('canvas')
+  mirror.width=60;mirror.height=12
+  const relay=mirror.getContext('2d',{alpha:false})!
+  relay.imageSmoothingQuality='high'
+  const reflection=new T.CanvasTexture(mirror)
+  reflection.colorSpace=T.SRGBColorSpace
+  reflection.minFilter=T.LinearFilter
+  reflection.generateMipmaps=false
   const paint=new T.MeshBasicMaterial({map:texture,toneMapped:false,fog:false})
   const s=Math.sin(.775),c=Math.cos(.775)
   const up=new T.Vector3(0,s,-c),normal=new T.Vector3(0,-c,-s)
@@ -147,6 +158,8 @@ export function installCabin(m:Assembly,low:boolean,pages:SeatPages){
       branch=f.branch
       run=f.run
       paused=f.paused
+      relay.drawImage(atlas,0,0,mirror.width,mirror.height)
+      reflection.needsUpdate=true
       page=pages.revision
       texture.needsUpdate=true
       painted=Number(f.tick)
@@ -155,5 +168,5 @@ export function installCabin(m:Assembly,low:boolean,pages:SeatPages){
   }
   const report=()=>({...windows.report(),painted,inner:inner.position.toArray(),outer:outer.position.toArray(),active:cabin.visible})
   const screen=(seat:number)=>cabin.visible?monitors[seat-1]:undefined
-  return {update,report,windows,screen}
+  return {update,report,windows,screen,reflection}
 }

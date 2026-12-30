@@ -31,11 +31,21 @@ const definitions={
 export type KeyAction=keyof typeof definitions
 export type KeyProfile={letters:boolean,tap:boolean,keys:Record<KeyAction,string>}
 export const groups:{title:string,actions:KeyAction[]}[]=[
-  {title:'On foot',actions:['forward','left','back','right','reverse','use','walk']},
-  {title:'In the capsule',actions:['cover','belt','seat','cabin','window']},
-  {title:'Mission operations',actions:['hold','control','vehicle','review','return','guide']},
-  {title:'Cameras and displays',actions:['camera','director','mount','table','display','inspect','log','mute']}
+  {title:'Steering',actions:['forward','back','left','right','seat','vehicle','review','walk']},
+  {title:'Views',actions:['cabin','window','camera','director','mount','table','display','inspect']},
+  {title:'Crew and ground',actions:['use','reverse','cover','belt','hold']},
+  {title:'Mission',actions:['control','guide','return','log','mute']}
 ]
+// These are display names only. A swap still moves every use together.
+export const keyName:Record<KeyAction,string>={
+  forward:'Pitch down',back:'Pitch up',left:'Turn left',right:'Turn right',
+  seat:'Roll left',vehicle:'Roll right',review:'Change steering mode',walk:'Staging or burn control',
+  cabin:'Cockpit or exterior',window:'Look out a window',camera:'Cycle cameras',
+  director:'Cinematic camera',mount:'Next mount',table:'Launch table',display:'Show or hide display',
+  inspect:'Inspect vehicle',use:'Use or board',reverse:'Turn around',cover:'Access covers',
+  belt:'Seat belt',hold:'Hold or release',control:'Mission control',guide:'Attitude display',
+  return:'Return or escape',log:'Flight log',mute:'Mute sound'
+}
 export const actions=Object.keys(definitions) as KeyAction[]
 export const describeKey=(action:KeyAction)=>definitions[action][1]
 export const keyboardDefaults=():KeyProfile=>({

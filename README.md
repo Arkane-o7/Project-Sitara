@@ -15,6 +15,12 @@ Pilot a fictional Gaganyaan rehearsal from Sriharikota. Choose assistance, steer
 
 [Fly the new capsule](http://127.0.0.1:4185/flight.html) · [Low graphics](http://127.0.0.1:4185/flight.html?backend=gl&quality=low) · [Cover and flight checks](documentation/capsule-cover.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **P → 5 → Enter**, then **1** to watch the cover lift away at real speed. Try **P → 2 → Enter** from the title for night reentry. Use **U** for a clear view, **F2** for a photo and **F3** to record. Web-32 retains the earlier geometry.
 
+## Learn to fly
+
+[Open First flight](http://127.0.0.1:4491/flight.html) · [Low graphics](http://127.0.0.1:4491/flight.html?backend=gl&quality=low) · [Controls and verification](documentation/first-flight.md)
+
+From a prepared checkout run `python3 tools/quiet.py --check && cd web && node node_modules/vite/bin/vite.js --host 127.0.0.1 --strictPort --port 4491`. Choose **First flight**, start with **Space**, hold **W** briefly after liftoff and release. Try **4** for the orbit map. **?** pauses for help. **Full panel** restores detailed instruments. **Quick launch** starts at T−5 without tips. During automatic transfer, choose **Fast forward** to request up to 1000×. After splashdown, follow highlighted recovery actions or choose a different available order.
+
 ## Play Web-32 Pointing
 
 [Play Web-32 Pointing](http://127.0.0.1:4368/flight.html) · [Low graphics](http://127.0.0.1:4368/flight.html?backend=gl&quality=low) · [Steer into orbit](http://127.0.0.1:4368/flight.html?practice=burn) · [Offline guide](documentation/web-32-pointing.md). From main run `python3 .local/crew-loop/artifacts/verify/launch32-02/Sitara-Web-32-Pointing/serve_web.py --no-open --port 4368`. Press **F** to launch. Use **W/S**, **A/D** and **Q/E** for pitch, yaw and roll. Try **P → 9 → Enter → R → X** from the title to fly the service module from your seat. At zero seconds press **Enter** to ignite. Press **8** twice, hold **W** for five seconds and release. Check the jets bring the nose back on course. Press **8** for timing, **3** to speed up and **Enter** at zero speed error to cut. **F2** frames a photo and **F3** records while flying.

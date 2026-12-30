@@ -33,7 +33,8 @@
    <h1>__PUBLIC_TITLE__</h1>
    <p class="intro">From Sriharikota to low Earth orbit.</p>
    <div class="actions">
-    <button id="fly" class="bright" aria-keyshortcuts="F" title="Fly from five seconds to ignition · F">Fly HLVM3 <b aria-hidden="true">→</b></button>
+    <button id="firstFlight" class="bright" title="Learn to launch and steer at your own pace">First flight <b aria-hidden="true">→</b></button>
+    <button id="fly" class="plain" aria-keyshortcuts="F" title="Fly from five seconds to ignition · F">Quick launch</button>
     <button id="resume" class="plain" hidden>Resume</button>
     <a class="plain" id="hangarOpen" href="/hangar.html" title="Build and fly your own rocket">Build rocket</a>
     <button id="careerOpen" class="plain" aria-keyshortcuts="C" aria-haspopup="dialog" title="Astronaut career · C">Career<span id="careerCount" hidden></span></button>
@@ -391,6 +392,10 @@
      </div>
     </div>
     <div id="pilotHint" role="status"></div>
+    <section id="lesson" aria-label="First flight" hidden>
+     <div role="status" aria-atomic="true"><strong id="lessonTitle"></strong><span id="lessonDetail"></span></div>
+     <button id="lessonGo" class="bright" hidden></button>
+    </section>
     <button id="stageNow" class="bright" aria-keyshortcuts="Enter" hidden></button>
    </section>
    <span class="kicker" id="task" aria-live="polite" aria-atomic="true"></span>
@@ -457,6 +462,7 @@
    </section>
    <button id="rewindEntry" title="Review entry. Choose Branch, then Fly from here to try again." hidden>Rewind entry</button>
    <button class="bright" id="primary"></button>
+   <button id="cruise" class="bright" hidden></button>
    <button id="reviewTurn" class="bright" hidden>Rewind ascent</button>
    <button id="firstBack" hidden aria-keyshortcuts="C">Second Pad · C</button>
    <button id="cutOrbit" class="bright" aria-keyshortcuts="Enter" hidden>Cut engines · Enter</button>
@@ -566,7 +572,10 @@
      <option value="starboardProfile" disabled>Starboard profile</option>
     </optgroup>
    </select>
+   <button id="howTo" aria-label="How to fly" aria-haspopup="dialog" aria-keyshortcuts="?" title="How to fly · ?">Help</button>
    <span id="cue" role="status" aria-live="polite"></span>
+   <button id="lessonMap" aria-keyshortcuts="4" hidden>Map</button>
+   <button id="fullPanel" title="Show all instruments and controls" hidden>Full panel</button>
    <button id="missionControl" title="Mission control · K" aria-keyshortcuts="K" aria-label="Mission control"><span>Mission </span>control</button>
    <button id="inspect" title="Inspect vehicle · I" aria-keyshortcuts="I">Inspect</button>
    <button id="log" aria-label="Flight log"><span>Flight&nbsp;</span>log</button>
@@ -797,6 +806,7 @@
   </header>
   <div id="returnColumns">
    <section>
+    <button id="returnReadings" aria-controls="returnMeters" aria-expanded="false">Readings</button>
     <h2 id="returnTitle" role="status"></h2>
     <dl id="returnMeters"></dl>
     <p id="returnHint"></p>

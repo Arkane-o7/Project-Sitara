@@ -1,11 +1,11 @@
 import * as T from 'three/webgpu'
 import type {Frame} from './coordinates'
 import {cameraPosition,dot,float,max,normalWorld,normalize,positionWorld,pow,reflect,
-  smoothstep,uniform,vec3} from 'three/tsl'
+  smoothstep,texture,uniform,vec2,vec3} from 'three/tsl'
 
 // A single thin shell per suit. Intersect the reflected ray with the lamp
 // plane in well_deck.py. This costs no scene copies or per-seat cube maps.
-export function visor() {
+export function visor(display:T.Texture) {
   const right=uniform(new T.Vector3()),forward=uniform(new T.Vector3()),up=uniform(new T.Vector3())
   const centre=uniform(new T.Vector3()),key=uniform(new T.Vector3()),deck=uniform(0)
   const interior=uniform(0),powered=uniform(0)
@@ -43,11 +43,19 @@ export function visor() {
   const inFront=dot(r,bank)
   const dt=dot(vec3(0,.072,.536).sub(centre),bank).sub(.0258).div(max(.02,inFront))
   const onPanel=centre.add(r.mul(dt)).sub(vec3(0,.072,.536))
-  const height=dot(onPanel,vec3(0,Math.cos(.775),Math.sin(.775))).sub(.014).abs()
+  const vertical=dot(onPanel,vec3(0,Math.cos(.775),Math.sin(.775))).sub(.014)
+  const height=vertical.abs()
   const u=onPanel.x.abs().sub(.68).abs().min(onPanel.x.abs())
   const front=smoothstep(.03,.12,inFront).mul(smoothstep(.01,.06,dt))
   const blocked=smoothstep(.28,.34,u).oneMinus().mul(smoothstep(.21,.25,height).oneMinus()).mul(front)
   const panels=smoothstep(.17,.21,u).oneMinus().mul(smoothstep(.095,.13,height).oneMinus()).mul(front)
+  // Invert the three monitor transforms in cabin.ts at the ray hit.
+  // Local screen right is -X. Keep the lookup inside the chosen panel.
+  const seat=onPanel.x.div(.68).add(.5).floor().clamp(-1,1)
+  const screenX=seat.mul(.68).sub(onPanel.x).div(.3925).add(.5).clamp(.016,.984)
+  const screenY=vertical.div(.2323).add(.5).clamp(.027,.973)
+  const pixels=texture(display,vec2(seat.add(1).add(screenX).div(3),screenY)).rgb
+  const reflected=vec3(.022,.046,.069).add(pixels.mul(.52)).mul(panels)
   const ceilingRay=smoothstep(.1,.25,r.z).mul(smoothstep(.29,.38,ceiling.y.abs()).oneMinus())
     .mul(blocked.oneMinus())
   const tubes=smoothstep(.009,.069,edge).oneMinus().mul(ceilingRay)
@@ -56,13 +64,13 @@ export function visor() {
   // weak return at normal incidence and allow it to rise near the rim.
   const coating=rim.mul(2.3).add(.32).min(1)
   const cabinLight=vec3(.8,.93,1).mul(tubes.mul(.68).mul(coating).add(haze.mul(.041)))
-    .add(vec3(.025,.068,.114).mul(panels)).mul(powered)
+    .add(reflected).add(vec3(.055,.075,.082).mul(ceilingRay).mul(rim)).mul(powered)
   const material=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false})
   material.colorNode=sheen.add(light.mul(deck)).add(cabinLight)
   // A clear pressure shield, with denser reflection towards the rim.
   // Retain the strip highlights while admitting light from the face.
   const radiance=strips.mul(.46).add(halo.mul(.16)).mul(interior.oneMinus())
-    .add(tubes.mul(.3).mul(coating).add(haze.mul(.06)).add(panels.mul(.025)).mul(powered))
+    .add(tubes.mul(.3).mul(coating).add(haze.mul(.06)).add(panels.mul(.065)).mul(powered))
   material.opacityNode=rim.mul(.6).add(.305).sub(interior.mul(.098)).add(radiance).clamp(0,.98)
   const cabin=(suit:T.Object3D,frame:Frame)=>{
     interior.value=1

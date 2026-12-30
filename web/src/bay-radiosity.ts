@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {bayShadows} from './bay-shadows'
 import {abs,dot,exp,materialColor,normalLocal,positionLocal,smoothstep,texture,texture3D,
   uniform,vec2,vec3} from 'three/tsl'
 
@@ -109,9 +110,15 @@ function bake(building:T.Object3D,low:boolean){
 export function bayRadiosity(building:T.Object3D,grain:T.Texture,low:boolean){
   const start=performance.now()
   const {tex,cells,patches,bytes}=bake(building,low)
+  const shadows=bayShadows(building,axis,cross,low)
   const gain=uniform(0)
   const local=vec3(dot(positionLocal,vec3(axis)),dot(positionLocal,vec3(cross)).sub(5.75),positionLocal.y.sub(48))
   const volume=texture3D(tex,local.div(vec3(70,52,96)).add(.5))
+  // Sample a voxel into the hemisphere on the visible side. Otherwise a
+  // thin rail would shadow itself and darken the whole face of the wall.
+  const direction=vec3(dot(normalLocal,vec3(axis)),dot(normalLocal,vec3(cross)),normalLocal.y)
+  const sight=local.add(direction.mul(shadows.offset)).div(vec3(70,52,96)).add(.5)
+  const hidden=texture3D(shadows.texture,sight).r
   const edge=vec3(35,26,48).sub(abs(local))
   const side=dot(normalLocal,vec3(cross)).abs()
   const field=vec2(local.x.mul(side).add(local.y.mul(side.oneMinus())),positionLocal.y)
@@ -133,11 +140,14 @@ export function bayRadiosity(building:T.Object3D,grain:T.Texture,low:boolean){
       const trim=stains.r.sub(.5).mul(.17).sub(stains.b.mul(.053))
       const shade=occlusion.mul(.32).add(.16).sub(trim)
       n.colorNode=(paint??materialColor.rgb).mul(gain.mul(shade).oneMinus())
-      n.lightMapNode=wash.mul(gain).mul(smoothstep(-.5,1.8,edge.z).mul(.24).add(.76))
+      const sheltered=hidden.mul(1.64).clamp(0,.72)
+      n.aoNode=gain.mul(sheltered).oneMinus()
+      n.lightMapNode=wash.mul(gain).mul(sheltered.mul(.56).oneMinus())
+        .mul(smoothstep(-.5,1.8,edge.z).mul(.24).add(.76))
       cache.set(m,n)
     }
     o.material=n
   })
   const ms=performance.now()-start
-  return {apply:(power:number)=>{gain.value=power},report:()=>({cells,patches,bytes,ms,power:gain.value})}
+  return {apply:(power:number)=>{gain.value=power},report:()=>({cells,patches,bytes:bytes+shadows.bytes,occupied:shadows.occupied,ms,power:gain.value})}
 }

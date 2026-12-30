@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · Guided launch meets the hangar
+
+Integrated flight school 2152dc4 with f476dc2. Preserved First flight, Quick launch, Build rocket, career, mission, exploration and Resume. The two-row portrait grid now covers both save states and retains quality flags. TypeScript, title on 320 × 568 and the first steering lesson on WebGL Low and WebGPU High passed in artifacts/verify/yard13-*. Compare yard13-both.jpg. Recheck the guided path to recovery on the combined main tree.
+
 ## 2026-12-30 UTC · M1–M5, M7 · Hangar to orbit and back to a new design
 
 [Build a rocket](http://127.0.0.1:4185/hangar.html) · [Low graphics](http://127.0.0.1:4185/hangar.html?backend=gl&quality=low) · [Hangar guide](documentation/hangar.md). From the project root run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Launch Aaroh 01. Press **W** to nose forward and **G** to hand back to guidance. Use **3** for 20×, **1** for 1×, **4** for the map and **Space** to pause. Press **V** to change views, **F2** to take a photo or **F3** to record. See both boosters leave at T+135.
@@ -11,6 +15,18 @@ The workshop uses pilot commands, the same atmosphere, terrain, vehicles, wake a
 ## 2026-12-30 UTC · M1–M3 · Fly the player's own design
 
 The owner's expanded game brief puts free vehicle construction, mission choice and learning from failed launches ahead of further camera work. Built the [shared flight model](research/workshop.md). The previous pilot failed the new command test. After building both pilot targets, `python3 tests/workshop.py --wasm build/wasm/pilot.mjs` passed 65 native and WASM requests. Scout reached a 190.573 × 240.853 km osculating orbit in the sampled run, while a single stage rose above 100 km and broke up on return. The 5 g limit extended the Scout core beyond T+200, so the test checks actual residual fuel and later separation. The 55-command precursor, build logs, ten native regression cases and 46 prepared inputs are in artifacts/verify/yard03-*. The crew tree has the refreshed pilot. Other worktrees must rebuild their inputs. No custom-stack browser claim yet. Keep using the cockpit link below for the playable rehearsal.
+
+## 2026-12-30 · Integrated entry controls and the new lighting
+
+Joined 1b5e10c to 9946c39. Keep the seat forecast repaint on each estimate, branch, run and pause change, then downsample the same canvas for the three shield reflections. Ran tsc --noEmit, bezel-entry and flight-crew-cuts on 4380. Nine entry sizes passed, including manual control, blackout and splash. Both sets of six crew cuts and instrument return passed. See artifacts/light/merge-*.
+
+Built the native Mac Development package from e52f035 with `python3 tools/package_game.py --output artifacts/package/Sitara-Mac-Daybreak` in the lighting checkout. Moved the verified folder to main's artifacts/package and repeated --verify-only there. Use the generated Launch SITARA.command to keep UE 5.9 memory tracking active. Count after packaging 107.076 GB including Unreal and movies. Offscreen packaged checks in progress. Next compare orbital sunset framing, then capture full matched motion.
+
+## 2026-12-30 · Mission lighting, sealed displays and structural shade
+
+- A first live visor reflection at 96 × 19 was too strong at close range. Filtered to 60 × 12 and lowered the radiance. Compare artifacts/light/facecheck{,2}.jpg. The installed web game client adapted for the local X key passed the shift from Fly to instruments at tick 1102 (artifacts/light/skillGlass). Glass runs passed flight-crew-cuts, crew-finish and launch-instruments. The shade rerun passed flight-crew-cuts, including all six lenses and the phone cuts. The coast in optical.mjs formerly failed at 1.568896 against a stale constant of 1. The exact earthshine exposure, all other manual lens exposures, replayed cuts and Continuous now pass. Warm coast median 16.7 ms on both.
+- Ran tsc --noEmit and node --experimental-strip-types test/{launch-look,mission-shots,site-light}.mjs separately on 4380. Both tiers passed after the steam, cloud shading and reflected sea changes. PACE=1 sampled 100 held-state intervals at each of four bookmarks per tier. Median 16.7 ms, p95 16.7–16.8 ms. These are headless browser intervals, not GPU timings. See .local/mission-light/artifacts/light/shine-* and steam1.jpg.
+- Added the bay-shadows.mjs fixture before implementing the six directional visibility sweeps. The moving test deck leaves the bake unchanged. Shadow assembly-light passed all 18 matched views. First High sample 139,737 occupied cells, 1,031,328 persistent bytes, 79.3 ms for both light volumes. Low 38,315 cells, 187,392 bytes, 27 ms. See shadow-assembly-light and bayscan.jpg. Native packaging started separately at e52f035 with 15.5 GB projected allowance. Next merge the seat entry controls and check orbital framing.
 
 ## 2026-12-30 UTC · Flight and lighting integration
 
@@ -38,6 +54,22 @@ The owner added 50 GB. The total is 150 GB including Unreal, with the same drive
 - Built pilot, orbit, clouds, mist and ripples in build/mission-native. The first web data run lacked build/native/mist. Building both missing effects targets restored generation. Rebuilt pilot, effects, mixer and section with Emscripten. Ran web_data.py, web_inputs.py (46 inputs), desktop_data.py and `python3 tools/desktop.py --build` for UE 5.9.
 - Ran `python3 tools/desktop.py --offscreen --mute --cabin --size 1280x720` and repeated with `--low`. All 25 views per tier passed the controller and state checks. Reviewed artifacts/ue/offscreen/cabin{,-low} and artifacts/light/ue{base,low}.jpg. Covered port 10 is much brighter on Low. No packaged Unreal, speaker or physical controller test.
 - On port 4380, ran web/test/site-light.mjs, assembly-light.mjs and flight-motion.mjs --full --movie under node --experimental-strip-types. Both tiers passed. Baseline frames, logs and movie in artifacts/light/base-* show crushed distant trees, a hard horizon in climb and little shape in the recovery fabric. Next compare lighting at identical ticks.
+
+## 2026-12-30 · Guided flight to recovery
+
+The [first flight](documentation/first-flight.md) continues through upper cutoff, transfer, an orbit check and recovery prompts. Help can open orbit readings. Fast forward requests the existing simulation rate. After an ocean landing, the return console identifies enabled actions without issuing orders or approving the landing. The compact layout keeps the recovery choice visible and measurements available through Readings.
+
+Verified on the isolated port 4491 checkout after merging d600593. The first source checkpoint 1ae1580 was confirmed on origin/feature/flight-school. From web, with BASE set to http://127.0.0.1:4491, run `RECOVERY=1 node --experimental-strip-types test/flight-school-orbit.mjs`. The four reports in `artifacts/learn/orbit2/gl.json` and `artifacts/learn/dock2/{gpu,small,side}.json` have the same SHA-256 aeafb8428a64695a31ce3fe8d56164805c2c5b3272e15a3f92cbf80e8ff75d3b. They record selected readings and order ticks, not every flight frame. The half-second pitch input yielded a verified lap between 389.4 and 411.0 km. After a confirmed early return and individual crew transfers, all reported recovered at tick 3021775 and a received mask of 7. Manual stepping used the ordinary simulation with no inserted states. The WebGPU test initially tried to select Begin tow before the new scene had been presented. Waiting for frame submission after offline jumps passed with unchanged click deadlines. Compact runs also verify Recovery team without a scroll and expanded readings. See the screenshots beside the reports. The earlier four lesson cases passed again under `artifacts/learn/regression`.
+
+An older return fixture disagreed about access geometry. Regenerated locally with `python3 tests/mission.py --native build/native/pilot --wasm build/wasm/pilot.mjs --output artifacts/learn/mission`. The independent day-three run completed at tick 5146158 with exact native and WASM agreement on frames, commands, checkpoints, stops and events. Set FLIGHT to ../artifacts/learn/mission/native in web, then run `node --experimental-strip-types test/return-controls.mjs "$FLIGHT/flight.json"` and `ONLY=tiny,wide,gl node --experimental-strip-types test/return.mjs`. Restores from entry through recovery and compact report loads passed. Evidence in `artifacts/learn/mission.log`, `recheck.log` and `recheck/`. No low-end hardware or live controller certification.
+
+## 2026-12-30 · First flight and controls
+
+In feature/flight-school, [First flight](documentation/first-flight.md) starts paused at tick 1100, uses real assisted steering and shows contextual instructions. The ordinary quick flight still runs immediately. The HUD keeps simplified climb and thrust readings during the lesson. Full panel and Help restore advanced access. Keyboard settings keep all 26 letter swaps and group their secondary uses. A click on pause used to catch the next Enter instead of staging. Fixed that while retaining Tab focus.
+
+From the isolated checkout run the [documented commands](documentation/first-flight.md) on port 4491. Prepared files passed 46 checks, TypeScript and the brief passed. Headless muted Chrome passed the new lesson in WebGL 2 desktop, 320×568 and 667×375 plus WebGPU desktop, with steering remapped to I and letter keys disabled in separate cases. Verified steering, neutral, map return, time rate, Help, photo return on WebGL and booster release after a pointer interaction. The five existing flight cases passed, as did the seven title, motion and resume cases. The 320 px title initially crossed the Earth margin and now passes. Keyboard route passed touch and high, with the high run repeated after a final screenshot timeout. Seat and bank remapping passed. The live comparison on this Mac recorded 239 callback intervals between T+1 and T+5 in each of four runs. Median 16.7 ms, p95 16.7–16.8 ms. Both launches reported 9,586,101.99 N at T+5. This is a short local sample.
+
+Local evidence is under `artifacts/learn/` in `school`, `fly`, `title-all`, `keyboard`, `keys-high` and `live`. Read [known limits](KNOWN_ISSUES.md) for hardware and coaching coverage. The separate hangar and broader sandbox remain in progress.
 
 ## 2026-12-30 · M4 · Native occupied cabin source
 

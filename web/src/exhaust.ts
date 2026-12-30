@@ -94,17 +94,28 @@ export async function exhaust(model:Assembly,low:boolean,air:T.Texture) {
 
   // Steam rolls out of the ducts in shadow, catching the flash on the
   // inward faces. Fade locally to avoid colouring the vents or the wake.
+  const drift=uniform(new T.Vector2()),spillLight=uniform(0)
   const offset=positionLocal.sub(base)
   const range=length(offset)
   const steam=smoothstep(.749,.751,uv().y).oneMinus().mul(release)
     .mul(smoothstep(45,90,range).oneMinus())
-  const thickness=mask.r.mul(mask.g.oneMinus())
+  // Roll dense material away from the hot duct walls. The coordinates
+  // move with the pad wind, independently of the camera-relative cards.
+  const field=offset.xz.add(offset.y.mul(vec2(.47,-.63))).sub(drift)
+  const fold=texture(air,field.mul(.00145)).b
+  const curls=low?fold:fold.mul(.68).add(texture(air,field.mul(.0058).add(fold.mul(.036))).b.mul(.32))
+  const density=curls.sub(.36).mul(.76).add(1).clamp(.63,1.34)
+  const thickness=mask.r.mul(mask.g.oneMinus()).mul(density)
   const skylight=smoothstep(.19,.91,mask.g).mul(.47).add(.067)
     .mul(smoothstep(-4,18,offset.y).mul(.78).add(.48))
     .mul(thickness.mul(-1.24).exp())
   const hotSide=smoothstep(4,27,range).oneMinus()
-  const reflected=vec3(1,.36,.092).mul(hotSide.mul(hotSide))
-    .mul(smoothstep(.28,.85,mask.g).mul(1.64).add(.14))
+  // The source leaves the trench on clearance. Do not keep the duct
+  // cloud incandescent once the shared lamp has moved up with the stack.
+  const penetration=thickness.mul(-1.8).exp()
+  const fringe=smoothstep(3,39,range).oneMinus().mul(penetration).mul(spillLight)
+  const reflected=vec3(1,.39,.108).mul(hotSide.mul(hotSide).mul(spillLight).add(fringe.mul(.67)))
+    .mul(smoothstep(.24,.83,mask.g).mul(1.78).add(.16))
   // Bring the hot exhaust down to the cooler trail's density and light.
   // Exclude live jets and the water cloud at the mouth of the ducts.
   const cooling=smoothstep(.749,.751,uv().y).oneMinus().mul(release)
@@ -114,7 +125,11 @@ export async function exhaust(model:Assembly,low:boolean,air:T.Texture) {
   const cooled=mix(colour,haze,cooling)
   const blend=cooling.mul(smoothstep(86,214,along)).mul(.9).oneMinus()
   material.colorNode=mix(cooled,source.mul(vec3(.76,.88,1)).mul(skylight).add(reflected),steam)
-  material.opacityNode=weight.a.mul(mask.r).mul(feather).mul(blend).clamp(0,1)
+  const alpha=weight.a.mul(mask.r).mul(feather).mul(blend).clamp(0,1)
+  // Thicken overlapping steam, retaining the soft edge and exclusions for
+  // the solid core, thin tail, upper-stage plume and preflight vents.
+  const plumeAlpha=alpha.mul(density).clamp(0,1)
+  material.opacityNode=mix(alpha,plumeAlpha.mul(plumeAlpha.mul(.55).oneMinus().add(.55)),steam)
   // The CE20's high-altitude gas adds a faint radiance along the view.
   // Keep cloud and solid-particle alpha out of this path. Use the same
   // centres, widths and weights as the shared C++ renderer.
@@ -300,6 +315,9 @@ export async function exhaust(model:Assembly,low:boolean,air:T.Texture) {
       lit++
     }
     total=lib._si_plume_lamp(handle)
+    const travel=Math.max(0,Math.min(40,f.met))
+    drift.value.set(f.padWind[0]*travel,-f.padWind[1]*travel)
+    spillLight.value=total>0?(1-T.MathUtils.smoothstep(clearance,5,42))*Math.min(1,left+right):0
     const turn=T.MathUtils.smoothstep(f.met,.015,.36)
     const share=.245*turn*(1-T.MathUtils.smoothstep(clearance,2,22))
     light.intensity=total*(1-share)
@@ -353,5 +371,5 @@ export async function exhaust(model:Assembly,low:boolean,air:T.Texture) {
     const at=lib._si_plume_sun(handle,radius,altitude,sine,distanceAU)>>3
     return beam.fromArray(lib.HEAPF64,at)
   }
-  return {sunBeam,plume,wake:wake.mesh,bank,ducts,entry:entryLight(lib,model.objects.get('CM')!,low,ripples),bay:buildBay(lib,low),update,report,twilight:lib._si_twilight,listen:listener(lib),fabric:suspension(lib,low),water:ocean(lib,ripples,low)}
+  return {sunBeam,plume,wake:wake.mesh,bank,ducts,entry:entryLight(lib,model.objects.get('CM')!,low,ripples),bay:buildBay(lib,low),update,report,twilight:lib._si_twilight,listen:listener(lib),fabric:suspension(lib,low),water:ocean(lib,ripples,low,air)}
 }

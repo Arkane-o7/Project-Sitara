@@ -43,7 +43,7 @@ try {
     if(h>=568)execFileSync('python3',['../tests/dawn.py',frame],{stdio:'inherit'})
     const layout=async()=>{
       const items=await page.evaluate(()=>{
-        const list=['.stamp','#home section','#home footer','#fly','#careerOpen','#begin','#directFilm','#checkpoints','#explore','#resume','#about','#motion','#chooseStart','#prepareLaunch']
+        const list=['.stamp','#home section','#home footer','#firstFlight','#fly','#hangarOpen','#careerOpen','#begin','#directFilm','#checkpoints','#explore','#resume','#about','#motion','#chooseStart','#prepareLaunch']
         return Object.fromEntries(list.map(q=>[q,document.querySelector(q).getBoundingClientRect().toJSON()]))
       })
       for(const [key,r] of Object.entries(items)){
@@ -55,7 +55,7 @@ try {
       assert.ok(top.right<=library.left+.1&&library.bottom<=items['#home section'].top+.1,tag+' recordings overlap')
       assert.ok(items['.stamp'].right<=top.left+.1||items['.stamp'].bottom<=top.top+.1||
         await page.locator('.stamp span').evaluate(el=>el.getBoundingClientRect().right)<=top.left+.1,tag+' stamp overlap')
-      const actions=['#careerOpen','#resume','#begin','#fly','#explore'].map(q=>items[q]).filter(r=>r.width)
+      const actions=['#firstFlight','#hangarOpen','#careerOpen','#resume','#begin','#fly','#explore'].map(q=>items[q]).filter(r=>r.width)
       for(const [i,r] of actions.entries())for(const s of actions.slice(i+1))
         assert.ok(r.left>=s.right-.1||r.right<=s.left+.1||r.top>=s.bottom-.1||r.bottom<=s.top+.1,tag+' launch choices overlap')
       if(w<h)assert.ok(items['#home section'].y>=h*.48+16,tag+' title too close to limb '+items['#home section'].y)
@@ -75,6 +75,9 @@ try {
     assert.equal(await page.locator('#headline').innerText(),'About this flight')
     if(compact)await click('#close')
     else {await page.keyboard.press('Escape');await page.locator('#close').waitFor({state:'hidden'})}
+    const hangar=new URL(await page.locator('#hangarOpen').getAttribute('href'),base)
+    assert.equal(hangar.pathname,'/hangar.html')
+    if(quality.includes('backend=gl'))assert.equal(hangar.searchParams.get('backend'),'gl')
     assert.equal(new URL(await page.locator('#explore').getAttribute('href'),base).pathname,'/')
     assert.equal((await drive()).state.sequence,0)
     if(compact)await click('#begin')
