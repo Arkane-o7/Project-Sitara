@@ -167,7 +167,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
   let bay:ReturnType<typeof bayRadiosity>|undefined
   const enter=async()=>{model=await ready}
   function set(mode:CameraName){cameras.mode=mode;cameras.reset()}
-  function draw(f:Snapshot,home:boolean,elapsed:number,inspect=false,directed=false) {
+  function draw(f:Snapshot,home:boolean,elapsed:number,inspect=false,directed=false,compile?:'launch') {
     const frame=new Frame(f)
     reflected=null
     const global=home || cameras.mode==='map'
@@ -177,7 +177,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     const circumference=2*Math.PI*(f.radius+layer)
     const cosLat=Math.hypot(f.origin[0],f.origin[1])/Math.hypot(...f.origin)
     earth.drift.value.set(-east/(circumference*cosLat),-2*north/circumference)
-    renderer.clear()
+    if(!compile)renderer.clear()
     if(model&&!home&&!inspect&&f.role===1&&f.prep&&!f.prep.trip){
       const space=model.fitting.draw(f,cameras,frame)
       const render=()=>renderer.render(space,camera)
@@ -468,6 +468,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     effects.water.update(frame,camera,shotAt?.subject==='boat',model.rescue.search.beam,moon)
     earth.sun.value.copy(localSun)
     sky.move(map,height,frame,moon)
+    if(compile==='launch')return renderer.compileAsync(filmLights?.select()??near,camera)
     const drawScene=()=>{
       renderer.render(far,map)
       renderer.clear(false,true,false)
@@ -516,13 +517,23 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
   }
   // Use the real launch snapshot, after boarding and before the first
   // countdown presentation. The cockpit and the reverse angle see different
-  // geometry. Draw both in this task, then let the normal chase draw replace
-  // them before yielding. No audio, game clock or capture runs in this pass.
-  function prepareCabin(f:Snapshot){
+  // geometry. Warm their pipelines before the two final synchronous draws.
+  // Neither the clock nor the sound and capture systems run in this pass.
+  async function prepareCabin(f:Snapshot,progress?:(view:'seat'|'cabin'|'chase')=>void){
     if(seatsReady||!model||!f.boarded||!f.access.sealed||cameras.composition||cameras.review)return
     if(options.get('lightsets')!=='0')filmLights??=stageLighting(near)
     const previous=cameras.mode
     try{
+      // Resolve the real visible geometry, light set and camera for each
+      // launch view. Let Three yield between pipeline batches while the
+      // mission clock is stopped. No preparatory view reaches the canvas.
+      if(progress){
+        for(const mode of ['seat','cabin','chase'] as const){
+          progress(mode)
+          set(mode)
+          await draw(f,false,0,false,false,'launch')
+        }
+      }
       for(const mode of ['seat','cabin'] as const){
         set(mode)
         draw(f,false,0)

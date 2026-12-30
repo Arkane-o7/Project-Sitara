@@ -9,7 +9,19 @@
 </head>
 <body>
  <canvas tabindex="0" aria-label="Flight view. Drag or use arrows to look around, plus or minus to zoom, Home to reset."></canvas>
- <div id="loading" role="status"><img src="/src/mark.svg" alt=""> Preparing the Earth…</div>
+ <div id="loading" role="status" aria-atomic="false">
+  <div id="launchGuide" hidden>
+   <div class="launchLine"><img src="/src/mark.svg" alt="">HLVM3 <span>Gaganyaan rehearsal</span></div>
+   <h2>Assisted launch</h2>
+   <p>Steer after liftoff. Release the controls to follow guidance.</p>
+   <dl>
+    <div><dt>Pitch</dt><dd><kbd>W</kbd><kbd>S</kbd></dd></div>
+    <div><dt>Yaw</dt><dd><kbd>A</kbd><kbd>D</kbd></dd></div>
+    <div><dt>Roll</dt><dd><kbd>Q</kbd><kbd>E</kbd></dd></div>
+   </dl>
+  </div>
+  <div id="loadingMessage"><img src="/src/mark.svg" alt=""> Preparing the Earth…</div>
+ </div>
  <main id="home" hidden>
   <div class="stamp"><img src="/src/mark.svg" alt=""><span>INDIA &nbsp;/&nbsp; HUMAN SPACEFLIGHT</span></div>
   <nav id="flightLibrary" aria-label="Flight recordings">

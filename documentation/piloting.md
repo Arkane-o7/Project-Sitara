@@ -1,6 +1,6 @@
 # Fly HLVM3 · 30 December 2026
 
-[Play the offline test build](http://127.0.0.1:4364/flight.html) · [Web-28 launch guide](web-28-tilt.md)
+[Play the offline test build](http://127.0.0.1:4365/flight.html) · [Web-29 launch guide](web-29-career.md) · [Development launch changes](#before-liftoff)
 
 The first action in [SITARA](http://127.0.0.1:4185/flight.html) is **Fly HLVM3**. From the main checkout on the development Mac use `npm --prefix .local/crew-loop/web run dev -- --port 4185`. **F** starts with five seconds left. **Begin mission** and Enter on the opening canvas keep the longer mission available. Choose **Take control** in the countdown or during the climb to join in from there.
 
@@ -233,3 +233,46 @@ Outside quiet hours, run the development server on 4185. From web, set BASE to t
 - arc12 passed TypeScript. arc13 exposed lost Enter after a pointer selection and insufficient padding. Compare arc13-manoeuvre/gl-preview.png and arc14-wide.jpg. arc14 also caught 1 px of radio overlap on portrait. arc15 passed the High exterior cutoff, 320×568 and 568×320 checks. Compare arc15-pair.jpg and arc15-manoeuvre/short-preview.png. arc16 caught the coast panel crossing the timeline at 820×580. arc17 passed there and at 393×852 and 667×375. arc18 exercised the live clock and a saved 119 s order with manual cutoff.
 - arc19 compared 141 time samples on each plotted curve with heights derived from the two forecasts. A later touch check revealed hidden controls on returning from photo mode. arc21 passed all seven steering layouts with the flight still frozen. arc23 found the camera selector unavailable on the map. After retaining the tracked subject, layers, previous flight camera and selected proposal, arc25 and arc26 passed all seven orbit layouts including a switch to Chase, return to the identical proposal, engine ignition, cutoff and a second proposal. See arc25-manoeuvre/gpu-restored.png.
 - arc25 checked seven capture headers, video unavailable, resize, replay and map zoom. arc26 repeated live ignition on both renderers with slider key input, mid-burn photo, save, load, pause, manual cutoff and review. Two corrected ascent runs reached orbit. WebGL 2 and WebGPU exercised photo and video. The existing globe comparison passed on three layouts against native pilot. Unreal rendering, real phones, physical controllers, assistive technology and low-spec PC performance remain separate gates.
+
+## Before liftoff
+
+[Fly HLVM3](http://127.0.0.1:4185/flight.html) · [Low graphics](http://127.0.0.1:4185/flight.html?backend=gl&quality=low). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **F**. The launch guide shows the current controls. After liftoff tap **W** to pitch forward and release to follow guidance. Use **V** to stage by hand, **Enter** to release the boosters once spent and **X** for your seat. **F2** opens photo mode. **F3** records during flight.
+
+In the development version the guide appears as soon as you choose **Fly HLVM3**. Pitch changes how steeply the rocket climbs. Yaw turns it off the current track. Roll rotates the vehicle around its long axis. On a touch screen use the corresponding arrows. Remapped letters follow your keyboard preferences. The guide closes when the first flight view is ready. Return to [Web-29](web-29-career.md) to play the previous local package.
+
+### How the game starts the clock
+
+The shortcut runs the ordinary board, poll, countdown and authority commands. A hold can still prevent launch. It advances the simulation to T−5 s, then loads the actual cockpit, cabin and chase views before presenting the flight. The current label describes work in progress. It does not predict a finish time.
+
+The first-tick [clock test](m1-ingress.md#opening-the-live-view) caught a stale animation callback moving the time origin backwards. The high-detail launcher also spent much of a long browser task waiting in buffer writes while pipelines were being created. The development client uses Three's asynchronous compilation against the actual scene, geometry, active lights and cameras. During setup the flight clock stays still. The two real cabin draws still prime the cockpit and crew cut behind the guide.
+
+### Timing comparisons
+
+In the crew verification directory, rise02 alternated the earlier and asynchronous paths on WebGPU. Each started a new headless, muted Chrome 159 process, using a 1440×900 window on an M4 Max. All six submitted 126 pipelines. In three runs 117 were created asynchronously. The earlier path produced 1.03–1.10 s gaps between animation callbacks during opening. The asynchronous path brought this to 214–227 ms. Median wait to play increased from 1.65 to 1.96 s on these warm runs.
+
+In rise03, disabling Chrome's GPU shader disk cache for another six isolated runs did not recreate the longest cold start. Gaps measured 1.04–1.10 s before and 222–225 ms after. Neither experiment establishes uncached driver performance. The changed order and incidental caches make a single 18.54 s before and 3.40 s after pair unsuitable for predicting a speedup.
+
+### Repeat on a fresh profile
+
+Check quiet hours and forecast in the main checkout first. In the web directory use unique names under the crew checkout's `artifacts/verify`. Keep the browser muted. The tests start fresh profiles. The first holds one model request so that the launch guide stays visible long enough to inspect. The held interval is excluded from the timing study.
+
+```sh
+export BASE=http://127.0.0.1:4185
+ART=../artifacts/verify/open-guide node --experimental-strip-types test/launch-load.mjs
+ART=../artifacts/verify/open-cadence RUNS=3 node test/launch-cadence.mjs
+ART=../artifacts/verify/open-crew node test/flight-crew-cuts.mjs
+node test/flight-start.mjs
+node test/arm-start.mjs
+```
+
+| Local check | Window | Time until play | Longest opening callback interval | Longest interval during play |
+| --- | --- | --- | --- | --- |
+| rise08-launch WebGL 2 before asynchronous preparation | 1280×720 | 1.53–1.83 s | 1.523 s | 20.9 ms |
+| rise09-launch WebGL 2 after | 1280×720 | 1.17–1.52 s | 216 ms | 21.9 ms |
+| rise08-launch WebGPU after | 1920×1080 | 1.76–1.88 s | 136 ms | 22.9 ms |
+
+Each line covers three 12.5 s launches using normal flight time. The observed interval starts at **F** and includes the first animation callback. All reached ascent, advanced 12.45 s of simulated time, and averaged 60 Hz over the measured play interval. Browser callbacks do not measure scanout. Cold starts, weaker computers and low-end driver support need independent measurements.
+
+Inspected rise06-guides.jpg and the rise07 portrait and short displays after redistributing the key groups. Compared 32 images in rise07-flight-crew-cuts against the Web-29 extraction at the same ticks. All 16 WebGL 2 images and 15 WebGPU images matched byte for byte. The centre portrait JPEG had a maximum decoded channel difference of one in 30 of 921,600 pixels. See rise07-compare.jpg. After enabling asynchronous WebGL 2 preparation, rise09-crew again matched all 16 WebGL 2 images.
+
+Rise10 repeated the guide on five combinations including a 393×852 WebGPU Low viewport, a custom W/A swap, touch and disabled letter shortcuts. All began at tick 1100. WebGPU Low queued 100 pipelines asynchronously. `fly-live.mjs` tested launch and orbit with touch, a simulated gamepad, disconnect, neutral resume and replay. `flight-capture.mjs` and `python3 tests/flight_capture.py` with the matching capture directory decoded 234 WebGL 2 and 231 WebGPU frames. The longest WebGPU recording interval was 150 ms. Use the local rise10-flight-capture, rise10-fly-live, rise10-launch-load and rise10-av logs and outputs. Timing consistency in recorded video is still open.

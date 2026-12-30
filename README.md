@@ -5,6 +5,8 @@ Pilot a fictional Gaganyaan rehearsal from Sriharikota. Choose assistance, steer
 
 ## Try the development build
 
+[Fly HLVM3](http://127.0.0.1:4185/flight.html) · [Low graphics](http://127.0.0.1:4185/flight.html?backend=gl&quality=low) · [Flight controls](documentation/piloting.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **F**. The launch guide shows the current controls. After liftoff tap **W** to pitch forward and release to follow guidance. Use **V** to stage by hand, **Enter** to release the boosters once spent and **X** for your seat. **F2** opens photo mode. **F3** records during flight.
+
 [Play Web-29 Career](http://127.0.0.1:4365/flight.html) · [Low graphics](http://127.0.0.1:4365/flight.html?backend=gl&quality=low) · [Checks](documentation/web-29-career.md). From main run `python3 .local/crew-loop/artifacts/verify/launch29-01/Sitara-Web-29-Career/serve_web.py --no-open --port 4365`. Use **F** to fly HLVM3 at dawn, **C** at the title for five exercises or **P** to practise a phase. Try **P → 2 → Enter**. Tap **Q** three times and use **R** at blackout. After landing press **F6** to compare your flight with the forecast. Use **F2** for photo mode or **F3** to record while flying.
 
 [Manual boarding](http://127.0.0.1:4185/flight.html?arm=1) · [Checks](documentation/m1-ingress.md#the-turn-into-the-seat). Start the development server with `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force` from main. Choose **Begin mission**, hold **W** to the hatch, then press **O**. Once the inner cover is clear press **F**. Turn back with **T**, change seats with **Q** and compare the views. Use **B** to buckle and **O** to close the hatch. The offline Web-29 ZIP retains its earlier cameras.

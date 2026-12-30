@@ -25,6 +25,35 @@ button,select,a,dialog{pointer-events:auto;touch-action:manipulation}
 #loading{display:flex;align-items:center;justify-content:center;gap:20px;background:var(--night);
  color:var(--ice);font:14px/1.8 var(--mono);padding:8vw;z-index:5}
 #loading img{height:44px}
+#loadingMessage{display:flex;align-items:center;gap:16px}
+#loading:has(#launchGuide:not([hidden])){
+ flex-direction:column;justify-content:safe center;background:radial-gradient(ellipse at 50% 115%,#153857,transparent 64%),var(--night);
+ padding:clamp(12px,5vw,64px);overflow:auto;gap:clamp(10px,4vh,36px)
+}
+#launchGuide,#launchGuide:not([hidden])+#loadingMessage{width:min(100%,490px)}
+#launchGuide{font:16px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif}
+#launchGuide .launchLine{display:flex;align-items:center;gap:11px;color:var(--amber);
+ font:600 12px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+#launchGuide .launchLine span{color:var(--ice);border-left:1px solid var(--rule);padding-left:12px}
+#launchGuide .launchLine img{height:32px}
+#launchGuide h2{color:var(--text);font-size:clamp(28px,5vw,42px);line-height:1.1;font-weight:560;margin:clamp(12px,3vh,28px) 0 8px}
+#launchGuide p{margin:0;font-size:clamp(15px,2vw,17px)}
+#launchGuide dl{display:grid;grid-template-columns:repeat(3,max-content);justify-content:space-between;gap:4px;border-block:1px solid var(--rule);
+ padding:clamp(10px,3vh,23px) 0;margin-top:clamp(14px,4vh,35px)}
+#launchGuide dt{font-size:12px}
+#launchGuide dd{display:flex;gap:5px;margin-top:7px}
+#launchGuide kbd{display:grid;place-items:center;font:600 17px/1 var(--mono);color:var(--text);
+ border:1px solid #94b5d071;box-shadow:0 2px #94b5d03d;border-radius:5px;background:#162739;
+ width:clamp(31px,8vw,42px);height:clamp(30px,4.5vh,38px)}
+#launchGuide:not([hidden])+#loadingMessage{font-size:13px;line-height:1.4;gap:10px}
+#launchGuide:not([hidden])+#loadingMessage::before{content:"";width:7px;height:7px;background:var(--amber);border-radius:50%}
+@media(max-height:390px){
+ #launchGuide .launchLine img{height:24px}
+ #launchGuide h2{font-size:26px;margin:8px 0 4px}
+ #launchGuide p{font-size:14px}
+ #launchGuide dl{margin-top:10px;padding:8px 0}
+ #launchGuide dd{margin-top:4px}
+}
 /* Keep the control layout measurable for framing during the first draw.
    Expose it to keyboard and accessibility tools when input is ready. */
 #loading:not([hidden])~#hud{visibility:hidden}

@@ -2,6 +2,14 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M1 and M7 · Flight controls during launch preparation
+
+[Fly HLVM3](http://127.0.0.1:4185/flight.html) · [Low graphics](http://127.0.0.1:4185/flight.html?backend=gl&quality=low) · [Flight controls](documentation/piloting.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **F**. The launch guide shows the current controls. After liftoff tap **W** to pitch forward and release to follow guidance. Use **V** to stage by hand, **Enter** to release the boosters once spent and **X** for your seat. **F2** opens photo mode. **F3** records during flight.
+
+- [Timing, reproduction and comparisons](documentation/piloting.md#before-liftoff). Rise01–03 compared normal and asynchronous WebGPU preparation. Longest opening callback gaps dropped from over one second to 227 ms or less in the repeated measurements, with some additional overall wait on a warm cache. Rise04 restored and checked 1,260 earlier test snapshots before replacing 28 superseded logs with [lossless copies](STORAGE.md#older-automated-rescue-logs--30-december-utc). Freed 38,552,070 bytes before metadata. Measured 99.858 GB after rise10.
+- Rise05 caught the missing guide. Rise06 showed narrow control groups too close together. Rise07 and rise10 checked default and swapped keys, touch, WebGL 2 Low, WebGPU Low and WebGPU High. Compared 32 images, including rise07-compare.jpg. Rise08–09 timed three launches per configuration. All reached ascent at 1×, with 60 Hz mean browser callbacks in play here. No low-end hardware claim.
+- Rise10 passed live flight and orbit controls, save, disconnect, pause, replay, stereo decode, 26 shortcuts and tsc. The longest recorded WebGPU picture interval was 150 ms. Revisit that and first lift use. Next continue controlled movement in microgravity. The local drift01–03 pose scans are exploratory only.
+
 ## 2026-12-30 UTC · M1 and M3 · Take your seat
 
 [Manual boarding](http://127.0.0.1:4185/flight.html?arm=1) · [Checks](documentation/m1-ingress.md#the-turn-into-the-seat). Start the development server with `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force` from main. Choose **Begin mission**, hold **W** to the hatch, then press **O**. Once the inner cover is clear press **F**. Turn back with **T**, change seats with **Q** and compare the views. Use **B** to buckle and **O** to close the hatch. The offline Web-29 ZIP retains its earlier cameras.

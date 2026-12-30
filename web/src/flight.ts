@@ -56,6 +56,17 @@ function text(css:string,s:string) {
   const node=$(css)
   if(node.textContent!==s)node.textContent=s
 }
+function launchGuide(show:boolean){
+  const guide=$('#launchGuide')
+  guide.hidden=!show
+  if(!show)return
+  const touch=matchMedia('(pointer:coarse)').matches||!keyProfile().letters
+  const labels=touch?['↑','↓','←','→','↶','↷']:['W','S','A','D','Q','E'].map(key=>keyHint(key))
+  guide.querySelectorAll('kbd').forEach((node,i)=>{node.textContent=labels[i]})
+}
+const launchLights=(view:'seat'|'cabin'|'chase')=>text('#loadingMessage',{
+  seat:'Preparing the cockpit…',cabin:'Preparing the crew view…',chase:'Preparing the launch pad…'
+}[view])
 let noticeTimer=0, noticeTick:number|undefined
 const hideConfirmation=()=>{
   const toast=$('#notice')
@@ -615,7 +626,7 @@ async function start(){
     // after the pilot has boarded, at the accepted ingress tick.
     beginning=true
     try{
-      text('#loading','Preparing the cockpit…')
+      text('#loadingMessage','Preparing the cockpit…')
       $('#loading').hidden=false
       const prior=world.cameras.mode
       try{
@@ -638,7 +649,8 @@ async function start(){
     beginning=true
     void audio.enable()
     try{
-      text('#loading','Preparing Sriharikota…')
+      launchGuide(fly)
+      text('#loadingMessage','Preparing Sriharikota…')
       $('#loading').hidden=false
       await world.enter()
       if(record){
@@ -671,10 +683,10 @@ async function start(){
       // exterior frame has actually had a chance to reach the screen.
       // The clock must not repay shader compilation as missed flight ticks.
       if(fly&&!manual){
-        text('#loading','Preparing launch lights…')
+        text('#loadingMessage','Preparing launch lights…')
         await new Promise(requestAnimationFrame)
       }
-      if(fly||card||record)world.prepareCabin(pilot.state)
+      if(fly||card||record)await world.prepareCabin(pilot.state,fly?launchLights:undefined)
       // Initialise the first command before the controls become visible.
       beginning=false
       setCamera(fly||record&&(pilot.state.authority||pilot.state.upper?.manual||pilot.state.insertion?.manual||pilot.state.role===1&&pilot.state.home.entry!==null||pilot.state.steering.active&&pilot.state.steering.mode==='hold')?'chase':cinema?'cinematic':pilot.state.field?'walk':card||pilot.state.yard?.live?'chase':pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && pilot.state.phase==='pad' && (arm||options.has('walk')||!!record&&pilot.state.role===1&&foot.away())?'walk':'director')
@@ -695,6 +707,7 @@ async function start(){
       return true
     } finally {
       beginning=false;$('#loading').hidden=true
+      launchGuide(false)
     }
   }
   function open(title:string){

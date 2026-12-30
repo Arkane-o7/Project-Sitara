@@ -52,11 +52,12 @@ try{
           addEventListener('keydown',e=>{
             if(e.key!=='f'){reject(Error('unexpected start key'));return}
             const pressed=performance.now()
-            const stamps=[],wall=[],phases=[]
+            const stamps=[],wall=[],phases=[],loadingTimes=[pressed]
             let first,prior
             const observe=t=>{
               const now=performance.now()
               if(now-pressed>60000){reject(Error('launch did not open in one minute'));return}
+              if(!first)loadingTimes.push(now)
               if(home.hidden&&loading.hidden){
                 if(!first)first=sample()
                 if(phase.textContent!==prior){
@@ -66,7 +67,7 @@ try{
                 stamps.push(t)
                 wall.push(now)
                 if(now-wall[0]>=12500){
-                  resolve({pressed,stamps,wall,phases,tasks,first,last:sample()})
+                  resolve({pressed,loadingTimes,stamps,wall,phases,tasks,first,last:sample()})
                   return
                 }
               }
@@ -82,7 +83,7 @@ try{
       const file=out+'/'+tag+'-'+i
       const ignition=phases.find(p=>/ascent/i.test(p.name))
       const result={tag,run:i,browser:browser.version(),width,height,internal:first.buffer,
-        opening:wall[0]-data.pressed,all:stats(stamps),callbacks:stats(wall),
+        opening:wall[0]-data.pressed,openingFrames:stats(data.loadingTimes),all:stats(stamps),callbacks:stats(wall),
         countdown:ignition&&stats(stamps.slice(0,ignition.frame)),
         ascent:ignition&&stats(stamps.slice(ignition.frame)),
         advanced:(Number(last.tick)-Number(first.tick))*.05,elapsed:(wall.at(-1)-wall[0])*.001}
