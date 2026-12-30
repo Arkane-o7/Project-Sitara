@@ -1,6 +1,8 @@
 # Sitara changelog
 
 ## Unreleased
+- [Web 41 Sagar](documentation/sagar.md#web-41) passed local extraction, offline launch, manual and assisted return, save, retry, video and adjacent flight checks. The annotated source tag is verified on GitHub.
+
 - [Sagar 01](documentation/sagar.md) lets you bring a custom payload home. Compare land and sea passes, bank on entry, deploy the parachutes yourself, watch the floats inflate and retry from orbit.
 
 - [Return capsule physics](research/sagar.md) now includes braking by the player's final stage, separation, lift and heating, manual or automatic parachutes, wave contact and uprighting.

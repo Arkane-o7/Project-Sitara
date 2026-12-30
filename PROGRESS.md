@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · [Web 41 Sagar](documentation/sagar.md#web-41)
+
+- Prepared locally from 1ac5ded. Verified the annotated tag playable-m5-web-41-sagar on GitHub and its peeled source SHA. Crew sagar35 checked 101 extracted files including 88 site inputs and the 121,181,194-byte archive. Start with port 4391. The archive is local.
+- Crew sagar36 ran package.mjs with network requests blocked beyond localhost, then the flight and media checks in the Sagar guide. Four layouts recovered on tick 52819. The real clocks recovered at ticks 52620 and 52709. Inspected artifacts/verify/sagar36-contact.jpg. Both recorded returns decoded at 1280×720 with A/V ends within 48 ms. Muted. Also tested manual and early deployment, retry, delayed landing, shared clock, lunar landing, Mars transfer and capture, Hangar, First flight, historical scenarios, EVA and docking.
+- Main sagar37 rebuilt both pilots. 58 staged inputs passed, with matching 36-command fleet, 145-command descent and 131-command capsule trials. No new Unreal package or physical hardware qualification. Next complete the manual ascent work.
+
 ## 2026-12-30 UTC · M5 · [Fly Sagar](documentation/sagar.md)
 
 - In the crew worktree the first real-time shot exposed a rollover and an unwanted repeated final-approach stop. Updated the separated mass properties and limited the stop to crossing the height. Tests in web/test/capsule-live.mjs passed real clocks through orbit, heating, contact, stable recovery, save and reopen on WebGL 2 Low and WebGPU High. Inspected artifacts/verify/sagar29-plays.jpg and sagar30-gl-clip.jpg. The two muted 1280×720 VP8/Opus videos decoded, 179 and 180 frames, with A/V ends 63 and 52 ms apart.
