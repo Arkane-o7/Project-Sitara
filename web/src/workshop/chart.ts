@@ -3,9 +3,16 @@ import type {Fleet} from './fleet'
 import type {State,Route,Reading,MeetingPath} from './vehicle'
 import type {V3} from '../pilot'
 import {conic} from './conic'
+import {fitCoast,pathMap} from './path-map'
 
 export function flightChart(){
   const group=new T.Scene()
+  let guide:ReturnType<typeof pathMap>|undefined
+  let choose:(close:boolean)=>void
+  let preferred:boolean|undefined
+  const select=(close?:boolean)=>{preferred=close}
+  const onChoice=(fn:typeof choose)=>{choose=fn}
+  let overlay:((camera:T.PerspectiveCamera)=>void)|undefined
   const curve=new T.BufferGeometry()
   const buf=new T.BufferAttribute(new Float32Array(3*361),3)
   curve.setAttribute('position',buf)
@@ -96,6 +103,8 @@ export function flightChart(){
     return entry
   })
   function caption(camera:T.PerspectiveCamera,visible:boolean,s:State,width:number,height:number){
+    if(visible&&overlay)overlay(camera)
+    else guide?.hide()
     labels.hidden=!visible||!trip.visible
     if(labels.hidden)return
     const points=[new T.Vector3(),target.position,current.position,lunarMask.position]
@@ -116,7 +125,8 @@ export function flightChart(){
   let fleet:Fleet|undefined
   const display=(value?:Fleet)=>{fleet=value}
   const traffic=()=>contacts.filter(m=>m.visible).length
-  function position(s:State,local:T.Quaternion,camera:T.PerspectiveCamera,azimuth:number,elevation:number,dolly:number,future?:State,route?:Route){
+  function position(s:State,local:T.Quaternion,camera:T.PerspectiveCamera,azimuth:number,elevation:number,dolly:number,future?:State,route?:Route,lens?:{width:number,height:number,zoom:number}){
+    overlay=undefined
     const j=s.journey
     const zoomMoon=j&&(j.captured||j.moonHeight<8e6||!route||s.tick>=route.arrival)
     const voyage=route&&!zoomMoon
@@ -166,7 +176,20 @@ export function flightChart(){
       ring.scale.setScalar(dolly/4)
     }
     const along=new T.Vector3().crossVectors(normal,radial).normalize()
-    const eye=normal.clone().multiplyScalar(Math.cos(elevation)).addScaledVector(radial,Math.sin(elevation))
+    // With a perspective camera the geometric limb is closer than the
+    // equator. Put the default overview just ahead of that tangent.
+    const framed=!!lens&&!approach&&!j&&!future&&!s.capsule&&!s.planet
+    // For a closed orbit look perpendicular to the plane and leave room
+    // for the attitude indicator. The starting angle keeps both apses visible.
+    const closed=framed&&!orbit.surface&&s.period>0
+    if(closed){
+      const {width,height,zoom}=lens!
+      const span=Math.min(105,1+Math.max(0,s.apoapsis)/s.radius)
+      dolly=Math.max(1.24,zoom*5.82*span)
+      camera.setViewOffset(width,height,0,height*.091,width,height)
+    }
+    const angle=!framed?elevation:elevation-.22+(closed?0:Math.asin(1/dolly)+.07)
+    const eye=normal.clone().multiplyScalar(Math.cos(angle)).addScaledVector(radial,Math.sin(angle))
     eye.applyAxisAngle(along,azimuth)
     camera.up.copy(voyage?radial:along)
     camera.position.copy(eye).multiplyScalar(dolly).add(focus)
@@ -174,6 +197,13 @@ export function flightChart(){
     if(approach)ring.quaternion.copy(camera.quaternion)
     camera.far=Math.max(760,2*dolly)
     camera.near=Math.min(.025,Math.max(.001,dolly*.004))
+    if(framed&&lens){
+      const close=!!orbit.surface&&(preferred??true)
+      const {width,height,zoom}=lens
+      if(close)dolly=fitCoast(camera,orbit,project,zoom,azimuth,elevation,width,height)
+      guide??=pathMap(document.querySelector<HTMLElement>('#flight')!,v=>choose(v))
+      overlay=c=>guide?.show(c,s,width,height,orbit,close,project,marks,past.visible?flown.drawRange.count:0)
+    }
     current.position.copy(project(s.r))
     current.scale.setScalar(.018*dolly/4)
     function set(m:T.Mesh,p:V3|null){
@@ -181,7 +211,7 @@ export function flightChart(){
       if(p)m.position.copy(project(p)).add(focus)
       m.scale.setScalar(.011*dolly/4)
     }
-    set(apo,orbit.apo)
+    set(apo,orbit.highAhead?orbit.apo:null)
     set(peri,orbit.peri)
     let visible=0
     if(fleet)for(const track of fleet.ships){
@@ -238,5 +268,5 @@ export function flightChart(){
       cutoff.scale.setScalar(.015*dolly/4)
     }
   }
-  return {group,position,rendezvous,meetingPoints:()=>meeting?.arc.length??0,display,traffic,caption,trail,samples:()=>past.visible?flown.drawRange.count:0}
+  return {group,onChoice,select,position,rendezvous,meetingPoints:()=>meeting?.arc.length??0,display,traffic,caption,trail,samples:()=>past.visible?flown.drawRange.count:0}
 }

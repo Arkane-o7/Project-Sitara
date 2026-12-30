@@ -20,7 +20,9 @@ try{
   console.log('Ready in',Math.round(performance.now()-started),'ms')
   const launch=performance.now()
   await page.getByRole('button',{name:/Launch/}).click()
-  await page.locator('#hud').waitFor({state:'visible',timeout:100000})
+  // The wrapper has absolute children and no dimensions. Wait for the
+  // visible player control so the first shutter window isn't missed.
+  await page.locator('#hud:not([hidden]) #snap').waitFor({state:'visible',timeout:100000})
   console.log('Flight after click',Math.round(performance.now()-launch),'ms, after navigation',Math.round(performance.now()-started),'ms')
   const aim=async label=>{
     await page.waitForFunction(()=>document.querySelector('#target.hit')&&parseFloat(document.querySelector('#strip').style.getPropertyValue('--pos'))>=49,null,{timeout:120000})

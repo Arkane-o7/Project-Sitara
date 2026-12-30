@@ -21,7 +21,17 @@ export const missions=[
 ]
 
 export {objective} from './fleet'
-export function guidance(s:State,d:Design,goal:number,paused=false){
+export function insertionHint(goal:number,payload:number,hand:boolean,map:boolean){
+  if(payload===1)return 'Orbit reached · Choose Return to come home.'
+  if(goal===8)return 'Parking orbit · Choose Fly to Mars.'
+  if(goal===7)return 'Orbit reached · Press Enter to go outside.'
+  if(goal===6||goal===9)return 'Parking orbit · Choose Fly to Moon.'
+  if(payload===4)return 'Orbit reached · Deploy the satellites.'
+  if(map)return 'Orbit reached · '+(hand?'O':'P')+' to plan a burn.'
+  return hand?'Orbit reached · M for map or O to plan a burn.':'Orbit reached · Press 4 for the map or P to plan a burn.'
+}
+
+export function guidance(s:State,d:Design,goal:number,paused=false,hand=false,map=false){
   if(s.capsule)return capsuleAdvice(s.capsule)
   if(s.phase==='flying'&&goal===11&&canPlan(s)&&s.periapsis>=150000)
     return s.meeting?.mode==='complete'?(s.meeting.matched?'Matched at arrival. Watch the distance as you drift.':'Missed the target. Review both orbits in Fleet.'):
@@ -128,7 +138,7 @@ export function guidance(s:State,d:Design,goal:number,paused=false){
   }
   if(canPlan(s)){
     if(goal===4&&s.periapsis<400000)return s.apoapsis>430000?'Choose Change orbit, then Round to lift your low point.':'Choose Change orbit, then Raise to lift your high point.'
-    return 'Coasting · '+Math.floor(s.reserve)+' m/s left. Press P to change orbit.'
+    return 'Coasting · '+Math.floor(s.reserve)+' m/s left. Press '+(hand?'O':'P')+' to change orbit.'
   }
   if(!s.automatic&&s.solids&&s.solidFuel<=0)return 'Boosters empty. Press Enter to release them.'
   if(s.active===0&&s.ignition?.first===-1){
@@ -156,7 +166,7 @@ export function guidance(s:State,d:Design,goal:number,paused=false){
   }
   if(goal===2&&d.payload!==3)return 'You need the science lab for this mission.'
   if(s.time<15)return 'Try W to tip forward. Guidance can take over again.'
-  if(s.assisted)return 'Guidance is steering. Use 4 for the orbit map.'
+  if(s.assisted)return 'Guidance is steering. '+(hand?'M':'4')+(map?' returns to flight.':' opens the map.')
   if(s.height<20000)return 'Keep the nose high until the air thins.'
   return 'Tip toward the horizon to build orbital speed.'
 }

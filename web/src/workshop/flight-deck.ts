@@ -87,18 +87,18 @@ function stageList(){
   }
 }
 
-export function advice(s:State,paused:boolean,base:string){
+export function advice(s:State,paused:boolean,base:string,map=false){
   if(!s.tick)return 'Space to launch. W tips east. Tap S to correct.'
   if(stageDue(s))return s.solids?'Boosters empty. Space releases them.':'Stage empty. Space fires the next stage.'
   if(waitingForCore(s))return 'I ignites the core. Keep liquid power above zero.'
-  if(canPlan(s))return base.replace('Press P','Press O')
+  if(canPlan(s))return base
   if(orbit(s)&&s.lever)return 'Orbit reached. X cuts liquid power.'
   if(!s.stick)return base
   if(s.load>=9)return 'High load. Reduce power with Ctrl or cut with X.'
   if(s.vertical<0&&s.height<3000)return 'Descending. Check throttle and point the nose up.'
   if(!s.fuel[s.active]&&!s.solids)return base
   if(!s.lever)return s.solidFuel?'Solid motors still burning. Z restores liquid power.':'Coasting. Z restores full throttle.'
-  if(paused)return 'Space resumes. P pauses. M opens the map.'
+  if(paused)return map?'Space resumes. M returns to flight.':'Space resumes. P pauses. M opens the map.'
   if(s.stick.mode===0)return 'Free rotation. Tap T to steady the rocket.'
   if(s.height<350)return 'Keep vertical until clear. P pauses. G steers for orbit.'
   if(s.pressure>40000)return 'Dense air. Keep your nose near the mint speed marker.'

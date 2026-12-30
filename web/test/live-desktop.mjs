@@ -1,0 +1,77 @@
+// Signed-out visit. Clock and camera run normally. Use real mouse and key
+// events, including across the transition from the moving title to the bay.
+import assert from 'node:assert/strict'
+import {mkdir} from 'node:fs/promises'
+import {openBrowser} from './browser.mjs'
+const out=process.env.ART
+await mkdir(out)
+const browser=await openBrowser()
+const page=await browser.newPage({viewport:{width:1440,height:900}})
+const errors=[]
+page.on('pageerror',e=>errors.push(e.message))
+page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+new URL(r.url()).pathname)})
+const shot=name=>page.screenshot({path:out+'/'+name+'.jpg',quality:92})
+const inspect=()=>page.evaluate(()=>JSON.parse(window.render_game_to_text()))
+const start=performance.now()
+const elapsed=from=>Math.round(performance.now()-from)
+const settle=()=>page.waitForFunction(()=>window.render_game_to_text&&JSON.parse(window.render_game_to_text()).bay?.pending===false&&document.querySelector('#loading').hidden,null,{timeout:60000})
+try{
+  await page.goto(process.env.BASE+'/flight.html?mute&opening=4',{waitUntil:'domcontentloaded'})
+  await page.locator('#hangarOpen').waitFor({timeout:60000})
+  await page.locator('#loading').waitFor({state:'hidden',timeout:60000})
+  console.log('Menu ready in',elapsed(start),'ms')
+  await shot('night')
+  await page.locator('#nextCard').click()
+  await shot('new-card')
+  const bayStart=performance.now()
+  await page.locator('#hangarOpen').click()
+  await settle()
+  console.log('From Build to catalogue',elapsed(bayStart),'ms')
+  await shot('workshop')
+  assert.equal((await inspect()).bay.draft.payload,-1)
+  const view=await page.locator('#bayViewport').boundingBox()
+  for(const [id,socket] of [['payload-0',null],['tank-3','payload'],['engine-1','tank-0-0']]){
+    const before=(await inspect()).bay
+    const end=socket?before.ports.find(v=>v.id===socket).base:{x:view.x+view.width/2,y:view.y+view.height/2}
+    const tile=page.locator('#kit-'+id)
+    await tile.scrollIntoViewIfNeeded()
+    const r=await tile.boundingBox()
+    await page.mouse.move(r.x+r.width/2,r.y+r.height/2)
+    await page.mouse.down()
+    await page.mouse.move(end.x,end.y,{steps:10})
+    assert.ok((await inspect()).bay.carry?.snap,'snap '+id)
+    await page.mouse.up()
+    await settle()
+    assert.notDeepEqual((await inspect()).bay.draft,before.draft)
+  }
+  assert.ok((await inspect()).bay.valid)
+  await shot('assembled')
+  const fly=performance.now()
+  await page.locator('#handLaunch').click()
+  await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).playing,null,{timeout:90000})
+  console.log('From Fly to launch controls',elapsed(fly),'ms')
+  const pad=await inspect()
+  assert.ok(pad.paused)
+  assert.equal(pad.state.tick,0)
+  await page.keyboard.press('Space')
+  await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).state.tick>450)
+  await page.keyboard.down('w')
+  await page.waitForTimeout(450)
+  await page.keyboard.up('w')
+  await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).state.pitch<89.99)
+  await page.keyboard.press('p')
+  await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).paused)
+  const s=await inspect()
+  assert.ok(s.state.height>pad.state.height)
+  assert.ok(s.state.fuel[0]<pad.state.fuel[0])
+  await shot('flight')
+  await page.keyboard.press('m')
+  await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).mode==='map')
+  await shot('map')
+  await page.keyboard.press('m')
+  await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).mode==='chase')
+  assert.equal((await inspect()).state.tick,s.state.tick)
+  assert.deepEqual(errors,[])
+  console.log('Hand flight',s.state.tick,s.state.height,'m',s.state.pitch,'deg. Map and return at same tick.')
+}catch(e){await shot('error');console.error(errors);throw e}
+finally{await browser.close()}

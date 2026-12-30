@@ -151,6 +151,7 @@ export async function openScene(canvas:HTMLCanvasElement,entry:'build'|'title'='
     if(next!=='design'&&!flight)throw Error('Flight assets unavailable')
     carried.end()
     mode=next
+    chart.select()
     elevationFraction=.5
     zoom=1
     fov=mode==='design'?49:mode==='mounted'?(hiking?77:pair?.root.visible?78:64):32
@@ -649,7 +650,9 @@ export async function openScene(canvas:HTMLCanvasElement,entry:'build'|'title'='
         }
       }
       const span=j&&(j.captured||j.moonHeight<8e6)?1.08:!route&&!s.journey&&preview?.period?Math.min(105,Math.max(1,(1+preview.apoapsis/s.radius)/1.13)):1
-      chart.position(s,basis,outer,azimuth,elevation,Math.max(1.24,zoom*3.7*height*span/Math.max(60,room)),preview,route)
+      const lens=!sidebar&&!playback&&s.parts&&document.querySelector('#flight.chart.deskFlight:not([hidden])')
+        ?{width,height,zoom}:undefined
+      chart.position(s,basis,outer,azimuth,elevation,Math.max(1.24,zoom*3.7*height*span/Math.max(60,room)),preview,route,lens)
     }else{
       outer.position.copy(vector(s.r)).add(camera.position).divideScalar(s.radius)
       outer.near=.00000035
@@ -856,7 +859,16 @@ export async function openScene(canvas:HTMLCanvasElement,entry:'build'|'title'='
     if(!catalogue||mode!=='design')return
     carried.show(held,draft=>vehicleModel(assets,configuration,s,low,{catalogue:catalogue!,draft}))
   }
-  return {catalogue:(c:Catalogue)=>{catalogue=c},partZone,place,raise,isolate,
+  function mapFraming(invalidate:()=>void){
+    chart.onChoice(close=>{
+      if(mode!=='map')return
+      switchTo('map')
+      chart.select(close)
+      canvas.focus({preventScroll:true})
+      invalidate()
+    })
+  }
+  return {mapFraming,catalogue:(c:Catalogue)=>{catalogue=c},partZone,place,raise,isolate,
     pickSlot:(x:number,y:number)=>pick(x,y,true) as string|undefined,
     saveCamera,replayArea,cover,art:()=>art?.report(),prepare,prepared:()=>!!flight,progress:source.progress,
     get atlas(){return flight!.earth.day.image as HTMLImageElement},draw,prepareMoon,prepareMars,prepareLanding,forecast,contact:companion.set,rendezvous:chart.rendezvous,trail:chart.trail,fleet:chart.display,rebuild,pick:(x:number,y:number)=>pick(x,y) as number|undefined,switchTo,turn,dolly,backend,mode:()=>mode,reset:()=>switchTo(mode),

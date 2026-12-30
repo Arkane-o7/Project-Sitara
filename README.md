@@ -1,6 +1,8 @@
 # SITARA
 ### Design, build and pilot your own rocket
 
+[Fly the new map](http://127.0.0.1:4526/hangar.html?parts) · [Desktop controls](documentation/desktop-play.md). From main run `npm --prefix .local/airframe/web run dev -- --port 4526`. Choose **Try an example → Fly by hand**. Press **Space** to launch, **P** to pause and **M** for the map. Compare **Flight path** and **Globe**. Press **Home** to reframe or **M** to return.
+
 [Play SITARA](https://sitara-first-signal.vercel.app/flight.html) · [Night shift](https://sitara-first-signal.vercel.app/flight.html?opening=4) · [Empty hangar](https://sitara-first-signal.vercel.app/hangar.html?parts) · [First Signal](https://sitara-first-signal.vercel.app/) · [Version log](https://sitara-first-signal.vercel.app/versions.html) · [Desktop controls](documentation/desktop-play.md). From main run `python3 -m http.server 4534 --bind 127.0.0.1 --directory .local/airframe/artifacts/verify/limb09-local` and open the [local build](http://127.0.0.1:4534/flight.html). Drag parts onto the centre line, choose **Fly by hand** and press **Space** to ignite. Steer with **WASD** and roll with **Q/E**. **P** pauses.
 
 

@@ -1,0 +1,30 @@
+#coastMap{position:absolute;inset:0;isolation:isolate;overflow:hidden;pointer-events:none}
+#coastMap svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round;filter:drop-shadow(0 1px 2px #010813)}
+#coastMap .trail{stroke:#7bedff;stroke-width:3}
+#coastMap .coast{stroke:#ffbc74;stroke-width:3;stroke-dasharray:8 6}
+#coastMap .mapName,#coastMap .mapPin{position:absolute;left:0;top:0;pointer-events:none}
+#coastMap .mapName{
+  color:#ffcc95;background:#090f1eef;border:1px solid #d2e6ff40;box-shadow:0 3px 12px #0209144d;
+  border-radius:8px;white-space:nowrap;font:600 14px/30px system-ui;font-variant-numeric:tabular-nums;padding:0 11px
+}
+#coastMap [data-name=rocket]{color:#fff}
+#coastMap [data-name=surface]{color:#ffb9ac}
+#coastMap .mapPin{
+  width:14px;height:14px;margin:-7px;background:#0c1e32;border:3px solid #ffbc74;
+  box-shadow:0 0 0 2px #040913a3,0 1px 10px #06111f60;border-radius:50%
+}
+#coastMap .mapPin.surface{border-color:#ff947c;border-radius:3px}
+#coastMap .mapPin.rocket{width:20px;height:20px;margin:-10px;background:#18bddd;border:4px solid #fff;z-index:1}
+#pathKey{border-top:1px solid #c3dffe26;padding:11px 13px}
+#pathKey div{display:flex;align-items:center;gap:4px}
+#pathKey [role=group]{background:#020b14ad;border-radius:10px;padding:3px}
+#flight.deskFlight #pathKey button{min-height:33px;font-size:13px;flex:1;border:0;border-radius:8px;background:none}
+#flight.deskFlight #pathKey button[aria-pressed=true]{background:#344c65;color:white}
+#flight.deskFlight #pathKey button:hover{background:#2b425b}
+#pathKey .mapKey{gap:18px;color:#f1f6fa;margin:11px 0 5px;font:540 13px system-ui}
+#pathKey .mapKey span:before{display:inline-block;content:"";width:19px;margin:0 6px 4px 0;border-top:3px solid #7bedff}
+#pathKey .mapKey span+span:before{border-color:#ffbc74;border-top-style:dashed}
+#pathKey .mapAlt{justify-content:space-between;flex-wrap:wrap;font:600 13px/1.35 system-ui;color:#ffcc95}
+#pathKey [hidden]{display:none}
+#pathKey p{font:450 13px/1.37 system-ui;color:#cbd9e8;margin:0}
+#flight:not(.chart.deskFlight) :is(#coastMap,#pathKey){display:none}

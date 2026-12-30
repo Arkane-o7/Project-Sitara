@@ -21,7 +21,7 @@ import {timingPanel} from './ignition-panel'
 import {ascentLog} from './ascent-log'
 import {rewind} from './rewind'
 import {instruments,turnDue,hand,orbit} from './attitude'
-import {Archive,missions,guidance,objective,type Mission} from './programme'
+import {Archive,missions,guidance,insertionHint,objective,type Mission} from './programme'
 import {library,manual} from './library'
 import {cameraFiles} from './capture'
 import {mission,recover,relative,sync} from './fleet'
@@ -399,8 +399,9 @@ async function start(){
     const bar=$<HTMLProgressElement>('#progress')
     bar.hidden=run.goal===3
     bar.value=run.winner?1:objective(s,run.ship,run.goal)
-    const tip=guidance(s,run.ship,run.goal,paused)
-    text('advice',cockpit()?advice(s,paused,tip):tip)
+    const pilot=cockpit(),onMap=view.mode()==='map'
+    const tip=guidance(s,run.ship,run.goal,paused,pilot,onMap)
+    text('advice',pilot?advice(s,paused,tip,onMap):tip)
     pair.draw(s,run.ship)
     lunarHUD(s,run.route,coasting)
     planetHUD(s,run.planetRoute,coasting)
@@ -640,7 +641,7 @@ async function start(){
       if(active.goal===11||active.goal===12){
         pause(true)
         $('#notice').hidden=true
-      }else tell(active.ship.payload===1?'Orbit reached · Choose Return to come home.':active.goal===8?'Parking orbit · Choose Fly to Mars.':active.goal===7?'Orbit reached · Press Enter to go outside.':[6,9].includes(active.goal)?'Parking orbit · Choose Fly to Moon.':active.ship.payload===4?'Orbit reached · Deploy the satellites.':'Orbit reached · Press 4 for the map or P to plan a burn.')
+      }else tell(insertionHint(active.goal,active.ship.payload,cockpit(),view.mode()==='map'))
     }
     if(line==='cancel'&&!state.journey)delete active.route
     if(!state.planet&&!isBurning(state))delete active.planetRoute
@@ -1035,7 +1036,7 @@ async function start(){
     contents.append(tag('h3',run.ship.name+' · T+'+clock(state.time)),
       tag('p',run.winner?'Goal met. '+missions[run.goal].title:missions[run.goal].brief),
       tag('p','Peak '+distance(state.maxHeight)+' · '+state.maxLoad.toFixed(1)+' g · '+(state.maxQ/1000).toFixed(1)+' kPa'),
-      tag('p',guidance(state,run.ship,run.goal)))
+      tag('p',guidance(state,run.ship,run.goal,paused,cockpit(),view.mode()==='map')))
     if(state.ignition){
       const {first,trigger}=state.ignition
       contents.append(tag('p',first>=0?'Core fired at T+'+Number((first*.05).toFixed(2))+' s':
@@ -1256,6 +1257,7 @@ async function start(){
     telemetry()
     canvas.focus({preventScroll:true})
   }
+  view.mapFraming(()=>{dirty=true})
   button('mapSwitch').onclick=()=>{
     camera(view.mode()==='map'?'chase':'map')
     canvas.focus({preventScroll:true})

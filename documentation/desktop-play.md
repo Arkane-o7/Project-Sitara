@@ -24,7 +24,7 @@ Compare the earlier sky06-opening captures in artifacts/verify with still04, sti
 2. Add tanks and engines. A tick picks out parts compatible with the current stage. Hover or focus a part for fuel and diameter information. A mismatch can be installed for experimentation. Fix the highlighted problem before launch.
 3. Add a separator to start another stage, then tanks and engines. Adjust the booster count, check thrust against weight and save. Drag fitted parts to move them. Hold **Alt** to copy or **Shift** to move a stage. Undo and redo sit beside the craft name.
 4. Choose **Fly by hand** or **Autopilot**. In hand flight press **Space** for ignition and the next manual stage. Check the stage list at lower left. The centred attitude ball has a throttle on the left and stability and jet controls on the right.
-5. **W/S** pitch, **A/D** yaw, **Q/E** roll. **Shift** increases liquid throttle, **Ctrl** decreases it, **Z** gives full power and **X** cuts it. Solid motors burn until exhausted. **P** pauses. **M** shows the map. Select **Engine**, **Hold** or **Flight data** to expose more controls and readings. Return with **Steer**.
+5. **W/S** pitch, **A/D** yaw, **Q/E** roll. **Shift** increases liquid throttle, **Ctrl** decreases it, **Z** gives full power and **X** cuts it. Solid motors burn until exhausted. **P** pauses. **M** opens the [flight path](path-map.md). Switch from the close view to the globe or press **M** to return. Select **Engine**, **Hold** or **Flight data** to expose more controls and readings. Return with **Steer**.
 
 These controls apply to hand flight in the construction sandbox. The guided rehearsal and First Signal have different assignments. Read the key hints in each mode.
 
