@@ -40,6 +40,7 @@ def verify():
     assert 'Build rocket' in start and 'First flight' in start
     assert 'hangar.html' in GUIDES['Flight manual.txt']
     assert 'Open History' in GUIDES['Flight manual.txt']
+    assert all(t in GUIDES['Flight manual.txt'] for t in ('Orbit Mars','Lohit 01','Braking point','MOLA'))
     for cue in ['Fly HLVM3','Career','P, 0, Enter','P, 1, Enter','V, Q','Tilt','4, J','Plan day three','Unbuckle','P, 2, Enter','X for the cockpit','Rewind entry','F2','F3','Flight manual.txt','Advanced shots.txt']:
         assert cue in start,cue
     for phrase in ['Astronaut career','Launch watch','Burn','Suit up','Practice cutoff','Preview on map','Find earlier pass','Aim for manual burn','Anti-normal','cross-track','CE20','4 min early','At point','Coast to',
@@ -56,7 +57,8 @@ def verify():
     hall={'hall.json','hall.glb','hall-low.glb'}
     earth={'shore.bin','night.bin','peninsula.jpg','peninsula-night.bin','night-world.bin','night-world-low.bin'}
     moon={'moon'+tier+ext for tier in ('','-low') for ext in ('.jpg','.bin','-approach.bin')}
-    assert moon<=FILES and len(FILES-moon)==46
+    mars={'mars.jpg','mars.bin','mars-low.bin'}
+    assert moon|mars<=FILES and len(FILES-moon-mars)==46
     assert hall|earth|{'cut.bin','cut-low.bin'}<=FILES and len(MOVING)==13
     with TemporaryDirectory() as folder:
         root=Path(folder)
@@ -65,7 +67,7 @@ def verify():
         fixture(site)
         check_data(site)
         assert check_site(site)==(3,2)
-        for name in sorted(moon):
+        for name in sorted(moon|mars):
             part=site/name
             original=part.read_bytes()
             part.unlink()

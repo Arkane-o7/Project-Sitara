@@ -1,4 +1,4 @@
-import {starter,valid,canDeploy,canPlan,canWalk,isBurning,type Route,type Design,type State} from './vehicle'
+import {starter,valid,canDeploy,canPlan,canWalk,isBurning,type Route,type PlanetRoute,type Design,type State} from './vehicle'
 
 import {accepts,empty,launchLog,record,sync,updateFlight,validFleet,type Operations,type Fleet} from './fleet'
 
@@ -10,13 +10,16 @@ export const missions=[
   {title:'Raise the orbit',brief:'Reach orbit, then use two burns to lift your low point above 400 km.'},
   {title:'Dock satellites',brief:'Take the twins into orbit. Deploy above a 150 km low point, then dock.'},
   {title:'Orbit the Moon',brief:'Launch in the evening. From Earth orbit, aim for the Moon and brake on arrival.'},
-  {title:'Spacewalk',brief:'Launch a science lab. Go outside, reconnect the solar array and get back inside.'}
+  {title:'Spacewalk',brief:'Launch a science lab. Go outside, reconnect the solar array and get back inside.'},
+  {title:'Orbit Mars',brief:'Send a probe from Earth orbit. Brake before the closest pass to stay at Mars.'}
 ]
 
 export {objective} from './fleet'
 export function guidance(s:State,d:Design,goal:number){
   if(s.phase==='breakup')return s.load>12?'The load exceeded 12 g. Reduce throttle or use fewer engines.':
     'Air loads broke the stack. Turn more gently and ease off in dense air.'
+  if(s.planet&&s.phase==='impact')return s.planet.entry?
+    'Probe lost in the atmosphere. Aim higher or reset your departure trims.':'Probe lost on return to Earth.'
   if(s.journey?.impact)return 'Lunar impact. Try a higher pass or clear the speed correction.'
   if(s.phase==='impact')return 'Surface impact. Raise your nose earlier or add an upper stage.'
   const lab=s.lab
@@ -59,6 +62,23 @@ export function guidance(s:State,d:Design,goal:number){
   if(s.burn.status==='turning')return s.burn.target>s.tick?'Turning to burn. Ignition in '+Math.ceil((s.burn.target-s.tick)*.05)+' s.':'Turning into position. Ignition waits for alignment.'
   if(s.burn.status==='firing')return 'Burning · '+s.burn.delivered.toFixed(1)+' of '+Math.hypot(...s.burn.request).toFixed(1)+' m/s'
   if(s.burn.status==='stopped')return 'Burn stopped. Check altitude and propellant.'
+  if(s.planet){
+    const m=s.planet
+    if(m.captured)return 'Mars orbit. V looks down. Try F2 when the Sun is low.'
+    if(m.height<=7e6)return m.outward>0?'Pass behind you. Check the braking forecast.':'Brake to stay at Mars. Fly past for a close look.'
+    if(m.outward>0&&m.minimum<2e9)return 'Leaving Mars. Use Flight log to try another approach.'
+    return 'Coast toward Mars. Stop at Braking point to enter orbit.'
+  }
+  if(goal===8){
+    if(d.payload!==0)return 'Choose a survey probe or try Lohit 01.'
+    if(s.inserted){
+      if(s.active+1!==s.stages.length)return 'Coast on the last stage to depart.'
+      if(s.reserve<4750)return 'Too little fuel. Try Lohit 01 in My rockets.'
+      if(s.periapsis<150000||s.apoapsis>950000)return 'Change orbit to stay between 150 and 950 km.'
+      if(s.world>172800)return 'Departure window closed. Retry from Flight log.'
+      return 'Choose Fly to Mars to plot a crossing.'
+    }
+  }
   const j=s.journey
   if(j){
     if(j.captured){
@@ -91,9 +111,20 @@ export function guidance(s:State,d:Design,goal:number){
   return 'Tip toward the horizon to build orbital speed.'
 }
 
-export type Mission={id:string,slot?:number,route?:Route,ship:Design,goal:number,started:number,log:string[],tick:number,
+export type Mission={id:string,slot?:number,route?:Route,planetRoute?:PlanetRoute,ship:Design,goal:number,started:number,log:string[],tick:number,
   phase:State['phase'],maxHeight:number,periapsis:number,apoapsis:number,met:number,winner:boolean}
 export type Programme={fleet:Operations,current:Design,goal:number,craft:Design[],runs:Mission[]}
+function validPath(r:Mission){
+  const c=r.planetRoute
+  if(!c)return true
+  const point=(v:unknown)=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)
+  return !r.slot&&r.ship.payload===0&&accepts(c.command)&&c.command.startsWith('outbound ')&&r.log.includes(c.command)&&
+    [c.earth,c.mars,c.position].every(point)&&Array.isArray(c.points)&&c.points.length>=2&&c.points.length<256&&
+    c.points.every(point)&&[c.earthTrack,c.marsTrack].every(v=>Array.isArray(v)&&v.length===c.points.length&&v.every(point))&&
+    [c.gate,c.ticks,c.brakeAt,c.arrival].every(Number.isSafeInteger)&&
+    c.arrival>c.gate&&c.arrival-c.gate===c.ticks-c.brakeAt&&c.gate>0&&c.arrival<=725760000&&
+    [c.height,c.speed,c.infinity,c.brake,c.forward,c.up,c.normal,c.delay,c.seconds].every(Number.isFinite)
+}
 const storageKey='sitara.hangar.1'
 export class Archive {
   data:Programme={fleet:empty(),current:starter(),goal:1,craft:[],runs:[]}
@@ -108,7 +139,7 @@ export class Archive {
       if(!valid(p.current)||!Number.isInteger(p.goal)||!missions[p.goal]||
           !Array.isArray(p.craft)||!p.craft.every(valid)||!Array.isArray(p.runs)||
           !p.runs.every((r:Mission)=>r&&valid(r.ship)&&Number.isInteger(r.goal)&&missions[r.goal]&&
-            Array.isArray(r.log)&&r.log.every(accepts)&&
+            Array.isArray(r.log)&&r.log.every(accepts)&&validPath(r)&&
             Number.isInteger(r.tick)&&r.tick>=0&&typeof r.id==='string'))throw Error()
       if(!validFleet(p))throw Error()
       this.data=p

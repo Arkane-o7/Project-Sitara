@@ -43,6 +43,10 @@ export function editor(archive:Archive,hooks:Hooks){
     const warning=heavy?'Too heavy. Add engines or reduce fuel.':low?'Slow lift. Try an extra engine.':
       p.goal===6&&p.fleet.enabled&&p.fleet.last&&p.fleet.last.clock>41472000?'Launch solo for the lunar window.':
       p.goal===6&&d.start!==40800&&d.start!==54000&&!p.fleet.enabled?'Try Evening to line up with the Moon.':
+      p.goal===8&&p.fleet.enabled?'Long transfer · launches solo.':
+      p.goal===8&&d.payload!==0?'Choose the survey probe.':
+      p.goal===8&&d.start!==66000?'Try Midnight for a Mars departure.':
+      p.goal===8&&s.deltaV<13900?'Try Lohit 01 for more fuel.':
       p.goal===7&&d.payload!==3?'Fit the science lab to go outside.':
       p.goal===7&&s.deltaV<8400?'Try Vihari 01 under My rockets for more lift.':
       p.goal===5&&d.payload!==4?'Fit Twin satellites to dock.':
@@ -234,11 +238,11 @@ export function editor(archive:Archive,hooks:Hooks){
       actions.append(arrow(true),arrow(false),remove)
       parts.append(actions)
     }
-    if(p.fleet.enabled&&p.fleet.last){
+    if(p.fleet.enabled&&p.fleet.last&&p.goal!==8){
       const shared=tag('p','Launch time follows the fleet. All spacecraft keep flying.')
       parts.append(shared)
-    }else options('epoch','Launch light',['Dawn','Morning','Late morning','Noon','Evening','Night'],
-      [0,7200,10800,18000,40800,54000].indexOf(d.start),i=>d.start=[0,7200,10800,18000,40800,54000][i])
+    }else options('epoch','Launch light',['Dawn','Morning','Late morning','Noon','Evening','Night','Midnight'],
+      [0,7200,10800,18000,40800,54000,66000].indexOf(d.start),i=>d.start=[0,7200,10800,18000,40800,54000,66000][i])
     if(focus)document.getElementById(focus)?.focus({preventScroll:true})
   }
   button('closePart').onclick=()=>{root.classList.remove('editing');button('part-'+selected).focus()}
@@ -258,6 +262,11 @@ export function editor(archive:Archive,hooks:Hooks){
   }
   select('goal').onchange=()=>{
     p.goal=Number(select('goal').value)
+    if(p.goal===8){
+      update(()=>{d.start=66000;d.payload=0},'goal')
+      tell('Survey probe and midnight launch selected. Lohit 01 is ready in My rockets.')
+      return
+    }
     if(p.goal===6&&!(p.fleet.enabled&&p.fleet.last)&&d.start!==40800){
       update(()=>{d.start=40800},'goal')
       tell('Evening launch selected for the lunar crossing.')

@@ -1,6 +1,8 @@
 # Sitara changelog
 
 ## Unreleased
+- [Fly Lohit 01 to Mars](documentation/lohit.md). Build a survey launcher, set a departure, inspect the unfolding probe, time the braking burn, save and resume a Mars orbit or lose the probe to the atmosphere.
+
 - The shared pilot now solves and flies a [fictional interplanetary probe mission](research/mars-flight.md). Launch plane, fuel, departure trims and braking commands determine the Mars encounter.
 
 - [Web 38 Escape](documentation/history.md#web-38) is a local playable checkpoint with verified extraction, two guided historical recoveries and a free practice route.

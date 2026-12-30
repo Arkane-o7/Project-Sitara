@@ -30,7 +30,20 @@ export type Route={
   command:string,delay:number,forward:number,up:number,ticks:number,seconds:number,
   height:number,speed:number,moon:V3,position:V3,points:V3[],arrival:number
 }
+export type PlanetFlight={
+  release:number,stageFuel:number,dry:number,propellant:number,capacity:number,mu:number,radius:number,
+  distance:number,earthRange:number,lightTime:number,height:number,speed:number,outward:number,solarRange:number,
+  solarSpeed:number,minimum:number,nearest:number,entry:boolean,captured:boolean,period:number,periapsis:number,
+  apoapsis:number,latitude:number,longitude:number,attitude:Quat,earth:V3,mars:V3,velocity:V3,
+  solarPosition:V3,solarVelocity:V3
+}
+export type PlanetRoute={
+  command:string,delay:number,forward:number,up:number,normal:number,ticks:number,seconds:number,brakeAt:number,
+  height:number,speed:number,infinity:number,brake:number,earth:V3,mars:V3,position:V3,points:V3[],
+  earthTrack:V3[],marsTrack:V3[],arrival:number,gate:number
+}
 export type State={
+  planet?:PlanetFlight
   lab:Spacewalk|null
   journey:Journey|null
   twins:Pair|null
@@ -45,16 +58,21 @@ export type State={
   railYaw:number,site:Quat,sun:V3,origin:V3,cloudDeck:V3,cirrusDeck:V3,padWind:V3,debris:Debris[],
   wind:V3,windSetting:number,seed:number,soundPath:number[]
 }
-export type Reply={result:number,message:string,state:State,preview?:State,course?:Omit<Route,'arrival'>,fleet?:Fleet}
+export type Reply={result:number,message:string,state:State,preview?:State,course?:Omit<Route,'arrival'>,
+  planetRoute?:Omit<PlanetRoute,'arrival'|'gate'>,fleet?:Fleet}
 export const isBurning=(s:State)=>s.burn.status==='turning'||s.burn.status==='firing'
 export const canDeploy=(s:State,d:Design)=>!s.twins&&!s.journey&&d.payload===4&&s.phase==='flying'&&
   s.period>0&&s.periapsis>=150000&&!s.solids&&(s.inserted||!s.lever)&&!isBurning(s)
 export const onWalk=(s:State)=>!!s.lab&&s.lab.mode!=='inside'
 export const canWalk=(s:State,d:Design)=>d.payload===3&&!onWalk(s)&&!s.journey&&s.phase==='flying'&&
   !s.lab?.fixed&&(s.lab?.gas??1)>=.26&&s.period>0&&s.periapsis>=150000&&!s.solids&&(s.inserted||!s.lever)&&!isBurning(s)
-export const canPlan=(s:State)=>!onWalk(s)&&!s.twins&&!s.journey&&s.phase==='flying'&&!s.solids&&s.periapsis>=100000&&s.period>0&&
+export const canPlan=(s:State)=>!onWalk(s)&&!s.twins&&!s.journey&&!s.planet&&s.phase==='flying'&&!s.solids&&s.periapsis>=100000&&s.period>0&&
   s.reserve>=1&&(s.inserted||!s.lever)&&!isBurning(s)
 export const canDepart=(s:State)=>canPlan(s)&&s.periapsis>=150000&&s.apoapsis<=1200000
+export const canTransfer=(s:State,d:Design)=>d.payload===0&&canDepart(s)&&s.apoapsis<=950000&&
+  s.active+1===s.fuel.length&&s.world<=172800&&s.reserve>=4750
+export const canCapture=(s:State)=>!!s.planet&&s.phase==='flying'&&s.planet.height<=7000000&&s.reserve>=.05&&
+  !isBurning(s)&&s.world<=419*86400
 export const payloads=['Survey probe','Return capsule','Orbital vehicle','Science lab','Twin satellites']
 export const tanks=['','L110 liquid','C32 cryogenic']
 export const stage=(tank:number,engines=tank===1?2:1,fill=100)=>({tank,engines,fill})
@@ -66,7 +84,8 @@ export const designs:Design[]=[
   {name:'Anvesh 01',payload:3,boosters:4,stages:[stage(1,3),stage(2,3)],start:18000},
   {...starter(),name:'Saathi 01',payload:4},
   {...starter(),name:'Chandra 01',start:40800},
-  {name:'Vihari 01',payload:3,boosters:4,stages:[stage(1,3),stage(2,3)],start:18000}
+  {name:'Vihari 01',payload:3,boosters:4,stages:[stage(1,3),stage(2,3)],start:18000},
+  {name:'Lohit 01',payload:0,boosters:4,stages:[stage(1),stage(2,3),stage(2)],start:66000}
 ]
 const int=(v:number,lo:number,hi:number)=>Number.isInteger(v)&&v>=lo&&v<=hi
 export function valid(d:Design):boolean{

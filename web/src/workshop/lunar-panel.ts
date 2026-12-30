@@ -9,6 +9,14 @@ export function lunarHUD(s:State,route:Route|undefined,coasting:boolean){
   const j=s.journey
   $('#moonControls').hidden=$('#moonData').hidden=!j
   if(!j)return
+  text('remoteHeight','Moon alt.')
+  text('remoteSpeed','Speed')
+  text('remoteClimb','Vertical')
+  text('coastMoon','Closest pass')
+  text('approachMoon','Approach')
+  button('approachMoon').title='Stop 10 minutes before the pass'
+  button('coastMoon').title='Coast to the predicted lunar pass'
+  button('coastMoon').classList.add('bright')
   const burning=isBurning(s)
   const ahead=route&&route.arrival>s.tick&&!j.captured
   const brake=canBrake(s)

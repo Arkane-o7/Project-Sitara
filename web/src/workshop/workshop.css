@@ -538,3 +538,25 @@ button:active:not(:disabled){filter:brightness(1.17)}
     transform:none;padding:3px 4px;font-size:10px}
 }
 #walkPrimary:disabled{color:#bad3e3;background:#16293d;opacity:1}
+
+.planetPlan .burnGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.planetPlan .burnGrid:has(#redBrake){grid-template-columns:1fr}
+.planetPlan .burnGrid:has(#redBrake) label{display:flex;justify-content:space-between;align-items:center}
+#marsFine summary{padding:9px 0;cursor:pointer;font-size:13px;color:var(--mint)}
+#marsFine summary:focus-visible{outline:2px solid var(--mint)}
+.planetPlan .burnFooter{margin-bottom:0}
+@media(max-height:650px){
+  #marsFine summary{font-size:12px;padding:5px 0}
+  .planetPlan .burnFooter{margin-top:3px}
+}
+@media(max-height:400px) and (orientation:landscape){
+  .planetPlan .moonSummary{display:grid;grid-template-columns:1fr 1fr;font-size:11px}
+  .planetPlan .moonSummary b{line-height:1.2}
+}
+
+#redBrake{width:48%}
+@media(max-width:730px) and (min-height:501px){
+  #interface:has(#moonControls:not([hidden])) #notice{top:calc(var(--nav) + 134px);padding:4px 6px;
+    font-size:11px;line-height:1.23;max-width:94%}
+  #interface:has(#moonControls:not([hidden])) #caption{bottom:calc(138px + env(safe-area-inset-bottom));padding:3px 7px}
+}

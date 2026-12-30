@@ -1,0 +1,93 @@
+// Unaccelerated wall clock. Only the same time controls available to a player.
+import assert from 'node:assert/strict'
+import {mkdir} from 'node:fs/promises'
+import {openBrowser} from './browser.mjs'
+const base=process.env.BASE??'http://127.0.0.1:4185'
+const dir=process.env.ART??'../artifacts/planet-live'
+await mkdir(dir,{recursive:true})
+const browser=await openBrowser()
+try{
+  for(const tag of process.env.ONLY?.split(',')??['gl','gpu']){
+    const page=await browser.newPage({viewport:{width:1280,height:720}})
+    const errors=[]
+    page.on('pageerror',e=>errors.push(e.stack))
+    page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+    const read=()=>page.evaluate(()=>JSON.parse(window.render_game_to_text()))
+    const key=k=>page.keyboard.press(k)
+    const shot=name=>page.screenshot({path:dir+'/'+tag+'-'+name+'.png'})
+    const speed=()=>page.inputValue('#rate')
+    const rate=n=>page.selectOption('#rate',String(n))
+    try{
+      await page.goto(base+'/hangar.html?probe&meter&mute&backend='+(tag==='gl'?'gl&quality=low':'gpu&quality=high'))
+      await page.waitForFunction(()=>typeof window.render_game_to_text==='function')
+      await page.click('#blueprints')
+      await page.getByRole('button',{name:/Lohit 01/}).click()
+      await page.click('#launch')
+      await rate(100)
+      await page.waitForSelector('#marsOpen',{state:'visible'})
+      assert.equal(await speed(),'1')
+      await page.click('#marsOpen')
+      await page.click('#watchMars')
+      await page.waitForFunction(()=>!document.querySelector('#panel').open)
+      const turning=await read()
+      assert.ok(turning.state.burn.status==='turning')
+      const path=turning.planetRoute
+      await rate(100)
+      await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).state.planet)
+      assert.equal(await speed(),'1')
+      await page.click('#approachMoon')
+      await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).paused&&!JSON.parse(window.render_game_to_text()).coasting)
+      const near=await read()
+      assert.equal(near.state.tick+72000,path.arrival)
+      assert.equal(near.state.burn.status,'complete')
+      assert.ok(near.scene.probe.open===1)
+      await key('F2')
+      const [photo]=await Promise.all([page.waitForEvent('download'),page.click('#still')])
+      await photo.saveAs(dir+'/'+tag+'-coast.png')
+      await key('Escape')
+      await key('v')
+      await shot('survey')
+      await page.click('#pause')
+      await rate(20)
+      await key('F3')
+      assert.ok((await read()).recording)
+      await page.waitForFunction(tick=>JSON.parse(window.render_game_to_text()).state.tick>tick+1850,near.state.tick)
+      const [file]=await Promise.all([page.waitForEvent('download'),key('F3')])
+      await file.saveAs(dir+'/'+tag+'-survey.webm')
+      await page.click('#coastMoon')
+      await page.waitForFunction(()=>!JSON.parse(window.render_game_to_text()).coasting&&JSON.parse(window.render_game_to_text()).paused)
+      const actual=await read()
+      assert.equal(actual.state.tick,path.gate)
+      assert.ok(actual.state.planet.outward<0&&actual.state.planet.height<7e6)
+      await page.selectOption('#camera','chase')
+      await page.click('#lunarBrake')
+      await page.click('#watchMars')
+      await page.waitForFunction(()=>!document.querySelector('#panel').open)
+      await rate(100)
+      await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).state.burn.status==='firing')
+      await shot('brake')
+      assert.equal((await read()).scene.probe.plumes,true)
+      await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).state.burn.status==='complete')
+      const station=await read()
+      assert.ok(station.won&&station.state.planet.captured)
+      assert.ok(station.state.planet.propellant>0)
+      await page.click('#pause')
+      await page.selectOption('#camera','mounted')
+      await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).mode==='mounted')
+      await shot('wingtip')
+      await page.selectOption('#camera','chase')
+      await page.click('#halfMoon')
+      await page.waitForFunction(()=>!JSON.parse(window.render_game_to_text()).coasting&&JSON.parse(window.render_game_to_text()).paused)
+      const lit=await read()
+      assert.ok(lit.state.planet.captured)
+      await shot('orbit')
+      console.log(tag,'live departure',turning.state.tick,'altitude',actual.state.planet.height,
+        'orbit at',station.state.tick,'sun elevation',lit.scene.mars.sunElevation.toFixed(2),'PNG and WebM')
+      assert.deepEqual(errors,[])
+    }catch(e){
+      console.error(errors)
+      await shot('failed')
+      throw e
+    }finally{await page.close()}
+  }
+}finally{await browser.close()}

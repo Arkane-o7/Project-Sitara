@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · [Fly to Mars](documentation/lohit.md)
+
+- mars10 reproduced the missing mission and package inputs. mars11 found a one-pixel witness error. Checked integer offsets against source bytes. mars12 prepared the initial X37, X39 maps. mars14 found the detached engine stage using a stack offset, corrected in mars15. mars17–18 added simultaneous Earth and Mars traces, regenerated seven tables and matched all 110 replies. The independent benchmark and 13 related CTests passed again.
+- In crew web, `BASE=http://127.0.0.1:4185 ONLY=gl,gpu,small,short node --experimental-strip-types test/planet-flight.mjs`. mars19 found the missing option. mars20–21 then reached orbit across both backends and two small layouts. Inspected captions and deployment. mars22–23 rechecked the pulled-back release, new camera and small framing. The fixed journey restored at tick 465840115. See images in crew artifacts/verify/mars20–23-planet-flight.
+- mars24 live runs using only visible controls reached orbit on both backends and saved clean 1280×720 PNGs and muted clips. mars26 decoded 139 and 140 VP8 frames. mars27 tested trim loss, X, retry and resumed partial burns on both backends. mars28 passed adjacent Moon, spacewalk, workshop controls and fleet tests. mars25 TypeScript, kit, handoff and 55 prepared inputs passed. Forecast 115.381 GB with 57.99 GB free including Unreal and Movies. Archive, refinements, sound, dedicated low-end hardware and native visuals remain open.
+
 ## 2026-12-30 UTC · M5 · [Lohit transfer physics](research/mars-flight.md)
 
 - mars03 reproduced the missing Mars command. Added seven dated Horizons tables, finite departure, fairing release, adaptive heliocentric flight, Mars spin, atmosphere loss and guided or custom capture. Crew mars08 caught retained acceleration on cancellation. Fixed in mars09.

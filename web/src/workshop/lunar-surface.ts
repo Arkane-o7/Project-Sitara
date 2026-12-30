@@ -6,32 +6,32 @@ import type {State} from './vehicle'
 
 // X10 NASA SVS / LROC / LOLA. The surface is displaced at full scale.
 // Keep both bytes of the source elevations, including on WebGL 2.
-async function terrain(path:string,width:number){
+export async function terrain(path:string,width:number,magic=0x4c4f4c41){
   const raw=await (await file(path)).arrayBuffer()
   const header=new DataView(raw)
-  if(header.getUint32(0)!==0x4c4f4c41||header.getUint16(4,true)!==width||header.getUint16(6,true)!==width/2)
-    throw Error('Lunar grid has the wrong scale')
+  if(header.getUint32(0)!==magic||header.getUint16(4,true)!==width||header.getUint16(6,true)!==width/2)
+    throw Error('Unexpected grid scale in '+path)
   const decoded=new Blob([new Uint8Array(raw,8)]).stream().pipeThrough(new DecompressionStream('deflate'))
   const data=new Uint8Array(await new Response(decoded).arrayBuffer())
-  if(data.length!==width*width)throw Error('Incomplete lunar grid')
+  if(data.length!==width*width)throw Error('Incomplete grid in '+path)
   return data
 }
 
 // The image is north first. SphereGeometry has +Y north, +X at (0,0)
 // and -Z at 90 degrees east, matching the core's surface quaternion.
-function relief(data:Uint8Array,width:number,segments:number){
+export function relief(data:Uint8Array,width:number,segments:number,radius=1737400,step=.5,offset=10000){
   const shape=new T.SphereGeometry(1,segments,segments/2)
   const p=shape.getAttribute('position')
   const sample=(i:number,j:number)=>{
     const k=2*(Math.max(0,Math.min(width/2-1,j))*width+(i+width)%width)
-    return (data[k]+data[k+1]*256)*.5-10000
+    return (data[k]+data[k+1]*256)*step-offset
   }
   for(let y=0,i=0;y<=segments/2;y++){
     const b=y*width/segments-.5,v=Math.floor(b)
     for(let x=0;x<=segments;x++,i++){
       const a=(y===0||y===segments/2?0:x*width/segments)-.5,u=Math.floor(a)
       const h=(row:number)=>T.MathUtils.lerp(sample(u,row),sample(u+1,row),a-u)
-      const f=1+T.MathUtils.lerp(h(v),h(v+1),b-v)/1737400
+      const f=1+T.MathUtils.lerp(h(v),h(v+1),b-v)/radius
       p.setXYZ(i,p.getX(i)*f,p.getY(i)*f,p.getZ(i)*f)
     }
   }

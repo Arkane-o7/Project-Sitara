@@ -13,7 +13,7 @@ struct PlanetRoute {
     long long forward{},up{},normal{};
     double height{},speed{},infinity{},brake{};
     Vec3 earth{},mars{},craft{};
-    std::vector<Vec3> points;
+    std::vector<Vec3> points,earthTrack,marsTrack;
     void snapshot(std::ostream&) const;
 };
 

@@ -27,7 +27,7 @@
           <label for="goal" class="eyebrow">Mission</label>
           <select id="goal">
             <option value="0">Reach space</option><option value="1">Make orbit</option>
-            <option value="2">Deliver a lab</option><option value="4">Raise the orbit</option><option value="5">Dock satellites</option><option value="6">Orbit the Moon</option><option value="7">Spacewalk</option><option value="3">Free flight</option>
+            <option value="2">Deliver a lab</option><option value="4">Raise the orbit</option><option value="5">Dock satellites</option><option value="6">Orbit the Moon</option><option value="7">Spacewalk</option><option value="8">Orbit Mars</option><option value="3">Free flight</option>
           </select>
           <p id="brief"></p>
         </div>
@@ -71,9 +71,9 @@
           <div><small>Perigee</small><b id="perigee"></b></div>
         </div>
         <div id="moonData" hidden>
-          <div><small>Moon alt.</small><b id="lunarHeight"></b></div>
-          <div><small>Speed</small><b id="lunarSpeed"></b></div>
-          <div><small>Vertical</small><b id="lunarClimb"></b></div>
+          <div><small id="remoteHeight">Moon alt.</small><b id="lunarHeight"></b></div>
+          <div><small id="remoteSpeed">Speed</small><b id="lunarSpeed"></b></div>
+          <div><small id="remoteClimb">Vertical</small><b id="lunarClimb"></b></div>
           <div><small>Δv left</small><b id="lunarFuel"></b></div>
           <div><small id="lunarHighLabel">High</small><b id="lunarHigh"></b></div>
           <div><small id="lunarLowLabel">Low</small><b id="lunarLow"></b></div>
@@ -126,6 +126,7 @@
         <div id="release">
           <button id="automatic" aria-pressed="true">Auto stage</button>
           <button id="moonOpen" class="bright" aria-keyshortcuts="N" hidden>Fly to Moon</button>
+          <button id="marsOpen" class="bright" aria-keyshortcuts="N" hidden>Fly to Mars</button>
           <button id="planOrbit" class="bright" aria-keyshortcuts="P" hidden>Change orbit</button>
           <button id="stopBurn" class="bright" aria-keyshortcuts="X" hidden>Stop burn</button>
           <button id="leaveLab" class="bright" aria-keyshortcuts="Enter" hidden>Spacewalk</button>
@@ -133,7 +134,7 @@
           <button id="stage" class="bright" aria-keyshortcuts="Enter">Stage</button>
         </div>
       </section>
-      <section id="moonControls" aria-label="Lunar flight" hidden>
+      <section id="moonControls" aria-label="Deep space flight" hidden>
         <div id="lunarPhase"><small id="moonPhase"></small><b id="toPass"></b></div>
         <div id="moonTravel">
           <button id="halfMoon">Halfway</button>

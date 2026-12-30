@@ -1,5 +1,5 @@
 import type {Mission,Programme} from './programme'
-import type {State,Simulator,Design,Pair,Journey,Spacewalk} from './vehicle'
+import type {State,Simulator,Design,Pair,Journey,PlanetFlight,Spacewalk} from './vehicle'
 import {assemble} from './vehicle'
 import type {V3} from '../pilot'
 
@@ -9,7 +9,7 @@ export type Fleet={active:number,clock:number,ships:Track[]}
 export type Operations={enabled:boolean,history:string[],last?:Fleet}
 export const empty=():Operations=>({enabled:false,history:[]})
 export const accepts=(line:string)=>typeof line==='string'&&line.length<=512&&
-  /^(go|walk|guide|repair|haul|grip|board|push -?[01] -?[01] -?[01] \d+|stage|inject \d+ \d+ -?\d+|brake \d+|sail \d+|deploy|dock|undock|hold|jet -?[01] -?[01] -?[01] \d+|link -?[01]|plan \d+ -?\d+ -?\d+ -?\d+|burn|cancel|helm -?\d+ \d+ \d+ [01] [01]|roll -?[01]|step \d+)$/.test(line)
+  /^(go|outbound \d+ \d+ -?\d+ -?\d+|cruise \d+|capture \d+|walk|guide|repair|haul|grip|board|push -?[01] -?[01] -?[01] \d+|stage|inject \d+ \d+ -?\d+|brake \d+|sail \d+|deploy|dock|undock|hold|jet -?[01] -?[01] -?[01] \d+|link -?[01]|plan \d+ -?\d+ -?\d+ -?\d+|burn|cancel|helm -?\d+ \d+ \d+ [01] [01]|roll -?[01]|step \d+)$/.test(line)
 
 export function validFleet(p:Programme){
   const f=p.fleet
@@ -50,8 +50,9 @@ export function launchLog(p:Programme,ship:Design,id:number){
 export function updateFlight(r:Mission,s:Track|State){
   r.phase=s.phase
   r.maxHeight=s.maxHeight
-  r.periapsis=s.periapsis
-  r.apoapsis=s.apoapsis
+  const planet='planet' in s?s.planet:undefined
+  r.periapsis=planet?.periapsis??s.periapsis
+  r.apoapsis=planet?.apoapsis??s.apoapsis
   r.tick=s.tick
   r.met=s.tick*.05
   r.winner ||= objective(s,r.ship,r.goal)===1
@@ -69,8 +70,14 @@ export function relative(active:Track,target:Track){
   return {range,closing,speed:Math.hypot(...v)}
 }
 
-export function objective(s:Pick<State,'period'|'maxHeight'|'periapsis'>&{lab?:Spacewalk|null,twins?:Pair|null,journey?:Journey|null},d:Design,goal:number){
+export function objective(s:Pick<State,'period'|'maxHeight'|'periapsis'>&{lab?:Spacewalk|null,twins?:Pair|null,journey?:Journey|null,planet?:PlanetFlight},d:Design,goal:number){
   const orbit=s.period>0
+  if(goal===8){
+    if(d.payload!==0)return 0
+    if(s.planet?.captured)return 1
+    if(s.planet)return s.planet.height<=7e6?.8:.55
+    return orbit?Math.max(0,Math.min(.3,s.periapsis/150000*.3)):0
+  }
   if(goal===7){
     if(d.payload!==3)return 0
     const t=s.lab

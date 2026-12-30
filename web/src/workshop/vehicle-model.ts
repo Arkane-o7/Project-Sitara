@@ -138,11 +138,11 @@ export function vehicleModel(assets:Assembly,blueprint:Design,s:State,low:boolea
     bolts(top,copper,1.035,r+.03,.105,.2,6)
     const line=curve.slice(1).map(([x,v])=>new T.Vector3(x,v,0))
     for(const side of [-1,1]){
-      const strip=new T.CatmullRomCurve3(line.map(p=>cargo===4||cargo===3?new T.Vector3(0,p.y,side*p.x):new T.Vector3(side*p.x,p.y,0)))
+      const strip=new T.CatmullRomCurve3(line.map(p=>cargo===4||cargo===3||cargo===0?new T.Vector3(0,p.y,side*p.x):new T.Vector3(side*p.x,p.y,0)))
       mesh(top,new T.TubeGeometry(strip,36,.016,5,false),graphite)
     }
     cuff(top,gap,cone-.075,cone-.036,r+.012)
-    if(cargo===4||cargo===3){
+    if(cargo===4||cargo===3||cargo===0){
       const shift=cargo===3?1.1:1
       // Matching shell halves use each separate rigid body's own centre.
       // The left half starts on -X and the right half on +X.

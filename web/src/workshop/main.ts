@@ -6,7 +6,8 @@ import {suitControls} from './spacewalk'
 import {pairControls} from './docking'
 import {orbitPanel} from './orbit-panel'
 import {lunarHUD,lunarPanel,interval} from './lunar-panel'
-import {Simulator,onWalk,isBurning,canPlan,canDepart,type Route,type State,type Design} from './vehicle'
+import {planetPanel,planetHUD,marsCoast} from './planet-panel'
+import {Simulator,canTransfer,canCapture,type PlanetRoute,onWalk,isBurning,canPlan,canDepart,type Route,type State,type Design} from './vehicle'
 import {editor} from './editor'
 import {Archive,missions,guidance,objective,type Mission} from './programme'
 import {library,manual} from './library'
@@ -29,6 +30,7 @@ async function start(){
   let run:Mission|undefined
   let coasting=false,stopCoast=false
   let route:Route|undefined
+  let planetRoute:PlanetRoute|undefined
   let state:State
   let playing=false,photo=false,busy=false,paused=false,dirty=false
   let residual=0,lastSave=0,frameAt=performance.now()
@@ -113,7 +115,7 @@ async function start(){
     draw()
   },fail})
   function draw(){
-    view.draw(state,route??run?.route)
+    view.draw(state,route??run?.route,planetRoute??run?.planetRoute)
     if(playing)audio.send(paused||panel.open||photo?undefined:view.mix(state,speed()))
     dirty=false
   }
@@ -162,7 +164,7 @@ async function start(){
   function help(){
     if(panel.open){panel.close();return}
     open('How to play')
-    manual(playing,playing&&!!state.twins,playing&&!!state.journey,playing&&onWalk(state))
+    manual(playing,playing&&!!state.twins,playing&&!!state.journey,playing&&onWalk(state),playing&&(!!state.planet||run?.goal===8))
     if(playing){
       const soundPanel=tag('details')
       soundPanel.append(tag('summary','Sound and captions'))
@@ -208,8 +210,9 @@ async function start(){
     text('advice',guidance(s,run.ship,run.goal))
     pair.draw(s,run.ship)
     lunarHUD(s,run.route,coasting)
+    planetHUD(s,run.planetRoute,coasting)
     suit.draw(s,run.ship)
-    if(s.twins||s.journey||onWalk(s))return
+    if(s.twins||s.journey||s.planet||onWalk(s))return
     text('angles',Math.round(s.pitch)+'° ↑  '+Math.round(s.yaw)%360+'°')
     text('assist',steer?'Guidance on':'Guidance off')
     pressed(button('assist'),steer)
@@ -223,11 +226,13 @@ async function start(){
     button('stopBurn').hidden=!burning
     const deploying=!button('deploy').hidden||!button('leaveLab').hidden
     const lunar=(run.goal===6||run.goal===3&&!deploying)&&canDepart(s)
+    const mars=(run.goal===8||run.goal===3)&&!run.slot&&canTransfer(s,run.ship)
     button('moonOpen').hidden=!lunar
+    button('marsOpen').hidden=!mars
     stage.hidden=burning||deploying||plan&&last
-    button('planOrbit').hidden=!plan||lunar&&(!last||deploying)
-    button('planOrbit').classList.toggle('bright',!lunar)
-    button('automatic').hidden=lunar||deploying||plan&&!last
+    button('planOrbit').hidden=!plan||lunar&&(!last||deploying||mars)
+    button('planOrbit').classList.toggle('bright',!lunar&&!mars)
+    button('automatic').hidden=lunar||mars||deploying||plan&&!last
     for(const item of document.querySelectorAll<HTMLButtonElement>('#steering button,#automatic'))item.disabled=burning
     input('throttle').disabled=burning
     stage.disabled=burning||(solid?s.solidFuel>0:last)||s.phase!=='flying'
@@ -286,6 +291,7 @@ async function start(){
     shop.save()
     void audio.enable()
     const ops=archive.data.fleet
+    if(archive.data.goal===8)asFleet=false
     const next=(ops.last?.ships.at(-1)?.id??0)+1
     const response=await sim.request(asFleet?'depart '+next:'go')
     if(response.result){
@@ -351,9 +357,15 @@ async function start(){
     if(state.inserted&&!previous.inserted&&!isBurning(state)){
       power=0
       rate(1)
-      tell(active.goal===7?'Orbit reached · Press Enter to go outside.':active.goal===6?'Parking orbit · Choose Fly to Moon.':active.ship.payload===4?'Orbit reached · Deploy the satellites.':'Orbit reached · Press 4 for the map or P to plan a burn.')
+      tell(active.goal===8?'Parking orbit · Choose Fly to Mars.':active.goal===7?'Orbit reached · Press Enter to go outside.':active.goal===6?'Parking orbit · Choose Fly to Moon.':active.ship.payload===4?'Orbit reached · Deploy the satellites.':'Orbit reached · Press 4 for the map or P to plan a burn.')
     }
     if(line==='cancel'&&!state.journey)delete active.route
+    if(!state.planet&&!isBurning(state))delete active.planetRoute
+    if(!previous.planet&&state.planet){
+      camera('chase')
+      held.clear()
+      rate(1)
+    }
     if(!previous.journey&&state.journey&&view.mode()==='track')camera('chase')
     const lab=state.lab
     if(lab&&(lab.mode!==previous.lab?.mode||lab.fixed!==previous.lab?.fixed)){
@@ -387,7 +399,9 @@ async function start(){
       rate(1)
       defaults(state)
       save()
-      tell((state.burn.status==='complete'?'Burn complete':'Burn stopped')+' · '+state.burn.delivered.toFixed(1)+' m/s')
+      if(!previous.planet&&state.planet)tell('Probe released · Space to watch it unfold')
+      else if(state.planet?.captured)tell('Mars orbit · Goal met')
+      else tell((state.burn.status==='complete'?'Burn complete':'Burn stopped')+' · '+state.burn.delivered.toFixed(1)+' m/s')
     }
     if(!auto&&(previous.solidFuel>0&&!state.solidFuel||previous.fuel[previous.active]>0&&!state.fuel[state.active]))rate(1)
     if(state.phase!=='flying'||state.active!==previous.active||performance.now()-lastSave>1500)save()
@@ -401,7 +415,9 @@ async function start(){
       let count=Math.floor(residual+1e-8)
       residual-=count
       while(count>0&&run&&state.phase==='flying'){
-        const ticks=Math.min(count,24000)
+        const untilEnd=state.planet?Math.round(725760000-state.world*20):Infinity
+        const ticks=Math.min(count,24000,untilEnd)
+        if(ticks<=0){pause(true);tell('End of dated flight window · Open Flight log');break}
         await execute('step '+ticks)
         count-=ticks
       }
@@ -419,12 +435,12 @@ async function start(){
     while(busy)await new Promise(resolve=>setTimeout(resolve,1))
   }
   let forecast:State|undefined
-  async function planOrbit(lunar=false){
-    const allowed=()=>lunar?(state.journey?!isBurning(state):canDepart(state)):canPlan(state)
+  async function planOrbit(lunar=false,mars=false){
+    const allowed=()=>mars?(state.planet?canCapture(state):!!run&&!run.slot&&canTransfer(state,run.ship)):lunar?(state.journey?!isBurning(state):canDepart(state)):canPlan(state)
     if(!playing||photo||panel.open||!allowed()||coasting)return
     cleanPanel()
     const original=view.mode()
-    open(lunar?(state.journey?'Lunar braking':'Fly to the Moon'):'Change orbit')
+    open(mars?(state.planet?'Mars braking':'Fly to Mars'):lunar?(state.journey?'Lunar braking':'Fly to the Moon'):'Change orbit')
     await settle()
     if(!panel.open||!run||!allowed()){panel.close();return}
     // Apply any pending helm edit before copying the flight for the map.
@@ -432,11 +448,12 @@ async function start(){
     if(!allowed()){panel.close();tell('Cut power to plan a burn.');return}
     camera('map')
     let committed=false
-    const planner=lunar?lunarPanel:orbitPanel
+    const planner=mars?planetPanel:lunar?lunarPanel:orbitPanel
     pendingCleanup=planner(sim,state,{
-      preview(value?:State,path?:Route){
+      preview(value?:State,path?:Route|PlanetRoute){
         forecast=value
-        route=path
+        route=path&&'moon' in path?path:undefined
+        planetRoute=path&&'gate' in path?path:undefined
         view.forecast(panel,value)
         dirty=true
       },
@@ -446,9 +463,12 @@ async function start(){
         button('closePanel').disabled=true
         try{
           if(lunar)await view.prepareMoon()
+          if(mars)await view.prepareMars()
           await execute(command)
           if(!isBurning(state))throw Error('The flight changed. Plan again.')
           if(route)run.route=route
+          if(planetRoute)run.planetRoute=planetRoute
+          if(command.startsWith('capture '))delete run.planetRoute
           if(command.startsWith('brake '))delete run.route
           if(!watch)await execute('burn')
           else if(forecast.burn.target-state.tick>1200){
@@ -463,7 +483,7 @@ async function start(){
           defaults(state)
           committed=true
           rate(1)
-          if(lunar)camera('chase')
+          if(lunar||mars)camera('chase')
           else if(watch)camera(original==='map'?'chase':original)
           pause(!watch)
           residual=0
@@ -476,6 +496,7 @@ async function start(){
       close(){
         forecast=undefined
         route=undefined
+        planetRoute=undefined
         view.forecast()
         if(!committed)camera(original)
         dirty=true
@@ -490,9 +511,23 @@ async function start(){
     }
     void planOrbit(true).catch(fail)
   }
-  button('moonOpen').onclick=button('lunarBrake').onclick=toMoon
+  function toMars(){
+    if(!run)return
+    if(!state.planet&&!canTransfer(state,run.ship)){
+      tell('Park a survey probe between 150 and 950 km with a full upper stage.')
+      return
+    }
+    if(state.planet&&!canCapture(state)){
+      tell(state.planet.captured?'In orbit · Try V for a survey view.':'Wait for the braking point within 7,000 km of Mars.')
+      return
+    }
+    void planOrbit(false,true).catch(fail)
+  }
+  button('moonOpen').onclick=toMoon
+  button('marsOpen').onclick=toMars
+  button('lunarBrake').onclick=()=>state.planet?toMars():toMoon()
   async function coast(ticks:number){
-    if(!run||!playing||coasting||panel.open||photo||!state.journey||isBurning(state)||ticks<=0)return
+    if(!run||!playing||coasting||panel.open||photo||(!state.journey&&!state.planet)||isBurning(state)||ticks<=0)return
     const target=state.tick+ticks
     coasting=true
     stopCoast=false
@@ -514,7 +549,7 @@ async function start(){
       while(!stopCoast&&state.phase==='flying'&&state.tick<target){
         const from=state.tick
         const start=performance.now()
-        await execute('sail '+Math.min(chunk,target-from))
+        await execute((state.planet?'cruise ':'sail ')+Math.min(chunk,target-from))
         if(shared){
           const next=chunk*40/Math.max(1,performance.now()-start)
           chunk=Math.max(1000,Math.min(chunk*2,120000,Math.round(next)))
@@ -533,15 +568,18 @@ async function start(){
       draw()
       if(state.phase!=='flying')report()
       else if(stopCoast)tell('Coast stopped · Space resumes')
+      else if(run.planetRoute?.gate===state.tick)tell('Braking point · Brake to orbit Mars')
+      else if(run.planetRoute?.arrival===state.tick)tell('Closest pass · V looks down at Mars')
+      else if(run.planetRoute&&run.planetRoute.arrival-state.tick===72000)tell('One hour to Mars · V looks ahead')
       else if(run.route?.arrival===state.tick)tell('Closest pass · Brake to stay at the Moon.')
       else if(run.route&&run.route.arrival-state.tick===12000)tell('10 min to pass · V looks at the Moon')
       frameAt=performance.now()
     }
   }
-  button('coastMoon').onclick=()=>void coast((run?.route?.arrival??0)-state.tick).catch(fail)
-  button('approachMoon').onclick=()=>void coast((run?.route?.arrival??0)-state.tick-12000).catch(fail)
-  button('halfMoon').onclick=()=>void coast(interval(state,run?.route)).catch(fail)
-  button('moonLap').onclick=()=>void coast(Math.round((state.journey?.period??0)*20)).catch(fail)
+  button('coastMoon').onclick=()=>void coast(state.planet?marsCoast(state,run?.planetRoute,'gate'):(run?.route?.arrival??0)-state.tick).catch(fail)
+  button('approachMoon').onclick=()=>void coast(state.planet?marsCoast(state,run?.planetRoute,'approach'):(run?.route?.arrival??0)-state.tick-12000).catch(fail)
+  button('halfMoon').onclick=()=>void coast(state.planet?marsCoast(state,run?.planetRoute,'short'):interval(state,run?.route)).catch(fail)
+  button('moonLap').onclick=()=>void coast(state.planet?marsCoast(state,run?.planetRoute,'lap'):Math.round((state.journey?.period??0)*20)).catch(fail)
   button('stopCoast').onclick=()=>{stopCoast=true}
   function stopBurn(){
     if(!isBurning(state))return
@@ -575,12 +613,16 @@ async function start(){
   function report(){
     if(!run)return
     const ended=state.phase!=='flying'
-    open(ended?(state.phase==='impact'?'Surface impact':'Vehicle lost'):'Flight log')
+    open(ended?(state.planet?'Probe lost':state.phase==='impact'?'Surface impact':'Vehicle lost'):'Flight log')
     if(ended)button('closePanel').hidden=true
     contents.append(tag('h3',run.ship.name+' · T+'+clock(state.time)),
       tag('p',run.winner?'Goal met. '+missions[run.goal].title:missions[run.goal].brief),
       tag('p','Peak '+distance(state.maxHeight)+' · '+state.maxLoad.toFixed(1)+' g · '+(state.maxQ/1000).toFixed(1)+' kPa'),
       tag('p',guidance(state,run.ship,run.goal)))
+    const m=state.planet
+    if(m)contents.append(tag('p','Mars · '+(m.entry?'Atmospheric entry':m.captured?
+      distance(m.periapsis)+' × '+distance(m.apoapsis):'Closest so far '+distance(m.minimum))+' · '+
+      m.propellant.toFixed(1)+' kg left · '+Math.floor(state.reserve)+' m/s · '+m.lightTime.toFixed(1)+' s one-way signal time'))
     const j=state.journey
     if(j)contents.append(tag('p','Moon · '+(j.impact?'Surface impact':j.captured?
       distance(j.periapsis)+' × '+distance(j.apoapsis):'Closest so far '+distance(j.minimum))+' · '+Math.floor(state.reserve)+' m/s left'))
@@ -616,6 +658,7 @@ async function start(){
       if(latest.tick!==r.tick||latest.phase!==r.phase||Math.abs(latest.maxHeight-r.maxHeight)>.001)
         throw Error('This recording belongs to another simulation revision.')
       if(latest.journey||r.route)await view.prepareMoon()
+      if(latest.planet||r.planetRoute)await view.prepareMars()
       state=latest
       run=r
       panel.close()
@@ -722,7 +765,17 @@ async function start(){
     if(photo)return
     if((k===' '||k==='enter')&&e.target instanceof HTMLButtonElement&&e.target.matches(':focus-visible'))return
     if(suit.key(state,k,e.repeat)){e.preventDefault();return}
-    if(k==='n'&&!state.twins&&!e.repeat){e.preventDefault();toMoon();return}
+    if(k==='n'&&!state.twins&&!e.repeat){
+      e.preventDefault()
+      if(state.planet||run?.goal===8)toMars()
+      else toMoon()
+      return
+    }
+    if(state.planet&&['w','a','s','d','q','e','[',']','enter','g','p'].includes(k)){
+      e.preventDefault()
+      if(k==='p'&&!e.repeat)toMars()
+      return
+    }
     if(state.journey&&['w','a','s','d','q','e','[',']','enter','g','p'].includes(k)){
       e.preventDefault()
       if(k==='p'&&!e.repeat)toMoon()
@@ -843,7 +896,7 @@ async function start(){
     frameAt=performance.now()
   }
   window.render_game_to_text=()=>JSON.stringify({mode:view.mode(),state,playing,paused,photo,recording:files.active(),
-    scene:view.stats(),forecast,route:route??run?.route,coasting,fleet:fleetState(),design:run?.ship??shop.design(),goal:archive.data.goal,won:run?.winner,
+    scene:view.stats(),forecast,route:route??run?.route,planetRoute:planetRoute??run?.planetRoute,coasting,fleet:fleetState(),design:run?.ship??shop.design(),goal:archive.data.goal,won:run?.winner,
     report:panel.open?contents.textContent:undefined,sound:audio.report(),coordinates:'Inertial SI. Body +Z toward nose.'})
   $('#interface').hidden=false
   $('#loading').hidden=true

@@ -24,10 +24,10 @@ export function library(archive:Archive,d:Design,open:(d:Design)=>void,resume:(r
     }
   }
   contents.append(tag('h3','Starting points'))
-  const descriptions=['Survey · orbit','One stage · suborbital','Capsule · orbit','Heavy lift · lab','Twin satellites · dock','Evening · Moon','Spacewalk · repair a lab']
+  const descriptions=['Survey · orbit','One stage · suborbital','Capsule · orbit','Heavy lift · lab','Twin satellites · dock','Evening · Moon','Spacewalk · repair a lab','Survey probe · Mars']
   for(const [index,design] of designs.entries()){
     const use=action(design.name,()=>{
-      p.goal=[1,0,1,2,5,6,7][index]
+      p.goal=[1,0,1,2,5,6,7,8][index]
       open(design)
     })
     use.append(tag('small',descriptions[index]))
@@ -36,7 +36,7 @@ export function library(archive:Archive,d:Design,open:(d:Design)=>void,resume:(r
   if(p.runs.length){
     contents.append(tag('h3','Flight history'))
     for(const run of p.runs){
-      const replay=action(run.ship.name,()=>open(run.ship))
+      const replay=action(run.ship.name,()=>{p.goal=run.goal;open(run.ship)})
       replay.append(tag('small',(run.winner?'Goal met · ':'')+distance(run.maxHeight)))
       const choose=row(replay)
       if(run.phase==='flying')choose.append(action('Resume',()=>resume(run)))
@@ -45,13 +45,19 @@ export function library(archive:Archive,d:Design,open:(d:Design)=>void,resume:(r
   }
 }
 
-export function manual(flying:boolean,twins=false,lunar=false,walking=false){
+export function manual(flying:boolean,twins=false,lunar=false,walking=false,planet=false){
   const tips=walking?[
     ['Move in short pulses','W moves up toward the nose, S toward the engines. A and D move sideways. Q pushes out, E moves in. Tap the opposite direction to slow down or press H to brake.'],
     ['Find the panel','Enter guides you to the amber socket. A manual pulse takes over. Within 18 cm and slower than 6.5 cm/s, press Enter to reconnect the array. The panels unfold in sunlight or shade. Only sunlight generates power.'],
     ['Get home','Press Enter to guide back and Enter again to board. Reel in uses the tether even with no gas. Boarding early ends this attempt. A hard strike triggers retrieval.'],
     ['Look around','V cycles Follow, Suit, Helmet and Map. F2 pauses for a picture. F3 records. 1 flies at normal speed, 2 at 5×. Space pauses and resumes.'],
     ['Training equipment','The lab, suit and task are fictional. The airlock and suit orientation are assisted. The gas and tether forces come from the simulation.']
+  ]:planet?[
+    ['Aiming','On the last stage in a low parking orbit choose Fly to Mars. Travel time and pass height change the burn. Fine adjustments in mm/s can move the path by thousands of kilometres.'],
+    ['Coasting','Halfway pauses on the crossing. Approach stops one hour before the forecast pass. Braking point allows for the turn and burn. Space stops a coast.'],
+    ['Arrival','Choose Brake at the braking point. Inspect the new high and low points. Brake now runs to cutoff. Watch burn lets you stop with X. Fly past skips braking.'],
+    ['Orbit','The probe needs a closed orbit above 125 km. Atmospheric entry ends this flight. V changes view. Use 4 for the map, F2 for a photo and F3 to record.'],
+    ['On board','Commands act on the probe. Signal time is the one-way light time to Earth. This is a fictional solo mission.']
   ]:lunar?[
     ['Coast to the Moon','Halfway and Closest pass advance the actual flight. Both pause. A second craft in the fleet also advances. The predicted pass comes from your last departure burn.'],
     ['Slow down','At the pass choose Brake. A short burn can leave you on a flyby. Too much braking can bring the low point below the ground. Check the map and choose a speed before firing. X stops a burn in progress.'],
@@ -70,6 +76,7 @@ export function manual(flying:boolean,twins=false,lunar=false,walking=false){
     ['Change orbit','Coast above 100 km. P forecasts a burn in the current stage. Raise lifts the far side, Round lifts the low point, and Lower can put you back into the atmosphere. Fly now advances the simulation to cutoff. Watch skips waits over a minute until 12 seconds before ignition. X stops the manoeuvre.'],
     ['Change time','Space pauses. 1, 2 and 3 select 1×, 5× and 20×. Choose 100× in the time menu. Accelerated time suspends sound.'],
     ['Go outside','Launch Vihari 01 from My rockets. In orbit choose Spacewalk. Enter guides you to the service panel. H brakes.'],
+    ['Visit Mars','Try Lohit 01 in My rockets. Fly to Mars opens a departure forecast in low Earth orbit. This long trip uses a solo clock.'],
     ['Visit the Moon','Start Chandra 01 or choose Orbit the Moon. Fly to Moon opens a forecast in parking orbit. Choose a pass height and see how small speed corrections change it. N opens the plan.'],
     ['Dock a pair','Launch the Twin satellites to an orbit with a low point of 150 km or higher. Deploy separates both satellites from the carrier. Press ? again for chaser controls.'],
     ['Fly a fleet','From the hangar choose Fleet, then Launch with fleet. Press L during a programme flight to switch spacecraft. Both keep flying when you resume. Solo practice has its own clock.'],
@@ -81,6 +88,7 @@ export function manual(flying:boolean,twins=false,lunar=false,walking=false){
     ['3. Check lift','Thrust / weight must exceed 1 to lift off. More fuel can make a rocket too heavy. A light payload helps both lift and range. Ideal Δv estimates a speed change before gravity and drag losses.'],
     ['4. Launch','Guidance and staging start on. Use W and S to take over. Press ? for flight controls and 4 for the orbit map.'],
     ['Spacewalk','Choose Vihari 01 for a lab mission. In orbit open the airlock, restore the array and bring the operator back.'],
+    ['Orbit Mars','Choose Lohit 01. Launch solo, use 100× to park above Earth and select Fly to Mars. Depart, go to Braking point and brake to stay.'],
     ['Orbit the Moon','Choose Chandra 01 in My rockets for an evening launch with a light survey probe. Coast to Earth orbit on guidance, then plan a lunar pass and brake.'],
     ['Meet in orbit','Choose Dock satellites to fit a pair on your rocket. Launch to orbit, deploy and guide the two ports together. My rockets includes Saathi 01, a ready-to-fly example.'],
     ['More than one craft','Open Fleet to launch several rockets on a shared clock. A second launch starts where the first left off. Solo flights wait for you to return.'],

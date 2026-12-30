@@ -11,6 +11,7 @@ from earth_data import NIGHT_CROP, PENINSULA, GLOBAL_NIGHT
 from shore import HASH as SHORE_HASH
 import terrain
 import lunar_maps
+import mars_maps
 import zlib
 from first_cut import encode as cut_patch
 from scenario import resolve
@@ -30,7 +31,7 @@ COPIES = {**{k: ROOT/"build/wasm"/k for k in WASM},
           "reference.json": ROOT/"missions/gaganyaan/reference.json",
           "sources.json": ROOT/"research/sources.json",
           "three-LICENSE.txt": ROOT/"web/node_modules/three/LICENSE"}
-FILES = set(COPIES) | lunar_maps.FILES | set("""
+FILES = set(COPIES) | lunar_maps.FILES | mars_maps.FILES | set("""
 T_Mist.png T_Ripples.png T_Weather.png T_Grove.png orbit.csv region.jpg night.bin peninsula.jpg peninsula-night.bin
 night-world.bin night-world-low.bin
 shar-low.bin shar.bin cut.bin cut-low.bin shar.jpg site.json sriharikota.jpg
@@ -218,6 +219,7 @@ def validate(folder=DATA):
     try:
         check_models(folder, stamps)
         lunar_maps.check(folder)
+        mars_maps.check(folder)
     except (OSError, ValueError, KeyError, struct.error, zlib.error) as exc:
         errors.append(str(exc))
     try:

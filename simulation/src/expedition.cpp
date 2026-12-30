@@ -41,8 +41,11 @@ void Expedition::separate(Workshop& w){
     const double releaseSpeed=.83;
     const auto add=[&](Vec3 location,Vec3 kick,Vec3 spin,double kg,int part){
         const auto state=split(location,kick);
-        nearby.push_back({Loose{state+origin,q,spin,kg,12.,location.z,part,w.time()},w.tick});
-        w.debris.push_back({state,q,spin,kg,12.,location.z,part,w.time()});
+        // The half-shell meshes use the stack datum. Detached liquid
+        // stages use their own aft end, as they do in Workshop::drop.
+        const double centre=part>=100?location.z:location.z-w.design.base(w.active);
+        nearby.push_back({Loose{state+origin,q,spin,kg,12.,centre,part,w.time()},w.tick});
+        w.debris.push_back({state,q,spin,kg,12.,centre,part,w.time()});
     };
     w.debris.clear();
     for(int sign:{-1,1})

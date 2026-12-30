@@ -85,11 +85,16 @@ void closestPass(const Workshop& cut,double arrival,PlanetRoute& result){
     const auto at=[&](int ticks){return cut.start+(start+ticks)*h;};
     const int span=int((arrival+8*day-cut.world())/h);
     result.earth=planetEarth(cut.world()).r;
+    const auto sample=[&](){
+        result.points.push_back(s.r);
+        result.earthTrack.push_back(planetEarth(at(elapsed)).r);
+        result.marsTrack.push_back(planetMars(at(elapsed)).r);
+    };
     auto local=s+planetMars(at(0))*-1.;
     while(elapsed<span){
         const auto t=at(elapsed);
         if(elapsed-last>=3*86400*20){
-            result.points.push_back(s.r);
+            sample();
             last=elapsed;
         }
         int n=std::min(solarSpan(s,t),span-elapsed);
@@ -115,7 +120,7 @@ void closestPass(const Workshop& cut,double arrival,PlanetRoute& result){
         local=after;
         if(found)break;
     }
-    result.points.push_back(s.r);
+    sample();
     result.ticks=elapsed;
     result.height=local.r.length()-marsRadius;
     result.speed=local.v.length();
@@ -225,8 +230,14 @@ void PlanetRoute::snapshot(std::ostream& o) const{
      <<",\"brakeAt\":"<<brakeAt<<",\"height\":"<<height<<",\"speed\":"<<speed
      <<",\"infinity\":"<<infinity<<",\"brake\":"<<brake<<",\"earth\":";
     vec(o,earth);o<<",\"mars\":";vec(o,mars);o<<",\"position\":";vec(o,craft);
-    o<<",\"points\":[";
-    for(unsigned i=0;i<points.size();++i){if(i)o<<',';vec(o,points[i]);}
-    o<<"]}";
+    const auto line=[&](const char* label,const std::vector<Vec3>& trace){
+        o<<",\""<<label<<"\":[";
+        for(unsigned i=0;i<trace.size();++i){if(i)o<<',';vec(o,trace[i]);}
+        o<<']';
+    };
+    line("points",points);
+    line("earthTrack",earthTrack);
+    line("marsTrack",marsTrack);
+    o<<'}';
 }
 }

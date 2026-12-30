@@ -43,7 +43,7 @@ Linux     Run python3 serve_web.py from this folder
 
 Play at http://127.0.0.1:4179/flight.html. Ctrl+C stops the server.
 Try Start Sitara Low or add --low. First flight teaches the controls.
-Build rocket > My rockets has Chandra 01 for the Moon and Vihari 01 for EVA.
+Build rocket > My rockets has Chandra for the Moon, Lohit for Mars and Vihari for EVA.
 Choose History for the pad test and TV-D1. Enter acts. N flies to a cue.
 
 Fly a launch
@@ -170,6 +170,25 @@ Lunar data and imagery are credited to NASA JPL SSD Horizons, NASA
 Scientific Visualization Studio / Ernie Wright, NASA GSFC / Arizona
 State University LROC and NASA GSFC LOLA. Only local educational use.
 No endorsement by NASA or ISRO.
+
+Orbit Mars
+
+Build rocket, My rockets, Lohit 01. Launch, then choose 100x. The rocket
+slows to 1x in parking orbit. Choose Fly to Mars and set the number of
+days and pass height. Open Fine adjustments and add 100 mm/s forward
+to see what can go wrong. Clear it with the 268 days preset.
+
+Depart stops at probe release. Press Space to see the fairing open.
+Watch burn follows the same departure and lets you cut the engine with X.
+Approach pauses one hour before the pass. Press V to see Mars or press it
+again to look along the wing. Choose Braking point, Brake and Brake now.
+Try a smaller burn for a flyby. Going below 125 km loses the probe.
+Use Flight log to retry. My rockets keeps your earlier flight records.
+
+Lohit is a fictional solo exercise. Your fleet keeps its own clock.
+Controls act on board. Signal shows the one-way light time to Earth.
+Mars data courtesy NASA/JPL-Caltech, USGS, NASA Planetary Data System,
+the MGS MOLA team, JPL Solar System Dynamics and NASA NAIF.
 
 Astronaut career
 

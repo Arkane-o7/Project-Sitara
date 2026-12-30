@@ -4246,5 +4246,59 @@
     "supports": "Clean room photograph, deployed form, solar and instrument placement and Mars views.",
     "limit": "Comparison only. The flight design and surfaces are original or separately credited.",
     "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X37",
+    "publisher": "NASA Science / NASA JPL-Caltech / USGS",
+    "title": "Mars image texture from Viking",
+    "url": "https://science.nasa.gov/3d-resources/mars/",
+    "supports": "1440 by 720 Mars colour mosaic and relief registration reference.",
+    "limit": "Viking-era, processed colour. A static base for the educational simulator. No current weather.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X38",
+    "publisher": "NASA Planetary Data System / Washington University",
+    "title": "Mars Global Surveyor MOLA gridded data",
+    "url": "https://pds-geosciences.wustl.edu/missions/mgs/megdr.html",
+    "supports": "MEGDR products, data interpretation and links to 16 pixels per degree topography, radius and labels.",
+    "limit": "Interpolated where samples are absent. The areoid and reference sphere are different surfaces.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X39",
+    "publisher": "NASA PDS Geosciences",
+    "title": "MEGT90N000EB data label",
+    "url": "https://pds-geosciences.wustl.edu/mgs/urn-nasa-pds-mgs_mola_topography_derived/meg016/megt90n000eb.xml",
+    "supports": "Planetocentric north-first MOLA elevation above the areoid. Signed, big-endian metre samples.",
+    "limit": "Geometric check and shading. The mission terminates at the atmospheric interface.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X40",
+    "publisher": "NASA PDS Geosciences",
+    "title": "MEGR90N000EB data label",
+    "url": "https://pds-geosciences.wustl.edu/mgs/urn-nasa-pds-mgs_mola_topography_derived/meg016/megr90n000eb.xml",
+    "supports": "Total planetary radius grid. Add 3,396,000 metres to the signed MSB samples.",
+    "limit": "Different zero from MEGT. It describes the solid surface.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X41",
+    "publisher": "NASA Goddard",
+    "title": "Mars Fact Sheet",
+    "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+    "supports": "Mean atmospheric scale height of about 11 km used for the visual column.",
+    "limit": "Dust opacity, polar haze colour, ice and exposure are estimates.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X42",
+    "publisher": "USGS Astrogeology Science Center",
+    "title": "Mars Viking Global Color Mosaic 925 m",
+    "url": "https://astrogeology.usgs.gov/search/map/mars_viking_global_color_mosaic_925m",
+    "supports": "Simple cylindrical, planetocentric, 180 degree domain. USGS states public domain with no use constraints.",
+    "limit": "Synthetic green, incomplete bands, photometric and positional differences from MOLA. Assess before use.",
+    "reviewed": "2026-12-30"
   }
 ]

@@ -30,6 +30,10 @@ def expedition(send):
     assert 240<route['ticks']/1728000<285
     assert 280e3<route['height']<550e3,route['height']
     assert 3000<route['infinity']<5000
+    assert len(route['points'])==len(route['earthTrack'])==len(route['marsTrack'])
+    assert route['mars']==route['marsTrack'][-1] and route['earth']==route['earthTrack'][0]
+    assert math.isclose(math.dist(route['points'][-1],route['mars'])-3389500,route['height'],abs_tol=.001)
+    assert math.dist(route['marsTrack'][0],route['mars'])>1e11
     print('Command',route['command'],'duration',route['ticks']/1728000,
           'days at',route['height']/1000,'km. Arrival excess',route['infinity'])
     def inject():
@@ -44,6 +48,8 @@ def expedition(send):
     def cruise(ticks):
         return shop('cruise '+str(ticks))['state']
     assert len(cut['debris'])==3 and cut['planet']['stageFuel']>0
+    stage=next(p for p in cut['debris'] if p['part']==home['active'])
+    assert 0<stage['centre']<home['stages'][-1]['length'],stage['centre']
     assert math.isclose(sum(item['mass'] for item in cut['debris'])+cut['mass'],
                         home['mass']-home['fuel'][2]+cut['planet']['stageFuel'],abs_tol=1e-6)
     for bad in ('cruise 0','cruise 725760000','step 25000','capture 0','brake 0',
