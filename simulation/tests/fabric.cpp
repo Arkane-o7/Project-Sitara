@@ -155,10 +155,23 @@ int main() {
             auto pts=sample(lod);
             CHECK(si_fabric_floats(f)==1 && !pts.empty() && si_fabric_size(f,1)>36);
             CHECK(std::abs(width(pts)-2.*bag[3])<.012);
+            int tape[3]{};
             for(size_t j=0;j<pts.size();j+=SI_RIG_STRIDE) {
                 const double r=std::hypot(pts[j],pts[j+1]-1.46,pts[j+2]-1.42);
-                CHECK(std::abs(r-bag[3])<.006);
+                CHECK(r<=bag[3]+1e-5 && r>bag[3]-.005);
+                // Branching reinforcement must live on the lit fabric,
+                // irrespective of the chosen eye or current fill.
+                if(pts[j+7]>.35f) {
+                    const double outward=(pts[j+1]-1.46)/r;
+                    ++tape[outward>.6?0:outward<-.3?2:1];
+                    CHECK(pts[j]*pts[j+3]+(pts[j+1]-1.46)*pts[j+4]+
+                          (pts[j+2]-1.42)*pts[j+5]>.98*r);
+                }
             }
+            for(int n:tape) CHECK(n>=6);
+            s[SI_RIG_EYE+1]=75.;
+            CHECK(sample(lod)==pts);
+            s[SI_RIG_EYE+1]=-75.;
         }
     }
     bag[3]=0;

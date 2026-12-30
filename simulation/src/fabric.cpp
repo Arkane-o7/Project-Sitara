@@ -196,41 +196,67 @@ struct si_fabric {
         const int lon=low?24:48,lat=low?12:24;
         const Vec3 side=pole.cross(top);
         const auto across=[&](double angle){return top*std::cos(angle)+side*std::sin(angle);};
-        const Vec3 dye{.88,.118,.025};
+        const Vec3 dye{.92,.146,.041};
         for(int j=0;j<=lon;++j) {
             const double a=tau*j/lon;
             const Vec3 ray=across(a),perp=pole.cross(ray);
             const double ridge=std::cos(a*12.);
+            const double seam=std::pow(.5+.5*ridge,4.);
             for(int i=0;i<=lat;++i) {
                 const double v=pi*i/lat;
                 const double x=std::cos(v),w=std::sin(v);
                 const Vec3 n=pole*x+ray*w;
                 const bool ring=i==lat/6 || i==lat/2;
-                const double fold=(ring?.004:.001)+w*(.002+.002*ridge);
-                const Vec3 normal=(n+perp*(.038*std::sin(a*12.)*w)).unit();
-                const double shade=(ring?.70:i<lat/6?.88:1.)*(.953-.047*ridge*w);
+                const double crease=.5+.5*std::sin(a*7.+v*14.+.33*std::sin(a*4.));
+                const double fold=.0033+(ring?.0028:.0)+w*(.0018*seam+.0008*crease);
+                const Vec3 normal=(n+perp*(.037*std::sin(a*12.)*w)+
+                    (ray*x-pole*w)*(.032*(crease-.5)*w)).unit();
+                const double shade=(ring?.69:i<lat/6?.91:1.)*(1.-(.13*seam+.05*crease)*w);
                 const auto q=mesh.size();
                 mesh.point(centre+n*(radius*(1.-fold)),normal,dye*shade);
                 if(i && j)mesh.panel(q-lat-2,q-lat-1,q,q-1);
             }
         }
-        const double tape=std::min(.018,radius*.06);
+        // A strip fixed to the envelope has a radial normal, not a
+        // camera-facing cross-section. Limit each chord to 0.12 radians
+        // so the centre stays clear of the underlying fabric even on Low.
+        const double tape=std::min(.024,radius*.071);
         for(int arm=0;arm<3;++arm) {
             const double a=tau*arm/3.;
-            const auto seam=[&](double t,double da=0.){
-                const double angle=.99+1.30*t;
-                return centre+(pole*std::cos(angle)+across(a+da)*std::sin(angle))*(radius*1.004);
+            const auto patch=[&](double angle0,double sweep,double spread,double width,int count) {
+                Vec3 tip;
+                for(int i=0;i<=count;++i) {
+                    const double t=double(i)/count;
+                    const double v=angle0+sweep*t, lon0=a+spread*t;
+                    const Vec3 radial=pole*std::cos(v)+across(lon0)*std::sin(v);
+                    const Vec3 tangent=(across(lon0)*std::cos(v)-pole*std::sin(v))*sweep
+                                      +pole.cross(across(lon0))*(spread*std::sin(v));
+                    const Vec3 edge=radial.cross(tangent).unit()*(.5*width/radius);
+                    // The outer textile is part of the measured envelope.
+                    const double standoff=radius*(spread==0.?.9995:1.);
+                    tip=centre+radial*standoff;
+                    const auto q=mesh.size();
+                    const Vec3 ink=bone*(i==count?.73:.94);
+                    for(double sign:{-1.,1.}) {
+                        const Vec3 n=(radial+edge*sign).unit();
+                        mesh.point(centre+n*standoff,n,ink);
+                    }
+                    if(i)mesh.panel(q-2,q,q+1,q-1);
+                }
+                return tip;
             };
-            // Three tapes fork into short splayed reinforcing patches.
-            const int segments=low?6:10;
-            for(int i=0;i<segments;i++)
-                line(seam(double(i)/segments),seam(double(i+1)/segments),tape,bone);
-            for(int k=-1;k<=1;k++) {
-                const auto elbow=seam(-.083,.07*k);
-                line(seam(0),elbow,tape*1.5,bone);
-                line(elbow,seam(-.15,.125*k),tape*2.1,bone);
-            }
-            line(seam(1),foot,tape*.76,webbing);
+            const auto tail=patch(.99,1.30,0.,tape,low?12:18);
+            // G85 shows separate fingers, with orange visible between
+            // their ends. The placement and textile widths are estimates.
+            for(int k=-1;k<=1;++k)
+                patch(1.006,-.258+.043*std::abs(k),.164*k,tape*.66,low?3:5);
+            // The free end and both reinforcing sleeves still need
+            // subpixel coverage when the camera pulls back.
+            const auto lead=foot-tail;
+            const auto first=tail+lead*.095,last=foot-lead*.147;
+            line(tail,first,tape,webbing);
+            line(first,last,tape*.76,bone);
+            line(last,foot,tape*1.19,slate);
         }
         // The supply line reaches the inboard fitting even while the
         // valve first admits gas. Its route is illustrative.

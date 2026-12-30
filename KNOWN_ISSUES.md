@@ -1,6 +1,6 @@
 # Known issues and untested targets
 
-- The atmospheric light A/B test once differed by 26 pixels after restoring the setting. An older build varied by one colour value on a separate frame. Exact recovery passed on rerun, including seven alternations per frame. The root cause is open. A first 1280 × 720 Low Mac run also had one 162.69 ms frame. The orange uprighting bags still lose reinforcing strips under grazing angles.
+- The atmospheric light A/B test once differed by 26 pixels after restoring the setting. An older build varied by one colour value on a separate frame. Exact recovery passed on rerun, including seven alternations per frame. The root cause is open. A first 1280 × 720 Low Mac arc had one 162.69 ms frame. The same route peaked at 15.67 ms on repeat. The [new cloth](research/recovery.md#daybreak--envelope-review) fixes disappearing branches, but outboard float centres still differ from G85 by up to 65 px vertically. See the [scene audit](documentation/daybreak.md).
 
 - The [entry screen](documentation/entry-piloting.md#from-the-cockpit) on 4185 is a fictional browser instrument. Physical cap travel, hand animation, real touch devices, a physical controller and native parity for this screen remain open. The numbers on the model can be small on narrow phones. Use the larger readings alongside the screen or press **X** for the exterior dial. A live forecast is unavailable when viewing a replay.
 

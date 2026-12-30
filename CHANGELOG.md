@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Daybreak](documentation/daybreak.md) adds lit three-pronged reinforcement to the shared flotation mesh. In the browser, aerated water disperses from the strike point and the receiving chairs shade the deck at their actual wheel positions.
+
 - The automatic sunset shot now frames the lit end of the vehicle over the fading sky. Added blue atmospheric return on the hull and repeatable paired movie captures through crew transfer.
 
 - Assembly shadows now follow the fixed structure. Display reflections track the three live panels on crew visors. Added dynamic duct illumination in the steam, directional cloud scattering, cloud reflections on open water and contact shading for close camera cuts.
