@@ -6,9 +6,9 @@
 
 ## Catch the rail
 
-[Catch the rail](http://127.0.0.1:4185/flight.html?practice=orbit) · [Low graphics](http://127.0.0.1:4185/flight.html?practice=orbit&backend=gl&quality=low). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter → B → W**. At the rail use **A** to push off, **F** to catch halfway and **H** to finish crossing. **Z** looks out. **B** returns to your seat. **F2** takes a still and **F3** records. Web-31 predates the finger movement.
+[Catch the rail](http://127.0.0.1:4185/flight.html?practice=orbit) · [Low graphics](http://127.0.0.1:4185/flight.html?practice=orbit&backend=gl&quality=low). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter → B → W**. At the rail use **A** to push off, **F** to catch halfway and **H** to finish crossing. **Z** looks out. **B** returns to your seat. **F2** opens photo mode and **F3** records. Web-31 predates the new gloves and finger movement.
 
-Watch the thumbs move around the near side while the fingers hook over the top. When you stop over a gap, a hand can stay open. The individual fingers are a browser animation. The pilot still calculates the push, coasting speed, braking and transfer of mass. An early stop on the way up can leave the crew below the bar. See the [comparison and remaining estimates](../research/cabin.md#closing-the-glove).
+In the helmet view, follow the three dark strips on each glove as your wrists turn. Watch the thumbs move around the near side while the fingers hook over the top. When you stop over a gap, a hand can stay open. The individual fingers are a browser animation. The pilot still calculates the push, coasting speed, braking and transfer of mass. An early stop on the way up can leave the crew below the bar. See the [comparison and remaining estimates](../research/cabin.md#closing-the-glove).
 
 ## A manual crossing
 

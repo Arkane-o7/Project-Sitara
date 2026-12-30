@@ -26,7 +26,7 @@ function map(id:string,part:T.Object3D,i:number){
     if(!(o instanceof T.Mesh))return
     const mat=o.material.name.replace(/^finish\./,'')
     const group=o.userData.surface??o.parent?.userData.surface
-    const hand=group==='glove'&&['pressure','gusset','wrist'].includes(mat)
+    const hand=group==='glove'&&['pressure','gusset','wrist','palm'].includes(mat)
     const suit=group==='torso'&&mat==='pressure'
     if(head&&!/^(skin\d|lip\d|sclera|iris|lash|white|beard)$/.test(mat))return
     if(!head&&!hand&&!suit)return

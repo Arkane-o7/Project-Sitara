@@ -18,7 +18,7 @@ const along=(points:V[],j:number)=>points[Math.min(points.length-1,j+1)].clone()
 
 // Preserve the rings and gussets of each individual finger. Identify
 // sections by their plane and radius, independent of the vertex order or
-// triangulation of a particular LOD. The two palm lofts rotate as a unit.
+// triangulation of a particular LOD. The palm and its tapes turn together.
 function pattern(i:number,s:number){
   const high=s===[-1,1,1][i]
   const wrist=v(s*([.082,.094,.081][i]-.221),[.196,.208,.201][i]+(high?.043:-.041)-.15,
@@ -100,7 +100,7 @@ function solve(actor:BodyPose,s:number,pose:ReturnType<typeof pattern>,motion:Mo
   const slow=1-ease(motion.speed,.006,.097)
   const close=slow*available*ease(motion.lift,.491,.515)
   const shift=close*(T.MathUtils.clamp(dx,-.196,.196)-dx)
-  const e=Math.min(r*.91,.062-.020*close)
+  const e=Math.min(r*.91,.062-.022*close)
   const d=Math.sqrt(Math.max(0,r*r-e*e))
   const angle=Math.atan2(-dz,-dy)-Math.atan2(e,d)
   const u=v(0,Math.cos(angle),Math.sin(angle)),normal=v(0,u.z,-u.y)
@@ -123,8 +123,8 @@ function solve(actor:BodyPose,s:number,pose:ReturnType<typeof pattern>,motion:Mo
   for(let j=0;j<4;j++){
     const [base,middle,tip]=lengths[j]
     const across=shift-s*(j-1.5)*.020
-    const joint=at(across,mix(.059,d+.018),mix(.021,.0315-e))
-    const root=extend(joint,-base,mix(.04,-.19))
+    const joint=at(across,mix(.059,d+.018),mix(.021,.030-e))
+    const root=extend(joint,-base,mix(.04,.009))
     const last=extend(joint,middle,mix(-.2,-1.16))
     const curl=mix(-.47,-1.31-.72*ease(middle,.020,.040))
     const end=extend(last,tip,curl)
@@ -136,7 +136,7 @@ function solve(actor:BodyPose,s:number,pose:ReturnType<typeof pattern>,motion:Mo
   // extended thumb to the pad would pass through the middle of the rail.
   const arc=Math.sin(Math.PI*close)
   tube([at(-s*.021,.002,.006),at(shift*.5-s*.043,mix(.024,.010)-.009*arc,mix(.005,.012-e)),
-    at(shift-s*.042,mix(.054,d-.0285)-.023*arc,mix(-.006,-.012-e))])
+    at(shift-s*.042,mix(.054,d-.0276)-.023*arc,mix(-.006,-.011-e))])
   return stations
 }
 

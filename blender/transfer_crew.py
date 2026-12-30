@@ -92,9 +92,53 @@ def garment(p,points,radii,seed,folds,aspect=1.):
                 # Compression bands bear against the sleeve all around.
                 roll*=min(1.,max(0.,min(.48,(.28-t)*7), (t-.91)*12))
             r=base*(1+roll)
+            if p.layer=="sleeve" and folds==5:
+                # Compress the cloth under the five wrist bands. Respect
+                # the inscribed radius of the coarser ten-sided lock.
+                compression=min(1.,max(0.,(t-.50)*10))
+                r=min(base*(1+roll*(1-compression)),.059-.034*(t-.55))
             row.append(centre+r*(cos(angle)*side+aspect*sin(angle)*up))
         sections.append(row)
     shell(p,"pressure",sections)
+
+
+def padded_hand(p,c,s):
+    """Dorsal webbing follows the same continuous shell as the glove.
+
+    G151 shows three dark strips between the blue lock and the fingers.
+    The section profile, relief and strip widths are estimates. Work along
+    the local wrist toward the knuckles. Keep the finger roots embedded.
+    """
+    w=abs(c.x)
+    # lateral station, half breadth, half depth, dorsal offset, thumb bias
+    profile=[(w+.040,.010,.009,.000,.000),(w+.031,.025,.021,.000,.000),
+             (w+.015,.036,.029,.001,.001),(w,.041,.032,.003,.001),
+             (.069,.043,.031,.005,.001),(.052,.043,.027,.009,-.001),
+             (.038,.042,.022,.014,-.002),(.027,.038,.016,.017,-.003),
+             (.021,.033,.009,.018,-.004)]
+    # Split faces at each strip boundary. No offset decals or coplanar
+    # geometry. Preserve the same bands on the coarser export.
+    strips=[tau/4+f for f in (-.52,0.,.52)]
+    n=24 if p.detail else 12
+    angles=[j*tau/n for j in range(n)if all(abs(j*tau/n-a)>.12 for a in strips)]
+    angles=sorted(angles+[a+d for a in strips for d in (-.047,.047)])
+    tape=[i for i,t in enumerate(angles)if any(abs(t+.047-a)<1e-6 for a in strips)]
+    rows=[]
+    for j,(x,width,depth,z,y) in enumerate(profile):
+        row=[]
+        for a in angles:
+            crown=sin(a)
+            # Shallow fabric tension at each tape edge and the glove crease.
+            lip=.00065 if any(abs(a-t)<.06 for t in strips) else 0.
+            crease=.0013 if j==4 else 0.
+            row.append((s*x,c.y+y+width*cos(a),c.z+z+(depth+lip-crease)*crown))
+        rows.append(row)
+    slots=p.data[p.layer][2]
+    first=len(slots)
+    shell(p,"pressure",rows,s<0)
+    for j in range(1,len(rows)-2):
+        for k in tape:
+            slots[first+j*len(angles)+k]="palm"
 
 
 def arm(p,s,i,standing,joints):
@@ -142,7 +186,7 @@ def arm(p,s,i,standing,joints):
             p.rod("welting",a.lerp(b,u),a.lerp(b,u+.015),.078-.018*(u-.5),n=28)
     if joints is not None:
         label="ForeL" if s>0 else "ForeR"
-        p=GarmentPart("REC."+label+str(i+1),"Forearm and glove",b,REFERENCES,p.detail)
+        p=GarmentPart("REC."+label+str(i+1),"Forearm and glove",b,REFERENCES+["G151","G152"],p.detail)
         joints.append(p)
         p.layer="web"
         seam=[b+Vector((s*.026,-.054,.019)),b.lerp(c,.29)+Vector((s*.018,-.056,.018)),
@@ -175,9 +219,7 @@ def arm(p,s,i,standing,joints):
         return
     # One glove rests over the other, fingers draped inward along the
     # abdomen. The thumb slopes down the index finger.
-    ellipse(p,"pressure",c,(.046,.041,.036))
-    centre=Vector((s*.057,c.y-.003,c.z+.008))
-    ellipse(p,"pressure",centre,(.037,.04,.028))
+    padded_hand(p,c,s)
     for j in range(4):
         y=c.y-.031+.019*j
         tip=(-.017,-.035,-.043,-.032)[j]+(.01 if i==1 else 0)

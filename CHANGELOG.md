@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The [orbital gloves](research/cabin.md#glove-shape-and-wrist-clearance) now have a fitted back and three sewn strips. Sleeve folds stay inside the blue wrist locks on Low and High. The grip checks cover each finger and the opposing thumb.
+
 - [Orbital movement](documentation/m3-mobility.md#catch-the-rail) now turns the gloves toward the rail, opens them in flight and closes individual fingers at a catch. The shared pilot plants the wrists within reach of both outer grips.
 
 - [Web-31 Cockpit](documentation/web-31-cockpit.md) brings the steering reference, manual staging and both timed burns to the local offline game. A live exercise now saves a photo and records the upper cutoff before the player takes command of insertion.

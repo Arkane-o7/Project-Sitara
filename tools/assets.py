@@ -29,6 +29,7 @@ subprocess.run([sys.executable,str(root/"tests/mission_room.py"),str(args.out)],
 subprocess.run([sys.executable,str(root/"tests/room_staff.py"),str(args.out)],check=True)
 subprocess.run([sys.executable,str(root/"tests/launch_boat.py"),str(args.out)],check=True)
 subprocess.run([sys.executable,str(root/"tests/chest_fit.py"),str(args.out)],check=True)
+subprocess.run([sys.executable,str(root/"tests/cuff.py"),str(args.out)],check=True)
 subprocess.run([sys.executable,str(root/"tests/suit_room.py"),str(args.out)],check=True)
 subprocess.run([sys.executable,str(root/"tests/van_mesh.py"),str(args.out)],check=True)
 subprocess.run([sys.executable,str(root/"tests/well_mesh.py"),str(args.out)],check=True)
