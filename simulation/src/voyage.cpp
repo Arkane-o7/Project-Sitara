@@ -86,6 +86,7 @@ Quaternion surface(Vec3 position,double t){
 void vec(std::ostream& o,Vec3 v){o<<'['<<v.x<<','<<v.y<<','<<v.z<<']';}
 }
 State moonAt(double t){return ephemeris(t).moon;}
+Quaternion lunarFrame(double t){return surface(moonAt(t).r,t);}
 Vec3 tides(Vec3 r,double t){
     const auto sky=ephemeris(t);
     const auto m=sky.moon.r,s=sky.sun.r;

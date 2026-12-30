@@ -36,11 +36,11 @@ double Stage::exhaust(double air) const {
 }
 double Design::payloadMass() const {
     // Each launch mass includes the adapter and any payload fairing.
-    constexpr double loads[]={1600,5000,8100,14700,1600};
+    constexpr double loads[]={1600,5000,8100,14700,1600,1600};
     return loads[payload];
 }
 double Design::payloadLength() const {
-    constexpr double lengths[]={6.8,3.7,6.3,10.8,6.8};
+    constexpr double lengths[]={6.8,3.7,6.3,10.8,6.8,6.8};
     return lengths[payload];
 }
 double Design::base(unsigned index) const {
@@ -51,6 +51,7 @@ double Design::base(unsigned index) const {
 double Design::height() const {return base(stages.size())+payloadLength();}
 
 Mass Workshop::mass() const {
+    if(landing.active())return {payload(),Z*Descent::foot,{1180.,1180.,1090.}};
     if(expedition.active)return {probeDry+expedition.propellant,Z*1.55,{1230.,1140.,940.}};
     // Axially stacked cylinders and mirrored solids around the wet centre.
     Mass m{};
@@ -179,6 +180,7 @@ void Workshop::deploy() {
 // A plan is a closed-loop flight command, never a velocity edit. Forecast
 // and execution both use advance(), including torque, gravity and depletion.
 double Workshop::reserve() const {
+    if(landing.active())return landing.reserve();
     if(expedition.active)return expedition.reserve();
     if(fuel.empty())return 0;
     const auto kg=mass().kg;
@@ -206,6 +208,7 @@ void Workshop::throughBurn() {
 
 void Workshop::pass(int n){
     while(n>0&&!done()){
+        if(landing.active()){landing.advance(*this,n);return;}
         if(expedition.active){expedition.advance(*this,n);return;}
         if(voyage.active&&!burn.running()){
             voyage.advance(*this,n);
@@ -217,6 +220,7 @@ void Workshop::pass(int n){
 }
 
 void Workshop::advance() {
+    if(landing.active()){landing.advance(*this,1);return;}
     if(expedition.active){expedition.advance(*this,1);return;}
     const auto m=mass();
     const auto previous=body;
@@ -363,7 +367,7 @@ void Workshop::snapshot(std::ostream& out) const {
     const auto el=elements(body.s,data::mu,data::radius);
     const auto basis=geographicAt(body.s.r);
     const auto direction=basis.local(body.att.q.apply(Z));
-    const auto phase=torn?"breakup":impact?"impact":launched?"flying":"ready";
+    const auto phase=torn?"breakup":impact?"impact":landing.settled()?"landed":launched?"flying":"ready";
     const auto site=launchFrame(world());
     out<<"{\"phase\":\""<<phase<<"\",\"tick\":"<<tick<<",\"time\":"<<time()
        <<",\"mass\":"<<m.kg<<",\"centre\":"<<m.centre.z<<",\"length\":"<<design.height()
@@ -405,6 +409,7 @@ void Workshop::snapshot(std::ostream& out) const {
     out<<",\"twins\":";twins.snapshot(out);
     out<<",\"lab\":";lab.snapshot(*this,out);
     out<<",\"journey\":";voyage.snapshot(*this,out);
+    if(landing.active()){out<<",\"landing\":";landing.snapshot(*this,out);}
     if(expedition.active){out<<",\"planet\":";expedition.snapshot(*this,out);}
     out<<",\"cloudDeck\":";xyz(out,cloudDeck(world(),data::wind));
     out<<",\"cirrusDeck\":";xyz(out,cloudDeck(world(),data::wind,cirrusHeight));
@@ -438,7 +443,7 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
         if(command=="build") {
             Design next{};
             int count=0, motors=0;
-            if(!(in>>next.payload>>motors>>count)|| next.payload<0||next.payload>4||
+            if(!(in>>next.payload>>motors>>count)|| next.payload<0||next.payload>5||
                motors<0||motors>4||motors%2||count<1||count>6)return "Invalid blueprint";
             next.pairs=motors/2;
             for(int i=0;i<count;++i) {
@@ -466,6 +471,52 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
             return nullptr;
         }
         if(!launched)return "Launch first";
+        if(command=="checkdown"||command=="descend"){
+            int target{};
+            if(!(in>>target)||!end())return "Choose a low point for the descent";
+            if(command=="descend")return landing.releaseFrom(*this,target);
+            auto test=*this;
+            if(auto why=test.landing.releaseFrom(test,target))return why;
+            test.landing.advance(test,360000);
+            if(!test.done())return "No landing in the five-hour forecast";
+            future=std::move(test);
+            return nullptr;
+        }
+        if(landing.active()&&command!="step"){
+            if(command=="nextland"&&end()){
+                const int limit=std::min(2000000000-tick,landing.control==Descent::guided?360000:1200);
+                if(limit<1)return "Flight limit";
+                landing.advance(*this,limit,true);
+                return nullptr;
+            }
+            if(command=="autoland"&&end()){
+                landing.command={};
+                landing.control=Descent::guided;
+                assisted=true;
+                return nullptr;
+            }
+            if(command=="divert"||command=="landing"){
+                int forward{},right{},lift{};
+                if(!(in>>forward>>right>>lift)||!end())return "Check lander controls";
+                if(command=="divert"){
+                    if(landing.phase!=Descent::survey||forward< -500||forward>500||
+                       right< -500||right>500||lift< -500||lift>500)
+                        return "Target up to five metres per second during final approach";
+                    landing.control=Descent::velocity;
+                    landing.command={forward*.01,right*.01,lift*.01};
+                    assisted=true;
+                }else{
+                    if(forward< -45||forward>45||right< -45||right>45||lift<0||lift>100)
+                        return "Use up to 45 degrees of tilt and 0 to 100 percent thrust";
+                    landing.control=Descent::direct;
+                    landing.command={forward*rad,right*rad,lift*.01};
+                    assisted=false;
+                    if(lift==0)load=throttle=thrust=0;
+                }
+                return nullptr;
+            }
+            return "Use the lander controls";
+        }
         if(command=="red"){
             int days{},altitude{},along{},up{};
             if(!(in>>days>>altitude>>along>>up)||!end())return "Check the Mars encounter";

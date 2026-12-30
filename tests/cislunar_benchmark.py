@@ -9,6 +9,7 @@ import numpy as np
 from scipy.interpolate import CubicHermiteSpline
 from scipy.integrate import solve_ivp
 from workshop import SCOUT
+from descent import LANDER
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from moon_vectors import STEP, EPOCH, equator, vectors
@@ -39,6 +40,18 @@ def check(path,native):
         run(plan['command'])
         start=run('burn')['state']
         end=run('sail '+str(plan['ticks']))['state']
+        for op in [LANDER,'clock 40800','go','step 14000',plan['command'],'burn','sail '+str(plan['ticks']),
+                   'brake 0','burn','descend 30']:
+            run(op)
+        down=run('nextland')['state']
+        gate=run('nextland')['state']
+        assert down['landing']['mode']=='coasting' and gate['landing']['mode']=='braking'
+        assert gate['landing']['fuel']==down['landing']['fuel']
+        run('nextland')
+        run('nextland')
+        off=run('landing 0 0 0')['state']
+        impact=run('nextland')['state']
+        assert impact['phase']=='impact'
         pilot.stdin.close()
 
     degrees=math.pi/180
@@ -74,6 +87,16 @@ def check(path,native):
     print('At workshop closest approach, geometric lunar centre error %.3f m'%lunar)
     print('DOP853 spacecraft residual %.3f m, independent height %.3f m'%(distance,height))
     assert lunar<1. and distance<250. and abs(height-200000)<5000.
+
+    for key,a,b in [('Descent coast',down,gate),('Free fall',off,impact)]:
+        dt=b['world']-a['world']
+        calc=solve_ivp(field,(a['world'],b['world']),a['r']+a['v'],method='DOP853',
+                       max_step=60,rtol=1e-13,atol=1e-9)
+        assert calc.success
+        dr=np.linalg.norm(calc.y[:3,-1]-b['r'])
+        dv=np.linalg.norm(calc.y[3:,-1]-b['v'])
+        print('%s %.2f s, DOP853 difference %.6f m %.8f m/s'%(key,dt,dr,dv))
+        assert dr<.1 and dv<.0001
 
 
 if __name__=='__main__':

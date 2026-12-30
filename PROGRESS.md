@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · [Indu lunar landing physics](research/lunar-landing.md)
+
+- After descent06, crew descent07 matched 85 landing commands and 71 lunar sortie commands. descent08 caught a phase one tick late with ordinary step input. descent09 fixed the check at the exact end tick, and descent10 compared the unpowered arc and free fall with DOP853. See [the procedure and measured results](research/lunar-landing.md#verification).
+- descent11 embedded local X46 heights, verified 105 commands and reran the benchmark. descent12 found an unexpected loss despite a soft vertical speed. Independently measured the raw 13.51° incline and required the slope failure and an alternate landing in descent13. `python3 tests/descent.py --wasm build/wasm/pilot.mjs` matched all 145. CTest passed all 14 related cases, lunar replay passed, types, kit, 57 inputs and handoff checks passed. The static engine builds passed with the existing Emscripten shared-library warning. The post-check inventory included 116.38 GB with Unreal and Movies, leaving 56.97 GB free.
+- The native and worker pilots support the commands. Browser controls, physical craft, terrain rendering, normal-input play and capture are next. Continue to use Web 39 for play.
+
 ## 2026-12-30 UTC · M5 · [Web 39 Lohit](documentation/lohit.md#web-39)
 
 - Crew mars57 checked actual quality-specific downloads. mars58 built the ZIP, compared the extracted site, verified the launcher and served matching flight, history and hangar files on 4389. Both remote source branches and the peeled playable-m5-web-39-lohit tag matched 364ee1c. Main mars59 rebuilt the pilot and maps, checked 57 inputs and matched 36 programme and 167 Mars commands.

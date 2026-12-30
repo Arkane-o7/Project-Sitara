@@ -14,7 +14,7 @@ The launch uses the [workshop pilot](workshop.md) and its 20 Hz finite burn, att
 
 At cutoff, propagate the vehicle under Earth gravity with J2 and differential point-mass accelerations from the Moon and Sun. RK4 intervals range from 5 to 240 s, shortening to 50 ms near closest approach. Render samples inside a step re-evaluate the same boundary instead of altering the subsequent trajectory. The cruise attitude damps the residual rotation exponentially. Optional braking near the Moon fires the active stage in the direction opposite relative velocity. The suggested speed target is 1.04 times local circular speed. Check actual osculating elements at cutoff and after another orbit.
 
-The long coast assumes an inertial, power-sufficient upper stage in vacuum. No propellant boiloff, thermal limits, slosh, radiation pressure, atmospheric return, lunar mascons or landing dynamics are included. Flight-level contact uses the mean 1,737.4 km radius and ignores local relief. Subsequent approaches beyond the dated interval have lower confidence. Real multi-day restart capability is not asserted for any Indian stage.
+The long coast assumes an inertial, power-sufficient upper stage in vacuum. No propellant boiloff, thermal limits, slosh, radiation pressure, atmospheric return or lunar mascons are included. Contact before separation uses the mean 1,737.4 km radius. The [separate lander](lunar-landing.md) samples measured relief. Subsequent approaches beyond the dated interval have lower confidence. Real multi-day restart capability is not asserted for any Indian stage.
 
 ## Reference checks
 

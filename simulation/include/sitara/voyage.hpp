@@ -49,6 +49,7 @@ struct Voyage {
     void snapshot(const Workshop&,std::ostream&) const;
 };
 State moonAt(double world);
+Quaternion lunarFrame(double world);
 Vec3 tides(Vec3 position,double world);
 const char* plotMoon(const Workshop&,int altitude,int along,int up,Route&,Workshop& preview);
 const char* lunarBrake(Workshop&,int requested);

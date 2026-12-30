@@ -1,6 +1,7 @@
 # Sitara changelog
 
 ## Unreleased
+- Added [Indu](research/lunar-landing.md) lander physics to the shared pilot, including controlled descent, terrain contact, hover and lateral diversion. Browser controls are in development.
 - [Web 39 Lohit](documentation/lohit.md#web-39) passed extracted local flights on WebGL 2 and WebGPU. The local ZIP includes the Mars probe and its flight manual.
 - High graphics uses a finer [Viking map](research/mars-flight.md#viking-colour-on-high) during the Mars approach. Both presets include cooler polar haze and terrain shading.
 - [Rescue an unsafe Mars approach](documentation/lohit.md#save-a-flight). Change the pass height and angle, watch the trim jets, cut the burn or restore a partial adjustment. Orbit credit waits for cutoff. Both renderers now include measured variation in Mars radius.
