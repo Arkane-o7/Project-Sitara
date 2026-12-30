@@ -3,7 +3,7 @@
 ## Unreleased
 - The [Sangam flight core](research/sangam.md) can release one satellite from each of two rockets, settle at 15 m, rendezvous and dock or damage the ports. Both launchers stay on the fleet clock.
 
-- [Web 43 Setu](documentation/setu.md#web-43) packages the two-launch mission, formation shots and ascent graph for local play.
+- [Web 43 Setu](documentation/setu.md#web-43) packages the two-launch mission, formation shots and ascent graph for local play. The [archive checks](documentation/setu.md#offline-results) passed on both renderers.
 
 - The [formation camera](documentation/setu.md#formation-camera) shows both independently launched rockets with their actual remaining stages and attitudes. Press **5** to switch ends while recording.
 

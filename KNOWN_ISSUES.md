@@ -1,7 +1,7 @@
 # Known issues and untested targets
 - [Sangam](research/sangam.md) has tested shared-core flight. The playable Web 43 lacks the new mission. Dispenser dimensions and 37 J spring work are estimated. Only the chaser flight commands the deployed pair. Collision checks cover the ports, with no general hull collision or propellant plume model.
 
-- [Setu](documentation/setu.md) in [Web 43](documentation/setu.md#web-43) uses ideal measurements, a single long-way transfer and two-vehicle clearance checks. Orbit spacing or reserve can prevent an intercept. The two map markers can overlap when very close. The close view covers intact final stages within 25 km. A distant partner can occupy only a few pixels. There is no secondary engine plume in the formation view. No coupled flight from separate launches yet. Web 42 predates this feature.
+- [Setu](documentation/setu.md) in [Web 43](documentation/setu.md#offline-results) passed the local browser suite. It uses ideal measurements, a single long-way transfer and two-vehicle clearance checks. Orbit spacing or reserve can prevent an intercept. The two map markers can overlap when very close. The close view covers intact final stages within 25 km. A distant partner can occupy only a few pixels. There is no secondary engine plume in the formation view. No coupled flight from separate launches yet. Web 42 predates this feature.
 
 - The [ascent log](documentation/hangar.md#review-ascent) is in development builds after Web 42. It covers up to 30 minutes of stack flight. Sampling can miss a peak. It measures forces over the last physics step. The map's past path is an inertial projection. Small changes near release can be hard to distinguish at Earth scale.
 

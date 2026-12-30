@@ -2,6 +2,11 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · [Web 43 offline checks](documentation/setu.md#offline-results)
+
+- All 41 top-level commands in setu28 finished on the 4393 archive. Both offline backends opened and boarded. Nine viewport runs matched at 225 m. Interrupting a burn and accelerating the other ship had distinct measured outcomes. The two live launches, video and image comparison are in `artifacts/verify/setu28-meeting-live`, `setu28-movies.log` and `setu28-shots.jpg`. The recovery, construction, manual ascent, Moon, Mars, history, lesson, shared-clock and spacewalk probes also finished.
+- Verified GitHub annotated tag `playable-m5-web-43-setu` object `63d9da940e38ee8cf0f197531469bf5845262a82` and peeled source `a69da31e99eaf51ab55f50adceca3ce9b05f945d`. The archive stayed local. The main Sangam core at a965b16 separately passed sang09 native and WebAssembly rebuild and parity checks. After those jobs, storage counted 120.244 GB with 53.01 GB free.
+
 ## 2026-12-30 UTC · M5 · [Two launchers, two satellites](research/sangam.md)
 
 - Sang01-before rejected the single satellite payload. Sang04-before lacked the second carrier observation. Sang06 caught a duplicate CTest registration. Sang07 rebuilt both pilots, passed 21 adjacent native tests and compared the same 226 docking commands across targets. From the worktree run `python3 tests/two_launch_docking.py --wasm build/wasm/pilot.mjs` and `python3 tests/sangam_events.py --wasm build/wasm/pilot.mjs`. See `artifacts/verify/sang07-{sangam,events,reference}.log` and `sang07adj-adj.log`.
