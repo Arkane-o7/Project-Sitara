@@ -1,6 +1,7 @@
 import * as T from 'three/webgpu'
 import {local,type Assembly} from './assembly'
-import type {Snapshot} from './pilot'
+import type {LandingEstimate,Snapshot} from './pilot'
+import {paintEntry} from './entry-cue'
 import {guidance} from './flight-cues'
 import {burnCue,paintBurn} from './burn-cue'
 import type {SeatPages} from './seat-pages'
@@ -9,7 +10,7 @@ import {isCabin} from './cabin-lens'
 import type {CameraName} from './cameras'
 
 // One canvas atlas for three instrument stations. No client-side counters.
-function layout(g:CanvasRenderingContext2D,f:Snapshot,pages:SeatPages){
+function layout(g:CanvasRenderingContext2D,f:Snapshot,pages:SeatPages,estimate?:LandingEstimate){
   const burn=burnCue(f)
   const a=f.access,h=f.habitat
   const free=f.releaseTick!==null&&f.phase!=='ascent'
@@ -29,6 +30,10 @@ function layout(g:CanvasRenderingContext2D,f:Snapshot,pages:SeatPages){
     }
     const focused=i+1===f.crew
     const page=pages.current(f,i)
+    if(page==='entry'){
+      paintEntry(g,x,i,f,estimate)
+      continue
+    }
     const header=page==='guide'?'GUIDANCE':page==='burn'&&burn?burn.header:['FLIGHT','CREW','VEHICLE'][i]
     draw(20,37,'0'+(i+1)+'   '+header,focused?accent:muted)
     draw(297,37,'T '+(f.met>=0?'+':'')+f.met.toFixed(1)+' s')
@@ -134,7 +139,8 @@ export function installCabin(m:Assembly,low:boolean,pages:SeatPages){
     return source
   })
   let painted=-1,event=-1,page=-1
-  function update(f:Snapshot,view:CameraName,atHatch:boolean){
+  let lastEstimate:string|undefined,branch=-1,run=-1,paused=false
+  function update(f:Snapshot,view:CameraName,atHatch:boolean,estimate?:LandingEstimate){
     inner.position.copy(local(f.access.inner))
     outer.position.copy(local(f.access.outer))
     cabin.visible=f.habitat.powered&&(isCabin(view)||!f.access.sealed)
@@ -144,9 +150,14 @@ export function installCabin(m:Assembly,low:boolean,pages:SeatPages){
       lamp.visible=cabin.visible||atHatch
       lamp.intensity=cabin.visible?1.05:0
     }
-    const period=(f.pilot||f.insertion)&&view==='seat'?1:2
-    if(cabin.visible&&(painted<0||Math.abs(Number(f.tick)-painted)>=period||event!==f.events||page!==pages.revision)){
-      layout(g,f,pages)
+    const period=(f.pilot||f.insertion||f.entry.active)&&view==='seat'?1:2
+    if(cabin.visible&&(painted<0||Math.abs(Number(f.tick)-painted)>=period||event!==f.events||page!==pages.revision||
+        estimate?.tick!==lastEstimate||f.branch!==branch||f.run!==run||f.paused!==paused)){
+      layout(g,f,pages,estimate)
+      lastEstimate=estimate?.tick
+      branch=f.branch
+      run=f.run
+      paused=f.paused
       relay.drawImage(atlas,0,0,mirror.width,mirror.height)
       reflection.needsUpdate=true
       page=pages.revision

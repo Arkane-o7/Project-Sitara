@@ -2,11 +2,29 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 · Integrated entry controls and the new lighting
+
+Joined 1b5e10c to 9946c39. Keep the seat forecast repaint on each estimate, branch, run and pause change, then downsample the same canvas for the three shield reflections. Ran tsc --noEmit, bezel-entry and flight-crew-cuts on 4380. Nine entry sizes passed, including manual control, blackout and splash. Both sets of six crew cuts and instrument return passed. See artifacts/light/merge-*.
+
+Built the native Mac Development package from e52f035 with `python3 tools/package_game.py --output artifacts/package/Sitara-Mac-Daybreak` in the lighting checkout. Moved the verified folder to main's artifacts/package and repeated --verify-only there. Use the generated Launch SITARA.command to keep UE 5.9 memory tracking active. Count after packaging 107.076 GB including Unreal and movies. Offscreen packaged checks in progress. Next compare orbital sunset framing, then capture full matched motion.
+
 ## 2026-12-30 · Mission lighting, sealed displays and structural shade
 
 - A first live visor reflection at 96 × 19 was too strong at close range. Filtered to 60 × 12 and lowered the radiance. Compare artifacts/light/facecheck{,2}.jpg. The installed web game client adapted for the local X key passed the shift from Fly to instruments at tick 1102 (artifacts/light/skillGlass). Glass runs passed flight-crew-cuts, crew-finish and launch-instruments. The shade rerun passed flight-crew-cuts, including all six lenses and the phone cuts. The coast in optical.mjs formerly failed at 1.568896 against a stale constant of 1. The exact earthshine exposure, all other manual lens exposures, replayed cuts and Continuous now pass. Warm coast median 16.7 ms on both.
 - Ran tsc --noEmit and node --experimental-strip-types test/{launch-look,mission-shots,site-light}.mjs separately on 4380. Both tiers passed after the steam, cloud shading and reflected sea changes. PACE=1 sampled 100 held-state intervals at each of four bookmarks per tier. Median 16.7 ms, p95 16.7–16.8 ms. These are headless browser intervals, not GPU timings. See .local/mission-light/artifacts/light/shine-* and steam1.jpg.
 - Added the bay-shadows.mjs fixture before implementing the six directional visibility sweeps. The moving test deck leaves the bake unchanged. Shadow assembly-light passed all 18 matched views. First High sample 139,737 occupied cells, 1,031,328 persistent bytes, 79.3 ms for both light volumes. Low 38,315 cells, 187,392 bytes, 27 ms. See shadow-assembly-light and bayscan.jpg. Native packaging started separately at e52f035 with 15.5 GB projected allowance. Next merge the seat entry controls and check orbital framing.
+
+## 2026-12-30 UTC · Flight and lighting integration
+
+Combined e52f035 and 672c1c9. Typecheck, build, kit, site-light, tests/airlight.py and bezel-entry passed on the combined browser tree. Compared both boost and blackout renders in artifacts/verify/bank33-16-proof.png. The coastal depth test passed for all 29 views on each renderer and the seat controls reached splashdown on both. This check did not run the native client. Next build player-designed rockets in a separate hangar that shares the game’s simulation.
+
+## 2026-12-30 UTC · M2–M4, M7 · Bank the capsule from the seat
+
+[Fly reentry from your seat](http://127.0.0.1:4185/flight.html?practice=entry) · [Low graphics](http://127.0.0.1:4185/flight.html?practice=entry&backend=gl&quality=low) · [Flight guide](documentation/entry-piloting.md#from-the-cockpit). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter → X**. Tap **LEFT** three times. Choose **2** for 10×. At blackout compare the two estimated misses and choose **LEVEL**. **8** changes instruments. Use **F2** for a photo, **F3** to record and **F5** to save. Web-32 predates this display.
+
+- [Controls, limits, timings and repeatable checks](documentation/entry-piloting.md#entry-screen-checks--30-december-2026-utc). Under `artifacts/verify`, bank33-01, 04, 06–09 caught missing controls, caption overlap, footer collisions and an event masking the return button. Bank33-10 to 14 passed the cockpit comparison, 312 projected instrument views and three live video recordings. The two saved branches landed 280.116 and 19.952 km from the zone. Decoded both audio channels and inspected the frames. Also reran seated guidance, staging, manual engine timing, the mission desk and photo return.
+- `npm --prefix web run build` passed with Vite's large chunk warning. The first `python3 tools/web_inputs.py` detected that the final capsule credits had changed since the earlier 46-input check. Copied the tracked credits through a separate checked file into the development data. All 46 then passed in bank33-15. `python3 tests/browser_package.py` caught the missing cockpit guide and passed after the update. The latest offline copy still predates the changes.
+- Integrated fde9528 before the layout sweeps. [Storage checks](STORAGE.md) include the new working allowance. The desktop screen, physical controller and low-end hardware are untested.
 
 ## 2026-12-30 · Coastal aerial perspective and sealed cabin
 

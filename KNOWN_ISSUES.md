@@ -1,5 +1,7 @@
 # Known issues and untested targets
 
+- The [entry screen](documentation/entry-piloting.md#from-the-cockpit) on 4185 is a fictional browser instrument. Physical cap travel, hand animation, real touch devices, a physical controller and native parity for this screen remain open. The numbers on the model can be small on narrow phones. Use the larger readings alongside the screen or press **X** for the exterior dial. A live forecast is unavailable when viewing a replay.
+
 The Unreal sealed window now agrees on both settings. The coastal layer is an artistic estimate. It does not resolve the native grove silhouettes, a detached treeline at some angles or inferred shoreline detail. Retest the packaged game and Windows.
 
 [Revised capsule](documentation/capsule-cover.md) on 4185. G214 and G68 sampled contours fit. The skirt joint, release attitude, materials and unseen hardware remain estimates. Rear TV-D1 belts, panel pins and the G10 and G85 flange and floats still miss image targets. The fixed inspection model shows the shell after separation. The updated Unreal appearance and other computers remain untested.

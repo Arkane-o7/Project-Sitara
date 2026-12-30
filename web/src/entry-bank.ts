@@ -1,4 +1,5 @@
 import type {Pilot,Snapshot} from './pilot'
+import {bankAngle as describe} from './entry-cue'
 import {entryEstimate} from './entry-estimate'
 import {hint} from './keyboard'
 import {selector as $} from './platform'
@@ -7,11 +8,6 @@ import './entry-bank.css'
 // +X is radial × air-relative velocity. Viewed downrange, positive
 // rotation about the incident wind turns the lift to the pilot's left.
 const step=15
-const describe=(angle:number|null,precision:number)=>{
-  if(angle===null)return '—'
-  const degrees=Math.abs(angle).toFixed(precision)
-  return (Number(degrees)===0?'':angle>0?'L ':'R ')+degrees+'°'
-}
 
 export function entryBank(pilot:Pilot,queue:(fn:()=>Promise<unknown>)=>Promise<unknown>,canvas:HTMLCanvasElement){
   const estimate=entryEstimate()
