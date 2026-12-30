@@ -174,6 +174,11 @@ export class Simulator {
       this.pending.clear()
     }
   }
+  close(){
+    this.worker.terminate()
+    for(const request of this.pending.values())request.reject(Error('Simulation closed'))
+    this.pending.clear()
+  }
   replay(history:string[],progress?:(n:number)=>void){
     return this.request('fleet',history,progress)
   }

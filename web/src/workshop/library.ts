@@ -4,16 +4,31 @@ import {missions} from './programme'
 import {designs,type Design} from './vehicle'
 import {examples,blueprintFiles} from './blueprint'
 import type {Catalogue} from './airframe'
+import type {Plate} from './rocket-plate'
+import {rocketShelf,type Choice} from './rocket-shelf'
 
-export function library(archive:Archive,d:Design|null,open:(d:Design)=>void,resume:(r:Mission)=>void,catalogue:Catalogue){
+export function library(archive:Archive,d:Design|null,open:(d:Design)=>void,resume:(r:Mission)=>void,catalogue:Catalogue,plate:Plate){
+  let close:(()=>void)|undefined
+  function refresh(){
+    close?.()
+    close=display(archive,d,open,resume,catalogue,plate,refresh)
+  }
+  refresh()
+  return ()=>close?.()
+}
+
+function display(archive:Archive,d:Design|null,open:(d:Design)=>void,resume:(r:Mission)=>void,catalogue:Catalogue,plate:Plate,refresh:()=>void){
+  const picks:Choice[]=[]
   const p=archive.data
   contents.replaceChildren()
   contents.append(tag('p','Save here or export a rocket to fly in another build. Flight history stays in this browser.'))
   const store=action(d?'Save “'+d.name+'”':'Finish assembly to save',()=>{
     if(!d)return
     archive.store(d)
-    library(archive,d,open,resume,catalogue)
-    tell(archive.problem||'Rocket saved.')
+    refresh()
+    const confirmation=contents.querySelector('#libraryMessage')
+    if(confirmation)confirmation.textContent=archive.problem||d.name+' saved on this device.'
+    else tell(archive.problem||'Rocket saved.')
   },'bright')
   store.disabled=!d
   const history=tag('a','Fly historical tests ↗')
@@ -51,6 +66,7 @@ export function library(archive:Archive,d:Design|null,open:(d:Design)=>void,resu
       const restore=action(design.name,()=>open(design))
       restore.append(tag('small',design.stages.length+' stage'+(design.stages.length===1?'':'s')))
       contents.append(row(restore))
+      picks.push({button:restore,ship:design,group:'Saved'})
     }
   }
   contents.append(tag('h3','Editable rockets'))
@@ -59,15 +75,18 @@ export function library(archive:Archive,d:Design|null,open:(d:Design)=>void,resu
     use.id='example-'+key
     use.append(tag('small',caption))
     contents.append(row(use))
+    picks.push({button:use,ship,group:'Examples'})
   }
   contents.append(tag('h3','Mission starters'))
   const descriptions=['Survey · orbit','One stage · suborbital','Capsule · orbit','Heavy lift · lab','Twin satellites · dock','Evening · Moon','Spacewalk · repair a lab','Survey probe · Mars','Moon lander · touchdown','Capsule · return to Earth','Docking · two launches','Core start · T+111 s']
   for(const [index,design] of designs.entries()){
+    const goal=[1,0,1,2,5,6,7,8,9,10,12,1][index]
     const use=action(design.name,()=>{
-      p.goal=[1,0,1,2,5,6,7,8,9,10,12,1][index]
+      p.goal=goal
       open(design)
     })
     use.append(tag('small',descriptions[index]))
+    picks.push({button:use,ship:design,group:'Missions',mission:missions[goal].title})
     contents.append(row(use))
   }
   if(p.runs.length){
@@ -90,8 +109,10 @@ export function library(archive:Archive,d:Design|null,open:(d:Design)=>void,resu
       if(from)caption.append(tag('strong',from),tag('br'))
       caption.append(result)
       contents.append(choose,caption)
+      picks.push({button:replay,ship:run.ship,group:'Flights',note:caption,mission:missions[run.goal].title})
     }
   }
+  if(matchMedia('(min-width:1000px) and (min-height:600px)').matches)return rocketShelf(picks,plate)
 }
 
 export function manual(flying:boolean,twins=false,lunar=false,walking=false,planet=false,landing=false,capsule=false,pilot=false){

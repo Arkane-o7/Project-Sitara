@@ -1,4 +1,6 @@
 # Known issues and untested targets
+- A cold HTTPS visit to books11 reached the title but timed out twice loading Sriharikota. See [transfer evidence](documentation/challenge-package.md#rocket-library-and-piloting). Confirm a normal public launch after scheduling requests.
+- My rockets renders one fitted view at a time. All figures describe the rocket at launch. Flight history can still show a goal reached alongside a subsequent loss, and the original modal hides the crash site. Resolve the two outcomes separately. See [desktop play](documentation/desktop-play.md#find-a-rocket).
 - The [desktop rehearsal layout](documentation/first-flight.md#desktop-pilot-view) covers early crewed ascent in the exterior view. The upper-stage, cabin and return displays are separate. The framing check excludes deliberate zoom and other camera mounts. The launch keys differ between the free builder and the guided rehearsal.
 
 - The desktop [coast map](documentation/path-map.md) uses the instantaneous vacuum trajectory. Its surface marker cannot predict terrain contact or a landing site. Keep the actual crash calculation separate. Close labels may be suppressed to keep the vehicle visible.

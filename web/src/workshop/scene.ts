@@ -10,6 +10,7 @@ import type {OpeningEarth} from '../opening-earth'
 import {orbitalCover} from '../orbital-cover'
 import {draft,modular,envelope,offset,type Draft,type Catalogue} from './airframe'
 import {vehicleModel,type VehicleModel} from './vehicle-model'
+import {rocketPlate,type Plate} from './rocket-plate'
 import {saathi} from './saathi'
 import {formation} from './formation'
 import {laboratory} from './laboratory'
@@ -127,6 +128,10 @@ export async function openScene(canvas:HTMLCanvasElement,entry:'build'|'title'='
   let generation=''
   let catalogue:Catalogue|undefined
   let modelDraft:Draft|undefined
+  const plate:Plate=(ship,state,rotation)=>{
+    if(!catalogue)throw Error('Missing component specifications')
+    return rocketPlate(renderer,assets,catalogue,low,ship,state,rotation)
+  }
   function rebuild(d:Design,s:State,layout?:Draft){
     carried.end()
     modelDraft=layout??(modular(d)?draft(d):undefined)
@@ -869,7 +874,7 @@ export async function openScene(canvas:HTMLCanvasElement,entry:'build'|'title'='
     })
   }
   return {mapFraming,catalogue:(c:Catalogue)=>{catalogue=c},partZone,place,raise,isolate,
-    pickSlot:(x:number,y:number)=>pick(x,y,true) as string|undefined,
+    plate,pickSlot:(x:number,y:number)=>pick(x,y,true) as string|undefined,
     saveCamera,replayArea,cover,art:()=>art?.report(),prepare,prepared:()=>!!flight,progress:source.progress,
     get atlas(){return flight!.earth.day.image as HTMLImageElement},draw,prepareMoon,prepareMars,prepareLanding,forecast,contact:companion.set,rendezvous:chart.rendezvous,trail:chart.trail,fleet:chart.display,rebuild,pick:(x:number,y:number)=>pick(x,y) as number|undefined,switchTo,turn,dolly,backend,mode:()=>mode,reset:()=>switchTo(mode),
     mix:(s:State,rate:number)=>mode==='map'||mode==='design'||s.journey||s.planet?undefined:flight!.listen(s,camera,ground,rate,s.capsule?Math.hypot(...relative(s)):undefined),

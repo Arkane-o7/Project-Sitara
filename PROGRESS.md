@@ -2,6 +2,13 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · Search and compare actual rockets
+
+- [Play SITARA](https://sitara-first-signal.vercel.app/flight.html) · [Night shift](https://sitara-first-signal.vercel.app/flight.html?opening=4) · [Empty hangar](https://sitara-first-signal.vercel.app/hangar.html?parts) · [First Signal](https://sitara-first-signal.vercel.app/) · [Version log](https://sitara-first-signal.vercel.app/versions.html) · [Desktop controls](documentation/desktop-play.md). From main run `python3 -m http.server 4536 --bind 127.0.0.1 --directory .local/airframe/artifacts/verify/books11-local` and open the [local build](http://127.0.0.1:4536/flight.html). Drag parts onto the centre line, choose **Fly by hand** and press **Space** to ignite. Steer with **WASD** and roll with **Q/E**. **P** pauses. Press **M** to see your path. Open **My rockets**, search for **Cargo**, then choose **Turn** or **Open in hangar**.
+- The new library uses a disposable worker, launch masses and the same part geometry as the active bench. Type checking and the books10 library, file, fork, staging and docking checks passed on WebGL 2 Low and WebGPU High. The earlier books05 checks cover editing, Mars, the fleet, replay and the ascent trace. See [desktop review and commands](documentation/desktop-play.md#find-a-rocket) and artifacts/verify/books12-proof.jpg.
+- Follow the [challenge recipe](documentation/challenge-package.md#rocket-library-and-piloting) with books11. The new public package matched all four primary pages after a stale initial log response. The signed-out rehearsal reached the menu but missed its 70 s deadline twice. Retain vercel11-library/failure.jpg and vercel13-library.log. Check the active resource count and repeat without interception. The old full-screen loss message still covers the scene in books10-archive.jpg.
+- Quiet inactive. Counted 126.665 GB against 150 GB including Unreal and the movie directory. 47.74 GB free, warning still applies. No new real-device compatibility claim. Both challenge forms remain drafts.
+
 ## 2026-12-30 UTC · [Desktop rehearsal](documentation/first-flight.md#desktop-pilot-view)
 
 - [Fly the rehearsal](http://127.0.0.1:4526/flight.html) · [Flight guide](documentation/first-flight.md). From main run `npm --prefix .local/airframe/web run dev -- --port 4526`. Choose **First flight**. Start with **Space**, briefly hold **W**, release, then **4** opens or closes the map. In early ascent, click the ball to switch speed frames or press **8** for the detailed instrument. In the rehearsal **V** toggles staging and **Enter** releases a ready stage.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Search saved rockets, examples, missions and flight history in **My rockets**. Inspect the actual design from four angles and compare launch mass, thrust and ideal Δv before opening it. The separate flight action preserves the original run.
+
 - First flight and Quick launch have a desktop layout with a persistent attitude ball, speed frame switch, active fuel levels and a direct map button. The early chase view leaves room for the controls at normal zoom.
 
 - The main menu accepts input before the simulator downloads. Escape backs out of a pending launch. A progress bar counts real flight resources, and interrupted transfers offer a retry.
