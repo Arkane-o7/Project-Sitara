@@ -480,12 +480,19 @@ async function start(){
     const elements=['#nav','#cameras','#timeControls'].map(id=>$(id))
     try{
       elements.forEach(e=>e.inert=true)
-      const chunk=shared?24000:Math.max(36000,Math.ceil(ticks/20))
+      // Keep all physics ticks. Amortise drawing while the worker can
+      // still finish a request in about 40 ms. Old journals play as saved.
+      let chunk=shared?24000:Math.max(36000,Math.ceil(ticks/20))
       telemetry()
       button('stopCoast').focus({preventScroll:true})
       while(!stopCoast&&state.phase==='flying'&&state.tick<target){
         const from=state.tick
+        const start=performance.now()
         await execute('sail '+Math.min(chunk,target-from))
+        if(shared){
+          const next=chunk*40/Math.max(1,performance.now()-start)
+          chunk=Math.max(1000,Math.min(chunk*2,120000,Math.round(next)))
+        }
         if(state.tick===from)break
         telemetry()
         draw()
@@ -787,7 +794,10 @@ async function start(){
     requestAnimationFrame(update)
   }
   if(archive.data.fleet.history.length){
-    try{await recover(sim,archive.data.fleet)}
+    const f=archive.data.fleet
+    const update=(n:number)=>text('loadStatus','Restoring fleet · '+n+' of '+f.history.length+' commands')
+    update(0)
+    try{await recover(sim,f,update)}
     catch(e){fleetUnavailable=String(e);archive.block(fleetUnavailable)}
   }
   fleetLabel()

@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · Web 36 and a shared lunar transfer
+
+- [Local launch and archive verification](documentation/chandra.md#web-36). From main use `python3 .local/crew-loop/artifacts/package/Sitara-Web-36-Chandra/serve_web.py --port 4386`. Choose Build rocket, My rockets, Chandra 01 and Launch. The annotated remote tag playable-m5-web-36-chandra peeled to 0efa780. Crew artifacts/verify/lune42-* verified all 89 files. lune43-* refreshed main and checked 52 inputs, 36 programme and 71 lunar commands. lune44-* passed the extracted browser exercises, two silent recordings and decodes. Reviewed lune44-{contact,live-contact}.jpg.
+- [Two spacecraft on one clock](documentation/chandra.md#two-spacecraft-on-one-clock) on 4185. The first distance check in lune47 assumed the endpoints were over 1,000 km apart. Four days can return a spacecraft close to the starting point. Tested a 106.05 s chord against speed and added the entire alternate 20 Hz control run. lune49-fleet.log matched 18 and 307 native/worker commands and the two complete paths. lune48-lunar-fleet proved the missing restore feedback on 4386. The development counter and adjustable display interval passed lune50-{types,lunar-fleet,programme,lunar-controls}. Reviewed lune50-pair.jpg. lune51-* rebuilt the pilot, passed seven CTests and the kit. Last count 113.602 GB including Unreal and movies, 60.12 GB free.
+- The package predates the counter. More than two vehicles across four days and real low-end hardware are untested. Next tackle an original lab spacewalk with measurable consequences.
+
 ## 2026-12-30 UTC · M5 · Chandra 01 in the browser
 
 - After 7750ca2, [Chandra 01](documentation/chandra.md) flies the evening rocket on 4185. From main with prepared inputs use `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force` then hangar.html, My rockets, Chandra 01, Launch, 100×, Fly to Moon, Depart and Approach. Press V and F2 over sunlit terrain. Closest pass, Brake and Brake now attempt capture. Two quarter-orbit jumps reach daylight again.

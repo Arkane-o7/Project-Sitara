@@ -70,11 +70,12 @@ export function assemble(d:Design) {
 export class Simulator {
   private worker=new Worker(new URL('./workshop.worker.ts',import.meta.url),{type:'module'})
   private serial=0
-  private pending=new Map<number,{resolve:(r:Reply)=>void,reject:(e:Error)=>void}>()
+  private pending=new Map<number,{resolve:(r:Reply)=>void,reject:(e:Error)=>void,progress?:(n:number)=>void}>()
   constructor(){
-    this.worker.onmessage=({data:{id,response,error}})=>{
+    this.worker.onmessage=({data:{id,response,error,completed}})=>{
       const entry=this.pending.get(id)
       if(!entry)return
+      if(completed!==undefined){entry.progress?.(completed);return}
       this.pending.delete(id)
       if(error)entry.reject(Error(error))
       else entry.resolve(response)
@@ -84,13 +85,13 @@ export class Simulator {
       this.pending.clear()
     }
   }
-  replay(history:string[]){
-    return this.request('fleet',history)
+  replay(history:string[],progress?:(n:number)=>void){
+    return this.request('fleet',history,progress)
   }
-  request(line:string,history?:string[]):Promise<Reply>{
+  request(line:string,history?:string[],progress?:(n:number)=>void):Promise<Reply>{
     const id=this.serial++
     return new Promise((resolve,reject)=>{
-      this.pending.set(id,{resolve,reject})
+      this.pending.set(id,{resolve,reject,progress})
       this.worker.postMessage({id,line,history})
     })
   }

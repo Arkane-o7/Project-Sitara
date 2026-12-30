@@ -22,9 +22,9 @@ export function validFleet(p:Programme){
     f.last.ships.every(t=>ids.has(t.id)&&Number.isSafeInteger(t.id)&&t.id>0)
 }
 
-export async function recover(sim:Simulator,f:Operations){
+export async function recover(sim:Simulator,f:Operations,progress?:(n:number)=>void){
   if(!f.history.length)return
-  const actual=(await sim.replay(f.history)).fleet
+  const actual=(await sim.replay(f.history,progress)).fleet
   if(JSON.stringify(actual)!==JSON.stringify(f.last))
     throw Error('Programme inputs changed. Fleet flight is unavailable. Its local records are safe.')
 }

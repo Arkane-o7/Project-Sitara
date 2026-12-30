@@ -12,9 +12,16 @@ self.onmessage = async ({data}:{data:{id:number,line:string,history?:string[]}})
   try{
     const rocket=await core
     if(data.history){
+      let completed=0,nextUpdate=0
       for(const item of data.history){
         const event=JSON.parse(rocket.send('shop '+item))
         if(event.result)throw Error('Programme replay stopped. '+event.message)
+        ++completed
+        const now=performance.now()
+        if(now>=nextUpdate||completed===data.history.length){
+          self.postMessage({id,completed})
+          nextUpdate=now+300
+        }
       }
     }
     const response=JSON.parse(rocket.send('shop '+line))
