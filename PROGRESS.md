@@ -2,6 +2,13 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · [First Signal film](documentation/first-signal.md#recorded-game-film)
+
+- The approved [version log](https://sitara-first-signal.vercel.app/versions.html) links to the film. The original file is 65,904,471 bytes. FFprobe measured H.264 1920×1080 at 20 fps, 1,480 frames, and a 48 kHz stereo AAC track. Both durations are 74 s. The hosted Drive copy matched the local SHA-256. Confirmed read-only link sharing with discovery disabled. The drafts remain unsubmitted. No personal details, external storage IDs or capture binaries in Git.
+- The source combines 149 frames of sandbox construction, 1,051 mission frames, 200 challenge frames and four seconds of credits. The crew rehearsal and Saathi are distinct. See artifacts/verify/ends02, shot06, label01, filmqa01-print.jpg and the [commands](documentation/first-signal.md#reproduction). Decoded the finished film and checked representative audio and mix levels. The measured peak was −2.8 dB. The score is separate from the in-game listener. Earlier authoring captures with restricted livery were excluded.
+- Replaced the old fallback filming address with an explicit local base. Checked both GLB material lists and credit exclusions. The guard rejected the development copy and accepted each unmarked package. Filmguard01 and filmguard02 passed the orbit sequence, 623,440 kg construction and 295-point round with 191,013.30 m perigee. See guardframes.jpg. The same result is not guaranteed to a player on a real clock.
+- Glass09 restored and checked 97 files. Relative to glass06 only the version log digest changed. Glass10 published the isolated package. An anonymous HTTP request returned 200 and exact bytes on the log, game, hangar and title. The viewer link was present once. No automatic submission. The new desktop tag playable-first-signal-01-desktop peeled to 1c1eb4c on GitHub.
+
 ## 2026-12-30 UTC · Desktop assembly and flight
 
 - [Play SITARA](https://sitara-first-signal.vercel.app/flight.html) · [Empty hangar](https://sitara-first-signal.vercel.app/hangar.html?parts) · [First Signal](https://sitara-first-signal.vercel.app/) · [Version log](https://sitara-first-signal.vercel.app/versions.html) · [Desktop controls](documentation/desktop-play.md). From main run `python3 -m http.server 4533 --bind 127.0.0.1 --directory .local/airframe/artifacts/verify/glass06-local` and open the [local build](http://127.0.0.1:4533/flight.html). Drag parts onto the centre line, choose **Fly by hand** and press **Space** to ignite. Steer with **WASD** and roll with **Q/E**. **P** pauses.
