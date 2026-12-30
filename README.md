@@ -15,7 +15,7 @@ Pilot a fictional Gaganyaan rehearsal from Sriharikota. Choose assistance, steer
 
 [Open First flight](http://127.0.0.1:4491/flight.html) · [Low graphics](http://127.0.0.1:4491/flight.html?backend=gl&quality=low) · [Controls and verification](documentation/first-flight.md)
 
-From a prepared checkout run `python3 tools/quiet.py --check && cd web && node node_modules/vite/bin/vite.js --host 127.0.0.1 --strictPort --port 4491`. Choose **First flight**, start with **Space**, hold **W** briefly after liftoff and release. Try **4** for the orbit map. **?** pauses for help. **Full panel** restores detailed instruments. **Quick launch** starts at T−5 without tips.
+From a prepared checkout run `python3 tools/quiet.py --check && cd web && node node_modules/vite/bin/vite.js --host 127.0.0.1 --strictPort --port 4491`. Choose **First flight**, start with **Space**, hold **W** briefly after liftoff and release. Try **4** for the orbit map. **?** pauses for help. **Full panel** restores detailed instruments. **Quick launch** starts at T−5 without tips. During automatic transfer, choose **Fast forward** to request up to 1000×. After splashdown, follow highlighted recovery actions or choose a different available order.
 
 ## Play Web-32 Pointing
 

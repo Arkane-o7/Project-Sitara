@@ -12,7 +12,20 @@ const field=(key:string,value:string)=>write($('#return'+key),value)
 const same=(a:ReturnOption,b:ReturnOption)=>a.action===b.action&&a.label===b.label&&
   a.min===b.min&&a.max===b.max&&a.step===b.step&&(a.step>0||a.value===b.value)
 
-export function returnConsole(pilot:Pilot,queue:Queue,log:()=>void,review:()=>void,mute:()=>void,toRoom:()=>Promise<void>,showMap:()=>void){
+// Mark only actions the current crew can actually carry out. Never change
+// the selected button, confirm an order, or choose which person comes out first.
+function recoveryStep(f:Snapshot,o:ReturnOption){
+  if(!o.enabled||o.confirm||o.step||f.paused||!['afloat','secured','deck'].includes(f.phase))return false
+  switch(dispatchKey(o.action)){
+    case 'role':return o.value===7
+    case 'recover':return [1,5,6].includes(o.value)
+    case 'well':return [1,2,4,5,6].includes(o.value)
+    case 'exit':return true
+    default:return false
+  }
+}
+
+export function returnConsole(pilot:Pilot,queue:Queue,log:()=>void,review:()=>void,mute:()=>void,toRoom:()=>Promise<void>,showMap:()=>void,coaching:()=>boolean=()=>false){
   const panel=$<HTMLDialogElement>('#returnPanel'),open=$('#returnOpen')
   const room=$('#returnRoom'),map=$<HTMLButtonElement>('#returnMap')
   const choices=$('#returnChoices'),adjust=$('#returnAdjust'),message=$('#returnFeedback')
@@ -24,6 +37,12 @@ export function returnConsole(pilot:Pilot,queue:Queue,log:()=>void,review:()=>vo
     $('#returnMeters').append(dt,dd)
     return {dt,dd}
   })
+  const readingsButton=$('#returnReadings')
+  readingsButton.onclick=()=>{
+    const expanded=readingsButton.getAttribute('aria-expanded')!=='true'
+    readingsButton.setAttribute('aria-expanded',String(expanded))
+    if(!expanded)panel.scrollTop=0
+  }
   let row=0,group='',note='',pending=false
   let confirmation:ReturnOption|undefined,setting:number|undefined
   const buttons:HTMLButtonElement[]=[]
@@ -68,6 +87,12 @@ export function returnConsole(pilot:Pilot,queue:Queue,log:()=>void,review:()=>vo
     if(!panel.open)return
     if(!d||!live){close();return}
     const final=d.options.length===0
+    const compact=coaching()&&!final&&['afloat','secured','deck'].includes(f.phase)
+    if(panel.classList.contains('recoveryLesson')!==compact){
+      panel.classList.toggle('recoveryLesson',compact)
+      readingsButton.setAttribute('aria-expanded','false')
+      panel.scrollTop=0
+    }
     map.hidden=!returnPlan(f)
     map.disabled=pending
     room.hidden=f.role!==7||final
@@ -98,9 +123,13 @@ export function returnConsole(pilot:Pilot,queue:Queue,log:()=>void,review:()=>vo
       write(readings[i].dt,m.label)
       write(readings[i].dd,meter(m))
     }
+    const steps=coaching()&&!pending&&!confirmation?d.options.filter(o=>recoveryStep(f,o)):[]
     for(const [i,o] of d.options.entries()){
       const b=buttons[i]??button(i)
       b.hidden=false
+      if(steps.includes(o)){
+        if(!b.dataset.next)b.dataset.next='true'
+      }else if(b.dataset.next)delete b.dataset.next
       b.tabIndex=i===row?0:-1
       const confirm=!!confirmation&&i===row
       b.classList.toggle('chosen',i===row)
@@ -108,7 +137,10 @@ export function returnConsole(pilot:Pilot,queue:Queue,log:()=>void,review:()=>vo
       if(b.getAttribute('aria-disabled')!==String(!o.enabled))b.setAttribute('aria-disabled',String(!o.enabled))
       write(b,(confirm?'Confirm · ':'')+o.label)
     }
-    for(let i=d.options.length;i<buttons.length;i++)buttons[i].hidden=true
+    for(let i=d.options.length;i<buttons.length;i++){
+      buttons[i].hidden=true
+      if(buttons[i].dataset.next)delete buttons[i].dataset.next
+    }
     const option=current()
     adjust.hidden=!option?.step
     if(option?.step){
@@ -118,7 +150,9 @@ export function returnConsole(pilot:Pilot,queue:Queue,log:()=>void,review:()=>vo
       minus.setAttribute('aria-label','Decrease · '+option.label)
       plus.setAttribute('aria-label','Increase · '+option.label)
     }
-    write(message,confirmation?'Select again to confirm.':note)
+    const suggestion=steps.length===1?'Next · '+steps[0].label:
+      steps.length>1&&f.phase==='deck'?'Choose an occupied seat.':''
+    write(message,confirmation?'Select again to confirm.':note||suggestion)
     if(refocus)(final?report:buttons[row]).focus({preventScroll:true})
   }
   function issue(key:Command,value=0,option?:ReturnOption){

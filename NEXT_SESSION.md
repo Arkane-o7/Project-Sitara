@@ -82,7 +82,7 @@ Counted 99.570 GB including the engine and local Sitara movies before grip31. Fo
 
 ## First flight controls
 
-Use [the launch and test instructions](documentation/first-flight.md) in the flight-school checkout. Keep the early ascent prompts separate from flight data. After integrating the hangar, check 320×568, landscape and saved-game title layouts again with its entry visible. Verify that the workshop's active controls match its prompts. Extend the lesson to upper cutoff and recovery only where the simulation provides an action and outcome. Keep other handoffs above intact.
+Use [the launch and test instructions](documentation/first-flight.md) in the flight-school checkout. Keep the early ascent prompts separate from flight data. After integrating the hangar, check 320×568, landscape and saved-game title layouts again with its entry visible. Verify that the workshop's active controls match its prompts. For a continuous early return, run `RECOVERY=1 BASE=http://127.0.0.1:4491 node --experimental-strip-types test/flight-school-orbit.mjs` in web after checking quiet hours. The separate day-three native and WASM comparison also passed. Exercise alternate seat orders and cold-device input responsiveness next. The compact layout exposes detailed measurements through Readings. Keep existing handoffs above intact.
 
 ## Earlier optional camera checkpoints
 

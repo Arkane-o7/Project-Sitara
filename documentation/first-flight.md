@@ -9,6 +9,14 @@ Choose **First flight** on the Gaganyaan title screen. The rocket waits five sec
 
 **Quick launch** skips the lesson and starts the same T−5 count immediately. **Begin mission** starts before boarding. The mission, authority rules and recorded input format are shared. The extra pause and resume commands are real flight events. The lesson reads the pilot's stick and flight phase. Tip progress is local to this play session.
 
+## From upper stage to crew recovery
+
+- Once the upper stage takes over, choose **Help** and **Resume with orbit readings**. Watch how horizontal speed changes the high point of your orbit. The service module later raises the low point. You can always take over engine timing with **V** when the burn control is visible.
+- Choose **Fast forward** during the automatic transfer and orbit check to request up to 1000× time. The computer can restrict the rate. Choose **Normal time** to return to 1×. One lap with both high and low points inside the target band verifies the orbit.
+- Choose **Return to Earth**. You can plan for day three, find an earlier pass or set up a manual burn. Read the estimate before approving a timed return. The second press confirms it. Guidance does not make this choice.
+- After an ocean splashdown, choose **Recovery team**. Follow the highlighted actions as each becomes available. Wait for the boat before sending the swimmer. Once the capsule is aboard and the hatch is open, pick a seat to assist. The report counts each person when they reach the ship.
+- On compact screens **Readings** expands the recovery measurements. All commands stay available. The highlights do not move the selection, run an action or choose the crew handover order.
+
 ## Default controls on ascent
 
 | Action | Keyboard | On screen |
@@ -42,10 +50,12 @@ python3 tools/quiet.py --check
 cd web
 export BASE=http://127.0.0.1:4491
 node_modules/.bin/tsc --noEmit
-for name in keyboard flight-school fly title keyboard-route seat-binding flight-school-live
+for name in keyboard flight-school fly title keyboard-route seat-binding flight-school-live flight-school-orbit
 do
   ART=../artifacts/learn/$name node --experimental-strip-types test/$name.mjs
 done
 ```
+
+The orbit test uses the same first flight from launch through one verified lap. Its desktop WebGL 2 case also chooses an early pass and works through recovery. Set `RECOVERY=1` to exercise recovery in all four cases. The test waits for the simulation to enable each order before using the visible controls.
 
 Keep screenshots and prepared game files locally. The browser checks use isolated, muted profiles. The interaction tests advance the worker clock manually. The live comparison records browser callback intervals during T+1 to T+5 for Quick launch and First flight with the normal clock. These measurements do not establish GPU time or low-end PC performance. A physical controller and a first-time player's review are still needed.

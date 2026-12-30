@@ -120,14 +120,14 @@ export function task(f:Snapshot):[string,string,string?,Command?]{
         'Hold at any time before ignition.','Hold count','hold']
     case 'transfer':return ['Transfer orbit','The module is coasting toward apogee. The service engines will raise perigee.']
     case 'circularizing':return ['Service module','Watch the speed error and both ends of the orbit.']
-    case 'qualifying':return ['Orbit check',fixed(f.turns*100,1)+'% of one unpowered revolution. Both apsides must remain within 380–420 km.']
+    case 'qualifying':return ['Orbit check',fixed(f.turns*100,1)+'% of one lap with engines off. Keep the high and low points within 380–420 km.']
     case 'orbit':{
       const a=f.manoeuvre
       if(a?.running)return ['Orbit change',Math.max(0,Math.abs(a.seconds)-(Number(f.tick)-Number(a.start))/20).toFixed(1)+
         ' s to cutoff · '+a.dv.toFixed(2)+' m/s delivered']
       if(a?.stop&&Number(f.tick)-Number(a.stop)<400)return [a.reason==='complete'?'Burn complete':'Burn stopped',
         a.dv.toFixed(2)+' m/s · '+(a.mainKg+a.jetKg).toFixed(2)+' kg used. Review the cutoff on the map.']
-      return ['Orbit verified','One full unpowered turn. Apsides stayed between '+fixed(f.coastMin!/1000)+' and '+fixed(f.coastMax!/1000)+' km.']
+      return ['Orbit verified','One lap with engines off. High and low points stayed between '+fixed(f.coastMin!/1000)+' and '+fixed(f.coastMax!/1000)+' km.']
     }
     case 'recovered':return ['Crew recovered','Open the flight report to review the three handovers.']
     case 'escape':return ['Pad escape','The crew stack is leaving the launcher. Open N for thrust, air load and fin travel.']

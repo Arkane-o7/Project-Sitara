@@ -10,7 +10,7 @@ import {launchInstruments} from './launch-instruments'
 import {flightCapture} from './flight-capture'
 import {retryBurn,retryUpper,serviceBurn} from './insertion'
 import {piloting,quickFlight} from './piloting'
-import {flightSchool,instructions} from './flight-school'
+import {flightSchool,instructions,schoolGoal,cruising} from './flight-school'
 import {decodeKey,studyRangeExit,guardHold,hint as keyHint,instruction,keyProfile} from './keyboard'
 import {installKeyHints,keyboardPanel} from './keyboard-panel'
 import {controller,type Context} from './controller'
@@ -249,7 +249,7 @@ async function start(){
     if(pilot.state.steering.stick?.some(x=>x!==0))await pilot.act('slew',0)
   }
   const departure=preparation(()=>pilot.state,act,()=>canvas.focus(),()=>setCamera('walk'))
-  const homeward=returnConsole(pilot,queue,log,review,audio.toggle,async():Promise<void>=>desk.fromRecovery(),previewReturn)
+  const homeward=returnConsole(pilot,queue,log,review,audio.toggle,async():Promise<void>=>desk.fromRecovery(),previewReturn,school.active)
   const systems=cabinSystems(pilot,act)
   const guide=orbitalGuide(pilot,act,mode=>setCamera(mode,{yaw:0,tilt:0,zoom:1}),systems.show,audio.toggle)
   const radio=orbitalRadio(pilot,act,notice,async()=>{
@@ -972,13 +972,27 @@ async function start(){
     if(running)pause()
     open('How to fly')
     drawer.dataset.panel='school'
-    if(!done)paragraph('Time is paused while you read. Choose Resume to fly.')
-    option(done?'Back to flight':'Resume flight',()=>{
+    const goal=schoolGoal(f,world.cameras.mode)
+    if(goal){
+      const note=document.createElement('p')
+      note.id='schoolGoal'
+      note.textContent=goal
+      body.append(note)
+    }
+    if(!done)paragraph('Flight paused. Close to stay paused.')
+    const resume=()=>{
       close()
       if(!done)void act('resume')
-    })
+    }
+    option(done?'Back to flight':'Resume flight',resume).id='schoolResume'
+    if((f.upper||f.insertion||f.phase==='qualifying')&&!$('#instruments').hidden&&!$('#launchReadings').hidden){
+      option('Resume with orbit readings',()=>{
+        readingsPanel.key('7')
+        resume()
+      }).id='schoolReadings'
+    }
     instructions(f,world.cameras.mode,body)
-    if(f.pilot&&!f.pilot.staged&&f.role===1){
+    if(f.role===1&&(f.pilot||cruising(f))){
       option(school.active()?'Hide first flight tips':'Show first flight tips',()=>{
         school.reset(!school.active())
         close()
