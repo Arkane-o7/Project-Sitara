@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · [Web 43 local archive](documentation/setu.md#web-43)
+
+- Rebuilt main pilots, staged 58 inputs and compared the two-launch flight in setu26. The setu27 ZIP-only build from a69da31 passed the extraction comparison of 101 files and the server check of 88 site files. Launch with `python3 .local/crew-loop/artifacts/package/Sitara-Web-43-Setu/serve_web.py --port 4393` from main. Setu28 opened offline and boarded on WebGL 2 and WebGPU. Additional flights and decoded media are pending verification. No source tag yet.
+
 ## 2026-12-30 UTC · M5 · [Formation photography](documentation/setu.md#formation-camera)
 
 - In the development Hangar on port 4185 use **5** at close range. The other rocket gets its actual remaining stages, mass centre, inertial position and attitude. Select the reverse shot without switching control. F2 saves a clean canvas. F3 records a live take. No other-vehicle plume in this first close view.
