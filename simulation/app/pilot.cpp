@@ -1,6 +1,7 @@
 // Local development client and WASM worker share the same line protocol.
 #include "sitara/api.h"
 #include "sitara/programme.hpp"
+#include "sitara/history.hpp"
 #include "sitara/data.hpp"
 #include <charconv>
 #include <cmath>
@@ -44,6 +45,7 @@ struct Tokens {
 
 struct Pilot {
     sitara::works::Programme workshop;
+    sitara::history::Trial history;
     Handle active, original;
     Load job{nullptr,si_load_close};
     std::uint32_t source{};
@@ -177,6 +179,10 @@ struct Pilot {
         return data;
     }
     const char* request(std::string_view line) {
+        if (line.starts_with("trial ")) {
+            output=history.request(line.substr(6));
+            return output.c_str();
+        }
         if (line.starts_with("shop ")) {
             output=workshop.request(line.substr(5));
             return output.c_str();

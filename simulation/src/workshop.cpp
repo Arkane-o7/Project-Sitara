@@ -1,4 +1,5 @@
 #include "sitara/workshop.hpp"
+#include "sitara/air_step.hpp"
 #include <iomanip>
 #include <locale>
 #include <optional>
@@ -311,16 +312,8 @@ void Workshop::advance() {
         }
     }
     const auto integrate=[&](State s,Vec3 force,double kg,double flow,double section) {
-        return rk4(s,0,h,[&](State at,double offset) {
-            auto f=force;
-            const double alt=at.r.length()-data::radius;
-            if(alt<1000000) {
-                const auto v=at.v-spin.cross(at.r)-windAt(at.r,t+offset,data::wind);
-                f=f+drag(atmosphere(alt),v,section);
-            }
-            auto a=attraction(at.r,data::j2)+f/(kg-flow*offset);
-            if(voyage.active)a=a+tides(at.r,t+offset);
-            return State{at.v,a};
+        return airStep(s,t,h,force,kg,flow,section,data::wind,[&](Vec3 r,double seconds) {
+            return voyage.active?tides(r,seconds):Vec3{};
         });
     };
     if(twins.flying())twins.advance(t);

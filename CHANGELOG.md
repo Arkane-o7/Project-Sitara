@@ -1,6 +1,8 @@
 # Sitara changelog
 
 ## Unreleased
+- The shared pilot now simulates the [2018 pad and 2023 in-flight escape demonstrators](research/historical-tests.md). Steering, wind and release timing affect the outcome.
+
 - [Web 37 Vihari](documentation/spacewalk.md#web-37) adds the lab exercise and shared lunar coast improvements to the extracted local game.
 
 - Fly [Vihari 01](documentation/spacewalk.md) outside the Anvesh lab, use jets or guidance to reach the breaker, restore the solar wing and get back inside. Take a clean photo or record a clip from the helmet.

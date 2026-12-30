@@ -2,6 +2,11 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · Historical demonstrators in the pilot
+
+- [Commands, measurements, assumptions and reference review](research/historical-tests.md). The first gallery request was refused. The public ISRO English gallery supplied original images. Crew artifacts/verify/hist03-refs includes 17 photos and the annual report. A montage lacked the default font, corrected by specifying a local one in hist05. hist04-missing lacked the history channel. hist06 measured an early low PAT peak and excessive TV-D1 speed. hist07 tested alternative drag, thrust and pitch estimates. hist08 through hist11 introduced revised loads, shoreline checks and first contact inside the last tick.
+- hist12-{native,wasm,flight,same,adj,kit,input}.log passed. `python3 tests/history.py --wasm build/wasm/pilot.mjs` matched 121 commands. The 12 CTests included both civil escape exercises, career and the adjacent workshop scenarios. Crew prepared 52 web inputs. Forecast counted 114.179 GB with 59.39 GB free. Browser play and native visuals for these exercises remain open. Web 37 is the packaged playable checkpoint.
+
 ## 2026-12-30 UTC · M5 · [Web 37 Vihari](documentation/spacewalk.md#web-37) extracted and tested
 
 - Verified origin/main, feature/flight-controls and the peeled playable-m5-web-37-vihari tag at 5c79de7. Crew artifacts/verify/eva17 recorded the package, extraction, archive match and server check. eva18 rebuilt main's pilots and prepared 52 inputs, then matched 36 programme and 326 spacewalk commands across native and WASM.

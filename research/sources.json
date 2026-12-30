@@ -4138,5 +4138,41 @@
     "supports": "12 to 27 seconds. Helmet view, egress clearances and close handrail work around AMS",
     "limit": "Edited sequence and different vehicle. Qualitative comparison only, no audio or video used in the game.",
     "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X25",
+    "publisher": "Department of Space",
+    "title": "Annual report 2023–24, TV-D1 results, PDF page 76",
+    "url": "https://www.isro.gov.in/media_isro/pdf/AnnualReport/Annual_Report_2023_24_English.pdf#page=76",
+    "supports": "First Pad, mission date, about 12 km altitude and 360 m/s at escape. Module recovered in the Bay of Bengal.",
+    "limit": "Rounded postflight description. No time series, wind or pressure record.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X26",
+    "publisher": "ISRO",
+    "title": "TV-D1 gallery, October 2023",
+    "url": "https://www.isro.gov.in/ISRO_EN/tvd1_gallery.html",
+    "supports": "Angle and colour comparisons for stage, grid fins, First Pad hardware and orange and white unpressurised capsule. MRM_TD5, MRM_TD2, BPT_7856, ANN_0129, BPT_0355, RH566785.",
+    "limit": "Photographs from integration through recovery. Perspective and access closures vary. Comparison only.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X27",
+    "publisher": "Jonathan McDowell",
+    "title": "General Catalog of Artificial Space Objects, Launch Pads, SHAR RH and FLP",
+    "url": "https://planet4589.org/space/gcat/data/tables/lp.html",
+    "supports": "Sounding rocket complex location and independent check on First Pad. Compare H03 and G19.",
+    "limit": "Location of the complex, no survey of the particular test stand.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X28",
+    "publisher": "Vikram Sarabhai Space Centre",
+    "title": "TV-D1 test vehicle",
+    "url": "https://www.vssc.gov.in/VSSC/gaganyaannew.html",
+    "supports": "Mach, altitude, flight path angle, dynamic pressure objectives and recovery sequence.",
+    "limit": "Design values, distinct from results. Similar wording to H02.",
+    "reviewed": "2026-12-30"
   }
 ]
