@@ -24,10 +24,10 @@ export function library(archive:Archive,d:Design,open:(d:Design)=>void,resume:(r
     }
   }
   contents.append(tag('h3','Starting points'))
-  const descriptions=['Survey · orbit','One stage · suborbital','Capsule · orbit','Heavy lift · lab','Twin satellites · dock','Evening · Moon','Spacewalk · repair a lab','Survey probe · Mars','Moon lander · touchdown']
+  const descriptions=['Survey · orbit','One stage · suborbital','Capsule · orbit','Heavy lift · lab','Twin satellites · dock','Evening · Moon','Spacewalk · repair a lab','Survey probe · Mars','Moon lander · touchdown','Capsule · return to Earth']
   for(const [index,design] of designs.entries()){
     const use=action(design.name,()=>{
-      p.goal=[1,0,1,2,5,6,7,8,9][index]
+      p.goal=[1,0,1,2,5,6,7,8,9,10][index]
       open(design)
     })
     use.append(tag('small',descriptions[index]))
@@ -40,14 +40,20 @@ export function library(archive:Archive,d:Design,open:(d:Design)=>void,resume:(r
       replay.append(tag('small',(run.winner?'Goal met · ':'')+distance(run.maxHeight)))
       const choose=row(replay)
       if(run.phase==='flying')choose.append(action('Resume',()=>resume(run)))
+      if(run.phase==='recovered'&&!run.slot)choose.append(action('View splash',()=>resume(run)))
       if(run.phase==='landed'&&!run.slot)choose.append(action('View site',()=>resume(run)))
       contents.append(choose,tag('p',missions[run.goal].title+' · '+(run.phase==='flying'?'In flight':run.phase)+' · '+new Date(run.started).toLocaleDateString()))
     }
   }
 }
 
-export function manual(flying:boolean,twins=false,lunar=false,walking=false,planet=false,landing=false){
-  const tips=landing?[
+export function manual(flying:boolean,twins=false,lunar=false,walking=false,planet=false,landing=false,capsule=false){
+  const tips=capsule?[
+    ['Reentry','N pauses at the next event. Space resumes. Use 1× or 5× at deployment. V cycles through the views.'],
+    ['Bank','A and D steer in 15° steps. G brings the lift back up. A large bank can shorten your flight and increase the load.'],
+    ['Parachutes','Auto opens two drogues near 7 km and three mains near 2.5 km. For manual opening toggle Auto and press Enter for each set. Wait until the drogues slow you below 65 m/s before the mains.'],
+    ['Splashdown','Aim for water at 11 m/s or less. F2 opens photo mode. In solo flight, use Flight log to retry from orbit.']
+  ]:landing?[
     ['Descend','N pauses at each step. Space flies in real time. The last step ends at contact. Watch the clearance under the feet, vertical speed and sideways drift.'],
     ['Pick your spot','At 150 m use Steer. Tap W/S for forward or back and A/D to move sideways. Hold height with H, rise with Q, sink with E. The command stays active until changed. G resumes automatic descent.'],
     ['Direct flight','Switch to Direct or use [ and ] for thrust. W/S and A/D change tilt. Each tap adds 3°. X cuts power. Watch for delayed response. G returns to guidance.'],
@@ -98,6 +104,7 @@ export function manual(flying:boolean,twins=false,lunar=false,walking=false,plan
     ['3. Check lift','Thrust / weight must exceed 1 to lift off. More fuel can make a rocket too heavy. A light payload helps both lift and range. Ideal Δv estimates a speed change before gravity and drag losses.'],
     ['4. Launch','Guidance and staging start on. Use W and S to take over. Press ? for flight controls and 4 for the orbit map.'],
     ['Spacewalk','Choose Vihari 01 for a lab mission. In orbit open the airlock, restore the array and bring the operator back.'],
+    ['Return to Earth','Sagar 01 carries a return capsule. In orbit choose Return, plan a burn over water and separate. N advances through reentry.'],
     ['Lunar landing','Indu 01 carries an uncrewed lander. Brake at the Moon and choose Land. Fly each phase with N. At 150 m you can steer to another site.'],
     ['Orbit Mars','Choose Lohit 01. Launch solo, use 100× to park above Earth and select Fly to Mars. Depart, go to Braking point and brake to stay.'],
     ['Orbit the Moon','Choose Chandra 01 in My rockets for an evening launch with a light survey probe. Coast to Earth orbit on guidance, then plan a lunar pass and brake.'],

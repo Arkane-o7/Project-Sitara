@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · [Fly Sagar](documentation/sagar.md)
+
+- In the crew worktree the first real-time shot exposed a rollover and an unwanted repeated final-approach stop. Updated the separated mass properties and limited the stop to crossing the height. Tests in web/test/capsule-live.mjs passed real clocks through orbit, heating, contact, stable recovery, save and reopen on WebGL 2 Low and WebGPU High. Inspected artifacts/verify/sagar29-plays.jpg and sagar30-gl-clip.jpg. The two muted 1280×720 VP8/Opus videos decoded, 179 and 180 frames, with A/V ends 63 and 52 ms apart.
+- Crew sagar29 ran web/test/capsule.mjs on both desktop renderers and two smaller layouts. All four recovered at tick 52819, −8.462 m/s at contact. Manual deployment, early canopy failure and retry, delayed Arabian Sea pass and fleet runs also passed on both desktops. sagar26-cloth compares against G103. The projected canopy spread is still outside target. sagar30 passed TypeScript, kit, 58 prepared inputs, browser_package.py and tests/workshop_movie.py --muted. See documentation/sagar.md for commands.
+- Development build only. Next extract and repeat offline, check adjacent flights and verify main inputs. Physical phones, native parity, realistic fabric and full qualification remain open.
+
 ## 2026-12-30 UTC · M5 · [Workshop capsule physics](research/sagar.md)
 
 - The first check in tests/capsule.py stopped at an invalid checkhome command. Implemented finite braking, payload separation, trim, bank, heat and shield budget, pilot and main reefing, overloads and first contact. The first manual comparison exposed an attitude difference on the deployment tick. Moved both commands before trim. Added wave contact, pressure, bag inflation and a stability check after the first afloat case inverted. Reproduced the early interactive departure failure in sagar23. Corrected the changing mass centre and inertia and reran the launch window.

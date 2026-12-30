@@ -41,6 +41,8 @@ export function editor(archive:Archive,hooks:Hooks){
     const heavy=s.twr<=1
     const low=s.twr<1.15
     const warning=heavy?'Too heavy. Add engines or reduce fuel.':low?'Slow lift. Try an extra engine.':
+      p.goal===10&&d.payload!==1?'Select Return capsule.':
+      p.goal===10&&s.deltaV<8100?'Use Sagar 01 in My rockets for orbital return.':
       p.goal===9&&d.payload!==5?'Select the Moon lander.':
       (p.goal===6||p.goal===9)&&p.fleet.enabled&&p.fleet.last&&p.fleet.last.clock>41472000?'Launch solo for the lunar window.':
       (p.goal===6||p.goal===9)&&d.start!==40800&&d.start!==54000&&!p.fleet.enabled?'Try Evening to line up with the Moon.':
@@ -183,7 +185,7 @@ export function editor(archive:Archive,hooks:Hooks){
     if(selected===99){
       text('sectionNo','Payload')
       text('partTitle',payloads[d.payload])
-      parts.append(tag('p',['A lightweight probe for your first orbital flight.','An uncrewed test article. Recovery is outside this test.',
+      parts.append(tag('p',['A lightweight probe for your first orbital flight.','Separate this uncrewed capsule after a braking burn. Steer through entry and open its parachutes.',
         'A service module and capsule for heavier lifts.','An orbital payload for heavy launchers.',
         'Deploy two 220 kg satellites and dock them in orbit. Includes a carrier and split fairing.',
         'A 1,320 kg robotic lander with four throttleable engines. Release from low lunar orbit.'][d.payload]))
@@ -267,6 +269,10 @@ export function editor(archive:Archive,hooks:Hooks){
     if(p.goal===8){
       update(()=>{d.start=66000;d.payload=0},'goal')
       tell('Survey probe and midnight launch selected. Lohit 01 is ready in My rockets.')
+      return
+    }
+    if(p.goal===10&&d.payload!==1){
+      update(()=>{d.payload=1},'goal')
       return
     }
     if(p.goal===9){

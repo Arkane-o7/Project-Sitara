@@ -118,8 +118,13 @@ export function vehicleModel(assets:Assembly,blueprint:Design,s:State,low:boolea
   const end=s.length-top.position.y
   if(cargo===1||cargo===2){
     const shoulder=cargo===1?end-2.9:.58
-    shell(top,frost,[[2.02,0],[2.02,.18],[cargo===1?1.75:1.43,shoulder],[.01,shoulder]])
-    seam(top,.12,2.034)
+    const collar=cargo===1?new T.Group():top
+    if(cargo===1){
+      collar.position.y=y.length
+      units.get(s.stages.length-1)!.add(collar)
+    }
+    shell(collar,frost,[[2.02,0],[2.02,.18],[cargo===1?1.75:1.43,shoulder],[.01,shoulder]])
+    seam(collar,.12,2.034)
     if(cargo===2)body(top,'SM',.6)
     body(top,'CM',end-2.9)
   }else{

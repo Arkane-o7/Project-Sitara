@@ -5,6 +5,8 @@ import {openScene} from './scene'
 import {suitControls} from './spacewalk'
 import {pairControls} from './docking'
 import {orbitPanel} from './orbit-panel'
+import {capsuleControls,returnPanel} from './capsule-panel'
+import {coordinates} from './capsule-advice'
 import {landerControls,landingPanel} from './landing-panel'
 import {location as landingLocation} from './landing-advice'
 import {lunarHUD,lunarPanel,interval} from './lunar-panel'
@@ -167,7 +169,7 @@ async function start(){
   function help(){
     if(panel.open){panel.close();return}
     open('How to play')
-    manual(playing,playing&&!!state.twins,playing&&!!state.journey,playing&&onWalk(state),playing&&(!!state.planet||run?.goal===8),playing&&!!state.landing)
+    manual(playing,playing&&!!state.twins,playing&&!!state.journey,playing&&onWalk(state),playing&&(!!state.planet||run?.goal===8),playing&&!!state.landing,playing&&!!state.capsule)
     if(playing){
       const soundPanel=tag('details')
       soundPanel.append(tag('summary','Sound and captions'))
@@ -207,6 +209,17 @@ async function start(){
     rate(1)
     commands.push(line)
   },()=>void planLanding().catch(fail))
+  const capsule=capsuleControls(()=>state,line=>{
+    if(!playing||photo||panel.open||state.phase!=='flying')return
+    if(line==='nextentry'||line==='separate'){
+      if(commands.includes(line))return
+      pause(true)
+      residual=0
+      rate(1)
+    }
+    $('#notice').hidden=true
+    commands.push(line)
+  },()=>void planReturn().catch(fail))
   function telemetry(){
     const s=state
     if(!run)return
@@ -227,7 +240,10 @@ async function start(){
     planetHUD(s,run.planetRoute,coasting)
     suit.draw(s,run.ship)
     lander.draw(s,run.ship.payload,coasting)
-    if(s.twins||s.journey||s.planet||onWalk(s))return
+    const wide=select('camera').options[1],lensTitle=s.capsule?'Wide':'Ground'
+    if(wide.text!==lensTitle)wide.text=lensTitle
+    capsule.draw(s,run.ship.payload)
+    if(s.twins||s.journey||s.planet||s.capsule||onWalk(s))return
     text('angles',Math.round(s.pitch)+'° ↑  '+Math.round(s.yaw)%360+'°')
     text('assist',steer?'Guidance on':'Guidance off')
     pressed(button('assist'),steer)
@@ -239,14 +255,14 @@ async function start(){
     const burning=isBurning(s),plan=canPlan(s)
     button('planOrbit').hidden=!plan
     button('stopBurn').hidden=!burning
-    const deploying=!button('deploy').hidden||!button('leaveLab').hidden
+    const deploying=!button('homeOpen').hidden||!button('separateCM').hidden||!button('deploy').hidden||!button('leaveLab').hidden
     const lunar=(run.goal===6||run.goal===9||run.goal===3&&!deploying)&&canDepart(s)
     const mars=(run.goal===8||run.goal===3)&&!run.slot&&canTransfer(s,run.ship)
     button('moonOpen').hidden=!lunar
     button('marsOpen').hidden=!mars
     stage.hidden=burning||deploying||plan&&last
     button('planOrbit').hidden=!plan||lunar&&(!last||deploying||mars)
-    button('planOrbit').classList.toggle('bright',!lunar&&!mars)
+    button('planOrbit').classList.toggle('bright',!lunar&&!mars&&!deploying)
     button('automatic').hidden=lunar||mars||deploying||plan&&!last
     for(const item of document.querySelectorAll<HTMLButtonElement>('#steering button,#automatic'))item.disabled=burning
     input('throttle').disabled=burning
@@ -372,7 +388,7 @@ async function start(){
     if(state.inserted&&!previous.inserted&&!isBurning(state)){
       power=0
       rate(1)
-      tell(active.goal===8?'Parking orbit · Choose Fly to Mars.':active.goal===7?'Orbit reached · Press Enter to go outside.':[6,9].includes(active.goal)?'Parking orbit · Choose Fly to Moon.':active.ship.payload===4?'Orbit reached · Deploy the satellites.':'Orbit reached · Press 4 for the map or P to plan a burn.')
+      tell(active.ship.payload===1?'Orbit reached · Choose Return to come home.':active.goal===8?'Parking orbit · Choose Fly to Mars.':active.goal===7?'Orbit reached · Press Enter to go outside.':[6,9].includes(active.goal)?'Parking orbit · Choose Fly to Moon.':active.ship.payload===4?'Orbit reached · Deploy the satellites.':'Orbit reached · Press 4 for the map or P to plan a burn.')
     }
     if(line==='cancel'&&!state.journey)delete active.route
     if(!state.planet&&!isBurning(state))delete active.planetRoute
@@ -386,6 +402,16 @@ async function start(){
       camera('chase')
       held.clear()
       rate(1)
+    }
+    if(state.capsule){
+      if(!previous.capsule){
+        held.clear()
+        defaults(state)
+        camera('chase')
+        rate(1)
+      }
+      if(state.capsule.mode!==previous.capsule?.mode||!line.startsWith('step '))save()
+      if(state.capsule.mode==='final'&&previous.capsule?.mode!=='final'&&speed()>1){rate(1);pause(true)}
     }
     if(state.landing){
       const leg=state.landing.mode
@@ -459,7 +485,7 @@ async function start(){
       if(state.phase!=='flying'){
         files.stop()
         pause(true)
-        if(state.phase!=='landed')report()
+        if(state.phase!=='landed'&&state.phase!=='recovered')report()
       }
     }finally{busy=false}
   }
@@ -467,6 +493,34 @@ async function start(){
     while(busy)await new Promise(resolve=>setTimeout(resolve,1))
   }
   let forecast:State|undefined
+  async function planReturn(){
+    if(!playing||!run||photo||coasting||panel.open||button('homeOpen').hidden)return
+    $('#notice').hidden=true
+    open('Return to Earth')
+    await settle()
+    if(!panel.open||!canPlan(state)){panel.close();return}
+    pendingCleanup=returnPanel(sim,view.atlas,v=>{forecast=v;dirty=true},async line=>{
+      if(!forecast||busy||!run)throw Error('Wait for the forecast.')
+      busy=true
+      button('closePanel').disabled=true
+      try{
+        const checkpoint={log:[...run.log],tick:state.tick,maxHeight:state.maxHeight}
+        await execute(line)
+        if(!isBurning(state))throw Error('Check the fuel and orbit before braking.')
+        if(!run.slot)run.entrySave=checkpoint
+        commands=[]
+        pause(true)
+        residual=0
+        await execute('burn')
+        defaults(state)
+        camera('chase')
+        telemetry()
+        draw()
+        panel.close()
+        tell('Burn complete · Enter separates the capsule.')
+      }finally{busy=false;button('closePanel').disabled=false}
+    })
+  }
   async function planLanding(){
     if(!playing||!run||photo||coasting||panel.open||button('landOpen').hidden)return
     $('#notice').hidden=true
@@ -672,9 +726,10 @@ async function start(){
   }
   function report(){
     if(!run)return
-    const touchdown=state.phase==='landed'
+    const splash=state.phase==='recovered'
+    const touchdown=state.phase==='landed'||splash
     const ended=state.phase!=='flying'&&!touchdown
-    open(touchdown?'Soft touchdown':ended?(state.planet?'Probe lost':state.phase==='impact'?'Surface impact':'Vehicle lost'):'Flight log')
+    open(splash?'Splashdown':state.capsule?.mode==='landfall'?'Landed on dry ground':touchdown?'Soft touchdown':ended?(state.planet?'Probe lost':state.phase==='impact'?'Surface impact':'Vehicle lost'):'Flight log')
     if(ended)button('closePanel').hidden=true
     contents.append(tag('h3',run.ship.name+' · T+'+clock(state.time)),
       tag('p',run.winner?'Goal met. '+missions[run.goal].title:missions[run.goal].brief),
@@ -684,6 +739,27 @@ async function start(){
     if(m)contents.append(tag('p','Mars · '+(m.entry?'Atmospheric entry':m.captured?
       distance(m.periapsis)+' × '+distance(m.apoapsis):'Closest so far '+distance(m.minimum))+' · '+
       m.propellant.toFixed(1)+' kg left · '+Math.floor(state.reserve)+' m/s · '+m.lightTime.toFixed(1)+' s one-way signal time'))
+    const c=state.capsule
+    if(c)contents.append(tag('p',coordinates(c)+' · '+state.vertical.toFixed(2)+' m/s vertical · '+
+      (c.peakHeat/1000).toFixed(1)+' kW/m² peak · '+c.maxLoad.toFixed(2)+' g during return'))
+    if(c&&c.touch>=0)contents.append(tag('p','Splashdown at '+Math.abs(c.contactVertical).toFixed(2)+
+      ' m/s · '+c.hang.toFixed(1)+'° from vertical · '+c.impactLoad.toFixed(2)+' g peak water load'))
+    if(run.entrySave){
+      const previous=run,checkpoint=run.entrySave
+      const retry=action('Retry from orbit',()=>{
+        const copy=structuredClone(previous)
+        Object.assign(copy,checkpoint,{log:[...checkpoint.log],id:crypto.randomUUID(),phase:'flying',
+          winner:previous.goal===10?false:previous.winner,met:checkpoint.tick*.05,started:Date.now()})
+        delete copy.entrySave
+        files.stop()
+        save()
+        playing=false
+        run=undefined
+        void restore(copy,true).catch(fail)
+      })
+      retry.id='returnRetry'
+      contents.append(row(retry))
+    }
     const j=state.journey
     const d=state.landing
     if(d){
@@ -741,7 +817,7 @@ async function start(){
       if(latest.planet||r.planetRoute)await view.prepareMars()
       if(latest.landing)await view.prepareLanding()
       if(attempt){
-        if(!latest.landing)throw Error('This recording has no lander.')
+        if(!latest.landing&&!(r.ship.payload===1&&canPlan(latest)))throw Error('This recording has no valid retry point.')
         r.periapsis=latest.periapsis
         r.apoapsis=latest.apoapsis
         archive.data.runs.unshift(r)
@@ -751,7 +827,7 @@ async function start(){
       panel.close()
       pause(true)
       ready()
-      tell(latest.phase==='landed'?'Touchdown · F2 for a photo':'Flight restored · Space resumes')
+      tell(latest.phase==='recovered'?'Splashdown · F2 for a photo':latest.phase==='landed'?'Touchdown · F2 for a photo':'Flight restored · Space resumes')
     }catch(e){
       await shop.start()
       contents.replaceChildren(tag('p',String(e)))
@@ -763,7 +839,7 @@ async function start(){
     library(archive,shop.design(),d=>{panel.close();shop.load(d)},r=>void restore(r).catch(fail))
   }
   panel.addEventListener('close',()=>{if(!panel.open)button('closePanel').hidden=false})
-  panel.oncancel=e=>{if(busy||playing&&state.phase!=='flying'&&state.phase!=='landed')e.preventDefault()}
+  panel.oncancel=e=>{if(busy||playing&&state.phase!=='flying'&&state.phase!=='landed'&&state.phase!=='recovered')e.preventDefault()}
   button('assist').onclick=changeAssist
   button('automatic').onclick=()=>{auto=!auto;helm()}
   button('pause').onclick=()=>pause(!paused)
@@ -857,6 +933,7 @@ async function start(){
     if(k==='f2'||photo&&k==='escape'){e.preventDefault();if(!e.repeat)composeView(!photo);return}
     if(photo)return
     if((k===' '||k==='enter')&&e.target instanceof HTMLButtonElement&&e.target.matches(':focus-visible'))return
+    if(capsule.key(k,e.repeat)){e.preventDefault();return}
     if(lander.key(k,e.repeat)){e.preventDefault();return}
     if(suit.key(state,k,e.repeat)){e.preventDefault();return}
     if(k==='n'&&!state.twins&&!e.repeat){
@@ -984,7 +1061,7 @@ async function start(){
   window.advanceTime=async(ms:number)=>{
     await settle()
     if(!Number.isFinite(ms)||ms<0||ms>3600000)throw Error('Choose a duration up to one hour.')
-    if(playing&&canTick())await drive(ms*.001)
+    if(playing&&(canTick()||commands.length))await drive(canTick()?ms*.001:0)
     else draw()
     await settle()
     frameAt=performance.now()

@@ -50,14 +50,25 @@ export type Landing={
   vertical:number,speed:number,along:number,cross:number,slope:number,tilt:number,
   forward:V3,right:V3,up:V3,command:V3
 }
+export type Capsule={
+  mode:'coast'|'entry'|'hot'|'braking'|'drogues'|'mains'|'final'|'water'|'splash'|'landfall'|'lost',
+  release:number,drogues:number,mains:number,automatic:boolean,failure:boolean,
+  steady:number,primary:number,secondary:number,floats:{index:number,centre:V3,radius:number,fill:number}[],
+  spread:number,hang:number,touch:number,contactVertical:number,contactGap:number,normal:number,
+  swell:number,wavePhase:number,origin:V3,impactLoad:number,volume:number,heel:number,
+  area:number,sails:number,diameter:number,shield:number,heat:number,peakHeat:number,skin:number,
+  maxLoad:number,bank:number,target:number,latitude:number,longitude:number,level:number,
+  nearShore:boolean,ocean:boolean,sunElevation:number
+}
 export type State={
+  capsule?:Capsule
   landing?:Landing
   planet?:PlanetFlight
   lab:Spacewalk|null
   journey:Journey|null
   twins:Pair|null
   burn:Burn,reserve:number
-  phase:'ready'|'flying'|'impact'|'breakup'|'landed'
+  phase:'ready'|'flying'|'impact'|'breakup'|'landed'|'recovered'
   tick:number,time:number,mass:number,centre:number,length:number,base:number,startMass:number,payloadMass:number,
   twr:number,deltaV:number,active:number,solids:number,solidFuel:number,solidCapacity:number,fuel:number[],stages:Part[],
   thrust:number,boosterThrust:number,throttle:number,lever:number,load:number,pressure:number,maxQ:number,maxLoad:number,
@@ -67,7 +78,7 @@ export type State={
   railYaw:number,site:Quat,sun:V3,origin:V3,cloudDeck:V3,cirrusDeck:V3,padWind:V3,debris:Debris[],
   wind:V3,windSetting:number,seed:number,soundPath:number[]
 }
-export type Reply={result:number,message:string,state:State,preview?:State,course?:Omit<Route,'arrival'>,
+export type Reply={result:number,message:string,state:State,preview?:State,groundTrack?:V3[],course?:Omit<Route,'arrival'>,
   planetRoute?:Omit<PlanetRoute,'arrival'|'gate'>,fleet?:Fleet}
 export const isBurning=(s:State)=>s.burn.status==='turning'||s.burn.status==='firing'
 export const canDeploy=(s:State,d:Design)=>!s.twins&&!s.journey&&d.payload===4&&s.phase==='flying'&&
@@ -75,7 +86,7 @@ export const canDeploy=(s:State,d:Design)=>!s.twins&&!s.journey&&d.payload===4&&
 export const onWalk=(s:State)=>!!s.lab&&s.lab.mode!=='inside'
 export const canWalk=(s:State,d:Design)=>d.payload===3&&!onWalk(s)&&!s.journey&&s.phase==='flying'&&
   !s.lab?.fixed&&(s.lab?.gas??1)>=.26&&s.period>0&&s.periapsis>=150000&&!s.solids&&(s.inserted||!s.lever)&&!isBurning(s)
-export const canPlan=(s:State)=>!onWalk(s)&&!s.twins&&!s.journey&&!s.planet&&s.phase==='flying'&&!s.solids&&s.periapsis>=100000&&s.period>0&&
+export const canPlan=(s:State)=>!s.capsule&&!onWalk(s)&&!s.twins&&!s.journey&&!s.planet&&s.phase==='flying'&&!s.solids&&s.periapsis>=100000&&s.period>0&&
   s.reserve>=1&&(s.inserted||!s.lever)&&!isBurning(s)
 export const canDepart=(s:State)=>canPlan(s)&&s.periapsis>=150000&&s.apoapsis<=1200000
 export const canTransfer=(s:State,d:Design)=>d.payload===0&&canDepart(s)&&s.apoapsis<=950000&&
@@ -98,7 +109,8 @@ export const designs:Design[]=[
   {...starter(),name:'Chandra 01',start:40800},
   {name:'Vihari 01',payload:3,boosters:4,stages:[stage(1,3),stage(2,3)],start:18000},
   {name:'Lohit 01',payload:0,boosters:4,stages:[stage(1),stage(2,3),stage(2)],start:66000},
-  {...starter(),name:'Indu 01',payload:5,start:40800}
+  {...starter(),name:'Indu 01',payload:5,start:40800},
+  {...starter(),name:'Sagar 01',payload:1}
 ]
 const int=(v:number,lo:number,hi:number)=>Number.isInteger(v)&&v>=lo&&v<=hi
 export function valid(d:Design):boolean{

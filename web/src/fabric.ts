@@ -80,7 +80,12 @@ export function suspension(lib:FabricLibrary,low:boolean) {
     }}
   })
   let handle=0,objects=0,bags=0,triangles=[0,0]
-  function update({s}:Frame,c:T.PerspectiveCamera,height:number) {
+  type Snapshot=Frame['s']
+  type SheetFrame={s:Pick<Snapshot,'r'|'q'|'site'|'tick'|'world'|'sunlit'|'com'|'attached'|'recovery'>&{
+    rig:Pick<Snapshot['rig'],'canopies'|'cover'>
+    sea:{water:Pick<NonNullable<Snapshot['sea']['water']>,'floats'>|null}
+  }}
+  function update({s}:SheetFrame,c:T.PerspectiveCamera,height:number) {
     const {canopies,cover}=s.rig
     group.visible=false
     const floats=s.sea.water?.floats

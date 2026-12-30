@@ -53,7 +53,9 @@ export function entryLight(lib:EntryLibrary,body:T.Object3D,low:boolean,field:T.
     mesh.frustumCulled=false
     group.add(mesh)
   }
-  function update(frame:Frame,camera:T.Camera){
+  function update(frame:Pick<Frame,'ship'|'vector'>&{s:Pick<Frame['s'],'tick'|'relative'|'world'>&{
+    run?:number,branch?:number,entry:Pick<Frame['s']['entry'],'heatWm2'|'skinK'>
+  }},camera:T.Camera){
     const s=frame.s,{heatWm2,skinK}=s.entry
     if(heatWm2<=0&&skinK<=800){
       group.visible=false

@@ -7,8 +7,8 @@ const turn=2*Math.PI
 
 // A gores-and-lines rendering for the historical envelopes. Effective area
 // comes from the pilot. Each nominal diameter refers to the laid-out cloth.
-function skirt(low:boolean,pad:boolean,small:boolean,id:number){
-  const gores=small?20:32,columns=low?3:6,rows=low?9:17
+function skirt(low:boolean,pad:boolean,small:boolean,id:number,returning:boolean){
+  const gores=small?20:returning?(low?32:80):32,columns=low?3:6,rows=low?9:17
   const p:number[]=[],c:number[]=[],indices:number[]=[]
   const points:T.Vector3[]=[]
   for(let j=0;j<gores;j++){
@@ -20,14 +20,16 @@ function skirt(low:boolean,pad:boolean,small:boolean,id:number){
       for(let k=0;k<=columns;k++){
         const u=k/columns,theta=(j+u)*turn/gores
         const fold=(.936+.066*Math.sin(u*Math.PI))*(.993+.007*Math.cos(6*theta))
-        const r=fold*Math.sin(a)*(1-.055*Math.max(0,peak-.74)/.26)
-        const y=(Math.cos(a)+.061)*.82+.017*Math.cos(2*theta)+.019*Math.sin(5*theta)*peak
+        const r=fold*Math.sin(a)*(returning?1:1-.055*Math.max(0,peak-.74)/.26)
+        const y=(Math.cos(a)+.061)*(returning?.755:.82)+.017*Math.cos(2*theta)+.019*Math.sin(5*theta)*peak
         const v=new T.Vector3(Math.sin(theta)*r,y,Math.cos(theta)*r)
         const index=p.length/3
         p.push(...v.toArray())
         if(i===0&&k===0)points.push(v)
-        const stripe=pad?id===1&&t>.16&&t<.81:j%8<4&&t<.855||j%8>=4&&t>.855
-        const color=small?(j%5<2?0x91265d:0xf4eee3):stripe?0xeb5226:0xfff7e3
+        // G103 at 61 s supports eight broad pairs with a colour reversal.
+        // The historical 2018 and 2023 schemes retain their own panels.
+        const stripe=returning?(Math.floor(16*j/gores)%2===0)!==(t<.52):pad?id===1&&t>.16&&t<.81:j%8<4&&t<.855||j%8>=4&&t>.855
+        const color=small?(returning?(t<.49?0xe65429:0x558679):j%5<2?0x91265d:0xf4eee3):stripe?0xeb5226:0xfff7e3
         const seam=k===0||k===columns||i===0||i===rows-1
         const ink=new T.Color(color).multiplyScalar(lamp*(seam?.68:1)*(i%4===1?.89:1))
         c.push(ink.r,ink.g,ink.b)
@@ -49,25 +51,26 @@ function skirt(low:boolean,pad:boolean,small:boolean,id:number){
   return {mesh,points}
 }
 
-export function recovery(low:boolean,pad:boolean){
+export function recovery(low:boolean,pad:boolean,returning=false){
   const root=new T.Group()
-  const canopies=[true,false].map(drogue=>Array.from({length:!drogue&&!pad?3:2},(_,k)=>skirt(low,pad,drogue,k)))
+  const canopies=[true,false].map(drogue=>Array.from({length:!drogue&&!pad?3:2},(_,k)=>skirt(low,pad,drogue,k,returning)))
   for(const c of canopies.flat())root.add(c.mesh)
   const lines=new T.BufferGeometry()
-  const positions=new T.BufferAttribute(new Float32Array(3*35*2*3),3).setUsage(T.DynamicDrawUsage)
+  const positions=new T.BufferAttribute(new Float32Array(3*(returning?83:35)*2*3),3).setUsage(T.DynamicDrawUsage)
   lines.setAttribute('position',positions)
   const rig=new T.LineSegments(lines,new T.LineBasicMaterial({color:0xb5b6aa,transparent:true,opacity:.84}))
   rig.frustumCulled=false
   root.add(rig)
   const axis=new T.Vector3(),q=new T.Quaternion(),edge=new T.Vector3()
   const scale={height:0,radius:0}
-  function place(s:State,cm:T.Group,vector:(v:V3)=>T.Vector3){
+  function place(s:Pick<State,'sails'|'area'|'time'|'diameter'|'rotation'|'wind'|'v'|'r'|'dragTick'|'mainTick'>&{spread?:number},
+    cm:T.Object3D,vector:(v:V3)=>T.Vector3,world=s.time){
     root.visible=s.sails>0&&s.area>0&&s.time>0
     scale.height=scale.radius=0
     if(!root.visible)return
     const small=s.diameter<10
     const set=canopies[small?0:1]
-    const omega=s.rotation/s.time
+    const omega=s.rotation/world
     const rel=vector([s.wind[0]-s.v[0]-s.r[1]*omega,s.wind[1]-s.v[1]+s.r[0]*omega,s.wind[2]-s.v[2]])
     if(rel.lengthSq()<.001)rel.copy(upper)
     rel.normalize()
@@ -75,8 +78,10 @@ export function recovery(low:boolean,pad:boolean){
     const span=T.MathUtils.smoothstep(age,0,small?.95:2.4)
     const radius=s.diameter*.5*(small?.67:.69)*Math.sqrt(s.area)
     const tether=(small?10:35)*span
-    const spread=(small?.244:pad?.358:.32)*(.41+.59*Math.sqrt(s.area))
-    const offset=cm.localToWorld(new T.Vector3(0,2.46,0))
+    const spread=s.spread??(small?.244:pad?.358:.32)*(.41+.59*Math.sqrt(s.area))
+    const hang=returning&&!small?27*Math.PI/180*Math.sqrt(s.area):0
+    const offset=cm.localToWorld(returning?new T.Vector3(0,1.15+1.55*Math.cos(hang),-1.55*Math.sin(hang)):
+      new T.Vector3(0,2.46,0))
     scale.height=tether+radius*.83
     scale.radius=radius
     q.setFromUnitVectors(upper,rel)

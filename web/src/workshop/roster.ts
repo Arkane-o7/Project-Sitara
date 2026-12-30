@@ -43,7 +43,9 @@ export function roster(p:Programme,current:Mission|undefined,enable:(value:boole
         const rate=approach.closing
         item.append(tag('small',distance(approach.range)+' away · '+(rate>=0?'closing ':'opening ')+Math.abs(rate).toFixed(1)+' m/s'))
       }
-    }else if(t.phase==='landed'&&t.landing){
+    }else if(t.phase==='recovered')item.append(tag('p','Capsule recovered at sea'))
+    else if(t.capsule?.mode==='landfall')item.append(tag('p','Landed outside the recovery area'))
+    else if(t.phase==='landed'&&t.landing){
       item.append(tag('p','Landed on the Moon · '+Math.abs(t.landing.vertical).toFixed(2)+' m/s at contact'))
     }else item.append(tag('p',t.phase==='impact'?'Impact':'Lost to flight loads'))
     contents.append(item)

@@ -1,6 +1,11 @@
 import * as T from 'three/webgpu'
 import {landingGround} from './landing-ground'
 import {indu} from './indu'
+import {relative,sagar} from './sagar'
+import type {FabricLibrary} from '../fabric'
+import type {EntryLibrary} from '../entry-light'
+import type {OceanLibrary} from '../ocean'
+import type {EarLibrary} from '../acoustics'
 import {createRenderer,low} from '../platform'
 import {loadAssembly,local} from '../assembly'
 import {bounce} from '../bounce'
@@ -31,10 +36,14 @@ const q=([w,x,y,z]:Quat)=>new T.Quaternion(x,y,z,w)
 type Mode='design'|'chase'|'track'|'map'|'mounted'
 export async function openScene(canvas:HTMLCanvasElement){
   const loader=new T.TextureLoader()
-  const [device,assets,earth,detail,region,peninsula,atlas,listen]=await Promise.all([
+  const path=new URL('/effects.mjs',location.origin).href
+  const [device,assets,earth,detail,region,peninsula,atlas,ripples,lib]=await Promise.all([
     createRenderer(canvas),loadAssembly(low),earthLayers(),loader.loadAsync('/shar.jpg'),loader.loadAsync('/region.jpg'),
-    peninsulaLayers(low),loader.loadAsync('/T_Mist.png'),microphone()
+    peninsulaLayers(low),loader.loadAsync('/T_Mist.png'),loader.loadAsync('/T_Ripples.png'),
+    import(/* @vite-ignore */path).then(m=>m.default() as Promise<OceanLibrary&EntryLibrary&FabricLibrary&EarLibrary>)
   ])
+  const listen=await microphone(lib)
+  let returning:ReturnType<typeof sagar>|undefined
   const {renderer,backend,resize}=device
   renderer.autoClear=false
   renderer.toneMapping=T.NeutralToneMapping
@@ -159,6 +168,14 @@ export async function openScene(canvas:HTMLCanvasElement){
     ground.copy(project(s.origin))
     assets.pad.rotation.y=s.railYaw
     const rotation=studio?new T.Quaternion():attitude(s.q)
+    if(s.capsule&&!returning){
+      returning=sagar(assets,lib,ripples,earth.air,low)
+      near.add(returning.root)
+    }
+    if(returning){
+      returning.root.visible=!!s.capsule
+      if(s.capsule)returning.place(s,rotation,vector)
+    }
     ship.quaternion.copy(rotation)
     ship.position.set(0,-s.centre,0).applyQuaternion(rotation)
     if(lander&&soil){
@@ -195,7 +212,7 @@ export async function openScene(canvas:HTMLCanvasElement){
     }
     const revert=rotation.clone().invert()
     for(const [key,unit] of model.units){
-      const attached=!s.planet&&!s.landing&&(key===99?!s.twins&&!s.lab:key===102?!!s.twins:key>=100?false:key<0?s.solids>0:key>=s.active)
+      const attached=!s.capsule&&!s.planet&&!s.landing&&(key===99?!s.twins&&!s.lab:key===102?!!s.twins:key>=100?false:key<0?s.solids>0:key>=s.active)
       unit.visible=attached
       if(attached){
         unit.position.copy(unit.userData.initial)
@@ -236,7 +253,9 @@ export async function openScene(canvas:HTMLCanvasElement){
     camera.clearViewOffset()
     camera.aspect=aspect
     camera.fov=fov
-    if(s.landing&&lander&&soil&&mode!=='map'){
+    if(s.capsule&&returning&&mode!=='map'){
+      returning.focus(s,camera,mode,vector,zoom,azimuth,elevation)
+    }else if(s.landing&&lander&&soil&&mode!=='map'){
       const d=s.landing
       const forward=vector(d.forward),right=vector(d.right),normal=vector(d.up)
       const rise=Math.max(0,d.clearance)
@@ -448,9 +467,9 @@ export async function openScene(canvas:HTMLCanvasElement){
     }
     outer.clearViewOffset()
     if(!studio&&mode!=='map'){
-      const offset=narrow||(j||m)&&mode==='track'?0:s.landing?height*(height<460?.056:.018):m&&height<=500?height*.093:Math.min(52,height*.065)
+      const offset=s.capsule?(narrow?-height*.012:height*.035):narrow||(j||m)&&mode==='track'?0:s.landing?height*(height<460?.056:.018):m&&height<=500?height*.093:Math.min(52,height*.065)
       const dx=s.landing&&height<460?-width*.064:
-        (s.twins||s.landing&&mode!=='mounted'||m&&mode==='chase'||hiking&&mode!=='mounted')&&!narrow?-Math.min(124,width*.10):0
+        (s.capsule||s.twins||s.landing&&mode!=='mounted'||m&&mode==='chase'||hiking&&mode!=='mounted')&&!narrow?-Math.min(124,width*.10):0
       camera.setViewOffset(width,height,dx,offset,width,height)
       outer.setViewOffset(width,height,dx,offset,width,height)
     }
@@ -527,11 +546,11 @@ export async function openScene(canvas:HTMLCanvasElement){
     if(lab&&hiking)lab.suit.getWorldPosition(lamp.target.position)
     if(pair&&s.twins)lamp.target.position.copy(pair.b.position).lerp(pair.a.position,.5)
     if(!low){
-      const half=s.landing?5.8:s.planet?6.8:hiking?5.3:s.twins?Math.max(3,s.twins.range*.6+2.8):43
+      const half=s.capsule?(s.capsule.sails>0?55:4):s.landing?5.8:s.planet?6.8:hiking?5.3:s.twins?Math.max(3,s.twins.range*.6+2.8):43
       const c=lamp.shadow.camera
       if(half!==c.right){
         Object.assign(c,{left:-half,right:half,top:half,bottom:-half})
-        lamp.shadow.normalBias=s.landing?.004:s.planet?.0018:hiking?.0012:s.twins?.002:.02
+        lamp.shadow.normalBias=s.capsule?.003:s.landing?.004:s.planet?.0018:hiking?.0012:s.twins?.002:.02
         c.updateProjectionMatrix()
       }
     }
@@ -599,7 +618,13 @@ export async function openScene(canvas:HTMLCanvasElement){
     lamp.intensity=lit*(3.86-.72*thin)
     soft.position.copy(radial)
     soft.intensity=(.25+thin*.87+lit*.18+(s.twins?.34*lit:0))*(.24+.76*daylight)
-    jets.group.visible=!s.planet&&!s.landing
+    jets.group.visible=!s.planet&&!s.landing&&!s.capsule
+    if(s.capsule&&returning){
+      wake.mesh.visible=false
+      returning.update(s,camera,vector,project)
+      renderer.render(near,camera)
+      return
+    }
     if(s.landing){
       const d=s.landing
       const normal=vector(d.up)
@@ -653,10 +678,10 @@ export async function openScene(canvas:HTMLCanvasElement){
     if(mode==='mounted')fov=T.MathUtils.clamp(fov*Math.exp(delta),22,100)
     else zoom=T.MathUtils.clamp(zoom*Math.exp(delta),mode==='map'?.35:.14,mode==='map'?60:4)
   }
-  return {draw,prepareMoon,prepareMars,prepareLanding,forecast,fleet:chart.display,rebuild,pick,switchTo,turn,dolly,backend,mode:()=>mode,reset:()=>switchTo(mode),
-    mix:(s:State,rate:number)=>mode==='map'||mode==='design'||s.journey||s.planet?undefined:listen(s,camera,ground,rate),
+  return {atlas:earth.day.image as HTMLImageElement,draw,prepareMoon,prepareMars,prepareLanding,forecast,fleet:chart.display,rebuild,pick,switchTo,turn,dolly,backend,mode:()=>mode,reset:()=>switchTo(mode),
+    mix:(s:State,rate:number)=>mode==='map'||mode==='design'||s.journey||s.planet?undefined:listen(s,camera,ground,rate,s.capsule?Math.hypot(...relative(s)):undefined),
     optics:()=>fov,setLens:(degrees:number)=>{fov=degrees},
-    stats:()=>({backend,mode,low,ground:soil?.stats(),lander:lander?.root.visible?lander.stats():undefined,lab:lab?.map.visible?{
+    stats:()=>({backend,mode,low,capsule:returning?.root.visible?returning.stats():undefined,ground:soil?.stats(),lander:lander?.root.visible?lander.stats():undefined,lab:lab?.map.visible?{
         screen:lab.suit.getWorldPosition(new T.Vector3()).project(camera).toArray(),
         position:lab.suit.position.toArray(),visible:lab.suit.visible}:undefined,moon:onTransfer&&!probe?.root.visible?moon?.stats():undefined,
       mars:probe?.root.visible?mars?.stats():undefined,probe:probe?.root.visible?probe.stats():undefined,

@@ -44,6 +44,7 @@ Linux     Run python3 serve_web.py from this folder
 Play at http://127.0.0.1:4179/flight.html. Ctrl+C stops the server.
 Try Start Sitara Low or add --low. First flight teaches the controls.
 Build rocket > My rockets has Chandra for the Moon, Lohit for Mars and Vihari for EVA.
+Choose Sagar 01 for an uncrewed return or Indu 01 for a lunar landing.
 Choose History for the pad test and TV-D1. Enter acts. N flies to a cue.
 
 Fly a launch
@@ -164,6 +165,24 @@ V cycles the cameras. Try a clean photo on Approach. Choose Brake at the
 pass and compare the suggested burn with a weaker one. Flyby means you
 will leave the Moon. Too much braking can send you into the ground.
 This uncrewed experiment uses a fictional restartable upper stage.
+
+Recover capsule
+
+Build rocket > My rockets > Sagar 01. Launch and choose 100x. In orbit
+choose Return or press N. The map flies the whole descent on a copy of
+your ship. Change the delay to move the landing point. Aim for water.
+Use Burn to cutoff, then Separate. N advances through entry and heating.
+Try A and D for 15 degree bank steps. G levels the capsule. More bank
+gives less upward lift. The flight can break up above 12 g.
+
+Auto chutes opens two drogues near 7 km and three mains near 2.5 km.
+Choose Manual to open each group yourself with Enter. Let the drogues
+slow you below 65 m/s before pulling the mains. Early opening can tear
+the lines. N stops at 150 m for final descent. Space runs the clock.
+Watch the shield meet the waves and the floats turn the capsule upright.
+A successful recovery needs five steady seconds. Open Flight log for
+Retry from orbit in solo mode. Sagar is a fictional modular vehicle.
+It does not replace the crewed rehearsal or model the recovery ship.
 
 Land on the Moon
 

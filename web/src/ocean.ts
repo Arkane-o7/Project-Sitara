@@ -2,7 +2,7 @@ import * as T from 'three/webgpu'
 import {waterLight} from './water-light'
 import type {MoonLight} from './moon'
 import type {WorkBeam} from './boat-light'
-import {impactFan} from './impact'
+import {impactFan,type ImpactView} from './impact'
 import {Fn,If,abs,attribute,dot,exp,float,length,max,min,mix,normalize,pow,reflect,sin,
   smoothstep,step,texture,uniform,vec2,vec3} from 'three/tsl'
 import type {Frame} from './coordinates'
@@ -254,7 +254,7 @@ export function ocean(lib:OceanLibrary,field:T.Texture,low:boolean,weather:T.Tex
   const dynamic=(size:number)=>new T.BufferAttribute(new Float32Array(size*3),3).setUsage(T.DynamicDrawUsage)
   const axes=new T.Matrix4(),east=new T.Vector3(),north=new T.Vector3(),up=new T.Vector3()
   const report=()=>({visible:mesh.visible,origin,vertices,revision,spray:fan.mesh.count,shift:mesh.position.toArray(),craft:inputs[6].value.toArray()})
-  function update(frame:Frame,c:T.Camera,follow=false,light?:WorkBeam,lunar?:MoonLight) {
+  function update(frame:WaterView&ImpactView,c:T.Camera,follow=false,light?:WorkBeam,lunar?:MoonLight) {
     fan.update(frame,c)
     updateSurface(frame,c,follow,light,lunar)
   }

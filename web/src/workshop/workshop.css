@@ -629,3 +629,46 @@ button:active:not(:disabled){filter:brightness(1.17)}
 }
 #siteSurvey{position:fixed;left:0;top:0;pointer-events:none}
 .landingPlan[open]::backdrop{background:#030a12}
+
+.homePlan[open]::backdrop{background:#030a12}
+.splashForecast{position:fixed;inset:0 398px 0 0;pointer-events:none;overflow:hidden}
+#splashMap{display:block;width:100%;height:100%}
+.splashLabel{position:absolute;top:6%;left:5%;font:500 clamp(12px,1.7vw,20px) var(--mono);color:#eef9ff}
+#entryData{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px}
+#entryData b{display:block;font:14px var(--mono);color:var(--mint)}
+#entryKeys{position:absolute;inset:auto 8px max(16px,env(safe-area-inset-bottom));width:fit-content;
+  max-width:calc(100% - 16px);margin:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:10px;
+  border:1px solid var(--line);border-radius:12px;pointer-events:auto;background:#08121eef}
+#bankKeys{display:flex;gap:3px}
+#entryKeys button:not(.bright){background:#172c41;border-color:var(--line)}
+#entryKeys button:not(.bright):hover{background:#274761}
+#chuteAuto[aria-pressed=true],#levelCM{color:var(--mint)}
+#flight:has(#entryKeys:not([hidden])) #cameras{bottom:100px}
+@media(max-width:730px),(max-height:650px){
+  .splashForecast{right:calc(min(338px,56vw) + 14px)}
+  #entryKeys{padding:6px;gap:5px;bottom:max(5px,env(safe-area-inset-bottom))}
+  #entryKeys button{font-size:12px;padding:2px 8px;min-height:34px}
+  #entryData{margin-top:4px}
+  #entryData b{font-size:12px}
+  #flight:has(#entryKeys:not([hidden])) #cameras{bottom:62px}
+}
+@media(max-width:720px) and (orientation:portrait){
+  .splashForecast{inset:0 0 auto;height:25dvh}
+  dialog.homePlan{max-height:73dvh}
+  #entryKeys{width:calc(100% - 16px)}
+  #interface:has(#entryData:not([hidden])) #notice{top:calc(var(--nav) + 153px);max-width:94%;font-size:11px;padding:3px 5px}
+  #bankKeys{width:100%}
+  #entryKeys button{flex:1}
+  #flight:has(#entryKeys:not([hidden])) #cameras{bottom:calc(101px + env(safe-area-inset-bottom))}
+  #flight:has(#entryKeys:not([hidden])) #caption{bottom:calc(105px + env(safe-area-inset-bottom));left:8px;transform:none;max-width:20%;font-size:10px}
+}
+@media(max-height:430px) and (orientation:landscape){
+  #entryKeys{padding:4px;bottom:4px}
+  #entryKeys button{min-height:29px;padding:2px 6px}
+  #flight:has(#entryKeys:not([hidden])) #cameras{bottom:49px}
+  dialog.homePlan .moonSummary{row-gap:0;margin:4px 0;padding:3px 0}
+  dialog.homePlan .moonSummary b{font-size:11px;line-height:1.2}
+  dialog.homePlan .orbitHeading{display:none}
+  dialog.homePlan #planAdvice{font-size:11px;min-height:2em;line-height:1.15}
+  dialog.homePlan .burnFooter{margin-top:4px}
+}

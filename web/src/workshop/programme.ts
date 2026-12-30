@@ -1,3 +1,4 @@
+import {capsuleAdvice} from './capsule-advice'
 import {landingAdvice} from './landing-advice'
 import {starter,valid,canDeploy,canPlan,canWalk,isBurning,type Route,type PlanetRoute,type Design,type State} from './vehicle'
 
@@ -13,11 +14,19 @@ export const missions=[
   {title:'Orbit the Moon',brief:'Launch in the evening. From Earth orbit, aim for the Moon and brake on arrival.'},
   {title:'Spacewalk',brief:'Launch a science lab. Go outside, reconnect the solar array and get back inside.'},
   {title:'Orbit Mars',brief:'Send a probe from Earth orbit. Brake before the closest pass to stay at Mars.'},
-  {title:'Land on the Moon',brief:'Reach lunar orbit, pick a landing site and bring Indu down gently.'}
+  {title:'Land on the Moon',brief:'Reach lunar orbit, pick a landing site and bring Indu down gently.'},
+  {title:'Recover capsule',brief:'Reach orbit, slow down over Earth and land your uncrewed capsule at sea.'}
 ]
 
 export {objective} from './fleet'
 export function guidance(s:State,d:Design,goal:number){
+  if(s.capsule)return capsuleAdvice(s.capsule)
+  if(s.phase==='flying'&&goal===10&&d.payload!==1)return 'Fit a return capsule or try Sagar 01 under My rockets.'
+  if(s.phase==='flying'&&d.payload===1&&!isBurning(s)){
+    if(s.inserted&&s.periapsis>100000&&s.active===s.stages.length-1)return 'N opens a return forecast. Aim for open water.'
+    if(s.height>=80000&&s.periapsis<=45000&&!s.thrust&&!s.solids&&s.active===s.stages.length-1)
+      return 'Enter releases the capsule. A steep entry can overload it.'
+  }
   if(s.phase==='breakup')return s.load>12?'The load exceeded 12 g. Reduce throttle or use fewer engines.':
     'Air loads broke the stack. Turn more gently and ease off in dense air.'
   if(s.planet&&s.phase==='impact')return s.planet.entry?
@@ -121,7 +130,7 @@ export function guidance(s:State,d:Design,goal:number){
 }
 
 export type LandingSave={log:string[],tick:number,maxHeight:number}
-export type Mission={id:string,landingSave?:LandingSave,slot?:number,route?:Route,planetRoute?:PlanetRoute,ship:Design,goal:number,started:number,log:string[],tick:number,
+export type Mission={id:string,entrySave?:LandingSave,landingSave?:LandingSave,slot?:number,route?:Route,planetRoute?:PlanetRoute,ship:Design,goal:number,started:number,log:string[],tick:number,
   phase:State['phase'],maxHeight:number,periapsis:number,apoapsis:number,met:number,winner:boolean}
 export type Programme={fleet:Operations,current:Design,goal:number,craft:Design[],runs:Mission[]}
 function validPath(r:Mission){
@@ -151,6 +160,8 @@ export class Archive {
           !Array.isArray(p.craft)||!p.craft.every(valid)||!Array.isArray(p.runs)||
           !p.runs.every((r:Mission)=>r&&valid(r.ship)&&Number.isInteger(r.goal)&&missions[r.goal]&&
             Array.isArray(r.log)&&r.log.every(accepts)&&validPath(r)&&
+            (!r.entrySave||!r.slot&&r.ship.payload===1&&Number.isSafeInteger(r.entrySave.tick)&&
+              Number.isFinite(r.entrySave.maxHeight)&&Array.isArray(r.entrySave.log)&&r.entrySave.log.every(accepts))&&
             (!r.landingSave||!r.slot&&r.ship.payload===5&&Number.isSafeInteger(r.landingSave.tick)&&
               Number.isFinite(r.landingSave.maxHeight)&&Array.isArray(r.landingSave.log)&&r.landingSave.log.every(accepts))&&
             Number.isInteger(r.tick)&&r.tick>=0&&typeof r.id==='string'))throw Error()

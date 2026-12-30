@@ -1,15 +1,15 @@
 import type {Mission,Programme} from './programme'
-import type {State,Simulator,Design,Pair,Journey,PlanetFlight,Spacewalk,Landing} from './vehicle'
+import type {State,Simulator,Design,Pair,Journey,PlanetFlight,Spacewalk,Landing,Capsule} from './vehicle'
 import {assemble} from './vehicle'
 import type {V3} from '../pilot'
 
 export type Track=Pick<State,'phase'|'tick'|'r'|'v'|'period'|'mass'|'active'|'solids'|'maxHeight'|
-  'height'|'reserve'|'apoapsis'|'periapsis'|'inclination'>&{id:number,departure:number,lab?:Spacewalk,twins?:Pair,journey?:Journey,landing?:Landing}
+  'height'|'reserve'|'apoapsis'|'periapsis'|'inclination'>&{id:number,departure:number,lab?:Spacewalk,twins?:Pair,journey?:Journey,landing?:Landing,capsule?:Capsule}
 export type Fleet={active:number,clock:number,ships:Track[]}
 export type Operations={enabled:boolean,history:string[],last?:Fleet}
 export const empty=():Operations=>({enabled:false,history:[]})
 export const accepts=(line:string)=>typeof line==='string'&&line.length<=512&&
-  /^(go|descend \d+|nextland|autoland|(divert|landing) -?\d+ -?\d+ -?\d+|redirect -?\d+ -?\d+ -?\d+|outbound \d+ \d+ -?\d+ -?\d+|cruise \d+|capture \d+|walk|guide|repair|haul|grip|board|push -?[01] -?[01] -?[01] \d+|stage|inject \d+ \d+ -?\d+|brake \d+|sail \d+|deploy|dock|undock|hold|jet -?[01] -?[01] -?[01] \d+|link -?[01]|plan \d+ -?\d+ -?\d+ -?\d+|burn|cancel|helm -?\d+ \d+ \d+ [01] [01]|roll -?[01]|step \d+)$/.test(line)
+  /^(go|separate|nextentry|home \d+ \d+ -?\d+|steerbank -?\d+|chutes [01]|drogues|mains|descend \d+|nextland|autoland|(divert|landing) -?\d+ -?\d+ -?\d+|redirect -?\d+ -?\d+ -?\d+|outbound \d+ \d+ -?\d+ -?\d+|cruise \d+|capture \d+|walk|guide|repair|haul|grip|board|push -?[01] -?[01] -?[01] \d+|stage|inject \d+ \d+ -?\d+|brake \d+|sail \d+|deploy|dock|undock|hold|jet -?[01] -?[01] -?[01] \d+|link -?[01]|plan \d+ -?\d+ -?\d+ -?\d+|burn|cancel|helm -?\d+ \d+ \d+ [01] [01]|roll -?[01]|step \d+)$/.test(line)
 
 export function validFleet(p:Programme){
   const f=p.fleet
@@ -70,8 +70,13 @@ export function relative(active:Track,target:Track){
   return {range,closing,speed:Math.hypot(...v)}
 }
 
-export function objective(s:Pick<State,'period'|'maxHeight'|'periapsis'>&{lab?:Spacewalk|null,twins?:Pair|null,journey?:Journey|null,planet?:PlanetFlight,landing?:Landing},d:Design,goal:number){
+export function objective(s:Pick<State,'period'|'maxHeight'|'periapsis'>&{lab?:Spacewalk|null,twins?:Pair|null,journey?:Journey|null,planet?:PlanetFlight,landing?:Landing,capsule?:Capsule},d:Design,goal:number){
   const orbit=s.period>0
+  if(goal===10){
+    if(d.payload!==1)return 0
+    if(s.capsule)return ({coast:.56,entry:.63,hot:.7,braking:.75,drogues:.82,mains:.9,final:.96,water:.99,splash:1,landfall:0,lost:0})[s.capsule.mode]
+    return orbit&&s.periapsis>100000?.5:Math.max(0,Math.min(.4,.4*s.maxHeight/150000))
+  }
   if(goal===9){
     if(d.payload!==5)return 0
     if(s.landing)return ({lowering:.72,coasting:.76,braking:.8,approach:.88,survey:.94,landed:1,crashed:0})[s.landing.mode]

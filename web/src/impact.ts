@@ -2,6 +2,14 @@ import * as T from 'three/webgpu'
 import {dot,smoothstep,uv} from 'three/tsl'
 import type {Frame} from './coordinates'
 
+type Flight=Frame['s']
+export type ImpactView=Pick<Frame,'vector'|'point'|'light'>&{
+  s:Pick<Flight,'wind'|'rotation'|'radius'>&{
+    sea:Pick<Flight['sea'],'touch'|'solved'|'strike'>&{water:{elapsed:number}|null}
+    terrain:Pick<NonNullable<Flight['terrain']>,'surface'>|null
+  }
+}
+
 // Time-parametric spray from the actual first contact. Generate fixed
 // packets once so pausing, skipping frames or rewinding take the same path.
 export function impactFan(low:boolean){
@@ -26,7 +34,7 @@ export function impactFan(low:boolean){
   mesh.renderOrder=1
   const direction=new T.Vector3(),size=new T.Vector3(),matrix=new T.Matrix4(),tint=new T.Color()
   let located=false
-  function update(frame:Frame,c:T.Camera){
+  function update(frame:ImpactView,c:T.Camera){
     mesh.visible=false
     mesh.count=0
     located=false
