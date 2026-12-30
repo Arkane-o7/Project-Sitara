@@ -1,6 +1,6 @@
 # Known issues and untested targets
 
-- [Workshop](research/workshop.md) hardware and failure limits are fictional. Only the command client is verified at this checkpoint. Configurable engine clusters, the in-game editor, capsule recovery, exports and offline distribution need separate tests.
+- [Workshop](research/workshop.md) hardware and failure limits are fictional. [Browser controls](documentation/hangar.md) pass both renderers. No shared clock between player craft, full hardware clearance, orbit manoeuvre editor, workshop recovery, native or packaged verification yet. Live clips depend on the browser recording format and audio availability.
 
 - The [entry screen](documentation/entry-piloting.md#from-the-cockpit) on 4185 is a fictional browser instrument. Physical cap travel, hand animation, real touch devices, a physical controller and native parity for this screen remain open. The numbers on the model can be small on narrow phones. Use the larger readings alongside the screen or press **X** for the exterior dial. A live forecast is unavailable when viewing a replay.
 

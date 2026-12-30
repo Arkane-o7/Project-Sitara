@@ -12,7 +12,7 @@ export function localStorm(low:boolean,field:T.Texture){
   const centre=uniform(new T.Vector3())
   const strength=uniform(0)
   const steps=low?8:18
-  const move=(frame:Frame)=>{
+  const move=(frame:{s:Pick<Frame['s'],'storm'|'radius'|'world'>})=>{
     const f=frame.s,s=f.storm
     strength.value=0
     if(!s||s.distance>=13000)return

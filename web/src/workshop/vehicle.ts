@@ -1,0 +1,72 @@
+import type {Quat,V3} from '../pilot'
+
+export type Stage={tank:number,engines:number,fill:number}
+export type Design={name:string,payload:number,boosters:number,stages:Stage[],start:number}
+export type Part={base:number,length:number,capacity:number,flow:number,dry:number,vacuum:number}
+export type Debris={part:number,mass:number,released:number,centre:number,r:V3,v:V3,q:Quat}
+export type State={
+  phase:'ready'|'flying'|'impact'|'breakup'
+  tick:number,time:number,mass:number,centre:number,length:number,base:number,startMass:number,payloadMass:number,
+  twr:number,deltaV:number,active:number,solids:number,solidFuel:number,solidCapacity:number,fuel:number[],stages:Part[],
+  thrust:number,boosterThrust:number,throttle:number,lever:number,load:number,pressure:number,maxQ:number,maxLoad:number,
+  height:number,maxHeight:number,speed:number,vertical:number,inertial:number,pitch:number,target:number,heading:number,
+  yaw:number,assisted:boolean,automatic:boolean,inserted:boolean,apoapsis:number,periapsis:number,period:number,inclination:number,
+  radius:number,mu:number,deck:number,r:V3,v:V3,q:Quat,roll:number,bank:number,start:number,world:number,rotation:number,
+  railYaw:number,site:Quat,sun:V3,origin:V3,cloudDeck:V3,cirrusDeck:V3,padWind:V3,debris:Debris[],
+  wind:V3,windSetting:number,seed:number,soundPath:number[]
+}
+export type Reply={result:number,message:string,state:State}
+export const payloads=['Survey probe','Return capsule','Orbital vehicle','Science lab']
+export const tanks=['','L110 liquid','C32 cryogenic']
+export const stage=(tank:number,engines=tank===1?2:1,fill=100)=>({tank,engines,fill})
+export const starter=():Design=>({name:'Aaroh 01',payload:0,boosters:2,stages:[stage(1),stage(2)],start:7200})
+export const designs:Design[]=[
+  starter(),
+  {name:'Udaan 01',payload:1,boosters:0,stages:[stage(1,2,72)],start:10800},
+  {name:'Pragati 01',payload:2,boosters:2,stages:[stage(1),stage(2,2)],start:0},
+  {name:'Anvesh 01',payload:3,boosters:4,stages:[stage(1,3),stage(2,3)],start:18000}
+]
+const int=(v:number,lo:number,hi:number)=>Number.isInteger(v)&&v>=lo&&v<=hi
+export function valid(d:Design):boolean{
+  return !!d&&typeof d.name==='string'&&d.name.length<=32&&int(d.payload,0,3)&&[0,2,4].includes(d.boosters)&&
+    int(d.start,0,86399)&&Array.isArray(d.stages)&&int(d.stages.length,1,6)&&
+    d.stages.every(s=>s&&int(s.tank,1,2)&&int(s.engines,1,4)&&int(s.fill,5,100))
+}
+export function assemble(d:Design) {
+  if(!valid(d))throw Error('This blueprint needs a payload and one to six complete stages.')
+  return ['build',d.payload,d.boosters,d.stages.length,...d.stages.flatMap(s=>[s.tank,s.engines,s.fill])].join(' ')
+}
+
+export class Simulator {
+  private worker=new Worker(new URL('./workshop.worker.ts',import.meta.url),{type:'module'})
+  private serial=0
+  private pending=new Map<number,{resolve:(r:Reply)=>void,reject:(e:Error)=>void}>()
+  constructor(){
+    this.worker.onmessage=({data:{id,response,error}})=>{
+      const entry=this.pending.get(id)
+      if(!entry)return
+      this.pending.delete(id)
+      if(error)entry.reject(Error(error))
+      else entry.resolve(response)
+    }
+    this.worker.onerror=e=>{
+      this.pending.forEach(p=>p.reject(Error(e.message)))
+      this.pending.clear()
+    }
+  }
+  request(line:string):Promise<Reply>{
+    const id=this.serial++
+    return new Promise((resolve,reject)=>{
+      this.pending.set(id,{resolve,reject})
+      this.worker.postMessage({id,line})
+    })
+  }
+  async build(d:Design){
+    const result=await this.request(assemble(d))
+    if(result.result)throw Error(result.message)
+    if(result.state.start===d.start)return result.state
+    const clock=await this.request('clock '+d.start)
+    if(clock.result)throw Error(clock.message)
+    return clock.state
+  }
+}

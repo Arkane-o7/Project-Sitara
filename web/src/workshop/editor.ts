@@ -1,0 +1,267 @@
+import {$,action,button,input,pressed,select,tag,tell,text} from './elements'
+import {missions,type Archive} from './programme'
+import {stage,tanks,payloads,type Design,type State} from './vehicle'
+
+interface Hooks {
+  build:(design:Design)=>Promise<State>
+  render:(design:Design,s:State)=>void
+  fail:(e:unknown)=>void
+}
+
+const shapes=[
+  'M6 26V13Q6 6 12 2Q18 6 18 13V26ZM6 20H18M6 17H18',
+  'M5 2H19V23H5ZM5 6H19M5 19H19M9 23L7 27H17L15 23',
+  'M5 3H19V21H5ZM5 8H19M5 18H19M10 21L8 27H16L14 21',
+  'M3 25V9L6 3L9 9V25ZM15 25V9L18 3L21 9V25ZM3 20H9M15 20H21'
+]
+function icon(kind:number){
+  const box=tag('i')
+  box.setAttribute('aria-hidden','true')
+  box.innerHTML='<svg viewBox="0 0 24 30"><path d="'+shapes[kind]+'"/></svg>'
+  return box
+}
+
+export function editor(archive:Archive,hooks:Hooks){
+  const p=archive.data
+  let d=p.current,selected=0,serial=0,pending=false
+  let state:State
+  const history:{ship:Design,key:number}[]=[]
+  const root=$('#editor'),parts=$('#partEditor')
+  const launch=button('launch')
+  function save(){
+    p.current=d
+    archive.write()
+    if(archive.problem)tell(archive.problem)
+  }
+  function preflight(s:State){
+    text('mass',(s.mass/1000).toFixed(1)+' t')
+    text('metres',Math.max(s.length,s.solids?25.75:0).toFixed(1)+' m')
+    text('ratio',s.twr.toFixed(2))
+    text('budget',(s.deltaV/1000).toFixed(2)+' km/s')
+    const heavy=s.twr<=1
+    const low=s.twr<1.15
+    const warning=heavy?'Too heavy. Add engines or reduce fuel.':low?'Slow lift. Try an extra engine.':
+      p.goal===2&&d.payload!==3?'Fit the science lab for this mission.':
+      p.goal===1&&s.deltaV<7800?'Short on speed. Try adding a cryogenic stage.':
+      'Ready to launch'
+    $('#status').classList.toggle('warn',warning!=='Ready to launch')
+    $('#ratio').classList.toggle('warn',low)
+    text('status',warning)
+    launch.disabled=heavy
+    launch.title=heavy?warning:'Launch this design'
+  }
+  async function evaluate(){
+    pending=true
+    launch.disabled=true
+    const revision=++serial
+    const ship=structuredClone(d)
+    try{
+      const s=await hooks.build(ship)
+      if(revision!==serial)return
+      state=s
+      hooks.render(ship,s)
+      preflight(s)
+      pending=false
+    }catch(e){hooks.fail(e)}
+  }
+  function checkpoint(){
+    history.push({ship:structuredClone(d),key:selected})
+    if(history.length>100)history.shift()
+    button('undo').disabled=false
+  }
+  function commit(focus?:string){
+    save()
+    layout(focus)
+    return evaluate()
+  }
+  function update(change:()=>void,focus?:string){
+    checkpoint()
+    change()
+    commit(focus)
+  }
+  function choose(key:number,open=true){
+    selected=key<0?-1:key
+    root.classList.toggle('editing',open)
+    layout(open?'part-'+selected:undefined)
+    if(open){
+      $('#configure').scrollTop=0
+      if(getComputedStyle($('#build')).display==='none')button('closePart').focus({preventScroll:true})
+    }
+  }
+  function switchPart(from:number,to:number){
+    if(from===to||!d.stages[from]||!d.stages[to])return
+    update(()=>{
+      const [picked]=d.stages.splice(from,1)
+      d.stages.splice(to,0,picked)
+      selected=to
+    },'part-'+to)
+  }
+  function drawStack(){
+    const stack=$('#stack')
+    stack.replaceChildren()
+    function item(key:number,kind:number,title:string,detail:string){
+      const b=action('',()=>choose(key),'unit')
+      b.id='part-'+key
+      b.dataset.key=String(key)
+      const copy=tag('span')
+      copy.append(tag('strong',title),tag('small',detail))
+      if(key>=0&&key<99){
+        b.draggable=true
+        b.ondragstart=e=>e.dataTransfer?.setData('application/x-sitara-stage',String(key))
+        b.ondragover=e=>{
+          if(e.dataTransfer?.types.includes('application/x-sitara-stage')){
+            e.preventDefault()
+            b.classList.add('drop')
+          }
+        }
+        b.ondragleave=()=>b.classList.remove('drop')
+        b.ondrop=e=>{
+          e.preventDefault()
+          b.classList.remove('drop')
+          const value=e.dataTransfer?.getData('application/x-sitara-stage')
+          if(value)switchPart(Number(value),key)
+        }
+      }
+      const arrow=tag('em','›','chevron')
+      arrow.setAttribute('aria-hidden','true')
+      b.append(icon(kind),copy,arrow)
+      pressed(b,key===selected)
+      stack.append(b)
+    }
+    item(99,0,payloads[d.payload],'Payload')
+    for(let i=d.stages.length-1;i>=0;i--){
+      const s=d.stages[i]
+      item(i,s.tank,'Stage '+(i+1)+' · '+tanks[s.tank],s.engines+' engine'+(s.engines===1?'':'s')+' · '+s.fill+'% fuel')
+    }
+    item(-1,3,d.boosters?d.boosters+' solid boosters':'Add boosters',d.boosters?'Ignite at launch':'Optional lift')
+    button('add').disabled=d.stages.length>=6
+    button('undo').disabled=history.length===0
+  }
+  function layout(focus?:string){
+    input('name').value=d.name
+    select('goal').value=String(p.goal)
+    text('brief',missions[p.goal].brief)
+    drawStack()
+    parts.replaceChildren()
+    function options(id:string,title:string,names:string[],value:number,set:(index:number)=>void){
+      const label=tag('label',title,'partLine')
+      label.htmlFor=id
+      const sel=tag('select')
+      sel.id=id
+      names.forEach((name,index)=>sel.add(new Option(name,String(index),false,index===value)))
+      sel.onchange=()=>update(()=>set(Number(sel.value)),id)
+      parts.append(label,sel)
+    }
+    function choices(id:string,title:string,numbers:number[],value:number,set:(n:number)=>void){
+      const rail=tag('div','','rail')
+      rail.setAttribute('role','group')
+      rail.setAttribute('aria-label',title)
+      for(const n of numbers){
+        const key=id+'-'+n
+        const b=action(n===0?'None':String(n),()=>{if(value!==n)update(()=>set(n),key)})
+        b.id=key
+        pressed(b,value===n)
+        rail.append(b)
+      }
+      parts.append(tag('div',title,'partLine'),rail)
+    }
+    if(selected===99){
+      text('sectionNo','Payload')
+      text('partTitle',payloads[d.payload])
+      parts.append(tag('p',['A lightweight probe for your first orbital flight.','An uncrewed test article. Recovery is outside this test.',
+        'A service module and capsule for heavier lifts.','An orbital payload for heavy launchers.'][d.payload]))
+      options('payload','Payload',payloads,d.payload,n=>d.payload=n)
+    }else if(selected<0){
+      text('sectionNo','Lift support')
+      text('partTitle','Solid boosters')
+      parts.append(tag('p','Boosters give extra lift for 135 seconds. Once lit they burn to empty. Release the pair to shed mass.'))
+      choices('boosters','Symmetric mounts',[0,2,4],d.boosters,n=>d.boosters=n)
+    }else{
+      const part=d.stages[selected]
+      text('sectionNo','Stage '+(selected+1)+' of '+d.stages.length)
+      text('partTitle',tanks[part.tank])
+      parts.append(tag('p',part.tank===1?'High thrust for leaving the pad. More engines burn fuel faster.':
+        'Efficient in space. Keep it above the heavier liquid stage.'))
+      options('tank','Tank & engine family',tanks.slice(1),part.tank-1,n=>part.tank=n+1)
+      choices('engines','Engines',[1,2,3,4],part.engines,n=>part.engines=n)
+      const line=tag('label','Fuel load','partLine')
+      line.htmlFor='fill'
+      const level=tag('output',part.fill+'%')
+      line.append(level)
+      const slider=tag('input')
+      slider.type='range'
+      slider.min='5'
+      slider.max='100'
+      slider.value=String(part.fill)
+      slider.id='fill'
+      let dragging=false
+      slider.oninput=()=>{
+        if(!dragging)checkpoint()
+        dragging=true
+        part.fill=slider.valueAsNumber
+        level.textContent=part.fill+'%'
+        drawStack()
+        void evaluate()
+      }
+      slider.onchange=()=>{dragging=false;save()}
+      parts.append(line,slider)
+      const actions=tag('div','','rail sectionActions')
+      const arrow=(up:boolean)=>{
+        const to=selected+(up?1:-1)
+        const b=action(up?'↑':'↓',()=>switchPart(selected,to))
+        b.disabled=!d.stages[to]
+        b.title=up?'Move toward payload':'Move toward base'
+        b.setAttribute('aria-label',b.title)
+        return b
+      }
+      const remove=action('Remove',()=>update(()=>{
+        d.stages.splice(selected,1)
+        selected=Math.max(0,selected-1)
+      }),'remove')
+      remove.disabled=d.stages.length===1
+      remove.style.flex='2'
+      actions.append(arrow(true),arrow(false),remove)
+      parts.append(actions)
+    }
+    options('epoch','Launch light',['Dawn','Morning','Late morning','Noon','Evening','Night'],
+      [0,7200,10800,18000,40800,54000].indexOf(d.start),i=>d.start=[0,7200,10800,18000,40800,54000][i])
+    if(focus)document.getElementById(focus)?.focus({preventScroll:true})
+  }
+  button('closePart').onclick=()=>{root.classList.remove('editing');button('part-'+selected).focus()}
+  button('add').onclick=()=>{
+    if(d.stages.length===6)return
+    update(()=>{
+      selected=d.stages.length
+      d.stages.push(stage(2))
+      root.classList.add('editing')
+    },'part-'+d.stages.length)
+    $('#configure').scrollTop=0
+  }
+  input('name').onchange=()=>{
+    d.name=input('name').value.trim()||'My rocket'
+    input('name').value=d.name
+    save()
+  }
+  select('goal').onchange=()=>{
+    p.goal=Number(select('goal').value)
+    text('brief',missions[p.goal].brief)
+    if(!pending)preflight(state)
+    save()
+  }
+  button('undo').onclick=()=>{
+    const before=history.pop()
+    if(before){d=before.ship;selected=before.key;commit('undo')}
+  }
+  function load(ship:Design){
+    checkpoint()
+    d=structuredClone(ship)
+    selected=0
+    root.classList.remove('editing')
+    return commit()
+  }
+  function start(){
+    layout()
+    return evaluate()
+  }
+  return {start,load,choose,ready:()=>!pending&&state.twr>1,design:()=>d,current:()=>state,save}
+}

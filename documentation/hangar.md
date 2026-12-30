@@ -1,0 +1,34 @@
+# Build your own rocket
+
+[Launch the workshop](http://127.0.0.1:4185/hangar.html) · [WebGL 2 Low](http://127.0.0.1:4185/hangar.html?backend=gl&quality=low)
+
+From the project root run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force` for the local development build. Choose Build rocket from the flight home. Each launch is an uncrewed test. The [other flight](entry-piloting.md) is a separately simulated fictional Gaganyaan rehearsal.
+
+## Try a flight
+
+1. Leave Aaroh 01 selected. Pick **Make orbit** and **Launch**. The two solid boosters and liquid engines fire together. **V** switches from the vehicle to a distant tracking camera. Listen for the delay. **V** again looks down the hull.
+2. Tap **W** to tip the rocket toward the horizon. **S** raises the nose. **A/D** change heading. **Q/E** roll. **G** hands steering back to guidance. **[** and **]** change the liquid throttle. Solids keep firing until exhausted.
+3. Switch off automatic staging. Use **3** for 20×. At booster burnout use **Enter** to release the pair. Wait for the first liquid tank to empty before another **Enter**. Releasing it early costs you fuel. Switch automatic staging on again whenever you want.
+4. Press **4**. The white marker is the vehicle. The blue and green markers are the high and low points when above ground. Each new position and velocity defines a new two-body forecast. The line stops at Earth's surface. A negative low point means a ballistic return. The map omits future thrust, drag and oblateness.
+5. **Space** pauses. **F2** freezes your view and opens the lens. Drag, zoom and save a PNG. **F2** returns to flight. **F3** starts or stops an in-flight video with the stereo mix when available. Captions and buttons stay out of the files. Recording ends at 128 MB, on leaving the page or at loss of the vehicle. Finish a recording before leaving the page.
+6. Open **Flight log**. Retry starts a new record. Back to hangar keeps the previous one. Open **My rockets** to resume a flight, load a saved design or start from a different example. A restored flight is paused. Use the same browser, profile and port.
+
+## Change the design
+
+Select a part directly on the rocket or from the stage list. Drag to reorder stages or use the arrows. The list follows the rocket from top to bottom, with stage 1 firing first. Add an upper stage, change the tank and engine family, choose one to four engines and vary the fuel load. Try removing both boosters and using just one engine on the bottom stage. The launch interlock will explain what to fix. Undo restores the previous design. **My rockets** stores named designs. Reusing a name updates that slot.
+
+Choose one of four goals, four payloads, zero to two symmetric pairs of solid boosters and up to six axial stages. The declared launch time changes the physical site position, light, cloud motion and wind. The simulation, estimates and exclusions are detailed in [Workshop dynamics](../research/workshop.md). Custom stacks use original launch hardware, with new interstages and payload envelopes. Multiple-engine installations, fairings and the design table are fictional. The model lacks full mating and collision checks.
+
+## What was tested
+
+Run `python3 tests/workshop.py --wasm build/wasm/pilot.mjs` with both pilot targets built. After preparing the web inputs, run the browser checks from web using Node 22 and the server on port 4185. Set ART to a fresh evidence directory on each run.
+
+- `node --experimental-strip-types test/workshop.mjs` flies the stack, checks launch refusal, picks the actual fairing in 3D, saves a clean PNG, opens the map and checks full state equality after reloading and replaying the command journal. Use `ONLY=small,phone,wide,tablet,gl,gpu` for all six checked sizes.
+- `node --experimental-strip-types test/workshop-control.mjs` tests a 100 km objective followed by a breakup, retry, a changed stage order, manual release and engine cut-off and restart.
+- `node --experimental-strip-types test/workshop-live.mjs` runs a live take with input, camera changes and the atmosphere microphone. Decode both files using `python3 tests/workshop_movie.py PATH/gl-flight.webm PATH/gpu-flight.webm` from the project root.
+
+The local evidence lives in artifacts/verify/yard10-workshop-live, yard11-workshop and yard12-workshop-control. Before the portrait fix in yard09-workshop, the panel obscured the rocket. The repeated runs also validate a direct tap on the exposed nose. Two live 1280 × 720 WebM recordings had nonzero sound and moving frames. FFmpeg independently measured last packet timestamp differences of 8 ms and 29 ms. This checks a short live recording, without certifying frame-locked export. The earlier offline packages predate this workshop.
+
+## Current limits
+
+Workshop history uses separate local command journals. Other craft wait for you to resume them. Missions do not yet share a world clock. Reload depends on compatible simulation inputs. Photo and live capture are separate from the rehearsal's offline export. Vehicle breakup ends the flight without a fracture animation. No autonomous payload deployment or orbital encounter is implied by reaching a goal. Phone checks use emulated touch and screen sizes on this Mac. No other machine or native workshop is certified here.

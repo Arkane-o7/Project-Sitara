@@ -465,7 +465,7 @@ export function createSky(low:boolean,earth:Awaited<ReturnType<typeof earthLayer
   material.colorNode=shade()
   const dome=new T.Mesh(new T.SphereGeometry(.6,24,12),material)
   dome.frustumCulled=false
-  const move=(camera:T.Camera,h:number,frame:Frame,source?:MoonLight)=>{
+  const move=(camera:T.Camera,h:number,frame:{s:Pick<Frame['s'],'radius'|'origin'|'cloudDeck'|'cirrusDeck'|'rotation'|'world'|'storm'>},source?:MoonLight)=>{
     lunar.value=source?.key??0
     if(source)moon.value.copy(source.direction)
     storm.move(frame)

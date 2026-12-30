@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090f18">
+  <link rel="icon" href="/src/mark.svg">
+  <title>__PUBLIC_TITLE__ · Rocket workshop</title>
+</head>
+<body>
+  <canvas id="view" tabindex="0" aria-label="Your rocket in 3D. Drag or use arrow keys to turn, plus and minus to zoom. Home resets the view."></canvas>
+  <div id="loading" role="status"><img src="/src/mark.svg" alt="">Opening the hangar…</div>
+  <div id="interface" hidden>
+    <header id="nav">
+      <a id="home" href="/flight.html" aria-label="Back to flights"><img src="/src/mark.svg" alt=""><span>__PUBLIC_TITLE__</span></a>
+      <span class="divider"></span><span id="location">Hangar</span>
+      <div class="spacer"></div>
+      <button id="blueprints" aria-haspopup="dialog">My rockets</button>
+      <button id="help" aria-label="How to play" aria-keyshortcuts="?" title="How to play · ?">?</button>
+    </header>
+    <main id="editor">
+      <section id="build" aria-label="Assembly">
+        <label class="eyebrow" for="name">Your rocket</label>
+        <div class="rename"><input id="name" maxlength="32" autocomplete="off" spellcheck="false" value="Aaroh 01"><span aria-hidden="true">✎</span></div>
+        <div class="mission">
+          <label for="goal" class="eyebrow">Mission</label>
+          <select id="goal">
+            <option value="0">Reach space</option><option value="1">Make orbit</option>
+            <option value="2">Deliver a lab</option><option value="3">Free flight</option>
+          </select>
+          <p id="brief"></p>
+        </div>
+        <div class="stackTitle"><h2>Stage order</h2><button id="undo" disabled title="Undo edit · Cmd or Ctrl + Z">Undo</button></div>
+        <div id="stack" aria-label="Stages from nose to base"></div>
+        <button id="add">＋ Add stage</button>
+      </section>
+      <section id="configure" aria-label="Selected part">
+        <div class="stackTitle"><span class="eyebrow" id="sectionNo"></span><button id="closePart" aria-label="Back to stages">×</button></div>
+        <h2 id="partTitle"></h2>
+        <div id="partEditor"></div>
+      </section>
+      <div id="sight" aria-hidden="true"><span id="metres"></span></div>
+      <div id="editView" class="view">
+        <button data-view="minus" aria-label="Zoom out">−</button>
+        <button data-view="reset" title="Reset view · Home">Fit</button>
+        <button data-view="plus" aria-label="Zoom in">＋</button>
+      </div>
+      <div id="editHint">Drag to rotate · Scroll to zoom · Select a part</div>
+      <section id="bar" aria-label="Launch check">
+        <div id="numbers">
+          <div><small>Wet mass</small><b id="mass"></b></div>
+          <div title="Launch thrust divided by weight. More than one is needed to lift off."><small>Thrust / weight</small><b id="ratio"></b></div>
+          <div title="Ideal speed change in a vacuum before gravity and air losses"><small>Ideal Δv</small><b id="budget"></b></div>
+        </div>
+        <div id="status" role="status"></div>
+        <button id="launch" class="bright">Launch <span aria-hidden="true">↗</span></button>
+      </section>
+    </main>
+    <main id="flight" hidden>
+      <section id="instruments" aria-label="Flight instruments">
+        <div id="time"></div>
+        <div id="telemetry">
+          <div><small>Altitude</small><b id="altitude"></b></div>
+          <div><small>Speed</small><b id="speed"></b></div>
+          <div><small>Vertical</small><b id="climb"></b></div>
+          <div><small>Load</small><b id="load"></b></div>
+        </div>
+        <div id="orbitData">
+          <div><small>Apogee</small><b id="apogee"></b></div>
+          <div><small>Perigee</small><b id="perigee"></b></div>
+        </div>
+        <div id="progressBox"><strong id="objective"></strong><progress id="progress" max="1" aria-label="Mission progress"></progress><p id="advice" role="status"></p></div>
+      </section>
+      <div id="timeControls">
+        <button id="pause" title="Pause or resume · Space" aria-keyshortcuts="Space">Pause</button>
+        <select id="rate" aria-label="Time acceleration"><option value="1">1×</option><option value="5">5×</option><option value="20">20×</option><option value="100">100×</option></select>
+      </div>
+      <div id="cameras">
+        <select id="camera" aria-label="Camera"><option value="chase">Follow</option><option value="track">Ground</option><option value="mounted">Onboard</option><option value="map">Orbit map</option></select>
+        <button id="photo" aria-keyshortcuts="F2">Photo</button>
+        <button id="record" aria-keyshortcuts="F3">Record</button>
+      </div>
+      <div id="caption" hidden></div>
+      <span class="sr" id="announce" aria-live="polite"></span>
+      <section id="controls" aria-label="Rocket controls">
+        <div id="steering">
+          <button id="assist" aria-pressed="true">Guidance on</button>
+          <div id="angles"></div>
+          <div id="dpad">
+            <button data-axis="a" aria-label="Turn left" title="Turn left · A">←</button>
+            <button data-axis="w" aria-label="Pitch forward" title="Lower the nose · W">↑</button>
+            <button data-axis="s" aria-label="Pitch back" title="Raise the nose · S">↓</button>
+            <button data-axis="d" aria-label="Turn right" title="Turn right · D">→</button>
+          </div>
+        </div>
+        <div id="power">
+          <div id="fuel"></div>
+          <label for="throttle">Liquid throttle <output id="percent"></output></label>
+          <input type="range" id="throttle" min="0" max="100" step="1" value="100">
+        </div>
+        <div id="release">
+          <button id="automatic" aria-pressed="true">Auto stage</button>
+          <button id="stage" class="bright" aria-keyshortcuts="Enter">Stage</button>
+        </div>
+      </section>
+    </main>
+    <section id="compose" aria-label="Photo mode" hidden>
+      <button id="leavePhoto">Back to flight</button>
+      <label>Lens <input id="lens" type="range" min="12" max="95"><output id="lensValue"></output></label>
+      <button id="still" class="bright">Save PNG</button>
+    </section>
+    <div id="notice" role="status" hidden></div>
+  </div>
+  <dialog id="panel" aria-labelledby="panelTitle">
+    <div class="stackTitle"><h2 id="panelTitle"></h2><button id="closePanel" aria-label="Close">×</button></div>
+    <div id="contents"></div>
+  </dialog>
+  <script type="module" src="/src/workshop/main.ts"></script>
+</body>
+</html>

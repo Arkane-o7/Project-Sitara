@@ -1,0 +1,282 @@
+:root{
+  color-scheme:dark;--night:#080f18;--body:#f1f6fb;--dim:#b5c6d6;--line:#c3dffe30;
+  --tangerine:#ffab61;--mint:#91e4c5;--panel:#0e1927ed;--mono:"SFMono-Regular",Consolas,monospace;
+  --gutter:clamp(18px,3.4vw,68px);--nav:72px;--footer:92px;--side:clamp(255px,22vw,330px);
+  color:var(--body);background:var(--night);font:16px/1.4 "Avenir Next","Segoe UI",system-ui,sans-serif;
+  font-variant-numeric:tabular-nums
+}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden}
+button,input,select,a{font:inherit;color:inherit;accent-color:var(--tangerine)}
+button,select,a{
+  display:inline-flex;gap:9px;align-items:center;justify-content:center;
+  min-height:44px;min-width:40px;padding:0 14px;border:1px solid transparent;
+  border-radius:7px;text-decoration:none;background:transparent;cursor:pointer;font-weight:550;
+  font-size:14px;touch-action:manipulation;line-height:1.3
+}
+select{background:#132232;border-color:var(--line);max-width:100%}
+button:hover:not(:disabled),a:hover,select:hover{background:#99c9ff20;border-color:#cdedff45}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.42;cursor:default}
+button.bright{background:var(--tangerine);color:#1a120e;font-weight:720;font-size:16px}
+button.bright:hover:not(:disabled){background:#ffbe87}
+button[aria-pressed=true]{background:#70b7ee1a;border-color:#aaddff61;color:#c3e9ff}
+input[type=range]{display:block;cursor:pointer;min-height:34px;margin:0;width:100%}
+input[type=checkbox]{width:19px;height:19px;margin:0}
+:focus-visible{outline:3px solid var(--tangerine);outline-offset:2px}
+button:focus-visible{position:relative;z-index:3}
+[hidden]{display:none!important}
+#view,#loading,#interface,main{position:absolute;inset:0;width:100%;height:100%}
+#view{touch-action:none;cursor:grab;outline-offset:-4px}
+#view:active{cursor:grabbing}
+#loading{display:flex;gap:16px;align-items:center;justify-content:center;padding:26px;line-height:1.55}
+#loading img{width:38px}
+#interface,main{pointer-events:none}
+button,input,select,label,a,dialog,#build,#configure,#bar,#instruments,#controls,#compose,#cameras{pointer-events:auto}
+h1,h2,h3,p{margin:0}
+h2{font-size:20px;font-weight:620;letter-spacing:-.45px}
+p{font-size:14px;color:var(--dim);line-height:1.5}
+small,.eyebrow{display:block;font-size:12px;letter-spacing:.055em;font-weight:550;color:var(--dim)}
+.eyebrow{text-transform:uppercase;letter-spacing:.15em;font-size:11px;font-weight:680}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.spacer{flex:1}
+#nav{position:absolute;inset:0 0 auto;height:var(--nav);z-index:2;display:flex;align-items:center;
+  gap:12px;padding-inline:var(--gutter);background:linear-gradient(#070d16ef,#070d1600)}
+#home{font-size:14px;letter-spacing:.18em;font-weight:740;padding:0 6px;margin-left:-6px}
+#home img{height:30px;width:30px}
+#nav .divider{height:17px;width:1px;background:var(--line)}
+#location{font-size:14px;color:var(--dim);font-weight:550;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#blueprints,#help{background:#0d1825bd;border-color:var(--line)}
+#help{font-weight:650;width:44px}
+#build,#configure{position:absolute;top:calc(var(--nav) + clamp(6px,4vh,52px));width:var(--side);
+  max-height:calc(100% - var(--footer) - var(--nav) - clamp(6px,4vh,52px) - 16px);
+  overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#7893a5 transparent}
+#build{left:var(--gutter);padding:4px 5px;margin-left:-5px}
+.rename{position:relative;display:flex;align-items:center;margin:0 0 22px;gap:8px}
+#name{min-width:0;border:0;background:transparent;outline-offset:1px;flex:1;font-size:clamp(28px,2.75vw,48px);
+  font-weight:640;letter-spacing:-.048em;line-height:1.25;padding:0}
+.rename span{font-size:20px;color:var(--dim)}
+.rename:focus-within{border-bottom:1px solid var(--tangerine)}
+.mission{border-left:2px solid var(--tangerine);padding-left:16px;margin-bottom:22px}
+#goal{padding:0 10px 0 0;min-height:39px;background:transparent;font-size:18px;border:none;
+  outline-offset:1px;max-width:100%;cursor:pointer;color:#fff}
+option{background:var(--night);color:var(--body)}
+.stackTitle{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#undo{color:#d2e4f5;padding:0 6px;font-size:13px}
+#stack{display:flex;flex-direction:column;border-block:1px solid var(--line)}
+.unit{width:100%;text-align:left;justify-content:flex-start;padding:9px 8px;gap:12px;
+  min-height:57px;border-radius:4px;border-bottom-color:var(--line)}
+.unit:last-child{border-bottom-color:transparent}
+.unit i{display:flex;flex:none;justify-content:center;align-items:center;width:29px;font:13px var(--mono);
+  color:#9db5ce;font-style:normal}
+.unit span{flex:1}
+.unit strong,.unit small{display:block}
+.unit strong{font-size:15px;letter-spacing:-.1px;font-weight:600}
+.unit small{font-size:12px;letter-spacing:0;line-height:1.4;margin-top:2px;font-weight:450}
+.unit svg{width:22px;height:29px;stroke:currentColor;stroke-width:1.45;fill:none}
+.unit[aria-pressed=true]{background:#f8913116;border-color:#f5a05869;color:var(--body)}
+.unit[aria-pressed=true] i,.unit[aria-pressed=true] .chevron{color:var(--tangerine)}
+.unit .chevron{font-size:19px;color:#a2bbd0;font-style:normal}
+.unit.drop{border-top:3px solid var(--tangerine)}
+#add{color:#ffbd83;padding-left:5px;margin-top:5px}
+#configure{right:var(--gutter);padding:21px 22px 24px;border-radius:14px;
+  background:linear-gradient(155deg,#172536ed,#0b1521ed);border:1px solid var(--line);box-shadow:0 14px 54px #03091442}
+#configure h2{font-size:23px;margin:6px 0 12px}
+#sectionNo{color:var(--tangerine)}
+#closePart{display:none}
+#partEditor p{font-size:13px}
+.partLine{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;font-size:14px}
+.partLine output,.partLine span{font:13px var(--mono);color:var(--dim)}
+#partEditor select{width:100%;margin-top:6px}
+.rail{display:flex;gap:4px;margin-top:7px}
+.rail button{background:#06121d90;border-color:#bddeff30;flex:1;min-width:0;padding-inline:4px}
+.rail button[aria-pressed=true]{background:#f791321a;border-color:#ef9e5a95;color:#ffc38e}
+#partEditor .rail button:hover{border-color:var(--tangerine)}
+.rail .remove{color:#ffbead}
+.sectionActions{border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
+.check{display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer;padding-block:9px}
+#sight{position:absolute;top:15%;bottom:15%;left:calc(50% - min(18.5vw,21vh));border-left:1px solid #b7dbff41}
+#sight::before,#sight::after{content:"";height:1px;width:11px;position:absolute;left:-5px;background:#c6e7ff77}
+#sight::after{bottom:0}
+#metres{position:absolute;left:0;top:50%;padding:9px 4px;background:#192a3c;
+  transform:translate(-50%,-50%);white-space:nowrap;font:12px var(--mono);color:#cad8e6}
+.view{position:absolute;bottom:calc(var(--footer) + 35px);left:50%;transform:translateX(-50%);
+  display:flex;border:1px solid var(--line);border-radius:9px;background:#07111ed6}
+.view button{min-width:42px;padding:0 10px}
+#editHint{position:absolute;bottom:calc(var(--footer) + 10px);left:50%;transform:translateX(-50%);white-space:nowrap;
+  color:#b3c5d5;font-size:12px}
+#bar{position:absolute;inset:auto 0 0;min-height:var(--footer);display:flex;gap:clamp(12px,2.2vw,36px);
+  align-items:center;padding:14px var(--gutter);border-top:1px solid var(--line);background:#09131ff2}
+#numbers{display:flex;gap:clamp(16px,3vw,54px);flex:none}
+#numbers b,#telemetry b,#orbitData b{font-family:var(--mono);font-weight:500;display:block;font-size:17px;white-space:nowrap;margin-top:4px}
+#status{color:var(--mint);margin-left:auto;font-size:14px;line-height:1.35;max-width:370px}
+#status.warn,#ratio.warn{color:#ffb193}
+#launch{min-height:52px;gap:27px;padding-inline:25px;flex:none}
+#launch span{font-size:21px}
+#flight{background:linear-gradient(#040a137a,#03081200 26%,#03081200 72%,#02060a92)}
+#instruments,#controls,#timeControls,#cameras,#compose{position:absolute;background:#08121ee8;
+  border:1px solid var(--line);box-shadow:0 4px 26px #04080e30;border-radius:12px}
+#instruments{left:var(--gutter);top:calc(var(--nav) + 4px);width:244px;padding:16px}
+#time{font:18px var(--mono);color:#ffbd81;letter-spacing:.055em}
+#telemetry,#orbitData{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:15px}
+#telemetry b,#orbitData b{font-size:14px}
+#orbitData,#progressBox{border-top:1px solid var(--line);padding-top:14px}
+#progressBox{margin-top:14px;font-size:14px}
+#progress{width:100%;display:block;margin:6px 0 10px;height:7px;accent-color:var(--mint)}
+#advice{font-size:13px}
+#timeControls,#cameras,#compose{right:var(--gutter);top:calc(var(--nav) + 4px);display:flex;align-items:center;padding:3px;gap:3px}
+#cameras{top:auto;bottom:calc(20px + 118px)}
+#record.active{background:#983e31}
+#controls{display:flex;gap:20px;min-height:100px;inset:auto var(--gutter) 18px;
+  width:fit-content;max-width:calc(100% - 2 * var(--gutter));margin:auto;padding:12px 16px}
+#steering{display:grid;gap:4px 10px;grid-template-columns:auto 1fr;align-items:center}
+#steering button,#release button{min-height:39px}
+#angles{font:13px var(--mono);color:#dcefff;text-align:center}
+#dpad{display:flex;grid-column:1/-1;gap:4px}
+#dpad button{flex:1;background:#203348;touch-action:none;user-select:none}
+#dpad button.down{background:#a55627}
+#power{min-width:200px;display:flex;flex-direction:column;justify-content:center;gap:3px;
+  border-inline:1px solid var(--line);padding:0 21px}
+#power label,#fuel{display:flex;gap:14px;font-size:13px;justify-content:space-between}
+#fuel{color:var(--mint);font:13px var(--mono);white-space:nowrap}
+#release{display:flex;flex-flow:column;gap:6px;min-width:150px}
+#stage{font-size:14px}
+#caption,#notice{position:absolute;left:50%;transform:translateX(-50%);text-align:center;
+  font-size:13px;width:max-content;max-width:87%;padding:7px 14px;border-radius:6px;color:#d6e2ef;background:#081421ef}
+#caption{bottom:142px}
+#notice{top:calc(var(--nav) + 6px);z-index:3;background:#102339;border:1px solid #82afd555}
+#compose{inset:auto auto 20px 50%;transform:translateX(-50%);padding:8px;gap:15px;width:max-content;max-width:96%}
+#compose label{display:flex;gap:10px;align-items:center;font-size:14px}
+#lens{width:130px}
+dialog{padding:18px 22px 24px;width:min(470px,94%);max-height:90dvh;border-radius:14px;
+  background:#101e2d;border:1px solid #b6d9ff44;color:var(--body);box-shadow:0 18px 70px #0008}
+dialog::backdrop{background:#030812aa}
+dialog .stackTitle{margin-bottom:8px}
+#closePanel,#closePart{font-size:24px;padding:0;min-width:40px}
+#contents p{margin-bottom:11px}
+#contents .row{display:flex;gap:6px;align-items:center;margin-top:8px}
+#contents .row button:first-child{flex:1;justify-content:space-between}
+#contents .row button:not(.bright){background:#13273b;border-color:var(--line)}
+#contents h3{font-size:14px;margin-top:16px;color:var(--tangerine)}
+#contents strong{font-weight:650;color:#fff}
+@media(min-width:731px) and (max-width:1050px){
+  :root{--side:clamp(221px,27vw,270px);--gutter:16px}
+  #configure{padding:15px}
+  #sight,#editHint{display:none}
+  .view{bottom:calc(var(--footer) + 5px)}
+  #bar{gap:14px}
+  #status{font-size:12px}
+  #numbers b{font-size:14px}
+  #launch{gap:10px;padding-inline:17px}
+  #instruments{width:216px}
+  #telemetry b,#orbitData b{font-size:13px}
+}
+@media(max-height:760px){
+  :root{--nav:59px;--footer:79px}
+  .rename,.mission{margin-bottom:10px}
+  #build,#configure{top:calc(var(--nav) + 5px);max-height:calc(100% - var(--nav) - var(--footer) - 12px)}
+  .unit{min-height:48px;padding-block:6px}
+  #editHint{display:none}
+  .view{bottom:calc(var(--footer) + 4px)}
+  #instruments{padding:11px}
+  #orbitData,#telemetry,#progressBox{margin-top:8px;padding-top:4px;gap:5px}
+  #instruments{max-height:calc(100% - var(--nav) - 137px);overflow:auto}
+}
+@media(max-width:730px){
+  :root{--nav:55px;--gutter:12px;--footer:100px}
+  #nav{gap:6px}
+  #home span,#nav .divider,#sight,#editHint,#launch span{display:none}
+  #nav button{padding:0 10px}
+  #location{font-size:13px}
+  #build,#configure{top:48%;bottom:var(--footer);left:0;right:0;width:auto;max-height:none;
+    margin:0;padding:10px 15px;border:none;border-top:1px solid var(--line);border-radius:10px 10px 0 0;background:#0d1926f7}
+  #configure{display:none}
+  #editor.editing #configure{display:block}
+  #editor.editing #build{display:none}
+  #closePart{display:inline-flex}
+  #editView{bottom:auto;top:calc(var(--nav) + 6px);right:10px;left:auto;transform:none;flex-direction:column}
+  #editView button{min-height:38px;padding-inline:5px}
+  .rename{margin-bottom:7px}
+  #name{font-size:23px}
+  .mission{display:grid;grid-template-columns:1fr auto;align-items:center;margin-bottom:5px;padding-left:9px}
+  .mission p{grid-column:1/-1;font-size:13px}
+  #goal{font-size:15px;min-height:36px}
+  .unit{min-height:49px;padding-block:5px}
+  #bar{display:grid;grid-template-columns:1fr auto;gap:3px 12px;padding:6px 12px}
+  #numbers{grid-column:1/-1;justify-content:space-between;gap:6px}
+  #numbers b{font-size:13px;margin-top:1px}
+  #numbers small{font-size:11px;letter-spacing:0}
+  #launch{min-height:43px;padding-inline:16px}
+  #status{font-size:12px;margin:0}
+  #configure h2{font-size:18px;margin:0 0 4px}
+  .partLine{margin-top:8px}
+  #instruments{inset:var(--nav) 9px auto;padding:7px 10px;width:auto;max-height:31%;overflow:auto}
+  #time{font-size:14px}
+  #telemetry,#orbitData{display:flex;gap:6px;justify-content:space-between;margin-top:3px;padding-top:2px}
+  #telemetry b,#orbitData b{font-size:clamp(10px,3vw,14px);margin-top:0}
+  #telemetry small,#orbitData small{font-size:10px;letter-spacing:0}
+  #orbitData{display:none}
+  #flight.chart #orbitData{display:flex}
+  #progressBox{margin-top:2px;padding-top:3px;font-size:12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  #progress{margin:0;width:54px}
+  #advice{font-size:11px;line-height:1.3;flex:1;min-width:47%}
+  #timeControls{right:14px;top:calc(var(--nav) + 2px);background:none;border:0;box-shadow:none}
+  #timeControls button,#timeControls select{font-size:12px;padding:0 8px;min-height:28px}
+  #controls{bottom:max(6px,env(safe-area-inset-bottom));left:7px;right:7px;max-width:none;width:auto;
+    padding:7px;display:grid;grid-template-columns:1fr min(33%,132px);gap:6px 8px;min-height:0}
+  #steering{gap:3px;grid-template-columns:auto 1fr}
+  #steering button,#release button{font-size:12px;min-height:36px;padding:2px 6px;min-width:0}
+  #release{min-width:0;gap:4px;grid-column:2;grid-row:1}
+  #angles{font-size:11px}
+  #power{min-width:0;padding:0;grid-column:1/-1;display:grid;align-items:center;grid-template-columns:auto 1fr;
+    column-gap:10px;border:0}
+  #fuel,#power label{font-size:11px;grid-column:1}
+  #throttle{grid-column:2;grid-row:1/3}
+  #cameras{right:8px;bottom:calc(max(6px,env(safe-area-inset-bottom)) + 143px);padding:2px}
+  #cameras button,#cameras select{padding:0 9px;font-size:12px;min-height:35px}
+  #caption{bottom:calc(max(6px,env(safe-area-inset-bottom)) + 188px);font-size:11px}
+  #compose{flex-wrap:wrap;justify-content:center;gap:6px}
+  #compose label{order:-1;flex-basis:100%;justify-content:center}
+  #notice{top:36%;font-size:12px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  :root{--gutter:8px;--nav:45px;--footer:55px;--side:29vw}
+  #home img{height:22px}
+  #nav button,#nav a{min-height:36px}
+  #build,#configure{left:8px;top:var(--nav);width:var(--side);bottom:var(--footer);max-height:none;padding:6px}
+  #configure{left:auto;right:8px;display:block}
+  #editor.editing #build{display:block}
+  #closePart,#sight,#editHint,#caption{display:none}
+  #bar{padding:3px 9px;display:flex;gap:10px}
+  #numbers{gap:9px}
+  #numbers small,#numbers b{font-size:11px}
+  #launch{min-height:39px;gap:4px;padding-inline:8px}
+  #status{font-size:11px}
+  #editView{top:auto;bottom:var(--footer);left:50%;transform:translateX(-50%);right:auto;flex-direction:row}
+  #editView button{min-height:31px}
+  #instruments{top:var(--nav);left:8px;right:auto;width:29vw;max-height:calc(100% - var(--nav) - 96px)}
+  #telemetry,#orbitData{display:grid;grid-template-columns:1fr 1fr}
+  #telemetry b,#orbitData b{font-size:11px}
+  #timeControls{top:var(--nav);right:8px;background:#0a1422cc}
+  #controls{bottom:4px;display:flex;gap:6px;padding:4px 7px;max-width:100%;min-height:0}
+  #controls button{min-height:31px;font-size:12px;padding:2px 8px}
+  #steering{gap:2px}
+  #angles{font-size:10px}
+  #release{min-width:82px}
+  #power{display:flex;min-width:130px;max-width:170px;padding-inline:4px;gap:0}
+  #power label,#fuel{font-size:11px}
+  #cameras{bottom:88px;right:8px}
+  #cameras button,#cameras select{min-height:32px}
+}
+@media(min-width:731px) and (min-height:501px){
+  #editView{flex-direction:column;left:auto;right:calc(50% - min(16vw,19vh));bottom:17%;transform:none}
+}
+
+@media(min-width:731px) and (min-height:501px){
+  #caption{bottom:141px;left:var(--gutter);transform:none;max-width:230px;text-align:left}
+  #editHint{bottom:calc(var(--footer) + 4px)}
+}
+#contents details summary{cursor:pointer;min-height:44px;padding-top:10px}
+#contents .level{display:flex;align-items:center;gap:10px;justify-content:space-between;min-height:42px;font-size:14px}
+#contents .level input[type=range]{max-width:45%}
+#contents .row button{overflow-wrap:anywhere}

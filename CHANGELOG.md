@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Build and fly your own rocket](documentation/hangar.md). Change engines, tanks, stage order, propellant, payload and boosters. Try a mission, fly by hand, photograph separation, save video and resume earlier flights.
+
 - Build and fly fictional modular rockets with the shared C++ pilot. [Simulation notes](research/workshop.md) cover fuel, pressure, assisted steering, stage releases and flight limits.
 
 - [Pilot the capsule through blackout](documentation/entry-piloting.md#from-the-cockpit). Operate the four switches beneath the screen, compare two predicted contacts, watch the measured angle follow your bank request and retry from your seat. The instrument stays in the picture when recording.

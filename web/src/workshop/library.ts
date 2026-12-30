@@ -1,0 +1,62 @@
+import {action,contents,distance,row,tag,tell} from './elements'
+import type {Archive,Mission} from './programme'
+import {missions} from './programme'
+import {designs,type Design} from './vehicle'
+
+export function library(archive:Archive,d:Design,open:(d:Design)=>void,resume:(r:Mission)=>void){
+  const p=archive.data
+  contents.replaceChildren()
+  contents.append(tag('p','Designs and flight records stay in this browser on this device.'))
+  const store=action('Save “'+d.name+'”',()=>{
+    archive.store(d)
+    library(archive,d,open,resume)
+    tell(archive.problem||'Rocket saved.')
+  },'bright')
+  contents.append(row(store))
+  if(p.craft.length){
+    contents.append(tag('h3','Saved designs'))
+    for(const design of p.craft){
+      const restore=action(design.name,()=>open(design))
+      restore.append(tag('small',design.stages.length+' stage'+(design.stages.length===1?'':'s')))
+      contents.append(row(restore))
+    }
+  }
+  contents.append(tag('h3','Starting points'))
+  const descriptions=['Survey · orbit','One stage · suborbital','Capsule · orbit','Heavy lift · lab']
+  for(const [index,design] of designs.entries()){
+    const use=action(design.name,()=>{
+      p.goal=[1,0,1,2][index]
+      open(design)
+    })
+    use.append(tag('small',descriptions[index]))
+    contents.append(row(use))
+  }
+  if(p.runs.length){
+    contents.append(tag('h3','Flight history'))
+    for(const run of p.runs){
+      const replay=action(run.ship.name,()=>open(run.ship))
+      replay.append(tag('small',(run.winner?'Goal met · ':'')+distance(run.maxHeight)))
+      const choose=row(replay)
+      if(run.phase==='flying')choose.append(action('Resume',()=>resume(run)))
+      contents.append(choose,tag('p',missions[run.goal].title+' · '+(run.phase==='flying'?'In flight':run.phase)+' · '+new Date(run.started).toLocaleDateString()))
+    }
+  }
+}
+
+export function manual(flying:boolean){
+  const tips=flying?[
+    ['Steer your rocket','W lowers the nose and S raises it. A and D turn. Hold Q or E to roll. Steering takes over from guidance. Select Guidance to hand control back.'],
+    ['Change power','Use the liquid throttle or [ and ]. Solid boosters burn until empty. Enter releases a stage. A discarded tank takes its remaining fuel with it.'],
+    ['Read the orbit','4 opens the map. White is your craft, blue marks the high point and green the low point. The line assumes no more thrust and ends at Earth. A negative low point means the path goes inside Earth.'],
+    ['Change time','Space pauses. 1, 2 and 3 select 1×, 5× and 20×. Choose 100× in the time menu. Accelerated time suspends sound.'],
+    ['Film a flight','V changes camera. Drag to reframe and scroll to zoom. F2 freezes a photo and F3 records the view at live speed. M mutes the game.'],
+    ['Try again','Open Flight log to review or change your design. The workshop keeps the command record of each launch.']
+  ]:[
+    ['1. Choose a goal','Try the supplied two-stage rocket for orbit, or pick Udaan under My rockets for a shorter flight. Your tests are uncrewed.'],
+    ['2. Make it yours','Select a stage on the rocket or the list. Change its fuel or number of engines. Drag stages to reorder them, or use the arrow buttons. The bottom stage fires first.'],
+    ['3. Check lift','Thrust / weight must exceed 1 to lift off. More fuel can make a rocket too heavy. A light payload helps both lift and range. Ideal Δv estimates a speed change before gravity and drag losses.'],
+    ['4. Launch','Guidance and staging start on. Use W and S to take over. Press ? for flight controls and 4 for the orbit map.'],
+    ['Fictional hardware','Modular variants, payloads and load limits are estimates. The Gaganyaan rehearsal has its own vehicle, crew and recovery systems.']
+  ]
+  for(const [head,copy] of tips)contents.append(tag('h3',head),tag('p',copy))
+}

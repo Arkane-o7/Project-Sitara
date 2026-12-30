@@ -44,6 +44,11 @@ Windows   Run Start Sitara.cmd
 Linux     Run python3 serve_web.py from this folder
 
 Keep the terminal open. Play at http://127.0.0.1:4179/flight.html.
+Build a fictional launcher at http://127.0.0.1:4179/hangar.html.
+Choose a mission and select stages to adjust fuel, engines and booster pairs.
+Use Launch, then W/S to tip the nose, A/D for heading and Q/E for roll.
+G toggles guidance. Enter stages. Space pauses and 4 shows the orbit.
+My rockets saves designs and resumes recorded flights in the same browser.
 Try Start Sitara Low for a slower computer, or add --low to the command.
 Use Ctrl+C in the terminal when you finish.
 
@@ -501,7 +506,7 @@ def main():
         env = dict(os.environ, SITARA_ZIP_ONLY="1" if args.zip_only else "0")
         subprocess.run([npm, "run", "build", "--", "--outDir", site], cwd=ROOT / "web", check=True, env=env)
         external = {k:DATA/k for k in FILES} if args.zip_only else {}
-        if {p.name for p in site.iterdir()} != (FILES-external.keys()) | {"index.html", "flight.html", "assets"}:
+        if {p.name for p in site.iterdir()} != (FILES-external.keys()) | {"index.html", "flight.html", "hangar.html", "assets"}:
             parser.error("Unexpected site contents. Review prepared web data and bundler output.")
         try:
             write_index(site, model, stamps, external)

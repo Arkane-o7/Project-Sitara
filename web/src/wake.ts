@@ -40,7 +40,10 @@ export function boosterWake(atlas:T.Texture,low:boolean){
   const u=new T.Vector3(),v=new T.Vector3(),wind=new T.Vector3(),origin=new T.Vector3()
   const smooth=T.MathUtils.smoothstep
   let length=0
-  const update=(frame:Frame,camera:T.PerspectiveCamera)=>{
+  type Source=Pick<Frame,'ground'|'vector'|'shipPoint'>&{
+    s:Pick<Frame['s'],'soundPath'|'releaseTick'|'escape'|'met'|'tick'|'wind'|'padWind'|'seed'>
+  }
+  const update=(frame:Source,camera:T.PerspectiveCamera)=>{
     const f=frame.s,path=f.soundPath
     order.length=0
     length=0

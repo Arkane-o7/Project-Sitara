@@ -1,0 +1,509 @@
+import './workshop.css'
+import {options,problem} from '../platform'
+import {sound} from '../sound'
+import {openScene} from './scene'
+import {Simulator,type State,type Design} from './vehicle'
+import {editor} from './editor'
+import {Archive,missions,guidance,objective,type Mission} from './programme'
+import {library,manual} from './library'
+import {cameraFiles} from './capture'
+import {$,action,button,clock,contents,distance,input,panel,pressed,row,select,tag,tell,text} from './elements'
+
+async function start(){
+  const canvas=$<HTMLCanvasElement>('#view')
+  const sim=new Simulator()
+  const archive=new Archive()
+  const audio=sound(options,tell)
+  const view=await openScene(canvas)
+  const flight=$('#flight')
+  const workshop=$('#editor')
+  const compose=$('#compose')
+  const liveClock=!options.has('manual')
+  const speed=()=>Number(select('rate').value)
+  let run:Mission|undefined
+  let state:State
+  let playing=false,photo=false,busy=false,paused=false,dirty=false
+  let residual=0,lastSave=0,frameAt=performance.now()
+  let pitch=90,heading=90,power=100,steer=true,auto=true,bank=0
+  let commands:string[]=[]
+  const held=new Set<string>()
+  let heldTime=0
+  function fail(e:unknown){
+    playing=false
+    audio.send()
+    problem(e)
+  }
+  const shop=editor(archive,{build:d=>sim.build(d),render(d,s){
+    state=s
+    view.rebuild(d,s)
+    draw()
+  },fail})
+  function draw(){
+    view.draw(state)
+    if(playing)audio.send(paused||panel.open||photo?undefined:view.mix(state,speed()))
+    dirty=false
+  }
+  const files=cameraFiles(canvas,audio,()=>('Sitara-'+shop.design().name.replace(/[^a-z0-9_-]+/gi,'-')+'-'+state.tick),draw)
+  function save(){
+    archive.write()
+    lastSave=performance.now()
+    if(archive.problem)tell(archive.problem)
+  }
+  function pause(value:boolean){
+    paused=value
+    text('pause',value?'Resume':'Pause')
+    held.clear()
+    if(bank){bank=0;commands.push('roll 0')}
+    if(paused){audio.send();save()}
+    else audio.reset()
+    frameAt=performance.now()
+    dirty=true
+  }
+  function open(title:string){
+    if(photo)composeView(false)
+    if(!panel.open)panel.showModal()
+    text('panelTitle',title)
+    contents.replaceChildren()
+    held.clear()
+    for(const el of document.querySelectorAll('.down'))el.classList.remove('down')
+    if(bank){bank=0;commands.push('roll 0')}
+    audio.send()
+    if(run)save()
+  }
+  panel.onclose=()=>{
+    frameAt=performance.now()
+    dirty=true
+    if(playing)canvas.focus({preventScroll:true})
+  }
+  button('closePanel').onclick=()=>panel.close()
+  function help(){
+    if(panel.open){panel.close();return}
+    open('How to play')
+    manual(playing)
+    if(playing){
+      const soundPanel=tag('details')
+      soundPanel.append(tag('summary','Sound and captions'))
+      const controls=tag('div')
+      soundPanel.append(controls)
+      audio.panel(controls)
+      contents.append(soundPanel)
+    }
+  }
+  button('help').onclick=help
+  function telemetry(){
+    const s=state
+    if(!run)return
+    text('time','T+'+clock(s.time))
+    text('altitude',distance(s.height))
+    text('speed',Math.round(s.speed)+' m/s')
+    text('climb',Math.round(s.vertical)+' m/s')
+    text('load',s.load.toFixed(2)+' g')
+    text('apogee',s.period?distance(s.apoapsis):'Open')
+    text('perigee',distance(s.periapsis))
+    text('objective',run.winner?'Goal met':missions[run.goal].title)
+    const bar=$<HTMLProgressElement>('#progress')
+    bar.hidden=run.goal===3
+    bar.value=run.winner?1:objective(s,run.ship,run.goal)
+    text('advice',guidance(s,run.ship,run.goal))
+    text('angles',Math.round(s.pitch)+'° ↑  '+Math.round(s.heading)+'°')
+    text('assist',steer?'Guidance on':'Guidance off')
+    pressed(button('assist'),steer)
+    pressed(button('automatic'),auto)
+    text('automatic',auto?'Auto stage':'Manual stage')
+    const solid=s.solids>0
+    const stage=button('stage')
+    const last=s.active===s.stages.length-1
+    stage.disabled=(solid?s.solidFuel>0:last)||s.phase!=='flying'
+    stage.textContent=solid?(s.solidFuel>0?'Boosters '+Math.ceil(135*s.solidFuel/s.solidCapacity)+' s':'Drop boosters'):
+      last?'Final stage':'Stage '+(s.active+2)+' ↗'
+    const fuel=s.fuel[s.active]
+    text('fuel','S'+(s.active+1)+' · '+(fuel/1000).toFixed(1)+' t'+(solid?'  + '+(s.solidFuel*s.solids/1000).toFixed(0)+' t':''))
+    text('percent',power+'%')
+    if(input('throttle').valueAsNumber!==power)input('throttle').value=String(power)
+    $('#angles').title='Pitch above horizon · commanded compass heading'
+    $('#fuel').title='Liquid stage fuel plus total solid propellant'
+    $('#percent').title='Requested liquid power. Delivered '+Math.round(s.throttle*100)+'% under guidance.'
+  }
+  function defaults(s:State){
+    pitch=Math.round(s.target)
+    heading=Math.round(s.heading)%360
+    power=s.lever
+    steer=s.assisted
+    auto=s.automatic
+    bank=s.bank
+    if(bank){commands.push('roll 0');bank=0}
+  }
+  function camera(mode:string){
+    if(!['chase','mounted','track','map'].includes(mode))return
+    select('camera').value=mode
+    view.switchTo(mode as 'chase'|'mounted'|'track'|'map')
+    flight.classList.toggle('chart',mode==='map')
+    audio.reset()
+    dirty=true
+  }
+  function ready(){
+    if(!run)return
+    playing=true
+    workshop.hidden=true
+    flight.hidden=false
+    text('location',run.ship.name)
+    text('blueprints','Flight log')
+    commands=[]
+    held.clear()
+    defaults(state)
+    select('rate').value='1'
+    residual=0
+    camera('chase')
+    telemetry()
+    canvas.focus({preventScroll:true})
+    draw()
+    frameAt=performance.now()
+    save()
+  }
+  async function launch(){
+    if(!shop.ready()||playing||busy)return
+    button('launch').disabled=true
+    shop.save()
+    void audio.enable()
+    const response=await sim.request('go')
+    if(response.result){
+      button('launch').disabled=false
+      tell(response.message)
+      return
+    }
+    state=response.state
+    run=archive.begin(shop.design(),archive.data.goal,state)
+    pause(false)
+    ready()
+  }
+  button('launch').onclick=()=>void launch().catch(fail)
+  function helm(){
+    const line=['helm',pitch,heading,power,+steer,+auto].join(' ')
+    if(commands.at(-1)?.startsWith('helm '))commands.pop()
+    commands.push(line)
+    telemetry()
+  }
+  function changeAssist(){
+    if(steer)pitch=Math.round(state.pitch)
+    steer=!steer
+    helm()
+    tell(steer?'Guidance steering toward orbit.':'You have control. W tips forward, S raises the nose.')
+  }
+  function arrow(key:string,step=3){
+    if(steer){pitch=Math.round(state.pitch);steer=false}
+    if(key==='w'||key==='s')pitch=Math.min(90,Math.max(-90,pitch+(key==='w'?-step:step)))
+    if(key==='a'||key==='d')heading=(heading+(key==='a'?-step:step)+360)%360
+    helm()
+  }
+  function hold(key:string,on:boolean){
+    if(on===held.has(key))return
+    if(on)held.add(key)
+    else held.delete(key)
+    document.querySelector('[data-axis="'+key+'"]')?.classList.toggle('down',on)
+    if(key==='q'||key==='e'){
+      bank=(held.has('e')?1:0)-(held.has('q')?1:0)
+      commands.push('roll '+bank)
+    }else if(on){arrow(key);heldTime=-.19}
+  }
+  function rate(n:number){
+    select('rate').value=String(n)
+    audio.reset()
+    dirty=true
+  }
+  const canTick=()=>playing&&!paused&&!photo&&!panel.open&&!document.hidden&&state.phase==='flying'
+  async function execute(line:string){
+    const active=run
+    if(!active||state.phase!=='flying')return
+    const response=await sim.request(line)
+    if(run!==active)return
+    if(response.result){tell(response.message);return}
+    const previous=state
+    const won=active.winner
+    state=response.state
+    archive.journal(active,line,state)
+    if(!won&&active.winner)tell('Mission complete · '+missions[active.goal].title)
+    else if(previous.solids&&!state.solids)tell('Boosters separated')
+    else if(previous.active!==state.active)tell('Stage '+(state.active+1)+' ignited')
+    if(state.inserted&&!previous.inserted){rate(1);tell('Orbit reached · Engines off. Press 4 for the map.')}
+    if(!auto&&(previous.solidFuel>0&&!state.solidFuel||previous.fuel[previous.active]>0&&!state.fuel[state.active]))rate(1)
+    if(state.phase!=='flying'||state.active!==previous.active||performance.now()-lastSave>1500)save()
+  }
+  async function drive(seconds:number){
+    if(busy||!run||!playing||state.phase!=='flying'||photo||panel.open)return
+    busy=true
+    try{
+      for(const line of commands.splice(0))await execute(line)
+      residual+=seconds*20
+      let count=Math.floor(residual+1e-8)
+      residual-=count
+      while(count>0&&run&&state.phase==='flying'){
+        const ticks=Math.min(count,24000)
+        await execute('step '+ticks)
+        count-=ticks
+      }
+      if(!playing)return
+      telemetry()
+      draw()
+      if(state.phase!=='flying'){
+        files.stop()
+        save()
+        report()
+      }
+    }finally{busy=false}
+  }
+  async function settle(){
+    while(busy)await new Promise(resolve=>setTimeout(resolve,1))
+  }
+  async function returnToShip(retry=false){
+    if(!run)return
+    await settle()
+    files.stop()
+    save()
+    run=undefined
+    playing=false
+    panel.close()
+    pause(false)
+    audio.send()
+    flight.hidden=true
+    workshop.hidden=false
+    workshop.classList.remove('editing')
+    text('blueprints','My rockets')
+    text('location','Hangar')
+    view.switchTo('design')
+    await shop.start()
+    if(retry)await launch()
+  }
+  function report(){
+    if(!run)return
+    const ended=state.phase!=='flying'
+    open(ended?(state.phase==='impact'?'Surface impact':'Vehicle lost'):'Flight log')
+    if(ended)button('closePanel').hidden=true
+    contents.append(tag('h3',run.ship.name+' · T+'+clock(state.time)),
+      tag('p',run.winner?'Goal met. '+missions[run.goal].title:missions[run.goal].brief),
+      tag('p','Peak '+distance(state.maxHeight)+' · '+state.maxLoad.toFixed(1)+' g · '+(state.maxQ/1000).toFixed(1)+' kPa'),
+      tag('p',guidance(state,run.ship,run.goal)))
+    if(!ended)contents.append(row(action('Continue flying',()=>panel.close(),'bright')))
+    contents.append(row(action('Back to hangar',()=>void returnToShip().catch(fail),ended?'bright':''),
+      action('Retry',()=>void returnToShip(true).catch(fail))))
+    if(!ended)contents.append(tag('p','Returning to the hangar saves this flight under My rockets.'))
+  }
+  async function restore(r:Mission){
+    if(playing||busy)return
+    void audio.enable()
+    contents.replaceChildren(tag('p','Replaying saved controls…'))
+    button('closePanel').hidden=true
+    busy=true
+    try{
+      archive.data.goal=r.goal
+      await shop.load(r.ship)
+      if(!shop.ready())throw Error('Saved design cannot launch with these simulation inputs.')
+      let latest=shop.current()
+      for(const line of r.log){
+        const response=await sim.request(line)
+        if(response.result)throw Error('Cannot resume this flight. '+response.message)
+        latest=response.state
+      }
+      if(latest.tick!==r.tick||latest.phase!==r.phase||Math.abs(latest.maxHeight-r.maxHeight)>.001)
+        throw Error('This recording belongs to another simulation revision.')
+      state=latest
+      run=r
+      panel.close()
+      pause(true)
+      ready()
+      tell('Flight restored · Space resumes')
+    }catch(e){
+      await shop.start()
+      contents.replaceChildren(tag('p',String(e)))
+    }finally{button('closePanel').hidden=false;busy=false}
+  }
+  button('blueprints').onclick=()=>{
+    if(playing){report();return}
+    open('My rockets')
+    library(archive,shop.design(),d=>{panel.close();shop.load(d)},r=>void restore(r).catch(fail))
+  }
+  panel.addEventListener('close',()=>{button('closePanel').hidden=false})
+  panel.oncancel=e=>{if(busy||playing&&state.phase!=='flying')e.preventDefault()}
+  button('assist').onclick=changeAssist
+  button('automatic').onclick=()=>{auto=!auto;helm()}
+  button('pause').onclick=()=>pause(!paused)
+  button('stage').onclick=()=>commands.push('stage')
+  input('throttle').oninput=()=>{power=input('throttle').valueAsNumber;helm()}
+  select('rate').onchange=()=>rate(speed())
+  select('camera').onchange=()=>camera(select('camera').value)
+  function composeView(on:boolean){
+    if(on===photo)return
+    if(on&&files.active()){tell('Stop the recording before pausing for a photo.');return}
+    if(on&&view.mode()==='map')camera('chase')
+    compose.hidden=!on
+    flight.hidden=on
+    $('#nav').hidden=on
+    photo=on
+    audio.send()
+    if(on){
+      for(const key of held)hold(key,false)
+      input('lens').value=String(view.optics())
+      text('lensValue',Math.round(view.optics())+'°')
+      button('still').focus()
+    }else{
+      canvas.focus({preventScroll:true})
+      frameAt=performance.now()
+    }
+    dirty=true
+  }
+  button('photo').onclick=()=>composeView(true)
+  button('leavePhoto').onclick=()=>composeView(false)
+  input('lens').oninput=()=>{
+    view.setLens(input('lens').valueAsNumber)
+    text('lensValue',Math.round(view.optics())+'°')
+    dirty=true
+  }
+  button('still').onclick=files.photo
+  button('record').onclick=files.toggle
+  for(const btn of document.querySelectorAll<HTMLButtonElement>('[data-axis]')){
+    const key=btn.dataset.axis!
+    btn.onpointerdown=e=>{
+      e.preventDefault()
+      btn.setPointerCapture(e.pointerId)
+      hold(key,true)
+    }
+    btn.onlostpointercapture=()=>hold(key,false)
+    btn.onclick=e=>{if(!e.detail)arrow(key)}
+  }
+  window.addEventListener('keydown',e=>{
+    const k=e.key.toLowerCase()
+    if((e.metaKey||e.ctrlKey)&&k==='z'&&!playing&&!panel.open&&e.target!==input('name')){
+      e.preventDefault();button('undo').click();return
+    }
+    if(e.metaKey||e.ctrlKey||e.altKey)return
+    if(e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement){
+      if(k==='escape'&&photo){composeView(false);return}
+      if(k==='escape'){canvas.focus();return}
+      if(k==='enter'&&e.target===input('name')){e.target.blur();return}
+      if(e.target===input('name')||!['f2','f3','?',' '].includes(k))return
+    }
+    if(k==='?'){e.preventDefault();help();return}
+    if(panel.open)return
+    if(k==='home'){view.reset();dirty=true;e.preventDefault();return}
+    if(k==='+'||k==='='||k==='-'){view.dolly(k==='-'?.14:-.14);dirty=true;e.preventDefault();return}
+    if(k.startsWith('arrow')){
+      view.turn(k==='arrowleft'?12:k==='arrowright'?-12:0,k==='arrowup'?12:k==='arrowdown'?-12:0)
+      dirty=true
+      e.preventDefault()
+      return
+    }
+    if(!playing){
+      if(k==='escape')workshop.classList.remove('editing')
+      return
+    }
+    if(k==='f2'||photo&&k==='escape'){e.preventDefault();if(!e.repeat)composeView(!photo);return}
+    if(photo)return
+    if((k===' '||k==='enter')&&e.target instanceof HTMLButtonElement&&e.target.matches(':focus-visible'))return
+    if(['w','a','s','d','q','e'].includes(k)){
+      hold(k,true)
+      e.preventDefault()
+      return
+    }
+    if(k==='['||k===']'){
+      power=Math.max(0,Math.min(100,power+(k==='['?-5:5)))
+      helm()
+      return
+    }
+    if(e.repeat)return
+    if(k===' ')pause(!paused)
+    else if(k==='enter')commands.push('stage')
+    else if(k==='g')changeAssist()
+    else if(k==='4')camera(view.mode()==='map'?'chase':'map')
+    else if(k==='v'){
+      const lens=select('camera')
+      camera(lens.options[(lens.selectedIndex+1)%lens.length].value)
+    }else if(['1','2','3'].includes(k))rate([1,5,20][Number(k)-1])
+    else if(k==='m')audio.toggle()
+    else if(k==='f3')files.toggle()
+    else if(k==='escape')report()
+    else return
+    e.preventDefault()
+  })
+  window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(held.has(k))hold(k,false)})
+  window.addEventListener('blur',()=>{for(const key of held)hold(key,false)})
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden&&playing){pause(true);files.stop()}
+    frameAt=performance.now()
+  })
+  window.addEventListener('pagehide',()=>{if(run)save();files.stop();audio.close()})
+  let drag:{id:number,x:number,y:number,length:number}|undefined
+  canvas.onpointerdown=e=>{
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,length:0}
+    canvas.setPointerCapture(e.pointerId)
+  }
+  canvas.onpointermove=e=>{
+    if(drag?.id!==e.pointerId)return
+    const x=e.clientX-drag.x,y=e.clientY-drag.y
+    drag.length+=Math.hypot(x,y)
+    if(drag.length>3)view.turn(x,y)
+    drag.x=e.clientX;drag.y=e.clientY
+    dirty=true
+  }
+  canvas.onpointerup=e=>{
+    if(drag?.id===e.pointerId&&drag.length<=4){
+      const key=view.pick(e.clientX,e.clientY)
+      if(key!==undefined)shop.choose(key)
+    }
+    drag=undefined
+  }
+  canvas.onlostpointercapture=()=>{drag=undefined}
+  canvas.addEventListener('wheel',e=>{
+    e.preventDefault()
+    view.dolly(Math.max(-.25,Math.min(.25,e.deltaY*.0012)))
+    dirty=true
+  },{passive:false})
+  for(const el of document.querySelectorAll<HTMLButtonElement>('[data-view]')){
+    el.onclick=()=>{
+      if(el.dataset.view==='reset')view.reset()
+      else view.dolly(el.dataset.view==='plus'?-.2:.2)
+      dirty=true
+    }
+  }
+  window.addEventListener('resize',()=>{dirty=true})
+  function update(time:number){
+    const elapsed=Math.max(0,Math.min(.25,(time-frameAt)*.001))
+    if(!busy){
+      frameAt=time
+      if(liveClock&&canTick()&&held.size){
+        heldTime+=elapsed
+        if(heldTime>.065){
+          const delta=Math.floor(heldTime/.065)
+          for(const key of held)if('wasd'.includes(key))arrow(key,delta)
+          heldTime-=delta*.065
+        }
+      }
+      if(!panel.open&&playing&&!photo&&(commands.length||liveClock&&canTick())){
+        const delta=canTick()&&liveClock?elapsed*speed():0
+        if(commands.length||residual+delta*20>=1)void drive(delta).catch(fail)
+        else{residual+=delta*20;if(dirty)draw()}
+      }else if(dirty)draw()
+    }
+    requestAnimationFrame(update)
+  }
+  await shop.start()
+  if(!shop.current())return
+  window.advanceTime=async(ms:number)=>{
+    await settle()
+    if(!Number.isFinite(ms)||ms<0||ms>3600000)throw Error('Choose a duration up to one hour.')
+    if(playing&&canTick())await drive(ms*.001)
+    else draw()
+    await settle()
+    frameAt=performance.now()
+  }
+  window.render_game_to_text=()=>JSON.stringify({mode:view.mode(),state,playing,paused,photo,recording:files.active(),
+    scene:view.stats(),design:shop.design(),goal:archive.data.goal,won:run?.winner,
+    report:panel.open?contents.textContent:undefined,sound:audio.report(),coordinates:'Inertial SI. Body +Z toward nose.'})
+  $('#interface').hidden=false
+  $('#loading').hidden=true
+  if(archive.problem)tell(archive.problem)
+  const home=$<HTMLAnchorElement>('#home')
+  const flags=new URLSearchParams()
+  for(const k of ['backend','quality','mute'])if(options.has(k))flags.set(k,options.get(k)!)
+  if(flags.size)home.search=flags.toString()
+  requestAnimationFrame(update)
+}
+start().catch(problem)
