@@ -1,6 +1,6 @@
 # Build from individual parts
 
-[Current controls](http://127.0.0.1:4528/hangar.html?parts) · **Fly by hand** starts paused. Space launches, resumes and stages. P pauses, M opens the map, O opens orbital planning when available. W/S tip the nose, A/D yaw, Q/E roll. Try steering again after a roll. T toggles stability, R switches the trim jets and F toggles fine control. Hold Shift or Ctrl for liquid throttle, X cuts it and Z requests full power. G delegates steering. Use the automatic staging button independently. The [flight model](../research/manual-steering.md) accounts for engine deflection, jet fuel and a turning limit. The Quick setup editor retains its original cue controls.
+[Current controls](http://127.0.0.1:4529/hangar.html?parts) · **Fly by hand** starts paused. Space launches, resumes and stages. P pauses, M opens the map, O opens orbital planning when available. W/S tip the nose, A/D yaw, Q/E roll. Try steering again after a roll. T toggles stability, R switches the trim jets and F toggles fine control. Hold Shift or Ctrl for liquid throttle, X cuts it and Z requests full power. G delegates steering. Use the automatic staging button independently. The [flight model](../research/manual-steering.md) accounts for engine deflection, jet fuel and a turning limit. The Quick setup editor retains its original cue controls.
 
 
 Open the [parts bay](http://127.0.0.1:4528/hangar.html?parts) on the local stick18 preview. For the current source use the title screen’s **Build rocket** button. The older stage editor is under **Quick setup**. Each port has its own browser saves. Keep the original tabs for existing campaigns.
@@ -8,7 +8,7 @@ Open the [parts bay](http://127.0.0.1:4528/hangar.html?parts) on the local stick
 ## First rocket
 
 1. Choose **New**. Select **Survey probe**, then **L22 tank**, then **Pravah 85**. Each part snaps to the stack. Open **Fins** and add four swept fins. Select **Reach space** or **Free flight**.
-2. Drag the rocket to inspect it. Click a tank on the vehicle or in **Assembly**. Change the fill level and compare wet mass, thrust divided by weight and ideal vacuum speed change. A lighter launch also leaves less time under power.
+2. Right-drag or drag empty space to inspect it. Click a tank on the vehicle or in **Assembly**. Change the fill level and compare wet mass, thrust divided by weight and ideal vacuum speed change. A lighter launch also leaves less time under power.
 3. Choose **Fly by hand**. Press Space to fly. After clearing the tower, tap W to turn east. Use S to correct and A/D to turn sideways. Roll with Q/E and try a second pitch input. Use X to cut liquid power. An ignited solid motor burns through. F2 pauses for a picture. F3 records.
 4. Press **Space** when each stage empties. Enter also stages. In guided launch, use Enter to stage if you turn off automatic staging. Try a second flight with **Launch** for guided steering and staging. Open the flight log to review, rewind or return to the bench.
 
@@ -18,7 +18,7 @@ Starting fresh, choose **Survey probe**, **C32** and **Hima 22**. Under **Separa
 
 ## Editing
 
-- Click to fit, or drag from the tray to the 3D rocket or assembly list. With a tank selected, fit on the upper or lower half for the corresponding position. Select a motor to change the cluster. A stage header opens stage move and removal controls. Tabs swap sides on smaller screens.
+- [Direct manipulation](construction.md#edit-in-3d) supports click to fit and drag from the tray to the rocket or assembly list. With a tank selected, fit on the upper or lower half for the corresponding position. Select a motor to change the cluster. A stage header opens stage move and removal controls. Tabs swap sides on smaller screens.
 - Liquid and cryogenic feed systems have different ports. Use L tanks for Pravah and Prabal, C tanks for Hima. Try fitting the opposite fuel. The bench explains the mismatch and disables launch. Ctrl or Cmd + Z undoes changes. Shift reverses the undo.
 - **Save** updates the named design in **My rockets**. Change the name to keep another version. Autosave retains the latest draft in this browser. On current source choose **Resume parts draft** from Quick setup to go back. The original frame18 preview lacks this shortcut and can offer to save the previous design in the library while a new one is incomplete. Use the dedicated Save control on that preview.
 - The game’s [component registry and estimates](../research/airframe.md) define masses, engine data and lengths. This version supports up to six coaxial stages, eight serial tanks per stage, one to four liquid engines per cluster, two or four symmetric solids, two or four fins and seven payloads. Radial positions are fixed. Arbitrary side branches, plumbing, structural flex and hand-placed individual equipment are open. The game kits are fictional, including the upper engines and mounting hardware. They do not establish real flight ratings.

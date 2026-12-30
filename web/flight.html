@@ -5,7 +5,7 @@
  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
  <meta name="theme-color" content="#070c14">
  <link rel="icon" href="/src/mark.svg">
- <title>__PUBLIC_TITLE__ · Gaganyaan</title>
+ <title>__PUBLIC_TITLE__ · Rocket builder and spaceflight</title>
 </head>
 <body>
  <canvas tabindex="0" aria-label="Flight view. Drag or use arrows to look around, plus or minus to zoom, Home to reset."></canvas>
@@ -23,21 +23,21 @@
   <div id="loadingMessage"><img src="/src/mark.svg" alt=""> Preparing the Earth…</div>
  </div>
  <main id="home" hidden>
-  <div class="stamp"><img src="/src/mark.svg" alt=""><span>INDIA &nbsp;/&nbsp; HUMAN SPACEFLIGHT</span></div>
+  <div class="stamp"><img src="/src/mark.svg" alt=""><span>ROCKETRY &nbsp;/&nbsp; SPACEFLIGHT</span></div>
   <nav id="flightLibrary" aria-label="Flight recordings">
    <a id="historyOpen" href="/history.html" title="Fly past Indian test missions">History</a>
    <a id="directFilm" href="?film=launch" title="Edit a rehearsal with keyframes and cuts">Film editor</a>
    <button id="checkpoints" aria-keyshortcuts="J" aria-haspopup="dialog">Recordings</button>
   </nav>
   <section>
-   <p class="kicker"><span>01</span> Gaganyaan <i></i> Crewed rehearsal</p>
+   <p class="kicker"><span>01</span> Earth <i></i> Sriharikota</p>
    <h1>__PUBLIC_TITLE__</h1>
-   <p class="intro">From Sriharikota to low Earth orbit.</p>
+   <p class="intro">Build a rocket and fly it into orbit.</p>
    <div class="actions">
-    <button id="firstFlight" class="bright" title="Learn to launch and steer at your own pace">First flight <b aria-hidden="true">→</b></button>
-    <button id="fly" class="plain" aria-keyshortcuts="F" title="Fly from five seconds to ignition · F">Quick launch</button>
+    <a class="bright" id="hangarOpen" href="/hangar.html?parts" title="Build and fly your own rocket">Build rocket <b aria-hidden="true">→</b></a>
+    <button id="firstFlight" class="plain" title="Learn to launch and steer with the Gaganyaan rehearsal">First flight</button>
     <button id="resume" class="plain" hidden>Resume</button>
-    <a class="plain" id="hangarOpen" href="/hangar.html?parts" title="Build and fly your own rocket">Build rocket</a>
+    <button id="fly" class="plain" aria-keyshortcuts="F" title="Fly Gaganyaan five seconds from ignition · F">Quick launch</button>
     <button id="careerOpen" class="plain" aria-keyshortcuts="C" aria-haspopup="dialog" title="Astronaut career · C">Career<span id="careerCount" hidden></span></button>
     <button id="begin" class="plain" title="Start from the pad · Enter">Begin mission</button>
     <a class="plain" id="explore" href="/">Explore vehicle</a>

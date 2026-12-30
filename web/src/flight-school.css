@@ -111,14 +111,16 @@
 
 /* Keep guided flight and the workshop in the same two rows, including
    the local save action. Keep every option reachable on a 320 px phone. */
-#home .actions #hangarOpen{text-align:center;background:#1b3344e8;border:1px solid #aacfed59}
-#home .actions #hangarOpen:hover{background:#2b4962}
+#home .actions #hangarOpen{text-align:center;text-decoration:none;white-space:nowrap;gap:12px}
+#home .actions #firstFlight{background:#1b3344e8;border:1px solid #aacfed59}
+#home .actions #firstFlight:hover{background:#2b4962}
 @media(max-width:600px) and (orientation:portrait){
  #home .actions,#home .actions:has(#resume:not([hidden])){grid-template-columns:repeat(12,minmax(0,1fr))}
- #home .actions :is(#firstFlight,#fly){grid-column:span 6}
- #home .actions:has(#resume:not([hidden])) :is(#firstFlight,#fly,#resume){grid-column:span 4}
- #home .actions :is(#hangarOpen,#careerOpen,#begin,#explore),
- #home .actions:has(#resume:not([hidden])) :is(#hangarOpen,#careerOpen,#begin,#explore){
+ #home .actions :is(#hangarOpen,#firstFlight){grid-column:span 6;font-size:14px;min-height:44px;padding-inline:4px}
+ #home .actions:has(#resume:not([hidden])) :is(#hangarOpen,#firstFlight,#resume){grid-column:span 4;font-size:13px;padding-inline:2px}
+ #home .actions:has(#resume:not([hidden])) #hangarOpen b{display:none}
+ #home .actions :is(#fly,#careerOpen,#begin,#explore),
+ #home .actions:has(#resume:not([hidden])) :is(#fly,#careerOpen,#begin,#explore){
     grid-column:span 3;font-size:13px;padding-inline:1px;line-height:1.16
  }
 }

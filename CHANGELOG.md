@@ -1,6 +1,8 @@
 # Sitara changelog
 
 ## Unreleased
+- [Build rocket](documentation/construction.md) is first on the title screen. Pick up real 3D components, preview the attachment, drag stages, copy tanks with their fuel, undo a drop and frame selected hardware. Touchscreen users can drag the part icon.
+
 - [Open construction](documentation/construction.md) begins in an empty, three-dimensional high bay. Explore the vehicle from either side and load a starter only when wanted. The return path preserves unfinished parts and flight saves.
 
 - [Hand flight](documentation/airframe.md) in the parts bay now has body-relative pitch, yaw and roll, free spin, hold modes, propellant-consuming trim jets and a throttle ramp. Read the dial, switch speed reference, watch individual tanks and stage at burnout. Small screens have four touch panels.

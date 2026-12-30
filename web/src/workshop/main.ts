@@ -1425,16 +1425,19 @@ async function start(){
     frameAt=performance.now()
   })
   window.addEventListener('pagehide',()=>{if(run)save();files.stop();audio.close()})
-  let drag:{id:number,x:number,y:number,length:number}|undefined
+  let drag:{id:number,x:number,y:number,length:number,pan:boolean}|undefined
   canvas.onpointerdown=e=>{
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY,length:0}
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,length:0,pan:shop.currentBay()&&(e.button===1||e.shiftKey)}
     canvas.setPointerCapture(e.pointerId)
   }
   canvas.onpointermove=e=>{
     if(drag?.id!==e.pointerId)return
     const x=e.clientX-drag.x,y=e.clientY-drag.y
     drag.length+=Math.hypot(x,y)
-    if(drag.length>3)view.turn(x,y)
+    if(drag.length>3){
+      if(drag.pan)view.raise(y)
+      else view.turn(x,y)
+    }
     drag.x=e.clientX;drag.y=e.clientY
     dirty=true
   }
@@ -1453,7 +1456,8 @@ async function start(){
   canvas.onlostpointercapture=()=>{drag=undefined}
   canvas.addEventListener('wheel',e=>{
     e.preventDefault()
-    view.dolly(Math.max(-.25,Math.min(.25,e.deltaY*.0012)))
+    if(shop.currentBay()&&e.shiftKey)view.raise(-(e.deltaY||e.deltaX))
+    else view.dolly(Math.max(-.25,Math.min(.25,e.deltaY*.0012)))
     dirty=true
   },{passive:false})
   for(const el of document.querySelectorAll<HTMLButtonElement>('[data-view]')){

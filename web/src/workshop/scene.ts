@@ -21,6 +21,7 @@ import {formation} from './formation'
 import {laboratory} from './laboratory'
 import {onWalk} from './vehicle'
 import {draftingRoom} from './studio'
+import {inHand,type Preview} from './in-hand'
 import {engineLight} from './exhaust'
 import {flightChart} from './chart'
 import {lohit} from './lohit'
@@ -53,6 +54,7 @@ export async function openScene(canvas:HTMLCanvasElement){
   renderer.shadowMap.type=T.PCFShadowMap
   const near=new T.Scene(),far=new T.Scene()
   const room=draftingRoom(low)
+  const carried=inHand(near,canvas)
   const companion=formation(near,assets,low)
   const camera=new T.PerspectiveCamera(34,1,.075,46000)
   const outer=new T.PerspectiveCamera(34,1,.00000035,10)
@@ -123,11 +125,13 @@ export async function openScene(canvas:HTMLCanvasElement){
   let pair:ReturnType<typeof saathi>|undefined
   let model:VehicleModel
   let mode:Mode='design',azimuth=0,elevation=0,zoom=1,fov=30
+  let elevationFraction=.5
   let configuration:Design
   let generation=''
   let catalogue:Catalogue|undefined
   let modelDraft:Draft|undefined
   function rebuild(d:Design,s:State,layout?:Draft){
+    carried.end()
     modelDraft=layout??(modular(d)?draft(d):undefined)
     const signature=JSON.stringify(modelDraft?[modelDraft.payload,modelDraft.strap,modelDraft.boosters,
       modelDraft.stages.map(t=>[t.motor,t.engines,t.fins,t.joint,t.tanks.map(c=>c.id)])]:
@@ -147,7 +151,9 @@ export async function openScene(canvas:HTMLCanvasElement){
     near.add(model.collection)
   }
   function switchTo(next:Mode){
+    carried.end()
     mode=next
+    elevationFraction=.5
     zoom=1
     fov=mode==='design'?49:mode==='mounted'?(hiking?77:pair?.root.visible?78:64):32
     azimuth=mode==='design'?-.228:mode==='map'?0:mode==='track'?1.15:.42
@@ -292,9 +298,11 @@ export async function openScene(canvas:HTMLCanvasElement){
     const lane=mode==='chase'&&s.parts&&!playback&&document.querySelector<HTMLElement>('#flight.pilotDeck:not([hidden]) #velocityFrame')
     const clearTo=lane?lane.getBoundingClientRect().top:0
     const clearFrom=clearTo?document.querySelector<HTMLElement>('#telemetry')!.getBoundingClientRect().bottom:0
-    const sheet=studio&&modelDraft?document.getElementById('bayViewport')?.getBoundingClientRect():undefined
-    const span=catalogue?.boosters[(modelDraft?.strap??0)-1]?.length??25.75
-    const length=studio&&modelDraft?Math.max(model.ports.length?9:26,model.top,modelDraft.boosters?span:0):
+    const fit=studio?carried.fit():undefined
+    const sketch=fit?.draft??modelDraft,display=fit?.model??model
+    const sheet=studio&&sketch?document.getElementById('bayViewport')?.getBoundingClientRect():undefined
+    const span=catalogue?.boosters[(sketch?.strap??0)-1]?.length??25.75
+    const length=studio&&sketch?Math.max(display.ports.length?9:26,display.top,sketch.boosters?span:0):
       Math.max(8,s.length-s.base,s.solids?span:0)
     if(studio)frameHeight=length
     fuselage=s.parts?{bottom:s.base,top:s.length,radius:2.15}:undefined
@@ -305,7 +313,7 @@ export async function openScene(canvas:HTMLCanvasElement){
     // Leave room for the open part drawer and for the zoom bar on short screens.
     let designHorizontal=0
     if(sheet&&sheet.width&&sheet.height){
-      const diameter=modelDraft?.boosters?2*((catalogue!.boosters[modelDraft.strap-1]?.offset??3.92)+1.6):modelDraft?.stages.some(t=>t.fins)?7.8:4.5
+      const diameter=sketch?.boosters?2*((catalogue!.boosters[sketch.strap-1]?.offset??3.92)+1.6):sketch?.stages.some(t=>t.fins)?7.8:4.5
       vertical=Math.min(.87*sheet.height,.68*sheet.width*length/diameter)/height
       designOffset=(height-sheet.top-sheet.bottom)*.5
       designHorizontal=(width-sheet.left-sheet.right)*.5
@@ -327,7 +335,7 @@ export async function openScene(canvas:HTMLCanvasElement){
     const lens=studio&&sheet?Math.max(tangent,1/(2*1.24*vertical*mult)):tangent
     const distance=length*zoom/(2*lens*vertical*mult)
     const ship=model.collection
-    const midpoint=studio&&modelDraft&&!model.ports.length?8.4:length*.5
+    const midpoint=studio&&sketch?(display.ports.length?length*elevationFraction:8.4):length*.5
     const target=up.clone().multiplyScalar(s.base+midpoint-s.centre).applyQuaternion(ship.quaternion)
     const j=s.journey
     const m=s.planet
@@ -682,6 +690,7 @@ export async function openScene(canvas:HTMLCanvasElement){
     }
     if(mode==='design'){
       landscape.visible=site.deck.visible=false
+      carried.draw(camera,model)
       room.section(camera,frameHeight)
       lamp.position.set(-58,68,46)
       lamp.intensity=low?3.05:2.37
@@ -811,16 +820,38 @@ export async function openScene(canvas:HTMLCanvasElement){
     const limit=pair?.root.visible?1.15:1.43
     elevation=T.MathUtils.clamp(elevation+dy*.007,groundCamera?0:-limit,groundCamera?.75:limit)
   }
+  function raise(px:number){
+    if(mode!=='design'||!modelDraft)return
+    const rect=document.getElementById('bayViewport')!.getBoundingClientRect()
+    elevationFraction=T.MathUtils.clamp(elevationFraction+px*zoom/Math.max(80,rect.height*.87),0,1)
+  }
+  function isolate(key:string){
+    const port=model?.ports.find(v=>v.id===key)
+    if(!port||!frameHeight||mode!=='design')return
+    elevationFraction=(port.base+port.top)*.5/frameHeight
+    const rect=document.getElementById('bayViewport')!.getBoundingClientRect()
+    const width=port.r*(rect.height/Math.max(1,rect.width))*3.35
+    const depth=Math.max(8,port.r*3.65,modelDraft?.boosters?12:0)
+    zoom=Math.min(1,Math.max(depth,width,(port.top-port.base)*1.42)/frameHeight)
+  }
   function dolly(delta:number){
     if(mode==='mounted')fov=T.MathUtils.clamp(fov*Math.exp(delta),22,100)
-    else zoom=T.MathUtils.clamp(zoom*Math.exp(delta),mode==='map'?.35:.14,mode==='map'?60:4)
+    else{
+      const min=mode==='design'&&modelDraft?Math.min(.87,(modelDraft.boosters?6.4:3.2)/Math.max(8,frameHeight)):mode==='map'?.35:.14
+      zoom=T.MathUtils.clamp(zoom*Math.exp(delta),min,mode==='map'?60:4)
+    }
   }
-  return {catalogue:(c:Catalogue)=>{catalogue=c},partZone,
+  const place=(held:Preview|undefined,s:State)=>{
+    if(!held){carried.end();return}
+    if(!catalogue||mode!=='design')return
+    carried.show(held,draft=>vehicleModel(assets,configuration,s,low,{catalogue:catalogue!,draft}))
+  }
+  return {catalogue:(c:Catalogue)=>{catalogue=c},partZone,place,raise,isolate,
     pickSlot:(x:number,y:number)=>pick(x,y,true) as string|undefined,
     saveCamera,replayArea,atlas:earth.day.image as HTMLImageElement,draw,prepareMoon,prepareMars,prepareLanding,forecast,contact:companion.set,rendezvous:chart.rendezvous,trail:chart.trail,fleet:chart.display,rebuild,pick:(x:number,y:number)=>pick(x,y) as number|undefined,switchTo,turn,dolly,backend,mode:()=>mode,reset:()=>switchTo(mode),
     mix:(s:State,rate:number)=>mode==='map'||mode==='design'||s.journey||s.planet?undefined:listen(s,camera,ground,rate,s.capsule?Math.hypot(...relative(s)):undefined),
     optics:()=>fov,setLens:(degrees:number)=>{fov=degrees},
-    stats:()=>({backend,mode,low,hall:mode==='design'?room.inspect():undefined,fuselage:flightBounds(),assembly:mode==='design'?assemblyY():undefined,formation:companion.stats(camera),capsule:returning?.root.visible?returning.stats():undefined,ground:soil?.stats(),lander:lander?.root.visible?lander.stats():undefined,lab:lab?.map.visible?{
+    stats:()=>({backend,mode,low,placement:carried.inspect(),hall:mode==='design'?room.inspect():undefined,fuselage:flightBounds(),assembly:mode==='design'?assemblyY():undefined,formation:companion.stats(camera),capsule:returning?.root.visible?returning.stats():undefined,ground:soil?.stats(),lander:lander?.root.visible?lander.stats():undefined,lab:lab?.map.visible?{
         screen:lab.suit.getWorldPosition(new T.Vector3()).project(camera).toArray(),
         position:lab.suit.position.toArray(),visible:lab.suit.visible}:undefined,moon:onTransfer&&!probe?.root.visible?moon?.stats():undefined,
       mars:probe?.root.visible?mars?.stats():undefined,probe:probe?.root.visible?probe.stats():undefined,

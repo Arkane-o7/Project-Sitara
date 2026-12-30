@@ -39,6 +39,8 @@ try {
     const start=await drive()
     const frame=await shot('title')
     assert.equal(start.mode,'title')
+    assert.equal(await page.locator('#home .actions > *').first().getAttribute('id'),'hangarOpen')
+    assert.equal(await page.locator('#home .actions .bright').getAttribute('id'),'hangarOpen')
     assert.equal(start.state.tick,'0')
     if(h>=568)execFileSync('python3',['../tests/dawn.py',frame],{stdio:'inherit'})
     const layout=async()=>{

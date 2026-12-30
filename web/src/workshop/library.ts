@@ -137,7 +137,9 @@ export function manual(flying:boolean,twins=false,lunar=false,walking=false,plan
     ['Rewind ascent','In a solo Flight log, choose Rewind ascent. Slide to the time you want and select Fly from here. This creates a separate attempt. Both flights stay under My rockets.'],
     ['Try again','Open Flight log to review or change your design. The workshop keeps the command record of each launch.']
   ]:[
-    ['Build from parts','Choose New, then a payload. Fit an L tank to a Pravah or Prabal engine, or a C tank to Hima. Click or drag to fit. Select a tank on the rocket to edit its fuel level.'],
+    ['Build from parts','Drag a Survey probe into the hall, an L22 tank below it and a Pravah 85 under the tank. Release when the hardware turns green. You can also select a part once to install it. On touchscreens drag the icon and swipe the name to scroll.'],
+    ['Move hardware','Drag a component on the rocket or in Assembly. Hold Alt to copy. Drag a stage heading, or hold Shift on a part to move the stage. Drop back into Parts to remove it. Esc cancels. Ctrl or Cmd + Z undoes. Add Shift to redo.'],
+    ['Change your view','Drag the background or use the right mouse button to orbit. Scroll to zoom. Middle drag, Shift with the wheel or Page Up and Page Down move along the rocket. Select a part and press F or choose Focus. Home or Fit resets the camera.'],
     ['Add another stage','Select the engine above the new stage. Fit a separator, tank and motor. Click a stage title to move it. Boosters and fins fit in symmetrical sets. Choose Quick setup for the stage editor.'],
     ['1. Choose a goal','Try the supplied two-stage rocket for orbit, or pick Udaan under My rockets for a shorter flight. Your tests are uncrewed.'],
     ['2. Make it yours','Select a stage on the rocket or the list. Change its fuel or number of engines. Drag stages to reorder them, or use the arrow buttons. The bottom stage fires first.'],

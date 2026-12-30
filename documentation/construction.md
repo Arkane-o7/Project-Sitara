@@ -4,9 +4,22 @@ Owner direction, 30 December 2026. Build original rockets from individual parts.
 
 ## First rocket
 
-Open [Build rocket](http://127.0.0.1:4526/hangar.html?parts). From the main checkout launch the development service with `npm --prefix .local/airframe/web run dev -- --port 4526`. A fresh profile has an empty workshop. The last draft, including an unfinished design, comes back on reload. Use **New** to clear the stand and **Undo** to bring it back. Each port has separate browser storage.
+[Build a rocket](http://127.0.0.1:4529/hangar.html?parts) · [Low graphics](http://127.0.0.1:4529/hangar.html?parts&backend=gl&quality=low) · [Title](http://127.0.0.1:4529/flight.html) · [Workshop guide](documentation/construction.md). From main run `python3 -m http.server 4529 --bind 127.0.0.1 --directory .local/airframe/artifacts/verify/grab10-site`. Drag a **Survey probe** into the hall, fit an **L22 tank** and a **Pravah 85**, then choose **Fly by hand** and press **Space**. Try **F** to frame a part, Alt-drag to copy or Shift-drag to move a stage.
+
+For live changes launch the development service from main with `npm --prefix .local/airframe/web run dev -- --port 4526` and [open 4526](http://127.0.0.1:4526/hangar.html?parts). A fresh profile has an empty workshop. The last draft, including an unfinished design, comes back on reload. Use **New** to clear the stand and **Undo** to bring it back. Each port has separate browser storage.
 
 Choose a survey probe, L22 tank and Pravah 85 engine. Select the tank in Assembly to change its fill. Choose **Fly by hand** then **Space**. Read the [flight controls](airframe.md#fly-the-instruments). Return to the workshop between flights. To see a larger vehicle on an empty stand, choose **Load example rocket**. My rockets has other starters.
+
+## Edit in 3D
+
+- **Pick up** by dragging from Parts, Assembly or the model. On a phone, drag the icon. Swipe the text to scroll. Click or tap the name once for automatic fitting. Tab and Enter operate the same controls.
+- **Place** by moving to a socket or the upper or lower half of a tank. Blue shows loose hardware, green previews the proposed fit. Read the text for the operation and stage. The readout belongs to the installed design until release. Mismatched fuel can be fitted on the stand. The bench explains the problem and blocks launch.
+- **Move** an attached part to another position. Hold Alt or Option when you start dragging to make a copy. A moved or copied tank carries its fill fraction. Two installed engine clusters exchange places if you move one onto the other.
+- **Move a stage** with Shift-drag on a part, or drag its stage heading. Hold Alt when starting the same gesture for a duplicate. The stage carries its tanks, engines and fins. Separation rings stay at stage boundaries. Boosters remain on the liftoff stage.
+- **Remove** by returning the part to the parts tray or selecting Remove. Release in empty space or press Escape to cancel. Ctrl or Cmd + Z undoes one drop. Add Shift to redo.
+- **Look around** by dragging the background or holding the secondary button. Scroll to zoom and middle-drag vertically to move the view up or down. Shift-wheel and Page Up and Page Down also change height. To frame a selected part use Focus or F. Choose Fit or Home to see the whole stack.
+
+A placement is a proposed draft. The preview draws temporary hardware at the same scale as the completed rocket when snapped. Free parts are scaled for legibility. Ghosts have no worker time, mass or flight effects. Dropping over a valid target swaps in the checked draft in one undo step. Every installed, launchable vehicle is passed to the C++ pilot.
 
 ## Reference review
 
@@ -22,4 +35,4 @@ Compared views from the bench with ISRO's [elevated integration photograph](http
 
 ## What to verify next
 
-The goal is to pick up a part, see its real shape under the pointer, snap it at a mechanically meaningful connection and fly the resulting hardware. The first room pass retains the existing drop operation. Moving and copying attached groups, radial layouts, more structural sizes and staging controls still need their own validation. The physical model and limits of the initial parts family are in [Airframe](../research/airframe.md). Keep the core and browser in agreement for every new family.
+The current unit of group editing is one stage. Free-form branches, variable radial placement, multiple structural sizes, changing the root and editable ignition events still need implementation and validation. The physical model and limits of the initial parts family are in [Airframe](../research/airframe.md). Keep the core and browser in agreement for every new family.

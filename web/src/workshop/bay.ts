@@ -1,20 +1,17 @@
 import './bay.css'
 import {action,button,tag,tell,pressed,text,select,input,panel,$} from './elements'
 import {manifest,icon,families,type Item,type Family} from './shelf'
-import {blank,draft,designFor,check,emptyTier,height,modular,safeDraft,
+import {blank,draft,designFor,check,height,modular,safeDraft,
   type Catalogue,type Draft} from './airframe'
 import {starter,valid as validShip,type Design} from './vehicle'
 import type {editor} from './editor'
 import type {Archive} from './programme'
 import type {Scene} from './scene'
+import {hardwareId,plan,remove,removeIssue,slot,type Fit,type Pickup} from './placement'
+import {grab} from './grab'
 
 type Build=ReturnType<typeof editor>
-type Point={x:number,y:number}
 const storage='sitara.parts.1'
-const slot=(key:string)=>{
-  const [kind,stage,tank]=key.split('-')
-  return {kind:kind as Family,index:Number(stage??0),cell:Number(tank??0)}
-}
 
 export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,redraw:()=>void){
   const root=$('#bay'),work=$('#editor'),tray=$('#trayItems'),tree=$('#treeItems'),tuning=$('#tuning')
@@ -43,6 +40,7 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
   button('showParts').onclick=()=>moveTo('tray')
   button('showStack').onclick=()=>moveTo('tree')
   function setBay(active:boolean){
+    drag.finish()
     if(active)haveDraft=true
     button('restoreBay').hidden=!haveDraft
     root.hidden=!active
@@ -79,7 +77,7 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
     $('#status').classList.add('warn')
   }
   function frame(){
-    if(!current())return
+    if(!current()||drag.inspect())return
     const band=$('#selectionBand')
     const rect=$('#bayViewport').getBoundingClientRect()
     const zone=view.partZone().find(p=>p.id===chosen)
@@ -144,7 +142,7 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
   function pick(key:string,show=true){
     if(!key)return
     chosen=key
-    category=slot(key).kind
+    category=key.startsWith('mount-')?'tank':slot(key).kind
     search.value=''
     if(show)moveTo('tree')
     renderTray()
@@ -153,69 +151,56 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
     frame()
     document.getElementById('unit-'+key)?.scrollIntoView({block:'nearest'})
   }
-  function add(item:Item,to=chosen,after=false){
-    const {type,id}=item
-    const target=slot(to),index=Math.min(target.index,d.stages.length-1),row=d.stages[index]
-    if(type==='joint'&&d.stages.length===6&&target.kind!=='joint'){tell('Six stages maximum.');return}
-    if(type==='tank'&&row.tanks.length>=8){tell('Eight tanks per stage. Fit a separator to add another stage.');return}
+  function install(fit:Fit){
+    if(JSON.stringify(d)===JSON.stringify(fit.next)){
+      pick(fit.key,false)
+      return
+    }
     change(()=>{
+      d=fit.next
+      chosen=fit.key
+      category=fit.tab
       search.value=''
-      if(type==='payload'){
-        d.payload=id
-        chosen='payload'
-        category='tank'
-      }else if(type==='booster'){
-        d.strap=id
-        d.boosters=d.boosters||2
-        if(d.coreDelay>c.boosters[id-1].duration)d.coreDelay=0
-        chosen='booster'
-      }else if(type==='tank'){
-        const at=target.kind==='tank'?Math.min(row.tanks.length,target.cell+Number(after)):
-          target.kind==='engine'?0:row.tanks.length
-        row.tanks.splice(at,0,{id,fill:100})
-        chosen='tank-'+index+'-'+at
-        if(!row.motor)category='engine'
-      }else if(type==='engine'){
-        row.motor=id
-        chosen='engine-'+index
-        if(!row.tanks.length)category='tank'
-      }else if(type==='joint'){
-        if(target.kind==='joint'&&row.joint)row.joint=id
-        else d.stages.splice(index,0,emptyTier(id))
-        chosen='joint-'+index
-        category='tank'
-      }else{
-        row.fins=id
-        chosen='fin-'+index
-      }
     })
-    if(type==='engine'||type==='fin'||type==='booster')moveTo('tree')
-    const next=document.getElementById('unit-'+chosen)
-    next?.scrollIntoView({block:'nearest'})
+    const type=slot(chosen).kind
+    if(type==='engine'||type==='fin'||type==='booster'||fit.stage!==undefined)moveTo('tree')
+    document.getElementById('unit-'+chosen)?.scrollIntoView({block:'nearest'})
   }
-  function discard(){
-    const {kind,index,cell}=slot(chosen)
-    const t=d.stages[index]
+  function add(item:Item,copy=false){
+    const fit=plan(d,{item,source:copy?chosen:undefined,copy},{key:chosen,above:false},c)
+    if('error' in fit){tell(fit.error);return}
+    install(fit)
+  }
+  function discard(key=chosen,stage?:number){
+    const {kind,index}=slot(key)
+    const issue=stage===undefined?removeIssue(d,key):''
+    if(issue){tell(issue);return}
+    if(stage!==undefined&&d.stages.length===1)return
     change(()=>{
-      if(kind==='tank')t.tanks.splice(cell,1)
-      if(kind==='engine')t.motor=0
-      if(kind==='joint'){
-        // Keep both sets of tanks. Never delete a complete powered
-        // subassembly without the explicit stage removal action.
-        const upper=d.stages[index+1]
-        upper.tanks.unshift(...t.tanks)
-        if(!upper.motor){upper.motor=t.motor;upper.engines=t.engines}
-        upper.fins=upper.fins||t.fins
-        d.stages.splice(index,1)
+      if(stage===undefined)remove(d,key)
+      else{
+        d.stages.splice(stage,1)
+        d.stages.at(-1)!.joint=0
       }
-      if(kind==='payload')d.payload=-1
-      if(kind==='booster')d.boosters=d.strap=d.coreDelay=0
-      if(kind==='fin')t.fins=0
       chosen='mount-'+Math.min(index,d.stages.length-1)
-      category=kind
+      category=stage===undefined?kind:'tank'
     })
     moveTo('tray')
   }
+  function heldItem(key:string):Pickup|undefined{
+    const {kind,index}=slot(key)
+    if(key.startsWith('mount-')){
+      const s=d.stages[index]
+      const part=s.motor?get('engine',s.motor):s.tanks[0]?get('tank',s.tanks[0].id):
+        s.joint?get('joint',s.joint):s.fins?get('fin',s.fins):undefined
+      if(part)return {item:part,source:key,stage:index}
+      return
+    }
+    const item=get(kind,hardwareId(d,key))
+    if(item)return {item,source:key}
+  }
+  const drag=grab({active:()=>current()&&!pending,view,c,draft:()=>d,current:quick.current,
+    from:heldItem,pick,apply:install,discard,redraw})
   function selectFamily(type:Family){
     category=type
     search.value=''
@@ -230,59 +215,6 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
     tabs.set(kind,b)
     $('#categories').append(b)
   }
-  let dragged:Item|undefined
-  function clearDrop(){
-    dragged=undefined
-    $('#mountMarks').hidden=true
-    root.classList.remove('dragging')
-  }
-  function drag(item:Item,e:DragEvent){
-    if(!e.dataTransfer)return
-    e.dataTransfer.setData('application/x-sitara-part',item.type+'-'+item.id)
-    e.dataTransfer.effectAllowed='copy'
-    dragged=item
-    root.classList.add('dragging')
-    const rect=$('#bayViewport').getBoundingClientRect()
-    const marks=$('#mountMarks')
-    marks.replaceChildren()
-    marks.hidden=false
-    const seen=new Set<string>()
-    function mark(p:Point){
-      const key=Math.round(p.y/8)+':'+Math.round(p.x/8)
-      if(seen.has(key))return
-      seen.add(key)
-      const target=tag('i','+')
-      target.style.left=(p.x-rect.left)+'px'
-      target.style.top=(p.y-rect.top)+'px'
-      marks.append(target)
-    }
-    for(const p of view.partZone()){
-      if(item.type==='payload'&&p.id!=='payload')continue
-      if(p.id==='booster')continue
-      if(item.type==='fin'||item.type==='booster')mark(p.edge)
-      else if(item.type==='payload')mark(p.top)
-      else mark(p.base)
-    }
-    if(!seen.size)mark({x:rect.x+rect.width/2,y:rect.y+rect.height/2})
-  }
-  function transfer(e:DragEvent){
-    if(!dragged||!e.dataTransfer)return
-    e.preventDefault()
-    e.dataTransfer.dropEffect='copy'
-  }
-  const canvas=$('#view')
-  canvas.ondragover=transfer
-  canvas.ondrop=e=>{
-    if(!dragged)return
-    e.preventDefault()
-    const part=dragged
-    clearDrop()
-    const nearest=view.partZone().filter(p=>p.id!=='booster')
-      .sort((a,b)=>Math.abs(e.clientY-a.base.y)-Math.abs(e.clientY-b.base.y))[0]
-    const key=view.pickSlot(e.clientX,e.clientY)??nearest?.id??chosen
-    const target=view.partZone().find(v=>v.id===key)
-    add(part,key,!!target&&e.clientY<target.mid.y)
-  }
   function renderTray(){
     const query=search.value.trim().toLowerCase()
     for(const [id,b] of tabs)pressed(b,!query&&id===category)
@@ -295,9 +227,7 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
       const b=action('',()=>add(item),'kitPart')
       b.id=key
       b.title=item.info
-      b.draggable=true
-      b.ondragstart=e=>drag(item,e)
-      b.ondragend=clearDrop
+      drag.attach(b,()=>({item}))
       b.onfocus=b.onpointerenter=()=>info(item)
       const desc=tag('span')
       desc.append(tag('strong',item.name),tag('small',item.meta))
@@ -320,19 +250,14 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
       b.dataset.slot=id
       b.append(icon(item.type,item.id),tag('span',item.name),tag('small',extra))
       pressed(b,chosen===id)
-      b.ondragover=transfer
-      b.ondrop=e=>{
-        if(!dragged)return
-        e.preventDefault()
-        const item=dragged
-        clearDrop()
-        add(item,id,e.clientY<b.getBoundingClientRect().top+b.offsetHeight/2)
-      }
+      drag.attach(b,()=>heldItem(id))
+      b.title='Drag to move · Alt to copy · Shift to move a stage'
       tree.append(b)
     }
     function gap(key:string,type:Family,title:string){
       const b=action('＋ '+title,()=>{chosen=key;selectFamily(type);renderTree();frame()},'emptySlot')
       b.id='unit-'+key
+      b.dataset.slot=key
       tree.append(b)
     }
     if(d.payload!==-1)unit('payload',get('payload',d.payload))
@@ -342,6 +267,9 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
       const key='mount-'+i
       const group=action('Stage '+(i+1),()=>{chosen=key;renderTree();writeCaption();frame()},'bayStage')
       group.id='unit-'+key
+      group.dataset.slot=key
+      group.title='Drag to move this stage · Alt to copy'
+      drag.attach(group,()=>heldItem(key))
       group.append(tag('small',i===0?'Liftoff':'After stage '+i))
       pressed(group,picking()===i)
       tree.append(group)
@@ -361,21 +289,20 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
     const {kind,index,cell}=slot(chosen)
     const row=d.stages[index]
     if(!row)return
-    const id=kind==='tank'?row.tanks[cell]?.id:kind==='engine'?row.motor:kind==='fin'?row.fins:
-      kind==='joint'?row.joint:kind==='booster'?d.strap:kind==='payload'?d.payload:-1
+    const id=hardwareId(d,chosen)
     const item=get(kind,id)
     const head=tag('div','','bayHeading')
     head.append(tag('strong',item?.name??('Stage '+(index+1))))
     if(item){
-      const remove=action('Remove',discard,'detach')
+      const focus=action('Focus',()=>{view.isolate(chosen);redraw()})
+      focus.id='bayFocus'
+      focus.title='Centre this part · F'
+      focus.setAttribute('aria-keyshortcuts','F')
+      head.append(focus)
+      const remove=action('Remove',()=>discard(),'detach')
       remove.id='bayRemove'
-      if(kind==='joint'){
-        const upper=d.stages[index+1]
-        if(!upper||upper.motor&&row.motor||upper.fins&&row.fins||upper.tanks.length+row.tanks.length>8){
-          remove.disabled=true
-          remove.title='Remove the extra engine or fins before merging stages. Maximum eight tanks.'
-        }
-      }
+      const issue=removeIssue(d,chosen)
+      if(issue){remove.disabled=true;remove.title=issue}
       head.append(remove)
     }
     tuning.append(head)
@@ -412,7 +339,7 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
       const up=action('↑ Up',()=>swap(1)),down=action('↓ Down',()=>swap(-1))
       up.disabled=cell+1>=row.tanks.length
       down.disabled=!cell
-      controls.append(up,down,action('Duplicate',()=>add(item)))
+      controls.append(up,down,action('Duplicate',()=>add(item,true)))
       tuning.append(controls)
     }else if(item&&kind==='engine'){
       rowOf('Engines',[1,2,3,4],row.engines,n=>{row.engines=n})
@@ -572,9 +499,17 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){
       e.preventDefault()
       travel(e.shiftKey)
+    }else if(e.key==='PageUp'||e.key==='PageDown'){
+      e.preventDefault()
+      view.raise((e.key==='PageUp'?1:-1)*$('#bayViewport').clientHeight*.28)
+      redraw()
+    }else if(e.key.toLowerCase()==='f'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+      e.preventDefault()
+      view.isolate(chosen)
+      redraw()
     }else if(e.key==='Delete'&&!e.repeat)document.getElementById('bayRemove')?.click()
   })
   return {...quick,start,load:use,ready:()=>quick.ready()&&(root.hidden||valid&&!pending),
     currentBay:current,frame,pick,
-    inspection:()=>current()?{pending,valid,draft:d,chosen,ports:view.partZone()}:undefined}
+    inspection:()=>current()?{pending,valid,draft:d,chosen,ports:drag.ports(),carry:drag.inspect()}:undefined}
 }

@@ -1,7 +1,7 @@
 # SITARA
 ### Design, build and pilot your own rocket
 
-[Build a rocket](http://127.0.0.1:4526/hangar.html?parts) · [Low graphics](http://127.0.0.1:4526/hangar.html?parts&backend=gl&quality=low) · [Workshop guide](documentation/construction.md). From main run `npm --prefix .local/airframe/web run dev -- --port 4526`. Start with a Survey probe, L22 tank and Pravah 85, then choose **Fly by hand** and press **Space**. **New** gives you an empty assembly hall. **Load example rocket** brings in a complete two-stage design.
+[Build a rocket](http://127.0.0.1:4529/hangar.html?parts) · [Low graphics](http://127.0.0.1:4529/hangar.html?parts&backend=gl&quality=low) · [Title](http://127.0.0.1:4529/flight.html) · [Workshop guide](documentation/construction.md). From main run `python3 -m http.server 4529 --bind 127.0.0.1 --directory .local/airframe/artifacts/verify/grab10-site`. Drag a **Survey probe** into the hall, fit an **L22 tank** and a **Pravah 85**, then choose **Fly by hand** and press **Space**. Try **F** to frame a part, Alt-drag to copy or Shift-drag to move a stage.
 
 
 [Fly the parts build](http://127.0.0.1:4528/hangar.html?parts) · [Low graphics](http://127.0.0.1:4528/hangar.html?parts&backend=gl&quality=low) · [Flight controls](documentation/airframe.md). From the main checkout run `python3 -m http.server 4528 --bind 127.0.0.1 --directory .local/airframe/artifacts/verify/stick18-site`. Choose **Fly by hand**. Space launches and stages. P pauses, M opens the map.

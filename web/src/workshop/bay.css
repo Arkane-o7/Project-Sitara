@@ -182,3 +182,30 @@
   #craftName{width:80px;font-size:13px}
   #bay #benchMenu button{font-size:11px;padding:1px 5px;min-width:24px;min-height:30px}
 }
+
+/* The icon is a two-axis touch handle. Text stays a vertical scroll surface. */
+#bay :is(.kitPart,.bayUnit,.bayStage){user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+#bay :is(.kitPart,.bayUnit) .componentIcon{pointer-events:auto;touch-action:none}
+#bay :is(.kitPart,.bayUnit) .componentIcon *{pointer-events:none}
+#bay .bayStage{touch-action:none}
+#bay.dragging :is(#bayEmpty,#selectionBand,#heightMark,#bayHint){visibility:hidden}
+#bay.dragging :is(button,.kitPart,.bayUnit,.bayStage){cursor:grabbing}
+#bay.dragging .holding{opacity:.45}
+#bay #treeItems .socket{color:#edfff0;border:2px solid var(--mint);background:#265b50}
+#mountMarks.seated i{border:1px solid #b6f5d5c9;color:transparent;font-size:0;background:#0b513d55;width:15px;height:15px}
+#mountMarks.seated{opacity:.28}
+#heldPart,#partReturn{
+  pointer-events:none;position:fixed;z-index:20;min-height:32px;padding:8px 12px;border:1px solid #a0bcdbad;
+  border-radius:8px;font-size:13px;font-weight:600;color:#e3f1ff;background:#091a2af5;box-shadow:0 4px 14px #05121842;
+  max-width:min(300px,90vw)
+}
+#heldPart[data-state=fit]{background:#0e392ef7;border-color:var(--mint);color:#c3ffe5}
+#heldPart[data-state=fit]:before{content:"✓  "}
+#heldPart:is([data-state=error],[data-state=return]),#partReturn.hot{background:#662b1df7;border-color:#ffab7f;color:#ffdec4}
+#tray{position:relative}
+#partReturn{position:absolute;inset:5px;display:grid;place-items:center;color:#ffb68e;
+  font-size:16px;border:1px dashed #ffb68e;background:#162637f0}
+
+#tuning .bayHeading{gap:4px;flex-wrap:wrap}
+#tuning .bayHeading strong{flex:1;min-width:72px}
+#bay #bayFocus{color:#9cd6ff;min-height:30px;padding:3px 6px;font-size:12px}
