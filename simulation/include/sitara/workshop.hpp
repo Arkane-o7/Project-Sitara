@@ -1,6 +1,7 @@
 #pragma once
 
 #include "twins.hpp"
+#include "meeting.hpp"
 #include "spacewalk.hpp"
 #include "voyage.hpp"
 #include "planet.hpp"
@@ -49,6 +50,14 @@ struct Workshop {
     std::string request(std::string_view input,bool* accepted=nullptr);
     Design design;
     Burn burn{};
+    Meeting meeting{};
+    // Record the target at the exact intercept tick, even when a frame
+    // or time jump on a different vehicle carries the fleet past it.
+    struct Watch {
+        int chaser{},tick{};
+        State at{};
+        bool recorded{};
+    } watch;
     Twins twins{};
     Spacewalk lab{};
     Voyage voyage{};

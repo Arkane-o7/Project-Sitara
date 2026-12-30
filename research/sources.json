@@ -4399,5 +4399,32 @@
     "supports": "Thermal observations and erosion of the upper layer during the hop.",
     "limit": "Different event, hardware and terrain. Indu has no erosion model.",
     "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X54",
+    "publisher": "NASA Johnson Space Center",
+    "title": "JSC-49686, Introduction to Space Shuttle Rendezvous Guidance, Navigation, and Control, fourth edition",
+    "url": "https://ntrs.nasa.gov/api/citations/20240003182/downloads/Introduction%20To%20Space%20Shuttle%20Rendezvous.pdf",
+    "supports": "Sections 8.1–8.12, offset targeting, Lambert guidance, prediction and refinement.",
+    "limit": "Shuttle navigation concepts. Neither the game vehicle nor a flight implementation.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X55",
+    "publisher": "ESA",
+    "title": "ATV Johannes Kepler rendezvous and docking step by step",
+    "url": "https://blogs.esa.int/orion/2011/02/23/atv-johannes-kepler-rendezvous-docking-step-by-step/",
+    "supports": "Approach gates, crew monitoring and stop authority.",
+    "limit": "ATV and ISS operations. No inference about Indian flight limits or controls.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X56",
+    "publisher": "ISRO",
+    "title": "SpaDeX mission and January drift update",
+    "url": "https://www.isro.gov.in/ISRO_EN/mission_SpaDeX.html",
+    "supports": "Separation sequence from 20 km to 3 m and actual excess drift during an approach.",
+    "limit": "Same mission as X01. This was a co-launch. Setu uses different vehicles and launch times.",
+    "reviewed": "2026-12-30"
   }
 ]

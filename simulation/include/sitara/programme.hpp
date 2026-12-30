@@ -1,6 +1,7 @@
 #pragma once
 #include "workshop.hpp"
 #include <map>
+#include <optional>
 
 namespace sitara::works {
 
@@ -14,6 +15,9 @@ private:
     std::map<int,Workshop> ships;
     int active{};
     long long clock{};
+    std::optional<MeetingPath> forecast;
+    std::string parameters;
+    bool observe();
     Workshop& current(){return active?ships.at(active):bench;}
     std::string reply(std::string_view error={},std::string response={});
     void roster(std::ostream&) const;

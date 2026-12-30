@@ -23,6 +23,10 @@ void Programme::roster(std::ostream& out) const {
            <<",\"active\":"<<w.active<<",\"solids\":"<<w.solids
            <<",\"r\":";
         vec(w.body.s.r);out<<",\"v\":";vec(w.body.s.v);
+        if(w.meeting.mode!=Meeting::idle){
+            out<<",\"meeting\":";
+            w.meeting.snapshot(out);
+        }
         if(w.voyage.active){
             out<<",\"journey\":";
             w.voyage.snapshot(w,out);
@@ -67,10 +71,32 @@ std::string Programme::reply(std::string_view error,std::string response) {
     return out.str();
 }
 
+// Compare simultaneous measurements after all vehicles have advanced.
+// A target may have manoeuvred since planning. Never copy the predicted
+// miss distance into a mission result.
+bool Programme::observe(){
+    bool refresh=false;
+    for(auto& [id,target]:ships){
+        const auto& tag=target.watch;
+        if(!tag.chaser)continue;
+        auto& pilot=ships.at(tag.chaser);
+        auto& plan=pilot.meeting;
+        if(plan.running()&&!pilot.done())continue;
+        if(plan.mode==Meeting::complete&&tag.recorded)plan.assess(tag.at);
+        else if(plan.mode!=Meeting::cancelled)plan.mode=Meeting::failed;
+        refresh|=active==tag.chaser;
+        target.watch={};
+    }
+    return refresh;
+}
+
 std::string Programme::request(std::string_view line) {
     if(line.empty() || line[0]<'a' || line[0]>'z' || line.find_first_of("\t\r\n\v\f")!=line.npos)
         return reply("Invalid command");
     if(line=="fleet")return reply();
+    const bool preview=line.starts_with("previewmeet ");
+    const bool confirm=line.starts_with("meet ");
+    if(forecast&&!preview&&!confirm&&line!="read"&&line!="trace")forecast.reset();
     if(line.starts_with("depart ") || line.starts_with("select ")){
         int id=0;
         const auto end=line.data()+line.size();
@@ -102,7 +128,42 @@ std::string Programme::request(std::string_view line) {
         return response;
     }
     if(!active)return bench.request(line);
-    if(clock>2000000000LL && (line.starts_with("step") || line.starts_with("burn") || line.starts_with("sail") || line.starts_with("nextland") || line.starts_with("nextentry") || line.starts_with("nextcue")))
+    if(preview||confirm){
+        if(line.size()>128)return reply("Invalid rendezvous request");
+        const auto args=line.substr(preview?12:5);
+        std::istringstream in{std::string(args)};
+        in.imbue(std::locale::classic());
+        int id=0,delay=0,trim=0,gap=0;
+        if(!(in>>id>>delay>>trim>>gap)||in.peek()!=std::char_traits<char>::eof())
+            return reply("Select a target, wait, time adjustment and gap");
+        const auto it=ships.find(id);
+        if(it==ships.end()||id==active)return reply("Choose another flight in this programme");
+        if(clock>1999500000LL)return reply("Programme time limit reached");
+        auto& pilot=current();
+        auto& target=it->second;
+        // Reuse an expensive solve only across unmodified, paused previews.
+        // Replaying the confirmed command alone always computes the route.
+        if(!forecast||parameters!=args){
+            MeetingPath course;
+            if(auto error=intercept(pilot,target,id,delay,trim,gap,course))return reply(error);
+            parameters=args;
+            forecast=std::move(course);
+        }
+        if(confirm){
+            pilot.meeting=forecast->plan;
+            pilot.meeting.start(pilot);
+            target.watch={active,target.tick+(pilot.meeting.arrival-pilot.tick)};
+        }
+        auto response=reply();
+        response.pop_back();
+        std::ostringstream plot;
+        plot.imbue(std::locale::classic());
+        plot<<std::boolalpha<<std::setprecision(16)<<",\"meeting\":";
+        forecast->snapshot(plot);
+        if(confirm)forecast.reset();
+        return response+plot.str()+'}';
+    }
+    if(clock>2000000000LL && (line.starts_with("nextmeet") || line.starts_with("step") || line.starts_with("burn") || line.starts_with("sail") || line.starts_with("nextland") || line.starts_with("nextentry") || line.starts_with("nextcue")))
         return reply("Programme time limit reached");
     auto& primary=current();
     const auto before=primary.tick;
@@ -114,6 +175,7 @@ std::string Programme::request(std::string_view line) {
         }
         clock+=elapsed;
     }
+    if(observe())return reply();
     return reply({},response);
 }
 }

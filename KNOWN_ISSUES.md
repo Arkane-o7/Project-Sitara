@@ -1,4 +1,6 @@
 # Known issues and untested targets
+- The [Setu flight core](research/setu.md) has no browser controls yet. Its ideal measurements, single long-way transfer and two-vehicle clearance checks limit what the player can plan. Orbit spacing or reserve can prevent an intercept. No close approach or docking from these separate launches yet.
+
 - The [ascent log](documentation/hangar.md#review-ascent) is in development builds after Web 42. It covers up to 30 minutes of stack flight. Sampling can miss a peak. It measures forces over the last physics step. The map's past path is an inertial projection. Small changes near release can be hard to distinguish at Earth scale.
 
 - [Manual ascent](documentation/handflight.md) is an uncrewed Hangar exercise. The pitch suggestion assumes a usable vehicle and cannot guarantee orbit. Attitude is torque controlled with simplified actuators. Very short screens use the numbers without the globe. The [Web 42](documentation/play-42.md) package passed the helm12 checks. Touch tests use emulation. Distinct devices and hearing checks remain open.

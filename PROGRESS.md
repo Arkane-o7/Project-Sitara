@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · [Setu shared-clock transfer](research/setu.md)
+
+- New independent launch rendezvous commands. The preview flies the planned burns in copies. Execution spends fuel and observes both vehicles at a common tick. The target is free to manoeuvre. Stops cover departure, first cutoff, midcourse, turn, second ignition, second cutoff and arrival.
+- In the crew worktree `cmake --build build/native --target pilot` and the build/wasm equivalent passed. Run `python3 tests/meeting.py --wasm build/wasm/pilot.mjs`, repeat for meeting_cases.py, then `python3 tests/meeting_reference.py`. Artifacts in artifacts/verify/setu08*.log show 102 commands matched, a 500 m intercept, a 641 km miss after the target fired, fuel refusal and an interrupted burn. DOP853 across 9,235.65 s differed by 0.001108 m. All 19 selected CTests, 131 capsule commands, type, kit, 58 inputs and browser packaging checks passed.
+- Flight solver only. Connect to the browser next. Limits include ideal knowledge, one long transfer family, two-ship clearance, no near-field control and a 225 m minimum aim offset. No real hardware or docking qualification implied.
+
 ## 2026-12-30 UTC · M5 · [Web 42 flight checks](documentation/handflight.md#local-web-42)
 
 - All 35 helm12 runs passed against the extracted archive on 4392. Reopen with `python3 .local/crew-loop/artifacts/package/Sitara-Web-42-Handflight/serve_web.py --port 4392`. WebGL 2 and WebGPU matched at tick 12,732 after roll, 62 pitch taps and both separations. All nine cue layouts matched at 12,735. Inspected the four views in crew artifacts/verify/helm12-flight.jpg. Both offline boarding paths, adjacent campaign and flight tests, restores and muted recording checks passed. These runs do not measure performance on target machines or sound quality. Verified remote tag object 410abcf and peeled source c4633ca.

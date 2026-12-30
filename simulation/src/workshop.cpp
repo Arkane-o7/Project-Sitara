@@ -392,6 +392,11 @@ void Workshop::advance() {
         if(solids && solidFuel==0)drop();
         if(!solids && fuel[active]==0 && active+1<fuel.size())drop();
     }
+    if(meeting.running())meeting.update(*this);
+    if(watch.chaser && watch.tick==tick){
+        watch.at=body.s;
+        watch.recorded=true;
+    }
 }
 
 Workshop::Reading Workshop::reading() const {
@@ -472,6 +477,7 @@ void Workshop::snapshot(std::ostream& out) const {
        <<"\",\"target\":"<<burn.target<<",\"ignition\":"<<burn.ignition
        <<",\"finish\":"<<burn.finish<<",\"delivered\":"<<burn.delivered<<",\"request\":";
     xyz(out,burn.request);out<<'}';
+    if(meeting.mode!=Meeting::idle){out<<",\"meeting\":";meeting.snapshot(out);}
     out<<",\"twins\":";twins.snapshot(out);
     out<<",\"lab\":";lab.snapshot(*this,out);
     out<<",\"journey\":";voyage.snapshot(*this,out);
@@ -539,6 +545,18 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
             return nullptr;
         }
         if(!launched)return "Launch first";
+        if(meeting.running()&&command!="step"){
+            if(command=="cancel"&&end()){
+                if(burn.running())finishBurn(Burn::cancelled);
+                meeting.mode=Meeting::cancelled;
+                return nullptr;
+            }
+            if(command=="nextmeet"&&end()){
+                pass(meeting.next(tick)-tick);
+                return nullptr;
+            }
+            return "Stop rendezvous before flying another manoeuvre";
+        }
         if(capsule.active()&&command!="step"){
             if(capsule.touch>=0&&command!="nextentry")return "Capsule afloat";
             if(command=="nextentry"&&end()){

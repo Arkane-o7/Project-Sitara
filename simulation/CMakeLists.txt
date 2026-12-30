@@ -31,7 +31,7 @@ set(land "${CMAKE_CURRENT_BINARY_DIR}/generated/sitara/landing.inc")
 add_custom_command(OUTPUT "${land}" VERBATIM
   COMMAND "${Python3_EXECUTABLE}" "${kit}/tools/lunar_contact.py" --embed "${land}"
   DEPENDS "${kit}/tools/lunar_contact.py" "${kit}/assets/moon/landing.sit")
-add_library(sitara STATIC src/capsule.cpp src/descent.cpp "${land}" src/planets.cpp src/planet_route.cpp src/expedition.cpp src/history.cpp src/spacewalk.cpp src/voyage.cpp src/twins.cpp src/programme.cpp src/workshop.cpp src/orbit.cpp src/mechanics.cpp src/lunar.cpp src/air.cpp src/flight.cpp src/rail.cpp src/yard.cpp src/escape.cpp src/abort.cpp src/pointing.cpp src/duties.cpp src/return.cpp src/entry.cpp src/rig.cpp src/suspension.cpp src/parachutes.cpp src/forecast.cpp src/shore.cpp src/arrival.cpp "${shore}"
+add_library(sitara STATIC src/capsule.cpp src/descent.cpp "${land}" src/planets.cpp src/planet_route.cpp src/expedition.cpp src/history.cpp src/spacewalk.cpp src/voyage.cpp src/twins.cpp src/programme.cpp src/meeting.cpp src/workshop.cpp src/orbit.cpp src/mechanics.cpp src/lunar.cpp src/air.cpp src/flight.cpp src/rail.cpp src/yard.cpp src/escape.cpp src/abort.cpp src/pointing.cpp src/duties.cpp src/return.cpp src/entry.cpp src/rig.cpp src/suspension.cpp src/parachutes.cpp src/forecast.cpp src/shore.cpp src/arrival.cpp "${shore}"
   src/opportunity.cpp src/station.cpp src/beacon.cpp src/boat.cpp src/search.cpp src/swimmer.cpp src/tow.cpp src/winch.cpp src/well.cpp src/egress.cpp src/elevation.cpp "${elevation}" src/waves.cpp src/hull.cpp src/heave.cpp src/splash.cpp src/adrift.cpp
   src/session.cpp src/career.cpp src/network.cpp src/habitat.cpp src/control.cpp src/weather.cpp src/dynamics.cpp src/recorder.cpp src/loader.cpp src/starts.cpp
   src/return_desk.cpp src/recovery_desk.cpp src/serialization.cpp src/api.cpp src/access.cpp src/preparation.cpp src/crew_trip.cpp src/field.cpp src/section.cpp src/ocean.cpp src/fabric.cpp src/plume.cpp src/entry_light.cpp src/hall.cpp src/acoustics.cpp src/mixer.cpp "${pack}")
@@ -123,6 +123,8 @@ if(BUILD_TESTING)
   add_test(NAME descent COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/descent.py" --native $<TARGET_FILE:pilot>)
   add_test(NAME lunar_sortie COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/lunar_sortie.py" --native $<TARGET_FILE:pilot>)
   add_test(NAME rendezvous COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/rendezvous.py" --native $<TARGET_FILE:pilot>)
+  add_test(NAME meeting_cases COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/meeting_cases.py" --native $<TARGET_FILE:pilot>)
+  add_test(NAME meeting COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/meeting.py" --native $<TARGET_FILE:pilot>)
   add_test(NAME programme COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/programme.py" --native $<TARGET_FILE:pilot>)
   add_test(NAME workshop_burn COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/workshop_burn.py" --native $<TARGET_FILE:pilot>)
   add_test(NAME ascent_trace COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/ascent_trace.py" --native $<TARGET_FILE:pilot>)

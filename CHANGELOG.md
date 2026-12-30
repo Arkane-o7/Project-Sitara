@@ -1,6 +1,8 @@
 # Sitara changelog
 
 ## Unreleased
+- Added a [two-launch rendezvous solver](research/setu.md) to the flight core. It compares both vehicles at the arrival tick and preserves the actual fuel and orbit if a burn is cancelled.
+
 - Use **Flight log → Review ascent** in the development Hangar to inspect the actual flight, including failed attempts. The map draws the sampled ascent separately from the predicted coast.
 - [Web 42](documentation/play-42.md) packages manual piloting, stage timing, orbit cutoff and the attitude dial for local play. The extracted game passed both renderer paths, including a pilot taking it to orbit with 62 pitch adjustments.
 
