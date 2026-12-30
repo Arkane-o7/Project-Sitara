@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#091b28">
+<title>SITARA · First Signal</title>
+<meta name="description" content="Photograph a live rocket launch, the edge of space and two unfolding satellites in this free browser game. Then build a rocket of your own.">
+<link rel="icon" href="/src/mark.svg">
+</head>
+<body data-mode="ready">
+<canvas id="view" aria-label="Live 3D flight. Drag to orbit, scroll to zoom." tabindex="0"></canvas>
+<div id="shade"></div>
+<header>
+  <a class="brand" href="/signal.html"><img src="/src/mark.svg" alt="">SITARA</a>
+  <nav>
+    <a href="/hangar.html?parts">Build rocket</a>
+    <a href="/flight.html" id="missions">Missions</a>
+    <a href="/versions.html">Version log</a>
+  </nav>
+  <button id="speaker" aria-pressed="true">Sound</button>
+  <button id="freeze" hidden>Pause</button>
+  <button id="exit" hidden>Restart</button>
+</header>
+<section id="intro">
+  <p class="eyebrow">SRIHARIKOTA &nbsp; / &nbsp; PHOTO CHALLENGE</p>
+  <h1>First Signal</h1>
+  <p class="lead">One launch. Three photographs. Catch liftoff, the edge of space and a pair of satellites opening their wings.</p>
+  <div id="preset" hidden><label for="vehicle">Rocket</label><select id="vehicle"></select></div>
+  <button id="lift" class="hot" disabled>Launch <kbd>Space</kbd></button>
+  <p id="loading" role="status">Loading flight simulator…</p>
+  <p id="how">Tap or press Space when the marker enters the green band. Hit all three to win. Drag to orbit the camera.</p>
+  <p class="sub">Phone or computer · WebGL 2 or WebGPU</p>
+</section>
+<div id="hud" hidden>
+  <div class="telemetry"><span id="alt"></span><span id="time"></span><span id="speed"></span></div>
+  <div class="frames"><span id="order"></span><span id="points"></span></div>
+  <div id="target">
+    <p id="call" aria-live="polite"></p>
+    <strong id="reading"></strong>
+    <div id="strip"><div id="band"></div><i></i></div>
+    <button id="snap" class="hot">Take photo</button>
+  </div>
+  <div id="lenses" aria-label="Camera controls">
+    <button id="minus" aria-label="Zoom out">−</button>
+    <button id="lens">Camera</button>
+    <button id="plus" aria-label="Zoom in">+</button>
+  </div>
+  <div id="last" role="status"></div>
+</div>
+<section id="results" hidden>
+  <p class="eyebrow">FLIGHT ALBUM</p>
+  <h2 id="headline" tabindex="-1"></h2>
+  <p id="tally"></p>
+  <div id="album"></div>
+  <button id="retry" class="hot">Play again <kbd>R</kbd></button>
+  <a class="action" href="/hangar.html?parts">Build your own</a>
+  <p class="sub" id="keepsake"></p>
+</section>
+<div id="paused" hidden>Paused</div>
+<div id="flash"></div>
+<footer><span id="tip"></span><span id="caption"></span></footer>
+<span id="announce" aria-live="polite"></span>
+<script type="module" src="/src/signal.ts"></script>
+</body></html>

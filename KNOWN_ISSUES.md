@@ -1,4 +1,6 @@
 # Known issues and untested targets
+- [First Signal](documentation/first-signal.md) uses existing vehicles in a new round. Saved twin spacecraft variants need additional success and failure tests. No physical mobile device check yet. Distribution and film sharing are pending. Preserve the separation between the fictional rehearsal and the satellite flight.
+
 - [Open construction on 4530](documentation/construction.md) spans four diameters and five new editable examples. No arbitrary branches, individual plumbing, adjustable radial angle, independent engine event grouping or continuous fairing shaping yet. Design files exclude history and unfinished drafts. Blueprint tests cover browser file input on emulated viewports. A physical phone remains untested. Flight losses still need visible debris and surface contact at the hardware.
 
 - [Build rocket on 4529](documentation/construction.md) supports pickup, fitting and copying single parts and whole coaxial stages. Branch editing, adjustable radial angles and independent ignition events are outstanding. Preview and camera tests use emulated viewports, including synthetic touch. Real mobile devices remain untested. Walls section away near the camera. The fictional hall footprint can become visible at great distance.

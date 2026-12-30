@@ -1094,7 +1094,7 @@ async function start(){
     }
     paragraph('The clock and flight dynamics run at 20 Hz. Time acceleration slows near critical events. A full engine-off turn with both apsides between 380 and 420 km is required for this rehearsal.')
     paragraph('Earth imagery by NASA Earth Observatory, Reto Stöckli, Robert Simmon and the Black Marble team. Contains modified Copernicus Sentinel data 2026. Cloud patterns and illumination are illustrative. Independent project with no agency endorsement.')
-    for (const [path,title] of [['/sources.json','Reference register'],['/credits.csv','Asset credits'],['/three-LICENSE.txt','Three.js license'],['/wasm-notices.txt','Simulation licenses']]){
+    for (const [path,title] of [['/signal.html','Play First Signal'],['/versions.html','Version log'],['/sources.json','Reference register'],['/credits.csv','Asset credits'],['/three-LICENSE.txt','Three.js license'],['/wasm-notices.txt','Simulation licenses']]){
       const link=document.createElement('a')
       link.href=path;link.target='_blank';link.rel='noopener';link.textContent=title;body.append(link)
     }

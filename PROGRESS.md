@@ -2,6 +2,13 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · [First Signal](documentation/first-signal.md)
+
+- [Play First Signal](http://127.0.0.1:4531/signal.html) · [Low graphics](http://127.0.0.1:4531/signal.html?backend=gl&quality=low) · [Version log](http://127.0.0.1:4531/versions.html). From main run `python3 -m http.server 4531 --bind 127.0.0.1 --directory .local/airframe/artifacts/verify/signal05-site`. **Space** launches and takes photos. Catch **400 m**, **100 km** and **70%** wing extension. Press **Space** once in orbit to deploy, **P** to pause, **C** to switch cameras and **R** to restart.
+- Signal01 reproduced the missing shutter, Signal02 the top-level panel dependency. Replaced the imported mission clock in the new entry point. Signal03 gave three real JPEGs from the pilot on WebGL 2. Inspected artifacts/verify/signal03-view.jpg and signal04-small.jpg. Seven directed viewports on WebGPU High and WebGL 2 Low reached the same 295 points and the same zero on a missed round. The first two sample heights were 404.10 m and 99,954.50 m. Deployment was available after a 190.70 km low point.
+- In .local/airframe run `npm --prefix web run build -- --outDir ../artifacts/verify/signal05-site` to a new directory. TSC and production bundling passed with the existing large chunk warning. Signal06 tested the distribution on five viewports. Signal07 played without time overrides in 49 s, scored 290 on WebGPU, saved the 69% wing image, replayed and checked local links and responsive versions. See artifacts/verify/signal07-review.jpg. The steps are in the guide. The original 4530 sandbox preview remains running.
+- Captured a 1,051 frame work print at 1920×1080, 20 fps, in artifacts/verify/shot04/all.mp4 using the in-game assembly, seat and stage projects followed by a separate Saathi flight. This silent print still needs a mix, flight identifiers and viewing checks. No release, form submission, real handset or verified public URL at this checkpoint. Storage before the web build counted 122.488 GB and 50.66 GB free.
+
 ## 2026-12-30 UTC · [Four sizes and transferable designs](documentation/construction.md#choose-a-size)
 
 - Size13 is the local distribution on 4530. From main run `python3 -m http.server 4530 --bind 127.0.0.1 --directory .local/airframe/artifacts/verify/size13-site`. Try **1.2 → Sounding nose → K0.8 → Quill**. Choose **Fly by hand** then press **Space**. Or open **My rockets → Swift** and try a nine-engine cluster. **W/S** pitch, **A/D** yaw, **Q/E** roll, **P** pause, **M** map.

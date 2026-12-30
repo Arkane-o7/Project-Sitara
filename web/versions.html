@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07101c">
+<title>SITARA · Version log</title>
+<meta name="description" content="Play the latest SITARA flight challenge, assemble a rocket or fly a Gaganyaan rehearsal. See what changed and where our data comes from.">
+<link rel="icon" href="/src/mark.svg">
+<link rel="stylesheet" href="/src/versions.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="/signal.html"><img src="/src/mark.svg" alt="">SITARA</a>
+  <nav aria-label="Play">
+    <a href="/hangar.html?parts">Build rocket</a><a href="/flight.html">Missions</a>
+  </nav>
+</header>
+<main>
+  <h1>Version log</h1>
+  <article class="current">
+    <div>
+      <p class="edition">31 Dec 2026 &nbsp; / &nbsp; Browser challenge</p>
+      <h2>First Signal</h2>
+      <p>Can you catch all three shots in one flight? Photograph the rocket at 400 m, cross 100 km and release two Saathi satellites. Time your last shot as their solar wings unfold.</p>
+      <a class="play" href="/signal.html">Play First Signal <span aria-hidden="true">↗</span></a>
+      <a href="/signal.html?backend=gl&amp;quality=low">Low graphics</a>
+    </div>
+    <svg viewBox="0 0 480 400" aria-hidden="true">
+      <defs>
+        <radialGradient id="o" cx=".28" cy=".18" r=".82"><stop stop-color="#42669b"/><stop offset=".6" stop-color="#152a4e"/><stop offset="1" stop-color="#08121e"/></radialGradient>
+        <pattern id="c" width="11" height="13" patternUnits="userSpaceOnUse"><path fill="#5b85c1" d="M0 0h10v12H0z"/></pattern>
+        <g id="pair" stroke="#aec9ef" stroke-width="1.5">
+          <path d="M-27 0h54"/>
+          <path fill="url(#c)" d="M-77-13h55v26h-55zM22-13h55v26H22z"/>
+          <path stroke="#e3a85d" fill="#f6a44d" d="M-13-21h26v42h-26z"/>
+          <circle r="9" fill="#142e4b" stroke-width="3"/>
+          <path d="M-8-27H8M0-21v-6M-7 27H7M0 21v6"/>
+        </g>
+      </defs>
+      <g fill="none" stroke="#35517a" transform="rotate(-28 245 208)">
+        <ellipse cx="245" cy="208" rx="248" ry="125" stroke-dasharray="2 7"/>
+        <ellipse cx="245" cy="208" rx="213" ry="96"/>
+        <circle cx="245" cy="208" r="156" stroke-dasharray="2 5"/>
+        <circle cx="245" cy="208" r="116" fill="url(#o)" stroke="#557cb0"/>
+        <path d="M32 208a213 96 0 0 0 426 0" stroke="#a4c8ee"/>
+        <path d="M55 208a190 76 0 0 0 380 0" stroke-dasharray="4 4"/>
+        <circle cx="245" cy="304" r="4.5" fill="#ffba67" stroke="none"/>
+        <use href="#pair" transform="translate(95 276) rotate(40) scale(1.21)"/>
+        <use href="#pair" transform="translate(408 146) rotate(-8) scale(.72)"/>
+      </g>
+    </svg>
+  </article>
+  <article>
+    <p class="edition">30 Dec 2026 &nbsp; / &nbsp; Sandbox</p>
+    <div><h2>Open hangar</h2>
+      <p>Start with an empty bay. Drag parts or stages together across four diameters. Choose from 17 tanks, 12 engine models and 11 payloads. Save your design to a file or start with Swift and try nine engines at once.</p>
+      <a href="/hangar.html?parts">Enter the hangar →</a>
+    </div>
+  </article>
+  <article>
+    <p class="edition">30 Dec 2026 &nbsp; / &nbsp; Flight</p>
+    <div><h2>Take the controls</h2>
+      <p>Try First flight for help with steering and staging, or pick Quick launch to fly a fictional Gaganyaan rehearsal. Open the map, watch the low point of the orbit and plan a return to Earth.</p>
+      <a href="/flight.html">Choose a mission →</a> <a href="/history.html">Explore flight history →</a>
+    </div>
+  </article>
+  <section id="credits">
+    <h2>Flight notes &amp; credits</h2>
+    <p>SITARA is an independent educational game. The rehearsal, Saathi satellites and astronaut characters are fictional. Vehicles, terrain, atmosphere and flight systems are approximations. No agency endorses this project. Game progress stays in your browser.</p>
+    <details>
+      <summary>Earth, Moon, Mars and hardware</summary>
+      <p>Earth imagery adapted from NASA Earth Observatory, Reto Stöckli, Robert Simmon, Joshua Stevens and Miguel Román, NASA GSFC and Suomi NPP. Contains modified Copernicus Sentinel data 2026. Made with Natural Earth. Terrain from Mapzen, USGS GMTED2010 and SRTM, NOAA NCEI ETOPO1, Amante and Eakins (2009).</p>
+      <p>Land cover and vegetation sampled, reprojected and reduced for rendering under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. © <a href="https://doi.org/10.5281/zenodo.7254221">ESA WorldCover project 2021</a>. Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. <a href="https://doi.org/10.3929/ethz-b-000609802">ETH Global Canopy Height 10 m 2020 v1</a>. Lang, N., Jetz, W., Schindler, K. &amp; Wegner, J. D. (2023). <a href="https://doi.org/10.1038/s41559-023-02206-6">A high-resolution canopy height model of the Earth</a>. Nature Ecology &amp; Evolution.</p>
+      <p>Lunar imagery and terrain adapted from NASA SVS, Ernie Wright, NASA GSFC, Arizona State University LROC, LOLA, JAXA SELENE and Barker et al. (2016). Mars imagery courtesy NASA/JPL-Caltech and USGS. Relief from NASA PDS and the MGS MOLA team. Viking mosaic from USGS Astrogeology and NASA.</p>
+      <p>Launch vehicle references from DOS/ISRO. Face mesh adapted from Data Collection AB, Joel Palmius and Jonas Hauquier (CC0 1.0). See the registers below for individual credits, licences, modifications and uncertainties.</p>
+    </details>
+    <nav aria-label="Data and licences">
+      <a href="/credits.csv">Asset credits</a>
+      <a href="/sources.json">Sources</a>
+      <a href="/three-LICENSE.txt">Three.js</a>
+      <a href="/wasm-notices.txt">Simulation libraries</a>
+    </nav>
+  </section>
+</main>
+</body>
+</html>

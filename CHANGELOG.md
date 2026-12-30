@@ -1,6 +1,8 @@
 # Sitara changelog
 
 ## Unreleased
+- [First Signal](documentation/first-signal.md) adds a three-shot flight challenge, real photo downloads, best score and a playable version log. The original missions and open sandbox remain available.
+
 - [Four rocket sizes](documentation/construction.md#choose-a-size) bring small probes, satellite launchers, heavy cargo and mixed-diameter vehicles to the sandbox. Assemble 17 tanks, 12 engine models, 11 payloads, fins, rings and boosters. Edit five starter rockets and [move your designs](documentation/construction.md#move-a-design-between-builds) between builds.
 
 - [Build rocket](documentation/construction.md) is first on the title screen. Pick up real 3D components, preview the attachment, drag stages, copy tanks with their fuel, undo a drop and frame selected hardware. Touchscreen users can drag the part icon.
