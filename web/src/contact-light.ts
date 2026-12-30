@@ -7,25 +7,40 @@ import {ao} from 'three/addons/tsl/display/GTAONode.js'
 // The foreground and the room are rendered serially by the same renderer.
 // Reuse their largest allocation. AO uniforms belong to each camera.
 const targets=new WeakMap<T.WebGPURenderer,T.RenderTarget>()
+type Scale='cabin'|'hall'|'hull'|'off'
 
 // Never intercept the tracking camera's target, map, labels or HTML HUD.
 export function contactLight(renderer:T.WebGPURenderer,camera:T.PerspectiveCamera,low:boolean){
   if(low||!(renderer.backend instanceof T.WebGPUBackend))return
   const size=new T.Vector2()
   const optics=jetLens()
-  // This pass and the renderer's normal HDR buffer both hold linear
-  // radiance. Use the same colour space so a change of target alone
-  // doesn't generate a second set of material pipelines.
-  const target=targets.get(renderer)??new T.RenderTarget(1,1,{depthTexture:new T.DepthTexture(1,1),
-    samples:4,type:T.HalfFloatType,colorSpace:T.LinearSRGBColorSpace})
-  targets.set(renderer,target)
+  const standard=contactPass(renderer,camera,optics,1)
+  let detail:ReturnType<typeof contactPass>|undefined
+  const render=(draw:()=>void,cinematic=false,scale:Scale='cabin')=>{
+    if(renderer.getRenderTarget()){draw();return}
+    renderer.getDrawingBufferSize(size)
+    // WebGPU depth bindings have a fixed sample count. Keep the
+    // supersampled hull on a separate target and material pipeline.
+    // Allocate lazily so cabin and room cameras pay no extra cost.
+    const close=scale==='hull'&&size.x*size.y<=1920*1080&&Math.max(size.x,size.y)<=4096
+    const pass=close?(detail??=contactPass(renderer,camera,optics,2)):standard
+    pass(draw,cinematic,scale,size)
+  }
+  return Object.assign(render,{optics})
+}
+
+function contactPass(renderer:T.WebGPURenderer,camera:T.PerspectiveCamera,optics:ReturnType<typeof jetLens>,factor:1|2){
+  const target=(factor===1?targets.get(renderer):undefined)??new T.RenderTarget(1,1,{
+    depthTexture:new T.DepthTexture(1,1),samples:factor===1?4:0,
+    type:T.HalfFloatType,colorSpace:T.LinearSRGBColorSpace})
+  if(factor===1)targets.set(renderer,target)
   const depth=texture(target.depthTexture!)
   // r188 supports normal reconstruction from depth when the optional normal
   // texture is null. The matching DefinitelyTyped signature omits null.
   const ambient=ao(depth,null as unknown as T.Node,camera)
   // Two camera cuts can be submitted inside the same animation frame.
   ambient.updateBeforeType=T.NodeUpdateType.RENDER
-  ambient.resolutionScale=.5
+  ambient.resolutionScale=.5/factor
   ambient.radius.value=.145
   ambient.thickness.value=.095
   ambient.samples.value=16
@@ -51,7 +66,7 @@ export function contactLight(renderer:T.WebGPURenderer,camera:T.PerspectiveCamer
     // A seek or camera change can submit two different scenes inside
     // one animation frame. Recompute from this draw, never the last cut.
     glow.updateBeforeType=T.NodeUpdateType.RENDER
-    glow.setResolutionScale(.5)
+    glow.setResolutionScale(.5/factor)
     const finish=new T.NodeMaterial()
     finish.depthTest=false;finish.depthWrite=false
     // Preserve neutral midtones. Let only very bright speculars and
@@ -67,28 +82,15 @@ export function contactLight(renderer:T.WebGPURenderer,camera:T.PerspectiveCamer
     films.set(contact,film)
     return film
   }
-  const render=(draw:()=>void,cinematic=false,scale:'cabin'|'hall'|'hull'|'off'='cabin')=>{
+  return (draw:()=>void,cinematic:boolean,scale:Scale,size:T.Vector2)=>{
     ambient.radius.value=scale==='hall'?.71:scale==='hull'?.38:.145
     ambient.thickness.value=scale==='hall'?.28:scale==='hull'?.16:.095
-    if(renderer.getRenderTarget()){draw();return}
-    renderer.getDrawingBufferSize(size)
-    // Supersample hull details that flicker along thin panel edges.
-    // One linear tap resolves a 2 x 2 colour footprint, and each depth
-    // texel represents a single surface. Keep AO at half output size.
-    // Above the UHD pixel budget keep the existing four-sample MSAA.
-    const factor=scale==='hull'&&size.x*size.y<=1920*1080&&
-      Math.max(size.x,size.y)<=4096?2:1
-    const samples=factor===2?0:4
-    if(target.samples!==samples){
-      if(target.width===size.x*factor&&target.height===size.y*factor)target.dispose()
-      target.samples=samples
-    }
-    ambient.resolutionScale=.5/factor
+    // Resolve a 2 x 2 colour footprint with one linear tap. Each
+    // high-resolution depth texel belongs to just one surface.
     target.setSize(size.x*factor,size.y*factor)
     renderer.setRenderTarget(target)
     try{renderer.clear();draw()}finally{renderer.setRenderTarget(null)}
     const pass=cinematic?highlights(scale!=='off'):quad
     pass.render(renderer)
   }
-  return Object.assign(render,{optics})
 }

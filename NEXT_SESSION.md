@@ -4,11 +4,11 @@
 
 [Build a rocket](http://127.0.0.1:4185/hangar.html) · [Low graphics](http://127.0.0.1:4185/hangar.html?backend=gl&quality=low) · [Hangar guide](documentation/hangar.md). From the project root run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Launch Aaroh 01. Press **W** to nose forward and **G** to hand back to guidance. Use **3** for 20×, **1** for 1×, **4** for the map and **Space** to pause. Press **V** to change views, **F2** to take a photo or **F3** to record. See both boosters leave at T+135.
 
-**Daybreak.** Verify the combined package Sitara-Web-34b-Daybreak on 4383. Repeat earthlight, PACE=1 mission-shots, hangar and recording checks. The second Mac package and both recovery routes passed. See [the scene review](documentation/daybreak.md).
+**Daybreak.** Verify 34c on 4383, particularly the two transitions that exposed the earlier sample-count mismatch. Check paired films and flight control restoration. Use the second Mac archive and the [scene review](documentation/daybreak.md).
 
 [Fly reentry from your seat](http://127.0.0.1:4185/flight.html?practice=entry) · [Low graphics](http://127.0.0.1:4185/flight.html?practice=entry&backend=gl&quality=low) · [Flight guide](documentation/entry-piloting.md#from-the-cockpit). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter → X**. Tap **LEFT** three times. Choose **2** for 10×. At blackout compare the two estimated misses and choose **LEVEL**. **8** changes instruments. Use **F2** for a photo, **F3** to record and **F5** to save. Web-32 predates this display.
 
-Next on feature/flight-controls, merge the 920b149 depth buffers and horizon before connecting the tested programme core to the browser. The new web/test/programme.mjs still needs its Fleet button. Preserve the handoff below for 4383. Recheck strict lighting and the guided launch alongside the workshop. Keep solo history independent.
+Next on feature/flight-controls, connect the shared-clock pilot to Fleet, switching and save/replay. The new web/test/programme.mjs is still red at the Fleet button. Recheck the 19000 lighting toggle with a longer held-pose test. Keep the separate 4383 and native work below intact.
 
 **Mission lighting.** In .local/mission-light, check both quiet files and forecast including main, Unreal and Movies. UE crew playback, the window regression, launch and survey passed on High and Low. Refresh the standalone planet material after rebuilding. Continue with live visor reflections, ground steam and comparisons against artifacts/light/base-flight-motion. Preserve the parallel crew checkout.
 

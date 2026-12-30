@@ -170,7 +170,14 @@ export async function openScene(canvas:HTMLCanvasElement){
       camera.near=.025
       camera.far=46000
     }else{
-      const orbit=new T.Vector3().setFromSphericalCoords(distance,Math.PI/2-elevation,azimuth)
+      // At orbital altitude the horizon has dipped below the local
+      // horizontal. Track most of that angle in Follow, keeping a little
+      // sky behind the stack. Fade the correction out during steep manual
+      // tilts so the full range of the player's orbit control is retained.
+      const dip=Math.acos(s.radius/Math.max(s.radius,s.radius+s.height))
+      const rise=mode==='chase'?.84*dip*T.MathUtils.smoothstep(s.height,3200,76000):0
+      const pitch=elevation+Math.min(.72,rise)*(1-T.MathUtils.smoothstep(Math.abs(elevation),.16,1.32))
+      const orbit=new T.Vector3().setFromSphericalCoords(distance,Math.PI/2-pitch,azimuth)
       orbit.applyQuaternion(new T.Quaternion().setFromUnitVectors(up,verticalAxis))
       camera.position.copy(orbit).add(target)
       if(!studio&&s.height<distance*2)camera.position.y=Math.max(ground.y+1.5,camera.position.y)
@@ -253,7 +260,10 @@ export async function openScene(canvas:HTMLCanvasElement){
     const thin=1-T.MathUtils.smoothstep(s.height,22000,90000)
     const [e,n,z]=s.cloudDeck
     const circ=2*Math.PI*(s.radius+z)
-    earth.drift.value.set(-e/(circ*Math.hypot(s.origin[0],s.origin[1])*Math.hypot(...s.origin)),-2*n/circ)
+    // As in the crewed flight, the site origin is in metres. The
+    // longitude scale requires the cosine of latitude, a length ratio.
+    const cosLat=Math.hypot(s.origin[0],s.origin[1])/Math.hypot(...s.origin)
+    earth.drift.value.set(-e/(circ*cosLat),-2*n/circ)
     earth.sun.value.copy(sunlight)
     atmosphere.update(camera,sunlight,height,distance,daylight,0,0)
     sky.move(outer,height,{s:{...s,storm:null}})
