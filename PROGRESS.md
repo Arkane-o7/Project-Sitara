@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · [Two launchers, two satellites](research/sangam.md)
+
+- Sang01-before rejected the single satellite payload. Sang04-before lacked the second carrier observation. Sang06 caught a duplicate CTest registration. Sang07 rebuilt both pilots, passed 21 adjacent native tests and compared the same 226 docking commands across targets. From the worktree run `python3 tests/two_launch_docking.py --wasm build/wasm/pilot.mjs` and `python3 tests/sangam_events.py --wasm build/wasm/pilot.mjs`. See `artifacts/verify/sang07-{sangam,events,reference}.log` and `sang07adj-adj.log`.
+- At 225 m, release kept first moments and momentum. Each 220 kg payload drew a different impulse from the same assumed 37 J. Sampled rail clearance was at least 0.250 m. The 500 m exercise stopped at 15.020 m, locked, undocked and damaged the ports after forced contact at 0.433 m/s. Mixed payloads and a stale position after a burn were refused. The existing Setu transfer, Saathi, crew fixture, manual flight, recovery and exploration checks in that subset stayed green.
+- The Hangar probe at 4185 correctly failed on the missing mission in sang08-before-two-launch-docking. The flight core checkpoint is independent of the interface in progress. Web 43 remains playable at 4393.
+
 ## 2026-12-30 UTC · M5 · [Web 43 local archive](documentation/setu.md#web-43)
 
 - Rebuilt main pilots, staged 58 inputs and compared the two-launch flight in setu26. The setu27 ZIP-only build from a69da31 passed the extraction comparison of 101 files and the server check of 88 site files. Launch with `python3 .local/crew-loop/artifacts/package/Sitara-Web-43-Setu/serve_web.py --port 4393` from main. Setu28 opened offline and boarded on WebGL 2 and WebGPU. Additional flights and decoded media are pending verification. No source tag yet.

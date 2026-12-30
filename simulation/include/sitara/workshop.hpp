@@ -59,6 +59,9 @@ struct Workshop {
         bool recorded{};
     } watch;
     Twins twins{};
+    int busLink{}; // Flight sharing the two deployed single-bus payloads.
+    bool alignedForRelease() const;
+    Microsat releaseBus(int other);
     Spacewalk lab{};
     Voyage voyage{};
     Expedition expedition{};
@@ -86,7 +89,7 @@ struct Workshop {
     double pitch{90}, heading{90}, solidFuel{}, peak{}, peakQ{}, load{}, peakLoad{};
     double thrust{}, boosterThrust{}, pressure{}, startMass{}, estimate{}, lift{}, throttle{};
     bool launched{}, assisted{true}, automatic{true}, inserted{}, impact{}, torn{};
-    double payload() const {return capsule.active()?capsule.mass():landing.active()?Descent::dry+landing.fuel:expedition.active?probeDry+expedition.propellant:twins.flying()?360.:lab.load(design.payloadMass());}
+    double payload() const {return capsule.active()?capsule.mass():landing.active()?Descent::dry+landing.fuel:expedition.active?probeDry+expedition.propellant:busLink?580.:twins.flying()?360.:lab.load(design.payloadMass());}
     Mass mass() const;
     bool done() const { return impact || torn || landing.settled() || capsule.recovered(); }
     double time() const { return tick*.05-capsule.early; }

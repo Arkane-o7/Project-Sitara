@@ -55,11 +55,11 @@ double Stage::exhaust(double air) const {
 }
 double Design::payloadMass() const {
     // Each launch mass includes the adapter and any payload fairing.
-    constexpr double loads[]={1600,5000,8100,14700,1600,1600};
+    constexpr double loads[]={1600,5000,8100,14700,1600,1600,1600};
     return loads[payload];
 }
 double Design::payloadLength() const {
-    constexpr double lengths[]={6.8,3.7,6.3,10.8,6.8,6.8};
+    constexpr double lengths[]={6.8,3.7,6.3,10.8,6.8,6.8,6.8};
     return lengths[payload];
 }
 double Design::base(unsigned index) const {
@@ -88,7 +88,15 @@ Mass Workshop::mass() const {
         add(stage.dry()+fuel[i],Z*(z+.5*stage.length()),2,stage.length());
         z+=stage.length();
     }
-    add(payload(),Z*(z+.5*design.payloadLength()),1.8,design.payloadLength());
+    if(design.payload==6){
+        // Resolve the three payload masses separately so their actual
+        // lever arms survive the split, including spin-induced velocity.
+        add(580.,Z*(z+1.25),1.65,2.5);
+        if(!busLink){
+            add(220.,Z*(z+3.4),.78,1.3);
+            add(800.,Z*(z+2.75),2.08,6.8);
+        }
+    }else add(payload(),Z*(z+.5*design.payloadLength()),1.8,design.payloadLength());
     for(int i=0;i<solids;++i)add(data::dry[HS1]+solidFuel,strap(i),1.6,25.75);
     m.centre=m.centre/m.kg;
     m.inertia=m.inertia-(Vec3{1,1,1}*m.centre.dot(m.centre)-product(m.centre,m.centre))*m.kg;
@@ -337,7 +345,7 @@ void Workshop::advance() {
     body.att=rotate(body.att,m.inertia,torque,h);
     const auto axis=body.att.q.apply(Z);
     const auto yaw=axis.cross(rel.unit()).length();
-    const double length=design.height()-design.base(active)-(twins.flying()?3.4:0.);
+    const double length=design.height()-design.base(active)-(busLink?4.3:twins.flying()?3.4:0.);
     const double areaCd=(.39*pi*(4+solids*2.56)+.9*length*4*yaw*yaw);
     const auto impulse=axis*(thrust+boosterThrust);
     load=(impulse+drag(air,rel,areaCd)).length()/m.kg/g0;
@@ -478,6 +486,8 @@ void Workshop::snapshot(std::ostream& out) const {
        <<",\"finish\":"<<burn.finish<<",\"delivered\":"<<burn.delivered<<",\"request\":";
     xyz(out,burn.request);out<<'}';
     if(meeting.mode!=Meeting::idle){out<<",\"meeting\":";meeting.snapshot(out);}
+    if(design.payload==6)
+        out<<",\"busLink\":"<<busLink<<",\"pairReady\":"<<alignedForRelease();
     out<<",\"twins\":";twins.snapshot(out);
     out<<",\"lab\":";lab.snapshot(*this,out);
     out<<",\"journey\":";voyage.snapshot(*this,out);
@@ -517,7 +527,7 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
         if(command=="build") {
             Design next{};
             int count=0, motors=0;
-            if(!(in>>next.payload>>motors>>count)|| next.payload<0||next.payload>5||
+            if(!(in>>next.payload>>motors>>count)|| next.payload<0||next.payload>6||
                motors<0||motors>4||motors%2||count<1||count>6)return "Invalid blueprint";
             next.pairs=motors/2;
             for(int i=0;i<count;++i) {
@@ -755,6 +765,15 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
             return nullptr;
         }
         if(twins.flying()&&command!="step"){
+            if(command=="nextpair"&&end()){
+                const auto cue=twins.cue();
+                if(cue.empty())return "Choose a docking action first";
+                if(tick>2000000000-40000)return "Flight limit";
+                // Only stop on an observed change. The same holds, thrust,
+                // recoil and contact equations also drive continuous time.
+                for(int n=0;n<40000&&!done()&&twins.cue()==cue;++n)advance();
+                return nullptr;
+            }
             if(command=="link"&&twins.mode==Twins::docked){
                 int direction{};
                 if(!(in>>direction)||!end()||direction< -1||direction>1)return "Invalid transfer";

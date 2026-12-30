@@ -21,7 +21,7 @@ Vec3 components(State s,Vec3 delta){
 bool eligible(const Workshop& w){
     if(!w.launched||w.done()||(!w.inserted&&w.lever!=0)||w.solids||w.landing.active()||
        w.capsule.active()||w.twins.flying()||w.expedition.active||w.voyage.active||w.lab.occupied()||
-       w.watch.chaser||w.meeting.running()||w.burn.running()||w.active+1!=w.fuel.size())return false;
+       w.busLink||w.watch.chaser||w.meeting.running()||w.burn.running()||w.active+1!=w.fuel.size())return false;
     const auto el=elements(w.body.s,data::mu,data::radius);
     return el.bound&&el.periapsis>=150000&&el.apoapsis<=950000;
 }

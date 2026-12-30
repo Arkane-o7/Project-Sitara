@@ -522,6 +522,8 @@ For the analytic test, take P01's Earth gravitational parameter of 398600.435507
 | X54 | [NASA Johnson Space Center · JSC-49686, Introduction to Space Shuttle Rendezvous Guidance, Navigation, and Control, fourth edition](https://ntrs.nasa.gov/api/citations/20240003182/downloads/Introduction%20To%20Space%20Shuttle%20Rendezvous.pdf) | Sections 8.1–8.12, offset targeting, Lambert guidance, prediction and refinement. | Shuttle navigation concepts. Neither the game vehicle nor a flight implementation. |
 | X55 | [ESA · ATV Johannes Kepler rendezvous and docking step by step](https://blogs.esa.int/orion/2011/02/23/atv-johannes-kepler-rendezvous-docking-step-by-step/) | Approach gates, crew monitoring and stop authority. | ATV and ISS operations. No inference about Indian flight limits or controls. |
 | X56 | [ISRO · SpaDeX mission and January drift update](https://www.isro.gov.in/ISRO_EN/mission_SpaDeX.html) | Separation sequence from 20 km to 3 m and actual excess drift during an approach. | Same mission as X01. This was a co-launch. Setu uses different vehicles and launch times. |
+| X57 | [Rocket Lab · Advanced Lightband user’s manual 2003336F, section 4.17](https://www.rocketlabusa.com/assets/Uploads/2003336F-Advanced-Lightband-Users-Manual.pdf#page=23) | Spring work, relative speed and reduced mass during separation. | Different hardware. No Indian dispenser dimensions or performance. |
+| X58 | [Arianespace · Vega C user’s manual, issue 0 revision 0](https://www.ariane.group/app/uploads/sites/4/2024/10/Vega-C-users-manual-Issue-0-Revision-0-1.pdf#page=50) | Adapter and umbilical forces can contribute to tip-off at release. | Identifies additional uncertainties. No flight data for this payload. |
 
 ## Evidence protocol
 

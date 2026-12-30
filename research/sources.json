@@ -4426,5 +4426,23 @@
     "supports": "Separation sequence from 20 km to 3 m and actual excess drift during an approach.",
     "limit": "Same mission as X01. This was a co-launch. Setu uses different vehicles and launch times.",
     "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X57",
+    "publisher": "Rocket Lab",
+    "title": "Advanced Lightband user’s manual 2003336F, section 4.17",
+    "url": "https://www.rocketlabusa.com/assets/Uploads/2003336F-Advanced-Lightband-Users-Manual.pdf#page=23",
+    "supports": "Spring work, relative speed and reduced mass during separation.",
+    "limit": "Different hardware. No Indian dispenser dimensions or performance.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X58",
+    "publisher": "Arianespace",
+    "title": "Vega C user’s manual, issue 0 revision 0",
+    "url": "https://www.ariane.group/app/uploads/sites/4/2024/10/Vega-C-users-manual-Issue-0-Revision-0-1.pdf#page=50",
+    "supports": "Adapter and umbilical forces can contribute to tip-off at release.",
+    "limit": "Identifies additional uncertainties. No flight data for this payload.",
+    "reviewed": "2026-12-30"
   }
 ]

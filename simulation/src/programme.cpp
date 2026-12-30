@@ -23,6 +23,7 @@ void Programme::roster(std::ostream& out) const {
            <<",\"active\":"<<w.active<<",\"solids\":"<<w.solids
            <<",\"r\":";
         vec(w.body.s.r);out<<",\"v\":";vec(w.body.s.v);
+        if(w.busLink)out<<",\"busLink\":"<<w.busLink;
         if(w.meeting.mode!=Meeting::idle){
             out<<",\"meeting\":";
             w.meeting.snapshot(out);
@@ -71,10 +72,19 @@ std::string Programme::reply(std::string_view error,std::string response) {
     // the actual assembly, stage, attitude and centre of mass as well.
     // The extra observation lives outside the saved fleet transcript.
     const auto intact=[](const Workshop& w){
-        return !w.done()&&!w.capsule.active()&&!w.twins.flying()&&!w.lab.active()
+        return !w.done()&&!w.busLink&&!w.capsule.active()&&!w.twins.flying()&&!w.lab.active()
             &&!w.landing.active()&&!w.expedition.active&&!w.voyage.active
             &&!w.solids&&w.active+1==w.fuel.size();
     };
+    if(active&&current().twins.twoLaunch){
+        const auto& pilot=current();
+        const auto& other=ships.at(pilot.busLink);
+        if(!other.done()&&(pilot.twins.b.body.s.r-other.body.s.r).length()<25000.){
+            out<<",\"launcher\":{\"id\":"<<pilot.busLink<<",\"state\":";
+            other.snapshot(out);
+            out<<'}';
+        }
+    }
     if(active&&intact(current())){
         const auto& pilot=current();
         int partner=0;
@@ -155,6 +165,7 @@ std::string Programme::request(std::string_view line) {
         return response;
     }
     if(!active)return bench.request(line);
+    if(line=="alignpair"||line=="unpack")return deployPair(line=="alignpair");
     if(preview||confirm){
         if(line.size()>128)return reply("Invalid rendezvous request");
         const auto args=line.substr(preview?12:5);
@@ -190,7 +201,7 @@ std::string Programme::request(std::string_view line) {
         if(confirm)forecast.reset();
         return response+plot.str()+'}';
     }
-    if(clock>2000000000LL && (line.starts_with("nextmeet") || line.starts_with("step") || line.starts_with("burn") || line.starts_with("sail") || line.starts_with("nextland") || line.starts_with("nextentry") || line.starts_with("nextcue")))
+    if(clock>2000000000LL && (line.starts_with("nextpair") || line.starts_with("nextmeet") || line.starts_with("step") || line.starts_with("burn") || line.starts_with("sail") || line.starts_with("nextland") || line.starts_with("nextentry") || line.starts_with("nextcue")))
         return reply("Programme time limit reached");
     auto& primary=current();
     const auto before=primary.tick;

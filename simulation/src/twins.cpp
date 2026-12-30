@@ -73,6 +73,25 @@ Twins::Close Twins::measure() const {
             std::sqrt(offset.x*offset.x+offset.z*offset.z)};
 }
 
+std::string_view Twins::cue() const {
+    if(!twoLaunch)return {};
+    if(mode==departing)return "clear";
+    if(mode==backing)return "station";
+    if(mode==latched)return "lock";
+    if(mode!=holding&&mode!=approach)return {};
+    const auto x=measure();
+    if(stopAt<50. && x.gap>50.)return "fifty";
+    if(mode==holding){
+        if(std::abs(x.gap-stopAt)<.02 && std::abs(x.closing)<.005 &&
+           x.drift.length()<.007 && x.cross<.02 && x.tilt<1.)return {};
+        return "station";
+    }
+    if(x.gap>3.)return "three";
+    if(x.gap>1.)return "one";
+    if(x.gap>.1)return "final";
+    return "contact";
+}
+
 void Twins::release(){
     // Opposed springs separate the two buses without adding centre-of-mass speed.
     const auto n=(b.body.s.r-a.body.s.r).unit();
@@ -126,12 +145,22 @@ void Twins::advance(double world) {
         if(u>=1)mode=docked;
         return;
     }
+    // Independent dispensers eject radially. Coast clear of both rails
+    // before turning, and leave guidance off during the initial clearance.
+    if(twoLaunch&&ticks<=60){
+        for(auto* m:{&a,&b}){
+            m->body.s=coast(m->body.s,world,m->mass());
+            m->body.att=rotate(m->body.att,{27,39,32},{},h);
+        }
+        return;
+    }
     const auto x=measure();
     if(ticks>=200&&x.gap>.9)cleared=true;
     const auto omega=rotation(b.body.s);
     orient(a,point(x.axes,true),omega);
     orient(b,point(x.axes,false),omega);
-    if((mode==departing||mode==backing)&&x.gap>=stopAt-.75)mode=holding;
+    if((!twoLaunch||ticks>=200)&&(mode==departing||mode==backing)&&x.gap>=stopAt-.75)
+        mode=holding;
 
     Vec3 demand{};
     if(mode==manual && jetTicks>0){
@@ -196,7 +225,9 @@ void Twins::snapshot(std::ostream& out) const {
         out<<",\"q\":["<<q.w<<','<<q.u.x<<','<<q.u.y<<','<<q.u.z<<']'
            <<",\"mass\":"<<c.mass()<<",\"fuel\":"<<c.fuel<<",\"energy\":"<<c.energy<<",\"watts\":"<<c.watts<<'}';
     };
-    out<<"{\"mode\":\""<<modes[mode]<<"\",\"age\":"<<ticks*h
+    out<<"{\"mode\":\""<<modes[mode]<<"\"";
+    if(twoLaunch)out<<",\"twoLaunch\":true,\"cue\":\""<<cue()<<'"';
+    out<<",\"age\":"<<ticks*h
        <<",\"link\":"<<link<<",\"received\":"<<received<<",\"wing\":"<<wing
        <<",\"range\":"<<x.range<<",\"gap\":"<<x.gap<<",\"closing\":"<<x.closing
        <<",\"tilt\":"<<x.tilt<<",\"cross\":"<<x.cross<<",\"port\":"<<port
