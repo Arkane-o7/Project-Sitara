@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · [Web 39 Lohit](documentation/lohit.md#web-39)
+
+- Crew mars57 checked actual quality-specific downloads. mars58 built the ZIP, compared the extracted site, verified the launcher and served matching flight, history and hangar files on 4389. Both remote source branches and the peeled playable-m5-web-39-lohit tag matched 364ee1c. Main mars59 rebuilt the pilot and maps, checked 57 inputs and matched 36 programme and 167 Mars commands.
+- mars60 passed the extracted matrix linked above. mars61 verified the muted Mars clips. Inspected the wing view, two coast stills and decoded frames in mars60-plays.jpg. Forecast 116.870 GB including Unreal and Movies with 56.50 GB free. Device, native visual and sound limits stand. No public build.
+- Concurrent crew descent02 failed on the unknown lander payload. descent04 landed from the actual captured Moon orbit. descent05 caught nonzero thrust on the first coasting frame. The manual diversion also exposed an inverted attitude request leaving hover. After the terminal tilt and cutoff changes, descent06 passed the native diversion, guided landing and deliberate impact on the first LOLA terrain. These are local work in progress outside Web 39.
+
 ## 2026-12-30 UTC · M5 · [Higher resolution Mars](research/mars-flight.md#viking-colour-on-high)
 
 - Crew mars48 compared X42 and X37 in five windows. After SHA-256 verification, shared the closed source between the two ignored caches. mars52 reproduced the missing handoff. `python3 tools/mars_maps.py` in mars53 generated the matched 3,933,344-byte High JPEG. The Low image is unchanged. The mean absolute channel errors at 720 × 360 after a one-pixel blur are 1.99, 1.49 and 1.16 levels.
