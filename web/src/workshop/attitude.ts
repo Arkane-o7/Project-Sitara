@@ -14,9 +14,13 @@ export const turnDue=(s:State)=>hand(s)&&!orbit(s)&&!stageDue(s)&&!!(s.solidFuel
 
 // View down body +Z, +Y at the top of the dial. The spherical grid is
 // orthographic. Roll follows the entire quaternion even at vertical launch.
-function paint(ctx:CanvasRenderingContext2D,s:State){
+function paint(ctx:CanvasRenderingContext2D,s:State,orbital:boolean){
   const [w,x,y,z]=s.q
   const back=new Quaternion(x,y,z,w).normalize().conjugate()
+  if(s.parts){
+    const mount=new Quaternion().setFromAxisAngle(new Vector3(0,0,1),s.railYaw-Math.PI/2)
+    back.premultiply(mount)
+  }
   const u=new Vector3(...s.r).normalize()
   const e=new Vector3(-u.y,u.x,0).normalize()
   const n=new Vector3().crossVectors(u,e)
@@ -52,7 +56,19 @@ function paint(ctx:CanvasRenderingContext2D,s:State){
     c.fillStyle=col
     c.fillText(str,x,y)
   }
-  disc(107,'#07101def')
+  if(s.parts){
+    const rim=c.createLinearGradient(0,-108,0,108)
+    rim.addColorStop(0,'#a7b8c3')
+    rim.addColorStop(.24,'#3d5365')
+    rim.addColorStop(.63,'#263849')
+    rim.addColorStop(.9,'#567184')
+    rim.addColorStop(1,'#1b2d3c')
+    c.beginPath()
+    c.arc(0,0,109,0,Math.PI*2)
+    c.fillStyle=rim
+    c.fill()
+  }
+  disc(s.parts?103:107,'#07101def')
   stroke('#f1fcff80',1)
   c.save()
   disc(R,'#1c6595')
@@ -81,6 +97,11 @@ function paint(ctx:CanvasRenderingContext2D,s:State){
     if(a===0||Math.cos((s.pitch-a)*rad)<=0)continue
     parallel(a)
     stroke(a%30?'#d5edff50':'#eefaffaa',a%30?.8:1.25)
+    if(s.parts&&a&&a%30===0&&Math.abs(a-s.pitch)<56){
+      c.font='600 9.5px system-ui'
+      const cy=-R*Math.sin((a-s.pitch)*rad)
+      if(Math.abs(cy)<64)label(String(a),31,cy,'#f3fbff')
+    }
   }
   c.restore()
   // The longitude lines and compass letters rotate with the rocket.
@@ -123,8 +144,8 @@ function paint(ctx:CanvasRenderingContext2D,s:State){
     leg(h*90,v*90,h*outer,v*outer)
     stroke(a%30?'#c1d9e88c':'#e4f4ff',a%30?1:2)
   }
-  function marker(v:Vector3,aim:boolean){
-    const color=aim?'#ffb040':'#71ffdb'
+  function marker(v:Vector3,aim:boolean,reverse=false){
+    const color=reverse?'#ff9783':aim?'#ffb040':'#71ffdb'
     const d=Math.hypot(v.x,v.y),edge=v.z<=0
     c.save()
     const a=edge?R-5:Math.min(R-5,d*R)
@@ -133,6 +154,9 @@ function paint(ctx:CanvasRenderingContext2D,s:State){
     c.beginPath()
     if(edge){
       c.moveTo(-5,5);c.lineTo(0,-5);c.lineTo(5,5)
+    }else if(reverse){
+      c.arc(0,0,7,0,2*Math.PI)
+      c.moveTo(-8,-8);c.lineTo(8,8);c.moveTo(8,-8);c.lineTo(-8,8)
     }else if(aim){
       c.moveTo(0,-11);c.lineTo(11,0);c.lineTo(0,11);c.lineTo(-11,0);c.closePath()
     }else{
@@ -144,9 +168,13 @@ function paint(ctx:CanvasRenderingContext2D,s:State){
     stroke(color,2.8)
     c.restore()
   }
-  if(s.height>=100000||s.speed>1)
-    marker(new Vector3(...(s.height>=100000?s.v:s.surface)).normalize().applyQuaternion(back),false)
-  marker(direction(s.heading,s.target),true)
+  if(orbital||s.speed>1){
+    const v=new Vector3(...(orbital?s.v:s.surface)).normalize().applyQuaternion(back)
+    if(s.parts&&v.z<0)marker(v.clone().negate(),false,true)
+    marker(v,false)
+  }
+  if(!s.stick)marker(direction(s.heading,s.target),true)
+  else if(s.stick.mode&&s.stick.error>1)marker(new Vector3(...s.stick.target).applyQuaternion(back),true)
   c.beginPath()
   c.moveTo(-31,0);c.lineTo(-14,0);c.lineTo(-9,6)
   c.moveTo(31,0);c.lineTo(14,0);c.lineTo(9,6)
@@ -160,8 +188,8 @@ export function instruments(){
   const ball=$<HTMLCanvasElement>('#ball')
   const lesson=$('#lesson')
   const ctx=ball.getContext('2d')
-  let last:State|undefined
-  return (s:State,active:boolean)=>{
+  let last:State|undefined,lastFrame=false
+  return (s:State,active:boolean,orbital=s.height>=100000)=>{
     const due=active&&turnDue(s)
     const cut=active&&hand(s)&&orbit(s)&&!!s.lever
     lesson.hidden=!due&&!cut
@@ -177,12 +205,13 @@ export function instruments(){
     const nose=degrees(s.pitch)+' '+heading
     const aim=degrees(s.target)+' '+bearing(s.heading)
     text('actualDir',nose)
-    text('aimDir',aim)
-    const mode=s.height>=100000?'orbital':'surface'
+    text('aimDir',s.stick?(s.stick.mode<2?'—':aim):aim)
+    const mode=orbital?'orbital':'surface'
     const summary='Nose pitch and heading '+nose+'. Command '+aim+'. Mint ring shows '+mode+' velocity.'
     $('#angles').title=ball.title=summary
     ball.setAttribute('aria-label',summary)
-    if(ctx&&last!==s)paint(ctx,s)
+    if(ctx&&(last!==s||lastFrame!==orbital))paint(ctx,s,orbital)
     last=s
+    lastFrame=orbital
   }
 }

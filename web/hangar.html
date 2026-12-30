@@ -97,6 +97,41 @@
       </section>
     </main>
     <main id="flight" hidden>
+      <div id="deckReadouts" hidden>
+        <div id="compactRow" role="group" aria-label="Flight controls">
+          <button id="compactSteer">Steer</button>
+          <button id="compactPower">Power</button>
+          <button id="compactAttitude">Attitude</button>
+          <button id="compactStages">Stages</button>
+        </div>
+        <button id="velocityFrame" title="Switch surface and orbital speed" aria-label="Change speed reference">
+          <span id="velocityName"></span><b id="velocityValue"></b><small>m/s</small>
+        </button>
+        <section id="stageRack" aria-label="Propellant by stage">
+          <button id="resourceToggle" aria-expanded="false" aria-controls="supplyList">
+            <span>Stages</span><span id="stageMass"></span><span id="expandResources" aria-hidden="true">＋</span>
+          </button>
+          <div id="supplyList" tabindex="0" role="region" aria-label="Fuel remaining, scroll for all stages"></div>
+        </section>
+        <section id="stability" aria-label="Attitude controls">
+          <div id="switches">
+            <button id="lockPose" aria-keyshortcuts="T" title="Stability hold · T">SAS</button>
+            <button id="jets" aria-keyshortcuts="R" title="Reaction control jets use active fuel · R">RCS</button>
+            <button id="fine" aria-keyshortcuts="F" title="Fine control · F">Fine</button>
+          </div>
+          <select id="reference" aria-label="Hold a direction">
+            <option value="-1">Guidance</option><option value="0">Free rotation</option>
+            <option value="1">Hold attitude</option>
+            <option value="2">Orbit prograde</option><option value="3">Orbit retrograde</option>
+            <option value="4">Radial out</option><option value="5">Radial in</option>
+            <option value="6">Normal</option><option value="7">Anti-normal</option>
+            <option value="8">Surface prograde</option><option value="9">Surface retrograde</option>
+          </select>
+          <div id="controlEffort"></div>
+        </section>
+        <button id="mapSwitch" title="Toggle orbit map">Orbit map</button>
+        <div id="phaseHint"><kbd id="pressKey"></kbd><span id="keyHint"></span></div>
+      </div>
       <section id="instruments" aria-label="Flight instruments">
         <div id="time"></div>
         <div id="telemetry">
@@ -108,6 +143,10 @@
         <div id="orbitData">
           <div><small>Apogee</small><b id="apogee"></b></div>
           <div><small>Perigee</small><b id="perigee"></b></div>
+        </div>
+        <div id="energyLine" hidden>
+          <div><small>Pressure q</small><b id="dynamicQ"></b></div>
+          <div><small>Inclination</small><b id="orbitalTilt"></b></div>
         </div>
         <div id="entryData" hidden>
           <div><small id="thermalLabel">Heat · kW/m²</small><b id="entryHeat"></b></div>
@@ -167,6 +206,8 @@
           <button id="assist" aria-pressed="true">Guidance on</button>
           <div id="angles"><span>Nose</span><b id="actualDir"></b><span>Aim</span><b id="aimDir"></b></div>
           <div id="dpad">
+            <button data-axis="q" class="twist" hidden title="Roll left · Q" aria-label="Roll left">↶</button>
+            <button data-axis="e" class="twist" hidden title="Roll right · E" aria-label="Roll right">↷</button>
             <button data-axis="a" aria-label="Turn left" title="Turn left · A">←</button>
             <button id="handForward" data-axis="w" aria-label="Pitch forward" title="Lower the nose · W">↑</button>
             <button data-axis="s" aria-label="Pitch back" title="Raise the nose · S">↓</button>
@@ -175,8 +216,13 @@
         </div>
         <div id="power">
           <div id="fuel"></div>
+          <div id="engineOutput" hidden><span id="actualPower"></span><span id="motorState"></span></div>
           <label for="throttle">Liquid throttle <output id="percent"></output></label>
           <input type="range" id="throttle" min="0" max="100" step="1" value="100">
+          <div id="engineStops" hidden>
+            <button id="cut" title="Cut liquid throttle · X">Cut <kbd>X</kbd></button>
+            <button id="full" title="Full liquid throttle · Z">Full <kbd>Z</kbd></button>
+          </div>
         </div>
         <div id="release">
           <button id="meetStart" class="bright" hidden>Build second rocket</button>

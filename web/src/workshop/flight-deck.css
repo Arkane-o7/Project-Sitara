@@ -1,0 +1,289 @@
+/* Keep the camera lane between altimeter and speed selector clear. */
+#flight.pilotDeck{
+  --edge:clamp(14px,1.7vw,34px);--dial:clamp(148px,23vh,220px);
+  --seat:calc(var(--edge) + var(--dial));--deck-width:clamp(190px,18vw,258px);
+  --glass:linear-gradient(116deg,#0c1b2bf5,#08131fee);
+  --bezel:1px solid #9dc4da55;--shade:0 4px 20px #01091740,inset 0 1px #ffffff08;
+  background:linear-gradient(#040e1a85,#05132200 26%,#050e1800 58%,#000815bd);
+}
+#flight.pilotDeck :is(#instruments,#controls,#deckReadouts){display:contents}
+#flight.pilotDeck :is(#telemetry,#time,#progressBox,#velocityFrame,#stageRack,#power,#release,#steering,#stability,#timeControls,#cameras,#mapSwitch,#phaseHint){
+  position:absolute;background:var(--glass);border:var(--bezel);box-shadow:var(--shade);border-radius:10px
+}
+#flight.pilotDeck :is(button,select){font-size:13px;min-height:35px}
+#flight.pilotDeck #telemetry{
+  top:8px;left:50%;transform:translateX(-50%);width:340px;padding:8px 15px;z-index:2;
+  display:grid;grid-template-columns:1.48fr 1fr .7fr;align-items:center;
+  gap:14px;margin:0;white-space:nowrap;border-radius:9px 9px 20px 20px;
+  background:linear-gradient(170deg,#192c40fa,#060f19fa)
+}
+#flight.pilotDeck #telemetry>div:not(:first-child){padding-left:12px;border-left:1px solid var(--line)}
+#flight.pilotDeck #telemetry>div:nth-child(2){display:none}
+#flight.pilotDeck #telemetry b{margin:0;font-size:15px;line-height:26px}
+#flight.pilotDeck #telemetry small{font-size:10px;letter-spacing:.13em;text-transform:uppercase}
+#flight.pilotDeck #telemetry #altitude{font-size:20px;letter-spacing:-.045em}
+#flight.pilotDeck #climb{color:var(--mint)}
+#flight.pilotDeck #telemetry.risk{border-color:#ff9974}
+#flight.pilotDeck #telemetry.risk #load{color:#ff9974}
+#flight.pilotDeck #time,#flight.pilotDeck #orbitData,#energyLine,#flight.pilotDeck #progressBox{
+  margin:0;position:absolute;left:var(--edge);width:var(--deck-width);padding:9px 14px;
+  border:var(--bezel);border-radius:0;box-shadow:none;background:var(--glass)
+}
+#flight.pilotDeck #time{
+  top:var(--nav);border-radius:10px 10px 0 0;height:40px;font-size:16px;border-bottom:0;
+  display:flex;align-items:center;justify-content:space-between
+}
+#flight.pilotDeck #time::after{content:"MET";font:600 10px system-ui;letter-spacing:.12em;color:var(--dim)}
+#flight.pilotDeck #orbitData,#energyLine{
+  top:calc(var(--nav) + 40px);display:grid;grid-template-columns:1fr 1fr;gap:6px;
+  height:53px;border-bottom:0;padding-block:7px 0
+}
+#flight.pilotDeck #orbitData small,#energyLine small{font-size:11px;letter-spacing:0}
+#flight.pilotDeck #orbitData b,#energyLine b{font:14px var(--mono);display:block;white-space:nowrap;margin-top:2px}
+#energyLine{top:calc(var(--nav) + 93px);border-top:0;padding-top:0;height:46px}
+#flight.pilotDeck #progressBox{top:calc(var(--nav) + 139px);border-radius:0 0 10px 10px;padding-block:10px 12px}
+#flight.pilotDeck #progress{height:5px;margin:6px 0 8px}
+#flight.pilotDeck #advice{font-size:12px;line-height:1.45;color:#d4dee9}
+#flight.pilotDeck #timeControls{right:var(--edge);top:var(--nav)}
+#flight.pilotDeck #timeControls>*{min-width:75px}
+#flight.pilotDeck #mapSwitch{right:calc(var(--edge) + 172px);top:var(--nav);height:43px;color:#b2e2ff}
+#flight.pilotDeck #cameras{right:var(--edge);bottom:auto;top:calc(var(--nav) + 51px)}
+#flight.pilotDeck #cameras>*{padding-inline:10px}
+#flight.pilotDeck #phaseHint{
+  display:flex;align-items:center;gap:8px;bottom:calc(var(--edge) + 167px);
+  right:var(--edge);font-size:13px;padding:5px 11px 5px 6px;color:#dfedff
+}
+#flight.pilotDeck kbd{background:#253949;border:1px solid #547084;border-bottom-width:2px;border-radius:5px;
+  font:600 12px system-ui;display:inline-flex;align-items:center;justify-content:center;min-width:24px;padding:2px 6px}
+#flight.pilotDeck #phaseHint.next kbd{color:#251609;background:var(--tangerine);border-color:#ee9342}
+#flight.pilotDeck #phaseHint.next{border-color:#ffba72;color:#ffd5a1}
+#flight.pilotDeck:has(#lesson) #ball{
+  display:block;position:absolute;width:var(--dial);top:auto;
+  bottom:var(--edge);left:50%;right:auto;transform:translateX(-50%);
+  filter:drop-shadow(0 4px 8px #02081080)
+}
+#flight.pilotDeck #velocityFrame{
+  bottom:calc(var(--seat) - 3px);left:50%;width:max-content;transform:translateX(-50%);
+  display:flex;gap:5px;border-radius:20px;border-bottom:2px solid #81d9bc;
+  padding-inline:14px;background:#071724f7;line-height:1.1
+}
+#velocityName{font-size:12px;margin-right:4px;color:var(--mint)}
+#velocityValue{font:600 17px var(--mono)}
+#flight.pilotDeck #velocityFrame small{font-size:11px}
+#flight.pilotDeck #stageRack{
+  width:var(--deck-width);bottom:calc(var(--edge) + 50px);left:var(--edge);
+  overflow:hidden;border-radius:10px 10px 0 0;border-bottom:0;pointer-events:auto
+}
+#flight.pilotDeck #resourceToggle{
+  width:100%;justify-content:space-between;gap:5px;min-height:32px;font-size:12px;
+  padding:3px 10px;text-transform:uppercase;letter-spacing:.05em;color:#cbdaeb
+}
+#stageMass{font:12px var(--mono);text-transform:none;letter-spacing:0;color:var(--dim);margin-left:auto}
+#expandResources{font-size:16px}
+#supplyList{max-height:clamp(110px,25vh,260px);overflow:auto;overscroll-behavior:contain}
+#stageRack.detail #supplyList{max-height:40vh}
+.motorLine{
+  display:grid;grid-template-columns:24px 30px minmax(0,1fr);grid-template-rows:1fr 9px;
+  align-items:center;min-height:42px;padding:3px 11px 4px 5px;column-gap:4px;
+  border-top:1px solid var(--line);background:#101d2a
+}
+.motorLine.current{background:#142b3c}
+.motorLine>strong{font:12px var(--mono);text-align:center;color:#cedded;grid-row:1/3}
+.motorLine.current>strong{color:#ffc084}
+.motorLine .componentIcon{width:30px;height:30px;grid-row:1/3}
+#supplyList:focus-visible{outline-offset:-3px}
+.feedLabel{display:flex;justify-content:space-between;gap:5px;align-items:center;font-size:12px}
+.feedLabel span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.feedLabel b{font:11px var(--mono);white-space:nowrap;color:#bfeada}
+.cellGauge{height:5px;border-radius:1px;background:#020c14;overflow:hidden;position:relative}
+.cellGauge i{display:block;background:#75dabb;width:100%;height:100%;transform-origin:left}
+.cellGauge::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#071826ab calc(10% - 1px) 10%)}
+.motorLine.reserve .feedLabel b{color:#ffbf84}
+.motorLine.reserve .cellGauge i{background:#ffad65}
+.motorLine.supply{min-height:34px;background:#071422}
+.motorLine.supply .componentIcon{width:23px;height:23px;justify-self:end}
+#flight.pilotDeck #release{
+  bottom:var(--edge);left:var(--edge);border-radius:0 0 10px 10px;
+  width:var(--deck-width);min-width:0;display:flex;flex-direction:row;gap:3px;
+  padding:5px;height:50px;pointer-events:auto
+}
+#flight.pilotDeck #release button{min-width:0;min-height:36px;padding:3px 6px;font-size:12px;flex:1;line-height:1.16}
+#flight.pilotDeck #stage:disabled{background:#394d60;color:#e4f3fc;opacity:1}
+#flight.pilotDeck #power,#flight.pilotDeck #stability{
+  width:164px;bottom:calc(var(--edge) + 14px);
+  min-width:0;padding:9px 11px;justify-content:center;display:flex;flex-direction:column;
+  gap:6px;pointer-events:auto
+}
+#flight.pilotDeck #stability{left:calc(50% + var(--dial) / 2 + 12px)}
+#flight.pilotDeck #power{right:calc(50% + var(--dial) / 2 + 12px)}
+#flight.pilotDeck #power label{font-size:12px;gap:0;color:var(--dim)}
+#flight.pilotDeck #throttle{min-height:18px}
+#flight.pilotDeck #percent{font:13px var(--mono);color:#ffbf83}
+#flight.pilotDeck #fuel{display:none}
+#engineOutput,#engineStops,#switches{display:flex;gap:3px;align-items:center;justify-content:space-between}
+#actualPower{font:14px var(--mono)}
+#motorState{text-transform:uppercase;font-size:10px;letter-spacing:.06em;color:var(--mint)}
+#flight.pilotDeck #switches button,#flight.pilotDeck #engineStops button{
+  flex:1;padding:0 3px;min-width:0;font-size:12px;min-height:32px;gap:4px;border:1px solid var(--line);background:#182b40
+}
+#flight.pilotDeck #switches button[aria-pressed=true]{background:#173e3b;color:#a6ffdc;border-color:#6dceab99}
+#flight.pilotDeck #engineStops kbd{font-size:10px;min-width:17px;padding:0 3px}
+#flight.pilotDeck #reference{font-size:12px;padding:0 5px;min-height:31px;width:100%}
+#controlEffort{font:12px var(--mono);text-align:center;color:#c6d5e4}
+#flight.pilotDeck #steering{
+  right:var(--edge);bottom:var(--edge);width:var(--deck-width);padding:8px;
+  align-items:center;gap:6px;pointer-events:auto
+}
+#flight.pilotDeck #assist{padding:0 9px;background:#1a2f42;min-height:35px;color:#deedff}
+#flight.pilotDeck #assist[aria-pressed=true]{color:var(--mint);border-color:#6dbd9c88}
+#flight.pilotDeck #angles{min-width:0;grid-template-columns:1fr;justify-items:end;gap:3px;padding-right:4px}
+#flight.pilotDeck #angles span{display:none}
+#flight.pilotDeck #angles b{font:12px var(--mono)}
+#flight.pilotDeck #dpad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:4px}
+#flight.pilotDeck #dpad button{min-width:0;min-height:39px;font-size:18px;gap:5px;padding:0 3px}
+#flight.pilotDeck #dpad button::before{content:attr(data-axis);text-transform:uppercase;color:#c5d7e9;font-size:11px}
+#flight.pilotDeck #dpad [data-axis=w]{grid-area:1/2}
+#flight.pilotDeck #dpad [data-axis=e]{grid-area:1/3}
+#flight.pilotDeck #dpad .twist{font-size:20px;color:#ffc693}
+#flight.pilotDeck #caption{left:auto;right:var(--edge);top:calc(var(--nav) + 105px);bottom:auto;max-width:222px;transform:none}
+#interface:has(#flight.pilotDeck:not([hidden])) #notice{top:78px}
+
+#compactRow{display:none}
+#flight.pilotDeck #lesson{display:none}
+#flight.pilotDeck #timeControls,#flight.pilotDeck #cameras{left:auto}
+#flight.pilotDeck #stageRack.detail{z-index:3}
+#flight.pilotDeck #stageRack.detail #supplyList{max-height:min(50vh,calc(100vh - var(--nav) - 110px))}
+@media(max-width:1020px){
+  #flight.pilotDeck{--edge:9px;--deck-width:clamp(158px,21vw,190px);--dial:clamp(119px,min(16vw,22vh),158px)}
+  #flight.pilotDeck #telemetry{width:274px;gap:5px;border-radius:8px;padding:4px 8px}
+  #flight.pilotDeck #telemetry #altitude{font-size:16px}
+  #flight.pilotDeck #telemetry>div:not(:first-child){padding-left:6px}
+  #flight.pilotDeck #telemetry b{font-size:13px}
+  #flight.pilotDeck #power,#flight.pilotDeck #stability{
+    width:clamp(125px,16vw,155px);padding:7px;gap:6px;bottom:var(--edge)
+  }
+  #flight.pilotDeck #power{right:calc(50% + var(--dial) / 2 + 5px)}
+  #flight.pilotDeck #stability{left:calc(50% + var(--dial) / 2 + 5px)}
+  #flight.pilotDeck #switches button,#flight.pilotDeck #engineStops button{font-size:11px;padding:1px 2px}
+  #flight.pilotDeck #reference{font-size:11px}
+  #flight.pilotDeck #power label,#controlEffort,#actualPower,#flight.pilotDeck #percent{font-size:11px}
+  #flight.pilotDeck #assist{font-size:11px;padding-inline:4px}
+  #flight.pilotDeck #steering{padding:6px;gap:4px}
+  #flight.pilotDeck #dpad button{min-height:33px;font-size:15px}
+  #flight.pilotDeck #release button{font-size:11px;padding:0 3px}
+  #flight.pilotDeck #angles b{font-size:11px}
+  #flight.pilotDeck #phaseHint{bottom:calc(var(--edge) + 135px)}
+  #flight.pilotDeck #time,#flight.pilotDeck #orbitData,#energyLine,#flight.pilotDeck #progressBox{padding-inline:9px}
+  #flight.pilotDeck #orbitData b,#energyLine b{font-size:12px}
+  .motorLine{grid-template-columns:17px 22px minmax(0,1fr);min-height:37px;padding:3px 6px}
+  .motorLine .componentIcon{width:23px;height:23px}
+  .feedLabel,.feedLabel b{font-size:10px}
+}
+@media(max-height:620px){
+  #flight.pilotDeck{--edge:8px;--dial:126px}
+  #flight.pilotDeck #energyLine{display:none}
+  #flight.pilotDeck #progressBox{top:calc(var(--nav) + 93px)}
+  #flight.pilotDeck #supplyList{max-height:108px}
+  #flight.pilotDeck #stageRack.detail #supplyList{max-height:calc(100vh - var(--nav) - 127px)}
+}
+
+@media(max-width:749px),(max-height:509px){
+  #flight.pilotDeck{
+    --edge:5px;--row:clamp(180px,62vw,315px);--rail-width:clamp(76px,24vw,160px);
+    --dial:clamp(80px,16vh,137px);--seat:calc(133px + var(--dial))
+  }
+  #flight.pilotDeck :is(#progressBox,#energyLine,#phaseHint){display:none}
+  #flight.pilotDeck #compactRow{
+    position:absolute;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;
+    left:5px;right:5px;bottom:97px;background:#081523eb;min-height:34px;border-radius:7px
+  }
+  #flight.pilotDeck #compactRow button{min-width:0;min-height:34px;padding:0 1px;font-size:12px}
+  #flight.pilotDeck:not([data-sheet=Steer]) #steering,
+  #flight.pilotDeck:not([data-sheet=Power]) #power,
+  #flight.pilotDeck:not([data-sheet=Attitude]) #stability,
+  #flight.pilotDeck:not([data-sheet=Stages]) #stageRack{display:none}
+  #flight.pilotDeck :is(#steering,#power,#stability,#stageRack){
+    left:auto;right:5px;bottom:5px;width:var(--row);max-width:none;height:87px;
+    border:var(--bezel);border-radius:9px;padding:5px;gap:4px
+  }
+  #flight.pilotDeck #release{
+    bottom:5px;left:5px;height:87px;width:calc(100% - var(--row) - 15px);
+    border-radius:9px;flex-flow:column;padding:4px;gap:2px;overflow:auto
+  }
+  #flight.pilotDeck #release button{font-size:12px;min-height:36px;padding:0 1px}
+  #flight.pilotDeck #steering{grid-template-columns:auto 1fr;grid-template-rows:1fr 1fr;column-gap:5px;row-gap:0}
+  #flight.pilotDeck #steering #dpad{grid-column:2;grid-row:1/3;gap:3px}
+  #flight.pilotDeck #dpad button{padding:0;font-size:16px;min-height:36px}
+  #flight.pilotDeck #dpad button::before{display:none}
+  #flight.pilotDeck #assist{min-height:34px;padding:0 5px}
+  #flight.pilotDeck #angles{justify-items:center;padding:0}
+  #flight.pilotDeck #angles b{font-size:10px}
+  #flight.pilotDeck[data-sheet=Power] #power{display:grid;grid-template-columns:1fr 57px;grid-template-rows:20px 17px 1fr;padding:5px 8px}
+  #flight.pilotDeck #power label{grid-column:1;grid-row:2}
+  #flight.pilotDeck #throttle{grid-column:1;grid-row:3}
+  #flight.pilotDeck #engineStops{grid-column:2;grid-row:1/4;display:flex;flex-direction:column;align-items:stretch}
+  #flight.pilotDeck #engineStops kbd{display:none}
+  #flight.pilotDeck[data-sheet=Attitude] #stability{display:grid;grid-template-columns:1fr 60px;grid-template-rows:1fr 1fr}
+  #flight.pilotDeck #switches{grid-column:1/3}
+  #flight.pilotDeck #controlEffort{white-space:normal;line-height:1.15;font-size:10px}
+  #flight.pilotDeck #stageRack{padding:0}
+  #flight.pilotDeck #stageRack #resourceToggle{min-height:28px;padding:0 5px}
+  #flight.pilotDeck #stageRack:not(.detail) #supplyList{max-height:57px}
+  #flight.pilotDeck #stageRack.detail{height:87px}
+  #flight.pilotDeck #stageRack.detail #supplyList{max-height:57px;scrollbar-color:#9ebed2 #0b1823}
+  #flight.pilotDeck .motorLine{min-height:27px;padding:1px 5px;grid-template-rows:1fr 7px}
+  #flight.pilotDeck:has(#lesson) #ball{bottom:133px}
+  #flight.pilotDeck #velocityFrame{
+    min-height:27px;margin:0;gap:3px;padding:0 8px;font-size:11px;
+    white-space:nowrap;bottom:calc(var(--seat) - 1px)
+  }
+  #velocityValue{font-size:14px}
+  #velocityName,#flight.pilotDeck #velocityFrame small{font-size:10px}
+  #flight.pilotDeck #telemetry{
+    width:min(300px,100% - 10px);top:var(--nav);padding:4px 10px;gap:6px;
+    border-radius:8px
+  }
+  #flight.pilotDeck #telemetry b,#flight.pilotDeck #telemetry #altitude{font-size:13px;line-height:18px}
+  #flight.pilotDeck #telemetry small{font-size:10px;letter-spacing:0}
+  #flight.pilotDeck #time,#flight.pilotDeck #orbitData{width:var(--rail-width);padding:3px 4px;left:5px}
+  #flight.pilotDeck #time{top:calc(var(--nav) + 49px);font-size:10px;height:27px;letter-spacing:0;justify-content:center}
+  #flight.pilotDeck #time::after{display:none}
+  #flight.pilotDeck #orbitData{top:calc(var(--nav) + 76px);grid-template-columns:1fr;
+    gap:4px;height:auto;padding:5px 3px 7px;text-align:center;border-radius:0 0 8px 8px;border:var(--bezel)}
+  #flight.pilotDeck #orbitData b{font-size:11px}
+  #flight.pilotDeck #timeControls,#flight.pilotDeck #cameras,#flight.pilotDeck #mapSwitch{
+    right:5px;padding:2px;gap:2px;top:calc(var(--nav) + 49px);
+    width:var(--rail-width);max-width:110px;flex-direction:column;border:var(--bezel);
+    background:#091728eb;display:flex;left:auto
+  }
+  #flight.pilotDeck #timeControls>*,#flight.pilotDeck #cameras>*{
+    width:100%;font-size:11px;min-height:31px;padding:0 3px;min-width:0;max-width:none
+  }
+  #flight.pilotDeck #mapSwitch{top:calc(var(--nav) + 123px);height:33px;min-height:32px;font-size:12px}
+  #flight.pilotDeck #cameras{top:calc(var(--nav) + 160px);bottom:auto}
+  #flight.pilotDeck #caption{
+    right:auto;left:6px;bottom:140px;top:auto;width:27vw;padding:4px 5px;
+    text-align:left;font-size:10px;max-height:60px;overflow:auto
+  }
+  #interface:has(#flight.pilotDeck:not([hidden])) #notice{top:auto;bottom:132px;font-size:12px}
+}
+@media(max-height:509px) and (orientation:landscape){
+  #flight.pilotDeck{--dial:clamp(74px,23vh,106px);--seat:calc(6px + var(--dial));--row:clamp(188px,38vw,304px)}
+  #flight.pilotDeck #compactRow{left:auto;width:var(--row);bottom:95px}
+  #flight.pilotDeck #compactRow button{font-size:11px;min-height:32px}
+  #flight.pilotDeck #release{width:clamp(112px,23vw,190px)}
+  #flight.pilotDeck:has(#lesson) #ball{bottom:5px}
+  #flight.pilotDeck #telemetry{top:4px;width:210px;padding:2px 6px}
+  #flight.pilotDeck #telemetry b,#flight.pilotDeck #telemetry #altitude{font-size:12px}
+  #flight.pilotDeck #time,#flight.pilotDeck #orbitData{width:var(--rail-width)}
+  #flight.pilotDeck #time{top:var(--nav);font-size:12px}
+  #flight.pilotDeck #orbitData{top:calc(var(--nav) + 27px);grid-template-columns:1fr 1fr;gap:1px}
+  #flight.pilotDeck #orbitData b{font-size:10px}
+  #flight.pilotDeck #cameras,#flight.pilotDeck #timeControls{
+    width:var(--row);max-width:222px;flex-direction:row;top:var(--nav)
+  }
+  #flight.pilotDeck #cameras{top:calc(var(--nav) + 42px)}
+  #flight.pilotDeck #cameras select{width:86px;flex:none}
+  #flight.pilotDeck #mapSwitch{top:calc(var(--nav) + 84px);min-height:30px;width:77px}
+  #flight.pilotDeck #caption{bottom:100px;width:22vw}
+}

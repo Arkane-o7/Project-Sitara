@@ -1,6 +1,12 @@
 # SITARA
 ### Fly an Indian spacecraft from launch through recovery
 
+[Fly the parts build](http://127.0.0.1:4528/hangar.html?parts) · [Low graphics](http://127.0.0.1:4528/hangar.html?parts&backend=gl&quality=low) · [Flight controls](documentation/airframe.md). From the main checkout run `python3 -m http.server 4528 --bind 127.0.0.1 --directory .local/airframe/artifacts/verify/stick18-site`. Choose **Fly by hand**. Space launches and stages. P pauses, M opens the map.
+
+
+[Fly by hand](http://127.0.0.1:4526/hangar.html?parts) · [Low graphics](http://127.0.0.1:4526/hangar.html?parts&backend=gl&quality=low) · [Controls](documentation/airframe.md). From main run `npm --prefix .local/airframe/web run dev -- --port 4526 --force`. Development reloads on source changes.
+
+
 [Assemble a rocket](http://127.0.0.1:4527/hangar.html?parts) · [Low graphics](http://127.0.0.1:4527/hangar.html?parts&backend=gl&quality=low) · [Parts guide](documentation/airframe.md). From main run `npm --prefix .local/airframe/web run preview -- --port 4527 --outDir ../artifacts/verify/frame18-site` to restart this local preview.
 
 [Rewind a solo launch](http://127.0.0.1:4185/hangar.html) · [Low graphics](http://127.0.0.1:4185/hangar.html?backend=gl&quality=low). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Open **Flight log → Rewind ascent**. Choose an event or drag back, pause and select **Fly from here**. Both attempts stay under **My rockets → Flight history**. [Controls and limits](documentation/ascent-replay.md).

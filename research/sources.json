@@ -4480,5 +4480,23 @@
     "supports": "A force aft of the centre of mass can oppose angular disturbance. Pivoted engines control many large rockets.",
     "limit": "Qualitative direction check only. No coefficients for the fictional fins.",
     "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X63",
+    "publisher": "NASA Glenn",
+    "title": "Rocket Rotations, Controlling the Attitude",
+    "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/rocket-rotations/",
+    "supports": "Body axes pass through the mass centre. A tilted thrust vector induces a pitching or yawing moment.",
+    "limit": "Qualitative check. It gives no rate, joint limit or avionics model for these game designs.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X64",
+    "publisher": "ESA",
+    "title": "European Service Module Propulsion, Three engine classes",
+    "url": "https://www.esa.int/articles/about-us/directorates/human-and-robotic-exploration/moon/artemis/european-service-module-propulsion",
+    "supports": "Main pitch and yaw gimbal and separate reaction controls with smaller thrusters.",
+    "limit": "Different spacecraft. No numerical performance or layout was transferred to the workshop.",
+    "reviewed": "2026-12-30"
   }
 ]

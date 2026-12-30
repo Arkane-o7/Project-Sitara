@@ -30,7 +30,7 @@ void Programme::remember(std::string_view line){
         replay.finished=bench.tick>span||bench.done();
         return;
     }
-    if(verb!="helm"&&verb!="roll"&&verb!="stage"&&verb!="ignite"){
+    if(verb!="helm"&&verb!="stick"&&verb!="roll"&&verb!="stage"&&verb!="ignite"){
         // Stop before the first orbital plan, deployment or return action.
         replay.finished=true;
         return;
@@ -42,7 +42,8 @@ void Programme::remember(std::string_view line){
         command+=" "+std::to_string(int(bench.pitch))+" "+std::to_string(int(bench.heading))+
             " "+std::to_string(bench.lever)+" "+std::to_string(int(bench.assisted))+
             " "+std::to_string(int(bench.automatic));
-    }else if(verb=="roll")command+=" "+std::to_string(bench.bank);
+    }else if(verb=="stick")command=bench.stick.format(bench.lever,bench.automatic);
+    else if(verb=="roll")command+=" "+std::to_string(bench.bank);
     replay.actions.push_back({bench.tick,std::move(command)});
 }
 

@@ -71,7 +71,12 @@ export type Meeting=Approach&({mode:'depart'|'drift'|'brake'|'settle'|'cancelled
 export type MeetingPath=Approach&{
   reserve:number,miss:number,mismatch:number,minHeight:number,closest:number,arc:V3[],reference:V3[]
 }
+export type Stick={
+  pitch:number,yaw:number,roll:number,mode:number,slew:number,jets:boolean,
+  flow:number,deflection:number,error:number,target:V3,torque:V3
+}
 export type State={
+  stick?:Stick,rates?:V3
   parts?:boolean,strap?:number,solidDuration?:number
   ignition?:{delay:number,trigger:number,first:number,prompt?:number}
   meeting?:Meeting

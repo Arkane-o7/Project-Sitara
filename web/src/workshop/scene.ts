@@ -264,6 +264,21 @@ export async function openScene(canvas:HTMLCanvasElement){
     }
   }
   function replayArea(area?:HTMLElement){playback=area?.getBoundingClientRect()}
+  let fuselage:{bottom:number,top:number,radius:number}|undefined
+  function flightBounds(){
+    if(mode!=='chase'||!fuselage)return
+    const box=new T.Box2()
+    const {bottom,top,radius}=fuselage
+    for(const y of [bottom,top]){
+      for(let i=0;i<16;i++){
+        const a=i*Math.PI/8
+        const p=new T.Vector3(Math.cos(a)*radius,y,Math.sin(a)*radius)
+          .applyMatrix4(model.collection.matrixWorld).project(camera)
+        box.expandByPoint(new T.Vector2((p.x+1)*canvas.clientWidth*.5,(1-p.y)*canvas.clientHeight*.5))
+      }
+    }
+    return {left:box.min.x,top:box.min.y,right:box.max.x,bottom:box.max.y}
+  }
   function assemblyY(){
     const point=(h:number)=>{
       const p=new T.Vector3(0,h,0).applyMatrix4(model.collection.matrixWorld).project(camera)
@@ -274,11 +289,15 @@ export async function openScene(canvas:HTMLCanvasElement){
   function focus(s:State,route?:Route){
     const width=canvas.clientWidth,height=canvas.clientHeight,aspect=width/height
     const studio=mode==='design'
+    const lane=mode==='chase'&&s.parts&&!playback&&document.querySelector<HTMLElement>('#flight.pilotDeck:not([hidden]) #velocityFrame')
+    const clearTo=lane?lane.getBoundingClientRect().top:0
+    const clearFrom=clearTo?document.querySelector<HTMLElement>('#telemetry')!.getBoundingClientRect().bottom:0
     const sheet=studio&&modelDraft?document.getElementById('bayViewport')?.getBoundingClientRect():undefined
     const span=catalogue?.boosters[(modelDraft?.strap??0)-1]?.length??25.75
     const length=studio&&modelDraft?Math.max(7,model.top,modelDraft.boosters?span:0):
       Math.max(8,s.length-s.base,s.solids?span:0)
     if(studio)frameHeight=length
+    fuselage=s.parts?{bottom:s.base,top:s.length,radius:2.15}:undefined
     const x=studio?Math.min(.65,Math.max(.45,aspect*.46)):.58
     const narrow=width<=730&&height>500
     let vertical=narrow?(studio?.342:.364):studio?.70:.55
@@ -298,6 +317,7 @@ export async function openScene(canvas:HTMLCanvasElement){
         designOffset=(height-upper-lower.top)*.5
       }
     }
+    if(clearTo)vertical=Math.min(.59,.88*Math.max(80,clearTo-clearFrom)/height)
     if(playback&&mode==='chase')vertical=Math.min(.6,.8*playback.height/height)
     const mult=studio&&(narrow||sheet?.width)?1:Math.min(1,aspect*x*2.36)
     const distance=length*zoom/(2*Math.tan(fov*Math.PI/360)*vertical*mult)
@@ -561,7 +581,7 @@ export async function openScene(canvas:HTMLCanvasElement){
     outer.clearViewOffset()
     if(!studio&&mode!=='map'){
       const pairView=mode==='formation'||mode==='reverse'
-      const offset=playback?(height-playback.top-playback.bottom)*.5:pairView&&aspect>=1?height*(height<=500?.139:width<=1050?.119:.083):s.capsule?(narrow?-height*.012:height*.035):narrow||(j||m)&&mode==='track'?0:s.landing?height*(height<460?.056:.018):m&&height<=500?height*.093:Math.min(52,height*.065)
+      const offset=clearTo?(height-clearTo-clearFrom)*.5:playback?(height-playback.top-playback.bottom)*.5:pairView&&aspect>=1?height*(height<=500?.139:width<=1050?.119:.083):s.capsule?(narrow?-height*.012:height*.035):narrow||(j||m)&&mode==='track'?0:s.landing?height*(height<460?.056:.018):m&&height<=500?height*.093:Math.min(52,height*.065)
       const compactFollow=s.twins?.twoLaunch&&mode==='chase'&&!narrow&&width<=1050
       const dx=compactFollow?-width*.158:pairView?(narrow?0:-width*(width<=1050?.082:.018)):s.landing&&height<460?-width*.064:
         (s.capsule||s.twins||s.landing&&mode!=='mounted'||m&&mode==='chase'||hiking&&mode!=='mounted')&&!narrow?-Math.min(124,width*.10):0
@@ -792,7 +812,7 @@ export async function openScene(canvas:HTMLCanvasElement){
     saveCamera,replayArea,atlas:earth.day.image as HTMLImageElement,draw,prepareMoon,prepareMars,prepareLanding,forecast,contact:companion.set,rendezvous:chart.rendezvous,trail:chart.trail,fleet:chart.display,rebuild,pick:(x:number,y:number)=>pick(x,y) as number|undefined,switchTo,turn,dolly,backend,mode:()=>mode,reset:()=>switchTo(mode),
     mix:(s:State,rate:number)=>mode==='map'||mode==='design'||s.journey||s.planet?undefined:listen(s,camera,ground,rate,s.capsule?Math.hypot(...relative(s)):undefined),
     optics:()=>fov,setLens:(degrees:number)=>{fov=degrees},
-    stats:()=>({backend,mode,low,assembly:mode==='design'?assemblyY():undefined,formation:companion.stats(camera),capsule:returning?.root.visible?returning.stats():undefined,ground:soil?.stats(),lander:lander?.root.visible?lander.stats():undefined,lab:lab?.map.visible?{
+    stats:()=>({backend,mode,low,fuselage:flightBounds(),assembly:mode==='design'?assemblyY():undefined,formation:companion.stats(camera),capsule:returning?.root.visible?returning.stats():undefined,ground:soil?.stats(),lander:lander?.root.visible?lander.stats():undefined,lab:lab?.map.visible?{
         screen:lab.suit.getWorldPosition(new T.Vector3()).project(camera).toArray(),
         position:lab.suit.position.toArray(),visible:lab.suit.visible}:undefined,moon:onTransfer&&!probe?.root.visible?moon?.stats():undefined,
       mars:probe?.root.visible?mars?.stats():undefined,probe:probe?.root.visible?probe.stats():undefined,

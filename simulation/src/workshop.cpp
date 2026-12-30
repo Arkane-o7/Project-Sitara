@@ -198,6 +198,7 @@ void Workshop::deploy() {
     const auto after=mass();
     body.s=separate(after.centre,recoil/after.kg,0.);
     bank=lever=0;
+    stick={};
     inserted=assisted=true;
     thrust=throttle=0;
 }
@@ -230,6 +231,7 @@ void Workshop::finishBurn(Burn::Mode mode) {
 
 void Workshop::armBurn(int delay,Vec3 change) {
     burn={Burn::turning,change,tick+20*delay};
+    stick={};
     bank=lever=0;
     throttle=thrust=0;
     inserted=assisted=true;
@@ -309,6 +311,8 @@ void Workshop::advance() {
             burn.ignition=tick;
         }
     }
+    const bool direct=stick.live()&&!assisted&&!pointing;
+    if(direct)lever=std::clamp(lever+2*stick.slew,0,100);
     throttle=burn.mode==Burn::firing?1.:inserted?0.:lever*.01;
     if(fuel[active]<=0||!liquidEnabled())throttle=0.;
     if(assisted)throttle=std::min(throttle,std::max(0.,(m.kg*g0*5.-boosterThrust)/full));
@@ -336,6 +340,19 @@ void Workshop::advance() {
     const double authority=(thrust+boosterThrust)*leverArm*.085+25000;
     const auto desired=bound(error*1.1,.14);
     auto torque=bound(product((desired-rate)*2.4,m.inertia),authority);
+    Vec3 propulsive{};
+    if(direct){
+        const auto pair=boosterThrust>0?design.booster().station(0):Vec3{};
+        const auto arm=boosterThrust>0?(thrust*leverArm+boosterThrust*std::max(1.,m.centre.z-1.))/(thrust+boosterThrust):leverArm;
+        const auto liquidSpan=stage.engines>1?1.05:0.;
+        const auto span=boosterThrust>0?(thrust*liquidSpan+boosterThrust*std::hypot(pair.x,pair.y))/
+            (thrust+boosterThrust):liquidSpan;
+        torque=stick.steer(body,m,thrust+boosterThrust,arm,span,fuel[active]-spent,h,propulsive);
+        spent+=std::min(fuel[active]-spent,stick.flow*h);
+        const auto requested=basis.local(stick.target(body));
+        pitch=scalar::asin(limit(requested.z,-1,1))/rad;
+        if(std::abs(requested.z)<.9999999)heading=compass(scalar::atan2(requested.x,requested.y)/rad);
+    }
     // Low angle fin lift opposes the transverse airspeed at the fin.
     // Both the force and the moment about the moving wet centre matter.
     Vec3 finForce{};
@@ -356,14 +373,14 @@ void Workshop::advance() {
         }
     }
     const double rollMoment=std::max(500.,authority*.025);
-    torque.z=limit((bank*.25-rate.z)*m.inertia.z*2.,-rollMoment,rollMoment);
+    if(!direct)torque.z=limit((bank*.25-rate.z)*m.inertia.z*2.,-rollMoment,rollMoment);
     body.att=rotate(body.att,m.inertia,torque,h);
     const auto axis=body.att.q.apply(Z);
     const auto yaw=axis.cross(rel.unit()).length();
     const double length=design.height()-design.base(active)-(busLink?4.3:twins.flying()?3.4:0.);
     const double strapArea=design.strap?design.booster().radius*design.booster().radius:2.56;
     const double areaCd=(.39*pi*(4+solids*strapArea)+.9*length*4*yaw*yaw)+finDrag;
-    const auto impulse=axis*(thrust+boosterThrust)+finForce;
+    const auto impulse=(direct?body.att.q.apply(propulsive):axis*(thrust+boosterThrust))+finForce;
     load=(impulse+drag(air,rel,areaCd)).length()/m.kg/g0;
     peakLoad=std::max(load,peakLoad);
     if(pressure>125000 || pressure*yaw>35000 || load>12.) {torn=true;return;}
@@ -497,6 +514,7 @@ void Workshop::snapshot(std::ostream& out) const {
        <<",\"inclination\":"<<el.inclination/rad<<",\"radius\":"<<data::radius
        <<",\"mu\":"<<data::mu<<",\"deck\":"<<data::deck<<",\"r\":";
     xyz(out,body.s.r);out<<",\"v\":";xyz(out,body.s.v);out<<",\"q\":";quat(out,body.att.q);
+    if(stick.live()&&!assisted)stick.snapshot(out,body);
     out<<",\"roll\":"<<body.att.rate.z/rad<<",\"bank\":"<<bank<<",\"start\":"<<(departure<0?start:departure*.05)
        <<",\"world\":"<<world()<<",\"rotation\":"<<world()*spin.z<<",\"railYaw\":"<<data::rail_yaw;
     out<<",\"site\":";quat(out,site.rotation());out<<",\"sun\":";
@@ -890,6 +908,7 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
         }
         if(burn.running() && command!="step")return "Cancel the planned burn to fly manually";
         if(command=="nextcue"&&end()){
+            if(stick.live()&&!assisted)return "Use the steering reference or switch to target steering";
             if(assisted||inserted||voyage.active||expedition.active||twins.flying()||lab.active())
                 return "Use manual ascent controls";
             if(tick>2000000000-1800)return "Flight limit";
@@ -923,7 +942,30 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
             drop();
             return nullptr;
         }
+        if(command=="stick"){
+            Stick next{};
+            int throttleInput{},stageMode{},jets{};
+            if(!(in>>next.pitch>>next.yaw>>next.roll>>next.mode>>throttleInput>>stageMode>>next.slew>>jets)
+               ||!end()||next.pitch< -100||next.pitch>100||next.yaw< -100||next.yaw>100||
+               next.roll< -100||next.roll>100||next.mode<0||next.mode>9||
+               throttleInput<0||throttleInput>100||stageMode<0||stageMode>1||
+               next.slew< -1||next.slew>1||jets<0||jets>1)return "Check stick, throttle and assist settings";
+            if(voyage.active||twins.flying()||lab.active()||busLink)return "Use the active spacecraft controls";
+            next.jets=jets;
+            next.lock=!assisted&&stick.mode==1&&next.mode==1&&!stick.moving()?stick.lock:body.att.q;
+            next.torque=stick.torque;
+            next.flow=stick.flow;
+            next.deflection=stick.deflection;
+            stick=next;
+            assisted=inserted=false;
+            bank=0;
+            automatic=stageMode;
+            lever=throttleInput;
+            if(!lever)thrust=throttle=0;
+            return nullptr;
+        }
         if(command=="roll") {
+            if(stick.live()&&!assisted)return "Use the active stick";
             int requested=0;
             if(!(in>>requested)||!end()||requested< -1||requested>1)return "Invalid roll control";
             bank=requested;
@@ -933,6 +975,7 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
             int p=0,a=0,l=0,assist=0,staging=0;
             if(!(in>>p>>a>>l>>assist>>staging)||!end()||p< -90||p>90||a<0||a>=360||
                 l<0||l>100||assist<0||assist>1||staging<0||staging>1)return "Invalid flight control";
+            stick={};
             pitch=p;heading=a;lever=l;assisted=assist;automatic=staging;
             if(!assisted)inserted=false;
             if(!lever)thrust=throttle=0;

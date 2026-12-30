@@ -2,6 +2,13 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · [Direct control and instruments](documentation/airframe.md#fly-the-instruments)
+
+- Stick01 was rejected by the simulation. Stick02–07 separated reaction jet consumption from main flow, bounded roll stopping distance and retained the measured drag residual after jet firing. Stick08 compared both pilots on 129 control commands and nine related suites. See [control evidence](research/manual-steering.md) and `artifacts/verify/stick08-*`.
+- Stick09 failed the initial hold check. Stick10 stopped with 150.37 kg per booster left. Stick11 checked one tick before burnout, exact burnout, separation and restore at tick 282 on four layouts. Stick12 passed the brief. Stick13–15 found an instrument over the rocket despite a passing UI check. The regression uses the projected fuselage. Stick16–17 passed compact views. Inspect `stick10-before.jpg`, `stick13-overlap.jpg`, `stick16-current.jpg` and `stick17-compact.jpg`.
+- Stick18 built with npm in web. The previous preview occupies Vite's lock so use the Python launch in README. From web run `BASE=http://127.0.0.1:4528 ART=../artifacts/verify/new-proof ONLY=gl,gpu node --experimental-strip-types test/stick.mjs`. Use fresh destinations. Stick19 on that static build passed stick on four layouts, pilot-deck on nine, the single and two-stage checks, draft recovery, real-time launch, workshop, aarambh, flight-forks, handflight, programme and two-launch-docking. Inspect `stick19-gl.jpg`. No handheld graphics performance claim.
+- Owner redirected the next checkpoint to blank-vessel construction, direct manipulation and a real hangar across vehicle families. Keep the planned visible loss sequence after the editor work.
+
 ## 2026-12-30 UTC · [Parts bay](documentation/airframe.md)
 
 - From .local/airframe, frame12 had no parts tray. Frame16 exposed an indexed geometry mismatch on the fins. Frame17 visual review led to the compact tab check. Frame18 is the local production preview on 4527. Frame19 flew the 21,674 kg single-stage example on nine layouts and a 617,520 kg stack through separation and insertion on both renderers. Frame20 flew a real-time manual launch. Frame21 passed workshop, aarambh, flight-forks, handflight, programme and two-launch-docking against the preview.

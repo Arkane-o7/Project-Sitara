@@ -71,7 +71,7 @@ export function library(archive:Archive,d:Design|null,open:(d:Design)=>void,resu
   }
 }
 
-export function manual(flying:boolean,twins=false,lunar=false,walking=false,planet=false,landing=false,capsule=false){
+export function manual(flying:boolean,twins=false,lunar=false,walking=false,planet=false,landing=false,capsule=false,pilot=false){
   const tips=capsule?[
     ['Reentry','N pauses at the next event. Space resumes. Use 1× or 5× at deployment. V cycles through the views.'],
     ['Bank','A and D steer in 15° steps. G brings the lift back up. A large bank can shorten your flight and increase the load.'],
@@ -109,6 +109,14 @@ export function manual(flying:boolean,twins=false,lunar=false,walking=false,plan
     ['After capture','A → B supplies the target from your chaser. B → A reverses flow. Stop isolates both buses. Undock releases the springs and backs away.'],
     ['Change the view','V changes camera. 4 shows the carrier orbit. Drag or use arrow keys to reframe. F2 freezes a photo and F3 records live flight. Space pauses. 1, 2 and 3 select 1×, 5× and 20×.'],
     ['Saathi exercise','This fictional pair draws on ISRO’s SpaDeX mission. Each satellite starts at 220 kg. Port tolerances, battery size and control authority are estimates.']
+  ]:pilot?[
+    ['Launch and stage','Space launches or resumes. Press P to pause. When boosters run out, Space drops them. On a liquid stage, Space can drop unused fuel too. I starts a delayed core.'],
+    ['Steering','W/S pitch, A/D yaw and Q/E roll in the rocket’s frame. Roll changes which way you tip. Tap briefly or press F for fine adjustments. G delegates steering. Stage assistance is separate.'],
+    ['Power','Shift raises the throttle. Ctrl lowers it. You can also use [ and ], or grab the slider. X cuts liquid power. Z commands full power. The solid fuel burns until exhausted.'],
+    ['Attitude','T toggles stability hold. With hold off, releasing the keys leaves the rocket spinning. R switches reaction jets, which use fuel even with the engine off. A lone engine needs those jets to roll.'],
+    ['Orbit','M or 4 shows the map. Aim for a low point above 150 km, cut power with X and press O to plan a burn. Watch both ends of the orbit. A negative low point intersects Earth.'],
+    ['Time and cameras','1, 2 and 3 select 1×, 5× and 20×. V cycles cameras. C switches to the mount. F2 opens photos. F3 records your flight. U toggles sound.'],
+    ['Try again','Open Flight log. In solo flight choose Rewind ascent, pick an earlier tick and fly a new attempt. The first flight stays in My rockets.']
   ]:flying?[
     ['Steer your rocket','W lowers the nose and S raises it. A and D turn. Hold Q or E to roll. Steering takes over from guidance. Select Guidance to hand control back.'],
     ['Fly by hand','C runs to a decision and pauses. R sets the suggested pitch once. W and S set it yourself. Enter releases the spent boosters or stage. Use X to cut liquid power once the low point clears 150 km. Space resumes real time.'],
@@ -135,7 +143,7 @@ export function manual(flying:boolean,twins=false,lunar=false,walking=false,plan
     ['2. Make it yours','Select a stage on the rocket or the list. Change its fuel or number of engines. Drag stages to reorder them, or use the arrow buttons. The bottom stage fires first.'],
     ['3. Check lift','Thrust / weight must exceed 1 to lift off. More fuel can make a rocket too heavy. A light payload helps both lift and range. Ideal Δv estimates a speed change before gravity and drag losses.'],
     ['Choose when to start','With solid boosters fitted, open Stage 1 or the boosters. Compare starts flies copies of your rocket without advancing the fleet. Choose a time or start the core yourself with I.'],
-    ['4. Launch','Fly by hand pauses with steering and staging in your hands. C advances to your next decision. Launch starts with both assists. Use W and S to take over. Press ? for flight controls and 4 for the orbit map.'],
+    ['4. Launch','Fly by hand pauses with steering and staging in your hands. On a parts rocket use Space to launch and stage, P to pause and T to toggle stability. In Quick setup C advances to your next decision. Launch starts with both assists. Use W and S to take over. Press ? for flight controls and 4 for the orbit map.'],
     ['Spacewalk','Choose Vihari 01 for a lab mission. In orbit open the airlock, restore the array and bring the operator back.'],
     ['Return to Earth','Sagar 01 carries a return capsule. In orbit choose Return, plan a burn over water and separate. N advances through reentry.'],
     ['Lunar landing','Indu 01 carries an uncrewed lander. Brake at the Moon and choose Land. Fly each phase with N. At 150 m you can steer to another site.'],

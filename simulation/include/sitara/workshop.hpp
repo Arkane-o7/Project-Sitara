@@ -52,6 +52,24 @@ struct Workshop {
     Expedition expedition{};
     Descent landing{};
     Capsule capsule{};
+    // A rate request is in the vehicle's fixed pilot frame. A neutral stick
+    // can leave the body drifting or close the loop on a physical reference.
+    struct Stick {
+        int pitch{},yaw{},roll{},mode{-1},slew{};
+        bool jets{true};
+        Quaternion lock{};
+        double flow{},deflection{};
+        Vec3 torque{};
+        bool live() const {return mode>=0;}
+        bool moving() const {return pitch||yaw||roll;}
+        std::string format(int lever,bool automatic) const;
+        static Quaternion mount();
+        Vec3 target(const Rigid&) const;
+        Vec3 deviation(const Rigid&) const;
+        Vec3 steer(const Rigid&,const Mass&,double power,double arm,double radius,
+                   double tank,double dt,Vec3& force);
+        void snapshot(std::ostream&,const Rigid&) const;
+    } stick;
     Rigid body{};
     std::vector<double> fuel;
     std::vector<Loose> debris;

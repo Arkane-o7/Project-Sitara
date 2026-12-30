@@ -21,7 +21,7 @@ try{
     await page.keyboard.press('Space')
     await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).state.tick>=28)
     await page.keyboard.press('w')
-    await page.keyboard.press('Space')
+    await page.keyboard.press('p')
     await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).paused)
     const flight=await read()
     assert.ok(!flight.state.assisted&&!flight.state.automatic)

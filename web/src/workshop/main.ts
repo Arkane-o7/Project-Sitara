@@ -14,6 +14,8 @@ import {planetPanel,planetHUD,marsCoast} from './planet-panel'
 import {Simulator,waitingForCore,canTransfer,canCapture,canRetarget,type PlanetRoute,onWalk,isBurning,canPlan,canDepart,type Route,type State,type Design} from './vehicle'
 import {editor} from './editor'
 import {bayEditor} from './bay'
+import {pilotStick} from './stick'
+import {flightDeck,advice} from './flight-deck'
 import {timingPanel} from './ignition-panel'
 import {ascentLog} from './ascent-log'
 import {rewind} from './rewind'
@@ -72,6 +74,10 @@ async function start(){
   let residual=0,lastSave=0,frameAt=performance.now()
   let pitch=90,heading=90,power=100,steer=true,auto=true,bank=0
   let commands:string[]=[]
+  const stick=pilotStick()
+  const cockpit=()=>!!(playing&&run?.handLaunch&&state.parts&&state.phase==='flying'&&!state.twins&&
+    !state.planet&&!state.journey&&!state.capsule&&!state.landing&&!state.busLink&&!onWalk(state)&&!approaching(state))
+  const direct=()=>cockpit()&&!isBurning(state)
   const held=new Set<string>()
   let heldTime=0
   function fail(e:unknown){
@@ -267,11 +273,16 @@ async function start(){
     lastSave=performance.now()
     if(archive.problem)tell(archive.problem)
   }
+  function neutralize(){
+    held.clear()
+    if(stick.neutral()&&direct()&&!steer)helm()
+    if(bank){bank=0;commands.push('roll 0')}
+  }
   function pause(value:boolean){
     paused=value
     text('pause',value?'Resume':'Pause')
-    held.clear()
-    if(bank){bank=0;commands.push('roll 0')}
+    neutralize()
+    if(playing&&state.parts)telemetry()
     if(paused){audio.send();save()}
     else audio.reset()
     frameAt=performance.now()
@@ -289,9 +300,8 @@ async function start(){
     if(!panel.open)panel.showModal()
     text('panelTitle',title)
     contents.replaceChildren()
-    held.clear()
+    neutralize()
     for(const el of document.querySelectorAll('.down'))el.classList.remove('down')
-    if(bank){bank=0;commands.push('roll 0')}
     audio.send()
     if(run)save()
   }
@@ -312,7 +322,7 @@ async function start(){
   function help(){
     if(panel.open){dismiss();return}
     open('How to play')
-    manual(playing,playing&&!!state.twins,playing&&!!state.journey,playing&&onWalk(state),playing&&(!!state.planet||run?.goal===8),playing&&!!state.landing,playing&&!!state.capsule)
+    manual(playing,playing&&!!state.twins,playing&&!!state.journey,playing&&onWalk(state),playing&&(!!state.planet||run?.goal===8),playing&&!!state.landing,playing&&!!state.capsule,cockpit())
     if(playing){
       const soundPanel=tag('details')
       soundPanel.append(tag('summary','Sound and captions'))
@@ -371,6 +381,7 @@ async function start(){
     commands.push(line)
   },()=>void planReturn().catch(fail))
   const dial=instruments()
+  const deck=flightDeck(stick,telemetry)
   const startButton=(s:State)=>waitingForCore(s)&&(!s.solids||!!s.solidFuel)
   function telemetry(){
     const s=state
@@ -386,7 +397,8 @@ async function start(){
     const bar=$<HTMLProgressElement>('#progress')
     bar.hidden=run.goal===3
     bar.value=run.winner?1:objective(s,run.ship,run.goal)
-    text('advice',guidance(s,run.ship,run.goal,paused))
+    const tip=guidance(s,run.ship,run.goal,paused)
+    text('advice',cockpit()?advice(s,paused,tip):tip)
     pair.draw(s,run.ship)
     lunarHUD(s,run.route,coasting)
     planetHUD(s,run.planetRoute,coasting)
@@ -398,8 +410,7 @@ async function start(){
     flight.classList.toggle('setu',!s.twins&&(run.goal===11||run.goal===12||approaching(s)))
     const transfer=meetingHUD(s,fleetState(),run.goal,run.winner,archive.data,contact)
     const rocket=!(transfer||s.twins||s.journey||s.planet||s.capsule||onWalk(s))
-    dial(s,rocket)
-    if(!rocket)return
+    if(!rocket){deck.update(s,run.ship,false,false,false,false,false);dial(s,false);return}
     text('assist',steer?'Guidance on':'Guidance off')
     pressed(button('assist'),steer)
     pressed(button('automatic'),auto)
@@ -441,8 +452,16 @@ async function start(){
     if(input('throttle').valueAsNumber!==percent)input('throttle').value=String(percent)
     $('#fuel').title='Liquid stage fuel plus total solid propellant'
     $('#percent').title=percent+'% requested. Delivered '+Math.round(s.throttle*100)+'%.'
+    const classic=!s.parts||!!s.landing||s.phase!=='flying'
+    const orbital=deck.update(s,run.ship,!classic,cockpit(),paused,auto,steer)
+    dial(s,rocket,orbital)
+    if(cockpit())$('#lesson').hidden=true
   }
   function defaults(s:State){
+    stick.reset(s)
+    const input=s.stick
+    if(input&&(input.pitch||input.yaw||input.roll||input.slew)&&s.phase==='flying')
+      commands.push(stick.line(s.lever,s.automatic))
     pitch=Math.round(s.target)
     heading=Math.round(s.heading)%360
     power=s.inserted?0:s.lever
@@ -456,6 +475,7 @@ async function start(){
     select('camera').value=mode
     view.switchTo(mode as 'chase'|'mounted'|'track'|'map'|'formation'|'reverse')
     flight.classList.toggle('chart',mode==='map')
+    if(playing&&state.parts)telemetry()
     audio.reset()
     dirty=true
   }
@@ -502,7 +522,7 @@ async function start(){
     run=archive.begin(shop.design(),archive.data.goal,state,response.fleet)
     if(byHand){
       run.handLaunch=true
-      await execute('helm 90 90 100 0 0')
+      await execute(state.parts?'stick 0 0 0 1 100 0 0 1':'helm 90 90 100 0 0')
       if(state.assisted||state.automatic)throw Error('Manual controls unavailable.')
     }
     pause(byHand)
@@ -511,8 +531,8 @@ async function start(){
   button('launch').onclick=()=>void launch().catch(fail)
   button('handLaunch').onclick=()=>void launch(undefined,true).catch(fail)
   function helm(){
-    const line=['helm',pitch,heading,power,+steer,+auto].join(' ')
-    if(commands.at(-1)?.startsWith('helm '))commands.pop()
+    const line=direct()&&!steer?stick.line(power,auto):['helm',pitch,heading,power,+steer,+auto].join(' ')
+    if(/^(helm|stick) /.test(commands.at(-1)??''))commands.pop()
     commands.push(line)
     telemetry()
   }
@@ -524,8 +544,13 @@ async function start(){
     steer=false
   }
   function changeAssist(){
-    if(steer)takeStick()
-    else steer=true
+    if(steer){
+      if(state.parts&&run&&!isBurning(state))run.handLaunch=true
+      takeStick()
+    }else{
+      stick.neutral()
+      steer=true
+    }
     helm()
     tell(steer?'Guidance steering toward orbit.':'You have control. W tips forward, S raises the nose.')
   }
@@ -537,6 +562,12 @@ async function start(){
   }
   function hold(key:string,on:boolean){
     if(on&&isBurning(state))return
+    if(on&&playing&&state.parts&&run&&!cockpit()&&steer&&!state.twins&&!state.journey&&!state.capsule&&!state.planet&&!state.landing)run.handLaunch=true
+    if(direct()){
+      if(on&&steer)takeStick()
+      if(!steer&&stick.input(key,on,state.tick,paused))helm()
+      return
+    }
     if(on===held.has(key))return
     if(on)held.add(key)
     else held.delete(key)
@@ -561,6 +592,16 @@ async function start(){
     const previous=state
     const won=active.winner
     state=response.state
+    if(state.stick&&line.startsWith('step ')&&previous.stick?.slew){
+      const prior=previous.lever
+      if(power===prior)power=state.lever
+      // A throttle release may arrive while the worker is in a step.
+      for(let i=0;i<commands.length;i++){
+        if(!commands[i].startsWith('stick '))continue
+        const words=commands[i].split(' ')
+        if(Number(words[5])===prior){words[5]=String(state.lever);commands[i]=words.join(' ')}
+      }
+    }
     archive.journal(active,line,state,response.fleet)
     updateContact(response.contact,response.launcher)
     if(response.meeting)plotMeeting(response.meeting)
@@ -690,10 +731,12 @@ async function start(){
         const left=approaching(state)?state.meeting!.arrival-state.tick:Infinity
         const cue=state.ignition?.prompt
         const stop=cue&&cue>state.tick&&waitingForCore(state)?cue-state.tick:Infinity
-        const ticks=Math.min(count,24000,untilEnd,left,stop)
+        const tapEnd=direct()?stick.next()-state.tick:Infinity
+        const ticks=Math.min(count,24000,untilEnd,left,stop,tapEnd)
         if(ticks<=0){pause(true);tell('End of dated flight window · Open Flight log');break}
         await execute('step '+ticks)
         count-=ticks
+        if(direct()&&stick.expire(state.tick)&&!steer)await execute(stick.line(power,auto))
         if(paused)break
       }
       if(!playing)return
@@ -1138,7 +1181,7 @@ async function start(){
     helm()
   }
   function nextCue(){
-    if(!turnDue(state)||steer||commands.includes('nextcue'))return
+    if(cockpit()||!turnDue(state)||steer||commands.includes('nextcue'))return
     pause(true)
     residual=0
     rate(1)
@@ -1146,7 +1189,7 @@ async function start(){
     commands.push('nextcue')
   }
   function setCue(){
-    if(!turnDue(state)||steer)return
+    if(cockpit()||!turnDue(state)||steer)return
     pitch=Math.round(state.cue)
     helm()
   }
@@ -1173,7 +1216,7 @@ async function start(){
     audio.send()
     if(on){
       $('#notice').hidden=true
-      for(const key of held)hold(key,false)
+      neutralize()
       input('lens').value=String(view.optics())
       text('lensValue',Math.round(view.optics())+'°')
       button('still').focus()
@@ -1200,14 +1243,75 @@ async function start(){
       hold(key,true)
     }
     btn.onlostpointercapture=()=>hold(key,false)
-    btn.onclick=e=>{if(!e.detail)arrow(key)}
+    btn.onclick=e=>{if(!e.detail){if(direct()){hold(key,true);hold(key,false)}else arrow(key)}}
+  }
+  function commandDeck(action:()=>void){
+    if(!playing||!run||!state.parts||isBurning(state)||panel.open||photo)return
+    run.handLaunch=true
+    action()
+    telemetry()
+    canvas.focus({preventScroll:true})
+  }
+  button('mapSwitch').onclick=()=>{
+    camera(view.mode()==='map'?'chase':'map')
+    canvas.focus({preventScroll:true})
+  }
+  button('cut').onclick=()=>commandDeck(()=>{if(steer)takeStick();changePower(0)})
+  button('full').onclick=()=>commandDeck(()=>pilotKey('z',false))
+  button('lockPose').onclick=()=>commandDeck(()=>pointTo(steer||!stick.mode()?1:0))
+  button('jets').onclick=()=>commandDeck(()=>{
+    if(steer){takeStick();helm()}else pilotKey('r',false)
+  })
+  button('fine').onclick=()=>commandDeck(()=>pilotKey('f',false))
+  select('reference').onchange=()=>commandDeck(()=>{
+    const val=Number(select('reference').value)
+    if(val<0){if(!steer)changeAssist()}
+    else pointTo(val)
+  })
+  function pointTo(mode:number){
+    if(!direct())return
+    if(steer)takeStick()
+    stick.command(mode)
+    helm()
+  }
+  function pilotKey(k:string,repeat:boolean){
+    if(k===' '||k==='p'){
+      if(!repeat){
+        if(k==='p'||paused)pause(!paused)
+        else if(button('stage').disabled){
+          tell(state.solidFuel?'Boosters still burning':'No further stage')
+        }else if(!button('stage').hidden)button('stage').click()
+      }
+      return true
+    }
+    if(k==='u'){if(!repeat)audio.toggle();return true}
+    if(k==='m'||k==='o'){
+      if(!repeat){
+        if(k==='m')camera(view.mode()==='map'?'chase':'map')
+        else if(canPlan(state))void planOrbit().catch(fail)
+        else tell('Coast above 100 km with fuel to change orbit.')
+      }
+      return true
+    }
+    if(!direct())return false
+    if(k==='shift'||k==='control'){if(!repeat)hold(k,true);return true}
+    if(!['z','r','t','f','c'].includes(k))return false
+    if(repeat)return true
+    if(k==='c'){camera(view.mode()==='mounted'?'chase':'mounted');return true}
+    if(steer)takeStick()
+    if(k==='z')power=100
+    if(k==='t')stick.command(stick.mode()?0:1)
+    if(k==='r')stick.toggleJets()
+    if(k==='f')stick.toggleFine()
+    helm()
+    return true
   }
   window.addEventListener('keydown',e=>{
     const k=e.key.toLowerCase()
     if((e.metaKey||e.ctrlKey)&&k==='z'&&!playing&&!shop.currentBay()&&!panel.open&&e.target!==input('name')){
       e.preventDefault();button('undo').click();return
     }
-    if(e.metaKey||e.ctrlKey||e.altKey)return
+    if(e.metaKey||e.altKey||e.ctrlKey&&k!=='control')return
     if(shop.currentBay()&&e.target instanceof HTMLInputElement)return
     if(coasting){
       if(k===' '||k==='escape'){e.preventDefault();stopCoast=true}
@@ -1276,6 +1380,7 @@ async function start(){
       if(!e.repeat)tell('Press X to stop this burn before taking control.')
       return
     }
+    if(cockpit()&&pilotKey(k,e.repeat)){e.preventDefault();return}
     if(['w','a','s','d','q','e'].includes(k)){
       hold(k,true)
       e.preventDefault()
@@ -1310,8 +1415,11 @@ async function start(){
     else return
     e.preventDefault()
   })
-  window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(held.has(k))hold(k,false)})
-  window.addEventListener('blur',()=>{for(const key of held)hold(key,false)})
+  window.addEventListener('keyup',e=>{
+    const k=e.key.toLowerCase()
+    if(held.has(k)||stick.pressed(k))hold(k,false)
+  })
+  window.addEventListener('blur',neutralize)
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden&&playing){stopCoast=true;pause(true);files.stop()}
     frameAt=performance.now()

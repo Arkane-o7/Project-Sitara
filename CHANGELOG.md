@@ -1,6 +1,8 @@
 # Sitara changelog
 
 ## Unreleased
+- [Hand flight](documentation/airframe.md) in the parts bay now has body-relative pitch, yaw and roll, free spin, hold modes, propellant-consuming trim jets and a throttle ramp. Read the dial, switch speed reference, watch individual tanks and stage at burnout. Small screens have four touch panels.
+
 - The [parts bay](documentation/airframe.md) opens from Build rocket. Click or drag tanks, engine clusters, separators, boosters, fins and payloads onto the vehicle. Undo a change or resume a draft. Propellant order, mass, thrust and fin moments affect the flight.
 
 - [Rewind ascent](documentation/ascent-replay.md) lets a pilot seek to a past tick in a solo Hangar launch, inspect separation, keep a loss and save an alternative attempt. Closing the log immediately restores pilot keyboard focus.
