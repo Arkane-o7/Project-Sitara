@@ -57,6 +57,6 @@ export function problem(e:unknown) {
 declare global {
   interface Window {
     render_game_to_text: () => string
-    advanceTime: (ms:number) => Promise<void> | void
+    advanceTime: (ms:number,waitForFrame?:boolean) => Promise<void> | void
   }
 }

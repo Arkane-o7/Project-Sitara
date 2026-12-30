@@ -103,6 +103,10 @@ struct Pilot {
         auto* s=active.get();
         int64_t tick;
         uint32_t id;
+        if (verb=="career") {
+            if (original) return SI_FORBIDDEN;
+            return args.parse(id) && id && id<=SI_COURSE_LAST ? SI_OK:SI_INVALID;
+        }
         if (verb=="seek" && args.parse(tick)) {
             if (!original) {
                 Handle playback(si_replay_open(s,tick));
@@ -186,7 +190,14 @@ struct Pilot {
         }
         if (protect && result==SI_OK) output+=",\"checkpoints\":"+read(SI_CHECKPOINTS);
         if (line=="read") output+=",\"couches\":"+read(SI_COUCHES);
-        if (line=="save") output+=",\"save\":\""+read(SI_SAVE)+"\"";
+        const bool assess=result==SI_OK && line.starts_with("career ");
+        if (assess) {
+            // Keep evidence, save and the state used for the assessment atomic.
+            std::uint32_t course{};
+            if (!Tokens{line.substr(7)}.parse(course)) throw std::runtime_error("course");
+            output+=",\"career\":"+read(SI_CAREER,course);
+        }
+        if (line=="save" || assess) output+=",\"save\":\""+read(SI_SAVE)+"\"";
         if (result==SI_OK && line.starts_with("forecast ")) output+=",\"forecast\":"+prediction;
         if (result==SI_OK && line=="landing") output+=",\"landing\":"+prediction;
         if (result==SI_OK && (line.starts_with("manoeuvre ") || line.starts_with("plane "))) output+=",\"preview\":"+prediction;

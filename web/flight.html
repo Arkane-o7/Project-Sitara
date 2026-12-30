@@ -12,7 +12,10 @@
  <div id="loading" role="status"><img src="/src/mark.svg" alt=""> Preparing the Earth…</div>
  <main id="home" hidden>
   <div class="stamp"><img src="/src/mark.svg" alt=""><span>INDIA &nbsp;/&nbsp; HUMAN SPACEFLIGHT</span></div>
-  <button id="checkpoints" aria-keyshortcuts="J" aria-haspopup="dialog">Recordings</button>
+  <nav id="flightLibrary" aria-label="Flight recordings">
+   <a id="directFilm" href="?film=launch" title="Edit a rehearsal with keyframes and cuts">Film editor</a>
+   <button id="checkpoints" aria-keyshortcuts="J" aria-haspopup="dialog">Recordings</button>
+  </nav>
   <section>
    <p class="kicker"><span>01</span> Gaganyaan <i></i> Crewed rehearsal</p>
    <h1>__PUBLIC_TITLE__</h1>
@@ -20,8 +23,8 @@
    <div class="actions">
     <button id="fly" class="bright" aria-keyshortcuts="F" title="Fly from five seconds to ignition · F">Fly HLVM3 <b aria-hidden="true">→</b></button>
     <button id="resume" class="plain" hidden>Resume</button>
+    <button id="careerOpen" class="plain" aria-keyshortcuts="C" aria-haspopup="dialog" title="Astronaut career · C">Career<span id="careerCount" hidden></span></button>
     <button id="begin" class="plain" title="Start from the pad · Enter">Begin mission</button>
-    <a class="plain" id="directFilm" href="?film=launch" title="Edit a rehearsal with keyframes and cuts">Film editor</a>
     <a class="plain" id="explore" href="/">Explore vehicle</a>
    </div>
   </section>
@@ -29,6 +32,41 @@
    <button id="prepareLaunch" aria-keyshortcuts="A" aria-haspopup="dialog" aria-label="Prepare launch"><span>Prepare launch</span><span>Ground</span></button>
    <span id="build"></span><button id="about">About<span>&nbsp;this flight</span></button></footer>
  </main>
+ <dialog id="careerPanel" aria-labelledby="careerHeading">
+  <div class="careerHead">
+   <div>
+    <p id="courseProgress"></p>
+    <h2 id="careerHeading">Astronaut career</h2>
+   </div>
+   <button id="courseBack" aria-keyshortcuts="Escape">Back</button>
+  </div>
+  <div id="careerWork">
+   <div id="careerList" role="group" aria-label="Training flights"></div>
+   <div id="courseDetail" aria-live="polite" aria-atomic="true">
+    <div class="courseTitle">
+     <div><p id="courseCode"></p><h3 id="courseName"></h3></div>
+     <svg class="careerBadge" viewBox="0 0 88 88" fill="none" aria-hidden="true">
+      <circle cx="44" cy="44" r="39" stroke="currentColor" stroke-opacity=".52"/>
+      <path d="M7 55C23 45 53 42 81 56M7 59C29 50 55 48 79 60" stroke="#87e1d4" stroke-opacity=".72"/>
+      <path d="M12 69Q56 66 65 17Q59 57 12 69" fill="currentColor"/>
+      <path d="M11 69Q51 61 63 27" stroke="currentColor"/>
+      <path d="M34 15L36 26L46 29L36 31L34 42L31 31L21 29L31 26Z" fill="#f0f7ff"/>
+      <circle cx="65" cy="18" r="3" fill="currentColor"/>
+      <path d="M33 74H55" stroke="currentColor" stroke-width="2" stroke-dasharray="6 2"/>
+     </svg>
+    </div>
+    <p id="courseSummary"></p>
+    <ol id="courseGoals"></ol>
+    <p id="courseTip"></p>
+   </div>
+  </div>
+  <p id="courseWarning" role="alert" hidden></p>
+  <div id="courseFoot">
+   <span id="courseNote"></span>
+   <button id="courseAgain" hidden>Start over</button>
+   <button id="courseStart" class="bright">Start exercise</button>
+  </div>
+ </dialog>
  <dialog id="phasePicker" aria-labelledby="phaseHeading">
   <div class="startTop">
    <h2 id="phaseHeading">Choose a phase</h2>

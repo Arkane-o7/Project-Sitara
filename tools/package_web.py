@@ -48,7 +48,7 @@ Use Ctrl+C in the terminal when you finish.
 
 Fly a launch
 
-Choose Fly HLVM3 or press F. You have five seconds to ignition.
+Fly HLVM3 with F from T−5. C starts the optional Career.
 After liftoff fly with W/S for pitch, A/D for direction and Q/E for roll.
 Let go for assistance. R cycles Direct, Autopilot and Assisted.
 Use V for manual staging and Enter when a stage is ready. V hands it back.
@@ -96,6 +96,16 @@ Advanced shots.txt covers optional camera editing and offline rendering.
 See site for credits and estimates. Keep this development build local.
 """,
     "Flight manual.txt": """SITARA  /  Flight manual
+
+Astronaut career
+
+Press C at the title. Start Launch watch. Use Enter three times, H to hold
+the count and H again after three seconds. In the cockpit exercise, walk
+to the hatch with W. Press O to open, F to board, B to buckle and O to
+close, then confirm. For escape use N and confirm the order. For insertion
+command ignition and cutoff. Fly the full rehearsal via the day-three window.
+This is fictional training. Open Career again on the same browser and
+port to resume the current exercise. Free flight stays available throughout.
 
 Launch and steering
 

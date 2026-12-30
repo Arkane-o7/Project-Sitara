@@ -223,7 +223,9 @@ export type Survey={
 }
 export type PhaseCard={id:number;name:string;prior:string;condition:string;next:string;ticks:number;role:number;practice:boolean;ground:boolean}
 export type Restart={run:number;branch:number;tick:string;phase:string;work?:string;before:string|null;record:string}
-export type Reply={couches?:BodyPose[];checkpoints?:Restart[];starts?:PhaseCard[];preparation?:{source:number;tick:number;target:number;ready:boolean};result:number;message:string;state:Snapshot;events:FlightEvent[];save?:string;forecast?:Forecast;preview?:OrbitPreview;landing?:LandingEstimate;forecastError?:string;replayEnd?:string}
+export type Assessment={course:number;done:number;total:number;at:string|null;holdTicks:number;
+  status:'active'|'passed'|'failed';reason:string}
+export type Reply={career?:Assessment;couches?:BodyPose[];checkpoints?:Restart[];starts?:PhaseCard[];preparation?:{source:number;tick:number;target:number;ready:boolean};result:number;message:string;state:Snapshot;events:FlightEvent[];save?:string;forecast?:Forecast;preview?:OrbitPreview;landing?:LandingEstimate;forecastError?:string;replayEnd?:string}
 export const actions={
   board:1,ready:2,count:3,hold:4,release:5,scrub:6,pause:7,resume:8,rate:9,cutoff:10,role:11,authority:12,crew:13,walk:14,use:15,hatch:16,belt:17,poll:18,report:19,pitch:20,circuit:21,acknowledge:22,
   call:23,readback:24,cancelCall:25,pointing:26,trim:27,

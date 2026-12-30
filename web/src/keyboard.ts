@@ -19,7 +19,7 @@ const definitions={
   review:['r','Steering mode · level bank · review · read back report · trim axis'],
   return:['n','Return · escape · no go · flag path'],
   guide:['g','Bridge · attitude · map · filter · dynamics'],
-  camera:['c','Cycle cameras · crew systems desk'],
+  camera:['c','Career · cycle cameras · crew systems desk'],
   director:['p','Choose phase · cinematic · poll'],
   mount:['y','Next mount · confirm scrub · recovery'],
   table:['j','Recordings · launch table · orbit coast'],

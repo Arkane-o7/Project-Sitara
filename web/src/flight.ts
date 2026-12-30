@@ -25,6 +25,8 @@ import {missionControl} from './control'
 import type {Study} from './study'
 import {Pilot, type Command, type PhaseCard} from './pilot'
 import {phases} from './starter'
+import {career} from './career'
+import './career.css'
 import {Checkpoints,checkpointName,rangeTime} from './checkpoints'
 import {sound} from './sound'
 import {isCabin as inside,portrait} from './cabin-lens'
@@ -98,7 +100,7 @@ async function start(){
   const audio=sound(options,notice)
   const readingsPanel=launchInstruments(pilot,canvas)
   const checkpoints=new Checkpoints(pilot.state.model,notice)
-  const choosingCheckpoint=()=>drawer.open&&drawer.dataset.panel==='checkpoints'
+  const choosingCheckpoint=():boolean=>training.open()||drawer.open&&drawer.dataset.panel==='checkpoints'
   type Choice=CameraName|'cinematic'
   const crewAngles=Array.from(camera.querySelectorAll<HTMLOptionElement>('#crewAngles option'))
   const cameraNames=Array.from(camera.options,x=>x.value).filter(n=>n!=='cinematic'&&n!=='engineer'&&!portrait(n)) as CameraName[]
@@ -120,6 +122,12 @@ async function start(){
   const queue=(action:()=>Promise<unknown>)=>{
     actions=actions.then(async()=>{await action()}).catch(notice)
     return actions
+  }
+  // A completed order may enqueue an assessment. Finish its follow-up
+  // before handing a matching frame to a deterministic capture or test.
+  async function settleOrders(){
+    let last
+    do{last=actions;await last}while(actions!==last)
   }
   const replay=new Timeline(pilot,queue)
   const lens=$<HTMLSelectElement>('#workView')
@@ -180,6 +188,21 @@ async function start(){
   panels.observe(orders)
   addEventListener('resize',measureGround)
   const starts=phases(pilot,(card,cinema)=>void queue(()=>begin(null,false,card,cinema)))
+  const training=career(pilot,{
+    notice,refresh,
+    allowReport:()=>!beginning&&!onTitle&&display&&!composing&&!capture.recording()&&!inspecting&&
+      !replay.active&&!replay.pending&&!desk.visible()&&!document.querySelector('dialog[open]'),
+    focus:()=>{if(!onTitle&&!beginning)canvas.focus({preventScroll:true})},
+    start:(id,record)=>{void queue(async()=>{
+      let card:PhaseCard|undefined
+      if(!record&&(id===3||id===4)){
+        const launch=id===3?8:12
+        card=(await pilot.run('starts')).starts?.find(c=>c.id===launch)
+        if(!card)throw Error('Rebuild the flight core to enable this exercise.')
+      }
+      if(!await begin(record,false,card,false,!record&&id===5,id))training.show(!onTitle)
+    })}
+  })
   const act=(name:Command,value=0)=>queue(()=>replay.active?Promise.resolve():pilot.act(name,value))
   const burn=serviceBurn(pilot,act,canvas)
   const bank=entryBank(pilot,queue,canvas)
@@ -428,11 +451,14 @@ async function start(){
         const dl=instruments(f,turning,detached)
         if(current!==dl){$('#channels').innerHTML=dl;current=dl}
       }
-      const [title,hint,button,key]=field?surveyCard(field):station>=0?firstCard(station):walkingNow?route(f):task(f)
+      const manualGate=training.active()===2&&!replay.active&&walkingNow&&a.zone==='hatch'&&a.sealed&&!a.door
+      const [title,hint,button,key]=field?surveyCard(field):station>=0?firstCard(station):
+        manualGate?['At the hatch','','Open covers · O','hatch' as const]:walkingNow?route(f):task(f)
+      if(manualGate)hidden(cover,true)
       hidden($('#procedure'),!title&&!controls||turning)
       text('#task',title)
       text('#hint',retry!==undefined?'Rewind the C32-G burn and cut near zero speed error.':
-        station>=0||field?hint:instruction(f.phase,hint))
+        station>=0||field?hint:(!replay.active&&training.guide(f))||instruction(f.phase,hint))
       text('#primary',button?keyHint(button):'')
       hidden(primary,!button)
       primary.disabled=station<0&&f.paused
@@ -453,6 +479,13 @@ async function start(){
   let presented=pilot.state,frameEvents=pilot.events
   pilot.onchange=(reply,seek,advance)=>{
     checkpoints.write(reply.checkpoints)
+    if(!beginning&&!onTitle&&!replay.active&&!replay.pending&&training.needsCheck(reply)){
+      const boarding=training.active()===2&&reply.state.access.manual&&reply.events.some(e=>e.kind==='crew-seated')
+      void queue(async()=>{
+        if(boarding)await boardView()
+        await training.assess()
+      })
+    }
     if(seek){world.cameras.ingress=undefined;fraction=manualTicks=0;waveClock=undefined;audio.reset();foot.restored()}
     if(reply.forecastError)notice(reply.forecastError)
     dirty=advance&&!manual
@@ -491,7 +524,7 @@ async function start(){
     if(visiting()>=0&&!canVisit())setCamera('director')
     if(!directed && pilot.state.met>60 && serviceView(world.cameras.mode))setCamera('director')
     if(pilot.state.boarded && world.cameras.mode==='walk'){
-      const cross=motion&&options.has('arm')&&pilot.state.access.manual&&!replay.active
+      const cross=motion&&(options.has('arm')||training.active()===2)&&pilot.state.access.manual&&!replay.active
       setCamera(pilot.state.access.manual?'seat':'director')
       if(cross)world.cameras.ingress=Number(pilot.state.tick)
     }
@@ -507,7 +540,7 @@ async function start(){
     if(!onTitle){
       const receiver=radio.open()?pilot.state.role:0
       if(receiver!==listener){listener=receiver;audio.reset()}
-      audio.send(composing||inspecting||receiver===6||desk.room.visible()?undefined:
+      audio.send(composing||inspecting||training.open()||receiver===6||desk.room.visible()?undefined:
         world.sound(pilot.state,replay.active?replay.rate:pilot.state.rate,receiver===1))
       if(homeward.open())text('#returnCaption',$('#caption').textContent??'')
       if(guide.open())text('#guideSound',$('#caption').textContent??'')
@@ -525,6 +558,7 @@ async function start(){
     presented=pilot.state
     frameEvents=pilot.events
     capture.update()
+    training.present()
   }
   const capture=flightCapture({
     canvas,lens:world.cameras,camera,sound:audio,draw,message:line=>notice(line,'media'),
@@ -560,7 +594,44 @@ async function start(){
       await pilot.run('read')
     }
   })
-  async function begin(record?:string|null,exercise=false,card?:PhaseCard,cinema=false,fly=false){
+  async function submittedFrame(){
+    if(world.backend==='WebGPU'){
+      const backend=world.renderer.backend as {device?:{queue:GPUQueue}}
+      await backend.device?.queue.onSubmittedWorkDone()
+    }
+  }
+  async function presentView(waitForGPU:boolean){
+    if(waitForGPU)await submittedFrame()
+    await new Promise(requestAnimationFrame)
+    await new Promise(requestAnimationFrame)
+  }
+  let cabinOpen=false
+  async function boardView(){
+    if(cabinOpen||beginning||training.active()!==2||!pilot.state.boarded||capture.recording()||
+       !pilot.state.access.manual||composing||world.cameras.mode!=='walk')return
+    // The manual hatch is open. Its lighting uses a different pipeline
+    // from the sealed crew cabin at launch. Prepare this actual seat only
+    // after the pilot has boarded, at the accepted ingress tick.
+    beginning=true
+    try{
+      text('#loading','Preparing the cockpit…')
+      $('#loading').hidden=false
+      const prior=world.cameras.mode
+      try{
+        world.set('seat')
+        world.draw(pilot.state,false,0)
+        await presentView(true)
+        cabinOpen=true
+      }finally{world.set(prior)}
+    }finally{
+      previous=performance.now()
+      waveClock=undefined
+      beginning=false
+      $('#loading').hidden=true
+      refresh()
+    }
+  }
+  async function begin(record?:string|null,exercise=false,card?:PhaseCard,cinema=false,fly=false,course=0){
     if(beginning)return
     capture.finish('Flight changed.')
     beginning=true
@@ -584,8 +655,9 @@ async function start(){
       }
       if(record)await centreStick()
       if(fly)await quickFlight(pilot)
-      const arm=!fly&&!card&&!record&&!exercise&&options.get('arm')==='1'
+      const arm=!fly&&!card&&!record&&!exercise&&(course?course===2:options.get('arm')==='1')
       if(arm)await armStart(pilot)
+      await training.enter(course)
       $('#notice').hidden=true
       step=0;world.cameras.workView=0;lens.selectedIndex=0
       readingsPanel.reset()
@@ -607,17 +679,11 @@ async function start(){
       setCamera(fly||record&&(pilot.state.authority||pilot.state.upper?.manual||pilot.state.insertion?.manual||pilot.state.role===1&&pilot.state.home.entry!==null||pilot.state.steering.active&&pilot.state.steering.mode==='hold')?'chase':cinema?'cinematic':pilot.state.field?'walk':card||pilot.state.yard?.live?'chase':pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && pilot.state.phase==='pad' && (arm||options.has('walk')||!!record&&pilot.state.role===1&&foot.away())?'walk':'director')
       refresh()
       draw()
-      if((fly||record)&&!manual){
+      if(((fly||record)&&!manual)||course){
         beginning=true
-        // A save can open directly over the sea with a cold graphics
-        // pipeline. Wait once, before enabling inputs and the flight clock.
-        // Three exposes the WebGPU device at runtime only on this backend.
-        if(record&&world.backend==='WebGPU'){
-          const backend=world.renderer.backend as {device?:{queue:GPUQueue}}
-          await backend.device?.queue.onSubmittedWorkDone()
-        }
-        await new Promise(requestAnimationFrame)
-        await new Promise(requestAnimationFrame)
+        // The first walk and a restored sea view can both queue a long
+        // pipeline build. Keep that wait out of the player's flight time.
+        await presentView(!!record||!!course)
       }
       previous=performance.now()
       waveClock=undefined
@@ -729,6 +795,7 @@ async function start(){
       const {save}=await pilot.run('save')
       if(!save)throw Error('Unable to save this flight')
       keepRecording(save)
+      await training.assess(true)
       if(drawer.open)close()
       notice('Flight saved on this device','saved')
     })
@@ -739,6 +806,11 @@ async function start(){
     paragraph('Gaganyaan · '+driver+' · '+world.backend+' · '+(low?'Low':'High'))
     paragraph('The clock keeps its current setting while this menu is open. Use Space to pause before opening it.')
     option('Return to flight',close)
+    if(training.active())option('Astronaut career',()=>queue(async()=>{
+      await training.assess(true)
+      close()
+      training.show(true)
+    }))
     if(pilot.state.returnDesk)option(keyHint('Return and recovery · N'),()=>{close();homeward.show()})
     if(pilot.state.steering.active&&pilot.state.role===1)option(keyHint('Attitude and Earth sight · G'),()=>{close();guide.show()})
     if(pilot.state.network.active)option(keyHint('Orbital radio · T'),()=>{close();radio.show()})
@@ -884,6 +956,7 @@ async function start(){
     const branch=(cut:boolean)=>queue(async()=>{
       await replay.branch(secureParent,cut)
       await centreStick()
+      await training.enter(training.active())
       close()
       previousShot=undefined
       setCamera(pilot.state.authority||pilot.state.upper?.manual||pilot.state.insertion?.manual||pilot.state.entry.active?'chase':'director')
@@ -907,6 +980,7 @@ async function start(){
       const recording=(await pilot.run('save')).save
       if(!recording)throw Error('Could not preserve the original flight')
       await pilot.run('revisit '+secureParent(recording))
+      await training.enter(training.active())
       close()
       display=true
       setCamera('chase')
@@ -978,6 +1052,7 @@ async function start(){
       if(!old)throw Error('Could not preserve the original flight')
       const sibling=secureParent(old)
       await pilot.run('branch '+(BigInt(pilot.state.tick)-100n)+' '+sibling)
+      await training.enter(training.active())
       close()
     }))
     const parent=stored(slot+'.parent')
@@ -1114,7 +1189,7 @@ async function start(){
     void queue(async()=>{if(await begin())setCamera('walk')})
   }
   function padAction(key:PadAction,context:Context){
-    if(beginning||replay.pending)return
+    if(training.open()||beginning||replay.pending)return
     const f=pilot.state,mode=world.cameras.mode
     if(context==='title'){
       if(key==='primary')$('#begin').click()
@@ -1236,6 +1311,7 @@ async function start(){
         homeward.open()||replay.active)))e.preventDefault()
   },true)
   addEventListener('keydown',e=>{
+    if(training.open())return
     if((e.target instanceof HTMLSelectElement||e.target instanceof HTMLInputElement&&e.target.id==='playhead')&&!e.defaultPrevented&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&
       (e.key==='F3'||e.key==='F2'||composing&&e.key==='Escape')&&
       (hud.contains(e.target)||$('#photoMode').contains(e.target))){
@@ -1265,6 +1341,7 @@ async function start(){
     if(onTitle){
       if(!e.repeat&&key==='f'){e.preventDefault();void flyRocket();return}
       if(!e.repeat&&key==='j'){e.preventDefault();queue(library);return}
+      if(!e.repeat&&key==='c'){e.preventDefault();training.show(false);return}
       if(!e.repeat&&['a','p'].includes(key)){
         e.preventDefault();queue(()=>starts.show(false,key==='a'));return
       }
@@ -1427,7 +1504,7 @@ async function start(){
     pad.tick(seconds,now)
     if(onTitle && motion)elapsed+=seconds
     const f=pilot.state
-    if(!onTitle&&!composing&&!replay.active)foot.drive()
+    if(!onTitle&&!composing&&!replay.active&&!training.open())foot.drive()
     if(!composing&&replay.active && !document.hidden && replay.playing && !inspecting){
       if(busy)replay.accrue(seconds*1000)
       else{
@@ -1490,7 +1567,7 @@ async function start(){
       draw()
     }})
   }
-  window.advanceTime=async ms=>{
+  window.advanceTime=async(ms,waitForFrame=false)=>{
     // Let the new viewport reach the compositor before submitting an offline
     // frame. The normal clock already runs in requestAnimationFrame.
     if(drawnWidth!==innerWidth||drawnHeight!==innerHeight){
@@ -1503,18 +1580,23 @@ async function start(){
     if(manual&&inspecting&&inspectionFrame===world.renderer.info.frame)
       await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()))
     if(manual)pad.tick(ms/1000,performance.now())
-    if(!composing&&!replay.active)foot.drive()
-    await actions
-    if(composing){draw();return}
+    if(!composing&&!replay.active&&!training.open())foot.drive()
+    await settleOrders()
+    if(composing){draw();if(manual&&waitForFrame)await submittedFrame();return}
     if(replay.active&&!inspecting&&ms>0)await replay.step(ms)
     if(!onTitle && ms>0 && !choosingCheckpoint() && !replay.active && !pilot.state.paused){
       manualTicks+=ms/50
       const ticks=Math.floor(manualTicks+1e-9)
       manualTicks-=ticks
       if(ticks)await pilot.advance(ticks,0)
+      if(training.active())await settleOrders()
     }
     else if(onTitle && motion)elapsed+=ms/1000
     draw()
+    // A large deterministic seek may reach a previously unseen pipeline.
+    // Optionally separate completion of that GPU work from the next input.
+    // Normal play stays asynchronous.
+    if(manual&&waitForFrame)await submittedFrame()
   }
   window.render_game_to_text=()=>{
     // Keep the rendered state and its event prefix together even if another
@@ -1524,6 +1606,7 @@ async function start(){
     return JSON.stringify({
       state,capture:{photo:composing,video:capture.recording()},workerTick:pilot.state.tick,backend:world.backend,driver,directed,mode:onTitle?'title':world.cameras.mode,
       opening:onTitle?{moving:motion,elapsed}:null,
+      career:training.report(),
       replay:replay.report(),
       landing:options.has('probe')?pilot.landing:undefined,
       map:options.has('probe')&&world.cameras.mode==='map'?globe.report():null,

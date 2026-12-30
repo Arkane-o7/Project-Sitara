@@ -37,9 +37,9 @@ def verify():
     assert address(4179, False)=='http://127.0.0.1:4179/flight.html'
     start=GUIDES['Start here.txt']
     assert len(start.splitlines())<=64
-    for cue in ['Fly HLVM3','P, 0, Enter','P, 1, Enter','V, Q','Tilt','4, J','Plan day three','P, 2, Enter','Rewind entry','F2','F3','Flight manual.txt','Advanced shots.txt']:
+    for cue in ['Fly HLVM3','Career','P, 0, Enter','P, 1, Enter','V, Q','Tilt','4, J','Plan day three','P, 2, Enter','Rewind entry','F2','F3','Flight manual.txt','Advanced shots.txt']:
         assert cue in start,cue
-    for phrase in ['Burn','Suit up','Practice cutoff','Preview on map','Find earlier pass','Aim for manual burn','Anti-normal','cross-track','CE20','4 min early','At point','Coast to']:
+    for phrase in ['Astronaut career','Launch watch','Burn','Suit up','Practice cutoff','Preview on map','Find earlier pass','Aim for manual burn','Anti-normal','cross-track','CE20','4 min early','At point','Coast to']:
         assert phrase in GUIDES['Flight manual.txt'],phrase
     assert 'PNG' in GUIDES['Advanced shots.txt'] and 'WAVs' in GUIDES['Advanced shots.txt']
     film='http://127.0.0.1:4338/flight.html?film=india&reel=flight'

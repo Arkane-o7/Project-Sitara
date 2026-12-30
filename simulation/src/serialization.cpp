@@ -1,5 +1,6 @@
 #include "sitara/scalar.hpp"
 #include "session.hpp"
+#include "career.hpp"
 #include "prep_scene.hpp"
 #include "return_desk.hpp"
 #include "yard_scene.hpp"
@@ -800,6 +801,20 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     if (section==SI_SAVE) return save();
     Json j;
     auto& s=j.out;
+    if (section==SI_CAREER) {
+        const auto a=assess(*this,first);
+        if (!a.total) return {};
+        s+='{';
+        j.put("course",first);
+        j.put("done",a.done);
+        j.put("total",a.total);
+        j.tick("at",a.at);
+        j.put("holdTicks",a.holdTicks);
+        j.put("status",a.status);
+        j.put("reason",a.reason);
+        s+='}';
+        return s;
+    }
     if (section==SI_COUCHES) {
         s+='[';
         seatedCrew(Egress{},0,[&](const char* id,Vec3 p,Quaternion q) { writePose(j,id,p,q); });

@@ -29,7 +29,7 @@ add_custom_command(OUTPUT "${pack}" VERBATIM
     "${inputs}/escape.json" "${inputs}/parachutes.json" "${inputs}/water.json" "${inputs}/recovery.json" "${inputs}/well.json")
 add_library(sitara STATIC src/orbit.cpp src/mechanics.cpp src/lunar.cpp src/air.cpp src/flight.cpp src/rail.cpp src/yard.cpp src/escape.cpp src/abort.cpp src/pointing.cpp src/duties.cpp src/return.cpp src/entry.cpp src/rig.cpp src/suspension.cpp src/parachutes.cpp src/forecast.cpp src/shore.cpp src/arrival.cpp "${shore}"
   src/opportunity.cpp src/station.cpp src/beacon.cpp src/boat.cpp src/search.cpp src/swimmer.cpp src/tow.cpp src/winch.cpp src/well.cpp src/egress.cpp src/elevation.cpp "${elevation}" src/waves.cpp src/hull.cpp src/heave.cpp src/splash.cpp src/adrift.cpp
-  src/session.cpp src/network.cpp src/habitat.cpp src/control.cpp src/weather.cpp src/dynamics.cpp src/recorder.cpp src/loader.cpp src/starts.cpp
+  src/session.cpp src/career.cpp src/network.cpp src/habitat.cpp src/control.cpp src/weather.cpp src/dynamics.cpp src/recorder.cpp src/loader.cpp src/starts.cpp
   src/return_desk.cpp src/recovery_desk.cpp src/serialization.cpp src/api.cpp src/access.cpp src/preparation.cpp src/crew_trip.cpp src/field.cpp src/section.cpp src/ocean.cpp src/fabric.cpp src/plume.cpp src/entry_light.cpp src/hall.cpp src/acoustics.cpp src/mixer.cpp "${pack}")
 # One private set of double-precision routines for long, reproducible flights.
 # Embed these objects in the same archive linked by the standalone Unreal game.
@@ -307,6 +307,7 @@ if(BUILD_TESTING)
   add_test(NAME orbital_duty COMMAND orbital_duty)
   add_test(NAME manoeuvre COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/manoeuvre.py" --native $<TARGET_FILE:pilot>)
   add_test(NAME plane_burn COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/plane_burn.py" --native $<TARGET_FILE:pilot>)
+  add_test(NAME career COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/career.py" --native $<TARGET_FILE:pilot>)
   add_test(NAME cloud_wind COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/cloud_wind.py" --native $<TARGET_FILE:pilot>)
   add_test(NAME coast_to COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/coast_to.py" --native $<TARGET_FILE:pilot>)
   add_test(NAME orbital_stick COMMAND "${Python3_EXECUTABLE}" "${kit}/tests/orbit_stick.py" --native $<TARGET_FILE:pilot>)

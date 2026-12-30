@@ -1,5 +1,7 @@
 # Known issues and untested targets
 
+[Astronaut career](documentation/career.md) is currently a browser path using the shared pilot. Training criteria and timing are fictional. The local logbook belongs to one browser profile and origin. No cross-device transfer, account or desktop logbook. An ordinary recording opens in free play. Retry retains the original qualification. Shader setup can take seconds on the first walk, cockpit view and dry deck, particularly with a cold WebGPU cache. The historical campaign and release hardware checks are still open.
+
 The [upper cloud layer](research/earth.md#dawn-cirrus) is a regional estimate for dawn. It fades before the high crossing and lacks an interior, cloud-top view and separate shadow. The measured stripe reduction covers one launch and lens. Recheck wider lenses, sunset on return, off-axis winds and physical integrated GPUs.
 
 [Coast](documentation/coast.md) predicts one unpowered orbit. Low and high points include the J₂ and drag estimates and can differ from the instantaneous ellipse. Very close or grazing turns might go undetected. Navigation rounds down to a 50 ms tick. Reloading restores the deadline without inferring which point the player chose. The control has no native UE or physical handset evidence yet.

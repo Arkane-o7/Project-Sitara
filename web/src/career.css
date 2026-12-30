@@ -1,0 +1,93 @@
+/* Keep the Earth and flight controls foremost on the opening screen. */
+#flightLibrary{position:absolute;top:var(--y);right:var(--x);display:flex;align-items:center;gap:8px}
+#home #flightLibrary #checkpoints{position:static}
+#flightLibrary a{font-size:14px;background:#030b16b3}
+#home #careerOpen{gap:8px}
+#careerCount{font:600 12px var(--mono);color:#89e6cd}
+#home #resume:not([hidden])~#begin{background:#152939b8}
+
+#careerPanel{width:min(792px,94vw);max-height:94dvh;padding:24px 28px 21px;
+ background:linear-gradient(110deg,#0c1e30,#081623 74%);border-color:#bbdcf44a}
+#careerPanel::backdrop{background:#03070dc7}
+#careerPanel p,#careerPanel h2,#careerPanel h3{margin:0}
+.careerHead,.courseTitle,#courseFoot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#careerPanel h2{font-size:clamp(22px,3.4vw,31px);font-weight:520;letter-spacing:.005em}
+#careerPanel h3{font-size:clamp(20px,3vw,27px);font-weight:560;line-height:1.15}
+#courseProgress,#courseCode{font:600 11px/1.45 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--ice)}
+#careerPanel #courseCode{color:var(--amber);margin-bottom:7px}
+#courseBack,#courseAgain{border:1px solid var(--rule);font-size:14px;min-width:70px}
+#careerWork{display:grid;grid-template-columns:minmax(200px,32%) 1fr;border-block:1px solid var(--rule);
+ margin:18px 0;gap:clamp(16px,3vw,34px);padding-block:22px}
+#careerList{display:flex;flex-direction:column;gap:4px}
+#careerList button{display:grid;grid-template-columns:28px 1fr;align-content:center;gap:2px 5px;text-align:left;
+ min-height:60px;padding:9px 12px;font-size:15px;font-weight:580;line-height:1.3}
+#careerList button[aria-pressed=true]{background:#203749;box-shadow:inset 3px 0 var(--amber)}
+#careerList button span{font:500 13px var(--mono);grid-row:1/3;color:var(--ice)}
+#careerList button small{font-size:12px;color:var(--ice);font-weight:470}
+#careerList .earned :is(span,small),#careerPanel .earned #courseCode{color:#87e1d4}
+#careerList .later{color:#b5c8da}
+.careerBadge{width:74px;flex:none;color:var(--amber)}
+.earned .careerBadge{color:#87e1d4}
+#courseDetail{align-self:center;min-width:0}
+#careerPanel #courseSummary{margin:9px 0 14px;font-size:16px;line-height:1.42}
+#courseGoals{padding:0;list-style:none;display:grid;gap:7px;margin:0}
+#courseGoals li{display:flex;gap:10px;font-size:15px;line-height:1.35;align-items:baseline;color:var(--ice)}
+#courseGoals li::before{content:"";height:9px;width:9px;flex:none;border-radius:50%;border:1px solid #a2b7c7}
+#courseGoals li[aria-current]{color:var(--text);font-weight:550}
+#courseGoals li[aria-current]::before{background:var(--amber);border-color:var(--amber)}
+#courseGoals li.done::before{content:"✓";color:#87e1d4;line-height:1;font-weight:700;border-color:transparent}
+#careerPanel #courseTip{margin-top:16px;color:var(--ice);font-size:14px;line-height:1.48}
+#careerPanel #courseWarning{color:#ffcb93;margin:10px 0;font-size:14px}
+#courseFoot{justify-content:flex-end}
+#courseNote{flex:1;font-size:13px;color:var(--ice);line-height:1.4}
+#courseStart{min-height:46px}
+#hud #menu.training span{font:650 12px/1.3 var(--mono);text-align:left;letter-spacing:.03em;color:var(--amber)}
+
+@media(max-width:610px){
+ #home .stamp{right:auto}
+ #home .stamp span{display:none}
+ #flightLibrary{gap:4px}
+ #home #flightLibrary a{font-size:13px;padding-inline:8px}
+ #home #careerOpen{gap:5px}
+ #careerCount{font-size:11px}
+}
+@media(max-width:700px),(max-height:510px){
+ #careerPanel{padding:15px 18px;width:min(96vw,648px);max-height:96dvh;scroll-padding-block:14px}
+ #careerWork{grid-template-columns:1fr;gap:10px;margin:11px 0;padding:10px 0}
+ #careerList{flex-direction:row;justify-content:space-between;gap:4px}
+ #careerList button{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;flex:1;padding:0}
+ #careerList button[aria-pressed=true]{box-shadow:inset 0 -2px var(--amber)}
+ #careerList button span{font-size:15px}
+ #careerList .earned span::after{content:" ✓";font-size:12px}
+ #careerList button :is(small,strong){display:none}
+ .careerBadge{width:50px}
+ #careerPanel #courseSummary{font-size:15px;margin:6px 0 10px}
+ #courseGoals{gap:4px}
+ #courseGoals li,#careerPanel #courseTip{font-size:14px}
+ #careerPanel #courseTip{margin-top:10px}
+ #courseFoot{flex-wrap:wrap;gap:8px}
+ #courseNote{flex:1 0 100%;font-size:12px}
+ #courseStart{flex:1;padding:0 8px;font-size:15px}
+ #courseAgain{padding:0 9px}
+}
+@media(max-width:375px),(max-height:410px){
+ #careerPanel{padding:10px 13px}
+ #careerPanel h2{font-size:19px}
+ #careerPanel #courseProgress,#careerPanel #courseCode{font-size:10px;letter-spacing:.06em}
+ #courseBack{padding:0 8px;min-width:52px}
+ #careerWork{margin:7px 0;padding:7px 0;gap:8px}
+ #careerPanel #courseSummary,#courseGoals li,#careerPanel #courseTip{font-size:13px}
+ .careerBadge{width:44px}
+}
+@media(max-height:510px) and (min-width:560px){
+ #careerWork{grid-template-columns:102px 1fr;gap:18px}
+ #careerList{display:grid;grid-template-columns:1fr 1fr;align-content:center}
+ .careerBadge{width:38px}
+ #courseFoot{flex-wrap:nowrap}
+ #courseNote{flex:1}
+ #courseStart{flex:none;padding-inline:16px}
+}
+
+/* The press state stays on the control when a tap opens a modal. */
+#home :is(button,a),#careerPanel button,#hud #primary{-webkit-tap-highlight-color:transparent}
+#home :is(button,a):active,#careerPanel button:active,#hud #primary:active{filter:brightness(1.18)}

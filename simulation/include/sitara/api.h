@@ -34,7 +34,13 @@ enum si_section { SI_SNAPSHOT=1, SI_EVENTS, SI_SAVE, SI_COMMANDS, SI_FORECAST, S
     // Predicted contact during controlled entry. First must be zero.
     SI_LANDING,
     // Signed orbit-pole thrust using the same duration and path convention.
-    SI_PREVIEW_NORMAL, SI_PREVIEW_ANTINORMAL };
+    SI_PREVIEW_NORMAL, SI_PREVIEW_ANTINORMAL,
+    // Assessment of the live flight. First selects a course. No playback awards.
+    SI_CAREER };
+enum si_course {
+    SI_COURSE_COUNT=1, SI_COURSE_CABIN, SI_COURSE_ESCAPE, SI_COURSE_INSERTION,
+    SI_COURSE_REHEARSAL, SI_COURSE_LAST=SI_COURSE_REHEARSAL
+};
 enum si_actor { SI_PILOT=1, SI_DIRECTOR, SI_ENGINEER, SI_OBSERVER, SI_INSTRUCTOR, SI_COMMS, SI_RECOVERY, SI_CREW_SYSTEMS, SI_WEATHER, SI_DYNAMICS };
 enum si_target { SI_CAPSULE=1, SI_UPPER, SI_RANGE, SI_CLOCK, SI_SERVICE, SI_VESSEL };
 enum si_action {
