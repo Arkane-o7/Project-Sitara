@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · Fleet in the browser
+
+[Fly on 4185](http://127.0.0.1:4185/hangar.html) with [Fleet](documentation/hangar.md#share-a-mission-clock). Start a shared programme, leave Aaroh in orbit, launch Pragati and switch with L. The first programme test lacked a Fleet button. In yard37 the time was inside a hidden panel on a 320 px screen. Moved it beside Launch and removed stale messages. In the crew checkout artifacts/verify/yard38-programme, desktop Low and High, 320 × 568 and 568 × 320 restored both spacecraft, burned with one, recovered the complete states, flew an independent solo and returned to the same programme clock 172447. Reviewed yard37-desk, yard38-mobile and yard38-side. TypeScript, orbit and control passed. yard40 rechecked the kit, inputs and four workshop layouts. yard41 rechecked both Fleet and retry after keeping solo retries distinct.
+
+Main at 938edad failed web_inputs on older pilot, mixer, effects and source metadata. Rebuilt native pilot and WASM pilot, mixer, effects and section in main. Preserved replaced generated inputs under yard36-prior. Updated only the capsule export pair and matching assembly manifest from the checked source after verifying both hashes. Earlier generated versions are in yard39-prior. Main passed asset.py, 46 inputs and the new programme comparison. These are generated data only. The tagged Web 33 is unchanged.
+
 ## 2026-12-30 UTC · M5, M7 · Horizon and depth integration
 
 Merged the split hull and cabin depth targets and horizon corrections from 920b149. With the updated pilot and both browser renderers on 4185, workshop and flight-school passed. `python3 tests/workshop_light.py artifacts/verify/yard34-workshop` measured the first bright row at .343 High and .339 Low, identical before and after reopening the flight. See yard34-horizon.jpg against yard23 and yard34-types.log in the crew checkout. The strict earthlight on versus restore comparison reproduced the known 13-pixel WebGPU difference, this time at 19000 after toggling light. Twelve codes differed by one and one by two at peak channel. See yard34-earthlight. No tolerance change. Flight results are unaffected. Continue the separate held-pose investigation.

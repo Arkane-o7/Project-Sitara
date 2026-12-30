@@ -307,10 +307,10 @@ export async function openScene(canvas:HTMLCanvasElement){
     if(mode==='mounted')fov=T.MathUtils.clamp(fov*Math.exp(delta),22,100)
     else zoom=T.MathUtils.clamp(zoom*Math.exp(delta),mode==='map'?.35:.14,mode==='map'?60:4)
   }
-  return {draw,forecast,rebuild,pick,switchTo,turn,dolly,backend,mode:()=>mode,reset:()=>switchTo(mode),
+  return {draw,forecast,fleet:chart.display,rebuild,pick,switchTo,turn,dolly,backend,mode:()=>mode,reset:()=>switchTo(mode),
     mix:(s:State,rate:number)=>mode==='map'||mode==='design'?undefined:listen(s,camera,ground,rate),
     optics:()=>fov,setLens:(degrees:number)=>{fov=degrees},
-    stats:()=>({backend,mode,low,calls:renderer.info.render.drawCalls,azimuth,elevation,zoom,fov,
+    stats:()=>({backend,mode,low,traffic:mode==='map'?chart.traffic():0,calls:renderer.info.render.drawCalls,azimuth,elevation,zoom,fov,
       units:[...model.units.values()].filter(o=>o.visible).map(o=>o.userData.unit),wake:wake.report()})}
 }
 export type Scene=Awaited<ReturnType<typeof openScene>>

@@ -361,3 +361,18 @@ button:active:not(:disabled){filter:brightness(1.17)}
 @media(max-height:500px) and (orientation:landscape){
   #notice{top:5px;max-width:44%;padding:5px 8px;font-size:11px}
 }
+
+#fleet{border-color:var(--line)}
+#fleet[aria-pressed=true]{color:var(--mint);border-color:#91e4c569;background:#163032}
+.fleetTitle{display:flex;justify-content:space-between;color:var(--mint);margin:12px 0;font-size:15px}
+.fleetTitle span{color:var(--dim);font:14px var(--mono)}
+.flightCard{margin-top:15px;border-top:1px solid var(--line);padding-top:6px;overflow-wrap:anywhere}
+.flightCard .row:first-child{justify-content:space-between}
+.flightCard .row button{color:var(--mint);min-width:66px}
+.flightCard strong{color:var(--mint);font-size:13px;white-space:nowrap}
+#contents .flightCard p{margin:8px 0 4px}
+#sharedTime{padding:12px 0;color:var(--mint)}
+@media(max-width:465px){
+  #nav button{min-height:35px;font-size:12px;padding:0 7px;white-space:nowrap}
+  #nav #location{min-width:0;flex-shrink:1}
+}

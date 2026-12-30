@@ -8,6 +8,8 @@ import {editor} from './editor'
 import {Archive,missions,guidance,objective,type Mission} from './programme'
 import {library,manual} from './library'
 import {cameraFiles} from './capture'
+import {mission,recover,sync} from './fleet'
+import {roster} from './roster'
 import {$,action,button,clock,contents,distance,input,panel,pressed,row,select,tag,tell,text} from './elements'
 
 async function start(){
@@ -34,6 +36,71 @@ async function start(){
     audio.send()
     problem(e)
   }
+  let fleetUnavailable=''
+  function fleetState(){
+    return run?.slot?archive.data.fleet.last:undefined
+  }
+  function fleetLabel(){
+    const ops=archive.data.fleet
+    const active=playing?!!run?.slot:ops.enabled
+    const count=ops.last?.ships.filter(t=>t.phase==='flying').length??0
+    pressed(button('fleet'),active)
+    text('fleet',active?'Fleet · '+count:'Fleet')
+    button('fleet').hidden=!!run&&!run.slot
+    view.fleet(fleetState())
+  }
+  async function switchCraft(id:number){
+    if(fleetUnavailable||busy)return
+    const p=archive.data
+    const requested=mission(p,id)
+    if(requested.phase!=='flying')return
+    busy=true
+    button('closePanel').disabled=true
+    files.stop()
+    audio.send()
+    try{
+      save()
+      const reply=await sim.request('select '+id)
+      if(reply.result||!reply.fleet){tell(reply.message);return}
+      if(reply.state.tick!==requested.tick||reply.fleet.clock!==p.fleet.last?.clock)
+        throw Error('Saved clock mismatch. Flight stopped.')
+      p.goal=requested.goal
+      p.fleet.enabled=true
+      sync(p,reply.fleet,'select '+id)
+      // Changing the controlled craft must not issue a new build command.
+      // Its design is applied to the editor only after leaving the flight.
+      run=requested
+      state=reply.state
+      view.rebuild(run.ship,state)
+      commands=[]
+      panel.close()
+      pause(true)
+      ready()
+      tell('Flying '+run.ship.name+' · Space resumes')
+    }finally{
+      busy=false
+      button('closePanel').disabled=false
+    }
+  }
+  async function fleetMenu(){
+    if(photo||panel.open||playing&&!run?.slot)return
+    open('Space programme')
+    await settle()
+    if(!panel.open)return
+    if(fleetUnavailable){contents.append(tag('p',fleetUnavailable));return}
+    if(run){
+      for(const line of commands.splice(0))await execute(line)
+      save()
+    }
+    roster(archive.data,run,value=>{
+      archive.data.fleet.enabled=value
+      fleetLabel()
+      save()
+      panel.close()
+      void shop.start().catch(fail)
+    },id=>void switchCraft(id).catch(fail))
+  }
+  button('fleet').onclick=()=>void fleetMenu().catch(fail)
   const shop=editor(archive,{build:d=>sim.build(d),render(d,s){
     state=s
     view.rebuild(d,s)
@@ -44,7 +111,7 @@ async function start(){
     if(playing)audio.send(paused||panel.open||photo?undefined:view.mix(state,speed()))
     dirty=false
   }
-  const files=cameraFiles(canvas,audio,()=>('Sitara-'+shop.design().name.replace(/[^a-z0-9_-]+/gi,'-')+'-'+state.tick),draw)
+  const files=cameraFiles(canvas,audio,()=>('Sitara-'+(run?.ship??shop.design()).name.replace(/[^a-z0-9_-]+/gi,'-')+'-'+state.tick),draw)
   function save(){
     archive.write()
     lastSave=performance.now()
@@ -162,10 +229,12 @@ async function start(){
   function ready(){
     if(!run)return
     playing=true
+    $('#notice').hidden=true
     workshop.hidden=true
     flight.hidden=false
     text('location',run.ship.name)
     text('blueprints','Flight log')
+    fleetLabel()
     commands=[]
     held.clear()
     defaults(state)
@@ -178,19 +247,21 @@ async function start(){
     frameAt=performance.now()
     save()
   }
-  async function launch(){
+  async function launch(asFleet=archive.data.fleet.enabled){
     if(!shop.ready()||playing||busy)return
     button('launch').disabled=true
     shop.save()
     void audio.enable()
-    const response=await sim.request('go')
+    const ops=archive.data.fleet
+    const next=(ops.last?.ships.at(-1)?.id??0)+1
+    const response=await sim.request(asFleet?'depart '+next:'go')
     if(response.result){
       button('launch').disabled=false
       tell(response.message)
       return
     }
     state=response.state
-    run=archive.begin(shop.design(),archive.data.goal,state)
+    run=archive.begin(shop.design(),archive.data.goal,state,response.fleet)
     pause(false)
     ready()
   }
@@ -239,7 +310,8 @@ async function start(){
     const previous=state
     const won=active.winner
     state=response.state
-    archive.journal(active,line,state)
+    archive.journal(active,line,state,response.fleet)
+    if(active.slot)fleetLabel()
     if(!won&&active.winner)tell('Mission complete · '+missions[active.goal].title)
     else if(previous.solids&&!state.solids)tell('Boosters separated')
     else if(previous.active!==state.active)tell('Stage '+(state.active+1)+' ignited')
@@ -351,6 +423,8 @@ async function start(){
     await settle()
     files.stop()
     save()
+    const previous=run
+    $('#notice').hidden=true
     run=undefined
     playing=false
     panel.close()
@@ -362,8 +436,10 @@ async function start(){
     text('blueprints','My rockets')
     text('location','Hangar')
     view.switchTo('design')
-    await shop.start()
-    if(retry)await launch()
+    fleetLabel()
+    if(retry&&previous.slot)await shop.load(previous.ship)
+    else await shop.start()
+    if(retry)await launch(!!previous.slot)
   }
   function report(){
     if(!run)return
@@ -382,6 +458,7 @@ async function start(){
   async function restore(r:Mission){
     if(playing||busy)return
     void audio.enable()
+    if(r.slot){await switchCraft(r.slot);return}
     contents.replaceChildren(tag('p','Replaying saved controls…'))
     button('closePanel').hidden=true
     busy=true
@@ -481,6 +558,7 @@ async function start(){
       if(e.target===input('name')||!['f2','f3','?',' ','p','x'].includes(k))return
     }
     if(k==='?'){e.preventDefault();help();return}
+    if(k==='l'&&!panel.open&&!photo&&!e.repeat){e.preventDefault();void fleetMenu().catch(fail);return}
     if(panel.open)return
     if(k==='home'){view.reset();dirty=true;e.preventDefault();return}
     if(k==='+'||k==='='||k==='-'){view.dolly(k==='-'?.14:-.14);dirty=true;e.preventDefault();return}
@@ -592,6 +670,11 @@ async function start(){
     }
     requestAnimationFrame(update)
   }
+  if(archive.data.fleet.history.length){
+    try{await recover(sim,archive.data.fleet)}
+    catch(e){fleetUnavailable=String(e);archive.block(fleetUnavailable)}
+  }
+  fleetLabel()
   await shop.start()
   if(!shop.current())return
   window.advanceTime=async(ms:number)=>{
@@ -603,7 +686,7 @@ async function start(){
     frameAt=performance.now()
   }
   window.render_game_to_text=()=>JSON.stringify({mode:view.mode(),state,playing,paused,photo,recording:files.active(),
-    scene:view.stats(),forecast,design:shop.design(),goal:archive.data.goal,won:run?.winner,
+    scene:view.stats(),forecast,fleet:fleetState(),design:run?.ship??shop.design(),goal:archive.data.goal,won:run?.winner,
     report:panel.open?contents.textContent:undefined,sound:audio.report(),coordinates:'Inertial SI. Body +Z toward nose.'})
   $('#interface').hidden=false
   $('#loading').hidden=true

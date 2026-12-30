@@ -7,10 +7,16 @@ async function open(){
 }
 
 const core = open()
-self.onmessage = async ({data}:{data:{id:number,line:string}})=>{
+self.onmessage = async ({data}:{data:{id:number,line:string,history?:string[]}})=>{
   const {id,line}=data
   try{
     const rocket=await core
+    if(data.history){
+      for(const item of data.history){
+        const event=JSON.parse(rocket.send('shop '+item))
+        if(event.result)throw Error('Programme replay stopped. '+event.message)
+      }
+    }
     const response=JSON.parse(rocket.send('shop '+line))
     if(response.type!=='workshop')throw Error('Rebuild the flight core to enable the hangar.')
     if(response.state&&!response.state.burn)throw Error('Update pilot.mjs and pilot.wasm in build/web-data for orbital controls.')

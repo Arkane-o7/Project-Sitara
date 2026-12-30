@@ -9,7 +9,7 @@ Pilot a fictional Gaganyaan rehearsal from Sriharikota. Choose assistance, steer
 
 ## Build and fly your own rocket
 
-[Build a rocket](http://127.0.0.1:4185/hangar.html) · [Low graphics](http://127.0.0.1:4185/hangar.html?backend=gl&quality=low) · [Hangar guide](documentation/hangar.md). From the project root run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Launch Aaroh 01. Press **W** to nose forward and **G** to hand back to guidance. Use **3** for 20×, **1** for 1×, **4** for the map and **Space** to pause. Press **V** to change views, **F2** to take a photo or **F3** to record. See both boosters leave at T+135. Choose **Raise the orbit** and press **P** at engine cutoff to [plan two burns](documentation/hangar.md#change-orbit).
+[Build a rocket](http://127.0.0.1:4185/hangar.html) · [Low graphics](http://127.0.0.1:4185/hangar.html?backend=gl&quality=low) · [Hangar guide](documentation/hangar.md). From the project root run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Launch Aaroh 01. Press **W** to nose forward and **G** to hand back to guidance. Use **3** for 20×, **1** for 1×, **4** for the map and **Space** to pause. Press **V** to change views, **F2** to take a photo or **F3** to record. See both boosters leave at T+135. Choose **Raise the orbit** and press **P** at engine cutoff to [plan two burns](documentation/hangar.md#change-orbit). Choose [Fleet](documentation/hangar.md#share-a-mission-clock) to launch another craft and switch with **L**.
 
 ## Fly reentry from the cockpit
 

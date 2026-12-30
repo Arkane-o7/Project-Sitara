@@ -8,7 +8,7 @@
 
 [Fly reentry from your seat](http://127.0.0.1:4185/flight.html?practice=entry) · [Low graphics](http://127.0.0.1:4185/flight.html?practice=entry&backend=gl&quality=low) · [Flight guide](documentation/entry-piloting.md#from-the-cockpit). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter → X**. Tap **LEFT** three times. Choose **2** for 10×. At blackout compare the two estimated misses and choose **LEVEL**. **8** changes instruments. Use **F2** for a photo, **F3** to record and **F5** to save. Web-32 predates this display.
 
-Next on feature/flight-controls, connect the shared-clock pilot to Fleet, switching and save/replay. The new web/test/programme.mjs is still red at the Fleet button. Recheck the 19000 lighting toggle with a longer held-pose test. Keep the separate 4383 and native work below intact.
+Next on feature/flight-controls, add the twin satellite exercise with physical separation, RCS translation, relative state, capture failures and undocking in the shared pilot. Inspect the ISRO engineering views, brochure and dated onboard frames in the local crew checkout under artifacts/verify/sathi01. Keep it explicitly fictional and apart from the Gaganyaan rehearsal. Recheck the 19000 lighting toggle with longer held-pose tests.
 
 **Mission lighting.** In .local/mission-light, check both quiet files and forecast including main, Unreal and Movies. UE crew playback, the window regression, launch and survey passed on High and Low. Refresh the standalone planet material after rebuilding. Continue with live visor reflections, ground steam and comparisons against artifacts/light/base-flight-motion. Preserve the parallel crew checkout.
 

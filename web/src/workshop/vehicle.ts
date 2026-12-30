@@ -1,3 +1,4 @@
+import type {Fleet} from './fleet'
 import type {Quat,V3} from '../pilot'
 
 export type Stage={tank:number,engines:number,fill:number}
@@ -18,7 +19,7 @@ export type State={
   railYaw:number,site:Quat,sun:V3,origin:V3,cloudDeck:V3,cirrusDeck:V3,padWind:V3,debris:Debris[],
   wind:V3,windSetting:number,seed:number,soundPath:number[]
 }
-export type Reply={result:number,message:string,state:State,preview?:State}
+export type Reply={result:number,message:string,state:State,preview?:State,fleet?:Fleet}
 export const isBurning=(s:State)=>s.burn.status==='turning'||s.burn.status==='firing'
 export const canPlan=(s:State)=>s.phase==='flying'&&!s.solids&&s.periapsis>=100000&&s.period>0&&
   s.reserve>=1&&(s.inserted||!s.lever)&&!isBurning(s)
@@ -60,11 +61,14 @@ export class Simulator {
       this.pending.clear()
     }
   }
-  request(line:string):Promise<Reply>{
+  replay(history:string[]){
+    return this.request('fleet',history)
+  }
+  request(line:string,history?:string[]):Promise<Reply>{
     const id=this.serial++
     return new Promise((resolve,reject)=>{
       this.pending.set(id,{resolve,reject})
-      this.worker.postMessage({id,line})
+      this.worker.postMessage({id,line,history})
     })
   }
   async build(d:Design){

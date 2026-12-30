@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import type {Fleet} from './fleet'
 import type {State} from './vehicle'
 import type {V3} from '../pilot'
 import {conic} from './conic'
@@ -26,6 +27,10 @@ export function flightChart(){
   }
   const current=marker(0xffffff),apo=marker(0x95dfff),peri=marker(0x91ebc0)
   const cutoff=marker(0x79f9db)
+  const contacts:T.Mesh[]=[]
+  let fleet:Fleet|undefined
+  const display=(value?:Fleet)=>{fleet=value}
+  const traffic=()=>contacts.filter(m=>m.visible).length
   function position(s:State,local:T.Quaternion,camera:T.PerspectiveCamera,azimuth:number,elevation:number,dolly:number,future?:State){
     const orbit=conic(s)
     const project=(v:V3)=>new T.Vector3(...v).multiplyScalar(1/s.radius).applyQuaternion(local)
@@ -45,6 +50,15 @@ export function flightChart(){
     }
     set(apo,orbit.apo)
     set(peri,orbit.peri)
+    let visible=0
+    if(fleet)for(const track of fleet.ships){
+      if(track.phase!=='flying'||track.id===fleet.active)continue
+      const point=contacts[visible]??(contacts[visible]=marker(0xd8a5ff))
+      set(point,track.r)
+      point.scale.setScalar(.015*dolly/4)
+      visible++
+    }
+    for(const point of contacts.slice(visible))point.visible=false
     let k=0
     for(const point of orbit.points){
       const p=project(point)
@@ -65,5 +79,5 @@ export function flightChart(){
       cutoff.scale.setScalar(.015*dolly/4)
     }
   }
-  return {group,position}
+  return {group,position,display,traffic}
 }

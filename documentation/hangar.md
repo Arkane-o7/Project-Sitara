@@ -23,6 +23,15 @@ In the 4185 build choose **Raise the orbit** and launch Aaroh 01. Select 100× a
 
 Presets use a two-body estimate. For long transfers beyond the two-hour input limit the suggested delay is zero. Check the actual [finite-burn preview](../research/workshop.md#finite-burns) before committing. The map draws the osculating conic at cutoff. The active stage supplies all thrust and fuel. Earlier trial designs and the rehearsal remain separate.
 
+## Share a mission clock
+
+1. Open **Fleet** in the hangar, then **Launch with fleet**. Launch Aaroh 01 and leave it in orbit. Ordinary solo flights and the crew rehearsal stay on separate clocks.
+2. Open **Flight log → Back to hangar**. In **My rockets** choose Pragati 01. Its launch starts at the programme time, even between whole seconds. Your first craft will keep moving while you fly the second. The hangar itself holds time.
+3. **4** opens the map. Violet marks another flying vehicle when above the limb. **L** opens the roster with the distance and whether it is opening or closing. Select **Fly** to take control at the same instant. **Space** resumes. The old craft keeps its last commands, including burns. It can run out of fuel or break up in the background.
+4. To try a separate design choose **Switch to solo** in the hangar's Fleet menu. To go back, open Fleet and pick a spacecraft. The programme journal remains in this browser profile at this site. On reload the worker replays the accepted commands and verifies the resulting roster. Long histories can take time.
+
+`python3 tests/programme.py --wasm build/wasm/pilot.mjs` compares the two [simulation clients](../research/workshop.md#a-common-mission-clock). Run `ONLY=gl,gpu,small,short node --experimental-strip-types test/programme.mjs` in web against the development server. The browser flight switches from Pragati to Aaroh, burns, restores both after reload, flies solo and returns to the unchanged fleet.
+
 ## Change the design
 
 Select a part directly on the rocket or from the stage list. Drag to reorder stages or use the arrows. The list follows the rocket from top to bottom, with stage 1 firing first. Add an upper stage, change the tank and engine family, choose one to four engines and vary the fuel load. Try removing both boosters and using just one engine on the bottom stage. The launch interlock will explain what to fix. Undo restores the previous design. **My rockets** stores named designs. Reusing a name updates that slot.
@@ -38,8 +47,8 @@ Run `python3 tests/workshop.py --wasm build/wasm/pilot.mjs` with both pilot targ
 - `node --experimental-strip-types test/workshop-control.mjs` tests a 100 km objective followed by a breakup, retry, a changed stage order, manual release and engine cut-off and restart.
 - `node --experimental-strip-types test/workshop-live.mjs` runs a live take with input, camera changes and the atmosphere microphone. Decode both files using `python3 tests/workshop_movie.py PATH/gl-flight.webm PATH/gpu-flight.webm` from the project root.
 
-The local evidence lives in artifacts/verify/yard10-workshop-live, yard11-workshop and yard12-workshop-control. Before the portrait fix in yard09-workshop, the panel obscured the rocket. The repeated runs also validate a direct tap on the exposed nose. Two live 1280 × 720 WebM recordings had nonzero sound and moving frames. FFmpeg independently measured last packet timestamp differences of 8 ms and 29 ms. This checks a short live recording, without certifying frame-locked export. Web 33 contains construction and launch. Orbital controls require the newer build.
+The local evidence lives in artifacts/verify/yard10-workshop-live, yard11-workshop and yard12-workshop-control. Before the portrait fix in yard09-workshop, the panel obscured the rocket. The repeated runs also validate a direct tap on the exposed nose. Two live 1280 × 720 WebM recordings had nonzero sound and moving frames. FFmpeg independently measured last packet timestamp differences of 8 ms and 29 ms. This checks a short live recording, without certifying frame-locked export. Web 33 contains construction and launch. Orbital controls and Fleet require the newer build.
 
 ## Current limits
 
-Workshop history uses separate local command journals. Other craft wait for you to resume them. Missions do not yet share a world clock. Reload depends on compatible simulation inputs. Photo and live capture are separate from the rehearsal's offline export. Vehicle breakup ends the flight without a fracture animation. No autonomous payload deployment or orbital encounter is implied by reaching a goal. Phone checks use emulated touch and screen sizes on this Mac. No other machine or native workshop is certified here.
+Programme flights share one journal. Separate solo launches keep individual journals. Fleet vehicles have independent dynamics, without mutual collisions or launch turnaround yet. Reload depends on compatible simulation inputs. Photo and live capture are separate from the rehearsal's offline export. Vehicle breakup ends the flight without a fracture animation. No autonomous payload deployment or orbital encounter is implied by reaching a goal. Phone checks use emulated touch and screen sizes on this Mac. No other machine or native workshop is certified here.

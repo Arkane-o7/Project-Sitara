@@ -1,0 +1,77 @@
+import type {Mission,Programme} from './programme'
+import type {State,Simulator,Design} from './vehicle'
+import {assemble} from './vehicle'
+import type {V3} from '../pilot'
+
+export type Track=Pick<State,'phase'|'tick'|'r'|'v'|'period'|'mass'|'active'|'solids'|'maxHeight'|
+  'height'|'reserve'|'apoapsis'|'periapsis'|'inclination'>&{id:number,departure:number}
+export type Fleet={active:number,clock:number,ships:Track[]}
+export type Operations={enabled:boolean,history:string[],last?:Fleet}
+export const empty=():Operations=>({enabled:false,history:[]})
+export const accepts=(line:string)=>typeof line==='string'&&line.length<=512&&
+  /^(go|stage|plan \d+ -?\d+ -?\d+ -?\d+|burn|cancel|helm -?\d+ \d+ \d+ [01] [01]|roll -?[01]|step \d+)$/.test(line)
+
+export function validFleet(p:Programme){
+  const f=p.fleet
+  if(!f||typeof f.enabled!=='boolean'||!Array.isArray(f.history)||!f.history.every(s=>
+    accepts(s)||typeof s==='string'&&s.length<=512&&/^(build( \d+)+|(clock|depart|select) \d+)$/.test(s)))return false
+  const slots=p.runs.filter(r=>r.slot!==undefined)
+  if(!f.last)return !f.history.length&&!slots.length
+  const ids=new Set(slots.map(r=>r.slot))
+  return ids.size===slots.length&&f.last.ships.length===slots.length&&
+    f.last.ships.every(t=>ids.has(t.id)&&Number.isSafeInteger(t.id)&&t.id>0)
+}
+
+export async function recover(sim:Simulator,f:Operations){
+  if(!f.history.length)return
+  const actual=(await sim.replay(f.history)).fleet
+  if(JSON.stringify(actual)!==JSON.stringify(f.last))
+    throw Error('Programme inputs changed. Fleet flight is unavailable. Its local records are safe.')
+}
+
+export function mission(p:Programme,id:number){
+  const r=p.runs.find(r=>r.slot===id)
+  if(!r)throw Error('Missing flight '+id)
+  return r
+}
+
+export function record(lines:string[],line:string){
+  const last=lines.at(-1)
+  if(line.startsWith('step ')&&last?.startsWith('step ')){
+    const total=Number(last.slice(5))+Number(line.slice(5))
+    if(total<=24000){lines[lines.length-1]='step '+total;return}
+  }
+  lines.push(line)
+}
+export function launchLog(p:Programme,ship:Design,id:number){
+  p.fleet.history.push(assemble(ship),'clock '+ship.start,'depart '+id)
+}
+
+export function updateFlight(r:Mission,s:Track|State){
+  r.phase=s.phase
+  r.maxHeight=s.maxHeight
+  r.periapsis=s.periapsis
+  r.apoapsis=s.apoapsis
+  r.tick=s.tick
+  r.met=s.tick*.05
+  r.winner ||= objective(s,r.ship,r.goal)===1
+}
+export function sync(p:Programme,f:Fleet,line?:string){
+  if(line)record(p.fleet.history,line)
+  p.fleet.last=f
+  for(const s of f.ships)updateFlight(mission(p,s.id),s)
+}
+const difference=(a:V3,b:V3):V3=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]]
+export function relative(active:Track,target:Track){
+  const d=difference(target.r,active.r),v=difference(target.v,active.v)
+  const range=Math.hypot(...d)
+  const closing=range>0?-d.reduce((sum,x,i)=>sum+x*v[i],0)/range:0
+  return {range,closing,speed:Math.hypot(...v)}
+}
+
+export function objective(s:Pick<State,'period'|'maxHeight'|'periapsis'>,d:Design,goal:number){
+  const orbit=s.period>0
+  const achieved=goal===4?(orbit?s.periapsis/400000:0):goal===0?s.maxHeight/100000:goal===3?0:
+    goal===2&&d.payload!==3?0:orbit?s.periapsis/150000:0
+  return Math.min(1,Math.max(0,achieved))
+}

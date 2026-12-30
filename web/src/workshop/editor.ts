@@ -1,4 +1,4 @@
-import {$,action,button,input,pressed,select,tag,tell,text} from './elements'
+import {$,action,button,clock,input,pressed,select,tag,tell,text} from './elements'
 import {missions,type Archive} from './programme'
 import {stage,tanks,payloads,type Design,type State} from './vehicle'
 
@@ -46,7 +46,12 @@ export function editor(archive:Archive,hooks:Hooks){
       'Ready to launch'
     $('#status').classList.toggle('warn',warning!=='Ready to launch')
     $('#ratio').classList.toggle('warn',low)
-    text('status',warning)
+    if(warning==='Ready to launch'&&p.fleet.enabled&&p.fleet.last){
+      const shared=tag('span','Fleet · '+clock(p.fleet.last.clock*.05))
+      shared.id='sharedTime'
+      shared.title='Programme time. All other spacecraft keep flying.'
+      $('#status').replaceChildren(shared)
+    }else text('status',warning==='Ready to launch'&&p.fleet.enabled?'Fleet launch':warning)
     launch.disabled=heavy
     launch.title=heavy?warning:'Launch this design'
   }
@@ -223,7 +228,10 @@ export function editor(archive:Archive,hooks:Hooks){
       actions.append(arrow(true),arrow(false),remove)
       parts.append(actions)
     }
-    options('epoch','Launch light',['Dawn','Morning','Late morning','Noon','Evening','Night'],
+    if(p.fleet.enabled&&p.fleet.last){
+      const shared=tag('p','Launch time follows the fleet. All spacecraft keep flying.')
+      parts.append(shared)
+    }else options('epoch','Launch light',['Dawn','Morning','Late morning','Noon','Evening','Night'],
       [0,7200,10800,18000,40800,54000].indexOf(d.start),i=>d.start=[0,7200,10800,18000,40800,54000][i])
     if(focus)document.getElementById(focus)?.focus({preventScroll:true})
   }

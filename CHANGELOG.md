@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Fleet](documentation/hangar.md#share-a-mission-clock) connects launches, compares the range and closing rate of spacecraft, marks other vehicles on the map and lets you take control without resetting time.
+
 - The [programme simulation](research/workshop.md#a-common-mission-clock) keeps several launches moving together, including coasting, assisted steering and failures.
 
 - [Change orbit](documentation/hangar.md#change-orbit) from the map. Adjust the timing, compare paths, watch a burn or interrupt it, and reopen the resulting flight. Added a two-burn objective.
