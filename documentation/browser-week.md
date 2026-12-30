@@ -4,6 +4,8 @@ The owner has one week at most and will mainly play in the browser. Keep a teste
 
 ## Play the current rehearsal
 
+[Fly in the new light](http://127.0.0.1:4185/flight.html) · [Launch-site comparisons](m2-groves.md#light-on-the-tree-line). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Choose **Fly HLVM3** or press **F**. Hold **W** briefly at T+2, release, then press **F2** to frame the stack, the floodlit arms and the dark grove beyond. **Esc** returns to flight. **F3** records a clip in supported browsers.
+
 [Fly to the equator](http://127.0.0.1:4185/flight.html?practice=orbit) · [Coast controls and checks](coast.md). From the main checkout run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter → 1 → 4 → J**. Choose **Equator ↓** with **A/D**, then **W** for a four-minute approach. Press **Enter** to coast, or again to cancel. On approach choose **Orbit burn**, align **Normal**, return to the map with **V**, then use **J** and **S** to coast to the crossing. You decide when to ignite and cut. Web-28 below predates this control.
 
 [Play Web-28 Tilt](http://127.0.0.1:4364/flight.html) · [Low](http://127.0.0.1:4364/flight.html?backend=gl&quality=low) · [Checks](web-28-tilt.md). From main run `python3 .local/crew-loop/artifacts/verify/launch28-01/Sitara-Web-28-Tilt/serve_web.py --no-open --port 4364`. Press **F** to fly. **P → 1 → Enter → V → Q** brings up a plane change. **A/D** sets direction, **Enter** aligns, then **Enter** ignites when locked. Try **4** for the outside view and **F2** for a photo.

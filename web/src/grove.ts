@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import {attribute,cameraPosition,cameraWorldMatrix,length,max,mix,normalViewGeometry,normalize,positionGeometry,positionView,positionWorld,smoothstep,texture,uniform,uv,vec2,vec3,vec4} from 'three/tsl'
+import {attribute,cameraPosition,cameraWorldMatrix,length,mix,normalViewGeometry,positionGeometry,positionView,positionWorld,smoothstep,texture,transformNormalToView,uniform,uv,vec2,vec3,vec4} from 'three/tsl'
 import {file} from './platform'
 
 // SFOR v1 uses the same ENU placement and terrain height as the Unreal client.
@@ -16,7 +16,7 @@ export async function buildGrove(low:boolean,solar:T.Node<'vec3'>) {
   // survey rather than the pad. Deposit a rounded footprint per stand.
   const size=low?1024:2048, scale=size/4096
   const heights=new Uint8Array(size*size)
-  const centres:number[]=[],tones:number[]=[]
+  const centres:number[]=[],tones:number[]=[],sprays:number[]=[]
   const pos=new Float32Array(count*39),normal=new Float32Array(count*39)
   const shades=new Uint8Array(count*52),coords=new Float32Array(count*26)
   const indices=new Uint32Array(count*24)
@@ -38,7 +38,7 @@ export async function buildGrove(low:boolean,solar:T.Node<'vec3'>) {
       if(t>0)heights[iy*size+ix]=Math.max(heights[iy*size+ix],Math.min(255,Math.round(h*12*Math.sqrt(t))))
     }
     const tint=.81+Math.sin(yaw*7.43+e*.075)*.15+Math.cos(n*.077)*.09
-    const warm=.96+.18*Math.cos(e*.112+n*.081)
+    const warm=1.01+.096*Math.cos(e*.112+n*.081)
     // Give near stands distinct offsets in depth. Only add foliage
     // inside a surveyed cluster, keeping its original trunk and species.
     const range=low?330:675
@@ -52,15 +52,21 @@ export async function buildGrove(low:boolean,solar:T.Node<'vec3'>) {
         const height=j===0?.81:.51+.31*random()-.18*radius
         const span=Math.min(.51,.30+random()*.19,2*(1-height)*h/w)
         centres.push(e+w*radius*Math.cos(az),z+height*h,-n+w*radius*Math.sin(az),w*span)
-        const hue=(.74+random()*.55)*tint*height*1.86/255
-        tones.push(bytes[b]*hue*warm*1.09,bytes[b+1]*hue,bytes[b+2]*hue*.95,Math.floor(random()*4))
+        const hue=(.86+random()*.31)*tint/255
+        tones.push(bytes[b]*hue*warm,bytes[b+1]*hue,bytes[b+2]*hue,Math.floor(random()*4))
+        // Outward axis in the same frame as the root. Preserve each
+        // random stream so a stand keeps its original cluster centres.
+        const reach=radius*2.9
+        sprays.push(Math.cos(az)*reach,Math.sin(az)*reach,height,
+          shape===1?.82+.14*Math.sin(az):.60+.16*Math.cos(az))
       }
       // Low sprays in the same footprint break up the exposed trunk line.
       for(let j=0;j<(low?2:5);j++){
         const angle=yaw+6.28318*random(),size=w*(.13+random()*.20)
         centres.push(e+w*.35*Math.cos(angle),z+.17*size,-n+w*.35*Math.sin(angle),size)
-        const hue=(1.06+random()*.64)*tint/255
-        tones.push(bytes[b]*hue*1.31,bytes[b+1]*hue,bytes[b+2]*hue*.91,3)
+        const hue=(.67+random()*.3)*tint/255
+        tones.push(bytes[b]*hue*1.12,bytes[b+1]*hue,bytes[b+2]*hue,3)
+        sprays.push(Math.cos(angle),Math.sin(angle),.12,.5)
       }
     }
     // Vary the crown crest and lean within the existing stand bounds.
@@ -135,37 +141,51 @@ export async function buildGrove(low:boolean,solar:T.Node<'vec3'>) {
   // orientation of its projections. Do not turn them over on back faces.
   leaves.normalNode=normalViewGeometry
   const high=smoothstep(.04,.98,pigment.a)
-  const foliage=pigment.rgb.mul(mix(vec3(.26,.35,.41),vec3(1.53,1.31,1.09),high))
-  const shade=mask.g.mul(mask.g).mul(1.29).add(.36)
+  // The launch exposure includes a broad fill for the flight hardware.
+  // Under the trees only a fraction of the sky is visible. Reduce that
+  // indirect term, leaving real direct light and shadow travel intact.
+  const day=smoothstep(-.12,.19,solar.y)
+  const fill=mix(.16,.86,day)
+  const sky=high.mul(.62).add(.38)
+  leaves.aoNode=sky.mul(fill)
+  const foliage=pigment.rgb.mul(mix(vec3(.36,.34,.22),vec3(1.48,.98,.83),high))
+  const shade=mask.g.mul(mask.g).mul(.92).add(.45)
   leaves.colorNode=mix(foliage,vec3(.081,.051,.027),mask.b).mul(shade)
   const clumps=new T.Mesh(geometry,leaves)
   clumps.name='Sriharikota · reconstructed woodland'
   clumps.receiveShadow=true
   clumps.castShadow=!low
-  // The outer leaf clusters use the top projection. Interpolate a
-  // hemisphere normal across each cluster, even for a grazing observer.
+  // The leaf fans use the overhead atlas on a sloped, flattened spray.
+  // Only its projection faces the observer. Its normal follows its branch.
   const cards=new T.InstancedBufferGeometry()
   const quad=new T.PlaneGeometry(1,1)
   cards.index=quad.index
   cards.attributes=quad.attributes
   cards.setAttribute('centreSize',new T.InstancedBufferAttribute(new Float32Array(centres),4))
   cards.setAttribute('toneShape',new T.InstancedBufferAttribute(new Float32Array(tones),4))
+  // Every component is in [-1,1]. Store the axis, reach and aspect
+  // with the same 1/127 step on both backends.
+  const packed=Int8Array.from(sprays,v=>Math.round(v*127))
+  cards.setAttribute('spray',new T.InstancedBufferAttribute(packed,4,true))
   cards.instanceCount=centres.length/4
   const branch=new T.MeshPhysicalNodeMaterial({roughness:.96,specularIntensity:.086})
   const centreSize=attribute<'vec4'>('centreSize','vec4'),kind=attribute<'vec4'>('toneShape','vec4')
-  const facing=cameraWorldMatrix.mul(vec4(positionGeometry.xy,0,0)).xyz
-  branch.positionNode=centreSize.xyz.add(facing.mul(centreSize.w)).add(gust(centreSize.xyz))
+  const spray=attribute<'vec4'>('spray','vec4')
+  const bent=vec2(positionGeometry.x.add(positionGeometry.y.mul(spray.x).mul(.10)),
+    positionGeometry.y.mul(spray.w).add(positionGeometry.x.mul(spray.y).mul(.27)))
+  const facing=cameraWorldMatrix.mul(vec4(bent,0,0)).xyz
+  branch.positionNode=centreSize.xyz.add(facing.mul(centreSize.w)).add(gust(centreSize.xyz).mul(spray.z))
   const leaf=texture(atlas,vec2(uv().x.add(kind.w).mul(.25),uv().y.mul(.5).add(.5)))
   const local=uv().mul(2).sub(1)
   const d=length(positionView)
   const rate=smoothstep(low?220:400,low?440:810,d).mul(fadeScale).oneMinus()
   branch.maskNode=leaf.r.greaterThan(.52).and(length(local).lessThan(rate.sqrt().mul(1.21)))
-  const lit=normalize(vec3(local.x,local.y,max(.12,local.dot(local).oneMinus().max(0).sqrt())))
-  branch.normalNode=lit
-  branch.colorNode=kind.rgb.mul(leaf.g.mul(leaf.g).mul(1.78).add(.43))
-    .mul(local.y.mul(.43).add(.9))
-  // A small diffuse leaf transmission term keeps shaded crowns legible.
-  branch.emissiveNode=kind.rgb.mul(leaf.g).mul(.077).mul(smoothstep(-.04,.24,solar.y))
+  const tilt=spray.z.mul(.69).add(.25)
+  branch.normalNode=transformNormalToView(vec3(spray.x,tilt,spray.y))
+  const open=smoothstep(.10,.84,spray.z.add(local.y.mul(.095)))
+  branch.aoNode=fill.mul(open.mul(.53).add(.47))
+  branch.colorNode=kind.rgb.mul(leaf.g.mul(leaf.g).mul(1.12).add(.52))
+    .mul(open.mul(.48).add(.60)).mul(vec3(1.09,.74,.76))
   const detail=new T.Mesh(cards,branch)
   detail.receiveShadow=true
   detail.frustumCulled=false

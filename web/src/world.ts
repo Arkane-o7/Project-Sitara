@@ -77,6 +77,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
   // linearly in path length instead of washing out nearby hardware.
   const depth=positionView.z.negate().max(0)
   const coastal=uniform(0).setGroup(renderGroup)
+  const daylightAir=new T.Color(0x9bc3e2),localAir=new T.Color(0xabb6b6)
   const tau=dry.mul(dry,depth,depth).add(rain.mul(depth))
     .add(coastal.mul(depth.sub(60).max(0).min(2200)))
   near.fogNode=fog(horizon,tau.negate().exp().oneMinus())
@@ -446,7 +447,11 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
       reflected=discLight(f,coverage,earth.drift.value.x,earth.drift.value.y)
     model.cabin.windows.update(frame,closed,reflected,daylight,air,cloud)
     model.hull(frame,reflected,daylight)
-    horizon.value.set(0x334767).lerp(new T.Color(0x9bc3e2),daylight)
+    // A local daylight estimate from the registered G34 views. Larger
+    // droplets scatter less selectively than the high blue sky (G194).
+    // Mix once per view to avoid extra work on every near-field material.
+    const coastalDay=daylight*(1-T.MathUtils.smoothstep(padDistance,5600,13400))
+    horizon.value.set(0x334767).lerp(daylightAir,daylight).lerp(localAir,.64*coastalDay)
     // Match the integrated sky across the near mesh. At 2.4 km the
     // A15 green-band extinction is ~0.043, i.e. (0.000087 * 2400)^2.
     if(cloud)horizon.value.multiplyScalar(1-.61*cloud)

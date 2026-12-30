@@ -63,3 +63,50 @@ Before this work `7fdaf6e` was fast-forwarded and verified on main, feature/pad-
 The film188-light checks passed the existing jet and wake assertions, but the first two High portraits were blocked. The lamp readings alone could not prove visibility. The extracted Web-17 comparison (film190-reference) and film191-red-forest isolated a stand across the [illustrative optical line](../research/control.md#reversing-track-and-telescope-clearance). Added an independent stand test and a pixel check in web/test/launch-look.mjs. Film192 now has **16,533 High and 7,131 Low** patches. The reversing sample remains 39 and 15. Both terrain and rail checks passed again. The ground input and telemetry were unchanged.
 
 Run launch-look.mjs at 540 × 960 with the muted manual controls. At ticks 1189 and 1239, 61.6% and 60.1% of the central strip on High and 63.0% and 61.4% on Low exceed 92 on the eight-bit grey scale. The blocked High strip was below 1% at each time. Both jets remained separated. See film193-portrait.log and film193-restored.jpg (left pair previous release, centre blocked, right corrected). Tick 1288, 1358 and 2185 PNGs remained byte identical to the Web-17 extraction on each backend. The correction changes foliage near the ground. Other angles still require review.
+
+## Light on the tree line
+
+30 December 2026 UTC · [Sources and limits](../research/earth.md#tree-line-at-first-light--30-december-2026-utc) · [Play on the development server](http://127.0.0.1:4185/flight.html). Choose **Fly HLVM3**. For the comparison, hold **W** from T+2.00 for 1.20 seconds, release, and frame the moving vehicle with **F2**. Look to the right of the launcher. Bright, round green projections used to follow the camera well outside the main floodlight bank.
+
+The original side and overhead projections stay in place. Smaller fans at the same seeded positions now vary in inclination and spread. Branch directions follow the local radial offset from the root. The upright and lateral projections share the incident sunlight. A sky visibility estimate reduces indirect light down the stand. Low growth moves less in a gust. The animation never moves the root. Warm colour variation has a narrower range, and a separate emissive contribution is gone. At daytime viewing distances, less blue coastal airlight preserves more woodland colour. Neither the source imagery nor a new texture or model ships. The shared tree coordinates, dimensions, azimuths, proxy heights, shape indices and clearances are unchanged. The web shader changes have no native comparison yet.
+
+### Observations at the same ticks
+
+The first browser run in `canopy04-canopy-light` and the packed revision in `canopy19-canopy-light` reproduced the same flight history including wind, Sun, position and velocity across WebGL 2 Low and WebGPU High. Both use 1280 × 720. The piloted frames are at ticks 1268 and 1308. The registered views use 0 and 177000. Results are diagnostics on displayed pixels. They do not establish ground reflectance, individual tree species or calibrated illumination.
+
+| Diagnostic | Reference | Low before → after | High before → after |
+| --- | --- | --- | --- |
+| T+3.4 s, upper 95th percentile of green excess to the right of the stack | G191–193, subdued outer trees | 22.5 → 9.5 | 27 → 11 |
+| Daylight lower view left verge, same statistic | G34 P21, 13 | 30 → 18.5 | 33 → 21.5 |
+| Daylight elevated view, mean absolute error in the share of green pixels, four patches | G34 P20 | 16.65 → 7.40 pp | 15.00 → 8.06 pp |
+| Daylight lower view, same four-patch method | G34 P21 | 16.49 → 12.80 pp | 16.43 → 16.20 pp |
+| Low oblique view, left and right lower corners below luma 77 | G15 m625, 90.9%, 60.3% | 41.8%, 14.6% → 38.9%, 15.8% | 38.0%, 38.4% → 35.5%, 39.0% |
+
+Green excess means G − (R + B)/2, in 8-bit display levels. The four-patch test uses `tools/grove_survey.py`. The held-out G15 crop includes sky and structures as well as vegetation. Its right side improves slightly while the left worsens. The foreground remains much too open. Check the original class intersections, 10 m and 20 m pixels, track exclusions and visible shrubs against independent obliques. Do not plant trees around an individual camera. G34 has a conventional LVM3, different structures and exposure. The day pass also has no rocket on the deck. The current high and low pad checks give optical fit RMS of 2.83, 8.61, 3.93 and 3.98 pixels for P20, P21, m625 and m631. The review retains the earlier lenses for the before and after pair. Keep the per-landmark and walk-up reviews open.
+
+### Repeat the comparison
+
+Follow quiet hours and storage guidance. Proof logs and images live under .local/crew-loop/artifacts/verify. Start the development server from the [pilot guide](piloting.md). Use fresh directories. For an original comparison use source `789bedd` and the same test harness.
+
+```sh
+cd web
+export BASE=http://127.0.0.1:4185
+for name in canopy-light site-cost survey ground-wake launch-look
+do
+  ART=../artifacts/verify/FRESH-$name node --experimental-strip-types test/$name.mjs || exit 1
+done
+cd ..
+D=artifacts/verify/FRESH-canopy-light
+R=../../research/local
+python3 tests/canopy_light.py "$D" --baseline artifacts/verify/canopy04-canopy-light --photos "$R/services/M4-P20.jpg.webp" "$R/services/M4-P21.jpg.webp" --holdout "$R/m6/m625.JPG.webp"
+python3 tools/grove_survey.py "$R/services/M4-P20.jpg.webp" "$R/services/M4-P21.jpg.webp" "$D/gl" "$D/gpu"
+python3 tools/pad_survey.py build/assets
+```
+
+The two optional reference arguments use local research images. Omit them and the baseline argument for a standalone colour and flight check. The before and after pairs are from the same scripted pilot inputs on the simulation. `canopy06-check.log` caught bright green clumps and excessive saturation. The first revision lost the existing 52% elevated daylight check on Low. canopy08 caught a name collision. Computing aerosol colour in every material in canopy09–10 hit the 18 s startup timeout on both renderers. canopy11 moved the blend to one update per view. That passed startup but worsened P21 High. canopy13 adjusted leaf tint and lower-branch visibility, and passed the 31-view survey, ground wake and ignition comparisons in canopy14. canopy18 checked pad geometry and G15 corners. The packed fan axes and spread in canopy19 use four signed bytes per instance in place of four floats.
+
+### Cost of the foliage pass
+
+M4 Max, Chrome 159.0.8154.113, three passes per profile of the held-count check above. Compare the extracted Web-28 on port 4364 (`canopy17-original`), the development shader with floats (`canopy17-revised`) and the packed revision on 4185 (`canopy20-site-cost`). All had a median of 60 fps. High median p95 interval was 17.1, 17.6 and 17.1 ms respectively. Low was 17.8, 17.5 and 18.2 ms. Per-pass p95 submission medians changed from 8.4 to 8.4 ms on High and 4.9 to 5.0 ms on Low. Worst interval across the packed runs was 18.4 ms. The additional attributes dropped from 991,008 bytes to 247,752 on High and from 31,536 to 7,884 on Low. Total reported renderer bytes changed by +250,391 and +10,067. The archive and development build differ in delivery and in the Coast update. These are indicative short runs with frame pacing on one machine. Cold starts and sustained performance on integrated graphics need dedicated checks. The readout excludes system-wide graphics memory.
+
+The final canopy20 survey completed 31 views on each renderer. The 19 ground and wake views per profile and portrait launch checks also passed. The jet gap measured 177 against lobes 250/249 on High and 167 against 249/248 on Low. See `canopy21-high.jpg` and `canopy21-low.jpg` for launch and survey comparisons in reading order, earlier version above.

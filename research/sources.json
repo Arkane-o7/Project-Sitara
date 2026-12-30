@@ -3555,6 +3555,60 @@
     "reviewed": "2026-12-30"
   },
   {
+    "id": "G190",
+    "publisher": "ISRO",
+    "title": "GSLV-F15 / NVS-02 mission",
+    "url": "https://www.isro.gov.in/GSLV-F15_NVS-02_Mission.html",
+    "supports": "The Second Launch Pad, 06:23 IST target and successful flight on 29 January 2025.",
+    "limit": "Alternate vehicle. The time is from the advance notice. No GSLV-F15 performance or clock is applied to HLVM3.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "G191",
+    "publisher": "ISRO",
+    "title": "GSLV-F15 / NVS-02 pre-launch gallery 2",
+    "url": "https://www.isro.gov.in/mission_GSLVF15NVS02_Gallery2.html",
+    "supports": "028A3774, 028A3967 and 028A4038 show changes in the appearance of lamps against the same skyline. DSC_7451 and DSC_7471 show the clearing and the distant tree line from above.",
+    "limit": "Campaign photos, individual exposure times unknown. Twilight may be evening. Silhouette, colour relationships and falloff only.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "G192",
+    "publisher": "ISRO",
+    "title": "GSLV-F15 / NVS-02 post-launch gallery",
+    "url": "https://www.isro.gov.in/mission_GSLVF15NVS02_Gallery.html",
+    "supports": "01 and 06 show unlit trees in silhouette. 03 and 09 separate the hot near light from the much darker background.",
+    "limit": "The exhaust, camera, weather and white balance differ. The image group cannot set irradiance, motor brightness or precise tree heights.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "G193",
+    "publisher": "ISRO",
+    "title": "GSLV-F15 / NVS-02 lift-off and onboard views",
+    "url": "https://www.isro.gov.in/GSLV-F15_NVS-02_Lift_Off_video.html",
+    "supports": "Official 29 January 2025 mission. The launch sequence around 14–22 seconds of the edit shows a dark pad, a lit plume and then obscuration by exhaust and vapour.",
+    "limit": "Reference frames only. Edit times differ from flight time. No camera plate, audio or flight path imported.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "G194",
+    "publisher": "NASA Goddard",
+    "title": "Rayleigh Scattering and Mie Scattering",
+    "url": "https://acd-ext.gsfc.nasa.gov/anonftp/acd/daac_ozone/Lecture4/Text/Lecture_4/raymie.html",
+    "supports": "Aerosol size and a weaker wavelength dependence for larger scatterers support a separate less blue contribution to airlight near the site.",
+    "limit": "Qualitative transfer. Neither the RGB estimate nor local extinction is a measurement for the simulated day.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "G195",
+    "publisher": "R. Bharath Kumar",
+    "title": "Flora of Sacred Groves at Sriharikota Island, Andhra Pradesh, India, 2010",
+    "url": "https://opensiuc.lib.siu.edu/ebl/vol2010/iss4/5/",
+    "supports": "Independent botanical context for heterogeneous groves and the distinction between cleared ground and island woodland.",
+    "limit": "Study of other groves on the island. It cannot identify an individual tree or current growth at the launch pads.",
+    "reviewed": "2026-12-30"
+  },
+  {
     "id": "T23",
     "publisher": "W3C",
     "title": "CSS Color Module Level 4, sample colour conversion code",

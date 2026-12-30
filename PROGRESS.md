@@ -2,6 +2,15 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M1, M2 and M6 · Light on the tree line
+
+[Fly in the new light](http://127.0.0.1:4185/flight.html) · [Launch-site comparisons](documentation/m2-groves.md#light-on-the-tree-line). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Choose **Fly HLVM3** or press **F**. Hold **W** briefly at T+2, release, then press **F2** to frame the stack, the floodlit arms and the dark grove beyond. **Esc** returns to flight. **F3** records a clip in supported browsers.
+
+- Verified Coast on both GitHub branches at `789bedd44acb26547a3626a8f8d6f50caa6fa446`. In coast28 rebuilt the main native and Wasm pilots, compared hashes, reran the peer clock check and TypeScript. Position and velocity differences were zero. The Web-28 archive remains independent.
+- [Evidence and exact repeat steps](documentation/m2-groves.md#light-on-the-tree-line) in .local/crew-loop/artifacts/verify/canopy01–21. Inspected G15, G34 and [G190–195](research/earth.md#tree-line-at-first-light--30-december-2026-utc). Corrected glowing clumps and camera-facing shading. Fixed an elevated Low regression and a startup timeout on a per-material haze experiment. The final packed revision retained all eight flight samples. At T+3.4 the bright green excess dropped from 27 to 11 on High and 22.5 to 9.5 on Low. The elevated four-patch error fell to 8.06 and 7.40 pp respectively. The held-out G15 left corner still lacks growth.
+- The final packed launch, wake and 62-frame survey passed. `canopy17-{original,revised}` and `canopy20-site-cost` measured three held-count passes each way. The extra branch attribute uses 247,752 bytes on High and 7,884 on Low. Both achieved a 60 fps median here. Still need physical low-end hardware, native integration and a closer match to the low angle. Inspect `canopy21-high.jpg`, `canopy21-low.jpg` and `canopy21-sky.jpg`. Next check cloud bands and advance playable training.
+- [Archived the failed Mac shell](STORAGE.md#failed-mac-shell--30-december-utc) after verifying two complete replacements and a byte-exact tar round trip. Saved 375,393,488 bytes before metadata. Counted 99.493 GB with UE and local movies, 75.34 GB free. Forecast before packaging. The kit and browser inventory checks passed.
+
 ## 2026-12-30 UTC · M1, M2 and M4 · Choose when to coast
 
 [Fly to the equator](http://127.0.0.1:4185/flight.html?practice=orbit) · [Coast controls and checks](documentation/coast.md). From the main checkout run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter → 1 → 4 → J**. Choose **Equator ↓** with **A/D**, then **W** for a four-minute approach. Press **Enter** to coast, or again to cancel. On approach choose **Orbit burn**, align **Normal**, return to the map with **V**, then use **J** and **S** to coast to the crossing. You decide when to ignite and cut. Web-28 below predates this control.
