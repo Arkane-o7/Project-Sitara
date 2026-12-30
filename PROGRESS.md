@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · Anvesh lab and free suit in the pilot
+
+- [Lab model, evidence X17–24, commands and limits](research/spacewalk.md). Crew artifacts/verify/eva01-references holds two photos and a comparison model. eva03-video contains silent frame sheets. Nothing from these references ships. eva02-missing lacked lab state. eva04 and eva05 exercised initial recoil, gas, line, retrieval and service power. Moving the airlock to the better-lit negative X side changed cross-track drift. eva06-eva missed the unchanged 50 mm manual test. Corrected pilot inputs on both axes and added the close fast pass rejection.
+- eva07-{native,wasm,eva,same,adj,check,input}.log rebuilt the pilots and passed 326 native/worker commands with `python3 tests/spacewalk.py --wasm build/wasm/pilot.mjs`, eight adjacent CTests, starter kit and 52 prepared web inputs. The manual check stopped within 23 mm. The guided return at tick 17672 had 0.727 kg of suit gas and 19.31 Wh generated. Counted 113.610 GB, 60.12 GB free before the build. No browser spacewalk or native rendering claim yet.
+- Next implement the playable 3D exercise, inspect both tiers and test the new controls, interruption, saving and return. Web 36 remains the extracted checkpoint.
+
 ## 2026-12-30 UTC · M5 · Web 36 and a shared lunar transfer
 
 - [Local launch and archive verification](documentation/chandra.md#web-36). From main use `python3 .local/crew-loop/artifacts/package/Sitara-Web-36-Chandra/serve_web.py --port 4386`. Choose Build rocket, My rockets, Chandra 01 and Launch. The annotated remote tag playable-m5-web-36-chandra peeled to 0efa780. Crew artifacts/verify/lune42-* verified all 89 files. lune43-* refreshed main and checked 52 inputs, 36 programme and 71 lunar commands. lune44-* passed the extracted browser exercises, two silent recordings and decodes. Reviewed lune44-{contact,live-contact}.jpg.

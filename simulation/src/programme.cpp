@@ -27,6 +27,10 @@ void Programme::roster(std::ostream& out) const {
             out<<",\"journey\":";
             w.voyage.snapshot(w,out);
         }
+        if(w.lab.active()){
+            out<<",\"lab\":";
+            w.lab.snapshot(w,out);
+        }
         if(w.twins.flying()){
             out<<",\"twins\":";
             w.twins.snapshot(out);

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "twins.hpp"
+#include "spacewalk.hpp"
 #include "voyage.hpp"
 #include <deque>
 #include <iosfwd>
@@ -46,6 +47,7 @@ struct Workshop {
     Design design;
     Burn burn{};
     Twins twins{};
+    Spacewalk lab{};
     Voyage voyage{};
     Rigid body{};
     std::vector<double> fuel;
@@ -57,6 +59,7 @@ struct Workshop {
     double pitch{90}, heading{90}, solidFuel{}, peak{}, peakQ{}, load{}, peakLoad{};
     double thrust{}, boosterThrust{}, pressure{}, startMass{}, estimate{}, lift{}, throttle{};
     bool launched{}, assisted{true}, automatic{true}, inserted{}, impact{}, torn{};
+    double payload() const {return twins.flying()?360.:lab.load(design.payloadMass());}
     Mass mass() const;
     bool done() const { return impact || torn; }
     double time() const { return tick*.05; }

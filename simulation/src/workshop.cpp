@@ -65,7 +65,7 @@ Mass Workshop::mass() const {
         add(stage.dry()+fuel[i],Z*(z+.5*stage.length()),2,stage.length());
         z+=stage.length();
     }
-    add(twins.flying()?360.:design.payloadMass(),Z*(z+.5*design.payloadLength()),1.8,design.payloadLength());
+    add(payload(),Z*(z+.5*design.payloadLength()),1.8,design.payloadLength());
     for(int i=0;i<solids;++i)add(data::dry[HS1]+solidFuel,strap(i),1.6,25.75);
     m.centre=m.centre/m.kg;
     m.inertia=m.inertia-(Vec3{1,1,1}*m.centre.dot(m.centre)-product(m.centre,m.centre))*m.kg;
@@ -208,6 +208,7 @@ void Workshop::pass(int n){
 
 void Workshop::advance() {
     const auto m=mass();
+    const auto previous=body;
     const auto& stage=design.stages[active];
     const auto basis=geographicAt(body.s.r);
     const auto altitudeNow=altitude(), t=world();
@@ -331,6 +332,7 @@ void Workshop::advance() {
     }
     std::erase_if(debris,[](const Loose& piece){return piece.s.r.length()<=data::radius;});
     ++tick;
+    if(lab.active())lab.advance(*this,previous);
     fuel[active]-=spent;
     if(fuel[active]<1.e-6)fuel[active]=0;
     if(burn.mode==Burn::firing) {
@@ -363,7 +365,7 @@ void Workshop::snapshot(std::ostream& out) const {
     out<<"{\"phase\":\""<<phase<<"\",\"tick\":"<<tick<<",\"time\":"<<time()
        <<",\"mass\":"<<m.kg<<",\"centre\":"<<m.centre.z<<",\"length\":"<<design.height()
        <<",\"base\":"<<design.base(active)<<",\"startMass\":"<<startMass
-       <<",\"payloadMass\":"<<(twins.flying()?360.:design.payloadMass())<<",\"twr\":"<<lift<<",\"deltaV\":"<<estimate
+       <<",\"payloadMass\":"<<payload()<<",\"twr\":"<<lift<<",\"deltaV\":"<<estimate
        <<",\"active\":"<<active<<",\"solids\":"<<solids<<",\"solidFuel\":"<<solidFuel
        <<",\"solidCapacity\":"<<data::booster_load<<",\"fuel\":[";
     for(unsigned i=0;i<fuel.size();++i)out<<(i?",":"")<<fuel[i];
@@ -397,6 +399,7 @@ void Workshop::snapshot(std::ostream& out) const {
        <<",\"finish\":"<<burn.finish<<",\"delivered\":"<<burn.delivered<<",\"request\":";
     xyz(out,burn.request);out<<'}';
     out<<",\"twins\":";twins.snapshot(out);
+    out<<",\"lab\":";lab.snapshot(*this,out);
     out<<",\"journey\":";voyage.snapshot(*this,out);
     out<<",\"cloudDeck\":";xyz(out,cloudDeck(world(),data::wind));
     out<<",\"cirrusDeck\":";xyz(out,cloudDeck(world(),data::wind,cirrusHeight));
@@ -457,6 +460,8 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
             return nullptr;
         }
         if(!launched)return "Launch first";
+        if(command=="walk"&&end())return lab.start(*this);
+        if(lab.occupied()&&command!="step")return lab.command(*this,line);
         if(command=="course"||command=="inject"){
             int a{},b{},c{};
             if(!(in>>a>>b>>c)||!end())return "Check transfer values";

@@ -1,6 +1,8 @@
 # Sitara changelog
 
 ## Unreleased
+- The [Anvesh workshop model](research/spacewalk.md) can release a lab fairing, translate and retrieve a suited operator and power a repaired array in sunlight.
+
 - [Web 36 Chandra](documentation/chandra.md#web-36) packages the lunar mission alongside piloting, workshop construction, Fleet, docking, photo and live video modes. The locally extracted site passed its offline checks.
 
 - [Chandra 01](documentation/chandra.md) adds a Moon mission to the workshop. Edit the departure, watch a burn, fly past mapped craters, brake into lunar orbit and reopen the same flight. The Moon camera supports clean photos and live recording.
