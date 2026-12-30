@@ -1,5 +1,7 @@
 """Make an offline browser rehearsal from prepared web data. Keep earlier builds intact."""
 import argparse
+import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -9,7 +11,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 from package_game import engine_root
 from quiet import defer_heavy_job
-from serve_web import verify_site
+from serve_web import checked_files, digest_stream, verify_site
 from web_inputs import FILES, DATA, validate, write_index
 from storage import ROOT, GB, TARGET, check_space, footprint
 
@@ -41,8 +43,7 @@ Mac       Double-click Start Sitara.command
 Windows   Run Start Sitara.cmd
 Linux     Run python3 serve_web.py from this folder
 
-Keep the terminal open. If the browser stays closed, visit
-http://127.0.0.1:4179/flight.html in that browser.
+Keep the terminal open. Play at http://127.0.0.1:4179/flight.html.
 Try Start Sitara Low for a slower computer, or add --low to the command.
 Use Ctrl+C in the terminal when you finish.
 
@@ -53,8 +54,7 @@ After liftoff fly with W/S for pitch, A/D for direction and Q/E for roll.
 Let go for assistance. R cycles Direct, Autopilot and Assisted.
 Use V for manual staging and Enter when a stage is ready. V hands it back.
 Press 4 for the map, 6 for fuel and 8 for navigation. Space pauses the clock.
-Try a steeper climb. Watch the path change and see if it clears the Earth.
-Use C for the camera, Shift+X for crew views and X for the instruments.
+C changes the view. Shift+X cycles crew views. X takes you to your seat.
 
 Time your own cutoff
 
@@ -62,12 +62,14 @@ From the title press P, 0, Enter. Keep the stick centred at first.
 Press 4 for the map. When Speed error reaches zero, press Enter to cut.
 Press 3 to coast. After a miss, try Rewind cutoff, Branch, Fly from here.
 
-Tilt your orbit or plan a return
+Tilt your orbit, take a break or come home
 
 Press P, 1, Enter, then V, Q. A/D sets direction. Press Enter to align,
 again at lock to fire and once more to cut early. To coast use 4, J
 in orbit. A/D selects a point. Enter starts or stops the coast.
 
+In First orbit choose Unbuckle with B. W pushes off. At the rail use A
+to cross to 03, F to catch and Z to look out. B returns and secures you.
 To plan a return from First orbit, press 1 for real time, then N.
 Select Plan day three and press 4. Compare Route with Landing.
 N returns to the orders. Cancel to compare the earlier pass.
@@ -163,6 +165,21 @@ press Enter. Press 4 to watch from outside. Let the burn finish or
 press Enter to cut early. Compare Plan and Flown on the map. Press N
 to plan a return. Fuel limits and vehicle performance are estimates
 for this fictional rehearsal.
+
+Move through the cabin
+
+In First orbit, choose Drift and let the module settle. Clear warnings
+and any pending coast or burn. Press B to release your restraint at 1x.
+Tap W to push off. Wait for the speed to fall to zero at the rail or
+press F to Catch early. A heads toward seat 03 and D toward seat 01.
+W lines up over your seat. Press S to descend and B to fasten.
+
+H assists a crossing. B away from your seat returns and secures you.
+Q switches crew once you are strapped in. X switches between your eyes
+and a wide view. Reduced motion starts wide. Press Z at the rail for a
+window view, then F2 for a still. Try a daylight view about 55 simulated
+minutes after First orbit. Let time run before releasing the restraint.
+Use R to steer the module again after you buckle up.
 
 Coast to a point
 
@@ -384,37 +401,89 @@ receiver sounds at the crew seat. Try Orbit confirmed and export ticks
 }
 
 
+def zip_allowance(data):
+    """One archive plus the bundler output and tooling, without a public data copy."""
+    size = sum((data/name).stat().st_size for name in FILES)
+    # Reserve full input bytes, ZIP framing and DEFLATE expansion, and 80 MB
+    # for temporary code, guides, the index, compression and build caches.
+    return size + size//20 + 80_000_000
+
+
+def verify_archive(path, name):
+    prefix = name+"/site/"
+    with ZipFile(path) as z:
+        names = z.namelist()
+        if len(set(names)) != len(names):
+            raise ValueError("Duplicate ZIP entries.")
+        info = json.loads(z.read(name+"/build-info.json"))
+        files = checked_files(info)
+        if {n[len(prefix):] for n in names if n.startswith(prefix)} != files.keys():
+            raise ValueError("ZIP site inventory differs from build-info.json.")
+        for member in names:
+            with z.open(member) as stream:
+                # Read every member to EOF for the CRC, including launchers.
+                actual = digest_stream(stream)
+                if member.startswith(prefix) and actual != files[member[len(prefix):]]:
+                    raise ValueError("Incomplete or changed "+member)
+    return info["model"],len(files)
+
+
+def pack(bundle, packed, external):
+    entries = {p.relative_to(bundle).as_posix():p for p in bundle.rglob("*") if p.is_file()}
+    for name, source in external.items():
+        member = "site/"+name
+        if member in entries:
+            raise ValueError("Bundler produced duplicate site inputs.")
+        entries[member] = source
+    with ZipFile(packed, "x", ZIP_DEFLATED) as z:
+        for member, path in sorted(entries.items()):
+            if path.is_symlink() or not path.is_file():
+                raise ValueError("Invalid input "+member)
+            z.write(path, bundle.name+"/"+member)
+    return verify_archive(packed, bundle.name)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("name", help="new folder name under artifacts/package")
-    name = parser.parse_args().name
+    parser.add_argument("--zip-only", action="store_true",
+                        help="Stream data directly to the ZIP without keeping a staging folder.")
+    parser.add_argument("--include", action="append", default=[], type=Path,
+                        help="Count an additional project directory in the storage budget.")
+    args = parser.parse_args()
+    name = args.name
     if not name or Path(name).name != name or name.startswith(".") or name.endswith(".zip"):
         parser.error("Choose a simple folder name.")
     output = OUTPUT / name
     archive = OUTPUT / (name + ".zip")
-    if output.exists() or archive.exists():
+    if output.exists() or output.is_symlink() or archive.exists() or archive.is_symlink():
         parser.error("Choose a fresh build name to preserve previous packages.")
     defer_heavy_job()
     try:
         model, stamps = validate()
     except (OSError, ValueError) as error:
         parser.error(str(error))
-    allowance = max(500_000_000, 3 * sum(p.stat().st_size for p in DATA.iterdir()))
+    allowance = zip_allowance(DATA) if args.zip_only else max(
+        500_000_000, 3 * sum(p.stat().st_size for p in DATA.iterdir()))
     check_space(OUTPUT, extra=allowance, report=True)
     engine = engine_root()
-    if footprint([ROOT] + ([engine] if engine.is_dir() else [])) + allowance > TARGET:
+    if footprint([ROOT] + ([engine] if engine.is_dir() else []) + args.include) + allowance > TARGET:
         parser.error(f"Packaging would exceed {TARGET // GB} GB. See STORAGE.md.")
     OUTPUT.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=OUTPUT) as temp:
         bundle = Path(temp) / name
         site = bundle / "site"
         npm = "npm.cmd" if sys.platform == "win32" else "npm"
-        subprocess.run([npm, "run", "build", "--", "--outDir", site], cwd=ROOT / "web", check=True)
-        if {p.name for p in site.iterdir()} != FILES | {"index.html", "flight.html", "assets"}:
+        defer_heavy_job()
+        env = dict(os.environ, SITARA_ZIP_ONLY="1" if args.zip_only else "0")
+        subprocess.run([npm, "run", "build", "--", "--outDir", site], cwd=ROOT / "web", check=True, env=env)
+        external = {k:DATA/k for k in FILES} if args.zip_only else {}
+        if {p.name for p in site.iterdir()} != (FILES-external.keys()) | {"index.html", "flight.html", "assets"}:
             parser.error("Unexpected site contents. Review prepared web data and bundler output.")
         try:
-            write_index(site, model, stamps)
-            verify_site(bundle)
+            write_index(site, model, stamps, external)
+            if not args.zip_only:
+                verify_site(bundle)
         except (OSError, ValueError) as error:
             parser.error(str(error))
         shutil.copyfile(ROOT / "tools/serve_web.py", bundle / "serve_web.py")
@@ -428,17 +497,13 @@ def main():
         for label, guide in GUIDES.items():
             (bundle / label).write_text(guide, encoding="utf8")
         packed = Path(temp) / archive.name
-        with ZipFile(packed, "x", ZIP_DEFLATED) as z:
-            for path in sorted(bundle.rglob("*")):
-                if path.is_file():
-                    z.write(path, path.relative_to(temp))
-        with ZipFile(packed) as z:
-            bad = z.testzip()
-            if bad:
-                parser.error(f"Archive verification failed for {bad}")
-        bundle.rename(output)
+        defer_heavy_job()
+        pack(bundle, packed, external)
+        if not args.zip_only:
+            bundle.rename(output)
         packed.rename(archive)
-    print("Browser folder", output)
+    if not args.zip_only:
+        print("Browser folder", output)
     print("ZIP", archive, archive.stat().st_size, "bytes")
 
 

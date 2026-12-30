@@ -44,8 +44,13 @@ def require(condition, reason):
         raise ValueError(reason)
 
 
-def write_index(site, model, stamps):
-    files = {p.relative_to(site).as_posix(): digest(p) for p in sorted(site.rglob('*')) if p.is_file()}
+def write_index(site, model, stamps, external=None):
+    inputs = {p.relative_to(site).as_posix(): p for p in site.rglob('*') if p.is_file()}
+    if external:
+        require(set(external)==FILES, "Unexpected external files in the ZIP build.")
+        require(not inputs.keys() & external.keys(), "Bundler produced duplicate site inputs.")
+        inputs.update(external)
+    files = {name: digest(p) for name,p in sorted(inputs.items())}
     changed = [name for name, mark in stamps.items() if files.get(name)!=mark]
     require(not changed, 'Site inputs changed during packaging. Check '+', '.join(changed))
     index = dict(schema=1, model=model, count=len(files), site=files)

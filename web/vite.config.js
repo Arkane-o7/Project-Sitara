@@ -17,5 +17,9 @@ export default defineConfig({
     }
   }],
   publicDir: "../build/web-data",
-  build: {target: "es2022", rolldownOptions:{input:{index:"index.html",flight:"flight.html"}}},
+  build: {
+    // package_web streams the original, verified inputs when building a ZIP alone.
+    copyPublicDir: process.env.SITARA_ZIP_ONLY !== "1",
+    target: "es2022", rolldownOptions:{input:{index:"index.html",flight:"flight.html"}}
+  },
 });

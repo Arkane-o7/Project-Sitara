@@ -10,20 +10,20 @@ from urllib.parse import urlencode
 import webbrowser
 
 
-def digest(path):
+def digest_stream(f):
     total = hashlib.sha256()
-    with path.open("rb") as f:
-        for block in iter(lambda: f.read(256*1024), b""):
-            total.update(block)
+    for block in iter(lambda: f.read(256*1024), b""):
+        total.update(block)
     return total.hexdigest()
 
 
-def verify_site(folder):
-    """Report incomplete extractions before a browser can cache part of a build."""
-    index = folder/"build-info.json"
-    if not index.is_file():
-        raise ValueError("Missing build-info.json")
-    info = json.loads(index.read_text(encoding="utf8"))
+def digest(path):
+    with path.open("rb") as f:
+        return digest_stream(f)
+
+
+def checked_files(info):
+    """Use the same required runtime files for a ZIP and a local folder."""
     files = info.get("site") if isinstance(info,dict) else None
     required = {"index.html", "flight.html", "assembly.json", "pilot.wasm", "effects.wasm",
                 "hall.glb", "hall-low.glb", "hall.json",
@@ -33,6 +33,16 @@ def verify_site(folder):
     if (not isinstance(files,dict) or info.get("schema")!=1 or not required.issubset(files)
             or info.get("count")!=len(files) or not re.fullmatch("[a-f0-9]{64}",str(info.get("model","")))):
         raise ValueError("The site index is incomplete.")
+    return files
+
+
+def verify_site(folder):
+    """Report incomplete extractions before a browser can cache part of a build."""
+    index = folder/"build-info.json"
+    if not index.is_file():
+        raise ValueError("Missing build-info.json")
+    info = json.loads(index.read_text(encoding="utf8"))
+    files = checked_files(info)
     site = folder/"site"
     # Only look up names actually found in this extracted site. Extra OS
     # metadata neither expands the verification scope nor breaks the launch.

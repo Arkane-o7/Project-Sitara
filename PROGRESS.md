@@ -2,6 +2,18 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · Web-30 Drift · Fly, cross the cabin and recover
+
+[Play Web-30 Drift](http://127.0.0.1:4366/flight.html) · [Low graphics](http://127.0.0.1:4366/flight.html?backend=gl&quality=low) · [Offline guide](documentation/web-30-drift.md). From main run `python3 .local/crew-loop/artifacts/verify/launch30-01/Sitara-Web-30-Drift/serve_web.py --no-open --port 4366`. Press **F** to fly HLVM3. Once airborne tap **W** to pitch. Press **V** to stage manually and **Enter** to release the spent boosters. **X** takes you to your seat. Try **P → 1 → Enter** from the title, then **B** to unbuckle, **W** to push off and **A** at the rail to cross the cabin. Use **Z** to look out, **B** to return and **R** to steer once secured. **F2** opens photo mode. **F3** records while you fly.
+
+[Package commands, test matrix and limitations](documentation/web-30-drift.md). The earlier double copy forecast exceeded the 100 GB target. Added a verified ZIP-only path. Berth01–05 and 17 covered damaged, incomplete and changing packages and guide checks. Launch30-01 streamed 44,518,328 bytes and matched all 78 files on fresh extraction. Launch30-02–03 opened both graphics paths offline, tested live controls, a failed climb and corrected orbit, mounted staging, photo mode in motion and the effect of bank on first contact. Reviewed launch30-02-contact.jpg, launch30-02-crew.jpg and launch30-03-photo.jpg.
+
+Berth06 produced matching C++ and Wasm runs after releasing the restraint at tick 176596. Launch30-04 and 06 timed out on two overlapping browser checks. The same limits passed separately in 07 and 08. Both browser renderers matched the native snapshot in motion at tick 176806 and returned all three crew at 5155740. Reviewed launch30-07-tour.jpg. All five career exercises and live plane changes passed. The earlier well08 fixture lacked the new canUnbuckle field at orbit. Berth15 generated the updated ordinary flight and restored all four bookmarks on both pilots. Berth16 confirmed byte-identical saves plus unchanged earlier fields, commands, events and stops. Launch30-09 passed on the complete current snapshot and carried the ordinary mission through recovery at tick 5146158.
+
+Launch30-05 covered in-flight stills, return to the same flight, touch recording and loss of video support. Decoded both 234-frame launch clips. The recorded roar lagged the flash by 338.4 ms for a simulated 311.8 ms acoustic path. Live rail crossings on both renderers kept the measured arm transforms within tolerance across 974 samples each. The separate quick-launch trials averaged 60 animation callbacks per second during play on this Mac. Reviewed launch30-05-tour.jpg. These timings do not establish low-end performance.
+
+Berth09–14 saved 57,316,303 bytes on verified superseded offscreen game logs. See [storage checks](STORAGE.md#web-30-drift-and-closed-test-logs--30-december-2026-utc). No client release, controller hardware, Windows run or low-end performance claim. WebGPU first views still need work.
+
 ## 2026-12-30 UTC · M3 · Reach the rail and come home
 
 - [Play and repeat](documentation/m3-mobility.md#check-the-journey-home). See [geometry, sources G203–205 and commands](research/cabin.md#reaching-the-rail). In the crew checkout built both pilot targets with CMake. Grip01 measured a 206 mm miss. Grip04 found the nearer glove within 3.76 mm for nine stops in both suit tiers. Grip07 passed `python3 tests/mobility.py --both` and the complete three-day mission with a transfer, rewind and drift restore on both pilots.

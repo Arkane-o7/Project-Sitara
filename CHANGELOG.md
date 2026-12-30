@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Web-30 Drift](documentation/web-30-drift.md) adds the orbital crossing and revised boarding views to the offline game. The new ZIP option skips a second staging copy, verifies the archived files and includes updated keyboard instructions.
+
 - The moving crew member now reaches toward the overhead rail. You can see your own sleeves from the helmet. Repositioned the stowage to open the view of Earth on both sides of the capsule.
 
 - In the browser, [unbuckle in orbit](documentation/m3-mobility.md), push to the rail, catch, look out the window and return to the stick. Your save keeps the moving crew member and the mission clock together. Photo and video modes work during a crossing.

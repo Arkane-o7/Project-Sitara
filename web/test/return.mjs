@@ -8,10 +8,45 @@ const base=process.env.BASE??'http://127.0.0.1:4173'
 const out=process.env.ART??'../artifacts/return-ui/web'
 const flight=process.env.FLIGHT??'../artifacts/bounded-flight/native'
 const ref=JSON.parse(await readFile(flight+'/flight.json','utf8'))
+const crossing=process.env.CROSSING==='1'
+if(crossing)check.ok(ref.frames.drift,'Generate the native fixture with tests/mission.py --crossing')
+const eventTick=kind=>Number(ref.events.find(e=>e.kind===kind).tick)
+const recoveryOrders=ref.commands.filter(c=>[41,46,47].includes(c.action))
+
+// Run the same manual crossing as tests/mission.py before opening the
+// return console. Use ordinary controls, including the time multiplier.
+async function crossCabin({page,key,to,frame,tag}){
+  const start=176596
+  check.ok(await page.locator('#unbuckle').isVisible())
+  check.equal((await key('b')).state.access.restraints,6)
+  check.equal((await key('w')).state.mobility.activity,'push')
+  check.ok((await to(start+120)).state.mobility.aligned)
+  await key('a')
+  const mid=await to(start+210)
+  check.deepEqual(mid.state,ref.frames.drift)
+  check.deepEqual(mid.events,ref.events.slice(0,mid.state.events))
+  await page.screenshot({path:out+'/'+tag+'-drift.jpg',quality:90})
+  await to(start+211)
+  check.equal((await key('f')).state.mobility.activity,'catch')
+  check.equal((await to(start+226)).state.mobility.activity,'grip')
+  await key('a')
+  check.equal((await to(start+420)).state.mobility.hip[0],.62)
+  await key('w')
+  check.ok((await to(start+700)).state.mobility.aligned)
+  await key('s')
+  await to(start+820)
+  const seated=(await key('b')).state
+  check.equal(seated.access.restraints,7)
+  check.equal(seated.mobility,undefined)
+  await page.selectOption('#rate','1000')
+  check.equal((await frame()).state.rate,1000)
+  console.log(tag,'manual crossing',mid.state.tick,'fastened',seated.tick)
+}
+
 await mkdir(out,{recursive:true})
 const browser=await openBrowser()
 try{
- for(const [tag,query,width,height,restore] of [
+ for(const [tag,query,width,height,bookmark] of [
    ['gpu','',1280,720,''],['gl','&backend=gl&quality=low',1024,576,'entry'],
    ['touch','&quality=low',393,852,'afloat'],['small','&backend=gl&quality=low',320,568,'orbit'],
    ['tiny','&backend=gl&quality=low',320,568,'recovered'],
@@ -19,6 +54,8 @@ try{
    ['wide','&backend=gl&quality=low',667,375,'recovered'],
    ['final','&backend=gl&quality=low',812,375,'recovered']]){
   if(process.env.ONLY&&!process.env.ONLY.split(',').includes(tag))continue
+  if(crossing&&tag!=='gpu'&&tag!=='gl')continue
+  const restore=crossing?'':bookmark
   const touch=width<=500||height<400
   const page=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch})
   const errors=[],data=[]
@@ -70,7 +107,9 @@ try{
       }
       return bad
     })
-    await page.screenshot({path:out+'/'+tag+'-'+name+'.png'})
+    if(!crossing)await page.screenshot({path:out+'/'+tag+'-'+name+'.png'})
+    else if(['burn','water','complete'].includes(name))
+      await page.screenshot({path:out+'/'+tag+'-'+name+'.jpg',quality:90})
     check.deepEqual(bad,[],tag+' '+name+JSON.stringify(bad))
     check.equal(await title(),s.returnDesk.title)
     check.deepEqual(await page.locator('#returnMeters dt').allInnerTexts(),s.returnDesk.meters.map(m=>m.label))
@@ -104,10 +143,14 @@ try{
       await frame()
       const orbit=await to(176595)
       check.deepEqual(orbit.state,ref.frames.orbit)
+      if(crossing){
+        await to(176596)
+        await crossCabin({page,key,to,frame,tag})
+      }
       await use('n','#returnOpen')
     }
     if(!restore||restore==='orbit'){
-      await to(176596)
+      if(!crossing)await to(176596)
       await shot('plan')
       await select(0)
       await shot('window')
@@ -148,7 +191,7 @@ try{
       await click('#radioSend')
       await to(195532)
       await click('#radioFlight')
-      await to(234439)
+      await to(crossing?eventTick('earth-observed'):234439)
       await key('g')
       await click('#guideScience')
       await click('#guideOptions button:first-child')
@@ -160,7 +203,7 @@ try{
       await shot('burn')
       await to(5084415)
       await shot('free')
-      await to(5088110)
+      await to(crossing?eventTick('entry-interface'):5088110)
     }
     if(!restore||restore==='entry'){
       await shot('entry')
@@ -168,20 +211,20 @@ try{
       check.equal(await page.locator('#returnAdjust output').innerText(),'5°')
       await key('ArrowLeft')
       check.equal(await page.locator('#returnAdjust output').innerText(),'0°')
-      await to(5090047)
+      await to(crossing?eventTick('plasma-loss'):5090047)
       await shot('blackout')
-      await to(5100336)
+      await to(crossing?eventTick('drogue-mortars'):5100336)
       await shot('drogue')
-      await to(5101979)
+      await to(crossing?eventTick('main-descent'):5101979)
       await shot('mains')
-      await to(5106282)
+      await to(crossing?eventTick('splashdown'):5106282)
       await shot('water')
     }
     if(restore!=='recovered'){
-      await to(5106283)
+      await to(crossing?eventTick('splashdown')+1:5106283)
       await select(4)
       check.equal((await read()).state.role,7)
-      await to(5106351)
+      await to(crossing?eventTick('locator-heard'):5106351)
       const search=await shot('ship')
       await use('Escape','#returnBack')
       await use('F6','#log')
@@ -191,11 +234,13 @@ try{
       check.doesNotMatch(await page.locator('#body').innerText(),/First contact ·|from burn forecast|from zone centre/i)
       await click('#close')
       check.deepEqual((await use('n','#returnOpen')).state,search)
+      let index=0
       for(const [tick,i,name] of [[5106762,0,'boat'],[5110348,0,'swimmer'],[5111001,0,'tow'],
         [5136220,0,'winches'],[5136435,0,'haul'],[5139417,2,'fixture'],[5139417,0,'gate'],
         [5139777,0,'drain'],[5144522,0,'pressure'],[5144618,0,'hatch'],
         [5144658,1,'first'],[5145158,0,'second'],[5145658,2,'last']]){
-        const before=(await to(tick)).state
+        const order=recoveryOrders[index++]
+        const before=(await to(crossing?Number(order.tick):tick)).state
         check.ok(before.returnDesk.options[i].enabled,name)
         const after=(await select(i)).state
         check.equal(after.sequence,before.sequence+1,name)
@@ -208,7 +253,8 @@ try{
           await use('n','#returnOpen')
         }
       }
-      await to(5146158)
+      check.equal(index,recoveryOrders.length)
+      await to(crossing?Number(ref.frames.recovered.tick):5146158)
     }
     const result=await shot('complete')
     await page.locator('#returnPanel').evaluate(panel=>{
