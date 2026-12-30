@@ -9,6 +9,8 @@ import {buildSite} from '../site'
 import {boosterWake} from '../wake'
 import {vehicleModel,type VehicleModel} from './vehicle-model'
 import {saathi} from './saathi'
+import {laboratory} from './laboratory'
+import {onWalk} from './vehicle'
 import {draftingRoom} from './studio'
 import {engineLight} from './exhaust'
 import {flightChart} from './chart'
@@ -81,6 +83,8 @@ export async function openScene(canvas:HTMLCanvasElement){
   const vector=(v:V3)=>new T.Vector3(...v).applyQuaternion(basis)
   const project=(v:V3)=>new T.Vector3(...v).sub(centre).applyQuaternion(basis)
   const attitude=(r:Quat)=>basis.clone().multiply(q(r)).multiply(inverse)
+  let lab:ReturnType<typeof laboratory>|undefined
+  let hiking=false
   let pair:ReturnType<typeof saathi>|undefined
   let model:VehicleModel
   let mode:Mode='design',azimuth=0,elevation=0,zoom=1,fov=30
@@ -91,6 +95,7 @@ export async function openScene(canvas:HTMLCanvasElement){
     configuration=structuredClone(d)
     if(signature===generation)return
     generation=signature
+    if(lab){lab.map.removeFromParent();lab.map.visible=false}
     if(model){near.remove(model.collection);model.dispose()}
     model=vehicleModel(assets,d,s,low)
     for(const unit of model.units.values()){
@@ -102,7 +107,7 @@ export async function openScene(canvas:HTMLCanvasElement){
   function switchTo(next:Mode){
     mode=next
     zoom=1
-    fov=mode==='design'?25:mode==='mounted'?(pair?.root.visible?44:64):32
+    fov=mode==='design'?25:mode==='mounted'?(hiking?77:pair?.root.visible?44:64):32
     azimuth=mode==='design'?-.33:mode==='map'?0:mode==='track'?1.15:.42
     elevation=mode==='design'?.088:mode==='map'?.22:mode==='track'?.025:.072
     const studio=mode==='design'
@@ -133,9 +138,22 @@ export async function openScene(canvas:HTMLCanvasElement){
     const rotation=studio?new T.Quaternion():attitude(s.q)
     ship.quaternion.copy(rotation)
     ship.position.set(0,-s.centre,0).applyQuaternion(rotation)
+    hiking=onWalk(s)
+    if(lab)lab.map.visible=!!s.lab
+    if(s.lab){
+      if(!lab){
+        lab=laboratory(low)
+        ship.add(lab.map)
+      }
+      if(!lab.map.parent)ship.add(lab.map)
+      lab.map.visible=true
+      lab.map.position.y=model.units.get(99)!.position.y
+      const localSun=vector(s.sun).applyQuaternion(rotation.clone().invert()).applyQuaternion(lab.map.quaternion.clone().invert())
+      lab.place(s.lab,localSun)
+    }
     const revert=rotation.clone().invert()
     for(const [key,unit] of model.units){
-      const attached=key===99?!s.twins:key===102?!!s.twins:key>=100?false:key<0?s.solids>0:key>=s.active
+      const attached=key===99?!s.twins&&!s.lab:key===102?!!s.twins:key>=100?false:key<0?s.solids>0:key>=s.active
       unit.visible=attached
       if(attached){
         unit.position.copy(unit.userData.initial)
@@ -175,7 +193,42 @@ export async function openScene(canvas:HTMLCanvasElement){
     camera.clearViewOffset()
     camera.aspect=aspect
     camera.fov=fov
-    if(s.twins&&pair&&mode!=='map'&&!studio){
+    if(s.lab&&lab&&hiking&&mode!=='map'&&!studio){
+      const suit=lab.suit,walk=s.lab
+      const turn=lab.root.getWorldQuaternion(new T.Quaternion())
+      const frame=suit.getWorldQuaternion(new T.Quaternion())
+      const head=suit.getWorldPosition(new T.Vector3())
+      const pose=(p:T.Vector3)=>p.applyQuaternion(frame).add(head)
+      const cover=1-T.MathUtils.smoothstep(walk.egress,0,1)
+      const releasing=1-T.MathUtils.smoothstep(walk.age,1.25,5.5)
+      const portrait=mode==='track'
+      camera.up.set(0,1,0).applyQuaternion(turn)
+      camera.near=.01
+      camera.far=46000
+      if(mode==='mounted'&&walk.egress>.82){
+        camera.position.copy(pose(new T.Vector3(.226,.817,-.254)))
+        const target=lab.root.localToWorld(walk.fixed?new T.Vector3(0,2.18,1.784):new T.Vector3(.35,6.612,2.039))
+        const lens=new T.Vector3().subVectors(target,camera.position).normalize()
+        const right=new T.Vector3(1,0,0).applyQuaternion(frame)
+        const top=right.cross(lens).normalize()
+        const look=lens.applyAxisAngle(top,azimuth-.42)
+        const axis=look.clone().cross(top).normalize()
+        camera.up.copy(top).applyAxisAngle(axis,elevation-.072)
+        camera.lookAt(look.applyAxisAngle(axis,elevation-.072).add(camera.position))
+      }else{
+        const aim=pose(new T.Vector3(0,portrait?.09:.18,0))
+        const centre=lab.root.localToWorld(new T.Vector3(0,4.08,1.68))
+        aim.lerp(centre,portrait?0:.38+.34*cover)
+        // Keep the portrait ray just outside the curved hull.
+        const bearing=portrait?T.MathUtils.clamp(azimuth-3.095,-1.998,1.998)+.92*cover:azimuth+.04
+        const pitch=T.MathUtils.clamp(elevation+(portrait?.133:.098),-1.4,1.4)
+        const scale=narrow?(portrait?.475:.60):height<500?.71:1
+        const range=(portrait?4.68+cover*3:11.22+cover*2+releasing*21)*zoom/scale
+        camera.position.setFromSphericalCoords(Math.max(.86,range),Math.PI/2-pitch,bearing)
+          .applyQuaternion(frame).add(aim)
+        camera.lookAt(aim)
+      }
+    }else if(s.twins&&pair&&mode!=='map'&&!studio){
       const {a,b}=pair
       const t=s.twins
       const onto=new T.Vector3()
@@ -269,7 +322,7 @@ export async function openScene(canvas:HTMLCanvasElement){
     outer.clearViewOffset()
     if(!studio&&mode!=='map'){
       const offset=narrow||j&&mode==='track'?0:Math.min(52,height*.065)
-      const dx=s.twins&&!narrow?-Math.min(124,width*.10):0
+      const dx=(s.twins||hiking&&mode!=='mounted')&&!narrow?-Math.min(124,width*.10):0
       camera.setViewOffset(width,height,dx,offset,width,height)
       outer.setViewOffset(width,height,dx,offset,width,height)
     }
@@ -334,13 +387,14 @@ export async function openScene(canvas:HTMLCanvasElement){
     updateRocket(s)
     focus(s,route)
     lamp.target.position.set(0,0,0)
+    if(lab&&hiking)lab.suit.getWorldPosition(lamp.target.position)
     if(pair&&s.twins)lamp.target.position.copy(pair.b.position).lerp(pair.a.position,.5)
     if(!low){
-      const half=s.twins?Math.max(3,s.twins.range*.6+2.8):43
+      const half=hiking?5.3:s.twins?Math.max(3,s.twins.range*.6+2.8):43
       const c=lamp.shadow.camera
       if(half!==c.right){
         Object.assign(c,{left:-half,right:half,top:half,bottom:-half})
-        lamp.shadow.normalBias=s.twins?.002:.02
+        lamp.shadow.normalBias=hiking?.0012:s.twins?.002:.02
         c.updateProjectionMatrix()
       }
     }
@@ -415,7 +469,8 @@ export async function openScene(canvas:HTMLCanvasElement){
   }
   function turn(dx:number,dy:number){
     azimuth-=dx*.009
-    const groundCamera=mode==='track'&&!pair?.root.visible&&!onTransfer
+    if(hiking&&mode==='track')azimuth=T.MathUtils.clamp(azimuth,3.095-1.998,3.095+1.998)
+    const groundCamera=mode==='track'&&!pair?.root.visible&&!onTransfer&&!hiking
     const limit=pair?.root.visible?1.15:1.43
     elevation=T.MathUtils.clamp(elevation+dy*.007,groundCamera?0:-limit,groundCamera?.75:limit)
   }
@@ -426,7 +481,9 @@ export async function openScene(canvas:HTMLCanvasElement){
   return {draw,prepareMoon,forecast,fleet:chart.display,rebuild,pick,switchTo,turn,dolly,backend,mode:()=>mode,reset:()=>switchTo(mode),
     mix:(s:State,rate:number)=>mode==='map'||mode==='design'||s.journey?undefined:listen(s,camera,ground,rate),
     optics:()=>fov,setLens:(degrees:number)=>{fov=degrees},
-    stats:()=>({backend,mode,low,moon:onTransfer?moon?.stats():undefined,saathi:pair?.root.visible?[pair.a,pair.b].map(node=>({
+    stats:()=>({backend,mode,low,lab:lab?.map.visible?{
+        screen:lab.suit.getWorldPosition(new T.Vector3()).project(camera).toArray(),
+        position:lab.suit.position.toArray(),visible:lab.suit.visible}:undefined,moon:onTransfer?moon?.stats():undefined,saathi:pair?.root.visible?[pair.a,pair.b].map(node=>({
         position:node.position.toArray(),rotation:node.quaternion.toArray(),
         screen:node.position.clone().project(camera).toArray()})):undefined,traffic:mode==='map'?chart.traffic():0,calls:renderer.info.render.drawCalls,azimuth,elevation,zoom,fov,
       units:[...model.units.values()].filter(o=>o.visible).map(o=>o.userData.unit),wake:wake.report()})}

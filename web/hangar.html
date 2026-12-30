@@ -27,7 +27,7 @@
           <label for="goal" class="eyebrow">Mission</label>
           <select id="goal">
             <option value="0">Reach space</option><option value="1">Make orbit</option>
-            <option value="2">Deliver a lab</option><option value="4">Raise the orbit</option><option value="5">Dock satellites</option><option value="6">Orbit the Moon</option><option value="3">Free flight</option>
+            <option value="2">Deliver a lab</option><option value="4">Raise the orbit</option><option value="5">Dock satellites</option><option value="6">Orbit the Moon</option><option value="7">Spacewalk</option><option value="3">Free flight</option>
           </select>
           <p id="brief"></p>
         </div>
@@ -78,6 +78,14 @@
           <div><small id="lunarHighLabel">High</small><b id="lunarHigh"></b></div>
           <div><small id="lunarLowLabel">Low</small><b id="lunarLow"></b></div>
         </div>
+        <div id="walkData" hidden>
+          <div><small id="walkTarget">Panel</small><b id="walkGap"></b></div>
+          <div><small>Drift</small><b id="walkSpeed"></b></div>
+          <div><small>Suit gas</small><b id="walkGas"></b></div>
+          <div><small id="walkLine">Tether</small><b id="walkSpan"></b></div>
+          <div><small id="walkAcross">Across</small><b id="walkX"></b></div>
+          <div><small id="walkAlong">Along</small><b id="walkY"></b></div>
+        </div>
         <div id="dockData" hidden>
           <div><small id="gapName">Port gap</small><b id="gap"></b></div>
           <div><small id="rateName">Closing</small><b id="closing"></b></div>
@@ -120,6 +128,7 @@
           <button id="moonOpen" class="bright" aria-keyshortcuts="N" hidden>Fly to Moon</button>
           <button id="planOrbit" class="bright" aria-keyshortcuts="P" hidden>Change orbit</button>
           <button id="stopBurn" class="bright" aria-keyshortcuts="X" hidden>Stop burn</button>
+          <button id="leaveLab" class="bright" aria-keyshortcuts="Enter" hidden>Spacewalk</button>
           <button id="deploy" class="bright" aria-keyshortcuts="Enter" hidden>Deploy twins</button>
           <button id="stage" class="bright" aria-keyshortcuts="Enter">Stage</button>
         </div>
@@ -134,6 +143,24 @@
           <button id="lunarBrake" class="bright" aria-keyshortcuts="N" hidden>Brake</button>
           <button id="stopBrake" class="bright" aria-keyshortcuts="X" hidden>Stop burn</button>
           <button id="stopCoast" hidden>Stop coast</button>
+        </div>
+      </section>
+      <section id="walkControls" aria-label="Spacewalk controls" hidden>
+        <div id="suitJets" aria-label="Suit translation">
+          <button data-puff="q" title="Away from the lab · Q" aria-keyshortcuts="Q">Out</button>
+          <button data-puff="w" title="Toward the nose · W" aria-label="Move up toward the nose" aria-keyshortcuts="W">↑</button>
+          <button data-puff="e" title="Toward the lab · E" aria-keyshortcuts="E">In</button>
+          <button data-puff="a" title="Left · A" aria-label="Move left" aria-keyshortcuts="A">←</button>
+          <button data-puff="s" title="Toward the engines · S" aria-label="Move down toward the engines" aria-keyshortcuts="S">↓</button>
+          <button data-puff="d" title="Right · D" aria-label="Move right" aria-keyshortcuts="D">→</button>
+        </div>
+        <div id="suitBrake">
+          <button id="walkHold" aria-keyshortcuts="H" title="Brake gently · H">Brake</button>
+          <button id="walkWinch" title="Use the powered safety line">Reel in</button>
+        </div>
+        <div id="suitNext">
+          <strong id="walkMode"></strong>
+          <button id="walkPrimary" class="bright" aria-keyshortcuts="Enter">To panel</button>
         </div>
       </section>
       <section id="rendezvous" aria-label="Docking controls" hidden>

@@ -5,6 +5,9 @@ Pilot a fictional Gaganyaan rehearsal from Sriharikota. Choose assistance, steer
 
 ## Local playable package
 
+Try the [spacewalk preview](http://127.0.0.1:4185/hangar.html) from main with `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Choose **My rockets → Vihari 01 → Launch → 100× → Spacewalk**. Use **Enter** for guidance and **V** twice to [work from the helmet](documentation/spacewalk.md).
+
+
 [Play Web 36](http://127.0.0.1:4386/flight.html) · [Fly to the Moon](http://127.0.0.1:4386/hangar.html) · [Low graphics](http://127.0.0.1:4386/hangar.html?backend=gl&quality=low) · [Offline checks](documentation/chandra.md#web-36). From main run `python3 .local/crew-loop/artifacts/package/Sitara-Web-36-Chandra/serve_web.py --port 4386`. Choose **First flight** for a lesson or **Build rocket → My rockets → Chandra 01 → Launch**. Use **100×** to orbit. Choose **Fly to Moon → Depart → Approach**. Press **V** to look down, **F2** for a photo and **F3** to record. At **Closest pass**, choose **Brake → Brake now**.
 
 [Fly to the Moon in the development build](http://127.0.0.1:4185/hangar.html) · [Controls and checks](documentation/chandra.md). From main with prepared inputs run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Choose **My rockets → Chandra 01 → Launch**, then **100×** to Earth orbit. Pick **Fly to Moon → Depart → Approach**. Try **V** near the sunlit craters. Choose **Closest pass → Brake → Brake now** for lunar orbit.

@@ -14,6 +14,13 @@ export type Pair={
   cross:number,port:number,cleared:boolean,stopAt:number,stroke:number,docks:number,contactSpeed:number,
   offset:V3,drift:V3,force:V3,a:Satellite,b:Satellite
 }
+export type Spacewalk={
+  mode:'opening'|'rail'|'manual'|'holding'|'guiding'|'panel'|'servicing'|'hauling'|'boarding'|'inside',
+  age:number,timer:number,egress:number,work:number,fixed:boolean,struck:boolean,strike:number,
+  speed:number,gap:number,access:number,gas:number,mass:number,span:number,limit:number,
+  tension:number,peakTension:number,watts:number,energy:number,wing:number,
+  home:V3,panel:V3,anchor:V3,p:V3,v:V3,force:V3
+}
 export type Journey={
   moon:V3,velocity:V3,attitude:Quat,radius:number,mu:number,moonHeight:number,moonDistance:number,
   speed:number,outward:number,minimum:number,nearest:number,impact:boolean,
@@ -24,6 +31,7 @@ export type Route={
   height:number,speed:number,moon:V3,position:V3,points:V3[],arrival:number
 }
 export type State={
+  lab:Spacewalk|null
   journey:Journey|null
   twins:Pair|null
   burn:Burn,reserve:number
@@ -41,7 +49,10 @@ export type Reply={result:number,message:string,state:State,preview?:State,cours
 export const isBurning=(s:State)=>s.burn.status==='turning'||s.burn.status==='firing'
 export const canDeploy=(s:State,d:Design)=>!s.twins&&!s.journey&&d.payload===4&&s.phase==='flying'&&
   s.period>0&&s.periapsis>=150000&&!s.solids&&(s.inserted||!s.lever)&&!isBurning(s)
-export const canPlan=(s:State)=>!s.twins&&!s.journey&&s.phase==='flying'&&!s.solids&&s.periapsis>=100000&&s.period>0&&
+export const onWalk=(s:State)=>!!s.lab&&s.lab.mode!=='inside'
+export const canWalk=(s:State,d:Design)=>d.payload===3&&!onWalk(s)&&!s.journey&&s.phase==='flying'&&
+  !s.lab?.fixed&&(s.lab?.gas??1)>=.26&&s.period>0&&s.periapsis>=150000&&!s.solids&&(s.inserted||!s.lever)&&!isBurning(s)
+export const canPlan=(s:State)=>!onWalk(s)&&!s.twins&&!s.journey&&s.phase==='flying'&&!s.solids&&s.periapsis>=100000&&s.period>0&&
   s.reserve>=1&&(s.inserted||!s.lever)&&!isBurning(s)
 export const canDepart=(s:State)=>canPlan(s)&&s.periapsis>=150000&&s.apoapsis<=1200000
 export const payloads=['Survey probe','Return capsule','Orbital vehicle','Science lab','Twin satellites']
@@ -54,7 +65,8 @@ export const designs:Design[]=[
   {name:'Pragati 01',payload:2,boosters:2,stages:[stage(1),stage(2,2)],start:0},
   {name:'Anvesh 01',payload:3,boosters:4,stages:[stage(1,3),stage(2,3)],start:18000},
   {...starter(),name:'Saathi 01',payload:4},
-  {...starter(),name:'Chandra 01',start:40800}
+  {...starter(),name:'Chandra 01',start:40800},
+  {name:'Vihari 01',payload:3,boosters:4,stages:[stage(1,3),stage(2,3)],start:18000}
 ]
 const int=(v:number,lo:number,hi:number)=>Number.isInteger(v)&&v>=lo&&v<=hi
 export function valid(d:Design):boolean{

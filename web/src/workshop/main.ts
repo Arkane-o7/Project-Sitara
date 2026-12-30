@@ -2,10 +2,11 @@ import './workshop.css'
 import {options,problem} from '../platform'
 import {sound} from '../sound'
 import {openScene} from './scene'
+import {suitControls} from './spacewalk'
 import {pairControls} from './docking'
 import {orbitPanel} from './orbit-panel'
 import {lunarHUD,lunarPanel,interval} from './lunar-panel'
-import {Simulator,isBurning,canPlan,canDepart,type Route,type State,type Design} from './vehicle'
+import {Simulator,onWalk,isBurning,canPlan,canDepart,type Route,type State,type Design} from './vehicle'
 import {editor} from './editor'
 import {Archive,missions,guidance,objective,type Mission} from './programme'
 import {library,manual} from './library'
@@ -161,7 +162,7 @@ async function start(){
   function help(){
     if(panel.open){panel.close();return}
     open('How to play')
-    manual(playing,playing&&!!state.twins,playing&&!!state.journey)
+    manual(playing,playing&&!!state.twins,playing&&!!state.journey,playing&&onWalk(state))
     if(playing){
       const soundPanel=tag('details')
       soundPanel.append(tag('summary','Sound and captions'))
@@ -172,6 +173,15 @@ async function start(){
     }
   }
   button('help').onclick=help
+  const suit=suitControls(line=>{
+    if(!playing||photo||panel.open)return
+    if(line==='walk'){
+      for(const k of held)hold(k,false)
+      bank=0
+    }
+    if(line.startsWith('push ')||line==='grip'||line==='haul')rate(1)
+    commands.push(line)
+  })
   const pair=pairControls(line=>{
     if(!playing||photo||panel.open)return
     if(line==='deploy'){
@@ -198,7 +208,8 @@ async function start(){
     text('advice',guidance(s,run.ship,run.goal))
     pair.draw(s,run.ship)
     lunarHUD(s,run.route,coasting)
-    if(s.twins||s.journey)return
+    suit.draw(s,run.ship)
+    if(s.twins||s.journey||onWalk(s))return
     text('angles',Math.round(s.pitch)+'° ↑  '+Math.round(s.yaw)%360+'°')
     text('assist',steer?'Guidance on':'Guidance off')
     pressed(button('assist'),steer)
@@ -210,8 +221,8 @@ async function start(){
     const burning=isBurning(s),plan=canPlan(s)
     button('planOrbit').hidden=!plan
     button('stopBurn').hidden=!burning
-    const deploying=!button('deploy').hidden
-    const lunar=(run.goal===6||run.goal===3)&&canDepart(s)
+    const deploying=!button('deploy').hidden||!button('leaveLab').hidden
+    const lunar=(run.goal===6||run.goal===3&&!deploying)&&canDepart(s)
     button('moonOpen').hidden=!lunar
     stage.hidden=burning||deploying||plan&&last
     button('planOrbit').hidden=!plan||lunar&&(!last||deploying)
@@ -340,10 +351,25 @@ async function start(){
     if(state.inserted&&!previous.inserted&&!isBurning(state)){
       power=0
       rate(1)
-      tell(active.goal===6?'Parking orbit · Choose Fly to Moon.':active.ship.payload===4?'Orbit reached · Deploy the satellites.':'Orbit reached · Press 4 for the map or P to plan a burn.')
+      tell(active.goal===7?'Orbit reached · Press Enter to go outside.':active.goal===6?'Parking orbit · Choose Fly to Moon.':active.ship.payload===4?'Orbit reached · Deploy the satellites.':'Orbit reached · Press 4 for the map or P to plan a burn.')
     }
     if(line==='cancel'&&!state.journey)delete active.route
     if(!previous.journey&&state.journey&&view.mode()==='track')camera('chase')
+    const lab=state.lab
+    if(lab&&(lab.mode!==previous.lab?.mode||lab.fixed!==previous.lab?.fixed)){
+      if(lab.mode==='opening'){
+        held.clear()
+        defaults(state)
+        camera('chase')
+        tell(previous.lab?'Airlock opening':'Fairing released · Airlock opening')
+      }
+      if(lab.mode==='inside'){
+        defaults(state)
+        camera('chase')
+      }
+      if(['opening','inside','rail','hauling','panel'].includes(lab.mode))rate(1)
+      save()
+    }
     const t=state.twins,before=previous.twins
     if(t&&!before){
       held.clear()
@@ -558,6 +584,10 @@ async function start(){
     const j=state.journey
     if(j)contents.append(tag('p','Moon · '+(j.impact?'Surface impact':j.captured?
       distance(j.periapsis)+' × '+distance(j.apoapsis):'Closest so far '+distance(j.minimum))+' · '+Math.floor(state.reserve)+' m/s left'))
+    const lab=state.lab
+    if(lab)contents.append(tag('p',(lab.fixed?'Array connected':'Array offline')+' · '+lab.energy.toFixed(2)+
+      ' Wh generated · '+lab.gas.toFixed(3)+' kg suit gas · '+Math.round(lab.peakTension)+' N peak pull'+
+      (lab.strike>.01?' · '+Math.round(lab.strike*100)+' cm/s fastest contact':'')))
     const t=state.twins
     if(t)contents.append(tag('p','Saathi · '+t.docks+' captures · '+(t.contactSpeed*1000).toFixed(1)+
       ' mm/s last contact · '+t.received.toFixed(2)+' Wh delivered · '+t.a.fuel.toFixed(3)+' kg chaser fuel'))
@@ -691,6 +721,7 @@ async function start(){
     if(k==='f2'||photo&&k==='escape'){e.preventDefault();if(!e.repeat)composeView(!photo);return}
     if(photo)return
     if((k===' '||k==='enter')&&e.target instanceof HTMLButtonElement&&e.target.matches(':focus-visible'))return
+    if(suit.key(state,k,e.repeat)){e.preventDefault();return}
     if(k==='n'&&!state.twins&&!e.repeat){e.preventDefault();toMoon();return}
     if(state.journey&&['w','a','s','d','q','e','[',']','enter','g','p'].includes(k)){
       e.preventDefault()

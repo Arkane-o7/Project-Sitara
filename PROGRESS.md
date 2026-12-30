@@ -2,6 +2,11 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · Vihari 01 on the browser
+
+- [Play, repeat the checks and compare both detail levels](documentation/spacewalk.md). On crew port 4185, eva08 lacked the mission, eva09 still showed the shell after release and eva11 hid the astronaut behind a wall. Corrected render timing and camera. eva13 exposed the 109 mm static glove offset. eva14 fixed a type error. eva15 verified moving grip alignment and two live photos and 4.7 s muted clips with ending gaps of 27 and 24 ms. Moved the helmet camera forward and corrected roll after reviewing the switch frame.
+- Crew artifacts/verify/eva16-{types,lab-clearance,spacewalk,rendezvous,saathi-views,workshop,lunar-flight,programme,kit,input}.log passed after those changes. Both desktop tiers and two small screens completed the spacewalk and restored the pilot at the same tick. Inspected front, side and rear, wall clearance, helmet and external poses. Counted 113.655 GB with 60.06 GB free at forecast. Packaging, repeat live capture on the extraction, native visuals and physical low-end tests remain open.
+
 ## 2026-12-30 UTC · M5 · Anvesh lab and free suit in the pilot
 
 - [Lab model, evidence X17–24, commands and limits](research/spacewalk.md). Crew artifacts/verify/eva01-references holds two photos and a comparison model. eva03-video contains silent frame sheets. Nothing from these references ships. eva02-missing lacked lab state. eva04 and eva05 exercised initial recoil, gas, line, retrieval and service power. Moving the airlock to the better-lit negative X side changed cross-track drift. eva06-eva missed the unchanged 50 mm manual test. Corrected pilot inputs on both axes and added the close fast pass rejection.

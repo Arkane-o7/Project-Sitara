@@ -46,11 +46,15 @@ In the hangar choose **Dock satellites** to fit the pair on your design, or open
 
 The [Saathi review](saathi.md) covers what the hardware and contact tests establish. This is an exercise for a pair released together. Other spacecraft in your fleet cannot use these ports.
 
+## Take a spacewalk
+
+[Restore the array](spacewalk.md) with **My rockets → Vihari 01**. Enter opens the airlock in orbit. Tap W to push off. Press H to brake. Enter guides you to the panel and reconnects the array when you are in reach. Bring the operator back to the hatch and board to finish.
+
 ## Change the design
 
 Select a part directly on the rocket or from the stage list. Drag to reorder stages or use the arrows. The list follows the rocket from top to bottom, with stage 1 firing first. Add an upper stage, change the tank and engine family, choose one to four engines and vary the fuel load. Try removing both boosters and using just one engine on the bottom stage. The launch interlock will explain what to fix. Undo restores the previous design. **My rockets** stores named designs. Reusing a name updates that slot.
 
-Choose one of six goals, five payloads, zero to two symmetric pairs of solid boosters and up to six axial stages. The declared launch time changes the physical site position, light, cloud motion and wind. The simulation, estimates and exclusions are detailed in [Workshop dynamics](../research/workshop.md). Custom stacks use original launch hardware, with new interstages and payload envelopes. Multiple-engine installations, fairings and the design table are fictional. The model lacks full mating and collision checks.
+Choose one of eight goals, five payloads, zero to two symmetric pairs of solid boosters and up to six axial stages. The declared launch time changes the physical site position, light, cloud motion and wind. The simulation, estimates and exclusions are detailed in [Workshop dynamics](../research/workshop.md). Custom stacks use original launch hardware, with new interstages and payload envelopes. Multiple-engine installations, fairings and the design table are fictional. The model lacks full mating and collision checks.
 
 ## What was tested
 

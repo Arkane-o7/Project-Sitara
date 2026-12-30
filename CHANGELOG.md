@@ -1,6 +1,8 @@
 # Sitara changelog
 
 ## Unreleased
+- Fly [Vihari 01](documentation/spacewalk.md) outside the Anvesh lab, use jets or guidance to reach the breaker, restore the solar wing and get back inside. Take a clean photo or record a clip from the helmet.
+
 - The [Anvesh workshop model](research/spacewalk.md) can release a lab fairing, translate and retrieve a suited operator and power a repaired array in sunlight.
 
 - [Web 36 Chandra](documentation/chandra.md#web-36) packages the lunar mission alongside piloting, workshop construction, Fleet, docking, photo and live video modes. The locally extracted site passed its offline checks.

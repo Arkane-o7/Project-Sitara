@@ -1,4 +1,4 @@
-import {starter,valid,canDeploy,canPlan,type Route,type Design,type State} from './vehicle'
+import {starter,valid,canDeploy,canPlan,canWalk,isBurning,type Route,type Design,type State} from './vehicle'
 
 import {accepts,empty,launchLog,record,sync,updateFlight,validFleet,type Operations,type Fleet} from './fleet'
 
@@ -9,7 +9,8 @@ export const missions=[
   {title:'Free flight',brief:'Try your own design. No target or time limit.'},
   {title:'Raise the orbit',brief:'Reach orbit, then use two burns to lift your low point above 400 km.'},
   {title:'Dock satellites',brief:'Take the twins into orbit. Deploy above a 150 km low point, then dock.'},
-  {title:'Orbit the Moon',brief:'Launch in the evening. From Earth orbit, aim for the Moon and brake on arrival.'}
+  {title:'Orbit the Moon',brief:'Launch in the evening. From Earth orbit, aim for the Moon and brake on arrival.'},
+  {title:'Spacewalk',brief:'Launch a science lab. Go outside, reconnect the solar array and get back inside.'}
 ]
 
 export {objective} from './fleet'
@@ -18,6 +19,29 @@ export function guidance(s:State,d:Design,goal:number){
     'Air loads broke the stack. Turn more gently and ease off in dense air.'
   if(s.journey?.impact)return 'Lunar impact. Try a higher pass or clear the speed correction.'
   if(s.phase==='impact')return 'Surface impact. Raise your nose earlier or add an upper stage.'
+  const lab=s.lab
+  if(lab&&!s.journey){
+    if(lab.mode==='opening')return lab.egress?'Moving through the airlock. V changes view.':'Wait for the hatch. Try V for a closer view.'
+    if(lab.mode==='boarding')return 'Securing the suit and closing the airlock.'
+    if(lab.mode==='hauling')return lab.struck?'Hard contact. Safety line pulling you back.':!lab.gas?'Gas empty. Safety line pulling you back.':'Returning on the powered safety line.'
+    if(lab.mode==='servicing')return 'Reconnecting the array · '+Math.floor(lab.work*100)+'%'
+    if(lab.mode==='guiding')return '2 speeds up. Tap a jet to take over. H brakes.'
+    if(lab.mode==='panel')return lab.fixed?'Array connected. Enter guides you home.':'At the panel. Enter reconnects the array.'
+    if(lab.mode==='rail')return lab.fixed||lab.struck||!lab.gas?'Enter to board the lab.':'Tap W to push off or Enter to fly to the panel.'
+    if(lab.mode==='manual'||lab.mode==='holding'){
+      const gap=lab.fixed?lab.access:lab.gap
+      if(lab.speed<.065&&gap<(lab.fixed?.15:.18))return lab.fixed?'Enter to board.':'In reach. Enter to reconnect.'
+      if(lab.tension>0)return 'Line taut. H brakes or Reel in brings you back.'
+      if(lab.speed>.3)return 'Fast drift. Brake with H before reaching the hull.'
+      const depth=(lab.fixed?lab.home:lab.panel)[2]-lab.p[2]
+      if(Math.abs(depth)>.13)return (depth>0?'Out · Q':'In · E')+' by '+Math.abs(depth).toFixed(2)+' m. Enter guides you.'
+      return 'W/S up or down · A/D sideways · H brakes.'
+    }
+    if(lab.mode==='inside'&&!lab.fixed)return lab.gas<.26?'Low gas. Retry from Flight log.':'Back inside. Choose Spacewalk to try again.'
+    if(lab.mode==='inside'&&lab.fixed&&!isBurning(s))return 'Inside · '+Math.round(lab.watts)+' W solar · '+lab.energy.toFixed(1)+' Wh generated.'
+  }
+  if(goal===7&&d.payload!==3)return 'Fit a science lab or try Vihari 01 in My rockets.'
+  if(goal===7&&canWalk(s,d))return 'Enter starts the spacewalk. V changes view.'
   if(s.twins){
     const t=s.twins
     if(t.mode==='damaged')return 'Hard contact damaged the ports. Open Flight log to retry.'

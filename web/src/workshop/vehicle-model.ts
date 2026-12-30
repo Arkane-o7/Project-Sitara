@@ -138,11 +138,12 @@ export function vehicleModel(assets:Assembly,blueprint:Design,s:State,low:boolea
     bolts(top,copper,1.035,r+.03,.105,.2,6)
     const line=curve.slice(1).map(([x,v])=>new T.Vector3(x,v,0))
     for(const side of [-1,1]){
-      const strip=new T.CatmullRomCurve3(line.map(p=>cargo===4?new T.Vector3(0,p.y,side*p.x):new T.Vector3(side*p.x,p.y,0)))
+      const strip=new T.CatmullRomCurve3(line.map(p=>cargo===4||cargo===3?new T.Vector3(0,p.y,side*p.x):new T.Vector3(side*p.x,p.y,0)))
       mesh(top,new T.TubeGeometry(strip,36,.016,5,false),graphite)
     }
     cuff(top,gap,cone-.075,cone-.036,r+.012)
-    if(cargo===4){
+    if(cargo===4||cargo===3){
+      const shift=cargo===3?1.1:1
       // Matching shell halves use each separate rigid body's own centre.
       // The left half starts on -X and the right half on +X.
       for(const side of [-1,1]){
@@ -150,7 +151,7 @@ export function vehicleModel(assets:Assembly,blueprint:Design,s:State,low:boolea
         const strip=(material:T.Material,profile:number[][])=>{
           const sidewall=new T.LatheGeometry(profile.map(([x,h])=>new T.Vector2(x,h)),
             low?20:40,side<0?Math.PI:0,Math.PI)
-          sidewall.translate(-side,top.position.y,0)
+          sidewall.translate(-side*shift,top.position.y,0)
           mesh(half,sidewall,material)
         }
         strip(frost,curve)
@@ -158,10 +159,12 @@ export function vehicleModel(assets:Assembly,blueprint:Design,s:State,low:boolea
         for(const [mat,h,w] of [[steel,.16,.16],[graphite,.67,.08],[green,cone-.52,.13],[orange,cone-.26,.13]] as const)
           strip(mat,[[r+.021,h-w/2],[r+.021,h+w/2]])
         for(const z of [-1,1]){
-          const lip=new T.CatmullRomCurve3(curve.map(([x,h])=>new T.Vector3(-side,top.position.y+h,z*x)))
+          const lip=new T.CatmullRomCurve3(curve.map(([x,h])=>new T.Vector3(-side*shift,top.position.y+h,z*x)))
           mesh(half,new T.TubeGeometry(lip,36,.035,5,false),steel)
         }
       }
+    }
+    if(cargo===4){
       const rack=mount(102)
       rack.position.y=top.position.y
       shell(rack,graphite,[[2.02,0],[2.02,.16],[1.14,.72],[.92,.78],[.83,.78],[.83,.7],[1.88,.12]])

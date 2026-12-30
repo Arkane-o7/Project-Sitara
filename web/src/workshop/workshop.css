@@ -492,3 +492,49 @@ button:active:not(:disabled){filter:brightness(1.17)}
 @media(max-height:360px) and (orientation:landscape){
   #flight.chart:has(#moonControls:not([hidden])) #cameras{bottom:49px}
 }
+
+/* The suit keeps the workshop's fly, brake and action keys together. */
+#walkData{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 5px;margin-top:14px}
+#walkData b{font:14px var(--mono);display:block;white-space:nowrap}
+#walkControls{position:absolute;display:flex;align-items:center;gap:15px;inset:auto 8px 16px;
+  width:fit-content;margin:auto;border:1px solid var(--line);background:#08121ef2;
+  border-radius:12px;padding:10px;pointer-events:auto}
+#suitJets,#suitBrake,#suitNext{display:grid;gap:5px}
+#suitJets{grid-template-columns:repeat(3,1fr)}
+#suitJets button{background:#203348;touch-action:manipulation;user-select:none;min-width:62px}
+#suitJets button:hover:not(:disabled){background:#345375}
+#walkControls button{min-height:40px}
+#suitNext{min-width:140px;text-align:center}
+#walkMode{font:16px var(--mono);color:var(--mint);padding:9px 0}
+#suitBrake{min-width:109px}
+@media(max-width:730px),(max-height:535px){
+  #walkData{grid-template-columns:repeat(3,1fr);gap:2px;margin-top:6px}
+  #walkData b{font-size:12px}
+  #walkData small{font-size:10px;letter-spacing:0}
+  #walkControls{bottom:max(5px,env(safe-area-inset-bottom));padding:5px;gap:6px}
+  #walkControls button{font-size:12px;padding:3px 6px;min-height:37px}
+  #suitNext,#suitBrake{min-width:78px}
+  #suitJets button{min-width:44px}
+  #walkMode{font-size:12px}
+  #flight:has(#walkControls:not([hidden])) #cameras{bottom:calc(104px + env(safe-area-inset-bottom))}
+}
+@media(max-width:415px){
+  #walkControls{width:auto;justify-content:space-evenly;gap:4px}
+  #suitNext,#suitBrake{min-width:0}
+  #suitJets button{min-width:36px}
+  #walkControls button{font-size:11px;padding:2px 4px}
+  #walkMode{font:11px var(--mono)}
+}
+@media(max-height:500px) and (min-aspect-ratio:4/3){
+  #walkData{grid-template-columns:1fr 1fr;gap:2px}
+  #walkData b{font-size:11px}
+  #walkControls button{min-height:31px}
+  #flight:has(#walkControls:not([hidden])) #cameras{bottom:90px}
+}
+
+@media(max-width:730px) and (min-height:501px){
+  #flight:has(#walkControls:not([hidden])) #caption{
+    bottom:calc(107px + env(safe-area-inset-bottom));left:10px;max-width:22%;
+    transform:none;padding:3px 4px;font-size:10px}
+}
+#walkPrimary:disabled{color:#bad3e3;background:#16293d;opacity:1}

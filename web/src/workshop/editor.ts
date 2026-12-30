@@ -43,6 +43,8 @@ export function editor(archive:Archive,hooks:Hooks){
     const warning=heavy?'Too heavy. Add engines or reduce fuel.':low?'Slow lift. Try an extra engine.':
       p.goal===6&&p.fleet.enabled&&p.fleet.last&&p.fleet.last.clock>41472000?'Launch solo for the lunar window.':
       p.goal===6&&d.start!==40800&&d.start!==54000&&!p.fleet.enabled?'Try Evening to line up with the Moon.':
+      p.goal===7&&d.payload!==3?'Fit the science lab to go outside.':
+      p.goal===7&&s.deltaV<8400?'Try Vihari 01 under My rockets for more lift.':
       p.goal===5&&d.payload!==4?'Fit Twin satellites to dock.':
       p.goal===2&&d.payload!==3?'Fit the science lab for this mission.':
       p.goal===1&&s.deltaV<7800?'Short on speed. Try adding a cryogenic stage.':
@@ -259,6 +261,11 @@ export function editor(archive:Archive,hooks:Hooks){
     if(p.goal===6&&!(p.fleet.enabled&&p.fleet.last)&&d.start!==40800){
       update(()=>{d.start=40800},'goal')
       tell('Evening launch selected for the lunar crossing.')
+      return
+    }
+    if(p.goal===7&&d.payload!==3){
+      update(()=>{d.payload=3},'goal')
+      tell('Lab fitted · For a tested launcher use My rockets → Vihari 01')
       return
     }
     if(p.goal===5&&d.payload!==4){
