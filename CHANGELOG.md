@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Slow graphics startup no longer consumes the beginning of a walk. New live views wait for their first presentation and ignore a stale frame timestamp.
+- Manual boarding now clears the centre suit and turns towards your own panel. **T** looks over each seat’s headrest, so changing seats also changes the view through the hatch.
+
 - [Web-29 Career](documentation/web-29-career.md) brings five connected astronaut exercises to the offline build. Hold a launch, board the capsule, abort, fly insertion and bring the crew home. Replay a failed attempt or compare first contact with the burn forecast.
 
 - [Board the capsule](documentation/deck-performance.md#on-the-access-arm) without recompiling all visible materials on opening or sealing the hatch.

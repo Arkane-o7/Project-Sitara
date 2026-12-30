@@ -2,6 +2,14 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M1 and M3 · Take your seat
+
+[Manual boarding](http://127.0.0.1:4185/flight.html?arm=1) · [Checks](documentation/m1-ingress.md#the-turn-into-the-seat). Start the development server with `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force` from main. Choose **Begin mission**, hold **W** to the hatch, then press **O**. Once the inner cover is clear press **F**. Turn back with **T**, change seats with **Q** and compare the views. Use **B** to buckle and **O** to close the hatch. The offline Web-29 ZIP retains its earlier cameras.
+
+- Both branches and the peeled Web-29 tag verified at `f8dd17b17aaf6c2c39bb372a29deeab8ede3e444`. The first tag command had a shell expansion error. The explicit tag ref verified tag object `d9e2c53de86795993331106c0602c572fbb62ca2`. No builds published.
+- [Commands and observations](documentation/m1-ingress.md#the-turn-into-the-seat). Measured the rendered camera against the two GLB crew rigs, opening and cabin triangles. The old turn came within 26 mm of the centre suit envelope. The revised turn clears 223 mm. The headrest blocked three rays per seat on the first rear revision. With the estimated lean all 27 sightlines clear per tier. Compared sight02, sight03 and sight04 with sight04-before-after.jpg and sight04-rear.jpg. Checked exact backend poses, reduced motion and 36 installed joints. sight11 repeated with the rendered near plane and all 27 target rays inside each field of view. TypeScript, kit and diff checks passed.
+- [The live clock](documentation/m1-ingress.md#opening-the-live-view) advanced 57 ticks in a 0.915 s delayed frame test. Now both backends advanced 18 in 0.913 s. The countdown lasted 5.015 s after a slow first render. Desktop and touch retries reached orbit, 16 snapshots per run. Reviewed sight09-team.jpg. Both first-use lift timeouts and a long WebGPU opening remain live issues. Next profile cold graphics submission and continue M3.
+
 ## 2026-12-30 UTC · M1 and M5 · Web-29 Career
 
 [Play Web-29 Career](http://127.0.0.1:4365/flight.html) · [Low graphics](http://127.0.0.1:4365/flight.html?backend=gl&quality=low) · [Checks](documentation/web-29-career.md). From main run `python3 .local/crew-loop/artifacts/verify/launch29-01/Sitara-Web-29-Career/serve_web.py --no-open --port 4365`. Use **F** to fly HLVM3 at dawn, **C** at the title for five exercises or **P** to practise a phase. Try **P → 2 → Enter**. Tap **Q** three times and use **R** at blackout. After landing press **F6** to compare your flight with the forecast. Use **F2** for photo mode or **F3** to record while flying.

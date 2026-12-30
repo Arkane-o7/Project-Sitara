@@ -680,11 +680,11 @@ async function start(){
       setCamera(fly||record&&(pilot.state.authority||pilot.state.upper?.manual||pilot.state.insertion?.manual||pilot.state.role===1&&pilot.state.home.entry!==null||pilot.state.steering.active&&pilot.state.steering.mode==='hold')?'chase':cinema?'cinematic':pilot.state.field?'walk':card||pilot.state.yard?.live?'chase':pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && pilot.state.phase==='pad' && (arm||options.has('walk')||!!record&&pilot.state.role===1&&foot.away())?'walk':'director')
       refresh()
       draw()
-      if(((fly||record)&&!manual)||course){
+      if(!manual||course){
         beginning=true
-        // The first walk and a restored sea view can both queue a long
-        // pipeline build. Keep that wait out of the player's flight time.
-        await presentView(!!record||!!course)
+        // A first walk, phase jump or launch can queue seconds of GPU work.
+        // Give the player a presented frame before starting the live clock.
+        await presentView(true)
       }
       previous=performance.now()
       waveClock=undefined
@@ -1510,7 +1510,10 @@ async function start(){
       requestAnimationFrame(animate)
       return
     }
-    const seconds=Math.max(0,(now-previous)*.001)
+    // A callback queued before an expensive frame can carry a timestamp
+    // older than the clock reset after it. Never charge that wait twice.
+    now=Math.max(previous,now)
+    const seconds=(now-previous)*.001
     previous=now
     pad.tick(seconds,now)
     if(onTitle && motion)elapsed+=seconds

@@ -2,7 +2,7 @@
 
 [Play Web-29 Career](http://127.0.0.1:4365/flight.html) · [Low graphics](http://127.0.0.1:4365/flight.html?backend=gl&quality=low) · [Checks](documentation/web-29-career.md). From main run `python3 .local/crew-loop/artifacts/verify/launch29-01/Sitara-Web-29-Career/serve_web.py --no-open --port 4365`. Use **F** to fly HLVM3 at dawn, **C** at the title for five exercises or **P** to practise a phase. Try **P → 2 → Enter**. Tap **Q** three times and use **R** at blackout. After landing press **F6** to compare your flight with the forecast. Use **F2** for photo mode or **F3** to record while flying.
 
-[Board the capsule](http://127.0.0.1:4185/flight.html?arm=1) · [Boarding checks](documentation/deck-performance.md#on-the-access-arm). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Choose **Begin mission**, hold **W** to the hatch and use **O** to open both covers. When the passage clears press **F** to board, **B** to buckle and **O** to seal. **Enter** confirms readiness. The same procedure qualifies for the second exercise in **Career**.
+[Manual boarding](http://127.0.0.1:4185/flight.html?arm=1) · [Checks](documentation/m1-ingress.md#the-turn-into-the-seat). Start the development server with `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force` from main. Choose **Begin mission**, hold **W** to the hatch, then press **O**. Once the inner cover is clear press **F**. Turn back with **T**, change seats with **Q** and compare the views. Use **B** to buckle and **O** to close the hatch. The offline Web-29 ZIP retains its earlier cameras.
 
 [Try a banked entry](http://127.0.0.1:4185/flight.html?practice=entry) · [Read your landing](documentation/entry-piloting.md#flight-log). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter**, tap **Q** three times, then **2** for 10×. At blackout press **R** to level. After splashdown **F6** compares your first contact with the target and the forecast made at ignition. **Rewind entry → Branch → Fly from here** lets you try another bank. Web-28 predates the new log.
 
@@ -18,7 +18,7 @@
 
 [Play Web-28 Tilt](http://127.0.0.1:4364/flight.html) · [Low](http://127.0.0.1:4364/flight.html?backend=gl&quality=low) · [Checks](documentation/web-28-tilt.md). From main run `python3 .local/crew-loop/artifacts/verify/launch28-01/Sitara-Web-28-Tilt/serve_web.py --no-open --port 4364`. Press **F** to fly. **P → 1 → Enter → V → Q** brings up a plane change. **A/D** sets direction, **Enter** aligns, then **Enter** ignites when locked. Try **4** for the outside view and **F2** for a photo.
 
-Counted 99.731 GB including the engine and local Sitara movies after launch29-05. Forecast from main with `python3 tools/storage.py --include ~/Movies/Sitara --extra-gb N --destination .local/crew-loop/build`. A 4 GB editor build still exceeds the project budget. Preserve the sealed archive directories and the earlier exports described in [storage](STORAGE.md).
+Counted 99.815 GB including the engine and local Sitara movies before sight11. Forecast from main with `python3 tools/storage.py --include ~/Movies/Sitara --extra-gb N --destination .local/crew-loop/build`. A 4 GB editor build still exceeds the project budget. Preserve the sealed archive directories and the earlier exports described in [storage](STORAGE.md).
 
 [Tilt your orbit](http://127.0.0.1:4185/flight.html?practice=orbit) · [Controls and tests](documentation/plane-change.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter**, then **V → Q**. Choose **Normal** or **Anti-normal** with **A/D**. Press **Enter** to align, **2** to turn faster, **1** for real time and **Enter** again to ignite. Press **Enter** to cut early. Compare your measured tilt with the planned one.
 
@@ -44,7 +44,7 @@ Counted 99.731 GB including the engine and local Sitara movies after launch29-05
 
 [Play Web-22 Flight](http://127.0.0.1:4339/flight.html) · [Package details](documentation/browser-week.md#web-22-flight). The verified local ZIP is in .local/crew-loop/artifacts/package. Restart from main with `python3 .local/crew-loop/artifacts/verify/launch22-01/Sitara-Web-22-Flight/serve_web.py --no-open --port 4339`. Preserve this extraction.
 
-**Next action.** Check quiet hours in both trees, storage with movies, and Web-29 main and tag. Measure the full-motion camera near the centre helmet on manual boarding against both suit meshes. Give other people clearance without hiding them. Check all seats, rear view, reduced motion and cold entry. Then continue M3 orbital movement and hands-on flight. Use new evidence paths. Keep the running extractions and immutable proof directories.
+**Next action.** Check quiet hours in both trees, storage with movies and the last camera and clock checkpoint. Profile the 18.54 s WebGPU Fly start from `artifacts/verify/sight10-clock` in the crew checkout. Separate first-use submission from frame cadence. Check async compilation on the actual lights and preserve the full player countdown. Keep M3 controlled orbital movement and low-end access moving. Preserve all serving extractions and immutable proof paths.
 
 ## Earlier optional camera checkpoints
 

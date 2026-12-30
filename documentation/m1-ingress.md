@@ -60,3 +60,30 @@ BASE=http://127.0.0.1:4179 node test/ingress.mjs
 ```
 
 During quiet hours used `artifacts/verify/works-pilot`. The missing command is recorded in `artifacts/verify/walk-before.log`. The rerun in `walk-after.log` passed stationary continuation, exact tape round trip, overlapping inputs, focus loss, lift, pause, replay and disabled movement after boarding. Single-worker TypeScript, `node --check web/test/walking-resume.mjs` and `python3 tools/check_kit.py` passed. The event surface in the Node test is a fixture. Actual browser gestures, focus, playback and Wasm checks are pending.
+
+## The turn into the seat
+
+[Manual boarding](http://127.0.0.1:4185/flight.html?arm=1). Start the development server with `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force` from main. Choose **Begin mission**, hold **W** to the hatch, then press **O**. Once the inner cover is clear press **F**. Turn back with **T**, change seats with **Q** and compare the views. Use **B** to buckle and **O** to close the hatch. The offline Web-29 ZIP retains its earlier cameras.
+
+The view from the arm eases through the nested openings and turns towards the selected instruments in 36 simulation ticks. Reduced motion goes straight to the selected eye. The shared pilot remains responsible for boarding, seat changes, latching and advancing the checklist. The 1.8 s crossing and the lean over the headrest are camera estimates. See [the measured envelope](../research/cabin.md#boarding-camera-clearance).
+
+Run in the crew worktree with the development server running. Check quiet hours in both trees and forecast a new evidence folder before capture.
+
+```sh
+(cd web && BASE=http://127.0.0.1:4185 ART=../artifacts/verify/boarding-review node --experimental-strip-types test/boarding-path.mjs)
+python3 tests/boarding_path.py build/native/pilot build/assets artifacts/verify/boarding-review
+python3 tests/cabin.py build/assets
+python3 tests/cabin_actors.py build/native/pilot build/assets
+```
+
+Use a new ART for each run. Follow with `arm-light.mjs` with PATH_ONLY=1, then `ingress.mjs` under the same test command. Compare local sight02 and sight04 under artifacts/verify. The first attempt caught a subnanometre difference in a rotating frame when comparing the same reduced-motion eye over different ticks. Test stationarity to 1 nm. At the same tick require exact backend agreement.
+
+## Opening the live view
+
+A requestAnimationFrame callback can refer to a time before the first draw finished. The pilot formerly used that timestamp as the new origin. At the next frame the simulation charged the player for the graphics wait. The game now waits for the first submitted WebGPU work and two presentation callbacks. It keeps the clock monotone after a reset.
+
+- In the Web-29 runtime the live arm started at tick 709. By the time the first screenshot finished 36 ms later, the live display showed 1003. After the change it read 709 at opening and after a 30 ms screenshot. See the local `sight06-start` and `sight10-clock` traces.
+- In the web directory run `BASE=http://127.0.0.1:4185 node test/arm-start.mjs`. The isolated test passes one stale timestamp to the first animation frame. It reads the displayed tick against elapsed play time. Before the change sight08-red saw 57 ticks in 0.915 s on Low. After the change sight10-arm recorded 18 ticks in about 0.913 s on both backends.
+- Repeat with `test/flight-start.mjs`. A 1.25 s delay in the first WebGL draw still left 5.015 s of playable countdown. The live WebGPU launch took 18.54 s to open on one pass. A timed GPU queue write alone occupied 7.89 s of a long task. Removing lost mission time leaves that first-use wait to address.
+
+The camera test covered 19 views in sight05-arm. The first full-route WebGPU screenshot at the upper landing exceeded 6500 ms. In a separate instrumented run a 24 s simulated lift jump created 50 pipelines, waited 7928 ms for the GPU and took another 29 ms to read the image. The unchanged full-route test passed on both desktop backends in sight07-ingress. The same screenshot deadline expired for touch there. The isolated touch retry passed in sight09-ingress. All three runs reached orbit, covering 16 snapshots each. These runs do not establish reliable cold startup.

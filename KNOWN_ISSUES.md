@@ -1,6 +1,6 @@
 # Known issues and untested targets
 
-[Web-29](documentation/web-29-career.md) exceeded 12 seconds waiting for walk controls once on the WebGPU arm start. An isolated retry met the limit. The first WebGPU launch in the cadence run spent 17.47 seconds in one long task before the countdown opened, mostly absent on repeat. During manual boarding the camera also passes very close to the centre helmet around tick 24 after boarding starts. Measure the gap in both detail levels. Keep all other crew visible.
+[Web-29](documentation/web-29-career.md) exceeded 12 seconds waiting for walk controls once on the WebGPU arm start. An isolated retry met the limit. The first WebGPU launch in the cadence run spent 17.47 seconds in one long task before the countdown opened, mostly absent on repeat. Web-29 retains the close pass by the centre suit. The [revised development cameras](research/cabin.md#boarding-camera-clearance) clear it in both meshes. A first visit to the upper landing also delayed a screenshot beyond 6.5 s on desktop and touch. The [clock fix](documentation/m1-ingress.md#opening-the-live-view) prevents a stale graphics timestamp from consuming live play. The delay itself remains open.
 
 The [boarding test](documentation/deck-performance.md#on-the-access-arm) still shows a long pause on first entering the seat. WebGPU took 6.85 seconds in one run. First-use delays depend on the driver and caches. Check the live approach as well as the reduced-motion case.
 

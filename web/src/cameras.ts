@@ -208,7 +208,7 @@ export class Cameras {
   optics(){
     const c=this.camera
     return {forward:new T.Vector3(0,0,-1).applyQuaternion(c.quaternion).toArray(),
-      upward:axis.clone().applyQuaternion(c.quaternion).toArray(),vertical:c.fov,
+      upward:axis.clone().applyQuaternion(c.quaternion).toArray(),vertical:c.fov,near:c.near,
       shift:c.view?.enabled?[c.view.offsetX/c.view.fullWidth,c.view.offsetY/c.view.fullHeight]:[0,0]}
   }
   place(frame:Frame,directed=false) {
@@ -311,20 +311,20 @@ export class Cameras {
           const a=f.access
           const t=this.ingress===undefined?1:(Number(f.tick)-this.ingress)/36
           if(this.lookBack){
-            // Look along the unobstructed aisle, over the inner sill.
-            c.position.copy(frame.shipPoint([0,.62,38.155]))
-            aim=frame.shipPoint([0,1.49,38.04])
+            // An estimated 88 mm lean from this seat clears the headrest.
+            c.position.copy(frame.shipPoint([eye[0],eye[1],eye[2]+.088]))
+            aim=frame.shipPoint([0,1.49,38.095])
             c.fov=c.aspect<.8?87:68
           }else if(t>=0&&t<1&&!a.door&&!a.sealed){
-            // Pass the outer and inner lip on the common centreline
-            // before sliding across to the chosen seat. View only.
-            const line=ease(t/.80),settle=ease((t-.65)/.35)
+            // Keep the approach centred between both jambs. Look towards
+            // the selected panel before traversing above the headrests.
+            const line=ease(t/.77),settle=ease((t-.535)/.465)
             const start=frame.padPoint(local(a.feet))
             start.y+=.63
-            c.position.lerpVectors(start,frame.shipPoint([0,.66,38.095]),line)
+            c.position.lerpVectors(start,frame.shipPoint([0,.94,38.15]),line)
               .lerp(frame.shipPoint(eye),settle)
             const forward=frame.shipPoint([0,.12,38.06])
-            aim.lerpVectors(forward,aim.clone(),settle)
+            aim.lerpVectors(forward,aim.clone(),ease((t-.40)/.60))
             c.fov=T.MathUtils.lerp(c.aspect<.8?81:63,c.fov,settle)
           }
         }
