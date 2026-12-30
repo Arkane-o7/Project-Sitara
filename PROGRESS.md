@@ -2,6 +2,14 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M1, M2, M4 and M7 · Web-28 Tilt
+
+[Play Web-28 Tilt](http://127.0.0.1:4364/flight.html) · [Low](http://127.0.0.1:4364/flight.html?backend=gl&quality=low) · [Checks](documentation/web-28-tilt.md). From main run `python3 .local/crew-loop/artifacts/verify/launch28-01/Sitara-Web-28-Tilt/serve_web.py --no-open --port 4364`. Press **F** to fly. **P → 1 → Enter → V → Q** brings up a plane change. **A/D** sets direction, **Enter** aligns, then **Enter** ignites when locked. Try **4** for the outside view and **F2** for a photo.
+
+Verified 66d242051604d9a56b91cbf9279bc444e7db8684 on both GitHub branches. Rebuilt the main pilots and matched the 46 inputs. [Commands, evidence and limits](documentation/web-28-tilt.md). The new local archive is 44,452,036 bytes. launch28-01 checked 78 extracted files and 65 site inputs. launch28-02 and 04 passed both directions, lock and live cutoff, saves, earlier burns, upper controls and section sweeps. launch28-08 decoded both video and audio tracks from disk. Measured 338–340 ms from ignition flash to roar. Largest video gap 65 ms. launch28-09 restored two landing outcomes. launch28-12–15 checked timing, mounted controls, crew transfer, native cross-loads, escape, steering failure and a successful branch. Inspected launch, nozzle, map, descent, escape and recovery. Sky bands, trees, hearing quality, devices and Unreal remain open. launch28-18 rechecked the kit and extraction.
+
+[Storage](STORAGE.md#web-28-staging-and-closed-exports--30-december-2026-utc) saved 149,735,762 counted bytes and preserved all earlier staging paths or lossless model copies. launch28-07 lacked Python os.listxattr here. launch28-10 used the platform reader and found different older Mac executables. Left all of them untouched. Counted 99.586 GB with Unreal and Movies/Sitara and 75.29 GB free. Keep Web-27 and Dawn. Next, coast to orbit events. The independent coast01 forecast found equator crossings at 441.743 and 3207.172 seconds from tick 176596. The current forecast lacks these times.
+
 ## 2026-12-30 UTC · M1, M2, M4 and M7 · Fly a plane change
 
 [Tilt your orbit](http://127.0.0.1:4185/flight.html?practice=orbit) · [Controls and tests](documentation/plane-change.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter**, then **V → Q**. Choose **Normal** or **Anti-normal** with **A/D**. Press **Enter** to align, **2** to turn faster, **1** for real time and **Enter** again to ignite. Press **Enter** to cut early. Compare your measured tilt with the planned one.

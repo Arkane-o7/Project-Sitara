@@ -4,6 +4,8 @@ The owner has one week at most and will mainly play in the browser. Keep a teste
 
 ## Play the current rehearsal
 
+[Play Web-28 Tilt](http://127.0.0.1:4364/flight.html) · [Low](http://127.0.0.1:4364/flight.html?backend=gl&quality=low) · [Checks](web-28-tilt.md). From main run `python3 .local/crew-loop/artifacts/verify/launch28-01/Sitara-Web-28-Tilt/serve_web.py --no-open --port 4364`. Press **F** to fly. **P → 1 → Enter → V → Q** brings up a plane change. **A/D** sets direction, **Enter** aligns, then **Enter** ignites when locked. Try **4** for the outside view and **F2** for a photo.
+
 [Tilt your orbit](http://127.0.0.1:4185/flight.html?practice=orbit) · [Controls and tests](plane-change.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter**, then **V → Q**. Choose **Normal** or **Anti-normal** with **A/D**. Press **Enter** to align, **2** to turn faster, **1** for real time and **Enter** again to ignite. Press **Enter** to cut early. Compare your measured tilt with the planned one.
 
 In the [development game](http://127.0.0.1:4185/flight.html?practice=upper), take [upper-stage cutoff](upper-cutoff.md). Press **Enter** to start. Cut at zero speed error with **Enter** or watch the moving high point on the map with **4**. From the title use **P → 0 → Enter**. This capability arrived after Web-26b.

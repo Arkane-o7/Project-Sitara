@@ -1,5 +1,9 @@
 # Handoff · Fly HLVM3
 
+[Play Web-28 Tilt](http://127.0.0.1:4364/flight.html) · [Low](http://127.0.0.1:4364/flight.html?backend=gl&quality=low) · [Checks](documentation/web-28-tilt.md). From main run `python3 .local/crew-loop/artifacts/verify/launch28-01/Sitara-Web-28-Tilt/serve_web.py --no-open --port 4364`. Press **F** to fly. **P → 1 → Enter → V → Q** brings up a plane change. **A/D** sets direction, **Enter** aligns, then **Enter** ignites when locked. Try **4** for the outside view and **F2** for a photo.
+
+Counted 99.586 GB including the engine and local Sitara movies after launch28-18. Forecast from main with `python3 tools/storage.py --include ~/Movies/Sitara --extra-gb N --destination .local/crew-loop/build`. A 4 GB editor build still exceeds the project budget. Preserve the sealed archive directories and the earlier exports described in [storage](STORAGE.md).
+
 [Tilt your orbit](http://127.0.0.1:4185/flight.html?practice=orbit) · [Controls and tests](documentation/plane-change.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter**, then **V → Q**. Choose **Normal** or **Anti-normal** with **A/D**. Press **Enter** to align, **2** to turn faster, **1** for real time and **Enter** again to ignite. Press **Enter** to cut early. Compare your measured tilt with the planned one.
 
 [Slice the rocket](http://127.0.0.1:4185/flight.html) with [faster live sections](documentation/live-sections.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **F**, **Space**, **I**, **3**. Drag the cut through the propellant tanks, use the arrows on the slider, press **I** or **Esc** to return and **Space** to resume. Steer with **W/S** after ignition.
@@ -24,7 +28,7 @@
 
 [Play Web-22 Flight](http://127.0.0.1:4339/flight.html) · [Package details](documentation/browser-week.md#web-22-flight). The verified local ZIP is in .local/crew-loop/artifacts/package. Restart from main with `python3 .local/crew-loop/artifacts/verify/launch22-01/Sitara-Web-22-Flight/serve_web.py --no-open --port 4339`. Preserve this extraction.
 
-**Next action.** In .local/crew-loop on feature/flight-controls, check quiet in both worktrees and forecast from main including Movies/Sitara and UE. Verify sync of the tilt checkpoint, build and stage the matching pilot and references on main, then make Sitara-Web-28-Tilt under artifacts/package. Use launch28-01 for the independent extraction on fresh loopback port 4364. Check the seven tilt layouts, both live branches, earlier burns, entry, upper, photo/video and cutaway on the ZIP. Inspect the results, then document, sync and verify an annotated playable tag. Preserve Web-27 Pilot 702c9be, Web-26b dbca9df, port 4185 and Dawn 4c7c3b5. Keep real hardware and UE gaps open.
+**Next action.** In .local/crew-loop on feature/flight-controls check quiet in both trees and forecast from main including Movies/Sitara and UE. Confirm Web-28 sync and peeled tag, keep ports 4364, 4363 and 4185 and Dawn 4c7c3b5. Add a pilot control on the globe to coast to the approach to a high point, low point or equator crossing. Compare with independent propagation first. Test acceleration limits, cancellation, reload, branch and a timed change of orbit. Never skip a physical step. Inspect the first launch tree line, sky bands and pad light again. Recheck native space, including the unmerged crew cameras on 0aff6c3. Keep real hardware, hearing and UE gaps open.
 
 ## Earlier optional camera checkpoints
 

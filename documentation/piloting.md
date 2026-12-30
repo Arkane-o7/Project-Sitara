@@ -1,4 +1,6 @@
-# Fly HLVM3 · 29 December 2026
+# Fly HLVM3 · 30 December 2026
+
+[Play the offline test build](http://127.0.0.1:4364/flight.html) · [Web-28 launch guide](web-28-tilt.md)
 
 The first action in [SITARA](http://127.0.0.1:4185/flight.html) is **Fly HLVM3**. From the main checkout on the development Mac use `npm --prefix .local/crew-loop/web run dev -- --port 4185`. **F** starts with five seconds left. **Begin mission** and Enter on the opening canvas keep the longer mission available. Choose **Take control** in the countdown or during the climb to join in from there.
 
