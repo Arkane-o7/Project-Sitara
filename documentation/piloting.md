@@ -1,10 +1,10 @@
 # Fly HLVM3 · 30 December 2026
 
-[Play Web-31 Cockpit](http://127.0.0.1:4367/flight.html) · [Offline guide](web-31-cockpit.md) · [Startup timing](first-input.md) · [Development launch changes](#before-liftoff)
+[Play Web-32 Pointing](http://127.0.0.1:4368/flight.html) · [Offline guide](web-32-pointing.md) · [Startup timing](first-input.md) · [Development launch changes](#before-liftoff)
 
 The first action in [SITARA](http://127.0.0.1:4185/flight.html) is **Fly HLVM3**. From the main checkout on the development Mac use `npm --prefix .local/crew-loop/web run dev -- --port 4185`. **F** starts with five seconds left. **Begin mission** and Enter on the opening canvas keep the longer mission available. Choose **Take control** in the countdown or during the climb to join in from there.
 
-From [First orbit](http://127.0.0.1:4185/flight.html?practice=orbit), **B** lets you unbuckle and [move through the cabin](m3-mobility.md) in the development build. Return and secure your restraint before taking the stick.
+From [First orbit](http://127.0.0.1:4368/flight.html?practice=orbit), **B** lets you unbuckle and [move through the cabin](m3-mobility.md). Return and secure your restraint before taking the stick.
 
 ## First attempt
 

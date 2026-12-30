@@ -2,6 +2,15 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M1–M4, M7 · Web-32 Pointing
+
+[Play Web-32 Pointing](http://127.0.0.1:4368/flight.html) · [Low graphics](http://127.0.0.1:4368/flight.html?backend=gl&quality=low) · [Steer into orbit](http://127.0.0.1:4368/flight.html?practice=burn) · [Offline guide](documentation/web-32-pointing.md). From main run `python3 .local/crew-loop/artifacts/verify/launch32-02/Sitara-Web-32-Pointing/serve_web.py --no-open --port 4368`. Press **F** to launch. Use **W/S**, **A/D** and **Q/E** for pitch, yaw and roll. Try **P → 9 → Enter → R → X** from the title to fly the service module from your seat. At zero seconds press **Enter** to ignite. Press **8** twice, hold **W** for five seconds and release. Check the jets bring the nose back on course. Press **8** for timing, **3** to speed up and **Enter** at zero speed error to cut. **F2** frames a photo and **F3** records while flying.
+
+- [Build, tests and evidence](documentation/web-32-pointing.md). The ZIP built from `203815b` is 44,513,015 bytes. All 78 files matched the fresh extraction. All four macOS launcher verification modes passed. Ignore the generated ZIP and test media in Git.
+- Launch32-03 checked WebGL 2 Low and WebGPU offline, including the vehicle lab, boarding, first controls, handovers, steering, save, controller disconnect, an off-axis miss and a successful branch. Launch32-04 flew the exercise twice on the player clock. Both cut at tick 65788 and reached 391.9 × 407.9 km. Each recording had 320 frames and audio. Checked six frames and a still per renderer. Both arm starts and the delayed Low countdown passed.
+- Launch32-05 checked manual cockpit stages and cutoff through orbit on both backends, two compact screens, photo, recall, drift and recovery of a save. Inspected `artifacts/verify/launch32-03-{start,watch}.jpg`, `launch32-04-guides.jpg`, `launch32-04-insertion-live/{gl,gpu}-film.jpg` and `launch32-05-{scenes,phones}.jpg`.
+- [Space report](STORAGE.md). The older package check histories remain unchanged after a metadata comparison stopped the storage trial. The exterior on approach is dark and hides the capsule. Continue with matched views and reachable controls. Physical low-end machines, Windows launchers, listening and the Unreal update remain open.
+
 ## 2026-12-30 UTC · M1–M4, M7 · Fly the service module
 
 [Steer into orbit](http://127.0.0.1:4185/flight.html?practice=burn) · [Low graphics](http://127.0.0.1:4185/flight.html?practice=burn&backend=gl&quality=low) · [Flight guide](documentation/service-steering.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter → R → X**. At zero seconds press **Enter**. Press **8** twice and hold **W** for five seconds. Release to align the nose with the orbit. Press **8** for timing and **3** to speed up. At zero speed error press **Enter** to cut. **F2** frames a still and **F3** records during flight. Web-31 predates this steering mode.

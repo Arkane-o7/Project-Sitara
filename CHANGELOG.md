@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Web-32 Pointing](documentation/web-32-pointing.md) packages service steering, off-axis burn feedback, articulated handholds and faster launch preparation. The offline build passed a two-backend live burn, missed insertion, branch retry, manual staging and cabin window capture.
+
 - [Steer the service burn](documentation/service-steering.md) in Assisted or Direct while choosing engine timing separately. The pitch, yaw and roll controls now fire fuel-limited jets during insertion. The cockpit shows the commanded and actual direction. The orbit readings and debrief flag substantial off-axis thrust. Rewind a miss to correct it. Fixed obstructed seat controls on short landscape screens.
 
 - [First launch](documentation/first-input.md) can prepare the exterior on the title screen. A paused desk reload now prepares its live receiver and both crew angles for handover. The station warning clears when play resumes.
