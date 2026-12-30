@@ -76,6 +76,7 @@ try {
       await page.goto(base+'/flight.html?manual&probe&mute'+query)
       await page.waitForFunction(()=>window.render_game_to_text&&document.querySelector('#loading').hidden)
       const before=await stored()
+      if(touch&&await page.isVisible('#homeTools'))await click('#homeTools')
       if(touch)await click('#prepareLaunch')
       else await key('a')
       await page.locator('#phasePicker').waitFor({state:'visible'})

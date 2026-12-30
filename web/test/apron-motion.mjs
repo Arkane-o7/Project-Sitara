@@ -14,6 +14,8 @@ try{
   p.on('pageerror',e=>errors.push(e.message))
   p.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
   await p.goto(base+'/flight.html?manual&mute&probe&exposure=1&bloom=0&quality='+q)
+  await p.locator('#home').waitFor({timeout:60000})
+  if(await p.isVisible('#homeTools'))await p.locator('#homeTools').click()
   await p.locator('#prepareLaunch').click()
   await p.locator('#phaseList button:nth-child(2)').click()
   await p.locator('#phaseFly').click()

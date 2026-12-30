@@ -11,7 +11,7 @@ await mkdir(out,{recursive:true})
 try {
   for (const [tag,quality,w,h] of [
     ['gpu','',1280,720],['gl','&quality=low&backend=gl',1024,768],
-    ['wide','',1680,720],['tablet','&quality=low',768,1024],
+    ['desk','&quality=low&backend=gl',950,570],['wide','',1680,720],['tablet','&quality=low',768,1024],
     ['phone','&quality=low',393,852],['small','&quality=low&backend=gl',320,568],
     ['side','&quality=low&backend=gl',667,375]]){
     if(process.env.ONLY && process.env.ONLY!==tag)continue
@@ -56,27 +56,53 @@ try {
     assert.equal(start.opening.art.crew.length,3)
     assert.equal(start.opening.art.variant,1)
     const layout=async()=>{
-      const items=await page.evaluate(()=>{
+      const desk=w>=950&&h>=570&&w>=h
+      assert.equal(await page.isVisible('#homeTools'),desk)
+      if(desk){
+        assert.equal(await page.isVisible('#destinations'),false)
+        assert.equal(await page.isVisible('#careerOpen'),false)
+        await page.locator('#homeTools').focus()
+        await page.keyboard.press('Enter')
+        assert.equal(await page.locator('#homeTools').getAttribute('aria-expanded'),'true')
+        await page.keyboard.press('Tab')
+        assert.equal(await page.evaluate(()=>document.activeElement.id),'careerOpen')
+        await shot(await page.isVisible('#resume')?'more-return':'more')
+      }
+      const items=await page.evaluate(desk=>{
         const list=['.stamp','#home section','#home footer','#firstFlight','#fly','#hangarOpen','#careerOpen','#begin','#historyOpen','#directFilm','#checkpoints','#explore','#resume','#about','#motion','#chooseStart','#prepareLaunch']
+        if(desk)list.push('#nextCard','#homeTools','#destinations','#challengeOpen')
         return Object.fromEntries(list.map(q=>[q,document.querySelector(q).getBoundingClientRect().toJSON()]))
-      })
+      },desk)
       for(const [key,r] of Object.entries(items)){
-        if(!r.width)continue
+        if(!r.width){
+          if(desk)assert.equal(key,'#resume',tag+' missing '+key)
+          continue
+        }
         assert.ok(r.x>=-.1&&r.y>=-.1&&r.right<=w+.1&&r.bottom<=h+.1,key+' '+JSON.stringify(r))
         if(!['.stamp','#home section','#home footer'].includes(key))assert.ok(r.height>=44,key+' short')
       }
-      const history=items['#historyOpen'],top=items['#directFilm'],library=items['#checkpoints']
+      const history=items['#historyOpen'],top=items[desk?'#checkpoints':'#directFilm'],library=items[desk?'#homeTools':'#checkpoints']
       assert.ok(history.right<=top.left+.1,tag+' history overlap')
       assert.ok(top.right<=library.left+.1&&library.bottom<=items['#home section'].top+.1,tag+' recordings overlap')
       assert.ok(items['.stamp'].right<=history.left+.1||items['.stamp'].bottom<=top.top+.1||
         await page.locator('.stamp span').evaluate(el=>el.getBoundingClientRect().right)<=history.left+.1,tag+' stamp overlap')
-      const actions=['#firstFlight','#hangarOpen','#careerOpen','#resume','#begin','#fly','#explore'].map(q=>items[q]).filter(r=>r.width)
+      const actions=['#firstFlight','#hangarOpen','#resume','#begin','#fly',...(desk?[]:['#careerOpen','#explore'])].map(q=>items[q]).filter(r=>r.width)
       for(const [i,r] of actions.entries())for(const s of actions.slice(i+1))
         assert.ok(r.left>=s.right-.1||r.right<=s.left+.1||r.top>=s.bottom-.1||r.bottom<=s.top+.1,tag+' launch choices overlap')
       if(w<h)assert.ok(items['#home section'].y>=h*.48+16,tag+' title too close to limb '+items['#home section'].y)
       assert.ok(items['.stamp'].bottom<=items['#home section'].y,tag+' identity overlaps')
       assert.ok(items['#home section'].bottom<=items['#home footer'].y,tag+' footer overlaps')
-      assert.ok(items['#motion'].right<=items['#chooseStart'].x&&items['#chooseStart'].right<=items['#prepareLaunch'].x&&items['#prepareLaunch'].right<=items['#about'].x,tag+' controls overlap')
+      const footer=desk?['#motion','#nextCard','#chooseStart','#about']:['#motion','#chooseStart','#prepareLaunch','#about']
+      for(let i=1;i<footer.length;i++)assert.ok(items[footer[i-1]].right<=items[footer[i]].x,tag+' controls overlap')
+      if(desk){
+        const choices=['#homeTools','#careerOpen','#directFilm','#prepareLaunch','#explore']
+        for(let i=1;i<choices.length;i++)assert.ok(items[choices[i-1]].bottom<=items[choices[i]].y,tag+' more choices overlap')
+        await page.keyboard.press('Escape')
+        assert.equal(await page.evaluate(()=>document.activeElement.id),'homeTools')
+        assert.equal(await page.isVisible('#destinations'),false)
+        assert.equal((await click('#nextCard')).opening.art.variant,2)
+        assert.equal((await drive()).state.tick,'0')
+      }
     }
     await layout()
     const moved=await drive(21000)
@@ -94,7 +120,7 @@ try {
     assert.equal(hangar.pathname,'/hangar.html')
     assert.ok(hangar.searchParams.has('parts'))
     if(quality.includes('backend=gl'))assert.equal(hangar.searchParams.get('backend'),'gl')
-    assert.equal(new URL(await page.locator('#explore').getAttribute('href'),base).pathname,'/')
+    assert.equal(new URL(await page.locator('#explore').getAttribute('href'),base).pathname,process.env.PUBLIC?'/explore.html':'/')
     assert.equal((await drive()).state.sequence,0)
     if(compact)await click('#begin')
     else {await page.locator('body > canvas').focus();await page.keyboard.press('Enter')}

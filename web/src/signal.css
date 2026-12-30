@@ -148,3 +148,32 @@ h2:focus{outline:none}
  #covers button{padding:0 8px;font-size:.79rem}
  #nextScene{gap:8px}
 }
+
+/* Shared desktop title treatment. Leave space for the off-axis Earth. */
+@media(min-width:950px) and (min-height:570px) and (orientation:landscape){
+ [data-mode=ready]{--inset:clamp(30px,4vw,88px)}
+ [data-mode=ready] #shade{background:linear-gradient(90deg,transparent 36%,#02081812 49%,#030916cf 68%,#030812f5 93%),linear-gradient(0deg,#010816ce,transparent 18%,transparent 84%,#01081770)}
+ [data-mode=ready] header{padding:calc(var(--inset) - 12px) var(--inset)}
+ [data-mode=ready] header a.brand{font-size:0;gap:13px}
+ [data-mode=ready] header a.brand:after{content:'';width:clamp(105px,10vw,150px);aspect-ratio:600/84;background:url(./wordmark.svg) center/contain no-repeat}
+ [data-mode=ready] header img{width:43px}
+ [data-mode=ready] :is(nav,#speaker){gap:clamp(9px,1vw,18px);font-size:clamp(14px,1.05vw,18px)}
+ [data-mode=ready] :is(nav a,#speaker){font-weight:540}
+ [data-mode=ready] #speaker{margin-left:12px;gap:9px;border-radius:10px}
+ [data-mode=ready] #intro{left:auto;right:7.5vw;width:min(34vw,530px);top:50%;transform:translateY(-48%)}
+ #intro .eyebrow{font:640 clamp(14px,1.12vw,19px) system-ui;letter-spacing:.015em;display:flex;gap:13px;align-items:center}
+ #intro .eyebrow:before{content:'';width:26px;height:2px;background:currentColor}
+ #intro h1{font-size:min(5.8vw,92px);letter-spacing:-.06em;line-height:1.08;margin:14px 0 19px}
+ #intro .lead{font-size:clamp(18px,1.35vw,24px);color:#dee6f4;letter-spacing:-.01em}
+ #lift{margin-top:clamp(22px,4vh,45px);border-radius:12px;width:100%;justify-content:space-between;padding-inline:clamp(20px,1.6vw,30px);font-size:clamp(18px,1.39vw,24px);min-height:clamp(54px,7.65vh,80px);box-shadow:inset 0 1px 0 #ffffff5c,0 5px 18px #e8822518}
+ #lift kbd{padding:5px 12px;border-radius:6px;font:600 .72em system-ui;border-color:#4b270886}
+ #how,#loading{font-size:clamp(15px,1.08vw,19px);margin-top:17px}
+ #intro .sub{font-weight:500;font-size:clamp(13px,1vw,16px);margin-top:1.15em;color:#9db1cb}
+ [data-mode=ready] footer{padding:0 var(--inset);bottom:calc(var(--inset)*.6 + 12px);justify-content:flex-end}
+ [data-mode=ready] #caption{display:none}
+ #covers{left:var(--inset);bottom:calc(var(--inset)*.6)}
+ #covers button{font-weight:530;font-size:clamp(14px,1.05vw,18px);border-radius:9px}
+ #artMotion{padding:0 11px}
+ #nextScene #edition{font:500 .85em system-ui;font-variant-numeric:tabular-nums}
+}
+@media(max-width:949px),(max-height:569px){#speaker svg{display:none}}

@@ -3,6 +3,7 @@ import {sound} from './sound'
 import {selector as $,options,problem} from './platform'
 import {Simulator,designs,canDeploy,type State} from './workshop/vehicle'
 import {openScene} from './workshop/scene'
+import {symbol} from './symbol'
 import {cardName,classic,firstCard} from './orbital-cover'
 import {Archive} from './workshop/programme'
 const clock=(t:number)=>[Math.floor(t/60),Math.floor(t%60)].map(v=>String(v).padStart(2,'0')).join(':')
@@ -62,7 +63,7 @@ async function start(){
   }
   const timeStep=()=>running()?rate():0
   function controls(){
-    label('speaker',audio.quiet()?'Sound off':'Sound on')
+    button('speaker').replaceChildren(symbol(audio.quiet()?'mute':'speaker'),audio.quiet()?'Sound off':'Sound on')
     button('speaker').setAttribute('aria-pressed',String(!audio.quiet()))
     label('freeze',paused?'Resume':'Pause')
     $('#paused').hidden=!paused
@@ -233,7 +234,7 @@ async function start(){
   function coverButtons(){
     label('edition',String(variant).padStart(2,'0')+' / 10')
     label('picture',cardName(variant))
-    label('artMotion',moving?'Ⅱ':'▷')
+    button('artMotion').replaceChildren(symbol(moving?'pause':'play'))
     button('artMotion').setAttribute('aria-label',moving?'Pause animation':'Play animation')
     button('nextScene').setAttribute('aria-label',cardName(variant)+'. Next opening scene')
     dirty=true

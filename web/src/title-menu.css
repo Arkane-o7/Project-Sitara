@@ -1,0 +1,61 @@
+/* Large title screens leave the artwork unboxed. The same mission buttons
+   are moved into a disclosure, so the bindings and saved flight remain live. */
+#home.orbital.menuDesk{
+ --inset:clamp(30px,4vw,88px);
+ --width:min(33vw,490px);
+ font-family:system-ui,sans-serif;
+ background:linear-gradient(90deg,transparent 36%,#02081816 49%,#030916cc 68%,#030812f5 93%),linear-gradient(0deg,#010816c9,transparent 15%,transparent 84%,#01081770)
+}
+#home.menuDesk .stamp,#home.menuDesk #flightLibrary{top:var(--inset);transform:translateY(-28%)}
+#home.menuDesk .stamp{width:fit-content;gap:clamp(12px,1.7vw,28px);left:var(--inset);font:inherit;letter-spacing:normal;text-transform:none}
+#home.menuDesk .stamp>span,#home.menuDesk .kicker,#home.menuDesk .intro{display:none}
+#home.menuDesk .stamp img{width:43px;filter:drop-shadow(0 0 10px #ff994050)}
+#home.menuDesk #flightLibrary{right:var(--inset);gap:clamp(6px,1.35vw,26px);z-index:3}
+#home.menuDesk :is(#flightLibrary,.stamp,footer) :is(button,a){
+  font:540 clamp(14px,1.05vw,18px)/1.25 system-ui,sans-serif;
+  color:#dde7f5;background:transparent;gap:8px;border:1px solid transparent;padding:0 9px;border-radius:9px
+}
+#home.menuDesk #flightLibrary #checkpoints,#home.menuDesk #flightLibrary #historyOpen{color:#dde7f5;background:transparent;border:1px solid transparent}
+#home.menuDesk #challengeOpen{color:#fff;background:#06102259;border:1px solid #c5dbff38;padding-inline:15px}
+#home.menuDesk #challengeOpen svg{color:#ffb574}
+#home.menuDesk #homeTools svg{width:17px}
+#home.menuDesk #homeTools[aria-expanded=true] svg{transform:rotate(180deg)}
+#home.menuDesk #destinations{position:absolute;top:calc(100% + 12px);right:0;padding:8px;width:270px;display:grid;isolation:isolate;
+  border-radius:18px;background:#101b2bf5;border:1px solid #92aed139;box-shadow:0 12px 48px #0007,0 2px 8px #0002}
+#home.menuDesk #destinations :is(a,button){justify-content:flex-start;padding:13px 16px;font-size:16px}
+#home.menuDesk #destinations #prepareLaunch span:last-child{display:none}
+#home.menuDesk #destinations #build{color:#9fb3cc;font-size:11px;border-top:1px solid #b9d9ff20;margin:6px 14px 0;padding:14px 2px 6px}
+#home.menuDesk.orbital section{width:var(--width);left:auto;right:8.5vw;top:51%}
+#home.menuDesk.orbital section h1{margin:0 0 clamp(32px,6.5vh,74px);background:url(./wordmark.svg) center/contain no-repeat;
+  width:100%;height:auto;aspect-ratio:600/84;color:transparent;font-size:0;overflow:hidden;animation:none}
+#home.menuDesk.orbital section .actions{display:flex;flex-flow:column nowrap;align-items:stretch;gap:4px;margin:0}
+#home.menuDesk.orbital section .actions :is(#firstFlight,#fly,#hangarOpen,#resume,#begin){
+ display:flex;gap:clamp(14px,1.4vw,22px);padding:0 clamp(18px,1.5vw,28px);width:100%;
+ min-height:clamp(54px,7.7vh,80px);font:590 clamp(17px,1.38vw,24px)/1.15 system-ui,sans-serif;
+ letter-spacing:-.022em;justify-content:flex-start;border:1px solid transparent;border-radius:12px;
+ background:transparent;color:#e9eef7;transition:color .15s ease,background .15s ease
+}
+#home.menuDesk.orbital section .actions #hangarOpen{
+ background:#ffad62;color:#1b100a;margin-bottom:7px;font-weight:700;
+ box-shadow:inset 0 1px 0 #ffffff5c,0 3px 18px #e8822518,0 10px 25px #0003
+}
+#home.menuDesk.orbital section .actions #resume{order:-1;background:#143554;margin-bottom:6px}
+#home.menuDesk .actions .glyph{width:1.27em;height:1.27em;color:#a1b9d4}
+#home.menuDesk .actions #hangarOpen .glyph{color:inherit}
+#home.menuDesk .actions .arrow{margin-left:auto;width:1.08em;color:#a1b9d47a}
+#home.menuDesk footer{left:var(--inset);right:var(--inset);gap:12px;bottom:calc(var(--inset)*.6)}
+#home.menuDesk footer #motion{gap:6px;padding-left:0}
+#home.menuDesk footer #motion:before{content:'';height:13px;width:5px;margin-right:7px;border-inline:3px solid currentColor}
+#home.menuDesk footer #motion[data-still=true]:before{width:0;height:0;border:7px solid transparent;border-left:10px solid currentColor;margin-right:-2px}
+#home.menuDesk footer #nextCard{background:#030f20a8;gap:12px;border:1px solid #b9ddff35;padding-inline:14px}
+#home.menuDesk #nextCard span:first-child{font-size:.84em;color:#ffb273;font-variant-numeric:tabular-nums}
+#home.menuDesk #nextCard svg{width:1em}
+#home.menuDesk footer #chooseStart{margin-left:auto}
+#home.menuDesk footer #about{margin-left:4px}
+@media(hover:hover){
+ #home.menuDesk.orbital section .actions :is(#firstFlight,#fly,#begin,#resume):hover,#home.menuDesk.orbital #flightLibrary :is(a,button):hover,#home.menuDesk #challengeOpen:hover,#home.menuDesk footer button:hover{background:#bcd6fa19;color:white}
+ #home.menuDesk.orbital section .actions #hangarOpen:hover{background:#ffc184}
+ #home.menuDesk.orbital section .actions :is(button,a):hover .glyph{color:currentColor}
+}
+@media(prefers-reduced-motion:reduce){#home.menuDesk.orbital section .actions :is(a,button){transition:none}}
+@media(forced-colors:active){#home.menuDesk.orbital section h1{background:none;color:CanvasText;font-size:48px;aspect-ratio:auto}}

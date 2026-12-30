@@ -27,7 +27,8 @@ import {parkedFirst} from './first'
 import {weatherPad} from './apron'
 import {buildSite} from './site'
 import {createSky} from './sky'
-import {classic,firstCard,frameEarth,orbitalCover} from './orbital-cover'
+import {menuCard} from './title-menu'
+import {classic,frameEarth,orbitalCover} from './orbital-cover'
 import {SeatPages} from './seat-pages'
 import {installCabin} from './cabin'
 import {exhaust} from './exhaust'
@@ -223,7 +224,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
       aerosol.clear()
       if(home)cameras.home(elapsed,frame)
       else cameras.globe(frame)
-      const limb=home&&!classic&&!inspect?frameEarth(map,firstCard):undefined
+      const limb=home&&!classic&&!inspect?frameEarth(map,menuCard):undefined
       earth.sun.value.copy(frame.light)
       sky.move(map,(map.position.length()-1)*f.radius,frame)
       if(!inspect)renderer.render(far,map)
@@ -231,7 +232,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
         const title=document.querySelector<HTMLElement>('#home section')
         if(title){
           art??=orbitalCover()
-          art.draw(renderer,elapsed,firstCard,limb,title)
+          art.draw(renderer,elapsed,menuCard,limb,title)
         }
       }
       if(home)return

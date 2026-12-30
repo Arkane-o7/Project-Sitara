@@ -1,6 +1,8 @@
 # Sitara changelog
 
 ## Unreleased
+- The [desktop opening](documentation/desktop-play.md) leads with four playable choices. Both title screens let players change the animated composition and see the three detailed suits up close.
+
 - [Opening studies](documentation/first-signal.md#opening-studies) let players choose between ten animated compositions. The [standalone preview](documentation/challenge-package.md) preserves all seven elevation grids through lossless packing.
 
 - [First Signal](documentation/first-signal.md) adds a three-shot flight challenge, real photo downloads, best score and a playable version log. The original missions and open sandbox remain available.

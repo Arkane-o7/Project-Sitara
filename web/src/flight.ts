@@ -1,4 +1,5 @@
 import './flight.css'
+import {titleMenu} from './title-menu'
 import {describeAim} from './flight-cues'
 import {describeEntry} from './entry-cue'
 import {describeBurn} from './burn-cue'
@@ -1306,7 +1307,8 @@ async function start(){
   const motionButton=$('#motion')
   function setMotion(value:boolean){
     motion=value
-    motionButton.textContent=motion?'Stop motion':'Start motion'
+    motionButton.dataset.still=String(!motion)
+    motionButton.textContent=motion?'Pause animation':'Play animation'
   }
   setMotion(motion)
   motionButton.onclick=()=>setMotion(!motion)
@@ -1904,4 +1906,4 @@ const studioURL=new URL(location.href)
 studioURL.searchParams.set('film','launch')
 $<HTMLAnchorElement>('#directFilm').href=studioURL.href
 if(options.has('film'))import('./film/studio').then(m=>m.openStudio(canvas,pilot)).catch(problem)
-else start().catch(problem)
+else {titleMenu();start().catch(problem)}

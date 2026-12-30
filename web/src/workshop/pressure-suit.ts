@@ -1,6 +1,7 @@
 import * as T from 'three/webgpu'
 import {batch,ripples,texture,type Batch} from './parts'
 import type {V3} from '../pilot'
+import {dressLimb,dressSuit,fabricNormal} from './portrait-suit'
 import type {Spacewalk} from './vehicle'
 
 const down=new T.Vector3(0,-1,0)
@@ -11,9 +12,9 @@ type Ring=[number,number,number,number?]
 
 // Cross sections, not bone-scaled spheres. Diagonal ridges and displaced
 // seams follow the pressure garment around the wearer.
-function shell(levels:Ring[],low:boolean,fold:number){
-  const count=low?12:26
-  const n=fold?(low?2:6):1,rows=n*(levels.length-1)
+function garment(levels:Ring[],low:boolean,fold:number,portrait:number){
+  const count=portrait?(low?32:64):low?12:26
+  const n=fold?(portrait?(low?7:15):low?2:6):1,rows=n*(levels.length-1)
   const xyz:number[]=[],uv:number[]=[],indices:number[]=[]
   for(let i=0;i<=rows;i++){
     const k=Math.min(levels.length-2,Math.floor(i/n)),u=i/n-k
@@ -22,7 +23,10 @@ function shell(levels:Ring[],low:boolean,fold:number){
       const a=j*Math.PI*2/count
       const y=at(0)
       const phase=.7*Math.sin(2*a+y*18)+y*128
-      const r=fold*(.56*Math.sin(phase)+.28*Math.sin(phase*2-2*a)+.16*Math.cos(6*a+y*26))
+      const q=phase+.92*Math.sin(a*4+y*21)+.32*Math.sin(y*53-a*3)
+      const r=fold*(portrait?(.54*Math.sin(q)+.21*Math.sin(q*2-2*a)+.24*Math.cos(6*a+y*26)
+        +.51*Math.sin(a*3+y*39+.8*Math.sin(a*2-y*8))+.23*Math.sin(11*a+71*y)):
+        .56*Math.sin(phase)+.28*Math.sin(phase*2-2*a)+.16*Math.cos(6*a+y*26))
       xyz.push((at(1)+r)*Math.sin(a),y,at(3)+(at(2)+r)*Math.cos(a))
       uv.push(j/count,i/rows)
       const m=i*(count+1)+j
@@ -46,10 +50,11 @@ function shell(levels:Ring[],low:boolean,fold:number){
 
 type Pose=(side:number)=>{hand:T.Vector3,foot:T.Vector3}
 
-export function pressureSuit(low:boolean){
+export function pressureSuit(low:boolean,portrait=0){
+  const shell=(levels:Ring[],lite:boolean,fold:number)=>garment(levels,lite,fold,portrait)
   const suit=new T.Group()
   suit.name='Vihari · work suit'
-  const fabric=new T.MeshStandardMaterial({vertexColors:true,roughness:.87,normalMap:ripples(low),normalScale:new T.Vector2(.17,.17)})
+  const fabric=new T.MeshStandardMaterial({vertexColors:true,roughness:.87,normalMap:portrait?fabricNormal():ripples(low),normalScale:new T.Vector2(.17,.17)})
   const alloys=new T.MeshStandardMaterial({vertexColors:true,metalness:low?.29:.56,roughness:.32})
   const rubber=new T.MeshStandardMaterial({vertexColors:true,metalness:.08,roughness:.58})
   const visor=new T.MeshStandardMaterial({vertexColors:true,metalness:low?.38:.71,roughness:.115,
@@ -60,7 +65,7 @@ export function pressureSuit(low:boolean){
     b.put(new T.SphereGeometry(1,low?12:24,low?8:16).scale(...r),m,c,p)
   const arc=(b:Batch,m:T.Material,c:number,p:V3,r:number,t:number,angle=-half)=>
     b.put(new T.TorusGeometry(r,t,low?5:8,low?20:42).rotateX(angle),m,c,p)
-  const seg=low?16:36
+  const seg=portrait?(low?42:84):low?16:36
   shape(pearl,[[-.18,.15,.12],[-.115,.224,.176],[-.016,.229,.165],[.048,.22,.174],
     [.146,.222,.182],[.264,.244,.184],[.367,.272,.167],[.45,.256,.169],[.514,.178,.144],[.55,.14,.14]])
   shape(navy,[[-.018,.228,.176],[.001,.237,.184],[.037,.234,.182],[.05,.226,.178]],0)
@@ -90,7 +95,7 @@ export function pressureSuit(low:boolean){
   b.tube(rubber,stone,[0,.525,0],[0,.606,0],.173,.148,seg)
   ball(b,rubber,light,[0,.736,-.002],[.233,.235,.235])
   const cap=(m:T.Material,c:number,r:number,z:number,a:number)=>{
-    const g=new T.SphereGeometry(r,seg,low?10:20,0,Math.PI*2,0,a).rotateX(-half).scale(1,.935,.925)
+    const g=new T.SphereGeometry(r,seg,portrait?(low?24:48):low?10:20,0,Math.PI*2,0,a).rotateX(-half).scale(1,.935,.925)
     b.put(g,m,c,[0,.731,z])
   }
   cap(alloys,stone,.242,-.015,1.22)
@@ -169,6 +174,7 @@ export function pressureSuit(low:boolean){
     b.tile(fabric,seam,[s*.179,.159,.497],[.025,.452,.007])
     b.tile(fabric,ochre,[s*.178,.324,.503],[.023,.041,.006])
   }
+  if(portrait)dressSuit(b,fabric,alloys,rubber,portrait)
   b.build()
 
   function joint(name:string,p:V3){
@@ -221,6 +227,7 @@ export function pressureSuit(low:boolean){
     ball(calf,fabric,seam,[0,-.42,-.049],[.109,.076,.177])
     calf.tile(rubber,stone,[0,-.48,-.051],[.211,.046,.347])
     for(let i=0;i<8;i++)calf.tile(rubber,navy,[0,-.504,i*.041-.197],[.183,.01,.025])
+    if(portrait)dressLimb(s,arm,fore,thigh,calf,fabric,alloys,rubber,portrait)
     for(const group of [arm,fore,thigh,calf])group.build()
     function bend(at:T.Group,end:T.Group,aim:T.Vector3,hint:T.Vector3,a:number,d:number){
       const ray=aim.sub(at.position)

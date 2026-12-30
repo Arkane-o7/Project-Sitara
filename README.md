@@ -1,6 +1,8 @@
 # SITARA
 ### Design, build and pilot your own rocket
 
+[Desktop title](http://127.0.0.1:4526/flight.html) · [Photo challenge](http://127.0.0.1:4526/signal.html) · [Controls](documentation/desktop-play.md). Run `npm --prefix .local/airframe/web run dev -- --port 4526` from main. **Build a rocket** starts construction. Use the bottom left arrow to cycle through ten animated scenes. **More** opens the secondary destinations.
+
 [First Signal](http://127.0.0.1:4532/) · [Build](http://127.0.0.1:4532/hangar.html?parts) · [Missions](http://127.0.0.1:4532/flight.html) · [Log](http://127.0.0.1:4532/versions.html). Run `python3 -m http.server 4532 --bind 127.0.0.1 --directory .local/airframe/artifacts/verify/sky07-local` from main. Cycle the ten scenes with the arrow in the bottom left. Press **Space** to launch and photograph liftoff, the edge of space and the solar wings.
 
 [Play First Signal](http://127.0.0.1:4531/signal.html) · [Low graphics](http://127.0.0.1:4531/signal.html?backend=gl&quality=low) · [Version log](http://127.0.0.1:4531/versions.html). From main run `python3 -m http.server 4531 --bind 127.0.0.1 --directory .local/airframe/artifacts/verify/signal05-site`. **Space** launches and takes photos. Catch **400 m**, **100 km** and **70%** wing extension. Press **Space** once in orbit to deploy, **P** to pause, **C** to switch cameras and **R** to restart.

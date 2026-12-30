@@ -79,7 +79,9 @@ try{
     try{
       await p.goto(base+'/flight.html?manual&mute&probe'+(tag==='gpu'?'':'&quality=low&backend=gl'))
       await ready()
+      if(await show('homeTools'))await click('#homeTools')
       assert.equal(await show('careerOpen'),true,'opening needs an astronaut career')
+      if(await show('homeTools'))await p.keyboard.press('Escape')
       await shot('title')
       await open()
       await book(1)

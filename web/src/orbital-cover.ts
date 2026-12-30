@@ -10,8 +10,8 @@ import {low,options} from './platform'
 type Mark=[number,number,number,number]
 type Design={name:string,sat:Mark,swim:Mark,watch:Mark,wave:Mark,earth:[number,number,number],sun:number}
 const studies:Design[]=[
-  {name:'The long way back',sat:[-1.04,1.066,2.05,.128],swim:[1.53,-1.36,3.5,.98],
-    watch:[-2.31,-1.43,-1.7,-.44],wave:[1.8,1.76,-1.1,-.34],earth:[.19,1.88,1.29],sun:0},
+  {name:'The long way back',sat:[-1.28,1.54,2.15,.19],swim:[.94,-.74,6.23,.77],
+    watch:[-2.58,-.72,-2.5,-.51],wave:[2.25,1.91,-1.84,-.41],earth:[-.02,1.41,1.02],sun:0},
   {name:'Window seat',sat:[1.35,.92,-.2,.54],swim:[-1.61,-.55,5.1,-.5],
     watch:[1.66,-1.6,-2.7,.65],wave:[-.94,2.02,-5,.8],earth:[-.11,.55,.48],sun:1},
   {name:'Solar sail',sat:[.12,.1,3.7,1.07],swim:[-1.96,1.47,.4,-2.1],
@@ -146,11 +146,11 @@ function visorLight(){
     const u=Math.cos(a)*Math.cos(b),v=Math.sin(b),z=Math.sin(a)*Math.cos(b)
     const angle=v+.32*u+.15
     const light=T.MathUtils.smoothstep(-angle,-.01,.12)
-    const mist=Math.pow(Math.max(0,.6+.2*Math.sin(53*u+7*v)+.2*Math.cos(39*v-25*z)),3)
-    const ring=3.5*Math.exp(-Math.abs(angle)*38)
+    const mist=.15+.17*Math.sin(7*u+6*v)*Math.cos(9*v+5*z)
+    const ring=2.45*Math.exp(-Math.abs(angle)*32)
     const sun=80*Math.pow(Math.max(0,-.588*u+.548*v+.596*z),620)
-    const colour=[.018+ring*.52+sun+light*(.21+mist),.013+ring+sun+light*(.44+mist),
-      .025+ring*1.6+sun+light*(.93+mist)]
+    const colour=[.018+ring*.52+sun+light*(.085+mist),.013+ring+sun+light*(.23+mist),
+      .025+ring*1.6+sun+light*(.86+mist)]
     for(let c=0;c<3;c++)buffer[(y*w+x)*4+c]=T.DataUtils.toHalfFloat(colour[c])
     buffer[(y*w+x)*4+3]=T.DataUtils.toHalfFloat(1)
   }
@@ -167,22 +167,39 @@ export function orbitalCover(){
   lens.position.z=distance
   const stars=pinLights()
   const key=new T.DirectionalLight(0xfff0d8,4.05)
-  const edge=new T.DirectionalLight(0x9acbff,4.8)
-  const fill=new T.HemisphereLight(0xeef6ff,0x77abef,.88)
+  const edge=new T.DirectionalLight(0x9acbff,5.75)
+  const fill=new T.HemisphereLight(0x7aa0cd,0x82baff,.55)
   actors.environment=bounce(false)
-  actors.environmentIntensity=.69
+  actors.environmentIntensity=.46
   const bus=saathi(low)
   bus.spread(1)
   const sat=bus.a
-  const crew=[pressureSuit(low),pressureSuit(true),pressureSuit(true)]
+  const crew=[pressureSuit(low,1),pressureSuit(true,2),pressureSuit(true,3)]
+  const triangles=crew.map(({suit})=>{
+    let count=0
+    suit.traverse(p=>{if(p instanceof T.Mesh)count+=(p.geometry.index?.count??p.geometry.attributes.position.count)/3})
+    return count
+  })
+  if(!low){
+    key.castShadow=true
+    key.shadow.mapSize.set(2048,2048)
+    Object.assign(key.shadow.camera,{left:-5,right:5,bottom:-5,top:5,near:.5,far:38})
+    key.shadow.camera.updateProjectionMatrix()
+    key.shadow.normalBias=.003
+    key.shadow.bias=-.000045
+    key.shadow.radius=2
+    actors.add(key.target)
+    key.target.position.set(0,0,2.2)
+    crew.forEach(({suit})=>suit.traverse(p=>{if(p instanceof T.Mesh)p.castShadow=p.receiveShadow=true}))
+  }
   const mirror=visorLight()
   for(const astronaut of crew){
-    Object.assign(astronaut.visor,{envMap:mirror,metalness:.94,roughness:.092,envMapIntensity:1.8})
+    Object.assign(astronaut.visor,{envMap:mirror,metalness:.97,roughness:.067,envMapIntensity:1.52})
   }
   const leash=line()
   actors.add(sat,...crew.map(p=>p.suit),key,edge,fill,leash.mesh)
   const light=[
-    {key:[-4,5,3.1],tint:0xffefdf,rim:0x7bbeff},
+    {key:[-4,3.6,2.6],tint:0xffedd7,rim:0x6ab6ff},
     {key:[4,1.2,1.9],tint:0xffc987,rim:0x98d1ff},
     {key:[1,5,2.8],tint:0xf1f7ff,rim:0xffce8a},
     {key:[-3,-1.2,2.1],tint:0x91caff,rim:0xffb873}
@@ -204,13 +221,16 @@ export function orbitalCover(){
     const ceiling=stack&&title.id==='intro'?111:Math.min(80,h*.119)
     const height=stack?Math.max(90,bounds.top-ceiling):h*.83
     const width=stack?w*.99:Math.max(w*.38,bounds.left)
-    const diameter=Math.min(width*.99,height*(stack?1.13:1.21))
+    // Allow the outstretched glove and fins of the widest studies to clear
+    // the edge for the full stroke, including at 4:3.
+    const span=n===7?.83:n===6||n===9?.89:n===2?.95:1
+    const diameter=Math.min(width*.99,height*(stack?1.13:1.21))*span
     lens.fov=T.MathUtils.radToDeg(2*Math.atan(4*h/(diameter*distance)))
-    const x=width*.50,y=stack?ceiling+height*.49:h*.49
+    const x=width*.5,y=stack?ceiling+height*.49:h*.475
     lens.setViewOffset(w,h,w*.5-x,h*.5-y,w,h)
     lens.updateProjectionMatrix()
     const rig=light[design.sun]
-    key.position.fromArray(rig.key)
+    key.position.fromArray(rig.key).setLength(16).add(key.target.position)
     key.color.setHex(rig.tint)
     edge.position.set(-key.position.x,-.8,-3.1)
     edge.color.setHex(rig.rim)
@@ -247,6 +267,6 @@ export function orbitalCover(){
     stars(renderer,limb)
     renderer.render(actors,lens)
   }
-  return {draw,report:()=>({variant,name:cardName(variant),age,satellite:sat.position.toArray(),
+  return {draw,report:()=>({variant,triangles,shadows:key.castShadow,name:cardName(variant),age,satellite:sat.position.toArray(),
     crew:crew.map(({suit})=>[...suit.position.toArray(),...suit.quaternion.toArray()])})}
 }

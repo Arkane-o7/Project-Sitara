@@ -1,5 +1,5 @@
 # Known issues and untested targets
-- [The opening studies](documentation/first-signal.md#opening-studies) are a first art pass. The owner identified visible low detail and excessive controls. Rebuild the desktop title, hangar and instruments. The first standalone package passed local checks only. The public link and film are pending.
+- The [new desktop title](documentation/desktop-play.md) uses an estimated visor environment and lighting. The suit turnaround still needs a real low-end machine. The hangar, instruments, film and public run remain in progress.
 
 - [First Signal](documentation/first-signal.md) uses existing vehicles in a new round. Saved twin spacecraft variants need additional success and failure tests. No physical mobile device check yet. Distribution and film sharing are pending. Preserve the separation between the fictional rehearsal and the satellite flight.
 

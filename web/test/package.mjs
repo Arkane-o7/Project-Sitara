@@ -68,6 +68,7 @@ try {
       await page.locator('#home').click()
       await page.locator('#begin').waitFor()
     }
+    if(await page.isVisible('#homeTools'))await page.locator('#homeTools').click()
     await page.locator('#explore').click()
     await page.locator('#lab').waitFor()
     const lab=await read()
