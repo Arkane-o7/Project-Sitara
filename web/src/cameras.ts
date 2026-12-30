@@ -91,6 +91,8 @@ const axis=new T.Vector3(0,1,0)
 const ease=(x:number)=>T.MathUtils.smoothstep(x,0,1)
 export const filmAim=(frame:Frame,portrait=false)=>frame.shipPoint([0,0,26.5-(portrait?10.5:6.4)*ease(frame.s.met/5)])
 
+export const ingressTicks=36
+
 export class Cameras {
   ingress?:number
   lookBack=false
@@ -341,7 +343,7 @@ export class Cameras {
         }
         if(!side&&f.phase==='pad'&&f.access.manual){
           const a=f.access
-          const t=this.ingress===undefined?1:(Number(f.tick)-this.ingress)/36
+          const t=this.ingress===undefined?1:(Number(f.tick)-this.ingress)/ingressTicks
           if(this.lookBack){
             // An estimated 88 mm lean from this seat clears the headrest.
             c.position.copy(frame.shipPoint([eye[0],eye[1],eye[2]+.088]))

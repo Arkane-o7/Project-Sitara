@@ -1,6 +1,7 @@
 // Live controls, no injected flight states or progress. Automatic motion
 // advances through the same pilot as play. Keep audio output muted.
 import {openBrowser} from './browser.mjs'
+import {tracePipelines,traceOpening} from './pipeline-cost.mjs'
 import assert from 'node:assert/strict'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {execFileSync} from 'node:child_process'
@@ -100,6 +101,11 @@ try{
       await act('h','primary')
       const held=await shot('hold')
       assert.equal(held.state.hold,true)
+      const resumeCheck=process.env.HOLD_ONLY==='1'
+      if(resumeCheck){
+        await tracePipelines(p)
+        await traceOpening(p,'#courseStart')
+      }
       await p.reload()
       await ready()
       await open()
@@ -107,11 +113,22 @@ try{
       assert.match(await p.locator('#courseStart').textContent(),/Resume/)
       const back=await next()
       assert.deepEqual(back.state,held.state)
+      if(resumeCheck){
+        await p.waitForFunction(()=>window.opened)
+        const row=await p.evaluate(()=>window.opened)
+        await writeFile(out+'/'+tag+'-resume.json',JSON.stringify(row))
+        console.log(tag,'resume',row.tick,'open',Math.round(row.opened),'gap',Math.round(row.worst),
+          'queued',row.queued,'of',row.cost.pipelines,'wait',Math.round(row.cost.wait))
+        assert.equal(row.tick,held.state.tick)
+        if(row.backend==='WebGPU'||row.parallel)
+          assert.ok(row.queued>0,'Saved count is rebuilding the cockpit on the first live draw')
+      }
       await frame(3000)
       await shot('release')
       await act('h','primary')
       const passed=await finish(1,'count')
       assert.equal(passed.career.holdTicks,60)
+      if(resumeCheck){assert.deepEqual(errors,[]);continue}
       await next()
       await book(2)
       await next()

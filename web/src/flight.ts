@@ -496,11 +496,12 @@ async function start(){
   let presented=pilot.state,frameEvents=pilot.events
   pilot.onchange=(reply,seek,advance)=>{
     checkpoints.write(reply.checkpoints)
-    if(!beginning&&!onTitle&&!replay.active&&!replay.pending&&training.needsCheck(reply)){
-      const boarding=training.active()===2&&reply.state.access.manual&&reply.events.some(e=>e.kind==='crew-seated')
-      void queue(async()=>{
+    if(!beginning&&!onTitle&&!replay.active&&!replay.pending){
+      const assess=training.needsCheck(reply)
+      const boarding=!seek&&reply.state.access.manual&&reply.events.some(e=>e.kind==='crew-seated')
+      if(boarding||assess)void queue(async()=>{
         if(boarding)await boardView()
-        await training.assess()
+        if(assess)await training.assess()
       })
     }
     if(seek){world.cameras.ingress=undefined;fraction=manualTicks=0;waveClock=undefined;audio.reset();foot.restored()}
@@ -618,14 +619,28 @@ async function start(){
       await backend.device?.queue.onSubmittedWorkDone()
     }
   }
-  async function presentView(waitForGPU:boolean){
-    if(waitForGPU)await submittedFrame()
+  async function presentView(){
+    if(world.backend==='WebGPU')await submittedFrame()
+    else{
+      // Parallel linking does not finish the first WebGL draws. Poll a
+      // fence between frames while the loading view still owns the clock.
+      const gl=world.renderer.getContext() as WebGL2RenderingContext
+      const fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)
+      if(fence){
+        try{
+          gl.flush()
+          do{
+            await new Promise(requestAnimationFrame)
+          }while(!gl.isContextLost()&&gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED)
+        }finally{gl.deleteSync(fence)}
+      }
+    }
     await new Promise(requestAnimationFrame)
     await new Promise(requestAnimationFrame)
   }
   let cabinOpen=false
   async function boardView(){
-    if(cabinOpen||beginning||training.active()!==2||!pilot.state.boarded||capture.recording()||
+    if(cabinOpen||beginning||!pilot.state.boarded||capture.recording()||
        !pilot.state.access.manual||composing||world.cameras.mode!=='walk')return
     // The manual hatch is open. Its lighting uses a different pipeline
     // from the sealed crew cabin at launch. Prepare this actual seat only
@@ -634,13 +649,10 @@ async function start(){
     try{
       text('#loadingMessage','Preparing the cockpit…')
       $('#loading').hidden=false
-      const prior=world.cameras.mode
-      try{
-        world.set('seat')
-        world.draw(pilot.state,false,0)
-        await presentView(true)
-        cabinOpen=true
-      }finally{world.set(prior)}
+      await new Promise(requestAnimationFrame)
+      await world.prepareIngress(pilot.state,motion&&(options.has('arm')||training.active()===2))
+      await presentView()
+      cabinOpen=true
     }finally{
       previous=performance.now()
       waveClock=undefined
@@ -692,17 +704,42 @@ async function start(){
         text('#loadingMessage','Preparing launch lights…')
         await new Promise(requestAnimationFrame)
       }
-      if(fly||card||record)await world.prepareCabin(pilot.state,fly?launchLights:undefined)
+      const f=pilot.state
+      const resumeFlying=record&&(f.authority||f.upper?.manual||f.insertion?.manual||
+        f.role===1&&f.home.entry!==null||f.steering.active&&f.steering.mode==='hold')
+      const onFoot=!f.boarded&&f.phase==='pad'&&(arm||options.has('walk')||
+        !!record&&f.role===1&&foot.away())
+      const opening:Choice=fly||resumeFlying?'chase':cinema?'cinematic':
+        f.mobility?(motion?'seat':'cabin'):f.field?'walk':
+        card||f.yard?.live?'chase':f.boarded&&f.access.manual?'seat':onFoot?'walk':'director'
+      if(fly||card||record){
+        const padSave=record&&world.parallelShaders&&['pad','countdown'].includes(pilot.state.phase)
+        await world.prepareCabin(pilot.state,fly||padSave?launchLights:undefined,
+          opening==='director'?'director':'chase')
+      }
       // Initialise the first command before the controls become visible.
       beginning=false
-      setCamera(fly||record&&(pilot.state.authority||pilot.state.upper?.manual||pilot.state.insertion?.manual||pilot.state.role===1&&pilot.state.home.entry!==null||pilot.state.steering.active&&pilot.state.steering.mode==='hold')?'chase':cinema?'cinematic':pilot.state.mobility?(motion?'seat':'cabin'):pilot.state.field?'walk':card||pilot.state.yard?.live?'chase':pilot.state.boarded && pilot.state.access.manual?'seat':!pilot.state.boarded && pilot.state.phase==='pad' && (arm||options.has('walk')||!!record&&pilot.state.role===1&&foot.away())?'walk':'director')
+      setCamera(opening)
+      // Match the selected ground camera (including the path along the arm)
+      // before the first live draw. Keep commands, animation and the mission
+      // clock gated while WebGPU or KHR_parallel_shader_compile prepares
+      // the visible materials. Leave synchronous WebGL on its single draw.
+      if(!fly&&!card&&!record&&!cinema&&world.parallelShaders&&pilot.state.phase==='pad'&&
+          (world.cameras.mode==='walk'||world.cameras.mode==='director')){
+        beginning=true
+        text('#loadingMessage',world.cameras.mode!=='walk'?'Preparing the launch pad…':
+          f.access.feet[2]===0?'Preparing the lift and access arm…':'Preparing the access arm…')
+        await new Promise(requestAnimationFrame)
+        await world.prepareGround(f)
+        beginning=false
+      }
       refresh()
       draw()
       if(!manual||course){
         beginning=true
         // A first walk, phase jump or launch can queue seconds of GPU work.
         // Give the player a presented frame before starting the live clock.
-        await presentView(true)
+        await presentView()
       }
       previous=performance.now()
       waveClock=undefined

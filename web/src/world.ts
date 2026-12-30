@@ -19,7 +19,7 @@ import {loadAssembly,local,wingRig,gridRig} from './assembly'
 import {createRenderer,low,options} from './platform'
 import {Frame} from './coordinates'
 import {groundMotion} from './ground'
-import {Cameras,flightView,carrier,recoveryShot,type CameraName} from './cameras'
+import {Cameras,flightView,carrier,recoveryShot,ingressTicks,type CameraName} from './cameras'
 import {liftLighting} from './lift'
 import {towerLight} from './pad-light'
 import {workStandards} from './first-light'
@@ -34,7 +34,9 @@ import {isCabin} from './cabin-lens'
 import type {Snapshot,Pilot} from './pilot'
 
 export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couches'>) {
+  const shadeAt=23
   const [{renderer,backend,resize,outputSize},earth]=await Promise.all([createRenderer(canvas),earthLayers()])
+  const parallelShaders=backend==='WebGPU'||('parallel' in renderer.backend&&!!renderer.backend.parallel)
   renderer.autoClear=false
   renderer.toneMapping=T.NeutralToneMapping
   renderer.setClearColor(0x000103,1)
@@ -167,7 +169,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
   let bay:ReturnType<typeof bayRadiosity>|undefined
   const enter=async()=>{model=await ready}
   function set(mode:CameraName){cameras.mode=mode;cameras.reset()}
-  function draw(f:Snapshot,home:boolean,elapsed:number,inspect=false,directed=false,compile?:'launch') {
+  function draw(f:Snapshot,home:boolean,elapsed:number,inspect=false,directed=false,compile?:'prepare'|'landing') {
     const frame=new Frame(f)
     reflected=null
     const global=home || cameras.mode==='map'
@@ -242,7 +244,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     model.deck(f,indirect)
     model.wings.apply(f.habitat)
     model.grids.apply(f.escape)
-    const onArm=cameras.mode==='walk'&&f.access.feet[2]>34&&!f.field
+    const onArm=cameras.mode==='walk'&&(f.access.feet[2]>34||compile==='landing')&&!f.field
     model.cabin.update(f,cameras.mode,transfer||onArm)
     if(inspect||global)return
     // The 12 mm overhead lines break up into dark speckles at distance.
@@ -268,8 +270,8 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     const air=1-T.MathUtils.smoothstep(height,2500,60000)
     // Change the lighting region with the physical camera crossing.
     // The pilot boards at the beginning of the move, outside the shroud.
-    const crossing=cabinView&&cameras.ingress!==undefined&&Number(f.tick)-cameras.ingress<36&&f.phase==='pad'&&!f.access.door&&!f.access.sealed
-    const inside=crossing?T.MathUtils.smoothstep(Number(f.tick)-cameras.ingress!,9,23):+cabinView
+    const crossing=cabinView&&cameras.ingress!==undefined&&Number(f.tick)-cameras.ingress<ingressTicks&&f.phase==='pad'&&!f.access.door&&!f.access.sealed
+    const inside=crossing?T.MathUtils.smoothstep(Number(f.tick)-cameras.ingress!,9,shadeAt):+cabinView
     const entry=onArm||crossing
     const open=cabinView&&f.phase==='pad'&&f.access.manual&&!f.access.sealed
     for(const lamp of lamps)lamp.visible=cameras.mode==='walk'||(crossing&&inside<1)
@@ -468,7 +470,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     effects.water.update(frame,camera,shotAt?.subject==='boat',model.rescue.search.beam,moon)
     earth.sun.value.copy(localSun)
     sky.move(map,height,frame,moon)
-    if(compile==='launch')return renderer.compileAsync(filmLights?.select()??near,camera)
+    if(compile)return renderer.compileAsync(filmLights?.select()??near,camera)
     const drawScene=()=>{
       renderer.render(far,map)
       renderer.clear(false,true,false)
@@ -515,11 +517,47 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
       }finally{renderer.toneMappingExposure=1}
     }
   }
+  async function prepareGround(f:Snapshot){
+    if(!model||cameras.review||cameras.composition)return
+    if(cameras.mode==='walk'&&!f.field&&f.access.feet[2]===0){
+      // Crossing the upper landing brings the vehicle and arm lamps into
+      // view together. Prepare from the two model sockets without moving
+      // the player, drawing a frame or advancing the lift.
+      if(options.get('lightsets')!=='0')filmLights??=stageLighting(near)
+      const [e,n]=model.m.parts.get('LIFT')!.sockets.floor
+      const [x,y,height]=model.m.parts.get('ARM')!.sockets.crossing
+      cameras.review=(frame,lens)=>{
+        lens.position.copy(frame.padPoint(local([e,n,height+1.64])))
+        lens.lookAt(frame.padPoint(local([x,y,height+.95])))
+      }
+      try{await draw(f,false,0,false,false,'landing')}
+      finally{cameras.review=undefined}
+    }
+    await draw(f,false,0,false,false,'prepare')
+  }
+  // The open hatch has two light sets. Prime both from the same accepted
+  // boarding state, without stepping an invisible version of the mission.
+  async function prepareIngress(f:Snapshot,cross:boolean){
+    if(options.get('lightsets')!=='0')filmLights??=stageLighting(near)
+    const previous=cameras.mode
+    try{
+      set('seat')
+      // The turn sees more of the rear cabin than either endpoint.
+      // Set only the camera phase for this hidden pass. The flight,
+      // pose and all telemetry remain at the real boarding tick.
+      for(const offset of cross?[ingressTicks,shadeAt,0]:[ingressTicks]){
+        cameras.ingress=Number(f.tick)-offset
+        if(parallelShaders)await draw(f,false,0,false,false,'prepare')
+        draw(f,false,0)
+      }
+    }finally{set(previous)}
+  }
   // Use the real launch snapshot, after boarding and before the first
   // countdown presentation. The cockpit and the reverse angle see different
   // geometry. Warm their pipelines before the two final synchronous draws.
   // Neither the clock nor the sound and capture systems run in this pass.
-  async function prepareCabin(f:Snapshot,progress?:(view:'seat'|'cabin'|'chase')=>void){
+  async function prepareCabin(f:Snapshot,progress?:(view:'seat'|'cabin'|'chase')=>void,
+    exterior:'director'|'chase'='chase'){
     if(seatsReady||!model||!f.boarded||!f.access.sealed||cameras.composition||cameras.review)return
     if(options.get('lightsets')!=='0')filmLights??=stageLighting(near)
     const previous=cameras.mode
@@ -530,8 +568,8 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
       if(progress){
         for(const mode of ['seat','cabin','chase'] as const){
           progress(mode)
-          set(mode)
-          await draw(f,false,0,false,false,'launch')
+          set(mode==='chase'?exterior:mode)
+          await draw(f,false,0,false,false,'prepare')
         }
       }
       for(const mode of ['seat','cabin'] as const){
@@ -584,7 +622,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     const part=model.m.parts.get(id)!
     return model.m.objects.get(id)!.localToWorld(local(part.sockets[key]).sub(local(part.pivot_enu))).toArray()
   }
-  return {renderer,backend,resize,outputSize,enter,prepareCabin,draw,set,sound,microphone,cameras,position,connector,dayImage:earth.day.image as HTMLImageElement,
+  return {renderer,backend,parallelShaders,resize,outputSize,enter,prepareGround,prepareCabin,prepareIngress,draw,set,sound,microphone,cameras,position,connector,dayImage:earth.day.image as HTMLImageElement,
     transport:()=>model?.transport.report(),headlights:()=>model?.transport.lamps(),
     fitting:()=>model?.fitting.report(camera),rescue:()=>model?.rescue.report(),lightAtSea:()=>model?.rescue.search.report(),hall:()=>model?.effects.bay.report(),
     wet:(n:number|null)=>model?.apron.set(n),
