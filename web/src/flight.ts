@@ -587,7 +587,6 @@ async function start(){
       !replay.active&&!replay.pending&&!desk.visible()&&!drawer.open
   }),canvas)
   let drawnWidth=innerWidth,drawnHeight=innerHeight,listener=0
-  let inspectionFrame=-1
   let submitted:CameraName|undefined
   function draw(){
     if(dirty){dirty=false;refresh()}
@@ -623,10 +622,7 @@ async function start(){
       if(guide.open())text('#guideSound',$('#caption').textContent??'')
       if(receiver)text('#radioAudio',receiver===6?'Data link only · No voice channel':$('#caption').textContent??'')
     }
-    if(inspecting){
-      study?.draw(pilot.state,replay.active)
-      inspectionFrame=world.renderer.info.frame
-    }
+    if(inspecting)study?.draw(pilot.state,replay.active)
     if(!directed && !onTitle && !desk.visible() && world.cameras.mode!==camera.value) {
       camera.value=world.cameras.mode
       refresh()
@@ -1838,10 +1834,9 @@ async function start(){
       await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()))
       world.resize()
     }
-    // Three refreshes a camera's shadow once per renderer frame. Offline
-    // inspection may move the cut plane twice within one browser task.
-    if(manual&&inspecting&&inspectionFrame===world.renderer.info.frame)
-      await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()))
+    // A manual seek can replace the scene while the preceding draw is
+    // still queued. Fence the earlier pose before updating shared uniforms.
+    if(manual&&ms>0&&world.backend==='WebGPU')await submittedFrame()
     if(manual)pad.tick(ms/1000,performance.now())
     if(!composing&&!replay.active&&!training.open())foot.drive()
     await settleOrders()

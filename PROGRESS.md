@@ -2,6 +2,10 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5, M7 · Seek while the previous pose is queued
+
+Integrated 92adcc4 with 5a4eca4. On 4185 the two orbital flights, kit, tsc and 46 input checks passed. The strict earthlight check failed at GPU 11000 twice. In artifacts/verify/yard24-earthlight and yard30-earthlight, two codes maximum and 13 pixels changed. See yard25-hold through yard29-matrix. The colour difference persisted when removing shadows, AO or texture finishes separately. The matrix samples did not change across a 76-frame hold. A manual WebGPU advance now waits for preceding work before changing tick. No wait on the live loop. Ran `node --experimental-strip-types test/earthlight.mjs` from web with BASE on 4185. All three complete gl and gpu passes in yard31-earthlight, yard32-a and yard32-b met the exact assertions. TypeScript passed. Keep long repeated holds open. The three suites alone cannot exclude intermittent variation. Local programme code is separate.
+
 ## 2026-12-30 UTC · M2, M5 · Change orbit in the game
 
 [Fly on 4185](http://127.0.0.1:4185/hangar.html) using the [two-burn guide](documentation/hangar.md#change-orbit). The initial browser check on 6d3d580 found no Change orbit button. In yard20 a delayed dialog close event cleared a newly reopened forecast. Tied cleanup to the current panel and added a rapid Escape and P test. In yard21 the sticky actions covered advice at 568 × 320. Compressed the fields, made space above the panel on phones and recomposed the map. Reviewed the eight sizes in yard22. Native and worker checks are in yard18.
@@ -11,6 +15,13 @@ With the development server, `node --experimental-strip-types test/workshop-orbi
 ## 2026-12-30 UTC · M2, M5 · Fuel-limited manoeuvres
 
 The remote main tip 82f6128 now contains the hangar, first flight and recovery changes. On that source the new test rejected the first valid preview. After the [finite burn work](research/workshop.md#finite-burns), native and WASM agree on the 48 burn commands and the 65 previous launch commands. The 85 m/s preview, one-shot execution and individual steps produced identical final states. CTest workshop, workshop_burn and mechanics passed. Rebuilt both pilot targets, copied the WASM pair to build/web-data and checked 46 inputs. See artifacts/verify/yard18-* in the crew checkout. Controls and map preview still need browser integration.
+
+## 2026-12-30 · Close-up sampling, film and hangar integration
+
+- Merged forward to 82f6128 retaining workshop, guided recovery and control changes. Built native and WASM pilot plus effects, refreshed build/web-data and ran tests/workshop.py with both clients (65 commands matched). tools/web_inputs.py checked 46 prepared inputs. tests/browser_package.py passed. CTest in build/tape passed ocean, fabric, rig_mechanics, hull_profile, splash_api, well_deck, well_api and recovery_scene.
+- In .local/mission-light, the strengthened `node --experimental-strip-types test/earthlight.mjs` failed on the first browser package. After advancing 4598 → 4600 within the same display interval, 958 pixels differed, up to 45 codes. An animation-frame wait failed at 19000. Give manual and film poses a separate renderer frame at zero delta. Isolated shadow filtering and depth shading. Retained four-sample coverage with a 2 × 2 linear resolve in close hull views through 2.07 MP, MSAA at larger sizes. Did not adopt the tested nine-tap shadow filter or full-resolution AO. Two complete ssaa and ssaa2 runs passed the stricter byte comparison. In the longer diagnostic at 11000 the supersampled hull varied by at most two codes across up to 13 pixels. Keep the exact assertions and report this limitation. Study passed High, Low and touch. Film-cuts passed 19 moments on each. Optical passed both at a 16.7 ms median.
+- Alternate order well-live passed on Low. On High the first pass timed out waiting for the Equalize pressure button to stabilise while other jobs ran. The packaged repeat passed tick 5146205 with seat order 3,1,2 and replay restored. No timeout changed. The two films and 28 comparison pairs in artifacts/review/Sitara-Daybreak capture the light and revised recovery mesh before this final sampling change. Both 63.45 s films matched 1,269 samples each. Water states matched all 44 captures over both tiers, a narrow viewport and night.
+- New native archive Sitara-Mac-Daybreak-2 from d011233 passed strict verification, High and Low survey, launch, cabin, 58 directed checks, airlight and the Low return demo. 33,186 timed frames, 4,829 state samples and identical mission digest to the earlier High return. See artifacts/light/mac2-*.log. The archive predates the browser hangar. The combined offline package and timing checks are next.
 
 ## 2026-12-30 UTC · M2, M5 · Recovery and custom flight together
 

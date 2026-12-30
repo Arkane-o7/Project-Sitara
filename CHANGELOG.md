@@ -6,6 +6,8 @@
 
 - The [custom flight core](research/workshop.md#finite-burns) can forecast, arm, execute and interrupt finite burns. It uses the player's remaining fuel and actual attitude.
 
+- Close exterior views use 2 × 2 supersampling through 1080p on WebGPU High. Manual and film poses refresh their shadow maps even when several land in one display interval.
+
 - [Web 33](documentation/web-33-hangar.md) brings the guided flight, latest orbital sunset and rocket workshop together in one local game. The offline test launches a custom vehicle before boarding the rehearsal.
 
 - [Build and fly your own rocket](documentation/hangar.md). Change engines, tanks, stage order, propellant, payload and boosters. Try a mission, fly by hand, photograph separation, save video and resume earlier flights.
