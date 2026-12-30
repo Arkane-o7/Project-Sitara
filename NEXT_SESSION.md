@@ -1,5 +1,7 @@
 # Handoff · Fly HLVM3
 
+[Bring the crew aboard](http://127.0.0.1:4185/flight.html) · [Recovery checks](documentation/deck-performance.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **P → 4 → Enter**. Transfer to ship, haul in and latch the fixture. Close the gate, drain the well and equalize pressure. Open the hatch, choose the seats in any order and wait for each transfer. **F8** opens replay. **F** at the title still launches HLVM3.
+
 [Astronaut career](http://127.0.0.1:4185/flight.html) · [Five exercises](documentation/career.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **C**, start **Launch watch**, then press **Enter** three times. Press **H**, wait at least three simulated seconds, then press **H** again. Each qualification opens another exercise. **F** still puts you at T−5 immediately and **P** opens all practice flights. Use **F2** for a still and **F3** to record while flying. Web-28 predates career.
 
 [Climb through dawn](http://127.0.0.1:4185/flight.html) · [High cloud checks](research/earth.md#dawn-cirrus). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **F**, tap **W** after liftoff and release to let guidance recover. Press **F2** for a still against the horizon. **Esc** returns you to the rocket. For the climb, **C** changes the view and **U** clears the HUD. Web-28 predates this sky.
@@ -10,7 +12,7 @@
 
 [Play Web-28 Tilt](http://127.0.0.1:4364/flight.html) · [Low](http://127.0.0.1:4364/flight.html?backend=gl&quality=low) · [Checks](documentation/web-28-tilt.md). From main run `python3 .local/crew-loop/artifacts/verify/launch28-01/Sitara-Web-28-Tilt/serve_web.py --no-open --port 4364`. Press **F** to fly. **P → 1 → Enter → V → Q** brings up a plane change. **A/D** sets direction, **Enter** aligns, then **Enter** ignites when locked. Try **4** for the outside view and **F2** for a photo.
 
-Counted 99.619 GB including the engine and local Sitara movies before path21 capture. Forecast from main with `python3 tools/storage.py --include ~/Movies/Sitara --extra-gb N --destination .local/crew-loop/build`. A 4 GB editor build still exceeds the project budget. Preserve the sealed archive directories and the earlier exports described in [storage](STORAGE.md).
+Counted 99.324 GB including the engine and local Sitara movies after well11 and well15. Forecast from main with `python3 tools/storage.py --include ~/Movies/Sitara --extra-gb N --destination .local/crew-loop/build`. A 4 GB editor build still exceeds the project budget. Preserve the sealed archive directories and the earlier exports described in [storage](STORAGE.md).
 
 [Tilt your orbit](http://127.0.0.1:4185/flight.html?practice=orbit) · [Controls and tests](documentation/plane-change.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter**, then **V → Q**. Choose **Normal** or **Anti-normal** with **A/D**. Press **Enter** to align, **2** to turn faster, **1** for real time and **Enter** again to ignite. Press **Enter** to cut early. Compare your measured tilt with the planned one.
 
@@ -36,7 +38,7 @@ Counted 99.619 GB including the engine and local Sitara movies before path21 cap
 
 [Play Web-22 Flight](http://127.0.0.1:4339/flight.html) · [Package details](documentation/browser-week.md#web-22-flight). The verified local ZIP is in .local/crew-loop/artifacts/package. Restart from main with `python3 .local/crew-loop/artifacts/verify/launch22-01/Sitara-Web-22-Flight/serve_web.py --no-open --port 4339`. Preserve this extraction.
 
-**Next action.** Check quiet hours in both trees and forecast from main. Continue in .local/crew-loop on feature/flight-controls. Verify the career checkpoint on both branches and rebuild the matching native and Wasm pilots in main. Reproduce the WebGPU dry deck and hatch stalls at the stern, separate first-use cost from recurring work, fix and repeat the complete recovery. Protect 4364, 4363, 4185 and the native 4c7c3b5 fallback. Review inactive generated duplicates and forecast the peak before packaging a local Web-29. Investigate the 14.727 km miss in the T−5 rehearsal. Continue hands-on orbital play and the open release matrix.
+**Next action.** Check both quiet flags, forecast from main including movies and verify the recovery lighting checkpoint on both branches. Give the pilot separate splashdown readings for target and burn forecast in the log and career. Test both duty paths, bank changes and visibility before recovery. Package Web-29 from clean source after a fresh 0.535 GB forecast. Preserve all serving sites and use fresh proof paths. The paired well09 and well14 outputs are immutable.
 
 ## Earlier optional camera checkpoints
 

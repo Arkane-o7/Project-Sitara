@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Recover the crew](documentation/deck-performance.md) with fewer lighting changes when the platform arrives. Opening the hatch no longer rebuilds every suit and deck shader on the tested routes.
+
 - [Astronaut career](documentation/career.md) connects five optional exercises, from a countdown hold and manual boarding through escape, orbital insertion and three-person recovery. The shared pilot scores the flight. Debriefs, saved attempts, retry and earned qualifications live in a separate browser logbook. Fly HLVM3 and phase selection stay open.
 
 - Dawn [cirrus](research/earth.md#dawn-cirrus) moves with the wind at its own height. The flight horizon keeps cloud detail with fewer thin stripes. Saved flights and optional camera exports use the same offsets.

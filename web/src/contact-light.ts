@@ -13,8 +13,11 @@ export function contactLight(renderer:T.WebGPURenderer,camera:T.PerspectiveCamer
   if(low||!(renderer.backend instanceof T.WebGPUBackend))return
   const size=new T.Vector2()
   const optics=jetLens()
+  // This pass and the renderer's normal HDR buffer both hold linear
+  // radiance. Use the same colour space so a change of target alone
+  // doesn't generate a second set of material pipelines.
   const target=targets.get(renderer)??new T.RenderTarget(1,1,{depthTexture:new T.DepthTexture(1,1),
-    samples:4,type:T.HalfFloatType})
+    samples:4,type:T.HalfFloatType,colorSpace:T.LinearSRGBColorSpace})
   targets.set(renderer,target)
   const depth=texture(target.depthTexture!)
   // r188 supports normal reconstruction from depth when the optional normal

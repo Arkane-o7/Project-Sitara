@@ -2,6 +2,16 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M2 · Faster recovery lighting
+
+[Bring the crew aboard](http://127.0.0.1:4185/flight.html) · [Recovery checks](documentation/deck-performance.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **P → 4 → Enter**. Transfer to ship, haul in and latch the fixture. Close the gate, drain the well and equalize pressure. Open the hatch, choose the seats in any order and wait for each transfer. **F8** opens replay. **F** at the title still launches HLVM3.
+
+- Verified career `d5b8cf902da464ab5e4f15022ca34eaa49410547` on the feature branch and main. Main types and inputs passed. The pilots matched and 27 cross-checks read the career saves.
+- See [deck performance](documentation/deck-performance.md) for commands and counts. `well01` exposed 40 High pipelines and 37 Low links on hatch opening. Retained work lamps at zero before use, independent cabin lamps and linear HDR tagging brought both to zero by `well07`. Seventeen of 18 frames matched byte for byte, one differed by a single channel value at one pixel. TypeScript, boat beam and crew views passed. Cold first-use costs still exist.
+- The older replay fixture lacked current Moon and cirrus fields. Regenerated `well08-roundtrip` from the real native and Wasm pilots, matching four restores, 381 events and 20 critical samples through 5146158. `well08-return` passed High, Low and tiny. `well11-well-live` used the normal clock through all ten orders, pause, resume and replay, finishing right, left and centre at 5146217 High and 5146282 Low. See `well11-crew.jpg`.
+- `PYTHONPATH=tests python3 artifacts/verify/well16-distance.py` recorded `well16-aim.log`. The 562.128 m separation followed the optional duties. Assistance and changing approval by a tick had no effect. The no-duty flight landed 14,727.064 m from zone centre and 1,336.174 m from the burn forecast. With duties those values were 14,597.058 and 942.341 m. Both were within the 150 km target radius and the 3 km forecast check. No physics change.
+- [Two closed-test audits](STORAGE.md#closed-test-comparisons--30-december-utc) saved 406,898,158 bytes of duplicate outputs without removing any paths. Main with Unreal and movies counted 99.324 GB after `well15` and live verification. Projected 99.859 GB with package allowance. Web-29, editor build and low-end hardware remain untested here.
+
 ## 2026-12-30 UTC · M5 · Astronaut career
 
 [Astronaut career](http://127.0.0.1:4185/flight.html) · [Five exercises](documentation/career.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **C**, start **Launch watch**, then press **Enter** three times. Press **H**, wait at least three simulated seconds, then press **H** again. Each qualification opens another exercise. **F** still puts you at T−5 immediately and **P** opens all practice flights. Use **F2** for a still and **F3** to record while flying. Web-28 predates career.

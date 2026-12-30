@@ -238,11 +238,11 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     const closed=cabinView&&f.access.sealed
     const covered=closed&&f.parts.some(p=>p.id==='ES'&&(p.attached||p.pending))
     if(covered)landscape.visible=false
-    model.rescue.update(frame,cameras.mode==='seat'?f.crew:0,crewVisible?pilot.couches:undefined)
+    const transfer=model.rescue.update(frame,cameras.mode==='seat'?f.crew:0,crewVisible?pilot.couches:undefined)
     model.deck(f,indirect)
     model.wings.apply(f.habitat)
     model.grids.apply(f.escape)
-    model.cabin.update(f,cameras.mode)
+    model.cabin.update(f,cameras.mode,transfer)
     if(inspect||global)return
     // The 12 mm overhead lines break up into dark speckles at distance.
     // A sphere included the observer under the overhead wires. Instead

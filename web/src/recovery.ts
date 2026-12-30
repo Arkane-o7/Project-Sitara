@@ -16,7 +16,9 @@ export async function recoveryAssets(low:boolean) {
   finishAssembly(scene,low)
   const parts=new Map<string,T.Object3D>()
   const lenses=new Map<T.Object3D,ReturnType<typeof visor>>()
+  const handover=new T.Group(),power=low?10:16
   let work:T.SpotLight
+  let fill:T.PointLight|undefined
   for(const p of scene.children){
     const id=p.userData.part as string
     if(!id?.startsWith('REC.')||parts.has(id))throw Error('Invalid recovery model')
@@ -33,22 +35,22 @@ export async function recoveryAssets(low:boolean) {
     // One downward work light for the handover. The deck is outside the
     // sun's shadow under the ship roof. Keep the source in the bay.
     if(id==='REC.Landing'){
-      const key=new T.SpotLight(0xfff7ec,low?10:16,5.5,1.05,.65)
+      const key=new T.SpotLight(0xfff7ec,0,5.5,1.05,.65)
       work=key
       key.position.set(-1.24,4.04,-2.86)
       key.target.position.set(0,1.86,-4.1)
       if(!low){
         // Cool spill from the far bank defines the chair and suit edges.
-        const fill=new T.PointLight(0xc2dfff,5.6,3.8,2)
+        fill=new T.PointLight(0xc2dfff,0,3.8,2)
         fill.position.set(1.33,3.55,-5.05)
-        p.add(fill)
+        handover.add(fill)
         key.castShadow=true
         key.shadow.mapSize.set(1024,1024)
         key.shadow.camera.near=.15
         key.shadow.normalBias=.0035
         key.shadow.bias=-.00015
       }
-      p.add(key,key.target)
+      handover.add(key,key.target)
     }
     p.visible=false
     p.traverse(o=>{
@@ -64,11 +66,15 @@ export async function recoveryAssets(low:boolean) {
       }
     })
   }
+  handover.visible=false
+  scene.add(handover)
+  const landing=parts.get('REC.Landing')!
   const search=boatLight(parts.get('REC.Boat')!,parts.get('REC.Swimmer')!,low)
   const update=(frame:Frame,seat:number,installed?:readonly BodyPose[])=>{
     const view=frame.s.recovery?.view
     for(const p of parts.values())p.visible=false
-    if(!view&&!installed){search.update(frame);return}
+    handover.visible=false
+    if(!view&&!installed){search.update(frame);return false}
     // At handover the core supplies every joint in ECI. The static crew
     // attachment must give up ownership together, including on reverse seek.
     const seated=installed&&!view?.poses.some(a=>a.id==='REC.Suit1')?installed:undefined
@@ -90,10 +96,21 @@ export async function recoveryAssets(low:boolean) {
     if(seated)for(const actor of seated)place(actor,true)
     search.update(frame)
     const ship=parts.get('REC.Ship')!
+    // Once the boat beam is off, keep one lighting layout
+    // through drainage, equalisation and extraction. Only the real
+    // platform pose can turn on the fixtures or update their shadows.
+    const placed=landing.visible
+    handover.visible=placed||!!(ship.visible&&frame.s.recovery?.well.start&&search.beam.intensity===0)
+    handover.position.copy(placed?landing.position:ship.position)
+    handover.quaternion.copy(placed?landing.quaternion:ship.quaternion)
+    work.intensity=placed?power:0
+    work.shadow.autoUpdate=placed
+    if(fill)fill.intensity=placed?5.6:0
     for(const [suit,lens] of lenses)if(suit.visible){
       if(seated)lens.cabin(suit,frame)
       else lens.update(suit,ship,work)
     }
+    return handover.visible
   }
   const report=()=>[...parts].filter(([,part])=>part.visible).map(([id,part])=>({
     id,position:part.position.toArray(),rotation:part.quaternion.toArray()
