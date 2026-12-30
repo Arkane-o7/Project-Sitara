@@ -1,6 +1,9 @@
 # Sitara changelog
 
 ## Unreleased
+
+- [The desktop hangar](documentation/desktop-play.md#build-and-fly) has 47 illustrated parts, fuel and diameter hints, and separate hand and automatic launches. In flight, the throttle and stability switches flank the attitude ball. The [playable challenge](https://sitara-first-signal.vercel.app/) and full game are available from the same site.
+
 - The [desktop opening](documentation/desktop-play.md) leads with four playable choices. Both title screens let players change the animated composition and see the three detailed suits up close.
 
 - [Opening studies](documentation/first-signal.md#opening-studies) let players choose between ten animated compositions. The [standalone preview](documentation/challenge-package.md) preserves all seven elevation grids through lossless packing.

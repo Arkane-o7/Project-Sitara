@@ -1,4 +1,5 @@
 import './bay.css'
+import {assemblyDesk,matching,previewArt,showSummary} from './assembly-desk'
 import {action,button,tag,tell,pressed,text,select,input,panel,$} from './elements'
 import {manifest,icon,families,fittedMass,type Item,type Family} from './shelf'
 import {blank,draft,designFor,check,height,modular,safeDraft,verifyCatalogue,interfaceAt,bore,
@@ -66,6 +67,7 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
     const h=height(d,c)
     text('heightMark',h?h.toFixed(2)+' m':'')
     $('#bayEmpty').hidden=!!h||!!d.boosters
+    root.classList.toggle('emptyDraft',!h&&!d.boosters)
     text('bayHint',guidance())
     button('bayUndo').disabled=!history.length
     button('bayRedo').disabled=!future.length
@@ -163,6 +165,7 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
       d=fit.next
       chosen=fit.key
       category=fit.tab
+      tray.scrollTop=0
       search.value=''
     })
     const type=slot(chosen).kind
@@ -231,6 +234,13 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
     filters.set(n,b)
     $('#baySizes').append(b)
   }
+  const desktop=assemblyDesk()
+  desktop.addEventListener('change',()=>{if(current()){renderTray();renderTree();writeCaption()}})
+  const tile=(item:Item)=>{
+    const el=icon(item.type,item.id)
+    previewArt(el,item,entries.findIndex(t=>t.type===item.type&&t.id===item.id))
+    return el
+  }
   function renderTray(){
     for(const [n,b] of filters)pressed(b,n===diameter)
     const query=search.value.trim().toLowerCase()
@@ -246,23 +256,32 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
     }).filter(item=>!diameter||!item.diameter||diameter===item.diameter).filter(item=>query?(item.name+' '+item.meta+' '+families[item.type]).toLowerCase().includes(query):item.type===category)
     const before=tray.scrollTop
     tray.replaceChildren()
-    const info=(item:Item)=>text('partSummary',item.info)
+    const fits=(item:Item)=>matching(item,d.stages[index],c)
+    const info=(item:Item)=>{
+      if(desktop.matches)showSummary(item,fits(item))
+      else text('partSummary',item.info)
+    }
+    if(desktop.matches&&!query)parts.sort((a,b)=>Number(fits(b)==='Fits this stage')-Number(fits(a)==='Fits this stage'))
     for(const item of parts){
       const key='kit-'+item.type+'-'+item.id
       const b=action('',()=>add(item),'kitPart')
       b.id=key
-      b.title=item.info
+      const verdict=fits(item)
+      b.title=[item.name,item.meta,verdict,item.info].filter(Boolean).join(' · ')
+      b.setAttribute('aria-label',[item.name,item.meta,verdict].filter(Boolean).join(', '))
+      if(verdict)b.dataset.fit=verdict==='Fits this stage'?'match':'mismatch'
       drag.attach(b,()=>({item}))
       b.onfocus=b.onpointerenter=()=>info(item)
       const desc=tag('span')
       desc.append(tag('strong',item.name),tag('small',item.meta))
       const plus=tag('span','+','fitMark')
       plus.setAttribute('aria-hidden','true')
-      b.append(icon(item.type,item.id),desc,plus)
+      b.append(tile(item),desc,plus)
       tray.append(b)
     }
     if(!parts.length)tray.append(tag('p',diameter?'No match at this size. Try All.':'No matching parts. Try a name or fuel type.'))
-    text('partSummary',parts[0]?.info??'')
+    if(parts[0])info(parts[0])
+    else showSummary()
     tray.scrollTop=before
   }
   search.oninput=renderTray
@@ -273,10 +292,10 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
       const b=action('',()=>pick(id),'bayUnit')
       b.id='unit-'+id
       b.dataset.slot=id
-      b.append(icon(item.type,item.id),tag('span',item.name),tag('small',extra))
+      b.append(tile(item),tag('span',item.name),tag('small',extra))
       pressed(b,chosen===id)
       drag.attach(b,()=>heldItem(id))
-      b.title='Drag to move · Alt to copy · Shift to move a stage'
+      b.title=item.name+' · Drag to move · Alt to copy · Shift to move a stage'
       tree.append(b)
     }
     function gap(key:string,type:Family,title:string){

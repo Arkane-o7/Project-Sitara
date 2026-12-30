@@ -24,3 +24,9 @@ The game includes modified Earth, Moon and Mars datasets with notices in the ver
 ## Delivery format
 
 To meet [static upload limits](https://vercel.com/docs/limits) without changing surface detail, the packer inflates seven grid payloads, computes reversible mixed differences of each unsigned 16-bit height, interleaves signs and separates the bytes. XZ compresses each payload independently when useful. The build helper uses the Python standard library. It restores east and south cumulative sums modulo 65536 and compares each reconstructed input to its SHA-256 digest before writing. Elevations are compared after decompression. The final zlib bytes need not match. All other output files are compared byte for byte to their distribution inputs. Never ship the packaging machinery as public files. Host only the unpacked output.
+
+## Public test
+
+The approved [round](https://sitara-first-signal.vercel.app/), [sandbox](https://sitara-first-signal.vercel.app/hangar.html?parts) and [main menu](https://sitara-first-signal.vercel.app/flight.html) share one Vercel project. The [version log](https://sitara-first-signal.vercel.app/versions.html) links to the separate film. Deploy only the four verified packer outputs from their own directory. Check the file list, expand the site into a fresh local directory, review changes to the digest manifest and run the packaged browser tests before promoting it. The only WebP permitted in the first public pack is a byte match for SHOP.atlas. See [desktop testing](desktop-play.md#reproduce-the-evidence).
+
+For a fresh live check run test/first-signal-live.mjs from web with PUBLIC=1, BASE pointing to the origin without a trailing slash and ART set to a fresh evidence path. It uses a signed-out browser on the real clock, saves a photo and checks the return path. Retain the original results when a cold start fails. A slow page load can occur before the simulator or controls are usable.

@@ -17,3 +17,17 @@ The references informed these choices. No game assets, interface art or screensh
 The inspection used the existing [spacewalk evidence](../research/spacewalk.md) including the NASA images of Morgan and McClain, the EMU geometry study and the dated repair sequence. The first pass at this scale exposed angular sleeves, broad uninterrupted cuffs and an almost featureless visor. The larger foreground suit now has radial cloth shaping and procedural surface normals, hardware on the wrist and chest, extra hood and helmet fittings, individual folds and reflected light. The smaller figures have their own detail tier. The helmet reflection is estimated from a separate environment. The light rig and three-person performance are illustrations. The equipment fit and the coat pattern do not establish a configuration for Indian crew.
 
 Compare the earlier sky06-opening captures in artifacts/verify with still04, still06-title, still07-opening and menu-inventory.jpg. Run the browser checks with separate empty ART paths for test/title.mjs, test/title-art.mjs, test/opening.mjs with CONTACT=1, test/career.mjs and test/apron-motion.mjs. Use BASE pointing to a local server. The independent landmark check still uses opening=dawn. The title check also tests the new menu at the minimum desktop dimensions with a save present. Frame cost on an integrated PC remains unmeasured.
+
+## Build and fly
+
+1. Choose **Build a rocket**. Start with a payload. Drag it onto the centre line or click to fit it. The parts panel follows the next open connection. You can also tab to a part and press **Enter**.
+2. Add tanks and engines. A tick picks out parts compatible with the current stage. Hover or focus a part for fuel and diameter information. A mismatch can be installed for experimentation. Fix the highlighted problem before launch.
+3. Add a separator to start another stage, then tanks and engines. Adjust the booster count, check thrust against weight and save. Drag fitted parts to move them. Hold **Alt** to copy or **Shift** to move a stage. Undo and redo sit beside the craft name.
+4. Choose **Fly by hand** or **Autopilot**. In hand flight press **Space** for ignition and the next manual stage. Check the stage list at lower left. The centred attitude ball has a throttle on the left and stability and jet controls on the right.
+5. **W/S** pitch, **A/D** yaw, **Q/E** roll. **Shift** increases liquid throttle, **Ctrl** decreases it, **Z** gives full power and **X** cuts it. Solid motors burn until exhausted. **P** pauses. **M** shows the map. Select **Engine**, **Hold** or **Flight data** to expose more controls and readings. Return with **Steer**.
+
+These controls apply to hand flight in the construction sandbox. The guided rehearsal and First Signal have different assignments. Read the key hints in each mode.
+
+### Reproduce the evidence
+
+Use Node with experimental type stripping in web, the Vite server at BASE=http://127.0.0.1:4526 and a fresh ART directory per run. Use test/assembly-desk.mjs with ONLY=gl,gpu,mid,wide and test/pilot-desktop.mjs with ONLY=desk,gl,gpu,wideHD. Test/pilot-deck.mjs and test/stick.mjs cover the controls and restored flights. The comparisons are in artifacts/verify/newh-before.jpg, shelf03, pilotbefore.jpg and glass05-pilot-desktop. Use test/part-studio.mjs with UNMARKED pointing to the expanded [static package](challenge-package.md) to render the 47 tiles. Check the inventory and sheet before replacing the artwork.

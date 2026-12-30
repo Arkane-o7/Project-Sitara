@@ -5,7 +5,7 @@ import {openBrowser} from './browser.mjs'
 const base=process.env.BASE??'http://127.0.0.1:4185'
 const dir=process.env.ART??'../artifacts/workshop-pilot'
 const sizes={gl:[1280,720],gpu:[1440,900],phone:[393,852],small:[320,568],tablet:[768,1024],
-  short:[568,320],mid:[820,580],wide:[844,390],wideHD:[1920,1080]}
+  short:[568,320],mid:[820,580],wide:[844,390],wideHD:[1920,1080],desk:[1024,640]}
 export async function play(exercise){
   await mkdir(dir,{recursive:true})
   const browser=await openBrowser()

@@ -146,7 +146,11 @@ def prepare(source,destination,film=None):
             if name != 'assets':
                 raise ValueError('Unexpected directory '+name)
             continue
-        if name not in PAGES|DATA and not re.fullmatch(r'assets/[a-zA-Z0-9_.-]+-[a-zA-Z0-9_-]+\.(css|js|svg)',name):
+        if re.fullmatch(r'assets/parts-[a-zA-Z0-9_-]+\.webp',name):
+            art = Path(__file__).resolve().parents[1]/'web/src/workshop/parts.webp'
+            if path.read_bytes()!=art.read_bytes():
+                raise ValueError('Unexpected catalogue image')
+        elif name not in PAGES|DATA and not re.fullmatch(r'assets/[a-zA-Z0-9_.-]+-[a-zA-Z0-9_-]+\.(css|js|svg)',name):
             raise ValueError('Unexpected site file '+name)
         items[name] = path
     if (PAGES|DATA) - items.keys():
@@ -178,7 +182,7 @@ def prepare(source,destination,film=None):
                 reference = content[:8]+plain
             else:
                 reference = content
-            packed = lzma.compress(content,preset=4) if path.suffix not in ('.jpg','.png') else content
+            packed = lzma.compress(content,preset=4) if path.suffix not in ('.jpg','.png','.webp') else content
             raw = len(content)<=len(packed)
             out = content if raw else packed
             manifest.append(dict(name=name,bytes=len(out),xz=not raw,grid=name in TERRAIN,

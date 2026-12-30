@@ -1,7 +1,7 @@
 # Known issues and untested targets
-- The [new desktop title](documentation/desktop-play.md) uses an estimated visor environment and lighting. The suit turnaround still needs a real low-end machine. The hangar, instruments, film and public run remain in progress.
+- The [desktop title and controls](documentation/desktop-play.md) passed both browser backends locally. The suit visor and light rig are estimates. Measure actual integrated graphics. The initial public challenge took 27.216 s to become usable. A first cold hangar navigation timed out at 30 s. The second reached the catalogue in 25.016 s. Make editing and the title independent of heavy scene transfers and retest signed out.
 
-- [First Signal](documentation/first-signal.md) uses existing vehicles in a new round. Saved twin spacecraft variants need additional success and failure tests. No physical mobile device check yet. Distribution and film sharing are pending. Preserve the separation between the fictional rehearsal and the satellite flight.
+- [First Signal](documentation/first-signal.md) uses existing vehicles in a new round. Saved twin spacecraft variants need additional success and failure tests. No physical mobile device check yet. The first public round can be played without sign-in. Keep the fictional rehearsal and satellite flight separate.
 
 - [Open construction on 4530](documentation/construction.md) spans four diameters and five new editable examples. No arbitrary branches, individual plumbing, adjustable radial angle, independent engine event grouping or continuous fairing shaping yet. Design files exclude history and unfinished drafts. Blueprint tests cover browser file input on emulated viewports. A physical phone remains untested. Flight losses still need visible debris and surface contact at the hardware.
 

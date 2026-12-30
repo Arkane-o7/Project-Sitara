@@ -1,4 +1,5 @@
 import './flight-deck.css'
+import {flightDesktop} from './flight-desktop'
 import type {State,Design} from './vehicle'
 import {waitingForCore,canPlan,isBurning} from './vehicle'
 import {icon} from './shelf'
@@ -105,7 +106,7 @@ export function advice(s:State,paused:boolean,base:string){
 }
 
 export function flightDeck(stick:ReturnType<typeof pilotStick>,paint:()=>void){
-  const supply=stageList()
+  const supply=stageList(),desktop=flightDesktop()
   const flight=$('#flight')
   const axes=Array.from(document.querySelectorAll<HTMLButtonElement>('#dpad button'))
   const deck=['deckReadouts','energyLine','engineOutput','engineStops']
@@ -131,6 +132,7 @@ export function flightDeck(stick:ReturnType<typeof pilotStick>,paint:()=>void){
   function toggle(active:boolean){
     if(active===shown)return
     shown=active
+    desktop.active(active)
     flight.classList.toggle('pilotDeck',active)
     for(const id of deck)$('#'+id).hidden=!active
     for(const b of axes)if(b.classList.contains('twist'))b.hidden=!active
@@ -146,6 +148,7 @@ export function flightDeck(stick:ReturnType<typeof pilotStick>,paint:()=>void){
     speedOrbit=active?preferOrbit??s.height>=100000:s.height>=100000
     if(!active)return speedOrbit
     supply(s,d)
+    desktop.sync()
     const control=s.stick
     const stage=button('stage'),busy=isBurning(s)
     const zero=!s.tick&&paused

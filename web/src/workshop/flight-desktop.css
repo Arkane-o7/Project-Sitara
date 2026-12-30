@@ -1,0 +1,143 @@
+/* Keep the live lever and stabilization switches next to attitude. The same
+   inputs move back into the regular toolbar when the player leaves flight. */
+#leverDock,#moreData,#stabilityDock{display:none}
+#flight.pilotDeck.deskFlight{
+  --edge:clamp(14px,1.6vw,34px);--deck-width:clamp(214px,18.5vw,270px);
+  --dial:clamp(154px,22.5vh,234px);--seat:calc(var(--edge) + var(--dial));
+  --bezel:1px solid #c0dbff28;--shade:0 6px 24px #02061135;
+  --glass:#0a1422ed;--room:clamp(142px,16vh,169px);
+  font-family:system-ui,sans-serif;
+  background:linear-gradient(180deg,#010818be,transparent 22%,transparent 58%,#020917cf),
+    radial-gradient(ellipse at 50% 48%,transparent 48%,#04112345 100%)
+}
+#interface:has(#flight.deskFlight:not([hidden])) #nav{
+  height:58px;padding-inline:var(--gutter);background:transparent;gap:4px;--gutter:clamp(14px,1.6vw,34px);
+  font-family:system-ui,sans-serif
+}
+#interface:has(#flight.deskFlight:not([hidden])) #nav :is(#location,.divider,#home span){display:none}
+#interface:has(#flight.deskFlight:not([hidden])) #nav :is(a,button){min-height:38px;border:none;border-radius:9px}
+#interface:has(#flight.deskFlight:not([hidden])) #nav #help{min-width:35px;width:35px;height:35px;border-radius:50%;padding:0}
+#interface:has(#flight.deskFlight:not([hidden])) #nav #home img{width:34px;height:34px}
+#flight.deskFlight :is(button,select){font-size:14px;font-weight:550}
+#flight.deskFlight #time{
+  position:absolute;left:calc(var(--edge) + 50px);top:8px;width:117px;
+  padding:0;height:42px;color:#fff;font:560 17px/1 system-ui;letter-spacing:.005em;
+  font-variant-numeric:tabular-nums;text-shadow:0 1px 5px #000;background:none;border:none
+}
+#flight.deskFlight #time:after{display:none}
+#flight.deskFlight #timeControls{
+  left:calc(var(--edge) + 167px);right:auto;top:8px;height:42px;border-radius:10px;gap:2px
+}
+#flight.deskFlight #timeControls>*{min-width:64px;min-height:34px;padding-inline:9px}
+#flight.deskFlight #pause{color:#fff}
+#flight.deskFlight #rate{background:#ebf6ff0b;border:0;padding-inline:5px}
+#flight.deskFlight #telemetry{
+  width:clamp(322px,25vw,413px);top:8px;min-height:55px;padding:6px 14px 8px;
+  grid-template-columns:1.46fr 1fr .83fr;gap:11px;border-radius:14px;
+  background:linear-gradient(#16273aef,#07131feb)
+}
+#flight.deskFlight #telemetry small{text-transform:none;letter-spacing:.01em;font-size:12px}
+#flight.deskFlight #telemetry b{font:590 clamp(15px,1vw,19px)/1.35 system-ui;letter-spacing:-.015em;margin-top:1px;font-variant-numeric:tabular-nums}
+#flight.deskFlight #telemetry #altitude{font-size:clamp(20px,1.3vw,25px)}
+#flight.deskFlight #readings{
+  position:absolute;top:67px;left:var(--edge);width:var(--deck-width);
+  background:linear-gradient(140deg,#091624ef,#0b1623dc);border:var(--bezel);box-shadow:var(--shade);border-radius:13px;
+  overflow-y:auto;max-height:calc(100% - 25vh - 148px);scrollbar-width:thin;pointer-events:auto
+}
+#flight.deskFlight #readings :is(#progressBox,#orbitData,#energyLine,#moreData){
+  width:100%;position:static;background:none;border:none;box-shadow:none
+}
+#flight.deskFlight #readings #progressBox{padding:12px 13px 10px;font-size:16px}
+#flight.deskFlight #readings #moreData{border-top:1px solid #c3dffe26;border-radius:0;font-size:13px;color:#d7e7fc}
+#flight.deskFlight #readings #moreData svg:last-child{margin-left:auto}
+#flight.deskFlight #readings #moreData:hover{background:#23364c}
+#flight.deskFlight #readings #moreData:focus-visible{outline-offset:-3px}
+#flight.deskFlight #advice{font-size:14px;line-height:1.42;color:#fff}
+#flight.deskFlight #progress{height:5px;background:#0a112477;border-radius:10px}
+#flight.deskFlight #moreData{
+  display:flex;align-items:center;gap:9px;padding:0 13px;min-height:38px
+}
+#flight.deskFlight #readings #moreData svg{width:17px;color:#bddef7}
+#flight.deskFlight #moreData[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+#flight.deskFlight:not(.reading) :is(#orbitData,#energyLine){display:none}
+#flight.deskFlight #readings #orbitData{padding-top:9px}
+#flight.deskFlight #readings :is(#orbitData,#energyLine) b{font:540 14px system-ui;letter-spacing:-.01em}
+#flight.deskFlight #mapSwitch{
+  top:65px;right:calc(var(--edge) + 238px);min-height:43px;color:#e1f2ff
+}
+#flight.deskFlight #cameras{top:65px;right:var(--edge);height:43px;gap:2px;width:231px}
+#flight.deskFlight #cameras>*{min-height:35px;padding-inline:7px}
+#flight.deskFlight #camera{min-width:0;flex:1;padding:0 2px 0 4px;background:#f0f9ff0e;border:none}
+#flight.deskFlight #caption{top:116px;font-family:inherit;background:#061421c9;color:#d1deee}
+#flight.deskFlight #stageRack{padding:0 7px;border-radius:13px 13px 0 0}
+#flight.deskFlight #stageRack #resourceToggle{
+  min-height:37px;text-transform:none;font-size:14px;font-weight:600;padding:0 5px;letter-spacing:0
+}
+#flight.deskFlight .motorLine{padding:5px 4px 7px 0;margin:0;background:transparent;min-height:47px;border-top-color:#c1d6ef21}
+#flight.deskFlight .motorLine.current{background:#9ecbff08}
+#flight.deskFlight .feedLabel{font-size:13px}
+#flight.deskFlight .feedLabel b{font:500 12px system-ui;font-variant-numeric:tabular-nums}
+#flight.deskFlight .cellGauge{height:6px;border-radius:8px}
+#flight.deskFlight .cellGauge:after{display:none}
+#flight.deskFlight #release{border-radius:0 0 13px 13px;gap:6px;padding:6px}
+#flight.deskFlight #release button{font-size:13px}
+#flight.deskFlight #velocityFrame{min-height:36px;font-variant-numeric:tabular-nums}
+#flight.deskFlight #velocityFrame #velocityValue{font:650 18px system-ui;letter-spacing:-.015em}
+#flight.deskFlight #leverDock,#flight.deskFlight #stabilityDock{
+  position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:62px;height:var(--dial);bottom:var(--edge);pointer-events:auto;gap:6px
+}
+#flight.deskFlight #leverDock{
+  right:calc(50% + var(--dial) / 2 + 9px);font-size:12px;font-weight:560;color:#deebfc;
+  text-shadow:0 1px 3px #000,0 2px 8px #000b;gap:3px
+}
+#flight.deskFlight #leverValue{font-size:16px;color:#ffbe7b;font-variant-numeric:tabular-nums;font-weight:650}
+#flight.deskFlight #leverDock #throttle{
+  appearance:none;writing-mode:vertical-lr;direction:rtl;width:32px;min-height:0;
+  height:60%;background:#081524ea;border:var(--bezel);padding:9px 0;
+  border-radius:18px;cursor:ns-resize
+}
+#leverDock #throttle::-webkit-slider-runnable-track{
+  width:6px;border-radius:9px;background:linear-gradient(to top,#ffae60 var(--value),#3a495c var(--value))
+}
+#leverDock #throttle::-webkit-slider-thumb{
+  appearance:none;height:12px;width:22px;margin-left:-8px;border-radius:5px;
+  border:1px solid #ffc080;background:#fff6ec;box-shadow:0 1px 4px #0009
+}
+#leverDock #throttle::-moz-range-track{width:6px;border-radius:9px;background:linear-gradient(to top,#ffae60 var(--value),#3a495c var(--value))}
+#leverDock #throttle::-moz-range-thumb{height:12px;width:22px;background:#fff6ec;border:1px solid #ffc080;border-radius:5px}
+#flight.deskFlight #stabilityDock{left:calc(50% + var(--dial) / 2 + 9px)}
+#flight.deskFlight #stabilityDock button{
+  min-width:50px;padding:0 6px;border-radius:10px;min-height:36px;background:var(--glass);border:var(--bezel);
+  font-size:13px;font-weight:610
+}
+#flight.deskFlight #stabilityDock [aria-pressed=true]{background:#113735ed;border-color:#70e0b886;color:#9bffda}
+#flight.deskFlight #compactRow{
+  position:absolute;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--glass);
+  bottom:var(--edge);right:var(--edge);width:var(--deck-width);height:48px;
+  border:var(--bezel);border-top-color:transparent;padding:5px;border-radius:0 0 13px 13px
+}
+#flight.deskFlight #compactRow button{min-width:0;min-height:34px;padding:0 2px;border-radius:8px;font-size:13px}
+#flight.deskFlight #compactRow [aria-pressed=true]{background:#c8e4ff22;color:white;border-color:#b2d5ff29}
+#flight.deskFlight #compactStages{display:none}
+#flight.deskFlight #power,#flight.deskFlight #stability,#flight.deskFlight #steering{
+  width:var(--deck-width);bottom:calc(var(--edge) + 48px);right:var(--edge);left:auto;
+  padding:9px 10px;gap:6px;min-height:var(--room);border-radius:13px 13px 0 0;border-bottom:0
+}
+#flight.deskFlight:not([data-sheet=Power]) #power,
+#flight.deskFlight:not([data-sheet=Attitude]) #stability,
+#flight.deskFlight:not([data-sheet=Steer]) #steering{display:none}
+#flight.deskFlight #steering #dpad button{min-height:38px;border:1px solid #b3cbea26;border-radius:8px;background:#1c3049}
+#flight.deskFlight #steering #dpad button:is(.down,:active,:hover){border-color:#ffd09f93;background:#74492e}
+#flight.deskFlight #dpad button:before{font-weight:590;font-size:13px}
+#flight.deskFlight #power label,#flight.deskFlight #actualPower{font:530 14px system-ui}
+#flight.deskFlight #engineOutput{padding-block:4px}
+#flight.deskFlight #switches button,#flight.deskFlight #engineStops button,#flight.deskFlight #reference{min-height:36px;font-size:14px}
+#flight.deskFlight #phaseHint{
+  right:var(--edge);bottom:calc(var(--edge) + var(--room) + 58px);
+  font-size:14px;padding-right:14px;border-radius:10px
+}
+@media(max-height:700px){
+ #flight.deskFlight #supplyList{max-height:20vh}
+ #flight.deskFlight #stageRack.detail #supplyList{max-height:40vh}
+}

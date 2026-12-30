@@ -7,11 +7,11 @@ await play(async({tag,page,tap,wait,frame,press,shot,width,height})=>{
   await tap('#handLaunch')
   await wait(()=>JSON.parse(window.render_game_to_text()).playing)
   const ready=await shot('deck')
-  const compact=width<750||height<510
+  const compact=width<750||height<510,desk=width>=1000&&height>=600
   const check=async (label)=>{
     const issues=await page.evaluate(()=>{
       const targets=['#telemetry','#time','#orbitData','#energyLine','#progressBox','#stageRack','#release','#steering','#power',
-        '#stability','#velocityFrame','#ball','#phaseHint','#timeControls','#cameras','#mapSwitch','#compactRow','#nav button','#home','#deckSecondary']
+        '#stability','#velocityFrame','#ball','#phaseHint','#timeControls','#cameras','#mapSwitch','#compactRow','#leverDock','#stabilityDock','#moreData','#nav button','#home','#deckSecondary']
       const hull=JSON.parse(window.render_game_to_text()).scene.fuselage
       const boxes=hull?[['vehicle',hull]]:[]
       const errors=[]
@@ -49,7 +49,7 @@ await play(async({tag,page,tap,wait,frame,press,shot,width,height})=>{
   await shot('supplies')
   assert.equal(await page.locator('.motorLine.supply').count(),2)
   await tap('#resourceToggle')
-  if(compact)await tap('#compactAttitude')
+  if(compact||desk)await tap('#compactAttitude')
   await tap('#jets')
   assert.equal((await frame()).state.stick.jets,false)
   await tap('#jets')
@@ -61,19 +61,19 @@ await play(async({tag,page,tap,wait,frame,press,shot,width,height})=>{
   await page.selectOption('#reference','1')
   await tap('#pause')
   await frame(6000)
-  if(compact)await tap('#compactSteer')
+  if(compact||desk)await tap('#compactSteer')
   await tap('#handForward')
   const bank=await frame(200)
   assert.ok(bank.state.pitch<90&&bank.state.stick.pitch===0)
   await shot('steer')
   await check('steering')
-  if(compact)await tap('#compactPower')
+  if(compact||desk)await tap('#compactPower')
   await tap('#cut')
   const cut=await frame(200)
   assert.ok(cut.state.thrust===0&&cut.state.boosterThrust>0)
   await tap('#full')
   await frame(300)
-  if(compact)await tap('#compactSteer')
+  if(compact||desk)await tap('#compactSteer')
   await tap('#assist')
   assert.equal((await frame()).state.assisted,true)
   await tap('#mapSwitch')
