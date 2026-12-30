@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · Saathi in the shared pilot
+
+- Built the native and WebAssembly pilots. `python3 tests/rendezvous.py --wasm build/wasm/pilot.mjs` agreed on 77 commands including a 15 m station, 10 mm/s capture, two-way battery transfer, release and recapture, 435 mm/s damage and a second launch. Rejected carrier commands after release and checked all five masses, positions and momenta. Fixed a 60 mm discontinuity on release and a stale payload mass readout.
+- In the crew worktree see `artifacts/verify/sathi01` for the independent film and brochure checks, `sathi05-regress.log` for the mass failure and `sathi06-{pair,all,web,kit}.log` for reruns. Five focused CTests passed. `python3 tools/check_kit.py` and `python3 tools/web_inputs.py` passed with X01–X04.
+- See [assumptions](research/saathi.md). The shared core runs this exercise. Browser controls, both detail levels and saved replays are next. The Web 34c package is unchanged.
+
 ## 2026-12-30 UTC · M5 · Fleet in the browser
 
 [Fly on 4185](http://127.0.0.1:4185/hangar.html) with [Fleet](documentation/hangar.md#share-a-mission-clock). Start a shared programme, leave Aaroh in orbit, launch Pragati and switch with L. The first programme test lacked a Fleet button. In yard37 the time was inside a hidden panel on a 320 px screen. Moved it beside Launch and removed stale messages. In the crew checkout artifacts/verify/yard38-programme, desktop Low and High, 320 × 568 and 568 × 320 restored both spacecraft, burned with one, recovered the complete states, flew an independent solo and returned to the same programme clock 172447. Reviewed yard37-desk, yard38-mobile and yard38-side. TypeScript, orbit and control passed. yard40 rechecked the kit, inputs and four workshop layouts. yard41 rechecked both Fleet and retry after keeping solo retries distinct.

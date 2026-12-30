@@ -1,6 +1,8 @@
 # Sitara changelog
 
 ## Unreleased
+- [Saathi](research/saathi.md) adds a twin satellite payload to the simulation. Guide an approach, fire translation jets, capture gently, exchange power and separate again.
+
 
 - [Fleet](documentation/hangar.md#share-a-mission-clock) connects launches, compares the range and closing rate of spacecraft, marks other vehicles on the map and lets you take control without resetting time.
 

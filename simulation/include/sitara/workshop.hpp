@@ -1,6 +1,6 @@
 #pragma once
 
-#include "mechanics.hpp"
+#include "twins.hpp"
 #include <deque>
 #include <iosfwd>
 #include <string>
@@ -51,6 +51,7 @@ struct Workshop {
     std::string request(std::string_view input,bool* accepted=nullptr);
     Design design;
     Burn burn{};
+    Twins twins{};
     Rigid body{};
     std::vector<double> fuel;
     std::vector<Loose> debris;
@@ -68,6 +69,7 @@ struct Workshop {
     double altitude() const { return body.s.r.length()-data::radius; }
     void prepare(Design,int epoch=7200,long long firstTick=-1);
     void drop();
+    void deploy();
     double reserve() const;
     void finishBurn(Burn::Mode);
     void throughBurn();

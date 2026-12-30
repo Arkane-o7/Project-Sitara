@@ -1,4 +1,6 @@
 # Known issues and untested targets
+- [Saathi](research/saathi.md) currently runs through the shared pilot. Integration in the browser, inspection on both renderers and flight journal checks are pending. The pair belongs to one launch. Impacts model the docking face only.
+
 
 - [Workshop](research/workshop.md) hardware and failure limits are fictional. [Browser controls](documentation/hangar.md) pass both renderers. The [shared programme](documentation/hangar.md#share-a-mission-clock) is browser-only. Mutual collision, pad clearance, multi-burn queues, workshop recovery and very long fleet histories remain open. [Web 33](documentation/web-33-hangar.md) runs locally on 4373. Live clips depend on the browser recording format and audio availability.
 

@@ -34,12 +34,12 @@ double Stage::exhaust(double air) const {
                    : g0*(data::upper_isp-95*air);
 }
 double Design::payloadMass() const {
-    // The research probe, return test, transport and orbital lab include their adapters.
-    constexpr double loads[]={1600,5000,8100,14700};
+    // Each launch mass includes the adapter and any payload fairing.
+    constexpr double loads[]={1600,5000,8100,14700,1600};
     return loads[payload];
 }
 double Design::payloadLength() const {
-    constexpr double lengths[]={6.8,3.7,6.3,10.8};
+    constexpr double lengths[]={6.8,3.7,6.3,10.8,6.8};
     return lengths[payload];
 }
 double Design::base(unsigned index) const {
@@ -65,7 +65,7 @@ Mass Workshop::mass() const {
         add(stage.dry()+fuel[i],Z*(z+.5*stage.length()),2,stage.length());
         z+=stage.length();
     }
-    add(design.payloadMass(),Z*(z+.5*design.payloadLength()),1.8,design.payloadLength());
+    add(twins.flying()?360.:design.payloadMass(),Z*(z+.5*design.payloadLength()),1.8,design.payloadLength());
     for(int i=0;i<solids;++i)add(data::dry[HS1]+solidFuel,strap(i),1.6,25.75);
     m.centre=m.centre/m.kg;
     m.inertia=m.inertia-(Vec3{1,1,1}*m.centre.dot(m.centre)-product(m.centre,m.centre))*m.kg;
@@ -146,6 +146,32 @@ void Workshop::drop() {
     }
     const auto after=mass();
     body.s=separate(after.centre,reaction/after.kg);
+}
+
+void Workshop::deploy() {
+    const auto before=mass();
+    const auto old=body;
+    const auto q=old.att.q;
+    const double bay=design.height()-.5*design.payloadLength();
+    Vec3 recoil{};
+    const auto separate=[&](Vec3 p,Vec3 impulse,double kg) {
+        recoil=recoil-impulse*kg;
+        const auto offset=p-before.centre;
+        return State{old.s.r+q.apply(offset),old.s.v+q.apply(old.att.rate.cross(offset)+impulse)};
+    };
+    twins.mode=Twins::departing;
+    twins.a.body={separate(Z*(bay-1.05),Z*.85,220.),old.att};
+    const auto second=q*Quaternion::about(Y,pi);
+    twins.b.body={separate(Z*(bay+1.05),Z*1.19,220.),{second,second.back(q.apply(old.att.rate))}};
+    for(int i:{-1,1}){
+        const auto half=separate(Z*bay+X*i,X*(i*2.2),400.);
+        debris.push_back({half,q,old.att.rate+Y*(i*.23),400.,9.,bay,i<0?100:101,time()});
+    }
+    const auto after=mass();
+    body.s=separate(after.centre,recoil/after.kg,0.);
+    bank=lever=0;
+    inserted=assisted=true;
+    thrust=throttle=0;
 }
 
 // A plan is a closed-loop flight command, never a velocity edit. Forecast
@@ -249,7 +275,7 @@ void Workshop::advance() {
     body.att=rotate(body.att,m.inertia,torque,h);
     const auto axis=body.att.q.apply(Z);
     const auto yaw=axis.cross(rel.unit()).length();
-    const double length=design.height()-design.base(active);
+    const double length=design.height()-design.base(active)-(twins.flying()?3.4:0.);
     const double areaCd=(.39*pi*(4+solids*2.56)+.9*length*4*yaw*yaw);
     const auto impulse=axis*(thrust+boosterThrust);
     load=(impulse+drag(air,rel,areaCd)).length()/m.kg/g0;
@@ -280,6 +306,7 @@ void Workshop::advance() {
             return State{at.v,attraction(at.r,data::j2)+f/(kg-flow*offset)};
         });
     };
+    if(twins.flying())twins.advance(t);
     body.s=integrate(body.s,impulse,m.kg,(spent+solids*solidSpent)/h,areaCd);
     for(auto& d:debris) {
         d.s=integrate(d.s,{},d.kg,0,d.areaCd);
@@ -316,7 +343,7 @@ void Workshop::snapshot(std::ostream& out) const {
     out<<"{\"phase\":\""<<phase<<"\",\"tick\":"<<tick<<",\"time\":"<<time()
        <<",\"mass\":"<<m.kg<<",\"centre\":"<<m.centre.z<<",\"length\":"<<design.height()
        <<",\"base\":"<<design.base(active)<<",\"startMass\":"<<startMass
-       <<",\"payloadMass\":"<<design.payloadMass()<<",\"twr\":"<<lift<<",\"deltaV\":"<<estimate
+       <<",\"payloadMass\":"<<(twins.flying()?360.:design.payloadMass())<<",\"twr\":"<<lift<<",\"deltaV\":"<<estimate
        <<",\"active\":"<<active<<",\"solids\":"<<solids<<",\"solidFuel\":"<<solidFuel
        <<",\"solidCapacity\":"<<data::booster_load<<",\"fuel\":[";
     for(unsigned i=0;i<fuel.size();++i)out<<(i?",":"")<<fuel[i];
@@ -349,6 +376,7 @@ void Workshop::snapshot(std::ostream& out) const {
        <<"\",\"target\":"<<burn.target<<",\"ignition\":"<<burn.ignition
        <<",\"finish\":"<<burn.finish<<",\"delivered\":"<<burn.delivered<<",\"request\":";
     xyz(out,burn.request);out<<'}';
+    out<<",\"twins\":";twins.snapshot(out);
     out<<",\"cloudDeck\":";xyz(out,cloudDeck(world(),data::wind));
     out<<",\"cirrusDeck\":";xyz(out,cloudDeck(world(),data::wind,cirrusHeight));
     out<<",\"padWind\":";xyz(out,site.local(windAt(site.up*data::radius,world(),data::wind)));
@@ -379,7 +407,7 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
         if(command=="build") {
             Design next{};
             int count=0, motors=0;
-            if(!(in>>next.payload>>motors>>count)|| next.payload<0||next.payload>3||
+            if(!(in>>next.payload>>motors>>count)|| next.payload<0||next.payload>4||
                motors<0||motors>4||motors%2||count<1||count>6)return "Invalid blueprint";
             next.pairs=motors/2;
             for(int i=0;i<count;++i) {
@@ -407,6 +435,52 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
             return nullptr;
         }
         if(!launched)return "Launch first";
+        if(command=="deploy" && end()){
+            if(design.payload!=4 || twins.flying())return "Fit a fresh satellite pair";
+            const auto orbit=elements(body.s,data::mu,data::radius);
+            if(!orbit.bound || orbit.periapsis<150000 || burn.running() ||
+               solids || (!inserted&&lever>0))return "Coast above a 150 km low point to deploy";
+            deploy();
+            return nullptr;
+        }
+        if(twins.flying()&&command!="step"){
+            if(command=="link"&&twins.mode==Twins::docked){
+                int direction{};
+                if(!(in>>direction)||!end()||direction< -1||direction>1)return "Invalid transfer";
+                twins.link=direction;
+                return nullptr;
+            }
+            if(command=="undock"&&end()&&twins.mode==Twins::docked){
+                twins.release();
+                return nullptr;
+            }
+            if(twins.joined()||twins.mode==Twins::damaged)return "The docking ports are locked";
+            if(twins.ticks<200)return "Wait for the dispenser to clear";
+            if(command=="jet"){
+                int right{},forward{},up{},span{};
+                if(!(in>>right>>forward>>up>>span)||!end()||span<1||span>40
+                   ||right< -1||right>1||forward< -1||forward>1||up< -1||up>1)
+                    return "Invalid thruster pulse";
+                twins.jet={double(right),double(forward),double(up)};
+                twins.jetTicks=span;
+                twins.mode=Twins::manual;
+                return nullptr;
+            }
+            if(command=="hold"&&end()){
+                twins.mode=Twins::holding;
+                twins.stopAt=std::max(.85,twins.measure().gap);
+                twins.jetTicks=0;
+                return nullptr;
+            }
+            if(command=="dock"&&end()){
+                if(!twins.cleared || twins.measure().gap<=0)return "Wait for clearance ahead of the carrier";
+                twins.mode=Twins::approach;
+                twins.stopAt=0.;
+                twins.jetTicks=0;
+                return nullptr;
+            }
+            return "Use the satellite controls";
+        }
         if(command=="preview" || command=="plan") {
             int delay{},forward{},up{},normal{};
             if(!(in>>delay>>forward>>up>>normal)||!end()||delay<0||delay>7200)

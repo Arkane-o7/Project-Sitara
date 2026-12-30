@@ -3922,5 +3922,41 @@
     "supports": "Temporal sampling within the exposure interval",
     "limit": "Concept for offline integration. The renderer rasterizes a finite set of temporal samples.",
     "reviewed": "2026-12-29"
+  },
+  {
+    "id": "X01",
+    "publisher": "ISRO",
+    "title": "SpaDeX mission and spacecraft views",
+    "url": "https://www.isro.gov.in/mission_SpaDeX.html",
+    "supports": "Mass class, port scale, V-bar approach and 10 mm/s design target",
+    "limit": "Mission overview and rendered engineering views. Partial dimensions only.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X02",
+    "publisher": "ISRO",
+    "title": "PSLV-C60 mission brochure, pp. 4–5",
+    "url": "https://www.isro.gov.in/media_isro/pdf/Missions/PSLVC60/PSLVC60-mission-brochure-english.pdf",
+    "supports": "Twin satellite design, bus layout and rated 528 W solar power",
+    "limit": "The historical mission used PSLV. Workshop launches use original stacks.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X03",
+    "publisher": "ISRO",
+    "title": "SpaDeX undocking, 13 March 2025",
+    "url": "https://www.isro.gov.in/ISRO_EN/spadex_undocking_successful.html",
+    "supports": "Onboard views from both spacecraft of the interface and recession",
+    "limit": "Perspective and optics limit metric reconstruction.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X04",
+    "publisher": "ISRO",
+    "title": "Second docking and power transfer, 20–21 April 2025",
+    "url": "https://www.isro.gov.in/ISRO_EN/Spadex_Successful_demonstration_of_Second_Docking_and_Power_Transfer.html",
+    "supports": "Autonomous approach from 15 m and bidirectional electrical transfer",
+    "limit": "Demonstration sequence only. No calibration of thrusters or power profile.",
+    "reviewed": "2026-12-30"
   }
 ]

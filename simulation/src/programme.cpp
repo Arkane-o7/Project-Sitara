@@ -23,6 +23,10 @@ void Programme::roster(std::ostream& out) const {
            <<",\"active\":"<<w.active<<",\"solids\":"<<w.solids
            <<",\"r\":";
         vec(w.body.s.r);out<<",\"v\":";vec(w.body.s.v);
+        if(w.twins.flying()){
+            out<<",\"twins\":";
+            w.twins.snapshot(out);
+        }
         out<<'}';
     }
     out<<"]}";

@@ -466,6 +466,10 @@ For the analytic test, take P01's Earth gravitational parameter of 398600.435507
 | T24 | [OpenColorIO · ExposureContrastTransform and setPivot](https://opencolorio.readthedocs.io/en/latest/api/transforms.html) | Linear 0.18 contrast pivot | SITARA applies a luminance-based curve. This is not an OCIO transform or a calibrated camera. |
 | T25 | [ARRI · ALEXA Studio, Electronic and Mirror Shutter, 14 March 2015, p. 4](https://www.arri.com/resource/blob/178016/ad23969317dafff402f0902d47bb4ab7/alexa-studio-electronic-and-mirror-shutter-white-paper-data.pdf#page=4) | Exposure duration from frame frequency and shutter angle | Camera timing only. No rolling sensor model or identification of ISRO camera hardware. |
 | T26 | [Pharr, Jakob and Humphreys · Physically Based Rendering, fourth edition, Camera Interface §5.1](https://pbr-book.org/4ed/Cameras_and_Film/Camera_Interface) | Temporal sampling within the exposure interval | Concept for offline integration. The renderer rasterizes a finite set of temporal samples. |
+| X01 | [ISRO · SpaDeX mission and spacecraft views](https://www.isro.gov.in/mission_SpaDeX.html) | Mass class, port scale, V-bar approach and 10 mm/s design target | Mission overview and rendered engineering views. Partial dimensions only. |
+| X02 | [ISRO · PSLV-C60 mission brochure, pp. 4–5](https://www.isro.gov.in/media_isro/pdf/Missions/PSLVC60/PSLVC60-mission-brochure-english.pdf) | Twin satellite design, bus layout and rated 528 W solar power | The historical mission used PSLV. Workshop launches use original stacks. |
+| X03 | [ISRO · SpaDeX undocking, 13 March 2025](https://www.isro.gov.in/ISRO_EN/spadex_undocking_successful.html) | Onboard views from both spacecraft of the interface and recession | Perspective and optics limit metric reconstruction. |
+| X04 | [ISRO · Second docking and power transfer, 20–21 April 2025](https://www.isro.gov.in/ISRO_EN/Spadex_Successful_demonstration_of_Second_Docking_and_Power_Transfer.html) | Autonomous approach from 15 m and bidirectional electrical transfer | Demonstration sequence only. No calibration of thrusters or power profile. |
 
 ## Evidence protocol
 
