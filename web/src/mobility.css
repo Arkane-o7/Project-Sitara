@@ -64,3 +64,14 @@
  #hud:has(#procedure.inOrbit) #viewNote{display:none}
  #hud:has(#procedure.inOrbit) #cabin{padding:6px 10px}
 }
+
+@media(max-height:640px) and (orientation:portrait){
+ #hud:has(#cabin:not([hidden])) #procedure.inOrbit{bottom:79px}
+ #hud:has(#cabin:not([hidden])) #procedure.inOrbit #stickKeys{
+  grid-template-columns:repeat(6,minmax(44px,1fr));gap:2px
+ }
+ #hud:has(#cabin:not([hidden])) #procedure.inOrbit #stickKeys button{gap:3px;padding:0}
+ #hud:has(#cabin:not([hidden])):has(#procedure.inOrbit) #cue:not(:empty){
+  max-width:none;width:100%;bottom:46px;text-align:center;line-height:1.12
+ }
+}

@@ -75,3 +75,13 @@
  #notice[data-media=true]{left:10px;right:auto;max-width:calc(100vw - 20px);font-size:12px}
  #hud:has(.flying)~#notice[data-media=true]{top:calc(var(--y) + 135px);padding:3px 6px}
 }
+
+/* On narrow screens the radio drops below the header at the first coast.
+   Reserve its 44 px target beside the seat controls and captions. */
+@media(max-width:430px) and (orientation:portrait){
+ #hud:has(#showRadio:not([hidden])):not(:has(#procedure.inOrbit)) #cabin{
+  left:57px;top:calc(var(--y) + 52px);width:calc(100% - var(--x) - 57px);
+  padding:4px 7px;gap:3px
+ }
+ #hud #cabin :is(#changeSeat,#flightPage){min-height:44px}
+}

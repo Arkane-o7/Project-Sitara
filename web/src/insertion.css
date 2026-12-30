@@ -116,7 +116,7 @@
 
 /* The seated flight display adds a row of physical switches directly
    above the stick. Keep all six axes and both cutoff controls in reach. */
-@media(min-width:350px) and (max-width:600px) and (orientation:portrait){
+@media(max-width:980px) and (orientation:portrait){
  #hud:has(#cabin:not([hidden]) #flightPage:not([hidden])) #procedure.flying.upperFlight{
   row-gap:2px
  }
@@ -129,4 +129,34 @@
  #hud:has(#cabin:not([hidden]) #flightPage:not([hidden])) .upperFlight .pilotNumbers div{
   display:flex;gap:3px
  }
+}
+
+@media(min-width:601px) and (max-width:980px) and (orientation:portrait){
+ #hud.pilotSeat #procedure.flying.upperFlight{width:330px;gap:3px}
+ #hud.pilotSeat .upperFlight #guidance{display:block}
+ #hud.pilotSeat .upperFlight #guidance svg{display:none}
+ #hud.pilotSeat .upperFlight .pilotNumbers{display:flex;justify-content:space-between}
+ #hud.pilotSeat .upperFlight .pilotNumbers :is(span,b){font-size:11px}
+ #hud #cabin #caption{position:static;transform:none;max-width:none;margin-top:5px;font-size:12px}
+}
+@media(max-height:640px) and (orientation:portrait),(max-height:510px) and (orientation:landscape){
+ #hud.pilotSeat #cabin{padding:3px 4px;align-items:center;gap:3px}
+ #hud.pilotSeat #cabin #viewNote{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #hud.pilotSeat #cabin #station{width:94px;font-size:10px;line-height:1.2;margin:0;letter-spacing:0}
+ #hud.pilotSeat #cabin :is(#changeSeat,#flightPage){min-height:44px;font-size:11px;margin:0;padding:0 1px}
+ #hud #cabin #caption{position:static;transform:none;max-width:none;font-size:11px;line-height:1.22;padding:3px 0}
+}
+@media(max-height:640px) and (orientation:portrait){
+ #hud.pilotSeat .upperFlight #burnHint{font-size:11px}
+ #hud.pilotSeat .upperFlight #burnScale{margin:0 6px}
+ #hud.pilotSeat #procedure.flying.upperFlight{padding:3px 4px;column-gap:4px}
+ #hud.pilotSeat #procedure.flying{bottom:77px}
+ #hud.pilotSeat:has(.flying) #cue:not(:empty){width:100%;max-width:none;bottom:46px;text-align:center}
+ #hud.pilotSeat .upperFlight #stickKeys{gap:2px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #hud.pilotSeat #cabin{left:5px;width:98px;display:grid;grid-template-columns:1fr}
+ #hud.pilotSeat #cabin #station{width:100%}
+ #hud.pilotSeat #cabin :is(#changeSeat,#flightPage){min-height:44px}
+ #hud.pilotSeat #cabin #caption{overflow-wrap:anywhere}
 }

@@ -341,12 +341,17 @@ export class Cameras {
             c.fov=Math.min(93,c.fov+moving.lift*38)
           }
         }
-        if(!side&&!moving&&this.cabinPanel&&!this.composition&&!this.review&&!this.lookBack&&
-            innerWidth<=600&&innerWidth<innerHeight){
-          // At the seated lens the key row is 64% down the viewport.
-          // Keep the lower key edges clear of the stick and hold controls.
-          const rise=Math.min(68,Math.max(0,331-innerHeight*.36))
-          if(rise)c.setViewOffset(innerWidth,innerHeight,0,rise,innerWidth,innerHeight)
+        if(!side&&!moving&&this.cabinPanel&&!this.composition&&!this.review&&!this.lookBack){
+          // At the seated lens the key row is around 64% down a portrait
+          // viewport. In short landscape keep the instrument between the
+          // seat selector at left and engine controls at right.
+          const controls=f.pilot||f.insertion
+          if(innerWidth<=600&&innerWidth<innerHeight){
+            const rise=Math.min(68,Math.max(0,331-innerHeight*.36))
+            if(rise)c.setViewOffset(innerWidth,innerHeight,0,rise,innerWidth,innerHeight)
+          }else if(controls&&innerHeight<=510&&innerWidth>innerHeight){
+            c.setViewOffset(innerWidth,innerHeight,85,5,innerWidth,innerHeight)
+          }
         }
         if(!side&&f.phase==='pad'&&f.access.manual){
           const a=f.access

@@ -23,7 +23,18 @@ Seat 01 opens on guidance while the launch vehicle accepts steering. The cyan ci
 
 Use **8** or **DATA** to see altitude, inertial speed and climb again. **GUIDE** brings back the steering display. Every crew member can use either page. Page choices stay with each seat during this session. A fresh launch or a save loaded after restarting uses the initial pages. These display choices do not change the saved flight. **Shift+Q** changes seats while piloting. **Q** still rolls left or increases the left bank in entry. If you remap that key, Shift uses the new letter too.
 
-Try **MAN SEP** after ignition. Look for **HS200 READY** around T+136 and press **STAGE**. Wait for **L110 READY**, release the core, then wait for **C32 READY** and press **IGNITE**. Do not rely on a clock alone. The keys depend on the actual cutoff and clearance state. The right panel handles engine cutoff. Automatic cutoff and orbital insertion were used for the test below.
+Try **MAN SEP** after ignition. Look for **HS200 READY** around T+136 and press **STAGE**. Wait for **L110 READY**, release the core, then wait for **C32 READY** and press **IGNITE**. Do not rely on a clock alone. The keys depend on the actual cutoff and clearance state. You can leave the next two burns to guidance or take over.
+
+## Reach orbit
+
+To take over late, [start at cutoff](http://127.0.0.1:4185/flight.html?practice=upper) and press **Enter → X**. From the title use **P → 0 → Enter → X**. In a full ascent, wait for C32-G ignition and press **MAN CUT** or **V**. A different seat may need **8** to reach the burn display.
+
+1. **C32-G** shows estimated time and signed speed error. The triangle travels towards the middle. A wedge pointing off the end means the value is beyond the scale. Watch the numbers. Aim for zero speed error with **CUT** or **Enter**. This shuts down the upper stage.
+2. After separation choose **MAN BURN** or **V** during Transfer. Otherwise the computer handles insertion. Press **3** to speed up. The **INSERT** scale measures seconds to ignition. The other number is the estimated speed change at apogee. Press **IGNITE** or **Enter** when the timer reaches zero.
+3. **SERVICE** measures elapsed time on the left and speed error on the right. The ruler now reads metres per second. The value can jump when the target switches from a prediction at apogee to the speed needed at this position. **4** shows the orbit on the map. Return to your seat and **CUT** at zero speed error. Let the spacecraft fly one unpowered turn. Both ends of the orbit must remain within 380–420 km.
+4. To see why it matters, cut the service engines after about 37 seconds on this exercise. The low point is still too low. Choose **Rewind burn → Branch → Fly from here** to try again from the seat. The previous flight remains available locally. For a missed cryogenic cutoff use **Rewind cutoff**.
+
+Seat 01 starts with burn timing on manual cutoff and service transfer. Use **8** to cycle the available pages. Each station remembers its selection separately for the climb, cryogenic burn and service sequence. Switching pages affects the view only. The other displays and the side panel stay available. **AUTO CUT** or **AUTO BURN** returns that operation to guidance.
 
 ## Fly the full count
 
@@ -67,3 +78,21 @@ Use the same web commands with `test/bezel-guide.mjs`, `test/seat-binding.mjs` a
 - In this run the boosters released at T+136.0, core clearance began at T+302.0, and C32 lit at T+304.0. The previous 50 ms ticks blocked the core and upper actions. At T+9304.1, the core reported a verified 388.963–410.520 km orbit over the qualification revolution. All three browser paths agreed. Compare `cmdpanel08-phases.jpg`.
 - The new key edge checks failed in `cmdpanel09-touch`. Compare `cmdpanel07-bezel-guide/touch-ignition.jpg` with `cmdpanel10-touch/touch-ignition.jpg`. In portrait play the upper controls now use one six-button row above 349 pixels of width. The seat frame reserves the lower edge for pilot input. `cmdpanel10-touch` and `cmdpanel11-bezel-guide` passed 13 sampled steering states plus orbital review on WebGL, WebGPU and touch. These checks require reachable keys, a clear clock and targets at least 44 pixels for the visible pilot buttons. Shorter and wider aspect ratios remain to test.
 - `cmdpanel11` repeated controls and live recording. Inspect the two decoded `*-6.jpg` frames in `cmdpanel11-bezel-live`. `cmdpanel13` restored a held save, compared still and review state, tested the guarded bus switch and saw every in-world key disappear on loss of power. The binding test remapped Q to J, checked Shift+J under roll and entry bank, then disabled the letter keys. `cmdpanel14-angles.log` exercised both dial scales, the wrap through ±180°, clamping and sign.
+
+### Cutoff and insertion checks
+
+Use a fresh directory under `artifacts/verify` for each run. From `web`, set `BASE=http://127.0.0.1:4185` and `ART=../artifacts/verify/NEW` in the environment of each command. Check quiet hours in both checkouts and forecast space first.
+
+- `node --experimental-strip-types test/bezel-burn.mjs` compares the seated commands with uninterrupted C++ flight and independently checks each displayed number against the live state or side instrument. The reference runner is `../build/native/pilot`. On WebGL and touch the exercise cuts the service engines at 37.15 seconds, reads the resulting diagnosis, saves the miss, rewinds, branches and tries again. The saved parent is byte-identical after the successful branch. Both records restore in the native pilot.
+- `HAND_ORBIT=1 node --experimental-strip-types test/bezel-guide.mjs` starts from **Fly HLVM3** instead. It steers, stages and times all three engine actions with the changing estimates. This command also tests entering and leaving photo mode. Without the variable the computer still handles both burns.
+- `node --experimental-strip-types test/bezel-modes.mjs` checks held controls, replay, power loss, a pointer down across a control reassignment, pause and keyboard activation.
+
+In `motor02-bezel-burn/gl-upper.jpg` the earlier instrument provided no engine switches. The first seated miss in `motor03-bezel-burn/gl-miss.jpg` hid rewind. The first portrait coast in motor04 obscured Radio. Motor06–11 found and corrected collisions at 768×1024, 667×375 and 320×568. The other six measured browser viewports were 1280×720, 1440×900, 1024×576, 393×852, 430×776 and 360×740. Motor12 passed on all nine with the default seated lens. It checks nine points on each projected key in addition to the controls around it.
+
+| Snapshot from motor12 | Perigee | Apogee | What happened |
+| --- | ---: | ---: | --- |
+| Early service cutoff | 225.216 km | 392.297 km | Missed orbit |
+| At the corrected cutoff | 392.010 km | 407.942 km | Started the qualification lap |
+| Extrema over that lap | 389.016 km | 410.572 km | Orbit verified |
+
+The initial exercise used the reference flight up to T+795.45. On the separate hand-flown path in motor14, cutoff was at T+815.45 with error −0.317 m/s. Service ignition came at T+3002.90 and cutoff at T+3229.65 with error −0.011 m/s. The qualification extrema were 388.963 and 410.520 km. The state remained identical across a two-second attempted advance in photo mode. WebGL Low, WebGPU and the narrow touch layout all restored the saved flight in the native pilot. See `motor14-flight.jpg`, the three reports in `motor14-bezel-guide` and the [evidence and limitations](../research/cabin.md#timing-an-engine-burn--30-december-2026-utc). These are exercises under a test clock. They do not establish a human reaction time or physical phone performance.

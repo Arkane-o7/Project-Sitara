@@ -3816,6 +3816,15 @@
     "reviewed": "2026-12-30"
   },
   {
+    "id": "G210",
+    "publisher": "NASA",
+    "title": "Apollo 11 Lunar Surface Journal, The Return to Orbit, Sur-64 and Sur-58 commentary",
+    "url": "https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11.launch.html",
+    "supports": "Historical example of crew monitoring time to ignition and a remaining velocity component on separate displays.",
+    "limit": "Lunar ascent in a different vehicle. Does not establish Indian display design, crew authority or shutdown procedure.",
+    "reviewed": "2026-12-30"
+  },
+  {
     "id": "T23",
     "publisher": "W3C",
     "title": "CSS Color Module Level 4, sample colour conversion code",

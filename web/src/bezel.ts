@@ -28,23 +28,37 @@ function choices({f,command}:State){
   else if(command==='checkCabin')key(2,'checkCabin','CHECK','Send cabin check to crew systems')
 
   const p=f.pilot
-  if(!f.hold&&!$('#piloting').hidden&&!$('#authority').hasAttribute('disabled')){
+  const canSteer=!f.hold&&!$('#piloting').hidden&&!$('#authority').hasAttribute('disabled')
+  if(canSteer){
     if(p){
       const mode=['ASSIST','DIRECT','AUTO'][f.authority]
       key(0,'authority',mode,'Switch flight control to '+['assisted','direct','automatic'][f.authority],'authority',mode)
       if(!$('#stageMode').hidden)
         key(1,'stageMode',p.manualStages?'AUTO SEP':'MAN SEP','Switch to '+(p.manualStages?'automatic':'manual')+' staging','stageMode',String(p.manualStages))
-      const page=$('#flightPage')
-      if(!page.hidden&&!row[2]){
-        if(page.dataset.order==='data')key(2,'data','DATA','Show seat readings','flightPage')
-        else key(2,'guide','GUIDE','Show steering guidance','flightPage')
-      }
       if(!$('#stageNow').hidden)
         key(3,'stageNow',p.ready==='upper'?'IGNITE':'STAGE',$('#stageNow').textContent!,'stageNow',p.ready)
     }else if(f.steering.active){
       const hand=f.steering.mode==='hold'
       key(0,'authority',hand?'FREE':'STEER',hand?'Release attitude hold':'Take orbital control','authority',String(hand))
     }
+  }
+  const page=$('#flightPage')
+  if((p&&canSteer||f.insertion)&&!page.hidden&&!row[2]){
+    if(page.dataset.order==='data')key(2,'data','DATA','Show seat readings','flightPage')
+    else if(page.dataset.order==='burn')key(2,'burn','BURN','Show engine timing','flightPage')
+    else key(2,'guide','GUIDE','Show steering guidance','flightPage')
+  }
+  const burn=f.upper??f.insertion
+  if(burn&&!$('#serviceBurn').hidden&&!$('#burnMode').hasAttribute('disabled')){
+    const start=f.phase==='transfer'
+    const order=f.upper?'upperCut':start?'serviceStart':'serviceCut'
+    const label=f.upper?'upper cutoff':'service burn'
+    const mode=burn.manual?'AUTO':'MAN'
+    key(1,'burnMode',mode+(f.upper?' CUT':' BURN'),
+      (burn.manual?'Delegate ':'Take control of ')+label,'burnMode',order+mode)
+    const fire=$<HTMLButtonElement>('#burnFire')
+    if(burn.manual&&!fire.hidden&&!fire.disabled)
+      key(3,order,start?'IGNITE':'CUT',fire.textContent!,'burnFire')
   }
   return row
 }
@@ -114,7 +128,8 @@ export function cockpitKeys(cameras:Cameras,screen:(seat:number)=>Object3D|undef
     if(!keys.length)return hide()
     const marks=buttons.map((_,i)=>project(plane,cameras.camera,i))
     const space=Math.min(...marks.slice(1).map((p,i)=>p.x-marks[i].x))
-    if(space<67)return hide()
+    if(space<52)return hide()
+    root.classList.toggle('tight',space<67)
     let live=false
     buttons.forEach((b,i)=>{
       const k=keys[i],p=marks[i]

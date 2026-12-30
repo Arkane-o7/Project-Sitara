@@ -1,5 +1,7 @@
 # Known issues and untested targets
 
+[Burn timing from the seat](documentation/cockpit.md#cutoff-and-insertion-checks) uses a fictional authority switch and estimated windows. The available cue changes its physical meaning at ignition. A green indication cannot guarantee orbit. The nine viewport checks used desktop browser emulation and the default framing. Enlarged text, arbitrary zoom, display cutouts, real phones, older graphics and Unreal cockpit parity remain open.
+
 [Seated ascent guidance](documentation/cockpit.md#guidance-and-staging-checks) is a two-axis rehearsal cue. It does not measure roll error. Read roll rate by the stick. Per-seat display choices reset on a new start or reload. Test off-axis views, additional compact aspect ratios, real phones, slow graphics and native parity. The engine timing panel still uses the normal flight controls.
 
 The new [instrument keys](documentation/cockpit.md) are projected over the model. Cap motion and hand contact are absent. The labels, assignments and procedure are fictional. Extreme zoom, off-axis angles, short screens or a panel in front can limit access. Use the normal flight controls or keyboard. Real touch hardware, slow integrated graphics and Safari still need verification. One live WebGL boarding run in keys11 skipped one intermediate rendered tick after seating. The first tracking feed while recording or loading a replay can still block.

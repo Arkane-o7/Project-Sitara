@@ -125,8 +125,15 @@ With the crew aboard, Shift+X cycles the cabin wide shot, the three
 seat portraits and the two profiles. X returns to the instruments.
 Changing the lens does not move your pilot or take over the flight.
 
-Use 5 for flight readings, 6 for propellant, 7 for your orbit and 8
-for Nav. Compare the nose and velocity markers while you turn.
+In a seat, 8 changes the instrument page. Select GUIDE while steering
+or BURN for engine timing. The diamond is your command. The wings show
+where the nose is pointing. Shift+Q changes seats while Q steers.
+Choose MAN SEP to release the stages yourself. Once the upper stage
+lights, try MAN CUT. Stop at zero speed error with CUT. In Transfer,
+choose MAN BURN. IGNITE at zero seconds, then CUT at zero speed error.
+
+Outside, use 5 for flight readings, 6 for propellant, 7 for your orbit
+and 8 for Nav. Compare the nose and velocity markers while you turn.
 Want to look inside? Pause, press I then 3 and move the slider. At
 Practice cutoff, select Cryogenic stage, Isolate, CE20 engine, then
 Filter. Press I or Escape to return from the slider. Resume with Space.
@@ -142,7 +149,7 @@ Open the map with 4. Watch Speed error and the highest point of the
 forecast. At zero speed error press Enter to cut the engine. Guidance
 can handle the next burn. Use 3 to see if your orbit holds. A second
 try with an early cut shows why a few seconds count. After a miss,
-return to Chase and use Rewind cutoff, Branch, then Fly from here.
+use Rewind cutoff, Branch, then Fly from here in Chase or the cockpit.
 In a full launch use V after upper ignition to take or hand back cutoff.
 
 For a shorter flight select Choose phase, Practice insertion, Start here.

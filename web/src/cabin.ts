@@ -2,12 +2,15 @@ import * as T from 'three/webgpu'
 import {local,type Assembly} from './assembly'
 import type {Snapshot} from './pilot'
 import {guidance} from './flight-cues'
+import {burnCue,paintBurn} from './burn-cue'
+import type {SeatPages} from './seat-pages'
 import {windowLight} from './port-light'
 import {isCabin} from './cabin-lens'
 import type {CameraName} from './cameras'
 
 // One canvas atlas for three instrument stations. No client-side counters.
-function layout(g:CanvasRenderingContext2D,f:Snapshot,guide:number){
+function layout(g:CanvasRenderingContext2D,f:Snapshot,pages:SeatPages){
+  const burn=burnCue(f)
   const a=f.access,h=f.habitat
   const free=f.releaseTick!==null&&f.phase!=='ascent'
   const pale='#e6f4ff',muted='#97becf',accent='#ffb557',green='#78f1c0'
@@ -25,13 +28,18 @@ function layout(g:CanvasRenderingContext2D,f:Snapshot,guide:number){
       g.fillRect(x+u,v,w,h)
     }
     const focused=i+1===f.crew
-    const aiming=!!f.pilot&&!!(guide&(1<<i))
-    draw(20,37,aiming?'0'+(i+1)+'   GUIDANCE':['01   FLIGHT','02   CREW','03   VEHICLE'][i],focused?accent:muted)
+    const page=pages.current(f,i)
+    const header=page==='guide'?'GUIDANCE':page==='burn'&&burn?burn.header:['FLIGHT','CREW','VEHICLE'][i]
+    draw(20,37,'0'+(i+1)+'   '+header,focused?accent:muted)
     draw(297,37,'T '+(f.met>=0?'+':'')+f.met.toFixed(1)+' s')
     bar(20,54,472,'#345465')
     bar(20,53,57,focused?accent:muted,5)
     bar(20,235,472,'#345465')
-    if(aiming){
+    if(page==='burn'&&burn){
+      paintBurn(g,x,burn,f.paused)
+      continue
+    }
+    if(page==='guide'){
       guidance(g,x,f)
       continue
     }
@@ -69,7 +77,7 @@ function layout(g:CanvasRenderingContext2D,f:Snapshot,guide:number){
   }
 }
 
-export function installCabin(m:Assembly,low:boolean,pages:{guide:number}){
+export function installCabin(m:Assembly,low:boolean,pages:SeatPages){
   const cm=m.objects.get('CM')!,es=m.objects.get('ES')!
   const part=m.parts.get('CM')!
   const pivot=local(part.pivot_enu)
@@ -125,10 +133,10 @@ export function installCabin(m:Assembly,low:boolean,pages:{guide:number}){
       lamp.visible=cabin.visible||atHatch
       lamp.intensity=cabin.visible?1.05:0
     }
-    const period=f.pilot&&pages.guide&&view==='seat'?1:2
-    if(cabin.visible&&(painted<0||Math.abs(Number(f.tick)-painted)>=period||event!==f.events||page!==pages.guide)){
-      layout(g,f,pages.guide)
-      page=pages.guide
+    const period=(f.pilot||f.insertion)&&view==='seat'?1:2
+    if(cabin.visible&&(painted<0||Math.abs(Number(f.tick)-painted)>=period||event!==f.events||page!==pages.revision)){
+      layout(g,f,pages)
+      page=pages.revision
       texture.needsUpdate=true
       painted=Number(f.tick)
       event=f.events

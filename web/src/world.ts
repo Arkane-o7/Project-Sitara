@@ -27,6 +27,7 @@ import {parkedFirst} from './first'
 import {weatherPad} from './apron'
 import {buildSite} from './site'
 import {createSky} from './sky'
+import {SeatPages} from './seat-pages'
 import {installCabin} from './cabin'
 import {exhaust} from './exhaust'
 import {recoveryAssets} from './recovery'
@@ -111,7 +112,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
   const landscape=new T.Group()
   const pupil=new T.Vector3()
   let filmLights:ReturnType<typeof stageLighting>|undefined
-  const pages={guide:1}
+  const pages=new SeatPages()
   let seatsReady=false
   function renderLocal(){
     if(!filmLights&&cameras.composition&&options.get('lightsets')!=='0')

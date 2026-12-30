@@ -2,6 +2,16 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M1, M3 and M7 · Take control of both burns
+
+[Fly the last 20 seconds of the upper burn](http://127.0.0.1:4185/flight.html?practice=upper) · [Low graphics](http://127.0.0.1:4185/flight.html?practice=upper&quality=low&backend=gl) · [Orbit from the seat](documentation/cockpit.md#reach-orbit). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Use **Enter → X**. Cut at zero speed error. In Transfer, press **V** for manual control and **3** to speed up. Press **Enter** at zero seconds and again at zero speed error. To replay a missed attempt choose **Rewind burn → Branch → Fly from here**.
+
+The previous source checkpoint 0b9d4da was verified on both branches. The cockpit now uses the existing pilot commands for upper cutoff, service ignition and service cutoff. Manual control ends separately for each engine. [Flight evidence](documentation/cockpit.md#cutoff-and-insertion-checks) · [Limits and sources](research/cabin.md#timing-an-engine-burn--30-december-2026-utc) · [Storage](STORAGE.md#closed-instrument-and-flight-tests--30-december-2026-utc).
+
+From web, run `node_modules/.bin/tsc --noEmit` and `BASE=http://127.0.0.1:4185 ART=../artifacts/verify/NEW node --experimental-strip-types test/NAME.mjs`. Quiet hours inactive. New pilot checks in motor01–14 caught the missing switch, hidden rewind, blocked radio, a race with photo readiness and key collisions. The first test used the wrong spelling for the renderer. Matched the actual report. Motor12 bezel-burn passed nine sizes. Motor14 bezel-guide with `HAND_ORBIT=1` flew from T−5 to orbit with opposite inputs, all manual stages, both manual burns, photo mode and a full native restore. See motor14-flight.jpg. Motor20 flagged a second key during hold. Kept the original assertion and restored the single resume control. Motor21 needed to wait for probe readiness at exercise start. Motor22 passed bezel-modes, bezel, bezel-guide and bezel-burn. Motor23 upper and insertion on WebGL validated the map, chase, missed burns and recovery. TypeScript and `python3 tests/browser_package.py`, `python3 tests/zip_only.py` and `python3 tools/check_kit.py` passed. 429 indexed sources.
+
+Motor15–19 shared 178,176,563 bytes of older identical screenshots, rechecked the files and brought the count to 99.749 GB. Motor23 forecast at 99.757 GB before its images. Portable build, native cockpit parity, physical devices and real-time manual timing remain open.
+
 ## 2026-12-30 UTC · M1 and M3 · Steer by the instruments
 
 [Try cockpit guidance](http://127.0.0.1:4185/flight.html) · [Low graphics](http://127.0.0.1:4185/flight.html?backend=gl&quality=low) · [Read the instrument](documentation/cockpit.md#fly-the-reference). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **F → X**. Once airborne, briefly hold **W + A**. Watch the white command move ahead of the amber nose. **8** switches between guidance and data, **Shift+Q** changes seats and **Q/E** roll under pilot control. **F2** opens photo mode and **F3** records the flight. Web-30 predates these cockpit changes.

@@ -1,6 +1,8 @@
 // Inspect the real instrument atlas before rasterisation as well as the
 // rendered seat. No telemetry changes or added pilot test commands.
 import assert from 'node:assert/strict'
+import {execFileSync} from 'node:child_process'
+import {observeStation,checkCaps} from './station.mjs'
 import {openBrowser} from './browser.mjs'
 import {checkLayout} from './pilot-layout.mjs'
 import {mkdir,writeFile} from 'node:fs/promises'
@@ -15,27 +17,11 @@ try{
     const errors=[],notes=[]
     page.on('pageerror',e=>errors.push(e.message))
     page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
-    await page.addInitScript(()=>{
-      const api=CanvasRenderingContext2D.prototype
-      const text=api.fillText,fill=api.fillRect,move=api.translate
-      const watch=c=>c.width===1536&&c.height===304||c.width===1152&&c.height===228
-      api.fillRect=function(x,y,w,h){
-        if(watch(this.canvas)&&w===1536&&h===304)window.bank={text:[],points:[]}
-        return fill.call(this,x,y,w,h)
-      }
-      api.fillText=function(t,...a){
-        if(watch(this.canvas))window.bank.text.push(String(t))
-        return text.call(this,t,...a)
-      }
-      api.translate=function(x,y){
-        if(watch(this.canvas))window.bank.points.push([x,y])
-        return move.call(this,x,y)
-      }
-    })
+    await observeStation(page)
     const frame=(ms=0)=>page.evaluate(async ms=>{
       await window.advanceTime(ms)
-      const {state:f,mode,cabin}=JSON.parse(window.render_game_to_text())
-      return {f,mode,cabin,bank:window.bank}
+      const {state:f,mode,cabin,capture}=JSON.parse(window.render_game_to_text())
+      return {f,mode,cabin,capture,bank:window.bank}
     },ms)
     const key=async k=>{await page.keyboard.press(k);return frame()}
     const click=async order=>{
@@ -68,11 +54,7 @@ try{
       notes.push({name,tick:f.tick,met:f.met,mode:f.authority,p,description,encoded})
       await shot(name)
       await checkLayout(page,name)
-      const missed=await page.locator('#bezel button:visible').evaluateAll(bs=>bs.flatMap(b=>{
-        const {x,y,width:w,height:h}=b.getBoundingClientRect()
-        return [4,h/2,h-4].every(v=>[5,w/2,w-5].every(u=>b.contains(document.elementFromPoint(x+u,y+v))))?[]:[b.dataset.order]
-      }))
-      assert.deepEqual(missed,[],name+' blocked '+missed.join('/'))
+      await checkCaps(page,name)
       return {f,bank}
     }
     await page.goto(base+'/flight.html?manual&probe&mute'+query)
@@ -158,6 +140,51 @@ try{
     const burn=await check('ignition',100)
     assert.ok(burn.f.pilot.staged&&burn.f.firing&8&&!burn.f.pilot.manualStages)
     assert.ok(burn.bank.text.includes('C32 BURN'))
+    // Fly all the way from our own steering and stage events. Approach
+    // each crossing using the displayed estimate, never a reference tick.
+    const manual=process.env.HAND_ORBIT==='1'
+    if(manual){
+      async function crossing(name,seconds,remaining,tolerance){
+        let sample=await frame()
+        for(let i=0;i<24&&remaining(sample.f)>0;i++){
+          const time=seconds(sample.f)
+          assert.ok(time!==null&&Number.isFinite(time),name+' has no estimate')
+          const ticks=Math.max(1,Math.floor(time*20*.9))
+          sample=await frame(ticks*50)
+        }
+        const {f}=sample
+        assert.ok(Math.abs(remaining(f))<=tolerance,name+' '+remaining(f))
+        assert.ok(await page.locator('#serviceBurn.onCue').isVisible())
+        await checkCaps(page,name)
+        await checkLayout(page,name)
+        await shot(name)
+        notes.push({name,tick:f.tick,met:f.met,reading:f.upper??f.insertion,
+          mass:f.mass,thrust:f.thrust,perigee:f.perigee,apogee:f.apogee})
+        return sample
+      }
+      const armed=await click('burnMode')
+      assert.ok(armed.f.upper.manual&&armed.bank.text.includes('01   C32-G'))
+      const near=await crossing('cutoff',f=>f.upper.cutIn,f=>f.upper.deltaV,1)
+      assert.ok((await key('F2')).f.upper.manual)
+      await page.locator('#photoMode').waitFor({timeout:5000})
+      const frozen=await frame(2000)
+      assert.ok(frozen.capture.photo)
+      await shot('photo')
+      same(near,frozen)
+      same(near,await key('Escape'))
+      await page.locator('#photoMode').waitFor({state:'hidden',timeout:5000})
+      assert.equal((await click('upperCut')).f.thrust,0)
+      const transfer=await frame(3000)
+      assert.equal(transfer.f.phase,'transfer')
+      assert.ok((await click('burnMode')).f.insertion.manual)
+      await crossing('ignition-sm',f=>f.insertion.igniteIn,f=>f.insertion.igniteIn,1)
+      const lit=await click('serviceStart')
+      assert.ok(lit.f.thrust>0&&lit.f.insertion.elapsed===0)
+      const raised=await crossing('cutoff-sm',f=>f.mass*f.insertion.deltaV/f.thrust,f=>f.insertion.deltaV,.25)
+      assert.ok(raised.f.perigee>lit.f.perigee&&raised.f.mass<lit.f.mass)
+      const quiet=await click('serviceCut')
+      assert.ok(quiet.f.thrust===0&&quiet.f.phase==='qualifying')
+    }
     const stable=await frame(9000000)
     assert.equal(stable.f.phase,'orbit')
     assert.equal(stable.f.pilot,undefined)
@@ -165,10 +192,20 @@ try{
     assert.ok(stable.bank.text.includes('ALT km'))
     assert.ok(!(await page.locator('#flightPage').isVisible()))
     await shot('orbit')
+    if(manual){
+      await key('F5')
+      const record=await page.evaluate(()=>localStorage.getItem('sitara.rehearsal.1'))
+      assert.ok(record)
+      const native=JSON.parse(execFileSync(process.env.NATIVE_PILOT??'../build/native/pilot',[],
+        {input:'restore '+record+'\n',encoding:'utf8'}))
+      assert.deepEqual(native.state,stable.f)
+      assert.equal(native.result,0)
+      console.log(tag,'manual upper + service, photo and native restore')
+    }
     notes.push({name:'orbit',tick:stable.f.tick,met:stable.f.met,lo:stable.f.coastMin,hi:stable.f.coastMax})
     assert.deepEqual(errors,[])
     await writeFile(dir+'/'+tag+'.json',JSON.stringify(notes,null,2))
-    console.log(tag,notes.length-1,'cue states, opposite controls, three manual events and orbit',stable.f.coastMin,stable.f.coastMax)
+    console.log(tag,notes.length-1,'instrument states, opposite controls, three stage decisions and orbit',stable.f.coastMin,stable.f.coastMax)
     await page.close()
   }
 }finally{await browser.close()}

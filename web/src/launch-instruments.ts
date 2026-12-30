@@ -155,16 +155,19 @@ export function launchInstruments(pilot:Pilot,canvas:HTMLCanvasElement){
   tabs.forEach((node,i)=>node.onclick=()=>choose(i))
   next.onclick=()=>choose((page+1)%pages.length)
   choose(0,false)
+  function eligible(f:Snapshot){
+    return f.role===1&&!f.escape?.fired&&!f.yard?.live&&!f.prep&&f.home.entry==null&&
+      ['countdown','ascent','transfer','circularizing','qualifying','orbit','failed'].includes(f.phase)&&
+      (!!f.authority||f.steering.active||pilot.events.some(e=>
+        (e.kind==='flight-control'||e.kind==='manual-upper'||e.kind==='manual-insertion')&&e.value!==0))
+  }
   function sync(f:Snapshot,visible:boolean){
-    const eligible=visible&&f.role===1&&!f.escape?.fired&&!f.yard?.live&&!f.prep&&f.home.entry==null&&
-      ['countdown','ascent','transfer','circularizing','qualifying','orbit','failed'].includes(f.phase)
     const hand=f.steering.active&&f.steering.mode==='hold'
     if(hand&&!holding)choose(3,false)
     else if(f.steering.active&&!inOrbit&&page===0)choose(2,false)
     inOrbit=f.steering.active
     holding=hand
-    const show=eligible&&(!!f.authority||inOrbit||pilot.events.some(e=>
-      (e.kind==='flight-control'||e.kind==='manual-insertion')&&e.value!==0))
+    const show=visible&&eligible(f)
     if(show===root.hidden)root.hidden=!show
     if(show)update(f)
     return show
@@ -175,5 +178,5 @@ export function launchInstruments(pilot:Pilot,canvas:HTMLCanvasElement){
     else choose(Number(k)-5)
     return true
   }
-  return {sync,key,reset:()=>{inOrbit=holding=false;nav.reset();choose(0,false)}}
+  return {sync,key,eligible,reset:()=>{inOrbit=holding=false;nav.reset();choose(0,false)}}
 }
