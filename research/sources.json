@@ -4444,5 +4444,14 @@
     "supports": "Adapter and umbilical forces can contribute to tip-off at release.",
     "limit": "Identifies additional uncertainties. No flight data for this payload.",
     "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X59",
+    "publisher": "ISRO",
+    "title": "LVM3 M2 OneWeb India-1 mission, page 4",
+    "url": "https://www.isro.gov.in/media_isro/pdf/Missions/LVM3/LVM3M2OneWebBrochure.pdf#page=4",
+    "supports": "Liquid core ignition at 111 s during the solid burn. The event table lists 42.696 km altitude and 130.2 s booster separation.",
+    "limit": "Mission sequence for a conventional LVM3. No player design parameters or human-rated mission timing.",
+    "reviewed": "2026-12-30"
   }
 ]

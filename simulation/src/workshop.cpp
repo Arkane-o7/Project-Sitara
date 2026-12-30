@@ -8,6 +8,8 @@
 namespace sitara::works {
 namespace {
 constexpr double h=.05, boosterFlow=data::booster_load/data::booster_span;
+// Flight-school reminder during manual core starts. It never fires the stage.
+constexpr int pilotLightPrompt=111*20;
 constexpr double radial=3.92, boosterCentre=12.1;
 constexpr double motorMass=780, cryoMass=510;
 constexpr double limit(double x,double low,double high) {return std::clamp(x,low,high);}
@@ -108,6 +110,7 @@ void Workshop::prepare(Design candidate,int epoch,long long firstTick) {
     start=epoch;
     departure=firstTick;
     design=std::move(candidate);
+    coreTrigger=design.coreDelay<0?-1:design.coreDelay*20;
     for(auto s:design.stages)fuel.push_back(s.capacity()*(s.fill*.01));
     solids=design.pairs*2;
     solidFuel=solids?data::booster_load:0.;
@@ -121,7 +124,8 @@ void Workshop::prepare(Design candidate,int epoch,long long firstTick) {
     sample();
     const auto first=design.stages.front();
     const auto air=atmosphere(peak).pressure/101325.;
-    lift=(first.exhaust(air)*first.rate()+solids*boosterFlow*solidJet(air))/(g0*startMass);
+    const auto liquid=liquidEnabled()?first.exhaust(air)*first.rate():0.;
+    lift=(liquid+solids*boosterFlow*solidJet(air))/(g0*startMass);
 
     // Ideal vacuum delta-v. Resolve parallel and serial burns in event order.
     double kg=startMass;
@@ -135,11 +139,16 @@ void Workshop::prepare(Design candidate,int epoch,long long firstTick) {
         const auto s=design.stages[i];
         double remaining=fuel[i];
         if(!i&&solids) {
-            const double parallel=std::min(data::booster_span,remaining/s.rate());
+            // The manual case quotes the boost-then-core ideal. During
+            // flight an early light changes the overlap on the actual tick.
+            const double lead=design.coreDelay<0?data::booster_span:design.coreDelay;
+            const double overlap=data::booster_span-lead;
+            burn(0,solids*boosterFlow*lead,0);
+            const double parallel=std::min(overlap,remaining/s.rate());
             const double consumed=std::min(remaining,parallel*s.rate());
             burn(consumed,solids*boosterFlow*parallel,s.exhaust(0));
             remaining-=consumed;
-            burn(0,solids*boosterFlow*(data::booster_span-parallel),0);
+            burn(0,solids*boosterFlow*(overlap-parallel),0);
             kg-=solids*data::dry[HS1];
         }
         burn(remaining,0,s.exhaust(0));
@@ -267,7 +276,7 @@ double Workshop::cue() const {
     const auto air=atmosphere(altitude());
     const double ratio=air.pressure/101325.;
     const auto solid=solids*solidJet(ratio)*std::min(solidFuel,boosterFlow*h)/h;
-    const double liquid=stage.exhaust(ratio)*std::min(fuel[active],stage.rate()*(lever*.01)*h)/h;
+    const double liquid=liquidEnabled()?stage.exhaust(ratio)*std::min(fuel[active],stage.rate()*(lever*.01)*h)/h:0.;
     const auto acceleration=(liquid+solid)/mass().kg;
     if(acceleration<=0)return pitch;
     const auto rel=body.s.v-spin.cross(body.s.r)-windAt(body.s.r,world(),data::wind);
@@ -315,7 +324,7 @@ void Workshop::advance() {
         }
     }
     throttle=burn.mode==Burn::firing?1.:inserted?0.:lever*.01;
-    if(fuel[active]<=0)throttle=0.;
+    if(fuel[active]<=0||!liquidEnabled())throttle=0.;
     if(assisted)throttle=std::min(throttle,std::max(0.,(m.kg*g0*5.-boosterThrust)/full));
     auto spent=std::min(fuel[active],stage.rate()*throttle*h);
     if(burn.mode==Burn::firing) {
@@ -324,6 +333,7 @@ void Workshop::advance() {
         spent=std::min(spent,required);
         throttle=spent/(stage.rate()*h);
     }
+    if(active==0&&spent>0&&coreLit<0)coreLit=tick;
     thrust=spent/h*stage.exhaust(airRatio);
     const double acceleration=(thrust+boosterThrust)/m.kg;
     if(assisted && !inserted && acceleration>0)
@@ -486,6 +496,11 @@ void Workshop::snapshot(std::ostream& out) const {
        <<",\"finish\":"<<burn.finish<<",\"delivered\":"<<burn.delivered<<",\"request\":";
     xyz(out,burn.request);out<<'}';
     if(meeting.mode!=Meeting::idle){out<<",\"meeting\":";meeting.snapshot(out);}
+    if(design.coreDelay){
+        out<<",\"ignition\":{\"delay\":"<<design.coreDelay<<",\"trigger\":"<<coreTrigger<<",\"first\":"<<coreLit;
+        if(coreTrigger<0)out<<",\"prompt\":"<<pilotLightPrompt;
+        out<<'}';
+    }
     if(design.payload==6)
         out<<",\"busLink\":"<<busLink<<",\"pairReady\":"<<alignedForRelease();
     out<<",\"twins\":";twins.snapshot(out);
@@ -536,7 +551,12 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
                    s.engines<1||s.engines>4||s.fill<5||s.fill>100)return "Invalid stage";
                 next.stages.push_back(s);
             }
-            if(!end())return "Invalid blueprint";
+            if(!end()){
+                std::string option;
+                if(!motors||!(in>>option>>next.coreDelay)||!end()||option!="light"||
+                    !next.coreDelay||next.coreDelay< -1||next.coreDelay>data::booster_span)
+                    return "Choose core ignition during booster flight or at liftoff";
+            }
             prepare(std::move(next),start);
             return nullptr;
         }
@@ -811,7 +831,14 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
             }
             return "Use the satellite controls";
         }
+        if(command=="ignite"&&end()){
+            if(liquidEnabled()||burn.running()||!fuel[active])return "Core start is unavailable";
+            if(!lever||inserted)return "Set liquid power before starting the core";
+            coreTrigger=tick;
+            return nullptr;
+        }
         if(command=="preview" || command=="plan") {
+            if(!liquidEnabled())return "Light the core before planning a burn";
             int delay{},forward{},up{},normal{};
             if(!(in>>delay>>forward>>up>>normal)||!end()||delay<0||delay>7200)
                 return "Use a delay of 0 to 7200 seconds and whole metres per second";
@@ -855,6 +882,7 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
             if(reached())return "Orbit reached. Cut liquid power to coast";
             if(!automatic && ((solids&&!solidFuel)||(!solids&&!fuel[active]&&active+1<fuel.size())))
                 return "Press Enter to release the empty stage";
+            if(!solidFuel&&!liquidEnabled())return "Light the core or release the stage";
             if(!solidFuel&&(!lever||!fuel[active]))return "No thrust. Resume time or throttle up";
             const auto index=active;
             const int count=solids;
@@ -864,7 +892,8 @@ std::string Workshop::request(std::string_view line,bool* accepted) {
             const bool already=std::abs(cue()-pitch)>=6.;
             for(int i=1;i<=1800 && !done();++i){
                 advance();
-                if(done()||solids!=count||active!=index||(solids&&!solidFuel)||
+                if(done()||tick==coreTrigger||(coreTrigger<0&&tick==pilotLightPrompt)||
+                   solids!=count||active!=index||(solids&&!solidFuel)||
                    (wet&&!fuel[active])||(altitude()>150000&&reached()))break;
                 if(i%10==0 && (i>=80||!already) && std::abs(cue()-pitch)>=6.)break;
             }

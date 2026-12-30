@@ -164,6 +164,44 @@ std::string Programme::request(std::string_view line) {
         else if(active)return reply("Invalid blueprint");
         return response;
     }
+    if(line.starts_with("trial ")){
+        if(active||bench.launched||bench.design.stages.empty()||!bench.design.pairs)
+            return reply("Choose a design with boosters in the Hangar");
+        if(line.size()>40)return reply("Invalid trial");
+        auto design=bench.design;
+        int fleet=0;
+        std::istringstream args{std::string(line.substr(6))};
+        args.imbue(std::locale::classic());
+        if(!(args>>design.coreDelay)||args.peek()!=' '||!(args>>fleet)||
+           args.peek()!=std::char_traits<char>::eof()||
+           design.coreDelay< -1||design.coreDelay>data::booster_span||fleet<0||fleet>1)
+            return reply("Check trial time and programme");
+        // Match depart's fractional epoch, but fly a separate workshop.
+        // Never send a test launch to the live roster or advance its clock.
+        const long long epoch=!fleet?-1:ships.empty()?bench.start*20LL:clock;
+        Workshop test;
+        test.prepare(std::move(design),bench.start,epoch);
+        // An overload is detected at the start of a step, before the
+        // translational clock advances. Log attempted steps for replay too.
+        int steps=0;
+        if(test.lift>1.){
+            test.launched=true;
+            while(!test.inserted&&!test.done()&&steps<24000){
+                test.advance();
+                ++steps;
+            }
+        }
+        auto response=reply();
+        response.pop_back();
+        std::ostringstream chart;
+        chart.imbue(std::locale::classic());
+        chart<<std::boolalpha<<std::setprecision(16)<<",\"preview\":";
+        test.snapshot(chart);
+        chart<<",\"trialSteps\":"<<steps<<",\"trace\":";
+        test.trace(chart);
+        chart<<'}';
+        return response+chart.str();
+    }
     if(!active)return bench.request(line);
     if(line=="alignpair"||line=="unpack")return deployPair(line=="alignpair");
     if(preview||confirm){

@@ -524,6 +524,7 @@ For the analytic test, take P01's Earth gravitational parameter of 398600.435507
 | X56 | [ISRO · SpaDeX mission and January drift update](https://www.isro.gov.in/ISRO_EN/mission_SpaDeX.html) | Separation sequence from 20 km to 3 m and actual excess drift during an approach. | Same mission as X01. This was a co-launch. Setu uses different vehicles and launch times. |
 | X57 | [Rocket Lab · Advanced Lightband user’s manual 2003336F, section 4.17](https://www.rocketlabusa.com/assets/Uploads/2003336F-Advanced-Lightband-Users-Manual.pdf#page=23) | Spring work, relative speed and reduced mass during separation. | Different hardware. No Indian dispenser dimensions or performance. |
 | X58 | [Arianespace · Vega C user’s manual, issue 0 revision 0](https://www.ariane.group/app/uploads/sites/4/2024/10/Vega-C-users-manual-Issue-0-Revision-0-1.pdf#page=50) | Adapter and umbilical forces can contribute to tip-off at release. | Identifies additional uncertainties. No flight data for this payload. |
+| X59 | [ISRO · LVM3 M2 OneWeb India-1 mission, page 4](https://www.isro.gov.in/media_isro/pdf/Missions/LVM3/LVM3M2OneWebBrochure.pdf#page=4) | Liquid core ignition at 111 s during the solid burn. The event table lists 42.696 km altitude and 130.2 s booster separation. | Mission sequence for a conventional LVM3. No player design parameters or human-rated mission timing. |
 
 ## Evidence protocol
 

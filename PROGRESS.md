@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · [Core start and launch trials](research/ignition.md)
+
+- In the crew checkout, arambh01 and arambh04 rejected the new blueprint and trial commands before implementation. Arambh05 found a mismatch at breakup. Replaying attempted steps also captures the failing overload check. Arambh08-before-cue jumped to 124.5 s in hand flight. Arambh09 now stops at 111 s with no liquid thrust yet.
+- Rebuilt both pilot targets. `python3 tests/core_ignition.py --wasm build/wasm/pilot.mjs` and `python3 tests/ignition_trial.py --wasm build/wasm/pilot.mjs` agreed across 84 and 53 commands. All five previews matched launched flights and traces. Forecasting on the programme clock left the roster unchanged. Arambh09adj passed 23 CTest cases. Both docking missions, return, independent orbit reference, web types, kit, 58 prepared inputs and archive checks passed. Logs in `artifacts/verify/arambh09*`. Count before that run was 120.923 GB, projected 52.10 GB free.
+- The before check arambh10-before-aarambh found no timing controls on 4185. Integrate the builder and pilot controls next. The Web 44 archive on 4394 continues its separate test run.
+
 ## 2026-12-30 UTC · M5 · [Web 44 on disk](documentation/sangam.md#web-44)
 
 - Verified 356655d on both GitHub branches. Sang21 built the ZIP-only local package from the clean crew checkout and compared all 101 extracted files. From main run `python3 .local/crew-loop/artifacts/package/Sitara-Web-44-Sangam/serve_web.py --port 4394`. The server checked 88 inputs and hangar.html returned HTTP 200. The 121,206,614-byte local archive and SHA-256 are recorded in the guide. Sang22 on 4394 is the offline test pass. Before it, storage counted 120.737 GB including the engine and movies. The initial forecast left 50.08 GB free after a 2.42 GB allowance. The earlier Setu suite occupied about 0.50 GB.

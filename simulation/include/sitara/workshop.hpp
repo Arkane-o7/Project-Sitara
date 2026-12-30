@@ -26,6 +26,8 @@ struct Stage {
 };
 struct Design {
     int payload{}, pairs{};
+    // First liquid stage only. Zero at liftoff, -1 on pilot command.
+    int coreDelay{};
     std::vector<Stage> stages;
     double payloadMass() const;
     double payloadLength() const;
@@ -86,6 +88,8 @@ struct Workshop {
     unsigned active{};
     long long departure{-1};  // Common 20 Hz epoch. Negative in isolated flights.
     int tick{}, solids{}, lever{100}, bank{}, start{7200};
+    int coreTrigger{},coreLit{-1};
+    bool liquidEnabled() const {return active>0||(coreTrigger>=0&&tick>=coreTrigger);}
     double pitch{90}, heading{90}, solidFuel{}, peak{}, peakQ{}, load{}, peakLoad{};
     double thrust{}, boosterThrust{}, pressure{}, startMass{}, estimate{}, lift{}, throttle{};
     bool launched{}, assisted{true}, automatic{true}, inserted{}, impact{}, torn{};
