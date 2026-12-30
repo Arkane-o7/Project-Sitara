@@ -27,6 +27,7 @@ export function marsCoast(s:State,c:PlanetRoute|undefined,action:'short'|'approa
 export function planetHUD(s:State,c:PlanetRoute|undefined,coasting:boolean){
   const m=s.planet
   if(!m)return
+  text('remoteFuel','Δv left')
   $('#moonControls').hidden=$('#moonData').hidden=false
   const burn=isBurning(s)
   const ahead=c&&s.tick<c.arrival&&!m.captured

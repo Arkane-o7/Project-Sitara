@@ -2,6 +2,13 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · [Fly Indu](documentation/indu.md)
+
+- Crew descent14 started with no mission. descent15–17 reached the missing surface on guided, diversion and cutoff routes. descent18 caught BufferAttribute typing. descent19 passed on both tiers at tick 7135254. Compare descent15-ui.jpg, descent18-ref.jpg, descent19-gl.jpg and descent19-landing/gpu-surface.png in artifacts/verify. The contact shadow on Low is approximate. Refine regolith, shadow, sharp rim and screen layout.
+- descent20-landing-live on WebGL 2 reached 7135478, matching its separate forecast, saved a still and WebM and reopened the site. descent21 decoded 35 samples, audio and video ended at 8.559 and 8.591 s and the muted peak was zero. No audible check. The storage forecast was 116.859 GB, 56.48 GB free after writes.
+- descent22 failed the offline manual test before adding the controls. descent23 passed types, kit, inputs and manual and exposed a foot endpoint of 1.7799999999999998 m. Lerp to the explicit 1.78 m endpoint. descent24-fleet passed and descent24-manual-keys on short and small passed steering, tilt, power, crash and retry. See descent24-p.jpg and descent24-l.jpg. Tighten the time and caption rows. descent25-divert on both backends replayed the 32 km diversion, 10.891° slope and tick 7135978. descent25-moon restored Chandra at 7217590.
+- Commands and limits in the flight guide. Continue in the Hangar on 4185. Web 40, the revised instrument layout, native client rendering and target hardware checks remain pending.
+
 ## 2026-12-30 UTC · M5 · [Indu lunar landing physics](research/lunar-landing.md)
 
 - After descent06, crew descent07 matched 85 landing commands and 71 lunar sortie commands. descent08 caught a phase one tick late with ordinary step input. descent09 fixed the check at the exact end tick, and descent10 compared the unpowered arc and free fall with DOP853. See [the procedure and measured results](research/lunar-landing.md#verification).

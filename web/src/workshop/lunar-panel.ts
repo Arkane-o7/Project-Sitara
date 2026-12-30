@@ -9,7 +9,8 @@ export function lunarHUD(s:State,route:Route|undefined,coasting:boolean){
   const j=s.journey
   button('correctMars').hidden=true
   $('#moonControls').hidden=$('#moonData').hidden=!j
-  if(!j)return
+  if(!j||s.landing)return
+  text('remoteFuel','Δv left')
   text('remoteHeight','Moon alt.')
   text('remoteSpeed','Speed')
   text('remoteClimb','Vertical')

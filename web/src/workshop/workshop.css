@@ -560,3 +560,54 @@ button:active:not(:disabled){filter:brightness(1.17)}
     font-size:11px;line-height:1.23;max-width:94%}
   #interface:has(#moonControls:not([hidden])) #caption{bottom:calc(138px + env(safe-area-inset-bottom));padding:3px 7px}
 }
+
+/* Indu. Show the direction pad only when the player takes control. */
+#landControls{position:absolute;inset:auto 8px max(16px,env(safe-area-inset-bottom));width:fit-content;
+  max-width:calc(100% - 16px);margin:auto;display:flex;align-items:center;gap:18px;padding:12px 14px;
+  border:1px solid var(--line);border-radius:12px;pointer-events:auto;background:#08121eef}
+.leg{min-width:114px}
+#legData{color:var(--mint);font:15px var(--mono);display:block;margin-top:3px}
+#landPad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#landKeys{display:flex;align-items:center;gap:6px}
+#landPad button,#landKeys button:not(.bright){background:#172c41;border-color:var(--line)}
+#landPad button:hover,#landKeys button:not(.bright):hover{background:#274761}
+#landPad button{min-width:52px;min-height:38px;padding:0 6px}
+#landKeys #landCut,#moonData .danger{color:#ffae88}
+#flight:has(#landControls:not([hidden])) #cameras{bottom:108px}
+#flight:has(#landPad:not([hidden])) #cameras{bottom:144px}
+.landingPlan .burnGrid{grid-template-columns:1fr 38%;align-items:center}
+.landingPlan .moonSummary{grid-template-columns:auto 1fr}
+.landingPlan .moonSummary b:first-of-type{font-size:12px}
+#landOpen{min-width:78px}
+@media(max-width:880px),(max-height:650px){
+  #landControls{gap:8px;padding:7px;bottom:max(6px,env(safe-area-inset-bottom))}
+  #landPad button,#landKeys button{min-width:38px;min-height:34px;font-size:12px;padding:0 8px}
+  #landKeys{gap:4px}
+  #landPad{gap:3px}
+  #legData{font-size:12px}
+  #landOpen{min-width:48px}
+  .leg{min-width:78px}
+  .leg small{font-size:10px}
+  #flight:has(#landControls:not([hidden])) #cameras{bottom:68px}
+  #flight:has(#landPad:not([hidden])) #cameras{bottom:102px}
+  .landingPlan .moonSummary b:first-of-type{font-size:11px}
+}
+@media(max-width:585px) and (orientation:portrait){
+  #landControls{display:grid;width:auto;gap:6px}
+  #landPad{grid-template-columns:repeat(6,1fr)}
+  #landPad button,#landKeys button{padding-inline:4px}
+  #landKeys button{flex:1}
+  .leg{display:flex;gap:8px;align-items:center;justify-content:center}
+  #legData{margin-top:0}
+  #flight:has(#landControls:not([hidden])) #cameras{bottom:calc(88px + env(safe-area-inset-bottom))}
+  #flight:has(#landPad:not([hidden])) #cameras{bottom:calc(126px + env(safe-area-inset-bottom))}
+}
+@media(max-height:430px) and (orientation:landscape){
+  #landControls{padding:4px;bottom:4px}
+  #landPad button,#landKeys button{padding:1px 5px;min-height:30px}
+  #landKeys{display:grid;grid-template-columns:1fr 1fr}
+  #landControls:has(#landPad[hidden]) #landKeys{display:flex}
+  #flight:has(#landControls:not([hidden])) #cameras{bottom:51px}
+  #flight:has(#landPad:not([hidden])) #cameras{bottom:86px}
+  .landingPlan .moonSummary b:first-of-type{font-size:10px}
+}

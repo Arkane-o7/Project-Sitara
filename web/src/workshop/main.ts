@@ -5,6 +5,8 @@ import {openScene} from './scene'
 import {suitControls} from './spacewalk'
 import {pairControls} from './docking'
 import {orbitPanel} from './orbit-panel'
+import {landerControls,landingPanel} from './landing-panel'
+import {location as landingLocation} from './landing-advice'
 import {lunarHUD,lunarPanel,interval} from './lunar-panel'
 import {planetPanel,planetHUD,marsCoast} from './planet-panel'
 import {Simulator,canTransfer,canCapture,canRetarget,type PlanetRoute,onWalk,isBurning,canPlan,canDepart,type Route,type State,type Design} from './vehicle'
@@ -77,6 +79,7 @@ async function start(){
       // Changing the controlled craft must not issue a new build command.
       // Its design is applied to the editor only after leaving the flight.
       if(reply.state.journey||requested.route)await view.prepareMoon()
+      if(reply.state.landing)await view.prepareLanding()
       run=requested
       state=reply.state
       view.rebuild(run.ship,state)
@@ -164,7 +167,7 @@ async function start(){
   function help(){
     if(panel.open){panel.close();return}
     open('How to play')
-    manual(playing,playing&&!!state.twins,playing&&!!state.journey,playing&&onWalk(state),playing&&(!!state.planet||run?.goal===8))
+    manual(playing,playing&&!!state.twins,playing&&!!state.journey,playing&&onWalk(state),playing&&(!!state.planet||run?.goal===8),playing&&!!state.landing)
     if(playing){
       const soundPanel=tag('details')
       soundPanel.append(tag('summary','Sound and captions'))
@@ -193,6 +196,16 @@ async function start(){
     if(line.startsWith('jet ')||line==='hold'||line==='undock')rate(1)
     commands.push(line)
   })
+  const lander=landerControls(()=>state,line=>{
+    if(!playing||photo||panel.open||!state.landing||state.phase!=='flying')return
+    if(line==='nextland'||line==='step 100'){
+      if(commands.includes(line))return
+      pause(true)
+      residual=0
+    }
+    rate(1)
+    commands.push(line)
+  },()=>void planLanding().catch(fail))
   function telemetry(){
     const s=state
     if(!run)return
@@ -212,6 +225,7 @@ async function start(){
     lunarHUD(s,run.route,coasting)
     planetHUD(s,run.planetRoute,coasting)
     suit.draw(s,run.ship)
+    lander.draw(s,run.ship.payload,coasting)
     if(s.twins||s.journey||s.planet||onWalk(s))return
     text('angles',Math.round(s.pitch)+'° ↑  '+Math.round(s.yaw)%360+'°')
     text('assist',steer?'Guidance on':'Guidance off')
@@ -225,7 +239,7 @@ async function start(){
     button('planOrbit').hidden=!plan
     button('stopBurn').hidden=!burning
     const deploying=!button('deploy').hidden||!button('leaveLab').hidden
-    const lunar=(run.goal===6||run.goal===3&&!deploying)&&canDepart(s)
+    const lunar=(run.goal===6||run.goal===9||run.goal===3&&!deploying)&&canDepart(s)
     const mars=(run.goal===8||run.goal===3)&&!run.slot&&canTransfer(s,run.ship)
     button('moonOpen').hidden=!lunar
     button('marsOpen').hidden=!mars
@@ -357,7 +371,7 @@ async function start(){
     if(state.inserted&&!previous.inserted&&!isBurning(state)){
       power=0
       rate(1)
-      tell(active.goal===8?'Parking orbit · Choose Fly to Mars.':active.goal===7?'Orbit reached · Press Enter to go outside.':active.goal===6?'Parking orbit · Choose Fly to Moon.':active.ship.payload===4?'Orbit reached · Deploy the satellites.':'Orbit reached · Press 4 for the map or P to plan a burn.')
+      tell(active.goal===8?'Parking orbit · Choose Fly to Mars.':active.goal===7?'Orbit reached · Press Enter to go outside.':[6,9].includes(active.goal)?'Parking orbit · Choose Fly to Moon.':active.ship.payload===4?'Orbit reached · Deploy the satellites.':'Orbit reached · Press 4 for the map or P to plan a burn.')
     }
     if(line==='cancel'&&!state.journey)delete active.route
     if(!state.planet&&!isBurning(state))delete active.planetRoute
@@ -371,6 +385,17 @@ async function start(){
       camera('chase')
       held.clear()
       rate(1)
+    }
+    if(state.landing){
+      const leg=state.landing.mode
+      if(!previous.landing||leg!==previous.landing.mode){
+        if(!previous.landing){held.clear();camera('chase');rate(1)}
+        if((!previous.landing||leg==='survey')&&!active.slot&&state.phase==='flying'){
+          active.landingSave={log:[...active.log],tick:state.tick,maxHeight:state.maxHeight}
+        }
+        if(leg==='survey'&&speed()>1){rate(1);pause(true)}
+        save()
+      }else if(line!=='nextland'&&!line.startsWith('step '))save()
     }
     if(!previous.journey&&state.journey&&view.mode()==='track')camera('chase')
     const lab=state.lab
@@ -432,8 +457,8 @@ async function start(){
       draw()
       if(state.phase!=='flying'){
         files.stop()
-        save()
-        report()
+        pause(true)
+        if(state.phase!=='landed')report()
       }
     }finally{busy=false}
   }
@@ -441,9 +466,32 @@ async function start(){
     while(busy)await new Promise(resolve=>setTimeout(resolve,1))
   }
   let forecast:State|undefined
+  async function planLanding(){
+    if(!playing||!run||photo||coasting||panel.open||button('landOpen').hidden)return
+    open('Land on the Moon')
+    await settle()
+    if(!panel.open||state.landing||!state.journey?.captured){panel.close();return}
+    pendingCleanup=landingPanel(sim,v=>{forecast=v;dirty=true},async line=>{
+      if(!forecast||busy||!run)throw Error('Wait for a forecast before release.')
+      busy=true
+      button('closePanel').disabled=true
+      try{
+        await view.prepareLanding()
+        await execute(line)
+        if(!state.landing)throw Error('The flight changed. Check your orbit.')
+        commands=[]
+        defaults(state)
+        pause(true)
+        residual=0
+        telemetry()
+        cleanPanel()
+        panel.close()
+      }finally{busy=false;button('closePanel').disabled=false}
+    })
+  }
   async function planOrbit(lunar=false,mars=false){
     const trim=()=>canRetarget(state,run?.planetRoute)
-    const allowed=()=>mars?(state.planet?canCapture(state)||trim():!!run&&!run.slot&&canTransfer(state,run.ship)):lunar?(state.journey?!isBurning(state):canDepart(state)):canPlan(state)
+    const allowed=()=>!state.landing&&(mars?(state.planet?canCapture(state)||trim():!!run&&!run.slot&&canTransfer(state,run.ship)):lunar?(state.journey?!isBurning(state):canDepart(state)):canPlan(state))
     if(!playing||photo||panel.open||!allowed()||coasting)return
     cleanPanel()
     const original=view.mode()
@@ -534,7 +582,7 @@ async function start(){
   button('correctMars').onclick=button('marsOpen').onclick=toMars
   button('lunarBrake').onclick=()=>state.planet?toMars():toMoon()
   async function coast(ticks:number){
-    if(!run||!playing||coasting||panel.open||photo||(!state.journey&&!state.planet)||isBurning(state)||ticks<=0)return
+    if(!run||!playing||coasting||panel.open||photo||state.landing||(!state.journey&&!state.planet)||isBurning(state)||ticks<=0)return
     const target=state.tick+ticks
     coasting=true
     stopCoast=false
@@ -619,8 +667,9 @@ async function start(){
   }
   function report(){
     if(!run)return
-    const ended=state.phase!=='flying'
-    open(ended?(state.planet?'Probe lost':state.phase==='impact'?'Surface impact':'Vehicle lost'):'Flight log')
+    const touchdown=state.phase==='landed'
+    const ended=state.phase!=='flying'&&!touchdown
+    open(touchdown?'Soft touchdown':ended?(state.planet?'Probe lost':state.phase==='impact'?'Surface impact':'Vehicle lost'):'Flight log')
     if(ended)button('closePanel').hidden=true
     contents.append(tag('h3',run.ship.name+' · T+'+clock(state.time)),
       tag('p',run.winner?'Goal met. '+missions[run.goal].title:missions[run.goal].brief),
@@ -631,7 +680,26 @@ async function start(){
       distance(m.periapsis)+' × '+distance(m.apoapsis):'Closest so far '+distance(m.minimum))+' · '+
       m.propellant.toFixed(1)+' kg left · '+Math.floor(state.reserve)+' m/s · '+m.lightTime.toFixed(1)+' s one-way signal time'))
     const j=state.journey
-    if(j)contents.append(tag('p','Moon · '+(j.impact?'Surface impact':j.captured?
+    const d=state.landing
+    if(d){
+      contents.append(tag('p',landingLocation(d)+' · '+d.vertical.toFixed(2)+' m/s vertical · '+d.speed.toFixed(2)+
+        ' m/s drift · '+d.slope.toFixed(1)+'° slope · '+d.fuel.toFixed(1)+' kg left'))
+      if(run.landingSave){
+        const previous=run,checkpoint=run.landingSave
+        const retry=action(checkpoint.tick===d.release?'Retry from release':'Retry final approach',()=>{
+          const copy=structuredClone(previous)
+          Object.assign(copy,checkpoint,{log:[...checkpoint.log],id:crypto.randomUUID(),phase:'flying',
+            winner:false,met:checkpoint.tick*.05,started:Date.now()})
+          files.stop()
+          save()
+          playing=false
+          run=undefined
+          void restore(copy,true).catch(fail)
+        })
+        retry.id='tryDescent'
+        contents.append(row(retry))
+      }
+    }else if(j)contents.append(tag('p','Moon · '+(j.impact?'Surface impact':j.captured?
       distance(j.periapsis)+' × '+distance(j.apoapsis):'Closest so far '+distance(j.minimum))+' · '+Math.floor(state.reserve)+' m/s left'))
     const lab=state.lab
     if(lab)contents.append(tag('p',(lab.fixed?'Array connected':'Array offline')+' · '+lab.energy.toFixed(2)+
@@ -640,12 +708,12 @@ async function start(){
     const t=state.twins
     if(t)contents.append(tag('p','Saathi · '+t.docks+' captures · '+(t.contactSpeed*1000).toFixed(1)+
       ' mm/s last contact · '+t.received.toFixed(2)+' Wh delivered · '+t.a.fuel.toFixed(3)+' kg chaser fuel'))
-    if(!ended)contents.append(row(action('Continue flying',()=>panel.close(),'bright')))
+    if(!ended)contents.append(row(action(touchdown?'Look around':'Continue flying',()=>panel.close(),'bright')))
     contents.append(row(action('Back to hangar',()=>void returnToShip().catch(fail),ended?'bright':''),
       action('Retry',()=>void returnToShip(true).catch(fail))))
     if(!ended)contents.append(tag('p','Returning to the hangar saves this flight under My rockets.'))
   }
-  async function restore(r:Mission){
+  async function restore(r:Mission,attempt=false){
     if(playing||busy)return
     void audio.enable()
     if(r.slot){await switchCraft(r.slot);return}
@@ -666,12 +734,19 @@ async function start(){
         throw Error('This recording belongs to another simulation revision.')
       if(latest.journey||r.route)await view.prepareMoon()
       if(latest.planet||r.planetRoute)await view.prepareMars()
+      if(latest.landing)await view.prepareLanding()
+      if(attempt){
+        if(!latest.landing)throw Error('This recording has no lander.')
+        r.periapsis=latest.periapsis
+        r.apoapsis=latest.apoapsis
+        archive.data.runs.unshift(r)
+      }
       state=latest
       run=r
       panel.close()
       pause(true)
       ready()
-      tell('Flight restored · Space resumes')
+      tell(latest.phase==='landed'?'Touchdown · F2 for a photo':'Flight restored · Space resumes')
     }catch(e){
       await shop.start()
       contents.replaceChildren(tag('p',String(e)))
@@ -683,7 +758,7 @@ async function start(){
     library(archive,shop.design(),d=>{panel.close();shop.load(d)},r=>void restore(r).catch(fail))
   }
   panel.addEventListener('close',()=>{if(!panel.open)button('closePanel').hidden=false})
-  panel.oncancel=e=>{if(busy||playing&&state.phase!=='flying')e.preventDefault()}
+  panel.oncancel=e=>{if(busy||playing&&state.phase!=='flying'&&state.phase!=='landed')e.preventDefault()}
   button('assist').onclick=changeAssist
   button('automatic').onclick=()=>{auto=!auto;helm()}
   button('pause').onclick=()=>pause(!paused)
@@ -771,6 +846,7 @@ async function start(){
     if(k==='f2'||photo&&k==='escape'){e.preventDefault();if(!e.repeat)composeView(!photo);return}
     if(photo)return
     if((k===' '||k==='enter')&&e.target instanceof HTMLButtonElement&&e.target.matches(':focus-visible'))return
+    if(lander.key(k,e.repeat)){e.preventDefault();return}
     if(suit.key(state,k,e.repeat)){e.preventDefault();return}
     if(k==='n'&&!state.twins&&!e.repeat){
       e.preventDefault()
@@ -804,7 +880,7 @@ async function start(){
       return
     }
     if(e.repeat)return
-    if(k===' ')pause(!paused)
+    if(k===' '&&state.phase==='flying')pause(!paused)
     else if(k==='p'){
       if(canPlan(state))void planOrbit().catch(fail)
       else tell('Coast in orbit above 100 km with fuel to change orbit.')

@@ -25,6 +25,7 @@ GLBS = {"rig.glb", "pad.glb", "pad-low.glb", "vehicle.glb", "vehicle-low.glb",
         "recovery.glb", "recovery-low.glb", "hall.glb", "hall-low.glb"}
 COPIES = {**{k: ROOT/"build/wasm"/k for k in WASM},
           **{k: ROOT/"build/assets"/k for k in GLBS | {"assembly.json", "hall.json"}},
+          "landing.sit": ROOT/"assets/moon/landing.sit",
           "shore.bin": ROOT/"assets/earth/shore.sit",
           "credits.csv": ROOT/"assets/credits.csv",
           "fixture.json": ROOT/"tests/fixtures/circular_orbit.json",

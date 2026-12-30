@@ -1,5 +1,5 @@
 # Known issues and untested targets
-- [Indu](research/lunar-landing.md) has a tested simulation path in the native and WASM pilots. Browser controls, camera, craft and ground, live replay and native display are pending. The local grid is about 59 m at its finest. Ideal guidance and a central contact envelope omit subpixel obstacles, pad compression and rollover.
+- [Indu](documentation/indu.md) runs in the browser. Flight timing changes the predicted slope. The finest real grid spacing is about 59 m. Small features, foot motion, night exposure and flight hardware are estimated. The contact envelope omits foot loads and rollover. Landing ends the flight. Solo retries use a logged checkpoint. Fleet retries start a fresh launch. Native visuals and real low-end hardware remain open.
 
 - [Lohit 01](documentation/lohit.md) has a flyable Mars transfer and orbit in [Web 39](documentation/lohit.md#web-39). Currently solo, with bounded dates, assisted probe attitude, visual solar deployment, estimated atmospheric lighting, static Viking colour with kilometre-scale position uncertainty and no live command delay. No Mars landing. [Numerics and limits](research/mars-flight.md) cover the smoothed areoid, sampled terrain and estimated course correction jets. Live capture tests are muted. Physical low-end hardware and native client visuals remain open.
 

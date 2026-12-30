@@ -164,6 +164,24 @@ V cycles the cameras. Try a clean photo on Approach. Choose Brake at the
 pass and compare the suggested burn with a weaker one. Flyby means you
 will leave the Moon. Too much braking can send you into the ground.
 This uncrewed experiment uses a fictional restartable upper stage.
+
+Land on the Moon
+
+Indu 01 in My rockets carries a fictional robotic lander. Launch and
+choose 100x. In Earth orbit use Fly to Moon, Depart and Closest pass.
+Choose Brake and Brake now. Select Land to see a touchdown prediction.
+Change the 22 to 45 km low point to find a gentler slope. Release lander
+separates the two covers and the carrier. Space lets you see the legs unfold.
+N advances through engine cutoff, braking, approach, 150 m and touchdown.
+
+At 150 m use Steer. Tap W/S to move forward or back, A/D to move sideways
+and Q/E to rise or sink. H or Hover cancels drift. Space runs the clock.
+G resumes guided descent. Direct flight uses W/S and A/D for tilt,
+[ and ] for thrust. X cuts power. Momentum remains after each command.
+Descend at up to 2 m/s, drift at most 0.5 m/s, tilt at most 7 degrees.
+Avoid slopes over 12 degrees. Small rocks are visual details.
+Retry final approach in Flight log starts another solo attempt.
+V changes view, F2 takes photos and F3 records. Space is silent.
 Flight contact uses the mean radius. The surface shows mapped elevation.
 
 Lunar data and imagery are credited to NASA JPL SSD Horizons, NASA

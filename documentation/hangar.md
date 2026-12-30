@@ -4,6 +4,10 @@
 
 From the project root run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force` for the local development build. Choose Build rocket from the flight home. Each launch is an uncrewed test. The [other flight](entry-piloting.md) is a separately simulated fictional Gaganyaan rehearsal.
 
+## Land on the Moon
+
+Try [Indu 01](indu.md). Fit the lander, fly to the Moon, brake and select **Land**. Preview a site, steer at 150 m, take a photo and compare another attempt.
+
 ## Orbit the Moon
 
 For [Chandra 01](chandra.md), start with the evening survey rocket. Use 100× to reach orbit and N for the Moon planner. The trajectory, pass height and remaining fuel come from your flight. Try Approach before braking to see the highlands in sunlight.

@@ -46,7 +46,7 @@ export function pairControls(send:(line:string)=>void){
     $('#orbitData').hidden=!!t||!!s.journey||!!s.planet
     $('#dockData').hidden=!t
     $('#rendezvous').hidden=!t
-    const track=select('camera').options[1],label=t?'Target':s.planet?'Mars':s.journey?'Moon':s.lab&&s.lab.mode!=='inside'?'Suit':'Ground'
+    const track=select('camera').options[1],label=t?'Target':s.landing?'Site':s.planet?'Mars':s.journey?'Moon':s.lab&&s.lab.mode!=='inside'?'Suit':'Ground'
     if(track.text!==label)track.text=label
     if(!t)return
     const docked=t.mode==='docked',latched=t.mode==='latched',failed=t.mode==='damaged'

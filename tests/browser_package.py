@@ -39,6 +39,7 @@ def verify():
     assert len(start.splitlines())<=64
     assert 'Build rocket' in start and 'First flight' in start
     assert 'hangar.html' in GUIDES['Flight manual.txt']
+    assert all(t in GUIDES['Flight manual.txt'] for t in ('Indu 01','Release lander','150 m','Hover','Retry final approach'))
     assert 'Open History' in GUIDES['Flight manual.txt']
     assert all(t in GUIDES['Flight manual.txt'] for t in ('Orbit Mars','Lohit 01','Braking point','MOLA','Side pass','Correct now'))
     for cue in ['Fly HLVM3','Career','P, 0, Enter','P, 1, Enter','V, Q','Tilt','4, J','Plan day three','Unbuckle','P, 2, Enter','X for the cockpit','Rewind entry','F2','F3','Flight manual.txt','Advanced shots.txt']:
@@ -57,6 +58,7 @@ def verify():
     hall={'hall.json','hall.glb','hall-low.glb'}
     earth={'shore.bin','night.bin','peninsula.jpg','peninsula-night.bin','night-world.bin','night-world-low.bin'}
     moon={'moon'+tier+ext for tier in ('','-low') for ext in ('.jpg','.bin','-approach.bin')}
+    moon.add('landing.sit')
     mars={'mars.jpg','mars-high.jpg','mars.bin','mars-low.bin','mars-datum.bin'}
     assert moon|mars<=FILES and len(FILES-moon-mars)==46
     assert hall|earth|{'cut.bin','cut-low.bin'}<=FILES and len(MOVING)==13

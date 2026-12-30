@@ -24,10 +24,10 @@ export function library(archive:Archive,d:Design,open:(d:Design)=>void,resume:(r
     }
   }
   contents.append(tag('h3','Starting points'))
-  const descriptions=['Survey · orbit','One stage · suborbital','Capsule · orbit','Heavy lift · lab','Twin satellites · dock','Evening · Moon','Spacewalk · repair a lab','Survey probe · Mars']
+  const descriptions=['Survey · orbit','One stage · suborbital','Capsule · orbit','Heavy lift · lab','Twin satellites · dock','Evening · Moon','Spacewalk · repair a lab','Survey probe · Mars','Moon lander · touchdown']
   for(const [index,design] of designs.entries()){
     const use=action(design.name,()=>{
-      p.goal=[1,0,1,2,5,6,7,8][index]
+      p.goal=[1,0,1,2,5,6,7,8,9][index]
       open(design)
     })
     use.append(tag('small',descriptions[index]))
@@ -40,13 +40,20 @@ export function library(archive:Archive,d:Design,open:(d:Design)=>void,resume:(r
       replay.append(tag('small',(run.winner?'Goal met · ':'')+distance(run.maxHeight)))
       const choose=row(replay)
       if(run.phase==='flying')choose.append(action('Resume',()=>resume(run)))
+      if(run.phase==='landed'&&!run.slot)choose.append(action('View site',()=>resume(run)))
       contents.append(choose,tag('p',missions[run.goal].title+' · '+(run.phase==='flying'?'In flight':run.phase)+' · '+new Date(run.started).toLocaleDateString()))
     }
   }
 }
 
-export function manual(flying:boolean,twins=false,lunar=false,walking=false,planet=false){
-  const tips=walking?[
+export function manual(flying:boolean,twins=false,lunar=false,walking=false,planet=false,landing=false){
+  const tips=landing?[
+    ['Descend','N pauses at each step. Space flies in real time. The last step ends at contact. Watch the clearance under the feet, vertical speed and sideways drift.'],
+    ['Pick your spot','At 150 m use Steer. Tap W/S for forward or back and A/D to move sideways. Hold height with H, rise with Q, sink with E. The command stays active until changed. G resumes automatic descent.'],
+    ['Direct flight','Switch to Direct or use [ and ] for thrust. W/S and A/D change tilt. Each tap adds 3°. X cuts power. Watch for delayed response. G returns to guidance.'],
+    ['Soft touchdown','Descend below 2 m/s and drift at most 0.5 m/s. Keep tilt within 7° and terrain slope within 12°. Look for the slope under your feet before landing.'],
+    ['See the Moon','V cycles cameras. Drag or use arrow keys to frame the shot. F2 freezes the view. F3 records. Indu is a fictional vehicle. Small rocks and dust are visual detail.']
+  ]:walking?[
     ['Move in short pulses','W moves up toward the nose, S toward the engines. A and D move sideways. Q pushes out, E moves in. Tap the opposite direction to slow down or press H to brake.'],
     ['Find the panel','Enter guides you to the amber socket. A manual pulse takes over. Within 18 cm and slower than 6.5 cm/s, press Enter to reconnect the array. The panels unfold in sunlight or shade. Only sunlight generates power.'],
     ['Get home','Press Enter to guide back and Enter again to board. Reel in uses the tether even with no gas. Boarding early ends this attempt. A hard strike triggers retrieval.'],
@@ -60,6 +67,7 @@ export function manual(flying:boolean,twins=false,lunar=false,walking=false,plan
     ['Orbit','The probe needs a closed orbit above 125 km. Atmospheric entry ends this flight. V changes view. Use 4 for the map, F2 for a photo and F3 to record.'],
     ['On board','Commands act on the probe. Signal time is the one-way light time to Earth. This is a fictional solo mission.']
   ]:lunar?[
+    ['Landing','With a Moon lander aboard, brake to enter lunar orbit. Land previews the site. Change the planned low point to shift the touchdown location.'],
     ['Coast to the Moon','Halfway and Closest pass advance the actual flight. Both pause. A second craft in the fleet also advances. The predicted pass comes from your last departure burn.'],
     ['Slow down','At the pass choose Brake. A short burn can leave you on a flyby. Too much braking can bring the low point below the ground. Check the map and choose a speed before firing. X stops a burn in progress.'],
     ['Look outside','V switches between Follow, Moon, Onboard and Orbit map. Drag to aim. F2 takes photos and F3 records. Space resumes. In orbit, One orbit advances by the current period.'],
@@ -77,6 +85,7 @@ export function manual(flying:boolean,twins=false,lunar=false,walking=false,plan
     ['Change orbit','Coast above 100 km. P forecasts a burn in the current stage. Raise lifts the far side, Round lifts the low point, and Lower can put you back into the atmosphere. Fly now advances the simulation to cutoff. Watch skips waits over a minute until 12 seconds before ignition. X stops the manoeuvre.'],
     ['Change time','Space pauses. 1, 2 and 3 select 1×, 5× and 20×. Choose 100× in the time menu. Accelerated time suspends sound.'],
     ['Go outside','Launch Vihari 01 from My rockets. In orbit choose Spacewalk. Enter guides you to the service panel. H brakes.'],
+    ['Land on the Moon','Launch Indu 01, fly to the Moon and brake to enter orbit. Land forecasts the slope, speed and fuel remaining.'],
     ['Visit Mars','Try Lohit 01 in My rockets. Fly to Mars opens a departure forecast in low Earth orbit. This long trip uses a solo clock.'],
     ['Visit the Moon','Start Chandra 01 or choose Orbit the Moon. Fly to Moon opens a forecast in parking orbit. Choose a pass height and see how small speed corrections change it. N opens the plan.'],
     ['Dock a pair','Launch the Twin satellites to an orbit with a low point of 150 km or higher. Deploy separates both satellites from the carrier. Press ? again for chaser controls.'],
@@ -89,6 +98,7 @@ export function manual(flying:boolean,twins=false,lunar=false,walking=false,plan
     ['3. Check lift','Thrust / weight must exceed 1 to lift off. More fuel can make a rocket too heavy. A light payload helps both lift and range. Ideal Δv estimates a speed change before gravity and drag losses.'],
     ['4. Launch','Guidance and staging start on. Use W and S to take over. Press ? for flight controls and 4 for the orbit map.'],
     ['Spacewalk','Choose Vihari 01 for a lab mission. In orbit open the airlock, restore the array and bring the operator back.'],
+    ['Lunar landing','Indu 01 carries an uncrewed lander. Brake at the Moon and choose Land. Fly each phase with N. At 150 m you can steer to another site.'],
     ['Orbit Mars','Choose Lohit 01. Launch solo, use 100× to park above Earth and select Fly to Mars. Depart, go to Braking point and brake to stay.'],
     ['Orbit the Moon','Choose Chandra 01 in My rockets for an evening launch with a light survey probe. Coast to Earth orbit on guidance, then plan a lunar pass and brake.'],
     ['Meet in orbit','Choose Dock satellites to fit a pair on your rocket. Launch to orbit, deploy and guide the two ports together. My rockets includes Saathi 01, a ready-to-fly example.'],

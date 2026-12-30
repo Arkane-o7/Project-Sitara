@@ -59,6 +59,7 @@ mars_maps.prepare(public)
 (public/night.name).unlink(missing_ok=True)
 for path in [day,*(root/"build/assets").glob("*.glb"),root/"build/assets/assembly.json",root/"build/assets/hall.json"]:
     shutil.copyfile(path,public/path.name)
+shutil.copyfile(root/"assets/moon/landing.sit",public/"landing.sit")
 shutil.copyfile(root/"assets/earth/shore.sit",public/"shore.bin")
 shutil.copyfile(root/"assets/credits.csv",public/"credits.csv")
 shutil.copyfile(root/"web/node_modules/three/LICENSE",public/"three-LICENSE.txt")

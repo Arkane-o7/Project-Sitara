@@ -1,3 +1,4 @@
+import {landingAdvice} from './landing-advice'
 import {starter,valid,canDeploy,canPlan,canWalk,isBurning,type Route,type PlanetRoute,type Design,type State} from './vehicle'
 
 import {accepts,empty,launchLog,record,sync,updateFlight,validFleet,type Operations,type Fleet} from './fleet'
@@ -11,7 +12,8 @@ export const missions=[
   {title:'Dock satellites',brief:'Take the twins into orbit. Deploy above a 150 km low point, then dock.'},
   {title:'Orbit the Moon',brief:'Launch in the evening. From Earth orbit, aim for the Moon and brake on arrival.'},
   {title:'Spacewalk',brief:'Launch a science lab. Go outside, reconnect the solar array and get back inside.'},
-  {title:'Orbit Mars',brief:'Send a probe from Earth orbit. Brake before the closest pass to stay at Mars.'}
+  {title:'Orbit Mars',brief:'Send a probe from Earth orbit. Brake before the closest pass to stay at Mars.'},
+  {title:'Land on the Moon',brief:'Reach lunar orbit, pick a landing site and bring Indu down gently.'}
 ]
 
 export {objective} from './fleet'
@@ -20,6 +22,7 @@ export function guidance(s:State,d:Design,goal:number){
     'Air loads broke the stack. Turn more gently and ease off in dense air.'
   if(s.planet&&s.phase==='impact')return s.planet.entry?
     'Probe lost in the atmosphere. Aim higher or reset your departure trims.':'Probe lost on return to Earth.'
+  if(s.landing)return landingAdvice(s.landing)
   if(s.journey?.impact)return 'Lunar impact. Try a higher pass or clear the speed correction.'
   if(s.phase==='impact')return 'Surface impact. Raise your nose earlier or add an upper stage.'
   const lab=s.lab
@@ -83,9 +86,11 @@ export function guidance(s:State,d:Design,goal:number){
       return 'Choose Fly to Mars to plot a crossing.'
     }
   }
+  if(goal===9&&d.payload!==5)return 'Choose the Moon lander or try Indu 01 in My rockets.'
   const j=s.journey
   if(j){
     if(j.captured){
+      if(d.payload===5)return 'Now in lunar orbit. Choose Land to preview your descent.'
       const intoSun=s.r.reduce((v,n,i)=>v+(n-j.moon[i])*s.sun[i],0)
       const shade=intoSun<0&&j.moonDistance**2-intoSun**2<j.radius**2
       return shade?'In shadow. Coast ¼ orbit toward daylight.':'In lunar orbit. V looks down. Try a photo with F2.'
@@ -94,8 +99,8 @@ export function guidance(s:State,d:Design,goal:number){
     if(j.outward>0)return 'Leaving the Moon. Open Flight log to try another approach.'
     return 'Coast to the pass, then brake to stay in orbit.'
   }
-  if(goal===6&&s.inserted){
-    if(s.reserve<3000)return 'Too little fuel. Try Chandra 01 under My rockets.'
+  if((goal===6||goal===9)&&s.inserted){
+    if(s.reserve<3000)return 'Too little fuel. Try '+(goal===9?'Indu':'Chandra')+' 01 under My rockets.'
     if(s.periapsis<150000||s.apoapsis>1200000)return 'Change orbit to stay between 150 and 1,200 km.'
     return 'Choose Fly to Moon to aim your departure.'
   }
@@ -115,7 +120,8 @@ export function guidance(s:State,d:Design,goal:number){
   return 'Tip toward the horizon to build orbital speed.'
 }
 
-export type Mission={id:string,slot?:number,route?:Route,planetRoute?:PlanetRoute,ship:Design,goal:number,started:number,log:string[],tick:number,
+export type LandingSave={log:string[],tick:number,maxHeight:number}
+export type Mission={id:string,landingSave?:LandingSave,slot?:number,route?:Route,planetRoute?:PlanetRoute,ship:Design,goal:number,started:number,log:string[],tick:number,
   phase:State['phase'],maxHeight:number,periapsis:number,apoapsis:number,met:number,winner:boolean}
 export type Programme={fleet:Operations,current:Design,goal:number,craft:Design[],runs:Mission[]}
 function validPath(r:Mission){
@@ -145,6 +151,8 @@ export class Archive {
           !Array.isArray(p.craft)||!p.craft.every(valid)||!Array.isArray(p.runs)||
           !p.runs.every((r:Mission)=>r&&valid(r.ship)&&Number.isInteger(r.goal)&&missions[r.goal]&&
             Array.isArray(r.log)&&r.log.every(accepts)&&validPath(r)&&
+            (!r.landingSave||!r.slot&&r.ship.payload===5&&Number.isSafeInteger(r.landingSave.tick)&&
+              Number.isFinite(r.landingSave.maxHeight)&&Array.isArray(r.landingSave.log)&&r.landingSave.log.every(accepts))&&
             Number.isInteger(r.tick)&&r.tick>=0&&typeof r.id==='string'))throw Error()
       if(!validFleet(p))throw Error()
       this.data=p

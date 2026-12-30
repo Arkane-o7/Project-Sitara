@@ -27,7 +27,7 @@
           <label for="goal" class="eyebrow">Mission</label>
           <select id="goal">
             <option value="0">Reach space</option><option value="1">Make orbit</option>
-            <option value="2">Deliver a lab</option><option value="4">Raise the orbit</option><option value="5">Dock satellites</option><option value="6">Orbit the Moon</option><option value="7">Spacewalk</option><option value="8">Orbit Mars</option><option value="3">Free flight</option>
+            <option value="2">Deliver a lab</option><option value="4">Raise the orbit</option><option value="5">Dock satellites</option><option value="6">Orbit the Moon</option><option value="9">Land on the Moon</option><option value="7">Spacewalk</option><option value="8">Orbit Mars</option><option value="3">Free flight</option>
           </select>
           <p id="brief"></p>
         </div>
@@ -74,7 +74,7 @@
           <div><small id="remoteHeight">Moon alt.</small><b id="lunarHeight"></b></div>
           <div><small id="remoteSpeed">Speed</small><b id="lunarSpeed"></b></div>
           <div><small id="remoteClimb">Vertical</small><b id="lunarClimb"></b></div>
-          <div><small>Δv left</small><b id="lunarFuel"></b></div>
+          <div><small id="remoteFuel">Δv left</small><b id="lunarFuel"></b></div>
           <div><small id="lunarHighLabel">High</small><b id="lunarHigh"></b></div>
           <div><small id="lunarLowLabel">Low</small><b id="lunarLow"></b></div>
         </div>
@@ -143,8 +143,27 @@
           <button id="coastMoon" class="bright">Closest pass</button>
           <button id="moonLap" hidden>One orbit</button>
           <button id="lunarBrake" class="bright" aria-keyshortcuts="N" hidden>Brake</button>
+          <button id="landOpen" class="bright" aria-keyshortcuts="N" hidden>Land</button>
           <button id="stopBrake" class="bright" aria-keyshortcuts="X" hidden>Stop burn</button>
           <button id="stopCoast" hidden>Stop coast</button>
+        </div>
+      </section>
+      <section id="landControls" aria-label="Lander controls" hidden>
+        <div class="leg"><small id="legName"></small><b id="legData"></b></div>
+        <div id="landPad" aria-label="Change target" hidden>
+          <button data-land="q" aria-keyshortcuts="Q" title="Rise or increase thrust · Q" id="landUp">Rise</button>
+          <button data-land="w" aria-keyshortcuts="W" aria-label="Forward" title="Forward · W">↑</button>
+          <button data-land="e" aria-keyshortcuts="E" title="Descend or reduce thrust · E" id="landDown">Sink</button>
+          <button data-land="a" aria-keyshortcuts="A" aria-label="Left" title="Left · A">←</button>
+          <button data-land="s" id="moveBack" aria-keyshortcuts="S" aria-label="Back" title="Back · S">↓</button>
+          <button data-land="d" aria-keyshortcuts="D" aria-label="Right" title="Right · D">→</button>
+        </div>
+        <div id="landKeys">
+          <button id="landDirect" title="Take direct control of tilt and thrust">Direct</button>
+          <button id="landSteer" aria-keyshortcuts="H" title="Brake to a hover and choose a direction · H">Steer</button>
+          <button id="landCut" aria-keyshortcuts="X" title="Stop thrust · X">Cut</button>
+          <button id="landGuide" aria-keyshortcuts="G" title="Hand control back to landing guidance · G" class="bright">Auto land</button>
+          <button id="landNext" aria-keyshortcuts="N" title="Advance to the next phase · N" class="bright">To cutoff</button>
         </div>
       </section>
       <section id="walkControls" aria-label="Spacewalk controls" hidden>

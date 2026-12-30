@@ -35,7 +35,7 @@ export function roster(p:Programme,current:Mission|undefined,enable:(value:boole
     item.append(header)
     if(t.phase==='flying'){
       const j=t.journey
-      const orbit=j?(j.captured?'Moon · '+distance(j.periapsis)+' × '+distance(j.apoapsis):
+      const orbit=t.landing?'Moon · '+distance(t.landing.clearance)+' clearance':j?(j.captured?'Moon · '+distance(j.periapsis)+' × '+distance(j.apoapsis):
         distance(j.moonHeight)+' above Moon'):t.period&&t.periapsis>0?distance(t.periapsis)+' × '+distance(t.apoapsis):distance(t.height)+' altitude'
       item.append(tag('p',orbit+' · '+Math.floor(t.reserve)+' m/s left'))
       if(pilot&&!here){
@@ -43,6 +43,8 @@ export function roster(p:Programme,current:Mission|undefined,enable:(value:boole
         const rate=approach.closing
         item.append(tag('small',distance(approach.range)+' away · '+(rate>=0?'closing ':'opening ')+Math.abs(rate).toFixed(1)+' m/s'))
       }
+    }else if(t.phase==='landed'&&t.landing){
+      item.append(tag('p','Landed on the Moon · '+Math.abs(t.landing.vertical).toFixed(2)+' m/s at contact'))
     }else item.append(tag('p',t.phase==='impact'?'Impact':'Lost to flight loads'))
     contents.append(item)
   }

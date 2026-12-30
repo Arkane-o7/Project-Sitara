@@ -1,4 +1,6 @@
 import * as T from 'three/webgpu'
+import {landingGround} from './landing-ground'
+import {indu} from './indu'
 import {createRenderer,low} from '../platform'
 import {loadAssembly,local} from '../assembly'
 import {bounce} from '../bounce'
@@ -78,6 +80,15 @@ export async function openScene(canvas:HTMLCanvasElement){
     try{moon=await (loading??=lunarSurface(low))}
     finally{loading=undefined}
   }
+  let soil:Awaited<ReturnType<typeof landingGround>>|undefined
+  let lander:ReturnType<typeof indu>|undefined
+  async function prepareLanding(){
+    if(soil&&lander)return
+    soil=await landingGround(low)
+    lander=indu(low)
+    soil.root.visible=lander.root.visible=false
+    near.add(soil.root,lander.root)
+  }
   let preview:State|undefined
   let sidebar:HTMLElement|undefined
   function forecast(panel?:HTMLElement,s?:State){
@@ -150,6 +161,14 @@ export async function openScene(canvas:HTMLCanvasElement){
     const rotation=studio?new T.Quaternion():attitude(s.q)
     ship.quaternion.copy(rotation)
     ship.position.set(0,-s.centre,0).applyQuaternion(rotation)
+    if(lander&&soil){
+      lander.root.visible=!!s.landing
+      soil.update(s,basis)
+      if(s.landing){
+        lander.root.quaternion.copy(rotation)
+        lander.place(s,base=>soil!.adjust(base.clone().applyQuaternion(rotation))+Math.max(0,s.landing!.clearance))
+      }
+    }
     if(s.planet&&!probe){
       probe=lohit(low)
       near.add(probe.root)
@@ -176,7 +195,7 @@ export async function openScene(canvas:HTMLCanvasElement){
     }
     const revert=rotation.clone().invert()
     for(const [key,unit] of model.units){
-      const attached=!s.planet&&(key===99?!s.twins&&!s.lab:key===102?!!s.twins:key>=100?false:key<0?s.solids>0:key>=s.active)
+      const attached=!s.planet&&!s.landing&&(key===99?!s.twins&&!s.lab:key===102?!!s.twins:key>=100?false:key<0?s.solids>0:key>=s.active)
       unit.visible=attached
       if(attached){
         unit.position.copy(unit.userData.initial)
@@ -217,7 +236,48 @@ export async function openScene(canvas:HTMLCanvasElement){
     camera.clearViewOffset()
     camera.aspect=aspect
     camera.fov=fov
-    if(m&&probe&&mode!=='map'){
+    if(s.landing&&lander&&soil&&mode!=='map'){
+      const d=s.landing
+      const forward=vector(d.forward),right=vector(d.right),normal=vector(d.up)
+      const rise=Math.max(0,d.clearance)
+      const dip=Math.acos(Math.min(1,j!.radius/j!.moonDistance))
+      const age=(s.tick-d.release)*.05
+      const reveal=T.MathUtils.smootherstep(age,2.8,15)
+      const turn=lander.root.quaternion
+      camera.up.copy(normal)
+      if(mode==='mounted'){
+        lander.inspection(camera,azimuth-.42,elevation-.072)
+      }else if(mode==='track'&&rise>24){
+        // Stabilised downward survey camera, aligned with the landing pad.
+        const pitch=T.MathUtils.clamp(elevation-.025,-1.4,1.4)
+        camera.position.copy(normal).multiplyScalar(-2.7)
+        camera.up.copy(forward).applyAxisAngle(normal,azimuth-1.15)
+        camera.fov=T.MathUtils.clamp(fov*zoom*1.6,3,106)
+        camera.lookAt(camera.position.clone().addScaledVector(normal,-Math.cos(pitch)).addScaledVector(camera.up,Math.sin(pitch)))
+      }else{
+        const track=mode==='track'
+        const angle=track?azimuth-2.41:azimuth+.57
+        const across=forward.multiplyScalar(Math.cos(angle)).addScaledVector(right,Math.sin(angle))
+        const pitch=track?elevation-.14:elevation+.077+.93*dip
+        const reach=track?Math.max(5.7,10.6*zoom/Math.min(1,aspect)):
+          Math.max(3.4,(5.4+15*(1-reveal))*zoom/(2*Math.tan(fov*Math.PI/360)*Math.min(.93,aspect*.72)))
+        const aim=normal.clone().multiplyScalar(-.11)
+        const view=across.multiplyScalar(Math.cos(pitch)).addScaledVector(normal,Math.sin(pitch))
+        if(!track&&reveal<1){
+          const initial=new T.Vector3(.58,Math.sin(elevation)+.23,.93).normalize().applyQuaternion(turn)
+          view.lerp(initial,1-reveal).normalize()
+          aim.addScaledVector(up.clone().applyQuaternion(turn),-3.15*(1-reveal))
+        }
+        camera.position.copy(aim).addScaledVector(view,reach)
+        if(soil.root.visible){
+          if(track)camera.position.addScaledVector(normal,-rise)
+          camera.position.addScaledVector(normal,Math.max(0,soil.adjust(camera.position)+.39))
+        }
+        camera.lookAt(aim)
+      }
+      camera.near=mode==='mounted'?.015:.155
+      camera.far=soil.root.visible?480000:46000
+    }else if(m&&probe&&mode!=='map'){
       const turn=probe.root.quaternion
       const solar=vector(s.sun).normalize()
       if(mode==='track'){
@@ -388,7 +448,7 @@ export async function openScene(canvas:HTMLCanvasElement){
     outer.clearViewOffset()
     if(!studio&&mode!=='map'){
       const offset=narrow||(j||m)&&mode==='track'?0:m&&height<=500?height*.093:Math.min(52,height*.065)
-      const dx=(s.twins||m&&mode==='chase'||hiking&&mode!=='mounted')&&!narrow?-Math.min(124,width*.10):0
+      const dx=(s.twins||s.landing&&mode!=='mounted'||m&&mode==='chase'||hiking&&mode!=='mounted')&&!narrow?-Math.min(124,width*.10):0
       camera.setViewOffset(width,height,dx,offset,width,height)
       outer.setViewOffset(width,height,dx,offset,width,height)
     }
@@ -465,11 +525,11 @@ export async function openScene(canvas:HTMLCanvasElement){
     if(lab&&hiking)lab.suit.getWorldPosition(lamp.target.position)
     if(pair&&s.twins)lamp.target.position.copy(pair.b.position).lerp(pair.a.position,.5)
     if(!low){
-      const half=s.planet?6.8:hiking?5.3:s.twins?Math.max(3,s.twins.range*.6+2.8):43
+      const half=s.landing?5.8:s.planet?6.8:hiking?5.3:s.twins?Math.max(3,s.twins.range*.6+2.8):43
       const c=lamp.shadow.camera
       if(half!==c.right){
         Object.assign(c,{left:-half,right:half,top:half,bottom:-half})
-        lamp.shadow.normalBias=s.planet?.0018:hiking?.0012:s.twins?.002:.02
+        lamp.shadow.normalBias=s.landing?.004:s.planet?.0018:hiking?.0012:s.twins?.002:.02
         c.updateProjectionMatrix()
       }
     }
@@ -518,9 +578,9 @@ export async function openScene(canvas:HTMLCanvasElement){
       if(mode==='track')return
       renderer.clear(false,true,false)
     }
-    if(s.journey&&moon){
+    if(s.journey&&moon&&(!soil?.root.visible||mode==='map')){
       moon.render(renderer,outer,s,basis,mode==='map')
-      if(mode==='track')return
+      if(mode==='track'&&!s.landing)return
       renderer.clear(false,true,false)
     }
     if(mode==='map'){
@@ -537,7 +597,18 @@ export async function openScene(canvas:HTMLCanvasElement){
     lamp.intensity=lit*(3.86-.72*thin)
     soft.position.copy(radial)
     soft.intensity=(.25+thin*.87+lit*.18+(s.twins?.34*lit:0))*(.24+.76*daylight)
-    jets.group.visible=!s.planet
+    jets.group.visible=!s.planet&&!s.landing
+    if(s.landing){
+      const d=s.landing
+      const normal=vector(d.up)
+      lamp.intensity=lit*4.07
+      soft.position.copy(normal)
+      soft.groundColor.set(0xc4b49d)
+      soft.intensity=.39+.35*lit
+      wake.mesh.visible=false
+      renderer.render(near,camera)
+      return
+    }
     if(s.planet){
       const m=s.planet
       const flux=(149597870700/m.solarRange)**2
@@ -580,10 +651,10 @@ export async function openScene(canvas:HTMLCanvasElement){
     if(mode==='mounted')fov=T.MathUtils.clamp(fov*Math.exp(delta),22,100)
     else zoom=T.MathUtils.clamp(zoom*Math.exp(delta),mode==='map'?.35:.14,mode==='map'?60:4)
   }
-  return {draw,prepareMoon,prepareMars,forecast,fleet:chart.display,rebuild,pick,switchTo,turn,dolly,backend,mode:()=>mode,reset:()=>switchTo(mode),
+  return {draw,prepareMoon,prepareMars,prepareLanding,forecast,fleet:chart.display,rebuild,pick,switchTo,turn,dolly,backend,mode:()=>mode,reset:()=>switchTo(mode),
     mix:(s:State,rate:number)=>mode==='map'||mode==='design'||s.journey||s.planet?undefined:listen(s,camera,ground,rate),
     optics:()=>fov,setLens:(degrees:number)=>{fov=degrees},
-    stats:()=>({backend,mode,low,lab:lab?.map.visible?{
+    stats:()=>({backend,mode,low,ground:soil?.stats(),lander:lander?.root.visible?lander.stats():undefined,lab:lab?.map.visible?{
         screen:lab.suit.getWorldPosition(new T.Vector3()).project(camera).toArray(),
         position:lab.suit.position.toArray(),visible:lab.suit.visible}:undefined,moon:onTransfer&&!probe?.root.visible?moon?.stats():undefined,
       mars:probe?.root.visible?mars?.stats():undefined,probe:probe?.root.visible?probe.stats():undefined,

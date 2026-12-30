@@ -41,8 +41,9 @@ export function editor(archive:Archive,hooks:Hooks){
     const heavy=s.twr<=1
     const low=s.twr<1.15
     const warning=heavy?'Too heavy. Add engines or reduce fuel.':low?'Slow lift. Try an extra engine.':
-      p.goal===6&&p.fleet.enabled&&p.fleet.last&&p.fleet.last.clock>41472000?'Launch solo for the lunar window.':
-      p.goal===6&&d.start!==40800&&d.start!==54000&&!p.fleet.enabled?'Try Evening to line up with the Moon.':
+      p.goal===9&&d.payload!==5?'Select the Moon lander.':
+      (p.goal===6||p.goal===9)&&p.fleet.enabled&&p.fleet.last&&p.fleet.last.clock>41472000?'Launch solo for the lunar window.':
+      (p.goal===6||p.goal===9)&&d.start!==40800&&d.start!==54000&&!p.fleet.enabled?'Try Evening to line up with the Moon.':
       p.goal===8&&p.fleet.enabled?'Long transfer · launches solo.':
       p.goal===8&&d.payload!==0?'Choose the survey probe.':
       p.goal===8&&d.start!==66000?'Try Midnight for a Mars departure.':
@@ -184,7 +185,8 @@ export function editor(archive:Archive,hooks:Hooks){
       text('partTitle',payloads[d.payload])
       parts.append(tag('p',['A lightweight probe for your first orbital flight.','An uncrewed test article. Recovery is outside this test.',
         'A service module and capsule for heavier lifts.','An orbital payload for heavy launchers.',
-        'Deploy two 220 kg satellites and dock them in orbit. Includes a carrier and split fairing.'][d.payload]))
+        'Deploy two 220 kg satellites and dock them in orbit. Includes a carrier and split fairing.',
+        'A 1,320 kg robotic lander with four throttleable engines. Release from low lunar orbit.'][d.payload]))
       options('payload','Payload',payloads,d.payload,n=>d.payload=n)
     }else if(selected<0){
       text('sectionNo','Lift support')
@@ -265,6 +267,10 @@ export function editor(archive:Archive,hooks:Hooks){
     if(p.goal===8){
       update(()=>{d.start=66000;d.payload=0},'goal')
       tell('Survey probe and midnight launch selected. Lohit 01 is ready in My rockets.')
+      return
+    }
+    if(p.goal===9){
+      update(()=>{if(!(p.fleet.enabled&&p.fleet.last))d.start=40800;d.payload=5},'goal')
       return
     }
     if(p.goal===6&&!(p.fleet.enabled&&p.fleet.last)&&d.start!==40800){
