@@ -9,12 +9,15 @@ const base=process.env.BASE??'http://127.0.0.1:4173'
 const browser=await openBrowser()
 await mkdir(out,{recursive:true})
 try {
+  const wanted=process.env.ONLY?.split(',')
+  const tested=[]
   for (const [tag,quality,w,h] of [
     ['gpu','',1280,720],['gl','&quality=low&backend=gl',1024,768],
     ['desk','&quality=low&backend=gl',950,570],['wide','',1680,720],['tablet','&quality=low',768,1024],
     ['phone','&quality=low',393,852],['small','&quality=low&backend=gl',320,568],
     ['side','&quality=low&backend=gl',667,375]]){
-    if(process.env.ONLY && process.env.ONLY!==tag)continue
+    if(wanted&&!wanted.includes(tag))continue
+    tested.push(tag)
     const compact=w<820,reduced=tag==='gl'||tag==='phone'
     const page=await browser.newPage({viewport:{width:w,height:h},hasTouch:compact,isMobile:compact,
       reducedMotion:reduced?'reduce':'no-preference'})
@@ -154,4 +157,6 @@ try {
     console.log(tag,start.backend,'opening, motion, about and resume passed')
     await page.close()
   }
+  assert.ok(tested.length>0,'No requested title viewport ran')
+  if(wanted)assert.deepEqual(tested.sort(),wanted.sort())
 }finally{await browser.close()}

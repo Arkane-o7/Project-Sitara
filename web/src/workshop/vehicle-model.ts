@@ -17,7 +17,7 @@ export type Nozzle={part:number,point:T.Vector3,diameter:number}
 // All mounts are in metres in the vehicle datum. Use the full, shared stage
 // surfaces and rigging. Only generated adapters and new payload fairings
 // are owned by a blueprint and released when it changes.
-export function vehicleModel(assets:Assembly,blueprint:Design,s:State,low:boolean,hardware?:Hardware){
+export function vehicleModel(assets:Pick<Assembly,'objects'>,blueprint:Design,s:State,low:boolean,hardware?:Hardware){
   const textures=new Set<T.Texture>(),materials=new Set<T.Material>()
   const ports:Port[]=[]
   const collection=new T.Group()

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The [hangar](documentation/desktop-play.md#slow-connections) can assemble rockets before the launch site arrives. Cancel a pending launch, keep editing or retry a missing download with the same rocket.
+
 - The [version log](https://sitara-first-signal.vercel.app/versions.html) links to a 74-second game film showing the builder, a fictional crew launch and a separate satellite deployment.
 
 - [The desktop hangar](documentation/desktop-play.md#build-and-fly) has 47 illustrated parts, fuel and diameter hints, and separate hand and automatic launches. In flight, the throttle and stability switches flank the attitude ball. The [playable challenge](https://sitara-first-signal.vercel.app/) and full game are available from the same site.

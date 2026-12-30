@@ -2,19 +2,11 @@ import * as T from 'three/webgpu'
 import {landingGround} from './landing-ground'
 import {indu} from './indu'
 import {relative,sagar} from './sagar'
-import type {FabricLibrary} from '../fabric'
-import type {EntryLibrary} from '../entry-light'
-import type {OceanLibrary} from '../ocean'
-import type {EarLibrary} from '../acoustics'
 import {createRenderer,low} from '../platform'
-import {loadAssembly,local} from '../assembly'
+import {scenery} from './scenery'
+import {loadVehicle,local} from '../assembly'
 import {bounce} from '../bounce'
 import {frameEarth,orbitalCover} from '../orbital-cover'
-import {coastalAir} from '../coastal-air'
-import {earthLayers,peninsulaLayers} from '../earth'
-import {createSky} from '../sky'
-import {buildSite} from '../site'
-import {boosterWake} from '../wake'
 import {draft,modular,envelope,offset,type Draft,type Catalogue} from './airframe'
 import {vehicleModel,type VehicleModel} from './vehicle-model'
 import {saathi} from './saathi'
@@ -23,13 +15,11 @@ import {laboratory} from './laboratory'
 import {onWalk} from './vehicle'
 import {draftingRoom} from './studio'
 import {inHand,type Preview} from './in-hand'
-import {engineLight} from './exhaust'
 import {flightChart} from './chart'
 import {lohit} from './lohit'
 import {planetChart} from './planet-chart'
 import {marsSurface} from './mars-surface'
 import {lunarSurface} from './lunar-surface'
-import {microphone} from './mix'
 import type {Design,Route,PlanetRoute,State} from './vehicle'
 import type {Quat,V3} from '../pilot'
 
@@ -39,14 +29,23 @@ const inverse=three.clone().invert()
 const q=([w,x,y,z]:Quat)=>new T.Quaternion(x,y,z,w)
 type Mode='design'|'chase'|'track'|'map'|'mounted'|'formation'|'reverse'
 export async function openScene(canvas:HTMLCanvasElement){
-  const loader=new T.TextureLoader()
-  const path=new URL('/effects.mjs',location.origin).href
-  const [device,assets,earth,detail,region,peninsula,atlas,ripples,lib]=await Promise.all([
-    createRenderer(canvas),loadAssembly(low),earthLayers(),loader.loadAsync('/shar.jpg'),loader.loadAsync('/region.jpg'),
-    peninsulaLayers(low),loader.loadAsync('/T_Mist.png'),loader.loadAsync('/T_Ripples.png'),
-    import(/* @vite-ignore */path).then(m=>m.default() as Promise<OceanLibrary&EntryLibrary&FabricLibrary&EarLibrary>)
-  ])
-  const listen=await microphone(lib)
+  const ship=loadVehicle(low)
+  const [device,assets]=await Promise.all([createRenderer(canvas),ship])
+  const source=scenery(low,ship)
+  const {atmosphere}=source
+  let flight:Awaited<ReturnType<typeof source.load>>|undefined
+  let pending:Promise<void>|undefined
+  function prepare(){
+    if(flight)return Promise.resolve()
+    return pending??=source.load().then(parts=>{
+      const {assembly,sky,site,wake,jets}=parts
+      landscape.add(assembly.pad,site.root)
+      landscape.visible=site.deck.visible=jets.group.visible=wake.mesh.visible=false
+      far.add(sky.dome)
+      near.add(landscape,site.deck,wake.mesh,jets.group)
+      flight=parts
+    }).finally(()=>{pending=undefined})
+  }
   let returning:ReturnType<typeof sagar>|undefined
   const {renderer,backend,resize}=device
   renderer.autoClear=false
@@ -59,14 +58,7 @@ export async function openScene(canvas:HTMLCanvasElement){
   const companion=formation(near,assets,low)
   const camera=new T.PerspectiveCamera(34,1,.075,46000)
   const outer=new T.PerspectiveCamera(34,1,.00000035,10)
-  const atmosphere=coastalAir()
-  const sky=createSky(low,earth,detail,region,peninsula,atmosphere)
-  far.add(sky.dome)
-  const site=await buildSite(low,detail)
   const landscape=new T.Group()
-  landscape.add(assets.pad,site.root)
-  // The modular flights have no occupied access arm or reference couplers.
-  for(const id of ['T0','ARM','UMB'])assets.objects.get(id)!.visible=false
   const lamp=new T.DirectionalLight(0xffeddb,2.6)
   const soft=new T.HemisphereLight(0xcde1ff,0xb0a497,1.65)
   if(!low){
@@ -110,11 +102,7 @@ export async function openScene(canvas:HTMLCanvasElement){
     sidebar=panel
     preview=s
   }
-  atlas.flipY=false
-  atlas.colorSpace=T.NoColorSpace
-  const wake=boosterWake(atlas,low)
-  const jets=engineLight(atlas,low)
-  near.add(room.group,landscape,site.deck,lamp,lamp.target,soft,wake.mesh,jets.group)
+  near.add(room.group,lamp,lamp.target,soft)
   const ground=landscape.position
   const basis=new T.Quaternion()
   const centre=new T.Vector3()
@@ -152,6 +140,7 @@ export async function openScene(canvas:HTMLCanvasElement){
     near.add(model.collection)
   }
   function switchTo(next:Mode){
+    if(next!=='design'&&!flight)throw Error('Flight assets unavailable')
     carried.end()
     mode=next
     elevationFraction=.5
@@ -173,8 +162,10 @@ export async function openScene(canvas:HTMLCanvasElement){
     near.fogNode=studio?null:atmosphere.node
     near.environment=low?null:bounce(studio)
     room.group.visible=studio
-    jets.group.visible=!studio
-    wake.mesh.visible=false
+    if(flight){
+      flight.jets.group.visible=!studio
+      flight.wake.mesh.visible=false
+    }
     soft.groundColor.set(studio?0x989db8:0xb0a497)
   }
   switchTo('design')
@@ -193,10 +184,11 @@ export async function openScene(canvas:HTMLCanvasElement){
     const ship=model.collection
     const studio=mode==='design'
     ground.copy(project(s.origin))
-    assets.pad.rotation.y=s.railYaw
+    if(flight)flight.assembly.pad.rotation.y=s.railYaw
     const rotation=studio?new T.Quaternion():attitude(s.q)
     if(s.capsule&&!returning){
-      returning=sagar(assets,lib,ripples,earth.air,low)
+      const {assembly,lib,ripples,earth}=flight!
+      returning=sagar(assembly,lib,ripples,earth.air,low)
       near.add(returning.root)
     }
     if(returning){
@@ -675,6 +667,7 @@ export async function openScene(canvas:HTMLCanvasElement){
     outer.rotateZ(.2)
     outer.near=.005
     outer.far=20
+    const {earth,sky}=flight!
     const limb=frameEarth(outer,n)
     atmosphere.clear()
     earth.sun.value.copy(vector(s.sun).normalize())
@@ -715,7 +708,7 @@ export async function openScene(canvas:HTMLCanvasElement){
       }
     }
     if(mode==='design'){
-      landscape.visible=site.deck.visible=false
+      if(flight)landscape.visible=flight.site.deck.visible=false
       carried.draw(camera,model)
       room.section(camera,frameHeight)
       lamp.position.set(-58,68,46)
@@ -725,6 +718,7 @@ export async function openScene(canvas:HTMLCanvasElement){
       renderer.render(near,camera)
       return
     }
+    const {earth,sky,site,jets,wake}=flight!
     const height=(outer.position.length()-1)*s.radius
     const distance=ground.distanceTo(camera.position)
     const sunlight=vector(s.sun).normalize()
@@ -874,8 +868,9 @@ export async function openScene(canvas:HTMLCanvasElement){
   }
   return {catalogue:(c:Catalogue)=>{catalogue=c},partZone,place,raise,isolate,
     pickSlot:(x:number,y:number)=>pick(x,y,true) as string|undefined,
-    saveCamera,replayArea,cover,art:()=>art?.report(),atlas:earth.day.image as HTMLImageElement,draw,prepareMoon,prepareMars,prepareLanding,forecast,contact:companion.set,rendezvous:chart.rendezvous,trail:chart.trail,fleet:chart.display,rebuild,pick:(x:number,y:number)=>pick(x,y) as number|undefined,switchTo,turn,dolly,backend,mode:()=>mode,reset:()=>switchTo(mode),
-    mix:(s:State,rate:number)=>mode==='map'||mode==='design'||s.journey||s.planet?undefined:listen(s,camera,ground,rate,s.capsule?Math.hypot(...relative(s)):undefined),
+    saveCamera,replayArea,cover,art:()=>art?.report(),prepare,prepared:()=>!!flight,progress:source.progress,
+    get atlas(){return flight!.earth.day.image as HTMLImageElement},draw,prepareMoon,prepareMars,prepareLanding,forecast,contact:companion.set,rendezvous:chart.rendezvous,trail:chart.trail,fleet:chart.display,rebuild,pick:(x:number,y:number)=>pick(x,y) as number|undefined,switchTo,turn,dolly,backend,mode:()=>mode,reset:()=>switchTo(mode),
+    mix:(s:State,rate:number)=>mode==='map'||mode==='design'||s.journey||s.planet?undefined:flight!.listen(s,camera,ground,rate,s.capsule?Math.hypot(...relative(s)):undefined),
     optics:()=>fov,setLens:(degrees:number)=>{fov=degrees},
     stats:()=>({backend,mode,low,hardware:model.dimensions(),placement:carried.inspect(),hall:mode==='design'?room.inspect():undefined,fuselage:flightBounds(),assembly:mode==='design'?assemblyY():undefined,formation:companion.stats(camera),capsule:returning?.root.visible?returning.stats():undefined,ground:soil?.stats(),lander:lander?.root.visible?lander.stats():undefined,lab:lab?.map.visible?{
         screen:lab.suit.getWorldPosition(new T.Vector3()).project(camera).toArray(),
@@ -884,6 +879,6 @@ export async function openScene(canvas:HTMLCanvasElement){
       planetary:planetary.stats(),saathi:pair?.root.visible?[pair.a,pair.b].map(node=>({
         position:node.position.toArray(),rotation:node.quaternion.toArray(),
         screen:node.position.clone().project(camera).toArray()})):undefined,trail:mode==='map'?chart.samples():0,meetingPoints:mode==='map'?chart.meetingPoints():0,traffic:mode==='map'?chart.traffic():0,calls:renderer.info.render.drawCalls,azimuth,elevation,zoom,fov:mode==='design'?camera.fov:fov,
-      units:[...model.units.values()].filter(o=>o.visible).map(o=>o.userData.unit),wake:wake.report()})}
+      units:[...model.units.values()].filter(o=>o.visible).map(o=>o.userData.unit),wake:flight?.wake.report()})}
 }
 export type Scene=Awaited<ReturnType<typeof openScene>>

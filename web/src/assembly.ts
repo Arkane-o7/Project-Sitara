@@ -18,19 +18,15 @@ export const partOf = (obj:T.Object3D|null, name='part'):string => {
   return obj?.userData[name] ?? ''
 }
 
-export async function loadAssembly(low:boolean) {
-  const loader = new GLTFLoader()
-  const pack = (name:string) => loader.loadAsync('/'+name+(low ? '-low' : '')+'.glb').then(g=>g.scene)
-  const [ship, pad, manifest] = await Promise.all([
-    pack('vehicle'),pack('pad'),file('/assembly.json').then(r=>r.json() as Promise<{parts:Part[]}>)
-  ])
-  const objects = new Map<string,T.Object3D>()
-  for(const p of [...ship.children,...pad.children]) objects.set(p.userData.part,p)
-  const parts = new Map(manifest.parts.map(p=>[p.id,p]))
-  for(const p of manifest.parts) {
-    if(p.id==='CAL') continue
-    const item=objects.get(p.id)
-    if(!item || item.position.distanceTo(local(p.pivot_enu))>1e-5) throw Error('Invalid pivot '+p.id)
+const pack=(name:'vehicle'|'pad',low:boolean)=>new GLTFLoader()
+  .loadAsync('/'+name+(low?'-low':'')+'.glb').then(g=>g.scene)
+
+function prepare(root:T.Group,parts:Map<string,Part>,objects:Map<string,T.Object3D>,low:boolean){
+  for(const item of root.children){
+    const p=parts.get(item.userData.part)
+    if(!p||objects.has(p.id))throw Error('Unexpected part '+item.userData.part)
+    objects.set(p.id,item)
+    if(item.position.distanceTo(local(p.pivot_enu))>1e-5)throw Error('Invalid pivot '+p.id)
     // Entry from a flight start leaves the crane parked inside the hall.
     if(!atRest(p.id))item.visible=false
     item.traverse(child=>{
@@ -47,8 +43,20 @@ export async function loadAssembly(low:boolean) {
       }
     })
   }
-  finishAssembly(ship,low)
-  finishAssembly(pad,low)
+  finishAssembly(root,low)
+}
+
+// The builder can fit the complete vehicle while the launch site is in transit.
+export async function loadVehicle(low:boolean){
+  const [ship,manifest]=await Promise.all([
+    pack('vehicle',low),file('/assembly.json').then(r=>r.json() as Promise<{parts:Part[]}>)
+  ])
+  const parts=new Map(manifest.parts.map(p=>[p.id,p]))
+  const objects=new Map<string,T.Object3D>()
+  prepare(ship,parts,objects,low)
+  for(const id of ['HS.1','HS.2','LC','CY','ES','CM','SM']){
+    if(!objects.has(id))throw Error('Missing vehicle part '+id)
+  }
   for(const id of ['ES','CM']){
     const outer=id==='ES'
     objects.get(id)!.traverse(o=>{
@@ -57,6 +65,16 @@ export async function loadAssembly(low:boolean) {
         o.material=cover(o.material,o.geometry,outer,low)
       }
     })
+  }
+  return {ship,parts,objects}
+}
+
+export async function loadAssembly(low:boolean,vehicle=loadVehicle(low)){
+  const [{ship,parts,objects:body},pad]=await Promise.all([vehicle,pack('pad',low)])
+  const objects=new Map(body)
+  prepare(pad,parts,objects,low)
+  for(const id of parts.keys()){
+    if(id!=='CAL'&&!objects.has(id))throw Error('Missing part '+id)
   }
   return {ship,pad,parts,objects}
 }

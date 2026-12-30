@@ -2,6 +2,7 @@ import './workshop.css'
 import {options,problem} from '../platform'
 import {sound} from '../sound'
 import {openScene} from './scene'
+import {preflight} from './preflight'
 import {suitControls} from './spacewalk'
 import {pairControls} from './docking'
 import {orbitPanel} from './orbit-panel'
@@ -35,6 +36,7 @@ async function start(){
   const archive=new Archive()
   const audio=sound(options,tell)
   const view=await openScene(canvas)
+  const gate=preflight(view)
   const flight=$('#flight')
   const workshop=$('#editor')
   const compose=$('#compose')
@@ -102,7 +104,7 @@ async function start(){
     if(fleetUnavailable||busy)return
     const p=archive.data
     const requested=mission(p,id)
-    if(requested.phase!=='flying')return
+    if(requested.phase!=='flying'||!await gate.request())return
     busy=true
     button('closePanel').disabled=true
     files.stop()
@@ -504,9 +506,10 @@ async function start(){
   }
   async function launch(asFleet=archive.data.fleet.enabled,byHand=false){
     if(!shop.ready()||playing||busy)return
+    void audio.enable()
+    if(!await gate.request()||!shop.ready()||playing||busy)return
     button('handLaunch').disabled=button('launch').disabled=true
     shop.save()
-    void audio.enable()
     const ops=archive.data.fleet
     if(archive.data.goal===8)asFleet=false
     if(archive.data.goal===11||archive.data.goal===12)asFleet=true
@@ -1110,6 +1113,7 @@ async function start(){
     if(playing||busy)return
     void audio.enable()
     if(r.slot){await switchCraft(r.slot);return}
+    if(!await gate.request())return
     contents.replaceChildren(tag('p','Replaying saved controls…'))
     button('closePanel').hidden=true
     busy=true
@@ -1512,6 +1516,7 @@ async function start(){
     report:panel.open?contents.textContent:undefined,sound:audio.report(),coordinates:'Inertial SI. Body +Z toward nose.'})
   $('#interface').hidden=false
   $('#loading').hidden=true
+  gate.warm()
   if(archive.problem)tell(archive.problem)
   const home=$<HTMLAnchorElement>('#home')
   const flags=new URLSearchParams()

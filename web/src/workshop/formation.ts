@@ -6,7 +6,7 @@ import {vehicleModel,type VehicleModel} from './vehicle-model'
 
 // Both rocket datums are relative to the piloted centre of mass. Keep
 // subtraction in double precision until the transforms reach the renderer.
-export function formation(near:T.Scene,assets:Assembly,low:boolean){
+export function formation(near:T.Scene,assets:Pick<Assembly,'objects'>,low:boolean){
   let craft:VehicleModel|undefined
   let other:Contact|undefined
   const centre=new T.Vector3(),aim=new T.Vector3()

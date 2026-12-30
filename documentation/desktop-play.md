@@ -31,3 +31,11 @@ These controls apply to hand flight in the construction sandbox. The guided rehe
 ### Reproduce the evidence
 
 Use Node with experimental type stripping in web, the Vite server at BASE=http://127.0.0.1:4526 and a fresh ART directory per run. Use test/assembly-desk.mjs with ONLY=gl,gpu,mid,wide and test/pilot-desktop.mjs with ONLY=desk,gl,gpu,wideHD. Test/pilot-deck.mjs and test/stick.mjs cover the controls and restored flights. The comparisons are in artifacts/verify/newh-before.jpg, shelf03, pilotbefore.jpg and glass05-pilot-desktop. Use test/part-studio.mjs with UNMARKED pointing to the expanded [static package](challenge-package.md) to render the 47 tiles. Check the inventory and sheet before replacing the artwork.
+
+## Slow connections
+
+[Edit immediately](http://127.0.0.1:4526/hangar.html?parts) · [Main menu](http://127.0.0.1:4526/flight.html) · [First Signal](http://127.0.0.1:4526/signal.html). Use `npm --prefix .local/airframe/web run dev -- --port 4526` from main. Start with a payload and add a tank, then an engine. **Fly by hand** holds at the pad until **Space**. **Esc** cancels a pending transfer to flight while the launch site loads.
+
+The builder reads the validated vehicle, catalogue and simulation first. The separate pad and surface data start after the page loads. If a launch, resume or switch requires the site, **Preparing for flight** shows the resource groups loaded. The counter counts groups, not bytes or remaining time. Choose **Cancel** to continue editing or **Try again** after a failed transfer. Starting the launch, selecting a craft and resuming a flight require the full scene. The clock stays at the last simulation tick while waiting.
+
+Run test/early-bay.mjs to hold the pad and weather requests, build a two-stage rocket, cancel, reopen and launch. WebGPU also deliberately interrupts one response before retry. Measure a public run separately from this test.

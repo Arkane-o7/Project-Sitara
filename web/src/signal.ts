@@ -32,6 +32,7 @@ async function start(){
   list.forEach((c,i)=>chooser.add(new Option(c.name,String(i))))
   $('#preset').hidden=list.length<2
   const [scene,catalog]=await Promise.all([openScene(canvas),sim.request('parts')])
+  await scene.prepare()
   scene.catalogue(catalog.catalogue!)
   let mode:Mode='ready',paused=false,busy=false,dirty=true
   let age=0,variant=firstCard,moving=!reduced,coverTime=0

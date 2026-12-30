@@ -2,6 +2,13 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · [Edit during loading](documentation/desktop-play.md#slow-connections)
+
+- [Edit immediately](http://127.0.0.1:4526/hangar.html?parts) · [Main menu](http://127.0.0.1:4526/flight.html) · [First Signal](http://127.0.0.1:4526/signal.html). Use `npm --prefix .local/airframe/web run dev -- --port 4526` from main. Start with a payload and add a tank, then an engine. **Fly by hand** holds at the pad until **Space**. **Esc** cancels a pending transfer to flight while the launch site loads.
+- Fast01 on the unmodified package reached the 12 s limit with scenery deliberately withheld. The only visible page was the loading screen. Fast02 checked types after splitting ship and pad validation. Fast03 passed types and test/early-bay.mjs. The editor was available after 431 ms on WebGL 2 Low and 421 ms on WebGPU High on the local server while pad and weather requests were still held. Both fitted the complete rocket and cancelled a pending launch. High recovered after a deliberate HTTP failure. The real core started paused at tick 0, advanced to tick 50 and retained design mass. Compare artifacts/verify/fast01, fast03 and fast03-ph.jpg.
+- Fast04 reran assembly-desk, pilot-desktop, stick, workshop, workshop-orbit, signal and hangar-grab. Both backends reached 295 points in the round. The stick test restored tick 282 and separated at 2712. The title log was empty because the old single-size filter ignored a pair. Added list handling and an assertion that every requested tag ran. Fast05-title then passed both backends including Dawn, opening motion, about and resume. The WebGL landmark comparison located eight of ten with a 0.493 px median. High located ten with a 0.45 px median. Do not report these local timings as public performance.
+- The previously verified public build remains at the same alias while the two animated menu paths are being split from the scene download. Keep the Dawn image and every flight asset. Retest stored mission and fleet navigation with a delayed pad.
+
 ## 2026-12-30 UTC · [First Signal film](documentation/first-signal.md#recorded-game-film)
 
 - The approved [version log](https://sitara-first-signal.vercel.app/versions.html) links to the film. The original file is 65,904,471 bytes. FFprobe measured H.264 1920×1080 at 20 fps, 1,480 frames, and a 48 kHz stereo AAC track. Both durations are 74 s. The hosted Drive copy matched the local SHA-256. Confirmed read-only link sharing with discovery disabled. The drafts remain unsubmitted. No personal details, external storage IDs or capture binaries in Git.
