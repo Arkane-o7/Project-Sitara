@@ -203,6 +203,7 @@ async function start(){
       pause(true)
       residual=0
     }
+    $('#notice').hidden=true
     rate(1)
     commands.push(line)
   },()=>void planLanding().catch(fail))
@@ -468,6 +469,7 @@ async function start(){
   let forecast:State|undefined
   async function planLanding(){
     if(!playing||!run||photo||coasting||panel.open||button('landOpen').hidden)return
+    $('#notice').hidden=true
     open('Land on the Moon')
     await settle()
     if(!panel.open||state.landing||!state.journey?.captured){panel.close();return}
@@ -484,6 +486,9 @@ async function start(){
         pause(true)
         residual=0
         telemetry()
+        // Replace the integrated rocket before revealing the new controls.
+        // A pilot can resume immediately, even before the next frame.
+        draw()
         cleanPanel()
         panel.close()
       }finally{busy=false;button('closePanel').disabled=false}
@@ -770,8 +775,14 @@ async function start(){
     helm()
   }
   input('throttle').oninput=()=>changePower(input('throttle').valueAsNumber)
-  select('rate').onchange=()=>rate(speed())
-  select('camera').onchange=()=>camera(select('camera').value)
+  select('rate').onchange=()=>{
+    rate(speed())
+    if(playing)canvas.focus({preventScroll:true})
+  }
+  select('camera').onchange=()=>{
+    camera(select('camera').value)
+    if(playing)canvas.focus({preventScroll:true})
+  }
   function composeView(on:boolean){
     if(on===photo)return
     if(on&&files.active()){tell('Stop the recording before pausing for a photo.');return}

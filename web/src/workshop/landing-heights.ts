@@ -1,3 +1,11 @@
+import {file} from '../platform'
+
+let pending:Promise<ReturnType<typeof landingHeights>>|undefined
+export function loadHeights(){
+  return pending??=file('/landing.sit').then(r=>r.arrayBuffer()).then(landingHeights)
+    .catch(e=>{pending=undefined;throw e})
+}
+
 // Same four pixel-centred grids and edge blends as descent.cpp.
 // Keep this independent of the visual grain and small crater detail.
 export function landingHeights(raw:ArrayBuffer){

@@ -611,3 +611,21 @@ button:active:not(:disabled){filter:brightness(1.17)}
   #flight:has(#landPad:not([hidden])) #cameras{bottom:86px}
   .landingPlan .moonSummary b:first-of-type{font-size:10px}
 }
+
+@media(max-width:730px) and (min-height:501px){
+  #flight:has(#moonData:not([hidden])) #moonData{margin-top:14px}
+  #flight:has(#landControls:not([hidden])) #caption{
+    left:12px;transform:none;max-width:18%;bottom:calc(97px + env(safe-area-inset-bottom));
+    padding:3px 4px;font-size:10px}
+  #flight:has(#landPad:not([hidden])) #caption{bottom:calc(136px + env(safe-area-inset-bottom))}
+  #interface:has(#landControls:not([hidden])) #notice{
+    top:calc(var(--nav) + 153px);padding:3px 5px;max-width:94%;font-size:11px;line-height:1.2}
+  #landKeys .bright{white-space:nowrap}
+}
+@media(max-height:430px) and (orientation:landscape){
+  #flight:has(#landPad:not([hidden])) #cameras{right:6px;display:grid;grid-template-columns:1fr 1fr;gap:1px}
+  #flight:has(#landPad:not([hidden])) #camera{grid-column:span 2}
+  #flight:has(#landPad:not([hidden])) #cameras>*{padding:2px;min-height:29px;font-size:11px}
+}
+#siteSurvey{position:fixed;left:0;top:0;pointer-events:none}
+.landingPlan[open]::backdrop{background:#030a12}

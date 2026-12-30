@@ -4381,5 +4381,23 @@
     "supports": "Lander dimensions and payload accommodation with annotated vehicle cutaway. Compare the launcher stack and ground photo with X43.",
     "limit": "Brochure lander mass 1749.86 kg differs from the 1752 kg on the details page. The workshop uses its own defined mass and carrier.",
     "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X52",
+    "publisher": "NASA NTRS · Immer et al.",
+    "title": "Apollo Video Photogrammetry Estimation of Plume Impingement Effects",
+    "url": "https://ntrs.nasa.gov/citations/20120000657",
+    "supports": "Shallow dust sheet in Apollo video, commonly 1–3 degrees. Terrain and the final seconds produced exceptions.",
+    "limit": "A visual comparison for Indu. Different vehicle and ground. No particle speed, mass or opacity calibration.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "X53",
+    "publisher": "ISRO",
+    "title": "Chandrayaan-3 hop and the ChaSTE post-hop observations",
+    "url": "https://www.isro.gov.in/ISRO_EN/Chandrayaan_3Hop_Experiment_Reveals.html",
+    "supports": "Thermal observations and erosion of the upper layer during the hop.",
+    "limit": "Different event, hardware and terrain. Indu has no erosion model.",
+    "reviewed": "2026-12-30"
   }
 ]

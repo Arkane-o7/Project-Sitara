@@ -2,6 +2,13 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M5 · [Indu survey and control review](research/lunar-landing.md#site-and-visual-checks)
+
+- At 8e98319 the main native and WASM pilots rebuilt. Crew descent27 verified 58 inputs and matched all 36 programme and 145 descent commands. descent28 caught the time selector overlapping the instrument grid at 320 × 568. descent29 fixed this, cropped the controls away from the landing feet and adjusted surface texture coordinates. See descent29-b.jpg and descent29-look.jpg.
+- descent30 required a site chart. descent31-guided reproduced tick 7135254 across gl, short, small and gpu, showing different maps for 30 and 32 km, tested pause during dust and no emission at contact. Compare descent31-preview.jpg and descent31-small.jpg. The map has no synthetic elevations. X52 and X53 inform the visual effect. descent32 caught a stale rocket frame after release. Draw the separated craft before closing the planner.
+- descent33 repeated the [live controls, direct and diversion exercises](documentation/indu.md#check-it) on both renderers. Real clocks touched down at 7135300 and 7135269, each matching its own forecast. Cutoff, retry and manual controls restored 7135254 and the diverted flight ended at 7135978. Each downloaded a 1280 × 720 still and a 173-frame VP8 stream. `python3 tests/workshop_movie.py --muted artifacts/verify/descent33-landing-live/*.webm` decoded both tracks with zero audio peak. Maximum endpoint difference 36 ms. Review descent33-views.jpg and descent34-review.jpg. descent34 types, kit, 58 inputs and offline manual passed. Last forecast 116.709 GB with 56.62 GB free. No Windows or audio quality claim.
+- Continue in the 4185 development Hangar. Verify Web 40 extraction and regression checks before tagging.
+
 ## 2026-12-30 UTC · M5 · [Fly Indu](documentation/indu.md)
 
 - Crew descent14 started with no mission. descent15–17 reached the missing surface on guided, diversion and cutoff routes. descent18 caught BufferAttribute typing. descent19 passed on both tiers at tick 7135254. Compare descent15-ui.jpg, descent18-ref.jpg, descent19-gl.jpg and descent19-landing/gpu-surface.png in artifacts/verify. The contact shadow on Low is approximate. Refine regolith, shadow, sharp rim and screen layout.

@@ -73,11 +73,12 @@ export function regolith(low:boolean){
   const b=texture(map,uv().div(85).add(vec2(.49,.21)))
   const c=texture(map,uv().div(1048).add(vec2(.34,.56)))
   const d=texture(map,uv().div(15360))
-  const value=a.b.sub(.502).mul(.87).add(b.b.sub(.502).mul(.8))
-    .add(c.b.sub(.502).mul(.54)).add(d.b.sub(.502).mul(.39)).add(1).max(.32)
-  material.colorNode=vec3(.195,.185,.17).mul(value)
-  const slopes=a.rg.sub(.502).mul(.73).add(b.rg.sub(.502).mul(.54))
-    .add(c.rg.sub(.502).mul(.35)).add(d.rg.sub(.502).mul(.2))
+  const grit=texture(map,uv().div(.64))
+  const value=a.b.sub(.502).mul(1.12).add(b.b.sub(.502).mul(1.07))
+    .add(c.b.sub(.502).mul(.9)).add(d.b.sub(.502).mul(.72)).add(grit.b.sub(.502).mul(1.49)).add(1).max(.21)
+  material.colorNode=vec3(.186,.177,.162).mul(value)
+  const slopes=a.rg.sub(.502).mul(.79).add(b.rg.sub(.502).mul(.77)).add(grit.rg.sub(.502).mul(.56))
+    .add(c.rg.sub(.502).mul(.67)).add(d.rg.sub(.502).mul(.44))
   material.normalNode=normalMap(vec3(slopes.add(.5),1))
   return material
 }

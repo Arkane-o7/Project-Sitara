@@ -1,7 +1,7 @@
 import * as T from 'three/webgpu'
+import {ejecta} from './ejecta'
 import {regolith,sequence} from './regolith'
-import {landingHeights} from './landing-heights'
-import {file} from '../platform'
+import {loadHeights} from './landing-heights'
 import type {State} from './vehicle'
 
 const rad=Math.PI/180,moon=1737400,scale=moon*rad
@@ -10,8 +10,11 @@ const localUp=new T.Vector3(0,1,0)
 // A moving tangent frame. All long subtractions stay in doubles. Heights
 // and the moving lunar pole follow the worker, even during time warp.
 export async function landingGround(low:boolean){
-  const elevation=landingHeights(await (await file('/landing.sit')).arrayBuffer())
+  const elevation=await loadHeights()
   const root=new T.Group()
+  const dust=ejecta(low)
+  root.add(dust.mesh)
+  const fixedSlope=new T.Vector3()
   const n=low?112:202
   const mesh=new T.PlaneGeometry(1,1,n,n)
   const pos=mesh.getAttribute('position') as T.BufferAttribute,uv=mesh.getAttribute('uv') as T.BufferAttribute
@@ -54,6 +57,7 @@ export async function landingGround(low:boolean){
   shade.renderOrder=1
   root.add(shade)
   let lon=0,lat=0,reference=0,extent=0,height=0,shift=0
+  let px=0,pz=0
   const coords=new Float64Array(n+1)
   const project=(x:number,z:number)=>{
     point.copy(origin).multiplyScalar(moon).addScaledVector(east,x).addScaledVector(south,z)
@@ -64,8 +68,7 @@ export async function landingGround(low:boolean){
   }
   function scatter(){
     const obj=new T.Object3D(),color=new T.Color()
-    const px=lon*scale*Math.cos(lat*rad),pz=-lat*scale
-    const size=32
+    const size=21
     const tileX=Math.floor(px/size),tileZ=Math.floor(pz/size)
     let k=0
     for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){
@@ -73,7 +76,7 @@ export async function landingGround(low:boolean){
       const rand=sequence(Math.imul(a,42589)^Math.imul(b,35759))
       for(let i=0;i<Math.floor(count/9);i++){
         const x=(a+rand())*size-px,z=(b+rand())*size-pz
-        const r=.018+rand()**7*.188
+        const r=.016+rand()**6*.17
         obj.position.set(x,project(x,z)-r*.12,z)
         obj.scale.set(r*(.6+rand()*.8),r*(.27+rand()*.51),r)
         obj.rotation.set(rand()*.43,rand()*6.28,rand()*.36)
@@ -101,11 +104,16 @@ export async function landingGround(low:boolean){
     const reach=Math.max(90000,Math.sqrt(2*moon*Math.max(1,depth))*1.6)
     const grow=Math.asinh(reach/extent)
     for(let k=0;k<=n;k++)coords[k]=extent*Math.sinh((k*2/n-1)*grow)
-    const u=scale*lon*Math.cos(lat*rad),v=scale*lat
+    // Local metre UVs keep the fine layer below a centimetre of roundoff.
+    // Keep the origin and east scale fixed across the detailed site.
+    const west=Math.abs(lon+58)<5&&Math.abs(lat+6.5)<2
+    const pole=west?-6.625:Math.round(lat)
+    px=scale*(lon-(west?-57.5:Math.round(lon)))*Math.cos(pole*rad)
+    pz=scale*(pole-lat)
     for(let j=0,k=0;j<=n;j++)for(let i=0;i<=n;i++,k++){
       const x=coords[i],z=coords[j],y=project(x,z)
       pos.setXYZ(k,x,y,z)
-      uv.setXY(k,x+u,v-z)
+      uv.setXY(k,x+px,-pz-z)
     }
     pos.needsUpdate=uv.needsUpdate=true
     mesh.computeVertexNormals()
@@ -134,6 +142,11 @@ export async function landingGround(low:boolean){
     stones.visible=depth<400
     body.copy(root.position).negate().applyQuaternion(world)
     shift=project(body.x,body.z)-body.y
+    if(depth<28){
+      const {x,z}=body
+      fixedSlope.set(project(x-.5,z)-project(x+.5,z),1,project(x,z-.5)-project(x,z+.5)).normalize()
+      dust.move(s,body,body.y+shift,fixedSlope)
+    }else dust.mesh.visible=false
     shade.visible=depth<14
     if(shade.visible){
       sun.set(...s.sun).applyQuaternion(basis).applyQuaternion(world)
@@ -148,5 +161,5 @@ export async function landingGround(low:boolean){
     }
   }
   return {root,update,adjust,stats:()=>root.visible?{height,clearance:-shift,triangles:n*n*2,
-    rocks:stones.visible?stones.count:0}:undefined}
+    rocks:stones.visible?stones.count:0,ejecta:dust.mesh.visible?dust.power():0}:undefined}
 }

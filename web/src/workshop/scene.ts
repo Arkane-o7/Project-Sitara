@@ -258,9 +258,10 @@ export async function openScene(canvas:HTMLCanvasElement){
         const track=mode==='track'
         const angle=track?azimuth-2.41:azimuth+.57
         const across=forward.multiplyScalar(Math.cos(angle)).addScaledVector(right,Math.sin(angle))
-        const pitch=track?elevation-.14:elevation+.077+.93*dip
+        const pitch=track?elevation-.123:elevation+.024+.9*dip
+        const framing=height<460?.68:narrow?.66:.91
         const reach=track?Math.max(5.7,10.6*zoom/Math.min(1,aspect)):
-          Math.max(3.4,(5.4+15*(1-reveal))*zoom/(2*Math.tan(fov*Math.PI/360)*Math.min(.93,aspect*.72)))
+          Math.max(3.4,(5.5+15*(1-reveal))*zoom/(2*Math.tan(fov*Math.PI/360)*Math.min(framing,aspect*.69)))
         const aim=normal.clone().multiplyScalar(-.11)
         const view=across.multiplyScalar(Math.cos(pitch)).addScaledVector(normal,Math.sin(pitch))
         if(!track&&reveal<1){
@@ -447,8 +448,9 @@ export async function openScene(canvas:HTMLCanvasElement){
     }
     outer.clearViewOffset()
     if(!studio&&mode!=='map'){
-      const offset=narrow||(j||m)&&mode==='track'?0:m&&height<=500?height*.093:Math.min(52,height*.065)
-      const dx=(s.twins||s.landing&&mode!=='mounted'||m&&mode==='chase'||hiking&&mode!=='mounted')&&!narrow?-Math.min(124,width*.10):0
+      const offset=narrow||(j||m)&&mode==='track'?0:s.landing?height*(height<460?.056:.018):m&&height<=500?height*.093:Math.min(52,height*.065)
+      const dx=s.landing&&height<460?-width*.064:
+        (s.twins||s.landing&&mode!=='mounted'||m&&mode==='chase'||hiking&&mode!=='mounted')&&!narrow?-Math.min(124,width*.10):0
       camera.setViewOffset(width,height,dx,offset,width,height)
       outer.setViewOffset(width,height,dx,offset,width,height)
     }

@@ -517,6 +517,8 @@ For the analytic test, take P01's Earth gravitational parameter of 398600.435507
 | X49 | [ISRO · LVM3-M4 mission gallery](https://www.isro.gov.in/chandrayaan3_gallery.html) | Compare the integrated lander and service module with X43 views. | Study only. No flight hardware or logos extracted. |
 | X50 | [ISRO via Wikimedia Commons · Vikram photographed by Pragyan, 30 August 2023](https://commons.wikimedia.org/wiki/File:Chandrayaan3-landed_(cropped).jpg) | Photograph from ground level for side surfaces and leg position. | Image from a different lunar site, exposure and sun direction. No reuse in the game. |
 | X51 | [ISRO · LVM3-M4 Chandrayaan-3 mission brochure pp 6, 9, 11](https://www.isro.gov.in/media_isro/pdf/Missions/LVM3/LVM3M4_Chandrayaan3_brochure.pdf) | Lander dimensions and payload accommodation with annotated vehicle cutaway. Compare the launcher stack and ground photo with X43. | Brochure lander mass 1749.86 kg differs from the 1752 kg on the details page. The workshop uses its own defined mass and carrier. |
+| X52 | [NASA NTRS · Immer et al. · Apollo Video Photogrammetry Estimation of Plume Impingement Effects](https://ntrs.nasa.gov/citations/20120000657) | Shallow dust sheet in Apollo video, commonly 1–3 degrees. Terrain and the final seconds produced exceptions. | A visual comparison for Indu. Different vehicle and ground. No particle speed, mass or opacity calibration. |
+| X53 | [ISRO · Chandrayaan-3 hop and the ChaSTE post-hop observations](https://www.isro.gov.in/ISRO_EN/Chandrayaan_3Hop_Experiment_Reveals.html) | Thermal observations and erosion of the upper layer during the hop. | Different event, hardware and terrain. Indu has no erosion model. |
 
 ## Evidence protocol
 

@@ -1,6 +1,8 @@
 # Sitara changelog
 
 ## Unreleased
+- Inspect the predicted lunar site before release. A north-up map marks steep terrain. The revised landing view keeps controls clear of the gauges and shows shallow dust streaks near the surface.
+
 - [Land Indu on the Moon](documentation/indu.md). Compare forecasts, release the lander, steer away from steep ground, control thrust and tilt, photograph the site and retry a solo approach.
 - [Web 39 Lohit](documentation/lohit.md#web-39) passed extracted local flights on WebGL 2 and WebGPU. The local ZIP includes the Mars probe and its flight manual.
 - High graphics uses a finer [Viking map](research/mars-flight.md#viking-colour-on-high) during the Mars approach. Both presets include cooler polar haze and terrain shading.

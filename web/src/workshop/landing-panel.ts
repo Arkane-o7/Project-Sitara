@@ -1,10 +1,12 @@
 import {$,action,button,contents,distance,panel,pressed,tag,tell,text} from './elements'
+import {survey} from './landing-survey'
 import {hazard,location} from './landing-advice'
 import {isBurning,type State,type Simulator} from './vehicle'
 
 const suffix=(n:number)=>n.toFixed(Math.abs(n)<10?2:1)+' m/s'
 export function landingPanel(sim:Simulator,predict:(s?:State)=>void,commit:(line:string)=>Promise<void>){
   panel.classList.add('charting','moonPlan','landingPlan')
+  const site=survey()
   const field=tag('input')
   field.type='number'
   field.id='lowPoint'
@@ -59,6 +61,8 @@ export function landingPanel(sim:Simulator,predict:(s?:State)=>void,commit:(line
       const loss=d.mode==='crashed'
       note.textContent=loss?'Impact risk. '+hazard(d):'Soft touchdown predicted. Pause at 150 m to steer or keep guidance on.'
       fly.textContent=loss?'Release despite risk':'Release lander'
+      await site.draw(d,()=>id===serial&&panel.open)
+      if(id!==serial||!panel.open)return
       fly.disabled=false
       predict(state)
     }catch(e){if(id===serial)note.textContent=String(e)}
@@ -69,6 +73,7 @@ export function landingPanel(sim:Simulator,predict:(s?:State)=>void,commit:(line
     const km=field.valueAsNumber
     fly.disabled=true
     predict()
+    site.clear()
     summary.replaceChildren()
     buttons.forEach((b,i)=>pressed(b,km===points[i]))
     if(!Number.isInteger(km)||!field.validity.valid){
@@ -85,6 +90,7 @@ export function landingPanel(sim:Simulator,predict:(s?:State)=>void,commit:(line
   panel.scrollTop=0
   return ()=>{
     serial++
+    site.dispose()
     clearTimeout(timer)
     panel.classList.remove('charting','moonPlan','landingPlan')
     predict()
@@ -137,7 +143,10 @@ export function landerControls(state:()=>State,submit:(line:string)=>void,open:(
     if(!trigger.hidden)button('moonLap').classList.remove('bright')
     $('#landControls').hidden=!d
     $('#timeControls').hidden=!!d&&s.phase!=='flying'
-    if(!d)return
+    if(!d){
+      for(const item of document.querySelectorAll('#moonData .danger'))item.classList.remove('danger')
+      return
+    }
     $('#moonControls').hidden=true
     const ended=s.phase!=='flying'
     const pilot=d.control==='direct',guided=d.control==='guided'
