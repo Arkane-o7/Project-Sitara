@@ -114,6 +114,11 @@ export async function buildSite(low:boolean,photo:T.Texture) {
   const yard=smoothstep(45,61,max(pad.x.abs(),pad.y.abs()))
   const stone=vec3(.147,.141,.137).mul(mid.r.mul(.46).add(fine.g.mul(.24)).add(.65))
   const base=mix(stone,soil,yard).mul(apronLight(pad)).mul(hallLight(pad,hallSun))
+  // The sky fill is metered for the white stack. Distant undergrowth
+  // sees a smaller patch of sky, as do the crown cards in grove.ts.
+  // Limit indirect light, preserving the moving pool from the engines.
+  const lowSun=smoothstep(-.12,.19,solar.y).oneMinus()
+  groundMaterial.aoNode=lowSun.mul(smoothstep(50,198,length(p))).mul(.61).oneMinus()
   groundMaterial.colorNode=base.mul(spill.mul(smoothstep(55,215,length(p)).mul(.66).add(.31)).oneMinus())
   const land=new T.Mesh(grid,groundMaterial)
   land.renderOrder=-5

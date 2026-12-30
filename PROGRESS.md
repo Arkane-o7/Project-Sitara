@@ -2,6 +2,13 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 · Coastal aerial perspective and sealed cabin
+
+At fde9528 the controlled launch at tick 1360 lost the trees. `python3 tests/airlight.py artifacts/light/{base,base}-site-light` failed at luma 7.50. The first repair exposed bright soil and failed the Low foliage limit with 1,749 disappearing edges. After limiting only the indirect response, both WebGPU High and WebGL 2 Low passed all 29 site views and nine assembly views. `python3 tests/airlight.py artifacts/light/{base,air2}-site-light` measured tree means 7.50 → 18.90 and 6.75 → 20.54, distance 33.84 and 33.42, rocket change under 0.15. Logs and comparisons in .local/mission-light/artifacts/light. Ran tsc --noEmit in web and python3 tools/check_kit.py.
+
+- UE 5.9. Ran `python3 tools/desktop.py --build`, `SITARA_PLANET_ONLY=1 python3 tools/desktop.py --materials`, then `python3 tools/desktop.py --offscreen --mute --size 1280x720` with --cabin, --launch and --survey separately with and without --low. The material commandlet logged zero errors and warnings. 25 cabin, 20 launch and 31 survey probes passed per tier. Compare artifacts/light/ue-base with artifacts/ue/offscreen. `python3 tests/airlight.py --native artifacts/ue/offscreen` gave 5.71 and 6.10 on the sealed window. See artifacts/light/cabin-fix.jpg and ueair.jpg. No packaged UE test. Next check the occupied cabin and reflected light at launch.
+- Before native writes, 101.790 GB counted including main, editor and Movies. 63.27 GB projected free with 9 GB requested.
+
 ## 2026-12-30 · Native crew playback and mission baseline
 
 The owner added 50 GB. The total is 150 GB including Unreal, with the same drive safeguards. In .local/mission-light, joined the Web-24 native crew work to abec4e3. Before the cabin run, `python3 tools/storage.py --include ../.. --include ~/Movies/Sitara --extra-gb 8.5 --destination artifacts` counted 101.519 GB, 64.15 GB projected free.

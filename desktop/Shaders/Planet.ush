@@ -149,6 +149,12 @@ if (ground) {
     solid=float3(1.,.96,.87)*(disc*30.+.07*pow(saturate(mu),1600.));
 }
 float3 result=radiance+throughput*solid;
+if (ground && surface<42. && Coastal.x>0.) {
+    float distanceKm=clamp(surface-.06,0.,16.);
+    float opacity=(1.-exp(-distanceKm*Coastal.x))*(1.-smoothstep(9.,42.,surface));
+    float3 airColour=Airlight.rgb+float3(1.,.79,.56)*Coastal.y*pow(saturate(mu),6.);
+    result=lerp(result,airColour,opacity);
+}
 if(h>107. && b<0. && !ground){
     float lower=sqrt(max(0.,discr+83.*(2.*R+83.)));
     float upper=sqrt(max(0.,discr+99.*(2.*R+99.)));

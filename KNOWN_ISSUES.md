@@ -1,6 +1,6 @@
 # Known issues and untested targets
 
-Unreal cabin playback works at both settings. With the escape cover still attached, view 10 shows a bright window on Low and dark on High. Inspect the lighting before judging its finish. Packaged UE remains unverified.
+The Unreal sealed window now agrees on both settings. The coastal layer is an artistic estimate. It does not resolve the native grove silhouettes, a detached treeline at some angles or inferred shoreline detail. Retest the packaged game and Windows.
 
 [Revised capsule](documentation/capsule-cover.md) on 4185. G214 and G68 sampled contours fit. The skirt joint, release attitude, materials and unseen hardware remain estimates. Rear TV-D1 belts, panel pins and the G10 and G85 flange and floats still miss image targets. The fixed inspection model shows the shell after separation. The updated Unreal appearance and other computers remain untested.
 
