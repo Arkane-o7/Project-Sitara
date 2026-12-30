@@ -2,6 +2,14 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M1 and M5 · Web-29 Career
+
+[Play Web-29 Career](http://127.0.0.1:4365/flight.html) · [Low graphics](http://127.0.0.1:4365/flight.html?backend=gl&quality=low) · [Checks](documentation/web-29-career.md). From main run `python3 .local/crew-loop/artifacts/verify/launch29-01/Sitara-Web-29-Career/serve_web.py --no-open --port 4365`. Use **F** to fly HLVM3 at dawn, **C** at the title for five exercises or **P** to practise a phase. Try **P → 2 → Enter**. Tap **Q** three times and use **R** at blackout. After landing press **F6** to compare your flight with the forecast. Use **F2** for photo mode or **F3** to record while flying.
+
+- Built locally from `dd3a9e6f1d0dc02c0e3fc62ed1fa94ca14cb997d`. [Reproduction, checks and observations](documentation/web-29-career.md). Verified the ZIP, all 78 extracted files, site and launcher. On main `cd web && node_modules/.bin/tsc --noEmit` and `python3 tools/web_inputs.py` passed. In the development tree `python3 tests/portable.py` passed native and WebAssembly edges and cross-loads. Counted 99.731 GB including UE and movies. Preserved all serving extractions.
+- launch29-02 through launch29-07 covered graduation on both backends, launch, mounted control, early cutoff, failed ascent and correction, orbit, entry, crew recovery, clean photos, replay and real-time stereo video. Inspected the frames and decoded both clips. See launch29-flight.jpg and launch29-04-look.jpg under artifacts/verify.
+- WebGPU once missed the 12 s arm deadline and opened one flight in 18.45 s. A timing probe initially used an incorrect import. After correction both arm starts met the limit and both original boarding runs matched through tick 966 on retry. The centre helmet fills much of the frame during boarding. Next measure the camera against both rigs. Physical low-end hardware, cold-start consistency, recording gaps and full release coverage remain open.
+
 ## 2026-12-30 UTC · M1 · Open and seal the hatch
 
 [Board the capsule](http://127.0.0.1:4185/flight.html?arm=1) · [Boarding checks](documentation/deck-performance.md#on-the-access-arm). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Choose **Begin mission**, hold **W** to the hatch and use **O** to open both covers. When the passage clears press **F** to board, **B** to buckle and **O** to seal. **Enter** confirms readiness. The same procedure qualifies for the second exercise in **Career**.

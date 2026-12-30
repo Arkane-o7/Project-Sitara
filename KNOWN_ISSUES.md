@@ -1,5 +1,7 @@
 # Known issues and untested targets
 
+[Web-29](documentation/web-29-career.md) exceeded 12 seconds waiting for walk controls once on the WebGPU arm start. An isolated retry met the limit. The first WebGPU launch in the cadence run spent 17.47 seconds in one long task before the countdown opened, mostly absent on repeat. During manual boarding the camera also passes very close to the centre helmet around tick 24 after boarding starts. Measure the gap in both detail levels. Keep all other crew visible.
+
 The [boarding test](documentation/deck-performance.md#on-the-access-arm) still shows a long pause on first entering the seat. WebGPU took 6.85 seconds in one run. First-use delays depend on the driver and caches. Check the live approach as well as the reduced-motion case.
 
 The [landing comparison](documentation/entry-piloting.md#flight-log) uses the simulated reference sphere. The original prediction assumes level flight. Large differences after steering can be intentional. The readings describe the simulated contact to the nearest metre and hundredth of a second. They cannot establish real accuracy at that scale. Existing earned career summaries retain their original wording until the exercise is flown again.

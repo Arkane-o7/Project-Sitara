@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Web-29 Career](documentation/web-29-career.md) brings five connected astronaut exercises to the offline build. Hold a launch, board the capsule, abort, fly insertion and bring the crew home. Replay a failed attempt or compare first contact with the burn forecast.
+
 - [Board the capsule](documentation/deck-performance.md#on-the-access-arm) without recompiling all visible materials on opening or sealing the hatch.
 
 - Compare your [first contact](documentation/entry-piloting.md#flight-log) with the recovery zone and the forecast saved at ignition. **F6** shows the landing coordinates, time and speed. The last career exercise records both distances.
