@@ -2,6 +2,14 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M1–M3, M7 · A new capsule profile
+
+[Fly the new capsule](http://127.0.0.1:4185/flight.html) · [Low graphics](http://127.0.0.1:4185/flight.html?backend=gl&quality=low) · [Cover and flight checks](documentation/capsule-cover.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **P → 5 → Enter**, then **1** to watch the cover lift away at real speed. Try **P → 2 → Enter** from the title for night reentry. Use **U** for a clear view, **F2** for a photo and **F3** to record. Web-32 retains the earlier geometry.
+
+- [Reproduction and results](documentation/capsule-cover.md). The cover and anchors previously intersected on both tiers. The first new skirt interfered with the floats. The final design clears all six and passes the straight sweep and 151 poses through live extraction per tier. The measured 3.50 × 3.00 m retained hull, fuel and flight inputs remain unchanged. The new outer band leaves 4.66 mm minimum joint clearance on Low. See [evidence and estimates](research/geometry.md#capsule-and-protective-cover--lv-10).
+- Evidence under `artifacts/verify/om33-26/{before,satin1,satin2,satin3}`. Compare `flight-cover.jpg`, `low-seams.jpg` and `om33-35-seam.png`. The two G1 views meet the sampled contour limits. G31 rear, G214 pins and bench flotation offsets remain open. Inspection, attachment, materials and desktop parity limits in [issues](KNOWN_ISSUES.md).
+- Passed 16 native and matching WebAssembly CTests, the 46 web input checks, TypeScript and both browser renderers for heating, opening, return, backup floats, cutaway and steering. Checked the final Low ring fix separately at 320 × 568. Captured fresh consistent flotation poses and vertices after older evidence failed a strict radius check. Kept the old files. See [recovery](research/recovery.md#retained-flange-and-floats--30-december) and [storage](STORAGE.md).
+
 ## 2026-12-30 UTC · M1–M3, M7 · Watch the service burn
 
 [Fly the transfer](http://127.0.0.1:4185/flight.html?practice=burn) · [Low graphics](http://127.0.0.1:4185/flight.html?practice=burn&backend=gl&quality=low) · [Flight camera checks](documentation/transfer-view.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter → R**, stay outside and press **Enter** when the ignition clock reaches zero. Hold **W + D** briefly. Release to see the nose settle. Use **8** for Nav and **5** for Flight. Select **3** to speed up and press **Enter** at zero speed error. **F2** frames a photo and **F3** records as you fly. Web-32 has the earlier exterior view.

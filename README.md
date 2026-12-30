@@ -3,6 +3,10 @@
 
 Pilot a fictional Gaganyaan rehearsal from Sriharikota. Choose assistance, steer the rocket, shed spent stages and see whether your trajectory clears Earth. Explore the vehicle, take a crew seat or run a control desk. Review a recording and fly a different branch. [SITARA](PROJECT_VISION.md) is a working title. Both the local browser and desktop clients use the C++ flight model. New controls arrive in the browser first.
 
+## Fly the revised capsule
+
+[Fly the new capsule](http://127.0.0.1:4185/flight.html) · [Low graphics](http://127.0.0.1:4185/flight.html?backend=gl&quality=low) · [Cover and flight checks](documentation/capsule-cover.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **P → 5 → Enter**, then **1** to watch the cover lift away at real speed. Try **P → 2 → Enter** from the title for night reentry. Use **U** for a clear view, **F2** for a photo and **F3** to record. Web-32 retains the earlier geometry.
+
 ## Play Web-32 Pointing
 
 [Play Web-32 Pointing](http://127.0.0.1:4368/flight.html) · [Low graphics](http://127.0.0.1:4368/flight.html?backend=gl&quality=low) · [Steer into orbit](http://127.0.0.1:4368/flight.html?practice=burn) · [Offline guide](documentation/web-32-pointing.md). From main run `python3 .local/crew-loop/artifacts/verify/launch32-02/Sitara-Web-32-Pointing/serve_web.py --no-open --port 4368`. Press **F** to launch. Use **W/S**, **A/D** and **Q/E** for pitch, yaw and roll. Try **P → 9 → Enter → R → X** from the title to fly the service module from your seat. At zero seconds press **Enter** to ignite. Press **8** twice, hold **W** for five seconds and release. Check the jets bring the nose back on course. Press **8** for timing, **3** to speed up and **Enter** at zero speed error to cut. **F2** frames a photo and **F3** records while flying.

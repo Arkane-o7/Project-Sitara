@@ -11,6 +11,8 @@ export interface FabricLibrary {
   _si_fabric_input:(id:number)=>number
   _si_fabric_render:(id:number,low:number)=>number
   _si_fabric_floats:(id:number)=>number
+  _si_fabric_cover_start:(id:number)=>number
+  _si_fabric_cover_count:(id:number)=>number
   _si_fabric_vertices:(id:number,g:number)=>number
   _si_fabric_size:(id:number,g:number)=>number
   _si_fabric_indices:(id:number,g:number)=>number
@@ -21,10 +23,11 @@ export interface FabricLibrary {
 export function suspension(lib:FabricLibrary,low:boolean) {
   const group=new T.Group()
   const cloth=new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.88,vertexColors:true})
+  const skirt=new T.MeshStandardNodeMaterial({side:T.DoubleSide,roughness:.37,metalness:.55,vertexColors:true})
   const lines=new T.MeshBasicMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,
     vertexColors:true,forceSinglePass:true})
   const sheets=[cloth,lines].map((material,i)=>{
-    const mesh=new T.Mesh(new T.BufferGeometry(),material)
+    const mesh=new T.Mesh(new T.BufferGeometry(),i?material:[cloth,skirt])
     mesh.frustumCulled=false
     mesh.castShadow=mesh.receiveShadow=!i
     if(i)mesh.renderOrder=2
@@ -60,6 +63,14 @@ export function suspension(lib:FabricLibrary,low:boolean) {
       const idx=geo.index!
       idx.array.set(lib.HEAPU32.subarray(begin,begin+count))
       geo.setDrawRange(0,count)
+      if(!i){
+        const begin=lib._si_fabric_cover_start(handle),length=lib._si_fabric_cover_count(handle)
+        if(begin<0||length<0||begin+length>count||(begin%3)||(length%3))throw Error('Invalid cover index span')
+        geo.clearGroups()
+        if(begin)geo.addGroup(0,begin,0)
+        if(length)geo.addGroup(begin,length,1)
+        if(count>begin+length)geo.addGroup(begin+length,count-begin-length,0)
+      }
       for(const attr of [idx,p,normal,c]){
         attr.clearUpdateRanges()
         attr.addUpdateRange(0,attr===idx?count:attr.itemSize*n)
@@ -123,5 +134,5 @@ export function suspension(lib:FabricLibrary,low:boolean) {
     group.visible=objects!==0
     if(group.visible)triangles=sheets.map(m=>m.commit(handle,s.sunlit?.91:.12))
   }
-  return {group,update,report:()=>({objects,bags,triangles})}
+  return {group,skirt,update,report:()=>({objects,bags,triangles})}
 }

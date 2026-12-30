@@ -42,7 +42,7 @@ struct si_fabric {
     Vec3 eye,up;
     double pixel{};
     bool low{};
-    int bags{};
+    int bags{},coverStart{},coverCount{};
 
     // Screen-aligned tape. Widen a thin thread to one pixel and reduce its
     // coverage proportionally. The segment endpoints stay in world space.
@@ -126,30 +126,67 @@ struct si_fabric {
         return true;
     }
 
-    // Six radial ribs, recessed sectors and raised rim of the protective cap.
-    // Its motion is a simulated point mass. Its face follows the two leaders.
-    void cover(Vec3 centre,Vec3 axis) {
-        const Frame frame(axis);
+    // G68 and G214 support a broad silver shoulder. G104 shows the
+    // inside of a separating cover. The skirt joint and hidden clearances
+    // are a crewed reconstruction. Offsets from the moving packing centre.
+    void cover(Vec3 centre,Vec3 axis,Vec3 key) {
+        Frame frame(axis);
+        frame.x=unit(key-axis*key.dot(axis),frame.x);
+        frame.y=axis.cross(frame.x);
         auto& mesh=sheets[0];
-        // The retained 0.497 m collar reaches z=39.700. Hollow the
-        // underside and step the rim outside the recovered CM shoulder.
-        constexpr double profile[][2]={{.002,.232},{.36,.226},{.536,.218},{.94,-.084},
-                                        {.966,-.065},{1.010,-.117},{.967,-.125},{.526,.206},{.002,.207}};
-        const int count=low?36:72;
+        struct Section { double r,h,rib; };
+        constexpr Section profile[]={
+            {.166,.211,0},{.32,.205,0},{.42,.196,0},{.48,.182,0},
+            {.52,.162,0},{.68,.124,0},{.813,.069,0},{.97,-.011,0},
+            {1.027,-.072,0},{1.089,-.118,.003},{1.145,-.189,.019},
+            {1.186,-.269,.036},{1.218,-.359,.043},{1.243,-.457,.039},
+            {1.248,-.490,.038},{1.219,-.490,0},
+            {1.197,-.373,0},{1.156,-.27,0},{1.10,-.19,0},{1.019,-.123,0},
+            {.958,-.058,0},{.805,.041,0},{.667,.104,0},{.516,.151,0},
+            {.48,.171,0},{.42,.189,0},{.32,.197,0},{.166,.204,0}
+        };
+        constexpr int rings=std::size(profile),lip=14;
+        // Concentrate angular samples on the small raised fittings. The
+        // far side pattern and clocking after separation are illustrative.
+        const int half=low?3:6,sector=2*half+4,count=6*sector;
+        const auto start=mesh.size();
+        coverStart=int(mesh.indices.size());
         for(int i=0;i<count;++i) {
-            const Vec3 a=frame.direction(tau*i/count), b=frame.direction(tau*(i+1)/count);
-            for(int j=1;j<9;j++) {
-                const Vec3 c=(j==3||j==7) && i%(count/6)!=0 ? slate : bone*.73;
-                const double r0=profile[j-1][0], r1=profile[j][0], h0=profile[j-1][1], h1=profile[j][1];
-                const auto normal=(axis*(r1-r0)+(a+b)*(.5*(h0-h1))).unit();
-                const auto base=mesh.size();
-                mesh.point(centre+a*r0+axis*h0,normal,c);
-                mesh.point(centre+a*r1+axis*h1,normal,c);
-                mesh.point(centre+b*r1+axis*h1,normal,c);
-                mesh.point(centre+b*r0+axis*h0,normal,c);
-                mesh.panel(base,base+1,base+2,base+3);
+            const int j=i%sector-half-2;
+            const double a=std::abs(j)<=2?.029*j:std::copysign(.058+(pi/6-.058)*(std::abs(j)-2)/half,j);
+            const Vec3 radial=frame.direction((i/sector+.5)*tau/6+a);
+            const double lift=std::abs(j)<2?1.:0.;
+            for(int k=0;k<rings;++k) {
+                const auto& s=profile[k];
+                const auto& u=profile[k==0||k==lip+1?k:k-1];
+                const auto& v=profile[k==lip||k==rings-1?k:k+1];
+                const auto normal=unit(axis*(v.r-u.r+lift*(v.rib-u.rib))-radial*(v.h-u.h),axis);
+                const Vec3 finish=lift&&s.rib>.007?Vec3{.30,.34,.39}:Vec3{.55,.56,.58};
+                const Vec3 inside=std::abs(j)<=1||k>23?bone*.77:slate;
+                mesh.point(centre+radial*(s.r+lift*s.rib)+axis*s.h,normal,k<=lip?finish:inside);
             }
         }
+        // The underside of the skirt is a sharp turn, not a tangent
+        // shared with either side wall. Give it its own contact normals.
+        const auto rim=mesh.size();
+        for(int i=0;i<count;++i) {
+            for(int k=0;k<2;++k) {
+                const auto v=(start+i*rings+lip+k)*SI_RIG_STRIDE;
+                const auto& a=mesh.vertices;
+                mesh.point(Vec3{a[v],a[v+1],a[v+2]},-axis,slate);
+            }
+        }
+        const auto top=mesh.size();
+        mesh.point(centre+axis*.211,axis,Vec3{.55,.56,.58});
+        mesh.point(centre+axis*.204,-axis,bone*.77);
+        for(int i=0;i<count;++i) {
+            const auto p=start+i*rings,q=start+(i+1)%count*rings;
+            for(int k=0;k<rings-1;k++)if(k!=lip)mesh.panel(p+k,p+k+1,q+k+1,q+k);
+            const auto x=rim+2*i,y=rim+2*((i+1)%count);
+            mesh.panel(x,x+1,y+1,y);
+            mesh.indices.insert(mesh.indices.end(),{top,p,q,top+1,q+rings-1,p+rings-1});
+        }
+        coverCount=int(mesh.indices.size())-coverStart;
     }
 
     // G10/G85 CMUS tests. The gas volume, pose and centre belong to the
@@ -381,6 +418,8 @@ si_fabric* si_fabric_new(){return new(std::nothrow) si_fabric{};}
 void si_fabric_free(si_fabric* f){delete f;}
 double* si_fabric_input(si_fabric* f){return f?f->input.data():nullptr;}
 int si_fabric_floats(const si_fabric* f){return f?f->bags:0;}
+int si_fabric_cover_start(const si_fabric* f){return f?f->coverStart:0;}
+int si_fabric_cover_count(const si_fabric* f){return f?f->coverCount:0;}
 int si_fabric_size(const si_fabric* f,int group){return f && unsigned(group)<2?int(f->sheets[group].size()):0;}
 int si_fabric_indices(const si_fabric* f,int group){
     return f && unsigned(group)<2?int(f->sheets[group].indices.size()):0;
@@ -395,7 +434,7 @@ const uint32_t* si_fabric_triangles(const si_fabric* f,int group){
 int si_fabric_render(si_fabric* f,int low) {
     if(!f) return -1;
     for(auto& m:f->sheets)m.reset();
-    f->bags=0;
+    f->bags=f->coverStart=f->coverCount=0;
     for(auto v:f->input) if(!std::isfinite(v)||std::abs(v)>1.e10) return -1;
     const auto* d=f->input.data();
     const Vec3 origin=triple(d+SI_RIG_CM);
@@ -415,7 +454,7 @@ int si_fabric_render(si_fabric* f,int low) {
             const Quaternion body{n[3],triple(n+4)};
             if(std::abs(body.norm2()-1.)>.001)return -1;
             const Vec3 offset=station(CM)+Z*data::cover_rise-triple(n+7);
-            f->cover(site.back(body.apply(offset)),site.back(body.apply(Z)));
+            f->cover(site.back(body.apply(offset)),site.back(body.apply(Z)),site.back(body.apply(X)));
             ++objects;
             continue;
         }
@@ -428,7 +467,11 @@ int si_fabric_render(si_fabric* f,int low) {
         if(i==coverNode) {
             Vec3 direction;
             for(int j=0;j<2;j++)if(node(j)[0])direction=direction+pos(node(j)+3)-centre;
-            f->cover(centre,unit(direction,f->up));
+            // The point-mass solver has no free spin state. Use the
+            // capsule right axis as a roll reference for the short lift.
+            const Quaternion orientation{d[SI_RIG_BODY],triple(d+SI_RIG_BODY+1)};
+            const auto key=std::abs(orientation.norm2()-1.)<.001?site.back(orientation.apply(X)):X;
+            f->cover(centre,unit(direction,f->up),key);
         } else {
             f->canopy(i,centre,n[1]?pos(n+6):Vec3{},std::clamp(n[2],0.,1.),n[1]!=0,std::max(0.,n[9]));
         }

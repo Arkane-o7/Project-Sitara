@@ -74,12 +74,48 @@ int main() {
     cap[1]=2;cap[3]=1;cap[4]=cap[5]=cap[6]=cap[7]=cap[8]=0;cap[9]=37.954;
     const auto mounted=sample();
     CHECK(!mounted.empty());
+    auto inspectCap=[&](const std::vector<float>& shell) {
+        double skirt=0.,bottom=100.,top=0.;
+        for(size_t i=0;i<shell.size();i+=SI_RIG_STRIDE) {
+            const double z=37.954+shell[i+2];
+            bottom=std::min(bottom,z);
+            top=std::max(top,z);
+            skirt=std::max(skirt,std::hypot(double(shell[i]),double(shell[i+1])));
+        }
+        CHECK(bottom>39.00 && bottom<39.03);
+        CHECK(top>39.700 && top<39.720);
+        CHECK(skirt>1.24 && skirt<1.29);
+        CHECK(si_fabric_cover_start(f)==0);
+        CHECK(si_fabric_cover_count(f)==si_fabric_indices(f,0));
+        const auto* index=si_fabric_triangles(f,0);
+        const int count=si_fabric_indices(f,0);
+        for(int j=0;j<count;j+=3) {
+            const float *a=&shell[index[j]*SI_RIG_STRIDE],*b=&shell[index[j+1]*SI_RIG_STRIDE],
+                        *c=&shell[index[j+2]*SI_RIG_STRIDE];
+            double sense=0.;
+            for(int k=0;k<3;++k) {
+                const int u=(k+1)%3,v=(k+2)%3;
+                const double cross=(b[u]-a[u])*(c[v]-a[v])-(c[u]-a[u])*(b[v]-a[v]);
+                sense+=cross*(a[3+k]+b[3+k]+c[3+k]);
+            }
+            CHECK(sense>0.);
+        }
+    };
+    inspectCap(mounted);
+    const auto compact=sample(1);
+    CHECK(compact.size()<mounted.size());
+    inspectCap(compact);
+    CHECK(sample()==mounted);
     cap[1]=0;cap[3]=0;cap[5]=6371001.55;
     const auto freed=sample();
     CHECK(freed.size()==mounted.size());
     for(size_t i=0;i<freed.size();i++)CHECK(std::abs(freed[i]-mounted[i])<.00001);
-    cap[0]=0;
+    const int capIndices=si_fabric_cover_count(f);
     auto* main=deploy(7,35.);
+    CHECK(!sample().empty());
+    CHECK(si_fabric_cover_count(f)==capIndices);
+    CHECK(si_fabric_cover_start(f)>0 && si_fabric_cover_start(f)+capIndices==si_fabric_indices(f,0));
+    cap[0]=0;
     auto width=[](const std::vector<float>& pts) {
         float a=0,b=0;
         for(size_t i=0;i<pts.size();i+=SI_RIG_STRIDE) {
@@ -88,6 +124,7 @@ int main() {
         return b-a;
     };
     const auto high=sample();
+    CHECK(si_fabric_cover_count(f)==0 && si_fabric_cover_start(f)==0);
     CHECK(si_fabric_size(f,1)>200);
     CHECK(std::abs(width(high)-25*.69)<.2);
     const auto low=sample(1);

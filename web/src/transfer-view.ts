@@ -34,7 +34,7 @@ export function transferRange(frame:Frame,c:T.PerspectiveCamera,boxes:readonly T
     n.applyQuaternion(intoBody)
     // 3.50 m crew envelope and service drum including the nozzle lips.
     const radial=Math.hypot(n.x,n.z)
-    distance=Math.max(distance,radial*1.86+n.y*((n.y>0?39.7:33.6)-aimZ))
+    distance=Math.max(distance,radial*1.86+n.y*((n.y>0?39.715:33.6)-aimZ))
   }
   const rot=new T.Quaternion(),axis=new T.Vector3(),corner=new T.Vector3()
   const poses=frame.s.habitat.wings

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Gaganyaan capsule](documentation/capsule-cover.md) has a silver shoulder, paired fittings and a moving protective skirt. Fixed interference with the flotation bags and cover, gaps in Low wall bands and the cover's fabric-like reflection.
+
 - [Transfer flight camera](documentation/transfer-view.md) follows the deployed arrays through insertion, adjusts to reflected light and leaves room for steering and Nav on small screens. Taking the stick keeps the spacecraft in the same place.
 
 - [Web-32 Pointing](documentation/web-32-pointing.md) packages service steering, off-axis burn feedback, articulated handholds and faster launch preparation. The offline build passed a two-backend live burn, missed insertion, branch retry, manual staging and cabin window capture.

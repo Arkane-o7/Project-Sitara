@@ -8,7 +8,7 @@ import type {discLight} from './earthshine'
 // Analytic specular environment for exposed hardware only. At altitude
 // there is no ground environment map. Blur the edge of the planet with
 // the original finish's roughness, preserving its normal and metal maps.
-export function hullLight(m:Assembly,grain:T.Texture){
+export function hullLight(m:Assembly,grain:T.Texture,skirt:T.MeshStandardNodeMaterial){
   const cm=m.objects.get('CM')!
   const down=uniform(new T.Vector3()).setGroup(renderGroup)
   const planet=uniform(new T.Vector3()).setGroup(renderGroup)
@@ -28,6 +28,11 @@ export function hullLight(m:Assembly,grain:T.Texture){
   const spread=rough.mul(rough).mul(.84).add(.018)
   const amount=smoothstep(edge.sub(spread),edge.add(spread),dot(ray,down))
   const rim=dot(normalWorld,eye).abs().clamp(0,1).oneMinus().pow(5)
+  // The packed and separating cover occupies a range of the flight
+  // fabric buffer. Use the silver band's finish without sending the
+  // inflated envelopes or suspension lines through the metal shader.
+  const metal=mix(vec3(.04),vec3(.55,.56,.58),skirt.metalness)
+  skirt.emissiveNode=planet.mul(mix(metal,vec3(1),rim)).mul(amount).mul(rough.mul(.71).oneMinus())
   const height=dot(positionWorld.sub(base),axis)
   const heat=smoothstep(.22,1.18,height).oneMinus().pow(2).mul(hot)
   // Mesh-local rivulets remain registered as the pilot rolls the module.
@@ -51,7 +56,7 @@ export function hullLight(m:Assembly,grain:T.Texture){
   const drops=smoothstep(.34,.84,runs.r.add(runs.b.mul(.53))).mul(splash)
   const wet=wash.max(drops).mul(soaked)
   const glaze=vec3(.052,.115,.178).mul(rim.mul(.82).add(.18)).mul(wet).mul(daylight)
-  const surfaces=new Set(['shell','rim','crown','straps','base','anchors'])
+  const surfaces=new Set(['shell','rim','crown','straps','base','anchors','shield'])
   function finish(part:T.Object3D,returning:boolean){
     const cache=new Map<T.Material,T.MeshStandardNodeMaterial>()
     part.traverse(obj=>{
@@ -72,7 +77,7 @@ export function hullLight(m:Assembly,grain:T.Texture){
         const fresnel=mix(f0,vec3(1),rim)
         const reflection=planet.mul(fresnel).mul(amount).mul(rough.mul(.71).oneMinus())
         if(returning){
-          const paint=src.name==='finish.ceramic'||src.name==='finish.seam'
+          const paint=['finish.ceramic','finish.seam','finish.chalk'].includes(src.name)
           const dust=paint?char:char.mul(.22)
           const coat=materialColor.rgb.mul(mix(vec3(1),deposit,dust))
           n.colorNode=coat.mul(wet.mul(.38).oneMinus())

@@ -29,6 +29,10 @@ SI_EXPORT double* si_fabric_input(si_fabric* scene);
 // Returns number of active objects in range, or -1 for invalid inputs.
 SI_EXPORT int si_fabric_render(si_fabric* scene,int low);
 SI_EXPORT int si_fabric_floats(const si_fabric* scene);
+// Index span of the rigid apex cover within the opaque sheet. Both zero
+// when absent. Keep either side of the span on its original material.
+SI_EXPORT int si_fabric_cover_start(const si_fabric* scene);
+SI_EXPORT int si_fabric_cover_count(const si_fabric* scene);
 // Group 0 is opaque. Group 1 carries fractional coverage for fine lines.
 // Vertex layout: CM-relative ENU xyz, outward normal xyz, linear RGB, coverage.
 SI_EXPORT int si_fabric_size(const si_fabric* scene,int group);

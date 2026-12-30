@@ -1,6 +1,8 @@
 # Known issues and untested targets
 
-The new [exterior framing](documentation/transfer-view.md) is in the browser development build on 4185. An end-on wing can still sit behind the drum. The photographed G1 collar, wall treatment and fasteners need a second matched fit against [G214](research/orbit.md#transfer-view--30-december-2026-utc). The exposure curve is illustrative. Real phones, unsampled rotations, safe areas and the native chase camera remain open.
+[Revised capsule](documentation/capsule-cover.md) on 4185. G214 and G68 sampled contours fit. The skirt joint, release attitude, materials and unseen hardware remain estimates. Rear TV-D1 belts, panel pins and the G10 and G85 flange and floats still miss image targets. The fixed inspection model shows the shell after separation. The updated Unreal appearance and other computers remain untested.
+
+The new [exterior framing](documentation/transfer-view.md) is in the browser development build on 4185. An end-on wing can still sit behind the drum. The exposure curve is illustrative. Real phones, unsampled rotations, safe areas and the native chase camera remain open.
 
 [Web-32 Pointing](documentation/web-32-pointing.md) runs locally on 4368. The default transfer view shows a small, dark service module with the crew capsule largely hidden. See `launch32-04-insertion-live` for both recordings. Live video showed frame gaps up to 61 ms. Windows, real controllers, low-end hardware and a fresh Unreal build remain open. Allow for the first launch preparation even after the title is visible.
 

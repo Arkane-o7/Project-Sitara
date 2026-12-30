@@ -76,7 +76,10 @@ def load(tag):
         meshes.append(p)
     groups=read(ROOT/"build/assets"/("vehicle.glb" if tag=="gpu" else "vehicle-low.glb"))
     crown=np.array(groups["CM","crown"])
-    rim=crown[crown[:,2]>39.69]
+    # Use the visible outer flange. The new bevel has a smaller contact
+    # surface at z=39.700, while the flange retains its original diameter.
+    rim=crown[(crown[:,2]>39.63)&(np.abs(np.hypot(crown[:,0],crown[:,1])-.497)<.0001)]
+    assert len(rim)>=64
     centres=np.array([b["centre"] for b in bags])+state["com"]
     radii=np.array([b["radius"] for b in bags])
     for centre,r,points in zip(centres,radii,meshes):
@@ -131,6 +134,7 @@ def compare(name,tag,centres,meshes,rim):
 
 
 if __name__=="__main__":
+    if len(sys.argv)>1:SURVEY=Path(sys.argv[1])/"survey"
     for lod in ["gpu","gl"]:
         article=load(lod)
         for frame in SIGHTS:

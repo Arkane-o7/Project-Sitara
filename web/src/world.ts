@@ -164,7 +164,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
                     inverse:new T.Quaternion(),mesh:m.objects.get('FLP.Wires')!}
     const standard=workStandards(m.pad,m.objects.get('FLP.Light')!,m.parts.get('FLP.Light')!,low)
     const arm=armLight(m,rescue.parts,site.grain,low,options.get('indirect')!=='0')
-    const parts={effects,rescue,m,cabin,arm,hull:hullLight(m,site.grain),apron,blueprint,site,wings,grids,wireSpan,standard,
+    const parts={effects,rescue,m,cabin,arm,hull:hullLight(m,site.grain,effects.fabric.skirt),apron,blueprint,site,wings,grids,wireSpan,standard,
             motor:motorFinish(m,site.grain,low),
             towerLight:towerLight(m.objects.get('LPS')!,low),
             fitting:fittingRoom(rescue.parts,low),transport:transferRig(m.pad,rescue.parts,low),

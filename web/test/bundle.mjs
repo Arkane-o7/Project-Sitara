@@ -94,7 +94,7 @@ await check('Effects',async()=>{
   const lib=await open('effects.mjs')
   functions(lib,['_si_plume_input_size','_si_listen_history','_si_listen_motion','_si_listen_room','_si_ear_vent','_si_plume_new','_si_plume_sun','_si_plume_free',
     '_si_ocean_render','_si_hall_count','_si_hall_lights','_si_hall_cover','_si_hall_fade',
-    '_si_hall_stride','_si_pad_fill',
+    '_si_hall_stride','_si_pad_fill','_si_fabric_cover_start','_si_fabric_cover_count',
     ...['new','free','draw','stride','vertices','indices','count','capacity',
         'index_capacity','gas','skin'].map(name=>'_si_entry_light_'+name)])
   // A mixer from a previous package also advertises 44 fields. Run the

@@ -1,8 +1,10 @@
 // Isolate one member at a time at its actual body-relative position.
 import check from 'node:assert/strict'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
+import {resolve,sep} from 'node:path'
+import {pathToFileURL} from 'node:url'
 import create from '../../build/wasm/effects.mjs'
-const dir=new URL('../../artifacts/water/',import.meta.url)
+const dir=process.argv[2]?pathToFileURL(resolve(process.argv[2])+sep):new URL('../../artifacts/water/',import.meta.url)
 const out=new URL('survey/',dir)
 await mkdir(out,{recursive:true})
 const lib=await create()

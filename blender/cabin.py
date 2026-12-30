@@ -348,13 +348,114 @@ def cabin(p):
                 p.rod("gunmetal",rail(height),polar(a,radius(height)-.211,height),.009,n=6,layer="clips")
 
 
+# G68 clean-room and G214 shaker views. The retained lower silver band
+# stops below the removable skirt built by simulation/src/fabric.cpp.
+# The sealed pressure and immersion profile are independent of this skin.
+SHOULDER_SKIN=((38.658,1.314),(38.882,1.276),(39.008,1.249))
+
+
+def skin_radius(z):
+    for (a,r),(b,s) in zip(SHOULDER_SKIN,SHOULDER_SKIN[1:]):
+        if a<=z<=b:return r+(s-r)*(z-a)/(b-a)
+    raise ValueError(z)
+
+
+def shoulder(p):
+    p.lathe("satin",list(SHOULDER_SKIN)+[(39.008,1.198),(38.658,1.294)],layer="crown")
+    # Six stations inferred by cross-projecting the two visible pairs.
+    # Lengths, inaccessible side and the function of the fittings are open.
+    for k in range(6):
+        a=(k+.5)*tau/6
+        def strip(mat,profile,half):
+            p.lathe(mat,[(z,skin_radius(z)+d) for z,d in profile],
+                    n=3,arc=(a-half,a+half),layer="anchors")
+        strip("steel",[(38.849,.019),(38.868,.027),(39.004,.027),
+                       (39.004,-.009),(38.849,-.009)],.058)
+        strip("alloy",[(38.88,.031),(38.93,.044),(39.004,.038),
+                       (39.004,.009),(38.88,.012)],.041)
+        for sign in (-1,1):
+            theta=a+sign*.134
+            z=38.874
+            r=skin_radius(z)
+            p.rod("shade",polar(theta,r-.009,z),polar(theta,r+.006,z),
+                  .016,n=8,layer="anchors")
+            if p.detail:
+                theta=a+sign*.088
+                for j in range(8):
+                    z=38.689+j*.043
+                    r=skin_radius(z)
+                    p.rod("steel",polar(theta,r-.006,z),polar(theta,r+.005,z),
+                          .008,n=6,layer="anchors")
+        if p.detail:
+            angle=k*tau/6
+            outer=[(z,r+.003) for z,r in SHOULDER_SKIN]
+            inner=[(z,r-.005) for z,r in reversed(SHOULDER_SKIN)]
+            p.lathe("steel",outer+inner,n=1,arc=(angle-.0018,angle+.0018),layer="straps")
+
+
+def wall_joints(p):
+    # The G1 wall has light seams with fasteners in pairs. Split the
+    # access-side joint around the rehearsal door and its moving rim.
+    angles=[(k+.5)*tau/6 for k in range(6) if k!=1]
+    for a in angles+[pi/2-.448,pi/2+.448]:
+        p.beam("chalk",polar(a,radius(37.106),37.106),
+               polar(a,radius(38.635),38.635),.084,.014,layer="straps")
+        if p.detail:
+            for j in range(28):
+                z=37.172+j*.052
+                if abs(z-37.574)<.048 or abs(z-38.15)<.116:continue
+                for sign in (-1,1):
+                    b=a+sign*.027/radius(z)
+                    p.rod("shade",polar(b,radius(z)+.004,z),
+                          polar(b,radius(z)+.011,z),.008,n=6,layer="straps")
+    for z in (37.123,37.574,38.618):
+        r=radius(z)
+        # At 32 sides, a chord sinks 1.65 mm under the tapered wall.
+        # Keep the thin faces continuous on Low without adding rivets.
+        p.lathe("chalk",[(z-.044,r+.019),(z+.044,r-.005),
+                (z+.044,r-.029),(z-.044,r-.018)],n=max(64,p.n),layer="straps")
+        if p.detail:
+            count=round(tau*r/.052)
+            for k in range(count):
+                a=k*tau/count
+                for b in ([z] if z<37.2 else [z-.026,z+.026]):
+                    p.rod("shade",polar(a,radius(b)+.004,b),
+                          polar(a,radius(b)+.011,b),.008,n=6,layer="straps")
+    for a in angles:
+        # Paired square interfaces on the white field. No carried-over
+        # ground test hoses. Preserve the clear lateral window apertures.
+        for mat,half,height,d in (("chalk",.097,.152,.02),("seam",.088,.135,.025)):
+            z=38.15
+            p.lathe(mat,[(h,radius(h)+offset) for h,offset in
+                    [(z-height/2,d),(z+height/2,d),(z+height/2,d-.018),(z-height/2,d-.018)]],
+                    n=4,arc=(a-half,a+half),layer="rim")
+        for sign in (-1,1):
+            b=a+sign*.054
+            z=38.158
+            p.rod("steel",polar(b,radius(z)+.016,z),polar(b,radius(z)+.042,z),
+                  .033,n=10,layer="rim")
+            p.rod("seal",polar(b,radius(z)+.039,z),polar(b,radius(z)+.044,z),
+                  .019,n=8,layer="rim")
+
+
 def crew(detail):
-    p=Part("CM","Crew module",(0,0,36.8),["G01","G08","G29","G30","G31","G149","G150"],detail)
+    p=Part("CM","Crew module",(0,0,36.8),["G01","G08","G29","G30","G31","G68","G149","G150","G214"],detail)
     # G30 nominal envelope 3.50 diameter, 3.00 axial. Rounded heat shield
     # shoulder and upper transition constrained by the G31 abort article.
-    p.rod("carbon",(0,0,36.70),(0,0,36.745),1.132,1.374,n=p.n,layer="shield")
-    p.lathe("thermal",[(36.737,1.338),(36.778,1.547),(36.837,1.668),(36.922,1.732),
+    p.rod("thermal",(0,0,36.70),(0,0,36.745),1.132,1.374,n=p.n,layer="shield")
+    # The visible skirt is pale in both assembled G1 views. Keep a
+    # separate recessed hot face. The colour under the skirt is estimated.
+    p.lathe("ceramic",[(36.737,1.338),(36.778,1.547),(36.837,1.668),(36.922,1.732),
             (37.009,1.75),(37.075,1.742),(37.075,1.617),(36.845,1.32)],layer="shield")
+    for k in range(6):
+        a=k*tau/6
+        p.rod("seal",polar(a,1.481,36.778),polar(a,1.485,36.758),
+              .078,n=16 if detail else 10,layer="shield")
+        if detail:
+            for sign in (-1,1):
+                b=a+sign*.195
+                p.rod("steel",polar(b,1.478,36.777),polar(b,1.482,36.761),
+                      .036,n=10,layer="shield")
     p.rod("steel",(0,0,36.744),(0,0,37.083),1.35,1.559,n=p.n,layer="base")
     def holes(delta):
         return [(0,WINDOW-.21,WINDOW+.21,.414,.414),
@@ -368,28 +469,13 @@ def crew(detail):
             (39.047,radius(39.047)-.042)],layer="crown")
     p.rod("steel",(0,0,39.333),(0,0,39.461),.758,.465,n=p.n,layer="crown")
     p.rod("gunmetal",(0,0,39.418),(0,0,39.666),.451,.47,n=p.n,layer="crown")
-    p.band("carbon",39.641,.497,.059,depth=.084,layer="crown")
+    # Retain the flange for the lifting fixture and the 3.00 m datum.
+    # Bevel the lip so the curved moving cover clears the high point.
+    p.lathe("carbon",[(39.641,.497),(39.654,.497),(39.666,.474),
+            (39.685,.416),(39.685,.407),(39.641,.408)],layer="crown")
     p.rod("alloy",(0,0,39.661),(0,0,39.685),.416,n=p.n,layer="crown")
-    for i in range(12):
-        a=(i+.5)*tau/12
-        if i in (2,3):
-            a+=.24 if i==3 else -.24
-        elif i in (1,4):
-            a+=.128 if i==4 else -.128
-        p.beam("seam",polar(a,radius(37.09),37.09),polar(a,radius(39.02),39.02),.088,.019,layer="straps")
-        if detail:
-            for j in range(24):
-                z=37.17+j*.078
-                b=a+(.019 if j%2==1 else -.019)/radius(z)
-                p.rod("shade",polar(b,radius(z)+.007,z),polar(b,radius(z)+.014,z),.008,n=6,layer="straps")
-    for z in (37.123,37.574,38.618):
-        r=radius(z)
-        p.lathe("seam",[(z-.044,r+.019),(z+.044,r-.005),(z+.044,r-.029),(z-.044,r-.018)],layer="straps")
-        if detail:
-            for k in range(196):
-                a=k*tau/196
-                b=z+(.018 if k%2 else -.018)
-                p.rod("shade",polar(a,radius(b)+.005,b),polar(a,radius(b)+.011,b),.008,n=6,layer="straps")
+    p.rod("alloy",(0,0,39.682),(0,0,39.700),.41,.176,n=p.n,layer="crown")
+    wall_joints(p)
     for side in (-1,1):
         p.box("seam",(side*.678,1.274,38.17),(.226,.05,.19),-.5*side,layer="rim")
         p.rod("alloy",(side*.678,1.267,38.17),(side*.704,1.324,38.17),.041,n=12,layer="rim")
@@ -398,10 +484,7 @@ def crew(detail):
     for i,(mat,w,h) in enumerate((("seam",.49,.288),("steel",.365,.162))):
         panel(p,mat,outline(38.792,w,w-.055,h,.074),
               lambda x,z,d:cap_point(x,z,d+i*.013),.012,"rim")
-    for k in range(3):
-        a=.99+k*tau/3
-        p.beam("seam",polar(a,1.173,39.12),polar(a,.962,39.368),.114,.065,layer="anchors")
-        p.rod("alloy",polar(a,1.103,39.209),polar(a,1.196,39.26),.054,n=14,layer="anchors")
+    shoulder(p)
     hatch(p,False)
     viewport(p)
     p.socket("ingress",(0,radius(PORT),PORT))
