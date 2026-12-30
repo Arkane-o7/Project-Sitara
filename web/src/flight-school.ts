@@ -1,6 +1,7 @@
 import {selector as $} from './platform'
 import {hint,shortcutList} from './keyboard'
 import type {Snapshot} from './pilot'
+import {desktopAscent} from './ascent-layout'
 import './flight-school.css'
 
 type Step='start'|'count'|'hold'|'steer'|'release'|'map'|'coast'|'fast'|'direct'|'auto'|'manual'|'stage'
@@ -92,9 +93,12 @@ export function flightSchool(run:()=>void,map:()=>void,rate:(value:number)=>void
       cruise.setAttribute('aria-keyshortcuts',fast?'1':'3')
       cruise.title=fast?'Return to normal speed':'Request up to 1000×. The flight computer can limit speed.'
     }
-    if(view.hidden===compact)view.hidden=full.hidden=!compact
+    const quick=available&&early&&desktopAscent(f)&&(inMap||hud.classList.contains('ascentDeck'))
+    const showMap=compact||quick
+    if(view.hidden===showMap)view.hidden=!showMap
+    if(full.hidden===compact)full.hidden=!compact
     const nextView=inMap?'Flight':'Map'
-    if(compact&&view.textContent!==nextView)view.textContent=nextView
+    if(showMap&&view.textContent!==nextView)view.textContent=nextView
     const active=compact&&early&&!inMap
     hud.classList.toggle('learning',active)
     if(root.hidden===active)root.hidden=!active

@@ -5,6 +5,8 @@ import {offAxis} from './burn-cue'
 import {fields} from '../../missions/gaganyaan/vehicle.json'
 import {game_acceptance as goal} from '../../missions/gaganyaan/reference.json'
 import './launch-instruments.css'
+import {desktopAscent} from './ascent-layout'
+import './launch-deck.css'
 
 const names=['Flight','Fuel','Orbit','Nav']
 const banks=[
@@ -13,6 +15,16 @@ const banks=[
   {name:'Upper',label:'Cryogenic upper stage',ids:['CY'],mask:8,reserve:0},
   {name:'Service',label:'Service module',ids:['SM'],mask:16,reserve:0}
 ]
+const rows=['boosters','core','upper']
+const rowNames=['Boosters','Core','Upper']
+function tankReading(f:Snapshot,bank:typeof banks[number]){
+  const attached=f.parts.filter(x=>x.attached&&bank.ids.includes(x.id))
+  const amount=attached.reduce((n,p)=>n+p.propellant-bank.reserve,0)
+  const total=attached.reduce((n,p)=>n+p.initial-bank.reserve,0)
+  const status=!attached.length?'Away':f.firing&bank.mask?'Firing':
+    amount<1e-5?'Spent':amount<total?'Idle':'Ready'
+  return {status,amount,fraction:total>0?amount/total:0}
+}
 const levels=[goal.minimum_apsis_altitude_m/1000,goal.maximum_apsis_altitude_m/1000]
 const set=(node:HTMLElement,value:string)=>{
   if(node.textContent!==value)node.textContent=value
@@ -59,7 +71,7 @@ function verdict(f:Snapshot){
 export function launchInstruments(pilot:Pilot,canvas:HTMLCanvasElement){
   const root=$('#launchReadings')
   root.innerHTML=`
-    <div class="readTop"><span id="readStage"></span><span class="readDatum">Alt · sphere</span>
+    <div class="readTop" id="readTopLine"><span id="readStage"></span><span class="readDatum" title="Height above the reference sphere">Altitude</span>
       <span class="readHeight"><b id="readHeight"></b> <span id="readUnit"></span></span></div>
     <div class="readTabs" role="group" aria-label="Flight instruments">
       ${names.map((name,i)=>'<button id="readSection'+i+'" aria-keyshortcuts="'+(5+i)+'" title="'+name+' · '+(5+i)+'">'+name+'</button>').join('')}
@@ -67,6 +79,11 @@ export function launchInstruments(pilot:Pilot,canvas:HTMLCanvasElement){
     <div class="readBody">
       <button id="readNext"><span></span><i aria-hidden="true">›</i></button>
       <div id="readPage0">
+        <div id="launchBanks" role="group" aria-label="Active propellant" hidden>
+          ${rows.map((key,i)=>`<div data-bank="${key}" hidden>
+            <span>${rowNames[i]}</span><progress max="1" value="0" aria-label="${banks[i].label} propellant remaining"></progress>
+            <strong></strong></div>`).join('')}
+        </div>
         <dl class="readTable">
           ${field('readClimb','Climb','m/s','Vertical speed along the local radius')}
           ${field('readGround','Ground','m/s','Horizontal speed relative to rotating Earth at this height')}
@@ -108,7 +125,39 @@ export function launchInstruments(pilot:Pilot,canvas:HTMLCanvasElement){
   const high=$('#readHigh'),low=$('#readLow'),inclination=$('#readInclination'),turn=$('#readTurn'),state=$('#orbitVerdict')
   const tanks=banks.map((b,i)=>({...b,meter:$<HTMLProgressElement>('#bankLevel'+i),
     amount:$('#bankKg'+i),status:$('#bankState'+i)}))
+  const live=$('#launchBanks')
+  const bars=rows.map((key,i)=>{
+    const row=$('[data-bank="'+key+'"]')
+    return {row,level:row.querySelector('progress')!,value:row.querySelector('strong')!,bank:banks[i]}
+  })
+  const hud=$('#hud')
   let page=0,holding=false,inOrbit=false
+  function ascent(f:Snapshot){
+    const open=!root.hidden&&desktopAscent(f)
+    hud.classList.toggle('ascentDeck',open)
+    // Nav has an enlarged readout. On the other three pages keep
+    // the same live sphere in place even when checking fuel or apsides.
+    const full=page===3
+    const front=open&&page===0
+    const showNav=open||full
+    if(pages[3].hidden===showNav)pages[3].hidden=!showNav
+    if(live.hidden===front)live.hidden=!front
+    if(open&&!full)nav.update(f)
+    if(!front)return
+    // Only show the lowest attached bank plus any others currently firing.
+    const first=bars.find(b=>f.attached&b.bank.mask)
+    for(const item of bars){
+      const {bank,row,level,value}=item
+      const show=item===first||!!(f.firing&bank.mask)
+      if(row.hidden===show)row.hidden=!show
+      if(!show)continue
+      const {fraction,status}=tankReading(f,bank)
+      if(row.dataset.state!==status)row.dataset.state=status
+      if(level.value!==fraction)level.value=fraction
+      const amount=Math.max(0,100*fraction)
+      set(value,status==='Spent'?'Spent':amount>0&&amount<1?'<1%':Math.round(amount)+'%')
+    }
+  }
   function choose(i:number,focus=true){
     page=i
     root.dataset.view=names[i].toLowerCase()
@@ -121,6 +170,7 @@ export function launchInstruments(pilot:Pilot,canvas:HTMLCanvasElement){
     if(focus){update(pilot.state);canvas.focus({preventScroll:true})}
   }
   function update(f:Snapshot){
+    ascent(f)
     set(engine,stage(f))
     set(altitude,f.altitude<1000?value(f.altitude):value(f.altitude/1000,2))
     set(unit,f.altitude<1000?'m':'km')
@@ -136,15 +186,10 @@ export function launchInstruments(pilot:Pilot,canvas:HTMLCanvasElement){
       set(pressure,value(f.dynamic/1000,2))
     }else if(page===1){
       for(const bank of tanks){
-        const attached=f.parts.filter(x=>x.attached&&bank.ids.includes(x.id))
-        const amount=attached.reduce((n,p)=>n+p.propellant-bank.reserve,0)
-        const total=attached.reduce((n,p)=>n+p.initial-bank.reserve,0)
-        const status=!attached.length?'Away':f.firing&bank.mask?'Firing':
-          amount<1e-5?'Spent':amount<total?'Idle':'Ready'
+        const {status,amount,fraction}=tankReading(f,bank)
         set(bank.status,status)
-        set(bank.amount,attached.length?value(amount,0):'—')
-        const remaining=total>0?amount/total:0
-        if(bank.meter.value!==remaining)bank.meter.value=remaining
+        set(bank.amount,status==='Away'?'—':value(amount,0))
+        if(bank.meter.value!==fraction)bank.meter.value=fraction
         const row=bank.status.parentElement!
         if(row.dataset.state!==status)row.dataset.state=status
       }
@@ -176,6 +221,7 @@ export function launchInstruments(pilot:Pilot,canvas:HTMLCanvasElement){
     const show=visible&&eligible(f)
     if(show===root.hidden)root.hidden=!show
     if(show)update(f)
+    else if(hud.classList.contains('ascentDeck'))ascent(f)
     return show
   }
   function key(k:string){

@@ -2,6 +2,7 @@ import type {Command,Pilot,Snapshot} from './pilot'
 import {hint,keyProfile} from './keyboard'
 import {selector as $} from './platform'
 import {deflection} from './flight-cues'
+import {desktopAscent} from './ascent-layout'
 import './piloting.css'
 
 type Act=(key:Command,value?:number)=>Promise<void>
@@ -230,7 +231,8 @@ export function piloting(pilot:Pilot,act:Act,flight:()=>boolean){
     write(mode,hint((f.authority?modes[f.authority]:service?'Steer':'Take control')+' · R'))
     const title=service?serviceTitle:ascentTitle
     describe(mode,title,modes[f.authority]+'. Switch to '+modes[(f.authority+1)%3]+(service?'. '+title:''))
-    write(stages,p.manualStages?'Manual stages':'Auto stages')
+    const stageLabel=p.manualStages?'Manual stages':'Auto stages'
+    write(stages,desktopAscent(f)?hint(stageLabel+' · V'):stageLabel)
     stages.setAttribute('aria-pressed',String(p.manualStages))
     stages.hidden=p.staged||!f.authority&&!p.manualStages
     stage.hidden=!p.manualStages||p.ready==='none'

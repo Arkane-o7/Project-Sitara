@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {desktopAscent,launchArea} from './ascent-layout'
 import {approachLens} from './transport'
 import {decodeKey} from './keyboard'
 import {visitLens,firstIndex,type FirstView} from './first'
@@ -588,11 +589,12 @@ export class Cameras {
       const upperFlight=f.role===1&&(!!f.upper||f.phase==='ascent'&&!f.pilot&&!!(f.attached&8)||
         !!f.insertion&&upper<1)
       const launch=live&&(upperFlight||!!f.pilot&&!!f.authority&&!f.insertion)
+      const deck=launch&&!directed&&desktopAscent(f)?launchArea(innerWidth,innerHeight):null
       const narrow=innerWidth<=600&&innerHeight>innerWidth
       const side=innerHeight<=500&&innerWidth>=innerHeight
       const entryFit=live&&(narrow||side)?returning*ease((130000-f.altitude)/9600)*
         (1-ease((17500-f.altitude)/9300)):0
-      if((c.aspect<1.2||launch&&side||room>0||entryFit>0)&&service<1&&!recoveryShot(f)){
+      if((deck||c.aspect<1.2||launch&&side||room>0||entryFit>0)&&service<1&&!recoveryShot(f)){
         // The stack turns broadside in ascent. Fit its projected lateral
         // extent at the actual attitude, including the near end of the box.
         // Dolly instead of changing the lens. Retain intentional user zoom.
@@ -606,26 +608,26 @@ export class Cameras {
         const tangent=Math.tan(c.fov*Math.PI/360)
         const panel=innerWidth<=800?220:Math.max(254,Math.min(295,innerWidth*.19))
         const usable=side?1-486/innerWidth:narrow?.86:1-2*(panel+Math.min(86,.04*innerWidth)+10)/innerWidth
-        const width=side&&launch?upperFlight?Math.max(.16,1-464/innerWidth):Math.max(.28,1-410/innerWidth):.86
+        const width=deck?1-2*deck.side/innerWidth:side&&launch?upperFlight?Math.max(.16,1-464/innerWidth):Math.max(.28,1-410/innerWidth):.86
         const slope=T.MathUtils.lerp(width,Math.max(.13,usable),room)*c.aspect*tangent
         const edge=(sign:number)=>back.clone().addScaledVector(right,sign/slope).applyQuaternion(intoBody)
         const support=(a:T.Vector3)=>Math.abs(a.x)*extent.x+Math.abs(a.y)*extent.y+Math.abs(a.z)*extent.z
         let distance=this.zoom*Math.max(support(edge(1)),support(edge(-1)))
         const base=c.position.distanceTo(aim)
         if(!launch&&c.aspect>=1.2)distance=T.MathUtils.lerp(base,distance,room)
-        if(launch&&(narrow||side)||room>0){
+        if(deck||launch&&(narrow||side)||room>0){
           // The radio wraps above the instrument below 431 px. Fit all
           // twelve deployed solar panels between it and the stick.
           const pocket=upperFlight&&innerHeight<=650
-          const top=narrow?launch?pocket&&innerWidth<=430?201:158:innerWidth<=430?205:166:72
-          const bottom=narrow?launch?upperFlight?pocket?304:366:322:292:98
+          const top=deck?deck.top:narrow?launch?pocket&&innerWidth<=430?201:158:innerWidth<=430?205:166:72
+          const bottom=deck?deck.bottom:narrow?launch?upperFlight?pocket?304:366:322:292:98
           const height=Math.max(launch?(upperFlight?.067:.185):.105,1-(top+bottom)/innerHeight)*tangent
           const vertical=new T.Vector3(0,1,0).applyQuaternion(c.quaternion)
           const limit=(sign:number)=>support(back.clone().addScaledVector(vertical,sign/height).applyQuaternion(intoBody))
           const verticalFit=this.zoom*Math.max(limit(1),limit(-1))
           const blend=launch?1:room
           distance=Math.max(distance,T.MathUtils.lerp(base,verticalFit,blend))
-          if(narrow||side){
+          if(deck||narrow||side){
             const left=side?launch?upperFlight?31:45:13:0
             c.setViewOffset(innerWidth,innerHeight,left*blend,(bottom-top)*.5*blend,innerWidth,innerHeight)
           }

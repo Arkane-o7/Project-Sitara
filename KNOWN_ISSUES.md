@@ -1,4 +1,6 @@
 # Known issues and untested targets
+- The [desktop rehearsal layout](documentation/first-flight.md#desktop-pilot-view) covers early crewed ascent in the exterior view. The upper-stage, cabin and return displays are separate. The framing check excludes deliberate zoom and other camera mounts. The launch keys differ between the free builder and the guided rehearsal.
+
 - The desktop [coast map](documentation/path-map.md) uses the instantaneous vacuum trajectory. Its surface marker cannot predict terrain contact or a landing site. Keep the actual crash calculation separate. Close labels may be suppressed to keep the vehicle visible.
 
 - The [desktop title and controls](documentation/desktop-play.md) passed on WebGL 2 and WebGPU. Signed-out welcome09 reached the menu in 2.269 s here, down from 25.265 s. A cold player still waited 5.886 s for the parts tray, then 14.817 s from Fly to the pad. [Measure each interval](documentation/challenge-package.md#menu-before-the-simulator) before further download changes. The estimated helmet reflections omit mutual crew reflections. Integrated graphics remain untested.

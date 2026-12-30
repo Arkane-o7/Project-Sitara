@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · [Desktop rehearsal](documentation/first-flight.md#desktop-pilot-view)
+
+- [Fly the rehearsal](http://127.0.0.1:4526/flight.html) · [Flight guide](documentation/first-flight.md). From main run `npm --prefix .local/airframe/web run dev -- --port 4526`. Choose **First flight**. Start with **Space**, briefly hold **W**, release, then **4** opens or closes the map. In early ascent, click the ball to switch speed frames or press **8** for the detailed instrument. In the rehearsal **V** toggles staging and **Enter** releases a ready stage.
+- Reuse the quaternion-driven ball and propellant calculation on the main flight view. Reserve an area in the early chase camera for the actual desktop controls. The selected view and fuel, stage and transfer prompts stay on the real flight clock. See the [review, failures and evidence](documentation/first-flight.md#desktop-check--30-december-utc).
+- Type checking, kit and deck07 passed, including exactly matching guided orbit and crew recovery reports. Deck08 repeated nav, flight-capture and pilot-orbit on Low and High with the final tab and mapped staging change. The local gameplay changes are newer than the public welcome09 package at 0e24f6b. Verified both GitHub heads and peeled playable-first-signal-02-map there. No native parity, Windows or release claim.
+
 ## 2026-12-30 UTC · [Cancellable start](documentation/desktop-play.md#keep-control-through-launch)
 
 - [Play SITARA](https://sitara-first-signal.vercel.app/flight.html) · [Night shift](https://sitara-first-signal.vercel.app/flight.html?opening=4) · [Empty hangar](https://sitara-first-signal.vercel.app/hangar.html?parts) · [First Signal](https://sitara-first-signal.vercel.app/) · [Version log](https://sitara-first-signal.vercel.app/versions.html) · [Desktop controls](documentation/desktop-play.md). From main run `python3 -m http.server 4535 --bind 127.0.0.1 --directory .local/airframe/artifacts/verify/welcome09-local` and open the [local build](http://127.0.0.1:4535/flight.html). Drag parts onto the centre line, choose **Fly by hand** and press **Space** to ignite. Steer with **WASD** and roll with **Q/E**. **P** pauses. Press **M** to see your path.

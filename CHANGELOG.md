@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- First flight and Quick launch have a desktop layout with a persistent attitude ball, speed frame switch, active fuel levels and a direct map button. The early chase view leaves room for the controls at normal zoom.
+
 - The main menu accepts input before the simulator downloads. Escape backs out of a pending launch. A progress bar counts real flight resources, and interrupted transfers offer a retry.
 
 - The desktop flight map now follows short arcs, separates the recorded trail from an estimated coast and fits a full orbit with live high and low markers. The control hints reflect the current input mode.
