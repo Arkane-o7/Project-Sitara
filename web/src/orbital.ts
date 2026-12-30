@@ -404,7 +404,7 @@ export function orbitalMap(cameras:Cameras,pilot:Pilot,request:()=>void,notice:(
   function render(){
     if(display.hidden||pane.hidden)return
     const p=plan(),f=pilot.state
-    const signature=[f.tick,f.events,pilot.preview?.seconds,p?.target,f.model,yaw,tilt,zoom,layer,preview,detail,
+    const signature=[f.tick,f.events,pilot.preview?.seconds,!!pilot.preview?.plane,p?.target,f.model,yaw,tilt,zoom,layer,preview,detail,
       chart.signature(),p?.returnPath?.at,innerWidth,innerHeight,devicePixelRatio,radius,cx,cy].join('/')
     if(signature===last)return
     last=signature

@@ -120,7 +120,19 @@ try{
   check.match(await field('sightRecord'),/7\.27° N\s+50\.74° E/)
   await shot('fix')
   if(touch)await click('#goTargets')
-  else{await press('ArrowDown');await press('ArrowRight')}
+  else{
+    // Window is now followed by Normal and Anti-normal. Moving focus
+    // across these targets must not disturb the completed observation.
+    await press('ArrowDown')
+    check.ok(await page.locator(tile(6)).evaluate(el=>document.activeElement===el))
+    check.equal(await page.locator(tile(6)).textContent(),'Normal')
+    await press('ArrowRight')
+    check.ok(await page.locator(tile(7)).evaluate(el=>document.activeElement===el))
+    check.equal(await page.locator(tile(7)).textContent(),'Anti-normal')
+    await press('ArrowDown')
+    check.ok(await page.locator(tile(1)).evaluate(el=>document.activeElement===el))
+    check.equal(await page.locator(tile(4)).getAttribute('aria-pressed'),'true')
+  }
   check.equal((await use('Enter',tile(1))).state.steering.mode,'hold')
   await use('r','#guideAxis')
   check.equal(await field('guideAxis'),'Axis Y')

@@ -79,7 +79,14 @@ await check('Pilot',async()=>{
     const track=approach.at(-1).forecast?.returnPath
     requireThat(approach.every(r=>!r.result)&&track?.source==='window'&&track.path.length>500&&
       track.at===approach[3].state.home.window.plan.at,'Rebuild pilot for return ground tracks')
-    return model.slice(0,12)+' native and Wasm agree through the hold, events and restore. Wasm upper cutoff and return track passed.'
+    const pole=['prepare 1','work 176595','adopt','plane 60','plane -60','cmd 176595 5 1 1 26 7',
+      'advance 180595 0','cmd 180595 6 1 5 65 10','advance 180795 0']
+      .map(line=>JSON.parse(core.send(line)))
+    requireThat(pole.every(r=>!r.result)&&pole[3].preview?.plane?.tilt>0&&pole[4].preview?.seconds===-60&&
+      pole[7].state.manoeuvre?.running&&pole[7].state.manoeuvre.plane.currentTilt===0&&
+      pole[8].state.manoeuvre?.plane?.actualTilt>0,
+      'Rebuild pilot for both orbit pole directions and plane burns')
+    return model.slice(0,12)+' native and Wasm agree through the hold, events and restore. Wasm cutoff, return track and plane burn passed.'
   }finally{core.close()}
 })
 let movingEar

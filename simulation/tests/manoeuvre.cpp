@@ -6,11 +6,54 @@
 using namespace sitara;
 #define CHECK(x) do { if (!(x)) {std::fprintf(stderr,"line %d: %s\n",__LINE__,#x);std::exit(1);} } while (0)
 
-static void denied(Flight f,int duration,std::string_view why) {
+static void denied(Flight f,int duration,std::string_view why,BurnAxis axis=BurnAxis::Tangent) {
     const auto mass=f.bodyMass().kg;
     const auto count=f.events.size();
-    CHECK(name(f.previewManoeuvre(duration).gate)==why && !f.fireManoeuvre(duration));
+    CHECK(name(f.previewManoeuvre(duration,axis).gate)==why && !f.fireManoeuvre(duration,axis));
     CHECK(f.events.size()==count && f.bodyMass().kg==mass && !f.read().engine.firing);
+}
+
+static void planeBurn(Flight f,int direction) {
+    const auto normal=BurnAxis::Normal;
+    const int length=direction*120;
+    const double initial=f.sweep;
+    CHECK(!f.point(Pointing::Shield));
+    CHECK(f.point(direction>0?Pointing::Normal:Pointing::Antinormal));
+    denied(f,length,"settle",normal);
+    for (Tick n=ticks(200);n>0;--n) f.step();
+    denied(f,-length,"point",normal);
+    denied(f,length,"point");
+    CHECK(f.previewManoeuvre(length,normal).ready());
+    const auto pole=f.primary.s.r.cross(f.primary.s.v).unit();
+    CHECK(f.primary.att.q.apply(Z).dot(pole)*direction>std::cos(.5*rad));
+    auto low=f;
+    low.stores[SM]=120.;
+    denied(low,length,"reserve",normal);
+    auto booked=f;
+    CHECK(booked.chooseWindow(true));
+    denied(booked,length,"return",normal);
+    CHECK(f.fireManoeuvre(length,normal));
+    CHECK(!f.armReturn() && !f.chooseWindow(true) && !f.point(Pointing::Track));
+    auto lost=f;
+    lost.primary.att.q=Quaternion::about(X,.1)*lost.primary.att.q;
+    lost.step();
+    CHECK(std::string_view(lost.manoeuvre.reason)=="alignment" && !lost.read().engine.firing);
+    while (f.manoeuvre.running()) f.step();
+    const auto& m=f.manoeuvre;
+    CHECK(m.stop==m.start+ticks(120) && m.jetKg>0 && m.mainKg>0 && f.sweep==initial);
+    CHECK(m.actualPlane.tilt>.24*rad && m.actualPlane.tilt<.26*rad);
+    CHECK((m.achieved.inclination-m.actualPlane.coast)*direction>.2*rad);
+    // Return must reacquire retrograde before deboost. The original
+    // qualification and the finished plane-change result stay intact.
+    const auto frozen=m.actualPlane.tilt;
+    CHECK(f.armReturn() && !f.canCommit());
+    for (Tick n=ticks(200);n>0 && !f.canCommit();--n) f.step();
+    CHECK(f.canCommit() && f.commitReturn());
+    while (f.phase==Phase::Deboost) f.step();
+    CHECK(f.phase==Phase::Return && f.read().orbit.periapsis<=data::return_floor);
+    CHECK(f.stores[SM]>data::return_margin && f.manoeuvre.actualPlane.tilt==frozen);
+    std::printf("Plane %d tilt %.5f deg. Deboost %.5f m/s. Remaining service %.4f kg.\n",
+        direction,frozen/rad,f.home.dv,f.stores[SM]);
 }
 
 int main() {
@@ -20,6 +63,7 @@ int main() {
     while (f.phase!=Phase::Orbit && !f.terminal()) f.step();
     CHECK(f.phase==Phase::Orbit && f.sweep>=tau);
     const auto qualified=f.sweep;
+    for (int sign:{-1,1}) planeBurn(f,sign);
     denied(f,-60,"point");
     CHECK(f.point(Pointing::Track));
     denied(f,60,"settle");

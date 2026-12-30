@@ -76,7 +76,7 @@ void Flight::coast(const char* reason) {
 
 bool Flight::point(Pointing mode) {
     if (home.armed>=0 || manoeuvre.running() || phase!=Phase::Orbit || attached!=module || mode==steering.mode ||
-        mode<Pointing::Drift || mode>Pointing::Retro) return false;
+        !orbitalTarget(mode)) return false;
     if (mode!=Pointing::Drift && (!habitat.powered || stores[SM]<=0)) return false;
     auto& c=steering;
     c.stick={};

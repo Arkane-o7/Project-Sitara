@@ -144,7 +144,15 @@
    <section id="orbitPanel" aria-label="Change orbit" hidden>
     <div class="arcTitle">
      <h2 id="arcTitle">Orbit burn</h2>
-     <button id="arcBack" aria-keyshortcuts="V" title="Leave orbit controls">Back · V</button>
+     <div class="arcActions">
+      <button id="arcTilt" aria-pressed="false" aria-keyshortcuts="Q" title="Tilt the orbital plane · Q" aria-label="Tilt the orbital plane">
+       <svg width="19" height="16" viewBox="0 0 19 16" fill="none" stroke="currentColor" aria-hidden="true">
+        <path d="M1 11h17" stroke-dasharray="2 2"/><ellipse cx="9.5" cy="8" rx="9" ry="3.5" transform="rotate(-32 9.5 8)"/>
+        <circle cx="15" cy="4" r="1.7" fill="currentColor"/>
+       </svg>Tilt
+      </button>
+      <button id="arcBack" aria-keyshortcuts="V" title="Leave orbit controls">Back · V</button>
+     </div>
     </div>
     <div id="arcInputs">
      <div id="arcSense" role="group" aria-label="Thrust direction">
@@ -160,8 +168,8 @@
     </div>
     <dl id="arcTable">
      <div><dt id="arcFirst">At cutoff · km</dt><dd id="arcBefore">Coast</dd><dd id="arcAfter">Burn</dd></div>
-     <div><dt>Apogee</dt><dd id="arcHighBase">—</dd><dd id="arcHigh">—</dd></div>
-     <div><dt>Perigee</dt><dd id="arcLowBase">—</dd><dd id="arcLow">—</dd></div>
+     <div><dt id="arcHighLabel">Apogee</dt><dd id="arcHighBase">—</dd><dd id="arcHigh">—</dd></div>
+     <div><dt id="arcLowLabel">Perigee</dt><dd id="arcLowBase">—</dd><dd id="arcLow">—</dd></div>
     </dl>
     <dl id="arcValues">
      <div><dt>Δv</dt><dd id="arcImpulse">—</dd></div>
@@ -176,7 +184,7 @@
     <button id="arcAgain" hidden>Plan another burn</button>
    </section>
    <figure id="arcPlot" aria-labelledby="arcLegend" hidden>
-    <figcaption id="arcLegend">Altitude <span>Coast</span><strong>Proposed</strong></figcaption>
+    <figcaption id="arcLegend"><em id="arcMetric">Altitude</em> <span>Coast</span><strong>Proposed</strong></figcaption>
     <div>
      <b id="arcUpper"></b><b id="arcLower"></b>
      <svg viewBox="0 0 420 80" preserveAspectRatio="none" aria-hidden="true">
@@ -185,7 +193,7 @@
       <path id="arcProfile" stroke="#c2a6ff" stroke-width="2.5" fill="none"/>
      </svg>
     </div>
-    <small>From cutoff<span id="arcSpan"></span></small>
+    <small>From cutoff<span id="arcPeak" hidden></span><span id="arcSpan"></span></small>
    </figure>
    <div id="acceptance">
     <button id="mapPlan" aria-controls="orbitPanel" aria-keyshortcuts="V" hidden>Orbit burn · V</button>

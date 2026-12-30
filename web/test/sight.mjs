@@ -1,15 +1,16 @@
 // Physical frames come from tests/attitude_console.py --frames.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {sight,move,targets} from '../src/sight.ts'
+import {modeFor,sight,move,targets} from '../src/sight.ts'
 const source=path=>readFileSync(new URL(path,import.meta.url),'utf8')
 const ids=Array.from(source('../flight.html').matchAll(/\bid="([^"]+)"/g),r=>r[1])
 assert.equal(ids.length,new Set(ids).size,'Duplicate identifier may redirect control input')
 for(const [,id] of source('../src/guide.ts').matchAll(/'#(\w+)'/g))assert.ok(ids.includes(id),id)
 const frames=JSON.parse(readFileSync(0,'utf8'))
 const view=Object.fromEntries(Object.entries(frames).map(([key,s])=>[key,sight(s)]))
-assert.equal(targets.length,6)
-for(let i=0;i<6;++i){
+assert.deepEqual(targets.map(t=>t[0]),['drift','hold','track','sun','window','retro','normal','antinormal'])
+assert.deepEqual(targets.map((_,i)=>modeFor(i)),[0,1,2,3,4,5,7,8])
+for(let i=0;i<targets.length;++i){
   assert.equal(move(move(i,'arrowup'),'arrowdown'),i)
   assert.equal(move(i,'arrowright'),i^1)
 }

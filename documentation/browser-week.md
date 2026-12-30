@@ -4,6 +4,8 @@ The owner has one week at most and will mainly play in the browser. Keep a teste
 
 ## Play the current rehearsal
 
+[Tilt your orbit](http://127.0.0.1:4185/flight.html?practice=orbit) · [Controls and tests](plane-change.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter**, then **V → Q**. Choose **Normal** or **Anti-normal** with **A/D**. Press **Enter** to align, **2** to turn faster, **1** for real time and **Enter** again to ignite. Press **Enter** to cut early. Compare your measured tilt with the planned one.
+
 In the [development game](http://127.0.0.1:4185/flight.html?practice=upper), take [upper-stage cutoff](upper-cutoff.md). Press **Enter** to start. Cut at zero speed error with **Enter** or watch the moving high point on the map with **4**. From the title use **P → 0 → Enter**. This capability arrived after Web-26b.
 
 [Web-26b Return](web-26-return.md) adds hands-on atmospheric entry and moonlit recovery. [Fly](http://127.0.0.1:4362/flight.html) or [start at 120 km](http://127.0.0.1:4362/flight.html?practice=entry). Press **Enter**, tap **Q** three times, then **R** near blackout. Compare your estimate and first water contact. **F2** frames a photo and **F3** saves a live clip. See the [entry guide](entry-piloting.md) for retry and controls. Web-26 at 4361 predates the loading overlay fix.

@@ -1,7 +1,7 @@
 import './guide.css'
 import {decodeKey,hint} from './keyboard'
 import {selector as $} from './platform'
-import {move,sight,targets} from './sight'
+import {modeFor,move,sight,targets} from './sight'
 import {time} from './telemetry'
 import {warnings} from './circuits'
 import type {Pilot,Command} from './pilot'
@@ -96,6 +96,7 @@ export function orbitalGuide(pilot:Pilot,act:(key:Command,value?:number)=>Promis
     buttons[row].focus({preventScroll:true})
     body.scrollTop=0
     $('#targets').scrollTop=$('#observation').scrollTop=0
+    buttons[row].scrollIntoView({block:'nearest',inline:'nearest'})
   }
   async function issue(key:Command,value?:number){
     if(pending)return
@@ -110,7 +111,7 @@ export function orbitalGuide(pilot:Pilot,act:(key:Command,value?:number)=>Promis
   }
   function point(){
     const v=sight(pilot.state)
-    if(v?.allowed[row])void issue('pointing',row)
+    if(v?.allowed[row])void issue('pointing',modeFor(row))
     else blocked(v?.current===row?'Target already selected.':'Service tank empty.')
   }
   function adjust(sign:number){

@@ -3519,6 +3519,24 @@
     "reviewed": "2026-12-30"
   },
   {
+    "id": "G186",
+    "publisher": "NASA",
+    "title": "Low thrust trajectory equations, appendix A3–A4",
+    "url": "https://ntrs.nasa.gov/api/citations/19720005184/downloads/19720005184.pdf#page=14",
+    "supports": "Instantaneous normal acceleration changes inclination and node at different rates around the orbit. Used for a sign and magnitude check.",
+    "limit": "The report studies solar electric propulsion. Only the local orbital equations apply here.",
+    "reviewed": "2026-12-30"
+  },
+  {
+    "id": "G187",
+    "publisher": "NASA",
+    "title": "Theoretical study of orbital element control with potential applications to manned space missions",
+    "url": "https://ntrs.nasa.gov/api/citations/19640009043/downloads/19640009043.pdf#page=32",
+    "supports": "Use the angular momentum direction to define and compare osculating orbital planes, including near circular orbits.",
+    "limit": "Generic mechanics. Gives no Gaganyaan procedure, burn authority or pointing accuracy.",
+    "reviewed": "2026-12-30"
+  },
+  {
     "id": "T23",
     "publisher": "W3C",
     "title": "CSS Color Module Level 4, sample colour conversion code",

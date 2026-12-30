@@ -10,7 +10,7 @@ const definitions={
   walk:['v','Walk · staging or burn mode · exterior view · orbit data'],
   cover:['o','Access covers · practise a loose ring'],
   belt:['b','Restraint · control room'],
-  seat:['q','Seat · roll left · bank left · trim down · layer · track, uplink or recovery order'],
+  seat:['q','Seat · roll left · tilt orbit · bank left · trim down · layer · track, uplink or recovery order'],
   cabin:['x','Cockpit or exterior · section axis'],
   window:['z','Window · channel · acknowledge'],
   hold:['h','Hold or release'],

@@ -72,11 +72,16 @@ struct AttitudeControl {
 // Limits for the rehearsal exercise, not qualified vehicle capabilities.
 enum class BurnGate { Invalid, Burning, Return, Power, Envelope, Reserve, Point, Settle, Ready };
 const char* name(BurnGate);
+enum class BurnAxis { Tangent, Normal };
+// Compare orbit poles at the same time, including the drift of the
+// unpowered pole. All angles are radians.
+struct PlaneChange { double coast{},tilt{}; };
 struct ManoeuvrePlan {
     static constexpr int limit=120;
     static constexpr double lowest=250000., highest=600000.;
     State cutoff{};
     Elements orbit{},coast{};
+    PlaneChange plane;
     double mainKg{},dv{},returnKg{},reserveKg{};
     BurnGate gate{BurnGate::Invalid};
     bool ready() const { return gate==BurnGate::Ready; }
@@ -84,6 +89,10 @@ struct ManoeuvrePlan {
 struct Manoeuvre {
     Tick start{-1},stop{-1};
     int duration{}; // signed whole seconds
+    BurnAxis axis{};
+    State coast{};
+    PlaneChange plane{},actualPlane{};
+    void advanceCoast(State powered,double j2);
     double mainKg{},jetKg{},dv{};
     Elements expected{},achieved{};
     const char* reason{"burning"};
@@ -266,8 +275,8 @@ struct Flight {
     bool clearWindow();
     bool canCommit() const;
     bool canSeparate() const;
-    ManoeuvrePlan previewManoeuvre(int duration) const;
-    bool fireManoeuvre(int duration);
+    ManoeuvrePlan previewManoeuvre(int duration,BurnAxis axis=BurnAxis::Tangent) const;
+    bool fireManoeuvre(int duration,BurnAxis axis=BurnAxis::Tangent);
     bool cutManoeuvre(const char* reason);
     bool armReturn();
     bool cancelReturn();

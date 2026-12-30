@@ -32,7 +32,9 @@ enum si_section { SI_SNAPSHOT=1, SI_EVENTS, SI_SAVE, SI_COMMANDS, SI_FORECAST, S
     // duration in seconds. Path samples start at the predicted cutoff.
     SI_PREVIEW_PROGRADE, SI_PREVIEW_RETROGRADE,
     // Predicted contact during controlled entry. First must be zero.
-    SI_LANDING };
+    SI_LANDING,
+    // Signed orbit-pole thrust using the same duration and path convention.
+    SI_PREVIEW_NORMAL, SI_PREVIEW_ANTINORMAL };
 enum si_actor { SI_PILOT=1, SI_DIRECTOR, SI_ENGINEER, SI_OBSERVER, SI_INSTRUCTOR, SI_COMMS, SI_RECOVERY, SI_CREW_SYSTEMS, SI_WEATHER, SI_DYNAMICS };
 enum si_target { SI_CAPSULE=1, SI_UPPER, SI_RANGE, SI_CLOCK, SI_SERVICE, SI_VESSEL };
 enum si_action {
@@ -47,7 +49,9 @@ enum si_action {
     SI_CALL, // Ground requests one cabin status. 0 automatic, 1 SHAR, 2 Kourou.
     SI_READBACK, // Crew records a status report at this tick.
     SI_CANCEL_CALL, // Withdraw a queued request before transmission.
-    SI_POINTING, // 0 drift, 1 inertial hold, 2 track, 3 sun, 4 right window, 5 retrograde.
+    // 0 drift, 1 inertial hold, 2 track, 3 sun, 4 right window, 5 retrograde.
+    // 6 is reserved. 7 normal and 8 antinormal track the orbital pole.
+    SI_POINTING,
     SI_TRIM, // Signed axis 1..3. Increment the hold target by five degrees.
     SI_TIDAL, // Instructor experiment, enable or disable Earth gravity-gradient torque.
     SI_RETURN, // Crew 0 cancel, 1 arm, 2 commit the planned deboost, 3 separate service.
@@ -97,7 +101,10 @@ enum si_action {
     // along (+) or against (-) the local horizontal. Zero cuts thrust.
     SI_MANOEUVRE,
     // Pilot at SI_UPPER while firing. 0 guidance, 1 take cutoff, 2 stop now.
-    SI_UPPER_BURN
+    SI_UPPER_BURN,
+    // Same pilot and service bank. Signed seconds toward (+) or away from
+    // (-) the orbital pole. Both service burn commands accept zero to stop.
+    SI_PLANE_BURN
 };
 enum si_result {
     SI_OK=0, SI_INVALID, SI_PAST, SI_SEQUENCE, SI_FULL, SI_INTERLOCK, SI_FORBIDDEN,

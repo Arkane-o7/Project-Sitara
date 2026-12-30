@@ -6,10 +6,14 @@ export const targets=[
   ['track','Prograde','Face forward along the horizon.'],
   ['sun','Sun','Turn the solar panels toward the Sun.'],
   ['window','Window','Point the right window straight down.'],
-  ['retro','Retrograde','Face aft along the horizon. No burn.']
+  ['retro','Retrograde','Face aft along the horizon. No burn.'],
+  ['normal','Normal','Point along the orbit pole, perpendicular to the flight path.'],
+  ['antinormal','Anti-normal','Point away from the orbit pole, perpendicular to the flight path.']
 ] as const
 
-export const move=(i:number,key:string)=>key==='arrowup'?(i+4)%6:key==='arrowdown'?(i+2)%6:
+// Pointing 6 belongs to automatic heat shield alignment during entry.
+export const modeFor=(row:number)=>row<6?row:row+1
+export const move=(i:number,key:string)=>key==='arrowup'?(i+targets.length-2)%targets.length:key==='arrowdown'?(i+2)%targets.length:
   key==='arrowleft'||key==='arrowright'?i^1:i
 const position=(p:SurfaceFix)=>Math.abs(p.latitude).toFixed(2)+'° '+(p.latitude<0?'S':'N')+'   '+
   Math.abs(p.longitude).toFixed(2)+'° '+(p.longitude<0?'W':'E')

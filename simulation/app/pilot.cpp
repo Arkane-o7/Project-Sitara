@@ -120,11 +120,13 @@ struct Pilot {
             prediction=read(SI_LANDING);
             return prediction.empty()?SI_INTERLOCK:SI_OK;
         }
-        if (verb=="manoeuvre") {
+        if (verb=="manoeuvre" || verb=="plane") {
             int duration;
             if (!args.parse(duration) || !duration || duration==INT32_MIN) return SI_INVALID;
-            prediction=read(duration>0?SI_PREVIEW_PROGRADE:SI_PREVIEW_RETROGRADE,
-                            static_cast<uint32_t>(std::abs(duration)));
+            const auto section=verb=="plane"?
+                (duration>0?SI_PREVIEW_NORMAL:SI_PREVIEW_ANTINORMAL):
+                (duration>0?SI_PREVIEW_PROGRADE:SI_PREVIEW_RETROGRADE);
+            prediction=read(section,static_cast<uint32_t>(std::abs(duration)));
             return prediction.empty()?SI_INTERLOCK:SI_OK;
         }
         if (verb=="forecast" && args.parse(body)) {
@@ -153,7 +155,9 @@ struct Pilot {
         return SI_INVALID;
     }
     std::string read(std::uint32_t section,std::uint32_t first=0) {
-        const bool query=section==SI_LANDING || section==SI_FORECAST || section==SI_PREVIEW_PROGRADE || section==SI_PREVIEW_RETROGRADE;
+        const bool query=section==SI_LANDING || section==SI_FORECAST ||
+            section==SI_PREVIEW_PROGRADE || section==SI_PREVIEW_RETROGRADE ||
+            section==SI_PREVIEW_NORMAL || section==SI_PREVIEW_ANTINORMAL;
         std::string data(query?100000:8192,'\0');
         auto n=si_read(active.get(),section,first,data.data(),data.size());
         if (!n && query) return {};
@@ -185,7 +189,7 @@ struct Pilot {
         if (line=="save") output+=",\"save\":\""+read(SI_SAVE)+"\"";
         if (result==SI_OK && line.starts_with("forecast ")) output+=",\"forecast\":"+prediction;
         if (result==SI_OK && line=="landing") output+=",\"landing\":"+prediction;
-        if (result==SI_OK && line.starts_with("manoeuvre ")) output+=",\"preview\":"+prediction;
+        if (result==SI_OK && (line.starts_with("manoeuvre ") || line.starts_with("plane "))) output+=",\"preview\":"+prediction;
         if (original) output+=",\"replayEnd\":\""+std::to_string(si_tick(original.get()))+"\"";
         if (line=="starts" && result==SI_OK) {
             output+=",\"starts\":[";

@@ -202,8 +202,20 @@ void writeLanding(Json& j,const ReturnWindow& w,const Arrival& a) {
     j.out+='}';
 }
 
-void writeManoeuvre(Json& j,const Flight& f,int duration) {
-    const auto p=f.previewManoeuvre(duration);
+void writePlane(Json& j,const PlaneChange& plane,double inclination,const Manoeuvre* burn=nullptr) {
+    j.key("plane");j.out+='{';
+    j.put("coast",plane.coast);j.put("inclination",inclination);j.put("tilt",plane.tilt);
+    if (burn) {
+        if (burn->running()) j.put("currentTilt",burn->actualPlane.tilt);
+        j.optional("actualCoast",!burn->running(),burn->actualPlane.coast);
+        j.optional("actualInclination",!burn->running(),burn->achieved.inclination);
+        j.optional("actualTilt",!burn->running(),burn->actualPlane.tilt);
+    }
+    j.out+='}';
+}
+
+void writeManoeuvre(Json& j,const Flight& f,int duration,BurnAxis axis) {
+    const auto p=f.previewManoeuvre(duration,axis);
     auto& s=j.out;
     s.reserve(38000);
     s+='{';
@@ -214,6 +226,7 @@ void writeManoeuvre(Json& j,const Flight& f,int duration) {
     j.put("returnKg",p.returnKg); j.put("reserveKg",p.reserveKg);
     j.put("r",p.cutoff.r); j.put("v",p.cutoff.v);
     j.put("perigee",p.orbit.periapsis); j.put("apogee",p.orbit.apoapsis);
+    if (axis==BurnAxis::Normal) writePlane(j,p.plane,p.orbit.inclination);
     j.put("coastPerigee",p.coast.periapsis); j.put("coastApogee",p.coast.apoapsis);
     auto body=Ballistic::from(f);
     body.kg-=p.mainKg;
@@ -875,9 +888,11 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         s+='}';
         return s;
     }
-    if (section==SI_PREVIEW_PROGRADE || section==SI_PREVIEW_RETROGRADE) {
+    const bool normal=section==SI_PREVIEW_NORMAL || section==SI_PREVIEW_ANTINORMAL;
+    if (normal || section==SI_PREVIEW_PROGRADE || section==SI_PREVIEW_RETROGRADE) {
         if (f.phase!=Phase::Orbit || f.attached!=module || !first || first>ManoeuvrePlan::limit) return {};
-        writeManoeuvre(j,f,(section==SI_PREVIEW_PROGRADE?1:-1)*static_cast<int>(first));
+        const int sign=(section==SI_PREVIEW_PROGRADE || section==SI_PREVIEW_NORMAL)?1:-1;
+        writeManoeuvre(j,f,sign*static_cast<int>(first),normal?BurnAxis::Normal:BurnAxis::Tangent);
         return s;
     }
     if (section==SI_FORECAST) {
@@ -1463,6 +1478,7 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         j.put("seconds",burn.duration); j.put("running",burn.running());
         j.put("reason",burn.reason); j.put("mainKg",burn.mainKg); j.put("jetKg",burn.jetKg);
         j.put("dv",burn.dv); j.put("perigee",burn.expected.periapsis); j.put("apogee",burn.expected.apoapsis);
+        if (burn.axis==BurnAxis::Normal) writePlane(j,burn.plane,burn.expected.inclination,&burn);
         j.optional("actualPerigee",!burn.running(),burn.achieved.periapsis);
         j.optional("actualApogee",!burn.running(),burn.achieved.apoapsis);
         s+='}';

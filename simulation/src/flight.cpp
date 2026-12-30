@@ -842,6 +842,7 @@ void Flight::step() {
     if (canopy) rig.advance(primary,bodyMass(),tick,descentAir(),options.refinement);
     else for (unsigned i=0;i<options.refinement;i++) advanceFree(time+i*interval,interval);
     ++tick;
+    if (manoeuvre.running() && manoeuvre.axis==BurnAxis::Normal) manoeuvre.advanceCoast(primary.s,options.j2);
     if (tick==rescue.ship.stop) mark("vessel-on-station",0,rescue.ship.length);
     if (canopy) evaluateRig();
     if ((canopy || phase==Phase::Entry) && primary.s.r.length()<data::radius+8000. &&

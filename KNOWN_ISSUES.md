@@ -1,5 +1,7 @@
 # Known issues and untested targets
 
+The [plane change exercise](documentation/plane-change.md) is fictional. Tilt compares the actual path with an ideal short coast. Peak cross-track distance is a sampled forecast. The new commands require a matching pilot build. Earlier packages cannot play these manoeuvres. Controls in Unreal, physical touch and physical gamepad handling remain unverified.
+
 [Live sections](documentation/live-sections.md) repeat exactly within each tested graphics path. High has small shading differences compared with the previous expanded triangle list. Desktop Chrome results exclude physical touch, independent low-end hardware, driver memory and Unreal. Rebuild both section files together when updating an older local web-data folder.
 
 The [return map](documentation/return-map.md) shows an ideal lift-up estimate, fixed at ignition. It can diverge from a banked descent. In the two initial flights it missed the actual contact by about 1–1.3 km. This gives no guarantee for a different flight. Night lighting and clouds show current flight time while scrubbing. The coast is approximate, and the close-up can reveal soft patches of city light. The [Web-27 package](documentation/web-27-pilot.md) passed the browser checks. UE integration and physical low-end measurements remain open.

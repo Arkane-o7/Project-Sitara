@@ -73,7 +73,7 @@ export type SurfaceFix={hit:true;distance:number;latitude:number;longitude:numbe
 export type Sight={angleDeg:number;rate:number;steady:boolean;daylight:boolean}&
   (SurfaceFix|{hit:false;distance:null;latitude:null;longitude:null;sunDeg:null})
 export type Steering={
-  active:boolean;tidal:boolean;mode:'drift'|'hold'|'track'|'sun'|'window'|'retro'|'shield'
+  active:boolean;tidal:boolean;mode:'drift'|'hold'|'track'|'sun'|'window'|'retro'|'shield'|'normal'|'antinormal'
   selected:string|null;lockTick:string|null;locked:boolean;errorDeg:number|null;errorRate:number|null
   stick?:V3;correction:V3;target:Quat;torque:V3;jets:number;flow:number;spentKg:number
   observationHold:number;angleLimit:number;rateLimit:number;sunLimit:number
@@ -171,6 +171,7 @@ export interface Snapshot extends Rigid {
     reason:'burning'|'complete'|'pilot'|'alignment'|'power'|'handover'|'failure'
     dv:number;mainKg:number;jetKg:number;perigee:number;apogee:number
     actualPerigee:number|null;actualApogee:number|null
+    plane?:PlaneChange&{currentTilt?:number;actualCoast:number|null;actualInclination:number|null;actualTilt:number|null}
   }
   prep?:Preparation
   field?:Survey
@@ -190,7 +191,9 @@ export interface Snapshot extends Rigid {
   parts:FlightPart[]
 }
 export type FlightEvent={index:number;tick:string;kind:string;parts:number;before:string;after:string;value:number}
+export type PlaneChange={coast:number;inclination:number;tilt:number} // radians at cutoff
 export type OrbitPreview={
+  plane?:PlaneChange
   tick:string;events:number;model:string;seconds:number;limit:number
   gate:'invalid'|'burning'|'return'|'power'|'envelope'|'reserve'|'point'|'settle'|'ready'
   mainKg:number;dv:number;returnKg:number;reserveKg:number;floor:number;ceiling:number
@@ -221,7 +224,7 @@ export type Reply={couches?:BodyPose[];checkpoints?:Restart[];starts?:PhaseCard[
 export const actions={
   board:1,ready:2,count:3,hold:4,release:5,scrub:6,pause:7,resume:8,rate:9,cutoff:10,role:11,authority:12,crew:13,walk:14,use:15,hatch:16,belt:17,poll:18,report:19,pitch:20,circuit:21,acknowledge:22,
   call:23,readback:24,cancelCall:25,pointing:26,trim:27,
-  return:29,bank:31,backup:33,inflate:36,window:37,aids:38,recover:41,helm:43,speed:44,well:46,exit:47,escape:48,works:49,field:50,crewReport:51,checkCabin:52,weatherReport:53,squall:54,track:55,flagPath:56,prepare:57,suitFault:58,stick:59,stage:60,insertion:61,slew:62,manoeuvre:63,upper:64
+  return:29,bank:31,backup:33,inflate:36,window:37,aids:38,recover:41,helm:43,speed:44,well:46,exit:47,escape:48,works:49,field:50,crewReport:51,checkCabin:52,weatherReport:53,squall:54,track:55,flagPath:56,prepare:57,suitFault:58,stick:59,stage:60,insertion:61,slew:62,manoeuvre:63,upper:64,planeBurn:65
 } as const
 export type Command=keyof typeof actions
 
@@ -237,7 +240,7 @@ export class Pilot {
   mapBody:number|null=null
   forecast?:Forecast
   landing?:LandingEstimate
-  burnSeconds:number|null=null
+  burnPlan:{seconds:number;normal:boolean}|null=null
   preview?:OrbitPreview
   onchange:(reply:Reply,seek:boolean,advance:boolean)=>void=()=>{}
   constructor() {
@@ -259,7 +262,7 @@ export class Pilot {
       const reply=await new Promise<Reply>((resolve,reject)=>{
         this.waiting.set(id,{resolve,reject})
         const instruction=/^(cmd|advance) /.test(text)?'protect '+text:text
-        this.worker.postMessage({id,line:instruction,native:this.native,mapBody:this.mapBody,burnSeconds:this.burnSeconds})
+        this.worker.postMessage({id,line:instruction,native:this.native,mapBody:this.mapBody,burnPlan:this.burnPlan})
       })
       const seek=/^(reset|restore|adopt|branch|revisit|seek|live)\b/.test(text) && !reply.result
       if(seek)this.events=[]
@@ -296,7 +299,7 @@ export class Pilot {
       const p=reply.forecast
       this.forecast=p&&p.tick===reply.state.tick&&p.events===reply.state.events&&p.model===reply.state.model?p:undefined
       const a=reply.preview
-      this.preview=a&&a.seconds===this.burnSeconds&&a.tick===this.state.tick&&
+      this.preview=a&&a.seconds===this.burnPlan?.seconds&&!!a.plane===this.burnPlan.normal&&a.tick===this.state.tick&&
         a.events===this.state.events&&a.model===this.state.model?a:undefined
       this.events.push(...reply.events)
       this.onchange(reply,seek&&!continuous,text.startsWith('advance '))
@@ -313,7 +316,7 @@ export class Pilot {
       if(allowed&&!allowed(f))throw Error('Conditions changed. Check the current controls.')
       const actor=key==='cutoff'||key==='pitch'||key==='squall'||key==='suitFault'?5:f.role, target=key==='cutoff'||key==='upper'?2:key==='pitch'||key==='escape'&&actor===2?3:
         (['recover','helm','speed','well'].includes(key)||key==='exit'&&actor===7)?6:
-        ['pause','resume','rate'].includes(key)?4:key==='walk'||key==='use'||key==='field'||key==='prepare'||key==='suitFault'||key==='insertion'||key==='slew'||key==='manoeuvre'?5:
+        ['pause','resume','rate'].includes(key)?4:key==='walk'||key==='use'||key==='field'||key==='prepare'||key==='suitFault'||key==='insertion'||key==='slew'||key==='manoeuvre'||key==='planeBurn'?5:
         ['role','poll','report','crewReport','weatherReport','squall','track','flagPath','count','release','hold','scrub','call','cancelCall','works'].includes(key)?3:1
       return ['cmd',f.tick,f.sequence+1,actor,target,actions[key],value].join(' ')
     })

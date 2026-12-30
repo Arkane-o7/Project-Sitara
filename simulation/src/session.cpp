@@ -391,10 +391,11 @@ int Live::apply(const Command& c) {
         return SI_OK;
     }
     if (c.actor==SI_OBSERVER || c.actor==SI_INSTRUCTOR || c.actor!=role) return SI_FORBIDDEN;
-    if (c.action==SI_MANOEUVRE) {
+    if (c.action==SI_MANOEUVRE || c.action==SI_PLANE_BURN) {
         if (role!=SI_PILOT || c.target!=SI_SERVICE) return SI_FORBIDDEN;
         if (std::trunc(c.value)!=c.value || std::abs(c.value)>ManoeuvrePlan::limit) return SI_INVALID;
-        return f.fireManoeuvre(static_cast<int>(c.value))?SI_OK:SI_INTERLOCK;
+        const auto axis=c.action==SI_PLANE_BURN?BurnAxis::Normal:BurnAxis::Tangent;
+        return f.fireManoeuvre(static_cast<int>(c.value),axis)?SI_OK:SI_INTERLOCK;
     }
     if (c.action==SI_SLEW) {
         if (role!=SI_PILOT || c.target!=SI_SERVICE) return SI_FORBIDDEN;
@@ -546,8 +547,10 @@ int Live::apply(const Command& c) {
         if (role!=SI_PILOT || c.target!=SI_CAPSULE) return SI_FORBIDDEN;
         if (c.value!=std::trunc(c.value)) return SI_INVALID;
         if (c.action==SI_POINTING) {
-            if (c.value<0 || c.value>static_cast<int>(Pointing::Retro)) return SI_INVALID;
-            return f.point(static_cast<Pointing>(static_cast<int>(c.value)))?SI_OK:SI_INTERLOCK;
+            if (c.value<0 || c.value>static_cast<int>(Pointing::Antinormal)) return SI_INVALID;
+            const auto mode=static_cast<Pointing>(static_cast<int>(c.value));
+            if (!orbitalTarget(mode)) return SI_INVALID;
+            return f.point(mode)?SI_OK:SI_INTERLOCK;
         }
         if (c.value==0 || std::abs(c.value)>3) return SI_INVALID;
         return f.trim(static_cast<int>(c.value))?SI_OK:SI_INTERLOCK;
@@ -696,7 +699,7 @@ int si_session::send(Command c) {
     const auto old=state.flight.phase;
     if (!c.sequence || (!log.empty() && c.sequence<=log.back().sequence)) return SI_SEQUENCE;
     if (c.issued!=state.flight.tick || c.at>maxTick || !std::isfinite(c.value) ||
-        c.action<SI_BOARD || c.action>SI_UPPER_BURN ||
+        c.action<SI_BOARD || c.action>SI_PLANE_BURN ||
         c.target<SI_CAPSULE || c.target>SI_VESSEL || c.actor<SI_PILOT || c.actor>SI_DYNAMICS)
         return SI_INVALID;
     if (c.at<c.issued) return SI_PAST;

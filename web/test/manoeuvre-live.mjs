@@ -5,6 +5,7 @@ import {mkdir} from 'node:fs/promises'
 const base=process.env.BASE??'http://127.0.0.1:4185'
 const out=process.env.ART??'../artifacts/verify/manoeuvre-live'
 await mkdir(out,{recursive:true})
+const tilt=process.env.PLANE_BURN==='1'
 const browser=await openBrowser()
 try{
   for(const tag of ['gl','gpu']){
@@ -35,24 +36,31 @@ try{
       await node('planOrbit').waitFor()
       await key('v')
       await gate('point')
+      if(tilt){
+        await key('q')
+        await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).map?.manoeuvre?.plane?.tilt>0)
+        await gate('point')
+      }
       await node('arcTime').focus()
       for(const k of ['Home','End','ArrowLeft','ArrowLeft','ArrowRight'])await key(k)
       await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).map?.manoeuvre?.seconds===119)
       await node('arcPro').click()
       await key('Enter')
-      await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).state.steering.mode==='track')
+      await page.waitForFunction(mode=>JSON.parse(window.render_game_to_text()).state.steering.mode===mode,tilt?'normal':'track')
       await key('2')
       await gate('ready')
       await key('1')
       await gate('ready')
       const locked=await read()
       assert.equal(locked.map.manoeuvre.seconds,119)
+      assert.equal(!!locked.map.manoeuvre.plane,tilt)
       await snap('ready')
       await key('Enter')
       await firing()
       const ignited=await read()
       assert.equal(ignited.state.manoeuvre.seconds,119)
       assert.equal(ignited.state.rate,1)
+      if(tilt)assert.ok(ignited.state.manoeuvre.plane.currentTilt>0)
       await key('4')
       await node('cutOrbit').waitFor()
       await key('F2')
@@ -113,6 +121,11 @@ try{
       await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).state.manoeuvre?.reason==='pilot')
       const off=await read()
       assert.equal(off.state.thrust,0)
+      if(tilt){
+        const p=off.state.manoeuvre.plane
+        assert.ok(p.actualTilt>=loaded.state.manoeuvre.plane.currentTilt&&p.actualTilt<p.tilt)
+        assert.equal(off.state.steering.mode,'normal')
+      }
       assert.ok(off.state.mass<loaded.state.mass)
       await key('F8')
       await page.waitForFunction(()=>!!JSON.parse(window.render_game_to_text()).replay)

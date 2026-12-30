@@ -1,5 +1,7 @@
 # Handoff · Fly HLVM3
 
+[Tilt your orbit](http://127.0.0.1:4185/flight.html?practice=orbit) · [Controls and tests](documentation/plane-change.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter**, then **V → Q**. Choose **Normal** or **Anti-normal** with **A/D**. Press **Enter** to align, **2** to turn faster, **1** for real time and **Enter** again to ignite. Press **Enter** to cut early. Compare your measured tilt with the planned one.
+
 [Slice the rocket](http://127.0.0.1:4185/flight.html) with [faster live sections](documentation/live-sections.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **F**, **Space**, **I**, **3**. Drag the cut through the propellant tanks, use the arrows on the slider, press **I** or **Esc** to return and **Space** to resume. Steer with **W/S** after ignition.
 
 [Watch cutoff](http://127.0.0.1:4185/flight.html?practice=upper) with the [revised upper light](documentation/upper-light.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter**, drag to frame the engine against space, **F2** for a photo and **Enter** in flight near zero speed error. To ride a departing booster, **F** from the title, choose **West booster**, **V** for manual stages and **Enter** at T+136 s.
@@ -22,7 +24,7 @@
 
 [Play Web-22 Flight](http://127.0.0.1:4339/flight.html) · [Package details](documentation/browser-week.md#web-22-flight). The verified local ZIP is in .local/crew-loop/artifacts/package. Restart from main with `python3 .local/crew-loop/artifacts/verify/launch22-01/Sitara-Web-22-Flight/serve_web.py --no-open --port 4339`. Preserve this extraction.
 
-**Next action.** In .local/crew-loop on feature/flight-controls, check quiet in both worktrees and forecast from main including Movies/Sitara and UE. Extend the existing pilot burn from First orbit with player-selected thrust perpendicular to the orbital plane. Review the public mechanics and hardware evidence, then compare preview and achieved plane and inclination changes with both signs. Preserve Track and Retro, fuel reserve, return, replay and the original flight objective. Test native, Wasm and both live graphics paths. Carry the new handling, CE20 and live sections into the next offline package. Preserve Web-27 Pilot 702c9be, Web-26b dbca9df, port 4185 and Dawn 4c7c3b5. Actual controller, low-end hardware and UE require independent checks.
+**Next action.** In .local/crew-loop on feature/flight-controls, check quiet in both worktrees and forecast from main including Movies/Sitara and UE. Verify sync of the tilt checkpoint, build and stage the matching pilot and references on main, then make Sitara-Web-28-Tilt under artifacts/package. Use launch28-01 for the independent extraction on fresh loopback port 4364. Check the seven tilt layouts, both live branches, earlier burns, entry, upper, photo/video and cutaway on the ZIP. Inspect the results, then document, sync and verify an annotated playable tag. Preserve Web-27 Pilot 702c9be, Web-26b dbca9df, port 4185 and Dawn 4c7c3b5. Keep real hardware and UE gaps open.
 
 ## Earlier optional camera checkpoints
 

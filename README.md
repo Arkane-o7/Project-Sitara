@@ -38,6 +38,8 @@ For the live crew cameras run `npm --prefix web run dev -- --port 4350` in the s
 
 ## Play the browser build
 
+[Tilt your orbit](http://127.0.0.1:4185/flight.html?practice=orbit) · [Controls and tests](documentation/plane-change.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter**, then **V → Q**. Choose **Normal** or **Anti-normal** with **A/D**. Press **Enter** to align, **2** to turn faster, **1** for real time and **Enter** again to ignite. Press **Enter** to cut early. Compare your measured tilt with the planned one.
+
 [Slice the rocket](http://127.0.0.1:4185/flight.html) with [faster live sections](documentation/live-sections.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **F**, **Space**, **I**, **3**. Drag the cut through the propellant tanks, use the arrows on the slider, press **I** or **Esc** to return and **Space** to resume. Steer with **W/S** after ignition.
 
 [Watch the CE20 cut off](documentation/upper-light.md) in the [development flight](http://127.0.0.1:4185/flight.html?practice=upper). Press **Enter**, drag to see the nozzle against space and use **Enter** at zero speed error. To ride a booster, start with **F**, choose **West booster**, press **V** and use **Enter** at T+136 s. The four readings switch to the departing stage. Web-27 retains the earlier effect.

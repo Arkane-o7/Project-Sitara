@@ -7,19 +7,26 @@ constexpr double exhaust=g0*data::service_isp;
 constexpr double flow=data::service_thrust/exhaust;
 constexpr double mainLimit=900.; // Fault guard, not a published engine limit.
 
-// Approximate path for the orbit and entry previews. Direction is the
-// signed local horizontal, with zero for coast. The actual
-// vehicle uses body-axis thrust and measured fuel, including jet pulses.
-State arc(State s,double kg,double step,double j2,int direction) {
+// Orbit and entry previews steer along the signed local horizontal or
+// orbit normal at each RK stage. Zero means coast. The flown vehicle
+// uses body-axis thrust and measured fuel, including jet pulses.
+State arc(State s,double kg,double step,double j2,int direction,BurnAxis axis=BurnAxis::Tangent) {
     return rk4(s,0,step,[&](State state,double elapsed) {
         auto acc=attraction(state.r,j2);
         if (direction) {
-            const auto retro=state.r.cross(state.r.cross(state.v)).unit();
-            acc=acc+(direction<0?retro:-retro)*(data::service_thrust/(kg-flow*elapsed));
+            const auto pole=state.r.cross(state.v);
+            const auto forward=axis==BurnAxis::Normal?pole.unit():-state.r.cross(pole).unit();
+            acc=acc+(direction<0?-forward:forward)*(data::service_thrust/(kg-flow*elapsed));
         }
         return State{state.v,acc};
     });
 }
+PlaneChange comparePlanes(State coast,State powered) {
+    const auto a=coast.r.cross(coast.v).unit(),b=powered.r.cross(powered.v).unit();
+    return {scalar::atan2(scalar::hypot(a.x,a.y),a.z),
+            scalar::atan2(a.cross(b).length(),a.dot(b))};
+}
+
 double floorOf(State state) {
     return elements(state,data::mu,data::radius).periapsis;
 }
@@ -68,7 +75,7 @@ const char* name(BurnGate gate) {
     return "invalid";
 }
 
-ManoeuvrePlan Flight::previewManoeuvre(int duration) const {
+ManoeuvrePlan Flight::previewManoeuvre(int duration,BurnAxis axis) const {
     ManoeuvrePlan p;
     if (!duration || duration< -p.limit || duration>p.limit || phase!=Phase::Orbit ||
         attached!=module || flow<=0) return p;
@@ -78,7 +85,7 @@ ManoeuvrePlan Flight::previewManoeuvre(int duration) const {
     auto coast=s;
     for (int t=0;t<span;t+=2) {
         const auto step=std::min(2,span-t);
-        s=arc(s,initial-flow*t,step,options.j2,duration);
+        s=arc(s,initial-flow*t,step,options.j2,duration,axis);
         coast=arc(coast,initial,step,options.j2,0);
     }
     p.mainKg=flow*span;
@@ -87,6 +94,10 @@ ManoeuvrePlan Flight::previewManoeuvre(int duration) const {
     p.cutoff=s;
     p.orbit=elements(s,data::mu,data::radius);
     p.coast=elements(coast,data::mu,data::radius);
+    if (axis==BurnAxis::Normal) p.plane=comparePlanes(coast,s);
+    const auto target=axis==BurnAxis::Normal
+        ?(duration>0?Pointing::Normal:Pointing::Antinormal)
+        :(duration>0?Pointing::Track:Pointing::Retro);
     ReturnPlan ret;
     const bool solution=deboost(s,ret,mass,options.j2)>0.;
     p.returnKg=ret.mainKg;
@@ -100,22 +111,35 @@ ManoeuvrePlan Flight::previewManoeuvre(int duration) const {
     else if (!p.orbit.bound || p.orbit.periapsis<p.lowest || p.orbit.apoapsis>p.highest)
         p.gate=BurnGate::Envelope;
     else if (!solution || stores[SM]<p.mainKg+p.reserveKg || stores[CM]<=0) p.gate=BurnGate::Reserve;
-    else if (steering.mode!=(duration>0?Pointing::Track:Pointing::Retro)) p.gate=BurnGate::Point;
+    else if (steering.mode!=target) p.gate=BurnGate::Point;
     else if (steering.locked<0 || !aimError().settled()) p.gate=BurnGate::Settle;
     else p.gate=BurnGate::Ready;
     return p;
 }
 
-bool Flight::fireManoeuvre(int duration) {
+bool Flight::fireManoeuvre(int duration,BurnAxis axis) {
     if (!duration) return cutManoeuvre("pilot");
-    const auto p=previewManoeuvre(duration);
+    const auto p=previewManoeuvre(duration,axis);
     if (!p.ready()) return false;
     manoeuvre={};
     manoeuvre.start=tick;
     manoeuvre.duration=duration;
     manoeuvre.expected=p.orbit;
-    mark("orbit-ignition",bit(SM),duration);
+    manoeuvre.axis=axis;
+    if (axis==BurnAxis::Normal) {
+        manoeuvre.coast=primary.s;
+        manoeuvre.plane=p.plane;
+        manoeuvre.actualPlane=comparePlanes(primary.s,primary.s);
+    }
+    mark(axis==BurnAxis::Normal?"plane-ignition":"orbit-ignition",bit(SM),duration);
     return true;
+}
+
+void Manoeuvre::advanceCoast(State powered,double j2) {
+    // Use a second, unpowered state for the displayed separation. This
+    // keeps the comparison synchronous even for a fractional early cut.
+    coast=arc(coast,0.,dt,j2,0);
+    actualPlane=comparePlanes(coast,powered);
 }
 
 bool Flight::cutManoeuvre(const char* reason) {

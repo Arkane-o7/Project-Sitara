@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Tilt your orbit](documentation/plane-change.md). Turn the module toward either orbital pole, compare inclination and cross-track forecasts, ignite and choose the cutoff. Watch the measured angle while thrusting and compare it with the plan. The Earth sight includes both new targets.
+
 - [Slice HLVM3 in flight](documentation/live-sections.md). The browser reuses intact triangles, releases unused buffers and keeps lighting stable across rapid paused checks. **I** or **Esc** returns to flight with the slider focused.
 
 - [Watch upper cutoff and ride the departing booster](documentation/upper-light.md). The upper engine now emits a faint spreading glow driven by simulated flow. Sunlit Earth reflects from the upper stage. In mounted views, small screens keep the instruments clear of the staging controls and captions.

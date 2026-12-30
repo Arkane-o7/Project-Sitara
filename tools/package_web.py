@@ -62,9 +62,12 @@ From the title press P, 0, Enter. Keep the stick centred at first.
 Press 4 for the map. When Speed error reaches zero, press Enter to cut.
 Press 3 to coast. After a miss, try Rewind cutoff, Branch, Fly from here.
 
-Pick a return
+Tilt your orbit or plan a return
 
-From the title press P, 1, Enter. Press 1 for real time, then N.
+From the title press P, 1, Enter, then V, Q. A/D changes direction.
+Press Enter to align. At lock press Enter to fire. Enter cuts early.
+
+To plan a return from First orbit, press 1 for real time, then N.
 Select Plan day three and press 4. Compare Route with Landing.
 N returns to the orders. Cancel to compare the earlier pass.
 
@@ -111,6 +114,9 @@ Changing the lens does not move your pilot or take over the flight.
 
 Use 5 for flight readings, 6 for propellant, 7 for your orbit and 8
 for Nav. Compare the nose and velocity markers while you turn.
+Want to look inside? Pause, press I then 3 and move the slider. At
+Practice cutoff, select Cryogenic stage, Isolate, CE20 engine, then
+Filter. Press I or Escape to return from the slider. Resume with Space.
 Try Direct with a vertical climb. If you miss orbit, try Rewind ascent,
 then Branch and Fly from here to steer downrange.
 
@@ -146,6 +152,21 @@ press Enter. Press 4 to watch from outside. Let the burn finish or
 press Enter to cut early. Compare Plan and Flown on the map. Press N
 to plan a return. Fuel limits and vehicle performance are estimates
 for this fictional rehearsal.
+
+Tilt your orbit
+
+Press Q in Orbit burn or select Tilt. A/D chooses Normal or Anti-normal.
+A normal burn points the service engines' thrust along the orbital pole.
+It raises inclination at the northbound equator crossing and lowers it
+at the southbound crossing. Look at the table before you fire. A plane
+change can turn the flight path without much change in inclination.
+
+The cross-track graph measures the difference from an unpowered coast,
+along the pole at ignition. The graph and cutoff table are predictions.
+Press Enter to align and again after lock to fire. Watch the measured
+tilt grow. Press Enter to cut early. Compare it with the plan, then try
+another burn. Each turn and burn uses service propellant. V returns to
+the previous view. Q/E outside the panel still control roll in Hold.
 
 Pick a landing area
 

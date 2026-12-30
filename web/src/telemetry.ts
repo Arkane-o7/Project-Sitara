@@ -53,7 +53,7 @@ const labels:Record<string,string>={
   'call-queued':'Cabin report requested','call-cancelled':'Call cancelled','call-received':'Crew call received',
   'uplink-sent':'Request transmitted','call-missed':'Pass missed','readback-recorded':'Crew reply recorded',
   'readback-sent':'Crew reply sent','readback-received':'Ground received crew reply',
-  'orbit-ignition':'Orbit change started','orbit-cutoff':'Orbit change stopped',
+  'plane-ignition':'Plane change started','orbit-ignition':'Orbit change started','orbit-cutoff':'Orbit change stopped',
   'attitude-mode':'New attitude target','attitude-trim':'Hold adjusted','attitude-locked':'Tracking target',
   'attitude-lost':'Tracking lost','attitude-unpowered':'Jets idle · No power','attitude-empty':'Service tank empty',
   'observation-lost':'Reading interrupted','earth-observed':'Earth position recorded',

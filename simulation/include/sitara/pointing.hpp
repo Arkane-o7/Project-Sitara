@@ -2,7 +2,11 @@
 #include "mechanics.hpp"
 
 namespace sitara {
-enum class Pointing { Drift, Hold, Track, Sun, Window, Retro, Shield };
+enum class Pointing { Drift, Hold, Track, Sun, Window, Retro, Shield, Normal, Antinormal };
+// Shield is reserved for the autonomous crew module during return.
+constexpr bool orbitalTarget(Pointing mode) {
+    return mode>=Pointing::Drift && mode<=Pointing::Antinormal && mode!=Pointing::Shield;
+}
 const char* name(Pointing mode);
 struct Misalignment {
     Vec3 angle,rate; // shortest corrective rotation and rate delta in current body axes

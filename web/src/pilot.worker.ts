@@ -65,7 +65,7 @@ async function readLanding(line:string,r:Reply){
 
 let transport:Transport
 let queue=Promise.resolve()
-self.onmessage=({data:{id,line,native,mapBody,burnSeconds}})=>{
+self.onmessage=({data:{id,line,native,mapBody,burnPlan}})=>{
   queue=queue.then(async()=>{
     try {
       transport??=native ? localTransport() : await wasmTransport()
@@ -81,10 +81,13 @@ self.onmessage=({data:{id,line,native,mapBody,burnSeconds}})=>{
              extra.forecast.events!==result.state.events || extra.forecast.model!==result.state.model)
             throw Error('Forecast is out of date')
           result.forecast=extra.forecast
-          if(!id&&Number.isInteger(burnSeconds)&&result.state.steering.active&&!result.state.manoeuvre?.running){
-            const proposed=await transport('manoeuvre '+burnSeconds) as Reply
+          if(!id&&Number.isInteger(burnPlan?.seconds)&&result.state.steering.active&&!result.state.manoeuvre?.running){
+            const {normal,seconds}=burnPlan
+            const proposed=await transport((normal?'plane ':'manoeuvre ')+seconds) as Reply
             const p=proposed.preview
-            if(proposed.result||!p||p.seconds!==burnSeconds||p.tick!==result.state.tick||
+            if(proposed.result||!p||p.seconds!==seconds||!!p.plane!==normal||
+               p.plane&&![p.plane.inclination,p.plane.coast,p.plane.tilt].every(Number.isFinite)||
+               p.tick!==result.state.tick||
                p.events!==result.state.events||p.model!==result.state.model||!Array.isArray(p.path)||
                !p.path.length||p.path.length%7||!p.path.every(Number.isFinite))
               throw Error('Orbit change preview unavailable. Check the current pilot build.')

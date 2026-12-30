@@ -2,6 +2,16 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M1, M2, M4 and M7 · Fly a plane change
+
+[Tilt your orbit](http://127.0.0.1:4185/flight.html?practice=orbit) · [Controls and tests](documentation/plane-change.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter**, then **V → Q**. Choose **Normal** or **Anti-normal** with **A/D**. Press **Enter** to align, **2** to turn faster, **1** for real time and **Enter** again to ignite. Press **Enter** to cut early. Compare your measured tilt with the planned one.
+
+Verified da0766c4858e4eb1b7c1eb8a198e591cb4c3da2d on both GitHub branches and the blade22 native and Wasm sections, input checks, charts and types on main. [Commands and results](documentation/plane-change.md) · [G186–187](RESEARCH.md). In .local/crew-loop, tilt01–09 proved the previous build lacked normal targeting, the bundle guard caught the old pilot and the first browser probe found the missing Tilt switch. tilt10–16 added the synchronous coast for live angular comparison. A 60 s Normal burn changed inclination by +0.121° while Anti-normal gave −0.121°. A later burn reversed the effect. Verified preview, achieved inclination, remaining fuel, controlled early cutoff, both signs through deboost, return reserve, pilot restore, replay, branch, independent DOP853 and 110/110 native tests.
+
+tilt15 and tilt21 tested both burn modes with the live worker, reload and manual cutoff on WebGPU and WebGL 2. tilt19 found the Earth sight wrap now passed through another row. tilt21 checked the new focus order and old flight assertions on four layouts. tilt27–29 checked guides, graph, peak, native range and seven screen sizes. See artifacts/verify/tilt29-plane-burn, tilt15-plane-live and tilt21-attitude. Physical input, real low-end performance and UE operation are open.
+
+tilt17–26 found mismatched attributes on older Mac proofs and left them unchanged. Shared only byte-identical closed browser outputs with matching metadata, rechecked all 1,233 paths and recovered 215,410,054 bytes. Next verify the offline extraction of Web-28 Tilt.
+
 ## 2026-12-30 UTC · M1, M4 and M7 · Cut through HLVM3 and return to the stick
 
 [Slice the rocket](http://127.0.0.1:4185/flight.html) with [faster live sections](documentation/live-sections.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **F**, **Space**, **I**, **3**. Drag the cut through the propellant tanks, use the arrows on the slider, press **I** or **Esc** to return and **Space** to resume. Steer with **W/S** after ignition.

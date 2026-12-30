@@ -68,6 +68,10 @@ From [First orbit](http://127.0.0.1:4185/flight.html?practice=orbit), press **En
 4. Let the timer expire or press **Enter** during thrust to cut early. **4** moves between map and flight. **V** leaves the burn controls for the previous view. The engines continue firing across camera changes. In the exterior view, **F2** pauses at the live frame for a photo. **F3** records video while the simulation runs.
 5. At cutoff compare **Plan** and **Flown**. The result holds the measured high and low points at that tick while the live orbit continues changing. Reopen with **V**. Choose **Plan another burn** for the next change or **N** to review the return. **F5** saves and **F8** replays the actual flight.
 
+### Turn the orbital plane
+
+Press **Q** in Orbit burn to choose a [plane change](plane-change.md). The cross-track graph compares your path with an unpowered coast. After the burn **Plan** and **Flown** compare the inclination and the angle between the orbital planes. Press **Q** again while planning to return to the two horizontal directions.
+
 ## Orbit change model
 
 The rehearsal permits a pilot to fire the service bank for one to 120 whole seconds after orbit qualification. A positive duration aims prograde along the local horizontal. A negative duration reverses it. This differs slightly from the inertial velocity vector if the vehicle is climbing or falling. A change in tangential velocity near the low point particularly affects the opposite high point and vice versa. The time of ignition matters.

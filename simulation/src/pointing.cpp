@@ -11,6 +11,8 @@ const char* name(Pointing mode) {
     case Pointing::Window:return "window";
     case Pointing::Retro:return "retro";
     case Pointing::Shield:return "shield";
+    case Pointing::Normal:return "normal";
+    case Pointing::Antinormal:return "antinormal";
     }
     return "unknown";
 }
@@ -25,6 +27,13 @@ Attitude aim(Pointing mode,State s,Vec3 sun,Quaternion hold) {
         if (z.length()<1.e-6) z=up.cross(sun);
         z=z.unit();
         return {Basis{sun.cross(z),sun,z}.rotation(),{}};
+    }
+    if (mode==Pointing::Normal || mode==Pointing::Antinormal) {
+        // Turn a quarter-turn from Track, retaining radial +Y. The
+        // velocity target follows the instantaneous orbital pole.
+        const auto z=mode==Pointing::Normal?normal:-normal;
+        const auto q=Basis{up.cross(z),up,z}.rotation();
+        return {q,q.back(h/s.r.dot(s.r))};
     }
     const auto z=mode==Pointing::Retro?up.cross(normal):normal.cross(up);
     const auto x=mode==Pointing::Window?-up:normal;
