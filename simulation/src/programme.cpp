@@ -131,6 +131,8 @@ std::string Programme::request(std::string_view line) {
     if(line.empty() || line[0]<'a' || line[0]>'z' || line.find_first_of("\t\r\n\v\f")!=line.npos)
         return reply("Invalid command");
     if(line=="fleet")return reply();
+    if(line.starts_with("review ")||line.starts_with("branch "))
+        return review(line.substr(7),line.starts_with("branch "));
     const bool preview=line.starts_with("previewmeet ");
     const bool confirm=line.starts_with("meet ");
     if(forecast&&!preview&&!confirm&&line!="read"&&line!="trace")forecast.reset();
@@ -160,7 +162,7 @@ std::string Programme::request(std::string_view line) {
     if(line.starts_with("build ")){
         bool accepted=false;
         const auto response=bench.request(line,&accepted);
-        if(accepted)active=0;
+        if(accepted){active=0;replay=Replay{};}
         else if(active)return reply("Invalid blueprint");
         return response;
     }
@@ -202,7 +204,12 @@ std::string Programme::request(std::string_view line) {
         chart<<'}';
         return response+chart.str();
     }
-    if(!active)return bench.request(line);
+    if(!active){
+        bool accepted=false;
+        auto response=bench.request(line,&accepted);
+        if(accepted)remember(line);
+        return response;
+    }
     if(line=="alignpair"||line=="unpack")return deployPair(line=="alignpair");
     if(preview||confirm){
         if(line.size()>128)return reply("Invalid rendezvous request");

@@ -2,6 +2,11 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M4 · [Solo ascent replay](documentation/ascent-replay.md)
+
+- Return01-before rejected the first valid review command. Return02 recovered the exact pre-ignition, firing, separation and failed states, including controls on a shared tick. Return03 matched 136 commands in native C++ and WebAssembly with `python3 tests/ascent_replay.py --wasm build/wasm/pilot.mjs`. All 24 adjacent CTest cases passed, as did the new and prior paired pilot probes, reference, kit, web types, prepared data and archive checks. The forecast counted 121.958 GB and projected 51.00 GB free. Fresh outputs are in `artifacts/verify/return03*`.
+- Return04 timed the test harness. Return06 isolated the native pilot. Two 30 minute seek passes increased the measured peak footprint by about 2 MB. The [protocol](documentation/ascent-replay.md#core-checks) covers limits and the two pairs. The first browser check return05-before failed on the missing Flight log control. Add the player view, copied journal, photo, recording and reload checks. Web 45 is independent.
+
 ## 2026-12-30 UTC · M5 · [Web 45 on disk](documentation/aarambh.md#web-45)
 
 - Verified 373007c on both GitHub branches. Arambh23 in the crew checkout built and compared all 101 extracted files, checked 88 local inputs and returned HTTP 200 for hangar.html. From main start `python3 .local/crew-loop/artifacts/package/Sitara-Web-45-Aarambh/serve_web.py --port 4395`. The guide includes the launch steps and archive hash. Arambh24 is the fresh offline test run at 4395. Forecast writes in batches with the separate movie folder, main and engine counted. Sang22 occupied 584 thousand KiB for comparison.
