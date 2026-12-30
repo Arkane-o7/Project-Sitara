@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Build and fly fictional modular rockets with the shared C++ pilot. [Simulation notes](research/workshop.md) cover fuel, pressure, assisted steering, stage releases and flight limits.
+
 - [Pilot the capsule through blackout](documentation/entry-piloting.md#from-the-cockpit). Operate the four switches beneath the screen, compare two predicted contacts, watch the measured angle follow your bank request and retry from your seat. The instrument stays in the picture when recording.
 
 - Added a humidity layer that follows the lens between the relief mesh and satellite view, restored predawn vegetation in flight and stopped the pad lights shining through the sealed shroud on Unreal Low. Refresh the native planet with `SITARA_PLANET_ONLY=1 python3 tools/desktop.py --materials` after the editor build.

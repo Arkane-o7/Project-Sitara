@@ -1,0 +1,391 @@
+#include "sitara/workshop.hpp"
+#include <iomanip>
+#include <locale>
+#include <sstream>
+
+namespace sitara::works {
+namespace {
+constexpr double h=.05, boosterFlow=data::booster_load/data::booster_span;
+constexpr double radial=3.92, boosterCentre=12.1;
+constexpr double motorMass=780, cryoMass=510;
+constexpr double limit(double x,double low,double high) {return std::clamp(x,low,high);}
+Vec3 bound(Vec3 a,double max) {const auto v=a.length();return v>max?a*(max/v):a;}
+double solidJet(double air){return g0*(data::booster_isp-air*data::booster_loss);}
+Vec3 strap(int n) {return (n==0?-X:n==1?X:n==2?Y:-Y)*radial+Z*boosterCentre;}
+Basis geographicAt(Vec3 r) {
+    const auto up=r.unit(),east=Z.cross(up).unit();
+    return {east,up.cross(east),up};
+}
+void xyz(std::ostream& o,Vec3 v){o<<'['<<v.x<<','<<v.y<<','<<v.z<<']';}
+void quat(std::ostream& o,Quaternion q){o<<'['<<q.w<<','<<q.u.x<<','<<q.u.y<<','<<q.u.z<<']';}
+} // namespace
+
+double Stage::capacity() const {return tank==1?data::core_load:data::upper_load;}
+double Stage::dry() const {
+    return tank==1?data::dry[LC]+motorMass*(engines-2):data::dry[CY]+cryoMass*(engines-1);
+}
+double Stage::length() const {return tank==1?23.51:12.53;}
+double Stage::rate() const {
+    return engines*(tank==1?data::core_load/data::core_span/2:data::upper_thrust/(g0*data::upper_isp));
+}
+double Stage::exhaust(double air) const {
+    return tank==1 ? data::core_thrust*data::core_span/data::core_load-24*g0*air
+                   : g0*(data::upper_isp-95*air);
+}
+double Design::payloadMass() const {
+    // The research probe, return test, transport and orbital lab include their adapters.
+    constexpr double loads[]={1600,5000,8100,14700};
+    return loads[payload];
+}
+double Design::payloadLength() const {
+    constexpr double lengths[]={6.8,3.7,6.3,10.8};
+    return lengths[payload];
+}
+double Design::base(unsigned index) const {
+    double z=0;
+    for(unsigned i=0;i<index;++i)z+=stages[i].length();
+    return z;
+}
+double Design::height() const {return base(stages.size())+payloadLength();}
+
+Mass Workshop::mass() const {
+    // Axially stacked cylinders and mirrored solids around the wet centre.
+    Mass m{};
+    auto add=[&](double kg,Vec3 p,double radius,double length) {
+        m.kg+=kg;
+        m.centre=m.centre+p*kg;
+        const double tilt=kg*(length*length/12+radius*radius/4);
+        m.inertia = m.inertia + Vec3{tilt,tilt,.5*kg*radius*radius}
+                    + (Vec3{1,1,1}*p.dot(p)-product(p,p))*kg;
+    };
+    double z=design.base(active);
+    for(unsigned i=active;i<fuel.size();++i) {
+        const auto stage=design.stages[i];
+        add(stage.dry()+fuel[i],Z*(z+.5*stage.length()),2,stage.length());
+        z+=stage.length();
+    }
+    add(design.payloadMass(),Z*(z+.5*design.payloadLength()),1.8,design.payloadLength());
+    for(int i=0;i<solids;++i)add(data::dry[HS1]+solidFuel,strap(i),1.6,25.75);
+    m.centre=m.centre/m.kg;
+    m.inertia=m.inertia-(Vec3{1,1,1}*m.centre.dot(m.centre)-product(m.centre,m.centre))*m.kg;
+    return m;
+}
+
+void Workshop::prepare(Design candidate,int epoch) {
+    *this=Workshop{};
+    start=epoch;
+    design=std::move(candidate);
+    for(auto s:design.stages)fuel.push_back(s.capacity()*(s.fill*.01));
+    solids=design.pairs*2;
+    solidFuel=solids?data::booster_load:0.;
+    const auto m=mass();
+    const auto site=launchFrame(world());
+    const auto r=site.up*(data::radius+data::deck+m.centre.z);
+    const auto q=installation(site);
+    body={{r,spin.cross(r)},{q,q.back(spin)}};
+    startMass=m.kg;
+    peak=altitude();
+    const auto first=design.stages.front();
+    const auto air=atmosphere(peak).pressure/101325.;
+    lift=(first.exhaust(air)*first.rate()+solids*boosterFlow*solidJet(air))/(g0*startMass);
+
+    // Ideal vacuum delta-v. Resolve parallel and serial burns in event order.
+    double kg=startMass;
+    auto burn=[&](double liquid,double solid,double exhaust) {
+        if(liquid+solid<=0)return;
+        const double next=kg-liquid-solid;
+        estimate+=(liquid*exhaust+solid*solidJet(0))/(liquid+solid)*scalar::log(kg/next);
+        kg=next;
+    };
+    for(unsigned i=0;i<fuel.size();++i) {
+        const auto s=design.stages[i];
+        double remaining=fuel[i];
+        if(!i&&solids) {
+            const double parallel=std::min(data::booster_span,remaining/s.rate());
+            const double consumed=std::min(remaining,parallel*s.rate());
+            burn(consumed,solids*boosterFlow*parallel,s.exhaust(0));
+            remaining-=consumed;
+            burn(0,solids*boosterFlow*(data::booster_span-parallel),0);
+            kg-=solids*data::dry[HS1];
+        }
+        burn(remaining,0,s.exhaust(0));
+        kg-=s.dry();
+    }
+}
+
+void Workshop::drop() {
+    const auto before=mass();
+    const auto old=body;
+    const auto q=old.att.q;
+    auto separate=[&](Vec3 p,Vec3 impulsePerKg) {
+        const auto offset=p-before.centre;
+        return State{old.s.r+q.apply(offset),
+                     old.s.v+q.apply(old.att.rate.cross(offset)+impulsePerKg)};
+    };
+    Vec3 reaction{};
+    if(solids) {
+        for(int n=0;n<solids;++n) {
+            const auto pos=strap(n);
+            const auto ejection=(pos-Z*boosterCentre).unit()*3.5-Z*1.2;
+            const auto kg=data::dry[HS1]+solidFuel;
+            reaction=reaction-ejection*kg;
+            debris.push_back({separate(pos,ejection),q,old.att.rate,kg,10.,boosterCentre,-1-n,time()});
+        }
+        solids=0;
+    } else {
+        const auto s=design.stages[active];
+        const auto kg=s.dry()+fuel[active];
+        const double centre=s.length()*.5;
+        reaction=Z*(2.2*kg);
+        debris.push_back({separate(Z*(design.base(active)+centre),-Z*2.2),q,
+                          old.att.rate,kg,12.,centre,int(active),time()});
+        fuel[active++]=0;
+        thrust=0;
+    }
+    const auto after=mass();
+    body.s=separate(after.centre,reaction/after.kg);
+}
+
+void Workshop::advance() {
+    const auto m=mass();
+    const auto& stage=design.stages[active];
+    const auto basis=geographicAt(body.s.r);
+    const auto altitudeNow=altitude(), t=world();
+    const auto rel=body.s.v-spin.cross(body.s.r)-windAt(body.s.r,t,data::wind);
+    const auto air=atmosphere(altitudeNow);
+    pressure=.5*rel.dot(rel)*air.rho;
+    peakQ=std::max(peakQ,pressure);
+    const auto vertical=body.s.v.dot(basis.up);
+    const auto eastward=body.s.v-basis.up*vertical;
+    const auto airRatio=air.pressure/101325.;
+    const double solidSpent=solids?std::min(solidFuel,boosterFlow*h):0.;
+    boosterThrust=solids*solidJet(airRatio)*solidSpent/h;
+    const auto full=stage.rate()*stage.exhaust(airRatio);
+    if(assisted && !inserted) {
+        const auto el=elements(body.s,data::mu,data::radius);
+        if(el.bound && el.periapsis>190000 && solidFuel<=0)inserted=true;
+    }
+    throttle=inserted?0.:lever*.01;
+    if(fuel[active]<=0)throttle=0.;
+    if(assisted)throttle=std::min(throttle,std::max(0.,(m.kg*g0*5.-boosterThrust)/full));
+    const auto spent=std::min(fuel[active],stage.rate()*throttle*h);
+    thrust=spent/h*stage.exhaust(airRatio);
+    const double acceleration=(thrust+boosterThrust)/m.kg;
+    if(assisted && !inserted && acceleration>0) {
+        // Regulate radial speed, then trade vertical velocity for orbital
+        // speed. The pilot can take the attitude target over at any time.
+        const double r=body.s.r.length();
+        const double gravityLoss=data::mu/(r*r)-eastward.dot(eastward)/r;
+        const double climb=limit((232000-altitudeNow)/122.,-450.,1280.);
+        const double command=gravityLoss+(climb-vertical)*.018;
+        const double control=scalar::asin(limit(command/acceleration,-.92,1.))/rad;
+        const double turn=90.-std::min(90.,std::max(0.,altitudeNow-350.)*.002);
+        pitch=std::max(control,turn);
+        if(altitudeNow>45000)pitch=control;
+        if(pressure>10000) {
+            const double path=scalar::asin(limit(rel.unit().dot(basis.up),-1,1))/rad;
+            pitch=limit(pitch,path-12.,path+12.);
+        }
+    }
+    const Vec3 flat=basis.east*scalar::sin(heading*rad)+basis.north*scalar::cos(heading*rad);
+    const auto aim=flat*scalar::cos(pitch*rad)+basis.up*scalar::sin(pitch*rad);
+    const auto q=body.att.q;
+    const auto error=Z.cross(q.back(aim));
+    const auto rate=body.att.rate;
+    const double leverArm=std::max(1.,m.centre.z-design.base(active)-1.);
+    const double authority=(thrust+boosterThrust)*leverArm*.085+25000;
+    const auto desired=bound(error*1.1,.14);
+    auto torque=bound(product((desired-rate)*2.4,m.inertia),authority);
+    const double rollMoment=std::max(500.,authority*.025);
+    torque.z=limit((bank*.25-rate.z)*m.inertia.z*2.,-rollMoment,rollMoment);
+    body.att=rotate(body.att,m.inertia,torque,h);
+    const auto axis=body.att.q.apply(Z);
+    const auto yaw=axis.cross(rel.unit()).length();
+    const double length=design.height()-design.base(active);
+    const double areaCd=(.39*pi*(4+solids*2.56)+.9*length*4*yaw*yaw);
+    const auto impulse=axis*(thrust+boosterThrust);
+    load=(impulse+drag(air,rel,areaCd)).length()/m.kg/g0;
+    peakLoad=std::max(load,peakLoad);
+    if(pressure>125000 || pressure*yaw>35000 || load>12.) {torn=true;return;}
+
+    // Hold a quarter-second emitter history, independent of render rate.
+    // The original acoustic model expects ENU cm, newtons and grams/s.
+    if(tick%5==0) {
+        while(!soundPath.empty()&&soundPath.front()[0]<=tick-400)soundPath.pop_front();
+        if(air.sound>0) {
+            const double exit=boosterThrust>0?0.:design.base(active)+(stage.tank==1?1.25:0.);
+            const auto p=body.s.r+q.apply(Z*exit-m.centre);
+            const auto nozzle=launchFrame(t).local(p)-Z*(data::radius+data::deck);
+            soundPath.push_back({tick,std::llround(nozzle.x*100),std::llround(nozzle.y*100),
+                std::llround(nozzle.z*100),std::llround(thrust+boosterThrust),
+                std::llround(1000*(spent+solids*solidSpent)/h)});
+        }
+    }
+    const auto integrate=[&](State s,Vec3 force,double kg,double flow,double section) {
+        return rk4(s,0,h,[&](State at,double offset) {
+            auto f=force;
+            const double alt=at.r.length()-data::radius;
+            if(alt<1000000) {
+                const auto v=at.v-spin.cross(at.r)-windAt(at.r,t+offset,data::wind);
+                f=f+drag(atmosphere(alt),v,section);
+            }
+            return State{at.v,attraction(at.r,data::j2)+f/(kg-flow*offset)};
+        });
+    };
+    body.s=integrate(body.s,impulse,m.kg,(spent+solids*solidSpent)/h,areaCd);
+    for(auto& d:debris) {
+        d.s=integrate(d.s,{},d.kg,0,d.areaCd);
+        const auto speed=d.rate.length();
+        if(speed>0)d.q=(d.q*Quaternion::about(d.rate/speed,speed*h)).unit();
+    }
+    std::erase_if(debris,[](const Loose& piece){return piece.s.r.length()<=data::radius;});
+    ++tick;
+    fuel[active]-=spent;
+    if(fuel[active]<1.e-6)fuel[active]=0;
+    solidFuel-=solidSpent;
+    if(solidFuel<1.e-6)solidFuel=0;
+    peak=std::max(peak,altitude());
+    if(altitude()<=0){impact=true;return;}
+    if(automatic) {
+        if(solids && solidFuel==0)drop();
+        if(!solids && fuel[active]==0 && active+1<fuel.size())drop();
+    }
+}
+
+void Workshop::snapshot(std::ostream& out) const {
+    if(design.stages.empty()){out<<"null";return;}
+    const auto m=mass();
+    const auto el=elements(body.s,data::mu,data::radius);
+    const auto basis=geographicAt(body.s.r);
+    const auto direction=basis.local(body.att.q.apply(Z));
+    const auto phase=torn?"breakup":impact?"impact":launched?"flying":"ready";
+    const auto site=launchFrame(world());
+    out<<"{\"phase\":\""<<phase<<"\",\"tick\":"<<tick<<",\"time\":"<<time()
+       <<",\"mass\":"<<m.kg<<",\"centre\":"<<m.centre.z<<",\"length\":"<<design.height()
+       <<",\"base\":"<<design.base(active)<<",\"startMass\":"<<startMass
+       <<",\"payloadMass\":"<<design.payloadMass()<<",\"twr\":"<<lift<<",\"deltaV\":"<<estimate
+       <<",\"active\":"<<active<<",\"solids\":"<<solids<<",\"solidFuel\":"<<solidFuel
+       <<",\"solidCapacity\":"<<data::booster_load<<",\"fuel\":[";
+    for(unsigned i=0;i<fuel.size();++i)out<<(i?",":"")<<fuel[i];
+    out<<"],\"stages\":[";
+    for(unsigned i=0;i<fuel.size();++i){
+        const auto s=design.stages[i];
+        out<<(i?",":"")<<"{\"dry\":"<<s.dry()<<",\"capacity\":"<<s.capacity()
+           <<",\"length\":"<<s.length()<<",\"base\":"<<design.base(i)
+           <<",\"flow\":"<<s.rate()<<",\"vacuum\":"<<s.exhaust(0)*s.rate()<<"}";
+    }
+    out<<"],\"thrust\":"<<thrust<<",\"boosterThrust\":"<<boosterThrust
+       <<",\"throttle\":"<<throttle<<",\"lever\":"<<lever<<",\"load\":"<<load
+       <<",\"pressure\":"<<pressure<<",\"maxQ\":"<<peakQ<<",\"maxLoad\":"<<peakLoad
+       <<",\"height\":"<<altitude()<<",\"maxHeight\":"<<peak
+       <<",\"speed\":"<<(body.s.v-spin.cross(body.s.r)).length()
+       <<",\"vertical\":"<<body.s.v.dot(basis.up)<<",\"inertial\":"<<body.s.v.length()
+       <<",\"pitch\":"<<scalar::asin(limit(direction.z,-1,1))/rad
+       <<",\"target\":"<<pitch<<",\"heading\":"<<heading
+       <<",\"yaw\":"<<compass(scalar::atan2(direction.x,direction.y)/rad)
+       <<",\"assisted\":"<<assisted<<",\"automatic\":"<<automatic<<",\"inserted\":"<<inserted
+       <<",\"apoapsis\":"<<el.apoapsis<<",\"periapsis\":"<<el.periapsis<<",\"period\":"<<el.period
+       <<",\"inclination\":"<<el.inclination/rad<<",\"radius\":"<<data::radius
+       <<",\"mu\":"<<data::mu<<",\"deck\":"<<data::deck<<",\"r\":";
+    xyz(out,body.s.r);out<<",\"v\":";xyz(out,body.s.v);out<<",\"q\":";quat(out,body.att.q);
+    out<<",\"roll\":"<<body.att.rate.z/rad<<",\"bank\":"<<bank<<",\"start\":"<<start
+       <<",\"world\":"<<world()<<",\"rotation\":"<<world()*spin.z<<",\"railYaw\":"<<data::rail_yaw;
+    out<<",\"site\":";quat(out,site.rotation());out<<",\"sun\":";xyz(out,solar(world()).direction);
+    out<<",\"origin\":";xyz(out,site.up*(data::radius+data::deck));
+    out<<",\"cloudDeck\":";xyz(out,cloudDeck(world(),data::wind));
+    out<<",\"cirrusDeck\":";xyz(out,cloudDeck(world(),data::wind,cirrusHeight));
+    out<<",\"padWind\":";xyz(out,site.local(windAt(site.up*data::radius,world(),data::wind)));
+    out<<",\"wind\":";xyz(out,windAt(body.s.r,world(),data::wind));
+    out<<",\"windSetting\":"<<data::wind<<",\"seed\":"<<data::seed<<",\"soundPath\":[";
+    bool first=true;
+    for(const auto& knot:soundPath)for(auto value:knot){if(!first)out<<',';out<<value;first=false;}
+    out<<"],\"debris\":[";
+    bool comma=false;
+    for(auto& d:debris){
+        out<<(comma?",":"")<<"{\"part\":"<<d.part<<",\"mass\":"<<d.kg
+           <<",\"centre\":"<<d.centre<<",\"released\":"<<d.released<<",\"r\":";
+        xyz(out,d.s.r);out<<",\"v\":";xyz(out,d.s.v);out<<",\"q\":";quat(out,d.q);out<<'}';
+        comma=true;
+    }
+    out<<"]}";
+}
+
+std::string Workshop::request(std::string_view line) {
+    std::istringstream in{std::string(line.substr(0,512))};
+    in.imbue(std::locale::classic());
+    std::string command;
+    in>>command;
+    auto end=[&](){return in && in.peek()==std::char_traits<char>::eof();};
+    auto apply=[&]() -> const char* {
+        if(line.size()>512)return "Command too long";
+        if(command=="build") {
+            Design next{};
+            int count=0, motors=0;
+            if(!(in>>next.payload>>motors>>count)|| next.payload<0||next.payload>3||
+               motors<0||motors>4||motors%2||count<1||count>6)return "Invalid blueprint";
+            next.pairs=motors/2;
+            for(int i=0;i<count;++i) {
+                Stage s;
+                if(!(in>>s.tank>>s.engines>>s.fill)||s.tank<1||s.tank>2||
+                   s.engines<1||s.engines>4||s.fill<5||s.fill>100)return "Invalid stage";
+                next.stages.push_back(s);
+            }
+            if(!end())return "Invalid blueprint";
+            prepare(std::move(next),start);
+            return nullptr;
+        }
+        if(design.stages.empty())return "Build a vehicle first";
+        if(command=="read"&&end())return nullptr;
+        if(done())return "Flight has ended";
+        if(command=="clock"&&!launched) {
+            int epoch=0;
+            if(!(in>>epoch)||!end()||epoch<0||epoch>=86400)return "Invalid launch time";
+            prepare(design,epoch);
+            return nullptr;
+        }
+        if(command=="go"&&end()&&!launched) {
+            if(lift<=1.)return "Too heavy to lift. Add engines or boosters, or reduce fuel.";
+            launched=true;
+            return nullptr;
+        }
+        if(!launched)return "Launch first";
+        if(command=="stage"&&end()){
+            if(solidFuel>0)return "Solid boosters still burning";
+            if(!solids && active+1>=fuel.size())return "Last stage";
+            drop();
+            return nullptr;
+        }
+        if(command=="roll") {
+            int requested=0;
+            if(!(in>>requested)||!end()||requested< -1||requested>1)return "Invalid roll control";
+            bank=requested;
+            return nullptr;
+        }
+        if(command=="helm") {
+            int p=0,a=0,l=0,assist=0,staging=0;
+            if(!(in>>p>>a>>l>>assist>>staging)||!end()||p< -90||p>90||a<0||a>=360||
+                l<0||l>100||assist<0||assist>1||staging<0||staging>1)return "Invalid flight control";
+            pitch=p;heading=a;lever=l;assisted=assist;automatic=staging;
+            if(!assisted)inserted=false;
+            return nullptr;
+        }
+        if(command=="step"){
+            int n=0;
+            if(!(in>>n)||!end()||n<1||n>24000)return "Invalid flight duration";
+            if(tick>2000000000-n)return "Flight limit";
+            while(n-->0&&!done())advance();
+            return nullptr;
+        }
+        return "Invalid command";
+    };
+    const char* error=apply();
+    std::ostringstream out;
+    out.imbue(std::locale::classic());
+    out<<std::boolalpha<<std::setprecision(16)
+       <<"{\"type\":\"workshop\",\"result\":"<<(error?1:0)
+       <<",\"message\":\""<<(error?error:"")<<"\",\"state\":";
+    snapshot(out);
+    out<<'}';
+    return out.str();
+}
+}

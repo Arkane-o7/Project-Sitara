@@ -1,0 +1,59 @@
+#pragma once
+
+#include "mechanics.hpp"
+#include <deque>
+#include <iosfwd>
+#include <string>
+#include <string_view>
+#include <vector>
+
+// Fictional modular rockets. The rehearsal's vehicle, command log and
+// interlocks remain separate. SI units, bottom stage first, ticks of 50 ms.
+namespace sitara::works {
+struct Stage {
+    int tank{}, engines{}, fill{};
+    double capacity() const;
+    double dry() const;
+    double length() const;
+    double rate() const;
+    double exhaust(double pressure) const;
+};
+struct Design {
+    int payload{}, pairs{};
+    std::vector<Stage> stages;
+    double payloadMass() const;
+    double payloadLength() const;
+    double base(unsigned index) const;
+    double height() const;
+};
+struct Loose {
+    State s{};
+    Quaternion q{};
+    Vec3 rate{};
+    double kg{}, areaCd{}, centre{};
+    int part{};  // Nonnegative is a lower stage. -1 .. -4 are strap-ons.
+    double released{};
+};
+struct Workshop {
+    std::string request(std::string_view input);
+    Design design;
+    Rigid body{};
+    std::vector<double> fuel;
+    std::vector<Loose> debris;
+    std::deque<std::array<long long,6>> soundPath;
+    unsigned active{};
+    int tick{}, solids{}, lever{100}, bank{}, start{7200};
+    double pitch{90}, heading{90}, solidFuel{}, peak{}, peakQ{}, load{}, peakLoad{};
+    double thrust{}, boosterThrust{}, pressure{}, startMass{}, estimate{}, lift{}, throttle{};
+    bool launched{}, assisted{true}, automatic{true}, inserted{}, impact{}, torn{};
+    Mass mass() const;
+    bool done() const { return impact || torn; }
+    double time() const { return tick*.05; }
+    double world() const { return start+time(); }
+    double altitude() const { return body.s.r.length()-data::radius; }
+    void prepare(Design,int epoch=7200);
+    void drop();
+    void advance();
+    void snapshot(std::ostream&) const;
+};
+}

@@ -2,9 +2,13 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2026-12-30 UTC · M1–M3 · Fly the player's own design
+
+The owner's expanded game brief puts free vehicle construction, mission choice and learning from failed launches ahead of further camera work. Built the [shared flight model](research/workshop.md). The previous pilot failed the new command test. After building both pilot targets, `python3 tests/workshop.py --wasm build/wasm/pilot.mjs` passed 65 native and WASM requests. Scout reached a 190.573 × 240.853 km osculating orbit in the sampled run, while a single stage rose above 100 km and broke up on return. The 5 g limit extended the Scout core beyond T+200, so the test checks actual residual fuel and later separation. The 55-command precursor, build logs, ten native regression cases and 46 prepared inputs are in artifacts/verify/yard03-*. The crew tree has the refreshed pilot. Other worktrees must rebuild their inputs. No custom-stack browser claim yet. Keep using the cockpit link below for the playable rehearsal.
+
 ## 2026-12-30 UTC · Flight and lighting integration
 
-Combined e52f035 and 672c1c9. Typecheck, build, kit, site-light, tests/airlight.py and bezel-entry passed on the combined browser tree. Compared both boost and blackout renders in artifacts/verify/bank33-16-proof.png. The coastal depth test passed for all 29 views on each renderer and the seat controls reached splashdown on both. This check did not run the native client. Next build player-designed rockets in a separate hangar that shares the game’s simulation.
+Combined e52f035 and 672c1c9. Typecheck, build, kit, site-light, tests/airlight.py and bezel-entry passed on the combined browser tree. Compared both boost and blackout renders in artifacts/verify/bank33-16-proof.jpg. The coastal depth test passed for all 29 views on each renderer and the seat controls reached splashdown on both. This check did not run the native client. Next build player-designed rockets in a separate hangar that shares the game’s simulation.
 
 ## 2026-12-30 UTC · M2–M4, M7 · Bank the capsule from the seat
 

@@ -1,5 +1,7 @@
 # Known issues and untested targets
 
+- [Workshop](research/workshop.md) hardware and failure limits are fictional. Only the command client is verified at this checkpoint. Configurable engine clusters, the in-game editor, capsule recovery, exports and offline distribution need separate tests.
+
 - The [entry screen](documentation/entry-piloting.md#from-the-cockpit) on 4185 is a fictional browser instrument. Physical cap travel, hand animation, real touch devices, a physical controller and native parity for this screen remain open. The numbers on the model can be small on narrow phones. Use the larger readings alongside the screen or press **X** for the exterior dial. A live forecast is unavailable when viewing a replay.
 
 The Unreal sealed window now agrees on both settings. The coastal layer is an artistic estimate. It does not resolve the native grove silhouettes, a detached treeline at some angles or inferred shoreline detail. Retest the packaged game and Windows.
