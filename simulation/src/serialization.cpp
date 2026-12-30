@@ -1020,13 +1020,13 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
     j.put("authority",f.pilot.mode);
     if (f.steerable()) {
         const auto& p=f.pilot;
-        const double guide=f.pitch(std::max(0.,f.met()));
+        const double guide=f.inserting()?0.:f.pitch(std::max(0.,f.met()));
         const auto stage=f.readyStage();
         j.key("pilot");s+='{';
         j.put("guide",guide/rad);j.put("pitch",p.elevation(guide)/rad);
         j.put("yaw",p.yaw/rad);j.put("stick",p.stick);
         const auto up=f.primary.s.r.unit();
-        const auto along=f.launchTangent(std::max(0.,f.met()),up);
+        const auto along=f.inserting()?Flight::orbitalTangent(b.s):f.launchTangent(std::max(0.,f.met()),up);
         const auto nose=f.primary.att.q.apply(Z);
         const auto angle=scalar::atan2(nose.dot(up),nose.dot(along))/rad;
         j.put("actualPitch",angle);
@@ -1046,11 +1046,21 @@ std::string si_session::read(std::uint32_t section,std::uint32_t first) const {
         j.put("canCut",f.tick>f.upperStart);
         s+='}';
     }
+    if (f.serviceStart>=0) {
+        const auto& dv=f.serviceDv;
+        j.key("serviceDv");s+='{';
+        j.put("total",dv.total);j.put("radial",dv.radial);
+        j.put("transverse",dv.transverse);j.put("normal",dv.normal);
+        s+='}';
+    }
     if (f.inserting()) {
         const bool coast=f.phase==Phase::Transfer;
         const auto guide=f.insertion(orbit,r.mass.kg);
         j.key("insertion");s+='{';
         j.put("manual",f.manualBurn);
+        j.put("jetControl",f.insertionJets);
+        const auto along=Flight::orbitalTangent(b.s);
+        j.put("along",b.att.q.apply(Z).dot(along));
         j.optional("apoIn",coast,guide.apoIn);
         j.optional("igniteIn",coast,guide.igniteIn);
         j.put("ascending",guide.ascending);

@@ -36,3 +36,10 @@
  #hud #bezel.tight button:not(.bright){height:46px;top:-33px}
  #bezel.tight button::before{top:33px}
 }
+
+/* On short phones the navigation row starts just below the switches.
+   Put the legend in the gap between the readout and the hardware. */
+@media(max-height:355px) and (orientation:landscape){
+ #hud.pilotSeat #bezel.tight button:not(.bright){width:48px;left:-24px;height:46px;top:-34px;align-items:flex-start}
+ #hud.pilotSeat #bezel.tight button::before{top:34px}
+}

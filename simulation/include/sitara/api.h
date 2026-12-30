@@ -46,7 +46,7 @@ enum si_target { SI_CAPSULE=1, SI_UPPER, SI_RANGE, SI_CLOCK, SI_SERVICE, SI_VESS
 enum si_action {
     SI_BOARD=1, SI_READY, SI_COUNT, SI_HOLD, SI_RELEASE, SI_SCRUB,
     SI_PAUSE, SI_RESUME, SI_RATE, SI_CUTOFF, SI_ROLE,
-    SI_AUTHORITY, // Pilot ascent control. 0 guidance, 1 assisted trim, 2 direct pitch and yaw.
+    SI_AUTHORITY, // Ascent or insertion pointing. 0 guidance, 1 assisted trim, 2 direct pitch and yaw.
     SI_CREW,
     SI_WALK, SI_USE, SI_HATCH, SI_RESTRAIN, SI_POLL, SI_VEHICLE_REPORT,
     SI_PITCH_FAULT, // Instructor only, preflight test bias added to trim in degrees
@@ -97,6 +97,7 @@ enum si_action {
     SI_SUIT_FAULT, // Instructor, 1..3 loose ring before a check.
     // Signed percent on each axis [-100,100]. Forward pitch + 201 * right yaw
     // + 40401 * positive roll. One command updates all three. Zero releases.
+    // Local launch plane during ascent, instantaneous orbital tangent after module release.
     SI_STICK,
     SI_STAGE, // 0 automatic, 1 manual, 2 execute the currently ready transition.
     SI_INSERTION, // Pilot to service module. 0 guided, 1 manual, 2 ignite, 3 cut.

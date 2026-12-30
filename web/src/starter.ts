@@ -38,7 +38,8 @@ export function phases(pilot:Pilot,fly:(phase:PhaseCard,cinematic:boolean)=>void
       card.id===2?keyProfile().letters?keyHint('Bank left or right with Q or E. R requests level.'):
         'Bank left or right. Use Level to put lift back up.':
       card.id===13?'Start here, then cut at zero speed error.':
-      card.id===12?'Use Enter or tap the burn controls.':'Your recording stays on this device.'
+      card.id===12?keyProfile().letters?keyHint('R to steer. Enter to ignite or cut.'):
+        'Tap Steer. Use the burn controls to ignite or cut.':'Your recording stays on this device.'
   }
   async function show(replacing:boolean,ground=false,requested?:number,exercise?:'burn'|'entry'|'upper'){
     if(picker.open||loading.open)return

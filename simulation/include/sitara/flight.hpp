@@ -146,8 +146,8 @@ struct Splash {
     bool active() const {return touch>=0 && site.chart.kind==SurfaceKind::Ocean;}
     bool finished(unsigned i) const {return full[i]>=0;}
 };
-// Sandbox ascent controls in the local launch plane. Attitude targets are
-// radians, never nozzle angles. Roll is a requested body rate.
+// Steer relative to the launch plane or the instantaneous orbital tangent.
+// Targets in radians. Roll is a requested body rate.
 struct AscentControl {
     unsigned mode{};
     bool manualStages{}, manualCut{};
@@ -168,6 +168,11 @@ struct UpperGuide { double deltaV{}, cutIn{-1}, fuelIn{}; };
 struct InsertionGuide {
     double apoIn{}, igniteIn{}, deltaV{};
     bool ascending{};
+};
+// Integral of service thrust per unit mass. The three signed components
+// use the moving radial, transverse and orbit-normal basis at each substep.
+struct ServiceDelivery {
+    double total{}, radial{}, transverse{}, normal{};
 };
 struct Flight {
     Settings options;
@@ -195,7 +200,8 @@ struct Flight {
     double maxQ{}, maxG{}, sweep{}, minApsis{}, maxApsis{};
     Tick peakTick{}, upperStart{-1}, serviceStart{-1};
     double transferEnergy{};
-    bool upperTargetPassed{}, manualBurn{};
+    ServiceDelivery serviceDv;
+    bool upperTargetPassed{}, manualBurn{}, insertionJets{};
     const char* cause{"none"};
     Rigid primary{};
     unsigned attached{allParts};
@@ -291,10 +297,12 @@ struct Flight {
     Readings read() const;
     double jetFlow(unsigned part) const;
     MotorSample jettison() const;
+    static Vec3 orbitalTangent(State s) { return s.r.cross(s.v).cross(s.r).unit(); }
     Vec3 launchTangent(double t,Vec3 up) const;
     Vec3 guidance(double t) const;
     double pitch(double t) const;
-    bool steerable() const { return phase==Phase::Count || (phase==Phase::Ascent && cutoff<0); }
+    bool steerable() const { return phase==Phase::Count || (phase==Phase::Ascent && cutoff<0) || inserting(); }
+    Misalignment insertionError() const;
     void takeover(unsigned mode);
     StageAction readyStage() const;
     bool stage();
@@ -338,6 +346,7 @@ private:
     void deployCover();
     void deployPilots();
     void evaluateRig();
+    void steerInsertion();
     void beginControl();
     void endControl();
     void coast(const char* reason);

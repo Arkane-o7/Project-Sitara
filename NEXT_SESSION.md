@@ -1,4 +1,6 @@
-# Handoff · Fly HLVM3
+# Handoff · Steer into orbit
+
+[Steer into orbit](http://127.0.0.1:4185/flight.html?practice=burn) · [Low graphics](http://127.0.0.1:4185/flight.html?practice=burn&backend=gl&quality=low) · [Flight guide](documentation/service-steering.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **Enter → R → X**. At zero seconds press **Enter**. Press **8** twice and hold **W** for five seconds. Release to align the nose with the orbit. Press **8** for timing and **3** to speed up. At zero speed error press **Enter** to cut. **F2** frames a still and **F3** records during flight. Web-31 predates this steering mode.
 
 [Fly HLVM3](http://127.0.0.1:4185/flight.html) · [Low graphics](http://127.0.0.1:4185/flight.html?backend=gl&quality=low) · [Opening and handover checks](documentation/first-input.md). From main run `npm --prefix .local/crew-loop/web run dev -- --port 4185 --force`. Press **F → X** from the title. After ignition tap **W** and watch the nose follow the white command marker. **Shift+X** shows the crew. **F2** opens photo mode and **F3** records. On a fresh start the game can prepare the pad while you read the title. You can press **F** straight away.
 
@@ -62,7 +64,7 @@ Counted 99.570 GB including the engine and local Sitara movies before grip31. Fo
 
 [Play Web-22 Flight](http://127.0.0.1:4339/flight.html) · [Package details](documentation/browser-week.md#web-22-flight). The verified local ZIP is in .local/crew-loop/artifacts/package. Restart from main with `python3 .local/crew-loop/artifacts/verify/launch22-01/Sitara-Web-22-Flight/serve_web.py --no-open --port 4339`. Preserve this extraction.
 
-**Next action.** In `.local/crew-loop` on `feature/flight-controls` check quiet hours in both checkouts. Forecast from main including Unreal and Sitara movies. Last count after input14 was 99.606 GB against 100 GB. Extend direct piloting into transfer and circularization. Check actual guidance, authority, timing assist, seat controls, saves, replay and fault handling. Identify evidence for the service burn and label game-only control assumptions. Start with a native deterministic pointing, release and orbit test and preserve existing automatic flight. Keep Web-31 on 4367, past ZIPs, servers, films, Dawn and all unique evidence.
+**Next action.** In `.local/crew-loop` on `feature/flight-controls` check quiet hours in both checkouts. Forecast from main including Unreal and Sitara movies. Keep Web-31 on 4367, past ZIPs, servers, films, Dawn and all unique evidence. After validating and synchronizing the current steering checkpoint, package `Sitara-Web-32-Pointing` using `tools/package_web.py --zip-only --include ../.. --include "$HOME/Movies/Sitara"` from the crew checkout. Forecast extraction separately. Run `tests/extracted_web.py`, the isolated package check, insertion steering and retry on both backends. Test a fresh launch, photos, saves and a successful live manual cutoff in the packaged build before tagging. Recheck storage. Continue the visual and flight work in roadmap order.
 
 ## Earlier optional camera checkpoints
 

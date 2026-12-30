@@ -161,6 +161,15 @@ stay between 380 and 420 km for one full turn. If you miss, try Rewind
 burn and branch from there. During Transfer in any launch, press V to
 take over the burn or hand it to guidance.
 
+R lets you steer the service module independently of ignition and cutoff.
+Use W and S for pitch, A and D for yaw, Q and E for roll. Watch Forward
+rise toward 100% as the nose aligns with the orbit. Press 7 to check the
+orbit or X to enter the seat. Press 8 twice for guidance in the pilot seat.
+The attitude jets spend service propellant. Assisted returns to level.
+Direct keeps your local angles until you correct them. Press R again in
+Direct for automatic pointing. After a miss check the burn direction and
+timing, then try Rewind burn and branch from there.
+
 Want to start in space? Choose First orbit with P, 1, Enter. Press
 R to steer with the jets. Turn with W/S, A/D and Q/E. Let go and
 watch the module brake, then hold the new attitude. R releases hold.

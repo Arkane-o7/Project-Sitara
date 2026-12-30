@@ -1,6 +1,7 @@
 import {selector as $} from './platform'
 import type {Pilot,Snapshot} from './pilot'
 import {navMarkup,navigation} from './navigation'
+import {offAxis} from './burn-cue'
 import {fields} from '../../missions/gaganyaan/vehicle.json'
 import {game_acceptance as goal} from '../../missions/gaganyaan/reference.json'
 import './launch-instruments.css'
@@ -41,8 +42,13 @@ function verdict(f:Snapshot){
   if(!f.bound)return 'Open path'
   if(f.intersects)return 'Crosses Earth'
   if(f.phase==='qualifying')return 'Checking orbit'
+  if(f.phase==='circularizing'){
+    const error=offAxis(f)
+    if(error)return error
+    if(f.insertion&&f.insertion.along<0)return 'Thrust backward'
+    if(!f.inBand)return 'Service burn'
+  }
   if(f.inBand)return 'In target band'
-  if(f.phase==='circularizing')return 'Raising low point'
   if(f.apogee!==null&&f.apogee<goal.minimum_apsis_altitude_m)return 'Apogee too low'
   if(f.apogee!==null&&f.apogee>goal.maximum_apsis_altitude_m)return 'Apogee too high'
   return 'Raise perigee'

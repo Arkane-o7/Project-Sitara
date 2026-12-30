@@ -7,11 +7,11 @@ const out=process.env.ART??'../artifacts/verify/pilot-live'
 await mkdir(out,{recursive:true})
 const only=process.env.ONLY?.split(',')
 if(only)assert.ok(only.every(x=>['gl','gpu'].includes(x)),'ONLY supports gl,gpu')
-if(process.env.SEGMENT)assert.ok(['launch','orbit'].includes(process.env.SEGMENT),'SEGMENT supports launch or orbit')
+if(process.env.SEGMENT)assert.ok(['launch','orbit','insertion'].includes(process.env.SEGMENT),'SEGMENT supports launch, insertion or orbit')
 const browser=await openBrowser()
 try{
-  for(const orbit of [false,true])for(const tag of ['gl','gpu']){
-    const phase=orbit?'orbit':'launch'
+  for(const phase of ['launch','insertion','orbit'])for(const tag of ['gl','gpu']){
+    const orbit=phase==='orbit',service=phase==='insertion'
     if(process.env.SEGMENT&&process.env.SEGMENT!==phase)continue
     if(only&&!only.includes(tag))continue
     const page=await browser.newPage({viewport:{width:1280,height:800},hasTouch:true})
@@ -39,7 +39,19 @@ try{
     const point=(type,touchPoints=[])=>touch.send('Input.dispatchTouchEvent',{type,touchPoints})
     await page.goto(url)
     await ready()
-    if(orbit){
+    if(service){
+      await page.keyboard.press('p')
+      await page.locator('#phasePicker').waitFor()
+      await page.keyboard.press('9')
+      await page.locator('#phaseFly').click()
+      await page.locator('#authority').waitFor()
+      await page.keyboard.press('r')
+      await page.locator('#guidance').waitFor()
+      const s=await state()
+      assert.equal(s.phase,'transfer')
+      assert.ok(s.insertion.jetControl&&s.insertion.manual)
+      assert.equal(s.authority,1)
+    }else if(orbit){
       await page.keyboard.press('p')
       await page.locator('#phaseFly').click()
       await page.locator('#authority').waitFor()
@@ -74,7 +86,13 @@ try{
       assert.equal(loaded.steering.mode,'hold')
       assert.equal(loaded.requested,1)
       assert.ok(loaded.steering.spentKg>0)
-    }else assert.equal(loaded.authority,1)
+    }else{
+      assert.equal(loaded.authority,1)
+      if(service){
+        assert.ok(loaded.insertion.jetControl&&loaded.insertion.manual)
+        assert.equal(loaded.phase,'transfer')
+      }
+    }
     assert.equal(await page.evaluate(()=>JSON.parse(window.render_game_to_text()).mode),'chase')
     assert(loaded.met>0&&Math.abs(loaded.met-saved.met)<2)
     await gamepad(0)
@@ -94,7 +112,7 @@ try{
     await page.waitForFunction(()=>JSON.parse(window.render_game_to_text()).state.paused)
     await neutral()
     const frozen=await state()
-    await page.screenshot({path:out+'/'+tag+(orbit?'-orbit':'')+'-paused.png'})
+    await page.screenshot({path:out+'/'+tag+(phase==='launch'?'':'-'+phase)+'-paused.png'})
     assert.deepEqual(await state(),frozen)
     await page.keyboard.press('Space')
     await page.waitForFunction(t=>JSON.parse(window.render_game_to_text()).state.met>t,frozen.met)

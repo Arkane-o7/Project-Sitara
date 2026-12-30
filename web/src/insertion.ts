@@ -11,7 +11,9 @@ export const retryBurn=(s:Snapshot)=>['insertion-outside-band','coast-outside-ba
 // stage still has a recorded first crossing, even without a shutdown.
 export function retryUpper(s:Snapshot,events:FlightEvent[]){
   if(!retryBurn(s)&&s.cause!=='unsafe-transfer'&&s.cause!=='upper-depleted')return
-  if(events.some(e=>e.kind==='manual-insertion'&&e.value===1))return
+  const transfer=events.findIndex(e=>e.kind==='coasting')
+  if(events.some((e,i)=>e.kind==='manual-insertion'&&e.value===1||
+    transfer>=0&&i>transfer&&e.kind==='flight-control'&&e.value!==0))return
   let armed:number|undefined
   for(const e of events){
     if(e.kind==='manual-upper')armed=e.value===1?Number(e.tick):undefined
@@ -51,7 +53,7 @@ export function serviceBurn(pilot:Pilot,act:(name:Command,value:number)=>Promise
   function sync(f:Snapshot,show:boolean,map:boolean){
     const u=f.upper,burn=burnCue(f)
     const open=!!burn&&show&&f.role===1
-    procedure.classList.toggle('upperFlight',open&&!!u&&!map)
+    procedure.classList.toggle('burnFlight',open&&!map)
     const host=map?orbit:procedure
     if(panel.parentElement!==host)host.prepend(panel)
     orbit.classList.toggle('burnAvailable',open&&map)

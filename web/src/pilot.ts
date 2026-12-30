@@ -167,7 +167,9 @@ export interface Snapshot extends Rigid {
   rate:number;requested:number;limit:number;boarded:boolean;checked:boolean;polled:boolean;arm:number;umbilical:number;plug:number
   role:number;crew:number;authority:number;cutoff:number|null;pitchFaultDeg:number
   upper?:{manual:boolean;deltaV:number;cutIn:number|null;fuelIn:number;canCut:boolean}
-  insertion?:{manual:boolean;ascending:boolean;apoIn:number|null;igniteIn:number|null;deltaV:number;elapsed:number}
+  serviceDv?:{total:number;radial:number;transverse:number;normal:number}
+  insertion?:{manual:boolean;ascending:boolean;apoIn:number|null;igniteIn:number|null;deltaV:number;elapsed:number
+    jetControl:boolean;along:number}
   pilot?:{
     guide:number;pitch:number;yaw:number;actualPitch:number;actualYaw:number;stick:V3
     manualStages:boolean;staged:boolean;ready:'none'|'boosters'|'core'|'upper'
@@ -276,7 +278,7 @@ export class Pilot {
       })
       const seek=/^(reset|restore|adopt|branch|revisit|seek|live)\b/.test(text) && !reply.result
       if(seek)this.events=[]
-      if(reply.state.pilot?.staged){
+      if(reply.state.phase==='ascent'&&reply.state.pilot?.staged){
         const b=reply.state.upper
         if(!b||typeof b.manual!=='boolean'||typeof b.canCut!=='boolean'||
           !Number.isFinite(b.deltaV)||!Number.isFinite(b.fuelIn)||b.fuelIn<0||
@@ -284,12 +286,20 @@ export class Pilot {
           throw Error('Missing upper stage guidance. Rebuild the pilot and reload the flight.')
       }
       if(['transfer','circularizing'].includes(reply.state.phase)){
-        const b=reply.state.insertion
-        if(!b||typeof b.manual!=='boolean'||typeof b.ascending!=='boolean'||
+        const b=reply.state.insertion,p=reply.state.pilot
+        if(!p?.staged||p.stick?.length!==3||!p.stick.every(n=>Number.isFinite(n)&&Math.abs(n)<=1)||
+           ![p.pitch,p.yaw,p.actualPitch,p.actualYaw].every(Number.isFinite)||p.guide!==0||
+           !b||typeof b.jetControl!=='boolean'||!Number.isFinite(b.along)||Math.abs(b.along)>1.0000001||
+           typeof b.manual!=='boolean'||typeof b.ascending!=='boolean'||
            !Number.isFinite(b.deltaV)||!Number.isFinite(b.elapsed)||
            reply.state.phase==='transfer'&&(!Number.isFinite(b.igniteIn)||!Number.isFinite(b.apoIn)))
           throw Error('Missing service engine guidance. Rebuild the pilot and reload the flight.')
       }
+      const d=reply.state.serviceDv
+      if(reply.state.phase==='circularizing'&&!d||d&&(
+        ![d.total,d.radial,d.transverse,d.normal].every(Number.isFinite)||
+        d.total<0||Math.hypot(d.radial,d.transverse,d.normal)>d.total+1e-8))
+        throw Error('Invalid service impulse. Rebuild the pilot and reload the flight.')
       if(reply.state.steering?.active&&(
           typeof reply.state.home?.armed!=='boolean'||reply.state.steering.stick?.length!==3||
           !reply.state.steering.stick.every(n=>Number.isFinite(n)&&Math.abs(n)<=1)))

@@ -24,7 +24,7 @@ export class SeatPages{
   next(f:Snapshot):Page{
     const page=this.current(f)
     if(page==='data')return f.pilot?'guide':'burn'
-    return page==='guide'&&f.upper?'burn':'data'
+    return page==='guide'&&(f.upper||f.insertion)?'burn':'data'
   }
   cycle(f:Snapshot){
     if(!f.pilot&&!f.insertion)return

@@ -165,6 +165,8 @@ double Live::limit() const {
         if ((f.attached&bit(ES)) && f.primary.s.r.length()>data::radius+data::escape_ceiling-4000) return 1;
         return t>320 ? 50 : 15;
     }
+    if (f.insertionJets && f.inserting() && (f.pilot.stick.length()>0. ||
+        (f.habitat.powered && !f.insertionError().settled()))) return 1;
     if (f.manualBurn) {
         // Give the pilot time to react to the actual guidance crossings,
         // even when a fast warp was requested earlier in the coast.
@@ -508,6 +510,7 @@ int Live::apply(const Command& c) {
         if (role!=SI_PILOT || c.target!=SI_CAPSULE) return SI_FORBIDDEN;
         if (std::trunc(c.value)!=c.value) return SI_INVALID;
         auto& p=f.pilot;
+        if (f.inserting() && (!f.habitat.powered || f.stores[SM]<=0.)) return SI_INTERLOCK;
         if (c.action==SI_STICK) {
             if (std::abs(c.value)>AscentControl::full) return SI_INVALID;
             if (!p.mode || !f.steerable() || f.grounded()) return SI_INTERLOCK;
@@ -520,7 +523,7 @@ int Live::apply(const Command& c) {
             if (p.mode==c.value) return SI_INTERLOCK;
             f.takeover(static_cast<unsigned>(c.value));
         } else {
-            if (f.upperStart>=0) return SI_INTERLOCK;
+            if (f.inserting() || f.upperStart>=0) return SI_INTERLOCK;
             if (c.value==2) return p.manualStages && f.stage()?SI_OK:SI_INTERLOCK;
             if (p.manualStages==(c.value==1)) return SI_INTERLOCK;
             p.manualStages=c.value==1;

@@ -35,7 +35,6 @@ double solidRate(double t) {
     return 0;
 }
 
-Vec3 horizontal(State s) { return s.r.cross(s.v).cross(s.r).unit(); }
 double seaLoad(const Air& air) { return std::clamp(air.pressure/101325.,0.,1.); }
 double normAngle(Vec3 a,Vec3 b) { return scalar::atan2(a.cross(b).length(),a.dot(b)); }
 Vec3 capped(Vec3 v,double limit) {
@@ -106,7 +105,15 @@ void Flight::transition(Phase p,const char* key,unsigned mask,double value) {
     phase=p;
     if (!steerable()) pilot={};
     if (phase!=Phase::Orbit) steering.stick={};
-    if (!inserting()) manualBurn=false;
+    if (!inserting()) {
+        manualBurn=false;
+        if (insertionJets) {
+            steering.pulse={};
+            // Keep the released vehicle torque-free through its coast
+            // test. Reinstating the ascent servo here would erase spin.
+            if (phase!=Phase::Qualify) insertionJets=false;
+        }
+    }
 }
 void Flight::fail(const char* reason) {
     cutManoeuvre("failure");
@@ -207,7 +214,7 @@ Engine Flight::engine(double t,double pressure) const {
         }
         eng.thrust *= options.thrustScale;
     }
-    if (phase==Phase::Orbit || returning()) eng.outflow[attached==bit(CM)?CM:SM]=steering.pulse.kg/dt;
+    if (phase==Phase::Orbit || returning() || insertionJets) eng.outflow[attached==bit(CM)?CM:SM]=steering.pulse.kg/dt;
     if (phase==Phase::Circularize || phase==Phase::Deboost || manoeuvre.running()) {
         eng.thrust=data::service_thrust;
         eng.outflow[SM]+=eng.thrust/(g0*data::service_isp);
@@ -306,7 +313,10 @@ void AscentControl::integrate() {
     }
 }
 void Flight::takeover(unsigned mode) {
-    const auto aim=pilot.elevation(pitch(std::max(0.,met())));
+    const auto aim=pilot.elevation(inserting()?0.:pitch(std::max(0.,met())));
+    // Existing automatic flights retain their qualified trajectory. Once
+    // the crew takes the stick, even a handback must use the same tank.
+    if (inserting() && mode) insertionJets=true;
     pilot.pitch=mode==2?aim:0.;
     if (mode!=2) pilot.yaw=0.;
     pilot.mode=mode;
@@ -350,9 +360,9 @@ Vec3 Flight::launchTangent(double t,Vec3 up) const {
 }
 Vec3 Flight::guidance(double t,State s) const {
     const auto up=s.r.unit();
-    if (phase!=Phase::Ascent || cutoff>=0) return horizontal(s);
-    const auto along=launchTangent(t,up);
-    const double a=pilot.elevation(pitch(t));
+    if (!insertionJets && (phase!=Phase::Ascent || cutoff>=0)) return orbitalTangent(s);
+    const auto along=insertionJets?orbitalTangent(s):launchTangent(t,up);
+    const double a=pilot.elevation(insertionJets?0.:pitch(t));
     const auto aim=up*scalar::sin(a)+along*scalar::cos(a);
     // Local cross-track steering remains effective at vertical pitch,
     // where changing a conventional compass heading has no effect.
@@ -400,7 +410,7 @@ void Flight::advanceFree(double t,double stepSize) {
     Vec3 axisMid;
     const double flow=eng.totalFlow();
     auto halfAttitude=primary.att.q;
-    if (phase==Phase::Orbit || returning()) {
+    if (phase==Phase::Orbit || returning() || insertionJets) {
         auto angularMass=m.inertia;
         // Integrate the commanded torque with the propellant present at
         // mid-step. Leading-edge inertia biased which tick fired a jet.
@@ -409,7 +419,7 @@ void Flight::advanceFree(double t,double stepSize) {
             for (unsigned i=0;i<Count;++i) half[i]-=.5*eng.outflow[i]*stepSize;
             angularMass=aggregate(half,attached).inertia;
         }
-        // After the unpowered qualification lap, no insertion servo.
+        // The crew-controlled service module and later orbital manoeuvres use jets.
         // The pulse budget is shared by all substeps of one control tick.
         const auto couple=[&](Attitude att,State s,double offset) {
             auto torque=steering.pulse.torque;
@@ -426,7 +436,7 @@ void Flight::advanceFree(double t,double stepSize) {
         };
         auto applied=steering.pulse.torque;
         axisMid=primary.att.q.apply(Z);
-        if (options.tidal || phase==Phase::Deboost || manoeuvre.running() || phase==Phase::Entry) {
+        if (insertionJets || options.tidal || phase==Phase::Deboost || manoeuvre.running() || phase==Phase::Entry) {
             const auto half=rotate(primary.att,angularMass,couple(primary.att,primary.s,0.),stepSize/2);
             applied=couple(half,middle,stepSize/2);
             halfAttitude=half.q;
@@ -441,6 +451,18 @@ void Flight::advanceFree(double t,double stepSize) {
         axisMid=half.q.apply(Z);
     }
     const auto force=axisMid*eng.thrust;
+    if (phase==Phase::Circularize) {
+        // Integrate the actual engine contribution. Gravity and drag
+        // also change velocity and remain outside this accounting.
+        const auto radial=middle.r.unit();
+        const auto normal=middle.r.cross(middle.v).unit();
+        const auto transverse=normal.cross(radial);
+        const double dv=stepSize*eng.thrust/(m.kg-.5*flow*stepSize);
+        serviceDv.total+=dv;
+        serviceDv.radial+=dv*axisMid.dot(radial);
+        serviceDv.transverse+=dv*axisMid.dot(transverse);
+        serviceDv.normal+=dv*axisMid.dot(normal);
+    }
     if (manoeuvre.running()) {
         manoeuvre.mainKg+=stepSize*eng.thrust/(g0*data::service_isp);
         manoeuvre.dv+=stepSize*eng.thrust/(m.kg-.5*flow*stepSize);
@@ -449,7 +471,7 @@ void Flight::advanceFree(double t,double stepSize) {
         home.mainKg+=stepSize*eng.thrust/(g0*data::service_isp);
         const double dv=stepSize*eng.thrust/(m.kg-.5*flow*stepSize);
         home.dv+=dv;
-        home.impulseError=home.impulseError+(axisMid+horizontal(middle))*dv;
+        home.impulseError=home.impulseError+(axisMid+orbitalTangent(middle))*dv;
     }
     primary.s=rk4(primary.s,0,stepSize,[&](State s,double offset) {
         const double alt=s.r.length()-data::radius;
@@ -701,6 +723,7 @@ void Flight::evaluate(const Vec3& prior) {
             transition(Phase::Transfer,"coasting",module);
         }
     } else if (phase==Phase::Transfer) {
+        if (insertionJets && stores[SM]<=0.) return fail("service-depleted");
         if (!e.bound || e.intersects) return fail("surface-intersection");
         const auto guide=insertion(e,r.mass.kg);
         if (!manualBurn && guide.ascending && guide.igniteIn<=0.) igniteService(guide.deltaV);
@@ -720,6 +743,11 @@ void Flight::evaluate(const Vec3& prior) {
 }
 
 void Flight::reportWarnings(unsigned before) {
+    if (insertionJets && inserting() && !habitat.powered && pilot.mode) {
+        pilot={};
+        steering.pulse={};
+        mark("attitude-unpowered",bit(SM));
+    }
     const unsigned changed=before^habitat.warnings;
     if (changed&before) mark("cabin-clear",bit(CM),changed&before);
     if (changed&habitat.warnings) mark("cabin-alarm",bit(CM),changed&habitat.warnings);
@@ -839,7 +867,8 @@ void Flight::step() {
     const bool canopy=suspended();
     const bool orbital=!canopy && (phase==Phase::Orbit || returning());
     if (pilot.mode) pilot.integrate();
-    if (orbital) beginControl();
+    if (insertionJets && inserting()) steerInsertion();
+    else if (orbital) beginControl();
     if (canopy) rig.advance(primary,bodyMass(),tick,descentAir(),options.refinement);
     else for (unsigned i=0;i<options.refinement;i++) advanceFree(time+i*interval,interval);
     ++tick;

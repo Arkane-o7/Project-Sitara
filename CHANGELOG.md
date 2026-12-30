@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Steer the service burn](documentation/service-steering.md) in Assisted or Direct while choosing engine timing separately. The pitch, yaw and roll controls now fire fuel-limited jets during insertion. The cockpit shows the commanded and actual direction. The orbit readings and debrief flag substantial off-axis thrust. Rewind a miss to correct it. Fixed obstructed seat controls on short landscape screens.
+
 - [First launch](documentation/first-input.md) can prepare the exterior on the title screen. A paused desk reload now prepares its live receiver and both crew angles for handover. The station warning clears when play resumes.
 
 - The [orbital gloves](research/cabin.md#glove-shape-and-wrist-clearance) now have a fitted back and three sewn strips. Sleeve folds stay inside the blue wrist locks on Low and High. The grip checks cover each finger and the opposing thumb.

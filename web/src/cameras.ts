@@ -350,7 +350,10 @@ export class Cameras {
             const rise=Math.min(68,Math.max(0,331-innerHeight*.36))
             if(rise)c.setViewOffset(innerWidth,innerHeight,0,rise,innerWidth,innerHeight)
           }else if(controls&&innerHeight<=510&&innerWidth>innerHeight){
-            c.setViewOffset(innerWidth,innerHeight,85,5,innerWidth,innerHeight)
+            // The short landscape controls leave the strip from 103 px
+            // to width - 244 px clear for the four physical switches.
+            const left=innerHeight<=355?70.5:85
+            c.setViewOffset(innerWidth,innerHeight,left,5,innerWidth,innerHeight)
           }
         }
         if(!side&&f.phase==='pad'&&f.access.manual){

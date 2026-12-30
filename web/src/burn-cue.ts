@@ -6,6 +6,25 @@ function clock(value:number){
   return two(Math.floor(tenths/600))+':'+two(Math.floor(tenths/10)%60)+'.'+tenths%10
 }
 
+// Report a significant component of the actual burn in its moving frame.
+// This coaching threshold does not affect guidance or the orbital verdict.
+export function offAxis(f:Snapshot){
+  const dv=f.serviceDv
+  if(!dv)return
+  const minimum=Math.max(1,dv.total*.05)
+  const radial=Math.abs(dv.radial),normal=Math.abs(dv.normal)
+  if(-dv.transverse>Math.max(minimum,radial,normal))
+    return (-dv.transverse).toFixed(1)+' m/s backward'
+  if(radial>minimum&&radial>=normal)
+    return radial.toFixed(1)+' m/s '+(dv.radial<0?'inward':'outward')
+  if(normal>minimum)return normal.toFixed(1)+' m/s '+(dv.normal<0?'right':'left')
+}
+
+export function reviewAim(f:Snapshot){
+  const component=offAxis(f)
+  if(component)return 'The burn added '+component+'. Aim for 100% Forward and check the timing.'
+}
+
 // Two displays, one decision. At ignition the quantity crossing zero is
 // time to light the engine. While firing it is a signed speed difference.
 export function burnCue(f:Snapshot){

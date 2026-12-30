@@ -1,5 +1,6 @@
 import {landingResult} from './contact-result'
 import {Logbook} from './career-book'
+import {reviewAim} from './burn-cue'
 import {hint,keyProfile} from './keyboard'
 import {selector as $} from './platform'
 import type {Assessment,Pilot,Reply,Snapshot} from './pilot'
@@ -37,7 +38,8 @@ function summary(g:Assessment,f:Snapshot){
   if(g.status==='failed'){
     const orbital=g.reason==='insertion-outside-band'&&f.perigee!==null&&f.apogee!==null
     const actual=orbital?' '+(f.perigee!/1000).toFixed(1)+' / '+(f.apogee!/1000).toFixed(1)+' km.':''
-    return (reasons[g.reason]??'Flight ended early. '+g.reason.replaceAll('-',' ')+'. Check the flight log for the last events.')+actual
+    const aiming=orbital?reviewAim(f):undefined
+    return (aiming??reasons[g.reason]??'Flight ended early. '+g.reason.replaceAll('-',' ')+'. Check the flight log for the last events.')+actual
   }
   if(g.status==='active')return g.reason==='short-hold'?
     'Released after '+(g.holdTicks/20).toFixed(2)+' s. Hold again for at least 3 seconds.':courses[g.course-1].brief

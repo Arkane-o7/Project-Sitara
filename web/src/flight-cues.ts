@@ -14,6 +14,8 @@ export function deflection(pitch:number,yaw:number,reference:number,radius:numbe
 
 const degrees=(angle:number)=>angle.toFixed(1).replace(/^-0\.0$/,'0.0')
 function staging(f:Snapshot,p:Attitude){
+  if(f.insertion)return f.insertion.jetControl?
+    'RCS '+f.steering.jets+' · '+f.steering.spentKg.toFixed(2)+' kg':'ORBIT TANGENT'
   if(p.staged)return f.firing&8?'C32 BURN':'C32 COAST'
   if(!p.manualStages)return 'AUTO STAGING'
   if(p.ready==='boosters')return 'HS200 READY'

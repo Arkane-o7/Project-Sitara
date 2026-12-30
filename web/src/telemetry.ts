@@ -1,5 +1,6 @@
 import {game_acceptance as band} from '../../missions/gaganyaan/reference.json'
 import {circuits,warnings} from './circuits'
+import {reviewAim} from './burn-cue'
 import type {Snapshot,FlightEvent,Command,FlightPart} from './pilot'
 const fixed=(n:number,d=1)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})
 const labels:Record<string,string>={
@@ -118,7 +119,7 @@ export function task(f:Snapshot):[string,string,string?,Command?]{
         f.arm===1?'Crew arm clear. Service lines connected.':f.arm>0?'Crew arm retracting · '+Math.floor(100*f.arm)+'%':
         'Hold at any time before ignition.','Hold count','hold']
     case 'transfer':return ['Transfer orbit','The module is coasting toward apogee. The service engines will raise perigee.']
-    case 'circularizing':return ['Service module','A finite burn is raising the low point of the orbit.']
+    case 'circularizing':return ['Service module','Watch the speed error and both ends of the orbit.']
     case 'qualifying':return ['Orbit check',fixed(f.turns*100,1)+'% of one unpowered revolution. Both apsides must remain within 380–420 km.']
     case 'orbit':{
       const a=f.manoeuvre
@@ -137,6 +138,10 @@ export function task(f:Snapshot):[string,string,string?,Command?]{
         'The upper stage ran dry. Check your pitch, staging and cutoff timing.']
       if(f.cause==='unsafe-transfer')return ['Orbit missed','The transfer path failed the safety check. Follow the pitch guide and check perigee.']
       if(f.cause==='burn-window-missed')return ['Burn missed','The module coasted past its opportunity. Start the engines near the ignition cue.']
+      if(f.cause==='insertion-outside-band'||f.cause==='coast-outside-band'||f.cause==='service-depleted'){
+        const aim=reviewAim(f)
+        if(aim)return [f.cause==='service-depleted'?'Service tank empty':'Orbit missed',aim]
+      }
       if(f.cause==='insertion-outside-band'){
         const above=(f.apogee??0)>band.maximum_apsis_altitude_m
         const below=f.perigee<band.minimum_apsis_altitude_m

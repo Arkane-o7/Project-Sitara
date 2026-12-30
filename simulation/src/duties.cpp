@@ -103,6 +103,34 @@ bool Flight::trim(int axis) {
     return true;
 }
 
+Misalignment Flight::insertionError() const {
+    // Align the thrust axis with a local orbital direction. No demand
+    // to undo a pilot's roll as part of a pitch or yaw correction.
+    const auto& a=primary.att;
+    const auto& s=primary.s;
+    const auto desired=a.q.back(guidance(met()));
+    const auto turn=Z.cross(desired);
+    const auto axis=turn.length()<1.e-12 && desired.z<0.?X:turn.unit();
+    const auto tracking=a.q.back(s.r.cross(s.v)/s.r.dot(s.r));
+    const auto roll=Z*(pilot.stick.z*data::slew_rate);
+    return {axis*scalar::atan2(turn.length(),desired.z),tracking+roll-a.rate};
+}
+
+void Flight::steerInsertion() {
+    auto& c=steering;
+    c.pulse={};
+    if (!habitat.powered) return;
+    // One opposed pair per axis, shared reservoir with main impulse.
+    // Reserve this tick's main flow first so the last jet pulse can
+    // never claim the same propellant as the main engine.
+    const bool burning=phase==Phase::Circularize;
+    const auto reserve=burning?dt*data::service_thrust/(g0*data::service_isp):0.;
+    const auto roll=Z*(pilot.stick.z*data::slew_rate);
+    c.pulse=jetCommand(insertionError(),aggregate(stores,attached).inertia,
+                       stores[SM]-reserve,dt,false,burning,roll);
+    c.spent+=c.pulse.kg;
+}
+
 void Flight::beginControl() {
     auto& c=steering;
     c.pulse={};

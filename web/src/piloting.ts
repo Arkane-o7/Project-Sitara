@@ -31,6 +31,16 @@ function label(f:Snapshot){
   const p=f.pilot!
   if(f.paused)return 'Paused · Resume to fly'
   if(f.phase==='countdown')return f.authority?'Steering unlocks at liftoff':''
+  if(f.insertion){
+    if(!f.habitat.powered)return 'Restore main power'
+    if(f.authority===1)return 'Release to align with orbit'
+    if(f.authority===2){
+      if(Math.abs(p.pitch)>6)return p.pitch>0?'Lower the nose toward 0°':'Raise the nose toward 0°'
+      if(Math.abs(p.yaw)>6)return p.yaw>0?'Steer left toward 0°':'Steer right toward 0°'
+      return 'Release to hold your aim'
+    }
+    return ''
+  }
   if(p.manualStages){
     if(p.ready!=='none')return 'Stage ready · Enter'
     if(f.attached&3)return f.firing&3?'Wait for booster burnout':'Wait for safe separation'
@@ -53,6 +63,9 @@ export function piloting(pilot:Pilot,act:Act,flight:()=>boolean){
   const note=$('#pilotHint'),guidance=$('#guidance'),slew=$('#slewReadings')
   const error=$('#slewError'),rate=$('#slewRate'),jets=$('#slewJets'),used=$('#slewUsed')
   const ascentTitle=mode.title
+  const guideLabel=$('#guideLabel')
+  const alongTitle='Forward component of the nose along the orbit. At 100% all thrust acts along the local horizontal. Negative values slow forward motion.'
+  const serviceTitle='Steer the service module. Burn timing stays independent. Taking the stick uses propellant for attitude control.'
   const pitchButtons=[$<HTMLButtonElement>('[data-axis=w]'),$<HTMLButtonElement>('[data-axis=s]')]
   const pitchTitles=pitchButtons.map(b=>b.title)
   const pitchOrbit=['Pitch toward the top of Nav · W','Pitch toward the bottom of Nav · S']
@@ -67,7 +80,8 @@ export function piloting(pilot:Pilot,act:Act,flight:()=>boolean){
   const holding=(f:Snapshot)=>orbit(f)&&f.steering.mode==='hold'
   const ready=(f:Snapshot)=>!!f.pilot||orbit(f)
   const available=()=>flight()&&pilot.state.role===1&&ready(pilot.state)&&!pilot.state.paused
-  const steering=()=>available()&&(holding(pilot.state)||pilot.state.phase==='ascent'&&pilot.state.authority!==0)
+  const airborne=(s:Snapshot)=>!!s.pilot&&(s.phase==='ascent'||!!s.insertion)&&s.authority!==0
+  const steering=()=>available()&&(holding(pilot.state)||airborne(pilot.state))
   function transmit(){
     const pressed=new Set(down.values())
     const diff=(a:string,b:string)=>Number(pressed.has(a))-Number(pressed.has(b))
@@ -97,7 +111,7 @@ export function piloting(pilot:Pilot,act:Act,flight:()=>boolean){
     transmit()
   }
   function cycle(){
-    if(!available())return
+    if(!available()||mode.disabled)return
     stop()
     const f=pilot.state
     if(orbit(f)){
@@ -105,7 +119,10 @@ export function piloting(pilot:Pilot,act:Act,flight:()=>boolean){
       // normal clock and pointing orders before accepting hand inputs.
       if(!holding(f)&&f.requested>1)void act('rate',1)
       void act('pointing',holding(f)?0:1)
-    }else void act('authority',(f.authority+1)%3)
+    }else{
+      if(f.insertion&&!f.authority&&f.requested>1)void act('rate',1)
+      void act('authority',(f.authority+1)%3)
+    }
   }
   const trigger=()=>{
     const p=pilot.state.pilot
@@ -170,7 +187,7 @@ export function piloting(pilot:Pilot,act:Act,flight:()=>boolean){
       const index=axes.indexOf(node.dataset.axis!)
       const on=stick[Math.floor(index/2)]*(index%2?-1:1)>0
       node.setAttribute('aria-pressed',String(on))
-      node.disabled=f.paused||f.phase!=='ascent'&&!holding(f)
+      node.disabled=f.paused||!airborne(f)&&!holding(f)
       node.querySelector('kbd')!.hidden=!keys
     }
   }
@@ -209,18 +226,22 @@ export function piloting(pilot:Pilot,act:Act,flight:()=>boolean){
       orbital(f)
       return true
     }
-    write(mode,hint((f.authority?modes[f.authority]:'Take control')+' · R'))
-    describe(mode,ascentTitle,modes[f.authority]+'. Switch to '+modes[(f.authority+1)%3])
+    const service=f.insertion
+    write(mode,hint((f.authority?modes[f.authority]:service?'Steer':'Take control')+' · R'))
+    const title=service?serviceTitle:ascentTitle
+    describe(mode,title,modes[f.authority]+'. Switch to '+modes[(f.authority+1)%3]+(service?'. '+title:''))
     write(stages,p.manualStages?'Manual stages':'Auto stages')
     stages.setAttribute('aria-pressed',String(p.manualStages))
     stages.hidden=p.staged||!f.authority&&!p.manualStages
     stage.hidden=!p.manualStages||p.ready==='none'
     write(stage,operation[p.ready])
-    mode.disabled=stages.disabled=stage.disabled=f.paused
+    mode.disabled=stages.disabled=stage.disabled=f.paused||!!service&&!f.habitat.powered
     write(note,label(f))
     if(!f.authority)return true
     write(pitch,degrees(p.actualPitch))
-    write(guide,degrees(p.guide))
+    write(guideLabel,service?'Forward':'Guide')
+    if(guide.title!==(service?alongTitle:''))guide.title=service?alongTitle:''
+    write(guide,service?(100*service.along).toFixed(1)+'%':degrees(p.guide))
     write(yaw,degrees(p.actualYaw))
     write(roll,degrees(f.omega[2]*180/Math.PI)+'/s')
     marker(needle,p.actualPitch,p.actualYaw,p.guide)
