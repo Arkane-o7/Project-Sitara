@@ -2,6 +2,13 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 31 December 2026 · भारत on the booster pair
+
+- Replaced the broken lower loop of भा and the angular र and त with filled outlines following the casing. See [G34 P10 and G15 comparison](research/geometry.md#booster-lettering--lv-11). No image or font is bundled. The exact crew livery is unknown.
+- Evidence under `artifacts/verify/bharat01` on main. With that directory as Q, `python3 tests/booster_paint.py "$Q/old"` failed at the first loop on HS.1. Re-exported with Blender 5.1.2 using `-b --factory-startup -t 2 --python-exit-code 1 -P blender/assembly.py -- "$Q/assets"`. The booster test and `python3 tests/profile.py "$Q/assets"` passed. Assembly parts, rig and pad hashes matched the originals. Updated the two generated vehicle files, assembly manifest and credits in the local preview. Both GLBs and the manifest matched over port 4597.
+- Inspected the two sides head on and 36° off axis in a headless Three.js viewer, WebGPU High and WebGL 2 Low. See `base`, `final` and `Bharat-Before-and-After.png`. Five-frame samples including browser refresh in base.log and final.log took 14–15 ms per frame, a framing check only. No device performance claim.
+- Built an isolated local package with challenge_pack and challenge_unpack from the handoff01 build and prepared data. All 102 files verified. The new regression also passed on both filtered vehicle files in `film-site`. Removed the redundant local archive and duplicate staging inputs. From web, set BASE to the local expanded package on port 4599, H=1080 and ART to a new directory. Ran `node --experimental-strip-types test/signal-actions.mjs` for stills and `test/signal-reel.mjs` with SECTION=yard and SECTION=launch. Reviewed build-138, 10-boosters-035 and 22-ignition-000 before any movie capture. The assembly mass and 295-point round matched the earlier actions log. No public upload, native capture or physical phone test.
+
 ## 31 December 2026 · The handoff
 
 - The main menu and First Signal use the original fifth composition at all sizes. Removed the other nine, the visible chooser and the old URL routing. Animation, pause and reduced motion remain. The title test checks the independent Dawn globe through the landmark probe.

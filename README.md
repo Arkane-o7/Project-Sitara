@@ -1,7 +1,7 @@
 # SITARA
 ### Design, build and pilot your own rocket
 
-**The handoff** is the only opening in the current browser source. Run `npm --prefix web run dev -- --port 4598` from a prepared checkout and open [SITARA](http://127.0.0.1:4598/flight.html) or [First Signal](http://127.0.0.1:4598/signal.html). Both menus support pause and reduced motion.
+**The handoff** is the only opening in the current browser source. Run `npm --prefix web run dev -- --port 4598` from a prepared checkout and open [SITARA](http://127.0.0.1:4598/flight.html) or [First Signal](http://127.0.0.1:4598/signal.html). Both menus support pause and reduced motion. To check the [भारत markings](research/geometry.md#booster-lettering--lv-11) after a vehicle rebuild, run `python3 tests/booster_paint.py build/web-data` and inspect [the hangar](http://127.0.0.1:4598/hangar.html?parts) with a pair of S200 boosters.
 
 **Earlier public build**
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Corrected the भा in भारत on both boosters. The full word uses filled, curved lettering at both graphics levels.
+
 - SITARA and First Signal now open on [The handoff](documentation/first-signal.md#opening-studies), previously scene 5. The scene picker and other compositions are gone. Pause and reduced motion still work.
 
 - Search saved rockets, examples, missions and flight history in **My rockets**. Inspect the actual design from four angles and compare launch mass, thrust and ideal Δv before opening it. The separate flight action preserves the original run.

@@ -19,7 +19,7 @@ Everything below is planned. Nothing is imported by this brief. Each family need
 | --- | --- | --- | --- |
 | CAL | M0 | Metre gauge, asymmetric axis rig, sample socket and shell | Unit, winding, scale, pivot and handedness after each import |
 | LV | M0–1 | HLVM3 master assembly, joints, adapters, protective covers, markings, separation interfaces | Orthographic silhouette, matched reference angles, full stack and per-stage bounds |
-| HS | M1 | Two individually selectable HS200 boosters, external joints, attachment detail, nozzle regions, illustrative sections | Both remain distinct after separation, correct parented mounts |
+| HS | M1 | Two individually selectable HS200 boosters, [LV 11 भारत lettering](research/geometry.md#booster-lettering--lv-11), external joints, attachment detail, nozzle regions, illustrative sections | Both remain distinct after separation, correct parented mounts |
 | LC | M1 | L110-G core, outer sections, internal volumes, engine region, service connections | Correct interfaces, no open seams on intended sections |
 | CY | M1 | C32-G upper stage, insulation, domes, representative interior, nozzle and adapters | Check variant, frost boundaries and internal clearance |
 | ES | M1 | Crew Escape System, shroud, supports, external fairings and release states | Correct shape in current variant, separate from test vehicle |

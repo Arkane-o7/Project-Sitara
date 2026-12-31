@@ -1,4 +1,5 @@
 # Known issues and untested targets
+- The corrected भारत is local to the rebuilt launchers. The hosted game, published film and older packages still show the previous paint. G34 and G15 are family references. Final crew vehicle lettering remains unconfirmed.
 - The public books11 package still has the old scene picker. The single opening has been checked locally. Verify both entry pages and legacy opening links on the next approved deployment.
 - A cold HTTPS visit to books11 reached the title but timed out twice loading Sriharikota. See [transfer evidence](documentation/challenge-package.md#rocket-library-and-piloting). Confirm a normal public launch after scheduling requests.
 - My rockets renders one fitted view at a time. All figures describe the rocket at launch. Flight history can still show a goal reached alongside a subsequent loss, and the original modal hides the crash site. Resolve the two outcomes separately. See [desktop play](documentation/desktop-play.md#find-a-rocket).
