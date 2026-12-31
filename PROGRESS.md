@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 31 December 2026 · First Signal film with corrected paint
+
+- Verified source `8077084` on GitHub main. Captured the [74-second film](documentation/first-signal.md#local-film-revision--31-december-2026) locally after reviewing the new stills. The new folder is `~/Movies/Sitara/2026-12-31-First-Signal-Bharat`. The original file and hosted version are unchanged. The new video has SHA-256 `2df112b7d11983b02620f761ec67f097ca48b542eb317f772ac917d4391052cc`.
+- Used the documented signal-actions and signal-reel commands with MOVIE=1, H=1080 and the expanded package on 4599. In `artifacts/verify/bharat01`, actions and mission hold the captures. All events, cuts and 1,051 listener poses matched ends02 and shot06. Ran `node tools/film_sound.mjs` on mission, compared listener.f32 byte for byte and ran `python3 tools/finish_signal.py` with those takes, the original label01 cards and the original score.
+- ffprobe showed 1920 × 1080 H.264 at 20 fps and 48 kHz stereo AAC. Both files use full-range yuvj420p. The initial local probe expected limited range, so the comparison now checks the original pixel format and colour metadata directly. FFmpeg decoded all 1,480 frames and audio with zero dropped or duplicate frames. The AAC stream hashes match and peak volume is −2.8 dB. Reviewed the lettering in the encoded frames 138, 184 and 474, the mission cuts, the new challenge opening and the end card. See qa.log, qa, decode.log and levels.log. `python3 tools/check_kit.py` passed. Storage after the film measured 127.73 GB including Unreal and Movies, with 47.82 GB free. No upload, physical phone test or native capture.
+
 ## 31 December 2026 · भारत on the booster pair
 
 - Replaced the broken lower loop of भा and the angular र and त with filled outlines following the casing. See [G34 P10 and G15 comparison](research/geometry.md#booster-lettering--lv-11). No image or font is bundled. The exact crew livery is unknown.

@@ -36,6 +36,10 @@ From web, set BASE to the local origin and ART to a fresh directory for each che
 
 Use **Watch the film** on the [version log](https://sitara-first-signal.vercel.app/versions.html) for the 74-second MP4. The first few seconds show pointer input fitting parts in the sandbox. The subsequent cut shows the separate, fictional Gaganyaan rehearsal. The Saathi mission uses its own rocket and trajectory. Only that second flight releases satellites. The last shots show a scored game. Compressed time, cuts, menu overlays and the original score are editorial. The game clock, flight and scores come from the simulator.
 
+### Local film revision · 31 December 2026
+
+The corrected cut uses the [LV 11 booster lettering](../research/geometry.md#booster-lettering--lv-11) and The handoff for the photo challenge. The hosted link still opens the earlier film. After rebuilding, first check the two exported meshes with `python3 tests/booster_paint.py PATH_TO_EXPANDED_PACKAGE`. Sample stills without MOVIE before recording. Compare the right booster at 6.90 s in the hangar, 9.20 s in the assembly hall and 23.70 s at ignition. The first letter should have a small open centre above a solid lower stroke. Check those frames again in the encoded MP4.
+
 ### Reproduction
 
 From an approved expanded [public package](challenge-package.md), run a local server on port 4533. Use a new directory for each run. These commands assume the airframe worktree and a prepared game build including the mixer. A quiet-hours check runs before capture. Use the storage forecast in the main checkout before starting. The original recording used the sky07 package for mission footage and glass06 for the illustrated editor and photo round.

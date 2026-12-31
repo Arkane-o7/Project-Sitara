@@ -15,6 +15,8 @@
 
 [Play Web 39](http://127.0.0.1:4389/flight.html) · [Build a rocket](http://127.0.0.1:4389/hangar.html) · [Low graphics](http://127.0.0.1:4389/hangar.html?backend=gl&quality=low) · [Lohit flight and checks](documentation/lohit.md#web-39). From main run `python3 .local/crew-loop/artifacts/package/Sitara-Web-39-Lohit/serve_web.py --port 4389`. Choose **Build rocket → My rockets → Lohit 01 → Launch → 100× → Fly to Mars → Depart**. **Space** shows the probe opening. Use **Halfway → Correct** to choose a new pass or **Approach → V** twice for the wing camera. Press **F2** for a still or **F3** to record. For orbit choose **Braking point → Brake → Brake now**.
 
+**First Signal film** · The verified 74-second [local cut](documentation/first-signal.md#local-film-revision--31-december-2026), lettering comparison and ignition still are in `~/Movies/Sitara/2026-12-31-First-Signal-Bharat`. The temporary capture server on 4599 has stopped.
+
 **Booster lettering** · The main preview below serves the corrected भारत. The review folder is `artifacts/verify/bharat01`. Run `python3 tests/booster_paint.py build/web-data` after any rebuild. Keep the previous public release intact.
 
 **Current opening on main** · [SITARA](http://127.0.0.1:4597/flight.html) and [First Signal](http://127.0.0.1:4597/signal.html) share The handoff. Restart the verified preview from main with `python3 -m http.server 4597 --bind 127.0.0.1 --directory artifacts/verify/handoff01/final`. The printed scene number, arrow, extra scenes and opening links are gone. Keep the manual motion control. The published books11 build predates this change.
