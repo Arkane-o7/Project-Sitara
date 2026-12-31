@@ -72,11 +72,11 @@ const recordSound=full||process.env.MIX==='1'
 const poses=[]
 let ff,number=0
 const cuts=[]
-async function record(label,n,sample){
+async function record(label,n,sample,inspect=[]){
   console.log(label,number,n)
   const start=number
   for(let i=0;i<n;i++){
-    if(!recordSound&&i!==0&&i!==Math.floor(n/2)&&i!==n-1)continue
+    if(!recordSound&&i!==0&&i!==Math.floor(n/2)&&i!==n-1&&!inspect.includes(i))continue
     if(i%20===0)check()
     const f=await sample(i,n)
     if(i===0||i===n-1)cuts.push({label,start,n,i,...f})
@@ -105,6 +105,37 @@ async function segment(label,start,end,n){
     const [tick,view]=await seek(t)
     return {tick,view}
   })
+}
+// The booster and tower releases are separate events. Run this shot at
+// 20 Hz without a cut across the instant the tower leaves the capsule.
+async function towerDeparture(){
+  await seek(5400)
+  const release=await page.evaluate(()=>JSON.parse(window.render_game_to_text()).events
+    .find(e=>e.kind==='escape-release')?.tick)
+  assert.ok(release,'Missing nominal escape system release')
+  const tick=Number(release)
+  const samples=[]
+  await record('27-escape',80,async i=>{
+    const [current,view]=await seek(tick-18+i)
+    const sample=await page.evaluate(()=>{
+      const {state:s}=JSON.parse(window.render_game_to_text())
+      const part=id=>s.parts.find(p=>p.id===id)
+      const [x,y,z]=s.r
+      return {tick:Number(s.tick),met:s.met,altitude:s.altitude,
+        latitude:Math.atan2(z,Math.hypot(x,y))*180/Math.PI,
+        longitude:(Math.atan2(y,x)-s.rotation)*180/Math.PI,
+        tower:part('ES').attached,capsule:part('CM').attached,service:part('SM').attached,
+        boosters:part('HS.1').attached||part('HS.2').attached,thrust:part('ES').jettisonN}
+    })
+    assert.equal(sample.tick,current)
+    assert.ok(sample.capsule&&sample.service&&!sample.boosters)
+    assert.equal(sample.tower,current<tick)
+    samples.push(sample)
+    if(recordSound&&(i===18||i===19))await capture('tower-'+current)
+    return {tick:current,view}
+  },[17,18,19])
+  assert.ok(samples.some(s=>s.tick>tick&&s.thrust>0),'Missing tower motor impulse')
+  await writeFile(dir+'/tower.json',JSON.stringify({tick,samples},null,2))
 }
 try{
   await mkdir(dir)
@@ -135,8 +166,7 @@ try{
     await segment('24-away',1320,1490,58)
     await segment('25-turn',2150,2249,50)
     await segment('26-split',3915,4006,65)
-    await segment('27-high',4250,4450,48)
-    await segment('28-stage',5380,5500,32)
+    await towerDeparture()
   }
   if(enabled('orbit')){
     await satellite()

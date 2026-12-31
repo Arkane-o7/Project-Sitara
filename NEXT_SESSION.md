@@ -15,7 +15,9 @@
 
 [Play Web 39](http://127.0.0.1:4389/flight.html) · [Build a rocket](http://127.0.0.1:4389/hangar.html) · [Low graphics](http://127.0.0.1:4389/hangar.html?backend=gl&quality=low) · [Lohit flight and checks](documentation/lohit.md#web-39). From main run `python3 .local/crew-loop/artifacts/package/Sitara-Web-39-Lohit/serve_web.py --port 4389`. Choose **Build rocket → My rockets → Lohit 01 → Launch → 100× → Fly to Mars → Depart**. **Space** shows the probe opening. Use **Halfway → Correct** to choose a new pass or **Approach → V** twice for the wing camera. Press **F2** for a still or **F3** to record. For orbit choose **Braking point → Brake → Brake now**.
 
-**First Signal film** · The verified 74-second [local cut](documentation/first-signal.md#local-film-revision--31-december-2026), lettering comparison and ignition still are in `~/Movies/Sitara/2026-12-31-First-Signal-Bharat`. The temporary capture server on 4599 has stopped.
+**Latest First Signal film** · Use the 74-second film and 7.25-second clip in `~/Movies/Sitara/2026-12-31-First-Signal-CES`. The [new shot](documentation/first-signal.md#escape-tower-shot--31-december-2026) starts at 39.35 s. On a future edit pass the mission folder to reel-labels and verify the tower samples before encoding. The original public film is unchanged.
+
+**Earlier lettering cut** · The verified 74-second [local cut](documentation/first-signal.md#local-film-revision--31-december-2026), lettering comparison and ignition still are in `~/Movies/Sitara/2026-12-31-First-Signal-Bharat`. The temporary capture server on 4599 has stopped.
 
 **Booster lettering** · The main preview below serves the corrected भारत. The review folder is `artifacts/verify/bharat01`. Run `python3 tests/booster_paint.py build/web-data` after any rebuild. Keep the previous public release intact.
 

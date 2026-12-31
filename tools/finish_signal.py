@@ -26,6 +26,24 @@ def finish(ends, mission, labels, score, output):
     for name,duration in [('build',4),('crew',4),('pair',3.75),('end',4)]:
         cmd+=['-loop','1','-framerate','20','-t',str(duration),'-i',str(labels/(name+'.png'))]
     cmd+=['-i',str(score),'-f','f32le','-ar','48000','-ac','2','-i',str(mission/'listener.f32')]
+    tower=[]
+    # Earlier captures have no tower shot. Never label a cut that skipped it.
+    if (mission/'tower.json').exists():
+        report=json.loads((mission/'tower.json').read_text())
+        samples=report['samples']
+        tick=report['tick']
+        cuts=json.loads((mission/'cuts.json').read_text())
+        shot=next(s for s in cuts if s['label']=='27-escape' and s['i']==0)
+        if (len(samples)!=80 or shot['n']!=len(samples) or shot['start']+shot['n']!=718 or
+                shot['tick']!=tick-18 or any(s['tick']!=tick-18+i or s['tower']!=(s['tick']<tick)
+                or not s['capsule'] or not s['service'] or s['boosters'] for i,s in enumerate(samples))):
+            raise ValueError('Check the nominal escape tower shot and crew stack')
+        cmd+=['-loop','1','-framerate','20','-t','4','-i',str(labels/'tower.png')]
+        start=(149+shot['start'])/20
+        tower=[
+            f'[9:v]format=rgba,fade=in:d=0.25:alpha=1,fade=out:st=3.60:d=0.35:alpha=1,setpts=PTS+{start}/TB[tower]',
+            '[v2][tower]overlay=0:14:eof_action=pass[departure]'
+        ]
     # The orbital shot is a different vehicle, identified as a second flight.
     # The matching acoustic stem begins exactly after the construction shots.
     graph=[
@@ -35,7 +53,8 @@ def finish(ends, mission, labels, score, output):
         '[5:v]format=rgba,fade=in:d=0.22:alpha=1,fade=out:st=3.25:d=0.45:alpha=1,setpts=PTS+43.35/TB[pair]',
         '[flight][build]overlay=330:746:eof_action=pass[v1]',
         '[v1][crew]overlay=0:643:eof_action=pass[v2]',
-        '[v2][pair]overlay=0:-36:eof_action=pass,fade=out:st=69.65:d=0.35[edited]',
+        *tower,
+        ('[departure]' if tower else '[v2]')+'[pair]overlay=0:-36:eof_action=pass,fade=out:st=69.65:d=0.35[edited]',
         '[6:v]format=yuv420p,setsar=1,fade=in:d=0.25,fade=out:st=3.7:d=0.30[card]',
         '[edited][card]concat=n=2:v=1:a=0[v]',
         '[7:a]volume=5dB,atrim=duration=70,afade=out:st=69.55:d=0.45[music]',

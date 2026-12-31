@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 31 December 2026 · Escape tower separation in First Signal
+
+- Source and limits in [escape evidence](research/escape.md#nominal-tower-separation). The original launch cuts ended at tick 4450 and resumed at 5380, failing the coverage check. The pilot already released the tower on the nominal ascent. Kept the simulation and 100 km estimate unchanged.
+- From web, set BASE to the local bharat01/film-site on 4599, H=1080 and ART to a fresh folder. Ran `SECTION=launch node --experimental-strip-types test/signal-reel.mjs` and the full capture with MOVIE=1 and no SECTION. See `artifacts/verify/ces-film01` for stills, mission and logs. All 80 consecutive samples from 4608 through 4687 passed, including the transition at tick 4626. The sparse rerun matched. Both solid boosters had already left. The escape motor produced thrust after release while CM and SM continued on the launcher.
+- Ran [labels, film_sound and finish_signal](documentation/first-signal.md#reproduction) using the new mission, the previous verified builder and challenge footage from bharat01, original score and unchanged cards. Retained the earlier pair card after a small raster difference. The other 971 mission poses and full film audio match the previous capture. The 74 s film and 7.25 s excerpt in `~/Movies/Sitara/2026-12-31-First-Signal-CES` decoded all 1,480 and 145 frames respectively. Checked the exit, plume and transition to the separate Saathi mission. See qa, qa.log, films.sha and decode logs. The temporary server stopped. No public upload, hardware change or physical handset test. Storage measured 127.93 GB including Unreal and Movies, with 47.57 GB free.
+
 ## 31 December 2026 · First Signal film with corrected paint
 
 - Verified source `8077084` on GitHub main. Captured the [74-second film](documentation/first-signal.md#local-film-revision--31-december-2026) locally after reviewing the new stills. The new folder is `~/Movies/Sitara/2026-12-31-First-Signal-Bharat`. The original file and hosted version are unchanged. The new video has SHA-256 `2df112b7d11983b02620f761ec67f097ca48b542eb317f772ac917d4391052cc`.

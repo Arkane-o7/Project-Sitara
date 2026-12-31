@@ -2,6 +2,12 @@
 
 See the [source register](../RESEARCH.md) for full citations and limits, the [exterior survey](geometry.md) for fitted geometry and the [ascent comparison](../documentation/m2-escape-mass.md) for the effect of carrying reserved propellant. SI units throughout. Sitara's nominal, three-seat rehearsal has no published integrated abort performance to copy. These observations constrain a model. They cannot establish a safe flight corridor, an operational rule or crew survivability.
 
+## Nominal tower separation
+
+[ISRO’s HLVM3 overview](https://www.isro.gov.in/LVM3_first_uncrewed_flight_Gaganyaan.html) places CES separation after atmospheric flight. The [Gaganyaan programme](https://www.isro.gov.in/ISRO_EN/Gaganyaan.html) describes the orbital module continuing to the planned 400 km orbit. A [2023 account of the jettison motor](https://www.indiatoday.in/science/story/isro-gaganyaan-mission-crew-escape-system-abort-test-vssc-air-force-astronauts-2349569-2023-03-21) reports an altitude above 80 km. These sources establish no precise nominal release height, clock reading or coordinates. [TV-D1](https://www.isro.gov.in/Gaganyaan_TV-D1_Mission.html) demonstrated an abort and uses a different sequence.
+
+Sitara estimates a 100 km crossing in [mission.json](../missions/gaganyaan/mission.json). The [flight core](../simulation/src/flight.cpp) releases ES alone on the first qualifying ascent tick. CM and SM continue with the launcher. In the December 31 First Signal capture, tick 4625 was at 99,960 m. At tick 4626 the altitude was 100,000.27 m, 171.30 s after launch at tick 1200. The vehicle position in the rotating spherical Earth frame gives approximately 13.40° N, 81.21° E over the Bay of Bengal. These values describe this rehearsal alone. Use the recorded event when the flight model changes.
+
 ## Separate the evidence
 
 | Article or test | Useful evidence | Limits |

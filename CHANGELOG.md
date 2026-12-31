@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- First Signal shows the escape tower leaving after booster separation. The shot runs at real time and uses the simulated release time and altitude.
+
 - Corrected the भा in भारत on both boosters. The full word uses filled, curved lettering at both graphics levels.
 
 - SITARA and First Signal now open on [The handoff](documentation/first-signal.md#opening-studies), previously scene 5. The scene picker and other compositions are gone. Pause and reduced motion still work.

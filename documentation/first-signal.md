@@ -36,6 +36,12 @@ From web, set BASE to the local origin and ART to a fresh directory for each che
 
 Use **Watch the film** on the [version log](https://sitara-first-signal.vercel.app/versions.html) for the 74-second MP4. The first few seconds show pointer input fitting parts in the sandbox. The subsequent cut shows the separate, fictional Gaganyaan rehearsal. The Saathi mission uses its own rocket and trajectory. Only that second flight releases satellites. The last shots show a scored game. Compressed time, cuts, menu overlays and the original score are editorial. The game clock, flight and scores come from the simulator.
 
+### Escape tower shot · 31 December 2026
+
+The local film now shows [nominal tower separation](../research/escape.md#nominal-tower-separation) at 40.25 s. A four-second take runs at the simulation rate from 39.35 to 43.35 s. The first 18 frames show the tower still attached after booster separation. The following frames show the escape system leaving and the capsule continuing with the service module. The orbital shot that follows is Saathi, a separate mission.
+
+The capture finds the escape-release event in the stage replay. Check mission/tower.json for 80 consecutive ticks, a motor pulse and continuous capsule and service module attachment. Generate the timing label from that same recording. The old edit jumped from tick 4450 to 5380, skipping the event.
+
 ### Local film revision · 31 December 2026
 
 The corrected cut uses the [LV 11 booster lettering](../research/geometry.md#booster-lettering--lv-11) and The handoff for the photo challenge. The hosted link still opens the earlier film. After rebuilding, first check the two exported meshes with `python3 tests/booster_paint.py PATH_TO_EXPANDED_PACKAGE`. Sample stills without MOVIE before recording. Compare the right booster at 6.90 s in the hangar, 9.20 s in the assembly hall and 23.70 s at ignition. The first letter should have a small open centre above a solid lower stroke. Check those frames again in the encoded MP4.
@@ -50,7 +56,7 @@ export BASE=http://127.0.0.1:4533
 export PLAY=https://sitara-first-signal.vercel.app/
 ART=../artifacts/verify/actions MOVIE=1 node --experimental-strip-types test/signal-actions.mjs
 ART=../artifacts/verify/mission MOVIE=1 H=1080 node --experimental-strip-types test/signal-reel.mjs
-ART=../artifacts/verify/cards node --experimental-strip-types test/reel-labels.mjs
+MISSION=../artifacts/verify/mission ART=../artifacts/verify/cards node --experimental-strip-types test/reel-labels.mjs
 cd ..
 node tools/film_sound.mjs artifacts/verify/mission
 python3 tools/finish_signal.py artifacts/verify/actions artifacts/verify/mission artifacts/verify/cards "$ORIGINAL_SCORE" "$NEW_MP4"

@@ -1,4 +1,4 @@
-// Original editorial overlays for the recorded film. No simulated readings.
+// Original editorial overlays for the recorded film. Tower timing comes from the recorded simulator event.
 import {openBrowser} from './browser.mjs'
 import {mkdir,readFile} from 'node:fs/promises'
 import {resolve} from 'node:path'
@@ -26,6 +26,9 @@ try{
       .build b{font-size:19px;gap:13px}
       .build b:before{width:43px}
       .build h1{font-size:42px;font-weight:640;margin-top:5px}
+      .tower{padding:0 82px;background:none}
+      .tower h1{font-size:52px;margin:7px 0 9px}
+      .tower .small{font-size:30px;font-variant-numeric:tabular-nums}
       .credit{padding:0;align-items:center;background:radial-gradient(ellipse at 50% 42%,#113256,#071526 52%,#010611)}
       .logo{display:flex;align-items:center;gap:30px;margin-top:-187px}
       .credit p{margin:32px 0 13px;font-size:31px;color:#fff;letter-spacing:-.01em;font-weight:520}
@@ -39,6 +42,17 @@ try{
   }
   await photo('build','<article class="build"><b>Sandbox</b><h1>Build a crew launcher</h1></article>',690,246)
   await photo('crew','<article><b>Sriharikota</b><h1>Gaganyaan</h1><div class="small">A fictional crew rehearsal</div></article>',1024,432)
+  if(process.env.MISSION){
+    const {tick,samples}=JSON.parse(await readFile(resolve(process.env.MISSION,'tower.json'),'utf8'))
+    const event=samples.find(s=>s.tick===tick)
+    assert.ok(event&&!event.tower&&event.capsule&&event.service)
+    const seconds=(event.met%60).toFixed(1).padStart(4,'0')
+    const time=Math.floor(event.met/60)+':'+seconds
+    const km=Math.round(event.altitude/1000)
+    await photo('tower',`<article class="tower"><b>Simulated ascent</b>
+      <h1>Escape tower separates</h1>
+      <div class="small">T+${time} &nbsp; · &nbsp; ${km} km above the Bay of Bengal</div></article>`,880,292)
+  }
   await photo('pair','<article><b>Second flight</b><h1>Saathi</h1><div class="small">Twin satellites in low Earth orbit</div></article>',1024,432)
   await photo('end',`<article class="credit">
     <div class="logo"><img width="128" src="${mark}"><img width="622" src="${brand}"></div>
