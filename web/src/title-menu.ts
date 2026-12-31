@@ -1,12 +1,8 @@
 import './title-menu.css'
 import {symbol,type SymbolName} from './symbol'
 import {options,selector as $} from './platform'
-import {classic,firstCard,cardName} from './orbital-cover'
-
-export let menuCard=firstCard
 
 export function titleMenu(){
-  if(classic)return
   const cover=$('#home'),nav=$('#flightLibrary')
   const desk=matchMedia('(min-width:950px) and (min-height:570px) and (orientation:landscape)')
   const more=document.createElement('button')
@@ -25,21 +21,9 @@ export function titleMenu(){
   challenge.textContent='First Signal'
   challenge.title='Photograph a launch and two satellites'
   const link=new URL('/signal.html',location.href)
-  for(const key of ['backend','quality','mute','opening'])if(options.has(key))link.searchParams.set(key,options.get(key)!)
+  for(const key of ['backend','quality','mute'])if(options.has(key))link.searchParams.set(key,options.get(key)!)
   challenge.href=link.href
   challenge.prepend(symbol('photo'))
-  const next=document.createElement('button')
-  next.id='nextCard'
-  next.title='Next opening scene'
-  const number=document.createElement('span'),caption=document.createElement('span')
-  next.append(number,caption,symbol('arrow'))
-  const updateCard=()=>{
-    number.textContent=String(menuCard).padStart(2,'0')+' / 10'
-    caption.textContent=cardName(menuCard)
-    next.setAttribute('aria-label',cardName(menuCard)+'. Next opening scene')
-  }
-  next.onclick=()=>{menuCard=menuCard%10+1;updateCard()}
-  updateCard()
   const normal=['careerOpen','directFilm','prepareLaunch','explore','build'].map(id=>{
     const el=$('#'+id),anchor=document.createComment(id)
     el.before(anchor)
@@ -66,13 +50,11 @@ export function titleMenu(){
     cover.classList.toggle('menuDesk',desk.matches)
     if(desk.matches){
       nav.append(more,list)
-      $('#motion').after(next)
       nav.setAttribute('aria-label','Missions and tools')
       cover.querySelector('.stamp')!.append(challenge)
       for(const {el} of normal)list.append(el)
     }else{
       more.remove()
-      next.remove()
       nav.setAttribute('aria-label','Flight recordings')
       list.remove()
       challenge.remove()

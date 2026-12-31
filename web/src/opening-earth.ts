@@ -6,7 +6,7 @@ import {geographic} from './earth'
 
 // Title art only. Three north-up derivatives of the game's NASA inputs let the
 // menu run before the regional night grids, terrain and flight shaders arrive.
-// The Dawn camera and all flown views continue to use the full atmosphere.
+// The landmark check and all flown views continue to use the full atmosphere.
 export async function openingEarth(){
   const loader=new T.TextureLoader()
   const [map,weather,lights]=await Promise.all([
@@ -59,16 +59,13 @@ export async function openingEarth(){
   rim.scale.setScalar(1.024)
   field.add(rim)
   const lens=new T.PerspectiveCamera(35,1,.05,12)
-  function frame(t:number,lighting:number,card:number){
-    const asia=lighting===3||card===5||card===9
-    const lon=(asia?1.36:1.64)+.12*Math.sin(t*.018)
-    lens.position.copy(geographic(asia?.18:-.35,lon)).multiplyScalar(1.76)
+  function frame(t:number){
+    const lon=1.36+.12*Math.sin(t*.018)
+    lens.position.copy(geographic(.18,lon)).multiplyScalar(1.76)
     lens.up.set(0,1,0)
     lens.lookAt(0,0,0)
     lens.rotateZ(.27)
-    // Independent editorial sun for the quartet of studio lighting setups.
-    sun.value.fromArray(card===6?[-.73,-.62,.26]:card===5?[-.5,.83,.18]:[[-.42,.89,-.16],[.86,.17,.37],[-.2,.76,.52],[-.65,.72,-.52]][lighting])
-      .normalize().applyQuaternion(lens.quaternion)
+    sun.value.set(-.5,.83,.18).normalize().applyQuaternion(lens.quaternion)
     drift.value.x=-t*.000045
     return lens
   }

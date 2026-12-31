@@ -1,6 +1,6 @@
 # Asset manifest · Production register
 
-**TITLE.walk 3** · [Desktop opening](documentation/desktop-play.md) includes a sealed glove with turned wrist and rounded, ribbed digits, a reflected planetary limb and an approximation of hardware crossing the glass. See web/src/workshop/portrait-glove.ts, portrait-suit.ts and web/src/portrait-glass.ts. The ten compositions are fictional. Live spacewalk geometry remains separate. See [suit and glove evidence](research/spacewalk.md#opening-gloves-and-optics).
+**TITLE.walk 3** · [Desktop opening](documentation/desktop-play.md) includes a sealed glove with turned wrist and rounded, ribbed digits, a reflected planetary limb and an approximation of hardware crossing the glass. See web/src/workshop/portrait-glove.ts, portrait-suit.ts and web/src/portrait-glass.ts. The handoff is a fictional scene. Live spacewalk geometry remains separate. See [suit and glove evidence](research/spacewalk.md#opening-gloves-and-optics).
 
 **TITLE.earth 1** · [Opening light study](research/earth.md#opening-planet) uses title-day.jpg, title-clouds.jpg and title-night.jpg from the existing verified NASA inputs through tools/earth_data.py. Web/src/opening-earth.ts computes the rotating sphere and rim light. These files never feed the mission view, navigation or the Dawn comparison.
 

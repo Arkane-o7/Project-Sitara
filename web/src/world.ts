@@ -27,9 +27,8 @@ import {parkedFirst} from './first'
 import {weatherPad} from './apron'
 import {buildSite} from './site'
 import {createSky} from './sky'
-import {menuCard} from './title-menu'
 import {openingEarth} from './opening-earth'
-import {classic,orbitalCover} from './orbital-cover'
+import {orbitalCover} from './orbital-cover'
 import {SeatPages} from './seat-pages'
 import {installCabin} from './cabin'
 import {exhaust} from './exhaust'
@@ -39,8 +38,10 @@ import type {Snapshot,Pilot} from './pilot'
 
 export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couches'|'state'|'landing'>,priority?:Promise<unknown>) {
   const shadeAt=23
+  // Only the automated geographic check needs an unobstructed flight globe.
+  const landmarkProbe=options.has('manual')&&options.has('probe')&&options.has('landmarks')
   const [{renderer,backend,resize,outputSize},planet]=await Promise.all([
-    createRenderer(canvas),classic?undefined:openingEarth()
+    createRenderer(canvas),landmarkProbe?undefined:openingEarth()
   ])
   const parallelShaders=backend==='WebGPU'||('parallel' in renderer.backend&&!!renderer.backend.parallel)
   renderer.autoClear=false
@@ -65,15 +66,14 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     far.add(sky.dome)
     return {earth,detail,sky,coverage}
   }
-  // The independent Dawn comparison still opens directly on the flight sky.
-  const pageLoaded=classic||document.readyState==='complete'?Promise.resolve():
+  const pageLoaded=document.readyState==='complete'?Promise.resolve():
     new Promise<void>(resolve=>window.addEventListener('load',()=>resolve(),{once:true}))
   // Avoid running all the large coastal downloads against the simulator.
-  const loaded=classic?pageLoaded:Promise.all([pageLoaded,priority])
+  const loaded=Promise.all([pageLoaded,priority])
   let globe:Awaited<ReturnType<typeof loadGlobe>>|undefined
   const island=track('island',loaded.then(()=>loader.loadAsync('/shar.jpg')))
   const climate=loaded.then(loadGlobe).then(value=>globe=value)
-  if(classic)await climate
+  if(landmarkProbe)await climate
   let indirect=options.get('indirect')!=='0'
   let reflected:ReturnType<typeof discLight>|null=null
   const zenith=new T.Color(.029,.044,.068),nadir=new T.Color()
@@ -234,7 +234,7 @@ export async function openWorld(canvas:HTMLCanvasElement,pilot:Pick<Pilot,'couch
     if(!title)return
     renderer.clear()
     art??=orbitalCover(planet)
-    art.draw(renderer,elapsed,menuCard,title)
+    art.draw(renderer,elapsed,title)
   }
   function draw(f:Snapshot,home:boolean,elapsed:number,inspect=false,directed=false,compile?:'prepare'|'landing') {
     // Three caches shadows per camera per renderer frame. Inspection,

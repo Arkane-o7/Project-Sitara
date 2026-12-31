@@ -26,11 +26,11 @@ The first distribution is an in-development build. Phone and tablet tests use sy
 
 ## Opening studies
 
-[First Signal](http://127.0.0.1:4532/) · [Build](http://127.0.0.1:4532/hangar.html?parts) · [Missions](http://127.0.0.1:4532/flight.html) · [Log](http://127.0.0.1:4532/versions.html). Run `python3 -m http.server 4532 --bind 127.0.0.1 --directory .local/airframe/artifacts/verify/sky07-local` from main. Cycle the ten scenes with the arrow in the bottom left. Press **Space** to launch and photograph liftoff, the edge of space and the solar wings.
+**The handoff**, originally the fifth study, is the only scene on the main menu and First Signal. Old links with an opening number or `opening=dawn` reach the same scene. Pause the animation with the motion button. Reduced motion starts it paused. Press **Space** in First Signal to launch and photograph liftoff, the edge of space and the solar wings.
 
-The ten studies use the original [work suit](../research/spacewalk.md) and [satellite](../research/saathi.md). The sculling, kick and counter-roll are a visual joke. The tether tightens as the swimmer drifts, and a scripted return follows. This menu vignette has no inertial, life support or propulsion model. Body poses have two-link elbows and knees. The star layer, reflections, fill light and cable are artwork. The live flight clock stays still. The [NASA March 2022 spacewalk photograph](https://www.nasa.gov/image-article/nasa-spacewalker-raja-chari-pictured-tethered-station/) informed the line. It is not bundled. Original Dawn is still available with `flight.html?opening=dawn`. Choose `opening=1` through `opening=10` to see the ten framings on the game or challenge. Use the pause control or reduced-motion preference for a static composition.
+The three astronauts use the original [work suit](../research/spacewalk.md) and [satellite](../research/saathi.md). The swim strokes, tether and return are choreographed for the menu. The mission clock stays still. The [NASA March 2022 spacewalk photograph](https://www.nasa.gov/image-article/nasa-spacewalker-raja-chari-pictured-tethered-station/) informed the line. It is not bundled.
 
-For the static test run `BASE=http://127.0.0.1:4532 ART=../artifacts/verify/studies ONLY=gl,gpu CONTACT=1 node --experimental-strip-types test/opening.mjs` from web. Dawn retains the original independently projected landmark fixture. The current opening needs a stronger art pass before release. Crew models at distance use simplified limbs and the near visor is too flat. The duplicated tool panels also need work for desktop play.
+From web, set BASE to the local origin and ART to a fresh directory for each check. Run `ONLY=gl,gpu,phone node --experimental-strip-types test/opening.mjs` for both pages and old links. Run `test/title.mjs` for layout, navigation, saved flights and the independent flight-globe landmark check.
 
 ## Recorded game film
 

@@ -2,7 +2,7 @@
 
 Choose **Build a rocket** to assemble your own design. **First flight** starts a guided lesson. **Quick launch** starts a rehearsal five seconds before liftoff. **Gaganyaan mission** starts earlier, at the pad. Resume uses a locally saved flight. History and recordings remain at the top. **More** opens career, the film editor, launch preparation and the vehicle study. **Esc** closes the list and returns to the button.
 
-**First Signal** is a separate three-photo challenge. Its **Full game** link returns to the main menu. Both openings let you stop the movement, or select another of ten compositions. The setting for reduced motion on the computer is respected. The characters are separate animated geometry. Opening time never advances the launch.
+**First Signal** is a separate three-photo challenge. Its **Full game** link returns to the main menu. Both menus show The handoff. You can pause the animation, and it starts paused if your computer requests reduced motion. The characters are separate animated geometry. Opening time never advances the launch.
 
 ## Interaction references
 
@@ -16,7 +16,7 @@ The references informed these choices. No game assets, interface art or screensh
 
 The inspection used the existing [spacewalk evidence](../research/spacewalk.md) including the NASA images of Morgan and McClain, the EMU geometry study and the dated repair sequence. The first pass at this scale exposed angular sleeves, broad uninterrupted cuffs and an almost featureless visor. The larger foreground suit now has radial cloth shaping and procedural surface normals, hardware on the wrist and chest, extra hood and helmet fittings, individual folds and reflected light. The smaller figures have their own detail tier. The new gold visors use a reflected ray, an estimated Earth disc, day and cloud photographs and simplified intersections with the moving satellite body and solar panels. The fingers curve around the palm, with separate thumb, tool pads, seams and moving wrists. The gameplay gloves keep their existing grip points. The light rig and three-person performance are illustrations. The equipment fit and the coat pattern do not establish a configuration for Indian crew.
 
-Compare the earlier sky06-opening captures in artifacts/verify with still04, still06-title, still07-opening and menu-inventory.jpg. Run the browser checks with separate empty ART paths for test/title.mjs, test/title-art.mjs, test/opening.mjs with CONTACT=1, test/career.mjs and test/apron-motion.mjs. Use BASE pointing to a local server. The independent landmark check still uses opening=dawn. The title check also tests the new menu at the minimum desktop dimensions with a save present. Frame cost on an integrated PC remains unmeasured.
+Compare the earlier sky06-opening captures in artifacts/verify with still04, still06-title, still07-opening and menu-inventory.jpg. Run the browser checks with separate empty ART paths for test/title.mjs, test/title-art.mjs, test/opening.mjs, test/career.mjs and test/apron-motion.mjs. Use BASE pointing to a local server. The title test uses the flight globe with manual, probe and landmarks flags for an independent geographic check. The title check also tests the new menu at the minimum desktop dimensions with a save present. Frame cost on an integrated PC remains unmeasured.
 
 ## Build and fly
 
@@ -40,9 +40,9 @@ The builder reads the validated vehicle, catalogue and simulation first. The sep
 
 Run test/early-bay.mjs to hold the pad and weather requests, build a two-stage rocket, cancel, reopen and launch. WebGPU also deliberately interrupts one response before retry. Measure a public run separately from this test.
 
-The two default openings need only a small set of [Earth images](../research/earth.md), the live game state and the menu scene. The graphics use dedicated light directions for each composition and an illustrated atmosphere. Dawn, the mission globe, the range map and the flight cameras keep their original inputs. First Signal checks actual liftoff thrust and waits for the vehicle before ignition. Press **Esc** to stay on the opening screen if the download is in progress.
+The shared title uses a small set of [Earth images](../research/earth.md), dedicated lights and an illustrated atmosphere. The mission globe, range map and flight cameras keep their original inputs. First Signal checks actual liftoff thrust and waits for the vehicle before ignition. Press **Esc** to stay on the opening screen if the download is in progress.
 
-Use test/early-title.mjs to hold the vehicle, pad, Sriharikota and weather, exercise the moving crew and change the composition. Cancel a First Signal launch, release the responses and fly from both menus. Use test/launch-load.mjs for the guided route. Keep cold HTTPS timings separate from the local checks and distinguish the first interaction from ignition.
+Use test/early-title.mjs to hold the vehicle, pad, Sriharikota and weather, check the moving crew and pause and resume the animation. Cancel a First Signal launch, release the responses and fly from both menus. Use test/launch-load.mjs for the guided route. Keep cold HTTPS timings separate from the local checks and distinguish the first interaction from ignition.
 
 ### Keep control through launch
 

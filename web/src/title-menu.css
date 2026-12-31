@@ -47,9 +47,6 @@
 #home.menuDesk footer #motion{gap:6px;padding-left:0}
 #home.menuDesk footer #motion:before{content:'';height:13px;width:5px;margin-right:7px;border-inline:3px solid currentColor}
 #home.menuDesk footer #motion[data-still=true]:before{width:0;height:0;border:7px solid transparent;border-left:10px solid currentColor;margin-right:-2px}
-#home.menuDesk footer #nextCard{background:#030f20a8;gap:12px;border:1px solid #b9ddff35;padding-inline:14px}
-#home.menuDesk #nextCard span:first-child{font-size:.84em;color:#ffb273;font-variant-numeric:tabular-nums}
-#home.menuDesk #nextCard svg{width:1em}
 #home.menuDesk footer #chooseStart{margin-left:auto}
 #home.menuDesk footer #about{margin-left:4px;gap:0}
 @media(hover:hover){

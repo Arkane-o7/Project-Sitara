@@ -41,10 +41,11 @@ try {
     if(h>=568){
       // Preserve the independent landmark fixture at its specified lens.
       // Also exercise the new default framing below, including the save layout.
-      await page.goto(route+'&opening=dawn')
+      await page.goto(route+'&landmarks')
       await ready()
       const still=await drive()
       assert.equal(still.opening.art,undefined)
+      await page.locator('#home').evaluate(home=>home.style.visibility='hidden')
       const dawn=await shot('dawn')
       execFileSync('python3',['../tests/dawn.py',dawn],{stdio:'inherit'})
     }
@@ -57,7 +58,8 @@ try {
     assert.equal(await page.locator('#home .actions .bright').getAttribute('id'),'hangarOpen')
     assert.equal(start.state.tick,'0')
     assert.equal(start.opening.art.crew.length,3)
-    assert.equal(start.opening.art.variant,1)
+    assert.equal(start.opening.art.name,'The handoff')
+    assert.equal(await page.locator('#nextCard').count(),0)
     const layout=async()=>{
       const desk=w>=950&&h>=570&&w>=h
       assert.equal(await page.isVisible('#homeTools'),desk)
@@ -73,7 +75,7 @@ try {
       }
       const items=await page.evaluate(desk=>{
         const list=['.stamp','#home section','#home footer','#firstFlight','#fly','#hangarOpen','#careerOpen','#begin','#historyOpen','#directFilm','#checkpoints','#explore','#resume','#about','#motion','#chooseStart','#prepareLaunch']
-        if(desk)list.push('#nextCard','#homeTools','#destinations','#challengeOpen')
+        if(desk)list.push('#homeTools','#destinations','#challengeOpen')
         return Object.fromEntries(list.map(q=>[q,document.querySelector(q).getBoundingClientRect().toJSON()]))
       },desk)
       for(const [key,r] of Object.entries(items)){
@@ -95,7 +97,7 @@ try {
       if(w<h)assert.ok(items['#home section'].y>=h*.48+16,tag+' title too close to limb '+items['#home section'].y)
       assert.ok(items['.stamp'].bottom<=items['#home section'].y,tag+' identity overlaps')
       assert.ok(items['#home section'].bottom<=items['#home footer'].y,tag+' footer overlaps')
-      const footer=desk?['#motion','#nextCard','#chooseStart','#about']:['#motion','#chooseStart','#prepareLaunch','#about']
+      const footer=desk?['#motion','#chooseStart','#about']:['#motion','#chooseStart','#prepareLaunch','#about']
       for(let i=1;i<footer.length;i++)assert.ok(items[footer[i-1]].right<=items[footer[i]].x,tag+' controls overlap')
       if(desk){
         const choices=['#homeTools','#careerOpen','#directFilm','#prepareLaunch','#explore']
@@ -103,7 +105,7 @@ try {
         await page.keyboard.press('Escape')
         assert.equal(await page.evaluate(()=>document.activeElement.id),'homeTools')
         assert.equal(await page.isVisible('#destinations'),false)
-        assert.equal((await click('#nextCard')).opening.art.variant,2)
+        assert.equal((await drive()).opening.art.name,'The handoff')
         assert.equal((await drive()).state.tick,'0')
       }
     }

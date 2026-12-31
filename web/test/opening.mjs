@@ -14,17 +14,23 @@ try{
     page.on('console',m=>{if(m.type()==='error'||/validation error|shader error/i.test(m.text()))errors.push(m.text().slice(0,180))})
     const shot=label=>page.screenshot({path:dir+'/'+key+'-'+label+'.jpg',quality:93})
     const read=ms=>page.evaluate(async ms=>{await window.advanceTime(ms);return JSON.parse(window.render_game_to_text())},ms)
-    const visit=async file=>{
-      await page.goto(base+'/'+file+'.html?manual&probe&mute&'+(large?'backend=gpu&quality=high':'backend=gl&quality=low'))
+    const visit=async(file,query='')=>{
+      await page.goto(base+'/'+file+'.html?manual&probe&mute&'+(large?'backend=gpu&quality=high':'backend=gl&quality=low')+query)
       await page.waitForFunction(()=>window.render_game_to_text&&document.querySelector('#loading')?.hidden,null,{timeout:80000})
     }
     try{
+      const handoff=async art=>{
+        assert.equal(art.variant,5)
+        assert.equal(art.name,'The handoff')
+        assert.equal(art.crew.length,3)
+        assert.equal(await page.locator('#nextScene,#nextCard,#edition,#picture').count(),0)
+        assert.equal(await page.locator('a[href*="opening="]').count(),0)
+      }
       await visit('signal')
       const first=await read(0)
-      await shot('01')
+      await shot('handoff')
       assert.equal(first.mode,'ready')
-      assert.equal(first.art?.crew?.length,3)
-      assert.equal(first.art.variant,1)
+      await handoff(first.art)
       const second=await read(540)
       assert.equal(first.tick,second.tick)
       assert.equal(second.art.age>first.art.age,width>=720)
@@ -33,18 +39,6 @@ try{
       const frozen=(await read(340)).art
       assert.equal(frozen.age===second.art.age,width>=720)
       if(width<720)await page.locator('#artMotion').click()
-      const all=process.env.CONTACT==='1'
-      if(all){
-        for(let i=2;i<=10;i++){
-          await page.locator('#nextScene').click()
-          const card=await read(0)
-          assert.equal(card.art.variant,i)
-          assert.equal(card.tick,first.tick)
-          await shot(String(i).padStart(2,'0'))
-        }
-        await page.locator('#nextScene').click()
-        assert.equal((await read(0)).art.variant,1)
-      }
       await page.locator('#artMotion').click()
       const t=performance.now()
       for(let i=0;i<16;i++){
@@ -64,10 +58,20 @@ try{
         const title=await read(0)
         await shot('game')
         assert.equal(title.mode,'title')
-        assert.equal(title.opening.art.crew.length,3)
+        await handoff(title.opening.art)
         assert.equal(title.state.tick,'0')
         await read(3900)
         await shot('game-moved')
+        if(key==='gpu'||key==='gl'){
+          for(const file of ['flight','signal']){
+            for(const old of ['1','4','5','10','dawn']){
+              await visit(file,'&opening='+old)
+              const s=await read(0)
+              await handoff(s.opening?.art??s.art)
+              assert.equal(String(s.state?.tick??s.tick),'0')
+            }
+          }
+        }
       }
       assert.deepEqual(errors,[])
       console.log(key,first.backend,first.art.name,frameTime,'ms / driven frame including four screenshots')

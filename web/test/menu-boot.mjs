@@ -38,8 +38,7 @@ try{
       assert.equal(site.length,0,'terrain competed with the worker')
       assert.ok(!await page.evaluate(()=>!!window.render_game_to_text),'no simulated state before core')
       await shot('before')
-      await click('nextCard')
-      await page.waitForFunction(()=>document.querySelector('#nextCard').innerText.includes('02'))
+      assert.equal(await page.locator('#nextCard').count(),0)
       await click('motion')
       const motion=await page.innerText('#motion')
       assert.equal(motion,high?'Play animation':'Pause animation')
@@ -66,7 +65,7 @@ try{
       await title()
       assert.equal(await page.innerText('#motion'),motion)
       assert.ok(!await page.locator('#siteProgress').isVisible())
-      assert.equal(await page.evaluate(()=>JSON.parse(window.render_game_to_text()).opening.art.variant),2)
+      assert.equal(await page.evaluate(()=>JSON.parse(window.render_game_to_text()).opening.art.name),'The handoff')
       assert.equal(await page.evaluate(()=>JSON.parse(window.render_game_to_text()).state.tick),tick)
       await shot('restored')
       await page.keyboard.press('f')
@@ -78,7 +77,7 @@ try{
       await shot('launch')
       assert.ok(!await page.locator('#siteProgress').isVisible())
       assert.deepEqual(errors,[])
-      console.log(kind,time,'ms, pilot held then scenery held, both cancelled, restored scene 2 before launch',tick,state.tick,progress)
+      console.log(kind,time,'ms, pilot held then scenery held, both cancelled, restored The handoff before launch',tick,state.tick,progress)
     }catch(e){await shot('failed');throw e}
     finally{resume();fly();await page.close()}
   }

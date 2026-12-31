@@ -4,47 +4,24 @@ import {saathi} from './workshop/saathi'
 import type {OpeningEarth} from './opening-earth'
 import {portraitGlass} from './portrait-glass'
 import {bounce} from './bounce'
-import {low,options} from './platform'
+import {low} from './platform'
 
 // This is separate title artwork. These times and poses never enter a flight.
 // Positions are projected onto an eight-unit composition plane. Depth controls
 // perspective. The models keep their own dimensions throughout.
-type Mark=[number,number,number,number]
-type Design={name:string,sat:Mark,swim:Mark,watch:Mark,wave:Mark,earth:[number,number,number],sun:number}
-const studies:Design[]=[
-  {name:'The long way back',sat:[-1.28,1.59,2.15,.19],swim:[.94,-.74,6.23,.77],
-    watch:[-2.56,-.58,-2.5,-.51],wave:[2.25,1.91,-1.84,-.41],earth:[-.075,1.52,1.04],sun:0},
-  {name:'Window seat',sat:[1.35,.92,-.2,.54],swim:[-1.61,-.55,5.1,-.5],
-    watch:[1.66,-1.6,-2.7,.65],wave:[-.94,2.02,-5,.8],earth:[-.11,.55,.48],sun:1},
-  {name:'Solar sail',sat:[.12,.1,3.7,1.07],swim:[-1.96,1.47,.4,-2.1],
-    watch:[2.22,-.81,-1,.82],wave:[-1.9,-1.85,-1.6,-.9],earth:[.46,1.58,.83],sun:2},
-  {name:'Night shift',sat:[.42,-.91,.86,.14],swim:[-1.55,1.35,3.24,-2.42],
-    watch:[2.17,.88,-2.48,2.83],wave:[-2.58,-1.08,-4.8,-.8],earth:[.3,.55,.47],sun:3},
-  {name:'The handoff',sat:[-.18,1.43,1.81,.09],swim:[-1.56,-1.52,3.77,-.85],
-    watch:[1.43,-1.34,1.89,.54],wave:[2.48,1.57,-2.3,-.45],earth:[.74,1.2,.84],sun:1},
-  {name:'Upside down',sat:[-.29,-1.35,1.6,-.48],swim:[.66,1.66,3.99,2.8],
-    watch:[2.4,-.82,-2.66,.46],wave:[-2.07,1.01,-1.74,-.63],earth:[.48,-.56,.84],sun:0},
-  {name:'Formation',sat:[-.05,.01,-.45,-.04],swim:[-2.46,.36,2.48,-1.42],
-    watch:[2.45,-.75,1.34,1.38],wave:[.25,2.27,-.6,3.05],earth:[.05,1.91,1.32],sun:2},
-  {name:'Blue hour',sat:[-.78,.13,1.65,-.97],swim:[1.75,1.19,3.2,1.88],
-    watch:[-2.29,-1.34,.05,-.57],wave:[1.54,-1.74,-3.2,1.08],earth:[.8,.72,.64],sun:3},
-  {name:'Last light',sat:[.48,.46,2.98,.36],swim:[-.12,-2.02,1.64,-.28],
-    watch:[-2.17,1.65,-3.38,-2.19],wave:[2.29,-1.64,-2.92,-.56],earth:[.25,1.17,.5],sun:1},
-  {name:'Family portrait',sat:[.03,-1.16,2.92,-.05],swim:[.17,1.32,1.85,-.25],
-    watch:[2.26,1.07,-.64,.51],wave:[-1.92,.87,.81,-.61],earth:[.49,2.93,2.4],sun:0}
-]
+type Mark=readonly [number,number,number,number]
+const handoff={
+  sat:[-.18,1.43,1.81,.09],swim:[-1.56,-1.52,3.77,-.85],
+  watch:[1.43,-1.34,1.89,.54],wave:[2.48,1.57,-2.3,-.45],earth:[.74,1.2,.84]
+} as const
 const V=T.Vector3
 const pi=Math.PI
-const phase=Number(options.get('opening'))
-export const classic=options.get('opening')==='dawn'
-export const firstCard=Number.isInteger(phase)&&phase>=1&&phase<=studies.length?phase:1
-export const cardName=(n:number)=>studies[n-1].name
 
-// Project the title globe into the selected composition. The mission cameras
+// Project the title globe into the handoff. The mission cameras
 // and the full flight atmosphere are independent of this art direction.
-function frameEarth(c:T.PerspectiveCamera,n:number){
+function frameEarth(c:T.PerspectiveCamera){
   const w=innerWidth,h=innerHeight,portrait=w<h
-  const [x,y,r]=studies[n-1].earth
+  const [x,y,r]=handoff.earth
   const scale=portrait?.58:1
   const distance=c.position.length()
   const tangent=Math.sqrt(Math.max(.001,distance*distance-1))
@@ -144,8 +121,8 @@ export function orbitalCover(planet:OpeningEarth){
   const lens=new T.PerspectiveCamera(37,1,.05,60)
   lens.position.z=distance
   const stars=pinLights()
-  const key=new T.DirectionalLight(0xfff0d8,4.05)
-  const edge=new T.DirectionalLight(0x9acbff,5.75)
+  const key=new T.DirectionalLight(0xffc987,4.05)
+  const edge=new T.DirectionalLight(0x98d1ff,5.75)
   const fill=new T.HemisphereLight(0x7aa0cd,0x82baff,.55)
   actors.environment=bounce(false)
   actors.environmentIntensity=.46
@@ -174,45 +151,31 @@ export function orbitalCover(planet:OpeningEarth){
   for(const astronaut of crew)glass.fit(astronaut.suit,astronaut.visor)
   const leash=line()
   actors.add(sat,...crew.map(p=>p.suit),key,edge,fill,leash.mesh)
-  const light=[
-    {key:[-4,3.6,2.6],tint:0xffedd7,rim:0x6ab6ff},
-    {key:[4,1.2,1.9],tint:0xffc987,rim:0x98d1ff},
-    {key:[1,5,2.8],tint:0xf1f7ff,rim:0xffce8a},
-    {key:[-3,-1.2,2.1],tint:0x91caff,rim:0xffb873}
-  ]
+  key.position.set(4,1.2,1.9).setLength(16).add(key.target.position)
+  edge.position.set(-key.position.x,-.8,-3.1)
   const place=(node:T.Group,mark:Mark,dx:number,dy:number,pitch:number,yaw:number,roll:number)=>{
     const [x,y,z,r]=mark
     const k=1-z/distance
     node.position.set((x+dx)*k,(y+dy)*k,z)
     node.rotation.set(pitch,yaw,r+roll,'ZXY')
   }
-  let age=0,variant=firstCard
-  function draw(renderer:T.WebGPURenderer,t:number,n:number,title:HTMLElement){
-    const design=studies[n-1]
-    const globe=planet.frame(t,design.sun,n)
-    const limb=frameEarth(globe,n)
+  let age=0
+  function draw(renderer:T.WebGPURenderer,t:number,title:HTMLElement){
+    const globe=planet.frame(t)
+    const limb=frameEarth(globe)
     renderer.render(planet.field,globe)
     age=t
-    variant=n
     const w=innerWidth,h=innerHeight
     const bounds=title.getBoundingClientRect()
     const stack=w<h&&bounds.left<w*.25
     const ceiling=stack&&title.id==='intro'?111:Math.min(80,h*.119)
     const height=stack?Math.max(90,bounds.top-ceiling):h*.83
     const width=stack?w*.99:Math.max(w*.38,bounds.left)
-    // Allow the outstretched glove and fins of the widest studies to clear
-    // the edge for the full stroke, including at 4:3.
-    const span=n===7?.83:n===6||n===9?.89:n===2?.95:1
-    const diameter=Math.min(width*.99,height*(stack?1.13:1.21))*span
+    const diameter=Math.min(width*.99,height*(stack?1.13:1.21))
     lens.fov=T.MathUtils.radToDeg(2*Math.atan(4*h/(diameter*distance)))
     const x=width*.5,y=stack?ceiling+height*.49:h*.475
     lens.setViewOffset(w,h,w*.5-x,h*.5-y,w,h)
     lens.updateProjectionMatrix()
-    const rig=light[design.sun]
-    key.position.fromArray(rig.key).setLength(16).add(key.target.position)
-    key.color.setHex(rig.tint)
-    edge.position.set(-key.position.x,-.8,-3.1)
-    edge.color.setHex(rig.rim)
     const phase=t*2*pi/12
     const cycle=.5-.5*Math.cos(phase)
     // Slapstick swim strokes can't propel an astronaut. The torso rolls
@@ -220,12 +183,12 @@ export function orbitalCover(planet:OpeningEarth){
     const slack=1-T.MathUtils.smoothstep(cycle,.57,1)
     const reach=.32*Math.sin(phase-.7)-.3*cycle+.51*T.MathUtils.smoothstep(cycle,.84,1)
     const yaw=.45*Math.sin(phase+.54)
-    place(sat,design.sat,.075*Math.cos(phase),.06*Math.sin(phase),.74+.14*Math.cos(phase),-.6+yaw*.56,.06*Math.sin(phase))
+    place(sat,handoff.sat,.075*Math.cos(phase),.06*Math.sin(phase),.74+.14*Math.cos(phase),-.6+yaw*.56,.06*Math.sin(phase))
     const [swimmer,watcher,waver]=crew
-    const angle=design.swim[3]
-    const move=new V(design.sat[0]-design.swim[0],design.sat[1]-design.swim[1],0).normalize()
+    const angle=handoff.swim[3]
+    const move=new V(handoff.sat[0]-handoff.swim[0],handoff.sat[1]-handoff.swim[1],0).normalize()
     const paddle=phase*8+.36
-    place(swimmer.suit,design.swim,reach*move.x,.07*Math.cos(phase)+reach*move.y,.13*Math.sin(paddle),
+    place(swimmer.suit,handoff.swim,reach*move.x,.07*Math.cos(phase)+reach*move.y,.13*Math.sin(paddle),
       pi-.38*Math.sin(angle)-.26*Math.sin(paddle),.12*Math.cos(paddle)-.18*Math.sin(phase))
     swimmer.pose(side=>{
       const swing=paddle+(side>0?pi:0),b=Math.cos(swing),v=.5+.5*Math.sin(swing)
@@ -233,10 +196,10 @@ export function orbitalCover(planet:OpeningEarth){
       return {hand:new V(side*(.39+.42*v),.44+.63*b,-.14-.46*(1-v)),wrist:.3*Math.sin(swing)-.12,
         foot:new V(side*(.25+.075*side*Math.sin(paddle)),-.78+.09*kick,.125+.265*kick)}
     })
-    place(watcher.suit,design.watch,.08*Math.cos(phase),.09*Math.sin(phase),-.18,pi-.65,-.18*Math.sin(phase+.3))
+    place(watcher.suit,handoff.watch,.08*Math.cos(phase),.09*Math.sin(phase),-.18,pi-.65,-.18*Math.sin(phase+.3))
     watcher.pose(side=>({hand:new V(side*(side>0?.57:.675),side>0?.31:.78,-.53),
       wrist:.24,foot:new V(side*.28,side>0?-.62:-.81,side>0?.43:.16)}))
-    place(waver.suit,design.wave,.12*Math.sin(phase-.3),-.13*Math.cos(phase),.13,pi+.31,.13*Math.sin(phase-.3))
+    place(waver.suit,handoff.wave,.12*Math.sin(phase-.3),-.13*Math.cos(phase),.13,pi+.31,.13*Math.sin(phase-.3))
     waver.pose(side=>({hand:side<0?new V(-.62,.22,-.39):new V(.55+.22*Math.sin(phase*6),1.01+.07*Math.cos(phase*6),-.18),
       wrist:side>0?-.34+.38*Math.sin(phase*6):.33,foot:new V(side*(.27+.08*Math.cos(phase)),-.79+.075*side,.22)}))
     glass.update(sat,key)
@@ -247,6 +210,6 @@ export function orbitalCover(planet:OpeningEarth){
     stars(renderer,limb)
     renderer.render(actors,lens)
   }
-  return {draw,report:()=>({variant,triangles,shadows:key.castShadow,name:cardName(variant),age,satellite:sat.position.toArray(),
+  return {draw,report:()=>({variant:5,triangles,shadows:key.castShadow,name:'The handoff',age,satellite:sat.position.toArray(),
     crew:crew.map(({suit})=>[...suit.position.toArray(),...suit.quaternion.toArray()])})}
 }

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- SITARA and First Signal now open on [The handoff](documentation/first-signal.md#opening-studies), previously scene 5. The scene picker and other compositions are gone. Pause and reduced motion still work.
+
 - Search saved rockets, examples, missions and flight history in **My rockets**. Inspect the actual design from four angles and compare launch mass, thrust and ideal Δv before opening it. The separate flight action preserves the original run.
 
 - First flight and Quick launch have a desktop layout with a persistent attitude ball, speed frame switch, active fuel levels and a direct map button. The early chase view leaves room for the controls at normal zoom.
@@ -10,7 +12,7 @@
 
 - The desktop flight map now follows short arcs, separates the recorded trail from an estimated coast and fits a full orbit with live high and low markers. The control hints reflect the current input mode.
 
-- The opening scenes and hangar respond while flight scenery downloads. See the Earth and satellite reflected in the crew visors, the new gloves and the illuminated subcontinent in Night shift. A pending First Signal launch can be cancelled without advancing time.
+- The opening and hangar respond while flight scenery downloads. See the Earth and satellite reflected in the crew visors. A pending First Signal launch can be cancelled without advancing time.
 
 - The [hangar](documentation/desktop-play.md#slow-connections) can assemble rockets before the launch site arrives. Cancel a pending launch, keep editing or retry a missing download with the same rocket.
 
@@ -18,9 +20,9 @@
 
 - [The desktop hangar](documentation/desktop-play.md#build-and-fly) has 47 illustrated parts, fuel and diameter hints, and separate hand and automatic launches. In flight, the throttle and stability switches flank the attitude ball. The [playable challenge](https://sitara-first-signal.vercel.app/) and full game are available from the same site.
 
-- The [desktop opening](documentation/desktop-play.md) leads with four playable choices. Both title screens let players change the animated composition and see the three detailed suits up close.
+- The [desktop opening](documentation/desktop-play.md) leads with four playable choices.
 
-- [Opening studies](documentation/first-signal.md#opening-studies) let players choose between ten animated compositions. The [standalone preview](documentation/challenge-package.md) preserves all seven elevation grids through lossless packing.
+- The [standalone preview](documentation/challenge-package.md) preserves all seven elevation grids through lossless packing.
 
 - [First Signal](documentation/first-signal.md) adds a three-shot flight challenge, real photo downloads, best score and a playable version log. The original missions and open sandbox remain available.
 

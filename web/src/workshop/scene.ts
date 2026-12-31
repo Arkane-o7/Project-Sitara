@@ -669,11 +669,11 @@ export async function openScene(canvas:HTMLCanvasElement,entry:'build'|'title'='
     chart.caption(outer,mode==='map',s,width,height)
   }
   let art:ReturnType<typeof orbitalCover>|undefined
-  function cover(planet:OpeningEarth,age:number,n:number,title:HTMLElement){
+  function cover(planet:OpeningEarth,age:number,title:HTMLElement){
     resize()
     renderer.clear()
     art??=orbitalCover(planet)
-    art.draw(renderer,age,n,title)
+    art.draw(renderer,age,title)
   }
   function draw(s:State,route?:Route,path?:PlanetRoute){
     resize()

@@ -1,6 +1,5 @@
 import {decodeKey} from './keyboard'
 import {selector as $,options} from './platform'
-import {menuCard} from './title-menu'
 
 // Cancellable exclusively while waiting for resources. Once the first
 // command has been issued, the existing flight transition owns the clock.
@@ -90,15 +89,14 @@ export function menuEntry(){
   }
   function browse(paint:(age:number)=>void,moving:()=>boolean,motion:(value:boolean)=>void,guide:(on:boolean)=>void){
     const manual=options.has('manual')
-    let previous=performance.now(),age=0,request=0,last=0,w=0,h=0
+    let previous=performance.now(),age=0,request=0,w=0,h=0
     let restore:ReturnType<typeof wait>|undefined
     let pending:HTMLButtonElement|undefined
     function draw(now:number){
       if(!document.hidden){
         const live=!manual&&moving()
         if(live)age+=Math.max(0,Math.min(.1,(now-previous)/1000))
-        if(live||last!==menuCard||w!==innerWidth||h!==innerHeight){
-          last=menuCard
+        if(live||w!==innerWidth||h!==innerHeight){
           w=innerWidth
           h=innerHeight
           paint(age)
@@ -121,7 +119,7 @@ export function menuEntry(){
     }
     const click=(e:MouseEvent)=>{
       const el=(e.target as HTMLElement).closest('button')
-      if(!el||el.id==='nextCard'||el.id==='homeTools')return
+      if(!el||el.id==='homeTools')return
       if(el.id==='motion'){motion(!moving());return}
       choose(el)
     }

@@ -1,7 +1,6 @@
 import './flight.css'
 import {titleMenu} from './title-menu'
 import {menuEntry} from './menu-entry'
-import {classic} from './orbital-cover'
 import {describeAim} from './flight-cues'
 import {describeEntry} from './entry-cue'
 import {describeBurn} from './burn-cue'
@@ -60,7 +59,6 @@ const canvas=$<HTMLCanvasElement>('canvas')
 const camera=$<HTMLSelectElement>('#camera'),rate=$<HTMLSelectElement>('#rate')
 const drawer=$<HTMLDialogElement>('#drawer'),body=$('#body')
 const hud=$('#hud'),home=$('#home'),primary=$<HTMLButtonElement>('#primary')
-home.classList.toggle('orbital',options.get('opening')!=='dawn')
 const hidden=(node:HTMLElement,value:boolean)=>{if(node.hidden!==value)node.hidden=value}
 function text(css:string,s:string) {
   const node=$(css)
@@ -137,7 +135,7 @@ async function start(){
   $<HTMLAnchorElement>('#hangarOpen').search='parts&'+labOptions.toString()
   $<HTMLAnchorElement>('#historyOpen').search=labOptions.toString()
   $('#resume').hidden=!stored()
-  const interactive=!classic&&!options.has('practice')&&!options.has('shot')&&options.get('fly')!=='1'
+  const interactive=!options.has('practice')&&!options.has('shot')&&options.get('fly')!=='1'
   const read=pilot.run('read')
   // Keep this promise observed even if loading the renderer itself fails.
   void read.catch(()=>{})
@@ -1930,6 +1928,7 @@ async function start(){
   }
 }
 const studioURL=new URL(location.href)
+studioURL.searchParams.delete('opening')
 studioURL.searchParams.set('film','launch')
 $<HTMLAnchorElement>('#directFilm').href=studioURL.href
 if(options.has('film'))import('./film/studio').then(m=>m.openStudio(canvas,pilot)).catch(problem)

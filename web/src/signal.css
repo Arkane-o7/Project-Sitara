@@ -128,25 +128,17 @@ h2:focus{outline:none}
  #last{top:23%;font-size:.82rem}
 }
 
-#covers{display:flex;gap:7px;position:absolute;left:5vw;bottom:10vh}
-#covers button{font-size:.88rem;background:#051324b8;border-color:#abc1e14a;backdrop-filter:blur(6px);min-width:44px}
-#covers button:hover{background:#22415d}
-#nextScene{gap:14px}
-#edition{font:600 .79rem ui-monospace,monospace;color:var(--glow)}
+#artMotion{position:absolute;left:5vw;bottom:10vh;font-size:.88rem;background:#051324b8;border-color:#abc1e14a;backdrop-filter:blur(6px);min-width:44px}
+#artMotion:hover{background:#22415d}
 [data-mode=ready] #shade{background:linear-gradient(90deg,transparent 31%,#04102730 46%,#051325e6 71%,#061020f5),linear-gradient(0deg,#020a17c6,transparent 19%)}
-@media (max-width:930px){#covers{bottom:5vh;left:3vw}}
+@media (max-width:930px){#artMotion{bottom:5vh;left:3vw}}
 @media (orientation:portrait) and (max-width:930px){
- #covers{left:4vw;bottom:auto;right:4vw;top:64px;gap:5px;justify-content:space-between;pointer-events:none}
- #covers button{padding:0 10px;pointer-events:auto}
- #picture{display:none}
- #nextScene{gap:7px}
+ #artMotion{left:4vw;bottom:auto;top:64px;padding:0 10px}
  #intro{left:6%;width:88%;top:auto;bottom:max(3.2vh,env(safe-area-inset-bottom));transform:none}
  [data-mode=ready] #shade{background:linear-gradient(#030c1bb5,transparent 18%,transparent 40%,#051225e0 58%,#071529 96%)}
 }
 @media(max-height:550px) and (orientation:landscape){
- #covers{bottom:2.8vh}
- #covers button{padding:0 8px;font-size:.79rem}
- #nextScene{gap:8px}
+ #artMotion{bottom:2.8vh;padding:0 8px;font-size:.79rem}
 }
 
 /* Shared desktop title treatment. Leave space for the off-axis Earth. */
@@ -171,9 +163,6 @@ h2:focus{outline:none}
  #intro .sub{font-weight:500;font-size:clamp(13px,1vw,16px);margin-top:1.15em;color:#9db1cb}
  [data-mode=ready] footer{padding:0 var(--inset);bottom:calc(var(--inset)*.6 + 12px);justify-content:flex-end}
  [data-mode=ready] #caption{display:none}
- #covers{left:var(--inset);bottom:calc(var(--inset)*.6)}
- #covers button{font-weight:530;font-size:clamp(14px,1.05vw,18px);border-radius:9px}
- #artMotion{padding:0 11px}
- #nextScene #edition{font:500 .85em system-ui;font-variant-numeric:tabular-nums}
+ #artMotion{left:var(--inset);bottom:calc(var(--inset)*.6);padding:0 11px;border-radius:9px}
 }
 @media(max-width:949px),(max-height:569px){#speaker svg{display:none}}
