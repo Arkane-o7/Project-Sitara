@@ -13,11 +13,11 @@ function lesson(step:Step,f:Snapshot):Lesson{
     case 'start':return f.phase==='countdown'&&!f.hold&&f.authority===1&&!f.pilot?.manualStages?
       ['Ready for liftoff','You steer. Staging is automatic.','Start countdown · Space']:
       ['Flight paused','The clock stops while you look around.','Resume · Space']
-    case 'count':return ['Watch for liftoff',f.authority?'The rocket ignites automatically. Wait for the arrows to light up.':'Autopilot will steer after ignition.']
+    case 'count':return ['Watch for liftoff',f.authority?'Steering unlocks at liftoff.':'Autopilot will steer after ignition.']
     case 'hold':return ['Countdown on hold',f.range.manual?'The flight director must release the hold.':hint('Release the hold when ready · H')]
     case 'steer':return ['Try a small turn',hint('Lower the nose with ↑ · W')]
     case 'release':return ['Release the controls','Let go to return to the guided path.']
-    case 'map':return ['Steering complete','See where your flight is heading.','Open orbit map · 4']
+    case 'map':return ['Turn complete','Check your projected path.','Open orbit map · 4']
     case 'coast':return ['Watch the climb',f.attached&3?'The boosters separate automatically.':'The upper stage builds horizontal speed.','Request 10× time · 2']
     case 'fast':return [f.rate>1?'Time accelerated':'Speed limited','Return to normal time to practise steering.','Normal time · 1']
     case 'direct':return ['Direct steering','Let go to keep your new aim. Select Direct to switch to autopilot.']
@@ -109,7 +109,10 @@ export function flightSchool(run:()=>void,map:()=>void,rate:(value:number)=>void
       p.manualStages?(p.ready==='none'?'manual':'stage'):
       !f.authority?'auto':f.authority===2?'direct':f.requested>1?'fast':
       moving?'release':!steered?'steer':!mapped?'map':'coast'
-    const [heading,description,action]=lesson(step,f)
+    const [heading,description,label]=lesson(step,f)
+    const docked=desktopAscent(f)&&f.phase==='countdown'
+    const action=docked?label?.split(' · ')[0]:label
+    go.title=docked&&label?label:''
     if(root.dataset.step!==step)root.dataset.step=step
     if(title.textContent!==heading)title.textContent=heading
     if(detail.textContent!==description)detail.textContent=description

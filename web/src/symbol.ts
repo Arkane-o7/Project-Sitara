@@ -1,5 +1,6 @@
 // SITARA's drawn interface glyphs share one 24-unit grid.
 const lines={
+  keys:'M2 5h20v14H2zM5 9h.5m3 0H9m3 0h.5m3 0h.5m3 0h.1M5 12h.5m3 0H9m3 0h.5m3 0h.5m3 0h.1M8 15.5h8',
   engine:'M5 4h14M7 4v4h10V4M9 8q0 6-4 11 7 2 14 0-4-5-4-11M8 13h8',
   joint:'M4 8a8 3 0 1 1 16 0 8 3 0 1 1-16 0ZM4 8v7a8 3 0 1 0 16 0V8M8 12v4m8-4v4',
   fin:'M6 3h3l10 13v4H6ZM6 3v17M8 18h9',

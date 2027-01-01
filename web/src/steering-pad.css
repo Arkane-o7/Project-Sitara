@@ -1,0 +1,11 @@
+#hud #stickKeys.padClosed,#flight #dpad.padClosed{display:none}
+#hud #piloting button.padToggle,#flight #steering button.padToggle{
+ flex:0 0 44px;width:44px;height:44px;min-width:44px;padding:0;
+ display:flex;align-items:center;justify-content:center;color:#c2d4e6
+}
+#hud #piloting .padToggle[aria-expanded=true],#flight #steering .padToggle[aria-expanded=true]{
+ color:#9cf2de;background:#163840
+}
+#flight #steering .padToggle{grid-column:3;grid-row:1}
+#flight #steering:has(.padToggle:not([hidden])){grid-template-columns:auto minmax(0,1fr) 44px;column-gap:4px}
+#flight #steering:has(.padToggle:not([hidden])) #assist{padding-inline:5px}

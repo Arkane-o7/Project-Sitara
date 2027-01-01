@@ -1,95 +1,99 @@
-/* Desktop launch. Keep the horizon on the thrust line. The captions,
-   camera and mission controls belong to the top corners, away from it. */
+/* The same controls stay in the focus order when the HUD condenses. */
+#hud .deckIcon{display:none}
 #hud.ascentDeck{
  --x:clamp(14px,1.7vw,38px);--y:clamp(14px,2.3vh,28px);
  --width:clamp(272px,21vw,340px);
- --ink:#f6f8ff;--soft:#bbcbdb;--glow:#8af1d6;--key:#ffb56a;
- --deck:linear-gradient(127deg,#112133ee,#081420ee 70%);--edge:#dbeafa25;
- --tile:#203449;--mono:system-ui,sans-serif;
+ --ink:#f7fbff;--soft:#b6c8d9;--glow:#85f0d7;--key:#ffbc76;
+ --deck:linear-gradient(130deg,#071524eb,#07111ee0);--edge:#c2dcfa30;
+ --mono:system-ui,sans-serif;
  font:500 15px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums;
- text-shadow:none;color:var(--ink);background:linear-gradient(#020c1db0,#07142300 21%,#07142300 74%,#0209168f)
+ color:var(--ink);text-shadow:none;
+ background:linear-gradient(#020916e8,transparent 20%,transparent 67%,#01081699)
 }
 #hud.ascentDeck :is(button,select){
- border-radius:10px;white-space:nowrap;
- font-family:inherit;font-size:14px;font-weight:570;min-width:44px;letter-spacing:0
+ border-radius:6px;white-space:nowrap;min-width:44px;min-height:44px;
+ font:560 14px system-ui;letter-spacing:0
 }
-#hud.ascentDeck :is(button:not(.bright,#menu),select){
- background:#091625ec;border-color:var(--edge);color:var(--ink)
-}
-#hud.ascentDeck :is(button:not(.bright,#menu),select):hover{background:#29445e}
+#hud.ascentDeck :is(button:not(.bright,#menu),select){background:transparent;border:none;color:var(--ink)}
+#hud.ascentDeck :is(button:not(.bright),select):hover{background:#cbeaff22}
 #hud.ascentDeck button.bright{background:var(--key);color:#211205;border:0;font-weight:670}
-#hud.ascentDeck button.bright:hover{background:#ffc281}
-#hud.ascentDeck :is(button,select):focus-visible{outline:3px solid var(--key);outline-offset:2px}
-#hud.ascentDeck .flightLeft{gap:9px}
-#hud.ascentDeck #menu{gap:10px;padding:0 9px 0 0;font-size:14px;letter-spacing:.18em}
-#hud.ascentDeck #menu img{width:34px}
+#hud.ascentDeck button.bright:hover{background:#ffcf98}
+#hud.ascentDeck :is(button,select):focus-visible{outline:2px solid var(--key);outline-offset:-2px}
+#hud.ascentDeck :is(header,footer){top:5px;height:44px;gap:0}
+#hud.ascentDeck .flightLeft,#hud.ascentDeck .controls{gap:0}
+#hud.ascentDeck #menu{padding:0}
+#hud.ascentDeck #menu img{width:25px}
+#hud.ascentDeck :is(#menu,#showSystems,#captureOpen) span{display:none}
+#hud.ascentDeck #showSystems.caution{color:var(--key)}
 #hud.ascentDeck .clock{
- display:flex;align-items:center;gap:12px;
- padding:8px 15px;background:#081524ea;border:1px solid var(--edge);
- border-radius:12px;box-shadow:0 6px 24px #04122524
+ display:flex;align-items:center;gap:10px;white-space:nowrap;
+ text-shadow:0 2px 6px #010916
 }
-#hud.ascentDeck #met{font:640 clamp(16px,1.25vw,22px)/1.4 system-ui;font-variant-numeric:tabular-nums}
-#hud.ascentDeck .phaseRow{border-left:1px solid var(--edge);padding-left:12px}
-#hud.ascentDeck #phase{font:600 14px/1.3 system-ui;letter-spacing:0;text-transform:capitalize;color:var(--key)}
-#hud.ascentDeck #rateNote{top:calc(var(--y) + 104px);font:540 13px/1.35 system-ui;letter-spacing:0;text-transform:none}
-#hud.ascentDeck #rateNote:not(:empty){background:#081422de;padding:5px 10px;border-radius:7px}
-#hud.ascentDeck .controls{gap:5px}
-#hud.ascentDeck #pause{font:700 17px/1 system-ui}
-#hud.ascentDeck #captureOpen svg{color:var(--key)}
+#hud.ascentDeck #met{font:600 clamp(14px,1.14vw,18px) system-ui;font-variant-numeric:tabular-nums}
+#hud.ascentDeck .phaseRow{border-left:1px solid #ffffff50;padding-left:10px}
+#hud.ascentDeck #phase{font:650 10px system-ui;letter-spacing:.14em;text-transform:uppercase;color:var(--key)}
+#hud.ascentDeck #rateNote{top:49px;font:540 13px/1.35 system-ui;letter-spacing:0;text-transform:none}
+#hud.ascentDeck #pause{font:700 14px/1 system-ui}
+#hud.ascentDeck #rate{width:65px;padding:0 3px;font-size:12px}
+#hud.ascentDeck #captureOpen{padding:0}
+#hud.ascentDeck #captureOpen svg{color:var(--ink);width:17px;height:17px}
 #hud.ascentDeck footer{
- bottom:auto;top:calc(var(--y) + 50px);gap:6px;justify-content:flex-start
+ bottom:auto;left:calc(var(--x) + 88px);right:calc(var(--x) + 153px);
+ justify-content:flex-start
 }
-#hud.ascentDeck footer :is(button,select){padding:0 13px}
-#hud.ascentDeck #camera{width:156px}
-#hud.ascentDeck #lessonMap{order:-1}
-#hud.ascentDeck #lessonMap:after{content:'4';font:580 12px system-ui;border:1px solid #abc2dc66;padding:1px 6px;border-radius:5px;margin-left:12px;color:var(--soft)}
-#hud.ascentDeck #howTo{margin-left:auto;color:var(--glow)}
+#hud.ascentDeck:has(#recordStop:not([hidden])) footer{right:calc(var(--x) + 235px)}
+#hud.ascentDeck #camera{width:102px;padding:0 5px;font-size:12px}
+#hud.ascentDeck #lessonMap{order:-1;padding:0 6px;font-size:12px}
+#hud.ascentDeck #howTo{margin-left:auto}
+#hud.ascentDeck .deckIcon{display:block;width:16px;height:16px}
+#hud.ascentDeck :is(header,footer) :is(#showSystems,#howTo,#fullPanel,#missionControl,#log,#inspect):has(.deckIcon){
+ width:44px;min-width:44px;font-size:0;gap:0;padding:0;color:#d6e3ef
+}
+#hud.ascentDeck #showSystems i{font-size:16px;color:var(--key)}
 #hud.ascentDeck #cue,#hud.ascentDeck #caption{
- top:calc(var(--y) + 104px);left:var(--x);right:auto;transform:none;
+ position:fixed;top:49px;left:var(--x);right:auto;transform:none;
  bottom:auto;margin:0;text-align:left;width:fit-content;max-width:var(--width);
- font:540 13px/1.36 system-ui;color:#e9f4ff;letter-spacing:0;border-radius:8px
+ font:500 11px/1.4 system-ui;color:#c4d3df;letter-spacing:0;
+ text-shadow:0 1px 3px #020811,0 1px 7px #020811
 }
-#hud.ascentDeck #cue{position:fixed}
-#hud.ascentDeck #cue:not(:empty),#hud.ascentDeck #caption{background:#06111ee0;padding:6px 10px}
-#hud.ascentDeck #caption{left:auto;right:var(--x)}
-#hud.ascentDeck:has(#rateNote:not(:empty)) #caption{top:calc(var(--y) + 134px)}
+#hud.ascentDeck #caption{left:auto;right:var(--x);text-align:right;padding:0;background:none}
+#hud.ascentDeck:has(#rateNote:not(:empty)) #caption{top:70px}
 #hud.ascentDeck #instruments:has(#launchReadings:not([hidden])){
  top:auto;bottom:var(--y);transform:none
 }
 #hud.ascentDeck #launchReadings,#hud.ascentDeck #procedure.flying{
- width:var(--width);border:1px solid var(--edge);border-radius:17px;
- padding:14px;background:var(--deck);box-shadow:0 6px 28px #020a1b42;
+ width:var(--width);border:1px solid var(--edge);border-radius:9px;
+ padding:0 14px;background:var(--deck);box-shadow:0 5px 18px #020a1b30;
  font-variant-numeric:tabular-nums
 }
 #hud.ascentDeck #procedure.flying{
- bottom:var(--y);max-height:calc(100dvh - 2 * var(--y) - 174px)
+ bottom:var(--y);max-height:calc(100dvh - 2 * var(--y) - 124px)
 }
-#hud.ascentDeck #readTopLine{align-items:center;gap:0 7px;margin:0 0 12px;font:560 14px/1.3 system-ui}
-#hud.ascentDeck #readStage{font-size:15px;letter-spacing:0;color:var(--key)}
-#hud.ascentDeck .readDatum{font:500 12px system-ui;color:var(--soft)}
-#hud.ascentDeck .readHeight b{font:650 24px/1.15 system-ui;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+#hud.ascentDeck #launchReadings{display:flex;flex-direction:column}
+#hud.ascentDeck #readTopLine{align-items:center;margin:9px 0 0;gap:1px 8px}
+#hud.ascentDeck #readStage{font:640 14px system-ui;letter-spacing:.02em;color:var(--key)}
+#hud.ascentDeck .readDatum{font:580 10px system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+#hud.ascentDeck .readHeight b{font:630 23px/1.13 system-ui;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
 #hud.ascentDeck .readHeight span{font:540 14px system-ui}
-#hud.ascentDeck #launchReadings .readTabs{
- border-radius:11px;padding:3px;background:#040d18b0;gap:3px
-}
+#hud.ascentDeck #launchReadings .readTabs{order:1;gap:3px;border-top:1px solid var(--edge);margin-top:10px}
 #hud.ascentDeck #launchReadings .readTabs button{
- font:560 14px system-ui;border:0;background:none;border-radius:8px;color:var(--soft)
+ font:550 12px system-ui;border:0;background:none;border-radius:0;color:var(--soft)
 }
-#hud.ascentDeck #launchReadings .readTabs button[aria-pressed=true]{color:white;background:#2a425c}
-#hud.ascentDeck #launchReadings .readTabs button:hover{background:#213750;color:#fff}
-#hud.ascentDeck #launchReadings .readTable{margin:14px 0 4px;gap:13px}
+#hud.ascentDeck #launchReadings .readTabs button[aria-pressed=true]{color:white;box-shadow:inset 0 -2px var(--key)}
+#hud.ascentDeck #launchReadings .readTabs button:hover{background:#ffffff0f;color:#fff}
+#hud.ascentDeck #launchReadings .readTable{margin:8px 0 0;gap:10px}
 #hud.ascentDeck #launchReadings :is(dd,dt,.readFoot b){font-variant-numeric:tabular-nums;letter-spacing:0;text-transform:none}
-#hud.ascentDeck #launchReadings dt{font:530 13px/1.3 system-ui;color:var(--soft)}
-#hud.ascentDeck #launchReadings dd{font:600 18px/1.4 system-ui;font-variant-numeric:tabular-nums}
-#hud.ascentDeck #launchReadings dd b{font-weight:640}
-#hud.ascentDeck #launchReadings dd span{font:540 13px system-ui;color:var(--soft)}
+#hud.ascentDeck #launchReadings dt{font:520 12px/1.35 system-ui;color:var(--soft)}
+#hud.ascentDeck #launchReadings dd{font:560 17px/1.35 system-ui;font-variant-numeric:tabular-nums}
+#hud.ascentDeck #launchReadings dd b{font-weight:620}
+#hud.ascentDeck #launchReadings dd span{font:530 12px system-ui;color:var(--soft)}
 #hud.ascentDeck #readClimb{color:var(--glow)}
-#hud.ascentDeck .readFoot{margin-top:14px;color:var(--soft);font-size:13px}
+#hud.ascentDeck .readFoot{margin-top:10px;color:var(--soft);font-size:13px}
 #hud.ascentDeck .readFoot b{font:600 14px system-ui}
-#launchBanks{display:grid;gap:8px;margin-top:14px}
+#launchBanks{display:grid;gap:6px;margin-top:9px}
 #launchBanks [data-bank]{display:grid;grid-template-columns:62px minmax(0,1fr) 42px;align-items:center;gap:8px;color:var(--soft);font-size:13px}
 #launchBanks strong{font-weight:600;color:white;text-align:right}
-#launchBanks progress{display:block;width:100%;height:7px;appearance:none;border-radius:4px;border:none;overflow:hidden;background:#31475d;accent-color:#82e4cb}
+#launchBanks progress{display:block;width:100%;height:5px;appearance:none;border-radius:4px;border:none;overflow:hidden;background:#31475d;accent-color:#82e4cb}
 #launchBanks progress::-webkit-progress-bar{background:#31475d}
 #launchBanks progress::-webkit-progress-value{background:#82e4cb}
 #launchBanks progress::-moz-progress-bar{background:#82e4cb}
@@ -117,40 +121,65 @@
 #hud.ascentDeck #navSpeed{color:white;font-weight:660}
 #hud.ascentDeck #launchReadings[data-view=nav] #navFrame{font:560 14px system-ui;font-variant-numeric:tabular-nums}
 #hud.ascentDeck #launchReadings[data-view=nav] #navBall{width:clamp(138px,19vh,196px)}
-#hud.ascentDeck #piloting .pilotModes,#hud.ascentDeck #stickKeys{gap:6px}
+#hud.ascentDeck #piloting .pilotModes{gap:2px;justify-content:space-between;align-items:center}
+#hud #piloting:not(.active) .padToggle{display:none}
 #hud.ascentDeck #piloting button:not(.bright){
- background:var(--tile);border:1px solid var(--edge);color:#eff5ff;font:580 14px system-ui
+ color:#d8e5f2;font:560 13px system-ui;border:0;background:none
 }
-#hud.ascentDeck #piloting button:not(.bright):hover{background:#315171}
-#hud.ascentDeck #piloting #authority{color:var(--glow);background:#17434299;border-color:#77dac752}
-#hud.ascentDeck #piloting #stageMode[aria-pressed=true]{color:var(--key);background:#65381880;border-color:#ffa65368}
-#hud.ascentDeck #piloting #guidance{margin:12px 0;grid-template-columns:min(35%,104px) 1fr;gap:18px}
-#hud.ascentDeck #guidance svg{opacity:.96}
-#hud.ascentDeck .pilotNumbers div{font:500 13px/1.3 system-ui;color:var(--soft)}
-#hud.ascentDeck .pilotNumbers b{font:610 14px/1.25 system-ui;font-variant-numeric:tabular-nums}
-#hud.ascentDeck #piloting #stickKeys button{font:500 21px/1 system-ui;gap:8px}
+#hud.ascentDeck #piloting button:not(.bright):hover{background:#ffffff12}
+#hud.ascentDeck #piloting #stageMode{flex:1.3}
+#hud.ascentDeck #piloting #authority{color:var(--glow);background:none;border:none}
+#hud.ascentDeck #piloting #stageMode[aria-pressed=true]{color:var(--key);background:none}
+#hud.ascentDeck #piloting #guidance{margin:0 0 9px;grid-template-columns:70px 1fr;gap:15px}
+#hud.ascentDeck .pilotNumbers{grid-template-columns:1fr 1fr;gap:6px 12px}
+#hud.ascentDeck .pilotNumbers div{display:grid;gap:1px;font:500 11px/1.2 system-ui;color:var(--soft)}
+#hud.ascentDeck .pilotNumbers b{font:610 14px/1.2 system-ui;font-variant-numeric:tabular-nums}
+#hud.ascentDeck #piloting .padToggle[aria-expanded=true]{color:var(--glow)}
+#hud.ascentDeck #piloting #stickKeys{padding-bottom:10px}
+#hud.ascentDeck #piloting #stickKeys button{font:500 20px/1 system-ui;gap:6px;background:#203449}
 #hud.ascentDeck #piloting #stickKeys kbd{font:600 14px system-ui;color:#f0f6ff}
 #hud.ascentDeck #piloting #stickKeys :is(button[aria-pressed=true],button[aria-pressed=true] kbd){color:#281506;background:var(--key)}
-#hud.ascentDeck.learning #piloting:has(#lesson[data-step=steer]) #stickKeys [data-axis=w]:not([aria-pressed=true]){
- background:#174342;border-color:#92efd9;color:var(--glow)
+#hud.ascentDeck #pilotHint:not(:empty){font-size:13px;padding:0 0 10px;color:var(--soft)}
+#hud.ascentDeck #lesson{padding:12px 0}
+#hud.ascentDeck #lesson strong{font:620 16px/1.3 system-ui;color:white}
+#hud.ascentDeck #lessonDetail{color:#c4d5e7;font-size:13px;margin:3px 0 0}
+#hud.ascentDeck #lesson:not([data-step=start],[data-step=count]){border-top:1px solid var(--edge)}
+#hud.ascentDeck #procedure.flying .bright{font-size:14px;margin:10px 0 12px}
+#hud.ascentDeck #lesson #lessonGo{margin-bottom:0}
+#hud.ascentDeck #lesson:not([data-step=start]) #lessonGo{
+ background:#ffb56a13;border:1px solid #ffbf784a;color:#ffca8e
 }
-#hud.ascentDeck #pilotHint{font-size:14px;line-height:1.4;color:var(--soft)}
-#hud.ascentDeck #lesson{font-size:15px}
-#hud.ascentDeck #lesson strong{font-size:18px;color:white;letter-spacing:-.01em}
-#hud.ascentDeck #lessonDetail{color:#d1e0f4;font-size:14px}
-#hud.ascentDeck #lesson[data-step=start] #lessonTitle{font-size:21px}
-#hud.ascentDeck #lessonGo{margin-top:10px}
-#hud.ascentDeck #procedure.flying .bright{font-size:15px}
+#hud.ascentDeck #lesson:not([data-step=start]) #lessonGo:hover{background:#57371e}
 @media(max-height:780px){
- #hud.ascentDeck #launchReadings,#hud.ascentDeck #procedure.flying{padding:11px;border-radius:14px}
- #hud.ascentDeck #launchReadings .readTable{gap:9px;margin-top:10px}
- #hud.ascentDeck #piloting #guidance{grid-template-columns:76px 1fr;margin:8px 0}
- #hud.ascentDeck .pilotNumbers div{font-size:13px;line-height:1.2}
- #hud.ascentDeck .pilotNumbers b{font-size:13px}
- #hud.ascentDeck #lesson:not([data-step=start]){padding-top:7px}
- #hud.ascentDeck #lesson span{margin:2px 0}
- #hud.ascentDeck #lesson strong{font-size:16px}
- #hud.ascentDeck #lessonGo{margin-top:7px}
- #hud.ascentDeck #launchReadings[data-view=nav] #navFrame{font-size:13px}
+ #hud.ascentDeck #launchReadings .readTable{gap:8px}
  #hud.ascentDeck #launchReadings[data-view=nav] #navBall{width:124px}
 }
+
+/* On the pad the only immediate decision is to start, hold or release.
+   Keep the separate escape review beside it, never underneath a full keypad. */
+#hud.ascentDeck.onPad #procedure.flying{
+ width:244px;padding:0 5px;display:grid;grid-template-columns:1.12fr 1fr;
+ gap:0 4px;align-items:center;background:#06111ddd
+}
+#hud.ascentDeck.onPad #piloting{grid-column:1/-1}
+#hud.ascentDeck.onPad #piloting :is(#aimPanel,#pilotHint){display:none}
+#hud.ascentDeck.onPad #piloting:has(#lesson:not([hidden])) .pilotModes{display:none}
+#hud.ascentDeck.onPad #piloting:has(#lesson:not([hidden])),
+#hud.ascentDeck.onPad #piloting #lesson{display:contents}
+#hud.ascentDeck.onPad #lesson>div{
+ grid-column:1/-1;text-align:center;padding:7px 2px 0
+}
+#hud.ascentDeck.onPad #lessonTitle{display:none}
+#hud.ascentDeck.onPad #lessonDetail{margin:0;font-size:12px;color:#d2dfeb}
+#hud.ascentDeck.onPad #lesson[data-step=hold] #lessonDetail{color:var(--key)}
+#hud.ascentDeck.onPad #procedure.flying :is(#lessonGo,#returnOpen,#primary){
+ min-width:44px;min-height:44px;margin:0;width:100%;padding:0 3px;
+ border:0;background:transparent;color:#edf4ff;font:580 12px system-ui
+}
+#hud.ascentDeck.onPad #procedure.flying :is(#lessonGo,#primary){
+ color:var(--key);background:linear-gradient(transparent 6px,#ffb96919 6px calc(100% - 6px),transparent calc(100% - 6px))
+}
+#hud.ascentDeck.onPad #procedure.flying :is(#lessonGo,#primary,#returnOpen):hover{background:#ffffff1c}
+#hud.ascentDeck.onPad #procedure.flying #returnOpen{color:#d3deeb}
+#hud.ascentDeck.onPad #procedure.flying #primary:disabled{display:none}
+#hud.ascentDeck.onPad #procedure.flying #piloting:not(:has(#lesson:not([hidden]))) .padToggle{display:none}

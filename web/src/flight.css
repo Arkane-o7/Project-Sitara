@@ -347,3 +347,36 @@ h2{font-size:24px;letter-spacing:-.025em;font-weight:500;margin:0}
  #hud.visiting #primary,#hud.visiting #firstBack{grid-row:4;grid-column:auto;
   padding-inline:4px;font-size:13px;margin-top:6px}
 }
+
+/* Group flight actions by task so the keyboard and pointer traverse the same
+   short columns. The break point keeps long labels readable on small screens. */
+#drawer[data-panel=flight]{
+ width:min(94vw,720px);padding:18px 24px 24px;border:1px solid #c2dcfa30;
+ border-radius:14px;background:#081421fa;font-family:system-ui,sans-serif;
+ scroll-padding-top:70px
+}
+#drawer[data-panel=flight] .bar{top:-18px;padding:6px 0;background:#081421;border-bottom:1px solid #c2dcfa24}
+#drawer[data-panel=flight] #headline{font-size:22px;font-weight:620}
+#drawer[data-panel=flight] #body{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 26px
+}
+#drawer[data-panel=flight] #body p{margin:0;align-self:center;font-size:13px}
+#drawer[data-panel=flight] #body p:nth-child(2){color:#9ae9d6}
+#drawer[data-panel=flight] #body .resumeFlight{
+ grid-column:2;grid-row:1/3;justify-content:center;background:#ffbc76;color:#190f04;
+ border-radius:7px;font-weight:650
+}
+#drawer[data-panel=flight] #body .resumeFlight:hover{background:#ffcf98}
+#drawer[data-panel=flight] h3{
+ margin:18px 0 5px;padding:0 10px 8px;border-bottom:1px solid #c2dcfa30;
+ font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#ffbf82
+}
+#drawer[data-panel=flight] section button{
+ font:510 14px system-ui;margin:0;background:transparent;border-radius:6px;padding:6px 10px
+}
+#drawer[data-panel=flight] section button:is(:hover,:focus-visible){background:#c5ddff14}
+@media(max-width:640px){
+ #drawer[data-panel=flight]{padding-inline:14px}
+ #drawer[data-panel=flight] #body{display:block}
+ #drawer[data-panel=flight] #body .resumeFlight{margin-top:13px}
+}

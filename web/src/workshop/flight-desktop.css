@@ -7,7 +7,7 @@
   --bezel:1px solid #c0dbff28;--shade:0 6px 24px #02061135;
   --glass:#0a1422ed;--room:clamp(142px,16vh,169px);
   font-family:system-ui,sans-serif;
-  background:linear-gradient(180deg,#010818be,transparent 22%,transparent 58%,#020917cf),
+  background:linear-gradient(180deg,#010818ef,transparent 22%,transparent 58%,#020917cf),
     radial-gradient(ellipse at 50% 48%,transparent 48%,#04112345 100%)
 }
 #interface:has(#flight.deskFlight:not([hidden])) #nav{
@@ -30,18 +30,18 @@
 }
 #flight.deskFlight #timeControls>*{min-width:64px;min-height:34px;padding-inline:9px}
 #flight.deskFlight #pause{color:#fff}
-#flight.deskFlight #rate{background:#ebf6ff0b;border:0;padding-inline:5px}
+#flight.deskFlight #rate{background:transparent;border:0;padding-inline:5px}
 #flight.deskFlight #telemetry{
-  width:clamp(322px,25vw,413px);top:8px;min-height:55px;padding:6px 14px 8px;
-  grid-template-columns:1.46fr 1fr .83fr;gap:11px;border-radius:14px;
-  background:linear-gradient(#16273aef,#07131feb)
+  width:clamp(308px,25vw,413px);top:8px;min-height:55px;padding:6px 14px 8px;
+  grid-template-columns:1.46fr 1fr .83fr;gap:11px;
+  background:transparent;border:0;box-shadow:none;text-shadow:0 2px 6px #020914
 }
 #flight.deskFlight #telemetry small{text-transform:none;letter-spacing:.01em;font-size:12px}
 #flight.deskFlight #telemetry b{font:590 clamp(15px,1vw,19px)/1.35 system-ui;letter-spacing:-.015em;margin-top:1px;font-variant-numeric:tabular-nums}
 #flight.deskFlight #telemetry #altitude{font-size:clamp(20px,1.3vw,25px)}
 #flight.deskFlight #readings{
   position:absolute;top:67px;left:var(--edge);width:var(--deck-width);
-  background:linear-gradient(140deg,#091624ef,#0b1623dc);border:var(--bezel);box-shadow:var(--shade);border-radius:13px;
+  background:linear-gradient(140deg,#091624ef,#0b1623dc);border:var(--bezel);box-shadow:var(--shade);border-radius:10px;
   overflow-y:auto;max-height:calc(100% - 25vh - 148px);scrollbar-width:thin;pointer-events:auto
 }
 #flight.deskFlight #readings :is(#progressBox,#orbitData,#energyLine,#moreData){
@@ -52,7 +52,7 @@
 #flight.deskFlight #readings #moreData svg:last-child{margin-left:auto}
 #flight.deskFlight #readings #moreData:hover{background:#23364c}
 #flight.deskFlight #readings #moreData:focus-visible{outline-offset:-3px}
-#flight.deskFlight #advice{font-size:14px;line-height:1.42;color:#fff}
+#flight.deskFlight #advice{font-size:13px;line-height:1.4;color:#c4d5e7}
 #flight.deskFlight #progress{height:5px;background:#0a112477;border-radius:10px}
 #flight.deskFlight #moreData{
   display:flex;align-items:center;gap:9px;padding:0 13px;min-height:38px
@@ -140,4 +140,36 @@
 @media(max-height:700px){
  #flight.deskFlight #supplyList{max-height:20vh}
  #flight.deskFlight #stageRack.detail #supplyList{max-height:40vh}
+}
+
+/* The manual controls share a short instrument strip on keyboard desktops. */
+#flight.deskFlight[data-sheet=Steer]:has(#dpad.padClosed){--room:65px}
+#flight.deskFlight #steering:has(#dpad.padClosed){
+ grid-template-columns:auto minmax(0,1fr) 44px;padding:6px 8px;gap:4px
+}
+#flight.deskFlight #steering .padToggle{background:transparent;border:none}
+#flight.deskFlight #steering .padToggle:hover{background:#26394a}
+#flight.deskFlight #compactRow{padding:0 6px;gap:0;height:48px;border-top:1px solid #c2dcfa30}
+#flight.deskFlight #compactRow button{border:none;background:none;color:#bbcedf;border-radius:0}
+#flight.deskFlight #compactRow button:hover{background:#fff1;color:white}
+#flight.deskFlight #compactRow button[aria-pressed=true]{box-shadow:inset 0 -2px var(--tangerine);color:white}
+
+/* Keep the camera and capture actions in the upper rail whenever there is
+   room beside the altimeter. Recording retains its explicit stop label. */
+#flight.deskFlight :is(#timeControls,#mapSwitch,#cameras){
+ background:none;box-shadow:none;border:0
+}
+#flight.deskFlight :is(#camera,#photo,#record:not(.active),#mapSwitch,#rate,#pause){
+ border:none;background:transparent;text-shadow:0 1px 5px #020914
+}
+#flight.deskFlight :is(#mapSwitch,#camera,#photo,#record:not(.active),#rate,#pause):hover{
+ background:#cbeaff22
+}
+#flight.deskFlight #caption{background:none;text-shadow:0 1px 4px #01060d,0 0 9px #01060d}
+#flight.deskFlight #mapSwitch[aria-pressed=true]{color:var(--mint)}
+#interface:has(#flight.deskFlight:not([hidden])) #nav :is(#blueprints,#help):not(:hover){background:none;text-shadow:0 1px 5px #020914}
+@media(min-width:1320px){
+ #flight.deskFlight #cameras{top:8px;right:calc(var(--edge) + 158px)}
+ #flight.deskFlight #mapSwitch{top:8px;right:calc(var(--edge) + 390px)}
+ #flight.deskFlight #caption{top:62px}
 }

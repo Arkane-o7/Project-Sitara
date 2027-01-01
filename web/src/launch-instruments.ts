@@ -7,6 +7,7 @@ import {game_acceptance as goal} from '../../missions/gaganyaan/reference.json'
 import './launch-instruments.css'
 import {desktopAscent} from './ascent-layout'
 import './launch-deck.css'
+import {symbol} from './symbol'
 
 const names=['Flight','Fuel','Orbit','Nav']
 const banks=[
@@ -69,6 +70,14 @@ function verdict(f:Snapshot){
 // The pages share altitude and the active engine bank. All changes
 // are local presentation choices and never enter the command tape.
 export function launchInstruments(pilot:Pilot,canvas:HTMLCanvasElement){
+  for(const [id,icon] of [['showSystems','settings'],['howTo','info'],['fullPanel','grid'],
+    ['missionControl','speaker'],['inspect','focus'],['log','book']] as const){
+    const control=$('#'+id)
+    if(!control.title)control.title=control.getAttribute('aria-label')||control.textContent!.trim()
+    const glyph=symbol(icon)
+    glyph.classList.add('deckIcon')
+    control.prepend(glyph)
+  }
   const root=$('#launchReadings')
   root.innerHTML=`
     <div class="readTop" id="readTopLine"><span id="readStage"></span><span class="readDatum" title="Height above the reference sphere">Altitude</span>
@@ -135,6 +144,7 @@ export function launchInstruments(pilot:Pilot,canvas:HTMLCanvasElement){
   function ascent(f:Snapshot){
     const open=!root.hidden&&desktopAscent(f)
     hud.classList.toggle('ascentDeck',open)
+    hud.classList.toggle('onPad',open&&f.phase==='countdown')
     // Nav has an enlarged readout. On the other three pages keep
     // the same live sphere in place even when checking fuel or apsides.
     const full=page===3

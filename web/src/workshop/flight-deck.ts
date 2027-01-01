@@ -1,4 +1,5 @@
 import './flight-deck.css'
+import {steeringPad} from '../steering-pad'
 import {flightDesktop} from './flight-desktop'
 import type {State,Design} from './vehicle'
 import {waitingForCore,canPlan,isBurning} from './vehicle'
@@ -88,7 +89,7 @@ function stageList(){
 }
 
 export function advice(s:State,paused:boolean,base:string,map=false){
-  if(!s.tick)return 'Space to launch. W tips east. Tap S to correct.'
+  if(!s.tick)return 'Hold vertical until you clear the tower.'
   if(stageDue(s))return s.solids?'Boosters empty. Space releases them.':'Stage empty. Space fires the next stage.'
   if(waitingForCore(s))return 'I ignites the core. Keep liquid power above zero.'
   if(canPlan(s))return base
@@ -100,7 +101,7 @@ export function advice(s:State,paused:boolean,base:string,map=false){
   if(!s.lever)return s.solidFuel?'Solid motors still burning. Z restores liquid power.':'Coasting. Z restores full throttle.'
   if(paused)return map?'Space resumes. M returns to flight.':'Space resumes. P pauses. M opens the map.'
   if(s.stick.mode===0)return 'Free rotation. Tap T to steady the rocket.'
-  if(s.height<350)return 'Keep vertical until clear. P pauses. G steers for orbit.'
+  if(s.height<350)return 'Stay vertical until clear.'
   if(s.pressure>40000)return 'Dense air. Keep your nose near the mint speed marker.'
   return 'For orbit aim '+Math.round(s.cue)+'° toward east. G delegates steering.'
 }
@@ -108,6 +109,7 @@ export function advice(s:State,paused:boolean,base:string,map=false){
 export function flightDeck(stick:ReturnType<typeof pilotStick>,paint:()=>void){
   const supply=stageList(),desktop=flightDesktop()
   const flight=$('#flight')
+  steeringPad($('#steering'),$('#dpad'))
   const axes=Array.from(document.querySelectorAll<HTMLButtonElement>('#dpad button'))
   const deck=['deckReadouts','energyLine','engineOutput','engineStops']
   const sheets=['Steer','Power','Attitude','Stages']

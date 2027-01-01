@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Desktop First flight now keeps countdown and pad escape together in a small bottom strip. Slimmer toolbars, grouped flight options and a collapsible steering pad leave more of the vehicle visible. Touch steering remains available.
+
 - First Signal shows the escape tower leaving after booster separation. The shot runs at real time and uses the simulated release time and altitude.
 
 - Corrected the भा in भारत on both boosters. The full word uses filled, curved lettering at both graphics levels.

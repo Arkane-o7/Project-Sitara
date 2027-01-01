@@ -1,8 +1,8 @@
 # Known issues and untested targets
 - The new [tower shot](documentation/first-signal.md#escape-tower-shot--31-december-2026) uses simulated timing and position. The hosted film still skips the event. The public ISRO material reviewed gives no precise nominal release location.
 - The corrected भारत is local to the rebuilt launchers. The hosted game, published film and older packages still show the previous paint. G34 and G15 are family references. Final crew vehicle lettering remains unconfirmed.
-- The public books11 package still has the old scene picker. The single opening has been checked locally. Verify both entry pages and legacy opening links on the next approved deployment.
-- A cold HTTPS visit to books11 reached the title but timed out twice loading Sriharikota. See [transfer evidence](documentation/challenge-package.md#rocket-library-and-piloting). Confirm a normal public launch after scheduling requests.
+- The public browser UI uses the single opening and the existing books11 game assets. The 2 January desktop check reached ascent on WebGL 2 Low. Physical touch, legacy opening URLs and the rest of the flight remain unchecked on this deployment.
+- Earlier cold visits stalled loading Sriharikota. One successful fresh HTTPS launch does not establish reliability on slower connections. See [transfer evidence](documentation/challenge-package.md#rocket-library-and-piloting).
 - My rockets renders one fitted view at a time. All figures describe the rocket at launch. Flight history can still show a goal reached alongside a subsequent loss, and the original modal hides the crash site. Resolve the two outcomes separately. See [desktop play](documentation/desktop-play.md#find-a-rocket).
 - The [desktop rehearsal layout](documentation/first-flight.md#desktop-pilot-view) covers early crewed ascent in the exterior view. The upper-stage, cabin and return displays are separate. The framing check excludes deliberate zoom and other camera mounts. The launch keys differ between the free builder and the guided rehearsal.
 

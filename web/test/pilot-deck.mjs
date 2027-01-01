@@ -62,6 +62,11 @@ await play(async({tag,page,tap,wait,frame,press,shot,width,height})=>{
   await tap('#pause')
   await frame(6000)
   if(compact||desk)await tap('#compactSteer')
+  const toggle=page.locator('#steering .padToggle')
+  if(await toggle.isVisible()){
+    assert.ok(!await page.isVisible('#handForward'))
+    await toggle.click()
+  }
   await tap('#handForward')
   const bank=await frame(200)
   assert.ok(bank.state.pitch<90&&bank.state.stick.pitch===0)

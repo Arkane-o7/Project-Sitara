@@ -3,7 +3,11 @@
 
 **The handoff** is the only opening in the current browser source. Run `npm --prefix web run dev -- --port 4598` from a prepared checkout and open [SITARA](http://127.0.0.1:4598/flight.html) or [First Signal](http://127.0.0.1:4598/signal.html). Both menus support pause and reduced motion. To check the [भारत markings](research/geometry.md#booster-lettering--lv-11) after a vehicle rebuild, run `python3 tests/booster_paint.py build/web-data` and inspect [the hangar](http://127.0.0.1:4598/hangar.html?parts) with a pair of S200 boosters.
 
-**Earlier public build**
+**[Play the live game](https://sitara-first-signal.vercel.app/flight.html)**
+
+Choose **First flight**. Use the bottom-right countdown controls or press **Space**. After liftoff, steer with **WASD** and **Q/E**. The keyboard icon reveals the on-screen controls. See [the flight guide](documentation/first-flight.md#desktop-pilot-view).
+
+**Other views and earlier local build**
 
 [Play SITARA](https://sitara-first-signal.vercel.app/flight.html) · [Empty hangar](https://sitara-first-signal.vercel.app/hangar.html?parts) · [First Signal](https://sitara-first-signal.vercel.app/) · [Version log](https://sitara-first-signal.vercel.app/versions.html) · [Desktop controls](documentation/desktop-play.md). From main run `python3 -m http.server 4536 --bind 127.0.0.1 --directory .local/airframe/artifacts/verify/books11-local` and open the [local build](http://127.0.0.1:4536/flight.html). Drag parts onto the centre line, choose **Fly by hand** and press **Space** to ignite. Steer with **WASD** and roll with **Q/E**. **P** pauses. Press **M** to see your path. Open **My rockets**, search for **Cargo**, then choose **Turn** or **Open in hangar**.
 

@@ -1047,44 +1047,58 @@ async function start(){
   function menu(){
     if(replay.active){replay.playing=false;replay.refresh();branchPanel();return}
     open('Flight menu')
+    drawer.dataset.panel='flight'
     paragraph('Gaganyaan · '+driver+' · '+world.backend+' · '+(low?'Low':'High'))
-    paragraph('The clock keeps its current setting while this menu is open. Use Space to pause before opening it.')
-    option('Return to flight',close)
-    if(!desk.visible())option('How to fly · ?',howTo)
-    if(training.active())option('Astronaut career',()=>queue(async()=>{
+    paragraph(pilot.state.paused?'Flight paused':'The flight continues while this menu is open.')
+    option('Return to flight',close).className='resumeFlight'
+    let section:HTMLElement
+    function group(name:string){
+      section=document.createElement('section')
+      const heading=document.createElement('h3')
+      heading.textContent=name
+      section.append(heading)
+      body.append(section)
+    }
+    const item=(...args:Parameters<typeof option>)=>section.append(option(...args))
+    group('Mission')
+    if(!desk.visible())item('How to fly · ?',howTo)
+    if(training.active())item('Astronaut career',()=>queue(async()=>{
       await training.assess(true)
       close()
       training.show(true)
     }))
-    if(pilot.state.returnDesk)option(keyHint('Return and recovery · N'),()=>{close();homeward.show()})
-    if(pilot.state.steering.active&&pilot.state.role===1)option(keyHint('Attitude and Earth sight · G'),()=>{close();guide.show()})
-    if(pilot.state.network.active)option(keyHint('Orbital radio · T'),()=>{close();radio.show()})
-    option('Sound and captions · F7',mix)
-    option('Keyboard settings…',keyboardOptions)
-    option('Controller settings…',controllerOptions)
-    option('Save on this device',saveFlight)
+    if(pilot.state.returnDesk)item(keyHint('Return and recovery · N'),()=>{close();homeward.show()})
+    if(pilot.state.steering.active&&pilot.state.role===1)item(keyHint('Attitude and Earth sight · G'),()=>{close();guide.show()})
+    if(pilot.state.network.active)item(keyHint('Orbital radio · T'),()=>{close();radio.show()})
+    item('Controls and sources',about)
+    group('Controls')
+    item('Sound and captions · F7',mix)
+    item('Keyboard settings…',keyboardOptions)
+    item('Controller settings…',controllerOptions)
+    item('Fullscreen',()=>queue(fullscreen))
+    group('Saved flights')
+    item('Save on this device',saveFlight)
     const manualSave=stored()
-    if(manualSave)option('Load saved flight',()=>queue(async()=>{if(await begin(manualSave))close()}))
-    option('Automatic checkpoints',()=>queue(library))
-    option('Flight files…',files)
-    option('Choose phase…',()=>{close();queue(()=>starts.show(true))})
-    option('Prepare launch…',()=>{close();queue(()=>starts.show(true,true))})
-    option('Controls and sources',about)
-    option('Fullscreen',()=>queue(fullscreen))
-    if(!pilot.state.yard?.live && pilot.state.releaseTick===null && pilot.state.cutoff===null)option(
+    if(manualSave)item('Load saved flight',()=>queue(async()=>{if(await begin(manualSave))close()}))
+    item('Automatic checkpoints',()=>queue(library))
+    item('Flight files…',files)
+    group('Scenarios')
+    item('Choose phase…',()=>{close();queue(()=>starts.show(true))})
+    item('Prepare launch…',()=>{close();queue(()=>starts.show(true,true))})
+    if(!pilot.state.yard?.live && pilot.state.releaseTick===null && pilot.state.cutoff===null)item(
       confirmFault?'Confirm early cutoff at T+550 s':'Test an upper-stage cutoff',()=>{
         if(!confirmFault){confirmFault=true;menu();return}
         confirmFault=false
         close()
         act('cutoff',550)
       },confirmFault)
-    option('High arc exercise',()=>{
+    item('High arc exercise',()=>{
       open('High arc exercise')
       paragraph('This test replaces the unsaved flight. A +7.7° pitch trim bias and an early upper-stage cutoff at T+680 s can carry the stack above 400 km on a path that intersects Earth.')
       option('Start high arc exercise',()=>{close();queue(()=>begin(null,true))},true)
       option('Cancel',close)
     })
-    option('Restart…',()=>{
+    item('Restart…',()=>{
       open('Start again?')
       paragraph('Unsaved changes will be lost. The saved flight stays on this device.')
       option('Fly from T−5',()=>{close();queue(()=>begin(null,false,undefined,false,true))},true)

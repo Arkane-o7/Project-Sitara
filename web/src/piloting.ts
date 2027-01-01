@@ -4,6 +4,7 @@ import {selector as $} from './platform'
 import {deflection} from './flight-cues'
 import {desktopAscent} from './ascent-layout'
 import './piloting.css'
+import {steeringPad} from './steering-pad'
 
 type Act=(key:Command,value?:number)=>Promise<void>
 const modes=['Autopilot','Assisted','Direct']
@@ -48,6 +49,7 @@ function label(f:Snapshot){
     if(f.attached&4)return 'Wait for core cutoff'
     return 'Wait for core clearance'
   }
+  if(!p.stick.some(n=>n!==0))return ''
   if(f.authority===1)return 'Release to follow guidance'
   if(f.authority===2)return 'Release to hold your aim'
   return ''
@@ -61,6 +63,7 @@ export function piloting(pilot:Pilot,act:Act,flight:()=>boolean){
   const pitch=$('#pilotPitch'),yaw=$('#pilotYaw'),guide=$('#pilotGuide'),roll=$('#pilotRoll')
   const needle=document.querySelector<SVGPathElement>('#flightNeedle')!
   const target=document.querySelector<SVGPathElement>('#stickTarget')!
+  const syncPad=steeringPad($('.pilotModes'),$('#stickKeys'))
   const note=$('#pilotHint'),guidance=$('#guidance'),slew=$('#slewReadings')
   const error=$('#slewError'),rate=$('#slewRate'),jets=$('#slewJets'),used=$('#slewUsed')
   const ascentTitle=mode.title
@@ -217,6 +220,7 @@ export function piloting(pilot:Pilot,act:Act,flight:()=>boolean){
     if(!open||f.paused||!active)stop(!f.paused&&active&&f.role===1)
     panel.hidden=!open
     if(!open)return false
+    syncPad(keyProfile().letters)
     panel.classList.toggle('active',active)
     aim.hidden=!active
     guidance.hidden=!p
@@ -228,11 +232,12 @@ export function piloting(pilot:Pilot,act:Act,flight:()=>boolean){
       return true
     }
     const service=f.insertion
-    write(mode,hint((f.authority?modes[f.authority]:service?'Steer':'Take control')+' · R'))
+    const authority=f.authority?modes[f.authority]:service?'Steer':'Take control'
+    write(mode,desktopAscent(f)?authority:hint(authority+' · R'))
     const title=service?serviceTitle:ascentTitle
     describe(mode,title,modes[f.authority]+'. Switch to '+modes[(f.authority+1)%3]+(service?'. '+title:''))
     const stageLabel=p.manualStages?'Manual stages':'Auto stages'
-    write(stages,desktopAscent(f)?hint(stageLabel+' · V'):stageLabel)
+    write(stages,stageLabel)
     stages.setAttribute('aria-pressed',String(p.manualStages))
     stages.hidden=p.staged||!f.authority&&!p.manualStages
     stage.hidden=!p.manualStages||p.ready==='none'

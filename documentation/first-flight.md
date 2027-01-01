@@ -62,7 +62,9 @@ Keep screenshots and prepared game files locally. The browser checks use isolate
 
 ## Desktop pilot view
 
-During the rehearsal countdown and first part of ascent, the default chase camera keeps the rocket between the clock and the speed readout. The lower left shows altitude above the reference sphere, live fuel and the instruments. The steering controls sit at lower right. **Map** and the camera selector are above the instruments. **Help** or **?** pauses for the current controls. The simplified panel is on by default in the lesson. Choose **Full panel** to see the additional readings and mission controls.
+In **First flight**, start the countdown from the bottom right or press **Space**. The same spot changes to **Hold count** and then **Release hold**. **Pad escape** stays beside it. At liftoff the steering instruments take over. Use **WASD** and **Q/E** or select the keyboard icon to show the on-screen controls. Touch players keep the steering buttons.
+
+The chase camera keeps the rocket between the clock and the speed readout during early ascent. Altitude, fuel and the instruments sit at lower left. **Map** and the camera selector are at upper left. At upper right, the information icon or **?** pauses for help. The grid icon opens **Full panel** for additional readings and mission controls.
 
 The ball between them looks along the thrust axis. The orange mark is your nose, the green one is the direction of travel. A broken mark near the rim points aft. The velocity mark disappears when the direction is undefined. Click the ball to change between **Surface**, which subtracts Earth rotation, and **Inertial**, which keeps it. Pages **5**, **6** and **7** show flight, propellant and orbit without moving the ball. **8** opens the large instrument. Press it again to switch velocity frames. The small sight by your steering keys is a separate comparison with the guidance command.
 
