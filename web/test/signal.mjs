@@ -3,7 +3,7 @@ import {mkdir} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 
 const dir=process.env.ART,base=process.env.BASE??'http://127.0.0.1:4526'
-const route=process.env.PUBLIC==='1'?'/':'/signal.html'
+const route='/signal.html'
 const sizes={gl:[1280,720],gpu:[1440,900],small:[320,568],phone:[393,852],short:[667,375],tablet:[820,900],wide:[1920,1080]}
 await mkdir(dir)
 const browser=await openBrowser()

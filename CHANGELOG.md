@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The shared website now opens the full game. First Signal remains available at /signal.html.
+
 - Desktop First flight now keeps countdown and pad escape together in a small bottom strip. Slimmer toolbars, grouped flight options and a collapsible steering pad leave more of the vehicle visible. Touch steering remains available.
 
 - First Signal shows the escape tower leaving after booster separation. The shot runs at real time and uses the simulated release time and altitude.

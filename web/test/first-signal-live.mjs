@@ -3,7 +3,7 @@ import {openBrowser} from './browser.mjs'
 import {mkdir} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 const base=process.env.BASE??'http://127.0.0.1:4531',dir=process.env.ART
-const route=process.env.PUBLIC==='1'?'/':'/signal.html'
+const route='/signal.html'
 const browser=await openBrowser()
 const errors=[]
 try{
@@ -18,6 +18,15 @@ try{
     console.error('Request failed',failure)
   })
   const shot=label=>page.screenshot({path:dir+'/'+label+'.jpg',quality:90})
+  if(process.env.PUBLIC==='1'){
+    const home=await page.request.get(base+'/')
+    const game=await page.request.get(base+'/flight.html')
+    assert.equal(home.status(),200)
+    assert.equal(game.status(),200)
+    const markup=await home.text()
+    assert.equal(markup,await game.text())
+    assert.ok(markup.includes('id="firstFlight"')&&markup.includes('href="/explore.html"'))
+  }
   const started=performance.now()
   const response=await page.goto(base+route)
   assert.equal(response.status(),200)

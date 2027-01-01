@@ -2,6 +2,12 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2 January 2027 · Shared game URL
+
+- The [shared URL](https://sitara-first-signal.vercel.app/) now opens the same full game as /flight.html. The separate [photo round](https://sitara-first-signal.vercel.app/signal.html) and video link are intact.
+- Reused the approved hud01 release. Only the index.html manifest entry changed, pointing to the existing flight.html bytes. Deployed the four isolated files with `vercel deploy --prod --yes --scope arks-projects-6ef60be5`. Vercel reported READY for `dpl_3FBsz6b6uSgMj3Uj9UtS91NA67kH`. See `artifacts/verify/hud01/root-deploy.log`.
+- Ran `python3 artifacts/verify/hud01/rootcheck.py`. Anonymous HTTPS returned identical SHA-256 values for the homepage, opening parameters 6 through 8 and flight.html. The JS, CSS, signal, hangar, versions and explore pages retained their expected hashes. See `artifacts/verify/hud01/rootcheck.log`. Updated the standard packer and public checks for future builds. Python compilation and both Node syntax checks passed. No new full package or playthrough for this route change.
+
 ## 2 January 2027 · Desktop launch controls on the public game
 
 - [First flight](https://sitara-first-signal.vercel.app/flight.html) now groups the countdown actions at bottom right. The desktop header uses compact icons with full hit areas. The flight menu groups related commands. Steering buttons are optional for mouse and keyboard players in the rehearsal and workshop. The desktop hangar uses quieter selection states.

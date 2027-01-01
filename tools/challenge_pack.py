@@ -158,12 +158,14 @@ def prepare(source,destination,film=None):
     destination.mkdir(parents=True,exist_ok=False)
     manifest = []
     with (destination/'flight.pack').open('xb') as file:
-        for name,path in sorted({**items,'index.html':items['signal.html'],'explore.html':items['index.html']}.items()):
+        # Keep the shared address and the direct game link identical.
+        public = {**items,'index.html':items['flight.html'],'explore.html':items['index.html']}
+        for name,path in sorted(public.items()):
             defer_heavy_job()
             content = path.read_bytes()
             if any(t in content for t in (b'/Users/',b'file:///',b'BEGIN PRIVATE KEY',b'@gmail.com',b'sourceMappingURL')):
                 raise ValueError('Review local data in '+name)
-            if name=='flight.html':
+            if name in ('index.html','flight.html'):
                 if content.count(b'id="explore" href="/"')!=1:
                     raise ValueError('Check the vehicle study link')
                 content = content.replace(b'id="explore" href="/"',b'id="explore" href="/explore.html"')

@@ -1,5 +1,7 @@
 # Handoff · Web 45 Aarambh, Sangam, Setu, Handflight, Sagar, Indu, Lohit, Escape, Vihari, Chandra, Saathi and Daybreak
 
+**Shared link · 2 January 2027** The [homepage](https://sitara-first-signal.vercel.app/) and /flight.html now serve identical game menus. Keep the photo round at /signal.html. Use the updated challenge packer for future releases. The earlier local hud01 incremental recipe predates this route change.
+
 **2 January 2027 · [Live flight controls](https://sitara-first-signal.vercel.app/flight.html)**
 
 Production now serves the compact desktop HUD. Choose **First flight**. The countdown, hold, release, ascent and steering toggle worked on the public site. The previous local packages below predate this change. See [progress](PROGRESS.md) for commands, evidence and scope. The owner requested a focused confirmation only. When broader testing resumes, check the touch controls and 1920 × 1080 free flight using the `wideHD` fixture. Recheck storage before any full asset build. Do not republish older packages over the new UI.

@@ -1,4 +1,5 @@
 # Known issues and untested targets
+- The shared homepage and legacy opening queries 6–8 returned identical flight HTML on 2 January. Only the response bytes were checked for the legacy queries. The dedicated photo game remains at /signal.html.
 - The new [tower shot](documentation/first-signal.md#escape-tower-shot--31-december-2026) uses simulated timing and position. The hosted film still skips the event. The public ISRO material reviewed gives no precise nominal release location.
 - The corrected भारत is local to the rebuilt launchers. The hosted game, published film and older packages still show the previous paint. G34 and G15 are family references. Final crew vehicle lettering remains unconfirmed.
 - The public browser UI uses the single opening and the existing books11 game assets. The 2 January desktop check reached ascent on WebGL 2 Low. Physical touch, legacy opening URLs and the rest of the flight remain unchecked on this deployment.
