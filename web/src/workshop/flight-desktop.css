@@ -168,8 +168,17 @@
 #flight.deskFlight #caption{background:none;text-shadow:0 1px 4px #01060d,0 0 9px #01060d}
 #flight.deskFlight #mapSwitch[aria-pressed=true]{color:var(--mint)}
 #interface:has(#flight.deskFlight:not([hidden])) #nav :is(#blueprints,#help):not(:hover){background:none;text-shadow:0 1px 5px #020914}
-@media(min-width:1320px){
- #flight.deskFlight #cameras{top:8px;right:calc(var(--edge) + 158px)}
- #flight.deskFlight #mapSwitch{top:8px;right:calc(var(--edge) + 390px)}
+@media(min-width:1400px){
+ #flight.deskFlight #cameras{top:8px;right:calc(var(--edge) + 206px)}
+ #flight.deskFlight #mapSwitch{top:8px;right:calc(var(--edge) + 438px)}
  #flight.deskFlight #caption{top:62px}
+}
+
+#nav [data-game-sound]{display:none}
+@media(min-width:1000px) and (min-height:600px){
+ #interface:has(#editor.assembling:not([hidden]),#flight.deskFlight:not([hidden])) #nav button[data-game-sound]{
+   display:grid;place-items:center;width:44px;height:44px;padding:0;border:none;background:transparent
+ }
+ #interface #nav [data-game-sound][aria-pressed=false]{color:#ffc287}
+ #interface #nav button[data-game-sound]:hover{background:#cbeaff22}
 }

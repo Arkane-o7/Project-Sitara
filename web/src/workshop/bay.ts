@@ -14,7 +14,8 @@ import {grab} from './grab'
 type Build=ReturnType<typeof editor>
 const storage='sitara.parts.1'
 
-export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,redraw:()=>void){
+export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,redraw:()=>void,
+    feedback:(event:'fit'|'release')=>void){
   const root=$('#bay'),work=$('#editor'),tray=$('#trayItems'),tree=$('#treeItems'),tuning=$('#tuning')
   verifyCatalogue(c)
   const entries=manifest(c)
@@ -121,7 +122,7 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
     commitDraft()
     frame()
   }
-  function change(fn:()=>void,focus?:string){
+  function change(fn:()=>void,focus?:string,sound?:'fit'|'release'){
     const previous=structuredClone(d)
     fn()
     if(!safeDraft(d)){
@@ -130,6 +131,7 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
       return
     }
     history.push(previous)
+    if(sound)feedback(sound)
     if(history.length>100)history.shift()
     future=[]
     void refresh(focus)
@@ -167,7 +169,7 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
       category=fit.tab
       tray.scrollTop=0
       search.value=''
-    })
+    },undefined,'fit')
     const type=slot(chosen).kind
     if(type==='engine'||type==='fin'||type==='booster'||fit.stage!==undefined)moveTo('tree')
     document.getElementById('unit-'+chosen)?.scrollIntoView({block:'nearest'})
@@ -190,7 +192,7 @@ export function bayEditor(archive:Archive,quick:Build,c:Catalogue,view:Scene,red
       }
       chosen='mount-'+Math.min(index,d.stages.length-1)
       category=stage===undefined?kind:'tank'
-    })
+    },undefined,'release')
     moveTo('tray')
   }
   function heldItem(key:string):Pickup|undefined{

@@ -2,6 +2,13 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2 January 2027 · Browser sound and controls
+
+- The previous public client generated engine sound but started First flight paused and had very quiet pad ambience (outdoor mic RMS about 0.002–0.003). Added eight original event sounds, a louder pad mix, visible desktop speaker buttons, the Interface slider and Test sound. The speaker now responds during the early menu load. Sound starts on user input, respecting saved mute. Motion, simulation rates and the physics of engine arrival are unchanged.
+- Ran `python3 tools/quiet.py` and `python3 tools/storage.py --extra-gb .012 --destination artifacts/verify`. About 25.5 GB free, so deferred heavy builds. Used `SITARA_ZIP_ONLY=1 npm --prefix web run build -- --outDir ../artifacts/verify/audio02/ui`. TypeScript and the incremental web build passed with the existing large chunk warning. The intermediate compact layout check at 1024, 1280, 1440 and 1920 pixels found no toolbar overlaps in the menu, guided launch, assembly or manual flight. Local scripts and inspected frames under `artifacts/verify/audio02`.
+- `node --experimental-strip-types web/test/instrument-sounds.mjs` checked holds, no backlog on seeks, staging and all cue buffers at four sample rates. From web, ran `BASE=http://127.0.0.1:4642 node test/flight-audio.mjs` on the production client with local data, then `BASE=https://sitara-first-signal.vercel.app node test/flight-audio.mjs`. Headless Chrome kept the device muted. The public check measured nonzero pad and engine output (RMS 0.0061 and 0.0389), four short tones and the longer T−1 cue. Mute reached zero and persisted across reload. Keyboard unmute, F7 test and the first hangar attachment passed. See `public.log`. Physical playback, the full mission and the camera shutter in a live round remain unchecked.
+- Released through the previously approved four-file staging directory using `vercel deploy --prod --yes --scope arks-projects-6ef60be5`. The incremental manifest retained all 61 data entries, reused the existing archive via copy on write and added 1,006,924 bytes. Vercel marked dpl_J5ee7jRaXqJt9Dj3e4jmQa79zh8Q ready. `python3 artifacts/verify/audio02/sitecheck.py` verified public HTML, shared audio code, mixer, worklet and flight JS and CSS against the intended digests. See `publish.log` and `hashes.log`.
+
 ## 2 January 2027 · Shared game URL
 
 - The [shared URL](https://sitara-first-signal.vercel.app/) now opens the same full game as /flight.html. The separate [photo round](https://sitara-first-signal.vercel.app/signal.html) and video link are intact.

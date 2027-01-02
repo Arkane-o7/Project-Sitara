@@ -1,5 +1,7 @@
 import receiver from './receiver.mjs?worker&url'
 import {breeze,fields,flow,defaults,stations,link} from './acoustics'
+import {instruments,type Cue} from './flight-sounds'
+import {symbol} from './symbol'
 
 export function caption(p:Float64Array) {
   if(p[1]>1)return 'Time accelerated · Sound suspended'
@@ -44,21 +46,53 @@ export function sound(options:URLSearchParams,notice:(message:string)=>void){
   const previous=new Float64Array(fields+defaults.length)
   const next=new Float64Array(previous.length)
   let context:AudioContext|undefined, node:AudioWorkletNode|undefined
+  let output:GainNode|undefined,controls:ReturnType<typeof instruments>|undefined
+  const buttons:HTMLButtonElement[]=[]
+  const handlers=new AbortController()
+  let summary:HTMLElement|undefined
   let starting=false,seek=true,ready=false,problem='',rate=0,stats:unknown
+  const quiet=()=>muted||!settings[0]
+  function sync(){
+    const off=quiet()
+    if(summary)summary.textContent=problem||(ready?'Stereo output · '+(rate/1000)+' kHz':
+      starting?'Connecting audio…':'Play a test sound to connect audio.')
+    for(const button of buttons){
+      button.title=off?'Turn sound on':'Mute sound'
+      button.setAttribute('aria-label',button.title)
+      button.setAttribute('aria-pressed',String(!off))
+      button.replaceChildren(symbol(off?'mute':'speaker'))
+    }
+    if(output&&context){
+      output.gain.setTargetAtTime(off||document.hidden?0:1,context.currentTime,.004)
+      controls?.level(settings[0]*settings[5]*(settings[8] ? .55 : 1))
+    }
+  }
+  document.addEventListener('visibilitychange',sync,{signal:handlers.signal})
   const fail=()=>{
     problem='Audio unavailable. Captions remain available in Sound.'
     notice(problem)
     node?.disconnect()
     node=undefined
+    output=controls=undefined
     ready=false
     void context?.close().catch(()=>{})
     context=undefined
+    sync()
   }
   async function enable(){
+    // A resume requested outside an input event may still be pending. Retry
+    // on the next real gesture without constructing a second worklet.
+    if(starting&&context?.state==='suspended')void context.resume().catch(()=>{})
     if(starting)return
     starting=true
     try{
       context??=new AudioContext({latencyHint:'interactive'})
+      if(!output){
+        output=context.createGain()
+        output.connect(context.destination)
+        controls=instruments(context,output)
+        sync()
+      }
       if(context.state!=='running')await context.resume()
       if(node)return
       const [,module]=await Promise.all([
@@ -73,24 +107,49 @@ export function sound(options:URLSearchParams,notice:(message:string)=>void){
         processorOptions:{module,meter}
       })
       node.port.onmessage=({data})=>{
-        if(data.ready){ready=true;rate=data.rate}
+        if(data.ready){ready=true;rate=data.rate;sync()}
         if(data.meter)stats=data.meter
       }
       node.onprocessorerror=fail
-      node.connect(context.destination)
+      node.connect(output)
       problem=''
       seek=true
     }catch{fail()}
     finally{starting=false}
   }
   function save(){
+    sync()
     try{localStorage.setItem(key,JSON.stringify({mix:settings,muted,captions}))}catch{}
   }
+  function cue(kind:Cue){
+    if(quiet()||document.hidden||isolate||!settings[5])return
+    if(!context||context.state!=='running')void enable()
+    controls?.play(kind)
+  }
   function toggle(){
-    muted=!muted
-    if(!muted)void enable()
+    muted=!quiet()
+    if(!muted&&!settings[0])settings[0]=defaults[0]
     save()
-    notice(muted?'Muted · M to unmute':'Sound on · F7 to adjust')
+    if(!muted){void enable();cue('count')}
+    notice(muted?'Sound off':'Sound on')
+  }
+  // Only the interactive clients install controls. Film preview listeners
+  // can share the page without registering a second set of input handlers.
+  function interactive(){
+    buttons.push(...document.querySelectorAll<HTMLButtonElement>('[data-game-sound]'))
+    for(const button of buttons)button.onclick=toggle
+    sync()
+    const signal=handlers.signal
+    document.addEventListener('click',e=>{
+      if(!e.isTrusted||!(e.target instanceof Element))return
+      const button=e.target.closest('button:enabled')
+      if(button&&!button.matches('[data-game-sound],#speaker,.kitPart,#bayRemove,#snap,[data-test-sound]'))cue('press')
+    },{capture:true,signal})
+    const resume=()=>{
+      if(!quiet()&&context&&context.state!=='running')void enable()
+    }
+    document.addEventListener('pointerdown',resume,{signal})
+    document.addEventListener('keydown',resume,{signal})
   }
   function send(p?:Float64Array,gains?:readonly number[]){
     const quiet=muted || settings[0]===0
@@ -101,7 +160,16 @@ export function sound(options:URLSearchParams,notice:(message:string)=>void){
       const description=title.replace(/Sound in .+ s$/,'Waiting for sound')
       if(announce.textContent!==description)announce.textContent=description
     }
-    if(p)next.set(p)
+    if(p){
+      next.set(p)
+      // Lift the quiet outdoor pad channels before the mixer's limiter.
+      // Fade back to the flight balance across the ignition transient.
+      if(!p[4]&&!p[28]&&p[10]>0&&!isolate){
+        const pad=Math.max(0,1-Math.max(0,p[2])*2)
+        next[10]*=1+pad*2.4
+        next[breeze]*=1+pad*.7
+      }
+    }
     else next.fill(0)
     next.set(settings,fields)
     if(gains)for(let i=0;i<settings.length;i++)next[fields+i]=Math.min(1,next[fields+i]*(gains[i]??1))
@@ -117,9 +185,21 @@ export function sound(options:URLSearchParams,notice:(message:string)=>void){
     }
   }
   const panel=(parent:HTMLElement)=>{
-    const summary=document.createElement('p')
-    summary.textContent=problem||(ready?'Stereo output · '+(rate/1000)+' kHz':'Connecting audio…')
+    summary=document.createElement('p')
+    sync()
     parent.append(summary)
+    const test=document.createElement('button')
+    test.type='button'
+    test.dataset.testSound=''
+    test.textContent='Test sound'
+    test.onclick=()=>{
+      if(quiet()||!settings[5]){
+        summary!.textContent=muted?'Unmute to hear the test.':'Raise Master and Interface to hear the test.'
+        return
+      }
+      cue('stage')
+    }
+    parent.append(test)
     const control=(name:string,checked:boolean,action:(on:boolean)=>void)=>{
       const line=document.createElement('label')
       const input=document.createElement('input')
@@ -131,7 +211,7 @@ export function sound(options:URLSearchParams,notice:(message:string)=>void){
       parent.append(line)
     }
     control('Mute',muted,v=>{muted=v;if(!v)void enable()})
-    const groups=['Master','Airborne','Structure','Breathing','Radio','','Ambience']
+    const groups=['Master','Airborne','Structure','Breathing','Radio','Interface','Ambience']
     groups.forEach((name,i)=>{
       if(!name)return
       const line=document.createElement('label')
@@ -164,20 +244,20 @@ export function sound(options:URLSearchParams,notice:(message:string)=>void){
   // Tap only this game's stereo bus after gain and mute. Leave the
   // existing output graph intact, even if recording fails midway.
   function capture(){
-    const source=node
+    const source=output
     if(!source||!context||context.state!=='running'||!ready)return
     const bus=context.createMediaStreamDestination()
     source.connect(bus)
     return {
       stream:bus.stream,
       close:()=>{
-        if(node===source)source.disconnect(bus)
+        if(output===source)source.disconnect(bus)
         bus.stream.getTracks().forEach(track=>track.stop())
       }
     }
   }
-  return {enable,toggle,panel,send,capture,quiet:()=>muted||!settings[0],reset:()=>{seek=true},
+  return {enable,toggle,panel,send,capture,quiet,interactive,cue,reset:()=>{seek=true},
     seconds:()=>ready&&context?.state==='running'?context.currentTime:undefined,
     report:()=>({ready,problem,rate,muted,captions,mix:settings,stats,pose:Array.from(previous.slice(0,fields))}),
-    close:()=>{node?.disconnect();void context?.close()}}
+    close:()=>{handlers.abort();node?.disconnect();void context?.close()}}
 }

@@ -38,6 +38,7 @@ import {career} from './career'
 import './career.css'
 import {Checkpoints,checkpointName,rangeTime} from './checkpoints'
 import {sound} from './sound'
+import {flightCues} from './flight-sounds'
 import {isCabin as inside,portrait} from './cabin-lens'
 import {openWorld} from './world'
 import {type CameraName,serviceView,flightView,carrier,signal,nextFlight,recoveryShot} from './cameras'
@@ -116,6 +117,8 @@ function keepRecording(record:string){
 }
 
 async function start(){
+  const audio=sound(options,notice)
+  audio.interactive()
   const keyHints=installKeyHints()
   const entry=menuEntry()
   const motionButton=$('#motion')
@@ -151,7 +154,7 @@ async function start(){
     return
   }
   const front=closeOpening?.()
-  const audio=sound(options,notice)
+  const playFlightCue=flightCues(audio.cue)
   const readingsPanel=launchInstruments(pilot,canvas)
   const checkpoints=new Checkpoints(pilot.state.model,notice)
   const choosingCheckpoint=():boolean=>training.open()||drawer.open&&drawer.dataset.panel==='checkpoints'
@@ -651,8 +654,12 @@ async function start(){
     if(!onTitle){
       const receiver=radio.open()?pilot.state.role:0
       if(receiver!==listener){listener=receiver;audio.reset()}
-      audio.send(composing||inspecting||training.open()||receiver===6||desk.room.visible()?undefined:
-        world.sound(pilot.state,replay.active?replay.rate:pilot.state.rate,receiver===1))
+      const f=pilot.state
+      const pose=composing||inspecting||training.open()||receiver===6||desk.room.visible()?undefined:
+        world.sound(f,replay.active?replay.rate:f.rate,receiver===1)
+      audio.send(pose)
+      playFlightCue(f.world,f.countdown,f.hold,f.attached,!!pose&&!replay.active&&!f.paused&&
+        f.rate>0&&f.rate<=1&&(f.phase==='countdown'||f.phase==='ascent'))
       if(homeward.open())text('#returnCaption',$('#caption').textContent??'')
       if(guide.open())text('#guideSound',$('#caption').textContent??'')
       if(receiver)text('#radioAudio',receiver===6?'Data link only · No voice channel':$('#caption').textContent??'')
@@ -1626,6 +1633,7 @@ async function start(){
     }
     if(drawer.open)return
     if(onTitle){
+      if(!e.repeat&&key==='m'){audio.toggle();return}
       if(!e.repeat&&key==='f'){e.preventDefault();void flyRocket();return}
       if(!e.repeat&&key==='j'){e.preventDefault();queue(library);return}
       if(!e.repeat&&key==='c'){e.preventDefault();training.show(false);return}

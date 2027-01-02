@@ -62,6 +62,14 @@ Keep screenshots and prepared game files locally. The browser checks use isolate
 
 ## Desktop pilot view
 
+### Sound and captions
+
+The first interaction enables browser audio. A crossed-out speaker indicates mute or zero master volume. Select it to hear a short confirmation. In **First flight**, the clock starts paused. Start the countdown to hear pad vents and five tones. A double tone signals a hold. The higher, longer tone marks the final second. The engine sound arrives when the simulated pressure wave reaches the camera. Staging gets a separate instrument cue.
+
+Press **M** to toggle sound in the flight view. **F7** opens the mix. Choose **Test sound** to hear the staging cue without waiting for separation. **Interface** controls the tones, switches, assembly clicks and shutter. The other sliders control the simulated microphones. In the hangar, open **? → Sound and captions**. Mute and levels are saved in this browser. The game pauses the flight microphone on the map and during fast-forward. Return to 1× for live engine sound.
+
+For a muted check, run `node --experimental-strip-types test/instrument-sounds.mjs` and `BASE=http://127.0.0.1:4598 node test/flight-audio.mjs` from web. The browser check measures the game's output before the device and checks the persisted setting in a fresh profile.
+
 In **First flight**, start the countdown from the bottom right or press **Space**. The same spot changes to **Hold count** and then **Release hold**. **Pad escape** stays beside it. At liftoff the steering instruments take over. Use **WASD** and **Q/E** or select the keyboard icon to show the on-screen controls. Touch players keep the steering buttons.
 
 The chase camera keeps the rocket between the clock and the speed readout during early ascent. Altitude, fuel and the instruments sit at lower left. **Map** and the camera selector are at upper left. At upper right, the information icon or **?** pauses for help. The grid icon opens **Full panel** for additional readings and mission controls.

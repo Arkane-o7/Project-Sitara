@@ -35,6 +35,7 @@ async function start(){
   const sim=new Simulator()
   const archive=new Archive()
   const audio=sound(options,tell)
+  audio.interactive()
   const view=await openScene(canvas)
   const gate=preflight(view)
   const flight=$('#flight')
@@ -243,7 +244,7 @@ async function start(){
     view.rebuild(d,s)
     draw()
   },fail})
-  const shop=bayEditor(archive,quick,catalog,view,draw)
+  const shop=bayEditor(archive,quick,catalog,view,draw,audio.cue)
   let lastTrail=-1,readingTrail:Mission|undefined
   let review:State|undefined,reviewRate=0
   function draw(){
@@ -325,14 +326,12 @@ async function start(){
     if(panel.open){dismiss();return}
     open('How to play')
     manual(playing,playing&&!!state.twins,playing&&!!state.journey,playing&&onWalk(state),playing&&(!!state.planet||run?.goal===8),playing&&!!state.landing,playing&&!!state.capsule,cockpit())
-    if(playing){
-      const soundPanel=tag('details')
-      soundPanel.append(tag('summary','Sound and captions'))
-      const controls=tag('div')
-      soundPanel.append(controls)
-      audio.panel(controls)
-      contents.append(soundPanel)
-    }
+    const soundPanel=tag('details')
+    soundPanel.append(tag('summary','Sound and captions'))
+    const controls=tag('div')
+    soundPanel.append(controls)
+    audio.panel(controls)
+    contents.append(soundPanel)
   }
   button('help').onclick=help
   const suit=suitControls(line=>{
@@ -628,6 +627,8 @@ async function start(){
     }else if(line==='ignite')tell(paused?'Start armed · Resume to fire':'Core start requested')
     else if(previous.ignition?.first===-1&&state.ignition&&state.ignition.first>=0)
       tell('Core fired at T+'+Number((state.ignition.first*.05).toFixed(2))+' s')
+    if(!paused&&speed()===1&&view.mode()!=='map'&&
+        (previous.solids&&!state.solids||previous.active<state.active))audio.cue('stage')
     if(hand(state)&&orbit(state)&&!orbit(previous)&&state.lever){
       rate(1)
       tell('Orbit reached · X cuts liquid power')

@@ -38,10 +38,17 @@
 #hud.ascentDeck #captureOpen{padding:0}
 #hud.ascentDeck #captureOpen svg{color:var(--ink);width:17px;height:17px}
 #hud.ascentDeck footer{
- bottom:auto;left:calc(var(--x) + 88px);right:calc(var(--x) + 153px);
+ bottom:auto;left:calc(var(--x) + 88px);right:calc(var(--x) + 197px);
  justify-content:flex-start
 }
-#hud.ascentDeck:has(#recordStop:not([hidden])) footer{right:calc(var(--x) + 235px)}
+#hud.ascentDeck:has(#recordStop:not([hidden])) footer{right:calc(var(--x) + 279px)}
+#flightLibrary [data-game-sound],#hud [data-game-sound]{display:none}
+#home.menuDesk #flightLibrary [data-game-sound],#hud.ascentDeck [data-game-sound]{
+ display:grid;place-items:center;width:44px;height:44px;padding:0
+}
+#hud.ascentDeck [data-game-sound] svg{width:17px;height:17px}
+#home.menuDesk #flightLibrary [data-game-sound][aria-pressed=false],
+#hud.ascentDeck [data-game-sound][aria-pressed=false]{color:#ffc287}
 #hud.ascentDeck #camera{width:102px;padding:0 5px;font-size:12px}
 #hud.ascentDeck #lessonMap{order:-1;padding:0 6px;font-size:12px}
 #hud.ascentDeck #howTo{margin-left:auto}

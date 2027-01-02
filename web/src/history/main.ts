@@ -12,6 +12,7 @@ async function start(){
   const sim=new Pilot(),archive=new Archive()
   const [view]=await Promise.all([open(canvas),archive.read(sim)])
   const audio=sound(options,tell)
+  audio.interactive()
   const files=cameraFiles(canvas,audio,()=>'Sitara-'+s.year+'-'+s.tick,draw)
   const manual=options.has('manual')
   const focus=()=>canvas.focus({preventScroll:true})

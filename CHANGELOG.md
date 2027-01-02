@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added original countdown, hold, staging, button, assembly and camera sounds. The desktop speaker icon toggles sound, **F7** offers a test cue and separate interface volume, and pad ventilation is easier to hear.
+
 - The shared website now opens the full game. First Signal remains available at /signal.html.
 
 - Desktop First flight now keeps countdown and pad escape together in a small bottom strip. Slimmer toolbars, grouped flight options and a collapsible steering pad leave more of the vehicle visible. Touch steering remains available.

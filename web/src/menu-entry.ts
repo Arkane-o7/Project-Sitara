@@ -119,7 +119,7 @@ export function menuEntry(){
     }
     const click=(e:MouseEvent)=>{
       const el=(e.target as HTMLElement).closest('button')
-      if(!el||el.id==='homeTools')return
+      if(!el||el.id==='homeTools'||el.hasAttribute('data-game-sound'))return
       if(el.id==='motion'){motion(!moving());return}
       choose(el)
     }

@@ -27,6 +27,7 @@ async function start(){
   const canvas=$<HTMLCanvasElement>('#view')
   const sim=new Simulator()
   const audio=sound(options,msg=>label('tip',msg.split(' · ')[0]))
+  audio.interactive()
   const archive=new Archive()
   const list=[designs[4],...archive.data.craft.filter(c=>c.payload===4)]
   const chooser=$<HTMLSelectElement>('#vehicle')
@@ -168,6 +169,7 @@ async function start(){
     if(i>=3)return
     let image=''
     if(capture){
+      audio.cue('shutter')
       draw()
       const frame=document.createElement('canvas')
       frame.width=canvas.width;frame.height=canvas.height
