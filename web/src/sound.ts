@@ -1,6 +1,7 @@
 import receiver from './receiver.mjs?worker&url'
 import {breeze,fields,flow,defaults,stations,link} from './acoustics'
 import {instruments,type Cue} from './flight-sounds'
+import {roomTone,type Room} from './room-tone'
 import {symbol} from './symbol'
 
 export function caption(p:Float64Array) {
@@ -47,53 +48,67 @@ export function sound(options:URLSearchParams,notice:(message:string)=>void){
   const next=new Float64Array(previous.length)
   let context:AudioContext|undefined, node:AudioWorkletNode|undefined
   let output:GainNode|undefined,controls:ReturnType<typeof instruments>|undefined
+  let room:Room|undefined,tone:ReturnType<typeof roomTone>|undefined
+  function mixRoom(){
+    if(!context||!output||isolate)return
+    if(room)tone??=roomTone(context,output)
+    tone?.(room,settings[0]*settings[6]*(settings[8] ? .55 : 1))
+  }
+  function ambience(place?:Room){
+    if(place===room)return
+    room=place
+    mixRoom()
+  }
   const buttons:HTMLButtonElement[]=[]
   const handlers=new AbortController()
   let summary:HTMLElement|undefined
   let starting=false,seek=true,ready=false,problem='',rate=0,stats:unknown
   const quiet=()=>muted||!settings[0]
+  const connected=()=>!quiet()&&context?.state==='running'
   function sync(){
     const off=quiet()
-    if(summary)summary.textContent=problem||(ready?'Stereo output · '+(rate/1000)+' kHz':
+    const active=connected()
+    if(summary)summary.textContent=problem||(ready&&context?.state==='running'?'Stereo output · '+(rate/1000)+' kHz':
       starting?'Connecting audio…':'Play a test sound to connect audio.')
     for(const button of buttons){
-      button.title=off?'Turn sound on':'Mute sound'
+      button.title=active?'Mute sound':'Turn sound on'
       button.setAttribute('aria-label',button.title)
-      button.setAttribute('aria-pressed',String(!off))
-      button.replaceChildren(symbol(off?'mute':'speaker'))
+      button.setAttribute('aria-pressed',String(active))
+      button.replaceChildren(symbol(active?'speaker':'mute'))
     }
     if(output&&context){
       output.gain.setTargetAtTime(off||document.hidden?0:1,context.currentTime,.004)
+      mixRoom()
       controls?.level(settings[0]*settings[5]*(settings[8] ? .55 : 1))
     }
   }
   document.addEventListener('visibilitychange',sync,{signal:handlers.signal})
   const fail=()=>{
-    problem='Audio unavailable. Captions remain available in Sound.'
+    problem=output?'Flight audio unavailable. Controls still work. Retry in Sound.':'Audio unavailable. Captions remain available in Sound.'
     notice(problem)
     node?.disconnect()
     node=undefined
-    output=controls=undefined
     ready=false
-    void context?.close().catch(()=>{})
-    context=undefined
     sync()
   }
   async function enable(){
     // A resume requested outside an input event may still be pending. Retry
     // on the next real gesture without constructing a second worklet.
-    if(starting&&context?.state==='suspended')void context.resume().catch(()=>{})
+    if(starting&&context&&context.state!=='running')void context.resume().catch(()=>{})
     if(starting)return
     starting=true
     try{
       context??=new AudioContext({latencyHint:'interactive'})
       if(!output){
+        context.onstatechange=sync
         output=context.createGain()
+        output.gain.value=quiet()||document.hidden?0:1
         output.connect(context.destination)
         controls=instruments(context,output)
         sync()
       }
       if(context.state!=='running')await context.resume()
+      sync()
       if(node)return
       const [,module]=await Promise.all([
         context.audioWorklet.addModule(receiver),
@@ -112,6 +127,7 @@ export function sound(options:URLSearchParams,notice:(message:string)=>void){
       }
       node.onprocessorerror=fail
       node.connect(output)
+      node.port.postMessage({params:previous,seek:true})
       problem=''
       seek=true
     }catch{fail()}
@@ -127,7 +143,7 @@ export function sound(options:URLSearchParams,notice:(message:string)=>void){
     controls?.play(kind)
   }
   function toggle(){
-    muted=!quiet()
+    muted=connected()
     if(!muted&&!settings[0])settings[0]=defaults[0]
     save()
     if(!muted){void enable();cue('count')}
@@ -145,15 +161,20 @@ export function sound(options:URLSearchParams,notice:(message:string)=>void){
       const button=e.target.closest('button:enabled')
       if(button&&!button.matches('[data-game-sound],#speaker,.kitPart,#bayRemove,#snap,[data-test-sound]'))cue('press')
     },{capture:true,signal})
-    const resume=()=>{
-      if(!quiet()&&context&&context.state!=='running')void enable()
+    const resume=(e:Event)=>{
+      if(!e.isTrusted||quiet()||document.hidden||context?.state==='running')return
+      if(e.target instanceof Element&&e.target.closest('[data-game-sound],#speaker'))return
+      if(e instanceof KeyboardEvent&&(e.repeat||e.ctrlKey||e.altKey||e.metaKey||['Tab','Shift','Alt','Control','Meta'].includes(e.key)))return
+      void enable()
     }
     document.addEventListener('pointerdown',resume,{signal})
     document.addEventListener('keydown',resume,{signal})
+    document.addEventListener('touchend',resume,{signal,passive:true})
   }
   function send(p?:Float64Array,gains?:readonly number[]){
     const quiet=muted || settings[0]===0
     let title=captions&&p?caption(p):''
+    if(captions&&room==='standby')title='Pad ventilation · Ready for countdown'
     if(quiet)title=title?'Muted · '+title:'Muted'
     if(label.textContent!==title){
       label.textContent=title;label.hidden=!title
@@ -256,8 +277,8 @@ export function sound(options:URLSearchParams,notice:(message:string)=>void){
       }
     }
   }
-  return {enable,toggle,panel,send,capture,quiet,interactive,cue,reset:()=>{seek=true},
+  return {enable,toggle,panel,send,ambience,connected,capture,quiet,interactive,cue,reset:()=>{seek=true},
     seconds:()=>ready&&context?.state==='running'?context.currentTime:undefined,
     report:()=>({ready,problem,rate,muted,captions,mix:settings,stats,pose:Array.from(previous.slice(0,fields))}),
-    close:()=>{handlers.abort();node?.disconnect();void context?.close()}}
+    close:()=>{handlers.abort();node?.disconnect();if(context)context.onstatechange=null;void context?.close()}}
 }

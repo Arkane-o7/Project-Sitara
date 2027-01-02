@@ -2,6 +2,15 @@
 
 Original prompt: Build SITARA. Follow [MASTER_PROMPT.md](MASTER_PROMPT.md) and [AGENTS.md](AGENTS.md) through the tested release. Report playable builds and keep working.
 
+## 2 January 2027 · First interaction and ambient audio
+
+- Measured the prior live build in muted Chrome. The T−5 wait had zero output and the speaker indicated on before a device had started. The fresh-profile check failed against the earlier client. See `artifacts/verify/audio03/before.log` and `red.log`.
+- Connected the speaker to the browser audio state. Added original filtered ventilation for the menu, assembly bay and First flight standby. The room tones fade out for flight. Preserved microphone delays, quiet and mono settings, timing and the independent film mix. Workshop feedback now covers docking, a completed repair, the main canopy and touchdown.
+- Ran `python3 tools/quiet.py` and `python3 tools/storage.py --include "$HOME/Movies/Sitara"`. About 14.9 GB free. Deferred heavy work. Ran `SITARA_ZIP_ONLY=1 npm --prefix web run build -- --emptyOutDir --outDir ../artifacts/verify/audio03/ui` on the small client alone. TypeScript and Vite passed with the existing chunk size warning. For the local checks ran `python3 artifacts/verify/audio03/preview.py` with existing books11 scenery.
+- `node --experimental-strip-types web/test/instrument-sounds.mjs` passed eleven cue buffers at four rates and transition tests. `BASE=http://127.0.0.1:4643 node web/test/flight-audio.mjs` passed in headless muted Chrome. The browser check waits for audio to resume asynchronously after interruption. See `artifacts/verify/audio03/local.log`. Menu RMS 0.0149, standby 0.0125, engine 0.0404, hangar 0.0189. Checked saved mute, ambience levels, countdown, stage test, assembly, first input with a blocked mixer, retry and interrupted playback. Physical output, Safari, native clients and full-length mission listening remain unchecked.
+- Captured the post-gain game bus using a browser MediaStream destination without using the physical microphone or changing system audio. Ran `node --input-type=module < ../artifacts/verify/audio03/demo` from web and converted Opus to AAC with ffmpeg. The local preview `artifacts/verify/audio03/Sitara-Liftoff.m4a` runs 10.2 seconds with a measured peak of −17 dBFS.
+- Prepared the incremental sound03-final candidate by running `PYTHONPATH=tools python3 artifacts/verify/audio03/increment.py`. Preserved 61 shared data entries and added 43 client files. No new public deployment at this checkpoint.
+
 ## 2 January 2027 · Browser sound and controls
 
 - The previous public client generated engine sound but started First flight paused and had very quiet pad ambience (outdoor mic RMS about 0.002–0.003). Added eight original event sounds, a louder pad mix, visible desktop speaker buttons, the Interface slider and Test sound. The speaker now responds during the early menu load. Sound starts on user input, respecting saved mute. Motion, simulation rates and the physics of engine arrival are unchanged.

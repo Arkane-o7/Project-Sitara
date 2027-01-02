@@ -1,5 +1,7 @@
 # Handoff · Web 45 Aarambh, Sangam, Setu, Handflight, Sagar, Indu, Lohit, Escape, Vihari, Chandra, Saathi and Daybreak
 
+**2 January 2027 · Sound activation** Run `npm --prefix web run dev -- --port 4598` and open [the updated local client](http://127.0.0.1:4598/flight.html). The compact verification build uses `python3 artifacts/verify/audio03/preview.py` on port 4643. Confirm the release decision before public deployment. The sound03-final directory under the staging root recorded in `artifacts/verify/audio03/staging` retains the existing flight data. Next check the mix on real headphones and a phone when the owner is available. Keep quiet hours and storage checks active.
+
 **2 January 2027 · [Browser audio](https://sitara-first-signal.vercel.app/)** Choose First flight, start the countdown and press F7 for Test sound. The shared site has passed the new muted browser output check. Before a larger build check free space again. Next audio check is a physical phone and a headphone or speaker listening pass when the owner wants it. Preserve the menu unlock and the existing per-camera microphone delay.
 
 **Shared link · 2 January 2027** The [homepage](https://sitara-first-signal.vercel.app/) and /flight.html now serve identical game menus. Keep the photo round at /signal.html. Use the updated challenge packer for future releases. The earlier local hud01 incremental recipe predates this route change.

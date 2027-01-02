@@ -1,10 +1,12 @@
+import type {State} from './workshop/vehicle'
+
 // Short original instrument and mechanism sounds. Cache single-channel buffers
 // per device. The flight worklet still owns all physical microphone signals.
-export type Cue='press'|'fit'|'release'|'shutter'|'count'|'final'|'hold'|'stage'
+export type Cue='press'|'fit'|'release'|'shutter'|'count'|'final'|'hold'|'stage'|'dock'|'touchdown'|'canopy'
 
 function synth(ctx:AudioContext,cue:Cue){
   const rate=ctx.sampleRate
-  const length={press:.052,fit:.23,release:.15,shutter:.13,count:.09,final:.18,hold:.22,stage:.25}[cue]
+  const length={press:.052,fit:.23,release:.15,shutter:.13,count:.09,final:.18,hold:.22,stage:.25,dock:.44,touchdown:.56,canopy:.68}[cue]
   const result=ctx.createBuffer(1,Math.ceil(rate*length),rate)
   const samples=result.getChannelData(0)
   let seed=92381
@@ -35,6 +37,25 @@ function synth(ctx:AudioContext,cue:Cue){
     case 'count':pulse(0,845,.082);break
     case 'final':pulse(0,1180,.166);break
     case 'hold':pulse(0,495,.062);pulse(.108,495,.062);break
+    case 'dock':
+      contact(0,246,32,.23);contact(.082,811,61,.16);contact(.135,162,25,.29)
+      pulse(.25,930,.12)
+      break
+    case 'touchdown':
+      contact(0,98,17,.29);contact(.037,210,24,.17);contact(.091,146,21,.13)
+      pulse(.24,720,.08);pulse(.38,720,.08)
+      break
+    case 'canopy':{
+      contact(0,142,25,.25)
+      let wind=0
+      for(let i=0;i<samples.length;i++){
+        const t=i/rate
+        seed=(Math.imul(1664525,seed)+1013904223)>>>0
+        wind+=(seed/2147483648-1-wind)*Math.min(1,4600/rate)
+        samples[i]+=.5*wind*Math.min(1,t*14)*Math.exp(-t*5.5)*Math.min(1,(samples.length-i)/(.04*rate))
+      }
+      break
+    }
     case 'stage':contact(0,178,24,.26);contact(.03,782,49,.105);pulse(.095,1070,.102);break
   }
   return result
@@ -75,4 +96,17 @@ export function flightCues(play:(cue:Cue)=>void){
     else if(!hold&&count>=1&&count<=5&&count<last.count)play(count===1?'final':'count')
     else if(!hold&&(last.attached&~attached))play('stage')
   }
+}
+
+// Flight computer cues follow confirmed changes, never a preview or a seek.
+export function workshopCue(before:State,after:State,command:string):Cue|undefined{
+  if(before.solids&&!after.solids||before.active<after.active)return 'stage'
+  const ticks=after.tick-before.tick
+  const step=command.startsWith('step ')&&ticks>0&&ticks<=21
+  if((step||command==='mains')&&before.capsule?.mains===-1&&(after.capsule?.mains??-1)>=0)return 'canopy'
+  if(!step)return
+  if(after.twins?.mode==='docked'&&before.twins?.mode!=='docked')return 'dock'
+  if(after.lab?.fixed&&!before.lab?.fixed)return 'fit'
+  if(after.phase==='landed'&&before.phase!=='landed')return 'touchdown'
+  if((after.capsule?.touch??-1)>=0&&(before.capsule?.touch??-1)<0)return 'touchdown'
 }

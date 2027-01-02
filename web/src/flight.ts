@@ -119,6 +119,7 @@ function keepRecording(record:string){
 async function start(){
   const audio=sound(options,notice)
   audio.interactive()
+  audio.ambience('console')
   const keyHints=installKeyHints()
   const entry=menuEntry()
   const motionButton=$('#motion')
@@ -657,6 +658,7 @@ async function start(){
       const f=pilot.state
       const pose=composing||inspecting||training.open()||receiver===6||desk.room.visible()?undefined:
         world.sound(f,replay.active?replay.rate:f.rate,receiver===1)
+      audio.ambience(pose&&school.active()&&f.paused&&f.phase==='countdown'&&f.met===-5?'standby':undefined)
       audio.send(pose)
       playFlightCue(f.world,f.countdown,f.hold,f.attached,!!pose&&!replay.active&&!f.paused&&
         f.rate>0&&f.rate<=1&&(f.phase==='countdown'||f.phase==='ascent'))

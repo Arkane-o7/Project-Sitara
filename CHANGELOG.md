@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed first-click audio activation and added ambient sound in the menu, hangar and First flight standby. Added workshop cues for docking, repair, main parachutes and touchdown. The game keeps interface sounds while the flight mixer reconnects.
+
 - Added original countdown, hold, staging, button, assembly and camera sounds. The desktop speaker icon toggles sound, **F7** offers a test cue and separate interface volume, and pad ventilation is easier to hear.
 
 - The shared website now opens the full game. First Signal remains available at /signal.html.

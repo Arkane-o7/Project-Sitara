@@ -1,6 +1,7 @@
 import './workshop.css'
 import {options,problem} from '../platform'
 import {sound} from '../sound'
+import {workshopCue} from '../flight-sounds'
 import {openScene} from './scene'
 import {preflight} from './preflight'
 import {suitControls} from './spacewalk'
@@ -36,6 +37,7 @@ async function start(){
   const archive=new Archive()
   const audio=sound(options,tell)
   audio.interactive()
+  audio.ambience('hangar')
   const view=await openScene(canvas)
   const gate=preflight(view)
   const flight=$('#flight')
@@ -484,6 +486,7 @@ async function start(){
   function ready(){
     if(!run)return
     playing=true
+    audio.ambience()
     view.trail([])
     lastTrail=-1
     $('#notice').hidden=true
@@ -627,8 +630,11 @@ async function start(){
     }else if(line==='ignite')tell(paused?'Start armed · Resume to fire':'Core start requested')
     else if(previous.ignition?.first===-1&&state.ignition&&state.ignition.first>=0)
       tell('Core fired at T+'+Number((state.ignition.first*.05).toFixed(2))+' s')
-    if(!paused&&speed()===1&&view.mode()!=='map'&&
-        (previous.solids&&!state.solids||previous.active<state.active))audio.cue('stage')
+    if(!paused&&speed()===1&&view.mode()!=='map'){
+      // Instrument feedback only. No exterior engine sound in vacuum.
+      const feedback=workshopCue(previous,state,line)
+      if(feedback)audio.cue(feedback)
+    }
     if(hand(state)&&orbit(state)&&!orbit(previous)&&state.lever){
       rate(1)
       tell('Orbit reached · X cuts liquid power')
@@ -982,6 +988,7 @@ async function start(){
     audio.send()
     flight.hidden=true
     workshop.hidden=false
+    audio.ambience('hangar')
     workshop.classList.remove('editing')
     text('blueprints','My rockets')
     text('location','Hangar')

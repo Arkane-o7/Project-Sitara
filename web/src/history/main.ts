@@ -36,6 +36,7 @@ async function start(){
     return chain
   }
   function draw(){
+    audio.ambience(flying?undefined:'console')
     view.draw(s,!flying,photo||hidden)
     audio.send(running()?view.mix(s,speed()):undefined)
     dirty=false

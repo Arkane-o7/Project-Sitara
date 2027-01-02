@@ -51,6 +51,7 @@ async function start(){
     frames.length===1?(s.height<82000?14:2):s.height<150000?16:54
   const transition=(next:Mode)=>{
     mode=next
+    audio.ambience(ready()?'console':undefined)
     document.body.dataset.mode=mode
     $('#intro').hidden=!ready()
     $('#artMotion').hidden=!ready()
@@ -67,8 +68,9 @@ async function start(){
   const timeStep=()=>running()?rate():0
   let quiet:boolean|undefined
   function controls(){
-    if(quiet!==audio.quiet()){
-      quiet=audio.quiet()
+    const off=!audio.connected()
+    if(quiet!==off){
+      quiet=off
       button('speaker').replaceChildren(symbol(quiet?'mute':'speaker'),quiet?'Sound off':'Sound on')
       button('speaker').setAttribute('aria-pressed',String(!quiet))
     }

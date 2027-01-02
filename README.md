@@ -5,7 +5,7 @@
 
 **[Play the live game](https://sitara-first-signal.vercel.app/)**
 
-Use the speaker icon or **M** to toggle sound. In First flight, press **Space** to start the countdown. **F7 → Test sound** checks playback. The **Interface** slider sets the volume of controls and countdown tones.
+Sound starts on the first interaction unless you previously muted it. If the speaker is crossed out, click it to enable playback. In First flight, **M** toggles sound and **F7 → Test sound** checks playback. **Ambience** controls menu, hangar and pre-countdown ventilation. **Interface** sets the volume of controls and countdown tones.
 
 Choose **First flight**. Use the bottom-right countdown controls or press **Space**. After liftoff, steer with **WASD** and **Q/E**. The keyboard icon reveals the on-screen controls. See [the flight guide](documentation/first-flight.md#desktop-pilot-view).
 
